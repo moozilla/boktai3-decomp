@@ -1,8 +1,10 @@
 #include "global.h"
-void Sprite_Remove(u8 *);
-void ScriptedParticle_ReleaseSlot(u8 *p)
+#include "engine/ram.h"
+#include "effects/particles/scripted_particle.h"
+
+void ScriptedParticle_ReleaseSlot(struct ScriptedParticle *particle)
 {
-    Sprite_Remove(p);
-    p[0x6c] = 0xff;
-    p[0x58] = 0;
+    Sprite_Remove(&particle->sprite);
+    particle->index = -1;
+    particle->state = 0;
 }

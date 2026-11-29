@@ -1,31 +1,31 @@
 #include "global.h"
-#include "monsters/sword/sword_return_component_layout.h"
+#include "monsters/sword/sword_task.h"
 s32 Div(s32, s32);
-void TargetMotion_AdvanceFollowSegment(struct SwordReturnComponent *);
-void Sword_UpdateSpinningLunge(struct SwordReturnComponent *p)
+void TargetMotion_AdvanceFollowSegment(struct SwordComponent *);
+void Sword_UpdateSpinningLunge(struct SwordComponent *p)
 {
-    p->rotation += p->byte1DD;
-    p->x = p->startX + Div(p->dx * p->timer, 100);
-    p->y = p->startY + Div(p->dy * p->timer, 100);
-    p->z = p->startZ + Div(p->dz * p->timer, 100);
+    p->sprite.attribute += p->rotationStep;
+    p->sprite.position.x = p->origin.x + Div(p->delta.x * p->timer, 100);
+    p->sprite.position.y = p->origin.y + Div(p->delta.y * p->timer, 100);
+    p->sprite.position.z = p->origin.z + Div(p->delta.z * p->timer, 100);
     p->timer++;
     if (p->timer > 100) {
-        p->callback17C = TargetMotion_AdvanceFollowSegment;
+        p->lungeUpdate = TargetMotion_AdvanceFollowSegment;
         p->timer = 0;
-        p->a = p->target[0] - p->fx - p->startX;
-        p->b = p->target[1] - p->fy - p->startY;
-        p->c = p->target[2] - p->fz - p->startZ;
-        p->endX = p->startX + p->a;
-        p->endY = p->startY + p->b;
-        p->endZ = p->startZ + p->c;
-        p->startX = p->x;
-        p->startY = p->y;
-        p->startZ = p->z;
-        p->dx = p->endX - p->startX;
-        p->dy = p->endY - p->startY;
-        p->dz = p->endZ - p->startZ;
-        p->a = p->target[0];
-        p->b = p->target[1];
-        p->c = p->target[2];
+        p->targetSnapshot.x = p->target->x - p->homeOffset.x - p->origin.x;
+        p->targetSnapshot.y = p->target->y - p->homeOffset.y - p->origin.y;
+        p->targetSnapshot.z = p->target->z - p->homeOffset.z - p->origin.z;
+        p->destination.x = p->origin.x + p->targetSnapshot.x;
+        p->destination.y = p->origin.y + p->targetSnapshot.y;
+        p->destination.z = p->origin.z + p->targetSnapshot.z;
+        p->origin.x = p->sprite.position.x;
+        p->origin.y = p->sprite.position.y;
+        p->origin.z = p->sprite.position.z;
+        p->delta.x = p->destination.x - p->origin.x;
+        p->delta.y = p->destination.y - p->origin.y;
+        p->delta.z = p->destination.z - p->origin.z;
+        p->targetSnapshot.x = p->target->x;
+        p->targetSnapshot.y = p->target->y;
+        p->targetSnapshot.z = p->target->z;
     }
 }

@@ -1,6 +1,7 @@
 #include "scene/motion/scene_actor_chase_reaction.h"
 #include "monsters/scene_route_sample.h"
 #include "global.h"
+#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "monsters/centipede/centipede_body.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/motion/scene_actor_terrain.h"
@@ -46,24 +47,9 @@ static inline void Add(struct ContactPosition *out, const struct ContactPosition
     out->y = out->y + from->y;
     out->z = from->z + out->z;
 }
-static inline void State(struct ChaseActor *a)
-{
-    u32 behavior = 8;
-    a->base.state2A8 = 0;
-    a->base.phase2A9 = 0;
-    a->base.behavior2AA = behavior;
-    a->base.counter2AC = 0;
-    a->base.field2B1 = 1;
-}
-
 struct SavedPair {
     u32 x, z;
 };
-struct SavedMotion {
-    u8 pad[12];
-    struct ContactPosition position;
-};
-
 void Centipede_ResetOscillation(void *);
 s32 Callback_InvokeActor(void *, void *);
 void Anim_SetDurationScale(void *, u32);
@@ -72,11 +58,11 @@ void Centipede_SelectWanderRoute(void *);
 void Centipede_AdvanceMotionPhase(void *, s32);
 void Centipede_UpdateSegmentPositions(void *, s32, s32);
 void Centipede_UpdateOscillation(void *, s32, s32);
-static inline u8 Approach(struct ChaseActor *actor, struct SavedMotion *saved, s32 speed)
+static inline u8 Approach(struct ChaseActor *actor, struct CentipedeRoute *route, s32 speed)
 {
     struct SceneActorBody *body = &actor->base.body;
-    s16 dx = saved->position.x - body->position.x;
-    s16 dz = saved->position.z - body->position.z;
+    s16 dx = route->waypoint.x - body->position.x;
+    s16 dz = route->waypoint.z - body->position.z;
     if ((dx < 0 ? -dx : dx) <= 32 && (dz < 0 ? -dz : dz) <= 32)
         return 1;
     if (dx || dz) {
@@ -91,9 +77,12 @@ static inline void Scale(struct ChaseActor *actor)
 {
     u16 *scale = SceneActorChase_PrepareAnimationScale(actor, 0xA02F);
     if (actor->base.drawableKind == 0)
-        Anim_SetDurationScale(&((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, *scale);
+        Anim_SetDurationScale(
+            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence,
+            *scale);
     else
-        Anim_SetFrameDurationScale(&((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile, *scale);
+        Anim_SetFrameDurationScale(
+            &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile, *scale);
 }
 // confidence=low: moves toward a saved waypoint using the facing quadrant behind the actor.
 void CentipedeBody_UpdateRetreat(struct ChaseActor *actor)
@@ -104,10 +93,7 @@ void CentipedeBody_UpdateRetreat(struct ChaseActor *actor)
     if (Take(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         Centipede_ResetOscillation(actor);
-        {
-            u32 direction = (((actor->base.tracking.heading) + 128) & 255) >> 6;
-            body->wanderDirection = direction;
-        }
+        body->wanderDirection = ((actor->base.tracking.heading + 128) & 255) >> 6;
         body->wanderAttempts = 0;
         Centipede_SelectWanderRoute(actor);
     }
@@ -116,23 +102,20 @@ void CentipedeBody_UpdateRetreat(struct ChaseActor *actor)
         body->hitReactionTimer = 1;
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     Scale(actor);
-    if (Approach(actor, (void *)((u8 *)body + 0x8F8), speed)) {
+    if (Approach(actor, &body->route, speed)) {
         Centipede_SelectWanderRoute(actor);
-        Chase_Delta(&delta, &actor->base.body.position, &body->waypoint);
+        Chase_Delta(&delta, &actor->base.body.position, &body->route.waypoint);
         actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
     }
     Centipede_AdvanceMotionPhase(actor, speed);
-    {
-        u16 *p = &body->routeMotionTimer;
-        if (*p) {
-            Centipede_UpdateSegmentPositions(actor, 18, 0x1000);
-            --*p;
-        } else
-            Centipede_UpdateSegmentPositions(actor, 20, 0x6400);
-    }
+    if (body->routeMotionTimer) {
+        Centipede_UpdateSegmentPositions(actor, 18, 0x1000);
+        --body->routeMotionTimer;
+    } else
+        Centipede_UpdateSegmentPositions(actor, 20, 0x6400);
     Centipede_UpdateOscillation(actor, 120, 10);
     if ((s32)actor->base.counter2AC > 80) {
-        State(actor);
+        SceneActorTerrain_EnterState(actor, 0, 0, 8);
     } else
         actor->base.counter2AC++;
 }

@@ -19,7 +19,7 @@ void MenuSequence_UpdateAccountIntro(struct SceneHudState *p)
         p->accountAnimation.position.x += 5;
     if (++p->pageFadeTimer > 116) {
         MessageWindow_ShowMessage(7);
-        p->accountAnimation.position.x = 0xFFE4;
+        p->accountAnimation.position.x = -28;
         p->accountCursor.flags &= ~1;
         p->accountChoices[0].flags &= ~1;
         if (p->actionOwner->actionMode != 6)

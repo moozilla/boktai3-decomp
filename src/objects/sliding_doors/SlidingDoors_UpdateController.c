@@ -2,27 +2,14 @@
 #include "engine/video/sprite.h"
 #include "engine/input.h"
 #include "scene/collision/contact_position.h"
+#include "script/script_call_arguments_layout.h"
 
-s32 MessageQueue_GetMessagesById(u16, void *);
 void SlidingDoors_BeginActivation(struct SceneObjPool *, u16);
 void SlidingDoors_BeginDeactivation(struct SceneObjPool *, u16);
 void SlidingDoors_SetActive(struct SceneObjPool *, u16);
 void SlidingDoors_SetInactive(struct SceneObjPool *, u16);
-void SlidingDoors_Lock(u8 *, u16);
-void SlidingDoors_Unlock(u8 *, u16);
-int SlidingDoors_HasPrimaryId(u8 *, u16);
-int SlidingDoors_HasSecondaryId(u8 *, u16);
-void SlidingDoors_AddPrimaryId(u8 *, u8 *);
-void SlidingDoors_UpdatePoseA(u8 *);
-void SlidingDoors_UpdatePoseB(u8 *);
-void SlidingDoors_UpdatePoseC(u8 *);
 u32 TetherActor_CopyPosition(void *);
-int SlidingDoors_CheckActorCompatibility(u8 *, u8 *);
 
-struct Obj1FScriptArgs {
-    u16 kind, unknown2;
-    u8 *data;
-};
 static inline s32 Obj1F_GetCellDistanceFromOrigin(struct ContactPosition *p)
 {
     s32 x = p->x >> 8;
@@ -48,7 +35,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
 {
     s32 n;
     s32 i;
-    u8 *msg;
+    struct QueueMessage *msg;
     struct ContactPosition camera;
     if (self->count == 0)
         return 0;
@@ -57,25 +44,25 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
     self->secondaryCount = self->primaryCount;
     self->primaryCount = 0;
     n = MessageQueue_GetMessagesById(self->messageId, &self->messages);
-    for (msg = self->messages; n-- > 0; msg += 8) {
-        switch ((*(u16 **)(msg + 4))[0]) {
+    for (msg = self->messages; n-- > 0; msg++) {
+        switch ((u16)msg->values[0]) {
             case 0:
-                SlidingDoors_BeginActivation(self, (*(u16 **)(msg + 4))[1]);
+                SlidingDoors_BeginActivation(self, msg->values[1]);
                 break;
             case 1:
-                SlidingDoors_BeginDeactivation(self, (*(u16 **)(msg + 4))[1]);
+                SlidingDoors_BeginDeactivation(self, msg->values[1]);
                 break;
             case 2:
-                SlidingDoors_SetActive(self, (*(u16 **)(msg + 4))[1]);
+                SlidingDoors_SetActive(self, msg->values[1]);
                 break;
             case 3:
-                SlidingDoors_SetInactive(self, (*(u16 **)(msg + 4))[1]);
+                SlidingDoors_SetInactive(self, msg->values[1]);
                 break;
             case 4:
-                SlidingDoors_Lock((u8 *)self, (*(u16 **)(msg + 4))[1]);
+                SlidingDoors_Lock(self, msg->values[1]);
                 break;
             case 5:
-                SlidingDoors_Unlock((u8 *)self, (*(u16 **)(msg + 4))[1]);
+                SlidingDoors_Unlock(self, msg->values[1]);
                 break;
         }
     }
@@ -98,26 +85,25 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 struct ContactPosition tether;
                 if (o->activationFlags & 1)
                     break;
-                SlidingDoors_UpdatePoseA((u8 *)o);
-                delta = *(struct ContactPosition *)&o->pos;
+                SlidingDoors_UpdatePoseA(o);
+                delta = o->pos.signedPosition;
                 delta.x -= gGameState->positionX;
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
-                SlidingDoors_AddPrimaryId((u8 *)self, (u8 *)o);
+                SlidingDoors_AddPrimaryId(self, o);
                 if (TetherActor_CopyPosition(&tether)) {
                     struct ContactPosition delta;
-                    delta = *(struct ContactPosition *)&o->pos;
-                    delta.x -= (&tether)->x;
-                    delta.y -= (&tether)->y;
-                    delta.z -= (&tether)->z;
+                    delta = o->pos.signedPosition;
+                    delta.x -= tether.x;
+                    delta.y -= tether.y;
+                    delta.z -= tether.z;
                     if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                        Obj1F_Abs(delta.y) <= 0xFE &&
-                        !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                        Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                         self->primary[self->primaryCount] = o->id;
                         self->primaryCount++;
                     }
@@ -125,7 +111,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 break;
             }
             case 1:
-                SlidingDoors_UpdatePoseB((u8 *)o);
+                SlidingDoors_UpdatePoseB(o);
                 break;
             case 2:
             case 8:
@@ -136,23 +122,22 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
             case 13:
             case 14: {
                 struct ContactPosition delta;
-                struct Obj1FScriptArgs args;
+                struct ScriptCallArguments args;
                 struct ContactPosition tether;
                 if (o->activationFlags & 1)
                     break;
-                SlidingDoors_UpdatePoseC((u8 *)o);
-                delta = *(struct ContactPosition *)&o->pos;
+                SlidingDoors_UpdatePoseC(o);
+                delta = o->pos.signedPosition;
                 delta.x -= gGameState->positionX;
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     if (!o->autoActivate) {
-                        if ((gPadState[1] & 1) &&
-                            !SlidingDoors_CheckActorCompatibility((u8 *)self, (u8 *)o) &&
+                        if ((gPadState[1] & 1) && !SlidingDoors_CheckActorCompatibility(self, o) &&
                             o->interactionScript) {
-                            args.kind = 4;
-                            args.data = (u8 *)&o->args;
+                            args.count = 4;
+                            args.values = o->args.words;
                             Script_Call(o->interactionScript, &args);
                         }
                     } else {
@@ -162,13 +147,13 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 }
                 if (TetherActor_CopyPosition(&tether)) {
                     struct ContactPosition delta;
-                    delta = *(struct ContactPosition *)&o->pos;
-                    delta.x -= (&tether)->x;
-                    delta.y -= (&tether)->y;
-                    delta.z -= (&tether)->z;
+                    delta = o->pos.signedPosition;
+                    delta.x -= tether.x;
+                    delta.y -= tether.y;
+                    delta.z -= tether.z;
                     if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                        Obj1F_Abs(delta.y) <= 0xFE &&
-                        !SlidingDoors_HasPrimaryId((u8 *)self, o->id) && o->autoActivate) {
+                        Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id) &&
+                        o->autoActivate) {
                         self->primary[self->primaryCount] = o->id;
                         self->primaryCount++;
                     }
@@ -180,26 +165,25 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 struct ContactPosition tether;
                 if (o->activationFlags & 1)
                     break;
-                SlidingDoors_UpdatePoseA((u8 *)o);
-                delta = *(struct ContactPosition *)&o->pos;
+                SlidingDoors_UpdatePoseA(o);
+                delta = o->pos.signedPosition;
                 delta.x -= gGameState->positionX;
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
-                SlidingDoors_AddPrimaryId((u8 *)self, (u8 *)o);
+                SlidingDoors_AddPrimaryId(self, o);
                 if (TetherActor_CopyPosition(&tether)) {
                     struct ContactPosition delta;
-                    delta = *(struct ContactPosition *)&o->pos;
-                    delta.x -= (&tether)->x;
-                    delta.y -= (&tether)->y;
-                    delta.z -= (&tether)->z;
+                    delta = o->pos.signedPosition;
+                    delta.x -= tether.x;
+                    delta.y -= tether.y;
+                    delta.z -= tether.z;
                     if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                        Obj1F_Abs(delta.y) <= 0xFE &&
-                        !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                        Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                         self->primary[self->primaryCount] = o->id;
                         self->primaryCount++;
                     }
@@ -211,26 +195,25 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 struct ContactPosition tether;
                 if (o->activationFlags & 1)
                     break;
-                SlidingDoors_UpdatePoseA((u8 *)o);
-                delta = *(struct ContactPosition *)&o->pos;
+                SlidingDoors_UpdatePoseA(o);
+                delta = o->pos.signedPosition;
                 delta.x -= gGameState->positionX;
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
-                SlidingDoors_AddPrimaryId((u8 *)self, (u8 *)o);
+                SlidingDoors_AddPrimaryId(self, o);
                 if (TetherActor_CopyPosition(&tether)) {
                     struct ContactPosition delta;
-                    delta = *(struct ContactPosition *)&o->pos;
-                    delta.x -= (&tether)->x;
-                    delta.y -= (&tether)->y;
-                    delta.z -= (&tether)->z;
+                    delta = o->pos.signedPosition;
+                    delta.x -= tether.x;
+                    delta.y -= tether.y;
+                    delta.z -= tether.z;
                     if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                        Obj1F_Abs(delta.y) <= 0xFE &&
-                        !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                        Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                         self->primary[self->primaryCount] = o->id;
                         self->primaryCount++;
                     }
@@ -242,26 +225,25 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 struct ContactPosition tether;
                 if (o->activationFlags & 1)
                     break;
-                SlidingDoors_UpdatePoseA((u8 *)o);
-                delta = *(struct ContactPosition *)&o->pos;
+                SlidingDoors_UpdatePoseA(o);
+                delta = o->pos.signedPosition;
                 delta.x -= gGameState->positionX;
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
-                SlidingDoors_AddPrimaryId((u8 *)self, (u8 *)o);
+                SlidingDoors_AddPrimaryId(self, o);
                 if (TetherActor_CopyPosition(&tether)) {
                     struct ContactPosition delta;
-                    delta = *(struct ContactPosition *)&o->pos;
-                    delta.x -= (&tether)->x;
-                    delta.y -= (&tether)->y;
-                    delta.z -= (&tether)->z;
+                    delta = o->pos.signedPosition;
+                    delta.x -= tether.x;
+                    delta.y -= tether.y;
+                    delta.z -= tether.z;
                     if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                        Obj1F_Abs(delta.y) <= 0xFE &&
-                        !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                        Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                         self->primary[self->primaryCount] = o->id;
                         self->primaryCount++;
                     }
@@ -270,19 +252,19 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
             case 3:
             case 7:
                 if (!(o->activationFlags & 1))
-                    SlidingDoors_UpdatePoseA((u8 *)o);
+                    SlidingDoors_UpdatePoseA(o);
                 break;
             case 15: {
                 struct ContactPosition delta;
-                SlidingDoors_UpdatePoseA((u8 *)o);
+                SlidingDoors_UpdatePoseA(o);
                 if (gGameState->unk876 <= 2)
                     break;
-                delta = *(struct ContactPosition *)&o->pos;
+                delta = o->pos.signedPosition;
                 delta.x -= gGameState->positionX;
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
@@ -290,23 +272,22 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
             }
             case 16: {
                 struct ContactPosition delta;
-                struct Obj1FScriptArgs args;
+                struct ScriptCallArguments args;
                 struct ContactPosition tether;
                 if (o->activationFlags & 1)
                     break;
-                SlidingDoors_UpdatePoseC((u8 *)o);
-                delta = *(struct ContactPosition *)&o->pos;
+                SlidingDoors_UpdatePoseC(o);
+                delta = o->pos.signedPosition;
                 delta.x -= gGameState->positionX;
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     if (!o->autoActivate) {
-                        if ((gPadState[1] & 1) &&
-                            !SlidingDoors_CheckActorCompatibility((u8 *)self, (u8 *)o) &&
+                        if ((gPadState[1] & 1) && !SlidingDoors_CheckActorCompatibility(self, o) &&
                             o->interactionScript) {
-                            args.kind = 4;
-                            args.data = (u8 *)&o->args;
+                            args.count = 4;
+                            args.values = o->args.words;
                             Script_Call(o->interactionScript, &args);
                         }
                     } else {
@@ -316,13 +297,13 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 }
                 if (TetherActor_CopyPosition(&tether)) {
                     struct ContactPosition delta;
-                    delta = *(struct ContactPosition *)&o->pos;
-                    delta.x -= (&tether)->x;
-                    delta.y -= (&tether)->y;
-                    delta.z -= (&tether)->z;
+                    delta = o->pos.signedPosition;
+                    delta.x -= tether.x;
+                    delta.y -= tether.y;
+                    delta.z -= tether.z;
                     if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                        Obj1F_Abs(delta.y) <= 0xFE &&
-                        !SlidingDoors_HasPrimaryId((u8 *)self, o->id) && o->autoActivate) {
+                        Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id) &&
+                        o->autoActivate) {
                         self->primary[self->primaryCount] = o->id;
                         self->primaryCount++;
                     }
@@ -332,11 +313,11 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
         }
     }
     for (i = 0; i < self->secondaryCount; i++) {
-        if (!SlidingDoors_HasPrimaryId((u8 *)self, self->secondary[i]))
+        if (!SlidingDoors_HasPrimaryId(self, self->secondary[i]))
             SlidingDoors_BeginDeactivation(self, self->secondary[i]);
     }
     for (i = 0; i < self->primaryCount; i++) {
-        if (!SlidingDoors_HasSecondaryId((u8 *)self, self->primary[i]))
+        if (!SlidingDoors_HasSecondaryId(self, self->primary[i]))
             SlidingDoors_BeginActivation(self, self->primary[i]);
     }
     for (i = 0; i < self->count; i++) {

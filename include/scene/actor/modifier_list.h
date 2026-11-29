@@ -101,12 +101,12 @@ struct CharacterPaletteCycle {
     u16 colors[16], timer;
 };
 /* Observed layout through 0x1088, the size allocated by 08042158.
- * Preview resource/model storage remains opaque within unknown83C. */
+ * Preview drawing storage remains opaque within previewResources. */
 struct ModifierMenu {
     struct Task task;
     s32 state, mode;
     union ModifierCursorWord choice;
-    u32 savedChoices[3];
+    union ModifierCursorWord savedChoices[3];
     u32 stateFrame;
     void *backgroundResource;
     void *tilemap;
@@ -123,16 +123,14 @@ struct ModifierMenu {
     u8 unknown112[2];
     u8 changed;
     u8 errorFlash;
-    u8 unknown116, colorCycle;
+    u8 textReleased, colorCycle;
     u16 palette[16]; /* copied as 16 halfwords by 08217DB4; interpretation tentative. */
     u8 modeRepeat, indexRepeat, categoryRepeat, unknown13B;
     struct ModifierGraphicsResource graphicsA, graphicsB;
     struct ModifierDisplayObject displays[18];
-    u8 unknown83C[0x6c0];
-    u32 previewFlags;
-    u8 unknownF00[0x186];
-    u8 previewActorId;
-    u8 unknown1087;
+    u8 previewResources[0x48];            /* +0x83C: preview drawing storage. */
+    u8 previewStyle[0x5b0];               /* +0x884: preview style and drawing storage. */
+    struct CharacterPreviewModel preview; /* +0xE34 */
 };
 /* Prefix observed through the menu cancellation check; gameplay identity tentative. */
 struct ModifierMenuActor {

@@ -1,0 +1,1320 @@
+path	function	verdict before	verdict after	compiles used	what stays and why
+src/engine/runtime_input.c	String_Hash	minor	natural	7	
+src/engine/AgbMain.c	AgbMain	contrived	minor	5	anchor/offset arithmetic for 0x0201F400/4: constant addresses fold to two literals and drop 8 bytes
+src/engine/runtime_input.c	TaskSystem_Initialize	contrived	natural	2	
+src/engine/heap_memory.c	Heap_Alloc	contrived	natural	4	
+src/engine/heap_memory.c	Heap_AllocFromEnd	contrived	natural	5	
+src/engine/heap_memory.c	BgGfx_LoadTiles	minor	natural	1	
+src/engine/task_scheduler.c	TaskSystem_InitLists	minor	natural	1	
+src/engine/task_scheduler.c	TaskSystem_KillBelowPersistenceLevel	contrived	natural	1	
+src/engine/task_scheduler.c	Task_FindById	minor	natural	1	
+src/engine/task_scheduler.c	Task_KillById	minor	natural	3	
+src/engine/Background_ClearSlots.c	Background_ClearSlots	natural	natural	0	
+src/engine/runtime_input.c	TaskSystem_UpdateRoot	natural	natural	0	
+src/engine/runtime_input.c	Input_UpdatePadStates	minor	minor	0	PAD_UPDATE macro left as is: no helper to add and the loops are plain
+src/engine/runtime_input.c	Random_Next15	natural	natural	0	
+src/engine/heap_memory.c	Heap_Initialize	natural	natural	0	
+src/engine/heap_memory.c	Heap_Free	natural	natural	0	
+src/engine/heap_memory.c	Memory_FillWords	natural	natural	0	
+src/engine/heap_memory.c	Memory_Clear	natural	natural	0	
+src/engine/heap_memory.c	Memory_FillBytes	natural	natural	0	
+src/engine/heap_memory.c	Memory_Copy	natural	natural	0	
+src/engine/task_scheduler.c	Task_LinkToPriorityList	natural	natural	0	
+src/engine/task_scheduler.c	Task_UnlinkFromPriorityList	natural	natural	0	
+src/engine/task_scheduler.c	Task_Create	natural	natural	0	
+src/engine/task_scheduler.c	Task_CreateFromHeapEnd	natural	natural	0	
+src/engine/task_scheduler.c	Task_SetCallbacks	natural	natural	0	
+src/engine/task_scheduler.c	TaskSystem_RunFrame	natural	natural	0	
+src/engine/task_scheduler.c	Task_Kill	natural	natural	0	
+src/engine/task_scheduler.c	Task_TryDestroy	natural	natural	0	
+src/engine/resource_registry.c	ResourceRegistry_ClearEntries	minor	natural	2	
+src/engine/resource_registry.c	ResourceRegistry_RegisterResource	contrived	natural	7	
+src/engine/resource_registry.c	ResourceRegistry_AllocateEntry	contrived	contrived	20	two do/while(0) stay: without them global alloc gives r2 to i (entry's constant first set doubles its live length)
+src/engine/resource_registry.c	ResourceRegistry_FindEntry	natural	natural	0	
+src/engine/resource_registry.c	ResourceRegistry_Initialize	natural	natural	0	
+src/engine/resource_registry.c	ResourceRegistry_UnregisterResource	natural	natural	0	
+src/engine/resource_registry.c	ResourceRegistry_GetResource	natural	natural	0	
+src/engine/message_queue.c	MessageQueue_GetBuffers	natural	natural	0	
+src/engine/message_queue.c	MessageQueue_InitBuffers	natural	natural	0	
+src/engine/message_queue.c	MessageQueue_SwapBuffers	contrived	natural	3	
+src/engine/message_queue.c	MessageQueue_GetMessagesById	contrived	minor	16	if + do/while for the count: a plain while lets jump2 cross-jump the return
+src/engine/message_queue.c	MessageQueue_PostMessage	natural	natural	0	
+src/engine/iwram_code.c	Palette_CacheObjectBankArm	contrived	natural	3	
+src/engine/iwram_code.c	sub_08000430	contrived	contrived	1	ARM giant: tile-cursor byte-offset aliases, reqs pointer through IwAllocTiles and `u8 *b = 0` steer ARM allocation; plain gObjTileCursor/gUnk_02039000 differs in 126 insns
+src/engine/iwram_code.c	sub_08000E90	natural	natural	1	IwProject helper keeps sum = scaledSum (50 insns differ without it)
+src/engine/iwram_code.c	sub_08001038	natural	natural	0	
+src/engine/iwram_code.c	sub_08001120	natural	natural	0	
+src/engine/iwram_code.c	sub_080012E0	natural	natural	0	
+src/engine/math/ScalarApproach_ClampCentered.c	ScalarApproach_ClampCentered	contrived	minor	1	assignment inside the condition
+src/engine/math/ScalarApproach_ClampAngle.c	ScalarApproach_ClampAngle	contrived	minor	1	assignment inside the condition
+src/engine/math/ScalarApproach_HalfAngle.c	ScalarApproach_HalfAngle	contrived	natural	1	
+src/engine/math/ScalarApproach_QuarterAngle.c	ScalarApproach_QuarterAngle	contrived	natural	1	
+src/engine/math/ScalarApproach_HalfAngleArray.c	ScalarApproach_HalfAngleArray	contrived	natural	1	
+src/engine/math/ScalarApproach_EighthAngle.c	ScalarApproach_EighthAngle	contrived	natural	1	
+src/engine/math/ScalarApproach_SixteenthAngle.c	ScalarApproach_SixteenthAngle	contrived	natural	1	
+src/engine/math/ScalarApproach_QuarterAngleArray.c	ScalarApproach_QuarterAngleArray	contrived	natural	1	
+src/engine/math/ScalarApproach_EighthAngleArray.c	ScalarApproach_EighthAngleArray	contrived	natural	1	
+src/engine/math/ScalarApproach_SixteenthAngleArray.c	ScalarApproach_SixteenthAngleArray	contrived	natural	1	
+src/engine/math/ScalarApproach_ApplyAngleProfile.c	ScalarApproach_ApplyAngleProfile	minor	natural	1	
+src/engine/math/ScalarApproach_StepHalfArray.c	ScalarApproach_StepHalfArray	contrived	natural	1	
+src/engine/math/ScalarApproach_QuarterArray.c	ScalarApproach_QuarterArray	minor	natural	1	
+src/engine/math/ScalarApproach_EighthArray.c	ScalarApproach_EighthArray	minor	natural	1	
+src/engine/math/ScalarApproach_SixteenthArray.c	ScalarApproach_SixteenthArray	minor	natural	1	
+src/engine/math/ScalarApproach_UnwrapAngleArray.c	ScalarApproach_UnwrapAngleArray	minor	natural	1	
+src/engine/math/sub_08221D04.c	sub_08221D04	minor	natural	1	
+src/engine/math/sub_08221FEC.c	sub_08221FEC	minor	natural	1	
+src/engine/math/ScalarApproach_Snap2Array.c	ScalarApproach_Snap2Array	contrived	natural	1	
+src/engine/math/ScalarApproach_Snap4Array.c	ScalarApproach_Snap4Array	contrived	natural	1	
+src/engine/math/ScalarApproach_Snap8Array.c	ScalarApproach_Snap8Array	contrived	natural	1	
+src/engine/math/ScalarApproach_Snap16Array.c	ScalarApproach_Snap16Array	contrived	natural	1	
+src/engine/math/sub_08221CC8.c	sub_08221CC8	contrived	natural	8	
+src/engine/math/sub_08221F54.c	sub_08221F54	contrived	natural	3	
+src/engine/math/ScalarApproach_DivideAngleStep.c	ScalarApproach_DivideAngleStep	contrived	natural	3	
+src/engine/math/ScalarApproach_ApplyWrappedProfileArray.c	ScalarApproach_ApplyWrappedProfileArray	minor	natural	3	
+src/engine/math/ScalarApproach_ApplyClampedProfileArray.c	ScalarApproach_ApplyClampedProfileArray	contrived	minor	12	do/while(0) around ++values stays: without it count outranks values in global alloc
+src/engine/math/Math_GetTargetAngleAndDistance.c	Math_GetTargetAngleAndDistance	minor	natural	1	
+src/engine/math/Math_SetMotionPosition.c	Math_SetMotionPosition	minor	minor	0	raw +0x20/+0x24 stores on untyped pointers: needs a motion struct shared with callers
+src/engine/math/ScalarApproach_StepHalf.c	ScalarApproach_StepHalf	natural	natural	0	
+src/engine/math/ScalarApproach_StepQuarter.c	ScalarApproach_StepQuarter	natural	natural	0	
+src/engine/math/ScalarApproach_StepEighth.c	ScalarApproach_StepEighth	natural	natural	0	
+src/engine/math/ScalarApproach_StepSixteenth.c	ScalarApproach_StepSixteenth	natural	natural	0	
+src/engine/math/ScalarApproach_UnwrapAngle.c	ScalarApproach_UnwrapAngle	natural	natural	0	
+src/engine/math/sub_082218A8.c	sub_082218A8	natural	natural	0	
+src/engine/math/ScalarApproach_ApplyProfile.c	ScalarApproach_ApplyProfile	natural	natural	0	
+src/engine/math/sub_08221AB8.c	sub_08221AB8	natural	natural	0	
+src/engine/sound/Sound_IsSongPlaying.c	Sound_IsSongPlaying	contrived	natural	1	
+src/engine/sound/Sound_PauseChannel12.c	Sound_PauseChannel12	minor	natural	1	
+src/engine/sound/Sound_SetChannel10Tempo.c	Sound_SetChannel10Tempo	minor	natural	1	
+src/engine/sound/Sound_PlaySong.c	Sound_PlaySong	minor	natural	1	
+src/engine/sound/Sound_PlaySongChecked.c	Sound_PlaySongChecked	contrived	natural	1	
+src/engine/sound/Sound_PlayTrackedSong.c	Sound_PlayTrackedSong	contrived	minor	1	players pointer: without it the table address is loaded after the index
+src/engine/sound/Sound_PlayChannel12Song.c	Sound_PlayChannel12Song	contrived	minor	1	assignment inside the index: it loads the table address before the player number
+src/engine/sound/Sound_FadeOutChannel12.c	Sound_FadeOutChannel12	minor	natural	1	
+src/engine/sound/Sound_StopSong.c	Sound_StopSong	contrived	minor	1	slots pointer: loads the table address before the player number
+src/engine/sound/Sound_StopAllTrackedSongs.c	Sound_StopAllTrackedSongs	minor	natural	1	
+src/engine/sound/Sound_RestartPlayer29And30Songs.c	Sound_RestartPlayer29And30Songs	minor	natural	1	
+src/engine/sound/Sound_RestartPlayer30Song.c	Sound_RestartPlayer30Song	minor	natural	1	
+src/engine/sound/Sound_SuspendPlayer29And30Songs.c	Sound_SuspendPlayer29And30Songs	minor	natural	1	
+src/engine/sound/Sound_SuspendPlayer30Song.c	Sound_SuspendPlayer30Song	minor	natural	1	
+src/engine/sound/Sound_StopPlayer30Song.c	Sound_StopPlayer30Song	minor	natural	1	
+src/engine/sound/Sound_FadeOutChannel10.c	Sound_FadeOutChannel10	minor	natural	1	
+src/engine/sound/Sound_PauseChannel10.c	Sound_PauseChannel10	minor	natural	1	
+src/engine/sound/Sound_StopTrackedSong.c	Sound_StopTrackedSong	contrived	minor	1	slots pointer: loads the table address before the player number
+src/engine/sound/MusicSlots_StopAllAndRetainResumable.c	MusicSlots_StopAllAndRetainResumable	contrived	natural	1	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_DispatchPending	minor	minor	4	state local and count helper stay: the pointer reload order depends on them
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_PlaySong	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_StartSongDirect	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_StartTrackedSong	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_FadeInChannel10	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_PauseChannel10	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_FadeOutChannel10	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_StartChannel12	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_FadeInChannel12	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_PauseChannel12	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_FadeOutChannel12	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_Tick	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_Destroy	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_Register	natural	natural	0	
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_Create	natural	natural	0	
+src/engine/sound/Sound_PlayTrackedSongFromScript.c	Sound_PlayTrackedSongFromScript	natural	natural	0	
+src/engine/sound/Sound_PlayTrackedSongFromScriptAlternate.c	Sound_PlayTrackedSongFromScriptAlternate	natural	natural	0	
+src/engine/sound/Sound_StopTrackedSongFromScript.c	Sound_StopTrackedSongFromScript	natural	natural	0	
+src/engine/sound/Sound_FadeInChannel10.c	Sound_FadeInChannel10	natural	natural	0	
+src/engine/sound/Sound_FadeInChannel10FromScript.c	Sound_FadeInChannel10FromScript	natural	natural	0	
+src/engine/sound/Sound_PauseChannel10FromScript.c	Sound_PauseChannel10FromScript	natural	natural	0	
+src/engine/sound/Sound_FadeOutChannel10FromScript.c	Sound_FadeOutChannel10FromScript	natural	natural	0	
+src/engine/sound/Sound_FadeInChannel12.c	Sound_FadeInChannel12	natural	natural	0	
+src/engine/sound/Sound_FadeInChannel12FromScript.c	Sound_FadeInChannel12FromScript	natural	natural	0	
+src/engine/sound/Sound_PauseChannel12FromScript.c	Sound_PauseChannel12FromScript	natural	natural	0	
+src/engine/sound/Sound_FadeOutChannel12FromScript.c	Sound_FadeOutChannel12FromScript	natural	natural	0	
+src/engine/sound/Sound_SetChannel10TempoFromScript.c	Sound_SetChannel10TempoFromScript	natural	natural	0	
+src/engine/sound/Sound_SetPlayer10VolumeFromScript.c	Sound_SetPlayer10VolumeFromScript	natural	natural	0	
+src/engine/sound/Sound_StartSongDirect.c	Sound_StartSongDirect	natural	natural	0	
+src/engine/sound/Sound_StartSongDirectFromScript.c	Sound_StartSongDirectFromScript	natural	natural	0	
+src/engine/sound/Sound_StopSongFromScript.c	Sound_StopSongFromScript	natural	natural	0	
+src/engine/sound/Sound_ResumePersistentSongs.c	Sound_ResumePersistentSongs	natural	natural	0	
+src/engine/sound/Sound_ResumePersistentSongsFromScript.c	Sound_ResumePersistentSongsFromScript	natural	natural	0	
+src/engine/sound/sub_0822B4B8.c	sub_0822B4B8	natural	natural	0	
+src/engine/sound/sub_0822B578.c	sub_0822B578	natural	natural	0	
+src/engine/sound/sub_0822B584.c	sub_0822B584	natural	natural	0	
+src/engine/video/tile_animation.c	TileAnimation_Destroy	minor	natural	1	
+src/engine/video/tile_animation.c	TileAnimation_FindFreeChannel	minor	natural	1	
+src/engine/video/tile_animation.c	TileAnimation_FindChannel	minor	natural	1	
+src/engine/video/tile_animation.c	TileAnimation_Upload	contrived	natural	6	
+src/engine/video/tile_animation.c	TileAnimation_Configure	contrived	natural	9	
+src/engine/video/tile_animation.c	TileAnimation_GetTask	natural	natural	0	
+src/engine/video/tile_animation.c	TileAnimation_Advance	natural	natural	0	
+src/engine/video/tile_animation.c	TileAnimation_Update	natural	natural	0	
+src/engine/video/tile_animation.c	TileAnimation_Initialize	natural	natural	0	
+src/engine/video/tile_animation.c	TileAnimation_Create	natural	natural	0	
+src/engine/video/tile_animation.c	TileAnimation_Stop	natural	natural	0	
+src/engine/video/sprite_pool.c	SpritePool_Update	minor	natural	1	
+src/engine/video/sprite_pool.c	SpritePool_Destroy	minor	natural	1	
+src/engine/video/sprite_pool.c	SpritePool_Initialize	minor	natural	1	
+src/engine/video/sprite_pool.c	SpritePool_FindFreeSlot	contrived	natural	1	
+src/engine/video/sprite_pool.c	SpritePool_Create	natural	natural	0	
+src/engine/video/sprite_pool.c	SpritePool_Find	natural	natural	0	
+src/engine/video/sprite_pool.c	SpritePool_Allocate	natural	natural	0	
+src/engine/video/sprite_pool.c	SpritePool_SetResource	natural	natural	0	
+src/engine/video/sprite_pool.c	SpritePool_SetFrame	natural	natural	0	
+src/engine/video/sprite_pool.c	SpritePool_SetPalette	natural	natural	0	
+src/engine/video/sprite_pool.c	SpritePool_SetPosition	natural	natural	0	
+src/engine/video/sprite_pool.c	SpritePool_StartAnimation	natural	natural	0	
+src/engine/video/sprite_pool.c	SpritePool_SetAnimationFrame	natural	natural	0	
+src/engine/video/sprite_pool.c	SpritePool_AdvanceAnimation	natural	natural	0	
+src/engine/video/sprite_pool.c	SpritePool_Activate	natural	natural	0	
+src/engine/video/sprite_pool.c	SpritePool_Remove	natural	natural	0	
+src/engine/video/display_animation.c	DisplayAnimation_InitializeSequence	contrived	natural	1	
+src/engine/video/display_animation.c	DisplayAnimation_SetFlags	minor	natural	1	
+src/engine/video/display_animation.c	DisplayAnimation_ClearFlags	minor	natural	1	
+src/engine/video/fill_tilemap_rectangle.c	SceneTilemap_FillRectangle	contrived	natural	1	
+src/engine/video/display_animation.c	DisplayAnimation_TestFinished	minor	natural	1	
+src/engine/video/display_animation.c	DisplayAnimation_GetTileIndex	minor	natural	1	
+src/engine/video/display_animation.c	DisplayAnimation_UpdatePlayback	contrived	minor	6	keyframe resource pointer temp stays: the ROM computes its address first
+src/engine/video/display_animation.c	DisplayAnimation_SetEntry	minor	minor	1	union body pointer used in both branches: direct member access differs
+src/engine/video/display_animation.c	DisplayAnimation_GetFrameBoundary	natural	natural	0	
+src/engine/video/display_animation.c	DisplayAnimation_Destroy	natural	natural	0	
+src/engine/video/display_animation.c	DisplayAnimation_InitializeKeyframes	contrived	contrived	3	gotos stay: the shared return -1 sits between the two checks
+src/engine/video/display_animation.c	DisplayAnimation_SetPosition	natural	natural	0	
+src/engine/video/display_animation.c	DisplayAnimation_TestFlags	natural	natural	0	
+src/engine/video/display_animation.c	DisplayAnimation_SetPriority	minor	minor	1	per-branch sprite pointers needed for the address computation
+src/engine/video/display_animation.c	DisplayAnimation_SetPalette	minor	minor	1	per-branch sprite pointers needed for the address computation
+src/engine/video/display_animation.c	DisplayAnimation_SelectPaletteBank	natural	natural	0	
+src/engine/video/display_animation.c	DisplayAnimation_SetTileSource	natural	natural	0	
+src/engine/video/wrapped_tilemap_cells.c	SceneTilemap_GetWrappedCell	minor	minor	4	stepwise pointer adds: a single expression reassociates
+src/engine/video/interrupts_video.c	InterruptsAndVideo_InitRuntime	contrived	minor	30	interrupts local holds INTR_FLAG_GAMEPAK: a direct store routes the constant through another register
+src/engine/video/interrupts_video.c	InterruptsAndVideo_Initialize	contrived	natural	1	
+src/engine/video/interrupts_video.c	InterruptsAndVideo_WaitFrames	minor	natural	1	
+src/engine/video/interrupts_video.c	InterruptsAndVideo_OnVideoUploadTask	contrived	natural	1	
+src/engine/video/interrupts_video.c	InterruptsAndVideo_OnGraphicsUpdateTask	contrived	natural	2	
+src/engine/video/interrupts_video.c	InterruptsAndVideo_WaitForVBlank	natural	natural	0	
+src/engine/video/interrupts_video.c	InterruptsAndVideo_OnVBlank	natural	natural	0	
+src/engine/video/interrupts_video.c	InterruptsAndVideo_OnVCount	contrived	contrived	12	register address and byte-pointer temps stay: the ROM loads BG0HOFS address then the 0xff mask before the byte
+src/engine/video/interrupts_video.c	InterruptsAndVideo_RunIdleHook	natural	natural	0	
+src/engine/video/interrupts_video.c	InterruptsAndVideo_RunFrameHook	natural	natural	0	
+src/engine/video/interrupts_video.c	InterruptsAndVideo_OnUnusedInterrupt	natural	natural	0	
+src/engine/video/sprite.c	Sprite_Init	contrived	minor	10	negate-and-shift list flag: (flags & 0x80) != 0 evaluates in another order (22 insns); stores of previous/next between the choice and the link stay
+src/engine/video/sprite.c	Sprite_CopyRenderState	minor	minor	3	visible temp: the ROM loads the visibility byte before the other byte copies and stores it after them; 8-byte frame state copied through a struct view because the shared sprite struct keeps the fields flat
+src/engine/video/sprite.c	Sprite_InitSystem	natural	natural		
+src/engine/video/sprite.c	Sprite_SetCurrentListHead	natural	natural		
+src/engine/video/sprite.c	Effect_SetCurrentListHead	natural	natural		
+src/engine/video/sprite.c	Anim_SetCurrentListHead	natural	natural		
+src/engine/video/sprite.c	Sprite_LinkToList	natural	natural		
+src/engine/video/sprite.c	Sprite_UnlinkFromList	natural	natural		
+src/engine/video/sprite.c	Effect_LinkToList	natural	natural		
+src/engine/video/sprite.c	Effect_UnlinkFromList	natural	natural		
+src/engine/video/sprite.c	Anim_LinkToList	natural	natural		
+src/engine/video/sprite.c	Anim_UnlinkFromList	natural	natural		
+src/engine/video/sprite.c	Video_SetRenderCallbacks	natural	natural		
+src/engine/video/sprite.c	Sprite_InitUnlinked	natural	natural		
+src/engine/video/sprite.c	Sprite_Remove	natural	natural		
+src/engine/video/sprite.c	Sprite_ResetRenderDefaults	natural	natural		
+src/engine/video/sprite.c	Sprite_SetOriginStub	natural	natural		
+src/engine/video/sprite.c	Sprite_ApplyAnimation	natural	natural		
+src/engine/video/sprite.c	Sprite_SetAnimDataIfPresent	natural	natural		
+src/engine/video/sprite.c	Sprite_QueueFramePieces	minor	minor	4	pieces byte pointer then cast into piece: casting into piece directly moves the cursor setup (14 hunks); frame advanced in two statements
+src/engine/video/sprite.c	Sprite_RenderScaledList	contrived	minor	14	do/while(0) around the list head fetch: without it flow gives resource a higher priority than the cursor and they swap r5/r6
+src/engine/video/sprite.c	Sprite_RenderCameraRelativeList	contrived	contrived	6	nested do/while(0) around the list head fetch: one level or none swaps cursor and resource registers (22 insns)
+src/engine/video/sprite.c	Sprite_RenderFlipAwareList	contrived	minor	7	short temp for offsetY in the unflipped vertical arm: the plain subtraction changes 80 insns
+src/engine/video/sprite.c	Sprite_RenderUnflippedList	minor	minor	1	edge temporaries in the culling box
+src/engine/video/sprite.c	SpriteTiles_LoadResource	contrived	natural	2	
+src/engine/video/sprite.c	AnimData_FindEntry	minor	natural	1	
+src/engine/video/sprite.c	ObjGfx_LoadTiles	contrived	contrived	25	queue length saved through src, entry alias and if + do/while: a plain for loop swaps the registers of i, entry and src (global alloc priority; one copy insn remains with an entry alias)
+src/engine/video/sprite.c	Video_OnRenderNoOp	natural	natural		
+src/engine/video/sprite.c	AnimData_InitPalettePool	natural	natural		
+src/engine/video/sprite.c	AnimData_SetResourceBank	natural	natural		
+src/engine/video/sprite.c	AnimData_SelectPaletteBank	natural	natural		
+src/engine/video/sprite.c	ObjGfx_ResetAllocationCounters	natural	natural		
+src/engine/video/sprite.c	ObjGfx_AllocateTileSlot	natural	natural		
+src/engine/video/sprite.c	ObjGfx_UploadQueuedTiles	natural	natural		
+src/engine/video/sprite.c	SpriteOam_ResetQueue	natural	natural		
+src/engine/video/sprite.c	AnimData_Load	contrived	minor	3	entry->offset + base10 computed twice; found flag kept in a register
+src/engine/video/sprite.c	SpriteOam_FinalizeQueue	contrived	minor	24	base reused for the OAM buffer and sine table (gcse/cprop would fold a typed pointer); clear cursor built by integer sum for the ROM operand order
+src/engine/video/background_layers.c	Bg_ClearAllTilemaps	minor	natural	1	
+src/engine/video/background_layers.c	Bg_ResetDisplay	contrived	natural	3	
+src/engine/video/background_layers.c	Bg_UpdateScrollShadow	contrived	natural	12	
+src/engine/video/background_layers.c	Bg_UploadMapsAndTiles	minor	natural	1	
+src/engine/video/background_layers.c	Video_GetBackgroundMap	natural	natural		
+src/engine/video/background_layers.c	Bg_ClearTilemap	natural	natural		
+src/engine/video/background_layers.c	Bg_Initialize	minor	minor	6	masked clear kept in a local: a plain ~0xE00 (or the existing Bg_DisableDisplay) folds to a 16-bit constant, the ROM loads the 32-bit mask
+src/engine/video/background_layers.c	Bg_SetTileUpload	natural	natural		
+src/engine/video/background_layers.c	Bg_SetPriority	natural	natural		
+src/engine/video/background_layers.c	Bg_SetCharacterBase	minor	minor	1	u16 temp per case: storing the expression directly drops the ROM's halfword narrowing
+src/engine/video/background_layers.c	Bg_SetAffineTransform	contrived	minor	6	the reciprocal inline keeps a two-step divide (the one-line form changes the argument conversion)
+src/engine/video/background_layers.c	Bg_FillTilemapRectangle	minor	natural	3	
+src/engine/video/background_layers.c	Bg_CopyTilemapRectangle	minor	natural	3	
+src/engine/video/background_layers.c	BgGfx_FindEntryById	natural	natural		
+src/engine/video/background_layers.c	Bg_SetTilemapEntry	natural	natural		
+src/engine/video/background_layers.c	Bg_UploadTileEntries	contrived	natural	9	
+src/engine/video/background_layers.c	Bg_CopyTiles	minor	natural	9	
+src/engine/video/background_layers.c	Bg_SetupLayers	contrived	minor	12	origin and size pass through locals: storing the expressions directly reorders the entry reads
+src/engine/video/background_layers.c	Bg_SetLayerMap	contrived	minor	4	size through u16 locals: reading entry fields twice emits extra loads
+src/engine/video/background_layers.c	Bg_ResetScale	natural	natural		
+src/engine/video/background_layers.c	Bg_GetMapRow	natural	natural		
+src/engine/video/background_layers.c	Bg_SetupLayer	natural	natural		
+src/engine/video/background_layers.c	Text_DrawNumber	minor	minor	0	DIGIT macro per decimal place, as the ROM unrolls it
+src/engine/video/background_tilemap.c	BgGfx_LoadTilemap	minor	minor	5	screenX reused for the exposed row: a separate local swaps registers (18 insns); metatile column macro
+src/engine/video/background_tilemap.c	BgGfx_LoadTilemapAtPosition	natural	natural		
+src/engine/video/background_tilemap.c	BgGfx_LoadTilemapSimple	natural	natural		
+src/engine/video/sprite_oam.c	SpriteOam_QueueProjectedSprites	contrived	contrived	20	goto next and manual advance
+src/engine/video/sprite_oam.c	SpriteOam_QueueCameraRelativeSprites	contrived	contrived	12	goto/continue-with-advance, parked matrix pointer and flag copies: see the next commits
+src/engine/video/sprite_oam.c	SpriteOam_QueueFlaggedProjectedSprites	contrived	contrived	20	goto next and manual advance
+src/engine/video/sprite_oam.c	SpriteOam_QueueOverlayProjectedSprites	contrived	contrived	20	goto next and manual advance
+src/engine/video/text_graphics.c	Text_FlushTileUploads	contrived	natural	4	
+src/engine/video/text_graphics.c	Text_FindCachedGlyph	minor	natural	4	
+src/engine/video/text_graphics.c	Text_DrawGlyph	contrived	minor	12	cache entry address built by integer sum (operand order); nibble masks held in locals
+src/engine/video/text_graphics.c	Text_ReleaseCachedGlyph	contrived	natural	2	
+src/engine/video/text_graphics.c	TextWindow_BlankRect	contrived	natural	3	
+src/engine/video/text_graphics.c	TextWindow_DrawWideGlyph	minor	natural	3	
+src/engine/video/text_graphics.c	TextWindow_FillTileGraphics	minor	natural	1	
+src/engine/video/text_graphics.c	Video_OnFrameNoOp	natural	natural		
+src/engine/video/text_graphics.c	Text_QueueTileUpload	natural	natural		
+src/engine/video/text_graphics.c	Text_ResetFontResource	natural	natural		
+src/engine/video/text_graphics.c	Text_GetFontResource	natural	natural		
+src/engine/video/text_graphics.c	Text_LoadFontResource	natural	natural		
+src/engine/video/text_graphics.c	Text_GetNarrowGlyphCount	natural	natural		
+src/engine/video/text_graphics.c	Text_GetWideGlyphCount	natural	natural		
+src/engine/video/text_graphics.c	Text_GetNarrowGlyphData	natural	natural		
+src/engine/video/text_graphics.c	Text_GetWideGlyphData	natural	natural		
+src/engine/video/text_graphics.c	Text_ClearGlyphCache	natural	natural		
+src/engine/video/text_graphics.c	Text_GetGlyphCache	natural	natural		
+src/engine/video/text_graphics.c	BackgroundMap_ClearTextRect	natural	natural		
+src/engine/video/text_graphics.c	TextWindow_DrawNarrowGlyph	natural	natural		
+src/engine/video/text_graphics.c	TextWindow_InitializeGraphics	natural	natural		
+src/engine/video/scanline_effect.c	ScanlineEffect_StageTransfer	minor	minor	11	signed switch cast on the mode; BG3 scroll default before the switch
+src/engine/video/scanline_effect.c	ScanlineEffect_StopTransfer	minor	minor	11	signed switch cast on the mode; BG3 scroll default before the switch
+src/engine/video/scanline_effect.c	TextWindow_LoadFramePalette	natural	natural		
+src/engine/video/scanline_effect.c	Mosaic_Initialize	natural	natural		
+src/engine/video/scanline_effect.c	Mosaic_SetParameters	natural	natural		
+src/engine/video/scanline_effect.c	Mosaic_ResetParameters	natural	natural		
+src/engine/video/scanline_effect.c	Mosaic_UploadRegisters	natural	natural		
+src/engine/video/scanline_effect.c	ScanlineEffect_Initialize	natural	natural		
+src/engine/video/scanline_effect.c	ScanlineEffect_SetSource	natural	natural		
+src/engine/video/scanline_effect.c	ScanlineEffect_GetBuffer	natural	natural		
+src/engine/video/scanline_effect.c	ScanlineEffect_GetHorizontalScrollRegister	natural	natural		
+src/engine/video/scanline_effect.c	ScanlineEffect_GetVerticalScrollRegister	natural	natural		
+src/engine/video/anim_sprite.c	AnimSprite_InitCleared	contrived	natural	2	
+src/engine/video/anim_sprite.c	AnimSprite_InitLinked	contrived	minor	4	negate-and-shift list flag
+src/engine/video/anim_sprite.c	Blend_SetAlpha	natural	natural		
+src/engine/video/anim_sprite.c	Blend_Disable	natural	natural		
+src/engine/video/anim_sprite.c	Anim_ResetDefaultFlags	natural	natural		
+src/engine/video/anim_sprite.c	Anim_Remove	natural	natural		
+src/engine/video/anim_sprite.c	Anim_RemoveAllInCurrentList	natural	natural		
+src/engine/video/anim_sprite.c	ResourceHeader_Relocate	natural	natural		
+src/engine/video/anim_sprite.c	Anim_FindGlyphEntryById	natural	natural		
+src/engine/video/anim_sprite.c	AnimSprite_SelectGlyph	natural	natural		
+src/engine/video/anim_sprite.c	AnimSprite_InitAtPosition	natural	natural		
+src/engine/video/anim_sprite.c	Anim_LoadKeyframe	natural	natural		
+src/engine/video/anim_sprite.c	Sprite_OnRenderPhase	natural	natural		
+src/engine/video/anim_sprite.c	Widget_CopyMasked	natural	natural		
+src/engine/video/anim_sprite.c	Anim_SelectPaletteBank	minor	minor	2	selected temp: reading the stored bank directly changes one load
+src/engine/video/anim/Collision_AccumulateNearbyResponse.c	Collision_AccumulateNearbyResponse	minor	natural	1	
+src/engine/video/anim/Anim_ApplyDurationScales.c	Anim_ApplyDurationScales	contrived	natural	1	
+src/engine/video/anim/Anim_SetSequence.c	Anim_SetSequence	contrived	minor	1	address local reused for the frame list and first command; weight masked through a constant-first local
+src/engine/video/anim/Anim_RestartSequence.c	Anim_RestartSequence	contrived	natural	1	
+src/engine/video/anim/Anim_SetDurationScale.c	Anim_SetDurationScale	contrived	natural	1	
+src/engine/video/anim/Anim_ResetDurationScale.c	Anim_ResetDurationScale	contrived	natural	1	
+src/engine/video/anim/sub_0822108C.c	sub_0822108C	contrived	minor	1	sequence entry address built by integer sum (operand order)
+src/engine/video/anim/Random_InitValueTable.c	Random_InitValueTable	contrived	contrived	1	do/while(0) around the store raises the value's allocation priority
+src/engine/video/anim/Palette_BlendBank.c	Palette_BlendBank	minor	natural	1	
+src/engine/video/anim/Math_Atan2.c	Math_Atan2	minor	natural	1	
+src/engine/video/anim/sub_08221548.c	sub_08221548	minor	natural	1	
+src/engine/video/anim/Input_UpdateKeyRepeat.c	Input_UpdateKeyRepeat	contrived	natural	1	
+src/engine/video/anim/Anim_DrawDecimalDigits.c	Anim_DrawDecimalDigits	contrived	minor	1	DIGIT macro per decimal place; ((0 - x)
+src/engine/video/anim/Anim_SetFrameDurationScale.c	Anim_SetFrameDurationScale	minor	natural	1	
+src/engine/video/anim/Anim_Step.c	Anim_Step	contrived	natural	1	
+src/engine/video/anim/Anim_SetKeyframes.c	Anim_SetKeyframes	contrived	natural	1	
+src/engine/video/anim/Box_Overlaps.c	Box_Overlaps	natural	natural		
+src/engine/video/anim/sub_08220E6C.c	sub_08220E6C	minor	minor	2	sequence entry address built by integer sum (operand order)
+src/engine/video/anim/Palette_InterpolateBanks.c	Palette_InterpolateBanks	natural	natural		
+src/engine/video/anim/Sprite_BlinkUntilExpired.c	Sprite_BlinkUntilExpired	minor	minor	0	table alias macro
+src/engine/video/anim/String_CopyPadded.c	String_CopyPadded	natural	natural		
+src/engine/video/anim/Crc_ComputeCcitt16.c	Crc_ComputeCcitt16	natural	natural		
+src/engine/video/anim/Crc_ComputeIbm16.c	Crc_ComputeIbm16	natural	natural		
+src/engine/video/anim/Math_InitHooks.c	Math_InitHooks	natural	natural		
+src/engine/video/anim/Math_ShutdownHooks.c	Math_ShutdownHooks	natural	natural		
+src/engine/video/anim/Math_AngleToEightWayDirection.c	Math_AngleToEightWayDirection	natural	natural		
+src/engine/video/anim/Math_AngleToFourWayDirection.c	Math_AngleToFourWayDirection	natural	natural		
+src/engine/video/anim/Vec16_Lerp.c	Vec16_Lerp	natural	natural		
+src/engine/video/palette/sub_08216F18.c	sub_08216F18	minor	natural	1	
+src/engine/video/palette/Video_SetWindowBounds.c	Video_SetWindowBounds	minor	natural	1	
+src/engine/video/palette/Video_SetWindowLayerMasks.c	Video_SetWindowLayerMasks	minor	natural	1	
+src/engine/video/palette/Video_SaveWindowLayerMasks.c	Video_SaveWindowLayerMasks	minor	natural	1	
+src/engine/video/palette/Video_RestoreWindowLayerMasks.c	Video_RestoreWindowLayerMasks	minor	natural	1	
+src/engine/video/palette/Video_SaveDisplayControl.c	Video_SaveDisplayControl	minor	natural	1	
+src/engine/video/palette/Video_RestoreDisplayControl.c	Video_RestoreDisplayControl	minor	natural	1	
+src/engine/video/palette/Video_SetBlendControl.c	Video_SetBlendControl	minor	natural	1	
+src/engine/video/palette/Video_SetBlendAlpha.c	Video_SetBlendAlpha	minor	natural	1	
+src/engine/video/palette/Video_SetBlendBrightness.c	Video_SetBlendBrightness	minor	natural	1	
+src/engine/video/palette/sub_08217090.c	sub_08217090	minor	natural	1	
+src/engine/video/palette/sub_082170D4.c	sub_082170D4	minor	natural	1	
+src/engine/video/palette/sub_082170FC.c	sub_082170FC	minor	natural	1	
+src/engine/video/palette/sub_0821710C.c	sub_0821710C	minor	natural	1	
+src/engine/video/palette/ResourceSlots_Reset.c	ResourceSlots_Reset	minor	natural	1	
+src/engine/video/palette/sub_08216ED0.c	sub_08216ED0	natural	natural		
+src/engine/video/palette/Palette_GetBackgroundBuffer.c	Palette_GetBackgroundBuffer	natural	natural		
+src/engine/video/palette/sub_082171C0.c	sub_082171C0	natural	natural		
+src/engine/video/palette/sub_08216E54.c	sub_08216E54	contrived	contrived	0	cached payload address computed as a heap-relative difference; the literal address folds to one load
+src/engine/video/palette/Palette_CacheReservedObjectBank.c	Palette_CacheReservedObjectBank	contrived	natural	1	
+src/engine/video/palette/Palette_CacheObjectBank.c	Palette_CacheObjectBank	contrived	natural	1	
+src/engine/video/palette/Palette_UploadBuffers.c	Palette_UploadBuffers	contrived	natural	1	
+src/engine/video/palette/Palette_LoadWorkingColors.c	Palette_LoadWorkingColors	contrived	natural	1	
+src/engine/video/palette/Palette_RefreshObjectBanks.c	Palette_RefreshObjectBanks	contrived	natural	1	
+src/engine/video/palette/Palette_CopyBank.c	Palette_CopyBank	minor	natural	1	
+src/engine/video/palette/Palette_ResetObjectAllocation.c	Palette_ResetObjectAllocation	natural	natural		
+src/engine/video/palette/Palette_SetBackdropColor.c	Palette_SetBackdropColor	natural	natural		
+src/engine/video/palette/Effect_SetOrigin.c	Effect_SetOrigin	natural	natural		
+src/engine/video/palette/Effect_SetPalette.c	Effect_SetPalette	natural	natural		
+src/engine/video/palette/Effect_Initialize.c	Effect_Initialize	contrived	natural	1	
+src/engine/video/palette/Effect_Remove.c	Effect_Remove	contrived	natural	1	
+src/engine/video/palette/ParticleSprite_Initialize.c	ParticleSprite_Initialize	contrived	natural	1	
+src/engine/video/palette/sub_08217E40.c	sub_08217E40	contrived	natural	1	
+src/engine/video/palette/SpriteDrawable_SelectTileFrame.c	SpriteDrawable_SelectTileFrame	minor	natural	1	
+src/engine/video/palette/ObjShape_InitTables.c	ObjShape_InitTables	minor	natural	1	
+src/engine/video/palette/sub_08217BBC.c	sub_08217BBC	contrived	natural	1	
+src/engine/video/palette/sub_08217C7C.c	sub_08217C7C	minor	minor	1	gray summed with += to keep the loop shape; palette rows viewed as 16-entry arrays
+src/engine/video/palette/Palette_ApplyBackgroundFade.c	Palette_ApplyBackgroundFade	minor	minor	20	productOrBank holds the fade product then the bank counter (register choice); u16 casts pick the multiply operand form
+src/engine/video/palette/sub_08217430.c	sub_08217430	contrived	contrived	32	unreachable call keeps the bank pointer in r3 (4th-argument preference); do/while(0) keeps the black-fade loop register order; IsKey32E helper shapes the flag test
+src/engine/video/sprite_component/SpriteComponent_Suspend.c	SpriteComponent_Suspend	minor	natural	1	
+src/engine/video/sprite_component/SpriteComponent_Resume.c	SpriteComponent_Resume	natural	natural	1	
+src/engine/video/sprite_component/SpriteComponent_SetFramePosition.c	SpriteComponent_SetFramePosition	minor	natural	1	
+src/engine/video/sprite_component/SceneSpriteCollider_Init.c	SceneSpriteCollider_Init	contrived	minor	1	initialFrame local keeps the constant load before the store
+src/engine/video/sprite_component/SpriteComponent_Update.c	SpriteComponent_Update	contrived	minor	1	const s8 array holds the sort-order base (constant stays in a saved register)
+src/engine/video/sprite_component/ArmorIndicator_DestroySprite.c	ArmorIndicator_DestroySprite	minor	natural	1	
+src/engine/video/sprite_component/SpriteComponent_ConfigureCollider.c	SpriteComponent_ConfigureCollider	minor	natural	1	
+src/engine/video/sprite_component/SpriteComponent_GetCollisionStatus.c	SpriteComponent_GetCollisionStatus	natural	natural	1	
+src/engine/video/sprite_component/SpriteComponent_Init.c	SpriteComponent_Init	minor	minor	1	callback addresses held in locals so both load before the stores
+src/engine/video/sprite_component/SpriteComponent_Destroy.c	SpriteComponent_Destroy	minor	minor	1	returns the component or callback result left in r0
+src/engine/video/sprite_component/SceneActorAttachment_MarkContact.c	SceneActorAttachment_MarkContact	natural	natural		
+src/engine/video/sprite_component/ProximityVolume_InitializeCallbacks.c	ProximityVolume_InitializeCallbacks	minor	minor	1	file-local callback setter keeps both addresses loaded before the stores
+src/engine/video/sprite_component/ProximityVolume_ContainsPlayer.c	ProximityVolume_ContainsPlayer	minor	natural	1	
+src/engine/video/sprite_component/ProximityVolume_DispatchUpdate.c	ProximityVolume_DispatchUpdate	minor	natural	1	
+src/engine/video/sprite_component/ProximityVolume_SetPosition.c	ProximityVolume_SetPosition	minor	natural	1	
+src/engine/video/sprite_component/ProximityVolume_ClearLatch.c	ProximityVolume_ClearLatch	natural	natural	1	
+src/engine/video/sprite_component/ProximityVolume_SetParameter.c	ProximityVolume_SetParameter	natural	natural	1	
+src/engine/video/sprite_component/sub_08180850.c	sub_08180850	minor	natural	1	
+src/engine/video/sprite_component/SceneMotion_InitState.c	SceneMotion_InitState	natural	natural		
+src/engine/video/sprite_component/ProximityVolume_Update.c	ProximityVolume_Update	natural	natural		
+src/engine/video/sprite_component/ProximityVolume_IdleCallback.c	ProximityVolume_IdleCallback	natural	natural		
+src/system/clock/clock_events.c	ClockEvents_Update	contrived	minor	1	zero set through do/while(0) so it stays in a register for the frame and noon-latch stores
+src/system/clock/clock_events.c	ClockEvents_RunScript	natural	natural		
+src/system/clock/clock_events.c	ClockEvents_Destroy	natural	natural		
+src/system/clock/clock_events.c	ClockEvents_Initialize	natural	natural		
+src/system/clock/clock_events.c	ClockEvents_Create	natural	natural		
+src/system/clock/time_palette.c	TimePalette_GetSourceIndex	natural	natural		
+src/system/clock/time_palette.c	TimePalette_UpdateTransition	natural	natural		
+src/system/clock/time_palette.c	TimePalette_InitTransition	natural	natural		
+src/system/clock/region_menu.c	Time_OnLoadSave	natural	natural	1	
+src/system/clock/region_menu.c	Time_ShowRegionMenu	minor	natural	1	
+src/system/clock/region_menu.c	Time_HandleRegionKeypad	contrived	minor	1	value assigned twice around the script argument; pointer and mask temporaries clear the display bits
+src/system/clock/region_menu.c	Time_LoadRegionList	contrived	natural	1	
+src/system/clock/region_menu.c	Time_OnRegionListSelect	minor	minor	3	session state cast and bare block keep the store order
+src/system/clock/region_menu.c	Time_DestroyRegionMenu	natural	natural		
+src/system/clock/region_menu.c	RegionMenuParams_SetFromScript	natural	natural		
+src/system/clock/region_menu.c	Time_CreateRegionMenu	natural	natural		
+src/system/clock/Clock_ClearState.c	Clock_ClearState	minor	natural	1	
+src/system/clock/Clock_DecodeBcd.c	Clock_DecodeBcd	contrived	natural	1	
+src/system/clock/Clock_CalculateDateDifference.c	Clock_CalculateDateDifference	contrived	minor	1	reused 100/400 divisor local keeps the leap-year divisions in order
+src/system/clock/Clock_CalculateWeekday.c	Clock_CalculateWeekday	minor	natural	1	
+src/system/clock/Clock_UnpackDate.c	Clock_UnpackDate	contrived	natural	1	
+src/system/clock/Clock_EncodeBcd.c	Clock_EncodeBcd	minor	natural	1	
+src/system/clock/Clock_DaysInMonth.c	Clock_DaysInMonth	natural	natural		
+src/system/clock/sun_clock.c	SunClock_Refresh	natural	natural		
+src/system/clock/sun_clock.c	SunClock_SetSunrise	natural	natural		
+src/system/clock/sun_clock.c	SunClock_SetSunset	natural	natural		
+src/system/clock/Clock_PackDate.c	Clock_PackDate	contrived	natural	1	
+src/system/clock/SunClock_TickFrame.c	SunClock_TickFrame	contrived	natural	1	
+src/system/clock/SunClock_GetSunriseHour.c	SunClock_GetSunriseHour	minor	natural	1	
+src/system/clock/SunClock_GetSunriseMinute.c	SunClock_GetSunriseMinute	minor	natural	1	
+src/system/clock/SunClock_GetSunsetHour.c	SunClock_GetSunsetHour	minor	natural	1	
+src/system/clock/SunClock_GetSunsetMinute.c	SunClock_GetSunsetMinute	minor	natural	1	
+src/system/clock/SunClock_GetPackedDate.c	SunClock_GetPackedDate	minor	natural	1	
+src/system/clock/SunClock_GetWeekday.c	SunClock_GetWeekday	minor	natural	1	
+src/system/clock/SunClock_GetAuxiliaryState.c	SunClock_GetAuxiliaryState	minor	natural	1	
+src/system/clock/SunClock_GetDateTimeFromScript.c	SunClock_GetDateTimeFromScript	minor	natural	1	
+src/system/clock/Clock_GetWeekdayFromScript.c	Clock_GetWeekdayFromScript	minor	natural	1	
+src/system/clock/SunClock_GetSunriseSpanFromScript.c	SunClock_GetSunriseSpanFromScript	minor	natural	1	
+src/system/clock/SunClock_GetSunsetSpanFromScript.c	SunClock_GetSunsetSpanFromScript	minor	natural	1	
+src/system/clock/SunClock_GetLightPhaseFromScript.c	SunClock_GetLightPhaseFromScript	minor	natural	1	
+src/system/clock/SunClock_GetMoonAgeTenths.c	SunClock_GetMoonAgeTenths	minor	natural	1	
+src/system/clock/SunClock_GetMoonPhase.c	SunClock_GetMoonPhase	minor	natural	1	
+src/system/clock/SunClock_GetMoonPhaseIndex.c	SunClock_GetMoonPhaseIndex	minor	natural	1	
+src/system/clock/Clock_CheckRtcDate.c	Clock_CheckRtcDate	contrived	natural	1	
+src/system/clock/Clock_IsEarlyMorning.c	Clock_IsEarlyMorning	minor	natural	1	
+src/system/clock/sub_08229180.c	sub_08229180	minor	natural	1	
+src/system/clock/Clock_ReadValidatedRtcDateTime.c	Clock_ReadValidatedRtcDateTime	contrived	natural	1	
+src/system/clock/SunClock_SetDateTime.c	SunClock_SetDateTime	natural	natural		
+src/system/clock/Clock_SyncFromRtc.c	Clock_SyncFromRtc	natural	natural		
+src/system/clock/Clock_CheckRtcStatus.c	Clock_CheckRtcStatus	minor	minor	3	probe keeps the byte shifted to the top so the unused power-failure branch survives
+src/system/clock/SunClock_GetBaseHour.c	SunClock_GetBaseHour	natural	natural		
+src/system/clock/SunClock_GetBaseMinute.c	SunClock_GetBaseMinute	natural	natural		
+src/system/clock/SunClock_GetSecond.c	SunClock_GetSecond	natural	natural		
+src/system/clock/SunClock_SetMoonAge.c	SunClock_SetMoonAge	natural	natural		
+src/system/clock/Clock_RunReservedHook.c	Clock_RunReservedHook	natural	natural		
+src/system/clock/SunClock_RunReservedHook.c	SunClock_RunReservedHook	natural	natural		
+src/system/clock/SunClock_RunReservedMoonHook.c	SunClock_RunReservedMoonHook	natural	natural		
+src/system/clock/SunClock_GetPhase.c	SunClock_GetPhase	contrived	contrived	0	window macros and do/while(0) presets raise the result variable priority; left as is
+src/system/clock/Time_CalculateSolarRiseTransitSet.c	Time_CalculateSolarRiseTransitSet	contrived	minor	1	one block around the transit values keeps the double stack slots in order
+src/system/clock/Time_CalculateSunriseSunset.c	Time_CalculateSunriseSunset	minor	natural	1	
+src/system/clock/Time_CalculateSunriseSunsetCore.c	Time_CalculateSunriseSunsetCore	contrived	minor	1	blocks left around the refinement passes order the double stack slots
+src/system/clock/Time_CalculateModifiedJulianDate.c	Time_CalculateModifiedJulianDate	natural	natural		
+src/system/clock/Time_CalculateEclipticObliquity.c	Time_CalculateEclipticObliquity	natural	natural		
+src/system/clock/Time_CalculateLunarLongitude.c	Time_CalculateLunarLongitude	natural	natural		
+src/system/clock/Time_CalculateSolarLongitude.c	Time_CalculateSolarLongitude	natural	natural		
+src/system/clock/Time_CalculateSolarLatitude.c	Time_CalculateSolarLatitude	natural	natural		
+src/system/clock/Time_CalculateMoonAge.c	Time_CalculateMoonAge	natural	natural		
+src/system/clock/Clock_GetDateDifferenceFromScript.c	Clock_GetDateDifferenceFromScript	natural	natural		
+src/system/game_state/GameState_GetChallengeBestRank.c	GameState_GetChallengeBestRank	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_GetChallengeBestScore.c	GameState_GetChallengeBestScore	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_ResetChallengeRecords.c	GameState_ResetChallengeRecords	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/sub_0811D600.c	sub_0811D600	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_IsConsumableSlotEquipped.c	GameState_IsConsumableSlotEquipped	contrived	natural	1	
+src/system/game_state/GameState_HasEquippedConsumable.c	GameState_HasEquippedConsumable	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_UnequipConsumableSlot.c	GameState_UnequipConsumableSlot	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_ResetListsFromScript.c	GameState_ResetListsFromScript	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_EquipConsumableSlot.c	GameState_EquipConsumableSlot	contrived	minor	1	arrays indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameRecords_UpdateMinimum.c	GameRecords_UpdateMinimum	contrived	contrived	10	record address built as an integer sum (index-first) and goto update
+src/system/game_state/GameState_ClearEquipmentSlot.c	GameState_ClearEquipmentSlot	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_HasEquipment.c	GameState_HasEquipment	contrived	natural	1	
+src/system/game_state/GameState_ResetSlotsFromScript.c	GameState_ResetSlotsFromScript	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_GetUnlockDescriptor.c	GameState_GetUnlockDescriptor	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_GetUnlockEntry.c	GameState_GetUnlockEntry	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_SetUnlockSlot.c	GameState_SetUnlockSlot	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_AddUnlock.c	GameState_AddUnlock	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/sub_0822E6E4.c	sub_0822E6E4	contrived	natural	1	
+src/system/game_state/GameState_ResetUnlocksFromScript.c	GameState_ResetUnlocksFromScript	contrived	natural	1	
+src/system/game_state/SolarFruit_SetInventorySlot.c	SolarFruit_SetInventorySlot	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_InsertUniqueListEntry.c	GameState_InsertUniqueListEntry	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/SolarFruit_GetInventorySlot.c	SolarFruit_GetInventorySlot	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/GameState_MoveSlotEntry.c	GameState_MoveSlotEntry	contrived	natural	1	
+src/system/game_state/SolarFruit_ClearEquippedSlot.c	SolarFruit_ClearEquippedSlot	contrived	natural	1	
+src/system/game_state/sub_0822EB14.c	sub_0822EB14	contrived	natural	1	
+src/system/game_state/SolarFruit_Command.c	SolarFruit_Command	contrived	natural	1	
+src/system/game_state/sub_0822E764.c	sub_0822E764	contrived	minor	1	s16 store through unk50; index-first array form
+src/system/game_state/SolarFruit_IsInventorySlotEquipped.c	SolarFruit_IsInventorySlotEquipped	minor	minor	1	pointer walk over the fruit slots
+src/system/game_state/GameState_AddEquipment.c	GameState_AddEquipment	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/sub_0822E43C.c	sub_0822E43C	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/Equipment_AssignUniqueSlot.c	Equipment_AssignUniqueSlot	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/Inventory_AssignUniqueSecondarySlot.c	Inventory_AssignUniqueSecondarySlot	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/game_state/sub_0822E86C.c	sub_0822E86C	contrived	natural	1	
+src/system/game_state/SolarFruit_SortInventorySlots.c	SolarFruit_SortInventorySlots	contrived	natural	1	
+src/system/game_state/GameState_CountCollectedConsumableTypes.c	GameState_CountCollectedConsumableTypes	contrived	natural	1	
+src/system/game_state/GameState_GetConsumableDescriptor.c	GameState_GetConsumableDescriptor	minor	natural	1	
+src/system/game_state/sub_0822E420.c	sub_0822E420	minor	natural	1	
+src/system/game_state/GameState_AddEquipmentFromScript.c	GameState_AddEquipmentFromScript	minor	natural	1	
+src/system/game_state/GameState_AddUnlockFromScript.c	GameState_AddUnlockFromScript	minor	natural	1	
+src/system/game_state/SolarFruit_AddFromScript.c	SolarFruit_AddFromScript	minor	natural	1	
+src/system/game_state/SceneState_IncrementCounters.c	SceneState_IncrementCounters	minor	minor	0	capped increment inline on u16 counters with a signed compare; fifth bonus clamped separately
+src/system/game_state/SceneState_ResetRuntimeFields.c	SceneState_ResetRuntimeFields	contrived	contrived	4	raw offsets through a halfword-address inline: struct field stores keep gGameState cached (59 insns vs 71+ in ROM); the ROM reloads it before every store
+src/system/game_state/GameState_RecordChallengeRankFromScript.c	GameState_RecordChallengeRankFromScript	natural	natural	0	
+src/system/game_state/GameState_RecordChallengeScoreFromScript.c	GameState_RecordChallengeScoreFromScript	natural	natural	0	
+src/system/game_state/GameState_SetChallengeValueFromScript.c	GameState_SetChallengeValueFromScript	natural	natural	0	
+src/system/game_state/GameState_AddListEntryFromScript.c	GameState_AddListEntryFromScript	natural	natural	0	
+src/system/game_state/GameState_HasEquipmentFromScript.c	GameState_HasEquipmentFromScript	natural	natural	0	no return value without -m, as in the ROM
+src/system/game_state/GameState_HasUnlockFromScript.c	GameState_HasUnlockFromScript	natural	natural	0	
+src/system/game_state/GameState_HasUnlockedInventoryEntry.c	GameState_HasUnlockedInventoryEntry	minor	minor	6	upper inventory half addressed as (&inventory[8])[i] for the address order
+src/system/inventory/inventory.c	Inventory_SetUsePermissionFlagsFromScript	minor	natural	1	
+src/system/inventory/inventory.c	Inventory_InitializeSelectionGrid	minor	natural	1	
+src/system/inventory/inventory.c	Inventory_RestoreLifePercent	contrived	natural	1	
+src/system/inventory/inventory.c	Inventory_RestoreLifePercentTimed	contrived	natural	1	
+src/system/inventory/inventory.c	PlayerStatusPanel_ResetScriptCounters	contrived	minor	1	counter indexed as *(slot + counters) for the index-first address sum
+src/system/inventory/inventory.c	SceneHud_SelectUpgradeableStat	contrived	minor	1	stat fields are u16 and read as signed through a cast
+src/system/inventory/inventory.c	SceneHud_IncreaseStatBonus	contrived	minor	1	stat fields read as signed through a cast; bonus updated as *(index + field)
+src/system/inventory/inventory.c	Inventory_GetUsePermissionFlag	natural	natural	0	
+src/system/inventory/inventory.c	Inventory_GetItemCategory	minor	minor	0	item definition table is u16 with an 8-halfword stride
+src/system/inventory/inventory.c	Inventory_GetItemUseCondition	minor	minor	0	same table; existing UBFIX branch
+src/system/inventory/inventory.c	Inventory_GetQuantityByStorage	natural	natural	0	
+src/system/inventory/inventory.c	SceneHud_ApplyStatBPercent	natural	natural	0	
+src/system/inventory/inventory.c	SceneHud_ApplyTimedSceneMode	natural	natural	0	
+src/system/inventory/inventory.c	Inventory_BeginItemEffect	contrived	contrived	0	fake whole-object structs: naming the HUD fields at 0x4870..0x4872 needs the ui header scene_hud_display.h, which is not this area
+src/system/inventory/Inventory_GetItemPackedState.c	Inventory_GetItemPackedState	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_SetItemPackedState.c	Inventory_SetItemPackedState	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_GetItemStateValue.c	Inventory_GetItemStateValue	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_SetItemStateValue.c	Inventory_SetItemStateValue	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_SetItemOverrideFlag.c	Inventory_SetItemOverrideFlag	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_ClearItemOverrideFlag.c	Inventory_ClearItemOverrideFlag	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_GetItemOverrideFlag.c	Inventory_GetItemOverrideFlag	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_GetItemId.c	Inventory_GetItemId	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_GetKeyItemId.c	Inventory_GetKeyItemId	contrived	minor	1	u16 field read as signed through a cast
+src/system/inventory/Inventory_SetItemId.c	Inventory_SetItemId	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_SetKeyItemId.c	Inventory_SetKeyItemId	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_AddItemWithState.c	Inventory_AddItemWithState	contrived	natural	1	
+src/system/inventory/Inventory_AddItemFromScript.c	Inventory_AddItemFromScript	minor	natural	1	
+src/system/inventory/Inventory_RemoveItemFromScript.c	Inventory_RemoveItemFromScript	minor	natural	1	
+src/system/inventory/Inventory_HasItemFromScript.c	Inventory_HasItemFromScript	minor	natural	1	
+src/system/inventory/Inventory_RemoveAllItemsOfKindFromScript.c	Inventory_RemoveAllItemsOfKindFromScript	contrived	natural	1	
+src/system/inventory/sub_0822D080.c	sub_0822D080	contrived	minor	1	array indexed as *(i + field) for the index-first address sum; one local carries the id and then the state
+src/system/inventory/Inventory_SortConsumables.c	Inventory_SortConsumables	contrived	natural	1	
+src/system/inventory/Inventory_ClearItemSlot.c	Inventory_ClearItemSlot	natural	natural	0	
+src/system/inventory/Inventory_ClearKeyItemSlot.c	Inventory_ClearKeyItemSlot	natural	natural	0	
+src/system/inventory/Inventory_AddKeyItem.c	Inventory_AddKeyItem	natural	natural	0	
+src/system/inventory/Inventory_AddItem.c	Inventory_AddItem	natural	natural	0	
+src/system/inventory/Inventory_RemoveConsumable.c	Inventory_RemoveConsumable	natural	natural	0	
+src/system/inventory/Inventory_RemoveValuable.c	Inventory_RemoveValuable	natural	natural	0	
+src/system/inventory/Inventory_RemoveItem.c	Inventory_RemoveItem	natural	natural	0	
+src/system/inventory/Inventory_HasConsumable.c	Inventory_HasConsumable	natural	natural	0	
+src/system/inventory/Inventory_HasValuable.c	Inventory_HasValuable	natural	natural	0	
+src/system/inventory/Inventory_HasItem.c	Inventory_HasItem	natural	natural	0	
+src/system/inventory/Inventory_SwapValuableSlots.c	Inventory_SwapValuableSlots	natural	natural	0	
+src/system/inventory/Inventory_SortValuables.c	Inventory_SortValuables	natural	natural	0	
+src/system/inventory/Inventory_IsKeyItemId.c	Inventory_IsKeyItemId	minor	minor	3	u8-returning inline: the plain boolean forms compile branchless or without the byte normalization
+src/system/inventory/Inventory_RollIcePopStick.c	Inventory_RollIcePopStick	contrived	natural	1	
+src/system/inventory/sub_0822D2E0.c	sub_0822D2E0	minor	natural	1	
+src/system/inventory/Inventory_ResetConsumables.c	Inventory_ResetConsumables	minor	natural	1	
+src/system/inventory/Inventory_ResetValuables.c	Inventory_ResetValuables	minor	natural	1	
+src/system/inventory/Inventory_ResetItemsFromScript.c	Inventory_ResetItemsFromScript	minor	natural	1	
+src/system/inventory/Inventory_CanReceiveItemFromScript.c	Inventory_CanReceiveItemFromScript	minor	minor	1	early returns compile differently: the result variable stays
+src/system/inventory/sub_0822D490.c	sub_0822D490	contrived	natural	1	
+src/system/inventory/sub_0822D650.c	sub_0822D650	contrived	natural	1	
+src/system/inventory/Inventory_MarkEquipmentObtained.c	Inventory_MarkEquipmentObtained	contrived	natural	1	
+src/system/inventory/Inventory_GetEquipmentCondition.c	Inventory_GetEquipmentCondition	contrived	natural	1	
+src/system/inventory/ItemDescriptor_Reset.c	ItemDescriptor_Reset	contrived	natural	1	
+src/system/inventory/Inventory_GetEquippedDescriptor.c	Inventory_GetEquippedDescriptor	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_InitEquipmentEntryFromDescriptor.c	Inventory_InitEquipmentEntryFromDescriptor	contrived	minor	1	values copied by walking word pointers: indexed array copies fold the offset into the induction variable
+src/system/inventory/Inventory_CountEquipmentEffectEntries.c	Inventory_CountEquipmentEffectEntries	contrived	minor	1	do loop with a walked entry pointer for the initialization order
+src/system/inventory/Inventory_GetAgedItemReplacement.c	Inventory_GetAgedItemReplacement	natural	natural	0	
+src/system/inventory/Selection_GetDisplayFrame.c	Selection_GetDisplayFrame	contrived	contrived	8	gotos: jump2 cross-jumps the two selection+constant returns the ROM keeps separate
+src/system/inventory/ActionRecord_CopyFromEntry.c	ActionRecord_CopyFromEntry	contrived	contrived	3	values copied by walking both struct pointers in 4-byte steps: an indexed loop is strength-reduced differently
+src/system/inventory/Inventory_GetEquipmentDescriptor.c	Inventory_GetEquipmentDescriptor	natural	natural	0	
+src/system/inventory/Inventory_GetEquipmentValueStub.c	Inventory_GetEquipmentValueStub	natural	natural	0	
+src/system/inventory/Inventory_GetEquipmentEntry.c	Inventory_GetEquipmentEntry	minor	minor	0	unit-local view of the 16-byte entries at gGameState+0x1C0: naming them needs table160 re-split in the shared game state header
+src/system/inventory/Inventory_GetEquipmentId.c	Inventory_GetEquipmentId	natural	natural	0	
+src/system/inventory/sub_0822D6EC.c	sub_0822D6EC	natural	natural	0	
+src/system/inventory/Inventory_AddEquipmentFromRecord.c	Inventory_AddEquipmentFromRecord	contrived	minor	1	the -1 compared against is a const local so it stays in a register
+src/system/inventory/Inventory_TryAddEquipmentEntry.c	Inventory_TryAddEquipmentEntry	minor	natural	1	
+src/system/inventory/Inventory_RemoveEquipmentEntry.c	Inventory_RemoveEquipmentEntry	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_SwapEquipmentEntries.c	Inventory_SwapEquipmentEntries	contrived	minor	1	array indexed as *(i + field) for the index-first address sum; selected slot read as signed through a cast
+src/system/inventory/Inventory_SortEquipment.c	Inventory_SortEquipment	minor	natural	1	
+src/system/inventory/GameState_ApplySelectedItem.c	GameState_ApplySelectedItem	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/ItemRecord_MeetsLevelRequirement.c	ItemRecord_MeetsLevelRequirement	contrived	natural	1	
+src/system/inventory/Inventory_AddAssignedSlot.c	Inventory_AddAssignedSlot	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_RemoveAssignedSlot.c	Inventory_RemoveAssignedSlot	contrived	minor	1	array indexed as *(i + field) for the index-first address sum; selected slot read as signed through a cast
+src/system/inventory/GameState_ResetEntriesFromScript.c	GameState_ResetEntriesFromScript	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_SetEquipmentEntry.c	Inventory_SetEquipmentEntry	natural	natural	0	
+src/system/inventory/Inventory_ClearEquipmentEntry.c	Inventory_ClearEquipmentEntry	natural	natural	0	
+src/system/inventory/sub_0822DB2C.c	sub_0822DB2C	natural	natural	0	
+src/system/inventory/RecordEntry_AddFromScript.c	RecordEntry_AddFromScript	minor	minor	1	list length kept in a local: the literal bound compiles differently
+src/system/inventory/Inventory_SetEntryFromScript.c	Inventory_SetEntryFromScript	natural	natural	0	
+src/system/inventory/Inventory_ContainsFromScript.c	Inventory_ContainsFromScript	natural	natural	0	
+src/system/inventory/Inventory_IsEquipmentAssigned.c	Inventory_IsEquipmentAssigned	contrived	natural	1	
+src/system/inventory/Inventory_ResetEquipmentAssignments.c	Inventory_ResetEquipmentAssignments	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_GetConsumableObtainedFlag.c	Inventory_GetConsumableObtainedFlag	contrived	natural	1	
+src/system/inventory/Inventory_SetFlag.c	Inventory_SetFlag	contrived	natural	1	
+src/system/inventory/Inventory_GetConsumableCategory.c	Inventory_GetConsumableCategory	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_SetConsumableEntry.c	Inventory_SetConsumableEntry	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_GetConsumableId.c	Inventory_GetConsumableId	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/GameState_ClearConsumableSlot.c	GameState_ClearConsumableSlot	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/Inventory_SwapSlots.c	Inventory_SwapSlots	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/inventory/GameState_SortConsumableSlots.c	GameState_SortConsumableSlots	contrived	natural	1	
+src/system/inventory/sub_0822DF68.c	sub_0822DF68	natural	natural	0	
+src/system/inventory/sub_0822DFA0.c	sub_0822DFA0	natural	natural	0	
+src/system/inventory/Inventory_CanAssignEquipment.c	Inventory_CanAssignEquipment	natural	natural	0	
+src/system/save/Palette_GetStateBlendIndices.c	Palette_GetStateBlendIndices	contrived	natural	1	
+src/system/save/sub_0822797C.c	sub_0822797C	minor	natural	1	
+src/system/save/Background_ClearVisibilityFlagFromScript.c	Background_ClearVisibilityFlagFromScript	contrived	natural	1	
+src/system/save/Background_SetVisibilityFlagFromScript.c	Background_SetVisibilityFlagFromScript	contrived	natural	1	
+src/system/save/Power_EnterSleep.c	Power_EnterSleep	minor	natural	1	
+src/system/save/Palette_SetGrayscaleDurationFromScript.c	Palette_SetGrayscaleDurationFromScript	minor	natural	1	
+src/system/save/sub_08227E2C.c	sub_08227E2C	contrived	natural	1	
+src/system/save/SaveData_GetSaveRequest.c	SaveData_GetSaveRequest	minor	natural	1	
+src/system/save/SaveData_WritePlayFramesToScript.c	SaveData_WritePlayFramesToScript	contrived	natural	1	
+src/system/save/SaveData_WritePlayTimeToScript.c	SaveData_WritePlayTimeToScript	minor	natural	1	
+src/system/save/ResourceLookup_FindValue.c	ResourceLookup_FindValue	natural	natural	0	
+src/system/save/ScreenTransition_SendCommand.c	ScreenTransition_SendCommand	natural	natural	0	
+src/system/save/Engine_SoftResetFromScript.c	Engine_SoftResetFromScript	natural	natural	0	
+src/system/save/sub_08227E8C.c	sub_08227E8C	natural	natural	0	
+src/system/save/Script_GetTextSourcePc.c	Script_GetTextSourcePc	natural	natural	0	
+src/system/save/sub_08227E9C.c	sub_08227E9C	natural	natural	0	
+src/system/save/SaveData_GetUnusedStatus.c	SaveData_GetUnusedStatus	natural	natural	0	
+src/system/save/Bg_LoadMapFromScript.c	Bg_LoadMapFromScript	natural	natural	0	
+src/system/save/sub_08227FEC.c	sub_08227FEC	natural	natural	0	
+src/system/save/Heap_IsEndGuardValid.c	Heap_IsEndGuardValid	natural	natural	0	
+src/system/save/PaletteSet_GetSlotForId.c	PaletteSet_GetSlotForId	minor	minor	0	table address passed as an integer to the lookup
+src/system/save/Equipment_GetDefinition.c	Equipment_GetDefinition	minor	minor	0	byte offset into the 32-byte records
+src/system/save/sub_08227E5C.c	sub_08227E5C	contrived	contrived	16	address built as an integer sum: field indexing associates the offset before the index
+src/system/save/SaveData_RequestSave.c	SaveData_RequestSave	minor	minor	2	set_flag inline: a direct store loads the pointer and the constant in the other order
+src/system/save/Settings_LoadOrInitializeDefaults.c	Settings_LoadOrInitializeDefaults	contrived	contrived	8	parked constants: direct field stores load the constants after the addresses
+src/system/save/GameState_UpdateCounterBalanceRank.c	GameState_UpdateCounterBalanceRank	contrived	natural	1	
+src/system/save/GameStats_SelectLeadingCounter.c	GameStats_SelectLeadingCounter	contrived	minor	1	array indexed as *(i + field) for the index-first address sum
+src/system/save/sub_082280F8.c	sub_082280F8	contrived	minor	1	values live in a byte-array field of the shared header, read through an s16 cast
+src/system/save/Time_GetSavedRegion.c	Time_GetSavedRegion	minor	natural	1	
+src/system/save/SaveData_GetPoints.c	SaveData_GetPoints	minor	natural	1	
+src/system/save/SaveData_GetCounterA.c	SaveData_GetCounterA	minor	natural	1	
+src/system/save/SaveData_GetCounterB.c	SaveData_GetCounterB	minor	natural	1	
+src/system/save/SaveData_IsHeaderValid.c	SaveData_IsHeaderValid	minor	natural	1	
+src/system/save/SaveData_SetPointsFromScript.c	SaveData_SetPointsFromScript	minor	natural	1	
+src/system/save/Text_SetSilentCharacterFromScript.c	Text_SetSilentCharacterFromScript	minor	natural	1	
+src/system/save/GameState_SetSavedSceneFromScript.c	GameState_SetSavedSceneFromScript	minor	natural	1	
+src/system/save/ChoiceMenu_GetHighlightColor.c	ChoiceMenu_GetHighlightColor	contrived	natural	1	
+src/system/save/Save_GetContinuationData.c	Save_GetContinuationData	minor	minor	1	offset 0x778 falls inside an unnamed range of the shared header
+src/system/save/Save_GetContinuationDataEnd.c	Save_GetContinuationDataEnd	minor	natural	1	
+src/system/save/Save_GetMainStateSize.c	Save_GetMainStateSize	minor	natural	1	
+src/system/save/DelayedScript_OnDestroy.c	DelayedScript_OnDestroy	natural	natural	0	
+src/system/save/Script_ScheduleOnceFromScript.c	Script_ScheduleOnceFromScript	natural	natural	0	
+src/system/save/Script_ScheduleRepeatingFromScript.c	Script_ScheduleRepeatingFromScript	natural	natural	0	
+src/system/save/Clock_WaitCycles.c	Clock_WaitCycles	natural	natural	0	
+src/system/save/Clock_BeginRtcAccess.c	Clock_BeginRtcAccess	natural	natural	0	
+src/system/save/Clock_EndRtcAccess.c	Clock_EndRtcAccess	natural	natural	0	
+src/system/save/Save_GetPrimaryRegionBlock.c	Save_GetPrimaryRegionBlock	natural	natural	0	
+src/system/save/Save_GetContinuationRegionBlock.c	Save_GetContinuationRegionBlock	natural	natural	0	
+src/system/save/Save_GetContinuationSnapshot.c	Save_GetContinuationSnapshot	natural	natural	0	
+src/system/save/Save_GetContinuationSize.c	Save_GetContinuationSize	natural	natural	0	
+src/system/save/Save_SnapshotContinuation.c	Save_SnapshotContinuation	natural	natural	0	
+src/system/save/Save_WriteHeader.c	Save_WriteHeader	natural	natural	0	
+src/system/save/Save_ReadHeader.c	Save_ReadHeader	natural	natural	0	
+src/system/save/Save_WriteMainState.c	Save_WriteMainState	minor	minor	2	block number narrowed by explicit 16-bit shifts: a cast or u16 local folds them away
+src/system/save/Scene_CanOpenMenu.c	Scene_CanOpenMenu	contrived	minor	1	tether mode test kept as a local boolean
+src/system/save/DelayedScript_Update.c	DelayedScript_Update	contrived	minor	1	goto into the repeat check
+src/system/save/DelayedScript_Create.c	DelayedScript_Create	contrived	natural	1	
+src/system/save/Script_CreateDeferredTaskFromScript.c	Script_CreateDeferredTaskFromScript	contrived	natural	1	
+src/system/save/Palette_ClearGrayscale.c	Palette_ClearGrayscale	natural	natural	0	
+src/system/save/Terrain_GetFloorHeightFromScript.c	Terrain_GetFloorHeightFromScript	minor	minor	0	point words written through a bitfield union
+src/system/save/Terrain_GetFloorKindFromScript.c	Terrain_GetFloorKindFromScript	contrived	contrived	7	coordinate words built with a mask variable and the cell pointer reused to hold x: bitfield and plain stores rotate registers
+src/system/save/Terrain_GetCellWordFromScript.c	Terrain_GetCellWordFromScript	contrived	contrived	7	same coordinate-word construction as the floor kind query
+src/system/save/Script_TeleportToCell.c	Script_TeleportToCell	contrived	contrived	2	pointer alias to the position for the slope adjustment; direct member reads change the load order
+src/system/save/SavedVariables_CaptureVariableValues.c	SavedVariables_CaptureVariableValues	contrived	natural	1	
+src/system/save/SavedVariables_RestoreVariableValues.c	SavedVariables_RestoreVariableValues	contrived	natural	1	
+src/system/save/SavedVariables_RunFromScript.c	SavedVariables_RunFromScript	contrived	natural	1	
+src/system/save/Save_WriteContinuation.c	Save_WriteContinuation	contrived	natural	1	
+src/system/save/Save_ReadContinuation.c	Save_ReadContinuation	contrived	natural	1	
+src/system/save/sub_0822BD58.c	sub_0822BD58	contrived	natural	1	
+src/system/save/Save_LoadSelectedSlot.c	Save_LoadSelectedSlot	minor	natural	1	
+src/system/save/Save_LoadAlternateSlot.c	Save_LoadAlternateSlot	minor	natural	1	
+src/system/save/Save_ToggleSelectedSlot.c	Save_ToggleSelectedSlot	minor	natural	1	
+src/system/save/Save_CopySelectedStateToAlternateSlot.c	Save_CopySelectedStateToAlternateSlot	minor	natural	1	
+src/system/save/sub_0822BE60.c	sub_0822BE60	minor	natural	1	
+src/system/save/Save_WriteAlternateSlotAndSelect.c	Save_WriteAlternateSlotAndSelect	minor	natural	1	
+src/system/save/Region_SetCurrentFromScript.c	Region_SetCurrentFromScript	contrived	natural	1	
+src/system/save/Save_ReadMainState.c	Save_ReadMainState	natural	natural	0	
+src/system/save/Save_OnShutdown.c	Save_OnShutdown	natural	natural	0	
+src/system/save/Region_FindContaining.c	Region_FindContaining	natural	natural	1	
+src/system/save/Region_InitFromScript.c	Region_InitFromScript	contrived	natural	1	
+src/system/save/Region_CreateFromScript.c	Region_CreateFromScript	minor	natural	1	
+src/system/save/Save_SuspendRuntimeForTransfer.c	Save_SuspendRuntimeForTransfer	minor	natural	1	
+src/system/save/Save_ResumeRuntimeAfterTransfer.c	Save_ResumeRuntimeAfterTransfer	minor	natural	1	
+src/system/save/Save_VerifyBlock.c	Save_VerifyBlock	contrived	natural	1	
+src/system/save/Save_ReadBlock.c	Save_ReadBlock	contrived	natural	1	
+src/system/save/Save_WriteBlockWithRetries.c	Save_WriteBlockWithRetries	minor	natural	1	
+src/system/save/Save_ReadBlockWithRetries.c	Save_ReadBlockWithRetries	minor	natural	1	
+src/system/save/Region_OnListUpdate.c	Region_OnListUpdate	natural	natural	0	
+src/system/save/Region_OnDestroy.c	Region_OnDestroy	natural	natural	0	
+src/system/save/Save_AlignSizeToEightBytes.c	Save_AlignSizeToEightBytes	natural	natural	0	
+src/system/save/sub_0822F174.c	sub_0822F174	natural	natural	0	
+src/system/save/Save_WriteBlock.c	Save_WriteBlock	minor	minor	2	failure paths share one goto label: separate returns are not merged the same way
+src/system/solar/solar_calibration_menu.c	SolarCalibration_Initialize	contrived	minor	1	returns the assignment of zero to fadeSpeed, as the ROM does
+src/system/solar/solar_calibration_menu.c	SolarCalibration_Update	contrived	contrived	18	blink flag address built from byte offsets: indexing widgets[page + 1] folds the member offset differently
+src/system/solar/solar_calibration_menu.c	SolarCalibration_Destroy	minor	minor	2	mask held in a local before the and: a compound assignment loads it second
+src/system/solar/solar_calibration_menu.c	SolarCalibration_SetParametersFromScript	natural	natural	0	
+src/system/solar/solar_calibration_menu.c	SolarCalibration_Create	natural	natural	0	
+src/system/solar/solar_calibration_menu.c	Menu_EraseRect	natural	natural	0	
+src/system/solar/solar_calibration_menu.c	Menu_DrawText	minor	minor	2	byte tested through a shifted u32 copy: an s8 local reads and extends differently
+src/system/solar/solar_calibration_menu.c	Menu_DrawStringRef	natural	natural	0	
+src/system/solar/solar_calibration_menu.c	Menu_SetTextRect	natural	natural	1	field copies: a struct assignment compiles to word moves
+src/system/solar/solar_calibration_menu.c	Menu_SetBackgroundMap	natural	natural	0	
+src/system/solar/solar_calibration_menu.c	Menu_StartFadeIn	natural	natural	0	
+src/system/solar/solar_calibration_menu.c	Menu_StartFadeOut	natural	natural	0	
+src/system/solar/Solar_ResetState.c	Solar_ResetState	contrived	minor	1	scalar u16 view of the s16 field: a member store keeps gGameState cached
+src/system/solar/Solar_IsMeasurementReady.c	Solar_IsMeasurementReady	contrived	natural	1	
+src/system/solar/Solar_CaptureBaseline.c	Solar_CaptureBaseline	contrived	natural	1	
+src/system/solar/Solar_PauseMeasurement.c	Solar_PauseMeasurement	contrived	natural	1	
+src/system/solar/Solar_ResumeMeasurement.c	Solar_ResumeMeasurement	contrived	natural	1	
+src/system/solar/Solar_GetLevel.c	Solar_GetLevel	contrived	natural	1	
+src/system/solar/Solar_ApplyIntensityModifiers.c	Solar_ApplyIntensityModifiers	contrived	minor	1	mode test stays a local inline
+src/system/solar/Solar_GetIntensity.c	Solar_GetIntensity	minor	natural	1	
+src/system/solar/Solar_SaveExposureTimestamp.c	Solar_SaveExposureTimestamp	minor	natural	1	
+src/system/solar/Solar_HasExposureCooldownElapsed.c	Solar_HasExposureCooldownElapsed	contrived	natural	1	
+src/system/solar/Solar_UpdateMeasurement.c	Solar_UpdateMeasurement	contrived	minor	1	scalar u16 view of the s16 field: a member store keeps gGameState cached
+src/system/solar/Solar_EnableControlFlag.c	Solar_EnableControlFlag	natural	natural	0	
+src/system/solar/Solar_DisableControlFlag.c	Solar_DisableControlFlag	natural	natural	0	
+src/system/solar/Solar_GetLevelForIntensity.c	Solar_GetLevelForIntensity	natural	natural	0	
+src/system/solar/Solar_GetLevelUpperBound.c	Solar_GetLevelUpperBound	natural	natural	0	
+src/system/solar/Solar_GetLevelLowerBound.c	Solar_GetLevelLowerBound	natural	natural	0	
+src/system/solar/sub_0822C4D8.c	sub_0822C4D8	contrived	contrived	20	raw-offset macro: member stores keep gGameState cached, the ROM reloads it before the clamp store
+src/system/solar/sub_0822C598.c	sub_0822C598	contrived	contrived	8	raw-offset macros: member accesses change when gGameState is reloaded
+src/system/solar/sub_0822C8D8.c	sub_0822C8D8	contrived	minor	1	-1 slot formed through a parked 1; repeat counter incremented through a u16 view
+src/system/solar/sub_0822C970.c	sub_0822C970	contrived	minor	1	scalar views of s16/byte fields where a member store changes the code
+src/system/solar/Solar_UpdateTask.c	Solar_UpdateTask	contrived	natural	1	
+src/system/solar/Solar_InitControllerState.c	Solar_InitControllerState	contrived	minor	1	scalar views of s16/byte fields where a member store changes the code
+src/system/solar/sub_0822CAA0.c	sub_0822CAA0	contrived	minor	1	state pointer kept for the reads after the minute store
+src/system/solar/sub_0822CB08.c	sub_0822CB08	contrived	minor	1	fields in unnamed ranges of the shared header are read through casts
+src/system/solar/Solar_CreateController.c	Solar_CreateController	minor	natural	1	
+src/system/solar/Solar_InitTimer.c	Solar_InitTimer	minor	minor	1	mask inline and raw cartridge GPIO addresses stay
+src/system/solar/Solar_ShutdownTimer.c	Solar_ShutdownTimer	minor	minor	1	raw cartridge GPIO address
+src/system/solar/Solar_OnTimerInterrupt.c	Solar_OnTimerInterrupt	minor	minor	1	raw cartridge GPIO address
+src/system/solar/Solar_GetMeasurement.c	Solar_GetMeasurement	minor	natural	1	
+src/system/solar/Solar_DestroyController.c	Solar_DestroyController	natural	natural	0	
+src/system/solar/Solar_InitController.c	Solar_InitController	natural	natural	0	
+src/system/solar/Solar_Enable.c	Solar_Enable	natural	natural	0	
+src/system/solar/Solar_Disable.c	Solar_Disable	natural	natural	0	
+src/system/solar/Solar_StartMeasurement.c	Solar_StartMeasurement	natural	natural	0	
+src/system/solar/Solar_StopMeasurement.c	Solar_StopMeasurement	natural	natural	0	
+src/system/solar/Solar_IsEnabled.c	Solar_IsEnabled	natural	natural	0	
+src/system/solar/Solar_GetMeasurementPhase.c	Solar_GetMeasurementPhase	natural	natural	0	
+src/system/solar/Solar_GetInterruptCounter.c	Solar_GetInterruptCounter	natural	natural	0	
+src/effects/projectiles/pursuing_actor.c	TimedEffect_UpdateVisibility	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	SwooshProjectile_RemoveTrailSprites	contrived	natural	1	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_InitColliders	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	SlashEffect_UpdateColliders	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_InitGraphics	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	SwooshProjectile_OnPrimaryColliderContact	contrived	natural	1	
+src/effects/projectiles/pursuing_actor.c	SlashEffect_OnSecondaryColliderContact	contrived	natural	1	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_TurnTowardPlayer	contrived	minor	5	pointer-based vector subtraction (an unshared inline subtract in the original): direct member math keeps delta in registers
+src/effects/projectiles/pursuing_actor.c	SlashEffect_AllocateSlot	minor	minor	2	u8 predicate inline Tst: a plain mask test lets jump.c skip the 0/1 flag the ROM keeps
+src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_EmitTrail	minor	minor	0	casts between the trail sprite, sequence and the shared sprite views of other headers
+src/effects/projectiles/pursuing_actor.c	PursuingActor_AdvanceChase	contrived	natural	5	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRecoil	contrived	minor	30	random table read through RANDOM_TABLE_ADDR with a named index (register choice), angle masked in its own statement
+src/effects/projectiles/pursuing_actor.c	SlashEffect_GetOrCreateManager	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRetirement	contrived	natural	4	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateManager	contrived	natural	4	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_CreateHomingSlash	minor	minor	6	sprite alias of the new actor: the three sprite writes need their own base register
+src/effects/projectiles/pursuing_actor.c	PursuingActor_NoOp	natural	natural	0	
+src/effects/projectiles/pursuing_actor.c	PursuingActors_ReleaseAll	minor	minor	0	u8 predicate inline IsActive and a returned cleared pointer
+src/effects/projectiles/pursuing_actor.c	SlashEffect_InitManager	natural	natural	0	
+src/effects/projectiles/pursuing_actor.c	SlashEffect_ResetManagerReference	natural	natural	0	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_ReleaseSlot	contrived	natural	1	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_OnPoolDestroy	minor	natural	1	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_InitPool	minor	natural	1	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_ConsumeHitEvent	minor	natural	3	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdatePulse	minor	minor	6	parked flag mask: constant-before-load order
+src/effects/projectiles/scene_projectile.c	SceneProjectile_EmitPeriodicParticle	contrived	minor	6	parked flag mask: constant-before-load order
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateHomingRotation	minor	minor	2	parked flag mask: constant-before-load order
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdatePool	contrived	contrived	30	several sprite aliases, terrain position and collider pointers, flag mask blocks and the split random draw each change register allocation
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateSpriteRotation	minor	minor	2	redundant clear-and-set of the sprite flag is in the ROM
+src/effects/projectiles/scene_projectile.c	SceneProjectile_RespondToContact	minor	minor	0	cast of the pool pointer and player byte view
+src/effects/projectiles/scene_projectile.c	SlotActor_ResetOnFlags	natural	natural	0	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_InitSlot	minor	minor	3	zeroing helper with a local source word; direct collider addresses allocate differently
+src/effects/projectiles/scene_projectile.c	SceneProjectile_CreatePool	natural	natural	0	
+src/effects/projectiles/homing_projectile/HomingProjectile_GetActiveCount.c	HomingProjectile_GetActiveCount	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_DestroyManager.c	HomingProjectile_DestroyManager	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_InitManager.c	HomingProjectile_InitManager	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_FindFreeSlot.c	HomingProjectile_FindFreeSlot	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_SetMotionParams.c	HomingProjectile_SetMotionParams	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_SetPrimaryColliderParams.c	HomingProjectile_SetPrimaryColliderParams	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_SetSecondaryColliderParams.c	HomingProjectile_SetSecondaryColliderParams	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_BeginImpact.c	HomingProjectile_BeginImpact	contrived	contrived	8	pointer-based flip flags: direct array stores change the frame setup
+src/effects/projectiles/homing_projectile/HomingProjectile_ReleaseSlot.c	HomingProjectile_ReleaseSlot	contrived	minor	3	collider pointer local: the flag write goes through the collider address
+src/effects/projectiles/homing_projectile/HomingProjectile_InitializeSlot.c	HomingProjectile_InitializeSlot	contrived	natural	8	
+src/effects/projectiles/homing_projectile/HomingProjectile_CreateManager.c	HomingProjectile_CreateManager	minor	minor	2	falls off the end when allocation fails
+src/effects/projectiles/homing_projectile/HomingProjectile_OnSecondaryCollision.c	HomingProjectile_OnSecondaryCollision	natural	natural	0	
+src/effects/projectiles/homing_projectile/HomingProjectile_UpdateDefaultBehavior.c	HomingProjectile_UpdateDefaultBehavior	natural	natural	0	
+src/effects/projectiles/homing_projectile/HomingProjectile_SetBehaviorCallback.c	HomingProjectile_SetBehaviorCallback	natural	natural	0	
+src/effects/projectiles/homing_projectile/HomingProjectile_InitParams.c	HomingProjectile_InitParams	minor	natural	3	
+src/effects/projectiles/homing_projectile/HomingProjectile_UpdateDefaultState.c	HomingProjectile_UpdateDefaultState	contrived	contrived	24	shared void component pointer, pointer-based flip flags repeated four times, pointer vector locals and Aim/SpawnTrail inlines: each changes register allocation
+src/effects/projectiles/homing_projectile/HomingProjectile_UpdateManager.c	HomingProjectile_UpdateManager	contrived	contrived	20	parked flip mask, BeginMotion/ClearFlags out-parameter inlines, velocity/position pointers and inlined sequence step: each changes register allocation
+src/effects/projectiles/homing_projectile/HomingProjectile_Spawn.c	HomingProjectile_Spawn	contrived	contrived	4	collider walk with a parked mask and pointer-based flip flags: plain member accesses change register allocation
+src/effects/projectiles/projectile/SpriteGroup_InitFourSprites.c	SpriteGroup_InitFourSprites	contrived	natural	1	
+src/effects/projectiles/projectile/ProjectileTask_SetTrailSpriteResources.c	ProjectileTask_SetTrailSpriteResources	contrived	natural	1	
+src/effects/projectiles/projectile/ProjectileTask_UpdateTrailSprites.c	ProjectileTask_UpdateTrailSprites	contrived	natural	8	
+src/effects/projectiles/projectile/ProjectileTask_SpawnTrailSprite.c	ProjectileTask_SpawnTrailSprite	contrived	minor	12	parked angle bias, table pointer with two random draws through Rand2 and a halfword radius temporary: each changes register allocation
+src/effects/projectiles/projectile/ProjectileTask_ClearTrailSprites.c	ProjectileTask_ClearTrailSprites	natural	natural	0	
+src/effects/projectiles/projectile/ProjectileTask_StartDefaultTimedAnimation.c	ProjectileTask_StartDefaultTimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/ProjectileTask_StartAlternateTimedAnimation.c	ProjectileTask_StartAlternateTimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/ProjectileTask_OnDefaultDirectionalAnimation.c	ProjectileTask_OnDefaultDirectionalAnimation	contrived	minor	12	parked facing mask: the sprite address is formed between the mask load and the and
+src/effects/projectiles/projectile/ProjectileTask_OnDefaultTimedAnimation.c	ProjectileTask_OnDefaultTimedAnimation	minor	minor	2	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_OnAlternateTimedAnimation.c	ProjectileTask_OnAlternateTimedAnimation	minor	minor	2	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_StartTerminalAnimation.c	ProjectileTask_StartTerminalAnimation	minor	minor	6	per-case sprite temporaries and parked flag mask keep the cases from merging
+src/effects/projectiles/projectile/ProjectileTask_BeginImpactAnimation.c	ProjectileTask_BeginImpactAnimation	contrived	minor	8	parked flag byte: constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_ResolveTerrainDirection.c	ProjectileTask_ResolveTerrainDirection	contrived	minor	8	dimensions struct copy and a second open-coded cell index through a width pointer: pointer caching; direction reused for the neighbor cell
+src/effects/projectiles/projectile/ProjectileTask_SelectTerrainTurn.c	ProjectileTask_SelectTerrainTurn	contrived	contrived	12	u16 coordinate views of the center and positions, s16 direction: the tail layout depends on the zero-extending loads
+src/effects/projectiles/projectile/ProjectileTask_OnType7DirectionalAnimation.c	ProjectileTask_OnType7DirectionalAnimation	contrived	minor	1	parked facing mask: the sprite address is formed between the mask load and the and
+src/effects/projectiles/projectile/ProjectileTask_OnType8DirectionalAnimation.c	ProjectileTask_OnType8DirectionalAnimation	contrived	minor	1	parked facing mask: the sprite address is formed between the mask load and the and
+src/effects/projectiles/projectile/ProjectileTask_StartDirectionalAnimation.c	ProjectileTask_StartDirectionalAnimation	contrived	natural	1	
+src/effects/projectiles/projectile/ProjectileTask_StartType4TimedAnimation.c	ProjectileTask_StartType4TimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/ProjectileTask_StartTimedImpact.c	ProjectileTask_StartTimedImpact	contrived	minor	1	collider pointer temp: the bounds copy goes through the collider address
+src/effects/projectiles/projectile/ProjectileTask_UpdateTimedSprite.c	ProjectileTask_UpdateTimedSprite	minor	minor	1	s32 trail frame local forces the signed load; parked flag mask for constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_UpdateTrailImpact.c	ProjectileTask_UpdateTrailImpact	contrived	minor	1	s32 locals force the signed loads; parked flag mask
+src/effects/projectiles/projectile/SpriteSequence_BeginStageAnimation.c	SpriteSequence_BeginStageAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/ProjectileTask_OnType4Animation.c	ProjectileTask_OnType4Animation	natural	natural	0	
+src/effects/projectiles/projectile/ProjectileTask_StepTimedSequence.c	ProjectileTask_StepTimedSequence	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/Projectile_UpdateTimedRemoval.c	Projectile_UpdateTimedRemoval	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_UpdateGrowingImpact.c	ProjectileTask_UpdateGrowingImpact	minor	minor	2	collider pointer temp; parked flag value reused as the return value
+src/effects/projectiles/projectile/Projectile_InitAlternatingExpiry.c	Projectile_InitAlternatingExpiry	contrived	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/Projectile_InitSecondaryExpiry.c	Projectile_InitSecondaryExpiry	contrived	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/Projectile_InitArcFlight.c	Projectile_InitArcFlight	minor	minor	1	parked flag mask; sprite pointer local
+src/effects/projectiles/projectile/TimedEffect_BeginPhase26.c	TimedEffect_BeginPhase26	minor	minor	1	phase id local in a block: the store order against the target clear needs it
+src/effects/projectiles/projectile/TimedEffect_TestDuration.c	TimedEffect_TestDuration	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/Projectile_UpdateSecondaryExpiry.c	Projectile_UpdateSecondaryExpiry	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/TimedEffect_UpdateDeceleration.c	TimedEffect_UpdateDeceleration	natural	natural	0	
+src/effects/projectiles/projectile/TimedEffect_UpdateHoming.c	TimedEffect_UpdateHoming	contrived	contrived	2	union shares one register for the collider manager and the contact position; per-exit lifetime tails with gotos
+src/effects/projectiles/projectile/ProjectileTask_StartImpactAnimation.c	ProjectileTask_StartImpactAnimation	contrived	natural	1	
+src/effects/projectiles/projectile/Boss_FinalExplosions.c	Boss_FinalExplosions	contrived	minor	1	spawn and origin pointer locals: the original keeps both addresses in registers
+src/effects/projectiles/projectile/ProjectileTask_UpdateExpandingImpact.c	ProjectileTask_UpdateExpandingImpact	minor	minor	0	collider pointer temp; parked flag masks; sequence state pointer
+src/effects/projectiles/projectile/ProjectileTask_SpawnImpactChildren.c	ProjectileTask_SpawnImpactChildren	contrived	contrived	1	random cursor, table and params aliases assigned at the loop top; RANDOM_NEXT form changes the frame
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateAnimation	minor	minor	0	sprite and parent count pointer locals
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateAnimationTail	natural	natural	0	
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_InitResetDelay	minor	minor	0	sprite pointer local
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateResetDelay	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_SpawnImpactPair	contrived	contrived	1	random cursor, table and mask aliases and position helpers; the plain random macro form is 132 instructions off
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_InitFromType	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_UpdateTerrainTurn	contrived	minor	3	s16/u16 sector locals force the extensions
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_UpdateManager	contrived	contrived	1	parallel cursor and tail pointers, goto, always-true zero test
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_RemoveFromManager	minor	natural	1	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_InitManager	minor	natural	1	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_DestroyManager	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	ProjectileTask_GetOrCreate	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_GetOrCreateManager	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_FindFreeEntry	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_OnContact	minor	natural	1	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_InitEntry	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_Spawn	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_CreateForOwner	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_InitializeParams	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	TimedEffect_SpawnProjectile	contrived	contrived	8	saved collider alias, 'special' flag local, heading block
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetEntryDirection	contrived	minor	3	flags and lifetime locals before the direction cast
+src/effects/projectiles/projectile/projectile_config.c	SceneEntry_SetPosition	contrived	natural	5	
+src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_Destroy	minor	natural	1	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetFlightParams	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetVerticalMotion	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetDamageParams	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionSize	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetUniformCollisionSize	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionOffset	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionMask	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetSpriteParams	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetUpdateCallback	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetTypeAndElement	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetVariant	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_RemoveEntry	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_GetEntryPosition	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_GetKind7Value	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_FindFreeSlot	contrived	natural	1	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	1	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	9	drawable block with palette local, sequence sprite cast block, random table index read
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_AdjustHeading	contrived	minor	6	sign-extension locals and step local; parked flag
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_InitParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetLaunchParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetTurnParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetHomingParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetCollisionParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetCollisionExtents	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	ProjectileConfig_SetLaunchOffset	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetSpriteParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetBehaviorCallback	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetScriptProcedure	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetBehaviorMode	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetTrackingTarget	natural	natural	0	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetMovement.c	ProjectileConfig_SetMovement	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetHoming.c	ProjectileConfig_SetHoming	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetCollision.c	ProjectileConfig_SetCollision	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetCollisionExtents.c	ProjectileConfig_SetCollisionExtents	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetCollisionOffset.c	ProjectileConfig_SetCollisionOffset	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetAppearance.c	ProjectileConfig_SetAppearance	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetVerticalMotion.c	ProjectileConfig_SetVerticalMotion	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetAnimation.c	ProjectileConfig_SetAnimation	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetUpdateCallback.c	ProjectileConfig_SetUpdateCallback	minor	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_EnableOptionalSpriteFlag.c	ProjectileConfig_EnableOptionalSpriteFlag	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_EnableOption58.c	ProjectileConfig_EnableOption58	contrived	natural	1	
+src/effects/projectiles/projectile_pool/TimedSpriteEffect_OnColliderContact.c	TimedSpriteEffect_OnColliderContact	contrived	natural	1	
+src/effects/projectiles/projectile_pool/TimedSpriteEffect_UpdateDefault.c	TimedSpriteEffect_UpdateDefault	contrived	minor	1	parked flag mask
+src/effects/projectiles/projectile_pool/sub_08202F48.c	sub_08202F48	contrived	minor	1	sign-extension locals; parked flag
+src/effects/projectiles/projectile_pool/ProjectilePool_ReleaseSlot.c	ProjectilePool_ReleaseSlot	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectilePool_Destroy.c	ProjectilePool_Destroy	minor	natural	1	
+src/effects/projectiles/projectile_pool/ProjectilePool_Init.c	ProjectilePool_Init	minor	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_Init.c	ProjectileConfig_Init	minor	natural	1	
+src/effects/projectiles/projectile_pool/ProjectilePool_Create.c	ProjectilePool_Create	minor	natural	1	
+src/effects/projectiles/projectile_pool/Projectile_SpawnFromConfig.c	Projectile_SpawnFromConfig	contrived	minor	10	drawable block, variant locals, sequence sprite cast
+src/effects/projectiles/projectile_pool/ProjectilePool_Update.c	ProjectilePool_Update	contrived	contrived	6	open-coded sequence step with alias pointers; goto release and alive; terrain index and sequence inlines do not match
+src/effects/projectiles/projectile_pool/TimedSpriteEffect_InitSlot.c	TimedSpriteEffect_InitSlot	contrived	minor	2	void pointer locals for graphics and collider
+src/effects/projectiles/projectile_pool/ProjectilePool_FindFreeSlot.c	ProjectilePool_FindFreeSlot	natural	natural	0	
+src/effects/projectiles/projectile_pool/ProximitySequence_EmitBurst.c	ProximitySequence_EmitBurst	minor	minor	6	position copy helper and random table helper keep the load order
+src/effects/projectiles/projectile_pool/ProximitySequence_TestPlayerDistance.c	ProximitySequence_TestPlayerDistance	minor	minor	0	position pointer alias
+src/effects/projectiles/sprite_projectile/PooledSprite_UpdateRemoval.c	PooledSprite_UpdateRemoval	contrived	natural	1	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_DestroyPool.c	SpriteProjectile_DestroyPool	contrived	natural	1	mask test predicate
+src/effects/projectiles/sprite_projectile/SpriteProjectile_InitPool.c	SpriteProjectile_InitPool	minor	natural	1	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_EnsurePool.c	SpriteProjectile_EnsurePool	minor	natural	1	
+src/effects/projectiles/sprite_projectile/sub_081274F4.c	sub_081274F4	contrived	natural	1	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	SpriteProjectile_UpdateExpiry	contrived	minor	1	sprite alias of the projectile: the original keeps both registers
+src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateRebounds.c	SpriteProjectile_UpdateRebounds	contrived	minor	14	sprite alias, delay and lifetime pointer locals, goto stepped, signed vector casts
+src/effects/projectiles/sprite_projectile/StateSlotPool_Update.c	StateSlotPool_Update	contrived	contrived	5	used mask pointer computed from the entry array through a u16 offset; plain member forms spill differently
+src/effects/projectiles/sprite_projectile/BurstSpark_RunIdleHook.c	BurstSpark_RunIdleHook	natural	natural	0	
+src/effects/projectiles/sprite_projectile/SpriteProjectilePool_AllocateSlot.c	SpriteProjectilePool_AllocateSlot	natural	natural	0	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_OnContact.c	SpriteProjectile_OnContact	natural	natural	0	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_ResetPool.c	SpriteProjectile_ResetPool	natural	natural	0	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_Create.c	SpriteProjectile_Create	contrived	contrived	6	union of sequence pointer and constant one; attribute word block; sprite alias; particle random origin macros
+src/effects/projectiles/timed_sprite/TimedSprite_InitCollider.c	TimedSprite_InitCollider	contrived	natural	1	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_AllocateSlot.c	DirectionalProjectile_AllocateSlot	contrived	minor	1	mask test predicate
+src/effects/projectiles/timed_sprite/DirectionalProjectile_AllocateSprite.c	DirectionalProjectile_AllocateSprite	contrived	minor	1	the member address keeps the null test
+src/effects/projectiles/timed_sprite/DirectionalProjectile_InitPool.c	DirectionalProjectile_InitPool	contrived	natural	1	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_EnsurePool.c	DirectionalProjectile_EnsurePool	minor	natural	1	
+src/effects/projectiles/timed_sprite/TimedSpritePool_UpdateActive.c	TimedSpritePool_UpdateActive	contrived	minor	1	mask test predicate
+src/effects/projectiles/timed_sprite/MovingSprite_Create.c	MovingSprite_Create	contrived	minor	1	direction quadrant helper
+src/effects/projectiles/timed_sprite/TimedSprite_UpdateBlinkAnimation.c	TimedSprite_UpdateBlinkAnimation	contrived	minor	1	sprite and incoming aliases; flip returned by pointer
+src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c	TimedSprite_BlinkAndRemove	minor	minor	2	sprite alias: the original keeps the pointer twice
+src/effects/projectiles/timed_sprite/sub_08127994.c	sub_08127994	natural	natural	0	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_NoOpState.c	DirectionalProjectile_NoOpState	natural	natural	0	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_DestroyPool.c	DirectionalProjectile_DestroyPool	natural	natural	0	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_ResetPool.c	DirectionalProjectile_ResetPool	natural	natural	0	
+src/effects/projectiles/timed_sprite/TimedSprite_UpdateBallisticFlight.c	TimedSprite_UpdateBallisticFlight	contrived	minor	1	sprite alias; cell lookup helper that stores the position pointer
+src/effects/scene/scene_arc.c	SceneArc_ReleaseSlot	minor	natural	1	
+src/effects/scene/scene_arc.c	SceneArc_UpdateManager	minor	natural	1	
+src/effects/scene/scene_arc.c	SceneArc_DestroyManager	minor	natural	1	
+src/effects/scene/scene_arc.c	SceneArc_InitializeManager	minor	natural	1	
+src/effects/scene/scene_arc.c	SceneArc_FindFreeSlot	minor	natural	1	
+src/effects/scene/scene_arc.c	SceneArc_UpdateSlot	minor	minor	1	stays: explicit __divsi3 calls (the / operator lets cse reuse the flightDuration load), screen height locals and position alias assigned per branch, collider pointer local
+src/effects/scene/scene_arc.c	SceneArc_Create	contrived	minor	1	stays: y read into a local before the screen sum (operand load order), sprite pointer and position/screen pointers
+src/effects/scene/scene_arc.c	SceneArc_HandleCollision	natural	natural	0	
+src/effects/scene/scene_arc.c	SceneArc_InitializeSlot	natural	natural	0	
+src/effects/scene/scene_arc.c	SceneArc_DestroySlot	natural	natural	0	
+src/effects/scene/scene_arc.c	SceneArc_CreateManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_Link	minor	minor	1	stays: the known-zero active value is stored as the null prev link
+src/effects/scene/ground_effect.c	GroundEffect_Unlink	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_EnableProjection	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_DisableProjection	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_IgnoreUpdate	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_UpdateProjection	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_UpdateManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_DestroyManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_InitializeManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_Link	minor	natural	1	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_FindById	contrived	natural	1	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Tick	contrived	minor	1	stays: player status mask local, countdown loop over an entry pointer formed before the guards (register order)
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_AddFromScript	minor	natural	1	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_RemoveFromScript	minor	natural	1	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Tick	minor	minor	1	stays: countdown loop over an entry pointer formed before the guards (register order)
+src/effects/scene/ground_effect.c	GroundEffect_CreateManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_Destroy	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Allocate	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Destroy	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Initialize	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Create	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Reset	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	AnimatedBodyPool_Destroy	contrived	natural	1	
+src/effects/scene/scene_scheduled_effect.c	StateSpritePool_Tick	contrived	natural	1	
+src/effects/scene/scene_scheduled_effect.c	StateSpritePool_Tick	natural	natural	1	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_Create	minor	natural	1	stays: (s32) casts on the unsigned type switch (signed case dispatch)
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_EnsureSingleton	minor	natural	1	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_UpdateEntry	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_FinalizeEntry	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_Allocate	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_OnColliderContact	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	StateSprite_InitCollider	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	StateSprite_InitAnimation	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_LoadResource	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_InitializeManager	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_ResetSingleton	natural	natural	0	
+src/effects/scene/sprite_notice.c	SceneScheduledEffect_Shutdown	natural	natural	0	
+src/effects/scene/sprite_notice.c	SequencedSprite_StepAnimation	minor	minor	1	stays: notice alias of the parameter, sprite data local before the step call
+src/effects/scene/sprite_notice.c	SpriteNotice_TickManager	contrived	natural	1	
+src/effects/scene/sprite_notice.c	SceneAnimatedEffect_OnTaskDestroy	minor	natural	1	
+src/effects/scene/sprite_notice.c	SceneAnimatedEffect_ReleaseEntry	minor	minor	3	stays: byte pointer to the signed slot index, read signed then reset through it
+src/effects/scene/sprite_notice.c	SpriteNotice_AllocateSlot	natural	natural	0	
+src/effects/scene/sprite_notice.c	SpriteNotice_Create	minor	minor	1	stays: one zero local shared by two Anim_SetSequence arguments (single constant register)
+src/effects/scene/sprite_notice.c	SceneAnimatedEffect_LoadResources	natural	natural	0	
+src/effects/scene/sprite_notice.c	SceneTrailEffect_InitPool	natural	natural	0	
+src/effects/scene/sprite_notice.c	SceneTrailEffect_EnsurePool	natural	natural	0	
+src/effects/scene/sprite_notice.c	SceneTrailEffect_ResetPool	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_Initialize	minor	minor	0	stays: flags field address passed as the particle sprite (shared header layout), resource block
+src/effects/scene/scene_effect.c	ShadowActor_UpdateTransition	contrived	natural	1	
+src/effects/scene/scene_effect.c	SceneEffect_UpdateFinishAnimation	minor	natural	1	
+src/effects/scene/scene_effect.c	ShadowActor_UpdateThreeStageAction	contrived	contrived	1	stays: goto into case 0 (collider pointer formed in each case ahead of the shared copy), parked clear mask, counter pointer shared tail, SetRegionFlag
+src/effects/scene/scene_effect.c	SceneEffect_SetScreenEdgePosition	contrived	natural	1	
+src/effects/scene/scene_effect.c	SceneEffect_UpdateArrival	minor	natural	1	
+src/effects/scene/scene_effect.c	SceneEffect_UpdateRecoil	contrived	minor	1	stays: typed next-state and next-phase locals and the timer accessor (cross-jumped state change tails), flag mask local, per-arm collider pointer blocks
+src/effects/scene/scene_effect.c	SceneEffect_InitActor	contrived	minor	1	stays: collider pointer per case, facing locals, callback locals
+src/effects/scene/scene_effect.c	SceneEffect_AllocateActor	minor	natural	1	
+src/effects/scene/scene_effect.c	SceneActor_SetSavedPositionOffset	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffect_UpdateRingSpawn	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffect_UpdateActor	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffect_DestroyActor	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffectRing_Update	contrived	contrived	1	stays: open-coded projection with a zero local set mid-way, world position and collider pointers
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeZeroEffect	contrived	natural	1	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeOneEffect	contrived	natural	1	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeTwoEffect	contrived	natural	1	
+src/effects/scene/scene_effect.c	SceneEffect_LoadRingAnimation	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffect_DestroyRing	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffect_InitializeRing	minor	minor	3	stays: facing and callback pointer locals (plain stores change allocation)
+src/effects/scene/scene_effect.c	SceneEntryPool_CreateEntry	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_UpdateEffects	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	CallbackPool_Destroy	contrived	contrived	4	stays: byte-address arithmetic for the one-actor and four-ring loops; indexed and pointer forms differ in the address registers
+src/effects/scene/scene_effect_queue.c	SceneEffect_InitializeEmitterOptions	contrived	contrived	2	stays: countdown pointer loops with a shared zero local and stride (indexed and counting loops differ)
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_Create	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_PostTypeZeroMessage	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_PostTypeOneMessage	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_PostTypeThreeMessage	natural	natural	0	
+src/effects/scene/actor_effects/EffectGroup_FadeFirstActive.c	EffectGroup_FadeFirstActive	contrived	natural	1	
+src/effects/scene/actor_effects/EffectGroup_SpawnPart.c	EffectGroup_SpawnPart	contrived	natural	1	
+src/effects/scene/actor_effects/EffectGroup_Reset.c	EffectGroup_Reset	contrived	natural	1	
+src/effects/scene/actor_effects/SceneActorEffects_FinishSlot.c	SceneActorEffects_FinishSlot	contrived	natural	1	
+src/effects/scene/actor_effects/ActiveList_PrependNode.c	ActiveList_PrependNode	natural	natural	0	
+src/effects/scene/actor_effects/EffectGroup_Unlink.c	EffectGroup_Unlink	natural	natural	0	
+src/effects/scene/actor_effects/EffectGroup_Spawn.c	EffectGroup_Spawn	minor	minor	1	stays: vector pointer aliases in the screen projection and the part pointer loop for flag 0x200 (indexed forms lose the strength reduction)
+src/effects/scene/actor_effects/SceneActorEffects_OnPrimarySequenceIdle.c	SceneActorEffects_OnPrimarySequenceIdle	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_InitManager.c	SceneActorEffects_InitManager	contrived	natural	1	
+src/effects/scene/actor_effects/SceneActorEffects_UpdateManager.c	SceneActorEffects_UpdateManager	contrived	minor	1	stays: group callback and link read at raw offsets (no shared layout reaches them)
+src/effects/scene/actor_effects/SceneActorEffects_DestroyGroup.c	SceneActorEffects_DestroyGroup	contrived	natural	1	
+src/effects/scene/actor_effects/sub_08231EF8.c	sub_08231EF8	contrived	minor	1	stays: u16 view of the screen point, coordinate pointer, table and point locals
+src/effects/scene/actor_effects/sub_08231FDC.c	sub_08231FDC	contrived	minor	1	stays: u16 view of the screen point, coordinate pointer, table and point locals
+src/effects/scene/actor_effects/sub_082320C0.c	sub_082320C0	contrived	minor	1	stays: u16 view of the screen point, coordinate pointer, table and point locals
+src/effects/scene/actor_effects/EffectPart_UpdateAnimation.c	EffectPart_UpdateAnimation	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateAnimation2.c	EffectPart_UpdateAnimation2	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateBlink.c	EffectPart_UpdateBlink	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateBlink2.c	EffectPart_UpdateBlink2	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateFinish.c	EffectPart_UpdateFinish	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_CreateManager.c	SceneActorEffects_CreateManager	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_DestroyManager.c	SceneActorEffects_DestroyManager	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_OnSecondarySequenceIdle.c	SceneActorEffects_OnSecondarySequenceIdle	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_OnTertiarySequenceIdle.c	SceneActorEffects_OnTertiarySequenceIdle	natural	natural	0	
+src/effects/scene/actor_effects/sub_08232264.c	sub_08232264	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateLoopAnimation.c	EffectPart_UpdateLoopAnimation	minor	natural	1	
+src/effects/scene/collider_effect/SceneColliderEffect_UpdateCollider.c	SceneColliderEffect_UpdateCollider	contrived	natural	1	
+src/effects/scene/collider_effect/SceneColliderEffect_DestroyPool.c	SceneColliderEffect_DestroyPool	contrived	natural	1	
+src/effects/scene/collider_effect/sub_08121504.c	sub_08121504	minor	minor	1	stays: sprite alias of the effect, flag byte local and position pointer (reordering them differs)
+src/effects/scene/collider_effect/SceneColliderEffect_OnCollision.c	SceneColliderEffect_OnCollision	natural	natural	0	
+src/effects/scene/collider_effect/ActorCollider_Init.c	ActorCollider_Init	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_ResetState.c	SceneColliderEffect_ResetState	natural	natural	0	
+src/effects/scene/collider_effect/SceneEffect_UpdateBlink.c	SceneEffect_UpdateBlink	minor	minor	1	stays: parameter alias for the flag accesses (removing it changes the register assignment)
+src/effects/scene/collider_effect/sub_08121848.c	sub_08121848	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_AllocateSprite.c	SceneColliderEffect_AllocateSprite	natural	natural	0	
+src/effects/scene/collider_effect/Direction_IsMiddleQuadrants.c	Direction_IsMiddleQuadrants	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_SpawnAimedSprite.c	SceneColliderEffect_SpawnAimedSprite	minor	minor	4	stays: loaded pool copy, sprite alias, delta and position pointers (plain forms change the registers)
+src/effects/scene/collider_effect/SceneColliderEffect_InitPool.c	SceneColliderEffect_InitPool	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_EnsurePool.c	SceneColliderEffect_EnsurePool	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_ClearPool.c	SceneColliderEffect_ClearPool	natural	natural	0	
+src/effects/scene/collider_effect/ActionGroup_RunSelectedCallbacks.c	ActionGroup_RunSelectedCallbacks	contrived	contrived	3	stays: integer-add address form for the entry (every array form swaps the add operands)
+src/effects/scene/repeated_effect/RepeatedEffect_TickLowerState.c	RepeatedEffect_TickLowerState	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickLowerTransition.c	RepeatedEffect_TickLowerTransition	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickLowerRecovery.c	RepeatedEffect_TickLowerRecovery	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickUpperRecovery.c	RepeatedEffect_TickUpperRecovery	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickManager.c	RepeatedEffect_TickManager	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_InitState.c	RepeatedEffect_InitState	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_DestroyManager.c	RepeatedEffect_DestroyManager	contrived	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_RequestNearby.c	RepeatedEffect_RequestNearby	contrived	contrived	1	stays: gotos and parallel field pointers over the entries (the indexed search keeps no pointer walk), count limit local
+src/effects/scene/repeated_effect/RepeatedEffect_HandleContact.c	RepeatedEffect_HandleContact	contrived	minor	1	stays: saved alias of the effect for the last branch
+src/effects/scene/repeated_effect/RepeatedEffect_TickEntry.c	RepeatedEffect_TickEntry	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_InitCollider.c	RepeatedEffect_InitCollider	contrived	minor	1	stays: byte pointer to the collider for the calls
+src/effects/scene/repeated_effect/RepeatedEffect_InitSprite.c	RepeatedEffect_InitSprite	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickNeutral.c	RepeatedEffect_TickNeutral	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_InitParameters.c	RepeatedEffect_InitParameters	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_ResetManager.c	RepeatedEffect_ResetManager	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_SetState.c	RepeatedEffect_SetState	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_TickUpperState.c	RepeatedEffect_TickUpperState	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_TickUpperTransition.c	RepeatedEffect_TickUpperTransition	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_InitEntry.c	RepeatedEffect_InitEntry	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_InitManager.c	RepeatedEffect_InitManager	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_CreateManager.c	RepeatedEffect_CreateManager	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_AddFromScript.c	RepeatedEffect_AddFromScript	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_GetStateFromScript.c	RepeatedEffect_GetStateFromScript	contrived	contrived	3	stays: goto search with parallel byte pointers (indexed loop forms keep a different register set)
+src/effects/screen/background_controller.c	Background_Initialize	minor	minor	1	stays: offset locals and mode flag helper
+src/effects/screen/background_controller.c	Background_Create	natural	natural	1	
+src/effects/screen/background_controller.c	Background_LoadMapsFromScript	contrived	natural	1	
+src/effects/screen/background_controller.c	Background_QueueCommandFromScript	minor	natural	1	
+src/effects/screen/background_controller.c	ScrollingBackground_Update	minor	natural	1	
+src/effects/screen/background_controller.c	ScrollingBackground_Destroy	contrived	natural	1	
+src/effects/screen/background_controller.c	ScrollingBackground_Create	natural	natural	1	
+src/effects/screen/background_controller.c	ScrollingBackground_QueueCommandFromScript	minor	natural	1	
+src/effects/screen/background_controller.c	Background_ApplyQueuedCommands	natural	natural	0	
+src/effects/screen/background_controller.c	Background_Update	minor	minor	3	stays: open-coded signed tile division, parked layer mask, tileY preset
+src/effects/screen/background_controller.c	Background_Destroy	natural	natural	0	
+src/effects/screen/background_controller.c	Background_CreateFromScript	natural	natural	0	
+src/effects/screen/background_controller.c	Background_FindMapId	natural	natural	0	
+src/effects/screen/background_controller.c	Background_LoadMapFromScript	natural	natural	0	
+src/effects/screen/background_controller.c	Background_LoadLayerMap	natural	natural	0	
+src/effects/screen/background_controller.c	Background_LoadTilesFromScript	contrived	contrived	2	stays: goto out of the script read loop with an output pointer (a for loop with break differs)
+src/effects/screen/background_controller.c	Background_QueueCommand	natural	natural	0	
+src/effects/screen/background_controller.c	ScrollingBackground_ClearSlots	natural	natural	0	
+src/effects/screen/background_controller.c	ScrollingBackground_ApplyCommands	natural	natural	0	
+src/effects/screen/background_controller.c	ScrollingBackground_Initialize	minor	minor	4	stays: scale, map and blend locals
+src/effects/screen/background_controller.c	ScrollingBackground_CreateFromScript	natural	natural	0	
+src/effects/screen/background_controller.c	ScrollingBackground_QueueCommand	natural	natural	0	
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateFadeIn	natural	natural	0	
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateFadeOut	natural	natural	0	
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateNoise	minor	minor	1	stays: amplitude pointer reloaded inside the loop
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_Destroy	minor	natural	1	
+src/effects/screen/scanline_presentation.c	sub_0800DC90	contrived	minor	1	stays: tilemap and layer flag byte stores, mode and digitsB pointers, handle reuse
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_Create	natural	natural	1	
+src/effects/screen/blend_transition.c	BlendTransition_InitializeFromScript	contrived	contrived	1	stays: goto read loop with byte pointer compare, pointer countdown, output aliases for the zero fills
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_Update	natural	natural	0	
+src/effects/screen/scanline_wave.c	ScanlineWave_Update	natural	natural	0	
+src/effects/screen/scanline_wave.c	ScanlineWave_Destroy	natural	natural	0	
+src/effects/screen/scanline_wave.c	ScanlineWave_Initialize	contrived	contrived	4	stays: do-while fill with parked limit, wrap and table locals (for loops compile differently)
+src/effects/screen/scanline_wave.c	ScanlineWave_Create	natural	natural	0	
+src/effects/screen/blend_transition.c	BlendTransition_Update	natural	natural	0	
+src/effects/screen/blend_transition.c	BlendTransition_Destroy	natural	natural	0	
+src/effects/screen/blend_transition.c	BlendTransition_Create	natural	natural	0	
+src/effects/screen/blend_transition.c	CircleWindow_InitManager	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_Fade	minor	minor	1	stays: mode preset with an enabled local (the conditional expression differs)
+src/effects/screen/scene_presentation_commands.c	SceneCommands_ClearEffect	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_CreateEffect	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_CreateOrbitingParticles	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_SetShake	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_StopShake	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_ConfigureBlendWindow	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskUpdate	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskDestroy	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskInit	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_StartTask	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_FadePalette	minor	minor	3	stays: mode preset with an enabled local, mask preset
+src/effects/screen/scene_presentation_commands.c	SceneCommands_BlendPalette	minor	minor	3	stays: mode preset with an enabled local, mask preset
+src/effects/screen/scene_presentation_commands.c	SceneCommands_Dispatch	minor	minor	1	stays: guarded do-while over the pending messages (for loop reloads differently)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_BeginOffsetMove	contrived	contrived	1	stays: stack vectors written through a pointer with parked constants (plain member stores differ; a shared vector setter would be a new helper)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_BeginVectorTween	contrived	contrived	1	stays: stack vectors written through a pointer with parked constants (plain member stores differ; a shared vector setter would be a new helper)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_BeginFirstScroll	contrived	contrived	1	stays: stack vectors written through a pointer with parked constants (plain member stores differ; a shared vector setter would be a new helper)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnParticleBurst	contrived	contrived	1	stays: open-coded random cursor with table and seed locals (RANDOM_NEXT differs)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnFlyingParticle	contrived	contrived	1	stays: open-coded random cursor with table and seed locals (RANDOM_NEXT differs)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_UpdateShakingBackground	contrived	contrived	1	stays: open-coded random cursor (RANDOM_NEXT differs)
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_StartFadeIn	contrived	contrived	1	stays: scroll stored through a pointer with parked constants
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateSecondScrollTransition	minor	minor	1	stays: finished flag variable before the test
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFirstScrollTransition	minor	minor	1	stays: finished flag variable before the test
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateBackgroundScroll	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_StartSoundPhase	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_StartFadeOut	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateDisplayHold	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFadeOut	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_TakeEntryFlag.c	BackgroundFlash_TakeEntryFlag	minor	natural	1	
+src/effects/screen/background_flash/BackgroundFlash_EmitEffect.c	BackgroundFlash_EmitEffect	minor	natural	1	
+src/effects/screen/background_flash/BackgroundFlash_UpdateAppearing.c	BackgroundFlash_UpdateAppearing	contrived	minor	1	stays: visible mask local and the flags copy reused for each clear
+src/effects/screen/background_flash/BackgroundFlash_UpdateScrolling.c	BackgroundFlash_UpdateScrolling	contrived	natural	1	
+src/effects/screen/background_flash/BackgroundFlash_Initialize.c	BackgroundFlash_Initialize	minor	minor	1	stays: table-reading sample helper (RANDOM_NEXT differs), offset variable passed by address
+src/effects/screen/background_flash/BackgroundFlash_SetState.c	BackgroundFlash_SetState	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_UpdateInactive.c	BackgroundFlash_UpdateInactive	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_UpdateFlickering.c	BackgroundFlash_UpdateFlickering	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_UpdateAlternating.c	BackgroundFlash_UpdateAlternating	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_Update.c	BackgroundFlash_Update	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_Destroy.c	BackgroundFlash_Destroy	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_Create.c	BackgroundFlash_Create	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_BeginAppearance.c	BackgroundFlash_BeginAppearance	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_BeginAlternating.c	BackgroundFlash_BeginAlternating	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_BeginDisappearance.c	BackgroundFlash_BeginDisappearance	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_SetEffectSources.c	BackgroundFlash_SetEffectSources	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_GetState.c	BackgroundFlash_GetState	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_LoadPalette.c	BackgroundFlash_LoadPalette	minor	minor	0	stays: raw palette offset into an untyped resource
+src/effects/screen/background_flash/BackgroundFlash_UpdateDisappearing.c	BackgroundFlash_UpdateDisappearing	minor	minor	4	stays: visible mask local and flags copy reused
+src/effects/screen/circle_window/CircleWindow_ResetState.c	CircleWindow_ResetState	natural	natural	0	
+src/effects/screen/circle_window/CircleWindow_Update.c	CircleWindow_Update	natural	natural	0	
+src/effects/screen/circle_window/CircleWindow_Destroy.c	CircleWindow_Destroy	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFadeIn	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_Update	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_OnDestroy	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	SceneTransition_StartSunScript	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_Create	natural	natural	0	
+src/effects/screen/circle_window/CircleWindow_GenerateScanlines.c	CircleWindow_GenerateScanlines	contrived	contrived	1	stays: dead comparison writing i (needed for the subtract the ROM keeps)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_LoadBackground	contrived	contrived	1	stays: display control update through a pointer with parked mask and enable value
+src/effects/screen/magic_cannon_departure.c	SceneTransition_Initialize	minor	minor	2	stays: keyword result reused as the zero script, bare block around the motion reset
+src/effects/screen/circle_window/CircleWindow_Initialize.c	CircleWindow_Initialize	contrived	natural	8	
+src/effects/screen/presentation/Presentation_Destroy.c	Presentation_Destroy	contrived	contrived	1	stays: display mask built in a nested block (plain compound clears differ)
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Initialize	minor	natural	1	
+src/effects/screen/presentation/Presentation_UpdateLayerAnimations.c	Presentation_UpdateLayerAnimations	contrived	natural	1	
+src/effects/screen/presentation/Presentation_Update.c	Presentation_Update	minor	natural	1	
+src/effects/screen/orbit_background/OrbitBackground_IsEnabled.c	OrbitBackground_IsEnabled	contrived	natural	1	
+src/effects/screen/orbit_background/OrbitBackground_CreateFromScript.c	OrbitBackground_CreateFromScript	contrived	natural	1	
+src/effects/screen/orbit_background/OrbitBackground_LoadResource.c	OrbitBackground_LoadResource	minor	natural	1	
+src/effects/screen/orbit_background/OrbitBackground_Tick.c	OrbitBackground_Tick	contrived	minor	1	stays: projection helper borrowed from the Vanargand header (same math)
+src/effects/screen/orbit_background/OrbitBackground_UpdatePosition.c	OrbitBackground_UpdatePosition	contrived	minor	1	stays: unsigned reads of some coordinates, wrapped angle difference computed in two steps, final height variable
+src/effects/screen/orbit_background/OrbitBackground_Initialize.c	OrbitBackground_Initialize	minor	minor	1	stays: orbit scale helper borrowed from the Vanargand header
+src/effects/screen/presentation/Presentation_InitializeSprites.c	Presentation_InitializeSprites	contrived	natural	1	
+src/effects/screen/presentation/Presentation_InitializeBackground.c	Presentation_InitializeBackground	contrived	contrived	1	stays: parked id, palette, zero and one locals; display mask built through a pointer
+src/effects/screen/orbit_background/OrbitBackground_HoldCamera.c	OrbitBackground_HoldCamera	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_ReleaseCamera.c	OrbitBackground_ReleaseCamera	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_HoldCameraFromScript.c	OrbitBackground_HoldCameraFromScript	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_ReleaseCameraFromScript.c	OrbitBackground_ReleaseCameraFromScript	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_Enable.c	OrbitBackground_Enable	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_Disable.c	OrbitBackground_Disable	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_QueryEnabledFromScript.c	OrbitBackground_QueryEnabledFromScript	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_ResetOrbit.c	OrbitBackground_ResetOrbit	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_UpdateVisibility.c	OrbitBackground_UpdateVisibility	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_ClearSingleton.c	OrbitBackground_ClearSingleton	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_Create.c	OrbitBackground_Create	natural	natural	0	
+src/effects/screen/circle_window/CircleWindow_Create.c	CircleWindow_Create	natural	natural	0	
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Update	natural	natural	0	
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Destroy	minor	minor	1	stays: display mask through a pointer with a parked mask (compound clear differs)
+src/effects/screen/presentation/TimedPresentation_Create.c	TimedPresentation_Create	natural	natural	0	
+src/effects/screen/presentation/Presentation_ClearTilemap.c	Presentation_ClearTilemap	natural	natural	0	
+src/effects/screen/presentation/Presentation_UpdateDropShakeBlink.c	Presentation_UpdateDropShakeBlink	contrived	contrived	8	stays: union used as a halfword pointer and a flag mask (plain member stores and constants differ)
+src/effects/screen/presentation/Presentation_ConfigureFrameRange.c	Presentation_ConfigureFrameRange	contrived	natural	1	
+src/effects/screen/presentation/Presentation_ConfigureLayout.c	Presentation_ConfigureLayout	contrived	natural	1	
+src/effects/screen/presentation/Presentation_Initialize.c	Presentation_Initialize	contrived	natural	1	
+src/effects/screen/presentation/Presentation_Create.c	Presentation_Create	natural	natural	0	
+src/effects/screen/presentation/Actor_ClearSingletonInstance.c	Actor_ClearSingletonInstance	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ShadowList_Insert	minor	natural	1	
+src/effects/shadows/terrain_shadow.c	ShadowTask_Update	minor	natural	1	
+src/effects/shadows/terrain_shadow.c	Shadow_Initialize	contrived	minor	1	stays: casts on the untyped manager global
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_AddShadow	minor	natural	1	
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_UpdateAll	minor	natural	1	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	minor	1	stays: sprite pointer local
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	minor	1	stays: sprite pointer local
+src/effects/shadows/terrain_shadow.c	ShadowList_Remove	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ActorShadow_Enable	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ActorShadow_Disable	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ActorShadow_UpdateNone	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ShadowTask_Destroy	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ShadowTask_Init	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ShadowTask_Create	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	Shadow_Destroy	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ScaledShadowTask_Destroy	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	Shadow_UpdateTerrain	minor	minor	3	stays: pointer locals for the sprite flags and position
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_RemoveShadow	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Enable	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Disable	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_UpdateNoOp	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Update	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_OnTaskDestroy	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Init	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Create	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeDefault	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_LinkEntry	minor	natural	1	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_OnDestroy	minor	natural	1	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_Create	minor	minor	1	stays: pointer local for the entry position
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateFromScript	minor	natural	1	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetPositionFromScript	minor	natural	1	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeDefaultSmall	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeDefaultLarge	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeRange	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeSmallRange	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeLargeRange	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Destroy	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_SetFlag	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_SetScaleRange	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_SetGraphic	minor	minor	2	stays: resource and sprite pointer locals
+src/effects/shadows/shadow_registry.c	ShadowRegistry_GetTask	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_FindEntry	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_UnlinkEntry	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_OnUpdate	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_InitTask	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateTask	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_Remove	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_RemoveFromScript	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetEntryMode	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetModeFromScript	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetEntryPosition	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ParticleManager_ClearTaskPtr	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_UpdateEntries	minor	natural	1	
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Update	minor	natural	1	
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Destroy	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_BlendPalette	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_CheckScriptCompletion	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_WaitForScript	contrived	contrived	1	stays: state pointer and parked zero for the state change
+src/effects/sprites/projected_display.c	ProjectedDisplay_InitializeEntries	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_ShakeAndReveal	contrived	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_BlendAndShake	contrived	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_PlayShakeSequence	contrived	natural	1	
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnParticleBurst	contrived	minor	1	stays: position stored through a pointer; table pointer reloaded at the loop end
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnFlyingParticle	contrived	minor	1	stays: position stored through a pointer
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRecoil	minor	natural	1	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	1	stays: drawable block with palette local, sequence sprite cast block
+src/effects/projectiles/projectile/ProjectileTask_SpawnTrailSprite.c	ProjectileTask_SpawnTrailSprite	minor	minor	1	stays: parked angle bias and halfword radius temporary
+src/effects/sprites/projectile_effects.c	ProjectileEffect_IsOddFrame	contrived	contrived	1	stays: parked one in the predicate (plain mask differs)
+src/effects/sprites/projected_display.c	ProjectedDisplay_PositionEntry	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_RemoveEntries	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_UpdateScreenPosition	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_Update	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_Destroy	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_Initialize	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_Create	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_GetHeight	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_SetHeight	natural	natural	0	
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Initialize	contrived	contrived	4	stays: goto done with a result variable and a saved resource pointer
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Create	natural	natural	0	
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_FindInactive	natural	natural	0	
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_CreateEntry	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_MarkOuterSprites	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_MarkOuterSpritesAlternate	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_ContractSpread	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_ContractBurst	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_WaitBetweenShakes	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_ReleaseScript	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_Tick	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_Destroy	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_Initialize	contrived	contrived	1	stays: pointer temporaries for the palette index and travel distance
+src/effects/sprites/projectile_effects.c	ProjectileEffect_DestroyEntry	contrived	natural	1	
+src/effects/sprites/projectile_effects.c	ProjectileEffect_UpdateRotatingFlight	minor	minor	1	stays: casts on the callback and projected position
+src/effects/sprites/projectile_effects.c	SlotRegistry_ClaimMatchingSlot	contrived	natural	1	

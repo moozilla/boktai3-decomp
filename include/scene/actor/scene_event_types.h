@@ -17,4 +17,10 @@ struct SceneEventReceiver {
     u8 count[2];
     struct SceneEventCommand *pending[2][4];
 };
+
+struct SceneMessageReceiver {
+    struct SceneEventReceiver queue; /* 0x00: shared with embedded event receivers */
+    u32 unknown28;
+    struct SceneMessageReceiver *prev, *next; /* 0x2C */
+};
 #endif

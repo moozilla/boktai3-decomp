@@ -4,6 +4,7 @@
 #include "engine/video/display_sequence_inline.h"
 #include "effects/projectiles/projectile_pool.h"
 #include "engine/engine_pause.h"
+#include "engine/math/scene_vec_polar.h"
 struct ProjectilePlaybackConfig {
     u16 baseY;
     s16 spriteFlag;
@@ -12,24 +13,9 @@ struct ProjectilePlaybackConfig {
 };
 extern u32 gUnk_02000560;
 u8 *TerrainModifiers_FindCellOverride(int, int);
-static inline s32 Truncate(s32 v)
-{
-    if (v >= 0)
-        return v >> 12;
-    return -((-v) >> 12);
-}
 static inline u32 FrameFactor(u16 v)
 {
     return DisplaySequence_MaskCommand(v, 15);
-}
-static inline void Polar(struct ContactPosition *d, struct ProjectileConfig *p)
-{
-    struct ContactPosition *dst = d;
-    s32 angle = p->angle;
-    s32 speed = p->speed;
-    dst->x = Truncate(speed * gUnk_086149C4[(angle + 0x40) & 0xff]);
-    dst->y = 0;
-    dst->z = Truncate(speed * gUnk_086149C4[angle & 0xff]);
 }
 static inline u32 CommandFlip(u32 command, u32 axis)
 {
@@ -81,8 +67,10 @@ s32 ProjectilePool_Update(struct TimedProjectilePool *pool)
             {
                 u32 move = cursor->flags & 1;
                 velocity = &base->velocity;
-                if (move)
-                    Polar(velocity, p);
+                if (move) {
+                    struct ContactPosition *output = velocity;
+                    SceneVec_SetPolarXZ(output, p->angle, p->speed);
+                }
             }
             {
                 struct ContactPosition *pos = &o->position;

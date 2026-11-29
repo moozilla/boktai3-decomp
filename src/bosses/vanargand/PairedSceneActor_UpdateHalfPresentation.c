@@ -53,57 +53,49 @@ void PairedSceneActor_UpdateHalfPresentation(struct VanargandAttackPair *owner,
     struct ContactPosition jitter;
     struct ContactCollider *collider;
     u32 *flagsp;
-    {
-        struct ContactPosition *dst = &half->sprite.position;
-        struct ContactPosition *offset;
-        struct ContactPosition *base = half->origin;
-        offset = &half->offset;
-        dst->x = base->x + offset->x;
-        dst->y = base->y + offset->y;
-        dst->z = base->z + offset->z;
-    }
+    struct ContactPosition *dst;
+    struct ContactPosition *offset;
+    struct ContactPosition *base;
+    s32 amplitude;
+    u32 fmask;
+    u32 hidden;
+    u32 mask;
+    dst = &half->sprite.position;
+    base = half->origin;
+    offset = &half->offset;
+    dst->x = base->x + offset->x;
+    dst->y = base->y + offset->y;
+    dst->z = base->z + offset->z;
     half->sprite.position.y += 256;
     if (half->hiddenTimer) {
         setFlags(half, 4);
         half->hiddenTimer--;
     }
-    {
-        s32 amplitude = (s32)half->shake;
-        if (amplitude) {
-            s32 direction = randomSample() >> 4;
-            u32 mask = 255;
-            struct ContactPosition *offset = &jitter;
-            direction &= mask;
-            offset->x = shift12(gUnk_086149C4[(direction + 64) & 255] * amplitude);
-            offset->y = 0;
-            offset->z = shift12(gUnk_086149C4[direction] * amplitude);
-            {
-                struct ContactPosition *dst = &half->sprite.position;
-                struct ContactPosition *source = &jitter;
-                struct ContactPosition *first = &jitter;
-                dst->x = (u16)half->sprite.position.x + (u16)first->x;
-                dst->y = (u16)dst->y + (u16)source->y;
-                dst->z = (u16)dst->z + (u16)source->z;
-            }
-            {
-                s32 *shake;
-                shake = (s32 *)&half->shake;
-                (*shake)--;
-            }
+    amplitude = half->shake;
+    if (amplitude) {
+        s32 direction = randomSample() >> 4;
+        u32 mask = 255;
+        struct ContactPosition *offset = &jitter;
+        direction &= mask;
+        offset->x = shift12(gUnk_086149C4[(direction + 64) & 255] * amplitude);
+        offset->y = 0;
+        offset->z = shift12(gUnk_086149C4[direction] * amplitude);
+        {
+            struct ContactPosition *dst = &half->sprite.position;
+            struct ContactPosition *first = &jitter;
+            dst->x = half->sprite.position.x + first->x;
+            dst->y += jitter.y;
+            dst->z += jitter.z;
         }
+        half->shake--;
     }
     collider = &half->bodyCollider;
-    {
-        u32 fmask = 8;
-        u32 *fp;
-        u32 hidden;
-        fp = &half->actionFlags;
-        hidden = *fp & fmask;
-        flagsp = fp;
-        if (!hidden) {
-            Collider_SetPosition(collider, &half->sprite.position, 0);
-            Collider_Refresh(collider);
-        }
+    fmask = 8;
+    hidden = half->actionFlags & fmask;
+    flagsp = &half->actionFlags;
+    if (!hidden) {
+        Collider_SetPosition(collider, &half->sprite.position, 0);
+        Collider_Refresh(collider);
     }
     collider = &half->damageCollider;
     if (testFlagsP(flagsp, 4)) {
@@ -120,49 +112,25 @@ void PairedSceneActor_UpdateHalfPresentation(struct VanargandAttackPair *owner,
     } else {
         struct PairedHalfTarget *control;
         control = &half->target;
-        {
-            u32 mask = 1;
-            control->flags |= mask;
-        }
+        mask = 1;
+        control->flags |= mask;
     }
-    {
-        u16 *timer;
-        timer = &half->flashTimer;
-        if (*timer) {
-            (*timer)--;
-            if (!*timer) {
-                u16 **palp;
-                void *src;
-                palp = &half->palettes[0];
-                src = *palp;
-                CpuSet(src, half->graphics.palette, 0x04000008);
-            }
-        }
+    if (half->flashTimer) {
+        half->flashTimer--;
+        if (!half->flashTimer)
+            CpuSet(half->palettes[0], half->graphics.palette, 0x04000008);
     }
     if (testFlagsP(flagsp, 0x80) || (half->sprite.flags & 1)) {
         ScaledShadow_Disable(half->shadow);
     } else {
         ScaledShadow_Enable(half->shadow);
     }
-    {
-        u8 *psp;
-        psp = &half->requestedState;
-        if (*psp == 0x16) {
-            u8 *php;
-            php = &half->finished;
-            if (*php) {
-                if (half->mode == 0) {
-                    u32 *am;
-                    u32 cur;
-                    am = &owner->selectedMask;
-                    cur = *am;
-                    *am = cur & ~1;
-                } else {
-                    owner->selectedMask &= ~2;
-                }
-                setReady(half, flagsp);
-            }
-        }
+    if (half->requestedState == 0x16 && half->finished) {
+        if (half->mode == 0)
+            owner->selectedMask &= ~1;
+        else
+            owner->selectedMask &= ~2;
+        setReady(half, flagsp);
     }
     half->state = 0;
 }

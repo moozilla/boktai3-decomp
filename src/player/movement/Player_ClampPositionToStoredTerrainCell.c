@@ -1,7 +1,7 @@
-#define Player_TestTerrainRecoveryEnabled Player_IsStatusBit4ActionActive
 #include "global.h"
 #include "player/player.h"
 #include "engine/engine.h"
+#include "scene/terrain/terrain_collision.h"
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 u32 Player_IsStatusBit4ActionActive(u32);
 u32 MovingPlatform_FindNearPosition(struct SceneVec *);
@@ -12,18 +12,18 @@ void Player_ClampPositionToStoredTerrainCell(struct Player *p)
     s32 x = p->position.x >> 8;
     s32 z = p->position.z >> 8;
     s32 cell;
-    u8 *properties;
+    struct TerrainCell *properties;
     s32 cellX, cellZ, minX, maxX, minZ, maxZ;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
         cell = 0;
     else
         cell = gTerrainMap->rows[z] + x;
-    properties = TerrainModifiers_FindCellOverride(cell, 1);
+    properties = (struct TerrainCell *)TerrainModifiers_FindCellOverride(cell, 1);
     if (properties)
-        properties += 4;
+        properties++;
     else
-        properties = gTerrainMap->cells + (cell * 4 + 12);
-    if (!Player_IsStatusBit4ActionActive(*(u16 *)(properties + 2)))
+        properties = &((struct TerrainGrid *)gTerrainMap->cells)->cells[cell];
+    if (!Player_IsStatusBit4ActionActive(properties->flags))
         return;
     if (p->tetherStatusFlags)
         return;
@@ -31,8 +31,8 @@ void Player_ClampPositionToStoredTerrainCell(struct Player *p)
         return;
     if (MovingPlatform_FindNearPosition(&p->position))
         return;
-    cellX = Mod(p->storedTerrainCell, *(s16 *)(gTerrainMap->cells + 4));
-    cellZ = Div(p->storedTerrainCell, *(s16 *)(gTerrainMap->cells + 4));
+    cellX = Mod(p->storedTerrainCell, ((struct TerrainGrid *)gTerrainMap->cells)->width);
+    cellZ = Div(p->storedTerrainCell, ((struct TerrainGrid *)gTerrainMap->cells)->width);
     cellX <<= 8;
     p->terrainCellCenter.x = cellX + 128;
     cellZ <<= 8;

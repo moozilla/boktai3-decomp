@@ -1,13 +1,15 @@
 #include "global.h"
-void SceneEffect_UpdateBlink(u32, u8 *);
+struct SceneColliderEffect {
+    u8 unknown0[0x1c];
+    u8 position[0x28];
+    u8 collider[0x60];
+};
+void SceneEffect_UpdateBlink(u32, struct SceneColliderEffect *);
 void Collider_SetPosition(void *, void *, u32);
 s32 Collider_Refresh(void *);
-void SceneColliderEffect_UpdateCollider(u32 a, u8 *s)
+void SceneColliderEffect_UpdateCollider(u32 a, struct SceneColliderEffect *effect)
 {
-    u8 *p, *q;
-    SceneEffect_UpdateBlink(a, s);
-    p = s + 0x44;
-    q = s + 0x1c;
-    Collider_SetPosition(p, q, 0);
-    Collider_Refresh(p);
+    SceneEffect_UpdateBlink(a, effect);
+    Collider_SetPosition(effect->collider, effect->position, 0);
+    Collider_Refresh(effect->collider);
 }

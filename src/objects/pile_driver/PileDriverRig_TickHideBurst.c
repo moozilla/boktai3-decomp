@@ -2,26 +2,23 @@
 void PileDriverRig_TickHideBurst(struct PileDriverRig *rig)
 {
     struct ContactPackedVector extent;
-    u16 *counter;
+    u32 frame;
     rig->colliderHold = 16;
-    counter = &rig->stateFrame;
-    if (*counter <= 63) {
-        if (*counter == 0) {
+    if (rig->stateFrame <= 63) {
+        if (rig->stateFrame == 0) {
             PileDriverRig_HideSprites(rig);
-            ((struct SceneRigParentView *)gPileDriver)->activated = 1;
+            gPileDriver->activated = 1;
         }
-        {
-            u32 frame = *counter;
-            if (frame <= 31 || (frame & 1) == 0) {
-                extent.x = (64 - frame) * 2;
-                extent.y = extent.x;
-                extent.z = extent.x;
-                SparkParticle_Spawn(&rig->position, 1, &extent, 0, 0, 0, 2, 2);
-                if (*counter <= 31) {
-                    PileDriver_SetPresentationMode(rig->parent);
-                    SparkParticle_Spawn(&rig->secondary[Mod(*counter, 5)].position, 1, &extent, 0,
-                                        0, 0, 2, 2);
-                }
+        frame = rig->stateFrame;
+        if (frame <= 31 || (frame & 1) == 0) {
+            extent.x = (64 - frame) * 2;
+            extent.y = extent.x;
+            extent.z = extent.x;
+            SparkParticle_Spawn(&rig->position, 1, &extent, 0, 0, 0, 2, 2);
+            if (rig->stateFrame <= 31) {
+                PileDriver_SetPresentationMode(rig->parent);
+                SparkParticle_Spawn(&rig->secondary[Mod(rig->stateFrame, 5)].position, 1, &extent,
+                                    0, 0, 0, 2, 2);
             }
         }
         rig->stateFrame++;

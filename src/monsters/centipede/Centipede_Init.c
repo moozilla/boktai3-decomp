@@ -218,17 +218,15 @@ s32 Centipede_Init(void *object)
 
     if (Script_SeekToKeyword(0x70)) {
         s32 height;
-        u16 *ground;
         actor->base.body.position.x = MonsterInit_ReadHalfword(0);
         actor->base.body.position.y = MonsterInit_ReadHalfword(0);
         actor->base.body.position.z = MonsterInit_ReadHalfword(0);
         actor->base.terrainCell = MonsterInit_CellId(&actor->base.body.position);
         height = MonsterInit_TerrainHeight(MonsterInit_GetTerrainCell(actor),
                                            &actor->base.body.position);
-        ground = &actor->base.groundHeight;
-        *ground = height;
+        actor->base.groundHeight = height;
         actor->base.heightOffset = (u16)actor->base.body.position.y - height;
-        actor->base.body.position.y = *ground;
+        actor->base.body.position.y = actor->base.groundHeight;
         if (MonsterInit_GetDrawableKind(actor) == 0)
             *(struct ContactPosition *)(actor->base.drawable + 0x1C) = actor->base.body.position;
         else
@@ -243,11 +241,11 @@ s32 Centipede_Init(void *object)
     Centipede_InitCollision(actor);
     Centipede_InitSegmentUpdateState(actor);
     MonsterInit_InstallPrimary(
-        actor, Centipede_OnUpdate, Centipede_OnResolveVariantValue,
-        CentipedeBody_OnIdleState, CentipedeBody_UpdateAttackWindup,
-        CentipedeBody_ResetDirectionalPose, CentipedeBody_UpdateHiddenTransition,
-        CentipedeBody_ConvergeReactionMotion, CentipedeBody_UpdateDefeat,
-        SceneActorReaction_OnEnemyDefault, 0, SceneActorReaction_ResolveDamage, Centipede_RecoverFromSegmentLoss);
+        actor, Centipede_OnUpdate, Centipede_OnResolveVariantValue, CentipedeBody_OnIdleState,
+        CentipedeBody_UpdateAttackWindup, CentipedeBody_ResetDirectionalPose,
+        CentipedeBody_UpdateHiddenTransition, CentipedeBody_ConvergeReactionMotion,
+        CentipedeBody_UpdateDefeat, SceneActorReaction_OnEnemyDefault, 0,
+        SceneActorReaction_ResolveDamage, Centipede_RecoverFromSegmentLoss);
     Tentacle_InstallRoutes(actor);
     Tentacle_EnableInitialFlags(actor);
     SceneActorBehavior_InitializeShadow(actor);

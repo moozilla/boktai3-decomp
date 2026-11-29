@@ -1,24 +1,10 @@
-#include "global.h"
+#include "objects/solar_bomb.h"
 
-struct E {
-    u8 pad[0x2C];
-};
-struct S {
-    u8 pad[0x6C];
-    struct E e[8];
-};
-void Sprite_Remove(u8 *);
-void Effect_Remove(struct E *);
-
-s32 SolarBomb_OnTaskDestroy(struct S *p)
+s32 SolarBomb_OnTaskDestroy(struct SolarBomb *bomb)
 {
-    struct E *e;
     s32 i;
-    Sprite_Remove((u8 *)p + 0x1C);
-    e = p->e;
-    for (i = 7; i >= 0; i--) {
-        Effect_Remove(e);
-        e++;
-    }
+    Sprite_Remove(&bomb->sprite);
+    for (i = 0; i < 8; i++)
+        Effect_Remove(&bomb->particles[i]);
     return 0;
 }

@@ -1,10 +1,12 @@
 #include "global.h"
-s8 Hud_GetGridSelection(u8 *);
-void Hud_SetGridPosition(u8 *p, u8 a, u8 b)
+#include "ui/widgets/scene_input_navigation.h"
+
+s8 Hud_GetGridSelection(struct SceneInputGridView *);
+
+void Hud_SetGridPosition(struct SceneInputGridView *grid, u8 x, u8 y)
 {
-    u32 z = 0;
-    p[1] = a;
-    p[2] = b;
-    p[3] = Hud_GetGridSelection(p);
-    p[0xb] = z;
+    grid->cursorX = x;
+    grid->cursorY = y;
+    grid->selection = Hud_GetGridSelection(grid);
+    grid->repeatTimer = 0;
 }

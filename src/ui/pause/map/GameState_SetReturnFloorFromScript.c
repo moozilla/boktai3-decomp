@@ -1,9 +1,9 @@
 #include "global.h"
-s32 Script_SeekToKeyword(s32);
-s32 Script_GetValue(void);
-extern u8 *gGameState;
+#include "engine/engine.h"
+#include "system/game_state/game_state.h"
+
 void GameState_SetReturnFloorFromScript(void)
 {
-    if (Script_SeekToKeyword(0x66))
-        *(u16 *)(gGameState + 0x5b2) = Script_GetValue();
+    if (Script_SeekToKeyword('f'))
+        gGameState->unk5B2 = Script_GetValue();
 }

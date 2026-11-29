@@ -5,12 +5,6 @@ static inline void MenuCursor_ClearRequests(struct MenuCursor *cursor)
     cursor->stateFlags = 0;
 }
 
-static inline void ClearCursorVector(void *dest, u32 *zero, u32 control)
-{
-    *zero = 0;
-    CpuSet(zero, dest, control);
-}
-
 /* Keep the owner-relative index calculation before adding the entry-table field. */
 static inline struct MenuCursorEntry *EntryForIndex(struct MenuCursor *cursor, s32 index)
 {
@@ -59,20 +53,16 @@ s32 MenuCursor_SelectNearestEnabledEntry(struct MenuCursor *cursor)
 
 s32 MenuCursor_FindEntryAtPosition(struct MenuCursor *cursor)
 {
-    s16 *position = &cursor->sprite.position.x;
-    s32 i = 0;
-    if (i < cursor->entryCount) {
+    struct ContactPosition *position = &cursor->sprite.position;
+    s32 i;
+    for (i = 0; i < cursor->entryCount; i++) {
         u32 mask = 1;
-        s32 count = cursor->entryCount;
-        struct MenuCursorBounds *entry = &cursor->entries[0].bounds;
-        do {
-            if (!(entry->flags & mask) && position[0] >= entry->left &&
-                position[0] <= entry->right && position[1] >= entry->top &&
-                position[1] <= entry->bottom)
-                return i;
-            entry = (void *)((u8 *)entry + sizeof(struct MenuCursorEntry));
-            ++i;
-        } while (i < count);
+        if (!(cursor->entries[i].bounds.flags & mask) &&
+            position->x >= cursor->entries[i].bounds.left &&
+            position->x <= cursor->entries[i].bounds.right &&
+            position->y >= cursor->entries[i].bounds.top &&
+            position->y <= cursor->entries[i].bounds.bottom)
+            return i;
     }
     return -1;
 }
@@ -81,7 +71,7 @@ s32 MenuCursor_ProcessInput(struct MenuCursor *cursor)
 {
     s16 *position = &cursor->position.x;
     s32 step;
-    s32 old, entry;
+    s32 entry;
     step = (gPadState[0] & 2) ? 2 : 1;
     if (gPadState[0] & 0x20)
         position[0] -= step;
@@ -102,50 +92,52 @@ s32 MenuCursor_ProcessInput(struct MenuCursor *cursor)
     if (gPadState[1] & 0x200) {
         Sound_PlaySong(0xDC);
         if (cursor->selectedIndex >= 0) {
-            old = cursor->selectedIndex;
-            entry = cursor->entries[old].bounds.previous;
-            goto validate;
+            struct MenuCursorEntry *point;
+            u32 mask;
+            entry = cursor->entries[cursor->selectedIndex].bounds.previous;
+            point = EntryForIndex(cursor, entry);
+            mask = 1;
+            if (point->bounds.flags & mask)
+                entry = cursor->selectedIndex;
+        } else {
+            entry = MenuCursor_SelectNearestEnabledEntry(cursor);
         }
-        goto nearest;
+        cursor->selectedIndex = entry;
+        MenuCursor_SetPositionFromSelection(cursor);
+        MenuCursor_SetUpdate(cursor, MenuCursor_TickShake);
+        return 1;
     } else if (gPadState[1] & 0x100) {
         Sound_PlaySong(0xDC);
         if (cursor->selectedIndex >= 0) {
-            old = cursor->selectedIndex;
-            entry = cursor->entries[old].bounds.next;
-            goto validate;
+            struct MenuCursorEntry *point;
+            u32 mask;
+            entry = cursor->entries[cursor->selectedIndex].bounds.next;
+            point = EntryForIndex(cursor, entry);
+            mask = 1;
+            if (point->bounds.flags & mask)
+                entry = cursor->selectedIndex;
+        } else {
+            entry = MenuCursor_SelectNearestEnabledEntry(cursor);
         }
-        goto nearest;
+        cursor->selectedIndex = entry;
+        MenuCursor_SetPositionFromSelection(cursor);
+        MenuCursor_SetUpdate(cursor, MenuCursor_TickShake);
+        return 1;
     }
-    goto noInput;
-validate: {
-    struct MenuCursorEntry *point = EntryForIndex(cursor, entry);
-    u16 one = 1;
-    if (point->bounds.flags & one)
-        entry = old;
-}
-    goto apply;
-nearest:
-    entry = MenuCursor_SelectNearestEnabledEntry(cursor);
-apply:
-    cursor->selectedIndex = entry;
-    MenuCursor_SetPositionFromSelection(cursor);
-    MenuCursor_SetUpdate(cursor, MenuCursor_TickShake);
-    return 1;
-noInput:
     return 0;
 }
 
 void MenuCursor_TickShake(struct MenuCursor *cursor)
 {
-    s16 *position = &cursor->sprite.position.x;
+    struct ContactPosition *position = &cursor->sprite.position;
     s32 value = gUnk_086149C4[((cursor->timer << 7) + 0x40) & 0xFF] * 4;
     s32 offset;
     if (value >= 0)
         offset = value >> 13;
     else
         offset = -((-value) >> 13);
-    position[0] = cursor->position.x + offset;
-    position[1] = cursor->position.y;
+    position->x = cursor->position.x + offset;
+    position->y = cursor->position.y;
     if (++cursor->timer > 2)
         MenuCursor_SetUpdate(cursor, MenuCursor_UpdateInput);
 }
@@ -208,13 +200,10 @@ void MenuCursor_OnDestroy(struct MenuCursor *cursor)
 void MenuCursor_CopyEntries(struct MenuCursor *cursor, u32 count, struct MenuCursorEntry *entries)
 {
     s32 i;
-    struct MenuCursorEntry *dest;
     if (count <= 16) {
         cursor->entryCount = count;
-        i = 0;
-        for (; i < cursor->entryCount; i++) {
+        for (i = 0; i < cursor->entryCount; i++)
             cursor->entries[i] = entries[i];
-        }
     }
 }
 
@@ -275,7 +264,6 @@ struct MenuCursor *MenuCursor_Create(u32 palette, s32 selection, s32 count,
                                      struct MenuCursorEntry *entries)
 {
     struct MenuCursor *cursor = Task_Create(8, sizeof(*cursor));
-    u32 zero;
 
     if (cursor == NULL)
         return NULL;
@@ -283,8 +271,8 @@ struct MenuCursor *MenuCursor_Create(u32 palette, s32 selection, s32 count,
                       (void (*)(void *))MenuCursor_OnDestroy);
     MenuCursor_Initialize(cursor, palette);
     MenuCursor_CopyEntries(cursor, count, entries);
-    ClearCursorVector(&cursor->sprite.position, &zero, 0x05000002);
-    ClearCursorVector(&cursor->position, &zero, 0x05000002);
+    ZeroFill8(&cursor->sprite.position);
+    ZeroFill8(&cursor->position);
     if (selection >= 0 && selection < count)
         cursor->selectedIndex = selection;
     else

@@ -1,8 +1,13 @@
 #include "global.h"
-void SpriteParticle_Create(u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
-                           u32, u32, u32, u32);
-void TrapSpellParticles_CreateBurst(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h, u32 i,
-                                      u32 j, u32 k, u32 l, u32 m)
+#include "scene/collision/contact_position.h"
+void SpriteParticle_Create(const struct ContactPosition *, s32, s32, s32, s32, u32, s32, s32, u32,
+                           u32, u32, u32, u32, u32, u32, u32, u32, u32);
+void TrapSpellParticles_CreateBurst(const struct ContactPosition *position, s32 rise, s32 riseRange,
+                                    s32 speed, s32 speedRange, u32 riseDelay, s32 angle,
+                                    s32 angleRange, u32 durationScale, u32 priority,
+                                    u32 paletteIndex, u32 flags, u32 hiddenFrames)
 {
-    SpriteParticle_Create(a, b, c, d, e, f, g, h, i, j, k, l, m, 0x4384, 0xF62B, 0, 0, k + 0xB6);
+    SpriteParticle_Create(position, rise, riseRange, speed, speedRange, riseDelay, angle,
+                          angleRange, durationScale, priority, paletteIndex, flags, hiddenFrames,
+                          0x4384, 0xF62B, 0, 0, paletteIndex + 0xB6);
 }

@@ -1,6 +1,8 @@
-#include "global.h"
-void Memory_Clear(void *, u32);
-void Trap_Init(void *p)
+#include "engine/runtime.h"
+#include "scene/terrain/path.h"
+#include "objects/warp_circle/engine_map.h"
+#include "engine/engine_globals.h"
+void Trap_Init(struct TerrainTrap *trap)
 {
-    Memory_Clear(p, 0x2C);
+    Memory_Clear(trap, sizeof(*trap));
 }

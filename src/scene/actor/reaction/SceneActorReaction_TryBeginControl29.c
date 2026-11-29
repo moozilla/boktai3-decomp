@@ -24,18 +24,12 @@ static inline u32 Mask(u16 *flags, u32 maskInput)
 u32 SceneActorReaction_TryBeginControl29(struct ChaseActor *actor)
 {
     u32 mask = 0x8000000;
-    u32 *flags2D0 = &actor->base.statusFlags;
-    if (*flags2D0 & mask) {
+    if (actor->base.statusFlags & mask) {
         u32 blocked = 0x8006;
         u16 *flags2D4;
-        u32 flags;
-        {
-            u16 *address = &actor->base.motionFlags;
-            flags = *address;
-            blocked &= flags;
-            flags2D4 = address;
-        }
-        if (!blocked && (flags & 0x2000) && actor->base.hitLockTimer) {
+        blocked &= actor->base.motionFlags;
+        flags2D4 = &actor->base.motionFlags;
+        if (!blocked && (actor->base.motionFlags & 0x2000) && actor->base.hitLockTimer) {
             struct ContactCollider *collider;
             if (actor->base.controlKind == 29)
                 return 1;
@@ -44,16 +38,16 @@ u32 SceneActorReaction_TryBeginControl29(struct ChaseActor *actor)
             SceneActorTerrain_ClearCollisionTimers((void *)actor);
             {
                 u32 clear = ~0x13;
-                *flags2D4 = clear & *flags2D4;
+                *flags2D4 &= clear;
             }
             {
                 u32 clear = ~2;
-                *flags2D0 &= clear;
+                actor->base.statusFlags &= clear;
             }
             {
                 u16 *flags2D6 = &actor->base.reactionFlags;
                 u32 clear = ~0x9CB;
-                *flags2D6 = clear & *flags2D6;
+                *flags2D6 &= clear;
             }
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
             SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);

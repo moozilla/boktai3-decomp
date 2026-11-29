@@ -1,55 +1,32 @@
-#define MenuTransition_SetCallback Hud_SetInteractionCallback
 #include "global.h"
+#include "ui/pause/scene_hud_display.h"
 void MessageWindow_Clear(void);
 void ScrollingDialogue_ClearScript(void);
 void ScrollingDialogue_RequestHide(void);
-void SceneHud_GetActionIconPosition(void *, u32);
+void SceneHud_GetActionIconPosition(struct ContactPosition *, u32);
 s32 Inventory_GetQuantityByStorage(u32, u32);
 s32 Selection_GetDisplayFrame(s32);
-void PauseMenu_BeginSpriteMotion(u8 *, u32, s32, u32, void *, void *, u32, u32);
-void Hud_SetInteractionCallback(u8 *, void (*)(void), u32);
-void SceneMenuPanel_FinishMotionDelay(void);
-struct MenuTransitionWidget {
-    u32 flags;
-    u8 pad[0x2E];
-    u16 v;
-    u8 tail[0x2C];
-};
-struct MenuTransitionView {
-    u8 pad[0x1428];
-    struct MenuTransitionWidget elems[266];
-};
-struct MenuTransitionCoordinates {
-    u32 x : 16, y : 16;
-    u32 z : 16, unused : 16;
-};
-void MenuTransition_BeginSelectedWidget(u8 *s)
+void PauseMenu_BeginSpriteMotion(struct SceneHudState *, u32, s32, u32, struct ContactPosition *,
+                                 struct ContactPosition *, u32, u32);
+void Hud_SetInteractionCallback(struct SceneHudState *, void (*)(struct SceneHudState *), u32);
+void SceneMenuPanel_FinishMotionDelay(struct SceneHudState *);
+void MenuTransition_BeginSelectedWidget(struct SceneHudState *p)
 {
-    u32 v[2];
-    struct MenuTransitionCoordinates w;
-    const u8 *kind;
-    u32 index;
-    u32 later;
-    u32 *flags;
-    s32 result;
+    struct ContactPosition from;
+    struct ContactPosition to;
+    s32 frame;
     MessageWindow_Clear();
     ScrollingDialogue_ClearScript();
     ScrollingDialogue_RequestHide();
-    kind = s + 0x438A;
-    index = (*kind) + 10;
-    {
-        u32 off = index * sizeof(struct MenuTransitionWidget);
-        u8 *base = s + 0x1428;
-        flags = (u32 *)(base + off);
-    }
-    *flags |= 1;
-    w.x = 16;
-    w.y = 48;
-    w.z = 0;
-    SceneHud_GetActionIconPosition(v, *kind);
-    result = Selection_GetDisplayFrame(Inventory_GetQuantityByStorage(s[0x4860], *kind));
-    later = (*kind) + 10;
-    PauseMenu_BeginSpriteMotion(s, 0, result, ((struct MenuTransitionView *)s)->elems[later].v, v, &w,
-                             0x18, 0x10);
-    Hud_SetInteractionCallback(s, SceneMenuPanel_FinishMotionDelay, 1);
+    p->categoryWidgets[p->actionSelection + 10].flags |= 1;
+    to.x = 16;
+    to.y = 48;
+    to.z = 0;
+    SceneHud_GetActionIconPosition(&from, p->actionSelection);
+    frame = Selection_GetDisplayFrame(
+        Inventory_GetQuantityByStorage(p->actionCategory, p->actionSelection));
+    PauseMenu_BeginSpriteMotion(p, 0, frame,
+                                p->categoryWidgets[p->actionSelection + 10].paletteBank, &from, &to,
+                                0x18, 0x10);
+    Hud_SetInteractionCallback(p, SceneMenuPanel_FinishMotionDelay, 1);
 }

@@ -19,6 +19,7 @@ u8 SceneActorRegistry_LinkActor(struct ChaseActor *actor)
 {
     struct SceneActorRegistryManager *manager = SceneActorRegistry_GetManager();
     struct SceneActorRegistryNode *head, *node;
+    u32 mask;
     if (!manager)
         return 0;
     head = gSceneActorRegistryNode;
@@ -33,11 +34,9 @@ u8 SceneActorRegistry_LinkActor(struct ChaseActor *actor)
     node->next = head;
     gSceneActorRegistryNode = node;
     SceneActorRegistry_MarkCategoryOne(actor->base.category);
-    {
-        u32 mask = 0x02000000;
-        if (!(actor->base.statusFlags & mask))
-            TerrainOverlay_QueueAddActor(&actor->base.body.id);
-    }
+    mask = 0x02000000;
+    if (!(actor->base.statusFlags & mask))
+        TerrainOverlay_QueueAddActor(&actor->base.body.id);
     SceneActorRegistry_EnsureActorSubsystems(manager, actor);
     manager->field32++;
     manager->field62++;

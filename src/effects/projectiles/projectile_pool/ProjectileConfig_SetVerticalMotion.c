@@ -1,11 +1,7 @@
-#include "global.h"
-struct O {
-    u8 p[0x40];
-    u32 f4c;
-    u32 f50;
-};
-void ProjectileConfig_SetVerticalMotion(struct O *o, u32 a, u32 b)
+#include "effects/projectiles/projectile_pool.h"
+
+void ProjectileConfig_SetVerticalMotion(struct ProjectileConfig *config, u32 gravity, u32 velocity)
 {
-    o->f4c = a;
-    o->f50 = b;
+    config->gravity = gravity;
+    config->velocity = velocity;
 }

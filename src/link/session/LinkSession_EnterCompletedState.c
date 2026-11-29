@@ -1,13 +1,12 @@
 #include "global.h"
-
-u8 LinkSession_ConsumeStateEntry(u8 *);
+#include "scene/areas/area_effect_link.h"
+u8 LinkSession_ConsumeStateEntry(struct AreaEffectLinkState *);
 void Hud_SetMode(s32);
 
-u32 LinkSession_EnterCompletedState(u8 *p)
+u32 LinkSession_EnterCompletedState(struct AreaEffectLinkState *p)
 {
-    u8 r = LinkSession_ConsumeStateEntry(p);
-    if (r != 0) {
+    if (LinkSession_ConsumeStateEntry(p)) {
         Hud_SetMode(7);
-        p[0x1e] = 1;
+        p->finished = 1;
     }
 }

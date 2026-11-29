@@ -1,7 +1,9 @@
 #include "global.h"
 #include "engine/ram.h"
+#include "ui/pause/scene_hud_display.h"
+
 void MapScreen_SuppressSpecialMarkers(void)
 {
     if (gFieldHud)
-        *(u32 *)(gFieldHud + 0x4928) = 1;
+        gFieldHud->hideSpecialMarkers = 1;
 }

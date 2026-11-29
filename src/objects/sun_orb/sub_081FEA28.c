@@ -1,9 +1,6 @@
 #include "global.h"
-
-bool32 sub_081FEA28(u8 *p, s32 bit)
+#include "objects/sun_orb/sun_orb_effect.h"
+bool32 sub_081FEA28(struct OrbitEffectManager *manager, s32 index)
 {
-    u32 r = *(u32 *)(p + 0x18) & (1 << bit);
-    if (r)
-        r = TRUE;
-    return r;
+    return (manager->activeSlots & (1 << index)) != 0;
 }

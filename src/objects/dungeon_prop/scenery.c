@@ -63,7 +63,6 @@ void DungeonScenery_UpdateFade(struct SceneScriptObject *object)
     s32 songs[15];
     s32 index;
     s32 amount;
-    s32 zero;
     u8 *dest;
     if (object->fadeTimer > 0 && (u16)--object->fadeTimer == 0) {
         index = PaletteIndex(object->state, object->parameter);
@@ -82,7 +81,8 @@ void DungeonScenery_UpdateFade(struct SceneScriptObject *object)
     }
     switch (object->state) {
         case 12:
-            object->sprite.position.y += VanargandProjectile_Scale(gUnk_086149C4[*(u8 *)&object->counter] * 2);
+            object->sprite.position.y +=
+                VanargandProjectile_Scale(gUnk_086149C4[(u8)object->counter] * 2);
             break;
         case 14:
             if (object->fadeTimer == 0) {
@@ -95,9 +95,7 @@ void DungeonScenery_UpdateFade(struct SceneScriptObject *object)
                     m &= phase;
                     amount = 0x80 - m;
                 } else {
-                    s32 m = 0x7f;
-                    m &= phase;
-                    amount = m;
+                    amount = phase & 0x7f;
                 }
                 dest = gPaletteBankData + bank * 32;
                 Palette_InterpolateBanks(object->resource.palette, dest,
@@ -105,23 +103,19 @@ void DungeonScenery_UpdateFade(struct SceneScriptObject *object)
             }
             break;
     }
-    if (object->lifetime > 0)
-        goto increment;
-    zero = object->fadeTimer;
-    if (zero != 0)
-        goto increment;
-    memcpy(songs, gUnk_0824F7A4, 0x3c);
-    Sound_PlaySong(songs[object->state]);
-    object->sprite.flags |= 1;
-    if (object->state == 12)
-        ActorShadow_Disable(object->shadow);
-    object->finished = 1;
-    object->counter = zero;
-    widget->flags |= 4;
-    if (object->pendingScript)
-        DungeonScenery_RunPendingScript(object);
-    return;
-increment:
+    if (object->lifetime <= 0 && object->fadeTimer == 0) {
+        memcpy(songs, gUnk_0824F7A4, sizeof(songs));
+        Sound_PlaySong(songs[object->state]);
+        object->sprite.flags |= 1;
+        if (object->state == 12)
+            ActorShadow_Disable(object->shadow);
+        object->finished = 1;
+        object->counter = 0;
+        widget->flags |= 4;
+        if (object->pendingScript)
+            DungeonScenery_RunPendingScript(object);
+        return;
+    }
     object->counter++;
 }
 
@@ -213,22 +207,18 @@ void DungeonProp_Destroy(struct SceneScriptObject *object)
         Shadow_Destroy(object->shadow);
 }
 
-void DungeonScenery_ApplyHitFlash(struct ContactCollider *source, void *unused,
-                                     struct SceneScriptObject *object)
+void DungeonScenery_ApplyHitFlash(struct ContactCollider *source, void *unused, void *context)
 {
+    struct SceneScriptObject *object = context;
     u8 scratch[4]; /* unused; the original reserves a 4-byte frame */
-    struct {
-        struct SceneScriptObject *object;
-    } context;
 
-    context.object = object;
     if (!(source->reactionFlags & 0x40))
-        --context.object->lifetime;
-    if (context.object->lifetime > 0) {
-        context.object->fadeTimer = 6;
-        context.object->holdTimer = 15;
-        context.object->resource.paletteIndex = 0x192;
-        CpuSet(gPaletteBankData + 0x3240, context.object->resource.palette, 0x04000008);
+        --object->lifetime;
+    if (object->lifetime > 0) {
+        object->fadeTimer = 6;
+        object->holdTimer = 15;
+        object->resource.paletteIndex = 0x192;
+        CpuSet(gPaletteBankData + 0x3240, object->resource.palette, 0x04000008);
         Sound_PlaySong(0x13E);
     }
 }
@@ -255,7 +245,6 @@ void Shadow_Initialize(void *, void *, u32);
 s32 DungeonScenery_Initialize(struct SceneScriptObject *object, u32 caller)
 {
     struct ContactSwarmSprite *sprite = &object->sprite;
-    struct DisplaySequenceState *sequence;
     object->caller = caller;
     if (Script_SeekToKeyword('r'))
         object->reveal = Script_GetValue();
@@ -280,15 +269,9 @@ s32 DungeonScenery_Initialize(struct SceneScriptObject *object, u32 caller)
         object->parameter = Script_GetValue();
     else
         object->parameter = -1;
-    {
-        s32 ok;
-        if (object->state == 14)
-            ok = AnimData_Load(&object->resource, 0x6BEA);
-        else
-            ok = AnimData_Load(&object->resource, 0xB07C);
-        if (!ok)
-            return -1;
-    }
+    if (!(object->state == 14 ? AnimData_Load(&object->resource, 0x6BEA)
+                              : AnimData_Load(&object->resource, 0xB07C)))
+        return -1;
     Sprite_Init(sprite, &object->resource, 0);
     object->proc = ScriptProc_Start(0x922E, 0xB5F1);
     sprite->priority = 2;
@@ -297,9 +280,9 @@ s32 DungeonScenery_Initialize(struct SceneScriptObject *object, u32 caller)
         if (object->reveal)
             sprite->flags |= 4;
     } else {
-        sequence = &object->resource.frames;
-        Anim_SetSequence(sequence, object->proc, (u16)object->state, 0, (u8)object->reveal);
-        PlayerCue_StepSequence((void *)sprite, sequence);
+        Anim_SetSequence(&object->resource.frames, object->proc, (u16)object->state, 0,
+                         (u8)object->reveal);
+        PlayerCue_StepSequence(sprite, &object->resource.frames);
     }
     object->resource.paletteIndex = PaletteIndex(object->state, object->parameter);
     object->resource.paletteData = object->resource.palette;

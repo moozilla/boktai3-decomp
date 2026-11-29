@@ -6,13 +6,9 @@
 #include "ui/hud/damage_number_display.h"
 #include "ui/pause/scene_hud_display.h"
 #include "monsters/scene_actor_init_primitives.h"
+#include "engine/math/math_shift.h"
 
 s32 Callback_InvokeActor(void *, void *);
-
-static inline u8 ChildGroup_InvokeActorByte(void *actor, void *callback)
-{
-    return Callback_InvokeActor(actor, callback);
-}
 
 struct SwordGroup;
 void ChildGroup_LaunchNextInactiveMember(struct SwordGroup *);
@@ -22,12 +18,12 @@ void ChildGroup_LaunchNextInactiveMember(struct SwordGroup *);
 
 void ChildGroup_AdvanceLaunchCycle(struct PhaseObject *p)
 {
-    if (p->phaseUpdate && ChildGroup_InvokeActorByte(p, p->phaseUpdate))
+    if (p->phaseUpdate && (u8)Callback_InvokeActor(p, p->phaseUpdate))
         p->actionCompletions++;
     if (p->actionCompletions > 1) {
         p->actionCompletions = 0;
         p->launchDelay = p->launchInterval;
-        p->launchUpdate = (void (*)(struct PhaseObject *))ChildGroup_LaunchNextInactiveMember;
+        p->launchUpdate = ChildGroup_LaunchNextInactiveMember;
     }
 }
 
@@ -85,21 +81,17 @@ void ChildGroup_LaunchNextInactiveMember(struct SwordGroup *p)
         for (; i < p->count; i++) {
             if (p->children[i].mode.active == 0) {
                 u32 address = i * stride;
-                struct SwordChild *child;
                 void (**callback)(void);
                 u32 offset;
                 address += (u32)p;
                 address += (u32) & ((struct SwordGroup *)0)->children;
-                child = (struct SwordChild *)address;
-                {
-                    SwordChild_Activate(child, 1);
-                    offset = i * stride;
-                    callback = &p->children[0].update;
-                    callback = (void *)((u8 *)callback + offset);
-                    *callback = Sword_BeginRestOrbit;
-                    p->delay = p->launchDelay;
-                    return;
-                }
+                SwordChild_Activate(((struct SwordChild *)address), 1);
+                offset = i * stride;
+                callback = &p->children[0].update;
+                callback = (void *)((u8 *)callback + offset);
+                *callback = Sword_BeginRestOrbit;
+                p->delay = p->launchDelay;
+                return;
             }
         }
     }
@@ -112,19 +104,11 @@ void ChildGroup_BeginInactiveState(struct PhaseObject *);
 void ChildGroup_WaitForInactiveMembers(struct SwordGroup *p)
 {
     s32 active = 0;
-    s32 n;
-    u8 *memberActive;
-    if (active < p->count) {
-        memberActive = (u8 *)p + ((u8 *)&p->children[0].mode.active - (u8 *)p);
-        {
-            u32 stride = sizeof(struct SwordChild);
-            n = p->count;
-            do {
-                if (*memberActive)
-                    active++;
-                memberActive += stride;
-            } while (--n != 0);
-        }
+    s32 i;
+
+    for (i = 0; i < p->count; i++) {
+        if (p->children[i].mode.active)
+            active++;
     }
     if (active == 0) {
         PhaseObject_EnterMode((struct PhaseObject *)p, 1, 1);
@@ -183,38 +167,22 @@ void Ivy_InitPaletteBuffers(struct IvyPaletteBuffers *p)
     }
 }
 
-void Ivy_SetSegmentFlags(u8 *p, u32 v)
+void Ivy_SetSegmentFlags(struct PhaseObject *p, u32 v)
 {
-    s32 i = 3;
-    u32 *q = (u32 *)(p + 0x1b8);
-    do {
-        *q = v;
-        q -= 7;
-        i--;
-    } while (i >= 0);
+    s32 i;
+
+    for (i = 3; i >= 0; i--)
+        p->segments[i].property = v;
 }
 
-struct IvySegmentHalfwordView {
-    u16 property;
-    u8 unknown2[0x1A];
-};
-
-struct IvySegmentWordView {
-    u32 property;
-    u8 unknown4[0x18];
-};
-
-void Ivy_SetSegmentProperties(u8 *p, u32 b, s32 a)
+void Ivy_SetSegmentProperties(struct PhaseObject *object, u32 b, s32 a)
 {
-    struct IvySegmentWordView *word = (struct IvySegmentWordView *)(p + 0x164);
-    struct IvySegmentHalfwordView *halfword = (struct IvySegmentHalfwordView *)(p + 0x15e);
-    s32 i = 3;
-    do {
-        halfword->property = a;
-        word->property = b;
-        word++;
-        halfword++;
-    } while (--i >= 0);
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        object->segments[i].halfword = a;
+        object->segments[i].property = b;
+    }
 }
 
 s32 Script_GetValue(void);
@@ -304,18 +272,11 @@ void ChildGroup_UpdateTimedOscillation(struct PhaseObject *p)
 
 void Ivy_InitColorTransition();
 
-static inline u32 ChildGroup_Jitter(u32 value, const s16 *base)
-{
-    value &= 31;
-    return value + (u16)*base - 15;
-}
-
 static inline u32 ChildGroup_RandomValue(void)
 {
     const u16 *table = gRandomTable;
-    u32 *index = &gRandomIndex;
-    *index = (*index + 1) & 1023;
-    return table[*index];
+    gRandomIndex = (gRandomIndex + 1) & 1023;
+    return table[gRandomIndex];
 }
 
 void ChildGroup_UpdateTransitionJitter(struct PhaseObject *p)
@@ -345,13 +306,13 @@ void ChildGroup_UpdateTransitionJitter(struct PhaseObject *p)
         p->actionCompletions = 0;
     }
     if (p->hitFrames > 0) {
-        p->position.x = ChildGroup_Jitter(ChildGroup_RandomValue(), &p->previousPosition.x);
-        p->position.y = ChildGroup_Jitter(ChildGroup_RandomValue(), &p->previousPosition.y);
-        p->position.z = ChildGroup_Jitter(ChildGroup_RandomValue(), &p->previousPosition.z);
+        p->position.x = p->previousPosition.x + (ChildGroup_RandomValue() & 31) - 15;
+        p->position.y = p->previousPosition.y + (ChildGroup_RandomValue() & 31) - 15;
+        p->position.z = p->previousPosition.z + (ChildGroup_RandomValue() & 31) - 15;
         p->hitFrames--;
     }
     p->pulseTimer = 0;
-    if (p->phaseUpdate != 0) {
+    if (p->phaseUpdate) {
         Callback_InvokeActor(p, p->phaseUpdate);
     }
 }
@@ -409,40 +370,22 @@ void ChildGroup_UpdateTrailingMembers(struct PhaseObject *p)
     if (p->transition)
         Callback_InvokeActor(p, p->transition);
     if (p->frame & 1) {
-        s16 *x0;
-        s16 *y0;
-        s16 *z0;
-        u8 *b0;
-        i = 3;
-        x0 = &p->entries[0].presentation.x;
-        y0 = &p->entries[0].presentation.y;
-        z0 = &p->entries[0].presentation.z;
-        b0 = &p->entries[0].phase;
-        for (; i > 0; i--) {
+        for (i = 3; i > 0; i--) {
             p->entries[i].presentation.x = p->entries[i - 1].presentation.x;
             p->entries[i].presentation.y = p->entries[i - 1].presentation.y;
             p->entries[i].presentation.z = p->entries[i - 1].presentation.z;
             p->entries[i].phase = p->entries[i - 1].phase;
         }
-
-        *x0 = p->position.x;
-        *y0 = p->position.y;
-        *z0 = p->position.z;
-        *b0 = p->rotation;
+        p->entries[0].presentation.x = p->position.x;
+        p->entries[0].presentation.y = p->position.y;
+        p->entries[0].presentation.z = p->position.z;
+        p->entries[0].phase = p->rotation;
     }
 }
 
 void Ivy_WaitForSecondaryActionCompletion(struct PhaseObject *);
 
 s32 Div(s32, s32);
-
-// concession-ok(literal-param): truncating shift helper; the width written in place in its body gives the same code
-static inline s32 truncateShift(s32 value, s32 shift)
-{
-    if (value >= 0)
-        return value >> shift;
-    return -(-value >> shift);
-}
 
 void ChildGroup_UpdateOrbitingMembers(struct PhaseObject *p)
 {
@@ -478,10 +421,10 @@ void ChildGroup_UpdateOrbitingMembers(struct PhaseObject *p)
         s32 *a = p->orbitAngles;
         do {
             p->entries[i].presentation.x =
-                p->position.x + truncateShift(cosT[(*a + 64) & 255] * *radius, 10);
+                p->position.x + Math_ShiftTowardZero(cosT[(*a + 64) & 255] * *radius, 10);
             p->entries[i].presentation.y = p->position.y;
             p->entries[i].presentation.z =
-                p->position.z + truncateShift(sinT[*a & 255] * *radius, 10);
+                p->position.z + Math_ShiftTowardZero(sinT[*a & 255] * *radius, 10);
             *a += p->turnSpeed;
             if (*a > 255) {
                 if (p->orbitFrames > 0x46)
@@ -514,10 +457,8 @@ void ChildGroup_UpdateLandingState(struct PhaseObject *p)
             p->entries[i].presentation.z = p->position.z;
             p->entries[i].phase = p->rotation;
             p->entries[i].flags &= ~1;
-            {
-                p->memberCollidersA[i].flags |= 4;
-                p->memberCollidersB[i].flags |= 4;
-            }
+            p->memberCollidersA[i].flags |= 4;
+            p->memberCollidersB[i].flags |= 4;
             p->landingHeight = (u16)Terrain_GetHeightAt(&p->position);
         }
         p->offsetX = 0;
@@ -541,13 +482,12 @@ void Sword_UpdateWaveAttack(struct PhaseObject *);
 
 void ChildGroup_UpdateAlternatingCallbacks(struct PhaseObject *p)
 {
+    u32 index;
     if (PhaseObject_TakeEntry(p, 1)) {
         p->launchFrames = 0;
-        {
-            u32 index = (gRandomIndex + 1) & 1023;
-            gRandomIndex = index;
-            p->attackHeading = ((const u16 *)RANDOM_TABLE_ADDR)[index];
-        }
+        index = (gRandomIndex + 1) & 1023;
+        gRandomIndex = index;
+        p->attackHeading = ((const u16 *)RANDOM_TABLE_ADDR)[index];
         p->launchUpdate = ChildGroup_AdvanceLaunchCycle;
         p->attackFrames = 0;
         switch (p->attackMode) {

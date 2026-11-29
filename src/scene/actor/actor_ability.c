@@ -19,12 +19,10 @@ void CallbackList_SubtractStateTenValue(struct ActorStats *stats, struct ActorAb
         stats->value = 0;
 }
 
-u32 CallbackStatus_ResetSelectorAndTest(struct ActorAbility *ability)
+s32 CallbackStatus_ResetSelectorAndTest(struct ActorAbility *ability)
 {
-    u32 result;
     ability->request = 0xff;
-    result = Modifier_IsFourthSourceReady(ability);
-    if ((u8)result == 0)
+    if (!Modifier_IsFourthSourceReady(ability))
         return 0;
 }
 
@@ -80,7 +78,6 @@ s32 ActorAbility_UpdateRecovery(struct ActorAbility *ability)
     struct ActorAbilityOwner *owner;
     struct ActorStats *stats;
     s32 cost, palette;
-    u32 started;
     ability->request = 255;
     if (!Modifier_IsFourthSourceReady(ability))
         return 0;
@@ -98,9 +95,8 @@ s32 ActorAbility_UpdateRecovery(struct ActorAbility *ability)
     if (stats->amount > stats->amountLimit)
         stats->amount = stats->amountLimit;
     palette = CharacterModel_GetPrimaryPaletteIndex(&owner->actors[0].model);
-    started = ability->started;
-    if (started == 0) {
-        PalFade_Start(stats, 0x386, 0x386, palette, stats->recoveryValue, 15, 4, started);
+    if (!ability->started) {
+        PalFade_Start(stats, 0x386, 0x386, palette, stats->recoveryValue, 15, 4, 0);
         ability->started = 1;
     } else if (!(owner->actors[0].control.effectFlags & 1)) {
         PalFade_Start(stats, 0x386, 0x386, palette, stats->recoveryValue, 15, 4, 1);
@@ -125,24 +121,23 @@ s32 ActorAbility_SpawnProjectile(struct ActorAbility *ability)
     struct ActorAbilityProjectileParameters args;
     ability->request = 255;
     if (!Modifier_IsFourthSourceReady(ability))
-        goto fail;
+        return 0;
     owner = ability->owner;
     stats = &owner->actors[0].stats;
     cost = CallbackList_RunMatchingState(stats, ability->cost, 10);
     if (stats->value < cost)
-        goto fail;
+        return 0;
     args.projectile = owner->actors[0].control.projectile;
     args.y = 0;
     args.z = 0;
     height = stats->height - 0x12000;
     if (SceneProcSprites_CreateEntry(&stats->position, height, owner->actors[0].control.projectile,
-                                     owner->actors[0].control.direction, &ability->id) < 0) {
-    fail:
-        return 0;
+                                     owner->actors[0].control.direction, &ability->id) >= 0) {
+        CallbackList_SubtractStateTenValue(stats, ability, cost);
+        ability->remaining = ability->duration;
+        return 1;
     }
-    CallbackList_SubtractStateTenValue(stats, ability, cost);
-    ability->remaining = ability->duration;
-    return 1;
+    return 0;
 }
 
 s32 ActorAbility_SpawnAlternateProjectile(struct ActorAbility *ability)
@@ -154,24 +149,23 @@ s32 ActorAbility_SpawnAlternateProjectile(struct ActorAbility *ability)
     struct ActorAbilityProjectileParameters args;
     ability->request = 255;
     if (!Modifier_IsFourthSourceReady(ability))
-        goto fail;
+        return 0;
     owner = ability->owner;
     stats = &owner->actors[0].stats;
     cost = CallbackList_RunMatchingState(stats, ability->cost, 10);
     if (stats->value < cost)
-        goto fail;
+        return 0;
     args.projectile = owner->actors[0].control.projectile;
     args.y = 0;
     args.z = 0;
     height = stats->height - 0x1a000;
     if (SpritePool_StartEntry(&stats->position, height, 0, &ability->id,
-                              owner->actors[0].control.direction) < 0) {
-    fail:
-        return 0;
+                              owner->actors[0].control.direction) >= 0) {
+        CallbackList_SubtractStateTenValue(stats, ability, cost);
+        ability->remaining = ability->duration;
+        return 1;
     }
-    CallbackList_SubtractStateTenValue(stats, ability, cost);
-    ability->remaining = ability->duration;
-    return 1;
+    return 0;
 }
 
 s32 ActorAction_TrySpawn(struct ActorAbility *ability)
@@ -181,69 +175,68 @@ s32 ActorAction_TrySpawn(struct ActorAbility *ability)
     s32 cost;
     struct ActorAbilityProjectileParameters args;
     if (!Modifier_IsFourthSourceReady(ability))
-        goto fail;
+        return 0;
     owner = ability->owner;
     stats = &owner->actors[0].stats;
     cost = CallbackList_RunMatchingState(stats, ability->cost, 10);
     if (stats->value < cost)
-        goto fail;
+        return 0;
     args.projectile = owner->actors[0].control.projectile;
     args.y = 0;
     args.z = 0;
     ability->request = SpritePairPool_StartEntry(&stats->position, &stats->height, 0, &ability->id,
                                                  owner->actors[0].control.direction);
-    if ((s8)ability->request < 0) {
-    fail:
-        return 0;
+    if ((s8)ability->request >= 0) {
+        CallbackList_SubtractStateTenValue(stats, ability, cost);
+        ability->remaining = ability->duration;
+        return 1;
     }
-    CallbackList_SubtractStateTenValue(stats, ability, cost);
-    ability->remaining = ability->duration;
-    return 1;
+    return 0;
 }
 
 void Modifier_InitFourthSourceEffect(struct ActorStats *stats, u32 owner)
 {
     u8 *selection = stats->state48;
     struct ActorAbility *ability = &stats->ability;
-    void (*callback)(void);
-    void *config;
-    ability->callback = (void (*)(void))0;
+    ability->callback = NULL;
     ability->enabled = 0;
     ability->owner = (void *)owner;
-    config = &stats->ability.id;
-    Memory_Clear(config, 0xc);
-    if (ScriptRecord_FindAttributeModifier(config, (s8)selection[ACTOR_ABILITY_FOURTH_SOURCE]) <
-        0) {
-        ability->callback = (void (*)(void))CallbackStatus_ResetSelectorAndTest;
+    Memory_Clear(&ability->id, 0xc);
+    if (ScriptRecord_FindAttributeModifier(&ability->id,
+                                           (s8)selection[ACTOR_ABILITY_FOURTH_SOURCE]) < 0) {
+        ability->callback = CallbackStatus_ResetSelectorAndTest;
         ability->enabled = 0;
     } else {
         switch (ability->kind) {
             case 0:
-                callback = (void (*)(void))ActorAbility_SpawnProjectile;
-                goto set;
+                ability->callback = ActorAbility_SpawnProjectile;
+                ability->enabled = 1;
+                break;
             case 1:
-                callback = (void (*)(void))ActorAbility_ActivatePaletteEffect;
-                goto set;
+                ability->callback = ActorAbility_ActivatePaletteEffect;
+                ability->enabled = 1;
+                break;
             case 2:
-                callback = (void (*)(void))ActorAbility_SpawnAlternateProjectile;
-                goto set;
+                ability->callback = ActorAbility_SpawnAlternateProjectile;
+                ability->enabled = 1;
+                break;
             case 3:
-                callback = (void (*)(void))ActorAction_TrySpawn;
-                goto set;
+                ability->callback = ActorAction_TrySpawn;
+                ability->enabled = 1;
+                break;
             case 4:
-                callback = (void (*)(void))ModifierAction_ActivateCost;
-                goto set;
+                ability->callback = ModifierAction_ActivateCost;
+                ability->enabled = 1;
+                break;
             case 5:
-                callback = (void (*)(void))ActorAbility_UpdateRecovery;
-            set:
-                ability->callback = callback;
+                ability->callback = ActorAbility_UpdateRecovery;
                 ability->enabled = 1;
                 break;
         }
     }
 }
 
-s32 ModifierAction_SpawnBurst(struct ActorStats *stats, void *target)
+s32 ModifierAction_SpawnBurst(struct ActorStats *stats, s32 palette)
 {
     struct ActorAbility *ability = &stats->ability;
     ability->request = 0xff;
@@ -251,7 +244,7 @@ s32 ModifierAction_SpawnBurst(struct ActorStats *stats, void *target)
         if (!ability->cooldown) {
             ability->cooldown = ability->interval;
             CallbackList_SubtractStateTenValue(stats, ability, 0);
-            PalFade_Start(stats, 0x385, 0x385, (s32)target, stats->recoveryValue, 16, 4, 0);
+            PalFade_Start(stats, 0x385, 0x385, palette, stats->recoveryValue, 16, 4, 0);
             ability->remaining = ability->duration;
             Sound_PlaySong(0x3e3);
         }
@@ -297,21 +290,19 @@ s32 Modifier_EvaluateThirdSourceModeTwo(struct ActorSecondaryAbility *ability)
 void ModifierAction_InitializeSecondary(struct ActorStats *stats, u32 argument)
 {
     u8 *selection = stats->state48;
-    struct ActorSecondaryAbility *ability = (void *)&stats->secondaryCallback;
-    u16 *config;
+    struct ActorSecondaryAbility *ability = &stats->secondary;
     ability->callback = NULL;
     ability->enabled = 0;
     ability->argument = argument;
-    config = ability->config;
-    Memory_Clear(config, 12);
-    ScriptRecord_FindModifier(config, selection[ACTOR_ABILITY_THIRD_SOURCE]);
+    Memory_Clear(&ability->id, 12);
+    ScriptRecord_FindModifier(&ability->id, selection[ACTOR_ABILITY_THIRD_SOURCE]);
     switch (ability->kind) {
         case 1:
-            ability->callback = (void (*)(void))Modifier_EvaluateThirdSourceModeOne;
+            ability->callback = Modifier_EvaluateThirdSourceModeOne;
             ability->enabled = 1;
             break;
         case 2:
-            ability->callback = (void (*)(void))Modifier_EvaluateThirdSourceModeTwo;
+            ability->callback = Modifier_EvaluateThirdSourceModeTwo;
             ability->enabled = 1;
             break;
     }
@@ -320,7 +311,7 @@ void ModifierAction_InitializeSecondary(struct ActorStats *stats, u32 argument)
 void Modifier_InitSourceInfo(struct ActorStats *stats, u32 argument)
 {
     u8 *selection = stats->state48;
-    struct ActorAbilitySourceInfo *info = (void *)&stats->sourceInfoId;
+    struct ActorAbilitySourceInfo *info = &stats->sourceInfo;
     info->argument = argument;
     Memory_Clear(info, 8);
     ScriptRecord_FindByteModifier(info, selection[ACTOR_ABILITY_BYTE_SOURCE]);

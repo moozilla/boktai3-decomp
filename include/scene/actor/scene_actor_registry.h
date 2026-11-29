@@ -48,6 +48,18 @@ struct SceneActorRegistryMessage {
     u16 receiverId, unknown2;
     u8 *data;
 };
+/* A registry message's bytes: who receives them, then what they receive. */
+struct SceneActorDelivery {
+    u16 target; /* 1 everyone, 2 a category, 3 one actor */
+    u8 category, unknown3;
+    union {
+        u8 data[4];
+        struct {
+            u16 id;
+            u8 data[2];
+        } actor;
+    } payload;
+};
 /* Registry categories 10 and 23 have independent 32-step RGB15 transitions. */
 struct SceneActorPaletteTransition {
     u16 colors[16];
@@ -55,6 +67,11 @@ struct SceneActorPaletteTransition {
     s16 red[16], green[16], blue[16];
     s8 deltaRed[16], deltaGreen[16], deltaBlue[16];
 };
+/* Palette transition bits of SceneActorRegistryManager.flags (provisional names). */
+#define REGISTRY_PALETTE_ACTIVE 0x2000
+#define REGISTRY_PALETTE_ADVANCED_MIMIC 0x4000 /* stepped this frame */
+#define REGISTRY_PALETTE_ADVANCED_GHOST 0x8000 /* stepped this frame */
+#define REGISTRY_PALETTE_AUXILIARY 0x20000
 struct SceneActorRegistryManager {
     struct Task task;
     struct SceneActorRegistryMessage *messages;

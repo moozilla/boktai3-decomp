@@ -41,8 +41,8 @@ static inline void SetCallback(struct CoffinBike *p, void (*callback)(void), u32
 }
 void MotionActor_DispatchRequestedState(struct CoffinBike *actor)
 {
-    struct CoffinBikeMotion *state;
-    state = &actor->motion;
+    struct CoffinBikeMotion *state = &actor->motion;
+
     actor->flags = 0;
     if (TestActorFlags(actor, 4)) {
         u8 *flags = &state->damageFlags;
@@ -54,11 +54,8 @@ void MotionActor_DispatchRequestedState(struct CoffinBike *actor)
         } while (0);
         *flags = mask;
         SetCallback(actor, sub_08116E44, zero);
-        {
-            if (!Engine_PauseBits(0x800)) {
-                StageIconDisplay_Create(1, 0, 0, actor);
-            }
-        }
+        if (!Engine_PauseBits(0x800))
+            StageIconDisplay_Create(1, 0, 0, actor);
         state->damageTimer = zero;
         state->palette.pendingDamage = zero;
     } else {
@@ -74,7 +71,6 @@ void MotionActor_DispatchRequestedState(struct CoffinBike *actor)
         }
     }
     CoffinBike_DispatchCommands(actor);
-    if (!IsUpdated(actor)) {
+    if (!IsUpdated(actor))
         ActorStats_ApplyPendingIncrement(state);
-    }
 }

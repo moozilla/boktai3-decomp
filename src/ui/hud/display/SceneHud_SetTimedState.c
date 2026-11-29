@@ -1,7 +1,6 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 #include "engine/ram.h"
-#define gSceneHudState gFieldHud
 void SceneHud_SetTimedState(u32 unused, s32 start, u32 value, u32 kind, u32 phaseEnabled,
                             u32 parameter)
 {

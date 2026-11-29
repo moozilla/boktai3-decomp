@@ -12,9 +12,8 @@ void SceneScheduledEffect_Shutdown(void)
 
 /* Steps an animated sprite's display sequence (SceneParticle_StepSprite, as in SceneParticleBurst_UpdateSlot); sets result=2 when the sequence ends. */
 
-void SequencedSprite_StepAnimation(struct SpriteNoticeManager *owner, struct SpriteNotice *slot)
+void SequencedSprite_StepAnimation(struct SpriteNoticeManager *owner, struct SpriteNotice *notice)
 {
-    struct SpriteNotice *notice = slot;
     struct SceneParticleEffect *sprite = &notice->sprite;
     if (notice->entered) {
         notice->sprite.flags &= ~1;
@@ -34,15 +33,13 @@ void Effect_Remove(void *);
 void SceneAnimatedEffect_ReleaseEntry(struct SpriteNoticeManager *manager,
                                       struct SpriteNotice *notice)
 {
-    u8 *indexByte;
     s32 index;
     Effect_Remove(notice);
     notice->state = 0;
-    indexByte = (u8 *)&notice->index;
-    index = *(s8 *)indexByte;
+    index = notice->index;
     manager->occupied &= ~(1 << index);
     Memory_Clear(notice, sizeof(*notice));
-    *indexByte = 0xff;
+    notice->index = -1;
 }
 
 static inline u8 SpriteNotice_IsOccupied(u32 *mask, s32 i)
@@ -103,49 +100,26 @@ extern void *gUnk_08610728[];
 
 s32 sub_08249240(void *, void *, void *);
 
-static inline u32 *SpriteNotice_GetOccupiedMask(struct SpriteNoticeManager *manager)
-{
-    return &manager->occupied;
-}
-
 s32 SpriteNotice_TickManager(struct SpriteNoticeManager *manager)
 {
-    struct SpriteNotice *start;
+    struct SpriteNotice *slots;
     s32 i;
-    u32 *mask;
-    void **table;
-    u8 *state;
-    struct SpriteNotice *slot;
     if (!manager->occupied)
         return 0;
-    i = 0;
-    start = manager->slots;
-    mask = SpriteNotice_GetOccupiedMask(manager);
-    table = gUnk_08610728;
-    state = &manager->slots[0].state;
-    slot = start;
-    for (; i < 32;) {
-        if (SpriteNotice_IsOccupied(mask, i))
-            sub_08249240(manager, slot, table[*state]);
-        state += sizeof(*slot);
-        slot++;
-        i++;
+    slots = manager->slots;
+    for (i = 0; i < 32; i++) {
+        struct SpriteNotice *slot = &slots[i];
+        if (SpriteNotice_IsOccupied(&manager->occupied, i))
+            sub_08249240(manager, slot, gUnk_08610728[slot->state]);
     }
     return 0;
-}
-
-static inline u8 SpriteNotice_TestSlot(u32 *m, s32 i)
-{
-    if (*m & (1 << i))
-        return TRUE;
-    return FALSE;
 }
 
 u32 SceneAnimatedEffect_OnTaskDestroy(struct SpriteNoticeManager *manager)
 {
     s32 index;
     for (index = 0; index < 32; index++) {
-        if (SpriteNotice_TestSlot(&manager->occupied, index))
+        if (SpriteNotice_IsOccupied(&manager->occupied, index))
             Effect_Remove(&manager->slots[index].sprite);
     }
     gSpriteNoticeManager = NULL;

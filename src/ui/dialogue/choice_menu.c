@@ -1,12 +1,9 @@
 #include "ui/dialogue/choice_menu.h"
+#include "ui/menu_sounds.h"
 #include "engine/input.h"
+#include "gba/io_reg.h"
 #include "ui/widgets/scene_input.h"
 #include "script/script_utility.h"
-
-static inline u32 selectionScript(struct ChoiceMenu *p)
-{
-    return p->script;
-}
 
 void ChoiceMenu_DispatchSelection(struct ChoiceMenu *p, s32 selection)
 {
@@ -14,16 +11,13 @@ void ChoiceMenu_DispatchSelection(struct ChoiceMenu *p, s32 selection)
     struct ScriptUtilityArguments args;
     if (p->useScript) {
         s32 i;
-        u32 script;
         values[0] = selection;
-        i = 0;
-        for (; i < 4; i++)
+        for (i = 0; i < 4; i++)
             values[i + 1] = p->arguments[i];
         args.count = 5;
         args.values = values;
-        script = selectionScript(p);
-        if (script)
-            Script_Call(script, &args);
+        if (p->script)
+            Script_Call(p->script, &args);
     } else
         Callback_InvokeActor(selection, p->callback);
 }
@@ -35,40 +29,40 @@ void ChoiceMenu_Select(struct ChoiceMenu *p, s32 selection)
         if (selection >= p->count)
             selection = p->count - 1;
         choice = &p->choices[selection];
-        p->leftCursor.flags &= ~512;
-        p->rightCursor.flags &= ~512;
+        p->leftCursor.flags &= ~CHOICE_CURSOR_UNSELECTED;
+        p->rightCursor.flags &= ~CHOICE_CURSOR_UNSELECTED;
         p->leftCursor.position.x = choice->x - 7;
         p->leftCursor.position.y = choice->y;
         p->rightCursor.position.x = choice->x + 1 + (choice->width << 3);
         p->rightCursor.position.y = choice->y;
     } else {
         choice = &p->choices[p->initial];
-        p->leftCursor.flags |= 512;
-        p->rightCursor.flags |= 512;
+        p->leftCursor.flags |= CHOICE_CURSOR_UNSELECTED;
+        p->rightCursor.flags |= CHOICE_CURSOR_UNSELECTED;
         p->leftCursor.position.x = choice->x - 7;
         p->leftCursor.position.y = choice->y;
         p->rightCursor.position.x = choice->x + 1 + (choice->width << 3);
         p->rightCursor.position.y = choice->y;
     }
     if (selection != p->selected)
-        Sound_PlaySong(220);
+        Sound_PlaySong(SE_MENU_CURSOR);
     p->selected = selection;
 }
 
-s32 ChoiceMenu_FindSelectableRow(struct ChoiceMenu *p, s32 a, s32 d)
+s32 ChoiceMenu_FindSelectableRow(struct ChoiceMenu *p, s32 start, s32 direction)
 {
-    s32 x = a;
+    s32 row = start;
     s32 i;
     for (i = 0; i < p->rows; i++) {
-        x += d;
-        if (x > p->rows)
-            x = p->rows;
-        else if (x < 0)
-            x = 0;
-        if (p->rowCount[x] != 0)
-            return x;
+        row += direction;
+        if (row > p->rows)
+            row = p->rows;
+        else if (row < 0)
+            row = 0;
+        if (p->rowCount[row] != 0)
+            return row;
     }
-    return a;
+    return start;
 }
 
 void MessageWindow_Clear(void);
@@ -78,9 +72,9 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
     p->leftCursor.flags &= ~1;
     p->rightCursor.flags &= ~1;
     if (p->selected < 0) {
-        if (gPadState[1] & 0xF0 || (!p->wakeDelay && gPadState[1] & 3)) {
+        if (gPadState[1] & DPAD_ANY || (!p->wakeDelay && gPadState[1] & (A_BUTTON | B_BUTTON))) {
             ChoiceMenu_Select(p, p->initial);
-            Sound_PlaySong(263);
+            Sound_PlaySong(SE_MENU_OPEN);
         } else if (p->wakeDelay)
             p->wakeDelay--;
         return 0;
@@ -94,10 +88,10 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
             p->repeatDelay--;
     } else
         p->repeatDelay = 0;
-    p->held = gPadState[0] & 0xF0;
-    if (gPadState[1] & 2) {
+    p->held = gPadState[0] & DPAD_ANY;
+    if (gPadState[1] & B_BUTTON) {
         if (p->allowCancel) {
-            Sound_PlaySong(222);
+            Sound_PlaySong(SE_MENU_CANCEL);
             MessageWindow_Clear();
             ChoiceMenu_DispatchSelection(p, -1);
             p->leftCursor.flags |= 1;
@@ -105,8 +99,8 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
             Task_Kill(p);
             return 1;
         }
-    } else if (gPadState[1] & 1) {
-        Sound_PlaySong(221);
+    } else if (gPadState[1] & A_BUTTON) {
+        Sound_PlaySong(SE_MENU_CONFIRM);
         MessageWindow_Clear();
         ChoiceMenu_DispatchSelection(p, p->selected);
         p->leftCursor.flags |= 1;
@@ -118,17 +112,17 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
         s32 current = p->selected;
         struct Choice *choice = &p->choices[current];
         s32 selection, limit, column, row;
-        if (gPadState[0] & 0x20) {
+        if (gPadState[0] & DPAD_LEFT) {
             selection = current - 1;
             limit = p->rowStart[choice->row];
             if (selection < limit)
                 selection = limit;
-        } else if (gPadState[0] & 0x10) {
+        } else if (gPadState[0] & DPAD_RIGHT) {
             selection = current + 1;
             limit = p->rowEnd[choice->row];
             if (selection > limit)
                 selection = limit;
-        } else if (gPadState[0] & 0x40) {
+        } else if (gPadState[0] & DPAD_UP) {
             column = current - p->rowStart[choice->row];
             row = ChoiceMenu_FindSelectableRow(p, choice->row, -1);
             if (choice->row == row)
@@ -139,7 +133,7 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
                 selection = p->rowStart[row];
             else if (selection > p->rowEnd[row])
                 selection = p->rowEnd[row];
-        } else if (!(gPadState[0] & 0x80)) {
+        } else if (!(gPadState[0] & DPAD_DOWN)) {
             return 0;
         } else {
             column = current - p->rowStart[choice->row];
@@ -189,7 +183,7 @@ void MessageWindow_SetBounds(u32, u32, u32, u32);
 
 void MessageWindow_SetDisplayMode(u32);
 
-void MessageWindow_SetMessageTable(u32);
+int MessageWindow_SetMessageTable(void *script);
 
 void MessageWindow_ShowMessage(u32);
 
@@ -197,7 +191,7 @@ void ChoiceMenu_PrintText(struct ChoiceMenu *s)
 {
     MessageWindow_SetBounds(s->left, s->top, s->maxWidth, s->maxRows);
     MessageWindow_SetDisplayMode(1);
-    MessageWindow_SetMessageTable((u32)s->window);
+    MessageWindow_SetMessageTable(s->window);
     MessageWindow_ShowMessage(s->stringBase);
 }
 
@@ -213,36 +207,31 @@ s32 MessageWindow_GetNumberWidth(s32);
 
 u8 *Text_FindChar(u8 *, s32);
 
-/* Reads a tag's `=N` argument from CURSOR (up to the closing '>', or past a NUL) into OUT; 0 when
-   it has none. */
-#define CHOICE_READ_TAG_VALUE(p, cursor, out)                                                      \
-    {                                                                                              \
-        s32 found = 0, length = 0;                                                                 \
-        while (*cursor != '>') {                                                                   \
-            if (!*cursor) {                                                                        \
-                cursor++;                                                                          \
-                break;                                                                             \
-            }                                                                                      \
-            if (*cursor == '=')                                                                    \
-                found = 1;                                                                         \
-            else if (found)                                                                        \
-                p->scratch[length++] = *cursor;                                                    \
-            cursor++;                                                                              \
-        }                                                                                          \
-        p->scratch[length] = 0;                                                                    \
-        if (found && length)                                                                       \
-            out = Text_ParseDecimal(p->scratch, length);                                           \
-        else                                                                                       \
-            out = 0;                                                                               \
-    }
-
 u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text)
 {
     u8 *cursor = text;
     s32 width;
     if (*text != '/') {
         if (!Text_ComparePrefix(text, gUnk_0824DB0C, 5)) {
-            CHOICE_READ_TAG_VALUE(p, cursor, p->explicitWidth);
+            {
+                s32 found = 0, length = 0;
+                while (*cursor != '>') {
+                    if (!*cursor) {
+                        cursor++;
+                        break;
+                    }
+                    if (*cursor == '=')
+                        found = 1;
+                    else if (found)
+                        p->scratch[length++] = *cursor;
+                    cursor++;
+                }
+                p->scratch[length] = 0;
+                if (found && length)
+                    p->explicitWidth = Text_ParseDecimal(p->scratch, length);
+                else
+                    p->explicitWidth = 0;
+            }
             cursor = Text_FindChar(cursor, '>');
             p->choices[p->count].x = (p->left + p->textX) << 3;
             p->choices[p->count].y = (p->top << 3) + (p->rows << 4);
@@ -250,14 +239,50 @@ u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text)
             p->width = 0;
         } else if (!Text_ComparePrefix(text, gUnk_0824DB14, 6)) {
             s32 value;
-            CHOICE_READ_TAG_VALUE(p, cursor, value);
+            {
+                s32 found = 0, length = 0;
+                while (*cursor != '>') {
+                    if (!*cursor) {
+                        cursor++;
+                        break;
+                    }
+                    if (*cursor == '=')
+                        found = 1;
+                    else if (found)
+                        p->scratch[length++] = *cursor;
+                    cursor++;
+                }
+                p->scratch[length] = 0;
+                if (found && length)
+                    value = Text_ParseDecimal(p->scratch, length);
+                else
+                    value = 0;
+            }
             width = MessageWindow_GetStringWidth(value);
             p->width += width;
             p->textX += width;
             cursor = Text_FindChar(cursor, '>');
         } else if (!Text_ComparePrefix(text, gUnk_0824DB1C, 3)) {
             s32 value;
-            CHOICE_READ_TAG_VALUE(p, cursor, value);
+            {
+                s32 found = 0, length = 0;
+                while (*cursor != '>') {
+                    if (!*cursor) {
+                        cursor++;
+                        break;
+                    }
+                    if (*cursor == '=')
+                        found = 1;
+                    else if (found)
+                        p->scratch[length++] = *cursor;
+                    cursor++;
+                }
+                p->scratch[length] = 0;
+                if (found && length)
+                    value = Text_ParseDecimal(p->scratch, length);
+                else
+                    value = 0;
+            }
             width = MessageWindow_GetNumberWidth(value);
             p->width += width;
             p->textX += width;
@@ -289,17 +314,13 @@ void ChoiceMenu_LayoutText(struct ChoiceMenu *p, void *window)
 {
     u8 *text = Text_LookupString(Script_ParseStringRef(window) + p->stringBase);
     s32 i;
-    u8 *rowStart, *rowEnd;
     p->count = 0;
     p->width = 0;
-    i = 0;
-    do {
+    for (i = 0; i < 8; i++) {
         p->rowStart[i] = 0;
         p->rowEnd[i] = 0;
         p->rowCount[i] = 0;
-        rowStart = p->rowStart;
-        rowEnd = p->rowEnd;
-    } while (++i < 8);
+    }
     p->rows = 0;
     for (;;) {
         if ((s8)*text < 0)
@@ -317,10 +338,10 @@ void ChoiceMenu_LayoutText(struct ChoiceMenu *p, void *window)
             p->textX = 0;
             p->width = 0;
             if (p->rows < p->maxRows) {
-                rowEnd[p->rows] = p->count ? p->count - 1 : 0;
+                p->rowEnd[p->rows] = p->count ? p->count - 1 : 0;
                 p->rows++;
                 if (p->rows < p->maxRows)
-                    rowStart[p->rows] = p->count;
+                    p->rowStart[p->rows] = p->count;
             }
             text++;
         } else {
@@ -350,17 +371,17 @@ void ChoiceMenu_LayoutText(struct ChoiceMenu *p, void *window)
         text += 2;
     }
     if (p->rows < p->maxRows)
-        rowEnd[p->rows] = p->count ? p->count - 1 : 0;
+        p->rowEnd[p->rows] = p->count ? p->count - 1 : 0;
 }
 
 s32 MessageWindow_GetSoundMode(void);
 
-s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase, s32 *options)
+s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase,
+                          struct ChoiceMenuOptions *options)
 {
     struct AnimSpriteResource *resource;
     struct SceneInputPackedPosition position;
     s32 initial;
-    u16 *palette;
     gChoiceMenu = p;
     resource = ScriptProc_Start(0xCB05, 0x530D);
     if (!resource)
@@ -369,34 +390,33 @@ s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase, s3
     ResourceHeader_Relocate(&p->resource, resource);
     p->window = window;
     p->stringBase = stringBase;
-    if (options[1]) {
+    if (options->startUnselected) {
         p->selected = -1;
-        initial = options[0];
+        initial = options->initial;
     } else {
-        initial = options[0];
+        initial = options->initial;
         p->selected = initial;
     }
     if (initial < 0)
         initial = 0;
     p->initial = initial;
-    p->allowCancel = options[2];
+    p->allowCancel = options->allowCancel;
     p->wakeDelay = 10;
     p->repeatDelay = 0;
     p->held = gPadState[0];
-    p->left = options[3];
-    p->top = options[4];
-    p->maxWidth = options[5];
-    p->maxRows = options[6];
+    p->left = options->left;
+    p->top = options->top;
+    p->maxWidth = options->maxWidth;
+    p->maxRows = options->maxRows;
     p->delay = 2;
     position.x = 1;
     position.y = 0;
     position.z = 0;
     AnimSprite_InitLinked(&p->leftCursor, &p->resource, 73, 17, 0, 0, 60, &position);
     AnimSprite_InitLinked(&p->rightCursor, &p->resource, 74, 17, 0, 0, 60, &position);
-    palette = p->palette;
-    Memory_Copy(palette, p->leftCursor.palette, 32);
-    p->leftCursor.palette = palette;
-    p->rightCursor.palette = palette;
+    Memory_Copy(p->palette, p->leftCursor.palette, 32);
+    p->leftCursor.palette = p->palette;
+    p->rightCursor.palette = p->palette;
     if (p->window) {
         ChoiceMenu_LayoutText(p, p->window);
         ChoiceMenu_Select(p, p->selected);
@@ -407,7 +427,8 @@ s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase, s3
     return 0;
 }
 
-struct ChoiceMenu *ChoiceMenu_Create(void *window, s32 stringBase, void *callback, s32 *options)
+struct ChoiceMenu *ChoiceMenu_Create(void *window, s32 stringBase, void *callback,
+                                     struct ChoiceMenuOptions *options)
 {
     struct ChoiceMenu *p;
     if (gChoiceMenu)
@@ -431,12 +452,12 @@ s32 MessageWindow_GetTextBounds(s32 *);
 
 struct ChoiceMenu *ChoiceMenu_CreateFromScript(void)
 {
-    s32 options[7], arguments[4], defaults[4];
+    struct ChoiceMenuOptions options;
+    s32 arguments[4], defaults[4];
     void *window;
     s32 stringBase, script;
     struct ChoiceMenu *p;
     s32 i;
-    s32 *base;
     if (gChoiceMenu)
         return 0;
     if (Script_SeekToKeyword('r'))
@@ -447,36 +468,33 @@ struct ChoiceMenu *ChoiceMenu_CreateFromScript(void)
     script = 0;
     if (Script_SeekToKeyword('p'))
         script = Script_GetValue();
-    options[1] = Script_GetKeywordValue('l', 0);
-    options[0] = Script_GetKeywordValue('w', 0);
-    options[2] = Script_GetKeywordValue('c', 0);
+    options.startUnselected = Script_GetKeywordValue('l', 0);
+    options.initial = Script_GetKeywordValue('w', 0);
+    options.allowCancel = Script_GetKeywordValue('c', 0);
     if (Script_SeekToKeyword('a')) {
-        options[3] = Script_GetValue();
-        options[4] = Script_GetValue();
-        options[5] = Script_GetValue();
-        options[6] = Script_GetValue();
+        options.left = Script_GetValue();
+        options.top = Script_GetValue();
+        options.maxWidth = Script_GetValue();
+        options.maxRows = Script_GetValue();
     } else if (!MessageWindow_GetTextBounds(defaults)) {
-        options[3] = defaults[0];
-        options[4] = defaults[1];
-        options[5] = defaults[2];
-        options[6] = defaults[3];
+        options.left = defaults[0];
+        options.top = defaults[1];
+        options.maxWidth = defaults[2];
+        options.maxRows = defaults[3];
     } else {
-        options[3] = 0;
-        options[4] = 0;
-        options[5] = 24;
-        options[6] = 3;
+        options.left = 0;
+        options.top = 0;
+        options.maxWidth = 24;
+        options.maxRows = 3;
     }
     if (Script_SeekToKeyword('A')) {
-        s32 argument;
-        base = arguments;
-        for (argument = 0; argument < 4; argument++) {
+        for (i = 0; i < 4; i++) {
             if (Script_GetPc())
-                base[argument] = Script_GetValue();
+                arguments[i] = Script_GetValue();
             else
-                base[argument] = 0;
+                arguments[i] = 0;
         }
     } else {
-        base = arguments;
         for (i = 0; i < 4; i++)
             arguments[i] = 0;
     }
@@ -486,8 +504,8 @@ struct ChoiceMenu *ChoiceMenu_CreateFromScript(void)
         p->useScript = 1;
         p->script = script;
         for (i = 0; i < 4; i++)
-            p->arguments[i] = base[i];
-        if (ChoiceMenu_Initialize(p, window, stringBase, options) < 0) {
+            p->arguments[i] = arguments[i];
+        if (ChoiceMenu_Initialize(p, window, stringBase, &options) < 0) {
             Task_Kill(p);
             return 0;
         }
@@ -498,10 +516,10 @@ struct ChoiceMenu *ChoiceMenu_CreateFromScript(void)
 void ChoiceMenu_ReloadFromScript(void)
 {
     struct ChoiceMenu *p = gChoiceMenu;
-    if (p != 0 && Script_SeekToKeyword(0x72)) {
+    if (p != 0 && Script_SeekToKeyword('r')) {
         p->window = Script_GetTextSourcePc();
-        p->stringBase = Script_GetKeywordValue(0x69, 0);
-        if (Script_SeekToKeyword(0x77))
+        p->stringBase = Script_GetKeywordValue('i', 0);
+        if (Script_SeekToKeyword('w'))
             p->selected = Script_GetValue();
         if (p->window != 0) {
             ChoiceMenu_LayoutText(p, p->window);

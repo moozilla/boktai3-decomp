@@ -5,9 +5,8 @@
 #include "scene/motion/scene_actor_terrain.h"
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/motion/scene_actor_chase_shared.h"
+#include "player/player_slot_status.h"
 
-#define gPlayerSlotFlags gUnk_02000560
-extern u32 gUnk_02000560;
 s32 Callback_InvokeActor(void *, void *);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void SceneActorReaction_RestoreAfterDelay(void *);
@@ -25,15 +24,6 @@ static inline u8 IsUnavailable(struct ChaseActor *actor)
         return 1;
     return 0;
 }
-
-static inline u32 TestSlot(s32 i)
-{
-    u32 mask = 8;
-    return gPlayerSlotStatus[i] & mask;
-}
-
-
-
 
 struct FlagHalfword {
     s16 bits;
@@ -145,7 +135,7 @@ u32 sub_0813727C(struct ChaseActor *actor)
     slot = SceneActorChase_PlayerSlot(target);
     if (slot < 0)
         return 0;
-    if (!TestSlot(slot))
+    if (!PlayerSlot_ReadStatus(slot, 8))
         return 0;
     {
         u32 busy = 0xA027;
@@ -175,8 +165,8 @@ u32 sub_0813727C(struct ChaseActor *actor)
     SetFlags(actor, 0x10);
     SaveControl((void *)&group->saved, actor->base.onAlternateEntry, 7);
     ResetControl(actor, ActorFlags(actor, 0x200000), flagsp);
-    ProximityVolume_TranslateBounds(actor->group.route, &actor->base.body.position);
-    dest = actor->group.destination;
+    ProximityVolume_TranslateBounds(group->route, &actor->base.body.position);
+    dest = group->destination;
     {
         struct SceneActorRegistryRoute *link = &group->homeRoute;
         dest->x = link->point->x;
@@ -195,11 +185,7 @@ u32 sub_0813727C(struct ChaseActor *actor)
         actor->group.common.gate.flags = 0;
         actor->group.common.gate.counter = 0;
         resetFlags = flagsp;
-        {
-            u32 mask = ~0x380;
-            ((struct FlagHalfword *)resetFlags)->bits =
-                mask & ((struct FlagHalfword *)resetFlags)->bits;
-        }
+        ClearHalfFlags(resetFlags, ~0x380);
         {
             s32 mask = ~0x18;
             struct SceneActorReactionMotion *motion = (void *)&actor->base.tracking.target;

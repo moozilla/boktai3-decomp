@@ -33,24 +33,19 @@ s32 MovingPlatform_GetSelectedMemberId(void)
     struct NamedObject *member;
     s32 i;
     if (!gNamedActorManager)
-        goto fail;
+        return -1;
     group = gNamedActorManager;
     if (!group->used)
-        goto fail;
-    if (TetherActor_TestStatusFlags(1))
-        goto scan;
-    goto fail;
-found:
-    return member->name;
-scan:
+        return -1;
+    if (!TetherActor_TestStatusFlags(1))
+        return -1;
     for (i = 0; i < 12; i++) {
         if (HasBit(group->used, 1 << i)) {
             member = &group->slots[i];
             if (HasBit((u16)member->flags, 0x10))
-                goto found;
+                return member->name;
         }
     }
-fail:
     return -1;
 }
 
@@ -82,10 +77,12 @@ void MovingPlatformActor_SetMoveModeFromScript(void)
 
 void MovingPlatformActor_SetModeFromScript(void)
 {
-    s32 r = Script_GetKeywordValue(0x6e, 0);
-    if (gNamedActorManager != 0 && r != 0) {
-        struct NamedObject *p = MovingPlatform_FindByName(r);
-        p->field_E0 = Script_GetKeywordValue(0x6d, -1);
+    s32 name = Script_GetKeywordValue('n', 0);
+
+    if (gNamedActorManager && name) {
+        struct NamedObject *actor = MovingPlatform_FindByName(name);
+
+        actor->field_E0 = Script_GetKeywordValue('m', -1);
     }
 }
 
@@ -103,6 +100,7 @@ void MovingPlatform_RemoveFromScript(void)
     s32 name = Script_GetKeywordValue('n', 0);
     struct NamedObject *member;
     struct NamedObjectManager *group;
+    s32 index;
     if (gNamedActorManager && name) {
         member = MovingPlatform_FindByName(name);
         group = gNamedActorManager;
@@ -115,10 +113,8 @@ void MovingPlatform_RemoveFromScript(void)
         member->name = 0;
         member->state = 6;
         Sprite_Remove(member);
-        {
-            s32 index = member->index;
-            group->used &= ~(1 << index);
-        }
+        index = member->index;
+        group->used &= ~(1 << index);
         member->index = -1;
     }
 }
@@ -162,9 +158,12 @@ void MovingPlatform_SetPaletteFromScript(void)
 {
     s32 name = Script_GetKeywordValue('n', 0);
     struct NamedObject *actor;
-    if (gNamedActorManager && name && (actor = MovingPlatform_FindByName(name))) {
-        s32 c = Script_GetKeywordValue('c', 0);
-        AnimData_SelectPaletteBank(actor->anim, c + 0x23F);
+    if (gNamedActorManager && name) {
+        actor = MovingPlatform_FindByName(name);
+        if (actor) {
+            s32 c = Script_GetKeywordValue('c', 0);
+            AnimData_SelectPaletteBank(actor->anim, c + 0x23F);
+        }
     }
 }
 
@@ -189,14 +188,12 @@ void MovingPlatform_ReleaseFromScript(void)
 {
     struct NamedObjectManager *manager = gNamedActorManager;
     struct NamedObject *actor = MovingPlatform_GetFollowTarget();
+
     manager->followName = 0;
-    {
-        struct Player *player = gPlayers[0];
-        player->followTarget = &player->movementContactFlags;
-        Player_ClearAttachmentFlags(player, 1);
-    }
+    gPlayers[0]->followTarget = &gPlayers[0]->movementContactFlags;
+    Player_ClearAttachmentFlags(gPlayers[0], 1);
     MovingPlatform_DisableFlags(8, actor);
-    gPlayers[0]->shadow[1] &= 0xFE;
+    gPlayers[0]->shadow[1] &= ~1;
 }
 
 /* Script: for actor -n, a positive -h goes to +0xD8 and a positive -l to
@@ -221,13 +218,13 @@ void MovingPlatformActor_SetRangeFromScript(void)
 
 void MovingPlatformActor_ClearScriptLatch(void)
 {
-    s32 r = Script_GetKeywordValue(0x6e, 0);
-    if (gNamedActorManager != 0 && r != 0) {
-        struct NamedObject *p = MovingPlatform_FindByName(r);
-        if (p != 0) {
-            u16 *q = (u16 *)&p->flags;
-            u32 m = 0xFFFFEFFF;
-            *q = m & *q;
+    s32 name = Script_GetKeywordValue('n', 0);
+
+    if (gNamedActorManager && name) {
+        struct NamedObject *actor = MovingPlatform_FindByName(name);
+
+        if (actor) {
+            MovingPlatform_DisableFlags(0x1000, actor);
         }
     }
 }
@@ -278,7 +275,7 @@ static inline u8 PlayExit(s32 cell, s32 height)
 void MovingPlatform_PlayAdjacentExitSound(struct NamedObject *object)
 {
     struct NamedObjectManager *manager = gNamedActorManager;
-    s32 x, z, cell, height;
+    s32 cell, height;
     if (!manager)
         return;
     if (!(object->field_E0 & 0x10)) {
@@ -289,15 +286,7 @@ void MovingPlatform_PlayAdjacentExitSound(struct NamedObject *object)
         if (object->field_E0 & 4)
             return;
     }
-    {
-        u16 *position = (u16 *)&object->body.position;
-        x = (s16)position[0] >> 8;
-        z = (s16)position[2] >> 8;
-    }
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
+    cell = SceneActorTerrain_GetCellIndex(&object->body.position);
     height = object->body.position.y >> 8;
     if (PlayExit(cell + 1, height))
         return;

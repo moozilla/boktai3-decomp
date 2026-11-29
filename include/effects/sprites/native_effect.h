@@ -18,8 +18,8 @@ struct Camera {
     s32 x;
 };
 void ProjectileEffect_SetState(struct ScenePoolSlot *, void (*)(struct ScenePoolSlot *, u32));
-void ProjectileEffect_DestroyEntry(struct ScenePoolSlot *);
-void SpriteEffect_RemoveWithBurst(struct ScenePoolSlot *);
+void ProjectileEffect_DestroyEntry(struct ScenePoolSlot *, u32);
+void SpriteEffect_RemoveWithBurst(struct ScenePoolSlot *, u32);
 s32 SceneGroundEffect_IsBelowGround(struct ScenePoolSlot *, s32);
 void ProjectileEffect_OnColliderExpire(struct ScenePoolSlot *);
 void ProjectileEffect_OnColliderImpact(struct ScenePoolSlot *);

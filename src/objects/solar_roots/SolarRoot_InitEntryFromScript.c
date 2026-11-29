@@ -1,173 +1,85 @@
-#include "global.h"
-#include "engine/engine.h"
-#include "scene/terrain/terrain_cell_probe.h"
+#include "objects/solar_roots/solar_root.h"
 
 void SceneBody_Init(void *, u32, void *, u32, u32, void *);
 void TerrainOverlay_QueueAddActor(void *);
-void GrowthEffect_InitCollider(void *);
-void AnimatedMarker_RegisterOccupiedCell(void *);
-void SolarRoot_RegisterCellEffect(void *);
-void SolarRoot_UpdateCooldown(void *);
-void SolarRoot_UpdateIdle(void *);
 
-struct Mgr {
-    u8 pad[0x18];
-    u8 count;
-};
-
-struct Two {
-    u32 a, b;
-};
-
-void SolarRoot_InitEntryFromScript(u8 *input)
+// confidence=low: adds the next solar root from script keywords n (id), p (position), r, h,
+// A (hits required), l (maximum health) and s (initial state).
+void SolarRoot_InitEntryFromScript(struct SolarRootManager *manager)
 {
-    struct Mgr *manager = (struct Mgr *)input;
-    u8 *entry;
-    u8 *sprite;
-    u16 *collisionId;
-    u16 *world;
-    u32 present;
-    {
-        u32 count = manager->count;
-        entry = (u8 *)manager + (count * 0x118 + 0x5C);
-    }
-    {
-        u32 found = Script_SeekToKeyword(0x6E);
-        if (found) {
-            u32 v = Script_GetValue();
-            u16 *p = (u16 *)(entry + 0xEE);
-            *p = v;
-            collisionId = p;
-        } else {
-            u16 *p = (u16 *)(entry + 0xEE);
-            *p = found;
-            collisionId = p;
-        }
-    }
-    present = Script_SeekToKeyword(0x70);
-    if (present) {
-        u32 v = Script_GetValue();
-        u16 *w = (u16 *)(entry + 0xE4);
-        *w = v;
-        *(u16 *)(entry + 0xE6) = Script_GetValue();
-        *(u16 *)(entry + 0xE8) = Script_GetValue();
-        world = w;
+    struct SolarRootEntry *entry = &manager->entries[manager->count];
+    struct DisplaySequenceSprite *sprite;
+
+    if (Script_SeekToKeyword('n'))
+        entry->collisionId = Script_GetValue();
+    else
+        entry->collisionId = 0;
+    if (Script_SeekToKeyword('p')) {
+        entry->position.x = Script_GetValue();
+        entry->position.y = Script_GetValue();
+        entry->position.z = Script_GetValue();
     } else {
-        u16 *w = (u16 *)(entry + 0xE4);
-        *w = present;
-        *(u16 *)(entry + 0xE6) = present;
-        *(u16 *)(entry + 0xE8) = present;
-        world = w;
+        entry->position.x = 0;
+        entry->position.y = 0;
+        entry->position.z = 0;
     }
-    *(u16 *)(entry + 0xF2) = cellIndexAt((struct Pos16 *)world);
+    entry->terrainCell = cellIndexAt((struct Pos16 *)&entry->position);
     {
-        u32 resource = 0xC3C3;
-        void *animation;
-        sprite = entry;
-        animation = entry + 0x2C;
-        AnimData_Load(animation, resource);
-        Sprite_Init(sprite, animation, 0);
-        sprite[7] = 3;
+        u32 spriteResource = 0xC3C3;
+
+        sprite = &entry->sprite;
+        AnimData_Load(&entry->animation, spriteResource);
+        Sprite_Init(sprite, &entry->animation, 0);
     }
-    if (Script_SeekToKeyword(0x72) && Script_GetValue())
-        *(u32 *)entry |= 4;
-    *(struct Two *)(sprite + 0x1C) = *(struct Two *)world;
-    if (Script_SeekToKeyword(0x68)) {
-        entry[0xED] = Script_GetValue();
-        if (entry[0xED]) {
-            void *body = entry + 0x9C;
-            {
-                u16 *cid = collisionId;
-                SceneBody_Init(body, *cid, sprite + 0x1C, 0, 7, entry);
-            }
-            TerrainOverlay_QueueAddActor(body);
+    sprite->priority = 3;
+    if (Script_SeekToKeyword('r') && Script_GetValue())
+        sprite->flags |= 4;
+    sprite->position = entry->position;
+    if (Script_SeekToKeyword('h')) {
+        entry->bodyEnabled = Script_GetValue();
+        if (entry->bodyEnabled) {
+            SceneBody_Init(entry->body, entry->collisionId, &sprite->position, 0, 7, entry);
+            TerrainOverlay_QueueAddActor(entry->body);
         }
     } else {
-        entry[0xED] = 0;
+        entry->bodyEnabled = 0;
     }
-    *(u16 *)(entry + 0xF8) = 0;
-    if (Script_SeekToKeyword(0x41))
-        *(u16 *)(entry + 0xFA) = Script_GetValue();
+    entry->hitCount = 0;
+    if (Script_SeekToKeyword('A'))
+        entry->hitsRequired = Script_GetValue();
     else
-        *(u16 *)(entry + 0xFA) = 3;
-    *(u16 *)(entry + 0xFC) = 0;
-    if (Script_SeekToKeyword(0x6C))
-        *(u16 *)(entry + 0xFE) = Script_GetValue();
+        entry->hitsRequired = 3;
+    entry->health = 0;
+    if (Script_SeekToKeyword('l'))
+        entry->maxHealth = Script_GetValue();
     else
-        *(u16 *)(entry + 0xFE) = 3;
+        entry->maxHealth = 3;
     GrowthEffect_InitCollider(entry);
-    {
-        u32 off = 0x100;
-        u8 *p;
-        p = entry + off;
-        *p = 0;
-    }
-    {
-        u32 found = Script_SeekToKeyword(0x73);
-        u8 *p;
-        u32 val = found;
-        if (found) {
-            val = Script_GetValue();
-            {
-                u32 off = 0x102;
-                p = entry + off;
-            }
-        } else {
-            {
-                u32 off = 0x102;
-                p = entry + off;
-            }
-        }
-        *p = val;
-    }
-    {
-        u32 flag;
-        u32 value;
-        u16 *bob;
+    entry->flashTimer = 0;
+    if (Script_SeekToKeyword('s'))
+        entry->state = Script_GetValue();
+    else
+        entry->state = 0;
+    if (entry->state != SOLAR_ROOT_STATE_IDLE) {
+        AnimatedMarker_RegisterOccupiedCell(entry);
+        SolarRoot_SetFrame(sprite, 2);
+        sprite->priority = 2;
+        SolarRoot_SetUpdate(entry, SolarRoot_UpdateCooldown);
         {
-            u32 off = 0x102;
-            u8 *q;
-            q = entry + off;
-            flag = *q;
+            struct ContactCollider *collider = &entry->collider;
+            collider->contactFlags = 32;
         }
-        if (flag != 0) {
-            u32 two, zero;
-            AnimatedMarker_RegisterOccupiedCell(entry);
-            two = 2;
-            zero = 0;
-            *(u16 *)(sprite + 0x10) = two;
-            sprite[7] = 2;
-            {
-                void *fn = SolarRoot_UpdateCooldown;
-                *(void **)(entry + 0x114) = fn;
-            }
-            *(u16 *)(entry + 0xF4) = zero;
-            {
-                u16 *t = (u16 *)(entry + 0x48);
-                bob = t;
-            }
-            value = 0x20;
-        } else {
-            SolarRoot_RegisterCellEffect(entry);
-            entry[0x103] = flag;
-            *(u16 *)(sprite + 0x10) = flag;
-            sprite[7] = 3;
-            {
-                void *fn = SolarRoot_UpdateIdle;
-                *(void **)(entry + 0x114) = fn;
-            }
-            *(u16 *)(entry + 0xF4) = flag;
-            {
-                u16 *t = (u16 *)(entry + 0x48);
-                bob = t;
-            }
-            value = 0x10;
+    } else {
+        SolarRoot_RegisterCellEffect(entry);
+        entry->occupiesCell = 0;
+        SolarRoot_SetFrame(sprite, 0);
+        sprite->priority = 3;
+        SolarRoot_SetUpdate(entry, SolarRoot_UpdateIdle);
+        {
+            struct ContactCollider *collider = &entry->collider;
+            collider->contactFlags = 16;
         }
-        bob[5] = (char)value;
     }
-    *(u16 *)(entry + 0xF6) = 0;
-    {
-        struct Mgr *m = manager;
-        m->count++;
-    }
+    entry->flashIndex = 0;
+    manager->count++;
 }

@@ -4,7 +4,8 @@
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
 
-static inline void ContactPosition_Add(struct ContactPosition *dst, const struct ContactPosition *src)
+static inline void ContactPosition_Add(struct ContactPosition *dst,
+                                       const struct ContactPosition *src)
 {
     dst->x += src->x;
     dst->y += src->y;
@@ -14,7 +15,7 @@ static inline void ContactPosition_Add(struct ContactPosition *dst, const struct
 void SceneActors_UpdateSwarmAttack(struct StateActor *p, int tick)
 {
     struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = SceneActors_Body(p);
+    struct SceneActorBody *body = &actor->body;
     struct ContactPosition spawn;
 
     if (p->actionChanged) {
@@ -46,7 +47,7 @@ void SceneActors_UpdateSwarmAttack(struct StateActor *p, int tick)
         random = ((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
         direction -= 8;
         direction += random & 15;
-        CountBats_SpawnCharge(*(struct ContactSwarm **)((u8 *)actor + 0x9d4), &spawn, direction, 20, 0, 0, 0);
+        CountBats_SpawnCharge(actor->graphics.batPool, &spawn, direction, 20, 0, 0, 0);
         Sound_PlaySongChecked(234);
     }
     if (actor->animation.status & 2) {

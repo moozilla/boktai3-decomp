@@ -1,5 +1,5 @@
+#include "engine/math/monster_particle_random.h"
 #include "scene/actor/scene_actors.h"
-#include "engine/math/hit_spark_random.h"
 #include "player/player.h"
 #include "player/player_slot_status.h"
 
@@ -21,21 +21,15 @@ struct StateActor *SceneActors_GetBySlot(u32 slot)
 struct StateActor *SceneActors_FindAvailable(void)
 {
     struct StateActor *found = 0;
-    struct StateActor **cursor;
-    int i = 0;
-    cursor = (struct StateActor **)gSceneActorRegistry;
-    do {
-        struct StateActor *actor;
-        actor = *cursor;
+    int i;
+    for (i = 0; i < 8; i++) {
+        struct StateActor *actor = (struct StateActor *)gSceneActorRegistry[i];
         if (actor && !actor->locked) {
-            if (found) {
+            if (found)
                 return found;
-            }
             found = actor;
         }
-        cursor++;
-        i++;
-    } while (i < 8);
+    }
     return found;
 }
 
@@ -95,26 +89,15 @@ int SceneActors_SetHealthLimits(struct StateActor *actor, int current, int maxim
     actor->extraHealth = extra;
     if (actor->health > actor->maxHealth)
         actor->health = actor->maxHealth;
-    {
-        int ratio;
-        u8 *dst;
-        if (actor->maxHealth) {
-            ratio = Div(actor->health << 7, actor->maxHealth);
-            dst = &actor->healthRatio;
-        } else {
-            dst = &actor->healthRatio;
-            ratio = 0;
-        }
-        *dst = ratio;
-    }
+    if (actor->maxHealth)
+        actor->healthRatio = Div(actor->health << 7, actor->maxHealth);
+    else
+        actor->healthRatio = 0;
     {
         int *maximumOut = &gGameState->unk61C;
         *maximumOut = actor->maxHealth;
     }
-    {
-        int *healthOut = &gGameState->unk618;
-        *healthOut = actor->health;
-    }
+    gGameState->unk618 = actor->health;
     return 0;
 }
 
@@ -159,8 +142,7 @@ void SceneActors_StartAnimation(struct StateActor *actor, struct AnimSprite *ani
     actor->animationSequence = sequence;
     Anim_SetKeyframes(animation, (void *)resource, actor->animationSequence, (u16)speed,
                       (u16)flags);
-    flags &= 1;
-    if (!flags)
+    if (!(flags & 1))
         actor->animationCompletions = 0;
     if (actor->animationFacing4 > 1) {
         actor->animationMirrored = 1;
@@ -171,13 +153,11 @@ void SceneActors_StartAnimation(struct StateActor *actor, struct AnimSprite *ani
     }
 }
 
-void SceneActors_StartDirectionalAnimation(struct StateActor *actor,
-                                           struct AnimSprite *animation, int resource,
-                                           int sequence, int speed, int offset, int flags)
+void SceneActors_StartDirectionalAnimation(struct StateActor *actor, struct AnimSprite *animation,
+                                           int resource, int sequence, int speed, int offset,
+                                           int flags)
 {
-    int savedFlags = flags;
-    flags = savedFlags;
-    if (((u8)(actor->animationFacing4 - 1)) <= 1) {
+    if (actor->animationFacing4 == 1 || actor->animationFacing4 == 2) {
         actor->animationOffset = offset;
     } else {
         actor->animationOffset = 0;
@@ -187,17 +167,11 @@ void SceneActors_StartDirectionalAnimation(struct StateActor *actor,
     } else {
         actor->animationMirrored = 0;
     }
-    {
-        int selected = actor->animationOffset + sequence;
-        actor->animationSequence = selected;
-    }
+    actor->animationSequence = actor->animationOffset + sequence;
     Anim_SetKeyframes(animation, (void *)resource, actor->animationSequence, (u16)speed,
                       (u16)flags);
-    flags &= 1;
-    savedFlags = 0;
-    if (!flags) {
-        actor->animationCompletions = savedFlags;
-    }
+    if (!(flags & 1))
+        actor->animationCompletions = 0;
     if (actor->animationMirrored) {
         animation->flags |= 4;
     } else {
@@ -209,24 +183,17 @@ void SceneActors_StartEightDirectionAnimation(struct StateActor *actor,
                                               struct AnimSprite *animation, int resource,
                                               int sequence, int speed, int offset, int flags)
 {
-    {
-        int direction = actor->animationFacing8;
-        if (((u8)(direction - 5)) <= 2) {
-            actor->animationOffset = 8 - direction;
-            actor->animationMirrored = 1;
-        } else {
-            actor->animationOffset = direction;
-            actor->animationMirrored = 0;
-        }
+    if (actor->animationFacing8 >= 5 && actor->animationFacing8 <= 7) {
+        actor->animationOffset = 8 - actor->animationFacing8;
+        actor->animationMirrored = 1;
+    } else {
+        actor->animationOffset = actor->animationFacing8;
+        actor->animationMirrored = 0;
     }
-    {
-        int selected = actor->animationOffset + sequence;
-        actor->animationSequence = selected;
-    }
+    actor->animationSequence = actor->animationOffset + sequence;
     Anim_SetKeyframes(animation, (void *)resource, actor->animationSequence, (u16)speed,
                       (u16)flags);
-    flags &= 1;
-    if (!flags) {
+    if (!(flags & 1)) {
         actor->animationCompletions = 0;
     }
     if (actor->animationMirrored) {
@@ -236,17 +203,15 @@ void SceneActors_StartEightDirectionAnimation(struct StateActor *actor,
     }
 }
 
-void SceneActors_StartUnmirroredAnimation(struct StateActor *actor,
-                                          struct AnimSprite *animation, int resource,
-                                          int sequence, int speed, int flags)
+void SceneActors_StartUnmirroredAnimation(struct StateActor *actor, struct AnimSprite *animation,
+                                          int resource, int sequence, int speed, int flags)
 {
     actor->animationOffset = 0;
     actor->animationMirrored = 0;
     actor->animationSequence = sequence;
     Anim_SetKeyframes(animation, (void *)resource, actor->animationSequence, (u16)speed,
                       (u16)flags);
-    flags &= 1;
-    if (!flags) {
+    if (!(flags & 1)) {
         actor->animationCompletions = 0;
     }
     if (actor->animationMirrored) {
@@ -256,13 +221,10 @@ void SceneActors_StartUnmirroredAnimation(struct StateActor *actor,
     }
 }
 
-int SceneActors_UpdateAnimation(struct StateActor *actor, void *animation, int delta)
+int SceneActors_UpdateAnimation(struct StateActor *actor, void *animation, void *resource)
 {
-    actor->animationFinished = Anim_Step(animation, (void *)delta);
-    {
-        int sequence = actor->animationSequence;
-        actor->previousAnimationSequence = sequence;
-    }
+    actor->animationFinished = Anim_Step(animation, resource);
+    actor->previousAnimationSequence = actor->animationSequence;
     if (actor->animationFinished)
         actor->animationCompletions++;
     return 0;
@@ -375,12 +337,12 @@ void SceneActors_RunSecondEventScript(struct StateActor *actor, s16 *position)
     SceneActors_RunEventScript(actor, position, actor->secondEventScript);
 }
 
-int SceneActors_CopyAvailablePosition(int *out)
+int SceneActors_CopyAvailablePosition(struct StateActorPos *out)
 {
     struct StateActor *actor = SceneActors_FindAvailable();
     int result;
     if (actor) {
-        *(struct StateActorPos *)out = actor->target;
+        *out = actor->target;
         result = 0;
     } else
         result = -1;
@@ -400,53 +362,47 @@ void SceneActors_ConfigureEffect(struct StateActor *actor, unsigned mode, int fi
     switch (mode) {
         case 0:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 0, 1, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 0, 1, 0, 0, 0, 100);
             Sound_PlaySong(0x1b1);
             break;
         case 2:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 0, 0, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 0, 0, 0, 0, 0, 100);
             Sound_PlaySong(0x1ec);
             break;
         case 1:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 0, 3, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 0, 3, 0, 0, 0, 100);
             Sound_PlaySong(0x1ec);
             break;
         case 3:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 0, 2, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 0, 2, 0, 0, 0, 100);
             Sound_PlaySong(0x1ed);
             break;
         case 4: {
             actor->effectParameter = first;
             actor->effectDuration = second;
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 1, 0,
-                &actor->effectParameter, actor->effectDuration, 0, 100);
+                actor->attachmentEffect, &actor->bodyId, 1, 0, &actor->effectParameter,
+                actor->effectDuration, 0, 100);
             break;
         }
         case 5: {
             actor->effectParameter = first;
             actor->effectDuration = second;
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 3, 0,
-                &actor->effectParameter, actor->effectDuration, 0, 100);
+                actor->attachmentEffect, &actor->bodyId, 3, 0, &actor->effectParameter,
+                actor->effectDuration, 0, 100);
             break;
         }
         case 6:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 5, 0, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 5, 0, 0, 0, 0, 100);
             break;
         case 7:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 4, 0, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 4, 0, 0, 0, 0, 100);
             break;
         case 8:
         default:
@@ -457,31 +413,11 @@ void SceneActors_ConfigureEffect(struct StateActor *actor, unsigned mode, int fi
 void SceneActors_SpawnAmbientParticle(struct StateActor *actor)
 {
     struct SceneActorVector position;
-    int horizontalSample;
-    u16 cursor;
-    u16 heightSample;
-    const u16 *table = gRandomTable;
-    cursor = gRandomIndex + 1;
-    cursor &= 0x3ff;
-    horizontalSample = HitSpark_Sample((u32)table, cursor) & 0x7f;
-    position.x = actor->target.x + horizontalSample;
-    cursor = (cursor + 1) & 0x3ff;
-    gRandomIndex = cursor;
-    heightSample = HitSpark_Sample((u32)table, cursor);
-    {
-        u16 *y = (u16 *)&actor->target.y;
-        heightSample &= 0x1f;
-        {
-            int height = *y;
-            heightSample += height;
-        }
-        position.y = heightSample;
-    }
-    {
-        u16 *z = (u16 *)&actor->target.z;
-        horizontalSample -= 0x7f;
-        position.z = *z - horizontalSample;
-    }
+    s32 jitter = ParticleRandom_ReadDirectSample(gRandomTable) & 0x7f;
+
+    position.x = actor->target.x + jitter;
+    position.y = actor->target.y + (ParticleRandom_ReadDirectSample(gRandomTable) & 0x1f);
+    position.z = actor->target.z - (jitter -= 0x7f);
     ImpactBurst_EmitBurst(&position, 1, 0, 0x40, 12, 12, 4, 4);
 }
 

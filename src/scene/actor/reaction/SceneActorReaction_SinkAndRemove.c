@@ -1,5 +1,6 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_reaction.h"
+#include "scene/actor/scene_actor_drawable_flags.h"
 void SceneActorAttachment_ReplaceResponseSlot(struct ChaseActor *, u32, u32, u32);
 void SceneActorEffects_AdvanceSteps(void *, u32);
 void SceneActorReaction_BeginHiddenDefeat(struct ChaseActor *);
@@ -8,19 +9,6 @@ static inline u8 IsControlled(struct ChaseActor *a)
     if (a->base.object == (void *)1)
         return 1;
     return 0;
-}
-
-static inline void Show(struct ChaseActor *a)
-{
-    if (!a->base.drawableKind) {
-        u32 *flags = a->base.drawable;
-        u32 mask = ~1;
-        *flags &= mask;
-    } else {
-        struct AnimSprite *tile = (void *)((u8 *)a->base.drawable + 0x20);
-        u32 mask = ~1;
-        tile->flags &= mask;
-    }
 }
 
 void SceneActorReaction_SinkAndRemove(struct ChaseActor *actor, s32 frame)
@@ -34,24 +22,14 @@ void SceneActorReaction_SinkAndRemove(struct ChaseActor *actor, s32 frame)
         if (category != 2 && category != 22) {
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 1, (u8)category);
         }
-        {
-            u16 *destination = &collider->flags;
-            u32 flags = *destination;
-            u32 mask = 4;
-            mask |= flags;
-            *destination = mask;
-        }
-        Show(actor);
+        collider->flags |= 4;
+        ActorStatus_ClearDrawableFlags(actor, 1);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
         actor->base.attachmentTimer = 0;
         actor->base.restart = 0;
         collider->responseValue = 0;
         actor->base.hitLockTimer = 0;
-        {
-            u32 mask = 0x20000;
-            u32 *flags = &actor->base.statusFlags;
-            *flags |= mask;
-        }
+        SceneActorChase_SetStatusFlags(actor, 0x20000);
     }
     if (frame > 6) {
         actor->base.body.position.y -= (u32)(frame - 6) * 30;
@@ -67,28 +45,14 @@ void SceneActorReaction_SinkAndRemove(struct ChaseActor *actor, s32 frame)
                 s16 health = zeroWord;
                 actor->base.health = health;
             }
-            {
-                u32 mask = 8;
-                u16 *field = &actor->base.motionFlags;
-                mask |= *field;
-                *field = mask;
-            }
-            {
-                u32 mask = 0x400;
-                u32 *flags = &actor->base.behaviorFlags;
-                *flags |= mask;
-            }
+            SceneActorChase_SetMotionFlags(actor, 8);
+            SceneActorChase_SetBehaviorFlags(actor, 0x400);
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
             SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
             SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
             SceneActorEffects_AdvanceSteps(actor, 4);
             SceneActorTerrain_InstallControl(actor, SceneActorReaction_BeginHiddenDefeat, 23);
-            if (!actor->base.drawableKind)
-                *(u32 *)actor->base.drawable |= 1;
-            else {
-                struct AnimSprite *tile = (void *)((u8 *)actor->base.drawable + 0x20);
-                tile->flags |= 1;
-            }
+            ActorStatus_SetDrawableFlags(actor, 1);
         }
     }
 }

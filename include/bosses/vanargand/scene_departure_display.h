@@ -4,8 +4,14 @@
 #include "player/cutscene/player_cue_sequence.h"
 #include "link/wireless/scene_pool.h"
 #include "engine/math/scene_vec.h"
+#include "scene/collision/packed_contact_vector.h"
 #include "scene/actor/scene_event_dispatch.h"
 #include "ui/hud/damage_number_display.h"
+#include "bosses/state_actor_action_entry.h"
+
+/* Screen offsets of the head's foreground sprite from the actor's screen position. */
+#define DEPARTURE_FOREGROUND_X 42
+#define DEPARTURE_FOREGROUND_Y 74
 
 struct DepartureDrawable {
     struct ContactSwarmSprite sprite;
@@ -43,8 +49,9 @@ struct DepartureActor {
     struct DamageNumberSource damageSource;
     u8 unknown204[0x3C];
     u16 damageTimer;
-    u8 unknown242[0x1E];
-    struct SceneVec initialPosition;
+    u8 unknown242[0xE];
+    u8 targetEntry[0x10];
+    struct PackedContactVector initialPosition;
     struct ScenePoolVec32 position;
     struct SceneVec screen;
     s32 velocity, acceleration, jitter, unknown28C, displacement, targetX, displacementTimer;
@@ -52,7 +59,8 @@ struct DepartureActor {
     s32 screenLimit;
     u8 unknown2A4[8];
     s32 fixedZ;
-    u8 unknown2B0[0x10];
+    u8 unknown2B0[4];
+    s32 speed, volleyCount, volleyInterval;
     struct DepartureDrawable foreground, accent;
     struct ContactSwarmGraphics foregroundGraphics, accentGraphics;
     u32 effectResource, effectGraphics;
@@ -66,17 +74,20 @@ struct DepartureActor {
     u16 fadeFrom[4][16], fadeTo[4][16], savedPalettes[4][16];
     s32 setting;
     u32 unknown58C, hit;
-    u8 unknown594[8];
+    u8 unknown594[4];
+    s32 volleysFired;
     s32 emitted, dispersalTimer;
     u8 unknown5A4, effectEnabled;
     s16 effectStyle;
     s32 fadeFrame, fadeShift;
-    u8 unknown5B0[0xC];
+    s32 endingDelay, previousMotion;
+    u8 unknown5B8[4];
     u32 endingFinished;
     s16 pendingDamage, slowdownTimer;
     s16 parameterA, parameterB, unknown5C8, parameterC, parameterD, unknown5CE;
     u16 invincibilityTimer, targetMode;
-    u8 unknown5D4[4];
+    u8 unknown5D4[2];
+    s16 startScreenX;
     s16 burstX, burstY, burstTimer;
     u16 endingTimer;
     s16 shakeStrength, phaseTimer2;
@@ -130,4 +141,15 @@ static inline void DepartureActor_EnterDisplay(struct DepartureActor *input)
         PlayerCue_StepSequenceEnded(&accent->sprite, &accent->sequence);
     }
 }
+
+/* Install a head behavior: restart its frame count, mark the change for its first frame and
+ * restart the reaction substate (SceneActorState_EnterAction without a state id). */
+static inline void VanargandHead_TransitionTo(struct StateActor *actor, void *callback)
+{
+    actor->actionCallback = callback;
+    actor->callbackFrame = 0;
+    actor->actionChanged = 1;
+    SceneActorState_EnterReactionPhase(actor, 0);
+}
+
 #endif

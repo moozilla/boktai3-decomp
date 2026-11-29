@@ -1,16 +1,12 @@
-#include "global.h"
+#include "scene/actor/modifier_list.h"
 
-struct S {
-    u8 f[0xe34];
-    u8 a;
-};
-void ModifierMenu_DestroyDisplayObjects(struct S *);
-void CharacterModel_RemoveAnimations(u8 *);
-void ModifierMenu_ReleaseTextResources(struct S *);
-u32 ModifierMenu_DestroyTask(struct S *p)
+void ModifierMenu_DestroyDisplayObjects(struct ModifierMenu *);
+void CharacterModel_RemoveAnimations(struct CharacterPreviewModel *);
+void ModifierMenu_ReleaseTextResources(struct ModifierMenu *);
+u32 ModifierMenu_DestroyTask(struct ModifierMenu *menu)
 {
-    ModifierMenu_DestroyDisplayObjects(p);
-    CharacterModel_RemoveAnimations(&p->a);
-    ModifierMenu_ReleaseTextResources(p);
+    ModifierMenu_DestroyDisplayObjects(menu);
+    CharacterModel_RemoveAnimations(&menu->preview);
+    ModifierMenu_ReleaseTextResources(menu);
     return 0;
 }

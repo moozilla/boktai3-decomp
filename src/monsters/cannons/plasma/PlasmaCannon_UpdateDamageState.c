@@ -104,7 +104,6 @@ s32 PlasmaCannon_UpdateDamageState(struct OrangeSpineActor *p)
         if (p->health <= 0) {
             struct SceneVec center, smoke;
             struct ContactPackedVector velocity, spread;
-            const u16 *table;
             p->defeated = 1;
             p->collider.responseValue = 0;
             {
@@ -113,14 +112,13 @@ s32 PlasmaCannon_UpdateDamageState(struct OrangeSpineActor *p)
                 centerPosition->y += 128;
             }
             velocity.x = -4;
-            table = gRandomTable;
-            velocity.y = ParticleRandom_ReadDirectSample(table) & 7;
+            velocity.y = ParticleRandom_ReadDirectSample(gRandomTable) & 7;
             velocity.z = -4;
             spread.x = 24;
-            spread.y = (ParticleRandom_ReadDirectSample(table) & 7) + 3;
+            spread.y = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + 3;
             spread.z = 24;
-            ImpactParticleGroup_SpawnBouncing(PlasmaCannon_RandomBurstCount(table), 13, &center,
-                                              &velocity, &spread, 15, 15);
+            ImpactParticleGroup_SpawnBouncing(PlasmaCannon_RandomBurstCount(gRandomTable), 13,
+                                              &center, &velocity, &spread, 15, 15);
             {
                 struct SceneVec *smokePosition = &smoke;
                 *smokePosition = p->sprite.coordinates.position;

@@ -24,20 +24,20 @@ s32 Player_GetVisualEffectFlags(struct Player *s)
 
 void Player_LoadVisualParameters(struct Player *p)
 {
-    u16 *t;
-    s32 i;
+    const u16 *colors;
+    s32 index;
     if (p->baseActionVariant <= 9) {
-        t = (u16 *)(gPaletteBankData + 0x6A0);
-        i = p->baseActionVariant;
+        colors = (const u16 *)(gPaletteBankData + 0x6A0);
+        index = p->baseActionVariant;
     } else {
-        t = (u16 *)(gPaletteBankData + 0x2F60);
-        i = p->baseActionVariant;
-        i -= 10;
+        colors = (const u16 *)(gPaletteBankData + 0x2F60);
+        index = p->baseActionVariant;
+        index -= 10;
     }
-    t += i * 3;
-    p->basePalette[5] = *t++;
-    p->basePalette[6] = *t;
-    p->basePalette[13] = t[1];
+    colors += index * 3;
+    p->basePalette[5] = *colors++;
+    p->basePalette[6] = *colors++;
+    p->basePalette[13] = *colors;
 }
 
 static inline u16 Player_BlendColor(const u16 *source, const u16 *base, const u8 *brightnessPtr,
@@ -138,8 +138,6 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
     s32 weight;
     const u16 *source;
     s32 i;
-    u16 *base;
-    u16 *destination;
     if (p->actionVariant != p->baseActionVariant) {
         p->baseActionVariant = p->actionVariant;
         Player_LoadVisualParameters(p);
@@ -152,7 +150,7 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
     }
     if (!p->actionEighteenDuration) {
         if (gEngineFlags & 0x1000)
-            effect = WirelessGame_GetSelectedEquipmentEffect((s8)p->thresholdMode) - 1;
+            effect = WirelessGame_GetSelectedEquipmentEffect(p->actionRequest.kind) - 1;
         else
             effect = Player_GetUsableEnchantment(p);
         if (effect >= 0) {
@@ -189,26 +187,17 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
         if (p->actionEighteenDuration > 31) {
             source = (u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
             if (!p->unk419) {
-                u16 **palette;
-                i = 0;
-                palette = &p->animation.palette;
-                destination = p->workPalette;
-                base = p->basePalette;
-                for (; i < 16; i++) {
-                    if ((u32)(i - 5) <= 1 || i == 13)
-                        *destination = *base;
+                for (i = 0; i < 16; i++) {
+                    if (i == 5 || i == 6 || i == 13)
+                        p->workPalette[i] = p->basePalette[i];
                     else
-                        *destination = *source;
+                        p->workPalette[i] = *source;
                     source++;
-                    destination++;
-                    base++;
                 }
-                *palette = p->workPalette;
+                p->animation.palette = p->workPalette;
             } else {
-                destination = p->workPalette;
-                for (i = 15; i >= 0; i--) {
-                    *destination++ = *source++;
-                }
+                for (i = 0; i < 16; i++)
+                    p->workPalette[i] = *source++;
                 p->visualObject->parameters = (u32)p->workPalette;
             }
         } else {
@@ -239,33 +228,21 @@ void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
     if (p->visualEffectMode == 1) {
         p->actionRequestTimer = 0;
         if (p->actionEighteenDuration > 31) {
-            {
-                const u16 *source =
-                    (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
-                u16 *destination, *base;
-                s32 i;
-                if (!p->unk419) {
-                    u16 **palette;
-                    i = 0;
-                    palette = &p->animation.palette;
-                    destination = p->workPalette;
-                    base = p->basePalette;
-                    for (; i < 16; i++) {
-                        if ((u32)(i - 5) <= 1 || i == 13)
-                            *destination = *base;
-                        else
-                            *destination = *source;
-                        source++;
-                        destination++;
-                        base++;
-                    }
-                    *palette = p->workPalette;
-                } else {
-                    destination = p->workPalette;
-                    for (i = 15; i >= 0; i--)
-                        *destination++ = *source++;
-                    p->visualObject->parameters = (u32)p->workPalette;
+            const u16 *source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
+            s32 i;
+            if (!p->unk419) {
+                for (i = 0; i < 16; i++) {
+                    if (i == 5 || i == 6 || i == 13)
+                        p->workPalette[i] = p->basePalette[i];
+                    else
+                        p->workPalette[i] = *source;
+                    source++;
                 }
+                p->animation.palette = p->workPalette;
+            } else {
+                for (i = 0; i < 16; i++)
+                    p->workPalette[i] = *source++;
+                p->visualObject->parameters = (u32)p->workPalette;
             }
         } else {
             const u16 *source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
@@ -284,33 +261,21 @@ void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
     } else if (p->actionEighteenDuration) {
         p->actionRequestTimer = 0;
         if (p->actionEighteenDuration > 31) {
-            {
-                const u16 *source =
-                    (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
-                u16 *destination, *base;
-                s32 i;
-                if (!p->unk419) {
-                    u16 **palette;
-                    i = 0;
-                    palette = &p->animation.palette;
-                    destination = p->workPalette;
-                    base = p->basePalette;
-                    for (; i < 16; i++) {
-                        if ((u32)(i - 5) <= 1 || i == 13)
-                            *destination = *base;
-                        else
-                            *destination = *source;
-                        source++;
-                        destination++;
-                        base++;
-                    }
-                    *palette = p->workPalette;
-                } else {
-                    destination = p->workPalette;
-                    for (i = 15; i >= 0; i--)
-                        *destination++ = *source++;
-                    p->visualObject->parameters = (u32)p->workPalette;
+            const u16 *source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
+            s32 i;
+            if (!p->unk419) {
+                for (i = 0; i < 16; i++) {
+                    if (i == 5 || i == 6 || i == 13)
+                        p->workPalette[i] = p->basePalette[i];
+                    else
+                        p->workPalette[i] = *source;
+                    source++;
                 }
+                p->animation.palette = p->workPalette;
+            } else {
+                for (i = 0; i < 16; i++)
+                    p->workPalette[i] = *source++;
+                p->visualObject->parameters = (u32)p->workPalette;
             }
         } else {
             const u16 *source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
@@ -381,12 +346,12 @@ void Player_InitVisualResources(void *actor)
             single = 1;
             count = 0;
             if (VisualBonusFlag(p, 0x40000000))
-                count = 1;
+                count++;
             if (VisualActionFlag(p, 1))
                 count++;
             if (VisualBonusFlag(p, 0x20000000))
                 count++;
-            if ((p && (s32)p->statBonusFlags < 0))
+            if (VisualBonusFlag(p, 0x80000000))
                 count++;
             if (count > 1)
                 single = 0;
@@ -398,7 +363,7 @@ void Player_InitVisualResources(void *actor)
                 p->menuStatusValues[0] = 0x177;
             else if (VisualBonusFlag(p, 0x20000000) && single == 1)
                 p->menuStatusValues[0] = 0x176;
-            else if ((p && (s32)p->statBonusFlags < 0) && single == 1)
+            else if (VisualBonusFlag(p, 0x80000000) && single == 1)
                 p->menuStatusValues[0] = 0x175;
             else
                 p->menuStatusValues[0] = 0x2A;
@@ -472,14 +437,11 @@ void SceneActor_StartRandomizedEffect(struct Player *p)
 
 void Player_EmitQueuedEffects(struct Player *p)
 {
-    u8 t = p->movementModifierActive;
-    s32 n;
-    if (t != 0) {
-        n = t;
-        do {
+    u8 count = p->movementModifierActive;
+    if (count) {
+        s32 i;
+        for (i = count; i != 0; i--)
             SceneActor_StartRandomizedEffect(p);
-            n--;
-        } while (n != 0);
     }
 }
 
@@ -490,15 +452,11 @@ void Player_FlushQueuedEffects(struct Player *p)
     if (p->movementModifierKind == 1) {
         EffectGroup_Reset(&p->effectGroup);
     } else {
-        u8 t = p->movementModifierActive;
-        s32 n;
-
-        if (t != 0) {
-            n = t;
-            do {
+        u8 count = p->movementModifierActive;
+        if (count) {
+            s32 i;
+            for (i = count; i != 0; i--)
                 SceneActor_StartRandomizedEffect(p);
-                n--;
-            } while (n != 0);
         }
     }
 }
@@ -620,10 +578,8 @@ static inline void Player_StoreStatusTimer(u16 *timers, s32 offset, u32 duration
 {
     *(u16 *)((u8 *)timers + offset) = duration;
 }
-void sub_0813D834(struct Player *p, s32 inputKind, u32 inputDuration)
+void sub_0813D834(struct Player *p, u32 kind, u32 duration)
 {
-    u32 kind = inputKind;
-    u32 duration = inputDuration;
     s32 offset;
     switch (kind) {
         case 0:
@@ -681,7 +637,7 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
 {
     s32 *resource;
     s32 i;
-    if ((u8)(p->actionMode - 1) <= 1 || VisualBonusFlag(p, 0x20000000))
+    if (p->actionMode == 1 || p->actionMode == 2 || VisualBonusFlag(p, 0x20000000))
         *(s32 *)(p->timedEventSlot * 4 + (u8 *)gGameState + 0x628) = 0;
     {
         u32 slot = p->timedEventSlot;
@@ -698,17 +654,16 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
         mode = 6;
         p->contactFlashTimer = 64;
     } else {
-        u16 *timer = &p->contactFlashTimer;
-        if (*timer) {
-            if ((*timer >> 2) & 1)
+        if (p->contactFlashTimer) {
+            if ((p->contactFlashTimer >> 2) & 1)
                 mode = 6;
-            --*timer;
+            --p->contactFlashTimer;
         }
     }
     for (i = 0; i <= 1; i++) {
         switch (i) {
             case 0:
-                if ((u8)(p->actionMode - 1) <= 1) {
+                if (p->actionMode == 1 || p->actionMode == 2) {
                     p->scriptStatus[0] = 0;
                     p->scriptFlashTimer = 0;
                 } else if (p->scriptStatus[0]) {
@@ -721,16 +676,15 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
                     mode = 2;
                     p->scriptFlashTimer = 64;
                 } else {
-                    u16 *timer = &p->scriptFlashTimer;
-                    if (*timer) {
-                        if ((*timer >> 2) & 1)
+                    if (p->scriptFlashTimer) {
+                        if ((p->scriptFlashTimer >> 2) & 1)
                             mode = 2;
-                        --*timer;
+                        --p->scriptFlashTimer;
                     }
                 }
                 break;
             case 1:
-                if ((u8)(p->actionMode - 1) <= 1 || VisualBonusFlag(p, 0x20000000)) {
+                if (p->actionMode == 1 || p->actionMode == 2 || VisualBonusFlag(p, 0x20000000)) {
                     if (p->scriptStatus[i]) {
                         Player_NotifyActionCategories(p);
                         p->catalogSavedOption = gGameState->values08[4];
@@ -760,13 +714,12 @@ static inline void Player_SetVisualStatusBits(u32 *flags, u32 mask)
     u32 m = mask;
     *flags |= m;
 }
-static inline void Player_DecayVisualSlowdown(struct Player *p, u32 zero)
+static inline void Player_DecayVisualSlowdown(struct Player *p)
 {
     if (p->visualSlowdownTimer != 0) {
-        u8 *chime = &p->unk4E1[0];
-        if (*chime != 0) {
+        if (p->unk4E1[0] != 0) {
             Sound_PlaySong(0x336);
-            *chime = zero;
+            p->unk4E1[0] = 0;
         }
         p->visualSlowdownTimer -= 1;
         if (p->visualSlowdownTimer == 0) {
@@ -787,16 +740,14 @@ static inline void Player_DecayVisualSlowdown(struct Player *p, u32 zero)
 void Player_UpdateStatusVisuals(void *actor)
 {
     struct Player *p = actor;
-    u32 remaining = p->active;
-    if (remaining) {
+    if (p->active) {
         if (p->sceneMode == 5) {
-            u16 *timer = &p->visualSlowdownTimer;
-            if (*timer < 64) {
-                if (*timer == 0) {
+            if (p->visualSlowdownTimer < 64) {
+                if (p->visualSlowdownTimer == 0) {
                     Sound_PlaySong(0x1EE);
                     p->unk4E1[0] = 1;
                 }
-                ++*timer;
+                ++p->visualSlowdownTimer;
             }
             p->animation.flags |= 2;
             {
@@ -806,7 +757,7 @@ void Player_UpdateStatusVisuals(void *actor)
             }
             Player_SetVisualStatusBits(&p->statusFlags, 0x50000);
         } else {
-            Player_DecayVisualSlowdown(p, 0);
+            Player_DecayVisualSlowdown(p);
         }
         if (p->sceneMode == 6 || VisualActionFlag(p, 8)) {
             p->animation.flags |= 0x200;
@@ -817,7 +768,7 @@ void Player_UpdateStatusVisuals(void *actor)
         if (p->kind & 1)
             --p->active;
     } else {
-        Player_DecayVisualSlowdown(p, remaining);
+        Player_DecayVisualSlowdown(p);
         if (VisualActionFlag(p, 8)) {
             p->animation.flags |= 0x200;
             Player_SetVisualStatusBits(&p->statusFlags, 0x20000);
@@ -829,9 +780,7 @@ void Player_UpdateStatusVisuals(void *actor)
 
 void Player_AdvanceEffectTick(struct Player *p)
 {
-    const u16 *q = p->inputKeys;
-
-    if (q[1] & 0xF3) {
+    if (p->inputKeys[1] & 0xF3) {
         p->facingChangeEffects++;
     }
 }
@@ -920,15 +869,6 @@ void Player_DestroyEffects(struct Player *p)
 
 /* Player_GetEffectIntensity: Returns the global signed value also used to pace inward particle emission; intensity interpretation tentative */
 
-
-/* Tentative names for the per-channel effect reset state. */
-struct PlayerEffectResetState {
-    u8 unk_00[0xAF2];
-    u16 duration;
-    u8 modes[4];
-    u8 counters[4];
-    u16 limits[4];
-};
 /* The position copy includes the fourth halfword of the stored vector. */
 struct PlayerEffectPositionWords {
     u32 first, second;
@@ -953,20 +893,19 @@ static inline u8 PlayerEffects_IsSceneModeFive(struct Player *p)
 
 void Player_InitEffects(struct Player *p)
 {
-    struct PlayerEffectPositionWords *position;
     if (p->unk419 == 1)
         sub_08232264(&p->effectGroup, &p->colliderPosition, 0, 0, 1);
     else
         sub_08232264(&p->effectGroup, &p->animation.position, 0, 0, 1);
-    position = (void *)&p->animation.position;
-    *(struct PlayerEffectPositionWords *)p->effectPosition = *position;
+    *(struct PlayerEffectPositionWords *)p->effectPosition =
+        *(struct PlayerEffectPositionWords *)&p->animation.position;
     p->resetValue6F8 = 0;
     p->resetValue6FA = 0;
     p->resetValue6FC = 0;
     Shadow_Initialize(p->shadow, p->effectPosition, 0);
     SceneParticlePool_EnsureSingleton();
     if (p && PlayerEffects_IsSceneModeFive(p)) {
-        ((struct PlayerEffectResetState *)p)->duration = 64;
+        p->visualSlowdownTimer = 64;
         p->unk4E1[0] = 1;
     }
     Player_InitVisualState(p);
@@ -975,18 +914,18 @@ void Player_InitEffects(struct Player *p)
     Player_InitOrbitingEffect(p);
     ConvergingEffects_InitSprites(p);
     DirectionalSpriteEffect_InitSprite(p);
-    ((struct PlayerEffectResetState *)p)->modes[0] = 4;
-    ((struct PlayerEffectResetState *)p)->modes[1] = 4;
-    ((struct PlayerEffectResetState *)p)->modes[2] = 4;
-    ((struct PlayerEffectResetState *)p)->modes[3] = 4;
-    ((struct PlayerEffectResetState *)p)->counters[0] = 0;
-    ((struct PlayerEffectResetState *)p)->counters[1] = 0;
-    ((struct PlayerEffectResetState *)p)->counters[2] = 0;
-    ((struct PlayerEffectResetState *)p)->counters[3] = 0;
-    ((struct PlayerEffectResetState *)p)->limits[0] = 4;
-    ((struct PlayerEffectResetState *)p)->limits[1] = 4;
-    ((struct PlayerEffectResetState *)p)->limits[2] = 4;
-    ((struct PlayerEffectResetState *)p)->limits[3] = 4;
+    p->effectModes[0] = 4;
+    p->effectModes[1] = 4;
+    p->effectModes[2] = 4;
+    p->effectModes[3] = 4;
+    p->effectCounters[0] = 0;
+    p->effectCounters[1] = 0;
+    p->effectCounters[2] = 0;
+    p->effectCounters[3] = 0;
+    p->effectLimits[0] = 4;
+    p->effectLimits[1] = 4;
+    p->effectLimits[2] = 4;
+    p->effectLimits[3] = 4;
     p->unkAF0 = 0;
     p->movementRequestTarget.x = 0;
     p->movementRequestTarget.y = 0;
@@ -996,7 +935,7 @@ void Player_InitEffects(struct Player *p)
     gPlayerDirectionLatch = 1;
     gForceDirectionMode = 1;
     gPlayerEffectPendingCount = 0;
-    p->movementAnimationState = 255;
+    p->controlSlot = -1;
 }
 
 s16 Player_GetEffectIntensity(void)
@@ -1022,10 +961,8 @@ s32 Player_GetStateModifierBonus(struct Player *p)
 s32 Player_IsActionBlocked(struct Player *);
 s32 Player_GetBlockedActionBonus(struct Player *p)
 {
-    if (Player_IsActionBlocked(p) == 0)
-        goto zero;
-    return 10;
-zero:
+    if (Player_IsActionBlocked(p))
+        return 10;
     return 0;
 }
 s32 Player_GetStatAModifierBonus(struct Player *p)
@@ -1104,16 +1041,9 @@ s32 Mod(s32, s32);
 
 s32 Player_RollModifierBonus(void)
 {
-    s32 r;
-
-    gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-    r = Mod(*(const u16 *)((const u8 *)gRandomTable + (gRandomIndex << 1)), 100);
-    if (r > 10) {
-        r = 0;
-    } else {
-        r = 10;
-    }
-    return r;
+    if (Mod(Player_NextStatusRandom(), 100) <= 10)
+        return 10;
+    return 0;
 }
 
 s32 Player_GetTargetFlag7Bonus(s32 unused0, s32 unused1, struct PlayerModifierTarget *p)
@@ -1188,72 +1118,37 @@ s32 Player_OnWeaponHitApplyEarth(struct Player *p)
 
 s32 Player_RollWeaponHitElementEffect(void)
 {
-    s32 r;
-
-    gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-    r = Mod(*(const u16 *)((const u8 *)gRandomTable + (gRandomIndex << 1)), 100);
-    if (r > 10) {
-        r = 0;
-    } else {
-        r = 0x1000;
-    }
-    return r;
+    if (Mod(Player_NextStatusRandom(), 100) <= 10)
+        return 0x1000;
+    return 0;
 }
 
 s32 Player_RollFirstWeaponHitStatusLow(void)
 {
-    s32 r;
-
-    gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-    r = Mod(*(const u16 *)((const u8 *)gRandomTable + (gRandomIndex << 1)), 100);
-    if (r > 10) {
-        r = 0;
-    } else {
-        r = 0x40000;
-    }
-    return r;
+    if (Mod(Player_NextStatusRandom(), 100) <= 10)
+        return 0x40000;
+    return 0;
 }
 
 s32 Player_RollFirstWeaponHitStatusHigh(void)
 {
-    s32 r;
-
-    gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-    r = Mod(*(const u16 *)((const u8 *)gRandomTable + (gRandomIndex << 1)), 100);
-    if (r > 20) {
-        r = 0;
-    } else {
-        r = 0x40000;
-    }
-    return r;
+    if (Mod(Player_NextStatusRandom(), 100) <= 20)
+        return 0x40000;
+    return 0;
 }
 
 s32 Player_RollSecondWeaponHitStatusLow(void)
 {
-    s32 r;
-
-    gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-    r = Mod(*(const u16 *)((const u8 *)gRandomTable + (gRandomIndex << 1)), 100);
-    if (r > 10) {
-        r = 0;
-    } else {
-        r = 0x80000;
-    }
-    return r;
+    if (Mod(Player_NextStatusRandom(), 100) <= 10)
+        return 0x80000;
+    return 0;
 }
 
 s32 Player_RollSecondWeaponHitStatusHigh(void)
 {
-    s32 r;
-
-    gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-    r = Mod(*(const u16 *)((const u8 *)gRandomTable + (gRandomIndex << 1)), 100);
-    if (r > 20) {
-        r = 0;
-    } else {
-        r = 0x80000;
-    }
-    return r;
+    if (Mod(Player_NextStatusRandom(), 100) <= 20)
+        return 0x80000;
+    return 0;
 }
 
 #define Player_AddStatA Player_IncreaseLifeTowardLimit
@@ -1338,16 +1233,10 @@ static inline void SetBonusFlag(struct Player *p, u32 mask)
         *flags |= m;
     }
 }
-struct ActionModifierDescriptor {
-    u8 unknown[12];
-    struct {
-        u8 kind, unknown[3];
-    } modifiers[2];
-};
 void Player_SubtractResistance(struct Player *, s32, s32);
 
 void Player_BuildActionModifiers(struct Player *p, struct PlayerStatModifierContext *context,
-                                 const void *descriptor)
+                                 const struct PlayerActionDescriptor *descriptor)
 {
     s32 i;
     for (i = 0; i < 3; i++) {
@@ -1364,9 +1253,9 @@ void Player_BuildActionModifiers(struct Player *p, struct PlayerStatModifierCont
     }
     context->savedActionIndex = 0;
     for (i = 0; i <= 1; i++) {
-        switch (((const struct ActionModifierDescriptor *)descriptor)->modifiers[i].kind) {
+        switch (descriptor->modifiers[i].kind) {
             case 1:
-                *((u8 *)context + 0xD1) = 0;
+                context->unknownD1 = 0;
                 context->savedActionIndex = 17;
                 break;
             case 2:
@@ -1461,7 +1350,7 @@ void Player_ConfigureActionCollider(struct Player *p)
 {
     struct SceneVec size, offset;
     s32 category;
-    void *collider = &p->statModifierContext.attackCollider;
+    struct ContactCollider *collider = &p->statModifierContext.attackCollider;
     if (p->actionMode != 6) {
         switch (p->statModifierContext.statBOverrideEnabled) {
             case 0:
@@ -1485,12 +1374,12 @@ void Player_ConfigureActionCollider(struct Player *p)
                 category = 16;
                 p->statModifierContext.actionTimer = 32;
                 p->statModifierContext.contactParameter = 20;
-                p->actionSelectionStamp = 0;
+                p->actionRequest.latched = 0;
                 break;
             default:
                 return;
         }
-        Collider_Init(collider, 0, 0x2101, 0, (0x10000U << p->movementRequestBlocked) >> 16, &size,
+        Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->movementRequestBlocked), &size,
                       &offset);
         Collider_SetAttackProperties(collider, p->statModifierContext.actionPhase,
                                      p->statModifierContext.actionTimer, category, 0,
@@ -1503,16 +1392,16 @@ void Player_ConfigureActionCollider(struct Player *p)
         offset.x = 0;
         offset.y = -20;
         offset.z = 0;
-        Collider_Init(collider, 0, 0x2101, 0, (0x10000U << p->movementRequestBlocked) >> 16, &size,
+        Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->movementRequestBlocked), &size,
                       &offset);
         Collider_SetAttackProperties(collider, 20, 50, 16, 2, 20);
         Collider_SetCallback(collider, 0, p);
     }
 }
 
-void Player_SetWeaponInstance(struct Player *p, u32 v)
+void Player_SetWeaponInstance(struct Player *p, struct PlayerActionEntry *entry)
 {
-    p->statModifierContext.actionEntry = (struct PlayerActionEntry *)v;
+    p->statModifierContext.actionEntry = entry;
 }
 
 #define Player_SetActionEntry Player_SetWeaponInstance
@@ -1521,13 +1410,11 @@ void Player_SetWeaponInstance(struct Player *p, u32 v)
 
 extern const struct PlayerActionDescriptor gUnk_08E6092C[];
 
-void Player_SetWeaponInstance(struct Player *, u32);
+void Player_SetWeaponInstance(struct Player *, struct PlayerActionEntry *);
 
 void ItemDescriptor_Reset(void *);
 
 void ActionRecord_CopyFromEntry(void *, void *);
-
-void Player_BuildActionModifiers(struct Player *, struct PlayerStatModifierContext *, const void *);
 
 void Player_ConfigureActionCollider(struct Player *);
 
@@ -1539,7 +1426,7 @@ void ActorSequence_Begin(struct Player *, s32, s32);
 
 void VariantSprite_SelectAnimation(void *, u32);
 
-void Player_BeginDescriptorAction(struct Player *p, u32 entry)
+void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *entry)
 {
     struct PlayerActionDescriptor descriptor;
     if (p->actionMode != 6) {
@@ -1586,7 +1473,6 @@ void Player_UpdateSelectedAttackCharge(void);
 void Player_BeginIndexedAction(struct Player *p, s32 action)
 {
     s32 index = action - 1;
-    const struct PlayerIndexedAction *table = gUnk_08E60F4C;
     const struct PlayerIndexedAction *descriptor;
     s32 i;
     if (p) {
@@ -1594,9 +1480,9 @@ void Player_BeginIndexedAction(struct Player *p, s32 action)
             ClearFlag(p, i);
     }
     if (p->actionMode != 6)
-        descriptor = &table[index];
+        descriptor = &gUnk_08E60F4C[index];
     else
-        descriptor = &table[index];
+        descriptor = &gUnk_08E60F4C[index];
     p->statModifierContext.actionKind = action;
     p->statModifierContext.actionDuration = descriptor->duration;
     p->statModifierContext.statBOverrideEnabled = 4;
@@ -1620,60 +1506,48 @@ void Player_SetWeaponMode(struct Player *p, u8 v)
 
 void Hud_BeginModeSixCue(void);
 
-void Player_BeginDescriptorAction(struct Player *, u32);
+void Player_BeginDescriptorAction(struct Player *, struct PlayerActionEntry *);
 
 void Player_ConsumeActionCharge(struct Player *p)
 {
     s32 cost;
     struct PlayerActionEntry *entry;
+    struct ContactCollider *collider;
+    struct ContactCollider *hit;
 
-    if (p->actionMode != 6) {
-        {
-            struct PlayerCollider *drain = &p->statModifierContext.attackCollider;
-            cost = drain->cost;
-        }
-        if (cost > 0) {
-            if (!p->statModifierContext.statBOverrideEnabled) {
-                s32 kind = p->statModifierContext.actionEntry->kind;
-                if (kind == 0x30)
-                    goto clear;
-                if (kind == 0x2F)
-                    goto clear;
-                {
-                    if (HasFlag(p, 0x400))
-                        cost <<= 1;
-                    if (HasFlag(p, 1) || HasFlag(p, 0x200))
-                        cost >>= 1;
-                    if (cost <= 0)
-                        cost = 1;
-                    entry = p->statModifierContext.actionEntry;
-                    if (entry->remainingCharge != 0) {
-                        if (entry->remainingCharge <= cost) {
-                            entry->remainingCharge = 0;
-                            Hud_BeginModeSixCue();
-                            Player_BeginDescriptorAction(p,
-                                                         (u32)p->statModifierContext.actionEntry);
-                        } else
-                            entry->remainingCharge -= cost;
-                    }
-                }
+    if (p->actionMode == 6)
+        return;
+    collider = &p->statModifierContext.attackCollider;
+    cost = collider->cost;
+    if (cost <= 0)
+        return;
+    if (!p->statModifierContext.statBOverrideEnabled &&
+        p->statModifierContext.actionEntry->kind != 0x30 &&
+        p->statModifierContext.actionEntry->kind != 0x2F) {
+        if (HasFlag(p, 0x400))
+            cost *= 2;
+        if (HasFlag(p, 1) || HasFlag(p, 0x200))
+            cost >>= 1;
+        if (cost <= 0)
+            cost = 1;
+        entry = p->statModifierContext.actionEntry;
+        if (entry->remainingCharge != 0) {
+            if (entry->remainingCharge <= cost) {
+                entry->remainingCharge = 0;
+                Hud_BeginModeSixCue();
+                Player_BeginDescriptorAction(p, p->statModifierContext.actionEntry);
+            } else {
+                entry->remainingCharge -= cost;
             }
-        clear: {
-            struct PlayerCollider *drain = &p->statModifierContext.attackCollider;
-            drain->cost = 0;
-        }
         }
     }
+    hit = &p->statModifierContext.attackCollider;
+    hit->cost = 0;
 }
 
 void Player_RefreshEquipmentWithOptions(struct Player *p, s32 unused, s32 flag);
 
 // confidence=low: rebuilds equipment-derived stat and action flags.
-struct EquipmentFlagState {
-    u8 unknown0[6];
-    u16 bonus[3];
-    u32 special;
-};
 void *GameState_GetConsumableDescriptor(u32);
 s32 Inventory_GetConsumableId(u32);
 s32 GameState_HasEquippedConsumable(u32);
@@ -1681,17 +1555,6 @@ void Player_AddResistance(struct Player *, s32, s32);
 void Player_SubtractResistance(struct Player *, s32, s32);
 void Player_InitVisualResources(void *);
 void Collider_SetContactMode(void *, u32);
-static inline void ClearEquipmentFlag(struct Player *p, u32 index)
-{
-    if (!p)
-        return;
-    if (index > 63)
-        p->actionStateFlags &= ~(1 << (index - 64));
-    else if (index > 31)
-        p->actionFlags &= ~(1 << (index - 32));
-    else
-        p->statBonusFlags &= ~(1 << index);
-}
 static inline void SetEquipmentFlag(struct Player *p, u32 index)
 {
     if (!p)
@@ -1715,23 +1578,21 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
 {
     s32 i;
     struct SceneValueConsumableDefinition *override;
-    state->special = 0;
+    state->collisionFlags = 0;
     for (i = 0; i < 3; i++)
         state->bonus[i] = 0;
     if (p) {
         s32 bit;
         for (bit = 7; bit <= 67; bit++)
-            ClearEquipmentFlag(p, bit);
+            ClearFlag(p, bit);
     }
-    if (p) {
-        if (p->actionMode == 6 || p->slot) {
-            Player_InitVisualResources(p);
-            p->savedSpriteResource = -1;
-            return;
-        }
+    if (p && (p->actionMode == 6 || p->slot)) {
+        Player_InitVisualResources(p);
+        p->savedSpriteResource = -1;
+        return;
     }
     if (alternate < 0)
-        override = 0;
+        override = NULL;
     else
         override = GameState_GetConsumableDescriptor(alternate);
     for (i = 0; i <= 3; i++) {
@@ -1740,12 +1601,10 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
         if (override && i == override->slot)
             item = override;
         else {
-            struct GameState *save = gGameState;
-            const s16 *registered = ((struct GameState *)(i * 2 + (u32)save))->party;
-
-            if (*registered < 0)
+            if (*(gGameState->party + i) < 0)
                 continue;
-            item = GameState_GetConsumableDescriptor(Inventory_GetConsumableId(*registered));
+            item = GameState_GetConsumableDescriptor(
+                Inventory_GetConsumableId(*(gGameState->party + i)));
         }
         for (effect = 0; effect <= 1; effect++) {
             u32 kind, amount;
@@ -1972,14 +1831,14 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
                     state->bonus[2] += item->effects[0].amount;
                     break;
                 case 72:
-                    state->special = 1;
+                    state->collisionFlags = 1;
                     SetEquipmentFlag(p, 19);
                     break;
                 case 73:
-                    state->special = 2;
+                    state->collisionFlags = 2;
                     break;
                 case 74:
-                    state->special = 64;
+                    state->collisionFlags = 64;
                     break;
                 case 75:
                     SetEquipmentFlag(p, 17);
@@ -2025,15 +1884,15 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
         SetEquipmentFlag(p, 48);
     if (GameState_HasEquippedConsumable(9) && GameState_HasEquippedConsumable(25) &&
         GameState_HasEquippedConsumable(36) && GameState_HasEquippedConsumable(46)) {
-        ClearEquipmentFlag(p, 16);
+        ClearFlag(p, 16);
         SetEquipmentFlag(p, 15);
         ReverseResistance(p, 5);
         ReverseResistance(p, 3);
         ReverseResistance(p, 4);
         ReverseResistance(p, 2);
-        ClearEquipmentFlag(p, 43);
+        ClearFlag(p, 43);
         SetEquipmentFlag(p, 44);
-        ClearEquipmentFlag(p, 42);
+        ClearFlag(p, 42);
         SetEquipmentFlag(p, 41);
         SetEquipmentFlag(p, 47);
     }
@@ -2055,7 +1914,7 @@ void Player_RefreshStatsAndVitals(struct Player *);
 
 void Player_RefreshEquipmentWithOptions(struct Player *p, s32 unused, s32 flag)
 {
-    PlayerAction_RefreshFlagState(p, (void *)p->actionFlagState, flag);
+    PlayerAction_RefreshFlagState(p, &p->equipmentState, flag);
     Player_RefreshStatsAndVitals(p);
     p->movementStatTimer = 0;
 }
@@ -2080,9 +1939,9 @@ s32 Player_GetEnchantmentEnergyCost(struct Player *p)
 {
     s32 v;
     s32 pct;
-    if ((s8)p->thresholdMode < 0)
+    if (p->actionRequest.kind < 0)
         return 0;
-    v = ActorParameter_GetModeValue((s8)p->thresholdMode);
+    v = ActorParameter_GetModeValue(p->actionRequest.kind);
     pct = 100;
     if (p != 0 && Player_ReadStatusBits(&p->actionFlags, 0x1000))
         pct = 50;
@@ -2095,24 +1954,20 @@ s32 Player_GetEnchantmentEnergyCost(struct Player *p);
 
 s32 Player_CanAffordEnchantment(struct Player *p)
 {
-    const u16 *q;
-    s32 r = Player_GetEnchantmentEnergyCost(p);
+    s32 cost = Player_GetEnchantmentEnergyCost(p);
 
-    q = &p->currentStatB;
-    if (*(u16 *)q >= r) {
-        return 1;
-    }
-    return 0;
+    if (p->currentStatB >= cost)
+        return TRUE;
+    return FALSE;
 }
 
 void Player_SpendEnchantmentEnergy(struct Player *p)
 {
     s32 cost = Player_GetEnchantmentEnergyCost(p);
-    u16 *energy = &p->currentStatB;
-    if (*energy < cost)
-        *energy = 0;
+    if (p->currentStatB < cost)
+        p->currentStatB = 0;
     else
-        *energy -= cost;
+        p->currentStatB -= cost;
 }
 
 s32 Player_IsEnchantmentAvailable(struct Player *unused, s32 kind)
@@ -2124,23 +1979,22 @@ s32 Player_CanAffordEnchantment(struct Player *);
 
 s32 Player_GetUsableEnchantment(struct Player *p)
 {
-    if (p->actionSelectionStamp != 0 && Player_CanAffordEnchantment(p) != 0 &&
+    if (p->actionRequest.latched != 0 && Player_CanAffordEnchantment(p) != 0 &&
         (u8)(p->statModifierContext.statBOverrideEnabled - 3) > 1)
-        return (s8)p->thresholdMode;
+        return p->actionRequest.kind;
     return -1;
 }
 
 s32 Player_HasRequiredEnergy(struct Player *p, s32 v)
 {
-    if ((s32)p->currentStatB < v) {
-        return 0;
-    }
-    return 1;
+    if (p->currentStatB < v)
+        return FALSE;
+    return TRUE;
 }
 
 s32 Player_CanSpendSharedResource(struct Player *p, s32 v)
 {
-    if (*(s32 *)(p->timedEventSlot * 4 + (u8 *)gGameState + 0x628) <= 0 && gGameState->unk876 >= v)
+    if (*(gGameState->counters628 + p->timedEventSlot) <= 0 && gGameState->unk876 >= v)
         return 1;
     return 0;
 }
@@ -2155,59 +2009,51 @@ s32 PileTrap_IsActive(void *);
 
 s32 Player_SelectRequestedActionMode(struct Player *p)
 {
-    struct PlayerActionRequest *request = (struct PlayerActionRequest *)&p->thresholdMode;
-    if (request->kind < 0)
+    struct PlayerActionRequest *request = &p->actionRequest;
+
+    if (request->kind < 0 || !request->enabled || request->blocked)
         return p->tetherMode;
-    if (!request->enabled)
+    if (p->tetherMode > 1)
         return p->tetherMode;
-    if (request->blocked)
-        return p->tetherMode;
-    {
-        u8 *mode = &p->tetherMode;
-        if (*mode > 1)
-            return *mode;
-        {
-            switch (request->kind) {
-                case 3:
-                    if (gEngineFlags & 0x1000)
-                        return *mode;
-                    return 19;
-                case 2:
-                    if (p->actionRequestRestricted == 1) {
-                        Sound_PlaySong(0x192);
-                        return *mode;
-                    }
-                    if (gEngineFlags & 0x1000)
-                        return *mode;
-                    return 10;
-                case 1:
-                    if (p->actionRequestRestricted == 1) {
-                        Sound_PlaySong(0x192);
-                        return *mode;
-                    }
-                    if (gEngineFlags & 0x1000)
-                        return *mode;
-                    return 11;
-                case 0:
-                    if (p->actionMode == 0 || p->actionMode == 6)
-                        return 2;
-                    return *mode;
+    switch (request->kind) {
+        case 3:
+            if (gEngineFlags & 0x1000)
+                return p->tetherMode;
+            return 19;
+        case 2:
+            if (p->actionRequestRestricted == 1) {
+                Sound_PlaySong(0x192);
+                return p->tetherMode;
             }
-        }
+            if (gEngineFlags & 0x1000)
+                return p->tetherMode;
+            return 10;
+        case 1:
+            if (p->actionRequestRestricted == 1) {
+                Sound_PlaySong(0x192);
+                return p->tetherMode;
+            }
+            if (gEngineFlags & 0x1000)
+                return p->tetherMode;
+            return 11;
+        case 0:
+            if (p->actionMode == 0 || p->actionMode == 6)
+                return 2;
+            return p->tetherMode;
     }
     return p->tetherMode;
 }
 
 void Player_SetActionRequest(struct Player *p, s32 kind)
 {
-    struct PlayerActionRequest *request = (struct PlayerActionRequest *)&p->thresholdMode;
+    struct PlayerActionRequest *request = &p->actionRequest;
     if (request->kind != kind) {
         if (request->latched) {
             request->latched = 0;
             p->actionVariant = 0;
         }
         request->kind = kind;
-        ClearEquipmentFlag(p, 68);
+        ClearFlag(p, 68);
         if (kind == 3)
             SetEquipmentFlag(p, 68);
         else if (PileTrap_IsActive(p->actionRequestEffect))
@@ -2236,8 +2082,7 @@ void Player_SetActionRequest(struct Player *p, s32 kind)
 s32 Player_GetSelectedAbility(struct Player *p)
 {
     if (p->actionMode != 6)
-        /* Add the slot index before the field offset to retain the original address lifetime. */
-        return *(s16 *)((u8 *)gGameState + gGameState->selected * 2 + 0x88);
+        return *(gGameState->slots88 + gGameState->selected);
     gPlayerAbilityLatched = 0;
     if (gGameState->abilityVariant == 0)
         return 4;
@@ -2246,12 +2091,12 @@ s32 Player_GetSelectedAbility(struct Player *p)
 
 void Player_InitActionRequest(struct Player *p)
 {
-    struct PlayerActionRequest *request = (struct PlayerActionRequest *)&p->thresholdMode;
+    struct PlayerActionRequest *request = &p->actionRequest;
     if (gEngineFlags & 0x1000)
         request->kind = 0xFF;
     else
         request->kind = Player_GetSelectedAbility(p);
-    ClearEquipmentFlag(p, 68);
+    ClearFlag(p, 68);
     if (request->kind == 3)
         SetEquipmentFlag(p, 68);
     if (request->kind < 0) {
@@ -2282,17 +2127,14 @@ void Player_ClearDirectionHistory(struct Player *p)
 {
     s32 i;
     for (i = 0; i < 10; i++)
-        p->directionHistory[i] |= 0xFFFF;
+        p->directionHistory[i] = 0xFFFF;
 }
 
 void Player_InitEventProcedureFromScript(struct Player *p)
 {
-    s32 v;
-
-    v = Script_SeekToKeyword(0x52);
-    if (v != 0) {
+    if (Script_SeekToKeyword(0x52)) {
         p->eventProcedure = Script_GetValue();
     } else {
-        p->eventProcedure = v;
+        p->eventProcedure = 0;
     }
 }

@@ -11,16 +11,16 @@ void ResourceRegistry_RegisterResource(u32, void *, u32);
 
 s32 Terrain_ResetMap(void);
 
+int abs(int);
+
 void Terrain_Init(void)
 {
-    void *p = Heap_Alloc(0xE24);
-    Memory_Clear(p, 0xE24);
-    ResourceRegistry_RegisterResource(0x56C2, p, 1);
-    gTerrainMap = p;
+    struct EngineMap *map = Heap_Alloc(sizeof(*map));
+    Memory_Clear(map, sizeof(*map));
+    ResourceRegistry_RegisterResource(0x56C2, map, 1);
+    gTerrainMap = map;
     Terrain_ResetMap();
 }
-
-#define Terrain_ClearTrap Trap_Init
 
 void Trap_Init(void *);
 
@@ -46,12 +46,12 @@ s32 Terrain_ResetMap(void)
 
 void Terrain_SetNeighborOffsets(void)
 {
-    struct EngineMap *a = gTerrainMap;
-    struct TerrainGrid *grid = (struct TerrainGrid *)a->cells;
-    a->neighborOffsets[0] = -(u16)grid->width;
-    a->neighborOffsets[1] = 1;
-    a->neighborOffsets[2] = (u16)grid->width;
-    a->neighborOffsets[3] = 0xFFFF;
+    struct EngineMap *map = gTerrainMap;
+    struct TerrainGrid *grid = (struct TerrainGrid *)map->cells;
+    map->neighborOffsets[0] = -grid->width;
+    map->neighborOffsets[1] = 1;
+    map->neighborOffsets[2] = grid->width;
+    map->neighborOffsets[3] = -1;
 }
 
 void Terrain_BuildRowOffsets(void)
@@ -95,38 +95,35 @@ void Terrain_SetGrid(void *v)
     Terrain_UpdateSize();
 }
 
-void CellObject_Init(struct SurfaceTrack *obj, u16 *point)
+void CellObject_Init(struct SurfaceTrack *track, struct ContactPosition *position)
 {
-    u32 cell;
-    u8 *def;
-    s32 x, z;
-    u8 lo;
-    u8 hi;
-    u16 value;
     struct EngineMap *map = gTerrainMap;
 
     if (map->cells) {
-        u8 *cells = map->cells;
-        u32 off;
-        x = (s16)point[0] >> 8;
-        z = (s16)point[2] >> 8;
+        struct TerrainGrid *grid = (struct TerrainGrid *)map->cells;
+        struct TerrainCell *cell;
+        u32 index;
+        u8 height;
+        u8 shape;
+        u16 flags;
+        s32 x = position->x >> 8;
+        s32 z = position->z >> 8;
         if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
-            cell = 0;
+            index = 0;
         else
-            cell = map->rows[z] + x;
-        obj->cell = cell;
-        obj->previousCell = cell;
-        off = obj->cell;
-        def = (u8 *)&((struct TerrainGrid *)cells)->cells[off];
-        lo = *def & 15;
-        obj->height = lo;
-        hi = *def >> 4;
-        obj->shape = hi;
-        value = ((struct TerrainCell *)def)->flags;
-        obj->flags = value;
-        obj->previousHeight = lo;
-        obj->previousShape = hi;
-        obj->previousFlags = value;
+            index = map->rows[z] + x;
+        track->cell = index;
+        track->previousCell = index;
+        cell = &grid->cells[track->cell];
+        height = cell->shapeAndHeight & 15;
+        track->height = height;
+        shape = cell->shapeAndHeight >> 4;
+        track->shape = shape;
+        flags = cell->flags;
+        track->flags = flags;
+        track->previousHeight = height;
+        track->previousShape = shape;
+        track->previousFlags = flags;
     }
 }
 
@@ -145,80 +142,34 @@ s32 Terrain_GetCardinalDirectionToCell(s32 start, s32 target)
     return -1;
 }
 
-u16 Terrain_GetHeightAt(u16 *point)
+u16 Terrain_GetHeightAt(struct ContactPosition *position)
 {
-    s32 x, z;
-    u32 cell;
-    u8 *definition;
-    u32 type;
-    s32 height;
-
-    x = (s16)point[0] >> 8;
-    z = (s16)point[2] >> 8;
-    if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    definition = TerrainModifiers_FindCellOverride(cell, 1);
-    if (definition)
-        definition = (u8 *)&((struct TerrainCellOverride *)definition)->cell;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 index = cell;
-        definition = (u8 *)&((struct TerrainGrid *)map->cells)->cells[index];
-    }
-    type = *definition >> 4;
-    height = (*definition & 15) << 8;
-    switch (type) {
-        case 1:
-            height -= (u8)point[2];
-            break;
-        case 2:
-            height -= (u8)point[0];
-            break;
-    }
-    return height;
+    return Terrain_SampleHeight(position);
 }
 
-u16 Terrain_GetCellFlagsAt(u16 *pos)
+u16 Terrain_GetCellFlagsAt(struct ContactPosition *position)
 {
     struct EngineMap *map = gTerrainMap;
-    u8 *cells;
+    struct TerrainGrid *grid;
+    struct TerrainCell *cell;
     s32 x, z, index;
     if (map->cells == NULL)
         return 0;
-    cells = map->cells;
-    x = (s16)pos[0] >> 8;
-    z = (s16)pos[2] >> 8;
+    grid = (struct TerrainGrid *)map->cells;
+    x = position->x >> 8;
+    z = position->z >> 8;
     if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
         index = 0;
     else
         index = map->rows[z] + x;
-    /* Keep the indexed byte displacement first for the original Thumb operand order. */
-    return ((struct TerrainGrid *)(index * sizeof(struct TerrainCell) + (u32)cells))
-        ->cells[0]
-        .flags;
+    cell = &grid->cells[index];
+    return cell->flags;
 }
 
 u16 Terrain_GetHeightDifference(struct ContactPosition *a, struct ContactPosition *b)
 {
-    s32 ha = Terrain_SampleHeight(a);
-    s32 d = ha - Terrain_SampleHeight(b);
-    if (d < 0)
-        d = -d;
-    return d;
+    return abs(Terrain_SampleHeight(a) - Terrain_SampleHeight(b));
 }
-
-u16 Terrain_GetHeightDifference(struct ContactPosition *a, struct ContactPosition *b);
-
-#define CELL_AT(cell, index)                                                                       \
-    {                                                                                              \
-        u8 *found = TerrainModifiers_FindCellOverride(index, 1);                                   \
-        if (found)                                                                                 \
-            cell = &((struct TerrainCellOverride *)found)->cell;                                   \
-        else                                                                                       \
-            cell = &((struct TerrainGrid *)gTerrainMap->cells)->cells[index];                      \
-    }
 
 static inline void TerrainCell_MoveToPreviousRow(s32 *cellIndex)
 {
@@ -241,14 +192,9 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
     s32 neighborIndex;
     u32 fromKind;
     u32 toKind;
+    u32 neighborHeight, fromHeight;
     toIndex = Terrain_GetCellIndex(to);
-    {
-        u8 *found = TerrainModifiers_FindCellOverride(toIndex, 1);
-        if (found)
-            toCell = &((struct TerrainCellOverride *)found)->cell;
-        else
-            toCell = &((struct TerrainGrid *)gTerrainMap->cells)->cells[toIndex];
-    };
+    toCell = (struct TerrainCell *)cellProps(toIndex);
     toFlags = toCell->flags;
     if (kind == 4) {
         mask = 2;
@@ -258,110 +204,95 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
         limit = 100;
     }
     if (toFlags & mask)
-        goto blocked;
+        return 0;
     if (Terrain_GetHeightDifference(from, to) > limit)
-        goto blocked;
+        return 0;
     fromIndex = Terrain_GetCellIndex(from);
-    {
-        u8 *found = TerrainModifiers_FindCellOverride(fromIndex, 1);
-        if (found)
-            fromCell = &((struct TerrainCellOverride *)found)->cell;
-        else
-            fromCell = &((struct TerrainGrid *)gTerrainMap->cells)->cells[fromIndex];
-    };
+    fromCell = (struct TerrainCell *)cellProps(fromIndex);
     fromKind = fromCell->shapeAndHeight >> 4;
     toKind = toCell->shapeAndHeight >> 4;
     cellDelta = toIndex - fromIndex;
     if (fromKind == 1) {
+        u32 cellHeight, referenceHeight;
         if ((cellDelta != 1) && (cellDelta != (-1)))
             return 1;
         if ((gGameState->flags868 & 0x10) && (toFlags & 0x80))
-            goto blocked;
+            return 0;
         if (toKind != 0)
             return 1;
         if ((to->z & 0xFF) <= 0x7F) {
             neighborIndex = toIndex;
             TerrainCell_MoveToPreviousRow(&neighborIndex);
-            CELL_AT(cell, neighborIndex);
+            cell = (struct TerrainCell *)cellProps(neighborIndex);
         } else {
             neighborIndex = toIndex + gTerrainWidth;
-            CELL_AT(cell, neighborIndex);
+            cell = (struct TerrainCell *)cellProps(neighborIndex);
         }
-        {
-            u32 cellHeight, referenceHeight;
-            if (cell->shapeAndHeight >> 4)
-                goto blocked;
-            cellHeight = cell->shapeAndHeight & 15;
-            referenceHeight = toCell->shapeAndHeight & 15;
-            if (cellHeight != referenceHeight)
-                goto blocked;
-            if (!(cell->flags & mask))
-                goto success;
-            goto blocked;
-        }
+        if (cell->shapeAndHeight >> 4)
+            return 0;
+        cellHeight = cell->shapeAndHeight & 15;
+        referenceHeight = toCell->shapeAndHeight & 15;
+        if (cellHeight != referenceHeight)
+            return 0;
+        if (!(cell->flags & mask))
+            return 1;
+        return 0;
     } else if (fromKind == 2) {
+        u32 cellHeight, referenceHeight;
         if ((cellDelta != gTerrainWidth) && (cellDelta != (-gTerrainWidth)))
             return 1;
         if ((gGameState->flags868 & 0x10) && (toFlags & 0x80))
-            goto blocked;
+            return 0;
         if (toKind != 0)
             return 1;
         if ((to->x & 0xFF) <= 0x7F) {
             neighborIndex = toIndex - 1;
-            CELL_AT(cell, neighborIndex);
+            cell = (struct TerrainCell *)cellProps(neighborIndex);
         } else {
             neighborIndex = toIndex + 1;
-            CELL_AT(cell, neighborIndex);
+            cell = (struct TerrainCell *)cellProps(neighborIndex);
         }
-        {
-            u32 cellHeight, referenceHeight;
-            if (cell->shapeAndHeight >> 4)
-                goto blocked;
-            cellHeight = cell->shapeAndHeight & 15;
-            referenceHeight = toCell->shapeAndHeight & 15;
-            if (cellHeight != referenceHeight)
-                goto blocked;
-            if (!(cell->flags & mask))
-                goto success;
-            goto blocked;
-        }
+        if (cell->shapeAndHeight >> 4)
+            return 0;
+        cellHeight = cell->shapeAndHeight & 15;
+        referenceHeight = toCell->shapeAndHeight & 15;
+        if (cellHeight != referenceHeight)
+            return 0;
+        if (!(cell->flags & mask))
+            return 1;
+        return 0;
     } else {
         neighborIndex = fromIndex;
         if ((cellDelta == gTerrainWidth) || (cellDelta == (-gTerrainWidth))) {
             if (toKind != 2)
                 return 1;
-            if ((to->x & 0xFF) <= 0x7F) {
+            if ((to->x & 0xFF) <= 0x7F)
                 neighborIndex--;
-                goto lookupNeighbor;
-            } else {
+            else
                 neighborIndex++;
-                goto lookupNeighbor;
-            }
+            goto lookupNeighbor;
         } else if ((cellDelta == 1) || (cellDelta == (-1))) {
             if (toKind != 1)
                 return 1;
             if ((to->z & 0xFF) <= 0x7F) {
                 TerrainCell_MoveToPreviousRow(&neighborIndex);
             lookupNeighbor:
-                CELL_AT(cell, neighborIndex);
+                cell = (struct TerrainCell *)cellProps(neighborIndex);
             } else {
                 neighborIndex += gTerrainWidth;
-                CELL_AT(cell, neighborIndex);
+                cell = (struct TerrainCell *)cellProps(neighborIndex);
             }
         } else
             return 1;
-        {
-            u32 cellHeight, referenceHeight;
-            if (cell->shapeAndHeight >> 4)
-                goto blocked;
-            cellHeight = cell->shapeAndHeight & 15;
-            referenceHeight = fromCell->shapeAndHeight & 15;
-            if (cellHeight != referenceHeight)
-                goto blocked;
-            if (!(cell->flags & mask))
-                goto success;
+        if (cell->shapeAndHeight >> 4)
+            return 0;
+        neighborHeight = cell->shapeAndHeight & 15;
+        fromHeight = fromCell->shapeAndHeight & 15;
+        if (neighborHeight != fromHeight)
             goto blocked;
-        }
+        if (!(cell->flags & mask))
+            goto success;
+        goto blocked;
     }
 blocked:
     return 0;
@@ -375,12 +306,6 @@ s32 Div(s32, s32);
 
 u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPosition *to, u8 kind);
 
-#define WIDTH (grid->width)
-
-#define LO(v) (((v) << 8) + 1)
-
-#define HI(v) ((((v) + 1) << 8) - 1)
-
 static inline u32 AcceptPosition(struct ContactPosition *destination,
                                  const struct ContactPosition *candidate)
 {
@@ -388,14 +313,12 @@ static inline u32 AcceptPosition(struct ContactPosition *destination,
     return 1;
 }
 
-u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *t, struct ContactPosition *from,
-                                  struct ContactPosition *destination, u32 kindArg)
+u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosition *from,
+                                  struct ContactPosition *to, u8 kind)
 {
-    struct ContactPosition *to = destination;
-    u8 kind = kindArg;
-    struct ContactPosition p;
+    struct ContactPosition candidate;
     struct TerrainGrid *grid;
-    u16 idx;
+    u16 cell;
     s32 diff;
     if (gTerrainMap->cells == 0)
         return 0;
@@ -407,11 +330,11 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *t, struct ContactPosition
             index = 0;
         else
             index = gTerrainMap->rows[z] + x;
-        idx = index;
+        cell = index;
     }
-    if ((t->cell == idx) || Terrain_AreCellsConnected(from, to, kind))
+    if ((track->cell == cell) || Terrain_AreCellsConnected(from, to, kind))
         return 0;
-    diff = idx - t->cell;
+    diff = cell - track->cell;
     if (diff <= ((-(grid->width)) + 1)) {
         s32 delta = diff + 1;
         diff = delta + grid->width;
@@ -423,187 +346,189 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *t, struct ContactPosition
         diff = diff + (6 - (grid->width));
     switch ((u32)diff) {
         case 0:
-            if (t->previousCell == (idx + 1)) {
-                p = *to;
-                p.x = (Mod(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                p = *to;
-                p.z = (Div(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                to->x = (Mod(t->cell, grid->width) << 8) + 1;
-                to->z = (Div(t->cell, grid->width) << 8) + 1;
+            if (track->previousCell == (cell + 1)) {
+                candidate = *to;
+                candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                candidate = *to;
+                candidate.z = (Div(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                to->x = (Mod(track->cell, grid->width) << 8) + 1;
+                to->z = (Div(track->cell, grid->width) << 8) + 1;
                 break;
             } else {
-                p = *to;
-                p.z = (Div(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                p = *to;
-                p.x = (Mod(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                to->x = (Mod(t->cell, grid->width) << 8) + 1;
-                to->z = (Div(t->cell, grid->width) << 8) + 1;
+                candidate = *to;
+                candidate.z = (Div(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                candidate = *to;
+                candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                to->x = (Mod(track->cell, grid->width) << 8) + 1;
+                to->z = (Div(track->cell, grid->width) << 8) + 1;
                 break;
             }
-            break;
 
         case 1:
-            to->z = (Div(t->cell, grid->width) << 8) + 1;
+            to->z = (Div(track->cell, grid->width) << 8) + 1;
             break;
 
         case 2:
-            if (t->previousCell == (idx - 1)) {
-                p = *to;
-                p.x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                p = *to;
-                p.z = (Div(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                to->x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-                to->z = (Div(t->cell, grid->width) << 8) + 1;
+            if (track->previousCell == (cell - 1)) {
+                candidate = *to;
+                candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                candidate = *to;
+                candidate.z = (Div(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                to->z = (Div(track->cell, grid->width) << 8) + 1;
                 break;
             } else {
-                p = *to;
-                p.z = (Div(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                p = *to;
-                p.x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                to->x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-                to->z = (Div(t->cell, grid->width) << 8) + 1;
+                candidate = *to;
+                candidate.z = (Div(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                candidate = *to;
+                candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                to->z = (Div(track->cell, grid->width) << 8) + 1;
                 break;
             }
-            break;
 
         case 3:
-            to->x = (Mod(t->cell, grid->width) << 8) + 1;
+            to->x = (Mod(track->cell, grid->width) << 8) + 1;
             break;
 
         case 4:
-            to->x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
+            to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
             break;
 
         case 5:
-            if (t->previousCell == (idx + 1)) {
-                p = *to;
-                p.x = (Mod(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    goto copy;
-                p = *to;
-                p.z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    goto copy;
-                to->x = (Mod(t->cell, grid->width) << 8) + 1;
-                to->z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
+            if (track->previousCell == (cell + 1)) {
+                candidate = *to;
+                candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                candidate = *to;
+                candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                to->x = (Mod(track->cell, grid->width) << 8) + 1;
+                to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
                 break;
             } else {
-                p = *to;
-                p.z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    goto copy;
-                p = *to;
-                p.x = (Mod(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    goto copy;
-                to->x = (Mod(t->cell, grid->width) << 8) + 1;
-                to->z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
+                candidate = *to;
+                candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                candidate = *to;
+                candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                to->x = (Mod(track->cell, grid->width) << 8) + 1;
+                to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
                 break;
             }
-            break;
 
         case 6:
-            to->z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
+            to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
             break;
 
         case 7:
-            if (t->previousCell == (idx - 1)) {
-                p = *to;
-                p.x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    goto copy;
-                p = *to;
-                p.z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    goto copy;
+            if (track->previousCell == (cell - 1)) {
+                candidate = *to;
+                candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                candidate = *to;
+                candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+                break;
             } else {
-                p = *to;
-                p.z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    goto copy;
-                p = *to;
-                p.x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind)) {
-                copy:
-                    *to = p;
-
+                candidate = *to;
+                candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind)) {
+                    *to = candidate;
                     break;
                 }
+                candidate = *to;
+                candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind)) {
+                    *to = candidate;
+                    break;
+                }
+                to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+                break;
             }
-            to->x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-            to->z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
-            break;
     }
 
     return 1;
 }
 
-void Terrain_SampleSurface(struct SurfaceTrack *t, struct Pos16 *out, struct Pos16 *in)
+void Terrain_SampleSurface(struct SurfaceTrack *track, struct ContactPosition *out,
+                           struct ContactPosition *in)
 {
     if (gTerrainMap->cells) {
-        u32 cell = (u16)cellIndexAt(in);
+        u32 cell = (u16)Terrain_GetCellIndex(in);
         u8 *props = cellProps(cell);
-        if (t->cell != cell) {
-            t->previousCell = t->cell;
-            t->previousShape = t->shape;
-            t->previousHeight = t->height;
-            t->previousFlags = t->flags;
-            t->cell = cell;
-            t->shape = props[0] >> 4;
-            t->height = props[0] & 0xf;
-            t->flags = ((struct TerrainCell *)props)->flags;
+        u32 sampleCell, type, height;
+        u8 *sample;
+        if (track->cell != cell) {
+            track->previousCell = track->cell;
+            track->previousShape = track->shape;
+            track->previousHeight = track->height;
+            track->previousFlags = track->flags;
+            track->cell = cell;
+            track->shape = props[0] >> 4;
+            track->height = props[0] & 0xf;
+            track->flags = ((struct TerrainCell *)props)->flags;
         }
-        *(struct Pos16 *)out = *in;
-        {
-            u32 c2 = cellIndexAt(in);
-            u8 *p2 = cellProps(c2);
-            u32 type = *p2 >> 4;
-            u32 h = (*p2 & 0xf) << 8;
-            switch (type) {
-                case 1:
-                    h -= (u8)in->z;
-                    break;
-                case 2:
-                    h -= (u8)in->x;
-                    break;
-            }
-            out->y = h;
+        *out = *in;
+        sampleCell = Terrain_GetCellIndex(in);
+        sample = cellProps(sampleCell);
+        type = *sample >> 4;
+        height = (*sample & 0xf) << 8;
+        switch (type) {
+            case 1:
+                height -= (u8)in->z;
+                break;
+            case 2:
+                height -= (u8)in->x;
+                break;
         }
+        out->y = height;
     }
 }
 
 u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *, struct ContactPosition *,
-                                  struct ContactPosition *, u32);
+                                  struct ContactPosition *, u8);
 
-void Terrain_SampleSurface(struct SurfaceTrack *, struct Pos16 *, struct Pos16 *);
+void Terrain_SampleSurface(struct SurfaceTrack *, struct ContactPosition *,
+                           struct ContactPosition *);
 
-void Terrain_MovePoint(struct SurfaceTrack *out, u16 *pos, u16 *delta, u32 unused, u32 unused2,
-                       u8 flag)
+void Terrain_MovePoint(struct SurfaceTrack *track, struct ContactPosition *position,
+                       struct ContactPosition *delta, u32 unused, u32 unused2, u8 kind)
 {
-    struct TerrainProbe probe;
-    probe.x = pos[0] + delta[0];
-    probe.y = pos[1] + delta[1];
-    probe.z = pos[2] + delta[2];
-    probe.w = 0x10;
+    struct ContactPosition target;
+    target.x = position->x + delta->x;
+    target.y = position->y + delta->y;
+    target.z = position->z + delta->z;
+    target.pad = 0x10;
 
-    out->blocked = Terrain_AdjustBlockedMovement(out, pos, &probe, flag);
-    Terrain_SampleSurface(out, pos, &probe);
+    track->blocked = Terrain_AdjustBlockedMovement(track, position, &target, kind);
+    Terrain_SampleSurface(track, position, &target);
 }
 
 u32 Terrain_AreCellsConnected(struct ContactPosition *, struct ContactPosition *, u8);
@@ -629,10 +554,10 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *, struct ContactPosition *
     Terrain_SampleSurface(track, pos, &corner);
 
 #define TEST_FOOTPRINT_AXES(xSign, zSign)                                                          \
-    probeX = *(struct TerrainProbe *)pos;                                                          \
+    probeX = *pos;                                                                                 \
     probeX.x += OFFSET(delta->x, stepX, xSign);                                                    \
     openX = Terrain_AreCellsConnected(pos, &probeX, flag);                                         \
-    probeZ = *(struct TerrainProbe *)pos;                                                          \
+    probeZ = *pos;                                                                                 \
     probeZ.z += OFFSET(delta->z, stepZ, zSign);                                                    \
     openZ = Terrain_AreCellsConnected(pos, &probeZ, flag);
 
@@ -677,7 +602,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *, struct ContactPosition *
             track->blocked = 1;                                                                    \
             return;                                                                                \
         } else {                                                                                   \
-            struct TerrainProbe probeX, probeZ;                                                    \
+            struct ContactPosition probeX, probeZ;                                                 \
             u32 openX, openZ;                                                                      \
             TEST_FOOTPRINT_AXES(xSign, zSign);                                                     \
             if (openX && openZ) {                                                                  \
@@ -704,7 +629,7 @@ void Terrain_MoveFootprint(struct SurfaceTrack *track, struct ContactPosition *p
 {
     u32 mode = 0;
     s32 tileX, tileZ, cell;
-    struct TerrainProbe destination, corner;
+    struct ContactPosition destination, corner;
     if (delta->x > 0)
         mode = 0x10;
     else if (delta->x < 0)
@@ -723,7 +648,7 @@ void Terrain_MoveFootprint(struct SurfaceTrack *track, struct ContactPosition *p
     destination.x = pos->x + delta->x;
     destination.y = pos->y + delta->y;
     destination.z = pos->z + delta->z;
-    destination.w = 0x10;
+    destination.pad = 0x10;
     track->blocked = 0;
     switch (mode) {
         case 0:
@@ -756,6 +681,14 @@ void Terrain_MoveFootprint(struct SurfaceTrack *track, struct ContactPosition *p
     }
     return;
 }
+
+/* Cell edges a step can leave through. */
+enum {
+    TERRAIN_STEP_MINUS_Z = 0x1,
+    TERRAIN_STEP_PLUS_Z = 0x10,
+    TERRAIN_STEP_MINUS_X = 0x100,
+    TERRAIN_STEP_PLUS_X = 0x1000,
+};
 
 s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPosition *from,
                                    struct ContactPosition *to, s32 previousStep)
@@ -803,15 +736,15 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
         *out = p;
         return dx > 0 ? 5 : 4;
     }
-    flags = 0x100;
+    flags = TERRAIN_STEP_MINUS_X;
     if (dx > 0)
-        flags = 0x1000;
+        flags = TERRAIN_STEP_PLUS_X;
     if (dz > 0)
-        flags |= 0x10;
+        flags |= TERRAIN_STEP_PLUS_Z;
     else
-        flags |= 1;
-    if (flags & 0x10) {
-        p.x = from->x + Div(rz * dx, dz < 0 ? -dz : dz);
+        flags |= TERRAIN_STEP_MINUS_Z;
+    if (flags & TERRAIN_STEP_PLUS_Z) {
+        p.x = from->x + Div(rz * dx, abs(dz));
         p.z = z1;
         if (p.x >= x0 && p.x <= x1) {
             if ((p.x & 0xFF00) > (from->x & 0xFF00))
@@ -820,8 +753,8 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
             return 3;
         }
     }
-    if (flags & 1) {
-        p.x = from->x + Div(fz * dx, dz < 0 ? -dz : dz);
+    if (flags & TERRAIN_STEP_MINUS_Z) {
+        p.x = from->x + Div(fz * dx, abs(dz));
         p.z = z0 - 1;
         if (p.x >= x0 && p.x <= x1) {
             if ((p.x & 0xFF00) > (from->x & 0xFF00))
@@ -830,9 +763,9 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
             return 2;
         }
     }
-    if (flags & 0x100) {
+    if (flags & TERRAIN_STEP_MINUS_X) {
         p.x = x0 - 1;
-        p.z = from->z + Div(dz * fx, dx < 0 ? -dx : dx);
+        p.z = from->z + Div(dz * fx, abs(dx));
         if (p.z >= z0 && p.z <= z1) {
             if ((p.z & 0xFF00) > (from->z & 0xFF00))
                 p.z = from->z | 0xFF;
@@ -840,9 +773,9 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
             return 4;
         }
     }
-    if (flags & 0x1000) {
+    if (flags & TERRAIN_STEP_PLUS_X) {
         p.x = x1;
-        p.z = from->z + Div(dz * rx, dx < 0 ? -dx : dx);
+        p.z = from->z + Div(dz * rx, abs(dx));
         if (p.z >= z0 && p.z <= z1) {
             if ((p.z & 0xFF00) > (from->z & 0xFF00))
                 p.z = from->z | 0xFF;
@@ -886,12 +819,11 @@ s32 Terrain_IsSegmentBelowHeightLimit(struct ContactPosition *start, struct Cont
         return 0;
     stepResult = 0;
     cur = *start;
-    cell = cellIndexAt((struct Pos16 *)&cur);
+    cell = Terrain_GetCellIndex(&cur);
     for (i = 0; i < steps; i++) {
-        struct ContactPosition *nextPos = &next;
-        stepResult = Terrain_StepTowardCellBoundary(nextPos, &cur, target, stepResult);
+        stepResult = Terrain_StepTowardCellBoundary(&next, &cur, target, stepResult);
         if (stepResult > 1)
-            cell = cellIndexAt((struct Pos16 *)nextPos);
+            cell = Terrain_GetCellIndex(&next);
         if ((s32)(cellHeightAt(&next, cell) - start->y) >= maxRise)
             return 0;
         if (stepResult == 1)
@@ -901,24 +833,26 @@ s32 Terrain_IsSegmentBelowHeightLimit(struct ContactPosition *start, struct Cont
     return 0;
 }
 
-void TerrainModifiers_InitCell(struct TerrainCellOverride *r, u32 a, u32 b, u32 c, u32 d, u32 e)
+void TerrainModifiers_InitCell(struct TerrainCellOverride *override, u32 index, u32 shape,
+                               u32 height, u32 attribute, u32 flags)
 {
-    r->index = a;
-    r->flags = 0;
-    r->cell.shapeAndHeight = (b << 4) | c;
-    r->cell.attribute = d;
-    r->cell.flags = e;
+    override->index = index;
+    override->flags = 0;
+    override->cell.shapeAndHeight = (shape << 4) | height;
+    override->cell.attribute = attribute;
+    override->cell.flags = flags;
 }
 
-u8 *TerrainModifiers_FindCellOverride(s32 k, s32 m)
+u8 *TerrainModifiers_FindCellOverride(s32 index, s32 mask)
 {
     struct TerrainCellOverride *best;
-    struct TerrainCellOverride *n = gTerrainMap->boxList;
+    struct TerrainCellOverride *override = gTerrainMap->boxList;
     best = 0;
-    for (; n; n = n->next) {
-        if ((n->flags & m) == 0 && n->index == k) {
-            if (best == 0 || (best->cell.shapeAndHeight & 0xF) < (n->cell.shapeAndHeight & 0xF))
-                best = n;
+    for (; override; override = override->next) {
+        if ((override->flags & mask) == 0 && override->index == index) {
+            if (best == 0 ||
+                (best->cell.shapeAndHeight & 0xF) < (override->cell.shapeAndHeight & 0xF))
+                best = override;
         }
     }
     return (u8 *)best;
@@ -926,14 +860,15 @@ u8 *TerrainModifiers_FindCellOverride(s32 k, s32 m)
 
 void TerrainModifiers_InitCell(struct TerrainCellOverride *, u32, u32, u32, u32, u32);
 
-u32 TerrainModifiers_RegisterCell(struct TerrainCellOverride *n, u32 a, u32 b, u32 c, u32 d, u32 e)
+u32 TerrainModifiers_RegisterCell(struct TerrainCellOverride *override, u32 index, u32 shape,
+                                  u32 height, u32 attribute, u32 flags)
 {
-    TerrainModifiers_InitCell(n, a, b, c, d, e);
-    n->previous = 0;
-    n->next = gTerrainMap->boxList;
-    if (n->next)
-        n->next->previous = n;
-    gTerrainMap->boxList = n;
+    TerrainModifiers_InitCell(override, index, shape, height, attribute, flags);
+    override->previous = 0;
+    override->next = gTerrainMap->boxList;
+    if (override->next)
+        override->next->previous = override;
+    gTerrainMap->boxList = override;
     return 0;
 }
 
@@ -958,10 +893,10 @@ s32 Terrain_HasHigherCorner(struct ContactPosition *p, s32 threshold)
     s32 x = (p->x & 0xff00) + 128;
     s32 y = p->y & 0xff00;
     s32 z = (p->z & 0xff00) + 128;
-    s32 index = cellIndexAt((struct Pos16 *)p);
+    s32 index = Terrain_GetCellIndex(p);
     u8 *data = cellProps(index);
     s32 height;
-    struct TerrainSignedProbe sample;
+    struct ContactPosition sample;
     u32 low;
     if (!data)
         return 0;
@@ -974,31 +909,31 @@ s32 Terrain_HasHigherCorner(struct ContactPosition *p, s32 threshold)
         sample.x = x;
         sample.y = y;
         sample.z = z + 255;
-        data = cellProps(cellIndexAt((struct Pos16 *)&sample));
+        data = cellProps(Terrain_GetCellIndex(&sample));
     } else {
         low &= (u16)p->z;
         if ((s32)low >= threshold) {
             sample.x = x + 255;
             sample.y = y;
             sample.z = z;
-            data = cellProps(cellIndexAt((struct Pos16 *)&sample));
+            data = cellProps(Terrain_GetCellIndex(&sample));
             if (height < (*data & 15))
                 return 1;
             sample.x = x;
             sample.y = y;
             sample.z = z + 255;
-            data = cellProps(cellIndexAt((struct Pos16 *)&sample));
+            data = cellProps(Terrain_GetCellIndex(&sample));
             if (height < (*data & 15))
                 return 1;
             sample.x = x + 255;
             sample.y = y;
             sample.z = z + 255;
-            data = cellProps(cellIndexAt((struct Pos16 *)&sample));
+            data = cellProps(Terrain_GetCellIndex(&sample));
         } else {
             sample.x = x + 255;
             sample.y = y;
             sample.z = z;
-            data = cellProps(cellIndexAt((struct Pos16 *)&sample));
+            data = cellProps(Terrain_GetCellIndex(&sample));
         }
     }
     if (height >= (*data & 15))
@@ -1010,37 +945,37 @@ s32 Terrain_HasHigherCorner(struct ContactPosition *p, s32 threshold)
 
 u32 Terrain_GetHigherNeighborMask(struct ContactPosition *p)
 {
-    struct TerrainProbe center, sample;
+    struct ContactPosition center, sample;
     u32 result = 0;
     u32 height;
     center.x = (p->x & ~255) | 128;
     center.y = p->y & ~255;
     center.z = (p->z & ~255) + 128;
-    height = *cellProps(Terrain_GetCellIndex((struct ContactPosition *)&center)) & 15;
+    height = *cellProps(Terrain_GetCellIndex(&center)) & 15;
     sample.x = center.x - 256;
     sample.y = center.y;
     sample.z = center.z + 256;
-    if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
+    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
         result |= 1;
-    sample.x = center.x + 0;
+    sample.x = center.x;
     sample.y = center.y;
     sample.z = center.z + 256;
-    if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
+    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
         result |= 2;
     sample.x = center.x + 256;
     sample.y = center.y;
     sample.z = center.z + 256;
-    if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
+    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
         result |= 4;
     sample.x = center.x + 256;
     sample.y = center.y;
-    sample.z = center.z + 0;
-    if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
+    sample.z = center.z;
+    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
         result |= 8;
     sample.x = center.x + 256;
     sample.y = center.y;
     sample.z = center.z - 256;
-    if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
+    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
         result |= 16;
     return result;
 }

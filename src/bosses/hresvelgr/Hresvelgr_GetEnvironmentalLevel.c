@@ -1,16 +1,17 @@
 #include "global.h"
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 #include "engine/ram.h"
-extern u8 *gGameState;
+#include "system/game_state/game_state.h"
 s32 AreaEffect_IsPositionCovered(void *);
-s32 Hresvelgr_GetEnvironmentalLevel(u8 *p)
+s32 Hresvelgr_GetEnvironmentalLevel(struct HresvelgrTravelActor *actor)
 {
     s32 r;
-    if (gPlayerEffectPendingCount != 0) {
+    if (gPlayerEffectPendingCount) {
         r = 4;
-    } else if (AreaEffect_IsPositionCovered(p + 0x54) == 0) {
+    } else if (AreaEffect_IsPositionCovered(&actor->position) == 0) {
         r = 0;
     } else {
-        r = *(s16 *)(gGameState + 0x876);
+        r = gGameState->unk876;
     }
     return r;
 }

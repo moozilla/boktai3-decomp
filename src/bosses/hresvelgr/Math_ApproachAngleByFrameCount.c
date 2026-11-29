@@ -6,9 +6,8 @@ s32 Div(s32, s32);
 static inline s32 AngleNear(s32 angle, s32 ref)
 {
     s16 d = (angle - ref) & 0xff;
-    s32 x = d;
-    if (x > 128)
-        d = x - 256;
+    if (d > 128)
+        d -= 256;
     return ref + d;
 }
 
@@ -25,7 +24,7 @@ s32 Math_ApproachAngleByFrameCount(s32 angle, s32 target, s32 frames)
     s32 q = Div((target - cur) << 6, frames);
     if ((q < 0 ? -q : q) <= 5)
         return target;
-    if ((u32)(q - 1) <= 62)
+    if (q >= 1 && q <= 63)
         q = 64;
     else if (q < 0 && q > -64)
         q = -64;

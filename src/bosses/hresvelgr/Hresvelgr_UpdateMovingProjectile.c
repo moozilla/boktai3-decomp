@@ -1,17 +1,14 @@
 #include "global.h"
+#include "bosses/hresvelgr/hresvelgr_falling_actor.h"
 
-struct T {
-    u32 a[3];
+struct HresvelgrFallingHandlers {
+    void (*states[3])(struct HresvelgrFallingActor *);
 };
-extern const struct T gUnk_0824F77C;
-void Callback_InvokeActor(void *, u32);
-struct A {
-    u8 f[0x138];
-    u16 idx;
-};
+extern const struct HresvelgrFallingHandlers gUnk_0824F77C;
 
-void Hresvelgr_UpdateMovingProjectile(struct A *p)
+void Hresvelgr_UpdateMovingProjectile(struct HresvelgrFallingActor *actor)
 {
-    struct T t = gUnk_0824F77C;
-    Callback_InvokeActor(p, t.a[p->idx]);
+    struct HresvelgrFallingHandlers handlers = gUnk_0824F77C;
+
+    handlers.states[actor->state](actor);
 }

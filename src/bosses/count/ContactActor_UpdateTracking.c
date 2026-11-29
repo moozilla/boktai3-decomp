@@ -1,46 +1,36 @@
 #include "scene/collision/contact_actor.h"
 void ContactActor_SetDirectionalSequence(struct ContactActorPool *, struct ContactActor *, u32);
-static inline struct ContactPosition *ContactActor_GetPosition(struct ContactActor *slot)
-{
-    return &slot->position;
-}
 void ContactActor_UpdateTracking(struct ContactActorPool *pool, struct ContactActor *slot,
                                  s32 index)
 {
+    const struct ContactPosition *aim;
+    const struct ContactPosition *origin;
     if (slot->enter) {
         slot->enter = 0;
-        {
-            struct ContactCollider *collider = &slot->healthCollider;
-            s32 mask = -5;
-            mask &= collider->flags;
-            collider->flags = mask;
-            Collider_SetPosition(collider, &slot->position, 0);
-        }
+        ContactCollider_ClearFlags(&slot->healthCollider, 4);
+        Collider_SetPosition(&slot->healthCollider, &slot->position, 0);
     }
     if (pool->clearRequested) {
         ContactActor_EnterState(slot, 6);
         return;
     }
     if (slot->targetIndex >= 0) {
-        u32 phase = slot->stateFrame & 7;
-        if (!phase) {
+        if (!(slot->stateFrame & 7)) {
             const struct ContactPosition *target;
+            const struct ContactPosition *position;
             s32 dx, dz;
             target = pool->targets[slot->targetIndex];
-            dx = target->x - slot->position.x;
-            dz = target->z - ContactActor_GetPosition(slot)->z;
+            position = &slot->position;
+            dx = target->x - position->x;
+            dz = target->z - position->z;
             if (dx * dx + dz * dz > 0x22E24) {
-                slot->state = 1;
-                slot->enter = 1;
-                slot->stateFrame = phase;
+                ContactActor_EnterState(slot, 1);
                 return;
             }
         }
-        {
-            const struct ContactPosition *target = pool->targets[slot->targetIndex];
-            slot->direction = Math_Atan2(target->x - slot->position.x,
-                                         target->z - ContactActor_GetPosition(slot)->z);
-        }
+        aim = pool->targets[slot->targetIndex];
+        origin = &slot->position;
+        slot->direction = Math_Atan2(aim->x - origin->x, aim->z - origin->z);
     }
     Collider_SetPosition(&slot->healthCollider, &slot->position, 0);
     ContactActor_SetDirectionalSequence(pool, slot, 0);
@@ -48,20 +38,17 @@ void ContactActor_UpdateTracking(struct ContactActorPool *pool, struct ContactAc
         ContactActor_EnterState(slot, 4);
     }
     if (slot->retargetTimer) {
-        u32 remaining = (u8)--slot->retargetTimer;
-        if (!remaining) {
-            u32 mode = pool->mode;
-            if (mode == 2) {
+        slot->retargetTimer--;
+        if (!slot->retargetTimer) {
+            if (pool->mode == 2) {
                 if (index > 7)
-                    slot->targetIndex = remaining;
+                    slot->targetIndex = 0;
                 else
                     slot->targetIndex = 1;
-            } else if (mode == 1)
-                slot->targetIndex = remaining;
-            else {
-                mode = 255;
-                slot->targetIndex = mode;
-            }
+            } else if (pool->mode == 1)
+                slot->targetIndex = 0;
+            else
+                slot->targetIndex = -1;
         }
     }
     slot->stateFrame++;

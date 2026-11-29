@@ -4,24 +4,7 @@
 #include "scene/collision/contact_actor.h"
 #include "engine/ram.h"
 #include "script/script_call_arguments_layout.h"
-struct WoodenCrate {
-    struct ContactSwarmSprite sprite;
-    struct DisplaySequenceState animation;
-    u8 resource[0x1C];
-    struct ContactPosition origin;
-    u8 pad60[0x54];
-    u32 name, toggleScript, releaseScript;
-    u8 padC0[4];
-    u16 state, index, crateFlags;
-    s16 palette;
-    u8 sequenceFlags, flashTimer;
-    u16 originalFlags, triggerTime, triggerCount;
-    u8 changed;
-};
-struct WoodenCrateManager {
-    u8 pad[0x18];
-    void *animationData;
-};
+#include "objects/wooden_crate/wooden_crate.h"
 struct WoodenCrateManager *WoodenCrate_GetOrCreateManager(void);
 struct WoodenCrate *WoodenCrate_AllocateSlot(struct WoodenCrateManager *);
 void WoodenCrate_InitCollider(struct WoodenCrate *);
@@ -36,7 +19,7 @@ void WoodenCrate_UpdateToggleAnimation(struct WoodenCrateManager *manager,
                                        struct WoodenCrate *crate)
 {
     WoodenCrate_UpdatePaletteTimers(crate);
-    if (PlayerCue_StepSequenceEnded(&crate->sprite, &crate->animation)) {
+    if (PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)crate, &crate->animation)) {
         s32 values[2];
         struct ScriptCallArguments args;
         if (crate->animation.flags & 4) {

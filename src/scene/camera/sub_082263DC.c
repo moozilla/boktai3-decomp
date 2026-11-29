@@ -1,12 +1,13 @@
 #include "scene/camera/scene_camera_controller.h"
 #include "engine/ram.h"
-void Camera_TrackActor(void *, s32);
+#include "engine/video/render.h"
+void Camera_TrackActor(u32, struct CameraPosition *);
 
-void sub_082263DC(void *target, s32 arg)
+void sub_082263DC(u32 id, struct CameraPosition *offset)
 {
-    struct SceneCameraController *camera = (void *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera != NULL) {
         camera->completionMode = 0;
-        Camera_TrackActor(target, arg);
+        Camera_TrackActor(id, offset);
     }
 }

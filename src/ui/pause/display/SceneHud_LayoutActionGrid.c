@@ -1,7 +1,6 @@
-#define SceneHud_SetWidgetPalette PauseMenu_SetSpritePalette
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
-void SceneHud_SetWidgetPalette(struct AnimSprite *, u16);
+void PauseMenu_SetSpritePalette(struct AnimSprite *, u16);
 void SceneHud_RefreshActionIcons(void *);
 void SceneHud_LayoutActionGrid(struct SceneHudState *s)
 {
@@ -29,20 +28,15 @@ void SceneHud_LayoutActionGrid(struct SceneHudState *s)
         s->categoryWidgets[i + 10].position.y += (i >> 2) * 24;
     }
     SceneHud_RefreshActionIcons(s);
-    ((struct AnimSprite *)((u8 *)s + 0x2560))->flags &= ~1;
-    ((struct AnimSprite *)((u8 *)s + 0x25c0))->flags &= ~1;
+    AnimSprite_Show(&s->actionPanelWidgets[0]);
+    AnimSprite_Show(&s->actionPanelWidgets[1]);
     if (s->actionCategory == 0) {
-        struct AnimSprite *w;
-        w = (void *)((u8 *)s + 0x2680);
-        w->flags &= ~1;
-        SceneHud_SetWidgetPalette(w, 0x373);
+        AnimSprite_Show(&s->actionPanelWidgets[3]);
+        PauseMenu_SetSpritePalette(&s->actionPanelWidgets[3], 0x373);
     }
-    {
-        struct AnimSprite *w = &s->actionPanelWidgets[2];
-        w->flags &= ~1;
-        if (s->actionInput[0] & 0x40)
-            SceneHud_SetWidgetPalette(w, 0x373);
-        else
-            SceneHud_SetWidgetPalette(w, 0x374);
-    }
+    AnimSprite_Show(&s->actionPanelWidgets[2]);
+    if (s->actionInput[0] & 0x40)
+        PauseMenu_SetSpritePalette(&s->actionPanelWidgets[2], 0x373);
+    else
+        PauseMenu_SetSpritePalette(&s->actionPanelWidgets[2], 0x374);
 }

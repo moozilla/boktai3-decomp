@@ -1,10 +1,10 @@
 #include "ui/dialogue/message_menu.h"
+#include "scene/collision/contact_position.h"
 
 void MessageMenu_LoadBackground(struct MessageMenu *m, int id)
 {
-    void *map = ScriptProc_Start(0xC091, 0x3536);
-    m->map = map;
-    Bg_SetupLayers(1, 0, map, 0, 0, 1, &id);
+    m->map = ScriptProc_Start(0xC091, 0x3536);
+    Bg_SetupLayers(1, 0, m->map, 0, 0, 1, &id);
     BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
     m->palette = (u8 *)ScriptProc_Start(0x92B3, 0x204) + 20;
     CpuSet(m->palette, gBgPaletteBuffer, 256);
@@ -12,7 +12,7 @@ void MessageMenu_LoadBackground(struct MessageMenu *m, int id)
 
 int MessageMenu_CreateTextWindows(struct MessageMenu *m)
 {
-    int *handle = &m->mainText;
+    int *handle = &m->textWindows[0];
     int i;
     u8 *palette;
     *handle = TextWindow_Create(2, 5, 28, 4);
@@ -23,14 +23,14 @@ int MessageMenu_CreateTextWindows(struct MessageMenu *m)
     TextWindow_SetScript(*handle, m->text);
     TextWindow_Refresh(*handle, 0);
     TextWindow_StartPlayback(*handle);
-    handle = &m->footerText;
+    handle = &m->textWindows[1];
     *handle = TextWindow_Create(6, 17, 28, 2);
     if (*handle < 0)
         return -1;
     TextWindow_SetScript(*handle, m->text);
     TextWindow_Refresh(*handle, 1);
     TextWindow_StartPlayback(*handle);
-    handle = &m->choiceText;
+    handle = &m->textWindows[2];
     *handle = TextWindow_Create(0, 11, 30, 4);
     if (*handle < 0)
         return -1;
@@ -44,17 +44,13 @@ int MessageMenu_CreateTextWindows(struct MessageMenu *m)
     return 0;
 }
 
-struct Position {
-    s32 x : 16, y : 16, z : 16, pad : 16;
-};
-
 void MessageMenu_InitializeTransition(struct MessageMenu *m)
 {
-    struct Position zero;
-    zero.x = 0;
-    zero.y = 0;
-    zero.z = 0;
-    AnimSprite_InitLinked(m->transition, &m->resource, 57, 16, 0, 0, 60, &zero);
+    struct ContactPosition position;
+    position.x = 0;
+    position.y = 0;
+    position.z = 0;
+    AnimSprite_InitLinked(m->transition, &m->resource, 57, 16, 0, 0, 60, &position);
 }
 
 int MessageMenu_Update(struct MessageMenu *m)
@@ -74,11 +70,10 @@ int MessageMenu_Update(struct MessageMenu *m)
 
 int MessageMenu_Destroy(struct MessageMenu *m)
 {
-    int *handles = &m->mainText;
-    int i = 2;
-    do {
-        TextWindow_Destroy(*handles++);
-    } while (--i >= 0);
+    int i;
+
+    for (i = 0; i < 3; i++)
+        TextWindow_Destroy(m->textWindows[i]);
     Anim_Remove(m->transition);
     return 0;
 }

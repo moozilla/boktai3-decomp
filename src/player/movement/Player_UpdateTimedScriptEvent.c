@@ -4,13 +4,10 @@
 void Player_CallEventScript(struct Player *, u32);
 void Player_UpdateTimedScriptEvent(struct Player *p)
 {
-    u32 index = p->timedEventSlot;
-    struct GameState *state = gGameState;
-    struct GameState *slot = (struct GameState *)(index * 4 + (u32)state);
-    if (!slot->counters628[0]) {
-        if (++slot->counters620[0] > 35999) {
-            ((struct GameState *)((u8 *)state + p->timedEventSlot * 4))->counters620[0] = 0;
-            ((struct GameState *)((u8 *)state + p->timedEventSlot * 4))->counters628[0] = 180000;
+    if (!*(gGameState->counters628 + p->timedEventSlot)) {
+        if (++*(gGameState->counters620 + p->timedEventSlot) > 35999) {
+            *(gGameState->counters620 + p->timedEventSlot) = 0;
+            *(gGameState->counters628 + p->timedEventSlot) = 180000;
             Player_CallEventScript(p, 0);
         }
     }

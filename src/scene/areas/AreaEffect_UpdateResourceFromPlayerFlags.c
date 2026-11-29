@@ -3,13 +3,13 @@ void AreaEffect_UpdateResourceFromPlayerFlags(struct AreaEffectManager *manager)
 {
     struct Player *player = manager->player;
     u32 mask = 32;
-    u32 flags = player->statusFlags;
     u32 mode;
-    if (flags & mask) {
+    if (player->statusFlags & mask) {
         mode = 2;
+    } else if (player->statusFlags & 16) {
+        mode = 1;
     } else {
-        u32 negative = 0 - (flags & 16);
-        mode = negative >> 31;
+        mode = 0;
     }
     AreaEffect_AccumulatePlayerResource(manager, mode);
 }

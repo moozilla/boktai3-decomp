@@ -1,9 +1,9 @@
-#include "global.h"
+#include "bosses/vanargand/scene_departure_display.h"
 
-void Sprite_Remove(u8 *);
+void Sprite_Remove(void *);
 
-void VanargandHead_RemoveSprites(u8 *p)
+void VanargandHead_RemoveSprites(struct DepartureActor *actor)
 {
-    Sprite_Remove(p + 0x2C0);
-    Sprite_Remove(p + 0x308);
+    Sprite_Remove(&actor->foreground);
+    Sprite_Remove(&actor->accent);
 }

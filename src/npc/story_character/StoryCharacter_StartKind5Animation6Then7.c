@@ -1,18 +1,14 @@
 #include "global.h"
-#include "npc/story_character/state_actor.h"
+#include "npc/manager/scene_actor_lifecycle.h"
 
-void Actor_PlayAnimationEntry(void *, u32, u32, u32, u32);
-s32 DisplayAnimation_TestFinished(void *);
-
-void StoryCharacter_StartKind5Animation6Then7(u32 ctx, struct StateActor *p)
+void StoryCharacter_StartKind5Animation6Then7(u32 ctx, struct SceneActor *p)
 {
     u32 r;
-    u32 phase;
 
-    if (p->enter != 0) {
-        p->enter = 0;
-        p->done = 0;
-        switch (p->kind) {
+    if (p->animationEntered) {
+        p->animationEntered = 0;
+        p->finished = 0;
+        switch (p->variant) {
             case 4:
                 r = 0;
                 break;
@@ -96,15 +92,14 @@ void StoryCharacter_StartKind5Animation6Then7(u32 ctx, struct StateActor *p)
                 break;
         }
         Actor_PlayAnimationEntry(p, r, 2, 1, 4);
-        p->phase = 0;
+        p->animationPhase = 0;
     }
 
-    phase = p->phase;
-    switch (phase) {
+    switch (p->animationPhase) {
         case 0:
-            if (!DisplayAnimation_TestFinished(&p->targetPosition.z))
+            if (!DisplayAnimation_TestFinished(&p->drawable.common))
                 break;
-            switch (p->kind) {
+            switch (p->variant) {
                 case 4:
                     r = 0;
                     break;
@@ -188,10 +183,10 @@ void StoryCharacter_StartKind5Animation6Then7(u32 ctx, struct StateActor *p)
                     break;
             }
             Actor_PlayAnimationEntry(p, r, 1, 1, 4);
-            p->phase++;
+            p->animationPhase++;
             break;
         case 1:
-            p->done = phase;
+            p->finished = p->animationPhase;
             break;
         default:
             break;

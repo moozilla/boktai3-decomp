@@ -1,34 +1,27 @@
 #include "global.h"
-static inline void orr(u16 *a, u32 m)
-{
-    *a = m | *a;
-}
+#include "npc/manager/scene_actor_lifecycle.h"
 /* Blink for 15 frames: bit 0 of the phase sets display flag 0x100, and each
  * phase lasts one frame longer than the last. */
-void SceneCharacter_UpdateSlowingBlink(u8 *a, u8 *b)
+void SceneCharacter_UpdateSlowingBlink(void *context, struct SceneActor *actor)
 {
-    u32 t;
-    u8 phase;
-    if (b[9]) {
-        b[9] = 0;
-        b[7] = 0;
-        *(u32 *)(b + 0x14) = 1;
-        b[0x18] = 1;
+    if (actor->animationEntered) {
+        actor->animationEntered = 0;
+        actor->finished = 0;
+        actor->ticks = 1;
+        actor->animationPhase = 1;
     }
-    t = *(u32 *)(b + 0x14);
-    if (t > 15) {
-        b[7] = 1;
+    if (actor->ticks > 15) {
+        actor->finished = 1;
         return;
     }
-    phase = b[0x18];
-    if (phase & 1)
-        orr((u16 *)(b + 0xe), 0x100);
-    if (t != 0) {
-        u32 left = t - 1;
-        *(u32 *)(b + 0x14) = left;
-        if (left == 0) {
-            b[0x18] = phase + 1;
-            *(u32 *)(b + 0x14) = b[0x18];
+    if (actor->animationPhase & 1)
+        SceneActor_SetFlags(actor, 0x100);
+    if (actor->ticks) {
+        u32 remaining = actor->ticks - 1;
+        actor->ticks = remaining;
+        if (remaining == 0) {
+            actor->animationPhase += 1;
+            actor->ticks = actor->animationPhase;
         }
     }
 }

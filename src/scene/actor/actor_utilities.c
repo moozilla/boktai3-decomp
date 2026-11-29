@@ -31,7 +31,7 @@ u8 SceneActorTerrain_CheckNeighborHeight(s32 direction, s32 cell, struct Contact
             SceneActorTerrain_GetCenter(cell, &center);
             break;
     }
-    if ((u32)SceneActorTerrain_GetHeight(cell, &center) > ceiling)
+    if (SceneActorTerrain_GetHeight(cell, &center) > ceiling)
         return 0;
     return 1;
 }
@@ -43,7 +43,7 @@ s32 SceneActorTerrain_FindReachableCell(struct ContactPosition *position, s32 di
     s32 z = position->z >> 8;
     s32 startCell, i, startHeight, cell;
 
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+    if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
         startCell = 0;
     else
         startCell = gTerrainMap->rows[z] + x;
@@ -163,19 +163,15 @@ void SceneActorRoute_ClampTargetToAnchor(struct ChaseActor *actor, struct Contac
     struct SceneActorBody *body = &actor->base.body;
     s32 dx = (u16)((struct SceneActorRouteCursor *)body->currentRoute)->point->x - body->position.x;
     s32 dz = (u16)((struct SceneActorRouteCursor *)body->currentRoute)->point->z - body->position.z;
-    s32 len = (s16)Math_GetVectorLength((s16)dx, (s16)dz);
-    void *mesh;
-    struct ContactPosition *pos;
+    s32 length = Math_GetVectorLength(dx, dz);
     dx = target->x - body->position.x;
     dz = target->z - body->position.z;
-    if (len <= (s16)Math_GetVectorLength((s16)dx, (s16)dz)) {
-        target->x = (u16)((struct SceneActorRouteCursor *)body->currentRoute)->point->x;
+    if (length <= Math_GetVectorLength(dx, dz)) {
+        target->x = ((struct SceneActorRouteCursor *)body->currentRoute)->point->x;
         target->y = 0;
-        target->z = (u16)((struct SceneActorRouteCursor *)body->currentRoute)->point->z;
+        target->z = ((struct SceneActorRouteCursor *)body->currentRoute)->point->z;
     }
-    mesh = actor->group.route;
-    pos = &actor->base.body.position;
-    SceneActorChase_TryRoute(actor, mesh, pos, target);
+    SceneActorChase_TryRoute(actor, actor->group.route, &actor->base.body.position, target);
 }
 
 static inline s32 FacingDelta(s16 target, u16 current)
@@ -228,8 +224,7 @@ void SceneActorRoute_SelectRandomNextPoint(struct SceneActorRandomRoute *route)
     route->previousIndex = previous;
     route->cursor.pointIndex = next;
     route->cursor.unknown3 = 0;
-    route->cursor.point =
-        (void *)(Path_GetPointData(route->cursor.definition) + route->cursor.pointIndex * 8);
+    route->cursor.point = Path_GetPointData(route->cursor.definition) + route->cursor.pointIndex;
 }
 
 static inline struct SceneCell *CellProperties(s32 cell)
@@ -250,6 +245,7 @@ u8 SceneActorTerrain_CanTraverseCell(s32 startCell, s32 cell, s32 startHeight, u
     u32 shape;
     s32 height;
     s32 allowHeightStep;
+    u32 flags;
 
     /* The original query samples slopes before the position is filled. */
     shape = CellProperties(cell)->height >> 4;
@@ -265,17 +261,13 @@ u8 SceneActorTerrain_CanTraverseCell(s32 startCell, s32 cell, s32 startHeight, u
     } else if ((shape == 1 && startShape == 1) || (shape == 2 && startShape == 2))
         allowHeightStep = 1;
 
-    {
-        u32 flags = CellProperties(cell)->flags;
-        if (flags & 0x43)
-            return 0;
-    }
+    flags = CellProperties(cell)->flags;
+    if (flags & 0x43)
+        return 0;
     if (allowHeightStep) {
-        s32 difference;
         height >>= 8;
         startHeight >>= 8;
-        difference = Absolute(height - startHeight);
-        if (difference > 1)
+        if (Absolute(height - startHeight) > 1)
             return 0;
     } else if (height != startHeight)
         return 0;
@@ -360,7 +352,7 @@ static inline s32 ActorParticles_NextRandom(void)
 
 void ActorParticles_SpawnDirectionalBurst(struct ChaseActor *actor, s32 amount)
 {
-    struct SceneExtent velocity, spread;
+    struct ContactPosition velocity, spread;
     u32 count;
     u32 angle;
     if (amount > 0) {
@@ -373,7 +365,7 @@ void ActorParticles_SpawnDirectionalBurst(struct ChaseActor *actor, s32 amount)
         spread.z = (ActorParticles_NextRandom() & 7) + 3;
         count = (ActorParticles_NextRandom() & 1) + 2;
         ImpactParticleGroup_SpawnBouncing(count, ActorMode_SelectOddStateVariant(actor),
-                     (struct SceneExtent *)&actor->base.body.position, &velocity, &spread, 45, 31);
+                                          &actor->base.body.position, &velocity, &spread, 45, 31);
     }
 }
 
@@ -393,7 +385,7 @@ static inline s32 ActorParticles_Half(s16 n)
 
 void ActorParticles_SpawnBurst(struct ChaseActor *actor)
 {
-    struct SceneExtent velocity, spread;
+    struct ContactPosition velocity, spread;
     u32 count;
     u32 sampleOrigin;
     velocity.x = ActorParticles_Half(actor->base.body.motion.x);
@@ -405,7 +397,7 @@ void ActorParticles_SpawnBurst(struct ChaseActor *actor)
     spread.z = (ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable) & 3) + 15;
     count = (ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable) & 3) + 4;
     ImpactParticleGroup_SpawnBouncing(count, ActorMode_SelectOddStateVariant(actor),
-                 (struct SceneExtent *)&actor->base.body.position, &velocity, &spread, 45, 31);
+                                      &actor->base.body.position, &velocity, &spread, 45, 31);
 }
 
 u32 ActorMode_SelectOddStateVariant(struct ChaseActor *actor)
@@ -427,7 +419,7 @@ u32 ActorMode_SelectOddStateVariant(struct ChaseActor *actor)
 
 void ActorParticles_SpawnWideBurst(struct ChaseActor *actor)
 {
-    struct SceneExtent velocity, spread;
+    struct ContactPosition velocity, spread;
     u32 count;
     velocity.x = -12;
     velocity.y = ActorParticles_NextRandom() & 7;
@@ -437,5 +429,5 @@ void ActorParticles_SpawnWideBurst(struct ChaseActor *actor)
     spread.z = 24;
     count = (ActorParticles_NextRandom() & 3) + 4;
     ImpactParticleGroup_SpawnBouncing(count, ActorMode_SelectOddStateVariant(actor),
-                 (struct SceneExtent *)&actor->base.body.position, &velocity, &spread, 60, 63);
+                                      &actor->base.body.position, &velocity, &spread, 60, 63);
 }

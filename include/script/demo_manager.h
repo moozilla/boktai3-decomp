@@ -4,12 +4,6 @@
 #include "engine/engine.h"
 #include "scene/actor/scene_event_dispatch.h"
 
-struct SceneMessageReceiver {
-    struct SceneEventReceiver queue; /* 0x00: shared with embedded event receivers */
-    u32 unknown28;
-    struct SceneMessageReceiver *prev, *next; /* 0x2C */
-};
-
 struct SceneMessages {
     struct Task task;                       /* 0x00 */
     s16 scene, step;                        /* 0x18 */

@@ -1,3 +1,4 @@
+#include "engine/math/math_shift.h"
 #include "scene/actor/scene_actor_status.h"
 #include "scene/actor/scene_actor_damage_flash.h"
 #include "global.h"
@@ -19,12 +20,6 @@ static inline u8 Reaction_IsBlockedFlags(struct ChaseActor *actor, u32 flags)
         return 1;
     return 0;
 }
-static inline s32 Reaction_ScaleMotion(s32 value)
-{
-    if (value >= 0)
-        return value >> 12;
-    return -((-value) >> 12);
-}
 
 u32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 amplitude)
 {
@@ -37,28 +32,27 @@ u32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 
     switch (mode) {
         case 0: {
             u16 motionMode = 0x8000;
-            u16 *entryFlags = &actor->base.motionFlags;
-            u16 active = *entryFlags & motionMode;
-            u16 *motion = entryFlags;
+            u16 active = actor->base.motionFlags & motionMode;
+            u16 *motion = &actor->base.motionFlags;
             if (!active) {
                 second->flags |= 4;
                 first->flags |= 4;
                 Chase_SetCtl(actor, group->heldControl, 0x1F);
                 Chase_SetState(actor, 3, 0, 0);
                 {
-                    u32 updated = (*motion | motionMode) | (u16)(active & motionMode);
+                    u32 updated = (*motion | motionMode) | (active & motionMode);
                     *motion = updated;
                     if (updated) {
                         if (Reaction_IsBlockedFlags(actor, updated)) {
                             SceneActorDamage_MarkDown(actor, motion);
                         } else {
                             u32 statusMask = 0x803E;
-                            u32 flags = *motion;
-                            if (statusMask & flags) {
-                                SceneActorDamage_ClearHitStart(motion, flags);
+                            if (statusMask & *motion) {
+                                SceneActorDamage_ClearHitStart(motion, (*motion));
                                 SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x4000);
                                 {
-                                    struct SceneActorChaseTracking *tracking = &actor->base.tracking;
+                                    struct SceneActorChaseTracking *tracking =
+                                        &actor->base.tracking;
                                     s32 mask = ~0x10;
                                     tracking->flags &= mask;
                                 }
@@ -111,9 +105,10 @@ u32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 
                 u8 *dir = &actor->base.body.direction;
                 struct ContactPosition *motion = &actor->base.secondaryMotion;
                 u8 direction = *dir;
-                motion->x = Reaction_ScaleMotion(gUnk_086149C4[(direction + 64) & 255] * amplitude);
+                motion->x =
+                    Math_ShiftTowardZero(gUnk_086149C4[(direction + 64) & 255] * amplitude, 12);
                 motion->y = 0;
-                motion->z = Reaction_ScaleMotion(gUnk_086149C4[direction] * amplitude);
+                motion->z = Math_ShiftTowardZero(gUnk_086149C4[direction] * amplitude, 12);
             }
             actor->base.secondaryMotion.y = 4;
             Chase_SetState(actor, 3, 0, 0);

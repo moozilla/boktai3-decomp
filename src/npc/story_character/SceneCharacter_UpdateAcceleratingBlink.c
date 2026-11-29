@@ -1,18 +1,15 @@
 #include "global.h"
-s32 Actor_UpdateAcceleratingBlink(u8 *, u32, u32);
-static inline void orr(u16 *a, u32 m)
+#include "npc/manager/scene_actor_lifecycle.h"
+s32 Actor_UpdateAcceleratingBlink(struct SceneActor *, u32, u32);
+void SceneCharacter_UpdateAcceleratingBlink(void *context, struct SceneActor *actor, u32 tick)
 {
-    *a = m | *a;
-}
-void SceneCharacter_UpdateAcceleratingBlink(u8 *a, u8 *b, u32 c)
-{
-    if (b[9]) {
-        b[9] = 0;
-        b[7] = 0;
-        *(u32 *)(b + 0x14) = 0x10;
+    if (actor->animationEntered) {
+        actor->animationEntered = 0;
+        actor->finished = 0;
+        actor->ticks = 0x10;
     }
-    if (Actor_UpdateAcceleratingBlink(b, c, 0x10)) {
-        orr((u16 *)(b + 0xe), 0x100);
-        b[7] = 1;
+    if (Actor_UpdateAcceleratingBlink(actor, tick, 0x10)) {
+        SceneActor_SetFlags(actor, 0x100);
+        actor->finished = 1;
     }
 }

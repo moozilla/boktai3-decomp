@@ -1,28 +1,20 @@
 #include "global.h"
 #include "engine/ram.h"
+#include "objects/wooden_crate/wooden_crate.h"
+
 void Sprite_Remove(void *);
 void Collider_Remove(void *);
 
-static inline u8 Tst(u32 *m, s32 i)
+u32 WoodenCrate_DestroyManager(struct WoodenCrateManager *manager)
 {
-    if (*m & (1 << i))
-        return TRUE;
-    return FALSE;
-}
+    s32 i;
 
-u32 WoodenCrate_DestroyManager(u8 *p)
-{
-    s32 i = 0;
-    u32 *m = (u32 *)(p + 0xA3C);
-    for (; i < 12; i++) {
-        if (Tst(m, i)) {
-            u32 o = i * 0xD8 + 0x1C;
-            u8 *e;
-            e = p + o;
-            Sprite_Remove(e);
-            e += 0x60;
-            Collider_Remove(e);
+    for (i = 0; i < 12; i++) {
+        if (WoodenCrateManager_IsSlotUsed(manager, i)) {
+            Sprite_Remove(&manager->slots[i]);
+            Collider_Remove(&manager->slots[i].collider);
         }
     }
-    return gWoodenCrateManager = 0;
+    gWoodenCrateManager = 0;
+    return 0;
 }

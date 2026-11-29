@@ -1,61 +1,26 @@
+#include "monsters/sword/sword_task.h"
 #include "global.h"
-struct PhaseParent {
-    u8 unknown0[0xD80];
-    u32 flags;
-};
-struct PhaseActor {
-    u8 unknown0[6];
-    u8 angle;
-    u8 unknown7[0x15];
-    s16 position[3];
-    u8 unknown22[0x30];
-    u16 field52;
-    u8 unknown54[0x52];
-    u16 fieldA6;
-    u8 unknownA8[0x58];
-    s16 velocity[3];
-    u8 unknown106[0x2E];
-    s16 destination[3];
-    u8 unknown13A[2];
-    s16 start[3];
-    u8 unknown142[2];
-    s16 delta[3];
-    u8 unknown14A[0x16];
-    struct PhaseParent *parent;
-    u8 unknown164[0x14];
-    void (*update178)(void);
-};
-void Sword_UpdateThrustRetraction(void);
-void ActorPhase_DampMovement(struct PhaseActor *p)
+#include "scene/actor/scene_actor_init_actor.h"
+void Sword_UpdateThrustRetraction(struct SwordComponent *);
+void ActorPhase_DampMovement(struct SwordComponent *p)
 {
-    struct PhaseParent *parent = p->parent;
-    p->angle += 20;
-    p->position[0] += p->velocity[0];
-    p->position[2] += p->velocity[2];
-    if (!(parent->flags & 7)) {
-        s32 value, half;
-        if (p->velocity[0] == 0 && p->velocity[2] == 0) {
-            p->fieldA6 = 16;
-            p->field52 = 16;
-            p->destination[0] = p->position[0];
-            p->destination[1] = p->position[1];
-            p->destination[2] = p->position[2];
-            p->delta[0] = p->destination[0] - p->start[0];
-            p->delta[1] = p->destination[1] - p->start[1];
-            p->delta[2] = p->destination[2] - p->start[2];
-            p->update178 = Sword_UpdateThrustRetraction;
+    struct SwordTask *parent = p->parent;
+    p->sprite.attribute += 20;
+    p->sprite.position.x += p->velocityX;
+    p->sprite.position.z += p->velocityZ;
+    if (!(parent->ticks & 7)) {
+        if (p->velocityX == 0 && p->velocityZ == 0) {
+            p->body.contactFlags = 16;
+            p->attack.contactFlags = 16;
+            p->destination.x = p->sprite.position.x;
+            p->destination.y = p->sprite.position.y;
+            p->destination.z = p->sprite.position.z;
+            p->delta.x = p->destination.x - p->origin.x;
+            p->delta.y = p->destination.y - p->origin.y;
+            p->delta.z = p->destination.z - p->origin.z;
+            p->thrustUpdate = Sword_UpdateThrustRetraction;
         }
-        value = p->velocity[0];
-        if (value >= 0)
-            half = value >> 1;
-        else
-            half = -(-value >> 1);
-        p->velocity[0] = half;
-        value = p->velocity[2];
-        if (value >= 0)
-            half = value >> 1;
-        else
-            half = -(-value >> 1);
-        p->velocity[2] = half;
+        p->velocityX = MonsterInit_Half(p->velocityX);
+        p->velocityZ = MonsterInit_Half(p->velocityZ);
     }
 }

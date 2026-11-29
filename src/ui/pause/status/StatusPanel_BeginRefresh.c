@@ -1,29 +1,24 @@
-// Tentative StatusPanel family and semantic names; based on static consumers.
-#define gStatusPanel gFieldHud
 #include "global.h"
 #include "engine/ram.h"
-struct PanelRefresh {
-    u32 unknown[2];
-    u32 flags;
-};
-struct StatusPanel {
-    u8 unknown[0xA9C];
-    struct PanelRefresh refresh;
-};
+#include "ui/pause/scene_hud_display.h"
+
 void SelectionPanel_ClearTileColumns(void);
-void SceneHud_ApplySecondarySelection(struct StatusPanel *);
-void PauseMenu_ApplySelectedEquipment(struct StatusPanel *);
-void SceneHud_RefreshWidgetVisibility(struct StatusPanel *);
+void SceneHud_ApplySecondarySelection(struct SceneHudState *);
+void PauseMenu_ApplySelectedEquipment(struct SceneHudState *);
+void SceneHud_RefreshWidgetVisibility(struct SceneHudState *);
 void Hud_OnUnpausedRefresh(void);
-void Hud_SetUpdateCallback(struct StatusPanel *, void (*)(void));
+void Hud_SetUpdateCallback(struct SceneHudState *, void (*)(void));
+
 void StatusPanel_BeginRefresh(void)
 {
-    struct StatusPanel *p = gFieldHud;
+    struct SceneHudState *p = gFieldHud;
+
     if (p) {
-        struct PanelRefresh *refresh;
+        struct SceneHudControlAnimation *box;
+
         SelectionPanel_ClearTileColumns();
-        refresh = &p->refresh;
-        refresh->flags |= 1;
+        box = &p->controlAnimation;
+        box->flags |= 1;
         SceneHud_ApplySecondarySelection(p);
         PauseMenu_ApplySelectedEquipment(p);
         SceneHud_RefreshWidgetVisibility(p);

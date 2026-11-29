@@ -5,9 +5,7 @@ void WirelessController_PollPeerRosterSend(WirelessController *p)
 {
     int changed = 0;
     if (p->niFlags & 2) {
-        struct RfuSlotStatusNI **slots = gRfuSlotStatusNI;
-        int slot = p->sendSlot;
-        struct NIComm *s = &slots[slot]->send;
+        struct NIComm *s = &gRfuSlotStatusNI[p->sendSlot]->send;
         if (s->state == SLOT_STATE_SEND_SUCCESS) {
             changed = s->bmSlotOrg ^ s->bmSlot;
             rfu_clearSlot(TYPE_NI_SEND, p->sendSlot);

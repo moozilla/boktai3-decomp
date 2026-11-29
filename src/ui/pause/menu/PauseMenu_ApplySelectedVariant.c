@@ -1,15 +1,10 @@
 #include "global.h"
-struct P {
-    u8 f0[0xA40];
-    u8 *o;
-};
-void Player_SetWeaponMode(u8 *, s32);
-void PauseMenu_ApplySelectedVariant(struct P *p)
+#include "ui/pause/scene_hud_display.h"
+#include "player/player.h"
+
+void Player_SetWeaponMode(struct Player *, s32);
+
+void PauseMenu_ApplySelectedVariant(struct SceneHudState *p)
 {
-    u8 *o = p->o;
-    s8 i = *((s8 *)p + 0xF4A);
-    s8 *q = (s8 *)p;
-    q += i * 4;
-    q += 0xF51;
-    Player_SetWeaponMode(o, *q);
+    Player_SetWeaponMode(p->actionOwner, p->tertiaryOptions[p->tertiarySelection].icon);
 }

@@ -1,0 +1,650 @@
+path	function	verdict_before	verdict_after	compiles	what_stays_and_why
+src/bosses/ratatosk/Ratatosk_FindPointNearestPlayer.c	Ratatosk_FindPointNearestPlayer	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_FindPointNearestReference.c	Ratatosk_FindPointNearestReference	contrived	natural	1	
+src/bosses/ratatosk/sub_081F2F90.c	sub_081F2F90	contrived	natural	1	
+src/bosses/ratatosk/sub_081F2F90.c	sub_081F2FBC	contrived	natural	1	
+src/bosses/ratatosk/sub_081F2F90.c	sub_081F2FE8	contrived	natural	1	
+src/bosses/ratatosk/sub_081F2F90.c	sub_081F3018	contrived	natural	3	
+src/bosses/ratatosk/Ratatosk_FindActiveTargetNearestPlayer.c	Ratatosk_FindActiveTargetNearestPlayer	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_FindActiveTargetNearestReference.c	Ratatosk_FindActiveTargetNearestReference	contrived	natural	1	
+src/bosses/ratatosk/sub_081F336C.c	sub_081F336C	contrived	natural	1	
+src/bosses/ratatosk/sub_081F339C.c	sub_081F339C	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_UpdatePointDistancesToPlayer.c	Ratatosk_UpdatePointDistancesToPlayer	contrived	natural	2	
+src/bosses/ratatosk/Ratatosk_FindNearestPointExcept.c	Ratatosk_FindNearestPointExcept	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_FindPointNearestReferenceExcept.c	Ratatosk_FindPointNearestReferenceExcept	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_GetSelectedPointIndex.c	Ratatosk_GetSelectedPointIndex	minor	natural	1	
+src/bosses/ratatosk/Ratatosk_GetSelectedTargetIndex.c	Ratatosk_GetSelectedTargetIndex	minor	natural	1	
+src/bosses/ratatosk/Ratatosk_IsPositionOutsideArena.c	Ratatosk_IsPositionOutsideArena	minor	natural	1	
+src/bosses/ratatosk/ActorProximity_UpdateSquaredDistances.c	ActorProximity_UpdateSquaredDistances	contrived	contrived	28	unchanged: loop.c needs a hand-walked distance pointer beside the position giv and a countdown; indexed loop differs in counter/giv init order
+src/bosses/ratatosk/SceneDistance_UpdateLinkedDistances.c	SceneDistance_UpdateLinkedDistances	contrived	natural	3	
+src/bosses/ratatosk/SceneDistance_UpdateLinkedTargetDistances.c	SceneDistance_UpdateLinkedTargetDistances	contrived	natural	2	
+src/bosses/ratatosk/Ratatosk_GetRandomMovementPoint.c	Ratatosk_GetRandomMovementPoint	contrived	natural	4	
+src/bosses/ratatosk/sub_081F348C.c	sub_081F348C	minor	minor	7	copy goes through a one-line position copy helper: a direct struct assignment swaps the address add operands
+src/bosses/ratatosk/Ratatosk_UpdateDirectionalAnimation.c	Ratatosk_UpdateDirectionalAnimation	minor	minor	6	second actor alias and mask-parameter flag accessor stay: allocation needs the copy in r6 and the mask is loaded before the field
+src/bosses/ratatosk/PaletteEffect_RefreshPalette.c	PaletteEffect_RefreshPalette	contrived	natural	11	
+src/bosses/ratatosk/Ratatosk_GetPlayerOffsetFarthestFromSelf.c	Ratatosk_GetPlayerOffsetFarthestFromSelf	minor	natural	1	
+src/bosses/ratatosk/Ratatosk_GetPlayerOffsetNearestSelf.c	Ratatosk_GetPlayerOffsetNearestSelf	minor	natural	1	
+src/bosses/ratatosk/ActorResource_GetFixedId.c	ActorResource_GetFixedId	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_GetDefaultPaletteIndex.c	Ratatosk_GetDefaultPaletteIndex	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_OscillateScale.c	Ratatosk_OscillateScale	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_FindPointFarthestFromPosition.c	Ratatosk_FindPointFarthestFromPosition	natural	natural	0	
+src/bosses/ratatosk/sub_081F33CC.c	sub_081F33CC	natural	natural	0	
+src/bosses/ratatosk/SceneDistance_ClearLinkedEntry.c	SceneDistance_ClearLinkedEntry	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_GetPosition.c	Ratatosk_GetPosition	natural	natural	0	
+src/bosses/ratatosk/SceneActorAnimation_UpdateSwoopMotion.c	SceneActorAnimation_UpdateSwoopMotion	minor	minor	4	second actor alias (allocation) and mask-parameter flag accessor stay
+src/bosses/ratatosk/SceneActorAnimation_UpdateSwoopApproach.c	SceneActorAnimation_UpdateSwoopApproach	contrived	contrived	17	second actor alias, body pointer, two flag accessors stay: register allocation and mask-before-field order
+src/bosses/ratatosk/SceneActorAnimation_UpdateDiveApproach.c	SceneActorAnimation_UpdateDiveApproach	contrived	minor	14	second actor alias, body pointer and flag accessors stay: allocation and mask-before-field order
+src/bosses/ratatosk/ActorMotion_UpdateTimedPaletteAnimation.c	ActorMotion_UpdateTimedPaletteAnimation	contrived	contrived	17	goto into the flag block and zero-argument palette helper stay: ROM keeps the zero in r8 and the draft without goto lays the tail out differently
+src/bosses/ratatosk/Ratatosk_UpdateTimedAttack.c	Ratatosk_UpdateTimedAttack	minor	minor	1	one mask-parameter flag accessor stays: mask is loaded before the field
+src/bosses/ratatosk/Ratatosk_UpdateFadeIn.c	Ratatosk_UpdateFadeIn	minor	minor	6	two mask-parameter flag accessors stay (mask loaded before field)
+src/bosses/ratatosk/Ratatosk_UpdateSunOrbSummon.c	Ratatosk_UpdateSunOrbSummon	contrived	minor	3	second actor alias stays (allocation); one position pointer cast
+src/bosses/ratatosk/Ratatosk_UpdateRadialSummonAttack.c	Ratatosk_UpdateRadialSummonAttack	contrived	contrived	7	clamp helpers returning their pointer, ReadPositionZ, word-copy helper and the particle random macro stay: plain forms change spawn-pointer allocation
+src/bosses/ratatosk/Ratatosk_UpdateDefeatSequence.c	Ratatosk_UpdateDefeatSequence	contrived	minor	12	add-flags helper plus value temp stays: mask loaded before the field and the result register reused; raw save-counter offsets; spawnAt pointer
+src/bosses/ratatosk/Ratatosk_UpdateProjectileVolley.c	Ratatosk_UpdateProjectileVolley	contrived	contrived	10	angleStep parked constant, actor alias, anchor pointer temp stay: removing them changes angle register allocation
+src/bosses/ratatosk/Ratatosk_UpdateHomingShot.c	Ratatosk_UpdateHomingShot	minor	minor	2	actor alias stays (allocation)
+src/bosses/ratatosk/Ratatosk_UpdateKnockbackRecovery.c	Ratatosk_UpdateKnockbackRecovery	contrived	contrived	27	actor alias, hand-split u16 scale updates, sign-symmetric conversions and RATATOSK_SET_FACING macro stay: plain forms change allocation
+src/bosses/ratatosk/Ratatosk_UpdateOrbitingParticlePose.c	Ratatosk_UpdateOrbitingParticlePose	contrived	minor	8	one mask-parameter flag accessor stays
+src/bosses/ratatosk/Ratatosk_UpdateLongTimedPose.c	Ratatosk_UpdateLongTimedPose	minor	natural	2	
+src/bosses/ratatosk/Ratatosk_UpdateTimedPose.c	Ratatosk_UpdateTimedPose	minor	minor	2	actor alias stays: ROM keeps a second copy
+src/bosses/ratatosk/Ratatosk_UpdateTimedPoseVariant.c	Ratatosk_UpdateTimedPoseVariant	minor	minor	2	actor alias stays: ROM keeps a second copy
+src/bosses/ratatosk/SceneActor_BeginTimedAnimation.c	SceneActor_BeginTimedAnimation	minor	minor	6	actor alias and one flag accessor stay
+src/bosses/ratatosk/Ratatosk_UpdateReactionAnimation.c	Ratatosk_UpdateReactionAnimation	contrived	contrived	2	goto into the else arm and actor alias stay
+src/bosses/ratatosk/SceneActor_UpdateAnimation33Timer.c	SceneActor_UpdateAnimation33Timer	minor	natural	1	
+src/bosses/ratatosk/SceneActor_UpdateAnimation7Timer.c	SceneActor_UpdateAnimation7Timer	minor	natural	1	
+src/bosses/ratatosk/SceneActor_BeginConditionalAnimation8.c	SceneActor_BeginConditionalAnimation8	minor	minor	1	palette blend helper keeps a local 32 temp
+src/bosses/ratatosk/SceneActor_UpdateAnimation0Timer.c	SceneActor_UpdateAnimation0Timer	contrived	minor	12	actor alias and flag accessors stay
+src/bosses/ratatosk/SceneActors_UpdateSpawnShake.c	SceneActors_UpdateSpawnShake	contrived	minor	24	one mask-parameter flag accessor stays
+src/bosses/ratatosk/SceneActors_UpdateTimedAnimationReset.c	SceneActors_UpdateTimedAnimationReset	minor	natural	1	
+src/bosses/ratatosk/SceneActor_UpdateAnimationDTimer.c	SceneActor_UpdateAnimationDTimer	minor	natural	1	
+src/bosses/ratatosk/SceneActors_UpdateOrbitingParticleAnimation.c	SceneActors_UpdateOrbitingParticleAnimation	contrived	natural	3	
+src/bosses/ratatosk/Ratatosk_UpdateDecayingShake.c	Ratatosk_UpdateDecayingShake	contrived	minor	33	flag accessors stay
+src/bosses/ratatosk/SceneActor_UpdateAnimation15Cycle.c	SceneActor_UpdateAnimation15Cycle	contrived	natural	2	
+src/bosses/ratatosk/Ratatosk_UpdateEightDirectionAnimation.c	Ratatosk_UpdateEightDirectionAnimation	contrived	minor	5	actor alias and flag accessors stay
+src/bosses/ratatosk/Ratatosk_BeginDirectionalReaction.c	Ratatosk_BeginDirectionalReaction	contrived	minor	7	actor alias, facing macro and one flag accessor stay: mask loaded before the field
+src/bosses/ratatosk/Ratatosk_UpdateDirectionalRecovery.c	Ratatosk_UpdateDirectionalRecovery	contrived	minor	8	one flag accessor stays
+src/bosses/ratatosk/SceneActors_UpdateTimedDirectionalAnimation.c	SceneActors_UpdateTimedDirectionalAnimation	contrived	natural	1	
+src/bosses/ratatosk/sub_081F62A8.c	sub_081F62A8	contrived	contrived	9	actor alias and local facing wrapper stay: they set the register allocation
+src/bosses/ratatosk/SceneActors_FireTrackingProjectileSpread.c	SceneActors_FireTrackingProjectileSpread	contrived	minor	9	angle step stays in a u16, target pointer used twice
+src/bosses/ratatosk/Ratatosk_InitRequestedState.c	Ratatosk_InitRequestedState	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_FireTrackingShot.c	Ratatosk_FireTrackingShot	contrived	contrived	5	unchanged: s8 parked 5 and actor alias are needed for the ROM's second actor register
+src/bosses/ratatosk/SceneActor_UpdateState29Command.c	SceneActor_UpdateState29Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState2Command.c	SceneActor_UpdateState2Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState3Command.c	SceneActor_UpdateState3Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState18Command.c	SceneActor_UpdateState18Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState15Command.c	SceneActor_UpdateState15Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState21Command.c	SceneActor_UpdateState21Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState26Command.c	SceneActor_UpdateState26Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState27Command.c	SceneActor_UpdateState27Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState22Command.c	SceneActor_UpdateState22Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState28Command.c	SceneActor_UpdateState28Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState32Command.c	SceneActor_UpdateState32Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState33Command.c	SceneActor_UpdateState33Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState34Command.c	SceneActor_UpdateState34Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState28AndReturnCommand.c	SceneActor_UpdateState28AndReturnCommand	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState13Then29Command.c	SceneActor_UpdateState13Then29Command	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState14AndReturnCommand.c	SceneActor_UpdateState14AndReturnCommand	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState30AndRestartCommand.c	SceneActor_UpdateState30AndRestartCommand	natural	natural	0	
+src/bosses/ratatosk/SceneActor_UpdateState31AndRestartCommand.c	SceneActor_UpdateState31AndRestartCommand	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_UpdateTriggerState35.c	Ratatosk_UpdateTriggerState35	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_UpdateTriggerState36.c	Ratatosk_UpdateTriggerState36	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_RunStateCallback.c	Ratatosk_RunStateCallback	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_BeginInterruptState.c	Ratatosk_BeginInterruptState	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_UpdatePointEffectAnimation.c	Ratatosk_UpdatePointEffectAnimation	minor	minor	4	one mask-parameter flag accessor stays: mask loaded before the field
+src/bosses/ratatosk/Ratatosk_UpdateShrinkingAnimation.c	Ratatosk_UpdateShrinkingAnimation	minor	minor	4	two mask-parameter flag accessors and a local animation view stay: mask loaded before the field
+src/bosses/ratatosk/SceneActor_UpdateState1Command.c	SceneActor_UpdateState1Command	contrived	natural	3	== TRUE kept: the compiler compares the entry result with 1
+src/bosses/ratatosk/SceneActor_UpdateState24AndConditionalReturnCommand.c	SceneActor_UpdateState24AndConditionalReturnCommand	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_UpdateScriptedState.c	Ratatosk_UpdateScriptedState	natural	natural	0	
+src/bosses/ratatosk/AnimationActor_ProcessKeys.c	AnimationActor_ProcessKeys	contrived	minor	7	second actor alias stays: ROM keeps a second copy of the pointer; index-first pointer add
+src/bosses/ratatosk/PreviewActor_UpdateHeading.c	PreviewActor_UpdateHeading	contrived	minor	4	second actor alias stays: ROM keeps a second copy of the pointer
+src/bosses/ratatosk/Ratatosk_ProcessDefeatState.c	Ratatosk_ProcessDefeatState	minor	minor	2	mask-parameter flag accessors stay: mask loaded before the field
+src/bosses/ratatosk/SceneActor_UpdateDirectionalTrigger.c	SceneActor_UpdateDirectionalTrigger	contrived	minor	8	second actor alias stays: ROM keeps a second copy of the pointer
+src/bosses/ratatosk/Ratatosk_UpdateDirectionalTrigger.c	Ratatosk_UpdateDirectionalTrigger	contrived	minor	6	second actor alias stays: ROM keeps a second copy of the pointer
+src/bosses/ratatosk/Ratatosk_ApplyQueuedDamage.c	Ratatosk_ApplyQueuedDamage	contrived	contrived	30	unchanged apart from the cast and some alias uses: second actor alias, inline defeat reaction with a changed local (ROM sets 1 before loading the callback), spark loop needs hand-hoisted pointers/masks (plain for loop differs in ~100 insns)
+src/bosses/ratatosk/Ratatosk_PlayAttachmentEffect.c	Ratatosk_PlayAttachmentEffect	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_DispatchSceneCommands.c	Ratatosk_DispatchSceneCommands	contrived	minor	14	second actor alias, a dispatch-state local (one load per iteration), the do-while over the count and a value local for blend step 32: all needed for the ROM's registers and loop entry
+src/bosses/ratatosk/Ratatosk_UpdateCloneAttack.c	Ratatosk_UpdateCloneAttack	contrived	minor	18	second actor alias; NextRandom/RandomModulo helpers and base-then-add x/z locals stay (a plain 1060 + Mod() adds in a different order)
+src/bosses/ratatosk/AnimationActor_UpdateProjectileSequence.c	AnimationActor_UpdateProjectileSequence	contrived	minor	12	second actor alias and a sequence pointer stay (removing the pointer changes registers); goto into case 1
+src/bosses/ratatosk/Ratatosk_UpdatePlayerOrbitAttack.c	Ratatosk_UpdatePlayerOrbitAttack	contrived	minor	35	second actor alias, config inside a scratch struct with the clear word, trunc12/clear/flag helpers stay (plain division, CpuFill32 and a bare mask test all differ); vector-add helper keeps its symbol name
+src/bosses/ratatosk/Ratatosk_UpdateArenaCheckedSequence.c	Ratatosk_UpdateArenaCheckedSequence	contrived	minor	3	second actor alias stays
+src/bosses/ratatosk/Ratatosk_UpdateSunOrbPlacement.c	Ratatosk_UpdateSunOrbPlacement	contrived	minor	10	second actor alias; random sample stays hand-expanded (RANDOM_NEXT forms add one instruction); slot block
+src/bosses/ratatosk/AnimationActor_UpdateRepeatedAttack.c	AnimationActor_UpdateRepeatedAttack	contrived	minor	2	second actor alias stays
+src/bosses/ratatosk/SceneSong_EnterAndWait.c	SceneSong_EnterAndWait	contrived	minor	5	second actor alias stays
+src/bosses/ratatosk/Ratatosk_UpdateSunOrbRelocation.c	Ratatosk_UpdateSunOrbRelocation	contrived	minor	8	second actor alias stays; ContactPosition/OrbitEffectPosition casts at the sun orb calls (two position types for one layout)
+src/bosses/ratatosk/Ratatosk_UpdateRetreatSequence.c	Ratatosk_UpdateRetreatSequence	contrived	minor	6	actor alias and two unrolled-axis search loops with v/self pointers stay (direct struct access differs)
+src/bosses/ratatosk/Ratatosk_UpdateRepeatedRetreat.c	Ratatosk_UpdateRepeatedRetreat	contrived	minor	2	as Ratatosk_UpdateRetreatSequence: actor alias and v/self pointers in the two search loops
+src/bosses/ratatosk/Ratatosk_UpdateWaitTimer.c	Ratatosk_UpdateWaitTimer	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_UpdateTimedState16.c	Ratatosk_UpdateTimedState16	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_UpdateRestartState17.c	Ratatosk_UpdateRestartState17	natural	natural	0	
+src/bosses/ratatosk/SceneEffect_EnterAndRestart.c	SceneEffect_EnterAndRestart	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_UpdateAttackSelection.c	Ratatosk_UpdateAttackSelection	contrived	contrived	22	second actor alias, flag accessor, snapshot/snapshotWithState pair with a savedState pointer and a table-address randomByte stay: each plain form changes register allocation
+src/bosses/ratatosk/Ratatosk_UpdateInactiveState.c	Ratatosk_UpdateInactiveState	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_UpdateInactiveMode.c	Ratatosk_UpdateInactiveMode	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_UpdateScriptedMode.c	Ratatosk_UpdateScriptedMode	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_UpdateBehavior.c	Ratatosk_UpdateBehavior	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_UpdateCombatMode.c	Ratatosk_UpdateCombatMode	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_OnDamageCollision.c	Ratatosk_OnDamageCollision	contrived	minor	7	second actor alias, motion and contactFlags locals stay (ROM load order); flag accessors keep the mask loaded first
+src/bosses/ratatosk/Ratatosk_InitBodyCollider.c	Ratatosk_InitBodyCollider	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_InitOuterCollider.c	Ratatosk_InitOuterCollider	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_InitHurtCollider.c	Ratatosk_InitHurtCollider	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_InitWideBodyCollider.c	Ratatosk_InitWideBodyCollider	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_InitFrontCollider.c	Ratatosk_InitFrontCollider	contrived	natural	1	polar/scale helpers and the vector-add block stay
+src/bosses/ratatosk/Ratatosk_OnFrontCollision.c	Ratatosk_OnFrontCollision	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_OnBodyCollision.c	Ratatosk_OnBodyCollision	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_OnOuterCollision.c	Ratatosk_OnOuterCollision	natural	natural	0	
+src/bosses/ratatosk/PreviewActor_ReplaceProjectileTowardPlayer.c	PreviewActor_ReplaceProjectileTowardPlayer	contrived	minor	3	originPtr/targetPtr stay; (s16) casts on the u16 range[] used as damage parameters
+src/bosses/ratatosk/Ratatosk_ApplyDamageReaction.c	Ratatosk_ApplyDamageReaction	contrived	minor	6	body pointer local and one mask-parameter flag accessor stay (register allocation / mask load order)
+src/bosses/ratatosk/Ratatosk_UpdateSunOrbPlayerTransfer.c	Ratatosk_UpdateSunOrbPlayerTransfer	contrived	natural	4	playerFlags accessor kept (a bare mask test differs)
+src/bosses/ratatosk/Ratatosk_UpdateAnimatedPosition.c	Ratatosk_UpdateAnimatedPosition	contrived	minor	1	second actor alias and body pointer stay
+src/bosses/ratatosk/Ratatosk_RemoveAnimation.c	Ratatosk_RemoveAnimation	contrived	natural	1	
+src/bosses/ratatosk/SceneResource_InitializeHiddenSprite.c	SceneResource_InitializeHiddenSprite	minor	minor	0	local view of the sprite flags; falls off the end of a u32 function as the ROM does
+src/bosses/ratatosk/Ratatosk_UpdateCollidersAndPalette.c	Ratatosk_UpdateCollidersAndPalette	contrived	minor	35	actor alias, flag accessors with mask arguments, polar/scale helpers and the front-collider vector add stay (plain operators change mask load order/registers)
+src/bosses/ratatosk/RatatoskParticle_Remove.c	RatatoskParticle_Remove	contrived	natural	2	
+src/bosses/ratatosk/RatatoskParticle_Destroy.c	RatatoskParticle_Destroy	contrived	natural	2	
+src/bosses/ratatosk/RatatoskParticle_Init.c	RatatoskParticle_Init	contrived	natural	2	
+src/bosses/ratatosk/Ratatosk_CreateParticlePool.c	Ratatosk_CreateParticlePool	contrived	natural	2	falls off the end when the task is not created
+src/bosses/ratatosk/Ratatosk_FindFreeParticle.c	Ratatosk_FindFreeParticle	contrived	natural	2	
+src/bosses/ratatosk/Ratatosk_SetParticleUpdateCallback.c	Ratatosk_SetParticleUpdateCallback	contrived	natural	3	
+src/bosses/ratatosk/Ratatosk_ConfigureParticle.c	Ratatosk_ConfigureParticle	contrived	natural	3	
+src/bosses/ratatosk/SlotMotion_Initialize.c	SlotMotion_Initialize	contrived	natural	3	
+src/bosses/ratatosk/sub_081FB7D8.c	sub_081FB7D8	contrived	minor	3	Sub256 helper stays (v - (x - 256) reassociates)
+src/bosses/ratatosk/sub_081FB80C.c	sub_081FB80C	contrived	minor	3	bit local stays: mask loaded before the field
+src/bosses/ratatosk/OverlaySlot_Initialize.c	OverlaySlot_Initialize	contrived	minor	3	clear helper stays (CpuFill32 stores the clear word later)
+src/bosses/ratatosk/sub_081FB808.c	sub_081FB808	natural	natural	0	
+src/bosses/ratatosk/sub_081FB828.c	sub_081FB828	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_UpdateParticlePool.c	Ratatosk_UpdateParticlePool	contrived	minor	18	Scale/ClearFlags helpers, two velocity-component pointers and a position pointer stay (register allocation)
+src/bosses/ratatosk/SceneParticles_SpawnAtPosition.c	SceneParticles_SpawnAtPosition	contrived	minor	8	velocity pointer with zero/zero2 locals stays (plain member stores differ)
+src/bosses/ratatosk/Ratatosk_UpdateParticleFallAndWander.c	Ratatosk_UpdateParticleFallAndWander	contrived	minor	5	one local stays for the motion flag: mask loaded before the field
+src/bosses/ratatosk/Ratatosk_OnAnimatedParticleUpdate.c	Ratatosk_OnAnimatedParticleUpdate	natural	natural	0	
+src/bosses/ratatosk/OverlaySlot_InitializeExtended.c	OverlaySlot_InitializeExtended	natural	natural	0	clear helper
+src/bosses/ratatosk/Ratatosk_ReleaseAnimatedParticle.c	Ratatosk_ReleaseAnimatedParticle	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_UpdateAnimatedParticlePool.c	Ratatosk_UpdateAnimatedParticlePool	contrived	minor	2	Scale/ClearFlags helpers, position pointers and two-step negate stay (register allocation)
+src/bosses/ratatosk/Ratatosk_OnAnimatedParticlePoolDestroy.c	Ratatosk_OnAnimatedParticlePoolDestroy	contrived	natural	2	
+src/bosses/ratatosk/Ratatosk_InitAnimatedParticlePool.c	Ratatosk_InitAnimatedParticlePool	contrived	natural	2	
+src/bosses/ratatosk/Ratatosk_CreateAnimatedParticlePool.c	Ratatosk_CreateAnimatedParticlePool	contrived	natural	2	falls off the end when the task is not created
+src/bosses/ratatosk/Ratatosk_FindFreeAnimatedParticle.c	Ratatosk_FindFreeAnimatedParticle	contrived	natural	2	
+src/bosses/ratatosk/Ratatosk_SpawnAnimatedParticle.c	Ratatosk_SpawnAnimatedParticle	minor	minor	7	TODO allocation-only guard, draw/frame locals, velocity pointer: each removal differs
+src/bosses/ratatosk/Ratatosk_SetAnimatedParticleUpdateCallback.c	Ratatosk_SetAnimatedParticleUpdateCallback	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_InitAnimatedParticleParams.c	Ratatosk_InitAnimatedParticleParams	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_ConfigureAnimatedParticle.c	Ratatosk_ConfigureAnimatedParticle	natural	natural	0	
+src/bosses/ratatosk/SceneDistance_UpdateActor.c	SceneDistance_UpdateActor	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_Destroy.c	Ratatosk_Destroy	contrived	natural	1	
+src/bosses/ratatosk/Ratatosk_Create.c	Ratatosk_Create	natural	natural	0	
+src/bosses/ratatosk/Ratatosk_InitializeFromScript.c	Ratatosk_InitializeFromScript	machine-shaped	partial	5	removed one pointer temp; still local struct copies and slot/value default stores. Resume: build/scope/drafts/nb/init_conv.py converts to struct Ratatosk but is 4 bytes off (id spilled instead of kept in sb)
+src/bosses/ratatosk/Ratatosk_UpdateFlagWaitState18.c	Ratatosk_UpdateFlagWaitState18	natural	natural	0	minor: StateActor cast for p->interval, SceneActorState helpers
+src/bosses/ratatosk/Ratatosk_InitializeFromScript.c	Ratatosk_InitializeFromScript	machine-shaped	partial	28	uses struct Ratatosk; kept: second actor copy (self, ROM keeps it in sl), slot/value default stores (plain stores move the shared strh), handler/target inlines, held palette source and random index (plain forms change allocation)
+src/bosses/sabata/impact.c	CollisionReaction_RecordImpact	natural	natural	5	minor: distance/reward temporaries and mask accessor are needed
+src/bosses/sabata/impact.c	SabataImpact_CopyContact	machine-shaped	partial	12	kept boss alias, rewardMask/attributes temporaries, mask accessor and one-local (plain forms change allocation)
+src/bosses/sabata/impact.c	SabataImpact_InitCollider	machine-shaped	natural	2	
+src/bosses/sabata/impact.c	SabataImpact_TestForwardPoint	machine-shaped	partial	8	kept point/origin pointers and speed local; whole-function rewrite changes the point register
+src/bosses/sabata/impact.c	SabataImpact_FindNearbyPoint	machine-shaped	partial	12	kept body/center/components pointers, mask and speed locals (ROM keeps each in a register)
+src/bosses/sabata/impact.c	SabataImpact_NoOp	natural	natural	0	
+src/bosses/sabata/impact.c	SabataImpact_InitAttackCollider	natural	natural	0	
+src/bosses/sabata/impact.c	SabataImpact_InitBodyCollider	natural	natural	0	
+src/bosses/sabata/impact.c	ActorExtension_ResetState	natural	natural	0	
+src/bosses/sabata/impact.c	ActorResource_IsBelowSelectedLimit	natural	natural	0	
+src/bosses/sabata/impact.c	SceneActors_GetEffectiveTimeStep	natural	natural	0	
+src/bosses/sabata/impact.c	ActorResource_ClampDecrease	natural	natural	0	minor: result assigned in two steps (one-expression form differs)
+src/bosses/sabata/position_search.c	ActorVariation_SelectRandomPair	machine-shaped	machine-shaped	3	raw table address and index temporaries stay: RANDOM_NEXT forms do not match
+src/bosses/sabata/position_search.c	ActorMovement_FindQuarterTurnPoint	machine-shaped	partial	8	kept coordinates/center pointers, mask and speed locals
+src/bosses/sabata/position_target.c	ActorMovement_CanReachTarget	machine-shaped	partial	5	kept view/position pointer pair
+src/bosses/sabata/position_target.c	SabataPosition_SaveSelectedPoint	natural	natural	0	minor: result and source temporaries needed
+src/bosses/sabata/position_effects.c	SceneActors_RemoveConvergingParticles	machine-shaped	natural	2	
+src/bosses/sabata/position_effects.c	SceneActors_UpdateConvergingParticles	machine-shaped	partial	6	draw alias declaration remains where the particle copy is needed
+src/bosses/sabata/position_effects.c	SceneActors_SpawnConvergingParticle	machine-shaped	partial	8	kept draw alias for position copy (ROM keeps a second pointer)
+src/bosses/sabata/position_effects.c	SabataPosition_BeginReaction	machine-shaped	partial	10	kept state/request temporaries, pointer and zero locals (constant load order)
+src/bosses/sabata/position_effects.c	SceneActors_InitConvergingParticles	natural	natural	0	
+src/bosses/sabata/position_effects.c	SabataPosition_SetOffsetPoint	natural	natural	0	
+src/bosses/sabata/position_effects.c	SabataPosition_TestPath	natural	natural	0	
+src/bosses/sabata/position_search.c	ActorProperty_GetConstant34	natural	natural	0	
+src/bosses/sabata/SceneActors_GetDefaultRadius.c	SceneActors_GetDefaultRadius	natural	natural	0	
+src/bosses/sabata/position_effects.c	SceneActors_EmitRandomBursts	natural	natural	0	minor: random table viewed through a union local
+src/bosses/sabata/SabataPosition_FindTrackedPointInBounds.c	SabataPosition_FindTrackedPointInBounds	machine-shaped	machine-shaped	6	kept offset/address arithmetic, out-parameter inline and inside flag: plain indexed loop changes the induction variable
+src/bosses/sabata/sub_0817A918.c	sub_0817A918	contrived	partial	4	kept self alias and vector helpers
+src/bosses/sabata/Sabata_SpawnDestructionParticles.c	Sabata_SpawnDestructionParticles	contrived	natural	8	
+src/bosses/sabata/Sabata_FindNearbyAttackPosition.c	Sabata_FindNearbyAttackPosition	contrived	natural	3	minor: result variable needed
+src/bosses/sabata/Sabata_TestPlayerInAttackArea.c	Sabata_TestPlayerInAttackArea	natural	natural	0	
+src/bosses/sabata/SceneActors_ConsumePendingSignal.c	SceneActors_ConsumePendingSignal	natural	natural	0	minor: byte pointer and result variable needed
+src/bosses/sabata/Sabata_GetAttackActivity.c	Sabata_GetAttackActivity	machine-shaped	machine-shaped	2	goto and local mask stay: structured returns change the branch layout
+src/bosses/sabata/Sabata_ConfigureAttackCollider.c	Sabata_ConfigureAttackCollider	natural	natural	0	minor: local mask needed
+src/bosses/sabata/sub_0817AAB8.c	sub_0817AAB8	natural	natural	0	minor: raw health offset
+src/bosses/sabata/ActorAttachment_PlayEffect.c	ActorAttachment_PlayEffect	natural	natural	0	
+src/bosses/sabata/ActorEffect_SpawnAtAngle.c	ActorEffect_SpawnAtAngle	natural	natural	0	
+src/bosses/sabata/Sabata_CanStartAttack.c	Sabata_CanStartAttack	natural	natural	0	
+src/bosses/sabata/Sabata_TakeReachedTarget.c	Sabata_TakeReachedTarget	natural	natural	0	
+src/bosses/sabata/Sabata_ResetAttackSequence.c	Sabata_ResetAttackSequence	natural	natural	0	
+src/bosses/sabata/SceneActors_SetParticleControlMode.c	SceneActors_SetParticleControlMode	natural	natural	0	
+src/bosses/sabata/Sabata_UpdateSequencePalette.c	Sabata_UpdateSequencePalette	natural	natural	0	
+src/bosses/sabata/Sabata_SpawnBobbingFormation.c	Sabata_SpawnBobbingFormation	contrived	partial	7	kept second actor alias, position pointers, mask local and random helper (plain forms change allocation)
+src/bosses/sabata/sub_0817B2DC.c	sub_0817B2DC	contrived	partial	7	kept do/while command loop, globals/zero/mode temporaries and per-field pointers in case 1
+src/bosses/sabata/sub_0817AEC8.c	sub_0817AEC8	machine-shaped	machine-shaped	4	kept split table address, sine pointer masking and offset pointer: plain table forms change the literal loading
+src/bosses/sabata/ActorEffect_UpdateIdleScript.c	ActorEffect_UpdateIdleScript	machine-shaped	machine-shaped	4	kept actor alias and argument/mask temporaries (evaluation order)
+src/bosses/sabata/combat_commands.c	ActorEffect_StepTurn	machine-shaped	natural	14	minor: animation constant local
+src/bosses/sabata/SceneActors_UpdateTransitionToState14.c	SceneActors_UpdateTransitionToState14	natural	natural	0	minor: state constant local needed
+src/bosses/sabata/SceneActors_UpdateTransitionToState15.c	SceneActors_UpdateTransitionToState15	natural	natural	0	minor: state constant local needed
+src/bosses/sabata/SceneActors_UpdateTransitionToState16.c	SceneActors_UpdateTransitionToState16	natural	natural	0	minor: state constant local needed
+src/bosses/sabata/SceneActors_DispatchSubtypeHandler.c	SceneActors_DispatchSubtypeHandler	natural	natural	0	
+src/bosses/sabata/combat_commands.c	Sabata_BeginCombatPhase	natural	natural	0	
+src/bosses/sabata/combat_commands.c	SabataState_BeginDepletedState	natural	natural	0	minor: single-use state/mask locals and goto-shared state store are needed to match
+src/bosses/sabata/combat_commands.c	SabataState_UpdateDepletedState	natural	natural	0	minor: single-use state/mask locals and goto-shared state store are needed to match
+src/bosses/sabata/combat_commands.c	SabataState_UpdateRandomAnimation	natural	natural	0	minor: single-use state/mask locals and goto-shared state store are needed to match
+src/bosses/sabata/combat_commands.c	SabataState_UpdateSelectedAnimation	natural	natural	0	minor: single-use state/mask locals and goto-shared state store are needed to match
+src/bosses/sabata/combat_commands.c	SabataState_BeginReverseAnimation	natural	natural	0	minor: single-use state/mask locals and goto-shared state store are needed to match
+src/bosses/sabata/combat_commands.c	SabataState_UpdateRestartableAnimation	natural	natural	0	minor: single-use state/mask locals and goto-shared state store are needed to match
+src/bosses/sabata/combat_states.c	Sabata_UpdateTurningAttackChoice	machine-shaped	partial	45	kept actor/input pair and pulse-trigger inline (ROM re-derives the owner pointer)
+src/bosses/sabata/combat_states.c	Sabata_FollowHazardPath	machine-shaped	partial	4	kept path alias, state locals and random inline
+src/bosses/sabata/combat_states.c	Sabata_UpdateTimedAttackChoice	machine-shaped	machine-shaped	3	kept second actor alias and single-use state locals (removal changes allocation)
+src/bosses/sabata/combat_states.c	Sabata_WaitBeforeRestart	machine-shaped	machine-shaped	3	kept second actor alias and single-use state locals (removal changes allocation)
+src/bosses/sabata/combat_states.c	Sabata_WaitForAttackActivity	machine-shaped	machine-shaped	3	kept second actor alias and single-use state locals (removal changes allocation)
+src/bosses/sabata/combat_states.c	Sabata_WaitForPendingAttackEvent	machine-shaped	machine-shaped	3	kept second actor alias and single-use state locals (removal changes allocation)
+src/bosses/sabata/combat_states.c	Sabata_UpdateAttackThreshold	machine-shaped	machine-shaped	3	kept second actor alias and single-use state locals (removal changes allocation)
+src/bosses/sabata/combat_states.c	Sabata_WaitForVariantTrigger	machine-shaped	machine-shaped	3	kept second actor alias and single-use state locals (removal changes allocation)
+src/bosses/sabata/combat_states.c	SabataState_UpdateTrigger	machine-shaped	machine-shaped	3	kept second actor alias and single-use state locals (removal changes allocation)
+src/bosses/sabata/combat_states.c	SceneActorState_UpdateAnimationRequest	natural	natural	0	minor: state constant local
+src/bosses/sabata/combat_states.c	Sabata_ClearCombatEntryTrigger	natural	natural	0	minor: state constant local
+src/bosses/sabata/combat_states.c	SabataState_UpdateConditionalTrigger	natural	natural	0	minor: state constant local
+src/bosses/sabata/sub_0817C318.c	sub_0817C318	natural	natural	0	
+src/bosses/sabata/Sabata_UpdateFlaggedRecovery.c	Sabata_UpdateFlaggedRecovery	natural	natural	0	
+src/bosses/sabata/SceneActorState_WaitForFlagClear.c	SceneActorState_WaitForFlagClear	natural	natural	0	
+src/bosses/sabata/Sabata_RunVariantCallback.c	Sabata_RunVariantCallback	natural	natural	0	
+src/bosses/sabata/Sabata_RunGuardedPhaseCallback.c	Sabata_RunGuardedPhaseCallback	natural	natural	0	
+src/bosses/sabata/Sabata_SelectCombatAction.c	Sabata_SelectCombatAction	machine-shaped	machine-shaped	9	kept address-returning accessors, second actor alias, zero local at the end and random inline: each plain replacement changes the code
+src/bosses/sabata/Sabata_RunPhaseEntryCallback.c	Sabata_RunPhaseEntryCallback	natural	natural	0	
+src/bosses/sabata/Sabata_RunPhaseExitCallback.c	Sabata_RunPhaseExitCallback	natural	natural	0	
+src/bosses/sabata/Sabata_ResetAndRunPhaseCallback.c	Sabata_ResetAndRunPhaseCallback	natural	natural	0	
+src/bosses/sabata/ActorAnimation_UpdateDirectional.c	ActorAnimation_UpdateDirectional	natural	natural	0	
+src/bosses/sabata/attacks.c	ActorEffect_UpdateTimedSequence	natural	natural	0	
+src/bosses/sabata/attacks.c	ActorEffect_InitializeOffset	machine-shaped	partial	3	kept origin setter with its zero local and x/z temporaries
+src/bosses/sabata/attacks.c	Sabata_UpdateKnockbackLanding	machine-shaped	partial	4	kept volume alias, terrain-height inline and velocity zero local
+src/bosses/sabata/attacks.c	Sabata_UpdateRepeatedShot	machine-shaped	machine-shaped	3	kept second actor alias (ROM keeps a copy) and facing helper
+src/bosses/sabata/attacks.c	Sabata_UpdatePursuitSpin	machine-shaped	machine-shaped	3	kept second actor alias (ROM keeps a copy) and facing helper
+src/bosses/sabata/attacks.c	Sabata_UpdateImpactSlide	machine-shaped	machine-shaped	3	kept second actor alias (ROM keeps a copy) and facing helper
+src/bosses/sabata/reactions.c	Sabata_UpdateHitRecoil	machine-shaped	partial	24	kept actor alias and flag mask locals
+src/bosses/sabata/reactions.c	Sabata_UpdateRemovalSequence	machine-shaped	partial	24	kept flag mask local
+src/bosses/sabata/reactions.c	Sabata_UpdateSummonSpinSequence	machine-shaped	partial	24	kept boss alias, mask locals and palette shift local
+src/bosses/sabata/reactions.c	Sabata_UpdateDelayedFinish	machine-shaped	partial	24	kept flag mask locals
+src/bosses/sabata/reactions.c	Sabata_UpdateSongStopTransition	machine-shaped	partial	26	kept flag mask local
+src/bosses/sabata/reactions.c	Sabata_UpdateHitJitter	machine-shaped	machine-shaped	5	single-use mask locals before flag updates are needed (mask loads before the field)
+src/bosses/sabata/reactions.c	Sabata_UpdateLungeApproach	machine-shaped	machine-shaped	5	single-use mask locals before flag updates are needed (mask loads before the field)
+src/bosses/sabata/reactions.c	Sabata_UpdateTimedAnimation	machine-shaped	machine-shaped	5	single-use mask locals before flag updates are needed (mask loads before the field)
+src/bosses/sabata/reactions.c	Sabata_UpdateTimedResponse	machine-shaped	machine-shaped	5	single-use mask locals before flag updates are needed (mask loads before the field)
+src/bosses/sabata/reactions.c	Sabata_UpdateChargePaletteSequence	machine-shaped	machine-shaped	5	single-use mask locals before flag updates are needed (mask loads before the field)
+src/bosses/sabata/sub_0817F330.c	sub_0817F330	machine-shaped	partial	5	kept body pointer and delta/distance pair
+src/bosses/sabata/Sabata_RunUnpausedStateCallback.c	Sabata_RunUnpausedStateCallback	natural	natural	0	
+src/bosses/sabata/Sabata_ApplyPendingDamage.c	Sabata_ApplyPendingDamage	machine-shaped	partial	3	kept base alias and flag/health pointers
+src/bosses/sabata/Sabata_UpdateFrame.c	Sabata_UpdateFrame	machine-shaped	partial	3	kept owner alias, shake products and do/while target loop
+src/bosses/sabata/Sabata_UpdatePresentation.c	Sabata_UpdatePresentation	machine-shaped	partial	13	kept q alias and effect duplicate branches
+src/bosses/sabata/SceneActor_UpdateUnlessPaused.c	SceneActor_UpdateUnlessPaused	machine-shaped	natural	2	
+src/bosses/sabata/SceneActor_DestroyComponents.c	SceneActor_DestroyComponents	machine-shaped	natural	2	
+src/bosses/sabata/sub_0817FDE0.c	sub_0817FDE0	machine-shaped	partial	11	kept actor/boss alias, callback setters, tile-copy loops, facing expression and duplicate summon arms
+src/bosses/sabata/Sabata_InitStateDispatch.c	Sabata_InitStateDispatch	natural	natural	0	minor: local struct with offset field names
+src/bosses/sabata/Sabata_CreateFromScript.c	Sabata_CreateFromScript	natural	natural	0	
+src/bosses/sabata/Sabata_AdvanceStepFromScript.c	Sabata_AdvanceStepFromScript	natural	natural	0	minor: step setter and cleared local
+src/bosses/vanargand/Vanargand_ResetPaletteTransition.c	Vanargand_ResetPaletteTransition	contrived	natural	1	
+src/bosses/vanargand/Vanargand_BlendPaletteBanks.c	Vanargand_BlendPaletteBanks	contrived	natural	1	
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_InitAttackCollider	machine-shaped	natural	1	
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_InitContactCollider	machine-shaped	natural	4	u8 direction local: ROM loads the constant before forming the field address
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_InitRadialAttackColliders	near-natural	natural	3	
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_InterpolateArcNodes	contrived	natural	7	
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_EmitParticles	machine-shaped	partial	8	fill source/destination temporaries and single table load kept: ROM forms &center before the zero store and writes gRandomIndex once
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_UpdateVectors	near-natural	near-natural	3	per-animation helper kept: calling AddVector at the site does not match
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_OnAttackContact	natural	natural	0	
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_ReceiveContact	natural	natural	0	
+src/bosses/vanargand/positioned_effect.c	Vanargand_RunUnusedHook	natural	natural	0	
+src/bosses/vanargand/positioned_effect.c	Debug_TestIsometricProjection	unchanged	unchanged	8	
+src/bosses/vanargand/positioned_effect.c	ScreenPalette_ProjectPosition	natural	natural	0	
+src/bosses/vanargand/positioned_effect.c	ScreenPalette_ProjectPositionAt88	natural	natural	0	
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_SetHalfScaleCoordinates	natural	natural	0	
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_UpdateOscillatingCoordinates	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdatePaletteTransition.c	Vanargand_UpdatePaletteTransition	near-natural	natural	6	source/target locals and the variant temporary kept: removing them changes argument evaluation order
+src/bosses/vanargand/Vanargand_StartActionSequence.c	Vanargand_StartActionSequence	contrived	natural	1	
+src/bosses/vanargand/Vanargand_AdvanceEffectStageOne.c	Vanargand_AdvanceEffectStageOne	contrived	natural	1	
+src/bosses/vanargand/Vanargand_AdvanceEffectStageThree.c	Vanargand_AdvanceEffectStageThree	contrived	natural	1	
+src/bosses/vanargand/Vanargand_OnPartTrigger.c	Vanargand_OnPartTrigger	contrived	natural	1	
+src/bosses/vanargand/ScreenPalette_UpdateTransition.c	ScreenPalette_UpdateTransition	natural	natural	0	
+src/bosses/vanargand/Vanargand_StopActionSequence.c	Vanargand_StopActionSequence	natural	natural	0	
+src/bosses/vanargand/Vanargand_OnPartContact.c	Vanargand_OnPartContact	natural	natural	0	
+src/bosses/vanargand/Camera_BlendOffset.c	Camera_BlendOffset	natural	natural	0	
+src/bosses/vanargand/Vanargand_TestProjectedHorizontalRange.c	Vanargand_TestProjectedHorizontalRange	near-natural	near-natural	6	destination slot pointer kept: ROM forms &boss->destination before &target
+src/bosses/vanargand/Vanargand_GetTargetLateralDistance.c	Vanargand_GetTargetLateralDistance	near-natural	near-natural	3	destination slot pointer and SetVector helper kept: load order and store merging
+src/bosses/vanargand/Vanargand_SetPendingCue.c	Vanargand_SetPendingCue	near-natural	unchanged	2	mask local kept: plain |= mismatches; passing the constant to the flag setter only moves it into a helper argument
+src/bosses/vanargand/ScreenPalette_UpdateState.c	ScreenPalette_UpdateState	contrived	partial	6	hide label, mask and display-control locals kept: plain compound assignments load in another order
+src/bosses/vanargand/Vanargand_UpdateCameraOffset.c	Vanargand_UpdateCameraOffset	unchanged	unchanged	5	out/position aliases kept: no simpler form matched
+src/bosses/vanargand/Camera_UpdatePlayerBlendOffset.c	Camera_UpdatePlayerBlendOffset	unchanged	unchanged	5	out/position aliases kept: no simpler form matched
+src/bosses/vanargand/Vanargand_RemovePartSprites.c	Vanargand_RemovePartSprites	contrived	natural	1	
+src/bosses/vanargand/VanargandPair_InitAuxiliarySprite.c	VanargandPair_InitAuxiliarySprite	contrived	near-natural	6	width/height locals kept: ROM loads both scale constants before the first store
+src/bosses/vanargand/Vanargand_InitPart.c	Vanargand_InitPart	unchanged	unchanged	25	raw offsets kept: any member store of a constant before the later zero leaves cse a zero register the ROM does not have
+src/bosses/vanargand/Vanargand_InitPartCollider.c	Vanargand_InitPartCollider	unchanged	unchanged	4	u32 direction local: ROM loads the constant before the field address
+src/bosses/vanargand/Vanargand_ApplyPartDamage.c	Vanargand_ApplyPartDamage	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdatePartAnimation.c	Vanargand_UpdatePartAnimation	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdatePartCollision.c	Vanargand_UpdatePartCollision	unchanged	unchanged	9	owner alias, mask locals and member pointers kept: no plain flag form matched
+src/bosses/vanargand/Vanargand_UpdateMode26.c	Vanargand_UpdateMode26	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdateMode27.c	Vanargand_UpdateMode27	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdateMode28.c	Vanargand_UpdateMode28	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdateMode16.c	Vanargand_UpdateMode16	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdateMode2.c	Vanargand_UpdateMode2	unchanged	unchanged	1	owner alias keeps the pair read in a second register
+src/bosses/vanargand/Vanargand_UpdateMode13.c	Vanargand_UpdateMode13	natural	natural	0	
+src/bosses/vanargand/VanargandPair_RunSelectionScript.c	VanargandPair_RunSelectionScript	contrived	near-natural	8	second boss alias and animation local kept: register copy and constant order
+src/bosses/vanargand/Vanargand_BeginExitTransition.c	Vanargand_BeginExitTransition	natural	natural	0	
+src/bosses/vanargand/VanargandPair_UpdateTimedExit.c	VanargandPair_UpdateTimedExit	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdateIdleTransition.c	Vanargand_UpdateIdleTransition	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdateActiveExitTransition.c	Vanargand_UpdateActiveExitTransition	natural	natural	0	
+src/bosses/vanargand/Vanargand_DispatchPrimaryState.c	Vanargand_DispatchPrimaryState	contrived	natural	1	
+src/bosses/vanargand/VanargandPair_DispatchTransitionCommands.c	VanargandPair_DispatchTransitionCommands	contrived	near-natural	3	trigger receiver cast and do-while loop kept
+src/bosses/vanargand/VanargandPair_ApplyPairTransition.c	VanargandPair_ApplyPairTransition	contrived	near-natural	3	second boss alias kept: register copy for reads
+src/bosses/vanargand/VanargandPair_UpdatePairConditions.c	VanargandPair_UpdatePairConditions	near-natural	near-natural	5	q alias, __divsi3 call and nested state locals kept: plain forms change codegen
+src/bosses/vanargand/VanargandPair_AdvancePairState.c	VanargandPair_AdvancePairState	contrived	near-natural	1	explicit case list kept: it sizes the jump table
+src/bosses/vanargand/VanargandPair_AdvanceConditionalPairState.c	VanargandPair_AdvanceConditionalPairState	near-natural	near-natural	1	
+src/bosses/vanargand/Vanargand_UpdateModeEffect.c	Vanargand_UpdateModeEffect	natural	natural	0	
+src/bosses/vanargand/VanargandPair_SelectPairTransition.c	VanargandPair_SelectPairTransition	natural	natural	0	
+src/bosses/vanargand/VanargandPair_RequestPairReaction.c	VanargandPair_RequestPairReaction	near-natural	near-natural	0	two local shared by the flag test and the phase argument
+src/bosses/vanargand/VanargandPair_UpdateDelayedPairState.c	VanargandPair_UpdateDelayedPairState	natural	natural	0	
+src/bosses/vanargand/VanargandPair_UpdateActiveTransition.c	VanargandPair_UpdateActiveTransition	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdatePairEntry.c	Vanargand_UpdatePairEntry	near-natural	near-natural	1	second boss alias keeps a register copy
+src/bosses/vanargand/Vanargand_UpdateTimedMode4.c	Vanargand_UpdateTimedMode4	near-natural	near-natural	1	second boss alias keeps a register copy
+src/bosses/vanargand/Vanargand_UpdateTimedMode5.c	Vanargand_UpdateTimedMode5	near-natural	near-natural	1	second boss alias keeps a register copy
+src/bosses/vanargand/Vanargand_UpdateTimedMode6.c	Vanargand_UpdateTimedMode6	near-natural	near-natural	1	second boss alias keeps a register copy
+src/bosses/vanargand/Vanargand_UpdateModeCycle.c	Vanargand_UpdateModeCycle	near-natural	near-natural	1	second boss alias keeps a register copy
+src/bosses/vanargand/Vanargand_UpdateProximityTransition.c	Vanargand_UpdateProximityTransition	near-natural	near-natural	2	object casts kept: reads from the incoming pointer
+src/bosses/vanargand/ActorSoundPhase_UpdateConditionalStop.c	ActorSoundPhase_UpdateConditionalStop	unchanged	unchanged	140	local struct and single-pass loop kept: the shared-struct form reads the mode from the other boss register
+src/bosses/vanargand/Vanargand_UpdateQueuedActionTransition.c	Vanargand_UpdateQueuedActionTransition	near-natural	near-natural	3	second boss alias kept
+src/bosses/vanargand/Vanargand_UpdateTimedAlternateTransition.c	Vanargand_UpdateTimedAlternateTransition	near-natural	near-natural	2	object cast kept: variant read from the incoming pointer
+src/bosses/vanargand/Vanargand_UpdateTargetFlagTransition.c	Vanargand_UpdateTargetFlagTransition	near-natural	near-natural	3	mask local and flag result kept
+src/bosses/vanargand/Vanargand_UpdateTimedMode10.c	Vanargand_UpdateTimedMode10	near-natural	near-natural	1	second boss alias keeps a register copy
+src/bosses/vanargand/Vanargand_UpdateVariantEntry.c	Vanargand_UpdateVariantEntry	near-natural	near-natural	1	second boss alias keeps a register copy
+src/bosses/vanargand/Vanargand_UpdateTimedMode13.c	Vanargand_UpdateTimedMode13	near-natural	near-natural	1	second boss alias keeps a register copy
+src/bosses/vanargand/ActorSoundPhase_UpdateStop.c	ActorSoundPhase_UpdateStop	near-natural	near-natural	1	second boss alias keeps a register copy
+src/bosses/vanargand/VanargandPair_ResetPairMode.c	VanargandPair_ResetPairMode	near-natural	near-natural	1	second boss alias keeps a register copy
+src/bosses/vanargand/VanargandPair_UpdateActivePairState.c	VanargandPair_UpdateActivePairState	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdateEntryTransition.c	Vanargand_UpdateEntryTransition	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdateMode9Transition.c	Vanargand_UpdateMode9Transition	near-natural	near-natural	1	object cast kept: variant read from the incoming pointer
+src/bosses/vanargand/Vanargand_UpdateMode3Transition.c	Vanargand_UpdateMode3Transition	near-natural	near-natural	2	object casts kept: reads from the incoming pointer
+src/bosses/vanargand/Vanargand_UpdateMode23Transition.c	Vanargand_UpdateMode23Transition	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdateMode20.c	Vanargand_UpdateMode20	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdateMode24Transition.c	Vanargand_UpdateMode24Transition	natural	natural	0	
+src/bosses/vanargand/Vanargand_UpdateMode25Transition.c	Vanargand_UpdateMode25Transition	near-natural	near-natural	1	second boss alias kept
+src/bosses/vanargand/ActorSoundPhase_EnterPhase21.c	ActorSoundPhase_EnterPhase21	near-natural	near-natural	1	second boss alias kept
+src/bosses/vanargand/Vanargand_DispatchSecondaryState.c	Vanargand_DispatchSecondaryState	contrived	natural	1	
+src/bosses/vanargand/Vanargand_RunSecondaryPhaseCallback.c	Vanargand_RunSecondaryPhaseCallback	contrived	natural	1	
+src/bosses/vanargand/Vanargand_RunInterruptibleModeCallback.c	Vanargand_RunInterruptibleModeCallback	contrived	natural	1	
+src/bosses/vanargand/Vanargand_RunSecondaryModeCallback.c	Vanargand_RunSecondaryModeCallback	contrived	natural	1	
+src/bosses/vanargand/Vanargand_RunSharedModeCallback.c	Vanargand_RunSharedModeCallback	contrived	natural	1	
+src/bosses/vanargand/Vanargand_RunModeCallback.c	Vanargand_RunModeCallback	contrived	natural	1	
+src/bosses/vanargand/ActorSoundPhase_StartFlaggedAnimation.c	ActorSoundPhase_StartFlaggedAnimation	contrived	near-natural	3	flag mask local kept: constant loaded before the flags word
+src/bosses/vanargand/Vanargand_UpdateMotionTrack.c	Vanargand_UpdateMotionTrack	contrived	near-natural	2	flag mask and second alias locals kept
+src/bosses/vanargand/Vanargand_UpdateTargetDash.c	Vanargand_UpdateTargetDash	contrived	near-natural	2	flag mask and second alias locals kept
+src/bosses/vanargand/Vanargand_UpdateMovingPairAttack.c	Vanargand_UpdateMovingPairAttack	contrived	near-natural	3	flag mask and second alias locals kept
+src/bosses/vanargand/ActorSoundPhase_StartAnimation15.c	ActorSoundPhase_StartAnimation15	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/ActorSoundPhase_StartTimedAnimation.c	ActorSoundPhase_StartTimedAnimation	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/ActorSoundPhase_StartAnimation4.c	ActorSoundPhase_StartAnimation4	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_OnAlternateStopState.c	Vanargand_OnAlternateStopState	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_OnDamage.c	Vanargand_OnDamage	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_OnPrimaryStopState.c	Vanargand_OnPrimaryStopState	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_UpdateAlternatingPairAttack.c	Vanargand_UpdateAlternatingPairAttack	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_UpdateAnimationGate.c	Vanargand_UpdateAnimationGate	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_UpdateDelayedPartAnimation.c	Vanargand_UpdateDelayedPartAnimation	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_UpdateMotionReturn.c	Vanargand_UpdateMotionReturn	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_UpdatePartDebugControls.c	Vanargand_UpdatePartDebugControls	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_UpdateStateCallback.c	Vanargand_UpdateStateCallback	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_UpdateRepeatedPairAttack.c	Vanargand_UpdateRepeatedPairAttack	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_WaitForActionRelease.c	Vanargand_WaitForActionRelease	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_Update.c	Vanargand_Update	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_UpdateDescendTrack.c	Vanargand_UpdateDescendTrack	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_UpdatePairedAttack.c	Vanargand_UpdatePairedAttack	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_UpdateLeapTrack.c	Vanargand_UpdateLeapTrack	contrived	near-natural	3	constant locals and second aliases kept where present
+src/bosses/vanargand/Vanargand_UpdateCaptureSetup.c	Vanargand_UpdateCaptureSetup	near-natural	partial	7	height union helper and animation/drawable/two locals kept: plain constants reorder argument setup
+src/bosses/vanargand/Vanargand_UpdatePlayerDrain.c	Vanargand_UpdatePlayerDrain	near-natural	near-natural	5	flag test helper, self alias and mask local kept
+src/bosses/vanargand/Vanargand_UpdateFacingPairAttack.c	Vanargand_UpdateFacingPairAttack	contrived	near-natural	6	flag mask locals, self alias and random draw helper kept
+src/bosses/vanargand/Vanargand_RunDefeatSequence.c	Vanargand_RunDefeatSequence	contrived	partial	14	uses struct VanargandPairAttack/ContactPosition; kept: zero local, mask locals, vector alias locals, animation+0x60 (compiler: address reuse and constant-before-address order)
+src/bosses/vanargand/Vanargand_UpdateSequencedPairAttack.c	Vanargand_UpdateSequencedPairAttack	contrived	natural	40	self alias kept (compiler keeps a second register copy of the boss)
+src/bosses/vanargand/Vanargand_UpdateSynchronizedPairAttack.c	Vanargand_UpdateSynchronizedPairAttack	contrived	natural	40	self alias kept (compiler keeps a second register copy of the boss)
+src/bosses/vanargand/Vanargand_UpdateChargedPairAttack.c	Vanargand_UpdateChargedPairAttack	contrived	natural	40	self alias kept (compiler keeps a second register copy of the boss)
+src/bosses/vanargand/Vanargand_UpdateTimedAnimationAttack.c	Vanargand_UpdateTimedAnimationAttack	contrived	partial	40	kept: flags pointer, mask/one/five locals, shared result/limit variable (global alloc order of flags pointer vs result)
+src/bosses/vanargand/sub_081AA330.c	sub_081AA330	contrived	partial	3	mask local kept; function still unnamed
+src/bosses/vanargand/Vanargand_UpdateSweepingProjectileAttack.c	Vanargand_UpdateSweepingProjectileAttack	contrived	partial	40	uses the shared boss/pair structs; kept: HalfPosition halfword-address arithmetic, duplicated projectile spawn helpers with negated spread (compiler: address form and operand order), object+0x60/0xA8/0x128 views, SetPosition pointer alias
+src/bosses/vanargand/Vanargand_UpdatePaletteLeap.c	Vanargand_UpdatePaletteLeap	contrived	partial	12	kept: self alias, animation byte view, MotionComplete and pointer-alias StartTrack helper, alpha and part locals
+src/bosses/vanargand/Vanargand_UpdateOffsetMotion.c	Vanargand_UpdateOffsetMotion	contrived	partial	24	kept: x/y/z and track locals, first pointer alias for the x store (compiler: store address order)
+src/bosses/vanargand/Vanargand_UpdateChargeSequence.c	Vanargand_UpdateChargeSequence	contrived	partial	30	kept: Vg_ sprite/animation view structs over actionSequence, local sequence-step helper (shared DisplaySequence_StepSprite differs), charge-offset input blocks, self alias
+src/bosses/vanargand/Vanargand_ApplyPendingDamage.c	Vanargand_ApplyPendingDamage	contrived	partial	12	kept: ReadAccumulatedDamage out-pointer, partFlags accessor, self alias, mask local
+src/bosses/vanargand/Vanargand_ApplyRequestedMode.c	Vanargand_ApplyRequestedMode	contrived	partial	4	kept: parameter locals a/b (constants loaded together), callback local
+src/bosses/vanargand/Vanargand_UpdateAnimationAndTargets.c	Vanargand_UpdateAnimationAndTargets	contrived	partial	40	local boss view kept: the target pointer array at 0x110 and a full switch to the shared struct change loop address allocation
+src/bosses/vanargand/Vanargand_UpdatePresentation.c	Vanargand_UpdatePresentation	contrived	partial	30	kept: flag set/clear helpers and mask local (constant-before-address order), health collider pointer, switch kind local, self alias; signed boss timers in the header
+src/bosses/vanargand/Vanargand_CycleDebugAnimation.c	Vanargand_CycleDebugAnimation	natural	natural	0	
+src/bosses/vanargand/Vanargand_DestroyAnimatedPart.c	Vanargand_DestroyAnimatedPart	contrived	natural	1	
+src/bosses/vanargand/Vanargand_DestroyPartSprites.c	Vanargand_DestroyPartSprites	contrived	natural	1	
+src/bosses/vanargand/SceneComposite_Destroy.c	SceneComposite_Destroy	contrived	natural	1	
+src/bosses/vanargand/HresvelgrChild_Init.c	HresvelgrChild_Init	contrived	natural	5	frame setter helper (constant order), charge-offset projection inlines
+src/bosses/vanargand/Vanargand_InitBackgroundAttachment.c	Vanargand_InitBackgroundAttachment	contrived	natural	3	display-control clear through an inline (mask loaded first)
+src/bosses/vanargand/Vanargand_InitSpriteGroup.c	Vanargand_InitSpriteGroup	unchanged	unchanged	6	zero/position locals and pointer walk needed
+src/bosses/vanargand/SceneBackdrop_Initialize.c	SceneBackdrop_Initialize	contrived	natural	2	
+src/bosses/vanargand/Vanargand_InitAnimatedAttachment.c	Vanargand_InitAnimatedAttachment	contrived	partial	6	width/height constant locals kept (store order)
+src/bosses/vanargand/Vanargand_Init.c	Vanargand_Init	contrived	partial	25	uses the shared boss struct and reaction helpers; kept: palette selection struct, callback locals, explicit __divsi3, parallel target/destination array walk, self alias
+src/bosses/vanargand/Vanargand_Create.c	Vanargand_Create	natural	natural	0	
+src/bosses/vanargand/Vanargand_ResetFromScript.c	Vanargand_ResetFromScript	natural	natural	0	
+src/bosses/vanargand/Vanargand_ProjectEffectOffset.c	Vanargand_ProjectEffectOffset	unchanged	unchanged	20	packed-union input kept; an aggregate {x,y} initializer gets to 3 insns (needs 8-byte slot and the x/y registers swapped)
+src/bosses/vanargand/SceneAnimation_SelectSequence.c	SceneAnimation_SelectSequence	unchanged	unchanged	1	u16 state local needed
+src/bosses/vanargand/Vanargand_UpdateTransientEffect.c	Vanargand_UpdateTransientEffect	contrived	natural	3	
+src/bosses/vanargand/Vanargand_DestroyTransientEffect.c	Vanargand_DestroyTransientEffect	contrived	natural	1	
+src/bosses/vanargand/Vanargand_InitTransientEffect.c	Vanargand_InitTransientEffect	natural	natural	1	
+src/bosses/vanargand/Vanargand_CreateTransientEffect.c	Vanargand_CreateTransientEffect	natural	natural	0	
+src/bosses/vanargand/sub_081AF738.c	sub_081AF738	natural	natural	0	
+src/bosses/vanargand/Vanargand_EmitPartTrail.c	Vanargand_EmitPartTrail	contrived	natural	1	
+src/bosses/vanargand/sub_081AFABC.c	sub_081AFABC	natural	natural	0	
+src/bosses/vanargand/Vanargand_ResetState.c	Vanargand_ResetState	unchanged	unchanged	15	pointer locals to requestedState/finished and bare block stay; removing them matches only as an expansion of the EnterState inline of sub_081AF7F4 (a shared header inline would fix it; not added: no new helpers)
+src/bosses/vanargand/sub_081AF7F4.c	sub_081AF7F4	contrived	partial	12	SetFlags, EnterState mask local, damageCollider pointer local and vector pointer block stay: each plain form changes register allocation or size
+src/bosses/vanargand/VanargandCombat_BeginTimedState.c	VanargandCombat_BeginTimedState	contrived	partial	40	masked() helper for the flag clear, mask local and state/phase locals stay: plain forms order the constant loads after the field address
+src/bosses/vanargand/VanargandCombat_InitializeContact.c	VanargandCombat_InitializeContact	contrived	partial	7	value local for reactionFlags and the ContactCollider_TestFlags accessor stay (load order, ands operand order); open-coded signed shift stays
+src/bosses/vanargand/VanargandCombat_InitializeCollider.c	VanargandCombat_InitializeCollider	contrived	natural	3	
+src/bosses/vanargand/VanargandCombat_InitializeBodyCollider.c	VanargandCombat_InitializeBodyCollider	contrived	natural	3	
+src/bosses/vanargand/sub_081AFF98.c	sub_081AFF98	contrived	partial	4	file-local EnterState inline (same body as in sub_081AF7F4) with its mask local stays: literal mask reorders the load
+src/bosses/vanargand/Vanargand_ClearPartContact.c	Vanargand_ClearPartContact	contrived	natural	1	
+src/bosses/vanargand/VanargandCombat_Deactivate.c	VanargandCombat_Deactivate	unchanged	unchanged	40	mask local and finished pointer stay (expanded state-entry inline); every plain form changes size or allocation
+src/bosses/vanargand/Vanargand_OnPartIdle.c	Vanargand_OnPartIdle	natural	natural	0	
+src/bosses/vanargand/PairedSceneActor_InitializeHalf.c	PairedSceneActor_InitializeHalf	contrived	natural	18	
+src/bosses/vanargand/PairedSceneActor_UpdateHalfPresentation.c	PairedSceneActor_UpdateHalfPresentation	contrived	partial	25	flag helpers (setFlags/testFlagsP) with a cached flags pointer, mask locals, position/jitter pointer blocks and setReady stay: each plain form changes register allocation
+src/bosses/vanargand/PairedSceneActor_SetResetValues.c	PairedSceneActor_SetResetValues	contrived	natural	1	
+src/bosses/vanargand/VanargandCombat_BeginPlayerRelease.c	VanargandCombat_BeginPlayerRelease	contrived	partial	7	mask local and resource block pointer stay: literal mask or direct argument changes allocation
+src/bosses/vanargand/PairedSceneActor_UpdatePlayerCapture.c	PairedSceneActor_UpdatePlayerCapture	contrived	partial	23	goto-based capture flow, vector helpers, expanded sequence step with flip mask locals and entry-flag pointer stay: stripping them changes layout or allocation
+src/bosses/vanargand/VanargandCombat_UpdatePlayerApproach.c	VanargandCombat_UpdatePlayerApproach	contrived	partial	15	owner/p aliases, next/zero locals, entry pointer and finished goto stay: each plain form changes register allocation or branch layout
+src/bosses/vanargand/VanargandCombat_UpdatePlayerCapture.c	VanargandCombat_UpdatePlayerCapture	unchanged	unchanged	8	entry-flag pointer, register-qualified locals and state locals stay: stripping any of them changes allocation
+src/bosses/vanargand/Vanargand_SpawnPartEmergenceEffects.c	Vanargand_SpawnPartEmergenceEffects	contrived	partial	10	random-table read through a macro with table/index pointer locals and the open-coded remainder stay: plain forms change allocation; origin needs a MotionTrackVector cast
+src/bosses/vanargand/VanargandCombat_UpdateGuardedApproach.c	VanargandCombat_UpdateGuardedApproach	contrived	partial	14	entry-flag pointer, mask/zero/next locals and state-block locals stay: each plain form changes register allocation or size
+src/bosses/vanargand/VanargandCombat_UpdateRisingStrike.c	VanargandCombat_UpdateRisingStrike	contrived	partial	14	entry-flag pointer, mask/zero/next locals and state-block locals stay: each plain form changes register allocation or size
+src/bosses/vanargand/VanargandCombat_UpdateFlankingStrike.c	VanargandCombat_UpdateFlankingStrike	contrived	partial	14	entry-flag pointer, mask/zero/next locals and state-block locals stay: each plain form changes register allocation or size
+src/bosses/vanargand/PairedSceneActor_InitHalves.c	PairedSceneActor_InitHalves	contrived	natural	12	
+src/bosses/vanargand/Vanargand_SetPartAnimationParameter.c	Vanargand_SetPartAnimationParameter	contrived	natural	1	
+src/bosses/vanargand/Vanargand_SetPairedMotionParameter.c	Vanargand_SetPairedMotionParameter	contrived	natural	1	
+src/bosses/vanargand/Vanargand_SetPairedEffectParameter.c	Vanargand_SetPairedEffectParameter	contrived	natural	1	
+src/bosses/vanargand/Vanargand_IsEitherComponentFlag40Set.c	Vanargand_IsEitherComponentFlag40Set	contrived	partial	2	mask local stays: a literal mask loads after the field address
+src/bosses/vanargand/Vanargand_GetComponentWithFlag10.c	Vanargand_GetComponentWithFlag10	contrived	partial	2	mask local stays: a literal mask loads after the field address
+src/bosses/vanargand/PairedSceneActor_ApplyToHalf.c	PairedSceneActor_ApplyToHalf	unchanged	unchanged	2	mask local in ApplyState stays: literal mask reorders the load
+src/bosses/vanargand/PairedSceneActor_ApplyToSelectedHalves.c	PairedSceneActor_ApplyToSelectedHalves	unchanged	unchanged	2	mask local stays: literal mask reorders the load
+src/bosses/vanargand/PairedSceneActor_ApplyToActiveHalf.c	PairedSceneActor_ApplyToActiveHalf	unchanged	unchanged	3	file-local random read with address arithmetic stays: array indexing changes the address order
+src/bosses/vanargand/PairedSceneActor_AreSelectedHalvesFinished.c	PairedSceneActor_AreSelectedHalvesFinished	natural	natural	0	
+src/bosses/vanargand/PairedSceneActor_GetActiveMask.c	PairedSceneActor_GetActiveMask	natural	natural	0	
+src/bosses/vanargand/ScenePair_CountPositiveCounters.c	ScenePair_CountPositiveCounters	natural	natural	0	
+src/bosses/vanargand/VanargandEffect_Initialize.c	VanargandEffect_Initialize	contrived	partial	30	goto into a shared InitializeParameters tail and the origin pointer block stay: removing them changes size or allocation
+src/bosses/vanargand/VanargandEffect_UpdateLifetime.c	VanargandEffect_UpdateLifetime	contrived	natural	1	
+src/bosses/vanargand/VanargandEffect_Destroy.c	VanargandEffect_Destroy	natural	natural	0	
+src/bosses/vanargand/VanargandEffect_Create.c	VanargandEffect_Create	natural	natural	0	
+src/bosses/vanargand/VanargandEffect_Update.c	VanargandEffect_Update	natural	natural	0	
+src/bosses/vanargand/ActorEffect_UpdateFadeFrame.c	ActorEffect_UpdateFadeFrame	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_OnContact	contrived	unchanged	1	`one` local reused for the stored state values stays
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_IgnoreContact	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_Initialize	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_Release	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdatePositionTrail	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdateRadialTrail	contrived	natural	9	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_TurnTowardTarget	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdateHomingFlight	contrived	partial	12	mask block, delta write/read pointers stay: plain forms change allocation
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdateApproachLaunch	contrived	partial	14	collider pointer increment ((*(&cc))), delta pointers stay: plain forms change allocation
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdateRadialExpiry	contrived	partial	9	halfword table-source union and collider block stay
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdateExpiry	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_Update	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_Destroy	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_Init	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_Create	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_Create	contrived	partial	12	goto sprite loop and attack/body/pos locals stay
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_CreateWithSource	contrived	partial	10	goto sprite loop and address-arithmetic history store stay
+src/bosses/vanargand/vanargand_projectiles.c	PooledController_ActivateIdleSlots	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_ActivateSlot	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_InitializeSlot	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_ReleaseSlot	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_UpdateSlot	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Update	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Destroy	contrived	natural	1	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Init	contrived	natural	1	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Create	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Spawn	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_FindFreeSlot	contrived	unchanged	2	goto exit and `one` local stay: a for loop with early return changes layout
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_FindFreeSlot	contrived	unchanged	1	goto scan with integer offsets stays: for loop changes layout
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartTracking	contrived	partial	6	SetFlags call stays: the plain operator changes allocation
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartPairedStrike	contrived	partial	8	SetFlags/SetState/ReadEntryFlag helpers and zero local stay
+src/bosses/vanargand/vanargand_parts.c	SceneBurstActor_UpdateTimedBurst	contrived	partial	5	mask local and out/offset pointer locals stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartRetreat	contrived	partial	8	SetFlags calls, entry-flag pointer block and duplicated mode branch stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartGroundStrike	contrived	partial	10	SetFlags helper, entry-flag pointer, register flip local stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartOffsetStrike	contrived	partial	8	SetFlags/entry-flag helpers stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartSweepingStrike	contrived	partial	8	SetFlags/entry-flag helpers and register local stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartLunge	contrived	unchanged	6	SetFlags/entry-flag helpers stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_ReleaseRadialEffects	contrived	unchanged	4	pointer locals and SetFlags stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_EmitRadialPartEffects	contrived	unchanged	4	pointer locals and SetFlags stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartImpact	contrived	partial	6	SetFlags calls and pointer locals stay
+src/bosses/vanargand/vanargand_parts.c	SceneParticleEmitter_EmitPeriodically	minor	unchanged	2	SetFlags call stays: plain operator changes allocation
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartFlashFade	contrived	partial	4	twelve local stays: literal loads after the field address
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartSidestep	contrived	partial	6	pointer locals and SetFlags stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartRecovery	contrived	unchanged	3	mask local, resource block and flags pointer block stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartLeap	contrived	unchanged	4	SetFlags helper and pointer locals stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartVerticalOscillation	contrived	partial	5	pointer locals and SetFlags stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartBobbing	contrived	unchanged	2	SetFlags and resource block stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartRadialTravel	contrived	partial	4	SetFlags and resource block stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartEmergence	contrived	unchanged	4	pointer locals and SetFlags stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartRevealFade	contrived	partial	5	SetFlags and resource block stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartFadeOut	contrived	partial	3	twelve local stays: literal loads after the field address
+src/bosses/vanargand/vanargand_parts.c	PairedSceneActor_UpdateHalves	contrived	unchanged	3	strided state/timer pointers and callback address arithmetic stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_DestroyPartController	natural	natural	0	
+src/bosses/vanargand/vanargand_parts.c	Vanargand_InitializePartController	minor	unchanged	3	pointer locals stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_CreatePartController	minor	unchanged	1	global pointer local stays: ROM loads its address before the allocation
+src/bosses/vanargand/ActorMotion_AdvanceTowardScreenTarget.c	ActorMotion_AdvanceTowardScreenTarget	contrived	partial	8	position/screen pointer locals and a scoped y stay: flat actor-> writes reload member addresses
+src/bosses/vanargand/SceneMover_ApproachScreenX.c	SceneMover_ApproachScreenX	contrived	partial	3	position/screen pointer locals and a scoped y stay for the projection address order
+src/bosses/vanargand/SceneMover_StepPastScreenX.c	SceneMover_StepPastScreenX	contrived	partial	7	parameter copy and file-local projection inline stay: expanded writes reload the position address
+src/bosses/vanargand/VanargandHead_UpdateIdleDisplay.c	VanargandHead_UpdateIdleDisplay	contrived	natural	7	
+src/bosses/vanargand/VanargandHead_UpdateMovingDisplay.c	VanargandHead_UpdateMovingDisplay	contrived	natural	6	
+src/bosses/vanargand/VanargandHead_UpdateDelayedMovement.c	VanargandHead_UpdateDelayedMovement	contrived	natural	6	
+src/bosses/vanargand/VanargandHead_UpdatePastEdgeDeparture.c	VanargandHead_UpdatePastEdgeDeparture	contrived	natural	9	completed starts at zero as before; callback goes through a local so it loads before the slot address
+src/bosses/vanargand/VanargandHead_UpdatePastEdgeDeparture.c	sub_081EE12C	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateUnusedState.c	VanargandHead_UpdateUnusedState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateLeftDeparture.c	VanargandHead_UpdateLeftDeparture	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_UpdatePlayerFollowingDisplay.c	VanargandHead_UpdatePlayerFollowingDisplay	contrived	partial	3	projection pointer locals and a scoped y stay for the address order; input and actor are the two copies the ROM keeps
+src/bosses/vanargand/VanargandHead_UpdateHitSensitiveDeparture.c	VanargandHead_UpdateHitSensitiveDeparture	natural	natural	0	
+src/bosses/vanargand/VanargandHead_InitResources.c	VanargandHead_InitResources	natural	natural	0	
+src/bosses/vanargand/VanargandHead_IsReady.c	VanargandHead_IsReady	natural	natural	0	
+src/bosses/vanargand/ActorEffect_SpawnRandomizedBurst.c	ActorEffect_SpawnRandomizedBurst	natural	natural	0	
+src/bosses/vanargand/ActorEffect_SpawnBurstAtAnchor.c	ActorEffect_SpawnBurstAtAnchor	natural	natural	0	
+src/bosses/vanargand/sub_081EC5F8.c	sub_081EC5F8	natural	natural	0	
+src/bosses/vanargand/ScreenLayers_ShowPair.c	ScreenLayers_ShowPair	unchanged	unchanged	2	u16 mask local stays: a literal makes agbcc load it after the gDispCntShadow address
+src/bosses/vanargand/ScreenLayers_HidePair.c	ScreenLayers_HidePair	unchanged	unchanged	2	u16 mask local stays: a literal makes agbcc load it after the gDispCntShadow address
+src/bosses/vanargand/ActorDisplay_UpdateScreenAnchor.c	ActorDisplay_UpdateScreenAnchor	contrived	partial	7	position/screen pointers and a scoped y stay for the projection order; x/origin locals stay in both layer branches
+src/bosses/vanargand/ActorDisplay_UpdateForegroundSprite.c	ActorDisplay_UpdateForegroundSprite	natural	natural	0	
+src/bosses/vanargand/ActorDisplay_UpdateAccentSprite.c	ActorDisplay_UpdateAccentSprite	contrived	partial	7	u16 pointers to screen.x and shakeStrength stay: direct reads reorder the loads
+src/bosses/vanargand/ActorDisplay_RefreshScreenLayer.c	ActorDisplay_RefreshScreenLayer	contrived	partial	3	layerX/layerY locals stay in both branches: single expressions reassociate the adds
+src/bosses/vanargand/VanargandHead_EmitPeriodicParticles.c	VanargandHead_EmitPeriodicParticles	contrived	natural	2	
+src/bosses/vanargand/ScreenLayers_SelectRandomVariant.c	ScreenLayers_SelectRandomVariant	contrived	natural	1	
+src/bosses/vanargand/ActorEffect_SpawnOffsetEffect.c	ActorEffect_SpawnOffsetEffect	contrived	natural	1	file-local source position inline stays; the u32 function still has no return value
+src/bosses/vanargand/VanargandHead_UpdatePeriodicEffectAction.c	VanargandHead_UpdatePeriodicEffectAction	contrived	partial	10	input/actor copies and the file-local presentation and random inlines stay
+src/bosses/vanargand/VanargandHead_DestroyTask.c	VanargandHead_DestroyTask	natural	natural	0	
+src/bosses/vanargand/sub_081EEE30.c	sub_081EEE30	natural	natural	0	
+src/bosses/vanargand/sub_081EEEBC.c	sub_081EEEBC	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateCoordinateAdvance.c	VanargandHead_UpdateCoordinateAdvance	contrived	natural	1	
+src/bosses/vanargand/SceneMover_InterpolateScreenX.c	SceneMover_InterpolateScreenX	contrived	partial	4	second actor pointer stays for the final duration compare; targetMode doubles as a signed duration here
+src/bosses/vanargand/sub_081EEEC0.c	sub_081EEEC0	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdatePaletteDispersal.c	VanargandHead_UpdatePaletteDispersal	contrived	partial	4	left/right palette pointer locals stay (arguments load in another order); input/actor copies stay
+src/bosses/vanargand/VanargandHead_UpdateShakingDeparture.c	VanargandHead_UpdateShakingDeparture	unchanged	unchanged	4	the table address split into two stack halves stays: plain, struct and by-address forms keep the pointer in a register
+src/bosses/vanargand/sub_081EF12C.c	sub_081EF12C	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_TickStateCallback.c	VanargandHead_TickStateCallback	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterIdleState.c	VanargandHead_EnterIdleState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterMovementState.c	VanargandHead_EnterMovementState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterAlternateMovementState.c	VanargandHead_EnterAlternateMovementState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterRandomizedActionState.c	VanargandHead_EnterRandomizedActionState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterSequenceTwoActionState.c	VanargandHead_EnterSequenceTwoActionState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterDelayedMovementState.c	VanargandHead_EnterDelayedMovementState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateMainStateTransition.c	VanargandHead_UpdateMainStateTransition	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateAlternateStateTransition.c	VanargandHead_UpdateAlternateStateTransition	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateDestroyTransition.c	VanargandHead_UpdateDestroyTransition	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateSecondaryDestroyTransition.c	VanargandHead_UpdateSecondaryDestroyTransition	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterHorizontalTweenState.c	VanargandHead_EnterHorizontalTweenState	contrived	natural	4	head actor viewed as its transition struct by cast, as the ending scene already does
+src/bosses/vanargand/VanargandHead_BeginFinalTransition.c	VanargandHead_BeginFinalTransition	contrived	natural	4	head actor viewed as its transition struct by cast, as the ending scene already does
+src/bosses/vanargand/VanargandHead_BeginOffscreenSelection.c	VanargandHead_BeginOffscreenSelection	contrived	natural	4	head actor viewed as its transition struct by cast, as the ending scene already does
+src/bosses/vanargand/ScreenPhase_BeginSelection.c	ScreenPhase_BeginSelection	contrived	natural	4	head actor viewed as its transition struct by cast, as the ending scene already does
+src/bosses/vanargand/VanargandHead_UpdatePrimaryTransitionWait.c	VanargandHead_UpdatePrimaryTransitionWait	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_UpdateSecondaryTransitionWait.c	VanargandHead_UpdateSecondaryTransitionWait	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_UpdateTransitionDisplay.c	VanargandHead_UpdateTransitionDisplay	contrived	natural	1	head actor viewed as its transition struct by cast
+src/bosses/vanargand/VanargandHead_AdvanceToHorizontalTween.c	VanargandHead_AdvanceToHorizontalTween	contrived	natural	1	head actor viewed as its transition struct by cast
+src/bosses/vanargand/VanargandHead_UpdateEndingTransition.c	VanargandHead_UpdateEndingTransition	contrived	partial	3	head actor viewed as both structs; health read goes through the transition pointer, whose register the ROM uses
+src/bosses/vanargand/VanargandHead_UpdateEndingScene.c	VanargandHead_UpdateEndingScene	contrived	partial	9	head actor viewed as its transition struct by cast; one foreground pointer local stays in the entry block
+src/bosses/vanargand/VanargandHead_UpdateMotionPhase.c	VanargandHead_UpdateMotionPhase	contrived	partial	1	second actor pointer keeps the two phase branches from cross-jumping
+src/bosses/vanargand/VanargandHead_DispatchPhaseCallback.c	VanargandHead_DispatchPhaseCallback	contrived	natural	2	
+src/bosses/vanargand/VanargandHead_DispatchPrimaryModeCallback.c	VanargandHead_DispatchPrimaryModeCallback	contrived	natural	2	
+src/bosses/vanargand/VanargandHead_DispatchSecondaryModeCallback.c	VanargandHead_DispatchSecondaryModeCallback	contrived	natural	2	
+src/bosses/vanargand/VanargandHead_DispatchUpdateCallback.c	VanargandHead_DispatchUpdateCallback	contrived	natural	2	
+src/bosses/vanargand/ScreenPhase_DampenMotion.c	ScreenPhase_DampenMotion	contrived	natural	1	
+src/bosses/vanargand/ActorReaction_MarkSequenceHit.c	ActorReaction_MarkSequenceHit	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_InitCollider.c	VanargandHead_InitCollider	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_InitSecondaryCollider.c	VanargandHead_InitSecondaryCollider	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_SetMotionMode.c	VanargandHead_SetMotionMode	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_BeginScaledCooldown.c	VanargandHead_BeginScaledCooldown	natural	natural	0	
+src/bosses/vanargand/VanargandHead_OnTargetContact.c	VanargandHead_OnTargetContact	natural	natural	0	
+src/bosses/vanargand/sub_081F0678.c	sub_081F0678	natural	natural	0	
+src/bosses/vanargand/VanargandHead_InitContactCollider.c	VanargandHead_InitContactCollider	contrived	natural	2	
+src/bosses/vanargand/VanargandHead_RegisterRenderCallback.c	VanargandHead_RegisterRenderCallback	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_DispatchPendingCommands.c	VanargandHead_DispatchPendingCommands	contrived	partial	5	the if/do-while around the receiver loop and the palette macro stay (a for loop reorders the loop test)
+src/bosses/vanargand/VanargandHead_InitBackgroundAndMotion.c	VanargandHead_InitBackgroundAndMotion	contrived	partial	15	fill/value scratch struct, screen pointer and control local stay: the fill word must be stored after the destination address is formed
+src/bosses/vanargand/VanargandHead_RemoveSprites.c	VanargandHead_RemoveSprites	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_ResetDisplayState.c	VanargandHead_ResetDisplayState	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_InitDisplaySprites.c	VanargandHead_InitDisplaySprites	contrived	partial	14	accent block with its own sequence pointer and the playback inline stay
+src/bosses/vanargand/VanargandHead_UpdatePresentation.c	VanargandHead_UpdatePresentation	unchanged	unchanged	5	local mask flag writes, the palette macros and the u8 mode pointer stay: plain operators change allocation in this large frame
+src/bosses/vanargand/VanargandHead_Update.c	VanargandHead_Update	contrived	partial	5	second actor pointer, callback getter, player-flag inline, two-entry scroll buffer and local mask flag write stay
+src/bosses/vanargand/VanargandHead_OnDestroy.c	VanargandHead_OnDestroy	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_InitFromScript.c	VanargandHead_InitFromScript	contrived	partial	20	constant locals, the response setter, mode pointers and the flags pointer derived from them stay: each removal changes register allocation
+src/bosses/vanargand/VanargandHead_Create.c	VanargandHead_Create	natural	natural	0	
+src/bosses/vanargand/VanargandHead_ReturnZero.c	VanargandHead_ReturnZero	natural	natural	0	
+src/bosses/vanargand/VanargandHead_SetTimerFromScript.c	VanargandHead_SetTimerFromScript	contrived	natural	1	
+src/bosses/vanargand/Vector3_AddComponents.c	Vector3_AddComponents	contrived	natural	1	
+src/bosses/vanargand/Vector3_CopyComponents.c	Vector3_CopyComponents	natural	natural	0	
+src/bosses/vanargand/MotionEffectPool_FindFreeEntry.c	MotionEffectPool_FindFreeEntry	contrived	natural	1	
+src/bosses/vanargand/MotionEffectPool_OnRenderComplete.c	MotionEffectPool_OnRenderComplete	natural	natural	0	
+src/bosses/vanargand/VanargandHead_OnEffectMotionComplete.c	VanargandHead_OnEffectMotionComplete	unchanged	unchanged	5	u8 one stays: literal stores load the constant twice
+src/bosses/vanargand/SpriteGroup_RemoveSlot.c	SpriteGroup_RemoveSlot	contrived	partial	4	shared mask local stays so the constant loads before the flags
+src/bosses/vanargand/SpriteGroup_UpdateSlots.c	SpriteGroup_UpdateSlots	contrived	natural	2	
+src/bosses/vanargand/VanargandHead_DestroyEffectPool.c	VanargandHead_DestroyEffectPool	contrived	natural	2	
+src/bosses/vanargand/sub_081F25A4.c	sub_081F25A4	contrived	partial	6	local flags pointer and mask stay for the entry flag clear
+src/bosses/vanargand/SpriteGroup_UpdateExpiringSlot.c	SpriteGroup_UpdateExpiringSlot	contrived	partial	2	collider pointer and local mask stay for the entry flag set
+src/bosses/vanargand/SpriteTrail_BeginImpact.c	SpriteTrail_BeginImpact	unchanged	unchanged	3	screen out pointer, y/z locals and the mask local stay: plain projection and flag writes allocate differently
+src/bosses/vanargand/SpriteTrail_CreateFixedEffect.c	SpriteTrail_CreateFixedEffect	unchanged	unchanged	25	single-pass saved-position loop and register locals stay: counted loops over the trail sprites come within 4 instructions (the gcse copy of the position address lands after the history pointer)
+src/bosses/vanargand/SpriteTrail_CreateMotionEffect.c	SpriteTrail_CreateMotionEffect	unchanged	unchanged	25	single-pass saved-position loop and register locals stay: counted loops over the trail sprites come within 4 instructions (the gcse copy of the position address lands after the history pointer)
+src/bosses/vanargand/VanargandHead_InitEffectPool.c	VanargandHead_InitEffectPool	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_CreateEffectPool.c	VanargandHead_CreateEffectPool	natural	natural	0	
+src/bosses/vanargand/SpriteTrail_InitCollider.c	SpriteTrail_InitCollider	unchanged	unchanged	1	u32 mask = 5 stays: a literal argument is materialized at a different point
+src/bosses/vanargand/SpriteTrail_InitRenderCollider.c	SpriteTrail_InitRenderCollider	unchanged	unchanged	1	u32 mask = 5 stays: a literal argument is materialized at a different point
+src/bosses/vanargand/SpriteTrail_InitializeEntry.c	SpriteTrail_InitializeEntry	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_SetMotionModeFromScript.c	VanargandHead_SetMotionModeFromScript	contrived	natural	1	
+src/bosses/vanargand/sub_081F2B70.c	sub_081F2B70	contrived	natural	1	
+src/bosses/vanargand/sub_081F2BB0.c	sub_081F2BB0	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_DestroyImpactSprite.c	VanargandHead_DestroyImpactSprite	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_InitImpactSprite.c	VanargandHead_InitImpactSprite	contrived	natural	1	
+src/bosses/vanargand/TimedSprite_Init.c	TimedSprite_Init	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_CreateImpactSprite.c	VanargandHead_CreateImpactSprite	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_OnDefaultUpdate.c	VanargandParticle_OnDefaultUpdate	natural	natural	0	
+src/bosses/vanargand/SpritePool_InitEntry.c	SpritePool_InitEntry	contrived	natural	1	
+src/bosses/vanargand/sub_081FEDE8.c	sub_081FEDE8	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_UpdateManager.c	VanargandParticle_UpdateManager	contrived	partial	1	second cursor pointer and sequence argument locals kept for allocation
+src/bosses/vanargand/VanargandParticle_DestroyManager.c	VanargandParticle_DestroyManager	contrived	natural	1	
+src/bosses/vanargand/sub_081FEFFC.c	sub_081FEFFC	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_CreateManager.c	VanargandParticle_CreateManager	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_FindFreeSlot.c	VanargandParticle_FindFreeSlot	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_Emit.c	VanargandParticle_Emit	contrived	partial	1	sprite and heading pointers and the shift-toward-zero helper kept
+src/bosses/vanargand/VanargandParticle_InitParams.c	VanargandParticle_InitParams	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_SetMotionParams.c	VanargandParticle_SetMotionParams	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_SetSpriteResource.c	VanargandParticle_SetSpriteResource	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_SetUpdateCallback.c	VanargandParticle_SetUpdateCallback	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_SetAnimationTrack.c	VanargandParticle_SetAnimationTrack	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_SetPlanarVelocity.c	VanargandParticle_SetPlanarVelocity	contrived	natural	1	
+src/bosses/vanargand/SpriteTrail_UpdatePositions.c	SpriteTrail_UpdatePositions	contrived	partial	1	history offset arithmetic, saved frame pointer and scoped y/z locals kept for allocation

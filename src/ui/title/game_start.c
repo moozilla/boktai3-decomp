@@ -1,4 +1,5 @@
 #include "ui/title/game_start_menu.h"
+#include "gba/io_reg.h"
 #include "system/game_state/game_state.h"
 #include "global.h"
 #include "engine/video/display_sprite_playback.h"
@@ -15,29 +16,23 @@ u8 Save_LoadAlternateSlot(void);
 
 s32 GameStart_LoadAvailableSave(struct GameStart *unused)
 {
-    s32 r;
-    s16 flag;
-    int failure;
+    s32 result;
     if (Save_LoadSelectedSlot()) {
         gGameState->flag86E = 1;
-        r = 1;
+        result = 1;
+    } else if (Save_LoadAlternateSlot()) {
+        gGameState->flag86E = 1;
+        result = 0;
     } else {
-        u8 v = Save_LoadAlternateSlot();
-        if (v) {
-            gGameState->flag86E = 1;
-            r = 0;
-        } else {
-            gGameState->flag86E = v;
-            failure = -1;
-            r = failure;
-        }
+        gGameState->flag86E = 0;
+        result = -1;
     }
-    flag = (s16)gGameState->flag86E;
-    if (flag) {
-        flag = (s16)gGameState->flag86E;
-        GameState_BackupActiveRegions(flag);
+    {
+        s16 flag = gGameState->flag86E;
+        if (flag)
+            GameState_BackupActiveRegions(flag);
     }
-    return r;
+    return result;
 }
 
 void GameStart_RunInitHook(struct GameStart *unused)
@@ -67,7 +62,6 @@ void GameStart_DrawSaveInfo(struct GameStart *p)
     u8 titleTiles[6][16];
     s32 i;
     const u8 *s;
-    struct AnimSpriteResource *levelRes;
 
     seqs = gUnk_0824FD50;
     memcpy(titleTiles, gUnk_0824FD5C, sizeof(titleTiles));
@@ -75,8 +69,6 @@ void GameStart_DrawSaveInfo(struct GameStart *p)
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     if ((s16)gGameState->flag86E != 0) {
         u8 misc[10];
-        u32 zero;
-        u32 *zp;
         s32 portraitIndex;
         s32 hours, minutes, level;
         u8 *q;
@@ -99,7 +91,6 @@ void GameStart_DrawSaveInfo(struct GameStart *p)
         p->cursor.flags &= ~1;
         for (i = 0; i <= 11; i++) {
             Bg_SetTilemapEntry(3, i + 8, 6, titleTiles[portraitIndex][i], 0, 2);
-            zp = &zero;
             hourOnes = &p->timeDigits[1];
             minuteOnes = &p->timeDigits[4];
             minuteTens = &p->timeDigits[3];
@@ -107,8 +98,7 @@ void GameStart_DrawSaveInfo(struct GameStart *p)
             levelOnes = &p->levelDigits[1];
         }
         Menu_EraseRect(3, 10, 24, 2);
-        *zp = 0;
-        CpuSet(zp, text, 0x05000008);
+        CpuFill32(0, text, sizeof(text));
         s = Text_LookupString(Script_ParseStringRef((void *)gListMenuParameters.aBlock) +
                               MenuSequence_GetSelectedMessage());
         q = text;
@@ -146,10 +136,9 @@ void GameStart_DrawSaveInfo(struct GameStart *p)
             level = gGameState->level;
         }
         tens = &p->levelDigits[0];
-        levelRes = &p->itemResource;
-        Anim_LoadKeyframe(levelOnes, levelRes, (u16)Mod(level, 10), 0);
+        Anim_LoadKeyframe(levelOnes, &p->itemResource, (u16)Mod(level, 10), 0);
         level = Div(level, 10);
-        Anim_LoadKeyframe(tens, levelRes, (u16)Mod(level, 10), 0);
+        Anim_LoadKeyframe(tens, &p->itemResource, (u16)Mod(level, 10), 0);
         tens->flags &= ~1;
         tens[1].flags &= ~1;
         s = Text_LookupString(Script_ParseStringRef((void *)gListMenuParameters.mBlock) + 3);
@@ -211,16 +200,16 @@ void GameStart_Update(struct GameStart *p)
     switch (state = p->state) {
         case 0:
             GameStart_UpdateSelectionPalette(p);
-            if (gPadState[1] & 2) {
+            if (gPadState[1] & B_BUTTON) {
                 Sound_PlaySong(0xDE);
                 p->fadeSpeed = 3;
                 Menu_StartFadeOut(3);
                 Sound_PauseChannel10(2);
                 p->state = 1;
-                p->result = state;
+                p->result = 0;
                 break;
             }
-            if (gPadState[1] & 1) {
+            if (gPadState[1] & A_BUTTON) {
                 if (p->selection == 0) {
                     Sound_PlaySong(0xE0);
                     p->fadeSpeed = 3;
@@ -230,7 +219,7 @@ void GameStart_Update(struct GameStart *p)
                     p->result = 1;
                 } else {
                     Sound_PlaySong(0xDD);
-                    p->fadeSpeed = state;
+                    p->fadeSpeed = 0;
                     Menu_StartFadeOut(0);
                     p->state = 1;
                     p->result = 2;
@@ -239,23 +228,23 @@ void GameStart_Update(struct GameStart *p)
             }
             if ((s16)gGameState->flag86E == 0)
                 break;
-            if (gPadState[1] & 0x40) {
+            if (gPadState[1] & DPAD_UP) {
                 if (--p->selection < 0)
                     p->selection = 1;
-            } else if (gPadState[1] & 0x80) {
+            } else if (gPadState[1] & DPAD_DOWN) {
                 if (++p->selection > 1)
-                    p->selection = state;
+                    p->selection = 0;
             } else
                 break;
             p->pulseTimer = state;
             Sound_PlaySong(0x37C);
             break;
         case 1:
-            if (p->fadeTimer > (state << p->fadeSpeed)) {
-                p->cursor.flags |= state;
-                p->title.flags |= state;
-                p->decoration.flags |= state;
-                p->background.flags |= state;
+            if (p->fadeTimer > (1 << p->fadeSpeed)) {
+                p->cursor.flags |= 1;
+                p->title.flags |= 1;
+                p->decoration.flags |= 1;
+                p->background.flags |= 1;
                 if (p->result == 0)
                     Script_Call(gListMenuParameters.c, 0);
                 else if (p->result == 2) {
@@ -280,27 +269,15 @@ void GameStart_Update(struct GameStart *p)
 void GameStart_Destroy(struct GameStart *p)
 {
     s32 i;
-    struct AnimSprite *q;
-    struct AnimSprite *a, *b;
-    u16 *r = &gDispCntShadow;
-    s32 m = 4;
-    *r = *r & -m;
-    q = &p->levelDigits[0];
-    for (i = 1; i >= 0; i--) {
-        Anim_Remove(q);
-        q++;
-    }
-    a = &p->decoration;
-    b = &p->background;
-    q = &p->timeDigits[0];
-    for (i = 4; i >= 0; i--) {
-        Anim_Remove(q);
-        q++;
-    }
+    Bg_DisableDisplay(DISPCNT_MODE_3);
+    for (i = 0; i < 2; i++)
+        Anim_Remove(&p->levelDigits[i]);
+    for (i = 0; i < 5; i++)
+        Anim_Remove(&p->timeDigits[i]);
     Sprite_Remove(&p->cursor);
     Anim_Remove(&p->title);
-    Anim_Remove(a);
-    Anim_Remove(b);
+    Anim_Remove(&p->decoration);
+    Anim_Remove(&p->background);
 }
 
 // Tentative: sets up the Game Start screen (backgrounds, widgets, cursor sprite, save state).
@@ -310,44 +287,35 @@ s32 GameStart_Init(struct GameStart *p)
     u32 layers;
     struct GameStartPos pos;
     void *res;
+    void *bg;
     s32 i;
     Bg_ClearTilemap(0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     Bg_ClearTilemap(2);
     BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
     Bg_ClearTilemap(3);
-    {
-        void *bg = ScriptProc_Start(0xc091, 0x3536);
-        layers = 4;
-        Bg_SetupLayers(2, 0, bg, 0, 0, 1, &layers);
-    }
+    bg = ScriptProc_Start(0xc091, 0x3536);
+    layers = 4;
+    Bg_SetupLayers(2, 0, bg, 0, 0, 1, &layers);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     CpuSet(((struct GameStartPalette *)ScriptProc_Start(0x92b3, 0x204))->colors, gBgPaletteBuffer,
            0x100);
     res = ScriptProc_Start(0xcb05, 0xe2ab);
     ResourceHeader_Relocate((u8 *)&p->backgroundResource, res);
     p->itemResource = p->backgroundResource;
-    AnimSprite_InitLinked((u8 *)&p->background, (u8 *)&p->backgroundResource, 0x36, 0x10, 0, 0, 0, 0);
+    AnimSprite_InitLinked((u8 *)&p->background, (u8 *)&p->backgroundResource, 0x36, 0x10, 0, 0, 0,
+                          0);
     ResourceHeader_Relocate((u8 *)&p->decorationResource, res);
-    AnimSprite_InitLinked((u8 *)&p->decoration, (u8 *)&p->decorationResource, 0x28, 0x10, 0, 0, 0, 0);
+    AnimSprite_InitLinked((u8 *)&p->decoration, (u8 *)&p->decorationResource, 0x28, 0x10, 0, 0, 0,
+                          0);
     p->decoration.flags |= 1;
     p->decoration.position.x = 0;
-    {
-        s16 *targetY = &p->decoration.position.y;
-        s32 k1 = 0xffe0;
-        *targetY = k1;
-    }
-    {
-        res = ScriptProc_Start(0xcb05, 0x530d);
-    }
+    p->decoration.position.y = -0x20;
+    res = ScriptProc_Start(0xcb05, 0x530d);
     ResourceHeader_Relocate((u8 *)&p->titleResource, res);
     AnimSprite_InitLinked((u8 *)&p->title, (u8 *)&p->titleResource, 0x8a, 0x10, 0, 0, 0, 0);
     p->title.position.x = 0;
-    {
-        s16 *targetY = &p->title.position.y;
-        s32 valueY = 0xfff8;
-        *targetY = valueY;
-    }
+    p->title.position.y = -8;
     AnimData_Load(&p->cursorGraphics, 0x593a);
     Sprite_Init((u8 *)&p->cursor, &p->cursorGraphics, 0x11);
     p->cursor.position.x = 0x18;
@@ -358,8 +326,8 @@ s32 GameStart_Init(struct GameStart *p)
     pos.x = 0xa8;
     pos.y = 0x28;
     for (i = 0; i <= 4; i++) {
-        AnimSprite_InitLinked((u8 *)&p->timeDigits[i], (u8 *)&p->itemResource, (i == 2) ? (0x14) : (0),
-                          0x30, 1, 0, 0x3c, &pos);
+        AnimSprite_InitLinked((u8 *)&p->timeDigits[i], (u8 *)&p->itemResource,
+                              (i == 2) ? (0x14) : (0), 0x30, 1, 0, 0x3c, &pos);
         p->timeDigits[i].position.x += i * 8;
         p->timeDigits[i].flags |= 1;
     }
@@ -368,7 +336,7 @@ s32 GameStart_Init(struct GameStart *p)
     pos.y = 0x38;
     for (i = 0; i <= 1; i++) {
         AnimSprite_InitLinked((u8 *)&p->levelDigits[i], (u8 *)&p->itemResource, 0, 0x30, 1, 0, 0x3c,
-                          &pos);
+                              &pos);
         p->levelDigits[i].position.x += i * 8;
         p->levelDigits[i].flags |= 1;
     }
@@ -379,18 +347,11 @@ s32 GameStart_Init(struct GameStart *p)
     else
         Menu_StartFadeIn(3);
     if (gListMenuParameters.b == 0) {
-        u8 *name = gAnimPanelSavedSelections;
-        u8 *slot = gNameEntrySavedState;
-        u8 *end = name;
-        s32 blank = 0x41;
-        u8 *q = name + 0x17;
-        do {
-            *q = blank;
-            q--;
-        } while (((s32)q) >= ((s32)end));
-        name[0x18] = 0;
-        slot[0] = 4;
-        slot[1] = 0;
+        for (i = 0; i < 0x18; i++)
+            gAnimPanelSavedSelections[i] = 0x41;
+        gAnimPanelSavedSelections[0x18] = 0;
+        gNameEntrySavedState[0] = 4;
+        gNameEntrySavedState[1] = 0;
         if (gListMenuParameters.b == 0) {
             p->saveIndex = GameStart_LoadAvailableSave(p);
             Sound_PlaySong(0xb3);

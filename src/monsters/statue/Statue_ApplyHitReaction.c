@@ -2,52 +2,9 @@
 #include "engine/math/hit_spark_random.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
-// confidence=low: collision callback records damage and emits sparks for selected source flags.
-// source/hit land in r6/r4 instead of r4/r6, and the first RNG-index read
-// uses r2 instead of r7 for the cursor.
+#include "monsters/statue.h"
 struct Vec {
     u16 x, y, z, pad;
-};
-struct Source {
-    u8 p0[0xa];
-    u16 type;
-    u8 pc[0x38 - 0xc];
-    u32 flags;
-    u8 p3c[8];
-    u16 reaction;
-};
-struct Hit {
-    u8 p0[0x3e];
-    u16 damage;
-    u8 p40[3];
-    u8 state;
-    u16 blocked;
-};
-struct Target {
-    u8 p0[0x40];
-    struct Vec position;
-    u8 p48[0x6c - 0x48];
-    u8 collider[0xc];
-    struct Vec displayPosition;
-    u8 p80[0xaf - 0x80];
-    u8 direction;
-    u16 reaction;
-    u8 pb2[0x126 - 0xb2];
-    s16 health;
-    s16 damage;
-    u8 p12a[0x130 - 0x12a];
-    u16 flash;
-    u8 p132[0x138 - 0x132];
-    s16 hudA;
-    u16 pad;
-    u16 sparkMask;
-    s16 hudB;
-    u8 p140[2];
-    s16 hudTime;
-    u8 p144[0x15c - 0x144];
-    void *hud;
-    u8 p160[4];
-    u32 damageType;
 };
 extern const struct Vec gUnk_0824FE4C;
 void Collision_CalculateDamageResponse(void *, void *);
@@ -56,48 +13,33 @@ void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
 void SceneHud_SetTimedState(void *, s32, s32, s32, s32, s32);
 void PlayerStats_AddContactHundredths(void *, void *, s32);
 void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
-void Statue_ApplyHitReaction(struct Source *sourceInput, struct Hit *input,
-                                struct Target *targetInput)
+void Statue_ApplyHitReaction(struct ContactCollider *source, struct ContactCollider *hit,
+                             struct Statue *statue)
 {
     struct {
         struct Vec position, velocity;
     } frame;
-    struct Source *source = sourceInput;
-    struct Hit *hit = input;
-    struct Target *target = targetInput;
+
     Collision_CalculateDamageResponse(source, hit);
-    if (hit->blocked) {
-        hit->damage = 0;
-        hit->state = 0;
+    if (hit->responseValue) {
+        hit->cost = 0;
+        hit->costFlags = 0;
     } else {
-        target->damage = hit->damage;
-        target->damageType = source->type;
-        target->reaction = source->reaction;
-        if (source->flags & 0x40) {
-            void *hud;
-            s32 a, b, direction;
-            s32 health;
-            target->reaction = 0x26;
-            target->flash = 8;
+        statue->damage = hit->cost;
+        statue->colliderHitFlags = source->contactFlags;
+        statue->collider.responseValue = source->responseValue;
+        if (source->reactionFlags & 0x40) {
+            statue->collider.responseValue = 0x26;
+            statue->flash = 8;
             Sound_PlaySong(0x211);
-            DamageNumberDisplay_Show(target->collider, target->damage, 0, &target->displayPosition,
-                                     target->p80, 1);
-            hud = target->hud;
-            health = target->health;
-            a = target->hudA;
-            b = target->hudB;
-            direction = 0;
-            if (target->direction == 4)
-                direction = 1;
-            {
-                SceneHud_SetTimedState(hud, health, a, b, direction, target->hudTime);
-            }
-            if (source->flags & 0x40)
-                goto sparks;
+            DamageNumberDisplay_Show(&statue->collider, statue->damage, 0,
+                                     &statue->collider.position, &statue->collider.offset, 1);
+            SceneHud_SetTimedState(statue->owner, statue->hp, statue->maxHp, statue->hudStyle,
+                                   statue->collider.costFlags == 4, statue->hudTime);
         }
-        PlayerStats_AddContactHundredths(source, hit, 0);
-    sparks:
-        if (source->flags & target->sparkMask) {
+        if (!(source->reactionFlags & 0x40))
+            PlayerStats_AddContactHundredths(source, hit, 0);
+        if (source->reactionFlags & (u16)statue->sparkMask) {
             s32 i;
             struct Vec *vel = &frame.velocity;
             struct Vec *pos = &frame.position;
@@ -110,7 +52,7 @@ void Statue_ApplyHitReaction(struct Source *sourceInput, struct Hit *input,
                 u32 sample;
                 u32 x;
                 frame.velocity = gUnk_0824FE4C;
-                frame.position = target->position;
+                frame.position = *(struct Vec *)&statue->sprite.position;
                 value = (u32)gRandomTable;
                 random = HitSpark_NextIndex(*index, limit);
                 sample = HitSpark_Sample(value, random);
@@ -122,13 +64,11 @@ void Statue_ApplyHitReaction(struct Source *sourceInput, struct Hit *input,
                 pos->y += (u8)HitSpark_Sample(value, random);
                 random = HitSpark_NextIndex(random, limit);
                 *index = random;
-                {
-                    u32 last = HitSpark_Sample(value, random);
-                    x = pos->z - 0x40;
-                    last &= mask;
-                    x += last;
-                    pos->z = x;
-                }
+                sample = HitSpark_Sample(value, random);
+                x = pos->z - 0x40;
+                sample &= mask;
+                x += sample;
+                pos->z = x;
                 value = 0;
                 SparkParticle_Spawn(&frame.position, 1, vel, value, 3, 8, 2, 2);
             }

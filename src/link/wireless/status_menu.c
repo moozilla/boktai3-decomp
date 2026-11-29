@@ -37,13 +37,12 @@ void WirelessStatusMenu_LoadPrimaryBackground(struct WirelessStatusMenu *menu, u
 void WirelessStatusMenu_LoadStatusBackground(struct WirelessStatusMenu *menu, int layer)
 {
     void *resource = ScriptProc_Start(0xC091, 0xCF15);
+    struct PaletteResource *palette;
     menu->background = resource;
     Bg_SetupLayers(1, 0, resource, 0, 0, 1, &layer);
     BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
-    {
-        struct PaletteResource *palette = ScriptProc_Start(0x92B3, 0x26BB);
-        CpuSet(palette->banks, gBgPaletteBuffer, 256);
-    }
+    palette = ScriptProc_Start(0x92B3, 0x26BB);
+    CpuSet(palette->banks, gBgPaletteBuffer, 256);
 }
 
 void WirelessStatusMenu_UpdateIdleState(struct WirelessStatusMenu *menu)
@@ -52,7 +51,6 @@ void WirelessStatusMenu_UpdateIdleState(struct WirelessStatusMenu *menu)
         menu->entered = 0;
     menu->timer++;
 }
-
 
 void WirelessStatusMenu_UpdateDisconnectState(struct WirelessStatusMenu *menu)
 {
@@ -127,8 +125,7 @@ void WirelessStatusMenu_UpdateExitState(struct WirelessStatusMenu *menu)
 
 int WirelessStatusMenu_Update(struct WirelessStatusMenu *menu)
 {
-    int previous = menu->state;
-    if (!previous) {
+    if (!menu->state) {
         int state = Wireless_GetStatus();
         if (state == 1)
             WirelessStatusMenu_SetState(menu, 1);
@@ -152,7 +149,6 @@ int WirelessStatusMenu_Destroy(struct WirelessStatusMenu *menu)
 int WirelessStatusMenu_InitFromScript(struct WirelessStatusMenu *menu)
 {
     struct AnimSpriteResource *resource;
-    struct AnimSpriteResource *blob;
     gLinkMenu = (void *)menu;
     PaletteLevels_Reset();
     if (!Script_SeekToKeyword('s'))
@@ -164,12 +160,8 @@ int WirelessStatusMenu_InitFromScript(struct WirelessStatusMenu *menu)
     if (!resource)
         return -1;
     menu->resource = *resource;
-    blob = &menu->resource;
-    ResourceHeader_Relocate(blob, resource);
-    {
-        void *drawable = &menu->animSprite;
-        AnimSprite_InitLinked(drawable, blob, 3, 0x2011, 0, 0, 60, 0);
-    }
+    ResourceHeader_Relocate(&menu->resource, resource);
+    AnimSprite_InitLinked(&menu->animSprite, &menu->resource, 3, 0x2011, 0, 0, 60, 0);
     menu->completionProcedure = Script_GetKeywordValue('r', 0);
     menu->window = -1;
     WirelessStatusMenu_SetState(menu, 0);

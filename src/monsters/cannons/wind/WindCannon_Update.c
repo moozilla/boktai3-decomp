@@ -46,26 +46,22 @@ s32 WindCannon_Update(void *manager, struct FanCannon *p, s32 slot)
         p->wind = p->maximumWind;
         WindCannon_Activate(p);
     }
-    if (p->stopped) {
-        if (p->dead)
-            goto invoke;
+    if (p->stopped && !p->dead) {
         p->wind = 0;
         p->update = WindCannon_UpdateInactive;
     }
     if (p->dead == 0 && *(u16 *)&p->activated == 0) {
         if (p->schedule) {
-            s16 *index = &p->scheduleIndex;
-            if (p->age > p->times[*index]) {
+            if (p->age > p->times[p->scheduleIndex]) {
                 WindCannon_ToggleActiveState(p);
                 p->age = 0;
-                (*index)++;
-                if (*index > p->scheduleCount - 1)
-                    *index = 0;
+                p->scheduleIndex++;
+                if (p->scheduleIndex > p->scheduleCount - 1)
+                    p->scheduleIndex = 0;
             }
         } else if (Mod(p->age, p->period) == 0)
             WindCannon_ToggleActiveState(p);
     }
-invoke:
     Callback_InvokeActor(p, p->update);
     p->sprite.flags &= ~1;
     if (p->dead == 0) {
@@ -78,9 +74,7 @@ invoke:
         c->flags |= 4;
         collider = c;
     }
-    if (p->damage > 0) {
-        if (p->dead != 0)
-            goto tail;
+    if (p->damage > 0 && p->dead == 0) {
         p->health -= p->damage;
         p->f158 = p->f15c;
         Sound_PlaySong(0x13e);
@@ -97,11 +91,9 @@ invoke:
             const u16 *table;
             p->dead = 1;
             if (p->terrain) {
-                s32 cell;
                 TerrainModifiers_UnregisterCell(p->terrainCell);
-                cell = Fan_Cell(&p->sprite.position);
-                TerrainModifiers_RegisterCell(p->terrainCell, cell, 0, p->sprite.position.y >> 8, 0,
-                                              1);
+                TerrainModifiers_RegisterCell(p->terrainCell, Fan_Cell(&p->sprite.position), 0,
+                                              p->sprite.position.y >> 8, 0, 1);
             }
             {
                 struct ContactPosition *v = &center;
@@ -178,7 +170,6 @@ invoke:
             }
         }
     }
-tail:
     if (p->flash > 0 && p->dead == 0) {
         AnimData_SelectPaletteBank(p->graphics, 0x192);
         p->flash--;
@@ -203,9 +194,6 @@ tail:
             scale = 8;
         Anim_SetDurationScale(&p->sequence, (u16)scale);
     }
-    {
-        u32 *sprite = &p->sprite.flags;
-        PlayerCue_StepSequence((struct ContactSwarmSprite *)sprite, &p->sequence);
-    }
+    PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->sprite.flags, &p->sequence);
     p->age++;
 }

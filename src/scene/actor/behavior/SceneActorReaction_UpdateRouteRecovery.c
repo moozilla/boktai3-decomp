@@ -5,6 +5,7 @@
 #include "scene/motion/scene_actor_chase.h"
 #include "scene/motion/scene_actor_straight_route.h"
 #include "scene/actor/scene_actor_attachment.h"
+#include "scene/motion/scene_actor_chase_shared.h"
 
 // confidence=low: timed movement recovery restores a route and saves a delayed control.
 u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *);
@@ -18,16 +19,11 @@ void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *actor)
         actor->base.field2B1 = 0;
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
-    result = SceneActorReaction_BeginContactResponse(actor);
-    if (result)
+    if (SceneActorReaction_BeginContactResponse(actor))
         return;
     if ((s32)actor->base.counter2AC > 60) {
         struct ContactPosition target;
-        {
-            u32 *flags = &actor->base.behaviorFlags;
-            u32 mask = ~0x100;
-            *flags &= mask;
-        }
+        SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x100);
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
         SceneActorTerrain_EnterState(actor, 3, 1, 0);
         SceneActorTerrain_InstallControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
@@ -35,32 +31,23 @@ void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *actor)
         {
             struct ContactPosition *p = &target;
             struct SceneActorChaseRoutePoint *route = group->homeRoute.point;
+            s32 x;
+            s32 z;
             p->x = route->x;
             p->z = route->z;
-            {
-                s32 x = p->x >> 8;
-                s32 z = p->z >> 8;
-
-                savedFlags = &actor->base.behaviorFlags;
-                p->y = SceneActorTerrain_GetHeight(Chase_CellIndex(x, z), p);
-            }
+            x = p->x >> 8;
+            z = p->z >> 8;
+            savedFlags = &actor->base.behaviorFlags;
+            p->y = SceneActorTerrain_GetHeight(Chase_CellIndex(x, z), p);
         }
         target.y = actor->base.body.position.y;
         SceneActorTerrain_RequestPath(actor, group->route, &actor->base.body.position, &target);
         group->destination->pad = 1;
         if (!(u8)SceneActorAttachment_TestPositionWindow(actor, &target, 32, 32)) {
-            {
-                u32 *flags = savedFlags;
-                u32 mask = ~0xc0;
-                *flags &= mask;
-            }
+            SceneActorChase_ClearWordFlags(savedFlags, 0xc0);
             SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
         } else {
-            {
-                u32 *flags = savedFlags;
-                u32 mask = ~0xd0;
-                *flags &= mask;
-            }
+            SceneActorChase_ClearWordFlags(savedFlags, 0xd0);
             SceneActorDelay_Prepare((void *)&group->saved, actor->base.onStanding, 0, 30);
         }
         actor->base.field2C2 = 64;

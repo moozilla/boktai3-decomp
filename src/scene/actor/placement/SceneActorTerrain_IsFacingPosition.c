@@ -7,7 +7,7 @@ u32 SceneActorTerrain_IsFacingPosition(struct SceneActorTerrainView *actor,
     u32 direction;
     s32 cell = SceneActorTerrain_GetCellIndex(position);
     if (actor->terrainCell != cell)
-        goto failed;
+        return 0;
     SceneActorTerrain_Subtract(&difference, position, &actor->position);
     direction = actor->direction;
     angle = Math_Atan2(difference.x, difference.z) - direction;
@@ -15,10 +15,7 @@ u32 SceneActorTerrain_IsFacingPosition(struct SceneActorTerrainView *actor,
         angle -= 256;
     else if (angle < -128)
         angle += 256;
-    if ((angle < 0 ? -angle : angle) <= 48)
-        goto success;
-failed:
+    if (abs(angle) <= 48)
+        return 1;
     return 0;
-success:
-    return 1;
 }

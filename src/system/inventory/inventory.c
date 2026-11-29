@@ -14,8 +14,8 @@ void Inventory_SetUsePermissionFlagsFromScript(void)
 {
     s32 i;
     gInventoryUseFlags = 0;
-    if (Script_SeekToKeyword(0x66)) {
-        for (i = 0; i <= 3; i++) {
+    if (Script_SeekToKeyword('f')) {
+        for (i = 0; i < 4; i++) {
             if (Script_GetValue())
                 gInventoryUseFlags |= 1 << i;
         }
@@ -33,7 +33,7 @@ void Inventory_InitializeSelectionGrid(struct SceneInputGrid *grid, s32 identity
     grid->kind = kind;
     for (i = 0; i < 4; i++)
         for (j = 0; j < 9; j++)
-            grid->cells[j][i] |= 0xFFu;
+            grid->cells[j][i] = 0xFF;
     if (identity) {
         for (i = 0; i < 4; i++)
             for (j = 0; j < 4; j++)
@@ -58,7 +58,6 @@ void Inventory_InitializeSelectionGrid(struct SceneInputGrid *grid, s32 identity
 }
 
 /* Inventory_GetItemCategory: Extracts the low category nibble from an item definition; category meaning tentative */
-
 
 extern const u16 gUnk_08E61280[];
 
@@ -94,72 +93,44 @@ s32 Div(s32, s32);
 
 void Hud_DrawDefaultHealthMeter(void *, s32, s32, s32);
 
-struct QCECC {
-    u8 f[0x424];
-    u16 done;
-    u16 total;
-};
-
-struct SCECC {
-    u8 f[0xa40];
-    struct QCECC *q;
-    u8 f2[0x4866 - 0xa44];
-    s16 value;
-};
-
-void Inventory_RestoreLifePercent(struct SCECC *s, s32 n)
+void Inventory_RestoreLifePercent(struct SceneHudState *s, s32 percent)
 {
-    struct QCECC *q = s->q;
-    s32 v;
+    struct Player *p = s->actionOwner;
     s32 sum;
-    if (q == 0)
+
+    if (p == 0)
         return;
-    v = Div(n * q->total, 100);
-    s->value = v;
-    sum = q->done + s->value;
-    if (sum > q->total) {
-        s->value = q->total - q->done;
-        q->done = q->total;
+    s->appliedStatB = Div(percent * p->maximumStatA, 100);
+    sum = p->currentStatA + s->appliedStatB;
+    if (sum > p->maximumStatA) {
+        s->appliedStatB = p->maximumStatA - p->currentStatA;
+        p->currentStatA = p->maximumStatA;
     } else {
-        q->done = sum;
+        p->currentStatA = sum;
     }
     Hud_DrawDefaultHealthMeter(s, 1, 2, 12);
 }
 
-void sub_0813D834(void *, s32, s32);
+void sub_0813D834(struct Player *, s32, s32);
 
-struct QCF2C {
-    u8 f[0x424];
-    u16 done;
-    u16 total;
-};
-
-struct SCF2C {
-    u8 f[0xa40];
-    struct QCF2C *q;
-    u8 f2[0x4866 - 0xa44];
-    s16 value;
-};
-
-void Inventory_RestoreLifePercentTimed(struct SCF2C *s, s32 n, s32 extra)
+void Inventory_RestoreLifePercentTimed(struct SceneHudState *s, s32 percent, s32 duration)
 {
-    struct QCF2C *q = s->q;
-    s32 v;
+    struct Player *p = s->actionOwner;
     s32 sum;
-    if (q == 0)
+
+    if (p == 0)
         return;
-    v = Div(n * q->total, 100);
-    s->value = v;
-    sum = q->done + s->value;
-    if (sum > q->total) {
-        s->value = q->total - q->done;
-        q->done = q->total;
+    s->appliedStatB = Div(percent * p->maximumStatA, 100);
+    sum = p->currentStatA + s->appliedStatB;
+    if (sum > p->maximumStatA) {
+        s->appliedStatB = p->maximumStatA - p->currentStatA;
+        p->currentStatA = p->maximumStatA;
     } else {
-        q->done = sum;
+        p->currentStatA = sum;
     }
     Hud_DrawDefaultHealthMeter(s, 1, 2, 12);
-    if (extra > 0)
-        sub_0813D834(q, 0, extra * 60);
+    if (duration > 0)
+        sub_0813D834(p, 0, duration * 60);
 }
 
 void Hud_DrawDefaultEnergyMeter(struct SceneHudState *, s32, s32, s32, s32, s32);
@@ -192,37 +163,23 @@ void SceneHud_ApplyStatBPercent(struct SceneHudState *s, s32 percent, s32 durati
     }
 }
 
-#define Player_ClearScriptStatus Player_ClearStateTimer
+void Player_ClearStateTimer(struct Player *, s32);
 
-struct PlayerStatusPanel {
-    u8 unknown0[0xA40];
-    struct Player *player;
-    u8 unknownA44[0x3E22];
-    u16 resetState;
-};
-
-void Player_ClearScriptStatus(struct Player *, s32);
-
-void PlayerStatusPanel_ResetScriptCounters(struct PlayerStatusPanel *panel, s32 mask)
+void PlayerStatusPanel_ResetScriptCounters(struct SceneHudState *s, s32 mask)
 {
-    struct Player *player = panel->player;
+    struct Player *player = s->actionOwner;
     s32 i;
+
     if (player) {
-        panel->resetState = 0;
-        for (i = 0; i <= 1; i++) {
+        s->appliedStatB = 0;
+        for (i = 0; i < 2; i++) {
             if ((mask >> i) & 1)
-                Player_ClearScriptStatus(player, i);
+                Player_ClearStateTimer(player, i);
         }
-        if (mask & 8) {
-            u32 index = player->timedEventSlot;
-            struct GameState *state = gGameState;
-            u32 address = index * 4 + (u32)state;
-            *(u32 *)(address + 0x628) = 0;
-        }
+        if (mask & 8)
+            *(player->timedEventSlot + gGameState->counters628) = 0;
     }
 }
-
-#define SceneHud_GetSelectedAction Inventory_GetQuantityByStorage
 
 void SceneHud_ApplyTimedSceneMode(struct SceneHudState *s, s32 mode, s32 duration)
 {
@@ -239,12 +196,6 @@ void SceneHud_ApplyTimedSceneMode(struct SceneHudState *s, s32 mode, s32 duratio
     }
 }
 
-struct StatBlock {
-    u8 pad[0x18];
-    s16 base[4];
-    s16 bonus[4];
-};
-
 s32 Mod(s32, s32);
 
 static inline int nextRandom(void)
@@ -257,32 +208,27 @@ static inline int nextRandom(void)
 
 s32 SceneHud_SelectUpgradeableStat(s32 amount)
 {
-    s32 start, i, a;
-    struct StatBlock *g;
-    a = amount;
-    start = Mod(nextRandom() >> 3, 3);
-    g = gGameState;
-    {
-        s16 *e = (s16 *)(start * 2 + (u32)g);
-        if (e[12] + e[16] + a > 100)
-            a = 100 - e[12] - e[16];
-    }
-    if (a > 0)
+    s32 increase = amount;
+    s32 start = Mod(nextRandom() >> 3, 3);
+    s32 i;
+
+    if (*(s16 *)&gGameState->baseStats[start] + *(s16 *)&gGameState->statBonuses[start] + increase >
+        100)
+        increase =
+            100 - *(s16 *)&gGameState->baseStats[start] - *(s16 *)&gGameState->statBonuses[start];
+    if (increase > 0)
         return start;
-    for (i = 0; i <= 2; i++) {
-        a = amount;
-        {
-            s16 *e = (s16 *)(i * 2 + (u8 *)g);
-            if (e[12] + e[16] + a > 100)
-                a = 100 - e[12] - e[16];
-        }
-        if (a > 0)
+    for (i = 0; i < 3; i++) {
+        increase = amount;
+        if (*(s16 *)&gGameState->baseStats[i] + *(s16 *)&gGameState->statBonuses[i] + increase >
+            100)
+            increase =
+                100 - *(s16 *)&gGameState->baseStats[i] - *(s16 *)&gGameState->statBonuses[i];
+        if (increase > 0)
             return i;
     }
     return 0xff;
 }
-
-#define Player_RecalculateStats Player_RefreshStatsAndVitals
 
 s32 SceneHud_SelectUpgradeableStat(s32);
 
@@ -296,10 +242,9 @@ void InventoryPanel_DrawStatComparison(void *, s32, s32, s32, s32, s32);
 
 static inline s32 ClampIncrease(s32 index, s32 amount)
 {
-    struct GameState *state = gGameState;
-    struct GameState *entry = (struct GameState *)(index * 2 + (u32)state);
-    s32 base = (s16)entry->baseStats[0];
-    s32 bonus = (s16)entry->statBonuses[0];
+    s32 base = *(s16 *)&gGameState->baseStats[index];
+    s32 bonus = *(s16 *)&gGameState->statBonuses[index];
+
     if (base + bonus + amount > 100)
         amount = 100 - base - bonus;
     return amount;
@@ -308,7 +253,6 @@ static inline s32 ClampIncrease(s32 index, s32 amount)
 void SceneHud_IncreaseStatBonus(struct SceneHudState *s, s32 index, s32 amount)
 {
     struct Player *p = s->actionOwner;
-    struct GameState *entry;
     s32 increase;
     if (p) {
         if (index <= 2)
@@ -322,8 +266,7 @@ void SceneHud_IncreaseStatBonus(struct SceneHudState *s, s32 index, s32 amount)
         increase = s->appliedStatIncrease;
         increase = ClampIncrease(s->selectedStat, increase);
         s->appliedStatIncrease = increase;
-        entry = (struct GameState *)(s->selectedStat * 2 + (u32)gGameState);
-        entry->statBonuses[0] += increase;
+        *(s->selectedStat + gGameState->statBonuses) += increase;
         Player_RefreshStatsAndVitals(p);
         Hud_DrawStatusMetersAndCounts(s, 2, 12);
         MenuDisplay_DrawStatComparison(s, 10, 6);
@@ -331,35 +274,19 @@ void SceneHud_IncreaseStatBonus(struct SceneHudState *s, s32 index, s32 amount)
     }
 }
 
-struct QD308 {
-    u8 f[0x418];
-    u8 mode;
-};
-
-struct SD308 {
-    u8 f0[0xa40];
-    struct QD308 *q;
-    u8 f1[0x42a0 - 0xa44];
-    u8 state2;
-    u8 f2[0x4870 - 0x42a1];
-    u8 state;
-    u8 x;
-    u16 y;
-};
-
-void Inventory_BeginItemEffect(struct SD308 *s, u32 x, u32 y)
+void Inventory_BeginItemEffect(struct SceneHudState *s, u32 mode, u32 kind)
 {
-    struct QD308 *q = s->q;
-    if (q == 0)
+    struct Player *p = s->actionOwner;
+    if (p == 0)
         return;
-    s->x = x;
-    if (q->mode == 6) {
-        if ((u8)x == 0)
-            s->x = 2;
-        else if ((u8)x == 2)
-            s->x = 0;
+    s->particleEffectMode = mode;
+    if (p->actionMode == 6) {
+        if ((u8)mode == 0)
+            s->particleEffectMode = 2;
+        else if ((u8)mode == 2)
+            s->particleEffectMode = 0;
     }
-    s->y = y;
-    s->state = 1;
-    s->state2 = 1;
+    s->particleEffectKind = kind;
+    s->particleEffectRequested = 1;
+    s->statusRefreshRequested = 1;
 }

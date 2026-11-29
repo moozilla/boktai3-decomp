@@ -1,63 +1,36 @@
+#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_reaction.h"
+#include "scene/actor/scene_actor_drawable_flags.h"
 void SceneActorReaction_BeginReactionSound(struct ChaseActor *actor)
 {
-    u32 state;
-    u32 timerZero;
     struct SceneActorReactionGroup *group = (void *)&actor->group.common;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorReaction_ResetRouteControl(actor, &group->control);
-        {
-            switch (actor->base.category) {
-                case 4:
-                    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
-                    Sound_PlaySong(212);
-                    break;
-                case 1:
-                    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
-                    Sound_PlaySong(253);
-                    break;
-                case 3:
-                case 5:
-                case 6:
-                case 7:
-                case 21:
-                    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
-                    Sound_PlaySong(318);
-                    break;
-                case 25:
-                    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
-                    Sound_PlaySong(459);
-                    break;
-            }
-            {
-                u16 *timer = (u16 *)(((u8 *)actor) + 0x178);
-                timerZero = 0;
-                *timer = timerZero;
-            }
+        switch (actor->base.category) {
+            case 4:
+                SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
+                Sound_PlaySong(212);
+                break;
+            case 1:
+                SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
+                Sound_PlaySong(253);
+                break;
+            case 3:
+            case 5:
+            case 6:
+            case 7:
+            case 21:
+                SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
+                Sound_PlaySong(318);
+                break;
+            case 25:
+                SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
+                Sound_PlaySong(459);
+                break;
         }
-        while (0)
-            ;
-        if (actor->base.drawableKind == 0) {
-            u32 *sequence = actor->base.drawable;
-            u32 mask = timerZero - 2;
-            *sequence &= mask;
-        } else {
-            u8 *tile = (u8 *)actor->base.drawable + 0x20;
-            u32 mask = ~1;
-            *(u32 *)(tile + 8) &= mask;
-        }
-        {
-            u32 zero;
-            u8 *first;
-            state = 3;
-            first = &actor->base.state2A8;
-            zero = 0;
-            *first = state;
-            actor->base.phase2A9 = zero;
-            actor->base.behavior2AA = zero;
-            actor->base.counter2AC = zero;
-            actor->base.field2B1 = 1;
-        }
+        actor->base.colliderA.responseValue = 0;
+        ActorStatus_ClearDrawableFlags(actor, 1);
+        SceneActorTerrain_EnterState(actor, 3, 0, 0);
         actor->base.attachmentTimer = 0;
     }
 }

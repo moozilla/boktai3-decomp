@@ -1,11 +1,8 @@
 #include "link/wireless/scene_pool.h"
 
-struct Values {
-    s32 x, y, z, unused;
-};
 s32 ScenePool_ParseEntryParameters(struct ScenePoolEntry *entry)
 {
-    struct Values position;
+    struct ScenePoolVec32 position;
     s32 range;
     entry->scriptId = Script_GetKeywordValue('n', 0);
     entry->kind = Script_GetKeywordValue('t', 1);
@@ -19,34 +16,22 @@ s32 ScenePool_ParseEntryParameters(struct ScenePoolEntry *entry)
         entry->parameter = 20;
     }
     if (Script_SeekToKeyword('p')) {
-        {
-            struct Values *dst = &position;
-            dst->x = Script_GetPc() ? Script_GetValue() : 0;
-        }
-        {
-            struct Values *dst = &position;
-            dst->y = Script_GetPc() ? Script_GetValue() : 0;
-        }
-        {
-            struct Values *dst = &position;
-            dst->z = Script_GetPc() ? Script_GetValue() : 0;
-        }
+        position.x = Script_GetPc() ? Script_GetValue() : 0;
+        position.y = Script_GetPc() ? Script_GetValue() : 0;
+        position.z = Script_GetPc() ? Script_GetValue() : 0;
     } else {
         position.x = 0;
         position.y = 0;
         position.z = 0;
     }
     {
-        s32 *dst = &entry->position.x;
-        entry->position.x = position.x << 12;
-        dst[1] = position.y << 12;
-        dst[2] = position.z << 12;
+        struct ScenePoolVec32 *dst = &entry->position;
+        dst->x = position.x << 12;
+        dst->y = position.y << 12;
+        dst->z = position.z << 12;
     }
     range = Script_GetKeywordValue('r', 20000);
     entry->origin = entry->position.x;
     entry->limit = entry->position.x + (range << 12);
-    entry->state = 0;
-    entry->stateFrame = 0;
-    entry->stateEntered = 1;
-    Memory_Clear(entry->history, 0x100);
+    ScenePool_EnterStateAndClearHistory(entry, 0);
 }

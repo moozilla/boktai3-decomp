@@ -9,31 +9,25 @@ void SceneHud_TickWidgetSlides(struct SceneHudState *hud)
 
     if (hud->primarySlideTimer) {
         hud->primarySlideTimer--;
-        row = 0;
-        do {
+        for (row = 0; row < 3; row++) {
             hud->primaryWidgets[row].position.y = PauseMenu_GetEquipmentRowY(
                 hud, row, hud->primarySelection, 3, hud->primarySlideTimer);
-            row++;
-        } while (row < 3);
+        }
     }
 
     if (hud->secondarySlideTimer) {
         hud->secondarySlideTimer--;
-        row = 0;
-        do {
+        for (row = 0; row < 3; row++) {
             hud->secondaryWidgets[row].position.y =
                 PauseMenu_GetEquipmentRowY(hud, row, hud->selection, 3, hud->secondarySlideTimer);
-            row++;
-        } while (row < 3);
+        }
     }
 
     if (hud->tertiarySlideTimer) {
         hud->tertiarySlideTimer--;
-        row = 0;
-        do {
+        for (row = 0; row < 3; row++) {
             hud->tertiaryWidgets[row].position.y = PauseMenu_GetEquipmentRowY(
                 hud, row, hud->tertiarySelection, 3, hud->tertiarySlideTimer);
-            row++;
-        } while (row < 3);
+        }
     }
 }

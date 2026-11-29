@@ -16,12 +16,13 @@ struct SelectionMenu {
     u16 cancelScript, confirmScript;
     u8 graphicData[8];
     struct AnimSpriteResource panelResource, iconResource;
-    struct SceneInputPanelDrawable panel;
+    struct DisplaySequenceSprite panel;
+    u8 panelGraphics[0x1C];
     struct AnimSprite panels[2], cursors[3], markers[8];
     struct AnimSprite highlight, heading, icons[19];
     u8 result[16];
     void (*callback)(struct SelectionMenu *);
-    u32 actorMessages, itemMessages, promptMessages;
+    const u8 *actorMessages, *itemMessages, *promptMessages;
 };
 struct SelectionMenuItem {
     u8 graphic, unknown1[9], available, unknownB[5];

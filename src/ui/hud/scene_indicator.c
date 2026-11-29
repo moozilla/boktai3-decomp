@@ -30,6 +30,7 @@ void SceneIndicator_Initialize(struct SceneIndicators *m, struct SceneIndicator 
 void SceneIndicator_Update(struct SceneIndicators *owner, struct SceneIndicator *p)
 {
     u8 old;
+    int visible;
     if (p->disabled) {
         if (p->visible) {
             p->visible = 0;
@@ -40,7 +41,7 @@ void SceneIndicator_Update(struct SceneIndicators *owner, struct SceneIndicator 
     old = p->visible;
     switch (p->mode) {
         case 0:
-            if (p->timer >= (u32)(s16)p->times[p->index]) {
+            if (p->timer >= (s16)p->times[p->index]) {
                 p->index++;
                 if (p->index >= p->count)
                     p->index = 0;
@@ -73,11 +74,9 @@ void SceneIndicator_Update(struct SceneIndicators *owner, struct SceneIndicator 
         case 2:
             break;
     }
-    {
-        int visible = p->visible;
-        if (old != visible)
-            IndicatorSprite_SetFrame(&p->sprite, p->frame + visible);
-    }
+    visible = p->visible;
+    if (old != visible)
+        IndicatorSprite_SetFrame(&p->sprite, p->frame + visible);
     if (p->visible == 1)
         Collider_Refresh(&p->collider);
     p->timer++;
@@ -90,36 +89,39 @@ void SceneIndicator_Destroy(struct SceneIndicators *owner, struct SceneIndicator
 
 int SceneIndicators_Update(struct SceneIndicators *m)
 {
-    int i;
+    int i, x, y, tile;
     struct SceneIndicator *p = m->indicators;
-    for (i = 15; i >= 0; i--, p++)
+
+    for (i = 0; i < 16; i++, p++) {
         if (p->active)
             SceneIndicator_Update(m, p);
-    {
-        int x = gPlayers[0]->position.x >> 8, y = gPlayers[0]->position.z >> 8, tile;
-        if (x < 0 || y < 0 || x >= gTerrainWidth || y >= gTerrainHeight)
-            tile = 0;
-        else
-            tile = gTerrainMap->rows[y] + x;
-        m->tile = tile;
     }
+    x = gPlayers[0]->position.x >> 8;
+    y = gPlayers[0]->position.z >> 8;
+    if (x < 0 || y < 0 || x >= gTerrainWidth || y >= gTerrainHeight)
+        tile = 0;
+    else
+        tile = gTerrainMap->rows[y] + x;
+    m->tile = tile;
     return 0;
 }
 
 u32 SceneIndicators_Destroy(struct SceneIndicators *s)
 {
-    struct SceneIndicator *e = s->indicators;
-    s32 i;
-    for (i = 15; i >= 0; i--, e++) {
-        SceneIndicator_Destroy(s, e);
+    int i;
+    struct SceneIndicator *p = s->indicators;
+
+    for (i = 0; i < 16; i++, p++) {
+        SceneIndicator_Destroy(s, p);
     }
-    return (u32)(gSceneIndicators = 0);
+    gSceneIndicators = 0;
+    return 0;
 }
 
 int SceneIndicators_Initialize(struct SceneIndicators *m)
 {
     int i;
-    struct SceneIndicator *first;
+    struct SceneIndicator *p;
     gSceneIndicators = m;
     m->count = 0;
     if (Script_SeekToKeyword('t')) {
@@ -139,26 +141,20 @@ int SceneIndicators_Initialize(struct SceneIndicators *m)
                 return -1;
         m->count = 4;
     }
-    {
-        int has = Script_SeekToKeyword('p');
-        first = m->indicators;
-        if (has) {
-            for (i = 0; i < 4; i++) {
-                int value;
-                if (Script_GetPc()) {
-                    value = Script_GetValue();
-                    m->count++;
-                } else
-                    value = 0;
-                AnimData_SelectPaletteBank(&m->animations[i], m->animations[i].paletteKey + value);
-            }
+    if (Script_SeekToKeyword('p')) {
+        for (i = 0; i < 4; i++) {
+            int value;
+            if (Script_GetPc()) {
+                value = Script_GetValue();
+                m->count++;
+            } else
+                value = 0;
+            AnimData_SelectPaletteBank(&m->animations[i], m->animations[i].paletteKey + value);
         }
     }
-    {
-        struct SceneIndicator *p = first;
-        for (i = 15; i >= 0; i--, p++)
-            SceneIndicator_Initialize(m, p);
-    }
+    p = m->indicators;
+    for (i = 0; i < 16; i++, p++)
+        SceneIndicator_Initialize(m, p);
     if (gPlayers[0]) {
         int x = gPlayers[0]->position.x >> 8, y = gPlayers[0]->position.z >> 8, tile;
         if (x < 0 || y < 0 || x >= gTerrainWidth || y >= gTerrainHeight)
@@ -175,7 +171,7 @@ struct SceneIndicators *SceneIndicators_Create(void)
     struct SceneIndicators *p;
     if (gSceneIndicators != 0)
         return gSceneIndicators;
-    p = Task_Create(0x8, 0xbd0);
+    p = Task_Create(0x8, sizeof(struct SceneIndicators));
     if (p != 0) {
         Task_SetCallbacks(p, SceneIndicators_Update, SceneIndicators_Destroy);
         if (SceneIndicators_Initialize(p) < 0) {
@@ -186,30 +182,26 @@ struct SceneIndicators *SceneIndicators_Create(void)
     return p;
 }
 
-struct SceneIndicator *SceneIndicators_FindFreeSlot(struct SceneIndicators *p)
+struct SceneIndicator *SceneIndicators_FindFreeSlot(struct SceneIndicators *m)
 {
-    struct SceneIndicator *q = p->indicators;
-    s32 i = 0;
-    while (i <= 15) {
-        if (q->active == 0) {
-            return q;
-        }
-        i++;
-        q++;
+    struct SceneIndicator *p = m->indicators;
+    int i;
+
+    for (i = 0; i < 16; i++, p++) {
+        if (!p->active)
+            return p;
     }
     return 0;
 }
 
-struct SceneIndicator *SceneIndicators_FindById(struct SceneIndicators *p, u32 key)
+struct SceneIndicator *SceneIndicators_FindById(struct SceneIndicators *m, u32 key)
 {
-    struct SceneIndicator *q = p->indicators;
-    s32 i = 0;
-    while (i <= 15) {
-        if (q->active != 0 && q->id == key) {
-            return q;
-        }
-        i++;
-        q++;
+    struct SceneIndicator *p = m->indicators;
+    int i;
+
+    for (i = 0; i < 16; i++, p++) {
+        if (p->active && p->id == key)
+            return p;
     }
     return 0;
 }
@@ -297,14 +289,8 @@ int SceneIndicator_CreateFromScript(void)
         if (p->count & 1)
             return -1;
         p->mode = 0;
-        position = &p->sprite.position;
-        sprite = &p->sprite;
-        collider = &p->collider;
     } else {
         int i;
-        position = &p->sprite.position;
-        sprite = &p->sprite;
-        collider = &p->collider;
         for (i = 0; i < 8; i++)
             p->times[i] = 0xFFFF;
     }
@@ -317,6 +303,9 @@ int SceneIndicator_CreateFromScript(void)
         p->visible = Script_GetValue();
     }
     p->animation = Script_GetKeywordValue('E', 0);
+    position = &p->sprite.position;
+    sprite = &p->sprite;
+    collider = &p->collider;
     Sprite_ApplyAnimation(sprite, &m->animations[p->animation]);
     sprite->frame = p->frame + p->visible;
     Collider_SetPosition(collider, position, 0);

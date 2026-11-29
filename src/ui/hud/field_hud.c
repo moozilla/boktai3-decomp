@@ -1,4 +1,5 @@
 #include "engine/engine_pause.h"
+#include "engine/video/palette_resource.h"
 #include "ui/hud/field_hud.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
 
@@ -58,13 +59,12 @@ void FieldHud_RefreshGaugeIndex(struct FieldHudWidgets *widgets)
 
 void FieldHud_UpdateTimeDigits(struct FieldHudWidgets *widgets)
 {
-    s32 **source = &widgets->timeSource;
     s32 minutes, fraction, digit;
-    if (!*source)
+    if (!widgets->timeSource)
         return;
-    minutes = Div(**source, 60);
-    fraction = Div((**source - minutes * 60) * 169, 10);
-    if (**source > 59999) {
+    minutes = Div(*widgets->timeSource, 60);
+    fraction = Div((*widgets->timeSource - minutes * 60) * 169, 10);
+    if (*widgets->timeSource > 59999) {
         AnimSprite_SelectGlyph(&widgets->timeDigits[0], widgets->timeResource, 50);
         AnimSprite_SelectGlyph(&widgets->timeDigits[1], widgets->timeResource, 50);
         AnimSprite_SelectGlyph(&widgets->timeDigits[2], widgets->timeResource, 50);
@@ -106,13 +106,13 @@ s32 NumericDisplay_InitializeWidgets(struct FieldHudWidgets *widgets, s32 *timeS
 {
     s32 i;
     s32 x;
-    s32 result, ret;
-    void *script;
-    script = ScriptProc_Start(0xCB05, 0x530D);
+    void *script = ScriptProc_Start(0xCB05, 0x530D);
+
     widgets->timeScript = script;
     ResourceHeader_Relocate(widgets->timeResource, script);
-    i = 0;
-    do {
+    for (i = 0; i < 6; i++) {
+        s32 result;
+
         switch (i) {
             case 0:
                 x = 0x58;
@@ -136,22 +136,18 @@ s32 NumericDisplay_InitializeWidgets(struct FieldHudWidgets *widgets, s32 *timeS
                 x = 0;
                 break;
         }
-        result = AnimSprite_InitLinked(&widgets->timeDigits[i], widgets->timeResource, 0x29, 0x10, 0, 0,
-                                   0, 0);
-        if (result != 0) {
-            ret = -1;
-            goto end;
-        }
+        result = AnimSprite_InitLinked(&widgets->timeDigits[i], widgets->timeResource, 0x29, 0x10,
+                                       0, 0, 0, 0);
+        if (result != 0)
+            return -1;
         widgets->timeDigits[i].position.x = x;
-        widgets->timeDigits[i].position.z = result;
-        widgets->timeDigits[i].position.y = result;
+        widgets->timeDigits[i].position.z = 0;
+        widgets->timeDigits[i].position.y = 0;
         widgets->timeDigits[i].flags &= ~1;
         widgets->timeDigits[i].palette = gPaletteBankData;
-    } while (++i <= 5);
+    }
     widgets->timeSource = timeSource;
-    ret = 0;
-end:
-    return ret;
+    return 0;
 }
 
 void Palette_InitColorTransition(struct FieldHudWidgets *widgets, u32 x, u32 y, u32 z, u32 endX,
@@ -310,22 +306,22 @@ void MeterDisplay_InitializeWidgets(struct FieldHudWidgets *widgets)
 
 void FieldHud_InitializeNumber(struct FieldHudWidgets *widgets, s32 *source)
 {
-    s32 value;
+    struct PaletteResource *resource;
     widgets->source = source;
     widgets->value = *source;
-    value = widgets->value;
-    if (widgets->value > 999)
-        value = 999;
-    widgets->displayedValue = value;
+    widgets->displayedValue = widgets->value > 999 ? 999 : widgets->value;
     widgets->numberColor = 0x1084;
     widgets->numberStep = Div(widgets->value * 3, 10);
-    CpuSet((u8 *)ScriptProc_Start(0x92B3, 0x6458) + 0x1B4, widgets->numberResource, 8);
+    resource = ScriptProc_Start(0x92B3, 0x6458);
+    CpuSet(resource->banks[13], widgets->numberResource, 8);
 }
 
 void FieldHud_InitializeGauge(struct FieldHudWidgets *widgets, s32 *source)
 {
+    struct PaletteResource *resource;
     widgets->fill = 0;
-    widgets->paletteResource = (const u16 *)((u8 *)ScriptProc_Start(0x92B3, 0x6458) + 0x14);
+    resource = ScriptProc_Start(0x92B3, 0x6458);
+    widgets->paletteResource = resource->banks[0];
     widgets->gaugeSource = source;
 }
 

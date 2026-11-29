@@ -1,13 +1,13 @@
 #include "global.h"
+#include "bosses/sabata/sabata_actor_state.h"
 
-s32 SceneActors_ConsumePendingSignal(u8 *p)
+s32 SceneActors_ConsumePendingSignal(struct SabataActorState *p)
 {
-    u8 *q = p + 0x476;
     s32 r;
-    if (*q == 0) {
+    if (p->frontalImpact == 0) {
         r = 0;
     } else {
-        *q = 0;
+        p->frontalImpact = 0;
         r = 1;
     }
     return r;

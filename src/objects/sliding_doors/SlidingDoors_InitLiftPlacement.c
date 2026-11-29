@@ -8,12 +8,8 @@ void *SceneParticleBurst_EnsureSingleton(u32, u32);
 void SlidingDoors_InitLiftPlacement(struct SceneObjPool *mgr, struct SceneObjSlot *obj)
 {
     s32 cell = cellIndexAt(&obj->pos.position);
-    u8 *dir;
-    struct SceneObjSlot *sprite;
-    s32 d;
-    d = obj->dir;
-    dir = &obj->dir;
-    switch (d) {
+    struct DisplaySequenceSprite *sprite;
+    switch (obj->dir) {
         case 0:
             obj->cellA = cell - 1;
             obj->cellB = cell;
@@ -21,7 +17,7 @@ void SlidingDoors_InitLiftPlacement(struct SceneObjPool *mgr, struct SceneObjSlo
             obj->loweredPose = 1;
             break;
         case 1:
-            obj->cellA = cell - (u16)((struct TerrainGrid *)gTerrainMap->cells)->width;
+            obj->cellA = cell - ((struct TerrainGrid *)gTerrainMap->cells)->width;
             obj->cellB = cell;
             obj->pos.position.x += 0x80;
             obj->loweredPose = 1;
@@ -34,7 +30,7 @@ void SlidingDoors_InitLiftPlacement(struct SceneObjPool *mgr, struct SceneObjSlo
             break;
         case 3:
             obj->cellA = cell;
-            obj->cellB = cell - (u16)((struct TerrainGrid *)gTerrainMap->cells)->width;
+            obj->cellB = cell - ((struct TerrainGrid *)gTerrainMap->cells)->width;
             obj->pos.position.x += 0x80;
             obj->loweredPose = 2;
             break;
@@ -45,7 +41,7 @@ void SlidingDoors_InitLiftPlacement(struct SceneObjPool *mgr, struct SceneObjSlo
             obj->loweredPose = 0;
             break;
         case 5:
-            obj->cellA = cell - (u16)((struct TerrainGrid *)gTerrainMap->cells)->width;
+            obj->cellA = cell - ((struct TerrainGrid *)gTerrainMap->cells)->width;
             obj->cellB = cell;
             obj->pos.position.x += 0x80;
             obj->loweredPose = 0;
@@ -58,7 +54,7 @@ void SlidingDoors_InitLiftPlacement(struct SceneObjPool *mgr, struct SceneObjSlo
             break;
         case 7:
             obj->cellA = cell;
-            obj->cellB = cell - (u16)((struct TerrainGrid *)gTerrainMap->cells)->width;
+            obj->cellB = cell - ((struct TerrainGrid *)gTerrainMap->cells)->width;
             obj->pos.position.x += 0x80;
             obj->loweredPose = 1;
             break;
@@ -70,25 +66,24 @@ void SlidingDoors_InitLiftPlacement(struct SceneObjPool *mgr, struct SceneObjSlo
             break;
         case 9:
             obj->cellA = cell;
-            obj->cellB = cell - (u16)((struct TerrainGrid *)gTerrainMap->cells)->width;
+            obj->cellB = cell - ((struct TerrainGrid *)gTerrainMap->cells)->width;
             obj->pos.position.x += 0x80;
             obj->loweredPose = 0;
             break;
     }
     obj->cellHeight = *SceneActorTerrain_GetCell(obj->cellA) & 15;
     TerrainModifiers_RegisterCell(obj->terrain, obj->cellA, 0, obj->cellHeight, 0xff, 0);
-    obj->pose = *(u8 *)&obj->loweredPose;
-    obj->poseFrame = 0;
-    sprite = obj;
+    SceneObjSlot_ResetPose(obj, obj->loweredPose);
+    sprite = &obj->sprite;
     Sprite_Init(sprite, &mgr->animationData[1][obj->animationIndex], 0);
-    obj->sprite.position = obj->r0.signedPosition;
-    if (!(*dir & 1)) {
-        obj->sprite.position.z += 0x80;
+    sprite->position = obj->r0.signedPosition;
+    if (!(obj->dir & 1)) {
+        sprite->position.z += 0x80;
     } else {
-        obj->sprite.position.x += 0x80;
-        obj->sprite.flags |= 4;
+        sprite->position.x += 0x80;
+        sprite->flags |= 4;
     }
-    obj->q0.signedPosition = sprite->sprite.position;
+    obj->q0.signedPosition = sprite->position;
     if (obj->variant == 0)
         obj->callback = SlidingDoors_UpdateLowered;
     else if (obj->variant == 1)
@@ -99,37 +94,26 @@ void SlidingDoors_InitLiftPlacement(struct SceneObjPool *mgr, struct SceneObjSlo
         obj->timer = 0;
         obj->variant = 1;
         obj->callback = SlidingDoors_UpdateLowered;
-        obj->pose = *(u8 *)&obj->loweredPose;
-        obj->poseFrame = 0;
-        obj->terrain->cell.flags &= 0xfffd;
+        SceneObjSlot_ResetPose(obj, obj->loweredPose);
+        obj->terrain->cell.flags &= ~2;
         obj->terrain->cell.flags |= 3;
-        obj->terrain->flags &= 0xfffe;
+        obj->terrain->flags &= ~1;
         obj->terrain->cell.shapeAndHeight =
             (obj->terrain->cell.shapeAndHeight & 0xf0) | (obj->cellHeight + 1);
         obj->lift = 0;
-        {
-            u16 t = obj->r0.position.y;
-            obj->q0.position.y = t;
-        }
+        obj->q0.position.y = obj->r0.position.y;
     } else if (obj->variant == 1) {
         obj->timer = 0;
         obj->variant = 0;
         obj->callback = SlidingDoors_UpdateRaised;
-        obj->pose = 0;
-        obj->poseFrame = 0;
-        obj->terrain->cell.flags &= 0xfffc;
+        SceneObjSlot_ResetPose(obj, 0);
+        obj->terrain->cell.flags &= ~3;
         obj->terrain->cell.flags |= 2;
         obj->terrain->flags |= 1;
         obj->terrain->cell.shapeAndHeight =
             (obj->terrain->cell.shapeAndHeight & 0xf0) | obj->cellHeight;
-        {
-            u16 t = obj->maxLift;
-            obj->lift = t;
-        }
-        {
-            u16 t = obj->r0.position.y + obj->maxLift;
-            obj->q0.position.y = t;
-        }
+        obj->lift = obj->maxLift;
+        obj->q0.position.y = obj->r0.position.y + obj->maxLift;
     }
     obj->raisedScript = 0;
     obj->loweredScript = 0;

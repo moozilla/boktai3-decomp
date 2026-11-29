@@ -9,18 +9,16 @@ s32 SceneInput_TickPairTransition(struct SceneInputPair *pair)
     } else {
         s32 remaining = pair->duration - pair->frame;
         s32 divisor = remaining + 1;
-        struct SceneInputPosition *target = pair->targets;
-        struct SceneInputMovingWidget *widget = (void *)&pair->widgets[0].flags;
-        s32 i = 1;
-        do {
+        s32 i;
+        for (i = 0; i < 2; i++) {
+            struct AnimSprite *widget = &pair->widgets[i];
             if (!(widget->flags & 1)) {
-                widget->position.x = Div(widget->position.x * remaining + target->x, divisor);
-                widget->position.y = Div(widget->position.y * remaining + target->y, divisor);
+                widget->position.x =
+                    Div(widget->position.x * remaining + pair->targets[i].x, divisor);
+                widget->position.y =
+                    Div(widget->position.y * remaining + pair->targets[i].y, divisor);
             }
-            target++;
-            widget++;
-            i--;
-        } while (i >= 0);
+        }
         return 0;
     }
 }

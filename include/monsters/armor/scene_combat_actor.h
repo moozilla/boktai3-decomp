@@ -66,6 +66,9 @@ struct ActorControllerVelocity {
 };
 
 /* One actor owns two loose particles, a facing marker, and nine fragments. */
+/* SceneCombatActor.flags bit set while the actor guards (tentative). */
+#define SCENE_COMBAT_ACTOR_GUARDING 2
+
 struct SceneCombatActor {
     u8 unknown0[0x18];
     struct ActorControllerNavigation navigation;
@@ -116,5 +119,5 @@ void BouncingEffect_RemoveSprite(struct BouncingSceneParticle *);
 void ActorOverlay_InitSprite(struct SceneCombatActor *);
 void SceneCombatActor_InitBouncingParticle(struct SceneCombatActor *);
 extern const u8 gUnk_0824E6A4[], gUnk_0824E6B4[], gUnk_0824E6C4[];
-extern const u8 gUnk_0824E6D4[], gUnk_0824E6E6[];
+extern const u8 gUnk_0824E6D4[], gUnk_0824E6E6[][9];
 #endif

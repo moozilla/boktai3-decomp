@@ -13,17 +13,26 @@
 #include "engine/video/display_sequence.h"
 #include "scene/collision/packed_contact_vector.h"
 
+struct FragmentStateSlot {
+    u8 unk_00[0xBA];
+    u8 state;
+    u8 unk_BB[5];
+};
+
+struct FragmentStatePool {
+    u8 unk_00[0x3C];
+    struct FragmentStateSlot slots[8];
+};
+
 u32 LargeFragmentEffect_IsActive(void)
 {
-    u8 *s = gFragmentEffectManager;
+    struct FragmentStatePool *pool = (struct FragmentStatePool *)gFragmentEffectManager;
     s32 i;
-    u8 *p;
-    if (s == NULL)
+
+    if (!pool)
         return 0;
-    i = 0;
-    p = s + 0xf6;
-    for (; i <= 7; p += 0xc0, i++) {
-        if ((u8)(*p - 1) <= 1)
+    for (i = 0; i < 8; i++) {
+        if (pool->slots[i].state == 1 || pool->slots[i].state == 2)
             return 1;
     }
     return 0;
@@ -31,15 +40,14 @@ u32 LargeFragmentEffect_IsActive(void)
 
 void LargeFragmentEffect_StopAll(void)
 {
-    u8 *s = gFragmentEffectManager;
+    struct FragmentStatePool *pool = (struct FragmentStatePool *)gFragmentEffectManager;
     s32 i;
-    if (s) {
-        u8 v = 3;
-        s += 0xf6;
-        for (i = 7; i >= 0; s += 0xc0, i--) {
-            if (*s != 3 && *s != 0)
-                *s = v;
-        }
+
+    if (!pool)
+        return;
+    for (i = 0; i < 8; i++) {
+        if (pool->slots[i].state != 3 && pool->slots[i].state != 0)
+            pool->slots[i].state = 3;
     }
 }
 
@@ -49,28 +57,45 @@ void LargeFragmentEffect_OnCollision(void)
 
 void LargeFragmentEffect_OnCollision(void); // a `bx lr` stub
 
-void LargeFragmentEffect_InitCollider(u8 *p, u32 a, u32 b, u32 c, u32 d)
+struct ScriptedColliderActor {
+    u32 flags;
+    u8 unknown4[3], priority;
+    u8 unknown8[4];
+    void *graphics;
+    u8 unknown10[0xc];
+    struct SceneVec position;
+    u8 unknown24[8];
+    u8 animation[0x10];
+    u8 collider[0x54];
+    void *script;
+    u16 timer;
+    u8 state, unknown97;
+    s16 variant;
+    u8 unknown9a[5], entered;
+};
+
+void LargeFragmentEffect_InitCollider(struct ScriptedColliderActor *actor, u32 damage,
+                                      u32 knockback, u32 element, u32 extra, u32 unused1,
+                                      u32 unused2, u32 unused3)
 {
-    struct PackedContactVector s1, s2;
-    u8 *q;
-    s1.x = 0x40;
-    s1.y = 0x80;
-    s1.z = 0x40;
-    s2.x = 0;
-    s2.y = 0;
-    s2.z = 0;
-    q = p + 0x3C;
-    Collider_Init(q, 0, 0x2401, 0, 0x10, &s1, &s2);
-    Collider_SetAttackProperties(q, a, b, 0, c, d);
-    Collider_SetCallback(q, LargeFragmentEffect_OnCollision, p);
-    Collider_SetPosition(q, p + 0x1c, 0);
+    struct PackedContactVector size, offset;
+
+    size.x = 0x40;
+    size.y = 0x80;
+    size.z = 0x40;
+    offset.x = 0;
+    offset.y = 0;
+    offset.z = 0;
+    Collider_Init(actor->collider, 0, 0x2401, 0, 0x10, &size, &offset);
+    Collider_SetAttackProperties(actor->collider, damage, knockback, 0, element, extra);
+    Collider_SetCallback(actor->collider, LargeFragmentEffect_OnCollision, actor);
+    Collider_SetPosition(actor->collider, &actor->position, 0);
 }
 
-void LargeFragmentEffect_UpdateCollider(u8 *p)
+void LargeFragmentEffect_UpdateCollider(struct ScriptedColliderActor *actor)
 {
-    u8 *q = p + 0x3C;
-    Collider_SetPosition(q, p + 0x1c, 0);
-    Collider_Refresh(q);
+    Collider_SetPosition(actor->collider, &actor->position, 0);
+    Collider_Refresh(actor->collider);
 }
 
 static inline u8 SceneSlot_IsOccupied(struct LargeFragmentSlotPool *pool, u32 index)
@@ -83,14 +108,14 @@ static inline u8 SceneSlot_IsOccupied(struct LargeFragmentSlotPool *pool, u32 in
 struct LargeFragmentSlot *SceneSlot_Allocate(struct LargeFragmentSlotPool *pool)
 {
     s32 i;
+    struct LargeFragmentSlot *slot;
+
     for (i = 0; i < 8; i++) {
         if (!SceneSlot_IsOccupied(pool, i)) {
             pool->occupied |= 1 << i;
-            {
-                struct LargeFragmentSlot *slot = &pool->slots[i];
-                slot->index = i;
-                return slot;
-            }
+            slot = &pool->slots[i];
+            slot->index = i;
+            return slot;
         }
     }
     return 0;
@@ -111,34 +136,26 @@ void SceneSlot_EmitPulse(struct ContactPosition *position)
 {
     struct ContactPosition velocity;
     struct ContactPosition *planar;
-    u32 randomOrigin;
+    u32 randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
     u32 sampleOrigin;
-    s32 heading;
-    s32 speed, vertical;
-
-    /* The recovered bank origin cancels when converting a sample address to its table offset. */
-    randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
-    heading = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
+    s32 heading = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
+    s32 speed;
     {
-        s32 raw = ParticleRandom_ReadDirectSample(gRandomTable);
-        raw &= 63;
+        s32 raw = ParticleRandom_ReadDirectSample(gRandomTable) & 63;
+
         planar = &velocity;
         speed = raw - 32;
     }
     {
-        s32 x, zero, rawX;
-        rawX = gUnk_086149C4[(heading + 64) & 255] * speed;
+        s32 x = gUnk_086149C4[(heading + 64) & 255] * speed;
+
         sampleOrigin = randomOrigin;
-        x = Truncate(rawX);
-        zero = 0;
-        planar->x = x;
-        planar->y = zero;
-        planar->z = Truncate(gUnk_086149C4[heading] * speed);
+        planar->x = Truncate(x);
     }
-    vertical = ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR);
-    vertical &= 15;
-    vertical += 30;
-    velocity.y = vertical;
+    planar->y = 0;
+    planar->z = Truncate(gUnk_086149C4[heading] * speed);
+    velocity.y =
+        (ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR) & 15) + 30;
     DebrisMote_Create(position, &velocity, 30, 3);
 }
 
@@ -158,35 +175,31 @@ void LargeFragmentEffect_SpawnRandomParticle(struct Vec *position)
 {
     struct Vec velocity;
     struct Vec *planar;
-    u32 randomOrigin;
+    /* The recovered bank origin cancels when converting a sample address to its table offset. */
+    u32 randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
     u32 sampleOrigin;
-    s32 heading;
+    s32 heading = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
     s32 speed;
     s32 lifetime;
+    const u16 *physical;
 
-    /* The recovered bank origin cancels when converting a sample address to its table offset. */
-    randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
-    heading = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
     {
-        s32 raw = ParticleRandom_ReadDirectSample(gRandomTable);
-        raw &= 15;
+        s32 raw = ParticleRandom_ReadDirectSample(gRandomTable) & 15;
+
         planar = &velocity;
         speed = raw + 4;
     }
     {
-        s32 x, rawX;
-        rawX = gUnk_086149C4[(heading + 64) & 255] * speed;
+        s32 x = gUnk_086149C4[(heading + 64) & 255] * speed;
+
         sampleOrigin = randomOrigin;
-        x = FragmentTruncate(rawX);
-        planar->x = x;
-        planar->y = 0;
-        planar->z = FragmentTruncate(gUnk_086149C4[heading] * speed);
+        planar->x = FragmentTruncate(x);
     }
-    {
-        const u16 *physical = (const u16 *)RANDOM_TABLE_ADDR;
-        velocity.y = (ParticleRandom_ReadRelativeSample(sampleOrigin, physical) & 31) + 12;
-        lifetime = (ParticleRandom_ReadRelativeSample(sampleOrigin, physical) & 63) + 20;
-    }
+    planar->y = 0;
+    planar->z = FragmentTruncate(gUnk_086149C4[heading] * speed);
+    physical = (const u16 *)RANDOM_TABLE_ADDR;
+    velocity.y = (ParticleRandom_ReadRelativeSample(sampleOrigin, physical) & 31) + 12;
+    lifetime = (ParticleRandom_ReadRelativeSample(sampleOrigin, physical) & 63) + 20;
     SpriteEffectController_Create(position, &velocity, 0x1C1A, 0xD1B8, 3, 0, 0x31, 0, 2, 0, 0,
                                   lifetime, 4, 1, 0x200004, 30, 8, 8);
 }
@@ -250,7 +263,7 @@ void LargeFragmentEffect_UpdateAnimation(void *unused, struct Feather *p)
         p->enter = 0;
     }
     if ((u16)(p->sequence.index - 1) <= 2) {
-        LargeFragmentEffect_UpdateCollider((u8 *)p);
+        LargeFragmentEffect_UpdateCollider((struct ScriptedColliderActor *)p);
         if (Mod(p->timer, 6) == 0)
             LargeFragmentEffect_SpawnRandomParticle(&p->position);
     }
@@ -276,46 +289,20 @@ void SceneSlot_Remove(struct LargeFragmentSlotPool *pool, struct LargeFragmentSl
     }
 }
 
-#define ScriptedColliderActors_EnsureManager FragmentSpritePool_GetOrCreate
-
-#define ScriptedColliderActor_InitCollider LargeFragmentEffect_InitCollider
-
-struct ScriptedColliderActor {
-    u32 flags;
-    u8 unknown4[3], priority;
-    u8 unknown8[4];
-    void *graphics;
-    u8 unknown10[0xc];
-    struct SceneVec position;
-    u8 unknown24[8];
-    u8 animation[0x10];
-    u8 collider[0x54];
-    void *script;
-    u16 timer;
-    u8 state, unknown97;
-    s16 variant;
-    u8 unknown9a[5], entered;
-};
-
-struct ScriptedColliderManager {
-    u8 task[0x18];
-    u8 resource[0x1c];
-};
-
-u8 *FragmentSpritePool_GetOrCreate(void);
+struct LargeFragmentSlotPool *FragmentSpritePool_GetOrCreate(void);
 
 void ScriptedColliderActor_Create(struct SceneVec *position, u32 variant, u32 a, u32 b, u32 c,
                                   u32 d)
 {
-    struct ScriptedColliderManager *manager = gScriptedColliderManager;
+    struct LargeFragmentSlotPool *manager = gScriptedColliderManager;
     struct ScriptedColliderActor *actor;
+
     if (!manager) {
-        manager = (struct ScriptedColliderManager *)FragmentSpritePool_GetOrCreate();
+        manager = FragmentSpritePool_GetOrCreate();
         if (!manager)
             return;
     }
-    actor =
-        (struct ScriptedColliderActor *)SceneSlot_Allocate((struct LargeFragmentSlotPool *)manager);
+    actor = (struct ScriptedColliderActor *)SceneSlot_Allocate(manager);
     if (!actor)
         return;
     actor->variant = variant;
@@ -327,12 +314,12 @@ void ScriptedColliderActor_Create(struct SceneVec *position, u32 variant, u32 a,
     actor->entered = 1;
     actor->position = *position;
     actor->script = ScriptProc_Start(0x922e, 0x121b);
-    Sprite_Init(actor, manager->resource, 0);
+    Sprite_Init(actor, manager->graphics, 0);
     Anim_SetSequence(actor->animation, actor->script, 6, 0, 0);
     AnimData_SelectPaletteBank(actor->graphics, 0x127);
     actor->priority = 2;
     actor->flags |= 1;
-    ((void (*)())LargeFragmentEffect_InitCollider)(actor, a, b, c, d, 0, 0, 0);
+    LargeFragmentEffect_InitCollider(actor, a, b, c, d, 0, 0, 0);
 }
 
 extern void (*const gUnk_086107F8[])(void);
@@ -344,21 +331,16 @@ static inline u8 test(u32 *p, u32 mask)
     return 0;
 }
 
-u32 FragmentSpritePool_UpdateTask(u8 *s)
+u32 FragmentSpritePool_UpdateTask(struct LargeFragmentSlotPool *pool)
 {
-    u8 *first = s + 0x3C;
-    if (*(u32 *)(s + 0x38)) {
-        s32 i = 0;
-        void (*const *table)(void) = gUnk_086107F8;
-        u8 *kind = s + 0xD2;
-        u8 *entry = first;
-        do {
-            if (test((u32 *)(s + 0x38), 1 << i))
-                sub_08249240(s, entry, table[*kind]);
-            kind += 0xA0;
-            entry += 0xA0;
-            ++i;
-        } while (i <= 7);
+    struct LargeFragmentSlot *slots = pool->slots;
+    s32 i;
+
+    if (pool->occupied) {
+        for (i = 0; i < 8; i++) {
+            if (test(&pool->occupied, 1 << i))
+                sub_08249240(pool, &slots[i], gUnk_086107F8[slots[i].state]);
+        }
     }
     return 0;
 }
@@ -370,55 +352,36 @@ static inline u8 Tst(u32 *m, s32 i)
     return FALSE;
 }
 
-struct E {
-    u8 a[0xA0];
-};
-
-struct FragmentDestroyManager {
-    u8 pad[0x38];
-    u32 mask;
-    struct E e[8];
-};
-
-u32 FragmentSpritePool_DestroyTask(struct FragmentDestroyManager *b)
+u32 FragmentSpritePool_DestroyTask(struct LargeFragmentSlotPool *pool)
 {
-    s32 i = 0;
-    struct E *e = b->e;
-    for (; i < 8; e++, i++) {
-        if (Tst(&b->mask, i))
-            Sprite_Remove(e);
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (Tst(&pool->occupied, i))
+            Sprite_Remove(&pool->slots[i]);
     }
-    {
-        u32 z = 0;
-        gScriptedColliderManager = z;
-    }
+    gScriptedColliderManager = 0;
     return 0;
 }
 
-struct FragmentInitManager {
-    u8 filler[0x18];
-    u8 a[0x20];
-    u32 c;
-};
-
-s32 FragmentSpritePool_Init(struct FragmentInitManager *s)
+s32 FragmentSpritePool_Init(struct LargeFragmentSlotPool *pool)
 {
-    s->c = 0;
-    AnimData_Load(s->a, 0x0000F422);
-    gScriptedColliderManager = s;
+    pool->occupied = 0;
+    AnimData_Load(pool->graphics, 0x0000F422);
+    gScriptedColliderManager = pool;
     return 0;
 }
 
-u8 *FragmentSpritePool_GetOrCreate(void)
+struct LargeFragmentSlotPool *FragmentSpritePool_GetOrCreate(void)
 {
-    u8 *p;
+    struct LargeFragmentSlotPool *p;
     if (gScriptedColliderManager != 0)
         return gScriptedColliderManager;
-    p = Task_Create(0xa, 0x53c);
+    p = Task_Create(0xa, sizeof(*p));
     if (p != 0) {
         Task_SetCallbacks(p, (void (*)(void *))FragmentSpritePool_UpdateTask,
                           (void (*)(void *))FragmentSpritePool_DestroyTask);
-        if (FragmentSpritePool_Init((struct FragmentInitManager *)p) < 0) {
+        if (FragmentSpritePool_Init(p) < 0) {
             Task_Kill(p);
             return 0;
         }

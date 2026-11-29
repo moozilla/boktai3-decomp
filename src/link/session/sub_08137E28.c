@@ -62,8 +62,8 @@ static inline void Chase_SnapToRoute_(struct ContactPosition *p, u8 *route)
 
 void sub_08137E28(struct ChaseActor *actor)
 {
-    u8 *group = (u8 *)(&actor->group.common);
-    struct RouteCursor *route = (struct RouteCursor *)(((u8 *)actor) + 0x448);
+    struct SceneActorChaseGroup *group = &actor->group;
+    struct RouteCursor *route = (struct RouteCursor *)&group->homeRoute;
     u8 selected = 0;
     struct ChaseTarget *t;
     struct ContactPosition dir;
@@ -72,9 +72,7 @@ void sub_08137E28(struct ChaseActor *actor)
     u16 *entry;
     s32 i;
     u8 found;
-    u8 *cursor;
-    void *nav;
-    t = *((struct ChaseTarget **)(((u8 *)actor) + 0xDC));
+    t = (struct ChaseTarget *)actor->base.tracking.target;
     angle = Math_Atan2(t->position.x - actor->base.body.position.x,
                        t->position.z - actor->base.body.position.z);
     dir.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
@@ -86,7 +84,7 @@ void sub_08137E28(struct ChaseActor *actor)
         delta.z = entry[1] - actor->base.body.position.z;
         if (Dot(&dir, &delta) < 0) {
             u32 w = *((u32 *)entry);
-            if (w == (*(*((u32 **)(group + 0x7C)))))
+            if (w == *(u32 *)group->homeRoute.point)
                 continue;
             selected = i;
             found = 1;
@@ -96,21 +94,17 @@ void sub_08137E28(struct ChaseActor *actor)
     }
 
     if (!found) {
-        cursor = group + 0x74;
-        Route_SelectRandom(cursor);
+        Route_SelectRandom((u8 *)&group->homeRoute);
     } else {
         route->index = selected;
         route->unk3 = 0;
         route->entry = entry;
-        cursor = group + 0x74;
     }
-    Chase_SnapToRoute_(*((struct ContactPosition **)(group + 0x200)), cursor);
-    nav = *((void **)(group + 0x1FC));
-    if (!Chase_TryRoute(actor, nav, &actor->base.body.position,
-                        *((struct ContactPosition **)(group + 0x200)))) {
+    Chase_SnapToRoute_(group->destination, (u8 *)&group->homeRoute);
+    if (!Chase_TryRoute(actor, group->route, &actor->base.body.position, group->destination)) {
         Chase_SetCtl(actor, SceneActorControl_OnIdle, 0);
         Chase_SetState(actor, 3, 0, 0);
     } else {
-        (*((struct ContactPosition **)(group + 0x200)))->pad = 1;
+        group->destination->pad = 1;
     }
 }

@@ -5,9 +5,29 @@
 
 typedef void (*SerialIntrFunc)(void);
 
+struct SceneCameraController;
+struct ContactColliderManager;
+struct SelectionPanel;
+struct ActorAnimController;
+struct MarkerPool;
+struct NameEntryParams;
+struct WorldMapMenu;
+struct SceneHudState;
+struct RecoilPuffPool;
+struct AttackParticleEffect;
+
+struct SelectionPanel;
+struct ActorAnimController;
+struct MarkerPool;
+struct NameEntryParams;
+struct WorldMapMenu;
+struct SceneHudState;
+struct RecoilPuffPool;
+struct AttackParticleEffect;
+
 /* RAM objects; each row of symbols/ram.csv with header include/ram.h. */
 /* 0x020004BC */
-extern u8 *gPanelSpritePool;
+extern struct MarkerPool *gPanelSpritePool;
 /* 0x020005F8 */
 extern u8 *gDirectionalSpritePool;
 /* 0x0200020C */
@@ -19,7 +39,7 @@ extern s32 gSerialTransferStatus;
 /* 0x02000208 */
 extern u8 *gScriptRecordTable;
 /* 0x02000214 */
-extern u8 *gFieldHud;
+extern struct SceneHudState *gFieldHud;
 /* 0x020005EC */
 extern u8 *gSlotController;
 /* 0x02000420 */
@@ -29,7 +49,7 @@ extern u8 *gActorEffectManager;
 /* 0x03003A50 */
 extern u32 gSceneEffectPalettePhase;
 /* 0x02000150 */
-extern u32 gSpriteBurstManager;
+extern struct MovingParticlePool *gSpriteBurstManager;
 /* 0x02000598 */
 extern struct MotionTargets *gSceneLinkList;
 /* 0x020004D4 */
@@ -65,11 +85,11 @@ extern struct Slot600Manager *gFanCannonManager;
 /* 0x0200016C */
 extern u32 gMovingSpritePool;
 /* 0x0200025C */
-extern u8 *gSelectionPanel;
+extern struct WorldMapMenu *gSelectionPanel;
 /* 0x020004D0 */
 extern u32 gSceneProcParticles;
 /* 0x020001E0 */
-extern u32 gScreenMoteManager;
+extern struct ScreenMoteManager *gScreenMoteManager;
 /* 0x020001BC */
 extern u32 gNamedEntryPool;
 /* 0x020001B8 */
@@ -121,13 +141,13 @@ extern u8 *gSceneProcSprites;
 /* 0x02000174 */
 extern struct FeatherPool *gFadingSpritePool;
 /* 0x03005420 */
-extern u8 *gActiveCamera;
+extern struct SceneCameraController *gActiveCamera;
 /* 0x03005300 */
 extern u32 gTerrainTrapSerial;
 /* 0x02000238 */
 extern void *gDirectionBurstEmitter;
 /* 0x02000328 */
-extern u32 gNamePlaceholderScript[];
+extern struct NameEntryParams gNamePlaceholderScript;
 /* 0x03001730 */
 extern u32 gSerialReceivePending;
 /* 0x0300172C */
@@ -151,11 +171,11 @@ extern u16 gForceDirectionMode;
 /* 0x02000140 */
 extern struct SceneScheduledEffectPool *gAnimatedBodyPool;
 /* 0x020004A0 */
-extern u32 gRisingSpritePool;
+extern struct RecoilPuffPool *gRisingSpritePool;
 /* 0x02000144 */
 extern struct SpriteNoticeManager *gSpriteNoticeManager;
 /* 0x03001688 */
-extern u8 *gColliderManager;
+extern struct ContactColliderManager *gColliderManager;
 /* 0x02000250 */
 extern void *gSceneComposite;
 /* 0x02000508 */
@@ -175,7 +195,8 @@ extern struct WeatherState *gWeatherState;
 /* 0x020000E4 */
 extern struct WindowManager *gWindowManager;
 /* 0x020000E8 */
-extern struct Transition *gTransition;
+struct DialogueTransition;
+extern struct DialogueTransition *gTransition;
 /* 0x020000F8 */
 extern struct LinkMenu *gLinkMenu;
 /* 0x02000104 */
@@ -219,21 +240,21 @@ extern struct RegionList *gRegionList;
 /* 0x030054D0 */
 extern struct Snapshot gSnapshot;
 /* 0x02000054 */
-extern u32 gShadowManager; /* shadow task singleton (Shadow_*) */
+extern struct TerrainShadowManager *gShadowManager; /* shadow task singleton (Shadow_*) */
 /* 0x02000058 */
-extern u32 gScaledShadowManager; /* scaled shadow manager singleton (ScaledShadow_*) */
+extern struct ScaledShadowManager *gScaledShadowManager; /* scaled shadow manager singleton (ScaledShadow_*) */
 /* 0x0200005C */
 extern void *gSceneActorEffectsManager; /* scene actor effects manager (SceneActorEffects_*) */
 /* 0x02000064 */
 extern struct FragmentManager *gFragmentManager; /* fragment manager singleton */
 /* 0x02000068 */
-extern void *gAnimatedParticleManager; /* animated particle manager (AnimatedParticleManager_*) */
+extern struct AnimatedParticleManager *gAnimatedParticleManager; /* animated particle manager (AnimatedParticleManager_*) */
 /* 0x0200006C */
 extern void *gFadingParticleManager; /* fading particle manager (FadingParticleManager_*) */
 /* 0x0200007C */
 extern u32 gScanlineWave; /* scanline wave effect task (ScanlineWave_*) */
 /* 0x02000094 */
-extern u32 gPaletteCycle; /* palette cycle task (PaletteCycle_*) */
+extern struct PaletteCycle *gPaletteCycle; /* palette cycle task (PaletteCycle_*) */
 /* 0x0200009C */
 extern u32 gCircleWindow; /* circle window task (CircleWindow_*) */
 /* 0x020000A4 */
@@ -245,7 +266,8 @@ extern u32 gSpritePoolManager; /* sprite pool singleton (SpritePool_*) */
 /* 0x020000DC */
 extern struct Actor *gMessageWindow; /* message window (MessageWindow_*) */
 /* 0x020000E0 */
-extern struct Window *gScrollingDialogue; /* scrolling dialogue window (ScrollingDialogue_*) */
+struct ScrollingDialogue;
+extern struct ScrollingDialogue *gScrollingDialogue; /* scrolling dialogue window (ScrollingDialogue_*) */
 /* 0x020000EC */
 extern volatile u8 gWirelessSessionState; /* wireless session state byte (Wireless_*) */ // concession-ok(volatile): the session code busy-waits on it (`while (state == 1);`)
 /* 0x020000FC */
@@ -253,7 +275,7 @@ extern u32 gWirelessTradeMenu; /* wireless trade/exchange menu (WirelessTradeMen
 /* 0x02000108 */
 extern u32 gScenePool; /* scene pool manager (ScenePool_*) */
 /* 0x02000154 */
-extern u8 *gScriptedParticlePool; /* scripted particle pool (ScriptedParticle_*) */
+extern struct ScriptedParticlePool *gScriptedParticlePool; /* scripted particle pool (ScriptedParticle_*) */
 /* 0x0200017C */
 extern u8 *gSunDiscPool; /* sun disc pool (SunDiscPool_*) */
 /* 0x0200018C */
@@ -275,11 +297,11 @@ extern u32 gShipWheel; /* ship wheel task (ShipWheel_*) */
 /* 0x020005A0 */
 extern u16 gInventoryUseFlags; /* inventory use-permission flags */
 /* 0x020005AC */
-extern void *gHresvelgr; /* Hresvelgr boss task (Hresvelgr_Create/Destroy) */
+extern struct HresvelgrTravelActor *gHresvelgr; /* Hresvelgr boss task (Hresvelgr_Create/Destroy) */
 /* 0x020005E4 */
 extern struct RatatoskParticlePool *gRatatoskParticlePool; /* Ratatosk animated particle pool */
 /* 0x020005E8 */
-extern u32 gSceneProjectilePool; /* scene projectile pool (SceneProjectile_*) */
+extern struct SceneProjectilePool *gSceneProjectilePool; /* scene projectile pool (SceneProjectile_*) */
 /* 0x020005F0 */
 extern u32 gSpriteParticleManager; /* sprite particle manager (SpriteParticle_*) */
 /* 0x020005FC */
@@ -329,7 +351,7 @@ extern void *gActorGroupPool; /* four-slot actor group and callback pool singlet
 /* 0x020001C0 */
 extern u32 gLinkSessionStep; /* provisional: LinkSession_RunSession diagnostic step marker */
 /* 0x020001CC */
-extern u8 *gConfirmPanel; /* provisional: Registry3C9F confirmation panel singleton */
+extern struct SelectionPanel *gConfirmPanel; /* provisional: Registry3C9F confirmation panel singleton */
 /* 0x02000204 */
 extern void *gRegistryE7BCManager; /* provisional: registry E7BC pooled-object manager */
 /* 0x0200021C */
@@ -349,7 +371,7 @@ extern struct F3E4Actor *gRegistryF3E4Actor; /* provisional: registry F3E4 singl
 extern u16
     gSceneNpcBlendPalette[16]; /* sixteen-color output palette blended by Kuro_BlendPalette */
 /* 0x020003C8 */
-extern u8
+extern struct ActorAnimController
     *gScriptedActorController; /* provisional: singleton scripted actor animation controller */
 /* 0x02000448 */
 extern u8 *gScriptSectionBases[4]; /* four resolved section bases from the loaded script header */
@@ -398,7 +420,7 @@ extern u16
 extern u16
     gPlayerEffectPendingCount; /* provisional: pending player effect count; separate from actor pointers */
 /* 0x0200059C */
-extern u8 *gPlayerAttackEffect; /* player attack effect singleton */
+extern struct AttackParticleEffect *gPlayerAttackEffect; /* player attack effect singleton */
 /* 0x020005A8 */
 extern u16 gHudResetFlag; /* provisional: HUD flag initialized to one by Hud_ResetGlobals */
 /* 0x020005B4 */

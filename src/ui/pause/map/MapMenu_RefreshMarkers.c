@@ -1,41 +1,30 @@
-/* Provisional names and object interpretation; offsets follow static accesses. */
 #include "global.h"
-#include "ui/pause/map_menu_marker.h"
-struct MapMenu {
-    u8 pad0[0x64];
-    u8 arrowData[0x20];
-    u8 markerData[0x2b60 - 0x84];
-    struct MapMenuMarkerSprite arrow;
-    u8 pad2bc0[0x3820 - 0x2bc0];
-    struct MapMenuMarkerSprite current, other;
-    u8 pad38e0[0x4908 - 0x38e0];
-    s32 adjacent;
-    u16 scrollX, scrollY;
-    u8 pad4910[8];
-    u16 originX, originY, map, x, y, otherMap, otherX, otherY;
-};
+#include "ui/pause/scene_hud_display.h"
+
 s32 Anim_LoadKeyframe(void *, void *, u32, u32);
-void MapMenu_RefreshNavigationArrows(struct MapMenu *);
-u32 MapScreen_GetPositionMarkerKeyframe(struct MapMenu *);
-void MapMenu_RefreshMarkers(struct MapMenu *s)
+void MapMenu_RefreshNavigationArrows(struct SceneHudState *);
+u32 MapScreen_GetPositionMarkerKeyframe(struct SceneHudState *);
+
+void MapMenu_RefreshMarkers(struct SceneHudState *p)
 {
-    MapMenu_RefreshNavigationArrows(s);
-    if (s->adjacent != -1) {
-        Anim_LoadKeyframe(&s->arrow, s->arrowData, 0x72, 1);
-        s->arrow.flags &= ~1;
-        s->arrow.x = 0;
-        s->arrow.y = 0;
-        s->arrow.z = 0;
+    MapMenu_RefreshNavigationArrows(p);
+    if (*(s32 *)p->navigationDestinations != -1) {
+        Anim_LoadKeyframe(&p->motionWidgets[2], p->widgetResource, 0x72, 1);
+        p->motionWidgets[2].flags &= ~1;
+        p->motionWidgets[2].position.x = 0;
+        p->motionWidgets[2].position.y = 0;
+        p->motionWidgets[2].position.z = 0;
     }
-    s->current.flags &= ~1;
-    Anim_LoadKeyframe(&s->current, s->markerData, (u16)MapScreen_GetPositionMarkerKeyframe(s), 1);
-    s->current.x = s->x - (s->scrollX - s->originX);
-    s->current.y = s->y - (s->scrollY - s->originY);
-    s->current.z = 0;
-    if (s->otherMap == s->map) {
-        s->other.flags &= ~1;
-        s->other.x = s->otherX - (s->scrollX - s->originX);
-        s->other.y = s->otherY - (s->scrollY - s->originY);
-        s->other.z = 0;
+    p->mapPositionMarkers[0].flags &= ~1;
+    Anim_LoadKeyframe(&p->mapPositionMarkers[0], &p->widgetResource[1],
+                      (u16)MapScreen_GetPositionMarkerKeyframe(p), 1);
+    p->mapPositionMarkers[0].position.x = p->mapPositionX - (p->mapScrollX - p->mapFocusX);
+    p->mapPositionMarkers[0].position.y = p->mapPositionY - (p->mapScrollY - p->mapFocusY);
+    p->mapPositionMarkers[0].position.z = 0;
+    if (p->otherMapPage == p->currentMapPage) {
+        p->mapPositionMarkers[1].flags &= ~1;
+        p->mapPositionMarkers[1].position.x = p->otherMapX - (p->mapScrollX - p->mapFocusX);
+        p->mapPositionMarkers[1].position.y = p->otherMapY - (p->mapScrollY - p->mapFocusY);
+        p->mapPositionMarkers[1].position.z = 0;
     }
 }

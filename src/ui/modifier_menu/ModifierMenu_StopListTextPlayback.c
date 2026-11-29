@@ -1,16 +1,12 @@
-#include "global.h"
+#include "scene/actor/modifier_list.h"
 
 void TextWindow_StopPlayback(s32);
 
-void ModifierMenu_StopListTextPlayback(u8 *p)
+void ModifierMenu_StopListTextPlayback(struct ModifierMenu *menu)
 {
-    s32 *e = (s32 *)(p + 0xf8);
-    s32 i = 5;
-    do {
-        if (*e >= 0) {
-            TextWindow_StopPlayback(*e);
-        }
-        e++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 6; i++) {
+        if (menu->listWindows[i] >= 0)
+            TextWindow_StopPlayback(menu->listWindows[i]);
+    }
 }

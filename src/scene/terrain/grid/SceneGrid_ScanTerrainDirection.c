@@ -5,8 +5,7 @@
 static inline u32 SceneGrid_IsCellStop(u8 *cell)
 {
     u32 flags = ((struct SceneCell *)cell)->flags;
-    flags &= 0x80;
-    return flags;
+    return flags & 0x80;
 }
 
 /* Directional height scan; stopping relies on terrain flag 0x80. */

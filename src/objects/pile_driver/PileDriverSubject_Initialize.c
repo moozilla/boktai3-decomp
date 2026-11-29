@@ -19,7 +19,7 @@ s32 PileDriverSubject_Initialize(struct PileDriverSubject *subject,
     sprite->position = subject->home;
     subject->sequenceResource = ScriptProc_Start(0x922E, 0x3449);
     PileDriverSubject_InitCollider(subject, colliderSetting);
-    PileDriverSubject_SetState((void *)subject, initialState);
+    PileDriverSubject_SetState(subject, initialState);
     switch (subject->state) {
         case 0:
             subject->contactProgress = 0;
@@ -35,10 +35,8 @@ s32 PileDriverSubject_Initialize(struct PileDriverSubject *subject,
             PileDriverSubject_StepPlayback(subject);
             Collider_Refresh(&subject->collider);
             break;
-        case 4: {
-            const u16 *limit = &subject->contactLimit;
-            subject->contactProgress = *limit;
-        }
+        case 4:
+            subject->contactProgress = subject->contactLimit;
             subject->paletteBank = 0x24D;
             Anim_SetSequence(&subject->sequence, subject->sequenceResource, 3, subject->sequenceRow,
                              subject->sequenceVariant);

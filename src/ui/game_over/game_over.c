@@ -105,17 +105,17 @@ void GameOver_UpdateLetterHold(struct GameOver *panel)
 
 void GameOver_UpdateOpening(struct GameOver *panel)
 {
-    u32 timer = panel->timer + 1;
-    panel->timer = timer;
-    if ((u16)timer == 30) {
+    panel->timer++;
+    if (panel->timer == 30) {
         Sound_PlaySong(0x2F9);
-    } else if ((u16)timer > 149) {
-        if ((u16)timer == 150)
+    } else if (panel->timer >= 150) {
+        if (panel->timer == 150)
             Sound_PlaySong(0x12D);
         panel->extentX += 5;
         panel->extentY -= 5;
-        if (panel->extentX > 127) {
+        if (panel->extentX >= 128) {
             s32 i;
+
             panel->extentX = 1;
             panel->extentY = 1;
             for (i = 0; i < 8; i++)
@@ -137,26 +137,27 @@ void GameOver_UpdateLetterTransforms(struct GameOver *panel)
 {
     s32 i;
     s32 spread;
+
     for (i = 0; i < 8; i++) {
         panel->sprites[i].scaleX = panel->extentX;
         panel->sprites[i].scaleY = panel->extentY;
     }
-    i = 3;
-    spread = 0;
-    for (; i >= 0; i--) {
-        if (panel->extentX > 0x40) {
+    for (i = 3, spread = 0; i >= 0; i--) {
+        if (panel->extentX > 64) {
             panel->sprites[i].position.x = panel->sprites[i].baseX - spread;
             spread = AddScaledLetterSpacing(spread - 16, panel);
-        } else
+        } else {
             panel->sprites[i].position.x = panel->sprites[i].baseX;
+        }
     }
     spread = 0;
     for (i = 4; i < 8; i++) {
-        if (panel->extentX > 0x40) {
+        if (panel->extentX > 64) {
             panel->sprites[i].position.x = panel->sprites[i].baseX + spread;
             spread = AddScaledLetterSpacing(spread - 16, panel);
-        } else
+        } else {
             panel->sprites[i].position.x = panel->sprites[i].baseX;
+        }
     }
 }
 
@@ -175,13 +176,10 @@ void GameOver_UpdateLetterAnimation(struct GameOver *panel)
 
 void GameOver_ShowGraphics(struct GameOver *panel)
 {
-    struct GameOverSprite *q = panel->sprites;
-    s32 i = 7;
-    do {
-        Sprite_LinkToList(q, 0);
-        q++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+
+    for (i = 0; i < 8; i++)
+        Sprite_LinkToList(&panel->sprites[i], 0);
     Anim_LinkToList(&panel->overlay, 0);
     panel->graphicsLinked = 1;
 }
@@ -222,8 +220,8 @@ void GameOver_InitOverlay(struct GameOver *panel)
         position.y = -8;
         position.z = 0;
         AnimSprite_InitCleared(&panel->overlay, &panel->overlayResource, 0x4B, 0x1091, 0, 0, 60,
-                           &position);
-        CpuSet(panel->overlay.palette, panel->overlayPalette, 0x04000008);
+                               &position);
+        CpuCopy32(panel->overlay.palette, panel->overlayPalette, sizeof(panel->overlayPalette));
         panel->overlay.paletteBank = 0x3AA;
         panel->overlay.palette = panel->overlayPalette;
         panel->choice = 0;
@@ -233,14 +231,13 @@ void GameOver_InitOverlay(struct GameOver *panel)
 void GameOver_StartFromScript(void)
 {
     struct GameOver *panel = gGameOver;
-    if (panel != 0) {
+
+    if (panel) {
         GameOver_ShowGraphics(panel);
         Hud_SetMode(7);
         panel->closeState = 1;
-        if (Script_SeekToKeyword(0x66) != 0) {
-            if (Script_GetValue() != 0)
-                ScreenTransition_SendCommand(3, 5, 4, 4, 4, 0x1fff, 2);
-        }
+        if (Script_SeekToKeyword('f') && Script_GetValue())
+            ScreenTransition_SendCommand(3, 5, 4, 4, 4, 0x1FFF, 2);
     }
 }
 
@@ -249,25 +246,23 @@ void GameOver_TryBeginClose(struct GameOver *panel)
     if (Engine_PauseBits(0x400)) {
         GameOver_ShowGraphics(panel);
         Hud_SetMode(7);
-        if ((u8)(gPlayers[0]->tetherMode - 0x21) <= 1) {
+        if (gPlayers[0]->tetherMode == 0x21 || gPlayers[0]->tetherMode == 0x22)
             panel->costIndex = 1;
-        } else {
+        else
             ScreenTransition_SendCommand(3, 5, 4, 4, 4, 0x1FFF, 2);
-        }
         panel->closeState = 1;
     }
 }
 
 void GameOver_FinishDelay(struct GameOver *panel)
 {
-    if (++panel->timer > 31) {
-        void *a = SpriteOam_QueueFlaggedProjectedSprites;
-        void *b = Sprite_RenderFlipAwareList;
-        void *c = sub_08219674;
-        int i;
+    if (++panel->timer >= 32) {
+        s32 i;
+
         for (i = 0; i < 8; i++)
             panel->sprites[i].flags &= ~1;
-        Video_SetRenderCallbacks(0, a, b, c);
+        Video_SetRenderCallbacks(0, SpriteOam_QueueFlaggedProjectedSprites,
+                                 Sprite_RenderFlipAwareList, sub_08219674);
         panel->closeState = 2;
     }
 }
@@ -294,10 +289,10 @@ void GameOver_UpdateCostSelection(struct GameOver *panel)
 {
     s32 decision = -1;
     if (gPadState[1] & 1) {
-        u32 choice = panel->choice;
-        decision = 1;
-        if (choice != 0)
+        if (panel->choice)
             decision = 0;
+        else
+            decision = 1;
         Sound_PlaySong(221);
     } else if (gPadState[1] & 2) {
         decision = 0;
@@ -316,7 +311,7 @@ void GameOver_UpdateCostSelection(struct GameOver *panel)
     } else if (decision == 1) {
         s32 i;
         Sound_FadeOutChannel10(2);
-        panel->overlay.flags |= decision;
+        panel->overlay.flags |= 1;
         for (i = 0; i < 8; i++)
             panel->sprites[i].flags |= 1;
         MessageWindow_Clear();
@@ -367,14 +362,11 @@ s32 GameOver_OnUpdate(struct GameOver *panel)
 
 u32 GameOver_OnDestroy(struct GameOver *panel)
 {
-    struct GameOverSprite *q;
-    s32 i;
-    if (panel->graphicsLinked != 0) {
-        q = panel->sprites;
-        for (i = 7; i >= 0; i--) {
-            Sprite_Remove(q);
-            q++;
-        }
+    if (panel->graphicsLinked) {
+        s32 i;
+
+        for (i = 0; i < 8; i++)
+            Sprite_Remove(&panel->sprites[i]);
         Anim_Remove(&panel->overlay);
     }
     gGameOver = 0;
@@ -383,7 +375,6 @@ u32 GameOver_OnDestroy(struct GameOver *panel)
 
 s32 GameOver_Initialize(struct GameOver *panel)
 {
-    s32 present;
     GameOver_InitSprites(panel);
     GameOver_InitOverlay(panel);
     panel->closeState = 0;
@@ -400,31 +391,29 @@ s32 GameOver_Initialize(struct GameOver *panel)
         panel->costs[1] = 250;
     }
     panel->costIndex = 0;
-    present = Script_SeekToKeyword('p');
-    if (present)
+    if (Script_SeekToKeyword('p'))
         panel->procedure = Script_GetValue();
     else
-        panel->procedure = present;
-    gGameOver = (void *)panel;
+        panel->procedure = 0;
+    gGameOver = panel;
     panel->pulseFrame = 0;
     return 0;
 }
 
 void *GameOver_Create(void)
 {
-    void *r = gGameOver;
-    void *q;
-    if (r == 0) {
-        q = Task_Create(0xb, 0x354);
-        if (q != 0) {
-            Task_SetCallbacks(q, (void (*)(void *))GameOver_OnUpdate,
-                              (void (*)(void *))GameOver_OnDestroy);
-            if (GameOver_Initialize(q) < 0) {
-                Task_Kill(q);
-                return 0;
-            }
+    struct GameOver *panel;
+
+    if (gGameOver)
+        return gGameOver;
+    panel = Task_Create(11, sizeof(struct GameOver));
+    if (panel) {
+        Task_SetCallbacks(panel, (void (*)(void *))GameOver_OnUpdate,
+                          (void (*)(void *))GameOver_OnDestroy);
+        if (GameOver_Initialize(panel) < 0) {
+            Task_Kill(panel);
+            return 0;
         }
-        r = q;
     }
-    return r;
+    return panel;
 }

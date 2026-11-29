@@ -25,8 +25,6 @@ void MotionTrack_Initialize(struct MotionTrack *track, const void *data,
 
 u16 Sqrt(u32);
 
-s32 __divsi3(s32, s32);
-
 static inline void difference(struct OrbitVector *out, struct OrbitVector *a, struct OrbitVector *b)
 {
     out->x = a->x - b->x;
@@ -55,11 +53,7 @@ void OrbitMotion_BeginDistanceWave(struct OrbitMotion *motion, struct OrbitVecto
         *target = *end;
         motion->angle = angle;
         difference(&delta, target, motion->position);
-        {
-            s32 length = OrbitMotion_DistanceXZ(&delta);
-            s32 factor = 314 * speed;
-            motion->radius = __divsi3(length * factor, 25600);
-        }
+        motion->radius = OrbitMotion_DistanceXZ(&delta) * 314 * speed / 25600;
         if (motion->radius <= 1)
             motion->radius = 2;
         motion->speed = speed;
@@ -69,8 +63,8 @@ void OrbitMotion_BeginDistanceWave(struct OrbitMotion *motion, struct OrbitVecto
     }
 }
 
-s32 SceneryMotion_CalculateArcCenter(struct OrbitVector *, struct OrbitVector *, struct OrbitVector *,
-                                   s32);
+s32 SceneryMotion_CalculateArcCenter(struct OrbitVector *, struct OrbitVector *,
+                                     struct OrbitVector *, s32);
 
 s32 Math_Atan2(s32, s32);
 
@@ -78,20 +72,18 @@ void OrbitMotion_BeginArc(struct OrbitMotion *motion, struct OrbitVector *positi
                           struct OrbitVector *end, s32 sweep, s32 duration)
 {
     if (motion && position && end) {
-        struct OrbitVector *target;
         s32 angle;
+        s32 centerX, centerZ, x, z;
+        struct OrbitVector *target;
         motion->position = position;
         target = &motion->base;
         *target = *end;
         motion->radius = SceneryMotion_CalculateArcCenter(&motion->center, position, target, sweep);
-        {
-            s32 cx = motion->center.x;
-            s32 cz = motion->center.z;
-            struct OrbitVector *current = motion->position;
-            s32 x = current->x;
-            s32 z = current->z;
-            angle = Math_Atan2(x - cx, z - cz);
-        }
+        centerX = motion->center.x;
+        centerZ = motion->center.z;
+        x = motion->position->x;
+        z = motion->position->z;
+        angle = Math_Atan2(x - centerX, z - centerZ);
         motion->startAngle = angle;
         motion->endAngle = angle + sweep;
         motion->duration = duration;
@@ -106,8 +98,8 @@ static inline s32 OrbitMotion_DistanceXY(struct OrbitVector *v)
     return Sqrt(square(v->x) + square(v->y));
 }
 
-void OrbitMotion_BeginVerticalDistanceWave(struct OrbitMotion *motion, struct OrbitVector *position, struct OrbitVector *end,
-                  s32 angle, s32 speed)
+void OrbitMotion_BeginVerticalDistanceWave(struct OrbitMotion *motion, struct OrbitVector *position,
+                                           struct OrbitVector *end, s32 angle, s32 speed)
 {
     struct OrbitVector delta;
     if (motion && position && end) {
@@ -117,11 +109,7 @@ void OrbitMotion_BeginVerticalDistanceWave(struct OrbitMotion *motion, struct Or
         *target = *end;
         motion->angle = angle;
         difference(&delta, target, motion->position);
-        {
-            s32 length = OrbitMotion_DistanceXY(&delta);
-            s32 factor = 314 * speed;
-            motion->radius = __divsi3(length * factor, 25600);
-        }
+        motion->radius = OrbitMotion_DistanceXY(&delta) * 314 * speed / 25600;
         if (motion->radius <= 1)
             motion->radius = 2;
         motion->speed = speed;
@@ -131,23 +119,25 @@ void OrbitMotion_BeginVerticalDistanceWave(struct OrbitMotion *motion, struct Or
     }
 }
 
-void OrbitMotion_BeginCrossedSines(struct OrbitMotion *motion, struct OrbitVector *position, s32 radius, s32 radius2,
-                  s32 duration)
+void OrbitMotion_BeginCrossedSines(struct OrbitMotion *motion, struct OrbitVector *position,
+                                   s32 radius, s32 radius2, s32 duration)
 {
     if (motion && position && duration) {
         motion->position = position;
         motion->base = *position;
         motion->radius = radius;
         motion->radius2 = radius2;
-        motion->speed = __divsi3(0x200, duration);
+        motion->speed = 0x200 / duration;
         motion->mode = ORBIT_MOTION_CROSSED_SINES;
         motion->state = 1;
         motion->timer = 0;
     }
 }
 
-void PositionMotion_InitParameterizedApproach(struct OrbitMotion *motion, struct OrbitVector *position, struct OrbitVector *target, u32 xAmplitude, u32 yAmplitude,
-                                              u32 zAmplitude, u32 angle, u32 speed)
+void PositionMotion_InitParameterizedApproach(struct OrbitMotion *motion,
+                                              struct OrbitVector *position,
+                                              struct OrbitVector *target, u32 xAmplitude,
+                                              u32 yAmplitude, u32 zAmplitude, u32 angle, u32 speed)
 {
     if (motion != 0 && position != 0 && target != 0) {
         motion->position = position;
@@ -184,8 +174,6 @@ s32 SceneryMotion_UpdateCrossedSines(struct OrbitMotion *);
 void SceneryMotion_UpdateAbsoluteSines(struct OrbitMotion *);
 
 s32 SceneryMotion_InterpolatePosition(struct OrbitMotion *);
-
-
 
 s32 MotionTrack_Update(struct OrbitMotion *motion)
 {
@@ -228,20 +216,14 @@ s32 MotionTrack_Update(struct OrbitMotion *motion)
             out->y = ScalarApproach_StepSixteenth(out->y, target->y);
             out->z = ScalarApproach_StepSixteenth(out->z, target->z);
             break;
-        case ORBIT_MOTION_STEP: {
-            s16 value;
+        case ORBIT_MOTION_STEP:
             out->x = Math_StepTowardTarget(out->x, target->x, step->x);
-            value = Math_StepTowardTarget(out->y, target->y, step->y);
-            out->y = value;
+            out->y = Math_StepTowardTarget(out->y, target->y, step->y);
             out->z = Math_StepTowardTarget(out->z, target->z, step->z);
             break;
-        }
-        case ORBIT_MOTION_STEER_XZ: {
-            s32 current;
-            current = out->y;
-            out->y = ScalarApproach_StepEighth(current, target->y);
+        case ORBIT_MOTION_STEER_XZ:
+            out->y = ScalarApproach_StepEighth(out->y, target->y);
             return SceneryMotion_SteerXZ(motion);
-        }
         case ORBIT_MOTION_STEER_XY:
             return SceneryMotion_SteerXY(motion);
         case ORBIT_MOTION_ARC:
@@ -250,14 +232,10 @@ s32 MotionTrack_Update(struct OrbitMotion *motion)
             return SceneryMotion_UpdateCrossedSines(motion);
         case ORBIT_MOTION_WAVE_APPROACH:
             SceneryMotion_UpdateAbsoluteSines(motion);
-            {
-                s16 value;
-                out->x = Math_StepTowardTarget(out->x, target->x, step->x);
-                value = Math_StepTowardTarget(out->y, target->y, step->y);
-                out->y = value;
-                out->z = Math_StepTowardTarget(out->z, target->z, step->z);
-                break;
-            }
+            out->x = Math_StepTowardTarget(out->x, target->x, step->x);
+            out->y = Math_StepTowardTarget(out->y, target->y, step->y);
+            out->z = Math_StepTowardTarget(out->z, target->z, step->z);
+            break;
         case ORBIT_MOTION_INTERPOLATE:
             return SceneryMotion_InterpolatePosition(motion);
     }

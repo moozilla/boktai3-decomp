@@ -6,11 +6,9 @@ void SceneInput_InitMarkerPair(struct SceneInputPair *pair)
     s32 i;
     pair->resource = *resource;
     ResourceHeader_Relocate(pair, resource);
-    {
-        position.x = 0;
-        position.y = 0;
-        position.z = 0;
-    }
+    position.x = 0;
+    position.y = 0;
+    position.z = 0;
     for (i = 0; i < 2; i++)
         AnimSprite_InitLinked(&pair->widgets[i], pair, 0, 0x31, 0, 0, 60, &position);
 }

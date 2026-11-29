@@ -17,13 +17,15 @@ struct TerrainTrap {
     void *f28;
 };
 
+struct TerrainBoxList;
+
 struct EngineMap {
     u16 trapCount;
     u16 unknown2;
     u8 *cells; /* grid: +0 u32 0, +4 u16 width (the row stride), +6 u16 height, +8 s16 origin x/y
                   (BG map pixels * 16), cells (struct SceneCell) from +12 */
     void *resource8;
-    void *boxes;
+    struct TerrainBoxList *boxes;
     void *routes;
     void *navigation;
     void *boxList;

@@ -1,53 +1,47 @@
+#include "scene/camera/scene_camera_controller.h"
 #include "global.h"
 #include "engine/video/render.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
+#include "engine/math/monster_particle_random.h"
 
-struct Camera0822725C {
-    u8 pad0[0x7e];
-    u16 amp;
-    s16 offX;
-    s16 offY;
-    u8 active;
-    u8 flag85;
-    u16 cur;
-    u16 target;
-    u16 steps;
-};
 s32 Div(s32, s32);
 s32 DivArmMod(s32, s32);
-void Camera_NotifyMoveComplete(struct Camera0822725C *);
+void Camera_NotifyMoveComplete(struct SceneCameraController *);
 
-u32 Camera_UpdateShake(struct Camera0822725C *c)
+u32 Camera_UpdateShake(struct SceneCameraController *camera)
 {
-    if (c->active) {
-        if (c->steps) {
-            c->cur = Div(c->cur * c->steps + c->target, c->steps + 1);
-            c->amp = c->cur;
-            c->steps--;
-            if (c->steps == 0) {
-                if (c->flag85) {
-                    c->active = 0;
-                    c->flag85 = 0;
-                    c->cur = 0;
-                    c->target = 0;
+    if (camera->field84) {
+        if (camera->unknown8A) {
+            camera->field86 =
+                Div(camera->field86 * camera->unknown8A + camera->field88, camera->unknown8A + 1);
+            camera->field7E = camera->field86;
+            camera->unknown8A--;
+            if (camera->unknown8A == 0) {
+                if (camera->field85) {
+                    camera->field84 = 0;
+                    camera->field85 = 0;
+                    camera->field86 = 0;
+                    camera->field88 = 0;
                 } else
-                    c->cur = c->target;
-                Camera_NotifyMoveComplete(c);
+                    camera->field86 = camera->field88;
+                Camera_NotifyMoveComplete(camera);
             }
         } else
-            c->amp = c->cur;
+            camera->field7E = camera->field86;
     }
-    if (c->amp) {
-        c->offX = DivArmMod(c->amp, gRandomTable[gRandomIndex = (gRandomIndex + 1) & 0x3FF]) -
-                  (c->amp >> 1);
-        c->offY = DivArmMod(c->amp, gRandomTable[gRandomIndex = (gRandomIndex + 1) & 0x3FF]) -
-                  (c->amp >> 1);
-        gCamera.position.x += c->offX;
-        gCamera.position.z += c->offY;
-        c->amp = 0;
+    if (camera->field7E) {
+        camera->field80 =
+            DivArmMod(camera->field7E, ParticleRandom_ReadDirectSample(gRandomTable)) -
+            (camera->field7E >> 1);
+        camera->field82 =
+            DivArmMod(camera->field7E, ParticleRandom_ReadDirectSample(gRandomTable)) -
+            (camera->field7E >> 1);
+        gCamera.position.x += camera->field80;
+        gCamera.position.z += camera->field82;
+        camera->field7E = 0;
     } else {
-        c->offX = 0;
-        c->offY = 0;
+        camera->field80 = 0;
+        camera->field82 = 0;
     }
 }

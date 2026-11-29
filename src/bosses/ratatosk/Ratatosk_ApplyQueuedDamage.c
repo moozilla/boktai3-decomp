@@ -25,18 +25,19 @@ static inline u32 randomB(void)
 // confidence=low: consumes queued damage and transitions to recoil or defeat.
 s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
 {
+    u32 mask;
     struct {
         struct ContactPosition spawn, velocity;
     } scratch;
     struct Ratatosk *p2 = p;
     s32 react = 0;
-    s32 damage = (s16)p2->frameDamage;
-    u32 particles = p2->motionFlag;
+    s32 damage = p->frameDamage;
+    u32 particles = p->motionFlag;
     s32 oldPhase;
     u32 changed;
-    p2->frameDamage = react;
-    p2->unknownE71 = 0;
-    p2->motionFlag = 0;
+    p->frameDamage = react;
+    p->unknownE71 = 0;
+    p->motionFlag = 0;
     oldPhase = p2->healthPhase;
     if (!p2->healthPhase &&
         p->health < ((p->maxHealth >> 1) + (p->maxHealth >> 3) + (p->maxHealth >> 4)))
@@ -61,11 +62,9 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
         p2->damageTimer = 8;
         if (p->health <= 0) {
             p->health = 0;
-            {
-                u32 mask = 2;
-                changed = p->flags | mask;
-                p->flags = changed;
-            }
+            mask = 2;
+            changed = p->flags | mask;
+            p->flags = changed;
             {
                 void (*update)(void);
                 u32 animation;
@@ -98,8 +97,7 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
             index = &gRandomIndex;
             fullMask = 1023;
             mask = 127;
-            i = 2;
-            do {
+            for (i = 2; i >= 0; i--) {
                 u32 sample, x;
                 u32 value;
                 scratch.velocity = gUnk_0824FDF0;
@@ -119,7 +117,7 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
                 value = *angle;
                 value += 128;
                 SparkParticle_Spawn(&scratch.spawn, 1, vel, value, 3, 8, 2, 2);
-            } while (--i >= 0);
+            }
         }
         if (react) {
             p2->savedPhase = p2->actionCounter;

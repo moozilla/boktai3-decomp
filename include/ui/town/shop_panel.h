@@ -17,6 +17,24 @@ struct ShopPanel {
     s8 catalog[0x134];
     u8 selection;
 };
+
+/* Description banner frames and the item description string layout (provisional names). */
+#define SHOP_BANNER_NO_ITEM 393
+#define SHOP_BANNER_PLAIN 394
+#define SHOP_BANNER_CONDITIONAL 395
+#define SHOP_ITEM_TEXT_COUNT 55    /* one description per item for each form group */
+#define SHOP_ITEM_TEXT_SPECIAL 234 /* form 6 text for item 13 */
+#define SHOP_CONSUMABLE_TEXT_BASE 48
+#define SHOP_NUMBER_MAX 999
+
+/* Description banner frames and the item description string layout (provisional names). */
+#define SHOP_BANNER_NO_ITEM 393
+#define SHOP_BANNER_PLAIN 394
+#define SHOP_BANNER_CONDITIONAL 395
+#define SHOP_ITEM_TEXT_COUNT 55    /* one description per item for each form group */
+#define SHOP_ITEM_TEXT_SPECIAL 234 /* form 6 text for item 13 */
+#define SHOP_CONSUMABLE_TEXT_BASE 48
+#define SHOP_NUMBER_MAX 999
 extern const struct SceneValueItemDefinition gUnk_08E61280[];
 extern const struct SceneValueConsumableDefinition gUnk_08E60F80[];
 s32 MessageWindow_Clear(void);

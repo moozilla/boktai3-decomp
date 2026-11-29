@@ -1,5 +1,6 @@
 #ifndef GUARD_SHIPWHEEL_PRESENTATION_H
 #define GUARD_SHIPWHEEL_PRESENTATION_H
+#include "scene/collision/contact_position.h"
 #include "engine/engine.h"
 #include "scene/collision/contact_swarm.h"
 #include "scene/actor/scene_event_dispatch.h"
@@ -24,13 +25,10 @@ struct ShipWheel {
     void *owner;
     struct WheelPaletteTransition palette;
 };
-struct SceneFadePosition {
-    s32 x : 16, y : 16, z : 16, pad : 16;
-};
 struct SceneFade {
     struct Task task;
     struct ContactImpactEffect *target;
-    struct SceneFadePosition from, to;
+    struct ContactPosition from, to;
     u32 exitScript;
     void (*update)(struct SceneFade *);
     u16 timer;

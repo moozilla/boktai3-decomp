@@ -1,13 +1,15 @@
-#include "global.h"
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 #include "player/player_slot_status.h"
-extern const u32 gUnk_08611E04[];
-s32 Hresvelgr_TryStartReaction(void *);
-void Callback_InvokeActor(void *, u32);
-void Hresvelgr_UpdateActiveMode(u8 *p)
+
+extern void (*const gUnk_08611E04[])(struct HresvelgrTravelActor *);
+
+s32 Hresvelgr_TryStartReaction(struct HresvelgrTravelActor *);
+
+void Hresvelgr_UpdateActiveMode(struct HresvelgrTravelActor *actor)
 {
     if (!PlayerSlot_ReadStatus(0, 4)) {
-        if (Hresvelgr_TryStartReaction(p) == 0) {
-            Callback_InvokeActor(p, gUnk_08611E04[p[0xad]]);
+        if (Hresvelgr_TryStartReaction(actor) == 0) {
+            gUnk_08611E04[actor->actionIndex](actor);
         }
     }
 }

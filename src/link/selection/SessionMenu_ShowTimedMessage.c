@@ -1,7 +1,4 @@
 #include "global.h"
-#define SessionMenu_SetState          LinkSession_SetState
-#define SessionMenu_ConsumeEntryFlag  LinkSession_ConsumeStateEntry
-#define SessionMenu_ResetWithCallback LinkSession_BeginShutdown
 #include "scene/areas/area_effect_link.h"
 #include "engine/engine.h"
 s32 TextWindow_Create(s32, s32, s32, s32);

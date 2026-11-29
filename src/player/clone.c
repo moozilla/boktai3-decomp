@@ -35,11 +35,9 @@ void Anim_SetFrameDurationScale(void *, u32);
 
 s32 PlayerClone_SetAnimation(struct PlayerCloneSlot *s, s32 index, u32 frame, u32 mode)
 {
-    u32 same = 0;
-    if (s->animationIndex == index)
-        same = 1;
+    u32 same = s->animationIndex == index;
     s->animationIndex = index;
-    Anim_SetKeyframes(&s->animation, &s->resource, (u16)((u16)(*(&index)) + s->foldedFacing),
+    Anim_SetKeyframes(&s->animation, &s->resource, (u16)(s->animationIndex + s->foldedFacing),
                       (u16)mode, same);
     if (s->mirrored)
         s->animation.flags |= 4;
@@ -52,14 +50,13 @@ s32 PlayerClone_SetAnimation(struct PlayerCloneSlot *s, s32 index, u32 frame, u3
 void PlayerClone_OnBodyColliderContact(struct ContactCollider *contact,
                                        struct ContactCollider *other, struct PlayerCloneSlot *s)
 {
-    u16 zero = other->responseValue;
-    if (zero == 0) {
+    if (other->responseValue == 0) {
         if (contact->reactionFlags & 0x40) {
             Sound_PlaySong(0x211);
             s->hitPending = 1;
-            s->hitStrength = zero;
-            s->hitEffect = zero;
-            s->hitDuration = zero;
+            s->hitStrength = 0;
+            s->hitEffect = 0;
+            s->hitDuration = 0;
         } else {
             s->hitPending = 1;
             s->hitStrength = contact->unknown3C >> 2;
@@ -96,8 +93,8 @@ int SceneParticles_SpawnAtPosition(u8 *, void *);
 
 u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
 
-void TrapSpellParticles_CreateDefaultBurst(void *, u32, u32, u32, u32, u32, u32, u32, u32, u32,
-                                             u32, u32);
+void TrapSpellParticles_CreateDefaultBurst(void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
+                                           u32);
 
 static inline s32 Clone_ScaleCoordinate(s32 x)
 {
@@ -131,26 +128,6 @@ static inline u16 Clone_NextRandomAngle(void)
     return gUnk_086141BC[gEffectRandomTableIndex];
 }
 
-static inline void Clone_EnableRiseFlag(struct AnimSprite *animation)
-{
-    animation->flags |= 0x400;
-}
-
-static inline void Clone_DisableRiseFlag(struct AnimSprite *animation)
-{
-    animation->flags &= ~0x400;
-}
-
-static inline struct AnimSprite *Clone_GetAnimation(struct PlayerCloneSlot *clone)
-{
-    return &clone->animation;
-}
-
-static inline void Clone_SetRiseHeight(struct PlayerCloneSlot *clone, s16 height)
-{
-    clone->animation.position.y = height;
-}
-
 static inline void Clone_ClearVector(const void *value, void *destination, u32 control)
 {
     CpuSet(value, destination, control);
@@ -165,16 +142,6 @@ static inline u32 Clone_UpdateBlink(void *animation, struct PlayerCloneSlot *s)
     return 0;
 }
 
-#define CLONE_DISABLE_COLLIDER(collider)                                                           \
-    do {                                                                                           \
-        (collider)->flags |= 4;                                                                    \
-    } while (0)
-
-static inline void Clone_MaskColliderFlags(u32 mask, struct ContactCollider *collider)
-{
-    collider->flags &= mask;
-}
-
 s32 PlayerClone_UpdateBehavior(struct PlayerCloneSlot *clone, s32 index)
 {
     struct PlayerCloneConfiguration *params = &clone->configuration;
@@ -186,49 +153,37 @@ s32 PlayerClone_UpdateBehavior(struct PlayerCloneSlot *clone, s32 index)
     struct ContactPosition delta;
     struct ContactPosition particlePosition;
     switch (clone->behaviorPhase) {
-        case 0: {
-            struct ContactCollider *body = &clone->collider;
-            s32 direction;
-            struct ContactPosition *initialPosition;
-            CLONE_DISABLE_COLLIDER(body);
+        case 0:
+            ContactCollider_SetFlags(&clone->collider, 4);
             ScaledShadow_Enable(clone->shadow);
             AnimSprite_Hide(&clone->animation);
-            direction = params->angle;
-            Clone_CreateAngleVector(&offset, direction + 0x80, Div(clone->timer << 9, 30));
-            {
-                struct ContactPosition *destination = &clone->animation.position;
-                initialPosition = &clone->targetPosition;
-                Clone_AddVectors(destination, &offset, initialPosition);
-            }
+            Clone_CreateAngleVector(&offset, params->angle + 0x80, Div(clone->timer << 9, 30));
+            Clone_AddVectors(&clone->animation.position, &offset, &clone->targetPosition);
             if (clone->timer > 30) {
                 AnimSprite_Show(&clone->animation);
-                Clone_MaskColliderFlags(~4, body);
+                ContactCollider_ClearFlags(&clone->collider, 4);
                 clone->behaviorPhase = 1;
                 clone->flags &= ~1;
                 {
                     void *destination = &clone->velocity;
                     work.fillWord = 0;
-                    Clone_ClearVector((void *)(&work.fillWord), destination, 0x05000002);
+                    Clone_ClearVector(&work.fillWord, destination, 0x05000002);
                 }
             }
             break;
-        }
 
         case 1: {
             struct AnimSprite *display;
             if (clone->timer & 1)
                 TrapSpellParticles_CreateDefaultBurst(&clone->position, 0x28, 0x20, 0xc, 4, 0x18,
-                                                        Clone_NextRandomByte(), 0x20, 0x20, 3, 2,
-                                                        0x200);
-            display = Clone_GetAnimation(clone);
-            Clone_EnableRiseFlag(display);
-            {
-                s16 height = clone->previousPosition.y - ((60 - clone->timer) * 2);
-                Clone_SetRiseHeight(clone, height);
-            }
+                                                      Clone_NextRandomByte(), 0x20, 0x20, 3, 2,
+                                                      0x200);
+            display = &clone->animation;
+            display->flags |= 0x400;
+            clone->animation.position.y = clone->previousPosition.y - ((60 - clone->timer) * 2);
             if (clone->timer > 60) {
                 clone->behaviorPhase = 2;
-                Clone_DisableRiseFlag(display);
+                display->flags &= ~0x400;
                 ScaledShadow_Disable(clone->shadow);
             }
             break;
@@ -246,56 +201,42 @@ s32 PlayerClone_UpdateBehavior(struct PlayerCloneSlot *clone, s32 index)
                 Anim_LoadKeyframe(&clone->animation, &clone->resource, 5, 1);
             }
             if (clone->timer > ((index * 30) + 0x294)) {
-                u32 z;
                 clone->previousPosition = clone->animation.position;
-                {
-                    u16 x = (u16)clone->animation.position.x;
-                    z = 0;
-                    clone->position.x = x;
-                }
-                clone->position.y = ((u16)clone->animation.position.y) + 0x80;
-                clone->position.z = (u16)clone->animation.position.z;
+                clone->position.x = clone->animation.position.x;
+                clone->position.y = clone->animation.position.y + 0x80;
+                clone->position.z = clone->animation.position.z;
                 clone->behaviorPhase = 5;
-                params->speed = z;
+                params->speed = 0;
                 WordFlags_Set(1, &clone->flags);
-                {
-                    struct ContactCollider *body = &clone->collider;
-                    CLONE_DISABLE_COLLIDER(body);
-                }
-                clone->blinkTimer = z;
-                PLAYER_CLONE_START_IDLE(clone->animationIndex, z, &clone->animation,
-                                        &clone->resource);
+                ContactCollider_SetFlags(&clone->collider, 4);
+                clone->blinkTimer = 0;
+                clone->animationIndex = 0;
+                Anim_LoadKeyframe(&clone->animation, &clone->resource, 0, 1);
             } else {
                 struct ContactPosition *playerPosition = Player_GetEffectivePosition(0);
                 struct ContactPosition *pos = &clone->animation.position;
                 s32 dx = playerPosition->x - pos->x;
                 s32 dz = playerPosition->z - pos->z;
                 if (((dx * dx) + (dz * dz)) <= 0xffff) {
-                    struct AnimSprite *animation;
-                    struct AnimSpriteResource *resource;
                     struct PlayerCloneManager *pool;
-                    s16 *timer = &clone->attackTimer;
-                    s32 z = 0;
-                    *timer = z;
-                    params->speed = z;
+                    clone->attackTimer = 0;
+                    params->speed = 0;
                     WordFlags_Set(1, &clone->flags);
                     {
                         struct ContactPosition *target = Player_GetEffectivePosition(0);
                         params->angle = Math_Atan2(target->x - pos->x, target->z - pos->z);
                     }
                     clone->animationIndex = 0x54;
-                    animation = &clone->animation;
-                    resource = &clone->resource;
-                    Anim_LoadKeyframe(animation, resource, 0x54, 2);
-                    Anim_SetKeyframes(animation, resource,
+                    Anim_LoadKeyframe(&clone->animation, &clone->resource, 0x54, 2);
+                    Anim_SetKeyframes(&clone->animation, &clone->resource,
                                       (u16)(clone->animationIndex + clone->foldedFacing), 2, 4);
-                    clone->animation.duration = z;
-                    pool = (void *)gDirectionalSpritePool;
+                    clone->animation.duration = 0;
+                    pool = (struct PlayerCloneManager *)gDirectionalSpritePool;
                     if (!pool) {
                         /* Animation setup cannot finish without the drawable pool. */
                         return;
                     }
-                    Anim_SelectPaletteBank(animation, 0x1f4);
+                    Anim_SelectPaletteBank(&clone->animation, 0x1f4);
                     clone->animation.paletteBank = 0xe000;
                     clone->animation.palette = pool->palette2;
                     ActorDebris_Show(clone->debris);
@@ -314,7 +255,7 @@ s32 PlayerClone_UpdateBehavior(struct PlayerCloneSlot *clone, s32 index)
                                          &clone->animation.position);
                     if (r == 0) {
                         work.fillWord = r;
-                        Clone_ClearVector((void *)(&work.fillWord), &delta, 0x05000002);
+                        Clone_ClearVector(&work.fillWord, &delta, 0x05000002);
                     } else {
                         delta.x = Div(delta.x * r, 0x20);
                         delta.y = 0;
@@ -330,13 +271,10 @@ s32 PlayerClone_UpdateBehavior(struct PlayerCloneSlot *clone, s32 index)
             }
             break;
 
-        case 4: {
-            s16 *attackTimer = &clone->attackTimer;
-            if ((*attackTimer) > 5) {
-                struct ContactCollider *area = &clone->area;
-                Clone_MaskColliderFlags(~4, area);
-            }
-            if ((*attackTimer) > 30) {
+        case 4:
+            if (clone->attackTimer > 5)
+                ContactCollider_ClearFlags(&clone->area, 4);
+            if (clone->attackTimer > 30) {
                 clone->behaviorPhase = 3;
                 params->angle = Clone_NextRandomAngle();
                 params->speed = clone->speed;
@@ -344,36 +282,24 @@ s32 PlayerClone_UpdateBehavior(struct PlayerCloneSlot *clone, s32 index)
                 clone->animationIndex = 5;
                 Anim_LoadKeyframe(&clone->animation, &clone->resource, 5, 1);
             }
-            (*attackTimer)++;
+            clone->attackTimer++;
             break;
-        }
 
-        case 5: {
-            s16 *height;
+        case 5:
             if (clone->timer & 1)
                 TrapSpellParticles_CreateDefaultBurst(&clone->position, 0x28, 0x20, 0xc, 4, 0x18,
-                                                        Clone_NextRandomByte(), 0x20, 0x20, 3, 2,
-                                                        0x200);
+                                                      Clone_NextRandomByte(), 0x20, 0x20, 3, 2,
+                                                      0x200);
             {
                 s32 delay = index * 30;
                 s32 elapsed = clone->timer - 0x2b2;
                 s32 remaining = delay - elapsed;
-                s16 y = clone->previousPosition.y - ((30 - remaining) * 2);
-                height = &clone->animation.position.y;
-                *height = y;
+                clone->animation.position.y = clone->previousPosition.y - ((30 - remaining) * 2);
             }
             return Clone_UpdateBlink(&clone->animation.flags, clone);
-        }
     }
 
     return 0;
-}
-
-static inline u32 Clone_DisableColliderFlags(u32 value)
-{
-    u32 mask = 4;
-    mask |= value;
-    return mask;
 }
 
 void PlayerClone_InitSlot(void *unused, struct PlayerCloneSlot *s, u32 arg)
@@ -382,36 +308,28 @@ void PlayerClone_InitSlot(void *unused, struct PlayerCloneSlot *s, u32 arg)
     u32 fill;
     void *res;
     struct ContactCollider *p;
-    u32 value;
     struct ContactPosition v, w;
 
     PlayerClone_InitConfig(context);
     s->timer = 0;
     {
         u8 *dest = &s->velocity;
-        u32 *source;
+
         fill = 0;
-        source = &fill;
-        Clone_ClearVector(source, dest, CPU_SET_SRC_FIXED | CPU_SET_32BIT | 2);
+        Clone_ClearVector(&fill, dest, CPU_SET_SRC_FIXED | CPU_SET_32BIT | 2);
     }
     res = ScriptProc_Start(0xcb05, 0xde23);
+    ResourceHeader_Relocate(&s->resource, res);
     {
-        struct AnimSpriteResource *obj = &s->resource;
-        ResourceHeader_Relocate(obj, res);
-        {
-            struct AnimSprite *p = &s->animation;
-            AnimSprite_InitLinked(p, obj, 0, 0, 2, 1, 0, 0);
-            s->animation.flags |= 1;
-            value = ActorDebris_Create(p, &s->foldedFacing, &s->mirrored);
-            s->debris = value;
-            PlayerEffect_SetPaletteSource(value, 0xe001, 0);
-        }
+        struct AnimSprite *animation = &s->animation;
+
+        AnimSprite_InitLinked(animation, &s->resource, 0, 0, 2, 1, 0, 0);
+        s->animation.flags |= 1;
+        s->debris = ActorDebris_Create(animation, &s->foldedFacing, &s->mirrored);
+        PlayerEffect_SetPaletteSource(s->debris, 0xe001, 0);
     }
-    {
-        u8 *obj = s->shadow;
-        ScaledShadow_InitializeDefault(obj, &s->animation.position);
-        ScaledShadow_Disable(obj);
-    }
+    ScaledShadow_InitializeDefault(s->shadow, &s->animation.position);
+    ScaledShadow_Disable(s->shadow);
     s->index = arg;
     p = &s->collider;
     v.x = 40;
@@ -424,7 +342,7 @@ void PlayerClone_InitSlot(void *unused, struct PlayerCloneSlot *s, u32 arg)
     Collider_SetCallback(p, PlayerClone_OnBodyColliderContact, s);
     Collider_SetBodyProperties(p, (s16)context->unknown16, 0x402, 1);
     Collider_Refresh(p);
-    p->flags = Clone_DisableColliderFlags(p->flags);
+    p->flags |= 4;
     p = &s->contact;
     v.x = 64;
     v.y = 128;
@@ -460,19 +378,15 @@ void PlayerClone_InitSlot(void *unused, struct PlayerCloneSlot *s, u32 arg)
 
 void ActorDebris_Hide(u32);
 
-void PlayerClone_ReleaseSlot(struct PlayerCloneManager *a, struct PlayerCloneSlot *b, u32 n)
+void PlayerClone_ReleaseSlot(struct PlayerCloneManager *pool, struct PlayerCloneSlot *slot,
+                             u32 index)
 {
-    struct ContactCollider *s;
-    struct AnimSprite *w;
-    u32 m;
-    a->count--;
-    ScaledShadow_Disable(b->shadow);
-    ActorDebris_Hide(b->debris);
-    s = &b->collider;
-    s->flags = 4 | s->flags;
-    w = &b->animation;
-    w->flags = w->flags | 1;
-    a->activeSlots &= ~(1 << n);
+    pool->count--;
+    ScaledShadow_Disable(slot->shadow);
+    ActorDebris_Hide(slot->debris);
+    ContactCollider_SetFlags(&slot->collider, 4);
+    AnimSprite_Hide(&slot->animation);
+    pool->activeSlots &= ~(1 << index);
 }
 
 struct PlayerCloneSlot;
@@ -482,15 +396,6 @@ extern u32 gUnk_02000560;
 static inline CloneUpdateCallback CloneCallback_Get(struct CloneCallback operation)
 {
     return operation.callback;
-}
-
-static inline u16 CloneMemberOffset_Value(u16 value)
-{
-    struct {
-        u16 value : 16;
-    } field;
-    field.value = value;
-    return field.value;
 }
 
 static inline void Vec_FromAngle(struct ContactPosition *v, s32 angle, s32 speed)
@@ -554,16 +459,6 @@ static inline u8 Clone_ColliderHasFlags(struct CloneColliderHeader header, s16 m
     return mask != 0;
 }
 
-static inline void CloneAnim_SetPaletteFlags(struct AnimSprite *anim, u16 flags)
-{
-    anim->paletteBank = flags;
-}
-
-static inline void CloneAnim_SetPalette(struct AnimSprite *anim, void *palette)
-{
-    anim->palette = palette;
-}
-
 /* Advance each active clone, its animation and colliders, and its lifetime. */
 
 s32 PlayerClone_UpdatePool(struct PlayerCloneManager *pool)
@@ -572,8 +467,6 @@ s32 PlayerClone_UpdatePool(struct PlayerCloneManager *pool)
     s32 i = 0;
     struct CloneProjectionVectors projection;
     struct ContactPosition *positionRef = &projection.position;
-    u32 stride = sizeof(*slot);
-    u32 stateOffset = CloneMemberOffset_Value((u32) & ((struct PlayerCloneSlot *)0)->flags);
     do {
         struct AnimSprite *walkAnim = &slot->animation;
         struct ContactCollider *area;
@@ -658,12 +551,12 @@ s32 PlayerClone_UpdatePool(struct PlayerCloneManager *pool)
             if (slot->paletteTimer > 0) {
                 slot->paletteTimer--;
                 Anim_SelectPaletteBank(metadata, 0x192);
-                CloneAnim_SetPaletteFlags(walkAnim, 0xe013);
-                CloneAnim_SetPalette(walkAnim, pool->palette1);
+                walkAnim->paletteBank = 0xe013;
+                walkAnim->palette = pool->palette1;
             } else {
                 Anim_SelectPaletteBank(metadata, 0x1f4);
-                CloneAnim_SetPaletteFlags(walkAnim, 0xe000);
-                CloneAnim_SetPalette(walkAnim, pool->palette2);
+                walkAnim->paletteBank = 0xe000;
+                walkAnim->palette = pool->palette2;
             }
             if (slot->timer >= (u32)(i * 30 + 0x2b2))
                 PlayerClone_ReleaseSlot(pool, slot, i);
@@ -685,13 +578,11 @@ u32 PlayerClone_DestroyPool(struct PlayerCloneManager *a)
     struct PlayerCloneSlot *e = a->slots;
     s32 i;
     for (i = 2; i >= 0; i--, e++) {
-        u32 *q;
         Collider_Remove(&e->collider);
         ScaledShadow_Destroy(e->shadow);
-        q = &e->debris;
-        if (*q != 0) {
-            ActorDebris_Hide(*q);
-            Task_Kill((void *)*q);
+        if (e->debris != 0) {
+            ActorDebris_Hide(e->debris);
+            Task_Kill((void *)e->debris);
         }
         Anim_Remove(&e->animation);
     }
@@ -702,30 +593,17 @@ u32 PlayerClone_DestroyPool(struct PlayerCloneManager *a)
 
 s32 PlayerClone_InitializePool(struct PlayerCloneManager *pool)
 {
-    struct PlayerCloneSlot *entry;
+    struct PlayerCloneSlot *slot;
     s32 i;
-    s16 *value;
+
     gDirectionalSpritePool = pool;
     pool->activeSlots = 0;
-    entry = pool->slots;
-    i = 0;
-    do {
-        PlayerClone_InitSlot(pool, entry, i);
-        i++;
-        entry++;
-    } while (i <= 2);
-    {
-        u8 **palettes = &gPaletteBankData;
-        u16 blank = 0x7FFF;
-        i = 15;
-        value = &pool->palette1[15];
-        do {
-            *value = blank;
-            value--;
-            i--;
-        } while (i >= 0);
-        CpuSet(*palettes + 0x3E80, pool->palette2, 0x04000008);
-    }
+    slot = pool->slots;
+    for (i = 0; i < 3; i++, slot++)
+        PlayerClone_InitSlot(pool, slot, i);
+    for (i = 0; i < 16; i++)
+        pool->palette1[i] = 0x7FFF;
+    CpuSet(gPaletteBankData + 0x3E80, pool->palette2, 0x04000008);
     return 0;
 }
 
@@ -744,27 +622,22 @@ void *PlayerClone_CreatePool(void)
 
 struct PlayerCloneSlot *PlayerClone_FindFreeSlot(struct PlayerCloneManager *a, s32 *out)
 {
-    struct PlayerCloneSlot *e = a->slots;
-    s32 i = 0;
-    u32 m = 1;
-    u32 w = a->activeSlots;
-    do {
-        if ((m << i & w) != 0) {
-            i++;
-            e++;
-            continue;
+    struct PlayerCloneSlot *slot = a->slots;
+    s32 i;
+
+    for (i = 0; i < 3; i++, slot++) {
+        if (!(a->activeSlots & (1 << i))) {
+            *out = i;
+            return slot;
         }
-        *out = i;
-        return e;
-    } while (i <= 2);
-    return 0;
+    }
+    return NULL;
 }
 
 static inline void PlayerClone_ClearVelocity(const u32 *zero, struct ContactPosition *velocity)
 {
     CpuSet(zero, velocity, 0x05000002);
 }
-
 
 s32 PlayerClone_Spawn(struct PlayerCloneConfiguration *resource, struct ContactPosition *pos)
 {
@@ -780,16 +653,12 @@ s32 PlayerClone_Spawn(struct PlayerCloneConfiguration *resource, struct ContactP
     } else {
         slot = PlayerClone_FindFreeSlot(pool, &scratch.index);
         if (slot) {
-            struct PlayerCloneConfiguration *handler = &slot->configuration;
-            struct AnimSprite *display;
-            struct ContactPosition *tmp;
-            Memory_Copy(handler, resource, sizeof(*resource));
+            Memory_Copy(&slot->configuration, resource, sizeof(*resource));
             slot->timer = 0;
             slot->behaviorPhase = 0;
             slot->paletteTimer = 0;
             slot->animationIndex = 0;
-            display = &slot->animation;
-            Anim_LoadKeyframe(display, &slot->resource, 0, 1);
+            Anim_LoadKeyframe(&slot->animation, &slot->resource, 0, 1);
             slot->speed = resource->speed;
             slot->animation.attribute1A = 2;
             slot->animation.position = *pos;
@@ -797,15 +666,14 @@ s32 PlayerClone_Spawn(struct PlayerCloneConfiguration *resource, struct ContactP
             slot->position.x = pos->x;
             slot->position.y = pos->y + 0x80;
             slot->position.z = pos->z;
-            tmp = Player_GetEffectivePosition(0);
-            slot->targetPosition = *tmp;
+            slot->targetPosition = *Player_GetEffectivePosition(0);
             {
                 struct ContactPosition *target = &slot->velocity;
                 scratch.fill = 0;
                 PlayerClone_ClearVelocity(&scratch.fill, target);
             }
-            display->flags |= 1;
-            PlayerClone_SetBehaviorCallback(handler, PlayerClone_UpdateBehavior);
+            AnimSprite_Hide(&slot->animation);
+            PlayerClone_SetBehaviorCallback(&slot->configuration, PlayerClone_UpdateBehavior);
             pool->activeSlots |= 1 << scratch.index;
             pool->count++;
             return scratch.index;
@@ -829,14 +697,12 @@ void PlayerClone_InitConfig(struct PlayerCloneConfiguration *p)
     p->lifetime = 0x3c;
     p->speed = 0x10;
     p->angle = 0;
-    {
-        p->operation.attack = 0x1e;
-        p->operation.element = 0x1e;
-        p->primaryPower = 0x1e;
-        p->secondaryCollider[0] = 0x1e;
-        p->secondaryCollider[1] = 0xf;
-        p->secondaryCollider[2] = 0x1e;
-    }
+    p->operation.attack = 0x1e;
+    p->operation.element = 0x1e;
+    p->primaryPower = 0x1e;
+    p->secondaryCollider[0] = 0x1e;
+    p->secondaryCollider[1] = 0xf;
+    p->secondaryCollider[2] = 0x1e;
 }
 
 void PlayerClone_SetLifetimeAndBehavior(struct PlayerCloneConfiguration *p, u16 a, u32 b, u8 c)
@@ -860,56 +726,25 @@ void PlayerClone_SetColliderExtents(struct PlayerCloneConfiguration *p, u32 a, u
 void PlayerClone_BeginActiveReactions(void)
 {
     struct PlayerCloneManager *manager = gDirectionalSpritePool;
-    u32 slotStride = sizeof(struct PlayerCloneSlot);
+    struct PlayerCloneSlot *slot;
+    s32 i;
+
     if (manager) {
-        struct PlayerCloneSlot *s = manager->slots;
-        s32 i = 0;
-        u32 resetValue = 0;
-        u32 *flags = &s->flags;
-        s32 *speed = &s->configuration.speed;
-        u32 timer = 660;
-        do {
-            if ((manager->activeSlots & (1 << i)) != 0) {
-                s->previousPosition =
-                    ((struct PlayerCloneSlot *)((u8 *)speed - (u32) &
-                                                ((struct PlayerCloneSlot *)0)->configuration.speed))
-                        ->animation.position;
-                s->position.x =
-                    ((struct PlayerCloneSlot *)((u8 *)speed - (u32) &
-                                                ((struct PlayerCloneSlot *)0)->configuration.speed))
-                        ->animation.position.x;
-                s->position.y =
-                    ((struct PlayerCloneSlot *)((u8 *)speed - (u32) &
-                                                ((struct PlayerCloneSlot *)0)->configuration.speed))
-                        ->animation.position.y +
-                    128;
-                s->position.z =
-                    ((struct PlayerCloneSlot *)((u8 *)speed - (u32) &
-                                                ((struct PlayerCloneSlot *)0)->configuration.speed))
-                        ->animation.position.z;
-                ((struct PlayerCloneSlot *)((u8 *)flags - (u32) &
-                                            ((struct PlayerCloneSlot *)0)->flags))
-                    ->behaviorPhase = 5;
-                *speed = resetValue;
-                {
-                    *flags |= 1;
-                }
-                {
-                    struct ContactCollider *collider = &s->collider;
-                    collider->flags |= 4;
-                }
-                PLAYER_CLONE_START_IDLE(
-                    ((struct PlayerCloneSlot *)((u8 *)flags - (u32) &
-                                                ((struct PlayerCloneSlot *)0)->flags))
-                        ->animationIndex,
-                    resetValue, &s->animation, &s->resource);
-                s->timer = timer;
+        slot = manager->slots;
+        for (i = 0; i < 3; i++, slot++) {
+            if (manager->activeSlots & (1 << i)) {
+                slot->previousPosition = slot->animation.position;
+                slot->position.x = slot->animation.position.x;
+                slot->position.y = slot->animation.position.y + 128;
+                slot->position.z = slot->animation.position.z;
+                slot->behaviorPhase = 5;
+                slot->configuration.speed = 0;
+                slot->flags |= 1;
+                ContactCollider_SetFlags(&slot->collider, 4);
+                slot->animationIndex = 0;
+                Anim_LoadKeyframe(&slot->animation, &slot->resource, 0, 1);
+                slot->timer = i * 30 + 660;
             }
-            timer += 30;
-            i++;
-            flags = (void *)(((u8 *)flags) + slotStride);
-            speed = (void *)(((u8 *)speed) + slotStride);
-            s++;
-        } while (i <= 2);
+        }
     }
 }

@@ -1,7 +1,6 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 #include "player/player.h"
-#define SceneHud_DrawStatRatio Hud_DrawDefaultEnergyMeter
 void Hud_SetInteractionCallback(void *, void (*)(void), int);
 void Hud_DrawDefaultEnergyMeter(void *, s32, s32, s32, s32, s32);
 s32 Div(s32, s32);
@@ -11,7 +10,7 @@ void SceneHud_RefillActionStatB(struct SceneHudState *s)
     s32 complete;
     s32 step;
     s32 value;
-    Anim_Step(&s->motionWidgets[14], s->actionResultResources[s->actionTransferBonus]);
+    Anim_Step(&s->motionWidgets[14], &s->actionResultResources[s->actionTransferBonus]);
     complete = 0;
     step = Div(s->actionOwner->maximumStatB, 120);
     if (step <= 0)

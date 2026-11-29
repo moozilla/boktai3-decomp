@@ -15,12 +15,6 @@ void SceneHud_RefreshSecondaryOptions(struct SceneHudState *);
 void SelectionPanel_RefreshSecondaryEntries(struct SceneHudState *);
 void SceneHud_TickWidgetSlides(struct SceneHudState *);
 
-/* View of the stride-eight secondary option records at SceneHudState + 0xDA8. */
-struct SceneHudSecondaryView {
-    u8 unknown0[0xDA8];
-    struct SceneHudSecondaryOption options[16];
-};
-
 static inline s32 Player_IsEquipmentLocked(struct Player *owner)
 {
     if (gEngineFlags & 0x1000)
@@ -55,7 +49,7 @@ void PauseMenu_UpdateEquipmentSelection(struct SceneHudState *p)
     } else {
         if ((gPadState[1] & 0x200) && !p->primarySlideTimer && p->primaryVisible) {
             struct Player *owner = p->actionOwner;
-            if (owner->actionRequestBlocked || Player_IsEquipmentLocked(owner)) {
+            if (owner->actionRequest.blocked || Player_IsEquipmentLocked(owner)) {
                 Sound_PlaySong(0x192);
             } else {
                 Sound_PlaySong(0x10B);
@@ -77,7 +71,7 @@ void PauseMenu_UpdateEquipmentSelection(struct SceneHudState *p)
                     p->selection = 0;
                 {
                     u16 *out = &gGameState->unk50;
-                    *out = ((struct SceneHudSecondaryView *)p)->options[p->selection].value;
+                    *out = p->secondaryOptions[p->selection].value;
                 }
                 p->secondarySlideTimer = 8;
                 SceneHud_RefreshSecondaryOptions(p);

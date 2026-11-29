@@ -28,6 +28,7 @@ s32 WarpCircle_Initialize(struct WarpCircle *actor, s32 tag, s32 unused)
     u32 mode;
     s32 i;
     u8 *graphics;
+    struct WarpCircleSprite *sprite, *shadow;
     if (Script_SeekToKeyword('p')) {
         u32 cell;
         u32 height, surface;
@@ -104,21 +105,17 @@ s32 WarpCircle_Initialize(struct WarpCircle *actor, s32 tag, s32 unused)
         mode = 3;
     actor->paletteBase = (actor->baseFrame >> 1) * 3 + 160;
     AnimData_Load(actor->graphics, 0xBA8);
-    {
-        struct WarpCircleSprite *sprite = &actor->sprite;
-        Sprite_Init(sprite, actor->graphics, 0);
-        sprite->frame = actor->baseFrame;
-    }
+    sprite = &actor->sprite;
+    Sprite_Init(sprite, actor->graphics, 0);
+    sprite->frame = actor->baseFrame;
     AnimData_SelectPaletteBank(actor->graphics, actor->paletteBase);
     actor->sprite.flags |= 0x200;
     actor->sprite.renderMode = mode;
     actor->sprite.position = actor->world;
     AnimData_Load(actor->shadowGraphics, 0xBA8);
-    {
-        struct WarpCircleSprite *shadow = &actor->shadow;
-        Sprite_Init(shadow, actor->shadowGraphics, 0);
-        shadow->frame = actor->baseFrame;
-    }
+    shadow = &actor->shadow;
+    Sprite_Init(shadow, actor->shadowGraphics, 0);
+    shadow->frame = actor->baseFrame;
     AnimData_SelectPaletteBank(actor->shadowGraphics, actor->paletteBase);
     actor->shadow.flags |= 0x400;
     actor->shadow.renderMode = mode;
@@ -135,7 +132,7 @@ s32 WarpCircle_Initialize(struct WarpCircle *actor, s32 tag, s32 unused)
         actor->segments[i].position = actor->world;
     } while (++i < 3);
     WarpCircle_InitParticles(actor);
-    SceneMessages_RegisterReceiver(actor->trigger, tag, 10);
+    SceneMessages_RegisterReceiver(&actor->trigger, tag, 10);
     if (Script_SeekToKeyword('D')) {
         actor->proximityState = 0;
         actor->animationPhase = 0;

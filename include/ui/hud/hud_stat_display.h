@@ -1,9 +1,12 @@
 #ifndef GUARD_HUD_STAT_DISPLAY_H
 #define GUARD_HUD_STAT_DISPLAY_H
+
+/* Cap of the player status value drawn in quarter units. */
+#define PLAYER_VALUE_MAX 4000
 #include "ui/pause/scene_hud_display.h"
 #include "player/player.h"
-void Hud_SetUpdateCallback(struct SceneHudState *p, u32 w);
-void Hud_SetInteractionCallback(struct SceneHudState *p, u32 w, u32 c);
+void Hud_SetUpdateCallback(struct SceneHudState *hud, void (*callback)(struct SceneHudState *));
+void Hud_SetInteractionCallback(struct SceneHudState *hud, void *callback, u32 comparison);
 void Hud_SetupBackgroundLayer(s32 unused, void *map, s32 offset, s32 format, const void *palette);
 u16 *Hud_GetTilemapCell(s32 i, u32 x, u32 y);
 s32 Hud_GetStyleTileIndex(s32 a, s32 b);

@@ -4,27 +4,25 @@
 static inline s32 AngleNear(s32 angle, s32 ref)
 {
     s16 d = (angle - ref) & 0xff;
-    s32 x = d;
-    if (x > 128)
-        d = x - 256;
+    if (d > 128)
+        d -= 256;
     return ref + d;
 }
 
 s32 Math_StepAngleTowardTarget(s32 angle, s32 target, s32 step)
 {
     s32 cur = AngleNear(angle, target);
-    s32 next, r;
+    s32 next, result;
     if (cur < target) {
         next = cur + step;
-        if (next < target)
-            goto use_next;
-        r = target;
-    } else {
-        next = cur - step;
-        r = target;
-        if (next > r)
-        use_next:
-            r = next;
+        if (next >= target)
+            return target;
+        result = next;
+        return result;
     }
-    return r;
+    next = cur - step;
+    result = target;
+    if (next > result)
+        result = next;
+    return result;
 }

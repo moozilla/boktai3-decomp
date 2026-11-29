@@ -21,6 +21,7 @@ jobs:
           python-version: '3.12'
       - name: Test reporting and analysis tools
         run: |
+          python3 -m pip install --quiet pycparser pyelftools
           python3 -m unittest discover -s tests/tools -v
           python3 -m unittest discover -s tests -p 'test_function_context.py' -v
       - name: Generate ROM-free report

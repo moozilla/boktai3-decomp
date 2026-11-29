@@ -1,4 +1,5 @@
 #include "ui/title/mode_menu.h"
+#include "gba/io_reg.h"
 #include "engine/video/palette_pulse.h"
 #include "system/game_state/game_state.h"
 #include "link/session/session_save.h"
@@ -39,29 +40,23 @@ u8 Save_LoadAlternateSlot(void);
 
 s32 ModeMenu_LoadAvailableSave(struct ModeMenu *unused)
 {
-    s32 r;
+    s32 result;
     s16 flag;
-    int failure;
     if (Save_LoadSelectedSlot()) {
         gGameState->flag86E = 1;
-        r = 1;
+        result = 1;
+    } else if (Save_LoadAlternateSlot()) {
+        gGameState->flag86E = 1;
+        result = 0;
     } else {
-        u8 v = Save_LoadAlternateSlot();
-        if (v) {
-            gGameState->flag86E = 1;
-            r = 0;
-        } else {
-            gGameState->flag86E = v;
-            failure = -1;
-            r = failure;
-        }
+        gGameState->flag86E = 0;
+        result = -1;
     }
-    flag = (s16)gGameState->flag86E;
+    flag = gGameState->flag86E;
     if (flag) {
-        flag = (s16)gGameState->flag86E;
         GameState_BackupActiveRegions(flag);
     }
-    return r;
+    return result;
 }
 
 static inline void Confirm(struct ModeMenu *p)
@@ -85,7 +80,7 @@ void ModeMenu_Update(struct ModeMenu *p)
 
     switch (p->state) {
         case 0:
-            if (gPadState[1] & 1) {
+            if (gPadState[1] & A_BUTTON) {
                 ScrollingDialogue_RequestHide();
                 if (p->selection == 0) {
                     Confirm(p);
@@ -118,7 +113,7 @@ void ModeMenu_Update(struct ModeMenu *p)
                     break;
                 }
             }
-            if (gPadState[1] & 2) {
+            if (gPadState[1] & B_BUTTON) {
                 Sound_PlaySong(0xDE);
                 ScrollingDialogue_RequestHide();
                 p->fadeShift = 3;
@@ -127,7 +122,7 @@ void ModeMenu_Update(struct ModeMenu *p)
                 p->result = 0;
                 break;
             }
-            if (gPadState[1] & 0x40) {
+            if (gPadState[1] & DPAD_UP) {
                 Sound_PlaySong(0xDC);
                 p->selection--;
                 if (p->selection < 0)
@@ -135,7 +130,7 @@ void ModeMenu_Update(struct ModeMenu *p)
                 ScrollingDialogue_ClearScript();
                 ModeMenu_ShowDescription(p);
             }
-            if (gPadState[1] & 0x80) {
+            if (gPadState[1] & DPAD_DOWN) {
                 Sound_PlaySong(0xDC);
                 p->selection++;
                 if (p->selection >= p->choiceCount)
@@ -210,7 +205,7 @@ void ModeMenu_Update(struct ModeMenu *p)
         case 3:
             if (p->frame == 0)
                 Sound_PlaySong(0x192);
-            if ((gPadState[1] & 1) || (gPadState[1] & 2)) {
+            if ((gPadState[1] & A_BUTTON) || (gPadState[1] & B_BUTTON)) {
                 Sound_PlaySong(0xDE);
                 p->fadeShift = 3;
                 Menu_StartFadeOut(3);
@@ -230,12 +225,6 @@ void ModeMenu_Destroy(struct ModeMenu *p)
 
 s32 ModeMenu_Initialize(struct ModeMenu *p)
 {
-    struct AnimSpriteResource *res;
-    struct AnimSprite *w1;
-    struct AnimSprite *w2;
-    u32 *flags;
-    u16 **pal;
-    u16 *x3A;
     s32 i;
     s32 opt;
     void *gfx;
@@ -253,28 +242,22 @@ s32 ModeMenu_Initialize(struct ModeMenu *p)
         p->choiceCount = 2;
     if (p->selection > p->choiceCount)
         p->selection = p->choiceCount;
-    p->unlockKeys[0] = 0x200;
-    p->unlockKeys[1] = 0x200;
-    p->unlockKeys[2] = 0x200;
-    p->unlockKeys[3] = 0x200;
-    p->unlockKeys[4] = 0x200;
-    p->unlockKeys[5] = 0x100;
-    p->unlockKeys[6] = 0x100;
-    p->unlockKeys[7] = 0x100;
-    p->unlockKeys[8] = 0x100;
-    p->unlockKeys[9] = 0x100;
-    p->unlockKeys[10] = 0x200;
-    p->unlockKeys[11] = 0x100;
-    p->unlockKeys[12] = 0x200;
-    p->unlockKeys[13] = 0x100;
-    p->unlockKeys[14] = 4;
-    p->unlockKeys[15] = 8;
-    res = &p->resource;
-    w1 = &p->background;
-    w2 = &p->cursor;
-    flags = &p->cursor.flags;
-    pal = &p->cursor.palette;
-    x3A = &p->cursor.paletteBank;
+    p->unlockKeys[0] = L_BUTTON;
+    p->unlockKeys[1] = L_BUTTON;
+    p->unlockKeys[2] = L_BUTTON;
+    p->unlockKeys[3] = L_BUTTON;
+    p->unlockKeys[4] = L_BUTTON;
+    p->unlockKeys[5] = R_BUTTON;
+    p->unlockKeys[6] = R_BUTTON;
+    p->unlockKeys[7] = R_BUTTON;
+    p->unlockKeys[8] = R_BUTTON;
+    p->unlockKeys[9] = R_BUTTON;
+    p->unlockKeys[10] = L_BUTTON;
+    p->unlockKeys[11] = R_BUTTON;
+    p->unlockKeys[12] = L_BUTTON;
+    p->unlockKeys[13] = R_BUTTON;
+    p->unlockKeys[14] = SELECT_BUTTON;
+    p->unlockKeys[15] = START_BUTTON;
     for (i = 0; i < 16; i++) {
         p->keyHistory[i] = 0;
         p->keyFrames[i] = 0;
@@ -303,19 +286,17 @@ s32 ModeMenu_Initialize(struct ModeMenu *p)
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     CpuSet(((struct ModeMenuPalette *)ScriptProc_Start(0x92B3, 0x81B))->colors, gBgPaletteBuffer,
            0x100);
-    ResourceHeader_Relocate(res, ScriptProc_Start(0xCB05, 0x530D));
+    ResourceHeader_Relocate(&p->resource, ScriptProc_Start(0xCB05, 0x530D));
     if (gScreenTextParameters.mode)
-        AnimSprite_InitLinked(w1, res, 0xD9, 0x10, 0, 0, 0, 0);
+        AnimSprite_InitLinked(&p->background, &p->resource, 0xD9, 0x10, 0, 0, 0, 0);
     else
-        AnimSprite_InitLinked(w1, res, 0xD1, 0x10, 0, 0, 0, 0);
-    AnimSprite_InitLinked(w2, res, 0x47, 0x10, 0, 0, 0, 0);
-    *flags |= 1;
-    CpuSet(p->savedPalette = *pal, p->palette, 0x10);
-    *pal = p->palette;
-    {
-        u16 v = 0xE010;
-        *x3A = v;
-    }
+        AnimSprite_InitLinked(&p->background, &p->resource, 0xD1, 0x10, 0, 0, 0, 0);
+    AnimSprite_InitLinked(&p->cursor, &p->resource, 0x47, 0x10, 0, 0, 0, 0);
+    p->cursor.flags |= 1;
+    p->savedPalette = p->cursor.palette;
+    CpuSet(p->savedPalette, p->palette, 0x10);
+    p->cursor.palette = p->palette;
+    p->cursor.paletteBank = 0xE010;
     if (p->saveIndex >= 0) {
         Menu_EraseRect(1, 4, 0x1C, 9);
         if (gScreenTextParameters.mode != 0) {
@@ -410,37 +391,29 @@ void ResultScreen_Destroy(struct ResultScreen *p)
 
 s32 ResultScreen_Initialize(struct ResultScreen *s)
 {
-    u32 value;
-    u32 size;
-    void *a;
-    void *p;
-    void *q;
-    u32 old;
-    void *obj;
-    void *obj2;
-    void *obj3;
-    u32 *ptr;
-    u32 *save;
-    u8 *dest;
+    u32 layer;
+    void *gfx;
+    void *data;
+    struct AnimSpriteResource *resource, *resource2;
     Bg_ClearTilemap(0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     Bg_ClearTilemap(2);
     BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
     Bg_ClearTilemap(3);
-    a = ScriptProc_Start(0xC091, 0x3536);
-    value = 11;
-    Bg_SetupLayers(2, 0, a, 0, 0, 1, &value);
+    gfx = ScriptProc_Start(0xC091, 0x3536);
+    layer = 11;
+    Bg_SetupLayers(2, 0, gfx, 0, 0, 1, &layer);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
-    p = ((struct ModeMenuPalette *)ScriptProc_Start(0x92B3, 0x204))->colors;
-    CpuSet(p, gBgPaletteBuffer, size = 0x100);
-    q = ScriptProc_Start(0xCB05, 0xE2AB);
-    obj = &s->widgets[0].resource;
-    ResourceHeader_Relocate(obj, q);
-    AnimSprite_InitLinked(&s->widgets[0].sprite, obj, 0x3C, 0x10, 0, 0, 0, 0);
-    q = ScriptProc_Start(0xCB05, 0x530D);
-    obj2 = &s->widgets[1].resource;
-    ResourceHeader_Relocate(obj2, q);
-    AnimSprite_InitLinked(&s->widgets[1].sprite, obj2, 0x80, 0x10, 0, 0, 0, 0);
+    CpuSet(((struct ModeMenuPalette *)ScriptProc_Start(0x92B3, 0x204))->colors, gBgPaletteBuffer,
+           0x100);
+    data = ScriptProc_Start(0xCB05, 0xE2AB);
+    resource = &s->widgets[0].resource;
+    ResourceHeader_Relocate(resource, data);
+    AnimSprite_InitLinked(&s->widgets[0].sprite, resource, 0x3C, 0x10, 0, 0, 0, 0);
+    data = ScriptProc_Start(0xCB05, 0x530D);
+    resource2 = &s->widgets[1].resource;
+    ResourceHeader_Relocate(resource2, data);
+    AnimSprite_InitLinked(&s->widgets[1].sprite, resource2, 0x80, 0x10, 0, 0, 0, 0);
     s->fadeShift = 3;
     return Menu_StartFadeIn(3);
 }

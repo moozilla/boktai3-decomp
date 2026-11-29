@@ -13,10 +13,10 @@ struct TextState {
     u8 palette;
     u8 style;
     u8 entered; /* confidence=low */
-    u8 mode; /* confidence=low */
+    u8 mode;    /* confidence=low */
     u8 skip;
     u8 busy;
-    u8 padC; /* confidence=low */
+    u8 defaultDelay; /* confidence=low */
     u8 choiceCount;
     u8 padE; /* confidence=low */
     u8 fresh;
@@ -24,7 +24,7 @@ struct TextState {
     u8 voice;
     u8 toggle;
     u8 lastWidth;
-    u8 pad14; /* confidence=low */
+    u8 pauseOnTags; /* confidence=low: when clear, a finished tag sets hold */
     s8 current;
     u8 instant;
     u8 wrap;

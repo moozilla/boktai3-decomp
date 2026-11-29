@@ -55,16 +55,6 @@ static inline s32 clampIndex(s32 index, s32 low, s32 high)
     return result;
 }
 
-static inline struct LinkTimeRecord *getPeer(s32 index)
-{
-    struct AreaEffectLinkState *session = gLinkSession;
-    struct LinkRecordPayload *payload;
-    if (!session || session->unavailable != 1)
-        return NULL;
-    payload = (struct LinkRecordPayload *)session->sessionData;
-    return &payload->peers[index];
-}
-
 static inline u8 validSelection(s32 index)
 {
     if (index < 0)
@@ -138,8 +128,7 @@ void LinkRecordPanel_DrawTime(struct LinkTimeRecord *record, u8 *text, u32 style
         return;
     }
     if (value > 59999) {
-        fraction = 999;
-        whole = fraction;
+        whole = fraction = 999;
     } else {
         whole = Div(value, 60);
         fraction = Div((value - whole * 60) * 169, 10);
@@ -174,24 +163,18 @@ void LinkRecordPanel_CreateTextWindows(struct LinkRecordPanel *owner)
 
 void LinkRecordPanel_StartDescriptions(struct LinkRecordPanel *owner)
 {
-    struct AreaEffectLinkState *sel = gLinkSession;
-    if (sel != 0 && sel->unavailable == 1 &&
-        (void *)&((struct LinkRecordPayload *)sel->sessionData)->peers[0] != 0) {
-        s32 *w = &owner->leftWindow;
-        TextWindow_SetScript(*w, owner->namesScript);
-        TextWindow_Refresh(*w, 0);
-        TextWindow_SetString(*w, 1,
-                             ((struct LinkRecordPayload *)sel->sessionData)->peers[0].displayName);
-        TextWindow_StartPlayback(*w);
-        sel = gLinkSession;
-        if (sel != 0 && sel->unavailable == 1 &&
-            (void *)&((struct LinkRecordPayload *)sel->sessionData)->peers[1] != 0) {
-            w = &owner->rightWindow;
-            TextWindow_SetScript(*w, owner->namesScript);
-            TextWindow_Refresh(*w, 1);
-            TextWindow_SetString(
-                *w, 2, ((struct LinkRecordPayload *)sel->sessionData)->peers[1].displayName);
-            TextWindow_StartPlayback(*w);
+    struct LinkTimeRecord *peer = getPeer(0);
+    if (peer != NULL) {
+        TextWindow_SetScript(owner->leftWindow, owner->namesScript);
+        TextWindow_Refresh(owner->leftWindow, 0);
+        TextWindow_SetString(owner->leftWindow, 1, peer->displayName);
+        TextWindow_StartPlayback(owner->leftWindow);
+        peer = getPeer(1);
+        if (peer != NULL) {
+            TextWindow_SetScript(owner->rightWindow, owner->namesScript);
+            TextWindow_Refresh(owner->rightWindow, 1);
+            TextWindow_SetString(owner->rightWindow, 2, peer->displayName);
+            TextWindow_StartPlayback(owner->rightWindow);
         }
     }
 }
@@ -222,8 +205,8 @@ void LinkRecordPanel_InitializeWidgets(struct LinkRecordPanel *owner)
     owner->widgetScript = script;
     ResourceHeader_Relocate(&owner->widgetResource, script);
     for (i = 0; i < 7; i++) {
-        AnimSprite_InitLinked(&owner->widgets[i], &owner->widgetResource, owner->entryValues[i], 0x10, 0, 0,
-                          0, 0);
+        AnimSprite_InitLinked(&owner->widgets[i], &owner->widgetResource, owner->entryValues[i],
+                              0x10, 0, 0, 0, 0);
         owner->previousValues[i] = 0xFFFF;
     }
 }
@@ -257,7 +240,6 @@ void LinkRecordPanel_InitializePreviews(struct LinkRecordPanel *panel)
         struct AreaEffectLinkState *link = gLinkSession;
         struct LinkRecordIncomingStyle *payload;
         struct CharacterPreviewActor *preview;
-        struct CharacterPreviewModel *model;
         s32 flags;
         s32 k;
         if (!link || link->unavailable != 1 || !validSelection(i))
@@ -290,12 +272,11 @@ void LinkRecordPanel_InitializePreviews(struct LinkRecordPanel *panel)
                 Memory_Clear(&pos, 8);
                 break;
         }
-        model = &preview->model;
-        ActorSprite_InitPartDrawings(preview, model, 0x3D99);
-        CharacterPreview_PositionParts(preview, model, &pos, flags);
-        CharacterModel_SetAnimationFlags(model, flags);
-        CharacterModel_SetComponentRenderMode(model, 0);
-        CharacterModel_InitPalettes(model, preview->palette);
+        ActorSprite_InitPartDrawings(preview, &preview->model, 0x3D99);
+        CharacterPreview_PositionParts(preview, &preview->model, &pos, flags);
+        CharacterModel_SetAnimationFlags(&preview->model, flags);
+        CharacterModel_SetComponentRenderMode(&preview->model, 0);
+        CharacterModel_InitPalettes(&preview->model, preview->palette);
         for (k = 0; k <= 4; k++)
             preview->model.view.parts[k].tile = i * 2 - 0x6000;
     }
@@ -313,13 +294,10 @@ void LinkRecordPanel_HideDisplay(struct LinkRecordPanel *owner)
 
 void LinkRecordPanel_RemoveWidgets(struct LinkRecordPanel *owner)
 {
-    struct AnimSprite *q = owner->widgets;
     s32 i;
 
-    for (i = 6; i >= 0; i--) {
-        Anim_Remove(q);
-        q++;
-    }
+    for (i = 0; i < 7; i++)
+        Anim_Remove(&owner->widgets[i]);
 }
 
 void LinkRecordPanel_ShowDialogue(void)
@@ -373,8 +351,7 @@ void LinkRecordPanel_UpdateExit(struct LinkRecordPanel *owner)
 
 void LinkRecordPanel_UpdateDelay(struct LinkRecordPanel *owner)
 {
-    int i;
-    struct CharacterPreviewModel *panel;
+    s32 i;
     if (owner->entering) {
         Bg_SetLayerMap(3, owner->backgroundResource, 2);
         BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
@@ -382,13 +359,8 @@ void LinkRecordPanel_UpdateDelay(struct LinkRecordPanel *owner)
         owner->timer = 0;
         owner->entering = 0;
     }
-    i = 0;
-    panel = &owner->previews[0].model;
-    do {
-        CharacterModel_UpdatePairedAnimations(panel, i);
-        panel = (struct CharacterPreviewModel *)((u8 *)panel + sizeof(owner->previews[0]));
-        i++;
-    } while (i < 2);
+    for (i = 0; i <= 1; i++)
+        CharacterModel_UpdatePairedAnimations(&owner->previews[i].model, i);
     PaletteFade_CycleMenuColors(&owner->paletteCycle);
     if (owner->timer < 240) {
         owner->timer++;
@@ -422,10 +394,9 @@ s32 LinkRecordPanel_Destroy(struct LinkRecordPanel *owner)
 s32 LinkRecordPanel_InitializeFromScript(struct LinkRecordPanel *owner)
 {
     u8 *count;
-    s32 selection;
 
     if (Script_SeekToKeyword('s')) {
-        owner->sourceScript = (u32)Script_GetTextSourcePc();
+        owner->sourceScript = Script_GetTextSourcePc();
         if (!owner->sourceScript)
             return -1;
     }
@@ -444,10 +415,7 @@ s32 LinkRecordPanel_InitializeFromScript(struct LinkRecordPanel *owner)
     if (!count)
         return -1;
     owner->selection = *count;
-    selection = PanelSequence_ClampSelectionCount(owner->selection, 0, 10);
-    {
-        owner->selection = selection;
-    }
+    owner->selection = PanelSequence_ClampSelectionCount(owner->selection, 0, 10);
     Bg_ClearTilemap(3);
     Bg_ClearTilemap(2);
     Bg_ClearTilemap(1);

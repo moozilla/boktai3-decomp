@@ -12,7 +12,7 @@ void ActorReaction_UpdateCallbackGate(struct HresvelgrTravelActor *actor)
         u32 one = 1;
         if (actor->behaviorFlags & one) {
             actor->flags = 0;
-            actor->finished = one;
+            actor->finished = 1;
         } else {
             SceneActors_RunStateCallback((u32)saved);
         }

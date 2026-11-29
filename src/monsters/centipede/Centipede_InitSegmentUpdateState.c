@@ -1,6 +1,7 @@
-#include "global.h"
-void Centipede_InitSegmentUpdateState(u8 *p)
+#include "monsters/centipede/centipede_body.h"
+
+void Centipede_InitSegmentUpdateState(struct ChaseActor *actor)
 {
-    u8 *q = *(u8 **)(p + 0x3d0);
-    q[0x874] = 1;
+    struct TentacleBody *body = actor->base.context;
+    body->unknown874 = 1;
 }

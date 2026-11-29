@@ -3,12 +3,12 @@
 
 s32 AreaEffect_GetInitialParticleMode(void);
 
-s32 AreaEffect_Initialize(struct AreaEffectManager *p)
+s32 AreaEffect_Initialize(struct AreaEffectManager *manager)
 {
-    p->unknown1C = AreaEffect_GetInitialParticleMode();
-    p->count = 0;
-    p->graphicsId = 0x1C7;
-    p->visible = 0;
-    gAreaEffectManager = p;
+    manager->unknown1C = AreaEffect_GetInitialParticleMode();
+    manager->count = 0;
+    manager->graphicsId = 0x1C7;
+    manager->visible = 0;
+    gAreaEffectManager = manager;
     return 0;
 }

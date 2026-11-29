@@ -16,8 +16,7 @@ void PlasmaCannon_RecordDefeat(struct OrangeSpineActor *p)
 {
     s32 values[8];
     struct ScriptUtilityArguments m;
-    u32 q = p->unknown168;
-    if (q) {
+    if (p->unknown168) {
         values[0] = p->sprite.coordinates.position.x;
         values[1] = p->sprite.coordinates.position.y;
         values[2] = p->sprite.coordinates.position.z;
@@ -28,7 +27,7 @@ void PlasmaCannon_RecordDefeat(struct OrangeSpineActor *p)
         values[7] = (s32)p->hud;
         m.count = 8;
         m.values = values;
-        Script_Call(q, &m);
+        Script_Call(p->unknown168, &m);
     }
     Bestiary_UnlockEntry(36);
     if (p->reactionFlags & 1) {

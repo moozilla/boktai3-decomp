@@ -1,10 +1,7 @@
-#include "global.h"
+#include "bosses/nidhoggr/nidhoggr_effect_pool.h"
 
-void Collider_Remove(u8 *);
-u32 Sprite_Remove(u8 *);
-
-void Nidhoggr_DestroyCollidableEffect(u8 *p)
+void Nidhoggr_DestroyCollidableEffect(struct NidhoggrOwnedEffect *effect)
 {
-    Collider_Remove(p + 0x120);
-    Sprite_Remove(p + 0x24);
+    Collider_Remove(&effect->bodyCollider);
+    Sprite_Remove(&effect->sprite);
 }

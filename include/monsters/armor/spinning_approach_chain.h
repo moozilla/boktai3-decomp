@@ -3,6 +3,12 @@
 
 #include "global.h"
 
+/* The pool that holds the parts; position at +5ac. */
+struct Motion0818Owner {
+    u8 unknown0[0x5C2];
+    u8 tick; /* +5c2: advances once per pool update */
+};
+
 /* Observed layout for the 0818D754 -> D8E0 -> D960 -> DB10 callback chain.
  * This address-qualified type does not identify an actor species. See
  * docs/MOTION_0818.md for consumers, phase-dependent fields and sibling limits.
@@ -30,19 +36,20 @@ struct Motion0818Object {
     s16 health; /* +10a: damage callback's remaining health */
     u8 pad10C[0xD];
     u8 flags119, angle, pad11B[3], byte11E, byte11F;
-    u8 pad120[8];
-    u16 paletteTimer; /* +128: hit palette restoration delay */
+    u8 pad120[6];
+    u16 returnTicks;  /* +126: counts updates between velocity damping steps */
+    s16 paletteTimer; /* +128: hit palette restoration delay */
     u8 pad12A[0xA];
     u16 endX, endY, endZ, pad13A;       /* +134: endpoint */
     u16 startX, startY, startZ, pad142; /* +13c: segment origin */
     s16 dx, dy, dz;
     u16 pad14A;
-    u16 fx, fy, fz, pad152; /* +14c: initial owner-relative offset */
-    u16 a, b, c, pad15A;    /* +154: phase-dependent scratch vector */
-    u8 *parent;             /* +15c: owner; position at +5ac */
+    u16 fx, fy, fz, pad152;         /* +14c: initial owner-relative offset */
+    u16 a, b, c, pad15A;            /* +154: phase-dependent scratch vector */
+    struct Motion0818Owner *parent; /* +15c */
     u8 pad160[0x6C];
     void (*paletteCallback)(struct Motion0818Object *); /* +1cc */
-    void (*callback)(struct Motion0818Object *); /* +1d0 */
+    void (*callback)(struct Motion0818Object *);        /* +1d0 */
     u16 pad1D4;
     s16 timer;                 /* +1d6 */
     u8 targetRotation, pad1D9; /* +1d8: turn target */

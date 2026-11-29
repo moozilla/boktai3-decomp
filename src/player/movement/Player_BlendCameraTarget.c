@@ -1,5 +1,3 @@
-#define Camera_SnapToIfActive Camera_SnapToWithoutCompletion
-#define gCameraPosition       gCamera
 #include "global.h"
 #include "engine/video/render.h"
 #include "player/player.h"

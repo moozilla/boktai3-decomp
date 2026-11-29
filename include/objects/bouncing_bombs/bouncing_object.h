@@ -111,9 +111,13 @@ void Shadow_Destroy(void *);
 /* 0x0200014C */
 extern struct BouncingPool *gBouncingPool;
 struct BouncingObject *BouncingBomb_Allocate(struct BouncingPool *);
+struct BouncingObject *BouncingBomb_Spawn(struct ContactPosition *source,
+                                          struct ContactPosition *delta,
+                                          struct ContactPosition *target, u32 shot, u32 category,
+                                          u32 strength, u32 id);
 void BouncingBomb_ApplyContactImpulse(struct BouncingContact *, struct BouncingContact *,
                                         struct BouncingObject *);
-void BouncingBomb_HandleTimerContact(struct BouncingContact *, void *, struct BouncingObject *);
+void BouncingBomb_HandleTimerContact(struct BouncingContact *, void *, void *);
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 s32 Math_Atan2(s32, s32);
 

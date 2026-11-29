@@ -29,19 +29,34 @@ static inline void SpriteOam_ProjectPosition(struct ContactPosition *dst,
     dst->z = z - gCameraOrigin[2];
 }
 
+static inline s32 divide8(s32 input)
+{
+    return input >= 0 ? input >> 3 : -((-input) >> 3);
+}
+
+static inline s32 divide2(s32 input)
+{
+    return input >= 0 ? input >> 1 : -((-input) >> 1);
+}
+
+static inline s32 SpriteOam_AllocateAffineMatrix(u8 angle, s8 sx, s8 sy, s32 *count)
+{
+    if (*count > 31)
+        return 0;
+    gSpriteAffineParams[*count].angle = angle;
+    gSpriteAffineParams[*count].scaleX = sx;
+    gSpriteAffineParams[*count].scaleY = sy;
+    return (*count)++;
+}
+
 void SpriteOam_QueueProjectedSprites(void)
 {
     struct ContactPosition pos;
     struct SpriteDrawable *sprite;
-    s32 *matrixCount;
-    u32 parity = gSceneEffectPalettePhase & 1;
-    u32 skip = 0x401;
-    if (parity)
-        skip = 0x201;
+    u32 skip = (gSceneEffectPalettePhase & 1) ? 0x201 : 0x401;
     sprite = gDrawableListHeads[gRenderListIndex];
     if (!sprite)
         return;
-    matrixCount = &gAffineRequestCount;
     do {
         s32 x, y;
         s32 tmp;
@@ -50,13 +65,12 @@ void SpriteOam_QueueProjectedSprites(void)
         u32 attr;
         s32 depth;
         s32 ox, oy;
-        u32 initialFlags = sprite->flags;
-        if (initialFlags & skip) {
+        if (sprite->flags & skip) {
             sprite = sprite->next;
             continue;
         }
 
-        if (!(initialFlags & 16)) {
+        if (!(sprite->flags & 16)) {
             SpriteOam_ProjectPosition(&pos, &sprite->position);
             x = pos.x;
             y = pos.y;
@@ -83,38 +97,18 @@ void SpriteOam_QueueProjectedSprites(void)
         y += oy;
         depth = z;
         x &= 511;
-        {
-            u32 shifted = x << 16;
-            attr = sprite->attributes | shifted;
-        }
+        attr = sprite->attributes | (x << 16);
         y &= 255;
         attr |= y;
         if (flags & 2) {
-            u32 matrix;
-            u32 angle;
-            s32 sx, sy;
             if (!(flags & 0x20000) && (UnsignedScale(sprite->scaleX) > 60 ||
                                        UnsignedScale(sprite->scaleY) > 60 || sprite->angle != 0))
                 attr |= 0x300;
             else
                 attr |= 0x100;
-            angle = sprite->angle;
-            sx = (s8)sprite->scaleX;
-            sy = (s8)sprite->scaleY;
-            if (*matrixCount > 31)
-                matrix = 0;
-            else {
-                s32 *count = matrixCount;
-                gSpriteAffineParams[*count].angle = angle;
-                gSpriteAffineParams[*count].scaleX = sx;
-                gSpriteAffineParams[*count].scaleY = sy;
-                {
-                    tmp = *count;
-                    matrix = tmp++;
-                    *count = tmp;
-                }
-            }
-            attr |= matrix << 25;
+            attr |= SpriteOam_AllocateAffineMatrix(sprite->angle, sprite->scaleX, sprite->scaleY,
+                                                   &gAffineRequestCount)
+                    << 25;
             flags = sprite->flags;
         }
         if (flags & 4)
@@ -138,8 +132,7 @@ void SpriteOam_QueueProjectedSprites(void)
         } else {
             s32 tile, n;
             u32 priority;
-            tmp = depth >= 0 ? depth >> 1 : -((-depth) >> 1);
-            depth = tmp;
+            depth = depth >= 0 ? depth >> 1 : -((-depth) >> 1);
             if (depth < -128)
                 depth = -128;
             else if (depth > 127)
@@ -161,39 +154,14 @@ void SpriteOam_QueueProjectedSprites(void)
     } while (sprite);
 }
 
-static inline s32 divide8(s32 input)
-{
-    return input >= 0 ? input >> 3 : -((-input) >> 3);
-}
-
-static inline s32 divide2(s32 input)
-{
-    return input >= 0 ? input >> 1 : -((-input) >> 1);
-}
-
-static inline s32 SpriteOam_AllocateAffineMatrix(u8 angle, s8 sx, s8 sy, s32 *count)
-{
-    if (*count > 31)
-        return 0;
-    gSpriteAffineParams[*count].angle = angle;
-    gSpriteAffineParams[*count].scaleX = sx;
-    gSpriteAffineParams[*count].scaleY = sy;
-    return (*count)++;
-}
-
 void SpriteOam_QueueCameraRelativeSprites(void)
 {
 
     struct SpriteDrawable *sprite;
-    s32 *matrixCount;
-    u32 parity = gSceneEffectPalettePhase & 1;
-    u32 skip = 0x401;
-    if (parity)
-        skip = 0x201;
+    u32 skip = (gSceneEffectPalettePhase & 1) ? 0x201 : 0x401;
     sprite = gDrawableListHeads[gRenderListIndex];
     if (!sprite)
         return;
-    matrixCount = &gAffineRequestCount;
     do {
         s32 x, y;
         s32 z;
@@ -230,25 +198,18 @@ void SpriteOam_QueueCameraRelativeSprites(void)
         y += oy;
         depth = z;
         x &= 511;
-        {
-            u32 shifted = x << 16;
-            attr = sprite->attributes | shifted;
-        }
+        attr = sprite->attributes | (x << 16);
         y &= 255;
         attr |= y;
         if (flags & 2) {
             u32 matrix;
-            u32 angle;
-            s32 sx, sy;
             if (!(flags & 0x20000) && (UnsignedScale(sprite->scaleX) > 60 ||
                                        UnsignedScale(sprite->scaleY) > 60 || sprite->angle != 0))
                 attr |= 0x300;
             else
                 attr |= 0x100;
-            angle = sprite->angle;
-            sx = (s8)sprite->scaleX;
-            sy = (s8)sprite->scaleY;
-            matrix = SpriteOam_AllocateAffineMatrix(angle, sx, sy, &gAffineRequestCount);
+            matrix = SpriteOam_AllocateAffineMatrix(sprite->angle, sprite->scaleX, sprite->scaleY,
+                                                    &gAffineRequestCount);
             attr |= matrix << 25;
             flags = sprite->flags;
         }
@@ -301,15 +262,10 @@ void SpriteOam_QueueFlaggedProjectedSprites(void)
 {
     struct ContactPosition pos;
     struct SpriteDrawable *sprite;
-    s32 *matrixCount;
-    u32 parity = gSceneEffectPalettePhase & 1;
-    u32 skip = 0x401;
-    if (parity)
-        skip = 0x201;
+    u32 skip = (gSceneEffectPalettePhase & 1) ? 0x201 : 0x401;
     sprite = gDrawableListHeads[gRenderListIndex];
     if (!sprite)
         return;
-    matrixCount = &gAffineRequestCount;
     do {
         s32 x, y;
         s32 z;
@@ -317,16 +273,14 @@ void SpriteOam_QueueFlaggedProjectedSprites(void)
         u32 attr;
         s32 depth;
         s32 ox, oy;
-        s32 tmp;
-        u32 initialFlags = sprite->flags;
-        if (initialFlags & skip) {
+        if (sprite->flags & skip) {
             sprite = sprite->next;
             continue;
         }
-        if (!(initialFlags & 0x1000))
+        if (!(sprite->flags & 0x1000))
             goto next;
 
-        if (!(initialFlags & 16)) {
+        if (!(sprite->flags & 16)) {
             SpriteOam_ProjectPosition(&pos, &sprite->position);
             x = pos.x;
             y = pos.y;
@@ -353,36 +307,18 @@ void SpriteOam_QueueFlaggedProjectedSprites(void)
         y += oy;
         depth = z;
         x &= 511;
-        {
-            u32 shifted = x << 16;
-            attr = sprite->attributes | shifted;
-        }
+        attr = sprite->attributes | (x << 16);
         y &= 255;
         attr |= y;
         if (flags & 2) {
-            u32 matrix;
-            u32 angle;
-            s32 sx, sy;
             if (!(flags & 0x20000) && (UnsignedScale(sprite->scaleX) > 60 ||
                                        UnsignedScale(sprite->scaleY) > 60 || sprite->angle != 0))
                 attr |= 0x300;
             else
                 attr |= 0x100;
-            angle = sprite->angle;
-            sx = (s8)sprite->scaleX;
-            sy = (s8)sprite->scaleY;
-            if (*matrixCount > 31)
-                matrix = 0;
-            else {
-                s32 *count = matrixCount;
-                gSpriteAffineParams[*count].angle = angle;
-                gSpriteAffineParams[*count].scaleX = sx;
-                gSpriteAffineParams[*count].scaleY = sy;
-                tmp = *count;
-                matrix = tmp++;
-                *count = tmp;
-            }
-            attr |= matrix << 25;
+            attr |= SpriteOam_AllocateAffineMatrix(sprite->angle, sprite->scaleX, sprite->scaleY,
+                                                   &gAffineRequestCount)
+                    << 25;
             flags = sprite->flags;
         }
         if (flags & 4)
@@ -406,8 +342,7 @@ void SpriteOam_QueueFlaggedProjectedSprites(void)
         } else {
             s32 tile, n;
             u32 priority;
-            tmp = depth >= 0 ? depth >> 1 : -((-depth) >> 1);
-            depth = tmp;
+            depth = divide2(depth);
             if (depth < -128)
                 depth = -128;
             else if (depth > 127)
@@ -435,15 +370,10 @@ void SpriteOam_QueueOverlayProjectedSprites(void)
 {
     struct ContactPosition pos;
     struct SpriteDrawable *sprite;
-    s32 *matrixCount;
-    u32 parity = gSceneEffectPalettePhase & 1;
-    u32 skip = 0x401;
-    if (parity)
-        skip = 0x201;
+    u32 skip = (gSceneEffectPalettePhase & 1) ? 0x201 : 0x401;
     sprite = gDrawableListHeads[gRenderListIndex];
     if (!sprite)
         return;
-    matrixCount = &gAffineRequestCount;
     do {
         s32 x, y;
         s32 z;
@@ -451,16 +381,14 @@ void SpriteOam_QueueOverlayProjectedSprites(void)
         u32 attr;
         s32 depth;
         s32 ox, oy;
-        s32 tmp;
-        u32 initialFlags = sprite->flags;
-        if (initialFlags & skip) {
+        if (sprite->flags & skip) {
             sprite = sprite->next;
             continue;
         }
-        if (!(initialFlags & 0x2000))
+        if (!(sprite->flags & 0x2000))
             goto next;
 
-        if (!(initialFlags & 16)) {
+        if (!(sprite->flags & 16)) {
             SpriteOam_ProjectPosition(&pos, &sprite->position);
             x = pos.x;
             y = pos.y;
@@ -487,36 +415,18 @@ void SpriteOam_QueueOverlayProjectedSprites(void)
         y += oy;
         depth = z;
         x &= 511;
-        {
-            u32 shifted = x << 16;
-            attr = sprite->attributes | shifted;
-        }
+        attr = sprite->attributes | (x << 16);
         y &= 255;
         attr |= y;
         if (flags & 2) {
-            u32 matrix;
-            u32 angle;
-            s32 sx, sy;
             if (!(flags & 0x20000) && (UnsignedScale(sprite->scaleX) > 60 ||
                                        UnsignedScale(sprite->scaleY) > 60 || sprite->angle != 0))
                 attr |= 0x300;
             else
                 attr |= 0x100;
-            angle = sprite->angle;
-            sx = (s8)sprite->scaleX;
-            sy = (s8)sprite->scaleY;
-            if (*matrixCount > 31)
-                matrix = 0;
-            else {
-                s32 *count = matrixCount;
-                gSpriteAffineParams[*count].angle = angle;
-                gSpriteAffineParams[*count].scaleX = sx;
-                gSpriteAffineParams[*count].scaleY = sy;
-                tmp = *count;
-                matrix = tmp++;
-                *count = tmp;
-            }
-            attr |= matrix << 25;
+            attr |= SpriteOam_AllocateAffineMatrix(sprite->angle, sprite->scaleX, sprite->scaleY,
+                                                   &gAffineRequestCount)
+                    << 25;
             flags = sprite->flags;
         }
         if (flags & 4)
@@ -540,8 +450,7 @@ void SpriteOam_QueueOverlayProjectedSprites(void)
         } else {
             s32 tile, n;
             u32 priority;
-            tmp = depth >= 0 ? depth >> 1 : -((-depth) >> 1);
-            depth = tmp;
+            depth = divide2(depth);
             if (depth < -128)
                 depth = -128;
             else if (depth > 127)

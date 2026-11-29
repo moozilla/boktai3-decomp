@@ -1,141 +1,77 @@
 #include "bosses/vanargand/scene_departure_display.h"
-#include "bosses/vanargand/vanargand_head_transition.h"
-
-static inline u32 StepPlayback(struct DepartureDrawable *owner, struct DisplaySequenceState *state)
-{
-    return PlayerCue_StepSequenceEnded(&owner->sprite, state);
-}
-
-static inline u32 StepPlaybackOne(struct DepartureDrawable *owner,
-                                  struct DisplaySequenceState *frames, u32 maskBit)
-{
-    struct DisplaySequenceState *state = frames;
-    return PlayerCue_StepSequenceEndedWithFirstFlipMask(&owner->sprite, state, maskBit);
-}
 
 u32 Anim_RestartSequence(struct DisplaySequenceState *, void *, u16, u8, u8);
-struct ScreenTween;
-void SceneMover_InterpolateScreenX(struct ScreenTween *, s32);
+void SceneMover_InterpolateScreenX(struct DepartureActor *, s32);
 
-static inline void SetCallback(void (*v)(void), void (**a)(void))
-{
-    *a = v;
-}
-static inline void ReverseEndingPose(struct DepartureDrawable *drawable)
-{
-    drawable->sequence.flags |= 4;
-}
 void VanargandHead_UpdateEndingScene(struct DepartureActor *input)
 {
-    struct DepartureActor *screen = input;
-    struct VanargandHeadTransition *motion = (struct VanargandHeadTransition *)input;
-    u8 flag = VanargandHead_TakeActionEntry(motion);
-    if (flag == 1) {
-        struct DepartureDrawable *foreground = &screen->foreground;
-        struct DisplaySequenceState *state;
-        screen->displacementTimer = 0;
-        screen->displacement = 0;
-        screen->targetX = 0x28;
-        screen->targetMode = 0x3C;
+    struct StateActor *base = (struct StateActor *)input;
+    u8 flag = StateActor_ConsumeActionEntry(base);
+    if (flag == TRUE) {
+        struct DepartureDrawable *foreground = &input->foreground;
+        input->displacementTimer = 0;
+        input->displacement = 0;
+        input->targetX = 40;
+        input->targetMode = 60;
         foreground->sequenceId = 2;
-        state = &screen->foreground.sequence;
-        Anim_SetSequence(state, screen->sequenceResource, 2, 0, 0);
-        StepPlaybackOne(foreground, state, flag);
-        VanargandHead_TransitionTo(motion, (void (*)(void))SceneMover_InterpolateScreenX);
-        screen->endingPhase = 0;
+        Anim_SetSequence(&input->foreground.sequence, input->sequenceResource, 2, 0, 0);
+        PlayerCue_StepSequenceEndedWithFirstFlipMask(&foreground->sprite,
+                                                     &input->foreground.sequence, flag);
+        VanargandHead_TransitionTo(base, SceneMover_InterpolateScreenX);
+        input->endingPhase = 0;
     }
-    switch (screen->endingPhase) {
+    switch (input->endingPhase) {
         case 0:
-            if (motion->actionFlags[0]) {
-                struct DepartureDrawable *foreground;
-                struct DisplaySequenceState *state;
-                u32 *field = &screen->foreground.mode;
-                *field = 1;
-                screen->foreground.sequenceId = 3;
-                state = &screen->foreground.sequence;
-                Anim_SetSequence(state, screen->sequenceResource, 3, 0, 0);
-                foreground = &screen->foreground;
-                StepPlaybackOne(foreground, state, 1);
-                screen->endingPhase = 1;
-                screen->endingTimer = 0;
+            if (base->actionFinished) {
+                input->foreground.mode = 1;
+                input->foreground.sequenceId = 3;
+                Anim_SetSequence(&input->foreground.sequence, input->sequenceResource, 3, 0, 0);
+                PlayerCue_StepSequenceEndedWithFirstFlipMask(&input->foreground.sprite,
+                                                             &input->foreground.sequence, 1);
+                input->endingPhase = 1;
+                input->endingTimer = 0;
             }
             break;
         case 1:
-            if ((s16)screen->endingTimer > 0x78) {
-                u32 *field = &screen->foreground.mode;
-                *field = 0;
-                screen->targetX = 0xA0;
-                {
-                    u16 *timer = &screen->targetMode;
-                    u16 phaseReset[1] = {0};
-
-                    u16 duration = 0x1E;
-                    *timer = duration;
-
-                    SetCallback((void (*)(void))SceneMover_InterpolateScreenX, &motion->callback);
-                    motion->callbackTimer = 0;
-                    motion->callbackEntered = 1;
-                    {
-                        u8 *phase = &motion->phase;
-                        *phase = phaseReset[0];
-                    }
-                    motion->phaseTimer = 0;
-                }
-                screen->endingPhase = 2;
+            if ((s16)input->endingTimer > 120) {
+                input->foreground.mode = 0;
+                input->targetX = 160;
+                input->targetMode = 30;
+                VanargandHead_TransitionTo(base, SceneMover_InterpolateScreenX);
+                input->endingPhase = 2;
             }
-            screen->endingTimer++;
+            input->endingTimer++;
             break;
         case 2:
-            if (motion->actionFlags[0]) {
-                screen->endingPhase = 3;
-                screen->endingTimer = 0;
+            if (base->actionFinished) {
+                input->endingPhase = 3;
+                input->endingTimer = 0;
             }
             break;
         case 3:
-            if ((s16)screen->endingTimer > 0x78) {
-                u32 *field = &screen->foreground.mode;
-                struct DisplaySequenceState *state;
-                *field = 0;
-                screen->foreground.sequenceId = 3;
-                ReverseEndingPose(&screen->foreground);
-                state = &screen->foreground.sequence;
-                Anim_RestartSequence(state, screen->sequenceResource,
-                                     (u16)screen->foreground.sequenceId, 0, 0);
-                screen->targetX = 0x3C;
-                {
-                    u16 *timer = &screen->targetMode;
-                    u16 phaseReset[1] = {0};
-
-                    u16 duration = 0xB4;
-                    *timer = duration;
-
-                    SetCallback((void (*)(void))SceneMover_InterpolateScreenX, &motion->callback);
-                    motion->callbackTimer = 0;
-                    motion->callbackEntered = 1;
-                    {
-                        u8 *phase = &motion->phase;
-                        *phase = phaseReset[0];
-                    }
-                    motion->phaseTimer = 0;
-                }
-                screen->endingPhase = 4;
+            if ((s16)input->endingTimer > 120) {
+                input->foreground.mode = 0;
+                input->foreground.sequenceId = 3;
+                input->foreground.sequence.flags |= 4;
+                Anim_RestartSequence(&input->foreground.sequence, input->sequenceResource,
+                                     input->foreground.sequenceId, 0, 0);
+                input->targetX = 60;
+                input->targetMode = 180;
+                VanargandHead_TransitionTo(base, SceneMover_InterpolateScreenX);
+                input->endingPhase = 4;
             }
-            screen->endingTimer++;
+            input->endingTimer++;
             break;
         case 4:
-            if (motion->actionFlags[0]) {
-                struct DepartureDrawable *foreground;
-                struct DisplaySequenceState *state;
-                u32 *field = &screen->endingFinished;
-                *field = 1;
-                screen->foreground.sequenceId = 0;
-                state = &screen->foreground.sequence;
-                Anim_SetSequence(state, screen->sequenceResource, 0, 0, 0);
-                foreground = &screen->foreground;
-                StepPlaybackOne(foreground, state, 1);
-                Trigger_ConsumePending(&((struct DepartureActor *)motion)->messages, 1);
+            if (base->actionFinished) {
+                input->endingFinished = 1;
+                input->foreground.sequenceId = 0;
+                Anim_SetSequence(&input->foreground.sequence, input->sequenceResource, 0, 0, 0);
+                PlayerCue_StepSequenceEndedWithFirstFlipMask(&input->foreground.sprite,
+                                                             &input->foreground.sequence, 1);
+                Trigger_ConsumePending(base->receiver2, 1);
             }
             break;
     }
-    motion->actionTimer++;
+    base->actionTimer++;
 }

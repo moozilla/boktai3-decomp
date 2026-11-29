@@ -18,39 +18,34 @@ struct MotionTarget *TargetRegistry_FindNearestInCone(struct SceneVec *position,
     struct MotionTarget *entry;
     struct MotionTarget *best;
     s32 distance;
-    s32 otherAngle;
     if (!gSceneLinkList)
         return 0;
     entry = gSceneLinkList->first;
     best = 0;
     distance = range * range;
-    if (entry) {
-        otherAngle = 0x100 - halfAngle;
-        do {
-            u32 flags = entry->flags;
-            if (flags & 1) {
-                s32 x;
-                s32 z;
-                s32 angle;
-                s32 square;
-                if (flags & MOTION_TARGET_COLLIDER) {
-                    x = entry->target.collider->position.x - position->x;
-                    z = entry->target.collider->position.z - position->z;
-                } else {
-                    x = entry->target.actor->position.x - position->x;
-                    z = entry->target.actor->position.z - position->z;
-                }
-                angle = AngleDifference(Math_Atan2(x, z), direction);
-                if (angle <= halfAngle || angle >= otherAngle) {
-                    square = x * x + z * z;
-                    if (square < distance) {
-                        distance = square;
-                        best = entry;
-                    }
+    for (; entry; entry = entry->next) {
+        u32 flags = entry->flags;
+        if (flags & 1) {
+            s32 x;
+            s32 z;
+            s32 angle;
+            s32 square;
+            if (flags & MOTION_TARGET_COLLIDER) {
+                x = entry->target.collider->position.x - position->x;
+                z = entry->target.collider->position.z - position->z;
+            } else {
+                x = entry->target.actor->position.x - position->x;
+                z = entry->target.actor->position.z - position->z;
+            }
+            angle = AngleDifference(Math_Atan2(x, z), direction);
+            if (angle <= halfAngle || angle >= 0x100 - halfAngle) {
+                square = x * x + z * z;
+                if (square < distance) {
+                    distance = square;
+                    best = entry;
                 }
             }
-            entry = entry->next;
-        } while (entry);
+        }
     }
     return best;
 }

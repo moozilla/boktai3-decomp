@@ -112,7 +112,6 @@ static inline u8 HasPendingHitSave(struct ChaseActor *actor, u16 **out)
     return 1;
 }
 
-
 static inline void PlacementDamage_ReportHud(struct ChaseActor *actor, u32 id, s32 health,
                                              u32 maximum, u32 kind, u32 mode, u32 parameter,
                                              u32 *damageFlags, s32 priority,
@@ -176,7 +175,7 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
                     void **node = &actor->group.contactNode;
                     SceneActorContacts_ReleaseNode(*node);
                     *flags2D4 &= ~bit;
-                    *node = (void *)0;
+                    *node = 0;
                 }
             }
         }
@@ -194,8 +193,7 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
     SceneActorPlacement_BeginDestinationJump(actor);
     {
         u32 damage = actor->base.reactionSoundVariant;
-        s16 *health = &actor->base.health;
-        *health -= damage;
+        actor->base.health -= damage;
     }
     {
         u32 applied = SceneActorReaction_ApplyEscalatingHit(actor);
@@ -211,10 +209,9 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
             mode = 4;
     }
     {
-        u32 *damageFlags = &actor->base.hitAttributes;
-        u32 blocked = *damageFlags & 0x20000;
+        u32 blocked = actor->base.hitAttributes & 0x20000;
         flags2CC = &actor->base.behaviorFlags;
-        flags2D8 = damageFlags;
+        flags2D8 = &actor->base.hitAttributes;
         collider = &actor->base.colliderA;
         if (!blocked) {
             if ((mode & 4) && (!SceneActor_MaskedHalfword(4, flags2D4))) {
@@ -248,11 +245,9 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
                         s32 kind = (s16)actor->base.hudKind;
                         s32 param = (s16)actor->base.hudLabel;
                         u32 id = actor->base.body.id;
-                        s32 priority;
                         decision.part.value = 1;
-                        priority = decision.part.value;
                         PlacementDamage_ReportHud(actor, id, h, maxh, kind, mode, param, flags2D8,
-                                                  priority, &collider);
+                                                  decision.part.value, &collider);
                     }
                 }
             }
@@ -265,7 +260,7 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
             actor->base.attachmentTimer = 0;
         else if (flags & 6) {
             s16 *currentField = (s16 *)&actor->base.attachmentTimer;
-            s16 *initialField = (s16 *)&actor->base.attachmentRestart;
+            s16 *initialField = &actor->base.attachmentRestart;
             s32 current = *currentField;
             s32 initial = *initialField;
             if (current >= initial)
@@ -276,9 +271,7 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
         u32 bit = 0x80;
         u32 keep = bit & *flags2CC;
         struct SceneActorRegistryControl *control = &group->common.control;
-        {
-            *flags2CC &= 0xFFFEBE3F;
-        }
+        *flags2CC &= 0xFFFEBE3F;
         ResetMotion(control);
         *flags2CC |= keep;
     }

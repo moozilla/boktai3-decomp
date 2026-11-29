@@ -9,8 +9,7 @@ static inline u8 AreaEffect_GetLinkValue(s32 index)
 void AreaEffect_UpdateLinkVisibility(struct AreaEffectManager *manager)
 {
     s32 i;
-    u32 value = AreaEffect_GetLinkValue(SceneActorDamage_LocalPlayer());
-    if (value) {
+    if (AreaEffect_GetLinkValue(SceneActorDamage_LocalPlayer())) {
         if (!manager->visible) {
             manager->visible = 1;
             for (i = 0; i < manager->count; i++) {

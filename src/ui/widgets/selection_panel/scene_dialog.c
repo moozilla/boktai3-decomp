@@ -1,3 +1,4 @@
+#include "gba/io_reg.h"
 #include "ui/widgets/scene_dialog.h"
 
 void PauseMenu_CloseTextWindows(void *);
@@ -196,9 +197,9 @@ void PauseMenu_SaveDisplayState(struct SceneHudState *menu)
     gDispCntShadow = flags;
     CpuSet(Video_GetBackgroundMap(1), menu->savedBackgroundMap, 0x04000200);
     menu->savedBackground = gBgRecords[1];
-    menu->savedBlendControl = *(vu16 *)0x04000050;
-    menu->savedBackgroundControl = *(vu16 *)0x0400000A;
-    *(vu16 *)0x04000050 = 0;
+    menu->savedBlendControl = REG_BLDCNT;
+    menu->savedBackgroundControl = REG_BG1CNT;
+    REG_BLDCNT = 0;
     gFadeMultiplier = 0x40;
     Bg_SetCharacterBase(1, 2);
     Bg_SetPriority(1, 1);
@@ -230,7 +231,7 @@ void PauseMenu_RestoreDisplayState(struct SceneHudState *menu)
     map = Video_GetBackgroundMap(1);
     CpuSet(menu->savedBackgroundMap, map, 0x04000200);
     gBgRecords[1] = menu->savedBackground;
-    *(vu16 *)0x0400000A = menu->savedBackgroundControl;
+    REG_BG1CNT = menu->savedBackgroundControl;
     gMosaicHalfword = 1;
     gMosaicParam = menu->savedMosaicParameter;
     gSpriteMosaicAttr = menu->savedSpriteMosaicAttribute;
@@ -310,8 +311,10 @@ void SceneHud_UpdatePageInput(struct SceneHudState *menu)
     Hud_InitSelectionBounds(0x40, 0x1084);
     Hud_DrawSelectedClock(menu);
     MenuDisplay_UpdateHighlightPalette(menu);
-    if (menu->statusRefreshRequested)
-        goto close;
+    if (menu->statusRefreshRequested) {
+        Hud_SetUpdateCallback(menu, SceneHud_FadeOutPage);
+        return;
+    }
     if (menu->comparisonModifier) {
         PauseMenu_LoadSpriteKeyframe(menu, 1, 0x43);
         PauseMenu_LoadSpriteKeyframe(menu, 2, 0x44);
@@ -322,7 +325,6 @@ void SceneHud_UpdatePageInput(struct SceneHudState *menu)
     PauseMenu_LoadSpriteKeyframe(menu, 2, 0x42);
     if (gPadState[1] & 2) {
         Sound_PlaySong(0x119);
-    close:
         Hud_SetUpdateCallback(menu, SceneHud_FadeOutPage);
         return;
     }
@@ -348,15 +350,15 @@ void SceneHud_UpdatePageInput(struct SceneHudState *menu)
         if (direction == 1) {
             Sound_PlaySong(0x10A);
             menu->mode = SceneDialog_FindNextEnabledEntry(menu, menu->mode);
+            SceneDialog_ConfigureVariantSlot(menu);
+            return;
         } else if (direction == 2) {
             Sound_PlaySong(0x10A);
             menu->mode = SceneDialog_FindPreviousEnabledEntry(menu, menu->mode);
-        } else
-            goto callback;
-        SceneDialog_ConfigureVariantSlot(menu);
-        return;
+            SceneDialog_ConfigureVariantSlot(menu);
+            return;
+        }
     } else
         --menu->pageInputCooldown;
-callback:
     Callback_InvokeActor(menu, menu->pageCallback);
 }

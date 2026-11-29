@@ -68,7 +68,7 @@ void Crow_UpdateAnimationSequence(struct ChaseActor *actor);
 
 void Crow_PlayEntry2(struct ChaseActor *actor);
 
-void Crow_UpdateDirectionalPose(struct RoomActor *actor);
+void Crow_UpdateDirectionalPose(struct ChaseActor *actor);
 
 void Crow_OnSpecialAnimation(struct ChaseActor *p);
 

@@ -82,9 +82,12 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
 {
     struct DepartureActor *base = actor;
     s32 dx, dz;
-    u8 *mode;
+    u32 *flags;
+    u32 mask;
+    u32 fromBank;
+    u8 *from;
+    u8 *to;
     VanargandHeadPaletteBank *writeRow;
-    u32 hidden;
     s32 i;
     if (actor->invincibilityTimer) {
         u32 mask = 4;
@@ -98,78 +101,65 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
     if (gSceneCamera) {
         Collider_SetFixedPositionWithYOffset(&actor->primaryFlags, &actor->position, 0);
         actor->hit = 0;
-        {
-            u32 *flags = &actor->secondaryFlags;
-            u32 mask = ~1;
-            *flags = mask & *flags;
-        }
+        flags = &actor->secondaryFlags;
+        mask = ~1;
+        *flags = mask & *flags;
         Collider_SetFixedPositionWithYOffset(&actor->secondaryFlags, &actor->position, 0);
         SpatialIndex_InsertEntry(&actor->secondaryFlags);
     }
-    hidden = IsSceneHidden();
-    mode = &base->motionMode;
-    if (hidden == 1 && *mode == 0)
+    if (IsSceneHidden() == 1 && base->motionMode == 0)
         actor->primaryFlags |= 1;
     else {
         u32 *flags = &actor->primaryFlags;
         u32 mask = ~1;
         *flags = mask & *flags;
     }
-    if (*mode) {
+    if (base->motionMode) {
         if (actor->slowdownTimer > 0) {
             UPDATE_FLASH_PALETTE(actor, writeRow);
         } else {
             actor->shakeStrength = 0;
-            {
-                s32 *count = &actor->fadeFrame;
-                u32 shift = actor->fadeShift;
-                s32 limit = 1 << shift;
-                if (*count < limit) {
-                    s32 i;
-                    (*count)++;
-                    {
-                        u32 fromBank = actor->foregroundFrom;
-                        u8 *from = gPaletteBankData + fromBank * 32;
-                        u8 *to = gPaletteBankData + actor->foregroundTo * 32;
-                        u16 *dest = actor->foregroundPalette;
-                        Palette_InterpolateBanks(dest, from, to, actor->fadeFrame,
-                                                 actor->fadeShift);
-                    }
-                    actor->foregroundGraphics.paletteData = (u8 *)actor->foregroundPalette;
-                    Anim_SetDurationScale(
-                        &actor->foreground.sequence,
-                        (u16)(Div(actor->fadeFrame * 192, 1 << actor->fadeShift) + 64));
-                    {
-                        u8 *from = gPaletteBankData + actor->accentFrom * 32;
-                        u8 *to = gPaletteBankData + actor->accentTo * 32;
-                        u16 *dest = actor->accentPalette;
-                        Palette_InterpolateBanks(dest, from, to, actor->fadeFrame,
-                                                 actor->fadeShift);
-                    }
-                    actor->accentGraphics.paletteData = (u8 *)actor->accentPalette;
-                    for (i = 0; i <= 3; ++i)
-                        Palette_InterpolateBanks(
-                            gUnk_03005040[i], actor->paletteLinks.banks.from[i],
-                            actor->paletteLinks.banks.to[i], actor->fadeFrame, actor->fadeShift);
-                    if (actor->fadeFrame == (u32)(1 << actor->fadeShift)) {
-                        VanargandHeadPaletteBank *readRow;
-                        writeRow = actor->savedPalettes;
-                        readRow = gUnk_03005040;
-                        for (i = 0; i < 4; i++) {
-                            CpuSet(readRow, writeRow, 16);
-                            ++writeRow;
-                            ++readRow;
-                        }
-                    }
-                    if (actor->fadeFrame == 120)
-                        Sound_PlaySong(0x594);
+            if (actor->fadeFrame < (1 << actor->fadeShift)) {
+                s32 i;
+                (actor->fadeFrame)++;
+                fromBank = actor->foregroundFrom;
+                from = gPaletteBankData + fromBank * 32;
+                to = gPaletteBankData + actor->foregroundTo * 32;
+                Palette_InterpolateBanks(actor->foregroundPalette, from, to, actor->fadeFrame,
+                                         actor->fadeShift);
+                actor->foregroundGraphics.paletteData = actor->foregroundPalette;
+                Anim_SetDurationScale(
+                    &actor->foreground.sequence,
+                    (u16)(Div(actor->fadeFrame * 192, 1 << actor->fadeShift) + 64));
+                {
+                    u8 *from = gPaletteBankData + actor->accentFrom * 32;
+                    u8 *to = gPaletteBankData + actor->accentTo * 32;
+                    Palette_InterpolateBanks(actor->accentPalette, from, to, actor->fadeFrame,
+                                             actor->fadeShift);
                 }
+                actor->accentGraphics.paletteData = actor->accentPalette;
+                for (i = 0; i <= 3; ++i)
+                    Palette_InterpolateBanks(gUnk_03005040[i], actor->paletteLinks.banks.from[i],
+                                             actor->paletteLinks.banks.to[i], actor->fadeFrame,
+                                             actor->fadeShift);
+                if (actor->fadeFrame == (1 << actor->fadeShift)) {
+                    VanargandHeadPaletteBank *readRow;
+                    writeRow = actor->savedPalettes;
+                    readRow = gUnk_03005040;
+                    for (i = 0; i < 4; i++) {
+                        CpuSet(readRow, writeRow, 16);
+                        ++writeRow;
+                        ++readRow;
+                    }
+                }
+                if (actor->fadeFrame == 120)
+                    Sound_PlaySong(0x594);
             }
         }
     } else if (actor->slowdownTimer > 0) {
         UPDATE_FLASH_PALETTE(actor, writeRow);
     }
-    if (*mode) {
+    if (base->motionMode) {
         ScreenLayers_SelectRandomVariant(base);
         ActorDisplay_RefreshScreenLayer(base);
         if (actor->burstTimer > 0) {
@@ -181,7 +171,7 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
                 position.y = (ParticleRandom_ReadSample(gRandomTable) & 7) + actor->burstY - 12;
                 position.z = 100;
                 dx = ((ParticleRandom_ReadSample(gRandomTable) & 15) - 8) << 10;
-                dz = -(s32)((ParticleRandom_ReadSample(gRandomTable) & 7) << 10);
+                dz = -((ParticleRandom_ReadSample(gRandomTable) & 7) << 10);
                 VanargandParticle_InitParams(params);
                 VanargandParticle_SetMotionParams(
                     params, 0, (ParticleRandom_ReadSample(gRandomTable) & 15) + 0x34, 0, remainder);
@@ -214,7 +204,7 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
             actor->burstTimer--;
         }
     }
-    if (actor->blinkActive != 0) {
+    if (actor->blinkActive) {
         actor->blinkFrame++;
         Sprite_BlinkUntilExpired(&actor->accent, actor->blinkFrame, 45, 90);
     }
@@ -233,7 +223,7 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
             else
                 Sound_PlaySong(0x13E);
         }
-        if (base->health <= 0 && actor->phaseTimer2 == 0 && *mode == 1) {
+        if (base->health <= 0 && actor->phaseTimer2 == 0 && base->motionMode == 1) {
             RESTORE_BACKGROUND_PALETTES(actor, i, writeRow);
             Script_Call(actor->setting, 0);
             actor->phaseTimer2 = 1;
@@ -241,7 +231,7 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
     }
     if (actor->damageTimer)
         actor->damageTimer--;
-    if (*mode == 0 && actor->contactTimer) {
+    if (base->motionMode == 0 && actor->contactTimer) {
         actor->contactTimer--;
         if (actor->contactTimer == 0)
             actor->contactActive = 0;

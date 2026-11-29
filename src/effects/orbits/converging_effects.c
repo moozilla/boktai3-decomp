@@ -1,18 +1,12 @@
 #include "effects/orbits/converging_effects.h"
 #include "monsters/ghoul_disc.h"
+#include "engine/math/math_shift.h"
 
 extern const s16 gUnk_086149C4[];
 
 s32 Math_Atan2(s32, s32);
 
 void SpriteDrawable_SelectTileFrame(struct ConvergingParticle *, void *, s32);
-
-static inline s32 scale(s32 v)
-{
-    if (v >= 0)
-        return v >> 12;
-    return -((-v) >> 12);
-}
 
 void ConvergingEffects_UpdateParticles(struct Player *player)
 {
@@ -24,15 +18,16 @@ void ConvergingEffects_UpdateParticles(struct Player *player)
         struct ConvergingParticle *e = &player->convergingEffects.particles[i];
         if (e->active) {
             struct ConvergingParticle *draw = e;
-            if (Ghoul_Abs(draw->offsetX) <= 15 && Ghoul_Abs(draw->offsetZ) <= 15) {
+            if (abs(draw->offsetX) <= 15 && abs(draw->offsetZ) <= 15) {
                 draw->flags |= 1;
                 e->active = 0;
             } else {
                 s32 angle = Math_Atan2(e->offsetX, e->offsetZ);
-                e->offsetX -= scale(e->speed * gUnk_086149C4[(angle + 64) & 255]);
-                e->offsetZ -= scale(e->speed * gUnk_086149C4[angle & 255]);
-                draw->position.x = player->actionOrigin.x + (u16)e->offsetX;
-                draw->position.z = player->actionOrigin.z + (u16)e->offsetZ;
+                e->offsetX -=
+                    Math_ShiftTowardZero(e->speed * gUnk_086149C4[(angle + 64) & 255], 12);
+                e->offsetZ -= Math_ShiftTowardZero(e->speed * gUnk_086149C4[angle & 255], 12);
+                draw->position.x = player->actionOrigin.x + e->offsetX;
+                draw->position.z = player->actionOrigin.z + e->offsetZ;
                 if (++e->ticks == 4)
                     SpriteDrawable_SelectTileFrame(draw, player->convergingEffects.graphics,
                                                    e->kind + 1);
@@ -42,12 +37,6 @@ void ConvergingEffects_UpdateParticles(struct Player *player)
     }
     if (!count)
         player->convergingEffects.active = 0;
-}
-
-static inline s32 ReadParticleSpeedSample(void)
-{
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    return *(u16 *)((u8 *)RANDOM_TABLE_ADDR + (gRandomIndex << 1));
 }
 
 void ConvergingEffects_EmitNearParticle(struct Player *player, struct SceneVec *position)
@@ -67,12 +56,12 @@ void ConvergingEffects_EmitNearParticle(struct Player *player, struct SceneVec *
         angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
         radiusSample = ParticleRandom_ReadDirectSample(gRandomTable);
         radius = radiusSample % 64 + 128;
-        e->offsetX = scale(radius * gUnk_086149C4[(angle + 64) & 255]);
-        e->offsetZ = scale(radius * gUnk_086149C4[angle & 255]);
+        e->offsetX = Math_ShiftTowardZero(radius * gUnk_086149C4[(angle + 64) & 255], 12);
+        e->offsetZ = Math_ShiftTowardZero(radius * gUnk_086149C4[angle & 255], 12);
         draw->position = *position;
         draw->position.x += e->offsetX;
         draw->position.z += e->offsetZ;
-        e->speed = (ReadParticleSpeedSample() & 3) + 14;
+        e->speed = (ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 3) + 14;
         e->ticks = 0;
         e->active = 1;
         if (++player->convergingEffects.next > 3)
@@ -81,13 +70,6 @@ void ConvergingEffects_EmitNearParticle(struct Player *player, struct SceneVec *
         player->convergingEffects.active = 1;
     }
 }
-
-static inline s32 random_value(void)
-{
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    return *(u16 *)((u8 *)gRandomTable + (gRandomIndex << 1));
-}
-
 
 void ConvergingEffects_EmitFarParticle(struct Player *player, struct SceneVec *position)
 {
@@ -104,12 +86,12 @@ void ConvergingEffects_EmitFarParticle(struct Player *player, struct SceneVec *p
         angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
         radiusSample = ParticleRandom_ReadDirectSample(gRandomTable);
         radius = radiusSample % 128 + 256;
-        e->offsetX = scale(radius * gUnk_086149C4[(angle + 64) & 255]);
-        e->offsetZ = scale(radius * gUnk_086149C4[angle]);
+        e->offsetX = Math_ShiftTowardZero(radius * gUnk_086149C4[(angle + 64) & 255], 12);
+        e->offsetZ = Math_ShiftTowardZero(radius * gUnk_086149C4[angle], 12);
         draw->position = *position;
         draw->position.x += (u16)e->offsetX;
         draw->position.z += (u16)e->offsetZ;
-        e->speed = (random_value() & 7) + 28;
+        e->speed = (ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 7) + 28;
         e->ticks = 0;
         e->active = 1;
         player->convergingEffects.active = 1;
@@ -121,12 +103,10 @@ void ConvergingEffects_EmitFarParticle(struct Player *player, struct SceneVec *p
 
 void ConvergingEffects_RemoveSprites(struct Player *player)
 {
-    struct ConvergingParticle *particle = player->convergingEffects.particles;
-    s32 remaining;
-    for (remaining = 3; remaining >= 0; remaining--) {
-        Effect_Remove(particle);
-        particle++;
-    }
+    s32 i;
+
+    for (i = 0; i < 4; i++)
+        Effect_Remove(&player->convergingEffects.particles[i]);
 }
 
 void ParticleSprite_Initialize(void *, void *, u32);

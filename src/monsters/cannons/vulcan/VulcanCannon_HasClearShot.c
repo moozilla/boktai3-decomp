@@ -30,14 +30,11 @@ s32 VulcanCannon_HasClearShot(struct VulcanCannon *p)
     s32 i;
     subtract(&delta, Player_GetEffectivePosition(0), (struct SceneVec *)&p->display.position);
     for (i = 1; i < count; i++) {
-        s32 index;
-        u8 *cell;
         sample.x = p->display.position.x + Div(delta.x * i, count);
         sample.y = p->display.position.y + 128;
         sample.z = p->display.position.z + Div(delta.z * i, count);
-        index = cellIndex((struct SceneVec *)&sample);
-        cell = cellData(index);
-        if (((cell[0] & 15u) << 8) > p->display.position.y + 128)
+        if ((((cellData(cellIndex((struct SceneVec *)&sample)))[0] & 15u) << 8) >
+            p->display.position.y + 128)
             return 0;
     }
     return 1;

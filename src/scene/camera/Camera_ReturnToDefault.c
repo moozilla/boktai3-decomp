@@ -4,7 +4,7 @@
 void Camera_NotifyMoveComplete(struct SceneCameraController *);
 void Camera_ReturnToDefault(s32 n)
 {
-    struct SceneCameraController *p = (void *)gActiveCamera;
+    struct SceneCameraController *p = gActiveCamera;
     if (p) {
         p->moving = 1;
         if (n <= 1) {

@@ -1,5 +1,6 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_reset.h"
+#include "engine/word_flags.h"
 void SceneActorControl_OnIdle(u8 *);
 void SceneActorPalette_ClearCompletedTransitions(void);
 /* The latter two arguments are observed but unused by this initializer. */
@@ -13,9 +14,8 @@ static inline u8 SceneActorRegistry_HasNoObject(struct ChaseActor *actor)
         return 1;
     return 0;
 }
-void SceneActorRegistry_RestoreActorDefaults(struct ChaseActor *argument)
+void SceneActorRegistry_RestoreActorDefaults(struct ChaseActor *actor)
 {
-    struct ChaseActor *actor = (void *)argument;
     u32 *flags;
     u32 responseIndex = 0x3DB;
     SceneActorRegistry_ResetRouteAndColliders((void *)actor);
@@ -112,10 +112,7 @@ void SceneActorRegistry_RestoreActorDefaults(struct ChaseActor *argument)
         actor->group.attachment =
             ActorAttachment_ReleasePartsResource(actor->group.attachment, 3, actor->base.body.id);
     }
-    {
-        u32 two = 2;
-        *flags |= two;
-    }
+    WordFlags_Set(2, flags);
     {
         struct ContactCollider *collider = &actor->base.colliderA;
         collider->flags |= 4;

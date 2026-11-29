@@ -55,11 +55,6 @@ void Hud_DrawCounter50C(u32, u32);
 void Presentation_SetAmountGlyphRows(void *);
 void GameState_BackupRegionRange(void *, u32);
 
-static inline void StatusOptions_QueueDescription(struct SceneHudState *state, u32 message)
-{
-    state->allocationDescription = message;
-}
-
 void StatusOptions_SetDescription(struct SceneHudState *s, s32 selection)
 {
     if (selection < 0) {
@@ -74,16 +69,16 @@ void StatusOptions_SetDescription(struct SceneHudState *s, s32 selection)
 
 void InventoryGrid_UpdateModifierPreview(struct SceneHudState *p)
 {
-    u16 key = gPadState[0] & 4;
-    if (key) {
+    if (gPadState[0] & 4) {
         p->comparisonModifier = 1;
         Hud_DrawHealthRatio(p, 1, 7, 8);
         Hud_DrawEnergyRatio(p, 1, 7, 10);
         PauseMenu_HidePromptIcons(p);
     } else {
-        p->comparisonModifier = key;
+        p->comparisonModifier = 0;
         Hud_DrawHealthMeter(p, 1, 8, 8, 1);
-        Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->currentStatB, p->actionOwner->maximumStatB, 1);
+        Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->currentStatB, p->actionOwner->maximumStatB,
+                            1);
         PauseMenu_SetPairedIcons(p, 1, -1);
     }
     p->comparisonIndicators[0].flags |= 1;
@@ -92,114 +87,78 @@ void InventoryGrid_UpdateModifierPreview(struct SceneHudState *p)
 
 void Presentation_UpdateAllocationSelection(struct SceneHudState *menu)
 {
-    s32 inputState;
-    s32 statIndex;
-    s16 *adjustments;
+    s32 allocated;
+    s32 i;
     u32 key;
+
     menu->comparisonModifier = 0;
-    inputState = 0;
-    adjustments = menu->comparisonOffsets;
-    for (statIndex = 2; statIndex >= 0; statIndex--) {
-        if (*adjustments > 0) {
-            inputState = 1;
-            menu->comparisonModifier = inputState;
+    allocated = 0;
+    for (i = 0; i < 3; i++) {
+        if (menu->comparisonOffsets[i] > 0) {
+            allocated = 1;
+            menu->comparisonModifier = 1;
         }
-        adjustments++;
     }
-    if (!inputState && (gPadState[0] & 4)) {
-        u8 *modifier = &menu->comparisonModifier;
-        inputState = 1;
-        *modifier = inputState;
+    if (!allocated && (gPadState[0] & 4)) {
+        menu->comparisonModifier = 1;
         Hud_DrawHealthRatio(menu, 1, 7, 8);
         Hud_DrawEnergyRatio(menu, 1, 7, 10);
-        menu->comparisonIndicators[0].flags |= inputState;
-        menu->comparisonIndicators[1].flags |= inputState;
-        menu->categoryWidgets[5].flags |= inputState;
-        menu->motionWidgets[0].flags |= inputState;
+        menu->comparisonIndicators[0].flags |= 1;
+        menu->comparisonIndicators[1].flags |= 1;
+        menu->categoryWidgets[5].flags |= 1;
+        menu->motionWidgets[0].flags |= 1;
         PauseMenu_HidePromptIcons(menu);
-        goto refreshPreview;
-    }
-    key = PauseMenu_ReadDirectionRepeat(menu);
-    if (key & 0x40) {
-        if (!menu->rowIndex) {
-            menu->rowIndex = 2;
-        } else {
-            menu->rowIndex--;
-        }
-        Presentation_UpdateListCursor(menu);
-        Sound_PlaySong(0xdc);
-        StatusOptions_QueueDescription(menu, menu->rowIndex + 20);
-    } else if (key & 0x80) {
-        if (menu->rowIndex > 1) {
-            menu->rowIndex = 0;
-        } else {
-            menu->rowIndex++;
-        }
-        Presentation_UpdateListCursor(menu);
-        Sound_PlaySong(0xdc);
-        StatusOptions_QueueDescription(menu, menu->rowIndex + 20);
-    } else if (key & 0x20) {
-        u32 offset = menu->rowIndex << 1;
-        u8 *base;
-        s16 *adjustment;
-        base = (u8 *)menu->comparisonOffsets;
-        adjustment = (s16 *)(base + offset);
-        if (*adjustment > 0) {
-            (*adjustment)--;
-            (menu->entryCount)++;
-            goto allocationChanged;
-        }
     } else {
-        inputState = 0x10;
-        inputState &= key;
-        if (inputState) {
-            u16 *remaining = &menu->entryCount;
-            s32 index;
-            s32 stat;
-            s16 *adjustment;
-            struct Player *player;
-            if (!(*remaining)) {
-                goto refreshDisplay;
-            }
-            player = menu->actionOwner;
-            index = menu->rowIndex;
-            {
-                u32 offset = index << 1;
-                u8 *base;
-                u8 *stats = (u8 *)player->derivedStats;
-                stat = *(u16 *)(stats + offset);
-                base = (u8 *)menu->comparisonOffsets;
-                adjustment = (s16 *)(base + offset);
-            }
-            if ((stat + (*adjustment)) > 99) {
-                goto refreshDisplay;
-            }
-            if ((menu->comparisonValues[index] + (*adjustment)) > 99) {
-                goto refreshDisplay;
-            }
-            (*adjustment)++;
-            (*remaining)--;
-        allocationChanged:
-            Presentation_DrawEntryCount(menu);
-            InventoryGrid_LayoutStatMarkers(menu);
-            Sound_PlaySong(0x19a);
-        } else {
-            if ((gPadState[1] & 1) && menu->comparisonModifier) {
-                Sound_PlaySong(0xdd);
-                menu->allocationDescription = 24;
-                PauseMenu_SetConfirmationIndicator(menu, 0);
-                MenuDisplay_SetPaletteOverrides(menu, 0, 0, 1, inputState);
-                Hud_SetInteractionCallback(menu, MenuSelection_ProcessConfirmation, 1);
-            } else if (gPadState[1] & 2) {
-                Sound_PlaySong(0xde);
-                Presentation_InitListValues(menu);
+        key = PauseMenu_ReadDirectionRepeat(menu);
+        if (key & 0x40) {
+            if (!menu->rowIndex)
+                menu->rowIndex = 2;
+            else
+                menu->rowIndex--;
+            Presentation_UpdateListCursor(menu);
+            Sound_PlaySong(0xdc);
+            menu->allocationDescription = menu->rowIndex + 20;
+        } else if (key & 0x80) {
+            if (menu->rowIndex > 1)
+                menu->rowIndex = 0;
+            else
+                menu->rowIndex++;
+            Presentation_UpdateListCursor(menu);
+            Sound_PlaySong(0xdc);
+            menu->allocationDescription = menu->rowIndex + 20;
+        } else if (key & 0x20) {
+            if (menu->comparisonOffsets[menu->rowIndex] > 0) {
+                menu->comparisonOffsets[menu->rowIndex]--;
+                menu->entryCount++;
                 Presentation_DrawEntryCount(menu);
                 InventoryGrid_LayoutStatMarkers(menu);
+                Sound_PlaySong(0x19a);
             }
+        } else if (key & 0x10) {
+            if (menu->entryCount != 0 &&
+                menu->actionOwner->derivedStats[menu->rowIndex] +
+                        menu->comparisonOffsets[menu->rowIndex] <=
+                    99 &&
+                menu->comparisonValues[menu->rowIndex] + menu->comparisonOffsets[menu->rowIndex] <=
+                    99) {
+                menu->comparisonOffsets[menu->rowIndex]++;
+                menu->entryCount--;
+                Presentation_DrawEntryCount(menu);
+                InventoryGrid_LayoutStatMarkers(menu);
+                Sound_PlaySong(0x19a);
+            }
+        } else if ((gPadState[1] & 1) && menu->comparisonModifier) {
+            Sound_PlaySong(0xdd);
+            menu->allocationDescription = 24;
+            PauseMenu_SetConfirmationIndicator(menu, 0);
+            MenuDisplay_SetPaletteOverrides(menu, 0, 0, 1, 0);
+            Hud_SetInteractionCallback(menu, MenuSelection_ProcessConfirmation, 1);
+        } else if (gPadState[1] & 2) {
+            Sound_PlaySong(0xde);
+            Presentation_InitListValues(menu);
+            Presentation_DrawEntryCount(menu);
+            InventoryGrid_LayoutStatMarkers(menu);
         }
-    }
-    do {
-    refreshDisplay:
         menu->comparisonIndicators[0].flags &= ~1;
         if (menu->comparisonModifier) {
             AnimSprite_Show(&menu->comparisonIndicators[1]);
@@ -215,13 +174,12 @@ void Presentation_UpdateAllocationSelection(struct SceneHudState *menu)
         }
         menu->categoryWidgets[5].flags &= ~1;
         Anim_Step(&menu->categoryWidgets[5], menu->widgetResource);
-    refreshPreview:
-        InventoryGrid_UpdateStatPreview(menu);
-        if (menu->allocationDescription >= 0) {
-            StatusOptions_SetDescription(menu, menu->allocationDescription);
-            menu->allocationDescription = 255;
-        }
-    } while (0);
+    }
+    InventoryGrid_UpdateStatPreview(menu);
+    if (menu->allocationDescription >= 0) {
+        StatusOptions_SetDescription(menu, menu->allocationDescription);
+        menu->allocationDescription = 255;
+    }
 }
 
 void MenuSelection_ProcessConfirmation(struct SceneHudState *s)
@@ -234,23 +192,20 @@ void MenuSelection_ProcessConfirmation(struct SceneHudState *s)
         Hud_SetInteractionCallback(s, Presentation_UpdateAllocationSelection, 1);
         MenuDisplay_SetPaletteOverrides(s, 1, 0, 0, 0);
     } else if (state == 1) {
-        struct Player **p;
-        u32 count;
         Sound_PlaySong(0xDD);
         Presentation_CommitListValues(s);
-        p = &s->actionOwner;
-        Player_RefreshStatsAndVitals(*p);
+        Player_RefreshStatsAndVitals(s->actionOwner);
         Presentation_DrawEntryCount(s);
         InventoryGrid_LayoutStatMarkers(s);
         Hud_DrawDefaultHealthMeter(s, 1, 8, 8);
-        Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, (*p)->currentStatB, (*p)->maximumStatB);
+        Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, s->actionOwner->currentStatB,
+                                   s->actionOwner->maximumStatB);
         PauseMenu_SetPairedIcons(s, 1, -1);
-        count = s->entryCount;
-        if (count == 0) {
-            s->categoryWidgets[5].flags |= state;
+        if (s->entryCount == 0) {
+            s->categoryWidgets[5].flags |= 1;
             StatusOptions_SetDescription(s, -1);
             Hud_SetInteractionCallback(s, InventoryGrid_UpdateModifierPreview, 0);
-            MenuDisplay_SetPaletteOverrides(s, 0, 0, 0, count);
+            MenuDisplay_SetPaletteOverrides(s, 0, 0, 0, 0);
         } else {
             StatusOptions_SetDescription(s, s->rowIndex + 20);
             MenuDisplay_SetPaletteOverrides(s, 1, 0, 0, 0);
@@ -269,22 +224,16 @@ s32 StatusOptions_GetLevelScaledValue(struct SceneHudState *s)
 void MenuSelection_DrawNumericSummary(struct SceneHudState *s)
 {
     if (s->actionOwner->actionMode != 6) {
-        s32 max;
-        s32 divisor;
-        s32 value;
         Hud_DrawDecimalDigits(Hud_GetMinimum(gGameState->level, 99), 10, 21, 3, 0);
-        value = Hud_GetMinimum(gGameState->rewardTotal, max = 999999);
-        Hud_DrawDecimalDigits(value, divisor = 100000, 23, 4, 0);
+        Hud_DrawDecimalDigits(Hud_GetMinimum(gGameState->rewardTotal, 999999), 100000, 23, 4, 0);
         if (gGameState->level > 98) {
             u16 *p = Hud_GetTilemapCell(0, 23, 5);
             s32 i;
-            i = 0;
-            do {
+            for (i = 0; i < 6; i++)
                 *p++ = 0xF020;
-            } while (++i < 6);
         } else {
-            Hud_DrawDecimalDigits(Hud_GetMinimum(StatusOptions_GetLevelScaledValue(s), max),
-                                       divisor, 23, 5, 0);
+            Hud_DrawDecimalDigits(Hud_GetMinimum(StatusOptions_GetLevelScaledValue(s), 999999),
+                                  100000, 23, 5, 0);
         }
     } else {
         Hud_DrawDecimalDigits(Hud_GetMinimum(gGameState->level + 10, 99), 10, 21, 3, 0);
@@ -306,10 +255,9 @@ void StatusOptions_SetSelection(struct SceneHudState *s, u32 selection)
 
 void StatusOptions_ResetTextWindow(struct SceneHudState *s)
 {
-    s32 *window = &s->primaryTextWindow;
-    TextWindow_SetScript(*window, s->optionUpperEScript);
-    TextWindow_Refresh(*window, 0);
-    TextWindow_StartPlayback(*window);
+    TextWindow_SetScript(s->primaryTextWindow, s->optionUpperEScript);
+    TextWindow_Refresh(s->primaryTextWindow, 0);
+    TextWindow_StartPlayback(s->primaryTextWindow);
 }
 
 void Hud_DrawStatusDayNightIndicators(struct SceneHudState *s)
@@ -334,7 +282,6 @@ void Hud_DrawStatusDayNightIndicators(struct SceneHudState *s)
 
 void Hud_InitStatusMenu(struct SceneHudState *s)
 {
-    struct Player *p;
     PauseMenu_CloseTextWindows(s);
     MessageWindow_Clear();
     ScrollingDialogue_ClearScript();
@@ -346,8 +293,8 @@ void Hud_InitStatusMenu(struct SceneHudState *s)
     Presentation_InitListValues(s);
     MenuSelection_DrawNumericSummary(s);
     Hud_DrawDefaultHealthMeter(s, 1, 8, 8);
-    p = s->actionOwner;
-    Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, p->currentStatB, p->maximumStatB);
+    Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, s->actionOwner->currentStatB,
+                               s->actionOwner->maximumStatB);
     Hud_DrawHeaderCounter();
     Hud_DrawCounter7B0(25, 9);
     Hud_DrawCounter50C(25, 10);
@@ -373,23 +320,15 @@ void Hud_InitStatusMenu(struct SceneHudState *s)
         Hud_SetInteractionCallback(s, InventoryGrid_UpdateModifierPreview, 0);
         MenuDisplay_SetPaletteOverrides(s, 0, 0, 0, 0);
     } else {
-        struct AnimSprite *obj = &s->comparisonIndicators[0];
-        u32 n;
-        obj->flags &= ~1;
+        AnimSprite_Show(&s->comparisonIndicators[0]);
         s->comparisonIndicators[0].position.x = 0;
         s->comparisonIndicators[0].position.y = 8;
-        n = s->rowIndex + 20;
-        s->allocationDescription = n;
+        s->allocationDescription = s->rowIndex + 20;
         StatusOptions_SetDescription(s, (s8)s->allocationDescription);
         Hud_SetInteractionCallback(s, Presentation_UpdateAllocationSelection, 0);
         MenuDisplay_SetPaletteOverrides(s, 1, 0, 0, 0);
     }
-    {
-        u16 *reg = &gDispCntShadow;
-        s32 mask = ~0x200;
-        mask &= *reg;
-        *reg = mask;
-    }
+    Bg_DisableDisplay(0x200);
 }
 
 void StatusOptions_SelectDescription(s32 selection)

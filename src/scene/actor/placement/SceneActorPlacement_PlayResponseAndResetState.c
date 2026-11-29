@@ -22,23 +22,25 @@ s32 SceneActorPlacement_PlayResponseAndResetState(struct RoomActor *s)
     u32 flags = MaskFlags(&s->motionFlags, 0xFFFFFEFF);
     switch (s->category) {
         case 0x12:
-            if (!s->reactionSoundVariant)
-                goto fallback;
-            Sound_PlaySong(0x108);
+            if (s->reactionSoundVariant)
+                Sound_PlaySong(0x108);
+            else
+                Sound_PlaySong(0x211);
             break;
         case 0x13:
-            if (!s->reactionSoundVariant)
-                goto fallback;
-            Sound_PlaySong(0x109);
+            if (s->reactionSoundVariant)
+                Sound_PlaySong(0x109);
+            else
+                Sound_PlaySong(0x211);
             break;
         case 0x14:
-            if (!s->reactionSoundVariant)
-                goto fallback;
-            Sound_PlaySong(0x13E);
+            if (s->reactionSoundVariant)
+                Sound_PlaySong(0x13E);
+            else
+                Sound_PlaySong(0x211);
             break;
         case 0x17:
             if (!s->reactionSoundVariant) {
-            fallback:
                 Sound_PlaySong(0x211);
             } else if ((u8)TestFlags(flags, 8)) {
                 Sound_PlaySong(0x13E);
@@ -48,11 +50,9 @@ s32 SceneActorPlacement_PlayResponseAndResetState(struct RoomActor *s)
             }
             break;
     }
-    {
-        SceneActorTerrain_InstallControl((struct ChaseActor *)s, s->onReaction, 0x12);
-        SceneActorTerrain_EnterState((struct ChaseActor *)s, 3, 0, 0);
-        SceneActorPlacement_ClearFlags(&s->reactionFlags, 0xFFFFF636);
-        SceneActorChase_AndWordFlags(&s->statusFlags, 0xFEFFFFFF);
-    }
+    SceneActorTerrain_InstallControl((struct ChaseActor *)s, s->onReaction, 0x12);
+    SceneActorTerrain_EnterState((struct ChaseActor *)s, 3, 0, 0);
+    SceneActorPlacement_ClearFlags(&s->reactionFlags, 0xFFFFF636);
+    SceneActorChase_AndWordFlags(&s->statusFlags, 0xFEFFFFFF);
     return 1;
 }

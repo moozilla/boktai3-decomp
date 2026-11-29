@@ -1,5 +1,6 @@
 #include "objects/ship_wheel.h"
 #include "player/cutscene/player_cue_sequence.h"
+#include "scene/motion/scene_actor_terrain.h"
 
 // Drawable layout shared with ActorDisplay_UpdateForegroundSprite.
 
@@ -15,16 +16,13 @@ void ShipWheel_SlideOpen(struct ShipWheel *owner)
 void ShipWheel_ProcessMessages(struct ShipWheel *obj)
 {
     struct SceneEventReceiver *receiver = &obj->receiver;
-    s32 i = 0;
-    if (i < receiver->count[gSceneEventDispatchState->phase]) {
-        do {
-            struct SceneEventDispatchState *globals = gSceneEventDispatchState;
-            struct SceneEventCommand *command = receiver->pending[globals->phase][i];
-            SceneMessages_SetPendingTrigger(receiver, command);
-            if (command->kind == 7)
-                ShipWheel_SlideOpen(obj);
-            i++;
-        } while (i < receiver->count[gSceneEventDispatchState->phase]);
+    s32 i;
+    for (i = 0; i < receiver->count[gSceneEventDispatchState->phase]; i++) {
+        struct SceneEventDispatchState *globals = gSceneEventDispatchState;
+        struct SceneEventCommand *command = receiver->pending[globals->phase][i];
+        SceneMessages_SetPendingTrigger(receiver, command);
+        if (command->kind == 7)
+            ShipWheel_SlideOpen(obj);
     }
 }
 
@@ -44,13 +42,12 @@ void ShipWheel_OnDestroy(struct ShipWheel *wheel)
 s32 ShipWheel_Initialize(struct ShipWheel *wheel, void *owner)
 {
     struct ContactSwarmSprite *sprite = &wheel->sprite;
-    struct ContactSwarmGraphics *resource = &wheel->graphics;
-    AnimData_Load(resource, 0x2173);
+    AnimData_Load(&wheel->graphics, 0x2173);
     TimePalette_InitTransition(&wheel->palette, gPaletteBankData + 0x2D20,
                                gPaletteBankData + 0x2D40, gPaletteBankData + 0x2D60);
     wheel->graphics.paletteData = wheel->palette.colors;
     wheel->graphics.paletteIndex = 0x169;
-    Sprite_Init(sprite, resource, 0);
+    Sprite_Init(sprite, &wheel->graphics, 0);
     wheel->sequenceResource = ScriptProc_Start(0x922E, 0x2990);
     if (!wheel->sequenceResource)
         return -1;
@@ -76,12 +73,13 @@ void ShipWheel_RequestStop(void)
 
 void *ShipWheel_Create(void *a)
 {
-    void *wheel;
+    struct ShipWheel *wheel;
     if (gShipWheel != 0)
         return gShipWheel;
-    wheel = Task_Create(0xb, 0xe4);
+    wheel = Task_Create(0xb, sizeof(*wheel));
     if (wheel != 0) {
-        Task_SetCallbacks(wheel, ShipWheel_Update, ShipWheel_OnDestroy);
+        Task_SetCallbacks(wheel, (void (*)(void *))ShipWheel_Update,
+                          (void (*)(void *))ShipWheel_OnDestroy);
         if (ShipWheel_Initialize(wheel, a) < 0) {
             Task_Kill(wheel);
             return 0;
@@ -116,22 +114,24 @@ void SceneTransition_StartCompletionDelay(struct SceneFade *fade)
     }
 }
 
+static inline void SetVec(struct ContactPosition *v, s32 x, s32 y, s32 z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
 // Provisional object-family interpretation.
 
 void SceneFade_BeginSoundFade(struct SceneFade *fade)
 {
-    u16 a[3];
-    u16 *q = a;
-    s32 x = 0x868, y = 0x276;
-    s32 zero = 0;
-    a[0] = x;
-    q[1] = y;
-    q[2] = x;
-    Camera_SetOffset(0x3c, a);
-    ScreenTransition_SendCommand(0, 4, 0x1f, 0x1f, 0x1f, 0xffff, zero);
+    struct ContactPosition offset;
+    SetVec(&offset, 0x868, 0x276, 0x868);
+    Camera_SetOffset(0x3c, &offset);
+    ScreenTransition_SendCommand(0, 4, 0x1f, 0x1f, 0x1f, 0xffff, 0);
     Sound_PlaySong(0x47e);
     fade->update = MoveSequence_UpdateOpeningDelay;
-    fade->timer = zero;
+    fade->timer = 0;
 }
 
 // Provisional object-family interpretation.
@@ -140,26 +140,13 @@ void SceneFade_BeginSoundFade(struct SceneFade *fade)
 
 void SceneFade_BeginTargetMove(struct SceneFade *fade)
 {
-    s16 a[3];
-    u16 b[3];
-    s16 *q = a;
-    s32 x = 0x500, y = 0x200, z = 0x868;
-    s32 zero = 0;
-    a[0] = x;
-    q[1] = y;
-    q[2] = z;
-    SceneTarget_BeginMove(fade->target, (struct ContactPosition *)&fade->from, a, 0x30, 0x20,
-                          fade->firstDuration, 0x40);
-    {
-        u16 *r = b;
-        s32 x = 0x768, y = 0x276;
-        r[0] = x;
-        r[1] = y;
-        r[2] = z;
-    }
-    Camera_SetOffset(0xb4, b);
+    struct ContactPosition to, offset;
+    SetVec(&to, 0x500, 0x200, 0x868);
+    SceneTarget_BeginMove(fade->target, &fade->from, &to, 0x30, 0x20, fade->firstDuration, 0x40);
+    SetVec(&offset, 0x768, 0x276, 0x868);
+    Camera_SetOffset(0xb4, &offset);
     fade->update = MoveSequence_UpdateFirstMovement;
-    fade->timer = zero;
+    fade->timer = 0;
 }
 
 void SceneTransition_StartChildTransition(struct SceneFade *fade)
@@ -175,16 +162,11 @@ void SceneTransition_StartChildTransition(struct SceneFade *fade)
 
 void SceneFade_BeginSecondMove(struct SceneFade *fade)
 {
-    s16 a[3];
-    s16 *q = a;
-    s32 x = 0x668, y = 0x200, z = 0x768;
-    s32 zero = 0;
-    a[0] = x;
-    q[1] = y;
-    q[2] = z;
-    SceneTarget_BeginMove(fade->target, 0, q, 0x20, 0xc, fade->secondDuration, 0x3c);
+    struct ContactPosition to;
+    SetVec(&to, 0x668, 0x200, 0x768);
+    SceneTarget_BeginMove(fade->target, 0, &to, 0x20, 0xc, fade->secondDuration, 0x3c);
     fade->update = MoveSequence_UpdateSecondMovement;
-    fade->timer = zero;
+    fade->timer = 0;
 }
 
 // Provisional object-family interpretation.
@@ -193,16 +175,11 @@ void SceneFade_BeginSecondMove(struct SceneFade *fade)
 
 void SceneFade_BeginFinalMove(struct SceneFade *fade)
 {
-    s16 a[3];
-    s16 *q = a;
-    s32 x = 0x580, y = 0x200, z = 0x868;
-    s32 zero = 0;
-    a[0] = x;
-    q[1] = y;
-    q[2] = z;
-    SceneTarget_BeginMove(fade->target, 0, q, 0xc, 1, fade->finalDuration, 0x3c);
+    struct ContactPosition to;
+    SetVec(&to, 0x580, 0x200, 0x868);
+    SceneTarget_BeginMove(fade->target, 0, &to, 0xc, 1, fade->finalDuration, 0x3c);
     fade->update = MoveSequence_UpdateFinalMovement;
-    fade->timer = zero;
+    fade->timer = 0;
 }
 
 void MoveSequence_UpdateOpeningDelay(struct SceneFade *fade)
@@ -262,16 +239,10 @@ void MoveSequence_Destroy(void *fade)
 {
 }
 
-static inline void SetVec(struct SceneFadePosition *v, s32 x, s32 y, s32 z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 s32 SceneFade_Initialize(struct SceneFade *fade)
 {
-    struct SceneFadePosition from, to;
+    struct ContactPosition from, to;
+    s32 wait, exitScript;
     if (Script_SeekToKeyword('s')) {
         from.x = Script_GetValue();
         from.y = Script_GetValue();
@@ -286,18 +257,14 @@ s32 SceneFade_Initialize(struct SceneFade *fade)
     } else {
         SetVec(&to, 0x580, 0x200, 0x780);
     }
-    {
-        s32 v = Script_SeekToKeyword('w');
-        if (v)
-            v = Script_GetValue();
-        fade->wait = v;
-    }
-    {
-        s32 v = Script_SeekToKeyword('e');
-        if (v)
-            v = Script_GetValue();
-        fade->exitScript = v;
-    }
+    wait = Script_SeekToKeyword('w');
+    if (wait)
+        wait = Script_GetValue();
+    fade->wait = wait;
+    exitScript = Script_SeekToKeyword('e');
+    if (exitScript)
+        exitScript = Script_GetValue();
+    fade->exitScript = exitScript;
     fade->target = PopInSprite_CreateHidden(3, 1);
     fade->from = from;
     fade->to = to;
@@ -314,7 +281,7 @@ s32 SceneFade_Initialize(struct SceneFade *fade)
 
 void *MoveSequence_Create(void)
 {
-    void *fade = Task_Create(0xb, 0x40);
+    struct SceneFade *fade = Task_Create(0xb, sizeof(*fade));
     if (fade != 0) {
         Task_SetCallbacks(fade, MoveSequence_Update, MoveSequence_Destroy);
         if (SceneFade_Initialize(fade) < 0) {
@@ -326,72 +293,55 @@ void *MoveSequence_Create(void)
 }
 
 s32 SceneMessageSprite_UpdateVisibilityFlicker(struct ProjectedDisplayEntry *actor, s32 elapsed,
-                                         s32 intervals)
+                                               s32 intervals)
 {
     s32 interval;
-    u32 flags;
     if (elapsed > ((intervals + 1) * intervals) >> 1)
         return 1;
-    interval = 0;
-    flags = actor->flags;
-    if (interval < intervals) {
-        elapsed -= intervals;
-        if (elapsed > 0) {
-            do {
-                interval++;
-                if (interval >= intervals)
-                    break;
-                elapsed -= intervals - interval;
-            } while (elapsed > 0);
-        }
+    for (interval = 0; interval < intervals; interval++) {
+        elapsed -= intervals - interval;
+        if (elapsed <= 0)
+            break;
     }
     if ((interval & 1) == 0)
-        flags |= 1;
+        actor->flags |= 1;
     else
-        flags &= ~1;
-    actor->flags = flags;
+        actor->flags &= ~1;
     return 0;
-}
-
-void SceneMessageSprite_EnterHiddenState(struct FallingSceneSprite *actor)
-{
-    void (*f)(struct FallingSceneSprite *) = SceneMessageSprite_UpdateHiddenState;
-    actor->update = f;
-    actor->timer = 0;
-}
-
-void SceneMessageSprite_StartVisibilityFlicker(struct FallingSceneSprite *actor)
-{
-    void (*f)(struct FallingSceneSprite *) = SceneMessageSprite_UpdateFlickerState;
-    actor->update = f;
-    actor->timer = 0;
-}
-
-void SceneMessageSprite_StartLandingAnimation(struct FallingSceneSprite *actor)
-{
-    void (*f)(struct FallingSceneSprite *);
-    Anim_SetKeyframes((u8 *)&actor->animation, (u8 *)&actor->resource, 0x3b, 2, 0);
-    f = SceneMessageSprite_UpdateLandingAnimation;
-    actor->update = f;
-    actor->timer = 0;
-}
-
-void SceneMessageSprite_StartFalling(struct FallingSceneSprite *actor)
-{
-    void (*f)(struct FallingSceneSprite *);
-    u32 z;
-    actor->animation.flags &= ~1;
-    actor->velocityY = (z = 0);
-    Anim_SetKeyframes((u8 *)&actor->animation, (u8 *)&actor->resource, 0x3a, 1, z);
-    f = SceneMessageSprite_UpdateFalling;
-    actor->update = f;
-    actor->timer = z;
 }
 
 static inline void SetFallingSpriteUpdate(void (*update)(struct FallingSceneSprite *),
                                           void (**slot)(struct FallingSceneSprite *))
 {
     *slot = update;
+}
+
+void SceneMessageSprite_EnterHiddenState(struct FallingSceneSprite *actor)
+{
+    SetFallingSpriteUpdate(SceneMessageSprite_UpdateHiddenState, &actor->update);
+    actor->timer = 0;
+}
+
+void SceneMessageSprite_StartVisibilityFlicker(struct FallingSceneSprite *actor)
+{
+    SetFallingSpriteUpdate(SceneMessageSprite_UpdateFlickerState, &actor->update);
+    actor->timer = 0;
+}
+
+void SceneMessageSprite_StartLandingAnimation(struct FallingSceneSprite *actor)
+{
+    Anim_SetKeyframes(&actor->animation, &actor->resource, 0x3b, 2, 0);
+    SetFallingSpriteUpdate(SceneMessageSprite_UpdateLandingAnimation, &actor->update);
+    actor->timer = 0;
+}
+
+void SceneMessageSprite_StartFalling(struct FallingSceneSprite *actor)
+{
+    actor->animation.flags &= ~1;
+    actor->velocityY = 0;
+    Anim_SetKeyframes(&actor->animation, &actor->resource, 0x3a, 1, 0);
+    SetFallingSpriteUpdate(SceneMessageSprite_UpdateFalling, &actor->update);
+    actor->timer = 0;
 }
 
 void SceneMessageSprite_UpdateHiddenState(struct FallingSceneSprite *actor)
@@ -403,7 +353,7 @@ void SceneMessageSprite_UpdateHiddenState(struct FallingSceneSprite *actor)
 
 void SceneMessageSprite_UpdateLandingAnimation(struct FallingSceneSprite *actor)
 {
-    Anim_Step((u8 *)&actor->animation, (u8 *)&actor->resource);
+    Anim_Step(&actor->animation, &actor->resource);
     actor->timer++;
     if (actor->timer > 0x3b)
         SceneMessageSprite_StartVisibilityFlicker(actor);
@@ -411,46 +361,20 @@ void SceneMessageSprite_UpdateLandingAnimation(struct FallingSceneSprite *actor)
 
 void SceneMessageSprite_UpdateFlickerState(struct FallingSceneSprite *actor)
 {
-    u8 *a = (u8 *)&actor->animation;
-    s32 *q = &actor->timer;
-    if (SceneMessageSprite_UpdateVisibilityFlicker(a, *q, 8)) {
+    if (SceneMessageSprite_UpdateVisibilityFlicker(&actor->animation, actor->timer, 8)) {
         SceneMessageSprite_EnterHiddenState(actor);
     } else {
-        *q = *q + 1;
+        actor->timer++;
     }
 }
 
 void SceneMessageSprite_UpdateFalling(struct FallingSceneSprite *actor)
 {
-    u8 *q = (u8 *)&actor->animation.position;
-    s32 x = actor->animation.position.x >> 8;
-    s32 z = ((struct ContactPosition *)q)->z >> 8;
-    s32 cellIndex;
-    u8 *cell;
-    u32 kind;
+    struct ContactPosition *at;
     s32 height;
 
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cellIndex = 0;
-    else
-        cellIndex = gTerrainMap->rows[z] + x;
-
-    cell = TerrainModifiers_FindCellOverride(cellIndex, 1);
-    if (cell)
-        cell += 4;
-    else
-        cell = gTerrainMap->cells + 12 + cellIndex * 4;
-
-    kind = *cell >> 4;
-    height = (*cell & 0xf) << 8;
-    switch (kind) {
-        case 1:
-            height -= q[4];
-            break;
-        case 2:
-            height -= q[0];
-            break;
-    }
+    at = &actor->animation.position;
+    height = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(at), at);
 
     actor->velocityY -= 2;
     actor->animation.position.y += actor->velocityY;
@@ -459,9 +383,8 @@ void SceneMessageSprite_UpdateFalling(struct FallingSceneSprite *actor)
         if (actor->velocityY > -2) {
             SceneMessageSprite_StartLandingAnimation(actor);
             return;
-        } else {
-            actor->velocityY = (-actor->velocityY * 3) / 4;
         }
+        actor->velocityY = (-actor->velocityY * 3) / 4;
     }
     actor->timer++;
 }
@@ -469,18 +392,15 @@ void SceneMessageSprite_UpdateFalling(struct FallingSceneSprite *actor)
 void FallingSceneSprite_ProcessMessages(struct FallingSceneSprite *actor)
 {
     struct SceneEventReceiver *receiver = &actor->receiver;
-    s32 i = 0;
-    if (i < actor->receiver.count[gSceneEventDispatchState->phase]) {
-        do {
-            struct SceneEventDispatchState *globals = gSceneEventDispatchState;
-            struct SceneEventCommand *command = receiver->pending[globals->phase][i];
-            SceneMessages_SetPendingTrigger(receiver, command);
-            if (command->kind == 8) {
-                SceneMessageSprite_StartFalling(actor);
-                Trigger_ConsumePending(&actor->receiver, 1);
-            }
-            i++;
-        } while (i < receiver->count[gSceneEventDispatchState->phase]);
+    s32 i;
+    for (i = 0; i < receiver->count[gSceneEventDispatchState->phase]; i++) {
+        struct SceneEventDispatchState *globals = gSceneEventDispatchState;
+        struct SceneEventCommand *command = receiver->pending[globals->phase][i];
+        SceneMessages_SetPendingTrigger(receiver, command);
+        if (command->kind == 8) {
+            SceneMessageSprite_StartFalling(actor);
+            Trigger_ConsumePending(&actor->receiver, 1);
+        }
     }
 }
 
@@ -496,39 +416,28 @@ void SceneMessageSprite_Destroy(struct FallingSceneSprite *actor)
     Anim_Remove(&actor->animation);
 }
 
-static inline void ClearVector(void *dest, u32 *zero)
+static inline void ClearVector(struct ContactPosition *vector)
 {
-    *zero = 0;
-    CpuSet(zero, dest, 0x05000002);
+    CpuFill32(0, vector, sizeof(*vector));
 }
 
 s32 FallingSceneSprite_Initialize(struct FallingSceneSprite *actor, u32 id)
 {
     struct ProjectedDisplayResource *resource = ScriptProc_Start(0xCB05, 0x35E3);
-    struct ProjectedDisplayResource *header, *savedHeader;
-    u8 zero[4];
-    struct SceneFadePosition position;
-    struct SceneFadePosition *pos;
+    struct ContactPosition position;
     if (!resource)
         return -1;
     actor->resource = *resource;
-    header = &actor->resource;
-    ResourceHeader_Relocate(header, resource);
-    {
-        u32 found = Script_SeekToKeyword('p');
-        savedHeader = header;
-        if (found) {
-            position.x = Script_GetValue();
-            position.y = Script_GetValue();
-            position.z = Script_GetValue();
-            pos = &position;
-        } else {
-            ClearVector(&position, (u32 *)zero);
-            pos = &position;
-        }
+    ResourceHeader_Relocate(&actor->resource, resource);
+    if (Script_SeekToKeyword('p')) {
+        position.x = Script_GetValue();
+        position.y = Script_GetValue();
+        position.z = Script_GetValue();
+    } else {
+        ClearVector(&position);
     }
-    AnimSprite_InitLinked(&actor->animation, savedHeader, 0, 0, 2, 0, 60, pos);
-    Anim_Step(&actor->animation, savedHeader);
+    AnimSprite_InitLinked(&actor->animation, &actor->resource, 0, 0, 2, 0, 60, &position);
+    Anim_Step(&actor->animation, &actor->resource);
     actor->id = id;
     SceneMessages_RegisterReceiver(&actor->receiver, id, 10);
     SceneMessageSprite_EnterHiddenState(actor);
@@ -541,7 +450,7 @@ s32 FallingSceneSprite_Initialize(struct FallingSceneSprite *actor, u32 id)
 
 void *SceneMessageSprite_Create(void *a)
 {
-    void *actor = Task_Create(8, 0xdc);
+    struct FallingSceneSprite *actor = Task_Create(8, sizeof(*actor));
     if (actor != 0) {
         Task_SetCallbacks(actor, SceneMessageSprite_Update, SceneMessageSprite_Destroy);
         if (FallingSceneSprite_Initialize(actor, a) < 0) {

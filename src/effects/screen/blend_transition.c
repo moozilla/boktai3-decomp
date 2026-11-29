@@ -59,12 +59,10 @@ s32 BlendTransition_InitializeFromScript(struct BlendTransition *transition)
         i = 0;
         s = delta;
         do {
-            u8 coefficient;
             s32 value = (s32)Script_GetPc();
             if (value)
                 value = Script_GetValue() - start[i];
-            coefficient = value;
-            *s = coefficient;
+            *s = value;
             s++;
             i++;
         } while (i <= 1);

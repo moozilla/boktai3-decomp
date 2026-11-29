@@ -1,92 +1,56 @@
+#include "bosses/nidhoggr/nidhoggr_animation.h"
 #include "player/player_slot_status.h"
 #include "engine/engine_pause.h"
-#include "global.h"
-#include "engine/ram.h"
-#include "engine/engine_globals.h"
-#include "scene/collision/contact_position.h"
-struct NidhoggrEffectPair {
-    u32 a, b;
-};
-struct NidhoggrEffectCollider {
-    u8 pad[6];
-    u16 flags;
-};
-struct NidhoggrAttachedEffect {
-    void (*update)(void *);
-    void (*destroy)(void *);
-    u8 animation[0x1c];
-    u8 sprite[0x1c];
-    struct ContactPosition position;
-    u8 pad48[0x8c];
-    u16 flagsD4, colliderFlags;
-    u8 padD8[8];
-    struct NidhoggrEffectPair boundsE0, boundsE8;
-    u8 padF0[0x36];
-    u16 flags126;
-    u8 pad128[0x4c];
-    struct ContactPosition *anchor;
-    struct ContactPosition offset;
-};
-extern const struct NidhoggrEffectPair gUnk_0824F264, gUnk_0824F26C;
-struct NidhoggrAttachedEffect *SceneEffectPool_AllocateSlot(void *);
-void SceneEffect_ResetState(void *);
+
+extern const struct ContactPosition gUnk_0824F264, gUnk_0824F26C;
+struct NidhoggrOwnedEffect *SceneEffectPool_AllocateSlot(struct NidhoggrEffectPool *);
+void SceneEffect_ResetState(struct NidhoggrOwnedEffect *);
 void Nidhoggr_UpdateDetachedAttackEffect(void *);
 void Nidhoggr_DestroyCollidableEffect(void *);
-s32 AnimData_Load(void *, u32);
-void AnimData_SelectPaletteBank(void *, u32);
-void Sprite_Init(void *, void *, u32);
-void Anim_RestartSequence(void *, void *, u32, u32, u32);
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
-void Collider_SetCallback(void *, void *, void *);
-s32 Collider_Refresh(void *);
-void Sound_PlaySongChecked(u32);
-void Nidhoggr_CreateAttachedAttackEffect(u8 *owner, struct ContactPosition *anchor, void *offsetArg,
-                                         u8 *boss)
+
+void Nidhoggr_CreateAttachedAttackEffect(struct NidhoggrEffectPool *pool,
+                                         struct ContactPosition *anchor,
+                                         struct ContactPosition *offset, struct Nidhoggr *boss)
 {
-    struct ContactPosition *offset = offsetArg;
-    struct NidhoggrAttachedEffect *effect;
-    u8 *animation;
-    u8 *collider;
+    struct NidhoggrOwnedEffect *effect;
+    struct ContactPosition *position;
+    struct ContactCollider *collider;
+    u16 attack;
+
     if (Engine_PauseBits(0x400))
         return;
     if (PlayerSlot_ReadStatus(0, 4))
         return;
-    effect = SceneEffectPool_AllocateSlot(owner);
+    effect = SceneEffectPool_AllocateSlot(pool);
     if (!effect)
         return;
     SceneEffect_ResetState(effect);
     {
         void (*update)(void *) = Nidhoggr_UpdateDetachedAttackEffect;
         void (*destroy)(void *) = Nidhoggr_DestroyCollidableEffect;
+
         effect->update = update;
-        effect->destroy = destroy;
+        effect->onComplete = destroy;
     }
-    animation = effect->animation;
-    AnimData_Load(animation, 0xc7ed);
-    AnimData_SelectPaletteBank(animation, 0x1a9);
-    Sprite_Init(effect->sprite, animation, 0);
-    Anim_RestartSequence((u8 *)effect + 0x50, *(void **)(owner + 0x53ac), 2, 0, 8);
+    AnimData_Load(effect->animationData, 0xc7ed);
+    AnimData_SelectPaletteBank(effect->animationData, 0x1a9);
+    Sprite_Init(&effect->sprite, effect->animationData, 0);
+    Anim_RestartSequence(&effect->sequence, pool->sequenceResource, 2, 0, 8);
     effect->anchor = anchor;
-    effect->offset = *offset;
-    {
-        struct ContactPosition *position = &effect->position;
-        position->x = anchor->x + offset->x;
-        position->y = anchor->y + offset->y;
-        position->z = anchor->z + offset->z;
-    }
-    {
-        u16 attack = *(u16 *)(boss + 0x726e);
-        collider = animation + 0xc4;
-        *(struct NidhoggrEffectPair *)(collider + 0x1c) = gUnk_0824F264;
-        *(struct NidhoggrEffectPair *)(collider + 0x14) = gUnk_0824F26C;
-        *(u16 *)(collider + 6) |= 4;
-        Collider_SetAttackProperties(collider, attack, 5, 0x10, 0x40020, 0x1e);
-    }
+    effect->motion = *offset;
+    position = &effect->sprite.position;
+    position->x = anchor->x + offset->x;
+    position->y = anchor->y + offset->y;
+    position->z = anchor->z + offset->z;
+    attack = boss->attackPower;
+    collider = &effect->attackCollider;
+    collider->bounds = gUnk_0824F264;
+    collider->offset = gUnk_0824F26C;
+    collider->flags |= 4;
+    Collider_SetAttackProperties(collider, attack, 5, 0x10, 0x40020, 0x1e);
     Collider_SetCallback(collider, 0, 0);
-    {
-        struct NidhoggrEffectCollider *other = (void *)((u8 *)effect + 0x120);
-        other->flags |= 4;
-        Collider_Refresh(other);
-    }
+    Nidhoggr_DisablePartCollider(&effect->bodyCollider);
+    Collider_Refresh(&effect->bodyCollider);
     Sound_PlaySongChecked(0x1b6);
 }

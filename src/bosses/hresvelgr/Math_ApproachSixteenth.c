@@ -13,7 +13,7 @@ s32 Math_ApproachSixteenth(s32 cur, s32 target)
     s32 d = target - cur;
     if (d == 0)
         return target;
-    if ((u32)(d + 15) <= 30)
+    if (d > -16 && d < 16)
         d = d > 0 ? 16 : -16;
     return cur + Shift4(d);
 }

@@ -35,5 +35,5 @@ void Player_SaveStateSnapshot(struct Player *p)
     for (i = 0; i < 2; i++)
         gPlayerInitialSlotValues[i] = p->scriptStatus[i];
     gPlayerSlotStatus[p->movementRequestBlocked] = p->kind;
-    gPlayerAbilityLatched = p->actionSelectionStamp;
+    gPlayerAbilityLatched = p->actionRequest.latched;
 }

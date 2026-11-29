@@ -1,17 +1,13 @@
-#include "global.h"
-#include "engine/ram.h"
+#include "objects/moving_platforms/named_object.h"
 
-u8 *MovingPlatform_FindByName(u32 key)
+struct NamedObject *MovingPlatform_FindByName(u32 name)
 {
-    u8 *base = gNamedActorManager;
-    s32 i = 0;
-    u8 *a = base + 0x1c;
-    u8 *b = base + 0xf8;
-    for (; i <= 11; i++) {
-        if (*(u32 *)b == key)
-            return a;
-        a += 0x19c;
-        b += 0x19c;
+    struct NamedObjectManager *manager = gNamedActorManager;
+    s32 i;
+
+    for (i = 0; i < 12; i++) {
+        if (manager->slots[i].name == name)
+            return &manager->slots[i];
     }
-    return 0;
+    return NULL;
 }

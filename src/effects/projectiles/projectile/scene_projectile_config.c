@@ -1,21 +1,18 @@
+#include "engine/math/monster_particle_random.h"
 #include "effects/projectiles/scene_projectile_config.h"
 #include "player/cutscene/player_cue_sequence.h"
+#include "engine/math/scene_vec_polar.h"
 
 struct SceneProjectile *Projectile_FindFreeSlot(struct SceneProjectilePool *pool, s32 *out)
 {
     struct SceneProjectile *projectile = pool->slots;
-    s32 i = 0;
-    u32 bit = 1;
-    u32 used = pool->used;
-    do {
-        if ((bit << i & used) != 0) {
-            i++;
-            projectile++;
-            continue;
+    s32 i;
+    for (i = 0; i < 10; i++, projectile++) {
+        if (!(pool->used & (1 << i))) {
+            *out = i;
+            return projectile;
         }
-        *out = i;
-        return projectile;
-    } while (i <= 9);
+    }
     return 0;
 }
 
@@ -24,8 +21,6 @@ struct Behaviors {
 };
 
 extern const struct Behaviors gUnk_0824FE28;
-
-extern const s16 gUnk_086149C4[];
 
 void Memory_Copy(void *, const void *, s32);
 
@@ -41,15 +36,6 @@ u32 Anim_SetSequence(void *, void *, u32, u32, u32);
 
 void Sound_PlaySong(u32);
 
-/* Scale a signed 12-bit fixed-point product toward zero. */
-
-static inline s32 Truncate(s32 v)
-{
-    if (v >= 0)
-        return v >> 12;
-    return -((-v) >> 12);
-}
-
 s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
                                struct OrbitEffectPosition *position)
 {
@@ -57,9 +43,7 @@ s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
     struct SceneProjectilePool *pool = gSceneProjectilePool;
     struct SceneProjectile *projectile;
     s32 slot;
-    u8 *component;
-    s32 magnitude;
-    s32 angle;
+    struct ContactCollider *attack;
     struct OrbitEffectSprite *sprite;
     if (!pool) {
         SceneProjectile_CreatePool();
@@ -71,30 +55,23 @@ s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
     Projectile_SetBehaviorCallback(params, behaviors.callback[params->mode]);
     Memory_Copy(&projectile->params, params, sizeof(*params));
     projectile->age = 0;
-    component = (u8 *)&projectile->velocity.x;
-    angle = params->direction;
-    magnitude = params->speed;
-    ((struct OrbitEffectPosition *)component)->x =
-        Truncate(magnitude * gUnk_086149C4[(angle + 0x40) & 0xff]);
-    ((struct OrbitEffectPosition *)component)->y = 0;
-    ((struct OrbitEffectPosition *)component)->z =
-        Truncate(magnitude * gUnk_086149C4[angle & 0xff]);
-    component = (u8 *)&projectile->attack;
-    Collider_SetAttackProperties(component, params->collisionProperties[2],
+    SceneVec_SetPolarXZ((struct ContactPosition *)&projectile->velocity, params->direction,
+                        params->speed);
+    attack = &projectile->attack;
+    Collider_SetAttackProperties(attack, params->collisionProperties[2],
                                  params->collisionProperties[3], params->collisionProperties[0],
                                  params->collisionProperties[1], params->collisionProperties[4]);
-    ((struct ContactCollider *)component)->bounds = params->bounds;
-    ((struct ContactCollider *)component)->offset = params->offset;
-    Collider_SetPosition(component, position, 0);
+    attack->bounds = params->bounds;
+    attack->offset = params->offset;
+    Collider_SetPosition(attack, position, 0);
     if (projectile->params.mode == 2) {
         struct ContactCollider *collider = &projectile->body;
         Collider_SetPosition(collider, position, 0);
         Collider_Refresh(collider);
-        collider->flags &= 0xFFFB;
+        collider->flags &= ~4;
     }
     projectile->sprite.position = *position;
-    component = (u8 *)&projectile->graphics;
-    AnimData_Load(component, params->graphicsId);
+    AnimData_Load(&projectile->graphics, params->graphicsId);
     {
         struct OrbitEffectSprite *drawable = &projectile->sprite;
         s32 bank;
@@ -102,7 +79,7 @@ s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
         bank = params->palette;
         sprite = drawable;
         if (bank >= 0)
-            AnimData_SelectPaletteBank(component, bank);
+            AnimData_SelectPaletteBank(&projectile->graphics, bank);
     }
     sprite->flags &= ~1;
     Sprite_LinkToList(sprite, 0);
@@ -110,19 +87,13 @@ s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
         void *proc = ScriptProc_Start(0x922E, (u16)projectile->params.script);
         projectile->scriptProc = proc;
         if (projectile->params.mode == 0) {
-            Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, 0,
-                             0);
+            Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, 0, 0);
         } else if (projectile->params.mode == 1) {
             u32 var = (((u16)projectile->params.direction + 0x70) >> 5) & 7;
-            Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, var,
-                             0);
+            Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, var, 0);
         } else {
-            u32 var;
-            gRandomIndex = (gRandomIndex + 1) & 1023;
-            var = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-            var &= 3;
-            Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, var,
-                             0);
+            u32 var = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 3;
+            Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, var, 0);
         }
         {
             struct ContactSwarmSprite *sequenceSprite = (struct ContactSwarmSprite *)sprite;
@@ -206,8 +177,7 @@ void Projectile_SetCollisionExtents(struct SceneProjectileParams *params, u16 x,
     params->bounds.z = z;
 }
 
-void ProjectileConfig_SetLaunchOffset(struct SceneProjectileParams *params, u16 x, u16 y,
-                                            u16 z)
+void ProjectileConfig_SetLaunchOffset(struct SceneProjectileParams *params, u16 x, u16 y, u16 z)
 {
     params->offset.x = x;
     params->offset.y = y;
@@ -247,31 +217,20 @@ void Projectile_AdjustHeading(struct SceneProjectile *slot)
         const struct ContactPosition *target = params->target;
         if (target) {
             struct OrbitEffectPosition *position = &slot->sprite.position;
-            u32 byte = (u8)Math_Atan2(target->x - position->x, target->z - position->z);
-            u32 desired;
-            u32 current;
-            s32 delta;
-            u32 step;
-            s32 limit;
-            u32 flags;
-            desired = byte;
-            current = (u8)params->direction;
-            delta = (s8)desired;
-            delta = (s8)(delta - current);
-            step = (u8)params->turnSpeed;
-            limit = (s8)params->turnSpeed;
-            if (delta > limit) {
-                delta = current + step;
-                params->direction = delta;
-            } else if (delta < limit) {
-                delta = current - step;
-                params->direction = delta;
-            } else
-                params->direction = desired;
+            u8 angle = Math_Atan2(target->x - position->x, target->z - position->z);
+            u32 current = (u8)params->direction;
+            s32 signedAngle = (s8)angle;
+            s32 delta = (s8)(signedAngle - current);
+            u32 step = (u8)params->turnSpeed;
+            if (delta > (s8)params->turnSpeed)
+                params->direction = current + step;
+            else if (delta < (s8)params->turnSpeed)
+                params->direction = current - step;
+            else
+                params->direction = angle;
             {
                 u32 flag = 1;
-                flags = slot->flags;
-                slot->flags = flags | flag;
+                slot->flags = flag | slot->flags;
             }
         }
     }

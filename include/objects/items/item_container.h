@@ -1,5 +1,6 @@
 #ifndef ITEM_CONTAINER_H
 #define ITEM_CONTAINER_H
+#include "effects/projectiles/contact_swarm_sprite.h"
 #include "global.h"
 #include "objects/scene_object.h"
 #include "player/player.h"
@@ -27,18 +28,8 @@ struct TriggerSprite {
     u8 padC[3];
     u8 mode, priority;
     u8 pad11[7];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 pad20[8];
-};
-
-/* Draw object used by containers (44 bytes). */
-struct TriggerObject {
-    u32 flags; /* bit 0: hidden, bit 2: flipped, bit 3: flipped vertically (guess) */
-    u8 pad4[12];
-    u16 frame;
-    u8 pad12[10];
-    struct SceneVec position;
-    u8 pad24[8];
 };
 
 /* The actor that tries to open a container (position at +0xC, slot index at +8). */
@@ -46,7 +37,7 @@ struct TriggerOpener {
     u8 pad0[8];
     u8 index;
     u8 pad9[3];
-    struct SceneVec position;
+    struct ContactPosition position;
 };
 
 struct Trigger;
@@ -73,10 +64,10 @@ struct Trigger {
     u16 sound;    /* sound handle, or region the trigger belongs to */
     u32 timer;
     struct TriggerSprite *sprite;
-    struct TriggerObject *object;
+    struct ContactSwarmSprite *object; /* container draw object */
     struct SceneAnimation *other;
     struct DisplaySequenceState *animation; /* frame stepper state (16 bytes) */
-    struct SceneVec *position;
+    struct ContactPosition *position;
     u32 startScript, script, arguments[3];
     TriggerUpdate update;
     u8 effect[108]; /* shadow effect */
@@ -93,7 +84,7 @@ struct TriggerManager {
     u8 pad25[3];
     struct Trigger *head;
     struct Player *actors[4];
-    struct SceneVec projected[4]; /* isometric positions of the actors */
+    struct ContactPosition projected[4]; /* isometric positions of the actors */
 };
 
 struct TriggerScriptArgs {
@@ -105,7 +96,7 @@ struct TriggerScriptArgs {
 /* 0x02000030 */
 extern struct TriggerManager *gTriggerManager;
 
-s32 Trigger_RunScript(struct Trigger *, u32 script, s32 event);
+s32 Trigger_RunScript(struct Trigger *, u16 script, s32 event);
 u32 TriggerManager_InsertTrigger(struct Trigger *);
 u32 TriggerManager_RemoveTrigger(struct Trigger *);
 u32 Trigger_Destroy(struct Trigger *);
@@ -127,16 +118,16 @@ u32 TriggerManager_DestroyManager(struct TriggerManager *);
 s32 TriggerManager_Initialize(struct TriggerManager *, void *);
 void *TriggerManager_InitManager(void *, void *);
 struct TriggerManager *TriggerManager_GetOrCreate(void);
-s32 Trigger_CreateDrop(struct SceneVec *position, s32 id, s32 kind, u32 script, u32 *arguments,
-                       s32 sound, s32 persistent, s32 option);
+s32 Trigger_CreateDrop(struct ContactPosition *position, s32 id, s32 kind, u32 script,
+                       u32 *arguments, s32 sound, s32 persistent, s32 option);
 s32 Trigger_CreateDropFromScript(void);
-s32 Trigger_CreateContainer(struct SceneVec *position, s32 id, s32 kind, s32 flip, s32 bob,
+s32 Trigger_CreateContainer(struct ContactPosition *position, s32 id, s32 kind, s32 flip, s32 bob,
                             u32 startScript, u32 script, u32 *arguments, s32 sound, s32 hidden,
                             s32 condition);
 s32 Trigger_CreateContainerFromScript(void);
 s32 TriggerManager_DestroyAllOfType(u32 type);
 u32 TriggerManager_DestroyAllOfTypeFromScript(void);
-s32 Trigger_MoveDropsByItem(struct SceneVec *position, s32 id, s32 kind);
+s32 Trigger_MoveDropsByItem(struct ContactPosition *position, s32 id, s32 kind);
 u32 Trigger_MoveDropsByItemFromScript(void);
 
 #endif

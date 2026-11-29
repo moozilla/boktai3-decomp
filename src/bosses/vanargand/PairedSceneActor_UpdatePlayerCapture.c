@@ -112,16 +112,13 @@ void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *owner,
 {
     struct MotionTrackVector target;
     struct MotionTrackVector position;
-    {
-        u32 mask = 12;
-        half->actionFlags |= mask;
-    }
+    u32 mask = 12;
+    void *resource;
+    half->actionFlags |= mask;
     if (half->entered) {
         half->entered = 0;
-        {
-            void *resource = (void *)owner->effectResource;
-            Anim_SetSequence(&half->graphics.sequence, resource, 12, (u8)half->mode, 0);
-        }
+        resource = (void *)owner->effectResource;
+        Anim_SetSequence(&half->graphics.sequence, resource, 12, (u8)half->mode, 0);
         Pair_StepSequence(half);
         PairedSceneHalf_BeginActionPhase(half, 0);
     }
@@ -131,15 +128,15 @@ void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *owner,
             u8 *phaseEntered = &half->actionEntered;
             if (entered) {
                 u32 zero = 0;
-                *phaseEntered = zero;
-                initVector(&target, 384, zero, 384);
+                *phaseEntered = 0;
+                initVector(&target, 384, 0, 384);
                 MotionTrack_Initialize(&half->motion, &half->offset, &target, zero, 4);
             }
             copyPosition(&position, (struct MotionTrackVector *)&half->sprite.position);
             if (half->mode == 0) {
-                if (!BeginCaptureRequest(*(struct Player **)gPlayers, &position, 1, 1))
+                if (!BeginCaptureRequest(*gPlayers, &position, 1, 1))
                     goto abortCapture;
-            } else if (!BeginCaptureRequest(*(struct Player **)gPlayers, &position, 0, 2))
+            } else if (!BeginCaptureRequest(*gPlayers, &position, 0, 2))
                 goto abortCapture;
             goto advanceTrack;
         abortCapture:
@@ -156,10 +153,7 @@ void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *owner,
         }
         case 1:
             if ((++half->actionCounters[1]) > 120) {
-                {
-                    void *resource = (void *)owner->effectResource;
-                    SetCaptureAnimation(half, resource, 9, 0);
-                }
+                SetCaptureAnimation(half, (void *)owner->effectResource, 9, 0);
                 Pair_StepSequence(half);
                 PairedSceneHalf_BeginActionPhase(half, 2);
             }
@@ -167,10 +161,7 @@ void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *owner,
 
         case 2:
             Player_ApplyPositionRequest(gPlayers[0], &half->sprite.position, 80, 32, 128, 0, 0, 0);
-            {
-                void *resource = (void *)owner->effectResource;
-                SetCaptureAnimation(half, resource, 9, 0);
-            }
+            SetCaptureAnimation(half, (void *)owner->effectResource, 9, 0);
             Pair_StepSequence(half);
             PairedSceneHalf_BeginActionPhase(half, 3);
             break;

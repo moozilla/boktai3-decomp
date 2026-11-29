@@ -1,8 +1,8 @@
-#include "global.h"
+#include "bosses/nidhoggr/nidhoggr_animation.h"
 
-void ExplosionEffect_Create(u32, u32, u32, u32, u32);
+void ExplosionEffect_Create(struct ContactPosition *, s32, u32, u32, u32);
 
-void Nidhoggr_CreateTimedPositionEffect(u32 a, u8 *p)
+void Nidhoggr_CreateTimedPositionEffect(struct ContactPosition *position, struct Nidhoggr *boss)
 {
-    ExplosionEffect_Create(a, 0x10, *(u16 *)(p + 0x726E), 0xa, 0);
+    ExplosionEffect_Create(position, 0x10, boss->attackPower, 0xa, 0);
 }

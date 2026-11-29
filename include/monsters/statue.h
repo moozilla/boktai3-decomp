@@ -18,7 +18,7 @@ struct Statue {
     s16 attackX, attackY, attackZ;
     s16 hp, damage;
     u16 hit;
-    u8 unknown12C[2];
+    s16 recoveryTimer;
     s16 dead, flash;
     u8 facing, unknown133;
     s16 attackInterval, unknown136, maxHp, bodyReactionFlags, sparkMask, hudStyle;
@@ -28,7 +28,9 @@ struct Statue {
     s16 unknown158, unknown15A;
     void *owner;
     u32 hitFlags, colliderHitFlags, unknown168, unknown16C, unknown170;
-    u8 terrain[0x24];
+    u8 terrain[0x10];
+    s16 intervalCount, intervalIndex; /* attack interval list read from keyword 'r' */
+    s16 intervals[8];
 };
 
 typedef char StatueSizeCheck[sizeof(struct Statue) == 0x198 ? 1 : -1];

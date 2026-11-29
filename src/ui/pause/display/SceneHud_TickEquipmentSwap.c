@@ -1,7 +1,6 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 
-#define SceneHud_GetEquipmentSlotPosition SceneHud_GetActionIconPosition
 int SceneInput_NavigateGridKeys(void *, int);
 void SceneHud_GetActionIconPosition(void *, int);
 void SceneHud_ShowEquipmentDetails(void *);
@@ -18,35 +17,31 @@ void Hud_SetGridPosition(void *, int, int);
 void PauseInventory_GetItemCursorPosition(void *, void *);
 void SceneHud_TickEquipmentSwap(struct SceneHudState *p)
 {
-    void *q = p->actionInput;
-    if (SceneInput_NavigateGridKeys(q, 0xf0)) {
+    if (SceneInput_NavigateGridKeys(p->actionInput, 0xf0)) {
         SceneHud_GetActionIconPosition(&p->categoryWidgets[5].position, p->actionCursor);
         SceneHud_ShowEquipmentDetails(p);
         MenuDisplay_UpdateActionPrompt(p, 2);
     }
     if (gPadState[1] & 1) {
-        u8 *cursor = &p->actionCursor;
-        u32 source = *cursor;
-        u8 *selection = &p->actionSelection;
-        if (!MenuDisplay_CanSwapCategoryEntries(p, source, *selection, 2))
+        if (!MenuDisplay_CanSwapCategoryEntries(p, p->actionCursor, p->actionSelection, 2))
             Sound_PlaySong(0x192);
         else {
             Sound_PlaySong(0x38a);
-            if (Inventory_GetEquipmentId(*selection) != 0xff)
-                SceneHud_InitEquipmentTransfer(p, 0, *selection, *cursor);
-            if (Inventory_GetEquipmentId(*cursor) != 0xff)
-                SceneHud_InitEquipmentTransfer(p, 1, *cursor, *selection);
-            p->categoryWidgets[*selection + 10].flags |= 1;
-            p->categoryWidgets[*cursor + 10].flags |= 1;
+            if (Inventory_GetEquipmentId(p->actionSelection) != 0xff)
+                SceneHud_InitEquipmentTransfer(p, 0, p->actionSelection, p->actionCursor);
+            if (Inventory_GetEquipmentId(p->actionCursor) != 0xff)
+                SceneHud_InitEquipmentTransfer(p, 1, p->actionCursor, p->actionSelection);
+            p->categoryWidgets[p->actionSelection + 10].flags |= 1;
+            p->categoryWidgets[p->actionCursor + 10].flags |= 1;
             MenuDisplay_BeginActionTransfer(p, 2);
             Hud_SetInteractionCallback(p, Hud_UpdateInventorySwapAnimation, 1);
         }
     } else if (gPadState[1] & 2) {
         Hud_SetInteractionCallback(p, sub_08173D2C, 1);
         p->categoryWidgets[6].flags |= 1;
-        Hud_RestoreGridSelection(q);
-        Hud_SetGridPosition(q, p->actionInput[1], p->actionInput[2]);
-        PauseInventory_GetItemCursorPosition(&p->categoryWidgets[5].position, q);
+        Hud_RestoreGridSelection(p->actionInput);
+        Hud_SetGridPosition(p->actionInput, p->actionInput[1], p->actionInput[2]);
+        PauseInventory_GetItemCursorPosition(&p->categoryWidgets[5].position, p->actionInput);
         Sound_PlaySong(0xde);
     }
 }

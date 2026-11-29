@@ -20,52 +20,38 @@ void Player_UpdateFacingSide(struct Player *player)
     }
 }
 
-s32 Player_SetAnimation(void *player, u32 index, u32 rate, u32 mode)
+s32 Player_SetAnimation(struct Player *player, u32 index, u32 rate, u32 mode)
 {
-    struct Player *actor;
     struct AnimSprite *anim;
-    void *data;
     u32 flags = 4;
-    actor = player;
-    if (actor->animationIndex == index)
+    if (player->animationIndex == index)
         flags = 5;
-    actor->animationIndex = index;
-    anim = &actor->animation;
-    data = actor->animationData;
-    {
-        u32 sum = index;
-        sum += actor->heading;
-        Anim_SetKeyframes(&actor->animation, data, (u16)sum, (u16)mode, flags);
-    }
-    if (actor->side)
+    player->animationIndex = index;
+    anim = &player->animation;
+    Anim_SetKeyframes(&player->animation, player->animationData,
+                      (u16)(player->animationIndex + player->heading), (u16)mode, flags);
+    if (player->side)
         anim->flags |= 4;
     else
-        (&actor->animation)->flags &= ~4;
-    Anim_SetFrameDurationScale(&actor->animation, (u16)rate);
-    return Anim_Step(&actor->animation, actor->animationData);
+        anim->flags &= ~4;
+    Anim_SetFrameDurationScale(&player->animation, (u16)rate);
+    return Anim_Step(&player->animation, player->animationData);
 }
 
 s32 PlayerAnimation_SelectSecondaryKeyframes(struct Player *player, s32 index, s32 rate)
 {
     struct AnimSprite *anim;
-    void *data;
     u32 flags = 0;
-    if (player->animationIndex == index) {
+    if (player->animationIndex == index)
         flags = 1;
-    }
     player->animationIndex = index;
     anim = &player->secondaryAnimation;
-    data = player->animationData;
-    {
-        s32 selected = index;
-        selected = selected + player->heading;
-        Anim_SetKeyframes(anim, data, (u16)selected, 1, flags);
-    }
-    if (player->side) {
-        (&player->secondaryAnimation)->flags |= 4;
-    } else {
+    Anim_SetKeyframes(&player->secondaryAnimation, player->animationData,
+                      (u16)(player->animationIndex + player->heading), 1, flags);
+    if (player->side)
+        anim->flags |= 4;
+    else
         anim->flags &= ~4;
-    }
     Anim_SetFrameDurationScale(&player->secondaryAnimation, (u16)rate);
     return Anim_Step(&player->secondaryAnimation, player->animationData);
 }
@@ -125,24 +111,18 @@ void Player_SetPendingCallback(struct Player *player, void (*callback)(struct Pl
 
 void Player_RunPendingCallback(struct Player *player)
 {
-    void (**callback)(struct Player *) = &player->pendingCallback;
-    if (*callback) {
-        (*callback)(player);
-        *callback = 0;
+    if (player->pendingCallback) {
+        player->pendingCallback(player);
+        player->pendingCallback = NULL;
     }
-}
-
-static inline struct GameState *EventCounterBase(u32 slot, struct GameState *state)
-{
-    return (void *)((slot * sizeof(state->counters628[0])) + (u32)state);
 }
 
 void Player_ResetStatus(struct Player *player)
 {
     player->statusFlags = 1;
-    if (*(s32 *)(u32)&EventCounterBase(player->timedEventSlot, gGameState)->counters628[0] < 0)
-        *(s32 *)(u32)&EventCounterBase(player->timedEventSlot, gGameState)->counters628[0] = 0;
-    if (*(s32 *)(u32)&EventCounterBase(player->timedEventSlot, gGameState)->counters628[0] == 0 &&
+    if (*(gGameState->counters628 + player->timedEventSlot) < 0)
+        *(gGameState->counters628 + player->timedEventSlot) = 0;
+    if (*(gGameState->counters628 + player->timedEventSlot) == 0 &&
         AreaEffect_TestPlayerCoverage((u8 *)player))
         Player_SetStatusBits(&player->statusFlags, 0x10);
     if (player && Player_ReadStatusBits(&player->statBonusFlags, 0x2000))
@@ -186,8 +166,7 @@ s32 ActorDirection_ComputeRelativeCardinal(struct ContactCollider *source,
 {
     s32 angle;
     if (source->flags & 0x100) {
-        u32 t = source->direction;
-        angle = t + 0xe0;
+        angle = source->direction + 0xe0;
         return ImpactDirection(angle);
     } else {
         s32 x = source->x - target->x;
@@ -227,7 +206,6 @@ void Player_ApplyContactResponse(struct Player *player, struct ContactCollider *
         return;
     }
     if (flagBits(&player->statusFlags, 0x8000)) {
-        s32 direction;
         if (source->flags & 0x100) {
             player->contactDirection = ((source->direction + 0x70) >> 5) & 7;
         } else {
@@ -236,7 +214,7 @@ void Player_ApplyContactResponse(struct Player *player, struct ContactCollider *
             if (deltaX == 0 && deltaZ == 0) {
                 player->contactDirection = player->facing;
             } else {
-                direction = (((u16)Math_Atan2(deltaX, deltaZ) + 0x70) >> 5) & 7;
+                s32 direction = (((u16)Math_Atan2(deltaX, deltaZ) + 0x70) >> 5) & 7;
                 player->contactDirection = (direction + 4) & 7;
             }
         }
@@ -252,10 +230,11 @@ void Player_ApplyContactResponse(struct Player *player, struct ContactCollider *
 s32 Player_IsActionBlocked(struct Player *player)
 {
     s32 phase;
-    if (((struct GameState *)(player->timedEventSlot * sizeof(s32) + (u32)gGameState))
-                ->counters628[0] > 0 ||
-        (player != 0 && Player_ReadStatusBits(&player->statBonusFlags, 0x4000) != 0) ||
-        ((phase = SunClock_GetPhase()), (u32)(phase - 4) <= 1 || phase == 0))
+    if (*(gGameState->counters628 + player->timedEventSlot) > 0 ||
+        (player != 0 && Player_ReadStatusBits(&player->statBonusFlags, 0x4000) != 0))
+        return 1;
+    phase = SunClock_GetPhase();
+    if (phase == 4 || phase == 5 || phase == 0)
         return 1;
     return 0;
 }
@@ -281,7 +260,7 @@ void Player_CallEventScript(struct Player *player, u32 value)
 
 void Player_AddEventFlags(struct Player *player, u32 bits)
 {
-    player->eventFlags = bits | player->eventFlags;
+    player->eventFlags |= bits;
 }
 
 u16 Player_GetEventFlags(struct Player *player, u16 mask)
@@ -301,8 +280,7 @@ void Player_CallCompletionScript(struct Player *player)
 s32 Player_GetSelectedSlotActionScale(void)
 {
     s32 scale;
-    s32 selectedAction =
-        ((struct GameState *)((u32)gGameState + gGameState->selected * sizeof(s16)))->slots88[0];
+    s32 selectedAction = *(gGameState->slots88 + gGameState->selected);
     scale = 4;
     if (selectedAction > 8) {
         scale = 0xc;
@@ -325,7 +303,7 @@ static inline u32 ResponseActor_GetHalfFlag(struct Player *actor)
 s32 ActorResponse_Apply(struct Player *actor, s32 value)
 {
     if (actor && Player_ReadStatusBits(&actor->actionFlags, 0x1000)) {
-        if ((actor->actionFlags & 0x800))
+        if (actor->actionFlags & 0x800)
             return value;
     }
     if (ResponseActor_GetHalfFlag(actor))
@@ -403,15 +381,11 @@ void Player_RecalculateDerivedStats(struct Player *player)
 s32 Player_GetMaxLife(struct Player *player)
 {
     s32 lifeStat;
-    /* Keep the stat-state base used by the original signed bonus loads. */
     if (gEngineFlags & 0x1000)
         return gGameState->lifeMax;
     {
-        u8 *statState = player->actionFlagState;
-        lifeStat =
-            *(s16 *)(statState + ((u32) & ((struct Player *)0)->menuSnapshotValues[0] - (u32) &
-                                  ((struct Player *)0)->actionFlagState)) +
-            player->derivedStats[0];
+        struct EquipmentFlagState *equipment = &player->equipmentState;
+        lifeStat = (s16)equipment->bonus[0] + player->derivedStats[0];
     }
     if (lifeStat > 0x78)
         lifeStat = 0x78;
@@ -420,14 +394,11 @@ s32 Player_GetMaxLife(struct Player *player)
 
 s32 Player_GetMaxEnergy(struct Player *player)
 {
-    u8 *statState = player->actionFlagState;
+    struct EquipmentFlagState *equipment = &player->equipmentState;
     s32 energyStat;
-    /* Keep the stat-state base used by the original signed bonus loads. */
     if (gEngineFlags & 0x1000)
         return 0xc;
-    energyStat = *(s16 *)(statState + ((u32) & ((struct Player *)0)->menuSnapshotValues[1] - (u32) &
-                                       ((struct Player *)0)->actionFlagState)) +
-                 player->derivedStats[1];
+    energyStat = (s16)equipment->bonus[1] + player->derivedStats[1];
     if (energyStat > 0x78)
         energyStat = 0x78;
     return energyStat * 5 + 100;
@@ -501,18 +472,18 @@ void Player_RefreshBodyCollision(struct Player *player)
         if (level > 99)
             level = 99;
         defense = PLAYER_BODY_DEFENSE;
-        flags = player->bodyCollisionFlags | 2;
+        flags = player->equipmentState.collisionFlags | 2;
         category = 1;
     } else if (player->actionMode == 0) {
         defense = PLAYER_BODY_DEFENSE;
-        flags = player->bodyCollisionFlags | 1;
+        flags = player->equipmentState.collisionFlags | 1;
         category = 2;
     } else {
         defense = PLAYER_BODY_DEFENSE;
-        flags = player->bodyCollisionFlags | 2;
+        flags = player->equipmentState.collisionFlags | 2;
         category = 1;
     }
-    if ((player && IsSpecialScene(player)) || player->bodyCollisionFlags == 0x40)
+    if ((player && IsSpecialScene(player)) || player->equipmentState.collisionFlags == 0x40)
         flags = 0x40;
     if (defense > 99)
         defense = 99;
@@ -543,7 +514,7 @@ void SceneActor_SpawnModeParticles(struct Player *player)
 {
     struct SceneExtent extent;
     struct SceneVec position;
-    if ((u8)(player->actionMode - 3) <= 1) {
+    if (player->actionMode == 3 || player->actionMode == 4) {
         position = player->colliderPosition;
         extent.x = 32;
         extent.y = 32;
@@ -574,8 +545,7 @@ void Player_UpdateTimedEffect(struct Player *player)
     }
 }
 
-void HiddenEffect_StartAtPosition(struct Player *player, union PlayerEffectPosition *position,
-                                  s32 alternate)
+void HiddenEffect_StartAtPosition(struct Player *player, struct SceneVec *position, s32 alternate)
 {
     struct PlayerEffectSprite *sprite = &player->visualEffects748[0].sprite;
     if (alternate)
@@ -584,7 +554,7 @@ void HiddenEffect_StartAtPosition(struct Player *player, union PlayerEffectPosit
         player->visualEffects748[0].baseFrame = 4;
     SpriteDrawable_SelectTileFrame(sprite, player->timedEffectGraphics,
                                    player->visualEffects748[0].baseFrame);
-    sprite->position = *position;
+    sprite->position.coordinates = *position;
     sprite->flags &= ~1;
     player->visualEffects748[0].active = 1;
     player->visualEffects748[0].ticks = 0;
@@ -741,7 +711,6 @@ void Player_UpdateDirectionalEffectPair(struct Player *player)
     AddEffectOffset(&player->visualEffects778[0].position.coordinates, &projected, &offsets[0]);
     AddEffectOffset(&player->visualEffects7A0[0].sprite.position.coordinates, &projected,
                     &offsets[1]);
-    return;
 }
 
 void Player_InitDirectionalEffectPair(struct Player *player)

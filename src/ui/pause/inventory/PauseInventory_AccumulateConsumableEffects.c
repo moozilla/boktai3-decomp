@@ -7,8 +7,7 @@ void PauseInventory_AccumulateConsumableEffects(u32 a, u16 *t)
     s32 i;
     if (Inventory_GetConsumableId(a) != -1) {
         e = GameState_GetConsumableDescriptor(Inventory_GetConsumableId(a));
-        i = 0;
-        do {
+        for (i = 0; i < 2; i++) {
             u32 k, v;
             if (i == 0) {
                 k = e[1];
@@ -32,7 +31,6 @@ void PauseInventory_AccumulateConsumableEffects(u32 a, u16 *t)
                     t[0] += v;
                     break;
             }
-            i++;
-        } while (i <= 1);
+        }
     }
 }

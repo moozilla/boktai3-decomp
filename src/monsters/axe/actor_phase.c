@@ -34,32 +34,29 @@ void SceneActorControl_ResetRotation(struct ChaseActor *);
 void ActorPhase_UpdateAcceleratingTrail(struct ChaseActor *actor, s32 frame)
 {
     struct Axe *axe = actor->base.context;
+    s32 angle;
+    s32 next;
     if (SceneActorReaction_TakePrepared(actor)) {
         axe->auxiliarySprite.flags |= 2;
         axe->flagsCAB = 0;
         axe->trailHeading = 0;
         axe->trailPosition = axe->auxiliarySprite.position;
-        {
-            u32 angle = axe->trailStartAngle;
-            axe->trailAngle = angle;
-        }
+        axe->trailAngle = axe->trailStartAngle;
         axe->trailSpinRate = 4;
         ActorShadow_Disable(axe->auxiliaryShadow);
         axe->auxiliarySprite.flags = 1;
     }
-    {
-        s32 angle = axe->trailAngle;
-        s32 next = angle - axe->trailSpinRate;
-        axe->trailAngle = next;
-        if (angle < next)
-            Sound_PlaySong(0x169);
-    }
-    if ((1 & frame) && axe->trailSpinRate <= 19)
+    angle = axe->trailAngle;
+    next = angle - axe->trailSpinRate;
+    axe->trailAngle = next;
+    if (angle < next)
+        Sound_PlaySong(0x169);
+    if (1 & frame && axe->trailSpinRate <= 19)
         axe->trailSpinRate++;
     ActorPhase_EmitTrailSprite(actor, &axe->trailPosition, axe->trailAngle);
     Axe_UpdateTrailColliders(actor);
     Axe_UpdateAttackColliderPositions(actor);
-    if ((axe->auxiliarySprite.flags & 1) && frame > 30) {
+    if (axe->auxiliarySprite.flags & 1 && frame > 30) {
         Axe_ReleaseAuxiliarySprite(actor);
         SceneActorTerrain_InstallControl(actor, SceneActorControl_ResetRotation, 0x34);
     }
@@ -81,9 +78,8 @@ void ActorPhase_UpdateReverseFlicker(struct ChaseActor *actor, s32 frame)
     }
     if (ActorPhase_UpdateReverseFlickerTimer(&flags, frame, 10, 30)) {
         SceneActorTerrain_InstallControl(actor, ActorPhase_UpdateReverseFlickerExit, 0x30);
-        goto visible;
+        Axe_SetAuxiliarySpriteParameters(actor, axe->blackPalette, 0x13c);
     } else if (flags & 1) {
-    visible:
         Axe_SetAuxiliarySpriteParameters(actor, axe->blackPalette, 0x13c);
     } else {
         Axe_SetAuxiliarySpriteParameters(actor, axe->originalEffectPalette, 0x13f);
@@ -142,12 +138,12 @@ void ActorPhase_WaitBeforeRelocation(struct ChaseActor *actor, s32 frame)
     if (SceneActorReaction_TakePrepared(actor)) {
         ActorPhase_GetDrawable(actor)->flags &= ~2;
         {
-            struct ContactCollider *collision = &actor->base.colliderB;
-            collision->flags |= 4;
+            struct ContactCollider *collision;
+            (&actor->base.colliderB)->flags |= 4;
         }
         {
-            struct ContactCollider *collision = &actor->base.colliderA;
-            collision->flags |= 4;
+            struct ContactCollider *collision;
+            (&actor->base.colliderA)->flags |= 4;
         }
     }
     ActorPhase_GetDrawable(actor)->flags |= 1;

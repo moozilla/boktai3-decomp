@@ -21,25 +21,23 @@ u32 InteractionPrompt_ConsumeEntered(struct DirectionalController *p)
     return r;
 }
 
-s32 InteractionPrompt_InitSlot(struct DirectionalManager *manager,
-                                   struct DirectionalController *p, s32 index)
+s32 InteractionPrompt_InitSlot(struct DirectionalManager *manager, struct DirectionalController *p,
+                               s32 index)
 {
     void *animation = &p->graphics;
-    s32 r;
-    if (AnimData_Load(animation, 0xA850) != 0) {
-        struct DisplaySequenceSprite *q = &p->drawable;
-        Sprite_Init(q, animation, 1);
-        q->frame = 1;
-        p->drawable.priority = 2;
-        r = 0;
-    } else
-        r = -1;
-    return r;
+    struct DisplaySequenceSprite *sprite;
+    if (AnimData_Load(animation, 0xA850) == 0)
+        return -1;
+    sprite = &p->drawable;
+    Sprite_Init(sprite, animation, 1);
+    sprite->frame = 1;
+    p->drawable.priority = 2;
+    return 0;
 }
 
 /* Finds the enabled controller with the given script id; optionally returns its slot index. */
-struct DirectionalController *
-InteractionPrompt_FindByScriptId(struct DirectionalManager *manager, s32 id, s32 *index)
+struct DirectionalController *InteractionPrompt_FindByScriptId(struct DirectionalManager *manager,
+                                                               s32 id, s32 *index)
 {
     struct DirectionalController *e;
     s32 i;
@@ -66,7 +64,7 @@ u32 InteractionPrompt_SetMarkerFadeLevel(struct DirectionalController *p, u32 le
 
 /* Places the controller and its marker around the given point. */
 u32 InteractionPrompt_SetPosition(struct DirectionalManager *manager,
-                                      struct DirectionalController *p, const struct SceneVec *in)
+                                  struct DirectionalController *p, const struct SceneVec *in)
 {
     struct DisplaySequenceSprite *q = &p->drawable;
     p->position.x = in->x;
@@ -163,15 +161,11 @@ static inline u8 facingAllowed(u32 facing, s32 a, s32 b, s32 c)
 }
 
 s32 InteractionPrompt_CheckApproach(struct DirectionalManager *manager,
-                                        struct DirectionalController *p)
+                                    struct DirectionalController *p)
 {
     InteractionPrompt_ConsumeEntered(p);
     if (manager->actor) {
-        if (PlayerSlot_ReadStatus(0, 6))
-            goto done;
-        if (!(gPlayerSlotStatus[0] & 1))
-            goto done;
-        {
+        if (!PlayerSlot_ReadStatus(0, 6) && (gPlayerSlotStatus[0] & 1)) {
             s32 dx = p->position.x - manager->position.x, dz = p->position.z - manager->position.z;
             u32 distance = dx * dx + dz * dz;
             u32 direction = (((u16)Math_Atan2(dx, dz) + 112) >> 5) & 7;
@@ -187,27 +181,21 @@ s32 InteractionPrompt_CheckApproach(struct DirectionalManager *manager,
                     c = 0;
                 }
                 if (a == direction || b == direction || c == direction) {
-                    u32 facing = manager->actor->facing;
-                    if (facingAllowed(facing, a, b, c))
+                    if (facingAllowed(manager->actor->facing, a, b, c))
                         InteractionPrompt_SetState(p, 1);
                 }
             }
         }
     }
-done:
     return 0;
 }
 
 s32 InteractionPrompt_CheckInput(struct DirectionalManager *manager,
-                                     struct DirectionalController *p, s32 index)
+                                 struct DirectionalController *p, s32 index)
 {
     InteractionPrompt_ConsumeEntered(p);
     if (manager->actor) {
-        if (PlayerSlot_ReadStatus(0, 6))
-            goto failed;
-        if (!(gPlayerSlotStatus[0] & 1))
-            goto failed;
-        {
+        if (!PlayerSlot_ReadStatus(0, 6) && (gPlayerSlotStatus[0] & 1)) {
             s32 dx = p->position.x - manager->position.x, dz = p->position.z - manager->position.z;
             u32 distance = dx * dx + dz * dz;
             u32 direction = (((u16)Math_Atan2(dx, dz) + 112) >> 5) & 7;
@@ -223,36 +211,29 @@ s32 InteractionPrompt_CheckInput(struct DirectionalManager *manager,
                     c = 0;
                 }
                 if (a == direction || b == direction || c == direction) {
-                    u32 facing = manager->actor->facing;
-                    if (facingAllowed(facing, a, b, c)) {
+                    if (facingAllowed(manager->actor->facing, a, b, c)) {
                         if ((gPadState[1] & 1) && Actor_CanInteractWithController(manager, p)) {
                             p->level = 5;
                             InteractionPrompt_SetMarkerFadeLevel(p, 0);
                             InteractionPrompt_SetState(p, 2);
                             InteractionPrompt_SelectTarget(manager, index);
                         }
-                        goto done;
+                        return 0;
                     }
                 }
             }
         }
     }
-failed:
     InteractionPrompt_SetState(p, 0);
-done:
     return 0;
 }
 
 s32 InteractionPrompt_CheckRemaining(struct DirectionalManager *manager,
-                                         struct DirectionalController *p)
+                                     struct DirectionalController *p)
 {
     InteractionPrompt_ConsumeEntered(p);
     if (manager->actor) {
-        if (PlayerSlot_ReadStatus(0, 6))
-            goto done;
-        if (!(gPlayerSlotStatus[0] & 1))
-            goto done;
-        {
+        if (!PlayerSlot_ReadStatus(0, 6) && (gPlayerSlotStatus[0] & 1)) {
             s32 dx = p->position.x - manager->position.x, dz = p->position.z - manager->position.z;
             u32 distance = dx * dx + dz * dz;
             u32 direction = (((u16)Math_Atan2(dx, dz) + 112) >> 5) & 7;
@@ -268,14 +249,12 @@ s32 InteractionPrompt_CheckRemaining(struct DirectionalManager *manager,
                     c = 0;
                 }
                 if (a == direction || b == direction || c == direction) {
-                    u32 facing = manager->actor->facing;
-                    if (facingAllowed(facing, a, b, c))
+                    if (facingAllowed(manager->actor->facing, a, b, c))
                         return;
                 }
             }
         }
     }
-done:
     InteractionPrompt_SetState(p, 0);
     return 0;
 }
@@ -343,15 +322,13 @@ s32 InteractionPrompt_InitManager(struct DirectionalManager *manager, void *unus
     manager->pending = -1;
     manager->enabled = 0;
     manager->slots = Heap_Alloc(manager->count * sizeof(struct DirectionalController));
-    if (!manager->slots) {
-    fail:
+    if (!manager->slots)
         return -1;
-    }
     Memory_Clear(manager->slots, manager->count * sizeof(struct DirectionalController));
     p = manager->slots;
     for (i = 0; i < manager->count; i++, p++)
         if (InteractionPrompt_InitSlot(manager, p, i) < 0)
-            goto fail;
+            return -1;
     manager->actor = gPlayers[0];
     if (manager->actor)
         manager->position = manager->actor->position;
@@ -388,9 +365,8 @@ s32 InteractionPrompt_ScriptCreate(void)
     struct DirectionalController *p;
     s32 i;
     s32 id;
-    if (!manager) {
-        goto fail;
-    }
+    if (!manager)
+        return -1;
     id = Script_GetKeywordValue('n', 0);
     p = manager->slots;
     for (i = 0; i < manager->count; i++, p++) {
@@ -403,10 +379,8 @@ s32 InteractionPrompt_ScriptCreate(void)
             findRegion = Script_GetKeywordValue('m', 0);
             p->startScript = Script_GetKeywordValue('b', 0);
             p->endScript = Script_GetKeywordValue('e', 0);
-            {
-                s32 distance = Script_GetKeywordValue('D', 230);
-                p->distance = distance * distance;
-            }
+            p->distance = Script_GetKeywordValue('D', 230);
+            p->distance *= p->distance;
             if (Script_SeekToKeyword('a')) {
                 s32 argument;
                 for (argument = 0; argument < 4; argument++) {
@@ -451,11 +425,9 @@ s32 InteractionPrompt_ScriptCreate(void)
         }
     }
 
-    if (i != manager->count) {
-        return 0;
-    }
-fail:
-    return -1;
+    if (i == manager->count)
+        return -1;
+    return 0;
 }
 
 s32 InteractionPrompt_ScriptRelease(void)
@@ -474,12 +446,10 @@ s32 InteractionPrompt_ScriptMove(void)
     struct DirectionalManager *manager = gDirectionalManager;
     struct DirectionalController *p;
     if (!manager)
-        goto fail;
-    p = InteractionPrompt_FindByScriptId(manager, Script_GetKeywordValue('n', 0), 0);
-    if (!p) {
-    fail:
         return -1;
-    }
+    p = InteractionPrompt_FindByScriptId(manager, Script_GetKeywordValue('n', 0), 0);
+    if (!p)
+        return -1;
     if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();

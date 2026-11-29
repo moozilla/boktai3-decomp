@@ -1,5 +1,4 @@
-#define GameState_GetActionDescriptionIndex SolarFruit_GetInventorySlot
-#define SceneHud_ClearWidgetFlags           PauseMenu_ClearSpriteFlags
+#define SceneHud_ClearWidgetFlags PauseMenu_ClearSpriteFlags
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 #include "ui/town/shop_panel.h"
@@ -13,10 +12,14 @@ void SceneHud_ShowSelectionDescription(struct SceneHudState *p)
     s32 text;
     if (p->actionCursor <= 7) {
         entry = SolarFruit_GetInventorySlot(p->actionCursor);
-        if (entry == -1)
-            goto empty;
+        if (entry == -1) {
+            p->actionAnimation.flags |= 1;
+            MessageWindow_Clear();
+            ScrollingDialogue_ClearScript();
+            return;
+        }
         PauseMenu_ClearSpriteFlags(p, 0x3B, 1);
-        Anim_LoadKeyframe(&p->actionAnimation, p->motionResource, 0x18A, 1);
+        Anim_LoadKeyframe(&p->actionAnimation, &p->motionResource, 0x18A, 1);
         MessageWindow_SetDisplayMode(1);
         MessageWindow_SetMessageTable(p->actionDescriptionScript);
         MessageWindow_SetBounds(2, 16, 28, 2);
@@ -29,13 +32,12 @@ void SceneHud_ShowSelectionDescription(struct SceneHudState *p)
     } else if (p->actionCursor <= 0x13) {
         entry = GameState_GetUnlockEntry(p->actionCursor - 8);
         if (!entry) {
-        empty:
             p->actionAnimation.flags |= 1;
             MessageWindow_Clear();
             ScrollingDialogue_ClearScript();
         } else {
             PauseMenu_ClearSpriteFlags(p, 0x3B, 1);
-            Anim_LoadKeyframe(&p->actionAnimation, p->motionResource, 0x18A, 1);
+            Anim_LoadKeyframe(&p->actionAnimation, &p->motionResource, 0x18A, 1);
             MessageWindow_SetDisplayMode(1);
             MessageWindow_SetMessageTable(p->unlockTextScript);
             MessageWindow_SetBounds(2, 16, 28, 2);

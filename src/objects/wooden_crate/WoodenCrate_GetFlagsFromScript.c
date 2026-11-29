@@ -1,15 +1,16 @@
 #include "global.h"
+#include "objects/wooden_crate/wooden_crate.h"
 
 s32 Script_GetKeywordValue(s32, s32);
-u8 *WoodenCrate_FindByName(u32);
+struct WoodenCrate *WoodenCrate_FindByName(u32);
 
 s32 WoodenCrate_GetFlagsFromScript(void)
 {
-    u32 name = Script_GetKeywordValue(0x6e, 0);
+    u32 name = Script_GetKeywordValue('n', 0);
     if (name != 0) {
-        u8 *p = WoodenCrate_FindByName(name);
-        if (p != 0)
-            return *(u16 *)(p + 0xc8);
+        struct WoodenCrate *crate = WoodenCrate_FindByName(name);
+        if (crate != 0)
+            return crate->crateFlags;
     }
     return -1;
 }

@@ -11,6 +11,7 @@ void Vanargand_InitPartCollider(struct VanargandDamagePart *part)
 {
     struct PackedContactVector size, offset;
     struct ContactCollider *collider = &part->collider;
+    u32 flags;
     size.x = 128;
     size.y = 256;
     size.z = 128;
@@ -21,9 +22,7 @@ void Vanargand_InitPartCollider(struct VanargandDamagePart *part)
     Collider_SetPosition(collider, &part->sprite.position, 0);
     Collider_SetCallback(collider, Vanargand_OnPartContact, part);
     Collider_SetBodyProperties(collider, 100, 2, 1);
-    {
-        u32 flags = 32;
-        part->collider.direction = flags;
-    }
+    flags = 32;
+    part->collider.direction = flags;
     Collider_Refresh(collider);
 }

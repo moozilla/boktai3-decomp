@@ -1,7 +1,5 @@
-#define SceneHud_BeginControlPhase       Hud_SetUpdateCallback
-#define SceneHud_SetPulseHighlight       Hud_DrawHealthMeter
-#define PauseMenu_ToggleAuxiliaryOption WirelessGame_ToggleItemMode
 #include "global.h"
+#include "gba/io_reg.h"
 #include "ui/pause/scene_hud_display.h"
 void SceneHud_CyclePrimarySecondaryOptions(struct SceneHudState *);
 void Hud_DrawHealthMeter(struct SceneHudState *, u32, u32, u32, u32);
@@ -19,13 +17,14 @@ void SceneHud_UpdateOptionControls(struct SceneHudState *p)
             Hud_DrawHealthRatio(p, 0, 3, 1);
         if (++p->pulseFrame > 127)
             p->pulseFrame = 0;
-        if (gPadState[1] & 8)
+        if (gPadState[1] & START_BUTTON)
             Hud_SetUpdateCallback(p, SelectionPanel_RefreshPrimaryIfReady);
-        else if (gPadState[1] & 4) {
-            if (p->auxiliaryToggle = WirelessGame_ToggleItemMode())
-                Anim_LoadKeyframe(&p->controlAnimation, p->controlAnimationResource, 0x1B, 1);
+        else if (gPadState[1] & SELECT_BUTTON) {
+            p->auxiliaryToggle = WirelessGame_ToggleItemMode();
+            if (p->auxiliaryToggle)
+                Anim_LoadKeyframe(&p->controlAnimation, &p->controlAnimationResource, 0x1B, 1);
             else
-                Anim_LoadKeyframe(&p->controlAnimation, p->controlAnimationResource, 0x1C, 1);
+                Anim_LoadKeyframe(&p->controlAnimation, &p->controlAnimationResource, 0x1C, 1);
         }
     }
 }

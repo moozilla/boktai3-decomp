@@ -9,9 +9,8 @@ struct SceneVec *Player_GetEffectivePosition(u32);
 void Sound_PlaySong(u32);
 static inline void SetAnimation(struct PairedSceneHalf *p, void *data, u32 id, u32 options)
 {
-    struct DisplaySequenceState *seq = &p->graphics.sequence;
-    Anim_SetSequence(seq, data, id, (u8)p->mode, options);
-    PlayerCue_StepSequence(&p->sprite, seq);
+    Anim_SetSequence(&p->graphics.sequence, data, id, (u8)p->mode, options);
+    PlayerCue_StepSequence(&p->sprite, &p->graphics.sequence);
 }
 static inline void SetVector(struct SceneVec *p, s32 x, s32 y, s32 z)
 {
@@ -72,99 +71,82 @@ static inline void SetState(struct PairedSceneHalf *p, u32 state)
     p->actionCounters[1] = 0;
 }
 void VanargandCombat_UpdateGuardedApproach(struct VanargandAttackPair *boss,
-                                       struct PairedSceneHalf *part)
+                                           struct PairedSceneHalf *part)
 {
-    struct VanargandAttackPair *owner = boss;
-    struct PairedSceneHalf *p = part;
     struct SceneVec target;
     struct SceneVec delta;
     u8 *enter;
     u32 mask = 0x28;
-    p->actionFlags |= mask;
-    if (p->entered) {
-        p->entered = 0;
-        SetAnimation(p, (void *)owner->effectResource, 11, 0);
-        PairedSceneHalf_BeginActionPhase(p, 0);
+    u8 *e;
+    part->actionFlags |= mask;
+    if (part->entered) {
+        part->entered = 0;
+        SetAnimation(part, (void *)boss->effectResource, 11, 0);
+        PairedSceneHalf_BeginActionPhase(part, 0);
         Sound_PlaySong(0x58a);
     }
-    {
-        switch (p->actionCounters[0]) {
-            case 0: {
-                u32 entered;
-                {
-                    u8 *address = &p->actionEntered;
-                    entered = *address;
-                    enter = address;
-                }
-                if (entered) {
-                    u32 zero = 0;
-                    *enter = zero;
-                    SetVector(&target, -1024, zero, -1024);
-                    {
-                        struct SceneVec *origin = (void *)&p->offset;
-                        AddOffset(&target, origin, &target);
-                        MotionTrack_Initialize(&p->motion, origin, &target, 0, 4);
-                    }
-                }
-                MotionTrack_Update(&p->motion);
-                if (MotionEnded(p)) {
-                    SetState(p, 1);
-                    *enter = 1;
-                }
-                break;
+    switch (part->actionCounters[0]) {
+        case 0: {
+            u32 entered;
+            entered = part->actionEntered;
+            enter = &part->actionEntered;
+            if (entered) {
+                u32 zero = 0;
+                *enter = 0;
+                SetVector(&target, -1024, zero, -1024);
+                AddOffset(&target, (void *)&part->offset, &target);
+                MotionTrack_Initialize(&part->motion, &part->offset, &target, 0, 4);
             }
-
-            case 1: {
-                u32 entered;
-                {
-                    u8 *address = &p->actionEntered;
-                    entered = *address;
-                    enter = address;
-                }
-                if (entered) {
-                    u32 zero = 0;
-                    *enter = zero;
-                    Difference(&delta, Player_GetEffectivePosition(zero),
-                               (struct SceneVec *)p->origin);
-                    MotionTrack_Initialize(&p->motion, &p->offset, &delta, 0, 4);
-                }
-                MotionTrack_Update(&p->motion);
-                if (PlayerNear(p)) {
-                    RequestBehavior(p, 18);
-                } else if (MotionEnded(p)) {
-                    SetState(p, 2);
-                    *enter = 1;
-                }
-                break;
+            MotionTrack_Update(&part->motion);
+            if (MotionEnded(part)) {
+                SetState(part, 1);
+                *enter = 1;
             }
-
-            case 2: {
-                u32 entered;
-                {
-                    u8 *address = &p->actionEntered;
-                    entered = *address;
-                    enter = address;
-                }
-                if (entered) {
-                    u32 zero = 0;
-                    *enter = zero;
-                    SetAnimation(p, (void *)owner->effectResource, 12, zero);
-                    Sound_PlaySong(0x58a);
-                }
-                if ((++p->actionCounters[1]) > 120) {
-                    SetAnimation(p, (void *)owner->effectResource, 9, 0);
-                    SetState(p, 3);
-                    {
-                        u8 *e = enter;
-                        *e = 1;
-                    }
-                }
-                break;
-            }
-
-            case 3:
-                p->finished = 1;
-                break;
+            break;
         }
+
+        case 1: {
+            u32 entered;
+            entered = part->actionEntered;
+            enter = &part->actionEntered;
+            if (entered) {
+                u32 zero = 0;
+                *enter = 0;
+                Difference(&delta, Player_GetEffectivePosition(zero),
+                           (struct SceneVec *)part->origin);
+                MotionTrack_Initialize(&part->motion, &part->offset, &delta, 0, 4);
+            }
+            MotionTrack_Update(&part->motion);
+            if (PlayerNear(part)) {
+                RequestBehavior(part, 18);
+            } else if (MotionEnded(part)) {
+                SetState(part, 2);
+                *enter = 1;
+            }
+            break;
+        }
+
+        case 2: {
+            u32 entered;
+            entered = part->actionEntered;
+            enter = &part->actionEntered;
+            if (entered) {
+                u32 zero = 0;
+                *enter = 0;
+                SetAnimation(part, (void *)boss->effectResource, 12, zero);
+                Sound_PlaySong(0x58a);
+            }
+            if ((++part->actionCounters[1]) > 120) {
+                SetAnimation(part, (void *)boss->effectResource, 9, 0);
+                SetState(part, 3);
+                e = enter;
+                *e = 1;
+            }
+            break;
+        }
+
+        case 3:
+            part->finished = 1;
+            break;
     }
 }

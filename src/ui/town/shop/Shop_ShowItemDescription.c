@@ -7,25 +7,17 @@ void Shop_ShowItemDescription(struct ShopPanel *panel)
         item = Inventory_GetItemId(panel->selection);
         frame = PauseDisplay_GetItemConditionFrame(panel->selection);
     } else if (panel->selection <= 23) {
-        {
-            s32 offset = panel->page * 8;
-            offset -= 16;
-            {
-                u32 selected = panel->selection;
-                offset += selected;
-            }
-            item = panel->catalog[offset];
-        }
+        item = panel->catalog[panel->selection - 16 + panel->page * 8];
         if (item >= 0) {
             u32 condition = gUnk_08E61280[item].conditionKey;
-            frame = 395;
+            frame = SHOP_BANNER_CONDITIONAL;
             if (!condition)
                 frame--;
         } else
-            frame = 393;
+            frame = SHOP_BANNER_NO_ITEM;
     } else {
         item = -1;
-        frame = 393;
+        frame = SHOP_BANNER_NO_ITEM;
     }
     if (item < 0) {
         panel->display.banner.flags |= 1;
@@ -41,13 +33,13 @@ void Shop_ShowItemDescription(struct ShopPanel *panel)
         MessageWindow_ShowMessage(item);
         text = Script_ParseStringRef(panel->itemText);
         if (gGameState->form == 6 && item == 13) {
-            ScrollingDialogue_SetScript(Text_LookupString(text + 234));
+            ScrollingDialogue_SetScript(Text_LookupString(text + SHOP_ITEM_TEXT_SPECIAL));
         } else {
             s32 context = gGameState->form;
             if (context == 0 || context == 6)
-                text += 55;
+                text += SHOP_ITEM_TEXT_COUNT;
             else
-                text += 110;
+                text += SHOP_ITEM_TEXT_COUNT * 2;
             ScrollingDialogue_SetScript(Text_LookupString(text + item));
         }
     }

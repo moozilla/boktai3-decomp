@@ -60,7 +60,7 @@ static inline void Select(struct RoomActor *actor, u32 selection, u32 variant, u
 }
 
 s32 Mod(s32, s32);
-void CentipedeBody_GetDirectionFrame(u8, u32 *, u32 *);
+void CentipedeBody_GetDirectionFrame(u16, u32 *, u32 *);
 void CentipedeBody_ResetDirectionalAnimations(void *, s32);
 void CentipedeBody_UpdateSegmentMotion(void *, s32);
 void ActorTrail_RemoveAllSegments(void *);
@@ -82,16 +82,15 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     struct ScriptUtilityArguments arguments;
     u16 script;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        u8 *entry = (void *)SceneActorProfiles_GetEntryAddress(actor->base.profileId,
-                                                               actor->base.profileMode, 0);
+        struct SceneActorProfileEntry *entry =
+            SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
         CentipedeBody_GetDirectionFrame(actor->base.body.direction, &variant, &flags);
-        Select((void *)actor, entry[0x44], variant, flags);
+        Select((void *)actor, entry[17].value, variant, flags);
         CentipedeBody_ResetDirectionalAnimations(actor->base.context, 18);
         actor->base.restart = 0;
-        SceneActorPlacement_PlayCategoryEventSound((void *)actor);
+        SceneActorPlacement_PlayCategoryEventSound(actor);
         {
-            struct ContactCollider *c = &actor->base.colliderA;
-            c->flags |= 4;
+            (&actor->base.colliderA)->flags |= 4;
         }
     }
     if (Mod(frame, 10) == 0) {
@@ -123,12 +122,10 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         arguments.values = values;
         Script_Call(script, &arguments);
     }
-    {
-        if (!SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) &&
-            (u32)(actor->base.category - 11) > 2)
-            Bestiary_UnlockEntry(
-                Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
-    }
+    if (!SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) &&
+        (u32)(actor->base.category - 11) > 2)
+        Bestiary_UnlockEntry(
+            Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     actor->base.attachmentTimer = 0;
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorTerrain_EnterState(actor, 1, 0, 2);

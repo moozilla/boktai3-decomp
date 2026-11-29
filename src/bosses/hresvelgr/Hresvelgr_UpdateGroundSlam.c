@@ -15,55 +15,53 @@ static inline void SetVector(struct SceneVec *v, s32 x, s32 y, s32 z)
     v->y = y;
     v->z = z;
 }
-void Hresvelgr_UpdateGroundSlam(struct HresvelgrTravelActor *p)
+void Hresvelgr_UpdateGroundSlam(struct HresvelgrTravelActor *actor)
 {
-    struct BossActionState *action = &p->action;
+    struct BossActionState *action = &actor->action;
     struct SceneVec pos;
-    Hresvelgr_SetFlags(p, 0x600040);
-    if (p->changed) {
-        p->changed = 0;
+    Hresvelgr_SetFlags(actor, 0x600040);
+    if (actor->changed) {
+        actor->changed = 0;
         ActionState_Reset(action);
-        p->facing = p->targetHeading;
-        p->facing4 = SceneFacing_FourWay(p->facing);
-        p->facing8 = SceneFacing_EightWay(p->facing);
+        actor->facing = actor->targetHeading;
+        actor->facing4 = SceneFacing_FourWay(actor->facing);
+        actor->facing8 = SceneFacing_EightWay(actor->facing);
     }
     switch (action->state) {
         case 0:
             if (action->frame == 0) {
-                Hresvelgr_SetAnimation(p, &p->animation, &p->animationData, 0, 1, 0);
-                (action->frame)++;
+                Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 0);
+                action->frame++;
             } else if (action->frame > 0x40)
                 ActionState_SetState(action, 1);
             else
-                (action->frame)++;
+                action->frame++;
             break;
         case 1:
             if (action->frame == 0)
-                Hresvelgr_SetAnimation(p, &p->animation, &p->animationData, 0x13, 2, 4);
+                Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0x13, 2, 4);
             else
-                Hresvelgr_SetFlags(p, 0x800000);
-            if (++(action->frame) > 0x10)
+                Hresvelgr_SetFlags(actor, 0x800000);
+            if (++action->frame > 0x10)
                 ActionState_SetState(action, 2);
             break;
         case 2:
             if (action->frame == 0) {
                 Sound_PlaySong(0x3E2);
-                (action->frame)++;
+                action->frame++;
             }
-            Hresvelgr_SetCosineScaledVelocity(p, 0x10, action->frame << 2);
-            if (p->pulse) {
-                s32 x = p->position.x;
-                s32 z = p->position.z;
-                SetVector(&pos, x, 0x200, z);
-                HresvelgrEffectPool_CreateEntry(&pos, p->side << 6, 10, 4, 0x20);
+            Hresvelgr_SetCosineScaledVelocity(actor, 0x10, action->frame << 2);
+            if (actor->pulse) {
+                SetVector(&pos, actor->position.x, 0x200, actor->position.z);
+                HresvelgrEffectPool_CreateEntry(&pos, actor->side << 6, 10, 4, 0x20);
                 Sound_PlaySong(0x3DA);
                 ActionState_SetState(action, 3);
             } else
-                (action->frame)++;
+                action->frame++;
             break;
         case 3:
-            p->finished = 1;
+            actor->finished = 1;
             break;
     }
-    Callback_InvokeActor(p, p->callback);
+    Callback_InvokeActor(actor, actor->callback);
 }

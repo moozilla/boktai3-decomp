@@ -3,28 +3,21 @@
 
 // confidence=low: re-enters the current state (1..0x1D) through the same request path as
 // Vanargand_ResetState (sub_081AF76C), or clears it; called on paired scene halves by sub_081B5D8C.
-/* Actor state layout shared with Vanargand_ResetState. */
 
 static inline void EnterState(struct PairedSceneHalf *actor, u8 state)
 {
     u32 mask = 0x100;
     u32 blocked = actor->actionFlags & mask;
-    u8 *requested;
-    u8 *ready;
-    u8 current;
     if (blocked)
         return;
-    requested = &actor->requestedState;
-    current = *requested - 0x19;
-    ready = &actor->finished;
-    if (current <= 1) {
-        if (!*ready)
+    if (actor->requestedState >= 0x19 && actor->requestedState <= 0x1a) {
+        if (!actor->finished)
             return;
     }
-    *requested = state;
+    actor->requestedState = state;
     actor->state = state;
     actor->entered = 1;
-    *ready = blocked;
+    actor->finished = blocked;
     actor->stateTimer = blocked;
     actor->actionCounters[0] = blocked;
     actor->actionCounters[1] = blocked;

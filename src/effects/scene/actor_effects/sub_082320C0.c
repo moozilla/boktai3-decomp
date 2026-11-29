@@ -30,7 +30,6 @@ void sub_082320C0(void *context, struct EffectGroup *group)
     s16 *coords;
     s32 x, z, sum, vertical, y, depth;
     struct EffectGroupEffectPart *part;
-    struct EffectGroupEffectPart *state;
     s32 i;
     EffectPartHandler const *table;
     struct ScreenPoint *point;
@@ -48,19 +47,14 @@ void sub_082320C0(void *context, struct EffectGroup *group)
     dest[2] = depth - gCameraOrigin[2];
     table = gUnk_08E879C0;
     point = &screen;
-    part = group->parts;
-    state = part;
-    i = 3;
-    do {
-        table[state->state](context, group, part);
-        if (state->state) {
-            state->screenX = point->x + state->x;
-            state->screenY = state->y + point->y;
-            state->screenZ = point->z + state->z;
-            state->timer++;
+    for (i = 0; i < 4; i++) {
+        part = &group->parts[i];
+        table[part->state](context, group, part);
+        if (part->state) {
+            part->screenX = point->x + part->x;
+            part->screenY = part->y + point->y;
+            part->screenZ = point->z + part->z;
+            part->timer++;
         }
-        state++;
-        part++;
-        i--;
-    } while (i >= 0);
+    }
 }

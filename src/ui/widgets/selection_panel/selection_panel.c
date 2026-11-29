@@ -5,6 +5,7 @@
 #include "ui/dialogue/scrolling_dialogue.h"
 #include "engine/runtime.h"
 #include "script/script_utility.h"
+#include "engine/math/monster_particle_random.h"
 
 void TextWindow_StartPlayback(s32);
 
@@ -83,16 +84,10 @@ static inline void SelectionPanel_RefreshBackgroundOnEntry(struct SelectionPanel
 
 void SelectionPanel_ClearTextWindows(struct SelectionPanel *panel)
 {
-    u32 *q;
     s32 i;
     TextWindow_Clear(panel->windows[0]);
-    i = 0;
-    q = &panel->windows[1];
-    do {
-        s32 n = i + 1;
-        TextWindow_Clear(*q++);
-        i = n;
-    } while (i <= 5);
+    for (i = 0; i < 6; i++)
+        TextWindow_Clear(panel->windows[i + 1]);
 }
 
 void SelectionPanel_InitEntryIds(struct SelectionPanel *panel)
@@ -103,13 +98,10 @@ void SelectionPanel_InitEntryIds(struct SelectionPanel *panel)
     panel->entryIds[4] = 1;
     panel->entryIds[5] = 0x21;
     panel->entryIds[6] = 0x26;
-    {
-
-        if (SelectionPanel_GetLinkModeFlag())
-            panel->entryIds[1] = 0x20;
-        else
-            panel->entryIds[1] = 0x1f;
-    }
+    if (SelectionPanel_GetLinkModeFlag())
+        panel->entryIds[1] = 0x20;
+    else
+        panel->entryIds[1] = 0x1f;
     panel->entryIds[7] = 0x41;
     panel->entryIds[8] = 0x42;
     panel->entryIds[9] = 0x7f;
@@ -123,8 +115,8 @@ void SelectionPanel_InitializeWidgets(struct SelectionPanel *panel)
     panel->widgetScript = t;
     ResourceHeader_Relocate(&panel->widgetResource, t);
     for (i = 0; i <= 6; i++) {
-        AnimSprite_InitLinked(&panel->widgets[i], &panel->widgetResource, panel->entryIds[i], 0x10, 1,
-                          0, 0, 0);
+        AnimSprite_InitLinked(&panel->widgets[i], &panel->widgetResource, panel->entryIds[i], 0x10,
+                              1, 0, 0, 0);
         panel->cachedIds[i] = 0xFFFF;
     }
     panel->widgets[3].paletteBank = 0xA008;
@@ -134,14 +126,11 @@ void SelectionPanel_InitializeWidgets(struct SelectionPanel *panel)
     panel->auxiliaryScript = t;
     ResourceHeader_Relocate(&panel->auxiliaryResource, t);
     for (i = 7; i <= 9; i++) {
-        AnimSprite_InitLinked(&panel->widgets[i], &panel->auxiliaryResource, panel->entryIds[i], 0x10,
-                          1, 0, 0, 0);
+        AnimSprite_InitLinked(&panel->widgets[i], &panel->auxiliaryResource, panel->entryIds[i],
+                              0x10, 1, 0, 0, 0);
         panel->cachedIds[i] = 0xFFFF;
-        {
-
-            if (SelectionPanel_GetLinkModeFlag())
-                panel->widgets[i].flags |= 1;
-        }
+        if (SelectionPanel_GetLinkModeFlag())
+            panel->widgets[i].flags |= 1;
     }
     panel->widgets[6].attribute1A = 0;
     panel->widgets[3].attribute1A = 0;
@@ -179,11 +168,9 @@ void SelectionPanel_PositionWidgets(struct SelectionPanel *panel)
 void SelectionPanel_InitPreview(struct SelectionPanel *panel)
 {
     struct SceneInputPackedPosition pos;
-    u8 *base, *sprite;
+    struct CharacterPreviewActor *preview;
     u32 frame;
-
-    u32 flags = SelectionPanel_GetLinkModeFlag();
-    if (flags) {
+    if (SelectionPanel_GetLinkModeFlag()) {
         struct AreaEffectLinkState *source = gLinkSession;
         u8 *values;
         if (!source || source->unavailable != 1)
@@ -191,29 +178,28 @@ void SelectionPanel_InitPreview(struct SelectionPanel *panel)
         values = source->outgoingPayload;
         if (!values)
             return;
-        base = ((u8 *)&panel->preview);
-        panel->preview.kind = values[0];
-        panel->preview.form = values[2];
-        panel->preview.variant = values[1];
-        panel->preview.extra = values[4];
-        panel->preview.palette = values[3];
+        preview = &panel->preview;
+        preview->kind = values[0];
+        preview->form = values[2];
+        preview->variant = values[1];
+        preview->extra = values[4];
+        preview->palette = values[3];
         frame = values[3];
-        panel->preview.model.playerIndex = 0;
+        preview->model.playerIndex = 0;
     } else {
-        base = ((u8 *)&panel->preview);
-        SceneActorStyle_InitializeFromGameState(&panel->preview.kind);
-        frame = panel->preview.palette;
-        panel->preview.model.playerIndex = flags;
+        preview = &panel->preview;
+        SceneActorStyle_InitializeFromGameState(&preview->kind);
+        frame = preview->palette;
+        preview->model.playerIndex = 0;
     }
     pos.x = 0x30;
     pos.y = 0x50;
     pos.z = 0;
-    sprite = (u8 *)&((struct CharacterPreviewActor *)base)->model;
-    ActorSprite_InitPartDrawings(base, sprite, 0x3d99);
-    CharacterPreview_PositionParts(base, sprite, &pos, 0);
-    CharacterModel_SetAnimationFlags(sprite, 0);
-    CharacterModel_SetComponentRenderMode(sprite, 0);
-    CharacterModel_InitPalettes(sprite, frame);
+    ActorSprite_InitPartDrawings(preview, &preview->model, 0x3d99);
+    CharacterPreview_PositionParts(preview, &preview->model, &pos, 0);
+    CharacterModel_SetAnimationFlags(&preview->model, 0);
+    CharacterModel_SetComponentRenderMode(&preview->model, 0);
+    CharacterModel_InitPalettes(&preview->model, frame);
 }
 
 void SelectionPanel_HideDisplayObjects(struct SelectionPanel *panel)
@@ -226,18 +212,13 @@ void SelectionPanel_HideDisplayObjects(struct SelectionPanel *panel)
 
 void SelectionPanel_RemoveWidgets(struct SelectionPanel *panel)
 {
-    struct AnimSprite *q = panel->widgets;
     s32 i;
-
-    for (i = 9; i >= 0; i--) {
-        Anim_Remove(q);
-        q++;
-    }
+    for (i = 0; i < 10; i++)
+        Anim_Remove(&panel->widgets[i]);
 }
 
 void SelectionPanel_HandleInput(struct SelectionPanel *panel)
 {
-    u16 *keys;
     s32 changed = 0;
     if (panel->maximumPage != 0) {
         if (gPadState[1] & 0x220) {
@@ -265,46 +246,43 @@ void SelectionPanel_HandleInput(struct SelectionPanel *panel)
             RecordPanel_RefreshEntryLabels(panel);
         }
     }
-    {
-        if (gPadState[1] & 0x40) {
+    if (gPadState[1] & 0x40) {
+        panel->column--;
+        if (panel->column < 0)
+            panel->column = panel->maximumColumn;
+        changed = 1;
+    } else if (gPadState[1] & 0x80) {
+        panel->column++;
+        if (panel->column > panel->maximumColumn)
+            panel->column = 0;
+        changed = 1;
+    }
+    if (gPadState[0] & 0x40) {
+        if (panel->heldKeys & 0x80)
+            panel->repeat = 0;
+        else
+            panel->repeat++;
+        panel->heldKeys = 0x40;
+    } else if (gPadState[0] & 0x80) {
+        if (panel->heldKeys & 0x40)
+            panel->repeat = 0;
+        else
+            panel->repeat++;
+        panel->heldKeys = 0x80;
+    } else {
+        panel->repeat = 0;
+    }
+    if (panel->repeat > 10) {
+        if (gPadState[0] & 0x40) {
             panel->column--;
             if (panel->column < 0)
                 panel->column = panel->maximumColumn;
-            changed = 1;
-        } else if (gPadState[1] & 0x80) {
+        } else if (gPadState[0] & 0x80) {
             panel->column++;
             if (panel->column > panel->maximumColumn)
                 panel->column = 0;
-            changed = 1;
         }
-        keys = gPadState;
-        if (keys[0] & 0x40) {
-            if (panel->heldKeys & 0x80)
-                panel->repeat = 0;
-            else
-                panel->repeat++;
-            panel->heldKeys = 0x40;
-        } else if (keys[0] & 0x80) {
-            if (panel->heldKeys & 0x40)
-                panel->repeat = 0;
-            else
-                panel->repeat++;
-            panel->heldKeys = 0x80;
-        } else {
-            panel->repeat = 0;
-        }
-        if (panel->repeat > 10) {
-            if (keys[0] & 0x40) {
-                panel->column--;
-                if (panel->column < 0)
-                    panel->column = panel->maximumColumn;
-            } else if (keys[0] & 0x80) {
-                panel->column++;
-                if (panel->column > panel->maximumColumn)
-                    panel->column = 0;
-            }
-            changed = 1;
-        }
+        changed = 1;
     }
     if (changed) {
         RecordPanel_DrawTime(panel);
@@ -343,14 +321,14 @@ s32 SelectionPanel_GetSelection(struct SelectionPanel *panel)
 {
     s32 index;
     switch (panel->page) {
-        default:
-            return 0;
         case 0:
             index = 0;
             break;
         case 1:
             index = 6;
             break;
+        default:
+            return 0;
     }
     index += panel->column;
     return index;
@@ -374,14 +352,8 @@ void SelectionPanel_CommitSelection(struct SelectionPanel *panel)
     struct AreaEffectLinkState *context = gLinkSession;
     if (context && context->unavailable == 1) {
         if (&context->exchangeValue) {
-            s8 *column;
-            column = &panel->column;
-            if (*column > 4) {
-                u32 offset;
-                gRandomIndex = (gRandomIndex + 1) & 1023;
-                offset = gRandomIndex * 2;
-                *column = Mod(*(const u16 *)(offset + (u32)((const u16 *)0x0203B400)), 5);
-            }
+            if (panel->column > 4)
+                panel->column = Mod(ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR), 5);
             /* This protocol writes only the low byte of the shared exchange word. */
             *(u8 *)&context->exchangeValue = SelectionPanel_GetSelection(panel);
         }
@@ -425,23 +397,20 @@ void SelectionPanel_RunCancelScript(struct SelectionPanel *panel)
 
 void SelectionPanel_OnCloseRequested(struct SelectionPanel *panel)
 {
-    u8 *flag = &panel->entering;
-
-    if (*flag) {
+    if (panel->entering) {
         SelectionPanel_CommitSelection(panel);
         SelectionPanel_Close(panel);
-        *flag = 0;
+        panel->entering = 0;
     }
 }
 
 void SelectionPanel_UpdateConfirmTransition(struct SelectionPanel *panel)
 {
-    u8 *flag = &panel->entering;
-    if (*flag) {
+    if (panel->entering) {
         ScreenTransition_SendCommand(3, 4, 4, 4, 4, 0xffff, 0);
         GameState_SetResultIndex(panel->column + panel->page * 6);
         panel->timer = 0;
-        *flag = 0;
+        panel->entering = 0;
     }
     CharacterModel_UpdatePairedAnimations(&panel->preview.model, 0);
     PaletteFade_CycleMenuColors(&panel->paletteCycle);
@@ -454,11 +423,10 @@ void SelectionPanel_UpdateConfirmTransition(struct SelectionPanel *panel)
 
 void SelectionPanel_UpdateCancelTransition(struct SelectionPanel *panel)
 {
-    u8 *flag = &panel->entering;
-    if (*flag) {
+    if (panel->entering) {
         ScreenTransition_SendCommand(3, 4, 4, 4, 4, 0xffff, 0);
         panel->timer = 0;
-        *flag = 0;
+        panel->entering = 0;
     }
     CharacterModel_UpdatePairedAnimations(&panel->preview.model, 0);
     PaletteFade_CycleMenuColors(&panel->paletteCycle);
@@ -537,47 +505,43 @@ s32 SelectionPanel_OnDestroy(struct SelectionPanel *panel)
 
 s32 SelectionPanel_InitializeFromScript(struct SelectionPanel *panel)
 {
-    if (Script_SeekToKeyword(0x73)) {
+    if (Script_SeekToKeyword('s')) {
         panel->sourceScript = Script_GetTextSourcePc();
         if (panel->sourceScript == 0)
             return -1;
     }
-    if (Script_SeekToKeyword(0x63)) {
+    if (Script_SeekToKeyword('c')) {
         panel->contextScript = Script_GetTextSourcePc();
         if (panel->contextScript == 0)
             return -1;
     }
-    if (Script_SeekToKeyword(0x61)) {
+    if (Script_SeekToKeyword('a')) {
         panel->descriptionText = Script_GetTextSourcePc();
         if (panel->descriptionText == 0)
             return -1;
     }
-    if (Script_SeekToKeyword(0x6e)) {
+    if (Script_SeekToKeyword('n')) {
         panel->nameScript = Script_GetPc();
         if (panel->nameScript == 0)
             return -1;
     }
-    {
-
-        u32 m = SelectionPanel_GetLinkModeFlag();
-        if (m) {
-            panel->page = 1;
-            panel->maximumPage = 0;
-            panel->maximumColumn = 5;
-            panel->repeat = 0;
-            panel->heldKeys = 0;
-            panel->column = 0;
-        } else {
-            panel->page = m;
-            panel->maximumPage = 1;
-            panel->maximumColumn = 5;
-            panel->repeat = m;
-            panel->heldKeys = m;
-            panel->column = m;
-        }
+    if (SelectionPanel_GetLinkModeFlag()) {
+        panel->page = 1;
+        panel->maximumPage = 0;
+        panel->maximumColumn = 5;
+        panel->repeat = 0;
+        panel->heldKeys = 0;
+        panel->column = 0;
+    } else {
+        panel->page = 0;
+        panel->maximumPage = 1;
+        panel->maximumColumn = 5;
+        panel->repeat = 0;
+        panel->heldKeys = 0;
+        panel->column = 0;
     }
-    panel->selectionScript = Script_GetKeywordValue(0x65, 0);
-    panel->cancelScript = Script_GetKeywordValue(0x43, 0);
+    panel->selectionScript = Script_GetKeywordValue('e', 0);
+    panel->cancelScript = Script_GetKeywordValue('C', 0);
     Bg_ClearTilemap(3);
     Bg_ClearTilemap(2);
     Bg_ClearTilemap(1);
@@ -594,10 +558,10 @@ s32 SelectionPanel_InitializeFromScript(struct SelectionPanel *panel)
     SelectionPanel_UpdateDescription(panel);
     SelectionPanel_SetState(panel, SelectionPanel_UpdateInput, SELECTION_PANEL_INPUT);
     panel->widgets[9].flags |= 1;
-    if (Script_GetKeywordValue(0x66, 0)) {
+    if (Script_GetKeywordValue('f', 0)) {
         ScreenTransition_SendCommand(2, 5, 4, 4, 4, 0xFFFF, 0);
     }
-    gConfirmPanel = (u32)panel;
+    gConfirmPanel = panel;
     return 1;
 }
 
@@ -605,7 +569,7 @@ struct SelectionPanel *SelectionPanel_Create(void)
 {
     struct SelectionPanel *panel;
     if (gConfirmPanel != 0)
-        return (void *)gConfirmPanel;
+        return gConfirmPanel;
     panel = Task_Create(0xb, 0xd38);
     if (panel != 0) {
         Task_SetCallbacks(panel, (void (*)(void *))SelectionPanel_Update,

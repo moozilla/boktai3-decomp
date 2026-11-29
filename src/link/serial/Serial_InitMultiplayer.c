@@ -1,9 +1,10 @@
 #include "global.h"
+#include "engine/ram.h"
 
 void Serial_ResetMultiplayer(void);
 
 void Serial_InitMultiplayer(void)
 {
-    *(s32 *)0x03005324 = -1;
+    gSerialTransferStatus = -1;
     Serial_ResetMultiplayer();
 }

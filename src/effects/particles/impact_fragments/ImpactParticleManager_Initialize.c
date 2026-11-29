@@ -1,29 +1,26 @@
 #include "global.h"
+#include "effects/particles/particle_group.h"
+#include "engine/engine.h"
 #include "engine/ram.h"
-void *AnimData_FindEntry(int);
+
 void Effect_Initialize(void *, void *, int);
 void Effect_SetOrigin(void *, int, int);
-int ImpactParticleManager_Initialize(u8 *m)
+s32 ImpactParticleManager_Initialize(struct ParticleGroupManager *manager)
 {
-    int i;
-    gParticleGroupManager = m;
-    *(void **)(m + 28) = AnimData_FindEntry(0x1c1c);
-    *(void **)(m + 32) = AnimData_FindEntry(0x1c1e);
-    for (i = 0; i <= 5;) {
-        int offset = i * 452;
-        u8 *g = m + offset;
-        u8 *s;
-        int j, next;
-        g += 36;
-        g[0] = 0;
-        next = i + 1;
-        s = m + (offset + 56);
-        for (j = 7; j >= 0; s += 56, j--) {
-            Effect_Initialize(s, *(void **)(m + 28), 1);
-            Effect_SetOrigin(s, -4, -4);
+    s32 i, j;
+
+    gParticleGroupManager = manager;
+    manager->small = AnimData_FindEntry(0x1c1c);
+    manager->large = AnimData_FindEntry(0x1c1e);
+    for (i = 0; i < 6; i++) {
+        manager->groups[i].active = 0;
+        for (j = 0; j < 8; j++) {
+            u32 *sprite = &manager->groups[i].particles[j].flags;
+
+            Effect_Initialize(sprite, manager->small, 1);
+            Effect_SetOrigin(sprite, -4, -4);
         }
-        i = next;
     }
-    *(u32 *)(m + 24) = 0;
+    manager->timer = 0;
     return 0;
 }

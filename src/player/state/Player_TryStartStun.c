@@ -7,8 +7,8 @@ void Sound_PlaySong(u32);
 s32 Player_TryStartStun(struct Player *p, s32 duration, s32 force)
 {
     if (force == 1) {
-        s32 guard = p->positionResetValue;
-        if (guard > 0)
+        s32 resetDuration = p->positionResetValue;
+        if (resetDuration > 0)
             return 0;
         Player_AddControlFlags(p, 8);
         p->collider.flags |= 4;
@@ -21,18 +21,15 @@ s32 Player_TryStartStun(struct Player *p, s32 duration, s32 force)
         gPlayerPendingActor = 0;
         gPlayerNotificationPending = 0;
     }
-    {
-        u32 kind = p->kind;
-        if (kind == 1 && p->tetherMode != 0x1A) {
-            if (!p->positionResetTimer) {
-                p->positionResetTimer = duration;
-                p->positionResetRequested = kind;
-                p->positionResetCounter = kind;
-                Sound_PlaySong(0xE6);
-                return 1;
-            }
-            p->positionResetRequested = kind;
+    if (p->kind == 1 && p->tetherMode != 0x1A) {
+        if (!p->positionResetTimer) {
+            p->positionResetTimer = duration;
+            p->positionResetRequested = 1;
+            p->positionResetCounter = 1;
+            Sound_PlaySong(0xE6);
+            return 1;
         }
+        p->positionResetRequested = 1;
     }
     return 0;
 }

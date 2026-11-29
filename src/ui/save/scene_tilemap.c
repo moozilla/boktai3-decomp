@@ -92,15 +92,11 @@ void TilemapPanel_DrawRegion(struct TilemapPanel *panel, s32 col, s32 row, s32 x
 
 void SceneTilemap_WaitCopyDelay(void)
 {
-    s32 row = 0;
-    do {
-        s32 next = row + 1;
-        s32 column = 31;
-        do {
-            column--;
-        } while (column >= 0);
-        row = next;
-    } while (row <= 0);
+    s32 i;
+    s32 j;
+    for (i = 0; i < 1; i++)
+        for (j = 0; j < 32; j++)
+            ;
 }
 
 void TilemapPanel_StreamColumns(struct TilemapPanel *panel)
@@ -219,16 +215,16 @@ void Bg_SetControlFields(s32 id, u32 screenSize, u32 screenBase, u32 color256, u
     characterBase <<= 2;
     switch (id) {
         case 0:
-            *(vu16 *)0x04000008 = characterBase | (mosaic | (screenSize | screenBase | color256));
+            REG_BG0CNT = screenSize | screenBase | color256 | mosaic | characterBase | 0;
             break;
         case 1:
-            *(vu16 *)0x0400000A = screenSize | screenBase | color256 | mosaic | characterBase | 1;
+            REG_BG1CNT = screenSize | screenBase | color256 | mosaic | characterBase | 1;
             break;
         case 2:
-            *(vu16 *)0x0400000C = screenSize | screenBase | color256 | mosaic | characterBase | 2;
+            REG_BG2CNT = screenSize | screenBase | color256 | mosaic | characterBase | 2;
             break;
         case 3:
-            *(vu16 *)0x0400000E = screenSize | screenBase | color256 | mosaic | characterBase | 3;
+            REG_BG3CNT = screenSize | screenBase | color256 | mosaic | characterBase | 3;
             break;
     }
 }
@@ -244,7 +240,7 @@ void SceneTilemap_LoadLayoutFromScript(struct TilemapPanel *panel)
         for (panel->mapSize = 0; (value = Script_GetValue()) >= 0; panel->mapSize++)
             values[panel->mapSize] = value;
         length = panel->mapSize;
-        padding = 3 & length;
+        padding = length & 3;
         if (padding > 0) {
             padding = 4 - padding;
             allocationSize = length + padding;
@@ -261,6 +257,7 @@ void SceneTilemap_LoadLayoutFromScript(struct TilemapPanel *panel)
 void TilemapPanel_LoadScriptTileList(struct TilemapPanel *panel)
 {
     s32 *values;
+    s32 index;
     if (Script_SeekToKeyword('g')) {
         values = Heap_Alloc(0x400);
         panel->tileListScript = (u8 *)Script_GetValueSafe();
@@ -274,11 +271,8 @@ void TilemapPanel_LoadScriptTileList(struct TilemapPanel *panel)
         }
         panel->tiles = Heap_Alloc(panel->tileCount * 2);
         Memory_Clear(panel->tiles, panel->tileCount * 2);
-        {
-            s32 index;
-            for (index = 0; index < panel->tileCount; index++)
-                panel->tiles[index] = values[index];
-        }
+        for (index = 0; index < panel->tileCount; index++)
+            panel->tiles[index] = values[index];
         Heap_Free(values);
     }
 }

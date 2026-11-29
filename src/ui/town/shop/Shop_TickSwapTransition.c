@@ -1,8 +1,4 @@
 #include "ui/town/shop_tail.h"
-struct ShopSwapView {
-    u8 unknown0[0x1AF0];
-    struct SceneInputPair pair;
-};
 s32 SceneInput_TickPairTransition(struct SceneInputPair *);
 void Inventory_SwapEquipmentEntries(u32, u32);
 void sub_0822D080(u32, u32);
@@ -10,7 +6,7 @@ void Inventory_SwapSlots(u32, u32);
 s32 Shop_TickSwapTransition(struct ShopTail *p)
 {
     SceneInputPanel_ResetHighlights(&p->display, &p->highlight);
-    if (SceneInput_TickPairTransition(&((struct ShopSwapView *)p)->pair)) {
+    if (SceneInput_TickPairTransition(&p->pair)) {
         switch (p->category) {
             case 0:
                 Inventory_SwapEquipmentEntries(p->grid.savedSelection, p->grid.selection);

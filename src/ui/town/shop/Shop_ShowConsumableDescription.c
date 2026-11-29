@@ -3,15 +3,9 @@ void Shop_ShowConsumableDescription(struct ShopPanel *panel)
 {
     s32 item;
     if (panel->selection <= 15) {
-        item = ((struct GameState *)((u8 *)gGameState + panel->selection * 2))->table160[0];
+        item = *(panel->selection + gGameState->table160);
     } else if (panel->selection <= 23) {
-        s32 offset = panel->page * 8;
-        offset -= 16;
-        {
-            u32 selected = panel->selection;
-            offset += selected;
-        }
-        item = panel->catalog[offset];
+        item = panel->catalog[panel->selection - 16 + panel->page * 8];
     } else
         item = -1;
     if (item < 0) {
@@ -19,20 +13,19 @@ void Shop_ShowConsumableDescription(struct ShopPanel *panel)
         MessageWindow_Clear();
         ScrollingDialogue_ClearScript();
     } else {
+        s32 text;
+
         panel->display.banner.flags &= ~1;
-        Anim_LoadKeyframe(&panel->display.banner, &panel->display.gridResource, 394, 1);
+        Anim_LoadKeyframe(&panel->display.banner, &panel->display.gridResource, SHOP_BANNER_PLAIN,
+                          1);
         MessageWindow_SetMessageTable(panel->consumableText);
         MessageWindow_SetBounds(2, 16, 28, 2);
-        ScrollingDialogue_SetNumberArgument(0, 999);
-        ScrollingDialogue_SetNumberArgument(1, 999);
+        ScrollingDialogue_SetNumberArgument(0, SHOP_NUMBER_MAX);
+        ScrollingDialogue_SetNumberArgument(1, SHOP_NUMBER_MAX);
         MessageWindow_SetDisplayMode(1);
         MessageWindow_ShowMessage(item);
-        {
-            s32 text = Script_ParseStringRef(panel->consumableText);
-            text += 48;
-            text += item;
-            ScrollingDialogue_SetScript(Text_LookupString(text));
-        }
+        text = Script_ParseStringRef(panel->consumableText) + SHOP_CONSUMABLE_TEXT_BASE;
+        ScrollingDialogue_SetScript(Text_LookupString(text + item));
     }
     SceneInputPanel_ShowItemComparison(panel->comparison[0], panel->comparison[1],
                                        &panel->display.widgetResource, 0, item);

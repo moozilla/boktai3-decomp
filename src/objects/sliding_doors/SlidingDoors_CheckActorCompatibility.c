@@ -1,27 +1,16 @@
 #include "global.h"
+#include "objects/sliding_doors/scene_object_controller.h"
 #include "player/player.h"
+
 extern int gUnk_08604D54[][3];
-int SlidingDoors_CheckActorCompatibility(void *unused, u8 *p)
+
+int SlidingDoors_CheckActorCompatibility(struct SceneObjPool *pool, struct SceneObjSlot *slot)
 {
-    int i = 0, result;
-    int actor = (*(u8 **)gPlayers)[0x3a4];
-    int *ids;
-    int *table = &gUnk_08604D54[0][0];
-    {
-        int offset = p[0x38] * 12;
-        ids = (int *)(offset + (int)table);
+    int i = 0;
+    int actor = gPlayers[0]->facing;
+    for (; i < 3; i++) {
+        if (actor == gUnk_08604D54[slot->dir][i])
+            return 0;
     }
-scan:
-    if (actor != *ids)
-        goto next;
-    result = 0;
-    goto end;
-next:
-    ids++;
-    i++;
-    if (i <= 2)
-        goto scan;
-    result = 1;
-end:
-    return result;
+    return 1;
 }

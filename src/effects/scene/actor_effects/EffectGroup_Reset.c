@@ -9,25 +9,16 @@ struct EffectGroup {
 void SceneActorEffects_OnInactiveSlot(struct EffectGroup *);
 s32 EffectGroup_Reset(struct EffectGroup *group)
 {
-    struct EffectGroupEntry *entry;
     s32 i;
     group->cursor = 0;
     group->count = 0;
     group->mode = 0;
     group->update = SceneActorEffects_OnInactiveSlot;
-    {
-        u32 zero = 0;
-        u32 timer = 10;
-        u32 mask = 1;
-        entry = group->entries;
-        i = 3;
-        do {
-            entry->state = zero;
-            entry->frame = zero;
-            entry->fadeTimer = timer;
-            entry->flags |= mask;
-            entry++;
-            i--;
-        } while (i >= 0);
+    for (i = 0; i < 4; i++) {
+        struct EffectGroupEntry *entry = &group->entries[i];
+        entry->state = 0;
+        entry->frame = 0;
+        entry->fadeTimer = 10;
+        entry->flags |= 1;
     }
 }

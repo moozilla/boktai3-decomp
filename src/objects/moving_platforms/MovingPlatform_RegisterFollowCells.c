@@ -1,27 +1,10 @@
-#include "global.h"
+#include "scene/motion/scene_actor_terrain.h"
 #include "player/player.h"
-#include "scene/terrain/terrain_cell_probe.h"
 #include "engine/ram.h"
 #include "objects/moving_platforms/named_object.h"
+#include "objects/moving_platforms/named_object_flags.h"
 void MovingPlatform_ReleaseMember(struct NamedObject *);
 void TerrainModifiers_RegisterCell(void *, s32, s32, s32, s32, s32);
-s32 Div(s32, s32);
-s32 Mod(s32, s32);
-static inline s32 GetCell(struct Pos16 *p)
-{
-    s32 x, z;
-    x = (s16)p->x >> 8;
-    z = (s16)p->z >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        return 0;
-    return gTerrainMap->rows[z] + x;
-}
-static inline u8 TestV(u32 flags, u32 bit)
-{
-    if (flags & bit)
-        return TRUE;
-    return FALSE;
-}
 static inline u8 HasBits(u16 *p)
 {
     u16 v = *p;
@@ -29,15 +12,12 @@ static inline u8 HasBits(u16 *p)
         return 0;
     return 1;
 }
-void MovingPlatform_RegisterFollowCells(struct NamedObject *objectArg)
+void MovingPlatform_RegisterFollowCells(struct NamedObject *object)
 {
-    struct NamedObject *object = objectArg;
     struct NamedObjectManager *manager = gNamedActorManager;
-    s32 base, cell, col, row;
+    s32 base, cell;
     s32 i;
-    struct Pos16 where;
-    struct Pos16 *w;
-    u16 *flags;
+    struct ContactPosition center;
     if (!manager) {
         MovingPlatform_ReleaseMember(object);
         return;
@@ -54,46 +34,31 @@ void MovingPlatform_RegisterFollowCells(struct NamedObject *objectArg)
         MovingPlatform_ReleaseMember(object);
         return;
     }
-    if ((s16)object->state != 3) {
+    if (object->state != 3) {
         MovingPlatform_ReleaseMember(object);
         return;
     }
-    {
-        u32 m = 0x800;
-        u16 *fp = &object->flags;
-        u32 v = *fp & m;
-        flags = fp;
-        if (TestV(v, ~0))
-            return;
-    }
-    base = GetCell(&object->body.position);
+    if (NamedObjectFlags_Has(0x800, &object->flags))
+        return;
+    base = SceneActorTerrain_GetCellIndex(&object->body.position);
     cell = base + 1;
-    i = 0;
-    for (; i < 4; i++) {
-        if (HasBits((u16 *)(cellProps(cell) + 2))) {
+    for (i = 0; i < 4; i++) {
+        if (HasBits(&((u16 *)SceneActorTerrain_GetCell(cell))[1])) {
             TerrainModifiers_RegisterCell(&object->cellRegistrations[i], cell, 0,
-                                          (s16)object->body.position.y >> 8, 0xFF, 5);
+                                          object->body.position.y >> 8, 0xFF, 5);
             object->cellRegistered[i] = 1;
-            w = &where;
-            col = Mod(cell, *(s16 *)(gTerrainMap->cells + 4));
-            row = Div(cell, *(s16 *)(gTerrainMap->cells + 4));
-            where.x = col * 256 + 0x80;
-            w->y = (*cellProps(cell) & 0xF) << 8;
-            w->z = row * 256 + 0x80;
-            {
-                s32 k2 = 0x800;
-                *flags |= k2;
-            }
+            SceneActorTerrain_GetCenter(cell, &center);
+            NamedObjectFlags_Add(0x800, &object->flags);
         }
         switch (i) {
             case 0:
-                cell = base + *(s16 *)(gTerrainMap->cells + 4);
+                cell = base + SceneActorTerrain_Width();
                 break;
             case 1:
                 cell = base - 1;
                 break;
             case 2:
-                cell = base - *(s16 *)(gTerrainMap->cells + 4);
+                cell = base - SceneActorTerrain_Width();
                 break;
         }
     }

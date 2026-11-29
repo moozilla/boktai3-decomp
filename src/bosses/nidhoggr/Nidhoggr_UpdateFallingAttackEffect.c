@@ -1,38 +1,15 @@
-#include "global.h"
-#include "player/cutscene/player_cue_sequence.h"
+#include "bosses/nidhoggr/nidhoggr_effect_pool.h"
+#include "engine/ram.h"
 #include "engine/video/display_animation.h"
 #include "engine/engine.h"
-struct NidhoggrVector {
-    s16 x, y, z, pad;
-};
-struct NidhoggrSprite {
-    u32 flags;
-    u8 pad4[12];
-    u16 frame;
-    u8 pad12[10];
-    struct NidhoggrVector position;
-    u8 pad24[8];
-};
-struct NidhoggrEffect {
-    void *update, *destroy;
-    u8 animation[0x1c];
-    struct NidhoggrSprite sprite;
-    struct DisplaySequenceState sequence;
-    u8 pad60[0x114];
-    void *anchor;
-    struct NidhoggrVector velocity;
-    u8 state, age;
-    s16 ground;
-    u8 *boss;
-};
+#include "system/game_state/game_state.h"
+#include "bosses/nidhoggr/nidhoggr_animation.h"
+
 void Nidhoggr_CreateFallingAttackTrail(void *, void *);
 void Nidhoggr_CreateFallingAttackGroundBurst(void *, void *);
 void Nidhoggr_CreateTimedPositionEffect(void *, void *);
 void EffectPool_CreateTimedEffect(void *, void *);
-void Anim_RestartSequence(void *, void *, u32, u32, u32);
 void ScaledShadow_Enable(void *);
-void Sound_PlaySongChecked(u32);
-
 u8 *TerrainModifiers_FindCellOverride(int, int);
 static inline u8 *cell(int index)
 {
@@ -41,125 +18,110 @@ static inline u8 *cell(int index)
         return p + 4;
     return gTerrainMap->cells + 12 + index * 4;
 }
-// confidence=low: rising effect retargets the player before descending and emitting an impact.
 
-void Nidhoggr_UpdateFallingAttackEffect(struct NidhoggrEffect *p)
+static inline void EndEffect(struct NidhoggrOwnedEffect *effect)
 {
-    u8 *age;
-    u8 *state;
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->sprite, &p->sequence);
-    age = &p->age;
-    if (!((*age) & 3))
-        Nidhoggr_CreateFallingAttackTrail(p->boss + 0x54, &p->sprite.position);
-    state = &p->state;
-    switch (*state) {
-        case 0:
-            if ((*age) > 15) {
-                *state = 1;
-                p->anchor = 0;
-                p->velocity.x = 0;
-                p->velocity.y = 0x33;
-                p->velocity.z = 0;
-                p->ground = p->sprite.position.y;
-            } else
-                p->velocity.y += 0x33;
-            break;
+    effect->update = 0;
+    if (effect->onComplete) {
+        Callback_InvokeActor(effect, effect->onComplete);
+        effect->onComplete = 0;
+    }
+}
 
+// confidence=low: rising effect retargets the player before descending and emitting an impact.
+void Nidhoggr_UpdateFallingAttackEffect(struct NidhoggrOwnedEffect *effect)
+{
+    struct ContactCollider *collider;
+    s32 mask;
+    PlayerCue_StepSequence(&effect->sprite, &effect->sequence);
+    if (!(effect->age & 3))
+        Nidhoggr_CreateFallingAttackTrail(&((struct Nidhoggr *)effect->owner)->effectPool,
+                                          &effect->sprite.position);
+    switch (effect->state) {
+        case 0:
+            if (effect->age > 15) {
+                effect->state = 1;
+                effect->anchor = 0;
+                effect->motion.x = 0;
+                effect->motion.y = 0x33;
+                effect->motion.z = 0;
+                effect->referenceCoordinate = effect->sprite.position.y;
+            } else
+                effect->motion.y += 0x33;
+            break;
         case 1:
-            if ((p->sprite.position.y - p->ground) > 0x1000) {
-                u8 *boss = p->boss;
-                struct NidhoggrVector *position;
-                struct NidhoggrVector *savedPosition;
-                u16 value;
-                int x;
-                int z;
-                int index;
-                int slope;
-                int height;
+            if (effect->sprite.position.y - effect->referenceCoordinate > 0x1000) {
+                struct Nidhoggr *boss = (struct Nidhoggr *)effect->owner;
+                struct ContactPosition *position, *saved;
+                int x, z, index, slope, height;
                 u8 *c;
-                struct NidhoggrVector v;
-                value = gGameState->positionX;
-                p->sprite.position.x = value;
-                value = gGameState->positionZ;
-                p->sprite.position.z = value;
-                p->velocity.y = -0x33;
-                (*state)++;
-                Anim_RestartSequence(&p->sequence, *((void **)(boss + 0x5400)), 4, 0, 0);
-                position = &p->sprite.position;
+                struct ContactPosition v;
+
+                effect->sprite.position.x = gGameState->positionX;
+                effect->sprite.position.z = gGameState->positionZ;
+                effect->motion.y = -0x33;
+                effect->state++;
+                Anim_RestartSequence(&effect->sequence, boss->effectPool.sequenceResource, 4, 0, 0);
+                position = &effect->sprite.position;
                 x = position->x >> 8;
                 z = position->z >> 8;
-                savedPosition = position;
-                if ((((x < 0) || (z < 0)) || (((u32)x) >= gTerrainWidth)) ||
-                    (((u32)z) >= gTerrainHeight))
+                saved = position;
+                if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
                     index = 0;
                 else
                     index = gTerrainMap->rows[z] + x;
                 c = cell(index);
-                slope = (*c) >> 4;
-                height = ((*c) & 15) << 8;
+                slope = *c >> 4;
+                height = (*c & 15) << 8;
                 switch (slope) {
                     case 1:
                         height -= (u8)position->z;
                         break;
-
                     case 2:
                         height -= (u8)position->x;
                         break;
                 }
+                effect->referenceCoordinate = height;
+                collider = &effect->attackCollider;
+                mask = ~4;
 
-                p->ground = height;
-                {
-                    struct EffectCollider {
-                        u8 pad[6];
-                        u16 flags;
-                    };
-                    struct EffectCollider *collider = (void *)(((u8 *)p) + 0xcc);
-                    u32 mask = ~4;
-                    collider->flags &= mask;
-                }
-                ScaledShadow_Enable(((u8 *)p) + 0x60);
-                v.x = savedPosition->x;
-                v.y = p->ground;
-                v.z = *((u16 *)(&p->sprite.position.z));
-                EffectPool_CreateTimedEffect(boss + 0x54, &v);
+                collider->flags &= mask;
+                ScaledShadow_Enable(effect->shadow);
+                v.x = saved->x;
+                v.y = effect->referenceCoordinate;
+                v.z = effect->sprite.position.z;
+                EffectPool_CreateTimedEffect(&boss->effectPool, &v);
             }
             break;
-
         case 2:
-            if ((p->sprite.position.y - p->ground) <= 0x87f) {
+            if (effect->sprite.position.y - effect->referenceCoordinate <= 0x87f) {
                 Sound_PlaySongChecked(0x1b5);
-                (*state)++;
+                effect->state++;
             }
-
         case 3:
-            if (p->sprite.position.y < (p->ground + 0x100)) {
-                u8 *boss = p->boss;
-                struct NidhoggrVector v;
-                v.x = p->sprite.position.x;
-                v.y = p->sprite.position.y;
-                v.z = p->sprite.position.z;
-                if (p->ground <= 0) {
+            if (effect->sprite.position.y < effect->referenceCoordinate + 0x100) {
+                struct Nidhoggr *boss = (struct Nidhoggr *)effect->owner;
+                struct ContactPosition v;
+
+                v.x = effect->sprite.position.x;
+                v.y = effect->sprite.position.y;
+                v.z = effect->sprite.position.z;
+                if (effect->referenceCoordinate <= 0) {
                     v.y -= 0x100;
-                    Nidhoggr_CreateFallingAttackGroundBurst(boss + 0x54, &v);
+                    Nidhoggr_CreateFallingAttackGroundBurst(&boss->effectPool, &v);
                 } else {
                     v.y -= 0x80;
                     Nidhoggr_CreateTimedPositionEffect(&v, boss);
                 }
-                goto destroy;
+                EndEffect(effect);
             }
             break;
-
         case 255: {
-            u8 *boss = p->boss;
-            Nidhoggr_CreateTimedPositionEffect(&p->sprite.position, boss);
-        }
-        destroy:
-            p->update = 0;
+            struct Nidhoggr *boss = (struct Nidhoggr *)effect->owner;
 
-            if (p->destroy) {
-                Callback_InvokeActor(p, p->destroy);
-                p->destroy = 0;
-            }
+            Nidhoggr_CreateTimedPositionEffect(&effect->sprite.position, boss);
+        }
+            EndEffect(effect);
             break;
     }
 }

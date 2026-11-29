@@ -4,9 +4,8 @@
 static inline s32 AngleNear(s32 angle, s32 ref)
 {
     s16 d = (angle - ref) & 0xff;
-    s32 x = d;
-    if (x > 128)
-        d = x - 256;
+    if (d > 128)
+        d -= 256;
     return ref + d;
 }
 
@@ -22,7 +21,7 @@ static inline s32 Approach(s32 cur, s32 target)
     s32 d = target - cur;
     if (d == 0)
         return target;
-    if ((u32)(d + (16 - 1)) <= 2 * (16 - 1))
+    if (d > -16 && d < 16)
         d = d > 0 ? 16 : -16;
     return cur + Shift(d);
 }

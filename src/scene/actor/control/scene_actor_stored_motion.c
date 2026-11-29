@@ -24,27 +24,15 @@ s32 Math_Atan2(s32, s32);
 
 s32 Callback_InvokeActor(void *, void *);
 
-static inline u32 WanderRand(void)
-{
-    u32 index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    return *(const u16 *)((index << 1) + (u32)gRandomTable);
-}
-
 /* The block at 0x3F0 of the control context; the position curve writes its position at 0x3FC. */
-struct StoredCurve {
-    u8 unknown0[0xC];
-    struct ContactPosition position;
-};
-
-static inline u8 ApproachStoredPoint(struct ChaseActor *actor, struct StoredCurve *curve,
+static inline u8 ApproachStoredPoint(struct ChaseActor *actor, struct SceneActorStoredCurve *curve,
                                      s32 inSpeed)
 {
     struct SceneActorBody *motion = &actor->base.body;
     s32 speed = inSpeed;
-    s16 dx = curve->position.x - (u16)motion->position.x;
-    s16 dz = curve->position.z - (u16)motion->position.z;
-    if ((dx < 0 ? -dx : dx) <= 32 && (dz < 0 ? -dz : dz) <= 32)
+    s16 dx = curve->position.x - motion->position.x;
+    s16 dz = curve->position.z - motion->position.z;
+    if (abs(dx) <= 32 && abs(dz) <= 32)
         return 1;
     if (dx || dz) {
         motion->direction = Math_Atan2(dx, dz);
@@ -84,12 +72,13 @@ void SceneActorControl_WanderAroundPlayer(struct ChaseActor *actor)
         context->swayStep = 1;
     }
     SceneActorControl_TickSway(actor);
-    if (ApproachStoredPoint(actor, (struct StoredCurve *)body->unknown3F0,
+    if (ApproachStoredPoint(actor, &body->curve,
                             Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
         if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
             struct ContactPosition target;
             u32 angle;
-            angle = (u8)WanderRand();
+            gRandomIndex = (gRandomIndex + 1) & 0x3FF;
+            angle = (u8)((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
             target = *(struct ContactPosition *)&gPlayers[0]->position;
             target.x += Math_ShiftTowardZero(gUnk_086149C4[angle], 4);
             target.z += Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255], 4);
@@ -105,27 +94,21 @@ void SceneActorControl_UpdateTimedFacing(struct ChaseActor *);
 
 void SceneActorControl_ResetCollisionPhase(struct ChaseActor *);
 
-static inline u32 MotionRand(void)
-{
-    u32 index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    return *(const u16 *)((index << 1) + RANDOM_TABLE_ADDR);
-}
-
 // confidence=low: waits a timed interval, homes on a stored point, then picks a new point.
 
 void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
 {
     struct SceneActorControlMotionState *body = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        SceneActorTerrain_InstallControl(actor, (void *)SceneActorControl_UpdateTimedFacing, 0x24);
+        SceneActorTerrain_InstallControl(actor, SceneActorControl_UpdateTimedFacing, 0x24);
         ZeroFill8(&body->vectors[2]);
         body->swayStep = 1;
         body->waitTimer = 0;
         {
             u32 angle;
             struct ContactPosition target;
-            angle = (u8)MotionRand();
+            gRandomIndex = (gRandomIndex + 1) & 0x3FF;
+            angle = (u8)((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
             target = *(struct ContactPosition *)&gPlayers[0]->position;
             target.x += Math_ShiftTowardZero(gUnk_086149C4[angle], 3);
             target.z += Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255], 3);
@@ -135,22 +118,20 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
         }
     }
     if (body->waitTimer != 0) {
-        u32 timer = body->waitTimer;
-        timer--;
-        body->waitTimer = timer;
-        if ((timer << 16) == 0) {
+        if (--body->waitTimer == 0) {
             SceneActorControl_StartPositionCurve(
                 actor, (const struct ContactPosition *)&gPlayers[0]->position);
             MotionState_SetFlags(body, 8);
         }
     } else {
         SceneActorControl_TickSway(actor);
-        if (ApproachStoredPoint(actor, (struct StoredCurve *)body->unknown3F0,
+        if (ApproachStoredPoint(actor, &body->curve,
                                 Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
             if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
                 struct ContactPosition target;
                 u32 angle;
-                angle = (u8)MotionRand();
+                gRandomIndex = (gRandomIndex + 1) & 0x3FF;
+                angle = (u8)((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
                 target = *(struct ContactPosition *)&gPlayers[0]->position;
                 target.x += Math_ShiftTowardZero(gUnk_086149C4[angle], 3);
                 target.z += Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255], 3);
@@ -192,38 +173,25 @@ static inline void SetDrawableAndShadow(struct ChaseActor *actor, u32 visible)
 void SceneActorControl_TickVisibility(struct ChaseActor *actor)
 {
     struct SceneActorControlMotionState *state;
-    u32 unavailable = SceneActor_ActionsBlocked((void *)actor);
-    if (unavailable)
+    if (SceneActor_ActionsBlocked((struct RoomActor *)actor))
         return;
     state = SceneActorControl_GetMotionState(actor);
     if (!MotionState_TestFlags(state, 0x60))
         return;
-    {
-        u32 counter;
-        u32 value;
-        {
-            u16 *field = &state->visibilityFrame;
-            counter = (u32)*field << 16;
-        }
-        value = counter >> 16;
-        if (value <= 19) {
-            SetDrawableAndShadow(actor, (u8)(counter >> 18) & 1);
-        } else if (value <= 29) {
-            SetDrawableAndShadow(actor, (u8)(counter >> 17) & 1);
-        } else if (MotionState_TestFlags(state, 0x20)) {
-            ActorStatus_ClearDrawableFlags(actor, 1);
-            MotionState_ClearFlags(state, 0x20);
-            ActorShadow_Enable(actor->base.shadow);
-        } else {
-            ActorStatus_SetDrawableFlags(actor, 1);
-            MotionState_ClearFlags(state, 0x40);
-            ActorShadow_Disable(actor->base.shadow);
-        }
+    if (state->visibilityFrame <= 19) {
+        SetDrawableAndShadow(actor, (state->visibilityFrame >> 2) & 1);
+    } else if (state->visibilityFrame <= 29) {
+        SetDrawableAndShadow(actor, (state->visibilityFrame >> 1) & 1);
+    } else if (MotionState_TestFlags(state, 0x20)) {
+        ActorStatus_ClearDrawableFlags(actor, 1);
+        MotionState_ClearFlags(state, 0x20);
+        ActorShadow_Enable(actor->base.shadow);
+    } else {
+        ActorStatus_SetDrawableFlags(actor, 1);
+        MotionState_ClearFlags(state, 0x40);
+        ActorShadow_Disable(actor->base.shadow);
     }
-    {
-        u16 *counter = &state->visibilityFrame;
-        (*counter)++;
-    }
+    state->visibilityFrame++;
 }
 
 void SceneActorControl_StartStoredCurve(struct ChaseActor *actor)
@@ -265,69 +233,35 @@ static inline u8 IsUnavailable(struct ChaseActor *input)
 
 /* actor must be nonnull: its control context is loaded before the availability gate. */
 
-void SceneActorControl_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
+void SceneActorControl_RequestVisibility(struct ChaseActor *actor, const u16 *request)
 {
-    struct ChaseActor *actor = input;
-    const u16 *request = inputRequest;
     struct SceneActorControlMotionState *state = SceneActorControl_GetMotionState(actor);
-    u32 unavailable = IsUnavailable(actor);
-    if (unavailable)
+    if (IsUnavailable(actor))
         return;
     if (!SceneActor_MaskedHalfword(0x4000, &actor->base.motionFlags))
         return;
     SceneActorPlacement_SetFlags(0x800, &actor->base);
-    {
-        u32 requested = request[1];
-        if (requested == 0) {
-            u32 mask = 0x20;
-            u32 *flags;
-            u32 active;
-            u32 *savedFlags;
-            flags = &state->flags3D4;
-            active = *flags & mask;
-            savedFlags = flags;
-            active = SceneActorControl_TestFlags(active, ~0);
-            if (!active) {
-                u32 hidden = SceneActorVisibility_IsHidden(actor);
-                if (hidden) {
-                    state->visibilityFrame = 0;
-                    {
-                        u32 mask = ~0x50;
-                        {
-                            u32 old = *savedFlags & mask;
-                            *savedFlags = old | 0x20;
-                        }
-                    }
-                    Sound_PlaySong(0x21E);
-                }
+    if (request[1] == 0) {
+        if (!MotionState_TestFlags(state, 0x20)) {
+            if (SceneActorVisibility_IsHidden(actor)) {
+                state->visibilityFrame = 0;
+                MotionState_ClearFlags(state, 0x50);
+                MotionState_SetFlags(state, 0x20);
+                Sound_PlaySong(0x21E);
             }
-        } else if (requested == 1) {
-            u32 mask = 0x40;
-            u32 *flags;
-            u32 active;
-            u32 *savedFlags;
-            flags = &state->flags3D4;
-            active = *flags & mask;
-            savedFlags = flags;
-            active = SceneActorControl_TestFlags(active, ~0);
-            if (!active) {
-                u32 hidden = SceneActorVisibility_IsHidden(actor);
-                if (!hidden) {
-                    state->visibilityFrame = 0;
-                    {
-                        u32 mask = ~0x30;
-                        {
-                            u32 old = *savedFlags & mask;
-                            *savedFlags = old | 0x40;
-                        }
-                    }
-                    Sound_PlaySong(0x21E);
-                }
-            }
-        } else {
-            ActorStatus_SetDrawableFlags(actor, 1);
-            ActorShadow_Disable(actor->base.shadow);
         }
+    } else if (request[1] == 1) {
+        if (!MotionState_TestFlags(state, 0x40)) {
+            if (!SceneActorVisibility_IsHidden(actor)) {
+                state->visibilityFrame = 0;
+                MotionState_ClearFlags(state, 0x30);
+                MotionState_SetFlags(state, 0x40);
+                Sound_PlaySong(0x21E);
+            }
+        }
+    } else {
+        ActorStatus_SetDrawableFlags(actor, 1);
+        ActorShadow_Disable(actor->base.shadow);
     }
 }
 
@@ -348,16 +282,14 @@ void SceneActorControl_UpdateWanderTarget(struct ChaseActor *actor)
         SceneActorPlacement_SetFlags(0x800, &actor->base);
     }
     SceneActorControl_TickSway(actor);
-    {
-        s32 speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
-        if (ApproachStoredPoint(actor, (struct StoredCurve *)body->unknown3F0, speed)) {
-            if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
-                Trigger_ConsumePending(actor->base.receiver, 1);
-                SceneActorTerrain_EnterState(actor, 2, 0, 2);
-            }
-        } else {
-            actor->base.counter2AC++;
+    if (ApproachStoredPoint(actor, &body->curve,
+                            Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
+        if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
+            Trigger_ConsumePending(actor->base.receiver, 1);
+            SceneActorTerrain_EnterState(actor, 2, 0, 2);
         }
+    } else {
+        actor->base.counter2AC++;
     }
 }
 
@@ -420,7 +352,6 @@ void SceneActorRegistry_UnlinkActor(void *);
 u32 Bat_Destroy(struct RoomActor *s)
 {
     u8 *p = s->drawable;
-    struct SceneActorBody *q;
     u32 m;
     u32 v;
     if (s->drawableKind == 0)
@@ -431,18 +362,14 @@ u32 Bat_Destroy(struct RoomActor *s)
     m = 0x100;
     if (SceneActorChase_TestField(&s->placementFlags, m))
         SceneMessages_UnregisterReceiver(s->receiver);
-    {
-        u8 *r = s->shadow;
-        if (*r == 1)
-            Shadow_Destroy(r);
-    }
+    if (s->shadow[0] == 1)
+        Shadow_Destroy(s->shadow);
     m = 0x2000000;
     v = s->statusFlags & m;
-    q = &s->body;
     if (v == 0)
-        TerrainOverlay_QueueRemoveActor(q);
+        TerrainOverlay_QueueRemoveActor(&s->body);
 
-    SceneBody_Unregister(q);
+    SceneBody_Unregister(&s->body);
     Collider_Remove(&s->colliderA);
     SceneActorRegistry_UnlinkActor(s);
     return 0;

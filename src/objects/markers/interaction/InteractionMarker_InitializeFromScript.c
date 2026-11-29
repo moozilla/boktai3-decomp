@@ -14,15 +14,10 @@ s32 InteractionMarker_InitializeFromScript(struct InteractionMarker *marker, u32
     u8 *primaryPriority;
     struct ContactSwarmGraphics *graphics;
     struct ContactSwarmSprite *secondary;
-    u16 *paletteBase;
-    u32 keyword;
     s32 i;
-    u16 *argument;
     marker->id = id;
-    keyword = Script_SeekToKeyword('p');
-    if (keyword) {
-        u32 cell;
-        u32 height, surface;
+    if (Script_SeekToKeyword('p')) {
+        u32 cell, height, surface;
         struct TerrainCell *properties;
         struct TerrainCellOverride *override;
         struct ContactPosition *point;
@@ -36,10 +31,8 @@ s32 InteractionMarker_InitializeFromScript(struct InteractionMarker *marker, u32
         position = point;
         if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
             cell = 0;
-        else {
-            u32 row = gTerrainMap->rows[z];
-            cell = row + x;
-        }
+        else
+            cell = gTerrainMap->rows[z] + x;
         override = (struct TerrainCellOverride *)TerrainModifiers_FindCellOverride(cell, 1);
         if (override)
             properties = &override->cell;
@@ -57,9 +50,9 @@ s32 InteractionMarker_InitializeFromScript(struct InteractionMarker *marker, u32
         }
         marker->position.y = height;
     } else {
-        marker->position.x = keyword;
-        marker->position.y = keyword;
-        marker->position.z = keyword;
+        marker->position.x = 0;
+        marker->position.y = 0;
+        marker->position.z = 0;
         position = &marker->position;
     }
     if (Script_SeekToKeyword('s'))
@@ -75,11 +68,8 @@ s32 InteractionMarker_InitializeFromScript(struct InteractionMarker *marker, u32
         secondary = &marker->secondary.sprite;
         secondaryPriority = &marker->secondary.sprite.priority;
         secondaryPosition = &marker->secondary.sprite.position;
-        argument = marker->scriptArgs;
-        i = 1;
-        do {
-            *argument++ = Script_GetValue();
-        } while (--i >= 0);
+        for (i = 0; i < 2; i++)
+            marker->scriptArgs[i] = Script_GetValue();
     } else {
         graphics = &marker->primary.graphics;
         primary = &marker->primary.sprite;
@@ -90,63 +80,31 @@ s32 InteractionMarker_InitializeFromScript(struct InteractionMarker *marker, u32
         secondaryPriority = &marker->secondary.sprite.priority;
         secondaryPosition = &marker->secondary.sprite.position;
 
-        {
-            u32 zero = 0;
-            u16 *clear;
-            i = 1;
-            clear = &marker->scriptArgs[1];
-            do {
-                *clear-- = zero;
-            } while (--i >= 0);
-        }
+        for (i = 0; i < 2; i++)
+            marker->scriptArgs[i] = 0;
     }
-    {
-        u32 enabled;
-        enabled = Script_SeekToKeyword('h');
-        if (enabled)
-            marker->bodyEnabled = Script_GetValue();
-        else
-            marker->bodyEnabled = enabled;
-    }
+    if (Script_SeekToKeyword('h'))
+        marker->bodyEnabled = Script_GetValue();
+    else
+        marker->bodyEnabled = 0;
     if (marker->bodyEnabled) {
         SceneBody_Init(marker->body, marker->id, position, 0, 7, marker);
         TerrainOverlay_QueueAddActor(marker->body);
     }
-    paletteBase = &marker->paletteBase;
-    *paletteBase = 0xA9;
+    marker->paletteBase = 0xA9;
     AnimData_Load(graphics, 0xBA8);
     Sprite_Init(primary, graphics, 0);
-    {
-        struct ContactSwarmSprite *write = primary;
-        write->frame = 7;
-    }
-    AnimData_SelectPaletteBank(graphics, *paletteBase);
+    primary->frame = 7;
+    AnimData_SelectPaletteBank(graphics, marker->paletteBase);
     marker->primary.sprite.flags |= 0x200;
-    {
-        u8 *write = primaryPriority;
-        *write = 3;
-    }
+    *primaryPriority = 3;
     *primaryPosition = *position;
     AnimData_Load(secondaryGraphics, 0xBA8);
     Sprite_Init(secondary, secondaryGraphics, 0);
     secondary->frame = 7;
-    {
-        u32 tile = *paletteBase;
-        AnimData_SelectPaletteBank(secondaryGraphics, tile);
-    }
-    {
-        struct ContactSwarmSprite *read = secondary;
-        u32 flags;
-        flags = read->flags | 0x400;
-        {
-            struct ContactSwarmSprite *write = secondary;
-            write->flags = flags;
-        }
-    }
-    {
-        u8 *write = secondaryPriority;
-        *write = 3;
-    }
+    AnimData_SelectPaletteBank(secondaryGraphics, marker->paletteBase);
+    secondary->flags |= 0x400;
+    *secondaryPriority = 3;
     *secondaryPosition = *position;
     InteractionMarker_SetState(marker, InteractionMarker_TickIdle);
     return 0;

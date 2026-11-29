@@ -1,6 +1,5 @@
 #include "global.h"
 
-#define gRadialSineTable gUnk_086149C4
 struct MotionPosition {
     s16 x, y, z, pad;
 };
@@ -38,18 +37,15 @@ void Hresvelgr_InitializeRadialOffsets(struct Hresvelgr *actor)
     for (; i <= 3; i++) {
         struct MotionPosition *position;
         s32 angle;
-        s32 z;
-        // actor + i * 8 first, then the field offset: as one expression
-        // (&actor->radial[i]) fold moves 0x338 into the index sum. angle as a
-        // multiply (not i << 6) has fewer references, so position outranks
+        // actor + 0 * 8 first, then the field offset: as one expression
+        // (&actor->radial[0]) fold moves 0x338 into the index sum. angle as a
+        // multiply (not 0 << 6) has fewer references, so position outranks
         // it in register allocation.
         position = (struct MotionPosition *)(i * 8 + (u32)actor);
         position = (struct MotionPosition *)((u8 *)position + 0x338);
         angle = i * 64;
         position->x = TruncateFixed(gUnk_086149C4[(angle + 64) & 255] << 7);
         position->y = 0;
-        z = gUnk_086149C4[angle & 255];
-        z *= radius;
-        position->z = TruncateFixed(z);
+        position->z = TruncateFixed(gUnk_086149C4[angle & 255] * radius);
     }
 }

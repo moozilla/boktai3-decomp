@@ -4,7 +4,7 @@ void Camera_Reset(void);
 
 void sub_0822624C(void)
 {
-    struct SceneCameraController *camera = (void *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera != NULL) {
         camera->completionMode = 0;
         Camera_Reset();

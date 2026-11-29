@@ -4,10 +4,11 @@
 #include "system/game_state/game_state.h"
 #include "engine/ram.h"
 #include "engine/engine_pause.h"
+#include "player/player_slot_status.h"
 
-static inline u8 SceneEffectSchedule_TestOccupied(u32 mask, s32 bit, s32 index)
+static inline u8 Occupied(u32 *mask, s32 index)
 {
-    if (mask & (bit << index))
+    if (*mask & (1 << index))
         return TRUE;
     return FALSE;
 }
@@ -15,30 +16,14 @@ static inline u8 SceneEffectSchedule_TestOccupied(u32 mask, s32 bit, s32 index)
 struct SceneEffectScheduleEntry *SceneEffectSchedule_FindById(u32 id)
 {
     struct SceneEffectSchedule *manager = gSceneEffectSchedule;
-    s32 index;
-    u32 mask;
-    struct SceneEffectSchedule *cursor;
+    s32 i;
     if (!manager)
         return 0;
-    index = 0;
-    mask = manager->occupiedMask;
-    cursor = manager;
-    for (; index < 12; index++) {
-        if (SceneEffectSchedule_TestOccupied(mask, 1, index)) {
-            u32 offset = index * sizeof(manager->entries[0]);
-            if (cursor->entries[0].id == id)
-                return (void *)((u8 *)manager + (offset + sizeof(manager->task)));
-        }
-        cursor = (void *)((u8 *)cursor + sizeof(manager->entries[0]));
+    for (i = 0; i < 12; i++) {
+        if (Occupied(&manager->occupiedMask, i) && manager->entries[i].id == id)
+            return &manager->entries[i];
     }
     return 0;
-}
-
-static inline u8 Occupied(u32 *mask, s32 index)
-{
-    if (*mask & (1 << index))
-        return TRUE;
-    return FALSE;
 }
 
 struct SceneEffectScheduleEntry *SceneEffectSchedule_Allocate(struct SceneEffectSchedule *manager)
@@ -70,15 +55,10 @@ s32 SceneEffectSchedule_Tick(struct SceneEffectSchedule *manager)
     s32 i;
     if (!manager->occupiedMask)
         return 0;
-    {
-        if (Engine_PauseBits(0x400))
-            return 0;
-    }
-    {
-        u32 mask = 4;
-        if (gPlayerSlotStatus[0] & mask)
-            return 0;
-    }
+    if (Engine_PauseBits(0x400))
+        return 0;
+    if (PlayerSlot_ReadStatus(0, 4))
+        return 0;
     entry = initial;
     for (i = 11; i >= 0; entry++, i--) {
         if (entry->effect && (s16)entry->effect->slot < 0) {
@@ -140,10 +120,8 @@ void SceneEffectSchedule_AddFromScript(void)
 {
     struct SceneEffectScheduleEntry *entry;
     s32 time, delay;
-    {
-        if (Engine_PauseBits(0x400))
-            return;
-    }
+    if (Engine_PauseBits(0x400))
+        return;
     if (!gSceneEffectSchedule)
         return;
     entry = SceneEffectSchedule_Allocate(gSceneEffectSchedule);
@@ -194,6 +172,7 @@ void SceneEffectSchedule_RemoveFromScript(void)
     struct SceneEffectSchedule *manager = gSceneEffectSchedule;
     s32 id;
     struct SceneEffectScheduleEntry *entry;
+    s32 index;
     if (!manager)
         return;
     id = Script_GetKeywordValue('n', -1);
@@ -202,12 +181,7 @@ void SceneEffectSchedule_RemoveFromScript(void)
     entry = SceneEffectSchedule_FindById(id);
     if (!entry)
         return;
-    {
-        s32 index = entry->index;
-        u32 *mask;
-        mask = &manager->occupiedMask;
-        *mask &= ~(1 << index);
-    }
-
+    index = entry->index;
+    manager->occupiedMask &= ~(1 << index);
     Memory_Clear(entry, sizeof(*entry));
 }

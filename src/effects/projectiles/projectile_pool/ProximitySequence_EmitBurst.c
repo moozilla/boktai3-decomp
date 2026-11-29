@@ -25,18 +25,12 @@ void *SpriteEffectController_Create(void *, void *, u32, u32, u32, u32, u32, u32
 
 static inline s32 ProximitySequence_NextSpread(const u16 *table)
 {
-    u32 offset;
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    offset = gRandomIndex * 2;
-    return *(const u16 *)(offset + (u32)table);
+    return table[gRandomIndex];
 }
 static inline void ProximitySequence_CopyPosition(struct SceneVec *dst, struct SceneVec *src)
 {
     *dst = *src;
-}
-static inline void ProximitySequence_RaiseOrigin(struct SceneVec *p)
-{
-    p->y += 0x80;
 }
 
 s32 ProximitySequence_EmitBurst(struct ProximitySequence *p)
@@ -46,7 +40,7 @@ s32 ProximitySequence_EmitBurst(struct ProximitySequence *p)
     u32 attributes, palette;
     s32 random, base;
     ProximitySequence_CopyPosition(&position, &p->position);
-    ProximitySequence_RaiseOrigin(&position);
+    position.y += 0x80;
     random = ProximitySequence_NextSpread(gRandomTable);
     base = p->spread - 8;
     velocity.x = base + (random & 15);

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "gba/io_reg.h"
 #include "engine/video/palette_pulse.h"
 #include "ui/title/date_menu.h"
 #include "engine/input.h"
@@ -27,7 +28,7 @@ void DateMenu_InitializeDigitWidgets(struct DateMenu *menu)
     memcpy(pos, gUnk_0824FCCC, sizeof(pos));
     for (i = 0; i < 12; i++) {
         AnimSprite_InitLinked((u8 *)&menu->digits[i], menu->widgets[0].resource, 0, 0x30, 0, 0, 0,
-                          &pos[i]);
+                              &pos[i]);
         menu->digits[i].flags |= 1;
     }
     menu->year = 0;
@@ -45,25 +46,19 @@ s32 SunClock_GetBaseMinute(void);
 
 void DateMenu_LoadCurrentDate(struct DateMenu *p)
 {
-    s32 v, t;
+    s32 v;
     s32 i;
-    u32 *flags;
     v = SunClock_GetPackedDate() >> 16;
     p->year = ((u32)v >> 12) * 1000 + ((u32)(v & 0xf00) >> 8) * 100 + ((u32)(v & 0xf0) >> 4) * 10 +
               (v & 0xf);
-    t = SunClock_GetPackedDate() & 0xff00;
-    v = t >> 8;
+    v = (SunClock_GetPackedDate() & 0xff00) >> 8;
     p->month = ((u32)v >> 4) * 10 + (v & 0xf);
     v = SunClock_GetPackedDate() & 0xff;
     p->day = ((u32)v >> 4) * 10 + (v & 0xf);
     p->hour = SunClock_GetBaseHour();
     p->minute = SunClock_GetBaseMinute();
-    t = ~1;
-    flags = &p->digits[0].flags;
-    for (i = 11; i >= 0; i--) {
-        *flags &= t;
-        flags += 0x18;
-    }
+    for (i = 0; i < 12; i++)
+        p->digits[i].flags &= ~1;
 }
 
 struct Rect16 {
@@ -79,7 +74,8 @@ void DateMenu_UpdateCursor(struct DateMenu *p)
     p->widgets[2].flags &= ~1;
     switch (p->selection) {
         case 0:
-            *(u32 *)&r = 0;
+            r.x = 0;
+            r.y = 0;
             p->widgets[1].flags &= ~1;
             p->widgets[2].flags |= 1;
             Menu_SetTextRect(&p->widgets[1], &r);
@@ -177,11 +173,6 @@ void Sound_PlaySong(u32);
 
 void DateMenu_UpdateDigits(struct DateMenu *);
 
-struct AnimPanelKeys {
-    u16 held;
-    u16 pressed;
-};
-
 /* Tentative clock-setting layout of the AnimPanel task. */
 
 enum { CLOCK_DIR_NONE, CLOCK_DIR_UP, CLOCK_DIR_DOWN };
@@ -191,19 +182,19 @@ void DateMenu_HandleClockInput(struct DateMenu *p)
     s32 dir = CLOCK_DIR_NONE;
     s32 days;
 
-    if ((*(struct AnimPanelKeys *)gPadState).pressed & 0x40) {
+    if (gPadState[1] & DPAD_UP) {
         dir = CLOCK_DIR_UP;
-    } else if ((*(struct AnimPanelKeys *)gPadState).pressed & 0x80) {
+    } else if (gPadState[1] & DPAD_DOWN) {
         dir = CLOCK_DIR_DOWN;
-    } else if ((*(struct AnimPanelKeys *)gPadState).held & 0xC0) {
+    } else if (gPadState[0] & (DPAD_UP | DPAD_DOWN)) {
         if (++p->repeatTimer > 14 && Mod(p->repeatTimer, 5) == 0) {
-            if ((*(struct AnimPanelKeys *)gPadState).held & 0x40)
+            if (gPadState[0] & DPAD_UP)
                 dir = CLOCK_DIR_UP;
             else
                 dir = CLOCK_DIR_DOWN;
         }
     } else {
-        p->repeatTimer = dir;
+        p->repeatTimer = 0;
     }
 
     switch (p->selection) {
@@ -314,13 +305,13 @@ void DateMenu_Update(struct DateMenu *p)
             p->oldDay = p->day;
             p->oldHour = p->hour;
             p->oldMinute = p->minute;
-            if (gPadState[1] & 0x20) {
+            if (gPadState[1] & DPAD_LEFT) {
                 if (p->selection <= 0)
                     p->selection = 4;
                 else
                     p->selection--;
                 Sound_PlaySong(0xDC);
-            } else if (gPadState[1] & 0x10) {
+            } else if (gPadState[1] & DPAD_RIGHT) {
                 if (p->selection > 3)
                     p->selection = 0;
                 else
@@ -328,7 +319,7 @@ void DateMenu_Update(struct DateMenu *p)
                 Sound_PlaySong(0xDC);
             }
             DateMenu_HandleClockInput(p);
-            if (gPadState[1] & 8) {
+            if (gPadState[1] & START_BUTTON) {
                 Sound_PlaySong(0xDD);
                 SunClock_SetDateTime(p->year, p->month, p->day, p->hour, p->minute, 0, 1);
                 Time_CalculateSunriseSunset(0x23A666, 0x8BC000, 0);
@@ -360,12 +351,9 @@ void Anim_Remove(void *);
 
 void DateMenu_Destroy(struct DateMenu *p)
 {
-    struct AnimSprite *entry = p->digits;
-    s32 i = 11;
-    do {
-        Anim_Remove(entry);
-        entry++;
-    } while (--i >= 0);
+    s32 i;
+    for (i = 0; i < 12; i++)
+        Anim_Remove(&p->digits[i]);
     Anim_Remove(&p->widgets[3]);
     Anim_Remove(&p->widgets[2]);
     Anim_Remove(&p->widgets[1]);
@@ -388,16 +376,9 @@ void DateMenu_UpdateDigits(struct DateMenu *);
 
 void Menu_StartFadeIn(u32);
 
-static inline void RelocateDateCursor(struct DateMenu *menu, void *source, u8 **graphics)
-{
-    *graphics = menu->widgets[3].resource;
-    ResourceHeader_Relocate(*graphics, source);
-}
-
 s32 DateMenu_Initialize(struct DateMenu *menu)
 {
     void *resource;
-    u8 *cursorGraphics;
     u32 layer;
     void *bg;
     menu->state = 0;
@@ -418,13 +399,13 @@ s32 DateMenu_Initialize(struct DateMenu *menu)
     ResourceHeader_Relocate(menu->widgets[0].resource, resource);
     menu->digitResource = *(struct AnimSpriteResource *)menu->widgets[0].resource;
     AnimSprite_InitLinked((u8 *)&menu->widgets[0], menu->widgets[0].resource, 0x34, 0x10, 0, 0, 0,
-                      NULL);
+                          NULL);
     ResourceHeader_Relocate(menu->widgets[1].resource, resource);
     AnimSprite_InitLinked((u8 *)&menu->widgets[1], menu->widgets[1].resource, 0x26, 0x10, 0, 0, 0,
-                      NULL);
+                          NULL);
     ResourceHeader_Relocate(menu->widgets[2].resource, resource);
     AnimSprite_InitLinked((u8 *)&menu->widgets[2], menu->widgets[2].resource, 0x27, 0x10, 0, 0, 0,
-                      NULL);
+                          NULL);
     menu->widgets[1].flags |= 1;
     menu->widgets[2].flags |= 1;
     menu->savedPalette = menu->widgets[1].palette;
@@ -434,8 +415,9 @@ s32 DateMenu_Initialize(struct DateMenu *menu)
     menu->widgets[1].paletteBank = 0xE000;
     menu->widgets[2].paletteBank = 0xE001;
     resource = ScriptProc_Start(0xCB05, 0x530D);
-    RelocateDateCursor(menu, resource, &cursorGraphics);
-    AnimSprite_InitLinked((u8 *)&menu->widgets[3], cursorGraphics, 0x80, 0x10, 0, 0, 0, NULL);
+    ResourceHeader_Relocate(menu->widgets[3].resource, resource);
+    AnimSprite_InitLinked((u8 *)&menu->widgets[3], menu->widgets[3].resource, 0x80, 0x10, 0, 0, 0,
+                          NULL);
     DateMenu_InitializeDigitWidgets(menu);
     DateMenu_LoadCurrentDate(menu);
     DateMenu_UpdateDigits(menu);

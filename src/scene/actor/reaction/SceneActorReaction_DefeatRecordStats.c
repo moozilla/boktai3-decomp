@@ -71,49 +71,41 @@ u32 SceneActorReaction_DefeatRecordStats(struct ChaseActor *actor)
     struct ContactCollider *collider;
     struct ContactCollider *hit;
     u32 kind;
-    {
-        u32 mask = 0x1000;
-        u16 *flags2D4 = &actor->base.motionFlags;
-        if (*flags2D4 & mask) {
-            void **node = &group->contactNode;
-            SceneActorContacts_ReleaseNode(*node);
-            {
-                u16 value = *flags2D4 & ~mask;
-                u32 zero = 0;
-                *flags2D4 = value;
-                *node = (void *)zero;
-            }
+    u32 mask = 0x1000;
+    u16 *flags2D4 = &actor->base.motionFlags;
+    if (*flags2D4 & mask) {
+        void **node = &group->contactNode;
+        SceneActorContacts_ReleaseNode(*node);
+        {
+            u16 value = *flags2D4 & ~mask;
+            u32 zero = 0;
+            *flags2D4 = value;
+            *node = (void *)zero;
         }
     }
     if (actor->base.health <= 0) {
-        {
-            u16 *flags2D6 = &actor->base.reactionFlags;
-            u32 clear = ~0x49CB;
-            u16 value = clear & *flags2D6;
-            u32 zero = 0;
-            *flags2D6 = value;
-            actor->base.hitLockTimer = zero;
-        }
+        u16 *flags2D6 = &actor->base.reactionFlags;
+        u32 clear = ~0x49CB;
+        u16 value = clear & *flags2D6;
+        u32 zero = 0;
+        *flags2D6 = value;
+        actor->base.hitLockTimer = zero;
         if (Test2(&flags2C0, actor, 0x200)) {
             struct SceneActorChasePlacement *link = &group->common.placement;
             u32 one = 1;
             link->flags |= one;
         }
-        {
-            void *control = actor->base.onDefeat;
-            SceneActorTerrain_InstallControl(actor, control, 17);
-        }
+        SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 17);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
         if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
             Player_NotifyFirstSelectedSlot(actor->base.hitOwners, actor->base.hitAttributes);
             goto done;
         }
         {
-            u8 *address = &actor->base.category;
             u32 owner;
-            kind = *address;
+            kind = actor->base.category;
             owner = actor->base.hitOwners & 1;
-            category = address;
+            category = &actor->base.category;
             collider = &actor->base.colliderA;
             if (!owner)
                 goto record;
@@ -124,83 +116,80 @@ u32 SceneActorReaction_DefeatRecordStats(struct ChaseActor *actor)
             if (blocked)
                 goto record;
         }
-        {
-
-            if (kind != 5 && kind != 7 && kind != 6) {
-                STAT_INC(0x87C);
-                STAT_INC(0x538);
-                hit = &actor->base.colliderA;
-                {
-                    u32 index = *category - 1; /* category 1..25 */
-                    collider = hit;
-                    switch (index) {
-                        case 3:
-                            CASE_BODY(0X53A);
-                            break;
-                        case 0:
-                            CASE_BODY(0X53C);
-                            break;
-                        case 1:
-                            CASE_BODY(0X53E);
-                            break;
-                        case 2:
-                            CASE_BODY(0X540);
-                            break;
-                        case 13:
-                            CASE_BODY(0X54C);
-                            break;
-                        case 23:
-                            CASE_BODY(0X55C);
-                            break;
-                        case 9:
-                            CASE_BODY(0X546);
-                            break;
-                        case 4:
-                        case 5:
-                        case 6:
-                            CASE_BODY(0X542);
-                            break;
-                        case 20:
-                            CASE_BODY(0X554);
-                            break;
-                        case 17:
-                            CASE_BODY(0X550);
-                            break;
-                        case 18:
-                            CASE_BODY(0X552);
-                            break;
-                        case 16:
-                            CASE_BODY(0X54E);
-                            break;
-                        case 21:
-                            CASE_BODY(0X556);
-                            break;
-                        case 19:
-                            CASE_BODY(0X558);
-                            break;
-                        case 8:
-                            CASE_BODY(0X544);
-                            break;
-                        case 22:
-                            CASE_BODY(0X55A);
-                            break;
-                        case 11:
-                        case 12:
-                            CASE_BODY(0X54A);
-                            break;
-                        case 24:
-                            CASE_BODY(0X560);
-                            break;
-                    }
+        if (kind != 5 && kind != 7 && kind != 6) {
+            STAT_INC(0x87C);
+            STAT_INC(0x538);
+            hit = &actor->base.colliderA;
+            {
+                u32 index = *category - 1; /* category 1..25 */
+                collider = hit;
+                switch (index) {
+                    case 3:
+                        CASE_BODY(0X53A);
+                        break;
+                    case 0:
+                        CASE_BODY(0X53C);
+                        break;
+                    case 1:
+                        CASE_BODY(0X53E);
+                        break;
+                    case 2:
+                        CASE_BODY(0X540);
+                        break;
+                    case 13:
+                        CASE_BODY(0X54C);
+                        break;
+                    case 23:
+                        CASE_BODY(0X55C);
+                        break;
+                    case 9:
+                        CASE_BODY(0X546);
+                        break;
+                    case 4:
+                    case 5:
+                    case 6:
+                        CASE_BODY(0X542);
+                        break;
+                    case 20:
+                        CASE_BODY(0X554);
+                        break;
+                    case 17:
+                        CASE_BODY(0X550);
+                        break;
+                    case 18:
+                        CASE_BODY(0X552);
+                        break;
+                    case 16:
+                        CASE_BODY(0X54E);
+                        break;
+                    case 21:
+                        CASE_BODY(0X556);
+                        break;
+                    case 19:
+                        CASE_BODY(0X558);
+                        break;
+                    case 8:
+                        CASE_BODY(0X544);
+                        break;
+                    case 22:
+                        CASE_BODY(0X55A);
+                        break;
+                    case 11:
+                    case 12:
+                        CASE_BODY(0X54A);
+                        break;
+                    case 24:
+                        CASE_BODY(0X560);
+                        break;
                 }
             }
-            Player_AddExperience(actor->base.experience);
-            Player_RefreshLifeState(actor->base.hitAttributes, actor->base.fieldA1);
         }
+        Player_AddExperience(actor->base.experience);
+        Player_RefreshLifeState(actor->base.hitAttributes, actor->base.fieldA1);
     record:
         if (!SceneActorChase_Test(Mask(flags2C0, 0x80), ~0))
             SceneActorRecord_RecordDefeat(actor);
-        ((struct ContactCollider *)collider)->flags |= 4;
+        collider->flags |= 4;
     done:
         return 1;
     }

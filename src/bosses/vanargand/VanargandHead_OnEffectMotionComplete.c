@@ -5,7 +5,7 @@ void VanargandHead_OnEffectMotionComplete(void *owner, struct SpatialEntry *othe
 {
     struct SpriteTrail *trail = owner;
     u8 one = 1;
-    trail->state = one;
+    trail->state = 1;
     trail->entered = one;
     trail->frame = 0;
 }

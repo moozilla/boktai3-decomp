@@ -1,14 +1,16 @@
 #include "global.h"
+#include "scene/camera/scene_camera_controller.h"
+#include "engine/ram.h"
 
-void Camera_ResetOffset(s32 a)
+void Camera_ResetOffset(s32 duration)
 {
-    u8 *s = *(u8 **)0x03005420;
-    if (s != 0) {
-        if (a <= 1) {
-            *(u16 *)(s + 0x54) = 0;
+    struct SceneCameraController *camera = gActiveCamera;
+    if (camera != NULL) {
+        if (duration <= 1) {
+            camera->secondaryMode = 0;
         } else {
-            *(u16 *)(s + 0x56) = a;
-            *(u16 *)(s + 0x54) = 3;
+            camera->secondaryTimer = duration;
+            camera->secondaryMode = 3;
         }
     }
 }

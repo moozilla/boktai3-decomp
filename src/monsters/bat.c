@@ -203,17 +203,19 @@ s32 Bat_Init(void *object)
     struct ChaseActor *actor = object;
     struct ContactPosition tmp;
     u32 flag;
+    s32 groundHeight;
+    s32 offset;
     bat->flags3D4 = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_BAT);
     SceneActorControl_SetDefaultProfile(actor);
-    if (MonsterInit_GetDrawableKind(actor) == 0) {
+    if (actor->base.drawableKind == 0) {
         u8 *heap;
         actor->base.drawable = Heap_Alloc(0x5C);
         Memory_Clear(actor->base.drawable, 0x5C);
         heap = MonsterInit_Drawable(actor);
         MonsterInit_InitializeSprite(heap, 0xDA6D, 0x5BB7);
-        if (MonsterInit_GetCategory(actor) == 0x11 || MonsterInit_GetCategory(actor) == 0x17)
+        if (actor->base.category == 0x11 || MonsterInit_GetCategory(actor) == 0x17)
             heap[7] = 1;
         actor->base.body.direction = 0;
     } else {
@@ -221,7 +223,7 @@ s32 Bat_Init(void *object)
         void *res;
         actor->base.drawable = Heap_Alloc(0x80);
         Memory_Clear(actor->base.drawable, 0x80);
-        heap = MonsterInit_Drawable(actor);
+        heap = actor->base.drawable;
         ZeroFill8(&tmp);
         res = ScriptProc_Start(0xCB05, 0xDA6D);
         *(struct DisplayResourceHeader *)heap = *(struct DisplayResourceHeader *)res;
@@ -253,19 +255,14 @@ s32 Bat_Init(void *object)
             position.z += 0x80;
         bat->initialPosition = position;
         actor->base.terrainCell = MonsterInit_CellId(&bat->initialPosition);
-        {
-            s32 groundHeight =
-                MonsterInit_TerrainHeight(actor->base.terrainCell, &bat->initialPosition);
-            s32 offset;
-            u16 *ground = &actor->base.groundHeight;
-            *ground = groundHeight;
-            offset = (u16)actor->base.body.position.y - groundHeight;
-            actor->base.heightOffset = offset;
-            bat->height = offset;
-            actor->base.body.position.y = *ground;
-            bat->field3DE = *ground;
-            bat->field3EA = *ground;
-        }
+        groundHeight = MonsterInit_TerrainHeight(actor->base.terrainCell, &bat->initialPosition);
+        actor->base.groundHeight = groundHeight;
+        offset = (u16)actor->base.body.position.y - groundHeight;
+        actor->base.heightOffset = offset;
+        bat->height = offset;
+        actor->base.body.position.y = actor->base.groundHeight;
+        bat->field3DE = actor->base.groundHeight;
+        bat->field3EA = actor->base.groundHeight;
     }
     MonsterInit_ReadBatPalette(actor, 0x2D2, 0x192);
 
@@ -293,10 +290,10 @@ s32 Bat_Init(void *object)
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
-    if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
+    if (Script_GetKeywordValue(0x53, 0) || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
-    if (MonsterInit_GetDrawableKind(actor) == 0)
+    if (actor->base.drawableKind == 0)
         DisplaySequence_Step(actor->base.drawable);
     else
         Anim_Step(actor->base.drawable + 0x20, actor->base.drawable);

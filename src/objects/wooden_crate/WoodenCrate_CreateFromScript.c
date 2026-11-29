@@ -3,10 +3,6 @@
 #include "scene/collision/contact_actor.h"
 #include "engine/ram.h"
 #include "objects/wooden_crate/wooden_crate.h"
-struct WoodenCrateManager {
-    u8 pad[0x18];
-    void *animationData;
-};
 struct WoodenCrateManager *WoodenCrate_GetOrCreateManager(void);
 struct WoodenCrate *WoodenCrate_AllocateSlot(struct WoodenCrateManager *);
 void WoodenCrate_InitCollider(struct WoodenCrate *);
@@ -24,9 +20,9 @@ struct CrateArguments {
 // confidence=low: allocates a crate slot and reads sprite, trigger and callback options from the script.
 void WoodenCrate_CreateFromScript(void)
 {
-    struct WoodenCrateManager *manager = gWoodenCrateManager;
+    struct WoodenCrateManager *manager = (struct WoodenCrateManager *)gWoodenCrateManager;
     struct WoodenCrate *crate;
-    struct WoodenCrate *sprite;
+    struct DisplaySequenceSprite *sprite;
     if (!manager) {
         manager = WoodenCrate_GetOrCreateManager();
         if (!manager)
@@ -35,9 +31,9 @@ void WoodenCrate_CreateFromScript(void)
     crate = WoodenCrate_AllocateSlot(manager);
     if (!crate)
         return;
-    sprite = crate;
+    sprite = (struct DisplaySequenceSprite *)crate;
     AnimData_Load(crate->resource, 0xBB68);
-    Sprite_Init(crate, crate->resource, 0);
+    Sprite_Init(sprite, crate->resource, 0);
     crate->state = 1;
     crate->changed = 1;
     if (Script_SeekToKeyword('p')) {
@@ -71,6 +67,6 @@ void WoodenCrate_CreateFromScript(void)
         Anim_SetSequence(&crate->animation, manager->animationData, 2, (u8)crate->palette,
                          crate->sequenceFlags);
     crate->originalFlags = crate->crateFlags;
-    DisplaySequence_StepSprite((struct DisplaySequenceSprite *)sprite, &crate->animation);
+    DisplaySequence_StepSprite(sprite, &crate->animation);
     WoodenCrate_InitCollider(crate);
 }

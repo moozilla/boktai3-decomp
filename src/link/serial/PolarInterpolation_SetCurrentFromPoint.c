@@ -1,12 +1,13 @@
 #include "global.h"
+#include "link/serial/polar_interpolation.h"
 
-void Math_GetTargetAngleAndDistance(u8 *, u32, u8 *, u16 *);
+void Math_GetTargetAngleAndDistance(struct PolarInterp *, struct SceneVec *, u8 *, u16 *);
 
-void PolarInterpolation_SetCurrentFromPoint(u8 *p, u32 q)
+void PolarInterpolation_SetCurrentFromPoint(struct PolarInterp *interp, struct SceneVec *point)
 {
-    u8 a;
-    u16 b;
-    Math_GetTargetAngleAndDistance(p, q, &a, &b);
-    *(u32 *)(p + 4) = a << 8;
-    *(u32 *)(p + 0x10) = b << 8;
+    u8 angle;
+    u16 distance;
+    Math_GetTargetAngleAndDistance(interp, point, &angle, &distance);
+    interp->angle = angle << 8;
+    interp->radius = distance << 8;
 }

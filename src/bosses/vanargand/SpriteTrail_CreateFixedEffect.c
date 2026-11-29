@@ -14,6 +14,7 @@ s32 SpriteTrail_CreateFixedEffect(struct SpriteTrailPool *pool, struct TrailVect
 {
     s32 index, i;
     struct SpriteTrail *p = MotionEffectPool_FindFreeEntry(pool, &index);
+    s32 y;
     register struct TrailVector *position;
     struct DisplaySequenceSprite *head, *tail, *sprite;
     struct TrailVector *history;
@@ -40,11 +41,8 @@ s32 SpriteTrail_CreateFixedEffect(struct SpriteTrailPool *pool, struct TrailVect
     for (i = 3; i >= 0;) {
         Vector3_CopyComponents(history, position);
         sprite->position.x = (p->position.x >> 12) - gSceneCamera->x;
-        {
-            s32 y = position->y;
-            s32 z = position->z;
-            sprite->position.y = ((z + y) >> 12) + 96;
-        }
+        y = position->y;
+        sprite->position.y = ((position->z + y) >> 12) + 96;
         sprite->position.z = position->z >> 12;
         sprite->flags &= ~1;
         Sprite_LinkToList(head, 0);
@@ -58,11 +56,8 @@ s32 SpriteTrail_CreateFixedEffect(struct SpriteTrailPool *pool, struct TrailVect
     sprite = tail;
     for (; i >= 0;) {
         sprite->position.x = (p->position.x >> 12) - gSceneCamera->x;
-        {
-            s32 y = position->y;
-            s32 z = position->z;
-            sprite->position.y = ((z + y) >> 12) + 96;
-        }
+        y = position->y;
+        sprite->position.y = ((position->z + y) >> 12) + 96;
         sprite->position.z = position->z >> 12;
         sprite->flags &= ~1;
         Sprite_LinkToList(tail, 0);

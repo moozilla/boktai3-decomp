@@ -3,7 +3,7 @@ s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void SceneCharacter_UpdateAnimationSeven(u32 a, struct SceneActor *p)
 {
     u32 r;
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
@@ -47,6 +47,6 @@ void SceneCharacter_UpdateAnimationSeven(u32 a, struct SceneActor *p)
         p->animationPhase = 0;
         p->stateFrame = 0;
     }
-    if (DisplayAnimation_TestFinished(&p->drawable.common) != 0)
+    if (DisplayAnimation_TestFinished(&p->drawable.common))
         p->finished = 1;
 }

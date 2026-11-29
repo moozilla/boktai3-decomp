@@ -3,6 +3,8 @@
 #include "ui/widgets/scene_input.h"
 #include "scene/collision/contact_swarm.h"
 #include "engine/video/display_sequence.h"
+#include "engine/video/sprite.h"
+#include "ui/books/collection_display_resources.h"
 struct CollectionMenu {
     struct Task task;
     void *backgroundMap;
@@ -14,7 +16,7 @@ struct CollectionMenu {
     s16 pulseFrame;
     u16 unknown366;
     struct ContactSwarmGraphics graphics[27];
-    struct ContactSwarmSprite entries[27];
+    struct DisplaySequenceSprite entries[27];
     struct DisplaySequenceState sequence;
     void *sequenceResource;
     u32 unknownB14[27];
@@ -35,7 +37,9 @@ u32 Collection_GetPageEntryCount(u32 i);
 void Collection_SetEntryUnlocked(s32 bit);
 u32 Collection_IsEntryUnlocked(u32 i);
 void Collection_UnlockEntryFromScript(void);
-s32 Collection_CountUnlockedEntries();
+#define COLLECTION_ENTRY_COUNT 27
+
+s32 Collection_CountUnlockedEntries(void);
 u32 Collection_IsComplete(void);
 s32 Collection_UpdateEntryVisibility(struct CollectionMenu *menu);
 s32 Collection_UpdateCountDigits(struct CollectionMenu *p);

@@ -22,5 +22,6 @@ s32 EffectGroup_Unlink(struct EffectGroupPool *pool, struct EffectGroup *group)
         pool->head = next;
     if (next)
         next->previous = previous;
-    return group->active = 0;
+    group->active = 0;
+    return 0;
 }

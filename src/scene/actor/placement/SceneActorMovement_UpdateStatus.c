@@ -5,7 +5,7 @@ static inline void SceneActorMovement_Wake(struct ChaseActor *actor)
 {
     /* wake-up transition when the stun flag is set */
     if (!ActorStatus_IsDown(actor) && ActorStatus_BehaviorFlags(actor, 0x1000)) {
-        SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x1000);
+        actor->base.behaviorFlags &= ~0x1000;
         actor->base.reactionStart.x = actor->base.body.position.x;
         actor->base.reactionStart.z = actor->base.body.position.z;
         actor->base.reactionEnd.x = actor->base.body.position.x;
@@ -45,9 +45,8 @@ static inline void SceneActorMovement_ApplyReactionFlags(struct ChaseActor *acto
     }
 }
 
-s32 SceneActorMovement_UpdateStatus(struct ChaseActor *object)
+s32 SceneActorMovement_UpdateStatus(struct ChaseActor *actor)
 {
-    struct ChaseActor *actor = (void *)object;
     ActorStatus_Palette(actor);
     SceneActorMovement_Wake(actor);
     ActorStatus_Blink(actor);
@@ -55,7 +54,7 @@ s32 SceneActorMovement_UpdateStatus(struct ChaseActor *object)
     ActorStatus_Particles(actor);
     if (!ActorStatus_IsDown(actor))
         ActorStatus_FaceTarget(actor);
-    ActorStatus_StoreByte(&actor->base.colliderB.direction, actor->base.body.direction);
-    ActorStatus_StoreByte(&actor->base.colliderA.direction, actor->base.body.direction);
+    actor->base.colliderB.direction = actor->base.body.direction;
+    actor->base.colliderA.direction = actor->base.body.direction;
     return 1;
 }

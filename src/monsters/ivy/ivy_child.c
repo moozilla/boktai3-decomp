@@ -7,6 +7,8 @@
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
 #include "scene/collision/packed_contact_vector.h"
+#include "monsters/ivy/phase_object.h"
+#include "engine/math/monster_particle_random.h"
 
 struct IvyBurstScene {
     u8 unknown0[0x1C];
@@ -139,20 +141,14 @@ static inline struct SwordPhase *Sword_ChildPhase(struct IvyBurstPrefix *actor, 
     return &actor->children[index].motion.phase;
 }
 
-static inline struct SwordMotion *Sword_ChildMotion(struct IvyBurstPrefix *actor, s32 index)
-{
-    return &actor->children[index].motion;
-}
-
 void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
 {
-    s32 remainder;
     if (Ivy_TakeBurstStart(actor)) {
         s32 i = 0;
         struct IvyBurstPart *parts = actor->parts;
         for (; i <= 3; i++) {
             if (Sword_ChildIsActive(&actor->children[i])) {
-                struct SwordMotion *motion = Sword_ChildMotion(actor, i);
+                struct SwordMotion *motion = &actor->children[i].motion;
                 Sword_SetPhase(Sword_ChildPhase(actor, i), 1, 5);
                 motion->update = TargetMotion_UpdateFlashingExit;
             }
@@ -180,8 +176,7 @@ void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
     }
     if (actor->callback)
         Callback_InvokeActor(actor, actor->callback);
-    remainder = Mod(actor->counter, 2);
-    if (remainder == 0) {
+    if (Mod(actor->counter, 2) == 0) {
         struct PackedContactVector range;
         struct PackedContactVector position;
         struct SceneVec offset;
@@ -195,28 +190,28 @@ void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
         ZeroFill8(&offset);
         switch (actor->burstIndex) {
             case 0:
-                offset.z = (offset.x = -120);
+                offset.z = offset.x = -120;
                 actor->burstIndex++;
                 Sound_PlaySong(366);
                 break;
 
             case 1:
-                offset.z = (offset.x = -75);
+                offset.z = offset.x = -75;
                 actor->burstIndex++;
                 break;
 
             case 2:
-                offset.z = (offset.x = -30);
+                offset.z = offset.x = -30;
                 actor->burstIndex++;
                 break;
 
             case 3:
-                offset.z = (offset.x = 15);
+                offset.z = offset.x = 15;
                 actor->burstIndex++;
                 break;
 
             case 4:
-                offset.z = (offset.x = 60);
+                offset.z = offset.x = 60;
                 actor->burstIndex = 0;
                 break;
         }
@@ -233,7 +228,7 @@ void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
             actor->control.state = 0;
             actor->control.phase = 0;
             Ivy_SetFlags(&actor->control, 1);
-            if ((actor->scene->mode != 4) && (actor->script)) {
+            if (actor->scene->mode != 4 && actor->script) {
                 s32 values[8];
                 struct ScriptUtilityArguments arguments;
                 values[0] = actor->position.x;
@@ -254,7 +249,7 @@ void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
         actor->effectFlags &= ~1;
         actor->flash++;
     }
-    (actor->counter)++;
+    actor->counter++;
 }
 
 /* Ivy_OnUpdateIdle: Empty callback at the end of the main Ivy state handlers; idle role tentative */
@@ -263,23 +258,16 @@ void Ivy_OnUpdateIdle(void)
 {
 }
 
-struct P {
-    u8 f[0xcc8];
-    void *a;
-    u8 g[0xcd0 - 0xccc];
-    void *b;
-};
-
 s32 Callback_InvokeActor(void *, void *);
 
 void Ivy_UpdateGroundHeight(void *);
 
-void Ivy_UpdateActions(struct P *p)
+void Ivy_UpdateActions(struct PhaseObject *p)
 {
-    if (p->a != 0) {
-        Callback_InvokeActor(p, p->a);
-        if (p->b != 0)
-            Callback_InvokeActor(p, p->b);
+    if (p->update) {
+        Callback_InvokeActor(p, p->update);
+        if (p->secondaryUpdate)
+            Callback_InvokeActor(p, p->secondaryUpdate);
         Ivy_UpdateGroundHeight(p);
     }
 }
@@ -475,9 +463,8 @@ void Ivy_OnChildContact(struct SwordContact *source, struct SwordContact *target
         } else {
             Sword_ContactDisplacement(&displacement, (void *)target->pos, (void *)source->pos);
             if (displacement.x == 0 && displacement.z == 0) {
-                u32 *counter = &gRandomIndex;
-                *counter = (*counter + 1) & 0x3FF;
-                child->direction = ((const u16 *)RANDOM_TABLE_ADDR)[*counter];
+                gRandomIndex = (gRandomIndex + 1) & 0x3FF;
+                child->direction = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
             } else {
                 child->direction = Math_Atan2(displacement.x, displacement.z);
             }
@@ -541,13 +528,11 @@ typedef char IvyChildPulseSizeCheck[sizeof(struct IvyChildPulse) == 0x190 ? 1 : 
 
 void Ivy_UpdateChildBobbing(struct IvyChildPulse *s)
 {
-    u32 *c = &s->bobTicks;
-    if ((*c & 3) == 0)
+    if ((s->bobTicks & 3) == 0)
         s->verticalVelocity += s->verticalAcceleration;
-    *c = *c - 1;
-    if (*c == 0) {
+    if (--s->bobTicks == 0) {
         s->verticalAcceleration = -s->verticalAcceleration;
-        *c = 0x28;
+        s->bobTicks = 0x28;
     }
     s->y += s->verticalVelocity;
 }
@@ -606,11 +591,9 @@ void ActorPhase_ApproachNeutral(struct IvyChildPulse *p)
     p->blendHigh = phase;
     if (phase == 64) {
         u32 random;
-        u32 offset;
         p->blendUpdate = Ivy_BeginChildPulse;
         gRandomIndex = (gRandomIndex + 1) & 1023;
-        offset = gRandomIndex * 2;
-        random = *(const u16 *)(offset + (u32)gRandomTable);
+        random = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
         random &= 1;
         p->orbitDirection = random ? 1 : -1;
         SwordWaveComponent_SetAction((void *)p, 1, 1);

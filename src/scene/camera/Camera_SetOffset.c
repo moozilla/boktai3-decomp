@@ -1,26 +1,19 @@
 #include "global.h"
 #include "engine/ram.h"
-struct S {
-    u8 pad[0x54];
-    u16 f54;
-    u16 f56;
-    u8 pad2[0x60 - 0x58];
-    u16 f60;
-    u16 f62;
-    u16 f64;
-};
-void Camera_SetOffset(s32 n, u16 *a)
+#include "scene/camera/scene_camera_controller.h"
+
+void Camera_SetOffset(s32 duration, struct CameraPosition *target)
 {
-    struct S *p = gActiveCamera;
-    if (p) {
-        p->f60 = a[0];
-        p->f62 = a[1];
-        p->f64 = a[2];
-        if (n <= 1) {
-            p->f54 = 1;
+    struct SceneCameraController *camera = gActiveCamera;
+    if (camera) {
+        camera->target.x = target->x;
+        camera->target.y = target->y;
+        camera->target.z = target->z;
+        if (duration <= 1) {
+            camera->secondaryMode = 1;
         } else {
-            p->f56 = n;
-            p->f54 = 2;
+            camera->secondaryTimer = duration;
+            camera->secondaryMode = 2;
         }
     }
 }

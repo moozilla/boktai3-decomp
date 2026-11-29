@@ -29,7 +29,7 @@ void DisplayTrack_SetSequenceFromScript(void)
                 if (event) {
                     track->sequenceEvent = Script_GetValue();
                 } else {
-                    track->sequenceEvent = event;
+                    track->sequenceEvent = 0;
                 }
                 event = track->sequenceEvent;
                 if (event && (event = Script_SeekToKeyword('e'))) {

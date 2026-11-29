@@ -1,19 +1,16 @@
-#include "global.h"
+#include "bosses/vanargand/sprite_trail.h"
+#include "scene/collision/spatial_index.h"
 
-void SpriteGroup_RemoveSlot(u8 *, u8 *, s32);
-void SpatialIndex_RemoveEntry(u8 *);
+u32 SpriteGroup_RemoveSlot(struct SpriteTrailPool *, struct SpriteTrail *, s32);
 
-u32 VanargandHead_DestroyEffectPool(u8 *p)
+u32 VanargandHead_DestroyEffectPool(struct SpriteTrailPool *pool)
 {
-    u8 *q = p + 0x20;
-    s32 i = 0;
-    do {
-        if (*(u32 *)(p + 0x18) & (1 << i)) {
-            SpriteGroup_RemoveSlot(p, q, i);
-        }
-        SpatialIndex_RemoveEntry(q + 0xC8);
-        i++;
-        q += 0x258;
-    } while (i <= 3);
+    struct SpriteTrail *trail = pool->entries;
+    s32 i;
+    for (i = 0; i < 4; i++, trail++) {
+        if (pool->activeMask & (1 << i))
+            SpriteGroup_RemoveSlot(pool, trail, i);
+        SpatialIndex_RemoveEntry((void *)trail->renderCollider);
+    }
     return 0;
 }

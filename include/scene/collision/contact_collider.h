@@ -3,16 +3,20 @@
 
 #include "scene/collision/contact_position.h"
 
+/* ContactCollider.flags bit that takes the collider out of contact tests. */
+#define CONTACT_COLLIDER_DISABLED 4
+
 struct ContactCollider {
     struct ContactCollider *next; /* intrusive collider-manager list link */
     u16 collisionId;
     u16 flags;
-    u8 unknown8[2];
+    u16 unknown8;
     u16 contactFlags; /* 0xA: bit four enables player cost processing */
     struct ContactPosition position;
     struct ContactPosition offset, bounds;
     s16 x, y, z;
-    u8 unknown2A[0xA];
+    u8 unknown2A[2];
+    struct ContactPosition hitPoint; /* 0x2C: where a segment collider met a box */
     u32 statRewardFlags; /* 0x34: selects player hundredths gain on contact (tentative) */
     u32 reactionFlags;
     u16 unknown3C, cost;   /* 0x3C: base power, 0x3E: calculated damage */

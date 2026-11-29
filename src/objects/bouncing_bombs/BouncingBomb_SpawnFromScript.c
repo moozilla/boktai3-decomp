@@ -3,17 +3,9 @@
 
 #include "gba/macro.h"
 #include "gba/syscall.h"
-#include "scene/collision/packed_contact_vector.h"
-u8 *BouncingBomb_Spawn(struct PackedContactVector *, struct PackedContactVector *, struct PackedContactVector *, s32, s32, s32,
-                         s32);
-// The plain conditional expression keeps each of the six expansions short before combine,
-// which keeps &pos ahead of b in global allocation (r8 and sb, as in the ROM).
-static inline s32 optionalValue(void)
-{
-    return Script_GetPc() ? Script_GetValue() : 0;
-}
+#include "objects/bouncing_bombs/bouncing_object.h"
 
-static inline void BouncingBomb_ClearVector(struct PackedContactVector *vector)
+static inline void BouncingBomb_ClearVector(struct ContactPosition *vector)
 {
     CpuFill32(0, vector, sizeof(*vector));
 }
@@ -21,46 +13,38 @@ static inline void BouncingBomb_ClearVector(struct PackedContactVector *vector)
 // category), v (velocity), l and n, and sets flag 1 at 0x134.
 void BouncingBomb_SpawnFromScript(void)
 {
-    struct PackedContactVector pos;
-    struct PackedContactVector vel;
-    struct PackedContactVector zero;
-    s32 a;
-    s32 l;
-    s32 n;
-    s32 b;
-    u8 *object;
-    b = 0;
-    a = 0;
+    struct ContactPosition pos;
+    struct ContactPosition vel;
+    struct ContactPosition target;
+    s32 shot;
+    s32 strength;
+    s32 id;
+    s32 category;
+    struct BouncingObject *object;
+    category = 0;
+    shot = 0;
     if (Script_SeekToKeyword('p')) {
-        pos.x = optionalValue();
-        pos.y = optionalValue();
-        pos.z = optionalValue();
+        pos.x = Script_GetPc() ? Script_GetValue() : 0;
+        pos.y = Script_GetPc() ? Script_GetValue() : 0;
+        pos.z = Script_GetPc() ? Script_GetValue() : 0;
     }
     if (Script_SeekToKeyword('a')) {
-        a = optionalValue();
-        if (Script_GetPc())
-            b = Script_GetValue();
-        else
-            b = 0;
+        shot = Script_GetPc() ? Script_GetValue() : 0;
+        category = Script_GetPc() ? Script_GetValue() : 0;
     }
     if (Script_SeekToKeyword('v')) {
-        vel.x = optionalValue();
-        vel.y = optionalValue();
-        vel.z = optionalValue();
+        vel.x = Script_GetPc() ? Script_GetValue() : 0;
+        vel.y = Script_GetPc() ? Script_GetValue() : 0;
+        vel.z = Script_GetPc() ? Script_GetValue() : 0;
     } else {
         vel.x = 0;
         vel.y = 0;
         vel.z = 0;
     }
-    l = Script_GetKeywordValue('l', 0);
-    n = Script_GetKeywordValue('n', 0);
-    BouncingBomb_ClearVector(&zero);
-    object = BouncingBomb_Spawn(&pos, &vel, &zero, a, b, l, n);
-    if (object) {
-        u16 *flags = (u16 *)(object + 0x134);
-        u32 value = *flags;
-        u32 mask = 1;
-        mask |= value;
-        *flags = mask;
-    }
+    strength = Script_GetKeywordValue('l', 0);
+    id = Script_GetKeywordValue('n', 0);
+    BouncingBomb_ClearVector(&target);
+    object = BouncingBomb_Spawn(&pos, &vel, &target, shot, category, strength, id);
+    if (object)
+        object->flags |= 1;
 }

@@ -3,11 +3,11 @@
 void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, s32, s32, s32);
 s32 Callback_InvokeActor(void *, void *);
 
-void sub_0819E7B0(struct HresvelgrTravelActor *p)
+void sub_0819E7B0(struct HresvelgrTravelActor *actor)
 {
-    if (p->changed != 0) {
-        p->changed = 0;
-        Hresvelgr_SetAnimation(p, &p->animation, &p->animationData, 0, 1, 0);
+    if (actor->changed != 0) {
+        actor->changed = 0;
+        Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 0);
     }
-    Callback_InvokeActor(p, p->callback);
+    Callback_InvokeActor(actor, actor->callback);
 }

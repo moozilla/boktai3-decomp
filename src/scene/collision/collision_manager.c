@@ -4,16 +4,15 @@ s32 Bounds_TestOverlap(struct BoundsPosition *position, struct ContactPosition *
                        struct BoundsPosition *otherPosition, struct ContactPosition *otherExtents)
 {
     s32 extent = extents->x + otherExtents->x;
-    if (position->x - extent > otherPosition->x || otherPosition->x - extent > position->x)
-        goto separated;
-    extent = extents->y + otherExtents->y;
-    if (position->y - extent > otherPosition->y || otherPosition->y - extent > position->y)
-        goto separated;
-    extent = extents->z + otherExtents->z;
-    if (position->z - extent > otherPosition->z || otherPosition->z - extent > position->z)
-        goto separated;
-    return 1;
-separated:
+    if (position->x - extent <= otherPosition->x && otherPosition->x - extent <= position->x) {
+        extent = extents->y + otherExtents->y;
+        if (position->y - extent <= otherPosition->y && otherPosition->y - extent <= position->y) {
+            extent = extents->z + otherExtents->z;
+            if (position->z - extent <= otherPosition->z &&
+                otherPosition->z - extent <= position->z)
+                return 1;
+        }
+    }
     return -1;
 }
 
@@ -28,8 +27,8 @@ void Collision_DispatchOverlaps(struct SpatialEntry *body, struct SpatialLink *l
     position.z = body->position.z + body->offset.z;
     while (link) {
         other = link->entry;
-        if (SpatialEntry_TestFlags(other, 3) || other == body ||
-            other->mask == body->mask || other->hit == 1) {
+        if (SpatialEntry_TestFlags(other, 3) || other == body || other->mask == body->mask ||
+            other->hit == 1) {
             link = link->next;
             continue;
         }
@@ -41,7 +40,7 @@ void Collision_DispatchOverlaps(struct SpatialEntry *body, struct SpatialLink *l
             if (!(other->flags & 0x40))
                 body->callback(body->owner, other);
             if (!(body->flags & 0x40)) {
-                other->hit = overlap;
+                other->hit = 1;
                 other->hitTimer = 10;
                 other->callback(other->owner, body);
             }
@@ -72,8 +71,8 @@ s32 Collision_ProcessGroups(struct SpatialIndex *manager)
 
 s32 CategoryLists_Destroy(struct SpatialIndex *manager)
 {
-    s32 index = 0;
-    do {
+    s32 index;
+    for (index = 0; index < 10; index++) {
         struct SpatialLink *node = manager->buckets[index].passive;
         while (node) {
             struct SpatialLink *next = node->next;
@@ -86,8 +85,7 @@ s32 CategoryLists_Destroy(struct SpatialIndex *manager)
             Heap_Free(node);
             node = next;
         }
-        index++;
-    } while (index <= 9);
+    }
     gSpatialIndex = 0;
     return 0;
 }
@@ -97,14 +95,12 @@ void Collider_InitManagerBuckets(struct SpatialIndex *manager)
     s32 index;
     s32 width;
     manager->unknownB8 = -1;
-    index = 0;
-    do {
+    for (index = 0; index < 10; index++) {
         manager->buckets[index].active = 0;
         manager->buckets[index].passive = 0;
         manager->buckets[index].activeCount = 0;
         manager->buckets[index].passiveCount = 0;
-        index++;
-    } while (index <= 9);
+    }
     width = SceneTilemap_GetLayoutLength() << 5;
     if (width <= 0)
         width = 0x7fffffff;
@@ -156,12 +152,10 @@ void ScriptObjectPool_OnObjectComplete(void *context, struct SpatialEntry *other
 
 s32 ScriptObjectPool_QueueActiveObjects(struct RegistryE7BCManager *manager)
 {
-    struct RegistryE7BCObject *object = manager->objects;
     s32 index;
     for (index = 0; index < 12; index++) {
         if (manager->objects[index].active == 1)
-            SpatialIndex_InsertEntry(&object->collider);
-        object++;
+            SpatialIndex_InsertEntry(&manager->objects[index].collider);
     }
     return 0;
 }
@@ -193,21 +187,12 @@ struct RegistryE7BCManager *ScriptObjectPool_CreateManager(void)
 
 struct RegistryE7BCObject *ScriptObjectPool_FindFreeObject(struct RegistryE7BCManager *manager)
 {
-    s32 index = 0;
-    struct RegistryE7BCObject *object = manager->objects;
-    struct RegistryE7BCObject *result;
-    do {
-        if (object->active == 1) {
-            object++;
-            index++;
-        } else {
-            result = object;
-            goto end;
-        }
-    } while (index <= 11);
-    result = 0;
-end:
-    return result;
+    s32 index;
+    for (index = 0; index < 12; index++) {
+        if (manager->objects[index].active != 1)
+            return &manager->objects[index];
+    }
+    return NULL;
 }
 
 static inline s32 ScriptObjectPool_ReadOptionalValue(void)
@@ -357,22 +342,22 @@ s16 GameState_GetBikeRecoveryCount(void)
 
 void GameState_AddPickupRewardCount(s32 value)
 {
-    s32 clamped = (*(s16 *)(u32)&gGameState->unk892) + value;
+    s32 clamped = gGameState->unk892 + value;
     if (clamped > 0x3E7)
         clamped = 0x3E7;
     else if (clamped < 0)
         clamped = 0;
-    (*(s16 *)(u32)&gGameState->unk892) = clamped;
+    gGameState->unk892 = clamped;
 }
 
 void GameState_AddBikeRecoveryCount(s32 value)
 {
-    s32 clamped = (*(s16 *)(u32)&gGameState->unk894) + value;
+    s32 clamped = gGameState->unk894 + value;
     if (clamped > 0x3E7)
         clamped = 0x3E7;
     else if (clamped < 0)
         clamped = 0;
-    (*(s16 *)(u32)&gGameState->unk894) = clamped;
+    gGameState->unk894 = clamped;
 }
 
 void GameState_ResetActionCounts(void)

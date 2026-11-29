@@ -40,19 +40,16 @@ void ActorPool_RefreshTargets(struct ActorPoolManager *manager)
 int ActorPool_UpdateCallback(struct ActorPoolManager *manager)
 {
     struct PooledActor *actor = manager->head;
-    if (actor) {
-        u32 mask = 1;
-        do {
-            struct PooledActor *next = actor->previous;
-            if (actor->flags & mask) {
-                if (actor->destroy)
-                    actor->destroy(actor);
-                ActorPool_UnlinkObject(manager, actor);
-                Heap_Free(actor);
-            } else if (actor->update)
-                actor->update(actor);
-            actor = next;
-        } while (actor);
+    while (actor) {
+        struct PooledActor *next = actor->previous;
+        if (PooledActor_TestFlags(actor, 1)) {
+            if (actor->destroy)
+                actor->destroy(actor);
+            ActorPool_UnlinkObject(manager, actor);
+            Heap_Free(actor);
+        } else if (actor->update)
+            actor->update(actor);
+        actor = next;
     }
     manager->ticks++;
     manager->updateSlot = manager->ticks & 3;
@@ -77,11 +74,8 @@ int ActorPool_InitManager(struct ActorPoolManager *manager)
 {
     int i;
     gActorPoolManager = manager;
-    {
-        int zero = 0;
-        for (i = 3; i >= 0; i--)
-            manager->targets[i] = (void *)zero;
-    }
+    for (i = 0; i < 4; i++)
+        manager->targets[i] = 0;
     manager->head = 0;
     ActorPool_RefreshTargets(manager);
     return 0;
@@ -91,7 +85,7 @@ struct ActorPoolManager *ActorPool_CreateManager(void)
 {
     struct ActorPoolManager *manager;
     if (gActorPoolManager != 0)
-        return (void *)gActorPoolManager;
+        return gActorPoolManager;
     manager = Task_Create(8, sizeof(*manager));
     if (manager != 0) {
         Task_SetCallbacks(manager, (void (*)(void *))ActorPool_UpdateCallback,

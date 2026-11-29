@@ -5,29 +5,21 @@
 void Vanargand_SetPendingCue(void *, u16);
 u8 Callback_InvokeActor(void *, void *);
 void Vanargand_SetPairedMotionParameter(void *, u16);
-static inline s32 RandomValue(void)
-{
-    gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-    return *(u16 *)((gRandomIndex << 1) + (u32)gRandomTable);
-}
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, int, int, int);
 void Sound_PlaySong(u32);
 void Vanargand_UpdateSequencedPairAttack(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
-    u8 result;
     VanargandPairAttack_SetFlags(p, 0x40);
     Vanargand_SetPendingCue(p, 0);
     if (p->mode == 1) {
         VanargandPairAttack_SetFlags(p, 0x40000);
     }
-    result = Callback_InvokeActor(p, p->callback);
-    if (result)
+    if (Callback_InvokeActor(p, p->callback))
         return;
     if (p->pending) {
-        p->pending = result;
-        p->phase = result;
-        p->timer = result;
+        p->pending = 0;
+        VanargandPairAttack_EnterPhase(p, 0);
     }
     switch (p->phase) {
         case 0:
@@ -58,7 +50,7 @@ void Vanargand_UpdateSequencedPairAttack(struct VanargandPairAttack *p)
                 struct VanargandAttackPair *pair;
                 u32 firstState, secondState;
                 pair = Vanargand_GetAttackPair(self);
-                firstState = Vanargand_HalfState(pair, 0);
+                firstState = pair->halves[0].requestedState;
                 secondState = Vanargand_HalfState(pair, 1);
                 if (ScenePair_CountPositiveCounters(pair) == 2 && firstState == 5 &&
                     secondState == 5)
@@ -70,7 +62,7 @@ void Vanargand_UpdateSequencedPairAttack(struct VanargandPairAttack *p)
             if (p->timer == 0) {
                 if (Vanargand_HalfState(self->pair, 0) == 5)
                     PairedSceneActor_ApplyToSelectedHalves(self->pair, 1, 6);
-                if (Vanargand_HalfState(self->pair, 1) == 5)
+                if ((self->pair->halves[1].requestedState) == 5)
                     PairedSceneActor_ApplyToSelectedHalves(self->pair, 2, 6);
                 p->timer++;
             } else if (PairedSceneActor_AreSelectedHalvesFinished(self->pair)) {

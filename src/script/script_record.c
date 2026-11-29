@@ -51,12 +51,9 @@ s32 ScriptRecord_FindModifier(struct ScriptTargetEntry *out, s32 id)
 
 s32 ScriptRecord_GetTargetOption(void)
 {
-    s32 count;
-    if (gScriptRecordTable)
-        count = ((struct ScriptOptions *)gScriptRecordTable)->targetOption;
-    else
-        count = 0;
-    return count;
+    if (!gScriptRecordTable)
+        return 0;
+    return ((struct ScriptOptions *)gScriptRecordTable)->targetOption;
 }
 
 s32 ScriptRecord_FindExtendedModifier(struct ScriptWideEntry *out, s32 id)
@@ -85,12 +82,9 @@ s32 ScriptRecord_FindExtendedModifier(struct ScriptWideEntry *out, s32 id)
 
 s32 ScriptRecord_GetWideOption(void)
 {
-    s32 count;
-    if (gScriptRecordTable)
-        count = ((struct ScriptOptions *)gScriptRecordTable)->wideOption;
-    else
-        count = 0;
-    return count;
+    if (!gScriptRecordTable)
+        return 0;
+    return ((struct ScriptOptions *)gScriptRecordTable)->wideOption;
 }
 
 s32 ScriptRecord_FindAttributeModifier(struct ScriptShortEntry *out, s32 id)
@@ -117,12 +111,9 @@ s32 ScriptRecord_FindAttributeModifier(struct ScriptShortEntry *out, s32 id)
 
 s32 ScriptRecord_GetShortOption(void)
 {
-    s32 count;
-    if (gScriptRecordTable)
-        count = ((struct ScriptOptions *)gScriptRecordTable)->shortOption;
-    else
-        count = 0;
-    return count;
+    if (!gScriptRecordTable)
+        return 0;
+    return ((struct ScriptOptions *)gScriptRecordTable)->shortOption;
 }
 
 s32 ScriptRecord_FindByteModifier(struct ScriptByteEntry *out, s32 id)
@@ -255,15 +246,12 @@ static inline int ClampAmount(int x)
 
 void Actor_RecomputeScriptedValue(struct ScenePoolActor *actor)
 {
-    s32 i;
     struct StatModifier *modifiers = actor->modifiers;
-    struct StatModifier *entry;
+    s32 i;
     actor->amountLimit = actor->baseAmount;
-    for (i = 0; i < actor->modifierCount; i++) {
-        entry = &modifiers[i];
-        if (entry->state.record.kind == 6)
-            actor->amountLimit = entry->callback(entry, actor->amountLimit);
-    }
+    for (i = 0; i < actor->modifierCount; i++)
+        if (modifiers[i].state.record.kind == 6)
+            actor->amountLimit = modifiers[i].callback(&modifiers[i], actor->amountLimit);
     actor->amountLimit = ClampAmount(actor->amountLimit);
     actor->currentAmount = actor->amountLimit;
     actor->halfAmount = actor->amountLimit >> 1;
@@ -271,145 +259,81 @@ void Actor_RecomputeScriptedValue(struct ScenePoolActor *actor)
 
 s32 ModifierStats_ApplyKind0(struct ScenePoolActor *stats, s32 value)
 {
-    struct StatModifier *base = (*&stats)->modifiers;
-    s32 i = 0;
-    if (i < stats->modifierCount) {
-        struct StatModifier *modifier = base;
-        struct StatModifier *entry = base;
-        do {
-            if (entry->state.record.kind == 0)
-                value = entry->callback(modifier, value);
-            entry++;
-            modifier++;
-            i++;
-        } while (i < stats->modifierCount);
-    }
+    struct StatModifier *modifiers = stats->modifiers;
+    s32 i;
+    for (i = 0; i < stats->modifierCount; i++)
+        if (modifiers[i].state.record.kind == 0)
+            value = modifiers[i].callback(&modifiers[i], value);
     return value;
 }
 
 s32 ModifierStats_ApplyKind12(struct ScenePoolActor *stats, s32 value)
 {
-    struct StatModifier *base = (*&stats)->modifiers;
-    s32 i = 0;
-    if (i < stats->modifierCount) {
-        struct StatModifier *modifier = base;
-        struct StatModifier *entry = base;
-        do {
-            if (entry->state.record.kind == 12)
-                value = entry->callback(modifier, value);
-            entry++;
-            modifier++;
-            i++;
-        } while (i < stats->modifierCount);
-    }
+    struct StatModifier *modifiers = stats->modifiers;
+    s32 i;
+    for (i = 0; i < stats->modifierCount; i++)
+        if (modifiers[i].state.record.kind == 12)
+            value = modifiers[i].callback(&modifiers[i], value);
     return value;
 }
 
 s32 ModifierStats_ApplyKind15(struct ScenePoolActor *stats, s32 value)
 {
-    struct StatModifier *base = (*&stats)->modifiers;
-    s32 i = 0;
-    if (i < stats->modifierCount) {
-        struct StatModifier *modifier = base;
-        struct StatModifier *entry = base;
-        do {
-            if (entry->state.record.kind == 15)
-                value = entry->callback(modifier, value);
-            entry++;
-            modifier++;
-            i++;
-        } while (i < stats->modifierCount);
-    }
+    struct StatModifier *modifiers = stats->modifiers;
+    s32 i;
+    for (i = 0; i < stats->modifierCount; i++)
+        if (modifiers[i].state.record.kind == 15)
+            value = modifiers[i].callback(&modifiers[i], value);
     return value;
 }
 
 s32 ModifierStats_ApplyKind7(struct ScenePoolActor *stats, s32 value)
 {
-    struct StatModifier *base = (*&stats)->modifiers;
-    s32 i = 0;
-    if (i < stats->modifierCount) {
-        struct StatModifier *modifier = base;
-        struct StatModifier *entry = base;
-        do {
-            if (entry->state.record.kind == 7)
-                value = entry->callback(modifier, value);
-            entry++;
-            modifier++;
-            i++;
-        } while (i < stats->modifierCount);
-    }
+    struct StatModifier *modifiers = stats->modifiers;
+    s32 i;
+    for (i = 0; i < stats->modifierCount; i++)
+        if (modifiers[i].state.record.kind == 7)
+            value = modifiers[i].callback(&modifiers[i], value);
     return value;
 }
 
 s32 ModifierStats_ApplyKind11(struct ScenePoolActor *stats, s32 value)
 {
-    struct StatModifier *base = (*&stats)->modifiers;
-    s32 i = 0;
-    if (i < stats->modifierCount) {
-        struct StatModifier *modifier = base;
-        struct StatModifier *entry = base;
-        do {
-            if (entry->state.record.kind == 11)
-                value = entry->callback(modifier, value);
-            entry++;
-            modifier++;
-            i++;
-        } while (i < stats->modifierCount);
-    }
+    struct StatModifier *modifiers = stats->modifiers;
+    s32 i;
+    for (i = 0; i < stats->modifierCount; i++)
+        if (modifiers[i].state.record.kind == 11)
+            value = modifiers[i].callback(&modifiers[i], value);
     return value;
 }
 
 s32 ModifierStats_ApplyKinds4And14(struct ScenePoolActor *stats, s32 value)
 {
-    struct StatModifier *base = (*&stats)->modifiers;
-    s32 i = 0;
-    if (i < stats->modifierCount) {
-        struct StatModifier *modifier = base;
-        struct StatModifier *entry = base;
-        do {
-            if (entry->state.record.kind == 4 || entry->state.record.kind == 14)
-                value = entry->callback(modifier, value);
-            entry++;
-            modifier++;
-            i++;
-        } while (i < stats->modifierCount);
-    }
+    struct StatModifier *modifiers = stats->modifiers;
+    s32 i;
+    for (i = 0; i < stats->modifierCount; i++)
+        if (modifiers[i].state.record.kind == 4 || modifiers[i].state.record.kind == 14)
+            value = modifiers[i].callback(&modifiers[i], value);
     return value;
 }
 
 s32 ModifierStats_ApplyKinds2And5(struct ScenePoolActor *stats, s32 value)
 {
-    struct StatModifier *base = (*&stats)->modifiers;
-    s32 i = 0;
-    if (i < stats->modifierCount) {
-        struct StatModifier *modifier = base;
-        struct StatModifier *entry = base;
-        do {
-            if (entry->state.record.kind == 2 || entry->state.record.kind == 5)
-                value = entry->callback(modifier, value);
-            entry++;
-            modifier++;
-            i++;
-        } while (i < stats->modifierCount);
-    }
+    struct StatModifier *modifiers = stats->modifiers;
+    s32 i;
+    for (i = 0; i < stats->modifierCount; i++)
+        if (modifiers[i].state.record.kind == 2 || modifiers[i].state.record.kind == 5)
+            value = modifiers[i].callback(&modifiers[i], value);
     return value;
 }
 
 s32 ModifierStats_ApplyKind1(struct ScenePoolActor *stats, s32 value)
 {
-    struct StatModifier *base = (*&stats)->modifiers;
-    s32 i = 0;
-    if (i < stats->modifierCount) {
-        struct StatModifier *modifier = base;
-        struct StatModifier *entry = base;
-        do {
-            if (entry->state.record.kind == 1)
-                value = entry->callback(modifier, value);
-            entry++;
-            modifier++;
-            i++;
-        } while (i < stats->modifierCount);
-    }
+    struct StatModifier *modifiers = stats->modifiers;
+    s32 i;
+    for (i = 0; i < stats->modifierCount; i++)
+        if (modifiers[i].state.record.kind == 1)
+            value = modifiers[i].callback(&modifiers[i], value);
     return value;
 }
 
@@ -417,38 +341,22 @@ s32 ModifierStats_ApplyKind1(struct ScenePoolActor *stats, s32 value)
 
 s32 ModifierStats_ApplyKind3(struct ScenePoolActor *stats, s32 value)
 {
-    struct StatModifier *base = (*&stats)->modifiers;
-    s32 i = 0;
-    if (i < stats->modifierCount) {
-        struct StatModifier *modifier = base;
-        struct StatModifier *entry = base;
-        do {
-            if (entry->state.record.kind == 3)
-                value = entry->callback(modifier, value);
-            entry++;
-            modifier++;
-            i++;
-        } while (i < stats->modifierCount);
-    }
+    struct StatModifier *modifiers = stats->modifiers;
+    s32 i;
+    for (i = 0; i < stats->modifierCount; i++)
+        if (modifiers[i].state.record.kind == 3)
+            value = modifiers[i].callback(&modifiers[i], value);
     return value;
 }
 
 s32 CallbackList_RunMatchingState(struct ScenePoolActor *list, s32 value, s32 state)
 {
-    struct StatModifier *base = (*&list)->modifiers;
-    s32 i = 0;
-    if (i < list->modifierCount) {
-        struct StatModifier *entry = base;
-        struct StatModifier *cursor = base;
-        do {
-            if (cursor->state.record.kind == state || cursor->state.record.kind == 13)
-                value = cursor->callback(entry, value);
-            cursor++;
-            entry++;
-            i++;
-        } while (i < list->modifierCount);
-    }
-    return (s32)value;
+    struct StatModifier *modifiers = list->modifiers;
+    s32 i;
+    for (i = 0; i < list->modifierCount; i++)
+        if (modifiers[i].state.record.kind == state || modifiers[i].state.record.kind == 13)
+            value = modifiers[i].callback(&modifiers[i], value);
+    return value;
 }
 
 void StatModifier_InitializeCallbacks(struct ScenePoolActor *p, struct StatModifierOwner *owner)
@@ -592,12 +500,11 @@ void Modifier_StartDrainIfAboveThreshold(struct ScenePoolActor *o)
 
 void CallbackList_ResetDispatch(struct ScenePoolActor *list)
 {
+    struct ActorDrainState *drain;
     if (list->drain.effect >= 0)
         TimedSpriteEffect_RequestStop(list->drain.effect);
     list->drain.effect = -1;
-    {
-        struct ActorDrainState *control = &list->drain;
-        control->callback = Modifier_UpdateIdleDrain;
-        control->entered = 1;
-    }
+    drain = &list->drain;
+    drain->callback = Modifier_UpdateIdleDrain;
+    drain->entered = 1;
 }

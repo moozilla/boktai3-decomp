@@ -1,4 +1,5 @@
 #include "objects/bat_curtain/breakable_barrier.h"
+#include "engine/math/monster_particle_random.h"
 
 void BreakableBarrier_SetState(struct BreakableBarrier *s, u8 v)
 {
@@ -9,15 +10,11 @@ void BreakableBarrier_SetState(struct BreakableBarrier *s, u8 v)
 
 u32 BreakableBarrier_ConsumeEntered(struct BreakableBarrier *p)
 {
-    u8 *q = &p->entered;
-    u32 r;
-    if (*q == 0) {
-        r = 0;
-    } else {
-        *q = 0;
-        r = 1;
+    if (p->entered) {
+        p->entered = 0;
+        return 1;
     }
-    return r;
+    return 0;
 }
 
 struct BreakableBarrier *BreakableBarrier_SetPosition(struct BreakableBarrier *input,
@@ -102,7 +99,7 @@ int BreakableBarrier_Initialize(struct BreakableBarrierManager *m, struct Breaka
     return 0;
 }
 
-u32 BreakableBarrier_Destroy(u32 a, struct BreakableBarrier *p)
+u32 BreakableBarrier_Destroy(struct BreakableBarrierManager *a, struct BreakableBarrier *p)
 {
     Collider_Remove(&p->collider);
     Sprite_Remove(p);
@@ -124,19 +121,11 @@ void BreakableBarrier_Hide(void *m, struct BreakableBarrier *p)
     }
 }
 
-static inline void enable(struct ContactCollider *c)
-{
-    u32 mask = ~4;
-    c->flags = mask & c->flags;
-}
-
-static inline void BreakableBarrier_NextRandomIndex(u32 cursor, u32 *next)
-{
-    *next = (cursor + 1) & 1023;
-}
 void BreakableBarrier_Update(struct BreakableBarrierManager *m, struct BreakableBarrier *p)
 {
     struct BarrierExtent size;
+    int angle, count, speed;
+
     if (BreakableBarrier_ConsumeEntered(p)) {
         p->sprite.flags &= ~1;
         AnimData_SelectPaletteBank(&p->resource, 136);
@@ -153,36 +142,16 @@ void BreakableBarrier_Update(struct BreakableBarrierManager *m, struct Breakable
         p->flash = 10;
         p->health--;
         if ((s16)p->health <= 0) {
-            int angle, speed;
-            int count;
-            const u16 *table;
-            u32 *indexPtr;
-            u32 smallMask;
-            u32 index;
             size.x = 164;
             size.y = 16;
             size.z = 164;
-            table = gRandomTable;
-            indexPtr = &gRandomIndex;
-            index = *indexPtr;
-            index++;
-            index &= 1023;
-            angle = (u8)table[index];
-            index = (index + 1) & 1023;
-            count = table[index];
-            smallMask = 3;
-            count = (count & smallMask) + 2;
-            index = (index + 1) & 1023;
-            *indexPtr = index;
-            speed = (table[index] & smallMask) + 20;
+            angle = (u8)ParticleRandom_ReadDirectSample(gRandomTable);
+            count = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 2;
+            speed = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 20;
             SparkParticle_Spawn(&p->sprite.position, 3, &size, angle, count, speed, 2, 2);
-            BreakableBarrier_NextRandomIndex(*indexPtr, &index);
-            angle = (u8)table[index];
-            index = (index + 1) & 1023;
-            count = (table[index] & smallMask) + 2;
-            index = (index + 1) & 1023;
-            *indexPtr = index;
-            speed = (table[index] & smallMask) + 20;
+            angle = (u8)ParticleRandom_ReadDirectSample(gRandomTable);
+            count = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 2;
+            speed = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 20;
             SparkParticle_Spawn(&p->sprite.position, 3, &size, angle, count, speed, 2, 2);
             BreakableBarrier_SetState(p, 2);
             return;
@@ -198,7 +167,7 @@ void BreakableBarrier_Update(struct BreakableBarrierManager *m, struct Breakable
         p->flash--;
         if (!p->flash) {
             AnimData_SelectPaletteBank(&p->resource, 136);
-            enable(&p->collider);
+            ContactCollider_ClearFlags(&p->collider, 4);
         } else
             disable(&p->collider);
     }
@@ -209,39 +178,19 @@ void Palette_StartSlide(s32, s32, s32);
 
 void BreakableBarrier_UpdateBroken(struct BreakableBarrierManager *m, struct BreakableBarrier *p)
 {
-    u32 index_3;
-    u32 index_2;
     struct BarrierExtent size;
-    if (BreakableBarrier_ConsumeEntered(p)) {
+
+    if (BreakableBarrier_ConsumeEntered(p))
         disable(&p->collider);
-    }
     if ((p->timer & 3) == 0) {
         s32 angle, count, speed;
-        const u16 *table;
-        u32 *indexPtr;
-        u32 index;
+
         size.x = 164;
         size.y = 16;
         size.z = 164;
-        table = gRandomTable;
-        indexPtr = &gRandomIndex;
-        index = *indexPtr;
-        index++;
-        index &= 1023;
-        angle = (u8)table[index];
-        index_2 = (index + 1) & 1023;
-        {
-            u32 sample = table[index_2];
-            sample &= 3;
-            count = sample + 2;
-        }
-        index_3 = (index_2 + 1) & 1023;
-        *indexPtr = index_3;
-        {
-            u32 sample = table[index_3];
-            sample &= 3;
-            speed = sample + 20;
-        }
+        angle = (u8)ParticleRandom_ReadDirectSample(gRandomTable);
+        count = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 2;
+        speed = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 20;
         SparkParticle_Spawn(&p->sprite.position, 1, &size, angle, count, speed, 2, 2);
         sub_08012B34(m, p);
         Sound_PlaySongChecked(0x339);
@@ -262,11 +211,11 @@ void BreakableBarrier_UpdateBroken(struct BreakableBarrierManager *m, struct Bre
     }
 }
 
-extern const u32 gUnk_08604B84[];
+extern void *const gUnk_08604B84[];
 
 u32 BreakableBarrier_UpdateSprite(void *a, struct BreakableBarrier *p)
 {
-    sub_08249240(a, p, (void *)gUnk_08604B84[p->state]);
+    sub_08249240(a, p, gUnk_08604B84[p->state]);
     p->timer += 1;
     return 0;
 }
@@ -275,27 +224,23 @@ u32 BreakableBarrier_UpdateSprite(void *, struct BreakableBarrier *);
 
 u32 BreakableBarriers_Update(struct BreakableBarrierManager *p)
 {
-    struct BreakableBarrier *q = p->barriers;
-    s32 i = 3;
-    do {
-        BreakableBarrier_UpdateSprite(p, q);
-        i--;
-        q++;
-    } while (i >= 0);
+    struct BreakableBarrier *barrier = p->barriers;
+    s32 i;
+
+    for (i = 0; i < 4; i++, barrier++)
+        BreakableBarrier_UpdateSprite(p, barrier);
     return 0;
 }
 
-u32 BreakableBarrier_Destroy(u32, struct BreakableBarrier *);
+u32 BreakableBarrier_Destroy(struct BreakableBarrierManager *, struct BreakableBarrier *);
 
 u32 BreakableBarriers_Destroy(struct BreakableBarrierManager *p)
 {
-    struct BreakableBarrier *q = p->barriers;
-    s32 i = 3;
-    do {
-        BreakableBarrier_Destroy((u32)p, q);
-        i--;
-        q++;
-    } while (i >= 0);
+    struct BreakableBarrier *barrier = p->barriers;
+    s32 i;
+
+    for (i = 0; i < 4; i++, barrier++)
+        BreakableBarrier_Destroy(p, barrier);
     return 0;
 }
 
@@ -305,7 +250,9 @@ int BreakableBarrier_Initialize(struct BreakableBarrierManager *, struct Breakab
 int BreakableBarriers_Initialize(struct BreakableBarrierManager *m)
 {
     int i;
-    struct BreakableBarrier *p;
+    int blend;
+    struct BreakableBarrier *barrier;
+
     m->count = 0;
     m->remaining = 0;
     m->health = Script_GetKeywordValue('l', 5);
@@ -319,31 +266,23 @@ int BreakableBarriers_Initialize(struct BreakableBarrierManager *m)
         m->remaining = i;
     }
     if (Script_SeekToKeyword('d')) {
-        u32 *d;
-        i = 0;
-        if (i < m->count) {
-            d = m->direction;
-            do {
-                *d++ = Script_GetValue();
-                i++;
-            } while (i < m->count);
-        }
+        for (i = 0; i < m->count; i++)
+            m->direction[i] = Script_GetValue();
     }
-    p = m->barriers;
-    for (i = 0; i < 4; i++, p++)
-        if (BreakableBarrier_Initialize(m, p, i) < 0)
+    barrier = m->barriers;
+    for (i = 0; i < 4; i++, barrier++) {
+        if (BreakableBarrier_Initialize(m, barrier, i) < 0)
             return -1;
+    }
     m->script = Script_GetKeywordValue('c', 0);
     gBgFadeColor = 0x1084;
     gBgFadeBankMask = 0x1FFF;
-    {
-        int v = 64 - (int)(m->remaining * 40) / m->count;
-        if (v > 63)
-            v = 64;
-        else if (v < 0)
-            v = 0;
-        m->blend = v;
-    }
+    blend = 64 - (int)(m->remaining * 40) / m->count;
+    if (blend > 63)
+        blend = 64;
+    else if (blend < 0)
+        blend = 0;
+    m->blend = blend;
     return 0;
 }
 

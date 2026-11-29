@@ -1,12 +1,10 @@
 #include "scene/actor/scene_actor_attachment_dispatch.h"
 
-void SceneActorAttachment_ApplySlotCommand(struct ChaseActor *actor, void *attachment,
-                                           u32 inputMode, u32 inputEvent, u32 inputCategory)
+void SceneActorAttachment_ApplySlotCommand(struct ChaseActor *actor, void *attachment, u8 mode,
+                                           u8 event, u8 category)
 {
-    s32 mode = (u8)inputMode;
-    u8 event = inputEvent;
-    u8 category = inputCategory;
-    struct ActorAttachmentFollowView *follow = (void *)(&actor->base.body.id);
+    struct ActorAttachmentFollowView *follow =
+        (struct ActorAttachmentFollowView *)&actor->base.body.id;
     s32 y;
     s32 z;
     if (event == 127) {
@@ -37,7 +35,7 @@ void SceneActorAttachment_ApplySlotCommand(struct ChaseActor *actor, void *attac
                 ActorAttachment_CreateSpriteSlot(event, &follow->anchor, (void *)follow->identity,
                                                  y, z, category, actor, follow);
                 SceneActorEffect_PlayCategorySoundIfEnabled(mode, event, category,
-                                                            *(u8 *)&actor->base.paletteOffset);
+                                                            (u8)actor->base.paletteOffset);
                 break;
 
             case 1:
@@ -47,16 +45,15 @@ void SceneActorAttachment_ApplySlotCommand(struct ChaseActor *actor, void *attac
                 if ((u8)ActorAttachment_IsUnavailable(attachment)) {
                     s16 *value;
                     s32 initial;
-                    u8 flag;
                     SceneActorAttachment_SelectOffsets(category, 1, &y, &z);
-                    value = (s16 *)(&actor->base.attachmentTimer);
+                    value = &actor->base.attachmentTimer;
                     initial = actor->base.attachmentRestart;
-                    flag = SceneActorAttachment_StatusBits(actor, 0x200) != 0;
                     ActorAttachment_CreateValueSpriteSlot(
                         event, &actor->base.body.position, (void *)actor->base.body.id, y, z,
-                        category, value, initial, flag, actor, follow);
+                        category, value, initial,
+                        SceneActorAttachment_StatusBits(actor, 0x200) != 0, actor, follow);
                     SceneActorEffect_PlayCategorySoundIfEnabled(1, event, category,
-                                                                *(u8 *)&actor->base.paletteOffset);
+                                                                (u8)actor->base.paletteOffset);
                 }
                 break;
 
@@ -78,11 +75,11 @@ void SceneActorAttachment_ApplySlotCommand(struct ChaseActor *actor, void *attac
                     s32 initial;
                     if (!count)
                         count = 3;
-                    value = (s16 *)(&actor->base.attachmentTimer);
+                    value = &actor->base.attachmentTimer;
                     initial = actor->base.attachmentRestart;
                     ActorAttachment_CreatePartsSlotWithCount(
                         7, &actor->base.body.position, (void *)actor->base.body.id, z, category,
-                        value, initial, count, follow, (u32)actor);
+                        value, initial, count, follow, actor);
                 }
                 break;
         }

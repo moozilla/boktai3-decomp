@@ -10,16 +10,16 @@ static inline void finish(struct Motion0818Object *p, u32 one)
 
 void Armor_AcceleratePartReturnTurn(struct Motion0818Object *p)
 {
-    u8 *parent = p->parent;
+    struct Motion0818Owner *parent = p->parent;
     s32 i;
     for (i = 0; i < (s8)p->done; i++) {
-        p->rotation += (u8)p->turnDirection;
+        p->rotation += p->turnDirection;
         if (p->rotation == 0x80) {
             finish(p, 1);
             return;
         }
     }
-    if (!(parent[0x5C2] & 7)) {
+    if (!(parent->tick & 7)) {
         if ((s8)++p->done > 6)
             p->done = 7;
     }

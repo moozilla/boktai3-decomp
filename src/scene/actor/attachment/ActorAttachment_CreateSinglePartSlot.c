@@ -20,45 +20,35 @@ static inline void ActorAttachment_SetupPart(struct ActorAttachmentManagerView *
 {
     struct ActorAttachmentPartSprite *part;
     void *sequence;
-    u32 one;
+    s32 priority;
     s32 xOffset, zOffset;
     zOffset = 0;
     xOffset = 0;
     part = slot->parts;
     ParticleSprite_Initialize(part, ActorAttachment_GetPartResource(manager, slot->kind), 0);
-    ActorAttachment_GetActionOffset(
-        slot->resourceKind, slot->action,
-        ((struct ActorAttachmentFollowView *)slot->followActor)->direction, &xOffset, &zOffset,
-        slot->source);
+    ActorAttachment_GetActionOffset(slot->resourceKind, slot->action, slot->followActor->direction,
+                                    &xOffset, &zOffset, slot->source);
     Effect_SetOrigin(part, xOffset, zOffset);
-    if (slot->action == 255) {
-        slot->offset = ((struct ActorAttachmentFollowView *)slot->followActor)->offset;
-        {
-            u32 flags = part->flags;
-            one = 1;
-            flags |= one;
-            part->flags = flags;
-        }
+    if (slot->action == 0xFF) {
+        slot->offset = slot->followActor->offset;
+        part->flags |= 1;
+        priority = TRUE;
     } else {
         struct ContactPosition *offset = &slot->offset;
         CpuFill32(0, offset, sizeof(*offset));
-        {
-            u32 flags = part->flags;
-            one = 1;
-            flags |= one;
-            part->flags = flags;
-        }
+        part->flags |= 1;
+        priority = TRUE;
     }
     part->unknownC[4] = 127;
-    part->unknownC[3] = one;
+    part->unknownC[3] = priority;
     slot->sequences[0].sequenceId = 255;
     switch (slot->kind) {
         case 0:
-            sequence = ((struct ActorAttachmentManagerResources *)manager)->sequenceA;
+            sequence = manager->sequenceA;
             break;
         case 2:
         case 3:
-            sequence = ((struct ActorAttachmentManagerResources *)manager)->sequenceB;
+            sequence = manager->sequenceB;
             break;
         case 1:
         case 4:
@@ -70,10 +60,9 @@ static inline void ActorAttachment_SetupPart(struct ActorAttachmentManagerView *
     Anim_SetSequence(&slot->sequences[0], sequence, slot->frame, 0, 0);
 }
 struct ActorAttachmentSlotView *
-ActorAttachment_CreateSinglePartSlot(u32 frame, struct ContactPosition *anchor, void *update, s32 z,
+ActorAttachment_CreateSinglePartSlot(u8 frame, struct ContactPosition *anchor, void *update, s32 z,
                                      u32 action, struct ActorAttachmentFollowView *follow)
 {
-    u8 startFrame = frame;
     struct ActorAttachmentManagerView *existing;
     struct ActorAttachmentManagerView *manager;
     struct ActorAttachmentSlotView *slot;
@@ -92,7 +81,7 @@ ActorAttachment_CreateSinglePartSlot(u32 frame, struct ContactPosition *anchor, 
     parts = slot->parts;
     if (!slot)
         return NULL;
-    slot->frame = startFrame;
+    slot->frame = frame;
     slot->action = action;
     slot->flags31 = 1;
     slot->kind = 2;
@@ -100,16 +89,14 @@ ActorAttachment_CreateSinglePartSlot(u32 frame, struct ContactPosition *anchor, 
     slot->update = update;
     slot->position.y = 0;
     slot->position.z = z;
-    for (i = 0; i <= 2; i++) {
+    for (i = 0; i < 3; i++) {
         slot->status[i] = 0;
         slot->phase[i] = 0;
         slot->counters[i] = 0;
         slot->thresholds[i] = 0;
     }
     slot->timer = 0;
-    slot->jitter[0].z = 0;
-    slot->jitter[0].y = 0;
-    slot->jitter[0].x = 0;
+    slot->jitter[0].x = slot->jitter[0].y = slot->jitter[0].z = 0;
     slot->resourceKind = 2;
     slot->source = NULL;
     slot->followActor = follow;

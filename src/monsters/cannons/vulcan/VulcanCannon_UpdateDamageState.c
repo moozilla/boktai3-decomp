@@ -43,11 +43,10 @@ s32 VulcanCannon_UpdateDamageState(struct VulcanCannon *p)
         p->hitFlags = p->colliderHitFlags;
         Sound_PlaySong(0x13e);
         if (p->damage > 0) {
-            DamageNumberDisplay_Show(collider, p->damage, 0, &p->collider.position, &p->collider.offset,
-                                     1);
+            DamageNumberDisplay_Show(collider, p->damage, 0, &p->collider.position,
+                                     &p->collider.offset, 1);
             SceneHud_SetTimedState(p->owner, p->hp, p->maxHp, p->hudStyle,
-                                   p->collider.costFlags == 4,
-                                   p->hudDuration);
+                                   p->collider.costFlags == 4, p->hudDuration);
         }
         if (p->state == VulcanCannon_UpdateTargeting)
             p->aimTimer = 120;
@@ -55,20 +54,18 @@ s32 VulcanCannon_UpdateDamageState(struct VulcanCannon *p)
             struct ContactPosition center, smoke;
             s32 explosionFrame = 0;
             struct ContactPackedVector velocity, spread;
-            const u16 *table;
             p->dead = 1;
             if (p->terrainEnabled)
                 TerrainModifiers_UnregisterCell(p->terrain);
             VulcanCannon_GetEffectPosition(&center, p);
             velocity.x = -4;
-            table = gRandomTable;
-            velocity.y = (CannonRandom(table) & 7);
+            velocity.y = CannonRandom(gRandomTable) & 7;
             velocity.z = -4;
             spread.x = 24;
-            spread.y = (CannonRandom(table) & 7) + 3;
+            spread.y = (CannonRandom(gRandomTable) & 7) + 3;
             spread.z = 24;
-            ImpactParticleGroup_SpawnBouncing((CannonRandom(table) & 3) + 4, 13, &center, &velocity,
-                                              &spread, 15, 15);
+            ImpactParticleGroup_SpawnBouncing((CannonRandom(gRandomTable) & 3) + 4, 13, &center,
+                                              &velocity, &spread, 15, 15);
             VulcanCannon_GetEffectPosition(&smoke, p);
             Explosion_CreateAt(&smoke, 16, 0, 0, 0, 60, 0, 0);
             smoke.x += 128;
@@ -128,8 +125,7 @@ s32 VulcanCannon_UpdateDamageState(struct VulcanCannon *p)
     } else
         AnimData_SelectPaletteBank(&p->graphics, 0x1be);
     if (p->collider.responseValue) {
-        u16 n = --p->collider.responseValue;
-        if ((n >> 2) & 1)
+        if (((--p->collider.responseValue) >> 2) & 1)
             p->display.flags |= 1;
         else
             p->display.flags &= ~1;

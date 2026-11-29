@@ -1,6 +1,6 @@
 #include "global.h"
 #include "engine/ram.h"
-void Hud_DrawStoredEnergyGauge(u8 *, s32);
+void Hud_DrawStoredEnergyGauge(struct SceneHudState *, s32);
 
 void sub_0817845C(void)
 {

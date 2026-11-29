@@ -1,4 +1,6 @@
 #include "global.h"
+#include "engine/video/render.h"
+#include "gba/io_reg.h"
 #include "bosses/nidhoggr/nidhoggr_animation.h"
 #include "system/game_state/game_state.h"
 #include "engine/engine.h"
@@ -6,88 +8,70 @@
 #include "engine/ram.h"
 #include "engine/engine_pause.h"
 
-void SceneAnimation_UpdateSlotAnimation10(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation10(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0xa, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0xa, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void SceneAnimation_UpdateSlotAnimation11(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation11(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0xb, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0xb, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void SceneAnimation_UpdateSlotAnimation0(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation0(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void SceneAnimation_UpdateSlotAnimation2(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation2(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 2, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 2, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void SceneAnimation_UpdateSlotAnimation1(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation1(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 1, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 1, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void SceneAnimation_UpdateSlotAnimation3(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation3(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 3, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 3, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
 void SceneAnimation_UpdateSlotAnimation12(struct Nidhoggr *p, s32 i)
@@ -104,857 +88,639 @@ void SceneAnimation_UpdateSlotAnimation12(struct Nidhoggr *p, s32 i)
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation13(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation13(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0xd, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0xd, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation14(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation14(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0xe, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0xe, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation15(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation15(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0xf, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0xf, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation16(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation16(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x10, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x10, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation17(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation17(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x11, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x11, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation18(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation18(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x12, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x12, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation19(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation19(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x13, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x13, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation20(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation20(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x14, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x14, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation21(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation21(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x15, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x15, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation22(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation22(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x16, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x16, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation23(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation23(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x17, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x17, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation45(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation45(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x2d, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x2d, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void SceneAnimation_UpdateSlotAnimation46(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation46(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x2e, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x2e, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void Nidhoggr_UpdateLoopAnimation29(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateLoopAnimation29(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x29, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x29, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void Nidhoggr_UpdateLoopAnimation2B(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateLoopAnimation2B(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x2b, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x2b, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void Nidhoggr_UpdateLoopAnimation2A(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateLoopAnimation2A(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x2a, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x2a, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void Nidhoggr_UpdateLoopAnimation2C(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateLoopAnimation2C(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x2c, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x2c, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void Nidhoggr_UpdateOneShotAnimation2F(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation2F(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x2f, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x2f, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation30(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation30(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x30, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x30, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation31(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation31(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x31, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x31, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation32(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation32(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x32, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x32, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation33(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation33(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x33, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x33, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation34(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation34(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x34, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x34, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation35(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation35(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x35, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x35, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation36(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation36(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x36, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x36, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation37(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation37(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x37, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x37, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation15(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation15(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x15, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x15, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation39(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation39(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x39, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x39, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation3A(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation3A(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x3a, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x3a, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation18(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation18(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x18, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x18, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation19(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation19(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x19, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x19, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation1A(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation1A(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x1a, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x1a, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdateOneShotAnimation1B(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdateOneShotAnimation1B(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x1b, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x1b, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation1C(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation1C(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x1c, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x1c, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation1D(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation1D(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x1d, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x1d, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation1E(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation1E(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x1e, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x1e, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation1F(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation1F(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x1f, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x1f, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation20(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation20(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x20, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x20, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation21(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation21(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x21, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x21, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation22(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation22(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x22, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x22, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation23(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation23(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x23, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x23, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation24(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation24(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x24, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x24, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation25(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation25(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x25, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x25, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation26(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation26(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x26, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x26, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation28(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation28(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x28, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x28, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void Nidhoggr_UpdatePartAnimation27(struct Nidhoggr *p, s32 i)
+void Nidhoggr_UpdatePartAnimation27(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x27, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x27, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
 /* Tentative: called once per frame from Nidhoggr_Update. For each of the 26 parts it looks up
- * a callback in gUnk_0824F364 keyed by t->partState[i] and runs it through sub_08249240
+ * a callback in gUnk_0824F364 keyed by t->partState[i] and runs it
  * (or resets the row latches when there is none), blinks the row via rowBlink, then
  * repositions each row's offset (rows[i].position) and collider from t->pos plus constant offset
  * tables. confidence=low. */
 
-extern void (*const gUnk_0824F364[])(void);
+extern void (*const gUnk_0824F364[])(struct Nidhoggr *, s32);
 extern const struct SceneVec gUnk_0824F2E4[];
 extern const struct SceneVec gUnk_0824F324[];
 extern const struct SceneVec gUnk_0824F334[];
@@ -963,11 +729,11 @@ extern const struct SceneVec gUnk_0824F344[];
 
 void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
 {
-    void **q;
+    void **callback;
     s32 i;
     s32 j;
-    struct ContactPosition *p21, *p20;
-    struct SceneVec *pa, *pb, *pc, *pd, *pe, *pf;
+    struct ContactPosition *row21, *row20;
+    struct SceneVec *root, *origin, *anchor;
     for (i = 0; i <= 25; i++) {
         if (gUnk_0824F364[t->partState[i]] == 0) {
             t->rows[i].flags |= 1;
@@ -984,53 +750,52 @@ void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
             } else {
                 t->rows[i].flags &= ~0x600;
             }
-            sub_08249240(t, (void *)i, gUnk_0824F364[t->partState[i]]);
+            gUnk_0824F364[t->partState[i]](t, i);
             t->rowCounter[i]++;
         }
     }
-    for (i = 0, p21 = &t->rows[21].position, p20 = &t->rows[20].position, pa = &t->pos; i <= 1;
-         i++) {
-        t->rows[i].position.x = pa->x + gUnk_0824F344->x;
-        t->rows[i].position.y = pa->y + gUnk_0824F344->y;
-        t->rows[i].position.z = pa->z + gUnk_0824F344->z;
-        Collider_SetPosition(&t->colliders[i], pa, 0);
-        Collider_SetPosition(&t->attackColliders[i], pa, 0);
+    for (i = 0, row21 = &t->rows[21].position, row20 = &t->rows[20].position, root = &t->pos;
+         i <= 1; i++) {
+        t->rows[i].position.x = root->x + gUnk_0824F344->x;
+        t->rows[i].position.y = root->y + gUnk_0824F344->y;
+        t->rows[i].position.z = root->z + gUnk_0824F344->z;
+        Collider_SetPosition(&t->colliders[i], root, 0);
+        Collider_SetPosition(&t->attackColliders[i], root, 0);
     }
-    for (i = 2, j = 0, pb = &t->pos; i <= 9; i++, j++) {
-        t->rows[i].position.x = pb->x + j[gUnk_0824F2E4].x;
-        t->rows[i].position.y = pb->y + j[gUnk_0824F2E4].y;
-        t->rows[i].position.z = pb->z + j[gUnk_0824F2E4].z;
+    for (i = 2, j = 0, origin = &t->pos; i <= 9; i++, j++) {
+        t->rows[i].position.x = origin->x + j[gUnk_0824F2E4].x;
+        t->rows[i].position.y = origin->y + j[gUnk_0824F2E4].y;
+        t->rows[i].position.z = origin->z + j[gUnk_0824F2E4].z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
-    for (i = 10, j = 0, pc = &t->pos; i <= 17; i++, j++) {
-        t->rows[i].position.x = pc->x + j[gUnk_0824F2E4].x;
-        t->rows[i].position.y = pc->y + j[gUnk_0824F2E4].y;
-        t->rows[i].position.z = pc->z + j[gUnk_0824F2E4].z;
+    for (i = 10, j = 0, origin = &t->pos; i <= 17; i++, j++) {
+        t->rows[i].position.x = origin->x + j[gUnk_0824F2E4].x;
+        t->rows[i].position.y = origin->y + j[gUnk_0824F2E4].y;
+        t->rows[i].position.z = origin->z + j[gUnk_0824F2E4].z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
-    for (i = 18, j = 0, pd = &t->pos; i <= 19; i++, j++) {
-        t->rows[i].position.x = pd->x + j[gUnk_0824F324].x;
-        t->rows[i].position.y = pd->y + j[gUnk_0824F324].y;
-        t->rows[i].position.z = pd->z + j[gUnk_0824F324].z;
+    for (i = 18, j = 0, origin = &t->pos; i <= 19; i++, j++) {
+        t->rows[i].position.x = origin->x + j[gUnk_0824F324].x;
+        t->rows[i].position.y = origin->y + j[gUnk_0824F324].y;
+        t->rows[i].position.z = origin->z + j[gUnk_0824F324].z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
-    pe = &t->pos;
-    p21->x = pe->x + gUnk_0824F334->x;
-    p21->y = pe->y + gUnk_0824F334->y;
-    p21->z = pe->z + gUnk_0824F334->z;
-    p20->x = pe->x + gUnk_0824F33C->x;
-    p20->y = pe->y + gUnk_0824F33C->y;
-    p20->z = pe->z + gUnk_0824F33C->z;
-    i = 22;
-    for (; i <= 23; i++) {
+    anchor = &t->pos;
+    row21->x = anchor->x + gUnk_0824F334->x;
+    row21->y = anchor->y + gUnk_0824F334->y;
+    row21->z = anchor->z + gUnk_0824F334->z;
+    row20->x = anchor->x + gUnk_0824F33C->x;
+    row20->y = anchor->y + gUnk_0824F33C->y;
+    row20->z = anchor->z + gUnk_0824F33C->z;
+    for (i = 22; i <= 23; i++) {
         t->rows[i].position.x = (&t->pos)->x + gUnk_0824F344->x;
         t->rows[i].position.y = (&t->pos)->y + gUnk_0824F344->y;
         t->rows[i].position.z = (&t->pos)->z + gUnk_0824F344->z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
-    q = (void **)t->paletteTransition;
-    if (*q != 0)
-        Callback_InvokeActor(q, *q);
+    callback = (void **)t->paletteTransition;
+    if (*callback != 0)
+        Callback_InvokeActor(callback, *callback);
 }
 
 void Bg_SetupLayers(int, int, void *, int, int, int, void *);
@@ -1040,11 +805,6 @@ void Bg_SetPriority(u32, u32);
 static inline void Or16(u32 m, u16 *p)
 {
     *p |= m;
-}
-
-static inline void And16(u32 m, u16 *p)
-{
-    *p &= m;
 }
 
 void Nidhoggr_InitBackgrounds(struct Nidhoggr *t)
@@ -1058,7 +818,7 @@ void Nidhoggr_InitBackgrounds(struct Nidhoggr *t)
     index = 2;
     Bg_SetupLayers(3, 0, t->bgScript, 0, 0, 1, &index);
     BgGfx_LoadTilemapSimple(1, 0, 0, 0, 0);
-    Or16(0xc00, &gDispCntShadow);
+    Bg_EnableDisplay(DISPCNT_BG2_ON | DISPCNT_BG3_ON);
     t->bgScrollX = 0;
     t->bgScrollY = 0;
     t->bgMode = 0;
@@ -1096,10 +856,7 @@ void Nidhoggr_UpdateBackgroundScroll(struct Nidhoggr *t)
     d.x = gCameraOrigin[0] - d.x;
     d.y = gCameraOrigin[1] + 10 - d.y;
     d.z = d.z - gCameraOrigin[2];
-    {
-        s16 tmp = d.x;
-        t->bgScrollX = tmp;
-    }
+    t->bgScrollX = d.x;
     t->bgScrollY = d.y;
     BgGfx_LoadTilemapAtPosition(3, t->bgScrollX, t->bgScrollY);
     BgGfx_LoadTilemapAtPosition(1, t->bgScrollX, t->bgScrollY);
@@ -1109,14 +866,12 @@ void SceneAnimation_SetSlotState(void *, u32, u32);
 
 void Nidhoggr_SetBackgroundMode(struct Nidhoggr *t, u32 mode)
 {
-    u8 *cur = &t->bgMode;
-    if (*cur != mode) {
+    if (t->bgMode != mode) {
         u32 index = mode;
-        u32 zero = 0;
-        *cur = mode;
-        Bg_SetupLayers(2, 0, t->bgScript, zero, 0, 1, &index);
+        t->bgMode = mode;
+        Bg_SetupLayers(2, 0, t->bgScript, 0, 0, 1, &index);
         BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
-        if (*cur) {
+        if (t->bgMode) {
             SceneAnimation_SetSlotState(t, 0x15, 0x33);
             SceneAnimation_SetSlotState(t, 0x14, 0x34);
         } else {
@@ -1164,16 +919,16 @@ void Nidhoggr_UnregisterTerrainCells(struct Nidhoggr *p)
 void Nidhoggr_SetTerrainCellFlag40(struct Nidhoggr *p)
 {
     p->terrainCells[0].flags |= 0x40;
-    p->terrainCells[1].flags = 0x40 | p->terrainCells[1].flags;
+    p->terrainCells[1].flags |= 0x40;
 }
 
 extern const u8 gUnk_0824F488[];
 
-void SparkParticle_Spawn(u32, u32, const u8 *, u32, u32, u32, u32, u32);
+void SparkParticle_Spawn(struct SceneVec *, u32, const u8 *, u32, u32, u32, u32, u32);
 
-void Nidhoggr_EmitSparks(u32 a)
+void Nidhoggr_EmitSparks(struct SceneVec *pos)
 {
-    SparkParticle_Spawn(a, 1, gUnk_0824F488, 0x20, 3, 8, 2, 2);
+    SparkParticle_Spawn(pos, 1, gUnk_0824F488, 0x20, 3, 8, 2, 2);
 }
 
 /* Collider-contact callback for Nidhoggr's grouped and independent body parts. */
@@ -1208,12 +963,12 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
     PlayerStats_AddContactHundredths(src, c, t->optionS);
     part = (u32)c - (u32)&t->colliders[0];
     part /= sizeof(t->colliders[0]);
-    if (t->rowBlink[part] != 0)
+    if (t->rowBlink[part])
         return;
     t->rowBlink[part] = ((struct ContactCollider *)src)->responseValue;
 
     total = t->groupHp[0] + t->groupHp[1];
-    if ((u32)part <= 1) {
+    if (part <= 1) {
         quarter = t->optionY >> 2;
         half = t->optionY >> 1;
         threeQuarters = (t->optionY * 3) >> 2;
@@ -1227,7 +982,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
         t->groupHp[slot] -= dmg;
         if (t->groupHp[slot] < 0) {
             dmg += t->groupHp[slot];
-            t->groupHp[slot] = slotState;
+            t->groupHp[slot] = 0;
         }
         total = t->groupHp[0] + t->groupHp[1];
         if (total <= 0 && t->mode != 6)
@@ -1256,7 +1011,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
             else
                 Sound_PlaySongChecked(0x13E);
             if (c->costFlags & 4)
-                Nidhoggr_EmitSparks((u32)c + 0x24);
+                Nidhoggr_EmitSparks((struct SceneVec *)&c->x);
         } else {
             if (slot)
                 t->flags[2] |= 8;
@@ -1266,7 +1021,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
             Nidhoggr_CreateBurstEffects(&t->effectPool, &c->x);
         }
         if (t->groupHp[slot] > threeQuarters) {
-            if (GetGroupStages(t)[slot] != 0)
+            if (GetGroupStages(t)[slot])
                 GetGroupStages(t)[slot] = 0;
             return;
         }
@@ -1294,10 +1049,10 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
         case 2:
         case 3:
         case 8:
-            if ((u32)(part - 6) <= 3) {
+            if ((part - 6) <= 3) {
                 slot = part - 6;
                 slotState = 5;
-            } else if ((u32)(part - 14) <= 3) {
+            } else if ((part - 14) <= 3) {
                 slot = part - 10;
                 slotState = 10;
             } else if (part == 19) {
@@ -1310,10 +1065,10 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
         case 4:
         case 5:
         case 9:
-            if ((u32)(part - 2) <= 3) {
+            if ((part - 2) <= 3) {
                 slot = part - 2;
                 slotState = 5;
-            } else if ((u32)(part - 10) <= 3) {
+            } else if ((part - 10) <= 3) {
                 slot = part - 6;
                 slotState = 10;
             } else if (part == 18) {
@@ -1341,7 +1096,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
         else
             Sound_PlaySongChecked(0x13E);
         if (c->costFlags & 4)
-            Nidhoggr_EmitSparks((u32)c + 0x24);
+            Nidhoggr_EmitSparks((struct SceneVec *)&c->x);
     }
     t->life -= dmg;
     if (t->life < total)
@@ -1376,7 +1131,7 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
     s32 damage;
     u32 part;
     u32 slotState;
-    if (kind != 0)
+    if (kind)
         return 0;
     part = 0;
     slotState = 0;
@@ -1426,7 +1181,7 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
                 p->flags[2] |= 4;
         }
         if (p->groupHp[part] > threeQuarters) {
-            if (*(stage = GetGroupStages(p) + part) != 0) {
+            if (*(stage = GetGroupStages(p) + part)) {
                 next = 0;
                 goto setStage;
             }
@@ -1550,107 +1305,93 @@ void Nidhoggr_InitParts(void *arg0)
     struct ContactCollider *collider;
     u32 damage;
     u32 partAttributes = 0x120;
+    void *zeroVector;
+    u32 extent;
+    u32 bodyOffset;
+    u32 attackOffset;
+    u32 address;
+    u32 flags;
     void (*receiveContact)(void *, struct ContactCollider *, struct Nidhoggr *) =
         Nidhoggr_ReceivePartContact;
     src = ScriptProc_Start(0xcb05, 0x546b);
     t->animHdr = *src;
     ResourceHeader_Relocate(&t->animHdr, src);
     i = 0;
+    zeroVector = gUnk_0824F4AC;
+    extent = 16;
+    for (row = t->rows, target = t->partExtra; i <= 25; row++, target++, i++) {
+        AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, zeroVector);
+        SceneAnimation_SetSlotState(t, i, gUnk_0824F490[i]);
+        t->rowBlink[i] = 0;
+        Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, zeroVector,
+                      zeroVector);
+        collider = &t->colliders[i];
+        Collider_Init(collider, t->actorId, 0x4005, 0, extent, zeroVector, zeroVector);
+        Collider_Refresh(collider);
+        TargetRegistry_RegisterSceneActor(target, collider, Nidhoggr_ApplyPartDamage);
+        Nidhoggr_AddTargetFlags(&target->flags, 1);
+    }
+    damage = t->optionD >> 1;
+    bodyOffset = (u32)&t->colliders[0];
+    bodyOffset -= (u32)t;
+    collider = (void *)((u8 *)t + bodyOffset);
+    collider->bounds = gUnk_0824F4CC;
+    collider->offset = gUnk_0824F4C4;
+    Nidhoggr_MaskPartFlags(collider, ~4);
+    Collider_SetBodyProperties(collider, damage, 0x120, 16);
+    Collider_SetCallback(collider, Nidhoggr_ReceivePartContact, t);
     {
-        void *zeroVector = gUnk_0824F4AC;
-        u32 extent = 16;
-        row = t->rows;
-        target = t->partExtra;
-        do {
-            AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, zeroVector);
-            SceneAnimation_SetSlotState(t, i, gUnk_0824F490[i]);
-            t->rowBlink[i] = 0;
-            Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, zeroVector,
-                          zeroVector);
-            collider = &t->colliders[i];
-            Collider_Init(collider, t->actorId, 0x4005, 0, extent, zeroVector, zeroVector);
-            Collider_Refresh(collider);
-            TargetRegistry_RegisterSceneActor(target, collider, Nidhoggr_ApplyPartDamage);
-            Nidhoggr_AddTargetFlags(&target->flags, 1);
-            row++;
-            target++;
-            i++;
-        } while (i <= 25);
+        struct ContactCollider *collider;
+        attackOffset = (u32)&t->attackColliders[0];
+        attackOffset -= (u32)t;
+        collider = (void *)((u8 *)t + attackOffset);
+        collider->bounds = gUnk_0824F4CC;
+        collider->offset = gUnk_0824F4C4;
+        Nidhoggr_MaskPartFlags(collider, ~4);
+        Collider_SetAttackProperties(collider, 10, 10, 0, 0x40000, 30);
+        Collider_SetCallback(collider, 0, 0);
     }
     {
-        u32 bodyOffset;
-        u32 attackOffset;
-        damage = t->optionD >> 1;
-        {
-            struct ContactCollider *collider;
-            bodyOffset = (u32)&t->colliders[0];
-            bodyOffset -= (u32)t;
-            collider = (void *)((u8 *)t + bodyOffset);
-            collider->bounds = gUnk_0824F4CC;
-            collider->offset = gUnk_0824F4C4;
-            Nidhoggr_MaskPartFlags(collider, ~4);
-            Collider_SetBodyProperties(collider, damage, 0x120, 16);
-            Collider_SetCallback(collider, Nidhoggr_ReceivePartContact, t);
-        }
-        {
-            struct ContactCollider *collider;
-            attackOffset = (u32)&t->attackColliders[0];
-            attackOffset -= (u32)t;
-            collider = (void *)((u8 *)t + attackOffset);
-            collider->bounds = gUnk_0824F4CC;
-            collider->offset = gUnk_0824F4C4;
-            Nidhoggr_MaskPartFlags(collider, ~4);
-            Collider_SetAttackProperties(collider, 10, 10, 0, 0x40000, 30);
-            Collider_SetCallback(collider, 0, 0);
-        }
-        {
-            struct ContactCollider *collider;
-            collider = &t->colliders[1];
-            collider->bounds = gUnk_0824F4DC;
-            collider->offset = gUnk_0824F4D4;
-            Nidhoggr_MaskPartFlags(collider, ~4);
-            bodyOffset += sizeof(*collider);
-            bodyOffset += (u32)t;
-            Collider_SetBodyProperties((void *)bodyOffset, damage, 0x120, 16);
-            Collider_SetCallback((void *)bodyOffset, Nidhoggr_ReceivePartContact, t);
-        }
-        {
-            struct ContactCollider *collider;
-            collider = &t->attackColliders[1];
-            collider->bounds = gUnk_0824F4DC;
-            collider->offset = gUnk_0824F4D4;
-            Nidhoggr_MaskPartFlags(collider, ~4);
-            attackOffset += sizeof(*collider);
-            {
-                u32 address = (u32)t + attackOffset;
-                attackOffset = address;
-            }
-            Collider_SetAttackProperties((void *)attackOffset, 10, 10, 0, 0x40000, 30);
-            Collider_SetCallback((void *)attackOffset, 0, 0);
-        }
+        struct ContactCollider *collider;
+        collider = &t->colliders[1];
+        collider->bounds = gUnk_0824F4DC;
+        collider->offset = gUnk_0824F4D4;
+        Nidhoggr_MaskPartFlags(collider, ~4);
+        bodyOffset += sizeof(*collider);
+        bodyOffset += (u32)t;
+        Collider_SetBodyProperties((void *)bodyOffset, damage, 0x120, 16);
+        Collider_SetCallback((void *)bodyOffset, Nidhoggr_ReceivePartContact, t);
+    }
+    {
+        struct ContactCollider *collider;
+        collider = &t->attackColliders[1];
+        collider->bounds = gUnk_0824F4DC;
+        collider->offset = gUnk_0824F4D4;
+        Nidhoggr_MaskPartFlags(collider, ~4);
+        attackOffset += sizeof(*collider);
+        address = (u32)t + attackOffset;
+        attackOffset = address;
+        Collider_SetAttackProperties((void *)attackOffset, 10, 10, 0, 0x40000, 30);
+        Collider_SetCallback((void *)attackOffset, 0, 0);
     }
     damage = t->optionD;
-    {
-        struct ContactCollider *collider = &t->colliders[2];
-        u32 flags = 0x1008;
-        for (i = 7; i >= 0; collider++, i--) {
-            collider->bounds = gUnk_0824F4BC;
-            collider->offset = gUnk_0824F4B4;
-            ContactCollider_SetFlags(collider, flags);
-            Collider_SetBodyProperties(collider, damage, partAttributes, 16);
-            Collider_SetCallback(collider, receiveContact, t);
-        }
+    collider = &t->colliders[2];
+    flags = 0x1008;
+    for (i = 7; i >= 0; collider++, i--) {
+        collider->bounds = gUnk_0824F4BC;
+        collider->offset = gUnk_0824F4B4;
+        collider->flags |= flags;
+        Collider_SetBodyProperties(collider, damage, 0x120, 16);
+        Collider_SetCallback(collider, receiveContact, t);
     }
-    {
-        struct ContactCollider *collider = &t->colliders[10];
-        u32 flags = 0x1008;
-        for (i = 7; i >= 0; collider++, i--) {
-            collider->bounds = gUnk_0824F4BC;
-            collider->offset = gUnk_0824F4B4;
-            Collider_SetBodyProperties(collider, damage, partAttributes, 16);
-            Collider_SetCallback(collider, receiveContact, t);
-            ContactCollider_SetFlags(collider, flags);
-        }
+    collider = &t->colliders[10];
+    flags = 0x1008;
+    for (i = 7; i >= 0; collider++, i--) {
+        collider->bounds = gUnk_0824F4BC;
+        collider->offset = gUnk_0824F4B4;
+        Collider_SetBodyProperties(collider, damage, 0x120, 16);
+        Collider_SetCallback(collider, receiveContact, t);
+        collider->flags |= flags;
     }
     {
         struct ContactCollider *collider = &t->colliders[18];
@@ -1660,7 +1401,7 @@ void Nidhoggr_InitParts(void *arg0)
             collider->offset = gUnk_0824F4B4;
             Collider_SetBodyProperties(collider, damage, partAttributes, 16);
             Collider_SetCallback(collider, receiveContact, t);
-            ContactCollider_SetFlags(collider, flags);
+            collider->flags |= flags;
             collider++;
             if (--i < 0) {
                 TimePalette_InitTransition(t->paletteTransition, gPaletteBankData + 0x3500,
@@ -1697,28 +1438,25 @@ void Collider_SetAttackProperties(void *, s32, s32, u32, u32, s32);
 
 void Nidhoggr_InitSuspendedObject(struct Nidhoggr *t)
 {
-    struct SpriteRenderResource *anim = &t->suspendedAnim;
     struct DisplaySequenceSprite *sprite;
     u32 h;
-    u8 *collider;
     u8 bz;
-    AnimData_Load(anim, 0xc7f0);
-    AnimData_SelectPaletteBank(anim, 0x1a3);
+    AnimData_Load(&t->suspendedAnim, 0xc7f0);
+    AnimData_SelectPaletteBank(&t->suspendedAnim, 0x1a3);
     sprite = &t->suspendedSprite;
-    Sprite_Init(sprite, anim, 0);
+    Sprite_Init(sprite, &t->suspendedAnim, 0);
     sprite->flags |= 1;
     bz = 0;
     sprite->frame = 0;
     t->suspendedSprite.position = gUnk_0824F4E4;
-    t->suspendedState = bz;
+    t->suspendedState = 0;
     t->terrainCellsRegistered = bz;
     t->suspendedTimer = 0;
     h = t->attackPower >> 1;
-    collider = &t->suspendedCollider;
-    Collider_Init(collider, t->actorId, 0x2001, 0, 16, (void *)gUnk_0824F4EC,
+    Collider_Init(&t->suspendedCollider, t->actorId, 0x2001, 0, 16, (void *)gUnk_0824F4EC,
                   (void *)gUnk_0824F4F4);
-    Collider_SetAttackProperties(collider, h, 10, 0, 0x40000, 30);
-    Collider_SetCallback(collider, NULL, NULL);
+    Collider_SetAttackProperties(&t->suspendedCollider, h, 10, 0, 0x40000, 30);
+    Collider_SetCallback(&t->suspendedCollider, NULL, NULL);
 }
 
 void Nidhoggr_DestroySuspendedObjectSprite(struct Nidhoggr *p)
@@ -1728,50 +1466,36 @@ void Nidhoggr_DestroySuspendedObjectSprite(struct Nidhoggr *p)
 
 void Nidhoggr_StartSuspendedObjectDescent(struct Nidhoggr *p)
 {
-    u8 *q = &p->suspendedState;
-    u8 v = *q;
-    if (v == 0) {
-        *q = 1;
-        p->suspendedTimer = v;
+    if (p->suspendedState == 0) {
+        p->suspendedState = 1;
+        p->suspendedTimer = 0;
     }
 }
 
 void Nidhoggr_StartSuspendedObjectRetraction(struct Nidhoggr *p)
 {
-    u8 *q = &p->suspendedState;
-    if (*q == 4 || *q == 6) {
-        u32 z = 0;
-        *q = 7;
-        p->suspendedTimer = z;
+    if (p->suspendedState == 4 || p->suspendedState == 6) {
+        p->suspendedState = 7;
+        p->suspendedTimer = 0;
     }
 }
 
 void Nidhoggr_StartSuspendedObjectShake(struct Nidhoggr *p)
 {
-    u8 *q = &p->suspendedState;
-    if (*q == 4) {
-        u32 z = 0;
-        *q = 5;
-        p->suspendedTimer = z;
+    if (p->suspendedState == 4) {
+        p->suspendedState = 5;
+        p->suspendedTimer = 0;
     }
 }
 
 u32 Nidhoggr_IsSuspendedObjectReady(struct Nidhoggr *p)
 {
-    u32 r = 0;
-    if (p->suspendedState == 4) {
-        r = 1;
-    }
-    return r;
+    return p->suspendedState == 4;
 }
 
 u32 Nidhoggr_IsSuspendedObjectHidden(struct Nidhoggr *p)
 {
-    u32 r = 0;
-    if (p->suspendedState == 0) {
-        r = 1;
-    }
-    return r;
+    return p->suspendedState == 0;
 }
 
 /* Tentative: the suspended object's per-frame state machine (states advanced by the
@@ -1793,10 +1517,9 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
 {
     struct DisplaySequenceSprite *sp;
     switch (t->suspendedState) {
-        case 0: {
-            struct DisplaySequenceSprite *sp = &t->suspendedSprite;
-            sp->flags |= 1;
-        } break;
+        case 0:
+            t->suspendedSprite.flags |= 1;
+            break;
         case 1:
             sp = &t->suspendedSprite;
             sp->flags &= ~1;
@@ -1831,14 +1554,13 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
             t->suspendedState++;
             break;
         case 6: {
-            u16 *tm = &t->suspendedTimer;
-            u32 i = *tm & 7;
+            u32 i = t->suspendedTimer & 7;
             const struct ContactPosition *tab = gUnk_0824F504;
             const struct ContactPosition *e;
             e = tab + i;
             t->suspendedSprite.position.x = 0xdc0 + e->x;
             t->suspendedSprite.position.z = 0xa80 + e->z;
-            (*tm)++;
+            t->suspendedTimer++;
             break;
         }
         case 7: {
@@ -1850,10 +1572,7 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
         case 8:
             t->suspendedSprite.position.y -= 0x33;
             if (t->suspendedSprite.position.y < -0x340) {
-                {
-                    struct DisplaySequenceSprite *sp = &t->suspendedSprite;
-                    sp->flags |= 1;
-                }
+                t->suspendedSprite.flags |= 1;
                 t->suspendedSprite.position.y = 0xfcc0;
                 t->suspendedState = 0;
                 Nidhoggr_CreateThreePointBurst(gUnk_0824F4FC);
@@ -1884,14 +1603,14 @@ void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
             collider = &p->colliders[1];
             NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F54C, gUnk_0824F544);
             collider = &p->attackColliders[1];
-            goto copy;
+            collider->bounds = *bounds;
+            collider->offset = *offset;
         }
     } else {
         if (Nidhoggr_ChangeCompletedPartState(p, 0, 0x12)) {
             collider = &p->colliders[0];
             NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F55C, gUnk_0824F554);
             collider = &p->attackColliders[0];
-        copy:
             collider->bounds = *bounds;
             collider->offset = *offset;
         }
@@ -1919,14 +1638,14 @@ void Nidhoggr_RestoreSecondPartRanges(struct Nidhoggr *p)
             collider = &p->colliders[0];
             NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F56C, gUnk_0824F564);
             collider = &p->attackColliders[0];
-            goto copy;
+            collider->bounds = *bounds;
+            collider->offset = *offset;
         }
     } else {
         if (Nidhoggr_ChangeCompletedPartState(p, 1, 0x14)) {
             collider = &p->colliders[1];
             NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F57C, gUnk_0824F574);
             collider = &p->attackColliders[1];
-        copy:
             collider->bounds = *bounds;
             collider->offset = *offset;
         }
@@ -1965,14 +1684,14 @@ void Nidhoggr_StartSecondPartAction(struct Nidhoggr *p)
     Nidhoggr_SetPartExtraFlags(&p->partExtra[1], 1);
 }
 
-void Nidhoggr_ResetPart22Animation(u32 a)
+void Nidhoggr_ResetPart22Animation(struct Nidhoggr *p)
 {
-    Nidhoggr_ChangeCompletedPartState(a, 0x16, 0);
+    Nidhoggr_ChangeCompletedPartState(p, 0x16, 0);
 }
 
-void Nidhoggr_ResetPart23Animation(u32 a)
+void Nidhoggr_ResetPart23Animation(struct Nidhoggr *p)
 {
-    Nidhoggr_ChangeCompletedPartState(a, 0x17, 0);
+    Nidhoggr_ChangeCompletedPartState(p, 0x17, 0);
 }
 
 extern const u16 gUnk_086141BC[];
@@ -1987,7 +1706,7 @@ void Nidhoggr_SelectRandomPart22Animation(struct Nidhoggr *p)
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
         *c = 0;
-    if (p->bgMode != 0)
+    if (p->bgMode)
         Nidhoggr_ChangeCompletedPartState(p, 0x16, *c + 0x3f);
     else
         Nidhoggr_ChangeCompletedPartState(p, 0x16, *c + 0x16);
@@ -2003,7 +1722,7 @@ void Nidhoggr_SelectRandomPart23Animation(struct Nidhoggr *p)
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
         *c = 0;
-    if (p->bgMode != 0)
+    if (p->bgMode)
         Nidhoggr_ChangeCompletedPartState(p, 0x17, *c + 0x39);
     else
         Nidhoggr_ChangeCompletedPartState(p, 0x17, *c + 0x1c);
@@ -2035,9 +1754,9 @@ void Nidhoggr_SelectRandomPart23AlternateAnimation(struct Nidhoggr *p)
     Nidhoggr_ChangeCompletedPartState(p, 0x17, *c + 0x2a);
 }
 
-void Nidhoggr_SetPart23SpecialAnimation(u32 a)
+void Nidhoggr_SetPart23SpecialAnimation(struct Nidhoggr *p)
 {
-    Nidhoggr_ChangeCompletedPartState(a, 0x17, 0x32);
+    Nidhoggr_ChangeCompletedPartState(p, 0x17, 0x32);
 }
 
 void Sound_PlaySongChecked(u32);
@@ -2077,6 +1796,8 @@ extern const u8 gUnk_0824F588[];
 
 void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
 {
+    u16 *g;
+    u32 m;
     if (t->flags[1]) {
         s32 n = 0x1e - t->flags[1];
         if (n <= 0xf) {
@@ -2085,11 +1806,9 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
             Collider_Refresh(&t->timedCollider);
         } else {
             t->flags[2] |= 0x10;
-            {
-                u16 *g = &gDispCntShadow;
-                u32 m = ~0x200;
-                *g = *g & m;
-            }
+            g = &gDispCntShadow;
+            m = ~0x200;
+            *g = *g & m;
         }
         t->flags[2] |= 3;
         t->flags[1]--;
@@ -2113,58 +1832,57 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
         Nidhoggr_RestoreSecondPartRanges(t);
     }
     if (t->flags[2] & 0x10) {
-        Nidhoggr_SetPart23SpecialAnimation((u32)t);
+        Nidhoggr_SetPart23SpecialAnimation(t);
     } else if (t->flags[2] & 1) {
         Nidhoggr_SelectRandomPart22AlternateAnimation(t);
         t->flags[2] &= ~1;
     } else {
         switch (t->flags[3]) {
             case 0:
-                Nidhoggr_ResetPart22Animation((u32)t);
+                Nidhoggr_ResetPart22Animation(t);
                 break;
             case 1:
             case 2:
             case 3:
                 if (t->flags[5]) {
-                    Nidhoggr_ResetPart22Animation((u32)t);
+                    Nidhoggr_ResetPart22Animation(t);
                     t->flags[5]--;
                 } else {
                     Nidhoggr_SelectRandomPart22Animation(t);
-                    Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)((u8 *)t + 0x66FC));
+                    Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)&t->colliders[0].x);
                     t->flags[5] = gUnk_0824F584[t->flags[3]];
                 }
                 break;
             case 4:
-                Nidhoggr_ResetPart22Animation((u32)t);
+                Nidhoggr_ResetPart22Animation(t);
                 break;
         }
     }
     if (t->flags[2] & 0x10) {
         t->flags[2] &= ~0x10;
-        goto reset23;
+        Nidhoggr_ResetPart23Animation(t);
     } else if (t->flags[2] & 2) {
         Nidhoggr_SelectRandomPart23AlternateAnimation(t);
         t->flags[2] &= ~2;
     } else {
         switch (t->flags[4]) {
             case 0:
-            reset23:
-                Nidhoggr_ResetPart23Animation((u32)t);
+                Nidhoggr_ResetPart23Animation(t);
                 break;
             case 1:
             case 2:
             case 3:
                 if (t->flags[6]) {
-                    Nidhoggr_ResetPart23Animation((u32)t);
+                    Nidhoggr_ResetPart23Animation(t);
                     t->flags[6]--;
                 } else {
                     Nidhoggr_SelectRandomPart23Animation(t);
-                    Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)((u8 *)t + 0x6750));
+                    Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)&t->colliders[1].x);
                     t->flags[6] = gUnk_0824F584[t->flags[4]];
                 }
                 break;
             case 4:
-                Nidhoggr_ResetPart23Animation((u32)t);
+                Nidhoggr_ResetPart23Animation(t);
                 break;
         }
     }
@@ -2192,59 +1910,42 @@ void Nidhoggr_InitRelativeMotion(struct Nidhoggr *p, s32 x, s32 y)
 void Nidhoggr_UpdateAnchoredSway(struct Nidhoggr *t, s32 cx, s32 cz)
 {
     s32 x, z;
-    {
-        s32 *pos = &t->swayX;
-        s32 *vel = &t->swayXVelocity;
-        s32 v = *pos + *vel;
-        *pos = v;
-        if (*vel < 0) {
-            if (v < -0x1000) {
-                *pos = -0x1000;
-                *vel = 0x88;
-            }
-        } else if (v > 0x1000) {
-            *pos = 0x1000;
-            *vel = -0x88;
+    t->swayX += t->swayXVelocity;
+    if (t->swayXVelocity < 0) {
+        if (t->swayX < -0x1000) {
+            t->swayX = -0x1000;
+            t->swayXVelocity = 0x88;
         }
+    } else if (t->swayX > 0x1000) {
+        t->swayX = 0x1000;
+        t->swayXVelocity = -0x88;
     }
-    {
-        s32 *pos = &t->posOffsetZ;
-        s32 *vel = &t->posOffsetZVelocity;
-        s32 v = *pos + *vel;
-        *pos = v;
-        if (*vel < 0) {
-            if (v < -0x18000)
-                *vel = 0x400;
-        } else if (v > 0x18000)
-            *vel = -0x400;
-    }
+    t->posOffsetZ += t->posOffsetZVelocity;
+    if (t->posOffsetZVelocity < 0) {
+        if (t->posOffsetZ < -0x18000)
+            t->posOffsetZVelocity = 0x400;
+    } else if (t->posOffsetZ > 0x18000)
+        t->posOffsetZVelocity = -0x400;
     x = t->posOffsetX + t->swayX;
     z = t->posOffsetZ;
     if (x > 0)
         x = 0;
-    {
-        s16 v = cx + (x >> 8);
-        t->pos.x = v;
-        v = cz + (z >> 8);
-        t->pos.z = v;
-    }
+    t->pos.x = cx + (x >> 8);
+    t->pos.z = cz + (z >> 8);
 }
 
 void Nidhoggr_UpdateHorizontalSway(struct Nidhoggr *p)
 {
-    s32 *a = &p->swayX;
-    s32 *b = &p->swayXVelocity;
-    s32 v = *a + *b;
-    *a = v;
-    if (*b < 0) {
-        if (v < -0x1000) {
-            *a = -0x1000;
-            *b = 0x88;
+    p->swayX += p->swayXVelocity;
+    if (p->swayXVelocity < 0) {
+        if (p->swayX < -0x1000) {
+            p->swayX = -0x1000;
+            p->swayXVelocity = 0x88;
         }
     } else {
-        if (v > 0x1000) {
-            *a = 0x1000;
-            *b = -0x88;
+        if (p->swayX > 0x1000) {
+            p->swayX = 0x1000;
+            p->swayXVelocity = -0x88;
         }
     }
 }
@@ -2252,40 +1953,26 @@ void Nidhoggr_UpdateHorizontalSway(struct Nidhoggr *p)
 void Nidhoggr_UpdateWideSway(struct Nidhoggr *t)
 {
     s32 x, z;
-    {
-        s32 *pos = &t->swayX;
-        s32 *vel = &t->swayXVelocity;
-        s32 v = *pos + *vel;
-        *pos = v;
-        if (*vel < 0) {
-            if (v < -0x8000) {
-                *pos = -0x8000;
-                *vel = 0x88;
-            }
-        } else if (v > 0x8000) {
-            *pos = 0x8000;
-            *vel = -0x88;
+    t->swayX += t->swayXVelocity;
+    if (t->swayXVelocity < 0) {
+        if (t->swayX < -0x8000) {
+            t->swayX = -0x8000;
+            t->swayXVelocity = 0x88;
         }
+    } else if (t->swayX > 0x8000) {
+        t->swayX = 0x8000;
+        t->swayXVelocity = -0x88;
     }
-    {
-        s32 *pos = &t->posOffsetZ;
-        s32 *vel = &t->posOffsetZVelocity;
-        s32 v = *pos + *vel;
-        *pos = v;
-        if (*vel < 0) {
-            if (v < -0x5000)
-                *vel = 0x400;
-        } else if (v > 0x5000)
-            *vel = -0x400;
-    }
+    t->posOffsetZ += t->posOffsetZVelocity;
+    if (t->posOffsetZVelocity < 0) {
+        if (t->posOffsetZ < -0x5000)
+            t->posOffsetZVelocity = 0x400;
+    } else if (t->posOffsetZ > 0x5000)
+        t->posOffsetZVelocity = -0x400;
     x = t->posOffsetX + t->swayX;
     z = t->posOffsetZ;
-    {
-        s16 v = (x >> 8) + *(u16 *)&t->basePos.x;
-        t->pos.x = v;
-        v = (z >> 8) + *(u16 *)&t->basePos.z;
-        t->pos.z = v;
-    }
+    t->pos.x = (x >> 8) + t->basePos.x;
+    t->pos.z = (z >> 8) + t->basePos.z;
 }
 
 extern const struct SceneVec gUnk_0824F598, gUnk_0824F5A8, gUnk_0824F5B0, gUnk_0824F5B8;
@@ -2294,7 +1981,6 @@ void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
 {
     s32 d = gGameState->positionZ - (t->basePos.z - gUnk_0824F598.z);
     s32 target;
-    s16 *speed;
     if (d > 0x200)
         target = 40;
     else if (d > 0x40)
@@ -2309,21 +1995,20 @@ void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
         target = -12;
     else
         target = -40;
-    speed = &t->speed;
-    d = target - *speed;
+    d = target - t->speed;
     if (d > 16)
-        *speed += 4;
+        t->speed += 4;
     else if (d > 4)
-        *speed += 2;
+        t->speed += 2;
     else if (d > 0)
-        *speed += 1;
-    else if (d != 0) {
+        t->speed += 1;
+    else if (d) {
         if (d > -4)
-            *speed -= 1;
+            t->speed -= 1;
         else if (d > -16)
-            *speed -= 2;
+            t->speed -= 2;
         else
-            *speed -= 4;
+            t->speed -= 4;
     }
     t->basePos.z += t->speed;
 }
@@ -2363,27 +2048,27 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
                 t->dead[p]++;
                 break;
             case 2:
-                if (t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 3);
                     t->dead[p]++;
                 }
                 break;
             case 4:
             case 6:
-                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 3);
                     t->dead[p]++;
                 }
                 break;
             case 3:
             case 7:
-                if (t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 2);
                     t->dead[p]++;
                 }
                 break;
             case 5:
-                if (t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 2);
                     if (t->mode == 4)
                         t->dead[p]++;
@@ -2392,13 +2077,13 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
                 }
                 break;
             case 8:
-                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 4);
                     t->dead[p]++;
                 }
                 break;
             case 9:
-                if (t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 0);
                     t->dead[p] = 0;
                 }
@@ -2414,19 +2099,19 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
                 t->dead[p]++;
                 break;
             case 2:
-                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)] != 0) {
+                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (b + i), 8);
                     t->dead[p]++;
                 }
                 break;
             case 3:
-                if (t->rowDoneFlag[(b + i)] != 0) {
+                if (t->rowDoneFlag[(b + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (b + i), 7);
                     t->dead[p]++;
                 }
                 break;
             case 4:
-                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)] != 0) {
+                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (b + i), 9);
                     t->dead[p]++;
                 }
@@ -2496,45 +2181,28 @@ void Nidhoggr_ShufflePartOrder(struct Nidhoggr *p)
 {
     const u16 *tbl;
     s32 i;
-    u8 *q;
-    u8 *a;
     p->shuffleCursor = 0;
     tbl = gUnk_086141BC;
-    i = 8;
-    q = &p->shuffleOrder[8];
-    do {
-        *q = i;
-        q--;
-        i--;
-    } while (i >= 0);
-    i = 0;
-    do {
-        u8 t, *e;
+    for (i = 0; i < 9; i++)
+        p->shuffleOrder[i] = i;
+    for (i = 0; i < 9; i++) {
+        u8 t;
         s32 r;
         gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
         r = sub_08249350(tbl[gEffectRandomTableIndex], 9);
-        a = p->shuffleOrder;
-        e = a + i;
-        t = *e;
-        *e = a[r];
-        a[r] = t;
-        i++;
-    } while (i <= 8);
+        t = p->shuffleOrder[i];
+        p->shuffleOrder[i] = p->shuffleOrder[r];
+        p->shuffleOrder[r] = t;
+    }
 }
 
 s32 Nidhoggr_GetNextShuffledPart(struct Nidhoggr *p)
 {
-    u8 *q = &p->shuffleCursor;
-    u8 *t;
-    u8 v;
     u8 r;
-    if (*q > 8) {
+    if (p->shuffleCursor > 8)
         Nidhoggr_ShufflePartOrder(p);
-    }
-    v = *q;
-    t = p->shuffleOrder;
-    r = t[v];
-    *q = v + 1;
+    r = p->shuffleOrder[p->shuffleCursor];
+    p->shuffleCursor++;
     return r;
 }
 
@@ -2646,14 +2314,12 @@ void Nidhoggr_SetBehavior(struct Nidhoggr *p, s32 v)
 
 void Nidhoggr_InitWaitingPose(struct Nidhoggr *p)
 {
-    u8 *q = &p->state;
-    u32 z = *q;
-    if (z == 0) {
+    if (p->state == 0) {
         Nidhoggr_SetBackgroundMode(p, 0);
         p->pos.x = 0x260;
-        p->pos.y = z;
+        p->pos.y = 0;
         p->pos.z = 0x500;
-        (*q)++;
+        p->state++;
     }
 }
 
@@ -2705,7 +2371,6 @@ void Nidhoggr_CreateLowerSweepBurst(void *);
 void Nidhoggr_UpdateFirstPartPhase(struct Nidhoggr *t)
 {
     s32 allDead, i;
-    s16 *hp;
     switch (t->state) {
         case 0:
             Nidhoggr_SetBackgroundMode(t, 0);
@@ -2773,9 +2438,8 @@ void Nidhoggr_UpdateFirstPartPhase(struct Nidhoggr *t)
     }
     t->timer2++;
     allDead = 1;
-    hp = t->hp;
-    for (i = 8; i >= 0; hp++, i--) {
-        if (*hp > 0)
+    for (i = 0; i < 9; i++) {
+        if (t->hp[i] > 0)
             allDead = 0;
     }
     if (allDead)
@@ -2784,25 +2448,20 @@ void Nidhoggr_UpdateFirstPartPhase(struct Nidhoggr *t)
 
 void Nidhoggr_UpdateSecondPhaseTransition(struct Nidhoggr *t)
 {
-    u8 *state = &t->state;
-    switch (*state) {
+    switch (t->state) {
         case 0: {
-            s32 *vel = &t->posOffsetXVelocity;
-            s32 saved = *vel;
+            s32 saved = t->posOffsetXVelocity;
             Nidhoggr_InitRelativeMotion(t, 0x200, 0x980);
-            *vel = saved;
-            *state = 1;
+            t->posOffsetXVelocity = saved;
+            t->state = 1;
             Sound_PlaySongChecked(0x408);
         }
         case 1: {
-            s32 *pos, *vel;
             Nidhoggr_UpdateAnchoredSway(t, 0x200, 0x980);
-            pos = &t->posOffsetX;
-            vel = &t->posOffsetXVelocity;
-            *pos += *vel;
-            if (*pos < -0x20000) {
-                *pos = -0x20000;
-                *vel = 0;
+            t->posOffsetX += t->posOffsetXVelocity;
+            if (t->posOffsetX < -0x20000) {
+                t->posOffsetX = -0x20000;
+                t->posOffsetXVelocity = 0;
             }
             if (t->posOffsetZVelocity > 0) {
                 Nidhoggr_SetBehavior(t, 4);
@@ -2818,7 +2477,6 @@ void Nidhoggr_CreateUpperSweepBurst(void *);
 void Nidhoggr_UpdateSecondPartPhase(struct Nidhoggr *t)
 {
     s32 allDead, i;
-    s16 *hp;
     switch (t->state) {
         case 0:
             Nidhoggr_SetBackgroundMode(t, 0);
@@ -2887,9 +2545,8 @@ void Nidhoggr_UpdateSecondPartPhase(struct Nidhoggr *t)
     }
     t->timer2++;
     allDead = 1;
-    hp = t->hp;
-    for (i = 8; i >= 0; hp++, i--) {
-        if (*hp > 0)
+    for (i = 0; i < 9; i++) {
+        if (t->hp[i] > 0)
             allDead = 0;
     }
     if (allDead)
@@ -3069,23 +2726,20 @@ void Nidhoggr_UpdateTimedAttackSequence(struct Nidhoggr *t)
 
 void Nidhoggr_UpdateRetreat(struct Nidhoggr *t)
 {
-    u8 *state = &t->state;
-    switch (*state) {
+    switch (t->state) {
         case 0:
             Nidhoggr_InitRelativeMotion(t, 0x200, 0x980);
             t->posOffsetXVelocity = -0x600;
-            (*state)++;
+            t->state++;
         case 1: {
-            s32 *pos = &t->posOffsetX;
-            s32 *vel = &t->posOffsetXVelocity;
-            *pos += *vel;
-            if (*pos < -0x20000) {
-                *pos = -0x20000;
-                *vel = 0;
+            t->posOffsetX += t->posOffsetXVelocity;
+            if (t->posOffsetX < -0x20000) {
+                t->posOffsetX = -0x20000;
+                t->posOffsetXVelocity = 0;
             }
-            *vel += 6;
-            if (*vel > -0x30)
-                *vel = -0x30;
+            t->posOffsetXVelocity += 6;
+            if (t->posOffsetXVelocity > -0x30)
+                t->posOffsetXVelocity = -0x30;
             Nidhoggr_UpdateAnchoredSway(t, 0x200, 0x980);
             if (t->pos.x <= 0) {
                 Nidhoggr_SetBehavior(t, 4);
@@ -3119,7 +2773,8 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             t->posOffsetX += t->posOffsetXVelocity;
             if (t->posOffsetX < 0)
                 t->state++;
-            goto update;
+            Nidhoggr_UpdateWideSway(t);
+            break;
         case 2:
             Nidhoggr_SetBackgroundMode(t, 1);
             t->basePos = gUnk_0824F598;
@@ -3140,14 +2795,16 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
                 t->posOffsetX = 0;
                 t->posOffsetXVelocity = 0;
             }
-            goto update;
+            Nidhoggr_UpdateWideSway(t);
+            break;
         case 4:
             if (t->timer > 0x28) {
                 t->state++;
                 t->timer = 0;
                 Sound_PlaySongChecked(0x1b8);
             }
-            goto update;
+            Nidhoggr_UpdateWideSway(t);
+            break;
         case 5:
             if (!(t->timer & 1))
                 Nidhoggr_CreateDistanceLimitedEffect(&t->effectPool, &t->pos, gUnk_0824F5A0, t);
@@ -3166,7 +2823,6 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             t->posOffsetXVelocity -= 6;
             if (t->posOffsetXVelocity < -0xe00)
                 t->posOffsetXVelocity = -0xe00;
-        update:
             Nidhoggr_UpdateWideSway(t);
             break;
         case 7:
@@ -3198,8 +2854,6 @@ void Nidhoggr_UpdateLeftwardRetreat(struct Nidhoggr *t)
     switch (t->state) {
         case 0: {
             s32 i;
-            u16 x;
-            struct SceneVec *base;
 
             t->active = 1;
             for (i = 0; i < 26; i++) {
@@ -3208,9 +2862,7 @@ void Nidhoggr_UpdateLeftwardRetreat(struct Nidhoggr *t)
                 Nidhoggr_SetPartExtraFlags(&t->partExtra[i], 1);
             }
 
-            x = t->pos.x - 0x800;
-            base = &t->basePos;
-            base->x = x;
+            t->basePos.x = t->pos.x - 0x800;
             t->basePos.y = t->pos.y;
             t->basePos.z = t->pos.z;
             Nidhoggr_InitRelativeMotion(t, t->basePos.x, t->basePos.z);
@@ -3236,13 +2888,11 @@ void Nidhoggr_UpdateLeftwardRetreat(struct Nidhoggr *t)
 
 void Nidhoggr_InitOffscreenPose(struct Nidhoggr *p)
 {
-    u8 *q = &p->state;
-    u32 z = *q;
-    if (z == 0) {
-        p->pos.x = z;
-        p->pos.y = z;
-        p->pos.z = 0xF980;
-        (*q)++;
+    if (p->state == 0) {
+        p->pos.x = 0;
+        p->pos.y = 0;
+        p->pos.z = -0x680;
+        p->state++;
     }
 }
 
@@ -3454,14 +3104,13 @@ void Nidhoggr_UpdateArrival(struct Nidhoggr *t)
     }
 }
 
-extern const u8 gUnk_0824F5C0[];
+extern const u32 gUnk_0824F5C0[];
 
 void Nidhoggr_UpdatePartSequences(struct Nidhoggr *);
 
 void Nidhoggr_UpdateState(struct Nidhoggr *p)
 {
-    const u32 *tbl = (const u32 *)gUnk_0824F5C0;
-    Callback_InvokeActor(p, tbl[p->mode]);
+    Callback_InvokeActor(p, gUnk_0824F5C0[p->mode]);
     Nidhoggr_UpdatePartSequences(p);
 }
 
@@ -3491,13 +3140,9 @@ void Nidhoggr_CheckActivationTriggers(struct Nidhoggr *p)
 {
     struct E *e;
     s32 n = MessageQueue_GetMessagesById(p->actorId, &e);
-    if (n > 0) {
-        do {
-            if (*e->b == 0 && p->mode == 0)
-                Nidhoggr_SetBehavior(p, 1);
-            n--;
-            e++;
-        } while (n > 0);
+    for (; n > 0; n--, e++) {
+        if (*e->b == 0 && p->mode == 0)
+            Nidhoggr_SetBehavior(p, 1);
     }
 }
 
@@ -3594,9 +3239,7 @@ s32 Nidhoggr_DestroyCutscene(struct Nidhoggr *t)
 
 void Nidhoggr_ReadOptions(struct Nidhoggr *p)
 {
-    u32 value;
-    p->maxLife = value = Script_GetKeywordValue('l', 4000);
-    p->life = value;
+    p->life = p->maxLife = Script_GetKeywordValue('l', 4000);
     p->maxHp = Script_GetKeywordValue('g', 100);
     p->optionY = Script_GetKeywordValue('Y', 1000);
     p->script = Script_GetKeywordValue('e', 0);
@@ -3632,29 +3275,24 @@ static inline void Fill32(void *dst, u32 *tmp, u32 size)
 s32 Nidhoggr_Init(struct Nidhoggr *t, s32 unusedA, s32 unusedB)
 {
     s32 i;
-    u8 *p;
     u32 tmp;
+    s32 *maximum;
     t->active = 1;
     t->pos.x = -0xe00;
     t->pos.y = 0;
     t->pos.z = -0x80;
     t->timer = 0;
     t->shuffleCursor = 0xff;
-    {
-        u8 z = 0;
-        for (i = 8, p = &t->dead[8]; i >= 0; p--, i--)
-            *p = z;
-    }
+    for (i = 0; i < 9; i++)
+        t->dead[i] = 0;
     NidhoggrEffect_InitPool(&t->effectPool);
     Nidhoggr_InitBackgrounds(t);
     Nidhoggr_InitParts(t);
     Nidhoggr_InitSuspendedObject(t);
     Nidhoggr_SetBehavior(t, 0);
     t->life = t->maxLife;
-    {
-        s32 *maximum = &gGameState->unk61C;
-        *maximum = (s16)t->maxLife;
-    }
+    maximum = &gGameState->unk61C;
+    *maximum = (s16)t->maxLife;
     gGameState->unk618 = t->life;
     t->flags[0] = 0;
     t->flags[1] = 0;
@@ -3701,10 +3339,7 @@ void *Nidhoggr_CreateCutscene(u16 id, u16 arg)
             Task_Kill(t);
             return NULL;
         }
-        {
-            u16 tmp = t->targetSourceX;
-            t->cameraPos.x = tmp;
-        }
+        t->cameraPos.x = t->targetSourceX;
         /* the original writes x three times (y and z never set) */
         t->cameraPos.x = t->targetSourceY;
         t->cameraPos.x = t->targetSourceZ;

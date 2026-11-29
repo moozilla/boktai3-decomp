@@ -1,17 +1,17 @@
 #include "global.h"
-void Sound_PlaySong(u32);
-void PauseMenu_SmoothPoint(u8 *, u8 *, u32);
-void PauseMenu_AddSpriteFlags(u8 *, u32, u32);
-void Hud_SetInteractionCallback(u8 *, void (*)(void), u32);
+#include "ui/pause/scene_hud_display.h"
+void PauseMenu_SmoothPoint(void *, void *, u32);
+void PauseMenu_AddSpriteFlags(void *, u32, u32);
+void Hud_SetInteractionCallback(void *, void (*)(void), u32);
 void PauseInventory_UpdateDiscardBounce(void);
-void PauseInventory_UpdateConsumableDiscardAnimation(u8 *p)
+void PauseInventory_UpdateConsumableDiscardAnimation(struct SceneHudState *p)
 {
-    u16 *c = (u16 *)(p + 0xA4E);
-    if (*c == 0)
+    if (p->actionTransferDelay == 0)
         Sound_PlaySong(0x38A);
-    *c = *c + 1;
-    if (*c <= 0xb) {
-        PauseMenu_SmoothPoint(p + 0x2AC0, p + 0x442C, 0xc - *c);
+    p->actionTransferDelay++;
+    if (p->actionTransferDelay <= 0xb) {
+        PauseMenu_SmoothPoint(&p->motionWidgets[0].position, &p->actionTargets[0],
+                              0xc - p->actionTransferDelay);
     } else {
         PauseMenu_AddSpriteFlags(p, 0x3c, 1);
         Hud_SetInteractionCallback(p, PauseInventory_UpdateDiscardBounce, 1);

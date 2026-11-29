@@ -88,18 +88,11 @@ u32 PaletteCycle_UpdateEntry(struct PaletteCycle *unused, struct PaletteCycleEnt
 u32 PaletteCycle_Update(struct PaletteCycle *cycle)
 {
     u32 i;
-    struct PaletteCycleEntry *entry;
+
     if (Palette_IsDirty() != 0)
         PaletteCycle_RefreshBasePalette(cycle);
-    i = 0;
-    if (i < cycle->entryCount) {
-        entry = cycle->entries;
-        do {
-            PaletteCycle_UpdateEntry(cycle, entry);
-            entry++;
-            i++;
-        } while (i < cycle->entryCount);
-    }
+    for (i = 0; i < cycle->entryCount; i++)
+        PaletteCycle_UpdateEntry(cycle, &cycle->entries[i]);
     return 0;
 }
 
@@ -110,7 +103,7 @@ void PaletteCycle_Destroy(void)
 
 s32 PaletteCycle_Initialize(struct PaletteCycle *cycle)
 {
-    gPaletteCycle = (u32)cycle;
+    gPaletteCycle = cycle;
     cycle->entryCount = 0;
     PaletteCycle_RefreshBasePalette(cycle);
     return 0;
@@ -120,7 +113,7 @@ struct PaletteCycle *PaletteCycle_Create(void)
 {
     struct PaletteCycle *cycle;
     if (gPaletteCycle != 0)
-        return (void *)gPaletteCycle;
+        return gPaletteCycle;
     cycle = Task_Create(0xC, sizeof(*cycle));
     if (cycle != 0) {
         Task_SetCallbacks(cycle, (void *)PaletteCycle_Update, (void *)PaletteCycle_Destroy);

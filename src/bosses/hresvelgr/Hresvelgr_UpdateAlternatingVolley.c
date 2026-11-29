@@ -11,7 +11,6 @@ void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
 void Anim_SetFrameDurationScale(void *, u32);
 void Sound_PlaySong(u32);
 void DirectionBurst_Emit(void *, u32, s32, s32);
-s32 sub_08249350(s32, s32) __attribute__((const));
 s32 Callback_InvokeActor(void *, void *);
 static inline s32 NextRandom(const u16 *table)
 {
@@ -20,7 +19,8 @@ static inline s32 NextRandom(const u16 *table)
     offset = gRandomIndex * 2;
     return *(u16 *)(offset + (u32)table);
 }
-static inline void AddOffset(struct SceneVec *out, struct HresvelgrTravelActor *actor, u32 side, struct SceneVec *origin)
+static inline void AddOffset(struct SceneVec *out, struct HresvelgrTravelActor *actor, u32 side,
+                             struct SceneVec *origin)
 {
     struct SceneVec *offset = (struct SceneVec *)(((side << 3) + (u32)actor) + 0x338);
     out->x = origin->x + offset->x;
@@ -49,12 +49,10 @@ void Hresvelgr_UpdateAlternatingVolley(struct HresvelgrTravelActor *actor)
             union RandomTableView table = {gRandomTable};
             s32 random = NextRandom(table.samples);
             s32 base = saved->side << 6;
-            s32 variation = (sub_08249350(random >> 3, 9) << 4) - 64;
-            s32 angle, speed, duration;
-            angle = (base + variation) & 255;
-            speed = (NextRandom(table.samples) >> 3) % 16 + 8;
-            duration = (NextRandom(table.samples) >> 3) % 64 + 96;
-            DirectionBurst_Emit(&pos, angle, speed, duration);
+            s32 variation = (((random >> 3) % 9) << 4) - 64;
+            DirectionBurst_Emit(&pos, (base + variation) & 255,
+                                (NextRandom(table.samples) >> 3) % 16 + 8,
+                                (NextRandom(table.samples) >> 3) % 64 + 96);
         }
         if (gHresvelgrVolleyCount > 15) {
             actor->finished = 1;

@@ -21,12 +21,10 @@ void StatusScreen_FadeAndExit(struct StatusScreen *p)
             int entry = bank * 16 + i;
             int color = buffer[entry];
             int r, g, b;
-            int red, green, blue;
+            int blue;
 
-            PALETTE_EXTRACT_CHANNEL(red, color, 0x001F);
-            r = (red * factor) & 0x7C0;
-            PALETTE_EXTRACT_CHANNEL(green, color, 0x03E0);
-            g = (green * factor) & 0xF800;
+            r = ((color & 0x001F) * factor) & 0x7C0;
+            g = ((color & 0x03E0) * factor) & 0xF800;
             PALETTE_EXTRACT_CHANNEL(blue, color, blueMask);
             b = (blue * factor) & 0x1F0000;
             buffer[entry] = (r | g | b) >> 6;
@@ -58,13 +56,12 @@ void StatusScreen_FadeInPalette(struct StatusScreen *p)
 {
     int factor = p->fade, red, green, blue, base, bank, i;
     int other;
-    if (factor > 256) {
+    if (factor > 256)
         factor = 256;
-    }
     other = 256 - factor;
-    PALETTE_EXTRACT_CHANNEL(red, p->blend, 31);
-    PALETTE_EXTRACT_CHANNEL(green, p->blend, 992);
-    PALETTE_EXTRACT_CHANNEL(blue, p->blend, 31744);
+    red = p->blend & 31;
+    green = p->blend & 992;
+    blue = p->blend & 31744;
     for (base = 0, bank = 0; bank < 2;) {
         i = p->start;
         {
@@ -74,15 +71,11 @@ void StatusScreen_FadeInPalette(struct StatusScreen *p)
             for (; i < *end; i++) {
                 u16 *source = &p->source[base + i], *dest = &p->buffer[base + i];
                 int color = *source;
-                int r;
-                int g;
-                int b;
-                int sourceRed, sourceGreen;
-                PALETTE_EXTRACT_CHANNEL(sourceRed, color, 31);
-                r = (sourceRed * factor + other * red) & 0x1F00;
-                PALETTE_EXTRACT_CHANNEL(sourceGreen, color, 992);
-                g = (sourceGreen * factor + other * green) & 0x3E000;
-                PALETTE_EXTRACT_CHANNEL(b, color, 31744);
+                int r, g, b;
+                r = ((color & 31) * factor + other * red) & 0x1F00;
+                g = ((color & 992) * factor + other * green) & 0x3E000;
+                b = 31744;
+                b &= color;
                 b = (b * factor + other * blue) & 0x7C0000;
                 *dest = (r | g | b) >> 8;
             }
@@ -139,27 +132,24 @@ static inline int StatusScreen_Random(void)
 }
 static inline void StatusScreen_AdvanceNoiseAmplitude(struct StatusScreen *p)
 {
-    s16 *amplitude = &p->amplitude;
-    u16 *delta = &p->delta;
-    *amplitude += *delta;
-    if (*amplitude < 0)
-        *amplitude = 0;
-    else if (*amplitude > 256)
-        *amplitude = 256;
+    p->amplitude += p->delta;
+    if (p->amplitude < 0)
+        p->amplitude = 0;
+    else if (p->amplitude > 256)
+        p->amplitude = 256;
 }
 void StatusScreen_UpdateScanlineNoise(struct StatusScreen *p)
 {
     s32 i;
     for (i = 0; i < p->top; i++)
         p->rows[p->active][i] = 0;
-    i = p->top;
-    for (; i < p->bottom; i++) {
+    for (i = p->top; i < p->bottom; i++) {
         p->rows[p->active][i] = (StatusScreen_Random() * p->amplitude) >> 18;
     }
     for (i = p->bottom; i < 160; i++)
         p->rows[p->active][i] = 0;
     gScanlineDmaSource = p->rows[p->active];
-    gScanlineDmaTarget = (void *)0x0400004C;
+    gScanlineDmaTarget = (void *)REG_ADDR_MOSAIC;
     gScanlineDmaCount = 1;
     gScanlineDmaMode = 1;
     StatusScreen_AdvanceNoiseAmplitude(p);
@@ -169,7 +159,7 @@ void StatusScreen_ClearScanlineNoise(struct StatusScreen *p)
 {
     CpuFill32(0, p->rows, 0x91 * sizeof(u32));
     gScanlineDmaSource = p->rows[p->active];
-    gScanlineDmaTarget = (void *)0x0400004C;
+    gScanlineDmaTarget = (void *)REG_ADDR_MOSAIC;
     gScanlineDmaCount = 1;
     gScanlineDmaMode = 0;
     p->noise = 0;
@@ -183,10 +173,7 @@ int StatusScreen_Update(struct StatusScreen *p)
         p->effect(p);
     if (p->noise)
         p->noise(p);
-    {
-        u16 next = 1 - p->active;
-        p->active = next;
-    }
+    p->active = 1 - p->active;
     StatusScreen_RefreshDirtyDisplays(p);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
 }
@@ -195,7 +182,7 @@ int StatusScreen_Destroy(struct StatusScreen *p)
 {
     CpuFill32(0, p->rows, 0x91 * sizeof(u32));
     gScanlineDmaSource = p->rows[p->active];
-    gScanlineDmaTarget = (void *)0x0400004C;
+    gScanlineDmaTarget = (void *)REG_ADDR_MOSAIC;
     gScanlineDmaCount = 1;
     gScanlineDmaMode = 0;
     gStatusScreen = 0;

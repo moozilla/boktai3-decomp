@@ -1,11 +1,8 @@
-#include "global.h"
+#include "scene/terrain/terrain_trap_probe.h"
 void Trap_FindBySerial(u32);
-void sub_0821DE0C(u8 *p)
+void sub_0821DE0C(struct TrapProbe *probe)
 {
     s32 i;
-    u32 *serial;
-    for (i = 0; i < p[3]; i++) {
-        serial = (u32 *)(p + 8);
-        Trap_FindBySerial(serial[i]);
-    }
+    for (i = 0; i < probe->count; i++)
+        Trap_FindBySerial(probe->serials[i]);
 }

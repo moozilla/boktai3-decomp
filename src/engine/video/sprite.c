@@ -61,7 +61,7 @@ s32 Sprite_LinkToList(struct DisplaySequenceSprite *entry, u32 list)
 {
     struct DisplaySequenceSprite *head;
     entry->unknownA[0] = list;
-    entry->unknown4[0] = 1;
+    entry->active = 1;
     entry->previous = 0;
     head = gSpriteListHeads[list];
     entry->next = head;
@@ -75,7 +75,7 @@ void Sprite_UnlinkFromList(struct DisplaySequenceSprite *entry, u32 list)
 {
     struct DisplaySequenceSprite *previous = entry->previous;
     struct DisplaySequenceSprite *next = entry->next;
-    entry->unknown4[0] = 0;
+    entry->active = 0;
     if (previous)
         previous->next = next;
     else
@@ -148,29 +148,28 @@ void Video_SetRenderCallbacks(u16 mode, u32 projected, u32 sprites, u32 extra)
 
 void Sprite_Init(struct DisplaySequenceSprite *sprite, const u8 *resource, u32 flags)
 {
-    if (sprite->unknown4[0] == 0) {
+    u32 list;
+    if (sprite->active == 0) {
         sprite->flags = flags;
-        sprite->unknown4[1] = 1;
+        sprite->unknown5 = 1;
         sprite->attributes = 0;
         sprite->palette = 0x40;
         sprite->paletteVariant = 0x40;
         sprite->attribute = 0;
         sprite->priority = 2;
         Sprite_ApplyAnimation(sprite, resource);
-        {
-            u32 list = (u32) - (flags & 0x80) >> 31;
-            sprite->previous = 0;
-            sprite->next = 0;
-            Sprite_LinkToList(sprite, list);
-        }
+        list = (u32) - (flags & 0x80) >> 31;
+        sprite->previous = 0;
+        sprite->next = 0;
+        Sprite_LinkToList(sprite, list);
     }
 }
 
 void Sprite_InitUnlinked(struct DisplaySequenceSprite *sprite, const u8 *resource, u32 flags)
 {
-    if (sprite->unknown4[0] == 0) {
+    if (sprite->active == 0) {
         sprite->flags = flags;
-        sprite->unknown4[1] = 1;
+        sprite->unknown5 = 1;
         sprite->attributes = 0;
         sprite->palette = 0x40;
         sprite->paletteVariant = 0x40;
@@ -186,7 +185,7 @@ void Sprite_UnlinkFromList(struct DisplaySequenceSprite *, u32);
 
 void Sprite_Remove(struct DisplaySequenceSprite *sprite)
 {
-    if (sprite->unknown4[0] != 0)
+    if (sprite->active != 0)
         Sprite_UnlinkFromList(sprite, sprite->unknownA[0]);
 }
 
@@ -198,12 +197,12 @@ void Sprite_CopyRenderState(struct DisplaySequenceSprite *destination,
     u8 visible;
     *destinationResource = *sourceResource;
     destination->flags = source->flags;
-    visible = source->unknown4[1];
+    visible = source->unknown5;
     destination->attribute = source->attribute;
     destination->priority = source->priority;
     destination->palette = source->palette;
     destination->paletteVariant = source->paletteVariant;
-    destination->unknown4[1] = visible;
+    destination->unknown5 = visible;
     destination->resource = (const u8 *)destinationResource;
     /* The public sprite keeps these frame fields flat for sequence consumers. */
     *((struct SpriteRenderAnimationState *)&destination->frame) =
@@ -214,7 +213,7 @@ void Sprite_CopyRenderState(struct DisplaySequenceSprite *destination,
 void Sprite_ResetRenderDefaults(struct DisplaySequenceSprite *sprite)
 {
     sprite->flags = 0;
-    sprite->unknown4[1] = 1;
+    sprite->unknown5 = 1;
     sprite->attributes = 0;
     sprite->palette = 0x40;
     sprite->paletteVariant = 0x40;
@@ -324,6 +323,7 @@ void Sprite_QueueFramePieces(struct DisplaySequenceSprite *p, s32 x, s32 y, s32 
     struct SpriteRenderAnimationState *anim;
     struct SpriteRenderFrame *frame;
     struct SpriteRenderPiece *piece;
+    u8 *pieces;
 
     z = z >= 0 ? z >> 1 : -((-z) >> 1);
     if (z < -128)
@@ -367,23 +367,21 @@ void Sprite_QueueFramePieces(struct DisplaySequenceSprite *p, s32 x, s32 y, s32 
     anim = (struct SpriteRenderAnimationState *)&p->frame;
     frame = res->frames;
     frame += anim->frame;
-    {
-        u8 *pieces = gAnimResourceSection14 + frame->pieceOffset;
-        if (p->flags & 4)
-            x -= anim->x;
-        else
-            x += anim->x;
-        baseX = x;
-        if (p->flags & 8)
-            baseY = y - anim->y;
-        else
-            baseY = y + anim->y;
-        priority = p->priority;
-        count = 0;
-        tile = 0;
-        prev = 0;
-        piece = (struct SpriteRenderPiece *)pieces;
-    }
+    pieces = gAnimResourceSection14 + frame->pieceOffset;
+    if (p->flags & 4)
+        x -= anim->x;
+    else
+        x += anim->x;
+    baseX = x;
+    if (p->flags & 8)
+        baseY = y - anim->y;
+    else
+        baseY = y + anim->y;
+    priority = p->priority;
+    count = 0;
+    tile = 0;
+    prev = 0;
+    piece = (struct SpriteRenderPiece *)pieces;
     for (k = 0; k < frame->count; k++, piece++) {
         u32 shape = piece->shape;
         s32 w, h, left, top;
@@ -485,14 +483,10 @@ static inline void Sprite_ProjectPosition(struct ContactPosition *dst, struct Co
 void Sprite_RenderScaledList(void)
 {
 
-    s32 z = 0;
+    s32 z;
     struct ContactPosition pos;
     struct DisplaySequenceSprite *p;
-    u32 parity = gSceneEffectPalettePhase & 1;
-    u32 skip = 0x401;
-    if (parity) {
-        skip = 0x201;
-    }
+    u32 skip = (gSceneEffectPalettePhase & 1) ? 0x201 : 0x401;
     do {
         p = gSpriteListHeads[gRenderListIndex];
         if (!p) {
@@ -571,11 +565,7 @@ void Sprite_RenderCameraRelativeList(void)
     s32 z;
     u32 width, height;
     s32 left, top;
-    u32 parity = gSceneEffectPalettePhase & 1;
-    u32 skip = 0x401;
-    if (parity) {
-        skip = 0x201;
-    }
+    u32 skip = (gSceneEffectPalettePhase & 1) ? 0x201 : 0x401;
     do {
         do {
             p = gSpriteListHeads[gRenderListIndex];
@@ -624,11 +614,7 @@ void Sprite_RenderFlipAwareList(void)
 {
     struct ContactPosition pos;
     struct DisplaySequenceSprite *p;
-    u32 parity = gSceneEffectPalettePhase & 1;
-    u32 skip = 0x401;
-    if (parity) {
-        skip = 0x201;
-    }
+    u32 skip = (gSceneEffectPalettePhase & 1) ? 0x201 : 0x401;
     p = gSpriteListHeads[gRenderListIndex];
     if (!p) {
         return;
@@ -658,17 +644,14 @@ void Sprite_RenderFlipAwareList(void)
             s32 top;
             u32 width;
             u32 height;
-            s32 bot;
             if (p->flags & 4) {
-                s32 edge = x + resource->offsetX;
-                left = edge - resource->width;
+                left = x + resource->offsetX - resource->width;
             } else {
                 left = x - resource->offsetX;
             }
             width = resource->width;
             if (p->flags & 8) {
-                s32 t = y + resource->offsetY;
-                top = t - resource->height;
+                top = y + resource->offsetY - resource->height;
                 height = resource->height;
             } else {
                 short t = resource->offsetY;
@@ -676,7 +659,7 @@ void Sprite_RenderFlipAwareList(void)
                 height = resource->height;
             }
             if ((((left > 240) || (top > 160)) || ((left + ((s32)width)) < 0)) ||
-                ((bot = top + ((s32)height)) < 0)) {
+                ((top + ((s32)height)) < 0)) {
                 continue;
             }
         }
@@ -690,10 +673,7 @@ void Sprite_RenderUnflippedList(void)
 {
     struct ContactPosition pos;
     struct DisplaySequenceSprite *p;
-    u32 parity = gSceneEffectPalettePhase & 1;
-    u32 skip = 0x401;
-    if (parity)
-        skip = 0x201;
+    u32 skip = (gSceneEffectPalettePhase & 1) ? 0x201 : 0x401;
     p = gSpriteListHeads[gRenderListIndex];
     if (!p)
         return;
@@ -749,27 +729,20 @@ void SpriteTiles_LoadResource(struct SpriteTileResource *resource)
 {
     gSpriteTileResource = resource;
     gStaticTileCount = resource->tileCount;
-    {
-        struct VideoDmaRegisters *dma = (struct VideoDmaRegisters *)REG_ADDR_DMA3SAD;
-        dma->source = (u32)resource + resource->dataOffset;
-        dma->destination = OBJ_VRAM0;
-        dma->control = ((resource->tileCount << 5) / 4) | 0x84000000;
-        dma->control;
-    }
+    DmaCopy32(3, (u32)resource + resource->dataOffset, OBJ_VRAM0, resource->tileCount << 5);
 }
 
 struct SpriteTileEntry *AnimData_FindEntry(u16 id)
 {
     struct SpriteTileResource *h = gSpriteTileResource;
+    struct SpriteTileEntry *e;
+    s32 i;
     if (h == 0)
         return 0;
-    {
-        struct SpriteTileEntry *e = h->entries;
-        s32 i = 0;
-        for (; i < h->entryCount; i++, e++) {
-            if (e->id == id)
-                return e;
-        }
+    e = h->entries;
+    for (i = 0; i < h->entryCount; i++, e++) {
+        if (e->id == id)
+            return e;
     }
     return 0;
 }
@@ -783,14 +756,19 @@ void AnimData_SetResourceBank(struct AnimResourceHeader *h)
 
 /* Sprite resource bank (header at 0x03004300): entries of 12 bytes from +0x18. */
 
-/* Fills anim from the resource entry with this id; 0 if there is none. */
+struct AnimResourceInfo {
+    u16 unk00;
+    u16 paletteKey;
+    u32 tileOffset;
+};
 
+/* Fills anim from the resource entry with this id; 0 if there is none. */
 s32 AnimData_Load(struct SpriteRenderResource *anim, u32 id)
 {
     struct AnimResourceHeader *header = gAnimationResource;
     u8 *base10, *baseC;
     struct AnimResourceEntry *entry;
-    u16 *info;
+    struct AnimResourceInfo *info;
     s32 found, i;
     if (!header)
         return 0;
@@ -806,7 +784,7 @@ s32 AnimData_Load(struct SpriteRenderResource *anim, u32 id)
     }
     if (!found)
         return 0;
-    info = (u16 *)(entry->offset + base10);
+    info = (struct AnimResourceInfo *)(entry->offset + base10);
     anim->flags = entry->field2;
     anim->shape = 0;
     anim->unknown2 = 0;
@@ -815,9 +793,9 @@ s32 AnimData_Load(struct SpriteRenderResource *anim, u32 id)
     anim->offsetX = entry->field6;
     anim->offsetY = entry->field7;
     anim->unknown4 = 0;
-    anim->paletteKey = info[1];
+    anim->paletteKey = info->paletteKey;
     anim->palette = gPaletteBankData + anim->paletteKey * 32;
-    anim->tileData = ((u32 *)info)[1] + baseC;
+    anim->tileData = info->tileOffset + baseC;
     anim->frames = (struct SpriteRenderFrame *)(entry->offset + base10);
     return 1;
 }
@@ -899,11 +877,7 @@ void ObjGfx_LoadTiles(u32 start)
             s32 j;
             src = e->src;
             for (j = 0; j < e->transfer.rows.count; j++) {
-                struct VideoDmaRegisters *dma = (struct VideoDmaRegisters *)REG_ADDR_DMA3SAD;
-                dma->source = src;
-                dma->destination = dst;
-                dma->control = (e->transfer.rows.size >> 2) | 0x84000000;
-                (void)dma->control;
+                DmaCopy32(3, src, dst, e->transfer.rows.size);
                 src += 0x200;
                 dst += e->transfer.rows.size;
             }
@@ -944,87 +918,69 @@ void SpriteOam_FinalizeQueue(void)
     } work;
     s32 priorities[4];
     struct OamEntry *entry;
+    struct SpriteAffineParam *matrix;
     s32 i;
     s32 count;
-    /* Reused for the OAM buffer and then the affine lookup table. */
+    s32 sum;
+    /* Reused for the OAM buffer and then the sine table. */
     void *base;
+
     work.fill = -1;
     CpuFastSet(&work.fill, work.heads, 0x1000040);
-    {
-        entry = gPendingOamBuffer;
-        for (i = 0; i < gPendingOamCount; i++) {
-            u32 depth = entry->depth;
-            u8 *head = &work.heads[depth >> 8];
-            entry->depth = depth | (*head);
-            *head = i;
-            entry++;
-        }
+    entry = gPendingOamBuffer;
+    for (i = 0; i < gPendingOamCount; entry++, i++) {
+        u32 depth = entry->depth;
+        u8 *head = &work.heads[depth >> 8];
+        entry->depth = depth | *head;
+        *head = i;
     }
-    {
-        s32 sum;
-        sum = gOamCount;
-        for (i = 0; i < 4; i++) {
-            base = gOamBuffer;
-            priorities[i] = sum;
-            sum += gOamPriorityCounts[i];
-        }
+    sum = gOamCount;
+    for (i = 0; i < 4; i++) {
+        base = gOamBuffer;
+        priorities[i] = sum;
+        sum += gOamPriorityCounts[i];
     }
     count = gOamCount;
-    for (i = 255; (i >= 0) && (count < 128); i--) {
+    for (i = 255; i >= 0 && count < 128; i--) {
         s32 index = work.heads[i];
-        if (index != 255) {
-            do {
-                s32 *next;
-                struct OamEntry *queued;
-                queued = &gPendingOamBuffer[index];
-                next = &priorities[(queued->tile >> 10) & 3];
-                if ((*next) < 128) {
-                    gOamBuffer[*next] = *queued;
-                    count++;
-                    (*next)++;
-                }
-                index = (u8)queued->depth;
-            } while (index != 255);
+        while (index != 255) {
+            struct OamEntry *queued = &gPendingOamBuffer[index];
+            s32 *next = &priorities[(queued->tile >> 10) & 3];
+            if (*next < 128) {
+                gOamBuffer[*next] = *queued;
+                count++;
+                (*next)++;
+            }
+            index = (u8)queued->depth;
         }
     }
-
     i = count;
     entry = (struct OamEntry *)(i * sizeof(*entry) + (u32)base);
-    for (; i < 128; i++, entry++) {
+    for (; i < 128; i++, entry++)
         entry->attributes = 0x200;
-    }
-
-    {
-        struct SpriteAffineParam *matrix;
-        entry = base;
-        matrix = gSpriteAffineParams;
-        if (gAffineRequestCount > 31)
-            gAffineRequestCount = 32;
-        for (i = 0; i < gAffineRequestCount; i++) {
-            s32 angle;
-            s32 sine, cosine, value;
-            base = (void *)gUnk_086149C4;
-            angle = matrix->angle;
-            sine = ((s16 *)base)[angle] * 4;
-            cosine = ((s16 *)base)[(angle + 64) & 255] * 4;
-            if (!matrix->scaleX) {
-                value = matrix->scaleX;
-                entry[0].depth = value;
-            } else {
-                entry[0].depth = Div(cosine, matrix->scaleX);
-                value = Div(-sine, matrix->scaleX);
-            }
-            entry[1].depth = value;
-            if (!matrix->scaleY) {
-                value = matrix->scaleY;
-                entry[2].depth = value;
-            } else {
-                entry[2].depth = Div(sine, matrix->scaleY);
-                value = Div(cosine, matrix->scaleY);
-            }
-            entry[3].depth = value;
-            entry += 4;
-            matrix++;
+    entry = base;
+    matrix = gSpriteAffineParams;
+    if (gAffineRequestCount > 31)
+        gAffineRequestCount = 32;
+    for (i = 0; i < gAffineRequestCount; entry += 4, matrix++, i++) {
+        s32 angle = matrix->angle;
+        s32 sine, cosine;
+        base = (void *)gUnk_086149C4;
+        sine = ((s16 *)base)[angle] * 4;
+        cosine = ((s16 *)base)[(angle + 64) & 255] * 4;
+        if (!matrix->scaleX) {
+            entry[0].depth = 0;
+            entry[1].depth = 0;
+        } else {
+            entry[0].depth = Div(cosine, matrix->scaleX);
+            entry[1].depth = Div(-sine, matrix->scaleX);
+        }
+        if (!matrix->scaleY) {
+            entry[2].depth = 0;
+            entry[3].depth = 0;
+        } else {
+            entry[2].depth = Div(sine, matrix->scaleY);
+            entry[3].depth = Div(cosine, matrix->scaleY);
         }
     }
     gVideoUploadFlags |= 1;

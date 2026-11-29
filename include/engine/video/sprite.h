@@ -3,9 +3,16 @@
 #include "scene/collision/contact_position.h"
 /* Legacy palette/paletteVariant names hold signed X/Y scales in the renderer.
  * unknown4 stores linked/visible; unknownA[0] selects the owning list. */
+/* DisplaySequenceSprite.flags */
+#define DISPLAY_SPRITE_HIDE_ODD_PHASE 0x200  /* not drawn on odd scene effect palette phases */
+#define DISPLAY_SPRITE_HIDE_EVEN_PHASE 0x400 /* not drawn on even scene effect palette phases */
+#define DISPLAY_SPRITE_SCREEN_SPACE 0x10 /* the position is not projected through the camera */
+#define DISPLAY_SPRITE_ALT_TILE_POOL 0x20 /* tiles come from the second OBJ tile pool */
+
 struct DisplaySequenceSprite {
     u32 flags;
-    u8 unknown4[2];
+    u8 active; /* 4: nonzero while the sprite is linked into the display list */
+    u8 unknown5;
     u8 attribute, priority, palette, paletteVariant;
     u8 unknownA[2];
     const u8 *resource;

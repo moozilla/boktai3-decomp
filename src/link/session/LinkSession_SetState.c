@@ -1,9 +1,9 @@
 #include "global.h"
-void LinkSession_SetState(u8 *p, u8 a, u32 b)
+#include "scene/areas/area_effect_link.h"
+void LinkSession_SetState(struct AreaEffectLinkState *p, u8 state, void (*callback)(void))
 {
-    u32 z = 0;
-    p[0x1c] = a;
-    *(u32 *)(p + 0xb0) = b;
-    *(u32 *)(p + 0x30) = z;
-    p[0x22] = 1;
+    p->unknown1C = state;
+    p->stateCallback = callback;
+    p->menuElapsed = 0;
+    p->stateEntered = 1;
 }

@@ -36,10 +36,6 @@ static inline u32 GetReactionFlags(u32 **out, struct ChaseActor *actor, u32 mask
     *out = p;
     return result;
 }
-static inline struct ContactCollider *GetDamageCollider(struct ChaseActor *actor)
-{
-    return &actor->base.colliderA;
-}
 // Area-effect damage with a random knockback heading.
 u8 SceneActorReaction_ApplyAreaDamage(struct ChaseActor *actor)
 {
@@ -57,12 +53,11 @@ u8 SceneActorReaction_ApplyAreaDamage(struct ChaseActor *actor)
     if ((SceneActorChase_StatusFlags(actor, 8) || (actor->base.enabled != 1)) ||
         GetReactionFlags(&flags2CC, actor, 2))
         goto fail;
-    collider = GetDamageCollider(actor);
+    collider = &actor->base.colliderA;
     {
-        u16 *p = &actor->base.colliderA.responseValue;
-        u32 value = *p;
+        u32 value = actor->base.colliderA.responseValue;
         displayCollider = collider;
-        timer = p;
+        timer = &actor->base.colliderA.responseValue;
         if (value)
             goto fail;
     }
@@ -82,13 +77,11 @@ u8 SceneActorReaction_ApplyAreaDamage(struct ChaseActor *actor)
     {
         u32 damage = collider->cost;
         s16 *h = &actor->base.health;
-        u32 *f;
         u32 result;
         *h -= damage;
-        f = &actor->base.hitAttributes;
-        result = *f & 0x20000;
+        result = actor->base.hitAttributes & 0x20000;
         health = h;
-        flags2D8 = f;
+        flags2D8 = &actor->base.hitAttributes;
         if (!result) {
             SceneActorDamage_Flash(actor);
             SceneActorDamage_MarkFlashing(flags2CC);
@@ -116,19 +109,13 @@ u8 SceneActorReaction_ApplyAreaDamage(struct ChaseActor *actor)
     if ((*health) <= 0) {
         collider->responseValue = 0;
         ActorStatus_ClearDrawableFlags(actor, 1);
-        {
-            void *control = actor->base.onDefeat;
-            SceneActorTerrain_InstallControl(actor, control, 17);
-        }
+        SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 17);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
         actor->base.hitOwners = 32;
         SceneActorRecord_RecordDefeat(actor);
     } else {
         SetHitFlags(0x20, (void *)&actor->base.motionFlags);
-        {
-            void *control = actor->base.onReaction;
-            SceneActorTerrain_InstallControl(actor, control, 0x12);
-        }
+        SceneActorTerrain_InstallControl(actor, actor->base.onReaction, 0x12);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
     }
     {

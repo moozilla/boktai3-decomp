@@ -32,20 +32,21 @@ void Collider_SetBodyProperties(void *, s32, s32, s32);
 void PositionedEffect_InitContactCollider(struct VanargandPairAttack *actor)
 {
     struct PositionedPackedVector size, offset;
-    void *collider = &actor->damageSource;
+    struct ContactCollider *collider = &actor->damageSource;
+    u8 direction;
+
     size.x = 256;
     size.y = 256;
     size.z = 256;
-    *(u32 *)&offset = 0x800000;
-    ((u32 *)&offset)[1] &= 0xffff0000;
+    offset.x = 0;
+    offset.y = 128;
+    offset.z = 0;
     Collider_Init(collider, 0, 0x5001, 0, 16, &size, &offset);
     Collider_SetPosition(collider, &actor->animation.position, 0);
     Collider_SetCallback(collider, PositionedEffect_ReceiveContact, actor);
     Collider_SetBodyProperties(collider, 10, 2048, 0);
-    {
-        u32 flags = 32;
-        actor->damageSource.direction = flags;
-    }
+    direction = 32;
+    actor->damageSource.direction = direction;
     Collider_Refresh(collider);
 }
 
@@ -54,12 +55,14 @@ void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void PositionedEffect_InitAttackCollider(struct VanargandPairAttack *actor)
 {
     struct PositionedPackedVector size, offset;
-    void *collider = &actor->attackCollider;
+    struct ContactCollider *collider = &actor->attackCollider;
+
     size.x = 128;
     size.y = 256;
     size.z = 128;
-    *(u32 *)&offset = 0x800000;
-    ((u32 *)&offset)[1] &= 0xffff0000;
+    offset.x = 0;
+    offset.y = 128;
+    offset.z = 0;
     Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
     Collider_SetPosition(collider, &actor->position, 0);
     Collider_SetCallback(collider, PositionedEffect_OnAttackContact, actor);
@@ -73,15 +76,15 @@ void PositionedEffect_InitRadialAttackColliders(struct VanargandPairAttack *acto
     struct PositionedPackedVector size;
     union PositionedColliderOffset offset;
     struct ContactCollider *collider;
-    s32 angle, i;
+    s32 i;
+
     size.x = 128;
     size.y = 128;
     size.z = 128;
     offset.bits.y = 0;
     collider = actor->radialColliders;
     for (i = 0; i < 2; i++) {
-        angle = 240 + i * 96;
-        Vanargand_MakeRadialVector(&offset.vector, angle & 255, 416);
+        Vanargand_MakeRadialVector(&offset.vector, (240 + i * 96) & 255, 416);
         Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
         Collider_SetCallback(collider, PositionedEffect_OnAttackContact, actor);
         Collider_SetAttackProperties(collider, actor->parameter584, 80, 0, 0, 30);
@@ -108,22 +111,19 @@ void PositionedEffect_EmitParticles(struct VanargandPairAttack *actor)
     s32 i;
     u32 *src = &fill;
     struct PositionedParticleOffset *dst = &center;
+    u16 random;
     fill = 0;
     ClearWords(src, dst, 0x05000002);
     for (i = 0; i < 4; i++) {
         const u16 *table = gRandomTable;
         u16 index = (gRandomIndex + 1) & 0x3FF;
-        {
-            u16 random = table[index];
-            offset.x = ((random & 0xFF) + center.x) - 0x80;
-        }
+        u16 random = table[index];
+        offset.x = ((random & 0xFF) + center.x) - 0x80;
         offset.y = center.y;
         index = (index + 1) & 0x3FF;
         gRandomIndex = index;
-        {
-            u16 random = table[index];
-            offset.z = ((random & 0xFF) + center.z) - 0x80;
-        }
+        random = table[index];
+        offset.z = ((random & 0xFF) + center.z) - 0x80;
         table = 0;
         SceneParticle_CreateParticles(&body->position, &offset, table, table, 1, 1);
     }
@@ -152,9 +152,9 @@ void Debug_TestIsometricProjection(void)
         s32 height = 0;
         s16 *v = in;
         s32 screenY = 1;
-        in[0] = height;
+        in[0] = 0;
         v[1] = screenY;
-        v[2] = height;
+        v[2] = 0;
         Unproject(&out, in, height);
     }
 }
@@ -215,9 +215,7 @@ static inline void AddVector(struct ContactPosition *p, struct ContactPosition *
 static inline void UpdateAnimation(struct PositionedEffectAnimation *a,
                                    struct PositionedVectorEffect *p)
 {
-    struct ContactPosition *out = &a->sprite.position;
-    struct ContactPosition *offset = a->offset;
-    AddVector(out, offset, &p->base);
+    AddVector(&a->sprite.position, a->offset, &p->base);
 }
 
 void PositionedEffect_UpdateVectors(struct PositionedVectorEffect *p)
@@ -232,33 +230,19 @@ s32 __divsi3(s32, s32);
 void PositionedEffect_InterpolateArcNodes(struct PositionedArc *effect)
 {
     struct ContactPosition diff;
-    s32 i, dx, dy, dz, z, x;
     struct ContactSwarmSprite *node;
-    struct ContactPosition *d;
+    s32 i;
+
     Vanargand_Difference(&diff, effect->end, effect->start);
-    i = 0;
-    *(&d) = &diff;
-    dx = d->x;
-    dy = d->y;
-    dz = d->z;
-    z = 0;
-    x = 0;
     node = effect->nodes;
-    do {
-        struct ContactPosition *start = effect->start;
-        s32 px = start->x;
-        s32 ox = (x / 5);
-        s32 py = start->y;
-        s32 angle = ((i << 6) / 5);
-        s32 oy = (dy * gUnk_086149C4[angle & 255]) >> 12;
-        s32 pz = start->z;
-        s32 oz = (z / 5);
-        Vanargand_SetVector(&node->position, px + ox, py + oy, pz + oz);
+    for (i = 0; i <= 5; i++) {
+        Vanargand_SetVector(&node->position, effect->start->x + diff.x * i / 5,
+                            effect->start->y +
+                                ((diff.y * gUnk_086149C4[((i << 6) / 5) & 255]) >> 12),
+                            effect->start->z + diff.z * i / 5);
         node->flags &= ~1;
         node++;
-        z += dz;
-        x += dx;
-    } while (++i <= 5);
+    }
 }
 
 void PositionedEffect_SetHalfScaleCoordinates(struct PositionedEffectCoordinates *out,

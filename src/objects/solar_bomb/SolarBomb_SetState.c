@@ -1,11 +1,7 @@
-#include "global.h"
-struct S {
-    u8 p[0x1da];
-    u16 h;
-    u32 a;
-};
-void SolarBomb_SetState(struct S *s, u32 v)
+#include "objects/solar_bomb.h"
+
+void SolarBomb_SetState(struct SolarBomb *bomb, void (*state)(struct SolarBomb *))
 {
-    s->a = v;
-    s->h = 0;
+    bomb->state = state;
+    bomb->age = 0;
 }

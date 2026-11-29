@@ -15,8 +15,5 @@ void SlidingDoors_UpdateRaising(struct SceneObjSlot *s)
         s->terrain->flags |= 1;
         s->callback = SlidingDoors_UpdateRaised;
     }
-    {
-        int offset = s->lift;
-        s->q0.position.y = s->r0.position.y + offset;
-    }
+    s->q0.position.y = s->lift + s->r0.position.y;
 }

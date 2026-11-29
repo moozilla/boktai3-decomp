@@ -1,36 +1,28 @@
-#include "global.h"
-struct ActorReaction {
-    u8 unknown0[0xAF];
-    u8 finished;
-    u8 unknownB0;
-    u8 pending;
-    u8 animationDone;
-    u8 unknownB3[0xC1];
-    u8 collider174[0x20], collider194[0x20];
-};
-void Hresvelgr_SetAnimation(struct ActorReaction *, void *, void *, u32, u32, u32);
+#include "bosses/hresvelgr/hresvelgr_travel.h"
+
+void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, u32, u32);
 void Anim_SetFrameDurationScale(void *, u32);
-void Hresvelgr_SetCosineScaledVelocity(struct ActorReaction *, u32, u32);
-static inline s32 UpdateMotionAnimation(struct ActorReaction *p)
+void Hresvelgr_SetCosineScaledVelocity(struct HresvelgrTravelActor *, u32, u32);
+
+static inline s32 UpdateMotionAnimation(struct HresvelgrTravelActor *actor)
 {
-    if (p->pending) {
-        p->pending = 0;
-        Hresvelgr_SetAnimation(p, p->collider194, p->collider174, 17, 2, 6);
-        Anim_SetFrameDurationScale(p->collider194, 48);
+    if (actor->changed) {
+        actor->changed = 0;
+        Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 17, 2, 6);
+        Anim_SetFrameDurationScale(&actor->animation, 48);
     }
-    if (p->animationDone) {
-        Anim_SetFrameDurationScale(p->collider194, 64);
-        p->finished = 1;
+    if (actor->pulse) {
+        Anim_SetFrameDurationScale(&actor->animation, 64);
+        actor->finished = 1;
         return 1;
     }
     return 0;
 }
-void Hresvelgr_UpdateMotionPhase(struct ActorReaction *actor, u32 frame)
+
+void Hresvelgr_UpdateMotionPhase(struct HresvelgrTravelActor *actor, u32 frame)
 {
-    struct ActorReaction *a2;
-    struct ActorReaction *q;
-    q = actor;
+    struct HresvelgrTravelActor *a2;
     a2 = *(&actor);
-    if (!UpdateMotionAnimation(q))
+    if (!UpdateMotionAnimation(actor))
         Hresvelgr_SetCosineScaledVelocity(a2, 12, frame << 2);
 }

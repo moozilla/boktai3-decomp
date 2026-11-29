@@ -165,10 +165,10 @@ static inline u8 MonsterBook_CurrentEntry(struct MonsterBook *owner)
 
 void MonsterBook_ClearWindows(struct MonsterBook *book)
 {
-    u32 *handle = book->windows;
     s32 i;
-    for (i = 7; i >= 0; i--)
-        TextWindow_Clear(*handle++);
+
+    for (i = 0; i < 8; i++)
+        TextWindow_Clear(book->windows[i]);
     book->transitionFlags |= 1;
     Bg_ClearTilemap(0);
 }
@@ -303,54 +303,47 @@ void MonsterBook_DrawEntryDetails(struct MonsterBook *book)
 
 void MonsterBook_UpdateDescription(struct MonsterBook *book)
 {
-    u16 *flags = &book->transitionFlags;
-    if (*flags & 1) {
-        if (*flags & 2) {
+    if (book->transitionFlags & 1) {
+        if (book->transitionFlags & 2) {
             ScrollingDialogue_ClearScript();
             ScrollingDialogue_HideImmediately();
-            *flags = (*flags & ~2) | 4;
+            book->transitionFlags = (book->transitionFlags & ~2) | 4;
         }
-    } else if (*flags & 8) {
-        if (*flags & 4) {
+    } else if (book->transitionFlags & 8) {
+        if (book->transitionFlags & 4) {
             ScrollingDialogue_ClearScript();
             ScrollingDialogue_RequestShow();
-            *flags &= ~4;
+            book->transitionFlags &= ~4;
         }
         ScrollingDialogue_ClearScript();
         ScrollingDialogue_SetScript(
             Text_LookupString(Script_ParseStringRef(book->dialogueScript) + book->entry));
-        *flags = (*flags & 0xFFF7) | 2;
-        *flags &= 0xFFFB;
+        book->transitionFlags = (book->transitionFlags & ~8) | 2;
+        book->transitionFlags &= ~4;
     }
 }
 
-void MonsterBook_UpdateHighlightPulse(struct MonsterBook *arg)
+void MonsterBook_UpdateHighlightPulse(struct MonsterBook *p)
 {
-    struct MonsterBook *p = arg;
-    s32 v = p->highlightFrame;
-    u32 out = 0x1f;
-    do {
-        if (v > 9) {
-            out = 0x1b;
-            if (v > 0x11) {
-                out = 0x12;
-                if (v > 0x19) {
-                    out = 10;
-                    if (v > 0x21) {
-                        out = 0x1b;
-                        if (v <= 0x29) {
-                            out = 0x12;
-                        }
-                    }
-                }
-            }
-        }
-        (*(u16 *)&p->highlightFrame)++;
-        if ((p->highlightFrame) > 0x31) {
-            *(u16 *)&p->highlightFrame = 0;
-        }
-    } while (0);
-    p->palette[12] = out;
+    s16 frame = p->highlightFrame;
+    u32 color;
+
+    if (frame <= 9)
+        color = 0x1f;
+    else if (frame <= 0x11)
+        color = 0x1b;
+    else if (frame <= 0x19)
+        color = 0x12;
+    else if (frame <= 0x21)
+        color = 10;
+    else if (frame <= 0x29)
+        color = 0x12;
+    else
+        color = 0x1b;
+    p->highlightFrame++;
+    if (p->highlightFrame > 0x31)
+        p->highlightFrame = 0;
+    p->palette[12] = color;
 }
 
 u32 MonsterBook_InitWidgets(struct MonsterBook *book)
@@ -358,7 +351,6 @@ u32 MonsterBook_InitWidgets(struct MonsterBook *book)
     struct ContactPosition position;
     struct AnimSpriteResource *resource;
     s32 i, j;
-    struct AnimSprite *badge;
 
     resource = ScriptProc_Start(0xCB05, 0xE2AB);
     book->resource = *resource;
@@ -367,20 +359,23 @@ u32 MonsterBook_InitWidgets(struct MonsterBook *book)
     for (i = 0; i < 7; i++) {
         for (j = 0; j < 2; j++)
             AnimSprite_InitLinked(&book->entryDigits[i][j], &book->resource, 0, 0x10, 0, 2, 0x3C,
+                                  &position);
+        AnimSprite_InitLinked(&book->rowMarkers[i], &book->resource, 0x14, 0x10, 0, 2, 0x3C,
                               &position);
-        AnimSprite_InitLinked(&book->rowMarkers[i], &book->resource, 0x14, 0x10, 0, 2, 0x3C, &position);
     }
     WidgetPos_Clear(&position);
     for (i = 0; i < 2; i++) {
         AnimSprite_InitLinked(&book->unlockedDigits[i], &book->resource, 0, 0x10, 0, 2, 0x3C,
-                          &position);
-        AnimSprite_InitLinked(&book->totalDigits[i], &book->resource, 0, 0x10, 0, 2, 0x3C, &position);
+                              &position);
+        AnimSprite_InitLinked(&book->totalDigits[i], &book->resource, 0, 0x10, 0, 2, 0x3C,
+                              &position);
     }
-    AnimSprite_InitLinked(&book->countSeparator, &book->resource, 0x15, 0x10, 0, 2, 0x3C, &position);
+    AnimSprite_InitLinked(&book->countSeparator, &book->resource, 0x15, 0x10, 0, 2, 0x3C,
+                          &position);
     WidgetPos_Clear(&position);
-    badge = &book->completionBadge;
-    AnimSprite_InitLinked(badge, &book->resource, 0x3E, 0x10, 0, 2, 0x3C, &position);
-    badge->flags |= 1;
+    AnimSprite_InitLinked(&book->completionBadge, &book->resource, 0x3E, 0x10, 0, 2, 0x3C,
+                          &position);
+    AnimSprite_Hide(&book->completionBadge);
     WidgetPos_Clear(&position);
     AnimSprite_InitLinked(&book->groupBadge, &book->resource, 0x40, 0x10, 0, 2, 0x3C, &position);
     book->groupBadge.flags |= 1;
@@ -393,7 +388,8 @@ u32 MonsterBook_InitWidgets(struct MonsterBook *book)
     WidgetPos_Clear(&position);
     AnimSprite_InitLinked(&book->categoryBadge, &book->resource, 0x41, 0x10, 0, 2, 0x3C, &position);
     WidgetPos_Clear(&position);
-    AnimSprite_InitLinked(&book->selectionCursor, &book->resource, 0x46, 0x10, 0, 2, 0x3C, &position);
+    AnimSprite_InitLinked(&book->selectionCursor, &book->resource, 0x46, 0x10, 0, 2, 0x3C,
+                          &position);
     book->selectionCursor.position.y = book->selectedRow << 4;
     WidgetPos_Clear(&position);
     AnimSprite_InitLinked(&book->tabCursor, &book->resource, 0x47, 0x10, 0, 2, 0x3C, &position);
@@ -404,40 +400,27 @@ u32 MonsterBook_InitWidgets(struct MonsterBook *book)
 
 u32 MonsterBook_SetupPageBackgrounds(struct MonsterBook *book, u32 value)
 {
-    u32 mask = 0xF00;
-    u16 *reg = &gDispCntShadow;
-    void *backgroundResource, *palette;
-    u32 color;
-    u16 *dst;
+    struct BackgroundLayer *layer;
     s32 i;
-    u32 zero;
-    struct BackgroundLayer *fields;
-    mask |= *reg;
-    *reg = mask;
-    backgroundResource = ScriptProc_Start(0xC091, 0x3536);
-    book->backgroundResource = backgroundResource;
-    Bg_SetupLayers(1, 0, backgroundResource, 0, 0, 1, &value);
+    u32 dispcnt = DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON;
+
+    dispcnt |= gDispCntShadow;
+    gDispCntShadow = dispcnt;
+    book->backgroundResource = ScriptProc_Start(0xC091, 0x3536);
+    Bg_SetupLayers(1, 0, book->backgroundResource, 0, 0, 1, &value);
     Bg_SetPriority(2, 0);
     BgGfx_LoadTilemapAtPosition(2, 0, 0);
-    palette = ((struct MonsterBookPalette *)ScriptProc_Start(0x92B3, 0x204))->colors;
-    book->paletteSource = palette;
-    dst = (u16 *)gBgPaletteBuffer;
-    CpuSet(palette, dst, 0x30);
-    color = 0x73FF;
-    i = 15;
-    dst += 0x4F;
-    for (; i >= 0; i--) {
-        *dst = color;
-        dst--;
-    }
-    zero = 0;
-    Bg_SetupLayers(2, 0, book->backgroundResource, 0, zero, 1, &value);
-    fields = &gBgRecords[3];
-    fields->width = 0x10;
-    fields->x = zero;
-    fields->y = zero;
+    book->paletteSource = ((struct MonsterBookPalette *)ScriptProc_Start(0x92B3, 0x204))->colors;
+    CpuSet(book->paletteSource, gBgPaletteBuffer, 0x30);
+    for (i = 0; i < 16; i++)
+        gBgPaletteBuffer[0x40 + i] = 0x73FF;
+    Bg_SetupLayers(2, 0, book->backgroundResource, 0, 0, 1, &value);
+    layer = &gBgRecords[3];
+    layer->width = 0x10;
+    layer->x = 0;
+    layer->y = 0;
     Bg_SetPriority(3, 3);
-    Bg_FillTilemapRectangle(3, 4, 6, 8, 9, 1, zero, 4);
+    Bg_FillTilemapRectangle(3, 4, 6, 8, 9, 1, 0, 4);
     return 0;
 }
 
@@ -475,13 +458,11 @@ void MonsterBook_RefreshPage(struct MonsterBook *book)
     }
 }
 
-void MonsterBook_SetPage(struct MonsterBook *book, u8 v)
+void MonsterBook_SetPage(struct MonsterBook *book, u8 mode)
 {
-    u8 *q = &book->mode;
-    u32 z = 0;
-    *q = v;
-    book->pendingExit = z;
-    MonsterBook_SetupPageBackgrounds(book, *q + 0xd);
+    book->mode = mode;
+    book->pendingExit = 0;
+    MonsterBook_SetupPageBackgrounds(book, book->mode + 0xd);
     MonsterBook_RefreshPage(book);
 }
 
@@ -497,7 +478,7 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
                 else
                     book->category = 13;
                 Sound_PlaySong(0x10A);
-                goto categoryChanged;
+                moved = 1;
             } else if (gPadState[1] & R_BUTTON) {
                 if (book->category <= 12)
                     book->category++;
@@ -507,9 +488,7 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
                 moved = 1;
             }
             if (moved) {
-            categoryChanged:
                 book->entry = Bestiary_GetCategoryFirstEntry(book->category);
-
                 book->selectedRow = 0;
                 changed = 1;
                 DrawListWindows(book);
@@ -519,33 +498,29 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
                 Bestiary_UpdateCompletionBadges(book);
             }
             if ((gPadState[1] & DPAD_UP) && MonsterBook_CurrentEntry(book)) {
-                u8 *selection = &book->selectedRow;
-                if (*selection) {
+                if (book->selectedRow) {
                     book->entry--;
-                    (*selection)--;
+                    book->selectedRow--;
                 } else {
-                    *selection = Bestiary_GetCategoryEntryCount(book->category) - 1;
-                    book->entry = Bestiary_GetCategoryFirstEntry(book->category) + (*selection);
+                    book->selectedRow = Bestiary_GetCategoryEntryCount(book->category) - 1;
+                    book->entry =
+                        Bestiary_GetCategoryFirstEntry(book->category) + book->selectedRow;
                 }
                 Sound_PlaySong(0xDC);
-                goto selectionChanged;
-            } else if ((gPadState[1] & DPAD_DOWN) && (MonsterBook_CurrentEntry(book) <= 0x51)) {
-                u8 *selection = &book->selectedRow;
-                s32 current = *selection;
-                if (current < (Bestiary_GetCategoryEntryCount(book->category) - 1)) {
+                changed = 1;
+            } else if ((gPadState[1] & DPAD_DOWN) && MonsterBook_CurrentEntry(book) <= 0x51) {
+                if (book->selectedRow < Bestiary_GetCategoryEntryCount(book->category) - 1) {
                     book->entry++;
-                    (*selection)++;
+                    book->selectedRow++;
                 } else {
                     book->entry = Bestiary_GetCategoryFirstEntry(book->category);
-                    *selection = 0;
+                    book->selectedRow = 0;
                 }
                 Sound_PlaySong(0xDC);
                 changed = 1;
             }
-            if (changed) {
-            selectionChanged:
+            if (changed)
                 book->selectionCursor.position.y = book->selectedRow << 4;
-            }
             if (gPadState[1] & A_BUTTON) {
                 MonsterBook_SetPage(book, 1);
                 Bestiary_UpdateCompletionBadges(book);
@@ -567,7 +542,7 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
                 else
                     book->detailTab = 3;
                 Sound_PlaySong(0xDC);
-                goto tabChanged;
+                changed = 1;
             } else if (gPadState[1] & DPAD_DOWN) {
                 if (book->detailTab <= 2)
                     book->detailTab++;
@@ -577,9 +552,7 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
                 changed = 1;
             }
             if (changed) {
-            tabChanged:
                 book->tabCursor.position.y = book->detailTab << 4;
-
                 MonsterBook_DrawEntryDetails(book);
             }
             if (gPadState[1] & R_BUTTON) {
@@ -588,7 +561,7 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
                 else
                     book->entry = 0;
                 Sound_PlaySong(0x10A);
-                goto entryChanged;
+                moved = 1;
             } else if (gPadState[1] & L_BUTTON) {
                 if (MonsterBook_CurrentEntry(book))
                     book->entry--;
@@ -598,36 +571,30 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
                 moved = 1;
             }
             if (moved) {
-            entryChanged:
                 MonsterBook_DrawEntryDetails(book);
-
                 DrawDetailNumber(book);
-                if (Bestiary_IsEntryUnlocked(MonsterBook_CurrentEntry(book))) {
+                if (Bestiary_IsEntryUnlocked(book->entry)) {
                     BestiaryDisplay_Show(book->display);
-                    BestiaryDisplay_SetEntry(book->display, MonsterBook_CurrentEntry(book));
+                    BestiaryDisplay_SetEntry(book->display, book->entry);
                 } else
                     BestiaryDisplay_Hide(book->display);
                 Bestiary_UpdateCompletionBadges(book);
             }
-            {
-                u8 *pending = &book->pendingExit;
-                switch (*pending) {
-                    default:
-                        MonsterBook_SetPage(book, 0);
-                        Bestiary_UpdateCompletionBadges(book);
-                        Sound_PlaySong(0xDE);
-                        break;
+            switch (book->pendingExit) {
+                default:
+                    MonsterBook_SetPage(book, 0);
+                    Bestiary_UpdateCompletionBadges(book);
+                    Sound_PlaySong(0xDE);
+                    break;
 
-                    case 0:
-                        if (gPadState[1] & B_BUTTON) {
-                            u16 *flags = &book->transitionFlags;
-                            *flags |= 1;
-                            Bestiary_SelectCategoryForEntry(book);
-                            book->selectionCursor.position.y = book->selectedRow << 4;
-                            *pending = 1;
-                        }
-                        break;
-                }
+                case 0:
+                    if (gPadState[1] & B_BUTTON) {
+                        book->transitionFlags |= 1;
+                        Bestiary_SelectCategoryForEntry(book);
+                        book->selectionCursor.position.y = book->selectedRow << 4;
+                        book->pendingExit = 1;
+                    }
+                    break;
             }
             break;
 
@@ -678,10 +645,7 @@ s32 MonsterBook_Init(struct MonsterBook *book, void *context)
 {
     s32 i;
     s32 j;
-    s32 y;
-    s32 *win;
     u8 *src;
-    u8 *d;
 
     book->frame = 0;
     book->mode = 0;
@@ -695,23 +659,16 @@ s32 MonsterBook_Init(struct MonsterBook *book, void *context)
         return -1;
     if ((book->script = Script_GetTextSourcePc()) == 0)
         return -1;
-    j = 0;
-    win = book->windows;
-    y = 5;
-    do {
-        *win = TextWindow_Create(3, y, 0x17, 2);
-        TextWindow_SetScript(*win, book->script);
-        TextWindow_Refresh(*win, j);
-        TextWindow_Clear(*win++);
-        y += 2;
-        j++;
-    } while (j <= 7);
+    for (j = 0; j < 8; j++) {
+        book->windows[j] = TextWindow_Create(3, j * 2 + 5, 0x17, 2);
+        TextWindow_SetScript(book->windows[j], book->script);
+        TextWindow_Refresh(book->windows[j], j);
+        TextWindow_Clear(book->windows[j]);
+    }
     if (Script_SeekToKeyword('d')) {
         Script_SetPc(sub_08227E9C());
-        i = 0;
-        d = book->counts;
-        for (; i <= 0x52; i++)
-            d[i] = Script_GetValue();
+        for (i = 0; i < 83; i++)
+            book->counts[i] = Script_GetValue();
     }
     if (Script_SeekToKeyword('t')) {
         src = sub_08227E9C();
@@ -739,17 +696,13 @@ s32 MonsterBook_Init(struct MonsterBook *book, void *context)
     if (Script_SeekToKeyword('T'))
         book->rankScript = Script_GetTextSourcePc();
     book->closeScript = Script_GetKeywordValue('e', 0);
-    {
-        u16 *q = &book->transitionFlags;
-        i = 0;
-        *q = 5;
-    }
+    book->transitionFlags = 5;
     ScrollingDialogue_ClearScript();
     book->display = BestiaryDisplay_Create(0, 0);
     BestiaryDisplay_Hide(book->display);
     MonsterBook_InitWidgets(book);
     MonsterBook_SetPage(book, 0);
-    ScreenTransition_SendCommand(0, 4, 4, 4, 4, 0xFFFF, i);
+    ScreenTransition_SendCommand(0, 4, 4, 4, 4, 0xFFFF, 0);
     Sound_PlaySong(0x118);
     return 0;
 }

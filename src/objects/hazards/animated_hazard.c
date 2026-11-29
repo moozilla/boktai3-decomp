@@ -1,6 +1,7 @@
 #include "objects/hazards/animated_hazard.h"
-#include "engine/video/display_sequence_inline.h"
+#include "engine/video/display_sequence_step.h"
 #include "scene/terrain/terrain_collision.h"
+#include "scene/motion/scene_actor_terrain.h"
 /* AnimatedHazard_Noop: Empty function with no callers or taken address; placeholder/no-op in the animated-hazard unit. */
 
 struct AnimatedHazardManager *AnimatedHazard_GetManager(void)
@@ -96,154 +97,23 @@ void AnimatedHazard_EmitWarning(void *m, struct AnimatedHazard *p)
         AnimatedHazard_SetState(m, p, 3);
 }
 
-static inline u32 frame_factor(u16 v)
-{
-    return DisplaySequence_MaskCommand(v, 15);
-}
-
 void AnimatedHazard_AnimateAttack(struct AnimatedHazardManager *m, struct AnimatedHazard *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    int done;
     if (AnimatedHazard_ConsumeEntered(m, p)) {
         p->sprite.flags &= ~1;
         Anim_SetSequence(&p->anim, m->script, 0, 0, 0);
         Sound_PlaySongChecked(0x34D);
     }
-    o = &p->sprite;
-    a = &p->anim;
-    entry = a->commands + a->index;
-    o->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            p->sprite.flags |= 4;
-        else
-            p->sprite.flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                } else {
-                    a->index = 0;
-                }
-                done = 1;
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->frameWeight = frame_factor(*entry);
-        a->duration = (a->frameWeight * a->speed) >> 6;
-        if (!a->duration)
-            a->duration = 1;
-    } else
-        done = 0;
-    if (done)
+    if (DisplaySequence_StepSprite(&p->sprite, &p->anim))
         AnimatedHazard_SetState(m, p, 4);
     Collider_Refresh(&p->collider);
 }
 
 void AnimatedHazard_AnimateHold(struct AnimatedHazardManager *m, struct AnimatedHazard *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    int done;
-    if (AnimatedHazard_ConsumeEntered(m, p)) {
+    if (AnimatedHazard_ConsumeEntered(m, p))
         Anim_SetSequence(&p->anim, m->script, 1, 0, 0);
-    }
-    o = &p->sprite;
-    a = &p->anim;
-    entry = a->commands + a->index;
-    o->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            p->sprite.flags |= 4;
-        else
-            p->sprite.flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                } else {
-                    a->index = 0;
-                }
-                done = 1;
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->frameWeight = frame_factor(*entry);
-        a->duration = (a->frameWeight * a->speed) >> 6;
-        if (!a->duration)
-            a->duration = 1;
-    } else
-        done = 0;
+    DisplaySequence_StepSprite(&p->sprite, &p->anim);
     if (p->timer >= p->hold)
         AnimatedHazard_SetState(m, p, 5);
     Collider_Refresh(&p->collider);
@@ -253,73 +123,9 @@ void AnimatedHazard_Deactivate(void *, struct AnimatedHazard *);
 
 void AnimatedHazard_AnimateRetraction(struct AnimatedHazardManager *m, struct AnimatedHazard *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    int done;
-    if (AnimatedHazard_ConsumeEntered(m, p)) {
+    if (AnimatedHazard_ConsumeEntered(m, p))
         Anim_SetSequence(&p->anim, m->script, 2, 0, 0);
-    }
-    o = &p->sprite;
-    a = &p->anim;
-    entry = a->commands + a->index;
-    o->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            p->sprite.flags |= 4;
-        else
-            p->sprite.flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                } else {
-                    a->index = 0;
-                }
-                done = 1;
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->frameWeight = frame_factor(*entry);
-        a->duration = (a->frameWeight * a->speed) >> 6;
-        if (!a->duration)
-            a->duration = 1;
-    } else
-        done = 0;
-    if (done)
+    if (DisplaySequence_StepSprite(&p->sprite, &p->anim))
         AnimatedHazard_Deactivate(m, p);
 }
 
@@ -433,10 +239,7 @@ int AnimatedHazard_Create(struct ContactPosition *source, int damage, int hold)
 {
     struct AnimatedHazardManager *m = AnimatedHazard_GetManager();
     struct AnimatedHazard *p;
-    struct ContactPosition *pos;
-    struct ContactCollider *effect;
-    struct TerrainCell *cell;
-    int height, slope;
+    struct ContactPosition *position;
     if (!m) {
         m = AnimatedHazardManager_Create();
         if (!m)
@@ -446,30 +249,11 @@ int AnimatedHazard_Create(struct ContactPosition *source, int damage, int hold)
     if (!p)
         return -1;
     p->sprite.position = *source;
-    {
-        struct ContactPosition *ground = &p->sprite.position;
-        int x = ground->x >> 8, z = ground->z >> 8, index;
-        pos = ground;
-        if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-            index = 0;
-        else
-            index = gTerrainMap->rows[z] + x;
-        cell = AnimatedHazard_GetGroundCell(index);
-        slope = cell->shapeAndHeight >> 4;
-        height = (cell->shapeAndHeight & 15) << 8;
-        switch (slope) {
-            case 1:
-                height -= (u8)ground->z;
-                break;
-            case 2:
-                height -= (u8)ground->x;
-                break;
-        }
-    }
-    p->sprite.position.y = height;
-    effect = &p->collider;
-    Collider_SetPosition(effect, pos, 0);
-    Collider_SetAttackPowerAndForce(effect, (u16)damage, 50);
+    position = &p->sprite.position;
+    p->sprite.position.y =
+        SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position);
+    Collider_SetPosition(&p->collider, &p->sprite.position, 0);
+    Collider_SetAttackPowerAndForce(&p->collider, (u16)damage, 50);
     AnimatedHazard_SetState(m, p, 2);
     p->timer = 0;
     p->hold = hold;
@@ -520,70 +304,7 @@ int AnimatedHazard_CreateProximity(struct ContactPosition *source, int damage, i
     Collider_SetAttackProperties(effect, damage, 50, 0, 8, 30);
     AnimatedHazard_SetState(m, p, 1);
     Anim_SetSequence(&p->anim, m->script, 0, 0, 0);
-    {
-        struct DisplaySequenceSprite *o = &p->sprite;
-        struct DisplaySequenceState *a;
-        const u16 *entry;
-        int done;
-        a = &p->anim;
-        entry = a->commands + a->index;
-        o->frame = *entry >> 6;
-        {
-            union DisplaySequenceControl control;
-            u32 bit, first;
-            control.raw = a->flags;
-            bit = 1;
-            first = (u8)(control.raw & bit);
-            if (first != (((*entry & 0x30) >> 4) & bit))
-                p->sprite.flags |= 4;
-            else
-                p->sprite.flags &= ~4;
-        }
-        {
-            union DisplaySequenceControl control;
-            u32 bit, first;
-            control.raw = a->flags;
-            bit = 2;
-            first = (u8)(control.raw & bit);
-            if (first != (((*entry & 0x30) >> 4) & bit))
-                o->flags |= 8;
-            else
-                o->flags &= ~8;
-        }
-        if (++a->elapsed >= a->duration) {
-            a->elapsed = 0;
-            if (a->flags & 4) {
-                if (a->index == 0) {
-                    if (a->flags & 8) {
-                        a->elapsed = a->duration;
-                    } else {
-                        a->index = a->frameCount - 1;
-                    }
-                    done = 1;
-                } else {
-                    a->index--;
-                    done = 0;
-                }
-            } else {
-                if (++a->index >= a->frameCount) {
-                    if ((u8)(a->flags & 8)) {
-                        a->elapsed = a->duration;
-                        a->index = a->frameCount - 1;
-                    } else {
-                        a->index = 0;
-                    }
-                    done = 1;
-                } else
-                    done = 0;
-            }
-            entry = a->commands + a->index;
-            a->frameWeight = frame_factor(*entry);
-            a->duration = (a->frameWeight * a->speed) >> 6;
-            if (!a->duration)
-                a->duration = 1;
-        } else
-            done = 0;
-    }
+    DisplaySequence_StepSprite(&p->sprite, &p->anim);
     AnimData_SelectPaletteBank(&m->animData, 0x33F);
     p->timer = 0;
     p->hold = hold;

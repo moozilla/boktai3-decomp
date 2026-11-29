@@ -3,9 +3,8 @@
 
 void Player_ClearScriptToggle(void)
 {
-    u8 *g = (*(u8 **)gPlayers);
+    struct Player *p = gPlayers[0];
 
-    if (g != 0) {
-        g[0x740] = 0;
-    }
+    if (p != 0)
+        p->resetState740 = 0;
 }

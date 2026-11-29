@@ -12,11 +12,7 @@ void Text_FlushTileUploads(void)
     u32 src = 0x02034C00;
     for (i = 0; i < gTextTileUploadCount; i++) {
         u32 dst = (gTextTileUploadIndices[i] << 5) + 0x0600A000;
-        struct VideoDmaRegisters *d = (struct VideoDmaRegisters *)0x040000D4;
-        d->source = src;
-        d->destination = dst;
-        d->control = 0x84000008;
-        d->control;
+        DmaCopy32(3, src, dst, 32);
         src += 0x20;
     }
     gTextTileUploadCount = 0;
@@ -118,14 +114,11 @@ s32 Text_FindCachedGlyph(u32 glyph, u32 part, u32 color, u32 wide)
 {
     u32 key = (glyph | (part << 16) | (color << 18) | (wide << 20)) & 0x3FFFFF;
     u32 *p = Text_GetGlyphCache();
-    s32 i = 0;
-    do {
-        u32 v = *p;
-        if ((v & 0x3FFFFF) == key && (v & 0x3FC00000) != 0)
+    s32 i;
+    for (i = 0; i < 0x100; p++, i++) {
+        if ((*p & 0x3FFFFF) == key && (*p & 0x3FC00000) != 0)
             return i;
-        p++;
-        i++;
-    } while (i <= 0xFF);
+    }
     return -1;
 }
 
@@ -142,6 +135,7 @@ s32 Text_DrawGlyph(u32 *data, u32 glyph, u32 part, u32 color, u32 wide)
     s32 i;
     u32 *dst;
     u32 *src;
+    u32 mhi, mlo;
 
     if (index >= 0) {
         u32 *e = (u32 *)((index << 2) + (u32)cache);
@@ -150,7 +144,7 @@ s32 Text_DrawGlyph(u32 *data, u32 glyph, u32 part, u32 color, u32 wide)
         *e = (v & 0xC03FFFFF) | (cnt + 0x400000);
         return index;
     }
-    for (i = 0; i <= 0xFF; cache++, i++) {
+    for (i = 0; i < 0x100; cache++, i++) {
         if (!(*cache & 0x3FC00000))
             break;
     }
@@ -162,14 +156,12 @@ s32 Text_DrawGlyph(u32 *data, u32 glyph, u32 part, u32 color, u32 wide)
     hi = fill << 6;
     lo = fill << 2;
     src = data;
-    {
-        u32 mhi = 0xF0F0F0F0;
-        u32 mlo = 0x0F0F0F0F;
-        dst = tile;
-        for (i = 7; i >= 0; i--) {
-            u32 w = *src++;
-            *dst++ = (((w & mhi) | hi) & mhi) | (((w & mlo) | lo) & mlo);
-        }
+    mhi = 0xF0F0F0F0;
+    mlo = 0x0F0F0F0F;
+    dst = tile;
+    for (i = 7; i >= 0; i--) {
+        u32 w = *src++;
+        *dst++ = (((w & mhi) | hi) & mhi) | (((w & mlo) | lo) & mlo);
     }
     Text_QueueTileUpload(index, tile);
     return index;
@@ -180,15 +172,14 @@ s32 Text_ReleaseCachedGlyph(u32 idx)
     u32 *tbl = Text_GetGlyphCache();
     idx -= 0x100;
     if (idx <= 0xFF) {
-        u32 *e = (u32 *)((idx << 2) + (u32)tbl);
-        u32 v = *e;
+        u32 v = tbl[idx];
         s32 cnt = (v & 0x3FC00000) >> 22;
         if (cnt > 0) {
             cnt--;
             if (cnt <= 0)
-                *e = 0;
+                tbl[idx] = 0;
             else
-                *e = (v & 0xC03FFFFF) | (cnt << 22);
+                tbl[idx] = (v & 0xC03FFFFF) | (cnt << 22);
             return 1;
         }
     }
@@ -201,18 +192,14 @@ s32 Text_ReleaseCachedGlyph(u32);
 
 void TextWindow_BlankRect(u32 x, u32 y, u32 w, u32 h)
 {
-    u16 *map;
-    u32 xEnd, yEnd, x0, left;
-
-    map = (u16 *)Video_GetBackgroundMap(0);
-    xEnd = (x0 = x) + w;
-    yEnd = h + y;
-    for (; y < yEnd; y++) {
-        left = x0;
-        for (x = left; x < xEnd; x++) {
-            u16 *p = (u16 *)(((y * 32 + x) * 2) + (u32)map);
-            if (Text_ReleaseCachedGlyph(*p & 0x3FF) != 0)
-                *p = 0xF001;
+    u16 *map = (u16 *)Video_GetBackgroundMap(0);
+    u32 left = x;
+    u32 right = x + w;
+    u32 bottom = y + h;
+    for (; y < bottom; y++) {
+        for (x = left; x < right; x++) {
+            if (Text_ReleaseCachedGlyph(map[y * 32 + x] & 0x3FF) != 0)
+                map[y * 32 + x] = 0xF001;
         }
     }
 }
@@ -278,7 +265,7 @@ void TextWindow_DrawWideGlyph(u16 glyph, s32 x, s32 y, u32 arg)
                 return;
             tile += 0x100;
             data += 0x20;
-            *(u16 *)(((((x + j) & 0x1F) + rowOff) * 2) + (u32)map) = tile | ~0xFFF;
+            map[rowOff + ((x + j) & 0x1F)] = tile | ~0xFFF;
         }
     }
 }
@@ -289,6 +276,5 @@ void TextWindow_InitializeGraphics(void)
 
 void TextWindow_FillTileGraphics(void)
 {
-    u32 v = 0x44444444;
-    CpuFastSet(&v, (void *)0x0600A000, 0x01000800);
+    CpuFastFill(0x44444444, (void *)0x0600A000, 0x2000);
 }

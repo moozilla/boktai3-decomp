@@ -17,7 +17,7 @@ s32 WarpCircle_Destroy(struct WarpCircle *actor)
         segment++;
         i--;
     } while (i >= 0);
-    trigger = actor->trigger;
+    trigger = &actor->trigger;
     particle = actor->particles;
     i = 7;
     do {

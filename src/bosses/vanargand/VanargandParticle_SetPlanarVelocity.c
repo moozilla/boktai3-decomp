@@ -1,8 +1,9 @@
-#include "global.h"
+#include "bosses/vanargand/sprite_particles.h"
 
-void VanargandParticle_SetPlanarVelocity(u8 *p, u32 a, u32 b)
+void VanargandParticle_SetPlanarVelocity(struct VanargandParticleParams *params, s32 velocityX,
+                                         s32 velocityY)
 {
-    *(u32 *)(p + 0x10) = a;
-    *(u32 *)(p + 0x14) = b;
-    *(u32 *)(p + 0x18) = 0;
+    params->velocityX = velocityX;
+    params->velocityY = velocityY;
+    params->velocityZ = 0;
 }

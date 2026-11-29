@@ -58,10 +58,8 @@ void Sabata_SpawnBobbingFormation(struct FormationActor *p)
     direction = base + 16;
     offset = 0;
     origin = &p->position;
-    remaining = 3;
-    do {
-        u32 angle = (offset + base) & mask;
-        GetOffset(vector, angle, 256, mask);
+    for (remaining = 0; remaining < 4; remaining++) {
+        GetOffset(vector, (offset + base) & mask, 256, mask);
         vector->x += origin->x;
         vector->y += origin->y;
         vector->z += origin->z;
@@ -70,5 +68,5 @@ void Sabata_SpawnBobbingFormation(struct FormationActor *p)
                                               1, 16, p->parameter, 128, 4, 30);
         direction += 64;
         offset += 64;
-    } while (--remaining >= 0);
+    }
 }

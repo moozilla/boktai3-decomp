@@ -1,8 +1,9 @@
-#include "global.h"
+#include "effects/projectiles/homing_projectile.h"
 
-void HomingProjectile_SetSecondaryColliderParams(u8 *p, u16 a, u16 b, u16 c)
+void HomingProjectile_SetSecondaryColliderParams(struct HomingParams *params, u16 shotA, u16 shotB,
+                                                 u16 shotC)
 {
-    *(u16 *)(p + 0x18) = a;
-    *(u16 *)(p + 0x1A) = b;
-    *(u16 *)(p + 0x1C) = c;
+    params->shotA = shotA;
+    params->shotB = shotB;
+    params->shotC = shotC;
 }

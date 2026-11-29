@@ -9,22 +9,19 @@ struct TerrainProbePos {
 // confidence=low: terrain cell high nibble at base+offset (x), offset z; the packed position is a by-value scratch argument.
 s32 sub_0811ABD8(s16 *base, s16 *offset, struct TerrainProbePos p)
 {
-    s32 clampedX = offset[0] < 0 ? 0 : offset[0];
-    s32 clampedZ = offset[2] < 0 ? 0 : offset[2];
-    struct TerrainColumn **columns;
-    struct TerrainColumn *column;
-    s32 tileX, tileZ;
-    s32 x;
-    s32 bx;
-    bx = base[0] < 0 ? 0 : base[0];
-    p.x = bx + clampedX;
-    x = p.x >> 5;
-    columns = &gTerrainColumns;
-    column = *columns + gTerrainColumnIndices[x];
-    tileX = (clampedX &= 31) >> 3;
-    tileZ = clampedZ >> 4;
-    tileZ *= 4;
-    tileZ += 0x30;
-    tileZ += tileX;
-    return *(u16 *)((tileZ << 1) + (u32)column) & 0xf000;
+    s32 x = offset[0] < 0 ? 0 : offset[0];
+    s32 z = offset[2] < 0 ? 0 : offset[2];
+    s32 baseX = base[0] < 0 ? 0 : base[0];
+    s32 column;
+    u16 *cells;
+    s32 cell, row, index;
+    p.x = baseX + x;
+    column = p.x >> 5;
+    cells = gTerrainColumns[gTerrainColumnIndices[column]].cells;
+    cell = (x & 31) >> 3;
+    row = z >> 4;
+    index = row * 4;
+    index += 0x30;
+    index += cell;
+    return cells[index] & 0xf000;
 }

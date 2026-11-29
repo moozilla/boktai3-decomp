@@ -1,21 +1,24 @@
 #include "scene/actor/actor_attachment_manager.h"
 void Effect_Remove(void *);
 struct ActorAttachmentSlotView *
-ActorAttachment_ReleasePartsResource(struct ActorAttachmentSlotView *slot, u32 resourceKind, void *update)
+ActorAttachment_ReleasePartsResource(struct ActorAttachmentSlotView *slot, u32 resourceKind,
+                                     void *update)
 {
     struct ActorAttachmentManagerView *manager;
     struct ActorAttachmentPartSprite *parts;
-    if (!slot || !(manager = gActorAttachmentManager))
+    if (!slot)
+        return NULL;
+    manager = gActorAttachmentManager;
+    if (!manager)
         return NULL;
     parts = slot->parts;
     if (slot->slotId < 0 || slot->update != update)
         return NULL;
     if (slot->resourceKind == resourceKind) {
+        s32 id = slot->slotId;
         s32 i;
-        {
-            s32 id = slot->slotId;
-            manager->occupiedMask &= ~(1 << id);
-        }
+
+        manager->occupiedMask &= ~(1 << id);
         for (i = 0; i <= 2; i++) {
             if ((slot->partMask >> i) & 1)
                 Effect_Remove(&parts[i]);

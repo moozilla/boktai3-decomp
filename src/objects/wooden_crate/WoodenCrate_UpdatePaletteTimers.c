@@ -1,35 +1,38 @@
 #include "global.h"
-#include "objects/directional_controller.h"
-struct WoodenCrate {
-    u8 unknown0[0xC];
-    void *drawable;
-    u8 unknown10[0x56];
-    u16 displayFlags;
-    u8 unknown68[0x3C];
-    u16 timer;
-    u8 unknownA6[0x24];
-    s16 paletteVariant;
-    u8 unknownCC;
-    u8 flashTimer;
-};
-static inline void UpdateTimedFlags(struct WoodenCrate *crate)
+#include "engine/engine.h"
+#include "objects/wooden_crate/wooden_crate.h"
+
+static inline void WoodenCrate_UpdateFlashPalette(struct WoodenCrate *crate)
 {
-    if (crate->timer) {
-        crate->displayFlags |= 4;
-        --crate->timer;
+    if (crate->flashTimer) {
+        AnimData_SelectPaletteBank(crate->drawable, 0x192);
+        --crate->flashTimer;
     } else {
-        crate->displayFlags &= ~4;
+        switch (crate->palette) {
+            case 1:
+                AnimData_SelectPaletteBank(crate->drawable, 0x1A0);
+                break;
+            case 0:
+                AnimData_SelectPaletteBank(crate->drawable, 0x1A1);
+                break;
+        }
     }
 }
 void WoodenCrate_UpdatePaletteTimers(struct WoodenCrate *crate)
 {
-    u8 *bytes = (u8 *)crate;
-    UpdateTimedFlags(crate);
-    if (bytes[0xCD]) {
-        AnimData_SelectPaletteBank(crate->drawable, 0x192);
-        --bytes[0xCD];
+    struct WoodenCrate *self = crate;
+
+    if (crate->collider.responseValue) {
+        crate->collider.flags |= 4;
+        --crate->collider.responseValue;
     } else {
-        switch (*(s16 *)(bytes + 0xCA)) {
+        crate->collider.flags &= ~4;
+    }
+    if (self->flashTimer) {
+        AnimData_SelectPaletteBank(crate->drawable, 0x192);
+        --self->flashTimer;
+    } else {
+        switch (self->palette) {
             case 1:
                 AnimData_SelectPaletteBank(crate->drawable, 0x1A0);
                 break;

@@ -2,27 +2,24 @@
 s32 PileDriverSubject_Update(struct PileDriverSubject *subject)
 {
     if (subject->state)
-        PileDriverSubject_KeepPlayerOutside((void *)subject);
+        PileDriverSubject_KeepPlayerOutside(subject);
     if (subject->timer)
         subject->timer--;
     if (subject->contactCooldown)
         subject->contactCooldown--;
     subject->update(subject);
     PileDriverSubject_UpdatePaletteBank(subject);
-    {
-        u16 *hold = &subject->hold;
-        if (*hold) {
-            u32 mode = PILE_DRIVER_GLOBAL->paletteMode;
-            if (mode) {
-                if (subject->state != 4)
-                    *hold = 0;
-                else {
-                    subject->collider.cost = 0;
-                    (*hold)--;
-                }
-            } else
-                *hold = mode;
-        }
+    if (subject->hold) {
+        u32 mode = gPileDriver->paletteMode;
+        if (mode) {
+            if (subject->state != 4)
+                subject->hold = 0;
+            else {
+                subject->collider.cost = 0;
+                subject->hold--;
+            }
+        } else
+            subject->hold = 0;
     }
     return 0;
 }

@@ -1,6 +1,7 @@
 #include "global.h"
+#include "gba/io_reg.h"
 
 void Serial_StartTransfer(void)
 {
-    *(vu16 *)0x04000128 |= 0x80;
+    REG_SIOCNT |= 0x80;
 }

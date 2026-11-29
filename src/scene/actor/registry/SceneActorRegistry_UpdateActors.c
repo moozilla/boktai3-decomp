@@ -92,10 +92,6 @@ static inline void ClearField2B8(struct ChaseActor *p)
 {
     p->base.hitLockTimer = 0;
 }
-static inline u8 ActorCategory(struct ChaseActor *p)
-{
-    return p->base.category;
-}
 
 static inline u32 DefaultPalette(struct ChaseActor *actor)
 {
@@ -196,8 +192,8 @@ next:
         if (!MotionFlagSet(&flagField->halfword, 0x4000) &&
             !SceneActorChase_StatusFlags(actor, 8) && actor->base.enabled &&
             !SceneActorTurn_ActorFlags(actor, 2) && (RegistryCurrentGame()->flags868 & 2) &&
-            CurrentRegion(actor) && !ActorUnavailable(actor, motion) &&
-            RegistryCurrentGame()->unk876 > 0 && !PlayerActionPending()) {
+            CurrentRegion(actor) && !ActorUnavailable(actor, motion) && gGameState->unk876 > 0 &&
+            !PlayerActionPending()) {
             actor->base.colliderA.responseValue = 0;
             ClearField2B8(actor);
             ActorStatus_ClearDrawableFlags(actor, 1);
@@ -214,7 +210,7 @@ next:
 
         flagField = (void *)motion;
         if (!MotionFlagSet(&flagField->halfword, 0x4000) && ManagerFlagSet(manager, partMask)) {
-            category = ActorCategory(actor);
+            category = actor->base.category;
             if (category == 10 || category == 23) {
                 if (!SceneActorTurn_ActorFlags(actor, 0x02008000)) {
                     if (actor->base.drawableKind == 0) {
@@ -224,26 +220,25 @@ next:
                     } else {
                         struct AnimSprite *tile;
                         draw = actor->base.drawable;
-                        tile = (void *)((u8 *)draw + 0x20);
+                        tile = draw + 0x20;
                         tile->paletteBank = actor->base.paletteOffset;
                     }
                 }
-                if ((u8)SceneActorPalette_ApplyTransition((void *)manager, actor)) {
+                if ((u8)SceneActorPalette_ApplyTransition(manager, actor)) {
                     if (TransitionComplete(manager)) {
                         u32 bank;
-                        manager->flags &= 0xFFFDDFFF;
+                        manager->flags &= ~(REGISTRY_PALETTE_ACTIVE | REGISTRY_PALETTE_AUXILIARY);
                         flagField = (void *)&actor->base.statusFlags;
                         SceneActorChase_ClearWordFlags(&flagField->word, 0x200000);
                         bank = DefaultPalette(actor);
                         if (actor->base.drawableKind == 0)
-                            AnimData_SelectPaletteBank((u8 *)actor->base.drawable + 0x2C, bank);
+                            AnimData_SelectPaletteBank(actor->base.drawable + 0x2C, bank);
                         else
                             ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)
                                 ->palette = gPaletteBankData + (bank << 5);
                     } else {
-                        u32 tested, bit;
-                        bit = 0x200000;
-                        tested = SceneActorPlacement_ReadFlags32((void *)actor, bit);
+                        u32 tested;
+                        tested = SceneActorPlacement_ReadFlags32((void *)actor, 0x200000);
                         flagField = (void *)StateAddress(actor);
                         if (tested) {
                             u16 bank = actor->base.paletteBank;
@@ -253,7 +248,7 @@ next:
                         } else {
                             SceneActorPalette_BeginTransition(
                                 DefaultPalette(actor), actor->base.paletteBank, 0, category, 0);
-                            flagField->word |= bit;
+                            flagField->word |= 0x200000;
                         }
                     }
                 }

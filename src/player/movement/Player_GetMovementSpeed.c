@@ -26,16 +26,15 @@ static inline s32 IsFastMovement(struct Player *p)
 s32 Player_GetMovementSpeed(struct Player *p)
 {
     s32 speed;
-    if (IsFastMovement(p))
-        goto fast;
-    if (p && Player_ReadStatusBits(&p->actionFlags, 0x40))
-        goto fast;
-    speed = Div((100 - p->movementLoadPercent) * 12, 100);
-    if (speed > 16) {
-    fast:
+    if (IsFastMovement(p) || (p && Player_ReadStatusBits(&p->actionFlags, 0x40))) {
         speed = 16;
-    } else if (speed <= 8)
-        speed = 9;
+    } else {
+        speed = Div((100 - p->equipmentState.movementLoadPercent) * 12, 100);
+        if (speed > 16)
+            speed = 16;
+        else if (speed <= 8)
+            speed = 9;
+    }
     if (p->movementModifierKind == 2 && p->movementModifierActive)
         speed -= 4;
     if (p->movementSpeedReduction)

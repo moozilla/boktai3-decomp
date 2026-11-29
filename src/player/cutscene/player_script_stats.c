@@ -3,33 +3,27 @@
 
 s32 Script_GetActorIndex(void)
 {
-    s32 result;
-    if (Script_SeekToKeyword(0x69) == 0)
-        result = 0;
-    else
-        result = Script_GetValue();
-    return result;
+    if (Script_SeekToKeyword('i'))
+        return Script_GetValue();
+    return 0;
 }
 
-s32 Script_ReadPositionOption(s16 *position)
+s32 Script_ReadPositionOption(struct SceneVec *position)
 {
-    s32 result;
-    if (Script_SeekToKeyword(0x70) == 0) {
-        result = 0;
-    } else {
-        position[0] = Script_GetValue();
-        position[1] = Script_GetValue();
-        position[2] = Script_GetValue();
-        result = 1;
+    if (Script_SeekToKeyword('p')) {
+        position->x = Script_GetValue();
+        position->y = Script_GetValue();
+        position->z = Script_GetValue();
+        return 1;
     }
-    return result;
+    return 0;
 }
 
 void ScriptActor_SetPositionFromScript(void)
 {
     s32 index = Script_GetActorIndex();
     struct Player *player = gPlayers[index];
-    if (player && Script_ReadPositionOption((s16 *)&player->position)) {
+    if (player && Script_ReadPositionOption(&player->position)) {
         if (Script_SeekToKeyword('d')) {
             player->facing = Script_GetValue();
             if (player->facing > 4) {
@@ -53,7 +47,7 @@ s32 ScriptActor_GetFacingFromScript(void)
     struct Player *player = actor;
     if (actor == NULL)
         return gGameState->unk36;
-    if ((u8)(actor->tetherMode - 4) <= 1)
+    if (actor->tetherMode == 4 || actor->tetherMode == 5)
         return (player->coordinateAxis + 4) & 7;
     return actor->facing;
 }
@@ -108,7 +102,7 @@ void ScriptActor_SetEnergyMaxFromScript(void)
     s32 index = Script_GetActorIndex();
     player = gPlayers[index];
     if (player) {
-        u32 result = Script_GetKeywordValue(0x65, player->maximumStatB);
+        u32 result = Script_GetKeywordValue('e', player->maximumStatB);
         player->currentStatB = result;
         gGameState->unk2c = result;
     }
@@ -116,7 +110,7 @@ void ScriptActor_SetEnergyMaxFromScript(void)
 
 void Player_AddExpFromScript(void)
 {
-    if (Script_SeekToKeyword(0x65))
+    if (Script_SeekToKeyword('e'))
         Player_AddExperience(Script_GetValue());
 }
 
@@ -164,15 +158,15 @@ void ScriptActor_ApplyItemFromScript(void)
 
     if (player != NULL && Script_SeekToKeyword('E')) {
         s32 itemId = Script_GetValue();
-        if (gUnk_08E61280[itemId].actionKind == 5) {
+        if (gUnk_08E61280[itemId].actionKind == SCRIPT_ITEM_ACTION_STATUS) {
             s32 timer =
                 Script_SeekToKeyword('t') ? Script_GetValue() : gUnk_08E61280[itemId].valueB * 60;
             player->sceneMode = gUnk_08E61280[itemId].valueA;
             player->active = timer;
             player->unk536 = itemId;
-            player->actionEighteenParameter = 0x16E;
-            player->actionEighteenDuration = 48;
-        } else if (gUnk_08E61280[itemId].actionKind == 1) {
+            player->actionEighteenParameter = PLAYER_FLASH_PALETTE;
+            player->actionEighteenDuration = SCRIPT_ITEM_FLASH_DURATION;
+        } else if (gUnk_08E61280[itemId].actionKind == SCRIPT_ITEM_ACTION_HEAL) {
             s32 amount = Div(player->maximumStatA * gUnk_08E61280[itemId].valueA, 100);
             s32 life = player->currentStatA + amount;
             if (life > player->maximumStatA) {
@@ -185,8 +179,8 @@ void ScriptActor_ApplyItemFromScript(void)
                 DamageNumberDisplay_Show(&player->collider, amount, 1, &player->position,
                                          &player->movementRequestTarget, 0);
             }
-            player->actionEighteenParameter = 0x16E;
-            player->actionEighteenDuration = 48;
+            player->actionEighteenParameter = PLAYER_FLASH_PALETTE;
+            player->actionEighteenDuration = SCRIPT_ITEM_FLASH_DURATION;
         }
     }
 }
@@ -225,7 +219,8 @@ void ScriptActor_SetActionFlagsFromScript(void)
     if (actor != NULL && Script_SeekToKeyword('f')) {
         Player_AddEventFlags(actor, Script_GetValue());
         if (Player_GetEventFlags(actor, 0x3ffe))
-            actor->actionEnabled = Player_IsEnchantmentAvailable(actor, (s8)actor->thresholdMode);
+            actor->actionRequest.enabled =
+                Player_IsEnchantmentAvailable(actor, actor->actionRequest.kind);
         if (Script_SeekToKeyword('p'))
             player->completionProcedure = Script_GetValue();
     }
@@ -286,11 +281,9 @@ void ScriptActor_ClearSlotsFromScript(void)
     s32 index = Script_GetActorIndex();
     player = gPlayers[index];
     if (player) {
-        s32 slot = 0;
-        do {
+        s32 slot;
+        for (slot = 0; slot < 2; slot++)
             Player_ClearStateTimer(player, slot);
-            slot++;
-        } while (slot <= 1);
     }
 }
 
@@ -299,14 +292,8 @@ u32 ScriptActor_TestTimedEventCounter(void)
     struct Player *player;
     s32 actorIndex = Script_GetActorIndex();
     player = gPlayers[actorIndex];
-    if (player != 0) {
-        u32 slot = player->timedEventSlot;
-        struct GameState *state = gGameState;
-        if (slot[state->counters628] > 0)
-            goto positiveCounter;
-    }
-    return 0;
-positiveCounter:
+    if (player == NULL || *(gGameState->counters628 + player->timedEventSlot) <= 0)
+        return 0;
     return 1;
 }
 
@@ -316,8 +303,6 @@ void ScriptActor_ClearTimedEventCounter(void)
     s32 actorIndex = Script_GetActorIndex();
     player = gPlayers[actorIndex];
     if (player) {
-        u32 slot = player->timedEventSlot;
-        struct GameState *state = gGameState;
-        slot[state->counters628] = 0;
+        *(gGameState->counters628 + player->timedEventSlot) = 0;
     }
 }

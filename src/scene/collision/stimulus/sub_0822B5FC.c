@@ -3,23 +3,13 @@
 u8 Terrain_IsPositionInBox(u16, void *);
 u8 sub_0822B5FC(void *point)
 {
-    struct SceneStimulusState *ctx = gSceneStimulusState;
+    struct SceneStimulusState *state = gSceneStimulusState;
     s32 i;
-    s32 *p;
-    if (ctx != NULL)
-        goto start;
-    goto fail;
-found:
-    return 1;
-start:
-    i = 0;
-    p = ctx->ids;
-    do {
-        if (*p > 0 && Terrain_IsPositionInBox((u16)*p, point))
-            goto found;
-        p++;
-        i++;
-    } while (i <= 15);
-fail:
+    if (!state)
+        return 0;
+    for (i = 0; i < 16; i++) {
+        if (state->ids[i] > 0 && Terrain_IsPositionInBox((u16)state->ids[i], point))
+            return 1;
+    }
     return 0;
 }

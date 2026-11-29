@@ -1,16 +1,14 @@
-
 #include "global.h"
-struct SelectionPanel {
-    u8 pad[0xF4A];
-    u8 selection;
-};
-void SceneHud_RebuildTertiaryOptions(struct SelectionPanel *);
-void SceneHud_UpdateTertiaryWidgets(struct SelectionPanel *);
-void SceneHud_RefreshWidgetVisibility(struct SelectionPanel *);
-void PauseMenu_ApplySelectedVariant(struct SelectionPanel *);
-void SelectionPanel_ResetSecondarySelection(struct SelectionPanel *p)
+#include "ui/pause/scene_hud_display.h"
+
+void SceneHud_RebuildTertiaryOptions(struct SceneHudState *);
+void SceneHud_UpdateTertiaryWidgets(struct SceneHudState *);
+void SceneHud_RefreshWidgetVisibility(struct SceneHudState *);
+void PauseMenu_ApplySelectedVariant(struct SceneHudState *);
+
+void SelectionPanel_ResetSecondarySelection(struct SceneHudState *p)
 {
-    p->selection = 0;
+    p->tertiarySelection = 0;
     SceneHud_RebuildTertiaryOptions(p);
     SceneHud_UpdateTertiaryWidgets(p);
     SceneHud_RefreshWidgetVisibility(p);

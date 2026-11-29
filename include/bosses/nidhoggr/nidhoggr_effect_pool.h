@@ -20,9 +20,15 @@ struct NidhoggrOwnedEffect {
     s16 referenceCoordinate; /* starting X for lateral motion, height for falling effects */
     struct NidhoggrEffect *owner;
 };
+/* A pooled sprite effect without colliders. */
 struct NidhoggrSmallEffect {
     void *update, *onComplete;
-    u8 unknown8[0x64];
+    u8 animationData[0x1C];
+    struct ContactSwarmSprite sprite;     /* 0x24 */
+    struct DisplaySequenceState sequence; /* 0x50 */
+    struct ContactPosition motion;        /* 0x60 */
+    u8 lifetime;                          /* 0x68 */
+    u8 unknown69[3];
 };
 struct NidhoggrEffectPool {
     struct NidhoggrSmallEffect small[24];

@@ -1,0 +1,1044 @@
+path	function	verdict before	verdict after	compiles	what stays and why
+src/scene/actor/actor_ability.c	CallbackStatus_ResetSelectorAndTest	contrived	natural	1	falls off the end when ready, as before (UB kept)
+src/scene/actor/actor_ability.c	ActorAbility_SpawnProjectile	contrived	natural	4	
+src/scene/actor/actor_ability.c	ActorAbility_SpawnAlternateProjectile	contrived	natural	1	
+src/scene/actor/actor_ability.c	ActorAction_TrySpawn	contrived	natural	1	
+src/scene/actor/actor_ability.c	ActorAbility_UpdateRecovery	minor	natural	1	
+src/scene/actor/actor_ability.c	Modifier_InitFourthSourceEffect	contrived	natural	1	
+src/scene/actor/actor_ability.c	Modifier_IsFourthSourceReady	natural	natural	0	
+src/scene/actor/actor_ability.c	CallbackList_SubtractStateTenValue	natural	natural	0	
+src/scene/actor/actor_ability.c	ModifierAction_ActivateCost	natural	natural	0	
+src/scene/actor/actor_ability.c	ActorAbility_ActivatePaletteEffect	natural	natural	0	
+src/scene/actor/actor_ability.c	ModifierAction_SpawnBurst	natural	natural	0	
+src/scene/actor/actor_ability.c	Modifier_EvaluateThirdSourceModeOne	natural	natural	0	
+src/scene/actor/actor_ability.c	Modifier_EvaluateThirdSourceModeTwo	natural	natural	0	
+src/scene/actor/actor_ability.c	ActorAction_TickRecovery	minor	minor	0	ClearDamageFlag(u8*, s32) accessor: plain &= on the u8 emits mov 0xfe, ROM builds -2 in SImode (probably a bitfield in actor_stats.h)
+src/scene/actor/actor_ability.c	ModifierAction_InitializeSecondary	minor	minor	0	secondary record viewed through (void *)&stats field: needs shared actor_stats.h nesting
+src/scene/actor/actor_ability.c	Modifier_InitSourceInfo	minor	minor	0	secondary record viewed through (void *)&stats field: needs shared actor_stats.h nesting
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmit	contrived	minor	1	raw owner offsets (animation state) and local struct views
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitLow	contrived	minor	1	raw owner offsets (animation state) and local struct views
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitPair	contrived	minor	1	raw owner offsets (animation state) and local struct views
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitAnimatedPair	contrived	minor	1	raw owner offsets (animation state) and local struct views
+src/scene/actor/actor_emitter.c	ActorEmitter_UpdateAnimation	contrived	minor	6	raw owner offsets for animation state
+src/scene/actor/actor_emitter.c	ActorAction_InitializeMode	contrived	natural	1	
+src/scene/actor/actor_emitter.c	Modifier_IsFirstSourceReady	natural	natural	0	
+src/scene/actor/actor_emitter.c	CallbackList_SubtractClampedValue	natural	natural	0	
+src/scene/actor/actor_emitter.c	ActorEffect_EmitOffsetPair	minor	minor	0	bitfield halfword extents
+src/scene/actor/actor_particles.c	Actor_ClampMovementSpeed	minor	natural	1	
+src/scene/actor/actor_particles.c	ActorParticles_EmitOffsetBurst	minor	natural	1	
+src/scene/actor/actor_particles.c	ActorParticles_SpawnSideBurst	contrived	minor	4	u8 layer reloaded before each call: field read precedes the stack argument stores
+src/scene/actor/actor_particles.c	ChargeMarker_TickHold	contrived	natural	3	
+src/scene/actor/actor_particles.c	ActorParticles_SpawnImpactBurst	natural	natural	0	
+src/scene/actor/actor_particles.c	ActorParticles_UpdateEmitter	natural	natural	0	
+src/scene/actor/actor_particles.c	Actor_SetSpriteDepthOffsets	natural	natural	0	
+src/scene/actor/actor_particles.c	Character_SetLowResourceColorEffect	minor	minor	0	names (six/four/two) and u8* field bytes
+src/scene/actor/actor_particles.c	Actor_UpdateShadowSpriteParts	minor	minor	8	coordinates pointer: without taking the address of pos it stays in a register; an s16 array orders the x store differently
+src/scene/actor/actor_particles.c	ActorParticles_SpawnImpactBurst	natural	natural	0	
+src/scene/actor/actor_particles.c	ActorParticles_UpdateEmitter	natural	natural	0	
+src/scene/actor/actor_particles.c	Actor_SetSpriteDepthOffsets	natural	natural	0	
+src/scene/actor/actor_particles.c	Character_SetLowResourceColorEffect	minor	minor	0	names (six/four/two) and u8* field bytes
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_UpdateCallback	contrived	minor	4	PooledActor_TestFlags: plain &1 loses the loop-invariant hoist of the mask into r7
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_InitManager	contrived	natural	1	
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_GetManager	natural	natural	0	
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_LinkObject	natural	natural	0	
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_UnlinkObject	natural	natural	0	
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_RefreshTargets	natural	natural	0	
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_DestroyCallback	natural	natural	0	
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_CreateManager	natural	natural	0	
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_AllocObject	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_CapturePendingHit	minor	natural	1	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_SetActionParameters	minor	natural	1	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_StepFacingAngle	contrived	natural	4	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_FindTargetInFacingArc	contrived	natural	8	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_RefreshTarget	contrived	natural	4	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_RequestRemoval	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_InitEntity	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_SetFacingAngle	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_SetLifecycleCallbacks	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_SetHealthLimits	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_SetHealth	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_SubtractHealth	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_ClearPendingHit	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_GetPartyTarget	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_InitHitSensor	minor	minor	0	PooledActor_SetFlags accessor (shared header)
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_InitBodyCollider	minor	minor	0	PooledActor_SetFlags accessor (shared header)
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_UpdateSelectedTarget	minor	minor	0	selected flag materialized in the ROM (inline bool in the original); direct comparison loses it
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitControllerFromScript	contrived	natural	1	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateCollisionAndEffectTimers	contrived	minor	4	ContactCollider_Set/ClearFlags: plain |= on actor->bodyCollider.flags folds the field offset (ROM keeps collider base+6); selected flag as in ROM
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateDrawable	minor	minor	1	PooledActor_TestFlags accessor
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_TryStartPendingAction	contrived	minor	9	actions table pointer (ROM loads the table before copying the id) and started flag
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitializeControllerFromScript	contrived	minor	10	SetSelectionCallback/SetDamageCallback accessors: plain store shifts the callback address load order
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnTrackingAction	minor	minor	6	low byte of the u16 random table through a u8 cast
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitializeSequenceDrawable	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitializeKeyframeDrawable	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_PrepareStateUpdate	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_DispatchActionCallback	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_RequestAction	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_ShowDamageNumber	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_StartDamageFlash	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetAnimationEntry	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnHitboxContact	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnColliderContact	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_ClearStateChanged	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_DispatchStateHandler	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnDamage	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateAction	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateDrawableAndTarget	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateControllerCollisionAndTimers	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnControllerUpdate	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnControllerDestroy	natural	natural	0	
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetFacingAnimationEntry	minor	minor	0	duplicated facing branches (both ROM arms present)
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetFourDirectionAnimationEntry	minor	minor	0	duplicated facing branches (both ROM arms present)
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetMirroredAnimationEntry	minor	minor	0	dead facing temp kept in the else arm: removing it changes register allocation
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_CreateControllerFromScript	minor	minor	0	allocated alias keeps a second register
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_InitializeSlot	contrived	natural	5	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_Destroy	minor	natural	1	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_Initialize	minor	natural	1	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_Update	contrived	contrived	0	unchanged: dropping moving, output or flag temporaries each shifts load order in the 16-slot loop
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_AdjustHeading	contrived	minor	20	two-step (s8) delta, step local, and a flag local for the |= (ROM loads the mask before flags)
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_UpdateUntilDeadline	minor	minor	0	flag local for slot->flags |= 2 (ROM loads the mask first)
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_FinishOnResourceContact	natural	natural	0	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_HideSlot	natural	natural	0	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_Create	natural	natural	0	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_FindFreeSlot	natural	natural	0	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_Spawn	natural	natural	0	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_InitializeParams	natural	natural	0	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetLifetimeAndVelocity	natural	natural	0	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetTracking	natural	natural	0	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetContact	natural	natural	0	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetBounds	natural	natural	0	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetOffset	natural	natural	0	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetGraphics	natural	natural	0	
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetCallback	natural	natural	0	
+src/scene/actor/actor_utilities.c	SceneActorRoute_ClampTargetToAnchor	minor	minor	1	repeated route-cursor cast (void * currentRoute)
+src/scene/actor/actor_utilities.c	SceneActorTerrain_CanTraverseCell	contrived	natural	3	
+src/scene/actor/actor_utilities.c	SceneActor_SetPositionXZ	minor	minor	0	FacingDelta(s16, u16) helper: direct s16 subtraction drops the target sign extension
+src/scene/actor/actor_utilities.c	InventorySlot_PickRandom	contrived	contrived	0	unchanged: duplicated if(idx) arms and goto found set the allocation of slot vs kind
+src/scene/actor/actor_utilities.c	ActorParticles_SpawnBurst	contrived	contrived	0	unchanged: random-origin macros keep the table-relative literal (0x403B714) the ROM uses
+src/scene/actor/actor_utilities.c	SceneActorRoute_SelectRandomNextPoint	minor	minor	0	random table read through offset cast in the inline
+src/scene/actor/actor_utilities.c	SceneActorAnimation_InitEnemySequence	natural	natural	0	
+src/scene/actor/actor_utilities.c	SceneActorTerrain_CheckNeighborHeight	natural	natural	0	
+src/scene/actor/actor_utilities.c	SceneActorTerrain_FindReachableCell	natural	natural	0	
+src/scene/actor/actor_utilities.c	SceneTerrain_IsPathBlocked	natural	natural	0	
+src/scene/actor/actor_utilities.c	SceneActorMotion_AimTowardTarget	natural	natural	0	
+src/scene/actor/actor_utilities.c	Math_GetVectorLength	natural	natural	0	
+src/scene/actor/actor_utilities.c	SceneActorReaction_ResetResponseState	natural	natural	0	
+src/scene/actor/actor_utilities.c	SceneActorTerrain_IsBelowForwardFloor	natural	natural	0	
+src/scene/actor/actor_utilities.c	ActorParticles_SpawnDirectionalBurst	natural	natural	0	
+src/scene/actor/actor_utilities.c	ActorMode_SelectOddStateVariant	natural	natural	0	
+src/scene/actor/actor_utilities.c	ActorParticles_SpawnWideBurst	natural	natural	0	
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionFlagsVariant.c	SceneActorAnimation_SelectDirectionFlagsVariant	contrived	natural	4	shared SceneActorAnimation_Apply inline in include/scene/actor/animation_apply.h replaces the pasted body
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalEntry.c	SceneActorAnimation_SelectDirectionalEntry	contrived	natural	4	shared SceneActorAnimation_Apply inline in include/scene/actor/animation_apply.h replaces the pasted body
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalEntryFlags.c	SceneActorAnimation_SelectDirectionalEntryFlags	contrived	natural	4	shared SceneActorAnimation_Apply inline in include/scene/actor/animation_apply.h replaces the pasted body
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalExtraFlags.c	SceneActorAnimation_SelectDirectionalExtraFlags	contrived	natural	4	shared SceneActorAnimation_Apply inline in include/scene/actor/animation_apply.h replaces the pasted body
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalFlags.c	SceneActorAnimation_SelectDirectionalFlags	contrived	natural	4	shared SceneActorAnimation_Apply inline in include/scene/actor/animation_apply.h replaces the pasted body
+src/scene/actor/animation/SceneActorAnimation_SelectEntryFlags.c	SceneActorAnimation_SelectEntryFlags	contrived	natural	4	shared SceneActorAnimation_Apply inline in include/scene/actor/animation_apply.h replaces the pasted body
+src/scene/actor/animation/SceneActorAnimation_SelectExplicitVariant.c	SceneActorAnimation_SelectExplicitVariant	contrived	natural	4	shared SceneActorAnimation_Apply inline in include/scene/actor/animation_apply.h replaces the pasted body
+src/scene/actor/animation/SceneActorAnimation_SelectProfileEntry.c	SceneActorAnimation_SelectProfileEntry	contrived	natural	4	shared SceneActorAnimation_Apply inline in include/scene/actor/animation_apply.h replaces the pasted body
+src/scene/actor/animation/SceneActorPalette_BeginTransition.c	SceneActorPalette_BeginTransition	contrived	minor	6	WordFlags_Has/Set/And accessors: plain operators load the mask after the field (ROM loads it first)
+src/scene/actor/animation/SceneActorPalette_ApplyTransition.c	SceneActorPalette_ApplyTransition	contrived	minor	5	WordFlags_Has/Set accessors: plain operators drop the materialized 0/1 flag and load the mask second
+src/scene/actor/animation/SceneActorPalette_ClearCompletedTransitions.c	SceneActorPalette_BindActiveTransition	contrived	contrived	3	unchanged: manager view alias keeps a second register copy
+src/scene/actor/animation/SceneActorPalette_ClearCompletedTransitions.c	SceneActorPalette_ClearCompletedTransitions	contrived	minor	1	(u8) casts on SceneActorRegistry_TestCategoryFlags; word-flag accessors
+src/scene/actor/animation/SceneActorPalette_IsTransitionComplete.c	SceneActorPalette_IsTransitionComplete	natural	natural	0	
+src/scene/actor/animation/SceneActorScript_ClearManagerFlagsFromScript.c	SceneActorScript_ClearManagerFlagsFromScript	natural	natural	0	
+src/scene/actor/animation/SceneActorScript_GetManagerField62.c	SceneActorScript_GetManagerField62	natural	natural	0	
+src/scene/actor/animation/SceneActorScript_SetManagerFlagsFromScript.c	SceneActorScript_SetManagerFlagsFromScript	natural	natural	0	
+src/scene/actor/animation/SceneActorScript_SetManagerModeFromScript.c	SceneActorScript_SetManagerModeFromScript	natural	natural	0	
+src/scene/actor/animation/SceneActorScript_SetControlBytesFromScript.c	SceneActorScript_SetControlBytesFromScript	contrived	natural	1	
+src/scene/actor/animation/SceneActorScript_SetFlagFromScript.c	SceneActorScript_SetFlagFromScript	minor	minor	3	WordFlags_And via a flags pointer: plain &= loads the mask after the field
+src/scene/actor/animation/SceneActorScript_SetPositionFromScript.c	SceneActorScript_SetPositionFromScript	contrived	minor	12	terrain slope switch replaces goto chain; y-pointer assigned between GetPc and GetValue stays (CSE keeps &position.y in r7)
+src/scene/actor/animation/SceneActorScript_SetPropertiesFromScript.c	SceneActorScript_SetPropertiesFromScript	minor	minor	6	keyword/type helper inlines and a pointer to rangeSquared (store order)
+src/scene/actor/attachment/ActorAttachment_TickWideShake.c	ActorAttachment_TickWideShake	contrived	minor	20	per-branch shaking=1 and mask=~1 locals: literal flag test loads mask after address and u8 &= folds mask to 0xFE
+src/scene/actor/attachment/ActorAttachment_TickNarrowShake.c	ActorAttachment_TickNarrowShake	contrived	minor	1	same as wide shake
+src/scene/actor/attachment/ActorAttachment_NotifySourceState.c	ActorAttachment_NotifySourceState	natural	natural	0	u8 region predicate kept: plain compare drops the ROM's materialized 0/1
+src/scene/actor/attachment/ActorAttachment_TickRemoval.c	ActorAttachment_TickRemoval	contrived	minor	12	IsRemoving keeps its bit local (plain & writes the wrong operand register); one id local for the slot bit
+src/scene/actor/attachment/ActorAttachment_GetAction4Offset.c	ActorAttachment_GetAction4Offset	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_GetAction1Offset.c	ActorAttachment_GetAction1Offset	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_GetAction3Offset.c	ActorAttachment_GetAction3Offset	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_GetActionGroupOffset.c	ActorAttachment_GetActionGroupOffset	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_GetAction21Offset.c	ActorAttachment_GetAction21Offset	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_GetUnusedOffset.c	ActorAttachment_GetUnusedOffset	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_GetDefaultOffset.c	ActorAttachment_GetDefaultOffset	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_GetActionOffset.c	ActorAttachment_GetActionOffset	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_NoOp.c	ActorAttachment_NoOp	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_GetAction25Offset.c	ActorAttachment_GetAction25Offset	contrived	natural	2	-
+src/scene/actor/attachment/ActorAttachment_UpdateValueFrame.c	ActorAttachment_UpdateValueFrame	contrived	contrived	72	value/sample pointer chain, status/timer/flags/cutoff locals, a local for the flag-test mask and the zero-to-mask local are all forced by the ROM's hoisting and register reuse
+src/scene/actor/attachment/ActorAttachment_TickValueFrame.c	ActorAttachment_TickValueFrame	minor	minor	5	shakingBit and wave locals: literal test loads mask after address; unlocalized shift narrows the table load
+src/scene/actor/attachment/ActorAttachment_AllocateSlotHeader.c	ActorAttachment_AllocateSlotHeader	contrived	natural	1	-
+src/scene/actor/attachment/ActorAttachment_UpdateFollowingOffset.c	ActorAttachment_UpdateFollowingOffset	contrived	natural	1	-
+src/scene/actor/attachment/ActorAttachment_ReleaseResource.c	ActorAttachment_ReleaseResource	minor	natural	2	id local: the plain expression computes the mask address first
+src/scene/actor/attachment/ActorAttachment_ReleasePartsResource.c	ActorAttachment_ReleasePartsResource	minor	natural	2	id local: the plain expression computes the mask address first
+src/scene/actor/attachment/ActorAttachment_AllocateSlot.c	ActorAttachment_AllocateSlot	natural	natural	0	occupied predicate kept: plain test loses the materialized 0/1
+src/scene/actor/attachment/ActorAttachment_TickLandingBounce.c	ActorAttachment_TickLandingBounce	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_TickRisingPart.c	ActorAttachment_TickRisingPart	minor	natural	3	id local: the plain expression computes the mask address first
+src/scene/actor/attachment/ActorAttachment_TickDescendingSprite.c	ActorAttachment_TickDescendingSprite	minor	natural	3	id local: the plain expression computes the mask address first
+src/scene/actor/attachment/ActorAttachment_TickAscendingSprite.c	ActorAttachment_TickAscendingSprite	minor	natural	3	id local: the plain expression computes the mask address first
+src/scene/actor/attachment/ActorAttachment_TickDetachedParts.c	ActorAttachment_TickDetachedParts	minor	natural	3	id local: the plain expression computes the mask address first
+src/scene/actor/attachment/ActorAttachment_BeginPartJitter.c	ActorAttachment_BeginPartJitter	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_TickManager.c	ActorAttachment_TickManager	contrived	natural	4	-
+src/scene/actor/attachment/ActorAttachment_DestroyManager.c	ActorAttachment_DestroyManager	contrived	natural	1	-
+src/scene/actor/attachment/ActorAttachment_LoadManagerResources.c	ActorAttachment_LoadManagerResources	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_InitManager.c	ActorAttachment_InitManager	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_CreateManager.c	ActorAttachment_CreateManager	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_ClearManagerPointer.c	ActorAttachment_ClearManagerPointer	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_IsUnavailable.c	ActorAttachment_IsUnavailable	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_ReleaseAll.c	ActorAttachment_ReleaseAll	minor	natural	1	occupied predicate kept
+src/scene/actor/attachment/ActorAttachment_UpdateFromDescriptor.c	ActorAttachment_UpdateFromDescriptor	contrived	natural	12	Flags_MaskedWord: plain test loads the field before the mask
+src/scene/actor/attachment/ActorAttachment_CreateSpriteSlot.c	ActorAttachment_CreateSpriteSlot	minor	minor	8	existing/manager pair, placed-sprite block, startFrame, slot->followActor reread and the parked 0x80 bit are all needed
+src/scene/actor/attachment/ActorAttachment_CreateFixedSpriteSlot.c	ActorAttachment_CreateFixedSpriteSlot	minor	minor	5	existing/manager pair, placed-sprite block and the parked mode bit are needed (shared with the other sprite slot creators)
+src/scene/actor/attachment/ActorAttachment_CreateAlternateSpriteSlot.c	ActorAttachment_CreateAlternateSpriteSlot	minor	minor	5	existing/manager pair, placed-sprite block and the parked mode bit are needed (shared with the other sprite slot creators)
+src/scene/actor/attachment/ActorAttachment_CreateValueSpriteSlot.c	ActorAttachment_CreateValueSpriteSlot	contrived	contrived	6	goto/found frame search: every structured loop changes the jump layout (jump2 cross-jumps, +48 bytes)
+src/scene/actor/attachment/ActorAttachment_CreateSinglePartSlot.c	ActorAttachment_CreateSinglePartSlot	contrived	contrived	0	one local shared by both flag arms: plain |= 1 reloads the constant for the later byte store
+src/scene/actor/attachment/ActorAttachment_CreateMeterPartsSlot.c	ActorAttachment_CreateMeterPartsSlot	minor	minor	0	-
+src/scene/actor/attachment/ActorAttachment_CreateThreePartSlot.c	ActorAttachment_CreateThreePartSlot	natural	natural	0	-
+src/scene/actor/attachment/ActorAttachment_CreatePartsSlotWithCount.c	ActorAttachment_CreatePartsSlotWithCount	natural	natural	0	-
+src/scene/actor/attachment/SceneActorEffect_PlayCategorySoundIfEnabled.c	SceneActorEffect_PlayCategorySoundIfEnabled	minor	minor	3	u32 parameters with u8 locals: the shared header prototype takes u32 and narrowing it changes both callers
+src/scene/actor/attachment/SceneActorEffect_PlayCategorySound.c	SceneActorEffect_PlayCategorySound	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_SelectCategory4Offsets.c	SceneActorAttachment_SelectCategory4Offsets	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_SelectCategory1Offsets.c	SceneActorAttachment_SelectCategory1Offsets	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_SelectCommonOffsets.c	SceneActorAttachment_SelectCommonOffsets	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_SelectAlternateCommonOffsets.c	SceneActorAttachment_SelectAlternateCommonOffsets	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_SelectCategory3Offsets.c	SceneActorAttachment_SelectCategory3Offsets	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_SelectCategory25Offsets.c	SceneActorAttachment_SelectCategory25Offsets	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_SelectAlternateCategory21Offsets.c	SceneActorAttachment_SelectAlternateCategory21Offsets	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_SelectCategory21Offsets.c	SceneActorAttachment_SelectCategory21Offsets	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_SelectCategory10Offsets.c	SceneActorAttachment_SelectCategory10Offsets	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_SelectCategory23Offsets.c	SceneActorAttachment_SelectCategory23Offsets	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_SelectOffsets.c	SceneActorAttachment_SelectOffsets	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_BeginReturnResponse.c	SceneActorAttachment_BeginReturnResponse	contrived	contrived	0	route inlines kept: plain calls change jump sharing and register copies (setting the destination caches or reloads the route point differently per site)
+src/scene/actor/attachment/SceneActorAttachment_ReplaceResponseSlot.c	SceneActorAttachment_ReplaceResponseSlot	contrived	contrived	6	owner/group aliases, kind/event narrow locals and the count block are needed (aliases keep a second register)
+src/scene/actor/attachment/SceneActorAttachment_TestPositionWindow.c	SceneActorAttachment_TestPositionWindow	natural	natural	0	-
+src/scene/actor/attachment/SceneActorEffect_SortCandidates.c	SceneActorEffect_SortCandidates	contrived	natural	3	-
+src/scene/actor/attachment/SceneActorAttachment_FindReachableNeighbor.c	SceneActorAttachment_FindReachableNeighbor	contrived	minor	8	flags local for the terrain mask test (plain & writes the other operand register)
+src/scene/actor/attachment/SceneActorPosition_ResolveTaggedPosition.c	SceneActorPosition_ResolveTaggedPosition	natural	natural	0	-
+src/scene/actor/attachment/SceneActorAttachment_RetargetNearestPlayer.c	SceneActorAttachment_RetargetNearestPlayer	contrived	minor	24	delta/position pointer locals and a count local keep the loop shape; mask local for the motion flag test; player address as gPlayers[i] + 0x24
+src/scene/actor/attachment/SceneActorReaction_ApplyHitResponse.c	SceneActorReaction_ApplyHitResponse	contrived	contrived	40	unchanged: parked-mask blocks match; only accessor substitutions matched, which is not progress
+src/scene/actor/attachment/SceneActorRecovery_ResumePursuit.c	SceneActorRecovery_ResumePursuit	minor	minor	0	actor alias (2 shape diffs elsewhere without it), control address block and ClearGate helper (plain &= ~4 differs)
+src/scene/actor/behavior/SceneActorBehavior_IsNearParticipant.c	SceneActorBehavior_IsNearParticipant	contrived	natural	3	-
+src/scene/actor/behavior/SceneActorBehavior_CallTerrainScript.c	SceneActorBehavior_CallTerrainScript	contrived	minor	6	parked status mask (plain & loads the field first); terrain flags local (plain & swaps registers)
+src/scene/actor/behavior/SceneActorBehavior_PlayReactionSound.c	SceneActorBehavior_PlayReactionSound	minor	minor	3	unchanged: parked motion mask (plain & loads the field first)
+src/scene/actor/behavior/SceneActorBehavior_TickDrawableBlink.c	SceneActorBehavior_TickDrawableBlink	contrived	contrived	30	hidden test and toggle need materialized TestNonzero, a shared mask and the kind/drawable locals: accessor forms reload kind or move the mask load
+src/scene/actor/behavior/SceneActorBehavior_AccelerateTowardDescriptor.c	SceneActorBehavior_AccelerateTowardDescriptor	minor	minor	4	parked motion mask, field-pointer blocks for position z and velocity, in-place ScaleProduct
+src/scene/actor/behavior/SceneActorBehavior_AddDescriptorAcceleration.c	SceneActorBehavior_AddDescriptorAcceleration	contrived	natural	6	-
+src/scene/actor/behavior/SceneActorBehavior_RequestDescriptorTurn.c	SceneActorBehavior_RequestDescriptorTurn	contrived	minor	9	shared failure goto (early returns move the epilogue); Magnitude kept (abs folds the quadrant difference into a compare)
+src/scene/actor/behavior/SceneActorBehavior_ApplyContactReaction.c	SceneActorBehavior_ApplyContactReaction	contrived	contrived	25	parked flag masks and the ReadReactionFlags/TestMask helpers: plain & loads the field before the mask; source parameter pair kept in registers; defense pointer
+src/scene/actor/behavior/SceneActorBehavior_RecordDefeat.c	SceneActorBehavior_RecordDefeat	contrived	contrived	5	prologue still uses actor aliases and mask blocks (plain forms differ); not yet probed one at a time
+src/scene/actor/behavior/SceneActorBehavior_TestDefeated.c	SceneActorBehavior_TestDefeated	contrived	contrived	22	parked clear mask and set mask, OrV helper (plain | loads the field first), tracking pointer shared by both paths
+src/scene/actor/behavior/SceneActorAttachment_ApplySlotCommand.c	SceneActorAttachment_ApplySlotCommand	minor	minor	8	value, initial and flag locals in the value-sprite case set argument evaluation order; narrow parameter copies
+src/scene/actor/behavior/SceneActorBehavior_ActivatePendingControl.c	SceneActorBehavior_ActivatePendingControl	contrived	contrived	12	zero local, parked clear mask with flags pointer, 64-bit offset store of the pending control, materialized Test of the pending bit: plain forms reorder the stores
+src/scene/actor/behavior/SceneActor_UpdateStatus.c	SceneActor_UpdateStatus	contrived	contrived	25	many accessor inlines, arg0 alias and the identity alias in the wake step: removing them changes register allocation; not rewritten whole (400 lines)
+src/scene/actor/behavior/SceneActorBehavior_UpdateTimersAndContacts.c	SceneActorBehavior_UpdateTimersAndContacts	contrived	minor	18	actor alias passed to the collider update; parked 0x20 flag mask and motion mask: plain operators load the field first
+src/scene/actor/behavior/SceneActorBehavior_DispatchPendingFlags.c	SceneActorBehavior_DispatchPendingFlags	minor	minor	0	actor alias and restart-value block: plain forms change allocation
+src/scene/actor/behavior/SceneActorMotion_Update.c	SceneActorMotion_Update	contrived	contrived	16	actor alias, behavior/flags pointers, enabled block and flag-setter inlines hold the ROM allocation
+src/scene/actor/behavior/SceneActorRoute_TryRecoveryDetour.c	SceneActorRoute_TryRecoveryDetour	contrived	contrived	0	table-view struct, alias pointers and goto routed: every plain substitution differs
+src/scene/actor/behavior/SceneActorReaction_DispatchPendingCommands.c	SceneActorReaction_DispatchPendingCommands	contrived	contrived	8	hand-written do/while over pending commands (for loop differs), value/initial locals at the attachment creators, HasGroup predicate
+src/scene/actor/behavior/SceneActorReaction_BeginTargetRecovery.c	SceneActorReaction_BeginTargetRecovery	contrived	contrived	0	mask blocks, flag out-parameter predicate: plain &= loads the field first
+src/scene/actor/behavior/SceneActor_UpdateActiveCallbacks.c	SceneActor_UpdateActiveCallbacks	minor	minor	0	dispatch(&callback, context) wrapper fixes the argument load order
+src/scene/actor/behavior/SceneActor_UpdateBehaviorCallbacks.c	SceneActor_UpdateBehaviorCallbacks	minor	minor	0	dispatch(&callback, context) wrapper fixes the argument load order
+src/scene/actor/behavior/SceneActor_SetContactReactionDirection.c	SceneActor_SetContactReactionDirection	minor	minor	8	delta pointer for the y and z stores
+src/scene/actor/behavior/SceneActorReaction_BeginContactResponse.c	SceneActorReaction_BeginContactResponse	contrived	contrived	0	goto fail/success layout and flag-pointer helpers: early returns lengthen every branch
+src/scene/actor/behavior/SceneActorReaction_UpdateContactRoute.c	SceneActorReaction_UpdateContactRoute	contrived	contrived	0	random-sample statement macro and heading helpers shared with other route code; same form fails to simplify in the detour
+src/scene/actor/behavior/SceneActorControl_UpdateEntryTransition.c	SceneActorControl_UpdateEntryTransition	minor	natural	2	-
+src/scene/actor/behavior/SceneActorReaction_UpdateRouteReturn.c	SceneActorReaction_UpdateRouteReturn	contrived	minor	4	goto reroute/invalid_target chain in the arrive inline; local copies of shared chase inlines
+src/scene/actor/behavior/SceneActorReaction_UpdateRouteRecovery.c	SceneActorReaction_UpdateRouteRecovery	contrived	contrived	5	parked flag clear blocks through the saved flags pointer, route-point block: plain &= loads the field first
+src/scene/actor/behavior/SceneActorControl_EnterTimedState.c	SceneActorControl_EnterTimedState	natural	natural	0	-
+src/scene/actor/behavior/SceneActorControl_BeginIdleControl.c	SceneActorControl_BeginIdleControl	minor	natural	1	-
+src/scene/actor/behavior/SceneActorControl_UpdateTriggerPhase.c	SceneActorControl_UpdateTriggerPhase	minor	natural	1	-
+src/scene/actor/behavior/SceneActorControl_UpdateCallbackTrigger.c	SceneActorControl_UpdateCallbackTrigger	minor	minor	2	flag setter inline (plain |= differs)
+src/scene/actor/behavior/SceneActorControl_AdvancePhaseIfFlagged.c	SceneActorControl_AdvancePhaseIfFlagged	natural	natural	0	-
+src/scene/actor/behavior/SceneActorControl_AdvancePhase.c	SceneActorControl_AdvancePhase	natural	natural	0	-
+src/scene/actor/behavior/SceneActorControl_UpdateSavedControlPhase.c	SceneActorControl_UpdateSavedControlPhase	natural	natural	0	-
+src/scene/actor/behavior/SceneActorControl_HideOffscreen.c	SceneActorControl_HideOffscreen	minor	minor	0	SetFlags inline (plain |= differs); drawable position branch
+src/scene/actor/behavior/SceneActorControl_UpdateTriggerApproach.c	SceneActorControl_UpdateTriggerApproach	minor	minor	0	duration scale pointer assigned in both branches (merged condition differs)
+src/scene/actor/behavior/SceneActorState_InvokeBehaviorCallback.c	SceneActorState_InvokeBehaviorCallback	minor	natural	1	-
+src/scene/actor/behavior/SceneActorState_DispatchTable29CState.c	SceneActorState_DispatchTable29CState	minor	natural	1	-
+src/scene/actor/behavior/SceneActorState_InvokePrimaryPhaseCallback.c	SceneActorState_InvokePrimaryPhaseCallback	minor	natural	1	-
+src/scene/actor/behavior/SceneActorState_InvokeSecondaryPhaseCallback.c	SceneActorState_InvokeSecondaryPhaseCallback	minor	natural	1	-
+src/scene/actor/behavior/SceneActorState_DispatchTable2A0State.c	SceneActorState_DispatchTable2A0State	natural	natural	0	-
+src/scene/actor/behavior/SceneActorState_OnIdle.c	SceneActorState_OnIdle	natural	natural	0	-
+src/scene/actor/behavior/SceneActor_RunControlAndFallback.c	SceneActor_RunControlAndFallback	natural	natural	0	-
+src/scene/actor/behavior/SceneActor_DispatchActivePhase.c	SceneActor_DispatchActivePhase	natural	natural	0	-
+src/scene/actor/behavior/SceneActorRoute_UpdateTimedPhase.c	SceneActorRoute_UpdateTimedPhase	natural	natural	0	-
+src/scene/actor/behavior/SceneActorRoute_UpdateWaitPhase.c	SceneActorRoute_UpdateWaitPhase	contrived	minor	3	parked status clear mask (plain &= loads the field first)
+src/scene/actor/behavior/SceneActorRoute_UpdateAdvancePhase.c	SceneActorRoute_UpdateAdvancePhase	contrived	minor	4	duration scale pointer assigned in both branches
+src/scene/actor/behavior/SceneActorRoute_UpdateTriggeredWaitPhase.c	SceneActorRoute_UpdateTriggeredWaitPhase	minor	minor	0	finished/flags locals order the status test
+src/scene/actor/behavior/SceneActorRoute_UpdateRouteCompletion.c	SceneActorRoute_UpdateRouteCompletion	contrived	minor	5	parked masks around the interaction clear, descriptor field pointer, scale pointer assigned in both branches
+src/scene/actor/behavior/SceneActorRoute_UpdateDelayedEntry.c	SceneActorRoute_UpdateDelayedEntry	minor	natural	1	-
+src/scene/actor/behavior/SceneActorControl_UpdateContactWait.c	SceneActorControl_UpdateContactWait	natural	natural	0	-
+src/scene/actor/behavior/SceneActorRoute_UpdateReturnEntry.c	SceneActorRoute_UpdateReturnEntry	contrived	minor	6	motion flag result local before the branch
+src/scene/actor/behavior/SceneActorRoute_UpdateContactRecovery.c	SceneActorRoute_UpdateContactRecovery	contrived	contrived	10	motion flag pointer through helpers, parked masks around the interaction clear, phase pointer temp
+src/scene/actor/behavior/SceneActorControl_UpdateRouteApproach.c	SceneActorControl_UpdateRouteApproach	minor	minor	0	duration scale pointer assigned in both branches
+src/scene/actor/behavior/SceneActorBehavior_DispatchPrimaryOrEnterState2.c	SceneActorBehavior_DispatchPrimaryOrEnterState2	natural	natural	0	-
+src/scene/actor/behavior/SceneActorBehavior_DispatchOrEnterState2.c	SceneActorBehavior_DispatchOrEnterState2	natural	natural	0	-
+src/scene/actor/behavior/SceneActorBehavior_DispatchAlternateOrEnterState2.c	SceneActorBehavior_DispatchAlternateOrEnterState2	natural	natural	0	-
+src/scene/actor/behavior/SceneActorBehavior_InstallCallbackTables.c	SceneActorBehavior_InstallCallbackTables	natural	natural	0	-
+src/scene/actor/behavior/SceneActorBehavior_CallActionScript.c	SceneActorBehavior_CallActionScript	natural	natural	0	-
+src/scene/actor/behavior/SceneActorBehavior_InitializeShadow.c	SceneActorBehavior_InitializeShadow	natural	natural	0	-
+src/scene/actor/behavior/SceneActorReaction_OnEnemyDefault.c	SceneActorReaction_OnEnemyDefault	natural	natural	0	-
+src/scene/actor/behavior/SceneActorReaction_RunUnusedHook.c	SceneActorReaction_RunUnusedHook	natural	natural	0	-
+src/scene/actor/behavior/SceneActorTarget_OnBindingChanged.c	SceneActorTarget_OnBindingChanged	natural	natural	0	-
+src/scene/actor/behavior/SceneActorTarget_RunUnusedDestroyHook.c	SceneActorTarget_RunUnusedDestroyHook	natural	natural	0	-
+src/scene/actor/behavior/SceneActorTarget_RunUnusedInitHook.c	SceneActorTarget_RunUnusedInitHook	natural	natural	0	-
+src/scene/actor/behavior/SceneActorTarget_RunUnusedUpdateHook.c	SceneActorTarget_RunUnusedUpdateHook	natural	natural	0	-
+src/scene/actor/behavior/SceneActorBehavior_UpdateColliders.c	SceneActorBehavior_UpdateColliders	contrived	contrived	30	goto chain, mask blocks and materialized flag predicates: plain forms share the disable tails differently; accessor forms only move the masks into arguments
+src/scene/actor/control/SceneActorControl_RequestDeparture.c	SceneActorControl_RequestDeparture	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_RequestJitter.c	SceneActorControl_RequestJitter	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_InitCollider.c	SceneActorControl_InitCollider	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_AllocateSlot.c	SceneActorControl_AllocateSlot	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_ClearUnusedParameters.c	SceneActorControl_ClearUnusedParameters	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_NoOp.c	SceneActorControl_NoOp	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_NoOp.c	SceneActorControl_OnContact	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_IsEnabledForScene.c	SceneActorControl_IsEnabledForScene	minor	minor	0	MatchesScene predicate (materialized test)
+src/scene/actor/control/SceneActorControl_TickJitter.c	SceneActorControl_TickJitter	contrived	contrived	0	random-table union and sample blocks: the mask is loaded after the first seed read, only the explicit steps give that
+src/scene/actor/control/SceneActorControl_TryActivateNearby.c	SceneActorControl_TryActivateNearby	contrived	contrived	22	input aliases, SignedZ helper, packed delta pointer/zero-extension temporaries and the player location pointer
+src/scene/actor/control/SceneActorControl_TickActive.c	SceneActorControl_TickActive	contrived	contrived	0	flag pointer helpers and applyMask goto: plain &= loads the field first and splits the shared clear
+src/scene/actor/control/SceneActorControl_TickDeparture.c	SceneActorControl_TickDeparture	minor	minor	0	scoped flag clear (plain &= loads the field first)
+src/scene/actor/control/SceneActorControl_DecodeDirection.c	SceneActorControl_DecodeDirection	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_Initialize.c	SceneActorControl_Initialize	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_EnsureSingleton.c	SceneActorControl_EnsureSingleton	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_ResetSingleton.c	SceneActorControl_ResetSingleton	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_RequestAllDepartures.c	SceneActorControl_RequestAllDepartures	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_ReturnImmediately.c	SceneActorControl_ReturnImmediately	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_Destroy.c	SceneActorControl_Destroy	minor	natural	1	-
+src/scene/actor/control/SceneActorControl_Update.c	SceneActorControl_Update	minor	minor	0	byte-arithmetic slot address (indexing orders the add differently)
+src/scene/actor/control/SceneActorControl_CreateFromPosition.c	SceneActorControl_CreateFromPosition	minor	minor	0	found/p pair and sprite alias of the slot
+src/scene/actor/control/SceneActorControl_CreateFromScript.c	SceneActorControl_CreateFromScript	minor	minor	0	sprite alias of the slot
+src/scene/actor/control/SceneActorControl_UpdateDirectionalAnimation.c	SceneActorControl_UpdateDirectionalAnimation	contrived	minor	1	keeps the take-flag helper and direction local shared with UpdateFacingAnimation
+src/scene/actor/control/SceneActorControl_ResetDirectionalAnimation.c	SceneActorControl_ResetDirectionalAnimation	contrived	natural	1	-
+src/scene/actor/control/SceneActorControl_UpdateTimedResponseAnimation.c	SceneActorControl_UpdateTimedResponseAnimation	contrived	minor	4	HalfwordFlags_Set stays: plain |= loads the field before the mask
+src/scene/actor/control/SceneActorControl_UpdateTimedFacing.c	SceneActorControl_UpdateTimedFacing	contrived	minor	20	collider &= 0xFFFB through a pointer: plain &= loads the field before the mask; now/start locals fix the load order
+src/scene/actor/control/SceneActorControl_ApplyContactPowerFloor.c	SceneActorControl_ApplyContactPowerFloor	contrived	minor	11	parked 0x800 mask and flag-pointer block: plain tests and &= load the field before the mask
+src/scene/actor/control/SceneActorControl_ConvergeSavedMotion.c	SceneActorControl_ConvergeSavedMotion	contrived	contrived	28	flag |=/&= sites and the at-rest predicate: plain forms load the field before the mask or lose the materialized 0/1; axis pointers are reused for the write-back
+src/scene/actor/control/SceneActorControl_CompleteScriptedResponse.c	SceneActorControl_CompleteScriptedResponse	contrived	contrived	0	parked masks and collider pointer blocks: plain |= and & tests load the field before the mask
+src/scene/actor/control/SceneActorControl_BeginSavedHeadingPhase.c	SceneActorControl_BeginSavedHeadingPhase	minor	minor	0	take-state-entry accessor then plain stores
+src/scene/actor/control/SceneActorControl_UpdatePersistentPhase.c	SceneActorControl_UpdatePersistentPhase	contrived	minor	2	contactQuery.opaque cast to a predicate: the field has no function type
+src/scene/actor/control/SceneActorControl_UpdateShadowReturnPhase.c	SceneActorControl_UpdateShadowReturnPhase	contrived	minor	3	status flag pointer block: plain &= loads the field before the mask
+src/scene/actor/control/SceneActorControl_SetDefaultPreset.c	SceneActorControl_SetDefaultPreset	contrived	natural	1	-
+src/scene/actor/control/SceneActorControl_RestoreMotion.c	SceneActorControl_RestoreMotion	contrived	minor	5	drawable kind branch casts to the two drawable layouts
+src/scene/actor/control/SceneActorControl_TickRandomMotion.c	SceneActorControl_TickRandomMotion	contrived	minor	18	ClearMotionVector CpuSet wrapper: ZeroFill8 uses a different stack slot pattern
+src/scene/actor/control/SceneActorControl_TickGroundBob.c	SceneActorControl_TickGroundBob	contrived	contrived	16	flag tests through a pointer and the ground-delta block: plain tests load the field before the mask and reorder the ground load
+src/scene/actor/control/SceneActorControl_ConsumeLiftFlag.c	SceneActorControl_ConsumeLiftFlag	contrived	contrived	7	materialized 0/1 flag predicate and widened flag stores: plain tests and |= lose the predicate and load the field first
+src/scene/actor/control/SceneActorControl_InitContactColliders.c	SceneActorControl_InitContactColliders	contrived	minor	2	contact callbacks passed as void *: their prototypes differ from the init parameters
+src/scene/actor/control/SceneActorControl_SetDefaultProfile.c	SceneActorControl_SetDefaultProfile	contrived	natural	2	-
+src/scene/actor/control/SceneActorControl_InitPositionCurveEndpoints.c	SceneActorControl_InitPositionCurveEndpoints	contrived	natural	1	-
+src/scene/actor/control/SceneActorControl_TickSway.c	SceneActorControl_TickSway	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_GetTravelProfile.c	SceneActorControl_GetTravelProfile	contrived	minor	12	TestFlags predicate with a parked mask: a plain test loses the materialized 0/1
+src/scene/actor/control/SceneActorControl_AdvancePositionCurve.c	SceneActorControl_AdvancePositionCurve	contrived	natural	2	-
+src/scene/actor/control/SceneActorControl_ResetCollisionPhase.c	SceneActorControl_ResetCollisionPhase	contrived	contrived	7	flag pointer and mask blocks: plain |= and &= load the field before the mask
+src/scene/actor/control/SceneActorControl_GetDirectionalVariant.c	SceneActorControl_GetDirectionalVariant	minor	natural	1	-
+src/scene/actor/control/SceneActorControl_StartPositionCurve.c	SceneActorControl_StartPositionCurve	contrived	contrived	0	parked zero/one locals, temporary stack struct and CpuSet wrapper: plain state stores and ZeroFill8 change register choice and the stack layout
+src/scene/actor/control/SceneActorControl_ClearCollisionLatch.c	SceneActorControl_ClearCollisionLatch	contrived	contrived	0	mask blocks: plain &= loads the field before the mask
+src/scene/actor/control/SceneActorControl_ReflectTerrainProbe.c	SceneActorControl_ReflectTerrainProbe	contrived	contrived	0	pointer temporaries for the probe sum and negations: plain member forms change the address register choice
+src/scene/actor/control/SceneActorControl_RestartPositionCurve.c	SceneActorControl_RestartPositionCurve	minor	minor	0	flag accessor calls: plain |= and &= load the field before the mask
+src/scene/actor/control/SceneActorControl_TryActivateProximityResponse.c	SceneActorControl_TryActivateProximityResponse	contrived	minor	14	goto tail for the shared return and parked masks: nested ifs move the failure block, plain &=/|= load the field first
+src/scene/actor/control/SceneActorControl_SetCollisionResponse.c	SceneActorControl_SetCollisionResponse	contrived	contrived	4	parked masks, zero locals and phase field pointers: plain stores and SceneActorTerrain_EnterState change register choice
+src/scene/actor/control/SceneActorControl_TickHiddenResponse.c	SceneActorControl_TickHiddenResponse	contrived	contrived	0	motion-state view of the actor and parked masks: plain flag tests lose the materialized predicate
+src/scene/actor/control/SceneActorControl_ApplyRecoveryContact.c	SceneActorControl_ApplyRecoveryContact	contrived	contrived	40	contact union reused for the health addend, actor copy and flag helpers: separate locals or plain flag operators change register choice
+src/scene/actor/control/SceneActorControl_UpdateFacingAnimation.c	SceneActorControl_UpdateFacingAnimation	minor	minor	0	take-flag helper and restart assigned the false flag
+src/scene/actor/control/SceneActorControl_UpdatePersistentAnimation.c	SceneActorControl_UpdatePersistentAnimation	natural	natural	0	-
+src/scene/actor/control/SceneActorControl_UpdateShadowReturn.c	SceneActorControl_UpdateShadowReturn	natural	natural	0	-
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_WanderAroundPlayer	contrived	minor	5	StoredCurve view of the context block and the speed copy: the position is addressed through the 0x3F0 block
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_UpdateStoredMotion	contrived	minor	6	flag helper calls and the StoredCurve view: plain flags3D4 operators change the load order
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_TickVisibility	contrived	minor	4	materialized flag predicate and clear helper: plain tests lose the 0/1 value
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_RequestVisibility	contrived	contrived	12	masked flag blocks with saved pointers: plain tests and stores load the field before the mask
+src/scene/actor/control/scene_actor_stored_motion.c	Bat_Destroy	contrived	contrived	6	parked flag mask and body pointer: plain tests load the field before the mask and drop the saved pointer
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_ReturnSuccess	natural	natural	0	-
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_SetApproachCallbacks	natural	natural	0	-
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_StartStoredCurve	minor	minor	0	parked-seed-increment
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_UpdateWanderTarget	minor	minor	0	speed-local-for-argument-order
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_ConsumePendingEntry	natural	natural	0	-
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_SetStoredMotionCallbacks	natural	natural	0	-
+src/scene/actor/control/scene_actor_stored_motion.c	Bat_OnUpdate	minor	minor	0	void-casts-to-callee-prototypes
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_BindPrimaryPlayer	minor	minor	0	player-view-cast-to-reach-target
+src/scene/actor/motion_track.c	OrbitMotion_BeginDistanceWave	contrived	minor	6	target pointer to the base vector: direct member access reloads the address
+src/scene/actor/motion_track.c	OrbitMotion_BeginVerticalDistanceWave	contrived	minor	6	target pointer to the base vector: direct member access reloads the address
+src/scene/actor/motion_track.c	OrbitMotion_BeginCrossedSines	minor	natural	1	-
+src/scene/actor/motion_track.c	MotionTrack_Update	contrived	minor	8	savedTarget/savedStep copies in the arrival test: direct member reads change register choice
+src/scene/actor/motion_track.c	MotionTrack_Initialize	natural	natural	0	-
+src/scene/actor/motion_track.c	OrbitMotion_BeginArc	minor	minor	0	target-pointer-and-center-coordinate-locals-fix-load-order
+src/scene/actor/motion_track.c	PositionMotion_InitParameterizedApproach	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_FindAvailable	contrived	minor	1	cast from the byte-pointer registry to the actor type
+src/scene/actor/scene_actors.c	SceneActors_SetHealthLimits	contrived	minor	3	gGameState->unk61C pointer block: a direct store reorders the pointer load
+src/scene/actor/scene_actors.c	SceneActors_StartDirectionalAnimation	contrived	natural	6	-
+src/scene/actor/scene_actors.c	SceneActors_StartEightDirectionAnimation	contrived	natural	4	-
+src/scene/actor/scene_actors.c	SceneActors_UpdateAnimation	minor	natural	1	-
+src/scene/actor/scene_actors.c	SceneActors_SpawnAmbientParticle	contrived	minor	5	z coordinate through a u16 pointer: a direct member read changes one instruction
+src/scene/actor/scene_actors.c	SceneActors_Register	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_Unregister	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_GetBySlot	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_ApplyDamage	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_Initialize	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_Destroy	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_SetHealth	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_SetDamageCallback	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_SetShake	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_StartAnimation	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_StartUnmirroredAnimation	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_UpdateTargetMetrics	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_RunStateCallback	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_SetEventScripts	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_RunFirstEventScript	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_RunSecondEventScript	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_CopyAvailablePosition	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_GetAvailablePosition	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_ConfigureEffect	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_ScriptSetEffects	natural	natural	0	-
+src/scene/actor/scene_actors.c	SceneActors_UpdateEffects	minor	minor	0	flag helper calls with literal masks: plain |= and &= reorder the load
+src/scene/actor/placement/sub_08136A9C.c	sub_08136A9C	minor	minor	0	flag helper calls: plain |= and &= load the field before the mask
+src/scene/actor/placement/SceneActorRegistry_RegisterCategoryReceiver.c	SceneActorRegistry_RegisterCategoryReceiver	minor	minor	0	pause predicate and flag setter: plain tests lose the materialized 0/1 and reorder the load
+src/scene/actor/placement/SceneActorRoute_AdvanceActorPoint.c	SceneActorRoute_AdvanceActorPoint	contrived	minor	3	status flag mask block: plain &= loads the field before the mask
+src/scene/actor/placement/SceneActorMovement_UpdateHeight.c	SceneActorMovement_UpdateHeight	contrived	minor	5	parked 0x4000 mask: a plain test loads the field first
+src/scene/actor/placement/SceneActorCollision_InitBody.c	SceneActorCollision_InitBody	contrived	natural	2	-
+src/scene/actor/placement/SceneActorCollision_InitBodyWithFlags.c	SceneActorCollision_InitBodyWithFlags	contrived	natural	2	-
+src/scene/actor/placement/SceneActorCollision_InitAttack.c	SceneActorCollision_InitAttack	contrived	minor	3	flags local before Collider_Init: the literal argument reorders the constant load
+src/scene/actor/placement/SceneActorCollision_InitExternalBody.c	SceneActorCollision_InitExternalBody	natural	natural	0	-
+src/scene/actor/placement/SceneActorCollision_InitExternalAttack.c	SceneActorCollision_InitExternalAttack	minor	minor	0	flags local before Collider_Init: the literal argument reorders the constant load
+src/scene/actor/placement/SceneActorCollision_InitExternalAttackWithField34.c	SceneActorCollision_InitExternalAttackWithField34	minor	minor	0	flags local before Collider_Init: the literal argument reorders the constant load
+src/scene/actor/placement/SceneActorMovement_UpdateAirborne.c	SceneActorMovement_UpdateAirborne	contrived	contrived	20	goto into the shared cell setup and flag pointer blocks: structured if/else moves the airborne branch layout
+src/scene/actor/placement/SceneActorMovement_UpdateAnimationAndTerrain.c	SceneActorMovement_UpdateAnimationAndTerrain	contrived	contrived	18	enabled-bit local, flag marker helpers and cell pointer: plain stores and |= load the field before the mask and reload the terrain cell
+src/scene/actor/placement/SceneActorMovement_ProjectProbe.c	SceneActorMovement_ProjectProbe	contrived	natural	4	-
+src/scene/actor/placement/SceneActorMovement_UpdateStatus.c	SceneActorMovement_UpdateStatus	minor	minor	2	status helper calls: plain flag operators load the field before the mask
+src/scene/actor/placement/SceneActorMovement_RequestAvailableAction.c	SceneActorMovement_RequestAvailableAction	contrived	minor	2	result local: early returns drop the shared exit
+src/scene/actor/placement/SceneActorTerrain_GetNeighborCell.c	SceneActorTerrain_GetNeighborCell	minor	minor	5	current-cell pointer blocks: direct reads reorder the width call
+src/scene/actor/placement/SceneActorTerrain_ReadScriptParameters.c	SceneActorTerrain_ReadScriptParameters	contrived	natural	3	-
+src/scene/actor/placement/SceneActorRegistry_SetObjectContext.c	SceneActorRegistry_SetObjectContext	natural	natural	0	-
+src/scene/actor/placement/SceneActorTerrain_CheckHeightTransition.c	SceneActorTerrain_CheckHeightTransition	contrived	minor	8	mask local in the cell height helper: attributes & 15 reorders the shift
+src/scene/actor/placement/SceneActorTerrain_IsFacingPosition.c	SceneActorTerrain_IsFacingPosition	contrived	contrived	5	failed/success gotos: early returns merge the two exits differently
+src/scene/actor/placement/SceneActorTerrain_ClearCollisionTimers.c	SceneActorTerrain_ClearCollisionTimers	minor	minor	0	collider pointer: direct member store changes one instruction
+src/scene/actor/placement/SceneActorTerrain_DisableCollision.c	SceneActorTerrain_DisableCollision	contrived	contrived	0	parked masks: plain |= and flag tests load the field before the mask
+src/scene/actor/placement/SceneActorTerrain_ResumeDrawable.c	SceneActorTerrain_ResumeDrawable	minor	minor	0	shared mask local for both flag clears: literal masks reload the constant
+src/scene/actor/placement/SceneActorPlacement_ResetActorState.c	SceneActorPlacement_ResetActorState	contrived	contrived	0	parked masks and motion-flag pointer: plain operators load the field before the mask
+src/scene/actor/placement/SceneActorPlacement_ResetToPathPoint.c	SceneActorPlacement_ResetToPathPoint	contrived	minor	4	flag mask helper and flags pointer: plain &= ~4 loads the field before the mask
+src/scene/actor/placement/SceneActorPlacement_ConsumeCallbackFlag.c	SceneActorPlacement_ConsumeCallbackFlag	minor	natural	2	-
+src/scene/actor/placement/SceneActorPlacement_ConsumeShakeFlags.c	SceneActorPlacement_ConsumeShakeFlags	contrived	contrived	8	random index block and coordinate local: plain index updates and += reload the coordinate
+src/scene/actor/placement/SceneActorPlacement_PlayVariantEventSound.c	SceneActorPlacement_PlayVariantEventSound	minor	minor	0	unsigned long long flag test: a plain & 4 drops the widened test
+src/scene/actor/placement/SceneActorPlacement_PlayCategoryEventSound.c	SceneActorPlacement_PlayCategoryEventSound	minor	minor	0	parked mask and flag pointer: a plain test loads the field before the mask
+src/scene/actor/placement/SceneActorEffects_AdvanceSteps.c	SceneActorEffects_AdvanceSteps	contrived	minor	2	countdown do-while: a for loop counting up compiles differently
+src/scene/actor/placement/SceneActorTerrain_RequestRetreatRoute.c	SceneActorTerrain_RequestRetreatRoute	minor	minor	0	untyped parameter copy: a typed ChaseActor parameter changes register allocation
+src/scene/actor/placement/SceneActorEffects_EmitRandomOffsets.c	SceneActorEffects_EmitRandomOffsets	minor	minor	0	random table view union: direct indexing loads the table address differently
+src/scene/actor/placement/SceneActorPlacement_EmitTimedParticles.c	SceneActorPlacement_EmitTimedParticles	contrived	contrived	0	byte-assembled table address and raw emission view: a plain table pointer is constant folded
+src/scene/actor/placement/SceneActorPlacement_PlayCategoryResponseSound.c	SceneActorPlacement_PlayCategoryResponseSound	minor	minor	0	unsigned long long flag test and parked mask: plain tests drop the widened compare
+src/scene/actor/placement/SceneActorEffects_ReleaseResources.c	SceneActorEffects_ReleaseResources	contrived	contrived	4	parked flag masks, predicate and identity pointer: plain tests load the field before the mask and drop the saved pointers
+src/scene/actor/placement/SceneActorPlacement_ResetStateThree.c	SceneActorPlacement_ResetStateThree	contrived	minor	6	flag helper calls: plain &= loads the field before the mask
+src/scene/actor/placement/SceneActorEffects_InitAtActorPosition.c	SceneActorEffects_InitAtActorPosition	contrived	minor	1	effects view cast: the effect member lives in the effects view of the actor
+src/scene/actor/placement/SceneActorMovement_ResolveRoutePosition.c	SceneActorMovement_ResolveRoutePosition	contrived	contrived	18	owner copy for the motion clear and flag block, failed/done gotos: structured returns and direct &= change layout and load order
+src/scene/actor/placement/SceneActorScript_ApplyRouteStartCommand.c	SceneActorScript_ApplyRouteStartCommand	contrived	minor	2	argument locals fix the load order of the three command words
+src/scene/actor/placement/SceneActorPlacement_PlayResponseAndResetState.c	SceneActorPlacement_PlayResponseAndResetState	contrived	contrived	3	flag mask helpers and fallback goto into a case: plain &= and & tests reorder the load
+src/scene/actor/placement/SceneActorPlacement_ResumeResetControl.c	SceneActorPlacement_ResumeResetControl	minor	minor	3	parked bit mask and collider helper: plain & and &= load the field before the mask
+src/scene/actor/placement/SceneActorPlacement_ShowActor.c	SceneActorPlacement_ShowActor	contrived	contrived	4	masked-zero local and flags pointer: a combined flag test loses the single load
+src/scene/actor/placement/SceneActorPlacement_HideActor.c	SceneActorPlacement_HideActor	minor	minor	0	flags local and collider helper: plain &|= reload the field
+src/scene/actor/placement/SceneActorScript_ApplyTargetResetCommand.c	SceneActorScript_ApplyTargetResetCommand	natural	natural	0	-
+src/scene/actor/placement/SceneActorControl_RestoreInactiveDefaults.c	SceneActorControl_RestoreInactiveDefaults	contrived	contrived	0	masked-zero local reused as the stored value: a combined flag test reloads the flags
+src/scene/actor/reaction/SceneActorContacts_CanSelectNode.c	SceneActorContacts_CanSelectNode	contrived	natural	3	-
+src/scene/actor/reaction/SceneActorContacts_FindNodeByKind.c	SceneActorContacts_FindNodeByKind	contrived	natural	6	-
+src/scene/actor/reaction/SceneActorContacts_ContainsActiveNode.c	SceneActorContacts_ContainsActiveNode	contrived	natural	2	-
+src/scene/actor/reaction/SceneActorContacts_FindObjectById.c	SceneActorContacts_FindObjectById	contrived	natural	2	-
+src/scene/actor/reaction/SceneActorContacts_ResetList.c	SceneActorContacts_ResetList	natural	natural	0	-
+src/scene/actor/reaction/SceneActorContacts_RegisterNode.c	SceneActorContacts_RegisterNode	natural	natural	0	-
+src/scene/actor/reaction/SceneActorContacts_RemoveNode.c	SceneActorContacts_RemoveNode	natural	natural	0	-
+src/scene/actor/reaction/SceneActorContacts_ReleaseInvalidOwners.c	SceneActorContacts_ReleaseInvalidOwners	contrived	contrived	17	partial: hoisted mask locals and the state pointer out-param stay; plain literals are not hoisted out of the loop by loop.c and the ROM keeps all of them in saved registers
+src/scene/actor/reaction/SceneActorContacts_ReleaseNode.c	SceneActorContacts_ReleaseNode	natural	natural	1	-
+src/scene/actor/reaction/SceneActorContacts_SetDistanceGate.c	SceneActorContacts_SetDistanceGate	contrived	minor	30	the zero arm stores the zero call result
+src/scene/actor/reaction/SceneActorContacts_TestPlayerCondition.c	SceneActorContacts_TestPlayerCondition	contrived	contrived	16	partial: the result variable with gotos and the player copy stay; structured returns merge the result=1 paths the ROM keeps apart
+src/scene/actor/reaction/SceneActorContacts_SelectForActor.c	SceneActorContacts_SelectForActor	contrived	contrived	14	partial: parked clear masks, the owner copy and selectionStatus stay; if (best) drops the -1 sentinel register and plain &= loads the field before the mask
+src/scene/actor/reaction/SceneActorContacts_TickCooldowns.c	SceneActorContacts_TickCooldowns	minor	natural	1	-
+src/scene/actor/reaction/SceneActorContacts_Update.c	SceneActorContacts_Update	natural	natural	0	-
+src/scene/actor/reaction/SceneActorContacts_Reset.c	SceneActorContacts_Reset	natural	natural	0	-
+src/scene/actor/reaction/SceneActorContacts_Destroy.c	SceneActorContacts_Destroy	natural	natural	0	-
+src/scene/actor/reaction/SceneActorContacts_SetOwner.c	SceneActorContacts_SetOwner	minor	minor	0	returns the void reset call's leftover r0; the shared header declares both void, so struct fields need a header signature change
+src/scene/actor/reaction/SceneActorContacts_Create.c	SceneActorContacts_Create	minor	minor	0	size and callbacks use local prototypes that conflict with the header's signatures
+src/scene/actor/reaction/SceneActorContacts_EvaluateCandidate.c	SceneActorContacts_EvaluateCandidate	contrived	contrived	17	partial: base/self copy, delta/own pointers, PlayerMask, PlayerSlot, SquareDistance and the plain/gate gotos stay; replacing them moves registers or the shared threshold block
+src/scene/actor/reaction/Memory_ClearWordPair.c	Memory_ClearWordPair	natural	natural	0	-
+src/scene/actor/reaction/SceneActorReaction_HandleColliderContact.c	SceneActorReaction_HandleColliderContact	contrived	contrived	14	partial: Test, ReadReactionFlags, IsPrimary, SetContactResult and the mask blocks stay; each plain operator form changes load/mask order or register choice
+src/scene/actor/reaction/SceneActorTarget_TryStimulusRoute.c	SceneActorTarget_TryStimulusRoute	contrived	contrived	15	partial: parked masks, actor/object pair, started flag gotos stay; plain operators load the field before the mask
+src/scene/actor/reaction/SceneActorTarget_ResetContactResponse.c	SceneActorTarget_ResetContactResponse	contrived	contrived	22	partial: defeat counters now use the named array; parked mask locals in the control setup stay (plain operators reorder loads) and counter 0x530 has no field
+src/scene/actor/reaction/SceneActorTarget_ResolvePendingObject.c	SceneActorTarget_ResolvePendingObject	contrived	contrived	12	partial: parked masks for the gate/reaction/tracking flags and the owner copy stay; plain operators load the field before the mask
+src/scene/actor/reaction/SceneActorTarget_UpdateTrackedContact.c	SceneActorTarget_UpdateTrackedContact	contrived	contrived	11	partial: work-pointer round trips, flag accessor calls and zero-as-NULL stay; each plain form moves registers
+src/scene/actor/reaction/SceneActorTarget_ApplyResetCommand.c	SceneActorTarget_ApplyResetCommand	contrived	contrived	6	partial: parked masks and bit locals stay; plain operators reorder the load and mask
+src/scene/actor/reaction/SceneActorControl_DispatchControl.c	SceneActorControl_DispatchControl	contrived	natural	3	-
+src/scene/actor/reaction/SceneActorControl_OnIdle.c	SceneActorControl_OnIdle	contrived	natural	1	-
+src/scene/actor/reaction/SceneActorControl_UpdateContactRelease.c	SceneActorControl_UpdateContactRelease	contrived	minor	8	drawable offsets and the SetActorFlags helper stay (plain |= loads the field first)
+src/scene/actor/reaction/SceneActorReaction_RestoreAfterDelay.c	SceneActorReaction_RestoreAfterDelay	natural	natural	0	-
+src/scene/actor/reaction/SceneActorReaction_RestoreAndClearRestart.c	SceneActorReaction_RestoreAndClearRestart	natural	natural	0	-
+src/scene/actor/reaction/SceneActorReaction_RestoreAlternateAfterDelay.c	SceneActorReaction_RestoreAlternateAfterDelay	natural	natural	0	-
+src/scene/actor/reaction/SceneActorReaction_UpdateAnimationGate.c	SceneActorReaction_UpdateAnimationGate	minor	minor	0	mask-first locals stay: plain |= and &= load the field first and the two stores cross-jump
+src/scene/actor/reaction/SceneActorReaction_PlayAnimationBUntilComplete.c	SceneActorReaction_PlayAnimationBUntilComplete	contrived	natural	2	-
+src/scene/actor/reaction/SceneActorReaction_TurnBackToRoute.c	SceneActorReaction_TurnBackToRoute	contrived	minor	9	the 0x10 mask local and the delayed-response callback/one locals stay (store order)
+src/scene/actor/reaction/SceneActorReaction_BeginFadedState.c	SceneActorReaction_BeginFadedState	contrived	contrived	7	partial: mask locals, drawable casts and the state-entry block stay; plain forms move the 3 and 0 registers
+src/scene/actor/reaction/SceneActorReaction_BeginReactionSound.c	SceneActorReaction_BeginReactionSound	contrived	contrived	22	partial: the empty while and zero-derived mask stay; without them the zero is loaded before the field address
+src/scene/actor/reaction/SceneActorReaction_SetMotionMode.c	SceneActorReaction_SetMotionMode	contrived	contrived	13	partial: parked masks, word-flag accessors and the blocked check stay; plain operators change load/mask order
+src/scene/actor/reaction/SceneActorReaction_UpdateContactRouteRecovery.c	SceneActorReaction_UpdateContactRouteRecovery	contrived	contrived	9	partial: flag helpers and accessors stay; plain operators load the field before the mask
+src/scene/actor/reaction/SceneActorReaction_BeginDefeatBurst.c	SceneActorReaction_BeginDefeatBurst	contrived	contrived	18	partial: the samples/category union, Flag selector helper and drawable casts stay; removing them moves registers across the particle calls
+src/scene/actor/reaction/SceneActorReaction_ResumeAfterAnimation.c	SceneActorReaction_ResumeAfterAnimation	contrived	contrived	3	partial: motion/behavior mask locals stay; plain operators load the field first
+src/scene/actor/reaction/SceneActorReaction_RestoreAfterTurns.c	SceneActorReaction_RestoreAfterTurns	contrived	contrived	9	partial: random loop locals, entry/table pointer reuse and the final mask stay (register allocation)
+src/scene/actor/reaction/SceneActorReaction_SinkAndRemove.c	SceneActorReaction_SinkAndRemove	contrived	contrived	12	partial: mask-first locals and IsControlled stay; plain operators load the field first
+src/scene/actor/reaction/SceneActorReaction_BeginHiddenDefeat.c	SceneActorReaction_BeginHiddenDefeat	contrived	contrived	5	partial: Flag selector helper, IsPrimary, show flag and duplicate sound cases stay; direct forms change code
+src/scene/actor/reaction/SceneActorReaction_PlayStaggerBurst.c	SceneActorReaction_PlayStaggerBurst	contrived	contrived	0	state store reuse, mask locals and drawable casts stay; plain forms change the random mask register
+src/scene/actor/reaction/SceneActorReaction_SettleDisplacement.c	SceneActorReaction_SettleDisplacement	contrived	contrived	7	partial: accessor helpers and the stopped-motion predicate stay; plain forms change load order and registers
+src/scene/actor/reaction/SceneActorReaction_TryResumeRoute.c	SceneActorReaction_TryResumeRoute	contrived	natural	12	-
+src/scene/actor/reaction/SceneActorReaction_ApplyAreaDamage.c	SceneActorReaction_ApplyAreaDamage	contrived	contrived	6	partial: mask-first locals and halfword flag wrappers stay; plain operators load the field first
+src/scene/actor/reaction/SceneActorReaction_ApplyStaggerDamage.c	SceneActorReaction_ApplyStaggerDamage	contrived	contrived	6	partial: mask-first locals and halfword flag wrappers stay; plain operators load the field first
+src/scene/actor/reaction/SceneActorReaction_ApplyCategoryDamage.c	SceneActorReaction_ApplyCategoryDamage	contrived	contrived	6	partial: mask-first locals and halfword flag wrappers stay; plain operators load the field first
+src/scene/actor/reaction/SceneActorReaction_EndHitCheckDefeat.c	SceneActorReaction_EndHitCheckDefeat	contrived	contrived	6	partial: mask-first locals and halfword flag wrappers stay; plain operators load the field first
+src/scene/actor/reaction/SceneActorBehavior_DispatchFlaggedCategory.c	SceneActorBehavior_DispatchFlaggedCategory	natural	natural	0	-
+src/scene/actor/reaction/SceneActorPlacement_BeginDestinationJump.c	SceneActorPlacement_BeginDestinationJump	natural	natural	0	-
+src/scene/actor/reaction/SceneActorReaction_ApplyLinkedAreaDamage.c	SceneActorReaction_ApplyLinkedAreaDamage	contrived	contrived	6	partial: link/plain gain branches keep duplicate stores and mask locals stay
+src/scene/actor/reaction/SceneActorReaction_RecordDefeat.c	SceneActorReaction_RecordDefeat	contrived	contrived	12	partial: counter macros over raw offsets (fields unnamed in the shared header), goto flow and cached pointers stay
+src/scene/actor/reaction/SceneActorReaction_DefeatRecordStats.c	SceneActorReaction_DefeatRecordStats	contrived	contrived	12	partial: counter macros over raw offsets (fields unnamed in the shared header), goto flow and cached pointers stay
+src/scene/actor/reaction/SceneActorReaction_ApplyEscalatingHit.c	SceneActorReaction_ApplyEscalatingHit	contrived	contrived	13	partial: pointer temporaries, mask blocks and the 0x244 slot arithmetic stay; direct operators reorder loads
+src/scene/actor/reaction/SceneActorReaction_ResetFlaggedState.c	SceneActorReaction_ResetFlaggedState	minor	minor	0	mask-first locals and flag helpers stay; plain operators load the field before the mask
+src/scene/actor/reaction/SceneActorReaction_TryBeginControl29.c	SceneActorReaction_TryBeginControl29	minor	minor	0	mask-first locals and flag helpers stay; plain operators load the field before the mask
+src/scene/actor/reaction/SceneActor_ClearReactionFlags.c	SceneActor_ClearReactionFlags	minor	minor	0	the clearing helper stays; &= reorders the load and mask
+src/scene/actor/reaction/SceneActorReaction_ResolveDamage.c	SceneActorReaction_ResolveDamage	contrived	contrived	7	partial: health owner, decision union, mask blocks and captured flag pointers stay; each plain form changes allocation or spill rotation
+src/scene/actor/reaction/SceneActorReaction_ResolvePlacementDamage.c	SceneActorReaction_ResolvePlacementDamage	contrived	contrived	6	partial: captured pointer owners, goto fail and mask blocks stay; plain forms reorder loads
+src/scene/actor/reaction/SceneActorReaction_UpdateTimedBurst.c	SceneActorReaction_UpdateTimedBurst	contrived	contrived	0	flag helpers, accessor calls and mask blocks stay; every plain operator form changes load order or registers
+src/scene/actor/registry/SceneActorRegistry_SendBroadcast.c	SceneActorRegistry_SendBroadcast	contrived	natural	6	-
+src/scene/actor/registry/SceneActorRegistry_SendToCategory.c	SceneActorRegistry_SendToCategory	contrived	natural	6	-
+src/scene/actor/registry/SceneActorRegistry_SendToCategoryPaletteOffset.c	SceneActorRegistry_SendToCategoryPaletteOffset	contrived	minor	6	continue-with-advance-for-offset-mismatch
+src/scene/actor/registry/SceneActorRegistry_SendToActorId.c	SceneActorRegistry_SendToActorId	contrived	natural	6	-
+src/scene/actor/registry/SceneActorRecord_Clear.c	SceneActorRecord_Clear	natural	natural	0	-
+src/scene/actor/registry/SceneActorRecord_FindEmpty.c	SceneActorRecord_FindEmpty	natural	natural	0	-
+src/scene/actor/registry/SceneActorRecord_FindPair.c	SceneActorRecord_FindPair	natural	natural	0	-
+src/scene/actor/registry/SceneActorRecord_CanRecordPair.c	SceneActorRecord_CanRecordPair	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_UnlinkActor.c	SceneActorRegistry_UnlinkActor	minor	natural	1	-
+src/scene/actor/registry/SceneActorRecord_Tick.c	SceneActorRecord_Tick	minor	minor	0	enabled flag helper stays: the plain test loads the field after the mask
+src/scene/actor/registry/SceneActorRegistry_LinkActor.c	SceneActorRegistry_LinkActor	minor	minor	0	flag helper and mask block stay: plain tests load the field after the mask
+src/scene/actor/registry/SceneActorRecord_RecordPair.c	SceneActorRecord_RecordPair	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_InitializeList.c	SceneActorRegistry_InitializeList	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_DispatchMessages.c	SceneActorRegistry_DispatchMessages	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_MarkCategoryOne.c	SceneActorRegistry_MarkCategoryOne	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_NoOp.c	SceneActorRegistry_NoOp	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_AdvanceCursor.c	SceneActorRegistry_AdvanceCursor	minor	minor	0	raw byte-offset tracking flag set stays: typed |= changes the or operand order
+src/scene/actor/registry/SceneActorRegistry_CountAvailable.c	SceneActorRegistry_CountAvailable	contrived	contrived	0	mask arguments parked in locals stay: literal tests are not hoisted into saved registers
+src/scene/actor/registry/SceneActorRegistry_ScheduleAvailableActors.c	SceneActorRegistry_ScheduleAvailableActors	contrived	contrived	0	parked constants and block assignments stay: they fix the hoisted registers
+src/scene/actor/registry/SceneActorRegistry_EnsureActorSubsystems.c	SceneActorRegistry_EnsureActorSubsystems	minor	minor	0	flag set blocks and HasFlag stay: plain |= loads the field before the mask
+src/scene/actor/registry/SceneActorRegistry_SetMovementMode.c	SceneActorRegistry_SetMovementMode	contrived	contrived	0	mask blocks and saved flag pointer stay: plain operators load the field first
+src/scene/actor/registry/SceneActorRegistry_CountLiving.c	SceneActorRegistry_CountLiving	contrived	natural	11	-
+src/scene/actor/registry/SceneActorRegistry_CountLivingByCategory.c	SceneActorRegistry_CountLivingByCategory	contrived	natural	1	-
+src/scene/actor/registry/SceneActorRegistry_FindLiving.c	SceneActorRegistry_FindLiving	contrived	natural	1	-
+src/scene/actor/registry/SceneActorRegistry_CountLivingByCategoryAndField.c	SceneActorRegistry_CountLivingByCategoryAndField	contrived	contrived	7	offset arithmetic and mask local stay: plain field reads hoist the mask and reload the offset
+src/scene/actor/registry/SceneActorRegistry_RestoreScriptActorFieldAA.c	SceneActorRegistry_RestoreScriptActorFieldAA	minor	minor	0	restart value local and flag helper stay: plain forms differ by one or two instructions
+src/scene/actor/registry/SceneActorRegistry_RequestScriptState.c	SceneActorRegistry_RequestScriptState	contrived	contrived	0	offsetof flag blocks stay: plain |= in either order and through a pointer loads the field first
+src/scene/actor/registry/SceneActorRegistry_ResetCategoryControl.c	SceneActorRegistry_ResetCategoryControl	contrived	natural	4	-
+src/scene/actor/registry/SceneActorRegistry_DefeatActorsFromScript.c	SceneActorRegistry_DefeatActorsFromScript	contrived	contrived	35	parked zero/one/control constants, flag blocks and install block stay: literals and shared helpers change hoisted registers
+src/scene/actor/registry/SceneActorRegistry_ResetEligibleCategoryState.c	SceneActorRegistry_ResetEligibleCategoryState	contrived	contrived	18	goto availability helper and excluded/reject mask locals stay: plain predicate and literals change hoisted registers
+src/scene/actor/registry/sub_08070910.c	sub_08070910	contrived	contrived	12	goto availability helper, parked control constants and private reset helpers stay: shared helpers and plain |= change register order
+src/scene/actor/registry/SceneActorRegistry_SetScriptActorMovementMode.c	SceneActorRegistry_SetScriptActorMovementMode	minor	minor	2	u8 predicate stays: testing the field directly drops the byte normalization
+src/scene/actor/registry/SceneActorRegistry_SetMovementModesFromScript.c	SceneActorRegistry_SetMovementModesFromScript	contrived	contrived	0	goto availability helper stays: goto-free and shared forms change the saved-flags registers (7 tries)
+src/scene/actor/registry/SceneActorRegistry_FindAvailableAfterId.c	SceneActorRegistry_FindAvailableAfterId	contrived	natural	1	-
+src/scene/actor/registry/SceneActorRegistry_FindAvailableFilteredAfterId.c	SceneActorRegistry_FindAvailableFilteredAfterId	minor	minor	4	mask local stays: a literal is not hoisted out of the loop
+src/scene/actor/registry/SceneActorRegistry_FindNearestCategoryActor.c	SceneActorRegistry_FindNearestCategoryActor	contrived	minor	16	mask parameters, delta pointer and position pointer stay: they fix the hoisted and address registers
+src/scene/actor/registry/SceneActorRegistry_TestNearestPlayerBounds.c	SceneActorRegistry_TestNearestPlayerBounds	minor	minor	3	parked status mask and local vector helpers stay: plain test loads the field first
+src/scene/actor/registry/SceneActorRegistry_TestCategoryFlags.c	SceneActorRegistry_TestCategoryFlags	contrived	contrived	8	success/failure gotos and mask locals stay: structured loops place the return block elsewhere
+src/scene/actor/registry/SceneActorRegistry_GetFirstActor.c	SceneActorRegistry_GetFirstActor	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_FindById.c	SceneActorRegistry_FindById	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_TestScriptActorPresent.c	SceneActorRegistry_TestScriptActorPresent	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_TestScriptActorLiving.c	SceneActorRegistry_TestScriptActorLiving	minor	minor	0	result local stays: a comparison return compiles differently
+src/scene/actor/registry/SceneActorRegistry_UpdateActors.c	SceneActorRegistry_UpdateActors	contrived	contrived	25	private accessors, do-while game load, flag-field union, parked masks and goto loop stay: each plain form changes load order or register choice
+src/scene/actor/registry/SceneActorRegistry_ResetRoute.c	SceneActorRegistry_ResetRoute	contrived	contrived	7	inline-plus-wrapper, parked masks, palette pointers and priority local stay: removing them changes registers (shape-2 diff without the wrapper)
+src/scene/actor/registry/SceneActorRegistry_ResetRouteAndColliders.c	SceneActorRegistry_ResetRouteAndColliders	contrived	contrived	7	inline-plus-wrapper, parked masks, palette pointers and priority local stay: removing them changes registers (shape-2 diff without the wrapper)
+src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c	SceneActorRegistry_RestoreActorDefaults	contrived	contrived	9	flag pointer, response index and 2 locals, null-object predicate stay: literal or plain forms load in a different order
+src/scene/actor/registry/SceneActorRegistry_CreateManager.c	SceneActorRegistry_CreateManager	minor	minor	4	truncated copies stay: casting at the call or u16 parameters differ
+src/scene/actor/registry/SceneActorRegistry_DestroyActors.c	SceneActorRegistry_DestroyActors	minor	minor	0	context/destroy locals stay: reading the callback at the call differs by one instruction
+src/scene/actor/registry/SceneActorRegistry_AdvanceInactiveActors.c	SceneActorRegistry_AdvanceInactiveActors	minor	minor	0	parked 1 mask and pause predicate stay: literal test is not hoisted
+src/scene/actor/registry/SceneActorRegistry_TickManager.c	SceneActorRegistry_TickManager	minor	minor	0	parked manager mask stays: plain &= loads the field first
+src/scene/actor/registry/SceneActorRegistry_UpdateBackgroundFlag.c	SceneActorRegistry_UpdateBackgroundFlag	minor	minor	0	mask and pointer locals stay: plain |= loads the field first
+src/scene/actor/registry/SceneActorRegistry_DestroyManager.c	SceneActorRegistry_DestroyManager	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_InitializeManager.c	SceneActorRegistry_InitializeManager	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_ResetManager.c	SceneActorRegistry_ResetManager	natural	natural	0	-
+src/scene/actor/registry/scene_actor_terrain_reactions.c	SceneActorRegistry_ApplyTerrainReactions	minor	minor	0	repeated advance-and-continue stays: a for loop shares the advance block
+src/scene/actor/registry/scene_actor_terrain_reactions.c	SceneActorRegistry_GetManager	natural	natural	0	-
+src/scene/actor/registry/scene_actor_terrain_reactions.c	SceneActorScript_DispatchKindPayload	natural	natural	0	-
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_GetEntryAddress	contrived	natural	1	-
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_FreeAll	natural	natural	0	-
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_FindDefaultIndex	minor	minor	0	do-while with a copied head stays: a for loop moves the null return
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_Find	minor	minor	0	guarded do-while stays: a for loop differs by three instructions
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_Add	natural	natural	0	-
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_FindOrAdd	natural	natural	0	-
+src/scene/actor/route_sprite_actor/RouteSpriteActor_RunEventScript.c	RouteSpriteActor_RunEventScript	natural	natural	0	-
+src/scene/actor/route_sprite_actor/RouteSpriteActor_TickInactive.c	RouteSpriteActor_TickInactive	natural	natural	0	-
+src/scene/actor/route_sprite_actor/RouteSpriteActor_FinishAnimation.c	RouteSpriteActor_FinishAnimation	contrived	natural	3	-
+src/scene/actor/route_sprite_actor/RouteSpriteActor_TickHopToRandomPoint.c	RouteSpriteActor_TickHopToRandomPoint	minor	minor	11	position pointer block and table assignment stay: plain per-field adds reload the fields
+src/scene/actor/route_sprite_actor/RouteSpriteActor_TickWandering.c	RouteSpriteActor_TickWandering	contrived	minor	12	second actor pointer, sequence pointer and u16 timer view stay: they fix the saved registers and the unsigned countdown
+src/scene/actor/route_sprite_actor/RouteSpriteActor_PlanWanderPath.c	RouteSpriteActor_PlanWanderPath	contrived	minor	8	source-delta helper and curve helper stay: inlining the player position read changes one instruction
+src/scene/actor/route_sprite_actor/RouteSpriteActor_TickPausing.c	RouteSpriteActor_TickPausing	minor	minor	4	sprite and sequence pointers stay: passing the fields changes saved registers
+src/scene/actor/route_sprite_actor/RouteSpriteActor_TickEmitting.c	RouteSpriteActor_TickEmitting	contrived	minor	7	sprite/sequence pointers and jitter helper stay: direct forms change registers and truncation
+src/scene/actor/route_sprite_actor/RouteSpritePool_AllocateSlot.c	RouteSpritePool_AllocateSlot	natural	natural	0	-
+src/scene/actor/route_sprite_actor/RouteSpritePool_TryAllocateSlot.c	RouteSpritePool_TryAllocateSlot	minor	natural	1	-
+src/scene/actor/route_sprite_actor/RouteSpriteActor_Create.c	RouteSpriteActor_Create	contrived	natural	2	-
+src/scene/actor/route_sprite_actor/RouteSpritePool_Tick.c	RouteSpritePool_Tick	minor	minor	8	pause mask helper and slot pointer stay: literal test and field indexing differ by one instruction or more
+src/scene/actor/route_sprite_actor/RouteSpritePool_Destroy.c	RouteSpritePool_Destroy	minor	minor	0	parked zero for the singleton store stays: a literal NULL differs
+src/scene/actor/route_sprite_actor/RouteSpritePool_RequestFinishAll.c	RouteSpritePool_RequestFinishAll	contrived	natural	4	-
+src/scene/actor/route_sprite_actor/RouteSpritePool_Initialize.c	RouteSpritePool_Initialize	natural	natural	0	-
+src/scene/actor/route_sprite_actor/RouteSpritePool_Create.c	RouteSpritePool_Create	natural	natural	0	-
+src/scene/actor/route_sprite_actor/RouteSpritePool_ResetSingleton.c	RouteSpritePool_ResetSingleton	natural	natural	0	-
+src/scene/actor/route_sprite_actor/RouteSpritePool_IsFull.c	RouteSpritePool_IsFull	natural	natural	0	-
+src/scene/actor/steering_actor/sub_0806CCC8.c	sub_0806CCC8	contrived	natural	5	-
+src/scene/actor/steering_actor/sub_0806C3A0.c	sub_0806C3A0	minor	minor	0	private truncate and add helpers stay; whole function otherwise reads plainly
+src/scene/actor/steering_actor/SceneSteeringActor_RequestDeparture.c	SceneSteeringActor_RequestDeparture	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_InitializeCollider.c	SceneSteeringActor_InitializeCollider	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_RefreshCollider.c	SceneSteeringActor_RefreshCollider	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_Allocate.c	SceneSteeringActor_Allocate	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_TurnTowardTarget.c	SceneSteeringActor_TurnTowardTarget	contrived	natural	1	-
+src/scene/actor/steering_actor/SceneSteeringActor_EmitRandomParticle.c	SceneSteeringActor_EmitRandomParticle	contrived	contrived	0	shared random and radial-vector helpers do not reproduce the dead sample-origin constant and byte load (2 tries)
+src/scene/actor/steering_actor/SceneSteeringActor_NoOp.c	SceneSteeringActor_NoOp	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_Appear.c	SceneSteeringActor_Appear	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_AppearIdle.c	SceneSteeringActor_AppearIdle	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_DestroySlot.c	SceneSteeringActor_DestroySlot	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_BobInPlace.c	SceneSteeringActor_BobInPlace	minor	minor	4	velocity and position pointer block stays: field accesses change registers
+src/scene/actor/steering_actor/SceneSteeringActor_RequestRemovalAll.c	SceneSteeringActor_RequestRemovalAll	contrived	natural	2	-
+src/scene/actor/steering_actor/SceneSteeringActor_UpdatePool.c	SceneSteeringActor_UpdatePool	contrived	natural	2	-
+src/scene/actor/steering_actor/SceneSteeringActor_DestroyPool.c	SceneSteeringActor_DestroyPool	contrived	natural	2	-
+src/scene/actor/steering_actor/SceneSteeringActor_CreateTravelActor.c	SceneSteeringActor_CreateTravelActor	minor	minor	0	second pointer to the slot stays: writing priority and flags through slot changes registers
+src/scene/actor/steering_actor/SceneSteeringActor_CreateBobbingActor.c	SceneSteeringActor_CreateBobbingActor	minor	minor	0	second pointer to the slot stays: writing priority and flags through slot changes registers
+src/scene/actor/steering_actor/SceneSteeringActor_CreateFixedTravelActor.c	SceneSteeringActor_CreateFixedTravelActor	contrived	natural	3	-
+src/scene/actor/steering_actor/SceneSteeringActor_InitializePool.c	SceneSteeringActor_InitializePool	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_EnsurePool.c	SceneSteeringActor_EnsurePool	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_ResetPool.c	SceneSteeringActor_ResetPool	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_FinishSettledAll.c	SceneSteeringActor_FinishSettledAll	natural	natural	0	-
+src/scene/areas/AreaEffect_ResetSingleton.c	AreaEffect_ResetSingleton	natural	natural	0	-
+src/scene/areas/AreaEffect_IsPositionCovered.c	AreaEffect_IsPositionCovered	contrived	minor	8	goto to the early return stays: structured loops place the return block elsewhere
+src/scene/areas/AreaEffect_HasEnabledTerrainValue.c	AreaEffect_HasEnabledTerrainValue	contrived	minor	3	goto to the early return stays: structured loops place the return block elsewhere
+src/scene/areas/AreaEffect_ScaleResourceGain.c	AreaEffect_ScaleResourceGain	minor	natural	1	-
+src/scene/areas/AreaEffect_FindContainingEntry.c	AreaEffect_FindContainingEntry	contrived	minor	8	goto to the early return stays: structured loops place the return block elsewhere
+src/scene/areas/AreaEffect_SetBounds.c	AreaEffect_SetBounds	natural	natural	0	-
+src/scene/areas/AreaEffect_SetModeFromScript.c	AreaEffect_SetModeFromScript	minor	natural	1	-
+src/scene/areas/AreaEffect_InitializeEntry.c	AreaEffect_InitializeEntry	minor	minor	3	local sprite view and graphics pointer stay: the field access forms the address in a different order
+src/scene/areas/AreaEffect_AddRectangleFromScript.c	AreaEffect_AddRectangleFromScript	contrived	natural	2	-
+src/scene/areas/AreaEffect_ScaleGainAtPosition.c	AreaEffect_ScaleGainAtPosition	contrived	minor	10	success/failure gotos stay: structured forms place the return blocks differently
+src/scene/areas/AreaEffect_TestPlayerCoverage.c	AreaEffect_TestPlayerCoverage	contrived	minor	8	success/failure gotos and the pending boolean block stay: structured forms differ
+src/scene/areas/AreaEffect_AddSpriteFromScript.c	AreaEffect_AddSpriteFromScript	minor	natural	1	cell index and ground height helpers stay
+src/scene/areas/AreaEffect_EnableEntryFromScript.c	AreaEffect_EnableEntryFromScript	contrived	natural	2	
+src/scene/areas/AreaEffect_DisableEntryFromScript.c	AreaEffect_DisableEntryFromScript	contrived	natural	2	
+src/scene/areas/AreaEffect_AccumulatePlayerResource.c	AreaEffect_AccumulatePlayerResource	contrived	minor	36	shared Flags_MaskedWord keeps the mask loaded before the flag word; action read before the player copy
+src/scene/areas/AreaEffect_UpdateResourceFromPlayerFlags.c	AreaEffect_UpdateResourceFromPlayerFlags	contrived	minor	5	parked mask: a plain test loads the flags before the constant
+src/scene/areas/AreaEffect_ShowEnabledSprites.c	AreaEffect_ShowEnabledSprites	minor	minor	0	parked mask: a plain test loads the flags before the constant
+src/scene/areas/AreaEffect_HideSprites.c	AreaEffect_HideSprites	minor	minor	3	plain mask test loads the flags before the constant
+src/scene/areas/AreaEffect_UpdateGraphicsId.c	AreaEffect_UpdateGraphicsId	contrived	natural	1	
+src/scene/areas/AreaEffect_UpdateActionParticles.c	AreaEffect_UpdateActionParticles	contrived	minor	8	parked mask: a plain test loads the flags before the constant; active flag stays
+src/scene/areas/AreaEffect_TestParticleMode.c	AreaEffect_TestParticleMode	minor	natural	1	
+src/scene/areas/AreaEffect_Tick.c	AreaEffect_Tick	minor	minor	5	pending flag stays: a direct comparison materializes zero before the load
+src/scene/areas/AreaEffect_Destroy.c	AreaEffect_Destroy	minor	natural	1	
+src/scene/areas/AreaEffect_GetInitialParticleMode.c	AreaEffect_GetInitialParticleMode	minor	natural	2	
+src/scene/areas/AreaEffect_Create.c	AreaEffect_Create	natural	natural	0	
+src/scene/areas/AreaEffect_Initialize.c	AreaEffect_Initialize	minor	natural	1	
+src/scene/areas/AreaEffect_ScaleLinkResourceGain.c	AreaEffect_ScaleLinkResourceGain	minor	minor	2	inline link value read stays: writing it in place changes the zero path
+src/scene/areas/AreaEffect_ScaleLinkGainAtPosition.c	AreaEffect_ScaleLinkGainAtPosition	contrived	minor	5	goto success and failure exits keep the return block order
+src/scene/areas/AreaEffect_IsLinkPlayerCovered.c	AreaEffect_IsLinkPlayerCovered	contrived	minor	5	goto success and failure exits keep the return block order
+src/scene/areas/AreaEffect_UpdateLinkPlayerResources.c	AreaEffect_UpdateLinkPlayerResources	minor	minor	1	parked mask and mode and link value helpers stay
+src/scene/areas/AreaEffect_KeepLinkVisibility.c	AreaEffect_KeepLinkVisibility	natural	natural	0	
+src/scene/areas/AreaEffect_UpdateLinkVisibility.c	AreaEffect_UpdateLinkVisibility	minor	natural	1	
+src/scene/areas/AreaEffect_TickLink.c	AreaEffect_TickLink	contrived	natural	1	
+src/scene/areas/AreaEffect_DestroyLink.c	AreaEffect_DestroyLink	minor	natural	1	
+src/scene/areas/AreaEffect_InitializeLink.c	AreaEffect_InitializeLink	minor	natural	1	
+src/scene/areas/AreaEffect_CreateLink.c	AreaEffect_CreateLink	natural	natural	0	
+src/scene/areas/AreaEffect_CreateOnce.c	AreaEffect_CreateOnce	minor	natural	1	
+src/scene/camera/sub_08225F40.c	sub_08225F40	contrived	natural	1	
+src/scene/camera/sub_082260D8.c	sub_082260D8	contrived	minor	1	projection helpers and repeated global camera casts stay
+src/scene/camera/sub_0822624C.c	sub_0822624C	natural	natural	0	
+src/scene/camera/sub_08226380.c	sub_08226380	minor	natural	1	
+src/scene/camera/sub_082263DC.c	sub_082263DC	natural	natural	0	
+src/scene/camera/sub_08226454.c	sub_08226454	natural	natural	0	
+src/scene/camera/sub_082264B0.c	sub_082264B0	natural	natural	0	
+src/scene/camera/sub_08226528.c	sub_08226528	minor	natural	1	
+src/scene/camera/sub_082265D8.c	sub_082265D8	natural	natural	0	
+src/scene/camera/sub_08226748.c	sub_08226748	minor	natural	2	
+src/scene/camera/sub_082267D0.c	sub_082267D0	minor	natural	2	
+src/scene/camera/sub_08226CF8.c	sub_08226CF8	minor	minor	0	local index and table pointer stay: a direct player lookup reorders the table load or reloads the index
+src/scene/camera/Camera_ReturnZero.c	Camera_ReturnZero	natural	natural	0	
+src/scene/camera/Camera_ClearInstance.c	Camera_ClearInstance	contrived	natural	1	
+src/scene/camera/Camera_ClampCenteredPosition.c	Camera_ClampCenteredPosition	minor	natural	1	
+src/scene/camera/Camera_ClampDiagonalPosition.c	Camera_ClampDiagonalPosition	natural	natural	0	
+src/scene/camera/Camera_ApplyPositionBounds.c	Camera_ApplyPositionBounds	natural	natural	0	
+src/scene/camera/Camera_ResetOffset.c	Camera_ResetOffset	contrived	natural	1	
+src/scene/camera/Camera_SetPosition.c	Camera_SetPosition	minor	minor	0	second read of the active camera after the bounds call and the projection helpers stay
+src/scene/camera/Camera_SetOffset.c	Camera_SetOffset	contrived	natural	1	
+src/scene/camera/Camera_RequestShake.c	Camera_RequestShake	contrived	natural	1	
+src/scene/camera/Camera_ClearTargetOffset.c	Camera_ClearTargetOffset	contrived	natural	1	
+src/scene/camera/Camera_SetTargetOffset.c	Camera_SetTargetOffset	contrived	minor	1	word-aligned vector copy over the three offset fields needs a cast
+src/scene/camera/Camera_SetIsometricOffset.c	Camera_SetIsometricOffset	contrived	contrived	0	packed word store of the grid pair: plain s16 or bitfield members store halfwords or mask differently
+src/scene/camera/Camera_Reset.c	Camera_Reset	natural	natural	0	
+src/scene/camera/Camera_SnapTo.c	Camera_SnapTo	minor	minor	0	inline projection block and repeated active camera casts stay
+src/scene/camera/Camera_SnapToWithoutCompletion.c	Camera_SnapToWithoutCompletion	natural	natural	0	
+src/scene/camera/Camera_PanTo.c	Camera_PanTo	contrived	natural	1	
+src/scene/camera/Camera_TrackActor.c	Camera_TrackActor	contrived	minor	1	repeated active camera casts reload the global; offset copy needs a vector cast
+src/scene/camera/Camera_PanToActor.c	Camera_PanToActor	contrived	minor	1	repeated active camera casts reload the global; offset copy needs a vector cast
+src/scene/camera/Camera_ReturnToDefault.c	Camera_ReturnToDefault	natural	natural	0	
+src/scene/camera/Camera_FollowPlayer.c	Camera_FollowPlayer	natural	natural	0	
+src/scene/camera/Camera_FollowPlayerWithoutCompletion.c	Camera_FollowPlayerWithoutCompletion	natural	natural	0	
+src/scene/camera/Camera_SetSway.c	Camera_SetSway	contrived	minor	1	repeated active camera casts reload the global
+src/scene/camera/Camera_ReadMoveRate.c	Camera_ReadMoveRate	minor	natural	1	
+src/scene/camera/Camera_ResetFromScript.c	Camera_ResetFromScript	natural	natural	0	
+src/scene/camera/Camera_SnapToFromScript.c	Camera_SnapToFromScript	minor	natural	1	
+src/scene/camera/Camera_PanToFromScript.c	Camera_PanToFromScript	minor	natural	1	
+src/scene/camera/Camera_ReturnToDefaultFromScript.c	Camera_ReturnToDefaultFromScript	natural	natural	0	
+src/scene/camera/Camera_FollowPlayerFromScript.c	Camera_FollowPlayerFromScript	natural	natural	0	
+src/scene/camera/Camera_SetFollowFromScript.c	Camera_SetFollowFromScript	natural	natural	0	
+src/scene/camera/Camera_SetMessageCompletionMode.c	Camera_SetMessageCompletionMode	natural	natural	0	
+src/scene/camera/Camera_ConsumePendingMessage.c	Camera_ConsumePendingMessage	natural	natural	0	
+src/scene/camera/Camera_DispatchCommands.c	Camera_DispatchCommands	minor	minor	0	guarded do loop stays: for and while loops duplicate the count load differently
+src/scene/camera/Camera_RunCompletionScript.c	Camera_RunCompletionScript	natural	natural	0	
+src/scene/camera/Camera_NotifyMoveComplete.c	Camera_NotifyMoveComplete	minor	natural	1	
+src/scene/camera/Camera_ClearSwayCounter.c	Camera_ClearSwayCounter	contrived	natural	1	
+src/scene/camera/Camera_SetCenteredBounds.c	Camera_SetCenteredBounds	natural	natural	0	
+src/scene/camera/Camera_SetCenteredBoundsFromScript.c	Camera_SetCenteredBoundsFromScript	minor	natural	1	
+src/scene/camera/Camera_SetBounds.c	Camera_SetBounds	natural	natural	0	
+src/scene/camera/Camera_SetBoundsFromScript.c	Camera_SetBoundsFromScript	minor	natural	1	
+src/scene/camera/Camera_SetScreenOffsetFromScript.c	Camera_SetScreenOffsetFromScript	natural	natural	0	
+src/scene/camera/Camera_UpdatePositionMode.c	Camera_UpdatePositionMode	minor	minor	0	render state pointer stays: direct camera fields reload the base address
+src/scene/camera/Camera_UpdateShake.c	Camera_UpdateShake	contrived	minor	1	unnamed controller fields stay
+src/scene/camera/Camera_Update.c	Camera_Update	contrived	minor	1	private scale helper stays
+src/scene/camera/Camera_Destroy.c	Camera_Destroy	natural	natural	0	
+src/scene/camera/Camera_Initialize.c	Camera_Initialize	minor	minor	0	game state pointer and projection helpers stay
+src/scene/camera/Camera_Create.c	Camera_Create	natural	natural	0	
+src/scene/camera/CameraTracking_UpdatePosition.c	CameraTracking_UpdatePosition	minor	minor	1	borrowed shift and flag helpers stay
+src/scene/camera/Camera_CalculateDistanceScale.c	Camera_CalculateDistanceScale	contrived	natural	1	
+src/scene/camera/CameraFollow_ConvertDistanceScale.c	CameraFollow_ConvertDistanceScale	natural	natural	0	
+src/scene/camera/CameraFollow_Initialize.c	CameraFollow_Initialize	contrived	natural	2	
+src/scene/camera/CameraTracking_Update.c	CameraTracking_Update	minor	minor	2	plain mask test loads the flags before the constant
+src/scene/camera/Engine_ClearControlFlags.c	Engine_ClearControlFlags	natural	natural	0	
+src/scene/camera/PlayerName_GetBuffer.c	PlayerName_GetBuffer	contrived	natural	1	
+src/scene/camera/PlayerName_SetFromScript.c	PlayerName_SetFromScript	contrived	natural	1	
+src/scene/collision/spatial_index.c	Collider_ScheduleUpdates	minor	minor	14	empty do-while around the delay computation stays: without it delay and quota swap registers
+src/scene/collision/spatial_index.c	SpatialIndex_SetPosition	contrived	minor	3	one reinsert predicate helper stays: writing the condition in place changes the branch layout
+src/scene/collision/spatial_index.c	Collider_SetFixedPositionWithYOffset	minor	natural	2	
+src/scene/collision/spatial_index.c	Collider_OnContactDefault	natural	natural	0	
+src/scene/collision/spatial_index.c	Collider_SetContactCallback	natural	natural	0	
+src/scene/collision/spatial_index.c	Collider_SetExtents	natural	natural	0	
+src/scene/collision/spatial_index.c	Collider_SetOffset	natural	natural	0	
+src/scene/collision/spatial_index.c	Collider_SetCategory	natural	natural	0	
+src/scene/collision/spatial_index.c	Collider_SetContactParameter	natural	natural	0	
+src/scene/collision/spatial_index.c	SpatialIndex_InitEntry	natural	natural	0	
+src/scene/collision/spatial_index.c	SpatialIndex_InsertEntry	natural	natural	0	
+src/scene/collision/spatial_index.c	SpatialIndex_RemoveEntry	minor	minor	0	gotos into the shared count decrement and free tail stay: merged conditionals re-test the flags differently
+src/scene/collision/collision_manager.c	Bounds_TestOverlap	minor	minor	0	goto to the shared separated exit stays: early returns lay the return block out differently
+src/scene/collision/collision_manager.c	Collision_DispatchOverlaps	minor	minor	0	continue with an explicit advance stays: for loop and nested if move the advance block
+src/scene/collision/collision_manager.c	Collision_ProcessGroups	natural	natural	0	
+src/scene/collision/collision_manager.c	CategoryLists_Destroy	minor	natural	1	
+src/scene/collision/collision_manager.c	Collider_InitManagerBuckets	minor	natural	1	
+src/scene/collision/collision_manager.c	Collider_InitManager	natural	natural	0	
+src/scene/collision/collision_manager.c	Collider_CreateManager	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_SetFlags	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_ClearFlags	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_OnObjectComplete	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_QueueActiveObjects	minor	natural	1	
+src/scene/collision/collision_manager.c	ScriptObjectPool_OnManagerDestroy	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_InitManager	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_CreateManager	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_FindFreeObject	contrived	natural	3	
+src/scene/collision/collision_manager.c	ScriptObjectPool_CreateFromScript	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_ResetManager	natural	natural	0	
+src/scene/collision/collision_manager.c	GameState_SetResultIndex	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_SetResultTimer	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_SetPickupRewardCount	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_SetBikeRecoveryCount	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_GetResultIndex	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_GetResultTimer	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_GetPickupRewardCount	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_GetBikeRecoveryCount	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_AddPickupRewardCount	contrived	natural	1	
+src/scene/collision/collision_manager.c	GameState_AddBikeRecoveryCount	contrived	natural	1	
+src/scene/collision/collision_manager.c	GameState_ResetActionCounts	natural	natural	0	
+src/scene/collision/collider.c	Collider_Register	minor	minor	0	repeated global manager casts stay
+src/scene/collision/collider.c	Collider_InsertPriorityList	minor	minor	1	repeated global manager casts stay
+src/scene/collision/collider.c	Collider_Refresh	contrived	natural	1	
+src/scene/collision/collider.c	Collider_Remove	natural	natural	0	
+src/scene/collision/collider.c	Collider_Init	contrived	natural	1	
+src/scene/collision/collider.c	Collider_SetPosition	contrived	natural	1	
+src/scene/collision/collider.c	Collider_SetSegment	contrived	natural	1	
+src/scene/collision/collider.c	Collider_SetAttackPowerAndForce	contrived	natural	1	
+src/scene/collision/collider.c	Collider_SetAttackProperties	natural	natural	0	
+src/scene/collision/collider.c	Collider_SetContactMode	contrived	natural	1	
+src/scene/collision/collider.c	Collider_SetBodyProperties	natural	natural	0	
+src/scene/collision/collider.c	Collider_SetCallback	contrived	natural	1	
+src/scene/collision/collider.c	Collider_CalculateFacingSeparation	contrived	natural	1	
+src/scene/collision/collider.c	PositionQueue_FlushPending	minor	minor	2	reset block stays in both branches: merging them changes the block layout
+src/scene/collision/collider.c	Collider_OnManagerDestroy	natural	natural	0	
+src/scene/collision/collider.c	Collider_ResetManagerLists	natural	natural	0	
+src/scene/collision/collider.c	Collider_EnsureManager	natural	natural	0	
+src/scene/collision/collider.c	Collider_GetManager	natural	natural	0	
+src/scene/collision/collider.c	Collider_BuildSegmentBounds	contrived	minor	1	signed half and absolute value helpers stay
+src/scene/collision/collider.c	Collider_TestSegmentXAxis	natural	natural	0	
+src/scene/collision/collider.c	Collider_TestSegmentYAxis	natural	natural	0	
+src/scene/collision/collider.c	Collider_TestSegmentZAxis	natural	natural	0	
+src/scene/collision/collider.c	Collider_TestSegmentBounds	natural	natural	0	
+src/scene/collision/collider.c	Collider_TestSegmentCollision	contrived	minor	2	segment bounds helper with a rewritten pointer and per-axis overlap helpers stay
+src/scene/collision/collider.c	PositionList_UpdateTranslatedCoordinates	contrived	minor	3	next-saving list walks stay: for loops reload the links differently
+src/scene/collision/collider.c	Collision_ProcessPairs	minor	minor	0	function pointer local for the overlap test and parked flag masks stay: direct calls and literals change register allocation
+src/scene/collision/collider.c	Collision_CalculateDamageResponse	minor	minor	1	identical damage branches and the nearby and scale helpers stay
+src/scene/collision/collider.c	Collision_CalculateElementalResponse	minor	minor	2	parked reaction mask: a plain test loads the flags before the constant
+src/scene/collision/body/sub_08225994.c	sub_08225994	natural	natural	0	
+src/scene/collision/body/sub_08225C08.c	sub_08225C08	contrived	contrived	0	heap-relative return arithmetic stays: the documented expression is what the compiler leaves unfolded
+src/scene/collision/body/SceneActorRegistry_ClearObjectContext.c	SceneActorRegistry_ClearObjectContext	contrived	natural	1	
+src/scene/collision/body/SceneBody_AppendToRegistry.c	SceneBody_AppendToRegistry	contrived	natural	2	
+src/scene/collision/body/SceneBody_FindById.c	SceneBody_FindById	contrived	natural	1	
+src/scene/collision/body/SceneBody_FindByPointer.c	SceneBody_FindByPointer	contrived	natural	1	
+src/scene/collision/body/SceneBody_Unregister.c	SceneBody_Unregister	minor	natural	1	
+src/scene/collision/body/SceneBody_GetById.c	SceneBody_GetById	natural	natural	0	
+src/scene/collision/body/SceneBody_ReadPositionFromScript.c	SceneBody_ReadPositionFromScript	minor	natural	1	
+src/scene/collision/body/SceneBody_UpdateRegistryTask.c	SceneBody_UpdateRegistryTask	natural	natural	0	
+src/scene/collision/body/SceneBody_DestroyRegistryTask.c	SceneBody_DestroyRegistryTask	natural	natural	0	
+src/scene/collision/body/SceneBody_InitRegistry.c	SceneBody_InitRegistry	natural	natural	0	
+src/scene/collision/body/SceneBody_CreateRegistryTask.c	SceneBody_CreateRegistryTask	natural	natural	0	
+src/scene/collision/body/SceneBody_GetRegistry.c	SceneBody_GetRegistry	natural	natural	0	
+src/scene/collision/body/SceneBody_Init.c	SceneBody_Init	natural	natural	0	
+src/scene/collision/body/SceneBody_SetMovementProbe.c	SceneBody_SetMovementProbe	natural	natural	0	
+src/scene/collision/body/SceneBody_ClearMovementProbe.c	SceneBody_ClearMovementProbe	contrived	natural	1	
+src/scene/collision/body/SceneBody_SetPositionTarget.c	SceneBody_SetPositionTarget	contrived	natural	1	
+src/scene/collision/body/SceneBody_SetSprite.c	SceneBody_SetSprite	natural	natural	0	
+src/scene/collision/body/SceneBody_SetKeyframeDisplay.c	SceneBody_SetKeyframeDisplay	contrived	natural	1	
+src/scene/collision/body/SceneBody_SetPositionOffset.c	SceneBody_SetPositionOffset	minor	minor	0	parked flag: a plain set loads the flags before the constant
+src/scene/collision/body/SceneBody_StartRoute.c	SceneBody_StartRoute	contrived	natural	1	
+src/scene/collision/body/Obj_StepPosition.c	Obj_StepPosition	contrived	minor	1	word copies of the position into the sprite and keyframe display stay: those layouts have no position field here
+src/scene/collision/body/Terrain_LoadHP.c	Terrain_LoadHP	natural	natural	0	
+src/scene/collision/body/Terrain_LoadFromScript.c	Terrain_LoadFromScript	natural	natural	0	
+src/scene/collision/body/Terrain_SetRenderModeFromScript.c	Terrain_SetRenderModeFromScript	minor	natural	1	
+src/scene/collision/stimulus/SceneStimulus_TestSquareOverlap.c	SceneStimulus_TestSquareOverlap	minor	natural	1	
+src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	contrived	minor	2	goto success and failure exits keep the return block order
+src/scene/collision/stimulus/sub_0822B640.c	sub_0822B640	minor	natural	1	
+src/scene/collision/stimulus/SceneStimulus_GetTaggedPosition.c	SceneStimulus_GetTaggedPosition	contrived	natural	2	
+src/scene/collision/stimulus/sub_0822B6C8.c	sub_0822B6C8	minor	natural	4	
+src/scene/collision/stimulus/sub_0822B760.c	sub_0822B760	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_AddUntagged.c	SceneStimulus_AddUntagged	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_AddTagged.c	SceneStimulus_AddTagged	natural	natural	0	
+src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	contrived	minor	2	goto success and failure exits keep the return block order
+src/scene/collision/stimulus/SceneStimulus_FindOverlap.c	SceneStimulus_FindOverlap	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_FindOverlapFromIndex.c	SceneStimulus_FindOverlapFromIndex	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_UpdateTask.c	SceneStimulus_UpdateTask	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_DestroyTask.c	SceneStimulus_DestroyTask	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_InitFromScript.c	SceneStimulus_InitFromScript	contrived	natural	1	
+src/scene/collision/stimulus/SceneStimulus_CreateFromScript.c	SceneStimulus_CreateFromScript	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_AddFromScript.c	SceneStimulus_AddFromScript	minor	minor	0	zero local stays: literal zeros materialize separately for the two arguments
+src/scene/collision/stimulus/SceneStimulus_FindExclusionRegionSlot.c	SceneStimulus_FindExclusionRegionSlot	contrived	natural	1	
+src/scene/collision/stimulus/SceneStimulus_AddExclusionRegionsFromScript.c	SceneStimulus_AddExclusionRegionsFromScript	minor	natural	1	
+src/scene/collision/stimulus/SceneStimulus_RemoveExclusionRegionsFromScript.c	SceneStimulus_RemoveExclusionRegionsFromScript	minor	natural	1	
+src/scene/collision/stimulus/SceneStimulus_ClearExclusionRegions.c	SceneStimulus_ClearExclusionRegions	contrived	natural	1	
+src/scene/collision/stimulus/SceneStimulus_Reset.c	SceneStimulus_Reset	natural	natural	0	
+src/scene/lifecycle/sub_08224EFC.c	sub_08224EFC	natural	natural	0	
+src/scene/lifecycle/sub_08224F14.c	sub_08224F14	natural	natural	0	
+src/scene/lifecycle/sub_082250AC.c	sub_082250AC	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_ResetSubsystems.c	SceneLifecycle_ResetSubsystems	natural	natural	0	
+src/scene/lifecycle/WirelessPacketQueue_Pop.c	WirelessPacketQueue_Pop	contrived	natural	1	
+src/scene/lifecycle/SceneMessages_GetEventMessage.c	SceneMessages_GetEventMessage	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_InitFrameCounterPointer.c	SceneLifecycle_InitFrameCounterPointer	contrived	contrived	0	raw RAM addresses stay: no named symbols exist and naming them needs the shared symbol table
+src/scene/lifecycle/Script_ExecuteBlockWrapper.c	Script_ExecuteBlockWrapper	natural	natural	0	
+src/scene/lifecycle/Script_CallProcedureWrapper.c	Script_CallProcedureWrapper	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_IsTransitionBlocked.c	SceneLifecycle_IsTransitionBlocked	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_RequestRestart.c	SceneLifecycle_RequestRestart	minor	minor	0	raw RAM address stays: no named symbol exists
+src/scene/lifecycle/SceneLifecycle_EnablePlayTimeCounter.c	SceneLifecycle_EnablePlayTimeCounter	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_DisablePlayTimeCounter.c	SceneLifecycle_DisablePlayTimeCounter	natural	natural	0	
+src/scene/lifecycle/System_ShutdownAndSoftReset.c	System_ShutdownAndSoftReset	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_InitSceneState.c	SceneLifecycle_InitSceneState	minor	minor	0	parked flag: a plain or loads the shadow register before the constant
+src/scene/lifecycle/SceneLifecycle_ResumeScene.c	SceneLifecycle_ResumeScene	minor	minor	0	pointer temp and parked mask: a plain and loads the word before the constant
+src/scene/lifecycle/SceneLifecycle_PauseScene.c	SceneLifecycle_PauseScene	minor	minor	0	pointer temp and parked flag: a plain or loads the word before the constant
+src/scene/lifecycle/SceneLifecycle_OnTransitionCleanup.c	SceneLifecycle_OnTransitionCleanup	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_ReleaseSceneResources.c	SceneLifecycle_ReleaseSceneResources	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_ResetSceneRegistries.c	SceneLifecycle_ResetSceneRegistries	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_UpdateTask.c	SceneLifecycle_UpdateTask	contrived	contrived	7	procedure gotos and parked masks, pointers and flags stay: structured forms drop the reload and retest
+src/scene/lifecycle/SceneLifecycle_DestroyTask.c	SceneLifecycle_DestroyTask	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_InitManager.c	SceneLifecycle_InitManager	minor	minor	0	value local stays: a literal store materializes the constant after the pointer load
+src/scene/range_watch.c	SceneRangeWatch_CheckRange	natural	natural	0	
+src/scene/range_watch.c	SceneRangeWatch_Tick	minor	minor	0	separate call branches stay: one combined condition merges the calls
+src/scene/range_watch.c	SceneRangeWatch_Destroy	natural	natural	0	
+src/scene/range_watch.c	SceneRangeWatch_Initialize	contrived	natural	1	
+src/scene/range_watch.c	SceneRangeWatch_CreateFromScript	natural	natural	0	
+src/scene/room_queries/SceneActorQuery_FindInRectangle.c	SceneActorQuery_FindInRectangle	minor	minor	0	do loop and body pointer block stay: a for loop reorders the loop exit
+src/scene/room_queries/SceneActorQuery_FindPlayerInBounds.c	SceneActorQuery_FindPlayerInBounds	natural	natural	0	
+src/scene/room_queries/sub_0806F06C.c	sub_0806F06C	contrived	contrived	0	goto back to the loop head stays: continue in a do or for loop moves the loop test
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_Update	contrived	minor	6	rowOffset and the private flag test stay: the plain forms reorder the loads
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_AddActor	minor	natural	1	
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_RemoveActor	natural	natural	0	
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueCommand	natural	natural	0	
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueAddActor	natural	natural	0	
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueRemoveActor	natural	natural	0	
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_Initialize	natural	natural	0	
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_DestroyDrawables	contrived	natural	5	
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_CreateFromScript	contrived	natural	2	
+src/scene/terrain/terrain_overlay.c	CentipedeOverlay_Create	minor	natural	1	
+src/scene/terrain/SceneObjects_ClearManager.c	SceneObjects_ClearManager	natural	natural	0	
+src/scene/terrain/TerrainModifiers_ResetState.c	TerrainModifiers_ResetState	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ClearGlobal	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_AddToList	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_RemoveFromList	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Create	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Destroy	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DestroyAll	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DestroyById	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Deactivate	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Change	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Update	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Destroy	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Init	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Create	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DestroyFromScript	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DeactivateFromScript	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ActivateFromScript	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_CreateFromScript	natural	natural	0	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Activate	minor	natural	3	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ChangeFromScript	minor	natural	2	
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_CreateFromScript	natural	natural	0	
+src/scene/terrain/terrain.c	Terrain_Init	minor	natural	1	
+src/scene/terrain/terrain.c	Terrain_ResetMap	minor	natural	1	
+src/scene/terrain/terrain.c	Terrain_SetNeighborOffsets	minor	natural	1	
+src/scene/terrain/terrain.c	Terrain_BuildRowOffsets	natural	natural	0	
+src/scene/terrain/terrain.c	Terrain_UpdateSize	natural	natural	0	
+src/scene/terrain/terrain.c	Terrain_LoadGridResource	natural	natural	0	
+src/scene/terrain/terrain.c	Terrain_SetGrid	natural	natural	0	
+src/scene/terrain/terrain.c	CellObject_Init	contrived	natural	2	
+src/scene/terrain/terrain.c	Terrain_GetCardinalDirectionToCell	minor	minor	2	i & 3 stays: the plain index changes the loop strength reduction
+src/scene/terrain/terrain.c	Terrain_GetHeightAt	contrived	natural	1	
+src/scene/terrain/terrain.c	Terrain_GetCellFlagsAt	contrived	natural	6	
+src/scene/terrain/terrain.c	Terrain_GetHeightDifference	minor	natural	2	
+src/scene/terrain/terrain.c	Terrain_AreCellsConnected	contrived	minor	8	success and blocked gotos and the previous row helper stay: structured exits reorder the return blocks
+src/scene/terrain/terrain.c	Terrain_AdjustBlockedMovement	contrived	minor	3	shared copy label and diff remap stay
+src/scene/terrain/terrain.c	Terrain_SampleSurface	minor	minor	3	second lookup stays inline: cellHeightAt and Pos16_SnapToTerrain order the loads differently
+src/scene/terrain/terrain.c	Terrain_MovePoint	minor	natural	1	
+src/scene/terrain/terrain.c	Terrain_MoveFootprint	contrived	contrived	0	footprint macros hide the shared exit gotos: left as is
+src/scene/terrain/terrain.c	Terrain_StepTowardCellBoundary	minor	natural	1	
+src/scene/terrain/terrain.c	Terrain_IsSegmentBelowHeightLimit	minor	natural	1	
+src/scene/terrain/terrain.c	TerrainModifiers_InitCell	minor	natural	1	
+src/scene/terrain/terrain.c	TerrainModifiers_FindCellOverride	minor	natural	1	
+src/scene/terrain/terrain.c	TerrainModifiers_RegisterCell	minor	natural	1	
+src/scene/terrain/terrain.c	TerrainModifiers_UnregisterCell	natural	natural	0	
+src/scene/terrain/terrain.c	Terrain_HasHigherCorner	minor	minor	0	low accumulator stays: comparing the byte casts directly differs
+src/scene/terrain/terrain.c	Terrain_GetHigherNeighborMask	minor	minor	1	ContactPosition casts of the probes stay
+src/scene/terrain/nav_mesh.c	NavMesh_LoadResource	minor	minor	0	if and else stay: the direct assignment differs
+src/scene/terrain/nav_mesh.c	Terrain_SetNavMeshes	natural	natural	0	
+src/scene/terrain/nav_mesh.c	NavMesh_IsPointInsideRegion	minor	natural	1	
+src/scene/terrain/nav_mesh.c	PairTable_Lookup	natural	natural	0	
+src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	contrived	minor	3	GetMesh byte offset helper stays: plain indexing differs here
+src/scene/terrain/nav_mesh.c	NavMesh_FindRoute	contrived	minor	10	link gathering macros and the next slot helper stay: a plain increment differs
+src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	contrived	natural	2	
+src/scene/terrain/nav_mesh.c	NavMesh_ClearProbeFlags	natural	natural	0	
+src/scene/terrain/nav_mesh.c	NavMesh_ConsumeProbeEvent	contrived	natural	2	
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	contrived	minor	4	void parameters with typed locals stay for the callers; j = 6 exit stays: break differs
+src/scene/terrain/nav_mesh.c	NavMesh_StepTowardTarget	contrived	minor	3	void parameters with typed locals stay
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateProbe	natural	natural	0	
+src/scene/terrain/nav_mesh.c	Actor_MoveAlongAngle	minor	minor	0	offset pointer temporary stays: adding through the struct alone reorders the stack stores
+src/scene/terrain/nav_mesh.c	NavMesh_SteerCardinal	minor	natural	3	blocked flag macro stays
+src/scene/terrain/nav_mesh.c	NavMesh_SteerOctant	minor	natural	3	blocked flag macro stays
+src/scene/terrain/nav_mesh.c	Navigation_FindContainingRegion	contrived	natural	2	
+src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	contrived	natural	5	
+src/scene/terrain/edge_marker/TerrainEdgeMarker_SetModeFromScript.c	TerrainEdgeMarker_SetModeFromScript	natural	natural	0	
+src/scene/terrain/edge_marker/TerrainEdgeMarker_Add.c	TerrainEdgeMarker_Add	contrived	minor	3	ContactPosition cast and null grid check stay
+src/scene/terrain/edge_marker/TerrainEdgeMarker_AddFromScript.c	TerrainEdgeMarker_AddFromScript	natural	natural	0	
+src/scene/terrain/edge_marker/TerrainEdgeMarker_FindTerrainDirection.c	TerrainEdgeMarker_FindTerrainDirection	minor	minor	5	flag helper stays: the plain test differs; repeated four-side switch stays
+src/scene/terrain/edge_marker/TerrainEdgeMarker_AddRegionFromScript.c	TerrainEdgeMarker_AddRegionFromScript	contrived	natural	3	
+src/scene/terrain/edge_marker/TerrainEdgeMarker_UpdateVisibility.c	TerrainEdgeMarker_UpdateVisibility	minor	minor	3	else branch still assigns the zero visible flag: a literal reorders the load
+src/scene/terrain/edge_marker/TerrainEdgeMarker_DestroyManager.c	TerrainEdgeMarker_DestroyManager	contrived	natural	2	
+src/scene/terrain/edge_marker/TerrainEdgeMarker_InitManager.c	TerrainEdgeMarker_InitManager	natural	natural	0	
+src/scene/terrain/edge_marker/TerrainEdgeMarker_CreateManager.c	TerrainEdgeMarker_CreateManager	minor	natural	1	
+src/scene/terrain/grid/sub_0806EB70.c	sub_0806EB70	contrived	minor	4	shared result gotos stay: structured returns lose the cross jump
+src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c	SceneGrid_TryRandomNearbyPosition	contrived	natural	1	
+src/scene/terrain/grid/SceneGrid_ComputeCellDelta.c	SceneGrid_ComputeCellDelta	contrived	natural	2	
+src/scene/terrain/grid/SceneGrid_ResolveEndpoint.c	SceneGrid_ResolveEndpoint	natural	natural	0	
+src/scene/terrain/grid/SceneGrid_ScanRows.c	SceneGrid_ScanRows	minor	minor	0	noCell goto and row temporaries stay: direct returns and arithmetic reorder the blocks
+src/scene/terrain/grid/SceneGrid_ScanColumns.c	SceneGrid_ScanColumns	contrived	contrived	0	column step helpers and row temporaries stay: the plain arithmetic folds differently
+src/scene/terrain/grid/SceneGrid_ScanTerrainDirection.c	SceneGrid_ScanTerrainDirection	minor	minor	0	stop flag helper stays: the plain test differs
+src/scene/terrain/path/Trap_GetDispatchStarted.c	Trap_GetDispatchStarted	natural	natural	0	
+src/scene/terrain/path/Terrain_LoadBoxesResource.c	Terrain_LoadBoxesResource	contrived	natural	2	
+src/scene/terrain/path/Terrain_SetBoxes.c	Terrain_SetBoxes	contrived	natural	2	
+src/scene/terrain/path/sub_0821DE0C.c	sub_0821DE0C	contrived	natural	1	
+src/scene/terrain/path/Trap_UpdateProbeContacts.c	Trap_UpdateProbeContacts	contrived	minor	9	pressed bit trick helper stays: a plain comparison differs
+src/scene/terrain/path/Trap_DispatchEvent.c	Trap_DispatchEvent	minor	minor	0	command read between the loops stays: reading at the call differs
+src/scene/terrain/path/sub_0821E0D0.c	sub_0821E0D0	contrived	natural	3	
+src/scene/terrain/path/Terrain_FindBoxesById.c	Terrain_FindBoxesById	contrived	minor	1	void map field needs the box list cast
+src/scene/terrain/path/Trap_FindBySerial.c	Trap_FindBySerial	contrived	minor	3	trap search is bounded by the box count as in the ROM
+src/scene/terrain/path/Trap_Register.c	Trap_Register	minor	minor	0	found flag stays: testing the index after the loop differs
+src/scene/terrain/path/sub_0821E2F8.c	sub_0821E2F8	minor	natural	1	
+src/scene/terrain/path/Trap_Init.c	Trap_Init	minor	natural	2	
+src/scene/terrain/path/Terrain_ExportBoxBoundsFromScript.c	Terrain_ExportBoxBoundsFromScript	contrived	minor	3	halving helpers stay: signed division rounds differently
+src/scene/terrain/path/Terrain_GetBoxMinPosition.c	Terrain_GetBoxMinPosition	contrived	natural	1	
+src/scene/terrain/path/Terrain_GetBoxMaxPosition.c	Terrain_GetBoxMaxPosition	contrived	natural	2	
+src/scene/terrain/path/Terrain_IsPositionInBox.c	Terrain_IsPositionInBox	minor	natural	1	
+src/scene/terrain/path/Terrain_LoadPathsResource.c	Terrain_LoadPathsResource	contrived	natural	2	
+src/scene/terrain/path/Terrain_SetPaths.c	Terrain_SetPaths	contrived	natural	1	
+src/scene/terrain/path/Route_Start.c	Route_Start	contrived	contrived	8	record union stays: two definition pointers lose the copy
+src/scene/terrain/path/Route_AdvancePoint.c	Route_AdvancePoint	contrived	contrived	0	private layouts stay: the shared header declares a void parameter and a typed local copy adds a register
+src/scene/terrain/path/path.c	Route_GetNextPoint	minor	minor	0	two step increment stays: the one line sum differs
+src/scene/terrain/path/path.c	Route_GetMovementTowardCurrentPoint	contrived	minor	2	probe temporary for the target stays
+src/scene/terrain/path/path.c	Path_GetDefinition	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointData	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointPosition	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointFacing	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointNodeId	minor	natural	1	
+src/scene/terrain/path/path.c	Path_GetPointHeightOffset	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointActionKind	natural	natural	0	
+src/scene/terrain/path/path.c	Route_GetCurrentPointXZ	natural	natural	0	
+src/scene/terrain/path/path.c	Route_GetCurrentPointFacing	natural	natural	0	
+src/scene/terrain/path/path.c	Route_GetCurrentPointNodeId	minor	natural	1	
+src/scene/terrain/path/path.c	Path_GetPointPositionById	contrived	natural	2	
+src/scene/terrain/path/path.c	Path_GetPointFacingById	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointNodeIdById	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointFromScript	minor	minor	0	saved vector pointer stays: direct indexing differs
+src/scene/terrain/path/path.c	SceneActorRoute_IsOutsidePointBounds	contrived	contrived	0	coordinate word union and one element array stay: plain locals change the stack layout
+src/scene/terrain/path/path.c	Path_PickRandomPoint	contrived	natural	4	
+src/scene/terrain/path/path.c	Path_SnapToNearestPoint	contrived	natural	1	
+src/scene/terrain/path/path.c	Path_SnapToFarthestPoint	contrived	natural	1	
+src/scene/terrain/path/path.c	Path_FindNearestDistantPoint	contrived	natural	4	
+src/scene/terrain/path/path.c	Path_SnapToRandomFarPoint	contrived	natural	4	
+src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	contrived	minor	7	random table is read through its address: the symbol form changes register choice
+src/scene/terrain/path/path.c	Path_SelectPoint	minor	minor	0	squared distance copy stays: squaring the parameter differs
+src/scene/actor/control/SceneActorControl_SetCollisionResponse.c	SceneActorControl_SetCollisionResponse	contrived	minor	70	second pass: tracking mask stays a named local (agbcc loads the mask before the byte only that way); 0x100 test/set and the 0x3D4 test keep existing accessors (plain operators load the field first)
+src/scene/actor/reaction/SceneActorReaction_BeginFadedState.c	SceneActorReaction_BeginFadedState	contrived	minor	20	second pass: state = 3 stays a named local shared with the sprite priority; status bit set uses the existing WordFlags_Set (plain |= loads the field before the mask)
+src/scene/actor/attachment/ActorAttachment_UpdateValueFrame.c	ActorAttachment_UpdateValueFrame	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/behavior/SceneActorBehavior_ActivatePendingControl.c	SceneActorBehavior_ActivatePendingControl	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/behavior/SceneActorBehavior_RecordDefeat.c	SceneActorBehavior_RecordDefeat	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/behavior/SceneActorBehavior_UpdateTimersAndContacts.c	SceneActorBehavior_UpdateTimersAndContacts	minor	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/behavior/SceneActorControl_UpdateRouteApproach.c	SceneActorControl_UpdateRouteApproach	minor	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/behavior/SceneActorMotion_Update.c	SceneActorMotion_Update	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/behavior/SceneActorRoute_UpdateContactRecovery.c	SceneActorRoute_UpdateContactRecovery	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/behavior/SceneActorRoute_UpdateRouteCompletion.c	SceneActorRoute_UpdateRouteCompletion	minor	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/control/SceneActorControl_GetTravelProfile.c	SceneActorControl_GetTravelProfile	minor	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/control/SceneActorControl_TickHiddenResponse.c	SceneActorControl_TickHiddenResponse	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/control/SceneActorControl_TickJitter.c	SceneActorControl_TickJitter	contrived	minor	4	second pass: no parked literals or member pointer temps left
+src/scene/actor/motion_track.c	OrbitMotion_BeginArc	minor	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/placement/SceneActorMovement_UpdateAirborne.c	SceneActorMovement_UpdateAirborne	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/placement/SceneActorMovement_UpdateAnimationAndTerrain.c	SceneActorMovement_UpdateAnimationAndTerrain	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/placement/SceneActorPlacement_PlayCategoryEventSound.c	SceneActorPlacement_PlayCategoryEventSound	minor	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/placement/SceneActorPlacement_PlayCategoryResponseSound.c	SceneActorPlacement_PlayCategoryResponseSound	minor	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/placement/SceneActorPlacement_ResetActorState.c	SceneActorPlacement_ResetActorState	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/placement/SceneActorTerrain_GetNeighborCell.c	SceneActorTerrain_GetNeighborCell	minor	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorReaction_ApplyAreaDamage.c	SceneActorReaction_ApplyAreaDamage	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorReaction_ApplyEscalatingHit.c	SceneActorReaction_ApplyEscalatingHit	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorReaction_ApplyLinkedAreaDamage.c	SceneActorReaction_ApplyLinkedAreaDamage	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorReaction_DefeatRecordStats.c	SceneActorReaction_DefeatRecordStats	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorReaction_RecordDefeat.c	SceneActorReaction_RecordDefeat	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorReaction_ResetFlaggedState.c	SceneActorReaction_ResetFlaggedState	minor	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorReaction_ResolveDamage.c	SceneActorReaction_ResolveDamage	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorReaction_ResolvePlacementDamage.c	SceneActorReaction_ResolvePlacementDamage	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorReaction_SetMotionMode.c	SceneActorReaction_SetMotionMode	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorReaction_TryBeginControl29.c	SceneActorReaction_TryBeginControl29	minor	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorTarget_ApplyResetCommand.c	SceneActorTarget_ApplyResetCommand	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorTarget_ResetContactResponse.c	SceneActorTarget_ResetContactResponse	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorTarget_ResolvePendingObject.c	SceneActorTarget_ResolvePendingObject	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/registry/SceneActorRegistry_CountLivingByCategoryAndField.c	SceneActorRegistry_CountLivingByCategoryAndField	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/registry/SceneActorRegistry_UpdateActors.c	SceneActorRegistry_UpdateActors	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_FindDefaultIndex	minor	natural	4	second pass: no parked literals or member pointer temps left
+src/scene/lifecycle/SceneLifecycle_UpdateTask.c	SceneLifecycle_UpdateTask	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
+src/scene/actor/reaction/SceneActorReaction_BeginDefeatBurst.c	SceneActorReaction_BeginDefeatBurst	contrived	contrived	30	second pass: local control/state helpers stay (direct stores allocate completedState differently), samples/category union stays (stack slot), sprite priority is a named local shared by both drawable kinds
+src/scene/actor/behavior/SceneActorBehavior_DispatchPendingFlags.c	SceneActorBehavior_DispatchPendingFlags	minor	minor	12	second pass: flag test/clear accessors stay (plain & and &= load the halfword before the mask), self alias and group pointer stay (change register allocation), restart timer copy stays
+src/scene/actor/registry/SceneActorRegistry_DefeatActorsFromScript.c	SceneActorRegistry_DefeatActorsFromScript	contrived	contrived	30	second pass: zero/one/defaultControl loop invariants, the hand-written state entry and the mask-first primary flag test stay (shared state setters and plain forms change register allocation)
+src/scene/actor/reaction/SceneActorReaction_ApplyEscalatingHit.c	SceneActorReaction_ApplyEscalatingHit	minor	contrived	20	second pass: motion-flag test value, reaction flag mask view, damage/timer temps and hit-slot address arithmetic stay (plain forms change agbcc load order)
+src/scene/actor/reaction/SceneActorTarget_TryStimulusRoute.c	SceneActorTarget_TryStimulusRoute	contrived	minor	20	second pass: capture mask for motion flags and the 0x80 gate mask stay (agbcc load order); success/failure goto keeps return order
+src/scene/actor/control/SceneActorControl_SetCollisionResponse.c	SceneActorControl_SetCollisionResponse	contrived	minor	5	second pass: tracking and 0x100 masks stay named locals (agbcc loads the mask before the field only that way); 0x3D4 test keeps an existing accessor
+src/scene/actor/reaction/SceneActorTarget_TryStimulusRoute.c	SceneActorTarget_TryStimulusRoute	contrived	contrived	5	second pass: flag-set masks stay parked locals rather than accessor arguments; motion capture and gate masks stay
+src/scene/actor/reaction/SceneActorReaction_ApplyEscalatingHit.c	SceneActorReaction_ApplyEscalatingHit	contrived	contrived	5	second pass: status masks stay parked locals rather than accessor arguments (plain &= with a literal loads the word first)
+src/scene/actor/reaction/SceneActorReaction_BeginFadedState.c	SceneActorReaction_BeginFadedState	contrived	contrived	5	second pass: status bit stays a parked mask rather than an accessor argument; state = 3 is shared with the sprite priority
+src/scene/actor/registry/SceneActorRegistry_DefeatActorsFromScript.c	SceneActorRegistry_DefeatActorsFromScript	contrived	contrived	5	second pass: flag masks stay parked locals; zero/one/defaultControl loop invariants and the hand-written state entry stay
+src/scene/actor/registry/SceneActorRegistry_SetMovementMode.c	SceneActorRegistry_SetMovementMode	contrived	minor	15	second pass: flag masks stay parked locals (plain literal operators load the word first); savedFlags and gPlayers locals stay
+src/scene/actor/attachment/SceneActorAttachment_BeginReturnResponse.c	SceneActorAttachment_BeginReturnResponse	contrived	contrived	4	second pass: odd local helper written out at the call site; other helpers kept (writing them out would only add parked locals)
+src/scene/actor/behavior/SceneActorControl_UpdateRouteApproach.c	SceneActorControl_UpdateRouteApproach	minor	minor	4	second pass: odd local helper written out at the call site; other helpers kept (writing them out would only add parked locals)
+src/scene/actor/behavior/SceneActorMotion_Update.c	SceneActorMotion_Update	minor	minor	4	second pass: odd local helper written out at the call site; other helpers kept (writing them out would only add parked locals)
+src/scene/actor/placement/SceneActorMovement_UpdateAnimationAndTerrain.c	SceneActorMovement_UpdateAnimationAndTerrain	minor	minor	4	second pass: odd local helper written out at the call site; other helpers kept (writing them out would only add parked locals)
+src/scene/actor/behavior/SceneActorReaction_BeginContactResponse.c	SceneActorReaction_BeginContactResponse	contrived	contrived	4	second pass: odd local helper written out at the call site; other helpers kept (writing them out would only add parked locals)
+src/scene/actor/reaction/SceneActorReaction_HandleColliderContact.c	SceneActorReaction_HandleColliderContact	contrived	contrived	4	second pass: odd local helper written out at the call site; other helpers kept (writing them out would only add parked locals)
+src/scene/actor/reaction/SceneActorReaction_UpdateTimedBurst.c	SceneActorReaction_UpdateTimedBurst	contrived	contrived	4	second pass: odd local helper written out at the call site; other helpers kept (writing them out would only add parked locals)
+src/scene/actor/registry/SceneActorRegistry_TestNearestPlayerBounds.c	SceneActorRegistry_TestNearestPlayerBounds	minor	minor	4	second pass: odd local helper written out at the call site; other helpers kept (writing them out would only add parked locals)
+src/scene/actor/reaction/SceneActorReaction_ApplyAreaDamage.c	SceneActorReaction_ApplyAreaDamage	minor	minor	4	second pass: odd local helper written out at the call site; other helpers kept (writing them out would only add parked locals)
+src/scene/actor/reaction/SceneActorReaction_ApplyLinkedAreaDamage.c	SceneActorReaction_ApplyLinkedAreaDamage	minor	minor	4	second pass: odd local helper written out at the call site; other helpers kept (writing them out would only add parked locals)
+src/scene/camera/CameraTracking_UpdatePosition.c	CameraTracking_UpdatePosition	minor	minor	0	second pass: truncating shift helper and masked flag test are required (plain / 128 and & change code)
+src/scene/actor/reaction/SceneActorReaction_RestoreAfterTurns.c	SceneActorReaction_RestoreAfterTurns	minor	minor	0	second pass: reused data local, parked wrap/mask and flag halfword temp all change register allocation when removed
+src/scene/actor/behavior/SceneActorRoute_UpdateContactRecovery.c	SceneActorRoute_UpdateContactRecovery	minor	minor	15	second pass: remaining parked masks and helpers stay (load order)
+src/scene/actor/behavior/SceneActorRoute_UpdateWaitPhase.c	SceneActorRoute_UpdateWaitPhase	minor	minor	15	second pass: remaining parked masks and helpers stay (load order)
+src/scene/actor/behavior/SceneActorReaction_BeginContactResponse.c	SceneActorReaction_BeginContactResponse	contrived	minor	15	second pass: remaining parked masks and helpers stay (load order)

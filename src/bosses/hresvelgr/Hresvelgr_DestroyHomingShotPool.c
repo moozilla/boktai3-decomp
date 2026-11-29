@@ -12,15 +12,12 @@ void Hresvelgr_DestroyHomingShotPool(struct E *e)
 {
     s32 i;
     e = (struct E *)((u8 *)e + 0x48);
-    i = 2;
-    do {
-        if (e->a != 0) {
+    for (i = 0; i < 3; e++, i++) {
+        if (e->a) {
             Sprite_Remove(e);
             ScaledShadow_Destroy((u8 *)e + 0xec);
             Collider_Remove((u8 *)e + 0x3c);
         }
-        e++;
-        i--;
-    } while (i >= 0);
+    }
     gEffectPoolManager = 0;
 }

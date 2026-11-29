@@ -1,46 +1,35 @@
 #include "global.h"
-#include "system/game_state/game_state.h"
-struct Obj {
-    u8 pad0[0x1c];
-    s16 x, y, z;
-    u8 pad22[0xf8];
-    u8 angle;
-    u8 pad11B[0x19];
-    u16 endX, endY, endZ, pad13A, startX, startY, startZ, pad142, dx, dy, dz, pad14A;
-    u16 fx, fy, fz, pad152, a, b, c, pad15A;
-    u16 *target;
-    u8 *parent;
-    u8 pad164[0x18];
-    void (*callback)(struct Obj *);
-    u32 pad180, timer;
-    u8 pad188[5];
-    u8 byte1DD;
-};
+#include "monsters/sword/sword_task.h"
+#include "player/player.h"
+
 extern const s16 gUnk_086149C4[];
-u32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);
-void Sword_UpdateLungeSpinup(struct Obj *);
-void Sword_InitSpinningLunge(struct Obj *p)
+void Sword_UpdateLungeSpinup(struct SwordComponent *);
+
+void Sword_InitSpinningLunge(struct SwordComponent *component)
 {
-    u8 *owner = p->parent;
-    p->angle = Math_Atan2(*(s16 *)(*(u8 **)(owner + 0x60) + 0x30) - p->x,
-                          *(s16 *)(*(u8 **)(owner + 0x60) + 0x34) - p->z);
-    p->byte1DD = 0;
-    p->callback = Sword_UpdateLungeSpinup;
-    p->a = 0;
-    p->b = 0;
-    p->c = 0;
-    p->fx = p->target[0] - p->x;
-    p->fy = p->target[1] - p->y;
-    p->fz = p->target[2] - p->z;
-    p->startX = p->x;
-    p->startY = p->y;
-    p->startZ = p->z;
-    p->endX = p->x + Div(800 * gUnk_086149C4[(p->angle + 64) & 255], 4096);
-    p->endY = *(u16 *)(*(u8 **)(owner + 0x60) + 0x32) + 220;
-    p->endZ = p->z + Div(800 * gUnk_086149C4[p->angle], 4096);
-    p->dx = p->endX - p->startX;
-    p->dy = p->endY - p->startY;
-    p->dz = p->endZ - p->startZ;
-    p->timer = 0;
+    struct SwordTask *parent = component->parent;
+
+    component->angle = Math_Atan2(parent->target->position.x - component->sprite.position.x,
+                                  parent->target->position.z - component->sprite.position.z);
+    component->rotationStep = 0;
+    component->lungeUpdate = Sword_UpdateLungeSpinup;
+    component->targetSnapshot.x = 0;
+    component->targetSnapshot.y = 0;
+    component->targetSnapshot.z = 0;
+    component->homeOffset.x = component->target->x - component->sprite.position.x;
+    component->homeOffset.y = component->target->y - component->sprite.position.y;
+    component->homeOffset.z = component->target->z - component->sprite.position.z;
+    component->origin.x = component->sprite.position.x;
+    component->origin.y = component->sprite.position.y;
+    component->origin.z = component->sprite.position.z;
+    component->destination.x = component->sprite.position.x +
+                               Div(800 * gUnk_086149C4[(component->angle + 64) & 255], 4096);
+    component->destination.y = parent->target->position.y + 220;
+    component->destination.z =
+        component->sprite.position.z + Div(800 * gUnk_086149C4[component->angle], 4096);
+    component->delta.x = component->destination.x - component->origin.x;
+    component->delta.y = component->destination.y - component->origin.y;
+    component->delta.z = component->destination.z - component->origin.z;
+    component->timer = 0;
 }

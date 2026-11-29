@@ -52,5 +52,5 @@ void ModifierMenu_ValidateSavedSelection(struct ModifierMenu *menu)
         }
     }
     if (!StateFlags_GetCategoryBit(5, gGameState->unk81A))
-        gGameState->unk81A = GameFlag_FindFirstSetIndex(5, (gUnk_086058E8[2] * 3) * 2);
+        gGameState->unk81A = GameFlag_FindFirstSetIndex(5, gUnk_086058E8[2] * 6);
 }

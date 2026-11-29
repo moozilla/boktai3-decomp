@@ -1,23 +1,27 @@
 #include "global.h"
+#include "effects/weather/weather_state.h"
 #include "engine/ram.h"
-u8 *Task_Create(u32, u32);
-void Task_SetCallbacks(u8 *, void (*)(void), void (*)(void));
-s32 Weather_Initialize(u8 *);
-void Task_Kill(u8 *);
+
+struct WeatherState *Task_Create(u32, u32);
+void Task_SetCallbacks(struct WeatherState *, void (*)(void), void (*)(void));
+s32 Weather_Initialize(struct WeatherState *);
+void Task_Kill(struct WeatherState *);
 void Weather_Update(void);
-void Weather_Destroy(void *);
-u8 *Weather_Create(void)
+void Weather_Destroy(void);
+
+struct WeatherState *Weather_Create(void)
 {
-    u8 *r;
-    if (gWeatherState != 0)
+    struct WeatherState *weather;
+
+    if (gWeatherState)
         return gWeatherState;
-    r = Task_Create(9, 0x8ec);
-    if (r) {
-        Task_SetCallbacks(r, Weather_Update, Weather_Destroy);
-        if (Weather_Initialize(r) < 0) {
-            Task_Kill(r);
-            return 0;
+    weather = Task_Create(9, sizeof(struct WeatherState));
+    if (weather) {
+        Task_SetCallbacks(weather, Weather_Update, Weather_Destroy);
+        if (Weather_Initialize(weather) < 0) {
+            Task_Kill(weather);
+            return NULL;
         }
     }
-    return r;
+    return weather;
 }

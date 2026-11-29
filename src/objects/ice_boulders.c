@@ -1,6 +1,7 @@
 #include "objects/region_actor.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "engine/ram.h"
+#include "scene/motion/scene_actor_terrain.h"
 
 void ImpactBurst_EmitChargeSparkle(s32, s32, s32, s32, void *);
 
@@ -16,7 +17,7 @@ static inline u32 Mask(u32 *p, u32 mask)
 // confidence=low: collider callback applies damage and emits contact sparkles for both variants.
 
 void IceBoulder_ApplyContactDamage(struct ContactCollider *a, struct ContactCollider *b,
-                                       struct RegionActor *p)
+                                   struct RegionActor *p)
 {
     u32 blocked;
     if (RegionActor_HasBehavior(p, 8))
@@ -62,14 +63,9 @@ void IceBoulder_ApplyContactDamage(struct ContactCollider *a, struct ContactColl
         }
     }
     if (p->variant == 1) {
-        void *data = a->owner;
-        if (data) {
-            void *callback = a->callback;
-            if (callback && (Mask(&a->statRewardFlags, 16)))
-                sub_08249244(a, b, data, callback);
-        }
+        if (a->owner && a->callback && Mask(&a->statRewardFlags, 16))
+            sub_08249244(a, b, a->owner, a->callback);
     }
-    return;
 }
 
 void IceBoulder_InitializeCollider(struct RegionActor *actor, s16 width, s16 height)
@@ -132,11 +128,6 @@ void Anim_RestartSequence(struct DisplaySequenceState *, void *, u32, u32, u32);
 
 s32 Div(s32, s32);
 
-static inline void Step(struct ContactSwarmSprite *sp, struct DisplaySequenceState *st)
-{
-    PlayerCue_StepSequence(sp, st);
-}
-
 // confidence=low: health-derived animation and recovery; actor identity remains tentative.
 
 void IceBoulder_UpdateDamageAnimation(struct RegionActor *p)
@@ -149,14 +140,13 @@ void IceBoulder_UpdateDamageAnimation(struct RegionActor *p)
         if (p->health <= 0) {
             p->behaviorFlags = 0x28;
             Anim_SetSequence(&p->sequence, ctx->sequenceResource, 1, 0, 0);
-            Step(&p->sprite, &p->sequence);
+            PlayerCue_StepSequence(&p->sprite, &p->sequence);
             p->kind = 3;
             p->entered = 1;
             p->collider.costFlags = 0;
             return;
         } else {
-            u32 test = RegionActor_HasBehavior(p, 1);
-            if (test) {
+            if (RegionActor_HasBehavior(p, 1)) {
                 if (p->sequence.index != 3) {
                     frame = p->sequence.index;
                     if (frame > 3)
@@ -170,9 +160,9 @@ void IceBoulder_UpdateDamageAnimation(struct RegionActor *p)
                 p->behaviorFlags = 0x24;
                 frame = Div(p->health, p->threshold);
                 frame = 3 - frame;
-                Anim_SetSequence(&p->sequence, ctx->sequenceResource, 1, 0, test);
+                Anim_SetSequence(&p->sequence, ctx->sequenceResource, 1, 0, 0);
                 if (p->sequence.index < frame)
-                    Step(&p->sprite, &p->sequence);
+                    PlayerCue_StepSequence(&p->sprite, &p->sequence);
             }
         }
     }
@@ -193,10 +183,9 @@ void IceBoulder_UpdateDamageAnimation(struct RegionActor *p)
     p->collider.costFlags = 0;
 }
 
-void IceBoulder_UpdateBehaviorAnimation(struct RegionActor *input)
+void IceBoulder_UpdateBehaviorAnimation(struct RegionActor *p)
 {
-    struct RegionActor *p = input;
-    struct ContactSwarmSprite *sprite = &input->sprite;
+    struct ContactSwarmSprite *sprite = &p->sprite;
     struct RegionSpriteManager *manager = gRegionActorPool;
     if (manager) {
         p->sprite.flags &= ~1;
@@ -216,13 +205,6 @@ void IceBoulder_UpdateBehaviorAnimation(struct RegionActor *input)
                 PlayerCue_StepSequence(&p->sprite, &p->sequence);
         }
     }
-}
-
-static inline u8 IceBoulder_TestFlagWord(u32 *flags, u32 bit)
-{
-    if (*flags & bit)
-        return 1;
-    return 0;
 }
 
 // confidence=low: updates animation, enters the death state on depleted health, otherwise restores ten health.
@@ -271,13 +253,6 @@ void IceBoulder_UnregisterTerrain(struct RegionActor *p)
     }
 }
 
-union SparkPosition {
-    struct ContactPosition position;
-    struct {
-        u32 x : 16, y : 16, z : 16, pad : 16;
-    } packed;
-};
-
 // confidence=low: emits periodic sparkles around the origin while the transition animation plays.
 
 void IceBoulder_AnimateSparkleTransition(struct RegionActor *p)
@@ -287,37 +262,31 @@ void IceBoulder_AnimateSparkleTransition(struct RegionActor *p)
     if (manager) {
         if (p->entered) {
             IceBoulder_UnregisterTerrain(p);
-            {
-                p->frames = 0;
-                p->entered = 0;
-            }
+            p->frames = 0;
+            p->entered = 0;
         }
         done = PlayerCue_StepSequenceEnded(&p->sprite, &p->sequence);
         if (p->frames <= 31) {
-            union SparkPosition position;
+            struct ContactPosition position;
             if (Mod(p->frames, 6) == 0) {
-                position.position = p->origin;
-                position.packed.x -= 64;
-                {
-                    union SparkPosition *output = &position;
-                    ImpactBurst_EmitChargeSparkle(1, 0, 0, 64, output);
-                }
+                position = p->origin;
+                position.x -= 64;
+                ImpactBurst_EmitChargeSparkle(1, 0, 0, 64, &position);
             }
             if (Mod(p->frames, 10) == 0) {
-                position.position = p->origin;
-                position.position.x += 64;
+                position = p->origin;
+                position.x += 64;
                 ImpactBurst_EmitChargeSparkle(1, 0, 0, 64, &position);
             }
             if (Mod(p->frames, 16) == 0) {
-                position.position = p->origin;
-                position.position.z += 32;
+                position = p->origin;
+                position.z += 32;
                 ImpactBurst_EmitChargeSparkle(1, 0, 0, 64, &position);
             }
             if (Mod(p->frames, 7) == 0) {
-                s8 *sound = &manager->cursor;
-                if (*sound < 0) {
+                if (manager->cursor < 0) {
                     Sound_PlaySong(0x15C);
-                    *sound = 1;
+                    manager->cursor = 1;
                 }
             }
             p->frames++;
@@ -383,11 +352,7 @@ void IceBoulder_CreateFromScript(void)
     sprite->position = p->origin;
     Sprite_Init(p, &p->graphics, 0);
     PlayerCue_StepSequenceEnded(sprite, &p->sequence);
-    {
-        struct ContactSwarmSprite *s = sprite;
-        u32 f = s->flags;
-        s->flags = f | 1;
-    }
+    sprite->flags |= 1;
     p->variant = Script_GetKeywordValue('m', 0);
     switch (p->variant) {
         case 0:

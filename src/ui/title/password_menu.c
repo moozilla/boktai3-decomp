@@ -1,4 +1,5 @@
 #include "ui/title/password_menu.h"
+#include "gba/io_reg.h"
 #include "engine/video/palette_pulse.h"
 #include "engine/video/render.h"
 #include "system/game_state/game_state.h"
@@ -6,62 +7,42 @@
 
 void PasswordMenu_SaveSelections(struct PasswordMenu *p)
 {
-    s32 i = 0;
-    u8 *saved = gAnimPanelSavedSelections;
-    u8 *out = saved;
-    u32 *values = p->selections;
-    do {
-        *(u8 *)(i + (u32)out) = *values++;
-    } while (++i <= 23);
-    saved[24] = p->position;
-    saved[25] = p->selection;
+    s32 i;
+    for (i = 0; i < 24; i++)
+        gAnimPanelSavedSelections[i] = p->selections[i];
+    gAnimPanelSavedSelections[24] = p->position;
+    gAnimPanelSavedSelections[25] = p->selection;
 }
 
 void PasswordMenu_LoadSelections(struct PasswordMenu *p)
 {
-    s32 i = 0;
-    u8 *saved = gAnimPanelSavedSelections;
-    u8 *out = saved;
-    u32 *values = p->selections;
-    do {
-        *values++ = *(u8 *)(i + (u32)out);
-    } while (++i <= 23);
-    p->position = saved[24];
-    p->selection = saved[25];
+    s32 i;
+    for (i = 0; i < 24; i++)
+        p->selections[i] = gAnimPanelSavedSelections[i];
+    p->position = gAnimPanelSavedSelections[24];
+    p->selection = gAnimPanelSavedSelections[25];
 }
 
 void PasswordMenu_ResetSelections(struct PasswordMenu *p)
 {
-    s32 i = 0;
-    u8 *saved = gAnimPanelSavedSelections;
-    u32 empty = 0x41;
-    u8 *out = saved;
-    u32 *values = p->selections;
-    do {
-        *values++ = empty;
-        *(u8 *)(i + (u32)out) = empty;
-    } while (++i <= 23);
+    s32 i;
+    for (i = 0; i < 24; i++) {
+        p->selections[i] = 0x41;
+        gAnimPanelSavedSelections[i] = 0x41;
+    }
     p->position = 0;
     p->selection = 0;
-    saved[24] = 0;
-    saved[25] = 0;
+    gAnimPanelSavedSelections[24] = 0;
+    gAnimPanelSavedSelections[25] = 0;
 }
 
 void PasswordMenu_JoinTextRows(struct PasswordRows *text, u8 *out)
 {
-    s32 row = 0;
-    for (row = 0; row <= 3; row++) {
-        u8 *in = text->rows[row];
-        s32 count = 0;
-        u8 c = *in;
-        if (c != 0) {
-            do {
-                *out = c;
-                in++;
-                out++;
-                count++;
-            } while (count <= 255 && (c = *in) != 0);
-        }
+    s32 row, count;
+    for (row = 0; row < 4; row++) {
+        const u8 *in = text->rows[row];
+        for (count = 0; count < 256 && *in; count++)
+            *out++ = *in++;
     }
     *out = 0;
 }
@@ -124,57 +105,57 @@ void PasswordMenu_UpdateKeyboardCursor(struct PasswordMenu *p)
 
 void PasswordMenu_MoveCursorUp(struct PasswordMenu *p)
 {
-    switch (*(u32 *)&p->selection) {
+    switch (p->selection) {
         case 0:
-            *(u32 *)&p->selection = 25;
+            p->selection = 25;
             break;
         case 1:
-            *(u32 *)&p->selection = 26;
+            p->selection = 26;
             break;
         case 2:
-            *(u32 *)&p->selection = 27;
+            p->selection = 27;
             break;
         case 3:
-            *(u32 *)&p->selection = 28;
+            p->selection = 28;
             break;
         case 4:
-            *(u32 *)&p->selection = 29;
+            p->selection = 29;
             break;
         case 30:
-            *(u32 *)&p->selection = 55;
+            p->selection = 55;
             break;
         case 31:
-            *(u32 *)&p->selection = 56;
+            p->selection = 56;
             break;
         case 32:
-            *(u32 *)&p->selection = 57;
+            p->selection = 57;
             break;
         case 33:
-            *(u32 *)&p->selection = 58;
+            p->selection = 58;
             break;
         case 34:
-            *(u32 *)&p->selection = 59;
+            p->selection = 59;
             break;
         case 60:
-            *(u32 *)&p->selection = 65;
+            p->selection = 65;
             break;
         case 61:
-            *(u32 *)&p->selection = 65;
+            p->selection = 65;
             break;
         case 62:
-            *(u32 *)&p->selection = 60;
+            p->selection = 60;
             break;
         case 63:
-            *(u32 *)&p->selection = 61;
+            p->selection = 61;
             break;
         case 64:
-            *(u32 *)&p->selection = 62;
+            p->selection = 62;
             break;
         case 65:
-            *(u32 *)&p->selection = 64;
+            p->selection = 64;
             break;
         default:
-            *(u32 *)&p->selection -= 5;
+            p->selection -= 5;
             break;
     }
     PasswordMenu_UpdateKeyboardCursor(p);
@@ -183,57 +164,57 @@ void PasswordMenu_MoveCursorUp(struct PasswordMenu *p)
 
 void PasswordMenu_MoveCursorDown(struct PasswordMenu *p)
 {
-    switch (*(u32 *)&p->selection) {
+    switch (p->selection) {
         case 25:
-            *(u32 *)&p->selection = 0;
+            p->selection = 0;
             break;
         case 26:
-            *(u32 *)&p->selection = 1;
+            p->selection = 1;
             break;
         case 27:
-            *(u32 *)&p->selection = 2;
+            p->selection = 2;
             break;
         case 28:
-            *(u32 *)&p->selection = 3;
+            p->selection = 3;
             break;
         case 29:
-            *(u32 *)&p->selection = 4;
+            p->selection = 4;
             break;
         case 55:
-            *(u32 *)&p->selection = 30;
+            p->selection = 30;
             break;
         case 56:
-            *(u32 *)&p->selection = 31;
+            p->selection = 31;
             break;
         case 57:
-            *(u32 *)&p->selection = 32;
+            p->selection = 32;
             break;
         case 58:
-            *(u32 *)&p->selection = 33;
+            p->selection = 33;
             break;
         case 59:
-            *(u32 *)&p->selection = 34;
+            p->selection = 34;
             break;
         case 60:
-            *(u32 *)&p->selection = 62;
+            p->selection = 62;
             break;
         case 61:
-            *(u32 *)&p->selection = 63;
+            p->selection = 63;
             break;
         case 62:
-            *(u32 *)&p->selection = 64;
+            p->selection = 64;
             break;
         case 63:
-            *(u32 *)&p->selection = 64;
+            p->selection = 64;
             break;
         case 64:
-            *(u32 *)&p->selection = 65;
+            p->selection = 65;
             break;
         case 65:
-            *(u32 *)&p->selection = 60;
+            p->selection = 60;
             break;
         default:
-            *(u32 *)&p->selection += 5;
+            p->selection += 5;
             break;
     }
     PasswordMenu_UpdateKeyboardCursor(p);
@@ -242,57 +223,57 @@ void PasswordMenu_MoveCursorDown(struct PasswordMenu *p)
 
 void PasswordMenu_MoveCursorLeft(struct PasswordMenu *p)
 {
-    switch (*(u32 *)&p->selection) {
+    switch (p->selection) {
         case 0:
-            *(u32 *)&p->selection = 0x3d;
+            p->selection = 0x3d;
             break;
         case 5:
-            *(u32 *)&p->selection = 0x3f;
+            p->selection = 0x3f;
             break;
         case 10:
-            *(u32 *)&p->selection = 0x40;
+            p->selection = 0x40;
             break;
         case 15:
-            *(u32 *)&p->selection = 0x41;
+            p->selection = 0x41;
             break;
         case 20:
-            *(u32 *)&p->selection = 0x41;
+            p->selection = 0x41;
             break;
         case 25:
-            *(u32 *)&p->selection = 0x41;
+            p->selection = 0x41;
             break;
         case 30:
-            *(u32 *)&p->selection = 4;
+            p->selection = 4;
             break;
         case 35:
-            *(u32 *)&p->selection = 9;
+            p->selection = 9;
             break;
         case 40:
-            *(u32 *)&p->selection = 0xe;
+            p->selection = 0xe;
             break;
         case 45:
-            *(u32 *)&p->selection = 0x13;
+            p->selection = 0x13;
             break;
         case 50:
-            *(u32 *)&p->selection = 0x18;
+            p->selection = 0x18;
             break;
         case 55:
-            *(u32 *)&p->selection = 0x1d;
+            p->selection = 0x1d;
             break;
         case 60:
-            *(u32 *)&p->selection = 0x22;
+            p->selection = 0x22;
             break;
         case 62:
-            *(u32 *)&p->selection = 0x27;
+            p->selection = 0x27;
             break;
         case 64:
-            *(u32 *)&p->selection = 0x2c;
+            p->selection = 0x2c;
             break;
         case 65:
-            *(u32 *)&p->selection = 0x31;
+            p->selection = 0x31;
             break;
         default:
-            *(u32 *)&p->selection -= 1;
+            p->selection -= 1;
             break;
     }
     PasswordMenu_UpdateKeyboardCursor(p);
@@ -301,57 +282,57 @@ void PasswordMenu_MoveCursorLeft(struct PasswordMenu *p)
 
 void PasswordMenu_MoveCursorRight(struct PasswordMenu *p)
 {
-    switch (*(u32 *)&p->selection) {
+    switch (p->selection) {
         case 4:
-            *(u32 *)&p->selection = 30;
+            p->selection = 30;
             break;
         case 9:
-            *(u32 *)&p->selection = 35;
+            p->selection = 35;
             break;
         case 14:
-            *(u32 *)&p->selection = 40;
+            p->selection = 40;
             break;
         case 19:
-            *(u32 *)&p->selection = 45;
+            p->selection = 45;
             break;
         case 24:
-            *(u32 *)&p->selection = 50;
+            p->selection = 50;
             break;
         case 29:
-            *(u32 *)&p->selection = 55;
+            p->selection = 55;
             break;
         case 34:
-            *(u32 *)&p->selection = 60;
+            p->selection = 60;
             break;
         case 39:
-            *(u32 *)&p->selection = 62;
+            p->selection = 62;
             break;
         case 44:
-            *(u32 *)&p->selection = 64;
+            p->selection = 64;
             break;
         case 49:
-            *(u32 *)&p->selection = 65;
+            p->selection = 65;
             break;
         case 54:
-            *(u32 *)&p->selection = 65;
+            p->selection = 65;
             break;
         case 59:
-            *(u32 *)&p->selection = 65;
+            p->selection = 65;
             break;
         case 61:
-            *(u32 *)&p->selection = 0;
+            p->selection = 0;
             break;
         case 63:
-            *(u32 *)&p->selection = 5;
+            p->selection = 5;
             break;
         case 64:
-            *(u32 *)&p->selection = 63;
+            p->selection = 63;
             break;
         case 65:
-            *(u32 *)&p->selection = 15;
+            p->selection = 15;
             break;
         default:
-            *(u32 *)&p->selection += 1;
+            p->selection += 1;
             break;
     }
     PasswordMenu_UpdateKeyboardCursor(p);
@@ -403,12 +384,8 @@ void PasswordMenu_RedrawSelection(struct PasswordMenu *p, s32 n)
     d = Div(n, 6);
     x = (n - d * 6) * 2 + tbl[d][0];
     y = tbl[d][1];
-    {
-        u32 base = Script_ParseStringRef(gSelectionMenuParameters.pBlock);
-        s32 off = n * 4;
-        u8 *a = (u8 *)p->selections;
-        text = Text_LookupString(base + *(u32 *)(a + off));
-    }
+    text = Text_LookupString(Script_ParseStringRef(gSelectionMenuParameters.pBlock) +
+                             p->selections[n]);
     Menu_EraseRect(x, y, 2, 2);
     Menu_DrawText(x, y, text);
 }
@@ -435,11 +412,10 @@ s32 PasswordMenu_AppendSelection(struct PasswordMenu *p)
 {
     s32 full;
     s32 index;
-    s32 *cursor = &p->position;
     p->selections[p->position] = p->selection;
-    index = *cursor;
+    index = p->position;
     if (index <= 22) {
-        *cursor = 1 + index;
+        p->position++;
         full = 0;
     } else {
         full = 1;
@@ -452,20 +428,15 @@ s32 PasswordMenu_AppendSelection(struct PasswordMenu *p)
 s32 PasswordMenu_EraseSelection(struct PasswordMenu *p)
 {
     s32 empty = 0;
-    s32 index = p->position;
-    u32 offset = index * 4;
-    u32 *entries = p->selections;
-    u32 *entry = (u32 *)((u32)entries + offset);
-    u32 value = *entry;
-    if (value == 0x41) {
-        if (index == 0) {
+    if (p->selections[p->position] == 0x41) {
+        if (p->position == 0) {
             empty = 1;
         } else {
-            p->position = index - 1;
-            *(u32 *)((u32)entries + (p->position << 2)) = value;
+            p->position--;
+            p->selections[p->position] = 0x41;
         }
     } else {
-        *entry = 0x41;
+        p->selections[p->position] = 0x41;
     }
     PasswordMenu_RedrawSelection(p, p->position);
     PasswordMenu_BuildLabels(p);
@@ -476,6 +447,8 @@ void PasswordMenu_Update(struct PasswordMenu *p)
 {
     u8 text[1024];
     u8 *name;
+    u8 *nameByte;
+    s32 i;
     s32 code;
     u32 a, b;
     s32 playerValue;
@@ -483,9 +456,9 @@ void PasswordMenu_Update(struct PasswordMenu *p)
         case 0:
             p->verticalHistory <<= 1;
             p->horizontalHistory <<= 1;
-            if (gPadState[0] & 0xC0)
+            if (gPadState[0] & (DPAD_UP | DPAD_DOWN))
                 p->verticalHistory |= 1;
-            if (gPadState[0] & 0x30)
+            if (gPadState[0] & (DPAD_LEFT | DPAD_RIGHT))
                 p->horizontalHistory |= 1;
             if (p->verticalHistory == 0xFFFF)
                 p->verticalRepeat++;
@@ -495,17 +468,19 @@ void PasswordMenu_Update(struct PasswordMenu *p)
                 p->horizontalRepeat++;
             else
                 p->horizontalRepeat = 1;
-            if ((gPadState[1] & 0x40) || (Mod(p->verticalRepeat, 5) == 0 && (gPadState[0] & 0x40)))
+            if ((gPadState[1] & DPAD_UP) ||
+                (Mod(p->verticalRepeat, 5) == 0 && (gPadState[0] & DPAD_UP)))
                 PasswordMenu_MoveCursorUp(p);
-            if ((gPadState[1] & 0x80) || (Mod(p->verticalRepeat, 5) == 0 && (gPadState[0] & 0x80)))
+            if ((gPadState[1] & DPAD_DOWN) ||
+                (Mod(p->verticalRepeat, 5) == 0 && (gPadState[0] & DPAD_DOWN)))
                 PasswordMenu_MoveCursorDown(p);
-            if ((gPadState[1] & 0x10) ||
-                (Mod(p->horizontalRepeat, 5) == 0 && (gPadState[0] & 0x10)))
+            if ((gPadState[1] & DPAD_RIGHT) ||
+                (Mod(p->horizontalRepeat, 5) == 0 && (gPadState[0] & DPAD_RIGHT)))
                 PasswordMenu_MoveCursorRight(p);
-            if ((gPadState[1] & 0x20) ||
-                (Mod(p->horizontalRepeat, 5) == 0 && (gPadState[0] & 0x20)))
+            if ((gPadState[1] & DPAD_LEFT) ||
+                (Mod(p->horizontalRepeat, 5) == 0 && (gPadState[0] & DPAD_LEFT)))
                 PasswordMenu_MoveCursorLeft(p);
-            if (gPadState[1] & 1) {
+            if (gPadState[1] & A_BUTTON) {
                 if (p->selection != 0x41) {
                     Sound_PlaySong(0xDD);
                     if (PasswordMenu_AppendSelection(p)) {
@@ -515,7 +490,7 @@ void PasswordMenu_Update(struct PasswordMenu *p)
                 } else
                     p->state = 1;
             }
-            if (gPadState[1] & 2) {
+            if (gPadState[1] & B_BUTTON) {
                 Sound_PlaySong(0xDE);
                 if (PasswordMenu_EraseSelection(p)) {
                     Menu_StartFadeOut(p->fadeShift);
@@ -523,7 +498,7 @@ void PasswordMenu_Update(struct PasswordMenu *p)
                     p->state = 2;
                 }
             }
-            if (gPadState[1] & 8) {
+            if (gPadState[1] & START_BUTTON) {
                 if (p->selection != 0x41) {
                     Sound_PlaySong(0xDC);
                     p->selection = 0x41;
@@ -531,11 +506,11 @@ void PasswordMenu_Update(struct PasswordMenu *p)
                 } else
                     p->state = 1;
             }
-            if (gPadState[1] & 0x200) {
+            if (gPadState[1] & L_BUTTON) {
                 if (p->position > 0)
                     p->position--;
                 Sound_PlaySong(0xDC);
-            } else if (gPadState[1] & 0x100) {
+            } else if (gPadState[1] & R_BUTTON) {
                 if (p->position <= 22)
                     p->position++;
                 Sound_PlaySong(0xDC);
@@ -551,17 +526,10 @@ void PasswordMenu_Update(struct PasswordMenu *p)
             b = gSelectionMenuParameters.NBlock;
             name = PlayerName_GetBuffer();
             code = Password_DecodeEntry(text, a, b, name);
-            {
-                u8 *name = PlayerName_GetBuffer();
-                s32 i;
-                i = 0;
-                do {
-                    u32 ch = *name;
-                    if (ch == 0 && i <= 8)
-                        name[1] = ch;
-                    name++;
-                    i++;
-                } while (i <= 9);
+            nameByte = PlayerName_GetBuffer();
+            for (i = 0; i < 10; nameByte++, i++) {
+                if (*nameByte == 0 && i <= 8)
+                    nameByte[1] = 0;
             }
             if (code == 0) {
                 Sound_PlaySong(0x296);
@@ -604,9 +572,7 @@ void PasswordMenu_Update(struct PasswordMenu *p)
 
 void PasswordMenu_Destroy(struct PasswordMenu *p)
 {
-    u16 *q = &gDispCntShadow;
-    u32 m = ~3;
-    *q = m & *q;
+    Bg_DisableDisplay(DISPCNT_MODE_3);
     Anim_Remove(&p->widgets[5].sprite);
     Anim_Remove(&p->widgets[4].sprite);
     Anim_Remove(&p->widgets[2].sprite);
@@ -617,118 +583,59 @@ void PasswordMenu_Destroy(struct PasswordMenu *p)
 
 s32 PasswordMenu_Initialize(struct PasswordMenu *s)
 {
-    void *secondResource;
-    u32 *selection = (u32 *)(&s->selection);
-    u32 zero;
-    u32 size;
-    u32 one;
     u32 layer;
     void *resource, *background;
     void *palette;
-    void *graphics;
-    void *firstResource;
-    s32 offA;
-    s32 offB;
-    u32 *verticalRepeat;
-    u32 *ptr;
-    u32 *horizontalRepeat;
-    u16 *keyPaletteBank;
-    u16 *cursorPaletteBank;
-    u16 keyPaletteIndex;
-    u16 cursorPaletteIndex;
-    u8 *verticalHistory;
-    *selection = (zero = 0);
-    offA = (u32) & ((struct PasswordMenu *)0)->unknown348;
-    *(u32 *)((u8 *)s + offA) = zero;
-    offB = (u32) & ((struct PasswordMenu *)0)->position;
-    *(u32 *)((u8 *)s + offB) = zero;
-    offA = (u32) & ((struct PasswordMenu *)0)->verticalHistory;
-    verticalHistory = (u8 *)s + offA;
-    *(u16 *)verticalHistory = zero;
-    offB = (u32) & ((struct PasswordMenu *)0)->horizontalHistory;
-    *(u16 *)((u8 *)s + offB) = zero;
-    verticalRepeat = (u32 *)(&s->verticalRepeat);
-    offB = (u32) & ((struct PasswordMenu *)0)->horizontalRepeat;
-    horizontalRepeat = (u32 *)((u8 *)s + offB);
-    *horizontalRepeat = (one = 1);
-    *verticalRepeat = one;
-    *(u16 *)(&s->state) = zero;
+    s->selection = 0;
+    s->unknown348 = 0;
+    s->position = 0;
+    s->verticalHistory = 0;
+    s->horizontalHistory = 0;
+    s->verticalRepeat = s->horizontalRepeat = 1;
+    s->state = 0;
     PasswordMenu_LoadSelections(s);
-    if (gSelectionMenuParameters.S) {
-        *selection = 0x41;
-    }
+    if (gSelectionMenuParameters.S)
+        s->selection = 0x41;
     Bg_ClearTilemap(0);
-    BgGfx_LoadTilemapSimple(0, 0, 0, 0, zero);
+    BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     Bg_ClearTilemap(2);
-    BgGfx_LoadTilemapSimple(2, 0, 0, 0, zero);
+    BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
     Bg_ClearTilemap(3);
-    BgGfx_LoadTilemapSimple(3, 0, 0, 0, zero);
+    BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     background = ScriptProc_Start(0xC091, 0x3536);
     s->background = background;
     layer = 8;
-    Bg_SetupLayers(2, 0, background, 0, zero, one, &layer);
-    BgGfx_LoadTilemapSimple(3, 0, 0, 0, zero);
+    Bg_SetupLayers(2, 0, background, 0, 0, 1, &layer);
+    BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     palette = ((struct PasswordMenuPalette *)ScriptProc_Start(0x92B3, 0x204))->colors;
-    CpuSet(palette, gBgPaletteBuffer, size = 0x100);
+    CpuSet(palette, gBgPaletteBuffer, 0x100);
     resource = ScriptProc_Start(0xCB05, 0xE2AB);
-    firstResource = &s->widgets[0].resource;
-    ResourceHeader_Relocate(firstResource, resource);
-    AnimSprite_InitLinked(&s->widgets[0].sprite, firstResource, 0x39, 0x10, zero, zero, zero, zero);
-    secondResource = (u8 *)&s->widgets[1].resource;
-    ResourceHeader_Relocate(secondResource, resource);
-    AnimSprite_InitLinked(&s->widgets[1].sprite, secondResource, 0x16, 0x10, zero, zero, zero, zero);
-    graphics = &s->widgets[2].resource;
-    ResourceHeader_Relocate(graphics, resource);
-    AnimSprite_InitLinked(&s->widgets[2].sprite, graphics, 0x18, 0x10, zero, zero, zero, zero);
-    graphics = &s->widgets[3].resource;
-    ResourceHeader_Relocate(graphics, resource);
-    AnimSprite_InitLinked(&s->widgets[3].sprite, graphics, 0x32, 0x10, zero, zero, zero, zero);
-    {
-        u32 *save = (u32 *)(&s->savedKeyPalette);
-        u32 old;
-        ptr = (u32 *)&s->widgets[1].sprite.palette;
-        old = *ptr;
-        *save = old;
-        graphics = &s->keyColors;
-        CpuSet((void *)old, graphics, 0x10);
-        *ptr = (u32)graphics;
-    }
-    *(void **)(&s->widgets[2].sprite.palette) = graphics;
-    keyPaletteBank = (u16 *)(&s->widgets[1].sprite.paletteBank);
-    keyPaletteIndex = 0xE000;
-    *keyPaletteBank = keyPaletteIndex;
-    keyPaletteBank = (u16 *)(&s->widgets[2].sprite.paletteBank);
-    {
-        u32 palette = 0xE002;
-        *keyPaletteBank = palette;
-    }
+    ResourceHeader_Relocate(&s->widgets[0].resource, resource);
+    AnimSprite_InitLinked(&s->widgets[0].sprite, &s->widgets[0].resource, 0x39, 0x10, 0, 0, 0, 0);
+    ResourceHeader_Relocate(&s->widgets[1].resource, resource);
+    AnimSprite_InitLinked(&s->widgets[1].sprite, &s->widgets[1].resource, 0x16, 0x10, 0, 0, 0, 0);
+    ResourceHeader_Relocate(&s->widgets[2].resource, resource);
+    AnimSprite_InitLinked(&s->widgets[2].sprite, &s->widgets[2].resource, 0x18, 0x10, 0, 0, 0, 0);
+    ResourceHeader_Relocate(&s->widgets[3].resource, resource);
+    AnimSprite_InitLinked(&s->widgets[3].sprite, &s->widgets[3].resource, 0x32, 0x10, 0, 0, 0, 0);
+    s->savedKeyPalette = s->widgets[1].sprite.palette;
+    CpuSet(s->savedKeyPalette, s->keyColors, 0x10);
+    s->widgets[1].sprite.palette = s->keyColors;
+    s->widgets[2].sprite.palette = s->keyColors;
+    s->widgets[1].sprite.paletteBank = 0xE000;
+    s->widgets[2].sprite.paletteBank = 0xE002;
     resource = ScriptProc_Start(0xCB05, 0x530D);
-    offA = (u32) & ((struct PasswordMenu *)0)->widgets[4].resource;
-    graphics = (u8 *)s + offA;
-    ResourceHeader_Relocate(graphics, resource);
-    offB = (u32) & ((struct PasswordMenu *)0)->widgets[4].sprite;
-    AnimSprite_InitLinked((u8 *)s + offB, graphics, 0x8C, 0x10, one, zero, zero, zero);
-    offB = (u32) & ((struct PasswordMenu *)0)->widgets[5].resource;
-    graphics = (u8 *)s + offB;
-    ResourceHeader_Relocate(graphics, resource);
-    AnimSprite_InitLinked(&s->widgets[5].sprite, graphics, 0x8D, 0x10, zero, zero, zero, zero);
-    *(u32 *)(&s->widgets[4].sprite.flags) &= ~1;
-    *(u32 *)(&s->widgets[5].sprite.flags) |= one;
-    {
-        u32 *save = (u32 *)(&s->savedCursorPalette);
-        u32 old;
-        ptr = (u32 *)(&s->widgets[5].sprite.palette);
-        old = *ptr;
-        *save = old;
-        graphics = &s->cursorColors;
-        CpuSet((void *)old, graphics, 0x10);
-        *ptr = (u32)graphics;
-    }
-    cursorPaletteBank = (u16 *)(&s->widgets[5].sprite.paletteBank);
-    cursorPaletteIndex = 0xE010;
-    *cursorPaletteBank = cursorPaletteIndex;
-    s->fadeShift = zero;
-    Menu_StartFadeIn(0);
+    ResourceHeader_Relocate(&s->widgets[4].resource, resource);
+    AnimSprite_InitLinked(&s->widgets[4].sprite, &s->widgets[4].resource, 0x8C, 0x10, 1, 0, 0, 0);
+    ResourceHeader_Relocate(&s->widgets[5].resource, resource);
+    AnimSprite_InitLinked(&s->widgets[5].sprite, &s->widgets[5].resource, 0x8D, 0x10, 0, 0, 0, 0);
+    s->widgets[4].sprite.flags &= ~1;
+    s->widgets[5].sprite.flags |= 1;
+    s->savedCursorPalette = s->widgets[5].sprite.palette;
+    CpuSet(s->savedCursorPalette, s->cursorColors, 0x10);
+    s->widgets[5].sprite.palette = s->cursorColors;
+    s->widgets[5].sprite.paletteBank = 0xE010;
+    Menu_StartFadeIn(s->fadeShift = 0);
     PasswordMenu_UpdateKeyboardCursor(s);
     PasswordMenu_BuildLabels(s);
     return 0;
@@ -779,7 +686,7 @@ u32 PasswordDisplay_Update(struct PasswordDisplay *p)
         case 0:
             if (p->frame <= 20 && !(p->frame & 1))
                 Sound_PlaySong(628);
-            if (p->frame > 59 && (gPadState[1] & 8)) {
+            if (p->frame > 59 && (gPadState[1] & START_BUTTON)) {
                 Sound_PlaySong(221);
                 p->state = 1;
                 Menu_StartFadeOut(p->fadeShift);
@@ -809,52 +716,36 @@ s32 PasswordDisplay_Initialize(struct PasswordDisplay *p)
     s32 row, i, j, code;
     u8 *out;
     s32 *w;
-    u32 size;
+    u32 layer;
 
     EncodedRecord_EncodeFields(p->encoded);
     src = p->encoded;
-    row = 0;
-    do {
+    for (row = 0; row < 4; row++) {
         out = p->text.rows[row];
-        i = 0;
-        do {
+        for (i = 0; i < 6; i++) {
             code = *src++ << 1;
             if (code > 0x59) {
-                j = 0;
-                do {
+                for (j = 0; j < 8; j++)
                     *out++ = gUnk_086136D8[j];
-                    j++;
-                } while (j <= 7);
             }
-            {
-                u8 *m = gScriptMessageParameters.text + code;
-                *out++ = m[0];
-                *out++ = m[1];
-            }
+            *out++ = gScriptMessageParameters.text[code];
+            *out++ = gScriptMessageParameters.text[code + 1];
             if (code > 0x59) {
-                j = 0;
-                do {
+                for (j = 0; j < 9; j++)
                     *out++ = gUnk_086136E4[j];
-                    j++;
-                } while (j <= 8);
             }
-            i++;
-        } while (i <= 5);
+        }
         *out = 0;
-        row++;
-    } while (row <= 3);
+    }
 
     Bg_ClearTilemap(0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     Bg_ClearTilemap(2);
     BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
     Bg_ClearTilemap(3);
-    {
-        u8 *res = ScriptProc_Start(0xc091, 0x3536);
-        p->background = res;
-        size = 12;
-        Bg_SetupLayers(2, 0, res, 0, 0, 1, &size);
-    }
+    p->background = ScriptProc_Start(0xc091, 0x3536);
+    layer = 12;
+    Bg_SetupLayers(2, 0, p->background, 0, 0, 1, &layer);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     CpuSet(((struct PasswordMenuPalette *)ScriptProc_Start(0x92b3, 0x204))->colors,
            gBgPaletteBuffer, 0x100);

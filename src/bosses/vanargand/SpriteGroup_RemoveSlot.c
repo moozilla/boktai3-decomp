@@ -1,45 +1,21 @@
-/* Tentative family and field names, based on static accesses. */
-#include "global.h"
+#include "bosses/vanargand/sprite_trail.h"
+#include "scene/collision/spatial_index.h"
+
 void Sprite_Remove(void *);
-struct SpriteGroupSprite {
-    u32 flags;
-    u8 unknown4[0x28];
-};
-struct SpriteGroupSlot {
-    u8 unknown0[0xC8];
-    u32 flags;
-    u8 unknownCC[0x3C];
-    struct SpriteGroupSprite sprites[7];
-};
-struct SpriteGroup {
-    u8 unknown0[0x18];
-    u32 activeSlots;
-};
-u32 SpriteGroup_RemoveSlot(struct SpriteGroup *p, struct SpriteGroupSlot *slot, s32 index)
+
+u32 SpriteGroup_RemoveSlot(struct SpriteTrailPool *pool, struct SpriteTrail *trail, s32 index)
 {
-    struct SpriteGroupSprite *sprite = slot->sprites;
-    u32 *flags;
-    s32 i = 3;
-    do {
+    s32 i;
+    struct DisplaySequenceSprite *sprite = trail->head;
+    u32 mask;
+    for (i = 0; i < 4; i++, sprite++)
         Sprite_Remove(sprite);
-        i--;
-        sprite++;
-    } while (i >= 0);
-    sprite = &slot->sprites[4];
-    flags = &slot->flags;
-    {
-        u32 one = 1;
-        i = 2;
-        do {
-            sprite->flags |= one;
-            Sprite_Remove(sprite);
-            i--;
-            sprite++;
-        } while (i >= 0);
+    sprite = trail->tail;
+    for (i = 0; i < 3; i++, sprite++) {
+        sprite->flags |= 1;
+        Sprite_Remove(sprite);
     }
-    {
-        u32 one = 1;
-        *flags |= one;
-        p->activeSlots &= ~(one << index);
-    }
+    mask = 1;
+    ((struct SpatialEntry *)trail->renderCollider)->flags |= 1;
+    pool->activeMask &= ~(mask << index);
 }

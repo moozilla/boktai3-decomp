@@ -1,21 +1,10 @@
-#include "global.h"
+#include "scene/actor/modifier_list.h"
 
-void ModifierMenu_HideDisplayObjects(u8 *p)
+void ModifierMenu_HideDisplayObjects(struct ModifierMenu *menu)
 {
-    u32 m = 1;
-    u32 *q = (u32 *)(p + 0x184);
-    s32 i = 0x11;
-    do {
-        *q |= m;
-        q = (u32 *)((u8 *)q + 0x60);
-        i--;
-    } while (i >= 0);
-    m = 1;
-    q = (u32 *)(p + 0xE3C);
-    i = 4;
-    do {
-        *q |= m;
-        q = (u32 *)((u8 *)q + 0x60);
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 18; i++)
+        menu->displays[i].flags |= 1;
+    for (i = 0; i < 5; i++)
+        menu->preview.view.parts[i].flags |= 1;
 }

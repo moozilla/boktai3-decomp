@@ -6,6 +6,7 @@
 #include "objects/scene_object.h"
 #include "engine/video/display_sequence.h"
 #include "engine/math/monster_particle_random.h"
+#include "effects/effect_group.h"
 struct SceneActorSequenceDrawable {
     struct SceneActorControlMotionDrawable drawable;
     void *sequenceResource;
@@ -27,10 +28,8 @@ s32 SceneActorTerrain_FindReachableCell(struct ContactPosition *, s32, s32);
 s16 Math_GetVectorLength(s16, s16);
 s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPosition *);
 s32 Terrain_ApplyBlocked(void *, struct ContactPosition *, struct ContactPosition *);
-u8 *Path_GetPointData(void *);
+struct SceneActorRoutePoint *Path_GetPointData(struct SceneActorRouteDefinition *);
 s32 Inventory_GetItemId(u32);
 s32 Inventory_GetItemPackedState(u32);
 u32 ActorMode_SelectOddStateVariant(struct ChaseActor *);
-void ImpactParticleGroup_SpawnBouncing(u32, u32, struct SceneExtent *, struct SceneExtent *,
-                                       struct SceneExtent *, u32, u32);
 #endif

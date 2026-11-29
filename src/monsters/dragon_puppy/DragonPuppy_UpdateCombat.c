@@ -22,13 +22,11 @@ s32 DragonPuppy_UpdateCombat(struct DragonPuppy *p)
     struct ContactPackedVector size;
     struct ContactCollider *collider;
     if (Engine_PauseBits(0x400))
-        goto paused;
+        return 0;
     {
         u32 mask = 4;
-        if (gPlayerSlotStatus[0] & mask) {
-        paused:
+        if (gPlayerSlotStatus[0] & mask)
             return 0;
-        }
     }
     Callback_InvokeActor(p, p->update);
     p->sprite.flags &= ~1;
@@ -53,8 +51,6 @@ s32 DragonPuppy_UpdateCombat(struct DragonPuppy *p)
                                    p->collider.costFlags == 4, p->hudValue148);
         }
         if (p->health <= 0) {
-            const u16 *table;
-            s32 count;
             p->defeated = 1;
             Sound_PlaySong(0x530);
             {
@@ -63,14 +59,14 @@ s32 DragonPuppy_UpdateCombat(struct DragonPuppy *p)
                 v->y += 200;
             }
             velocity.x = -4;
-            table = gRandomTable;
-            velocity.y = ParticleRandom_ReadDirectSample(table) & 3;
+            velocity.y = ParticleRandom_ReadDirectSample(gRandomTable) & 3;
             velocity.z = -4;
             size.x = 24;
-            size.y = (ParticleRandom_ReadDirectSample(table) & 3) + 1;
+            size.y = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 1;
             size.z = 24;
-            count = (ParticleRandom_ReadDirectSample(table) & 3) + 4;
-            ImpactParticleGroup_SpawnBouncing(count, 0x16, &position, &velocity, &size, 15, 15);
+            ImpactParticleGroup_SpawnBouncing(
+                ((ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 4), 0x16, &position,
+                &velocity, &size, 15, 15);
             Anim_RestartSequence(&p->animation, p->deathAnimation, 5, p->deathVariant, 0);
             AnimData_SelectPaletteBank(p->palette, 0x1b9);
             p->flashTimer = 0;

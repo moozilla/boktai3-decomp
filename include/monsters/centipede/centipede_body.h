@@ -10,6 +10,12 @@
 #include "engine/engine.h"
 #include "link/session/room_actor.h"
 /* Complete allocation used by Centipede_Create; private roles are tentative. */
+/* The route being followed; its position is the point approached. */
+struct CentipedeRoute {
+    u8 unknown0[0xC];
+    struct ContactPosition waypoint;
+};
+
 struct TentacleBody {
     struct RoomActor base;
     struct TentacleAnimationSegment segments[4];
@@ -21,7 +27,8 @@ struct TentacleBody {
     u16 routeHistory[6];
     struct SceneActorBody markedSegmentBody;
     u16 attackFlags;
-    u8 unknown8D2[2];
+    u8 unknown8D2;
+    u8 trailDelay; /* confidence=low: frames until the segment positions shift again */
     s8 oscillationDirection;
     u8 unknown8D5;
     s16 hitReactionTimer;
@@ -34,8 +41,8 @@ struct TentacleBody {
     s32 pendingImpulse;
     struct TentacleAnimationSegment *impulseSegment;
     u16 unknown8F4;
-    u8 unknown8F6[0xE];
-    struct ContactPosition waypoint;
+    u8 unknown8F6[2];
+    struct CentipedeRoute route; /* +8f8 */
     u8 unknown90C[0x18];
     struct ContactPosition returnCenter, savedPosition;
 };
@@ -44,7 +51,7 @@ void SceneActorBehavior_ApplyContactReaction(struct SceneActorBehaviorContactVie
                                              struct SceneActorBehaviorContactView *,
                                              struct RoomActor *);
 void Centipede_EnterHitReaction(struct ChaseActor *);
-void CentipedeBody_GetDirectionFrame(u8, u32 *, u32 *);
+void CentipedeBody_GetDirectionFrame(u16, u32 *, u32 *);
 void CentipedeBody_ResetDirectionalAnimations(void *, s32);
 void CentipedeBody_RefreshDirectionalAnimations(void *, s32);
 void Centipede_AssignSegmentPhases(void *);
@@ -59,12 +66,12 @@ void CentipedeBody_BeginDirectedAttack(struct ChaseActor *actor);
 void CentipedeBody_UpdateAttackRecovery(struct ChaseActor *actor, s32 frame);
 void SceneActor_AimArcAtPlayer(void *);
 void CentipedeBody_OnAttackCollision(u8 *unused, struct ContactCollider *obj,
-                                    struct ChaseActor *ctx);
+                                     struct ChaseActor *ctx);
 void CentipedeBody_OnBodyContact(struct SceneActorBehaviorContactView *source,
-                                struct SceneActorBehaviorContactView *destination,
-                                struct ChaseActor *actor);
-void CentipedeBody_UpdateAttackWindup(struct RoomActor *actor);
-void CentipedeBody_ResetDirectionalPose(struct RoomActor *actor);
+                                 struct SceneActorBehaviorContactView *destination,
+                                 struct ChaseActor *actor);
+void CentipedeBody_UpdateAttackWindup(struct ChaseActor *actor);
+void CentipedeBody_ResetDirectionalPose(struct ChaseActor *actor);
 void CentipedeBody_OnIdleState(void);
 void CentipedeBody_UpdateInactiveState(void);
 void CentipedeBody_UpdateTimedAction(struct ChaseActor *p, s32 time);
@@ -73,8 +80,8 @@ void CentipedeBody_UpdateAnimationEleven(struct ChaseActor *p);
 void CentipedeBody_UpdateSpreadWindup(struct ChaseActor *actor);
 void CentipedeBody_UpdateSpreadPreparation(struct ChaseActor *actor);
 
-static inline void CentipedeBody_SelectAnimation(struct RoomActor *actor, u32 selection, u32 variant,
-                                                u32 flags)
+static inline void CentipedeBody_SelectAnimation(struct RoomActor *actor, u32 selection,
+                                                 u32 variant, u32 flags)
 {
     u32 force;
     if (flags & 0x10) {

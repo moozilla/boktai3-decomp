@@ -61,10 +61,8 @@ void ActorEffect_InitializeOffset(struct SabataAttackActor *actor)
     angle = ProjectileDirection(volume);
     x = gUnk_086149C4[(angle + 0x40) & 0xFF];
     z = gUnk_086149C4[angle & 0xFF];
-    x = ScaleQ12(0xB4 * x);
-    pos.x = pos.x + x;
-    z = ScaleQ12(0xB4 * z);
-    pos.z = pos.z + z;
+    pos.x += ScaleQ12(0xB4 * x);
+    pos.z += ScaleQ12(0xB4 * z);
     Projectile_CreateForOwner(&actor->projectileParameters, (s16 *)&pos, 1);
 }
 
@@ -141,9 +139,9 @@ void Sabata_UpdateRepeatedShot(struct SabataAttackActor *actor)
             if (actor->timer > 10) {
                 s32 result = SabataImpact_TestForwardPoint(actor);
                 if (result) {
-                    u32 phase = 2, zero = 0;
+                    u32 phase = 2;
                     actor->phase = phase;
-                    actor->timer = zero;
+                    actor->timer = 0;
                     ActorEffect_InitializeOffset(volume);
                 } else {
                     actor->pending = 1;
@@ -281,7 +279,7 @@ void sub_0817AEC8(void *, int);
 
 void Sabata_ConfigureAttackCollider(void *, int, int, int);
 
-void SceneActors_SetParticleControlMode(void *, int);
+void SceneActors_SetParticleControlMode(struct SabataActorState *, int);
 
 // confidence=low: decays impact speed, then plays a recovery animation
 

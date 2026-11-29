@@ -1,14 +1,11 @@
 #include "objects/warp_circle/warp_circle.h"
 void WarpCircle_LowerLift(struct WarpCircle *actor)
 {
-    u8 *lift = &actor->lift;
-    u32 value = *lift;
-    if (value > 1)
-        value -= 2;
+    if (actor->lift > 1)
+        actor->lift -= 2;
     else
-        value = 0;
-    *lift = value;
-    actor->sprite.position.y = (u16)actor->world.y + actor->lift;
+        actor->lift = 0;
+    actor->sprite.position.y = actor->world.y + actor->lift;
     if (!actor->lift) {
         actor->sprite.flags &= ~0x200;
         actor->sprite.renderMode = 3;

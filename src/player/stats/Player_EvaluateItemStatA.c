@@ -1,4 +1,3 @@
-#define Player_ComputeIndexedStatA Player_GetSpecialAttackPower
 #include "global.h"
 #include "player/player.h"
 #include "system/game_state/game_state.h"
@@ -20,35 +19,20 @@ s32 Player_EvaluateItemStatA(struct PlayerActionEntry *item,
     struct PlayerStatModifierContext context;
     struct PlayerActionDescriptor descriptor;
     s32 index;
-    s32 *dst;
-    s16 *src;
     s32 i;
     s32 value;
-    s16 *statValues;
-    struct PlayerStatModifierContext *modifiers;
-    struct PlayerActionEntry **entry;
-    u8 *override;
     if (item->kind == 0x30)
         return Player_GetSpecialAttackPower(0, 0x30);
     index = reference->index;
-    statValues = stats;
-    modifiers = &context;
-    override = &context.statBOverrideEnabled;
-    entry = &context.actionEntry;
-    src = gGameState->party;
-    dst = equipment;
-    for (i = 3; i >= 0; i--)
-        *dst++ = *src++;
+    for (i = 0; i < 4; i++)
+        equipment[i] = gGameState->party[i];
     if (reference)
         equipment[reference->slot] = index;
-    PlayerAction_RefreshFlagState(0, statValues, index);
+    PlayerAction_RefreshFlagState(0, stats, index);
     ActionRecord_CopyFromEntry(item, &descriptor);
-    Player_BuildActionModifiers(0, modifiers, &descriptor);
-    value = (s16)gGameState->baseStats[2] + (s16)gGameState->statBonuses[2] + statValues[5];
-    {
-        u8 zero = 0;
-        *override = zero;
-        *entry = item;
-        return Player_CalculateActionStat(zero, modifiers, value);
-    }
+    Player_BuildActionModifiers(0, &context, &descriptor);
+    value = gGameState->baseStats[2] + gGameState->statBonuses[2] + stats[5];
+    context.statBOverrideEnabled = 0;
+    context.actionEntry = item;
+    return Player_CalculateActionStat(0, &context, value);
 }

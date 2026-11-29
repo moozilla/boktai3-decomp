@@ -15,11 +15,11 @@ void SceneHud_UpdateActionFeedback(struct SceneHudState *p)
         Sound_PlaySong(0x10E);
     if (++p->actionTransferDelay < 12) {
         if ((p->actionTransferDelay >> 1) & 1)
-            p->actionFeedbackY = 104;
+            p->actionPanelWidgets[3].position.y = 104;
         else
-            p->actionFeedbackY = 104 - ((20 - p->actionTransferDelay) >> 3);
+            p->actionPanelWidgets[3].position.y = 104 - ((20 - p->actionTransferDelay) >> 3);
     } else if (p->actionTransferDelay < 16)
-        p->actionFeedbackY = 104;
+        p->actionPanelWidgets[3].position.y = 104;
     else {
         SceneHud_RefreshActionIcons(p);
         Hud_SetInteractionCallback(p, PauseMenu_OnItemUseSelectionUpdate, 1);

@@ -41,7 +41,7 @@ void ActorSoundPhase_UpdateConditionalStop(struct ActorSoundPhase *p)
             q->st = v;
         } while (0);
     }
-    if (q->af != 0) {
+    if (q->af) {
         VanargandPair_UpdatePairConditions(p);
         VanargandPair_ApplyPairTransition(p);
     }

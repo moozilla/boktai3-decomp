@@ -35,17 +35,15 @@ void Camera_UpdatePlayerBlendOffset(struct ColliderActor *actor)
     struct ColliderActorVector delta;
     struct ColliderActorExtent offset;
     struct ColliderActorVector *out;
-    struct ColliderActorVector *position;
     if (shift > 15)
         shift = 16;
     else if (shift == 0)
         shift = 1;
     out = &delta;
     anchor = &actor->position;
-    position = player;
-    delta.x = position->x - anchor->x;
-    out->y = position->y - anchor->y;
-    out->z = position->z - anchor->z;
+    delta.x = player->x - anchor->x;
+    out->y = player->y - anchor->y;
+    out->z = player->z - anchor->z;
     offset.x = actor->position.x + ScaleOffset(delta.x, shift);
     offset.z = actor->position.z + ScaleOffset(delta.z, shift);
     offset.y = player->y;

@@ -24,41 +24,37 @@ void LightFixture_EnterState(struct PooledInteractable *slot, u32 state)
 /* Returns 1 once after a state starts. */
 u32 LightFixture_ConsumeEnteredFlag(struct PooledInteractable *slot)
 {
-    u32 r;
-    if (slot->entered == 0) {
-        r = 0;
-    } else {
+    if (slot->entered) {
         slot->entered = 0;
-        r = 1;
+        return 1;
     }
-    return r;
+    return 0;
 }
 
 /* Collider callback: moves to state 3 or 4 when hit by the matching attack kind. */
-void LightFixture_OnHit(struct SceneCollider *other, u32 unused, struct PooledInteractable *slot)
+void LightFixture_OnHit(struct SceneCollider *other, u32 unused, void *context)
 {
-    struct PooledInteractable *c = slot;
+    struct PooledInteractable *slot = context;
     if (slot->state == 1) {
         if (SceneCollider_ReadReactionFlags(other, 4))
             LightFixture_EnterState(slot, 3);
     } else if (slot->state == 2) {
         if (SceneCollider_ReadReactionFlags(other, 8))
-            LightFixture_EnterState(c, 4);
+            LightFixture_EnterState(slot, 4);
     }
 }
 
-s32 LightFixture_InitSlot(struct PooledInteractableManager *manager, struct PooledInteractable *slot)
+s32 LightFixture_InitSlot(struct PooledInteractableManager *manager,
+                          struct PooledInteractable *slot)
 {
     struct SceneExtent dimensions, scale, offset;
     void *resource;
-    void *drawable;
     void *collider;
     slot->resource = manager->resources;
     resource = slot->resource;
     ZeroFill8(&dimensions);
-    drawable = &slot->drawable;
-    AnimSprite_InitCleared(drawable, resource, 0, 1, 2, 0, 60, &dimensions);
-    Anim_SetKeyframes(drawable, slot->resource, 0, 1, 0);
+    AnimSprite_InitCleared(&slot->drawable, resource, 0, 1, 2, 0, 60, &dimensions);
+    Anim_SetKeyframes(&slot->drawable, slot->resource, 0, 1, 0);
     collider = &slot->collider;
     scale.x = 128;
     scale.y = 128;
@@ -97,7 +93,7 @@ void LightFixture_NullCallback(void)
 }
 
 void LightFixture_UpdateAnimation(struct PooledInteractableManager *manager,
-                               struct PooledInteractable *slot)
+                                  struct PooledInteractable *slot)
 {
     if (LightFixture_ConsumeEnteredFlag(slot)) {
         void *q = &slot->drawable;
@@ -134,37 +130,34 @@ void LightFixture_React(struct PooledInteractableManager *manager, struct Pooled
         LightFixture_EnterState(slot, 2);
 }
 
-/* Particle emission uses packed coordinate fields. */
-#define POSITION (*(struct SceneExtent *)&slot->drawable.position)
-
-void LightFixture_Activate(struct PooledInteractableManager *manager, struct PooledInteractable *slot)
+void LightFixture_Activate(struct PooledInteractableManager *manager,
+                           struct PooledInteractable *slot)
 {
-    struct SceneExtent effect;
+    struct ContactPosition effect;
     if (LightFixture_ConsumeEnteredFlag(slot)) {
-        void *drawable = &slot->drawable;
-        Anim_SetKeyframes(drawable, slot->resource, gUnk_086049CE[slot->kind][0], 1, 0);
+        Anim_SetKeyframes(&slot->drawable, slot->resource, gUnk_086049CE[slot->kind][0], 1, 0);
         slot->flash = 10;
         LightFixture_RunScript(slot);
         if (slot->kind != 2) {
-            Anim_SelectPaletteBank(drawable, gUnk_086049DA[slot->kind] + 1);
-            effect = POSITION;
-            effect.x = POSITION.x;
-            effect.y = POSITION.y + 400;
-            effect.z = POSITION.z;
+            Anim_SelectPaletteBank(&slot->drawable, gUnk_086049DA[slot->kind] + 1);
+            effect = slot->drawable.position;
+            effect.x = slot->drawable.position.x;
+            effect.y = slot->drawable.position.y + 400;
+            effect.z = slot->drawable.position.z;
             ImpactBurst_EmitDirectional(1, 2, 0x2001, 64, 0, 0, 0, 0, 4, 2, &effect);
-            effect.x = POSITION.x - 64;
-            effect.y = POSITION.y + 192;
-            effect.z = POSITION.z + 64;
+            effect.x = slot->drawable.position.x - 64;
+            effect.y = slot->drawable.position.y + 192;
+            effect.z = slot->drawable.position.z + 64;
             ImpactBurst_EmitDirectional(1, 2, 0x2001, 64, 0, 0, 0, 0, 4, 2, &effect);
-            effect.x = POSITION.x + 64;
-            effect.y = POSITION.y + 192;
-            effect.z = POSITION.z - 64;
+            effect.x = slot->drawable.position.x + 64;
+            effect.y = slot->drawable.position.y + 192;
+            effect.z = slot->drawable.position.z - 64;
             ImpactBurst_EmitDirectional(1, 2, 0x2001, 64, 0, 0, 0, 0, 4, 2, &effect);
         } else {
-            effect = POSITION;
-            effect.x = POSITION.x;
-            effect.y = POSITION.y + 200;
-            effect.z = POSITION.z;
+            effect = slot->drawable.position;
+            effect.x = slot->drawable.position.x;
+            effect.y = slot->drawable.position.y + 200;
+            effect.z = slot->drawable.position.z;
             ImpactBurst_EmitDirectional(1, 2, 0x2001, 64, 0, 0, 0, 0, 4, 2, &effect);
         }
     }
@@ -172,28 +165,27 @@ void LightFixture_Activate(struct PooledInteractableManager *manager, struct Poo
         LightFixture_EnterState(slot, 1);
 }
 
-#undef POSITION
-
 /* Motion 1: steps along the route and moves the position by the step. */
-void LightFixture_UpdateRouteMotion(struct PooledInteractable *s)
+void LightFixture_UpdateRouteMotion(struct PooledInteractable *slot)
 {
-    void *q = &s->route;
-    if (s->delay != 0) {
-        s->delay--;
+    void *route = &slot->route;
+    if (slot->delay != 0) {
+        slot->delay--;
     } else {
-        struct ContactPosition *r = &s->drawable.position;
-        struct SceneExtent *op;
+        struct ContactPosition *position = &slot->drawable.position;
+        struct SceneExtent *step;
         struct {
-            u32 w;
-            struct SceneExtent o;
-        } m;
-        op = &m.o;
-        if ((u8)Route_GetMovementTowardCurrentPoint(q, r, op, &m.w, s->range, s->range, s->speed)) {
-            Route_AdvancePoint(q);
-            s->delay = Route_GetCurrentPointNodeId(q);
+            u32 distance;
+            struct SceneExtent step;
+        } movement;
+        step = &movement.step;
+        if ((u8)Route_GetMovementTowardCurrentPoint(route, position, step, &movement.distance,
+                                                    slot->range, slot->range, slot->speed)) {
+            Route_AdvancePoint(route);
+            slot->delay = Route_GetCurrentPointNodeId(route);
         }
-        r->x += op->x;
-        s->drawable.position.z += op->z;
+        position->x += step->x;
+        slot->drawable.position.z += step->z;
     }
 }
 
@@ -315,13 +307,13 @@ s32 LightFixture_ScriptCreate(void)
         return -1;
     slot = LightFixture_FindFreeSlot(manager);
     if (!slot)
-        goto fail;
+        return -1;
     slot->motion = 0;
     placed = 0;
     if (Script_SeekToKeyword('r')) {
         s32 route = Script_GetValue(), point = Script_GetValue(), mode = Script_GetValue();
         if (!Route_Start(&slot->route, route, point, mode))
-            goto fail;
+            return -1;
         slot->motion = 1;
         slot->delay = Route_GetCurrentPointNodeId(&slot->route);
         slot->speed = Script_GetValue();
@@ -334,7 +326,7 @@ s32 LightFixture_ScriptCreate(void)
         slot->offset = Script_GetValue();
         slot->target = MovingPlatform_GetPositionByName(target);
         if (!slot->target)
-            goto fail;
+            return -1;
         slot->motion = 2;
         position = *slot->target;
         placed = 1;
@@ -345,10 +337,8 @@ s32 LightFixture_ScriptCreate(void)
         position.z = Script_GetValue();
         placed = 1;
     }
-    if (!placed) {
-    fail:
+    if (!placed)
         return -1;
-    }
     LightFixture_EnterState(slot, Script_GetKeywordValue('m', 1));
     slot->flags = Script_GetKeywordValue('f', 0);
     slot->timeout = Script_GetKeywordValue('d', 120);

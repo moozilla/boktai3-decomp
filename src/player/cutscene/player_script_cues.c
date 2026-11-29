@@ -2,12 +2,9 @@
 
 s32 ScriptActor_GetDirectionFromScript(void)
 {
-    s32 result;
-    if (Script_SeekToKeyword(0x64) == 0)
-        result = -1;
-    else
-        result = Script_GetValue();
-    return result;
+    if (Script_SeekToKeyword('d'))
+        return Script_GetValue();
+    return -1;
 }
 
 s32 ScriptActor_GetCueOptionFromScript(void)
@@ -332,7 +329,8 @@ void ScriptActor_PlayMotion30FromScript(void)
         else
             lengthOption = 0;
         direction = ScriptActor_GetDirectionFromScript();
-        PlayerCue_Motion30(player, direction, motionOption, lengthOption, ScriptActor_GetCueOptionFromScript());
+        PlayerCue_Motion30(player, direction, motionOption, lengthOption,
+                           ScriptActor_GetCueOptionFromScript());
         ScriptActor_EnableCompletionScript(player);
     }
 }
@@ -481,16 +479,18 @@ void ScriptActor_AimFromScript(void)
     }
 }
 
+#define CUE_SHOOT_DEFAULT_PARAMETER 0x20
+
 void ScriptActor_ShootFromScript(void)
 {
     s32 index = Script_GetActorIndex();
     struct Player *player = gPlayers[index];
     s32 direction;
     if (player != 0) {
-        if (Script_SeekToKeyword(0x6c) != 0)
+        if (Script_SeekToKeyword('l') != 0)
             direction = Script_GetValue();
         else
-            direction = 0x20;
+            direction = CUE_SHOOT_DEFAULT_PARAMETER;
         PlayerCue_Shoot(player, direction, ScriptActor_GetCueOptionFromScript());
         ScriptActor_EnableCompletionScript(player);
     }
@@ -590,7 +590,7 @@ void ScriptActor_FaceSideFromScript(void)
     struct Player *player = gPlayers[index];
     s32 direction;
     if (player != 0) {
-        if (Script_SeekToKeyword(0x72) != 0)
+        if (Script_SeekToKeyword('r') != 0)
             direction = Script_GetValue();
         else
             direction = 0;
@@ -607,7 +607,7 @@ void ScriptActor_SetModeFromScript(void)
     if (actor && Script_SeekToKeyword('m')) {
         s32 mode = Script_GetValue();
         s32 countOption, amplitudeOption;
-        if ((u32)(mode - 4) <= 1) {
+        if (mode >= 4 && mode <= 5) {
             if (Script_SeekToKeyword('c'))
                 countOption = Script_GetValue();
             else
@@ -632,37 +632,32 @@ void ScriptActor_ResetActionStateFromScript(void)
         PlayerCue_ReleaseControl(player);
 }
 
+#define TIMED_CHARGE_DEFAULT_DURATION   600
+#define TIMED_CHARGE_DEFAULT_REQUIRED   720
+#define PLAYER_SEQUENCE_TIMED_CHARGE    7
+#define PLAYER_ACTION_MODE_PULSE_CHARGE 6
+
 void ScriptActor_StartTimedChargeFromScript(void)
 {
     s32 index = Script_GetActorIndex();
     struct Player *actor = gPlayers[index];
     if (actor != NULL) {
-        u16 *timer;
-        s32 value;
-        if (Script_SeekToKeyword('t')) {
-            value = Script_GetValue();
-            timer = &actor->cueRemaining;
-        } else {
-            timer = &actor->cueRemaining;
-            value = 600;
-        }
-        *timer = value;
+        if (Script_SeekToKeyword('t'))
+            actor->cueRemaining = Script_GetValue();
+        else
+            actor->cueRemaining = TIMED_CHARGE_DEFAULT_DURATION;
         Hud_RegisterTimer(&actor->cueRemaining);
-        if (Script_SeekToKeyword('c')) {
-            value = Script_GetValue();
-            timer = &actor->cueRequired;
-        } else {
-            timer = &actor->cueRequired;
-            value = 720;
-        }
-        *timer = value;
+        if (Script_SeekToKeyword('c'))
+            actor->cueRequired = Script_GetValue();
+        else
+            actor->cueRequired = TIMED_CHARGE_DEFAULT_REQUIRED;
         actor->cueElapsed = 0;
         actor->cueParameter = ScriptActor_GetCueOptionFromScript();
         actor->facing = 4;
         Player_UpdateFacingSide(actor);
         Player_EnterKindTwo(actor);
-        ActorSequence_Begin(actor, 7, 0);
-        if (actor->actionMode == 6)
+        ActorSequence_Begin(actor, PLAYER_SEQUENCE_TIMED_CHARGE, 0);
+        if (actor->actionMode == PLAYER_ACTION_MODE_PULSE_CHARGE)
             actor->triggerAnimationCallback = PlayerCue_UpdateTimedChargePulse;
         else
             actor->triggerAnimationCallback = Player_UpdateTimedChargeAction;

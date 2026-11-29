@@ -2,10 +2,8 @@
 
 void TextSequence_SetState(struct TextSequence *p, u8 v)
 {
-    u8 *q = &p->phase;
-    u32 z = 0;
-    *q = v;
-    *(u16 *)&p->timer = z;
+    p->phase = v;
+    p->timer = 0;
 }
 
 void TextSequence_UpdateFadeIn(struct TextSequence *p, struct TextSequenceStep *e)
@@ -38,25 +36,20 @@ void TextSequence_UpdateFadeIn(struct TextSequence *p, struct TextSequenceStep *
 
 void TextSequence_UpdateHold(struct TextSequence *p, struct TextSequenceStep *step)
 {
-    s16 *c = &p->timer;
-    (*c)++;
-    if (*c >= step->holdFrames)
+    if (++p->timer >= step->holdFrames)
         TextSequence_SetState(p, 2);
 }
 
 void TextSequence_UpdateFadeOut(struct TextSequence *p, struct TextSequenceStep *step)
 {
-    s16 *timer = &p->timer;
-    if (*timer == 0)
+    if (p->timer == 0)
         gObjFadeColor = 0x1084;
-    if (++*timer >= step->fadeOutFrames) {
+    if (++p->timer >= step->fadeOutFrames) {
         TextSequence_SetState(p, 0);
-        do {
-            ++p->stepIndex;
-        } while (0);
+        p->stepIndex++;
         gObjFadeLevel = 0;
     } else {
-        gObjFadeLevel = 64 - Div(*timer << 6, step->fadeOutFrames);
+        gObjFadeLevel = 64 - Div(p->timer << 6, step->fadeOutFrames);
     }
 }
 
@@ -96,7 +89,7 @@ s32 TextSequence_InitializeFromScript(struct TextSequence *p, u32 arg)
     struct TextSequenceStep *e;
     s32 i;
     e = p->steps;
-    if (Script_SeekToKeyword(0x74)) {
+    if (Script_SeekToKeyword('t')) {
         Script_SetPc(sub_08227E9C());
         for (i = 0; i < 64; i++) {
             e->holdFrames = Script_GetValue();
@@ -114,7 +107,7 @@ s32 TextSequence_InitializeFromScript(struct TextSequence *p, u32 arg)
         }
     }
     e = p->steps;
-    if (Script_SeekToKeyword(0x63)) {
+    if (Script_SeekToKeyword('c')) {
         Script_SetPc(sub_08227E9C());
         for (i = 0; i < 64; i++) {
             e->x = Script_GetValue();

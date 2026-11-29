@@ -1,13 +1,11 @@
 #include "global.h"
+#include "link/wireless/wireless_controller.h"
 
-u32 WirelessController_ConsumePeerRefreshRequest(u8 *p)
+u32 WirelessController_ConsumePeerRefreshRequest(WirelessController *p)
 {
-    u32 r;
-    if (p[27] == 0) {
-        r = 0;
-    } else {
-        p[27] = 0;
-        r = 1;
+    if (p->refreshRequested) {
+        p->refreshRequested = FALSE;
+        return TRUE;
     }
-    return r;
+    return FALSE;
 }

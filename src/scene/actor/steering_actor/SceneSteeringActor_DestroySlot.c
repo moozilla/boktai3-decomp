@@ -10,7 +10,7 @@ void SceneSteeringActor_DestroySlot(struct SceneSteeringActorPool *p,
 {
     if (actor->enter) {
         SparkExplosion_Create(&actor->position, 2, 0, Dimension(&actor->collider.unknown3C),
-                            Dimension(&actor->collider.responseParameter), 40, 16);
+                              Dimension(&actor->collider.responseParameter), 40, 16);
         actor->stateFrame = 0;
         if (!actor->shadowStatus) {
             ScaledShadow_Destroy(actor->shadow);
@@ -19,7 +19,7 @@ void SceneSteeringActor_DestroySlot(struct SceneSteeringActorPool *p,
         Sprite_Remove(actor);
         p->used &= ~(1 << actor->index);
         actor->index = -1;
-        actor->state = 0;
+        actor->state = STEERING_INACTIVE;
         actor->enter = 0;
     }
 }

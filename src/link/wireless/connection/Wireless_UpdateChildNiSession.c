@@ -13,9 +13,5 @@ int Wireless_UpdateChildNiSession(WirelessController *p)
     rfu_getMasterSlave();
     Wireless_ExchangeChildNiPacket(p);
     Wireless_PollChildNiSend(p);
-    {
-        void **handlers = gUnk_086056EC;
-        int op = p->operation;
-        Callback_InvokeActor(p, handlers[op]);
-    }
+    Callback_InvokeActor(p, gUnk_086056EC[p->operation]);
 }

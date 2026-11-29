@@ -1,7 +1,6 @@
 #include "effects/sprites/particle_burst_effect.h"
 
-void AbilityScatter_SetStateCallback(struct BurstEntry *effect,
-                                          void (*update)(struct BurstEntry *))
+void AbilityScatter_SetStateCallback(struct BurstEntry *effect, void (*update)(struct BurstEntry *))
 {
     effect->update = update;
     effect->entered = 1;
@@ -260,8 +259,7 @@ s32 SpritePool_StartEntry(struct BurstPos *position, s32 heightOffset, u32 unuse
             return -1;
     } else
         pool = gSceneProcParticles;
-    key = pool->frame;
-    key = SpritePool_MakeKey(key, id);
+    key = SpritePool_MakeKey(pool->frame, id);
     if (SceneProcParticles_TestCapacity(pool, key, 1))
         return -1;
     for (i = 0; i < 6; i++) {
@@ -272,14 +270,12 @@ s32 SpritePool_StartEntry(struct BurstPos *position, s32 heightOffset, u32 unuse
             pool->entries[i].active = 1;
             pool->entries[i].state = 0;
             pool->entries[i].value = 0;
-            key = pool->frame;
-            key = SpritePool_MakeKey(key, id);
+            key = SpritePool_MakeKey(pool->frame, id);
             pool->entries[i].id = key;
             Anim_SetSequence(&pool->entries[i].anim, pool->entries[i].data, 7, 0, 0);
-            SceneProcParticles_SubmitBounds(
-                &pool->entries[i], AbilityScatter_OnAnimationComplete, params->value, id + 1);
-            AbilityScatter_SetStateCallback(&pool->entries[i],
-                                                 AbilityScatter_UpdateFalling);
+            SceneProcParticles_SubmitBounds(&pool->entries[i], AbilityScatter_OnAnimationComplete,
+                                            params->value, id + 1);
+            AbilityScatter_SetStateCallback(&pool->entries[i], AbilityScatter_UpdateFalling);
             Sound_PlaySong(0x3e5);
             return i;
         }

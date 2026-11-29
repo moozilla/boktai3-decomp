@@ -13,7 +13,7 @@ void SceneActorBehavior_ActivatePendingControl(struct RoomActor *actor)
     u32 zero;
     const void *control;
     u32 kind;
-    if (SceneActor_ActionsBlocked((void *)actor)) {
+    if (SceneActor_ActionsBlocked(actor)) {
         u32 *field = &actor->pendingControlFlags;
         u32 mask = ~1;
         *field &= mask;
@@ -30,17 +30,14 @@ void SceneActorBehavior_ActivatePendingControl(struct RoomActor *actor)
         value = Test(value, value);
         active = value;
         if (!active) {
-            actor->pendingControl = (void *)active;
-            actor->pendingControlData = (void *)active;
+            actor->pendingControl = active;
+            actor->pendingControlData = active;
             return;
         }
     }
     clear = ~1;
     *flags &= clear;
-    {
-        const void **field = &actor->pendingControl;
-        control = *field;
-    }
+    control = actor->pendingControl;
     kind = actor->pendingControlKind;
     {
         u8 *field = &actor->field2B2;
@@ -57,12 +54,9 @@ void SceneActorBehavior_ActivatePendingControl(struct RoomActor *actor)
         offset *= 2;
         *(const void **)((u32)actor + offset) = (void *)zero;
     }
-    {
-        void **allocation = &actor->pendingControlData;
-        void *value = *allocation;
-        if (value) {
-            Callback_InvokeActor(actor->pendingControlRelease, value);
-            *allocation = (void *)zero;
-        }
+    if (actor->pendingControlData) {
+        Callback_InvokeActor((void *)actor->pendingControlRelease,
+                             (void *)actor->pendingControlData);
+        actor->pendingControlData = zero;
     }
 }

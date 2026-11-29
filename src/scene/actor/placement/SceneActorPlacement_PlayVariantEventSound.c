@@ -29,7 +29,7 @@ void SceneActorPlacement_PlayVariantEventSound(struct RoomActor *actor, u32 even
             } else {
                 unsigned long long soundFlags = actor->field2E6;
                 if (!SceneActorPlacement_TestMask(4, soundFlags)) {
-                    switch ((s32)actor->paletteOffset) {
+                    switch (actor->paletteOffset) {
                         case 0:
                         case 1:
                         case 3:

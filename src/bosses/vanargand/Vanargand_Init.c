@@ -1,4 +1,5 @@
 #include "global.h"
+#include "bosses/vanargand/vanargand_pair_attack.h"
 #include "engine/video/render.h"
 #include "player/player.h"
 #include "scene/actor/motion_track.h"
@@ -7,166 +8,42 @@
 #include "bosses/vanargand/vanargand_stage_colors.h"
 #include "bosses/vanargand/vanargand_part_layout.h"
 
-typedef void (*VanargandStateCallback)(void *);
-typedef s32 (*VanargandUpdateCallback)(void *);
+typedef u8 (*VanargandUpdateCallback)(struct VanargandPairAttack *);
 
-struct Vanargand {
-    u8 unknown0[0x54];
-    struct SceneVec position; /* 0x54 */
-    u8 unknown5C[0x34];
-    u32 actionTimer; /* 0x90 */
-    s16 health;      /* 0x94 */
-    u8 unknown96[0x6];
-    u32 actorFlags; /* 0x9C */
-    u8 unknownA0[0x2];
-    u8 phase; /* 0xA2 */
-    u8 unknownA3[0x1];
-    u32 timer; /* 0xA4 */
-    u8 unknownA8[0x3];
-    u8 state;            /* 0xAB */
-    u8 mode;             /* 0xAC */
-    u8 step;             /* 0xAD */
-    u8 actionPhase;      /* 0xAE */
-    u8 finished;         /* 0xAF */
-    u8 entered;          /* 0xB0 */
-    u8 pendingAnimation; /* 0xB1 */
-    u8 ready;            /* 0xB2 */
-    u8 unknownB3[0x11];
-    u32 modeTimer; /* 0xC4 */
-    u8 unknownC8[0x19];
-    u8 healthRatio; /* 0xE1 */
-    u8 unknownE2[0x1E];
-    VanargandStateCallback callback;        /* 0x100 */
-    VanargandUpdateCallback damageCallback; /* 0x104 */
-    VanargandUpdateCallback modeCallback;   /* 0x108 */
-    struct Player *targetPlayer;            /* 0x10C */
-    struct SceneVec *targetPosition;        /* 0x110 */
-    u8 unknown114[0x60];
-    struct PositionedEffectCoordinates coordinates; /* 0x174 */
-    struct AnimSprite animation;              /* 0x18C */
-    struct AnimSpriteResource drawable;             /* 0x1EC */
-    struct ContactPosition effectOrigin;            /* 0x20C */
-    u8 spriteParameter[8];                          /* 0x214 */
-    u8 actionSequence[0xb4];                        /* 0x21C */
-    u8 spriteGroup[0x12c];                          /* 0x2D0 */
-    struct VanargandPart part;                      /* 0x3FC */
-    u8 unknown410[0x8];
-    struct SceneVec partPosition; /* 0x418 */
-    u8 unknown420[0xE0];
-    u16 partActive; /* 0x500 */
-    u8 unknown502[0x1C];
-    u16 attackParameter; /* 0x51E */
-    u8 unknown520[0x14];
-    struct MotionTrack track; /* 0x534 */
-    void *attachment;         /* 0x56C */
-    s32 targetCount;          /* 0x570 */
-    u32 counter574;           /* 0x574 */
-    u32 impactShake;          /* 0x578 */
-    void *projectilePool;     /* 0x57C */
-    u8 unknown580[0x4];
-    u16 pairedMotion;    /* 0x584 */
-    u16 parameter586;    /* 0x586 */
-    u16 parameter588;    /* 0x588 */
-    u16 parameter58A;    /* 0x58A */
-    u16 projectileCount; /* 0x58C */
-    u16 parameter58E;    /* 0x58E */
-    u8 unknown590[0x8];
-    u16 scriptS[3];        /* 0x598 */
-    u16 thresholds[3];     /* 0x59E */
-    u32 hitFlags;          /* 0x5A4 */
-    s16 damage;            /* 0x5A8 */
-    u16 field5AA;          /* 0x5AA */
-    s16 accumulatedDamage; /* 0x5AC */
-    u16 flashTimer;        /* 0x5AE */
-    u16 delay;             /* 0x5B0 */
-    u8 unknown5B2[0x6];
-    u16 field5B8; /* 0x5B8 */
-    u16 field5BA; /* 0x5BA */
-    u8 unknown5BC[0x2];
-    u16 field5BE; /* 0x5BE */
-    u8 unknown5C0[0x2];
-    s16 presentationMode; /* 0x5C2 */
-    u8 phase5C4;          /* 0x5C4 */
-    u8 phase5C5;          /* 0x5C5 */
-    u8 phase5C6;          /* 0x5C6 */
-    u8 healthBand;        /* 0x5C7 */
-    u8 unknown5C8[0x150];
-    u16 palette[16][16]; /* 0x718 */
-    u16 fadeA[16][16];   /* 0x918 */
-    u16 fadeB[16][16];   /* 0xB18 */
-    u16 fadeC[16][16];   /* 0xD18 */
-    s32 paletteFrame;    /* 0xF18 */
-    u32 paletteSelector; /* 0xF1C */
-    u16 paletteMode;     /* 0xF20 */
-    u16 paletteShift;    /* 0xF22 */
-    u32 variant;         /* 0xF24 */
-    u32 scriptE[3];      /* 0xF28 */
-    s32 transition;      /* 0xF34 */
-    u32 eventParameter;  /* 0xF38 */
-    u8 unknownF3C[0x4];
-    u32 enabledF40;    /* 0xF40 */
-    void *afterimages; /* 0xF44 */
-};
 s32 __divsi3(s32, s32);
-void Vanargand_ResetPaletteTransition(struct Vanargand *);
-void CpuSet(const void *, void *, u32);
 
-void Vanargand_StopActionSequence(void *);
-
-/* TODO: recover the palette-selection API; this one-word preset remains an allocation concession. */
 struct VanargandPaletteSelection {
     s32 bank;
 };
-static inline void ApplyPaletteBank(struct Vanargand *p, struct Vanargand *self, s32 bank)
+static inline void ApplyPaletteBank(struct VanargandPairAttack *p, struct VanargandPairAttack *self,
+                                    s32 bank)
 {
     switch (bank) {
         case 0x6F: {
-            CpuSet(gPaletteBankData + 0xDE0, p->palette, 0x04000020);
+            CpuSet(gPaletteBankData + 0xDE0, p->palettes, 0x04000020);
             CpuSet(p->fadeA, gBgPaletteBuffer, 0x04000068);
             Vanargand_SetStageColors(p->transition);
             break;
         }
         case 0x82:
-            CpuSet(gPaletteBankData + 0x1040, p->palette, 0x04000020);
+            CpuSet(gPaletteBankData + 0x1040, p->palettes, 0x04000020);
             CpuSet(p->fadeB, gBgPaletteBuffer, 0x04000068);
             break;
         case 0x7F:
-            CpuSet(gPaletteBankData + 0xFE0, p->palette, 0x04000018);
+            CpuSet(gPaletteBankData + 0xFE0, p->palettes, 0x04000018);
             CpuSet(p->fadeC, gBgPaletteBuffer, 0x04000068);
             break;
         default:
-            CpuSet(gPaletteBankData + 0x3240, self->palette, 0x04000008);
+            CpuSet(gPaletteBankData + 0x3240, self->palettes, 0x04000008);
             break;
     }
     Vanargand_ResetPaletteTransition(self);
 }
-static inline void ApplyPaletteSelection(struct Vanargand *p, struct Vanargand *self,
+static inline void ApplyPaletteSelection(struct VanargandPairAttack *p,
+                                         struct VanargandPairAttack *self,
                                          const struct VanargandPaletteSelection *selection)
 {
     ApplyPaletteBank(p, self, selection->bank);
-}
-static inline void RestorePalette(struct Vanargand *p, struct Vanargand *self)
-{
-    s32 bank = 0x6F;
-    if (!p->variant)
-        bank = 0x7F;
-    ApplyPaletteBank(p, self, bank);
-}
-static inline void ChangeState(struct Vanargand *p, s32 state, VanargandStateCallback callback)
-{
-    struct Vanargand *self = p;
-    if (p->state == 3) {
-        RestorePalette(p, self);
-        Vanargand_StopActionSequence((void *)&self->actionSequence);
-    }
-    {
-        p->state = state;
-        p->callback = callback;
-        p->actionTimer = 0;
-        p->pendingAnimation = 1;
-        p->phase = 0;
-        p->timer = 0;
-    }
 }
 
 s32 Script_GetKeywordValue(u32, s32);
@@ -189,26 +66,18 @@ void SceneActors_SetHealthLimits(void *, s32, s32, s32);
 void PositionedEffect_InitAttackCollider(void *);
 void PositionedEffect_InitRadialAttackColliders(void *);
 void PositionedEffect_InitContactCollider(void *);
-void ActorSoundPhase_StartFlaggedAnimation(void *);
-void Vanargand_OnPrimaryStopState(void *);
-void Vanargand_OnAlternateStopState(void *);
+void ActorSoundPhase_StartFlaggedAnimation(void *, s32);
+void Vanargand_OnPrimaryStopState(void *, s32);
+void Vanargand_OnAlternateStopState(void *, s32);
 void *Vanargand_CreatePartController(void *, void *, s32);
 void PairedSceneActor_InitHalves(void *, s32, s32, s32, s32, s32, s32, s32, s32);
 void Vanargand_SetPartAnimationParameter(void *, s32);
 void PairedSceneActor_SetResetValues(void *, s32, s32);
 void Vanargand_SetPairedEffectParameter(void *, s32);
-s32 Vanargand_ApplyPendingDamage(void *);
-s32 Vanargand_ApplyRequestedMode(void *);
+u8 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *);
+u8 Vanargand_ApplyRequestedMode(struct VanargandPairAttack *);
 void *VanargandProjectilePool_Create(s32, s32);
 void *VanargandAfterimagePool_Create(void);
-static inline void SetMode(struct Vanargand *p, s32 mode, s32 step, s32 phase)
-{
-    p->mode = mode;
-    p->step = step;
-    p->actionPhase = phase;
-    p->modeTimer = 0;
-    p->entered = 1;
-}
 static inline void SetPosition(struct SceneVec *position, s32 x, s32 y, s32 z)
 {
     position->x = x;
@@ -217,9 +86,10 @@ static inline void SetPosition(struct SceneVec *position, s32 x, s32 y, s32 z)
 }
 
 // Initializes script parameters, palettes, paired parts and the selected starting mode.
-s32 Vanargand_Init(struct Vanargand *p, void *arg)
+s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
 {
-    struct Vanargand *self = p;
+    struct Player **targets;
+    struct VanargandPairAttack *self = p;
     struct SceneVec position;
     s32 healthParameter;
     s32 type = Script_GetKeywordValue('t', 5);
@@ -229,25 +99,21 @@ s32 Vanargand_Init(struct Vanargand *p, void *arg)
     s32 mode;
     s32 facing;
     s32 i;
+    struct VanargandPaletteSelection selection;
     if (type != 5)
         return -1;
     SceneActors_Register(p, 5);
     p->targetCount = 1;
 
-    {
-        struct SceneVec **positions = &p->targetPosition;
-        struct Player **targets = &p->targetPlayer;
-        struct Player **players = gPlayers;
-        s32 count = p->targetCount;
-        for (i = 0; i < count; i++) {
-            struct Player *value = players[i];
-            if (value) {
-                targets[i] = value;
-                positions[i] = &value->position;
-            } else {
-                targets[i] = 0;
-                positions[i] = 0;
-            }
+    targets = &p->player;
+    for (i = 0; i < p->targetCount; i++) {
+        struct Player *value = gPlayers[i];
+        if (value) {
+            targets[i] = value;
+            (&p->destination)[i] = &value->position;
+        } else {
+            targets[i] = 0;
+            (&p->destination)[i] = 0;
         }
     }
     if (Script_SeekToKeyword('s')) {
@@ -256,19 +122,19 @@ s32 Vanargand_Init(struct Vanargand *p, void *arg)
     } else
         healthParameter = 100;
     if (Script_SeekToKeyword('a')) {
-        p->pairedMotion = ReadScriptHalfword();
-        p->parameter586 = ReadScriptHalfword();
+        p->parameter584 = ReadScriptHalfword();
+        p->parameter = ReadScriptHalfword();
         p->parameter588 = ReadScriptHalfword();
-        p->parameter58A = ReadScriptHalfword();
+        p->drainDamage = ReadScriptHalfword();
         p->projectileCount = ReadScriptHalfword();
-        p->parameter58E = ReadScriptHalfword();
+        p->contactForce = ReadScriptHalfword();
     } else {
-        p->pairedMotion = 1;
-        p->parameter586 = 2;
+        p->parameter584 = 1;
+        p->parameter = 2;
         p->parameter588 = 4;
-        p->parameter58A = 8;
+        p->drainDamage = 8;
         p->projectileCount = 16;
-        p->parameter58E = 32;
+        p->contactForce = 32;
     }
     if (Script_SeekToKeyword('L')) {
         health = Script_GetValue();
@@ -279,29 +145,25 @@ s32 Vanargand_Init(struct Vanargand *p, void *arg)
         limitA = limitB = 300;
     }
     if (Script_SeekToKeyword('S')) {
-        u16 *out = p->scriptS;
-        for (i = 2; i >= 0; i--)
-            *out++ = ReadScriptHalfword();
+        for (i = 0; i < 3; i++)
+            p->partThresholds[i] = ReadScriptHalfword();
     } else {
-        s32 value = 200;
-        for (i = 2; i >= 0; i--)
-            p->scriptS[i] = value;
+        for (i = 0; i < 3; i++)
+            p->partThresholds[i] = 200;
     }
     if (Script_SeekToKeyword('V')) {
-        u16 *out = p->thresholds;
-        for (i = 2; i >= 0; i--)
-            *out++ = ReadScriptHalfword();
+        for (i = 0; i < 3; i++)
+            p->thresholds[i] = ReadScriptHalfword();
     } else {
-        s32 value = 200;
-        for (i = 2; i >= 0; i--)
-            p->thresholds[i] = value;
+        for (i = 0; i < 3; i++)
+            p->thresholds[i] = 200;
     }
     if (Script_SeekToKeyword('W')) {
         Script_GetValue();
-        p->attackParameter = ReadScriptHalfword();
+        p->part.targetDefense = ReadScriptHalfword();
         effect = Script_GetValue();
     } else {
-        p->attackParameter = 0;
+        p->part.targetDefense = 0;
         effect = 0;
     }
     if (Script_SeekToKeyword('p')) {
@@ -319,16 +181,14 @@ s32 Vanargand_Init(struct Vanargand *p, void *arg)
         p->variant = Script_GetValue();
     else
         p->variant = 1;
-    p->eventParameter = Script_GetKeywordValue('E', 0);
+    p->attachment = Script_GetKeywordValue('E', 0);
     mode = Script_GetKeywordValue('D', 0);
     if (Script_SeekToKeyword('e')) {
-        u32 *out = p->scriptE;
-        for (i = 2; i >= 0; i--)
-            *out++ = Script_GetValue();
+        for (i = 0; i < 3; i++)
+            p->stageQueued[i] = Script_GetValue();
     } else {
-        s32 value = 0;
-        for (i = 2; i >= 0; i--)
-            p->scriptE[i] = value;
+        for (i = 0; i < 3; i++)
+            p->stageQueued[i] = 0;
     }
     if (Script_SeekToKeyword('c')) {
         s32 a = Script_GetValue();
@@ -337,20 +197,19 @@ s32 Vanargand_Init(struct Vanargand *p, void *arg)
     } else
         SceneActors_SetEventScripts(self, 0, 0);
     SceneActors_Initialize(self, arg, type, &position, facing);
-    CpuSet(gPaletteBankData + 0xDE0, p->palette, 0x04000080);
+    CpuSet(gPaletteBankData + 0xDE0, p->palettes, 0x04000080);
     CpuSet(ScriptProc_Start(0x92B3, 0x454B) + 0x14, p->fadeA, 0x04000080);
     CpuSet(ScriptProc_Start(0x92B3, 0xEEE9) + 0x14, p->fadeB, 0x04000080);
     CpuSet(ScriptProc_Start(0x92B3, 0xF392) + 0x14, p->fadeC, 0x04000080);
     SceneBackdrop_Initialize(p, &p->coordinates);
     Vanargand_InitAnimatedAttachment(p, &p->animation);
-    Vanargand_InitSpriteGroup(p, (void *)&p->spriteGroup, &p->coordinates.shifted,
-                              (void *)&p->spriteParameter);
+    Vanargand_InitSpriteGroup(p, (u8 *)&p->actionSequence + 0xB4, &p->coordinates.shifted,
+                              p->unknown214);
     if (p->variant)
-        Vanargand_InitPart(p, (void *)&p->part);
-    else {
-        SetPosition(&p->partPosition, 0x33B, 0x100, 0x33B);
-    }
-    RestorePalette(p, p);
+        Vanargand_InitPart(p, &p->part);
+    else
+        SetPosition((struct SceneVec *)&p->part.sprite.position, 0x33B, 0x100, 0x33B);
+    Vanargand_LoadStagePalette(p, p);
     SceneActors_StartUnmirroredAnimation(self, &p->animation, &p->drawable, 2, 1, 0);
     SceneActors_SetHealthLimits(self, health, health, healthParameter);
     PositionedEffect_InitAttackCollider(p);
@@ -358,63 +217,58 @@ s32 Vanargand_Init(struct Vanargand *p, void *arg)
     PositionedEffect_InitContactCollider(p);
     switch (mode) {
         case 0:
-            SetMode(self, 0, 0, 0);
-            ChangeState(self, 1, ActorSoundPhase_StartFlaggedAnimation);
-            p->attachment = Vanargand_CreatePartController(&p->coordinates.position, p->palette, 1);
+            Vanargand_StartAction(self, 0, 0, 0);
+            Vanargand_StartReaction(self, 1, ActorSoundPhase_StartFlaggedAnimation);
+            p->pair = Vanargand_CreatePartController(&p->coordinates.position, p->palettes, 1);
             break;
         case 1:
-            SetMode(self, 2, 0, 1);
-            ChangeState(self, 26, Vanargand_OnPrimaryStopState);
-            p->attachment = Vanargand_CreatePartController(&p->coordinates.position, p->palette, 0);
+            Vanargand_StartAction(self, 2, 0, 1);
+            Vanargand_StartReaction(self, 26, Vanargand_OnPrimaryStopState);
+            p->pair = Vanargand_CreatePartController(&p->coordinates.position, p->palettes, 0);
             SetPosition(&self->position, 0x33B, 0x100, 0x33B);
-            p->presentationMode = 1;
+            p->mode = 1;
             break;
         case 2:
-            SetMode(self, 2, 0, 0);
-            ChangeState(self, 1, ActorSoundPhase_StartFlaggedAnimation);
-            p->attachment = Vanargand_CreatePartController(&p->coordinates.position, p->palette, 1);
-            p->presentationMode = 0;
+            Vanargand_StartAction(self, 2, 0, 0);
+            Vanargand_StartReaction(self, 1, ActorSoundPhase_StartFlaggedAnimation);
+            p->pair = Vanargand_CreatePartController(&p->coordinates.position, p->palettes, 1);
+            p->mode = 0;
             break;
         case 3:
-            SetMode(self, 2, 0, 9);
-            ChangeState(self, 29, Vanargand_OnAlternateStopState);
-            p->attachment = Vanargand_CreatePartController(&p->coordinates.position, p->palette, 0);
-            {
-                struct VanargandPaletteSelection selection;
-                selection.bank = 0x82;
-                ApplyPaletteSelection(p, p, &selection);
-            }
+            Vanargand_StartAction(self, 2, 0, 9);
+            Vanargand_StartReaction(self, 29, Vanargand_OnAlternateStopState);
+            p->pair = Vanargand_CreatePartController(&p->coordinates.position, p->palettes, 0);
+            selection.bank = 0x82;
+            ApplyPaletteSelection(p, p, &selection);
             SetPosition(&self->position, 0x33B, 0x100, 0x33B);
-            p->presentationMode = 1;
+            p->mode = 1;
             break;
     }
-    if (!p->attachment)
+    if (!p->pair)
         return -1;
     if (p->variant == 1) {
-        PairedSceneActor_InitHalves(p->attachment, 0x60, 0x400, 300, p->pairedMotion, 0x80, 60, 0,
-                                    3);
-        Vanargand_SetPartAnimationParameter(p->attachment, 1);
+        PairedSceneActor_InitHalves(p->pair, 0x60, 0x400, 300, p->parameter584, 0x80, 60, 0, 3);
+        Vanargand_SetPartAnimationParameter(p->pair, 1);
     } else {
-        PairedSceneActor_InitHalves(p->attachment, 0x60, 0x400, 300, p->pairedMotion, 0x80, 60, 0,
-                                    1);
-        Vanargand_SetPartAnimationParameter(p->attachment, 0);
+        PairedSceneActor_InitHalves(p->pair, 0x60, 0x400, 300, p->parameter584, 0x80, 60, 0, 1);
+        Vanargand_SetPartAnimationParameter(p->pair, 0);
     }
-    PairedSceneActor_SetResetValues(p->attachment, limitA, limitB);
-    Vanargand_SetPairedEffectParameter(p->attachment, effect);
+    PairedSceneActor_SetResetValues(p->pair, limitA, limitB);
+    Vanargand_SetPairedEffectParameter(p->pair, effect);
     {
         VanargandUpdateCallback callback = Vanargand_ApplyPendingDamage;
-        self->damageCallback = callback;
+        self->callback = callback;
     }
     {
         VanargandUpdateCallback callback = Vanargand_ApplyRequestedMode;
         self->modeCallback = callback;
     }
     p->projectilePool = VanargandProjectilePool_Create(p->projectileCount, 10);
-    p->counter574 = 0;
+    p->attackCounter = 0;
     p->impactShake = 0;
     MotionTrack_Reset(&p->track);
     p->afterimages = VanargandAfterimagePool_Create();
-    p->field5AA = 0;
+    p->hitDuration = 0;
     p->hitFlags = 0;
     p->damage = 0;
     p->accumulatedDamage = 0;
@@ -424,16 +278,13 @@ s32 Vanargand_Init(struct Vanargand *p, void *arg)
     p->paletteMode = 0;
     p->paletteSelector = 0;
     p->paletteShift = 0;
-    p->phase5C4 = 0;
-    p->phase5C5 = 0;
-    p->phase5C6 = 0;
-    {
-        s32 v = 3 - __divsi3(self->healthRatio, 43);
-        p->healthBand = v;
-    }
-    p->presentationMode = 0;
-    p->field5BE = 0;
+    p->pairState = 0;
+    p->pairCursor = 0;
+    p->pairTransition = 0;
+    p->pairLevel = 3 - __divsi3(self->healthRatio, 43);
+    p->mode = 0;
+    p->unknown5BE = 0;
     p->transition = 0;
-    p->enabledF40 = 1;
+    p->debugValue = 1;
     return 0;
 }

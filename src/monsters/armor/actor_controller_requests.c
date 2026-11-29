@@ -10,8 +10,8 @@ s32 DirectionalActor_TryBeginState(struct SceneCombatActor *actor, u32 state)
     actor->action = state;
     actor->actionPhase = 0;
     actor->actionCounter = 0;
-    actor->colliderGroup.colliders[0].flags |= 4;
-    actor->flags &= 0xfffd;
+    actor->colliderGroup.colliders[0].flags |= CONTACT_COLLIDER_DISABLED;
+    actor->flags &= ~SCENE_COMBAT_ACTOR_GUARDING;
     return 1;
 }
 
@@ -23,7 +23,7 @@ s32 Armor_TryStartAction(struct SceneCombatActor *actor, s32 action)
         actor->actionPhase = 0;
         actor->actionCounter = 0;
         actor->colliderGroup.colliders[0].flags |= 4;
-        actor->flags &= 0xFFFD;
+        actor->flags &= ~2;
         started = 1;
     } else {
         started = 0;
@@ -37,7 +37,7 @@ s32 ActorController_ForceAction(struct SceneCombatActor *actor, u8 action)
     actor->actionPhase = 0;
     actor->actionCounter = 0;
     actor->colliderGroup.colliders[0].flags |= 4;
-    actor->flags &= 0xFFFD;
+    actor->flags &= ~2;
     return 1;
 }
 
@@ -108,8 +108,7 @@ s32 ActorController_SetBehavior(struct SceneCombatActor *actor, s32 behavior)
 
 u32 ActorController_SetBehaviorIfFinished(struct SceneCombatActor *actor, u32 behavior)
 {
-    u8 *currentBehavior = &actor->behavior;
-    if (*currentBehavior != behavior) {
+    if (actor->behavior != behavior) {
         if (actor->behaviorPhase == 0xff) {
             actor->behavior = behavior;
             actor->behaviorPhase = 0;
@@ -140,29 +139,24 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
                                           s32 attackMode)
 {
     struct ContactPosition targetPosition;
-    u32 result;
-    u8 *phase;
     if ((actor->behaviorCounter & 7) == 0) {
-        struct GameState *game = gGameState;
-        targetPosition.x = game->positionX;
-        targetPosition.y = game->positionY;
-        targetPosition.z = game->positionZ;
-        result = Terrain_ApplyBlocked(&actor->navigation, &actor->navigation.referencePosition,
-                                      &targetPosition);
-        if (result == 1) {
-            actor->behaviorPhase = result;
+        targetPosition.x = gGameState->positionX;
+        targetPosition.y = gGameState->positionY;
+        targetPosition.z = gGameState->positionZ;
+        if (Terrain_ApplyBlocked(&actor->navigation, &actor->navigation.referencePosition,
+                                 &targetPosition) == 1) {
+            actor->behaviorPhase = 1;
         } else if (ActorController_IsNearTarget(actor) == 0) {
             actor->behaviorPhase = 1;
         }
     }
-    phase = &actor->behaviorPhase;
-    if (*phase == 0) {
+    if (actor->behaviorPhase == 0) {
         DirectionalActor_TryBeginState(actor, 0);
-    } else if (*phase == 1) {
+    } else if (actor->behaviorPhase == 1) {
         u32 targetHeading = NavMesh_SteerCardinal(
             &actor->navigation, &actor->navigation.referencePosition, actor->heading, 0x40);
         if (ActorController_IsNearTarget(actor) != 0) {
-            *phase = 0;
+            actor->behaviorPhase = 0;
             DirectionalActor_TryBeginState(actor, 0);
         } else if (actor->actionReady != 0) {
             if (NavMesh_ConsumeProbeEvent(actor->navigation.probe) != 0) {

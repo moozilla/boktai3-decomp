@@ -1,79 +1,48 @@
 #include "scene/collision/contact_swarm.h"
 void CountBats_SetDirectionalSequence(struct ContactSwarm *, struct ContactSwarmSlot *, u32);
-void CountBats_UpdateTracking(struct ContactSwarm *pool, struct ContactSwarmSlot *slot,
-                                 s32 index)
+void CountBats_UpdateTracking(struct ContactSwarm *pool, struct ContactSwarmSlot *slot, s32 index)
 {
     struct ContactSwarmSprite *sprite = &slot->display.animation.draw.sprite;
     struct ContactPosition *position;
     u32 frame;
+    u32 phase;
     if (slot->enter) {
-        struct ContactCollider *collider;
-        s32 mask;
         slot->enter = 0;
-        collider = &slot->display.healthCollider;
-        mask = -5;
-        mask &= collider->flags;
-        collider->flags = mask;
+        ContactCollider_ClearFlags(&slot->display.healthCollider, 4);
         CountBats_SetDirectionalSequence(pool, slot, 0);
     }
-    {
-        u32 phase = slot->stateFrame & 15;
-        index &= 15;
-        position = &slot->display.animation.draw.sprite.position;
-        if (phase == index) {
-            struct ContactSwarmSprite *current;
-            const struct ContactPosition *target = &pool->target;
-            s32 dx = target->x;
-            s32 dz;
-            current = sprite;
-            dx -= current->position.x;
-            dz = target->z;
-            dz -= position->z;
-            slot->direction = Math_Atan2(dx, dz);
-            CountBats_SetDirectionalSequence(pool, slot, 0);
-            Collider_SetPosition(&slot->display.healthCollider, position, 0);
-            frame = slot->stateFrame;
-        } else {
-            Collider_SetPosition(&slot->display.healthCollider, position, 0);
-            frame = slot->stateFrame;
-        }
+    phase = slot->stateFrame & 15;
+    index &= 15;
+    position = &slot->display.animation.draw.sprite.position;
+    if (phase == index) {
+        const struct ContactPosition *target = &pool->target;
+        slot->direction = Math_Atan2(target->x - sprite->position.x, target->z - position->z);
+        CountBats_SetDirectionalSequence(pool, slot, 0);
+        Collider_SetPosition(&slot->display.healthCollider, position, 0);
+        frame = slot->stateFrame;
+    } else {
+        Collider_SetPosition(&slot->display.healthCollider, position, 0);
+        frame = slot->stateFrame;
     }
-    {
-        u32 limit;
-        limit = slot->trackingFrames;
-        if (frame >= limit) {
-            u32 offset = (u8 *)&pool->target - (u8 *)pool;
-            const struct ContactPosition *target;
-            struct ContactSwarmSprite *current;
-            s32 dx;
-            s32 dz;
-            const u16 *randomTable;
-            u32 randomOffset;
-            u32 direction;
-            u32 randomIndex;
-            u32 jitter;
-            target = (void *)((u8 *)pool + offset);
-            dx = target->x;
-            current = sprite;
-            dx -= current->position.x;
-            dz = target->z;
-            dz -= position->z;
-            direction = Math_Atan2(dx, dz);
-            randomIndex = (gRandomIndex + 1) & 1023;
-            gRandomIndex = randomIndex;
-            randomOffset = randomIndex * 2;
-            randomTable = (const u16 *)RANDOM_TABLE_ADDR;
-            randomOffset += (u32)randomTable;
-            jitter = *(const u16 *)randomOffset;
-            jitter &= 15;
-            {
-                u32 newDirection = direction + jitter - 8;
-                slot->direction = newDirection;
-                slot->state = 3;
-                slot->enter = 1;
-                slot->stateFrame = 0;
-            }
-        } else
-            slot->stateFrame = frame + 1;
-    }
+    if (frame >= slot->trackingFrames) {
+        const struct ContactPosition *target;
+        s32 dx;
+        s32 dz;
+        u32 direction;
+        u32 jitter;
+        target = &pool->target;
+        dx = target->x;
+        dx -= sprite->position.x;
+        dz = target->z;
+        dz -= position->z;
+        direction = Math_Atan2(dx, dz);
+        gRandomIndex = (gRandomIndex + 1) & 1023;
+        jitter = *(u16 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));
+        jitter &= 15;
+        slot->direction = direction + jitter - 8;
+        slot->state = 3;
+        slot->enter = 1;
+        slot->stateFrame = 0;
+    } else
+        slot->stateFrame = frame + 1;
 }

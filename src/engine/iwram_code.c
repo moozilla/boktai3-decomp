@@ -15,30 +15,27 @@ extern struct PaletteBank gObjPaletteBuffer[];
 /* Same cache as Palette_CacheObjectBank, with a word copy instead of CpuFastSet. */
 u32 Palette_CacheObjectBankArm(u32 key, u32 *src)
 {
-    s32 i = 0;
-    for (; i < gObjPaletteBankCount; i++)
+    s32 i, n;
+    u32 *dst;
+
+    for (i = 0; i < gObjPaletteBankCount; i++) {
         if (gObjPaletteKeys[i] == key)
-            goto found;
-    if (gObjPaletteBankCount > 15)
-        goto overflow;
-    {
-        s32 n = gObjPaletteBankCount;
-        u32 *dst = gObjPaletteBuffer[n].words;
-        dst[0] = src[0];
-        gObjPaletteKeys[n] = key;
-        dst[1] = src[1];
-        dst[2] = src[2];
-        dst[3] = src[3];
-        dst[4] = src[4];
-        dst[5] = src[5];
-        dst[6] = src[6];
-        dst[7] = src[7];
-        return gObjPaletteBankCount++;
+            return i;
     }
-found:
-    return i;
-overflow:
-    return 0;
+    if (gObjPaletteBankCount > 15)
+        return 0;
+    n = gObjPaletteBankCount;
+    dst = gObjPaletteBuffer[n].words;
+    dst[0] = src[0];
+    gObjPaletteKeys[n] = key;
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    dst[4] = src[4];
+    dst[5] = src[5];
+    dst[6] = src[6];
+    dst[7] = src[7];
+    return gObjPaletteBankCount++;
 }
 
 struct IwVec {

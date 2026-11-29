@@ -1,14 +1,7 @@
 #include "global.h"
 #include "scene/collision/contact_position.h"
-#include "effects/bursts/fragment_effect_sprite_layout.h"
+#include "bosses/vanargand/vanargand_transient_effect.h"
 
-struct VanargandTransientEffect {
-    u8 task[0x18];
-    struct FragmentEffectSprite sprite;
-    u8 animation[0x1c];
-    u16 variant;
-    u16 timer;
-};
 s32 AnimData_Load(void *, u32);
 void Sprite_Init(void *, void *, u32);
 void AnimData_SelectPaletteBank(void *, u32);

@@ -13,10 +13,6 @@ void Obj_StepPosition(void *);
 struct RepeatedEffectPosition;
 s32 RepeatedEffect_RequestNearby(struct RepeatedEffectPosition *);
 
-static inline u32 SceneActorMotion_TestStatus(u32 *flags, u32 bits)
-{
-    return *flags & bits;
-}
 static inline void SceneActorMotion_SetFlags(struct ChaseActor *actor, u32 bits)
 {
     u32 value = bits;
@@ -25,18 +21,14 @@ static inline void SceneActorMotion_SetFlags(struct ChaseActor *actor, u32 bits)
     *field = value;
 }
 
-static inline u32 SceneActorMotion_StepSequence(struct SceneActorAnimationSequenceDrawable *drawable,
-                                                struct DisplaySequenceState *input,
-                                                u32 firstFlipMask)
+static inline u32
+SceneActorMotion_StepSequence(struct SceneActorAnimationSequenceDrawable *drawable,
+                              struct DisplaySequenceState *input, u32 firstFlipMask)
 {
     struct SceneActorAnimationSequenceDrawable *sprite = drawable;
     struct DisplaySequenceState *state = input;
     const u16 *command;
-    {
-        u32 offset = DisplaySequence_GetIndex(state) << 1;
-        const u16 *table = drawable->sequence.commands;
-        command = (const u16 *)((u32)table + offset);
-    }
+    command = drawable->sequence.commands + DisplaySequence_GetIndex(state);
     return PlayerCue_AdvanceCommand((struct ContactSwarmSprite *)sprite, state, command,
                                     firstFlipMask);
 }
@@ -69,9 +61,8 @@ static inline u16 SceneActorMotion_Elapsed(struct ChaseActor *actor)
             &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence);
     return ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.elapsed;
 }
-s32 SceneActorMovement_UpdateAnimationAndTerrain(struct ChaseActor *object)
+s32 SceneActorMovement_UpdateAnimationAndTerrain(struct ChaseActor *actor)
 {
-    struct ChaseActor *actor = (void *)object;
     struct ContactCollider *collider;
     struct ContactPosition *position;
     struct ContactPosition center, delta;
@@ -92,10 +83,10 @@ s32 SceneActorMovement_UpdateAnimationAndTerrain(struct ChaseActor *object)
                 SceneActorMotion_StepSequence(drawable, &drawable->sequence, enabledBit);
         } else {
             void *drawable = actor->base.drawable;
-            struct DisplayKeyframeState *state = (void *)((u8 *)drawable + 0x20);
+            struct DisplayKeyframeState *state =
+                &((struct SceneActorAnimationTileDrawable *)drawable)->tile;
             s32 ended = Anim_Step(state, drawable);
-            u8 bits = (enabledBit & state->status);
-            if (bits || ended)
+            if ((state->status & 1) || ended)
                 actor->base.restart = enabledBit;
         }
     }
@@ -119,8 +110,7 @@ s32 SceneActorMovement_UpdateAnimationAndTerrain(struct ChaseActor *object)
             position = &actor->base.body.position;
             if (previousX != currentX) {
                 s32 previousZ = actor->base.previousPosition.z;
-                s32 currentZ = actor->base.body.position.z;
-                if (previousZ != currentZ)
+                if (previousZ != actor->base.body.position.z)
                     SceneActorMotion_SetPending(flags, 0x2000);
             }
         }
@@ -129,13 +119,13 @@ s32 SceneActorMovement_UpdateAnimationAndTerrain(struct ChaseActor *object)
         Obj_StepPosition(&actor->base.body);
     actor->base.previousTerrainCell = actor->base.terrainCell;
     actor->base.terrainCell = SceneActorTerrain_GetCellIndex(position);
-    SceneActorMovement_UpdateHeight((void *)actor);
+    SceneActorMovement_UpdateHeight(actor);
     if (SceneActorPlacement_TestFlags(flags, 0x2000)) {
         u16 cellFlags;
         u16 *currentCell;
         s32 cell;
         category = actor->base.category;
-        if (SceneActorTerrain_ExcludesCategory(category))
+        if (SceneActorTerrain_ExcludesCategory(actor->base.category))
             goto done;
         currentCell = &actor->base.terrainCell;
         cell = *currentCell;
@@ -143,14 +133,12 @@ s32 SceneActorMovement_UpdateAnimationAndTerrain(struct ChaseActor *object)
         if (*currentCell != actor->base.previousTerrainCell) {
             if ((cellFlags & 0x40) && actor->base.body.position.y + (s16)actor->base.heightOffset <=
                                           actor->base.groundHeight) {
-                void *sink;
                 if (SceneActorPlacement_IsUnavailable((void *)actor))
                     goto done;
-                sink = actor->base.sinkCallback;
-                if (!sink)
+                if (!actor->base.sinkCallback)
                     SceneActorTerrain_InstallControl(actor, SceneActorReaction_SinkAndRemove, 0x16);
                 else
-                    SceneActorTerrain_InstallControl(actor, sink, 0x16);
+                    SceneActorTerrain_InstallControl(actor, actor->base.sinkCallback, 0x16);
                 SceneActorTerrain_EnterState(actor, 3, 0, 0);
                 MonsterInit_SetStatusFlags(actor, 0x20000);
                 goto done;
@@ -176,10 +164,9 @@ s32 SceneActorMovement_UpdateAnimationAndTerrain(struct ChaseActor *object)
             MonsterInit_SetStatusFlags(actor, 0x10000);
         if (!SceneActorMotion_Elapsed(actor)) {
             u32 mask = 0x10000;
-            u32 *status = &actor->base.statusFlags;
-            if (SceneActorMotion_TestStatus(status, mask)) {
+            if (actor->base.statusFlags & mask) {
                 RepeatedEffect_RequestNearby((void *)position);
-                SceneActorChase_ClearWordFlags(status, 0x10000);
+                SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x10000);
             }
         }
     }

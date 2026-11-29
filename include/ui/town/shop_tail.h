@@ -9,9 +9,14 @@ struct ShopTail {
     u8 unknown14E8[0x1AA4 - 0x14E8];
     u8 interactionFlags, unknown1AA5, mode, unknown1AA7, category;
     u8 unknown1AA9, choiceState, clockMode, purchased, sold, blinkFrame, choiceRepeat;
-    u8 page, unknown1AB1[0x1BE4 - 0x1AB1];
+    u8 page, pageCount, unknown1AB2[0x1AEE - 0x1AB2];
+    u16 frame; /* frames in the current controller state */
+    struct SceneInputPair pair;
     struct SceneInputGridView grid;
-    u8 unknown1C14[0x1D00 - 0x1C14];
+    u8 unknown1C14[0x1CF4 - 0x1C14];
+    u32 completionScript;
+    s32 (*action)(struct ShopTail *);
+    s32 (*callback)(struct ShopTail *);
     struct SceneInputHighlight highlight;
 };
 void SceneInputPanel_HighlightCompare(struct SceneInputPanel *, u16 *);

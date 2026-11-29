@@ -1,36 +1,28 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "effects/screen/background_controller.h"
+#include "effects/particles/scene_debris_types.h"
 
-struct DisplayCamera {
-    u8 pad[0x44];
-    s32 x;
-};
-struct PackedAnchor {
-    s16 x, y, z;
-};
-void VanargandHead_UpdateDelayedMovement(u8 *, s32);
+void VanargandHead_UpdateDelayedMovement(struct DepartureActor *, s32);
 void BgGfx_LoadTilemapAtPosition(u32, u32, u32);
 void ActorDisplay_UpdateScreenAnchor(struct DepartureActor *actor)
 {
+    s32 y;
     if (!actor->motionMode) {
         struct ScenePoolVec32 *position = &actor->position;
         struct SceneVec *screen;
         s32 threshold = 0;
         s32 limit = (actor->screenLimit - 180) << 12;
-        if (limit != 0)
-            threshold = (void (*)(u8 *, s32))actor->callback != VanargandHead_UpdateDelayedMovement;
+        if (limit)
+            threshold = actor->callback != (void (*)(void *))VanargandHead_UpdateDelayedMovement;
         if (position->x < threshold)
             position->x = limit;
         screen = &actor->screen;
-        screen->x = (position->x >> 12) - ((struct DisplayCamera *)gSceneCamera)->x;
-        {
-            s32 y = position->y;
-            s32 z = position->z;
-            screen->y = ((z + y) >> 12) + 96;
-        }
+        screen->x = (position->x >> 12) - gSceneCamera->x;
+        y = position->y;
+        screen->y = ((position->z + y) >> 12) + 96;
         screen->z = position->z >> 12;
     } else {
-        struct PackedAnchor anchor;
+        struct SceneVec anchor;
         anchor.x = actor->position.x;
         anchor.y = actor->position.y;
         anchor.z = 0;

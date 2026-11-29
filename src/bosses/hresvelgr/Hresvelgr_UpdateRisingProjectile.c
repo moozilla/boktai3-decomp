@@ -1,70 +1,15 @@
 #include "global.h"
 #include "scene/collision/contact_position.h"
-#include "engine/math/math_shift.h"
+#include "engine/math/scene_vec_polar.h"
+#include "bosses/hresvelgr/hresvelgr_travel.h"
+#include "scene/motion/scene_facing.h"
 // confidence=low: launches a moving projectile and approaches the elevated rest position.
-struct Action {
-    u8 state, pad[3];
-    u32 frame;
-};
-struct Hresvelgr {
-    u8 pad0[0x51];
-    u8 heading;
-    u8 pad52[2];
-    struct ContactPosition position;
-    u8 pad5C[0x40];
-    u32 flags;
-    u8 padA0[8];
-    u8 direction4, direction8;
-    u8 padAA[5];
-    u8 finished, padB0, pending, pulse;
-    u8 padB3[0x19];
-    u8 targetHeading;
-    u8 padCD[0xa7];
-    u8 animationData[0x20], animation[0x20];
-    struct ContactPosition renderPosition;
-    u8 pad1BC[0x134];
-    struct Action action;
-    u8 pad2F8[0x24];
-    s16 motion[4];
-    u8 pad324[7];
-    u8 side;
-    u8 pad32C[0x70];
-    struct ContactPosition target;
-};
-extern const s16 gUnk_086149C4[];
 void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
 void Anim_SetFrameDurationScale(void *, u32);
 void *Hresvelgr_CreateMovingProjectile(void *, void *, s32);
 void Sound_PlaySong(u32);
-void ActionState_Reset(void *);
-void ActionState_SetState(void *, u32);
-void ActionState_AdvanceState(void *);
 s32 Math_StepTowardTarget(s32, s32, s32);
-static inline void SetHeading(struct Hresvelgr *p, s32 heading)
-{
-    s32 shifted;
-    u32 value;
-    p->heading = heading;
-    shifted = (p->heading + 96) >> 6;
-    value = 3;
-    value &= shifted;
-    p->direction4 = value;
-    shifted = (p->heading + 112) >> 5;
-    value = 7;
-    value &= shifted;
-    p->direction8 = value;
-}
-static inline void PolarVector(struct ContactPosition *out, u32 angle, s32 magnitude)
-{
-    s32 value;
-    angle &= 255;
-    value = gUnk_086149C4[(angle + 64) & 255] * magnitude;
-    out->x = Math_ShiftTowardZero(value, 12);
-    out->y = 0;
-    value = gUnk_086149C4[angle] * magnitude;
-    out->z = Math_ShiftTowardZero(value, 12);
-}
-static inline void SetVector(struct ContactPosition *p, s32 x, s32 y, s32 z)
+static inline void SetVector(struct SceneVec *p, s32 x, s32 y, s32 z)
 {
     p->x = x;
     p->y = y;
@@ -74,21 +19,26 @@ static inline void CopyVector(struct ContactPosition *out, struct ContactPositio
 {
     *out = *source;
 }
-void Hresvelgr_UpdateRisingProjectile(struct Hresvelgr *actor)
+void Hresvelgr_UpdateRisingProjectile(struct HresvelgrTravelActor *actor)
 {
-    struct Hresvelgr *saved = actor;
-    struct Action *action = &actor->action;
-    if (actor->pending) {
-        struct ContactPosition position, delta;
-        actor->pending = 0;
-        SetHeading(actor, actor->targetHeading);
-        Hresvelgr_SetAnimation(actor, actor->animation, actor->animationData, 25, 2, 4);
-        Anim_SetFrameDurationScale(actor->animation, 112);
-        CopyVector(&position, &actor->renderPosition);
-        ((s16 *)&position)[1] += 512;
-        PolarVector(&delta, ((actor->side << 6) + 128) & 255, 4);
+    struct HresvelgrTravelActor *saved = actor;
+    struct BossActionState *action = &actor->action;
+    u32 *flags;
+    u32 mask;
+    if (actor->changed) {
+        struct ContactPosition position;
+        struct SceneVec delta;
+        actor->changed = 0;
+        actor->facing = actor->targetHeading;
+        actor->facing4 = SceneFacing_FourWay(actor->facing);
+        actor->facing8 = SceneFacing_EightWay(actor->facing);
+        Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 25, 2, 4);
+        Anim_SetFrameDurationScale(&actor->animation, 112);
+        CopyVector(&position, &actor->animation.position);
+        position.y += 512;
+        SceneVec_SetPolarXZ(&delta, ((actor->side << 6) + 128) & 255, 4);
         delta.y = 48;
-        Hresvelgr_CreateMovingProjectile(&position, &delta, 1 - (actor->direction4 >> 1));
+        Hresvelgr_CreateMovingProjectile(&position, &delta, 1 - (actor->facing4 >> 1));
         Sound_PlaySong(0x46e);
         ActionState_Reset(action);
         ActionState_SetState(action, 0);
@@ -101,7 +51,7 @@ void Hresvelgr_UpdateRisingProjectile(struct Hresvelgr *actor)
         case 1:
             if (!action->frame) {
                 SetVector(&actor->target, saved->position.x, 832, saved->position.z);
-                Hresvelgr_SetAnimation(actor, actor->animation, actor->animationData, 0, 1, 4);
+                Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 4);
                 action->frame++;
             }
             if (saved->position.y == actor->target.y)
@@ -110,21 +60,14 @@ void Hresvelgr_UpdateRisingProjectile(struct Hresvelgr *actor)
                 saved->position.y = Math_StepTowardTarget(saved->position.y, actor->target.y, 4);
             if (saved->pulse)
                 Sound_PlaySong(0x3d9);
-            {
-                u32 mask = 0x8000000;
-                saved->flags |= mask;
-            }
+            Hresvelgr_SetFlags(saved, 0x8000000);
             break;
     }
-    {
-        u32 *flags = &saved->flags;
-        actor->motion[0] = 0;
-        actor->motion[1] = 0;
-        actor->motion[2] = 0;
-        actor->motion[3] = 0;
-        {
-            u32 mask = 12;
-            *flags |= mask;
-        }
-    }
+    flags = &saved->flags;
+    actor->motionX = 0;
+    actor->motionY = 0;
+    actor->motionZ = 0;
+    actor->motionW = 0;
+    mask = 12;
+    *flags |= mask;
 }

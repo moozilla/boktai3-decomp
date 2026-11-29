@@ -10,12 +10,8 @@ void SceneActorRegistry_SendToCategoryPaletteOffset(u8 category, u8 palette, voi
                     node = node->next;
                     continue;
                 }
-                {
-                    void *callback;
-                    callback = actor->base.onMessage;
-                    if (callback)
-                        sub_08249240(actor, data, callback);
-                }
+                if (actor->base.onMessage)
+                    actor->base.onMessage(actor, data);
             }
             node = node->next;
         }

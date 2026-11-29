@@ -15,12 +15,12 @@ void SceneActorRegistry_ApplyTerrainReactions(void)
 
     if (!node)
         return;
-    actor = (void *)node->actor;
+    actor = node->actor;
     while (actor) {
         u16 cellFlags;
         if (actor->base.enabled != 1 || SceneActorTerrain_ExcludesCategory(actor->base.category)) {
             node = node->next;
-            actor = (void *)node->actor;
+            actor = node->actor;
             continue;
         }
         cellFlags = ((struct SceneActorChaseTerrainCell *)SceneActorTerrain_GetCell(
@@ -28,17 +28,15 @@ void SceneActorRegistry_ApplyTerrainReactions(void)
                         ->flags;
         if ((cellFlags & 0x40) && actor->base.body.position.y + (s16)actor->base.heightOffset <=
                                       actor->base.groundHeight) {
-            void *sink;
             if (SceneActorPlacement_IsUnavailable((void *)actor)) {
                 node = node->next;
-                actor = (void *)node->actor;
+                actor = node->actor;
                 continue;
             }
-            sink = actor->base.sinkCallback;
-            if (!sink) {
+            if (!actor->base.sinkCallback) {
                 SceneActorTerrain_InstallControl(actor, SceneActorReaction_SinkAndRemove, 0x16);
             } else {
-                SceneActorTerrain_InstallControl(actor, sink, 0x16);
+                SceneActorTerrain_InstallControl(actor, actor->base.sinkCallback, 0x16);
             }
 
             SceneActorTerrain_EnterState(actor, 3, 0, 0);
@@ -47,7 +45,7 @@ void SceneActorRegistry_ApplyTerrainReactions(void)
             struct ContactCollider *collider = &actor->base.colliderA;
             if (actor->base.colliderA.responseValue) {
                 node = node->next;
-                actor = (void *)node->actor;
+                actor = node->actor;
                 continue;
             }
             SceneActorTerrain_GetCenter(actor->base.terrainCell, &center);
@@ -62,7 +60,7 @@ void SceneActorRegistry_ApplyTerrainReactions(void)
             MonsterInit_SetBehaviorFlags(actor, 0x2000);
         }
         node = node->next;
-        actor = (void *)node->actor;
+        actor = node->actor;
     }
 }
 

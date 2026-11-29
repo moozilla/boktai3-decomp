@@ -1,15 +1,15 @@
 #include "global.h"
 #include "engine/video/render.h"
 
-struct A {
-    u8 f[0x2c];
-    u8 g[0x86];
-    s16 h;
+struct VanargandTrailPart {
+    u8 unknown0[0x2C];
+    u8 trailOrigin[0x86];
+    s16 trailActive;
 };
 void TransientSprite_Spawn(void *, void *, s32, s32, s32, s32);
 
-void Vanargand_EmitPartTrail(struct A *p)
+void Vanargand_EmitPartTrail(struct VanargandTrailPart *p)
 {
-    if ((*(s32 *)&gEnginePauseFlags) <= 0 && p->h != 0)
-        TransientSprite_Spawn(p, p->g, 8, 0x200, -1, 0);
+    if (gEnginePauseFlags <= 0 && p->trailActive)
+        TransientSprite_Spawn(p, p->trailOrigin, 8, 0x200, -1, 0);
 }

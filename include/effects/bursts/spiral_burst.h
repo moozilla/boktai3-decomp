@@ -1,6 +1,7 @@
 #ifndef GUARD_SPIRAL_BURST_H
 #define GUARD_SPIRAL_BURST_H
 #include "engine/engine.h"
+#include "scene/collision/contact_collider.h"
 #include "engine/video/sprite_drawable_api.h"
 
 /* Each burst owns eight 0x30-byte particles. The first 0x28 bytes are the
@@ -27,13 +28,15 @@ struct SpiralParticle {
 };
 
 struct SpiralBurst {
-    u8 unknown0[0x1c];
+    u8 task[0x18];
+    void *source;
     struct ContactPosition origin;
-    u8 collider[0x54];
+    struct ContactCollider collider;
     struct SpiralParticle particles[8];
     const struct SpriteEffectTileResource *resource;
-    u8 unknown1fc[6];
+    u16 unk_1FC, duration, soundBase;
     u16 timer;
+    void (*state)(struct SpiralBurst *);
 };
 static inline s32 SpiralBurst_ScaleOffset(s32 product)
 {

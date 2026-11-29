@@ -1,23 +1,9 @@
-#include "global.h"
+#include "objects/solar_roots/solar_root.h"
+#include "scene/collision/contact_collider.h"
 
-struct S {
-    u8 f[6];
-    s16 fl;
-};
-struct O {
-    u8 f0[0x48];
-    struct S s;
-    u8 g[0xa8];
-    u16 hf8;
-    u16 hfa;
-};
-void AnimatedMarker_BeginActive(void *);
-
-void SolarRoot_UpdateIdle(struct O *p)
+void SolarRoot_UpdateIdle(struct SolarRootEntry *entry)
 {
-    struct S *s = &p->s;
-    s32 m = ~4;
-    s->fl &= m;
-    if (p->hf8 >= p->hfa)
-        AnimatedMarker_BeginActive(p);
+    ContactCollider_ClearFlags(&entry->collider, 4);
+    if (entry->hitCount >= entry->hitsRequired)
+        AnimatedMarker_BeginActive(entry);
 }

@@ -2,7 +2,7 @@
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void StoryCharacter_RunEntryAnimSequence(u32 a, struct SceneActor *p, s32 a2)
 {
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         Actor_PlayAnimationEntry(p, 0, 2, 0, 4);
@@ -15,6 +15,9 @@ void StoryCharacter_RunEntryAnimSequence(u32 a, struct SceneActor *p, s32 a2)
             if (p->stateFrame <= 10)
                 break;
             switch (p->variant) {
+                case 27:
+                    r1 = 0x15;
+                    break;
                 case 4:
                 case 5:
                 case 6:
@@ -40,11 +43,6 @@ void StoryCharacter_RunEntryAnimSequence(u32 a, struct SceneActor *p, s32 a2)
                 case 26:
                 case 28:
                 case 29:
-                    r1 = 0;
-                    break;
-                case 27:
-                    r1 = 0x15;
-                    break;
                 default:
                     r1 = 0;
                     break;
@@ -54,9 +52,9 @@ void StoryCharacter_RunEntryAnimSequence(u32 a, struct SceneActor *p, s32 a2)
             break;
         }
         case 1:
-            if (DisplayAnimation_TestFinished(&p->drawable.common) != 0) {
+            if (DisplayAnimation_TestFinished(&p->drawable.common)) {
                 u32 zero = 0;
-                Actor_PlayAnimationEntry(p, zero, 2, 0, 4);
+                Actor_PlayAnimationEntry(p, 0, 2, 0, 4);
                 p->animationPhase++;
                 p->stateFrame = zero;
             }

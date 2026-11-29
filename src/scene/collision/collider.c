@@ -6,72 +6,58 @@
 #include "engine/video/render.h"
 #include "scene/collision/contact_collider_manager.h"
 
-
-
 void Collider_Register(struct ContactCollider *n)
 {
     struct ContactCollider *p;
-    if (((struct ContactColliderManager *)gColliderManager) == 0)
+    if (gColliderManager == 0)
         return;
-    p = ((struct ContactColliderManager *)gColliderManager)->source;
+    p = gColliderManager->source;
     while ((p = p->next) != 0)
         if (p == n)
             return;
-    ((struct ContactColliderManager *)gColliderManager)->sourceTail->next = n;
+    gColliderManager->sourceTail->next = n;
     n->next = 0;
-    ((struct ContactColliderManager *)gColliderManager)->sourceTail = n;
-    ((struct ContactColliderManager *)gColliderManager)->sourceCount++;
+    gColliderManager->sourceTail = n;
+    gColliderManager->sourceCount++;
 }
-
 
 void Collider_InsertPriorityList(struct ContactCollider *node)
 {
     struct ContactCollider *entry;
-    if (!((struct ContactColliderManager *)gColliderManager))
+    if (!gColliderManager)
         return;
-    entry = ((struct ContactColliderManager *)gColliderManager)->pending->next;
-    if (entry) {
-        do {
-            if (entry == node)
-                return;
-            entry = entry->next;
-        } while (entry);
+    for (entry = gColliderManager->pending->next; entry; entry = entry->next) {
+        if (entry == node)
+            return;
     }
-    entry = ((struct ContactColliderManager *)gColliderManager)->pending;
+    entry = gColliderManager->pending;
     node->next = entry->next;
     entry->next = node;
-    ((struct ContactColliderManager *)gColliderManager)->pendingCount++;
+    gColliderManager->pendingCount++;
 }
 
-struct S {
-    u8 a[6];
-    u16 h6;
-};
-
-
-
-void Collider_Refresh(struct S *p)
+void Collider_Refresh(struct ContactCollider *collider)
 {
-    if (p->h6 & 0x2000) {
-        if ((p->h6 & 4) == 0)
-            Collider_InsertPriorityList(p);
+    if (collider->flags & 0x2000) {
+        if ((collider->flags & 4) == 0)
+            Collider_InsertPriorityList(collider);
     } else
-        Collider_Register(p);
+        Collider_Register(collider);
 }
 
 void Collider_Remove(struct ContactCollider *n)
 {
     struct ContactCollider *prev, *cur;
-    if (((struct ContactColliderManager *)gColliderManager) == 0)
+    if (gColliderManager == 0)
         return;
-    prev = ((struct ContactColliderManager *)gColliderManager)->source;
+    prev = gColliderManager->source;
     cur = prev->next;
     while (cur) {
         if (cur == n) {
-            if (cur == ((struct ContactColliderManager *)gColliderManager)->sourceTail)
-                ((struct ContactColliderManager *)gColliderManager)->sourceTail = prev;
+            if (cur == gColliderManager->sourceTail)
+                gColliderManager->sourceTail = prev;
             prev->next = cur->next;
-            ((struct ContactColliderManager *)gColliderManager)->sourceCount--;
+            gColliderManager->sourceCount--;
             break;
         }
         prev = cur;
@@ -79,100 +65,58 @@ void Collider_Remove(struct ContactCollider *n)
     }
 }
 
-
-struct Collider {
-    u8 pad0[4];
-    u16 id;
-    u16 f6;
-    u16 f8;
-    u16 fa;
-    u8 padc[8];
-    struct ContactPosition offset;
-    struct ContactPosition size;
-    u8 pad24[0x34 - 0x24];
-    u32 f34;
-    u32 f38;
-    u8 pad3c[2];
-    u16 f3e;
-    u16 f40;
-    u8 pad42;
-    u8 f43;
-    u8 pad44[3];
-    u8 f47, f48;
-    u8 pad49[3];
-    u32 f4c;
-};
-
-void Collider_Init(struct Collider *c, u16 id, u32 flags, u32 a, u32 b, struct ContactPosition *size,
-                   struct ContactPosition *offset)
+void Collider_Init(struct ContactCollider *collider, u16 id, u32 flags, u32 a, u32 contactFlags,
+                   struct ContactPosition *size, struct ContactPosition *offset)
 {
-    c->f6 = flags;
-    c->id = id;
-    c->f8 = a;
-    c->fa = b;
-    if (size != 0)
-        *(u64 *)&c->size = *(u64 *)size;
+    collider->flags = flags;
+    collider->collisionId = id;
+    collider->unknown8 = a;
+    collider->contactFlags = contactFlags;
+    if (size != NULL)
+        collider->bounds = *size;
     else {
-        c->size.x = 0;
-        c->size.y = 0;
-        c->size.z = 0;
+        collider->bounds.x = 0;
+        collider->bounds.y = 0;
+        collider->bounds.z = 0;
     }
-    if (offset != 0)
-        *(u64 *)&c->offset = *(u64 *)offset;
+    if (offset != NULL)
+        collider->offset = *offset;
     else {
-        c->offset.x = 0;
-        c->offset.y = 0;
-        c->offset.z = 0;
+        collider->offset.x = 0;
+        collider->offset.y = 0;
+        collider->offset.z = 0;
     }
-    c->f43 = 0;
-    c->f3e = 0;
-    c->f34 = 0;
-    c->f38 = 0;
-    c->f40 = 0;
-    c->f4c = 0;
-    c->f47 = 1;
-    c->f48 = 0x40;
+    collider->costFlags = 0;
+    collider->cost = 0;
+    collider->statRewardFlags = 0;
+    collider->reactionFlags = 0;
+    collider->responseParameter = 0;
+    collider->callback = NULL;
+    collider->unknown47 = 1;
+    collider->damageScale = 64;
 }
 
-struct PositionCollider {
-    u8 p[8];
-    u16 f8;
-    u16 pa;
-    u16 fc;
-    u16 fe;
-    u16 f10;
-};
-
-void Collider_SetPosition(struct PositionCollider *o, u16 *s, u16 v)
+void Collider_SetPosition(struct ContactCollider *collider, struct ContactPosition *position,
+                          u16 value)
 {
-    o->fc = s[0];
-    o->fe = s[1];
-    o->f10 = s[2];
-    o->f8 = v;
+    collider->position.x = position->x;
+    collider->position.y = position->y;
+    collider->position.z = position->z;
+    collider->unknown8 = value;
 }
 
-struct Pair {
-    u32 a, b;
-};
-
-void Collider_SetSegment(u8 *p, struct Pair *first, struct Pair *second, u16 value)
+void Collider_SetSegment(struct ContactCollider *collider, struct ContactPosition *start,
+                         struct ContactPosition *end, u16 value)
 {
-    *(struct Pair *)(p + 0xc) = *first;
-    *(struct Pair *)(p + 0x14) = *second;
-    *(u16 *)(p + 8) = value;
+    collider->position = *start;
+    collider->offset = *end;
+    collider->unknown8 = value;
 }
 
-struct AttackCollider {
-    u8 p[0x3c];
-    u16 f3c;
-    u16 pa;
-    u16 f40;
-};
-
-void Collider_SetAttackPowerAndForce(struct AttackCollider *o, u16 a, u16 b)
+void Collider_SetAttackPowerAndForce(struct ContactCollider *collider, u16 power, u16 force)
 {
-    o->f3c = a;
-    o->f40 = b;
+    collider->unknown3C = power;
+    collider->responseParameter = force;
 }
 
 void Collider_SetAttackProperties(struct ContactCollider *collider, s32 power, s32 knockbackPower,
@@ -185,14 +129,9 @@ void Collider_SetAttackProperties(struct ContactCollider *collider, s32 power, s
     collider->responseValue = invincibilityFrames;
 }
 
-struct ContactColliderManagerodeCollider {
-    u8 p[0x48];
-    u8 f48;
-};
-
-void Collider_SetContactMode(struct ContactColliderManagerodeCollider *o, u8 a)
+void Collider_SetContactMode(struct ContactCollider *collider, u8 scale)
 {
-    o->f48 = a;
+    collider->damageScale = scale;
 }
 
 void Collider_SetBodyProperties(void *raw, u16 power, u32 reactionFlags, u32 rewardFlags)
@@ -203,18 +142,16 @@ void Collider_SetBodyProperties(void *raw, u16 power, u32 reactionFlags, u32 rew
     collider->statRewardFlags = rewardFlags;
 }
 
-struct CallbackCollider {
-    u8 p[0x4c];
-    u32 f4c;
-    u32 f50;
-};
-
-void Collider_SetCallback(struct CallbackCollider *o, u32 a, u32 b)
+void Collider_SetCallback(struct ContactCollider *collider,
+                          void (*callback)(struct ContactCollider *, struct ContactCollider *,
+                                           void *),
+                          void *owner)
 {
-    o->f4c = a;
-    o->f50 = b;
+    collider->callback = callback;
+    collider->owner = owner;
 }
 
+int abs(int);
 s32 Div(s32, s32);
 
 static inline s32 ScaleSigned(s32 value)
@@ -254,18 +191,13 @@ static inline void Nearby(struct ContactCollider *a, struct ContactCollider *b, 
     }
 }
 
-static inline u32 AttackFlags(struct ContactCollider *a, u32 mask)
-{
-    return a->reactionFlags & mask;
-}
-
 void Collision_CalculateDamageResponse(struct ContactCollider *a, struct ContactCollider *b)
 {
     u32 damage;
     u32 defense, kind, attack;
     if (b->cost)
         return;
-    if (AttackFlags(a, 0x1000))
+    if (ContactCollider_TestReactionFlags(a, 0x1000))
         damage = a->unknown3C;
     else
         damage = a->unknown3C;
@@ -306,6 +238,7 @@ void Collision_CalculateDamageResponse(struct ContactCollider *a, struct Contact
 
 // Computes the damage `def` takes from `atk` (attribute vs. resistance), once per hit.
 
+int abs(int);
 void Collision_CalculateElementalResponse(struct ContactCollider *atk, struct ContactCollider *def)
 {
     s32 dmg;
@@ -313,13 +246,10 @@ void Collision_CalculateElementalResponse(struct ContactCollider *atk, struct Co
 
     if (def->cost != 0)
         return;
-    {
-        u32 m = 0x1000;
-        if (atk->reactionFlags & m)
-            dmg = atk->unknown3C;
-        else
-            dmg = atk->unknown3C - def->unknown3C;
-    }
+    if (ContactCollider_TestReactionFlags(atk, 0x1000))
+        dmg = atk->unknown3C;
+    else
+        dmg = atk->unknown3C - def->unknown3C;
     if (dmg <= 0)
         dmg = 1;
     attr = atk->reactionFlags;
@@ -352,10 +282,7 @@ void Collision_CalculateElementalResponse(struct ContactCollider *atk, struct Co
         def->costFlags = 1;
     }
     if ((def->flags & 0x100) && (atk->flags & 0x100)) {
-        s32 d = def->direction - atk->direction;
-        if (d < 0)
-            d = -d;
-        if (d <= 0x20) {
+        if (abs(def->direction - atk->direction) <= 32) {
             def->cost = (def->cost * 3u) >> 1;
             def->costFlags |= 8;
         }
@@ -364,57 +291,35 @@ void Collision_CalculateElementalResponse(struct ContactCollider *atk, struct Co
         def->cost = 1;
 }
 
-struct ContactBox {
-    u8 pad0[0x1C];
-    s16 ex, ey, ez; // half extents
-    u8 pad22[2];
-    s16 cx, cy, cz; // center
-    u8 pad2a[0x18];
-    u8 dir; // facing angle
-};
-
-
 // Collider contact helper: the push-out offset along the side `a` faces (+x, +z, -x, -z)
 
 // that separates box `a` from box `b`.
 
-void Collider_CalculateFacingSeparation(struct ContactBox *a, struct ContactBox *b, struct ContactPosition *out)
+void Collider_CalculateFacingSeparation(struct ContactCollider *a, struct ContactCollider *b,
+                                        struct ContactPosition *out)
 {
-    s32 side = ((a->dir + 0x20) & 0xFF) >> 6;
+    s32 side = ((a->direction + 0x20) & 0xFF) >> 6;
 
     if (side == 0) {
-        out->x = a->cx + a->ex + b->ex - b->cx;
-        out->y = side;
-        out->z = side;
+        out->x = a->x + a->bounds.x + b->bounds.x - b->x;
+        out->y = 0;
+        out->z = 0;
     } else if (side == 1) {
         out->x = 0;
         out->y = 0;
-        out->z = a->cz + a->ez + b->ez - b->cz;
+        out->z = a->z + a->bounds.z + b->bounds.z - b->z;
     } else if (side == 2) {
-        out->x = a->cx - a->ex - b->ex - b->cx;
+        out->x = a->x - a->bounds.x - b->bounds.x - b->x;
         out->y = 0;
         out->z = 0;
     } else {
         out->x = 0;
         out->y = 0;
-        out->z = a->cz - a->ez - b->ez - b->cz;
+        out->z = a->z - a->bounds.z - b->bounds.z - b->z;
     }
 }
 
 // Builds a center/half-extent box from two corner points.
-
-struct HalfBox {
-    u16 x, y, z;
-};
-
-struct BoxOut {
-    u8 pad0[0x14];
-    s16 f14, f16, f18;
-    u8 pad1a[2];
-    s16 ex, ey, ez;
-    u8 pad22[2];
-    s16 cx, cy, cz;
-};
 
 static inline s32 Half(s16 n)
 {
@@ -428,21 +333,22 @@ static inline s16 Abs16(s16 v)
     return v < 0 ? -v : v;
 }
 
-void Collider_BuildSegmentBounds(struct HalfBox *a, struct HalfBox *b, struct BoxOut *o)
+void Collider_BuildSegmentBounds(struct ContactPosition *a, struct ContactPosition *b,
+                                 struct ContactCollider *o)
 {
     u16 t;
     t = Half(a->x - b->x);
-    o->cx = Half(a->x + b->x);
-    o->ex = Abs16(t);
+    o->x = Half(a->x + b->x);
+    o->bounds.x = Abs16(t);
     t = Half(a->y - b->y);
-    o->cy = Half(a->y + b->y);
-    o->ey = Abs16(t);
+    o->y = Half(a->y + b->y);
+    o->bounds.y = Abs16(t);
     t = Half(a->z - b->z);
-    o->cz = Half(a->z + b->z);
-    o->ez = Abs16(t);
-    o->f14 = 0;
-    o->f16 = 0;
-    o->f18 = 0;
+    o->z = Half(a->z + b->z);
+    o->bounds.z = Abs16(t);
+    o->offset.x = 0;
+    o->offset.y = 0;
+    o->offset.z = 0;
 }
 
 // Clips segment a->b against the box (center c, half-extents d) on its near
@@ -556,9 +462,6 @@ u32 Collider_TestSegmentZAxis(s16 *a, s16 *b, s16 *c, s16 *d, s16 *out)
     return 1;
 }
 
-
-
-
 u32 Collider_TestSegmentBounds(const struct ContactPosition *start,
                                const struct ContactPosition *end, struct ContactCollider *collider,
                                void *output)
@@ -574,38 +477,19 @@ u32 Collider_TestSegmentBounds(const struct ContactPosition *start,
     return 0;
 }
 
-struct HitPoint {
-    s32 a, b;
-};
-
-struct BoundsCollider {
-    u8 pad0[6];
-    u16 flags;
-    u8 pad8[0xC];
-    s16 offset[4];
-    s16 ext[3];
-    s16 pad;
-    s16 pos[3];
-    u8 pad2A[2];
-    struct HitPoint hit;
-    u8 pad34[0x54 - 0x34];
-};
-
-
-
-static inline s32 Box_OverlapsAxis(struct BoundsCollider *a, struct BoundsCollider *b, s32 i)
+static inline s32 Box_OverlapsAxis(struct ContactCollider *a, struct ContactCollider *b, s32 i)
 {
-    s32 x = a->ext[i];
-    s32 y = b->ext[i];
+    s32 x = (&a->bounds.x)[i];
+    s32 y = (&b->bounds.x)[i];
     s16 e = x + y;
     s32 hit = 0;
-    s32 pa = a->pos[i];
-    if (pa - e <= b->pos[i] && b->pos[i] - e <= pa)
+    s32 pa = (&a->x)[i];
+    if (pa - e <= (&b->x)[i] && (&b->x)[i] - e <= pa)
         hit = 1;
     return hit;
 }
 
-static inline s32 Collider_BoxesOverlap(struct BoundsCollider *a, struct BoundsCollider *b)
+static inline s32 Collider_BoxesOverlap(struct ContactCollider *a, struct ContactCollider *b)
 {
     s32 result = 0;
     if (Box_OverlapsAxis(a, b, 0) && Box_OverlapsAxis(a, b, 1) && Box_OverlapsAxis(a, b, 2))
@@ -614,76 +498,61 @@ static inline s32 Collider_BoxesOverlap(struct BoundsCollider *a, struct BoundsC
 }
 
 // Replace the segment candidate with its enclosing box for the broad-phase test.
-
-static inline void BuildSegmentBounds(struct BoundsCollider **candidate, struct BoundsCollider *storage)
+static inline void BuildSegmentBounds(struct ContactCollider **candidate,
+                                      struct ContactCollider *storage)
 {
-    struct BoundsCollider *segment = *candidate;
+    struct ContactCollider *segment = *candidate;
 
-    Collider_BuildSegmentBounds(segment->pos, segment->offset, storage);
+    Collider_BuildSegmentBounds((struct ContactPosition *)&segment->x, &segment->offset, storage);
     *candidate = storage;
 }
 
-u32 Collider_TestSegmentCollision(struct BoundsCollider *a, struct BoundsCollider *b)
+u32 Collider_TestSegmentCollision(struct ContactCollider *a, struct ContactCollider *b)
 {
-    struct BoundsCollider box;
-    struct HitPoint hit;
-    struct BoundsCollider *bounds = a;
+    struct ContactCollider box;
+    struct ContactPosition hit;
+    struct ContactCollider *bounds = a;
 
     BuildSegmentBounds(&bounds, &box);
-    if (!Collider_BoxesOverlap(bounds, b) || !Collider_TestSegmentBounds(a->pos, a->offset, b, &hit))
+    if (!Collider_BoxesOverlap(bounds, b) ||
+        !Collider_TestSegmentBounds((struct ContactPosition *)&a->x, &a->offset, b, &hit))
         return 0;
 
     if (!(b->flags & 2)) {
-        b->hit = hit;
-        a->hit = hit;
+        b->hitPoint = hit;
+        a->hitPoint = hit;
     } else {
-        b->hit = hit;
+        b->hitPoint = hit;
     }
     return 1;
 }
 
-struct PositionNode {
-    struct PositionNode *next;
-    u16 unk4, flags;
-    u8 pad8[4];
-    u16 offset[3];
-    u16 unk12;
-    u16 base[3];
-    u8 pad1A[10];
-    u16 translated[3];
-};
-
-void PositionList_UpdateTranslatedCoordinates(struct PositionNode **first,
-                                              struct PositionNode **second)
+void PositionList_UpdateTranslatedCoordinates(struct ContactCollider **first,
+                                              struct ContactCollider **second)
 {
-    struct PositionNode *next;
-    struct PositionNode **saved;
-    struct PositionNode *node;
-    saved = second;
+    struct ContactCollider *next;
+    struct ContactCollider *node;
+    struct ContactCollider *other;
+    struct ContactCollider *otherNext;
     next = *first;
     while (next) {
         node = next;
         next = next->next;
-        node->translated[0] = node->offset[0] + node->base[0];
-        node->translated[1] = node->offset[1] + node->base[1];
-        node->translated[2] = node->offset[2] + node->base[2];
+        node->x = node->position.x + node->offset.x;
+        node->y = node->position.y + node->offset.y;
+        node->z = node->position.z + node->offset.z;
     }
-    {
-        struct PositionNode *node;
-        struct PositionNode *next = *saved;
-        while (next) {
-            node = next;
-            next = next->next;
-            if (!(node->flags & 4)) {
-                node->translated[0] = node->offset[0] + node->base[0];
-                node->translated[1] = node->offset[1] + node->base[1];
-                node->translated[2] = node->offset[2] + node->base[2];
-            }
+    otherNext = *second;
+    while (otherNext) {
+        other = otherNext;
+        otherNext = otherNext->next;
+        if (!(other->flags & 4)) {
+            other->x = other->position.x + other->offset.x;
+            other->y = other->position.y + other->offset.y;
+            other->z = other->position.z + other->offset.z;
         }
     }
 }
-
-
 
 s32 Box_Overlaps(struct ContactCollider *, struct ContactCollider *);
 s32 sub_08249240(void *, void *, void *);
@@ -737,24 +606,22 @@ void Collision_ProcessPairs(struct ContactCollider **listA, struct ContactCollid
     }
 }
 
-
-
 s32 PositionQueue_FlushPending(struct ContactColliderManager *q)
 {
     if (q->pendingCount) {
         if (gEnginePauseFlags) {
-            u32 *pending;
+            struct ContactCollider *pending;
             q->pendingCount = 0;
             pending = q->pending;
-            *pending = 0;
+            pending->next = NULL;
             q->pendingTail = pending;
         } else {
-            u32 *pending;
+            struct ContactCollider *pending;
             if (q->sourceCount)
                 Collision_ProcessPairs(q->pending, q->source);
             q->pendingCount = 0;
             pending = q->pending;
-            *pending = 0;
+            pending->next = NULL;
             q->pendingTail = pending;
         }
     }
@@ -768,7 +635,7 @@ void Collider_OnManagerDestroy(void)
 
 void Collider_ResetManagerLists(void)
 {
-    struct ContactColliderManager *manager = (struct ContactColliderManager *)gColliderManager;
+    struct ContactColliderManager *manager = gColliderManager;
     if (manager != NULL) {
         manager->source = &manager->sourceHead;
         manager->pending = &manager->pendingHead;
@@ -785,14 +652,13 @@ u8 *Task_Create(u32, u32);
 
 void Task_SetCallbacks(u8 *, void *, void *);
 
-
 void Collider_OnManagerDestroy(void);
 
 void Collider_ResetManagerLists(void);
 
-u8 *Collider_EnsureManager(void)
+struct ContactColliderManager *Collider_EnsureManager(void)
 {
-    u8 *p;
+    struct ContactColliderManager *p;
     if (gColliderManager != 0)
         return gColliderManager;
     p = Task_Create(0xb, sizeof(struct ContactColliderManager));
@@ -806,5 +672,5 @@ u8 *Collider_EnsureManager(void)
 
 struct ContactColliderManager *Collider_GetManager(void)
 {
-    return (struct ContactColliderManager *)gColliderManager;
+    return gColliderManager;
 }

@@ -36,12 +36,8 @@ static inline void SceneActorRegistry_ResetRouteState(struct ChaseActor *actor)
         u32 row = gTerrainMap->rows[z];
         computedCell = row + x;
     }
-    {
-        u16 *address;
-        address = &actor->base.terrainCell;
-        *address = computedCell;
-        cell = *address;
-    }
+    actor->base.terrainCell = computedCell;
+    cell = actor->base.terrainCell;
     position = cachedPosition;
     actor->base.body.position.y = SceneActorTerrain_GetHeight(cell, position);
     if (!actor->base.drawableKind)
@@ -50,21 +46,11 @@ static inline void SceneActorRegistry_ResetRouteState(struct ChaseActor *actor)
     else
         ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
             actor->base.body.position;
+    actor->base.body.direction = actor->base.saved.direction;
+    actor->base.heightOffset = 0;
+    Memory_Clear(&actor->base.secondaryMotion, 8);
+    Memory_Clear(&actor->base.body.motion, 8);
     {
-        u16 *address;
-        u32 zero;
-        {
-            u32 direction = actor->base.saved.direction;
-            u8 *destination = &actor->base.body.direction;
-            zero = 0;
-            *destination = direction;
-        }
-        address = &actor->base.heightOffset;
-        *address = zero;
-        {
-            Memory_Clear(&actor->base.secondaryMotion, 8);
-        }
-        Memory_Clear(&actor->base.body.motion, 8);
         control = &group->control;
         {
             u32 mask = 0x200000;
@@ -78,22 +64,7 @@ static inline void SceneActorRegistry_ResetRouteState(struct ChaseActor *actor)
                 ActorStatus_ClearInteraction(actor, control);
         }
     }
-    {
-        const u16 *base;
-        const u16 *offset;
-        u32 bank;
-        base = &actor->base.basePaletteBank;
-        offset = &actor->base.paletteOffset;
-        bank = *base;
-        bank += *offset;
-        if (!actor->base.drawableKind)
-            AnimData_SelectPaletteBank(
-                ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->animation,
-                bank);
-        else
-            ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->palette =
-                gPaletteBankData + (bank << 5);
-    }
+    ActorStatus_SetPalette(actor, ActorStatus_DefaultPalette(actor));
     {
         u32 mask = 0xFDFF7FFF;
         *flags &= mask;
@@ -102,22 +73,17 @@ static inline void SceneActorRegistry_ResetRouteState(struct ChaseActor *actor)
     }
     Collider_SetPosition(&actor->base.colliderB, cachedPosition, 0);
     Collider_SetPosition(collider, cachedPosition, 0);
-    {
-        struct ContactCollider *lowCollider = collider;
-        u32 savedFlags = lowCollider->flags;
-        u32 value;
-        value = 0xFFFB;
-        value &= savedFlags;
-        collider->flags = value;
-        actor->base.paletteTimer = 0;
-        actor->base.flashTimer = 0;
-    }
+    collider->flags &= ~4;
+    actor->base.paletteTimer = 0;
+    actor->base.flashTimer = 0;
     {
         u32 mode = 2;
         if (!actor->base.drawableKind)
-            ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.priority = mode;
+            ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.priority =
+                mode;
         else
-            ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.attribute1A = mode;
+            ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.attribute1A =
+                mode;
     }
     collider->responseValue = 0;
 }

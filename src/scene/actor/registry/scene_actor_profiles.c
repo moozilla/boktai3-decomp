@@ -14,12 +14,11 @@ void SceneActorProfiles_FreeAll(void)
 s32 SceneActorProfiles_FindDefaultIndex(u32 category)
 {
     struct SceneActorProfileList *list = (void *)gSceneActorRegistryManager->subsystem;
-    struct SceneActorProfile *head = list->head;
     struct SceneActorProfile *profile;
     s32 count;
-    if (head == NULL)
+    if (list->head == NULL)
         return -1;
-    profile = head;
+    profile = list->head;
     count = 0;
     do {
         if (profile->category == category && profile->mode == 0)
@@ -48,14 +47,12 @@ struct SceneActorProfile *SceneActorProfiles_Find(u32 id, u32 mode)
     return 0;
 }
 
-/* Integer address arithmetic preserves the lookup miss result without forming a null-derived pointer. */
+/* A lookup miss is not tested: the result is then an offset from address zero. */
 
-u32 SceneActorProfiles_GetEntryAddress(u32 id, u32 mode, s32 index)
+struct SceneActorProfileEntry *SceneActorProfiles_GetEntryAddress(u32 id, u32 mode, s32 index)
 {
-    u32 profile = (u32)SceneActorProfiles_Find(id, mode);
-    u32 offset = (u32)index * sizeof(struct SceneActorProfileEntry);
-    offset += sizeof(struct SceneActorProfile) - sizeof(((struct SceneActorProfile *)0)->entries);
-    return profile + offset;
+    struct SceneActorProfile *profile = SceneActorProfiles_Find(id, mode);
+    return &profile->entries[index];
 }
 
 static inline void SceneActorProfile_SetEntry(struct SceneActorProfile *profile, u32 index,

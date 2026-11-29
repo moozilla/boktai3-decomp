@@ -38,8 +38,7 @@ void Golem_ReturnHome(struct ChaseActor *actor)
     struct ContactPosition center;
     struct ContactPosition diff;
     if (Chase_TakeArrived(actor)) {
-        void *target = Golem_BeginChargeBuildup;
-        SceneActorChase_SetControl(actor, target, 0x25);
+        SceneActorChase_SetControl(actor, Golem_BeginChargeBuildup, 0x25);
         actor->base.body.direction = actor->base.tracking.heading;
         actor->base.stepDone = 0;
         body->charge688 = 0;
@@ -47,10 +46,8 @@ void Golem_ReturnHome(struct ChaseActor *actor)
     if (Golem_InvokeEnabledBehavior(actor))
         return;
     if (actor->base.stepDone) {
-        struct ContactPosition *dest = group->destination;
-        struct SceneActorRegistryRoute *link = &group->homeRoute;
-        SceneActorChase_SnapToRoute(dest, link);
-        (group->destination)->pad = 0;
+        SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
+        group->destination->pad = 0;
         body->field68D = 0;
         body->routeDelay = 0x78;
         body->counter686 = 0;
@@ -63,17 +60,15 @@ void Golem_ReturnHome(struct ChaseActor *actor)
         if (diff.x * diff.x + diff.z * diff.z < 0x400)
             Golem_AlignChargeTarget(body);
         else {
+            struct ChaseRouteProbe *route = group->route;
             u8 angle;
-            ((struct ChaseRouteProbe *)group->route)->destination = center;
+            route->destination = center;
             SceneActorTerrain_Subtract(&diff, &center, &actor->base.body.position);
             angle = ((Math_Atan2(diff.x, diff.z) + 0x20) & 0xFF) >> 6 << 6;
             actor->base.body.direction = angle;
             body->direction68E = angle;
         }
-        {
-            void *target = Golem_UpdateRouteMotion;
-            SceneActorChase_SetControl(actor, target, 0x23);
-        }
+        SceneActorChase_SetControl(actor, Golem_UpdateRouteMotion, 0x23);
         SceneActorChase_SetPhase(actor, 2, 1);
     } else
         actor->base.counter2AC++;
@@ -85,18 +80,14 @@ void Golem_UpdateChargeSettle(struct ChaseActor *actor)
 {
     u8 busy;
     if (Chase_TakeArrived(actor)) {
-        void *target = Golem_UpdateChargeBuildup;
-        SceneActorChase_SetTypedControl(actor, target, 0x22);
+        SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeBuildup, 0x22);
         actor->base.stepDone = 0;
     }
     busy = Golem_InvokeEnabledBehavior(actor);
     if (busy)
         return;
     if (actor->base.stepDone) {
-        {
-            void *target = Golem_UpdateRouteMotion;
-            SceneActorChase_SetTypedControl(actor, target, 0x23);
-        }
+        SceneActorChase_SetTypedControl(actor, Golem_UpdateRouteMotion, 0x23);
         SceneActorChase_SetPhase(actor, 2, 1);
     } else
         actor->base.counter2AC++;
@@ -233,107 +224,100 @@ void Golem_UpdateChargePursuit(struct ChaseActor *actor)
     }
     SceneActor_AccelerateForTerrain(actor);
     if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
-        struct SceneActorChaseTarget *partner = actor->base.tracking.target;
         s32 index;
-        if (!partner)
+        if (!actor->base.tracking.target)
             goto route;
-        index = SceneActorChase_PlayerSlot(partner);
+        index = SceneActorChase_PlayerSlot(actor->base.tracking.target);
         if (index < 0)
             goto route;
         if (IsDazzled(gPlayers[index])) {
-            u8 held = Golem_HasRouteFlag(body, 0x80000);
-            if (!held) {
+            if (!(Golem_HasRouteFlag(body, 0x80000))) {
                 Golem_Recover(body);
                 return;
             }
         }
     } else if (IsDazzled(gPlayers[0])) {
-        u8 held = Golem_HasRouteFlag(body, 0x80000);
-        if (!held) {
+        if (!(Golem_HasRouteFlag(body, 0x80000))) {
             Golem_Recover(body);
             return;
         }
     }
 route:
     route = group->route;
-    {
-        u16 flag = *(u16 *)route & 4;
-        if (flag) {
-            if (Actor_StepTowardTargetAxis(actor, route, 24, 24, body->pushSpeed, 0)) {
-                s32 distance;
-                s32 d;
-                body->target69C = body->home694;
-                SceneActorTerrain_Subtract(&diff, &body->target69C, &actor->base.body.position);
-                distance = diff.x * diff.x + diff.z * diff.z;
-                {
-                    u8 *facing = &body->direction68E;
-                    body->flag625 = 1;
-                    d = Wrap(actor->base.tracking.heading - *facing);
-                }
-                if (d < 0)
-                    d = -d;
-                if (d <= 15 && distance <= 0xFFFE && body->pushSpeed > 199) {
-                    Golem_Recover(body);
-                    return;
-                }
-                {
-                    u32 facing = body->direction68E;
-                    s32 a = Wrap(Golem_DifferenceHeading(&diff) - facing);
-                    a = a < 0 ? -a : a;
-                    if (a <= 15) {
-                        u32 cell = SceneActorChase_CellAt(&body->target69C);
-                        u32 height = *SceneActorTerrain_GetCell(cell) & 15;
-                        u32 direction = ((body->direction68E + 0x20) & 0xFF) >> 6;
-                        if (!SceneActorTerrain_CompareNeighborHeight(cell, height, direction))
-                            Skeleton_StepPosition(&body->target69C, direction);
-                        Golem_AlignChargeTarget(body);
-                    } else if ((u32)(a - 0x34) <= 0x18)
-                        Golem_AlignChargeTarget(body);
-                }
-                if (Golem_TurnGap(body->savedDirection690, &body->direction68E) > 31) {
-                    Golem_TurnAway(body);
-                    return;
-                }
-                SceneActorTerrain_Subtract(&diff, &actor->base.tracking.target->position,
-                                           &actor->base.body.position);
-                distance = diff.x * diff.x + diff.z * diff.z;
-                if (distance <= 0xFFFE && body->pushSpeed > 199) {
-                    if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
-                        struct SceneActorChaseTarget *partner = actor->base.tracking.target;
-                        s32 index;
-                        if (!partner)
-                            goto recover;
-                        index = SceneActorChase_PlayerSlot(partner);
-                        if (index < 0)
-                            goto recover;
-                        if (IsDazzled(gPlayers[index]))
-                            goto recover;
-                        body->charge688 = 400;
-                    } else {
-                        if (IsDazzled(gPlayers[0]))
-                            goto recover;
-                        body->charge688 = 400;
-                    }
-                }
-            recover:
+    if (*(u16 *)route & 4) {
+        if (Actor_StepTowardTargetAxis(actor, route, 24, 24, body->pushSpeed, 0)) {
+            s32 distance;
+            s32 d;
+            body->target69C = body->home694;
+            SceneActorTerrain_Subtract(&diff, &body->target69C, &actor->base.body.position);
+            distance = diff.x * diff.x + diff.z * diff.z;
+            {
+                u8 *facing = &body->direction68E;
+                body->flag625 = 1;
+                d = Wrap(actor->base.tracking.heading - *facing);
+            }
+            if (d < 0)
+                d = -d;
+            if (d <= 15 && distance <= 0xFFFE && body->pushSpeed > 199) {
                 Golem_Recover(body);
                 return;
             }
+            {
+                u32 facing = body->direction68E;
+                s32 a = Wrap(Golem_DifferenceHeading(&diff) - facing);
+                a = a < 0 ? -a : a;
+                if (a <= 15) {
+                    u32 cell = SceneActorChase_CellAt(&body->target69C);
+                    u32 height = *SceneActorTerrain_GetCell(cell) & 15;
+                    u32 direction = ((body->direction68E + 0x20) & 0xFF) >> 6;
+                    if (!SceneActorTerrain_CompareNeighborHeight(cell, height, direction))
+                        Skeleton_StepPosition(&body->target69C, direction);
+                    Golem_AlignChargeTarget(body);
+                } else if ((u32)(a - 0x34) <= 0x18)
+                    Golem_AlignChargeTarget(body);
+            }
+            if (Golem_TurnGap(body->savedDirection690, &body->direction68E) > 31) {
+                Golem_TurnAway(body);
+                return;
+            }
+            SceneActorTerrain_Subtract(&diff, &actor->base.tracking.target->position,
+                                       &actor->base.body.position);
+            distance = diff.x * diff.x + diff.z * diff.z;
+            if (distance <= 0xFFFE && body->pushSpeed > 199) {
+                if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
+                    s32 index;
+                    if (!actor->base.tracking.target)
+                        goto recover;
+                    index = SceneActorChase_PlayerSlot(actor->base.tracking.target);
+                    if (index < 0)
+                        goto recover;
+                    if (IsDazzled(gPlayers[index]))
+                        goto recover;
+                    body->charge688 = 400;
+                } else {
+                    if (IsDazzled(gPlayers[0]))
+                        goto recover;
+                    body->charge688 = 400;
+                }
+            }
+        recover:
+            Golem_Recover(body);
+            return;
+        }
+        Golem_Retarget(actor, body);
+        if (Golem_TurnGap(body->savedDirection690, &body->direction68E) > 31) {
+            Golem_TurnAway(body);
+            return;
+        }
+    } else {
+        if (Actor_StepTowardTargetAxis(actor, route, 24, 24, body->pushSpeed, 0)) {
+            body->target69C = body->home694;
+            Golem_AlignChargeTarget(body);
+        } else
             Golem_Retarget(actor, body);
-            if (Golem_TurnGap(body->savedDirection690, &body->direction68E) > 31) {
-                Golem_TurnAway(body);
-                return;
-            }
-        } else {
-            if (Actor_StepTowardTargetAxis(actor, route, 24, 24, body->pushSpeed, 0)) {
-                body->target69C = body->home694;
-                Golem_AlignChargeTarget(body);
-            } else
-                Golem_Retarget(actor, body);
-            if (Golem_TurnGap(body->savedDirection690, &body->direction68E) > 31) {
-                Golem_TurnAway(body);
-                return;
-            }
+        if (Golem_TurnGap(body->savedDirection690, &body->direction68E) > 31) {
+            Golem_TurnAway(body);
+            return;
         }
     }
     if (body->routeDelay > 0)
@@ -341,10 +325,7 @@ route:
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
     SceneActorChase_SelectState(actor, 3, 1, 0);
     SceneActorChase_ResetStateEntry(actor);
-    {
-        void *target = SceneActorReaction_RestoreAfterDelay;
-        SceneActorChase_SetControl(actor, target, 0xE);
-    }
+    SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 0xE);
     {
         u16 *flags = SceneActorChase_MotionFlagsOf(actor);
         s32 mask = ~0x100;
@@ -361,7 +342,7 @@ route:
         actor->base.field2C2 = 0x40;
         SetCommand((void *)&group->saved, actor->base.onAlternateEntry, 7, 60);
         SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
-        (group->destination)->pad = 1;
+        group->destination->pad = 1;
         if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                       group->destination)) {
             Callback_InvokeActor(actor, group->fallback);
@@ -454,15 +435,11 @@ void Golem_ChargeOrApproach(struct ChaseActor *actor)
     if (actor->base.stepDone) {
         Golem_Charge(body);
         if (CanCharge(body)) {
-            void *target = Golem_UpdateChargeWindup;
-            SceneActorChase_SetControl(actor, target, 0x28);
+            SceneActorChase_SetControl(actor, Golem_UpdateChargeWindup, 0x28);
             SceneActorChase_SetPhase(actor, 2, 4);
             return;
         }
-        {
-            void *target = Golem_UpdateRouteMotion;
-            SceneActorChase_SetControl(actor, target, 0x23);
-        }
+        SceneActorChase_SetControl(actor, Golem_UpdateRouteMotion, 0x23);
         SceneActorChase_SetPhase(actor, 2, 1);
     } else
         actor->base.counter2AC++;
@@ -484,12 +461,10 @@ void Golem_ResumeRouteAfterControl(struct ChaseActor *actor)
     if (Golem_InvokeEnabledBehavior(actor))
         return;
     if (actor->base.stepDone) {
-        u16 blocked;
         SceneActorChase_SetState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         ProximityVolume_TranslateBounds(group->route, &actor->base.body.position);
-        blocked = SceneActorChase_MotionFlags(actor, 0x80);
-        if (blocked) {
+        if (SceneActorChase_MotionFlags(actor, 0x80)) {
             SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
             if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
                 if (!SceneActorTarget_TrySelectNearestParticipant(actor))
@@ -583,8 +558,7 @@ void Golem_UpdateSettle(struct ChaseActor *actor)
     struct Golem *body = actor->base.context;
     u8 busy;
     if (Chase_TakeArrived(actor)) {
-        void *target = Golem_UpdateRecoil;
-        SceneActorChase_SetTypedControl(actor, target, 0x2A);
+        SceneActorChase_SetTypedControl(actor, Golem_UpdateRecoil, 0x2A);
         actor->base.stepDone = 0;
         SceneActorChase_SetActorFlags(actor, 0x2000);
     }
@@ -594,10 +568,7 @@ void Golem_UpdateSettle(struct ChaseActor *actor)
     if (actor->base.stepDone) {
         body->target69C = body->home694;
         Golem_AlignChargeTarget(body);
-        {
-            void *target = Golem_UpdateRouteMotion;
-            SceneActorChase_SetTypedControl(actor, target, 0x23);
-        }
+        SceneActorChase_SetTypedControl(actor, Golem_UpdateRouteMotion, 0x23);
         SceneActorChase_SetPhase(actor, 2, 1);
     } else
         actor->base.counter2AC++;
@@ -616,7 +587,6 @@ void Golem_ChargeOrReturnHome(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     struct Golem *body = actor->base.context;
-    u8 coop;
     if (Chase_TakeArrived(actor))
         actor->base.stepDone = 0;
     if (Golem_InvokeEnabledBehavior(actor))
@@ -624,26 +594,20 @@ void Golem_ChargeOrReturnHome(struct ChaseActor *actor)
     if (actor->base.stepDone) {
         Golem_Charge(body);
         body->routeDelay -= 0x1E;
-        coop = Test(gEngineFlags, 0x4800);
-        if (coop) {
-            struct SceneActorChaseTarget *partner = actor->base.tracking.target;
+        if (Test(gEngineFlags, 0x4800)) {
             s32 index;
-            if (!partner)
+            if (!actor->base.tracking.target)
                 goto check;
-            index = SceneActorChase_PlayerSlot(partner);
+            index = SceneActorChase_PlayerSlot(actor->base.tracking.target);
             if (index < 0)
                 goto check;
-            {
-                struct Player *player = gPlayers[index];
-                if (!IsDazzled(player))
-                    goto check;
-            }
+            if (!IsDazzled(gPlayers[index]))
+                goto check;
             SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeStop, 0x27);
             SceneActorChase_SetPhase(actor, 2, 3);
             return;
         } else {
-            struct Player *player = gPlayers[0];
-            if (!IsDazzled(player))
+            if (!IsDazzled(gPlayers[0]))
                 goto check;
             SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeStop, 0x27);
             SceneActorChase_SetPhase(actor, 2, 3);
@@ -781,7 +745,7 @@ void Golem_ArriveAndRestore(struct ChaseActor *actor)
     }
     if (!actor->base.stepDone)
         return;
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     if (SceneActorChase_MotionFlags(actor, 0x80))
         SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 120);
@@ -1117,7 +1081,7 @@ s32 Golem_Init(void *object)
     MonsterInit_InitializeRegion(&actor->chase);
     if (MonsterInit_TestMotionFlags(&actor->chase, 0x40))
         MonsterInit_MaskColliderFlags(&actor->chase.base.colliderA, ~0x100);
-    if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(&actor->chase))
+    if (Script_GetKeywordValue(0x53, 0) || !MonsterInit_IsInCurrentRegion(&actor->chase))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     if (MonsterInit_GetDrawableKind(&actor->chase) == 0)
@@ -1129,18 +1093,15 @@ s32 Golem_Init(void *object)
     Golem_InitActionHandlers(actor);
     Golem_InitSpecialActionHandlers(actor);
 
-    {
-        struct Golem *instance = arg0;
-        instance->field68D = 0;
-        instance->routeDelay = 0x78;
-        instance->counter686 = 0;
-        instance->field684 = 2;
-        instance->pushSpeed = 0;
-        instance->routeDelay = 0xA0;
-        instance->field68A = 0;
-        instance->responseCount = 0;
-        instance->field693 = 0;
-    }
+    arg0->field68D = 0;
+    arg0->routeDelay = 0x78;
+    arg0->counter686 = 0;
+    arg0->field684 = 2;
+    arg0->pushSpeed = 0;
+    arg0->routeDelay = 0xA0;
+    arg0->field68A = 0;
+    arg0->responseCount = 0;
+    arg0->field693 = 0;
 
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(&actor->chase), &actor->chase);
     GolemInit_InstallCompletionCallbacks(actor);

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "scene/collision/contact_position.h"
+#include "scene/motion/scene_facing.h"
 
 // confidence=low: dispatches pending scene messages into action and animation state.
 struct Message {
@@ -63,12 +64,12 @@ void Hresvelgr_UpdateRisingProjectile(void *);
 void SceneActors_ConfigureEffect(void *, s32, s32, s32);
 void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
 
-static inline void SetMode(struct Hresvelgr *p, u32 mode, u32 zero, u32 parameter)
+static inline void SetMode(struct Hresvelgr *p, u32 mode, u32 phase, u32 parameter)
 {
     p->mode = mode;
-    p->modePhase = zero;
+    p->modePhase = phase;
     p->modeParameter = parameter;
-    p->modeFrame = zero;
+    p->modeFrame = 0;
     p->modeEntered = 1;
 }
 static inline void SetAction(struct Hresvelgr *p, void (*callback)(void *), u8 action)
@@ -119,19 +120,9 @@ void Hresvelgr_DispatchSceneMessages(struct Hresvelgr *p)
                     break;
 
                 case 5:
-                    p->heading = (*(u8 *)message->args + 5) << 5;
-                    {
-                        s32 shifted = (p->heading + 0x60) >> 6;
-                        u32 mask = 3;
-                        mask &= shifted;
-                        p->direction4 = mask;
-                    }
-                    {
-                        s32 shifted = (p->heading + 0x70) >> 5;
-                        u32 mask = 7;
-                        mask &= shifted;
-                        p->direction8 = mask;
-                    }
+                    p->heading = (*message->args + 5) << 5;
+                    p->direction4 = SceneFacing_FourWay(p->heading);
+                    p->direction8 = SceneFacing_EightWay(p->heading);
                     actor->colliderDirection = p->direction4 >> 1;
                     Hresvelgr_SetAnimation(actor, actor->animation, actor->animationState,
                                            actor->sequence, actor->animationFlags, actor->scale);

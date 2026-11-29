@@ -14,12 +14,10 @@ void Hresvelgr_TickShot(void *, void *, u32);
 s32 Hresvelgr_UpdateShots(struct P *p)
 {
     struct E *e = p->e;
-    s32 i = 0;
-    do {
-        if (e->h != 0)
+    s32 i;
+    for (i = 0; i < 32; e++, i++) {
+        if (e->h)
             Hresvelgr_TickShot(p, e, (p->n + i) & 3);
-        e++;
-        i++;
-    } while (i <= 0x1f);
+    }
     p->n++;
 }

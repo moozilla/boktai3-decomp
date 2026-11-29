@@ -1,5 +1,6 @@
 #include "effects/sprites/staged_effect.h"
 #include "global.h"
+#include "engine/math/monster_particle_random.h"
 #include "system/game_state/game_state.h"
 
 enum StagedEffectState {
@@ -33,8 +34,7 @@ void StagedEffect_BlendPalette(struct StagedEffect *effect, s32 first, s32 secon
     } else {
         out = effect->blendedPalette;
         inverse = 64 - blend;
-        i = 15;
-        do {
+        for (i = 0; i < 16; i++) {
             s32 redA = *a & 0x1F;
             s32 greenA = *a & 0x3E0;
             s32 blueA = *a & 0x7C00;
@@ -51,7 +51,7 @@ void StagedEffect_BlendPalette(struct StagedEffect *effect, s32 first, s32 secon
             a++;
             b++;
             out++;
-        } while (--i >= 0);
+        }
         effect->activePalette = effect->blendedPalette;
     }
 }
@@ -79,16 +79,13 @@ void StagedEffect_MarkOuterSpritesAlternate(struct StagedEffect *effect)
 s32 StagedEffect_CheckScriptCompletion(struct StagedEffect *effect)
 {
     struct SceneEventReceiver *receiver = &effect->receiver.messages;
-    s32 index = 0;
-    if (index < receiver->count[gSceneEventDispatchState->phase]) {
-        do {
-            struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
-            struct SceneEventCommand *command = receiver->pending[dispatch->phase][index];
-            SceneMessages_SetPendingTrigger(receiver, command);
-            if (command->kind == 3)
-                return 1;
-            index++;
-        } while (index < receiver->count[gSceneEventDispatchState->phase]);
+    s32 index;
+    for (index = 0; index < receiver->count[gSceneEventDispatchState->phase]; index++) {
+        struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+        struct SceneEventCommand *command = receiver->pending[dispatch->phase][index];
+        SceneMessages_SetPendingTrigger(receiver, command);
+        if (command->kind == 3)
+            return 1;
     }
     return 0;
 }
@@ -97,12 +94,9 @@ void StagedEffect_WaitForScript(struct StagedEffect *effect)
 {
     if (StagedEffect_CheckScriptCompletion(effect)) {
         u16 *state = &effect->state;
-        u32 mask = ~1;
-        struct DisplaySequenceSprite *sprite = &effect->sprites[1];
-        do {
-            sprite->flags &= mask;
-            sprite++;
-        } while ((s32)sprite <= (s32)&effect->sprites[4]);
+        s32 i;
+        for (i = 1; i < 5; i++)
+            effect->sprites[i].flags &= ~1;
         {
             u32 zero = 0;
             *state = STAGED_EFFECT_CONTRACT_SPREAD;
@@ -130,17 +124,8 @@ void StagedEffect_ShakeAndReveal(struct StagedEffect *effect)
 {
     u32 phase;
     if (effect->frame <= 3) {
-        u16 *random = (u16 *)RANDOM_TABLE_ADDR;
-        u32 *indexCursor;
-        u32 index = (gRandomIndex + 1) & 0x3FF;
-        u16 sample;
-        indexCursor = &index;
-        sample = random[*indexCursor];
-        effect->shakeX = StagedEffect_ShakeOffset(sample);
-        index = (index + 1) & 0x3FF;
-        gRandomIndex = index;
-        sample = random[index];
-        effect->shakeZ = StagedEffect_ShakeOffset(sample);
+        effect->shakeX = StagedEffect_ShakeOffset(ParticleRandom_ReadDirectSample(gRandomTable));
+        effect->shakeZ = StagedEffect_ShakeOffset(ParticleRandom_ReadDirectSample(gRandomTable));
     }
     phase = effect->frame & 3;
     if (phase == 0)
@@ -183,24 +168,13 @@ void Camera_RequestShake(u32);
 
 void StagedEffect_BlendAndShake(struct StagedEffect *effect)
 {
-    u16 *random = (u16 *)RANDOM_TABLE_ADDR;
-    u32 *indexCursor;
-    u32 index = (gRandomIndex + 1) & 0x3FF;
-    u16 sample = random[index];
-    effect->shakeX = StagedEffect_ShakeOffset(sample);
-    index = (index + 1) & 0x3FF;
-    gRandomIndex = index;
-    indexCursor = &index;
-    sample = random[*indexCursor];
-    effect->shakeZ = StagedEffect_ShakeOffset(sample);
-    {
-        u32 frame = effect->frame;
-        if (frame <= 3) {
-            Camera_RequestShake(40);
-            StagedEffect_BlendPalette(effect, 10, 8, effect->frame << 4);
-        } else
-            StagedEffect_BlendPalette(effect, 8, 10, (frame - 4) << 4);
-    }
+    effect->shakeX = StagedEffect_ShakeOffset(ParticleRandom_ReadDirectSample(gRandomTable));
+    effect->shakeZ = StagedEffect_ShakeOffset(ParticleRandom_ReadDirectSample(gRandomTable));
+    if (effect->frame <= 3) {
+        Camera_RequestShake(40);
+        StagedEffect_BlendPalette(effect, 10, 8, effect->frame << 4);
+    } else
+        StagedEffect_BlendPalette(effect, 8, 10, (effect->frame - 4) << 4);
     if (effect->frame > 7) {
         effect->shakeX = 0;
         effect->shakeZ = 0;
@@ -221,17 +195,8 @@ void StagedEffect_PlayShakeSequence(struct StagedEffect *effect)
 {
     u32 frame = effect->frame;
     if (frame - 10 <= 19 || frame - 60 <= 19) {
-        u16 *random = (u16 *)RANDOM_TABLE_ADDR;
-        u32 *indexCursor;
-        u32 index = (gRandomIndex + 1) & 0x3FF;
-        u16 sample;
-        indexCursor = &index;
-        sample = random[*indexCursor];
-        effect->shakeX = StagedEffect_ShakeOffset(sample);
-        index = (index + 1) & 0x3FF;
-        gRandomIndex = index;
-        sample = random[index];
-        effect->shakeZ = StagedEffect_ShakeOffset(sample);
+        effect->shakeX = StagedEffect_ShakeOffset(ParticleRandom_ReadDirectSample(gRandomTable));
+        effect->shakeZ = StagedEffect_ShakeOffset(ParticleRandom_ReadDirectSample(gRandomTable));
     } else {
         effect->shakeX = 0;
         effect->shakeZ = 0;
@@ -262,8 +227,7 @@ s32 StagedEffect_Tick(struct StagedEffect *effect)
     s32 i;
     gUnk_08605A58[effect->state](effect);
     if (effect->state != STAGED_EFFECT_WAIT_FOR_SCRIPT) {
-        i = 0;
-        do {
+        for (i = 0; i < 5; i++) {
             struct DisplaySequenceSprite *sprite = &effect->sprites[i];
             s32 spread;
             sprite->position = *(struct ContactPosition *)&effect->position;
@@ -271,11 +235,7 @@ s32 StagedEffect_Tick(struct StagedEffect *effect)
             switch (i) {
                 case 0:
                     sprite->position.y += effect->travel;
-                    {
-                        u32 scale = effect->scale >> 4;
-                        sprite->palette = scale;
-                        sprite->paletteVariant = scale;
-                    }
+                    sprite->paletteVariant = sprite->palette = effect->scale >> 4;
                     break;
                 case 1:
                     sprite->position.x -= spread;
@@ -296,21 +256,16 @@ s32 StagedEffect_Tick(struct StagedEffect *effect)
             }
             sprite->position.x += effect->shakeX;
             sprite->position.z += effect->shakeZ;
-            i++;
-        } while (i <= 4);
+        }
     }
     return 0;
 }
 
 s32 StagedEffect_Destroy(struct StagedEffect *effect)
 {
-    struct DisplaySequenceSprite *sprite = effect->sprites;
-    s32 i = 4;
-    do {
-        Sprite_Remove(sprite);
-        sprite++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 5; i++)
+        Sprite_Remove(&effect->sprites[i]);
     if (effect->hasScript)
         SceneMessages_UnregisterReceiver(&effect->receiver);
     return 0;
@@ -331,11 +286,10 @@ s32 StagedEffect_Initialize(struct StagedEffect *effect, u32 script)
     s16 *travel;
     u16 *savedPaletteIndex;
     s16 *savedTravel;
-    u32 hasScript = Script_SeekToKeyword(0x4F);
-    if (hasScript)
+    if (Script_SeekToKeyword(0x4F))
         effect->hasScript = Script_GetValue();
     else
-        effect->hasScript = hasScript;
+        effect->hasScript = 0;
     if (effect->hasScript) {
         SceneMessages_RegisterReceiver(&effect->receiver, script, 10);
         StagedEffect_SetState(effect, STAGED_EFFECT_WAIT_FOR_SCRIPT);
@@ -382,16 +336,11 @@ s32 StagedEffect_Initialize(struct StagedEffect *effect, u32 script)
         }
     }
     AnimData_Load(&effect->graphics, 0x2499);
-    i = 0;
-    do {
+    for (i = 0; i < 5; i++) {
         struct DisplaySequenceSprite *sprite = &effect->sprites[i];
-        u32 xy, z;
         Sprite_Init(sprite, &effect->graphics, 2);
         sprite->frame = *savedPaletteIndex * 7;
-        xy = effect->position.words[0];
-        z = effect->position.words[1];
-        *(u32 *)&sprite->position.x = xy;
-        *(u32 *)&sprite->position.z = z;
+        sprite->position = *(struct ContactPosition *)&effect->position;
         if (i == 0) {
             sprite->position.y += *savedTravel;
             sprite->flags |= 1;
@@ -399,8 +348,7 @@ s32 StagedEffect_Initialize(struct StagedEffect *effect, u32 script)
             sprite->flags |= 0x200 | hide;
         }
         sprite->priority = 1;
-        i++;
-    } while (i <= 4);
+    }
     CpuSet((u16 *)gPaletteBankData + 0x28D0, effect->blendedPalette, 0x4000008);
     effect->activePalette = effect->blendedPalette;
     effect->graphics.palette = effect->blendedPalette;

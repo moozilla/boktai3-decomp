@@ -1,18 +1,14 @@
 #include "objects/pile_driver/pile_driver_effects.h"
-struct PileDriverScriptArguments {
-    u32 count;
-    s32 *values;
-};
+#include "script/script_call_arguments_layout.h"
 void PileDriver_CallPendingScript(struct PileDriver *input, u32 value)
 {
-    struct PileDriverEffectsView *panel = (void *)input;
-    u32 scriptId = panel->pendingScriptId;
-    if (scriptId) {
+    struct PileDriverEffectsView *panel = input;
+    if (panel->pendingScriptId) {
         s32 argument;
-        struct PileDriverScriptArguments arguments;
-        arguments.count = (arguments.count & 0xFFFF0000) | 1;
+        struct ScriptCallArguments arguments;
+        arguments.count = 1;
         argument = value;
         arguments.values = &argument;
-        Script_Call(scriptId, &arguments);
+        Script_Call(panel->pendingScriptId, &arguments);
     }
 }

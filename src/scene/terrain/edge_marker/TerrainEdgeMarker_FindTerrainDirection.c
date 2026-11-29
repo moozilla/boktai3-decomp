@@ -1,24 +1,16 @@
 #include "scene/terrain/terrain_edge_marker.h"
-static inline u32 TerrainMarker_GetCellIndex(union TerrainMarkerPosition *position)
-{
-    s32 x = position->world.x >> 8;
-    s32 z = position->world.z >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        return 0;
-    return gTerrainMap->rows[z] + x;
-}
-static inline struct SceneCell *TerrainMarker_GetCell(u32 index)
-{
-    u8 *cells = gTerrainMap->cells;
-    if (!cells)
-        return 0;
-    return (struct SceneCell *)(cells + (index * 4 + 12));
-}
 static inline u32 TerrainMarker_IsOccupied(struct SceneCell *cell)
 {
     u32 flags = cell->flags;
     return flags & 1;
 }
+/* High nibble of SceneCell.height: flat ground or a ramp along one axis (provisional). */
+enum {
+    TERRAIN_SHAPE_FLAT,
+    TERRAIN_SHAPE_RAMP_Z,
+    TERRAIN_SHAPE_RAMP_X,
+};
+
 s32 TerrainEdgeMarker_FindTerrainDirection(struct TerrainMarkerRegion *region)
 {
     union TerrainMarkerPosition inside, outside;
@@ -37,26 +29,27 @@ s32 TerrainEdgeMarker_FindTerrainDirection(struct TerrainMarkerRegion *region)
     insideCell = TerrainMarker_GetCell(insideIndex);
     outsideCell = TerrainMarker_GetCell(outsideIndex);
     switch ((u32)(insideCell->height >> 4) & 15) {
-        case 0: {
+        case TERRAIN_SHAPE_FLAT: {
             u32 kind = (outsideCell->height >> 4) & 15;
-            if (kind == 0 && (insideCell->height & 15) == (outsideCell->height & 15) &&
+            if (kind == TERRAIN_SHAPE_FLAT &&
+                (insideCell->height & 15) == (outsideCell->height & 15) &&
                 !TerrainMarker_IsOccupied(outsideCell))
                 return 0;
-            if ((outsideCell->height >> 4) == 2 &&
+            if ((outsideCell->height >> 4) == TERRAIN_SHAPE_RAMP_X &&
                 (insideCell->height & 15) == (outsideCell->height & 15) &&
                 !TerrainMarker_IsOccupied(outsideCell))
                 return 0;
             break;
         }
-        case 2: {
+        case TERRAIN_SHAPE_RAMP_X: {
             u32 kind = (outsideCell->height >> 4) & 15;
-            if ((kind == 0 || kind == 2) &&
+            if ((kind == TERRAIN_SHAPE_FLAT || kind == TERRAIN_SHAPE_RAMP_X) &&
                 (insideCell->height & 15) == (outsideCell->height & 15) + 1 &&
                 !TerrainMarker_IsOccupied(outsideCell))
                 return 0;
             break;
         }
-        case 1:
+        case TERRAIN_SHAPE_RAMP_Z:
             break;
     }
 
@@ -71,21 +64,22 @@ s32 TerrainEdgeMarker_FindTerrainDirection(struct TerrainMarkerRegion *region)
     insideCell = TerrainMarker_GetCell(insideIndex);
     outsideCell = TerrainMarker_GetCell(outsideIndex);
     switch ((u32)(insideCell->height >> 4) & 15) {
-        case 0: {
+        case TERRAIN_SHAPE_FLAT: {
             u32 kind = (outsideCell->height >> 4) & 15;
-            if (kind == 0 && (insideCell->height & 15) == (outsideCell->height & 15) &&
+            if (kind == TERRAIN_SHAPE_FLAT &&
+                (insideCell->height & 15) == (outsideCell->height & 15) &&
                 !TerrainMarker_IsOccupied(outsideCell))
                 return 1;
-            if ((outsideCell->height >> 4) == 1 &&
+            if ((outsideCell->height >> 4) == TERRAIN_SHAPE_RAMP_Z &&
                 (insideCell->height & 15) == (outsideCell->height & 15) &&
                 !TerrainMarker_IsOccupied(outsideCell))
                 return 1;
             break;
         }
-        case 1: {
+        case TERRAIN_SHAPE_RAMP_Z: {
             u32 kind = (outsideCell->height >> 4) & 15;
-            if (kind != 0) {
-                if (kind != 1)
+            if (kind != TERRAIN_SHAPE_FLAT) {
+                if (kind != TERRAIN_SHAPE_RAMP_Z)
                     break;
             }
             if ((insideCell->height & 15) == (outsideCell->height & 15) + 1 &&
@@ -93,7 +87,7 @@ s32 TerrainEdgeMarker_FindTerrainDirection(struct TerrainMarkerRegion *region)
                 return 1;
             break;
         }
-        case 2:
+        case TERRAIN_SHAPE_RAMP_X:
             break;
     }
 
@@ -108,27 +102,30 @@ s32 TerrainEdgeMarker_FindTerrainDirection(struct TerrainMarkerRegion *region)
     insideCell = TerrainMarker_GetCell(insideIndex);
     outsideCell = TerrainMarker_GetCell(outsideIndex);
     switch ((u32)(insideCell->height >> 4) & 15) {
-        case 0: {
+        case TERRAIN_SHAPE_FLAT: {
             u32 kind = (outsideCell->height >> 4) & 15;
-            if (kind == 0 && (insideCell->height & 15) == (outsideCell->height & 15) &&
+            if (kind == TERRAIN_SHAPE_FLAT &&
+                (insideCell->height & 15) == (outsideCell->height & 15) &&
                 !TerrainMarker_IsOccupied(outsideCell))
                 return 2;
-            if ((outsideCell->height >> 4) == 2 &&
+            if ((outsideCell->height >> 4) == TERRAIN_SHAPE_RAMP_X &&
                 (insideCell->height & 15) + 1 == (outsideCell->height & 15) &&
                 !TerrainMarker_IsOccupied(outsideCell))
                 return 2;
             break;
         }
-        case 2: {
+        case TERRAIN_SHAPE_RAMP_X: {
             u32 kind = (outsideCell->height >> 4) & 15;
-            if ((kind == 0 && (insideCell->height & 15) == (outsideCell->height & 15)) ||
-                (kind == 2 && (insideCell->height & 15) + 1 == (outsideCell->height & 15))) {
+            if ((kind == TERRAIN_SHAPE_FLAT &&
+                 (insideCell->height & 15) == (outsideCell->height & 15)) ||
+                (kind == TERRAIN_SHAPE_RAMP_X &&
+                 (insideCell->height & 15) + 1 == (outsideCell->height & 15))) {
                 if (!TerrainMarker_IsOccupied(outsideCell))
                     return 2;
             }
             break;
         }
-        case 1:
+        case TERRAIN_SHAPE_RAMP_Z:
             break;
     }
 
@@ -143,27 +140,30 @@ s32 TerrainEdgeMarker_FindTerrainDirection(struct TerrainMarkerRegion *region)
     insideCell = TerrainMarker_GetCell(insideIndex);
     outsideCell = TerrainMarker_GetCell(outsideIndex);
     switch ((u32)(insideCell->height >> 4) & 15) {
-        case 0: {
+        case TERRAIN_SHAPE_FLAT: {
             u32 kind = (outsideCell->height >> 4) & 15;
-            if (kind == 0 && (insideCell->height & 15) == (outsideCell->height & 15) &&
+            if (kind == TERRAIN_SHAPE_FLAT &&
+                (insideCell->height & 15) == (outsideCell->height & 15) &&
                 !TerrainMarker_IsOccupied(outsideCell))
                 return 3;
-            if ((outsideCell->height >> 4) == 1 &&
+            if ((outsideCell->height >> 4) == TERRAIN_SHAPE_RAMP_Z &&
                 (insideCell->height & 15) + 1 == (outsideCell->height & 15) &&
                 !TerrainMarker_IsOccupied(outsideCell))
                 return 3;
             break;
         }
-        case 1: {
+        case TERRAIN_SHAPE_RAMP_Z: {
             u32 kind = (outsideCell->height >> 4) & 15;
-            if ((kind == 0 && (insideCell->height & 15) == (outsideCell->height & 15)) ||
-                (kind == 1 && (insideCell->height & 15) + 1 == (outsideCell->height & 15))) {
+            if ((kind == TERRAIN_SHAPE_FLAT &&
+                 (insideCell->height & 15) == (outsideCell->height & 15)) ||
+                (kind == TERRAIN_SHAPE_RAMP_Z &&
+                 (insideCell->height & 15) + 1 == (outsideCell->height & 15))) {
                 if (!TerrainMarker_IsOccupied(outsideCell))
                     return 3;
             }
             break;
         }
-        case 2:
+        case TERRAIN_SHAPE_RAMP_X:
             break;
     }
     return -1;

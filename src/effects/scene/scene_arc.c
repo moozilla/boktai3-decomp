@@ -51,11 +51,9 @@ void GroundEffect_DisableProjection(struct SceneGroundEffect *);
 
 void SceneArc_ReleaseSlot(struct SceneArcManager *manager, struct SceneArcSlot *slot, u32 index)
 {
-    u32 mask;
     slot->sprite.flags |= 1;
     GroundEffect_DisableProjection(&slot->ground);
-    mask = 1 << index;
-    manager->activeMask &= ~mask;
+    manager->activeMask &= ~(1 << index);
 }
 
 s32 __divsi3(s32, s32);
@@ -102,14 +100,6 @@ static inline void MakeVelocity(struct SceneVec *out, s32 angle, s32 speed)
     out->z = 0;
 }
 
-/* Apply the current frame and flips, then advance the stored playback state.
- * The duration calculation uses the newly selected command's low four bits. */
-
-static inline void HideSprite(struct ContactSwarmSprite *sprite)
-{
-    sprite->flags |= 1;
-}
-
 void SceneArc_UpdateSlot(struct SceneArcManager *manager, struct SceneArcSlot *slot, u32 index)
 {
     void *collider = slot->collider;
@@ -117,7 +107,6 @@ void SceneArc_UpdateSlot(struct SceneArcManager *manager, struct SceneArcSlot *s
     u32 duration = slot->flightDuration;
     struct ContactSwarmSprite *sprite;
     struct ScenePoolVec32 *position;
-    u32 paused;
     if (frame <= duration) {
         u32 remainder;
         s32 lift;
@@ -178,10 +167,9 @@ void SceneArc_UpdateSlot(struct SceneArcManager *manager, struct SceneArcSlot *s
             slot->position.z = 0x6000;
         else if (slot->position.z > 0x34000)
             slot->position.z = 0x34000;
-        if (interval != 0) {
+        if (interval) {
             s32 phase = Div(remaining << 7, interval);
-            const s16 *table = gUnk_086149C4;
-            lift = Math_ShiftTowardZero(table[phase & 255], 10);
+            lift = Math_ShiftTowardZero(gUnk_086149C4[phase & 255], 10);
         }
         ProjectArc(slot, sprite, lift);
         terrain = Terrain_GetHeightAtFixedPosition(&slot->position);
@@ -192,17 +180,16 @@ void SceneArc_UpdateSlot(struct SceneArcManager *manager, struct SceneArcSlot *s
             slot->grounded = 1;
         }
     }
-    paused = PlayerSuspendsArc();
-    if (!paused) {
+    if (!PlayerSuspendsArc()) {
         if (slot->frame >= slot->endFrame) {
             Collider_SetFixedPositionWithYOffset(collider, position, 0);
             SpatialIndex_InsertEntry(collider);
             if (slot->frame == slot->endFrame) {
                 Sound_PlaySongChecked(0x195);
                 slot->position.y = -(Terrain_GetHeightAtPosition(position) << 12);
-                SpriteEffect_CreateAtPosition(position, 0, 0, 0x8639, 0x75f6, paused, paused,
-                                              paused, paused, 0x153, 30, paused, paused, 1, paused);
-                HideSprite(&slot->sprite);
+                SpriteEffect_CreateAtPosition(position, 0, 0, 0x8639, 0x75f6, 0, 0, 0, 0, 0x153, 30,
+                                              0, 0, 1, 0);
+                slot->sprite.flags |= 1;
                 GroundEffect_DisableProjection(&slot->ground);
             }
         }
@@ -220,13 +207,11 @@ void SceneArc_UpdateSlot(struct SceneArcManager *, struct SceneArcSlot *, u32);
 u32 SceneArc_UpdateManager(struct SceneArcManager *manager)
 {
     struct SceneArcSlot *slot = manager->slots;
-    s32 index = 0;
-    do {
+    s32 index;
+    for (index = 0; index < 8; index++, slot++) {
         if (manager->activeMask & (1 << index))
             SceneArc_UpdateSlot(manager, slot, index);
-        index++;
-        slot++;
-    } while (index <= 7);
+    }
     return 0;
 }
 
@@ -237,12 +222,9 @@ void ResourceRegistry_UnregisterResource(u32);
 u32 SceneArc_DestroyManager(struct SceneArcManager *manager)
 {
     struct SceneArcSlot *slot = manager->slots;
-    s32 index = 0;
-    do {
+    s32 index;
+    for (index = 0; index < 8; index++, slot++)
         SceneArc_DestroySlot(manager, slot, index);
-        index++;
-        slot++;
-    } while (index <= 7);
     ResourceRegistry_UnregisterResource(0xfe2c);
     return 0;
 }
@@ -259,12 +241,8 @@ s32 SceneArc_InitializeManager(struct SceneArcManager *manager)
     manager->activeMask = 0;
     manager->animationResource = ScriptProc_Start(0x922e, 0x871c);
     slot = manager->slots;
-    index = 0;
-    do {
+    for (index = 0; index < 8; index++, slot++)
         SceneArc_InitializeSlot(manager, slot, index);
-        index++;
-        slot++;
-    } while (index <= 7);
     return 0;
 }
 
@@ -284,19 +262,15 @@ struct SceneArcManager *SceneArc_CreateManager(void)
 struct SceneArcSlot *SceneArc_FindFreeSlot(struct SceneArcManager *manager, s32 *out)
 {
     struct SceneArcSlot *slot = manager->slots;
-    s32 index = 0;
-    do {
-        if (manager->activeMask & (1 << index)) {
-            index++;
-            slot++;
-        } else {
+    s32 index;
+    for (index = 0; index < 8; index++, slot++) {
+        if (!(manager->activeMask & (1 << index))) {
             *out = index;
             return slot;
         }
-    } while (index <= 7);
+    }
     return 0;
 }
-
 
 struct SceneArcManager *ResourceRegistry_GetResource(u32);
 
@@ -309,10 +283,6 @@ void GroundEffect_EnableProjection(struct SceneGroundEffect *);
 s32 SceneArc_Create(const struct ScenePoolVec32 *from, const struct ScenePoolVec32 *to,
                     u32 flightDuration, u32 endFrame, s32 height)
 {
-    const struct ScenePoolVec32 *startArg = from;
-    const struct ScenePoolVec32 *targetArg = to;
-    u32 duration = flightDuration;
-    u32 end = endFrame;
     struct SceneArcManager *manager = ResourceRegistry_GetResource(0xfe2c);
     struct SceneArcSlot *slot;
     s32 index;
@@ -326,18 +296,18 @@ s32 SceneArc_Create(const struct ScenePoolVec32 *from, const struct ScenePoolVec
         return -1;
     sprite = &slot->sprite;
     slot->frame = 0;
-    slot->flightDuration = duration;
-    slot->endFrame = end;
-    slot->releaseFrame = end + 8;
+    slot->flightDuration = flightDuration;
+    slot->endFrame = endFrame;
+    slot->releaseFrame = endFrame + 8;
     slot->height = height;
-    slot->start = *startArg;
-    slot->position = *startArg;
-    slot->target = *targetArg;
+    slot->start = *from;
+    slot->position = *from;
+    slot->target = *to;
     slot->grounded = 0;
     {
         struct ScenePoolVec32 *position = &slot->position;
         struct ContactPosition *screen = &slot->sprite.position;
-        screen->x = (slot->position.x >> 12) - gSceneCamera->x;
+        screen->x = (position->x >> 12) - gSceneCamera->x;
         {
             s32 y = position->y;
             screen->y = ((position->z + y) >> 12) + 96;

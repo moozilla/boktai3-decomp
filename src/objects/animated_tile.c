@@ -4,23 +4,23 @@
 #include "engine/engine.h"
 #include "script/script_utility.h"
 
-static inline u8 AnimatedTile_TestSlot(u32 *m, s32 i)
+static inline u8 AnimatedTile_TestSlot(struct AnimatedTileManager *manager, s32 i)
 {
-    if (*m & (1 << i))
+    if (manager->used & (1 << i))
         return TRUE;
     return FALSE;
 }
 
 struct AnimatedTile *AnimatedTile_Allocate(struct AnimatedTileManager *manager)
 {
-    s32 index;
-    struct AnimatedTile *tile;
-    for (index = 0; index < 3; index++) {
-        if (!AnimatedTile_TestSlot(&manager->used, index)) {
-            tile = &manager->tiles[index];
-            manager->used |= 1 << index;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        if (!AnimatedTile_TestSlot(manager, i)) {
+            struct AnimatedTile *tile = &manager->tiles[i];
+            manager->used |= 1 << i;
             Memory_Clear(tile, sizeof(*tile));
-            tile->slot = index;
+            tile->slot = i;
             return tile;
         }
     }
@@ -29,32 +29,21 @@ struct AnimatedTile *AnimatedTile_Allocate(struct AnimatedTileManager *manager)
 
 /* Provisional names and field interpretations; confidence low. */
 
-static inline u8 AnimatedTile_IsUsed(u32 mask, s32 index, s32 one)
-{
-    if (mask & (one << index))
-        return 1;
-    return 0;
-}
-
 struct AnimatedTile *AnimatedTilePool_FindByName(u32 name)
 {
-    struct AnimatedTileManager *pool = (void *)gNamedEntryPool;
-    struct AnimatedTile *entry;
+    struct AnimatedTileManager *manager = (void *)gNamedEntryPool;
     s32 i;
-    u32 used;
-    s32 one;
-    if (!pool)
+    struct AnimatedTile *tile;
+
+    if (!manager)
         return 0;
-    i = 0;
-    used = pool->used;
-    one = 1;
-    entry = pool->tiles;
-    do {
-        if (AnimatedTile_IsUsed(used, i, one) && entry->name == name)
-            return entry;
-        entry++;
-        i++;
-    } while (i < 3);
+    for (i = 0; i < 3; i++) {
+        if (AnimatedTile_TestSlot(manager, i)) {
+            tile = &manager->tiles[i];
+            if (tile->name == name)
+                return tile;
+        }
+    }
     return 0;
 }
 
@@ -70,23 +59,22 @@ struct AnimatedTile *AnimatedTile_Allocate(struct AnimatedTileManager *);
 void AnimatedTile_CreateFromScript(void)
 {
     struct AnimatedTileManager *manager = (void *)gNamedEntryPool;
+    struct AnimatedTile *allocated;
     struct AnimatedTile *tile;
-    struct AnimatedTile *slot;
     s32 palette;
-    struct DisplaySequenceState *playback;
-    u32 one;
+
     if (!manager) {
         manager = AnimatedTile_CreateManager();
         if (!manager)
             return;
     }
-    slot = AnimatedTile_Allocate(manager);
-    if (!slot)
+    allocated = AnimatedTile_Allocate(manager);
+    if (!allocated)
         return;
-    tile = slot;
+    tile = allocated;
     AnimData_Load(&tile->graphics, 0x3876);
     Sprite_Init(tile, &tile->graphics, 0);
-    one = tile->state = 1;
+    tile->state = 1;
     tile->entered = 1;
     if (Script_SeekToKeyword('p')) {
         tile->sprite.position.x = Script_GetValue();
@@ -98,10 +86,9 @@ void AnimatedTile_CreateFromScript(void)
     tile->name = Script_GetKeywordValue('n', 0);
     tile->script = Script_GetKeywordValue('C', 0);
     palette = Script_GetKeywordValue('c', 0);
-    AnimData_SelectPaletteBank((void *)tile->sprite.resource, palette + 0x304);
-    playback = &tile->animation;
-    Anim_SetSequence(playback, manager->sequences, 0, 0, tile->sequence);
-    PlayerCue_StepSequenceEndedWithFirstFlipMask((void *)tile, &tile->animation, one);
+    AnimData_SelectPaletteBank(tile->sprite.resource, palette + 0x304);
+    Anim_SetSequence(&tile->animation, manager->sequences, 0, 0, tile->sequence);
+    PlayerCue_StepSequenceEndedWithFirstFlipMask(&tile->sprite, &tile->animation, 1);
 }
 
 /* AnimatedTile_UpdateIdleState: Empty entry preceding an animation state handler; provisionally an idle state hook */
@@ -120,7 +107,7 @@ void AnimatedTile_TickAlternateAnimation(struct AnimatedTileManager *manager,
         Anim_SetSequence(&tile->animation, manager->sequences, 5, 0, tile->sequence);
         tile->entered = 0;
     }
-    if (PlayerCue_StepSequenceEnded((void *)&tile->sprite, &tile->animation)) {
+    if (PlayerCue_StepSequenceEnded(&tile->sprite, &tile->animation)) {
         tile->state = 3;
         tile->entered = 1;
     }
@@ -145,11 +132,10 @@ u8 Sprite_BlinkUntilExpired(void *, u32, s32, s32);
 
 void AnimatedTile_TickFadeOut(struct AnimatedTileManager *manager, struct AnimatedTile *tile)
 {
-    s32 value;
-    struct ScriptUtilityArguments args;
     if (tile->entered) {
-        value = tile->name;
-        args.values = &value;
+        struct ScriptUtilityArguments args;
+        s32 name = tile->name;
+        args.values = &name;
         args.count = 1;
         Script_Call(tile->script, &args);
         tile->timer = 0;
@@ -157,12 +143,12 @@ void AnimatedTile_TickFadeOut(struct AnimatedTileManager *manager, struct Animat
     }
     if (Sprite_BlinkUntilExpired(tile, tile->timer, 45, 90)) {
         s32 slot = tile->slot;
-        u32 *used = &manager->used;
-        *used &= ~(1 << slot);
+        manager->used &= ~(1 << slot);
         Sprite_Remove(tile);
         tile->state = 0;
-    } else
+    } else {
         tile->timer++;
+    }
 }
 
 /* AnimatedTile_OnStateComplete: Empty entry following animation state code; provisionally a completion hook */
@@ -175,38 +161,23 @@ extern void *gUnk_08606530[];
 
 s32 sub_08249240(void *, void *, void *);
 
-static inline u8 AnimatedTile_IsSlotActive(u32 *used, s32 i)
+static inline void AnimatedTile_DispatchOccupied(struct AnimatedTileManager *manager,
+                                                 struct AnimatedTile *tile)
 {
-    u32 bit = 1 << i;
-    if (*used & bit)
-        return 1;
-    return 0;
+    sub_08249240(manager, tile, gUnk_08606530[tile->state]);
 }
 
-static inline void AnimatedTile_DispatchOccupied(struct AnimatedTileManager *obj,
-                                                 struct AnimatedTile *slots)
+s32 CallbackSlots_DispatchActive(struct AnimatedTileManager *manager)
 {
+    struct AnimatedTile *tiles = manager->tiles;
     s32 i;
-    u32 *used;
-    void **table;
-    i = 0;
-    used = &obj->used;
-    table = gUnk_08606530;
-    do {
-        if (AnimatedTile_IsSlotActive(used, i)) {
-            struct AnimatedTile *slot = (void *)((u32)i * sizeof(*slots) + (u32)slots);
-            sub_08249240(obj, slot, table[slot->state]);
-        }
-        i++;
-    } while (i < 3);
-}
 
-s32 CallbackSlots_DispatchActive(struct AnimatedTileManager *obj)
-{
-    struct AnimatedTile *slots = obj->tiles;
-    if (!obj->used)
+    if (manager->used == 0)
         return 0;
-    AnimatedTile_DispatchOccupied(obj, slots);
+    for (i = 0; i < 3; i++) {
+        if (AnimatedTile_TestSlot(manager, i))
+            AnimatedTile_DispatchOccupied(manager, &tiles[i]);
+    }
     return 0;
 }
 
@@ -214,13 +185,11 @@ void Sprite_Remove(void *);
 
 u32 AnimatedTile_OnManagerDestroy(struct AnimatedTileManager *manager)
 {
-    s32 index = 0;
-    u32 *used = &manager->used;
-    for (; index < 3; index++) {
-        if (AnimatedTile_TestSlot(used, index)) {
-            struct AnimatedTile *tile = &manager->tiles[index];
-            Sprite_Remove(tile);
-        }
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        if (AnimatedTile_TestSlot(manager, i))
+            Sprite_Remove(&manager->tiles[i]);
     }
     return gNamedEntryPool = 0;
 }

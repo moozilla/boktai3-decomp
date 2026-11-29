@@ -1,9 +1,4 @@
 #include "objects/pile_driver/pile_driver_rig.h"
-static inline s32 PileDriverRig_ContactDepth(const struct PileDriverRig *rig)
-{
-    return rig->position.z - rig->origin.z - 64;
-}
-
 void PileDriverRig_CheckContactTransition(struct PileDriverRig *rig)
 {
     u32 state = rig->state;
@@ -20,7 +15,7 @@ void PileDriverRig_CheckContactTransition(struct PileDriverRig *rig)
             s32 dx = rig->position.x;
             s32 dz;
             dx -= rig->origin.x;
-            dz = PileDriverRig_ContactDepth(rig);
+            dz = rig->position.z - rig->origin.z - 64;
             dx -= 64;
             if (dx < 0)
                 dx = -dx;

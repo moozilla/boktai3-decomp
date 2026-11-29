@@ -9,7 +9,7 @@ void Player_RegisterSceneMessageReceiver(struct Player *player)
 
 void Player_UnregisterSceneMessageReceiver(struct Player *player)
 {
-    SceneMessages_UnregisterReceiver((struct SceneMessageReceiver *)&player->cueReceiver);
+    SceneMessages_UnregisterReceiver(&player->cueReceiver);
 }
 
 static inline s32 PlayerCue_ReadArgument(const struct SceneEventCommand *command, u32 index)
@@ -20,7 +20,7 @@ static inline s32 PlayerCue_ReadArgument(const struct SceneEventCommand *command
 
 void PlayerCue_Dispatch(struct Player *player)
 {
-    struct SceneEventReceiver *receiver = &player->cueReceiver;
+    struct SceneEventReceiver *receiver = &player->cueReceiver.queue;
     s32 index;
     struct ContactPosition position, walkDestination, runDestination;
     struct SceneVec dashDestination;
@@ -365,10 +365,8 @@ s32 Player_ScaleLevelValue(u32 flags, s32 scale)
     s32 adjustment;
     if (flags & 2)
         adjustment = (10 - gGameState->unk876) * (value << 1);
-    else {
-        s32 amount = gGameState->unk876;
-        adjustment = (value << 1) * amount;
-    }
+    else
+        adjustment = gGameState->unk876 * (value << 1);
     value += Div(adjustment, 100);
     value = TruncateQ6(value * scale);
     return value;
@@ -406,10 +404,9 @@ void PlayerCue_InitAttackCollider(struct Player *player, void *position, u32 fla
 
 void Player_UpdateColliderRefreshCountdown(struct Player *player)
 {
-    u8 *remaining = &player->cueColliderPhase;
-    if (*remaining != 0) {
+    if (player->cueColliderPhase != 0) {
         Collider_Refresh(&player->cueCollider);
-        *remaining = *remaining - 1;
+        player->cueColliderPhase--;
     }
 }
 

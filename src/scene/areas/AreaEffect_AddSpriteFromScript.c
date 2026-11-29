@@ -1,8 +1,7 @@
 #include "scene/areas/area_effect.h"
 #include "engine/engine.h"
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-void AreaEffect_InitializeEntry(struct AreaEffectEntry *, s32, struct SceneVec *, s32,
-                                u32);
+void AreaEffect_InitializeEntry(struct AreaEffectEntry *, s32, struct SceneVec *, s32, u32);
 static inline s32 AreaEffect_GetCellIndex(struct SceneVec *pos)
 {
     s32 x = pos->x >> 8, z = pos->z >> 8;
@@ -31,46 +30,39 @@ static inline s32 AreaEffect_GetGroundHeight(struct SceneVec *position)
     }
     return height;
 }
-static inline u32 AreaEffect_IsVisible(struct AreaEffectManager *manager)
-{
-    return manager->visible;
-}
 void AreaEffect_AddSpriteFromScript(void)
 {
     struct AreaEffectManager *manager = gAreaEffectManager;
+    struct SceneVec position;
+    u32 kind, rotated;
     if (manager == NULL || manager->count > 15)
         return;
-    {
-        struct SceneVec position;
-        u32 kind, rotated;
-        if (Script_SeekToKeyword(0x6E))
-            manager->entries[manager->count].tag = Script_GetValue();
-        else
-            manager->entries[manager->count].tag = 0;
-        if (Script_SeekToKeyword(0x70)) {
-            position.x = Script_GetValue();
-            position.y = Script_GetValue();
-            position.z = Script_GetValue();
-        } else {
-            position.x = 0;
-            position.y = 0;
-            position.z = 0;
-        }
-        position.y = AreaEffect_GetGroundHeight(&position);
-        if (Script_SeekToKeyword(0x74))
-            kind = Script_GetValue();
-        else
-            kind = 0;
-        if (Script_SeekToKeyword(0x72))
-            rotated = Script_GetValue();
-        else
-            rotated = 0;
-        AreaEffect_InitializeEntry(&manager->entries[manager->count], kind,
-                                   &position, rotated,
-                                   manager->graphicsId);
-        manager->entries[manager->count].enabled = 1;
-        if (!AreaEffect_IsVisible(manager))
-            manager->entries[manager->count].spriteFlags |= 1;
-        manager->count++;
+    if (Script_SeekToKeyword('n'))
+        manager->entries[manager->count].tag = Script_GetValue();
+    else
+        manager->entries[manager->count].tag = 0;
+    if (Script_SeekToKeyword('p')) {
+        position.x = Script_GetValue();
+        position.y = Script_GetValue();
+        position.z = Script_GetValue();
+    } else {
+        position.x = 0;
+        position.y = 0;
+        position.z = 0;
     }
+    position.y = AreaEffect_GetGroundHeight(&position);
+    if (Script_SeekToKeyword('t'))
+        kind = Script_GetValue();
+    else
+        kind = 0;
+    if (Script_SeekToKeyword('r'))
+        rotated = Script_GetValue();
+    else
+        rotated = 0;
+    AreaEffect_InitializeEntry(&manager->entries[manager->count], kind, &position, rotated,
+                               manager->graphicsId);
+    manager->entries[manager->count].enabled = 1;
+    if (!manager->visible)
+        manager->entries[manager->count].spriteFlags |= 1;
+    manager->count++;
 }

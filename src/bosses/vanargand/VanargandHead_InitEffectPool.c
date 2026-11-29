@@ -1,15 +1,12 @@
-#include "global.h"
+#include "bosses/vanargand/sprite_trail.h"
 
-void SpriteTrail_InitializeEntry(u8 *, u8 *, s32);
+s32 SpriteTrail_InitializeEntry(struct SpriteTrailPool *, struct SpriteTrail *, s32);
 
-u32 VanargandHead_InitEffectPool(u8 *p)
+u32 VanargandHead_InitEffectPool(struct SpriteTrailPool *pool)
 {
-    u8 *q = p + 0x20;
-    s32 i = 0;
-    do {
-        SpriteTrail_InitializeEntry(p, q, i);
-        i++;
-        q += 0x258;
-    } while (i <= 3);
+    struct SpriteTrail *trail = pool->entries;
+    s32 i;
+    for (i = 0; i < 4; i++, trail++)
+        SpriteTrail_InitializeEntry(pool, trail, i);
     return 0;
 }

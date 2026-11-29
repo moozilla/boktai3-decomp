@@ -20,17 +20,13 @@ void PalFade_Start(void *, s32, u16, s32, s32, s32, s32, s32);
 s32 CharacterModel_GetPrimaryPaletteIndex(void *);
 void ChargeMarker_TickHold(void *, void *, u32);
 
-static inline void CoffinBike_InitBrakingAnimation(union CoffinBikeAnimationKey *animation, struct CoffinBike *p,
-                                       u8 *entry)
+static inline void CoffinBike_InitBrakingAnimation(union CoffinBikeAnimationKey *animation,
+                                                   struct CoffinBike *p, u8 *entry)
 {
     u16 elapsedReset[] = {0};
     animation->half[0] = 0x88;
     p->motion.animation.half[1] = elapsedReset[0];
     *entry = 0;
-}
-static inline s32 CoffinBike_ReadHeightLimit(const s32 *limit)
-{
-    return *limit;
 }
 struct CoffinBikeFlagBinding {
     u16 *field;
@@ -42,7 +38,8 @@ static inline u16 *CoffinBike_FlagsFromBinding(const struct CoffinBikeFlagBindin
 struct CoffinBikeMotionBinding {
     struct CoffinBikeMotion *field;
 };
-static inline struct CoffinBikeMotion *CoffinBike_MotionFromBinding(struct CoffinBikeMotionBinding binding)
+static inline struct CoffinBikeMotion *
+CoffinBike_MotionFromBinding(struct CoffinBikeMotionBinding binding)
 {
     return binding.field;
 }
@@ -50,8 +47,8 @@ static inline void CoffinBike_ClearDamageFlag(u8 *p, s32 mask)
 {
     *p &= mask;
 }
-static inline void CoffinBike_UpdateSecondaryAction(struct CoffinBike *p, struct CoffinBikeMotion *self,
-                                               u16 *flags)
+static inline void CoffinBike_UpdateSecondaryAction(struct CoffinBike *p,
+                                                    struct CoffinBikeMotion *self, u16 *flags)
 {
     s32 palette;
     if (p->motion.secondaryEnabled) {
@@ -92,7 +89,8 @@ static inline void CoffinBike_UpdateSecondaryAction(struct CoffinBike *p, struct
     }
 }
 
-static inline void CoffinBike_UpdatePrimaryAction(struct CoffinBike *p, struct CoffinBikeMotion *self, u32 kind)
+static inline void CoffinBike_UpdatePrimaryAction(struct CoffinBike *p,
+                                                  struct CoffinBikeMotion *self, u32 kind)
 {
     if (kind == 2) {
         ChargeMarker_TickHold(self, &p->model, (u32)p->input);
@@ -138,10 +136,6 @@ static inline void CoffinBike_UpdatePrimaryAction(struct CoffinBike *p, struct C
     if (self->actionCooldown)
         self->actionCooldown--;
 }
-static inline struct CoffinBikeMotion *CoffinBike_BorrowMotion(const struct CoffinBikeMotionBinding *binding)
-{
-    return binding->field;
-}
 static inline u16 CoffinBike_DamageFlagWord(const u16 *field)
 {
     return *field;
@@ -151,13 +145,12 @@ static inline struct CharacterPreviewModel *CoffinBike_ModelFromWorkOwner(void *
     return &((struct CoffinBike *)*object)->model;
 }
 static inline void CoffinBike_UpdateDamageAndAccessories(struct CoffinBike *p,
-                                                    struct CoffinBikeMotionBinding binding, u16 *flags)
+                                                         struct CoffinBikeMotion *object,
+                                                         u16 *flags)
 {
-    void *object = CoffinBike_BorrowMotion(&binding);
-    if ((!p || !(CoffinBike_DamageFlagWord(flags) & 4)) &&
-        (((struct CoffinBikeMotion *)object)->boundsFlags & 0x800)) {
+    if ((!p || !(CoffinBike_DamageFlagWord(flags) & 4)) && (object->boundsFlags & 0x800)) {
         u8 bit = 4;
-        ((struct CoffinBikeMotion *)object)->damageFlags |= bit;
+        object->damageFlags |= bit;
     }
     object = p;
     CharacterModel_UpdateAccessoryAnimations(CoffinBike_ModelFromWorkOwner(&object));
@@ -191,8 +184,8 @@ void CoffinBike_UpdateStopping(struct CoffinBike *p)
         h = self->vy + self->unkC0;
         heightLimit = 0xF000;
         flags = CoffinBike_FlagsFromBinding(&movementFlags);
-        if (h > CoffinBike_ReadHeightLimit(&heightLimit))
-            h = CoffinBike_ReadHeightLimit(&heightLimit);
+        if (h > heightLimit)
+            h = heightLimit;
         self->y += 0x200;
         if (self->steps > 0) {
             self->x += self->dx;
@@ -260,7 +253,7 @@ void CoffinBike_UpdateStopping(struct CoffinBike *p)
         secondaryBinding.field = actionMotion;
         CoffinBike_UpdatePrimaryAction(p, actionMotion, primaryKind);
         CoffinBike_UpdateSecondaryAction(p, CoffinBike_MotionFromBinding(secondaryBinding), flags);
-        CoffinBike_UpdateDamageAndAccessories(p, secondaryBinding, flags);
+        CoffinBike_UpdateDamageAndAccessories(p, secondaryBinding.field, flags);
     }
     p->timer++;
 }

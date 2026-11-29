@@ -6,6 +6,7 @@
 #include "engine/engine.h"
 #include "engine/math/scene_vec.h"
 #include "engine/engine_globals.h"
+#include "engine/math/monster_particle_random.h"
 
 /* ScriptedParticle_ResetSingleton: Clears the global pool pointer without removing sprites */
 
@@ -20,16 +21,23 @@ void ScriptedParticle_RunIdleHook(void)
 {
 }
 
-#define SmallEffectPool_Allocate SceneStatusIndicator_Allocate
+static inline u8 SceneStatusIndicator_TestMask(u32 *mask, s32 index)
+{
+    if (*mask & (1 << index))
+        return TRUE;
+    return FALSE;
+}
 
 struct SceneStatusIndicator *SceneStatusIndicator_Allocate(struct SceneStatusIndicatorManager *pool)
 {
-    s32 index;
-    for (index = 0; index < 12; index++) {
-        if (!SceneStatusIndicator_IsAllocated(&pool->allocated, 1, index)) {
-            struct SceneStatusIndicator *entry = &pool->entries[index];
-            pool->allocated |= 1U << index;
-            entry->slotIndex = index;
+    s32 i;
+
+    for (i = 0; i < 12; i++) {
+        if (!SceneStatusIndicator_TestMask(&pool->allocated, i)) {
+            struct SceneStatusIndicator *entry = &pool->entries[i];
+
+            pool->allocated |= 1 << i;
+            entry->slotIndex = i;
             return entry;
         }
     }
@@ -81,13 +89,12 @@ static inline u32 TestMask(u32 *p, u32 mask)
 
 // confidence=low: blinks an indicator for the selected player's active mode.
 
-void SceneStatusIndicator_UpdateBlink(void *owner, struct StatusSlot *input)
+void SceneStatusIndicator_UpdateBlink(void *owner, struct StatusSlot *p)
 {
-    struct StatusSlot *p = input;
     struct StatusSlot *sprite = p;
     u32 active = 0;
     if (p->reset)
-        p->reset = active;
+        p->reset = 0;
     if (gEngineFlags & 0x800) {
         s32 local;
         if (gLinkSession && (local = gLinkSession->localPlayer) >= 0) {
@@ -108,12 +115,9 @@ checkActive:
             sprite->flags &= ~1;
             p->state |= 1;
         }
-        {
-            u32 timer = p->timer;
-            if (timer) {
-                p->timer = timer - 1;
-                return;
-            }
+        if (p->timer) {
+            p->timer--;
+            return;
         }
         {
             u32 flags = p->flags;
@@ -125,7 +129,7 @@ checkActive:
         }
     } else {
         sprite->flags |= 1;
-        p->state &= 0xFFFE;
+        p->state &= ~1;
     }
     p->timer = 38;
 }
@@ -149,9 +153,7 @@ void EffectPool_ReleaseSlot(void *unused, struct SceneStatusIndicator *effect)
     effect->state = 0;
 }
 
-#define SceneStatusIndicator_GetOrCreateManager BlinkingEffect_EnsurePool
-
-u8 *BlinkingEffect_EnsurePool(void);
+struct SceneStatusIndicatorManager *BlinkingEffect_EnsurePool(void);
 
 struct SceneStatusIndicator *SceneStatusIndicator_Allocate(struct SceneStatusIndicatorManager *);
 
@@ -167,7 +169,7 @@ SceneStatusIndicator_Create(struct SceneStatusIndicatorPosition *position)
     struct SceneStatusIndicatorManager *manager = gSceneStatusIndicatorManager;
     struct SceneStatusIndicator *entry;
     if (!manager) {
-        manager = (struct SceneStatusIndicatorManager *)BlinkingEffect_EnsurePool();
+        manager = BlinkingEffect_EnsurePool();
         if (!manager)
             return 0;
     }
@@ -190,48 +192,18 @@ SceneStatusIndicator_Create(struct SceneStatusIndicatorPosition *position)
 
 extern void *gUnk_08610758[];
 
-static inline u8 allocated(u32 *flags, s32 index)
-{
-    if (*flags & (1 << index))
-        return 1;
-    return 0;
-}
-
-static inline u32 *SlotMask(struct SceneStatusIndicatorManager *manager)
-{
-    return &manager->allocated;
-}
-
 s32 SceneStatusIndicator_UpdateManager(struct SceneStatusIndicatorManager *manager)
 {
-    struct SceneStatusIndicator *start = manager->entries;
-    struct SceneStatusIndicator *entry;
+    struct SceneStatusIndicator *entries = manager->entries;
     s32 i;
-    u32 *flags;
-    void **callbacks;
-    u8 *active;
+
     if (!manager->allocated)
         return 0;
-    i = 0;
-    flags = SlotMask(manager);
-    callbacks = gUnk_08610758;
-    active = &manager->entries[0].active;
-    entry = start;
-    do {
-        if (allocated(flags, i))
-            sub_08249240(manager, entry, callbacks[*active]);
-        active += sizeof(*entry);
-        entry++;
-        i++;
-    } while (i <= 11);
+    for (i = 0; i < 12; i++) {
+        if (SceneStatusIndicator_TestMask(&manager->allocated, i))
+            sub_08249240(manager, &entries[i], gUnk_08610758[entries[i].active]);
+    }
     return 0;
-}
-
-static inline u8 SceneStatusIndicator_TestMask(u32 *mask, s32 index)
-{
-    if (*mask & (1 << index))
-        return TRUE;
-    return FALSE;
 }
 
 u32 BlinkingEffect_DestroyPool(struct SceneStatusIndicatorManager *manager)
@@ -247,9 +219,9 @@ u32 BlinkingEffect_DestroyPool(struct SceneStatusIndicatorManager *manager)
 
 s32 BlinkingEffect_InitPool(struct SceneStatusIndicatorManager *manager)
 {
-    manager->resource = (void *)AnimData_FindEntry(0x1c1a);
+    manager->resource = AnimData_FindEntry(0x1C1A);
     manager->allocated = 0;
-    gSceneStatusIndicatorManager = manager;
+    gSceneStatusIndicatorManager = (u32)manager;
     return 0;
 }
 
@@ -259,20 +231,22 @@ s32 SceneStatusIndicator_UpdateManager(struct SceneStatusIndicatorManager *);
 
 u32 BlinkingEffect_DestroyPool(struct SceneStatusIndicatorManager *);
 
-u8 *BlinkingEffect_EnsurePool(void)
+struct SceneStatusIndicatorManager *BlinkingEffect_EnsurePool(void)
 {
-    u8 *p;
+    struct SceneStatusIndicatorManager *manager;
+
     if (gSceneStatusIndicatorManager != 0)
-        return gSceneStatusIndicatorManager;
-    p = Task_Create(0xa, 0x260);
-    if (p != 0) {
-        Task_SetCallbacks(p, SceneStatusIndicator_UpdateManager, BlinkingEffect_DestroyPool);
-        if (BlinkingEffect_InitPool(p) < 0) {
-            Task_Kill(p);
-            return 0;
+        return (struct SceneStatusIndicatorManager *)gSceneStatusIndicatorManager;
+    manager = Task_Create(10, sizeof(*manager));
+    if (manager != 0) {
+        Task_SetCallbacks(manager, (void (*)(void *))SceneStatusIndicator_UpdateManager,
+                          (void (*)(void *))BlinkingEffect_DestroyPool);
+        if (BlinkingEffect_InitPool(manager) < 0) {
+            Task_Kill(manager);
+            return NULL;
         }
     }
-    return p;
+    return manager;
 }
 
 void BlinkingEffect_ResetSingleton(void)
@@ -300,7 +274,8 @@ struct BurstSpark {
     struct ContactPosition position;
     u8 pad24[8];
     struct ContactPosition velocity;
-    u8 direction, delay;
+    u8 direction;
+    s8 delay;
     u16 stepInterval, age;
     u8 pad3A[2], state, frameShift, slotIndex, allocated;
 };
@@ -318,15 +293,15 @@ void Sprite_LinkToList(struct BurstSpark *, s32);
 
 void Sprite_UnlinkFromList(struct BurstSpark *, u32);
 
-void BouncingParticle_Update(void *unused, struct BurstSpark *particle)
+void BouncingParticle_Update(void *unused, void *context)
 {
-    struct BurstSpark *sprite = particle;
+    struct BurstSpark *particle = context;
     s32 frame;
-    if ((s8)particle->delay > 0) {
+    if (particle->delay > 0) {
         particle->delay--;
     } else {
-        if ((s8)particle->delay == 0)
-            particle->delay |= 0xFF;
+        if (particle->delay == 0)
+            particle->delay = -1;
         particle->age++;
         frame = particle->age >> particle->frameShift;
         if (frame == 6) {
@@ -337,12 +312,12 @@ void BouncingParticle_Update(void *unused, struct BurstSpark *particle)
         } else {
             if (!particle->queued)
                 Sprite_LinkToList(particle, 0);
-            sprite->position.x += sprite->velocity.x;
-            sprite->position.y += sprite->velocity.y;
-            sprite->position.z += sprite->velocity.z;
-            sprite->velocity.x = (s16)sprite->velocity.x >> 1;
-            sprite->velocity.z = (s16)sprite->velocity.z >> 1;
-            sprite->frame = frame;
+            particle->position.x += particle->velocity.x;
+            particle->position.y += particle->velocity.y;
+            particle->position.z += particle->velocity.z;
+            particle->velocity.x = particle->velocity.x >> 1;
+            particle->velocity.z = particle->velocity.z >> 1;
+            particle->frame = frame;
         }
     }
 }
@@ -371,40 +346,15 @@ struct BurstSpark *BurstSpark_AllocateSlot(struct BurstSparkPool *pool)
 
 extern const s16 gUnk_086149C4[];
 
-u8 *BurstSpark_EnsurePool(void);
+struct BurstSparkPool *BurstSpark_EnsurePool(void);
 
 void Sprite_InitUnlinked(void *, void *, s32);
-
-static inline u32 RandomValue(const u16 *table)
-{
-    u32 index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    return table[index];
-}
-
-static inline u32 LastRandom(void)
-{
-    u32 index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    {
-        u32 offset = index * 2;
-        const u16 *lastTable = (const u16 *)RANDOM_TABLE_ADDR;
-        return *(const u16 *)(offset + (u32)lastTable);
-    }
-}
 
 static inline s32 Truncate(s32 value)
 {
     if (value >= 0)
         return value >> 12;
     return -((-value) >> 12);
-}
-
-static inline s32 Scaled(s32 value, s32 speed)
-{
-    s32 sample = value;
-    s32 magnitude = speed;
-    return Truncate(sample * magnitude);
 }
 
 // confidence=low: creates a randomized radial spark with optional palette selection.
@@ -414,13 +364,12 @@ s32 BurstSpark_Create(const struct ContactPosition *position, s32 priority, s32 
 {
     struct BurstSparkPool *pool;
     struct BurstSpark *p, *sprite;
-    const u16 *table;
     struct ContactPosition *velocity;
     if (!position)
         return 0;
     pool = gBurstSparkPool;
     if (!pool) {
-        pool = (struct BurstSparkPool *)BurstSpark_EnsurePool();
+        pool = BurstSpark_EnsurePool();
         if (!pool)
             return 0;
     }
@@ -436,23 +385,16 @@ s32 BurstSpark_Create(const struct ContactPosition *position, s32 priority, s32 
     sprite->state = 1;
     sprite->age = 0;
     sprite->direction = direction;
-    table = (const u16 *)RANDOM_TABLE_ADDR;
-    sprite->delay = (RandomValue(table) & 7) + delay;
-    sprite->stepInterval = (RandomValue(table) & 7) + 1;
+    sprite->delay = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + delay;
+    sprite->stepInterval = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + 1;
     velocity = &sprite->velocity;
-    velocity->x = Scaled(gUnk_086149C4[(direction + 64) & 255], speed);
+    velocity->x = Truncate(gUnk_086149C4[(direction + 64) & 255] * speed);
     velocity->y = 0;
-    velocity->z = Scaled(gUnk_086149C4[direction & 255], speed);
-    p->velocity.y = LastRandom() & 31;
+    velocity->z = Truncate(gUnk_086149C4[direction & 255] * speed);
+    p->velocity.y = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 31;
     p->frameShift = mode;
-    {
-        s32 test = palette;
-        if (test > 0) {
-            void *anim = sprite->animation;
-            s32 bank = palette;
-            AnimData_SelectPaletteBank(anim, bank + 0x153);
-        }
-    }
+    if (palette > 0)
+        AnimData_SelectPaletteBank(sprite->animation, palette + 0x153);
     return 0;
 }
 
@@ -467,60 +409,58 @@ s32 EffectPool_UpdateActive(struct BurstSparkPool *pool)
     void **callbacks = gUnk_08610764;
     struct BurstSpark *effect = pool->entries;
     u8 *state = &effect->state;
-    s32 i = 127;
-    do {
+    s32 i;
+
+    for (i = 127; i >= 0; i--) {
         if (state[3] == 1)
             sub_08249240(pool, effect, callbacks[state[0]]);
         effect++;
         state += 0x40;
-    } while (--i >= 0);
+    }
     return 0;
 }
 
 u32 BurstSpark_DestroyPool(struct BurstSparkPool *pool)
 {
-    struct BurstSpark *entry = pool->entries;
-    u8 *allocated = &entry->allocated;
-    s32 i = 127;
-    u32 z;
-    do {
-        if (*allocated == 1 && entry->queued)
-            Sprite_Remove(entry);
-        entry++;
-        allocated += sizeof(*entry);
-    } while (--i >= 0);
-    z = 0;
-    gBurstSparkPool = z;
-    return z;
-}
+    s32 i;
 
-s32 BurstSpark_InitPool(u8 *p)
-{
-    AnimData_Load(p + 0x18, 0x8639);
-    gBurstSparkPool = p;
+    for (i = 0; i < 128; i++) {
+        if (pool->entries[i].allocated == 1 && pool->entries[i].queued)
+            Sprite_Remove(&pool->entries[i]);
+    }
+    gBurstSparkPool = NULL;
     return 0;
 }
 
-s32 BurstSpark_InitPool(u8 *);
+s32 BurstSpark_InitPool(struct BurstSparkPool *pool)
+{
+    AnimData_Load(pool->animation, 0x8639);
+    gBurstSparkPool = pool;
+    return 0;
+}
+
+s32 BurstSpark_InitPool(struct BurstSparkPool *);
 
 s32 EffectPool_UpdateActive(struct BurstSparkPool *);
 
 u32 BurstSpark_DestroyPool(struct BurstSparkPool *);
 
-u8 *BurstSpark_EnsurePool(void)
+struct BurstSparkPool *BurstSpark_EnsurePool(void)
 {
-    u8 *p;
+    struct BurstSparkPool *pool;
+
     if (gBurstSparkPool != 0)
         return gBurstSparkPool;
-    p = Task_Create(0xa, 0x2038);
-    if (p != 0) {
-        Task_SetCallbacks(p, EffectPool_UpdateActive, BurstSpark_DestroyPool);
-        if (BurstSpark_InitPool(p) < 0) {
-            Task_Kill(p);
-            return 0;
+    pool = Task_Create(10, sizeof(*pool));
+    if (pool != 0) {
+        Task_SetCallbacks(pool, (void (*)(void *))EffectPool_UpdateActive,
+                          (void (*)(void *))BurstSpark_DestroyPool);
+        if (BurstSpark_InitPool(pool) < 0) {
+            Task_Kill(pool);
+            return NULL;
         }
     }
-    return p;
+    return pool;
 }
 
 void BurstSpark_ResetSingleton(void)

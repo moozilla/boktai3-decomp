@@ -14,12 +14,12 @@ struct MessageMenu {
     struct Task task;
     u32 timer; /* frames since creation */
     u8 pad1C[6];
-    u16 script;                           /* script run once when the menu is dismissed */
-    u8 formatter[24];                     /* text formatter state for EncodedRecord_FormatRows */
-    u8 lines[4][256];                     /* formatted text lines */
-    void *source;                         /* source string table (guess) */
-    u8 *text;                             /* script text for the three windows */
-    int mainText, footerText, choiceText; /* text window handles */
+    u16 script;         /* script run once when the menu is dismissed */
+    u8 formatter[24];   /* text formatter state for EncodedRecord_FormatRows */
+    u8 lines[4][256];   /* formatted text lines */
+    void *source;       /* source string table (guess) */
+    u8 *text;           /* script text for the three windows */
+    int textWindows[3]; /* main, footer and choice text window handles */
     void *map, *palette;
     struct MenuResource resource;
     u8 transition[96]; /* animation object used for the opening effect */

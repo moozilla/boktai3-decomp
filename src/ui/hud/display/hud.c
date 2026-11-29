@@ -32,13 +32,11 @@ void Hud_DrawHealthMeterCells(struct SceneHudState *hud, s32 mode, s32 x, s32 y,
         } else if (units > 19) {
             color = 0x29f;
         } else {
-            u16 *timer = &hud->healthMeterBlinkTimer;
-            u16 t = *timer;
-            s32 bit = (t >> 2) & 1;
-            color = 0x12;
-            if (bit)
+            if ((hud->healthMeterBlinkTimer >> 2) & 1)
                 color = 0x109f;
-            *timer = t + 1;
+            else
+                color = 0x12;
+            hud->healthMeterBlinkTimer++;
         }
         if (cap == 0)
             cell = Hud_GetTilemapCell(0, x, y);
@@ -48,12 +46,12 @@ void Hud_DrawHealthMeterCells(struct SceneHudState *hud, s32 mode, s32 x, s32 y,
         fullTile = 0x63;
         emptyTile = 0x6b;
         endTile = 0x6c;
-        color = 0x3e0;
-        if (units <= 39) {
+        if (units > 39)
+            color = 0x3e0;
+        else if (units > 19)
+            color = 0x29f;
+        else
             color = 0x109f;
-            if (units > 19)
-                color = 0x29f;
-        }
         if (cap != 0)
             cell = Hud_GetTilemapCell(0, x - 2, y);
         else
@@ -66,8 +64,7 @@ void Hud_DrawHealthMeterCells(struct SceneHudState *hud, s32 mode, s32 x, s32 y,
     for (n = 0; n < full; n++)
         *cell++ = fullTile | 0xd000;
     if (partial) {
-        s32 r = partial - 8;
-        *cell++ = (fullTile - r) | 0xd000;
+        *cell++ = (fullTile + (8 - partial)) | 0xd000;
         n++;
     }
     for (; n < 10; n++)
@@ -122,11 +119,12 @@ void Hud_DrawEnergyMeter(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 
     s32 endTile;
     s32 color;
     u16 *cell;
+    u16 *meter;
     s32 digits[4];
-    s32 *dp;
     s32 remainder;
-    s32 kind;
-    u32 m;
+    struct Player *player;
+    s32 actionMode;
+    u32 blinkFlags;
     if (value == 0) {
         units = 0;
         full = 0;
@@ -136,81 +134,67 @@ void Hud_DrawEnergyMeter(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 
         full = units >> 3;
         partial = units - (full << 3);
     }
-    {
-        struct Player *player = hud->actionOwner;
-        u16 *c;
-        kind = player->actionMode;
-        color = 0x1f;
-        if (kind != 6)
-            color = 0x35f;
-        if (mode == 0) {
-            fullTile = 0x53;
-            emptyTile = 0x4b;
-            endTile = 0x4c;
-            m = 0x60;
-            if (player->statusFlags & m) {
-                u16 *timer = &hud->energyMeterBlinkTimer;
-                s32 bit;
-                ++(*timer);
-                bit = ((*timer) >> 2) & 1;
-                if (bit == 0)
-                    color = 0x7fff;
-            }
-            if (cap == 0)
-                c = Hud_GetTilemapCell(0, x, y);
-            else
-                c = Hud_GetTilemapCell(0, x - 1, y);
-        } else {
-            fullTile = 0x73;
-            emptyTile = 0x6b;
-            endTile = 0x6c;
-            if (cap != 0)
-                c = Hud_GetTilemapCell(0, x - 2, y);
-            else
-                c = Hud_GetTilemapCell(0, x - 1, y);
+    player = hud->actionOwner;
+    actionMode = player->actionMode;
+    color = 0x1f;
+    if (actionMode != 6)
+        color = 0x35f;
+    if (mode == 0) {
+        fullTile = 0x53;
+        emptyTile = 0x4b;
+        endTile = 0x4c;
+        blinkFlags = 0x60;
+        if (player->statusFlags & blinkFlags) {
+            hud->energyMeterBlinkTimer++;
+            if (!((hud->energyMeterBlinkTimer >> 2) & 1))
+                color = 0x7fff;
         }
-        if (gUnk_03005178 != color)
-            gUnk_03005178 = color;
-        if ((mode != 0) && (cap != 0))
-            *(c++) = endTile | 0xd400;
-        for (n = 0; n < full; n++)
-            *(c++) = fullTile | 0xd000;
-
-        if (partial) {
-            s32 r = partial - 8;
-            *(c++) = (fullTile - r) | 0xd000;
-            n++;
-        }
-        for (; n < 10; n++)
-            *(c++) = emptyTile | 0xd000;
-
+        if (cap == 0)
+            meter = Hud_GetTilemapCell(0, x, y);
+        else
+            meter = Hud_GetTilemapCell(0, x - 1, y);
+    } else {
+        fullTile = 0x73;
+        emptyTile = 0x6b;
+        endTile = 0x6c;
         if (cap != 0)
-            *c = endTile | 0xd000;
+            meter = Hud_GetTilemapCell(0, x - 2, y);
+        else
+            meter = Hud_GetTilemapCell(0, x - 1, y);
     }
+    if (gUnk_03005178 != color)
+        gUnk_03005178 = color;
+    if (mode != 0 && cap != 0)
+        *meter++ = endTile | 0xd400;
+    for (n = 0; n < full; n++)
+        *meter++ = fullTile | 0xd000;
+    if (partial) {
+        *meter++ = (fullTile + (8 - partial)) | 0xd000;
+        n++;
+    }
+    for (; n < 10; n++)
+        *meter++ = emptyTile | 0xd000;
+    if (cap != 0)
+        *meter = endTile | 0xd000;
     if (!(gEngineFlags & 0x1000) && !(gGameState->flags868 & 0x80) && mode == 0) {
         if (HasEnergyTimerBonus(&hud->actionOwner) || HasEnergyTimerAction(&hud->actionOwner) ||
             hud->actionOwner->statModifierContext.statBOverrideMode == 7) {
             digits[0] = Div(gGameState->unk77C, 1000);
-
-            remainder = (gGameState->unk77C) - (digits[0] * 1000);
+            remainder = gGameState->unk77C - digits[0] * 1000;
             digits[1] = Div(remainder, 100);
             remainder -= digits[1] * 100;
             digits[2] = Div(remainder, 10);
             remainder -= digits[2] * 10;
             digits[3] = remainder;
             cell = Hud_GetTilemapCell(0, 9, 4);
-            dp = digits;
-            for (i = 0; i < 4; i++) {
-                *(cell++) = Hud_GetStyleTileIndex(*(dp++), 0) | (-0x3000);
-            }
-
+            for (i = 0; i < 4; i++)
+                *cell++ = Hud_GetStyleTileIndex(digits[i], 0) | 0xD000;
             hud->energyTimerVisible = 1;
         } else if (hud->energyTimerVisible) {
             u16 *blank = Hud_GetTilemapCell(0, 9, 4);
             s32 count;
             for (count = 0; count < 4; count++)
-                *(blank++) = 0xD000;
-
+                *blank++ = 0xD000;
             hud->energyTimerVisible = 0;
         }
     }
@@ -222,7 +206,7 @@ void Hud_DrawDefaultEnergyMeter(struct SceneHudState *hud, s32 mode, s32 x, s32 
     Hud_DrawEnergyMeter(hud, mode, x, y, value, maximum, 0);
 }
 
-void Hud_DrawHealthLabel(s32 unused, s32 x, s32 y)
+void Hud_DrawHealthLabel(struct SceneHudState *hud, s32 x, s32 y)
 {
     u16 *cell = Hud_GetTilemapCell(0, x, y);
     *cell++ = 0xD040;
@@ -230,7 +214,7 @@ void Hud_DrawHealthLabel(s32 unused, s32 x, s32 y)
     *cell = 0xD042;
 }
 
-void Hud_DrawEnergyLabel(s32 unused, s32 x, s32 y)
+void Hud_DrawEnergyLabel(struct SceneHudState *hud, s32 x, s32 y)
 {
     u16 *cell = Hud_GetTilemapCell(0, x, y);
     *cell++ = 0xD050;
@@ -252,18 +236,17 @@ void Hud_DrawPlayerGauge(struct SceneHudState *hud, s32 x, s32 y)
     u16 *tiles;
     if (!hud->playerValueEnabled) {
         tiles = Hud_GetTilemapCell(0, x - 3, y);
-        i = 0;
-        do {
+        for (i = 0; i < 14; i++)
             *tiles++ = 0xD000;
-        } while (++i < 14);
     } else {
-        if ((u8)(hud->actionOwner->actionMode - 1) <= 1) {
+        if (hud->actionOwner->actionMode == 1 || hud->actionOwner->actionMode == 2) {
             if (hud->actionOwner->statGaugeFull == 1)
                 filled = 10;
             else
                 filled = Div(hud->actionOwner->statusValue, 400);
-        } else
+        } else {
             filled = hud->actionOwner->statWhole;
+        }
         tiles = Hud_GetTilemapCell(0, x, y);
         for (i = 0; i < filled; i++)
             *tiles++ = 0xD05C;
@@ -279,18 +262,11 @@ static inline u8 SlotCount(s32 slot)
     return gLinkSession->playerValues[slot];
 }
 
-
 static inline u8 testFlag(u32 mask, u32 *flags)
 {
     if (*flags & mask)
         return TRUE;
     return FALSE;
-}
-
-
-static inline s32 TimedEventValue(u32 slot)
-{
-    return ((struct GameState *)(slot * sizeof(s32) + (u32)gGameState))->counters628[0];
 }
 
 void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
@@ -304,26 +280,24 @@ void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
     if (hud->actionOwner->tetherMode == 0x23 && hud->controlMode != 8)
         goto blank;
     if (gGameState->playerParticleRate > 0x9C3 && hud->controlMode != 8) {
-        u16 *timer = &hud->warningBlinkTimer;
-        u32 bit = (*timer >> 4) & 1;
+        u32 bit = (hud->warningBlinkTimer >> 4) & 1;
         blink = 1;
         if (bit)
             blink = 0;
-        if ((*timer & 0x3F) == 2)
+        if ((hud->warningBlinkTimer & 0x3F) == 2)
             Sound_PlaySong(0x132);
-        (*timer)++;
+        hud->warningBlinkTimer++;
     } else if (gGameState->playerParticleRate > 0 && hud->controlMode != 8) {
-        u16 *timer = &hud->warningBlinkTimer;
-        u32 bit = (*timer >> 5) & 1;
+        u32 bit = (hud->warningBlinkTimer >> 5) & 1;
         blink = 1;
         if (bit)
             blink = 0;
-        if ((*timer & 0x3F) == 2)
+        if ((hud->warningBlinkTimer & 0x3F) == 2)
             Sound_PlaySong(0x131);
-        (*timer)++;
+        hud->warningBlinkTimer++;
     } else {
         blink = 0;
-        hud->warningBlinkTimer = blink;
+        hud->warningBlinkTimer = 0;
     }
     if (blink) {
     blank:
@@ -337,15 +311,14 @@ void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
         else if (testFlag(0x80, &gGameState->flags868) || hud->controlMode == 8 ||
                  WordFlags_Test(&hud->actionOwner->statusFlags, 0x10)) {
             u32 frame = hud->meterPulseFrame;
-            pulse = 0x29F;
-            if (frame > 0x24) {
+            if (frame <= 0x24)
+                pulse = 0x29F;
+            else if (frame <= 0x2C)
                 pulse = 0x1FB;
-                if (frame <= 0x2C)
-                    goto pulse_ready;
-                if (frame <= 0x34)
-                    pulse = 0x177;
-            }
-        pulse_ready:
+            else if (frame <= 0x34)
+                pulse = 0x177;
+            else
+                pulse = 0x1FB;
             if (++hud->meterPulseFrame > 0x3B)
                 hud->meterPulseFrame = 0;
         } else {
@@ -365,8 +338,8 @@ void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
             *tiles++ = 0xD05E;
         *tiles = 0xD05F;
     }
-    if ((u8)(hud->controlMode - 8) > 1) {
-        if (TimedEventValue(hud->actionOwner->timedEventSlot) > 0) {
+    if (hud->controlMode != 8 && hud->controlMode != 9) {
+        if (*(gGameState->counters628 + hud->actionOwner->timedEventSlot) > 0) {
             tiles = Hud_GetTilemapCell(0, 15, 17);
             for (i = 0; i < 5; i++)
                 *tiles++ = (i + 0x3B) | 0xD000u;
@@ -390,12 +363,11 @@ s32 Player_CalculateTotalAttackPower(struct Player *, s32);
 
 s32 Player_GetAttackPower(struct Player *);
 
-enum { GAUGE_TILE_PALETTE = 13 << 12 };
-
 void Hud_DrawTwoDigitCounter(s32 value)
 {
-    u16 *tiles, *ones;
-    s32 tens, remaining;
+    u16 *tiles;
+    s32 tens;
+    s32 remaining;
     if (!(gEngineFlags & 0x1000)) {
         tiles = Hud_GetTilemapCell(0, 25, 0);
         *tiles++ = 0xD0C9;
@@ -409,13 +381,12 @@ void Hud_DrawTwoDigitCounter(s32 value)
             tiles[1] = 0xD0CC;
         } else {
             tens = 0;
-            ones = tiles + 1;
             while (remaining > 9) {
                 tens++;
                 remaining -= 10;
             }
-            tiles[0] = (tens + 0x11) | -12288;
-            *ones = (remaining + 0x11) | -12288;
+            *tiles++ = (tens + 0x11) | 0xD000;
+            *tiles = (remaining + 0x11) | 0xD000;
         }
     }
 }
@@ -435,18 +406,15 @@ void Hud_DrawStoredEnergyGauge(struct SceneHudState *hud, s32 mode)
     s32 background, foreground, full, partial, n, amount;
     u16 *cell;
     int paletteChanged;
-    s32 stored;
-    struct GameState *g;
+    struct GameState *state;
     if (mode == 1) {
         background = 0x1f;
         if (hud->storedEnergy < gGameState->unk618) {
-            u16 *timer = &hud->storedEnergyTimer;
-            s32 bit;
-            ++*timer;
-            bit = (*timer >> 2) & 1;
-            foreground = 0x7fff;
-            if (bit)
+            hud->storedEnergyTimer++;
+            if ((hud->storedEnergyTimer >> 2) & 1)
                 foreground = 0x3e0;
+            else
+                foreground = 0x7fff;
         } else if (hud->storedEnergyFlash) {
             foreground = 0x7fff;
             --hud->storedEnergyFlash;
@@ -455,27 +423,24 @@ void Hud_DrawStoredEnergyGauge(struct SceneHudState *hud, s32 mode)
     } else {
         background = 0x39ce;
         if (hud->storedEnergyFlash) {
-            amount = 0x7fff;
-            foreground = amount;
+            foreground = 0x7fff;
             --hud->storedEnergyFlash;
         } else
             foreground = 0x1f;
     }
-    paletteChanged = gBgPaletteBank13Color14 != background;
-    if (paletteChanged)
+    if (gBgPaletteBank13Color14 != background)
         gBgPaletteBank13Color14 = background;
     if ((&gBgPaletteBank13Color14)[-1] != foreground)
         (&gBgPaletteBank13Color14)[-1] = foreground;
-    g = gGameState;
-    stored = g->unk618;
-    hud->storedEnergy = stored;
-    amount = g->unk618;
+    state = gGameState;
+    hud->storedEnergy = state->unk618;
+    amount = state->unk618;
     if (amount <= 0) {
         full = 0;
         partial = 0;
-    } else if (g->unk61C > 1) {
+    } else if (state->unk61C > 1) {
         s32 scale = 79;
-        partial = Div((amount - 1) * scale, g->unk61C - 1) + 1;
+        partial = Div((amount - 1) * scale, state->unk61C - 1) + 1;
         full = partial >> 3;
         partial -= full << 3;
     } else {
@@ -489,7 +454,7 @@ void Hud_DrawStoredEnergyGauge(struct SceneHudState *hud, s32 mode)
     for (n = 0; n < full; n++)
         *cell-- = 0xd089;
     if (partial) {
-        *cell-- = (partial + 0x81) | -0x3000;
+        *cell-- = (partial + 0x81) | 0xD000;
         n++;
     }
     for (; n < 10; n++)
@@ -556,14 +521,13 @@ void Hud_UpdateTransientStatGauge(struct SceneHudState *hud)
             (&gBgPaletteBank13Color14)[-1] = foreground;
         cell = Hud_GetTilemapCell(0, 29, 1);
         for (n = 0; n < 3; n++) {
-            *cell = tile | (s16)GAUGE_TILE_PALETTE;
-            cell--;
+            *cell-- = tile | 0xD000;
             tile--;
         }
         for (n = 0; n < full; n++)
             *cell-- = 0xd089;
         if (partial) {
-            *cell-- = (partial + 0x81) | -0x3000;
+            *cell-- = (partial + 0x81) | 0xD000;
             n++;
         }
         for (; n < width; n++)
@@ -575,10 +539,8 @@ void Hud_UpdateTransientStatGauge(struct SceneHudState *hud)
         Hud_DrawTwoDigitCounter((s16)hud->timedStateParameter);
     } else if (hud->transientGaugeVisible) {
         cell = Hud_GetTilemapCell(0, 29, 1);
-        for (n = 0; n < 14; n++) {
-            *cell = GAUGE_TILE_PALETTE;
-            cell--;
-        }
+        for (n = 0; n < 14; n++)
+            *cell-- = 0xD000;
         Hud_ClearCounterTiles();
         hud->transientGaugeVisible = 0;
     }
@@ -586,40 +548,31 @@ void Hud_UpdateTransientStatGauge(struct SceneHudState *hud)
 
 void Hud_UpdateTimedStatusIcon(struct SceneHudState *hud)
 {
-    /* The shared animation flag write may invalidate the stored owner word. */
-    u32 *ownerWord = (u32 *)&hud->actionOwner;
     u16 *cell;
     s32 value, digit;
-    struct SceneHudControlAnimation *animation;
-    void *resource;
-    if (((struct Player *)*ownerWord)->active) {
+    if (hud->actionOwner->active) {
         hud->controlAnimation.flags &= ~1;
-        animation = &hud->controlAnimation;
-        resource = hud->motionResource;
-        Anim_LoadKeyframe(animation, resource,
-                          (u16)(Selection_GetDisplayFrame(((struct Player *)*ownerWord)->unk536)),
-                          1);
+        Anim_LoadKeyframe(&hud->controlAnimation, &hud->motionResource,
+                          (u16)Selection_GetDisplayFrame(hud->actionOwner->unk536), 1);
         cell = Hud_GetTilemapCell(0, 1, 6);
-        value = Div(((struct Player *)*ownerWord)->active + 59, 60);
+        value = Div(hud->actionOwner->active + 59, 60);
         digit = Div(value, 10);
         value -= digit * 10;
-        *cell++ = Hud_GetStyleTileIndex(digit, 0) | -0x3000;
-        *cell = Hud_GetStyleTileIndex(value, 0) | -0x3000;
+        *cell++ = Hud_GetStyleTileIndex(digit, 0) | 0xD000;
+        *cell = Hud_GetStyleTileIndex(value, 0) | 0xD000;
         hud->timedStatusIconVisible = 1;
-    } else if (*(s16 *)&gGameState->unk610) {
+    } else if (gGameState->unk610) {
         hud->controlAnimation.flags &= ~1;
-        animation = &hud->controlAnimation;
-        resource = hud->motionResource;
-        Anim_LoadKeyframe(animation, resource, (u16)(Selection_GetDisplayFrame(0x1b)), 1);
+        Anim_LoadKeyframe(&hud->controlAnimation, &hud->motionResource,
+                          (u16)Selection_GetDisplayFrame(0x1b), 1);
         cell = Hud_GetTilemapCell(0, 1, 6);
         cell[0] = 0xd000;
         cell[1] = 0xd000;
         hud->timedStatusIconVisible = 1;
     } else if (gGameState->unk612) {
         hud->controlAnimation.flags &= ~1;
-        animation = &hud->controlAnimation;
-        resource = hud->motionResource;
-        Anim_LoadKeyframe(animation, resource, (u16)(Selection_GetDisplayFrame(0x1c)), 1);
+        Anim_LoadKeyframe(&hud->controlAnimation, &hud->motionResource,
+                          (u16)Selection_GetDisplayFrame(0x1c), 1);
         cell = Hud_GetTilemapCell(0, 1, 6);
         cell[0] = 0xd000;
         cell[1] = 0xd000;
@@ -638,16 +591,14 @@ void Hud_PlayActionChangeCue(struct SceneHudState *hud, u32 group, u32 mode, u32
     if (gEngineFlags & 0x1000) {
         if (group == 0 && mode == 0 && selection - 1 <= 2 && selection != hud->previousCueSelection)
             Sound_PlaySong(0x21C);
-    } else {
-        if (hud->actionCueInitialized == 0) {
-            if (hud->actionCueSuppressed == 0)
+    } else if (hud->actionCueInitialized == 0) {
+        if (hud->actionCueSuppressed == 0)
+            Sound_PlaySong(0x21C);
+        hud->actionCueInitialized = 1;
+    } else if (group == 0) {
+        if (mode == 0 || (mode == 1 && selection == 0)) {
+            if (selection != hud->previousCueSelection)
                 Sound_PlaySong(0x21C);
-            hud->actionCueInitialized = 1;
-        } else if (group == 0) {
-            if (mode == 0 || (mode == 1 && selection == 0)) {
-                if (selection != hud->previousCueSelection)
-                    Sound_PlaySong(0x21C);
-            }
         }
     }
     hud->previousCueGroup = group;
@@ -678,7 +629,7 @@ static inline void SetDigitVisibility(struct SceneHudState *hud, u32 mask, s32 h
 
 void Hud_UpdateCountdownDigits(struct SceneHudState *hud)
 {
-    s32 value, hundreds, tens, ones, base;
+    s32 value, hundreds, tens, ones;
     u8 *resource;
     if (hud->countdownEnabled) {
         if (!hud->actionOwner || TestFlags(4, &gUnk_02000560)) {
@@ -695,18 +646,17 @@ void Hud_UpdateCountdownDigits(struct SceneHudState *hud)
                 if (value > 0) {
                     value = Div(value - 1, 60) + 1;
                     hundreds = Div(value, 100);
-                    base = hundreds * 100;
-                    tens = Div(value - base, 10);
-                    ones = value - tens * 10 - base;
+                    tens = Div(value - hundreds * 100, 10);
+                    ones = value - tens * 10 - hundreds * 100;
                 } else {
                     hundreds = 0;
                     tens = 0;
                     ones = 0;
                 }
-                if ((gEngineFlags & 0x1000) || (*&gGameState->flags868 & 0x400)) {
+                if ((gEngineFlags & 0x1000) || (gGameState->flags868 & 0x400)) {
                     AnimSprite_Hide(&hud->countdownDigits[2]);
                     if (hundreds == 0 && tens == 0) {
-                        Anim_LoadKeyframe(&hud->countdownDigits[0], resource, (u16)(0x33), 1);
+                        Anim_LoadKeyframe(&hud->countdownDigits[0], resource, 0x33, 1);
                         Anim_LoadKeyframe(&hud->countdownDigits[1], resource, (u16)(ones + 0x33),
                                           1);
                     } else {
@@ -717,8 +667,8 @@ void Hud_UpdateCountdownDigits(struct SceneHudState *hud)
                     }
                 } else {
                     if (hundreds == 0 && tens == 0) {
-                        Anim_LoadKeyframe(&hud->countdownDigits[0], resource, (u16)(0x33), 1);
-                        Anim_LoadKeyframe(&hud->countdownDigits[1], resource, (u16)(0x33), 1);
+                        Anim_LoadKeyframe(&hud->countdownDigits[0], resource, 0x33, 1);
+                        Anim_LoadKeyframe(&hud->countdownDigits[1], resource, 0x33, 1);
                         Anim_LoadKeyframe(&hud->countdownDigits[2], resource, (u16)(ones + 0x33),
                                           1);
                     } else {
@@ -742,34 +692,34 @@ void Hud_DrawDecimalDigits(s32 value, s32 divisor, s32 x, s32 y, s32 alternateSt
 {
     u32 base = 0x31;
     u16 *cell;
-    if (!alternateStyle) {
+    s32 remaining;
+    if (!alternateStyle)
         base = 0x21;
-    }
     cell = Hud_GetTilemapCell(0, x, y);
+    remaining = value;
     while (divisor > 0) {
-        s32 digit = Div(value, divisor);
+        s32 digit = Div(remaining, divisor);
         u16 tile = digit + base;
         *cell++ = tile | 0xF000;
-        do {
-            value -= divisor * digit;
-        } while (0);
+        remaining -= divisor * digit;
         divisor = Div(divisor, 10);
     }
 }
 
 void Hud_FillDigitCells(s32 count, u32 x, u32 y, s32 sign)
 {
-    s32 tile = 1;
+    s32 tile;
     u16 *cell;
     s32 i;
-    if (sign >= 0) {
+    if (sign < 0)
+        tile = 1;
+    else if (sign == 0)
+        tile = 0x20;
+    else
         tile = 0x30;
-        if (sign == 0)
-            tile = 0x20;
-    }
     cell = Hud_GetTilemapCell(0, x, y);
     for (i = 0; i < count; i++)
-        *cell++ = (u16)(tile | 0xF000);
+        *cell++ = tile | 0xF000;
 }
 
 void Hud_DrawActiveStatValue(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 mode)
@@ -827,23 +777,21 @@ void Hud_DrawHeaderCounter(void)
 void Hud_DrawSelectedCounter(struct SceneHudState *hud)
 {
     u16 *cell = Hud_GetTilemapCell(0, 0x12, 1);
-    u8 mode = hud->clockSelection;
-
-    if (mode == 0) {
+    if (hud->clockSelection == 0) {
         *cell++ = 0xF023;
         *cell++ = 0xF022;
         *cell++ = 0xF024;
-        cell[0] = 0xF09B;
-        cell[1] = 0xF001;
+        *cell++ = 0xF09B;
+        *cell = 0xF001;
         if (gGameState->unk7B0 > 9999)
             gGameState->unk7B0 = 9999;
         Hud_DrawCounter7B0(0x17, 1);
-    } else if (mode == 1) {
+    } else if (hud->clockSelection == 1) {
         *cell++ = 0xF025;
         *cell++ = 0xF026;
         *cell++ = 0xF022;
-        cell[0] = 0xF09B;
-        cell[1] = 0xF030;
+        *cell++ = 0xF09B;
+        *cell = 0xF030;
         if (gGameState->menuRewardBalance > 9999)
             gGameState->menuRewardBalance = 9999;
         Hud_DrawCounter50C(0x17, 1);
@@ -851,8 +799,8 @@ void Hud_DrawSelectedCounter(struct SceneHudState *hud)
         *cell++ = 0xF0B9;
         *cell++ = 0xF0BA;
         *cell++ = 0xF022;
-        cell[0] = 0xF0BB;
-        cell[1] = 0xF09B;
+        *cell++ = 0xF0BB;
+        *cell = 0xF09B;
         if (gGameState->unk77C > 9999)
             gGameState->unk77C = 9999;
     }
@@ -873,24 +821,22 @@ void Hud_DrawSunClockTimeA(s32 x, s32 y)
 void Hud_DrawClockLabelB(u32 x, u32 y)
 {
     u16 *cell = Hud_GetTilemapCell(0, x, y);
-    *cell = 0xF07C;
-    cell++;
-    *cell = 0xF07D;
-    cell[1] = 0xF07F;
+    *cell++ = 0xF07C;
+    *cell++ = 0xF07D;
+    *cell = 0xF07F;
 }
 
 void Hud_DrawClockLabelA(u32 x, u32 y)
 {
     u16 *cell = Hud_GetTilemapCell(0, x, y);
-    *cell = 0xF07C;
-    cell++;
-    *cell = 0xF07D;
-    cell[1] = 0xF07E;
+    *cell++ = 0xF07C;
+    *cell++ = 0xF07D;
+    *cell = 0xF07E;
 }
 
 void Hud_DrawSelectedClock(struct SceneHudState *hud)
 {
-    if ((u8)(hud->mode - 1) <= 1 || hud->mode == 5 || hud->mode == 3 || hud->mode == 4 ||
+    if (hud->mode == 1 || hud->mode == 2 || hud->mode == 5 || hud->mode == 3 || hud->mode == 4 ||
         hud->mode == 6) {
         if (hud->clockSelection == 0) {
             Hud_DrawDecimalDigits(SunClock_GetBaseHour(), 10, 24, 0, 0);

@@ -1,139 +1,99 @@
-#include "global.h"
+#include "bosses/nidhoggr/nidhoggr_effect_pool.h"
+#include "bosses/nidhoggr/effect_delta_layout.h"
 #include "system/game_state/game_state.h"
 #include "engine/ram.h"
-#include "player/cutscene/player_cue_sequence.h"
-#include "bosses/nidhoggr/nidhoggr_effect_motion_layout.h"
-#include "bosses/nidhoggr/nidhoggr_pool_sprite_layout.h"
-#include "bosses/nidhoggr/effect_delta_layout.h"
 
-struct NidhoggrAnimatedSlot {
-    void *update, *onComplete;
-    u8 animationData[0x1c];
-    struct NidhoggrPoolSprite sprite;
-    struct DisplaySequenceState sequence;
-    u8 unk_60[0x178 - 0x60];
-    struct NidhoggrEffectMotion motion;
-    u8 state, age;
-    s16 unk_182;
-    void *boss;
-};
-struct NidhoggrTarget {
-    u8 unk_0[0x30];
-    s16 x, y, z;
-};
-// Packed coordinates preserve the unused upper halfword of the last word.
 extern const u16 gUnk_086141BC[];
 extern const s16 gUnk_086149C4[];
 s32 Callback_InvokeActor(void *, void *);
 s32 Math_Atan2(s32, s32);
-void Nidhoggr_CreateTimedPositionEffect(struct NidhoggrEffectMotion *, void *);
-
-void Collider_Remove(void *);
-
-static inline void StepSequence(struct NidhoggrAnimatedSlot *owner)
-{
-    PlayerCue_StepSequence(&owner->sprite, &owner->sequence);
-}
+void Nidhoggr_CreateTimedPositionEffect(struct ContactPosition *, void *);
 
 static inline s32 RandomValue(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
     return gUnk_086141BC[gEffectRandomTableIndex];
 }
-static inline void AddPosition(struct NidhoggrEffectMotion *out,
-                               struct NidhoggrEffectMotion *position)
+
+static inline void AddPosition(struct ContactPosition *out, struct ContactPosition *position)
 {
     out->x += position->x;
     out->y += position->y;
     out->z += position->z;
 }
+
 // Tentative: an owned Nidhoggr effect that seeks the player before impact.
-void Nidhoggr_UpdateSeekingAttackEffect(struct NidhoggrAnimatedSlot *owner)
+void Nidhoggr_UpdateSeekingAttackEffect(struct NidhoggrOwnedEffect *owner)
 {
     struct EffectDelta delta;
     s32 dx, dy, dz, angle;
-    u8 *stateAddress;
-    u32 stateOffset;
-    StepSequence(owner);
-    stateOffset = (u32) & ((struct NidhoggrAnimatedSlot *)0)->state;
-    stateAddress = (u8 *)owner + stateOffset;
-    if (*stateAddress == 0)
-        goto waiting;
-    if (*stateAddress == 255)
-        goto impact;
-    {
-        {
-            struct NidhoggrTarget **targetSlot = &gGameState;
-            struct NidhoggrTarget *target = *targetSlot;
-            s32 targetX = target->x;
-            /* Keep both address values live through the signed coordinate load. */
-            dx = targetX - (s16)owner->sprite.position.x;
-            dy = target->y - (s16)owner->sprite.position.y;
-            dz = target->z - (s16)owner->sprite.position.z;
-        }
-        angle = Math_Atan2(dx, dz);
-        if (RandomValue() > 0xdfff)
-            goto fastMotion;
-        delta.x = gUnk_086149C4[(angle + 64) & 255] >> 10;
-        delta.y = 0;
-        delta.z = gUnk_086149C4[angle & 255] >> 10;
-        goto spread;
-    waiting: {
-        if ((s16)++owner->motion.x > 8)
-            owner->motion.x = 8;
-        if (owner->age > 30) {
-            (*stateAddress)++;
-            owner->age = 0;
-        }
-    }
-        return;
-    impact: {
-        struct EffectDelta impact;
-        void *boss = owner->boss;
-        impact.x = 0;
-        impact.y = -96;
-        impact.z = 0;
-        AddPosition((struct NidhoggrEffectMotion *)&impact, &owner->sprite.position);
-        Nidhoggr_CreateTimedPositionEffect((struct NidhoggrEffectMotion *)&impact, boss);
-        owner->update = 0;
-        if (owner->onComplete) {
-            Callback_InvokeActor(owner, owner->onComplete);
-            owner->onComplete = 0;
-        }
-    }
-        return;
-    fastMotion:
-        delta.x = gUnk_086149C4[(angle + 64) & 255] >> 9;
-        delta.y = 0;
-        delta.z = gUnk_086149C4[angle & 255] >> 9;
-    spread: {
-        angle = 255 & RandomValue();
-        delta.x += gUnk_086149C4[(angle + 64) & 255] >> 10;
-        delta.z += gUnk_086149C4[angle & 255] >> 10;
-    }
-        owner->motion = *(struct NidhoggrEffectMotion *)&delta;
-        if (owner->age == 0)
-            owner->state++;
-        if (owner->state > 1 && owner->age > 88) {
+
+    PlayerCue_StepSequence(&owner->sprite, &owner->sequence);
+    switch (owner->state) {
+        case 0:
+            if ((s16)++owner->motion.x > 8)
+                owner->motion.x = 8;
+            if (owner->age > 30) {
+                owner->state++;
+                owner->age = 0;
+            }
+            return;
+        case 255: {
             struct EffectDelta impact;
-            void *boss = owner->boss;
+            void *boss = owner->owner;
+
             impact.x = 0;
-            impact.y = -128;
+            impact.y = -96;
             impact.z = 0;
-            AddPosition((struct NidhoggrEffectMotion *)&impact, &owner->sprite.position);
-            Nidhoggr_CreateTimedPositionEffect((struct NidhoggrEffectMotion *)&impact, boss);
-            Collider_Remove((u8 *)owner + 0x120);
+            AddPosition((struct ContactPosition *)&impact, &owner->sprite.position);
+            Nidhoggr_CreateTimedPositionEffect((struct ContactPosition *)&impact, boss);
             owner->update = 0;
             if (owner->onComplete) {
                 Callback_InvokeActor(owner, owner->onComplete);
                 owner->onComplete = 0;
             }
-        } else {
-            dx += 48;
-            dy += 256;
-            dz += 48;
-            if ((u32)dx <= 96 && dy >= 0 && dy <= 256 && dz >= 0 && dz <= 96)
-                owner->state = 255;
+            return;
         }
+    }
+    dx = gGameState->positionX - owner->sprite.position.x;
+    dy = gGameState->positionY - owner->sprite.position.y;
+    dz = gGameState->positionZ - owner->sprite.position.z;
+    angle = Math_Atan2(dx, dz);
+    if (RandomValue() <= 0xdfff) {
+        delta.x = gUnk_086149C4[(angle + 64) & 255] >> 10;
+        delta.y = 0;
+        delta.z = gUnk_086149C4[angle & 255] >> 10;
+    } else {
+        delta.x = gUnk_086149C4[(angle + 64) & 255] >> 9;
+        delta.y = 0;
+        delta.z = gUnk_086149C4[angle & 255] >> 9;
+    }
+    angle = 255 & RandomValue();
+    delta.x += gUnk_086149C4[(angle + 64) & 255] >> 10;
+    delta.z += gUnk_086149C4[angle & 255] >> 10;
+    owner->motion = *(struct ContactPosition *)&delta;
+    if (owner->age == 0)
+        owner->state++;
+    if (owner->state > 1 && owner->age > 88) {
+        struct EffectDelta impact;
+        void *boss = owner->owner;
+
+        impact.x = 0;
+        impact.y = -128;
+        impact.z = 0;
+        AddPosition((struct ContactPosition *)&impact, &owner->sprite.position);
+        Nidhoggr_CreateTimedPositionEffect((struct ContactPosition *)&impact, boss);
+        Collider_Remove(&owner->bodyCollider);
+        owner->update = 0;
+        if (owner->onComplete) {
+            Callback_InvokeActor(owner, owner->onComplete);
+            owner->onComplete = 0;
+        }
+    } else {
+        dx += 48;
+        dy += 256;
+        dz += 48;
+        if ((u32)dx <= 96 && dy >= 0 && dy <= 256 && dz >= 0 && dz <= 96)
+            owner->state = 255;
     }
 }

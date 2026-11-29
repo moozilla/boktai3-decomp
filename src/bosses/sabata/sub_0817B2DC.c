@@ -9,22 +9,20 @@ void sub_0817B2DC(struct SabataAttackActor *p)
     if (i < p->receiver.count[gSceneEventDispatchState->bank]) {
         do {
             struct PileDriverCommandGlobals *globals = gSceneEventDispatchState;
-            s32 op;
             struct PileDriverCommand *command = receiver->commands[globals->bank][i];
             SceneMessages_SetPendingTrigger(receiver, command);
-            op = command->opcode;
-            switch (op) {
+            switch (command->opcode) {
                 case 1: {
                     s32 zero = 0;
                     u8 *action = &p->action;
                     u8 *subaction = &p->subaction;
                     u8 *choice = &p->choice;
                     u32 *timer = &p->actionTimer;
-                    *action = zero;
-                    *subaction = zero;
-                    *choice = zero;
+                    *action = 0;
+                    *subaction = 0;
+                    *choice = 0;
                     *timer = zero;
-                    p->queued = op;
+                    p->queued = 1;
                     break;
                 }
 

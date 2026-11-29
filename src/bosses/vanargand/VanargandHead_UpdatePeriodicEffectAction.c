@@ -10,17 +10,11 @@ s32 SceneMover_StepPastScreenX(struct DepartureActor *, s32, s32);
 s32 Player_GetHorizontalVelocity(void *);
 void Player_GetWorldPosition(s32, struct SceneVec *);
 void Anim_RestartSequence(struct DisplaySequenceState *, const void *, u16, s32, s32);
-#define B(o)   (*(u8 *)((u8 *)p + (o)))
-#define H(o)   (*(u16 *)((u8 *)p + (o)))
-#define S(o)   (*(s16 *)((u8 *)p + (o)))
-#define W(o)   (*(s32 *)((u8 *)p + (o)))
-#define PTR(o) (*(void **)((u8 *)p + (o)))
 static inline u32 RandomValue(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
     return gUnk_086141BC[gEffectRandomTableIndex];
 }
-#define RandomBits(mask) (RandomValue() & (mask))
 static inline void Update(struct DepartureActor *p, s32 time)
 {
     ActorDisplay_UpdateScreenAnchor(p);
@@ -28,91 +22,72 @@ static inline void Update(struct DepartureActor *p, s32 time)
     ActorDisplay_UpdateAccentSprite(p);
     VanargandHead_EmitPeriodicParticles(p, time);
 }
-static inline void SetHeldFlag(u8 *flags)
-{
-    u32 value = *flags;
-    u32 mask = 4;
-    mask |= value;
-    *flags = mask;
-}
 
 void ActorEffect_SpawnOffsetEffect(struct DepartureActor *);
 // confidence=low: sequence-one action periodically spawns offset effects.
-void VanargandHead_UpdatePeriodicEffectAction(struct DepartureActor *arg, s32 ticks)
+void VanargandHead_UpdatePeriodicEffectAction(struct DepartureActor *input, s32 time)
 {
-    struct DepartureActor *input = arg;
-    s32 time = ticks;
-    struct DepartureActor *p = input;
-    {
-        u32 random = RandomBits(0xFFFFFFFF);
-        s32 *destination = &input->jitter;
-        *destination = random & 1;
-    }
-    {
-        u8 *entry = &input->entered;
-        if (*entry) {
-            struct DepartureDrawable *foreground;
-            u32 zero = 0;
-            *entry = zero;
-            foreground = &input->foreground;
-            W(0x298) = 0;
-            W(0x290) = 0;
-            foreground->sequenceId = 1;
-            {
-                struct DisplaySequenceState *state = &foreground->sequence;
-                Anim_SetSequence(state, PTR(0x390), 1, 0, 0);
-                PlayerCue_StepSequenceEndedWithFirstFlipMask(&foreground->sprite, state, 1);
-            }
-            W(0x598) = 0;
-            W(0x398) = 0;
-            W(0x2b8) = 4;
-            W(0x2bc) = 120;
-        }
+    struct DepartureActor *actor = input;
+    input->jitter = RandomValue() & 1;
+    if (input->entered) {
+        struct DepartureDrawable *foreground;
+        input->entered = 0;
+        foreground = &input->foreground;
+        actor->displacementTimer = 0;
+        actor->displacement = 0;
+        foreground->sequenceId = 1;
+        Anim_SetSequence(&foreground->sequence, actor->sequenceResource, 1, 0, 0);
+        PlayerCue_StepSequenceEndedWithFirstFlipMask(&foreground->sprite, &foreground->sequence, 1);
+        actor->volleysFired = 0;
+        actor->motionState = 0;
+        actor->volleyCount = 4;
+        actor->volleyInterval = 120;
     }
     SceneMover_ApproachScreenX(input, 40);
-    switch (W(0x398)) {
+    switch (actor->motionState) {
         case 0:
             if (time > 30) {
-                p->foreground.sequenceId = 1;
-                Anim_SetSequence(&p->foreground.sequence, PTR(0x390), 1, 0, 0);
-                W(0x398) = 1;
-                if (W(0x2b4) <= 0x3fff) {
-                    W(0x2b8) += 2;
-                    W(0x2bc) = Div(W(0x2bc), 2);
+                actor->foreground.sequenceId = 1;
+                Anim_SetSequence(&actor->foreground.sequence, actor->sequenceResource, 1, 0, 0);
+                actor->motionState = 1;
+                if (actor->speed <= 0x3fff) {
+                    actor->volleyCount += 2;
+                    actor->volleyInterval = Div(actor->volleyInterval, 2);
                 }
             }
-            W(0x290) = RandomBits(7);
+            actor->displacement = RandomValue() & 7;
             Update(input, time);
-            if (W(0x300))
-                W(0x304) = 1;
+            if (actor->foreground.ended)
+                actor->foreground.mode = 1;
             break;
         case 1:
-            if (Mod(time, W(0x2bc)) <= 59 && time > 90)
-                W(0x290) = 0;
-            else if (time < W(0x2bc) * W(0x2b8) + 30)
-                W(0x290) = RandomBits(7);
+            if (Mod(time, actor->volleyInterval) <= 59 && time > 90)
+                actor->displacement = 0;
+            else if (time < actor->volleyInterval * actor->volleyCount + 30)
+                actor->displacement = RandomValue() & 7;
             else
-                W(0x290) = 0;
+                actor->displacement = 0;
             Update(input, time);
-            if (Mod(time, W(0x2bc)) == 0 && time <= W(0x2bc) * W(0x2b8) + 30) {
+            if (Mod(time, actor->volleyInterval) == 0 &&
+                time <= actor->volleyInterval * actor->volleyCount + 30) {
                 ActorEffect_SpawnOffsetEffect(input);
-                W(0x598)++;
+                actor->volleysFired++;
             }
-            if (time >= W(0x2bc) * W(0x2b8) + 90) {
-                W(0x304) = 0;
-                p->foreground.sequenceId = 1;
-                SetHeldFlag(&p->foreground.sequence.flags);
-                Anim_RestartSequence(&p->foreground.sequence, PTR(0x390),
-                                     (u16)p->foreground.sequenceId, 0, 0);
-                W(0x398) = 2;
-                W(0x290) = 0;
+            if (time >= actor->volleyInterval * actor->volleyCount + 90) {
+                actor->foreground.mode = 0;
+                actor->foreground.sequenceId = 1;
+                actor->foreground.sequence.flags |= 4;
+                Anim_RestartSequence(&actor->foreground.sequence, actor->sequenceResource,
+                                     actor->foreground.sequenceId, 0, 0);
+                actor->motionState = 2;
+                actor->displacement = 0;
             }
             break;
         case 2:
-            SetHeldFlag(&p->foreground.sequence.flags);
+            actor->foreground.sequence.flags |= 4;
             Update(input, time);
-            if (W(0x300)) {
-                p->foreground.sequence.flags &= ~4;
+            if (actor->foreground.ended) {
+                actor->foreground.sequence.flags &= ~4;
                 input->finished = 1;
             }
             break;

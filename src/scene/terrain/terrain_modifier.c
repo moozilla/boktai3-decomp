@@ -131,22 +131,21 @@ s32 TerrainModifiers_Deactivate(u16 id)
     return 0;
 }
 
-s32 TerrainModifiers_Activate(u32 id)
+s32 TerrainModifiers_Activate(u16 id)
 {
-    struct TerrainModifier *e;
-    struct TerrainModifier *n;
-    u16 k = id;
+    struct TerrainModifier *modifier;
+    struct TerrainModifier *next;
     if (gTerrainModifierManager == 0)
         return -1;
-    e = gTerrainModifierManager->head;
-    while (e != 0) {
-        n = e->next;
-        if (e->id == k && e->active == 0) {
-            e->active = 1;
-            TerrainModifiers_RegisterCell(&e->registration, e->cell, e->shape, e->height, 0xff,
-                                          e->flags);
+    modifier = gTerrainModifierManager->head;
+    while (modifier != 0) {
+        next = modifier->next;
+        if (modifier->id == id && modifier->active == 0) {
+            modifier->active = 1;
+            TerrainModifiers_RegisterCell(&modifier->registration, modifier->cell, modifier->shape,
+                                          modifier->height, 0xff, modifier->flags);
         }
-        e = n;
+        modifier = next;
     }
     return 0;
 }
@@ -241,8 +240,8 @@ s32 TerrainModifiers_ChangeFromScript(void)
         cell = cellIndex(&position);
         height = heightLevel(position.y);
     } else {
+        cell = -1;
         height = -1;
-        cell = height;
     }
     return TerrainModifiers_Change(id, shape, kind, flags, cell, height);
 }

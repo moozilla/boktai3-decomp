@@ -145,6 +145,7 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
     s32 sound;
     struct DamageTransform *transform = &p->transform;
     void *display = p->damageDisplay;
+    struct ContactReactionVector scale;
     sparks = p->sparks;
     reaction = p->reaction;
     debris = p->debris;
@@ -180,8 +181,9 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
     } else {
         saved->environmentTimer--;
     }
-    if (damage <= 0 && !(flags & 0x40))
-        goto noReaction;
+    if (damage <= 0 && !(flags & 0x40)) {
+        return 0;
+    }
     if (hasControllerFlag(p, 2) && p->contactSource == 16) {
         addFlags(p, 0x04000000);
         goto reacted;
@@ -189,15 +191,12 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
     p->health -= damage;
     saved->flashTimer = 10;
     setHitPalette(saved, 0x2f7);
-    {
-        struct ContactReactionVector scale;
-        setScale(&scale, 16, 0, 16);
-        DamageNumberDisplay_Show(display, damage, 0, &transform->coordinates, &scale, 1);
-    }
+    setScale(&scale, 16, 0, 16);
+    DamageNumberDisplay_Show(display, damage, 0, &transform->coordinates, &scale, 1);
     if (p->health <= 0) {
         p->health = 0;
         addFlags(p, 2);
-        goto noReaction;
+        return 0;
     }
     if (p->state == 16) {
         if (p->contactSource & 16) {
@@ -206,7 +205,7 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
                 addFlags(p, 0x80000000);
                 goto reacted;
             }
-            goto noReaction;
+            return 0;
         }
         if (p->contactSource & 1) {
             saved->reactionDamage = 0;
@@ -243,6 +242,5 @@ reacted:
     return 1;
 playSound:
     Sound_PlaySong(sound);
-noReaction:
     return 0;
 }

@@ -13,7 +13,7 @@ static inline s32 Approach(s32 cur, s32 target)
     s32 d = target - cur;
     if (d == 0)
         return target;
-    if ((u32)(d + (8 - 1)) <= 2 * (8 - 1))
+    if (d > -8 && d < 8)
         d = d > 0 ? 8 : -8;
     return cur + Shift(d);
 }

@@ -1,8 +1,7 @@
 #include "global.h"
+#include "player/player.h"
 
-void Player_SetResistance(u8 *p, s32 i, u8 v)
+void Player_SetResistance(struct Player *p, s32 i, u8 value)
 {
-    u8 *q = p + 0x450;
-
-    q[i] = v;
+    p->cueDefenses[i] = value;
 }

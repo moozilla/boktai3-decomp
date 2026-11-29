@@ -1,4 +1,5 @@
 #include "effects/floating_item_effect.h"
+#include "engine/math/monster_particle_random.h"
 
 enum FloatingEffectState {
     FLOATING_EFFECT_BOB,
@@ -89,55 +90,49 @@ void FloatingEffect_Wait(struct LinkedWidgetSet *manager, struct FloatingEffect 
     }
     FloatingEffect_Project(effect);
     if (effect->timer >= effect->duration) {
-        u32 mode = effect->mode;
-        if (mode == 0) {
-            u32 index = effect->index;
-            if (gPlayers[index])
-                effect->state = FLOATING_EFFECT_FLY;
+        if (effect->mode == 0) {
+            u32 player = effect->index;
+
+            if (gPlayers[player])
+                FloatingEffect_SetState(effect, FLOATING_EFFECT_FLY);
             else
-                effect->state = FLOATING_EFFECT_RISE_AND_SHRINK;
-            effect->entered = 1;
-            effect->timer = mode;
-        } else if (mode == 1) {
+                FloatingEffect_SetState(effect, FLOATING_EFFECT_RISE_AND_SHRINK);
+        } else if (effect->mode == 1) {
             FloatingEffect_SetState(effect, FLOATING_EFFECT_SHRINK_AWAY);
-        } else if (mode == 3) {
+        } else if (effect->mode == 3) {
             FloatingEffect_SetState(effect, FLOATING_EFFECT_FLY);
         }
-    } else
+    } else {
         effect->timer++;
+    }
 }
 
 void FloatingEffect_ShrinkAway(struct LinkedWidgetSet *manager, struct FloatingEffect *effect,
                                int index)
 {
     struct AnimSprite *sprite = &effect->sprite;
-    u8 *scale;
+
     if (effect->entered) {
         effect->entered = 0;
         sprite->flags |= 2;
         sprite->rotation = 0;
-        effect->sprite.scaleX = 64;
-        effect->sprite.scaleY = 64;
+        sprite->scaleX = 64;
+        sprite->scaleY = 64;
     }
-    scale = &effect->sprite.scaleX;
-    if (*scale > 8)
-        *scale -= 8;
-    effect->sprite.scaleY = *scale;
+    if (sprite->scaleX > 8)
+        sprite->scaleX -= 8;
+    sprite->scaleY = sprite->scaleX;
     sprite->rotation += 16;
     effect->position.x += 8;
     effect->position.z += 8;
     FloatingEffect_Project(effect);
-    sprite->position.x += (64 - *scale) >> 3;
+    sprite->position.x += (64 - sprite->scaleX) >> 3;
     if (effect->timer > 7) {
         FloatingEffect_Init(effect);
         manager->active &= ~(1 << index);
-    } else
+    } else {
         effect->timer++;
-}
-
-static inline u32 FloatingEffect_RandomAt(const u16 *table, u16 index)
-{
-    return table[index];
+    }
 }
 
 void FloatingEffect_RiseAndSettle(struct LinkedWidgetSet *manager, struct FloatingEffect *effect)
@@ -148,32 +143,22 @@ void FloatingEffect_RiseAndSettle(struct LinkedWidgetSet *manager, struct Floati
     }
     if (effect->mode == 3) {
         if (effect->timer <= 3)
-            effect->position.y += 0x40;
+            effect->position.y += 64;
         else
             effect->position.y -= 4;
-    } else if (effect->timer <= 4)
-        effect->position.y += 0x40;
-    else
+    } else if (effect->timer <= 4) {
+        effect->position.y += 64;
+    } else {
         effect->position.y -= 8;
+    }
     FloatingEffect_Project(effect);
-    if ((effect->mode == 3) && (effect->timer > 3)) {
-        const u16 *table = gRandomTable;
-        u32 *seed = &gRandomIndex;
-        u16 index = *seed + 1;
-        index &= 0x3FF;
-        *seed = index;
-        {
-            u32 bits = FloatingEffect_RandomAt(table, index);
-            s32 x = (u16)effect->sprite.position.x - 1;
-            effect->sprite.position.x = x + (bits & 3);
-        }
-        index = (index + 1) & 0x3FF;
-        *seed = index;
-        {
-            u32 bits = FloatingEffect_RandomAt(table, index);
-            s32 y = (u16)effect->sprite.position.y - 1;
-            effect->sprite.position.y = y + (bits & 3);
-        }
+    if (effect->mode == 3 && effect->timer > 3) {
+        int bits;
+
+        bits = ParticleRandom_ReadDirectSample(gRandomTable);
+        effect->sprite.position.x += (bits & 3) - 1;
+        bits = ParticleRandom_ReadDirectSample(gRandomTable);
+        effect->sprite.position.y += (bits & 3) - 1;
     }
     if (effect->mode == 3) {
         if (effect->timer <= 8)
@@ -190,26 +175,26 @@ void FloatingEffect_RiseAndShrink(struct LinkedWidgetSet *manager, struct Floati
                                   int index)
 {
     struct AnimSprite *sprite = &effect->sprite;
-    u8 *scale;
+
     if (effect->entered) {
         effect->entered = 0;
         effect->sprite.flags &= ~1;
         sprite->flags |= 2;
         sprite->rotation = 0;
-        effect->sprite.scaleX = 64;
-        effect->sprite.scaleY = 64;
+        sprite->scaleX = 64;
+        sprite->scaleY = 64;
     }
-    scale = &effect->sprite.scaleX;
-    if (*scale > 16)
-        *scale -= 16;
+    if (sprite->scaleX > 16)
+        sprite->scaleX -= 16;
     effect->position.y += 64;
     FloatingEffect_Project(effect);
-    sprite->position.x += (64 - *scale) >> 3;
+    sprite->position.x += (64 - sprite->scaleX) >> 3;
     if (effect->timer > 3) {
         FloatingEffect_Init(effect);
         manager->active &= ~(1 << index);
-    } else
+    } else {
         effect->timer++;
+    }
 }
 
 static inline int FloatingEffect_Scale4(int v)
@@ -223,8 +208,6 @@ void FloatingItemEffect_UpdateFlight(struct LinkedWidgetSet *manager, struct Flo
     struct AnimSprite *sprite = &effect->sprite;
     struct ContactPosition to, from;
     u32 t, inv;
-    u8 *scale;
-    int xl;
     if (effect->entered) {
         effect->entered = 0;
         effect->sprite.flags &= ~1;
@@ -238,6 +221,7 @@ void FloatingItemEffect_UpdateFlight(struct LinkedWidgetSet *manager, struct Flo
     if (effect->mode == 0) {
         u32 targetIndex = effect->index;
         struct Player *target = gPlayers[targetIndex];
+
         FloatingEffect_ProjectVec(&to, (void *)&target->position);
     } else
         FloatingEffect_ProjectVec(&to, effect->target);
@@ -245,13 +229,11 @@ void FloatingItemEffect_UpdateFlight(struct LinkedWidgetSet *manager, struct Flo
     to.y -= 4;
     sprite->position.x = FloatingEffect_Scale4(from.x * inv + to.x * t);
     sprite->position.y = FloatingEffect_Scale4(from.y * inv + to.y * t);
-    scale = &sprite->scaleX;
-    if (*scale > 32)
-        *scale -= 2;
-    sprite->scaleY = *scale;
+    if (sprite->scaleX > 32)
+        sprite->scaleX -= 2;
+    sprite->scaleY = sprite->scaleX;
     sprite->rotation += 8;
-    xl = (u16)sprite->position.x - 8;
-    sprite->position.x = xl + ((64 - *scale) >> 3);
+    sprite->position.x = (s16)(sprite->position.x - 8) + ((64 - sprite->scaleX) >> 3);
     sprite->position.y -= 8;
     if (effect->timer > 15) {
         if (effect->kind == 0) {
@@ -272,16 +254,14 @@ void FloatingItemEffect_UpdateFlight(struct LinkedWidgetSet *manager, struct Flo
 
 s32 FloatingEffectManager_Update(struct LinkedWidgetSet *manager)
 {
-    s32 i = 0;
-    void (**table)(struct LinkedWidgetSet *, struct FloatingEffect *, s32) = gUnk_08604C64;
-    u8 *state;
-    struct FloatingEffect *effect;
-    state = &manager->effects[0].state;
-    effect = manager->effects;
-    for (; i <= 7; state += sizeof(*effect), effect++, i++) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        struct FloatingEffect *effect = &manager->effects[i];
+
         if (manager->active & (1 << i)) {
-            if (*state <= FLOATING_EFFECT_FLY)
-                table[*state](manager, effect, i);
+            if (effect->state <= FLOATING_EFFECT_FLY)
+                gUnk_08604C64[effect->state](manager, effect, i);
         }
     }
 }
@@ -289,11 +269,9 @@ s32 FloatingEffectManager_Update(struct LinkedWidgetSet *manager)
 u32 FloatingEffectManager_Destroy(struct LinkedWidgetSet *manager)
 {
     s32 i;
-    struct AnimSprite *sprite = &manager->effects[0].sprite;
-    for (i = 7; i >= 0; i--) {
-        Anim_Remove(sprite);
-        sprite = (void *)((u8 *)sprite + sizeof(struct FloatingEffect));
-    }
+
+    for (i = 0; i < 8; i++)
+        Anim_Remove(&manager->effects[i].sprite);
     FloatingEffect_SetManager(NULL);
 }
 

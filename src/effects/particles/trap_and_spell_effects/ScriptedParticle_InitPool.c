@@ -1,21 +1,13 @@
 #include "global.h"
 #include "engine/ram.h"
-s32 ScriptedParticle_InitPool(u8 *s)
+#include "effects/particles/scripted_particle.h"
+
+s32 ScriptedParticle_InitPool(struct ScriptedParticlePool *pool)
 {
-    u8 *p;
     s32 i;
-    u32 m;
-    u32 t;
-    gScriptedParticlePool = s;
-    m = 0xff;
-    p = s + 0x88;
-    i = 0x2f;
-    do {
-        t = *p;
-        t = t | m;
-        *p = t;
-        p += 0x70;
-        i--;
-    } while (i >= 0);
+
+    gScriptedParticlePool = pool;
+    for (i = 0; i < 48; i++)
+        pool->particles[i].index = -1;
     return 0;
 }

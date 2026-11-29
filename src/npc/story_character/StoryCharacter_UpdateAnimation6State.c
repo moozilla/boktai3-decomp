@@ -5,10 +5,13 @@ void StoryCharacter_UpdateAnimation6State(u32 a, struct SceneActor *p)
     u32 r;
     s32 state;
 
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
+            case 27:
+                r = 6;
+                break;
             case 4:
             case 5:
             case 6:
@@ -32,11 +35,6 @@ void StoryCharacter_UpdateAnimation6State(u32 a, struct SceneActor *p)
             case 24:
             case 25:
             case 26:
-                r = 0;
-                break;
-            case 27:
-                r = 6;
-                break;
             case 28:
             case 29:
             default:
@@ -55,6 +53,9 @@ void StoryCharacter_UpdateAnimation6State(u32 a, struct SceneActor *p)
             p->animationPhase++;
             p->stateFrame = state;
             switch (p->variant) {
+                case 27:
+                    r = 7;
+                    break;
                 case 4:
                 case 5:
                 case 6:
@@ -78,11 +79,6 @@ void StoryCharacter_UpdateAnimation6State(u32 a, struct SceneActor *p)
                 case 24:
                 case 25:
                 case 26:
-                    r = 0;
-                    break;
-                case 27:
-                    r = 7;
-                    break;
                 case 28:
                 case 29:
                 default:
@@ -97,6 +93,9 @@ void StoryCharacter_UpdateAnimation6State(u32 a, struct SceneActor *p)
                 break;
             if (p->animationPhase == 2) {
                 switch (p->variant) {
+                    case 27:
+                        r = 8;
+                        break;
                     case 4:
                     case 5:
                     case 6:
@@ -120,11 +119,6 @@ void StoryCharacter_UpdateAnimation6State(u32 a, struct SceneActor *p)
                     case 24:
                     case 25:
                     case 26:
-                        r = 0;
-                        break;
-                    case 27:
-                        r = 8;
-                        break;
                     case 28:
                     case 29:
                     default:

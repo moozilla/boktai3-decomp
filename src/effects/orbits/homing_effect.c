@@ -1,8 +1,7 @@
 #include "player/player_slot_status.h"
 #include "effects/orbits/homing_effect.h"
 #include "engine/video/display_sequence_inline.h"
-/* EffectManager_ClearGlobal: sets the global EffectManager pointer to 0; matches an existing vetted proposal and the body's single store */
-
+#include "engine/math/math_shift.h"
 static inline void EffectManager_SetGlobal(struct EffectManager *manager)
 {
     gEffectManager = manager;
@@ -15,27 +14,23 @@ void EffectManager_ClearGlobal(void)
 
 u32 EffectManager_RemoveEffect(struct EffectManager *manager, struct Effect *effect)
 {
-    struct EffectSprite *sprite = &effect->particles[0].sprite;
     s32 i;
-    for (i = 3; i >= 0; i--) {
-        Effect_Remove(sprite);
-        sprite = (struct EffectSprite *)((u8 *)sprite + sizeof(struct EffectParticle));
-    }
+
+    for (i = 0; i < 4; i++)
+        Effect_Remove(&effect->particles[i].sprite);
     effect->active = 0;
 }
 
 s32 EffectManager_RemoveActiveEffects(void *unused)
 {
     struct EffectManager *manager = gEffectManager;
-    struct Effect *effect;
     s32 i;
-    if (manager == 0)
+
+    if (manager == NULL)
         return -1;
-    effect = manager->effects;
-    for (i = 5; i >= 0; i--) {
-        if (effect->active != 0)
-            EffectManager_RemoveEffect(manager, effect);
-        effect++;
+    for (i = 0; i < 6; i++) {
+        if (manager->effects[i].active)
+            EffectManager_RemoveEffect(manager, &manager->effects[i]);
     }
     return 0;
 }
@@ -48,142 +43,102 @@ u32 GunDelHell_Create(void *p)
 s32 EffectManager_UpdateParticles(struct EffectManager *manager, struct Effect *effect,
                                   struct EffectContext *context)
 {
-    u32 one = manager->counter & 1, mask = manager->counter & 3;
+    u32 odd = manager->counter & 1, phase = manager->counter & 3;
     s32 i;
-    struct EffectParticle *p;
-    i = 0;
-    p = effect->particles;
-    for (; i < 4; p++, i++)
-        gUnk_08604A78[effect->type][p->state](manager, effect, i, one, mask, context);
+
+    for (i = 0; i < 4; i++) {
+        struct EffectParticle *particle = &effect->particles[i];
+
+        gUnk_08604A78[effect->type][particle->state](manager, effect, i, odd, phase, context);
+    }
 }
 
-static inline s32 projectScale(s32 input)
+/* The isometric screen projection of a world position. */
+static inline void projectToScreen(struct EffectVec *screen, const struct EffectVec *world)
 {
-    s32 value = input * 3;
-    if (value >= 0)
-        value >>= 5;
-    else
-        value = -((-value) >> 5);
-    return value;
+    s32 x = world->x, z = world->z, sum, row, height;
+
+    screen->x = Math_ShiftTowardZero(3 * (x - z), 5);
+    sum = Math_ShiftTowardZero(3 * (x + z), 5);
+    row = sum;
+    height = Math_ShiftTowardZero(3 * world->y, 5);
+    screen->y = row - height;
+    screen->z = row + height;
 }
-static inline s32 projectScaleHeight(s32 input)
-{
-    s32 value = input * 3;
-    if (value >= 0)
-        return value >> 5;
-    return -((-value) >> 5);
-}
-static inline void projectToScreen(struct EffectVec *out, struct EffectVec *in)
-{
-    s32 x, z, h, y;
-    x = in->x;
-    z = in->z;
-    out->x = projectScale(x - z);
-    h = projectScale(x + z);
-    y = projectScaleHeight(in->y);
-    out->y = h - y;
-    out->z = h + y;
-}
-static inline void projectActorToScreen(struct EffectVec *out, struct EffectVec *in)
-{
-    s32 x;
-    s32 z, h, y;
-    x = in->x;
-    z = in->z;
-    out->x = projectScale(x - z);
-    {
-        s32 sum = x + z;
-        h = projectScale(sum);
-    }
-    y = projectScaleHeight(in->y);
-    out->y = h - y;
-    out->z = h + y;
-}
+
 s32 EffectManager_UpdateAll(struct EffectManager *manager)
 {
     struct EffectContext context;
-    struct EffectContext *ctx;
     struct EffectPackedVec actorWorld;
     struct EffectVec actorScreen;
-    struct Effect *p, *view;
+    struct Effect *effect, *slot;
     s32 i;
-    u32 mask = 512;
-    u32 flags;
-    flags = gEngineFlags | gScenePauseFlags;
-    mask &= flags;
-    if (mask) {
-        flags &= 256;
-        if (!flags)
-            goto done;
-    }
+    u32 paused = 0x200;
+    u32 flags = gEngineFlags | gScenePauseFlags;
+
+    paused &= flags;
+    if (paused && !(flags & 0x100))
+        return 0;
     actorWorld.x = manager->actor->position.x;
     actorWorld.y = manager->actor->position.y + 128;
     actorWorld.z = manager->actor->position.z;
-    projectActorToScreen(&actorScreen, (struct EffectVec *)&actorWorld);
-    ctx = &context;
-    p = manager->effects;
-    i = 0;
-    do {
-        view = p;
-        if (view->active) {
-            if (view->type == 2) {
-                ctx->world.x = ((struct EffectVec *)&actorWorld)->x;
-                ctx->world.y = ((struct EffectVec *)&actorWorld)->y;
-                ctx->world.z = ((struct EffectVec *)&actorWorld)->z;
+    projectToScreen(&actorScreen, (struct EffectVec *)&actorWorld);
+    slot = manager->effects;
+    for (i = 0; i < 6; slot++, i++) {
+        effect = slot;
+        if (effect->active) {
+            if (effect->type == 2) {
+                context.world.x = ((struct EffectVec *)&actorWorld)->x;
+                context.world.y = ((struct EffectVec *)&actorWorld)->y;
+                context.world.z = ((struct EffectVec *)&actorWorld)->z;
             } else if (manager->actor->facing == 0) {
-                ctx->world.x = manager->actor->position.x + 24;
-                ctx->world.y = manager->actor->position.y + 350;
-                ctx->world.z = manager->actor->position.z - 24;
+                context.world.x = manager->actor->position.x + 24;
+                context.world.y = manager->actor->position.y + 350;
+                context.world.z = manager->actor->position.z - 24;
             } else {
-                ctx->world.x = manager->actor->position.x - 32;
-                ctx->world.y = manager->actor->position.y + 320;
-                ctx->world.z = manager->actor->position.z + 32;
+                context.world.x = manager->actor->position.x - 32;
+                context.world.y = manager->actor->position.y + 320;
+                context.world.z = manager->actor->position.z + 32;
             }
             projectToScreen(&context.lower, &context.world);
             context.upper = context.lower;
-            ctx->lower.x -= 5;
-            ctx->lower.y -= 5;
-            ctx->upper.x += 5;
-            ctx->upper.y += 5;
+            context.lower.x -= 5;
+            context.lower.y -= 5;
+            context.upper.x += 5;
+            context.upper.y += 5;
             context.actorLower = actorScreen;
             context.actorUpper = actorScreen;
-            ctx->actorLower.x -= 8;
-            ctx->actorLower.y -= 20;
-            ctx->actorUpper.x += 8;
-            ctx->actorUpper.y += 20;
+            context.actorLower.x -= 8;
+            context.actorLower.y -= 20;
+            context.actorUpper.x += 8;
+            context.actorUpper.y += 20;
             EffectManager_UpdateParticles(manager, &manager->effects[i], &context);
-            if (view->soundDelay) {
-                view->soundDelay--;
-                if (!view->soundDelay) {
-                    u32 type = view->type;
+            if (effect->soundDelay) {
+                effect->soundDelay--;
+                if (!effect->soundDelay) {
+                    u32 type = effect->type;
+
                     Sound_PlaySongChecked(gUnk_08604A6C[type]);
                 }
             }
-            if (view->timer)
-                view->timer--;
+            if (effect->timer)
+                effect->timer--;
         }
-        p++;
-    } while (++i < 6);
-    {
-        struct EffectManager *end = manager;
-        end->counter++;
     }
-done:
+    manager->counter++;
     return 0;
 }
 
 s32 EffectManager_DestroyManager(struct EffectManager *manager)
 {
-    s32 i;
-    for (i = 0; i <= 5; i++) {
+    s32 i, j;
+
+    for (i = 0; i < 6; i++) {
         struct Effect *effect = &manager->effects[i];
-        if (effect->active != 0) {
-            struct EffectSprite *sprite = &effect->particles[0].sprite;
-            s32 j;
-            for (j = 3; j >= 0; j--) {
-                Effect_Remove(sprite);
-                sprite = (struct EffectSprite *)((u8 *)sprite + sizeof(struct EffectParticle));
-            }
+
+        if (effect->active) {
+            for (j = 0; j < 4; j++)
+                Effect_Remove(&effect->particles[j].sprite);
         }
     }
     EffectManager_SetGlobal(NULL);
@@ -192,45 +147,45 @@ s32 EffectManager_DestroyManager(struct EffectManager *manager)
 
 s32 EffectManager_Init(struct EffectManager *manager, void *unused)
 {
+    struct Player *actor;
     s32 i, j;
-    struct EffectSprite *sprite;
+
     EffectManager_SetGlobal(manager);
-    manager->graphics = AnimData_FindEntry(0x1c1a);
-    manager->animation = ScriptProc_Start(0x922e, 0xd1b8);
+    manager->graphics = AnimData_FindEntry(0x1C1A);
+    manager->animation = ScriptProc_Start(0x922E, 0xD1B8);
     for (i = 0; i < 6; i++) {
         struct Effect *effect = &manager->effects[i];
+
         effect->active = 0;
         for (j = 0; j < 4; j++) {
-            sprite = &effect->particles[j].sprite;
-            Effect_Initialize(sprite, manager->graphics, 1);
-            Effect_SetPalette(sprite, 1);
+            Effect_Initialize(&effect->particles[j].sprite, manager->graphics, 1);
+            Effect_SetPalette(&effect->particles[j].sprite, 1);
         }
     }
     manager->counter = 0;
-    {
-        struct Player *actor = gPlayers[0];
-        manager->actor = actor;
-        if (!actor)
-            return -1;
-        if (actor->actionMode == 6)
-            manager->mode = 1;
-        else
-            manager->mode = 0;
-        return 0;
-    }
+    actor = gPlayers[0];
+    manager->actor = actor;
+    if (!actor)
+        return -1;
+    if (actor->actionMode == 6)
+        manager->mode = 1;
+    else
+        manager->mode = 0;
+    return 0;
 }
 
 void *EffectManager_Create(void *a, u32 unused)
 {
-    void *p = Task_Create(8, 0x7DC);
-    if (p != 0) {
-        Task_SetCallbacks(p, EffectManager_UpdateAll, EffectManager_DestroyManager);
-        if (EffectManager_Init(p, a) < 0) {
-            Task_Kill(p);
-            return 0;
+    struct EffectManager *manager = Task_Create(8, sizeof(*manager));
+
+    if (manager != NULL) {
+        Task_SetCallbacks(manager, EffectManager_UpdateAll, EffectManager_DestroyManager);
+        if (EffectManager_Init(manager, a) < 0) {
+            Task_Kill(manager);
+            return NULL;
         }
     }
-    return p;
+    return manager;
 }
 
 s32 Mod(s32, s32);
@@ -327,20 +282,14 @@ s32 EffectManager_SpawnParticles(s32 count, u32 type, u32 kind, struct EffectVec
                         (p->sprite.width >> 3) * (p->sprite.height >> 3) * factor + graphics->base;
                 }
             }
-            {
-                u32 left = 1 & a->flags;
-                if (left != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 1))
-                    p->sprite.flags |= 4;
-                else
-                    p->sprite.flags &= ~4;
-            }
-            {
-                u32 left = (u8)(2 & a->flags);
-                if (left != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 2))
-                    p->sprite.flags |= 8;
-                else
-                    p->sprite.flags &= ~8;
-            }
+            if ((u8)(a->flags & 1) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 1))
+                p->sprite.flags |= 4;
+            else
+                p->sprite.flags &= ~4;
+            if ((u8)(a->flags & 2) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 2))
+                p->sprite.flags |= 8;
+            else
+                p->sprite.flags &= ~8;
             if (++a->timer >= a->rate) {
                 a->timer = 0;
                 if (a->flags & 4) {
@@ -460,20 +409,14 @@ s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectV
                         (p->sprite.width >> 3) * (p->sprite.height >> 3) * factor + graphics->base;
                 }
             }
-            {
-                u32 left = 1 & a->flags;
-                if (left != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 1))
-                    p->sprite.flags |= 4;
-                else
-                    p->sprite.flags &= ~4;
-            }
-            {
-                u32 left = (u8)(2 & a->flags);
-                if (left != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 2))
-                    p->sprite.flags |= 8;
-                else
-                    p->sprite.flags &= ~8;
-            }
+            if ((u8)(a->flags & 1) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 1))
+                p->sprite.flags |= 4;
+            else
+                p->sprite.flags &= ~4;
+            if ((u8)(a->flags & 2) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 2))
+                p->sprite.flags |= 8;
+            else
+                p->sprite.flags &= ~8;
             if (++a->timer >= a->rate) {
                 a->timer = 0;
                 if (a->flags & 4) {
@@ -677,28 +620,14 @@ void EffectParticle_UpdateDriftAroundActor(struct EffectManager *manager, struct
             o->tile = (o->width >> 3) * (o->height >> 3) * factor + graphics->base;
         }
     }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            p->sprite.flags |= 4;
-        else
-            p->sprite.flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
+    if ((u8)(a->flags & 1) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 1))
+        p->sprite.flags |= 4;
+    else
+        p->sprite.flags &= ~4;
+    if ((u8)(a->flags & 2) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 2))
+        o->flags |= 8;
+    else
+        o->flags &= ~8;
     if (++a->timer >= a->rate) {
         a->timer = 0;
         if (a->flags & 4) {
@@ -818,28 +747,14 @@ void EffectParticle_UpdateDriftBeforeHoming(struct EffectManager *manager, struc
             o->tile = (o->width >> 3) * (o->height >> 3) * factor + graphics->base;
         }
     }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            p->sprite.flags |= 4;
-        else
-            p->sprite.flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
+    if ((u8)(a->flags & 1) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 1))
+        p->sprite.flags |= 4;
+    else
+        p->sprite.flags &= ~4;
+    if ((u8)(a->flags & 2) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 2))
+        o->flags |= 8;
+    else
+        o->flags &= ~8;
     if (++a->timer >= a->rate) {
         a->timer = 0;
         if (a->flags & 4) {
@@ -934,28 +849,14 @@ void EffectParticle_UpdateHomingWide(struct EffectManager *manager, struct Effec
             o->tile = (o->width >> 3) * (o->height >> 3) * factor + graphics->base;
         }
     }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            p->sprite.flags |= 4;
-        else
-            p->sprite.flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
+    if ((u8)(a->flags & 1) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 1))
+        p->sprite.flags |= 4;
+    else
+        p->sprite.flags &= ~4;
+    if ((u8)(a->flags & 2) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 2))
+        o->flags |= 8;
+    else
+        o->flags &= ~8;
     if (++a->timer >= a->rate) {
         a->timer = 0;
         if (a->flags & 4) {
@@ -1043,28 +944,14 @@ void EffectParticle_UpdateHoming(struct EffectManager *manager, struct Effect *e
             o->tile = (o->width >> 3) * (o->height >> 3) * factor + graphics->base;
         }
     }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            p->sprite.flags |= 4;
-        else
-            p->sprite.flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
+    if ((u8)(a->flags & 1) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 1))
+        p->sprite.flags |= 4;
+    else
+        p->sprite.flags &= ~4;
+    if ((u8)(a->flags & 2) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 2))
+        o->flags |= 8;
+    else
+        o->flags &= ~8;
     if (++a->timer >= a->rate) {
         a->timer = 0;
         if (a->flags & 4) {
@@ -1114,28 +1001,14 @@ void EffectParticle_UpdateFinish(struct EffectManager *manager, struct Effect *e
             o->tile = (o->width >> 3) * (o->height >> 3) * factor + graphics->base;
         }
     }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            p->sprite.flags |= 4;
-        else
-            p->sprite.flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
+    if ((u8)(a->flags & 1) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 1))
+        p->sprite.flags |= 4;
+    else
+        p->sprite.flags &= ~4;
+    if ((u8)(a->flags & 2) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 2))
+        o->flags |= 8;
+    else
+        o->flags &= ~8;
     if (++a->timer >= a->rate) {
         a->timer = 0;
         if (a->flags & 4) {
@@ -1231,28 +1104,14 @@ void EffectParticle_UpdateDissipating(struct EffectManager *manager, struct Effe
             o->tile = (o->width >> 3) * (o->height >> 3) * factor + graphics->base;
         }
     }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            p->sprite.flags |= 4;
-        else
-            p->sprite.flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
+    if ((u8)(a->flags & 1) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 1))
+        p->sprite.flags |= 4;
+    else
+        p->sprite.flags &= ~4;
+    if ((u8)(a->flags & 2) != DisplaySequence_MaskCommand((*entry & 0x30) >> 4, 2))
+        o->flags |= 8;
+    else
+        o->flags &= ~8;
     if (++a->timer >= a->rate) {
         a->timer = 0;
         if (a->flags & 4) {

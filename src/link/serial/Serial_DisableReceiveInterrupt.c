@@ -1,23 +1,19 @@
 #include "global.h"
+#include "gba/io_reg.h"
+#include "engine/ram.h"
 
-struct T {
-    u32 a;
-    void (*b)(void);
-    void (*c)(void);
-};
 void InterruptsAndVideo_OnUnusedInterrupt(void);
 
 void Serial_DisableReceiveInterrupt(void)
 {
     u16 ie;
-    struct T *t;
-    *(vu16 *)0x04000208 = 0;
-    ie = *(vu16 *)0x04000200;
-    *(vu16 *)0x04000200 = 0;
-    t = (struct T *)0x03003A10;
-    t->b = InterruptsAndVideo_OnUnusedInterrupt;
-    *(vu16 *)0x04000128 &= 0xBFFF;
-    *(vu16 *)0x04000200 = ie & 0xFF7F;
-    *(vu16 *)0x04000208 = 1;
-    *(vu16 *)0x04000202 = 0x80;
+    REG_IME = 0;
+    // concession-ok(literal-local): saves the live REG_IE value to restore it, not a constant
+    ie = REG_IE;
+    REG_IE = 0;
+    gSerialInterruptState[1] = InterruptsAndVideo_OnUnusedInterrupt;
+    REG_SIOCNT &= ~0x4000;
+    REG_IE = ie & ~INTR_FLAG_SERIAL;
+    REG_IME = 1;
+    REG_IF = INTR_FLAG_SERIAL;
 }

@@ -1,5 +1,7 @@
 #include "objects/roaming_object.h"
 #include "objects/roaming_object_playback.h"
+#include "engine/math/monster_particle_random.h"
+#include "scene/motion/scene_actor_terrain.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 
 extern const struct RoamingStateTable gUnk_0824DF8C;
@@ -19,8 +21,8 @@ s32 RoamingObject_OnDamage(struct SceneActorBody *source, u32 event, s32 amount)
         if (owner->state != 2) {
             if (amount > 0) {
                 struct ContactPackedVector offset;
-                offset.x = event;
-                offset.y = event;
+                offset.x = 0;
+                offset.y = 0;
                 offset.z = 0;
                 DamageNumberDisplay_Show(&owner->collider, amount, 0, &owner->body.position,
                                          &offset, 1);
@@ -31,7 +33,7 @@ s32 RoamingObject_OnDamage(struct SceneActorBody *source, u32 event, s32 amount)
         owner->impulse = amount;
         {
             struct RoamingObjectListener *listener = &owner->listener;
-            listener->flags |= event;
+            listener->flags |= 1;
         }
         RoamingObject_SetState(owner, 2);
     }
@@ -40,7 +42,6 @@ s32 RoamingObject_OnDamage(struct SceneActorBody *source, u32 event, s32 amount)
 
 void RoamingObject_SteerWander(struct RoamingObject *owner)
 {
-    u32 index_2;
     if (owner->body.direction != owner->targetAngle) {
         if ((((owner->targetAngle - owner->body.direction) + 256) & 255) <= 127) {
             owner->body.direction += 4;
@@ -49,22 +50,8 @@ void RoamingObject_SteerWander(struct RoamingObject *owner)
         }
     }
     if (owner->turnTimer == 0) {
-        const u16 *table = gRandomTable;
-        u32 *counter = &gRandomIndex;
-        u32 index;
-        u16 sample;
-        index = *counter + 1;
-        index &= 1023;
-        sample = table[index];
-        sample &= 3;
-        sample <<= 6;
-        owner->targetAngle = sample;
-        index_2 = (index + 1) & 1023;
-        *counter = index_2;
-        sample = table[index_2];
-        sample &= 63;
-        sample += 120;
-        owner->turnTimer = sample;
+        owner->targetAngle = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) << 6;
+        owner->turnTimer = (ParticleRandom_ReadDirectSample(gRandomTable) & 63) + 120;
     } else {
         owner->turnTimer--;
     }
@@ -87,16 +74,10 @@ void RoamingObject_ApplyImpulse(struct RoamingObject *owner)
 {
     owner->animation = 2;
     if (owner->impulse) {
-        s32 x = owner->impulse;
-        const s16 *table = gUnk_086149C4;
-        x = VanargandProjectile_Scale(table[(owner->body.direction + 64) & 255] * x);
-
-        owner->body.motion.x += x;
-        {
-            s32 y = owner->impulse;
-            owner->body.motion.z +=
-                VanargandProjectile_Scale(y * gUnk_086149C4[owner->body.direction]);
-        }
+        owner->body.motion.x += VanargandProjectile_Scale(
+            owner->impulse * gUnk_086149C4[(owner->body.direction + 64) & 255]);
+        owner->body.motion.z +=
+            VanargandProjectile_Scale(owner->impulse * gUnk_086149C4[owner->body.direction]);
         owner->impulse = (owner->impulse * 3) >> 2;
     } else {
         owner->body.direction += 128;
@@ -112,12 +93,9 @@ void RoamingObject_ApplyImpulse(struct RoamingObject *owner)
 
 void RoamingObject_UpdateAnimation(struct RoamingObject *owner)
 {
-    s32 heading = (owner->body.direction + 32) & 255;
-    s32 sector = heading >> 6;
-    s32 angle = (sector + 1) & 3;
+    s32 angle = ((((owner->body.direction + 32) & 255) >> 6) + 1) & 3;
     s32 row;
     u32 mirror;
-    struct DisplaySequenceState *sequence;
     if (angle > 1) {
         row = 3 - angle;
         mirror = 1;
@@ -125,9 +103,8 @@ void RoamingObject_UpdateAnimation(struct RoamingObject *owner)
         row = angle;
         mirror = 0;
     }
-    sequence = &owner->sequence;
-    Anim_SetSequence(sequence, owner->sequenceResource, owner->animation, (u8)row, mirror);
-    RoamingObject_StepPlayback(owner, sequence);
+    Anim_SetSequence(&owner->sequence, owner->sequenceResource, owner->animation, (u8)row, mirror);
+    RoamingObject_StepPlayback(owner, &owner->sequence);
 }
 
 void RoamingObject_UpdateAnimation(struct RoamingObject *);
@@ -155,12 +132,7 @@ u8 *TerrainModifiers_FindCellOverride(s32, s32);
 void RoamingObject_InitializePosition(struct RoamingObject *owner)
 {
     struct ContactPackedVector position;
-    u16 *point;
-    s32 x, z;
-    u32 cell;
-    struct ShadowTerrainCell *definition;
-    u32 type;
-    s32 height;
+    struct ContactPosition *at;
     if (Script_SeekToKeyword(0x70)) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
@@ -170,50 +142,23 @@ void RoamingObject_InitializePosition(struct RoamingObject *owner)
         position.y = 0;
         position.z = 0;
     }
-    point = (u16 *)&position;
-    x = (s16)point[0] >> 8;
-    z = (s16)point[2] >> 8;
-    if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    definition = (void *)TerrainModifiers_FindCellOverride(cell, 1);
-    if (definition)
-        definition = &((struct ShadowTerrainOverride *)definition)->cell;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        definition = &((struct ShadowTerrainGrid *)map->cells)->cells[cell];
-    }
-    type = definition->height >> 4;
-    height = (definition->height & 15) << 8;
-    switch (type) {
-        case 1:
-            height -= (u8)point[2];
-            break;
-        case 2:
-            height -= (u8)point[0];
-            break;
-    }
-    ((u16 *)&position)[1] = height;
+    at = (struct ContactPosition *)&position;
+    position.y = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(at), at);
     SceneBody_Init(&owner->body, owner->id, &position, 0, 7, owner);
 }
 
 void RoamingObject_InitHomeBounds(struct RoamingObject *owner)
 {
-    struct RoamingObjectCellProbe *home = &owner->home;
-    CellObject_Init(home, &owner->body.position);
-    SceneBody_SetMovementProbe(&owner->body, home, 30, 30);
+    CellObject_Init(&owner->home, &owner->body.position);
+    SceneBody_SetMovementProbe(&owner->body, &owner->home, 30, 30);
 }
 
 void RoamingObject_InitGraphics(struct RoamingObject *owner)
 {
-    struct SceneAnimation *graphics = &owner->graphics;
-    struct ContactSwarmSprite *sprite;
-    AnimData_Load(graphics, 0x9247);
-    sprite = &owner->sprite;
-    Sprite_Init(sprite, graphics, 0);
-    SceneBody_SetSprite(&owner->body, sprite);
-    AnimData_SelectPaletteBank(graphics, 0x193);
+    AnimData_Load(&owner->graphics, 0x9247);
+    Sprite_Init(&owner->sprite, &owner->graphics, 0);
+    SceneBody_SetSprite(&owner->body, &owner->sprite);
+    AnimData_SelectPaletteBank(&owner->graphics, 0x193);
     owner->sprite.position = owner->body.position;
     owner->sequenceResource = ScriptProc_Start(0x922E, 0x1DF8);
     owner->animation = 7;
@@ -224,14 +169,14 @@ void RoamingObject_InitCollider(struct RoamingObject *owner)
 {
     struct RoamingObjectExtent size, offset;
     struct ContactCollider *collider = &owner->collider;
-    u32 category;
     size.xy.first = 64;
     size.xy.second = 100;
     size.z.first = 64;
-    *(u32 *)&offset.xy = 0x640000;
-    *(u32 *)&offset.z &= 0xFFFF0000;
-    Collider_Init(collider, 0, 0x2001, 0, category = 16, &size, &offset);
-    Collider_SetAttackProperties(collider, 10, 30, 0, 0, category);
+    offset.xy.first = 0;
+    offset.xy.second = 100;
+    offset.z.first = 0;
+    Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
+    Collider_SetAttackProperties(collider, 10, 30, 0, 0, 16);
     Collider_SetCallback(collider, 0, owner);
 }
 
@@ -278,8 +223,8 @@ s32 RoamingObjectB_OnDamage(struct ContactCollider *source, u32 event, s32 amoun
         if (owner->state != 2) {
             if (amount > 0) {
                 struct ContactPackedVector offset;
-                offset.x = event;
-                offset.y = event;
+                offset.x = 0;
+                offset.y = 0;
                 offset.z = 0;
                 DamageNumberDisplay_Show(&owner->collider, amount, 0, &owner->body.position,
                                          &offset, 1);
@@ -290,7 +235,7 @@ s32 RoamingObjectB_OnDamage(struct ContactCollider *source, u32 event, s32 amoun
         owner->impulse = amount;
         {
             struct RoamingObjectListener *listener = &owner->listener;
-            listener->flags |= event;
+            listener->flags |= 1;
         }
         RoamingObjectB_SetState(owner, 2);
     }
@@ -299,7 +244,6 @@ s32 RoamingObjectB_OnDamage(struct ContactCollider *source, u32 event, s32 amoun
 
 void RoamingObjectB_SteerWander(struct RoamingObject *owner)
 {
-    u32 index_2;
     if (owner->body.direction != owner->targetAngle) {
         if ((((owner->targetAngle - owner->body.direction) + 256) & 255) <= 127) {
             owner->body.direction += 4;
@@ -308,22 +252,8 @@ void RoamingObjectB_SteerWander(struct RoamingObject *owner)
         }
     }
     if (owner->turnTimer == 0) {
-        const u16 *table = gRandomTable;
-        u32 *counter = &gRandomIndex;
-        u32 index;
-        u16 sample;
-        index = *counter + 1;
-        index &= 1023;
-        sample = table[index];
-        sample &= 3;
-        sample <<= 6;
-        owner->targetAngle = sample;
-        index_2 = (index + 1) & 1023;
-        *counter = index_2;
-        sample = table[index_2];
-        sample &= 63;
-        sample += 120;
-        owner->turnTimer = sample;
+        owner->targetAngle = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) << 6;
+        owner->turnTimer = (ParticleRandom_ReadDirectSample(gRandomTable) & 63) + 120;
     } else {
         owner->turnTimer--;
     }
@@ -346,16 +276,10 @@ void RoamingObjectB_ApplyImpulse(struct RoamingObject *owner)
 {
     owner->animation = 2;
     if (owner->impulse) {
-        s32 x = owner->impulse;
-        const s16 *table = gUnk_086149C4;
-        x = VanargandProjectile_Scale(table[(owner->body.direction + 64) & 255] * x);
-
-        owner->body.motion.x += x;
-        {
-            s32 y = owner->impulse;
-            owner->body.motion.z +=
-                VanargandProjectile_Scale(y * gUnk_086149C4[owner->body.direction]);
-        }
+        owner->body.motion.x += VanargandProjectile_Scale(
+            owner->impulse * gUnk_086149C4[(owner->body.direction + 64) & 255]);
+        owner->body.motion.z +=
+            VanargandProjectile_Scale(owner->impulse * gUnk_086149C4[owner->body.direction]);
         owner->impulse = (owner->impulse * 3) >> 2;
     } else {
         owner->body.direction += 128;
@@ -371,12 +295,9 @@ void RoamingObjectB_ApplyImpulse(struct RoamingObject *owner)
 
 void RoamingObjectB_UpdateAnimation(struct RoamingObject *owner)
 {
-    s32 heading = (owner->body.direction + 32) & 255;
-    s32 sector = heading >> 6;
-    s32 angle = (sector + 1) & 3;
+    s32 angle = ((((owner->body.direction + 32) & 255) >> 6) + 1) & 3;
     s32 row;
     u32 mirror;
-    struct DisplaySequenceState *sequence;
     if (angle > 1) {
         row = 3 - angle;
         mirror = 1;
@@ -384,9 +305,8 @@ void RoamingObjectB_UpdateAnimation(struct RoamingObject *owner)
         row = angle;
         mirror = 0;
     }
-    sequence = &owner->sequence;
-    Anim_SetSequence(sequence, owner->sequenceResource, owner->animation, (u8)row, mirror);
-    RoamingObject_StepPlayback(owner, sequence);
+    Anim_SetSequence(&owner->sequence, owner->sequenceResource, owner->animation, (u8)row, mirror);
+    RoamingObject_StepPlayback(owner, &owner->sequence);
 }
 
 void RoamingObjectB_UpdateAnimation(struct RoamingObject *);
@@ -410,12 +330,7 @@ s32 RoamingObjectB_Destroy(struct RoamingObject *owner)
 void RoamingObjectB_InitializePosition(struct RoamingObject *owner)
 {
     struct ContactPackedVector position;
-    u16 *point;
-    s32 x, z;
-    u32 cell;
-    struct ShadowTerrainCell *definition;
-    u32 type;
-    s32 height;
+    struct ContactPosition *at;
     if (Script_SeekToKeyword(0x70)) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
@@ -425,50 +340,23 @@ void RoamingObjectB_InitializePosition(struct RoamingObject *owner)
         position.y = 0;
         position.z = 0;
     }
-    point = (u16 *)&position;
-    x = (s16)point[0] >> 8;
-    z = (s16)point[2] >> 8;
-    if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    definition = (void *)TerrainModifiers_FindCellOverride(cell, 1);
-    if (definition)
-        definition = &((struct ShadowTerrainOverride *)definition)->cell;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        definition = &((struct ShadowTerrainGrid *)map->cells)->cells[cell];
-    }
-    type = definition->height >> 4;
-    height = (definition->height & 15) << 8;
-    switch (type) {
-        case 1:
-            height -= (u8)point[2];
-            break;
-        case 2:
-            height -= (u8)point[0];
-            break;
-    }
-    ((u16 *)&position)[1] = height;
+    at = (struct ContactPosition *)&position;
+    position.y = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(at), at);
     SceneBody_Init(&owner->body, owner->id, &position, 0, 7, owner);
 }
 
 void RoamingObjectB_InitHomeBounds(struct RoamingObject *owner)
 {
-    struct RoamingObjectCellProbe *home = &owner->home;
-    CellObject_Init(home, &owner->body.position);
-    SceneBody_SetMovementProbe(&owner->body, home, 30, 30);
+    CellObject_Init(&owner->home, &owner->body.position);
+    SceneBody_SetMovementProbe(&owner->body, &owner->home, 30, 30);
 }
 
 void RoamingObjectB_InitGraphics(struct RoamingObject *owner)
 {
-    struct SceneAnimation *graphics = &owner->graphics;
-    struct ContactSwarmSprite *sprite;
-    AnimData_Load(graphics, 0x9247);
-    sprite = &owner->sprite;
-    Sprite_Init(sprite, graphics, 0);
-    SceneBody_SetSprite(&owner->body, sprite);
-    AnimData_SelectPaletteBank(graphics, 0x193);
+    AnimData_Load(&owner->graphics, 0x9247);
+    Sprite_Init(&owner->sprite, &owner->graphics, 0);
+    SceneBody_SetSprite(&owner->body, &owner->sprite);
+    AnimData_SelectPaletteBank(&owner->graphics, 0x193);
     owner->sprite.position = owner->body.position;
     owner->sequenceResource = ScriptProc_Start(0x922E, 0x1DF8);
     owner->animation = 7;
@@ -479,14 +367,14 @@ void RoamingObjectB_InitCollider(struct RoamingObject *owner)
 {
     struct RoamingObjectExtent size, offset;
     struct ContactCollider *collider = &owner->collider;
-    u32 category;
     size.xy.first = 64;
     size.xy.second = 100;
     size.z.first = 64;
-    *(u32 *)&offset.xy = 0x640000;
-    *(u32 *)&offset.z &= 0xFFFF0000;
-    Collider_Init(collider, 0, 0x2001, 0, category = 16, &size, &offset);
-    Collider_SetAttackProperties(collider, 10, 30, 0, 0, category);
+    offset.xy.first = 0;
+    offset.xy.second = 100;
+    offset.z.first = 0;
+    Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
+    Collider_SetAttackProperties(collider, 10, 30, 0, 0, 16);
     Collider_SetCallback(collider, 0, owner);
 }
 

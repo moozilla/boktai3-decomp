@@ -1,12 +1,14 @@
 #include "ui/widgets/selection_menu.h"
 #include "engine/video/render.h"
-#include "engine/video/display_sequence_inline.h"
+#include "engine/video/display_sequence_step.h"
 #include "script/script_utility.h"
 #include "engine/engine_pause_flags.h"
+#include "ui/menu_sounds.h"
+#include "gba/io_reg.h"
 
 void ActionRecord_CopyFromEntry(u8 *, void *);
 void Presentation_ApplyGraphicData(void *, void *);
-void Presentation_ApplyGraphicSettings(u8 *, u32);
+void Presentation_ApplyGraphicSettings(u8 *, const u8 *);
 u32 Presentation_SelectGraphicResource(u8 *);
 void MessageWindow_Clear(void);
 void ScrollingDialogue_ClearScript(void);
@@ -32,15 +34,15 @@ void ScrollingDialogue_RequestShow(void);
 
 u8 *Inventory_GetEquipmentEntry(u32);
 int Inventory_GetConsumableId(u32);
-void ScrollingDialogue_SetScript(u32);
-void MessageWindow_SetMessageTable(u32);
+void ScrollingDialogue_SetScript(const u8 *);
+void MessageWindow_SetMessageTable(const void *);
 void MessageWindow_ShowMessage(u32);
 void SelectionMenu_InitPanel(struct SelectionMenu *);
 void SelectionMenu_InitCursors(struct SelectionMenu *);
 void SelectionMenu_InitMarkers(struct SelectionMenu *);
 void SelectionMenu_InitIconGrid(struct SelectionMenu *);
 int SelectionMenu_NavigateGrid(struct SelectionMenu *);
-u32 Script_GetTextSourcePc(void);
+const u8 *Script_GetTextSourcePc(void);
 
 u8 *SelectionMenu_GetIconPalette(s32 i);
 void Presentation_SetActorIconFrame(struct SelectionMenu *p, struct AnimSprite *q, u8 *r);
@@ -48,9 +50,9 @@ void SelectionMenu_SetActorIcon(struct SelectionMenu *p, struct AnimSprite *q, u
 void Presentation_SetItemGraphic(struct SelectionMenu *p, struct AnimSprite *q, u32 item);
 void SelectionMenu_SetCallback(struct SelectionMenu *p, void (*v)(struct SelectionMenu *));
 u32 SelectionMenu_ConsumeCallbackFlag(struct SelectionMenu *p);
-void Presentation_UpdateActorGraphic(struct SelectionMenu *p, u32 fallback);
-void Presentation_ShowItemDescription(u8 *p, u32 q);
-void Presentation_UpdateItemGraphic(struct SelectionMenu *p, u32 fallback);
+void Presentation_UpdateActorGraphic(struct SelectionMenu *p, const u8 *fallback);
+void Presentation_ShowItemDescription(struct SelectionMenuItem *item, const u8 *messages);
+void Presentation_UpdateItemGraphic(struct SelectionMenu *p, const u8 *fallback);
 void SelectionMenu_CallConfirmScript(struct SelectionMenu *p);
 void SelectionMenu_PlaySelectionSound(void *p, int selection);
 int SelectionMenu_ConfigureLayers(int value, int mode);
@@ -130,56 +132,52 @@ void SelectionMenu_SetCallback(struct SelectionMenu *p, void (*v)(struct Selecti
 
 u32 SelectionMenu_ConsumeCallbackFlag(struct SelectionMenu *p)
 {
-    u32 r;
-    if (p->callbackPending == 0) {
-        r = 0;
-    } else {
+    if (p->callbackPending) {
         p->callbackPending = 0;
-        r = 1;
+        return 1;
     }
-    return r;
+    return 0;
 }
 
-void Presentation_UpdateActorGraphic(struct SelectionMenu *p, u32 fallback)
+void Presentation_UpdateActorGraphic(struct SelectionMenu *p, const u8 *fallback)
 {
     u8 *actor = Inventory_GetEquipmentEntry(p->selectedSlot);
     u8 data[32];
+    u32 resource;
     if (*actor != 255) {
         ActionRecord_CopyFromEntry(actor, data);
         MessageWindow_SetMessageTable(p->actorMessages);
         Presentation_ApplyGraphicData(data, p->graphicData);
         Presentation_ApplyGraphicSettings(actor, p->actorMessages);
-        {
-            u32 resource = Presentation_SelectGraphicResource(actor);
-            (&p->highlight)->flags &= ~1;
-            Anim_LoadKeyframe(&p->highlight, &p->iconResource, (u16)resource, 0);
-        }
+        resource = Presentation_SelectGraphicResource(actor);
+        AnimSprite_Show(&p->highlight);
+        Anim_LoadKeyframe(&p->highlight, &p->iconResource, (u16)resource, 0);
     } else {
         MessageWindow_Clear();
         if (!fallback)
             ScrollingDialogue_ClearScript();
         else
             ScrollingDialogue_SetScript(fallback);
-        (&p->highlight)->flags |= 1;
+        AnimSprite_Hide(&p->highlight);
     }
 }
 
-void Presentation_ShowItemDescription(u8 *p, u32 q)
+void Presentation_ShowItemDescription(struct SelectionMenuItem *item, const u8 *messages)
 {
-    u32 s = Script_ParseStringRef((void *)q) + 0x30;
-    MessageWindow_SetMessageTable(q);
-    MessageWindow_ShowMessage(*p);
+    s32 descriptions = Script_ParseStringRef(messages) + 0x30;
+    MessageWindow_SetMessageTable(messages);
+    MessageWindow_ShowMessage(item->graphic);
     ScrollingDialogue_SetNumberArgument(0, 0);
     ScrollingDialogue_SetNumberArgument(1, 999);
-    ScrollingDialogue_SetScript((u32)Text_LookupString(s + *p));
+    ScrollingDialogue_SetScript(Text_LookupString(descriptions + item->graphic));
 }
 
-void Presentation_UpdateItemGraphic(struct SelectionMenu *p, u32 fallback)
+void Presentation_UpdateItemGraphic(struct SelectionMenu *p, const u8 *fallback)
 {
     int index = Inventory_GetConsumableId(p->selectedSlot);
     if (index >= 0) {
         Presentation_ShowItemDescription(&gUnk_08E60F80[index], p->itemMessages);
-        (&p->highlight)->flags &= ~1;
+        AnimSprite_Show(&p->highlight);
         Anim_LoadKeyframe(&p->highlight, &p->iconResource, 0x18a, 0);
     } else {
         MessageWindow_Clear();
@@ -187,7 +185,7 @@ void Presentation_UpdateItemGraphic(struct SelectionMenu *p, u32 fallback)
             ScrollingDialogue_ClearScript();
         else
             ScrollingDialogue_SetScript(fallback);
-        (&p->highlight)->flags |= 1;
+        AnimSprite_Hide(&p->highlight);
     }
 }
 
@@ -223,6 +221,7 @@ int SelectionMenu_ConfigureLayers(int value, int mode)
 {
     u8 *resource = ScriptProc_Start(0xc091, 0xa597);
     int result;
+    u8 *palette;
     if (mode) {
         Bg_SetupLayers(3, 0, resource, 0, 0, 1, &value);
         BgGfx_LoadTilemapSimple(1, 0, 0, 0, 0);
@@ -232,10 +231,8 @@ int SelectionMenu_ConfigureLayers(int value, int mode)
         BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
         result = 0;
     }
-    {
-        u8 *palette = ScriptProc_Start(0x92b3, 0x81b);
-        CpuSet(palette + 0x1b4, gBgPaletteBank13, 0x30);
-    }
+    palette = ScriptProc_Start(0x92b3, 0x81b);
+    CpuSet(palette + 0x1b4, gBgPaletteBank13, 0x30);
     return result;
 }
 
@@ -253,43 +250,6 @@ void SelectionMenu_HandleHorizontalInput(struct SelectionMenu *p)
     }
 }
 
-// Show the sequence's current frame and flips on the panel, then advance it.
-static inline void SelectionMenu_StepPanel(struct SceneInputPanelDrawable *s,
-                                           struct DisplaySequenceState *st)
-{
-    const u16 *entry = st->commands + st->index;
-    s->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = st->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            s->flags |= 4;
-        else
-            s->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = st->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            s->flags |= 8;
-        else
-            s->flags &= ~8;
-    }
-    if (++st->elapsed >= st->duration) {
-        DisplaySequence_SelectNext(st);
-        entry = st->commands + st->index;
-        DisplaySequence_UpdateWeight(st, entry);
-        if (!st->duration)
-            st->duration = 1;
-    }
-}
-
 void SelectionMenu_InitPanel(struct SelectionMenu *m)
 {
     struct DisplaySequenceState a;
@@ -299,11 +259,11 @@ void SelectionMenu_InitPanel(struct SelectionMenu *m)
     AnimSprite_InitLinked(&m->panels[0], &m->panelResource, 0xB4, 0x10, 0, 0, 0x3C, &position);
     AnimSprite_InitLinked(&m->panels[1], &m->panelResource, 0xB5, 0x10, 0, 0, 0x3C, &position);
     res = ScriptProc_Start(0x922E, 0x4BBF);
-    AnimData_Load(m->panel.graphics, 0x593A);
-    AnimData_SelectPaletteBank(m->panel.graphics, 0x1F7);
-    Sprite_Init(&m->panel, m->panel.graphics, 0x30);
+    AnimData_Load(m->panelGraphics, 0x593A);
+    AnimData_SelectPaletteBank(m->panelGraphics, 0x1F7);
+    Sprite_Init(&m->panel, m->panelGraphics, 0x30);
     Anim_RestartSequence(&a, res, 6, 0, 0);
-    SelectionMenu_StepPanel(&m->panel, &a);
+    DisplaySequence_StepSprite(&m->panel, &a);
     m->panel.priority = 0;
     m->panel.position.x = 8;
     m->panel.position.y = 0x50;
@@ -362,9 +322,8 @@ void SelectionMenu_PositionInventoryMarkers(struct SelectionMenu *p)
     int i, index;
     for (i = 0; i < 8; i++) {
         struct AnimSprite *g = &p->markers[i];
-        /* Byte-index the owner first to preserve the original address-add order. */
         if (i <= 7)
-            index = ((struct GameState *)((u8 *)gGameState + i * 2))->inventory[0];
+            index = *(i + gGameState->inventory);
         else
             index = -1;
         if (index >= 0) {
@@ -381,9 +340,8 @@ void SelectionMenu_PositionEquipmentMarkers(struct SelectionMenu *p)
     int i, index;
     for (i = 0; i < 8; i++) {
         struct AnimSprite *g = &p->markers[i];
-        /* Same address-order adaptation as the inventory marker loop. */
         if (i <= 3)
-            index = ((struct GameState *)((u8 *)gGameState + i * 2))->party[0];
+            index = *(i + gGameState->party);
         else
             index = -1;
         if (index >= 0) {
@@ -406,13 +364,9 @@ void SelectionMenu_HideMarkers(struct SelectionMenu *p)
 
 void SelectionMenu_StepCursors(struct SelectionMenu *p)
 {
-    struct AnimSprite *e = &p->cursors[0];
-    s32 i = 2;
-    do {
-        Anim_Step(e, &p->panelResource);
-        e++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 3; i++)
+        Anim_Step(&p->cursors[i], &p->panelResource);
 }
 
 void SelectionMenu_RemovePanel(struct SelectionMenu *p)
@@ -424,24 +378,16 @@ void SelectionMenu_RemovePanel(struct SelectionMenu *p)
 
 void SelectionMenu_RemoveCursors(struct SelectionMenu *p)
 {
-    struct AnimSprite *e = &p->cursors[0];
-    s32 i = 2;
-    do {
-        Anim_Remove(e);
-        e++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 3; i++)
+        Anim_Remove(&p->cursors[i]);
 }
 
 void SelectionMenu_RemoveMarkerAnim(struct SelectionMenu *p)
 {
-    struct AnimSprite *e = p->markers;
-    s32 i = 7;
-    do {
-        Anim_Remove(e);
-        e++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 8; i++)
+        Anim_Remove(&p->markers[i]);
 }
 
 void SelectionMenu_RemoveHighlight(struct SelectionMenu *p)
@@ -513,13 +459,9 @@ void SelectionMenu_PopulateItems(struct SelectionMenu *p)
 
 void SelectionMenu_RemoveIconGrid(struct SelectionMenu *p)
 {
-    struct AnimSprite *e = p->icons;
-    s32 i = 0x12;
-    do {
-        Anim_Remove(e);
-        e++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 19; i++)
+        Anim_Remove(&p->icons[i]);
     Anim_Remove(&p->heading);
 }
 
@@ -538,7 +480,7 @@ void SelectionMenu_Back(struct SelectionMenu *p)
         Sound_PlaySong(0xde);
         Anim_LoadKeyframe(g, &p->panelResource, 0x4d, 0);
         p->choiceCount--;
-        (&p->icons[16 + p->choiceCount])->flags |= 1;
+        AnimSprite_Hide(&p->icons[16 + p->choiceCount]);
         if (!p->choiceCount)
             g->position.x = 16;
         else
@@ -663,8 +605,7 @@ void SelectionMenu_RefreshActorPage(struct SelectionMenu *p)
     SelectionMenu_ActorAvailability(p);
     SelectionMenu_PositionInventoryMarkers(p);
     SelectionMenu_PopulateActors(p);
-    Presentation_UpdateActorGraphic(
-        p, (u32)Text_LookupString(Script_ParseStringRef((void *)p->promptMessages)));
+    Presentation_UpdateActorGraphic(p, Text_LookupString(Script_ParseStringRef(p->promptMessages)));
 }
 
 void SelectionMenu_RefreshItemPage(struct SelectionMenu *p)
@@ -672,8 +613,7 @@ void SelectionMenu_RefreshItemPage(struct SelectionMenu *p)
     SelectionMenu_ItemAvailability(p);
     SelectionMenu_PositionEquipmentMarkers(p);
     SelectionMenu_PopulateItems(p);
-    Presentation_UpdateItemGraphic(
-        p, (u32)Text_LookupString(Script_ParseStringRef((void *)p->promptMessages)));
+    Presentation_UpdateItemGraphic(p, Text_LookupString(Script_ParseStringRef(p->promptMessages)));
 }
 
 int SelectionMenu_NavigateGrid(struct SelectionMenu *p)
@@ -682,6 +622,7 @@ int SelectionMenu_NavigateGrid(struct SelectionMenu *p)
     int direction = 0;
     int pressedUp = gPadState[1] & 0x40;
     u16 *held = gPadState;
+    u32 keys;
     if (pressedUp)
         direction = 1;
     else if (gPadState[1] & 0x80)
@@ -696,17 +637,14 @@ int SelectionMenu_NavigateGrid(struct SelectionMenu *p)
                 direction = 1;
             else if (*held & 0x80)
                 direction = 2;
-            /* Read held input again for horizontal navigation. */
-            {
-                u32 keys = *held;
-                if (keys & 0x20)
-                    direction |= 4;
-                else {
-                    int left = 0x10;
-                    left &= keys;
-                    if (left)
-                        direction |= 8;
-                }
+            keys = *held;
+            if (keys & 0x20)
+                direction |= 4;
+            else {
+                int left = 0x10;
+                left &= keys;
+                if (left)
+                    direction |= 8;
             }
         } else if (gPadState[0] & 0xf0)
             p->repeatTicks++;
@@ -718,9 +656,8 @@ int SelectionMenu_NavigateGrid(struct SelectionMenu *p)
             index -= 4;
         p->repeatTicks = 0;
     } else if (direction & 2) {
-        int row = index >> 2;
-        if (row == 3)
-            index &= row;
+        if ((index >> 2) == 3)
+            index &= 3;
         else
             index += 4;
         p->repeatTicks = 0;
@@ -748,11 +685,11 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
         case 0:
             if (SelectionMenu_ConsumeCallbackFlag(p))
                 SelectionMenu_RefreshActorPage(p);
-            if (gPadState[0] & 4) {
-                if (gPadState[1] & 1) {
+            if (gPadState[0] & SELECT_BUTTON) {
+                if (gPadState[1] & A_BUTTON) {
                     if (++p->statisticsPage > 2)
                         p->statisticsPage = 0;
-                    Sound_PlaySong(0xdc);
+                    Sound_PlaySong(SE_MENU_CURSOR);
                 }
             } else {
                 index = SelectionMenu_NavigateGrid(p);
@@ -760,17 +697,17 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
                     p->cursors[0].position.x = (index & 3) * 24 + 144;
                     p->cursors[0].position.y = (index >> 2) * 24 + 32;
                     p->selectedSlot = index;
-                    Sound_PlaySong(0xdc);
+                    Sound_PlaySong(SE_MENU_CURSOR);
                     Presentation_UpdateActorGraphic(p, 0);
                 }
-                if (gPadState[1] & 1) {
+                if (gPadState[1] & A_BUTTON) {
                     if (*Inventory_GetEquipmentEntry(p->selectedSlot) != 255 &&
                         ((1 << p->selectedSlot) & p->availableSlots))
                         SelectionMenu_StartAnimateChoice(p);
                     else
-                        Sound_PlaySong(0x192);
+                        Sound_PlaySong(SE_MENU_DENIED);
                     return;
-                } else if (gPadState[1] & 2) {
+                } else if (gPadState[1] & B_BUTTON) {
                     SelectionMenu_Back(p);
                     return;
                 }
@@ -780,11 +717,11 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
         case 1:
             if (SelectionMenu_ConsumeCallbackFlag(p))
                 SelectionMenu_RefreshItemPage(p);
-            if (gPadState[0] & 4) {
-                if (gPadState[1] & 1) {
+            if (gPadState[0] & SELECT_BUTTON) {
+                if (gPadState[1] & A_BUTTON) {
                     if (++p->statisticsPage > 2)
                         p->statisticsPage = 0;
-                    Sound_PlaySong(0xdc);
+                    Sound_PlaySong(SE_MENU_CURSOR);
                 }
             } else {
                 index = SelectionMenu_NavigateGrid(p);
@@ -792,28 +729,25 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
                     p->cursors[0].position.x = (index & 3) * 24 + 144;
                     p->cursors[0].position.y = (index >> 2) * 24 + 32;
                     p->selectedSlot = index;
-                    Sound_PlaySong(0xdc);
+                    Sound_PlaySong(SE_MENU_CURSOR);
                     Presentation_UpdateItemGraphic(p, 0);
                 }
 
-                if (gPadState[1] & 1) {
-                    if (Inventory_GetConsumableId(p->selectedSlot) >= 0) {
-                        int selected = p->selectedSlot;
-                        if ((1 << selected) & p->availableSlots)
-                            SelectionMenu_StartAnimateChoice(p);
-                        else
-                            Sound_PlaySong(0x192);
-                    } else
-                        Sound_PlaySong(0x192);
+                if (gPadState[1] & A_BUTTON) {
+                    if (Inventory_GetConsumableId(p->selectedSlot) >= 0 &&
+                        ((1 << p->selectedSlot) & p->availableSlots))
+                        SelectionMenu_StartAnimateChoice(p);
+                    else
+                        Sound_PlaySong(SE_MENU_DENIED);
                     return;
-                } else if (gPadState[1] & 2) {
+                } else if (gPadState[1] & B_BUTTON) {
                     SelectionMenu_Back(p);
                     return;
                 }
             }
             break;
     }
-    (p->frame)++;
+    p->frame++;
 }
 
 void SelectionMenu_AnimateChoice(struct SelectionMenu *p)
@@ -843,14 +777,12 @@ void SelectionMenu_AnimateChoice(struct SelectionMenu *p)
 void SelectionMenu_ReviewChoice(struct SelectionMenu *p)
 {
     struct AnimSprite *g;
+    struct SelectionMenuActor *actor;
     if (SelectionMenu_ConsumeCallbackFlag(p)) {
         g = &p->icons[18];
         Anim_LoadKeyframe(&p->cursors[0], &p->panelResource, 0x4d, 0);
         ScrollingDialogue_ClearScript();
-        {
-            u8 *result = p->result;
-            Presentation_SetActorIconFrame(p, g, result);
-        }
+        Presentation_SetActorIconFrame(p, g, p->result);
         g->flags &= ~1;
         g->position.x = 104;
         g->position.y = 40;
@@ -859,42 +791,40 @@ void SelectionMenu_ReviewChoice(struct SelectionMenu *p)
         p->cursors[2].flags &= ~1;
         MessageWindow_SetBounds(0, 16, 30, 2);
         MessageWindow_SetMessageTable(p->promptMessages);
-        {
-            struct SelectionMenuActor *actor = &gUnk_08E6092C[p->result[0]];
-            if (gGameState->level >= actor->level || Inventory_HasItem(0x29))
-                MessageWindow_ShowMessage(1);
-            else
-                MessageWindow_ShowMessage(2);
-        }
-        (&p->highlight)->flags |= 1;
+        actor = &gUnk_08E6092C[p->result[0]];
+        if (gGameState->level >= actor->level || Inventory_HasItem(0x29))
+            MessageWindow_ShowMessage(1);
+        else
+            MessageWindow_ShowMessage(2);
+        AnimSprite_Hide(&p->highlight);
         ScrollingDialogue_ClearScript();
     }
-    if (gPadState[0] & 4) {
-        if (gPadState[1] & 1) {
+    if (gPadState[0] & SELECT_BUTTON) {
+        if (gPadState[1] & A_BUTTON) {
             if (++p->statisticsPage > 2)
                 p->statisticsPage = 0;
-            Sound_PlaySong(0xdc);
+            Sound_PlaySong(SE_MENU_CURSOR);
         }
     } else {
         SelectionMenu_HandleHorizontalInput(p);
-        if (gPadState[1] & 1) {
+        if (gPadState[1] & A_BUTTON) {
             if (!p->horizontalChoice) {
-                Sound_PlaySong(0xdd);
+                Sound_PlaySong(SE_MENU_CONFIRM);
                 SelectionMenu_SetCallback(p, SelectionMenu_Confirm);
                 return;
             }
-            (&p->icons[18])->flags |= 1;
+            AnimSprite_Hide(&p->icons[18]);
             p->cursors[2].flags |= 1;
             SelectionMenu_Back(p);
             return;
-        } else if (gPadState[1] & 2) {
-            (&p->icons[18])->flags |= 1;
+        } else if (gPadState[1] & B_BUTTON) {
+            AnimSprite_Hide(&p->icons[18]);
             p->cursors[2].flags |= 1;
             SelectionMenu_Back(p);
             return;
         }
     }
-    (p->frame)++;
+    p->frame++;
 }
 
 void SelectionMenu_Close(struct SelectionMenu *p)

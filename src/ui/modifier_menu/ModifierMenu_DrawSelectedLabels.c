@@ -11,76 +11,46 @@ void ModifierMenu_DrawSelectedLabels(struct ModifierMenu *menu)
     s32 y;
     switch (menu->mode) {
         case 0:
-            if (menu->state != 2) {
-                break;
+            if (menu->state == 2) {
+                window = &menu->detailWindow;
+                TextWindow_SetBounds(*window, 1, 6, 28, 6);
+                TextWindow_SetScript(*window, menu->textSources[0]);
+                TextWindow_Refresh(*window, 7);
+                TextWindow_StartPlayback(*window);
             }
-            window = &menu->detailWindow;
-            TextWindow_SetBounds(*window, 1, 6, 28, 6);
-            TextWindow_SetScript(*window, menu->textSources[0]);
-            TextWindow_Refresh(*window, 7);
-            TextWindow_StartPlayback(*window);
             break;
         case 1:
             count = 0;
-            id = 0;
-            window = menu->listWindows;
-            y = 4;
-        selectedLoop:
-            if (!Modifier_TestSelection(current, id)) {
-                goto nextId;
-            }
-
-            TextWindow_SetBounds(*window, 13, y, 16, 2);
-            TextWindow_SetScript(*window, menu->textSources[5]);
-            TextWindow_Refresh(*window, id);
-            TextWindow_StartPlayback(*window++);
-            y += 2;
-            count++;
-            {
-                struct ModifierSelection *base = current;
-                s32 selectedCount;
-                selectedCount = base->count;
-                if (count >= selectedCount) {
-                    goto collected;
+            for (id = 0, window = menu->listWindows, y = 4; id < 32; id++) {
+                if (Modifier_TestSelection(current, id)) {
+                    TextWindow_SetBounds(*window, 13, y, 16, 2);
+                    TextWindow_SetScript(*window, menu->textSources[5]);
+                    TextWindow_Refresh(*window, id);
+                    TextWindow_StartPlayback(*window++);
+                    y += 2;
+                    if (++count >= current->count)
+                        break;
                 }
             }
-        nextId:
-            id++;
-
-            if (id <= 31) {
-                goto selectedLoop;
-            }
-        collected:
-            id = count;
-            {
-                s32 capacity;
-                {
-                    struct ModifierSelection *base = current;
-                    capacity = base->capacity;
-                }
-                while (id < capacity) {
-                    window = &menu->listWindows[id];
-                    TextWindow_SetBounds(*window, 13, id * 2 + 4, 16, 2);
-                    TextWindow_SetScript(*window, menu->textSources[0]);
-                    TextWindow_Refresh(*window, 5);
-                    TextWindow_StartPlayback(*window);
-                    id++;
-                    capacity = current->capacity;
-                }
+            for (id = count; id < current->capacity; id++) {
+                window = &menu->listWindows[id];
+                TextWindow_SetBounds(*window, 13, id * 2 + 4, 16, 2);
+                TextWindow_SetScript(*window, menu->textSources[0]);
+                TextWindow_Refresh(*window, 5);
+                TextWindow_StartPlayback(*window);
             }
             break;
         case 2:
-            id = 0;
-            do {
-                count = current->secondaryId;
-                if (count >= 0) {
+            for (id = 0; id < 1; id++) {
+                s32 item = current->secondaryId;
+                if (item >= 0) {
                     window = menu->listWindows;
                     TextWindow_SetBounds(*window, 13, 4, 16, 2);
                     TextWindow_SetScript(*window, menu->textSources[6]);
-                    TextWindow_Refresh(*window, count);
+                    TextWindow_Refresh(*window, item);
                     TextWindow_StartPlayback(*window);
                 }
-            } while (--id >= 0);
+            }
             break;
     }
 }

@@ -1,7 +1,7 @@
-#include "global.h"
+#include "bosses/vanargand/scene_departure_display.h"
 
-void sub_081EF12C(u8 *p)
+void sub_081EF12C(struct DepartureActor *actor)
 {
-    if (p[0xb1] != 0)
-        p[0xb1] = 0;
+    if (actor->entered)
+        actor->entered = 0;
 }

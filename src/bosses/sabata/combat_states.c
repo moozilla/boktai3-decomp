@@ -18,13 +18,12 @@ static inline s32 RandomValue(void)
 void Sabata_UpdateTimedAttackChoice(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
+    u32 phase;
     if (SabataState_TakeEntryTrigger(actor)) {
         stateData->animationState = 3;
         stateData->movementTarget = stateData->nearbyPosition;
-        {
-            u32 phase = 5;
-            actor->state = phase;
-        }
+        phase = 5;
+        actor->state = phase;
         stateData->animationPhase = 0;
     }
     if (actor->timer == 30) {
@@ -67,52 +66,48 @@ void Sabata_WaitBeforeRestart(struct SabataActorState *actor)
 
 void Sabata_UpdateTurningAttackChoice(struct SabataActorStateOwner *input)
 {
-    struct SabataActorStateOwner *owner = input;
     struct SabataActorStateOwner *actor;
     u8 *trigger;
     s32 result;
     actor = input;
-    if (GetPulseTrigger(owner, &trigger)) {
-        actor = (struct SabataActorStateOwner *)(trigger - ((u8 *)&owner->actor.triggered - (u8 *)owner));
+    if (GetPulseTrigger(input, &trigger)) {
+        actor = (struct SabataActorStateOwner *)(trigger - (&input->actor.triggered - (u8 *)input));
         actor->actor.triggered = 0;
-        owner->actor.pending = 0;
+        input->actor.pending = 0;
     }
     if (ActorMovement_CanReachTarget(&actor->actor))
-        Sabata_BeginCombatPhase(&owner->actor, 1);
-    else if (Sabata_GetAttackActivity(&owner->actor))
-        Sabata_BeginCombatPhase(&owner->actor, 2);
-    else if (owner->actor.timer > 60 && Sabata_FindNearbyAttackPosition(&actor->actor) == 1)
-        Sabata_BeginCombatPhase(&owner->actor, 3);
-    else if (owner->actor.timer > 210) {
-        Sabata_RequestRestart(&owner->actor);
+        Sabata_BeginCombatPhase(&input->actor, 1);
+    else if (Sabata_GetAttackActivity(&input->actor))
+        Sabata_BeginCombatPhase(&input->actor, 2);
+    else if (input->actor.timer > 60 && Sabata_FindNearbyAttackPosition(&actor->actor) == 1)
+        Sabata_BeginCombatPhase(&input->actor, 3);
+    else if (input->actor.timer > 210) {
+        Sabata_RequestRestart(&input->actor);
     }
     if (actor->actor.requestMode == 2)
-        result = ActorEffect_StepTurn(&owner->actor, owner->actor.timer, 30, 30, 1);
+        result = ActorEffect_StepTurn(&input->actor, input->actor.timer, 30, 30, 1);
     else
-        result = ActorEffect_StepTurn(&owner->actor, owner->actor.timer, 30, 30, 0);
+        result = ActorEffect_StepTurn(&input->actor, input->actor.timer, 30, 30, 0);
     if (result) {
         u32 phase = 6;
-        owner->actor.state = phase;
+        input->actor.state = phase;
     }
-    owner->actor.timer++;
+    input->actor.timer++;
 }
 
 void Sabata_FollowHazardPath(struct SabataActorState *actor)
 {
     struct SabataActorState *path = actor;
+    u32 state;
     if (SabataState_TakeEntryTrigger(actor)) {
         path->animationState = 3;
         path->animationIndex = (RandomValue() >> 8) & 3;
         path->animationDetail = Mod(RandomValue(), 5);
         Path_GetPointPositionById(&path->movementTarget, path->animationIndex,
                                   path->animationDetail);
-        {
-            u32 state = 4;
-            actor->state = state;
-        }
-        {
-            path->attackFlags |= 2;
-        }
+        state = 4;
+        actor->state = state;
+        path->attackFlags |= 2;
     }
     if (Sabata_GetAttackActivity(actor))
         Sabata_BeginCombatPhase(actor, 2);
@@ -144,13 +139,11 @@ void Sabata_FollowHazardPath(struct SabataActorState *actor)
 void Sabata_WaitForAttackActivity(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
-    s32 result;
     if (SabataState_TakeEntryTrigger(actor)) {
         u32 phase = 8;
         actor->state = phase;
     }
-    result = Sabata_GetAttackActivity(actor);
-    if (result) {
+    if (Sabata_GetAttackActivity(actor)) {
         Sabata_BeginCombatPhase(actor, 2);
         stateData->attackFlags |= 1;
     } else if (actor->timer > 600) {
@@ -191,13 +184,12 @@ void Sabata_WaitForPendingAttackEvent(struct SabataActorState *actor)
 void Sabata_UpdateAttackThreshold(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
+    u32 phase;
     if (SabataState_TakeEntryTrigger(actor)) {
         stateData->animationState = 3;
         ActorMovement_FindQuarterTurnPoint(stateData, &stateData->movementTarget);
-        {
-            u32 phase = 4;
-            actor->state = phase;
-        }
+        phase = 4;
+        actor->state = phase;
     } else if (actor->timer < 60 && actor->threshold > 0x10000) {
         if (actor->pending == 1) {
             stateData->animationState = 3;
@@ -247,8 +239,8 @@ void Sabata_WaitForVariantTrigger(struct SabataActorState *actor)
         actor->phase = flags;
         actor->variant = variant;
         actor->timer = flags;
-        actor->triggered = mask;
-        actor->state = mask;
+        actor->triggered = 1;
+        actor->state = 1;
     } else
         actor->timer++;
 }

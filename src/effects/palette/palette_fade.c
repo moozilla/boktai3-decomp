@@ -21,21 +21,17 @@ void ScanlineScroll_AdvancePhases(struct PaletteFade *fade)
 {
     s32 i;
     s32 speed;
-    u16 topPhase;
-    u16 bottomPhase;
     if (IsPlayerScrollBlocked())
         return;
     for (i = 0; i < fade->scanline.wave.split; i++) {
         speed = fade->scanline.wave.speedTop;
-        topPhase = (fade->phases[i] + speed) & 0xFFF;
-        fade->phases[i] = topPhase;
+        fade->phases[i] = (fade->phases[i] + speed) & 0xFFF;
         fade->offsets[i] = fade->phases[i] >> 7;
     }
 
     for (; i < 160; i++) {
         speed = fade->scanline.wave.speedBottom;
-        bottomPhase = (fade->phases[i] + speed) & 0xFFF;
-        fade->phases[i] = bottomPhase;
+        fade->phases[i] = (fade->phases[i] + speed) & 0xFFF;
         fade->offsets[i] = fade->phases[i] >> 7;
     }
 }
@@ -304,8 +300,8 @@ void PaletteFade_SetScrollPosition(s32 horizontal, s32 vertical)
 
 void PaletteFade_SetWaveParameter(s32 index, u32 value)
 {
-    if (((struct PaletteFade *)gPaletteFade))
-        ((struct PaletteFade *)gPaletteFade)->scanline.waveParameters[index] = value;
+    if (gPaletteFade)
+        gPaletteFade->scanline.waveParameters[index] = value;
 }
 
 /* Registry routine 734C: fades palette slot -t (default 3) of the palette
@@ -365,11 +361,11 @@ void PaletteFade_StartFromScript(void)
 
 void PaletteFade_StartScrollFromScript(void)
 {
-    struct PaletteFade *g = gPaletteFade;
-    if (g != 0) {
-        struct PaletteFade *fade = g;
-        fade->remaining = Script_GetKeywordValue(0x66, 0);
-        fade->destination = Script_GetKeywordValue(0x70, 0) << 7;
+    if (gPaletteFade) {
+        struct PaletteFade *fade = gPaletteFade;
+
+        fade->remaining = Script_GetKeywordValue('f', 0);
+        fade->destination = Script_GetKeywordValue('p', 0) << 7;
         if (fade->remaining == 0)
             fade->speed = fade->destination;
         else

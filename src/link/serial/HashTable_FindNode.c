@@ -1,30 +1,15 @@
 #include "global.h"
-struct Nd {
-    u32 key;
-    u32 p;
-    struct Nd *next;
-};
-struct T {
-    u32 p0;
-    struct Nd **buckets;
-    u32 size;
-};
-u32 sub_08249240(struct T *, u32, u32);
-struct Nd *HashTable_FindNode(struct T *t, u32 key)
+#include "link/serial/hash_table.h"
+
+struct HashNode *HashTable_FindNode(struct HashTable *table, u32 key)
 {
-    struct Nd **b = t->buckets;
-    struct Nd *n;
-    u32 sz;
-    if (b == 0 || (sz = t->size) == 0)
-        return 0;
-    n = b[sub_08249240(t, key, sz)];
-    for (; n != 0; n = n->next) {
-        u32 k = n->key;
-        u32 m = 0;
-        if (k == key)
-            m = 1;
-        if (m)
-            return n;
+    struct HashNode **buckets = table->buckets;
+    struct HashNode *node;
+    if (buckets == NULL || table->hash == NULL)
+        return NULL;
+    for (node = buckets[table->hash(table, key)]; node != NULL; node = node->next) {
+        if (HashNode_HasKey(node, key))
+            return node;
     }
-    return 0;
+    return NULL;
 }

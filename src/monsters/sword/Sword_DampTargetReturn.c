@@ -1,53 +1,39 @@
 #include "global.h"
-#include "monsters/sword/sword_return_component_layout.h"
+#include "monsters/sword/sword_task.h"
+#include "scene/actor/scene_actor_init_actor.h"
 
-struct SwordReturnCounter {
-    u8 pad[0x126];
-    u16 ticks;
-};
 s32 Mod(s32, s32);
-void TargetMotion_AdvanceFollowSegment(struct SwordReturnComponent *);
-void Sword_DampTargetReturn(struct SwordReturnComponent *p)
+void TargetMotion_AdvanceFollowSegment(struct SwordComponent *);
+void Sword_DampTargetReturn(struct SwordComponent *p)
 {
-    s32 value, half;
-    p->rotation += 20;
-    p->x += p->velocityX;
-    p->z += p->velocityZ;
-    if (Mod(++((struct SwordReturnCounter *)p)->ticks, 5) == 0) {
+    p->sprite.attribute += 20;
+    p->sprite.position.x += p->velocityX;
+    p->sprite.position.z += p->velocityZ;
+    if (Mod(++p->field126, 5) == 0) {
         if (p->velocityX == 0 && p->velocityZ == 0) {
-            p->attackRadius = 16;
-            p->bodyRadius = 16;
+            p->body.contactFlags = 16;
+            p->attack.contactFlags = 16;
             p->timer = 0;
-            p->a = p->target[0] - p->fx - p->startX;
-            p->b = p->target[1] - p->fy - p->startY;
-            p->c = p->target[2] - p->fz - p->startZ;
-            p->endX = p->startX + p->a;
-            p->endY = p->startY + p->b;
-            p->endZ = p->startZ + p->c;
-            p->startX = p->x;
-            p->startY = p->y;
-            p->startZ = p->z;
-            p->dx = p->endX - p->startX;
-            p->dy = p->endY - p->startY;
-            p->dz = p->endZ - p->startZ;
-            p->a = p->target[0];
-            p->b = p->target[1];
-            p->c = p->target[2];
-            p->direction = -p->direction;
-            p->byte1DD = -15;
-            p->callback17C = TargetMotion_AdvanceFollowSegment;
+            p->targetSnapshot.x = p->target->x - p->homeOffset.x - p->origin.x;
+            p->targetSnapshot.y = p->target->y - p->homeOffset.y - p->origin.y;
+            p->targetSnapshot.z = p->target->z - p->homeOffset.z - p->origin.z;
+            p->destination.x = p->origin.x + p->targetSnapshot.x;
+            p->destination.y = p->origin.y + p->targetSnapshot.y;
+            p->destination.z = p->origin.z + p->targetSnapshot.z;
+            p->origin.x = p->sprite.position.x;
+            p->origin.y = p->sprite.position.y;
+            p->origin.z = p->sprite.position.z;
+            p->delta.x = p->destination.x - p->origin.x;
+            p->delta.y = p->destination.y - p->origin.y;
+            p->delta.z = p->destination.z - p->origin.z;
+            p->targetSnapshot.x = p->target->x;
+            p->targetSnapshot.y = p->target->y;
+            p->targetSnapshot.z = p->target->z;
+            p->orbitDirection = -p->orbitDirection;
+            p->rotationStep = -15;
+            p->lungeUpdate = TargetMotion_AdvanceFollowSegment;
         }
-        value = p->velocityX;
-        if (value >= 0)
-            half = value >> 1;
-        else
-            half = -(-value >> 1);
-        p->velocityX = half;
-        value = p->velocityZ;
-        if (value >= 0)
-            half = value >> 1;
-        else
-            half = -(-value >> 1);
-        p->velocityZ = half;
+        p->velocityX = MonsterInit_Half(p->velocityX);
+        p->velocityZ = MonsterInit_Half(p->velocityZ);
     }
 }

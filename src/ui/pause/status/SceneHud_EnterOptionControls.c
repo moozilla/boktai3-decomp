@@ -17,7 +17,7 @@ void Hud_SetUpdateCallback(void *, void (*)(void));
 void SceneHud_UpdateOptionControls(void);
 void SceneHud_EnterOptionControls(void)
 {
-    struct SceneHudState *p = (void *)gFieldHud;
+    struct SceneHudState *p = gFieldHud;
     if (p) {
         Hud_LoadConditionalPaletteRows(p);
         sub_08168850(p);
@@ -29,10 +29,11 @@ void SceneHud_EnterOptionControls(void)
         if (WirelessGame_IsItemToggleEnabled()) {
             struct SceneHudControlAnimation *box = &p->controlAnimation;
             box->flags &= ~1;
-            Anim_LoadKeyframe(box, p->controlAnimationResource, 0x1C, 1);
+            Anim_LoadKeyframe(box, &p->controlAnimationResource, 0x1C, 1);
         }
         p->actionOwner->currentStatB = p->actionOwner->maximumStatB;
-        Hud_DrawEnergyMeter(p, 0, 4, 2, p->actionOwner->currentStatB, p->actionOwner->maximumStatB, 1);
+        Hud_DrawEnergyMeter(p, 0, 4, 2, p->actionOwner->currentStatB, p->actionOwner->maximumStatB,
+                            1);
         Sound_PlaySong(0x10C);
         p->pulseFrame = 0;
         Hud_SetUpdateCallback(p, SceneHud_UpdateOptionControls);

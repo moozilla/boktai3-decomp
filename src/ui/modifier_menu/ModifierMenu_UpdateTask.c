@@ -25,8 +25,7 @@ static inline u8 actorInactive(void)
 }
 s32 ModifierMenu_UpdateTask(struct ModifierMenu *menu)
 {
-    u32 inactive = actorInactive();
-    if (inactive) {
+    if (actorInactive()) {
         Task_Kill(menu);
         return 0;
     }
@@ -38,33 +37,32 @@ s32 ModifierMenu_UpdateTask(struct ModifierMenu *menu)
             return 0;
         }
         ModifierMenu_UpdatePreviewAppearance(menu);
-        goto incrementFrame;
-    }
-    Callback_InvokeActor(menu, gUnk_086058EC[menu->state]);
-    if (menu->dirtyFlags) {
-        if (menu->dirtyFlags & 1)
-            ModifierMenu_StopListTextPlayback(menu);
-        if (menu->dirtyFlags & 2) {
-            ModifierMenu_ClearBackground(menu);
-            if (menu->dirtyFlags & 2)
-                ModifierMenu_DrawBackground(menu);
+    } else {
+        Callback_InvokeActor(menu, gUnk_086058EC[menu->state]);
+        if (menu->dirtyFlags) {
+            if (menu->dirtyFlags & 1)
+                ModifierMenu_StopListTextPlayback(menu);
+            if (menu->dirtyFlags & 2) {
+                ModifierMenu_ClearBackground(menu);
+                if (menu->dirtyFlags & 2)
+                    ModifierMenu_DrawBackground(menu);
+            }
+            if (menu->dirtyFlags & 4)
+                ModifierMenu_UpdateHeaderObjects(menu);
+            if (menu->dirtyFlags & 8)
+                ModifierMenu_DrawStateContents(menu);
+            if (menu->dirtyFlags & 1)
+                ModifierMenu_RefreshTextLabels(menu);
+            if (menu->dirtyFlags & 16)
+                ModifierMenu_UpdateDescription(menu);
+            if (menu->dirtyFlags & 32)
+                ModifierMenu_RefreshPreviewModel(menu);
         }
-        if (menu->dirtyFlags & 4)
-            ModifierMenu_UpdateHeaderObjects(menu);
-        if (menu->dirtyFlags & 8)
-            ModifierMenu_DrawStateContents(menu);
-        if (menu->dirtyFlags & 1)
-            ModifierMenu_RefreshTextLabels(menu);
-        if (menu->dirtyFlags & 16)
-            ModifierMenu_UpdateDescription(menu);
-        if (menu->dirtyFlags & 32)
-            ModifierMenu_RefreshPreviewModel(menu);
+        ModifierMenu_UpdateCapacityFlash(menu);
+        ModifierMenu_UpdatePreviewAppearance(menu);
+        ModifierMenu_DrawClockAndValue();
+        menu->dirtyFlags = 0;
     }
-    ModifierMenu_UpdateCapacityFlash(menu);
-    ModifierMenu_UpdatePreviewAppearance(menu);
-    ModifierMenu_DrawClockAndValue();
-    menu->dirtyFlags = 0;
-incrementFrame:
     menu->stateFrame++;
     return 0;
 }

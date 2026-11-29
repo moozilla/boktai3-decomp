@@ -1,38 +1,13 @@
+#include "scene/motion/scene_actor_terrain_reaction.h"
+#include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_record.h"
 #include "scene/actor/scene_actor_registry.h"
 #include "engine/runtime.h"
 #include "npc/manager/scene_actor_animation.h"
+#include "scene/actor/scene_actor_drawable_flags.h"
 struct SceneActorRegistryManager *SceneActorRegistry_GetManager(void);
 void SceneActorControl_OnIdle(u8 *);
 void SceneActorTerrain_DisableCollision(struct ChaseActor *);
-static inline u8 IsUnavailable(struct ChaseActor *input)
-{
-    struct ChaseActor *actor = input;
-    if (!actor)
-        goto zero;
-    {
-        u32 mask;
-        u32 *field;
-        u32 value;
-        mask = 0x40;
-        value = actor->base.motionFlags;
-        value &= mask;
-        if (value)
-            goto one;
-        mask = 0x20000;
-        field = &actor->base.statusFlags;
-        value = *field;
-        value &= mask;
-        if (value)
-            goto one;
-    }
-    if (actor->base.health > 0)
-        goto zero;
-one:
-    return 1;
-zero:
-    return 0;
-}
 void SceneActorRegistry_DefeatActorsFromScript(void)
 {
     struct SceneActorRegistryNode *node;
@@ -47,106 +22,70 @@ void SceneActorRegistry_DefeatActorsFromScript(void)
     if (actor) {
         u32 zero = 0;
         u32 one = 1;
-        const void *defaultControl = (const void *)SceneActorControl_OnIdle;
+        const void *defaultControl = SceneActorControl_OnIdle;
         do {
             u32 *flags;
-            s16 *health;
             u32 primary;
-            {
-                u32 mask = 2;
-                u32 *field;
-                u32 value;
-                field = &actor->base.behaviorFlags;
-                value = *field;
-                value &= mask;
-                flags = field;
-                primary = value;
-            }
-            if (!primary)
-                goto ordinary;
-            health = &actor->base.health;
-            if (*health <= 0)
-                goto ordinary;
-            {
-                if (category && category != actor->base.category)
-                    goto next;
-                *health = zero;
-                actor->base.attachmentTimer = zero;
-                actor->base.body.position.x = zero;
-                actor->base.body.position.y = 30000;
-                actor->base.body.position.z = zero;
-                {
-                    u32 mask = 1;
-                    if (!actor->base.drawableKind) {
-                        struct SceneActorRegistrySequenceDrawable *drawable = actor->base.drawable;
-                        u32 value = drawable->flags;
-                        value |= mask;
-                        drawable->flags = value;
-                    } else {
-                        struct AnimSprite *drawable =
-                            &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile;
-                        u32 value = drawable->flags;
-                        value |= mask;
-                        drawable->flags = value;
-                    }
-                }
+            u32 mask = 2;
+            u32 *field;
+            u32 value;
+            field = &actor->base.behaviorFlags;
+            value = *field;
+            value &= mask;
+            flags = field;
+            primary = value;
+            if (primary && actor->base.health > 0) {
+                if (!category || category == actor->base.category) {
+                    actor->base.health = zero;
+                    actor->base.attachmentTimer = zero;
+                    actor->base.body.position.x = zero;
+                    actor->base.body.position.y = 30000;
+                    actor->base.body.position.z = zero;
+                    ActorStatus_SetDrawableFlags(actor, 1);
 
-                {
-                    u32 code = 16;
-                    actor->base.field2B2 = one;
-                    actor->base.stepDone = zero;
-                    actor->base.controlKind = code;
-                    actor->base.target = defaultControl;
-                    actor->base.field2C8 = zero;
                     {
-                        u32 *flags114 = &actor->base.pendingControlFlags;
-                        u32 mask = ~1;
-                        u32 value = *flags114;
-                        value &= mask;
-                        *flags114 = value;
+                        u32 code = 16;
+                        actor->base.field2B2 = one;
+                        actor->base.stepDone = zero;
+                        actor->base.controlKind = code;
+                        actor->base.target = defaultControl;
+                        actor->base.field2C8 = zero;
+                        {
+                            u32 *flags114 = &actor->base.pendingControlFlags;
+                            u32 mask = ~1;
+                            u32 value = *flags114;
+                            value &= mask;
+                            *flags114 = value;
+                        }
+                        actor->base.pendingControl = zero;
+                        {
+                            u32 state = 3;
+                            u8 *field = &actor->base.state2A8;
+                            *field = state;
+                        }
+                        actor->base.phase2A9 = zero;
+                        actor->base.behavior2AA = zero;
+                        actor->base.counter2AC = zero;
+                        actor->base.field2B1 = one;
                     }
-                    actor->base.pendingControl = zero;
+                    SceneActorTerrain_DisableCollision(actor);
+                    SceneActorRecord_RecordDefeat(actor);
+                }
+            } else {
+                if (!SceneActor_ActionsBlocked(actor) &&
+                    (!category || category == actor->base.category)) {
+                    actor->base.health = zero;
+                    actor->base.attachmentTimer = zero;
                     {
-                        u32 state = 3;
-                        u8 *field = &actor->base.state2A8;
-                        *field = state;
+                        u32 mask = 0x1000;
+                        *flags |= mask;
                     }
-                    actor->base.phase2A9 = zero;
-                    actor->base.behavior2AA = zero;
-                    actor->base.counter2AC = zero;
-                    actor->base.field2B1 = one;
-                }
-                SceneActorTerrain_DisableCollision(actor);
-                SceneActorRecord_RecordDefeat(actor);
-            }
-            goto next;
-        ordinary: {
-            u32 unavailable = IsUnavailable(actor);
-            if (!unavailable && (!category || category == actor->base.category)) {
-                actor->base.health = zero;
-                actor->base.attachmentTimer = zero;
-                {
-                    u32 mask = 0x1000;
-                    u32 value;
-                    value = *flags;
-                    value |= mask;
-                    *flags = value;
-                }
-                {
-                    u32 specialCopy = special;
-                    if (specialCopy) {
-                        u32 *field;
-                        u32 value;
-                        specialCopy = 0x400000;
-                        field = &actor->base.statusFlags;
-                        value = *field;
-                        value |= specialCopy;
-                        *field = value;
+                    if (special) {
+                        u32 mask = 0x400000;
+                        actor->base.statusFlags |= mask;
                     }
                 }
             }
-        }
-        next:
             node = node->next;
             actor = node->actor;
         } while (actor);

@@ -6,6 +6,7 @@
 #include "scene/scene_value_equipment.h"
 #include "engine/math/scene_vec.h"
 #include "engine/video/sprite_oam.h"
+#include "scene/actor/scene_event_types.h"
 
 /* The result game and its tutorial share the same task and display objects.
  * Position and velocity use five fractional bits. Identities are tentative. */
@@ -25,7 +26,12 @@ struct ResultMenu {
     u8 markerAnimationState, unknown49, nextFeedbackSlot;
     u8 unknown4B[5];
     s32 level;
-    u8 unknown54[0x20];
+    s32 startLevel; /* 0x54: level when this round began */
+    u8 unknown58[8];
+    s32 unknown60, unknown64;
+    s32 gaugePosition; /* 0x68: clamped to 0..0x1600; purpose unclear */
+    s32 unknown6C;
+    u8 unknown70[4];
     void *messageTable, *owner;
     struct SceneValueEquipment transformationResult;
     s32 playerPosition, playerVelocity;
@@ -42,7 +48,11 @@ struct ResultMenu {
     u8 unknownBD[2], lastTimingGrade;
     u8 pressScore;
     u8 revealPose, unknownC2[2], finishState;
-    u8 unknownC5[0x13];
+    u8 transformationOutcome; /* 0xC5: which modifier message the result shows (guess) */
+    u8 gradeRaised, unknownC7;
+    s16 rankChange; /* 0xC8: new definition rank minus the old one (guess) */
+    u8 unknownCA[0xA];
+    s32 unknownD4;
     s32 preciseCount, closeCount, missedCount;
     u16 meterPalette[16];
     struct AnimSpriteResource primaryResource, secondaryResource;
@@ -56,7 +66,9 @@ struct ResultMenu {
     u8 unknown7A2[2];
     void *update;
     void (*gameUpdate)(struct ResultMenu *);
-    u8 unknown7AC[0x48];
+    u16 receiverId, receiverKind; /* 0x7AC: where ResultMenu_SendCommand sends */
+    struct SceneEventCommand command;
+    u8 unknown7BC[0x38];
 };
 
 struct ResultTutorialStep {

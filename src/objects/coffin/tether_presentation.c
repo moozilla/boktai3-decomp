@@ -1,4 +1,8 @@
 #include "objects/coffin/tether_presentation.h"
+#include "scene/motion/scene_actor_terrain.h"
+#include "engine/video/render.h"
+#include "gba/io_reg.h"
+#include "gba/macro.h"
 
 /* Tentative: caller derives quadrant from x/y, then selects a sprite animation. */
 
@@ -14,34 +18,32 @@ s32 DirectionMarker_GetAnimation(s32 base, s32 group)
 s32 DirectionMarker_Update(struct TetherRequestIndicator *indicator)
 {
     s32 quadrant;
-    s32 newIndex;
-    s16 *position = &indicator->projected.x;
+    s32 animationIndex;
+    struct ContactPosition *position = &indicator->projected;
 
-    if (position[0] > 0x77) {
-        if (position[1] > 0x4f) {
+    if (position->x > 0x77) {
+        if (position->y > 0x4f) {
             quadrant = 1;
         } else {
             quadrant = 0;
         }
     } else {
-        if (position[1] > 0x4f) {
+        if (position->y > 0x4f) {
             quadrant = 2;
         } else {
             quadrant = 3;
         }
     }
 
-    newIndex = DirectionMarker_GetAnimation(quadrant, indicator->request);
-    if (newIndex != indicator->animationIndex) {
-        indicator->animationIndex = newIndex;
+    animationIndex = DirectionMarker_GetAnimation(quadrant, indicator->request);
+    if (animationIndex != indicator->animationIndex) {
+        indicator->animationIndex = animationIndex;
         Anim_SetKeyframes(&indicator->animation, &indicator->resource,
                           (u16)indicator->animationIndex, 1, 0);
     }
     Anim_Step(&indicator->animation, &indicator->resource);
     return quadrant;
 }
-
-u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
 static inline s32 scale(s32 value)
 {
@@ -50,59 +52,37 @@ static inline s32 scale(s32 value)
     return -((-value) >> 12);
 }
 
-static inline u8 *cellProperties(s32 cell)
-{
-    u8 *properties = TerrainModifiers_FindCellOverride(cell, 1);
-    if (properties)
-        properties += 4;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        properties = map->cells + offset;
-    }
-    return properties;
-}
-
 static inline u16 cellFlags(s32 cell)
 {
-    return *(u16 *)(cellProperties(cell) + 2);
-}
-
-static inline s32 cellIndex(s32 x, s32 z)
-{
-    s32 index;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        index = 0;
-    else
-        index = gTerrainMap->rows[z] + x;
-    return index;
+    return ((u16 *)SceneActorTerrain_GetCell(cell))[1];
 }
 
 // confidence=low: true when the tether position, or a point 1 or 2 cells out in any of the four
-
 // directions, lies on a cell with flag 0x80 set.
 
-s32 TetherActor_IsNearRequestTerrain(void *p)
+s32 TetherActor_IsNearRequestTerrain(void *unused)
 {
-    struct ContactPosition *pos = TetherActor_GetPosition();
-    struct ContactPosition v;
-    s32 i, j;
-    if (cellFlags(cellIndex(pos->x >> 8, pos->z >> 8)) & 0x80)
+    struct ContactPosition *center = TetherActor_GetPosition();
+    struct ContactPosition probe;
+    s32 direction, distance;
+
+    if (cellFlags(SceneActorTerrain_GetCellIndex(center)) & 0x80)
         return 1;
-    for (i = 0; i < 4; i++) {
+    for (direction = 0; direction < 4; direction++) {
         s32 angle;
-        j = 1;
-        angle = i << 6;
-        for (; j <= 2; j++) {
-            s32 r = j << 8;
-            struct ContactPosition *pv = &v;
-            pv->x = scale(gUnk_086149C4[(angle + 64) & 255] * r);
-            pv->y = 0;
-            pv->z = scale(gUnk_086149C4[angle & 255] * r);
-            pv->x += pos->x;
-            pv->y += pos->y;
-            pv->z += pos->z;
-            if (cellFlags(cellIndex(pv->x >> 8, pv->z >> 8)) & 0x80)
+
+        distance = 1;
+        angle = direction << 6;
+        for (; distance <= 2; distance++) {
+            s32 radius = distance << 8;
+            struct ContactPosition *position = &probe;
+            position->x = scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+            position->y = 0;
+            position->z = scale(gUnk_086149C4[angle & 255] * radius);
+            position->x += center->x;
+            position->y += center->y;
+            position->z += center->z;
+            if (cellFlags(SceneActorTerrain_GetCellIndex(position)) & 0x80)
                 return 1;
         }
     }
@@ -135,25 +115,23 @@ static inline void projectPosition(struct ContactPosition *projected, struct Con
 void TetherActor_PositionRequestIndicator(struct TetherRequestIndicator *indicator)
 {
     struct ContactPosition *screen = &indicator->animation.position;
-    struct ContactPosition *world = TetherActor_GetPosition();
-    struct ContactPosition *projected = &indicator->projected;
-    projectPosition(projected, *(&world));
+    projectPosition(&indicator->projected, TetherActor_GetPosition());
     switch (DirectionMarker_Update(indicator)) {
         case 0:
-            screen->x = (u16)indicator->projected.x - 32;
-            screen->y = (u16)indicator->projected.y + 32;
+            screen->x = indicator->projected.x - 32;
+            screen->y = indicator->projected.y + 32;
             break;
         case 1:
-            screen->x = (u16)indicator->projected.x - 32;
-            screen->y = (u16)indicator->projected.y - 32;
+            screen->x = indicator->projected.x - 32;
+            screen->y = indicator->projected.y - 32;
             break;
         case 2:
-            screen->x = (u16)indicator->projected.x + 32;
-            screen->y = (u16)indicator->projected.y - 32;
+            screen->x = indicator->projected.x + 32;
+            screen->y = indicator->projected.y - 32;
             break;
         case 3:
-            screen->x = (u16)indicator->projected.x + 32;
-            screen->y = (u16)indicator->projected.y + 32;
+            screen->x = indicator->projected.x + 32;
+            screen->y = indicator->projected.y + 32;
             break;
     }
 
@@ -221,7 +199,7 @@ s32 TetherActor_InitRequestIndicator(struct TetherRequestIndicator *indicator)
 
 void *TetherActor_CreateRequestIndicator(void)
 {
-    void *indicator = Task_Create(9, 0xac);
+    struct TetherRequestIndicator *indicator = Task_Create(9, sizeof(*indicator));
     if (indicator != 0) {
         Task_SetCallbacks(indicator, TetherActor_UpdateRequestIndicator,
                           TetherActor_DestroyRequestIndicator);
@@ -233,9 +211,10 @@ void *TetherActor_CreateRequestIndicator(void)
     return indicator;
 }
 
-void ScenePaletteFade_SetState(struct ScenePaletteFade *fade, void (*v)(struct ScenePaletteFade *))
+void ScenePaletteFade_SetState(struct ScenePaletteFade *fade,
+                               void (*update)(struct ScenePaletteFade *))
 {
-    fade->update = v;
+    fade->update = update;
     fade->timer = 0;
 }
 
@@ -244,12 +223,10 @@ void Palette_InterpolateBanks(void *, void *, void *, int, int);
 void ScenePaletteFade_BlendPaletteBanks(u8 *destination, u8 *first, u8 *second, int frame,
                                         int shift, int banks)
 {
-    u16 (*outputBank)[16] = (u16 (*)[16])destination;
-    u16 (*firstBank)[16] = (u16 (*)[16])first;
-    u16 (*secondBank)[16] = (u16 (*)[16])second;
-    int bank;
+    s32 bank;
+
     for (bank = 0; bank < banks; bank++) {
-        Palette_InterpolateBanks(outputBank[bank], firstBank[bank], secondBank[bank],
+        Palette_InterpolateBanks(destination + bank * 32, first + bank * 32, second + bank * 32,
                                  frame, shift);
     }
 }
@@ -263,7 +240,6 @@ u8 *sub_08216E54(u16);
 void PaletteScreen_LoadResources(struct ScenePaletteFade *fade)
 {
     u8 *resource;
-    u8 *palette;
     s32 layers[2];
     resource = sub_08216E54(0x4ff);
     fade->background = resource;
@@ -272,9 +248,9 @@ void PaletteScreen_LoadResources(struct ScenePaletteFade *fade)
     Bg_SetupLayers(1, 0, resource, 0, 0, 2, layers);
     Bg_SetPriority(2, 2);
     Bg_SetPriority(3, 3);
-    palette = (u8 *)((struct ScreenPaletteResource *)ScriptProc_Start(0x92b3, 0x663d))->colors;
-    fade->firstPalette = palette;
-    CpuSet(palette, gBgPaletteBuffer, 0x4000080);
+    fade->firstPalette =
+        (u8 *)((struct ScreenPaletteResource *)ScriptProc_Start(0x92b3, 0x663d))->colors;
+    CpuCopy32(fade->firstPalette, gBgPaletteBuffer, 0x200);
     fade->secondPalette =
         (u8 *)((struct ScreenPaletteResource *)ScriptProc_Start(0x92b3, 0x673d))->colors;
 }
@@ -338,33 +314,30 @@ void ScenePaletteFade_Destroy(void *unused)
 
 s32 ScenePaletteFade_InitFromScript(struct ScenePaletteFade *fade, void *unused)
 {
-    s32 v;
-    {
-        u16 *g = &gDispCntShadow;
-        u32 m = 0xFFFFF0FF;
-        *g = *g & m;
-    }
+    s32 blendShift, delay;
+
+    Bg_DisableDisplay(DISPCNT_BG_ALL_ON);
     PaletteScreen_LoadResources(fade);
-    if (Script_SeekToKeyword(0x66))
-        v = Script_GetValue();
+    if (Script_SeekToKeyword('f'))
+        blendShift = Script_GetValue();
     else
-        v = 6;
-    fade->blendShift = v;
-    v = Script_SeekToKeyword(0x73);
-    if (v)
-        v = Script_GetValue();
-    fade->delay = v;
+        blendShift = 6;
+    fade->blendShift = blendShift;
+    delay = Script_SeekToKeyword('s');
+    if (delay)
+        delay = Script_GetValue();
+    fade->delay = delay;
     fade->frame = 0;
     ScenePaletteFade_BeginDelay(fade);
     return 0;
 }
 
-void *ScenePaletteFade_Create(void *a)
+void *ScenePaletteFade_Create(void *argument)
 {
-    void *fade = Task_Create(0xb, 0x38);
+    struct ScenePaletteFade *fade = Task_Create(0xb, sizeof(*fade));
     if (fade != 0) {
         Task_SetCallbacks(fade, ScenePaletteFade_Update, ScenePaletteFade_Destroy);
-        if (ScenePaletteFade_InitFromScript(fade, a) < 0) {
+        if (ScenePaletteFade_InitFromScript(fade, argument) < 0) {
             Task_Kill(fade);
             return 0;
         }

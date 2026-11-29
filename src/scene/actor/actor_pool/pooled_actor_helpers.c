@@ -54,10 +54,7 @@ void Actor_CapturePendingHit(struct PooledActor *actor, struct ContactCollider *
         actor->pendingDamage = other->cost;
         actor->damageSource = self->statRewardFlags;
         actor->attackFlags = self->reactionFlags;
-        {
-            u32 value = self->responseValue;
-            actor->reaction = value;
-        }
+        actor->reaction = self->responseValue;
     }
 }
 
@@ -70,11 +67,10 @@ void Actor_ClearPendingHit(struct PooledActor *actor)
 
 void Actor_InitHitSensor(struct PooledActor *actor, void *a, void *b, void *fn)
 {
-    struct ContactCollider *q = &actor->hitSensor;
-    Collider_Init(q, 0, 0x2001, 0, 16, a, b);
-    Collider_SetPosition(q, &actor->body.position, 0);
-    Collider_SetCallback(q, fn, actor);
-    Collider_SetAttackProperties(q, actor->attackProperty0, actor->attackProperty1,
+    Collider_Init(&actor->hitSensor, 0, 0x2001, 0, 16, a, b);
+    Collider_SetPosition(&actor->hitSensor, &actor->body.position, 0);
+    Collider_SetCallback(&actor->hitSensor, fn, actor);
+    Collider_SetAttackProperties(&actor->hitSensor, actor->attackProperty0, actor->attackProperty1,
                                  actor->attackProperty3, actor->attackProperty4,
                                  actor->attackProperty2);
     PooledActor_SetFlags(actor, 4);
@@ -82,12 +78,12 @@ void Actor_InitHitSensor(struct PooledActor *actor, void *a, void *b, void *fn)
 
 void Actor_InitBodyCollider(struct PooledActor *actor, void *a, void *b, void *fn)
 {
-    struct ContactCollider *q = &actor->bodyCollider;
-    Collider_Init(q, 0, 0x4001, 0, 16, a, b);
-    Collider_SetPosition(q, &actor->body.position, 0);
-    Collider_SetCallback(q, fn, actor);
-    Collider_SetBodyProperties(q, actor->bodyProperty, actor->bodyProperty1, actor->bodyProperty2);
-    Collider_Refresh(q);
+    Collider_Init(&actor->bodyCollider, 0, 0x4001, 0, 16, a, b);
+    Collider_SetPosition(&actor->bodyCollider, &actor->body.position, 0);
+    Collider_SetCallback(&actor->bodyCollider, fn, actor);
+    Collider_SetBodyProperties(&actor->bodyCollider, actor->bodyProperty, actor->bodyProperty1,
+                               actor->bodyProperty2);
+    Collider_Refresh(&actor->bodyCollider);
     PooledActor_SetFlags(actor, 8);
 }
 
@@ -105,25 +101,22 @@ int Actor_FindTargetInFacingArc(struct PooledActor *actor)
     if (!ActorPool_GetManager())
         return -1;
     for (i = 0; i < (s8)actor->targetCount; i++) {
-        struct SceneActorBody *t = Actor_GetPartyTarget(i);
-        if (t) {
-            struct ContactPosition *src = &actor->body.position;
-            struct ContactPosition *dst = &t->position;
-            int angle = Math_Atan2(dst->x - src->x, dst->z - src->z);
+        struct SceneActorBody *target = Actor_GetPartyTarget(i);
+        if (target) {
+            struct ContactPosition *from = &actor->body.position;
+            struct ContactPosition *to = &target->position;
+            s8 angle = Math_Atan2(to->x - from->x, to->z - from->z);
             int facing = actor->body.direction;
-            int signedAngle = (s8)angle;
-            u8 diff;
-            int magnitude;
-            diff = facing - signedAngle;
-            magnitude = (s8)diff;
+            u8 delta = facing - angle;
+            int magnitude = (s8)delta;
             if (magnitude < 0)
                 magnitude = -magnitude;
             if (magnitude <= actor->targetArc) {
-                int dx = dst->x - src->x;
-                int dz = dst->z - src->z;
+                int dx = to->x - from->x;
+                int dz = to->z - from->z;
                 u32 distance = dx * dx + dz * dz;
                 if (distance <= actor->targetRangeSquared) {
-                    actor->targetAngleDelta = diff;
+                    actor->targetAngleDelta = delta;
                     actor->targetDistanceSquared = distance;
                     return i;
                 }
@@ -135,28 +128,24 @@ int Actor_FindTargetInFacingArc(struct PooledActor *actor)
 
 void Actor_RefreshTarget(struct PooledActor *actor)
 {
-    struct SceneActorBody *t;
+    struct SceneActorBody *target;
     if (actor->targetIndex < 0)
         return;
-    t = Actor_GetPartyTarget(actor->targetIndex);
-    if (t) {
-        struct ContactPosition *src = &actor->body.position;
-        struct ContactPosition *dst = &t->position;
-        int angle = Math_Atan2(dst->x - src->x, dst->z - src->z);
+    target = Actor_GetPartyTarget(actor->targetIndex);
+    if (target) {
+        struct ContactPosition *from = &actor->body.position;
+        struct ContactPosition *to = &target->position;
+        s8 angle = Math_Atan2(to->x - from->x, to->z - from->z);
         int facing = actor->body.direction;
-        int signedAngle = (s8)angle;
-        u8 diff;
-        int dx, dz, magnitude;
-        u32 distance;
-        diff = facing - signedAngle;
-        dx = dst->x - src->x;
-        dz = dst->z - src->z;
-        distance = dx * dx + dz * dz;
-        magnitude = (s8)diff;
+        u8 delta = facing - angle;
+        int dx = to->x - from->x;
+        int dz = to->z - from->z;
+        u32 distance = dx * dx + dz * dz;
+        int magnitude = (s8)delta;
         if (magnitude < 0)
             magnitude = -magnitude;
         if (magnitude <= actor->targetArc && distance <= actor->targetRangeSquared) {
-            actor->targetAngleDelta = diff;
+            actor->targetAngleDelta = delta;
             actor->targetDistanceSquared = distance;
         } else
             actor->targetIndex = -1;
@@ -181,27 +170,21 @@ void Actor_UpdateSelectedTarget(struct PooledActor *actor)
 void Actor_StepFacingAngle(struct PooledActor *actor)
 {
     if (actor->targetIndex >= 0) {
-        s8 *deltaPtr = (s8 *)(&actor->targetAngleDelta);
-        int delta;
         int angle;
-        if ((*deltaPtr) > 3) {
+        if (actor->targetAngleDelta > 3)
             angle = actor->body.direction + 4;
-        } else if ((*deltaPtr) <= (-4)) {
+        else if (actor->targetAngleDelta <= -4)
             angle = actor->body.direction - 4;
-        } else {
-            angle = (*deltaPtr) + actor->body.direction;
-        }
+        else
+            angle = actor->targetAngleDelta + actor->body.direction;
         Actor_SetFacingAngle(actor, angle);
     }
 }
 
 void Actor_SetActionParameters(struct PooledActor *actor, u32 value, s32 count, u32 *src)
 {
+    s32 i;
     actor->action = value;
-    if (count > 0) {
-        u32 *dst = actor->actionParameters;
-        do {
-            *dst++ = *src++;
-        } while (--count != 0);
-    }
+    for (i = 0; i < count; i++)
+        actor->actionParameters[i] = src[i];
 }

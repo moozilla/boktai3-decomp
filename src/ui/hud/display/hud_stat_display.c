@@ -2,18 +2,18 @@
 
 void PauseMenu_LoadSpriteKeyframe(struct SceneHudState *, s32, s32);
 
-void Hud_SetUpdateCallback(struct SceneHudState *hud, u32 callback)
+void Hud_SetUpdateCallback(struct SceneHudState *hud, void (*callback)(struct SceneHudState *))
 {
-    hud->updateCallback = (void (*)(struct SceneHudState *))callback;
+    hud->updateCallback = callback;
     hud->pageFadeTimer = 0;
 }
 
-void Hud_SetInteractionCallback(struct SceneHudState *hud, u32 callback, u32 comparison)
+void Hud_SetInteractionCallback(struct SceneHudState *hud, void *callback, u32 comparison)
 {
-    hud->pageCallback = (void *)callback;
+    hud->pageCallback = callback;
     hud->actionTransferDelay = 0;
     hud->comparisonModifier = comparison;
-    if ((comparison << 24) != 0) {
+    if ((u8)comparison) {
         PauseMenu_LoadSpriteKeyframe(hud, 1, 0x43);
         PauseMenu_LoadSpriteKeyframe(hud, 2, 0x44);
     } else {
@@ -28,7 +28,7 @@ void Hud_SetupBackgroundLayer(s32 unused, void *map, s32 offset, s32 format, con
     Bg_SetupLayers(0, (s16)offset, map, 0, 0, 1, &initialScroll);
     Bg_SetLayerMap(0, map, format);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
-    CpuSet(palette, (void *)0x03005160, 0x04000018);
+    CpuCopy32(palette, (void *)0x03005160, 0x60);
 }
 
 u16 *Hud_GetTilemapCell(s32 layer, u32 x, u32 y)
@@ -65,10 +65,9 @@ void Hud_InitSelectionBounds(u32 level, u32 color)
 
 s32 Hud_GetMinimum(s32 first, s32 second)
 {
-    s32 minimum = second;
-    if (first <= minimum)
-        minimum = first;
-    return minimum;
+    if (first <= second)
+        return first;
+    return second;
 }
 
 void Hud_DrawStatRatio(void *unused, s32 style, s32 divisor, s32 count, s32 numerator,
@@ -139,9 +138,9 @@ void Hud_DrawEnergyRatio(struct SceneHudState *hud, u32 style, u32 x, u32 y)
 void Hud_DrawPlayerValue(struct SceneHudState *hud, s32 style, s32 x, s32 y)
 {
     if (hud->playerValueEnabled) {
-        if ((u16)((u16)gGameState->form - 1) <= 1) {
+        if (gGameState->form == 1 || gGameState->form == 2) {
             s32 current = Div(hud->actionOwner->statusValue, 4);
-            s32 maximum = Div(4000, 4);
+            s32 maximum = Div(PLAYER_VALUE_MAX, 4);
             Hud_DrawStatRatio(hud, style, 1000, 4, current, maximum, x, y);
         } else {
             Hud_DrawStatRatio(hud, style, 1000, 4, hud->actionOwner->statHundredths, 1000, x, y);

@@ -8,21 +8,22 @@ void SceneActorRegistry_DispatchMessages(struct SceneActorRegistryManager *p)
     s32 n = MessageQueue_GetMessagesById(p->resourceId, &p->messages);
     if (n > 0) {
         struct SceneActorRegistryMessage *q = p->messages;
-        n--;
-        do {
-            u8 *d = q->data;
-            switch (*(u16 *)d) {
+        while (n-- > 0) {
+            struct SceneActorDelivery *delivery = (struct SceneActorDelivery *)q->data;
+            switch (delivery->target) {
                 case 1:
-                    SceneActorRegistry_SendBroadcast(d[2], d + 4);
+                    SceneActorRegistry_SendBroadcast(delivery->category, delivery->payload.data);
                     break;
                 case 2:
-                    SceneActorRegistry_SendToCategory(d[2], d + 4);
+                    SceneActorRegistry_SendToCategory(delivery->category, delivery->payload.data);
                     break;
                 case 3:
-                    SceneActorRegistry_SendToActorId(d[2], d + 6, *(u16 *)(d + 4));
+                    SceneActorRegistry_SendToActorId(delivery->category,
+                                                     delivery->payload.actor.data,
+                                                     delivery->payload.actor.id);
                     break;
             }
             q++;
-        } while (n-- > 0);
+        }
     }
 }

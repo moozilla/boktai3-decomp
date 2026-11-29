@@ -1,10 +1,8 @@
-#include "global.h"
+#include "engine/runtime.h"
+#include "scene/terrain/path.h"
+#include "objects/warp_circle/engine_map.h"
 #include "engine/engine_globals.h"
-struct A {
-    u8 p[0x10];
-    void *f10;
-};
-void Terrain_SetPaths(void *v)
+void Terrain_SetPaths(void *routes)
 {
-    ((struct A *)gTerrainMap)->f10 = v;
+    gTerrainMap->routes = routes;
 }

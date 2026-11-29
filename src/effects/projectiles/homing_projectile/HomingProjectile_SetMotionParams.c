@@ -1,9 +1,10 @@
-#include "global.h"
+#include "effects/projectiles/homing_projectile.h"
 
-void HomingProjectile_SetMotionParams(u8 *p, u16 a, u32 b, u8 c, u8 d)
+void HomingProjectile_SetMotionParams(struct HomingParams *params, u16 delay, u32 speed, u8 angle,
+                                      u8 variant)
 {
-    *(u16 *)(p + 2) = a;
-    *(u32 *)(p + 0x8) = b;
-    *(u8 *)(p + 6) = c;
-    *(u8 *)(p + 0x7) = d;
+    params->delay = delay;
+    params->speed = speed;
+    params->angle = angle;
+    params->variant = variant;
 }

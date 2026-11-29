@@ -43,17 +43,9 @@ struct ActorStats {
     s32 boost;
     u8 unknownC4[0x250];
     struct ActorAbility ability;
-    void (*secondaryCallback)(void); /* Third-source record starts at 0x330. */
-    u16 secondaryId;
-    u16 factor336;
-    u16 secondaryConfig[2];
-    s32 secondaryKind;
-    u8 secondaryEnabled, unknown341[3];
-    u32 secondaryArgument;
+    struct ActorSecondaryAbility secondary; /* Third-source record starts at 0x330. */
     struct ActorPaletteFade fade;
-    u8 sourceInfoId;
-    u8 rate519, factor51A;
-    u8 unknown51B[9];
+    struct ActorAbilitySourceInfo sourceInfo;
     u16 song;
     u8 unknown526[2];
     u16 increment;

@@ -1,54 +1,34 @@
 #include "global.h"
+#include "bosses/vanargand/scene_departure_display.h"
 #include "effects/screen/background_controller.h"
-#include "bosses/vanargand/mover_position_layout.h"
-#include "bosses/vanargand/mover_screen_layout.h"
-struct ScreenMovingActor {
-    u8 pad0[0x268];
-    struct MoverPosition position;
-    u8 pad274[4];
-    struct MoverScreen screen;
-    s32 horizontalSpeed;
-    s32 horizontalAcceleration;
-    u8 pad288[0x2AC - 0x288];
-    s32 targetZ;
-    u8 pad2B0[0x3A0 - 0x2B0];
-    s32 playerIndex;
-};
-struct DisplayCamera {
-    u8 pad[0x44];
-    s32 x;
-};
+#include "effects/particles/scene_debris_types.h"
 s32 Player_GetHorizontalVelocity(s32);
-s32 ActorMotion_AdvanceTowardScreenTarget(struct ScreenMovingActor *actor, s32 target)
+s32 ActorMotion_AdvanceTowardScreenTarget(struct DepartureActor *actor, s32 target)
 {
-    s32 *speed;
-    struct MoverPosition *position;
-    struct MoverScreen *screen;
+    struct ScenePoolVec32 *position;
+    struct SceneVec *screen;
+    s32 y;
     if (target - actor->screen.x < 0 || (actor->screen.x > 60 && target <= 60))
-        actor->horizontalAcceleration = -128;
+        actor->acceleration = -128;
     else
-        actor->horizontalAcceleration = 128;
+        actor->acceleration = 128;
     Player_GetHorizontalVelocity(actor->playerIndex);
-    speed = &actor->horizontalSpeed;
-    *speed += actor->horizontalAcceleration;
-    if (*speed > 0x6000)
-        *speed = 0x6000;
-    if (*speed < 0x2000)
-        *speed = 0x2000;
+    actor->velocity += actor->acceleration;
+    if (actor->velocity > 0x6000)
+        actor->velocity = 0x6000;
+    if (actor->velocity < 0x2000)
+        actor->velocity = 0x2000;
     position = &actor->position;
-    position->x += *speed;
-    actor->position.z = actor->targetZ;
+    position->x += actor->velocity;
+    actor->position.z = actor->fixedZ;
     screen = &actor->screen;
-    screen->x = (position->x >> 12) - ((struct DisplayCamera *)gSceneCamera)->x;
-    {
-        s32 y = position->y;
-        s32 z = position->z;
-        screen->y = ((z + y) >> 12) + 96;
-    }
+    screen->x = (position->x >> 12) - gSceneCamera->x;
+    y = position->y;
+    screen->y = ((position->z + y) >> 12) + 96;
     screen->z = position->z >> 12;
     if (screen->x > 160) {
-        position->x -= *speed;
-        *speed = 0;
+        position->x -= actor->velocity;
+        actor->velocity = 0;
     }
     return 0;
 }

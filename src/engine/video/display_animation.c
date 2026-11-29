@@ -37,14 +37,13 @@ s32 DisplayAnimation_SetEntry(struct DisplayAnimation *display, u32 index, u32 v
 
 s32 DisplayAnimation_UpdatePlayback(struct DisplayAnimation *display)
 {
-    u32 kind = display->kind;
-    if (kind == 0)
+    if (display->kind == 0)
         return -1;
-    if (kind == 1) {
+    if (display->kind == 1) {
         if (display->resource.sequence.sequence)
             display->finished = PlayerCue_StepSequenceEndedWithFirstFlipMask(
                 (void *)&display->resource.sequence.sprite, &display->resource.sequence.playback,
-                kind);
+                display->kind);
     } else {
         struct AnimSpriteResource *resource = &display->resource.keyframes.resource;
         display->finished = Anim_Step(&display->resource.keyframes.sprite, resource);
@@ -54,14 +53,14 @@ s32 DisplayAnimation_UpdatePlayback(struct DisplayAnimation *display)
 
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *display)
 {
+    struct AnimSprite *sprite;
+
     if (display->kind == 1)
         return display->finished;
-    {
-        struct AnimSprite *state = &display->resource.keyframes.sprite;
-        if (state->status & 2)
-            return 1;
-        return 0;
-    }
+    sprite = &display->resource.keyframes.sprite;
+    if (sprite->status & 2)
+        return 1;
+    return 0;
 }
 
 s32 DisplayAnimation_GetFrameBoundary(struct DisplayAnimation *display, u32 *out)
@@ -102,29 +101,25 @@ s32 DisplayAnimation_InitializeSequence(struct DisplayAnimation *display, s32 re
                                         const struct DisplayPosition *position)
 {
     struct DisplayAnimationSequence *sequence;
-    struct DisplaySequenceSprite *sprite;
+
     if (display->kind)
-        goto failed;
+        return -1;
     Memory_Clear(display, sizeof(struct DisplayAnimation));
     display->kind = 1;
     sequence = &display->resource.sequence;
     if (!AnimData_Load(&sequence->graphics, resourceId))
-        goto failed;
-    if (!sequenceId)
-        goto noSequence;
-    sequence->sequence = ScriptProc_Start(0x922E, (u16)sequenceId);
-    if (sequence->sequence)
-        goto setup;
-failed:
-    return -1;
-noSequence:
-    sequence->sequence = (void *)sequenceId;
-setup:
-    sprite = &sequence->sprite;
-    Sprite_Init(sprite, &sequence->graphics, flags);
+        return -1;
+    if (sequenceId) {
+        sequence->sequence = ScriptProc_Start(0x922E, (u16)sequenceId);
+        if (!sequence->sequence)
+            return -1;
+    } else {
+        sequence->sequence = NULL;
+    }
+    Sprite_Init(&sequence->sprite, &sequence->graphics, flags);
     *(struct DisplayPosition *)&sequence->sprite.position = *position;
     display->position = (struct DisplayPosition *)&sequence->sprite.position;
-    display->displayFlags = &sprite->flags;
+    display->displayFlags = &sequence->sprite.flags;
     return 0;
 }
 
@@ -150,8 +145,8 @@ setup:
     *resource = *source;
     ResourceHeader_Relocate(resource, (void *)source);
     {
-        s32 result = AnimSprite_InitLinked(&display->resource.keyframes.sprite, resource, 0, flags, 1,
-                                       inactive, 60, position);
+        s32 result = AnimSprite_InitLinked(&display->resource.keyframes.sprite, resource, 0, flags,
+                                           1, inactive, 60, position);
         display->position = (struct DisplayPosition *)&display->resource.keyframes.sprite.position;
         display->displayFlags = &display->resource.keyframes.sprite.flags;
         return result;
@@ -169,23 +164,17 @@ s32 DisplayAnimation_SetPosition(struct DisplayAnimation *display,
 
 s32 DisplayAnimation_SetFlags(struct DisplayAnimation *display, u32 mask)
 {
-    u32 *flags;
-    if (display->kind == 0) {
+    if (display->kind == 0)
         return -1;
-    }
-    flags = display->displayFlags;
-    *flags |= mask;
+    *display->displayFlags |= mask;
     return 0;
 }
 
 s32 DisplayAnimation_ClearFlags(struct DisplayAnimation *display, u32 mask)
 {
-    u32 *flags;
-    if (display->kind == 0) {
+    if (display->kind == 0)
         return -1;
-    }
-    flags = display->displayFlags;
-    *flags &= ~mask;
+    *display->displayFlags &= ~mask;
     return 0;
 }
 
@@ -257,15 +246,12 @@ s32 DisplayAnimation_SetTileSource(struct DisplayAnimation *display, u32 palette
 
 u32 DisplayAnimation_GetTileIndex(struct DisplayAnimation *display)
 {
-    u32 mode = display->kind;
-    if (mode == 0) {
+    struct AnimSprite *sprite;
+
+    if (display->kind == 0)
         return 0;
-    }
-    if (mode == 1) {
+    if (display->kind == 1)
         return display->resource.sequence.graphics.paletteIndex;
-    }
-    {
-        struct AnimSprite *sprite = &display->resource.keyframes.sprite;
-        return sprite->paletteBank;
-    }
+    sprite = &display->resource.keyframes.sprite;
+    return sprite->paletteBank;
 }

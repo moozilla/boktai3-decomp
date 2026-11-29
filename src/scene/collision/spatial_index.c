@@ -29,24 +29,21 @@ void Collider_ScheduleUpdates(void *unused, struct SpatialBucket *bucket, s32 bu
     do {
         delay = count - 1;
     } while (0);
-    if (link) {
-        do {
-            struct SpatialEntry *collider = link->entry;
-            if (SpatialEntry_TestFlags(collider, 1)) {
-                collider->flags |= 2;
-                collider->updateDelay = 0;
-            } else if (enabled >= quota) {
-                collider->flags |= 2;
-            } else if (collider->updateDelay > 0) {
-                collider->flags |= 2;
-                collider->updateDelay--;
-            } else {
-                collider->updateDelay = delay;
-                collider->flags &= ~2;
-                enabled++;
-            }
-            link = link->next;
-        } while (link);
+    for (; link; link = link->next) {
+        struct SpatialEntry *collider = link->entry;
+        if (SpatialEntry_TestFlags(collider, 1)) {
+            collider->flags |= 2;
+            collider->updateDelay = 0;
+        } else if (enabled >= quota) {
+            collider->flags |= 2;
+        } else if (collider->updateDelay > 0) {
+            collider->flags |= 2;
+            collider->updateDelay--;
+        } else {
+            collider->updateDelay = delay;
+            collider->flags &= ~2;
+            enabled++;
+        }
     }
 }
 
@@ -68,24 +65,13 @@ void Collider_SetExtents(struct SpatialEntry *entry, s32 x, s32 y, s32 z)
     entry->extents.z = z;
 }
 
-static inline s8 SpatialIndex_ReadAttachedBucket(struct SpatialEntry *entry, s8 **bucketField)
-{
-    s8 *field = &entry->bucket;
-    s8 current = *field;
-    *bucketField = field;
-    return current;
-}
-
 static inline u8 SpatialIndex_NeedsReinsert(struct SpatialEntry *entry, s32 bucket)
 {
-    s8 *field;
-    s8 previous;
     if (!(entry->registrationFlags & 1))
         return 0;
     if (entry->flags & 8)
         return 0;
-    previous = SpatialIndex_ReadAttachedBucket(entry, &field);
-    if (previous < 0 || bucket == *field || !SpatialIndex_RemoveEntry(entry))
+    if (entry->bucket < 0 || bucket == entry->bucket || !SpatialIndex_RemoveEntry(entry))
         return 0;
     return 1;
 }
@@ -120,10 +106,9 @@ void SpatialIndex_SetPosition(struct SpatialEntry *entry, s32 x, s32 y, s32 z)
 
 void Collider_SetFixedPositionWithYOffset(struct SpatialEntry *entry, u32 position, u32 yOffset)
 {
-    s16 coordinates[3];
-    s16 *positionValues = coordinates;
-    Position_GetHeightAdjustedCoordinates(position, yOffset, positionValues);
-    SpatialIndex_SetPosition(entry, coordinates[0], positionValues[1], positionValues[2]);
+    struct ContactPosition coordinates;
+    Position_GetHeightAdjustedCoordinates(position, yOffset, &coordinates.x);
+    SpatialIndex_SetPosition(entry, coordinates.x, coordinates.y, coordinates.z);
 }
 
 void Collider_SetOffset(struct SpatialEntry *entry, const struct ContactPosition *offset)
@@ -206,7 +191,6 @@ void SpatialIndex_InsertEntry(struct SpatialEntry *entry)
 u8 SpatialIndex_RemoveEntry(struct SpatialEntry *entry)
 {
     struct SpatialIndex *index = gSpatialIndex;
-    struct SpatialBucket *matchBucket;
     struct SpatialBucket *bucket;
     struct SpatialLink *link;
     s32 column;
@@ -225,28 +209,26 @@ u8 SpatialIndex_RemoveEntry(struct SpatialEntry *entry)
     while (link) {
         if (link->entry == entry) {
             struct SpatialLink *previous;
-            matchBucket = bucket;
             entry->registrationFlags &= 0xfe;
             previous = link->previous;
             if (!previous) {
                 if (link->next) {
-                    link->next->previous = previous;
+                    link->next->previous = NULL;
                     if (entry->flags & 8) {
-                        matchBucket->active = link->next;
-                        goto activeRemoved;
+                        bucket->active = link->next;
+                        bucket->activeCount--;
                     } else if (entry->flags & 16) {
-                        matchBucket->passive = link->next;
-                        goto passiveRemoved;
+                        bucket->passive = link->next;
+                        bucket->passiveCount--;
                     }
-                    goto freeLink;
                 } else {
                     Heap_Free(link);
                     if (entry->flags & 8) {
-                        matchBucket->active = previous;
-                        matchBucket->activeCount--;
+                        bucket->active = NULL;
+                        bucket->activeCount--;
                     } else if (entry->flags & 16) {
-                        matchBucket->passive = previous;
-                        matchBucket->passiveCount--;
+                        bucket->passive = NULL;
+                        bucket->passiveCount--;
                     }
                     return 1;
                 }
@@ -254,15 +236,12 @@ u8 SpatialIndex_RemoveEntry(struct SpatialEntry *entry)
                 previous->next = link->next;
                 if (link->next)
                     link->next->previous = link->previous;
+                if (entry->flags & 8) {
+                    bucket->activeCount--;
+                } else if (entry->flags & 16) {
+                    bucket->passiveCount--;
+                }
             }
-            if (entry->flags & 8) {
-            activeRemoved:
-                matchBucket->activeCount--;
-            } else if (entry->flags & 16) {
-            passiveRemoved:
-                matchBucket->passiveCount--;
-            }
-        freeLink:
             Heap_Free(link);
             return 1;
         }

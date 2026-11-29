@@ -1,18 +1,16 @@
 #include "global.h"
-struct G {
-    u8 pad[0x720];
-    u32 a720;
-    u32 a724;
-    u32 a728;
-    u32 a72c;
-    u32 a730;
-};
-extern struct G *gGameState;
-u32 ForgingBook_IsItemDiscovered(s32 n)
+#include "ui/books/forging_book.h"
+
+/* Items 5, 10, 26, 32+5 and 32+15 are listed whether or not they were found. */
+#define FORGING_BOOK_ALWAYS_KNOWN_LOW  0x04000400
+#define FORGING_BOOK_ALWAYS_KNOWN_HIGH 0x8020
+
+u32 ForgingBook_IsItemDiscovered(s32 item)
 {
-    u32 a = gGameState->a720 | 0x04000400;
-    u32 b = gGameState->a724 | 0x8020;
-    if (n <= 0x1f)
-        return a & (1 << n);
-    return b & (1 << (n - 0x20));
+    u32 low = gGameState->flags720 | FORGING_BOOK_ALWAYS_KNOWN_LOW;
+    u32 high = gGameState->flags724 | FORGING_BOOK_ALWAYS_KNOWN_HIGH;
+
+    if (item <= 31)
+        return low & (1 << item);
+    return high & (1 << (item - 32));
 }

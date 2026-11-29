@@ -10,11 +10,9 @@ u16 CountdownTimer_GetRemaining(void)
 void CountdownTimer_Stop(void)
 {
     if (gCountdownTimer) {
-        struct CountdownTimer *timer;
         Hud_ClearTimer();
-        timer = gCountdownTimer;
-        timer->remaining = 0;
-        Task_Kill(timer);
+        gCountdownTimer->remaining = 0;
+        Task_Kill(gCountdownTimer);
     }
 }
 
@@ -26,9 +24,7 @@ void CountdownTimer_StopFromScript(void)
 
 s32 CountdownTimer_Update(struct CountdownTimer *timer)
 {
-    u32 value = timer->remaining - 1;
-    timer->remaining = value;
-    if (timer->remaining == 0) {
+    if (--timer->remaining == 0) {
         if (timer->completionScriptId)
             Script_Call(timer->completionScriptId, 0);
         CountdownTimer_Stop();
@@ -43,16 +39,14 @@ void CountdownTimer_Destroy(void)
 
 s32 CountdownTimer_InitFromScript(struct CountdownTimer *timer, void *unused1, void *unused2)
 {
-    u32 value;
     if (Script_SeekToKeyword('t'))
-        value = Script_GetValue();
+        timer->remaining = Script_GetValue();
     else
-        value = 1800;
-    timer->remaining = value;
-    value = Script_SeekToKeyword('p');
-    if (value)
-        value = Script_GetValue();
-    timer->completionScriptId = value;
+        timer->remaining = 1800;
+    if (Script_SeekToKeyword('p'))
+        timer->completionScriptId = Script_GetValue();
+    else
+        timer->completionScriptId = 0;
     if (Script_GetKeywordValue('i', 0) == 0)
         Hud_RegisterTimer(&timer->remaining);
     gCountdownTimer = timer;
@@ -61,18 +55,18 @@ s32 CountdownTimer_InitFromScript(struct CountdownTimer *timer, void *unused1, v
 
 struct CountdownTimer *CountdownTimer_CreateFromScript(void *unused1, void *unused2)
 {
-    struct CountdownTimer *timer = gCountdownTimer, *created;
-    if (!timer) {
-        created = Task_Create(8, sizeof(struct CountdownTimer));
-        if (created) {
-            Task_SetCallbacks(created, (void (*)(void *))CountdownTimer_Update,
-                              (void (*)(void *))CountdownTimer_Destroy);
-            if (CountdownTimer_InitFromScript(created, unused1, unused2) < 0) {
-                Task_Kill(created);
-                return 0;
-            }
+    struct CountdownTimer *timer;
+
+    if (gCountdownTimer)
+        return gCountdownTimer;
+    timer = Task_Create(8, sizeof(struct CountdownTimer));
+    if (timer) {
+        Task_SetCallbacks(timer, (void (*)(void *))CountdownTimer_Update,
+                          (void (*)(void *))CountdownTimer_Destroy);
+        if (CountdownTimer_InitFromScript(timer, unused1, unused2) < 0) {
+            Task_Kill(timer);
+            return 0;
         }
-        timer = created;
     }
     return timer;
 }

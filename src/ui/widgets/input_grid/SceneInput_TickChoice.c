@@ -14,7 +14,7 @@ s32 SceneInput_TickChoice(struct AnimSprite *animSprite, void *resource, u8 *sel
     }
     change = 0;
     if (*selection) {
-        if ((u16)(gPadState[1] & DPAD_RIGHT))
+        if (gPadState[1] & DPAD_RIGHT)
             change = 1;
     } else {
         if (gPadState[1] & DPAD_LEFT)

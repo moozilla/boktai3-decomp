@@ -1,7 +1,3 @@
-#define Player_ComputeInverseSpeedScale Player_GetMovementRateScale
-#define Player_AddStatA                 Player_IncreaseLifeTowardLimit
-#define Player_AddStatB                 Player_AddEnergy
-#define Player_SubtractStatB            Player_SubtractEnergy
 #include "global.h"
 #include "player/player.h"
 #include "player/player_slot_status.h"

@@ -43,6 +43,6 @@ struct Task4E01Projectile {
     struct Task4E01Runtime runtime;
 };
 void Anim_RestartSequence(struct DisplaySequenceState *, void *, u32, u32, u32);
-void Projectile_SetUpdateCallback(void *, void *);
-void Projectile_SetCollisionSize(void *, s32, s32, s32);
+void Projectile_SetUpdateCallback(struct Task4E01Params *, void *);
+void Projectile_SetCollisionSize(struct Task4E01Params *, s32, s32, s32);
 #endif

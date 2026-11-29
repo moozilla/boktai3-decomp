@@ -1,15 +1,9 @@
-#include "global.h"
-struct Vm {
-    u8 pad[0xC8];
-    u32 choices[16];
-    u8 pad108[0x48];
-    u32 count;
-    u8 selected[32];
-};
-void Script_Call(u32, int);
-void TextState_RunSelectedProcedures(struct Vm *p)
+#include "ui/dialogue/message_window.h"
+
+void TextState_RunSelectedProcedures(struct MessagePlaybackState *state)
 {
-    u32 i = 0;
-    for (; i < p->count; i++)
-        Script_Call(p->choices[p->selected[i]], 0);
+    u32 i;
+
+    for (i = 0; i < state->selectedCount; i++)
+        Script_Call(state->choices[state->selectedChoices[i]], 0);
 }

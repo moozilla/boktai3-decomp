@@ -1,20 +1,17 @@
-#include "global.h"
-#include "objects/moving_platforms/named_object_flags.h"
 #include "objects/moving_platforms/named_object.h"
+#include "objects/moving_platforms/named_object_flags.h"
 
-void MovingPlatform_ReleaseMember(struct NamedObject *o)
+void MovingPlatform_ReleaseMember(struct NamedObject *object)
 {
-    s16 *flags;
     s32 i;
-    if (NamedObjectFlags_Has(0x800, &o->flags)) {
-        i = 0;
-        flags = &o->flags;
-        for (; i < 4; i++) {
-            if (o->cellRegistered[i]) {
-                TerrainModifiers_UnregisterCell(&o->cellRegistrations[i]);
-                o->cellRegistered[i] = 0;
+
+    if (NamedObjectFlags_Has(0x800, &object->flags)) {
+        for (i = 0; i < 4; i++) {
+            if (object->cellRegistered[i]) {
+                TerrainModifiers_UnregisterCell(&object->cellRegistrations[i]);
+                object->cellRegistered[i] = 0;
             }
         }
-        NamedObjectFlags_Remove(0x800, flags);
+        NamedObjectFlags_Remove(0x800, &object->flags);
     }
 }

@@ -16,6 +16,8 @@ struct AxeTrailSlot {
 };
 typedef char AxeTrailSlotSize[(sizeof(struct AxeTrailSlot) == 0x60) ? 1 : -1];
 
+#define AXE_NO_ROUTE_POINT 0xFF /* empty slot in Axe.recentRoutePoints */
+
 /* Axe's class fields past the chase actor (Axe_Create allocates 0xF24 bytes; provisional). */
 struct Axe {
     struct ChaseActor chase;

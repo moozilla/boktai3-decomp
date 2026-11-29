@@ -1,18 +1,15 @@
 #include "global.h"
+#include "bosses/hresvelgr/hresvelgr_projectile.h"
 
-struct A {
-    u8 f[0xe0];
-    u16 n;
-};
 void Camera_RequestShake(s32);
-void Hresvelgr_ReleaseProjectile(void *);
+void Hresvelgr_ReleaseProjectile(struct HresvelgrProjectile *);
 
-void Hresvelgr_UpdateProjectileImpact(struct A *p)
+void Hresvelgr_UpdateProjectileImpact(struct HresvelgrProjectile *projectile)
 {
-    u16 *q = &p->n;
-    s32 d = 8 - *q;
-    Camera_RequestShake(d * d);
-    if (*q > 7)
-        Hresvelgr_ReleaseProjectile(p);
-    *q += 1;
+    s32 strength = 8 - projectile->timer;
+
+    Camera_RequestShake(strength * strength);
+    if (projectile->timer > 7)
+        Hresvelgr_ReleaseProjectile(projectile);
+    projectile->timer++;
 }

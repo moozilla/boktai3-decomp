@@ -11,18 +11,6 @@ static inline void SetFlags(struct ChaseActor *actor, u32 mask)
     value |= actor->base.motionFlags;
     actor->base.motionFlags = value;
 }
-static inline void SceneActorControl_SetDrawableFlags(u32 bits, struct ChaseActor *actor)
-{
-    if (actor->base.drawableKind == 0) {
-        struct DisplaySequenceSprite *sprite = actor->base.drawable;
-        sprite->flags |= bits;
-    } else {
-        struct SceneActorAnimationTileDrawable *drawable = actor->base.drawable;
-        struct AnimSprite *tile = &drawable->tile;
-        tile->flags |= bits;
-    }
-}
-
 void SceneActorControl_HideOffscreen(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeStateEntry(actor)) {

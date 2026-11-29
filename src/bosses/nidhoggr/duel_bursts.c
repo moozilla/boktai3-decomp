@@ -8,22 +8,19 @@
 #include "engine/video/render.h"
 
 void NidhoggrDuelBurst_OnContact(struct ContactCollider *self, struct ContactCollider *otherInput,
-                            struct ContactBurst *effectInput)
+                                 struct ContactBurst *effectInput)
 {
-    struct ContactCollider *other = otherInput;
-    struct ContactBurst *effect = effectInput;
     u32 direction;
+    u32 mask;
     do {
-        effect->contactTimer = 18;
+        effectInput->contactTimer = 18;
     } while (0);
-    {
-        u32 mask = 256;
-        if (self->flags & mask)
-            direction = self->direction;
-        else
-            direction = Math_Atan2(other->x - self->x, other->z - self->z);
-    }
-    effect->contactDirection = direction;
+    mask = 256;
+    if (self->flags & mask)
+        direction = self->direction;
+    else
+        direction = Math_Atan2(otherInput->x - self->x, otherInput->z - self->z);
+    effectInput->contactDirection = direction;
 }
 
 static inline s32 nextRandomHighByte(void)
@@ -102,20 +99,13 @@ static inline void projectPosition(struct ContactPosition *screen,
 s32 NidhoggrDuelBurst_Update(struct ContactBurst *effect)
 {
     if (effect->enabled) {
-        struct ContactPosition *screen;
         if (!effect->previousEnabled) {
             effect->fade = 1;
             Sound_PlaySong(0x3B6);
         }
         effect->sprite.flags &= ~1;
-        screen = &effect->sprite.position.vector;
-        projectPosition(screen, effect->world);
-        {
-            struct ContactBurst *addressBase = effect;
-            s16 *height;
-            height = &addressBase->sprite.position.vector.z;
-            *height += 50;
-        }
+        projectPosition(&effect->sprite.position.vector, effect->world);
+        effect->sprite.position.vector.z += 50;
         if (effect->contactTimer) {
             struct ContactCollider *collider = &effect->collider;
             collider->flags |= 4;
@@ -139,33 +129,23 @@ s32 NidhoggrDuelBurst_Update(struct ContactBurst *effect)
         u32 previous = effect->previousEnabled;
         struct ContactCollider *collider = &effect->collider;
         if (previous) {
-            s32 index = 0;
-            const u16 *randomTable = (const u16 *)RANDOM_TABLE_ADDR;
-            u32 *randomState = &gRandomIndex;
-            do {
-                u32 sample, frame;
+            s32 index;
+            const u16 *randomTable;
+
+            for (index = 0, randomTable = (const u16 *)RANDOM_TABLE_ADDR; index <= 7; index++) {
+                u32 sample;
                 s32 direction;
-                PARTICLE_RANDOM_DRAW(sample, randomTable, *randomState);
+                PARTICLE_RANDOM_DRAW(sample, randomTable, gRandomIndex);
                 direction = index << 5;
                 sample &= 15;
                 direction += sample;
-                frame = NidhoggrDuelBurst_RandomParticleFrame();
                 ImpactFragment_Spawn((struct DirectionalParticleSource *)effect, direction,
-                                          frame);
-                ++index;
-            } while (index <= 7);
+                                     NidhoggrDuelBurst_RandomParticleFrame());
+            }
             Sound_PlaySong(0x3B7);
         }
         effect->sprite.flags |= 1;
-        {
-            struct ContactCollider *reader = collider;
-            u32 flags = reader->flags;
-            u32 mask = 4;
-            struct ContactCollider *writer;
-            mask |= flags;
-            writer = collider;
-            writer->flags = mask;
-        }
+        collider->flags |= 4;
     }
     effect->previousEnabled = effect->enabled;
     return 0;
@@ -179,15 +159,13 @@ s32 NidhoggrDuelBurst_Destroy(struct ContactBurst *effect)
 }
 
 void NidhoggrDuelBurst_OnContact(struct ContactCollider *, struct ContactCollider *,
-                            struct ContactBurst *);
+                                 struct ContactBurst *);
 
 void Collider_SetBodyProperties(void *, u32, u32, u32);
 
 s32 NidhoggrDuelBurst_Initialize(struct ContactBurst *effect, const struct ContactPosition *world)
 {
-    struct ContactSwarmGraphics *graphics;
     struct TransientEffectSprite *sprite;
-    struct ContactCollider *collider;
     struct ContactPackedVector bounds, offset;
     s32 sample;
     s32 status;
@@ -198,14 +176,13 @@ s32 NidhoggrDuelBurst_Initialize(struct ContactBurst *effect, const struct Conta
     effect->contactFrame = Mod(sample >> 8, 3) * 2 + 32;
     effect->fade = 1;
     effect->world = world;
-    graphics = &effect->graphics;
-    if (!AnimData_Load(graphics, 0x4147)) {
+    if (!AnimData_Load(&effect->graphics, 0x4147)) {
         status = -1;
         goto done;
     }
     sprite = &effect->sprite;
-    Sprite_Init(sprite, graphics, 0x211);
-    AnimData_SelectPaletteBank(graphics, 0x164);
+    Sprite_Init(sprite, &effect->graphics, 0x211);
+    AnimData_SelectPaletteBank(&effect->graphics, 0x164);
     sprite->frame = 27;
     sprite->priority = 1;
     bounds.x = 96;
@@ -214,12 +191,11 @@ s32 NidhoggrDuelBurst_Initialize(struct ContactBurst *effect, const struct Conta
     offset.x = 0;
     offset.y = 128;
     offset.z = 0;
-    collider = &effect->collider;
-    Collider_Init(collider, 0, 0x4005, 0, 16, &bounds, &offset);
-    Collider_SetCallback(collider, (void *)NidhoggrDuelBurst_OnContact, effect);
-    Collider_SetBodyProperties(collider, 0, 0, 0);
+    Collider_Init(&effect->collider, 0, 0x4005, 0, 16, &bounds, &offset);
+    Collider_SetCallback(&effect->collider, NidhoggrDuelBurst_OnContact, effect);
+    Collider_SetBodyProperties(&effect->collider, 0, 0, 0);
     /* The ROM forwards Collider_Refresh's incidental nonnegative return word. */
-    status = Collider_Refresh(collider);
+    status = Collider_Refresh(&effect->collider);
 done:
     return status;
 }

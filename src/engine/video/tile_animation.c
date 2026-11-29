@@ -38,7 +38,8 @@ u32 TileAnimation_Destroy(struct TileAnimation *animation)
         Heap_Free(animation->tiles);
         animation->tiles = 0;
     }
-    return gTileAnimation = 0;
+    gTileAnimation = 0;
+    return 0;
 }
 
 int TileAnimation_Initialize(struct TileAnimation *animation)
@@ -89,25 +90,16 @@ void TileAnimation_Upload(void)
     struct TileAnimation *animation = TileAnimation_GetTask();
     struct TileAnimationChannel *channel;
     int index;
+
     if (animation) {
         channel = animation->channels;
-        {
-            void **tiles = &animation->tiles;
-            struct VideoDmaRegisters *dma = (struct VideoDmaRegisters *)REG_ADDR_DMA3;
-            index = 7;
-            do {
-                if (channel->active && channel->dirty) {
-                    u32 src = (u32)*tiles + channel->source[channel->frame] * 32;
-                    u32 dst = VRAM + channel->destination[channel->frame] * 32;
-                    dma->source = src;
-                    dma->destination = dst;
-                    dma->control = (channel->tileCount * 8) | ((u32)(DMA_ENABLE | DMA_32BIT) << 16);
-                    dma->control;
-                    channel->dirty = 0;
-                }
-                index--;
-                channel++;
-            } while (index >= 0);
+        for (index = 0; index < 8; index++, channel++) {
+            if (channel->active && channel->dirty) {
+                u32 src = (u32)animation->tiles + channel->source[channel->frame] * 32;
+                u32 dst = VRAM + channel->destination[channel->frame] * 32;
+                DmaCopy32(3, src, dst, channel->tileCount * 32);
+                channel->dirty = 0;
+            }
         }
     }
 }
@@ -115,13 +107,11 @@ void TileAnimation_Upload(void)
 struct TileAnimationChannel *TileAnimation_FindFreeChannel(struct TileAnimation *animation)
 {
     struct TileAnimationChannel *channel = animation->channels;
-    s32 index = 0;
-    while (index <= 7) {
-        if (channel->active == 0) {
+    s32 index;
+
+    for (index = 0; index < 8; index++, channel++) {
+        if (channel->active == 0)
             return channel;
-        }
-        index++;
-        channel++;
     }
     return 0;
 }
@@ -129,13 +119,12 @@ struct TileAnimationChannel *TileAnimation_FindFreeChannel(struct TileAnimation 
 struct TileAnimationChannel *TileAnimation_FindChannel(struct TileAnimation *animation, u32 id)
 {
     struct TileAnimationChannel *channel = animation->channels;
-    s32 index = 0;
-    do {
+    s32 index;
+
+    for (index = 0; index < 8; index++, channel++) {
         if (channel->active != 0 && channel->id == id)
             return channel;
-        index++;
-        channel++;
-    } while (index <= 7);
+    }
     return 0;
 }
 
@@ -143,8 +132,7 @@ void TileAnimation_Configure(void)
 {
     struct TileAnimation *animation = TileAnimation_GetTask();
     struct TileAnimationChannel *channel;
-    int index, value;
-    u16 *frameValue;
+    int index;
     if (!animation)
         return;
     channel = TileAnimation_FindFreeChannel(animation);
@@ -171,61 +159,37 @@ void TileAnimation_Configure(void)
         channel->frame = channel->frameCount - 1;
 
     if (Script_SeekToKeyword('R')) {
-
-        index = 0;
-        if (index < channel->frameCount) {
-            frameValue = channel->source;
-            do {
-                value = (s32)Script_GetPc();
-                if (value)
-                    value = Script_GetValue();
-                *frameValue = value;
-                frameValue++;
-                index++;
-            } while (index < channel->frameCount);
+        for (index = 0; index < channel->frameCount; index++) {
+            if (Script_GetPc())
+                channel->source[index] = Script_GetValue();
+            else
+                channel->source[index] = 0;
         }
     } else {
-
         for (index = 0; index < channel->frameCount; index++)
             channel->source[index] = 0;
     }
 
     if (Script_SeekToKeyword('d')) {
-
-        index = 0;
-        if (index < channel->frameCount) {
-            frameValue = channel->destination;
-            do {
-                value = (s32)Script_GetPc();
-                if (value)
-                    value = Script_GetValue();
-                *frameValue = value;
-                frameValue++;
-                index++;
-            } while (index < channel->frameCount);
+        for (index = 0; index < channel->frameCount; index++) {
+            if (Script_GetPc())
+                channel->destination[index] = Script_GetValue();
+            else
+                channel->destination[index] = 0;
         }
     } else {
-
         for (index = 0; index < channel->frameCount; index++)
             channel->destination[index] = 0;
     }
 
     if (Script_SeekToKeyword('t')) {
-
-        index = 0;
-        if (index < channel->frameCount) {
-            frameValue = channel->duration;
-            do {
-                value = (s32)Script_GetPc();
-                if (value)
-                    value = Script_GetValue();
-                *frameValue = value;
-                frameValue++;
-                index++;
-            } while (index < channel->frameCount);
+        for (index = 0; index < channel->frameCount; index++) {
+            if (Script_GetPc())
+                channel->duration[index] = Script_GetValue();
+            else
+                channel->duration[index] = 0;
         }
     } else {
-
         for (index = 0; index < channel->frameCount; index++)
             channel->duration[index] = 0;
     }

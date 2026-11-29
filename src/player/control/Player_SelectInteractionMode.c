@@ -6,7 +6,7 @@ void ActorSequence_Begin(struct Player *, s32, s32);
 s32 Player_SelectInteractionMode(struct Player *p)
 {
     s32 mode;
-    if (p->tetherMode != 0x17 && (s8)p->movementAnimationState >= 0) {
+    if (p->tetherMode != 0x17 && p->controlSlot >= 0) {
         p->interactionResetCounter = 0;
         p->directionFrame = 0;
         p->terrainRecoveryCounter = 0;
@@ -17,7 +17,7 @@ s32 Player_SelectInteractionMode(struct Player *p)
         mode = 0x1D;
     else if (mode != 0x1D && mode != 0x17 && mode != 0x16 && mode != 0xD) {
         if ((p->inputKeys[1] & 1) &&
-            (u8)Trigger_TryOpenNearby((struct TriggerOpener *)((u8 *)p + 0x24)))
+            (u8)Trigger_TryOpenNearby((struct TriggerOpener *)&p->positionalEffectGroup))
             mode = 0;
         else if ((s16)p->directionHistory[0] == -1 || (p->inputKeys[0] & 0x100))
             mode = 0;

@@ -1,47 +1,36 @@
 #include "global.h"
-#include "ui/hud/scene_indicator.h"
-struct Sprite {
-    u8 pad[24];
-    struct Vec position;
-    u8 tail[8];
-};
-struct Drop {
-    u8 active, timer, state, bank;
-    struct Vec positions[2];
-    struct Sprite sprite;
-};
-struct Weather {
-    u8 pad[360];
-    void *resource;
-    struct Drop drops[32];
-};
-void SpriteDrawable_SelectTileFrame(void *, void *, int);
+#include "effects/weather/weather_state.h"
+#include "engine/video/sprite_drawable_api.h"
+
 void Effect_Remove(void *);
-int WeatherParticles_Update(struct Weather *p)
+
+int WeatherParticles_Update(struct WeatherState *weather)
 {
-    struct Drop *d = p->drops;
-    int i;
-    for (i = 31; i >= 0; i--, d++) {
-        struct Sprite *s = &d->sprite;
-        if (d->active) {
-            d->sprite.position = *(struct Vec *)((d->bank * 8) + (u32)d + 4);
-            d->bank = 1 - d->bank;
-            switch (d->state) {
+    struct WeatherParticle *particle;
+    s32 i;
+
+    for (i = 0, particle = weather->particles; i < 32; i++, particle++) {
+        struct SpriteDrawable *sprite = &particle->sprite;
+
+        if (particle->active) {
+            particle->sprite.position = *(particle->endpoint + particle->positions);
+            particle->endpoint = 1 - particle->endpoint;
+            switch (particle->state) {
                 case 0:
-                    if (d->timer > 2) {
-                        d->state = 1;
-                        SpriteDrawable_SelectTileFrame(s, p->resource, 31);
-                        d->timer = 0;
+                    if (particle->timer > 2) {
+                        particle->state = 1;
+                        SpriteDrawable_SelectTileFrame(sprite, weather->particleResource, 31);
+                        particle->timer = 0;
                     }
                     break;
                 case 1:
-                    if (d->timer > 2) {
-                        Effect_Remove(s);
-                        d->active = 0;
+                    if (particle->timer > 2) {
+                        Effect_Remove(sprite);
+                        particle->active = 0;
                     }
                     break;
             }
-            d->timer++;
+            particle->timer++;
         }
     }
 }

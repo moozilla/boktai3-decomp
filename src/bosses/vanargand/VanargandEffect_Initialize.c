@@ -10,18 +10,9 @@ static inline void InitializeParameters(struct VanargandEffect *effect, u32 pale
                                         s32 delay)
 {
     AnimData_SelectPaletteBank(effect->graphics, palette);
-    {
-        u16 *dest = &effect->variant;
-        *dest = variant;
-    }
-    {
-        u16 *dest = &effect->delay;
-        *dest = delay;
-    }
-    {
-        u16 *dest = &effect->lifetime;
-        *dest = 30;
-    }
+    effect->variant = variant;
+    effect->delay = delay;
+    effect->lifetime = 30;
 }
 
 s32 VanargandEffect_Initialize(struct VanargandEffect *effect, s32 variant, s32 delay,
@@ -29,6 +20,7 @@ s32 VanargandEffect_Initialize(struct VanargandEffect *effect, s32 variant, s32 
                                const struct MotionTrackVector *target, u32 alternate)
 {
     u32 palette;
+    struct MotionTrackVector *origin;
     AnimData_Load(effect->graphics, 0x89CB);
     Sprite_Init(&effect->sprite, effect->graphics, 0);
     if (delay > 0)
@@ -56,10 +48,8 @@ s32 VanargandEffect_Initialize(struct VanargandEffect *effect, s32 variant, s32 
         }
         InitializeParameters(effect, palette, variant, delay);
     }
-    {
-        struct MotionTrackVector *origin = &effect->sprite.position;
-        *origin = *position;
-    }
+    origin = &effect->sprite.position;
+    *origin = *position;
     MotionTrack_Reset(&effect->motion);
     MotionTrack_Initialize(&effect->motion, &effect->sprite.position, 0, target, 0);
     return 0;

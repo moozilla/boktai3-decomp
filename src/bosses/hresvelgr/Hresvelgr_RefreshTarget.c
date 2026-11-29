@@ -31,13 +31,10 @@ s32 Hresvelgr_RefreshTarget(struct HresvelgrTravelActor *p)
     struct HresvelgrAngles angles = gUnk_0824F724;
     struct SceneVec v;
     struct HresvelgrTravelActor *obj = p;
+    struct SceneVec *o;
     Polar(&v, (p->side << 6) | 0x80, 0x300);
-    {
-        struct SceneVec *o = obj->origin;
-        struct SceneVec *vp;
-        vp = &v;
-        Add(vp, o);
-    }
+    o = obj->origin;
+    Add(&v, o);
     p->target = v;
     obj->facing = angles.a[p->side];
     obj->facing4 = SceneFacing_FourWay(obj->facing);

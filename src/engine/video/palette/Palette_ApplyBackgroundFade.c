@@ -22,9 +22,8 @@ void Palette_ApplyBackgroundFade(void)
         dst = buffer;
         for (productOrBank = 0; productOrBank < 16; productOrBank++) {
             if ((gBgFadeBankMask >> productOrBank) & 1) {
-                for (entry = 0; entry < 16; entry++) {
+                for (entry = 0; entry < 16; entry++)
                     *dst++ = gBgFadeColor;
-                }
             } else {
                 src = gBgPaletteBuffer + (productOrBank * 16);
                 for (entry = 0; entry < 16; entry++) {
@@ -83,10 +82,10 @@ void Palette_ApplyBackgroundFade(void)
     if (gBackdropOverride) {
         u32 fadeRedBlue = gBgFadeColor & 0x7C1F;
         u32 fadeGreen = gBgFadeColor & 0x3E0;
-        s32 old = (s16)gBackdropColor;
-        gBackdropColor = ((((level * (old & 0x7C1F)) + (fadeRedBlue * inverse)) & 0xF83E0) |
-                                     (((level * (old & 0x3E0)) + (fadeGreen * inverse)) & 0x7C00)) >>
-                                    5;
+        s32 color = (s16)gBackdropColor;
+        gBackdropColor = ((((level * (color & 0x7C1F)) + (fadeRedBlue * inverse)) & 0xF83E0) |
+                          (((level * (color & 0x3E0)) + (fadeGreen * inverse)) & 0x7C00)) >>
+                         5;
     }
     gBgFadeApplied = value;
 }

@@ -13,9 +13,8 @@ void SceneActorPlacement_HideActor(struct RoomActor *s)
 {
     if (!SceneActorPlacement_IsUnavailable(s)) {
         u32 bit = 2;
-        u32 flags = s->behaviorFlags;
-        if (!(flags & bit)) {
-            s->behaviorFlags = flags | bit;
+        if (!(s->behaviorFlags & bit)) {
+            s->behaviorFlags |= bit;
             ActorStatus_ClearDrawableFlags((void *)s, 2);
             ActorStatus_SetDrawableFlags((void *)s, 1);
             MarkCollider(&s->colliderA);

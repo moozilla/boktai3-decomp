@@ -26,13 +26,28 @@ struct PlayerActionRequest {
     u8 enabled, latched, duration, blocked;
 };
 
+/* The block at Player::actionFlagState (0x32C), rebuilt from the equipped items by
+ * PlayerAction_RefreshFlagState (tentative). */
+struct EquipmentFlagState {
+    u8 flags[4];             /* 0x32C: refreshed after action modifiers */
+    u16 movementLoadPercent; /* 0x330: reduces base movement speed (tentative) */
+    u16 bonus[3];            /* 0x332: copied to menu panel +0x48B0 (tentative) */
+    u32 collisionFlags;      /* 0x338: combined with the current collision category. */
+};
+
 struct PlayerIndexedAction {
     u8 unknown0, duration, unknown2, unknown3;
 };
 
 struct PlayerActionDescriptor {
     u8 kind, displaySelection, unknown2, duration;
-    u32 unknown4[7];
+    u32 unknown4[2];
+    struct {
+        u8 kind, unknown1[3];
+    } modifiers[2]; /* 0x0C: applied by Player_BuildActionModifiers (tentative) */
+    u8 unknown14;
+    u8 comboRecord; /* 0x15: record of the weapon combo table (tentative) */
+    u8 unknown16[0xA];
 };
 
 struct PlayerActionConfig {
@@ -68,7 +83,7 @@ struct PlayerStatModifierContext {
     /* Attack motion (tentative): wait windupFrames, move for swingFrames at motionSpeed
        (angle step per frame), then hold the collider for holdFrames; contactTimer counts. */
     u16 motionSpeed; /* owner + 0xC00 */
-    u8 unknownBE[2];
+    u16 attackAnimation; /* owner + 0xC02: slash animation variant (tentative) */
     u16 swingFrames;    /* owner + 0xC04 */
     u16 holdFrames;     /* owner + 0xC06 */
     u16 windupFrames;   /* owner + 0xC08 */
@@ -78,7 +93,10 @@ struct PlayerStatModifierContext {
     u8 unknownCA;
     u8 chargeTier;      /* owner + 0xC0F: charge attacks select tiers zero through two */
     u16 chargeDuration; /* owner + 0xC10: initialized to 60 by attached attack setup */
-    u8 unknownCE[6];
+    u16 chargeSparkTimer; /* owner + 0xC12: charge emits a spark every fifteen ticks (tentative) */
+    u8 unknownD0;
+    u8 unknownD1; /* owner + 0xC15: cleared by action modifier kind 1 (tentative) */
+    s16 powerBonus; /* owner + 0xC16: added to duration-based action power (tentative) */
     u8 statBOverrideMode;            /* owner + 0xC18: seven selects GameState stat B */
     u8 thresholdSatisfied;           /* owner + 0xC19, tentative */
     s16 previousAnimation;           /* owner + 0xC1A: -1 requests a fresh attack animation */
@@ -89,7 +107,7 @@ struct PlayerStatModifierContext {
 };
 
 struct PlayerColliderVector {
-    u32 x : 16, y : 16, z : 16;
+    s32 x : 16, y : 16, z : 16;
 };
 
 struct PlayerCueCollider {
@@ -151,10 +169,27 @@ struct PlayerDirectionalEffect {
     u8 active;
     u8 unknown65[3];
 };
+/* Opaque particle drawable; the player owns six (tentative). */
+struct PlayerParticleSlot {
+    u8 unknown0[0x34];
+};
 struct PlayerAuxiliaryDrawable {
     struct ContactSwarmSprite sprite;
     u8 unknown2C[0x14];
 };
+/* Animation and sound ids of the charged attacks (provisional names). */
+#define PLAYER_ANIM_CHARGE_READY 0x23
+#define PLAYER_ANIM_CHARGE_HOLD 0x24
+#define PLAYER_ANIM_CHARGE_FIRE 0x25
+#define SOUND_PLAYER_CHARGE_NO_ENERGY 0xD5
+#define SOUND_PLAYER_CHARGE_START 0x1F7
+#define SOUND_PLAYER_CHARGE_BUILD 0x1F8
+#define SOUND_PLAYER_CHARGE_COMPLETE 0x1F9
+#define PLAYER_FLASH_PALETTE 0x16E
+#define PLAYER_CHARGE_FLASH_PALETTE 0x16F
+#define SOUND_PLAYER_SPIN_ATTACK_RELEASE 0x2E9
+#define SOUND_PLAYER_SPIN_ATTACK_SPIN 0x57C
+
 struct Player {
     struct Task task;
     s32 slot;                  /* 0x18: compared with local link player index */
@@ -173,7 +208,7 @@ struct Player {
     void
         *followTarget; /* 0x40: active movement source, reset to the player's own contact object. */
     u8 unk44[0x50 - 0x44];
-    u32 visualState;
+    u32 *visualState;
     struct AnimSprite *activeAnimation;
     u8 unk58[0x6C - 0x58];
     u8 animationData[0x20];                     /* 0x6C: keyframe resource */
@@ -215,18 +250,9 @@ struct Player {
     u8 unk29C[0x4C];
     u8 contactListNode
         [0x10]; /* 0x2E8: a struct SceneActorContactNode (scene_actor_contacts.h; not included here, it pulls in engine.h) */
-    struct SceneEventReceiver cueReceiver; /* 0x2F8 */
-    u8 unk320[0xC];
-    u8 actionFlagState[4];     /* 0x32C: refreshed after action modifiers */
-    u16 movementLoadPercent;   /* 0x330: reduces base movement speed (tentative) */
-    u16 menuSnapshotValues[3]; /* 0x332: copied to menu panel +0x48B0 (tentative) */
-    u32 bodyCollisionFlags;    /* 0x338: combined with the current collision category. */
-    u8 thresholdMode;          /* 0x33C: values 6 through 11 qualify for the scene threshold */
-    u8 actionEnabled;          /* 0x33D: zero bypasses action mode filtering */
-    u8 actionSelectionStamp,
-        actionModeValue;     /* 0x33E: cached selection and mode value (tentative) */
-    u8 actionRequestBlocked; /* 0x340 */
-    u8 unk341[3];
+    struct SceneMessageReceiver cueReceiver; /* 0x2F8 */
+    struct EquipmentFlagState equipmentState; /* 0x32C */
+    struct PlayerActionRequest actionRequest; /* 0x33C: kinds 6 through 11 qualify for the stat threshold */
     const struct PlayerActionConfig *actionConfig; /* 0x344 */
     const u16 *inputKeys;     /* 0x348: directional key bits consumed by Player_GetInputDirection */
     u16 directionHistory[10]; /* 0x34C: signed samples; 0xFFFF means absent (read through s16) */
@@ -264,7 +290,8 @@ struct Player {
     u8 movementStatTimer;       /* 0x45E: cycles through 0..60 */
     u8 historyDirectionMode;    /* 0x45F: 1 selects direction from history */
     u8 actionRequestRestricted; /* 0x460: rejects action requests one and two */
-    u8 unk461[3];
+    u8 recoilEffectCount; /* 0x461: frames of terrain recoil effects (provisional) */
+    u8 unk462[2];
     u8 actionLatch464, actionLatch465;
     u8 colliderHeightOffset; /* 0x466: added to the spiral collider Y position. */
     u8 colliderHeightTarget,
@@ -284,7 +311,8 @@ struct Player {
     u8 actionPhase488, actionActive489;
     u8 unk48A[2];
     u8 movementVelocityLocked; /* 0x48C: suppresses velocity recalculation */
-    u8 unk48D[3];
+    u8 lockedSoundPlayed, lockedSoundTimer; /* 0x48D: cue played after one frame without contact */
+    u8 lockedFacing; /* 0x48F: facing used while movementVelocityLocked */
     struct SceneVec lockedVelocity; /* 0x490: velocity kept while movementVelocityLocked */
     struct SceneVec
         resourceStationPosition; /* 0x498: copied by Player_BeginResourceStationInteraction */
@@ -292,7 +320,7 @@ struct Player {
     u16 burstParameter;          /* 0x4A2: passed to ActionFlashBurst_Create. */
     u8 actionFourEnabled;        /* 0x4A4: permits action 4 in modes 0, 1 and 6 (tentative) */
     u8 coordinateAxis;           /* 0x4A5: 1/5 select X, other values select Z (tentative) */
-    u8 unk4A6[2];
+    u16 unk4A6;                  /* 0x4A6: frames spent pushing toward a ledge (tentative) */
     struct SceneVec cameraTarget;                     /* 0x4A8: blended focus position */
     s16 cameraOffsetX, cameraOffsetY, cameraOffsetZ;  /* 0x4B0 */
     s16 cameraOffsetActive;                           /* 0x4B6 */
@@ -307,7 +335,8 @@ struct Player {
     u16 terrainDamageTimer;      /* 0x4C6: frames accumulated under a terrain modifier. */
     u16 actionAccumulator;       /* 0x4C8: wraps by 100 and triggers Player_EmitPeriodicEffect */
     u16 particleIntervalCounter; /* 0x4CA: periodic particle emission */
-    u8 unk4CC[4];
+    u8 unk4CC[2];
+    u16 unk4CE; /* 0x4CE: frames until the next point of periodic damage (tentative) */
     u16 particleCadenceCounter;                   /* 0x4D0: emits a particle after fifteen ticks */
     u16 contactMagnitude, contactDirection;       /* 0x4D2: deferred collision response */
     u16 positionResetRequested;                   /* 0x4D6: request flag, tentative */
@@ -322,9 +351,10 @@ struct Player {
     u16 formCueParameterB;      /* 0x4EA: paired with formCueParameterA. */
     u16 actionCountdown;        /* 0x4EC: mode phase subtracts thirty per update */
     u8 actionEighteenEnabled;   /* 0x4EE: selects phase one and refreshes action parameters */
-    u8 unk4EF[3];
+    u8 unk4EF;
+    u8 dashSpeed, dashDuration; /* 0x4F0: timed resource dash */
     u8 movementRequestAnimated; /* 0x4F2: inverse of immediate movement flag */
-    u8 movementAnimationState;  /* 0x4F3: negative byte resets animation (tentative) */
+    s8 controlSlot;             /* 0x4F3: SceneActorControl slot on the player, -1 when none */
     u8 facingChangeEffects;     /* 0x4F4: bits zero/one enable/select facing cue */
     u8 savedEffectTick;         /* 0x4F5 */
     u8 movementSpeedReduction;  /* 0x4F6 */
@@ -332,7 +362,8 @@ struct Player {
     u16 chargeCounter; /* 0x4F8 (tentative) */
     u8 unk4FA[3];
     u8 chargeSoundActive; /* 0x4FD (tentative) */
-    u8 unk4FE[0x22];
+    u8 unk4FE[2];
+    u8 inputHistory[0x20];      /* 0x500: one byte per frame, newest first */
     u16 interactionPromptFlags; /* 0x520: bits OR'd in by ControlPanel based on interactionPromptCategory (tentative) */
     u16 displaySegmentCount; /* 0x522: input hits in the 32-frame history, clamped to seven for display. */
     u16 indicatorUpdateRate; /* 0x524: player input animation rate, used as the control panel phase divisor. */
@@ -349,7 +380,8 @@ struct Player {
     u8 contactCueDuration;     /* 0x53D: threshold cue duration */
     u8 unk53E[2];
     struct SceneVec savedLinkPosition; /* 0x540: set by the linked-player initialization script */
-    u8 savedLinkFacing, unk549;
+    u8 savedLinkFacing;
+    s8 unk549; /* 0x549: slot whose position script runs, negative when none (tentative) */
     u8 catalogSavedOption; /* 0x54A: menu option copied when scriptStatus[1] is zero (tentative) */
     u8 linkPositionRestored; /* 0x54B: set after restoring the linked player */
     u8 unk54C[2];
@@ -359,7 +391,7 @@ struct Player {
     u16 interactionPromptCategory; /* 0x578: selects which bit ControlPanel ORs into interactionPromptFlags (tentative) */
     u8 unk57A[0x58C - 0x57A];
     void (*triggerAnimationCallback)(struct Player *); /* 0x58C */
-    struct SceneVec cueDestination;
+    struct ContactPosition cueDestination;
     u16 recoilSpeed;             /* 0x598: decays by three quarters per update */
     u8 animationBranchRequested; /* 0x59A: selects phase one in 081502AC */
     u8 cuePhase;                 /* 0x59B: reset by cue-seven mode two (tentative) */
@@ -391,14 +423,16 @@ struct Player {
     struct PlayerOrbitingSpriteState visualEffects7D0[1];
     struct DirectionalSpriteEffect directionalEffect[1]; /* 0x7FC */
     void *directionalEffectCallback;                     /* 0x864 */
-    u8 unk868[0x140];
+    u8 unk868[8];
+    struct PlayerParticleSlot particleSlots[6];     /* 0x870 */
     struct ConvergingEffectState convergingEffects; /* 0x9A8 */
     struct SceneVec actionOrigin;                   /* 0xA80: offset copy of position (tentative) */
     u32 unkA88[1]; /* cue particle pool handle; array keeps existing storage users */
     struct SceneVec movementStart, movementDestination; /* 0xA8C, 0xA94 */
     u16 movementDuration;                               /* 0xA9C */
     u16 cueSpeed;                                       /* 0xA9E */
-    u8 unkAA0[0xE];
+    u8 targetOrbitAngle; /* 0xAA0: circling angle of the target motion (tentative) */
+    u8 unkAA1[0xD];
     u16 actionResetCounter;  /* 0xAAE: reset when starting a variant action (tentative) */
     u16 menuStatusValues[8]; /* 0xAB0: panel selects indices 0, 2 or 6 (tentative) */
     u8 unkAC0[2];

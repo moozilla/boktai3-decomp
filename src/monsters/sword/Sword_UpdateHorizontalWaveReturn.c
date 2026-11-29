@@ -1,23 +1,23 @@
-#include "monsters/sword/sword_wave_component.h"
+#include "monsters/sword/sword_task.h"
 
 extern const s16 gUnk_086149C4[];
 s32 Div(s32, s32);
-void IvyChild_UpdateAfterBob(struct SwordWaveComponent *);
-void Sword_UpdateHorizontalWaveReturn(struct SwordWaveComponent *p)
+void IvyChild_UpdateAfterBob(struct SwordComponent *);
+void Sword_UpdateHorizontalWaveReturn(struct SwordComponent *component)
 {
-    s32 wave, position;
-    const s16 *table;
-    p->rotation += p->rotationStep;
-    table = gUnk_086149C4;
-    position = p->timer;
-    wave = (table[(256 - position) & 255] >> 3) * p->multiplier;
-    p->x = p->startX + Div(p->dx * position, 128) + wave;
-    p->y = p->startY + Div(p->dy * p->timer, 128);
-    p->z = p->startZ + Div(p->dz * p->timer, 128);
-    p->timer--;
-    if (p->timer == 0) {
-        p->rotation = 128;
-        SwordWaveComponent_SetAction(p, 1, 1);
-        p->update = IvyChild_UpdateAfterBob;
+    s32 wave;
+    component->sprite.attribute += component->rotationStep;
+    wave = (gUnk_086149C4[(256 - component->timer) & 255] >> 3) * component->orbitDirection;
+    component->sprite.position.x =
+        component->origin.x + Div(component->delta.x * component->timer, 128) + wave;
+    component->sprite.position.y =
+        component->origin.y + Div(component->delta.y * component->timer, 128);
+    component->sprite.position.z =
+        component->origin.z + Div(component->delta.z * component->timer, 128);
+    component->timer--;
+    if (component->timer == 0) {
+        component->sprite.attribute = 128;
+        SwordComponent_SetAction(component, 1, 1);
+        component->update = IvyChild_UpdateAfterBob;
     }
 }

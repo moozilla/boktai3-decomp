@@ -1,16 +1,16 @@
 #include "global.h"
 #include "monsters/armor/spinning_approach_chain.h"
+#include "scene/actor/scene_actor_init_actor.h"
 
 void Armor_UpdatePartRetraction(struct Motion0818Object *);
 
 void Armor_DampPartMovement(struct Motion0818Object *p)
 {
-    u8 *parent = p->parent;
+    struct Motion0818Owner *parent = p->parent;
     p->rotation += 20;
     p->x += p->velocityX;
     p->z += p->velocityZ;
-    if (!(parent[0x5C2] & 7)) {
-        s32 value, half;
+    if (!(parent->tick & 7)) {
         if (p->velocityX == 0 && p->velocityZ == 0) {
             p->fieldA6 = 16;
             p->field52 = 16;
@@ -22,17 +22,7 @@ void Armor_DampPartMovement(struct Motion0818Object *p)
             p->dz = p->endZ - p->startZ;
             p->callback = Armor_UpdatePartRetraction;
         }
-        value = p->velocityX;
-        if (value >= 0)
-            half = value >> 1;
-        else
-            half = -(-value >> 1);
-        p->velocityX = half;
-        value = p->velocityZ;
-        if (value >= 0)
-            half = value >> 1;
-        else
-            half = -(-value >> 1);
-        p->velocityZ = half;
+        p->velocityX = MonsterInit_Half(p->velocityX);
+        p->velocityZ = MonsterInit_Half(p->velocityZ);
     }
 }

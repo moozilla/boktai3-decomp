@@ -1,120 +1,98 @@
 #include "global.h"
+#include "ui/pause/scene_hud_display.h"
+#include "player/player.h"
+#include "system/game_state/game_state.h"
 
-struct ChoiceRecord {
-    u8 slot;
-    u8 value;
-    u8 kind;
-    u8 icon;
-    u8 *entry;
-};
-struct ChoiceState {
-    u8 pad0[0x50];
-    s16 selection;
-    u8 pad52[0x68 - 0x52];
-    s16 equipment[8];
-    s16 unlocks[8];
-};
-
-u8 *Inventory_GetEquipmentEntry(s32);
+struct SceneValueEquipment *Inventory_GetEquipmentEntry(u32);
 u8 *GameState_GetUnlockDescriptor(s32);
 
-void sub_08168850(u8 *p)
+void sub_08168850(struct SceneHudState *p)
 {
     s32 count = 0;
     s32 i;
-    struct ChoiceRecord *rec;
+    struct SceneHudSecondaryOption *rec;
 
     i = 0xf4d;
-    *(u8 *)(p + i) = count;
-    *(u8 *)(p + 0xf48) = 0xff;
-    if (*(*(u8 **)(p + 0xa40) + 0x418) != 6) {
-        struct ChoiceState **state;
-        u8 *eqc;
-        u32 kind0;
+    *(u8 *)((u8 *)p + i) = count;
+    *(u8 *)&p->selection = 0xff;
+    if (p->actionOwner->actionMode != 6) {
+        struct GameState **state;
+        u8 *equipmentCount;
+        u32 equipmentType;
         i = 0;
-        state = (struct ChoiceState **)0x02000710;
-        kind0 = 0;
-        rec = (struct ChoiceRecord *)(p + 0xda8);
-        eqc = p + 0xf4d;
-        for (; i <= 7; i++) {
+        state = (struct GameState **)0x02000710;
+        equipmentType = 0;
+        rec = p->secondaryOptions;
+        equipmentCount = &p->equipmentOptionCount;
+        for (; i < 8; i++) {
             u8 *q = (u8 *)*state;
             s16 *slot;
             q += i * 2;
-            slot = (s16 *)q;
-            slot += 0x34;
+            slot = ((struct GameState *)q)->inventory;
             if (*slot >= 0) {
-                u8 *e = Inventory_GetEquipmentEntry(*slot);
-                struct ChoiceState *gs;
-                rec->slot = i;
+                struct SceneValueEquipment *e = Inventory_GetEquipmentEntry(*slot);
+                struct GameState *gs;
+                rec->value = i;
                 gs = *state;
-                rec->value = *(u16 *)(i * 2 + (u8 *)gs + 0x68);
-                rec->entry = e;
-                rec->icon = *e;
-                rec->kind = kind0;
-                if (i == gs->selection)
-                    *(s8 *)(p + 0xf48) = count;
+                rec->unlockIndex = *(gs->inventory + i);
+                rec->actionValue = (s32)e;
+                rec->icon = e->kind;
+                rec->enabled = equipmentType;
+                if (i == (s16)gs->unk50)
+                    p->selection = count;
                 rec++;
                 count++;
-                (*eqc)++;
-                state = (struct ChoiceState **)0x02000710;
+                (*equipmentCount)++;
+                state = (struct GameState **)0x02000710;
             }
         }
         {
-            struct ChoiceState **st2;
-            u32 zero;
+            struct GameState **unlockState;
+            u32 noAction;
             i = 0;
-            st2 = (struct ChoiceState **)0x02000710;
-            zero = 0;
-            {
-                s32 off = count * 8 + 0xda8;
-                rec = (struct ChoiceRecord *)(off + (u32)p);
-            }
-            for (; i <= 7; i++) {
-                u8 *q = (u8 *)*st2;
-                s16 *slot;
-                {
-                    u32 t = i * 2 + (u32)q;
-                    slot = (s16 *)t;
-                }
-                slot += 0x3c;
+            unlockState = (struct GameState **)0x02000710;
+            noAction = 0;
+            rec =
+                (struct SceneHudSecondaryOption *)(count * sizeof(*rec) + (u32)p->secondaryOptions);
+            for (; i < 8; i++) {
+                u8 *q = (u8 *)*unlockState;
+                s16 *slot = ((struct GameState *)(i * 2 + (u32)q))->inventory + 8;
                 if (*slot >= 0) {
                     u8 *e = GameState_GetUnlockDescriptor(*slot);
-                    s32 s = i + 8;
-                    struct ChoiceState *gs;
-                    rec->slot = s;
-                    gs = *st2;
-                    rec->value = *(u16 *)(i * 2 + (u8 *)gs + 0x78);
-                    rec->entry = (u8 *)zero;
+                    s32 slotId = i + 8;
+                    struct GameState *gs;
+                    rec->value = slotId;
+                    gs = *unlockState;
+                    rec->unlockIndex = (gs->inventory + 8)[i];
+                    rec->actionValue = noAction;
                     rec->icon = *e;
-                    rec->kind = 1;
-                    if (s == gs->selection)
-                        *(s8 *)(p + 0xf48) = count;
+                    rec->enabled = 1;
+                    if (slotId == (s16)gs->unk50)
+                        p->selection = count;
                     rec++;
                     count++;
                 }
             }
         }
-        if (*(s8 *)(p + 0xf48) == -1) {
-            if ((*(struct ChoiceState **)0x02000710)->selection <= 7)
-                *(s8 *)(p + 0xf48) = 0;
+        if (p->selection == -1) {
+            if ((s16)(*(struct GameState **)0x02000710)->unk50 <= 7)
+                p->selection = 0;
             else
-                *(s8 *)(p + 0xf48) = *(u8 *)(p + 0xf4d);
+                p->selection = p->equipmentOptionCount;
         }
     } else {
-        struct ChoiceRecord *r0 = (struct ChoiceRecord *)(p + 0xda8);
-        r0->slot = 3;
-        r0->value = count;
-        r0->entry = p + 0x4884;
-        *(s8 *)(p + 0xf48) = count;
+        struct SceneHudSecondaryOption *only = p->secondaryOptions;
+        only->value = 3;
+        only->unlockIndex = 0;
+        only->actionValue = (s32)&p->alternateEquipment;
+        p->selection = 0;
         count = 1;
     }
-    *(u8 *)(p + 0x13f2) = count;
-    if (count <= 15) {
-        for (; count <= 15; count++) {
-            struct ChoiceRecord *r1 = (struct ChoiceRecord *)((count * 8 + 0xda8) + p);
-            r1->slot |= 0xff;
-            r1->value |= 0xff;
-            r1->entry = 0;
-        }
+    p->secondaryCount = count;
+    for (; count < 16; count++) {
+        struct SceneHudSecondaryOption *empty = &p->secondaryOptions[count];
+        empty->value = -1;
+        empty->unlockIndex = -1;
+        empty->actionValue = 0;
     }
 }

@@ -60,3 +60,24 @@ compiler decision named, as in `notes/naturalize-pilot_2026-11-27.md`): a pointe
 assigned in both branches where the ROM computes the address in one branch; a named flag
 variable the ROM keeps in a register across a loop; two statements where one expression would
 let the compiler fold a constant.
+
+## Process: the blind verdict is the only one that counts
+
+Calibration on 2026-11-28: the blind Sonnet reviewer agrees with itself on 90% of 48 rewritten
+functions and with Opus on 88 to 94%, so one Sonnet pass is enough. Workers grade their own
+rewrites too kindly: of 12 functions they logged `minor`, 7 read as contrived to blind
+reviewers (for example a `u32 four = 4;` parked and reused as a value), and of 24 logged
+`natural`, 18 held up.
+
+* A worker's verdict in `notes/naturalize/*.tsv` is a note for the next reader. It is not
+  progress and is never reported as progress.
+* Progress is `notes/review/blind.tsv`: one row per function (path, function, verdict, tags,
+  evidence, the commit judged), written only by a blind reviewer: a fresh agent that sees the
+  function's C and this rubric, and not the linter, the worker logs, the commit message or the
+  previous verdict.
+* The queue is every function whose blind verdict is not `natural`. A function leaves the queue
+  only when a blind reviewer, judging the committed result, says `natural`.
+* After a rewrite lands, the function is judged again blind at the next integration. If it is
+  still not `natural`, it stays queued with the reviewer's evidence attached for the next
+  attempt (a stronger model, or a recorded fudge under "Interim fudges", which stays counted).
+* Report: blind natural / minor / contrived counts for the tree, and how they moved.

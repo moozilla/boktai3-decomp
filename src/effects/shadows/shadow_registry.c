@@ -21,23 +21,15 @@ struct ShadowRegistryEntry *ShadowRegistry_FindEntry(struct ShadowRegistry *regi
 
 s32 ShadowRegistry_LinkEntry(struct ShadowRegistry *registry, struct ShadowRegistryEntry *entry)
 {
-    u32 active = entry->mode;
-    struct ShadowRegistryEntry *first;
-    s32 result;
-    if (active != 0) {
-        result = -1;
-    } else {
-        entry->previous = (void *)active;
-        first = registry->head;
-        entry->next = first;
-        if (first) {
-            first->previous = entry;
-        }
-        registry->head = entry;
-        entry->mode = 1;
-        result = 0;
-    }
-    return result;
+    if (entry->mode != 0)
+        return -1;
+    entry->previous = NULL;
+    entry->next = registry->head;
+    if (entry->next)
+        entry->next->previous = entry;
+    registry->head = entry;
+    entry->mode = 1;
+    return 0;
 }
 
 s32 ShadowRegistry_UnlinkEntry(struct ShadowRegistry *registry, struct ShadowRegistryEntry *entry)
@@ -66,19 +58,15 @@ u32 ShadowRegistry_OnUpdate(void)
 
 u32 ShadowRegistry_OnDestroy(struct ShadowRegistry *registry)
 {
-    struct ShadowRegistryEntry *entry = registry->head;
-    struct ShadowRegistryEntry *next;
-    while (entry != 0) {
+    struct ShadowRegistryEntry *entry, *next;
+    for (entry = registry->head; entry != 0; entry = next) {
         next = entry->next;
         Shadow_Destroy(&entry->shadow);
         ShadowRegistry_UnlinkEntry(registry, entry);
         Heap_Free(entry);
-        entry = next;
     }
-    {
-        registry->head = (void *)0;
-        gShadowRegistry = 0;
-    }
+    registry->head = 0;
+    gShadowRegistry = 0;
     return 0;
 }
 
@@ -122,32 +110,30 @@ s32 ShadowRegistry_Create(s32 id, s32 mode, struct SceneVec *position)
     entry->id = id;
     destination = &entry->position;
     entry->position = *position;
-    if (Shadow_Initialize(&entry->shadow, destination, mode == 2) < 0)
-        goto fail;
-    if (ShadowRegistry_LinkEntry(registry, entry) < 0)
-        goto fail;
+    if (Shadow_Initialize(&entry->shadow, destination, mode == 2) < 0) {
+        Heap_Free(entry);
+        return -1;
+    }
+    if (ShadowRegistry_LinkEntry(registry, entry) < 0) {
+        Heap_Free(entry);
+        return -1;
+    }
     entry->mode = mode;
     return 0;
-fail:
-    Heap_Free(entry);
-    return -1;
 }
 
 s32 ShadowRegistry_CreateFromScript(void)
 {
-    struct ShadowScriptPosition position;
-    s32 result;
+    struct SceneVec position;
     s32 id = Script_GetKeywordValue('n', 0);
     s32 mode = Script_GetKeywordValue('m', 1);
-    if (!Script_SeekToKeyword('p')) {
-        result = -1;
-    } else {
+    if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
         position.z = Script_GetValue();
-        result = ShadowRegistry_Create(id, mode, (void *)&position);
+        return ShadowRegistry_Create(id, mode, &position);
     }
-    return result;
+    return -1;
 }
 
 s32 ShadowRegistry_Remove(s32 id)
@@ -174,7 +160,10 @@ s32 ShadowRegistry_SetEntryMode(u32 id, u32 mode)
 {
     struct ShadowRegistry *registry = ShadowRegistry_GetTask();
     struct ShadowRegistryEntry *entry;
-    if (registry == 0 || (entry = ShadowRegistry_FindEntry(registry, id)) == 0)
+    if (registry == 0)
+        return -1;
+    entry = ShadowRegistry_FindEntry(registry, id);
+    if (entry == 0)
         return -1;
     entry->mode = mode;
     if ((u8)mode == 1)
@@ -207,18 +196,15 @@ s32 ShadowRegistry_SetEntryPosition(u32 id, struct SceneVec *position)
 
 s32 ShadowRegistry_SetPositionFromScript(void)
 {
-    struct ShadowScriptPosition position;
+    struct SceneVec position;
     u32 id = Script_GetKeywordValue('n', 0);
-    s32 result;
-    if (Script_SeekToKeyword('p') == 0) {
-        result = -1;
-    } else {
+    if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
         position.z = Script_GetValue();
-        result = ShadowRegistry_SetEntryPosition(id, (void *)&position);
+        return ShadowRegistry_SetEntryPosition(id, &position);
     }
-    return result;
+    return -1;
 }
 
 void ParticleManager_ClearTaskPtr(void)

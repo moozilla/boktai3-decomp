@@ -1,5 +1,4 @@
 #include "bosses/vanargand/vanargand_projectiles.h"
-#define gDirectionSineTable gUnk_086149C4
 #include "global.h"
 #include "player/player.h"
 extern const s16 gUnk_086149C4[];

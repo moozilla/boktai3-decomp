@@ -14,27 +14,18 @@ void SceneActorBehavior_CallTerrainScript(struct RoomActor *actor)
     s32 values[12];
     struct ScriptUtilityArguments arguments;
     u32 script;
-    {
-        u32 mask = 0x80000;
-        u32 *field;
-        field = &actor->statusFlags;
-        if (*field & mask)
-            return;
-    }
-    {
-        u32 cell = actor->terrainCell;
-        u32 flags = CellData(cell)->flags;
-        if (flags & 0x43)
-            return;
-    }
-    {
-        u16 *ground = &actor->groundHeight;
-        if (*ground - actor->body.position.y > 256)
-            return;
-    }
+    u32 mask = 0x80000;
+    u32 flags;
+    if (actor->statusFlags & mask)
+        return;
+    flags = CellData(actor->terrainCell)->flags;
+    if (flags & 0x43)
+        return;
+    if (actor->groundHeight - actor->body.position.y > 256)
+        return;
     if (TerrainModifiers_FindCellOverride(actor->terrainCell, 1))
         return;
-    script = *(u16 *)&actor->script1F4;
+    script = (u16)actor->script1F4;
     if (!script)
         return;
     values[0] = actor->body.position.x;

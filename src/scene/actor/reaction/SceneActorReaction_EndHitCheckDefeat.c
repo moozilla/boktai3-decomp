@@ -10,16 +10,12 @@
 /* Clears hit timers; at zero health hands control to the defeat target and records the defeat. */
 void SceneActorReaction_EndHitCheckDefeat(struct ChaseActor *actor)
 {
-    {
-        u16 *timer = &actor->base.colliderA.responseParameter;
-        u32 zero = 0;
-        *timer = zero;
-        actor->base.hitLockTimer = zero;
-    }
+    actor->base.colliderA.responseParameter = 0;
+    actor->base.hitLockTimer = 0;
     {
         u16 *flags = &actor->base.motionFlags;
         u32 mask = ~0x2000;
-        *flags = mask & *flags;
+        *flags &= mask;
     }
     SceneActorDamage_ClearHitReaction(actor);
     if (actor->base.health > 0)
@@ -27,10 +23,7 @@ void SceneActorReaction_EndHitCheckDefeat(struct ChaseActor *actor)
     SceneActorTerrain_ClearCollisionTimers((void *)actor);
     actor->base.colliderA.responseValue = 0;
     ActorStatus_ClearDrawableFlags(actor, 1);
-    {
-        void *control = actor->base.onDefeat;
-        SceneActorTerrain_InstallControl(actor, control, 17);
-    }
+    SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 17);
     SceneActorTerrain_EnterState(actor, 3, 0, 0);
     actor->base.hitOwners = 32;
     SceneActorRecord_RecordDefeat(actor);

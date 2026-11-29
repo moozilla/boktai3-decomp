@@ -25,6 +25,15 @@ struct PhaseEntry {
     struct PhaseEntryPresentation presentation;
 };
 
+/* The four per-segment records; only the two properties set in bulk are known. */
+struct PhaseSegment {
+    u8 unknown0[6];
+    u16 halfword;
+    u8 unknown8[4];
+    u32 property;
+    u8 unknown10[0xC];
+};
+
 struct PhaseObjectMode {
     u8 flags;
     u8 unknown8E[4];
@@ -51,7 +60,7 @@ struct PhaseObject {
     u8 entryReset;
     u8 unknownA3[5];
     struct PhaseEntry entries[4];
-    u8 unknown158[0x70];
+    struct PhaseSegment segments[4];
     struct ContactCollider memberCollidersA[4], memberCollidersB[4];
     struct ContactPosition saved[4], goal, delta, start;
     s32 orbitAngles[4];
@@ -79,15 +88,16 @@ struct PhaseObject {
     s8 red, green, blue; /* the color pulse's current offsets */
     u8 unknownCC7;
     void (*update)(struct PhaseObject *);
-    u8 unknownCCC[8];
+    u8 unknownCCC[4];
+    void (*secondaryUpdate)(struct PhaseObject *);
     void (*retarget)(struct PhaseObject *);
     void (*transition)(struct PhaseObject *);
     void (*secondaryTransition)(struct PhaseObject *);
     void (*scatterTransition)(struct PhaseObject *);
-    void (*launchUpdate)(struct PhaseObject *);
+    void *launchUpdate;
     void (*attackUpdate)(struct PhaseObject *);
     void (*hitUpdate)(struct PhaseObject *); /* the hit flash, set on a damaging contact */
-    void (*phaseUpdate)(struct PhaseObject *);
+    void *phaseUpdate;
     s32 scatterDelay;
     u32 bobbingTimer;
     s32 pulseTimer; /* frames into the color pulse step */

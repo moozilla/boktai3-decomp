@@ -1,7 +1,7 @@
-#include "global.h"
+#include "link/session/room_actor.h"
 
-void SceneActorControl_OnIdle(u8 *p)
+void SceneActorControl_OnIdle(struct RoomActor *actor)
 {
-    if (p[0x2b2] != 0)
-        p[0x2b2] = 0;
+    if (actor->field2B2)
+        actor->field2B2 = 0;
 }

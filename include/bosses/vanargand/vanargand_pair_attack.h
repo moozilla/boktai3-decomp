@@ -9,7 +9,9 @@
 
 struct Player;
 struct VanargandBodyAnimation {
-    u8 unknown0[0x18];
+    u8 unknown0[8];
+    u32 renderFlags; /* 0x08: bit 0 follows actor flag bit 4 (tentative). */
+    u8 unknownC[0x18 - 0xC];
     u16 flags;
     u8 unknown1A[6];
     struct SceneVec position;
@@ -23,7 +25,8 @@ struct VanargandActionSequence {
     u8 playerReady; /* 0x14 (body +0x230): player action mode is 0 or 2 (tentative). */
     u8 step;
     u16 timer;
-    u8 unknown18[0x1E0 - 0x18];
+    u32 spriteFlags; /* 0x18: bit 0 is cleared while actor flag bit 19 is set. */
+    u8 unknown1C[0x1E0 - 0x1C];
 };
 
 void Vanargand_StopActionSequence(struct VanargandActionSequence *sequence);
@@ -32,12 +35,14 @@ struct VanargandPairAttack {
     u8 pad0[0x48];
     u32 bodyHeader[3]; /* SceneBody header preceding the world position. */
     struct SceneVec position;
-    u8 pad5C[0x90 - 0x5C];
+    struct SceneVec velocity; /* 0x5C */
+    u8 pad64[0x90 - 0x64];
     u32 callbackFrame; /* 0x90: StateActor callbackFrame. */
     s16 health;
     u8 pad96[6];
     u32 flags;
-    u8 padA0[2];
+    u8 padA0;
+    u8 modeInterrupted; /* 0xA1: cleared before the mode callback (tentative). */
     u8 phase;
     u8 action;
     u32 timer;
@@ -51,10 +56,16 @@ struct VanargandPairAttack {
     u8 animationEvent;
     u8 padB3[0xC4 - 0xB3];
     u32 actionTimer; /* 0xC4: frames in the current action phase. */
-    u8 padC8[0x100 - 0xC8];
+    s32 targetDistances[1]; /* 0xC8 */
+    u8 targetBearings[1];   /* 0xCC */
+    u8 padCD[0xE1 - 0xCD];
+    u8 healthRatio; /* 0xE1 */
+    u8 padE2[0xF0 - 0xE2];
+    u32 scriptId; /* 0xF0 */
+    u8 padF4[0x100 - 0xF4];
     void (*stateCallback)(void *, s32);
     u8 (*callback)(struct VanargandPairAttack *);
-    u8 pad108[4];
+    void *modeCallback; /* 0x108 */
     struct Player *player;
     struct SceneVec *destination; /* 0x110 */
     u8 pad114[0x118 - 0x114];
@@ -69,35 +80,48 @@ struct VanargandPairAttack {
     struct VanargandDamagePart part;
     struct MotionTrack track;
     struct VanargandAttackPair *pair;
-    u8 pad570[0x580 - 0x570];
+    s32 targetCount;      /* 0x570 */
+    u32 attackCounter;    /* 0x574 (tentative) */
+    u32 impactShake;      /* 0x578 */
+    void *projectilePool; /* 0x57C */
     u32 selected;
     u16 parameter584;
     u16 parameter;
     u16 parameter588;
     u16 drainDamage;
-    u8 pad58C[0x598 - 0x58C];
+    u16 projectileCount; /* 0x58C */
+    u16 contactForce;    /* 0x58E (tentative) */
+    u8 pad590[0x598 - 0x590];
     u16 partThresholds[3];
     u16 thresholds[3];
     u32 hitFlags;
     s16 damage;
-    u16 hitDuration;
+    s16 hitDuration;
     s16 accumulatedDamage;
-    u16 flashTimer;
-    u16 delay;
+    s16 flashTimer;
+    s16 delay;
     s16 drainStartFrame;
     s16 repeats;
-    u8 pad5B6[2];
+    s16 selectedHalf; /* 0x5B6 */
     u16 attackParameter5B8, attackParameter5BA;
-    u8 pad5BC[0x5C0 - 0x5BC];
+    u8 pad5BC[2];
+    u16 unknown5BE;
     u16 attackPhase; /* 0x5C0: cleared by the mode 25 transition (tentative). */
     s16 mode;
-    u8 unknown5C4[4];
+    u8 pairState;      /* 0x5C4: row of the pair transition table (tentative). */
+    u8 pairCursor;     /* 0x5C5: column of that row. */
+    u8 pairTransition; /* 0x5C6: the chosen transition. */
+    u8 pairLevel;      /* 0x5C7 */
     struct ContactCollider attackCollider, radialColliders[2];
     struct ContactCollider damageSource; /* Contact collider also identifies damage numbers. */
     u16 palettes[16][16];
     u8 fadeA[0xB18 - 0x918];
     u8 fadeB[0xD18 - 0xB18];
-    u8 fadeC[0xF24 - 0xD18];
+    u8 fadeC[0xF18 - 0xD18];
+    s32 paletteFrame;    /* 0xF18 */
+    u32 paletteSelector; /* 0xF1C */
+    u16 paletteMode;     /* 0xF20 */
+    u16 paletteShift;    /* 0xF22 */
     u32 variant;
     u32 stageQueued
         [3]; /* 0xF28: per stage (indexed by transition), tested by the queued action state. */
@@ -105,7 +129,7 @@ struct VanargandPairAttack {
     s32 attachment; /* 0xF38: passed to Player_AddExperience on entering state 21. */
     u16 flash;
     u16 pendingCue;
-    u8 unknownF40[4];
+    s32 debugValue; /* 0xF40 */
     void *afterimages;
 };
 

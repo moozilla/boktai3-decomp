@@ -1,13 +1,12 @@
 #include "global.h"
-void DisplayAnimation_UpdatePlayback(u8 *);
-void BestiaryDisplay_UpdateAnimations(u8 *p)
+#include "ui/books/bestiary_display.h"
+
+void DisplayAnimation_UpdatePlayback(struct BestiaryAnimation *);
+void BestiaryDisplay_UpdateAnimations(struct BestiaryDisplay *p)
 {
-    u8 *q = p + 0x28;
-    s32 i = 4;
-    do {
-        DisplayAnimation_UpdatePlayback(q);
-        q += 0x94;
-        i--;
-    } while (i >= 0);
-    DisplayAnimation_UpdatePlayback(p + 0x30c);
+    s32 i;
+
+    for (i = 0; i < 5; i++)
+        DisplayAnimation_UpdatePlayback(&p->animations[i]);
+    DisplayAnimation_UpdatePlayback(&p->animations[5]);
 }

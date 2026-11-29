@@ -1,33 +1,24 @@
 #include "global.h"
-
-struct Interp {
-    u8 pad0[4];
-    s32 x;
-    s32 x0;
-    s32 x1;
-    s32 y;
-    s32 y0;
-    s32 y1;
-    u16 t;
-    u16 len;
-};
+#include "link/serial/polar_interpolation.h"
 s32 Div(s32, s32);
-void Orbit_OffsetFromAngle(struct Interp *, void *, u32, u32);
+void Orbit_OffsetFromAngle(struct PolarInterp *, void *, u32, u32);
 
-u32 Interp_Step(struct Interp *o, void *p)
+u32 Interp_Step(struct PolarInterp *interp, void *out)
 {
-    s32 rem;
-    if (o->len != 0) {
-        o->t++;
-        if (o->t > o->len)
+    s32 remaining;
+    if (interp->duration != 0) {
+        interp->time++;
+        if (interp->time > interp->duration)
             return 1;
-        rem = o->len - o->t;
-        o->x = Div(o->x1 * rem + o->x0 * o->t, o->len);
-        o->y = Div(o->y1 * rem + o->y0 * o->t, o->len);
-        if (o->x < 0)
-            o->x += 0x10000;
-        o->x = *(u16 *)&o->x;
-        Orbit_OffsetFromAngle(o, p, (u32)o->x >> 8, (u32)(o->y << 8) >> 16);
+        remaining = interp->duration - interp->time;
+        interp->angle = Div(interp->startAngle * remaining + interp->targetAngle * interp->time,
+                            interp->duration);
+        interp->radius = Div(interp->startRadius * remaining + interp->targetRadius * interp->time,
+                             interp->duration);
+        if (interp->angle < 0)
+            interp->angle += 0x10000;
+        interp->angle &= 0xffff;
+        Orbit_OffsetFromAngle(interp, out, (u32)interp->angle >> 8, (u16)(interp->radius >> 8));
         return 0;
     }
     return 1;

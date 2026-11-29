@@ -91,12 +91,12 @@ s32 PairCallbackPool_Update(struct FollowingSpriteManager *p)
 
 u32 FollowingSpriteEffect_DestroyManager(void)
 {
-    s32 i = 0;
-    do {
+    s32 i;
+
+    for (i = 0; i < 2; i++)
         SpritePair_ReleaseSlot(i, 1);
-        i++;
-    } while (i <= 1);
-    return gSpritePairPool = 0;
+    gSpritePairPool = 0;
+    return 0;
 }
 
 s32 SpritePairPool_Initialize(struct FollowingSpriteManager *pool)
@@ -220,8 +220,7 @@ s32 SpritePairPool_StartEntry(struct FollowingPosition *position, s32 *height, u
             return -1;
     } else
         pool = gSpritePairPool;
-    key = pool->frame;
-    key = SpritePairPool_MakeKey(key, id);
+    key = SpritePairPool_MakeKey(pool->frame, id);
     if (SpritePairPool_TestUnavailable(pool, key, 1))
         return -1;
     for (i = 0; i < 2; i++) {
@@ -230,8 +229,7 @@ s32 SpritePairPool_StartEntry(struct FollowingPosition *position, s32 *height, u
             pool->entries[i].height = height;
             pool->entries[i].duration = params->duration;
             pool->entries[i].active = 1;
-            key = pool->frame;
-            key = SpritePairPool_MakeKey(key, id);
+            key = SpritePairPool_MakeKey(pool->frame, id);
             pool->entries[i].id = key;
             SpritePairEntry_CreateEffect(&pool->entries[i],
                                          FollowingSpriteEffect_OnAnimationComplete, params->value,
@@ -559,7 +557,7 @@ void SpriteParticle_LoadAnimationData(struct ScreenMoteManager *manager)
 s32 SpriteParticle_InitManager(struct ScreenMoteManager *manager)
 {
     SpriteParticle_LoadAnimationData(manager);
-    gScreenMoteManager = (u32)manager;
+    gScreenMoteManager = manager;
     return 0;
 }
 

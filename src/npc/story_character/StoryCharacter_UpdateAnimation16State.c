@@ -44,13 +44,17 @@ static inline s32 GetGroundHeight(const struct ContactPosition *pos)
 
 void StoryCharacter_UpdateAnimation16State(void *context, struct Npc *p)
 {
+    s32 height;
     u32 r;
-    struct ContactPosition *pos;
+    u16 mask;
 
-    if (p->entered != 0) {
+    if (p->entered) {
         p->entered = 0;
         p->done = 0;
         switch (p->kind) {
+            case 27:
+                r = 0x10;
+                break;
             case 4:
             case 5:
             case 6:
@@ -74,11 +78,6 @@ void StoryCharacter_UpdateAnimation16State(void *context, struct Npc *p)
             case 24:
             case 25:
             case 26:
-                r = 0;
-                break;
-            case 27:
-                r = 0x10;
-                break;
             case 28:
             case 29:
             default:
@@ -86,25 +85,19 @@ void StoryCharacter_UpdateAnimation16State(void *context, struct Npc *p)
                 break;
         }
         Actor_PlayAnimationEntry(p, r, 1, 0, 4);
-        {
-            u16 mask = 0x80 << 1;
-            p->flags |= mask;
-        }
+        mask = 0x80 << 1;
+        p->flags |= mask;
     }
     {
         u16 mask = 0x80 << 3;
         p->flags |= mask;
     }
 
-    pos = &p->pos;
-    {
-        s32 height = GetGroundHeight(pos);
-        if (p->pos.y <= height) {
-            p->pos.y = height;
-            p->done = 1;
-        } else {
-            s32 v = -p->speed;
-            p->vel.y = v;
-        }
+    height = GetGroundHeight(&p->pos);
+    if (p->pos.y <= height) {
+        p->pos.y = height;
+        p->done = 1;
+    } else {
+        p->vel.y = -p->speed;
     }
 }

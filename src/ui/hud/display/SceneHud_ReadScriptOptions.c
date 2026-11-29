@@ -1,6 +1,5 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
-#define Script_GetArgumentPc Script_GetTextSourcePc
 u32 Script_GetTextSourcePc(void);
 s32 Script_GetValueSafe(void);
 void SceneHud_ReadScriptOptions(struct SceneHudState *p)

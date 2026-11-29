@@ -1,24 +1,26 @@
 #include "monsters/statue.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
-void TrapSpellParticles_CreateDefaultBurst(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                                             s32, s32);
+#include "engine/math/monster_particle_random.h"
+void TrapSpellParticles_CreateDefaultBurst(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                                           s32);
 void Statue_RecordDefeat(void *);
-s32 Statue_UpdateDeath(struct Statue *p)
+s32 Statue_UpdateDeath(struct Statue *statue)
 {
-    if (!(p->initialDead)) {
-        if ((p->timer) <= 11) {
-            struct ContactPosition v;
-            struct ContactPosition *q = &v;
-            u32 r;
-            *q = p->sprite.position;
-            q->y += 200;
+    if (!(statue->initialDead)) {
+        if ((statue->timer) <= 11) {
+            struct ContactPosition position;
+            struct ContactPosition *raised = &position;
+            u32 random;
+            *raised = statue->sprite.position;
+            raised->y += 200;
             gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-            r = *(const u8 *)&gRandomTable[gRandomIndex];
-            TrapSpellParticles_CreateDefaultBurst(&v, 128, 32, 12, 12, 24, r, 32, 32, 1, 1, 512);
+            random = (u8)((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
+            TrapSpellParticles_CreateDefaultBurst(&position, 128, 32, 12, 12, 24, random, 32, 32, 1,
+                                                  1, 512);
         }
-        if ((p->timer) == 12) {
-            Statue_RecordDefeat(p);
+        if ((statue->timer) == 12) {
+            Statue_RecordDefeat(statue);
         }
     }
     return 0;

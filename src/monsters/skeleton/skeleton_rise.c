@@ -72,28 +72,27 @@ static inline void Skeleton_LaunchSequence(void *object, u32 selection, u8 varia
     struct ChaseActor *actor = object;
     struct SceneActorAnimationSequenceDrawable *drawable;
     actor->base.animationIndex = selection;
-    drawable = Skeleton_SequenceDrawable(actor);
+    drawable = actor->base.drawable;
     Anim_SetSequence(Skeleton_Sequence(drawable), (void *)drawable->resource, (u16)selection,
                      (u8)variant, (u8)flags);
     *restartOut = &Skeleton_Playback(actor)->restart;
 }
 
-static inline void Skeleton_CommitTile(void *obj, struct AnimSprite *tile,
-                                       u8 *savedSelection, u32 selection, u32 flags)
+static inline void Skeleton_CommitTile(void *obj, struct AnimSprite *tile, u8 *savedSelection,
+                                       u32 selection, u32 flags)
 {
     struct ChaseActor *actor = obj;
     *savedSelection = selection;
     {
         const u32 mask = 4;
         u32 mode;
-        if (flags & mask)
+        if (flags & 4)
             mode = 6;
         else
             mode = 4;
         Anim_SetKeyframes(Skeleton_TileOf(actor), actor->base.drawable, (u16)selection, 2,
                           (u16)mode);
-        flags &= 1;
-        if (flags)
+        if (flags & 1)
             *Skeleton_SpriteBits(tile) |= mask;
         else
             *Skeleton_SpriteBits(tile) &= ~4;
@@ -125,15 +124,15 @@ static inline u32 Skeleton_ReadFrame(u32 value, u32 *selectedFrame, u8 *variantR
             quadrant = SceneActorTurn_Cardinal(actor->base.body.direction);                        \
             mirrorPointer = mirrorAddress;                                                         \
             if (quadrant > 1) {                                                                    \
-                *mirrorPointer = 1;                                                                \
+                mirror = 1;                                                                        \
                 *variantAddress = 3 - quadrant;                                                    \
             } else {                                                                               \
-                *mirrorPointer = 0;                                                                \
+                mirror = 0;                                                                        \
                 *variantAddress = quadrant;                                                        \
             }                                                                                      \
         }                                                                                          \
-        entry = (void *)SceneActorProfiles_GetEntryAddress(Skeleton_ProfileId(actor),              \
-                                                           Skeleton_ProfileMode(actor), 0);        \
+        entry = SceneActorProfiles_GetEntryAddress(actor->base.profileId,                          \
+                                                   Skeleton_ProfileMode(actor), 0);                \
         variantReload = &directionVariant;                                                         \
         mirrorValue = mirror;                                                                      \
         do {                                                                                       \
@@ -147,7 +146,7 @@ static inline u32 Skeleton_ReadFrame(u32 value, u32 *selectedFrame, u8 *variantR
                                                                                                    \
         } else {                                                                                   \
                                                                                                    \
-            struct AnimSprite *tile = Skeleton_TileOf(actor);                         \
+            struct AnimSprite *tile = Skeleton_TileOf(actor);                                      \
                                                                                                    \
             selection = selection + variant;                                                       \
             savedSelection = &actor->base.animationIndex;                                          \
@@ -201,7 +200,7 @@ static inline void Skeleton_BeginDelayedTurn(void *obj, u32 saved, const u16 *ra
 {
     struct ChaseActor *actor = obj;
     struct SceneActorChaseGroup *group = SceneActorChase_GroupOf(actor);
-    if (!SceneActorChase_QueryMotionFlagComponent(actor, 0x400) &&
+    if (!SceneActorChase_MotionFlags(actor, 0x400) &&
         !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
         group->turn.direction =
             SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
@@ -249,8 +248,7 @@ static inline void Skeleton_ArriveAfterDelay(void *obj)
         player = 0;
     }
     if (cell != actor->base.terrainCell &&
-        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags,
-                                0x20000))
+        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags, 0x20000))
         goto reroute;
     if (SceneActorChase_MotionFlags(actor, 0x400))
         return;
@@ -265,14 +263,11 @@ static inline void Skeleton_ArriveAfterDelay(void *obj)
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         SceneActorChase_SetTypedState(actor, 0, 0, 5);
         Skeleton_SnapDelayedRoute(group->destination, &group->homeRoute);
-        (group->destination)->y = MonsterInit_TerrainHeight(
+        group->destination->y = MonsterInit_TerrainHeight(
             SceneActorChase_CellAt(group->destination), group->destination);
-        (group->destination)->pad = 0;
+        group->destination->pad = 0;
     }
-    {
-        u8 saved = actor->base.body.direction;
-        Skeleton_BeginDelayedTurn(obj, saved, randomSamples);
-    }
+    Skeleton_BeginDelayedTurn(obj, actor->base.body.direction, randomSamples);
     SceneActorTerrain_RequestRetreatRoute(obj);
     actor->base.field2C2 = 0x20;
     return;
@@ -323,9 +318,10 @@ void Skeleton_UpdateRiseRecovery(struct ChaseActor *actor)
             flags = &actor->base.motionFlags;
             if (actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED) {
                 u32 mask = 0x200;
-                u16 blocked = SceneActorChase_FlagComponentBits(
-                    (struct SceneActorChaseFlags16 *)&actor->base.motionFlags, mask);
-                if (blocked || actor->base.animationIndex == 0x67) {
+                u16 blocked;
+                if ((SceneActorChase_FlagComponentBits(
+                        (struct SceneActorChaseFlags16 *)&actor->base.motionFlags, mask)) ||
+                    actor->base.animationIndex == 0x67) {
                     s32 finalQuadrant;
                     SKELETON_PLAY_RISE(0x67, done7, finalQuadrant);
                 done7:
@@ -353,8 +349,9 @@ void Skeleton_UpdateRiseRecovery(struct ChaseActor *actor)
 
 u8 SceneActorReaction_BeginContactResponse(void *);
 
-static inline void Skeleton_SnapDelayedRoute_UpdateDelayedArrival(struct ContactPosition *position,
-                                                      struct SceneActorRegistryRoute *route)
+static inline void
+Skeleton_SnapDelayedRoute_UpdateDelayedArrival(struct ContactPosition *position,
+                                               struct SceneActorRegistryRoute *route)
 {
     position->x = route->point->x;
     position->z = route->point->z;
@@ -362,7 +359,7 @@ static inline void Skeleton_SnapDelayedRoute_UpdateDelayedArrival(struct Contact
 }
 
 static inline void Skeleton_BeginDelayedTurn_UpdateDelayedArrival(void *obj, u32 saved,
-                                                      const u16 *randomSamples)
+                                                                  const u16 *randomSamples)
 {
     struct ChaseActor *actor = obj;
     struct SceneActorChaseGroup *group = &actor->group;
@@ -408,8 +405,7 @@ static inline u8 Skeleton_ArriveAfterDelay_UpdateDelayedArrival(void *obj)
         player = 0;
     }
     if (cell != actor->base.terrainCell &&
-        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags,
-                                0x20000))
+        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags, 0x20000))
         goto reroute;
     if (SceneActorChase_MotionFlags(actor, 0x400))
         return 0;
@@ -424,28 +420,22 @@ static inline u8 Skeleton_ArriveAfterDelay_UpdateDelayedArrival(void *obj)
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         SceneActorChase_SetBehavior(actor, 5);
         Skeleton_SnapDelayedRoute_UpdateDelayedArrival(group->destination, &group->homeRoute);
-        (group->destination)->y = SceneActorChase_HeightAt(
-            SceneActorChase_CellAt(group->destination), group->destination);
-        (group->destination)->pad = 0;
+        group->destination->y = SceneActorChase_HeightAt(SceneActorChase_CellAt(group->destination),
+                                                         group->destination);
+        group->destination->pad = 0;
     }
-    {
-        u8 saved = actor->base.body.direction;
-        Skeleton_BeginDelayedTurn_UpdateDelayedArrival(obj, saved, randomSamples);
-    }
+    Skeleton_BeginDelayedTurn_UpdateDelayedArrival(obj, actor->base.body.direction, randomSamples);
     SceneActorTerrain_RequestRetreatRoute(obj);
     actor->base.field2C2 = 0x20;
     return 0;
-reroute: {
+reroute:
     SceneActorChase_CellCenter(cell, &target);
     if (SceneActorChase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        goto success;
-}
+        return 1;
     callback = &group->fallback;
 invoke:
     Callback_InvokeActor(actor, *callback);
     return 0;
-success:
-    return 1;
 }
 
 void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
@@ -472,8 +462,9 @@ void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
                                           group->destination)) {
                 SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
                 SceneActorChase_SetState(actor, 3, 0, 0);
-            } else
+            } else {
                 group->destination->pad = 1;
+            }
         }
     } else
         actor->base.counter2AC++;
@@ -481,7 +472,8 @@ void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
 
 extern const u32 gUnk_08606098[];
 
-void Skeleton_SetAttackControlTable(u8 *p)
+void Skeleton_SetAttackControlTable(void *object)
 {
-    *(const u32 **)(p + 0x288) = gUnk_08606098;
+    struct ChaseActor *actor = object;
+    actor->base.alternateBehaviorCallbacks = (void **)gUnk_08606098;
 }

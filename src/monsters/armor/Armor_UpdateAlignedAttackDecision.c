@@ -43,9 +43,8 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
     s32 ax;
     s32 ay;
     s32 az;
-    s16 *cooldown = &p->attackCooldown;
-    if ((*cooldown) > 0)
-        --(*cooldown);
+    if (p->attackCooldown > 0)
+        --p->attackCooldown;
     if ((p->phase != 255) && (p->behavior != 20))
         return;
     ARMOR_ALIGNED_GRID(dx, dy, dz, ax, ay, az, gGameState, p);
@@ -57,23 +56,33 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
                     ActorController_SetBehavior(p, 12);
                     break;
                 }
-                if ((p->behavior != 20) || (!(p->taskFlags & 4)))
-                    goto idle;
+                if ((p->behavior != 20) || (!(p->taskFlags & 4))) {
+                    ActorController_SetBehaviorIfFinished(p, 20);
+
+                    break;
+                }
                 if (dx == 0) {
                     if (dz < 0) {
                         if (p->facing == 192)
                             goto aligned0;
                     } else if (p->facing == 64)
                         goto aligned0;
-                    goto idle;
+                    {
+                        ActorController_SetBehaviorIfFinished(p, 20);
+
+                        break;
+                    }
                 aligned0:
                     if ((ay <= 127) && (az <= 1)) {
                         p->decision = 1;
                         ActorController_SetBehavior(p, 3);
                         break;
                     }
-                    if (az > 3)
-                        goto idle;
+                    if (az > 3) {
+                        ActorController_SetBehaviorIfFinished(p, 20);
+
+                        break;
+                    }
                     p->decision = 1;
                     ActorController_SetBehavior(p, 10);
                     break;
@@ -83,24 +92,37 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
                             goto aligned1;
                     } else if (p->facing == 0)
                         goto aligned1;
-                    goto idle;
+                    {
+                        ActorController_SetBehaviorIfFinished(p, 20);
+
+                        break;
+                    }
                 aligned1:
                     if ((ay <= 127) && (ax <= 1)) {
                         p->decision = 1;
                         ActorController_SetBehavior(p, 3);
                         break;
                     }
-                    if (ax > 3)
-                        goto idle;
-                } else
-                    goto idle;
+                    if (ax > 3) {
+                        ActorController_SetBehaviorIfFinished(p, 20);
+
+                        break;
+                    }
+                } else {
+                    ActorController_SetBehaviorIfFinished(p, 20);
+
+                    break;
+                }
                 p->decision = 1;
                 ActorController_SetBehavior(p, 10);
                 break;
 
             case 1:
-                if (p->behavior == 3)
-                    goto recover;
+                if (p->behavior == 3) {
+                    ActorController_SetBehavior(p, 4);
+
+                    break;
+                }
                 if ((p->behavior == 21) && (!((u16)(p->taskFlags & 4))))
                     *decision = 0;
                 if (dx == 0) {
@@ -121,8 +143,10 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
                         goto aligned3;
                     goto reset;
                 aligned3:
-                    if ((ay <= 127) && (ax <= 1))
-                        goto attack2;
+                    if ((ay <= 127) && (ax <= 1)) {
+                        ActorController_SetBehavior(p, 3);
+                        break;
+                    }
                 } else
                     goto reset;
                 ActorController_SetBehaviorIfFinished(p, 21);
@@ -153,7 +177,6 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
         switch (*decision) {
             case 0:
                 if (p->behavior == 3) {
-                recover:
                     ActorController_SetBehavior(p, 4);
 
                     break;
@@ -176,13 +199,12 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
                     p->collisionCooldown = 0;
                     break;
                 }
-            idle:
                 ActorController_SetBehaviorIfFinished(p, 20);
 
                 break;
 
             case 1:
-                if ((*cooldown) <= 0) {
+                if (p->attackCooldown <= 0) {
                     ActorController_SetBehavior(p, 6);
                     *decision = 0;
                     p->secondaryCooldown = 0;

@@ -1,12 +1,10 @@
-#include "global.h"
+#include "bosses/nidhoggr/nidhoggr_effect_pool.h"
 
-void Collider_Remove(u8 *);
-u32 Sprite_Remove(u8 *);
-void ScaledShadow_Destroy(u8 *);
+void ScaledShadow_Destroy(void *);
 
-void Nidhoggr_DestroyShadowedEffect(u8 *p)
+void Nidhoggr_DestroyShadowedEffect(struct NidhoggrOwnedEffect *effect)
 {
-    Collider_Remove(p + 0x120);
-    Sprite_Remove(p + 0x24);
-    ScaledShadow_Destroy(p + 0x60);
+    Collider_Remove(&effect->bodyCollider);
+    Sprite_Remove(&effect->sprite);
+    ScaledShadow_Destroy(effect->shadow);
 }

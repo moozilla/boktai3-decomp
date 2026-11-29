@@ -2,88 +2,73 @@
 #include "engine/video/palette_pulse.h"
 #include "ui/game_over/particle_pool.h"
 
-void Palette_UpdateHighlightPulse(u16 *out, u8 *c)
+void Palette_UpdateHighlightPulse(u16 *out, u8 *counter)
 {
-    u32 v = *c;
-    u32 r = 0x1f;
-    if (v > 9) {
-        r = 0x1b;
-        if (v > 0x11) {
-            r = 0x12;
-            if (v > 0x19) {
-                r = 0xa;
-                if (v > 0x21) {
-                    r = 0x1b;
-                    if (v <= 0x29)
-                        r = 0x12;
-                }
-            }
-        }
-    }
-    *c = *c + 1;
-    if (*c > 0x31)
-        *c = 0;
-    *out = r;
+    u32 frame = *counter;
+    u32 color;
+
+    if (frame < 10)
+        color = 31;
+    else if (frame < 18)
+        color = 27;
+    else if (frame < 26)
+        color = 18;
+    else if (frame < 34)
+        color = 10;
+    else if (frame < 42)
+        color = 18;
+    else
+        color = 27;
+    (*counter)++;
+    if (*counter >= 50)
+        *counter = 0;
+    *out = color;
 }
 
 extern const s16 gUnk_086149C4[];
 
-void SpiralParticles_UpdateParticle(struct ParticlePool *p, struct PoolParticle *s)
+static inline s32 TruncatePoolOffset(s32 value)
 {
-    s32 delta;
-    s32 product2;
-    s32 product;
-    s32 deltaZ;
-    s->tail.control.angle += s->tail.control.angularSpeed;
-    product2 = s->tail.control.radius * gUnk_086149C4[(s->tail.control.angle + 0x40) & 0xff];
-    if (product2 >= 0)
-        delta = product2 >> 12;
-    else
-        delta = -(-product2 >> 12);
-    s->tail.position.axis.x += delta;
-    product = s->tail.control.radius * gUnk_086149C4[s->tail.control.angle];
-    if (product >= 0)
-        deltaZ = product >> 12;
-    else
-        deltaZ = -(-product >> 12);
-    s->tail.position.axis.z += deltaZ;
-    if (p->frame >= s->tail.control.expandDelay) {
-        if (!(p->frame & 7) && s->tail.control.angularSpeed > 2)
-            s->tail.control.angularSpeed--;
-        s->tail.control.radius += 6;
-        s->tail.position.axis.y += s->tail.control.riseSpeed;
-    } else
-        s->tail.control.radius++;
-    switch (s->tail.control.kind) {
+    return value >= 0 ? value >> 12 : -(-value >> 12);
+}
+
+void SpiralParticles_UpdateParticle(struct ParticlePool *pool, struct PoolParticle *particle)
+{
+    particle->tail.control.angle += particle->tail.control.angularSpeed;
+    particle->tail.position.axis.x +=
+        TruncatePoolOffset(particle->tail.control.radius * gUnk_086149C4[(particle->tail.control.angle + 64) & 255]);
+    particle->tail.position.axis.z +=
+        TruncatePoolOffset(particle->tail.control.radius * gUnk_086149C4[particle->tail.control.angle]);
+    if (pool->frame >= particle->tail.control.expandDelay) {
+        if (!(pool->frame & 7) && particle->tail.control.angularSpeed > 2)
+            particle->tail.control.angularSpeed--;
+        particle->tail.control.radius += 6;
+        particle->tail.position.axis.y += particle->tail.control.riseSpeed;
+    } else {
+        particle->tail.control.radius++;
+    }
+    switch (particle->tail.control.kind) {
         case 0:
-            if (s->tail.control.animationPhase == 0)
-                SpriteDrawable_SelectTileFrame(s, p->resource, 2);
-            else if (s->tail.control.animationPhase == 4)
-                SpriteDrawable_SelectTileFrame(s, p->resource, 3);
+            if (particle->tail.control.animationPhase == 0)
+                SpriteDrawable_SelectTileFrame(particle, pool->resource, 2);
+            else if (particle->tail.control.animationPhase == 4)
+                SpriteDrawable_SelectTileFrame(particle, pool->resource, 3);
             break;
         case 1:
-            if (s->tail.control.animationPhase == 0)
-                SpriteDrawable_SelectTileFrame(s, p->resource, 4);
-            else if (s->tail.control.animationPhase == 4)
-                SpriteDrawable_SelectTileFrame(s, p->resource, 5);
+            if (particle->tail.control.animationPhase == 0)
+                SpriteDrawable_SelectTileFrame(particle, pool->resource, 4);
+            else if (particle->tail.control.animationPhase == 4)
+                SpriteDrawable_SelectTileFrame(particle, pool->resource, 5);
             break;
     }
-    if (++s->tail.control.animationPhase > 7)
-        s->tail.control.animationPhase = 0;
+    if (++particle->tail.control.animationPhase > 7)
+        particle->tail.control.animationPhase = 0;
 }
 
 void ParticlePool_UpdateLinearParticle(struct ParticlePool *pool, struct PoolParticle *particle)
 {
-    {
-        u16 x = particle->tail.control.velocityX;
-        u16 y = particle->tail.position.axis.x;
-        particle->tail.position.axis.x = x + y;
-    }
-    {
-        u16 x = particle->tail.control.velocityZ;
-        u16 y = particle->tail.position.axis.z;
-        particle->tail.position.axis.z = x + y;
-    }
+    particle->tail.position.axis.x += particle->tail.control.velocityX;
+    particle->tail.position.axis.z += particle->tail.control.velocityZ;
     particle->tail.control.animationPhase++;
     if (particle->tail.control.animationPhase == 5) {
         switch (particle->tail.control.kind) {
@@ -97,33 +82,26 @@ void ParticlePool_UpdateLinearParticle(struct ParticlePool *pool, struct PoolPar
     }
 }
 
-static inline s32 TruncatePoolOffset(s32 value)
-{
-    return value >= 0 ? value >> 12 : -(-value >> 12);
-}
-
-void ParticlePool_SpawnJitteredParticle(struct ParticlePool *inPool, struct SceneVec *position,
+void ParticlePool_SpawnJitteredParticle(struct ParticlePool *pool, struct SceneVec *position,
                                         s32 angle, u32 kind)
 {
     s32 i;
-    struct PoolParticle *p;
     union ParticleRandomTableSource randomSource;
     const u16 *table;
+
     for (i = 0; i < 16; i++) {
-        if (!inPool->particles[i].tail.control.active) {
+        if (!pool->particles[i].tail.control.active)
             break;
-        }
     }
-
     if (i < 16) {
-        {
+        struct PoolParticle *particle = &pool->particles[i];
 
+        particle->flags &= ~1;
+        particle->tail.position.signedAxis = *position;
+        {
             u32 *randomIndex;
             u32 range;
             u32 index;
-            p = &inPool->particles[i];
-            p->flags &= ~1;
-            p->tail.position.signedAxis = *position;
             randomSource.halves[0] = (u16)RANDOM_TABLE_ADDR;
             randomSource.halves[1] = RANDOM_TABLE_ADDR >> 16;
             table = ParticleRandom_GetTable(&randomSource);
@@ -133,72 +111,74 @@ void ParticlePool_SpawnJitteredParticle(struct ParticlePool *inPool, struct Scen
             index &= 0x3FF;
             {
                 u32 random = table[index];
-                s32 x = (u16)p->tail.position.signedAxis.x;
+                s32 x = (u16)particle->tail.position.signedAxis.x;
                 x -= 63;
                 range = 0x7F;
                 random &= range;
-                p->tail.position.signedAxis.x = x + random;
+                particle->tail.position.signedAxis.x = x + random;
             }
             index = (index + 1) & 0x3FF;
             *randomIndex = index;
             {
                 u32 random = ParticleRandom_ReadCursor(table, &index);
-                s32 z = (u16)p->tail.position.signedAxis.z;
+                s32 z = (u16)particle->tail.position.signedAxis.z;
                 z -= 63;
                 random &= range;
-                p->tail.position.signedAxis.z = z + random;
+                particle->tail.position.signedAxis.z = z + random;
             }
         }
-        p->tail.position.signedAxis.y += 128;
+        particle->tail.position.signedAxis.y += 128;
         if (kind != 0) {
             if (kind == 1) {
-                if ((i & kind) == 0)
-                    SpriteDrawable_SelectTileFrame(p, inPool->resource, 4);
+                if ((i & 1) == 0)
+                    SpriteDrawable_SelectTileFrame(particle, pool->resource, 4);
                 else
-                    SpriteDrawable_SelectTileFrame(p, inPool->resource, 5);
+                    SpriteDrawable_SelectTileFrame(particle, pool->resource, 5);
             }
-        } else if ((i & 1) == 0)
-            SpriteDrawable_SelectTileFrame(p, inPool->resource, 2);
-        else
-            SpriteDrawable_SelectTileFrame(p, inPool->resource, 3);
-        p->tail.control.velocityX = TruncatePoolOffset(6 * gUnk_086149C4[(angle + 64) & 255]);
-        p->tail.control.velocityZ = TruncatePoolOffset(6 * gUnk_086149C4[angle & 255]);
-        p->tail.control.animationPhase = 0;
-        p->tail.control.state = 1;
+        } else if ((i & 1) == 0) {
+            SpriteDrawable_SelectTileFrame(particle, pool->resource, 2);
+        } else {
+            SpriteDrawable_SelectTileFrame(particle, pool->resource, 3);
+        }
+        particle->tail.control.velocityX =
+            TruncatePoolOffset(6 * gUnk_086149C4[(angle + 64) & 255]);
+        particle->tail.control.velocityZ = TruncatePoolOffset(6 * gUnk_086149C4[angle & 255]);
+        particle->tail.control.animationPhase = 0;
+        particle->tail.control.state = 1;
         {
             u32 index = (gRandomIndex + 1) & 0x3FF;
             gRandomIndex = index;
             {
                 u32 random = *(u16 *)((index << 1) + RANDOM_TABLE_ADDR);
-                u32 range = 7;
-                p->tail.control.lifetime = (random & range) + 8;
+                particle->tail.control.lifetime = (random & 7) + 8;
             }
         }
-        p->tail.control.active = 1;
-        p->tail.control.kind = kind;
+        particle->tail.control.active = 1;
+        particle->tail.control.kind = kind;
     }
 }
 
-void SpriteParticles_UpdateEntries(struct ParticlePool *p)
+void SpriteParticles_UpdateEntries(struct ParticlePool *pool)
 {
-    struct PoolParticle *entry = p->particles;
-    struct ParticlePoolControl *control = &p->particles[0].tail.control;
-    int i = 15;
-    do {
+    struct PoolParticle *particle = pool->particles;
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        struct ParticlePoolControl *control = &pool->particles[i].tail.control;
+
         if (control->active) {
             if (--control->lifetime == 0) {
-                entry->flags |= 1;
+                particle->flags |= 1;
                 control->active = 0;
             } else if (control->state == 0) {
-                SpiralParticles_UpdateParticle(p, entry);
+                SpiralParticles_UpdateParticle(pool, particle);
             } else {
-                ParticlePool_UpdateLinearParticle(p, entry);
+                ParticlePool_UpdateLinearParticle(pool, particle);
             }
         }
-        entry++;
-        control = (void *)((u8 *)control + sizeof(*entry));
-    } while (--i >= 0);
-    p->frame++;
+        particle++;
+    }
+    pool->frame++;
 }
 
 s32 ParticlePool_OnUpdate(struct ParticlePool *pool)
@@ -209,13 +189,10 @@ s32 ParticlePool_OnUpdate(struct ParticlePool *pool)
 
 s32 ParticlePool_OnDestroy(struct ParticlePool *pool)
 {
-    struct PoolParticle *particle = pool->particles;
-    s32 remaining = 15;
-    do {
-        Effect_Remove(particle);
-        particle++;
-        remaining--;
-    } while (remaining >= 0);
+    s32 i;
+
+    for (i = 0; i < 16; i++)
+        Effect_Remove(&pool->particles[i]);
     return 0;
 }
 
@@ -332,15 +309,16 @@ s32 ParticlePool_Init(struct ParticlePool *p)
 
 struct ParticlePool *ParticlePool_Create(void)
 {
-    struct ParticlePool *p = Task_Create(10, 0x43c);
-    if (p == 0)
+    struct ParticlePool *pool = Task_Create(10, sizeof(struct ParticlePool));
+
+    if (!pool)
         return 0;
-    Task_SetCallbacks(p, ParticlePool_OnUpdate, ParticlePool_OnDestroy);
-    if (ParticlePool_Init(p) < 0) {
-        Task_Kill(p);
+    Task_SetCallbacks(pool, ParticlePool_OnUpdate, ParticlePool_OnDestroy);
+    if (ParticlePool_Init(pool) < 0) {
+        Task_Kill(pool);
         return 0;
     }
-    return p;
+    return pool;
 }
 
 void ParticlePool_Destroy(struct ParticlePool *p)
@@ -351,10 +329,9 @@ void ParticlePool_Destroy(struct ParticlePool *p)
 void ParticlePool_EmitTriple(struct ParticlePool *pool, struct SceneVec *position, s32 angle,
                              u32 kind)
 {
+    struct ParticlePool *self = pool;
     s32 i;
-    struct ParticlePool *saved;
-    saved = pool;
-    for (i = 2; i >= 0; i--) {
-        ParticlePool_SpawnJitteredParticle(saved, position, angle, kind);
-    }
+
+    for (i = 0; i < 3; i++)
+        ParticlePool_SpawnJitteredParticle(self, position, angle, kind);
 }

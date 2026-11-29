@@ -1,19 +1,18 @@
+#include "engine/math/monster_particle_random.h"
 #include "effects/projectiles/pursuing_actor.h"
 #include "player/player.h"
+#include "engine/math/scene_vec_polar.h"
 
 void TwinSpriteEffect_InitGraphics(struct PursuingActor *effect)
 {
-    s32 i = 0;
-    do {
-        struct PursuingActorTrail *sprite = &effect->trail[i];
-        void *graphics = sprite->graphics;
-        AnimData_Load(graphics, 0x354d);
-        Sprite_Init(sprite, graphics, 0);
-        AnimData_SelectPaletteBank(graphics, 0x2e2);
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        AnimData_Load(effect->trail[i].graphics, 0x354d);
+        Sprite_Init(&effect->trail[i], effect->trail[i].graphics, 0);
+        AnimData_SelectPaletteBank(effect->trail[i].graphics, 0x2e2);
         effect->trail[i].sprite.flags = 0x201;
         effect->trail[i].lifetime = 0;
-        i++;
-    } while (i < 2);
+    }
     effect->trailIndex = 0;
     effect->trailPeriod = 2;
 }
@@ -21,10 +20,9 @@ void TwinSpriteEffect_InitGraphics(struct PursuingActor *effect)
 void TwinSpriteEffect_EmitTrail(struct PursuingActor *p)
 {
     if (!Mod(p->timer, p->trailPeriod)) {
-        Anim_SetSequence((void *)&p->trail[p->trailIndex].sequence, (void *)p->sequenceResource, 1,
-                         0, 0);
+        Anim_SetSequence(&p->trail[p->trailIndex].sequence, p->sequenceResource, 1, 0, 0);
         PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->trail[p->trailIndex].sprite,
-                               (struct DisplaySequenceState *)&p->trail[p->trailIndex].sequence);
+                               &p->trail[p->trailIndex].sequence);
         p->trail[p->trailIndex].sprite.position = p->position;
         p->trail[p->trailIndex].sprite.flags &= ~1;
         p->trail[p->trailIndex].sprite.flags |= 2;
@@ -37,84 +35,69 @@ void TwinSpriteEffect_EmitTrail(struct PursuingActor *p)
 
 void TimedEffect_UpdateVisibility(struct PursuingActor *effect)
 {
-    s32 i = 0;
-    do {
+    s32 i;
+    for (i = 0; i < 2; i++) {
         if (effect->trail[i].lifetime) {
             if (--effect->trail[i].lifetime == 0)
                 effect->trail[i].sprite.flags = (effect->trail[i].sprite.flags | 1) & ~2;
         }
-        i++;
-    } while (i <= 1);
+    }
 }
 
 void SwooshProjectile_RemoveTrailSprites(struct PursuingActor *actor)
 {
-    struct PursuingActorTrail *trail = actor->trail;
-    s32 i = 1;
-    do {
-        Sprite_Remove(trail);
-        trail++;
-    } while (--i >= 0);
+    s32 i;
+    for (i = 0; i < 2; i++)
+        Sprite_Remove(&actor->trail[i]);
+}
+
+static inline void Disable(struct ContactCollider *c)
+{
+    c->flags |= 4;
 }
 
 void SwooshProjectile_OnPrimaryColliderContact(u32 a, u32 b, struct PursuingActor *actor)
 {
-    struct PursuingActor *self = actor;
-    struct ContactCollider *collider;
     actor->active = 2;
     actor->entered = 1;
-    collider = &self->primary;
-    collider->flags |= 4;
-    collider = &self->secondary;
-    collider->flags |= 4;
+    Disable(&actor->primary);
+    Disable(&actor->secondary);
 }
 
 void SlashEffect_OnSecondaryColliderContact(u32 a, u32 b, struct PursuingActor *actor)
 {
-    struct PursuingActor *self = actor;
-    struct ContactCollider *collider;
     actor->active = 2;
     actor->entered = 1;
-    collider = &self->primary;
-    collider->flags |= 4;
-    collider = &self->secondary;
-    collider->flags |= 4;
+    Disable(&actor->primary);
+    Disable(&actor->secondary);
 }
 
 void PursuingActor_InitColliders(struct PursuingActor *actor, s32 a, s32 b, s32 c, s32 d,
                                  s32 unused1, s32 unused2, s32 unused3)
 {
     struct ActorColliderExtent size, offset;
-    void *collider;
-    void *position;
-    void *secondary;
     size.x = 32;
     size.y = 64;
     size.z = 32;
     offset.x = 0;
     offset.y = 0;
     offset.z = 0;
-    collider = &actor->primary;
-    Collider_Init(collider, 0, 0x2401, 0, 16, &size, &offset);
-    Collider_SetAttackProperties(collider, a, b, 0, c, d);
-    Collider_SetCallback(collider, SwooshProjectile_OnPrimaryColliderContact, actor);
-    position = &actor->position;
-    Collider_SetPosition(collider, position, 0);
-    secondary = &actor->secondary;
-    Collider_Init(secondary, 0, 0x5000, 0, 16, &size, &offset);
-    Collider_SetBodyProperties(secondary, 0, 0, 0);
-    Collider_SetCallback(secondary, SlashEffect_OnSecondaryColliderContact, actor);
-    Collider_SetPosition(secondary, position, 0);
-    Collider_Refresh(secondary);
+    Collider_Init(&actor->primary, 0, 0x2401, 0, 16, &size, &offset);
+    Collider_SetAttackProperties(&actor->primary, a, b, 0, c, d);
+    Collider_SetCallback(&actor->primary, SwooshProjectile_OnPrimaryColliderContact, actor);
+    Collider_SetPosition(&actor->primary, &actor->position, 0);
+    Collider_Init(&actor->secondary, 0, 0x5000, 0, 16, &size, &offset);
+    Collider_SetBodyProperties(&actor->secondary, 0, 0, 0);
+    Collider_SetCallback(&actor->secondary, SlashEffect_OnSecondaryColliderContact, actor);
+    Collider_SetPosition(&actor->secondary, &actor->position, 0);
+    Collider_Refresh(&actor->secondary);
 }
 
 void SlashEffect_UpdateColliders(struct PursuingActor *actor)
 {
-    struct ContactCollider *primary = &actor->primary;
-    struct SceneVec *position = &actor->position;
-    Collider_SetPosition(primary, position, 0);
-    Collider_SetPosition(&actor->secondary, position, 0);
-    Collider_Refresh(primary);
+    Collider_SetPosition(&actor->primary, &actor->position, 0);
+    Collider_SetPosition(&actor->secondary, &actor->position, 0);
+    Collider_Refresh(&actor->primary);
 }
 
 static inline u8 Tst(u32 *m, s32 i)
@@ -142,10 +125,10 @@ struct PursuingActor *SlashEffect_AllocateSlot(struct PursuingActorManager *b)
 void PursuingActor_TurnTowardPlayer(struct PursuingActor *actor)
 {
     struct SceneVec delta;
-    struct SceneVec *out;
+    struct SceneVec *toTarget;
     struct Player **players;
-    struct SceneVec *left, *right;
-    s32 angle, difference, magnitude;
+    struct SceneVec *target, *from;
+    s32 difference;
     if (actor->turnDelay) {
         actor->turnDelay--;
         return;
@@ -153,22 +136,18 @@ void PursuingActor_TurnTowardPlayer(struct PursuingActor *actor)
     if (!actor->turnTimer)
         return;
     players = gPlayers;
-    out = &delta;
-    right = &actor->position;
-    left = &players[0]->position;
-    delta.x = left->x - actor->position.x;
-    out->y = left->y - right->y;
-    out->z = left->z - right->z;
-    angle = Math_Atan2(delta.x, out->z);
-    difference = angle - actor->heading;
+    toTarget = &delta;
+    from = &actor->position;
+    target = &players[0]->position;
+    delta.x = target->x - actor->position.x;
+    toTarget->y = target->y - from->y;
+    toTarget->z = target->z - from->z;
+    difference = Math_Atan2(delta.x, toTarget->z) - actor->heading;
     if (difference > 128)
         difference -= 256;
     else if (difference < -128)
         difference += 256;
-    magnitude = difference;
-    if (difference < 0)
-        magnitude = -difference;
-    if (magnitude > 8) {
+    if (abs(difference) > 8) {
         if (difference > 0)
             actor->heading += actor->turnSpeed;
         else
@@ -185,13 +164,6 @@ void PursuingActor_TurnTowardPlayer(struct PursuingActor *actor)
 
 void PursuingActor_NoOp(void)
 {
-}
-
-static inline s32 Truncate(s32 v)
-{
-    if (v >= 0)
-        return v >> 12;
-    return -((-v) >> 12);
 }
 
 static inline s32 CellIndex(struct SceneVec *p)
@@ -216,152 +188,53 @@ static inline u8 *CellData(s32 index)
 
 static inline void AddPosition(struct SceneVec *out, struct SceneVec *a, struct SceneVec *b)
 {
-    {
-        u32 v = (u16)a->x;
-        out->x = v + (u16)b->x;
-    }
-    {
-        u32 v = (u16)a->y;
-        out->y = v + (u16)b->y;
-    }
-    {
-        u32 v = (u16)a->z;
-        out->z = v + (u16)b->z;
-    }
+    out->x = a->x + b->x;
+    out->y = a->y + b->y;
+    out->z = a->z + b->z;
 }
 
 void PursuingActor_AdvanceChase(struct PursuingActorManager *unused, struct PursuingActor *p)
 {
     struct SceneVec next;
-    struct SceneVec *velocity;
-    struct SceneVec *position;
-    s32 angle;
-    s32 magnitude;
-    s32 cell, x, z;
-    {
-        u8 *entered = &p->entered;
-        if (*entered) {
-            p->timer = 0;
-            *entered = 0;
-        }
+    if (p->entered) {
+        p->timer = 0;
+        p->entered = 0;
     }
     TwinSpriteEffect_EmitTrail(p);
     TimedEffect_UpdateVisibility(p);
-    {
-        u8 *heading = &p->heading;
-        u16 *speed = &p->speed;
-        velocity = &p->velocity;
-        angle = *heading;
-        magnitude = *speed;
-    }
-    velocity->x = Truncate(gUnk_086149C4[(angle + 64) & 255] * magnitude);
-    velocity->y = 0;
-    {
-        const s16 *sine = gUnk_086149C4;
-        u32 index = angle;
-        velocity->z = Truncate(sine[index] * magnitude);
-    }
-    {
-        struct SceneVec *out = &next;
-        struct SceneVec *current = &p->position;
-        struct SceneVec *v = &p->velocity;
-
-        {
-            u32 value = (u16)v->x;
-            u32 other = (u16)p->position.x;
-
-            next.x = value + other;
-        }
-        {
-            u32 value = (u16)v->y;
-            u32 other = (u16)current->y;
-
-            out->y = value + other;
-        }
-        {
-            out->z = (u16)current->z + (u16)v->z;
-        }
-    }
-    x = next.x >> 8;
-    z = next.z >> 8;
-    position = &p->position;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    if ((((*CellData(cell)) & 15) << 8) > p->position.y) {
+    SceneVec_SetPolarXZ(&p->velocity, p->heading, p->speed);
+    AddPosition(&next, &p->position, &p->velocity);
+    if ((((*CellData(CellIndex(&next))) & 15) << 8) > p->position.y) {
         p->active = 2;
-
         p->entered = 1;
     } else {
         AddPosition(&p->position, &p->velocity, &p->position);
         PursuingActor_TurnTowardPlayer(p);
         SlashEffect_UpdateColliders(p);
         p->phase += 8;
-        {
-            u16 *frame = &p->timer;
-            (*frame)++;
-            if (!Mod(*frame, 4)) {
-                u16 *speed = &p->speed;
-                (*speed)++;
-            }
-        }
-        {
-            s32 *lifetime = &p->lifetime;
-            if (*lifetime > 0)
-                (*lifetime)--;
-            else {
-                p->active = 3;
-                p->entered = 1;
-            }
+        p->timer++;
+        if (!Mod(p->timer, 4))
+            p->speed++;
+        if (p->lifetime > 0)
+            p->lifetime--;
+        else {
+            p->active = 3;
+            p->entered = 1;
         }
     }
 }
 
-static inline void Disable(struct ContactCollider *c)
-{
-    c->flags |= 4;
-}
-
 void PursuingActor_UpdateRecoil(struct PursuingActorManager *pool, struct PursuingActor *p)
 {
-    struct SceneVec *position;
-    struct SceneVec *velocity;
     s32 angle;
-    s32 magnitude;
     s32 height;
     if (p->entered) {
         p->timer = 0;
-        {
-            angle = Math_Atan2(p->velocity.x, p->velocity.z) + 128;
-            angle &= 255;
-        }
-        velocity = &p->velocity;
-        magnitude = 12;
-        {
-            const s16 *sine = gUnk_086149C4;
-            velocity->x = Truncate(sine[(angle + 64) & 255] * magnitude);
-        }
-        velocity->y = 0;
-        {
-            const s16 *sine = gUnk_086149C4;
-            u32 masked = 255;
-            masked &= angle;
-            velocity->z = Truncate(sine[masked] * magnitude);
-        }
-        {
-            u32 index = (gRandomIndex + 1) & 1023;
-            gRandomIndex = index;
-            {
-                u32 offset = index * 2;
-                const u16 *source;
-                source = (const u16 *)RANDOM_TABLE_ADDR;
-                {
-                    u32 sample = *((const u16 *)(((u32)source) + offset));
-                    p->velocity.y = (sample & 15) + 8;
-                }
-            }
-        }
+        angle = Math_Atan2(p->velocity.x, p->velocity.z);
+        angle += 128;
+        angle &= 255;
+        SceneVec_SetPolarXZ(&p->velocity, angle, 12);
+        p->velocity.y = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) % 16 + 8;
         Disable(&p->primary);
         Disable(&p->secondary);
         Sound_PlaySong(0x1E4);
@@ -369,9 +242,8 @@ void PursuingActor_UpdateRecoil(struct PursuingActorManager *pool, struct Pursui
     }
     TimedEffect_UpdateVisibility(p);
     AddPosition(&p->position, &p->velocity, &p->position);
-    position = &p->position;
     p->velocity.y -= 2;
-    height = ((*CellData(CellIndex(position))) & 15) << 8;
+    height = ((*CellData(CellIndex(&p->position))) & 15) << 8;
     if (p->position.y < height) {
         p->velocity.x = 0;
         p->velocity.y = 0;
@@ -392,18 +264,13 @@ void PursuingActor_UpdateRecoil(struct PursuingActorManager *pool, struct Pursui
 void PursuingActor_UpdateRetirement(struct PursuingActorManager *manager,
                                     struct PursuingActor *actor)
 {
-    struct SceneVec *position, *velocity;
     if (actor->entered) {
         Disable(&actor->primary);
         Disable(&actor->secondary);
         actor->timer = 0;
         actor->entered = 0;
     }
-    position = &actor->position;
-    velocity = &actor->velocity;
-    actor->position.x = velocity->x + actor->position.x;
-    position->y = velocity->y + position->y;
-    position->z = velocity->z + position->z;
+    AddPosition(&actor->position, &actor->velocity, &actor->position);
     TimedEffect_UpdateVisibility(actor);
     actor->phase += 8;
     if (Sprite_BlinkUntilExpired(actor, actor->timer, 10, 30)) {
@@ -465,29 +332,16 @@ static inline u8 Used(struct PursuingActorManager *pool, u32 bit)
     return 0;
 }
 
-s32 PursuingActor_UpdateManager(struct PursuingActorManager *input)
+s32 PursuingActor_UpdateManager(struct PursuingActorManager *pool)
 {
-    struct PursuingActorManager *pool = input;
-    struct PursuingActor *base = pool->actors;
+    struct PursuingActor *actors = pool->actors;
     s32 i;
     if (pool->activeSlots) {
-        void **table;
-        u8 *state;
-        struct PursuingActor *slot;
-        i = 0;
-        table = gUnk_086107D8;
-        state = &pool->actors[0].active;
-        slot = base;
-        do {
-            if (Used(pool, 1U << i))
-                sub_08249240(pool, slot, table[*state]);
-            {
-                u32 stride = sizeof(*slot);
-                state = (void *)((u32)state + stride);
-                slot++;
-            }
-            i++;
-        } while (i < 8);
+        for (i = 0; i < 8; i++) {
+            struct PursuingActor *actor = &actors[i];
+            if (Used(pool, 1 << i))
+                sub_08249240(pool, actor, gUnk_086107D8[actor->active]);
+        }
     }
     return 0;
 }
@@ -513,7 +367,8 @@ u32 PursuingActors_ReleaseAll(struct PursuingActorManager *manager)
             }
         }
     }
-    return (u32)(gPursuingActorManager = 0);
+    gPursuingActorManager = 0;
+    return 0;
 }
 
 s32 SlashEffect_InitManager(struct PursuingActorManager *s)
@@ -529,7 +384,7 @@ struct PursuingActorManager *SlashEffect_GetOrCreateManager(void)
     struct PursuingActorManager *p;
     if (gPursuingActorManager != 0)
         return (void *)gPursuingActorManager;
-    p = Task_Create(0xa, 0xe1c);
+    p = Task_Create(0xa, sizeof(*p));
     if (p != 0) {
         Task_SetCallbacks(p, (void (*)(void *))PursuingActor_UpdateManager,
                           (void (*)(void *))PursuingActors_ReleaseAll);

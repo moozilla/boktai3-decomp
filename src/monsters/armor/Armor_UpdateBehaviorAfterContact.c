@@ -90,9 +90,7 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
             if (flag) {
                 p->state = 1;
                 p->timer = 0x5A;
-                {
-                    *q = k2;
-                }
+                *q = k2;
             } else if (p->keys & 1) {
                 if ((s16)sum > 400) {
                     p->state = 2;
@@ -146,7 +144,10 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
                 p->acc = 0;
                 p->h1126 = 0;
             } else {
-                goto afec;
+                {
+                    Armor_UpdateContactBoost(p, delta, flags);
+                    break;
+                }
             }
             break;
         case 8:
@@ -163,21 +164,29 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
                 ContactCollider_ClearReactionFlags(&p->sub[1], 0x400008);
                 ContactCollider_ClearReactionFlags(&p->sub[0], 0x400008);
             } else {
-                goto b178;
+                {
+                    Armor_UpdateAccumulatedBehavior(p, delta, flags);
+                    break;
+                }
             }
             break;
         case 12:
         case 13:
             if (!(p->keys & 0x200)) {
-                goto afec;
+                {
+                    Armor_UpdateContactBoost(p, delta, flags);
+                    break;
+                }
             }
-            goto b178;
+            {
+                Armor_UpdateAccumulatedBehavior(p, delta, flags);
+                break;
+            }
         case 14:
         case 15:
             if (p->keys & 0x200) {
                 goto afec;
             }
-        b178:
             Armor_UpdateAccumulatedBehavior(p, delta, flags);
             break;
         afec:

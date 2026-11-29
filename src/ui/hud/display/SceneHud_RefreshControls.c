@@ -13,21 +13,21 @@ void SceneHud_RefreshWidgetVisibility(struct SceneHudState *);
 void Hud_RefreshActivePanel(struct SceneHudState *);
 void SceneHud_RefreshControls(void)
 {
-    if (((struct SceneHudState *)gFieldHud)) {
+    if (gFieldHud) {
         struct Player *owner = gPlayers[0];
-        ((struct SceneHudState *)gFieldHud)->actionOwner = owner;
-        if (((struct SceneHudState *)gFieldHud)->actionOwner) {
-            SceneHud_RebuildPrimaryOptions(((struct SceneHudState *)gFieldHud));
-            PauseMenu_RefreshEquipmentSlotIcons(((struct SceneHudState *)gFieldHud));
-            sub_08168850(((struct SceneHudState *)gFieldHud));
-            SceneHud_UpdateSecondaryWidgets(((struct SceneHudState *)gFieldHud));
+        gFieldHud->actionOwner = owner;
+        if (gFieldHud->actionOwner) {
+            SceneHud_RebuildPrimaryOptions(gFieldHud);
+            PauseMenu_RefreshEquipmentSlotIcons(gFieldHud);
+            sub_08168850(gFieldHud);
+            SceneHud_UpdateSecondaryWidgets(gFieldHud);
             if (gEngineFlags & 0x1000) {
-                if (!((struct SceneHudState *)gFieldHud)->controlMode)
-                    PauseMenu_RefreshStatusPanel(((struct SceneHudState *)gFieldHud));
-                Hud_SetElementGroupFlags(((struct SceneHudState *)gFieldHud));
-            } else if (!((struct SceneHudState *)gFieldHud)->controlMode) {
-                SceneHud_RefreshWidgetVisibility(((struct SceneHudState *)gFieldHud));
-                Hud_RefreshActivePanel(((struct SceneHudState *)gFieldHud));
+                if (!gFieldHud->controlMode)
+                    PauseMenu_RefreshStatusPanel(gFieldHud);
+                Hud_SetElementGroupFlags(gFieldHud);
+            } else if (!gFieldHud->controlMode) {
+                SceneHud_RefreshWidgetVisibility(gFieldHud);
+                Hud_RefreshActivePanel(gFieldHud);
             }
         }
     }

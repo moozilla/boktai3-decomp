@@ -41,21 +41,18 @@ void Player_EnterKindTwo(struct Player *player)
     player->kindTwoEntered = 1;
     player->terrainRecoveryCounter = 0;
     player->actionCountdown = 0;
-    if ((*(struct PlayerPendingNotification **)&gPlayerPendingActor) &&
-        gPlayerNotificationPending) {
-        if (!((*(struct PlayerPendingNotification **)&gPlayerPendingActor)->flags & 1)) {
-            if ((*(struct PlayerPendingNotification **)&gPlayerPendingActor)->flags & 0x10)
-                (*(struct PlayerPendingNotification **)&gPlayerPendingActor)
-                    ->callback(
-                        (*(struct PlayerPendingNotification **)&gPlayerPendingActor)->receiver, 1,
-                        60);
+    if (gPlayerPendingActor && gPlayerNotificationPending) {
+        if (!(((struct PlayerPendingNotification *)gPlayerPendingActor)->flags & 1)) {
+            if (((struct PlayerPendingNotification *)gPlayerPendingActor)->flags & 0x10)
+                ((struct PlayerPendingNotification *)gPlayerPendingActor)
+                    ->callback(((struct PlayerPendingNotification *)gPlayerPendingActor)->receiver,
+                               1, 60);
             else
-                (*(struct PlayerPendingNotification **)&gPlayerPendingActor)
-                    ->callback(
-                        (*(struct PlayerPendingNotification **)&gPlayerPendingActor)->receiver, 1,
-                        60);
+                ((struct PlayerPendingNotification *)gPlayerPendingActor)
+                    ->callback(((struct PlayerPendingNotification *)gPlayerPendingActor)->receiver,
+                               1, 60);
         }
-        (*(struct PlayerPendingNotification **)&gPlayerPendingActor) = 0;
+        gPlayerPendingActor = 0;
         gPlayerNotificationPending = 0;
     }
     Player_StopActionSounds(player);
@@ -87,7 +84,7 @@ void PlayerCue_OverlayOff(struct Player *player)
 
 void PlayerCue_SetPosition(struct Player *player, const struct ContactPosition *position)
 {
-    (*(struct ContactPosition *)&player->position) = *position;
+    *(struct ContactPosition *)&player->position = *position;
 }
 
 void PlayerCue_Hide(struct Player *player)
@@ -174,7 +171,7 @@ void PlayerCue_StandVariant3(struct Player *player, s32 facing, u32 parameter)
 void PlayerCue_WalkTo(struct Player *player, const struct ContactPosition *destination,
                       u32 parameter, s32 targetFacing)
 {
-    (*(struct ContactPosition *)&player->cueDestination) = *destination;
+    player->cueDestination = *destination;
     player->cueParameter = parameter;
     player->targetFacing = targetFacing;
     if (player->actionMode == 3) {
@@ -198,10 +195,10 @@ void PlayerCue_MoveTo(struct Player *player, const struct ContactPosition *posit
                       s32 animated, u32 parameter)
 {
     if (position == 0)
-        (*(struct ContactPosition *)&player->cueDestination) =
-            (*(struct ContactPosition *)&player->position);
+        *(struct ContactPosition *)&player->cueDestination =
+            *(struct ContactPosition *)&player->position;
     else
-        (*(struct ContactPosition *)&player->cueDestination) = *position;
+        *(struct ContactPosition *)&player->cueDestination = *position;
     player->cueParameter = parameter;
     player->animationBranchRequested = animated;
     player->targetFacing = facing;
@@ -429,14 +426,7 @@ void PlayerCue_Motion7Turn(struct Player *player, s32 facing, u32 parameter)
     Player_EnterKindTwo(player);
     ActorSequence_Begin(player, 7, 0);
     if (player->actionMode == 3) {
-        player->facing |= 1;
-        if (player->facing > 4) {
-            player->heading = (8 - player->facing) >> 1;
-            player->side = 1;
-        } else {
-            player->heading = player->facing >> 1;
-            player->side = 0;
-        }
+        SetOddSideFacing(player);
         player->triggerAnimationCallback = PlayerCue_UpdateMotionFade;
     } else {
         u8 *facingValue = &player->facing;
@@ -474,14 +464,7 @@ void PlayerCue_Motion7Variant3(struct Player *player, s32 facing, u32 parameter)
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
     if (player->actionMode == 3) {
-        player->facing |= 1;
-        if (player->facing > 4) {
-            player->heading = (8 - player->facing) >> 1;
-            player->side = 1;
-        } else {
-            player->heading = player->facing >> 1;
-            player->side = 0;
-        }
+        SetOddSideFacing(player);
         ActorSequence_Begin(player, 7, 3);
         player->triggerAnimationCallback = PlayerCue_UpdateMotionFade;
     } else {
@@ -601,8 +584,7 @@ void PlayerCue_Shoot(struct Player *player, s32 projectileParameter, u32 paramet
         Sound_PlaySong(0xCD);
         spriteId = 0x4B;
     }
-    MovingGlyph_Create(&position, spriteId, 0, player->facing, 0x20, 0,
-                                 projectileParameter);
+    MovingGlyph_Create(&position, spriteId, 0, player->facing, 0x20, 0, projectileParameter);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
     ActorSequence_Begin(player, 3, 2);
@@ -645,7 +627,7 @@ void PlayerCue_BeginModeSeven(struct Player *player, s32 mode)
         player->cuePhase = 0;
         player->tetherPhase = 5;
     } else if (mode == 3) {
-        player->targetFacing = mode;
+        player->targetFacing = 3;
         Player_UpdateFacingSide(player);
         player->heading--;
         player->tetherPhase = 0;
@@ -659,7 +641,7 @@ void PlayerCue_BeginModeSeven(struct Player *player, s32 mode)
 void PlayerCue_RunTo(struct Player *player, const struct ContactPosition *destination,
                      u32 targetFacing, u32 parameter)
 {
-    (*(struct ContactPosition *)&player->cueDestination) = *destination;
+    *(struct ContactPosition *)&player->cueDestination = *destination;
     player->cueParameter = parameter;
     player->targetFacing = targetFacing;
     Player_EnterKindTwo(player);
@@ -698,7 +680,7 @@ void PlayerCue_Motion17Variant2(struct Player *player, s32 unused)
     player->triggerAnimationCallback = Player_UpdateThreePhaseBaseAnimationAction;
 }
 
-static inline void PlayerCue_SetWindFacing(struct Player *player, u32 backSide)
+static inline void PlayerCue_SetSideFacing(struct Player *player, u32 backSide)
 {
     if (backSide) {
         player->facing = 5;
@@ -713,7 +695,7 @@ static inline void PlayerCue_SetWindFacing(struct Player *player, u32 backSide)
 
 void PlayerCue_Windblown(struct Player *player, s32 backSide, u32 parameter)
 {
-    PlayerCue_SetWindFacing(player, backSide);
+    PlayerCue_SetSideFacing(player, backSide);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
     ActorSequence_Begin(player, 0, 0);
@@ -722,7 +704,7 @@ void PlayerCue_Windblown(struct Player *player, s32 backSide, u32 parameter)
 
 void PlayerCue_WindblownVariant3(struct Player *player, s32 backSide, u32 parameter)
 {
-    PlayerCue_SetWindFacing(player, backSide);
+    PlayerCue_SetSideFacing(player, backSide);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
     ActorSequence_Begin(player, 0, 3);
@@ -731,7 +713,7 @@ void PlayerCue_WindblownVariant3(struct Player *player, s32 backSide, u32 parame
 
 void PlayerCue_WindblownVariant4(struct Player *player, s32 backSide, u32 parameter)
 {
-    PlayerCue_SetWindFacing(player, backSide);
+    PlayerCue_SetSideFacing(player, backSide);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
     ActorSequence_Begin(player, 0, 4);
@@ -740,7 +722,7 @@ void PlayerCue_WindblownVariant4(struct Player *player, s32 backSide, u32 parame
 
 void PlayerCue_WindblownVariant2(struct Player *player, s32 backSide, u32 parameter)
 {
-    PlayerCue_SetWindFacing(player, backSide);
+    PlayerCue_SetSideFacing(player, backSide);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
     ActorSequence_Begin(player, 0, 2);
@@ -774,7 +756,7 @@ void PlayerCue_StandDiagonalB(struct Player *player, s32 facing, u32 parameter)
 
 void PlayerCue_FaceSide(struct Player *player, u32 backSide)
 {
-    PlayerCue_SetWindFacing(player, backSide);
+    PlayerCue_SetSideFacing(player, backSide);
     Player_EnterKindTwo(player);
     ActorSequence_Begin(player, 0, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateFaceSide;
@@ -867,19 +849,16 @@ void PlayerCue_ShakeEffect(struct Player *player, s32 effectKind)
     struct SceneVec offset;
 
     if (player->actionMode == 3) {
-        const u16 *randomTable = gRandomTable;
-        offset.x = (randomWith(randomTable) & 7) - 3;
-        offset.y = (randomWith(randomTable) & 7) - 5;
+        offset.x = (randomWith(gRandomTable) & 7) - 3;
+        offset.y = (randomWith(gRandomTable) & 7) - 5;
         offset.z = 0;
     } else if (player->actionMode == 4) {
-        const u16 *randomTable = gRandomTable;
-        offset.x = (randomWith(randomTable) & 7) - 3;
-        offset.y = (randomWith(randomTable) & 7) - 3;
+        offset.x = (randomWith(gRandomTable) & 7) - 3;
+        offset.y = (randomWith(gRandomTable) & 7) - 3;
         offset.z = 0;
     } else {
-        const u16 *randomTable = gRandomTable;
-        offset.x = (randomWith(randomTable) & 15) - 7;
-        offset.y = -(randomWith(randomTable) & 31);
+        offset.x = (randomWith(gRandomTable) & 15) - 7;
+        offset.y = -(randomWith(gRandomTable) & 31);
         offset.z = 0;
     }
     if (EffectGroup_Spawn(&player->effectGroup, effectKind, 0xE10, &offset) >= 0) {
@@ -900,22 +879,12 @@ void PlayerCue_Refresh(struct Player *player)
 
 // confidence=low: selects player attachment descriptors and associated sound effects.
 
-static inline void Attachment_SetValue(u16 *dest, s32 value)
-{
-    *dest = value;
-}
-
-static inline void Attachment_SetMode(u8 *dest, s32 value)
-{
-    *dest = value;
-}
-
 void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 value, s32 arg)
 {
     switch (action) {
         case 0:
-            Attachment_SetMode(&player->kindTwoAttachmentDescriptor, 0);
-            Attachment_SetValue(&player->kindTwoAttachmentCounter, 0);
+            player->kindTwoAttachmentDescriptor = 0;
+            player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
                 player->kindTwoAttachment, &player->positionalEffectGroup,
                 player->kindTwoAttachmentDescriptor, 1, 0, 0, 0, 80);
@@ -923,8 +892,8 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
             break;
 
         case 1:
-            Attachment_SetMode(&player->kindTwoAttachmentDescriptor, 0);
-            Attachment_SetValue(&player->kindTwoAttachmentCounter, 0);
+            player->kindTwoAttachmentDescriptor = 0;
+            player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
                 player->kindTwoAttachment, &player->positionalEffectGroup,
                 player->kindTwoAttachmentDescriptor, 3, 0, 0, 0, 80);
@@ -932,8 +901,8 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
             break;
 
         case 2:
-            Attachment_SetMode(&player->kindTwoAttachmentDescriptor, 0);
-            Attachment_SetValue(&player->kindTwoAttachmentCounter, 0);
+            player->kindTwoAttachmentDescriptor = 0;
+            player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
                 player->kindTwoAttachment, &player->positionalEffectGroup,
                 player->kindTwoAttachmentDescriptor, 0, 0, 0, 0, 80);
@@ -941,8 +910,8 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
             break;
 
         case 3:
-            Attachment_SetMode(&player->kindTwoAttachmentDescriptor, 0);
-            Attachment_SetValue(&player->kindTwoAttachmentCounter, 0);
+            player->kindTwoAttachmentDescriptor = 0;
+            player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
                 player->kindTwoAttachment, &player->positionalEffectGroup,
                 player->kindTwoAttachmentDescriptor, 2, 0, 0, 0, 80);
@@ -950,8 +919,8 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
             break;
 
         case 4:
-            Attachment_SetMode(&player->kindTwoAttachmentDescriptor, 1);
-            Attachment_SetValue(&player->kindTwoAttachmentCounter, value);
+            player->kindTwoAttachmentDescriptor = 1;
+            player->kindTwoAttachmentCounter = value;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
                 player->kindTwoAttachment, &player->positionalEffectGroup,
                 player->kindTwoAttachmentDescriptor, 0, &player->kindTwoAttachmentCounter, (s16)arg,
@@ -959,8 +928,8 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
             break;
 
         case 5:
-            Attachment_SetMode(&player->kindTwoAttachmentDescriptor, 3);
-            Attachment_SetValue(&player->kindTwoAttachmentCounter, value);
+            player->kindTwoAttachmentDescriptor = 3;
+            player->kindTwoAttachmentCounter = value;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
                 player->kindTwoAttachment, &player->positionalEffectGroup,
                 player->kindTwoAttachmentDescriptor, 0, &player->kindTwoAttachmentCounter, (s16)arg,
@@ -969,7 +938,7 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
 
         case 6:
             player->kindTwoAttachmentDescriptor = 5;
-            Attachment_SetValue(&player->kindTwoAttachmentCounter, 0);
+            player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
                 player->kindTwoAttachment, &player->positionalEffectGroup,
                 player->kindTwoAttachmentDescriptor, 0, 0, 0, 150, 230);
@@ -977,14 +946,14 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
 
         case 7:
             player->kindTwoAttachmentDescriptor = 4;
-            Attachment_SetValue(&player->kindTwoAttachmentCounter, 0);
+            player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
                 player->kindTwoAttachment, &player->positionalEffectGroup,
                 player->kindTwoAttachmentDescriptor, 0, 0, 0, 150, 230);
             break;
 
         case 8:
-            Attachment_SetValue(&player->kindTwoAttachmentCounter, 0);
+            player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
                 player->kindTwoAttachment, &player->positionalEffectGroup,
                 player->kindTwoAttachmentDescriptor, 127, 0, 0, 0, 80);

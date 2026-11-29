@@ -107,6 +107,7 @@ static inline u32 *SummonAddress(struct DecisionActor *p, u32 phase)
 void Sabata_SelectCombatAction(struct DecisionActor *p)
 {
     struct DecisionActor *q = p;
+    u32 zero;
     if (SceneActors_ConsumePendingSignal(p))
         Sabata_BeginCombatPhase(p, 4);
     if (!(p->control.word & 0xFF0000FF))
@@ -146,7 +147,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
                             SelectAction(p, 0, 11);
-                        } else if (index != 0) {
+                        } else if (index) {
                             SelectAction(p, 0, 2);
                         } else {
                             SelectAction(p, index, 4);
@@ -271,7 +272,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                 ProximityVolume_ClearLatch(p->latch);
                 AnimatedHazardManager_RetractAll();
                 if (*SummonAddress(p, 1)) {
-                    SetSpecial(p, 1);
+                    p->special = 1;
                     RequestSummon(p, 2);
                 } else {
                     p->control.bytes.mode = 2;
@@ -377,7 +378,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
                         SelectAction(p, 0, 11);
-                    } else if (index != 0) {
+                    } else if (index) {
                         SelectAction(p, 0, 2);
                     } else {
                         SelectAction(p, index, 4);
@@ -520,11 +521,9 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
             }
             break;
     }
-    {
-        u32 zero = 0;
-        *IndexAddress(q) = zero;
-        q->control.bytes.transition = zero;
-    }
+    zero = 0;
+    *IndexAddress(q) = 0;
+    q->control.bytes.transition = zero;
     if (*(u16 *)&p->action == 0) {
     callback:
         Callback_InvokeActor(p, gUnk_08611C6C[p->choice]);

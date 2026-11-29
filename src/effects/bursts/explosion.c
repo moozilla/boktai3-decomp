@@ -1,30 +1,24 @@
 #include "effects/bursts/explosion.h"
 
-static inline void UpdateFrame(struct Explosion *explosion)
-{
-    explosion->sprite.frame = explosion->age >> 2;
-}
+/* Reaction flags and hit duration of the explosions created with default parameters. */
+#define EXPLOSION_REACTION_FLAGS 0x40000
+#define EXPLOSION_HIT_DURATION   60
 
 s32 Explosion_Update(struct Explosion *explosion)
 {
-    u16 *delay = &explosion->delay;
-    if (*delay)
-        (*delay)--;
-    else {
-        u16 *age;
-        u32 value;
-        UpdateFrame(explosion);
-        value = explosion->age;
-        age = &explosion->age;
-        if (value == 0) {
+    if (explosion->delay) {
+        explosion->delay--;
+    } else {
+        explosion->sprite.frame = explosion->age >> 2;
+        if (explosion->age == 0) {
             explosion->sprite.flags &= ~1;
-            if (explosion->silent == 0)
+            if (!explosion->silent)
                 Sound_PlaySong(0x195);
         }
-        if (*age <= 7 && explosion->collisionDisabled == 0)
+        if (explosion->age <= 7 && !explosion->collisionDisabled)
             Collider_Refresh(&explosion->collider);
-        (*age)++;
-        if (*age > 23)
+        explosion->age++;
+        if (explosion->age > 23)
             Task_Kill(explosion);
     }
     return 0;
@@ -36,22 +30,16 @@ u32 Explosion_Destroy(struct Explosion *explosion)
     return 0;
 }
 
-static inline void SetSpriteHidden(struct ContactSwarmSprite *sprite, u32 bit)
-{
-    sprite->priority = bit;
-    sprite->flags |= bit;
-}
-
 void Explosion_InitSprite(struct ContactSwarmSprite *sprite, struct ContactSwarmGraphics *resource,
                           struct ContactPosition *position, s32 palette)
 {
     AnimData_Load(resource, 0x8639);
     Sprite_Init(sprite, resource, 0);
     sprite->frame = 0;
-    palette += 0x116;
-    AnimData_SelectPaletteBank(resource, palette);
+    AnimData_SelectPaletteBank(resource, palette + 0x116);
     sprite->position = *position;
-    SetSpriteHidden(sprite, 1);
+    sprite->priority = 1;
+    sprite->flags |= 1;
 }
 
 void Explosion_InitCollider(struct Explosion *explosion, struct ContactCollider *collider,
@@ -63,8 +51,9 @@ void Explosion_InitCollider(struct Explosion *explosion, struct ContactCollider 
     size.x = 120;
     size.y = 120;
     size.z = 120;
-    *(u32 *)&offset = 0;
-    ((u32 *)&offset)[1] &= 0xFFFF0000;
+    offset.x = 0;
+    offset.y = 0;
+    offset.z = 0;
     Collider_Init(collider, 0, 0x2001, 0, (u16)contactFlags, &size, &offset);
     Collider_SetAttackProperties(collider, power, force, 0x210, reactionFlags, hitDuration);
     Collider_SetCallback(collider, 0, explosion);
@@ -81,8 +70,9 @@ void Explosion_InitColliderWithFlags(struct Explosion *explosion, struct Contact
     size.x = 120;
     size.y = 120;
     size.z = 120;
-    *(u32 *)&offset = 0;
-    ((u32 *)&offset)[1] &= 0xFFFF0000;
+    offset.x = 0;
+    offset.y = 0;
+    offset.z = 0;
     Collider_Init(collider, 0, 0x2001, 0, (u16)contactFlags, &size, &offset);
     Collider_SetAttackProperties(collider, power, force, 0x200 | collisionProperties, reactionFlags,
                                  hitDuration);
@@ -91,22 +81,15 @@ void Explosion_InitColliderWithFlags(struct Explosion *explosion, struct Contact
         explosion->collisionDisabled = 1;
 }
 
-static inline void InitializeDelay(u16 *dest, u32 zero, u32 value)
-{
-    *dest++ = value;
-    *dest = zero;
-}
-
 s32 Explosion_Init(struct Explosion *explosion, struct ContactPosition *position, u32 contactFlags,
                    s32 power, s32 force, s32 reactionFlags, s32 hitDuration, s32 palette, u32 delay)
 {
-    struct ContactCollider *collider;
     Explosion_InitSprite(&explosion->sprite, &explosion->graphics, position, palette);
-    collider = &explosion->collider;
-    Explosion_InitCollider(explosion, collider, contactFlags, power, force, reactionFlags | 0x40000,
-                           hitDuration);
-    Collider_SetPosition(collider, position, 0);
-    InitializeDelay(&explosion->delay, 0, delay);
+    Explosion_InitCollider(explosion, &explosion->collider, contactFlags, power, force,
+                           reactionFlags | 0x40000, hitDuration);
+    Collider_SetPosition(&explosion->collider, position, 0);
+    explosion->delay = delay;
+    explosion->age = 0;
     return 0;
 }
 
@@ -115,13 +98,13 @@ s32 Explosion_InitWithCollisionFlags(struct Explosion *explosion, struct Contact
                                      s32 force, s32 reactionFlags, s32 hitDuration, s32 palette,
                                      u32 delay)
 {
-    struct ContactCollider *collider;
     Explosion_InitSprite(&explosion->sprite, &explosion->graphics, position, palette);
-    collider = &explosion->collider;
-    Explosion_InitColliderWithFlags(explosion, collider, contactFlags, collisionProperties, power,
-                                    force, reactionFlags | 0x40000, hitDuration);
-    Collider_SetPosition(collider, position, 0);
-    InitializeDelay(&explosion->delay, 0, delay);
+    Explosion_InitColliderWithFlags(explosion, &explosion->collider, contactFlags,
+                                    collisionProperties, power, force, reactionFlags | 0x40000,
+                                    hitDuration);
+    Collider_SetPosition(&explosion->collider, position, 0);
+    explosion->delay = delay;
+    explosion->age = 0;
     return 0;
 }
 
@@ -133,8 +116,8 @@ struct Explosion *Explosion_CreateImmediate(struct ContactPosition *position, u3
     struct Explosion *explosion = Task_Create(10, 188);
     if (explosion) {
         Task_SetCallbacks(explosion, Explosion_Update, Explosion_Destroy);
-        if (Explosion_Init(explosion, position, contactFlags, power, force, 262144, 60, palette,
-                           0) < 0) {
+        if (Explosion_Init(explosion, position, contactFlags, power, force,
+                           EXPLOSION_REACTION_FLAGS, EXPLOSION_HIT_DURATION, palette, 0) < 0) {
             Task_Kill(explosion);
             return 0;
         }
@@ -150,8 +133,8 @@ struct Explosion *Explosion_CreateDelayed(struct ContactPosition *position, u32 
     struct Explosion *explosion = Task_Create(10, 188);
     if (explosion) {
         Task_SetCallbacks(explosion, Explosion_Update, Explosion_Destroy);
-        if (Explosion_Init(explosion, position, contactFlags, power, force, 262144, 60, palette,
-                           delay) < 0) {
+        if (Explosion_Init(explosion, position, contactFlags, power, force,
+                           EXPLOSION_REACTION_FLAGS, EXPLOSION_HIT_DURATION, palette, delay) < 0) {
             Task_Kill(explosion);
             return 0;
         }

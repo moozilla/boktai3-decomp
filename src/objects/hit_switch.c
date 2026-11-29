@@ -1,5 +1,7 @@
 #include "objects/hit_switch.h"
 #include "player/player.h"
+#include "scene/collision/packed_contact_vector.h"
+#include "scene/motion/scene_actor_terrain.h"
 
 void HitSwitch_SetUpdate(struct HitSwitchEntry *entry, void (*update)(struct HitSwitchEntry *))
 {
@@ -18,7 +20,7 @@ void HitSwitch_RegisterCompletedCell(struct HitSwitchEntry *entry)
         {
             s32 y = entry->world.y;
             if (y >= 0)
-                y = y >> 8;
+                y >>= 8;
             else
                 y = -(-y >> 8);
             height = y + 1;
@@ -40,12 +42,11 @@ void HitSwitch_RegisterCompletedCell(struct HitSwitchEntry *entry)
 void HitSwitch_ReceiveCollision(struct ContactCollider *other, void *unused,
                                 struct HitSwitchEntry *entry)
 {
-    u8 *cooldown = &entry->hitCooldown;
-    if (*cooldown == 0) {
+    if (entry->hitCooldown == 0) {
         u32 mask = 0x20;
         if (other->reactionFlags & mask) {
             entry->hitCount++;
-            *cooldown = mask;
+            entry->hitCooldown = mask;
             gHitSwitchManager->hitPending = 1;
         }
     }
@@ -54,16 +55,9 @@ void HitSwitch_ReceiveCollision(struct ContactCollider *other, void *unused,
 void HitSwitch_UpdateStatic(struct HitSwitchEntry *entry)
 {
     if (entry->hitCount >= entry->requiredHits) {
-        u16 *state;
-        u32 flags;
-        u32 mask;
         entry->completed = 1;
         HitSwitch_RegisterCompletedCell(entry);
-        state = &entry->collider.flags;
-        flags = *state;
-        mask = 4;
-        mask |= flags;
-        *state = mask;
+        entry->collider.flags |= 4;
         HitSwitch_SetUpdate(entry, HitSwitch_AnimateStaticCompletion);
     }
 }
@@ -110,41 +104,30 @@ void HitSwitch_UpdateBobbing(struct HitSwitchEntry *entry)
             entry->frame = 0;
     }
     if (entry->hitCount >= entry->requiredHits) {
-        u16 *state;
-        u32 flags;
         entry->completed = 1;
         HitSwitch_RegisterCompletedCell(entry);
-        state = &entry->collider.flags;
-        flags = *state;
-        {
-            u32 mask = 4;
-            mask |= flags;
-            *state = mask;
-        }
+        entry->collider.flags |= 4;
         HitSwitch_SetUpdate(entry, HitSwitch_AnimateBobbingCompletion);
     }
 }
 
 void HitSwitch_AnimateBobbingCompletion(struct HitSwitchEntry *entry)
 {
-    if (entry->frame == 0) {
+    if (entry->frame == 0)
         Sound_PlaySong(426);
-    }
-    {
-        if (++entry->frame <= 7) {
-            entry->sprite.position = entry->world;
-            entry->sprite.frame = 1;
-        } else {
-            entry->sprite.frame = 2;
-            HitSwitch_SetUpdate(entry, HitSwitch_UpdateCompletedBobbing);
-            if (entry->completedScriptId) {
-                s32 value;
-                struct HitSwitchScriptArgs args;
-                args.count = 1;
-                args.values = &value;
-                value = entry->tag;
-                Script_Call(entry->completedScriptId, &args);
-            }
+    if (++entry->frame <= 7) {
+        entry->sprite.position = entry->world;
+        entry->sprite.frame = 1;
+    } else {
+        entry->sprite.frame = 2;
+        HitSwitch_SetUpdate(entry, HitSwitch_UpdateCompletedBobbing);
+        if (entry->completedScriptId) {
+            s32 value;
+            struct HitSwitchScriptArgs args;
+            args.count = 1;
+            args.values = &value;
+            value = entry->tag;
+            Script_Call(entry->completedScriptId, &args);
         }
     }
 }
@@ -263,13 +246,14 @@ void HitSwitch_ReceiveCollision(struct ContactCollider *, void *, struct HitSwit
 
 void HitSwitch_InitCollider(struct HitSwitchEntry *entry)
 {
-    struct HitSwitchExtent size, offset;
+    struct PackedContactVector size, offset;
     struct ContactCollider *collider = &entry->collider;
-    size.a.lo = 0x80;
-    size.a.hi = 0x78;
-    size.b.lo = 0x80;
-    *(u32 *)&offset.a = 0x7f0000;
-    *(u32 *)&offset.b &= 0xffff0000;
+    size.x = 128;
+    size.y = 120;
+    size.z = 128;
+    offset.x = 0;
+    offset.y = 127;
+    offset.z = 0;
     Collider_Init(collider, entry->collisionId, 0x4000, 0, 0x10, &size, &offset);
     Collider_SetCallback(collider, HitSwitch_ReceiveCollision, entry);
     Collider_SetPosition(collider, &entry->world, 0);
@@ -281,69 +265,43 @@ void SceneBody_Init(struct SceneActorBody *, u32, struct ContactPosition *, u32,
 
 void TerrainOverlay_QueueAddActor(struct SceneActorBody *);
 
-void HitSwitch_InitEntryFromScript(struct HitSwitchManager *input)
+void HitSwitch_InitEntryFromScript(struct HitSwitchManager *manager)
 {
-    struct HitSwitchManager *manager = input;
-    struct HitSwitchEntry *entry;
-    struct ContactPosition *world;
-    struct SpriteRenderResource *animation;
+    struct HitSwitchEntry *entry = &manager->entries[manager->count];
     struct DisplaySequenceSprite *sprite;
-    u32 present;
-    entry = &manager->entries[manager->count];
-    {
-        u32 found = Script_SeekToKeyword('n');
-        if (found)
-            entry->collisionId = Script_GetValue();
-        else
-            entry->collisionId = found;
-    }
-    present = Script_SeekToKeyword('p');
-    if (present) {
+    u32 resource;
+
+    if (Script_SeekToKeyword('n'))
+        entry->collisionId = Script_GetValue();
+    else
+        entry->collisionId = 0;
+    if (Script_SeekToKeyword('p')) {
         entry->world.x = Script_GetValue();
         entry->world.y = Script_GetValue();
         entry->world.z = Script_GetValue();
-        world = &entry->world;
     } else {
-        entry->world.x = present;
-        entry->world.y = present;
-        entry->world.z = present;
-        world = &entry->world;
+        entry->world.x = 0;
+        entry->world.y = 0;
+        entry->world.z = 0;
     }
-    {
-        s32 x = (s16)(u16)world->x >> 8;
-        s32 z = (s16)(u16)world->z >> 8;
-        u32 index;
-        if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-            index = 0;
-        else
-            index = gTerrainMap->rows[z] + x;
-        entry->cellIndex = index;
-    }
+    entry->cellIndex = SceneActorTerrain_GetCellIndex(&entry->world);
     if (Script_SeekToKeyword('t'))
         entry->kind = Script_GetValue();
     else
         entry->kind = 0;
-    {
-        u32 kind = entry->kind;
-        u32 resource;
-        resource = 0xD166;
-        if (kind == 0)
-            resource = 0xC3C3;
-        sprite = &entry->sprite;
-        animation = &entry->animation;
-        AnimData_Load(animation, resource);
-        Sprite_Init(sprite, animation, 0);
-        sprite->priority = 3;
-    }
+    resource = entry->kind == 0 ? 0xC3C3 : 0xD166;
+    sprite = &entry->sprite;
+    AnimData_Load(&entry->animation, resource);
+    Sprite_Init(sprite, &entry->animation, 0);
+    sprite->priority = 3;
     if (Script_SeekToKeyword('r') && Script_GetValue())
         sprite->flags |= 4;
-    sprite->position = *world;
+    sprite->position = entry->world;
     if (Script_SeekToKeyword('h')) {
         entry->bodyEnabled = Script_GetValue();
         if (entry->bodyEnabled) {
-            struct SceneActorBody *body = &entry->body;
-            SceneBody_Init(body, entry->collisionId, &sprite->position, 0, 7, entry);
-            TerrainOverlay_QueueAddActor(body);
+            SceneBody_Init(&entry->body, entry->collisionId, &sprite->position, 0, 7, entry);
+            TerrainOverlay_QueueAddActor(&entry->body);
         }
     } else
         entry->bodyEnabled = 0;
@@ -352,36 +310,19 @@ void HitSwitch_InitEntryFromScript(struct HitSwitchManager *input)
         entry->requiredHits = Script_GetValue();
     else
         entry->requiredHits = 10;
-    {
-        u32 period = Script_SeekToKeyword('W');
-        if (period)
-            period = Script_GetValue();
-        {
-            u16 *bobPeriod = &entry->bobPeriod;
-            *bobPeriod = period;
-        }
-    }
+    if (Script_SeekToKeyword('W'))
+        entry->bobPeriod = Script_GetValue();
+    else
+        entry->bobPeriod = 0;
     HitSwitch_InitCollider(entry);
-    {
-        u8 *cooldown = &entry->hitCooldown;
-        *cooldown = 0;
-    }
-    {
-        u32 found = Script_SeekToKeyword('s');
-        if (found)
-            entry->completed = Script_GetValue();
-        else
-            entry->completed = found;
-    }
+    entry->hitCooldown = 0;
+    if (Script_SeekToKeyword('s'))
+        entry->completed = Script_GetValue();
+    else
+        entry->completed = 0;
     if (entry->completed) {
-        u16 *state;
-        u32 flags, mask;
         HitSwitch_RegisterCompletedCell(entry);
-        state = &entry->collider.flags;
-        flags = *state;
-        mask = 4;
-        mask |= flags;
-        *state = mask;
+        entry->collider.flags |= 4;
         sprite->frame = 2;
         if (entry->kind == 0) {
             sprite->priority = 2;
@@ -404,10 +345,7 @@ void HitSwitch_InitEntryFromScript(struct HitSwitchManager *input)
         entry->tag = -1;
         entry->completedScriptId = 0;
     }
-    {
-        u32 count = manager->count + 1;
-        manager->count = count;
-    }
+    manager->count++;
 }
 
 struct HitSwitchManager *HitSwitch_CreateManager(void)

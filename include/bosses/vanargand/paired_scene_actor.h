@@ -42,7 +42,8 @@ struct PairedSceneHalf {
     u16 damage, specialDamage, flashTimer;
     u8 hiddenTimer, field187;
     u16 field188;
-    u8 unknown18A[6];
+    u16 unknown18A;
+    u8 unknown18C[4];
     u16 *palettes[3];
     u32 shake;
     u8 shadow[0x6C];

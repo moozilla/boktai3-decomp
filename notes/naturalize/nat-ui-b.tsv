@@ -1,0 +1,947 @@
+path	function	verdict_before	verdict_after	compiles	stays
+src/ui/results/stage_results/StageResults_ShowSummaryText.c	StageResults_ShowSummaryText	contrived	natural	1	
+src/ui/results/stage_results/StageResults_DestroyTextWindows.c	StageResults_DestroyTextWindows	contrived	natural	1	
+src/ui/results/stage_results/StageResults_InitCursorPositions.c	StageResults_InitCursorPositions	contrived	natural	7	
+src/ui/results/result_prompt.c	ResultPrompt_Update	natural	natural	0	
+src/ui/results/result_prompt.c	ResultPrompt_Destroy	natural	natural	0	
+src/ui/results/result_prompt.c	ResultPrompt_Init	minor	minor	1	`r = -1; p->result = r; return r;` the ROM keeps one -1 in r5 for the store and the return; two literals get two registers
+src/ui/results/result_prompt.c	ResultPrompt_Create	minor	natural	1	
+src/ui/results/stage_results/ActorMarkerPool_UpdateMarkers.c	ActorMarkerPool_UpdateMarkers	natural	natural	1	
+src/ui/results/stage_results/PanelSpritePool_Init.c	PanelSpritePool_Init	contrived	natural	1	
+src/ui/results/stage_results/ActorMarkerPool_EnsureSingleton.c	ActorMarkerPool_EnsureSingleton	minor	natural	1	
+src/ui/results/stage_results/SceneSlot_RegisterObject.c	SceneSlot_RegisterObject	contrived	natural	4	
+src/ui/results/stage_results/ActorMarkerPool_RemoveMarker.c	ActorMarkerPool_RemoveMarker	contrived	natural	1	
+src/ui/results/stage_results/ActorMarkerPool_HideMarker.c	ActorMarkerPool_HideMarker	contrived	natural	1	
+src/ui/results/stage_results/ActorMarkerPool_ShowMarker.c	ActorMarkerPool_ShowMarker	contrived	natural	1	
+src/ui/results/stage_results/StageResults_LoadBackgroundResources.c	StageResults_LoadBackgroundResources	minor	natural	1	raw 0x14 skip into the palette resource
+src/ui/results/stage_results/StageResults_CreateTextWindows.c	StageResults_CreateTextWindows	minor	natural	1	
+src/ui/results/stage_results/StageResults_ShowSummaryText.c	StageResults_ShowSummaryText	natural	natural	1	
+src/ui/results/stage_results/StageResults_DestroyTextWindows.c	StageResults_DestroyTextWindows	natural	natural	1	
+src/ui/results/stage_results/StageResults_InitAnimationIds.c	StageResults_InitAnimationIds	minor	natural	1	
+src/ui/results/stage_results/MessagePanel_InitSprites.c	MessagePanel_InitSprites	natural	natural	1	
+src/ui/results/stage_results/StageResults_InitCursorPositions.c	StageResults_InitCursorPositions	natural	natural	1	
+src/ui/results/stage_results/StageResults_InitPortraitDisplay.c	StageResults_InitPortraitDisplay	contrived	natural	1	
+src/ui/results/stage_results/SceneGauge_SelectThresholdFrame.c	SceneGauge_SelectThresholdFrame	minor	natural	1	threshold table has no name
+src/ui/results/stage_results/StageResults_HideSprites.c	StageResults_HideSprites	contrived	natural	1	
+src/ui/results/stage_results/StageResults_DestroySprites.c	StageResults_DestroySprites	contrived	natural	1	
+src/ui/results/stage_results/StageResults_ShowTimeDigits.c	StageResults_ShowTimeDigits	contrived	minor	34	`*&index` in the first glyph call: without it the index gets a register and the loop allocation changes
+src/ui/results/stage_results/StageResults_UpdateRecordBlink.c	StageResults_UpdateRecordBlink	contrived	natural	1	
+src/ui/results/stage_results/StageResults_RecordStagePerformance.c	StageResults_RecordStagePerformance	minor	natural	1	callee sub_0811D600 unnamed
+src/ui/results/stage_results/StageResults_FinishDisplay.c	StageResults_FinishDisplay	contrived	natural	1	
+src/ui/results/stage_results/ScriptDisplay_OnTransitionEnd.c	ScriptDisplay_OnTransitionEnd	natural	natural	1	
+src/ui/results/stage_results/MessagePanel_UpdateExitDelay.c	MessagePanel_UpdateExitDelay	contrived	natural	1	
+src/ui/results/stage_results/sub_08112508.c	sub_08112508	contrived	minor	28	score pointer before storing clockDisplayValue: a direct member store changes the whole allocation
+src/ui/results/stage_results/ScriptDisplay_Update.c	ScriptDisplay_Update	minor	natural	1	
+src/ui/results/stage_results/ScriptDisplay_Destroy.c	ScriptDisplay_Destroy	minor	natural	1	
+src/ui/results/stage_results/ScriptDisplay_CreateFromScript.c	ScriptDisplay_CreateFromScript	minor	natural	1	
+src/ui/results/stage_results/MessagePanel_ConfigureFromScript.c	MessagePanel_ConfigureFromScript	minor	natural	2	
+src/ui/results/stage_results/ActorMarkerPool_Destroy.c	ActorMarkerPool_Destroy	minor	natural	1	
+src/ui/results/stage_results/ActorMarkerPool_ResetSingleton.c	ActorMarkerPool_ResetSingleton	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_SetGroupIcon	contrived	natural	3	
+src/ui/results/challenge_menu.c	ChallengeMenu_ScriptOpen	contrived	natural	3	
+src/ui/results/challenge_menu.c	ChallengeMenu_GetStoredRank	minor	minor	0	the odd negative shift looks like an original signed-divide macro
+src/ui/results/challenge_menu.c	ChallengeMenu_SetStoredRank	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_SetState	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_StartFadeIn	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_StartFadeOut	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_HideWidgets	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_HandleInput	contrived	contrived	25	goto into the other branch plus pendingKeys/repeatMask locals: the plain form is 2 insns off (the ROM loads the zero before storing the key word)
+src/ui/results/challenge_menu.c	ChallengeMenu_UpdateFadeIn	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_UpdateFadeOut	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_DispatchSelection	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_UpdateSelection	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_EnableBackground	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_Update	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_InitializeKeyframes	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_InitAnimations	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_CreateFromScript	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_ResetStoredRanks	minor	minor	0	raw offsets into gGameState->unk654
+src/ui/results/challenge_menu.c	ChallengeMenu_GetRankKeyframe	natural	natural	0	
+src/ui/results/challenge_menu.c	ChallengeMenu_DrawOptions	minor	natural	1	
+src/ui/results/challenge_menu.c	ChallengeMenu_UpdateDescription	contrived	natural	4	
+src/ui/results/challenge_menu.c	ChallengeMenu_ConsumeStateEntry	minor	natural	3	
+src/ui/results/challenge_menu.c	ChallengeMenu_UpdateWidgets	contrived	minor	6	position pointer: separate member stores compute the address twice
+src/ui/results/challenge_menu.c	ChallengeMenu_Destroy	contrived	natural	1	
+src/ui/results/challenge_menu.c	ChallengeMenu_InitBackgrounds	contrived	natural	1	
+src/ui/results/challenge_menu.c	ChallengeMenu_LoadPalette	minor	natural	1	
+src/ui/results/time_result.c	TimeResult_HandleInput	minor	natural	2	
+src/ui/results/time_result.c	TimeResult_UpdateDigitReveal	contrived	minor	22	graphics, table and digit pointers: invariant addresses must be allocated in this order
+src/ui/results/time_result.c	TimeResult_Destroy	contrived	natural	1	
+src/ui/results/time_result.c	TimeResult_InitializeBackground	contrived	minor	6	Bg_DisableDisplay/Bg_EnableDisplay flag accessors: plain &= and |= on gDispCntShadow store twice differently
+src/ui/results/time_result.c	TimeResult_LoadPalette	minor	natural	1	
+src/ui/results/time_result.c	TimeResult_SetElapsedDigits	contrived	natural	1	
+src/ui/results/time_result.c	TimeResult_SetState	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_LoadDigit	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_BeginFadeIn	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_BeginFadeOut	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_BeginDigitReveal	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_UpdateResultHold	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_UpdateFadeIn	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_UpdateFadeOut	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_UpdateInput	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_ShowLabel	minor	minor	1	label pointer: a direct member update computes the address differently
+src/ui/results/time_result.c	TimeResult_UpdateBackground	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_Update	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_InitCategoryDisplay	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_InitAnimations	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_InitializeFromScript	natural	natural	0	
+src/ui/results/time_result.c	TimeResult_Create	natural	natural	0	
+src/ui/results/time_result.c	Actor_DispatchPrimaryState	natural	natural	0	
+src/ui/save/save_menu.c	SaveMenu_UpdateSaveDelay	minor	natural	1	
+src/ui/save/save_menu.c	SaveMenu_WaitForSaveTransition	minor	natural	1	
+src/ui/save/save_menu.c	SaveMenu_UpdateScoreReveal	contrived	natural	1	
+src/ui/save/save_menu.c	SaveMenu_UpdateSlotCommit	natural	natural	0	
+src/ui/save/save_menu.c	SaveMenu_UpdateExitDelay	natural	natural	0	
+src/ui/save/save_menu.c	SaveMenu_UpdateSaveFailure	natural	natural	0	
+src/ui/save/save_menu.c	SaveMenu_UpdateScoreTransfer	contrived	contrived	15	`value` holds the mask then the flag word pointer, with FlagIsSet/SetFlag: the ROM materializes the mask before the flag address and shares that address; plain tests are 5+ insns off
+src/ui/save/save_menu.c	SaveMenu_Update	natural	natural	0	
+src/ui/save/save_menu.c	SaveMenu_Destroy	natural	natural	0	
+src/ui/save/save_menu.c	SaveMenu_InitializeFromScript	natural	natural	0	
+src/ui/save/save_menu.c	SaveMenu_CreateFromScript	natural	natural	0	
+src/ui/save/scene_tilemap.c	SceneTilemap_LoadLayoutFromScript	minor	natural	2	-
+src/ui/save/scene_tilemap.c	TilemapPanel_LoadScriptTileList	minor	natural	2	-
+src/ui/save/scene_tilemap.c	SceneTilemap_WaitCopyDelay	contrived	natural	4	-
+src/ui/save/scene_tilemap.c	TileRows_CopyPackedRows	contrived	contrived	36	count doubles as the destination address: an indexed loop is 12 insns off (no loop reversal, source base add swaps); pointer loops hoist the pointer setup above the width test
+src/ui/save/scene_tilemap.c	TilemapPanel_StreamColumns	contrived	contrived	25	stripOffset also holds drawnX: a separate local lets the switch value take r1 and the per-case offset constants disappear (10 insns); cursorX = rightEdge steers cross-jumping
+src/ui/save/scene_tilemap.c	SaveMenu_ClearSingleton	natural	natural	0	-
+src/ui/save/scene_tilemap.c	SaveMenu_Close	natural	natural	0	-
+src/ui/save/scene_tilemap.c	SceneEffect_ExecuteCommandList	natural	natural	0	-
+src/ui/save/scene_tilemap.c	SceneTilemap_IsActive	natural	natural	0	-
+src/ui/save/scene_tilemap.c	TilemapPanel_DrawRegion	natural	natural	0	-
+src/ui/save/scene_tilemap.c	SceneTilemap_Update	natural	natural	0	-
+src/ui/save/scene_tilemap.c	SceneTilemap_Destroy	natural	natural	0	-
+src/ui/save/scene_tilemap.c	TilemapPanel_Initialize	natural	natural	0	-
+src/ui/save/scene_tilemap.c	SceneTilemap_CreateFromScript	natural	natural	0	-
+src/ui/save/scene_tilemap.c	SceneTilemap_GetLayoutLength	natural	natural	0	-
+src/ui/save/scene_tilemap.c	SceneTilemap_GetScrollDelta	natural	natural	0	-
+src/ui/save/scene_tilemap.c	SceneTilemap_SetScrollSource	natural	natural	0	-
+src/ui/save/scene_tilemap.c	SceneTilemap_CopyScrollSourceState	natural	natural	0	-
+src/ui/save/scene_tilemap.c	SceneTilemap_GetScrollLimit	natural	natural	0	-
+src/ui/save/scene_tilemap.c	Bg_SetControlFields	minor	minor	0	unchanged
+src/ui/status_screen/status_screen.c	NumericDisplay_DrawStatusValues	contrived	natural	2	-
+src/ui/status_screen/status_screen.c	NumericDisplay_DrawPair	contrived	natural	12	-
+src/ui/status_screen/status_screen.c	StatusScreen_DrawClock	contrived	natural	5	-
+src/ui/status_screen/status_screen.c	StatusScreen_GetTilePtr	minor	natural	14	-
+src/ui/status_screen/status_screen.c	StatusScreen_Close	contrived	natural	3	-
+src/ui/status_screen/status_screen_phases.c	sub_0800E974	contrived	minor	4	StatusScreen_MapWidth accessor kept: reading gBgRecords[0].width in the loop condition loads the record address differently (20 insns)
+src/ui/status_screen/status_screen.c	StatusScreen_CheckConfirm	minor	natural	1	-
+src/ui/status_screen/status_screen.c	StatusScreen_RefreshDirtyDisplays	natural	natural	0	-
+src/ui/status_screen/status_screen_phases.c	StatusScreen_BeginClose	natural	natural	0	-
+src/ui/status_screen/status_screen_phases.c	StatusScreen_WaitForClose	natural	natural	0	-
+src/ui/status_screen/status_screen_phases.c	StatusScreen_Reveal	natural	natural	0	-
+src/ui/status_screen/status_screen_phases.c	StatusScreen_WaitForReveal	natural	natural	0	-
+src/ui/status_screen/status_screen_fade.c	StatusScreen_WaitForStart	natural	natural	0	-
+src/ui/status_screen/status_screen_fade.c	StatusScreen_FadeAndExit	contrived	contrived	35	PALETTE_EXTRACT_CHANNEL macro and parked blueMask stay: plain channel masks are 13-20 insns off (the blue mask hoist and register rotation)
+src/ui/status_screen/status_screen_fade.c	StatusScreen_FadeOutPalette	minor	minor	12	b = 31744; b &= color stays: any single expression copies color before masking (1-3 insns)
+src/ui/status_screen/status_screen_fade.c	StatusScreen_FadeInPalette	contrived	contrived	45	nextBase/nextBank, the end pointer and b = 31744; b &= color stay: plain loop headers are 4-7 insns off (spill slot order of the two increments)
+src/ui/status_screen/status_screen_fade.c	StatusScreen_FadeAndExit	contrived	contrived	45	PALETTE_EXTRACT_CHANNEL on blue and the parked blueMask stay: masking blue directly loses the mask hoist (3-20 insns)
+src/ui/status_screen/status_screen_fade.c	StatusScreen_UpdateScanlineNoise	contrived	contrived	14	StatusScreen_Random byte-offset read and the amplitude/delta pointer helper stay: plain index or direct members are 11-45 insns off (address hoisting)
+src/ui/status_screen/status_screen_fade.c	StatusScreen_UpdateScanlineNoise	contrived	contrived	1	StatusScreen_Random byte-offset read and the amplitude/delta pointer helper stay
+src/ui/status_screen/status_screen_fade.c	StatusScreen_ClearScanlineNoise	minor	natural	1	-
+src/ui/status_screen/status_screen_fade.c	StatusScreen_Destroy	minor	natural	1	-
+src/ui/status_screen/status_screen_fade.c	StatusScreen_Update	minor	natural	2	-
+src/ui/status_screen/status_screen_fade.c	StatusScreen_Initialize	natural	natural	0	-
+src/ui/status_screen/status_screen_fade.c	StatusScreen_Open	natural	natural	0	-
+src/ui/status_screen/status_screen_fade.c	NumericOverlay_ClearActive	natural	natural	0	-
+src/ui/status_screen/numeric_overlay.c	NumericOverlay_GetTileMapPtr	minor	natural	2	-
+src/ui/status_screen/numeric_overlay.c	sub_0800F4EC	contrived	natural	2	-
+src/ui/status_screen/numeric_overlay.c	sub_0800F6F8	contrived	minor	5	if/do-while column loop stays: a for loop caches the map width differently (33 insns)
+src/ui/status_screen/numeric_overlay.c	NumericOverlay_RefreshDisplay	natural	natural	0	-
+src/ui/status_screen/numeric_overlay.c	NumericOverlay_Update	natural	natural	0	-
+src/ui/status_screen/numeric_overlay.c	NumericOverlay_Destroy	natural	natural	0	-
+src/ui/status_screen/numeric_overlay.c	NumericOverlay_Create	natural	natural	0	-
+src/ui/title/password.c	Text_CopyWithoutTags	contrived	minor	10	signed-byte test for the lead byte and the separate *dst = c; dst++ stay
+src/ui/title/password.c	GlyphTable_FindPair	minor	natural	1	-
+src/ui/title/password.c	Password_DecodeEntry	contrived	contrived	8	goto layout and the first PASSWORD_REQUIRE stay: plain if swaps src and script registers
+src/ui/title/password.c	Password_EncodeSymbols	minor	minor	3	k = 2 step stays: literal step saves a register (5 insns)
+src/ui/title/password.c	Password_ValidateNameGlyphs	natural	natural	0	-
+src/ui/title/password.c	NameEntry_DecodeAndValidate	natural	natural	0	-
+src/ui/title/password.c	Password_ApplyDecoded	contrived	contrived	9	field pointer temps stay: member stores skip the gGameState reloads (10-14 insns)
+src/ui/title/password.c	Password_DecodeWordList	minor	minor	1	PASSWORD_REQUIRE kept: removing it would leave the macro single-use
+src/ui/title/options.c	Options_UpdateScreen	contrived	natural	1	-
+src/ui/title/options.c	Options_InitScreen	contrived	natural	1	-
+src/ui/title/options.c	Options_Destroy	natural	natural	0	-
+src/ui/title/options.c	Options_SetParametersFromScript	natural	natural	0	-
+src/ui/title/options.c	Options_GetSecondaryChoice	natural	natural	0	-
+src/ui/title/options.c	Options_Create	natural	natural	0	-
+src/ui/title/name_entry.c	TextEntry_DrawName	contrived	natural	3	-
+src/ui/title/name_entry.c	TextEntry_CopyInitialName	natural	natural	0	-
+src/ui/title/name_entry.c	NameEntry_CopyNameBuffer	natural	natural	0	-
+src/ui/title/name_entry.c	NameEntry_UpdateCursor	natural	natural	0	-
+src/ui/title/name_entry.c	NameEntry_MoveCursorUp	natural	natural	0	-
+src/ui/title/name_entry.c	NameEntry_MoveCursorDown	natural	natural	0	-
+src/ui/title/name_entry.c	NameEntry_MoveCursorRight	natural	natural	0	-
+src/ui/title/name_entry.c	NameEntry_MoveCursorLeft	natural	natural	0	-
+src/ui/title/name_entry.c	NameEntry_AppendChar	natural	natural	0	-
+src/ui/title/name_entry.c	NameEntry_ToggleCharacterPage	natural	natural	0	-
+src/ui/title/name_entry.c	NameEntry_EraseCharacter	minor	minor	3	goto draw stays: nested forms are 5-7 insns off
+src/ui/title/name_entry.c	NameEntry_Destroy	contrived	minor	3	literal mask 3 passed to Bg_DisableDisplay
+src/ui/title/name_entry.c	NameEntry_Update	contrived	minor	3	session reset keeps the v value and slot pointer: member stores skip the gGameState reloads (14 insns)
+src/ui/title/name_entry.c	NameEntry_Initialize	minor	natural	1	-
+src/ui/title/name_entry.c	NameEntryParams_SetFromScript	minor	minor	1	ScreenParams328 casts stay: gNamePlaceholderScript is a shared u32 array; a local pointer is 16 insns off
+src/ui/title/name_entry.c	NameEntry_Create	natural	natural	0	-
+src/ui/title/date_menu.c	DateMenu_LoadCurrentDate	contrived	natural	1	-
+src/ui/title/date_menu.c	DateMenu_UpdateCursor	minor	natural	1	-
+src/ui/title/date_menu.c	DateMenu_HandleClockInput	contrived	natural	1	-
+src/ui/title/date_menu.c	DateMenu_Update	minor	natural	1	-
+src/ui/title/date_menu.c	DateMenu_Destroy	contrived	natural	1	-
+src/ui/title/date_menu.c	DateMenu_Initialize	contrived	natural	1	-
+src/ui/title/date_menu.c	DateMenu_HideAnimations	natural	natural	0	-
+src/ui/title/date_menu.c	DateMenu_InitializeDigitWidgets	natural	natural	0	-
+src/ui/title/date_menu.c	DateMenu_UpdateDigits	natural	natural	0	-
+src/ui/title/date_menu.c	DateMenu_SetParametersFromScript	natural	natural	0	-
+src/ui/title/date_menu.c	DateMenu_Create	natural	natural	0	-
+src/ui/title/password_menu.c	PasswordMenu_SaveSelections	contrived	natural	1	-
+src/ui/title/password_menu.c	PasswordMenu_LoadSelections	contrived	natural	1	-
+src/ui/title/password_menu.c	PasswordMenu_ResetSelections	contrived	natural	1	-
+src/ui/title/password_menu.c	PasswordMenu_JoinTextRows	contrived	natural	1	-
+src/ui/title/password_menu.c	PasswordMenu_MoveCursorUp	minor	natural	1	-
+src/ui/title/password_menu.c	PasswordMenu_MoveCursorDown	minor	natural	1	-
+src/ui/title/password_menu.c	PasswordMenu_MoveCursorLeft	minor	natural	1	-
+src/ui/title/password_menu.c	PasswordMenu_MoveCursorRight	minor	natural	1	-
+src/ui/title/password_menu.c	PasswordMenu_UpdateKeyboardCursor	natural	natural	0	-
+src/ui/title/password_menu.c	PasswordMenu_RedrawSelection	contrived	natural	1	-
+src/ui/title/password_menu.c	PasswordMenu_AppendSelection	minor	natural	1	-
+src/ui/title/password_menu.c	PasswordMenu_EraseSelection	contrived	natural	1	-
+src/ui/title/password_menu.c	PasswordMenu_Update	minor	natural	4	-
+src/ui/title/password_menu.c	PasswordMenu_BuildLabels	natural	natural	0	-
+src/ui/title/password_menu.c	PasswordMenu_UpdateEntryCursor	natural	natural	0	-
+src/ui/title/password_menu.c	PasswordMenu_Destroy	contrived	minor	1	literal mask 3 passed to Bg_DisableDisplay
+src/ui/title/password_menu.c	PasswordMenu_Initialize	contrived	natural	1	-
+src/ui/title/password_menu.c	PasswordDisplay_Initialize	contrived	minor	3	window id pointer w stays: indexing windows[n] is 48 insns off
+src/ui/title/password_menu.c	PasswordMenu_SetParametersFromScript	natural	natural	0	-
+src/ui/title/password_menu.c	PasswordMenu_Create	natural	natural	0	-
+src/ui/title/password_menu.c	PasswordDisplay_Update	natural	natural	0	-
+src/ui/title/password_menu.c	PasswordDisplay_Destroy	natural	natural	0	-
+src/ui/title/password_menu.c	PasswordDisplay_SetParametersFromScript	natural	natural	0	-
+src/ui/title/password_menu.c	PasswordDisplay_Create	natural	natural	0	-
+src/ui/title/game_start.c	GameStart_LoadAvailableSave	contrived	natural	4	-
+src/ui/title/game_start.c	GameStart_Update	contrived	minor	4	state value (0) still written to pulseTimer: a literal loads another register
+src/ui/title/game_start.c	GameStart_Destroy	contrived	minor	1	literal mask 3 passed to Bg_DisableDisplay
+src/ui/title/game_start.c	GameStart_Init	contrived	natural	2	-
+src/ui/title/game_start.c	GameStart_UpdateSelectionPalette	minor	minor	2	named cycle start local kept: literal thresholds are 42 insns off
+src/ui/title/game_start.c	GameStart_DrawSaveInfo	contrived	contrived	12	digit sprite pointers assigned inside the tile loop and the portrait selected temp stay: moving or inlining them is 13-60 insns off
+src/ui/title/game_start.c	GameStart_RunInitHook	natural	natural	0	-
+src/ui/title/game_start.c	GameStart_SetParametersFromScript	natural	natural	0	-
+src/ui/title/game_start.c	GameStart_Create	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_Update	minor	natural	1	-
+src/ui/title/sound_test.c	SoundTest_Destroy	contrived	minor	1	literal mask 3 passed to Bg_DisableDisplay
+src/ui/title/sound_test.c	SoundTest_Initialize	minor	minor	2	ClearPosition helper kept: CpuFill32 computes the position address after the zero (2 insns)
+src/ui/title/sound_test.c	SoundTest_CountEntries	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_ShowCategory	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_MoveCategoryCursor	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_DrawTrackName	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_DrawSecondCategoryIndex	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_DrawThirdCategoryIndex	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_PlaySelection	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_StopSelection	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_SelectPrevious	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_SelectNext	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_UpdatePlaybackIndicators	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_ConfigureFromScript	natural	natural	0	-
+src/ui/title/sound_test.c	SoundTest_Create	natural	natural	0	-
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_BeginFade	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateFade	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateFadeAndNotify	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_BeginReverseFade	contrived	natural	2	
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateReverseFade	natural	natural	1	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ProjectAndClampToScreen	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_TryInteraction	contrived	minor	22	fn local per callback assignment (constant loaded before the field address); u8 one for the child flag (shared constant register)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SelectNearestInteraction	contrived	minor	15	offset arithmetic for the best-distance compare (address base added before the scaled index); timer pointer and old-timer local (register allocation)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetInteractionControlFlag	contrived	minor	1	u8 * parameter kept (callers pass bytes)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_RestoreSavedAnimationPlayback	contrived	minor	1	u8 * parameter kept (callers pass bytes)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateScaleGrowth	minor	minor	0	scale kept in the palette fields of the shared sprite struct
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ArmRestIdleTransition	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdleWait	contrived	minor	5	u8 one for the state flag (constant before the field address)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdlePhaseRestoration	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginInteractionSoundSequence	contrived	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_InitInteractionSoundDelay	contrived	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateInteractionSoundDelay	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateScaleGrowth	minor	minor	0	scale kept in the palette fields of the shared sprite struct
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseOne	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseTwo	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseThree	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseFour	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseFive	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseSix	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseSeven	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseEight	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginScriptedAnimationPhaseNine	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetAnimationPhase	minor	natural	2	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseTen	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseEleven	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCompletionAnimation	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCurveToPosition	contrived	natural	1	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCurveToRest	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginScriptedCurve	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetFacingAndIdle	minor	natural	2	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginFadeAnimation	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginReverseFadeAnimation	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginHide	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginPositionedEffect	contrived	natural	1	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginRadialBurst	contrived	contrived	3	expanded state change with the mode parked before the null check (the shared helper keeps the phase constant in another register); u8 one flag
+src/ui/title/tutorial_otenko.c	TutorialOtenko_GetFacingDirection	contrived	natural	1	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetSpritePriorityFromScript	contrived	natural	1	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetPreviousAnimationStateFromScript	contrived	natural	1	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnControllerIdle	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildUpdate	contrived	minor	3	controller parameter copied into a local (parameter copy order)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildDelay	contrived	minor	3	controller parameter copied into a local (parameter copy order)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildRelease	contrived	minor	5	callback local, u8 one and controller parameter copy (constant and register order)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnEffectChildPaletteInit	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation	minor	minor	0	take/rotate helpers
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateAppearanceAnimation	contrived	minor	5	u8 one for the state flag
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateCompactEntryAnimation	contrived	natural	3	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateProjectedEntryAnimation	contrived	minor	3	u8 one for the state flag
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateSilentProjectedEntryAnimation	contrived	minor	3	u8 one for the state flag
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateShadowedRestAnimation	contrived	minor	3	u8 one for the state flag
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateLargeRestAnimation	contrived	minor	3	u8 one for the state flag
+src/ui/title/tutorial_otenko.c	TutorialOtenko_HideAndResetChildren	contrived	minor	18	child callback view, callback local and u8 one (hoisted constant order)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_MoveAlongCurveToRest	contrived	minor	1	set_direction helper, (u16) start height cast
+src/ui/title/tutorial_otenko.c	TutorialOtenko_MoveAlongScriptedCurve	contrived	minor	1	set_direction helper, (u16) start height cast
+src/ui/title/tutorial_otenko.c	TutorialOtenko_MoveTowardTarget	minor	minor	0	u8 casts on the facing row, parked sine table pointer
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateFadeAnimation	contrived	natural	1	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateReverseFadeAnimation	contrived	natural	1	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateNotifyingAnimation	contrived	natural	1	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_InitPaletteEffectPose	contrived	natural	1	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation2	contrived	minor	1	take/rotate helpers
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation3	contrived	minor	1	take/rotate helpers
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation4	contrived	minor	1	take/rotate helpers
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation5	contrived	minor	1	take/rotate helpers
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation6	contrived	minor	1	take/rotate helpers
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation7	contrived	minor	1	take/rotate helpers
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation8	contrived	minor	1	take/rotate helpers
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation9	contrived	minor	1	take/rotate helpers
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateBlinkBurstDisappearance	contrived	minor	5	parked duration constant, (u16) interval decrement, child view/callback/u8 one
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnAnimationNoOp	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateFinishingAnimation	contrived	minor	1	child view/callback/u8 one
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingGrowth	contrived	minor	1	scale kept in the palette fields of the shared sprite struct
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingShrink	contrived	minor	1	scale kept in the palette fields of the shared sprite struct
+src/ui/title/tutorial_otenko.c	sub_081E99EC	contrived	natural	1	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_DispatchAnimationPhase	contrived	natural	1	(u8 *) argument of the shared dispatcher
+src/ui/title/tutorial_otenko.c	TutorialOtenko_DestroyController	contrived	natural	1	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRegionChildren	contrived	minor	5	current-region local and predicate helper (loop invariant), second children base
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateInactiveAnimation	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateMotionPhase	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateInteractionMode	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_CheckResourceLifetime	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateController	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ConfigureFromScript	contrived	natural	2	
+src/ui/title/tutorial_otenko.c	TimeDisplay_InitBackgrounds	contrived	natural	3	
+src/ui/title/tutorial_otenko.c	TimeDisplay_InitAnimatedObjects	contrived	natural	3	
+src/ui/title/tutorial_otenko.c	TimeDisplay_HideAnimatedObjects	contrived	natural	3	
+src/ui/title/tutorial_otenko.c	TimeDisplay_RemoveAnimatedObjects	contrived	natural	3	
+src/ui/title/tutorial_otenko.c	TimeDisplay_SetSelectionKeyframe	contrived	natural	3	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_HideAuxiliarySprites	contrived	minor	5	two widget pointers (load offset form)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdatePairedSpriteAnimation	contrived	natural	1	
+src/ui/title/tutorial_otenko.c	TimeDisplay_GetLightPhaseGroup	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TimeDisplay_GetCurrentMonth	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_RequestControllerRemoval	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_EnsureController	natural	natural	0	
+src/ui/title/tutorial_otenko.c	TutorialOtenko_InitializeController	contrived	minor	8	countdown palette copies with a mask local; view of the effect buffer for its palette pointer; sprite/shadow locals
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ConfigureInteractionChildFromScript	contrived	contrived	1	strength-reduced pointer walk over the children, empty countdown loop and do-while store macro; a plain indexed rewrite is 150+ instructions off
+src/ui/title/TitleDisplay_Initialize.c	TitleDisplay_Initialize	contrived	natural	1	
+src/ui/title/TitleDisplay_Destroy.c	TitleDisplay_Destroy	natural	natural	0	
+src/ui/title/TitleDisplay_SetFromScript.c	TitleDisplay_SetFromScript	natural	natural	0	
+src/ui/title/TitleDisplay_Create.c	TitleDisplay_Create	natural	natural	0	
+src/ui/title/TitleDisplay_Update.c	TitleDisplay_Update	contrived	minor	8	per-season table/offset locals for the month music; source/input/output locals in the palette blend; (u16 *) store of the saved selection
+src/ui/title/mode_menu.c	ModeMenu_Initialize	contrived	natural	1	
+src/ui/title/mode_menu.c	ModeMenu_ShowDescription	contrived	contrived	4	union reusing the menu register for the index; plain index locals differ in register choice
+src/ui/title/mode_menu.c	ModeMenu_LoadAvailableSave	contrived	minor	6	save flag read twice through an s16 local
+src/ui/title/mode_menu.c	ModeMenu_Update	contrived	contrived	12	do-while(0)/goto unlock loop with a parked magic constant, cursor pointer temps (hoisting order); a plain for loop is 14 insns off
+src/ui/title/mode_menu.c	ModeMenu_Destroy	natural	natural	0	
+src/ui/title/mode_menu.c	ModeMenu_SetParametersFromScript	natural	natural	0	
+src/ui/title/mode_menu.c	ModeMenu_Create	natural	natural	0	
+src/ui/title/mode_menu.c	ResultScreen_Update	natural	natural	0	
+src/ui/title/mode_menu.c	ResultScreen_Destroy	natural	natural	0	
+src/ui/title/mode_menu.c	ResultScreen_Initialize	contrived	natural	8	
+src/ui/title/mode_menu.c	ResultScreen_SetParametersFromScript	natural	natural	0	
+src/ui/title/mode_menu.c	ResultScreen_Create	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_RelocateMapHeaderCopy	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_EnableAlternateRenderMode	contrived	contrived	10	struct pointer walked by sprite stride: every indexed loop makes the giv &widgets[0].flags, ROM keeps the owner base with offset 0x60
+src/ui/town/dark_loan.c	DarkLoan_ShowPrompt	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_ResetBackground	minor	natural	1	
+src/ui/town/dark_loan.c	DarkLoan_UpdateBalanceDigits	contrived	natural	1	
+src/ui/town/dark_loan.c	DarkLoan_UpdateAdjustmentDigits	contrived	natural	1	
+src/ui/town/dark_loan.c	DarkLoan_DrawPreview	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_HideSprites	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_SetState	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_BeginOpening	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_FinishOpening	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_BeginAdjustment	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_BeginClosing	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_ShowCompletionMessage	minor	minor	0	casts into an unnamed GameState field at 0x534 (shared header not owned)
+src/ui/town/dark_loan.c	DarkLoan_BeginAlternateOpening	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_HideDisplay	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_UpdateHidden	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_UpdateOpeningAnimation	minor	natural	1	
+src/ui/town/dark_loan.c	DarkLoan_ConfirmPreview	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_UpdateConfirmation	minor	natural	1	
+src/ui/town/dark_loan.c	DarkLoan_GetSelectionGroup	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_UpdateAdjustment	minor	minor	1	casts into unnamed or differently typed GameState fields (shared header not owned)
+src/ui/town/dark_loan.c	DarkLoan_WaitBeforeConfirmation	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_WaitAfterConfirm	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_WaitBeforeFade	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_CloseAfterDelay	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_UpdateClosing	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_OnUpdate	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_OnDestroy	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_StartDisplayScript	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_InitializeProcedure	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_BuildDisplay	contrived	minor	24	u8 priority copied from a playback struct field to put zero in a register; one secondary resource local for the first uses
+src/ui/town/dark_loan.c	DarkLoan_GetDefaultRate	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_InitializeFromScript	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_Create	natural	natural	0	
+src/ui/town/dark_loan.c	DarkLoan_CreateHiddenDisplay	contrived	contrived	8	do-while(0) and rate field pointer: without the loop weight the panel pointer outranks the field address (r4/r5 swap)
+src/ui/town/dark_loan.c	DarkLoan_OpenDisplay	natural	natural	0	
+src/ui/town/ScriptPanel_IsCallbackActive.c	ScriptPanel_IsCallbackActive	natural	natural	0	
+src/ui/town/town_map.c	TownMap_SetState	natural	natural	0	
+src/ui/town/town_map.c	TownMap_ApplyPaletteStep	minor	natural	1	
+src/ui/town/town_map.c	TownMap_UpdateAnimations	minor	natural	4	
+src/ui/town/town_map.c	TownMap_InitAnimations	minor	natural	3	
+src/ui/town/town_map.c	TownMap_ConfirmSelection	minor	natural	1	
+src/ui/town/town_map.c	TownMap_InitBackground	contrived	natural	4	
+src/ui/town/town_map.c	TownMap_ConfigureDisplay	natural	natural	0	
+src/ui/town/town_map.c	TownMap_UpdateSelection	natural	natural	0	
+src/ui/town/town_map.c	TownMap_UpdateOpeningDelay	natural	natural	0	
+src/ui/town/town_map.c	TownMap_UpdateScriptDelay	natural	natural	0	
+src/ui/town/town_map.c	TownMap_StartSelection	natural	natural	0	
+src/ui/town/town_map.c	TownMap_StartOpeningFade	natural	natural	0	
+src/ui/town/town_map.c	TownMap_StartClosingFade	natural	natural	0	
+src/ui/town/town_map.c	TownMap_OnUpdate	natural	natural	0	
+src/ui/town/town_map.c	TownMap_OnDestroy	contrived	natural	1	
+src/ui/town/town_map.c	TownMap_CreateSelectionCursor	minor	natural	1	
+src/ui/town/town_map.c	TownMap_InitFromScript	contrived	natural	1	
+src/ui/town/town_map.c	TownMap_Create	natural	natural	0	
+src/ui/town/town_map.c	TownMap_InitBackground	contrived	contrived	2	display control write: plain &=/
+src/ui/title/sound_test.c	SoundTest_Destroy	contrived	contrived	2	display control write: plain &=/
+src/ui/title/name_entry.c	NameEntry_Destroy	contrived	contrived	2	display control write: plain &=/
+src/ui/title/password_menu.c	PasswordMenu_Destroy	contrived	contrived	2	display control write: plain &=/
+src/ui/title/game_start.c	GameStart_Destroy	contrived	contrived	2	display control write: plain &=/
+src/ui/status_screen/status_screen.c	StatusScreen_Close	contrived	contrived	2	display control write: plain &=/
+src/ui/results/time_result.c	TimeResult_InitializeBackground	contrived	contrived	2	display control write: plain &=/
+src/ui/town/shop/SceneInputPanel_InitBackground.c	SceneInputPanel_InitBackground	natural	natural	0	
+src/ui/town/shop/SceneInputPanel_InitWidgets.c	SceneInputPanel_InitWidgets	contrived	minor	3	parameter copied into a local (copy order); zero priority read back from a playback struct
+src/ui/town/shop/SceneInputPanel_SetMeterGlyph.c	SceneInputPanel_SetMeterGlyph	natural	natural	0	
+src/ui/town/shop/SceneInputPanel_PositionModeCursor.c	SceneInputPanel_PositionModeCursor	contrived	minor	6	second local copy of the panel pointer used by every case but the default
+src/ui/town/shop/SceneInputPanel_InitHighlight.c	SceneInputPanel_InitHighlight	natural	natural	0	
+src/ui/town/shop/SceneInputPanel_TickHighlight.c	SceneInputPanel_TickHighlight	natural	natural	0	
+src/ui/town/shop/SceneInputPanel_HighlightMode.c	SceneInputPanel_HighlightMode	natural	natural	0	
+src/ui/town/shop/SceneInputPanel_HighlightCompare.c	SceneInputPanel_HighlightCompare	natural	natural	0	
+src/ui/town/shop/SceneInputPanel_HighlightPrompt.c	SceneInputPanel_HighlightPrompt	natural	natural	0	
+src/ui/town/shop/SceneInputPanel_ResetHighlights.c	SceneInputPanel_ResetHighlights	natural	natural	0	
+src/ui/town/shop/SceneInputPanel_SplitThreeDigits.c	SceneInputPanel_SplitThreeDigits	natural	natural	0	
+src/ui/town/shop/SceneInputPanel_GetEquippedValues.c	SceneInputPanel_GetEquippedValues	contrived	minor	7	index-first pointer sums and a reloaded equipment pointer (address operand order)
+src/ui/town/shop/SceneInputPanel_ShowItemComparison.c	SceneInputPanel_ShowItemComparison	natural	natural	0	
+src/ui/town/shop/SceneInputPanel_ShowAttributeComparison.c	SceneInputPanel_ShowAttributeComparison	contrived	natural	1	
+src/ui/town/shop/SceneInputPanel_AdjustSlidingY.c	SceneInputPanel_AdjustSlidingY	natural	natural	0	
+src/ui/town/shop/SceneInputPanel_RequestAction.c	SceneInputPanel_RequestAction	minor	minor	0	private two-field view of the controller: no shared struct carries the action word
+src/ui/town/shop/SceneInputPanel_ShowDescription.c	SceneInputPanel_ShowDescription	minor	minor	1	void * owner and unused parameters follow the callers
+src/ui/town/shop/SceneItemValue_CalculateEquipment.c	SceneItemValue_CalculateEquipment	minor	natural	4	
+src/ui/town/shop/SceneItemValue_GetItemBaseValue.c	SceneItemValue_GetItemBaseValue	natural	natural	0	
+src/ui/town/shop/SceneItemValue_CalculateItem.c	SceneItemValue_CalculateItem	natural	natural	0	
+src/ui/town/shop/SceneItemValue_GetConsumableBaseValue.c	SceneItemValue_GetConsumableBaseValue	natural	natural	0	
+src/ui/town/shop/SceneItemValue_CalculateConsumable.c	SceneItemValue_CalculateConsumable	natural	natural	0	
+src/ui/town/shop/Shop_PrepareEquipmentDescriptor.c	Shop_PrepareEquipmentDescriptor	natural	natural	0	
+src/ui/town/shop/sub_0805F904.c	sub_0805F904	contrived	natural	12	
+src/ui/town/shop/Shop_ShowItemDescription.c	Shop_ShowItemDescription	contrived	natural	7	
+src/ui/town/shop/Shop_ShowConsumableDescription.c	Shop_ShowConsumableDescription	contrived	minor	7	index-first pointer sum into table160 (address operand order)
+src/ui/town/shop/Shop_PopulateEquipmentGrid.c	Shop_PopulateEquipmentGrid	contrived	contrived	20	flag array view offset from the sprite pointers, row byte offsets and a nextRow copy: indexed loops give a different giv set (two walking bases in the ROM)
+src/ui/town/shop/Shop_RefreshEquipmentValue.c	Shop_RefreshEquipmentValue	contrived	natural	12	
+src/ui/town/shop/Shop_RefreshItemValue.c	Shop_RefreshItemValue	minor	minor	14	goto into the shared hide branch: separate early returns are not cross-jumped
+src/ui/town/shop/Shop_FindEquippedSlot.c	Shop_FindEquippedSlot	minor	natural	1	
+src/ui/town/shop/Shop_RefreshConsumableValue.c	Shop_RefreshConsumableValue	minor	minor	3	goto into the shared hide branch, as in the item version
+src/ui/town/shop/Shop_BeginEquipmentSwapPair.c	Shop_BeginEquipmentSwapPair	contrived	minor	5	widget-run view over the panel for the flag writes (one base for both sprite groups)
+src/ui/town/shop/Shop_PopulateItemGrid.c	Shop_PopulateItemGrid	contrived	minor	8	widget-run view over the panel for the flag writes
+src/ui/town/shop/Shop_PopulateEquipmentGrid.c	Shop_PopulateEquipmentGrid	contrived	contrived	40	plain nested loops with the widget view differ only in two spill slots (flag base vs row+1)
+src/ui/town/shop/Shop_PopulateConsumableGrid.c	Shop_PopulateConsumableGrid	contrived	contrived	30	plain nested loops differ by r6/r7 between slot and sprite pointer; third loop walks pointers
+src/ui/town/shop/Shop_BeginEquipmentSpecialMove.c	Shop_BeginEquipmentSpecialMove	contrived	minor	1	widget-run view over the panel for the flag writes
+src/ui/town/shop/Shop_BeginEquipmentRemoveMove.c	Shop_BeginEquipmentRemoveMove	contrived	minor	1	widget-run view over the panel for the flag writes
+src/ui/town/shop/Shop_BeginEquipmentCatalogMove.c	Shop_BeginEquipmentCatalogMove	contrived	natural	8	
+src/ui/town/shop/Shop_ClassifyEquipmentMove.c	Shop_ClassifyEquipmentMove	minor	minor	0	private cursor view of the controller
+src/ui/town/shop/Shop_FindEmptyEquipmentSlot.c	Shop_FindEmptyEquipmentSlot	natural	natural	0	
+src/ui/town/shop/Shop_FindEmptyConsumableSlot.c	Shop_FindEmptyConsumableSlot	contrived	natural	1	
+src/ui/town/shop/Shop_FindEmptyItemSlot.c	Shop_FindEmptyItemSlot	natural	natural	0	
+src/ui/town/shop/Shop_FindConsumableAssignment.c	Shop_FindConsumableAssignment	contrived	natural	1	
+src/ui/town/shop/Shop_BeginConsumableRemoveMove.c	Shop_BeginConsumableRemoveMove	contrived	minor	3	widget-run view over the panel for the flag writes; index-first pointer sum into table160
+src/ui/town/shop/Shop_BeginConsumableSpecialMove.c	Shop_BeginConsumableSpecialMove	contrived	minor	3	widget-run view over the panel for the flag writes; index-first pointer sum into table160
+src/ui/town/shop/Shop_BeginConsumableSwapPair.c	Shop_BeginConsumableSwapPair	contrived	minor	3	widget-run view over the panel for the flag writes; index-first pointer sum into table160
+src/ui/town/shop/Shop_BeginConsumableCatalogMove.c	Shop_BeginConsumableCatalogMove	contrived	natural	1	
+src/ui/town/shop/Shop_BeginItemRemoveMove.c	Shop_BeginItemRemoveMove	contrived	minor	1	widget-run view over the panel for the flag writes
+src/ui/town/shop/Shop_BeginItemSwapPair.c	Shop_BeginItemSwapPair	contrived	minor	1	widget-run view over the panel for the flag writes
+src/ui/town/shop/Shop_BeginItemCatalogMove.c	Shop_BeginItemCatalogMove	contrived	natural	1	
+src/ui/town/shop/Shop_BeginItemSpecialMove.c	Shop_BeginItemSpecialMove	contrived	minor	1	widget-run view over the panel for the flag writes
+src/ui/town/shop/Shop_ClassifyItemMove.c	Shop_ClassifyItemMove	natural	natural	0	
+src/ui/town/shop/Shop_ClassifyConsumableMove.c	Shop_ClassifyConsumableMove	contrived	minor	1	index-first pointer sum into table160
+src/ui/town/shop/Shop_ClassifyEquipmentAction.c	Shop_ClassifyEquipmentAction	contrived	minor	8	catalog byte read as u8 then sign-extended (keeps the 255 test alive); catalog view cast
+src/ui/town/shop/Shop_ClassifyItemAction.c	Shop_ClassifyItemAction	minor	minor	0	catalog view cast
+src/ui/town/shop/Shop_ClassifyConsumableAction.c	Shop_ClassifyConsumableAction	contrived	minor	1	index-first pointer sum into table160; catalog view cast
+src/ui/town/shop/Shop_ClassifySelectedAction.c	Shop_ClassifySelectedAction	natural	natural	0	
+src/ui/town/shop/Shop_SetControllerCallback.c	Shop_SetControllerCallback	minor	minor	0	callback view cast
+src/ui/town/shop/Shop_UpdateActionPrompt.c	Shop_UpdateActionPrompt	natural	natural	0	
+src/ui/town/shop/Shop_UpdateModePrompt.c	Shop_UpdateModePrompt	natural	natural	0	
+src/ui/town/shop/Shop_FindActionDestination.c	Shop_FindActionDestination	natural	natural	0	
+src/ui/town/shop/Shop_SelectActionDestination.c	Shop_SelectActionDestination	minor	minor	10	u16 read narrowed to short and a mask-first column: plain reads swap registers
+src/ui/town/shop/Shop_BeginActionSelection.c	Shop_BeginActionSelection	natural	natural	0	
+src/ui/town/shop/Shop_BeginPurchaseConfirmation.c	Shop_BeginPurchaseConfirmation	contrived	minor	4	catalog view cast
+src/ui/town/shop/Shop_BeginSaleConfirmation.c	Shop_BeginSaleConfirmation	contrived	minor	2	index-first pointer sum into table160
+src/ui/town/shop/Shop_BeginBrowse.c	Shop_BeginBrowse	natural	natural	0	
+src/ui/town/shop/Shop_BeginMoveSelection.c	Shop_BeginMoveSelection	natural	natural	0	
+src/ui/town/shop/Shop_BeginItemSelection.c	Shop_BeginItemSelection	natural	natural	0	
+src/ui/town/shop/Shop_BeginConsumableSelection.c	Shop_BeginConsumableSelection	natural	natural	0	
+src/ui/town/shop/Shop_BeginReposition.c	Shop_BeginReposition	natural	natural	0	
+src/ui/town/shop/Shop_UpdateMixedCatalogCategory.c	Shop_UpdateMixedCatalogCategory	minor	minor	2	u32 return type with no return value: void differs in register use
+src/ui/town/shop/Shop_ConfirmEquipmentAction.c	Shop_ConfirmEquipmentAction	minor	natural	1	
+src/ui/town/shop/Shop_ConfirmItemAction.c	Shop_ConfirmItemAction	minor	natural	1	
+src/ui/town/shop/Shop_ConfirmConsumableAction.c	Shop_ConfirmConsumableAction	minor	natural	1	
+src/ui/town/shop/Shop_TickModeMenu.c	Shop_TickModeMenu	minor	minor	2	highlight view and display casts
+src/ui/town/shop/Shop_TickActionSelection.c	Shop_TickActionSelection	minor	natural	1	
+src/ui/town/shop/Shop_BeginExitConfirmation.c	Shop_BeginExitConfirmation	natural	natural	0	
+src/ui/town/shop/Shop_BeginRemovalConfirmation.c	Shop_BeginRemovalConfirmation	natural	natural	0	
+src/ui/town/shop/Shop_BeginCatalogTransition.c	Shop_BeginCatalogTransition	minor	minor	0	view casts to the move functions
+src/ui/town/shop/Shop_BeginSpecialTransition.c	Shop_BeginSpecialTransition	minor	minor	0	view casts to the move functions
+src/ui/town/shop/Shop_BeginSwapTransition.c	Shop_BeginSwapTransition	minor	minor	0	view casts to the move functions
+src/ui/town/shop/Shop_BeginRemovalTransition.c	Shop_BeginRemovalTransition	minor	minor	0	view casts to the move functions
+src/ui/town/shop/Shop_BeginAlternateSelection.c	Shop_BeginAlternateSelection	natural	natural	0	
+src/ui/town/shop/Shop_BeginAlternateItemSelection.c	Shop_BeginAlternateItemSelection	natural	natural	0	
+src/ui/town/shop/Shop_BeginThirdSelection.c	Shop_BeginThirdSelection	natural	natural	0	
+src/ui/town/shop/Shop_BeginAlternateConsumableSelection.c	Shop_BeginAlternateConsumableSelection	natural	natural	0	
+src/ui/town/shop/Shop_HandleClockShortcut.c	Shop_HandleClockShortcut	natural	natural	0	
+src/ui/town/shop/Shop_HandlePageKeys.c	Shop_HandlePageKeys	natural	natural	0	
+src/ui/town/shop/Shop_TickMoveSelection.c	Shop_TickMoveSelection	natural	natural	0	
+src/ui/town/shop/Shop_TickPurchaseTransition.c	Shop_TickPurchaseTransition	contrived	minor	7	catalog and transition views over the tail layout
+src/ui/town/shop/Shop_TickResetConfirmation.c	Shop_TickResetConfirmation	natural	natural	0	
+src/ui/town/shop/Shop_TickSwapTransition.c	Shop_TickSwapTransition	minor	minor	0	swap view cast
+src/ui/town/shop/Shop_TickPurchaseConfirmation.c	Shop_TickPurchaseConfirmation	natural	natural	0	
+src/ui/town/shop/Shop_TickSaleFeedback.c	Shop_TickSaleFeedback	minor	minor	1	lifecycle view cast for the frame counter
+src/ui/town/shop/Shop_TickDiscardFeedback.c	Shop_TickDiscardFeedback	minor	minor	1	lifecycle view cast for the frame counter
+src/ui/town/shop/Shop_TickSaleConfirmation.c	Shop_TickSaleConfirmation	natural	natural	0	
+src/ui/town/shop/Shop_TickSaleTransition.c	Shop_TickSaleTransition	minor	minor	25	per-case funds pointer: plain += changes the gGameState reloads; a shared pointer only swaps registers
+src/ui/town/shop/Shop_TickDiscardConfirmation.c	Shop_TickDiscardConfirmation	natural	natural	0	
+src/ui/town/shop/Shop_TickDiscardTransition.c	Shop_TickDiscardTransition	minor	minor	0	swap view cast
+src/ui/town/shop/Shop_RefreshCatalogDisplay.c	Shop_RefreshCatalogDisplay	minor	minor	0	page and panel view casts
+src/ui/town/shop/Shop_ClearDescription.c	Shop_ClearDescription	natural	natural	0	
+src/ui/town/shop/Shop_UpdateDisplay.c	Shop_UpdateDisplay	minor	minor	2	panel view casts
+src/ui/town/shop/Shop_BuildUnlockedEquipmentCatalog.c	Shop_BuildUnlockedEquipmentCatalog	minor	minor	5	u8 view keeps the byte store of -1
+src/ui/town/shop/Shop_BuildUnlockedItemCatalog.c	Shop_BuildUnlockedItemCatalog	minor	minor	2	u8 view keeps the byte store of -1
+src/ui/town/shop/Shop_InitPanel.c	Shop_InitPanel	contrived	minor	10	panel view casts
+src/ui/town/shop/Shop_InitCatalogBackground.c	Shop_InitCatalogBackground	minor	minor	0	catalog view cast
+src/ui/town/shop/Shop_InitMessageBox.c	Shop_InitMessageBox	natural	natural	0	
+src/ui/town/shop/Shop_ReadScriptCatalog.c	Shop_ReadScriptCatalog	minor	minor	3	pointer-sum subscripts: p->catalog[n] changes the address order and strength reduction
+src/ui/town/shop/Shop_TickController.c	Shop_TickController	minor	natural	1	
+src/ui/town/shop/Shop_DestroyController.c	Shop_DestroyController	contrived	minor	1	cleanup view over the panel
+src/ui/town/shop/Shop_BuildConsumableCatalog.c	Shop_BuildConsumableCatalog	contrived	natural	10	
+src/ui/town/shop/Shop_ReadCompletionScript.c	Shop_ReadCompletionScript	natural	natural	0	
+src/ui/town/shop/Shop_WaitForController.c	Shop_WaitForController	minor	minor	0	lifecycle view cast
+src/ui/town/shop/Shop_RunController.c	Shop_RunController	minor	minor	0	lifecycle view cast
+src/ui/town/shop/Shop_FinishAndCallScript.c	Shop_FinishAndCallScript	natural	natural	0	
+src/ui/town/shop/Shop_InitializeController.c	Shop_InitializeController	natural	natural	0	
+src/ui/town/shop/Shop_CreateWeaponShop.c	Shop_CreateWeaponShop	minor	minor	0	task callback casts
+src/ui/town/shop/Shop_CreateItemShop.c	Shop_CreateItemShop	minor	minor	0	task callback casts
+src/ui/town/shop/Shop_CreateAccessoryShop.c	Shop_CreateAccessoryShop	minor	minor	0	task callback casts
+src/ui/town/shop/Shop_CreateTravelingMerchant.c	Shop_CreateTravelingMerchant	minor	minor	0	task callback casts
+src/ui/town/shop/Shop_CreateGariGariKunStall.c	Shop_CreateGariGariKunStall	minor	minor	0	task callback casts
+src/ui/town/solar_bank/SolarBank_InitWidgets.c	SolarBank_InitWidgets	contrived	minor	8	position pointer and resource locals in the digit loops; labelPlayback copy for the first priority
+src/ui/town/solar_bank/SolarBank_RefreshAmountDigits.c	SolarBank_RefreshAmountDigits	contrived	natural	2	
+src/ui/town/solar_bank/SolarBank_BeginAmountEntry.c	SolarBank_BeginAmountEntry	contrived	natural	3	
+src/ui/town/solar_bank/SpriteMenu_HideAll.c	SpriteMenu_HideAll	contrived	minor	1	sprite-array view starting at the label
+src/ui/town/solar_bank/SolarBank_SetState.c	SolarBank_SetState	contrived	natural	1	
+src/ui/town/solar_bank/SolarBank_BeginClosing.c	SolarBank_BeginClosing	contrived	natural	1	
+src/ui/town/solar_bank/SolarBank_UpdateOpening.c	SolarBank_UpdateOpening	contrived	natural	1	
+src/ui/town/solar_bank/SpriteMenu_UpdateTimedFade.c	SpriteMenu_UpdateTimedFade	contrived	natural	1	
+src/ui/town/solar_bank/SolarBank_UpdateExitDelay.c	SolarBank_UpdateExitDelay	contrived	natural	1	
+src/ui/town/solar_bank/SolarBank_OnUpdate.c	SolarBank_OnUpdate	contrived	natural	1	
+src/ui/town/solar_bank/SolarBank_OnDestroy.c	SolarBank_OnDestroy	contrived	minor	1	sprite-array view starting at the label
+src/ui/town/solar_bank/SpriteMenu_InitBackground.c	SpriteMenu_InitBackground	minor	minor	1	zero local passed by address
+src/ui/town/solar_bank/SpriteMenu_LoadPalette.c	SpriteMenu_LoadPalette	minor	natural	1	
+src/ui/town/solar_bank/SpriteMenu_InitText.c	SpriteMenu_InitText	minor	natural	1	
+src/ui/town/solar_bank/SolarBank_Init.c	SolarBank_Init	contrived	minor	1	else branch stores the zero keyword result
+src/ui/town/solar_bank/SolarBank_GetBalance.c	SolarBank_GetBalance	minor	natural	1	
+src/ui/town/solar_bank/SolarBank_SetBalanceFromScript.c	SolarBank_SetBalanceFromScript	minor	natural	1	
+src/ui/town/solar_bank/SolarBank_ApplyInterestFromScript.c	SolarBank_ApplyInterestFromScript	contrived	natural	6	
+src/ui/town/solar_bank/SolarBank_UpdateSelection.c	SolarBank_UpdateSelection	minor	natural	2	
+src/ui/town/solar_bank/sub_081BB248.c	sub_081BB248	minor	natural	1	
+src/ui/town/solar_bank/SolarBank_BeginOpening.c	SolarBank_BeginOpening	natural	natural	0	
+src/ui/town/solar_bank/SolarBank_BeginSelection.c	SolarBank_BeginSelection	natural	natural	0	
+src/ui/town/solar_bank/SolarBank_Create.c	SolarBank_Create	natural	natural	0	
+src/ui/town/solar_bank/SolarBank_UpdateTransferInput.c	SolarBank_UpdateTransferInput	contrived	contrived	40	u32 pointer locals over s32 amounts, per-direction reset labels, repeat mask local, cast stores to the game state: each plain form changes registers or merges blocks
+src/ui/town/storage/Storage_RefreshItemSlots.c	Storage_RefreshItemSlots	contrived	contrived	40	byte-offset row pointers, rowBytes counter and a goto: plain nested loops reverse the column counter and split the flags pointer
+src/ui/town/storage/Storage_RefreshConsumableSlots.c	Storage_RefreshConsumableSlots	contrived	contrived	1	byte-offset cell pointers and gotos (not reworked)
+src/ui/town/storage/Storage_RefreshEquipmentSlots.c	Storage_RefreshEquipmentSlots	contrived	contrived	2	byte-offset cell pointers and gotos (not reworked)
+src/ui/town/storage/Storage_BeginSwapTransition.c	Storage_BeginSwapTransition	contrived	minor	40	array base pointers set in the loop header; flags pointer for the consumable markers; slots pointer local
+src/ui/town/storage/Storage_BeginItemSpecialMove.c	Storage_BeginItemSpecialMove	contrived	minor	12	widget-run view for the flag write
+src/ui/town/storage/Storage_BeginEquipmentSpecialMove.c	Storage_BeginEquipmentSpecialMove	contrived	natural	12	
+src/ui/town/storage/sub_081BE730.c	sub_081BE730	contrived	minor	12	widget-run view for the flag write; index-first pointer sum into table160
+src/ui/town/storage/sub_081BEBE0.c	sub_081BEBE0	contrived	minor	3	storage text view cast: the item text pointer overlaps the glyph pair
+src/ui/town/storage/Storage_HideItemDetails.c	Storage_HideItemDetails	contrived	natural	2	
+src/ui/town/storage/Storage_SetUpdateCallback.c	Storage_SetUpdateCallback	contrived	natural	1	
+src/ui/town/storage/Storage_SetInteractionMode.c	Storage_SetInteractionMode	contrived	natural	1	
+src/ui/town/storage/Storage_SetState.c	Storage_SetState	contrived	natural	3	
+src/ui/town/storage/Storage_InitSlotMapping.c	Storage_InitSlotMapping	contrived	natural	1	
+src/ui/town/storage/Storage_FindEquippedItemSlot.c	Storage_FindEquippedItemSlot	contrived	natural	6	
+src/ui/town/storage/Storage_TickCategorySelection.c	Storage_TickCategorySelection	contrived	natural	1	
+src/ui/town/storage/Storage_SetCategoryPalette.c	Storage_SetCategoryPalette	minor	natural	1	
+src/ui/town/storage/Storage_ResetCategoryPalette.c	Storage_ResetCategoryPalette	minor	natural	1	
+src/ui/town/storage/Storage_RefreshSelectedItemDetails.c	Storage_RefreshSelectedItemDetails	contrived	natural	1	
+src/ui/town/storage/Storage_SortSelectedCategory.c	Storage_SortSelectedCategory	minor	minor	1	sort order read from slots[16]
+src/ui/town/storage/Storage_BeginSelectedItemTransition.c	Storage_BeginSelectedItemTransition	contrived	natural	1	
+src/ui/town/storage/Storage_BeginCategoryBrowse.c	Storage_BeginCategoryBrowse	minor	natural	2	
+src/ui/town/storage/Storage_UpdateItemTransition.c	Storage_UpdateItemTransition	contrived	natural	1	
+src/ui/town/storage/Storage_UpdateBrowseIntro.c	Storage_UpdateBrowseIntro	minor	natural	1	
+src/ui/town/storage/MenuPanel_IsEntryAvailable.c	MenuPanel_IsEntryAvailable	minor	natural	1	
+src/ui/town/storage/MenuPanel_IsEntryEmpty.c	MenuPanel_IsEntryEmpty	contrived	minor	2	index-first pointer sum into table160
+src/ui/town/storage/MenuPanel_SwapConsumableSlots.c	MenuPanel_SwapConsumableSlots	contrived	minor	8	index-first sums for the swap; address casts remain in the party loop
+src/ui/town/storage/MenuPanel_ShowDescription.c	MenuPanel_ShowDescription	minor	natural	1	
+src/ui/town/storage/sub_081BECF0.c	sub_081BECF0	minor	natural	1	
+src/ui/town/storage/Storage_LoadDisplayResources.c	Storage_LoadDisplayResources	contrived	minor	2	text view cast: the palette pointer overlaps the glyph pair
+src/ui/town/storage/Storage_InitEntries.c	Storage_InitEntries	contrived	natural	2	
+src/ui/town/storage/Storage_UpdateOpeningDelay.c	Storage_UpdateOpeningDelay	contrived	natural	1	
+src/ui/town/storage/Storage_UpdateCloseDelay.c	Storage_UpdateCloseDelay	contrived	natural	2	
+src/ui/town/storage/Storage_Update.c	Storage_Update	contrived	natural	2	
+src/ui/town/storage/Storage_Destroy.c	Storage_Destroy	contrived	minor	2	sprite-array view starting at the first control
+src/ui/town/storage/Storage_Init.c	Storage_Init	contrived	natural	2	
+src/ui/town/storage/Storage_BeginCategoryMode.c	Storage_BeginCategoryMode	contrived	minor	18	mode-1 and -1 locals order the mode store and the message argument
+src/ui/town/storage/Storage_CompleteCategoryRemoval.c	Storage_CompleteCategoryRemoval	contrived	minor	4	index-first pointer sum into table160; private menu struct
+src/ui/town/storage/Storage_RefreshCategoryWidgets.c	Storage_RefreshCategoryWidgets	contrived	minor	5	function-pointer cast on the state word
+src/ui/town/storage/Storage_RebuildGrid.c	Storage_RebuildGrid	contrived	natural	6	
+src/ui/town/storage/Storage_SetGridFlags.c	Storage_SetGridFlags	contrived	natural	1	
+src/ui/town/storage/Storage_InitSelectionGrid.c	Storage_InitSelectionGrid	contrived	minor	2	repeat zero local
+src/ui/town/storage/Storage_UpdateCursorPosition.c	Storage_UpdateCursorPosition	contrived	natural	2	
+src/ui/town/storage/MenuPanel_FindEmptyOppositeHalf.c	MenuPanel_FindEmptyOppositeHalf	contrived	natural	1	
+src/ui/town/storage/Storage_GetSlotPosition.c	Storage_GetSlotPosition	natural	natural	0	
+src/ui/town/storage/sub_081BDC14.c	sub_081BDC14	natural	natural	0	
+src/ui/town/storage/sub_081BE130.c	sub_081BE130	natural	natural	0	empty delay loops are what the ROM does
+src/ui/town/storage/sub_081BE140.c	sub_081BE140	natural	natural	0	empty delay loop
+src/ui/town/storage/sub_081BE150.c	sub_081BE150	natural	natural	0	
+src/ui/town/storage/sub_081BE154.c	sub_081BE154	natural	natural	0	empty delay loops
+src/ui/town/storage/Storage_ShowConsumableDescription.c	Storage_ShowConsumableDescription	contrived	minor	3	index-first pointer sum into table160; private panel view
+src/ui/town/storage/Storage_ShowEquipmentDescription.c	Storage_ShowEquipmentDescription	contrived	minor	2	banner and resource pointer locals; private panel view
+src/ui/town/storage/Storage_ShowItemDescription.c	Storage_ShowItemDescription	minor	minor	0	private panel view
+src/ui/town/storage/Storage_UpdateCategoryBrowse.c	Storage_UpdateCategoryBrowse	contrived	contrived	6	allowed/error gotos and index-first pointer sum into table160 force the shared error branch; private browse struct
+src/ui/town/storage/Storage_UpdateCategoryConfirmation.c	Storage_UpdateCategoryConfirmation	natural	natural	0	
+src/ui/town/storage/Storage_UpdateSortConfirmation.c	Storage_UpdateSortConfirmation	natural	natural	0	
+src/ui/town/storage/Storage_UpdateSwapSelection.c	Storage_UpdateSwapSelection	contrived	contrived	9	sourceSlot/destinationSlot pointer locals in a bare block and the u8 distinct-slots inline: plain reads change register allocation (8 insns)
+src/ui/town/storage/Storage_InitWidgetPalette.c	Storage_InitWidgetPalette	natural	natural	0	
+src/ui/town/storage/Storage_InitBackground.c	Storage_InitBackground	natural	natural	0	
+src/ui/town/storage/Storage_InitWidgets.c	Storage_InitWidgets	minor	minor	6	playback struct zeroed then read through a u8 priority local: plain zeros move the movs r1,#0 of the next call
+src/ui/town/storage/Storage_InitTextOptions.c	Storage_InitTextOptions	natural	natural	0	
+src/ui/town/storage/Storage_UpdateModeSelection.c	Storage_UpdateModeSelection	natural	natural	0	
+src/ui/town/storage/Storage_BeginModeSelection.c	Storage_BeginModeSelection	natural	natural	0	
+src/ui/town/storage/Storage_UpdateBrowse.c	Storage_UpdateBrowse	natural	natural	0	
+src/ui/town/storage/Storage_Create.c	Storage_Create	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_InitPanel	contrived	natural	1	
+src/ui/widgets/selection_menu.c	SelectionMenu_GetIconPalette	natural	natural	0	
+src/ui/widgets/selection_menu.c	Presentation_SetActorIconFrame	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_SetActorIcon	natural	natural	0	
+src/ui/widgets/selection_menu.c	Presentation_SetItemGraphic	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_SetCallback	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_ConsumeCallbackFlag	minor	natural	2	
+src/ui/widgets/selection_menu.c	Presentation_UpdateActorGraphic	minor	natural	3	
+src/ui/widgets/selection_menu.c	Presentation_ShowItemDescription	natural	natural	0	
+src/ui/widgets/selection_menu.c	Presentation_UpdateItemGraphic	minor	natural	3	
+src/ui/widgets/selection_menu.c	SelectionMenu_CallConfirmScript	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_PlaySelectionSound	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_ConfigureLayers	minor	natural	2	
+src/ui/widgets/selection_menu.c	SelectionMenu_HandleHorizontalInput	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_InitCursors	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_InitMarkers	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_InitHighlight	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_PositionCursors	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_PositionInventoryMarkers	contrived	minor	2	index-first sum into inventory: inventory[i] swaps the operands of the address add
+src/ui/widgets/selection_menu.c	SelectionMenu_PositionEquipmentMarkers	contrived	minor	2	index-first sum into party: party[i] swaps the operands of the address add
+src/ui/widgets/selection_menu.c	SelectionMenu_HideMarkers	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_StepCursors	contrived	natural	1	
+src/ui/widgets/selection_menu.c	SelectionMenu_RemovePanel	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_RemoveCursors	contrived	natural	1	
+src/ui/widgets/selection_menu.c	SelectionMenu_RemoveMarkerAnim	contrived	natural	1	
+src/ui/widgets/selection_menu.c	SelectionMenu_RemoveHighlight	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_InitIconGrid	minor	minor	3	heading pointer local: &p->heading in the call reorders the address computation
+src/ui/widgets/selection_menu.c	SelectionMenu_PopulateActors	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_PopulateItems	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_RemoveIconGrid	contrived	natural	1	
+src/ui/widgets/selection_menu.c	SelectionMenu_StartAnimateChoice	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_Back	minor	natural	2	
+src/ui/widgets/selection_menu.c	SelectionMenu_AdvanceChoice	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_DrawStatistics	minor	minor	1	k2 = 10 parked column constant: a literal moves its movs
+src/ui/widgets/selection_menu.c	SelectionMenu_ActorAvailability	minor	minor	2	state pointer local: gGameState->inventory[i] swaps the address add operands
+src/ui/widgets/selection_menu.c	SelectionMenu_ItemAvailability	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_OpenActorPage	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_RefreshActorPage	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_RefreshItemPage	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_ReviewChoice	minor	natural	18	
+src/ui/widgets/selection_menu.c	SelectionMenu_NavigateGrid	contrived	contrived	40	pressed-up local, held pad pointer and left = 0x10 mask local: cse reuses the pad read (no ip reload) and ands operands swap otherwise
+src/ui/widgets/selection_menu.c	SelectionMenu_Choose	minor	natural	2	
+src/ui/widgets/selection_menu.c	SelectionMenu_AnimateChoice	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_Close	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_Hide	minor	minor	17	g pointer for the panel and highlight flags: direct members or AnimSprite_Hide change register choice (10 insns)
+src/ui/widgets/selection_menu.c	SelectionMenu_Confirm	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_Update	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_Destroy	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_Initialize	contrived	contrived	5	goto fail/configure: plain or combined early returns place the shared return -1 block at another address
+src/ui/widgets/selection_menu.c	SelectionMenu_Create	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_BeginChoice.c	SceneInput_BeginChoice	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_TickChoice.c	SceneInput_TickChoice	minor	natural	1	
+src/ui/widgets/input_grid/SceneInput_InitGlyphPair.c	SceneInput_InitGlyphPair	minor	natural	1	
+src/ui/widgets/input_grid/SceneInput_DestroyGlyphPair.c	SceneInput_DestroyGlyphPair	contrived	natural	1	
+src/ui/widgets/input_grid/SceneInput_MapGlyphIndex.c	SceneInput_MapGlyphIndex	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_SetGlyphPair.c	SceneInput_SetGlyphPair	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_GetGridPosition.c	SceneInput_GetGridPosition	minor	natural	2	
+src/ui/widgets/input_grid/SceneInput_InitMarkerPair.c	SceneInput_InitMarkerPair	minor	natural	1	
+src/ui/widgets/input_grid/SceneInput_DestroyMarkerPair.c	SceneInput_DestroyMarkerPair	contrived	natural	1	
+src/ui/widgets/input_grid/SceneInput_TickPairTransition.c	SceneInput_TickPairTransition	contrived	natural	2	
+src/ui/widgets/input_grid/SceneInput_GetGridSelection.c	SceneInput_GetGridSelection	minor	natural	1	
+src/ui/widgets/input_grid/SceneInput_BeginPairTransition.c	SceneInput_BeginPairTransition	contrived	natural	12	one cast between SceneInputPosition and ContactPosition for the position copy
+src/ui/widgets/input_grid/SceneInput_RebuildGrid.c	SceneInput_RebuildGrid	contrived	natural	4	
+src/ui/widgets/input_grid/SceneInput_SetGridFlags.c	SceneInput_SetGridFlags	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_TestGridFlags.c	SceneInput_TestGridFlags	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_GetNavigationKeys.c	SceneInput_GetNavigationKeys	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_MoveUp.c	SceneInput_MoveUp	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_MoveDown.c	SceneInput_MoveDown	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_MoveLeft.c	SceneInput_MoveLeft	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_MoveRight.c	SceneInput_MoveRight	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_NavigateGrid.c	SceneInput_NavigateGrid	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_PositionCursor.c	SceneInput_PositionCursor	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_SaveSelection.c	SceneInput_SaveSelection	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_RestoreSelection.c	SceneInput_RestoreSelection	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_InitGrid.c	SceneInput_InitGrid	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_ClearTextWindows	contrived	natural	2	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitEntryIds	minor	natural	1	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeWidgets	minor	natural	1	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_PositionWidgets	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_HideDisplayObjects	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RemoveWidgets	contrived	natural	1	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_HandleInput	minor	natural	2	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeTextState	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateDescription	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_GetSelection	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_Close	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_CommitSelection	contrived	natural	3	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RunSelectionScript	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RunCancelScript	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_OnCloseRequested	minor	natural	1	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateConfirmTransition	minor	natural	1	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateCancelTransition	minor	natural	1	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_OnTransitionIdle	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitPreview	contrived	natural	10	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateInput	minor	minor	2	cb local before the update store: SetState or a direct store reuses the entering address (cse)
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_Update	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_OnDestroy	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeFromScript	minor	natural	1	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_Create	natural	natural	0	
+src/ui/widgets/selection_panel/RecordPanel_ResetInstance.c	RecordPanel_ResetInstance	natural	natural	0	
+src/ui/widgets/selection_panel/RecordPanel_Destroy.c	RecordPanel_Destroy	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_RefreshOptionText	minor	natural	2	
+src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_RefreshAllOptionText	contrived	natural	1	
+src/ui/widgets/selection_panel/hud_config_menu.c	Hud_InitConfigMenu	contrived	natural	1	
+src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_BeginSleepPrompt	minor	natural	1	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_UpdateCursor	contrived	contrived	7	unfinished (usage limit): row pointer, y block and s8 first = 0x4e; plain forms reload the row address
+src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigFirstValueBounds	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigSecondValueBounds	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigThirdValueBounds	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_ProcessOptionInput	contrived	contrived	1	unfinished (usage limit): plain if/else rewrite differs (17 insns); retry
+src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_ProcessOptionInput	contrived	natural	34	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_UpdateCursor	contrived	contrived	34	row pointer, bare y block and s8 first = 0x4e: without them the reload registers of the hide branch and the second row read differ
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_ConfirmSettings	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_UpdateConfigChoice	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_WaitConfirmDelay	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_InitConfigChoice	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_ProcessChoice	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_WaitThenSleep	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneHud_UpdatePageInput	contrived	natural	1	
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_InitSleepTab	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SelectionPanel_ConfirmTransition	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SelectionPanel_ProcessFlaggedChoice	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SelectionPanel_ProcessSecondChoice	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_BeginTimedMessage	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_SelectResultPhase	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FinishSuccessfulResult	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FinishFailedResult	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_EnterPrompt	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_ConfigureVariantSlot	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_SaveDisplayState	contrived	contrived	7	bgEnable = 0x100 local and flags &= chain: direct or merged masks differ; Bg_DisableDisplay matches but adds literal-param warnings
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_RestoreDisplayState	contrived	contrived	7	bgEnable = 0x100 local and flags &= chain, same as the save function
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FindNextEnabledEntry	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FindPreviousEnabledEntry	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_UpdateEntryFade	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	Hud_UpdateBlendRamp	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_Create	contrived	natural	2	
+src/ui/widgets/menu_cursor.c	MenuCursor_ProcessInput	contrived	minor	40	u32 mask = 1 and entry pointer for the disabled test: a literal moves the movs after the flag load
+src/ui/widgets/menu_cursor.c	MenuCursor_FindEntryAtPosition	contrived	minor	30	u32 mask = 1 in the loop: a literal moves the movs after the flag load
+src/ui/widgets/menu_cursor.c	MenuCursor_TickShake	minor	natural	2	
+src/ui/widgets/menu_cursor.c	MenuCursor_CopyEntries	minor	natural	1	
+src/ui/widgets/menu_cursor.c	MenuCursor_SetUpdate	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_SetPositionFromSelection	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_SelectNearestEnabledEntry	minor	minor	1	u16 one = 1 for the disabled test: a literal moves the loop-invariant load
+src/ui/widgets/menu_cursor.c	MenuCursor_OnSelectionFlag	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_OnHidden	minor	minor	1	u32 m = 1: a literal moves the movs after the address
+src/ui/widgets/menu_cursor.c	MenuCursor_UpdateInput	minor	minor	2	u32 m = 2: a literal moves the movs after the flag load
+src/ui/widgets/menu_cursor.c	MenuCursor_UpdateState	contrived	contrived	13	one/mask/clear locals and state pointer: the ROM materializes each constant before the flag load
+src/ui/widgets/menu_cursor.c	MenuCursor_OnDestroy	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_Initialize	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_Destroy	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_SetSelection	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_Hide	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_EnableInput	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_SetSelectionFlag	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_GetEntry	natural	natural	0	
+src/ui/world_map.c	WorldMap_StartTimedEffect	contrived	natural	1	-
+src/ui/world_map.c	WorldMap_Destroy	minor	natural	1	-
+src/ui/world_map.c	WorldMap_UpdateIndicators	contrived	minor	12	Test(cursor, 2) accessor kept: the plain operator loads the mask after the flags (inline parameter is born first); sprites pointer is reused for the two marker sprites
+src/ui/world_map.c	WorldMap_BlendPaletteBanks	contrived	natural	1	-
+src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	natural	2	flags local is read like the sibling blend function (inlining availableEntries into the condition does not match)
+src/ui/world_map.c	WorldMap_BlendTimedPalettes	minor	natural	2	flags local kept (inlining it does not match)
+src/ui/world_map.c	WorldMap_ProcessConfirm	contrived	minor	10	mask = 4 local: the constant is built before the flags load
+src/ui/world_map.c	WorldMap_InitializeAnimations	contrived	minor	11	sprite pointer advanced in the loop body next to the index (indexing the array does not match)
+src/ui/world_map.c	WorldMap_InitializeBackground	contrived	natural	9	-
+src/ui/world_map.c	WorldMap_CreateSelectionCursor	contrived	minor	13	Entry_TestFlags accessor kept: the plain test loads the flags before the mask
+src/ui/world_map.c	WorldMap_InitializeFromScript	contrived	natural	1	-
+src/ui/world_map.c	WorldMap_SetVisibleFromScript	contrived	natural	1	-
+src/ui/world_map.c	WorldMap_UpdateSelection	minor	natural	2	-
+src/ui/world_map.c	WorldMap_UpdateOpeningDelay	minor	natural	2	-
+src/ui/world_map.c	PositionMotion_InitTimedInterpolation	natural	natural	0	-
+src/ui/world_map.c	WorldMap_SetUpdate	natural	natural	0	-
+src/ui/world_map.c	WorldMap_ShowIndicators	minor	minor	4	two sprites cleared with flags &= ~1 and the rest with AnimSprite_Show: the inline computes the sprite address before the load, which only matches the middle sites
+src/ui/world_map.c	WorldMap_OnUnusedTransition	natural	natural	0	-
+src/ui/world_map.c	WorldMap_ConfigureDisplay	natural	natural	0	-
+src/ui/world_map.c	WorldMap_BeginFadeIn	natural	natural	0	-
+src/ui/world_map.c	WorldMap_BeginFadeOut	natural	natural	0	-
+src/ui/world_map.c	WorldMap_BeginSelection	natural	natural	0	-
+src/ui/world_map.c	WorldMap_UpdateTimedEffect	natural	natural	0	-
+src/ui/world_map.c	WorldMap_UpdateScriptDelay	natural	natural	0	-
+src/ui/world_map.c	WorldMap_OnUpdate	natural	natural	0	-
+src/ui/world_map.c	WorldMap_StartTimedEffectFromScript	natural	natural	0	-
+src/ui/world_map.c	WorldMap_Create	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_Update	contrived	minor	16	SceneBody_TestFlags accessor, rowOffset and baseCell helpers and the slot pointer over the key list stay: the plain forms change load order and register allocation
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_AddActor	minor	natural	1	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_DestroyDrawables	contrived	natural	3	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_RemoveActor	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueCommand	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueAddActor	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueRemoveActor	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_Initialize	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_CreateFromScript	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	CentipedeOverlay_Create	natural	natural	0	-
+src/scene/terrain/SceneObjects_ClearManager.c	SceneObjects_ClearManager	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_AddToList	minor	natural	1	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Activate	contrived	natural	2	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ChangeFromScript	minor	natural	1	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ClearGlobal	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_RemoveFromList	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Create	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Destroy	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DestroyAll	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DestroyById	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Deactivate	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Change	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Update	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Destroy	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Init	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Create	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DestroyFromScript	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DeactivateFromScript	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ActivateFromScript	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_CreateFromScript	natural	natural	0	-
+src/scene/terrain/TerrainModifiers_ResetState.c	TerrainModifiers_ResetState	natural	natural	0	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_Add.c	TerrainEdgeMarker_Add	contrived	natural	4	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_AddRegionFromScript.c	TerrainEdgeMarker_AddRegionFromScript	contrived	natural	4	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_UpdateVisibility.c	TerrainEdgeMarker_UpdateVisibility	contrived	minor	5	stores the zero visible flag into blinkFrame in the else branch (a literal reorders the branches)
+src/scene/terrain/edge_marker/TerrainEdgeMarker_DestroyManager.c	TerrainEdgeMarker_DestroyManager	contrived	natural	1	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_SetModeFromScript.c	TerrainEdgeMarker_SetModeFromScript	natural	natural	0	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_AddFromScript.c	TerrainEdgeMarker_AddFromScript	natural	natural	0	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_FindTerrainDirection.c	TerrainEdgeMarker_FindTerrainDirection	minor	minor	6	IsOccupied helper, switch casts and the nested kind test stay: plain forms change the branch layout
+src/scene/terrain/edge_marker/TerrainEdgeMarker_InitManager.c	TerrainEdgeMarker_InitManager	natural	natural	0	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_CreateManager.c	TerrainEdgeMarker_CreateManager	natural	natural	0	-
+src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c	SceneGrid_TryRandomNearbyPosition	contrived	minor	2	random table pointer local and hand-advanced index stay (ParticleRandom_ReadSample differs)
+src/scene/terrain/grid/SceneGrid_ComputeCellDelta.c	SceneGrid_ComputeCellDelta	contrived	natural	2	-
+src/scene/terrain/grid/SceneGrid_ScanRows.c	SceneGrid_ScanRows	minor	minor	4	goto into the steps == 0 return stays (plain returns move the shared block)
+src/scene/terrain/grid/SceneGrid_ScanColumns.c	SceneGrid_ScanColumns	contrived	minor	4	goto into the steps == 0 return stays (plain returns move the shared block)
+src/scene/terrain/grid/SceneGrid_ResolveEndpoint.c	SceneGrid_ResolveEndpoint	natural	natural	0	-
+src/scene/terrain/grid/sub_0806EB70.c	sub_0806EB70	contrived	minor	7	goto done on the from == to path stays: cross-jumping merges the final store only that way
+src/scene/terrain/grid/SceneGrid_ScanTerrainDirection.c	SceneGrid_ScanTerrainDirection	minor	minor	1	IsCellStop helper with a flags copy stays (plain flag test allocates differently)
+src/scene/terrain/terrain.c	Terrain_BuildRowOffsets	minor	natural	1	-
+src/scene/terrain/terrain.c	CellObject_Init	contrived	minor	4	separate grid base pointer stays (the ROM reads the cells pointer once)
+src/scene/terrain/terrain.c	Terrain_GetHeightAt	contrived	natural	1	-
+src/scene/terrain/terrain.c	Terrain_GetCellFlagsAt	contrived	minor	6	index-first pointer sum for the cell: grid->cells[index] swaps the address add operands
+src/scene/terrain/terrain.c	Terrain_SampleSurface	contrived	minor	2	props byte pointer with a cell cast stays from the shared cell probe helpers
+src/scene/terrain/terrain.c	Terrain_IsSegmentBelowHeightLimit	minor	minor	1	cellHeightAt helper stays (its cell argument differs from Terrain_SampleHeight)
+src/scene/terrain/terrain.c	Terrain_AreCellsConnected	contrived	contrived	14	goto blocked/success/lookupNeighbor and the previous-row pointer helper stay: returns and a plain subtraction change block layout and registers
+src/scene/terrain/terrain.c	Terrain_AdjustBlockedMovement	contrived	contrived	6	AcceptPosition helper, goto copy, the to/kind aliases and parenthesized width tests stay: plain forms move the shared tails
+src/scene/terrain/terrain.c	Terrain_GetHigherNeighborMask	minor	minor	1	probe structs are cast to ContactPosition for the shared cell index helper
+src/scene/terrain/terrain.c	Terrain_Init	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_ResetMap	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_SetNeighborOffsets	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_UpdateSize	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_LoadGridResource	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_SetGrid	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_GetCardinalDirectionToCell	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_GetHeightDifference	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_MovePoint	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_MoveFootprint	contrived	contrived	1	unchanged: probe macros with per-direction exit labels reproduce the shared blocked exits
+src/scene/terrain/terrain.c	Terrain_StepTowardCellBoundary	natural	natural	0	-
+src/scene/terrain/terrain.c	TerrainModifiers_InitCell	natural	natural	0	-
+src/scene/terrain/terrain.c	TerrainModifiers_FindCellOverride	natural	natural	0	-
+src/scene/terrain/terrain.c	TerrainModifiers_RegisterCell	natural	natural	0	-
+src/scene/terrain/terrain.c	TerrainModifiers_UnregisterCell	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_HasHigherCorner	contrived	minor	6	sample probes are cast to Pos16 for the shared cell helpers
+src/scene/terrain/path/Terrain_LoadBoxesResource.c	Terrain_LoadBoxesResource	contrived	natural	2	-
+src/scene/terrain/path/Terrain_SetBoxes.c	Terrain_SetBoxes	contrived	natural	1	-
+src/scene/terrain/path/sub_0821DE0C.c	sub_0821DE0C	contrived	natural	1	-
+src/scene/terrain/path/sub_0821E0D0.c	sub_0821E0D0	contrived	minor	5	index initialized before the list load
+src/scene/terrain/path/Terrain_FindBoxesById.c	Terrain_FindBoxesById	minor	minor	1	boxes is an untyped engine map pointer, cast at both uses
+src/scene/terrain/path/Trap_FindBySerial.c	Trap_FindBySerial	contrived	minor	4	boxes cast for the count; index initialized before the map load
+src/scene/terrain/path/Terrain_GetBoxMinPosition.c	Terrain_GetBoxMinPosition	minor	natural	1	-
+src/scene/terrain/path/Terrain_GetBoxMaxPosition.c	Terrain_GetBoxMaxPosition	contrived	natural	1	-
+src/scene/terrain/path/Terrain_LoadPathsResource.c	Terrain_LoadPathsResource	contrived	natural	2	-
+src/scene/terrain/path/Terrain_SetPaths.c	Terrain_SetPaths	contrived	natural	1	-
+src/scene/terrain/path/Route_AdvancePoint.c	Route_AdvancePoint	contrived	natural	6	-
+src/scene/terrain/path/Trap_UpdateProbeContacts.c	Trap_UpdateProbeContacts	contrived	minor	3	Pressed computes its boolean as (-value 
+src/scene/terrain/path/Trap_Register.c	Trap_Register	natural	natural	1	-
+src/scene/terrain/path/Trap_GetDispatchStarted.c	Trap_GetDispatchStarted	natural	natural	0	-
+src/scene/terrain/path/Trap_DispatchEvent.c	Trap_DispatchEvent	natural	natural	0	-
+src/scene/terrain/path/sub_0821E2F8.c	sub_0821E2F8	minor	minor	4	trap and top pointers walked beside the index stay (indexing differs)
+src/scene/terrain/path/Trap_Init.c	Trap_Init	natural	natural	0	-
+src/scene/terrain/path/Terrain_IsPositionInBox.c	Terrain_IsPositionInBox	natural	natural	0	-
+src/scene/terrain/path/Route_Start.c	Route_Start	contrived	contrived	4	union record reused for the definition, count and point pointer: separate locals change register allocation
+src/scene/terrain/path/Terrain_ExportBoxBoundsFromScript.c	Terrain_ExportBoxBoundsFromScript	contrived	natural	3	-
+src/scene/terrain/path/path.c	Path_GetPointNodeId	minor	natural	1	-
+src/scene/terrain/path/path.c	Route_GetCurrentPointNodeId	minor	natural	1	-
+src/scene/terrain/path/path.c	Path_GetPointPositionById	contrived	natural	2	-
+src/scene/terrain/path/path.c	Path_GetPointFacingById	minor	natural	2	-
+src/scene/terrain/path/path.c	Path_GetPointNodeIdById	minor	natural	2	-
+src/scene/terrain/path/path.c	Path_GetPointFromScript	contrived	natural	2	-
+src/scene/terrain/path/path.c	Path_PickRandomPoint	contrived	minor	2	random sample block stays
+src/scene/terrain/path/path.c	Path_SnapToNearestPoint	contrived	natural	3	-
+src/scene/terrain/path/path.c	Path_SnapToFarthestPoint	contrived	natural	3	-
+src/scene/terrain/path/path.c	Path_FindNearestDistantPoint	minor	minor	1	minimum copy of the argument and ContactPosition probe casts stay
+src/scene/terrain/path/path.c	Path_SnapToRandomFarPoint	contrived	minor	4	random sample block with a byte-offset table read stays
+src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	contrived	contrived	4	random table read through its numeric address (see source comment) and PosInBox casts stay
+src/scene/terrain/path/path.c	Route_GetNextPoint	natural	natural	1	-
+src/scene/terrain/path/path.c	Route_GetMovementTowardCurrentPoint	minor	minor	1	packed probe copy of the point stays: reading the point directly changes the load widths
+src/scene/terrain/path/path.c	Path_GetDefinition	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointData	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointPosition	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointFacing	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointHeightOffset	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointActionKind	natural	natural	0	-
+src/scene/terrain/path/path.c	Route_GetCurrentPointXZ	natural	natural	0	-
+src/scene/terrain/path/path.c	Route_GetCurrentPointFacing	natural	natural	0	-
+src/scene/terrain/path/path.c	SceneActorRoute_IsOutsidePointBounds	contrived	contrived	2	unchanged: coordinate word union and one-element array keep the stack layout
+src/scene/terrain/path/path.c	Path_SelectPoint	minor	minor	1	distance copy before squaring stays
+src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	contrived	natural	12	
+src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	contrived	natural	10	
+src/scene/terrain/nav_mesh.c	NavMesh_ConsumeProbeEvent	minor	natural	2	
+src/scene/terrain/nav_mesh.c	Navigation_FindContainingRegion	contrived	natural	2	
+src/scene/terrain/nav_mesh.c	NavMesh_FindRoute	contrived	contrived	3	macro node/link gathering, next-slot helper in the destination loop, pointer parameter copies
+src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	contrived	minor	1	no return value despite u32 (checked next)
+src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	minor	natural	1	no return statement in a u32 function (return register unset in the ROM)
+src/scene/terrain/nav_mesh.c	NavMesh_StepTowardTarget	contrived	natural	1	
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	contrived	minor	10	loop ends by setting the index to its limit (break moves the block)
+src/scene/terrain/nav_mesh.c	NavMesh_SteerCardinal	contrived	natural	12	
+src/scene/terrain/nav_mesh.c	NavMesh_SteerOctant	contrived	natural	12	
+src/scene/terrain/nav_mesh.c	NavMesh_FindRoute	contrived	contrived	40	destination loop still steps through NavMesh_NextNodeSlot and the node macro (plain i++ moves 50 instructions)
+src/scene/terrain/nav_mesh.c	NavMesh_LoadResource	natural	natural	0	
+src/scene/terrain/nav_mesh.c	Terrain_SetNavMeshes	natural	natural	0	
+src/scene/terrain/nav_mesh.c	NavMesh_IsPointInsideRegion	natural	natural	0	
+src/scene/terrain/nav_mesh.c	PairTable_Lookup	natural	natural	0	
+src/scene/terrain/nav_mesh.c	NavMesh_ClearProbeFlags	natural	natural	0	
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateProbe	natural	natural	0	
+src/scene/terrain/nav_mesh.c	Actor_MoveAlongAngle	contrived	contrived	40	pointer aliases p and q: no single-pointer or direct form keeps the two address copies of d

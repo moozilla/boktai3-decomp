@@ -8,11 +8,10 @@ void sub_0822B640(void)
     s32 i;
     if (ctx != NULL) {
         for (i = 0; i < 8; i++) {
-            u16 f = ctx->stimuli[i].flags & 4;
-            if (f)
+            if (ctx->stimuli[i].flags & 4)
                 ctx->stimuli[i].flags &= ~4;
             else {
-                ctx->stimuli[i].id |= 0xFFFF;
+                ctx->stimuli[i].id = -1;
                 ctx->stimuli[i].flags = 0;
             }
         }

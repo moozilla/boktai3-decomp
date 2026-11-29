@@ -16,8 +16,8 @@
 struct RatatoskSlot {
     s32 active;
     struct ContactPosition position;
-    u8 unknownC[4];
-    u32 distance; /* 0x10: tested against 0x3FFF by the sun-orb player transfer. */
+    u32 anchorDistance; /* 0xC: squared distance to the boss's anchor. */
+    u32 distance; /* 0x10: squared distance to the player, tested against 0x3FFF by the sun-orb player transfer. */
     u8 unknown14[4];
 };
 
@@ -40,7 +40,8 @@ struct Ratatosk {
     u8 vulnerable; /* 0x9A */
     u8 unknown9B;
     u32 flags; /* 0x9C: StateActor actionFlags. */
-    u8 unknownA0[2];
+    u8 nearTarget; /* 0xA0: a change picks a new destination in SceneDistance_UpdateActor. */
+    u8 behaviorFlag; /* 0xA1: cleared before each Ratatosk_UpdateBehavior dispatch. */
     u8 reactionPhase; /* 0xA2 */
     u8 animationCompletions;
     u32 reactionTimer; /* 0xA4 */
@@ -56,7 +57,7 @@ struct Ratatosk {
     u8 unknownB4[8];
     u32 contactAttack, contactFlags; /* 0xBC: cleared every frame by the collider update. */
     u32 actionTimer;                 /* 0xC4 */
-    u8 unknownC8[4];
+    s32 playerDistance;              /* 0xC8: squared distance to playerPosition. */
     u8 requestedAngle; /* 0xCC */
     u8 unknownCD[3];
     struct ContactPosition targetPosition; /* 0xD0 */
@@ -74,8 +75,11 @@ struct Ratatosk {
     s8 savedAngle; /* 0x114 */
     u8 unknown115[3];
     u8 receiver2[0x10]; /* 0x118: StateActor receiver2. */
-    u8 unknown128[0x17C - 0x128];
-    u32 actionCounter; /* 0x17C: frames or events counted by the current action. */
+    u8 unknown128[0x14C - 0x128];
+    void *attachment; /* 0x14C: Ratatosk_PlayAttachmentEffect. */
+    s16 attachmentParams[2];
+    u8 unknown154[0x17C - 0x154];
+    s32 actionCounter; /* 0x17C: frames or events counted by the current action. */
     s32 sequence;      /* 0x180: step of the current action's sequence. */
     u32 sequenceDone;  /* 0x184 */
     struct ContactCollider hurtCollider;     /* 0x188: Ratatosk_InitHurtCollider. */
@@ -117,7 +121,9 @@ struct Ratatosk {
     struct ContactPosition points[9]; /* 0xCCC: path points from script keyword 'm'. */
     u8 unknownD14[4];
     struct RatatoskSlot orbPoints[9]; /* 0xD18 */
-    struct RatatoskSlot targets[3];   /* 0xDF0 */
+    /* 0xDF0: the searches run over four target slots; the fourth one's unused last word
+     * holds the two selections. */
+    struct RatatoskSlot targets[3];
     u8 unknownE38[0xE4C - 0xE38];
     s16 selectedPoint, selectedTarget; /* 0xE4C */
     s16 distance;

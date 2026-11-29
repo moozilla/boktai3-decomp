@@ -1,27 +1,29 @@
 #include "global.h"
 #include "effects/particles/impact_burst.h"
 void ImpactBurst_Create(u32, u32, struct AnimatedParticleConfig *);
-void ImpactBurst_EmitChargeSparkle(u32 a, u32 b, u32 c, u32 d, u32 e)
+void ImpactBurst_EmitChargeSparkle(u32 count, u32 type, u32 flags, u32 speed,
+                                   struct ContactPosition *position)
 {
-    struct AnimatedParticleConfig s;
-    s.type = b;
-    s.flags = c;
-    s.speed = d;
-    s.vertical = 0xc;
-    s.verticalRange = 0xc;
-    s.horizontal = 4;
-    s.horizontalRange = 4;
-    s.pitch = 0x3c;
-    s.pitchRange = 8;
-    s.yaw = 0;
-    s.yawRange = 0xff;
-    s.verticalStart = 0xff;
-    s.verticalStartRange = 0;
-    s.verticalDecay = 0xff;
-    s.verticalDecayRange = 0;
-    s.horizontalStart = 0xff;
-    s.horizontalStartRange = 0;
-    s.horizontalDecay = 0xff;
-    s.horizontalDecayRange = 0;
-    ImpactBurst_Create(a, e, &s);
+    struct AnimatedParticleConfig config;
+
+    config.type = type;
+    config.flags = flags;
+    config.speed = speed;
+    config.vertical = 12;
+    config.verticalRange = 12;
+    config.horizontal = 4;
+    config.horizontalRange = 4;
+    config.pitch = 60;
+    config.pitchRange = 8;
+    config.yaw = 0;
+    config.yawRange = 255;
+    config.verticalStart = 255;
+    config.verticalStartRange = 0;
+    config.verticalDecay = 255;
+    config.verticalDecayRange = 0;
+    config.horizontalStart = 255;
+    config.horizontalStartRange = 0;
+    config.horizontalDecay = 255;
+    config.horizontalDecayRange = 0;
+    ImpactBurst_Create(count, position, &config);
 }

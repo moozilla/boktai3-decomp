@@ -1,3 +1,4 @@
+#include "monsters/armor/actor_controller.h"
 #include "monsters/armor/scene_combat_colliders.h"
 #include "system/game_state/game_state.h"
 
@@ -21,45 +22,32 @@ s32 Math_Atan2(s32, s32);
 
 void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor)
 {
-    u8 *p = (void *)actor;
-    u8 *s = &actor->actionPhase;
-    u8 st = *s;
-
-    switch (st) {
-        case 0: {
-            u32 four = 4;
+    struct ActorControllerMotion *motion;
+    u32 mask;
+    switch (actor->actionPhase) {
+        case 0:
             Armor_SetAnimationFromStart(actor, &gUnk_0824EE80[((actor->heading + 0x60) >> 6) & 3]);
-            (*s)++;
-            actor->actionReady = st;
-            ((struct ContactCollider *)(p + 0x238))->flags |= four;
-            ((struct ContactCollider *)(p + 0x1E4))->flags &= ~four;
-            ((struct ContactCollider *)(p + 0x28C))->flags &= ~four;
-            ((struct ContactCollider *)(p + 0x190))->flags |= four;
-            {
-                struct ActorControllerMotion *render = (void *)(p + 0x180);
-                u32 one = 1;
-                render->flags |= one;
-            }
-            *(u16 *)(p + 0xB32) &= ~0x20;
+            actor->actionPhase++;
+            actor->actionReady = 0;
+            ActorController_SelectPairedColliders(actor);
+            motion = &actor->colliderGroup.motion;
+            mask = 1;
+            motion->flags |= mask;
+            actor->flags &= ~0x20;
             Sound_PlaySongChecked(0xC1);
             break;
-        }
         case 1:
-            if (actor->animationComplete != 0) {
+            if (actor->animationComplete) {
                 struct ContactCollider *c;
                 Armor_SetAnimationFromStart(actor,
                                             &gUnk_0824EE90[((actor->heading + 0x60) >> 6) & 3]);
-                {
-                    u32 next = *s + 1;
-                    u32 zero = 0;
-                    *s = next;
-                    actor->actionReady = zero;
-                    actor->actionCounter = zero;
-                }
-                Armor_StartFastWhiteFade(p);
+                actor->actionPhase++;
+                actor->actionReady = 0;
+                actor->actionCounter = 0;
+                Armor_StartFastWhiteFade(actor);
                 actor->shakeStrength = 20;
-                *(u16 *)(p + 0x196) &= ~4;
-                c = (struct ContactCollider *)(p + 0x190);
+                actor->colliderGroup.colliders[0].flags &= ~4;
+                c = &actor->colliderGroup.colliders[0];
                 {
                     u32 mask = 0x40000;
                     c->reactionFlags |= mask;
@@ -67,8 +55,9 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
                 Collider_SetAttackPowerAndForce(c, 0, 0x50);
                 c->bounds = gUnk_0824EEA8;
                 c->offset = gUnk_0824EEA0;
-                p[0x1D2] = Math_Atan2(gGameState->positionX - *(s16 *)(p + 0x48),
-                                      gGameState->positionZ - *(s16 *)(p + 0x4C));
+                actor->colliderGroup.colliders[0].direction =
+                    Math_Atan2(gGameState->positionX - actor->navigation.referencePosition.x,
+                               gGameState->positionZ - actor->navigation.referencePosition.z);
                 Sound_PlaySongChecked(0x1BA);
             }
             break;
@@ -76,31 +65,21 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
             if (actor->actionCounter > 7) {
                 Armor_SetAnimationFromStart(actor,
                                             &gUnk_0824EEB0[((actor->heading + 0x60) >> 6) & 3]);
-                {
-                    u32 next = *s + 1;
-                    u32 zero = 0;
-                    *s = next;
-                    actor->actionReady = zero;
-                }
-                Armor_StartPaletteTransition(p);
-                {
-                    u16 *flags = (u16 *)(p + 0x196);
-                    u32 old = *flags;
-                    u32 set = 4;
-                    set |= old;
-                    *flags = set;
-                }
+                actor->actionPhase++;
+                actor->actionReady = 0;
+                Armor_StartPaletteTransition(actor);
+                actor->colliderGroup.colliders[0].flags |= 4;
             }
             break;
         case 3:
-            if (actor->animationComplete != 0) {
-                *s = 0xFF;
+            if (actor->animationComplete) {
+                actor->actionPhase = 0xFF;
                 actor->actionReady = 1;
-                ActorPalette_Reset(p);
+                ActorPalette_Reset(actor);
             }
             break;
     }
-    if (actor->shakeStrength != 0) {
+    if (actor->shakeStrength) {
         Camera_RequestShake(0x80);
         actor->shakeStrength--;
     }

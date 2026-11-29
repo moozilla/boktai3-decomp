@@ -1,20 +1,14 @@
-#include "global.h"
-u8 *Task_Create(u32, u32);
-void Task_SetCallbacks(u8 *, void (*)(void), void (*)(void));
-s32 ResourceStation_Initialize(u8 *, u32, u32);
-void Task_Kill(u8 *);
-void ResourceStation_Tick(void);
-void ResourceStation_Destroy(void);
-u8 *ResourceStation_CreateFromScript(u32 a, u32 b)
+#include "objects/solar_stand/resource_station.h"
+struct ResourceStation *ResourceStation_CreateFromScript(u32 a, u32 b)
 {
-    u8 *r = Task_Create(8, 0x268);
-    if (r) {
-        Task_SetCallbacks(r, (void (*)(void))ResourceStation_Tick,
-                          (void (*)(void))ResourceStation_Destroy);
-        if (ResourceStation_Initialize(r, a, b) < 0) {
-            Task_Kill(r);
+    struct ResourceStation *station = Task_Create(8, sizeof(struct ResourceStation));
+    if (station) {
+        Task_SetCallbacks(station, (void (*)(void *))ResourceStation_Tick,
+                          (void (*)(void *))ResourceStation_Destroy);
+        if (ResourceStation_Initialize(station, a, b) < 0) {
+            Task_Kill(station);
             return 0;
         }
     }
-    return r;
+    return station;
 }

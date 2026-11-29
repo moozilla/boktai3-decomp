@@ -9,50 +9,33 @@ void ScrollingDialogue_RequestHide(void);
 void SceneHud_GetActionIconPosition(void *, u32);
 s32 Inventory_GetQuantityByStorage(u32, u32);
 s32 Selection_GetDisplayFrame(s32);
-void PauseMenu_BeginSpriteMotion(u8 *, u32, s32, u32, void *, void *, u32, u32);
+void PauseMenu_BeginSpriteMotion(struct SceneHudState *, u32, s32, u32, void *, void *, u32, u32);
 void Sound_PlaySong(u32);
-void Hud_SetInteractionCallback(u8 *, void (*)(void), u32);
-void SceneHud_AnimateActionResult(void);
+void Hud_SetInteractionCallback(struct SceneHudState *, void (*)(struct SceneHudState *), u32);
+void SceneHud_AnimateActionResult(struct SceneHudState *);
 static inline s32 Panel_RandomPercent(void)
 {
-    u32 next = gRandomIndex + 1;
-
-    gRandomIndex = next & 0x3FF;
-    return Mod(*(u16 *)((gRandomIndex << 1) + RANDOM_TABLE_ADDR), 100);
+    gRandomIndex = (gRandomIndex + 1) & 0x3FF;
+    return Mod(*(gRandomIndex + gRandomTable), 100);
 }
-void PauseDisplay_BeginRandomTransition(u8 *s)
+void PauseDisplay_BeginRandomTransition(struct SceneHudState *p)
 {
-    u32 v[2];
-    u32 w[2];
-    u8 *kind;
-    u32 index;
-    u32 later;
-    u32 *flags;
-    s32 result;
-    kind = s + 0x438A;
-    index = *kind + 10;
-    {
-        u32 off = index * sizeof(struct AnimSprite);
-        u8 *base = s + 0x1428;
-        flags = (u32 *)(base + off);
-    }
-    *flags |= 1;
-    SceneHud_GetActionIconPosition(v, *kind);
-    SceneHud_GetActionIconPosition(w, s[0x4387]);
-    result = Selection_GetDisplayFrame(Inventory_GetQuantityByStorage(s[0x4860], *kind));
-    later = (*kind) + 10;
-    PauseMenu_BeginSpriteMotion(s, 0, result,
-                             ((struct SceneHudState *)s)->categoryWidgets[later].paletteBank, v, w,
-                             0x18, 0x10);
+    struct SceneVec from, to;
+    s32 frame;
+    p->categoryWidgets[p->actionSelection + 10].flags |= 1;
+    SceneHud_GetActionIconPosition(&from, p->actionSelection);
+    SceneHud_GetActionIconPosition(&to, p->actionCursor);
+    frame = Selection_GetDisplayFrame(
+        Inventory_GetQuantityByStorage(p->actionCategory, p->actionSelection));
+    PauseMenu_BeginSpriteMotion(p, 0, frame,
+                                p->categoryWidgets[p->actionSelection + 10].paletteBank, &from, &to,
+                                0x18, 0x10);
     Sound_PlaySong(0x38A);
-    if (((struct SceneHudState *)s)->actionOwner->actionMode == 6) {
-        s[0x4861] = 1;
-
-    } else if (Panel_RandomPercent() < 20) {
-        s[0x4861] = 1;
-
-    } else {
-        s[0x4861] = 0;
-    }
-    Hud_SetInteractionCallback(s, SceneHud_AnimateActionResult, 1);
+    if (p->actionOwner->actionMode == 6)
+        p->actionTransferBonus = 1;
+    else if (Panel_RandomPercent() < 20)
+        p->actionTransferBonus = 1;
+    else
+        p->actionTransferBonus = 0;
+    Hud_SetInteractionCallback(p, SceneHud_AnimateActionResult, 1);
 }

@@ -27,10 +27,6 @@ static inline void copy(struct ContactPosition *a, struct ContactPosition *b)
 {
     *a = *b;
 }
-static inline void raise(struct ContactPosition *v)
-{
-    v->y += 128;
-}
 void VulcanCannon_FireProjectile(struct VulcanCannon *p)
 {
     u8 config[0x5c];
@@ -40,7 +36,7 @@ void VulcanCannon_FireProjectile(struct VulcanCannon *p)
     if (facing == 0)
         angle = 0;
     copy(&position, &p->display.position);
-    raise(&position);
+    position.y += 128;
     polar(&offset, angle, 160);
     add(&position, &offset);
     ProjectileConfig_Init(config);

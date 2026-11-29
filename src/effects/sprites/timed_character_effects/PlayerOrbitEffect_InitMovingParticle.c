@@ -19,16 +19,11 @@ s32 PlayerOrbitEffect_InitMovingParticle(struct MovingParticle *p, void *positio
                                          s32 speed, s32 spriteType, s32 spriteVariant, s32 c, s32 d,
                                          s32 e, u32 f)
 {
-    struct ParticleVelocity *velocity;
-    s32 value;
     PositionedSprite_Init(p, position, spriteType, spriteVariant);
     SpritePulseEffect_InitCollider(p, angle, c, d, e, f);
-    value = scale(speed * gUnk_086149C4[(angle + 64) & 255]);
-    velocity = &p->velocity;
-    velocity->x = value;
+    p->velocity.x = scale(speed * gUnk_086149C4[(angle + 64) & 255]);
     p->velocity.y = 0;
-    value = scale(speed * gUnk_086149C4[angle & 255]);
-    p->velocity.z = value;
+    p->velocity.z = scale(speed * gUnk_086149C4[angle & 255]);
     p->direction = (((u16)angle + 0x70) >> 5) & 7;
     p->phase = 0;
     return 0;

@@ -68,46 +68,43 @@ void WirelessObj_ApplyKnockback(struct WirelessKnockbackActor *objArg, struct Ms
     s32 angle;
     s32 t;
 
-    if (isBusy(obj))
-        goto sound;
-    if (msg->type == 7) {
-        obj->unk57A = 0;
-        goto sound;
+    if (!isBusy(obj)) {
+        if (msg->type == 7) {
+            obj->unk57A = 0;
+        } else if (isKind(msg->kind, 4) || isKind(msg->kind, 3)) {
+            obj->unk57A = 0;
+        } else {
+            obj->value = msg->value;
+            obj->type = msg->type;
+            {
+                u8 one = 1;
+                obj->flags |= one;
+            }
+            l.self.x = obj->posX + obj->offX;
+            l.self.y = obj->posY + obj->offY;
+            l.self.z = obj->posZ + obj->offZ;
+            l.target.x = msg->posX + msg->offX;
+            l.target.y = msg->posY + msg->offY;
+            l.target.z = msg->posZ + msg->offZ;
+            l.diff.x = l.self.x - l.target.x;
+            l.diff.y = l.self.y - l.target.y;
+            l.diff.z = l.self.z - l.target.z;
+            angle = Math_Atan2(l.diff.x, l.diff.z);
+            angle = (angle >> 5) << 5;
+            polar(&vel, angle, msg->speed);
+            t = obj->unk338 >> 1;
+            obj->velX = vel.x << 10;
+            obj->velZ = vel.z << 10;
+            obj->unk5EC = 60 - t;
+            if (obj->unk5EC < 10)
+                obj->unk5EC = 10;
+            if ((u32)(angle - 10) > 0xEC) {
+                obj->f5AC += 0x3000;
+            } else {
+                obj->f5AC -= 0x100;
+                obj->unkC0 = 0;
+            }
+        }
     }
-    if (isKind(msg->kind, 4) || isKind(msg->kind, 3)) {
-        obj->unk57A = 0;
-        goto sound;
-    }
-    obj->value = msg->value;
-    obj->type = msg->type;
-    {
-        u8 one = 1;
-        obj->flags |= one;
-    }
-    l.self.x = obj->posX + obj->offX;
-    l.self.y = obj->posY + obj->offY;
-    l.self.z = obj->posZ + obj->offZ;
-    l.target.x = msg->posX + msg->offX;
-    l.target.y = msg->posY + msg->offY;
-    l.target.z = msg->posZ + msg->offZ;
-    l.diff.x = l.self.x - l.target.x;
-    l.diff.y = l.self.y - l.target.y;
-    l.diff.z = l.self.z - l.target.z;
-    angle = Math_Atan2(l.diff.x, l.diff.z);
-    angle = (angle >> 5) << 5;
-    polar(&vel, angle, msg->speed);
-    t = obj->unk338 >> 1;
-    obj->velX = vel.x << 10;
-    obj->velZ = vel.z << 10;
-    obj->unk5EC = 60 - t;
-    if (obj->unk5EC < 10)
-        obj->unk5EC = 10;
-    if ((u32)(angle - 10) > 0xEC) {
-        obj->f5AC += 0x3000;
-    } else {
-        obj->f5AC -= 0x100;
-        obj->unkC0 = 0;
-    }
-sound:
     SceneMotion_PlayKindSound(msg);
 }

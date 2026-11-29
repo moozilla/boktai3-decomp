@@ -26,13 +26,10 @@ static inline void SceneActorRegistry_ResetRouteState(struct ChaseActor *actor)
     else
         ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
             actor->base.body.position;
+    actor->base.heightOffset = 0;
+    Memory_Clear(&actor->base.secondaryMotion, sizeof(actor->base.secondaryMotion));
+    Memory_Clear(&actor->base.body.motion, 8);
     {
-        u16 *address = &actor->base.heightOffset;
-        u32 zero;
-        zero = 0;
-        *address = zero;
-        Memory_Clear(&actor->base.secondaryMotion, sizeof(actor->base.secondaryMotion));
-        Memory_Clear(&actor->base.body.motion, 8);
         control = &group->control;
         {
             u32 mask = 0x200000;
@@ -46,22 +43,7 @@ static inline void SceneActorRegistry_ResetRouteState(struct ChaseActor *actor)
                 ActorStatus_ClearInteraction(actor, control);
         }
     }
-    {
-        const u16 *base;
-        const u16 *offset;
-        u32 bank;
-        base = &actor->base.basePaletteBank;
-        offset = &actor->base.paletteOffset;
-        bank = *base;
-        bank += *offset;
-        if (!actor->base.drawableKind)
-            AnimData_SelectPaletteBank(
-                ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->animation,
-                bank);
-        else
-            ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->palette =
-                gPaletteBankData + (bank << 5);
-    }
+    ActorStatus_SetPalette(actor, ActorStatus_DefaultPalette(actor));
     {
         u32 mask = 0xFDFF7FFF;
         *flags &= mask;
@@ -73,9 +55,11 @@ static inline void SceneActorRegistry_ResetRouteState(struct ChaseActor *actor)
     {
         u32 mode = 2;
         if (!actor->base.drawableKind)
-            ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.priority = mode;
+            ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.priority =
+                mode;
         else
-            ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.attribute1A = mode;
+            ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.attribute1A =
+                mode;
     }
 }
 

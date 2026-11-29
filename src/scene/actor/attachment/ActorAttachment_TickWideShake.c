@@ -1,24 +1,18 @@
 #include "scene/actor/actor_attachment_state.h"
+#include "engine/math/monster_particle_random.h"
 void ActorAttachment_TickWideShake(void *unused, struct ActorAttachmentSlotView *slot)
 {
     struct ContactSwarmSprite *sprite = &slot->sprite;
+
     if (slot->timer <= 0) {
-        u32 one = 1;
-        if (ActorAttachment_TestByteFlags(&slot->status[0], one)) {
-            u8 *f = &slot->status[0];
-            s32 m = -2;
-            *f = *f & m;
+        if (ActorAttachment_TestByteFlags(1, &slot->status[0])) {
+            s32 mask = ~1;
+            slot->status[0] &= mask;
         }
     } else {
-        u32 one = 1;
-        if (ActorAttachment_TestByteFlags(&slot->status[0], one)) {
-            int r;
-            u32 v;
-            gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-            r = Mod(*(u16 *)((gRandomIndex << 1) + (u32)gRandomTable), 0x14);
-            v = (u16)sprite->position.x;
-            v -= 10;
-            sprite->position.x = v + r;
+        if (ActorAttachment_TestByteFlags(1, &slot->status[0])) {
+            sprite->position.x +=
+                Mod(ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR), 20) - 10;
         }
         slot->timer--;
     }

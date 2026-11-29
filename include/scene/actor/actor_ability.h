@@ -13,7 +13,7 @@ struct ActorAbilityProjectileParameters {
     u32 projectile, y, z, flags;
 };
 u8 Modifier_IsFourthSourceReady(struct ActorAbility *);
-u32 CallbackStatus_ResetSelectorAndTest(struct ActorAbility *);
+s32 CallbackStatus_ResetSelectorAndTest(struct ActorAbility *);
 void CallbackList_SubtractStateTenValue(struct ActorStats *, struct ActorAbility *, s32);
 s32 CallbackList_RunMatchingState(void *, s32, s32);
 s32 CharacterModel_GetPrimaryPaletteIndex(void *);

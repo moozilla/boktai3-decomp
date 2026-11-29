@@ -1,8 +1,8 @@
 #include "global.h"
-
-void SunOrb_SetEffectTimings(u8 *p, u16 a, u16 b, u16 c)
+#include "objects/sun_orb/sun_orb_effect.h"
+void SunOrb_SetEffectTimings(struct OrbitEffectParams *params, u16 x, u16 y, u16 z)
 {
-    *(u16 *)(p + 0xE) = a;
-    *(u16 *)(p + 0x10) = b;
-    *(u16 *)(p + 0x12) = c;
+    params->collisionX = x;
+    params->collisionY = y;
+    params->collisionZ = z;
 }

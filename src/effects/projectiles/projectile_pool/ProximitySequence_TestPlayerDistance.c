@@ -22,7 +22,7 @@ s32 ProximitySequence_TestPlayerDistance(struct ProximitySequence *s)
 {
     struct SceneVec *player = Player_GetEffectivePosition(0);
     struct SceneVec *position = &s->position;
-    s32 dx = player->x - s->position.x;
+    s32 dx = player->x - position->x;
     s32 dz = player->z - position->z;
     if (dx * dx + dz * dz < s->triggerDistanceSquared) {
         s->update = ProximitySequence_EmitBurst;

@@ -59,25 +59,21 @@ void DarkLoan_ShowPrompt(struct DarkLoanScreen *panel)
 
 void DarkLoan_ResetBackground(struct DarkLoanScreen *panel)
 {
-    u32 zero = 0;
-    Bg_SetupLayers(0, 0, panel->map, 0, 0, 1, &zero);
+    u32 layer = 0;
+    Bg_SetupLayers(0, 0, panel->map, 0, 0, 1, &layer);
     Bg_SetLayerMap(0, panel->map, 0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
-    CpuSet(panel->procedureData, gBgPaletteBank13, 0x04000018);
+    CpuCopy32(panel->procedureData, gBgPaletteBank13, 0x60);
 }
 
 void DarkLoan_UpdateBalanceDigits(struct DarkLoanScreen *panel)
 {
     s32 digits[4];
     s32 value;
-    s32 *p;
-    struct DisplayResourceHeader *resource;
-    struct AnimSprite *anim;
     s32 i;
 
     value = gGameState->menuRewardBalance + panel->adjustment * panel->rate;
     if (value == 0) {
-        resource = &panel->secondaryResource;
         for (i = 0; i < 4; i++)
             digits[i] = 0;
     } else {
@@ -87,31 +83,20 @@ void DarkLoan_UpdateBalanceDigits(struct DarkLoanScreen *panel)
         value -= digits[1] * 100;
         digits[2] = Div(value, 10);
         digits[3] = value - digits[2] * 10;
-        resource = &panel->secondaryResource;
     }
-    p = digits;
-    anim = panel->widgets + DARK_LOAN_BALANCE_DIGITS;
-    i = 3;
-    do {
-        Anim_LoadKeyframe(anim, resource, (u16)(*p++ + 20), 1);
-        anim++;
-    } while (--i >= 0);
+    for (i = 0; i < 4; i++)
+        Anim_LoadKeyframe(&panel->widgets[DARK_LOAN_BALANCE_DIGITS + i], &panel->secondaryResource,
+                          (u16)(digits[i] + 20), 1);
 }
 
 void DarkLoan_UpdateAdjustmentDigits(struct DarkLoanScreen *display)
 {
     s32 digits[4];
-    s32 value, remaining, i;
-    s32 *digit, *quantityDigit;
-    void *data;
-    u32 *base;
-    struct AnimSprite *anim;
-    u32 *flags;
+    s32 value;
+    s32 i;
 
     value = display->adjustment;
     if (value == 0) {
-        base = &display->widgets[DARK_LOAN_BACKGROUND].flags;
-        data = &display->resource;
         for (i = 0; i < 4; i++)
             digits[i] = 0;
     } else {
@@ -121,19 +106,12 @@ void DarkLoan_UpdateAdjustmentDigits(struct DarkLoanScreen *display)
         value -= digits[1] * 100;
         digits[2] = Div(value, 10);
         digits[3] = value - digits[2] * 10;
-        base = &display->widgets[DARK_LOAN_BACKGROUND].flags;
-        data = &display->resource;
     }
-    digit = digits;
-    anim = display->widgets + DARK_LOAN_ADJUSTMENT_DIGITS;
-    flags = base + 10 * (sizeof(struct AnimSprite) / sizeof(*base));
-    i = 3;
-    do {
-        *flags &= ~1;
-        Anim_LoadKeyframe(anim, data, (u16)(*digit++ + 8), 1);
-        anim++;
-        flags = (void *)((u8 *)flags + sizeof(struct AnimSprite));
-    } while (--i >= 0);
+    for (i = 0; i < 4; i++) {
+        display->widgets[DARK_LOAN_ADJUSTMENT_DIGITS + i].flags &= ~1;
+        Anim_LoadKeyframe(&display->widgets[DARK_LOAN_ADJUSTMENT_DIGITS + i], &display->resource,
+                          (u16)(digits[i] + 8), 1);
+    }
     display->widgets[DARK_LOAN_LOWER_RATE].flags &= ~1;
     value = display->adjustment * display->rate;
     if (value == 0) {
@@ -147,16 +125,11 @@ void DarkLoan_UpdateAdjustmentDigits(struct DarkLoanScreen *display)
         digits[2] = Div(value, 10);
         digits[3] = value - digits[2] * 10;
     }
-    quantityDigit = digits;
-    anim = display->widgets + DARK_LOAN_AMOUNT_DIGITS;
-    flags = base + 15 * (sizeof(struct AnimSprite) / sizeof(*base));
-    i = 3;
-    do {
-        *flags &= ~1;
-        Anim_LoadKeyframe(anim, data, (u16)(*quantityDigit++ + 8), 1);
-        anim++;
-        flags = (void *)((u8 *)flags + sizeof(struct AnimSprite));
-    } while (--i >= 0);
+    for (i = 0; i < 4; i++) {
+        display->widgets[DARK_LOAN_AMOUNT_DIGITS + i].flags &= ~1;
+        Anim_LoadKeyframe(&display->widgets[DARK_LOAN_AMOUNT_DIGITS + i], &display->resource,
+                          (u16)(digits[i] + 8), 1);
+    }
 }
 
 void DarkLoan_DrawPreview(struct DarkLoanScreen *panel)
@@ -280,11 +253,11 @@ void DarkLoan_ShowCompletionMessage(struct DarkLoanScreen *panel)
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     DarkLoan_HideSprites(panel);
     panel->widgets[DARK_LOAN_BACKGROUND].flags &= ~1;
-    if (*(s16 *)&gGameState->unk524[0x10] <= 3)
+    if (gGameState->loanCount <= 3)
         MessageWindow_ShowMessage(9);
-    else if (*(s16 *)&gGameState->unk524[0x10] <= 5)
+    else if (gGameState->loanCount <= 5)
         MessageWindow_ShowMessage(0xa);
-    else if (*(s16 *)&gGameState->unk524[0x10] <= 7)
+    else if (gGameState->loanCount <= 7)
         MessageWindow_ShowMessage(0xb);
     else
         MessageWindow_ShowMessage(0xc);
@@ -317,13 +290,10 @@ void DarkLoan_UpdateHidden(struct DarkLoanScreen *panel)
 
 void DarkLoan_UpdateOpeningAnimation(struct DarkLoanScreen *panel)
 {
-    u16 *c;
     Anim_Step(&panel->widgets[DARK_LOAN_BACKGROUND], &panel->resource);
-    c = &panel->timer;
-    if (*c == 0x20)
+    if (panel->timer == 0x20)
         Sound_PlaySong(0x2c0);
-    (*c)++;
-    if (*c > 0x68)
+    if (++panel->timer > 0x68)
         DarkLoan_FinishOpening(panel);
 }
 
@@ -348,7 +318,7 @@ void DarkLoan_UpdateConfirmation(struct DarkLoanScreen *panel)
     Palette_UpdateHighlightPulse(
         ((struct DarkLoanHighlightPalette *)panel->widgets[DARK_LOAN_CURSOR].palette)->colors,
         &panel->highlightPulse);
-    if (gPadState[1] & 1) {
+    if (gPadState[1] & A_BUTTON) {
         if (panel->selection) {
             Sound_PlaySong(0xdd);
             DarkLoan_BeginAdjustment(panel);
@@ -359,13 +329,13 @@ void DarkLoan_UpdateConfirmation(struct DarkLoanScreen *panel)
             else
                 DarkLoan_BeginClosing(panel);
         }
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[1] & B_BUTTON) {
         Sound_PlaySong(0xde);
         if (!panel->exitScript)
             DarkLoan_ConfirmPreview(panel);
         else
             DarkLoan_BeginClosing(panel);
-    } else if (gPadState[1] & 0x30) {
+    } else if (gPadState[1] & (DPAD_RIGHT | DPAD_LEFT)) {
         Sound_PlaySong(0xdc);
         panel->selection = 1 - panel->selection;
         if (panel->selection)
@@ -410,7 +380,7 @@ void DarkLoan_UpdateAdjustment(struct DarkLoanScreen *panel)
         balance = &gGameState->unk2c;
         limit = (u16 *)gGameState->unk2E;
     }
-    if (gPadState[1] & 1) {
+    if (gPadState[1] & A_BUTTON) {
         if (!panel->adjustment)
             Sound_PlaySong(0xDE);
         else {
@@ -426,12 +396,12 @@ void DarkLoan_UpdateAdjustment(struct DarkLoanScreen *panel)
         DarkLoan_BeginClosing(panel);
         return;
     }
-    if (gPadState[1] & 2) {
+    if (gPadState[1] & B_BUTTON) {
         Sound_PlaySong(0xDE);
         DarkLoan_FinishOpening(panel);
         return;
     }
-    if ((gPadState[0] & 0x20) &&
+    if ((gPadState[0] & DPAD_LEFT) &&
         gGameState->menuRewardBalance + (panel->adjustment + 1) * panel->rate <= 9999 &&
         *balance + panel->adjustment < *limit) {
         Sound_PlaySong(0x37D);
@@ -446,7 +416,7 @@ void DarkLoan_UpdateAdjustment(struct DarkLoanScreen *panel)
         AnimData_SelectPaletteBank(&panel->animation, group + 0x1B4);
         if (++panel->changeFrame > 15)
             panel->changeFrame = 0;
-    } else if ((gPadState[0] & 0x10) && panel->adjustment) {
+    } else if ((gPadState[0] & DPAD_RIGHT) && panel->adjustment) {
         Sound_PlaySong(0x37D);
         panel->adjustment--;
         DarkLoan_UpdateBalanceDigits(panel);
@@ -472,7 +442,7 @@ void DarkLoan_UpdateAdjustment(struct DarkLoanScreen *panel)
         AnimData_SelectPaletteBank(&panel->animation, 0x1B4);
         Anim_LoadKeyframe(&panel->widgets[DARK_LOAN_PERCENT], &panel->resource, 18, 1);
     }
-    if ((gPadState[0] & 0x20) &&
+    if ((gPadState[0] & DPAD_LEFT) &&
         gGameState->menuRewardBalance + (panel->adjustment + 1) * panel->rate > 9999)
         panel->warningTimer = 60;
     if (panel->warningTimer) {
@@ -515,7 +485,7 @@ void DarkLoan_WaitBeforeConfirmation(struct DarkLoanScreen *panel)
 void DarkLoan_WaitAfterConfirm(struct DarkLoanScreen *panel)
 {
     if (++panel->timer > 149) {
-        if (*(s16 *)&gGameState->unk524[0x10] == 0) {
+        if (gGameState->loanCount == 0) {
             ScreenTransition_SendCommand(3, 5, 4, 4, 4, 0xe000, 0);
             DarkLoan_SetState(panel, DarkLoan_CloseAfterDelay);
         } else {
@@ -594,13 +564,10 @@ void DarkLoan_InitializeProcedure(struct DarkLoanScreen *panel)
 void DarkLoan_BuildDisplay(struct DarkLoanScreen *panel, s32 alternate)
 {
     struct DisplayResourceHeader *res;
-    struct DisplayResourceHeader *savedSecondary;
-    struct DisplayResourceHeader *primary;
-    struct DisplayResourceHeader *secondary;
     struct ContactPosition pos;
     s32 flags;
-    struct AnimSpritePlayback backgroundPlayback;
-    u8 backgroundDefault;
+    struct AnimSpritePlayback playback;
+    u8 priority;
     s32 i;
 
     res = ScriptProc_Start(0xCB05, 0x32BA);
@@ -608,67 +575,63 @@ void DarkLoan_BuildDisplay(struct DarkLoanScreen *panel, s32 alternate)
     ResourceHeader_Relocate(&panel->resource, res);
     res = ScriptProc_Start(0xCB05, 0x530D);
     panel->secondaryResource = *res;
-    savedSecondary = &panel->secondaryResource;
-    ResourceHeader_Relocate(savedSecondary, res);
-    backgroundPlayback.priority = 0;
+    ResourceHeader_Relocate(&panel->secondaryResource, res);
+    playback.priority = 0;
     pos.x = 0;
     pos.y = 0;
     pos.z = 0;
-    backgroundDefault = backgroundPlayback.priority;
+    priority = playback.priority;
     flags = 0x10;
     if (alternate)
         flags = 0x90;
     AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_BACKGROUND], &panel->resource, 4, flags,
-                      backgroundDefault, backgroundDefault, 0x3C, &pos);
+                          priority, priority, 0x3C, &pos);
     AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_RATE], &panel->resource, (u16)(panel->rate + 7),
-                      flags, 0, 0, 0x3C, &pos);
+                          flags, 0, 0, 0x3C, &pos);
     pos.x += 8;
-    AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_DECIMAL_DIGITS], &panel->resource, 8, flags, 0, 0,
-                      0x3C, &pos);
+    AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_DECIMAL_DIGITS], &panel->resource, 8, flags, 0,
+                          0, 0x3C, &pos);
     pos.x += 8;
     AnimSprite_InitLinked(&panel->widgets[4], &panel->resource, 8, flags, 0, 0, 0x3C, &pos);
     pos.x = -8;
     pos.y = -8;
-    AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_CURSOR], savedSecondary, 0x4B, flags, 0, 0, 0x3C,
-                      &pos);
+    AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_CURSOR], &panel->secondaryResource, 0x4B, flags,
+                          0, 0, 0x3C, &pos);
     panel->widgets[DARK_LOAN_CURSOR].palette = (u16 *)panel->snapshot;
     pos.x = 0x10;
     pos.y = -4;
-    AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_PERCENT], &panel->resource, 0x12, flags, 0, 0, 0x3C,
-                      &pos);
+    AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_PERCENT], &panel->resource, 0x12, flags, 0, 0,
+                          0x3C, &pos);
     pos.x = 0x90;
     pos.y = 0x28;
-    primary = &panel->resource;
-    secondary = savedSecondary;
     for (i = 0; i < 4; i++) {
-        struct ContactPosition *position = &pos;
-        struct AnimSprite *animSprite = &panel->widgets[DARK_LOAN_BALANCE_DIGITS + i];
-        AnimSprite_InitLinked(animSprite, secondary, 0x14, flags, 0, 0, 0x3C, position);
+        AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_BALANCE_DIGITS + i],
+                              &panel->secondaryResource, 0x14, flags, 0, 0, 0x3C, &pos);
         pos.x += 8;
     }
     pos.x = -0x38;
     pos.y = 0x38;
     for (i = 0; i < 4; i++) {
-        struct ContactPosition *position = &pos;
-        struct AnimSprite *animSprite = &panel->widgets[DARK_LOAN_ADJUSTMENT_DIGITS + i];
-        AnimSprite_InitLinked(animSprite, primary, 8, flags, 0, 0, 0x3C, position);
+        AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_ADJUSTMENT_DIGITS + i], &panel->resource, 8,
+                              flags, 0, 0, 0x3C, &pos);
         pos.x += 8;
     }
-    AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_LABEL], primary, 0x22, flags, 0, 0, 0x3C, 0);
+    AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_LABEL], &panel->resource, 0x22, flags, 0, 0,
+                          0x3C, 0);
     Vanargand_SetVector(&pos, -0x85, -0x18, 0);
-    AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_DECORATIONS], secondary, 0x7E, flags, 0, 0, 0x3C,
-                      &pos);
-    AnimSprite_InitLinked(&panel->widgets[21], secondary, 0x7F, flags, 0, 0, 0x3C, &pos);
+    AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_DECORATIONS], &panel->secondaryResource, 0x7E,
+                          flags, 0, 0, 0x3C, &pos);
+    AnimSprite_InitLinked(&panel->widgets[21], &panel->secondaryResource, 0x7F, flags, 0, 0, 0x3C,
+                          &pos);
     pos.x = 0x58;
     pos.y = 0x38;
-    AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_LOWER_RATE], primary, (u16)(panel->rate + 7), flags,
-                      0, 0, 0x3C, &pos);
+    AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_LOWER_RATE], &panel->resource,
+                          (u16)(panel->rate + 7), flags, 0, 0, 0x3C, &pos);
     pos.x = -0x30;
     pos.y = 0x48;
     for (i = 0; i < 4; i++) {
-        struct ContactPosition *position = &pos;
-        struct AnimSprite *animSprite = &panel->widgets[DARK_LOAN_AMOUNT_DIGITS + i];
-        AnimSprite_InitLinked(animSprite, primary, 8, flags, 0, 0, 0x3C, position);
+        AnimSprite_InitLinked(&panel->widgets[DARK_LOAN_AMOUNT_DIGITS + i], &panel->resource, 8,
+                              flags, 0, 0, 0x3C, &pos);
         pos.x += 8;
     }
     AnimData_Load(panel->animation, 0xA47C);
@@ -758,7 +721,7 @@ struct DarkLoanScreen *DarkLoan_CreateHiddenDisplay(u32 rate, s32 confirmScript,
     do {
         rateField = &panel->rate;
         *rateField = rate;
-        if (rate - 2 > 7)
+        if (rate < 2 || rate > 9)
             *rateField = DarkLoan_GetDefaultRate();
     } while (0);
     DarkLoan_InitializeProcedure(panel);

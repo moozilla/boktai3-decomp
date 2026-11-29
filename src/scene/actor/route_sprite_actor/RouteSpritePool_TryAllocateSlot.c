@@ -4,5 +4,5 @@ struct RouteSpriteActor *RouteSpritePool_TryAllocateSlot(struct RouteSpritePool 
     struct RouteSpriteActor *slot = RouteSpritePool_AllocateSlot(pool);
     if (!slot)
         return NULL;
-    return (void *)&slot->sprite;
+    return slot;
 }

@@ -21,11 +21,11 @@ int SlidingDoors_ScriptLower(void)
             s->timer = 0;
             s->variant = SceneObjSlot_LiftVariant(SCENE_OBJ_LIFT_LOWERED);
             s->callback = fn;
-            s->pose = *(u8 *)&s->loweredPose;
-            s->poseFrame = 0;
-            s->terrain->cell.flags &= (u16)~2;
+            SceneObjSlot_ResetPose(s, s->loweredPose);
+            s->terrain->cell.flags &= ~2;
             s->terrain->cell.flags |= 3;
-            s->terrain->cell.shapeAndHeight = (s->terrain->cell.shapeAndHeight & 0xf0) | (s->cellHeight + 1);
+            s->terrain->cell.shapeAndHeight =
+                (s->terrain->cell.shapeAndHeight & 0xf0) | (s->cellHeight + 1);
             s->lift = 0;
             s->sprite.position.y = s->q0.position.y;
             found = 1;

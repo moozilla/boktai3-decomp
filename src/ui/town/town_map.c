@@ -1,4 +1,6 @@
 #include "ui/town/town_map.h"
+#include "engine/video/render.h"
+#include "gba/io_reg.h"
 
 void Palette_InterpolateBanks(void *, void *, void *, int, int);
 
@@ -35,8 +37,7 @@ static inline u32 TestFlags(struct MenuCursor *cursor, u32 mask)
     return cursor->stateFlags & mask;
 }
 
-void TownMap_SetState(struct RegistryChoiceMenu *menu,
-                           void (*update)(struct RegistryChoiceMenu *))
+void TownMap_SetState(struct RegistryChoiceMenu *menu, void (*update)(struct RegistryChoiceMenu *))
 {
     menu->update = update;
     menu->timer = 0;
@@ -53,7 +54,7 @@ void TownMap_ApplyPaletteStep(struct RegistryChoiceMenu *transition, u32 step)
             Palette_InterpolateBanks(gBgPaletteBuffer, palettes, palettes + 32, 16, 6);
             break;
         case 2:
-            CpuSet(palettes, gBgPaletteBuffer, 0x04000008);
+            CpuCopy32(palettes, gBgPaletteBuffer, 0x20);
             break;
         case 3:
             Palette_InterpolateBanks(gBgPaletteBuffer, palettes, palettes + 16, 16, 6);
@@ -62,39 +63,40 @@ void TownMap_ApplyPaletteStep(struct RegistryChoiceMenu *transition, u32 step)
             Palette_InterpolateBanks(gBgPaletteBuffer, palettes + 16, palettes + 32, 48, 6);
             break;
         case 5:
-            CpuSet(palettes + 32, gBgPaletteBuffer, 0x04000008);
+            CpuCopy32(palettes + 32, gBgPaletteBuffer, 0x20);
             break;
     }
 }
 
 void TownMap_UpdateAnimations(struct RegistryChoiceMenu *menu)
 {
-    void *data = &menu->resource;
+    struct AnimSpriteResource *resource = &menu->resource;
     struct AnimSprite *anim = &menu->animations[1];
-    struct MenuCursorEntry *offset;
+    struct MenuCursorEntry *entry;
+
     if (menu->selection >= 0 && TestFlags(menu->cursor, 2)) {
         anim->flags &= ~1;
-        Anim_LoadKeyframe(anim, data, (u16)(menu->selection + 0x2B), 0);
+        Anim_LoadKeyframe(anim, resource, (u16)(menu->selection + 0x2B), 0);
     } else {
         anim->flags |= 1;
     }
     anim = &menu->animations[3];
-    offset = MenuCursor_GetEntry(menu->cursor, menu->initialSelection);
-    if (offset) {
-        anim->width = offset->x;
-        anim->height = offset->y;
+    entry = MenuCursor_GetEntry(menu->cursor, menu->initialSelection);
+    if (entry) {
+        anim->width = entry->x;
+        anim->height = entry->y;
     } else {
         anim->width = 0;
         anim->height = 0;
     }
     anim = &menu->animations[4];
     if (menu->selection == 1)
-        Anim_Step(anim, data);
+        Anim_Step(anim, resource);
 }
 
 void TownMap_ConfirmSelection(struct RegistryChoiceMenu *menu)
 {
-    if (gPadState[1] & 1) {
+    if (gPadState[1] & A_BUTTON) {
         if (TestFlags(menu->cursor, 2) && menu->selection >= 0) {
             if (menu->selection == 1 && menu->alternateScript) {
                 Script_Call(menu->alternateScript, 0);
@@ -111,11 +113,11 @@ void TownMap_InitAnimations(struct RegistryChoiceMenu *menu)
     struct AnimSpriteResource *resource = ScriptProc_Start(0xcb05, 0xa2db);
     if (resource) {
         struct AnimSprite *anim;
-        s32 count;
+        s32 i;
         menu->resource = *resource;
         ResourceHeader_Relocate(&menu->resource, resource);
         anim = menu->animations;
-        for (count = 0; count < 5; count++) {
+        for (i = 0; i < 5; i++) {
             AnimSprite_InitLinked(anim, &menu->resource, 0, 0x10, 2, 0, 0x3c, 0);
             anim->attribute1A = 3;
             anim++;
@@ -136,6 +138,7 @@ void TownMap_InitBackground(struct RegistryChoiceMenu *menu)
 {
     u8 *resource;
     s32 layers[2];
+
     {
         u16 *control = &gDispCntShadow;
         u32 mask = ~0xF00;
@@ -160,7 +163,7 @@ void TownMap_InitBackground(struct RegistryChoiceMenu *menu)
     resource = ScriptProc_Start(0x92B3, 0x771E);
     menu->palettes = (u16 *)(resource + 0x14);
     TownMap_ApplyPaletteStep(menu, SunClock_GetPhase());
-    CpuSet(resource + 0x74, gBgPaletteBank3, 0x04000008);
+    CpuCopy32(resource + 0x74, gBgPaletteBank3, 0x20);
 }
 
 void TownMap_ConfigureDisplay(void)
@@ -229,44 +232,36 @@ void TownMap_OnUpdate(struct RegistryChoiceMenu *menu)
 
 void TownMap_OnDestroy(struct RegistryChoiceMenu *menu)
 {
-    struct AnimSprite *animation = menu->animations;
-    s32 i = 4;
-    do {
-        if (animation->active)
-            Anim_Remove(animation);
-        animation++;
-        i--;
-    } while (i >= 0);
-    {
-        struct MenuCursor **cursor = &menu->cursor;
-        if (*cursor)
-            *cursor = 0;
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        if (menu->animations[i].active)
+            Anim_Remove(&menu->animations[i]);
     }
+    if (menu->cursor)
+        menu->cursor = 0;
 }
 
 void TownMap_CreateSelectionCursor(struct RegistryChoiceMenu *menu, s32 selection)
 {
     struct MenuCursorEntry entries[11];
-    memcpy(entries, gUnk_0824F878, 0xb0);
-    menu->cursor = MenuCursor_Create(1, selection, 0xb, entries);
+    memcpy(entries, gUnk_0824F878, sizeof(entries));
+    menu->cursor = MenuCursor_Create(1, selection, 11, entries);
 }
 
 s32 TownMap_InitFromScript(struct RegistryChoiceMenu *menu, void *arg)
 {
     s32 i;
-    s32 *entry;
+
     Video_SetRenderCallbacks(0, SpriteOam_QueueProjectedSprites, Sprite_RenderScaledList,
                              sub_08219624);
     TownMap_InitBackground(menu);
     TownMap_InitAnimations(menu);
     if (Script_SeekToKeyword('p')) {
-        entry = menu->entryScripts;
-        i = 10;
-        do {
-            *entry++ = Script_GetValue();
-        } while (--i >= 0);
+        for (i = 0; i < 11; i++)
+            menu->entryScripts[i] = Script_GetValue();
     } else {
-        for (i = 0; i <= 10; i++)
+        for (i = 0; i < 11; i++)
             menu->entryScripts[i] = 0;
     }
     if (Script_SeekToKeyword('P'))

@@ -5,14 +5,12 @@
 s32 Player_IsTurnTerrainBlocked(struct Player *player, const struct ContactPosition *position)
 {
     s32 cell = SceneActorTerrain_GetCellIndex(position);
+    u32 flags;
     if (SceneActorTerrain_GetHeight(cell, position) != player->position.y)
         return 1;
     cell = SceneActorTerrain_GetCellIndex(position);
-    {
-        const struct SceneCell *terrain = (const struct SceneCell *)SceneActorTerrain_GetCell(cell);
-        u32 flags = terrain->flags;
-        if (flags & 1)
-            return 1;
-    }
+    flags = ((const struct SceneCell *)SceneActorTerrain_GetCell(cell))->flags;
+    if (flags & 1)
+        return 1;
     return 0;
 }

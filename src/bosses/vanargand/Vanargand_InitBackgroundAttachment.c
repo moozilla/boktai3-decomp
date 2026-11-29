@@ -1,11 +1,15 @@
 #include "global.h"
 #include "engine/video/render.h"
+#include "bosses/vanargand/vanargand_pair_attack.h"
+#include "gba/io_reg.h"
+#include "engine/video/render.h"
 #include "bosses/vanargand/screen_palette_transition_layout.h"
 void Bg_SetupLayers(int, int, void *, int, int, int, void *);
 u8 *sub_08216E54(u16);
 void ScreenPalette_ProjectPosition(s32, void *, s32, s32);
-void Vanargand_InitBackgroundAttachment(u8 *owner, struct ScreenPaletteTransition *part,
-                                        void *coordinates)
+
+void Vanargand_InitBackgroundAttachment(struct VanargandPairAttack *owner,
+                                        struct ScreenPaletteTransition *part, void *coordinates)
 {
     s32 layer;
     void *resource = sub_08216E54(0xa96a);
@@ -17,11 +21,7 @@ void Vanargand_InitBackgroundAttachment(u8 *owner, struct ScreenPaletteTransitio
     part->timer = 0;
     part->enabled = 0;
     part->state = 0;
-    {
-        u16 *control = &gDispCntShadow;
-        s32 mask = ~0x200;
-        *control = mask & *control;
-    }
-    part->palettes = owner + 0x918;
+    Bg_DisableDisplay(DISPCNT_BG1_ON);
+    part->palettes = owner->fadeA;
     ScreenPalette_ProjectPosition(1, part->coordinates, 136, -70);
 }

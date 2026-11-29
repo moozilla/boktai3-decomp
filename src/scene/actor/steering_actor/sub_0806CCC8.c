@@ -1,33 +1,22 @@
 #include "scene/motion/scene_steering_actor.h"
-static inline u8 Used(const u32 *mask, u32 bit)
-{
-    if (*mask & bit)
-        return 1;
-    return 0;
-}
-// confidence=low: gives every waiting (state 3) steering actor a target, lifetime and vertical
-// velocity and moves it to state 4.
+#include "engine/word_flags.h"
+// confidence=low: gives every bobbing steering actor a target, lifetime and vertical
+// velocity and sends it flying.
 void sub_0806CCC8(struct ContactPosition *target, s32 lifetime, s32 speed)
 {
     struct SceneSteeringActorPool *pool = gSceneSteeringActorPool;
-    u32 initial = (u32)pool + 0x3C;
-    struct SceneSteeringActor *slot;
+    struct SceneSteeringActor *slots = pool->slots;
     s32 i;
     if (pool) {
-        i = 0;
-        do {
-            slot = (struct SceneSteeringActor *)initial + i;
-            if (Used(&pool->used, 1 << i) && slot->state == 3) {
+        for (i = 0; i < 8; i++) {
+            struct SceneSteeringActor *slot = &slots[i];
+            if (WordFlags_Has(1 << i, &pool->used) && slot->state == STEERING_BOB) {
                 slot->lifetime = lifetime;
-                {
-                    s16 *velocityY = &pool->slots[i].velocity.y;
-                    *velocityY = speed;
-                }
+                slot->velocity.y = speed;
                 slot->target = *target;
-                slot->state = 4;
+                slot->state = STEERING_FLY;
                 slot->enter = 1;
             }
-            i++;
-        } while (i < 8);
+        }
     }
 }

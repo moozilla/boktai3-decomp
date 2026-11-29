@@ -1,16 +1,7 @@
-#define gPlayerSlotFlags gUnk_02000560
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
 #include "scene/motion/scene_actor_terrain.h"
-static inline u32 TestSlot(s32 i)
-{
-    u32 mask = 8;
-    return mask & (&gPlayerSlotFlags)[i];
-}
-static inline u32 TestField(u32 *field, u32 mask)
-{
-    return mask & *field;
-}
+#include "player/player_slot_status.h"
 static inline u32 Test(u32 value, u32 mask)
 {
     return value & mask;
@@ -27,7 +18,8 @@ s32 SceneActorTarget_FindNearestEligiblePlayer(const struct ContactPosition *pos
         count = session->participantCount;
     for (i = 0; i < count; i++) {
         struct Player *player = gPlayers[i];
-        if (player && !TestSlot(i) && !TestField(&player->statusFlags, 0x20000)) {
+        if (player && !PlayerSlot_ReadStatus(i, 8) &&
+            !Player_ReadStatusBits(&player->statusFlags, 0x20000)) {
             s32 cell = SceneActorTerrain_GetCellIndex((void *)&player->position);
             u8 *data = SceneActorTerrain_GetCell(cell);
             if (!Test(*(u16 *)(data + 2), 0x43)) {

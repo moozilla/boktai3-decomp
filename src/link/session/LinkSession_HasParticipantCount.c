@@ -1,20 +1,20 @@
 #include "global.h"
-static inline u16 get(u8 *p, s32 i)
+#include "scene/areas/area_effect_link.h"
+static inline u16 LinkSession_GetWord(struct AreaEffectLinkState *session, s32 player)
 {
-    if (i < 0)
+    if (player < 0)
         return 0xFFFF;
-    return ((u16 *)*(u32 *)(p + 0x40))[i];
+    return session->selection[player];
 }
-u32 LinkSession_HasParticipantCount(u8 *p, s32 n)
+u32 LinkSession_HasParticipantCount(struct AreaEffectLinkState *session, s32 count)
 {
-    s32 cnt = 0;
-    s32 i = 0;
-    do {
-        if (get(p, i) != 0xFFFF)
-            cnt++;
-        i++;
-    } while (i <= 3);
-    if (cnt == n)
+    s32 present = 0;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (LinkSession_GetWord(session, i) != 0xFFFF)
+            present++;
+    }
+    if (present == count)
         return 1;
     return 0;
 }

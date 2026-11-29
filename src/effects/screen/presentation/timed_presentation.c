@@ -49,31 +49,31 @@ void Menu_StartFadeIn(u32);
 
 s32 TimedPresentation_Initialize(struct TimedPresentation *presentation)
 {
-    u32 zero, value;
+    u32 value;
     void *map;
     struct ScreenPaletteResource *palette;
     presentation->minShift = 4;
     presentation->fadeShift = 4;
     presentation->duration = 300;
-    if (Script_SeekToKeyword(0x66)) {
+    if (Script_SeekToKeyword('f')) {
         presentation->minShift = Script_GetValue();
         presentation->fadeShift = Script_GetValue();
     }
-    if (Script_SeekToKeyword(0x64))
+    if (Script_SeekToKeyword('d'))
         presentation->duration = Script_GetValue();
-    if (Script_SeekToKeyword(0x74))
+    if (Script_SeekToKeyword('t'))
         presentation->tileLayer = Script_GetValue();
-    if (Script_SeekToKeyword(0x65))
+    if (Script_SeekToKeyword('e'))
         presentation->exitScript = Script_GetValue();
     Bg_ClearTilemap(0);
-    BgGfx_LoadTilemapSimple(0, 0, 0, 0, zero = 0);
+    BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     Bg_ClearTilemap(2);
-    BgGfx_LoadTilemapSimple(2, 0, 0, 0, zero);
+    BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
     Bg_ClearTilemap(3);
     map = ScriptProc_Start(0xC091, 0x52AE);
     value = presentation->tileLayer;
-    Bg_SetupLayers(2, 0, map, 0, zero, 1, &value);
-    BgGfx_LoadTilemapSimple(3, 0, 0, 0, zero);
+    Bg_SetupLayers(2, 0, map, 0, 0, 1, &value);
+    BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     palette = ScriptProc_Start(0x92B3, 0xD985);
     CpuSet(palette->colors, gBgPaletteBuffer, 0x100);
     Menu_StartFadeIn(presentation->minShift);

@@ -1,45 +1,65 @@
 #include "global.h"
+#include "engine/video/sprite.h"
+#include "scene/collision/contact_position.h"
+
+struct HresvelgrChildSprite {
+    struct DisplaySequenceSprite sprite;
+    u8 animation[0x64 - 0x2C];
+    u8 sequence[0x10];
+    void *resource;
+    u32 unknown78;
+    u32 argument;
+    struct ContactPosition offset;
+    u32 unknown88;
+};
+
 void AnimData_Load(void *, u32);
 void Sprite_Init(void *, void *, u32);
 void *ScriptProc_Start(u32, u32);
-static inline int trunc1(int x)
+
+static inline s32 ShiftTowardZero(s32 n, u32 shift)
 {
-    return x >= 0 ? x >> 1 : -(-x >> 1);
+    return n >= 0 ? n >> shift : -((-n) >> shift);
 }
-void HresvelgrChild_Init(u8 *parent, u8 *obj, u32 arg)
+
+static inline void ProjectOffset(struct ContactPosition *out, s32 x, s32 y)
 {
-    u8 *anim = obj + 0x2c;
-    s16 *out;
-    struct {
-        s16 x, y, z, pad;
-    } v;
-    s16 *vp;
-    s32 a;
-    s32 b;
-    s32 t;
-    u32 zero, k;
-    AnimData_Load(anim, 0x89CA);
-    *(u16 *)(anim + 6) = 0x6F;
-    *(u8 **)(anim + 0xC) = parent + 0x718;
-    Sprite_Init(obj, anim, 0);
-    k = 0x18;
-    zero = 0;
-    *(u16 *)(obj + 0x10) = k;
-    obj[7] = 2;
-    *(void **)(obj + 0x74) = ScriptProc_Start(0x922E, 0x572B);
-    *(u32 *)obj |= 1;
-    *(u32 *)(obj + 0x7C) = arg;
-    *(u32 *)(obj + 0x88) = zero;
-    *(u32 *)(obj + 0x78) = zero;
-    out = (s16 *)(obj + 0x80);
-    *(u32 *)&v = zero;
-    vp = &v.x;
-    a = vp[0];
-    b = v.y;
-    t = ((a + b) * 32) / 3 + 0x40;
-    out[0] = trunc1(t);
-    out[1] = 0x40;
-    t = a;
-    t = ((b - a) * 32) / 3 + 0x40;
-    out[2] = trunc1(t);
+    out->x = ShiftTowardZero(((x + y) * 32) / 3 + 0x40, 1);
+    out->y = 0x40;
+    out->z = ShiftTowardZero(((-x + y) * 32) / 3 + 0x40, 1);
+}
+
+static inline void SetOffset(struct ContactPosition *out, s32 x, s32 y)
+{
+    struct ContactPosition input;
+    struct ContactPosition *point;
+    s32 a, b;
+    input.x = x;
+    input.y = y;
+    point = &input;
+    a = point->x;
+    b = point->y;
+    ProjectOffset(out, a, b);
+}
+
+static inline void SetFrame(struct DisplaySequenceSprite *sprite, u16 frame)
+{
+    sprite->frame = frame;
+}
+
+void HresvelgrChild_Init(u8 *parent, struct HresvelgrChildSprite *child, u32 argument)
+{
+    u8 *animation = child->animation;
+    AnimData_Load(animation, 0x89CA);
+    *(u16 *)(animation + 6) = 0x6F;
+    *(u8 **)(animation + 0xC) = parent + 0x718;
+    Sprite_Init(child, animation, 0);
+    SetFrame(&child->sprite, 0x18);
+    child->sprite.priority = 2;
+    child->resource = ScriptProc_Start(0x922E, 0x572B);
+    child->sprite.flags |= 1;
+    child->argument = argument;
+    child->unknown88 = 0;
+    child->unknown78 = 0;
+    SetOffset(&child->offset, 0, 0);
 }

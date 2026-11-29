@@ -1,16 +1,16 @@
 #include "global.h"
 
-struct A {
-    u8 f[0xa8];
-    u8 g[4];
-    u8 a;
+struct VanargandAnimatedPart {
+    u8 animation[0xA8];
+    u8 sprite[4];
+    u8 spriteActive;
 };
 void Anim_Remove(void *);
 void Sprite_Remove(void *);
 
-void Vanargand_DestroyAnimatedPart(struct A *p)
+void Vanargand_DestroyAnimatedPart(struct VanargandAnimatedPart *p)
 {
     Anim_Remove(p);
-    if (p->a != 0)
-        Sprite_Remove(p->g);
+    if (p->spriteActive != 0)
+        Sprite_Remove(p->sprite);
 }

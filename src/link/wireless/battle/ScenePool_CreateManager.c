@@ -10,11 +10,10 @@ void *ScenePool_CreateManager(void)
     void *p = Task_Create(8, 0x2360);
     if (p) {
         Task_SetCallbacks(p, ScenePool_UpdateManager, ScenePool_DestroyManager);
-        if (ScenePool_InitializeManager(p) >= 0)
-            goto ok;
-        Task_Kill(p);
-        return 0;
+        if (ScenePool_InitializeManager(p) < 0) {
+            Task_Kill(p);
+            return 0;
+        }
     }
-ok:
     return p;
 }

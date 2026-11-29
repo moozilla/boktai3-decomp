@@ -19,11 +19,8 @@ void SceneActors_InitConvergingParticles(struct SabataActorState *actor)
 void SceneActors_RemoveConvergingParticles(struct SabataActorState *actor)
 {
     s32 index;
-    struct ConvergingParticle *particle = actor->convergingParticles.particles;
-    for (index = 3; index >= 0; index--) {
-        Effect_Remove(particle);
-        particle++;
-    }
+    for (index = 0; index < 4; index++)
+        Effect_Remove(&actor->convergingParticles.particles[index]);
 }
 
 static inline s32 magnitude(s32 v)
@@ -50,17 +47,18 @@ void SceneActors_UpdateConvergingParticles(struct SabataActorState *actor)
         struct ConvergingParticle *particle = &actor->convergingParticles.particles[index];
         if (particle->active) {
             struct ConvergingParticle *draw = particle;
-            if (magnitude(draw->dx) <= 15 && magnitude(draw->dy) <= 15) {
-                draw->flags |= 1;
+            if (magnitude(particle->dx) <= 15 && magnitude(particle->dy) <= 15) {
+                particle->flags |= 1;
                 particle->active = 0;
             } else {
                 s32 angle = Math_Atan2(particle->dx, particle->dy);
                 particle->dx -= scale(particle->speed * gUnk_086149C4[(angle + 64) & 255]);
                 particle->dy -= scale(particle->speed * gUnk_086149C4[angle & 255]);
-                draw->position.x = (u16)actor->offsetPoint.x + (u16)particle->dx;
-                draw->position.y = (u16)actor->offsetPoint.z + (u16)particle->dy;
+                draw->position.x = actor->offsetPoint.x + particle->dx;
+                draw->position.y = actor->offsetPoint.z + particle->dy;
                 if (++particle->ticks == 4)
-                    SpriteDrawable_SelectTileFrame(draw, actor->convergingParticles.graphics, particle->kind + 1);
+                    SpriteDrawable_SelectTileFrame(draw, actor->convergingParticles.graphics,
+                                                   particle->kind + 1);
                 count++;
             }
         }
@@ -75,26 +73,25 @@ static inline s32 random_value(void)
     return *(u16 *)((u8 *)gRandomTable + (gRandomIndex << 1));
 }
 
-
-void SceneActors_SpawnConvergingParticle(struct SabataActorState *actor, struct ConvergingParticlePoint *pos)
+void SceneActors_SpawnConvergingParticle(struct SabataActorState *actor,
+                                         struct ConvergingParticlePoint *pos)
 {
     if ((++actor->convergingParticles.ticks & 3) == 0) {
-        struct ConvergingParticle *particle = &actor->convergingParticles.particles[actor->convergingParticles.next];
+        struct ConvergingParticle *particle =
+            &actor->convergingParticles.particles[actor->convergingParticles.next];
         struct ConvergingParticle *draw = particle;
         s32 angle;
         s32 radius;
-        u16 radiusSample;
-        draw->flags &= ~1;
+        particle->flags &= ~1;
         particle->kind = 4;
-        SpriteDrawable_SelectTileFrame(draw, actor->convergingParticles.graphics, 4);
+        SpriteDrawable_SelectTileFrame(particle, actor->convergingParticles.graphics, 4);
         angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
-        radiusSample = ParticleRandom_ReadDirectSample(gRandomTable);
-        radius = radiusSample % 128 + 256;
+        radius = (u16)ParticleRandom_ReadDirectSample(gRandomTable) % 128 + 256;
         particle->dx = scale(radius * gUnk_086149C4[(angle + 64) & 255]);
         particle->dy = scale(radius * gUnk_086149C4[angle]);
         draw->position = *pos;
-        draw->position.x += (u16)particle->dx;
-        draw->position.y += (u16)particle->dy;
+        draw->position.x += particle->dx;
+        draw->position.y += particle->dy;
         particle->speed = (random_value() & 7) + 28;
         particle->ticks = 0;
         particle->active = 1;
@@ -147,20 +144,20 @@ static inline void SabataPosition_StartReaction(struct SabataActorState *actor, 
 int SabataPosition_BeginReaction(struct SabataActorState *actor, int kind, int damage)
 {
     struct SceneActorBody *body = &actor->body;
-    int initialPhase;
     void (*callback)(void *);
     u32 requestedState;
+    int rq;
+    u32 mask;
     switch (kind) {
         case 0: {
             int state;
             actor->vitality += damage;
             actor->lastDamage = damage;
             Sabata_BeginCombatPhase(actor, 2);
-            initialPhase = 0;
-            SabataPosition_StartReaction(actor, initialPhase, 0);
+            SabataPosition_StartReaction(actor, 0, 0);
             callback = Sabata_UpdateHitJitter;
             state = 0xb;
-            actor->controlPhase = state;
+            actor->controlPhase = 0xb;
             actor->stateCallback = callback;
             actor->stateTicks = kind;
             actor->changed = 1;
@@ -171,24 +168,17 @@ int SabataPosition_BeginReaction(struct SabataActorState *actor, int kind, int d
         }
         case 2:
             SabataPosition_StartReaction(actor, 1, 0);
-            {
-                int rq = 0xc;
-                actor->state = rq;
-            }
-            {
-                int angle = body->direction + 0x80;
-                actor->direction = angle;
-            }
+            rq = 0xc;
+            actor->state = rq;
+            actor->direction = body->direction + 0x80;
             break;
         case 1: {
             int angle = ((struct ActorDamageSource *)actor->damageTarget)->direction;
             u8 *dst = &actor->direction;
             int zero = 0;
             *dst = angle;
-            {
-                u32 mask = 2;
-                actor->flags |= mask;
-            }
+            mask = 2;
+            actor->flags |= mask;
             SabataPosition_StartReaction(actor, 3, zero);
             requestedState = 0xd;
             actor->state = requestedState;

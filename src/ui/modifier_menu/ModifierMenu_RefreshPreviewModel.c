@@ -1,16 +1,15 @@
-#include "global.h"
-
-extern u8 *gGameState;
+#include "engine/ram.h"
+#include "scene/actor/modifier_list.h"
 
 void SceneActorStyle_InitializeFromGameState(u8 *);
-void CharacterModel_SetComponentKeyframes(u8 *, u8 *);
-void CharacterModel_LoadSecondaryPalette(u8 *, s32);
+void CharacterModel_SetComponentKeyframes(u8 *, struct CharacterPreviewModel *);
+void CharacterModel_LoadSecondaryPalette(struct CharacterPreviewModel *, s32);
 
-void ModifierMenu_RefreshPreviewModel(u8 *p)
+void ModifierMenu_RefreshPreviewModel(struct ModifierMenu *menu)
 {
-    u8 *a = p + 0x83C;
-    u8 *b = p + 0xE34;
-    SceneActorStyle_InitializeFromGameState(p + 0x884);
-    CharacterModel_SetComponentKeyframes(a, b);
-    CharacterModel_LoadSecondaryPalette(b, *(s16 *)(gGameState + 0x81A));
+    u8 *resources = menu->previewResources;
+    struct CharacterPreviewModel *model = &menu->preview;
+    SceneActorStyle_InitializeFromGameState(menu->previewStyle);
+    CharacterModel_SetComponentKeyframes(resources, model);
+    CharacterModel_LoadSecondaryPalette(model, gGameState->unk81A);
 }

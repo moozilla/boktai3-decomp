@@ -22,7 +22,7 @@ void SceneSteeringActor_Appear(struct SceneSteeringActorPool *unused, struct Sce
     }
     PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->sequence);
     if (p->scaleTimer <= 0) {
-        p->state = 4;
+        p->state = STEERING_FLY;
         p->flags &= ~2;
         p->enter = 1;
     } else {

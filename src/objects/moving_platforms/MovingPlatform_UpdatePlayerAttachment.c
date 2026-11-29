@@ -3,24 +3,12 @@
 #include "engine/ram.h"
 #include "objects/moving_platforms/named_object_flags.h"
 #include "objects/moving_platforms/named_object.h"
+#include "scene/motion/scene_actor_terrain.h"
 extern const struct ContactPosition gUnk_086064B4;
 extern const struct ContactPosition gUnk_086064BC;
 void MovingPlatform_ClearAttachmentFlag(u32, s32);
 void MovingPlatform_UpdatePlayerFollowFlags(struct NamedObject *);
 void Player_ClearAttachmentFlags(struct Player *, u32);
-static inline void subtractVector(struct ContactPosition *d, struct ContactPosition *a,
-                                  struct SceneVec *b)
-{
-    d->x = a->x - b->x;
-    d->y = a->y - b->y;
-    d->z = a->z - b->z;
-}
-static inline void addVector(struct ContactPosition *d, struct SceneVec *a, struct SceneVec *b)
-{
-    d->x = a->x + b->x;
-    d->y = a->y + b->y;
-    d->z = a->z + b->z;
-}
 #define IN_BOUNDS(b)                                                                               \
     (delta.x <= (b).x && delta.x >= -(b).x && delta.y <= (b).y && delta.y >= -(b).y &&             \
      delta.z <= (b).z && delta.z >= -(b).z)
@@ -32,10 +20,9 @@ void MovingPlatform_UpdatePlayerAttachment(struct NamedObject *object)
     target.x = player->position.x + object->motion.x;
     target.y = player->position.y + object->motion.y;
     target.z = player->position.z + object->motion.z;
-    subtractVector(&delta, &target, &object->body.position);
+    SceneActorTerrain_Subtract(&delta, &target, &object->body.position);
     manager = gNamedActorManager;
-    if (delta.x <= gUnk_086064B4.x && delta.x >= -gUnk_086064B4.x && delta.y <= gUnk_086064B4.y &&
-        delta.y >= -gUnk_086064B4.y && delta.z <= gUnk_086064B4.z && delta.z >= -gUnk_086064B4.z) {
+    if (IN_BOUNDS(gUnk_086064B4)) {
         MovingPlatform_ClearAttachmentFlag(manager->followName, 0);
         manager->followName = object->name;
         MovingPlatform_UpdatePlayerFollowFlags(object);
@@ -51,12 +38,10 @@ void MovingPlatform_UpdatePlayerAttachment(struct NamedObject *object)
             MovingPlatform_UpdatePlayerFollowFlags(object);
             return;
         }
-        {
-            manager->followName = 0;
-            gPlayers[0]->followTarget = &gPlayers[0]->movementContactFlags;
-            Player_ClearAttachmentFlags(gPlayers[0], 5);
-            MovingPlatform_DisableFlags(8, object);
-            gPlayers[0]->shadow[1] &= 0xFE;
-        }
+        manager->followName = 0;
+        gPlayers[0]->followTarget = &gPlayers[0]->movementContactFlags;
+        Player_ClearAttachmentFlags(gPlayers[0], 5);
+        MovingPlatform_DisableFlags(8, object);
+        gPlayers[0]->shadow[1] &= ~1;
     }
 }

@@ -8,7 +8,7 @@ void Player_RestoreCameraFollow(struct Player *);
 void Player_EnterKindFour(struct Player *p)
 {
     s32 i;
-    if ((u8)(p->actionMode - 3) <= 2) {
+    if (p->actionMode == 3 || p->actionMode == 4 || p->actionMode == 5) {
         p->actionLatch464 = 1;
         p->actionLatch465 = 1;
     }
@@ -24,7 +24,7 @@ void Player_EnterKindFour(struct Player *p)
     p->tetherPhase = 0;
     p->tetherFrame = 0;
     p->positionResetValue = 0;
-    p->actionSelectionStamp = 0;
+    p->actionRequest.latched = 0;
     gPlayerSolarActionPending = 0;
     Player_SetTimedCue(0, 0);
     Player_EmitQueuedEffects(p);

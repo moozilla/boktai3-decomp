@@ -68,24 +68,18 @@ void Centipede_UpdateSegmentPositions(struct Actor *p, s32 divisor, s32 threshol
     s32 i;
     s32 first;
     s32 run;
+    u8 minimumDivisor;
+    struct Vec *base;
     head = p->drawable->position;
     for (i = 0; i < g->count; i++) {
         struct Segment *seg = &g->segments[i];
         if (test(seg, 2) && (!test(seg, 1))) {
             difference(&delta, &seg->target, &g->segments[i].position);
             if (magnitude(&delta) > threshold) {
-                {
-                    u8 minimumDivisor = 1;
-                    if (divisor < minimumDivisor)
-                        divisor = 1;
-                }
-                {
-                    s32 quotient = Div(delta.x, divisor);
-                    u32 address = (u32)g;
-                    address += i * (s32)sizeof(struct Segment);
-                    *(s16 *)(address + FIELD_OFFSET(struct Group, segments[0].position)) +=
-                        quotient;
-                }
+                minimumDivisor = 1;
+                if (divisor < minimumDivisor)
+                    divisor = 1;
+                g->segments[i].position.x += Div(delta.x, divisor);
                 g->segments[i].position.y += Div(delta.y, divisor);
                 g->segments[i].position.z += Div(delta.z, divisor);
             }
@@ -110,10 +104,8 @@ void Centipede_UpdateSegmentPositions(struct Actor *p, s32 divisor, s32 threshol
                         g->segments[i].position.z += Div(firstDelta.z, 4);
                     }
                 }
-                {
-                    struct Vec *base = &g->segments[0].position;
-                    head = *(struct Position *)((u8 *)base + i * (s32)sizeof(struct Segment));
-                }
+                base = &g->segments[0].position;
+                head = *(struct Position *)((u8 *)base + i * sizeof(struct Segment));
                 first = 255;
                 run = 0;
             } else {

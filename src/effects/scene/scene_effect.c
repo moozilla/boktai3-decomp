@@ -4,38 +4,32 @@
 
 void ScaledShadow_Enable(void *);
 
+static inline void ChangeState(struct SceneEffectActor *actor, u32 state)
+{
+    actor->state = state;
+    actor->entered = 0;
+    actor->phase = 0;
+}
+
 void ShadowActor_UpdateTransition(struct SceneEffectActor *actor)
 {
     if (!actor->entered) {
         Anim_SetKeyframes(&actor->animation, actor->animationData, 5, 2, 0);
         actor->entered++;
     } else if (actor->animationEnded) {
-        u32 zero;
-        Anim_SetKeyframes(&actor->animation, actor->animationData, 0, 2, zero = 0);
+        Anim_SetKeyframes(&actor->animation, actor->animationData, 0, 2, 0);
         ScaledShadow_Enable(actor->shadow);
-        {
-            s32 next = actor->state;
-            switch (next) {
-                case 3:
-                    next = 4;
-                    break;
-                case 6:
-                    next = 7;
-                    break;
-                case 0:
-                default:
-                    goto idle;
-            }
-            actor->state = next;
-            actor->entered = zero;
-            actor->phase = zero;
-            return;
-        idle: {
-            u8 one = 1;
-            actor->state = one;
-            actor->entered = 0;
-            actor->phase = 0;
-        }
+        switch (actor->state) {
+            case 3:
+                ChangeState(actor, 4);
+                break;
+            case 6:
+                ChangeState(actor, 7);
+                break;
+            case 0:
+            default:
+                ChangeState(actor, 1);
+                break;
         }
     }
 }
@@ -44,15 +38,13 @@ void ScaledShadow_Disable(void *);
 
 void SceneEffect_UpdateFinishAnimation(struct SceneEffectActor *actor)
 {
-    u8 *entered = &actor->entered;
-    u32 phase = *entered;
-    if (phase == 0) {
-        Anim_SetKeyframes(&actor->animation, actor->animationData, 6, 2, phase);
+    if (!actor->entered) {
+        Anim_SetKeyframes(&actor->animation, actor->animationData, 6, 2, 0);
         ScaledShadow_Disable(actor->shadow);
-        (*entered)++;
-    } else if (actor->animationEnded != 0) {
+        actor->entered++;
+    } else if (actor->animationEnded) {
         actor->update = 0;
-        if (actor->destroy != 0) {
+        if (actor->destroy) {
             Callback_InvokeActor(actor, actor->destroy);
             actor->destroy = 0;
         }
@@ -88,19 +80,12 @@ static inline void SetRegionFlag(struct ContactCollider *region, u32 bit)
     region->flags = bit | (u16)region->flags;
 }
 
-static inline void ChangeState(struct SceneEffectActor *actor, u32 state)
-{
-    actor->state = state;
-    actor->entered = 0;
-    actor->phase = 0;
-}
-
 void ShadowActor_UpdateThreeStageAction(struct SceneEffectActor *actor)
 {
     struct ContactCollider *region;
     const struct ContactPosition *vector;
     u8 *counter;
-    switch ((s32)actor->entered) {
+    switch (actor->entered) {
         case 1:
         case 2:
             region = &actor->collider;
@@ -109,7 +94,7 @@ void ShadowActor_UpdateThreeStageAction(struct SceneEffectActor *actor)
             Anim_SetKeyframes(&actor->animation, actor->animationData, 1, 2, 0);
             region = &actor->collider;
             {
-                s32 mask = -5;
+                s32 mask = ~4;
                 region->flags &= mask;
             }
         configure:
@@ -125,16 +110,12 @@ void ShadowActor_UpdateThreeStageAction(struct SceneEffectActor *actor)
             SetRegionFlag(region2, 4);
             if (!actor->animationEnded)
                 return;
-            {
-                u32 next = actor->phase;
-                if (next > 4) {
-                    next = 2;
-                    ChangeState(actor, next);
-                    return;
-                }
-                actor->entered = 0;
-                counter = &actor->phase;
+            if (actor->phase > 4) {
+                ChangeState(actor, 2);
+                return;
             }
+            actor->entered = 0;
+            counter = &actor->phase;
         } break;
     }
     (*counter)++;
@@ -165,47 +146,6 @@ static inline void ProjectPosition(struct ContactPosition *out, struct ContactPo
     out->z = d - (*(struct ContactPosition *)gCameraOrigin).z;
 }
 
-static inline s32 ProjectedX(struct ContactPosition *position)
-{
-    return position->x;
-}
-
-void SceneEffect_SetScreenEdgePosition(struct SceneEffectActor *actor)
-{
-    struct SceneEffectPackedPosition position;
-    struct ContactPosition screen;
-    s32 height;
-    struct GameState *savedState, *currentState;
-    s32 y, screenX, screenY, coordinate;
-    struct ContactPosition *world;
-    ShadowActor_UpdateTransition(actor);
-    savedState = gGameState;
-    position.x = (u16)savedState->positionX;
-    position.y = (u16)savedState->positionY;
-    position.z = (u16)savedState->positionZ;
-    ProjectPosition(&screen, (struct ContactPosition *)&position);
-    {
-        if (actor->animation.flags & 4)
-            screen.x = 0xe0;
-        else
-            screen.x = 0x10;
-    }
-    currentState = gGameState;
-    world = (struct ContactPosition *)&position;
-    y = currentState->positionY;
-    screenX = ProjectedX(&screen) + (*(struct ContactPosition *)gCameraOrigin).x - 0x78;
-    screenY = screen.y + (*(struct ContactPosition *)gCameraOrigin).y - 0x50;
-    coordinate = __divsi3((screenX + screenY) << 5, 3) + y;
-    world->x = ShiftTowardZero(coordinate, 1);
-    height = y;
-    world->y = height;
-    coordinate = __divsi3((screenY - screenX) << 5, 3) + height;
-    world->z = ShiftTowardZero(coordinate, 1);
-    actor->animation.position.x = position.x;
-    actor->animation.position.y = position.y;
-    actor->animation.position.z = position.z;
-}
-
 static inline void UnprojectPosition(struct ContactPosition *out, struct ContactPosition *in, s32 y)
 {
     s32 a, b, c;
@@ -216,6 +156,25 @@ static inline void UnprojectPosition(struct ContactPosition *out, struct Contact
     out->y = y;
     c = __divsi3((b - a) << 5, 3) + y;
     out->z = ShiftTowardZero(c, 1);
+}
+
+void SceneEffect_SetScreenEdgePosition(struct SceneEffectActor *actor)
+{
+    struct ContactPosition position;
+    struct ContactPosition screen;
+    ShadowActor_UpdateTransition(actor);
+    position.x = gGameState->positionX;
+    position.y = gGameState->positionY;
+    position.z = gGameState->positionZ;
+    ProjectPosition(&screen, &position);
+    if (actor->animation.flags & 4)
+        screen.x = 0xe0;
+    else
+        screen.x = 0x10;
+    UnprojectPosition(&position, &screen, gGameState->positionY);
+    actor->animation.position.x = position.x;
+    actor->animation.position.y = position.y;
+    actor->animation.position.z = position.z;
 }
 
 void SceneEffect_UpdateRingSpawn(struct SceneEffectActor *actor)
@@ -254,15 +213,12 @@ void SceneEffect_UpdateArrival(struct SceneEffectActor *actor)
     struct SceneEffectPackedPosition input;
     struct ContactPosition screen;
     struct ContactPosition world;
-    struct GameState *player;
-    s32 nextState;
-    if (actor->entered == 0) {
+    if (!actor->entered) {
         Anim_SetKeyframes(&actor->animation, actor->animationData, 5, 1, 0);
         actor->animation.flags |= 0x10;
-        player = gGameState;
-        input.x = player->positionX;
-        input.y = player->positionY;
-        input.z = player->positionZ;
+        input.x = gGameState->positionX;
+        input.y = gGameState->positionY;
+        input.z = gGameState->positionZ;
         ProjectPosition(&screen, (struct ContactPosition *)&input);
         if (actor->animation.flags & 4)
             screen.x = 264;
@@ -290,10 +246,7 @@ void SceneEffect_UpdateArrival(struct SceneEffectActor *actor)
         actor->animation.position.z = world.z;
         Anim_SetKeyframes(&actor->animation, actor->animationData, 0, 2, 0);
         ScaledShadow_Enable(actor->shadow);
-        nextState = 7;
-        actor->state = nextState;
-        actor->entered = 0;
-        actor->phase = 0;
+        ChangeState(actor, 7);
     }
 }
 
@@ -307,9 +260,8 @@ static inline u8 *SceneEffect_GetRecoilTimer(struct SceneEffectActor *actor)
 
 void SceneEffect_UpdateRecoil(struct SceneEffectActor *actor)
 {
-    s32 state = actor->entered;
     u16 nextState;
-    switch (state) {
+    switch (actor->entered) {
         case 0:
             Anim_SetKeyframes(&actor->animation, actor->animationData, 4, 2, 0);
             actor->entered++;
@@ -374,65 +326,62 @@ void SceneEffect_UpdateRecoil(struct SceneEffectActor *actor)
         }
     }
 
-    {
-        switch (actor->animation.frame) {
-            case 5:
-            case 6: {
+    switch (actor->animation.frame) {
+        case 5:
+        case 6: {
+            struct ContactCollider *collider = &actor->collider;
+            u32 mask = 4;
+            collider->flags = ~mask & collider->flags;
+            if (actor->animation.flags & mask)
+                collider->offset = gUnk_0824F65C;
+            else
+                collider->offset = gUnk_0824F63C;
+            break;
+        }
+        case 7: {
+            if (actor->animation.flags & 4) {
                 struct ContactCollider *collider = &actor->collider;
-                u32 mask = 4;
-                collider->flags = ~mask & collider->flags;
-                if (actor->animation.flags & mask)
-                    collider->offset = gUnk_0824F65C;
-                else
-                    collider->offset = gUnk_0824F63C;
-                break;
-            }
-            case 7: {
-                if (actor->animation.flags & 4) {
-                    struct ContactCollider *collider = &actor->collider;
-                    collider->offset = gUnk_0824F664;
-                } else {
-                    struct ContactCollider *collider = &actor->collider;
-                    collider->offset = gUnk_0824F644;
-                }
-                break;
-            }
-            case 15: {
-                if (actor->animation.flags & 4) {
-                    struct ContactCollider *collider = &actor->collider;
-                    collider->offset = gUnk_0824F66C;
-                } else {
-                    struct ContactCollider *collider = &actor->collider;
-                    collider->offset = gUnk_0824F64C;
-                }
-                break;
-            }
-            case 16: {
-                if (actor->animation.flags & 4) {
-                    struct ContactCollider *collider = &actor->collider;
-                    collider->offset = gUnk_0824F674;
-                } else {
-                    struct ContactCollider *collider = &actor->collider;
-                    collider->offset = gUnk_0824F654;
-                }
-                break;
-            }
-            default: {
+                collider->offset = gUnk_0824F664;
+            } else {
                 struct ContactCollider *collider = &actor->collider;
-                collider->flags |= 4;
-                break;
+                collider->offset = gUnk_0824F644;
             }
+            break;
+        }
+        case 15: {
+            if (actor->animation.flags & 4) {
+                struct ContactCollider *collider = &actor->collider;
+                collider->offset = gUnk_0824F66C;
+            } else {
+                struct ContactCollider *collider = &actor->collider;
+                collider->offset = gUnk_0824F64C;
+            }
+            break;
+        }
+        case 16: {
+            if (actor->animation.flags & 4) {
+                struct ContactCollider *collider = &actor->collider;
+                collider->offset = gUnk_0824F674;
+            } else {
+                struct ContactCollider *collider = &actor->collider;
+                collider->offset = gUnk_0824F654;
+            }
+            break;
+        }
+        default: {
+            struct ContactCollider *collider = &actor->collider;
+            collider->flags |= 4;
+            break;
         }
     }
 }
 
-extern const u8 gUnk_0824F67C[];
+extern void *const gUnk_0824F67C[];
 
 void SceneEffect_UpdateActor(void *arg)
 {
     struct SceneEffectActor *actor = arg;
-    const u32 *callbacks = (const u32 *)gUnk_0824F67C;
-    Callback_InvokeActor(actor, (void *)callbacks[actor->state]);
+    Callback_InvokeActor(actor, gUnk_0824F67C[actor->state]);
     Collider_Refresh(&actor->collider);
     Collider_SetPosition(&actor->collider, &actor->animation.position, 0);
 }
@@ -462,18 +411,14 @@ void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 void SceneEffect_InitActor(struct SceneEffectActor *actor, s32 mode, s32 flip)
 {
     void *resource = ScriptProc_Start(0xCB05, 0x658);
-    u8 *animationData = actor->animationData;
-    u8 *animation;
     struct ContactCollider *specialCollider;
     struct ContactCollider *normalCollider;
-    u16 stateValue;
-    s16 state;
     void (*update)(void *);
     void (*destroy)(void *);
-    ResourceHeader_Relocate(animationData, resource);
-    animation = &actor->animation;
-    AnimSprite_InitLinked(animation, animationData, 0, 0, 2, 0, 0x3c, &gUnk_0824F6A0);
-    Anim_SetKeyframes(animation, animationData, 5, 1, 0);
+    ResourceHeader_Relocate(actor->animationData, resource);
+    AnimSprite_InitLinked(&actor->animation, actor->animationData, 0, 0, 2, 0, 0x3c,
+                          &gUnk_0824F6A0);
+    Anim_SetKeyframes(&actor->animation, actor->animationData, 5, 1, 0);
     if (flip)
         actor->animation.flags |= 4;
     else
@@ -482,34 +427,20 @@ void SceneEffect_InitActor(struct SceneEffectActor *actor, s32 mode, s32 flip)
     ScaledShadow_Disable(actor->shadow);
     switch (mode) {
         case 0:
-            actor->state = mode;
-            actor->entered = mode;
-            actor->phase = mode;
+            ChangeState(actor, mode);
             normalCollider = &actor->collider;
             Collider_Init(normalCollider, 0, 0x2105, 0, 0x10, &gUnk_0824F6A0, &gUnk_0824F6A0);
             Collider_SetAttackProperties(normalCollider, actor->owner->actorPower,
                                          actor->owner->actorElement, 0x10, mode, mode);
-            {
-                const struct ContactPosition *src = &gUnk_0824F6A8;
-                u32 hi = ((const u32 *)src)[1];
-                ((u32 *)&normalCollider->bounds)[0] = ((const u32 *)src)[0];
-                ((u32 *)&normalCollider->bounds)[1] = hi;
-            }
+            normalCollider->bounds = gUnk_0824F6A8;
             break;
         case 1:
-            state = 3;
-            stateValue = state;
-            actor->state = stateValue;
-            actor->entered = 0;
-            actor->phase = 0;
+            ChangeState(actor, 3);
             Collider_Init(&actor->collider, 0, 0x2105, 0, 0x10, &gUnk_0824F6A0, &gUnk_0824F6A0);
             break;
         case 2:
         case 3:
-            stateValue = 6;
-            actor->state = stateValue;
-            actor->entered = 0;
-            actor->phase = 0;
+            ChangeState(actor, 6);
             specialCollider = &actor->collider;
             Collider_Init(specialCollider, 0, 0x2105, 0, 0x10, &gUnk_0824F6A0, &gUnk_0824F6A0);
             Collider_SetAttackProperties(specialCollider, actor->owner->specialPower,
@@ -538,7 +469,6 @@ struct SceneEffectActor *SceneEffect_AllocateActor(struct SceneEffectQueue *pool
                                                    s32 flag)
 {
     struct SceneEffectActor *actor = NULL;
-    struct SceneEffectActor *result;
     s32 i;
 
     for (i = 0; i < 1; i++) {
@@ -548,14 +478,11 @@ struct SceneEffectActor *SceneEffect_AllocateActor(struct SceneEffectQueue *pool
             break;
         }
     }
-    if (actor) {
-        actor->owner = pool;
-        SceneEffect_InitActor(actor, mode, flag);
-        result = actor;
-    } else {
-        result = NULL;
-    }
-    return result;
+    if (!actor)
+        return NULL;
+    actor->owner = pool;
+    SceneEffect_InitActor(actor, mode, flag);
+    return actor;
 }
 
 u32 SceneEffect_LoadRingAnimation(void)
@@ -583,10 +510,7 @@ void SceneEffectRing_Update(void *param)
     s16 *position = &ring->sprite.position.x;
     s32 x = position[0], z = position[2], a, c, y;
     u8 *mode;
-    void *destroy;
     struct ContactPosition *worldPosition;
-    struct ContactCollider *collider;
-    s16 *positionX, *positionZ;
     u32 zero;
     out[0] = RingProjectionScale(3 * (x - z));
     c = RingProjectionScale(3 * (x + z));
@@ -600,9 +524,8 @@ void SceneEffectRing_Update(void *param)
     out[2] = c;
     if ((u16)(screen[0] + 0x20) > 0x130) {
         ring->update = zero;
-        destroy = ring->destroy;
-        if (destroy != 0) {
-            Callback_InvokeActor(ring, destroy);
+        if (ring->destroy) {
+            Callback_InvokeActor(ring, ring->destroy);
             ring->destroy = zero;
         }
         return;
@@ -618,11 +541,9 @@ void SceneEffectRing_Update(void *param)
                 (*mode)++;
             }
         case 1:
-            positionX = &ring->sprite.position.x;
-            positionX[0] += 0x50;
-            positionZ = &ring->sprite.position.z;
-            positionZ[0] -= 0x50;
-            worldPosition = (struct ContactPosition *)positionX;
+            ring->sprite.position.x += 0x50;
+            ring->sprite.position.z -= 0x50;
+            worldPosition = &ring->sprite.position;
             break;
         case 0x10:
             if (ring->animationEnded != 0) {
@@ -630,16 +551,13 @@ void SceneEffectRing_Update(void *param)
                 (*mode)++;
             }
         case 0x11:
-            positionX = &ring->sprite.position.x;
-            positionX[0] -= 0x50;
-            positionZ = &ring->sprite.position.z;
-            positionZ[0] += 0x50;
-            worldPosition = (struct ContactPosition *)positionX;
+            ring->sprite.position.x -= 0x50;
+            ring->sprite.position.z += 0x50;
+            worldPosition = &ring->sprite.position;
             break;
     }
-    collider = &ring->collider;
-    Collider_Refresh(collider);
-    Collider_SetPosition(collider, worldPosition, 0);
+    Collider_Refresh(&ring->collider);
+    Collider_SetPosition(&ring->collider, worldPosition, 0);
 }
 
 void SceneEffect_DestroyRing(void *arg)

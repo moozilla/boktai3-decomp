@@ -1,6 +1,7 @@
 #include "monsters/sword/sword_task.h"
 #include "player/player.h"
 #include "engine/video/display_sequence_inline.h"
+#include "engine/video/display_sequence_step.h"
 
 void ScaledShadow_Initialize(void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 Terrain_GetHeightAt(void *);
@@ -19,7 +20,6 @@ union SwordVector {
     struct ContactPackedVector packed;
     struct ContactPosition position;
 };
-
 
 static inline s32 Sword_ReadArgument(void)
 {
@@ -113,100 +113,6 @@ static inline u32 Sword_StepSequence(struct ContactSwarmSprite *owner,
     }
     return ended;
 }
-static inline u16 Sword_SequenceIndex(struct DisplaySequenceState *const *state)
-{
-    return (*state)->index;
-}
-static inline void Sword_HoldElapsed(struct DisplaySequenceState *state, u16 duration)
-{
-    state->elapsed = duration;
-}
-static inline u32 Sword_StepMainSequence(struct ContactSwarmSprite *owner,
-                                         struct DisplaySequenceState *state)
-{
-    const u16 *command;
-    u32 ended;
-    u32 duration;
-    u16 heldDuration;
-    u16 elapsedSnapshot[1];
-    u32 elapsedValue;
-    {
-        u32 offset = Sword_SequenceIndex(&state) << 1;
-        const u16 *table;
-        table = state->commands;
-        command = (const u16 *)((u32)table + offset);
-    }
-    Sword_SetFrame(owner, Sword_ReadCommand(command) >> 6);
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = state->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*command & 0x30) >> 4) & bit))
-            owner->flags |= 4;
-        else
-            owner->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = state->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*command & 0x30) >> 4) & bit))
-            owner->flags |= 8;
-        else
-            owner->flags &= ~8;
-    }
-    /* Retain the stored counter and the duration of the current frame. */
-    elapsedSnapshot[0] = ++state->elapsed;
-    duration = state->duration;
-    elapsedValue = elapsedSnapshot[0];
-    heldDuration = duration;
-    if (elapsedValue >= duration) {
-        u32 flags;
-        state->elapsed = 0;
-        flags = state->flags;
-        if (flags & 4) {
-            if (state->index == 0) {
-                u32 holdMask = 8;
-                holdMask &= flags;
-                if (holdMask)
-                    Sword_HoldElapsed(state, heldDuration);
-                else
-                    Sword_SetFrameIndex(state, Sword_GetFrameCount(state) - 1);
-                ended = 1;
-            } else {
-                Sword_SetFrameIndex(state, state->index - 1);
-                ended = 0;
-            }
-        } else {
-            u8 frameCount;
-            if (++state->index >= (frameCount = Sword_GetFrameCount(state))) {
-                u32 holdMask = 8;
-                holdMask &= flags;
-                if ((u8)holdMask) {
-                    state->elapsed = duration;
-                    Sword_SetFrameIndex(state, frameCount - 1);
-                } else {
-                    Sword_SetFrameIndex(state, 0);
-                }
-                ended = 1;
-            } else {
-                ended = 0;
-            }
-        }
-        command = state->commands + state->index;
-        state->frameWeight = DisplaySequence_MaskCommand(Sword_ReadCommand(command), 15);
-        state->duration = (state->frameWeight * (s32)state->speed) >> 6;
-        if (state->duration == 0)
-            state->duration = 1;
-    } else {
-        ended = 0;
-    }
-    return ended;
-}
 
 static inline void Sword_SetByteFlags(u8 *field, u8 bits)
 {
@@ -214,10 +120,6 @@ static inline void Sword_SetByteFlags(u8 *field, u8 bits)
     *field = bits;
 }
 
-static inline void *Sword_ReadSpriteResource(void *const *field)
-{
-    return *field;
-}
 static inline void Sword_InitSegmentCollider(struct ContactCollider *collider, u32 flags,
                                              const union SwordVector *halfSize,
                                              const union SwordVector *offset,
@@ -231,163 +133,155 @@ static inline void Sword_ReadArgumentField(s16 *array, s32 index)
     *field = Sword_ReadArgument();
 }
 /* Initialize the main actor and its four child sprites from the script. */
-void Sword_InitTask(struct SwordTask *p)
+void Sword_InitTask(struct SwordTask *sword)
 {
-    struct DisplaySequenceState *anim;
-    struct ContactSwarmSprite *spriteMain;
-    struct ContactSwarmGraphics *animMain;
-    union SwordVector hit;
-    union SwordVector box;
+    struct DisplaySequenceSprite *mainSprite;
+    struct ContactSwarmGraphics *graphics;
+    union SwordVector halfSize;
+    union SwordVector offset;
     s32 i;
-    s32 sb;
+    s32 argumentOffset;
 
-    p->target = gPlayers[0];
-    animMain = &p->graphics;
-    spriteMain = &p->sprite;
-    p->field64 = 0;
-    p->field66 = 0;
-    p->field68 = 0;
-    p->field6C = 0;
-    p->field6E = 1;
-    p->field70 = 0;
-    p->flags8D = 0;
-    p->health = 0;
-    p->field8E = 0;
-    p->field9E = 0;
-    p->field9F = 0;
-    p->field9A = 0;
-    p->field9C = 0;
-    p->field92 = 1;
-    p->field93 = 0;
-    Sword_SetByteFlags(&p->flags8D, 1);
-    p->update = ChildGroup_WaitForTrailingMembers;
-    p->colorUpdate = Ivy_InitColorTransition;
-    p->fieldCEC = 0;
-    p->duration = 0x14;
+    sword->target = gPlayers[0];
+    graphics = &sword->graphics;
+    mainSprite = &sword->sprite;
+    sword->field64 = 0;
+    sword->field66 = 0;
+    sword->field68 = 0;
+    sword->field6C = 0;
+    sword->field6E = 1;
+    sword->field70 = 0;
+    sword->flags8D = 0;
+    sword->health = 0;
+    sword->field8E = 0;
+    sword->field9E = 0;
+    sword->field9F = 0;
+    sword->field9A = 0;
+    sword->field9C = 0;
+    sword->field92 = 1;
+    sword->field93 = 0;
+    Sword_SetByteFlags(&sword->flags8D, 1);
+    sword->update = ChildGroup_WaitForTrailingMembers;
+    sword->colorUpdate = Ivy_InitColorTransition;
+    sword->fieldCEC = 0;
+    sword->duration = 0x14;
 
-    AnimData_Load(animMain, 0x5291);
-    Sprite_Init(spriteMain, animMain, 0);
-    {
-        void *script = ScriptProc_Start(0x922E, 0x3F72);
-        anim = &p->sequence;
-        Anim_SetSequence(anim, script, 0, p->variant, 0);
-    }
+    AnimData_Load(graphics, 0x5291);
+    Sprite_Init(mainSprite, graphics, 0);
+    Anim_SetSequence(&sword->sequence, ScriptProc_Start(0x922E, 0x3F72), 0, sword->variant, 0);
 
-    Sword_StepMainSequence(spriteMain, anim);
-    spriteMain->flags |= 2;
+    DisplaySequence_StepSprite(mainSprite, &sword->sequence);
+    mainSprite->flags |= 2;
 
-    AnimData_SelectPaletteBank(
-        Sword_ReadSpriteResource(&((struct DisplaySequenceSprite *)&p->sprite)->resource),
-        p->paletteBank);
+    AnimData_SelectPaletteBank((void *)sword->sprite.resource, sword->paletteBank);
 
     {
         for (i = 0; i < 16; i++) {
-            *(p->palette + i) = ((const u16 *)animMain->paletteData)[i];
+            *(sword->palette + i) = ((const u16 *)graphics->paletteData)[i];
         }
-        animMain->paletteData = p->palette;
+        graphics->paletteData = sword->palette;
     }
-    p->fieldD52 = 5;
-    p->fieldD53 = 0;
-    p->fieldD54 = 0;
+    sword->fieldD52 = 5;
+    sword->fieldD53 = 0;
+    sword->fieldD54 = 0;
 
-    ScaledShadow_Initialize(p->shadow, &p->sprite.position, 0x30, 0x30, 0x30, 0x30, 0, 0, 0, 0, 0);
+    ScaledShadow_Initialize(sword->shadow, &sword->sprite.position, 0x30, 0x30, 0x30, 0x30, 0, 0, 0,
+                            0, 0);
 
     if (Script_SeekToKeyword(0x41)) {
-        p->health = Sword_ReadArgument();
-        p->body80 = Sword_ReadArgument();
-        p->field82 = Sword_ReadArgument();
-        p->field84 = Sword_ReadArgument();
-        p->body8A = Sword_ReadArgument();
-        p->body88 = Sword_ReadArgument();
-        p->initialHealth = p->health;
+        sword->health = Sword_ReadArgument();
+        sword->body80 = Sword_ReadArgument();
+        sword->field82 = Sword_ReadArgument();
+        sword->field84 = Sword_ReadArgument();
+        sword->body8A = Sword_ReadArgument();
+        sword->body88 = Sword_ReadArgument();
+        sword->initialHealth = sword->health;
     }
     if (Script_SeekToKeyword(0x54)) {
-        for (sb = 0, i = 1; i >= 0; sb += sizeof(s16), i--) {
-            Sword_ReadArgumentField(p->attackD04, sb);
-            Sword_ReadArgumentField(p->attackD08, sb);
-            Sword_ReadArgumentField(p->attackD0C, sb);
-            Sword_ReadArgumentField(p->attackD10, sb);
+        for (argumentOffset = 0, i = 1; i >= 0; argumentOffset += sizeof(s16), i--) {
+            Sword_ReadArgumentField(sword->attackD04, argumentOffset);
+            Sword_ReadArgumentField(sword->attackD08, argumentOffset);
+            Sword_ReadArgumentField(sword->attackD0C, argumentOffset);
+            Sword_ReadArgumentField(sword->attackD10, argumentOffset);
         }
     }
     if (Script_SeekToKeyword(0x70)) {
-        spriteMain->position.x = Script_GetValue();
-        spriteMain->position.y = Script_GetValue();
-        spriteMain->position.z = Script_GetValue();
+        mainSprite->position.x = Script_GetValue();
+        mainSprite->position.y = Script_GetValue();
+        mainSprite->position.z = Script_GetValue();
     } else {
-        spriteMain->position.x = 0;
-        spriteMain->position.y = 0;
-        spriteMain->position.z = 0;
+        mainSprite->position.x = 0;
+        mainSprite->position.y = 0;
+        mainSprite->position.z = 0;
     }
-    p->parameter = Script_GetKeywordValue(0x4B, 2);
-    p->fieldD86 = Script_GetKeywordValue(0x56, -1);
-    spriteMain->position.y = Terrain_GetHeightAt(&spriteMain->position) + 0x15E;
+    sword->parameter = Script_GetKeywordValue(0x4B, 2);
+    sword->fieldD86 = Script_GetKeywordValue(0x56, -1);
+    mainSprite->position.y = Terrain_GetHeightAt(&mainSprite->position) + 0x15E;
 
-    hit.packed.x = 50;
-    hit.packed.y = 50;
-    hit.packed.z = 50;
-    box.packed.x = 0;
-    box.packed.y = 0;
-    box.packed.z = 0;
+    halfSize.packed.x = 50;
+    halfSize.packed.y = 50;
+    halfSize.packed.z = 50;
+    offset.packed.x = 0;
+    offset.packed.y = 0;
+    offset.packed.z = 0;
 
-    Collider_Init(&p->attack, 0, 0x2001, 0, 0x10, &hit, &box);
-    Collider_SetAttackProperties(&p->attack, p->attackD04[0], p->attackD08[0], 0, p->attackD0C[0],
-                                 p->attackD10[0]);
-    Collider_SetCallback(&p->attack, Ivy_OnDestroy, p);
-    Collider_Refresh(&p->attack);
-    p->attack.flags &= 0xFFFB;
+    Collider_Init(&sword->attack, 0, 0x2001, 0, 0x10, &halfSize, &offset);
+    Collider_SetAttackProperties(&sword->attack, sword->attackD04[0], sword->attackD08[0], 0,
+                                 sword->attackD0C[0], sword->attackD10[0]);
+    Collider_SetCallback(&sword->attack, Ivy_OnDestroy, sword);
+    Collider_Refresh(&sword->attack);
+    sword->attack.flags &= ~4;
 
-    hit.position.x = 0x40;
-    hit.position.y = 0x40;
-    hit.position.z = 0x40;
-    Collider_Init(&p->body, 0, 0x5009, 0, 0x10, &hit, &box);
-    Collider_SetBodyProperties(&p->body, p->body80, p->body8A, p->body88);
-    Collider_SetCallback(&p->body, ColorPulse_ApplyContact, p);
-    Collider_Refresh(&p->body);
-    p->onContact = Armor_UpdateOrbitingColliders;
+    halfSize.position.x = 0x40;
+    halfSize.position.y = 0x40;
+    halfSize.position.z = 0x40;
+    Collider_Init(&sword->body, 0, 0x5009, 0, 0x10, &halfSize, &offset);
+    Collider_SetBodyProperties(&sword->body, sword->body80, sword->body8A, sword->body88);
+    Collider_SetCallback(&sword->body, ColorPulse_ApplyContact, sword);
+    Collider_Refresh(&sword->body);
+    sword->onContact = Armor_UpdateOrbitingColliders;
 
     {
         u32 childContactFlags = 0x10;
         for (i = 0; i <= 3; i++) {
             struct ContactSwarmSprite *sprite;
-            u32 spriteOffset;
             struct ContactCollider *attack;
             struct ContactCollider *body;
-            struct DisplaySequenceState *anim2 = &p->sequence;
-            struct ContactSwarmGraphics *animSeg = &p->segmentGraphics[i];
-            AnimData_Load(animSeg, 0x5291);
-            spriteOffset = i * sizeof(struct ContactSwarmSprite);
-            Sprite_Init(&p->segments[i], animSeg, 0);
-            sprite = (struct ContactSwarmSprite *)(spriteOffset + (u32)p);
+            AnimData_Load(&sword->segmentGraphics[i], 0x5291);
+            Sprite_Init(&sword->segments[i], &sword->segmentGraphics[i], 0);
+            sprite =
+                (struct ContactSwarmSprite *)(i * sizeof(struct ContactSwarmSprite) + (u32)sword);
             sprite = (struct ContactSwarmSprite *)((u8 *)sprite + 0xA8);
-            Sword_StepSequence(sprite, anim2);
+            Sword_StepSequence(sprite, &sword->sequence);
 
-            p->segments[i].flags = 0x203;
-            p->segments[i].priority = 3;
-            p->segments[i].position.x = 0;
-            p->segments[i].position.y = 0;
-            p->segments[i].position.z = 0;
+            sword->segments[i].flags = 0x203;
+            sword->segments[i].priority = 3;
+            sword->segments[i].position.x = 0;
+            sword->segments[i].position.y = 0;
+            sword->segments[i].position.z = 0;
 
-            attack = &p->segmentAttacks[i];
-            Sword_InitSegmentCollider(attack, 0x2001, &hit, &box, &childContactFlags);
-            Collider_SetCallback(attack, 0, p);
+            attack = &sword->segmentAttacks[i];
+            Sword_InitSegmentCollider(attack, 0x2001, &halfSize, &offset, &childContactFlags);
+            Collider_SetCallback(attack, 0, sword);
             Collider_Refresh(attack);
-            Collider_SetAttackProperties(attack, p->attackD04[1], p->attackD08[1], 0,
-                                         p->attackD0C[1], p->attackD10[1]);
+            Collider_SetAttackProperties(attack, sword->attackD04[1], sword->attackD08[1], 0,
+                                         sword->attackD0C[1], sword->attackD10[1]);
 
-            p->segmentAttacks[i].flags |= 4;
-            body = &p->segmentBodies[i];
-            Sword_InitSegmentCollider(body, 0x4009, &hit, &box, &childContactFlags);
-            Collider_SetBodyProperties(body, p->body80, p->body8A, p->body88);
-            Collider_SetCallback(body, 0, p);
+            sword->segmentAttacks[i].flags |= 4;
+            body = &sword->segmentBodies[i];
+            Sword_InitSegmentCollider(body, 0x4009, &halfSize, &offset, &childContactFlags);
+            Collider_SetBodyProperties(body, sword->body80, sword->body8A, sword->body88);
+            Collider_SetCallback(body, 0, sword);
             Collider_Refresh(body);
-            p->segmentBodies[i].flags |= 4;
+            sword->segmentBodies[i].flags |= 4;
         }
     }
 
-    Ivy_InitPaletteBuffers(p);
-    Ivy_SetSegmentProperties(p, (u8 *)p + 0xB0C, 0x13C);
-    ChildGroup_ReadScriptParameters(p);
+    Ivy_InitPaletteBuffers(sword);
+    Ivy_SetSegmentProperties(sword, sword->unknownB0C, 0x13C);
+    ChildGroup_ReadScriptParameters(sword);
     Script_GetKeywordValue(0x4E, 0);
     if (Script_GetKeywordValue(0x4D, 0) & 0x200)
-        TargetRegistry_RegisterSceneActor(p->status.registry, &p->body, ChildGroup_ProcessEvent);
+        TargetRegistry_RegisterSceneActor(sword->status.registry, &sword->body,
+                                          ChildGroup_ProcessEvent);
 }

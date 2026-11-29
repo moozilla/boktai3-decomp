@@ -50,12 +50,6 @@ static inline void RecoveryRoute_BeginTurn(void *obj, u32 saved, const u16 *rand
     }
 }
 
-static inline void RecoveryRoute_SetGate(struct SceneActorChaseFlags16 *flags, u32 bits)
-{
-    u32 mask = bits;
-    mask |= flags->value;
-    flags->value = mask;
-}
 static inline s32 RecoveryRoute_ActorCell(struct ChaseActor *actor)
 {
     return actor->base.terrainCell;
@@ -104,22 +98,18 @@ u8 SceneActorRoute_TryRecoveryDetour(void *object)
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorChaseTracking *tracking = &actor->base.tracking;
     s32 result;
-    s16 *actorHeight;
-    struct SceneActorChaseTarget *subject;
     s32 direction;
-    long routeValue;
+    s32 routeValue;
     struct ContactPosition *point;
     struct ContactPosition center;
     const u16 *randomSamples;
-    if (SceneActorChase_TestField((u16 *)&actor->group.common.gate.flags, 2))
+    if (SceneActorChase_TestField((u16 *)&group->common.gate.flags, 2))
         return 0;
     if (!SceneActorChase_TestField((u16 *)&group->common.gate.flags, 1))
         return 0;
-    actorHeight = &actor->base.body.position.y;
-    subject = tracking->target;
-    if (*actorHeight != subject->position.y) {
+    if (actor->base.body.position.y != tracking->target->position.y) {
         SceneActorChase_ArriveWithDirectFallback(object);
-        RecoveryRoute_SetGate((void *)&group->common.gate.flags, 2);
+        SceneActorChase_GroupSetFlags(group, 2);
         return 1;
     }
     randomSamples = gRandomTable;

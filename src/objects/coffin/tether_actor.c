@@ -1,12 +1,10 @@
 #include "system/game_state/game_state_flags.h"
 #include "objects/coffin/tether_actor.h"
+#include "scene/motion/scene_actor_terrain.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "engine/math/monster_particle_random.h"
 #include "monsters/armor/armor_decision_ops.h"
-
-
-
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
@@ -26,92 +24,9 @@ static inline s32 scaleEmission(s32 value)
     return -((-value) >> 12);
 }
 
-static inline u32 cellByte(s32 cell)
-{
-    u8 *properties = TerrainModifiers_FindCellOverride(cell, 1);
-    if (properties)
-        properties += 4;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        properties = map->cells + offset;
-    }
-    return *properties;
-}
-
-static inline s32 cellIndex_08049840(s32 x, s32 z)
-{
-    s32 index;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        index = 0;
-    else
-        index = gTerrainMap->rows[z] + x;
-    return index;
-}
-
-static inline s32 terrainHeight(struct ContactPackedVector *position, s32 index)
-{
-    u8 *properties = TerrainModifiers_FindCellOverride(index, 1);
-    u32 surface, height;
-    if (properties)
-        properties += 4;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = index * 4 + 12;
-        properties = map->cells + offset;
-    }
-    surface = *properties >> 4;
-    height = (*properties & 15) << 8;
-    switch (surface) {
-        case 1:
-            height -= (u8)position->z;
-            break;
-        case 2:
-            height -= (u8)position->x;
-            break;
-    }
-    return height;
-}
-
-static inline s32 absolute_08049840(s32 value)
-{
-    if (value < 0)
-        value = -value;
-    return value;
-}
-
-
-static inline s32 cellIndex_0804AF80(s32 x, s32 z)
-{
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        return 0;
-    return gTerrainMap->rows[z] + x;
-}
-
 static inline u8 *cellProperties(s32 cell)
 {
     u8 *properties = TerrainModifiers_FindCellOverride(cell, 1);
-    if (properties)
-        properties += 4;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        properties = map->cells + offset;
-    }
-    return properties;
-}
-
-static inline u8 *propertiesAt_0804B1CC(struct ContactPosition *position)
-{
-    s32 x = position->x >> 8;
-    s32 z = position->z >> 8;
-    s32 cell;
-    u8 *properties;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    properties = TerrainModifiers_FindCellOverride(cell, 1);
     if (properties)
         properties += 4;
     else {
@@ -152,27 +67,6 @@ static inline s32 truncateShift(s32 value, u32 shift)
     return -(-value >> shift);
 }
 
-static inline s32 cosine(s32 angle, s32 radius)
-{
-    s32 sample = gUnk_086149C4[(angle + 64) & 255];
-    s32 product;
-    product = radius;
-    product *= sample;
-    {
-        s32 result = truncateShift(product, 12);
-        return result;
-    }
-}
-
-static inline s32 sine(s32 angle, s32 radius)
-{
-    s32 sample = gUnk_086149C4[angle & 255];
-    s32 product;
-    product = radius;
-    product *= sample;
-    return truncateShift(product, 12);
-}
-
 static inline s32 absolute_0804BB30(s32 value)
 {
     if (value < 0)
@@ -180,31 +74,11 @@ static inline s32 absolute_0804BB30(s32 value)
     return value;
 }
 
-
 static inline s32 scale(s32 value)
 {
     if (value >= 0)
         return value >> 12;
     return -(-value >> 12);
-}
-
-static inline u8 *propertiesAt_0804C748(s32 x, s32 z)
-{
-    s32 cell;
-    u8 *properties;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    properties = TerrainModifiers_FindCellOverride(cell, 1);
-    if (properties)
-        properties += 4;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        properties = map->cells + offset;
-    }
-    return properties;
 }
 
 static inline s32 absolute_0804D270(s32 value)
@@ -480,7 +354,7 @@ void TetherActor_UpdateFollowingState(struct TetherActor *actor);
 u32 TetherActor_TestStepPosition(struct ContactPosition *origin, struct ContactPosition *candidate,
                                  u32 mask);
 
-u32 TetherActor_TestStepDelta(struct ContactPackedVector *origin, struct ContactPackedVector *delta,
+u32 TetherActor_TestStepDelta(struct ContactPosition *origin, struct ContactPackedVector *delta,
                               u32 mask);
 
 u32 TetherActor_TestNearDelta(s32 a, s32 b);
@@ -563,10 +437,8 @@ void TetherActor_UpdateSegments(struct TetherActor *actor)
     s32 depthOffset;
     s32 i;
     if ((*gPlayers)->tetherMode != 6) {
-        s32 n;
-        for (n = 0, segment = actor->segments; n < 7; n++, segment++)
+        for (i = 0, segment = actor->segments; i < 7; i++, segment++)
             segment->flags |= 1;
-
         return;
     }
     angle = (((*gPlayers)->heading + 1) & 7) * 32;
@@ -588,35 +460,27 @@ void TetherActor_UpdateSegments(struct TetherActor *actor)
     end.z = actor->position.z + scaleOffsetR(100 * gUnk_086149C4[angle & 255]);
     depthOffset = ((*gPlayers)->heading == 4) ? (-20) : (-2);
     segment = actor->segments;
-    i = 0;
-    do {
-        s32 count = i + 1;
-        s32 remaining = 7 - i;
-        segment->position.x = ((end.x * count) + (start.x * remaining)) >> 3;
-        segment->position.y = ((end.y * count) + (start.y * remaining)) >> 3;
-        segment->position.z = ((end.z * count) + (start.z * remaining)) >> 3;
+    for (i = 0; i < 7; i++, segment++) {
+        segment->position.x = ((end.x * (i + 1)) + (start.x * (7 - i))) >> 3;
+        segment->position.y = ((end.y * (i + 1)) + (start.y * (7 - i))) >> 3;
+        segment->position.z = ((end.z * (i + 1)) + (start.z * (7 - i))) >> 3;
         segment->depthOffset = depthOffset;
         segment->flags &= ~1;
-        i = count;
-        ++segment;
-    } while (i <= 6);
+    }
 }
 
 void TetherActor_RemoveSegments(struct TetherActor *actor)
 {
     struct SpriteDrawable *segment = actor->segments;
-    s32 remaining = 6;
-    do {
+    s32 i;
+
+    for (i = 0; i < 7; i++, segment++)
         Effect_Remove(segment);
-        --remaining;
-        ++segment;
-    } while (remaining >= 0);
 }
 
 void TetherActor_CreateAuxiliarySprite(struct TetherActor *actor)
 {
-    u8 *active = &actor->auxiliaryActive;
-    if (!*active) {
+    if (!actor->auxiliaryActive) {
         struct ContactSwarmGraphics *graphics = &actor->auxiliaryGraphics;
         struct ContactSwarmSprite *sprite;
         AnimData_Load(graphics, 0x1C1B);
@@ -624,16 +488,15 @@ void TetherActor_CreateAuxiliarySprite(struct TetherActor *actor)
         Sprite_Init(sprite, graphics, 512);
         Sprite_SetOriginStub(sprite, -8, -8);
         sprite->frame = 6;
-        *active = 1;
+        actor->auxiliaryActive = 1;
     }
 }
 
 void TetherActor_RemoveAuxiliarySprite(struct TetherActor *actor)
 {
-    u8 *active = &actor->auxiliaryActive;
-    if (*active == 1) {
+    if (actor->auxiliaryActive == 1) {
         Sprite_Remove(&actor->auxiliarySprite);
-        *active = 0;
+        actor->auxiliaryActive = 0;
     }
 }
 
@@ -644,37 +507,24 @@ void TetherActor_UpdateShake(struct TetherActor *actor)
         s32 shake;
         if (phase == 96)
             Sound_PlaySong(0x2AA);
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        {
-            u32 sample = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-            shake = (sample & 1) * 11 - 5;
-        }
+        shake = (ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 1) * 11 - 5;
         actor->shakeX = shake;
         actor->shakeZ = -shake;
     }
     ++actor->shakeFrame;
 }
 
-void TetherActor_EmitDirectionalEffect(struct TetherActor *input)
+void TetherActor_EmitDirectionalEffect(struct TetherActor *actor)
 {
-    struct TetherActor *actor = input;
     u32 angle = ((actor->heading + 1) & 7) * 32;
-    const s16 *sourceTable = gUnk_086149C4;
-    const s16 *table;
-    s32 rawX;
-    s32 scaledX;
-    s32 scaledZ;
     struct ContactPackedVector position, velocity, size;
-    rawX = sourceTable[(angle + 64) & 255] * 100;
-    table = sourceTable;
-    scaledX = scaleEmission(rawX);
-    position.x = actor->position.x + scaledX;
+
+    position.x = actor->position.x + scaleEmission(gUnk_086149C4[(angle + 64) & 255] * 100);
     position.y = actor->position.y;
-    scaledZ = scaleEmission(table[angle & 255] * 100);
-    position.z = actor->position.z + scaledZ;
-    velocity.x = scaleEmission(table[(angle + 64) & 255] * 10);
+    position.z = actor->position.z + scaleEmission(gUnk_086149C4[angle & 255] * 100);
+    velocity.x = scaleEmission(gUnk_086149C4[(angle + 64) & 255] * 10);
     velocity.y = 0;
-    velocity.z = scaleEmission(table[angle & 255] * 10);
+    velocity.z = scaleEmission(gUnk_086149C4[angle & 255] * 10);
     size.x = 32;
     size.y = 0;
     size.z = 32;
@@ -684,14 +534,10 @@ void TetherActor_EmitDirectionalEffect(struct TetherActor *input)
 void TetherActor_EmitRandomEffect(struct TetherActor *actor)
 {
     u32 angle;
-    const u8 *sample;
-    u32 mask;
     struct ContactPackedVector velocity, position, size;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    sample = (const u8 *)RANDOM_TABLE_ADDR + gRandomIndex * 2;
-    mask = 255;
-    angle = *sample;
-    velocity.x = scaleEmission(gUnk_086149C4[(angle + 64) & mask] * 32);
+
+    angle = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 255;
+    velocity.x = scaleEmission(gUnk_086149C4[(angle + 64) & 255] * 32);
     velocity.y = 0;
     velocity.z = scaleEmission(gUnk_086149C4[angle] * 32);
     position.x = actor->position.x + (u16)velocity.x * 4;
@@ -708,9 +554,10 @@ void TetherActor_EmitRandomEffect(struct TetherActor *actor)
 void TetherActor_EmitRingEffects(struct TetherActor *actor)
 {
     struct ContactPackedVector velocity, position, size;
-    s32 index = 0;
-    do {
-        u32 angle = index * 32;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        u32 angle = i * 32;
         velocity.x = scaleEmission(gUnk_086149C4[(angle + 64) & 255] * 16);
         velocity.y = 0;
         angle &= 255;
@@ -722,27 +569,19 @@ void TetherActor_EmitRingEffects(struct TetherActor *actor)
         size.y = 0;
         size.z = 0;
         SceneParticleBurst_CreateWhilePaused(&position, &velocity, &size, 1, 3, 4);
-        ++index;
-    } while (index <= 7);
+    }
 }
 
 void TetherActor_EmitPointEffect(const struct ContactPackedVector *source, const void *config)
 {
     struct ContactPackedVector position = *source;
-    const u16 *table = gRandomTable;
-    {
-        s32 x;
-        u32 sample = ParticleRandom_ReadDirectSample(table);
-        x = (u16)position.x - 15;
-        position.x = x + (sample & 31);
-    }
-    {
-        s32 z;
-        u32 sample = ParticleRandom_ReadDirectSample(table);
-        z = (u16)position.z - 15;
-        position.z = z + (sample & 31);
-    }
-    position.y = position.y - 16 - (ParticleRandom_ReadDirectSample(table) & 63);
+    s32 sample;
+
+    sample = ParticleRandom_ReadDirectSample(gRandomTable);
+    position.x += (sample & 31) - 15;
+    sample = ParticleRandom_ReadDirectSample(gRandomTable);
+    position.z += (sample & 31) - 15;
+    position.y = position.y - 16 - (ParticleRandom_ReadDirectSample(gRandomTable) & 63);
     ImpactBurst_Create(1, &position, config);
 }
 
@@ -751,30 +590,28 @@ void TetherActor_UpdateGlow(struct TetherActor *actor)
     switch (actor->glowMode) {
         case 0:
             if (actor->glowFrame) {
-                s32 frame = actor->glowFrame;
-                actor->palette[1] = (frame * 31) >> 6;
+                actor->palette[1] = (actor->glowFrame * 31) >> 6;
                 --actor->glowFrame;
             } else
                 actor->palette[1] = 0;
             break;
         case 1: {
-            s32 frame;
-            if (actor->glowFrame <= 63)
-                frame = actor->glowFrame;
-            else {
-                s32 current = actor->glowFrame;
-                frame = 128;
-                frame -= current;
+            s32 level;
+            if (actor->glowFrame <= 63) {
+                level = actor->glowFrame;
+            } else {
+                s32 frame = actor->glowFrame;
+                level = 128;
+                level -= frame;
             }
-            actor->palette[1] = (frame * 31) >> 6;
+            actor->palette[1] = (level * 31) >> 6;
             ++actor->glowFrame;
             if (actor->glowFrame > 127)
                 actor->glowFrame = 0;
         } break;
         case 2:
             if (actor->glowFrame <= 63) {
-                s32 frame = actor->glowFrame;
-                actor->palette[1] = (frame * 31) >> 6;
+                actor->palette[1] = (actor->glowFrame * 31) >> 6;
                 ++actor->glowFrame;
             } else
                 actor->palette[1] = 31;
@@ -812,9 +649,8 @@ void TetherActor_BlendPalette(struct TetherActor *s)
     } while (++i <= 15);
 }
 
-void TetherActor_SelectPalette(struct TetherActor *input, u32 index)
+void TetherActor_SelectPalette(struct TetherActor *actor, u32 index)
 {
-    struct TetherActor *actor = input;
     struct DisplayAnimation *display = &actor->display.animation;
     if (display->kind == 2)
         DisplayAnimation_SelectPaletteBank(display, 408);
@@ -824,20 +660,15 @@ void TetherActor_SelectPalette(struct TetherActor *input, u32 index)
         struct DisplayAnimation *savedDisplay;
         u16 *buffer;
         u16 *destination;
-        s32 remaining;
+        s32 i;
         DisplayAnimation_SelectPaletteBank(display, index + 0x283);
         sourceField = &actor->display.colors.palette;
         savedDisplay = display;
         buffer = actor->palette;
         source = *sourceField;
         destination = buffer;
-        remaining = 15;
-        do {
-            *destination = *source;
-            ++source;
-            ++destination;
-            --remaining;
-        } while (remaining >= 0);
+        for (i = 0; i < 16; i++)
+            *destination++ = *source++;
         DisplayAnimation_SetTileSource(savedDisplay, (u32)buffer);
     }
 }
@@ -876,11 +707,7 @@ void TetherActor_UpdateMovingEffects(struct TetherActor *actor)
 {
     if (actor->soundCooldown)
         --actor->soundCooldown;
-    if (!actor->moving)
-        goto stopped;
-    if (actor->statusFlags)
-        goto stopped;
-    {
+    if (actor->moving && !actor->statusFlags) {
         if (actor->kind == 5) {
             if (!actor->effectFrame && !actor->soundCooldown) {
                 Sound_PlaySong(0x26A);
@@ -888,25 +715,8 @@ void TetherActor_UpdateMovingEffects(struct TetherActor *actor)
             }
         } else {
             if (!actor->effectFrame) {
-                struct ContactPosition *position = &actor->position;
-                s32 x = position->x >> 8;
-                s32 z = position->z >> 8;
-                s32 cell;
-                u8 *properties;
-                u32 surface;
-                if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-                    cell = 0;
-                else
-                    cell = gTerrainMap->rows[z] + x;
-                properties = TerrainModifiers_FindCellOverride(cell, 1);
-                if (properties)
-                    properties += 4;
-                else {
-                    struct EngineMap *map = gTerrainMap;
-                    u32 offset = cell * 4 + 12;
-                    properties = map->cells + offset;
-                }
-                surface = *properties >> 4;
+                s32 cell = SceneActorTerrain_GetCellIndex(&actor->position);
+                u32 surface = *SceneActorTerrain_GetCell(cell) >> 4;
                 if (surface - 1 <= 1)
                     Sound_PlaySong(0xD3);
                 else if (actor->kind == 9)
@@ -918,10 +728,9 @@ void TetherActor_UpdateMovingEffects(struct TetherActor *actor)
                 TetherActor_EmitDirectionalEffect(actor);
         }
         ++actor->effectFrame;
+    } else {
+        actor->effectFrame = 0;
     }
-    return;
-stopped:
-    actor->effectFrame = 0;
 }
 
 void TetherActor_UpdateEffects(struct TetherActor *actor)
@@ -1040,48 +849,19 @@ void TetherActor_SelectInteractionState(struct TetherActor *actor)
         TetherActor_SetState(gTetherActor, 4);
 }
 
-void TetherActor_BeginAuxiliaryState(struct TetherActor *input)
+void TetherActor_BeginAuxiliaryState(struct TetherActor *actor)
 {
-    struct TetherActor *actor = input;
     struct ContactPosition *position;
-    s32 x, z;
     s32 cell;
-    u8 *properties;
-    u32 surface, height;
     actor->auxiliaryOrigin = actor->position;
     actor->auxiliaryOrigin.y += 384;
     TetherActor_CreateAuxiliarySprite(actor);
     actor->auxiliarySprite.position = actor->position;
     position = &actor->auxiliarySprite.position;
-    x = position->x >> 8;
-    z = position->z >> 8;
     do {
-        if ((((x < 0) || (z < 0)) || (((u32)x) >= gTerrainWidth)) || (((u32)z) >= gTerrainHeight)) {
-            cell = 0;
-        } else {
-            u32 row = gTerrainMap->rows[z];
-            cell = row + x;
-        }
+        cell = SceneActorTerrain_GetCellIndex(position);
     } while (0);
-    properties = TerrainModifiers_FindCellOverride(cell, 1);
-    if (properties) {
-        properties += 4;
-    } else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        properties = map->cells + offset;
-    }
-    surface = *properties >> 4;
-    height = (*properties & 15) << 8;
-    switch (surface) {
-        case 1:
-            height -= (u8)position->z;
-            break;
-        case 2:
-            height -= (u8)position->x;
-            break;
-    }
-    actor->auxiliarySprite.position.y = height;
+    actor->auxiliarySprite.position.y = SceneActorTerrain_GetHeight(cell, position);
     if (actor->auxiliaryRegistered) {
         SceneActorContacts_RemoveNode(actor->auxiliaryRegistration);
         actor->auxiliaryRegistered = 0;
@@ -1092,30 +872,10 @@ void TetherActor_BeginAuxiliaryState(struct TetherActor *input)
 
 // fix.py best (sweep after the inlined-insn fix)
 
-static inline void slopePush(struct TetherActor *actor, s32 octant)
+static inline void TetherActor_PushDownSlope(struct TetherActor *actor, s32 angle)
 {
-    s32 angle = (octant + 1) << 5;
     s32 cosine = gUnk_086149C4[(angle + 64) & 255];
     s32 sine = gUnk_086149C4[angle & 255];
-    actor->movementDelta.x -= scaleOffset(gPlayerBackgroundState * cosine);
-    actor->movementDelta.z -= scaleOffset(gPlayerBackgroundState * sine);
-}
-
-static inline u32 NeighborHeight(s32 cell)
-{
-    u32 value = cellByte(cell);
-    u32 mask = 15;
-    mask &= value;
-    return mask;
-}
-inline static void slopePush_AdjustSlopeMovement(struct TetherActor *actor, s32 octant)
-{
-    s32 angle = octant;
-    const s16 *table = gUnk_086149C4;
-    s32 cosine;
-    s32 sine;
-    cosine = table[(angle + 64) & 255];
-    sine = table[angle & 255];
     actor->movementDelta.x -= scaleOffset(gPlayerBackgroundState * cosine);
     actor->movementDelta.z -= scaleOffset(gPlayerBackgroundState * sine);
 }
@@ -1124,87 +884,70 @@ void TetherActor_AdjustSlopeMovement(struct TetherActor *actor)
 {
     s32 neighbor;
     s32 octant;
-    if (((actor->kind != 9) || (actor->state == 11)) ||
-        (gPlayerBackgroundState < gPlayerDirectionLatch))
+    if (actor->kind != 9 || actor->state == 11 || gPlayerBackgroundState < gPlayerDirectionLatch)
         return;
     if (!actor->movementProbe) {
-        void *probe = &actor->movementProbeStorage;
-        CellObject_Init(probe, &actor->position);
-        actor->movementProbe = probe;
+        CellObject_Init(&actor->movementProbeStorage, &actor->position);
+        actor->movementProbe = &actor->movementProbeStorage;
     }
     octant = ((gPlayerBackgroundMode + 112) & 255) >> 5;
     neighbor = 0;
     if (octant & 1) {
         if (octant == 1)
-            neighbor = ((s16 *)gTerrainMap->cells)[2];
+            neighbor = SceneActorTerrain_Width();
         else if (octant == 3)
             neighbor = -1;
         else if (octant == 5)
-            neighbor = -((s16 *)gTerrainMap->cells)[2];
+            neighbor = -SceneActorTerrain_Width();
         else if (octant == 7)
             neighbor = 1;
-        {
-            u32 h;
-            u32 value = cellByte(actor->movementProbeStorage.cell);
-            h = 15;
-            h &= value;
-            if (h < NeighborHeight(actor->movementProbeStorage.cell + neighbor))
-                return;
-        }
+        if ((*SceneActorTerrain_GetCell(actor->movementProbeStorage.cell) & 15) <
+            (*SceneActorTerrain_GetCell(actor->movementProbeStorage.cell + neighbor) & 15))
+            return;
         octant = (octant + 1) << 5;
-        slopePush_AdjustSlopeMovement(actor, octant);
+        TetherActor_PushDownSlope(actor, octant);
     } else {
         s32 x;
         s32 z;
         if (octant == 0)
-            neighbor = ((s16 *)gTerrainMap->cells)[2] + 1;
+            neighbor = SceneActorTerrain_Width() + 1;
         else if (octant == 2)
-            neighbor = ((s16 *)gTerrainMap->cells)[2] - 1;
+            neighbor = SceneActorTerrain_Width() - 1;
         else if (octant == 4)
-            neighbor = ~((s16 *)gTerrainMap->cells)[2];
+            neighbor = ~SceneActorTerrain_Width();
         else if (octant == 6)
-            neighbor = (-((s16 *)gTerrainMap->cells)[2]) + 1;
-        {
-            u32 h;
-            u32 value = cellByte(actor->movementProbeStorage.cell);
-            h = 15;
-            h &= value;
-            if (h < NeighborHeight(actor->movementProbeStorage.cell + neighbor))
-                return;
-        }
+            neighbor = -SceneActorTerrain_Width() + 1;
+        if ((*SceneActorTerrain_GetCell(actor->movementProbeStorage.cell) & 15) <
+            (*SceneActorTerrain_GetCell(actor->movementProbeStorage.cell + neighbor) & 15))
+            return;
         x = (u8)actor->position.x;
         z = (u8)actor->position.z;
         if (octant == 0) {
             if (x > z)
                 neighbor = 1;
             else
-                neighbor = ((s16 *)gTerrainMap->cells)[2];
+                neighbor = SceneActorTerrain_Width();
         } else if (octant == 2) {
-            if ((x + z) > 256)
-                neighbor = ((s16 *)gTerrainMap->cells)[2];
+            if (x + z > 256)
+                neighbor = SceneActorTerrain_Width();
             else
                 neighbor = -1;
         } else if (octant == 4) {
             if (x > z)
-                neighbor = -((s16 *)gTerrainMap->cells)[2];
+                neighbor = -SceneActorTerrain_Width();
             else
                 neighbor = -1;
         } else if (octant == 6) {
-            if ((x + z) > 256)
+            if (x + z > 256)
                 neighbor = 1;
             else
-                neighbor = -((s16 *)gTerrainMap->cells)[2];
+                neighbor = -SceneActorTerrain_Width();
         }
-        {
-            u32 h;
-            u32 value = cellByte(actor->movementProbeStorage.cell);
-            h = 15;
-            h &= value;
-            if (h < NeighborHeight(actor->movementProbeStorage.cell + neighbor))
-                return;
-        }
+        if ((*SceneActorTerrain_GetCell(actor->movementProbeStorage.cell) & 15) <
+            (*SceneActorTerrain_GetCell(actor->movementProbeStorage.cell + neighbor) & 15))
+            return;
         octant = (octant + 1) << 5;
-        slopePush_AdjustSlopeMovement(actor, octant);
+        TetherActor_PushDownSlope(actor, octant);
     }
 }
 
@@ -1226,103 +969,52 @@ void TetherActor_ClearExternalStatus(void)
 
 s32 TetherActor_TestMatchingStatus(u32 a, u32 b, u32 c, u32 d)
 {
-    s32 r;
     if (b & 4) {
-        if (d & 4) {
-            if (a == c)
-                goto yes;
-        }
-    no:
-        r = 0;
-        goto done;
+        if (!(d & 4))
+            return FALSE;
+        if (a != c)
+            return FALSE;
     } else {
         if (d & 4)
-            goto no;
+            return FALSE;
     }
-yes:
-    r = 1;
-done:
-    return r;
+    return TRUE;
 }
-
-#define NEAR_CELL(out, px, pz)                                                                     \
-    do {                                                                                           \
-        s32 cx_ = (px) >> 8;                                                                       \
-        s32 cz_ = (pz) >> 8;                                                                       \
-        if (cx_ < 0 || cz_ < 0 || (u32)cx_ >= gTerrainWidth || (u32)cz_ >= gTerrainHeight)         \
-            out = 0;                                                                               \
-        else                                                                                       \
-            out = gTerrainMap->rows[cz_] + cx_;                                                    \
-    } while (0)
-
-#define NEAR_HEIGHT(out, pos, index)                                                               \
-    do {                                                                                           \
-        u8 *properties_ = TerrainModifiers_FindCellOverride(index, 1);                             \
-        u32 surface_;                                                                              \
-        if (properties_)                                                                           \
-            properties_ += 4;                                                                      \
-        else {                                                                                     \
-            struct EngineMap *map_ = gTerrainMap;                                                  \
-            u32 offset_ = index * 4 + 12;                                                          \
-            properties_ = map_->cells + offset_;                                                   \
-        }                                                                                          \
-        surface_ = *properties_ >> 4;                                                              \
-        out = (*properties_ & 15) << 8;                                                            \
-        switch (surface_) {                                                                        \
-            case 1:                                                                                \
-                out -= (u8)(pos)->z;                                                               \
-                break;                                                                             \
-            case 2:                                                                                \
-                out -= (u8)(pos)->x;                                                               \
-                break;                                                                             \
-        }                                                                                          \
-    } while (0)
 
 u32 TetherActor_TestNearbyInteraction(struct ContactPosition *position, u32 tag, u32 flags)
 {
     s32 dx;
     s32 dz;
-    s32 own;
-    s32 other = 0;
-    struct EngineMap *map;
-    s32 height;
+    s32 cell;
+    s32 actorCell;
     s32 diff;
-    u32 state;
     struct ContactPosition corner;
+    struct ContactPosition *cornerPosition;
     if (!gTetherActor)
-        goto no;
+        return 0;
     dx = position->x - gTetherActor->position.x;
     dz = position->z - gTetherActor->position.z;
     if (dx * dx + dz * dz > 48400)
-        goto no;
-    state = gTetherActor->state;
-    if ((u8)(state - 16) <= 1)
+        return 0;
+    if (gTetherActor->state == 16 || gTetherActor->state == 17)
         goto yes;
-    if ((u8)state != 0 && (u8)state != 3 && (u8)state != 4)
-        goto no;
+    if (gTetherActor->state != 0 && gTetherActor->state != 3 && gTetherActor->state != 4)
+        return 0;
     if (!TetherActor_TestMatchingStatus(tag, flags, gTetherActor->statusTag,
                                         gTetherActor->statusFlags))
-        goto no;
-    NEAR_CELL(own, position->x, position->z);
-    {
-        struct ContactPosition *p = &gTetherActor->position;
-        s32 cx = p->x >> 8;
-        s32 cz = p->z >> 8;
-        if (cx < 0 || cz < 0 || (u32)cx >= gTerrainWidth || (u32)cz >= gTerrainHeight)
-            other = 0;
-        else
-            other = gTerrainMap->rows[cz] + cx;
-    }
-    if (own == other)
+        return 0;
+    cell = SceneActorTerrain_GetCellIndex(position);
+    actorCell = SceneActorTerrain_GetCellIndex(&gTetherActor->position);
+    if (cell == actorCell)
         goto yes;
-    if (own == other + 1 || own == other - 1 ||
-        own == other + ((s16 *)(map = gTerrainMap)->cells)[2] ||
-        own == other - ((s16 *)map->cells)[2]) {
+    if (cell == actorCell + 1 || cell == actorCell - 1 ||
+        cell == actorCell + SceneActorTerrain_Width() ||
+        cell == actorCell - SceneActorTerrain_Width()) {
         diff = position->y - gTetherActor->position.y;
         if (diff < 0)
             diff = -diff;
         if (diff > 255)
-            goto no;
+            return 0;
     yes:
         return 1;
     }
@@ -1330,37 +1022,25 @@ u32 TetherActor_TestNearbyInteraction(struct ContactPosition *position, u32 tag,
     if (diff < 0)
         diff = -diff;
     if (diff > 255)
-        goto no;
+        return 0;
     corner.x = position->x - dx;
     corner.z = position->z;
-    {
-        struct ContactPosition *cp = &corner;
-        s32 cx = cp->x >> 8;
-        s32 cz = cp->z >> 8;
-        if (cx < 0 || cz < 0 || (u32)cx >= gTerrainWidth || (u32)cz >= gTerrainHeight)
-            own = 0;
-        else
-            own = map->rows[cz] + cx;
-        NEAR_HEIGHT(height, cp, own);
-    }
-    diff = position->y - height;
+    cornerPosition = &corner;
+    diff = position->y - SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(cornerPosition),
+                                                     cornerPosition);
     if (diff < 0)
         diff = -diff;
     if (diff <= 127)
         goto yes;
     corner.x = position->x;
     corner.z = position->z - dz;
-    {
-        struct ContactPosition *cp = &corner;
-        NEAR_CELL(own, cp->x, cp->z);
-        NEAR_HEIGHT(height, cp, own);
-    }
-    diff = position->y - height;
+    cornerPosition = &corner;
+    diff = position->y - SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(cornerPosition),
+                                                     cornerPosition);
     if (diff < 0)
         diff = -diff;
     if (diff <= 127)
         goto yes;
-no:
     return 0;
 }
 
@@ -1384,17 +1064,14 @@ struct ContactPosition *TetherActor_GetPosition(void)
 u32 TetherActor_CopySampledPosition(struct ContactPosition *a)
 {
     struct TetherActor *p = gTetherActor;
-    u32 r;
-    if (p) {
-        *a = p->sampledPosition;
-        r = 1;
-    } else {
-        ((u16 *)a)[0] = 0;
-        ((u16 *)a)[1] = 0;
-        ((u16 *)a)[2] = 0;
-        r = 0;
+    if (!p) {
+        a->x = 0;
+        a->y = 0;
+        a->z = 0;
+        return 0;
     }
-    return r;
+    *a = p->sampledPosition;
+    return 1;
 }
 
 u32 TetherActor_IsState(u32 a)
@@ -1460,7 +1137,7 @@ u32 TetherActor_CanStartInteraction(void)
         return 0;
     if (actor->interactionCooldown)
         return 0;
-    if (actor->state <= 1 || ((u8)(actor->state - 3) <= 1 && actor->chargeReady))
+    if (actor->state <= 1 || ((actor->state == 3 || actor->state == 4) && actor->chargeReady))
         return 1;
     return 0;
 }
@@ -1468,39 +1145,27 @@ u32 TetherActor_CanStartInteraction(void)
 void TetherActor_StartInteractionEffect(void)
 {
     struct TetherActor *actor = gTetherActor;
-    register u32 zero;
     if (!actor)
         return;
     if (actor->state == 1) {
         TetherActor_UpdatePendingEffect(actor);
-        {
-            u16 *lock = &actor->interactionLock;
-            zero = 0;
-            *lock = 1;
-        }
+        actor->interactionLock = 1;
         actor->interactionCooldown = 300;
-        actor->effectValue = zero;
+        actor->effectValue = 0;
         actor->pendingEffectHandle =
             ActorAttachment_UpdateFromDescriptor(actor->pendingEffectHandle, &actor->bodyConfig, 1,
-                                                 zero, &actor->effectValue, 200, 250, 330);
-
+                                                 0, &actor->effectValue, 200, 250, 330);
     } else {
         if (actor->state != 0 && actor->state != 2 &&
-            ((u8)(actor->state - 3) > 1 || !actor->chargeReady))
+            ((actor->state != 3 && actor->state != 4) || !actor->chargeReady))
             return;
         TetherActor_UpdatePendingEffect(actor);
         TetherActor_SelectInteractionState(actor);
-        {
-            u16 *cooldown = &actor->interactionCooldown;
-            u32 delay;
-            zero = 0;
-            delay = 600;
-            *cooldown = delay;
-            actor->effectValue = zero;
-            actor->pendingEffectHandle =
-                ActorAttachment_UpdateFromDescriptor(actor->pendingEffectHandle, &actor->bodyConfig,
-                                                     1, zero, &actor->effectValue, 200, 250, 330);
-        }
+        actor->interactionCooldown = 600;
+        actor->effectValue = 0;
+        actor->pendingEffectHandle =
+            ActorAttachment_UpdateFromDescriptor(actor->pendingEffectHandle, &actor->bodyConfig, 1,
+                                                 0, &actor->effectValue, 200, 250, 330);
     }
 }
 
@@ -1517,12 +1182,9 @@ u32 TetherActor_IsStateOne(void)
 s32 TetherActor_GetParameter(void)
 {
     struct TetherActor *p = gTetherActor;
-    s32 r;
-    if (p)
-        r = p->parameter;
-    else
-        r = -1;
-    return r;
+    if (!p)
+        return -1;
+    return p->parameter;
 }
 
 void TetherActor_SetParameter(u32 a)
@@ -1536,15 +1198,13 @@ void TetherActor_BeginDetachedState(u32 a)
 {
     struct TetherActor *p = gTetherActor;
     if (p) {
-        u8 *q;
         if (a)
             TetherActor_SetState(p, 7);
         else
             TetherActor_SetState(p, 6);
-        q = &p->auxiliaryRegistered;
-        if (*q) {
-            SceneActorContacts_RemoveNode(&p->auxiliaryRegistration);
-            *q = 0;
+        if (p->auxiliaryRegistered) {
+            SceneActorContacts_RemoveNode(p->auxiliaryRegistration);
+            p->auxiliaryRegistered = 0;
         }
         p->displayOffsetY = 0;
         TetherActor_UpdatePendingEffect(p);
@@ -1555,11 +1215,9 @@ void TetherActor_BeginDisplayPositionState(void)
 {
     struct TetherActor *g = gTetherActor;
     if (g != 0) {
-        struct ContactPosition *d;
         TetherActor_SetState(g, 8);
         TetherActor_CreateAuxiliarySprite(g);
-        d = (struct ContactPosition *)(&g->auxiliarySprite.position);
-        *d = *(struct ContactPosition *)g->display.animation.position;
+        g->auxiliarySprite.position = *(struct ContactPosition *)g->display.animation.position;
         g->displayOffsetY = 0x5dc;
         TetherActor_UpdatePendingEffect(g);
     }
@@ -1568,12 +1226,9 @@ void TetherActor_BeginDisplayPositionState(void)
 u32 TetherActor_GetStatusFlags(void)
 {
     struct TetherActor *p = gTetherActor;
-    u32 r;
-    if (p)
-        r = p->statusFlags;
-    else
-        r = 0;
-    return r;
+    if (!p)
+        return 0;
+    return p->statusFlags;
 }
 
 u32 TetherActor_TestStatusFlags(u32 m)
@@ -1597,36 +1252,27 @@ u16 TetherActor_GetStatusTag(void)
 
 void TetherActor_AddStatusFlags(u32 a, u32 b)
 {
-    struct TetherActor *p = gTetherActor;
-    if (p) {
-        p->statusFlags |= a;
+    if (gTetherActor) {
+        gTetherActor->statusFlags |= a;
         gTetherActor->statusTag = b;
     }
 }
 
 void TetherActor_RemoveStatusFlags(u32 m)
 {
-    struct TetherActor *g = gTetherActor;
-    if (g != 0) {
-        u8 *q = &g->statusFlags;
-        u32 z;
-        u8 v = *q & ~m;
-        z = 0;
-        *q = v;
-        gTetherActor->statusTag = z;
+    if (gTetherActor) {
+        gTetherActor->statusFlags &= ~m;
+        gTetherActor->statusTag = 0;
     }
 }
 
 u32 TetherActor_CopyPosition(struct ContactPosition *a)
 {
     struct TetherActor *p = gTetherActor;
-    u32 r;
-    if (p) {
-        *a = p->position;
-        r = 1;
-    } else
-        r = 0;
-    return r;
+    if (!p)
+        return 0;
+    *a = p->position;
+    return 1;
 }
 
 void TetherActor_SetPosition(struct ContactPosition *a)
@@ -1687,23 +1333,17 @@ u32 TetherActor_RequestKindNineAction(u32 a, u32 b)
 u8 TetherActor_GetRequestStatus(void)
 {
     struct TetherActor *p = gTetherActor;
-    u8 r;
-    if (p)
-        r = p->requestStatus;
-    else
-        r = 0;
-    return r;
+    if (!p)
+        return 0;
+    return p->requestStatus;
 }
 
 u8 TetherActor_GetRequestMode(void)
 {
     struct TetherActor *p = gTetherActor;
-    u8 r;
-    if (p)
-        r = p->requestMode;
-    else
-        r = 0;
-    return r;
+    if (!p)
+        return 0;
+    return p->requestMode;
 }
 
 /* Keep the existing pinned offset calculations: direct member addresses change allocation. */
@@ -1721,33 +1361,15 @@ void TetherActor_BeginDirectedState(struct ContactPosition *position)
         savedActor->directedStep = 16;
         {
             struct Player *player = gPlayers[0];
-            {
-                s32 playerX = player->position.x;
-                struct ContactPosition *targetPosition = &savedActor->directedTarget;
-                s16 actorX = targetPosition->x;
-                ARMOR_CAPTURE_COMPONENT_DELTA(dx, playerX, actorX);
-            }
+            ARMOR_CAPTURE_COMPONENT_DELTA(dx, player->position.x, savedActor->directedTarget.x);
             dz = player->position.z - savedActor->directedTarget.z;
         }
         if (dx || dz) {
             s32 angle = ((Math_Atan2(dx, dz) + 16) & 255) >> 5;
             gTetherActor->directedHeading = (angle + 7) & 7;
         } else {
-            u32 index = (gRandomIndex + 1) & 1023;
-            gRandomIndex = index;
-            {
-                u32 byteOffset = index << 1;
-                const u16 *table;
-                register u32 sample;
-                u16 *heading;
-                table = (const u16 *)RANDOM_TABLE_ADDR;
-                sample = *(const u16 *)(byteOffset + (u32)table);
-                sample &= 7;
-                {
-                    heading = &savedActor->directedHeading;
-                }
-                *heading = sample;
-            }
+            savedActor->directedHeading =
+                ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 7;
         }
         gTetherActor->directedTimer = 29;
     }
@@ -1775,40 +1397,12 @@ void TetherActor_SetTransformFromScript(void)
     if (actor) {
         if (Script_SeekToKeyword('p')) {
             struct ContactPosition *position;
-            s32 x, z, cell;
-            u8 *properties;
-            u32 surface, height;
             actor->savedPosition.x = Script_GetValue();
             actor->savedPosition.y = Script_GetValue();
             actor->savedPosition.z = Script_GetValue();
             position = &actor->savedPosition;
-            x = position->x >> 8;
-            z = position->z >> 8;
-            if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-                cell = 0;
-            else {
-                u32 row = gTerrainMap->rows[z];
-                cell = row + x;
-            }
-            properties = TerrainModifiers_FindCellOverride(cell, 1);
-            if (properties)
-                properties += 4;
-            else {
-                struct EngineMap *map = gTerrainMap;
-                u32 offset = cell * 4 + 12;
-                properties = map->cells + offset;
-            }
-            surface = *properties >> 4;
-            height = (*properties & 15) << 8;
-            switch (surface) {
-                case 1:
-                    height -= (u8)position->z;
-                    break;
-                case 2:
-                    height -= (u8)position->x;
-                    break;
-            }
-            actor->savedPosition.y = height;
+            actor->savedPosition.y =
+                SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position);
 
             actor->position = actor->savedPosition;
             *(struct ContactPosition *)actor->display.animation.position = actor->savedPosition;
@@ -1890,29 +1484,29 @@ extern const u8 gUnk_08605A04[];
 
 void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
 {
-    s32 value = Script_SeekToKeyword('r');
-    if (value) {
+    s32 value;
+    if (Script_SeekToKeyword('r')) {
         actor->interactionTarget.x = Script_GetValue();
         actor->interactionTarget.y = Script_GetValue();
         actor->interactionTarget.z = Script_GetValue();
     } else {
-        actor->interactionTarget.x = value;
-        actor->interactionTarget.y = value;
-        actor->interactionTarget.z = value;
+        actor->interactionTarget.x = 0;
+        actor->interactionTarget.y = 0;
+        actor->interactionTarget.z = 0;
     }
     value = Script_SeekToKeyword('O');
     if (value)
         actor->interactionScriptId = Script_GetValue();
     else
-        actor->interactionScriptId = value;
+        actor->interactionScriptId = 0;
     actor->currentValue = actor->maximumValue = gUnk_08605A04[actor->kind] * 120;
     if (actor->kind == 2 || actor->kind == 9) {
         actor->interactionEnabled = 0;
-        if ((u8)(actor->state - 3) <= 1)
+        if (actor->state == 3 || actor->state == 4)
             actor->state = 0;
     } else {
         actor->interactionEnabled = 1;
-        if ((u8)(actor->state - 3) <= 1)
+        if (actor->state == 3 || actor->state == 4)
             TetherActor_SelectInteractionState(actor);
     }
     actor->secondaryValue = actor->secondaryMaximum = gUnk_08605A04[actor->kind] * 60;
@@ -1924,24 +1518,19 @@ void TetherActor_InitDisplayFromScript(struct TetherActor *actor)
 {
     struct DisplayPosition position;
     struct DisplayAnimation *display;
-    struct DisplayPosition *initialPosition;
     u32 value;
     actor->paletteIndex = 10;
-    initialPosition = &position;
-    ZeroFill8(initialPosition);
+    ZeroFill8(&position);
     if (actor->kind == 9) {
         display = &actor->display.animation;
-        DisplayAnimation_InitializeKeyframes(display, 0x35E3, 0, initialPosition);
+        DisplayAnimation_InitializeKeyframes(display, 0x35E3, 0, &position);
         DisplayAnimation_SetPriority(display, 2);
         value = Script_SeekToKeyword('d');
     } else {
         const u16 *palette;
-        u16 *buffer;
-        const u16 *source;
-        u16 *destination;
         s32 i;
         display = &actor->display.animation;
-        DisplayAnimation_InitializeSequence(display, 0x2499, 0x3D95, 0, initialPosition);
+        DisplayAnimation_InitializeSequence(display, 0x2499, 0x3D95, 0, &position);
         TetherActor_SetEntry(actor, 0);
         actor->appliedPalette = actor->paletteIndex;
         DisplayAnimation_SelectPaletteBank(display, actor->appliedPalette + 0x283);
@@ -1949,21 +1538,16 @@ void TetherActor_InitDisplayFromScript(struct TetherActor *actor)
             palette = actor->display.colors.keyframePalette;
         else
             palette = actor->display.colors.palette;
-        buffer = actor->palette;
-        source = palette;
-        destination = buffer;
-        i = 15;
-        do {
-            *destination++ = *source++;
-        } while (--i >= 0);
-        DisplayAnimation_SetTileSource(display, (u32)buffer);
+        for (i = 0; i < 16; i++)
+            actor->palette[i] = palette[i];
+        DisplayAnimation_SetTileSource(display, (u32)actor->palette);
         DisplayAnimation_SetPriority(display, 2);
         value = Script_SeekToKeyword('d');
     }
     if (value)
         actor->heading = Script_GetValue();
     else
-        actor->heading = value;
+        actor->heading = 0;
     actor->shakeX = 0;
     actor->displayOffsetY = 0;
     actor->shakeZ = 0;
@@ -1973,10 +1557,6 @@ void TetherActor_InitBodyFromScript(struct TetherActor *actor)
 {
     s32 found = Script_SeekToKeyword('p');
     struct ContactPosition *position;
-    s32 x, z, cell;
-    u8 *properties;
-    u32 surface, height;
-    struct TetherBodyConfig *initialConfig;
     struct TetherBodyConfig *config;
     u32 displayKind;
     if (found) {
@@ -1984,53 +1564,27 @@ void TetherActor_InitBodyFromScript(struct TetherActor *actor)
         actor->savedPosition.y = Script_GetValue();
         actor->savedPosition.z = Script_GetValue();
     } else {
-        actor->savedPosition.x = found;
-        actor->savedPosition.y = found;
-        actor->savedPosition.z = found;
+        actor->savedPosition.x = 0;
+        actor->savedPosition.y = 0;
+        actor->savedPosition.z = 0;
     }
     position = &actor->savedPosition;
-    x = position->x >> 8;
-    z = position->z >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else {
-        u32 row = gTerrainMap->rows[z];
-        cell = row + x;
-    }
-    properties = TerrainModifiers_FindCellOverride(cell, 1);
-    if (properties)
-        properties += 4;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        properties = map->cells + offset;
-    }
-    surface = *properties >> 4;
-    height = (*properties & 15) << 8;
-    switch (surface) {
-        case 1:
-            height -= (u8)position->z;
-            break;
-        case 2:
-            height -= (u8)position->x;
-            break;
-    }
-    actor->savedPosition.y = height;
+    actor->savedPosition.y =
+        SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position);
 
     *(struct ContactPosition *)actor->display.animation.position = actor->savedPosition;
     actor->origin = actor->savedPosition;
     actor->targetPosition = actor->savedPosition;
-    initialConfig = &actor->bodyConfig;
-    SceneBody_Init(initialConfig, actor->entry, &actor->savedPosition, 0, 6, actor);
+    SceneBody_Init(&actor->bodyConfig, actor->entry, &actor->savedPosition, 0, 6, actor);
     displayKind = actor->display.animation.kind;
-    config = initialConfig;
-    if (displayKind == 0)
-        goto displayDone;
-    if (displayKind == 1)
-        SceneBody_SetSprite(config, (u8 *)&actor->display.animation.resource + 0x1C);
-    else if (displayKind == 2)
-        SceneBody_SetKeyframeDisplay(config, (u8 *)&actor->display.animation.resource + 0x20);
-displayDone:
+    config = &actor->bodyConfig;
+    if (displayKind != 0) {
+        if (displayKind == 1)
+            SceneBody_SetSprite(config, &actor->display.animation.resource.sequence.sprite);
+        else if (displayKind == 2)
+            SceneBody_SetKeyframeDisplay(config,
+                                         &actor->display.animation.resource.keyframes.sprite);
+    }
     actor->bodyConfig.angle = ((actor->heading + 5) & 7) << 5;
     actor->interactionProbe.bodyId = actor->bodyConfig.id;
     if (actor->kind != 3) {
@@ -2082,8 +1636,9 @@ void TetherActor_InitSecondaryCollider(struct TetherActor *p)
     s1.a.lo = 0x80;
     s1.a.hi = 0x20;
     s1.b.lo = 0x80;
-    *(u32 *)&s2.a = 0x200000;
-    *(u32 *)&s2.b &= 0xFFFF0000;
+    s2.a.lo = 0;
+    s2.a.hi = 0x20;
+    s2.b.lo = 0;
     Collider_Init(q, p->entry, 0x2001, 0, 0x10, &s1, &s2);
     Collider_SetAttackProperties(q, p->valueA, p->valueB, 0, 0x40000, 0x1e);
     Collider_SetCallback(q, 0, p);
@@ -2114,39 +1669,34 @@ void TetherActor_InitStateParameters(struct TetherActor *p)
 
 void TetherActor_AccumulateCharge(struct TetherActor *p, u32 a)
 {
-    u16 *q = &p->charge;
-    u32 v = *q + a;
-    *q = v;
+    p->charge += a;
     if (p->chargeReady == 0) {
-        if ((u16)v > 0x4B0) {
-            *q = 0x4B0;
+        if (p->charge > 0x4B0) {
+            p->charge = 0x4B0;
             if (p->interactionLock == 0) {
                 if (p->state != 2) {
                     p->chargeReady = 1;
                     p->pendingEffectHandle = ActorAttachment_UpdateFromDescriptor(
-                        p->pendingEffectHandle, &p->bodyConfig, 1, 0, (u32)q, 0x4B0, 0xFA, 0x122);
+                        p->pendingEffectHandle, &p->bodyConfig, 1, 0, (u32)&p->charge, 0x4B0, 0xFA,
+                        0x122);
                 }
             }
         }
     } else {
-        if ((u16)v > 0x4B0)
-            *q = 0x4B0;
+        if (p->charge > 0x4B0)
+            p->charge = 0x4B0;
     }
 }
 
 void TetherActor_UpdateChargeDecay(struct TetherActor *p)
 {
-    u16 *q = &p->charge;
-    u32 z;
-    if (*q != 0) {
-        u32 v = *q - 1;
-        z = 0;
-        *q = v;
-        if ((u16)v == 1) {
-            p->chargeReady = z;
-            *q = z;
+    if (p->charge != 0) {
+        p->charge--;
+        if (p->charge == 1) {
+            p->chargeReady = 0;
+            p->charge = 0;
             p->pendingEffectHandle = ActorAttachment_UpdateFromDescriptor(
-                p->pendingEffectHandle, &p->bodyConfig, 0x7F, z, z, z, 0xFA, 0x122);
+                p->pendingEffectHandle, &p->bodyConfig, 0x7F, 0, 0, 0, 0xFA, 0x122);
         }
     }
 }
@@ -2170,10 +1720,10 @@ void TetherActor_UpdateChargeAndCooldown(struct TetherActor *actor)
         TetherActor_UpdateChargeDecay(actor);
         TetherActor_UpdateInteractionCooldown(actor);
         if (actor->contactCooldown) {
-            actor->chargeCollider.flags = 4 | actor->chargeCollider.flags;
+            actor->chargeCollider.flags |= 4;
             --actor->contactCooldown;
         } else
-            actor->chargeCollider.flags = 0xFFFB & actor->chargeCollider.flags;
+            actor->chargeCollider.flags &= ~4;
     } else
         actor->pendingEffectHandle = ActorAttachment_UpdateFromDescriptor(
             actor->pendingEffectHandle, &actor->bodyConfig, 127, 0, 0, 0, 250, 290);
@@ -2181,56 +1731,47 @@ void TetherActor_UpdateChargeAndCooldown(struct TetherActor *actor)
 
 void TetherActor_UpdateSecondaryColliderValues(struct TetherActor *p)
 {
-    struct ContactCollider *q = &p->secondaryCollider;
-    struct GameState *g = gGameState;
-    s32 v = (s16)g->savedZ;
-    p->valueA = v * 10 + 5 - (u16)g->unk876;
-    Collider_SetAttackProperties(q, p->valueA, p->valueB, 0, 0x40000, 0x1E);
+    struct ContactCollider *collider = &p->secondaryCollider;
+    p->valueA = (s16)gGameState->savedZ * 10 + 5 - gGameState->unk876;
+    Collider_SetAttackProperties(collider, p->valueA, p->valueB, 0, 0x40000, 0x1E);
 }
 
 void TetherActor_OnChargeContact(struct ContactCollider *collider, void *other,
                                  struct TetherActor *inputActor)
 {
-    struct TetherActor *owner = inputActor;
     struct TetherActor *actor;
-    u32 allowed;
-    u32 responseMask;
-    u32 flags;
-    u32 mask = 0x800;
     u32 amount, cooldown;
+    u32 responseMask;
+    u32 mask = 0x800;
+    u32 allowed;
     if (collider->flags & mask)
-        goto done;
-    actor = owner;
+        return;
+    actor = inputActor;
     if (actor->unknown1B == 1)
-        goto done;
-    allowed = 0;
+        return;
+    allowed = FALSE;
     if (!actor->kindValue) {
-        if (collider->contactFlags & 1)
-            goto charge;
-        if (!(collider->statRewardFlags & 512))
-            goto allowGate;
-        goto charge;
-    } else
-        allowed = 1;
-allowGate:
+        if ((collider->contactFlags & 1) || (collider->statRewardFlags & 512))
+            allowed = TRUE;
+    } else {
+        allowed = TRUE;
+    }
     if (!allowed)
-        goto done;
-charge:
+        return;
     if (actor->contactCooldown || !collider->unknown3C)
-        goto done;
+        return;
     responseMask = 1;
-    flags = collider->statRewardFlags;
-    responseMask &= flags;
+    responseMask &= collider->statRewardFlags;
     if (responseMask) {
         amount = 200;
         cooldown = 8;
-    } else if (flags & 2) {
+    } else if (collider->statRewardFlags & 2) {
         amount = 300;
         cooldown = 12;
-    } else if (flags & 4) {
+    } else if (collider->statRewardFlags & 4) {
         amount = 500;
         cooldown = 8;
-    } else if ((flags &= 16) != 0) {
+    } else if (collider->statRewardFlags & 16) {
         amount = 500;
         cooldown = 8;
     } else {
@@ -2240,60 +1781,31 @@ charge:
     TetherActor_AccumulateCharge(actor, amount);
     actor->paletteOverrideTimer = 4;
     actor->contactCooldown = cooldown;
-done:;
 }
 
 extern const s16 gUnk_086149C4[];
 
 void TetherActor_UpdateSampledPosition(struct TetherActor *p)
 {
-    u32 i;
-    s32 x;
-    s32 y;
-    s32 t;
+    u32 angle;
     p->sampledPosition = p->position;
-    i = ((p->heading + 1) & 7) << 5;
-    t = gUnk_086149C4[(i + 0x40) & 0xFF] << 7;
-    if (t >= 0)
-        x = t >> 12;
-    else
-        x = -(-t >> 12);
-    p->sampledPosition.x += x;
-    t = gUnk_086149C4[i] << 7;
-    if (t >= 0)
-        y = t >> 12;
-    else
-        y = -(-t >> 12);
-    p->sampledPosition.z += y;
+    angle = ((p->heading + 1) & 7) << 5;
+    p->sampledPosition.x += scaleOffset(gUnk_086149C4[(angle + 64) & 255] << 7);
+    p->sampledPosition.z += scaleOffset(gUnk_086149C4[angle] << 7);
 }
 
 void TetherActor_HandleFlaggedCell(struct TetherActor *actor)
 {
-    struct ContactPosition *position = &actor->position;
-    s32 x = position->x >> 8;
-    s32 z = position->z >> 8;
-    s32 cell;
-    u8 *properties;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    properties = TerrainModifiers_FindCellOverride(cell, 1);
-    if (properties)
-        properties += 4;
-    else
-        properties = gTerrainMap->cells + (cell * 4 + 12);
-    {
-        u32 attributes = *(u16 *)(properties + 2);
-        attributes &= 128;
-        if (!attributes)
-            return;
-    }
+    u32 attributes;
+    attributes =
+        ((u16 *)SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(&actor->position)))[1];
+    if (!(attributes & 128))
+        return;
     if (!GameState_TestWorldFlags(0x2000))
         return;
     {
-        s32 column = Mod(actor->movementProbeStorage.previousCell, ((s16 *)gTerrainMap->cells)[2]);
-        s32 row = Div(actor->movementProbeStorage.previousCell, ((s16 *)gTerrainMap->cells)[2]);
+        s32 column = Mod(actor->movementProbeStorage.previousCell, SceneActorTerrain_Width());
+        s32 row = Div(actor->movementProbeStorage.previousCell, SceneActorTerrain_Width());
         s32 cellX = column << 8;
         s32 minX = cellX + 1;
         s32 maxX = cellX + 255;
@@ -2336,23 +1848,9 @@ void TetherActor_UpdateWorldPosition(struct TetherActor *actor)
     u32 oldHeight;
     u32 oldAttributes;
     if (!actor->statusFlags && actor->state != 5) {
-        s32 cell;
-        u8 *properties;
-        u32 surface, height;
         position = &actor->position;
-        cell = cellIndex_0804AF80(position->x >> 8, position->z >> 8);
-        properties = cellProperties(cell);
-        surface = *properties >> 4;
-        height = (*properties & 15) << 8;
-        switch (surface) {
-            case 1:
-                height -= (u8)position->z;
-                break;
-            case 2:
-                height -= (u8)position->x;
-                break;
-        }
-        actor->position.y = height;
+        actor->position.y =
+            SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position);
     }
     {
         struct ContactPosition *display =
@@ -2377,19 +1875,8 @@ void TetherActor_UpdateWorldPosition(struct TetherActor *actor)
         Obj_StepPosition(&actor->bodyConfig);
     } else {
         u8 *properties;
-        u32 cell;
-        actor->movementProbeStorage.cell = cellIndex_0804AF80(position->x >> 8, position->z >> 8);
-        cell = actor->movementProbeStorage.cell;
-        {
-            u8 *raw = TerrainModifiers_FindCellOverride(cell, 1);
-            if (raw)
-                properties = raw + 4;
-            else {
-                struct EngineMap *map = gTerrainMap;
-                u32 offset = cell * 4 + 12;
-                properties = map->cells + offset;
-            }
-        }
+        actor->movementProbeStorage.cell = SceneActorTerrain_GetCellIndex(position);
+        properties = SceneActorTerrain_GetCell(actor->movementProbeStorage.cell);
         actor->movementProbeStorage.shape = *properties >> 4;
         actor->movementProbeStorage.height = *properties & 15;
         actor->movementProbeStorage.flags = *(u16 *)(properties + 2);
@@ -2407,76 +1894,30 @@ void TetherActor_UpdateWorldPosition(struct TetherActor *actor)
 
 u32 TetherActor_TestTerrainTransition(struct TetherActor *actor)
 {
-    s32 k2 = 1;
-    struct ContactPosition *position;
-    u8 *properties;
-    s32 height, difference;
-    u32 surface, result;
+    s32 difference;
+    u32 attributes;
     if (!actor->terrainCheckReady) {
         ++actor->terrainCheckReady;
-        goto no;
+        return 0;
     }
-    if (actor->state == 5) {
-        goto no;
-    }
-    if (actor->statusFlags) {
-        goto no;
-    }
-    {
-        struct ContactPosition *first = &actor->position;
-        s32 x = first->x >> 8;
-        s32 z = first->z >> 8;
-        s32 cell;
-        position = first;
-        if ((((x < 0) || (z < 0)) || (((u32)x) >= gTerrainWidth)) || (((u32)z) >= gTerrainHeight)) {
-            cell = 0;
-        } else {
-            cell = gTerrainMap->rows[z] + x;
-        }
-        properties = TerrainModifiers_FindCellOverride(cell, 1);
-        if (properties) {
-            properties += 4;
-        } else {
-            struct EngineMap *map = gTerrainMap;
-            u32 offset = cell * 4 + 12;
-            properties = map->cells + offset;
-        }
-    }
-    {
-        u32 attributes = *(u16 *)(properties + 2);
-        attributes &= 64;
-        if (attributes) {
-            goto yes;
-        }
-    }
-    if (actor->state == k2) {
-        goto no;
-    }
-    properties = propertiesAt_0804B1CC(position);
-    surface = *properties >> 4;
-    height = (*properties & 15) << 8;
-    switch (surface) {
-        case 1:
-            height -= (u8)position->z;
-            break;
-        case 2:
-            height -= (u8)position->x;
-            break;
-    }
-    difference = height - actor->position.y;
-    if (difference < 0) {
+    if (actor->state == 5)
+        return 0;
+    if (actor->statusFlags)
+        return 0;
+    attributes =
+        ((u16 *)SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(&actor->position)))[1];
+    if (attributes & 64)
+        return 1;
+    if (actor->state == 1)
+        return 0;
+    difference = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(&actor->position),
+                                             &actor->position) -
+                 actor->position.y;
+    if (difference < 0)
         difference = -difference;
-    }
-    if (difference <= 255) {
-        goto no;
-    }
-yes:
-    result = 1;
-    goto done;
-no:
-    result = 0;
-done:
-    return result;
+    if (difference <= 255)
+        return 0;
+    return 1;
 }
 
 u32 TetherActor_SelectNextState(struct TetherActor *p)
@@ -2492,23 +1933,19 @@ u32 TetherActor_SelectNextState(struct TetherActor *p)
         case 3:
         case 4:
             if (gPlayers[0]->tetherMode == 6)
-                goto r1;
-            break;
-        case 1:
-            if (gPlayers[0]->tetherMode == 6) {
-            r1:
                 return 1;
-            }
+            return p->state;
+        case 1:
+            if (gPlayers[0]->tetherMode == 6)
+                return 1;
             return 0;
         case 0x10:
             if (gPlayers[0]->tetherMode == 6)
-                goto r11;
-            break;
-        case 0x11:
-            if (gPlayers[0]->tetherMode == 6) {
-            r11:
                 return 0x11;
-            }
+            return p->state;
+        case 0x11:
+            if (gPlayers[0]->tetherMode == 6)
+                return 0x11;
             return 0x10;
     }
     return p->state;
@@ -2530,12 +1967,8 @@ void TetherActor_UpdateLockedShake(struct TetherActor *actor)
     actor->shakeX = Mod(ParticleRandom_ReadSample(randomTable), amplitude) - (amplitude >> 1);
     actor->shakeZ = Mod(ParticleRandom_ReadSample(randomTable), amplitude) - (amplitude >> 1);
     if ((++actor->lockSoundFrame & 7) == 0) {
-        {
-            u32 sample = ParticleRandom_ReadSample(randomTable);
-            sample &= 1;
-            if (sample)
-                Sound_PlaySong(0x2B9);
-        }
+        if (ParticleRandom_ReadSample(randomTable) & 1)
+            Sound_PlaySong(0x2B9);
     }
     if (++actor->lockFrame > 127) {
         actor->interactionLock = 0;
@@ -2551,16 +1984,11 @@ void TetherActor_UpdateLockedShake(struct TetherActor *actor)
 void TetherActor_UpdateInteractionValue(struct TetherActor *p)
 {
     if (!(gEngineFlags & 0x200)) {
-        if (p->interactionEnabled != 0) {
-            if (p->interactionReset == 0) {
-                if (p->statusFlags == 0) {
-                    u16 *q = &p->currentValue;
-                    if (*q != 0)
-                        *q = *q - 1;
-                    else
-                        TetherActor_SelectInteractionState(p);
-                }
-            }
+        if (p->interactionEnabled != 0 && p->interactionReset == 0 && p->statusFlags == 0) {
+            if (p->currentValue != 0)
+                p->currentValue--;
+            else
+                TetherActor_SelectInteractionState(p);
         }
     }
 }
@@ -2569,36 +1997,21 @@ void TetherActor_UpdateIdleState(struct TetherActor *p)
 {
     if (p->state != 0)
         TetherActor_SetState(p, 0);
-    {
-        u16 *q = &p->chargeCollider.flags;
-        u32 v = *q;
-        u32 m = 0xFFFB;
-        u32 z;
-        m &= v;
-        z = 0;
-        *q = m;
-        p->glowMode = z;
-    }
+    p->chargeCollider.flags &= ~4;
+    p->glowMode = 0;
     TetherActor_SetEntry(p, 0);
     if (!(gEngineFlags & 0x200)) {
         if (p->kind != 9) {
-            u16 *r3 = &p->interactionLock;
-            if (*r3 != 0) {
+            if (p->interactionLock != 0) {
                 TetherActor_UpdateLockedShake(p);
+            } else if (p->chargeReady != 0) {
+                TetherActor_UpdateShake(p);
+            } else if (p->blendRequested != 0) {
+                p->secondaryValue = p->secondaryMaximum;
+                p->currentValue = p->maximumValue;
+                p->interactionLock = 0;
             } else {
-                u32 v = p->chargeReady;
-                if (v != 0) {
-                    TetherActor_UpdateShake(p);
-                } else if (p->blendRequested != 0) {
-                    u32 t = p->secondaryMaximum;
-                    u32 t2;
-                    p->secondaryValue = t;
-                    t2 = p->maximumValue;
-                    p->currentValue = t2;
-                    *r3 = v;
-                } else {
-                    TetherActor_UpdateInteractionValue(p);
-                }
+                TetherActor_UpdateInteractionValue(p);
             }
         }
     }
@@ -2606,111 +2019,56 @@ void TetherActor_UpdateIdleState(struct TetherActor *p)
 
 void TetherActor_BlockPlayerAcrossTerrain(struct TetherActor *actor)
 {
-    u8 *properties = cellProperties(
-        cellIndex_0804B6A4(gPlayers[0]->position.x >> 8, gPlayers[0]->position.z >> 8));
-    u32 attributes = *(u16 *)(properties + 2);
-    struct ContactPosition *position;
+    u32 attributes;
     s32 playerCell;
     s32 actorCell;
-    s32 rowStride;
-    attributes &= 1;
-    position = &actor->position;
-    if (attributes == 0) {
-        const struct ContactPosition *playerPosition =
-            (const struct ContactPosition *)&gPlayers[0]->position;
-        struct TetherActor *self = actor;
-        s32 playerHeight = surfaceHeight(playerPosition);
-        s32 height, difference;
-        {
-            struct ContactPosition *heightPosition = &self->position;
-            s32 x = heightPosition->x >> 8, z = heightPosition->z >> 8;
-            u8 *properties;
-            u32 surface;
-            position = heightPosition;
-            actor = self;
-            properties = cellProperties(cellIndex_0804B6A4(x, z));
-            surface = *properties >> 4;
-            height = (*properties & 15) << 8;
-            switch (surface) {
-                case 1:
-                    height -= (u8)heightPosition->z;
-                    break;
-                case 2:
-                    height -= (u8)heightPosition->x;
-                    break;
-            }
-        }
-        difference = playerHeight - height;
+    s32 playerHeight;
+    s32 difference;
+    const struct ContactPosition *playerPosition;
+    struct ContactPosition *position;
+    attributes = ((u16 *)SceneActorTerrain_GetCell(
+        SceneActorTerrain_GetCellIndex((struct ContactPosition *)&gPlayers[0]->position)))[1];
+    if (!(attributes & 1)) {
+        playerPosition = (const struct ContactPosition *)&gPlayers[0]->position;
+        playerHeight = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(playerPosition),
+                                                   playerPosition);
+        position = &actor->position;
+        difference = playerHeight - SceneActorTerrain_GetHeight(
+                                        SceneActorTerrain_GetCellIndex(position), position);
         if (difference < 0)
             difference = -difference;
         if (difference <= 255)
             return;
     }
-    {
-        s32 x;
-        s32 z;
-        u32 raw;
-        raw = (u16)gPlayers[0]->position.x;
-        x = (s16)raw >> 8;
-        raw = (u16)gPlayers[0]->position.z;
-        z = (s16)raw >> 8;
-        playerCell = cellIndex_0804B6A4(x, z);
-        raw = (u16)position->x;
-        x = (s16)raw >> 8;
-        raw = (u16)position->z;
-        z = (s16)raw >> 8;
-        actorCell = cellIndex_0804B6A4(x, z);
-    }
+    playerCell = SceneActorTerrain_GetCellIndex((struct ContactPosition *)&gPlayers[0]->position);
+    actorCell = SceneActorTerrain_GetCellIndex(&actor->position);
     if (actorCell == playerCell + 1) {
-        gPlayers[0]->position.x = ((position->x >> 8) << 8) + 2;
-        return;
-    }
-    if (actorCell == playerCell - 1) {
-        gPlayers[0]->position.x = (((position->x >> 8) + 1) << 8) - 2;
-        return;
-    }
-    rowStride = *(s16 *)(gTerrainMap->cells + 4);
-    if (actorCell == playerCell + rowStride)
+        gPlayers[0]->position.x = ((actor->position.x >> 8) << 8) + 2;
+    } else if (actorCell == playerCell - 1) {
+        gPlayers[0]->position.x = (((actor->position.x >> 8) + 1) << 8) - 2;
+    } else if (actorCell == playerCell + SceneActorTerrain_Width()) {
         gPlayers[0]->position.z = ((actor->position.z >> 8) << 8) + 2;
-    else if (actorCell == playerCell - rowStride)
+    } else if (actorCell == playerCell - SceneActorTerrain_Width()) {
         gPlayers[0]->position.z = (((actor->position.z >> 8) + 1) << 8) - 2;
-    else {
-        gPlayers[0]->position.x = position->x;
+    } else {
+        gPlayers[0]->position.x = actor->position.x;
         gPlayers[0]->position.z = actor->position.z;
     }
-}
-
-static inline s32 TetherActor_Cosine70(s32 angle)
-{
-    s32 result = truncateShift(gUnk_086149C4[(angle + 64) & 255] * 70, 12);
-    return result;
-}
-
-static inline s32 TetherActor_Sine70(s32 angle)
-{
-    s32 result = truncateShift(gUnk_086149C4[angle & 255] * 70, 12);
-    return result;
-}
-
-static inline s32 TetherActor_Cosine150(s32 angle)
-{
-    s32 result = truncateShift(gUnk_086149C4[(angle + 64) & 255] * 150, 12);
-    return result;
 }
 
 void TetherActor_LimitPlayerDistance(struct TetherActor *actor)
 {
     s32 angle = (((*gPlayers)->facing + 1) & 7) << 5;
-    s32 offsetX = TetherActor_Cosine70(angle);
-    s32 offsetZ = TetherActor_Sine70(angle);
+    s32 offsetX = scaleOffsetR(gUnk_086149C4[(angle + 64) & 255] * 70);
+    s32 offsetZ = scaleOffsetR(gUnk_086149C4[angle & 255] * 70);
     s32 dx = (*gPlayers)->position.x + offsetX - actor->position.x;
     s32 dz = (*gPlayers)->position.z + offsetZ - actor->position.z;
     if (dx * dx + dz * dz > 22500) {
         s32 radialZ, targetX, targetZ;
         angle = Math_Atan2(dx, dz);
         /* The radial X offset reuses dx's register. */
-        dx = TetherActor_Cosine150(angle);
-        radialZ = truncateShift(gUnk_086149C4[angle & 255] * 150, 12);
+        dx = scaleOffsetR(gUnk_086149C4[(angle + 64) & 255] * 150);
+        radialZ = scaleOffsetR(gUnk_086149C4[angle & 255] * 150);
         targetX = actor->position.x - offsetX + dx;
         targetZ = actor->position.z - offsetZ + radialZ;
         (*gPlayers)->position.x = truncateShift((*gPlayers)->position.x * 3 + targetX, 2);
@@ -2738,10 +2096,9 @@ void TetherActor_UpdateFollowingState(struct TetherActor *actor)
     if (actor->state != 1)
         TetherActor_SetState(actor, 1);
     if (actor->interactionReset && actor->interactionEnabled) {
-        s32 x = actor->position.x;
-        s32 differenceX = absolute_0804BB30(x - actor->interactionTarget.x);
+        s32 differenceX = absolute_0804BB30(actor->position.x - actor->interactionTarget.x);
         /* The second comparison also uses X in the original. */
-        s32 differenceZ = absolute_0804BB30(x - actor->interactionTarget.z);
+        s32 differenceZ = absolute_0804BB30(actor->position.x - actor->interactionTarget.z);
         if (differenceX > 256 || differenceZ > 256)
             actor->interactionReset = 0;
     }
@@ -2761,19 +2118,16 @@ void TetherActor_UpdateFollowingState(struct TetherActor *actor)
     else
         TetherActor_SetEntry(actor, 0);
     if (!(gEngineFlags & 512) && actor->kind != 9) {
-        u16 *lock = &actor->interactionLock;
-        if (*lock)
+        if (actor->interactionLock) {
             TetherActor_UpdateLockedShake(actor);
-        else {
-            u32 ready = actor->chargeReady;
-            if (ready)
-                TetherActor_UpdateShake(actor);
-            else if (actor->blendRequested) {
-                actor->secondaryValue = actor->secondaryMaximum;
-                actor->currentValue = actor->maximumValue;
-                *lock = ready;
-            } else
-                TetherActor_UpdateSecondaryLock(actor);
+        } else if (actor->chargeReady) {
+            TetherActor_UpdateShake(actor);
+        } else if (actor->blendRequested) {
+            actor->secondaryValue = actor->secondaryMaximum;
+            actor->currentValue = actor->maximumValue;
+            actor->interactionLock = 0;
+        } else {
+            TetherActor_UpdateSecondaryLock(actor);
         }
     }
 }
@@ -2781,9 +2135,9 @@ void TetherActor_UpdateFollowingState(struct TetherActor *actor)
 u32 TetherActor_TestStepPosition(struct ContactPosition *origin, struct ContactPosition *candidate,
                                  u32 mask)
 {
-    u8 *properties = cellProperties(cellIndex_0804B6A4(candidate->x >> 8, candidate->z >> 8));
-    u32 attributes = *(u16 *)(properties + 2);
+    u32 attributes;
     s32 difference;
+    attributes = ((u16 *)SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(candidate)))[1];
     if (mask & attributes)
         return 0;
     if ((attributes & 128) && GameState_TestWorldFlags(16))
@@ -2798,38 +2152,33 @@ u32 TetherActor_TestStepPosition(struct ContactPosition *origin, struct ContactP
     return 1;
 }
 
-u32 TetherActor_TestStepDelta(struct ContactPackedVector *origin, struct ContactPackedVector *delta,
+u32 TetherActor_TestStepDelta(struct ContactPosition *origin, struct ContactPackedVector *delta,
                               u32 mask)
 {
-    struct ContactPackedVector candidate;
+    struct ContactPosition candidate;
     if (!delta->x) {
         candidate = *origin;
         candidate.z += delta->z;
-        if (TetherActor_TestStepPosition((void *)origin, (void *)&candidate, mask))
-            goto yes;
-        goto no;
+        if (!TetherActor_TestStepPosition(origin, &candidate, mask))
+            return 0;
     } else if (!delta->z) {
         candidate = *origin;
-        *(u16 *)&candidate += (u16)delta->x;
-        if (TetherActor_TestStepPosition((void *)origin, (void *)&candidate, mask))
-            goto yes;
-        goto no;
+        candidate.x += delta->x;
+        if (!TetherActor_TestStepPosition(origin, &candidate, mask))
+            return 0;
     } else {
         candidate = *origin;
-        *(u16 *)&candidate += (u16)delta->x;
-        if (!TetherActor_TestStepPosition((void *)origin, (void *)&candidate, mask))
-            goto no;
+        candidate.x += delta->x;
+        if (!TetherActor_TestStepPosition(origin, &candidate, mask))
+            return 0;
         candidate = *origin;
-        ((u16 *)&candidate)[2] += (u16)delta->z;
-        if (!TetherActor_TestStepPosition((void *)origin, (void *)&candidate, mask))
-            goto no;
-        *(u16 *)&candidate += (u16)delta->x;
+        candidate.z += delta->z;
+        if (!TetherActor_TestStepPosition(origin, &candidate, mask))
+            return 0;
+        candidate.x += delta->x;
+        if (!TetherActor_TestStepPosition(origin, &candidate, mask))
+            return 0;
     }
-    if (TetherActor_TestStepPosition((void *)origin, (void *)&candidate, mask))
-        goto yes;
-no:
-    return 0;
-yes:
     return 1;
 }
 
@@ -2867,8 +2216,7 @@ void TetherActor_UpdateRoamingState(struct TetherActor *actor)
                 delta.x = scale(gUnk_086149C4[(angle + 64) & 255] * 3);
                 delta.y = 0;
                 delta.z = scale(gUnk_086149C4[angle & 255] * 3);
-                if (TetherActor_TestStepDelta((struct ContactPackedVector *)&actor->position,
-                                              &delta, 0x841)) {
+                if (TetherActor_TestStepDelta(&actor->position, &delta, 0x841)) {
                     actor->position.x += delta.x;
                     actor->position.z += delta.z;
                     actor->moving = 1;
@@ -2912,29 +2260,26 @@ void TetherActor_UpdateWanderingState(struct TetherActor *actor)
     actor->glowMode = 1;
     if (actor->roamFrame == 90) {
         if (actor->turnAfterBlock) {
-            gRandomIndex = (gRandomIndex + 1) & 1023;
             actor->heading =
-                (actor->heading + Mod(((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex], 5) + 2) & 7;
+                (actor->heading +
+                 Mod(ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR), 5) + 2) &
+                7;
             actor->turnAfterBlock = 0;
         } else {
-            gRandomIndex = (gRandomIndex + 1) & 1023;
             actor->heading =
-                (actor->heading + Mod(((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex], 3) + 7) & 7;
+                (actor->heading +
+                 Mod(ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR), 3) + 7) &
+                7;
         }
     } else if (actor->roamFrame > 90) {
         u32 angle;
         struct ContactPackedVector delta;
-        struct ContactPosition *position;
-        {
-            u32 value = (actor->heading + 5) & 7;
-            angle = value << 5;
-        }
+        angle = ((actor->heading + 5) & 7) << 5;
         delta.x = scale(gUnk_086149C4[(angle + 64) & 255] * 3);
         delta.y = 0;
         delta.z = scale(gUnk_086149C4[angle] * 3);
-        position = &actor->position;
-        if (TetherActor_TestStepDelta((struct ContactPackedVector *)position, &delta, 0x843)) {
-            position->x += delta.x;
+        if (TetherActor_TestStepDelta(&actor->position, &delta, 0x843)) {
+            actor->position.x += delta.x;
             actor->position.z += delta.z;
             actor->moving = 1;
         } else {
@@ -2947,23 +2292,20 @@ void TetherActor_UpdateWanderingState(struct TetherActor *actor)
     } else {
         TetherActor_SetEntry(actor, 0);
     }
-    {
-        u16 *frame = &actor->roamFrame;
-        if (++*frame > 119) {
-            TetherActor_SelectInteractionState(actor);
-            *frame = 0;
-        }
+    if (++actor->roamFrame > 119) {
+        TetherActor_SelectInteractionState(actor);
+        actor->roamFrame = 0;
     }
 }
 
 void TetherActor_UpdateRecoveryState(struct TetherActor *actor)
 {
-    u32 frozen;
+    const u16 *table;
+    u32 sample;
     u16 *work;
     if (actor->state != 2)
         TetherActor_SetState(actor, 2);
-    frozen = gEngineFlags & 512;
-    if (frozen)
+    if (gEngineFlags & 512)
         return;
     if (actor->recoveryTimer > 64) {
         actor->glowMode = 2;
@@ -2978,32 +2320,23 @@ void TetherActor_UpdateRecoveryState(struct TetherActor *actor)
             actor->secondaryCollider.bounds.x = 128;
             actor->secondaryCollider.bounds.y = 32;
             actor->secondaryCollider.bounds.z = 128;
-            actor->transitionReason = frozen;
+            actor->transitionReason = 0;
         }
         Collider_SetPosition(&actor->secondaryCollider, &actor->position, 0);
         Collider_Refresh(&actor->secondaryCollider);
         work = &actor->recoveryTimer;
         if ((*work & 31) == 0) {
-            gRandomIndex = (gRandomIndex + 1) & 1023;
             actor->heading =
-                (actor->heading + Mod(((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex], 3) - 1) & 7;
+                (actor->heading +
+                 Mod(ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR), 3) - 1) &
+                7;
             TetherActor_SetEntry(actor, 0);
         }
-        {
-            const u16 *table = (const u16 *)RANDOM_TABLE_ADDR;
-            u32 index = (gRandomIndex + 1) & 1023;
-            u32 sample = table[index];
-            u32 next;
-            sample &= 63;
-            actor->shakeX = sample - 31;
-            next = (index + 1) & 1023;
-            gRandomIndex = next;
-            {
-                u32 second = table[next];
-                second &= 63;
-                actor->shakeZ = second - 31;
-            }
-        }
+        table = (const u16 *)RANDOM_TABLE_ADDR;
+        sample = ParticleRandom_ReadDirectSample(table);
+        actor->shakeX = (sample & 63) - 31;
+        sample = ParticleRandom_ReadDirectSample(table);
+        actor->shakeZ = (sample & 63) - 31;
         if ((*work & 7) == 0)
             TetherActor_EmitRandomEffect(actor);
         if (actor->charge) {
@@ -3020,19 +2353,13 @@ void TetherActor_UpdateRecoveryState(struct TetherActor *actor)
         if (amplitude < 2)
             amplitude = 2;
         work = gRandomTable;
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        actor->shakeX = Mod(work[gRandomIndex], amplitude) - (amplitude >> 1);
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        actor->shakeZ = Mod(work[gRandomIndex], amplitude) - (amplitude >> 1);
-        actor->glowMode = frozen;
-        actor->charge = frozen;
-        actor->chargeReady = frozen;
+        actor->shakeX = Mod(ParticleRandom_ReadDirectSample(work), amplitude) - (amplitude >> 1);
+        actor->shakeZ = Mod(ParticleRandom_ReadDirectSample(work), amplitude) - (amplitude >> 1);
+        actor->glowMode = 0;
+        actor->charge = 0;
+        actor->chargeReady = 0;
         if ((++actor->lockSoundFrame & 7) == 0) {
-            u32 bit;
-            gRandomIndex = (gRandomIndex + 1) & 1023;
-            bit = work[gRandomIndex];
-            bit &= 1;
-            if (bit)
+            if (ParticleRandom_ReadDirectSample(work) & 1)
                 Sound_PlaySong(0x2B9);
         }
     }
@@ -3056,16 +2383,15 @@ void TetherActor_UpdateDisplayDeparture(struct TetherActor *actor)
     if (actor->stateFrame <= 43) {
         u32 frame = actor->stateFrame;
         s32 phase = frame - 28;
-        struct DisplayAnimation *display = &actor->display.animation;
         s32 first, second;
-        DisplayAnimation_SetFlags(display, 2);
+        DisplayAnimation_SetFlags(&actor->display.animation, 2);
         first = 64 - phase * 4;
         second = 64;
         if (phase > 8) {
             second = phase * 8;
             actor->displayOffsetY = (frame - 36) * 30;
         }
-        DisplayAnimation_SetPalette(display, first, second, 0);
+        DisplayAnimation_SetPalette(&actor->display.animation, first, second, 0);
     } else if (actor->stateFrame <= 51)
         actor->displayOffsetY = (actor->stateFrame - 44) * 200 + 240;
     else
@@ -3109,12 +2435,10 @@ void TetherActor_UpdateAuxiliaryTransition(struct TetherActor *actor)
 {
     u32 visible;
     u32 emit;
-    struct DisplayAnimation *display;
-    struct DisplayAnimation *activeDisplay;
-    u16 *frame;
-    u32 rawFrame;
-    u32 highFrame;
-    u32 current;
+    u32 frameBits;
+    u32 mask;
+    u16 frame;
+    struct ContactPosition *position;
     if (actor->state != 5)
         TetherActor_SetState(actor, 5);
     if (gEngineFlags & 512)
@@ -3122,80 +2446,44 @@ void TetherActor_UpdateAuxiliaryTransition(struct TetherActor *actor)
     actor->glowMode = 2;
     actor->heading = 0;
     actor->chargeCollider.flags |= 4;
-    visible = 0;
-    emit = visible;
-    frame = &actor->stateFrame;
-    rawFrame = *frame;
-    highFrame = rawFrame << 16;
-    current = highFrame >> 16;
-    if (current <= 63) {
+    visible = FALSE;
+    emit = FALSE;
+    frameBits = actor->stateFrame;
+    frame = frameBits;
+    if (frame <= 63) {
         actor->position.y = (actor->position.y * 7 + actor->auxiliaryOrigin.y) >> 3;
-        goto show;
-    }
-    if (current <= 127) {
-        s32 shake;
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        {
-            u32 bit = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-            bit &= 1;
-            shake = (bit << 4) + bit - 8;
-        }
+        visible = TRUE;
+    } else if (frame <= 127) {
+        s32 shake = (ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 1) * 17 - 8;
         actor->shakeX = shake;
         actor->shakeZ = -shake;
-        visible = 1;
-        if ((*frame & 15) == 0)
-            emit = visible;
-    } else if (current <= 191) {
-        if ((highFrame >> 17) & 3)
-            visible = 1;
-        {
-            u32 mask = 15;
-            mask &= rawFrame;
-            if (!mask)
-                emit = 1;
-        }
+        visible = TRUE;
+        if (!(actor->stateFrame & 15))
+            emit = TRUE;
+    } else if (frame <= 191) {
+        if ((actor->stateFrame >> 1) & 3)
+            visible = TRUE;
+        mask = 15;
+        mask &= frameBits;
+        if (!mask)
+            emit = TRUE;
     } else {
-        if ((highFrame >> 17) & 1)
-            visible = 1;
-        {
-            u32 mask = 15;
-            mask &= rawFrame;
-            if (!mask)
-                emit = 1;
-        }
+        if ((actor->stateFrame >> 1) & 1)
+            visible = TRUE;
+        mask = 15;
+        mask &= frameBits;
+        if (!mask)
+            emit = TRUE;
     }
     if (visible) {
-    show:
-        activeDisplay = &actor->display.animation;
-        DisplayAnimation_ClearFlags(activeDisplay, 1);
+        DisplayAnimation_ClearFlags(&actor->display.animation, 1);
         actor->auxiliarySprite.flags &= ~1;
-        {
-            struct ContactPosition *position = &actor->auxiliarySprite.position;
-            s32 x, z;
-            u8 *properties;
-            u32 surface;
-            s32 height;
-            x = position->x >> 8;
-            z = position->z >> 8;
-            display = activeDisplay;
-            properties = propertiesAt_0804C748(x, z);
-            surface = *properties >> 4;
-            height = (*properties & 15) << 8;
-            switch (surface) {
-                case 1:
-                    height -= (u8)position->z;
-                    break;
-                case 2:
-                    height -= (u8)position->x;
-                    break;
-            }
-            actor->auxiliarySprite.position.y = height;
-        }
+        position = &actor->auxiliarySprite.position;
+        actor->auxiliarySprite.position.y =
+            SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position);
     } else {
-        struct DisplayAnimation *shown = &actor->display.animation;
-        DisplayAnimation_SetFlags(shown, 1);
+        DisplayAnimation_SetFlags(&actor->display.animation, 1);
         actor->auxiliarySprite.flags |= 1;
-        display = shown;
     }
     if (emit)
         TetherActor_EmitPointEffect((const struct ContactPackedVector *)&actor->position,
@@ -3209,9 +2497,9 @@ void TetherActor_UpdateAuxiliaryTransition(struct TetherActor *actor)
             actor->interactionScriptId = 0;
             Script_Call(script, 0);
             actor->destroyRequested = 1;
-            DisplayAnimation_SetFlags(display, 1);
+            DisplayAnimation_SetFlags(&actor->display.animation, 1);
         } else {
-            DisplayAnimation_SetFlags(display, 1);
+            DisplayAnimation_SetFlags(&actor->display.animation, 1);
             actor->destroyRequested = 1;
         }
     }
@@ -3306,6 +2594,7 @@ void TetherActor_UpdateBounceReturn(struct TetherActor *actor)
 
 void TetherActor_UpdateKindNineRecoil(struct TetherActor *actor)
 {
+    u32 angle;
     if (actor->state != 11) {
         TetherActor_SetState(actor, 11);
         if (!actor->movementProbe) {
@@ -3316,11 +2605,9 @@ void TetherActor_UpdateKindNineRecoil(struct TetherActor *actor)
     }
     if (!actor->stateFrame)
         actor->displayOffsetY = 300;
-    {
-        u32 angle = actor->actionAngle;
-        actor->movementDelta.x = scale(gUnk_086149C4[(angle + 64) & 255] * actor->actionMagnitude);
-        actor->movementDelta.z = scale(gUnk_086149C4[angle] * actor->actionMagnitude);
-    }
+    angle = actor->actionAngle;
+    actor->movementDelta.x = scale(gUnk_086149C4[(angle + 64) & 255] * actor->actionMagnitude);
+    actor->movementDelta.z = scale(gUnk_086149C4[angle] * actor->actionMagnitude);
     actor->actionMagnitude = (actor->actionMagnitude * 3) >> 2;
     if (actor->stateFrame > 3) {
         if (actor->displayOffsetY >= actor->stateFrame * 8)
@@ -3349,19 +2636,12 @@ void TetherActor_UpdatePassiveState(struct TetherActor *actor)
 
 void TetherActor_UpdateSpecialEntryTransition(struct TetherActor *p)
 {
-    u16 *q;
-    u32 z, v, m;
-    if (p->state != 0xe)
-        TetherActor_SetState(p, 0xe);
-    q = &p->chargeCollider.flags;
-    v = *q;
-    m = 4;
-    z = 0;
-    m |= v;
-    *q = m;
-    p->heading = z;
+    if (p->state != 0xE)
+        TetherActor_SetState(p, 0xE);
+    p->chargeCollider.flags |= 4;
+    p->heading = 0;
     if (TetherActor_SetEntry(p, 9))
-        TetherActor_SetState(p, 0xd);
+        TetherActor_SetState(p, 0xD);
 }
 
 void TetherActor_UpdateSpecialEntryState(struct TetherActor *actor)
@@ -3382,17 +2662,10 @@ void TetherActor_UpdateSpecialEntryState(struct TetherActor *actor)
 
 void TetherActor_UpdateDirectedEntryTransition(struct TetherActor *p)
 {
-    u16 *q;
-    u32 z, v, m;
     if (p->state != 0xF)
         TetherActor_SetState(p, 0xF);
-    q = &p->chargeCollider.flags;
-    v = *q;
-    m = 4;
-    z = 0;
-    m |= v;
-    *q = m;
-    p->heading = z;
+    p->chargeCollider.flags |= 4;
+    p->heading = 0;
     if (TetherActor_SetEntry(p, 0x12))
         TetherActor_SetState(p, p->directedStep);
 }
@@ -3410,39 +2683,29 @@ void TetherActor_UpdateDirectedMovement(struct TetherActor *actor)
         actor->moving = 1;
     } else if (actor->directedTimer <= 29) {
         u32 angle;
-        {
-            u32 value = (actor->directedHeading + 5) & 7;
-            angle = value << 5;
-        }
+        angle = ((actor->directedHeading + 5) & 7) << 5;
         actor->position.x += scale(gUnk_086149C4[(angle + 64) & 255] * 5);
         actor->position.z += scale(gUnk_086149C4[angle] * 5);
         actor->heading = actor->directedHeading;
     }
     if (--actor->directedTimer == 0) {
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        {
-            u32 sample = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-            sample &= 63;
-            actor->directedTimer = sample + 45;
-        }
+        actor->directedTimer =
+            (ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 63) + 45;
     }
 }
 
 void TetherActor_UpdateDirectedState(struct TetherActor *p)
 {
-    u16 *q;
     if (p->state != 0x10)
         TetherActor_SetState(p, 0x10);
-    *&p->chargeCollider.flags &= ~4;
-    q = &p->glowMode;
-    *q = 1;
+    p->chargeCollider.flags &= ~4;
+    p->glowMode = 1;
     TetherActor_SetEntry(p, 0);
     if ((gEngineFlags & 0x200) == 0) {
-        u32 v = p->interactionLock;
-        if (v != 0) {
+        if (p->interactionLock != 0) {
             TetherActor_UpdateLockedShake(p);
         } else if (p->chargeReady != 0) {
-            *q = v;
+            p->glowMode = 0;
             TetherActor_UpdateShake(p);
         } else {
             TetherActor_UpdateDirectedMovement(p);
@@ -3462,23 +2725,16 @@ void TetherActor_UpdateReverseDirectedMovement(struct TetherActor *actor)
         }
     } else if (actor->directedTimer <= 29) {
         u32 angle;
-        {
-            u32 value = (actor->directedHeading + 5) & 7;
-            angle = value << 5;
-        }
+        angle = ((actor->directedHeading + 5) & 7) << 5;
         actor->position.x += scale(gUnk_086149C4[(angle + 64) & 255] * 6);
         actor->position.z += scale(gUnk_086149C4[angle] * 6);
-        actor->heading = ((u8)actor->directedHeading + 4) & 7;
+        actor->heading = (actor->directedHeading + 4) & 7;
         TetherActor_LimitPlayerDistance(actor);
         actor->moving = 1;
     }
     if (--actor->directedTimer == 0) {
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        {
-            u32 sample = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-            sample &= 63;
-            actor->directedTimer = sample + 45;
-        }
+        actor->directedTimer =
+            (ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 63) + 45;
     }
 }
 
@@ -3497,11 +2753,10 @@ void TetherActor_UpdateReverseDirectedState(struct TetherActor *actor)
     else
         TetherActor_SetEntry(actor, 0);
     if (!(gEngineFlags & 512)) {
-        u32 value = actor->interactionLock;
-        if (value)
+        if (actor->interactionLock)
             TetherActor_UpdateLockedShake(actor);
         else if (actor->chargeReady) {
-            actor->glowMode = value;
+            actor->glowMode = 0;
             TetherActor_UpdateShake(actor);
         } else {
             TetherActor_UpdateReverseDirectedMovement(actor);
@@ -3514,6 +2769,8 @@ extern void (*const gUnk_08605A10[])(struct TetherActor *);
 
 s32 TetherActor_Tick(struct TetherActor *actor)
 {
+    u32 state;
+
     actor->blendHold = 0;
     actor->requestStatus = 0;
     if (segmentsOnly()) {
@@ -3534,10 +2791,8 @@ s32 TetherActor_Tick(struct TetherActor *actor)
     actor->shakeX = 0;
     actor->shakeZ = 0;
     actor->moving = 0;
-    {
-        u32 state = TetherActor_SelectNextState(actor);
-        Callback_InvokeActor(actor, gUnk_08605A10[state]);
-    }
+    state = TetherActor_SelectNextState(actor);
+    Callback_InvokeActor(actor, gUnk_08605A10[state]);
     TetherActor_AdjustSlopeMovement(actor);
     TetherActor_UpdateWorldPosition(actor);
     TetherActor_UpdateChargeAndCooldown(actor);
@@ -3591,19 +2846,20 @@ s32 TetherActor_InitializeFromScript(struct TetherActor *actor, u32 entry, u32 u
     return 0;
 }
 
-struct TetherActor *TetherActor_CreateFromScript(u32 a, u32 b)
+struct TetherActor *TetherActor_CreateFromScript(u32 entry, u32 unused)
 {
-    struct TetherActor *r;
+    struct TetherActor *actor;
+
     if (gTetherActor != 0)
         return gTetherActor;
-    r = Task_Create(9, sizeof(*r));
-    if (r) {
-        Task_SetCallbacks(r, (void (*)(void *))TetherActor_Tick,
+    actor = Task_Create(9, sizeof(*actor));
+    if (actor) {
+        Task_SetCallbacks(actor, (void (*)(void *))TetherActor_Tick,
                           (void (*)(void *))TetherActor_Destroy);
-        if (TetherActor_InitializeFromScript(r, a, b) < 0) {
-            Task_Kill(r);
+        if (TetherActor_InitializeFromScript(actor, entry, unused) < 0) {
+            Task_Kill(actor);
             return 0;
         }
     }
-    return r;
+    return actor;
 }

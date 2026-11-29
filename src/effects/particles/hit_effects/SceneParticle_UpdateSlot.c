@@ -1,8 +1,11 @@
 #include "effects/particles/scene_particle_pool.h"
 #include "effects/scene_particle_step.h"
-void SceneParticle_UpdateSlot(struct SceneParticlePool *p, struct SceneParticleSlot *slot)
+void SceneParticle_UpdateSlot(struct SceneParticlePool *pool, struct SceneParticleSlot *slot)
 {
-    struct SceneParticleEffect *sprite = &p->effects[slot->index];
+    struct SceneParticleEffect *sprite = &pool->effects[slot->index];
+    const u16 *graphics;
+    s32 index;
+
     if (slot->delay > 0) {
         slot->delay--;
         return;
@@ -11,11 +14,9 @@ void SceneParticle_UpdateSlot(struct SceneParticlePool *p, struct SceneParticleS
     sprite->position.x = slot->anchor->x + slot->offset.x;
     sprite->position.y = slot->anchor->y + slot->offset.y;
     sprite->position.z = slot->anchor->z + slot->offset.z;
-    {
-        s32 index = slot->index;
-        const u16 *graphics = p->graphicsResource;
-        if (SceneParticle_StepSprite(&p->sequences[index], sprite, graphics))
-            slot->state = 2;
-    }
+    index = slot->index;
+    graphics = pool->graphicsResource;
+    if (SceneParticle_StepSprite(&pool->sequences[index], sprite, graphics))
+        slot->state = 2;
     slot->frame++;
 }

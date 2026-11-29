@@ -4,10 +4,8 @@ struct SceneActorRegistryManager *SceneActorRegistry_GetManager(void);
 /* Byte98 and halfword1E6 are caller-supplied classification filters; the
  * field1E6 interpretation remains tentative. The registry has a NULL-actor
  * terminal node and requires an allocated head. */
-s32 SceneActorRegistry_CountLivingByCategoryAndField(s32 inputCategory, s32 inputField)
+s32 SceneActorRegistry_CountLivingByCategoryAndField(s32 category, s32 field)
 {
-    s32 category = inputCategory;
-    s32 field = inputField;
     struct SceneActorRegistryNode *node;
     struct ChaseActor *actor;
     s32 count;
@@ -20,8 +18,7 @@ s32 SceneActorRegistry_CountLivingByCategoryAndField(s32 inputCategory, s32 inpu
         do {
             if (actor->base.health > 0) {
                 u32 offset = 0x2d0;
-                u32 *flags = &actor->base.statusFlags;
-                if (!(*flags & mask) && actor->base.category == category) {
+                if (!(actor->base.statusFlags & mask) && actor->base.category == category) {
                     offset -= 0xea;
                     {
                         u16 *criterion = (void *)(((u8 *)actor) - (-offset));

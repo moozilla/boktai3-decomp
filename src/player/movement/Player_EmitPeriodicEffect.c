@@ -1,12 +1,10 @@
 #include "global.h"
+#include "player/player.h"
 
-void SceneActor_SpawnModeParticles(u8 *);
+void SceneActor_SpawnModeParticles(struct Player *);
 
-void Player_EmitPeriodicEffect(u8 *p)
+void Player_EmitPeriodicEffect(struct Player *p)
 {
-    u16 *q;
-
     SceneActor_SpawnModeParticles(p);
-    q = (u16 *)(p + 0x442);
-    *q = *q + 1;
+    p->particleEmissionCount++;
 }

@@ -7,6 +7,7 @@ struct EffectScriptArgs {
 s32 Player_IsSlotInActionTwelveOrThirtyEight(s32);
 void ActorEffect_UpdateIdleScript(struct SabataAttackActor *actor)
 {
+    u32 animation;
     struct SabataAttackActor *scriptsActor = actor;
     /* This path fills the argument slots and passes the adjacent uninitialized descriptor. */
     struct {
@@ -15,10 +16,8 @@ void ActorEffect_UpdateIdleScript(struct SabataAttackActor *actor)
     } call;
     if (Sabata_TakeQueued(actor)) {
         actor->alternateDirection = actor->requestedDirection;
-        {
-            u32 animation = 14;
-            actor->state = animation;
-        }
+        animation = 14;
+        actor->state = animation;
     } else if (actor->pending) {
         s32 busy = Player_IsSlotInActionTwelveOrThirtyEight(0);
         if (!busy) {

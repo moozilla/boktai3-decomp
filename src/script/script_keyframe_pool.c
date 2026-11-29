@@ -42,11 +42,8 @@ missing:
 void ScriptKeyframe_SetFrameFromScript(void)
 {
     struct ScriptKeyframeEntry *entry = ScriptKeyframe_FindFromScript();
-    if (entry && Script_SeekToKeyword('p')) {
-        union ScriptKeyframeAnimation *animation = &entry->animation;
-        struct ProjectedDisplayResource *resource = &entry->resource;
-        Anim_LoadKeyframe(animation, resource, (u16)Script_GetValue(), 0);
-    }
+    if (entry && Script_SeekToKeyword('p'))
+        Anim_LoadKeyframe(&entry->animation, &entry->resource, (u16)Script_GetValue(), 0);
 }
 
 void ScriptKeyframe_SetMirrorFromScript(void)
@@ -135,15 +132,14 @@ void ScriptKeyframe_AddFromScript(void)
     struct ScriptKeyframeEntry *entry;
     struct ProjectedDisplayResource *resource;
     struct ContactPosition *position;
-    u32 value, frame, mode, priority;
+    u32 frame, mode, priority;
     if (!manager || manager->count >= manager->capacity)
         return;
     entry = &manager->entries[manager->count];
-    value = Script_SeekToKeyword('n');
-    if (value)
+    if (Script_SeekToKeyword('n'))
         entry->tag = Script_GetValue();
     else
-        entry->tag = value;
+        entry->tag = 0;
     if (!Script_SeekToKeyword('d'))
         return;
     {
@@ -185,42 +181,29 @@ void ScriptKeyframe_AddFromScript(void)
             position = &entry->position;
         }
     }
-    AnimSprite_InitLinked(&entry->animation, &entry->resource, (u16)frame, mode, (u8)priority, 0, 60,
-                      position);
-    value = Script_SeekToKeyword('A');
-    if (value)
+    AnimSprite_InitLinked(&entry->animation, &entry->resource, (u16)frame, mode, (u8)priority, 0,
+                          60, position);
+    if (Script_SeekToKeyword('A'))
         entry->conditionalVisibility = Script_GetValue();
     else
-        entry->conditionalVisibility = value;
+        entry->conditionalVisibility = 0;
     entry->hidden = 0;
     gScriptKeyframeManager->count++;
 }
 
 u32 ScriptKeyframe_TickManager(struct ScriptKeyframeManager *manager)
 {
-    s32 index = 0;
-    if (index < manager->count) {
-        struct ScriptKeyframeEntry *entry = manager->entries;
-        do {
-            ScriptKeyframe_UpdateEntry(entry);
-            entry++;
-            index++;
-        } while (index < manager->count);
-    }
+    s32 i;
+    for (i = 0; i < manager->count; i++)
+        ScriptKeyframe_UpdateEntry(&manager->entries[i]);
     return 0;
 }
 
 s32 ScriptKeyframe_DestroyManager(struct ScriptKeyframeManager *manager)
 {
-    s32 index = 0;
-    if (index < manager->count) {
-        union ScriptKeyframeAnimation *animation = &manager->entries[0].animation;
-        do {
-            Anim_Remove(animation);
-            animation = (void *)((u8 *)animation + sizeof(struct ScriptKeyframeEntry));
-            index++;
-        } while (index < manager->count);
-    }
+    s32 i;
+    for (i = 0; i < manager->count; i++)
+        Anim_Remove(&manager->entries[i].animation);
     gScriptKeyframeManager = 0;
     return 0;
 }

@@ -27,11 +27,10 @@ void DamageController_AccumulateHit(struct DamageCollider *attack, struct Damage
 
 s32 DamageController_Update(struct DamageController *controller)
 {
-    /* Each script receives its separate descriptor in this block. The original
-     * writes only the hit coordinates, leaving both descriptors uninitialized. */
-    struct {
-        s32 values[3], deathArgs[2], hitArgs[2];
-    } call;
+    /* The original writes only the hit coordinates; both descriptors are uninitialized. */
+    s32 values[3];
+    s32 deathArgs[2];
+    s32 hitArgs[2];
     struct DamageCollider *collider = &controller->collider;
     if (controller->cooldown) {
         controller->cooldown--;
@@ -44,20 +43,20 @@ s32 DamageController_Update(struct DamageController *controller)
         controller->health -= collider->damage;
         if (controller->health < 0) {
             if (controller->deathScript) {
-                call.values[0] = controller->hitPosition.x;
-                call.values[1] = controller->hitPosition.y;
-                call.values[2] = controller->hitPosition.z;
-                Script_Call(controller->deathScript, call.deathArgs);
+                values[0] = controller->hitPosition.x;
+                values[1] = controller->hitPosition.y;
+                values[2] = controller->hitPosition.z;
+                Script_Call(controller->deathScript, deathArgs);
             }
             if (controller->flags & 1)
                 Task_Kill(controller);
             else
                 controller->health = controller->maximum;
         } else if (controller->hitScript) {
-            call.values[0] = controller->hitPosition.x;
-            call.values[1] = controller->hitPosition.y;
-            call.values[2] = controller->hitPosition.z;
-            Script_Call(controller->hitScript, call.hitArgs);
+            values[0] = controller->hitPosition.x;
+            values[1] = controller->hitPosition.y;
+            values[2] = controller->hitPosition.z;
+            Script_Call(controller->hitScript, hitArgs);
         }
         collider->damage = 0;
     }
@@ -75,10 +74,10 @@ s32 DamageController_Initialize(struct DamageController *controller, u32 id)
     struct DamagePackedVec position, size, offset;
     struct DamageCollider *collider;
     controller->id = id;
-    controller->maximum = Script_GetKeywordValue(108, 100);
+    controller->maximum = Script_GetKeywordValue('l', 100);
     controller->health = controller->maximum;
-    controller->height = Script_GetKeywordValue(83, 16);
-    if (Script_SeekToKeyword(112)) {
+    controller->height = Script_GetKeywordValue('S', 16);
+    if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
         position.z = Script_GetValue();
@@ -87,7 +86,7 @@ s32 DamageController_Initialize(struct DamageController *controller, u32 id)
         position.y = 0;
         position.z = 0;
     }
-    if (Script_SeekToKeyword(115)) {
+    if (Script_SeekToKeyword('s')) {
         size.x = Script_GetValue();
         size.y = Script_GetValue();
         size.z = Script_GetValue();
@@ -96,7 +95,7 @@ s32 DamageController_Initialize(struct DamageController *controller, u32 id)
         size.y = 0;
         size.z = 0;
     }
-    if (Script_SeekToKeyword(111)) {
+    if (Script_SeekToKeyword('o')) {
         offset.x = Script_GetValue();
         offset.y = Script_GetValue();
         offset.z = Script_GetValue();
@@ -111,30 +110,30 @@ s32 DamageController_Initialize(struct DamageController *controller, u32 id)
     Collider_SetCallback(collider, DamageController_AccumulateHit, controller);
     Collider_SetBodyProperties(collider, 0, 0, 0);
     Collider_Refresh(collider);
-    controller->flags = Script_GetKeywordValue(102, 0);
-    if (Script_SeekToKeyword(119)) {
+    controller->flags = Script_GetKeywordValue('f', 0);
+    if (Script_SeekToKeyword('w')) {
         controller->kindMask = Script_GetValue();
     } else {
         controller->kindMask = 0;
         controller->flags |= 8;
     }
-    if (Script_SeekToKeyword(97)) {
+    if (Script_SeekToKeyword('a')) {
         controller->flagMask = Script_GetValue();
     } else {
         controller->flagMask = 0;
         controller->flags |= 16;
     }
-    controller->hitScript = Script_GetKeywordValue(68, 0);
-    controller->deathScript = Script_GetKeywordValue(100, 0);
+    controller->hitScript = Script_GetKeywordValue('D', 0);
+    controller->deathScript = Script_GetKeywordValue('d', 0);
     controller->cooldown = 0;
-    controller->delay = Script_GetKeywordValue(105, 0);
+    controller->delay = Script_GetKeywordValue('i', 0);
     return 0;
 }
 
 void *DamageController_Create(u32 arg)
 {
-    void *obj;
-    obj = Task_Create(8, 0x90);
+    struct DamageController *obj;
+    obj = Task_Create(8, sizeof(*obj));
     if (obj != 0) {
         Task_SetCallbacks(obj, DamageController_Update, DamageController_Destroy);
         if (DamageController_Initialize(obj, arg) < 0) {

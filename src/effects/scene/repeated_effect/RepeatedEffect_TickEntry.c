@@ -5,16 +5,14 @@ void RepeatedEffect_TickEntry(struct RepeatedEffect *effect)
     if (effect->constrainCell) {
         if (effect->cell == (u32)gGameState->region) {
             if (!effect->constrained)
-                effect->collider.flags &= 0xFFFB;
+                effect->collider.flags &= ~4;
             Callback_InvokeActor(effect, effect->update);
         } else {
-            u8 constrainedValue = effect->constrained;
-            u8 *constrained = &effect->constrained;
-            if (constrainedValue) {
+            if (effect->constrained) {
                 u8 state = effect->state;
                 if (state == 0) {
                     RepeatedEffect_SetState(effect, 0, RepeatedEffect_TickNeutral);
-                    effect->sprite.frame = state;
+                    effect->sprite.frame = 0;
                     effect->flashing = 0;
                     effect->request = 0;
                 } else if (state == 2) {
@@ -27,7 +25,7 @@ void RepeatedEffect_TickEntry(struct RepeatedEffect *effect)
                     effect->transitionHold = 16;
                 }
                 effect->collider.flags |= 4;
-                *constrained = 0;
+                effect->constrained = 0;
             }
         }
     } else

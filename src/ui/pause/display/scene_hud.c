@@ -23,8 +23,6 @@ s32 PauseDisplay_GetItemConditionFrame(u32 slot)
     return frame + 395;
 }
 
-#define SceneHud_GetSelectedAction Inventory_GetQuantityByStorage
-
 s32 Anim_LoadKeyframe(void *, void *, u32, u32);
 
 s32 Script_ParseStringRef(const void *);
@@ -57,7 +55,7 @@ void SceneHud_ShowActionPreview(struct SceneHudState *s)
         ScrollingDialogue_ClearScript();
     } else {
         PauseMenu_ClearSpriteFlags(s, 59, 1);
-        Anim_LoadKeyframe(&s->actionAnimation, s->motionResource, (u16)keyframe, 1);
+        Anim_LoadKeyframe(&s->actionAnimation, &s->motionResource, (u16)keyframe, 1);
         MessageWindow_SetDisplayMode(1);
         MessageWindow_SetMessageTable(s->actionTextScript);
         MessageWindow_SetBounds(2, 16, 28, 2);
@@ -131,7 +129,7 @@ void SceneHud_RefreshActionIcons(struct SceneHudState *owner)
         } else {
             struct AnimSprite *current = ((struct SceneHudState *)base)->categoryWidgets + 10;
             current->flags &= ~1;
-            Anim_LoadKeyframe(w, owner->motionResource, (u16)Selection_GetDisplayFrame(action), 1);
+            Anim_LoadKeyframe(w, &owner->motionResource, (u16)Selection_GetDisplayFrame(action), 1);
             if (*category == 0) {
                 if ((u32)(action - 30) <= 1 || SceneHud_CanApplySelectedAction(action))
                     PauseMenu_SetSpritePalette(w, 0x373);
@@ -145,41 +143,28 @@ void SceneHud_RefreshActionIcons(struct SceneHudState *owner)
     owner = NULL;
 }
 
-#define SceneHud_FindCategoryAction Inventory_GetQuantityByStorage
+s32 Inventory_GetQuantityByStorage(u32, u32);
 
-#define SceneHud_SetIconPalette     PauseMenu_SetSpritePalette
-
-s32 SceneHud_FindCategoryAction(u32, u32);
-
-void SceneHud_SetIconPalette(struct AnimSprite *, u16);
+void PauseMenu_SetSpritePalette(struct AnimSprite *, u16);
 
 void SceneHud_BeginActionIconMotion(struct SceneHudState *s, s32 index, s32 source, s32 target)
 {
     struct AnimSprite *w = &s->motionWidgets[index];
-    void *resource;
     w->flags &= ~1;
-    resource = s->motionResource;
     Anim_LoadKeyframe(
-        w, resource,
-        (u16)Selection_GetDisplayFrame(SceneHud_FindCategoryAction(s->actionCategory, source)), 1);
+        w, &s->motionResource,
+        (u16)Selection_GetDisplayFrame(Inventory_GetQuantityByStorage(s->actionCategory, source)),
+        1);
     SceneHud_GetActionIconPosition(&w->position, source);
     SceneHud_GetActionIconPosition(&s->actionTargets[index], target);
-    source += 10;
-    s = (struct SceneHudState *)((u8 *)s + source * 0x60);
-    s = (struct SceneHudState *)((u8 *)s + 0x145a);
-    SceneHud_SetIconPalette(w, *(u16 *)s);
+    PauseMenu_SetSpritePalette(w, s->categoryWidgets[source + 10].paletteBank);
 }
-
-#define SceneHud_ClearWidgetFlags PauseMenu_ClearSpriteFlags
-
-#define SceneHud_SetWidgetFlags   PauseMenu_AddSpriteFlags
 
 void Hud_RestoreSecondaryGridSelection(void *);
 
 void Inventory_InitializeSelectionGrid(void *, s32, s32);
 
-
-void SceneHud_SetWidgetFlags(void *, s32, u32);
+void PauseMenu_AddSpriteFlags(void *, s32, u32);
 
 void InventoryPanel_ShowStatusIcons(void *);
 
@@ -195,17 +180,15 @@ void PauseMenu_UpdateItemActions(void);
 
 void SceneHud_ReturnToActionGrid(struct SceneHudState *s)
 {
-    void *input;
     SceneHud_RefreshActionIcons(s);
-    input = s->actionInput;
-    Hud_RestoreSecondaryGridSelection(input);
+    Hud_RestoreSecondaryGridSelection(s->actionInput);
     if (s->mode == 1)
-        Inventory_InitializeSelectionGrid(input, 1, 0xe1);
+        Inventory_InitializeSelectionGrid(s->actionInput, 1, 0xe1);
     else
-        Inventory_InitializeSelectionGrid(input, 1, 0x61);
-    SceneHud_ClearWidgetFlags(s, 4, 1);
-    SceneHud_SetWidgetFlags(s, 6, 1);
-    SceneHud_SetWidgetFlags(s, 5, 1);
+        Inventory_InitializeSelectionGrid(s->actionInput, 1, 0x61);
+    PauseMenu_ClearSpriteFlags(s, 4, 1);
+    PauseMenu_AddSpriteFlags(s, 6, 1);
+    PauseMenu_AddSpriteFlags(s, 5, 1);
     SceneHud_GetActionIconPosition(&s->categoryWidgets[4].position, s->actionCursor);
     SceneHud_ShowActionPreview(s);
     InventoryPanel_ShowStatusIcons(s);
@@ -222,73 +205,53 @@ void InventoryGrid_BeginNumberPhase(void);
 void SceneHud_BeginSelectedActionTransfer(struct SceneHudState *s)
 {
     struct ContactPosition from;
-    struct SceneInputPackedPosition to;
-    u8 *selection = &s->actionSelection;
-    u32 index = *selection + 10;
-    u32 offset = index * 0x60;
-    u8 *base = (u8 *)s + 0x1428;
-    u32 *flags = (u32 *)(base + offset);
+    struct ContactPosition to;
     s32 keyframe;
-    u32 later;
-    *flags |= 1;
+    s->categoryWidgets[s->actionSelection + 10].flags |= 1;
     SceneHud_GetActionIconPosition(&from, s->actionCursor);
     to.x = 16;
     to.y = 48;
     to.z = 0;
-    keyframe =
-        Selection_GetDisplayFrame(SceneHud_FindCategoryAction(s->actionCategory, *selection));
-    later = *selection + 10;
-    PauseMenu_BeginSpriteMotion(s, 0, keyframe, s->categoryWidgets[later].paletteBank, &from, &to, 24,
-                             16);
+    keyframe = Selection_GetDisplayFrame(
+        Inventory_GetQuantityByStorage(s->actionCategory, s->actionSelection));
+    PauseMenu_BeginSpriteMotion(s, 0, keyframe,
+                                s->categoryWidgets[s->actionSelection + 10].paletteBank, &from, &to,
+                                24, 16);
     Sound_PlaySong(0x38a);
     Hud_SetInteractionCallback(s, InventoryGrid_BeginNumberPhase, 1);
 }
 
-#define SceneItem_SelectRandomSpecialItem Inventory_RollIcePopStick
+u32 Inventory_RollIcePopStick(void);
 
-#define SceneItem_SetSlotItem             Inventory_SetItemId
-
-u32 SceneItem_SelectRandomSpecialItem(void);
-
-void SceneItem_SetSlotItem(s32, s32);
+void Inventory_SetItemId(s32, s32);
 
 void SceneHud_FinishRandomActionReturn(struct SceneHudState *);
 
 void SceneHud_BeginRandomActionReturn(struct SceneHudState *s)
 {
-    struct SceneInputPackedPosition from;
+    struct ContactPosition from;
     struct ContactPosition to;
-    u8 *selection = &s->actionSelection;
-    u32 index = *selection + 10;
-    u32 offset = index * 0x60;
-    u8 *base = (u8 *)s + 0x1428;
-    u32 *flags = (u32 *)(base + offset);
     u32 item;
-    u32 later;
     s32 keyframe;
-    *flags |= 1;
+    s->categoryWidgets[s->actionSelection + 10].flags |= 1;
     s->motionWidgets[0].flags &= ~1;
     from.x = 16;
     from.y = 48;
     from.z = 0;
     SceneHud_GetActionIconPosition(&to, s->actionCursor);
-    item = SceneItem_SelectRandomSpecialItem();
-    SceneItem_SetSlotItem(*selection, SceneItem_SelectRandomSpecialItem());
+    item = Inventory_RollIcePopStick();
+    Inventory_SetItemId(s->actionSelection, Inventory_RollIcePopStick());
     keyframe = Selection_GetDisplayFrame(item);
-    later = *selection + 10;
-    PauseMenu_BeginSpriteMotion(s, 0, keyframe, s->categoryWidgets[later].paletteBank, &from, &to, 24,
-                             16);
+    PauseMenu_BeginSpriteMotion(s, 0, keyframe,
+                                s->categoryWidgets[s->actionSelection + 10].paletteBank, &from, &to,
+                                24, 16);
     Sound_PlaySong(0x38a);
     Hud_SetInteractionCallback(s, SceneHud_FinishRandomActionReturn, 1);
 }
 
-#define SceneItem_GetSlotItem   Inventory_GetItemId
+u32 PauseMenu_UpdateSpriteMotion(void *, u32);
 
-#define SceneHud_TickIconMotion PauseMenu_UpdateSpriteMotion
-
-u32 SceneHud_TickIconMotion(void *, u32);
-
-s32 SceneItem_GetSlotItem(u32);
+s32 Inventory_GetItemId(u32);
 
 void SceneHud_UpdateActionSelection(void);
 
@@ -298,18 +261,16 @@ void InventoryPanel_DrawStatComparison(void *, s32, s32, s32, s32, s32);
 
 void SceneHud_FinishRandomActionReturn(struct SceneHudState *s)
 {
-    void *input;
-    if (SceneHud_TickIconMotion(s, 0)) {
-        if (SceneItem_GetSlotItem(s->actionSelection) == 31)
+    if (PauseMenu_UpdateSpriteMotion(s, 0)) {
+        if (Inventory_GetItemId(s->actionSelection) == 31)
             Sound_PlaySong(0x123);
         s->motionWidgets[0].flags |= 1;
         SceneHud_RefreshActionIcons(s);
         Hud_SetInteractionCallback(s, SceneHud_UpdateActionSelection, 1);
-        input = s->actionInput;
-        Inventory_InitializeSelectionGrid(input, 1, 0);
+        Inventory_InitializeSelectionGrid(s->actionInput, 1, 0);
         SceneHud_GetActionIconPosition(&s->categoryWidgets[5].position, s->actionCursor);
         SceneHud_ShowActionPreview(s);
-        Hud_SaveGridSelection(input);
+        Hud_SaveGridSelection(s->actionInput);
         InventoryPanel_ShowStatusIcons(s);
         MenuDisplay_UpdateActionPrompt(s, 4);
         InventoryPanel_DrawStatComparison(s, 0, 0, 0, 1, 0);

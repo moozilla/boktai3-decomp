@@ -1,13 +1,10 @@
-#include "global.h"
 #include "engine/runtime.h"
+#include "scene/terrain/path.h"
+#include "objects/warp_circle/engine_map.h"
 #include "engine/engine_globals.h"
-struct A {
-    u8 p[0xc];
-    void *fc;
-};
-void *ScriptProc_Start(u32, u16);
-u32 Terrain_LoadBoxesResource(u16 v)
+u32 Terrain_LoadBoxesResource(u16 id)
 {
-    ((struct A *)gTerrainMap)->fc = ScriptProc_Start(0xDCFB, v);
-    return gTrapDispatchStarted = 0;
+    gTerrainMap->boxes = ScriptProc_Start(0xDCFB, id);
+    gTrapDispatchStarted = 0;
+    return 0;
 }

@@ -12,11 +12,6 @@ void Character_SetLowResourceColorEffect(void *, void *);
 void ActorMarkerPool_ShowMarker(s32);
 void Actor_ClampMovementSpeed(void *);
 
-static inline s32 Scale(s32 n)
-{
-    return n >= 0 ? n >> 12 : -((-n) >> 12);
-}
-
 void sub_0803BC88(struct ScenePoolActor *a, struct ScenePoolEntry *e, u32 index)
 {
     s32 speed;

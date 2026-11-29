@@ -6,6 +6,8 @@
 #include "engine/video/anim_sprite.h"
 #include "scene/collision/contact_collider.h"
 
+#define HRESVELGR_ANIMATION_COUNT 39 /* animations 1 and up are real */
+
 struct HresvelgrTravelActor {
     u8 pad0[0x51];
     u8 facing;
@@ -27,14 +29,15 @@ struct HresvelgrTravelActor {
     u8 padB3[0xBC - 0xB3];
     u32 contactFlags, contactAttributes;
     u32 actionTimer; /* 0xC4: StateActor actionTimer. */
-    u8 padC8[0xCC - 0xC8];
+    u32 targetDistance; /* 0xC8 */
     u8 targetHeading;
     u8 padCD[0xE4 - 0xCD];
     u8 swayAngle;
-    u8 padE5[0x100 - 0xE5];
+    u8 padE5[0xF0 - 0xE5];
+    u32 eventScripts[4]; /* 0xF0 */
     void *actionCallback; /* 0x100: StateActor actionCallback. */
     void *callback;
-    u8 pad108[4];
+    void *actionRequestCallback; /* 0x108 */
     struct Player *player;
     struct SceneVec *origin;
     s8 savedHeading;
@@ -51,14 +54,23 @@ struct HresvelgrTravelActor {
     s16 motionX, motionY, motionZ, motionW;
     u8 pad324[7];
     u8 side;
-    u8 pad32C[4];
+    u16 sequence, sequenceStep; /* 0x32C: position in the action sequence. */
     u16 chargeCount;
-    u8 pad332[4];
+    u8 pad332[2];
+    s16 turn; /* 0x334: signed heading change of the turning charge, chosen on contact. */
     u16 burstCount;
     struct SceneVec shotOffsets[4];
-    u8 pad358[0x372 - 0x358];
+    u16 unknown358, unknown35A, unknown35C;
+    s16 shotCount, shotRange, shotSpeed; /* 0x35E: shot pool setup values */
+    s16 effectCount, effectRange, effectLifetime;
+    s16 projectileCount, projectileRange, projectileLifetime;
+    s16 releaseHeight; /* 0x370: height passed to the released player's position request. */
     u16 backgroundState;
-    u8 pad374[0x382 - 0x374];
+    u16 attackDamage; /* 0x374 */
+    s16 lowerBodyDamage, bodyDamage;
+    u16 unknown37A;
+    u16 playerCount;
+    u16 unknown37E, unknown380;
     u8 cameraState;
     u8 behaviorFinished;
     void *savedCallback;
@@ -67,7 +79,7 @@ struct HresvelgrTravelActor {
     struct ContactPosition bodyOffset; /* 0x38C */
     struct SceneVec bodyRotation; /* 0x394 */
     struct SceneVec target, delta;
-    u8 pad3AC[8];
+    struct SceneVec savedPosition; /* 0x3AC */
     u8 scaledShadow[0x6C];
     void *hazards; /* 0x420: growth hazard list visited by Hresvelgr_UpdateHazardVisit. */
     u16 normalPalette[16][16]; /* 0x424: copied from bank 0x2F0 at initialization. */

@@ -79,13 +79,11 @@ struct SceneActor *Actor_Allocate(int unused, int variant)
 int Actor_InitMotion(struct SceneActor *actor, int id, const struct ContactPosition *position,
                      int direction)
 {
-    struct SceneActorBody *body;
     int result;
     actor->direction = direction;
-    body = &actor->body;
-    SceneBody_Init(body, id, position, (u8)direction, 7, actor);
-    result = SceneBody_SetPositionTarget(body, &actor->positionLink);
-    SceneActorBody_SetFlags(body, 4);
+    SceneBody_Init(&actor->body, id, position, (u8)direction, 7, actor);
+    result = SceneBody_SetPositionTarget(&actor->body, &actor->positionLink);
+    SceneActorBody_SetFlags(&actor->body, 4);
     return result;
 }
 
@@ -121,18 +119,15 @@ int Actor_InitDrawable(struct SceneActor *actor, int kind, int resourceId, int s
 int Actor_InitShadow(struct SceneActor *actor, int resourceId, int shadowKind, int graphicId,
                      int size)
 {
-    u8 kind;
     actor->shadowKind = shadowKind;
-    kind = shadowKind;
-    if (kind == 1) {
-        void *shadow = &actor->shadow;
-        Shadow_Initialize(shadow, resourceId, 1, size);
-        ActorShadow_Enable(shadow);
-    } else if (kind == 2) {
-        void *shadow = &actor->shadow;
-        ScaledShadow_Initialize(shadow, resourceId, size, size, size, size, 2000, 400, 2, 4, 1);
-        ScaledShadow_SetGraphic(shadow, 0x1c1b, graphicId);
-        ScaledShadow_Enable(shadow);
+    if (actor->shadowKind == 1) {
+        Shadow_Initialize(&actor->shadow, resourceId, 1, size);
+        ActorShadow_Enable(&actor->shadow);
+    } else if (actor->shadowKind == 2) {
+        ScaledShadow_Initialize(&actor->shadow, resourceId, size, size, size, size, 2000, 400, 2, 4,
+                                1);
+        ScaledShadow_SetGraphic(&actor->shadow, 0x1c1b, graphicId);
+        ScaledShadow_Enable(&actor->shadow);
     }
     return 0;
 }
@@ -227,18 +222,11 @@ int Actor_Destroy(struct SceneActor *actor)
 
 int Actor_RunCallbacks(void *context, struct SceneActor *actor)
 {
-    int callbackIndex;
-    void (**callback)(void *, struct SceneActor *);
+    int i;
     if (!actor->active)
         return -1;
-    callbackIndex = 0;
-    callback = actor->callbacks;
-    for (;;) {
-        if (*callback)
-            (*callback)(context, actor);
-        callback++;
-        callbackIndex++;
-        if (callbackIndex >= 4)
-            return 0;
-    }
+    for (i = 0; i < 4; i++)
+        if (actor->callbacks[i])
+            actor->callbacks[i](context, actor);
+    return 0;
 }

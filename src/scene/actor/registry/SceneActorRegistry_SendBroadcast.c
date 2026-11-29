@@ -1,16 +1,13 @@
 #include "scene/actor/scene_actor_registry.h"
 void SceneActorRegistry_SendBroadcast(u8 a, void *data)
 {
-    struct SceneActorRegistryNode *n = gSceneActorRegistryNode;
-    if (n != 0) {
-        while (n->next != 0) {
-            struct ChaseActor *o = n->actor;
-            void *callback;
-            if (a == 0) {
-                if ((callback = o->base.onMessage) != 0)
-                    sub_08249240(o, data, callback);
-            }
-            n = n->next;
-        }
+    struct SceneActorRegistryNode *node;
+    node = gSceneActorRegistryNode;
+    if (!node)
+        return;
+    for (; node->next; node = node->next) {
+        struct ChaseActor *actor = node->actor;
+        if (a == 0 && actor->base.onMessage)
+            actor->base.onMessage(actor, data);
     }
 }

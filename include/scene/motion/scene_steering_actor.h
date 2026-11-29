@@ -4,6 +4,15 @@
 #include "engine/task.h"
 /* Tentative eight-slot steering actor pool, global02000188. The prefix is a
  * sequence sprite, followed by a shadow and the actor's own contact collider. */
+/* Indices into the state callback table at 08605B98. */
+enum SceneSteeringState {
+    STEERING_INACTIVE,
+    STEERING_APPEAR,
+    STEERING_APPEAR_IDLE,
+    STEERING_BOB,
+    STEERING_FLY,
+    STEERING_DEPART,
+};
 struct SceneSteeringActor {
     u32 flags;
     u8 active, unknown5[2], priority;

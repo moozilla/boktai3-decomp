@@ -1,7 +1,8 @@
+#include "scene/motion/scene_actor_chase_shared.h"
+#include "scene/collision/contact_collider.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_control_motion.h"
-void SceneActorBehavior_ApplyContactReaction(struct ContactCollider *,
-                                             struct ContactCollider *,
+void SceneActorBehavior_ApplyContactReaction(struct ContactCollider *, struct ContactCollider *,
                                              struct RoomActor *);
 
 void SceneActorControl_ApplyContactPowerFloor(struct ContactCollider *source,
@@ -10,33 +11,14 @@ void SceneActorControl_ApplyContactPowerFloor(struct ContactCollider *source,
 {
     s32 power;
     u32 sample;
-    if (SceneActor_ActionsBlocked((void *)actor))
+    if (SceneActor_ActionsBlocked((struct RoomActor *)actor))
         return;
-    {
-        u32 mask = 0x800;
-        if (source->flags & mask)
-            return;
-    }
-    SceneActorBehavior_ApplyContactReaction(source, destination, (void *)actor);
-    {
-        union RandomTableView table = {(const u16 *)RANDOM_TABLE_ADDR};
-        u32 *cursor = &gRandomIndex;
-        u32 next = *cursor + 1;
-        *cursor = next & 1023;
-        sample = table.samples[*cursor];
-    }
-    {
-        s32 old = destination->responseParameter;
-        power = old - (sample & 15);
-    }
-    power = power < 20 ? 20 : power;
-    destination->responseParameter = power;
-    {
-        struct SceneActorControlMotionState *control = SceneActorControl_GetMotionState(actor);
-        u32 *flags = &control->flags3D4;
-        {
-            u32 mask = ~8;
-            *flags &= mask;
-        }
-    }
+    if (ContactCollider_TestFlags(source, 0x800))
+        return;
+    SceneActorBehavior_ApplyContactReaction(source, destination, (struct RoomActor *)actor);
+    gRandomIndex = (gRandomIndex + 1) & 0x3FF;
+    sample = ((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
+    power = destination->responseParameter - (sample & 15);
+    destination->responseParameter = power < 20 ? 20 : power;
+    SceneActorChase_ClearWordFlags(&SceneActorControl_GetMotionState(actor)->flags3D4, 8);
 }

@@ -8,26 +8,18 @@ void Shop_BeginSaleConfirmation(struct ShopControlView *panel)
             SceneInputPanel_ShowDescription(panel, 1, panel->equipmentText, 0);
             break;
         case 1: {
-            const void *message = panel->itemText;
-            s32 item = Inventory_GetItemId(panel->grid.savedSelection);
-            SceneInputPanel_ShowDescription(panel, 1, message, item);
+            SceneInputPanel_ShowDescription(panel, 1, panel->itemText,
+                                            Inventory_GetItemId(panel->grid.savedSelection));
             break;
         }
         case 2: {
-            const void *message = panel->consumableText;
-            u32 address = panel->grid.savedSelection;
-            struct GameState *game = gGameState;
-            s32 item;
-            address <<= 1;
-            address += (u32)game;
-            item = ((struct ShopConsumableSlot *)address)->id;
-            SceneInputPanel_ShowDescription(panel, 1, message, item);
+            SceneInputPanel_ShowDescription(panel, 1, panel->consumableText,
+                                            *(panel->grid.savedSelection + gGameState->table160));
             break;
         }
     }
     Shop_UpdateModePrompt(panel, 2);
     SceneInput_BeginChoice(&panel->display.prompt, &panel->display.widgetResource,
                            &panel->choiceValue, 0, &panel->choiceBlink);
-    Shop_SetControllerCallback(
-        panel, (ShopCallback)Shop_TickSaleConfirmation);
+    Shop_SetControllerCallback(panel, Shop_TickSaleConfirmation);
 }

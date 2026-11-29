@@ -2,6 +2,8 @@
 #include "scene/actor/scene_actor_reaction.h"
 #include "engine/engine.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
+#include "engine/word_flags.h"
+#include "scene/actor/scene_actor_drawable_flags.h"
 void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 static inline u8 IsControlled(struct ChaseActor *a)
 {
@@ -22,15 +24,7 @@ void SceneActorReaction_PlayStaggerBurst(struct ChaseActor *actor, s32 frame)
             SceneActorAnimation_SelectProfileEntry((void *)actor, 3);
         else
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
-        if (!actor->base.drawableKind) {
-            u32 *flags = actor->base.drawable;
-            u32 mask = ~1;
-            *flags &= mask;
-        } else {
-            struct AnimSprite *tile = (void *)((u8 *)actor->base.drawable + 0x20);
-            u32 mask = ~1;
-            tile->flags &= mask;
-        }
+        ActorStatus_ClearDrawableFlags(actor, 1);
         // The state is held in a variable for the store and then reset, so the
         // random mask below takes its own 3 from the bitfield store (r4 in the ROM).
         state = 3;
@@ -41,12 +35,7 @@ void SceneActorReaction_PlayStaggerBurst(struct ChaseActor *actor, s32 frame)
         actor->base.counter2AC = 0;
         actor->base.field2B1 = 1;
         actor->base.restart = 0;
-        {
-            u16 *flags = &actor->base.motionFlags;
-            u32 mask = ~0x20;
-            mask &= *flags;
-            *flags = mask;
-        }
+        HalfwordFlags_Clear(&actor->base.motionFlags, 0x20);
         SceneActorPlacement_PlayCategoryResponseSound((void *)actor);
         Sound_PlaySong(298);
         range.x = 60;
@@ -67,9 +56,7 @@ void SceneActorReaction_PlayStaggerBurst(struct ChaseActor *actor, s32 frame)
     } else
         ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->state2C = 0;
     if (frame > 15) {
-        u32 mask = 2;
-        u16 masked = actor->base.motionFlags;
-        masked &= mask;
+        u16 masked = HalfwordFlags_Test(2, &actor->base.motionFlags);
         if (masked) {
             SceneActorTerrain_EnterState(actor, 3, 0, 0);
             SceneActorTerrain_InstallControl(actor, group->contactControl, 7);

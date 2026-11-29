@@ -48,11 +48,13 @@ s32 SceneCharacter_CommandFromScript(void)
 {
     s32 tag = 0;
     s32 sound = 0x34;
-    void *manager = gSceneActorListManager;
     struct SceneNpc *npc;
     u8 mode;
     void (*updates[2])(void);
-    if (!manager || !(npc = Actor_FindById(manager, Script_GetKeywordValue('n', 0))))
+    struct SceneActorBody *body;
+    s32 speed;
+    if (!gSceneActorListManager ||
+        !(npc = Actor_FindById(gSceneActorListManager, Script_GetKeywordValue('n', 0))))
         return -1;
     if (Script_SeekToKeyword('C')) {
         tag = Script_GetValue();
@@ -71,13 +73,11 @@ s32 SceneCharacter_CommandFromScript(void)
             sound = 0x34;
         x->bankA = sound;
         x->tag = 0;
-        {
-            struct SceneActorBody *body = &npc->body;
-            s32 speed = 400;
-            body->positionOffset.x = 0;
-            body->positionOffset.y = speed;
-            body->positionOffset.z = 0;
-        }
+        body = &npc->body;
+        speed = 400;
+        body->positionOffset.x = 0;
+        body->positionOffset.y = speed;
+        body->positionOffset.z = 0;
     }
     switch (Script_GetKeywordValue('i', 0)) {
         case 0: {
@@ -130,7 +130,7 @@ s32 SceneCharacter_CommandFromScript(void)
                 mode = 6;
                 npc->stage = 0;
                 npc->stageEntered = 0;
-                npc->state = mode;
+                npc->state = 6;
                 npc->timer = 0;
                 npc->commandEntered = 1;
                 fn = Actor_OnConfiguredAnimationUpdate;
@@ -145,7 +145,7 @@ s32 SceneCharacter_CommandFromScript(void)
             mode = 6;
             npc->stage = 0;
             npc->stageEntered = 0;
-            npc->state = mode;
+            npc->state = 6;
             npc->timer = 0;
             npc->commandEntered = 1;
             updates[0] = Actor_OnConfiguredAnimationUpdate;

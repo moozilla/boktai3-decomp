@@ -1,8 +1,10 @@
+#include "engine/math/math_shift.h"
 #include "scene/actor/scene_actor_behavior.h"
 #include "scene/actor/scene_event_dispatch.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/motion/scene_actor_chase_reaction.h"
 #include "scene/actor/scene_actor_status.h"
+#include "scene/motion/scene_actor_chase_shared.h"
 struct ActorCommand {
     u8 unknown0[6];
     u8 command, unknown7;
@@ -25,11 +27,6 @@ void *ActorAttachment_CreatePartsSlotWithCount(u32, void *, u32, s32, u32, void 
 void *ActorAttachment_UpdateFromDescriptor(void *, void *, u32, u32, u32, u32, s32, s32);
 void *ActorAttachment_ReleaseResource(void *, u32, u32);
 void *ActorAttachment_ReleasePartsResource(void *, u32, u32);
-static inline void Command_SetMotionFlag(u32 bits, struct SceneActorChaseFlags16 *field)
-{
-    field->value = bits | field->value;
-}
-
 static inline u8 HasGroup(struct ChaseActor *actor)
 {
     if (actor->base.object == (void *)1)
@@ -49,10 +46,9 @@ union CommandWorkspace {
     } offset;
 };
 // confidence=low: dispatches pending receiver commands and attachment requests.
-s32 SceneActorReaction_DispatchPendingCommands(struct ChaseActor *input)
+s32 SceneActorReaction_DispatchPendingCommands(struct ChaseActor *actor)
 {
-    struct ChaseActor *actor = input;
-    struct SceneEventReceiver *receiver = NULL;
+    struct SceneEventReceiver *receiver;
     struct SceneActorChaseGroup *group;
     void *attachment;
     union CommandWorkspace workspace;
@@ -65,7 +61,7 @@ s32 SceneActorReaction_DispatchPendingCommands(struct ChaseActor *input)
     else
         group = 0;
     attachment = 0;
-    receiver = (struct SceneEventReceiver *)actor->base.receiver;
+    receiver = actor->base.receiver;
     category = actor->base.category;
     i = 0;
     if (i < receiver->count[gSceneEventDispatchState->phase]) {
@@ -87,39 +83,29 @@ s32 SceneActorReaction_DispatchPendingCommands(struct ChaseActor *input)
                         ((struct SceneActorBehaviorDestination *)group->route)->destination.z =
                             command->data.args[2];
                         if (command->data.args[3])
-                            Command_SetMotionFlag(
-                                0x200, (struct SceneActorChaseFlags16 *)&actor->base.motionFlags);
+                            SceneActorChase_SetMotionFlags(actor, 0x200);
                         else
-                            SceneActorChase_ClearFlagComponent(
-                                (struct SceneActorChaseFlags16 *)&actor->base.motionFlags, 0x200);
+                            SceneActorChase_ClearMotionFlagComponent(actor, 0x200);
                         ((struct SceneActorBehaviorDestination *)group->route)->position =
                             ((struct SceneActorBehaviorDestination *)group->route)->destination;
                         SetBehaviorAndIdle(actor, 2, 3);
                     }
                     break;
                 case 1: {
-                    s32 direction = actor->base.body.direction;
+                    s32 direction = (Math_ShiftTowardZero(actor->base.body.direction, 5) + 3) & 7;
                     s32 delta;
-                    if (direction >= 0)
-                        direction >>= 5;
-                    else
-                        direction = -((-direction) >> 5);
-                    direction = (direction + 3) & 7;
-                    delta = command->data.args[0] - direction;
-                    if (delta < 0)
-                        delta = -delta;
+                    delta = abs(command->data.args[0] - direction);
                     if (category == 23) {
                         if (delta) {
-                            actor->base.nextDirection =
-                                ((u8)command->data.args[0] + 5 & 7) << 5;
+                            actor->base.nextDirection = ((u8)command->data.args[0] + 5 & 7) << 5;
                             SetBehaviorAndIdle(actor, 2, 4);
                         } else
-                            Trigger_ConsumePending(((struct SceneEventReceiver *)actor->base.receiver), 1);
+                            Trigger_ConsumePending(actor->base.receiver, 1);
                     } else if (delta > 1) {
                         actor->base.nextDirection = command->data.args[0];
                         SetBehaviorAndIdle(actor, 2, 4);
                     } else
-                        Trigger_ConsumePending(((struct SceneEventReceiver *)actor->base.receiver), 1);
+                        Trigger_ConsumePending(actor->base.receiver, 1);
                     break;
                 }
                 case 2:
@@ -181,43 +167,32 @@ s32 SceneActorReaction_DispatchPendingCommands(struct ChaseActor *input)
                                                                   category);
                             break;
                         case 4: {
-                            s16 *value;
-                            s16 *initial;
-                            s32 initialValue;
-                            actor->base.attachmentTimer =
-                                command->data.attachment.value;
-                            value = (s16 *)&actor->base.attachmentTimer;
-                            actor->base.attachmentRestart =
-                                command->data.attachment.initial;
-                            initial = &actor->base.attachmentRestart;
+                            s32 restart;
+                            actor->base.attachmentTimer = command->data.attachment.value;
+                            actor->base.attachmentRestart = command->data.attachment.initial;
                             SceneActorAttachment_SelectOffsets(category, 1, &workspace.offset.y,
                                                                &workspace.offset.z);
-                            initialValue = *initial;
+                            restart = actor->base.attachmentRestart;
                             attachment = ActorAttachment_CreateValueSpriteSlot(
                                 0, &actor->base.body.position, actor->base.body.id,
-                                workspace.offset.y, workspace.offset.z, category, value,
-                                initialValue, 0, actor, &actor->base.body.id);
+                                workspace.offset.y, workspace.offset.z, category,
+                                (s16 *)&actor->base.attachmentTimer, restart, 0, actor,
+                                &actor->base.body.id);
                             break;
                         }
                         case 5: {
-                            s16 *value;
-                            s16 *initial;
-                            s32 initialValue;
+                            s32 restart;
                             s32 count;
-                            actor->base.attachmentTimer =
-                                command->data.attachment.value;
-                            value = (s16 *)&actor->base.attachmentTimer;
-                            actor->base.attachmentRestart =
-                                command->data.attachment.initial;
-                            initial = &actor->base.attachmentRestart;
+                            actor->base.attachmentTimer = command->data.attachment.value;
+                            actor->base.attachmentRestart = command->data.attachment.initial;
                             count = command->data.attachment.count;
                             SceneActorAttachment_SelectOffsets(category, 3, &workspace.offset.y,
                                                                &workspace.offset.z);
-                            initialValue = *initial;
+                            restart = actor->base.attachmentRestart;
                             attachment = ActorAttachment_CreatePartsSlotWithCount(
                                 7, &actor->base.body.position, actor->base.body.id,
-                                workspace.offset.z, 0, value, initialValue, count,
-                                &actor->base.body.id, actor);
+                                workspace.offset.z, 0, (s16 *)&actor->base.attachmentTimer, restart,
+                                count, &actor->base.body.id, actor);
                             break;
                         }
                         case 6:
@@ -246,10 +221,10 @@ s32 SceneActorReaction_DispatchPendingCommands(struct ChaseActor *input)
                             break;
                         }
                     }
-                    Trigger_ConsumePending(((struct SceneEventReceiver *)actor->base.receiver), 1);
+                    Trigger_ConsumePending(actor->base.receiver, 1);
                     break;
             }
-            SceneMessages_SetPendingTrigger(receiver, (struct SceneEventCommand *)command);
+            SceneMessages_SetPendingTrigger(receiver, (void *)command);
             ++i;
         } while (i < receiver->count[gSceneEventDispatchState->phase]);
     }

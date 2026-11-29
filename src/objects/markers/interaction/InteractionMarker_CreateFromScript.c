@@ -1,7 +1,7 @@
 #include "objects/markers/interaction_marker.h"
 struct InteractionMarker *InteractionMarker_CreateFromScript(u32 a, u32 b)
 {
-    struct InteractionMarker *marker = Task_Create(9, 0x118);
+    struct InteractionMarker *marker = Task_Create(9, sizeof(*marker));
     if (marker) {
         Task_SetCallbacks(marker, (void (*)(void *))InteractionMarker_Tick,
                           (void (*)(void *))InteractionMarker_Destroy);

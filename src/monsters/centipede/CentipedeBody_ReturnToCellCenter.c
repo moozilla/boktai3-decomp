@@ -1,6 +1,7 @@
 #include "monsters/centipede/centipede_body.h"
 #include "scene/motion/scene_actor_chase_reaction.h"
 #include "global.h"
+#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "npc/manager/scene_actor_animation.h"
@@ -29,16 +30,6 @@ static inline s32 Tentacle_ShiftTowardZero(s32 n, u32 bits)
     else
         result = -((-n) >> bits);
     return result;
-}
-
-static inline void Tentacle_BeginForwardState(struct ChaseActor *a)
-{
-    u32 behavior = 2;
-    a->base.state2A8 = 0;
-    a->base.phase2A9 = 0;
-    a->base.behavior2AA = behavior;
-    a->base.counter2AC = 0;
-    a->base.field2B1 = 1;
 }
 
 static inline void Tentacle_ApplyDurationScale(struct ChaseActor *actor)
@@ -80,37 +71,31 @@ void CentipedeBody_ReturnToCellCenter(struct ChaseActor *actor)
     s32 index;
     struct ContactPosition target;
     if (Tentacle_TakeEntry(&actor->base.field2B1)) {
-        {
-            u32 cell = actor->base.terrainCell;
-            body->returnCell = cell;
-        }
+        body->returnCell = actor->base.terrainCell;
         SceneActorTerrain_GetCenter(body->returnCell, &body->returnCenter);
     }
     Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     Tentacle_ApplyDurationScale(actor);
     difference = Tentacle_HeadingDifference(actor->base.nextDirection, actor->base.body.direction);
-    {
-        s32 magnitude = (difference < 0) ? (-difference) : (difference);
-        if (magnitude > 8) {
-            s32 x = Tentacle_ShiftTowardZero(
-                speed * gUnk_086149C4[(actor->base.body.direction + 64) & 255], 12);
-            s32 z = Tentacle_ShiftTowardZero(speed * gUnk_086149C4[actor->base.body.direction], 12);
-            actor->base.body.motion.x += x;
-            actor->base.body.motion.z += z;
-        }
+    if (abs(difference) > 8) {
+        s32 x = Tentacle_ShiftTowardZero(
+            speed * gUnk_086149C4[(actor->base.body.direction + 64) & 255], 12);
+        s32 z = Tentacle_ShiftTowardZero(speed * gUnk_086149C4[actor->base.body.direction], 12);
+        actor->base.body.motion.x += x;
+        actor->base.body.motion.z += z;
     }
     Tentacle_AddPositions(&target, &actor->base.body.motion, &actor->base.body.position);
     index = SceneActorTerrain_GetCellIndex(&target);
-    if ((body->returnCell) != index) {
+    if (body->returnCell != index) {
         Chase_Delta(&target, &target, &body->returnCenter);
         actor->base.body.motion.x += Div(target.x, 10);
         actor->base.body.motion.z += Div(target.z, 10);
     }
     Centipede_UpdateSegmentPositions(actor, 12, 0xA410);
-    if (((difference < 0) ? (-difference) : (difference)) <= 7) {
-        if ((body->returnCell) == index)
-            Tentacle_BeginForwardState(actor);
+    if (abs(difference) <= 7) {
+        if (body->returnCell == index)
+            SceneActorTerrain_EnterState(actor, 0, 0, 2);
     } else if (difference > 0) {
         actor->base.body.direction += (((64 - actor->base.field2C2) >> 4) << 1) + 1;
     } else {

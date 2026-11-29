@@ -44,6 +44,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
     s32 broken;
     s32 sound;
     u32 savedProperties, savedCategory;
+    s32 facing;
     broken = 0;
     p = input;
     if (p->flags & 0x80)
@@ -58,10 +59,8 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
     knockback = 30;
     if (attack->flags & 0x100) {
         direction = attack->direction;
-        {
-            s32 facing = direction + 0xA0;
-            p->direction = facing & -64;
-        }
+        facing = direction + 0xA0;
+        p->direction = facing & -64;
     } else {
         direction = (p->direction + 0xA0) & 0xC0;
     }
@@ -95,7 +94,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                         Collision_CalculateDamageResponse(attack, contact);
                         if (ContactCollider_TestReactionFlags(attack, 0x10))
                             damage = -damage;
-                        else if (ContactCollider_TestReactionFlags(attack, 0x20))
+                        else if (attack->reactionFlags & 0x20)
                             ActorMarker_EmitRingEffects(p);
                         else {
                             knockback >>= 2;
@@ -110,7 +109,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                         contact->statRewardFlags = savedCategory;
                         if (ContactCollider_TestReactionFlags(attack, 0x20))
                             damage = -damage;
-                        else if (ContactCollider_TestReactionFlags(attack, 0x10))
+                        else if (attack->reactionFlags & 0x10)
                             ActorMarker_EmitRingEffects(p);
                         else {
                             knockback >>= 2;
@@ -124,7 +123,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                         Collision_CalculateDamageResponse(attack, contact);
                         if (ContactCollider_TestReactionFlags(attack, 8))
                             damage = -damage;
-                        else if (ContactCollider_TestReactionFlags(attack, 4))
+                        else if (attack->reactionFlags & 4)
                             ActorMarker_EmitRingEffects(p);
                         else {
                             knockback >>= 2;
@@ -138,7 +137,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                         Collision_CalculateDamageResponse(attack, contact);
                         if (ContactCollider_TestReactionFlags(attack, 4))
                             damage = -damage;
-                        else if (ContactCollider_TestReactionFlags(attack, 8))
+                        else if (attack->reactionFlags & 8)
                             ActorMarker_EmitRingEffects(p);
                         else {
                             knockback >>= 2;
@@ -151,7 +150,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                         Collision_CalculateDamageResponse(attack, contact);
                         if (ContactCollider_TestReactionFlags(attack, 2))
                             damage = -damage;
-                        else if (ContactCollider_TestReactionFlags(attack, 1))
+                        else if (attack->reactionFlags & 1)
                             ActorMarker_EmitRingEffects(p);
                         else {
                             knockback >>= 2;
@@ -164,7 +163,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                         Collision_CalculateDamageResponse(attack, contact);
                         if (ContactCollider_TestReactionFlags(attack, 1))
                             damage = -damage;
-                        else if (!(ContactCollider_TestReactionFlags(attack, 2))) {
+                        else if (!(attack->reactionFlags & 2)) {
                             knockback >>= 2;
                             damage >>= 1;
                         } else

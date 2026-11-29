@@ -1,8 +1,9 @@
 #include "global.h"
+#include "link/serial/hash_table.h"
 
-void HashNode_Init(u32 *p, u32 a, u32 b)
+void HashNode_Init(struct HashNode *node, u32 key, u32 value)
 {
-    p[0] = a;
-    p[1] = b;
-    p[2] = 0;
+    node->key = key;
+    node->value = value;
+    node->next = NULL;
 }

@@ -46,37 +46,34 @@ int Actor_UpdateMovementAnimationAndEffects(void *unused, struct SceneActor *act
     struct SceneActorBody *body = &actor->body;
     void *drawable = &actor->drawable.common.kind;
     Obj_StepPosition(body);
-    {
-        if (!SceneActor_TestFlags(actor, 0x400)) {
-            struct ContactPosition *pos = &body->position;
-            int x = pos->x >> 8, z = pos->z >> 8, index, SceneActor_TerrainHeight, slope;
-            u8 *c;
-            if ((((x < 0) || (z < 0)) || (((u32)x) >= gTerrainWidth)) ||
-                (((u32)z) >= gTerrainHeight)) {
-                index = 0;
-            } else {
-                index = gTerrainMap->rows[z] + x;
-            }
-            c = SceneActor_GetTerrainCell(index);
-            slope = *c >> 4;
-            SceneActor_TerrainHeight = (*c & 15) << 8;
-            switch (slope) {
-                case 1:
-                    SceneActor_TerrainHeight -= (u8)pos->z;
-                    break;
-                case 2:
-                    SceneActor_TerrainHeight -= (u8)pos->x;
-                    break;
-            }
-            body->position.y = SceneActor_TerrainHeight;
+    if (!SceneActor_TestFlags(actor, 0x400)) {
+        struct ContactPosition *pos = &body->position;
+        int x = pos->x >> 8, z = pos->z >> 8;
+        int index, slope, height;
+        u8 *cell;
+        if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
+            index = 0;
+        else
+            index = gTerrainMap->rows[z] + x;
+        cell = SceneActor_GetTerrainCell(index);
+        slope = *cell >> 4;
+        height = (*cell & 15) << 8;
+        switch (slope) {
+            case 1:
+                height -= (u8)pos->z;
+                break;
+            case 2:
+                height -= (u8)pos->x;
+                break;
         }
+        body->position.y = height;
     }
     DisplayAnimation_SetPosition(drawable, (struct DisplayPosition *)&body->position);
     DisplayAnimation_UpdatePlayback(drawable);
     if (actor->timer > 0) {
         actor->timer--;
         if (actor->timer <= 3) {
-            if (actor->flashing && (!(gEngineFlags & 0x200))) {
+            if (actor->flashing && !(gEngineFlags & 0x200)) {
                 actor->timer = actor->duration;
             } else {
                 actor->timer = 0;
@@ -136,14 +133,8 @@ int Actor_SetMirroredFourWayAnimation(struct SceneActor *actor, int a, int b, in
             flip = 0;
         }
     } else {
-        u32 facing = actor->facing4;
-        u8 range = facing - 1;
-        direction = 0;
-        if (range <= 1)
-            direction = stride;
-        flip = 0;
-        if (facing > 1)
-            flip = 1;
+        direction = actor->facing4 == 1 || actor->facing4 == 2 ? stride : 0;
+        flip = actor->facing4 > 1;
     }
     return DisplayAnimation_SetEntry(draw, a, direction, flip, b, c, d);
 }
@@ -197,28 +188,20 @@ int Actor_SetFrontBackAnimation(struct SceneActor *actor, int a, int b, int stri
 {
     int direction, flip;
     if (actor->drawable.common.kind == 1) {
-        u32 facing = actor->facing8;
-        direction = 0;
-        if (facing == 4)
-            direction = stride;
-        flip = 0;
-        if (facing > 4)
-            flip = 1;
+        direction = actor->facing8 == 4 ? stride : 0;
+        flip = actor->facing8 > 4;
     } else {
-        u32 facing = actor->facing8;
-        direction = 0;
-        if (facing == 4)
-            direction = stride;
-        flip = 0;
-        if (facing > 4)
-            flip = 1;
+        direction = actor->facing8 == 4 ? stride : 0;
+        flip = actor->facing8 > 4;
     }
     return DisplayAnimation_SetEntry(&actor->drawable.common, a, direction, flip, b, c, d);
 }
 
-u32 Actor_SetUndirectedAnimation(struct SceneActor *actor, u32 x, u32 y, u32 z, u32 s0, u32 s1)
+u32 Actor_SetUndirectedAnimation(struct SceneActor *actor, u32 animation, u32 mode, u32 stride,
+                                 u32 argument4, u32 argument5)
 {
-    return DisplayAnimation_SetEntry(&actor->drawable.common, x, 0, 0, y, s0, s1);
+    return DisplayAnimation_SetEntry(&actor->drawable.common, animation, 0, 0, mode, argument4,
+                                     argument5);
 }
 
 int Actor_PlayAnimationEntry(void *object, int id, int a, int b, int c)
@@ -242,37 +225,28 @@ int Actor_PlayAnimationEntry(void *object, int id, int a, int b, int c)
 
 /* Actor_PlayFootstepSound: plays a step sound when the animation hits one of two marked frames */
 
-struct StepSounds {
-    u16 a, b;
-};
-
-extern const struct StepSounds gUnk_086055D4[];
+/* Two step sounds per surface, indexed by the resource entry's sound. */
+extern const u16 gUnk_086055D4[][2];
 
 void Actor_PlayFootstepSound(struct SceneActor *actor, u32 mode)
 {
     u32 frame;
-    u32 idx;
+    u32 foot;
     if (!actor->soundEnabled)
         return;
     if (mode == 1)
-        idx = 0;
+        foot = 0;
     else if (mode == 3)
-        idx = 2;
+        foot = 2;
     else
         return;
     if (DisplayAnimation_GetFrameBoundary(&actor->drawable.common, &frame)) {
-        const struct SceneActorResourceEntry *info = actor->resourceEntry;
-        const s8 *fr = info->payload.footstepFrames;
-        const s8 *f = fr + idx;
-        s32 f0 = f[0];
-        if (f0 == frame)
-            Sound_PlaySong(gUnk_086055D4[info->sound].a);
-        else if (f[1] == frame) {
-            const u16 *sounds = (const u16 *)gUnk_086055D4;
-            u32 index = info->sound * sizeof(struct StepSounds);
-            sounds += 1;
-            Sound_PlaySong(*(const u16 *)((const u8 *)sounds + index));
-        }
+        const s8 *table = actor->resourceEntry->payload.footstepFrames;
+        const s8 *frames = table + foot;
+        if (frames[0] == frame)
+            Sound_PlaySong(gUnk_086055D4[actor->resourceEntry->sound][0]);
+        else if (frames[1] == frame)
+            Sound_PlaySong(gUnk_086055D4[actor->resourceEntry->sound][1]);
     }
 }
 
@@ -360,14 +334,12 @@ s32 Math_Atan2(s32, s32);
 void Terrain_MoveFootprint(void *, struct ContactPosition *, struct ContactPosition *, u16, u16,
                            u8);
 
-static inline void SceneActor_OffsetAlongHeading(const s16 *table, struct ContactPosition *v,
-                                                 u32 angle, const s32 radius)
+static inline void SceneActor_OffsetAlongHeading(struct ContactPosition *v, u32 angle,
+                                                 const s32 radius)
 {
-    u32 heading = angle;
-    s32 length = radius;
-    v->x = SceneActor_ChargeComponent(table[(heading + 64) & 255] * length);
+    v->x = SceneActor_ChargeComponent(gUnk_086149C4[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = SceneActor_ChargeComponent(table[heading & 255] * length);
+    v->z = SceneActor_ChargeComponent(gUnk_086149C4[angle & 255] * radius);
 }
 
 // confidence=low: emits toward flagged nearby actors using an outward radial offset.
@@ -382,25 +354,19 @@ static inline void Add(struct ContactPosition *out, struct ContactPosition *a,
 
 void Actor_EmitTowardNearbyActors(struct SceneActorBody *emitter)
 {
+    struct SceneActorManager *manager = gSceneActorListManager;
     struct SceneActor *actor;
     struct ContactPosition offset;
-    const s16 *table;
-    if ((!((struct SceneActorManager *)gSceneActorListManager)) || (gEngineFlags & 0x200))
+    if (!manager || (gEngineFlags & 0x200))
         return;
-    actor = ((struct SceneActorManager *)gSceneActorListManager)->head;
-    if (!actor)
-        return;
-    table = gUnk_086149C4;
-    do {
+    for (actor = manager->head; actor; actor = actor->previous) {
         if (SceneActor_TestFlags(actor, 0x1000)) {
             struct ContactPosition *position = &actor->body.position;
             struct ContactPosition *origin = &emitter->position;
-            s32 distance;
             s32 dx = origin->x - position->x;
             s32 dz = origin->z - position->z;
-            distance = (s32)((((u32)dx) * dx) + (((u32)dz) * dz));
-            if (distance <= 9999) {
-                SceneActor_OffsetAlongHeading(table, &offset, Math_Atan2(dx, dz), 100);
+            if (dx * dx + dz * dz < 10000) {
+                SceneActor_OffsetAlongHeading(&offset, Math_Atan2(dx, dz), 100);
                 Add(&offset, position, &offset);
                 Vanargand_Difference(&emitter->motion, &offset, &emitter->position);
                 if (emitter->movementProbe)
@@ -409,8 +375,7 @@ void Actor_EmitTowardNearbyActors(struct SceneActorBody *emitter)
                                           emitter->probeExtentZ, emitter->mode);
             }
         }
-        actor = actor->previous;
-    } while (actor);
+    }
 }
 
 s32 Scene_CanOpenMenu(void);
@@ -422,13 +387,6 @@ static inline s32 PlayerKind(void)
 
 // confidence=low: highlights the nearest eligible actor and invokes its script on input.
 
-// The mask as an inline argument matches (found by tools/fix.py).
-
-static inline u32 ActorFlag(u32 mask, struct SceneActor *actor)
-{
-    return actor->flags & mask;
-}
-
 static inline s32 TargetAllowsInteraction(struct Player *p)
 {
     if ((u8)(p->actionMode - 3) <= 2)
@@ -437,111 +395,67 @@ static inline s32 TargetAllowsInteraction(struct Player *p)
         return 0;
     if (p->active && (u16)(p->sceneMode - 5) <= 1)
         return 0;
-    {
-        u8 mode = p->tetherMode;
-        u8 allow = 1;
-        if (mode > 1 && mode != 7)
-            allow = 0;
-        return allow;
-    }
+    if (p->tetherMode > 1 && p->tetherMode != 7)
+        return 0;
+    return 1;
 }
 
-void Actor_UpdateInteractionCue(struct SceneActorManager *input)
+void Actor_UpdateInteractionCue(struct SceneActorManager *manager)
 {
-    struct SceneActorManager *context = input;
-    s32 buttons = gPadState[1];
-    s32 pressed = 1;
+    s32 pressed = gPadState[1] & 1;
     s32 kind;
     struct SceneActor *nearest;
     struct SceneActor *actor;
-    s32 playerKind;
-    {
-        s32 scratch = pressed;
-        scratch &= buttons;
-        pressed = scratch;
-    }
-    playerKind = PlayerKind();
-    if (playerKind == 10)
-        goto disableInput;
-    if (playerKind != 11)
-        goto inputReady;
-disableInput:
-    pressed = 0;
-inputReady:;
-    {
-        if (!context->player)
-            goto blocked;
-        if (!TargetAllowsInteraction(context->player))
-            goto blocked;
-        {
-            u8 state = context->player->actionMode;
+    if (PlayerKind() == 10 || PlayerKind() == 11)
+        pressed = 0;
+    if (manager->player && TargetAllowsInteraction(manager->player)) {
+        if (manager->player->actionMode == 0)
             kind = 0;
-            if (state == 0)
-                goto selected;
+        else if (manager->player->actionMode == 1)
             kind = 1;
-            if (state == 1)
-                goto selected;
-            kind = 3;
-            if (state != 6)
-                goto selected;
+        else if (manager->player->actionMode == 6)
             kind = 2;
-            goto selected;
-        }
+        else
+            kind = 3;
+    } else {
+        kind = 3;
     }
-blocked:
-    kind = 3;
-selected:
     nearest = 0;
     if (Scene_CanOpenMenu()) {
         s32 best = 1000000;
-        actor = context->head;
-        while (actor) {
-            if (ActorFlag(0x800, actor) && actor->script) {
+        for (actor = manager->head; actor; actor = actor->previous) {
+            if (SceneActor_TestFlags(actor, 0x800) && actor->script) {
                 struct ContactPosition *position = &actor->body.position;
-                struct ContactPosition *target = context->target;
+                struct ContactPosition *target = manager->target;
                 s32 x = target->x - position->x;
                 s32 z = target->z - position->z;
-                s32 distance = (s32)((u32)x * x + (u32)z * z);
+                s32 distance = x * x + z * z;
                 if (distance < best) {
                     best = distance;
                     nearest = actor;
                 }
             }
-            actor = actor->previous;
         }
     }
     if (nearest && !pressed) {
-        actor = context->head;
-        if (actor) {
-            s8 *base = nearest->interaction.cues;
-            s32 index;
-            s8 *cue;
-            u32 blockedMask;
-            index = kind;
-            cue = base + index;
-            blockedMask = 0x2000;
 
-            do {
-                if (actor == nearest && !(nearest->flags & blockedMask)) {
-                    if (!nearest->flashing) {
-                        Actor_SetAttachmentEffect(nearest, *cue, 180, 180);
-                        nearest->flashing = 1;
-                    }
-                } else if (actor->flashing) {
-                    Actor_SetAttachmentEffect(actor, 8, 180, 180);
-                    actor->flashing = 0;
+        for (actor = manager->head; actor; actor = actor->previous) {
+            if (actor == nearest && !(SceneActor_TestFlags(nearest, 0x2000))) {
+                if (!nearest->flashing) {
+                    Actor_SetAttachmentEffect(nearest, nearest->interaction.cues[kind], 180, 180);
+                    nearest->flashing = 1;
                 }
-                actor = actor->previous;
-            } while (actor);
+            } else if (actor->flashing) {
+                Actor_SetAttachmentEffect(actor, 8, 180, 180);
+                actor->flashing = 0;
+            }
         }
     } else {
-        actor = context->head;
-        while (actor) {
+        for (actor = manager->head; actor; actor = actor->previous) {
             if (actor->flashing) {
                 Actor_SetAttachmentEffect(actor, 8, 180, 180);
                 actor->flashing = 0;
             }
-            actor = actor->previous;
         }
     }
     if (nearest && pressed) {
@@ -550,18 +464,13 @@ selected:
             s32 x, y, z;
             struct SceneActorParameters parameters;
         } operands;
+        s32 i;
         operands.identity = nearest->body.id;
         operands.x = nearest->body.position.x;
         operands.y = nearest->body.position.y;
         operands.z = nearest->body.position.z;
-        {
-            u32 *source = nearest->parameters.values;
-            u32 *destination = operands.parameters.values;
-            s32 count = 3;
-            do {
-                *destination++ = *source++;
-            } while (--count >= 0);
-        }
+        for (i = 0; i < 4; i++)
+            operands.parameters.values[i] = nearest->parameters.values[i];
         // The prepared operands are retained even though dispatch uses a null argument block.
         Script_Call(nearest->script, 0);
     }
@@ -615,11 +524,10 @@ static inline void Actor_SetScriptState(struct SceneActor *actor, u8 state)
 
 int Actor_BeginScriptControl(void)
 {
-    void *m = gSceneActorListManager;
     struct SceneActor *actor;
-    if (!m)
+    if (!gSceneActorListManager)
         return -1;
-    actor = Actor_FindById(m, Script_GetKeywordValue(0x6e, 0));
+    actor = Actor_FindById(gSceneActorListManager, Script_GetKeywordValue(0x6e, 0));
     if (!actor)
         return -1;
     if (Script_SeekToKeyword(0x64)) {
@@ -660,52 +568,20 @@ int Actor_BeginScriptControl(void)
 
 int Actor_EndScriptControl(void)
 {
-    void *m = gSceneActorListManager;
     struct SceneActor *actor;
-    int mode;
-    struct SceneActor **alias;
-    if (!m) {
+    if (!gSceneActorListManager)
         return -1;
-    }
-    actor = Actor_FindById(m, Script_GetKeywordValue(0x6e, 0));
-    if (!actor) {
+    actor = Actor_FindById(gSceneActorListManager, Script_GetKeywordValue('n', 0));
+    if (!actor)
         return -1;
-    }
-    {
-        u8 *controlled = &actor->controlled;
-        int zero;
-        zero = 0;
-        *controlled = zero;
-        mode = Script_GetKeywordValue(0x69, 0);
-        {
-            u32 command = mode;
-            alias = &actor;
-            switch (command) {
-                default:
-                    break;
-
-                case 0:
-
-                {
-                    int one = 1;
-                    (*alias)->stage = command;
-                    (*alias)->phase = command;
-                    actor->state = one;
-                    actor->ticks = command;
-                    actor->commandEntered = one;
-                    break;
-                }
-
-                case 1:
-                    (*alias)->stage = zero;
-                    (*alias)->phase = zero;
-                    (*alias)->state = zero;
-                    actor->ticks = zero;
-                    (*alias)->commandEntered = command;
-                    break;
-                    return mode;
-            }
-        }
+    actor->controlled = 0;
+    switch (Script_GetKeywordValue('i', 0)) {
+        case 0:
+            Actor_SetScriptState(actor, 1);
+            break;
+        case 1:
+            Actor_SetScriptState(actor, 0);
+            break;
     }
 }
 
@@ -713,27 +589,23 @@ int Actor_EndScriptControl(void)
 
 u32 Actor_IsInReactionStateFromScript(void)
 {
-    struct SceneActorManager *g = gSceneActorListManager;
-    if (g) {
-        struct SceneActor *e = Actor_FindById(g, Script_GetKeywordValue(0x6e, 0));
-        if (e && (u8)(e->savedState - 13) <= 2)
-            goto yes;
-    }
-    return 0;
-yes:
+    struct SceneActorManager *manager = gSceneActorListManager;
+    struct SceneActor *actor;
+    if (!manager)
+        return 0;
+    actor = Actor_FindById(manager, Script_GetKeywordValue('n', 0));
+    if (!actor || (u8)(actor->savedState - 13) > 2)
+        return 0;
     return 1;
 }
 
 int Actor_InitBehaviorFromScript(void *unused, struct SceneActor *actor)
 {
-    if (Script_GetKeywordValue(0x43, 1))
+    if (Script_GetKeywordValue('C', 1))
         Actor_RegisterMotion(actor);
-    {
-        u8 angle = actor->body.direction;
-        actor->savedAngle = angle;
-    }
-    actor->registered = Script_GetKeywordValue(0x43, 1);
-    if (Script_SeekToKeyword(0x72)) {
+    actor->savedAngle = actor->body.direction;
+    actor->registered = Script_GetKeywordValue('C', 1);
+    if (Script_SeekToKeyword('r')) {
         actor->routeId = Script_GetValue();
         actor->routeMode = Script_GetValue();
         actor->routePoint = Script_GetValue();
@@ -742,7 +614,7 @@ int Actor_InitBehaviorFromScript(void *unused, struct SceneActor *actor)
         Path_GetPointPosition(&actor->body.position, actor->route.point, actor->routePoint);
     } else
         actor->routeId = -1;
-    if (Script_SeekToKeyword(0x68)) {
+    if (Script_SeekToKeyword('h')) {
         actor->hasDestination = 1;
         actor->destination.x = Script_GetValue();
         actor->destination.y = Script_GetValue();
@@ -751,7 +623,7 @@ int Actor_InitBehaviorFromScript(void *unused, struct SceneActor *actor)
         actor->hasDestination = 0;
         actor->destination = actor->body.position;
     }
-    if (Script_SeekToKeyword(0x54)) {
+    if (Script_SeekToKeyword('T')) {
         actor->hasParameters = 1;
         actor->paramA = Script_GetValue();
         actor->paramB = Script_GetValue();
@@ -764,7 +636,7 @@ int Actor_InitBehaviorFromScript(void *unused, struct SceneActor *actor)
         actor->paramC = 21;
         actor->paramD = 0;
     }
-    if (Script_SeekToKeyword(0x62)) {
+    if (Script_SeekToKeyword('b')) {
         actor->modeA = Script_GetValue();
         actor->modeB = Script_GetValue();
         actor->modeValue = Script_GetValue();
@@ -773,17 +645,16 @@ int Actor_InitBehaviorFromScript(void *unused, struct SceneActor *actor)
         actor->modeB = 1;
         actor->modeValue = 0;
     }
-    if (Script_SeekToKeyword(0x77)) {
+    if (Script_SeekToKeyword('w')) {
         actor->rateC = Script_GetValue();
         actor->rateA = Script_GetValue();
         actor->rateB = Script_GetValue();
     } else {
-        int *dst = &actor->rateC;
-        *dst = 256;
+        actor->rateC = 256;
         actor->rateA = 256;
         actor->rateB = 512;
     }
-    if (Script_SeekToKeyword(0x48)) {
+    if (Script_SeekToKeyword('H')) {
         actor->interaction.turning.firstDirection = Script_GetValue();
         actor->interaction.turning.secondDirection = Script_GetValue();
         actor->interaction.turning.turnRate = 4;
@@ -794,10 +665,10 @@ int Actor_InitBehaviorFromScript(void *unused, struct SceneActor *actor)
         actor->interaction.turning.turnRate = 4;
         actor->interaction.turning.turnState = 255;
     }
-    actor->interaction.turning.turnRate = Script_GetKeywordValue(0x42, 4);
-    if (Script_SeekToKeyword(0x74))
+    actor->interaction.turning.turnRate = Script_GetKeywordValue('B', 4);
+    if (Script_SeekToKeyword('t'))
         actor->script = Script_GetValue();
-    if (Script_SeekToKeyword(0x73)) {
+    if (Script_SeekToKeyword('s')) {
         int a = Script_GetValue();
         int b = Script_GetValue();
         actor->radiusA = a;
@@ -808,35 +679,18 @@ int Actor_InitBehaviorFromScript(void *unused, struct SceneActor *actor)
         actor->radiusBSquared = b * b;
     } else {
         int a = 80, b = 96;
-        actor->radiusA = a;
-        actor->radiusB = b;
+        actor->radiusA = 80;
+        actor->radiusB = 96;
         actor->radiusA32 = a;
         actor->radiusB32 = b;
         actor->radiusASquared = 6400;
         actor->radiusBSquared = 9216;
     }
-    actor->distance = Script_GetKeywordValue(0x4d, 10);
+    actor->distance = Script_GetKeywordValue('M', 10);
     actor->distanceSquared = actor->distance * actor->distance;
-    actor->enabled = Script_GetKeywordValue(0x75, 1);
-    actor->soundEnabled = Script_GetKeywordValue(0x46, 1);
+    actor->enabled = Script_GetKeywordValue('u', 1);
+    actor->soundEnabled = Script_GetKeywordValue('F', 1);
     return 0;
-}
-
-static inline int SceneActor_ScaleMotion(int v)
-{
-    if (v >= 0)
-        return v >> 12;
-    return -((-v) >> 12);
-}
-
-static inline int SceneActor_TerrainHeight(struct ContactPosition *pos)
-{
-    int x = pos->x >> 8, z = pos->z >> 8, index;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        index = 0;
-    else
-        index = gTerrainMap->rows[z] + x;
-    return (*SceneActor_GetTerrainCell(index) & 15) << 8;
 }
 
 void Actor_OnHiddenIdleUpdate(void *unused, struct SceneActor *actor)
@@ -861,11 +715,17 @@ void Actor_OnIdleUpdate(void *unused, struct SceneActor *actor)
     actor->query(actor);
 }
 
+static inline void SceneActorAnimation_SetAngle(struct SceneActor *actor, int angle)
+{
+    actor->body.direction = angle;
+    actor->facing8 = SceneFacing_EightWay(angle);
+    actor->facing4 = SceneFacing_FourWay(angle);
+}
+
 // confidence=low: advances toward the scripted position using the current movement angle.
 
-void Actor_UpdateWalkToPosition(void *unused, struct SceneActor *arg)
+void Actor_UpdateWalkToPosition(void *unused, struct SceneActor *actor)
 {
-    struct SceneActor *actor = arg;
     if (actor->animationEntered) {
         actor->animationEntered = 0;
         actor->finished = 0;
@@ -878,70 +738,20 @@ void Actor_UpdateWalkToPosition(void *unused, struct SceneActor *arg)
         int dz = target->z - pos->z;
         u32 distance = dx * dx + dz * dz;
         u32 limit = actor->distanceSquared;
-        struct ContactPosition *savedPos = pos;
-        struct ContactPosition *savedTarget = target;
-
+        struct ContactPosition *from = pos;
+        struct ContactPosition *to = target;
         if (distance <= limit) {
             actor->body.position = actor->target;
             actor->finished = 1;
         } else {
-            u8 *ap = &actor->body.direction;
-            struct ContactPosition *vel = &actor->body.motion;
-            int angle = *ap;
-            int speed = actor->distance;
-
-            s32 product = speed * gUnk_086149C4[(angle + 64) & 255];
-            u8 *savedAngle = ap;
-
-            vel->x = SceneActor_ScaleMotion(product);
-            vel->y = 0;
-            vel->z = SceneActor_ScaleMotion(speed * gUnk_086149C4[angle]);
-            {
-                struct ContactPosition *target = savedTarget;
-                s32 x;
-                struct ContactPosition *pos;
-                s32 z;
-
-                x = target->x;
-                pos = savedPos;
-
-                x -= pos->x;
-
-                z = target->z - pos->z;
-                actor->direction = Math_Atan2(x, z);
-            }
-            {
-                int value = actor->direction;
-                u8 *out = savedAngle;
-
-                *out = value;
-                actor->facing8 = SceneFacing_EightWay(value);
-                actor->facing4 = SceneFacing_FourWay(value);
-            }
+            SceneActor_OffsetAlongHeading(&actor->body.motion, actor->body.direction,
+                                          actor->distance);
+            actor->direction = Math_Atan2(to->x - from->x, to->z - from->z);
+            SceneActorAnimation_SetAngle(actor, actor->direction);
             Actor_PlayAnimationEntry(actor, 1, 1, 0, 1);
         }
         Actor_PlayFootstepSound(actor, 1);
     }
-}
-
-static inline s8 *SceneActorAnimation_SetAngle(struct SceneActor *actor, s16 angle)
-{
-    u16 facing;
-    actor->body.direction = angle;
-    facing = angle;
-    {
-        s32 shifted = (facing + 112) >> 5;
-        u32 mask = 7;
-        mask &= shifted;
-        actor->facing8 = mask;
-    }
-    {
-        s32 shifted = (facing + 96) >> 6;
-        u32 mask = 3;
-        mask &= shifted;
-        actor->facing4 = mask;
-    }
-    return (s8 *)&actor->body.direction;
 }
 
 // confidence=low: turns toward a scripted angle and signals completion when aligned.
@@ -954,20 +764,18 @@ void Actor_UpdateTurnToAngle(void *unused, struct SceneActor *actor)
         Actor_PlayAnimationEntry(actor, 2, 1, 0, 4);
     }
     SceneActor_SetFlags(actor, 0x1000);
-    if (((u8)actor->query(actor)) != 1) {
-        s8 *angle = (s8 *)&actor->body.direction;
-        s8 current = *angle;
-        s32 delta = (s8)(actor->direction - current);
-        s8 *savedAngle;
+    if ((u8)actor->query(actor) != 1) {
+        s8 angle = actor->body.direction;
+        s32 delta = (s8)(actor->direction - angle);
         if (delta > 8)
-            current = (s8)current + 8;
+            angle += 8;
         else if (delta < -8)
-            current = (s8)current - 8;
+            angle -= 8;
         else
-            current = (s8)current + delta;
-        savedAngle = SceneActorAnimation_SetAngle(actor, current);
+            angle += delta;
+        SceneActorAnimation_SetAngle(actor, angle);
         Actor_PlayAnimationEntry(actor, 2, 1, 0, 1);
-        if ((u8)*savedAngle == actor->direction)
+        if (actor->body.direction == actor->direction)
             actor->finished = 1;
     }
 }
@@ -989,26 +797,21 @@ void Actor_OnDescendingFadeUpdate(void *unused, struct SceneActor *actor, int ti
     if (actor->animationEntered) {
         actor->animationEntered = 0;
         actor->finished = 0;
-        {
-            void *anim = &actor->drawable.common.kind;
-            DisplayAnimation_SetFlags(anim, 2);
-            DisplayAnimation_SetPalette(anim, 0x40, 0x40, 0);
-        }
+        DisplayAnimation_SetFlags(&actor->drawable.common.kind, 2);
+        DisplayAnimation_SetPalette(&actor->drawable.common.kind, 0x40, 0x40, 0);
         Sound_PlaySong(0x201);
     }
     if ((u8)actor->query(actor) != 1) {
         int a = 0x40;
         int b = 0;
-        struct ContactPosition *dq;
-        int h;
+        int height;
         switch (actor->animationPhase) {
             case 0:
                 b = (8 - ticks) * 200 + 0xa0;
-                h = SceneActor_TerrainHeightLevel(
-                        (struct ContactPosition *)actor->drawable.common.position)
-                    << 8;
-                dq = (struct ContactPosition *)actor->drawable.common.position;
-                dq->y = h + b;
+                height = SceneActor_TerrainHeightLevel(
+                             (struct ContactPosition *)actor->drawable.common.position)
+                         << 8;
+                ((struct ContactPosition *)actor->drawable.common.position)->y = height + b;
                 if (ticks > 7)
                     actor->animationPhase++;
                 DisplayAnimation_SetPalette(&actor->drawable.common.kind, 1, 0x80, 0);
@@ -1017,16 +820,15 @@ void Actor_OnDescendingFadeUpdate(void *unused, struct SceneActor *actor, int ti
                 int d = 15 - ticks;
                 int c = a - d * 4;
                 if (ticks > 8) {
-                    a = (24 - ticks) << 3;
-                    b = (d * 4 + d) * 4;
+                    a = (24 - ticks) * 8;
+                    b = d * 20;
                 }
                 if (ticks > 14)
                     actor->animationPhase = 2;
-                h = SceneActor_TerrainHeightLevel(
-                        (struct ContactPosition *)actor->drawable.common.position)
-                    << 8;
-                dq = (struct ContactPosition *)actor->drawable.common.position;
-                dq->y = h + b;
+                height = SceneActor_TerrainHeightLevel(
+                             (struct ContactPosition *)actor->drawable.common.position)
+                         << 8;
+                ((struct ContactPosition *)actor->drawable.common.position)->y = height + b;
                 DisplayAnimation_SetPalette(&actor->drawable.common.kind, c, a, 0);
                 break;
             }
@@ -1035,23 +837,8 @@ void Actor_OnDescendingFadeUpdate(void *unused, struct SceneActor *actor, int ti
                 actor->finished = 1;
                 break;
         }
-        {
-            int ang = actor->direction;
-            actor->body.direction = ang;
-            {
-                s32 shifted = (ang + 112) >> 5;
-                u32 mask = 7;
-                mask &= shifted;
-                actor->facing8 = mask;
-            }
-            {
-                s32 shifted = (ang + 96) >> 6;
-                u32 mask = 3;
-                mask &= shifted;
-                actor->facing4 = mask;
-            }
-            Actor_PlayAnimationEntry(actor, 0, 2, 0, 0);
-        }
+        SceneActorAnimation_SetAngle(actor, actor->direction);
+        Actor_PlayAnimationEntry(actor, 0, 2, 0, 0);
     }
 }
 
@@ -1059,80 +846,55 @@ void Actor_OnDescendingFadeUpdate(void *unused, struct SceneActor *actor, int ti
 
 void Actor_OnRisingFadeUpdate(void *unused, struct SceneActor *actor, int ticks)
 {
+    int a;
+    int b;
+    int height;
     if (actor->animationEntered) {
         actor->animationEntered = 0;
         actor->finished = 0;
-        {
-            void *anim = &actor->drawable.common.kind;
-            DisplayAnimation_SetFlags(anim, 2);
-            DisplayAnimation_SetPalette(anim, 0x40, 0x40, 0);
-        }
+        DisplayAnimation_SetFlags(&actor->drawable.common.kind, 2);
+        DisplayAnimation_SetPalette(&actor->drawable.common.kind, 0x40, 0x40, 0);
         Sound_PlaySong(0x15F);
     }
-    {
-        int a = 0x40;
-        int b = 0;
-        struct ContactPosition *dq;
-        int h;
-        switch (actor->animationPhase) {
-            case 0: {
-                int c = a - ticks * 4;
-                if (ticks > 8) {
-                    a = ticks << 3;
-                    b = ((ticks - 8) * 5) * 4;
-                }
-                if (ticks > 14)
-                    actor->animationPhase = 1;
-                h = SceneActor_TerrainHeightLevel(
-                        (struct ContactPosition *)actor->drawable.common.position)
-                    << 8;
-                dq = (struct ContactPosition *)actor->drawable.common.position;
-                dq->y = h + b;
-                DisplayAnimation_SetPalette(&actor->drawable.common.kind, c, a, 0);
-                break;
+    a = 0x40;
+    b = 0;
+    switch (actor->animationPhase) {
+        case 0: {
+            int c = a - ticks * 4;
+            if (ticks > 8) {
+                a = ticks * 8;
+                b = (ticks - 8) * 20;
             }
-            case 1: {
-                b = ticks * 200 + 0xa0;
-                h = SceneActor_TerrainHeightLevel(
-                        (struct ContactPosition *)actor->drawable.common.position)
-                    << 8;
-                dq = (struct ContactPosition *)actor->drawable.common.position;
-                dq->y = h + b;
-                if (ticks > 7) {
-                    SceneActor_SetFlags(actor, 256);
-                    actor->animationPhase++;
-                }
-                break;
-            }
-            case 2: {
-                u32 mask;
-                actor->finished = 1;
-                mask = 1 + 0xff;
-                actor->flags |= mask;
-            }
-                DisplayAnimation_ClearFlags(&actor->drawable.common.kind, 2);
-                break;
+            if (ticks > 14)
+                actor->animationPhase = 1;
+            height = SceneActor_TerrainHeightLevel(
+                         (struct ContactPosition *)actor->drawable.common.position)
+                     << 8;
+            ((struct ContactPosition *)actor->drawable.common.position)->y = height + b;
+            DisplayAnimation_SetPalette(&actor->drawable.common.kind, c, a, 0);
+            break;
         }
-        {
-            int ang = actor->direction;
-            actor->body.direction = ang;
-            {
-                s32 shifted = (ang + 112) >> 5;
-                u32 mask = 7;
-                mask &= shifted;
-                actor->facing8 = mask;
+        case 1:
+            b = ticks * 200 + 0xa0;
+            height = SceneActor_TerrainHeightLevel(
+                         (struct ContactPosition *)actor->drawable.common.position)
+                     << 8;
+            ((struct ContactPosition *)actor->drawable.common.position)->y = height + b;
+            if (ticks > 7) {
+                SceneActor_SetFlags(actor, 0x100);
+                actor->animationPhase++;
             }
-            {
-                s32 shifted = (ang + 96) >> 6;
-                u32 mask = 3;
-                mask &= shifted;
-                actor->facing4 = mask;
-            }
-            if (actor->variant != 5)
-                Actor_PlayAnimationEntry(actor, 0, 2, 0, 0);
-        }
-        actor->query(actor);
+            break;
+        case 2:
+            actor->finished = 1;
+            SceneActor_SetFlags(actor, 0x100);
+            DisplayAnimation_ClearFlags(&actor->drawable.common.kind, 2);
+            break;
     }
+    SceneActorAnimation_SetAngle(actor, actor->direction);
+    if (actor->variant != 5)
+        Actor_PlayAnimationEntry(actor, 0, 2, 0, 0);
+    actor->query(actor);
 }
 
 void Actor_OnConfiguredAnimationUpdate(void *unused, struct SceneActor *actor)
@@ -1154,48 +916,44 @@ u32 Route_GetMovementTowardCurrentPoint(void *, void *, void *, void *, u32, u32
 
 void Actor_OnPathFollowUpdate(void *unused, struct SceneActor *actor)
 {
-    struct SceneActorBody *path = &actor->body;
-    struct SceneActorRouteCursor *ctx = &actor->route;
-    struct ContactPosition *pos = &actor->body.position;
-    union SceneActorDisplay *anim = &actor->drawable;
+    struct SceneActorBody *body = &actor->body;
+    struct SceneActorRouteCursor *route = &actor->route;
+    struct ContactPosition *position = &actor->body.position;
+    union SceneActorDisplay *drawable = &actor->drawable;
     if (actor->animationEntered) {
         actor->animationEntered = 0;
         actor->finished = 0;
-        {
-            struct SceneActorRouteCursor *c3 = ctx;
-            u16 *t = (u16 *)c3->point;
-            int r = Math_Atan2(t[0] - pos->x, t[1] - pos->z);
-            actor->body.direction = r;
-            actor->facing8 = SceneFacing_EightWay(r);
-            actor->facing4 = SceneFacing_FourWay(r);
-        }
+        SceneActorAnimation_SetAngle(actor, Math_Atan2(((u16 *)route->point)[0] - position->x,
+                                                       ((u16 *)route->point)[1] - position->z));
         Actor_PlayAnimationEntry(actor, 1, 1, 0, 4);
         actor->routeProgress = 0;
         actor->routeStepFinished = 0;
     }
-    SceneActor_SetFlags(actor, 4096);
+    SceneActor_SetFlags(actor, 0x1000);
     if ((u8)actor->query(actor) != 1) {
         if (actor->routeStepFinished == 0) {
-            if (anim->common.kind == 2) {
+            if (drawable->common.kind == 2) {
                 struct DisplayKeyframeState *keyframes = &actor->drawable.keyframe.keyframes;
                 if (keyframes->status & 4) {
-                    u32 v;
+                    u32 speed;
                     if (keyframes->frame & 1)
-                        v = (u16)actor->radiusA >> 1;
+                        speed = (u16)actor->radiusA >> 1;
                     else
-                        v = (u16)actor->radiusA;
-                    actor->routeStepFinished = Route_GetMovementTowardCurrentPoint(
-                        ctx, &path->position, &path->motion, &path->direction, v, v, v);
+                        speed = (u16)actor->radiusA;
+                    actor->routeStepFinished =
+                        Route_GetMovementTowardCurrentPoint(route, &body->position, &body->motion,
+                                                            &body->direction, speed, speed, speed);
                 }
             } else {
-                u32 v = (u16)actor->radiusA;
+                u32 speed = (u16)actor->radiusA;
                 actor->routeStepFinished = Route_GetMovementTowardCurrentPoint(
-                    ctx, pos, &actor->body.motion, &actor->body.direction, v, v, v);
+                    route, position, &actor->body.motion, &actor->body.direction, speed, speed,
+                    speed);
             }
         }
         if (actor->routeStepFinished) {
-            if (anim->common.kind == 2) {
-                struct DisplayKeyframeState *keyframes = &anim->keyframe.keyframes;
+            if (drawable->common.kind == 2) {
+                struct DisplayKeyframeState *keyframes = &drawable->keyframe.keyframes;
                 if (keyframes->status & 2)
                     actor->finished = 1;
             } else if (DisplayAnimation_TestFinished(&actor->drawable.common.kind))
@@ -1215,51 +973,22 @@ static inline u32 AttachmentFlag(void)
 
 // confidence=low: tracks a target facing and enables contact response when positions and angles agree.
 
-void Actor_UpdateTargetFacing(struct SceneActorManager *ctx, struct SceneActor *actor)
+void Actor_UpdateTargetFacing(struct SceneActorManager *manager, struct SceneActor *actor)
 {
     struct ContactPosition *pos = &actor->body.position;
     s32 facing;
-    if (ctx->target) {
-        struct ContactPosition *target = ctx->target;
-        s32 angle = Math_Atan2(target->x - pos->x, target->z - pos->z);
+    if (manager->target) {
+        s32 angle = Math_Atan2(manager->target->x - pos->x, manager->target->z - pos->z);
         if (actor->animationEntries->kind) {
-            u8 *current = &actor->body.direction;
-            s32 diff = (s8)(angle - (*current));
-            s32 value;
-            s32 octant;
-            s32 mask;
-            s32 quadrantMask;
-            if (diff > 8) {
-                value = *current;
-                value += 8;
-                *current = value;
-                octant = value + 112;
-            } else if (diff < -8) {
-                value = *current;
-                value -= 8;
-                *current = value;
-                value = (u32)value << 16;
-                value = (u32)value >> 16;
-                octant = value + 112;
-            } else {
-                value = *current;
-                value += diff;
-                *current = value;
-                value = (u32)value << 16;
-                value = (u32)value >> 16;
-                octant = value + 112;
-            }
-            octant >>= 5;
-            mask = 7;
-            mask &= octant;
-            actor->facing8 = mask;
-            value += 96;
-            value >>= 6;
-            quadrantMask = 3;
-            quadrantMask &= value;
-            actor->facing4 = quadrantMask;
+            s32 diff = (s8)(angle - actor->body.direction);
+            if (diff > 8)
+                SceneActorAnimation_SetAngle(actor, actor->body.direction + 8);
+            else if (diff < -8)
+                SceneActorAnimation_SetAngle(actor, actor->body.direction - 8);
+            else
+                SceneActorAnimation_SetAngle(actor, actor->body.direction + diff);
         }
-        facing = (u8)ctx->player->unk2D;
+        facing = (u8)manager->player->unk2D;
     } else
         facing = 0;
     if (actor->animationEntered) {
@@ -1267,15 +996,11 @@ void Actor_UpdateTargetFacing(struct SceneActorManager *ctx, struct SceneActor *
         actor->finished = 0;
         Actor_PlayAnimationEntry(actor, 0, 1, 0, 4);
         actor->routeProgress = 1;
-        {
-            u8 angle = actor->body.direction;
-            actor->savedAnimationAngle = angle;
-        }
-        if (((ctx->player && !TargetAllowsInteraction(ctx->player)) && (!(gEngineFlags & 0x200))) &&
-            (actor->enabled)) {
-            struct Player *target = ctx->player;
+        actor->savedAnimationAngle = actor->body.direction;
+        if (manager->player && !TargetAllowsInteraction(manager->player) &&
+            !(gEngineFlags & 0x200) && actor->enabled) {
             u8 tether;
-            if ((target->tetherMode == 6) && TetherActor_GetPosition())
+            if (manager->player->tetherMode == 6 && TetherActor_GetPosition())
                 tether = 1;
             else
                 tether = 0;
@@ -1287,23 +1012,22 @@ void Actor_UpdateTargetFacing(struct SceneActorManager *ctx, struct SceneActor *
     } else
         Actor_PlayAnimationEntry(actor, 0, 1, 0, 1);
     SceneActor_SetFlags(actor, 0x1000);
-    if (((u8)actor->query(actor)) != 1) {
-        struct ContactPosition *target = ctx->target;
+    if ((u8)actor->query(actor) != 1) {
+        struct ContactPosition *target = manager->target;
         s32 radius = actor->rateC;
-        u8 SceneActor_IsNearTarget;
-        if (((Ghoul_Abs(target->x - pos->x) < radius) && (Ghoul_Abs(target->y - pos->y) <= 255)) &&
-            (Ghoul_Abs(target->z - pos->z) < radius))
-            SceneActor_IsNearTarget = 1;
+        u8 near;
+        if (Ghoul_Abs(target->x - pos->x) < radius && Ghoul_Abs(target->y - pos->y) <= 255 &&
+            Ghoul_Abs(target->z - pos->z) < radius)
+            near = 1;
         else
-            SceneActor_IsNearTarget = 0;
-        if (SceneActor_IsNearTarget) {
-            struct ContactPosition *destination = ctx->target;
-            s32 direction = (s8)Math_Atan2(pos->x - destination->x, pos->z - destination->z);
+            near = 0;
+        if (near) {
+            struct ContactPosition *from = manager->target;
+            s32 direction = (s8)Math_Atan2(pos->x - from->x, pos->z - from->z);
             s32 delta = facing - direction;
-            s32 oppositeFacing = (actor->body.direction) + 128;
-            u8 opposite;
-            opposite = facing - oppositeFacing;
-            if ((Ghoul_Abs((s8)delta) <= 63) && (Ghoul_Abs((s8)opposite) <= 31))
+            s32 behind = actor->body.direction + 128;
+            u8 opposite = facing - behind;
+            if (Ghoul_Abs((s8)delta) <= 63 && Ghoul_Abs((s8)opposite) <= 31)
                 SceneActor_SetFlags(actor, 0x800);
         }
     }
@@ -1324,205 +1048,117 @@ void Actor_OnTimedIdleUpdate(void *unused, struct SceneActor *actor, int ticks)
 
 s32 DisplayAnimation_GetFrameBoundary(void *, u32 *);
 
-static inline u8 *TerrainResponse(struct SceneActor *actor)
-{
-    return (u8 *)&actor->destination;
-}
-
-static inline void ClearCounter(struct SceneActor *actor, s32 value)
-{
-    actor->probeReady = value;
-}
-
-static inline s32 Callback(struct SceneActor *actor)
-{
-    {
-        int (**slot)(struct SceneActor *) = &actor->query;
-        return (*slot)(actor);
-    }
-}
-
-static inline struct ContactPosition *ProbePosition(struct SceneActor *actor)
-{
-    {
-        struct ContactPosition *result = &actor->probe.current;
-        return result;
-    }
-}
-
-static inline s32 CurrentX(struct SceneActorNavigationProbe *p)
-{
-    struct SceneActorNavigationProbe *raw = p;
-    return raw->current.x;
-}
-
-static inline s32 TargetX(struct SceneActorNavigationProbe *p)
-{
-    struct SceneActorNavigationProbe *raw = p;
-    return raw->target.x;
-}
-
-static inline s32 TargetZ(struct SceneActorNavigationProbe *p)
-{
-    struct SceneActorNavigationProbe *raw = p;
-    return raw->target.z;
-}
-
-static inline s32 PositionZ(struct ContactPosition *p)
-{
-    struct ContactPosition *raw = p;
-    return raw->z;
-}
-
-static inline s32 Scale(s32 value)
-{
-    if (value >= 0)
-        return value >> 12;
-    return -((-value) >> 12);
-}
-
 // confidence=low: advances a navigation probe toward its target at animation frame boundaries.
 
 void Actor_UpdateNavigationWalk(void *unused, struct SceneActor *actor)
 {
-    struct SceneActorBody *motion = (void *)&actor->body;
-    struct SceneActorNavigationProbe *probe = (void *)&actor->probe;
-    u32 *anim = (void *)&actor->drawable.common.kind;
+    struct SceneActorBody *body = &actor->body;
+    struct SceneActorNavigationProbe *probe = &actor->probe;
+    union SceneActorDisplay *drawable = &actor->drawable;
     if (actor->animationEntered) {
         struct ContactPosition *pos;
         actor->animationEntered = 0;
         actor->finished = 0;
         Actor_PlayAnimationEntry(actor, 3, 1, 0, 4);
         actor->routeProgress = 1;
-        pos = (void *)&actor->body.position;
+        pos = &actor->body.position;
         ProximityVolume_TranslateBounds(probe, pos);
-        Terrain_ApplyBlocked(probe, pos, TerrainResponse(actor));
-        ClearCounter(actor, 0);
+        Terrain_ApplyBlocked(probe, pos, &actor->destination);
+        actor->probeReady = 0;
         Actor_SetAttachmentEffect(actor, 0, 0, 0);
     }
     SceneActor_SetFlags(actor, 0x1000);
-    if ((u8)Callback(actor) != 1) {
-        struct ContactPosition *pos = (void *)&actor->body.position;
-        struct ContactPosition *probePos = ProbePosition(actor);
-        s32 x = CurrentX(probe) - motion->position.x;
-        s32 z = probePos->z - pos->z;
-        s32 distance = (s32)((u32)x * x + (u32)z * z);
+    if ((u8)actor->query(actor) != 1) {
+        struct ContactPosition *pos = &actor->body.position;
+        struct ContactPosition *current = &actor->probe.current;
+        s32 x = probe->current.x - body->position.x;
+        s32 z = current->z - pos->z;
+        s32 distance = x * x + z * z;
         s32 limit = 0x1103;
-        struct ContactPosition *savedPos = pos;
+        struct ContactPosition *from = pos;
         if (distance <= limit) {
-            struct SceneActorNavigationProbe *read = probe;
-            motion->position.x = read->target.x;
-            motion->position.z = read->target.z;
+            body->position.x = probe->target.x;
+            body->position.z = probe->target.z;
             actor->finished = 1;
         } else {
-            u32 flags;
-            if (DisplayAnimation_GetFrameBoundary(anim, &flags)) {
-                u32 *reader = anim;
+            u32 frame;
+            if (DisplayAnimation_GetFrameBoundary(drawable, &frame)) {
                 s32 speed;
-                s32 targetX;
-                s32 angle;
                 struct ContactPosition step;
-                if (*reader == 2) {
-                    s32 flag = flags & 1;
-                    speed = 64;
-                    if (flag)
-                        speed = 32;
-                } else
+                if (drawable->common.kind == 2)
+                    speed = (frame & 1) ? 32 : 64;
+                else
                     speed = 16;
-                targetX = TargetX(probe);
-                targetX -= motion->position.x;
-                angle = Math_Atan2(targetX, TargetZ(probe) - PositionZ(savedPos));
-                actor->body.direction = angle;
-                actor->facing8 = SceneFacing_EightWay(angle);
-                actor->facing4 = SceneFacing_FourWay(angle);
-                SceneActor_SetChargeOffset(motion->direction, &step, speed);
-                motion->position.x += step.x;
-                motion->position.z += step.z;
+                SceneActorAnimation_SetAngle(actor, Math_Atan2(probe->target.x - body->position.x,
+                                                               probe->target.z - from->z));
+                SceneActor_SetChargeOffset(body->direction, &step, speed);
+                body->position.x += step.x;
+                body->position.z += step.z;
             }
         }
-        NavMesh_UpdateProbe(probe, savedPos);
+        NavMesh_UpdateProbe(probe, from);
         Actor_PlayFootstepSound(actor, 3);
         Actor_PlayAnimationEntry(actor, 3, 1, 0, 1);
     }
-}
-
-static inline s32 RouteWalk_Scale12(s32 value)
-{
-    if (value >= 0)
-        return value >> 12;
-    return -((-value) >> 12);
 }
 
 // confidence=low: walks toward the navigation target while the animation permits a fixed motion step.
 
 void Actor_UpdateNavigationStep(void *unused, struct SceneActor *actor)
 {
-    struct SceneActorBody *motion = &actor->body;
+    struct SceneActorBody *body = &actor->body;
     struct SceneActorNavigationProbe *probe = &actor->probe;
-    u32 *animType = &actor->drawable.common.kind;
+    union SceneActorDisplay *drawable = &actor->drawable;
     if (actor->animationEntered) {
-        struct ContactPosition *pos;
         actor->animationEntered = 0;
         actor->finished = 0;
         Actor_PlayAnimationEntry(actor, 1, 1, 0, 4);
         actor->routeProgress = 0;
-        pos = &actor->body.position;
-        ProximityVolume_TranslateBounds(probe, pos);
-        Terrain_ApplyBlocked(probe, pos, &actor->destination);
+        ProximityVolume_TranslateBounds(probe, &actor->body.position);
+        Terrain_ApplyBlocked(probe, &actor->body.position, &actor->destination);
         actor->probeReady = 1;
     }
     SceneActor_SetFlags(actor, 0x1000);
     if ((u8)actor->query(actor) != 1) {
         struct ContactPosition *pos = &actor->body.position;
-        struct ContactPosition *probePos = &actor->probe.current;
-        s32 x = probe->current.x - motion->position.x;
-        s32 z = probePos->z - pos->z;
-        s32 distance = (s32)((u32)x * x + (u32)z * z);
+        struct ContactPosition *current = &actor->probe.current;
+        s32 x = probe->current.x - body->position.x;
+        s32 z = current->z - pos->z;
+        s32 distance = x * x + z * z;
         s32 limit = 0x9C3;
-        struct ContactPosition *current = pos;
+        struct ContactPosition *from = pos;
         if (distance <= limit) {
-            motion->position.x = actor->probe.target.x;
-            motion->position.z = actor->probe.target.z;
+            body->position.x = actor->probe.target.x;
+            body->position.z = actor->probe.target.z;
             actor->finished = 1;
-        } else if (*animType == 2) {
-            struct DisplayKeyframeState *anim = &actor->drawable.keyframe.keyframes;
-            if (anim->status & 4) {
+        } else if (drawable->common.kind == 2) {
+            struct DisplayKeyframeState *keyframes = &actor->drawable.keyframe.keyframes;
+            if (keyframes->status & 4) {
                 struct ContactPosition *target = &actor->probe.target;
-                s32 angle =
-                    Math_Atan2(probe->target.x - motion->position.x, target->z - current->z);
                 struct ContactPosition step;
-                actor->body.direction = angle;
-                actor->facing8 = SceneFacing_EightWay(angle);
-                actor->facing4 = SceneFacing_FourWay(angle);
-                SceneActor_SetChargeOffset(motion->direction, &step, 48);
-                motion->position.x += step.x;
-                motion->position.z += step.z;
+                SceneActorAnimation_SetAngle(
+                    actor, Math_Atan2(probe->target.x - body->position.x, target->z - from->z));
+                SceneActor_SetChargeOffset(body->direction, &step, 48);
+                body->position.x += step.x;
+                body->position.z += step.z;
             }
         }
-        NavMesh_UpdateProbe(probe, current);
+        NavMesh_UpdateProbe(probe, from);
         Actor_PlayFootstepSound(actor, 1);
         Actor_PlayAnimationEntry(actor, 1, 1, 0, 1);
     }
 }
 
-static inline void RouteWalk_Polar(struct ContactPosition *step, s32 angle, s32 speed)
-{
-    step->x = RouteWalk_Scale12(speed * gUnk_086149C4[(angle + 64) & 255]);
-    step->y = 0;
-    step->z = RouteWalk_Scale12(speed * gUnk_086149C4[angle]);
-}
-
 void SceneActorAnimation_UpdateRouteWalk(void *unused, struct SceneActor *actor)
 {
-    struct SceneActorBody *motion = &actor->body;
+    struct SceneActorBody *body = &actor->body;
     struct SceneActorNavigationProbe *probe = &actor->probe;
     struct SceneActorRouteCursor *route = &actor->route;
-    u32 *animType = &actor->drawable.common.kind;
+    union SceneActorDisplay *drawable = &actor->drawable;
     if (actor->animationEntered) {
         struct ContactPosition path;
         struct ContactPosition *pos;
         struct ContactPosition *target;
-        s32 angle;
         actor->animationEntered = 0;
         actor->finished = 0;
         actor->routeProgress = 0;
@@ -1532,51 +1168,45 @@ void SceneActorAnimation_UpdateRouteWalk(void *unused, struct SceneActor *actor)
         Path_GetPointPosition(&path, actor->route.point, 0);
         Terrain_ApplyBlocked(probe, pos, &path);
         target = &actor->probe.target;
-        angle = Math_Atan2(probe->target.x - motion->position.x, target->z - pos->z);
-        actor->body.direction = angle;
-        actor->facing8 = SceneFacing_EightWay(angle);
-        actor->facing4 = SceneFacing_FourWay(angle);
+        SceneActorAnimation_SetAngle(
+            actor, Math_Atan2(probe->target.x - body->position.x, target->z - pos->z));
         Actor_PlayAnimationEntry(actor, 1, 1, 0, 4);
     }
     SceneActor_SetFlags(actor, 0x1000);
     if ((u8)actor->query(actor) != 1) {
         struct ContactPosition *pos = &actor->body.position;
-        struct ContactPosition *probePos = &actor->probe.current;
-        s32 x = probe->current.x - motion->position.x;
-        s32 z = probePos->z - pos->z;
-        s32 distance = (s32)((u32)x * x + (u32)z * z);
+        struct ContactPosition *current = &actor->probe.current;
+        s32 x = probe->current.x - body->position.x;
+        s32 z = current->z - pos->z;
+        s32 distance = x * x + z * z;
         s32 limit = 0x9C3;
-        struct ContactPosition *current = pos;
+        struct ContactPosition *from = pos;
         if (distance <= limit) {
-            motion->position.x = actor->probe.target.x;
-            motion->position.z = actor->probe.target.z;
+            body->position.x = actor->probe.target.x;
+            body->position.z = actor->probe.target.z;
             actor->finished = 1;
-        } else if (*animType == 2) {
-            struct DisplayKeyframeState *anim = &actor->drawable.keyframe.keyframes;
-            if (anim->status & 4) {
+        } else if (drawable->common.kind == 2) {
+            struct DisplayKeyframeState *keyframes = &actor->drawable.keyframe.keyframes;
+            if (keyframes->status & 4) {
                 struct ContactPosition *target = &actor->probe.target;
-                s32 angle =
-                    Math_Atan2(probe->target.x - motion->position.x, target->z - current->z);
-                s32 speed;
                 struct ContactPosition step;
-                actor->body.direction = angle;
-                actor->facing8 = SceneFacing_EightWay(angle);
-                actor->facing4 = SceneFacing_FourWay(angle);
-                speed = (anim->frame & 1) ? 24 : 48;
-                RouteWalk_Polar(&step, motion->direction, speed);
-                motion->position.x += step.x;
-                motion->position.z += step.z;
+                s32 speed;
+                SceneActorAnimation_SetAngle(
+                    actor, Math_Atan2(probe->target.x - body->position.x, target->z - from->z));
+                speed = (keyframes->frame & 1) ? 24 : 48;
+                SceneActor_OffsetAlongHeading(&step, body->direction, speed);
+                body->position.x += step.x;
+                body->position.z += step.z;
             }
         }
-        NavMesh_UpdateProbe(probe, current);
+        NavMesh_UpdateProbe(probe, from);
         Actor_PlayFootstepSound(actor, 1);
         Actor_PlayAnimationEntry(actor, 1, 1, 0, 1);
     }
 }
 
-void Actor_UpdateRunToPosition(void *unused, struct SceneActor *arg)
+void Actor_UpdateRunToPosition(void *unused, struct SceneActor *actor)
 {
-    struct SceneActor *actor = arg;
     if (actor->animationEntered) {
         actor->animationEntered = 0;
         actor->finished = 0;
@@ -1589,46 +1219,16 @@ void Actor_UpdateRunToPosition(void *unused, struct SceneActor *arg)
         int dz = target->z - pos->z;
         u32 distance = dx * dx + dz * dz;
         u32 limit = actor->distanceSquared;
-        struct ContactPosition *savedPos = pos;
-        struct ContactPosition *savedTarget = target;
-
+        struct ContactPosition *from = pos;
+        struct ContactPosition *to = target;
         if (distance <= limit) {
             actor->body.position = actor->target;
             actor->finished = 1;
         } else {
-            u8 *ap = &actor->body.direction;
-            struct ContactPosition *vel = &actor->body.motion;
-            int angle = *ap;
-            int speed = actor->distance;
-
-            s32 product = speed * gUnk_086149C4[(angle + 64) & 255];
-            u8 *savedAngle = ap;
-
-            vel->x = SceneActor_ScaleMotion(product);
-            vel->y = 0;
-            vel->z = SceneActor_ScaleMotion(speed * gUnk_086149C4[angle]);
-            {
-                struct ContactPosition *target = savedTarget;
-                s32 x;
-                struct ContactPosition *pos;
-                s32 z;
-
-                x = target->x;
-                pos = savedPos;
-
-                x -= pos->x;
-
-                z = target->z - pos->z;
-                actor->direction = Math_Atan2(x, z);
-            }
-            {
-                int value = actor->direction;
-                u8 *out = savedAngle;
-
-                *out = value;
-                actor->facing8 = SceneFacing_EightWay(value);
-                actor->facing4 = SceneFacing_FourWay(value);
-            }
+            SceneActor_OffsetAlongHeading(&actor->body.motion, actor->body.direction,
+                                          actor->distance);
+            actor->direction = Math_Atan2(to->x - from->x, to->z - from->z);
+            SceneActorAnimation_SetAngle(actor, actor->direction);
             Actor_PlayAnimationEntry(actor, 3, 1, 0, 1);
         }
         Actor_PlayFootstepSound(actor, 3);
@@ -1736,49 +1336,18 @@ void SceneCharacter_UpdateOneShotActionState(void *unused, struct SceneActor *ac
 static inline int SceneActor_IsNearTarget(struct SceneActor *actor, struct ContactPosition *b)
 {
     struct ContactPosition *a = &actor->body.position;
-    int limit;
-    int x;
-    int result;
-    limit = actor->rateA;
-    x = b->x - a->x;
-    if (x < 0)
-        x = -x;
-    if (x >= limit)
-        goto fail;
-    {
-        int y = b->y - a->y;
-        if (y < 0)
-            y = -y;
-        if (y > 255)
-            goto fail;
-    }
-    {
-        int z = b->z - a->z;
-        if (z < 0)
-            z = -z;
-        result = 1;
-        if (z < limit)
-            goto done;
-    }
-fail:
-    result = 0;
-done:
-    return result;
+    int range = actor->rateA;
+    if (Abs(b->x - a->x) < range && Abs(b->y - a->y) <= 255 && Abs(b->z - a->z) < range)
+        return 1;
+    return 0;
 }
 
 static inline int SceneActor_HasNearbyTarget(struct SceneActorManager *manager,
                                              struct SceneActor *actor)
 {
-    int result;
-    if (manager->target) {
-        int close = SceneActor_IsNearTarget(actor, manager->target);
-        result = 1;
-        if (close)
-            goto done;
-    }
-    result = 0;
-done:
-    return result;
+    if (manager->target && SceneActor_IsNearTarget(actor, manager->target))
+        return 1;
+    return 0;
 }
 
 void SceneCharacter_UpdateTurnState(void *unused, struct SceneActor *actor)
@@ -1789,8 +1358,7 @@ void SceneCharacter_UpdateTurnState(void *unused, struct SceneActor *actor)
         actor->action = 4;
     }
     if (actor->finished) {
-        int controlled = actor->controlled;
-        if (controlled) {
+        if (actor->controlled) {
             SceneCharacter_EnterState(actor, actor->savedState);
         } else {
             SceneCharacter_EnterState(actor, 1);
@@ -1831,15 +1399,13 @@ void SceneCharacter_UpdateStopState(void *unused, struct SceneActor *actor)
 void SceneCharacter_UpdateProximityWaitState(struct SceneActorManager *manager,
                                              struct SceneActor *actor)
 {
-    int close;
     if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 2;
         Trigger_ConsumePending(actor->messageReceiver, 1);
     }
-    close = SceneActor_HasNearbyTarget(manager, actor);
-    if (close) {
+    if (SceneActor_HasNearbyTarget(manager, actor)) {
         SceneCharacter_InterruptForTarget(actor);
     } else
         actor->ticks++;
@@ -1847,101 +1413,67 @@ void SceneCharacter_UpdateProximityWaitState(struct SceneActorManager *manager,
 
 void SceneCharacter_UpdatePathWaitState(struct SceneActorManager *manager, struct SceneActor *actor)
 {
-    int close;
-    void *path = &actor->route;
-    int nextState;
-    int zero;
+    struct SceneActorRouteCursor *route = &actor->route;
     if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 2;
     }
     if (!(actor->ticks & 15)) {
-        s8 *firstMode = (s8 *)&actor->hasDestination;
-        int flag = *firstMode;
-        s8 *mode = firstMode;
+        int flag = *((s8 *)&actor->hasDestination);
+        s8 *hasDestination = &actor->hasDestination;
         if (flag) {
-            struct ContactPosition *q = TetherActor_GetPosition();
+            struct ContactPosition *tether = TetherActor_GetPosition();
             int nearby = 0;
-            if (q) {
+            if (tether) {
                 struct ContactPosition *pos = &actor->body.position;
-                int dx = pos->x - q->x;
-                int dz = pos->z - q->z;
-                int distance = dx * dx + dz * dz;
-                if (distance <= 159999)
+                int dx = pos->x - tether->x;
+                int dz = pos->z - tether->z;
+                if (dx * dx + dz * dz < 160000)
                     nearby = 1;
             }
-            {
-                if (nearby)
-                    actor->cooldown = 1800;
-                else {
-                    if (!*mode || !manager->weather)
-                        goto checkPhase;
-                    actor->cooldown = 300;
-                }
-                nextState = 12;
-                zero = 0;
-                actor->state = nextState;
-                actor->ticks = zero;
-                actor->commandEntered = 1;
-                goto done;
+            if (nearby)
+                actor->cooldown = 1800;
+            else if (*hasDestination && manager->weather)
+                actor->cooldown = 300;
+            else
+                goto checkSchedule;
+            SceneCharacter_EnterState(actor, 12);
+            return;
+        }
+    checkSchedule:
+        if (actor->hasParameters && manager->minuteChanged) {
+            if ((manager->hour == actor->paramC && manager->minute >= actor->paramD) ||
+                (manager->hour - 1 == actor->paramC && manager->minute <= actor->paramD)) {
+                SceneCharacter_EnterState(actor, 13);
+                return;
             }
         }
-    checkPhase:
-        if (actor->hasParameters && manager->minuteChanged) {
-            u8 *phase = &manager->hour;
-            u8 *last = &actor->paramC;
-            if (*phase == *last && manager->minute >= actor->paramD)
-                goto state13;
-            if (*phase - 1 != *last)
-                goto afterPhase;
-            if (manager->minute > actor->paramD)
-                goto afterPhase;
-        state13:
-            nextState = 13;
-            zero = 0;
-            goto changeState;
-        }
     }
-afterPhase:
-    close = SceneActor_HasNearbyTarget(manager, actor);
-    if (close) {
+    if (SceneActor_HasNearbyTarget(manager, actor)) {
         SceneCharacter_InterruptForTarget(actor);
-        goto done;
+        return;
     }
     if (actor->routeId >= 0) {
-        u16 *timer = &actor->nodeId;
-        s32 ticks = *timer;
-        u16 remaining = ticks;
-        if (!remaining) {
-            Route_AdvancePoint(path);
-            actor->state = SceneCharacter_GetPathNodeState(actor);
-            actor->ticks = remaining;
-            actor->commandEntered = 1;
+        if (!actor->nodeId) {
+            Route_AdvancePoint(route);
+            SceneCharacter_EnterState(actor, SceneCharacter_GetPathNodeState(actor));
         } else {
-            *timer = ticks - 1;
+            actor->nodeId--;
         }
     }
     actor->ticks++;
-    goto done;
-changeState:
-    actor->state = nextState;
-    actor->ticks = zero;
-    actor->commandEntered = 1;
-done:;
 }
 
 void SceneCharacter_UpdatePathTurnState(struct SceneActorManager *manager, struct SceneActor *actor)
 {
-    int close;
     if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 4;
         actor->direction = (actor->nodeFacing + 5) << 5;
     }
-    close = SceneActor_HasNearbyTarget(manager, actor);
-    if (close) {
+    if (SceneActor_HasNearbyTarget(manager, actor)) {
         SceneCharacter_InterruptForTarget(actor);
     } else if (actor->finished) {
         SceneCharacter_EnterState(actor, 7);
@@ -1952,126 +1484,75 @@ void SceneCharacter_UpdatePathTurnState(struct SceneActorManager *manager, struc
 void SceneCharacter_UpdatePathActionState(struct SceneActorManager *manager,
                                           struct SceneActor *actor)
 {
-    int close;
-    int nextState;
-    int zero;
     if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 8;
     }
     if (!(actor->ticks & 15)) {
-        s8 *firstMode = (s8 *)&actor->hasDestination;
-        int flag = *firstMode;
-        s8 *mode = firstMode;
+        int flag = *((s8 *)&actor->hasDestination);
+        s8 *hasDestination = &actor->hasDestination;
         if (flag) {
-            struct ContactPosition *q = TetherActor_GetPosition();
+            struct ContactPosition *tether = TetherActor_GetPosition();
             int nearby = 0;
-            if (q) {
+            if (tether) {
                 struct ContactPosition *pos = &actor->body.position;
-                int dx = pos->x - q->x;
-                int dz = pos->z - q->z;
-                int distance = dx * dx + dz * dz;
-                if (distance <= 159999)
+                int dx = pos->x - tether->x;
+                int dz = pos->z - tether->z;
+                if (dx * dx + dz * dz < 160000)
                     nearby = 1;
             }
-            {
-                if (nearby)
-                    actor->cooldown = 1800;
-                else {
-                    if (!*mode || !manager->weather)
-                        goto checkPhase;
-                    actor->cooldown = 300;
-                }
-                nextState = 12;
-                zero = 0;
-                goto changeState;
+            if (nearby)
+                actor->cooldown = 1800;
+            else if (*hasDestination && manager->weather)
+                actor->cooldown = 300;
+            else
+                goto checkSchedule;
+            SceneCharacter_EnterState(actor, 12);
+            return;
+        }
+    checkSchedule:
+        if (actor->hasParameters && manager->minuteChanged) {
+            if ((manager->hour == actor->paramC && manager->minute >= actor->paramD) ||
+                (manager->hour - 1 == actor->paramC && manager->minute <= actor->paramD)) {
+                SceneCharacter_EnterState(actor, 13);
+                return;
             }
         }
-    checkPhase:
-        if (actor->hasParameters && manager->minuteChanged) {
-            u8 *phase = &manager->hour;
-            u8 *last = &actor->paramC;
-            if (*phase == *last && manager->minute >= actor->paramD)
-                goto state13;
-            if (*phase - 1 != *last)
-                goto afterPhase;
-            if (manager->minute > actor->paramD)
-                goto afterPhase;
-        state13:
-            nextState = 13;
-            zero = 0;
-            goto changeState;
-        }
     }
-afterPhase:
-    close = SceneActor_HasNearbyTarget(manager, actor);
-    if (close) {
+    if (SceneActor_HasNearbyTarget(manager, actor)) {
         SceneCharacter_InterruptForTarget(actor);
-        goto done;
-    } else if (actor->finished) {
-        actor->state = 7;
-        actor->ticks = close;
-        actor->commandEntered = 1;
-        goto done;
+        return;
     }
-    goto tick;
-changeState:
-    actor->state = nextState;
-    actor->ticks = zero;
-    actor->commandEntered = 1;
-    goto done;
-tick:
+    if (actor->finished) {
+        SceneCharacter_EnterState(actor, 7);
+        return;
+    }
     actor->ticks++;
-done:;
 }
 
 static inline int SceneActor_IsNearBodyPosition(struct SceneActor *actor, struct ContactPosition *b,
                                                 struct SceneActorBody *body)
 {
     struct ContactPosition *a = &actor->body.position;
-    int limit = actor->rateB;
-    int x = b->x - body->position.x;
-    int result;
-    if (x < 0)
-        x = -x;
-    if (x >= limit)
-        goto fail;
-    {
-        int y = b->y - a->y;
-        if (y < 0)
-            y = -y;
-        if (y > 255)
-            goto fail;
-    }
-    {
-        int z = b->z - a->z;
-        if (z < 0)
-            z = -z;
-        result = 1;
-        if (z < limit)
-            goto done;
-    }
-fail:
-    result = 0;
-done:
-    return result;
+    int range = actor->rateB;
+    if (Abs(b->x - body->position.x) < range && Abs(b->y - a->y) <= 255 && Abs(b->z - a->z) < range)
+        return 1;
+    return 0;
 }
 
 void SceneCharacter_UpdateTargetProximityState(struct SceneActorManager *manager,
                                                struct SceneActor *actor)
 {
-    struct SceneActorBody *body = (struct SceneActorBody *)&actor->body;
+    struct SceneActorBody *body = &actor->body;
     if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 9;
     }
     if (manager->player && manager->target) {
-        int close = SceneActor_IsNearBodyPosition(actor, manager->target, body);
-        if (!close) {
-            int registered = actor->registered;
-            if (registered) {
+        if (!SceneActor_IsNearBodyPosition(actor, manager->target, body)) {
+            if (actor->registered) {
                 actor->direction = actor->savedAngle;
                 SceneCharacter_EnterState(actor, 3);
             } else {
@@ -2084,12 +1565,12 @@ void SceneCharacter_UpdateTargetProximityState(struct SceneActorManager *manager
 
 void SceneCharacter_UpdateTetherReactionState(u8 *a, struct SceneActor *actor)
 {
-    if (actor->commandEntered != 0) {
+    if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 0xa;
     }
-    if (actor->finished != 0) {
+    if (actor->finished) {
         SceneCharacter_EnterState(actor, 0xc);
     }
     actor->ticks += 1;
@@ -2097,12 +1578,12 @@ void SceneCharacter_UpdateTetherReactionState(u8 *a, struct SceneActor *actor)
 
 void SceneCharacter_UpdatePhaseReactionState(u8 *a, struct SceneActor *actor)
 {
-    if (actor->commandEntered != 0) {
+    if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 0xB;
     }
-    if (actor->finished != 0) {
+    if (actor->finished) {
         SceneCharacter_EnterState(actor, 0xE);
     }
     actor->ticks += 1;
@@ -2111,14 +1592,12 @@ void SceneCharacter_UpdatePhaseReactionState(u8 *a, struct SceneActor *actor)
 void SceneCharacter_UpdatePhaseTransitionState(struct SceneActorManager *manager,
                                                struct SceneActor *actor)
 {
-    int close;
     if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 12;
     }
-    close = SceneActor_HasNearbyTarget(manager, actor);
-    if (close) {
+    if (SceneActor_HasNearbyTarget(manager, actor)) {
         SceneCharacter_InterruptForTarget(actor);
     } else {
         if (actor->finished) {
@@ -2137,52 +1616,33 @@ void SceneCharacter_UpdatePhaseWindowWaitState(struct SceneActorManager *manager
         actor->action = 1;
         Trigger_ConsumePending(actor->messageReceiver, 1);
     }
-    if (actor->cooldown)
-        goto decrement;
-    if (manager->weather)
-        goto tick;
-    {
-        u8 *phasePtr = &manager->hour;
-        u8 *firstPtr = &actor->paramA;
-        unsigned phase, first;
-        phase = *phasePtr;
-        first = *firstPtr;
-        if (phase == first && manager->minute >= actor->paramB)
-            goto transition;
-        if (phase > first && phase < actor->paramC)
-            goto transition;
-        if (phase != actor->paramC)
-            goto tick;
-        if (manager->minute >= actor->paramD)
-            goto tick;
-    }
-transition: {
-    SceneCharacter_EnterState(actor, 15);
-}
-    goto done;
-decrement:
-    actor->cooldown--;
-tick:
+    if (!actor->cooldown) {
+        if (!manager->weather) {
+            if ((manager->hour == actor->paramA && manager->minute >= actor->paramB) ||
+                (manager->hour > actor->paramA && manager->hour < actor->paramC) ||
+                (manager->hour == actor->paramC && manager->minute < actor->paramD)) {
+                SceneCharacter_EnterState(actor, 15);
+                return;
+            }
+        }
+    } else
+        actor->cooldown--;
     actor->ticks++;
-done:;
 }
 
 void SceneCharacter_UpdatePathResumeState(struct SceneActorManager *manager,
                                           struct SceneActor *actor)
 {
-    int close;
     if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 13;
     }
-    close = SceneActor_HasNearbyTarget(manager, actor);
-    if (close) {
+    if (SceneActor_HasNearbyTarget(manager, actor)) {
         SceneCharacter_InterruptForTarget(actor);
     } else {
-        if (actor->finished) {
+        if (actor->finished)
             SceneCharacter_EnterState(actor, SceneCharacter_GetPathNodeState(actor));
-        }
         actor->ticks++;
     }
 }

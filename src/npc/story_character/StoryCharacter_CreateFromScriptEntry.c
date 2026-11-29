@@ -1,3 +1,4 @@
+#include "scene/motion/scene_facing.h"
 #include "global.h"
 #include "engine/engine.h"
 #include "scene/collision/packed_contact_vector.h"
@@ -68,33 +69,16 @@ s32 StoryCharacter_CreateFromScriptEntry(void *manager, void *name)
     fail = -1;
     npc = Actor_Allocate(name, variant);
     if (!npc)
-        return fail;
+        return -1;
     if (Actor_InitMotion(npc, name, &position, angle) < 0)
-        return fail;
-    if (Actor_InitDrawable(npc, 2, model, 0, 0) < 0)
+        return -1;
+    if (Actor_InitDrawable(npc, 2, 0xE02E, 0, 0) < 0)
         return fail;
     Actor_InitShadow(npc, npc->shadow, 1, 0, 0x40);
     SceneMessages_RegisterReceiver(npc->receiver, name, 5);
     npc->motionAngle = angle;
-    {
-        u16 a = angle;
-        {
-            s32 t;
-            u32 m;
-            t = a + 0x70;
-            t >>= 5;
-            m = 7;
-            m &= t;
-            npc->facing8 = m;
-        }
-        {
-            s32 t = (a + 0x60) >> 6;
-            u32 m;
-            m = 3;
-            m &= t;
-            npc->facing4 = m;
-        }
-    }
+    npc->facing8 = SceneFacing_EightWay(angle);
+    npc->facing4 = SceneFacing_FourWay(angle);
     setHandler(StoryCharacter_EnterPendingState, &npc->callbacks[5]);
     setHandler(StoryCharacter_OnUpdateDisplay, &npc->callbacks[0]);
     setHandler(StoryCharacter_OnCommand, &npc->callbacks[1]);
@@ -122,7 +106,7 @@ s32 StoryCharacter_CreateFromScriptEntry(void *manager, void *name)
             ten = 0xA;
             npc->field2 = 0;
             npc->field3 = 0;
-            npc->state = ten;
+            npc->state = 0xA;
             npc->timer = 0;
             npc->enterCommand = 1;
             fn = Actor_UpdateTargetFacing;

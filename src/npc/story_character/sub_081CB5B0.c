@@ -3,11 +3,6 @@
 #include "engine/video/render.h"
 #include "npc/story_character/state_actor.h"
 
-struct NpcDisplayPalette {
-    u8 unk_00[0xC];
-    void *palette;
-};
-
 void Palette_InterpolateBanks(void *, void *, void *, u32, u32);
 s32 DisplayAnimation_TestFinished(void *);
 u32 PlayerParticleCloud_Create(void *, u32);
@@ -17,6 +12,7 @@ void Actor_OnHiddenIdleUpdate(void);
 
 void sub_081CB5B0(void *ctx, struct StateActor *npc, s32 tick)
 {
+    u32 mask;
     if (npc->enter) {
         npc->enter = 0;
         npc->done = 0;
@@ -27,12 +23,10 @@ void sub_081CB5B0(void *ctx, struct StateActor *npc, s32 tick)
     }
     switch (npc->phase) {
         case 0: {
-            u32 t = npc->stateFrame;
-            if (t <= 0x80) {
-                void *bank1 = gPaletteBankData + 0x680;
-                void *bank2 = gPaletteBankData + 0x2E80;
-                void *dest = npc->overlayDrawable[0].palette;
-                Palette_InterpolateBanks(dest, bank1, bank2, t, 7);
+            if (npc->stateFrame <= 0x80) {
+                u8 *from = gPaletteBankData + 0x680, *to = gPaletteBankData + 0x2E80;
+                Palette_InterpolateBanks(npc->overlayDrawable[0].palette, from, to, npc->stateFrame,
+                                         7);
             } else {
                 npc->stateFrame = 0;
                 npc->phase++;
@@ -43,10 +37,8 @@ void sub_081CB5B0(void *ctx, struct StateActor *npc, s32 tick)
             break;
         }
         case 1: {
-            {
-                u32 mask = 0x100;
-                npc->displayFlags |= mask;
-            }
+            mask = 0x100;
+            npc->displayFlags |= mask;
             if (tick > 0x12C) {
                 CpuSet(gPaletteBankData + 0x680, npc->overlayDrawable[0].palette, 0x04000008);
                 PlayerParticleCloud_RequestStop();

@@ -1,22 +1,19 @@
-#include "global.h"
-struct Pair {
-    u32 a, b;
-};
-void AnimData_Load(u8 *, u32);
-void Sprite_Init(u8 *, u8 *, u32);
-s32 Terrain_HasHigherCorner(struct Pair *, u32);
-void AnimData_SelectPaletteBank(u8 *, u32);
-void SolarBomb_InitSprite(u8 *p)
+#include "objects/solar_bomb.h"
+
+s32 Terrain_HasHigherCorner(void *, u32);
+
+void SolarBomb_InitSprite(struct SolarBomb *bomb)
 {
-    u8 *resource = p + 0x48, *sprite;
-    AnimData_Load(resource, 0xe74b);
-    sprite = p + 0x1c;
-    Sprite_Init(sprite, resource, 1);
-    *(u16 *)(sprite + 0x10) = 12;
-    *(struct Pair *)(p + 0x38) = *(struct Pair *)(p + 0x64);
-    if (Terrain_HasHigherCorner((struct Pair *)(p + 0x38), 128)) {
-        AnimData_SelectPaletteBank(resource, 402);
-        p[0x23] = 1;
+    struct SceneAnimation *graphics = &bomb->graphics;
+    struct DisplaySequenceSprite *sprite;
+    AnimData_Load(graphics, 0xe74b);
+    sprite = &bomb->sprite;
+    Sprite_Init(sprite, graphics, 1);
+    sprite->frame = 12;
+    bomb->sprite.position = bomb->source;
+    if (Terrain_HasHigherCorner(&bomb->sprite.position, 128)) {
+        AnimData_SelectPaletteBank(graphics, 402);
+        bomb->sprite.priority = 1;
     } else
-        p[0x23] = 2;
+        bomb->sprite.priority = 2;
 }

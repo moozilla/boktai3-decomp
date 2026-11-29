@@ -38,14 +38,10 @@ void MovingPlatform_CreateFromScript(void)
 {
     struct NamedObjectManager *manager = gNamedActorManager;
     struct NamedObject *e;
-    union {
-        struct ContactSwarmSprite *sprite;
-        struct SceneActorRouteCursor *route;
-    } view;
+    struct ContactSwarmSprite *sprite;
     u32 sequence;
     s32 follow;
-    s32 cell;
-    struct SceneActorRouteCursor *route;
+    s32 m;
     struct SceneActorBody *body;
     if (!manager)
         return;
@@ -53,14 +49,14 @@ void MovingPlatform_CreateFromScript(void)
     e = MovingPlatform_AllocateSlot(manager);
     if (!e)
         return;
-    e->flags = sequence;
-    e->timer = sequence;
-    view.sprite = &e->sprite;
+    e->flags = 0;
+    e->timer = 0;
+    sprite = &e->sprite;
     if (Script_SeekToKeyword('r')) {
         e->routeId = optionalValue();
         e->routeParameter = 0;
         e->routePoint = optionalValue();
-        Path_GetPointPositionById((u16 *)&view.sprite->position, e->routeId, e->routePoint);
+        Path_GetPointPositionById((u16 *)&sprite->position, e->routeId, e->routePoint);
     }
     e->kind = Script_GetKeywordValue('k', 0);
     if (Script_GetKeywordValue('O', 0))
@@ -72,15 +68,15 @@ void MovingPlatform_CreateFromScript(void)
         height = optionalValue();
         if (e->kind == 2) {
             if (height == e->lowerHeight) {
-                view.sprite->position.y = height;
+                sprite->position.y = height;
                 MovingPlatform_DisableFlags(2, e);
             } else if (height == e->upperHeight) {
-                view.sprite->position.y = height;
+                sprite->position.y = height;
                 MovingPlatform_EnableFlags(2, e);
             }
         } else
-            view.sprite->position.y = e->lowerHeight;
-        e->body.position.y = view.sprite->position.y;
+            sprite->position.y = e->lowerHeight;
+        e->body.position.y = sprite->position.y;
     }
     e->name = Script_GetKeywordValue('n', 0);
     e->enterScript = Script_GetKeywordValue('p', 0);
@@ -89,9 +85,8 @@ void MovingPlatform_CreateFromScript(void)
     e->row = Script_GetKeywordValue('T', 0);
     AnimData_Load(e->anim, 0xB019);
     switch (e->kind) {
-        case 0: {
-            s32 m;
-            view.sprite->position.y = e->lowerHeight;
+        case 0:
+            sprite->position.y = e->lowerHeight;
             e->state = 1;
             e->handlers[0] = MovingPlatform_TryCapturePlayer;
             e->handlers[1] = MovingPlatform_ClampTetherAtBarrier;
@@ -103,10 +98,8 @@ void MovingPlatform_CreateFromScript(void)
                 e->field_E0 = m;
             e->row = 0;
             break;
-        }
-        case 3: {
-            s32 m;
-            view.sprite->position.y = e->lowerHeight;
+        case 3:
+            sprite->position.y = e->lowerHeight;
             e->state = 1;
             e->handlers[0] = MovingPlatform_TryCapturePlayer;
             e->handlers[1] = MovingPlatform_ClampTetherAtBarrier;
@@ -118,10 +111,8 @@ void MovingPlatform_CreateFromScript(void)
                 e->field_E0 = m;
             e->row = 0;
             break;
-        }
-        case 1: {
-            s32 m;
-            view.sprite->position.y = e->lowerHeight;
+        case 1:
+            sprite->position.y = e->lowerHeight;
             e->state = 1;
             e->handlers[0] = MovingPlatform_UpdateEntryTrigger;
             e->handlers[1] = MovingPlatform_ClampTetherToPlatform;
@@ -144,7 +135,6 @@ void MovingPlatform_CreateFromScript(void)
             if (e->row > 2)
                 e->row = 0;
             break;
-        }
         case 2:
             e->state = 4;
             e->handlers[0] = MovingPlatform_ConstrainPlayer;
@@ -174,31 +164,24 @@ void MovingPlatform_CreateFromScript(void)
                 e->timer = e->limit;
             break;
     }
-    Sprite_Init(view.sprite, e->anim, 0);
+    Sprite_Init(sprite, e->anim, 0);
     Anim_SetSequence(&e->sequence, manager->sequences, (u16)sequence, (u8)e->row, 0);
-    PlayerCue_StepSequence(view.sprite, &e->sequence);
-    view.sprite->flags &= ~1;
-    view.sprite->priority = 2;
+    PlayerCue_StepSequence(sprite, &e->sequence);
+    sprite->flags &= ~1;
+    sprite->priority = 2;
     body = &e->body;
-    SceneBody_Init(body, e->index + 0xD0E9, &view.sprite->position, 0, 7, e);
-    SceneBody_SetSprite(body, view.sprite);
-    route = &e->route;
+    SceneBody_Init(body, e->index + 0xD0E9, &sprite->position, 0, 7, e);
+    SceneBody_SetSprite(body, sprite);
     SceneBody_StartRoute(body, &e->route, e->routeId, e->routeParameter, e->routePoint);
     body->movementProbe = 0;
-    view.sprite->position.x -= 0x100;
-    {
-        s32 enabled = Script_GetKeywordValue('d', 0);
-        view.route = route;
-        if (enabled)
-            MovingPlatform_EnableFlags(0x80, e);
-    }
+    sprite->position.x -= 0x100;
+    if (Script_GetKeywordValue('d', 0))
+        MovingPlatform_EnableFlags(0x80, e);
     if (Script_GetKeywordValue('F', 0))
         MovingPlatform_EnableFlags(0x1000, e);
     e->stage = 0;
     e->verticalImpulse = 0;
-    do {
-        follow = Script_GetKeywordValue('f', 0);
-    } while (0);
+    follow = Script_GetKeywordValue('f', 0);
     if (follow) {
         switch (e->kind) {
             case 0:
@@ -215,8 +198,9 @@ void MovingPlatform_CreateFromScript(void)
         Player_AddAttachmentFlags(gPlayers[0], 1, e->name);
         MovingPlatform_EnableFlags(8, e);
         gPlayers[0]->shadow[1] |= 1;
-        cell = SceneActorTerrain_GetCellIndex(&e->body.position);
-        TerrainModifiers_RegisterCell(&e->registration, cell, 0, e->body.position.y >> 8, 0xFF, 4);
+        TerrainModifiers_RegisterCell(&e->registration,
+                                      SceneActorTerrain_GetCellIndex(&e->body.position), 0,
+                                      e->body.position.y >> 8, 0xFF, 4);
         MovingPlatform_EnableFlags(1, e);
         Player_SetPositionAndSave(gPlayers[0], &e->body.position);
         if (follow == 2) {
@@ -233,8 +217,8 @@ void MovingPlatform_CreateFromScript(void)
         case 0:
         case 1:
         case 3:
-            if ((u8)MovingPlatform_IsWithinRoutePointBounds(view.route, &e->body.position,
-                                                         (s16)e->speed, (s16)e->speed))
+            if ((u8)MovingPlatform_IsWithinRoutePointBounds(&e->route, &e->body.position,
+                                                            (s16)e->speed, (s16)e->speed))
                 e->state = 3;
             break;
     }

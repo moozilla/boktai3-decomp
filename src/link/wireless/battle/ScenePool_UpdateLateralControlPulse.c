@@ -1,13 +1,12 @@
-#include "global.h"
+#include "link/wireless/scene_pool.h"
 
-void ScenePool_UpdateLateralControlPulse(u8 *a, u8 *e)
+void ScenePool_UpdateLateralControlPulse(struct ScenePoolActor *actor, struct ScenePoolEntry *entry)
 {
-    s32 *c = (s32 *)(e + 0x178);
-    if (*c > 0) {
-        *c = *c - 1;
-        if (*(s32 *)(e + 0x174) < 0)
-            *(u32 *)(a + 0x858) |= 0x40;
+    if (entry->delayB > 0) {
+        entry->delayB--;
+        if (entry->settingB < 0)
+            actor->controlFlags |= 0x40;
         else
-            *(u32 *)(a + 0x858) |= 0x80;
+            actor->controlFlags |= 0x80;
     }
 }

@@ -1,7 +1,5 @@
 #include "global.h"
-typedef struct {
-    s16 x, y, z, pad;
-} Vec;
+#include "engine/math/scene_vec.h"
 void *ResourceRegistry_GetResource(int);
 int Script_GetKeywordValue(int, int);
 int Script_SeekToKeyword(int);
@@ -11,49 +9,49 @@ int SlidingDoors_Append(void *, u16, void *, int, u8, u8, u8, int, int, int, int
 int SlidingDoors_ScriptAppend(void)
 {
     int args[4];
-    Vec position;
+    struct SceneVec position;
     void *p;
     u16 id;
-    int value;
-    u8 kind, variant, orientation;
-    int type, b45, maxLift;
-    u8 b44;
-    int hasArgs, b41, i, found;
+    int animationIndex;
+    u8 activationFlags, variant, orientation;
+    int type, paletteBank, maxLift;
+    u8 hideOutsideRegion;
+    int interactionScript, autoActivate, i;
     p = ResourceRegistry_GetResource(0x85e6);
     if (!p)
         return -1;
-    id = Script_GetKeywordValue(0x6e, 0);
-    value = Script_GetKeywordValue(0x64, 0);
-    kind = Script_GetKeywordValue(0x66, 0);
-    variant = Script_GetKeywordValue(0x73, 0);
-    orientation = Script_GetKeywordValue(0x72, 0);
-    type = Script_GetKeywordValue(0x76, 0);
-    b45 = Script_GetKeywordValue(0x63, 0);
-    maxLift = Script_GetKeywordValue(0x68, 400);
-    b44 = Script_GetKeywordValue(0x6d, 0);
-    if (Script_SeekToKeyword(0x6b)) {
-        hasArgs = Script_GetValue();
-        b41 = Script_GetValue();
+    id = Script_GetKeywordValue('n', 0);
+    animationIndex = Script_GetKeywordValue('d', 0);
+    activationFlags = Script_GetKeywordValue('f', 0);
+    variant = Script_GetKeywordValue('s', 0);
+    orientation = Script_GetKeywordValue('r', 0);
+    type = Script_GetKeywordValue('v', 0);
+    paletteBank = Script_GetKeywordValue('c', 0);
+    maxLift = Script_GetKeywordValue('h', 400);
+    hideOutsideRegion = Script_GetKeywordValue('m', 0);
+    if (Script_SeekToKeyword('k')) {
+        interactionScript = Script_GetValue();
+        autoActivate = Script_GetValue();
         for (i = 0; i < 4; i++)
             args[i] = Script_GetValue();
     } else {
-        hasArgs = 0;
-        b41 = 0;
+        interactionScript = 0;
+        autoActivate = 0;
     }
-    if (Script_SeekToKeyword(0x74))
+    if (Script_SeekToKeyword('t'))
         Terrain_GetBoxMinPosition(Script_GetValue(), &position);
     else {
-        found = Script_SeekToKeyword(0x70);
-        if (found) {
+        if (Script_SeekToKeyword('p')) {
             position.x = Script_GetValue();
             position.y = Script_GetValue();
             position.z = Script_GetValue();
         } else {
-            position.x = found;
-            position.y = found;
-            position.z = found;
+            position.x = 0;
+            position.y = 0;
+            position.z = 0;
         }
     }
-    return SlidingDoors_Append(p, id, &position, value, kind, variant, orientation, type, maxLift,
-                               hasArgs, b41, args, b44, b45);
+    return SlidingDoors_Append(p, id, &position, animationIndex, activationFlags, variant,
+                               orientation, type, maxLift, interactionScript, autoActivate, args,
+                               hideOutsideRegion, paletteBank);
 }
