@@ -2096,3 +2096,4 @@ src/effects/screen/scene_presentation_commands.c	SceneCommands_CreateOrbitingPar
 src/effects/screen/background_controller.c	ScrollingBackground_CreateFromScript	minor	-	0	integer-typed script pointer helpers are needed for register use
 src/effects/screen/background_controller.c	Background_LoadMapsFromScript	minor	-	0	rebasing the copied map offsets and the missing return are in the ROM
 src/effects/screen/magic_cannon_departure.c	SceneTransition_Initialize	minor	-	1	bare block removed; the assignment-in-condition stays
+src/effects/palette/palette_set.c	PaletteSet_Initialize	minor	-	1	decimal keywords replaced; the second slot store is in the ROM
