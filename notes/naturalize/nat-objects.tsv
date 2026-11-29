@@ -3858,3 +3858,4 @@ src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSideRecoil	minor	-	1	pa
 src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateAlternateFormChange	minor	-	1	pass2: the repeated Player_UpdateFacingSide calls are in the ROM
 src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateFormChange	minor	-	1	pass2: the repeated Player_UpdateFacingSide calls are in the ROM
 src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSideDeparture	minor	-	2	pass2: near-identical one-use helper removed
+src/player/control/Player_ApplyControlPresentation.c	Player_ApplyControlPresentation	minor	-	1	pass2: one-use pointer temp removed; the position cast remains
