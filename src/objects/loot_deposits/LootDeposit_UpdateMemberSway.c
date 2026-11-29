@@ -4,26 +4,10 @@
 #include "objects/loot_deposits/callback_pool.h"
 
 extern const s16 gUnk_086149C4[];
-static inline s32 Scale(s32 x)
+// concession-ok(literal-param): arithmetic shift toward zero, a general helper (Math_ShiftTowardZero as a conditional expression) called with different counts
+static inline s32 ShiftTowardZero(s32 x, u32 bits)
 {
-    if (x >= 0)
-        return x >> 12;
-    return -((-x) >> 12);
-}
-static inline s32 Half(s32 x)
-{
-    if (x >= 0)
-        return x >> 1;
-    return -((-x) >> 1);
-}
-static inline s32 ScaleR(s32 x)
-{
-    s32 result;
-    if (x >= 0)
-        result = x >> 12;
-    else
-        result = -((-x) >> 12);
-    return result;
+    return x >= 0 ? x >> bits : -((-x) >> bits);
 }
 static inline s32 WrapAngle(s32 x)
 {
@@ -42,10 +26,12 @@ void LootDeposit_UpdateMemberSway(struct CallbackPoolEntry *entry)
 
     if (angle == 0 && entry->motion.x == 0)
         return;
-    x = ScaleR(entry->swayRadius.x * gUnk_086149C4[(entry->sprite.attribute + 64) & 255]) +
-        Scale(entry->swayRadius.z * gUnk_086149C4[entry->sprite.attribute]);
-    z = ScaleR(-(entry->swayRadius.x * gUnk_086149C4[entry->sprite.attribute])) +
-        Scale(entry->swayRadius.z * gUnk_086149C4[(entry->sprite.attribute + 64) & 255]);
+    x = ShiftTowardZero(entry->swayRadius.x * gUnk_086149C4[(entry->sprite.attribute + 64) & 255],
+                        12) +
+        ShiftTowardZero(entry->swayRadius.z * gUnk_086149C4[entry->sprite.attribute], 12);
+    z = ShiftTowardZero(-(entry->swayRadius.x * gUnk_086149C4[entry->sprite.attribute]), 12) +
+        ShiftTowardZero(entry->swayRadius.z * gUnk_086149C4[(entry->sprite.attribute + 64) & 255],
+                        12);
     entry->sprite.position.x = entry->savedPosition.x + x;
     entry->sprite.position.z = z + entry->savedPosition.z;
     if (entry->motion.x == 0) {
@@ -61,7 +47,7 @@ void LootDeposit_UpdateMemberSway(struct CallbackPoolEntry *entry)
         } else {
             if (angle < entry->motion.x) {
                 entry->motion.x *= -1;
-                entry->motion.x = Half(entry->motion.x);
+                entry->motion.x = ShiftTowardZero(entry->motion.x, 1);
             }
         }
     }

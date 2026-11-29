@@ -3,6 +3,8 @@
 
 #include "engine/video/display_sequence.h"
 #include "scene/collision/contact_position.h"
+#include "scene/collision/contact_collider.h"
+#include "engine/task.h"
 
 struct WoodenCrate {
     u32 flags;
@@ -17,14 +19,30 @@ struct WoodenCrate {
     struct DisplaySequenceState animation;
     u8 resource[0x1C];
     struct ContactPosition origin;
-    u8 pad60[0x54];
+    struct ContactCollider collider; /* responseValue counts the hit cooldown */
     u32 name, toggleScript, releaseScript;
     u8 padC0[4];
     u16 state, index, crateFlags;
     s16 palette;
     u8 sequenceFlags, flashTimer;
     u16 originalFlags, triggerTime, triggerCount;
-    u8 changed;
+    u8 changed, shakeTimer;
 };
+
+struct WoodenCrateManager {
+    struct Task task;
+    void *animationData;
+    struct WoodenCrate slots[12];
+    u32 used;
+};
+
+static inline u8 WoodenCrateManager_IsSlotUsed(struct WoodenCrateManager *manager, s32 i)
+{
+    if (manager->used & (1 << i))
+        return TRUE;
+    return FALSE;
+}
+
+typedef char WoodenCrateSizeCheck[sizeof(struct WoodenCrate) == 0xD8 ? 1 : -1];
 
 #endif

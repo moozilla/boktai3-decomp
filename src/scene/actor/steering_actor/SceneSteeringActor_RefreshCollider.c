@@ -1,7 +1,6 @@
 #include "scene/motion/scene_steering_actor.h"
 void SceneSteeringActor_RefreshCollider(struct SceneSteeringActor *p)
 {
-    struct ContactCollider *collider = &p->collider;
-    Collider_SetPosition(collider, &p->position, 0);
-    Collider_Refresh(collider);
+    Collider_SetPosition(&p->collider, &p->position, 0);
+    Collider_Refresh(&p->collider);
 }

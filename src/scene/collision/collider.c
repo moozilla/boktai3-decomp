@@ -9,7 +9,7 @@
 void Collider_Register(struct ContactCollider *n)
 {
     struct ContactCollider *p;
-    if (((struct ContactColliderManager *)gColliderManager) == 0)
+    if (gColliderManager == 0)
         return;
     p = ((struct ContactColliderManager *)gColliderManager)->source;
     while ((p = p->next) != 0)
@@ -24,7 +24,7 @@ void Collider_Register(struct ContactCollider *n)
 void Collider_InsertPriorityList(struct ContactCollider *node)
 {
     struct ContactCollider *entry;
-    if (!((struct ContactColliderManager *)gColliderManager))
+    if (!gColliderManager)
         return;
     for (entry = ((struct ContactColliderManager *)gColliderManager)->pending->next; entry;
          entry = entry->next) {
@@ -49,7 +49,7 @@ void Collider_Refresh(struct ContactCollider *collider)
 void Collider_Remove(struct ContactCollider *n)
 {
     struct ContactCollider *prev, *cur;
-    if (((struct ContactColliderManager *)gColliderManager) == 0)
+    if (gColliderManager == 0)
         return;
     prev = ((struct ContactColliderManager *)gColliderManager)->source;
     cur = prev->next;
@@ -247,13 +247,10 @@ void Collision_CalculateElementalResponse(struct ContactCollider *atk, struct Co
 
     if (def->cost != 0)
         return;
-    {
-        u32 m = 0x1000;
-        if (atk->reactionFlags & m)
-            dmg = atk->unknown3C;
-        else
-            dmg = atk->unknown3C - def->unknown3C;
-    }
+    if (ContactCollider_TestReactionFlags(atk, 0x1000))
+        dmg = atk->unknown3C;
+    else
+        dmg = atk->unknown3C - def->unknown3C;
     if (dmg <= 0)
         dmg = 1;
     attr = atk->reactionFlags;
@@ -306,8 +303,8 @@ void Collider_CalculateFacingSeparation(struct ContactCollider *a, struct Contac
 
     if (side == 0) {
         out->x = a->x + a->bounds.x + b->bounds.x - b->x;
-        out->y = side;
-        out->z = side;
+        out->y = 0;
+        out->z = 0;
     } else if (side == 1) {
         out->x = 0;
         out->y = 0;
@@ -536,6 +533,8 @@ void PositionList_UpdateTranslatedCoordinates(struct ContactCollider **first,
 {
     struct ContactCollider *next;
     struct ContactCollider *node;
+    struct ContactCollider *other;
+    struct ContactCollider *otherNext;
     next = *first;
     while (next) {
         node = next;
@@ -544,17 +543,14 @@ void PositionList_UpdateTranslatedCoordinates(struct ContactCollider **first,
         node->y = node->position.y + node->offset.y;
         node->z = node->position.z + node->offset.z;
     }
-    {
-        struct ContactCollider *node;
-        struct ContactCollider *next = *second;
-        while (next) {
-            node = next;
-            next = next->next;
-            if (!(node->flags & 4)) {
-                node->x = node->position.x + node->offset.x;
-                node->y = node->position.y + node->offset.y;
-                node->z = node->position.z + node->offset.z;
-            }
+    otherNext = *second;
+    while (otherNext) {
+        other = otherNext;
+        otherNext = otherNext->next;
+        if (!(other->flags & 4)) {
+            other->x = other->position.x + other->offset.x;
+            other->y = other->position.y + other->offset.y;
+            other->z = other->position.z + other->offset.z;
         }
     }
 }

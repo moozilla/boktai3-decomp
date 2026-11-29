@@ -33,24 +33,19 @@ s32 MovingPlatform_GetSelectedMemberId(void)
     struct NamedObject *member;
     s32 i;
     if (!gNamedActorManager)
-        goto fail;
+        return -1;
     group = gNamedActorManager;
     if (!group->used)
-        goto fail;
-    if (TetherActor_TestStatusFlags(1))
-        goto scan;
-    goto fail;
-found:
-    return member->name;
-scan:
+        return -1;
+    if (!TetherActor_TestStatusFlags(1))
+        return -1;
     for (i = 0; i < 12; i++) {
         if (HasBit(group->used, 1 << i)) {
             member = &group->slots[i];
             if (HasBit((u16)member->flags, 0x10))
-                goto found;
+                return member->name;
         }
     }
-fail:
     return -1;
 }
 
@@ -105,6 +100,7 @@ void MovingPlatform_RemoveFromScript(void)
     s32 name = Script_GetKeywordValue('n', 0);
     struct NamedObject *member;
     struct NamedObjectManager *group;
+    s32 index;
     if (gNamedActorManager && name) {
         member = MovingPlatform_FindByName(name);
         group = gNamedActorManager;
@@ -117,10 +113,8 @@ void MovingPlatform_RemoveFromScript(void)
         member->name = 0;
         member->state = 6;
         Sprite_Remove(member);
-        {
-            s32 index = member->index;
-            group->used &= ~(1 << index);
-        }
+        index = member->index;
+        group->used &= ~(1 << index);
         member->index = -1;
     }
 }
@@ -164,9 +158,12 @@ void MovingPlatform_SetPaletteFromScript(void)
 {
     s32 name = Script_GetKeywordValue('n', 0);
     struct NamedObject *actor;
-    if (gNamedActorManager && name && (actor = MovingPlatform_FindByName(name))) {
-        s32 c = Script_GetKeywordValue('c', 0);
-        AnimData_SelectPaletteBank(actor->anim, c + 0x23F);
+    if (gNamedActorManager && name) {
+        actor = MovingPlatform_FindByName(name);
+        if (actor) {
+            s32 c = Script_GetKeywordValue('c', 0);
+            AnimData_SelectPaletteBank(actor->anim, c + 0x23F);
+        }
     }
 }
 
@@ -227,10 +224,7 @@ void MovingPlatformActor_ClearScriptLatch(void)
         struct NamedObject *actor = MovingPlatform_FindByName(name);
 
         if (actor) {
-            u16 *flags = (u16 *)&actor->flags;
-            u32 mask = ~0x1000;
-
-            *flags = mask & *flags;
+            MovingPlatform_DisableFlags(0x1000, actor);
         }
     }
 }

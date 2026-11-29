@@ -8,23 +8,11 @@
 #include "scene/collision/scene_actor_damage_visibility.h"
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "scene/collision/scene_actor_contact_response.h"
-static inline u8 Test(u32 value, u32 mask)
-{
-    if (value & mask)
-        return 1;
-    return 0;
-}
+#include "scene/motion/scene_actor_availability.h"
 void SceneHud_SetTimedState(u32, s32, s32, s32, s32, s32);
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
 void Collision_CalculateDamageResponse(void *, void *);
 void SceneActorControl_ResetCollisionPhase(void *);
-struct RecoveryHealthView {
-    u8 unknown0[0x9A];
-    s16 parameter, health;
-    u8 unknown9E[0x12];
-    u16 maximum;
-    s16 kind;
-};
 struct RecoveryContactIdentity {
     u32 unknown0;
     u16 identity;
@@ -57,15 +45,6 @@ static inline void SetMotion(struct SceneActorChaseTracking *motion, u32 mask)
     value |= motion->flags;
     motion->flags = value;
 }
-static inline u8 Unavailable(struct ChaseActor *a)
-{
-    if (a) {
-        if (SceneActorContact_MotionFlags(a, 0x40) || SceneActorChase_StatusFlags(a, 0x20000) ||
-            a->base.health <= 0)
-            return 1;
-    }
-    return 0;
-}
 void SceneActorControl_ApplyRecoveryContact(struct SceneActorBehaviorContactView *source,
                                             struct SceneActorBehaviorContactView *inputHit,
                                             struct ChaseActor *input)
@@ -80,9 +59,9 @@ void SceneActorControl_ApplyRecoveryContact(struct SceneActorBehaviorContactView
     if (inputHit->kind != 1)
         return;
     a = input;
-    if (Unavailable(a))
+    if (SceneActor_ActionsBlocked(a))
         return;
-    if ((!Unavailable(input)) && (contact.collider->kind & 15)) {
+    if ((!SceneActor_ActionsBlocked(input)) && (contact.collider->kind & 15)) {
         input->base.counter304 = ((struct RecoveryContactIdentity *)contact.collider)->identity;
         SceneActorChase_AndWordFlags(&input->base.statusFlags, ~0x1000000);
     }
@@ -128,8 +107,8 @@ void SceneActorControl_ApplyRecoveryContact(struct SceneActorBehaviorContactView
                 u32 buffer[2];
                 s32 hp = a->base.health;
                 u32 max = (u16)a->base.defaultHealth;
-                s32 kind = ((struct RecoveryHealthView *)a)->kind;
-                s32 param = ((struct RecoveryHealthView *)a)->parameter;
+                s32 kind = (s16)a->base.hudKind;
+                s32 param = (s16)a->base.hudLabel;
                 SceneHud_SetTimedState(a->base.body.id, hp, max, kind, 0, param);
                 ZeroFill8(buffer);
                 if (a->base.reactionSoundVariant || (!(a->base.hitAttributes & 0x20000)))

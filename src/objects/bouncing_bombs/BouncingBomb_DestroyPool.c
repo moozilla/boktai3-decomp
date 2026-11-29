@@ -12,9 +12,8 @@ s32 BouncingBomb_DestroyPool(struct BouncingPool *pool)
 
     for (i = 0; i < 12; i++) {
         if (Occupied(pool, i)) {
-            struct BouncingObject *slot = &pool->slots[i];
-            Sprite_Remove(slot);
-            Shadow_Destroy(slot->registration);
+            Sprite_Remove(&pool->slots[i]);
+            Shadow_Destroy(pool->slots[i].registration);
         }
     }
     gBouncingPool = NULL;

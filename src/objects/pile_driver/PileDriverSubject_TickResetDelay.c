@@ -8,7 +8,7 @@ void PileDriverSubject_TickResetDelay(struct PileDriverSubject *owner)
     if (!owner->unknownE2) {
         owner->positionReset = 0;
         owner->drawable.position = owner->home;
-        PileDriverSubject_SetState((void *)owner, 2);
+        PileDriverSubject_SetState(owner, 2);
     } else
         PileDriverSubject_ResetPosition(owner);
 }

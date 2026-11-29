@@ -131,7 +131,7 @@ void SceneActorReaction_BeginDefeatBurst(struct ChaseActor *actor)
     SceneActorPlacement_PlayCategoryEventSound(actor);
     if (actor->base.category == 3)
         ActorParticles_SpawnWideBurst(actor);
-    script = (u16)actor->base.script1F8;
+    script = actor->base.script1F8;
     if (script) {
         values[0] = actor->base.body.position.x;
         values[1] = actor->base.body.position.y;

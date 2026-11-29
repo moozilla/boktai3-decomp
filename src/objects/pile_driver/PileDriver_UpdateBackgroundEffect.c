@@ -11,23 +11,20 @@ void PileDriver_UpdateBackgroundEffect(struct PileDriver *panel, s32 tileX, s32 
     s32 blend;
     if (gGameState->unk618 > 0) {
         u32 frame = panel->mode;
-        u32 shifted = (u32)frame << 16;
-        u32 value;
         s32 alpha;
-        value = shifted >> 16;
-        if (value == 0)
+        if ((u16)frame == 0)
             goto hide;
         Bg_EnableDisplay(DISPCNT_BG1_ON);
-        if (value > 31) {
+        if ((u16)frame > 31) {
             alpha = 16;
-            if (value > 35) {
+            if ((u16)frame > 35) {
                 panel->shakeOffset =
                     ((s32)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) >> 3) & 7;
             } else
                 panel->shakeOffset = 5;
         } else {
             u32 mask;
-            alpha = shifted >> 17;
+            alpha = (u16)frame >> 1;
             mask = 3;
             mask &= frame;
             if (!mask && panel->shakeOffset > 0)
@@ -83,10 +80,8 @@ void PileDriver_UpdateBackgroundEffect(struct PileDriver *panel, s32 tileX, s32 
             }
             Bg_EnableDisplay(DISPCNT_BG1_ON);
             effectAlpha = panel->mode >> 2;
-            {
-                blend = ((16 - effectAlpha) >> 1) + 8;
-                REG_BLDALPHA = BLDALPHA_BLEND(effectAlpha, blend);
-            }
+            blend = ((16 - effectAlpha) >> 1) + 8;
+            REG_BLDALPHA = BLDALPHA_BLEND(effectAlpha, blend);
             if (!(panel->mode & 7) && panel->shakeOffset <= 6)
                 panel->shakeOffset++;
             BgGfx_LoadTilemapSimple(1, tileX, tileY, screenX, screenY + panel->shakeOffset);

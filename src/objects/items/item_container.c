@@ -27,9 +27,9 @@ static inline s32 absolute(s32 value)
         value = -value;
     return value;
 }
-static inline u8 nearby(struct SceneVec *p, struct SceneVec *a, struct TriggerOpener *actor)
+static inline u8 nearby(struct SceneVec *a, struct SceneVec *p)
 {
-    if (absolute(p->x - actor->position.x) <= 95 && absolute(p->y - a->y) <= 127) {
+    if (absolute(p->x - a->x) <= 95 && absolute(p->y - a->y) <= 127) {
         s32 distance = absolute(p->z - a->z);
         s32 yes = 1;
         if (distance > 95)
@@ -282,23 +282,18 @@ s32 Trigger_TryOpenNearby(struct TriggerOpener *actor)
     index = actor->index;
     for (p = manager->head; p;) {
         struct Player *state;
-        if ((p->flags & 1) || p->actor != -1 || p->type != 1)
-            goto next;
-        {
-            struct SceneVec *point = &actor->position;
-            if (!nearby(p->position, point, actor))
-                goto next;
+        if ((p->flags & 1) || p->actor != -1 || p->type != 1 ||
+            !nearby(&actor->position, p->position)) {
+            p = p->next;
+            continue;
         }
         state = gPlayers[index];
         if (state && state->actionMode == 6 && p->condition == 1) {
             if (!manager->soundDelay) {
                 Sound_PlaySong(402);
                 manager->soundDelay = 15;
-            next:
-                p = p->next;
-            } else {
-                p = p->next;
             }
+            p = p->next;
         } else {
             p->actor = index;
             Sound_PlaySongChecked(271);

@@ -32,7 +32,7 @@ void SceneActorTarget_ApplyResetCommand(struct ChaseActor *actor, const u16 *arg
                 return;
         }
             actor->base.behaviorFlags &= ~3;
-            SceneActorRegistry_ResetRouteAndColliders((void *)actor);
+            SceneActorRegistry_ResetRouteAndColliders(actor);
             MonsterInit_SetState(actor, 3, 0, 0);
             SceneActorTerrain_InstallControl(actor, actor->base.onHidden, 12);
             break;
@@ -40,14 +40,14 @@ void SceneActorTarget_ApplyResetCommand(struct ChaseActor *actor, const u16 *arg
             if (IsDown(actor, &actor->base.motionFlags))
                 return;
             SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 3);
-            SceneActorRegistry_ResetRoute((void *)actor);
+            SceneActorRegistry_ResetRoute(actor);
             MonsterInit_SetState(actor, 3, 0, 0);
             SceneActorTerrain_InstallControl(actor, actor->base.onHidden, 12);
             break;
         default: {
             u32 bit = 1;
             if (actor->base.behaviorFlags & bit) {
-                SceneActorRegistry_RestoreActorDefaults((void *)actor);
+                SceneActorRegistry_RestoreActorDefaults(actor);
                 actor->base.colliderA.responseValue = 0;
             }
         } break;

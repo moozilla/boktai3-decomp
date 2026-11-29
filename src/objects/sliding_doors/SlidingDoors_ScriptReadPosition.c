@@ -18,8 +18,7 @@ void SlidingDoors_ScriptReadPosition(void)
         return;
     id = Script_GetValue();
     for (i = 0, count = 0, index = 0; i < pool->count; i++) {
-        struct SceneObjSlot *slot = &pool->slots[i];
-        if (slot->id == id) {
+        if (pool->slots[i].id == id) {
             count++;
             index = i;
         }

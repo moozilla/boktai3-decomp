@@ -10,9 +10,8 @@ static inline s32 Truncate(s32 v)
         return v >> 12;
     return -((-v) >> 12);
 }
-void SceneSteeringActor_EmitRandomParticle(struct ContactPosition *input)
+void SceneSteeringActor_EmitRandomParticle(struct ContactPosition *position)
 {
-    struct ContactPosition *position = input;
     u32 origin = (u32)gRandomTable + (PARTICLE_RANDOM_SAMPLE_ORIGIN - RANDOM_TABLE_ADDR);
     u32 savedOrigin;
     const u16 *table = (const u16 *)RANDOM_TABLE_ADDR;
@@ -22,6 +21,7 @@ void SceneSteeringActor_EmitRandomParticle(struct ContactPosition *input)
     s32 magnitude;
     s32 speed;
     u32 mask;
+    s32 product;
 
     {
         u32 index = (gRandomIndex + 1) & 1023;
@@ -40,17 +40,12 @@ void SceneSteeringActor_EmitRandomParticle(struct ContactPosition *input)
     }
     v = &velocity;
     speed = magnitude - 16;
-    {
-        s32 product = gUnk_086149C4[(angle + 64) & mask] * speed;
-        savedOrigin = origin;
-        v->x = Truncate(product);
-        v->y = 0;
-        {
-            s32 product = gUnk_086149C4[angle] * speed;
-
-            v->z = Truncate(product);
-        }
-    }
+    product = gUnk_086149C4[(angle + 64) & mask] * speed;
+    savedOrigin = origin;
+    v->x = Truncate(product);
+    v->y = 0;
+    product = gUnk_086149C4[angle] * speed;
+    v->z = Truncate(product);
     velocity.y =
         (ParticleRandom_ReadRelativeSample(savedOrigin, (const u16 *)RANDOM_TABLE_ADDR) & 63) - 48;
     DebrisMote_Create(position, &velocity, 60, 3);

@@ -105,7 +105,7 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
 {
     struct SceneActorControlMotionState *body = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        SceneActorTerrain_InstallControl(actor, (void *)SceneActorControl_UpdateTimedFacing, 0x24);
+        SceneActorTerrain_InstallControl(actor, SceneActorControl_UpdateTimedFacing, 0x24);
         ZeroFill8(&body->vectors[2]);
         body->swayStep = 1;
         body->waitTimer = 0;
@@ -247,46 +247,20 @@ void SceneActorControl_RequestVisibility(struct ChaseActor *actor, const u16 *re
         return;
     SceneActorPlacement_SetFlags(0x800, &actor->base);
     if (request[1] == 0) {
-        u32 mask = 0x20;
-        u32 *flags;
-        u32 active;
-        u32 *savedFlags;
-        flags = &state->flags3D4;
-        active = *flags & mask;
-        savedFlags = flags;
-        active = SceneActorControl_TestFlags(active, ~0);
-        if (!active) {
+        if (!MotionState_TestFlags(state, 0x20)) {
             if (SceneActorVisibility_IsHidden(actor)) {
                 state->visibilityFrame = 0;
-                {
-                    u32 mask = ~0x50;
-                    {
-                        u32 old = *savedFlags & mask;
-                        *savedFlags = old | 0x20;
-                    }
-                }
+                MotionState_ClearFlags(state, 0x50);
+                MotionState_SetFlags(state, 0x20);
                 Sound_PlaySong(0x21E);
             }
         }
     } else if (request[1] == 1) {
-        u32 mask = 0x40;
-        u32 *flags;
-        u32 active;
-        u32 *savedFlags;
-        flags = &state->flags3D4;
-        active = *flags & mask;
-        savedFlags = flags;
-        active = SceneActorControl_TestFlags(active, ~0);
-        if (!active) {
+        if (!MotionState_TestFlags(state, 0x40)) {
             if (!SceneActorVisibility_IsHidden(actor)) {
                 state->visibilityFrame = 0;
-                {
-                    u32 mask = ~0x30;
-                    {
-                        u32 old = *savedFlags & mask;
-                        *savedFlags = old | 0x40;
-                    }
-                }
+                MotionState_ClearFlags(state, 0x30);
+                MotionState_SetFlags(state, 0x40);
                 Sound_PlaySong(0x21E);
             }
         }
@@ -313,16 +287,14 @@ void SceneActorControl_UpdateWanderTarget(struct ChaseActor *actor)
         SceneActorPlacement_SetFlags(0x800, &actor->base);
     }
     SceneActorControl_TickSway(actor);
-    {
-        s32 speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
-        if (ApproachStoredPoint(actor, (struct StoredCurve *)body->unknown3F0, speed)) {
-            if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
-                Trigger_ConsumePending(actor->base.receiver, 1);
-                SceneActorTerrain_EnterState(actor, 2, 0, 2);
-            }
-        } else {
-            actor->base.counter2AC++;
+    if (ApproachStoredPoint(actor, (struct StoredCurve *)body->unknown3F0,
+                            Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
+        if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
+            Trigger_ConsumePending(actor->base.receiver, 1);
+            SceneActorTerrain_EnterState(actor, 2, 0, 2);
         }
+    } else {
+        actor->base.counter2AC++;
     }
 }
 
@@ -385,7 +357,6 @@ void SceneActorRegistry_UnlinkActor(void *);
 u32 Bat_Destroy(struct RoomActor *s)
 {
     u8 *p = s->drawable;
-    struct SceneActorBody *q;
     u32 m;
     u32 v;
     if (s->drawableKind == 0)
@@ -400,11 +371,10 @@ u32 Bat_Destroy(struct RoomActor *s)
         Shadow_Destroy(s->shadow);
     m = 0x2000000;
     v = s->statusFlags & m;
-    q = &s->body;
     if (v == 0)
-        TerrainOverlay_QueueRemoveActor(q);
+        TerrainOverlay_QueueRemoveActor(&s->body);
 
-    SceneBody_Unregister(q);
+    SceneBody_Unregister(&s->body);
     Collider_Remove(&s->colliderA);
     SceneActorRegistry_UnlinkActor(s);
     return 0;

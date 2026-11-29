@@ -11,7 +11,7 @@ void PileDriverSubject_TickDeparting(struct PileDriverSubject *owner)
         if (PileDriverSubject_StepPlayback(owner)) {
             owner->contactProgress = 0;
             owner->unknownE2 = 90;
-            PileDriverSubject_SetState((void *)owner, 6);
+            PileDriverSubject_SetState(owner, 6);
         }
     } else {
         if (owner->sequence.index == 5 && owner->sequence.elapsed == 0)
@@ -20,7 +20,7 @@ void PileDriverSubject_TickDeparting(struct PileDriverSubject *owner)
                          owner->sequenceVariant);
         if (PileDriverSubject_StepPlayback(owner)) {
             owner->contactProgress = 0;
-            PileDriverSubject_SetState((void *)owner, 2);
+            PileDriverSubject_SetState(owner, 2);
         }
     }
 }

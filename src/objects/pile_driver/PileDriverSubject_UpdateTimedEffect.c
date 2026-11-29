@@ -10,7 +10,7 @@ void PileDriverSubject_UpdateTimedEffect(struct PileDriverSubject *subject)
         if (subject->stateFrame > 15) {
             subject->drawable.position = subject->home;
             subject->paletteBank = 0x24E;
-            PileDriverSubject_SetState((void *)subject, 4);
+            PileDriverSubject_SetState(subject, 4);
             subject->collider.cost = 0;
             subject->stateFrame = 0;
         } else

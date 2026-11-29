@@ -7,7 +7,10 @@ ActorAttachment_ReleaseResource(struct ActorAttachmentSlotView *slot, u32 resour
     struct ActorAttachmentManagerView *manager;
     struct ActorAttachmentPartSprite *parts;
     struct ContactSwarmSprite *sprite;
-    if (!slot || !(manager = gActorAttachmentManager) || slot->slotId < 0 || slot->update != update)
+    if (!slot)
+        return NULL;
+    manager = gActorAttachmentManager;
+    if (!manager || slot->slotId < 0 || slot->update != update)
         return NULL;
     parts = slot->parts;
     sprite = &slot->sprite;

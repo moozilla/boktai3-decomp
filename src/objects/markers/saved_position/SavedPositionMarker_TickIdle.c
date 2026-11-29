@@ -1,4 +1,5 @@
 #include "objects/markers/saved_position_marker.h"
+#include "engine/word_flags.h"
 void SavedPositionMarker_TickIdle(struct SavedPositionMarker *marker)
 {
     if ((!(gEngineFlags & 0x200)) && (marker->inputCooldown <= 9)) {
@@ -17,18 +18,15 @@ void SavedPositionMarker_TickIdle(struct SavedPositionMarker *marker)
         } else {
             marker->height = 24;
         }
-        {
-            u32 button = 1;
-            if (gUnk_02000560 & button) {
-                if (gPadState[1] & 1) {
-                    struct Player *player = gPlayers[0];
-                    u32 blocked = 0x100000;
-                    if (!(player->statusFlags & blocked) && marker->inputCooldown > 9) {
-                        marker->activationFrame = 8;
-                        ScriptUtility_SetControlFlag(1);
-                        PlayerCue_WalkTo(gPlayers[0], &marker->position, 0, 4);
-                        SavedPositionMarker_SetState(marker, SavedPositionMarker_TickInteraction);
-                    }
+        if (Flags_MaskedWord(1, &gUnk_02000560)) {
+            if (gPadState[1] & 1) {
+                struct Player *player = gPlayers[0];
+                if (!Flags_MaskedWord(0x100000, &player->statusFlags) &&
+                    marker->inputCooldown > 9) {
+                    marker->activationFrame = 8;
+                    ScriptUtility_SetControlFlag(1);
+                    PlayerCue_WalkTo(gPlayers[0], &marker->position, 0, 4);
+                    SavedPositionMarker_SetState(marker, SavedPositionMarker_TickInteraction);
                 }
             }
         }

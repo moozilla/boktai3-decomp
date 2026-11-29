@@ -1,10 +1,4 @@
 #include "scene/actor/scene_actor_script.h"
-static inline s32 ReadOrZero(void)
-{
-    if (Script_GetPc())
-        return Script_GetValue();
-    return 0;
-}
 static inline u32 CellAt(s32 x, s32 z)
 {
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
@@ -38,7 +32,6 @@ void SceneActorScript_SetPositionFromScript(void)
     u32 id = Script_GetKeywordValue('n', 0);
     struct SceneActorScriptPositionView *actor;
     struct ContactPosition *position;
-    s16 *height;
     if (!id)
         return;
     actor = (void *)SceneActorRegistry_FindById(id);
@@ -46,21 +39,12 @@ void SceneActorScript_SetPositionFromScript(void)
         return;
     if (!Script_SeekToKeyword('p'))
         return;
-    actor->position.x = ReadOrZero();
-    actor->position.y = ReadOrZero();
-    {
-        u8 *pc = Script_GetPc();
-        s32 value;
-        height = &actor->position.y;
-        if (pc)
-            value = Script_GetValue();
-        else
-            value = 0;
-        actor->position.z = value;
-    }
+    actor->position.x = Script_GetPc() ? Script_GetValue() : 0;
+    actor->position.y = Script_GetPc() ? Script_GetValue() : 0;
+    actor->position.z = Script_GetPc() ? Script_GetValue() : 0;
     position = &actor->position;
     actor->cellIndex = CellAt(position->x >> 8, position->z >> 8);
     actor->groundHeight = GroundHeight(actor->cellIndex, position);
-    actor->heightOffset = *height - actor->groundHeight;
-    *height = actor->groundHeight;
+    actor->heightOffset = actor->position.y - actor->groundHeight;
+    actor->position.y = actor->groundHeight;
 }

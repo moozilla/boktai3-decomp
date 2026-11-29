@@ -291,13 +291,11 @@ void ModifierAction_InitializeSecondary(struct ActorStats *stats, u32 argument)
 {
     u8 *selection = stats->state48;
     struct ActorSecondaryAbility *ability = (void *)&stats->secondaryCallback;
-    u16 *config;
     ability->callback = NULL;
     ability->enabled = 0;
     ability->argument = argument;
-    config = ability->config;
-    Memory_Clear(config, 12);
-    ScriptRecord_FindModifier(config, selection[ACTOR_ABILITY_THIRD_SOURCE]);
+    Memory_Clear(ability->config, 12);
+    ScriptRecord_FindModifier(ability->config, selection[ACTOR_ABILITY_THIRD_SOURCE]);
     switch (ability->kind) {
         case 1:
             ability->callback = (void (*)(void))Modifier_EvaluateThirdSourceModeOne;

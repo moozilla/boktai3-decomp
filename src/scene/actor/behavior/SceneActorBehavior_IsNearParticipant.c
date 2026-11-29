@@ -14,9 +14,9 @@ u8 SceneActorBehavior_IsNearParticipant(struct ChaseActor *actor)
     for (i = 0; i <= gPlayerCount; i++) {
         player = gPlayers[i];
         if (player) {
-            difference.x = (u16)actor->base.body.position.x - (u16)player->position.x;
+            difference.x = actor->base.body.position.x - player->position.x;
             if (abs(difference.x) <= 255) {
-                difference.z = (u16)actor->base.body.position.z - (u16)player->position.z;
+                difference.z = actor->base.body.position.z - player->position.z;
                 if (abs(difference.z) <= 255)
                     return 1;
             }
@@ -24,12 +24,11 @@ u8 SceneActorBehavior_IsNearParticipant(struct ChaseActor *actor)
     }
     node = SceneActorContacts_FindNodeByKind(4);
     if (node) {
-        difference.x = (u16)actor->base.body.position.x -
-                       (u16)((struct SceneActorBehaviorContactObject *)node->object)->position.x;
+        difference.x = actor->base.body.position.x -
+                       ((struct SceneActorBehaviorContactObject *)node->object)->position.x;
         if (abs(difference.x) <= 255) {
-            difference.z =
-                (u16)actor->base.body.position.z -
-                (u16)((struct SceneActorBehaviorContactObject *)node->object)->position.z;
+            difference.z = actor->base.body.position.z -
+                           ((struct SceneActorBehaviorContactObject *)node->object)->position.z;
             if (abs(difference.z) <= 255)
                 return 1;
         }

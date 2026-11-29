@@ -20,7 +20,7 @@ void HitSwitch_RegisterCompletedCell(struct HitSwitchEntry *entry)
         {
             s32 y = entry->world.y;
             if (y >= 0)
-                y = y >> 8;
+                y >>= 8;
             else
                 y = -(-y >> 8);
             height = y + 1;
@@ -268,7 +268,6 @@ void TerrainOverlay_QueueAddActor(struct SceneActorBody *);
 void HitSwitch_InitEntryFromScript(struct HitSwitchManager *manager)
 {
     struct HitSwitchEntry *entry = &manager->entries[manager->count];
-    struct SpriteRenderResource *animation;
     struct DisplaySequenceSprite *sprite;
     u32 resource;
 
@@ -292,9 +291,8 @@ void HitSwitch_InitEntryFromScript(struct HitSwitchManager *manager)
         entry->kind = 0;
     resource = entry->kind == 0 ? 0xC3C3 : 0xD166;
     sprite = &entry->sprite;
-    animation = &entry->animation;
-    AnimData_Load(animation, resource);
-    Sprite_Init(sprite, animation, 0);
+    AnimData_Load(&entry->animation, resource);
+    Sprite_Init(sprite, &entry->animation, 0);
     sprite->priority = 3;
     if (Script_SeekToKeyword('r') && Script_GetValue())
         sprite->flags |= 4;

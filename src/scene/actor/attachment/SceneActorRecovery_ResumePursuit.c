@@ -2,11 +2,6 @@
 #include "scene/collision/scene_actor_delayed_response.h"
 #include "scene/actor/scene_actor_reaction.h"
 
-static inline void SceneActorRecovery_ClearGate(struct SceneActorControlGate *gate, u16 bits)
-{
-    u32 mask = ~bits;
-    gate->flags &= mask;
-}
 void SceneActorRecovery_ResumePursuit(struct ChaseActor *object)
 {
     struct ChaseActor *actor = object;
@@ -14,13 +9,13 @@ void SceneActorRecovery_ResumePursuit(struct ChaseActor *object)
 
     ActorStatus_ReleaseContact(actor);
     actor->base.field2C2 = 64;
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     SceneActorChase_SetState(actor, 3, 1, 0);
     if (ActorStatus_MotionFlags(actor, 0x80)) {
         if (SceneActorChase_Arrive(object)) {
-            SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 60);
-            SceneActorRecovery_ClearGate(&group->common.gate, 4);
+            SceneActorDelay_Prepare(&group->saved, group->common.gate.control, 12, 60);
+            SceneActorChase_GroupClearFlags(group, 4);
         }
     } else {
         group->destination->pad = 1;
@@ -29,7 +24,7 @@ void SceneActorRecovery_ResumePursuit(struct ChaseActor *object)
             Callback_InvokeActor(actor, group->fallback);
             return;
         }
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 60);
+        SceneActorDelay_Prepare(&group->saved, actor->base.onAlternateEntry, 7, 60);
         {
             struct SceneActorRegistryControl *control = &group->common.control;
             if (ActorStatus_BehaviorFlags(actor, 0x200000))

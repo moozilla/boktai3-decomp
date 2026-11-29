@@ -8,7 +8,7 @@ u32 SceneActorBehavior_DispatchFlaggedCategory(struct ChaseActor *actor)
 {
     if (actor->base.enabled == 1 && !SceneActorTurn_ActorFlags(actor, 2) &&
         (actor->base.hitAttributes & 0x100000)) {
-        switch ((s32)actor->base.category) {
+        switch (actor->base.category) {
             case 11:
             case 12:
             case 13:

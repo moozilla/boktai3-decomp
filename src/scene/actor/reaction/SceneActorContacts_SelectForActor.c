@@ -1,4 +1,6 @@
 #include "scene/collision/scene_actor_contacts.h"
+#include "scene/motion/scene_actor_chase_shared.h"
+#include "scene/actor/scene_actor_status.h"
 static inline u8 SceneActorContacts_AreDisabled(void)
 {
     u32 mask = 0x40;
@@ -13,14 +15,14 @@ struct SceneActorContactNode *SceneActorContacts_SelectForActor(struct ChaseActo
     struct SceneActorContactManager *manager;
     struct SceneActorContactNode *node, *best;
     s32 distance;
-    s32 selectionStatus;
+    s32 found;
     struct SceneActorChaseTracking *tracking;
     manager = gSceneActorContactManager;
     if (SceneActorContacts_AreDisabled() || !manager)
         return 0;
     best = 0;
     distance = 0x7FFFFFFF;
-    selectionStatus = -1;
+    found = -1;
     node = manager->head;
     tracking = &owner->base.tracking;
     for (; node; node = node->next) {
@@ -28,35 +30,22 @@ struct SceneActorContactNode *SceneActorContacts_SelectForActor(struct ChaseActo
             SceneActorContacts_CanSelectNode(node) &&
             SceneActorContacts_EvaluateCandidate(node, actor, &distance)) {
             best = node;
-            selectionStatus = (s32)best;
+            found = (s32)best;
         }
     }
-    if (selectionStatus >= 0) {
+    if (found >= 0) {
         switch (best->kind) {
             case 1:
                 best->flags |= 2;
                 best->owner = actor;
                 break;
             case 2:
-            case 4: {
-                u32 *flags;
-                u32 clearMask;
-                u32 value;
-                flags = &owner->base.statusFlags;
-                clearMask = ~0x1000000;
-                value = *flags;
-                value &= clearMask;
-                *flags = value;
-            }
+            case 4:
+                SceneActorChase_ClearWordFlags(&owner->base.statusFlags, 0x1000000);
                 SceneActorScript_DispatchKindPayload(best->object);
                 break;
         }
     }
-    {
-        u32 clearMask = ~2;
-        u8 result;
-        result = clearMask & tracking->flags;
-        tracking->flags = result;
-    }
+    ActorStatus_ClearTrackingFlags(tracking, 2);
     return best;
 }

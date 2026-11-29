@@ -1,40 +1,15 @@
+#include "scene/motion/scene_actor_terrain_reaction.h"
+#include "scene/motion/scene_actor_terrain.h"
 #include "scene/actor/scene_actor_control_helpers.h"
-static inline void CpuSet_2(u32 control, void *dest, const void *src)
-{
-    CpuSet(src, dest, control);
-}
 void SceneActorControl_StartPositionCurve(struct ChaseActor *actor,
                                           const struct ContactPosition *target)
 {
     struct SceneActorControlMotionState *state = SceneActorControl_GetMotionState(actor);
-    struct {
-        u32 fill;
-        struct ContactPosition delta;
-    } temporary;
-    struct ContactPosition *vector;
-    u32 zeroValue;
-    u32 one;
+    struct ContactPosition delta;
     SceneActorControl_InitPositionCurveEndpoints(actor, target);
     SceneActorControl_AdvancePositionCurve(actor);
-    one = 1;
-    {
-        u8 *field = &actor->base.state2A8;
-        zeroValue = 0;
-        *field = zeroValue;
-    }
-    actor->base.phase2A9 = zeroValue;
-    actor->base.behavior2AA = one;
-    actor->base.counter2AC = zeroValue;
-    actor->base.field2B1 = one;
-    {
-        struct ContactPosition *difference = &temporary.delta;
-        const struct ContactPosition *position = &actor->base.body.position;
-        difference->x = target->x - position->x;
-        difference->y = target->y - position->y;
-        difference->z = target->z - position->z;
-        actor->base.nextDirection = Math_Atan2(difference->x, difference->z);
-    }
-    vector = &state->vectors[2];
-    temporary.fill = zeroValue;
-    CpuSet_2(0x05000002, vector, &temporary.fill);
+    SceneActorTerrain_EnterState(actor, 0, 0, 1);
+    SceneActorTerrain_Subtract(&delta, target, &actor->base.body.position);
+    actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
+    ZeroFill8(&state->vectors[2]);
 }

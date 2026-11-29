@@ -8,10 +8,9 @@ void AreaEffect_SetModeFromScript(void)
 {
     struct AreaEffectManager *manager = gAreaEffectManager;
     if (manager) {
-        s32 found = Script_SeekToKeyword('t');
-        if (found)
+        if (Script_SeekToKeyword('t'))
             manager->mode = Script_GetValue();
         else
-            manager->mode = found;
+            manager->mode = 0;
     }
 }

@@ -13,9 +13,8 @@ s32 SceneSteeringActor_UpdatePool(struct SceneSteeringActorPool *pool)
     s32 i;
     if (pool->used) {
         for (i = 0; i < 8; i++) {
-            struct SceneSteeringActor *slot = &slots[i];
             if (Used(pool, 1U << i))
-                gUnk_08605B98[slot->state](pool, slot);
+                gUnk_08605B98[slots[i].state](pool, &slots[i]);
         }
     }
     return 0;

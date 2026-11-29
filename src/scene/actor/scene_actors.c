@@ -1,5 +1,5 @@
+#include "engine/math/monster_particle_random.h"
 #include "scene/actor/scene_actors.h"
-#include "engine/math/hit_spark_random.h"
 #include "player/player.h"
 #include "player/player_slot_status.h"
 
@@ -142,8 +142,7 @@ void SceneActors_StartAnimation(struct StateActor *actor, struct AnimSprite *ani
     actor->animationSequence = sequence;
     Anim_SetKeyframes(animation, (void *)resource, actor->animationSequence, (u16)speed,
                       (u16)flags);
-    flags &= 1;
-    if (!flags)
+    if (!(flags & 1))
         actor->animationCompletions = 0;
     if (actor->animationFacing4 > 1) {
         actor->animationMirrored = 1;
@@ -194,8 +193,7 @@ void SceneActors_StartEightDirectionAnimation(struct StateActor *actor,
     actor->animationSequence = actor->animationOffset + sequence;
     Anim_SetKeyframes(animation, (void *)resource, actor->animationSequence, (u16)speed,
                       (u16)flags);
-    flags &= 1;
-    if (!flags) {
+    if (!(flags & 1)) {
         actor->animationCompletions = 0;
     }
     if (actor->animationMirrored) {
@@ -213,8 +211,7 @@ void SceneActors_StartUnmirroredAnimation(struct StateActor *actor, struct AnimS
     actor->animationSequence = sequence;
     Anim_SetKeyframes(animation, (void *)resource, actor->animationSequence, (u16)speed,
                       (u16)flags);
-    flags &= 1;
-    if (!flags) {
+    if (!(flags & 1)) {
         actor->animationCompletions = 0;
     }
     if (actor->animationMirrored) {
@@ -365,53 +362,47 @@ void SceneActors_ConfigureEffect(struct StateActor *actor, unsigned mode, int fi
     switch (mode) {
         case 0:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 0, 1, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 0, 1, 0, 0, 0, 100);
             Sound_PlaySong(0x1b1);
             break;
         case 2:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 0, 0, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 0, 0, 0, 0, 0, 100);
             Sound_PlaySong(0x1ec);
             break;
         case 1:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 0, 3, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 0, 3, 0, 0, 0, 100);
             Sound_PlaySong(0x1ec);
             break;
         case 3:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 0, 2, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 0, 2, 0, 0, 0, 100);
             Sound_PlaySong(0x1ed);
             break;
         case 4: {
             actor->effectParameter = first;
             actor->effectDuration = second;
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 1, 0,
-                &actor->effectParameter, actor->effectDuration, 0, 100);
+                actor->attachmentEffect, &actor->bodyId, 1, 0, &actor->effectParameter,
+                actor->effectDuration, 0, 100);
             break;
         }
         case 5: {
             actor->effectParameter = first;
             actor->effectDuration = second;
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 3, 0,
-                &actor->effectParameter, actor->effectDuration, 0, 100);
+                actor->attachmentEffect, &actor->bodyId, 3, 0, &actor->effectParameter,
+                actor->effectDuration, 0, 100);
             break;
         }
         case 6:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 5, 0, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 5, 0, 0, 0, 0, 100);
             break;
         case 7:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 4, 0, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 4, 0, 0, 0, 0, 100);
             break;
         case 8:
         default:
@@ -422,23 +413,11 @@ void SceneActors_ConfigureEffect(struct StateActor *actor, unsigned mode, int fi
 void SceneActors_SpawnAmbientParticle(struct StateActor *actor)
 {
     struct SceneActorVector position;
-    int horizontalSample;
-    u16 cursor;
-    u16 heightSample;
-    const u16 *table = gRandomTable;
-    cursor = gRandomIndex + 1;
-    cursor &= 0x3ff;
-    horizontalSample = HitSpark_Sample((u32)table, cursor) & 0x7f;
-    position.x = actor->target.x + horizontalSample;
-    cursor = (cursor + 1) & 0x3ff;
-    gRandomIndex = cursor;
-    heightSample = HitSpark_Sample((u32)table, cursor);
-    position.y = actor->target.y + (heightSample & 0x1f);
-    {
-        u16 *z = (u16 *)&actor->target.z;
-        horizontalSample -= 0x7f;
-        position.z = *z - horizontalSample;
-    }
+    s32 jitter = ParticleRandom_ReadDirectSample(gRandomTable) & 0x7f;
+
+    position.x = actor->target.x + jitter;
+    position.y = actor->target.y + (ParticleRandom_ReadDirectSample(gRandomTable) & 0x1f);
+    position.z = actor->target.z - (jitter -= 0x7f);
     ImpactBurst_EmitBurst(&position, 1, 0, 0x40, 12, 12, 4, 4);
 }
 

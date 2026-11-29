@@ -14,15 +14,12 @@ s32 AreaEffect_IsLinkPlayerCovered(struct Player *player)
 {
     s32 i = player->slot;
     if (AreaEffect_GetLinkedPlayerValue(gLinkSession, i) == 0)
-        goto no;
+        return 0;
     if (WordFlags_Has(2, &gGameState->flags868))
-        goto yes;
+        return 1;
     if (gAreaEffectManager == 0)
-        goto no;
+        return 0;
     if (AreaEffect_FindContainingEntry(&player->position) >= 0)
-        goto yes;
-no:
+        return 1;
     return 0;
-yes:
-    return 1;
 }

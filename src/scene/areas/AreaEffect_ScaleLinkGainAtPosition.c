@@ -13,13 +13,8 @@ static inline u16 AreaEffect_GetLinkResourceValue(const struct AreaEffectLinkSta
 s32 AreaEffect_ScaleLinkGainAtPosition(struct SceneVec *position, s32 gain)
 {
     if (AreaEffect_GetLinkResourceValue(gLinkSession) == 0)
-        goto no;
-    if (WordFlags_Has(2, &gGameState->flags868))
-        goto yes;
-    if (AreaEffect_FindContainingEntry(position) >= 0)
-        goto yes;
-no:
-    return 0;
-yes:
+        return 0;
+    if (!WordFlags_Has(2, &gGameState->flags868) && AreaEffect_FindContainingEntry(position) < 0)
+        return 0;
     return AreaEffect_ScaleLinkResourceGain(gain);
 }

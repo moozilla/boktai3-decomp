@@ -2,6 +2,7 @@
 #include "scene/collision/scene_actor_contact_response.h"
 #include "global.h"
 #include "scene/actor/scene_actor_control_phase.h"
+#include "scene/motion/scene_actor_turn.h"
 #include "scene/actor/scene_actor_control_motion.h"
 u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *);
 s32 NavMesh_ConsumeProbeEvent(void *);
@@ -13,7 +14,6 @@ void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     s32 speed, event;
-    u16 *scale;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1))
         SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
@@ -22,21 +22,7 @@ void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *actor)
         return;
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
-    if (SceneActorContact_MotionFlags(actor, 0xA02F)) {
-        u16 *p = &actor->base.field2C2;
-        *p = 64;
-        scale = p;
-    } else {
-        u16 *p = &actor->base.field2C2;
-        u16 value = *p;
-        scale = p;
-        if (!value)
-            *p = 64;
-    }
-    if (actor->base.drawableKind == 0)
-        Anim_SetDurationScale((u8 *)actor->base.drawable + 0x48, *scale);
-    else
-        Anim_SetFrameDurationScale((u8 *)actor->base.drawable + 0x20, *scale);
+    SceneActorTurn_ApplyActorDuration(actor);
 
     event = NavMesh_ConsumeProbeEvent(group->route);
     if (!event) {

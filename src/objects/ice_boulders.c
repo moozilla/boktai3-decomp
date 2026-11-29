@@ -146,8 +146,7 @@ void IceBoulder_UpdateDamageAnimation(struct RegionActor *p)
             p->collider.costFlags = 0;
             return;
         } else {
-            u32 test = RegionActor_HasBehavior(p, 1);
-            if (test) {
+            if (RegionActor_HasBehavior(p, 1)) {
                 if (p->sequence.index != 3) {
                     frame = p->sequence.index;
                     if (frame > 3)
@@ -161,7 +160,7 @@ void IceBoulder_UpdateDamageAnimation(struct RegionActor *p)
                 p->behaviorFlags = 0x24;
                 frame = Div(p->health, p->threshold);
                 frame = 3 - frame;
-                Anim_SetSequence(&p->sequence, ctx->sequenceResource, 1, 0, test);
+                Anim_SetSequence(&p->sequence, ctx->sequenceResource, 1, 0, 0);
                 if (p->sequence.index < frame)
                     PlayerCue_StepSequence(&p->sprite, &p->sequence);
             }

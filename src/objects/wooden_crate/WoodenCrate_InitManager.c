@@ -1,11 +1,13 @@
 #include "global.h"
 #include "engine/ram.h"
+#include "objects/wooden_crate/wooden_crate.h"
 
 u32 ScriptProc_Start(u32, u32);
 
-u32 WoodenCrate_InitManager(u8 *p)
+u32 WoodenCrate_InitManager(struct WoodenCrateManager *manager)
 {
-    *(u32 *)(p + 0x18) = ScriptProc_Start(0x922E, 0xB952);
-    gWoodenCrateManager = p;
-    return *(u32 *)(p + 0xA3C) = 0;
+    manager->animationData = (void *)ScriptProc_Start(0x922E, 0xB952);
+    gWoodenCrateManager = (void *)manager;
+    manager->used = 0;
+    return 0;
 }

@@ -231,24 +231,21 @@ s32 Div(s32, s32);
 
 void Character_SetLowResourceColorEffect(u8 *p, struct State *s)
 {
-    s32 six = Div(s->limit * 6, 10);
-    s32 four = Div(s->limit * 4, 10);
-    s32 two = Div(s->limit * 2, 10);
-    if (s->value <= two) {
+    s32 highThreshold = Div(s->limit * 6, 10);
+    s32 middleThreshold = Div(s->limit * 4, 10);
+    s32 lowThreshold = Div(s->limit * 2, 10);
+    if (s->value <= lowThreshold) {
         p[0] = 20;
         p[2] = 2;
         p[3] = 1;
-        return;
-    } else if (s->value <= four) {
+    } else if (s->value <= middleThreshold) {
         p[0] = 40;
         p[2] = 2;
         p[3] = 1;
-        return;
-    } else if (s->value <= six) {
+    } else if (s->value <= highThreshold) {
         p[0] = 60;
         p[2] = 1;
         p[3] = 1;
-        return;
     } else
         p[3] = 0;
 }

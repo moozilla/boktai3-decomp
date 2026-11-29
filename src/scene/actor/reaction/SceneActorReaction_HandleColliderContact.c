@@ -161,11 +161,9 @@ void SceneActorReaction_HandleColliderContact(struct ContactCollider *source,
         sourceFlags = source->flags;
         if (!(sourceFlags & mask)) {
             u32 attack;
-            {
-                u32 mask = 0x20000;
-                if (!(mask & source->statRewardFlags))
-                    return;
-            }
+            u32 mask = 0x20000;
+            if (!(mask & source->statRewardFlags))
+                return;
             if (SceneActorTurn_Flags(motion, 0xA007))
                 return;
             if (actor->group.contactCooldown)
@@ -175,14 +173,13 @@ void SceneActorReaction_HandleColliderContact(struct ContactCollider *source,
             if (attack) {
                 u32 mask = 0x100;
                 if ((destination->flags & mask) && (sourceFlags & mask)) {
-                    s32 d = destination->direction - source->direction;
-                    if (abs(d) <= 0x20) {
+                    if (abs((destination->direction - source->direction)) <= 0x20) {
                         actor->base.hitLockTimer = source->unknown3C;
                         actor->base.field2E6 = 1;
                         actor->group.hitBurstInterval = Div(actor->base.hitLockTimer, 3);
                         {
                             u32 bit = 0x2000;
-                            *motion = bit | *motion;
+                            *motion |= bit;
                         }
                         return;
                     }

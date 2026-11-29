@@ -26,11 +26,9 @@ s32 AreaEffect_Tick(struct AreaEffectManager *manager)
                 AreaEffect_ShowEnabledSprites(manager);
         }
         {
-            u32 kind = gPlayerActionPending;
-            u32 pending = 0;
-            if (kind == 1)
-                pending = 1;
-            if (pending && gPlayerEffectPendingCount != 0)
+            u16 action = gPlayerActionPending;
+            bool32 acting = action == 1;
+            if (acting && gPlayerEffectPendingCount != 0)
                 manager->override = 1;
         }
     }

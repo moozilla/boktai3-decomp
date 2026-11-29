@@ -30,10 +30,9 @@ struct GrowthHazardManager {
 u32 Hresvelgr_GetAnimationIdentifier(void);
 
 void SolarRoot_ApplyAnimationEvent(struct GrowthHazardAnimationEvent *event, u32 unused,
-                                      struct GrowthHazardEntry *entry)
+                                   struct GrowthHazardEntry *entry)
 {
-    u32 identifier = event->identifier;
-    if (identifier != Hresvelgr_GetAnimationIdentifier()) {
+    if (event->identifier != Hresvelgr_GetAnimationIdentifier()) {
         switch (entry->state) {
             case 0:
                 if (entry->cooldown == 0 && WordFlags_Test(&event->flags38, 0x20)) {

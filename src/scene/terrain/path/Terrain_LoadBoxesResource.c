@@ -5,5 +5,6 @@
 u32 Terrain_LoadBoxesResource(u16 id)
 {
     gTerrainMap->boxes = ScriptProc_Start(0xDCFB, id);
-    return gTrapDispatchStarted = 0;
+    gTrapDispatchStarted = 0;
+    return 0;
 }

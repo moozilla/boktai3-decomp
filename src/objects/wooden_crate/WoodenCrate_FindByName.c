@@ -1,35 +1,21 @@
 #include "global.h"
 #include "engine/ram.h"
+#include "objects/wooden_crate/wooden_crate.h"
 
-static inline u8 Tst(u32 m, s32 one, s32 i)
+struct WoodenCrate *WoodenCrate_FindByName(u32 name)
 {
-    if (m & (one << i))
-        return TRUE;
-    return FALSE;
-}
-
-u8 *WoodenCrate_FindByName(u32 x)
-{
-    u8 *b = gWoodenCrateManager;
+    struct WoodenCrateManager *manager = (struct WoodenCrateManager *)gWoodenCrateManager;
     s32 i;
-    u32 m;
-    s32 one;
-    u8 *p;
-    u8 *e;
-    if (!b)
+    struct WoodenCrate *crate;
+
+    if (!manager)
         return 0;
-    i = 0;
-    m = *(u32 *)(b + 0xA3C);
-    one = 1;
-    p = b + 0xD0;
-    e = b + 0x1C;
-    for (; i < 12; i++) {
-        if (Tst(m, one, i)) {
-            if (*(u32 *)p == x)
-                return e;
+    for (i = 0; i < 12; i++) {
+        if (WoodenCrateManager_IsSlotUsed(manager, i)) {
+            crate = &manager->slots[i];
+            if (crate->name == name)
+                return crate;
         }
-        p += 0xD8;
-        e += 0xD8;
     }
     return 0;
 }

@@ -58,8 +58,8 @@ void Collectible_StartDeath(struct Collectible *item)
         item->velocityY = Div(-item->velocityY * 4, 10);
         item->velocityX = Div(item->velocityY * 4, 10);
     }
-    item->sprite.position.x = item->x - ((struct Camera *)gSceneCamera)->screenX;
-    item->sprite.position.y = item->y - ((struct Camera *)gSceneCamera)->screenY;
+    item->sprite.position.x = item->x - gSceneCamera->screenX;
+    item->sprite.position.y = item->y - gSceneCamera->screenY;
     if (item->timer > 30)
         Sprite_BlinkUntilExpired(&item->sprite, item->timer, 50, 80);
     if (item->timer > 100) {

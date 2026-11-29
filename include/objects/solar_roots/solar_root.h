@@ -59,6 +59,23 @@ struct SolarRootManager {
 typedef char SolarRootEntrySizeCheck[sizeof(struct SolarRootEntry) == 0x118 ? 1 : -1];
 typedef char SolarRootManagerSizeCheck[sizeof(struct SolarRootManager) == 0x4C0 ? 1 : -1];
 
+static inline void SolarRoot_SetFrame(struct DisplaySequenceSprite *sprite, u16 frame)
+{
+    sprite->frame = frame;
+}
+
+static inline void SolarRoot_SetUpdate(struct SolarRootEntry *entry,
+                                       void (*update)(struct SolarRootEntry *))
+{
+    entry->update = update;
+    entry->stateTimer = 0;
+}
+
+static inline void SolarRoot_SetState(struct SolarRootEntry *entry, u8 state)
+{
+    entry->state = state;
+}
+
 void SolarRoot_ResetEntryCooldown(struct SolarRootManager *, s32);
 s32 SolarRoot_FindNearestActiveEntry(struct SolarRootManager *, struct ContactPosition *,
                                      struct ContactPosition *);

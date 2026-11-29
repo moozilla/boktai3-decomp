@@ -20,12 +20,11 @@ u8 SpriteDrop_IsNearPlayer(struct SpriteDrop *item)
             if (absolute((position[0] >> 12) - item->x) <= 160)
                 return 1;
         }
-    fail:
         return 0;
     } else {
         Player_GetWorldPosition(0, position);
-        if (absolute((position[0] >> 12) - item->x) > 160)
-            goto fail;
+        if (absolute((position[0] >> 12) - item->x) <= 160)
+            return 1;
+        return 0;
     }
-    return 1;
 }

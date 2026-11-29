@@ -15,7 +15,7 @@ void PileDriver_InitBackground(struct PileDriver *panel)
     {
         u16 *control = &gDispCntShadow;
         s32 mask = ~DISPCNT_BG1_ON;
-        *control = mask & *control;
+        *control &= mask;
     }
     Bg_SetPriority(1, 0);
     REG_BLDCNT = 0x3C42;

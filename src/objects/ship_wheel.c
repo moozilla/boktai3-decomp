@@ -379,7 +379,7 @@ void SceneMessageSprite_UpdateFalling(struct FallingSceneSprite *actor)
     struct ContactPosition *at;
     s32 height;
 
-    at = (struct ContactPosition *)&actor->animation.position;
+    at = &actor->animation.position;
     height = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(at), at);
 
     actor->velocityY -= 2;
@@ -422,16 +422,14 @@ void SceneMessageSprite_Destroy(struct FallingSceneSprite *actor)
     Anim_Remove(&actor->animation);
 }
 
-static inline void ClearVector(void *dest, u32 *zero)
+static inline void ClearVector(struct SceneFadePosition *vector)
 {
-    *zero = 0;
-    CpuSet(zero, dest, 0x05000002);
+    CpuFill32(0, vector, sizeof(*vector));
 }
 
 s32 FallingSceneSprite_Initialize(struct FallingSceneSprite *actor, u32 id)
 {
     struct ProjectedDisplayResource *resource = ScriptProc_Start(0xCB05, 0x35E3);
-    u8 zero[4];
     struct SceneFadePosition position;
     if (!resource)
         return -1;
@@ -442,7 +440,7 @@ s32 FallingSceneSprite_Initialize(struct FallingSceneSprite *actor, u32 id)
         position.y = Script_GetValue();
         position.z = Script_GetValue();
     } else {
-        ClearVector(&position, (u32 *)zero);
+        ClearVector(&position);
     }
     AnimSprite_InitLinked(&actor->animation, &actor->resource, 0, 0, 2, 0, 60, &position);
     Anim_Step(&actor->animation, &actor->resource);

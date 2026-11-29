@@ -4,33 +4,14 @@
 static inline void ShakeDrawable(struct RoomActor *actor, s32 span)
 {
     struct ContactPosition *position;
-    const u16 *table;
-    u32 *index;
-    u32 mask;
-    s32 value;
-    u32 coordinate;
     if (!actor->drawableKind)
         position = &((struct SceneActorRegistrySequenceDrawable *)actor->drawable)->position;
     else
         position = &((struct SceneActorRegistryTileDrawable *)actor->drawable)->position;
-    table = gRandomTable;
-    index = &gRandomIndex;
-    {
-        u32 next = *index + 1;
-        mask = 1023;
-        *index = next & mask;
-    }
-    value = Mod(table[*index], span);
-    coordinate = (u16)position->x;
-    coordinate -= span / 2;
-    coordinate += value;
-    position->x = coordinate;
-    *index = (*index + 1) & mask;
-    value = Mod(table[*index], span);
-    coordinate = (u16)position->z;
-    coordinate -= span / 2;
-    coordinate += value;
-    position->z = coordinate;
+    position->x = (u16)position->x - span / 2 +
+                  Mod(gRandomTable[gRandomIndex = (gRandomIndex + 1) & 1023], span);
+    position->z = (u16)position->z - span / 2 +
+                  Mod(gRandomTable[gRandomIndex = (gRandomIndex + 1) & 1023], span);
 }
 
 u32 SceneActorPlacement_ConsumeShakeFlags(struct ChaseActor *argument)

@@ -18,14 +18,10 @@ void SceneActorContacts_ReleaseInvalidOwners(void)
     if (!node)
         return;
     {
-        u32 disabled;
-        u32 required;
-        u32 excluded;
-        u32 invalidMask;
-        disabled = 0x40;
-        excluded = 0x20000;
-        required = 0x1000;
-        invalidMask = 3;
+        u32 disabled = 0x40;
+        u32 excluded = 0x20000;
+        u32 required = 0x1000;
+        u32 invalidMask = 3;
         do {
             if ((node->flags & 1) && (node->flags & 2)) {
                 struct ChaseActor *actor = node->owner;

@@ -16,6 +16,16 @@ struct ActorAttachmentPartSprite {
     struct ContactPosition position;
     u8 unknown20[8];
 };
+struct ActorAttachmentFollowView {
+    void *identity;
+    u32 flags;
+    u8 unknown8;
+    u8 direction;
+    u8 unknownA[2];
+    struct ContactPosition anchor;
+    u8 unknown14[0x34 - 0x14];
+    struct ContactPosition offset;
+};
 struct ActorAttachmentSlotView {
     struct ContactPosition *anchor;
     struct ContactPosition jitter[3];
@@ -36,21 +46,23 @@ struct ActorAttachmentSlotView {
     struct ContactSwarmSprite sprite;
     struct ActorAttachmentPartSprite parts[3];
     struct DisplaySequenceState sequences[3];
-    void *followActor;
+    struct ActorAttachmentFollowView *followActor;
 };
 struct ActorAttachmentManagerView {
-    u8 unknown0[0x58];
+    u8 task[0x18];
+    u8 graphicsA[0x1C], graphicsB[0x1C];
+    void *sequenceA, *sequenceB;
     const struct ActorAttachmentPartResource *partResource;
     struct ActorAttachmentSlotView slots[8];
     u32 occupiedMask;
 };
-static inline u32 ActorAttachment_ReadByteFlags(const u8 *flags, u32 mask)
+static inline u32 ActorAttachment_ReadByteFlags(u32 mask, const u8 *flags)
 {
     return *flags & mask;
 }
-static inline u8 ActorAttachment_TestByteFlags(const u8 *flags, u32 mask)
+static inline u8 ActorAttachment_TestByteFlags(u32 mask, const u8 *flags)
 {
-    if (ActorAttachment_ReadByteFlags(flags, mask))
+    if (ActorAttachment_ReadByteFlags(mask, flags))
         return TRUE;
     return FALSE;
 }

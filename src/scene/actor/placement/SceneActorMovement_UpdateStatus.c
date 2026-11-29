@@ -5,7 +5,7 @@ static inline void SceneActorMovement_Wake(struct ChaseActor *actor)
 {
     /* wake-up transition when the stun flag is set */
     if (!ActorStatus_IsDown(actor) && ActorStatus_BehaviorFlags(actor, 0x1000)) {
-        SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x1000);
+        actor->base.behaviorFlags &= ~0x1000;
         actor->base.reactionStart.x = actor->base.body.position.x;
         actor->base.reactionStart.z = actor->base.body.position.z;
         actor->base.reactionEnd.x = actor->base.body.position.x;

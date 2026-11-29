@@ -4,10 +4,10 @@
 #include "objects/moving_platforms/named_object_flags.h"
 extern const struct ContactPosition gUnk_086064C4;
 s32 Player_TestAttachmentFlags(struct Player *, u32);
-void Player_SetPositionAndSave(struct Player *, struct ContactPosition *);
+void Player_SetPositionAndSave(struct Player *, struct SceneVec *);
 u8 MovingPlatform_IsMapCellOccupied(s32);
-static inline void Difference(struct ContactPosition *d, const struct ContactPosition *b,
-                              const struct ContactPosition *a)
+static inline void Difference(struct SceneVec *d, const struct ContactPosition *b,
+                              const struct SceneVec *a)
 {
     d->x = a->x - b->x;
     d->y = a->y - b->y;
@@ -15,7 +15,7 @@ static inline void Difference(struct ContactPosition *d, const struct ContactPos
 }
 void MovingPlatform_ConstrainPlayer(struct NamedObject *o)
 {
-    struct ContactPosition delta;
+    struct SceneVec delta;
     s32 i;
     for (i = 0; i < 1; i++) {
         if (gPlayers[i]) {
@@ -25,14 +25,13 @@ void MovingPlatform_ConstrainPlayer(struct NamedObject *o)
                     return;
                 x = ((o->body.position.x >> 4) >> 2) >> 2;
                 z = ((struct SceneVec *)&o->body.position.x)->z >> 8;
-                if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+                if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
                     cell = 0;
                 else
                     cell = gTerrainMap->rows[z] + x;
                 if (!(MovingPlatform_IsMapCellOccupied(cell) &&
                       gPlayers[i]->position.y == o->body.position.y)) {
-                    Difference(&delta, &o->body.position,
-                               (const struct ContactPosition *)&gPlayers[i]->position);
+                    Difference(&delta, &o->body.position, &gPlayers[i]->position);
                     if (delta.x > gUnk_086064C4.x || delta.x < -gUnk_086064C4.x ||
                         delta.y > gUnk_086064C4.y || delta.y < -gUnk_086064C4.y ||
                         delta.z > gUnk_086064C4.z || delta.z < -gUnk_086064C4.z) {

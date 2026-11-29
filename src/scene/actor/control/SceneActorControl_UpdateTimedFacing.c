@@ -21,7 +21,7 @@ void SceneActorControl_UpdateTimedFacing(struct ChaseActor *actor)
     }
     if (!Mod(actor->base.frameCounter, control->pulseInterval)) {
         struct ContactCollider *collider = &actor->base.colliderB;
-        collider->flags &= 0xFFFB;
+        collider->flags &= ~4;
     }
     start = control->startTick;
     now = gPlayers[0]->facingChangeEffects;

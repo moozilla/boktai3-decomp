@@ -8,23 +8,16 @@ s32 AreaEffect_TestPlayerCoverage(struct Player *player)
 {
     struct GameState *s = gGameState;
     if (s->unk876 == 0)
-        goto no;
-    if (WordFlags_Has(2, &s->flags868))
-        goto yes;
-    if (gAreaEffectManager == 0)
-        goto no;
-    if (AreaEffect_FindContainingEntry(&player->position) >= 0)
-        goto yes;
-    {
-        u32 v = gPlayerActionPending;
-        u32 r = 0;
-        if (v == 1)
-            r = 1;
-        if (r != 0)
-            goto yes;
+        return 0;
+    if (!WordFlags_Has(2, &s->flags868)) {
+        if (gAreaEffectManager == 0)
+            return 0;
+        if (AreaEffect_FindContainingEntry(&player->position) < 0) {
+            u16 action = gPlayerActionPending;
+            bool32 acting = action == 1;
+            if (!acting)
+                return 0;
+        }
     }
-no:
-    return 0;
-yes:
     return 1;
 }

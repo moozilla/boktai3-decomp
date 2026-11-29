@@ -4,6 +4,7 @@
 #include "engine/engine_pause.h"
 #include "objects/moving_platforms/named_object.h"
 #include "player/player.h"
+#include "player/player_slot_status.h"
 extern void *gUnk_086064CC[];
 void MovingPlatform_RegisterFollowCells(struct NamedObject *);
 void MovingPlatform_UpdateFollowers(struct NamedObject *);
@@ -16,26 +17,19 @@ static inline u8 isActive(u32 mask, u32 bit)
         return 1;
     return 0;
 }
-static inline u32 testMask(void)
-{
-    s16 mask = 4;
-    return gPlayerSlotStatus[0] & mask;
-}
 u32 MovingPlatform_UpdatePool(struct NamedObjectManager *manager)
 {
     struct NamedObject *objects = manager->slots;
     s32 i;
     if (!manager->used)
         return 0;
-    {
-        if (Engine_PauseBits(0x400) || testMask()) {
-            Sound_StopSong(0x158);
-            Sound_StopSong(0x261);
-            Sound_StopSong(0x289);
-            Sound_StopSong(0x28A);
-            Sound_StopSong(0x288);
-            return 0;
-        }
+    if (Engine_PauseBits(0x400) || PlayerSlot_ReadStatus(0, 4)) {
+        Sound_StopSong(0x158);
+        Sound_StopSong(0x261);
+        Sound_StopSong(0x289);
+        Sound_StopSong(0x28A);
+        Sound_StopSong(0x288);
+        return 0;
     }
     if (!(gEnginePauseFlags & 8)) {
         for (i = 0; i < 12; i++) {

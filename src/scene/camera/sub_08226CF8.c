@@ -25,16 +25,12 @@ void sub_08226CF8(struct SceneCameraController *camera)
         case 0:
             if (gEngineFlags & 0x800) {
                 struct AreaEffectLinkState *link = gLinkSession;
-                {
-                    s16 index;
-                    if (link && (index = link->localPlayer) >= 0) {
-                        struct Player **table = gPlayers;
-                        struct Player **p = table + index;
-                        if (*p) {
-                            camera->saved.x = (*p)->position.x;
-                            camera->saved.y = (*p)->position.y + 150;
-                            camera->saved.z = (*p)->position.z;
-                        }
+                s16 index;
+                if (link && (index = link->localPlayer) >= 0) {
+                    if (gPlayers[index]) {
+                        camera->saved.x = gPlayers[index]->position.x;
+                        camera->saved.y = gPlayers[index]->position.y + 150;
+                        camera->saved.z = gPlayers[index]->position.z;
                     }
                 }
             } else {
@@ -57,20 +53,26 @@ void sub_08226CF8(struct SceneCameraController *camera)
 
         case 2:
             camera->saved.x =
-                Div((camera->saved.x * (camera->secondaryTimer - 1)) + camera->target.x, camera->secondaryTimer);
+                Div((camera->saved.x * (camera->secondaryTimer - 1)) + camera->target.x,
+                    camera->secondaryTimer);
             camera->saved.y =
-                Div((camera->saved.y * (camera->secondaryTimer - 1)) + camera->target.y, camera->secondaryTimer);
+                Div((camera->saved.y * (camera->secondaryTimer - 1)) + camera->target.y,
+                    camera->secondaryTimer);
             camera->saved.z =
-                Div((camera->saved.z * (camera->secondaryTimer - 1)) + camera->target.z, camera->secondaryTimer);
+                Div((camera->saved.z * (camera->secondaryTimer - 1)) + camera->target.z,
+                    camera->secondaryTimer);
             if ((--camera->secondaryTimer) <= 1)
                 camera->secondaryMode = 1;
             break;
 
         case 3:
-            camera->saved.x = Div((camera->saved.x * (camera->secondaryTimer - 1)) + target.x, camera->secondaryTimer);
+            camera->saved.x = Div((camera->saved.x * (camera->secondaryTimer - 1)) + target.x,
+                                  camera->secondaryTimer);
             camera->saved.y =
-                Div(((camera->saved.y * (camera->secondaryTimer - 1)) + target.y) + 150, camera->secondaryTimer);
-            camera->saved.z = Div((camera->saved.z * (camera->secondaryTimer - 1)) + target.z, camera->secondaryTimer);
+                Div(((camera->saved.y * (camera->secondaryTimer - 1)) + target.y) + 150,
+                    camera->secondaryTimer);
+            camera->saved.z = Div((camera->saved.z * (camera->secondaryTimer - 1)) + target.z,
+                                  camera->secondaryTimer);
             if ((--camera->secondaryTimer) <= 1)
                 camera->secondaryMode = 0;
             break;

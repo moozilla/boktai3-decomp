@@ -3,10 +3,8 @@ void SceneActorCollision_InitAttack(struct ChaseActor *actor, void *size, void *
                                     void *callback, u32 index, void *owner)
 {
     struct ContactCollider *collider = &actor->base.colliderB;
-    {
-        u32 flags = 0x2401;
-        Collider_Init(collider, (u16)actor->base.body.id, flags, 0, 16, size, offset);
-    }
+    u32 flags = 0x2401;
+    Collider_Init(collider, actor->base.body.id, flags, 0, 16, size, offset);
     Collider_SetAttackProperties(collider, SceneActorCollision_ReadAttackField3C(actor, index),
                                  SceneActorCollision_ReadAttackField40(actor, index), 0,
                                  SceneActorCollision_ReadAttackReactionFlags(actor, index),

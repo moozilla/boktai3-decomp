@@ -38,7 +38,9 @@ struct RouteSpriteActor {
     s16 amount;
     u8 prepared, unknown167;
     u16 cyclesRemaining;
-    s16 initialTimer, timer, moveTimer;
+    s16 initialTimer;
+    u16 timer;
+    s16 moveTimer;
     u32 script;
     void *context;
 };

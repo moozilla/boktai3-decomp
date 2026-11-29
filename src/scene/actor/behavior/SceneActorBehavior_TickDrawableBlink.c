@@ -1,5 +1,6 @@
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "scene/actor/scene_actor_registry.h"
+#include "engine/word_flags.h"
 /* SceneActorBehavior_TickDrawableBlink: Toggles drawable visibility at age-dependent intervals and restores visibility after age 60 */
 extern const s16 gUnk_08605C20[3];
 static inline u8 TestNonzero(u32 value)
@@ -36,20 +37,16 @@ u8 SceneActorBehavior_TickDrawableBlink(struct ChaseActor *actor, s32 age)
             hidden = TestNonzero(flags);
         }
         if (hidden) {
-            if (!kind) {
-                u32 mask = ~1;
-                ((struct SceneActorRegistrySequenceDrawable *)drawable)->flags &= mask;
-            } else {
-                struct AnimSprite *tile = (void *)((u8 *)drawable + 0x20);
-                {
-                    u32 mask = ~1;
-                    tile->flags &= mask;
-                }
-            }
+            if (!kind)
+                SceneActorChase_ClearWordFlags(
+                    &((struct SceneActorRegistrySequenceDrawable *)drawable)->flags, 1);
+            else
+                ActorStatus_ClearTileFlags((void *)((u8 *)drawable + 0x20), 1);
         } else {
             u32 mask = 1;
             if (!kind)
-                ((struct SceneActorRegistrySequenceDrawable *)drawable)->flags |= mask;
+                WordFlags_Set(mask,
+                              &((struct SceneActorRegistrySequenceDrawable *)drawable)->flags);
             else {
                 struct AnimSprite *tile = (void *)((u8 *)drawable + 0x20);
                 tile->flags |= mask;

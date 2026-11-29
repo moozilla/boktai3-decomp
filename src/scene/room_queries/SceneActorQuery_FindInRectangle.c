@@ -8,19 +8,18 @@ struct ChaseActor *SceneActorQuery_FindInRectangle(const struct ContactPosition 
     s32 i = 0;
     do {
         struct ChaseActor *a = SceneActorRegistry_FindAvailableAfterId(*cursor);
+        struct SceneActorBody *body;
         if (!a)
             return 0;
         *cursor = a->base.body.id;
-        {
-            struct SceneActorBody *body = &a->base.body;
-            if (ActorStatus_IsDown(a))
-                continue;
-            if (minimum->x > body->position.x || minimum->x + size->x < body->position.x)
-                continue;
-            if (minimum->z > body->position.z || minimum->z + size->z < body->position.z)
-                continue;
-            return a;
-        }
+        body = &a->base.body;
+        if (ActorStatus_IsDown(a))
+            continue;
+        if (minimum->x > body->position.x || minimum->x + size->x < body->position.x)
+            continue;
+        if (minimum->z > body->position.z || minimum->z + size->z < body->position.z)
+            continue;
+        return a;
     } while (++i <= 19);
     return 0;
 }

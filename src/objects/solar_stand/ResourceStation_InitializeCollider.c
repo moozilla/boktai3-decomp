@@ -1,24 +1,24 @@
-#include "global.h"
-#include "scene/collision/packed_contact_halfwords.h"
-#include "scene/collision/packed_collider_extents.h"
-void Collider_Init(u8 *, u32, u32, u32, u32, struct PackedColliderExtents *,
-                   struct PackedColliderExtents *);
-void Collider_SetBodyProperties(u8 *, u32, u32, u32);
-void Collider_SetCallback(u8 *, u32, u8 *);
-void Collider_SetPosition(u8 *, u8 *, u32);
-s32 Collider_Refresh(u8 *);
-s32 ResourceStation_InitializeCollider(u8 *p)
+#include "objects/solar_stand/resource_station.h"
+#include "scene/collision/packed_contact_vector.h"
+void Collider_Init(void *, u32, u32, u32, u32, struct PackedContactVector *,
+                   struct PackedContactVector *);
+void Collider_SetBodyProperties(void *, u32, u32, u32);
+void Collider_SetCallback(void *, void *, void *);
+void Collider_SetPosition(void *, void *, u32);
+s32 Collider_Refresh(void *);
+s32 ResourceStation_InitializeCollider(struct ResourceStation *station)
 {
-    struct PackedColliderExtents s1, s2;
-    u8 *q = p + 0x200;
-    s1.xy.lo = 0x64;
-    s1.xy.hi = 0x96;
-    s1.zAndPad.lo = 0x64;
-    *(u32 *)&s2.xy = 0x960000;
-    *(u32 *)&s2.zAndPad &= 0xFFFF0000;
-    Collider_Init(q, *(u16 *)(p + 0x260), 0x4001, 0, 0, &s1, &s2);
-    Collider_SetBodyProperties(q, 0, 0, 0);
-    Collider_SetCallback(q, 0, p);
-    Collider_SetPosition(q, p + 0x34, 0);
-    return Collider_Refresh(q);
+    struct PackedContactVector size, offset;
+    void *collider = station->collider;
+    size.x = 100;
+    size.y = 150;
+    size.z = 100;
+    offset.x = 0;
+    offset.y = 150;
+    offset.z = 0;
+    Collider_Init(collider, station->scriptHandle, 0x4001, 0, 0, &size, &offset);
+    Collider_SetBodyProperties(collider, 0, 0, 0);
+    Collider_SetCallback(collider, 0, station);
+    Collider_SetPosition(collider, &station->sprite.position, 0);
+    return Collider_Refresh(collider);
 }

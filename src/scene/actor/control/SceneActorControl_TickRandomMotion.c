@@ -17,6 +17,7 @@ static inline void ClearMotionVector(u32 *zero, struct ContactPosition *out)
 void SceneActorControl_TickRandomMotion(struct ChaseActor *actor)
 {
     struct SceneActorControlMotionState *control = SceneActorControl_GetMotionState(actor);
+    struct ContactPosition *motion;
     u32 zero;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
@@ -35,15 +36,13 @@ void SceneActorControl_TickRandomMotion(struct ChaseActor *actor)
         actor->base.secondaryMotion.z =
             Math_ShiftTowardZero(gUnk_086149C4[(control->randomMotionAngle + 64) & 255], 7);
     }
-    {
-        struct ContactPosition *motion = &actor->base.secondaryMotion;
-        if (!(motion->x * motion->x + motion->z * motion->z)) {
-            SceneActorControl_ResetCollisionPhase(actor);
-            ClearMotionVector(&zero, motion);
-            SceneActorControl_StartPositionCurve(
-                actor, (const struct ContactPosition *)&gPlayers[0]->position);
-            SceneActorTerrain_EnterState(actor, 0, 2, 0);
-        }
+    motion = &actor->base.secondaryMotion;
+    if (!(motion->x * motion->x + motion->z * motion->z)) {
+        SceneActorControl_ResetCollisionPhase(actor);
+        ClearMotionVector(&zero, motion);
+        SceneActorControl_StartPositionCurve(
+            actor, (const struct ContactPosition *)&gPlayers[0]->position);
+        SceneActorTerrain_EnterState(actor, 0, 2, 0);
     }
     ++actor->base.counter2AC;
 }

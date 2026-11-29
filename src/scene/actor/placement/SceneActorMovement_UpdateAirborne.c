@@ -21,7 +21,6 @@ s32 SceneActorMovement_UpdateAirborne(struct ChaseActor *actor)
     u8 *cell;
     s32 height, kind;
     struct ContactPosition extent;
-    struct ContactPosition *burst;
     if (motionSquared(&actor->base.secondaryMotion) == 0 &&
         *(s16 *)&actor->base.heightOffset == 0) {
         u32 *clear = &actor->base.statusFlags;
@@ -81,7 +80,6 @@ haveCell:
             extent.y = 0;
             extent.z = 0x52;
             bounce = actor->base.field2E8;
-            burst = &extent;
             if (bounce == 0) {
                 ZeroFill8(&actor->base.secondaryMotion);
                 *elevation = bounce;
@@ -94,8 +92,8 @@ haveCell:
             }
             if (category != 0x11 && category != 0x17 && category != 0x13 && category != 0x12 &&
                 category != 0xe && category != 0xc)
-                SceneParticleBurst_CreateWithPause(position, &actor->base.secondaryMotion, burst, 6,
-                                                   2, 4);
+                SceneParticleBurst_CreateWithPause(position, &actor->base.secondaryMotion, &extent,
+                                                   6, 2, 4);
             if (actor->base.field240)
                 Callback_InvokeActor(actor, actor->base.field240);
             actor->base.heightOffset = 0;

@@ -4,8 +4,6 @@
 void Player_AddEnergy(struct Player *, s32);
 void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *manager, s32 mode)
 {
-    struct Player *player;
-    u32 action;
     if (gEngineFlags & 0x100) {
         manager->idleFrame = 0;
     } else if (gPadState[0]) {
@@ -15,9 +13,7 @@ void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *manager, s32 
     }
     if (((gEngineFlags & 0x300) == 0x200) || Flags_MaskedWord(4, &gUnk_02000560))
         return;
-    action = manager->player->actionMode;
-    player = manager->player;
-    if (action == 6) {
+    if (manager->player->actionMode == 6) {
         if (mode == 2) {
             manager->resourceFraction += 40;
         } else if (mode == 0 && manager->idleFrame <= 899) {
@@ -30,7 +26,7 @@ void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *manager, s32 
         s32 gain = gGameState->unk876;
         manager->resourceFraction += gain;
     }
-    if (player->actionMode == 2)
+    if (manager->player->actionMode == 2)
         manager->resourceFraction <<= 2;
     {
         s32 amount = 0;
@@ -39,6 +35,6 @@ void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *manager, s32 
             amount++;
         }
         if (amount > 0)
-            Player_AddEnergy(player, amount);
+            Player_AddEnergy(manager->player, amount);
     }
 }

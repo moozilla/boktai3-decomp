@@ -92,13 +92,11 @@ u8 SceneActorReaction_ApplyLinkedAreaDamage(struct ChaseActor *actor)
     {
         u32 damage = collider->cost;
         s16 *h = &actor->base.health;
-        u32 *f;
         u32 result;
         *h -= damage;
-        f = &actor->base.hitAttributes;
-        result = *f & 0x20000;
+        result = actor->base.hitAttributes & 0x20000;
         health = h;
-        flags2D8 = f;
+        flags2D8 = &actor->base.hitAttributes;
         if (!result) {
             SceneActorDamage_Flash(actor);
             SceneActorDamage_MarkFlashing(flags2CC);

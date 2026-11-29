@@ -21,14 +21,14 @@ static inline void ResourceStation_ProjectPosition(struct ResourceStationPositio
     vertical = ResourceStation_ProjectScale(3 * world->y);
     y = sum - vertical;
     depth = sum + vertical;
-    screen->x = (u16)screen->x - gCameraOrigin[0] + 120;
+    screen->x = screen->x - gCameraOrigin[0] + 120;
     screen->y = y - gCameraOrigin[1] + 80;
     screen->z = depth - gCameraOrigin[2];
 }
 void ResourceStation_UpdateDigits(struct ResourceStation *station)
 {
     s32 i;
-    if (*(u16 *)&station->nearby) {
+    if (station->nearby || station->digitsVisible) {
         s32 digits[4];
         struct ResourceStationPosition screen;
         s32 remainder;

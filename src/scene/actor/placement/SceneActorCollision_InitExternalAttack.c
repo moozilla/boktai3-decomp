@@ -5,7 +5,7 @@ void SceneActorCollision_InitExternalAttack(struct ChaseActor *actor,
 {
     {
         u32 flags = 0x2001;
-        Collider_Init(collider, (u16)actor->base.body.id, flags, 0, 16, size, offset);
+        Collider_Init(collider, actor->base.body.id, flags, 0, 16, size, offset);
     }
     Collider_SetAttackProperties(collider, SceneActorCollision_ReadAttackField3C(actor, index),
                                  SceneActorCollision_ReadAttackField40(actor, index), 0,

@@ -153,45 +153,43 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
         if (blocked)
             goto done;
     }
-    {
-        if ((mode & 4) && (!(updated & 4))) {
-            SceneActorBehavior_PlayReactionSound(actor);
-            *(u16 *)&actor->base.particleTimer = 12;
-        }
+    if ((mode & 4) && (!(updated & 4))) {
+        SceneActorBehavior_PlayReactionSound(actor);
+        *(u16 *)&actor->base.particleTimer = 12;
+    }
+    flags2CC = &actor->base.behaviorFlags;
+    if (mode) {
+        SceneActorDamage_Flash(actor);
+        strong = mode & 4;
         flags2CC = &actor->base.behaviorFlags;
-        if (mode) {
-            SceneActorDamage_Flash(actor);
-            strong = mode & 4;
-            flags2CC = &actor->base.behaviorFlags;
-            if (strong && (actor->base.category == 0x19)) {
-                SceneActorDamage_StartStrongPalette(actor, flags2CC);
-            }
-            SceneActorDamage_MarkFlashing(flags2CC);
-            {
-                union {
-                    u32 raw;
-                    struct {
-                        s32 value : 16;
-                    } part;
-                } decision;
-                decision.raw = SceneActorDamage_ShouldShow(actor);
-                if (decision.part.value) {
-                    struct ContactPosition offset;
-                    s32 h = *savedHealth;
-                    s32 maxh = (u16)actor->base.defaultHealth;
-                    s32 kind = (s16)actor->base.hudKind;
-                    s32 param = (s16)actor->base.hudLabel;
-                    u32 id = actor->base.body.id;
-                    s32 priority;
-                    decision.part.value = 1;
-                    priority = decision.part.value;
-                    SceneHud_SetTimedState(id, h, maxh, kind, mode >> 2, param);
-                    ZeroFill8(&offset);
-                    if (actor->base.reactionSoundVariant || (!((*flags2D8) & 0x20000)))
-                        DamageNumberDisplay_Show(&actor->base.colliderA,
-                                                 actor->base.reactionSoundVariant, 0,
-                                                 &actor->base.body.position, &offset, priority);
-                }
+        if (strong && (actor->base.category == 0x19)) {
+            SceneActorDamage_StartStrongPalette(actor, flags2CC);
+        }
+        SceneActorDamage_MarkFlashing(flags2CC);
+        {
+            union {
+                u32 raw;
+                struct {
+                    s32 value : 16;
+                } part;
+            } decision;
+            decision.raw = SceneActorDamage_ShouldShow(actor);
+            if (decision.part.value) {
+                struct ContactPosition offset;
+                s32 h = *savedHealth;
+                s32 maxh = (u16)actor->base.defaultHealth;
+                s32 kind = (s16)actor->base.hudKind;
+                s32 param = (s16)actor->base.hudLabel;
+                u32 id = actor->base.body.id;
+                s32 priority;
+                decision.part.value = 1;
+                priority = decision.part.value;
+                SceneHud_SetTimedState(id, h, maxh, kind, mode >> 2, param);
+                ZeroFill8(&offset);
+                if (actor->base.reactionSoundVariant || (!((*flags2D8) & 0x20000)))
+                    DamageNumberDisplay_Show(&actor->base.colliderA,
+                                             actor->base.reactionSoundVariant, 0,
+                                             &actor->base.body.position, &offset, priority);
             }
         }
     }

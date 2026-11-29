@@ -17,13 +17,7 @@ void RouteSpriteActor_TickHopToRandomPoint(struct RouteSpritePool *pool,
         actor->heading = ParticleRandom_ReadDirectSample(table);
         Vanargand_MakeRadialVector(&actor->target, actor->heading,
                                    (ParticleRandom_ReadDirectSample(table) & 0xFF) + 0x40);
-        {
-            struct ContactPosition *t = &actor->target;
-            struct ContactPosition *p = &actor->sprite.position;
-            t->x = p->x + t->x;
-            t->y = p->y + t->y;
-            t->z = p->z + t->z;
-        }
+        Vanargand_AddVector(&actor->target, &actor->sprite.position, &actor->target);
         actor->frames = 0;
         actor->entered = 0;
     }

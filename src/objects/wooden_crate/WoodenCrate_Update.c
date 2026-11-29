@@ -1,33 +1,22 @@
 #include "global.h"
 #include "engine/video/display_animation.h"
 #include "player/cutscene/player_cue_sequence.h"
+#include "objects/wooden_crate/wooden_crate.h"
 
-struct WoodenCrateStep {
-    u32 flags;
-    u8 unk4[3];
-    u8 mode;
-    u8 unk8[8];
-    u16 frame;
-    u8 unk12[0x1A];
-    struct DisplaySequenceState sequence;
-    u8 unk3C[0x96];
-    u16 counterD2;
-    u8 resetPending;
-};
-void WoodenCrate_UpdatePaletteTimers(void *);
-void WoodenCrate_CheckTrigger(void *);
-void WoodenCrate_UpdateShake(void *);
+void WoodenCrate_UpdatePaletteTimers(struct WoodenCrate *);
+void WoodenCrate_CheckTrigger(struct WoodenCrate *);
+void WoodenCrate_UpdateShake(struct WoodenCrate *);
 
-void WoodenCrate_Update(void *unused, struct WoodenCrateStep *crate)
+void WoodenCrate_Update(void *unused, struct WoodenCrate *crate)
 {
-    if (crate->resetPending) {
-        crate->counterD2 = 0;
+    if (crate->changed) {
+        crate->triggerCount = 0;
         crate->flags &= ~1;
-        crate->resetPending = 0;
+        crate->changed = 0;
     }
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)crate, &crate->sequence);
+    PlayerCue_StepSequence((struct ContactSwarmSprite *)crate, &crate->animation);
     WoodenCrate_UpdatePaletteTimers(crate);
     WoodenCrate_CheckTrigger(crate);
     WoodenCrate_UpdateShake(crate);
-    crate->counterD2++;
+    crate->triggerCount++;
 }

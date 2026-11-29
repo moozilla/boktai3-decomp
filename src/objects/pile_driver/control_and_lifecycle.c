@@ -12,7 +12,7 @@ s32 PileDriver_IsWithinHorizontalRadius(const struct ContactPosition *first,
 {
     s32 x = first->x - second->x;
     s32 z = first->z - second->z;
-    if (x > radius || z > radius || (s32)((u32)x * x + (u32)z * z) > (s32)((u32)radius * radius))
+    if (x > radius || z > radius || (x * x + z * z) > (radius * radius))
         return 0;
     else
         return 1;
@@ -170,8 +170,8 @@ void PileDriver_WaitTetherOrActiveSubject(struct PileDriver *panel)
 void PileDriver_UpdateActiveSubjects(struct PileDriver *panel)
 {
     s32 active = 0;
-    s32 i = 0;
-    for (; i < panel->subjectCount; i++) {
+    s32 i;
+    for (i = 0; i < panel->subjectCount; i++) {
         if (panel->subjects[i]->state == 4) {
             active++;
             if (panel->subjects[i]->changed) {
@@ -221,9 +221,8 @@ void PileDriver_AdvanceSubjectDeparture(struct PileDriver *panel)
     if (frame == 30) {
         s32 i = 0;
         for (; i < panel->subjectCount; i++) {
-            struct PileDriverSubject *subject = panel->subjects[i];
-            if (subject->state == 4) {
-                PileDriverSubject_SetState(subject, 5);
+            if (panel->subjects[i]->state == 4) {
+                PileDriverSubject_SetState(panel->subjects[i], 5);
             }
         }
         PileDriver_SetState(panel, PileDriver_BeginLongSequence);
@@ -232,9 +231,8 @@ void PileDriver_AdvanceSubjectDeparture(struct PileDriver *panel)
         Camera_FollowPlayerWithoutCompletion(16);
         PlayerCue_Motion7End(PILE_DRIVER_PLAYER, 0);
     } else if (frame > 105) {
-        struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
-        if (!player->tetherMode) {
-            PlayerCue_ReleaseControl(player);
+        if (!PILE_DRIVER_PLAYER->tetherMode) {
+            PlayerCue_ReleaseControl(PILE_DRIVER_PLAYER);
             PileDriver_SetEffectState(panel, 3);
             panel->allSubjectsNotified = 0;
             PileDriver_CallPendingScript(panel, 2);
@@ -306,17 +304,15 @@ void PileDriver_WaitRigIdle(struct PileDriver *panel)
 
 void PileDriver_WaitTetherReturn(struct PileDriver *input)
 {
-    struct PileDriver *panel = (void *)input;
     if (PileDriver_CanAcquireTether(input)) {
         PlayerCue_MoveTo(PILE_DRIVER_PLAYER, 0, -1, 0, 0);
-        panel->variant = 2;
+        input->variant = 2;
         PileDriver_SetEffectState(input, 1);
     } else if (PileDriver_IsTetherDistant(input)) {
-        struct TetherActor *tether = gTetherActor;
-        s32 sourceX = tether->position.x;
+        s32 sourceX = gTetherActor->position.x;
         struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
         s32 x = sourceX - player->position.x;
-        s32 z = tether->position.z - player->position.z;
+        s32 z = gTetherActor->position.z - player->position.z;
         s32 direction;
         if (player->actionMode <= 1 || player->actionMode == 6) {
             direction = (((u16)Math_Atan2(x, z) + 112) >> 5) & 7;
@@ -377,30 +373,21 @@ void PileDriver_InitPaletteSprite(struct PileDriver *parent)
         struct PileDriverPaletteSprite *positionSprite;
         struct PileDriverPaletteGraphics *graphics;
         u16 *paletteCopy;
-        u16 *destination;
-        u16 *source;
         s32 i;
         sprite = &parent->paletteSprite;
         positionSprite = sprite;
-        graphics = &parent->paletteSprite.graphics;
+        graphics = &sprite->graphics;
         AnimData_Load(graphics, 0xC039);
         Sprite_Init(sprite, graphics, 0);
         sprite->renderMode = 3;
-        {
-            paletteCopy = parent->paletteSprite.paletteCopy;
-        }
-        source = graphics->palette;
-        destination = paletteCopy;
-        for (i = 15; i >= 0; i--)
-            *destination++ = *source++;
+        paletteCopy = sprite->paletteCopy;
+        for (i = 0; i < 16; i++)
+            paletteCopy[i] = graphics->palette[i];
         graphics->palette = paletteCopy;
         sprite->transform[0] = 0;
         sprite->transform[1] = 0;
         sprite->transform[2] = 0;
-        {
-            struct ContactPosition position = parent->origin;
-            positionSprite->position = position;
-        }
+        positionSprite->position = parent->origin;
         sprite->active = 1;
     }
 }
@@ -828,23 +815,21 @@ void PileDriver_SubmitPlayerMidpoint(struct PileDriver *panel)
 {
     struct PileDriverInteractionPackedPosition position;
     struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
-    position.x = ((u32)(player->position.x + panel->origin.x) << 15) >> 16;
-    position.y = (u16)player->position.y + 150;
-    position.z = ((u32)(player->position.z + panel->origin.z) << 15) >> 16;
+    position.x = ((player->position.x + panel->origin.x) << 15) >> 16;
+    position.y = player->position.y + 150;
+    position.z = ((player->position.z + panel->origin.z) << 15) >> 16;
     Camera_SetPosition(&position);
 }
 
 s32 PileDriver_TickLifecycle(struct PileDriver *parent)
 {
-    u32 playerKind;
     PileDriver_DispatchCommands(parent);
     PileDriver_SelectMode(parent);
     parent->activeCount = PileDriver_CountActiveSubjects(parent);
-    playerKind = PILE_DRIVER_PLAYER->kindValue;
-    if (playerKind == 4)
+    if (PILE_DRIVER_PLAYER->kindValue == 4)
         return 0;
-    if (parent->initialMode == 1 && parent->effectState != 14 && playerKind == 1 &&
-        !gGameState->unk618) {
+    if (parent->initialMode == 1 && parent->effectState != 14 &&
+        PILE_DRIVER_PLAYER->kindValue == 1 && !gGameState->unk618) {
         PileDriver_SetEffectState(parent, 14);
         PileDriverRig_SetState(&parent->rig, 9);
         PileDriver_NoOpAction(parent);

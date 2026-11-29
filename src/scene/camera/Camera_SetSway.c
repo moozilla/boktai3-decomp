@@ -6,10 +6,10 @@ void Camera_SetSway(s32 a, s32 b, s32 mode)
 {
     if (gActiveCamera && !(gEngineFlags & 0x800)) {
         if (b == 0 && mode == 1) {
-            ((struct SceneCameraController *)gActiveCamera)->field84 = b;
-            ((struct SceneCameraController *)gActiveCamera)->field85 = b;
-            ((struct SceneCameraController *)gActiveCamera)->field86 = b;
-            ((struct SceneCameraController *)gActiveCamera)->field88 = b;
+            ((struct SceneCameraController *)gActiveCamera)->field84 = 0;
+            ((struct SceneCameraController *)gActiveCamera)->field85 = 0;
+            ((struct SceneCameraController *)gActiveCamera)->field86 = 0;
+            ((struct SceneCameraController *)gActiveCamera)->field88 = 0;
         } else {
             struct SceneCameraController *camera;
             ((struct SceneCameraController *)gActiveCamera)->field84 = 1;

@@ -16,118 +16,58 @@ void *DungeonProp_CreateFromScript(u32 scriptCaller)
 s32 SceneryMotion_SteerXZ(struct OrbitMotion *motion)
 {
     s32 result = 0;
-    struct OrbitVector *destination = motion->position;
-    struct OrbitVector *position = &motion->base;
-    s32 angle;
-    s32 x;
-    s32 z;
-    s32 distanceSquared;
-    s32 nextAngle;
-    s32 delta;
-    s32 oldAngle;
-    angle = Math_Atan2(motion->base.x - destination->x, position->z - destination->z);
-    {
-        struct OrbitVector *currentDestination = motion->position;
-        x = currentDestination->x - motion->base.x;
-        z = currentDestination->z - position->z;
-    }
+    struct OrbitVector *position = motion->position;
+    struct OrbitVector *target = &motion->base;
+    s32 angle, x, z, distanceSquared, delta, nextAngle;
+    angle = Math_Atan2(motion->base.x - position->x, target->z - position->z);
+    x = motion->position->x - motion->base.x;
+    z = motion->position->z - target->z;
     distanceSquared = x * x + z * z;
     if (distanceSquared <= motion->radius * motion->radius) {
-        struct OrbitVector *velocity;
-        u16 shortDistance = Sqrt(distanceSquared);
-        u32 distance;
-        velocity = &motion->offset;
-        distance = shortDistance;
-        velocity->x = scale12(gUnk_086149C4[(angle + 64) & 255] * distance);
-        velocity->y = 0;
-        velocity->z = scale12(gUnk_086149C4[angle & 255] * distance);
+        polar(&motion->offset, angle, (u16)Sqrt(distanceSquared));
         motion->state = 2;
         result = 1;
     }
-    {
-        struct OrbitVector *velocity, *destination, *savedVelocity;
-        oldAngle = motion->angle;
-        delta = (angle - oldAngle) & 255;
-        if (delta > 128 && delta < 256 - motion->speed)
-            nextAngle = oldAngle - motion->speed;
-        else if (delta <= 128 && delta > motion->speed)
-            nextAngle = motion->angle + motion->speed;
-        else
-            nextAngle = angle;
-        motion->angle = nextAngle;
-        velocity = &motion->offset;
-        {
-            s32 speed = motion->radius;
-            s32 scaledSpeed = gUnk_086149C4[(nextAngle + 64) & 255] * speed;
-            savedVelocity = velocity;
-            velocity->x = scale12(scaledSpeed);
-            velocity->y = 0;
-            velocity->z = scale12(gUnk_086149C4[nextAngle & 255] * speed);
-        }
-        destination = motion->position;
-        destination->x += motion->offset.x;
-        destination->y += savedVelocity->y;
-        destination->z += savedVelocity->z;
-    }
+    delta = (angle - motion->angle) & 255;
+    if (delta > 128 && delta < 256 - motion->speed)
+        nextAngle = motion->angle - motion->speed;
+    else if (delta <= 128 && delta > motion->speed)
+        nextAngle = motion->angle + motion->speed;
+    else
+        nextAngle = angle;
+    motion->angle = nextAngle;
+    polar(&motion->offset, nextAngle, motion->radius);
+    add(motion->position, &motion->offset, motion->position);
     return result;
 }
 
 s32 SceneryMotion_SteerXY(struct OrbitMotion *motion)
 {
     s32 result = 0;
-    struct OrbitVector *destination = motion->position;
-    struct OrbitVector *position = &motion->base;
-    s32 angle;
-    s32 x;
-    s32 z;
-    s32 distanceSquared;
-    s32 nextAngle;
-    s32 delta;
-    s32 oldAngle;
-    angle = Math_Atan2(motion->base.x - destination->x, position->y - destination->y);
-    {
-        struct OrbitVector *currentDestination = motion->position;
-        x = motion->base.x - currentDestination->x;
-        z = position->y - currentDestination->y;
-    }
+    struct OrbitVector *position = motion->position;
+    struct OrbitVector *target = &motion->base;
+    s32 angle, x, z, distanceSquared, delta, nextAngle;
+    struct OrbitVector *current;
+    angle = Math_Atan2(motion->base.x - position->x, target->y - position->y);
+    current = motion->position;
+    x = motion->base.x - current->x;
+    z = target->y - current->y;
     distanceSquared = x * x + z * z;
     if (distanceSquared <= motion->radius * motion->radius) {
-        struct OrbitVector *velocity;
-        u16 shortDistance = Sqrt(distanceSquared);
-        u32 distance;
-        velocity = &motion->offset;
-        distance = shortDistance;
-        velocity->x = scale12(gUnk_086149C4[(angle + 64) & 255] * distance);
-        velocity->y = scale12(gUnk_086149C4[angle & 255] * distance);
-        velocity->z = 0;
+        polarXY(&motion->offset, angle, (u16)Sqrt(distanceSquared));
         motion->state = 2;
         result = 1;
     }
-    {
-        struct OrbitVector *velocity, *destination, *savedVelocity;
-        oldAngle = motion->angle;
-        delta = (angle - oldAngle) & 255;
-        if (delta > 128 && delta < 256 - motion->speed)
-            nextAngle = oldAngle - motion->speed;
-        else if (delta <= 128 && delta > motion->speed)
-            nextAngle = motion->angle + motion->speed;
-        else
-            nextAngle = angle;
-        motion->angle = nextAngle;
-        velocity = &motion->offset;
-        {
-            s32 speed = motion->radius;
-            s32 scaledSpeed = gUnk_086149C4[(nextAngle + 64) & 255] * speed;
-            savedVelocity = velocity;
-            velocity->x = scale12(scaledSpeed);
-            velocity->y = scale12(gUnk_086149C4[nextAngle & 255] * speed);
-            velocity->z = 0;
-        }
-        destination = motion->position;
-        destination->x += motion->offset.x;
-        destination->y += savedVelocity->y;
-        destination->z += savedVelocity->z;
-    }
+    delta = (angle - motion->angle) & 255;
+    if (delta > 128 && delta < 256 - motion->speed)
+        nextAngle = motion->angle - motion->speed;
+    else if (delta <= 128 && delta > motion->speed)
+        nextAngle = motion->angle + motion->speed;
+    else
+        nextAngle = angle;
+    motion->angle = nextAngle;
+    polarXY(&motion->offset, nextAngle, motion->radius);
+    add(motion->position, &motion->offset, motion->position);
     return result;
 }
 

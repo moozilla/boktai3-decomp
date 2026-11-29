@@ -38,7 +38,6 @@ u8 SceneActorTarget_UpdateTrackedContact(struct ChaseActor *actor)
     u16 cell;
     u32 active;
     u32 *actionFlags;
-    work = actor;
     if (SceneActorContact_MotionFlags(actor, 0x10))
         return 0;
     if ((u8)Callback_InvokeActor(actor, actor->base.targetQuery))
@@ -70,7 +69,7 @@ u8 SceneActorTarget_UpdateTrackedContact(struct ChaseActor *actor)
     motion->tracking.target = &target->target;
     cell = target->cell->index;
     work = actor;
-    SceneActorChase_ClearFlagComponent(SceneActorContact_GateFromWork(&work), 2);
+    SceneActorChase_ClearFlagComponent(&group->common.gate.flags, 2);
     if (motion->active) {
         if (SceneActorChase_TrackingFlags(&motion->tracking, 8)) {
             if (SceneActorContact_SavedTargetCell(actor) != cell) {

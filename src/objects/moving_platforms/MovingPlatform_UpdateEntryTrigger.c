@@ -7,8 +7,8 @@ extern const struct ContactPosition gUnk_086064B4;
 extern const struct ContactPosition gUnk_086064BC;
 s32 Player_TestAttachmentFlags(struct Player *, u32);
 u8 MovingPlatform_IsMapCellOccupied(s32);
-static inline void Difference(struct ContactPosition *d, const struct ContactPosition *b,
-                              const struct ContactPosition *a)
+static inline void Difference(struct SceneVec *d, const struct ContactPosition *b,
+                              const struct SceneVec *a)
 {
     d->x = a->x - b->x;
     d->y = a->y - b->y;
@@ -29,9 +29,8 @@ void MovingPlatform_UpdateEntryTrigger(struct NamedObject *object)
                 u16 attr = ((u16 *)SceneActorTerrain_GetCell(cell))[1];
                 if (attr & 0x40) {
                     if (!MovingPlatform_IsMapCellOccupied(cell)) {
-                        struct ContactPosition delta;
-                        Difference(&delta, &object->body.position,
-                                   (const struct ContactPosition *)&gPlayers[i]->position);
+                        struct SceneVec delta;
+                        Difference(&delta, &object->body.position, &gPlayers[i]->position);
                         if (object->field_E0 & 8) {
                             if (delta.x > gUnk_086064B4.x || delta.x < -gUnk_086064B4.x ||
                                 delta.y > gUnk_086064B4.y || delta.y < -gUnk_086064B4.y ||

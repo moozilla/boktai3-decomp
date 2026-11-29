@@ -181,8 +181,7 @@ s32 InteractionPrompt_CheckApproach(struct DirectionalManager *manager,
                     c = 0;
                 }
                 if (a == direction || b == direction || c == direction) {
-                    u32 facing = manager->actor->facing;
-                    if (facingAllowed(facing, a, b, c))
+                    if (facingAllowed(manager->actor->facing, a, b, c))
                         InteractionPrompt_SetState(p, 1);
                 }
             }
@@ -212,8 +211,7 @@ s32 InteractionPrompt_CheckInput(struct DirectionalManager *manager,
                     c = 0;
                 }
                 if (a == direction || b == direction || c == direction) {
-                    u32 facing = manager->actor->facing;
-                    if (facingAllowed(facing, a, b, c)) {
+                    if (facingAllowed(manager->actor->facing, a, b, c)) {
                         if ((gPadState[1] & 1) && Actor_CanInteractWithController(manager, p)) {
                             p->level = 5;
                             InteractionPrompt_SetMarkerFadeLevel(p, 0);
@@ -251,8 +249,7 @@ s32 InteractionPrompt_CheckRemaining(struct DirectionalManager *manager,
                     c = 0;
                 }
                 if (a == direction || b == direction || c == direction) {
-                    u32 facing = manager->actor->facing;
-                    if (facingAllowed(facing, a, b, c))
+                    if (facingAllowed(manager->actor->facing, a, b, c))
                         return;
                 }
             }
@@ -368,9 +365,8 @@ s32 InteractionPrompt_ScriptCreate(void)
     struct DirectionalController *p;
     s32 i;
     s32 id;
-    if (!manager) {
-        goto fail;
-    }
+    if (!manager)
+        return -1;
     id = Script_GetKeywordValue('n', 0);
     p = manager->slots;
     for (i = 0; i < manager->count; i++, p++) {
@@ -429,11 +425,9 @@ s32 InteractionPrompt_ScriptCreate(void)
         }
     }
 
-    if (i != manager->count) {
-        return 0;
-    }
-fail:
-    return -1;
+    if (i == manager->count)
+        return -1;
+    return 0;
 }
 
 s32 InteractionPrompt_ScriptRelease(void)

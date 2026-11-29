@@ -20,12 +20,11 @@ void WarpCircle_UpdateSegments(struct WarpCircle *actor)
                 sprite->frame = frame;
             }
         } else if (*height <= 4) {
-            u16 *worldY;
             actor->segments[0].flags &= ~1;
-            worldY = (u16 *)&actor->world.y;
-            actor->segments[0].position.y = 1026 + *worldY;
+            actor->segments[0].position.y = 1026 + actor->world.y;
             actor->segments[1].flags &= ~1;
-            actor->segments[1].position.y = StackedSegment_GetOffset(4, *height, 684) + *worldY;
+            actor->segments[1].position.y =
+                StackedSegment_GetOffset(4, *height, 684) + actor->world.y;
             actor->segments[2].flags |= 1;
             {
                 u32 frame = actor->baseFrame;
@@ -33,14 +32,13 @@ void WarpCircle_UpdateSegments(struct WarpCircle *actor)
                 sprite->frame = frame;
             }
         } else if (*height <= 6) {
-            u16 *worldY;
             actor->segments[0].flags &= ~1;
-            worldY = (u16 *)&actor->world.y;
-            actor->segments[0].position.y = 1026 + *worldY;
+            actor->segments[0].position.y = 1026 + actor->world.y;
             actor->segments[1].flags &= ~1;
-            actor->segments[1].position.y = 684 + *worldY;
+            actor->segments[1].position.y = 684 + actor->world.y;
             actor->segments[2].flags &= ~1;
-            actor->segments[2].position.y = StackedSegment_GetOffset(6, *height, 342) + *worldY;
+            actor->segments[2].position.y =
+                StackedSegment_GetOffset(6, *height, 342) + actor->world.y;
             {
                 u32 frame = actor->baseFrame;
                 struct WarpCircleSprite *sprite = &actor->sprite;
@@ -48,14 +46,12 @@ void WarpCircle_UpdateSegments(struct WarpCircle *actor)
             }
             actor->sprite.renderMode = 3;
         } else {
-            u16 *worldY;
             actor->segments[0].flags &= ~1;
-            worldY = (u16 *)&actor->world.y;
-            actor->segments[0].position.y = 1026 + *worldY;
+            actor->segments[0].position.y = 1026 + actor->world.y;
             actor->segments[1].flags &= ~1;
-            actor->segments[1].position.y = 684 + *worldY;
+            actor->segments[1].position.y = 684 + actor->world.y;
             actor->segments[2].flags &= ~1;
-            actor->segments[2].position.y = 342 + *worldY;
+            actor->segments[2].position.y = 342 + actor->world.y;
             {
                 u32 frame = actor->baseFrame;
                 struct WarpCircleSprite *sprite = &actor->sprite;
