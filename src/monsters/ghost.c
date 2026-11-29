@@ -1397,12 +1397,10 @@ void SceneActor_InitLinkedSprites(struct ChaseActor *actor)
     s32 i;
     /* agbcc retains independent sprite and sequence cursors in the original. */
     for (i = 0; i < 4; i++) {
-        void *script;
         AnimData_Load(&animation->animation, 0xD637);
         Sprite_Init(sprite, &animation->animation, 0);
         AnimData_SelectPaletteBank(&animation->animation, 0x1EE);
-        script = ScriptProc_Start(0x922E, 0x29FB);
-        state->visuals[i].sequence.resource = script;
+        state->visuals[i].sequence.resource = ScriptProc_Start(0x922E, 0x29FB);
         sprite->flags = 0x201;
         animation->life = 0;
         animation = (void *)((u8 *)animation + sizeof(struct GhostVisual));
