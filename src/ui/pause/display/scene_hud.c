@@ -229,7 +229,7 @@ void SceneHud_FinishRandomActionReturn(struct SceneHudState *);
 
 void SceneHud_BeginRandomActionReturn(struct SceneHudState *s)
 {
-    struct SceneInputPackedPosition from;
+    struct ContactPosition from;
     struct ContactPosition to;
     u32 item;
     s32 keyframe;

@@ -2588,3 +2588,4 @@ src/ui/pause/menu_transition/SceneMenuPanel_FinishResultMotion.c	SceneMenuPanel_
 src/ui/pause/menu_transition/SceneMenuPanel_ShowTimedResult.c	SceneMenuPanel_ShowTimedResult	minor	-	1	pass2: alias macros expanded to the real function names
 src/ui/pause/map/MapScreen_InitAreaView.c	MapScreen_InitAreaView	minor	-	1	pass2: navigationPages is const; cast gone
 src/ui/pause/display/scene_hud.c	SceneHud_BeginSelectedActionTransfer	minor	-	1	pass2: both endpoints are struct ContactPosition
+src/ui/pause/display/scene_hud.c	SceneHud_BeginRandomActionReturn	minor	-	1	pass2: both endpoints are struct ContactPosition
