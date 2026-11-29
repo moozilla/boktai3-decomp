@@ -121,7 +121,6 @@ void ActorMarker_EmitIndexedEffect(struct SceneCombatActor *actor, s32 index)
     s32 row = 0;
     struct ActorMarkerEffectPosition position;
     const u16 *offset;
-    u32 value;
     const u16 *actorPosition;
     switch (((actor->heading + 0x60) >> 6) & 3) {
         case 1:
@@ -136,9 +135,7 @@ void ActorMarker_EmitIndexedEffect(struct SceneCombatActor *actor, s32 index)
     actorPosition = actor->position.components;
     {
         u32 table = (u32)gUnk_0824E778;
-        u32 scaled = index * 8;
-        scaled += row * 80;
-        offset = (const u16 *)(scaled + table);
+        offset = (const u16 *)(((index * 8) + (row * 80)) + table);
     }
     position.x = actorPosition[0] + offset[0];
     position.y = actor->position.components[1] + offset[1];
