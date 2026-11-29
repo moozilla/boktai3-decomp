@@ -117,7 +117,7 @@ int DialogueTransition_LoadFromScript(struct DialogueTransition *transition)
         return -1;
     if (Script_SeekToKeyword('t')) {
         int i;
-        transition->entries = (void *)sub_08227E9C();
+        transition->entries = sub_08227E9C();
         Script_SetPc(transition->entries);
         for (i = 0; i <= 63; i++) {
             transition->delays[i] = Script_GetValue();

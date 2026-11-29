@@ -9,7 +9,7 @@ struct DialogueTransition {
     u32 parameter, ticks;
     u16 flags, savedDisplayControl;
     void *script;
-    void *entries;
+    u32 entries;
     u16 completionProcedure, skipProcedure;
     s16 delays[64];
     u16 fadeIn[64], fadeOut[64], x[64], y[64], width[64], height[64];
@@ -17,7 +17,7 @@ struct DialogueTransition {
 
 extern void *gUnk_086056D8[];
 int Div(int, int);
-void Script_SetPc(void *);
+void Script_SetPc(u32);
 void DialogueTransition_ApplyEntryBounds(struct DialogueTransition *transition);
 void DialogueTransition_SetState(struct DialogueTransition *transition, u8 v);
 u8 DialogueTransition_ConsumeStateEntry(struct DialogueTransition *transition);
