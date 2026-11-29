@@ -1897,3 +1897,20 @@ src/objects/sliding_doors/SlidingDoors_Destroy.c	SlidingDoors_Destroy	minor	-	0	
 src/objects/sliding_doors/SlidingDoors_Init.c	SlidingDoors_Init	minor	-	0	plain forms change the generated code
 src/objects/coffin/tether_actor.c	TetherActor_TestStepDelta	minor	-	1	
 src/objects/coffin/tether_actor.c	TetherActor_InitDisplayFromScript	minor	-	1	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateGlow	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_UpdateLockedShake	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_UpdateRoamingState	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_presentation.c	TetherActor_IsNearRequestTerrain	minor	-	0	plain forms change the generated code
+src/objects/solar_stand/ResourceStation_CheckInteraction.c	ResourceStation_CheckInteraction	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_BeginDisplayPositionState	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_SetTransformFromScript	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_InitBodyFromScript	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_HandleFlaggedCell	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_BlockPlayerAcrossTerrain	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_LimitPlayerDistance	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_UpdateWanderingState	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDisplayReturn	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_UpdateBounceReturn	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_UpdateReverseDirectedState	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_UpdateRoamingState	minor	-	0	heading mask local only changes registers; stays
+src/objects/warp_circle/WarpCircle_LowerLift.c	WarpCircle_LowerLift	minor	-	2	
