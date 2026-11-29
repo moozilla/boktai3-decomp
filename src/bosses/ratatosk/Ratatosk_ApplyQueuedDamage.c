@@ -97,8 +97,7 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
             index = &gRandomIndex;
             fullMask = 1023;
             mask = 127;
-            i = 2;
-            do {
+            for (i = 2; i >= 0; i--) {
                 u32 sample, x;
                 u32 value;
                 scratch.velocity = gUnk_0824FDF0;
@@ -118,7 +117,7 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
                 value = *angle;
                 value += 128;
                 SparkParticle_Spawn(&scratch.spawn, 1, vel, value, 3, 8, 2, 2);
-            } while (--i >= 0);
+            }
         }
         if (react) {
             p2->savedPhase = p2->actionCounter;

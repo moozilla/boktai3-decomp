@@ -1959,3 +1959,4 @@ src/bosses/vanargand/VanargandPair_AdvanceConditionalPairState.c	VanargandPair_A
 src/bosses/count/sub_08028F78.c	sub_08028F78	contrived	-	3	other fudges the reviewer named stay
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_Initialize	contrived	-	3	other fudges the reviewer named stay
 src/bosses/sabata/sub_0817FDE0.c	sub_0817FDE0	contrived	-	3	other fudges the reviewer named stay
+src/bosses/ratatosk/Ratatosk_ApplyQueuedDamage.c	Ratatosk_ApplyQueuedDamage	contrived	-	3	other fudges the reviewer named stay
