@@ -3641,3 +3641,4 @@ src/link/wireless/character_table.c	WirelessText_InitCharacterTableFromScript	mi
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_GetRemotePlayerHealthPercent	minor	minor	1	unchanged: ROM forms &exchange->remote and reads +4; direct field read folds the offset (2 bytes)
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_GetRemoteOpponentHealthPercent	minor	minor	1	unchanged: same as the player percent: remote pointer needed for the add/ldrb pair
 src/link/wireless/link_indicator.c	WirelessLinkIndicator_UpdateLinkStatus	minor	-	1	named MODE_CHILD; the global re-reads and split frame calls are required (83-95% otherwise)
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateSteadyItem	minor	-	1	Item_Place takes the item and index only; shakeTicks pointer stays (6 bytes without)

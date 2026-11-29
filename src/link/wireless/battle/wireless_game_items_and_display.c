@@ -293,9 +293,10 @@ static inline void Item_LoadFrame(struct WirelessGameItems *owner, struct Wirele
     item->drawing.flags &= ~1;
 }
 
-static inline void Item_Place(struct WirelessGameItem *p, struct WirelessGameSprite *sprite,
-                              struct WirelessGameDrawing *drawing, int index)
+static inline void Item_Place(struct WirelessGameItem *p, int index)
 {
+    struct WirelessGameSprite *sprite = &p->sprite;
+    struct WirelessGameDrawing *drawing = &p->drawing;
     struct WirelessGamePosition *pos = &p->drawing.position.coords;
     int y = 0x80;
     if (index > 7)
@@ -327,14 +328,14 @@ void WirelessGameItems_UpdateSteadyItem(struct WirelessGameItems *owner,
         item->entered = 0;
         Item_LoadFrame(owner, item, index);
         item->shakeTicks = 0;
-        Item_Place(item, &item->sprite, &item->drawing, index);
+        Item_Place(item, index);
     }
     if (item->count) {
         int slot = index & 3;
         if (item->shakeTicks) {
             u8 *ticks = &item->shakeTicks;
             (*ticks)--;
-            Item_Place(item, &item->sprite, &item->drawing, index);
+            Item_Place(item, index);
         }
         if (item->timer > 29) {
             item->timer = 30;
