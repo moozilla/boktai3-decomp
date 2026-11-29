@@ -160,7 +160,10 @@ s32 ShadowRegistry_SetEntryMode(u32 id, u32 mode)
 {
     struct ShadowRegistry *registry = ShadowRegistry_GetTask();
     struct ShadowRegistryEntry *entry;
-    if (registry == 0 || (entry = ShadowRegistry_FindEntry(registry, id)) == 0)
+    if (registry == 0)
+        return -1;
+    entry = ShadowRegistry_FindEntry(registry, id);
+    if (entry == 0)
         return -1;
     entry->mode = mode;
     if ((u8)mode == 1)
