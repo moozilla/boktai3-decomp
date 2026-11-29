@@ -213,14 +213,13 @@ void sub_08027214(struct StateActor *base, s32 tick)
             }
             break;
         case 6:
+        default:
             break;
         case 7:
             actor->graphics.reactionDelay = 8;
             if (base->reactionTimer > 0xEF) {
                 SceneActorState_EnterReactionPhase(base, 5);
             }
-            break;
-        default:
             break;
     }
     base->reactionTimer += 1;
