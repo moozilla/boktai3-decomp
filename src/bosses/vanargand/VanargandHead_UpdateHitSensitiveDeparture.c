@@ -37,8 +37,7 @@ void VanargandHead_UpdateHitSensitiveDeparture(struct DepartureActor *input, s32
                 struct DisplaySequenceState *state;
                 actor->foreground.mode = 1;
                 actor->foreground.sequenceId = 3;
-                state = &actor->foreground.sequence;
-                Anim_SetSequence(state, actor->sequenceResource, 3, 0, 0);
+                Anim_SetSequence(&actor->foreground.sequence, actor->sequenceResource, 3, 0, 0);
                 PlayerCue_StepSequenceEnded(&actor->foreground.sprite, &actor->foreground.sequence);
                 actor->motionState = 1;
             }
