@@ -2910,3 +2910,10 @@ src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_SnapReactionP
 src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateActionController	minor	-	1	pass2: raw offset replaced by StateActor.unkA1
 src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_UpdateVariant	minor	-	1	pass2: double cast replaced by SceneGraphicsActor.bodyCollider
 src/bosses/count/SceneActors_UpdateSwarmAttack.c	SceneActors_UpdateSwarmAttack	minor	-	1	pass2: cast removed
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorAnimation_UpdateEightDirectionCallback	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
+src/bosses/count/SceneActorAnimation_UpdateChargeApproach.c	SceneActorAnimation_UpdateChargeApproach	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
+src/bosses/count/SceneActorAnimation_UpdateLungeAttack.c	SceneActorAnimation_UpdateLungeAttack	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorAnimation_UpdateDirectionalCallback	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
+src/bosses/count/SceneActorAnimation_TransitionVariant.c	SceneActorAnimation_TransitionVariant	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_WaitForFlagRelease	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_GetGridPosition	minor	-	1	pass2: parameter typed struct SceneVec *

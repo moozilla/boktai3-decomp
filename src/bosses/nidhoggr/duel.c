@@ -132,9 +132,8 @@ void NidhoggrDuel_InitDamageCollider(struct GridAttackActor *p, int mode)
     Collider_Refresh(collider);
 }
 
-void NidhoggrDuel_GetGridPosition(s16 *p, int x, int z)
+void NidhoggrDuel_GetGridPosition(struct SceneVec *position, int x, int z)
 {
-    struct SceneVec *position = (struct SceneVec *)p;
     if (x != 1 || z) {
         position->x = (x << 8) + 0xa80;
         position->y = 256;
@@ -145,7 +144,7 @@ void NidhoggrDuel_GetGridPosition(s16 *p, int x, int z)
 void NidhoggrDuel_SpawnGridContact(struct GridAttackActor *p, int x, int z)
 {
     struct SceneVec pos;
-    NidhoggrDuel_GetGridPosition((s16 *)&pos, x, z);
+    NidhoggrDuel_GetGridPosition(&pos, x, z);
     NidhoggrDuelMinionPool_SpawnActor(p->contactPool, &pos, x + z * 3);
 }
 
