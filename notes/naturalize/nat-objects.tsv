@@ -2927,3 +2927,4 @@ src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDeathAction	minor	-	1	pass2: scope
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAttackAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateRecoveryAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/Nidhoggr_CreateTimedPositionEffect.c	Nidhoggr_CreateTimedPositionEffect	minor	-	1	pass2: position typed as a contact position
