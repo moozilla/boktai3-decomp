@@ -1068,3 +1068,4 @@ src/objects/solar_stand/ResourceStation_CreateFromScript.c	ResourceStation_Creat
 src/objects/strike_crystal.c	StrikeCrystal_Initialize	contrived	-	12	position is a plain EmitterVec, collider/resource/sprite pointer locals and casts gone, setFrame helper for frame 0; stays: SceneExtent size/offset
 src/objects/strike_traps.c	StrikeTrap_UpdateIdleAnimation	contrived	-	6	uses the shared EffectPart_StepSequence instead of the pasted step; stays: two layout casts to the shared effect-part types
 src/objects/strike_traps.c	StrikeTrap_UpdateHitAnimation	contrived	-	6	same shared step helper; stays: two layout casts
+src/objects/strike_traps.c	StrikeTrap_UpdateAll	contrived	-	9	plain phase comparisons, slot declared in the loop, no mode/p locals; stays: the idle-slot reset loop in both pause branches (single-loop forms do not match)

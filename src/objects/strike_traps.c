@@ -199,33 +199,31 @@ s32 StrikeTrap_UpdateAll(struct CollisionManager *manager)
 {
     s32 paused = 0;
     s32 i;
-    struct CollisionSlot *p;
-    u32 mode = gSunClock.phase;
-    if ((u8)(mode - 4) <= 1 || mode == 0 || ActorStatus_EnvironmentPaletteActive(0)) {
+
+    if (gSunClock.phase == 4 || gSunClock.phase == 5 || gSunClock.phase == 0 ||
+        ActorStatus_EnvironmentPaletteActive(0)) {
         paused = 1;
         if (manager->paused == 0)
             for (i = 0; i < 16; i++) {
                 struct CollisionSlot *slot = &manager->slots[i];
-                if (slot->mode == 0) {
+                if (slot->mode == 0)
                     StrikeTrap_SetMode(slot, 0);
-                }
             }
     } else if (manager->paused == 1)
         for (i = 0; i < 16; i++) {
             struct CollisionSlot *slot = &manager->slots[i];
-            if (slot->mode == 0) {
+            if (slot->mode == 0)
                 StrikeTrap_SetMode(slot, 0);
-            }
         }
     manager->paused = paused;
     for (i = 0; i < 16; i++) {
-        p = &manager->slots[i];
-        if (p->active) {
-            if (p->finished)
-                StrikeTrap_RemoveSlot(manager, p);
+        struct CollisionSlot *slot = &manager->slots[i];
+        if (slot->active) {
+            if (slot->finished)
+                StrikeTrap_RemoveSlot(manager, slot);
             else {
-                p->done = 0;
-                sub_08249240(manager, p, gUnk_08604A00[paused][p->mode]);
+                slot->done = 0;
+                sub_08249240(manager, slot, gUnk_08604A00[paused][slot->mode]);
             }
         }
     }
