@@ -1227,3 +1227,4 @@ src/scene/actor/registry/SceneActorRegistry_FindNearestCategoryActor.c	SceneActo
 src/scene/actor/registry/SceneActorRegistry_ResetRouteAndColliders.c	SceneActorRegistry_ResetRouteAndColliders	contrived	-	14	interaction-flag block, flag mask reuse and draw mode local stay (plain forms reorder the flag pointer loads)
 src/scene/actor/registry/SceneActorRegistry_ResetRoute.c	SceneActorRegistry_ResetRoute	contrived	-	2	interaction-flag block, flag mask reuse and draw mode local stay (plain forms reorder the flag pointer loads)
 src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c	SceneActorRegistry_RestoreActorDefaults	contrived	-	50	duplicated restore block in both branches is the ROM layout; responseIndex local, flags pointer and collider temp stay (plain forms differ)
+src/scene/actor/control/SceneActorControl_StartPositionCurve.c	SceneActorControl_StartPositionCurve	contrived	-	15	nothing of note
