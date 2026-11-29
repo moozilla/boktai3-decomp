@@ -987,6 +987,9 @@ void Slime_RunPendingActionScript(struct ChaseActor *actor)
     struct ContactPosition vector;
     struct ScriptUtilityArguments args;
     struct Slime *context = actor->base.context;
+    u32 flags;
+    u16 *p;
+    u32 mask;
     if (context->splitScript) {
         values[0] = actor->base.body.position.x;
         values[1] = actor->base.body.position.y;
@@ -1004,18 +1007,14 @@ void Slime_RunPendingActionScript(struct ChaseActor *actor)
         Script_Call(context->splitScript, &args);
         Slime_EmitDeathDebris(actor);
         context->splitScript = 0;
-        {
-            u32 flags = 8;
-            flags |= context->flags;
-            context->flags = flags;
-        }
+        flags = 8;
+        flags |= context->flags;
+        context->flags = flags;
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorTerrain_EnterState(actor, 0, 0, 2);
-        {
-            u16 *p = &actor->base.reactionFlags;
-            u32 mask = ~0x980;
-            *p = mask & *p;
-        }
+        p = &actor->base.reactionFlags;
+        mask = ~0x980;
+        *p = mask & *p;
     }
 }
 
