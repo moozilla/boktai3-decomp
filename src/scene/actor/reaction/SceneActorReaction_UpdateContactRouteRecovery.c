@@ -3,25 +3,10 @@
 #include "engine/engine.h"
 #include "scene/collision/scene_actor_delayed_response.h"
 #include "scene/motion/scene_actor_chase_shared.h"
+#include "scene/motion/scene_actor_terrain_reaction.h"
+#include "engine/word_flags.h"
+#include "scene/actor/scene_actor_drawable_flags.h"
 
-static inline void Reaction_ClearHalf(struct ChaseFlags40 *field, u32 bits)
-{
-    s32 mask = ~bits;
-    field->bits &= mask;
-}
-static inline void Reaction_Show(struct ChaseActor *actor)
-{
-    if (!actor->base.drawableKind) {
-        u32 *flags = actor->base.drawable;
-        s32 mask = ~1;
-        *flags = mask & *flags;
-    } else {
-        struct AnimSprite *tile =
-            &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile;
-        s32 mask = ~1;
-        tile->flags = mask & tile->flags;
-    }
-}
 static inline void Reaction_SetDrawMode(struct ChaseActor *actor, u32 mode)
 {
     if (!actor->base.drawableKind)
@@ -29,17 +14,6 @@ static inline void Reaction_SetDrawMode(struct ChaseActor *actor, u32 mode)
             mode;
     else
         ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.attribute1A = mode;
-}
-static inline u32 AnyMotion(u32 mask, u32 *flags)
-{
-    return mask & *flags;
-}
-static inline void ApplyColliderMask(u16 *field, u16 bits)
-{
-    u32 old = *field;
-    u32 mask = bits;
-    mask &= old;
-    *field = mask;
 }
 void SceneActorReaction_UpdateContactRouteRecovery(struct ChaseActor *actor)
 {
@@ -53,37 +27,35 @@ void SceneActorReaction_UpdateContactRouteRecovery(struct ChaseActor *actor)
         SceneActorAnimation_SelectDirectionFlagsVariant((void *)actor, 3, 1);
         collider->flags |= 4;
         collider->responseValue = 0;
-        Reaction_Show(actor);
+        ActorStatus_ClearDrawableFlags(actor, 1);
         actor->base.attachmentTimer = 0;
         Reaction_SetDrawMode(actor, 2);
         ActorShadow_Enable(actor->base.shadow);
         SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x80000);
-        Reaction_ClearHalf((void *)&actor->base.placementFlags, 0x20);
+        HalfwordFlags_Clear(&actor->base.placementFlags, 0x20);
         SceneActorChase_ClearBehaviorFlags(actor, 0x400000);
         motion = &actor->base.statusFlags;
     }
-    if (AnyMotion(0x10, motion)) {
+    if (Flags_MaskedWord(0x10, motion)) {
         if (actor->base.health <= 1) {
             s32 zero = 0;
             actor->base.health = zero;
             SceneActorChase_SetMotionFlags(actor, 8);
-            Chase_SetCtl(actor, actor->base.onDefeat, 0x11);
-            Chase_SetState(actor, 3, 0, 0);
+            SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 0x11);
+            SceneActorTerrain_EnterState(actor, 3, 0, 0);
         } else {
-            struct ContactPosition *destination;
             SceneActorChase_SetBehaviorFlags(actor, 0x400000);
             SceneActorChase_ClearWordFlags(motion, 4);
-            ApplyColliderMask(&collider->flags, (u16)~4);
-            destination = group->destination;
-            Chase_SnapToRoute(destination, (u8 *)&group->homeRoute);
+            collider->flags &= ~4;
+            Chase_SnapToRoute(group->destination, (u8 *)&group->homeRoute);
             if (!Chase_TryRoute(actor, group->route, &actor->base.body.position,
                                 group->destination)) {
-                Chase_SetCtl(actor, SceneActorControl_OnIdle, 0);
-                Chase_SetState(actor, 3, 0, 0);
+                SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 0);
+                SceneActorTerrain_EnterState(actor, 3, 0, 0);
             } else {
                 group->destination->pad = 1;
-                Chase_SetState(actor, 3, 1, 0);
-                Chase_SetCtl(actor, SceneActorReaction_RestoreAfterDelay, 14);
+                SceneActorTerrain_EnterState(actor, 3, 1, 0);
+                SceneActorTerrain_InstallControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
                 SceneActorChase_SetBehaviorFlags(actor, 0x10);
                 actor->base.field2C2 = 0x40;
                 SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
