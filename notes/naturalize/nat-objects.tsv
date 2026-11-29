@@ -2249,3 +2249,8 @@ src/effects/particles/trap_and_spell_effects/SpriteParticle_Create.c	SpriteParti
 src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffectPool_RemoveSlots	minor	-	1	assignment cast removed
 src/effects/projectiles/timed_sprite/TimedSprite_InitCollider.c	TimedSprite_InitCollider	minor	-	1	placeholder parameter names replaced
 src/effects/projectiles/timed_sprite/MovingSprite_Create.c	MovingSprite_Create	minor	-	1	cast and placeholder names removed
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffectSet_UpdateAnimState	minor	-	0	slot temp keeps the signed-byte load order; frame/song ids are unnamed data
+src/effects/particles/trap_and_spell_effects/DriftingSprite_Update.c	DriftingSprite_Update	minor	-	0	dropping the sprite temp changes the address materialization in the step call
+src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c	TimedSprite_BlinkAndRemove	minor	-	0	alias is a real second register copy
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	EffectPool_ReleaseSlot	minor	-	0	placeholder-named reset field and EffectPool prefix; renaming out of scope
+src/effects/sun_discs/EffectPoolA_AllocateSlot.c	EffectPoolA_AllocateSlot	minor	-	3	takes struct SunDiscPool; cast and private view structs removed; mask helper stays (bit test needs the boolean helper)
