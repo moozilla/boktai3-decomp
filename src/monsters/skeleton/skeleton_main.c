@@ -2221,16 +2221,14 @@ void Skeleton_ShedBones(struct ChaseActor *actor)
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0x16);
         direction = Skeleton_TruncateFixed6((s32)((actor->base.body.direction + 0x10) & 0xFF)) << 6;
         Skeleton_SetPolarMotion_ShedBones(&headingMotion, direction, 20);
-        direction = ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR);
-        direction &= 255;
+        direction = (ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR)) & 255;
         Skeleton_SetPolarMotion_ShedBones(&velocity, direction, 10);
         velocity.y = 30;
         position = actor->base.body.position;
         position.y += 0x104;
         Skeleton_AddPosition(&position, &position, &velocity);
         Skeleton_EmitBone(&position, &velocity, 2);
-        direction = ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR);
-        direction &= 255;
+        direction = (ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR)) & 255;
         Skeleton_SetPolarMotion_ShedBones(&velocity, direction, 10);
         velocity.y = 30;
         position.y += 0xDC;
