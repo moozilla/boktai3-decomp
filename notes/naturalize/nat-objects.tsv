@@ -2612,3 +2612,4 @@ src/ui/pause/display/PauseMenu_UpdateItemActions.c	PauseMenu_UpdateItemActions	m
 src/ui/pause/inventory/SceneHud_LayoutEquipmentGrid.c	SceneHud_LayoutEquipmentGrid	minor	-	2	pass2: widget at 0x2680 is actionPanelWidgets[3] (actionFeedbackY was its y)
 src/ui/pause/inventory/SceneHud_LayoutAlternateActionGrid.c	SceneHud_LayoutAlternateActionGrid	minor	-	2	pass2: no raw widget offset
 src/ui/pause/display/SceneHud_LayoutActionGrid.c	SceneHud_LayoutActionGrid	minor	-	2	pass2: no raw widget offset
+src/ui/pause/inventory/MotionSequence_BeginResetPrompt.c	MotionSequence_BeginResetPrompt	minor	-	1	pass2: local view struct removed
