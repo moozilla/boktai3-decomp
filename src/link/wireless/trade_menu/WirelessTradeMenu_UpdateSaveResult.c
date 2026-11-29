@@ -6,8 +6,8 @@ void TextWindow_Refresh(int, int);
 void Sound_PlaySong(int);
 static inline s32 WirelessTradeMenu_ClampScore(s32 score)
 {
-    if (score > 9999)
-        score = 9999;
+    if (score > SESSION_POINTS_MAX)
+        score = SESSION_POINTS_MAX;
     else if (score < 0)
         score = 0;
     return score;

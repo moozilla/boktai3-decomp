@@ -3704,3 +3704,20 @@ src/system/inventory/Inventory_SetKeyItemId.c	Inventory_SetKeyItemId	minor	minor
 src/system/inventory/Inventory_GetKeyItemId.c	Inventory_GetKeyItemId	minor	minor	1	unchanged: typing unk838 as s16 changes the load; the cast stays
 src/system/inventory/inventory.c	SceneHud_IncreaseStatBonus	minor	minor	1	unchanged: the store then re-read of appliedStatIncrease is in the ROM (9 bytes off in each plainer spelling)
 src/system/inventory/Inventory_RemoveAllItemsOfKindFromScript.c	Inventory_RemoveAllItemsOfKindFromScript	minor	-	1	the success path falls off the end; explicit return under UBFIX
+src/system/inventory/sub_0822D080.c	sub_0822D080	minor	minor	1	unchanged: GameState index-first arrays: subscript form changes address order (checked with scope)
+src/system/inventory/Inventory_GetEquippedDescriptor.c	Inventory_GetEquippedDescriptor	minor	minor	1	unchanged: GameState index-first arrays: subscript form changes address order (checked with scope)
+src/system/inventory/Inventory_RemoveEquipmentEntry.c	Inventory_RemoveEquipmentEntry	minor	minor	1	unchanged: GameState index-first arrays: subscript form changes address order (checked with scope)
+src/system/inventory/Inventory_SwapEquipmentEntries.c	Inventory_SwapEquipmentEntries	minor	minor	1	unchanged: GameState index-first arrays: subscript form changes address order (checked with scope)
+src/system/inventory/GameState_ApplySelectedItem.c	GameState_ApplySelectedItem	minor	minor	1	unchanged: GameState index-first arrays: subscript form changes address order (checked with scope)
+src/system/inventory/Inventory_AddAssignedSlot.c	Inventory_AddAssignedSlot	minor	minor	1	unchanged: GameState index-first arrays: subscript form changes address order (checked with scope)
+src/system/inventory/Inventory_RemoveAssignedSlot.c	Inventory_RemoveAssignedSlot	minor	minor	1	unchanged: GameState index-first arrays: subscript form changes address order (checked with scope)
+src/system/inventory/GameState_ResetEntriesFromScript.c	GameState_ResetEntriesFromScript	minor	minor	1	unchanged: GameState index-first arrays: subscript form changes address order (checked with scope)
+src/system/inventory/Inventory_ResetEquipmentAssignments.c	Inventory_ResetEquipmentAssignments	minor	minor	1	unchanged: GameState index-first arrays: subscript form changes address order (checked with scope)
+src/system/inventory/Inventory_GetConsumableCategory.c	Inventory_GetConsumableCategory	minor	minor	1	unchanged: GameState index-first arrays: subscript form changes address order (checked with scope)
+src/system/inventory/Inventory_SetConsumableEntry.c	Inventory_SetConsumableEntry	minor	minor	1	unchanged: GameState index-first arrays: subscript form changes address order (checked with scope)
+src/system/inventory/sub_0822D2E0.c	sub_0822D2E0	minor	minor	1	unchanged: the done flag and slot step-back are the loop the ROM runs
+src/system/inventory/Inventory_GetEquipmentEntry.c	Inventory_GetEquipmentEntry	minor	minor	1	unchanged: GameState.table160 spans the equipment records and ui/pause indexes it past 48; splitting the field needs that layout settled
+src/system/inventory/RecordEntry_AddFromScript.c	RecordEntry_AddFromScript	minor	minor	1	unchanged: count = 3 local: literal bound mismatches (92%)
+src/system/inventory/Inventory_ContainsFromScript.c	Inventory_ContainsFromScript	minor	minor	1	unchanged: single-default spellings mismatch (63-66%)
+src/system/save/SaveData_IsHeaderValid.c	SaveData_IsHeaderValid	minor	-	1	SESSION_SAVE_MAGIC and SESSION_POINTS_MAX at every site
+src/system/save/SaveData_SetPointsFromScript.c	SaveData_SetPointsFromScript	minor	-	1	SESSION_SAVE_MAGIC and SESSION_POINTS_MAX at every site

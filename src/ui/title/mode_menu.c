@@ -154,7 +154,7 @@ void ModeMenu_Update(struct ModeMenu *p)
             if (elapsed < timeout && p->unlocked == 0) {
                 i = 0;
                 if (p->keyHistory[historyIndex] == p->unlockKeys[i]) {
-                    s32 magic = 0x369F;
+                    s32 magic = SESSION_SAVE_MAGIC;
                     do {
                     loop:
                         if (i == 15) {
@@ -236,7 +236,7 @@ s32 ModeMenu_Initialize(struct ModeMenu *p)
             p->choiceCount = 4;
         else
             p->choiceCount = 3;
-    } else if (gSessionState->magic == 0x369F)
+    } else if (gSessionState->magic == SESSION_SAVE_MAGIC)
         p->choiceCount = 3;
     else
         p->choiceCount = 2;
