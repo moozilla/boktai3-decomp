@@ -3573,3 +3573,4 @@ src/link/wireless/battle/ScenePool_StateLaunchArc.c	ScenePool_StateLaunchArc	min
 src/link/wireless/battle/ScenePool_StateLaunchShortArc.c	ScenePool_StateLaunchShortArc	minor	-	1	controlFlags literals replaced by SCENE_POOL_CONTROL_* at every site; speed thresholds and the state flag accessor stay
 src/link/wireless/battle/ScenePool_StateEmitBursts.c	ScenePool_StateEmitBursts	minor	-	1	controlFlags literals replaced by SCENE_POOL_CONTROL_* at every site; speed thresholds and the state flag accessor stay
 src/link/wireless/battle/ScenePool_StateBrake.c	ScenePool_StateBrake	minor	-	1	controlFlags literals replaced by SCENE_POOL_CONTROL_* at every site; speed thresholds and the state flag accessor stay
+src/link/wireless/battle/ScenePool_ScheduleSpeedControl.c	ScenePool_ScheduleSpeedControl	minor	-	1	range helper is two plain ifs with explicit bounds; speed thresholds stay literal
