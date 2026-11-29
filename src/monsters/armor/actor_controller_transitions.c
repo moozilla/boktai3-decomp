@@ -174,8 +174,7 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
                 (u16)ActorController_TruncateFixed((s16)actor->attack << 12), 100);
             collider = &actor->colliderGroup.colliders[0];
             collider->bounds = gUnk_0824ECB4;
-            tableOffset = ((actor->heading + 0x60) >> 6) & 3;
-            tableOffset *= sizeof(struct ContactPosition);
+            tableOffset = (((actor->heading + 0x60) >> 6) & 3) * (sizeof(struct ContactPosition));
             collider->offset =
                 *(const struct ContactPosition *)(tableOffset + (const u8 *)gUnk_0824EC94);
             {
