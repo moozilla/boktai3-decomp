@@ -14,11 +14,10 @@ void AreaEffect_ShowEnabledSprites(struct AreaEffectManager *manager)
     {
         struct Player *player = manager->player;
         u32 mask = 32;
-        u32 flags = player->statusFlags;
         s32 mode;
-        if (flags & mask)
+        if (player->statusFlags & mask)
             mode = 2;
-        else if (flags & 16)
+        else if (player->statusFlags & 16)
             mode = 1;
         else
             mode = 0;
