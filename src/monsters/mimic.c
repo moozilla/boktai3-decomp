@@ -658,7 +658,6 @@ u8 Mimic_TryPursuitRoute(struct ChaseActor *actor)
 void Mimic_BeginTargetResponse(struct ChaseActor *actor)
 {
     u16 *h;
-    s32 off;
     s32 mask;
     u16 *p;
     actor->base.body.direction = actor->base.tracking.heading;
