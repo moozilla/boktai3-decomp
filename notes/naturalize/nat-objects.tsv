@@ -1001,3 +1001,4 @@ src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_RemoveFromScr
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_ClearScriptLatch	contrived	-	22	unchanged: plain, cast and bitfield clears load the halfword before the mask; only family accessors match and add literal-param
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetMoveModeFromScript	contrived	-	5	unchanged: every plain flag operator mismatches
 src/objects/moving_platforms/MovingPlatform_UpdatePool.c	MovingPlatform_UpdatePool	contrived	-	15	bare block and local testMask() gone (shared PlayerSlot_ReadStatus); used-mask pointer temp and isActive stay (reading manager->used directly reorders the address)
+src/objects/moving_platforms/MovingPlatform_Destroy.c	MovingPlatform_Destroy	contrived	-	8	assignment-in-return cast gone; used-mask pointer and HasBit stay (plain tests or direct manager->used shift 7-23 insns)
