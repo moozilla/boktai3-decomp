@@ -1490,11 +1490,7 @@ s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor)
             struct ContactPosition *out = &delta;
             struct ContactPosition *source = &actor->base.body.position;
             target = &state->target->position;
-            {
-                u32 xDelta = (u16)target->x;
-                xDelta -= (u16)source->x;
-                delta.x = xDelta;
-            }
+            delta.x = ((u16)target->x) - ((u16)source->x);
             out->y = (u16)target->y - (u16)source->y;
             out->z = (u16)target->z - (u16)source->z;
             actor->base.body.direction = Math_Atan2(delta.x, out->z);
