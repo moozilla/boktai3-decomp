@@ -455,21 +455,19 @@ void SceneActorPhase_BeginTimedMotion(struct ChaseActor *p)
     if (PhaseComplete(p)) {
         u32 state = 3;
         u16 one = 1;
-        u8 *field = &p->base.state2A8;
-        u32 zero = 0;
-        *field = state;
+        p->base.state2A8 = state;
         p->base.phase2A9 = one;
-        p->base.behavior2AA = zero;
-        p->base.counter2AC = zero;
+        p->base.behavior2AA = 0;
+        p->base.counter2AC = 0;
         p->base.field2B1 = one;
         {
             void *control = p->base.onStanding;
             u32 *flags;
             p->base.field2B2 = one;
-            p->base.stepDone = zero;
-            p->base.controlKind = zero;
+            p->base.stepDone = 0;
+            p->base.controlKind = 0;
             p->base.target = control;
-            p->base.field2C8 = zero;
+            p->base.field2C8 = 0;
             flags = &p->base.pendingControlFlags;
             {
                 s32 mask = -2;
@@ -481,8 +479,8 @@ void SceneActorPhase_BeginTimedMotion(struct ChaseActor *p)
                 u32 handler = (u32)Vorn_UpdateApproachRange;
                 duration = 40;
                 *word104 = handler;
-                p->base.pendingControlData = zero;
-                p->base.pendingControlRelease = zero;
+                p->base.pendingControlData = 0;
+                p->base.pendingControlRelease = 0;
                 p->base.pendingControlKind = duration;
                 *flags = one;
             }
