@@ -4200,3 +4200,9 @@ src/scene/actor/actor_ability.c	Modifier_InitSourceInfo	minor	-	1	pass2: embedde
 src/scene/actor/actor_ability.c	Modifier_InitFourthSourceEffect	minor	-	1	pass2: typed ActorAbility callback as s32 (*)(struct ActorAbility *); callback casts removed
 src/scene/actor/actor_ability.c	ModifierAction_SpawnBurst	minor	-	1	pass2: parameter is the palette index (caller prototype already s32); cast removed
 src/scene/actor/actor_emitter.c	ActorAction_InitializeMode	minor	-	1	pass2: named the source index; active written through the same pointer where it matches
+src/scene/actor/actor_ability.c	CallbackStatus_ResetSelectorAndTest	minor	-	1	pass2: skipped: tried returning Modifier_IsFourthSourceReady (plain and != 0) and an explicit return 1: all differ (shape 6-8); the fall-off path returns the leftover
+src/scene/actor/actor_ability.c	ActorAbility_SpawnProjectile	minor	-	1	pass2: skipped: args is stored to the stack and never read; the stores are in the ROM so the local has to stay
+src/scene/actor/actor_ability.c	ActorAbility_SpawnAlternateProjectile	minor	-	1	pass2: skipped: same never-read args stores as the sibling spawn, present in the ROM
+src/scene/actor/actor_ability.c	ActorAction_TrySpawn	minor	-	1	pass2: skipped: same never-read args stores; retyping request alone would leave them
+src/scene/actor/actor_ability.c	ActorAction_TickRecovery	minor	-	1	pass2: skipped: &= ~1, &= 0xfe and both explicit forms load the field before the mask (shape 4), helper kept
+src/scene/actor/actor_utilities.c	ActorParticles_SpawnDirectionalBurst	minor	-	1	pass2: velocity, spread and position are ContactPosition as the spawner declares; casts removed in the three bursts
