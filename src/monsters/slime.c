@@ -1011,8 +1011,7 @@ u32 Slime_GetRandomVariantFlags(struct ChaseActor *actor)
     u32 r;
     if (actor->base.paletteOffset != 3)
         return 0;
-    gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-    v = *(((u8 *)gRandomTable) + gRandomIndex * 2);
+    v = (u8)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
     r = 0x200004;
     if (v <= 0xb3)
         r = 0x400008;
