@@ -92,13 +92,13 @@ void Crow_UpdatePeriodicAnimation(struct ChaseActor *actor, s32 tick)
 {
     struct Crow *state = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     } else if (!Crow_TestAnimationFlags(state, 4)) {
         if (!Mod(tick, 90)) {
-            SceneActorAnimation_SelectDirectionalEntry((void *)actor, 15);
+            SceneActorAnimation_SelectDirectionalEntry(&actor->base, 15);
             state->wanderTicks += 40;
         } else if (actor->base.restart) {
-            SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+            SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         }
     }
 }
