@@ -379,7 +379,7 @@ void SceneMessageSprite_UpdateFalling(struct FallingSceneSprite *actor)
     struct ContactPosition *at;
     s32 height;
 
-    at = (struct ContactPosition *)&actor->animation.position;
+    at = &actor->animation.position;
     height = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(at), at);
 
     actor->velocityY -= 2;
