@@ -2,6 +2,7 @@
 #include "scene/actor/scene_actor_reaction.h"
 #include "engine/engine.h"
 #include "scene/motion/scene_actor_chase_shared.h"
+#include "engine/word_flags.h"
 void SceneActorReaction_RestoreAfterTurns(struct ChaseActor *actor, s32 frame)
 {
     struct SceneActorChaseGroup *group = &actor->group;
@@ -54,11 +55,7 @@ void SceneActorReaction_RestoreAfterTurns(struct ChaseActor *actor, s32 frame)
             struct SceneActorChaseSavedControl *saved = &group->saved;
             SceneActorTerrain_InstallControl(actor, saved->control, saved->kind);
             SceneActorTerrain_EnterState(actor, saved->state, saved->phase, saved->behavior);
-            {
-                u16 *flags = &actor->base.motionFlags;
-                u32 mask = ~0x400;
-                *flags = mask & *flags;
-            }
+            SceneActorChase_ClearMotionFlagComponent(actor, 0x400);
         }
     }
 }
