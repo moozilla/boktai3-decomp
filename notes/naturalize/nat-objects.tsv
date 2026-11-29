@@ -1610,3 +1610,11 @@ src/scene/actor/animation/SceneActorAnimation_SelectDirectionalFlags.c	SceneActo
 src/scene/actor/animation/SceneActorAnimation_SelectProfileEntry.c	SceneActorAnimation_SelectProfileEntry	minor	-	0	entry address function returns an integer used by other categories; cast stays
 src/scene/actor/behavior/SceneActorBehavior_CallActionScript.c	SceneActorBehavior_CallActionScript	minor	-	2	halfword truncation replaces the address cast
 src/scene/actor/behavior/SceneActorBehavior_CallTerrainScript.c	SceneActorBehavior_CallTerrainScript	minor	-	8	halfword truncation replaces the address cast; parked mask and cell helper stay
+src/scene/actor/behavior/SceneActorBehavior_PlayReactionSound.c	SceneActorBehavior_PlayReactionSound	minor	-	1	plain mask test loads the field first; parked mask stays
+src/scene/actor/behavior/SceneActor_UpdateActiveCallbacks.c	SceneActor_UpdateActiveCallbacks	minor	-	2	direct call and comparison change argument load order; helpers stay
+src/scene/actor/behavior/SceneActor_UpdateBehaviorCallbacks.c	SceneActor_UpdateBehaviorCallbacks	minor	-	0	same helpers as the active-callback twin, where direct forms do not match
+src/scene/actor/placement/SceneActorEffects_EmitRandomOffsets.c	SceneActorEffects_EmitRandomOffsets	minor	-	1	the shared random macro reloads the table; local table view stays
+src/scene/actor/placement/SceneActorPlacement_ResetStateThree.c	SceneActorPlacement_ResetStateThree	minor	-	1	plain |= loads the field before the mask; helper stays
+src/scene/actor/placement/SceneActorPlacement_ResumeResetControl.c	SceneActorPlacement_ResumeResetControl	minor	-	0	parked bit and reversed-operand mask clear are needed for load order
+src/scene/actor/placement/SceneActorTerrain_CheckHeightTransition.c	SceneActorTerrain_CheckHeightTransition	minor	-	0	declaration order and height thresholds left as they are
+src/scene/actor/reaction/SceneActorControl_OnIdle.c	SceneActorControl_OnIdle	minor	-	2	takes the actor type directly; cast gone
