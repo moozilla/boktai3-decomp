@@ -139,13 +139,11 @@ void Sabata_FollowHazardPath(struct SabataActorState *actor)
 void Sabata_WaitForAttackActivity(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
-    s32 result;
     if (SabataState_TakeEntryTrigger(actor)) {
         u32 phase = 8;
         actor->state = phase;
     }
-    result = Sabata_GetAttackActivity(actor);
-    if (result) {
+    if (Sabata_GetAttackActivity(actor)) {
         Sabata_BeginCombatPhase(actor, 2);
         stateData->attackFlags |= 1;
     } else if (actor->timer > 600) {
