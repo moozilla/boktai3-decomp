@@ -429,3 +429,47 @@ frame.) The run then lost to Hresvelgr five times. It came in on 36 of
 100 life with 22 level-up points unspent, no accessory worn and nothing
 in the bags that heals. The human checkpoint for the same spot has 220
 life and stat 2 (strength) at 42.
+
+New skills for that, run once at each room entry:
+
+* `spendStatPoints`: unspent points (GameState +0x42) go on the status
+  page, one at a time to the lower of life (row 0, ten life a point)
+  and strength (row 2, which Player_CalculateActionStat scales).
+* `equipAccessories`: a menu search on the equipment page that wears
+  one more accessory while maximum life and energy do not drop.
+* `refillAtCrystals`: strike the room's StrikeCrystals (kind 10 drops
+  life) and walk round them until life is at 90%. 3569's took the run
+  from 36 to 230 of 230 in 1,800 frames.
+
+With those (life 230, strength 21) the run still loses: in 6,000
+frames of fighting, Hresvelgr goes from 1,016 to about 940.
+
+### Blocker: Hresvelgr (3588, story 82 to 83)
+
+What the code says so far:
+
+* `Hresvelgr_ApplyContactDamage` takes ordinary hits. It also takes
+  5 × sun level (GameState +0x876) once every 60 frames while
+  `Hresvelgr_GetEnvironmentalLevel` holds: an active area over the
+  boss, or a pending player effect (gPlayerEffectPendingCount). The run
+  plays at 232 lux (sun level 0), so that damage is always 0. At 64 lux
+  (level 10) it would be 50 a second.
+* 3588 adds an area sprite at (3584, 3584), kind 3, and four
+  SolarRoots at (1920,2176), (2176,3200), (2432,2432) and (3200,1920).
+  A root in state 0 counts attacks whose flags carry 0x20 (the EARTH
+  lens, as for hit switches). At three it activates
+  (AnimatedMarker_BeginActive: it takes its cell and shows orbiting
+  particles), then cools down. In state 2, hits with flag 0x10 use up
+  its `remaining`.
+* Standing in the area at (14,14) in full sun did not draw the boss
+  down or make it `solarReactive`; the player died there.
+* Trinity is a coffin actor (proc_3596). Five hits on her lose the
+  fight (`hresvelgrTrinityHits`).
+* The human checkpoint has four gun frames (1, 3, 5, 8) and three
+  swords; the run has frame 1 and sword 0. The run skips chests that
+  hold them.
+
+Next: find what moves the boss into an area effect (the roots' active
+state, or a Solar Bomb as pending player effect). Run the fight in sun
+while that holds.
+
