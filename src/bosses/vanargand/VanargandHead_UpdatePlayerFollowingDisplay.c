@@ -23,15 +23,17 @@ void VanargandHead_UpdatePlayerFollowingDisplay(struct DepartureActor *input, s3
     struct DepartureActor *actor = input;
     struct ScenePoolVec32 player;
     s32 distance, speed;
+    u32 sample;
+    struct SceneVec *screen;
+    struct ScenePoolVec32 *pos;
+    s32 y;
     DepartureActor_EnterDisplay(actor);
     GetPlayerCoords(gParticipantActors[0], &player);
     distance = (player.x - actor->position.x) >> 12;
     speed = Player_GetHorizontalVelocity(actor->playerIndex);
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    {
-        u32 sample = gUnk_086141BC[gEffectRandomTableIndex];
-        actor->jitter = sample & 1;
-    }
+    sample = gUnk_086141BC[gEffectRandomTableIndex];
+    actor->jitter = sample & 1;
     if (distance < 0) {
         actor->acceleration = -128;
         actor->motionState = 1;
@@ -76,17 +78,12 @@ void VanargandHead_UpdatePlayerFollowingDisplay(struct DepartureActor *input, s3
     }
     actor->position.x += actor->velocity;
     actor->position.z = actor->fixedZ;
-    {
-        struct SceneVec *screen = &actor->screen;
-        struct ScenePoolVec32 *pos = &actor->position;
-        s32 x = pos->x >> 12;
-        screen->x = x - gSceneCamera->x;
-        {
-            s32 y = pos->y;
-            screen->y = ((pos->z + y) >> 12) + 96;
-        }
-        screen->z = pos->z >> 12;
-    }
+    screen = &actor->screen;
+    pos = &actor->position;
+    screen->x = (pos->x >> 12) - gSceneCamera->x;
+    y = pos->y;
+    screen->y = ((pos->z + y) >> 12) + 96;
+    screen->z = pos->z >> 12;
     if (actor->screen.x > 160) {
         actor->position.x -= actor->velocity;
         actor->velocity = 0;
