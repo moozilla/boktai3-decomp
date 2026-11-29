@@ -852,10 +852,10 @@ extern const u32 gUnk_08605EE0[];
 
 extern const u32 gUnk_08605F24[];
 
-void Spider_SetBehaviorTables(u8 *p)
+void Spider_SetBehaviorTables(struct ChaseActor *actor)
 {
-    *(const u32 **)(p + 0x284) = gUnk_08605EE0;
-    *(const u32 **)(p + 0x294) = gUnk_08605F24;
+    actor->base.callbacks284 = (void **)gUnk_08605EE0;
+    actor->base.callbacks294 = (void **)gUnk_08605F24;
 }
 
 struct Z {
@@ -1696,7 +1696,7 @@ void Spider_OnActionEvent(void);
 
 void Spider_InitColliders(u8 *p);
 
-void Spider_SetBehaviorTables(u8 *p);
+void Spider_SetBehaviorTables(struct ChaseActor *actor);
 
 s32 SceneActorPlacement_BeginDefaultResponse(struct ChaseActor *p);
 
