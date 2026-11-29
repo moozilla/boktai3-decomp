@@ -1728,13 +1728,11 @@ void Dog_UpdateTurnSequence(struct ChaseActor *actor, s32 frame)
         if (frame > 20) {
             /* data holds the entry control, then the random table. */
             const void *data;
-            u32 encoded;
             Dog_ResetAnimation(actor, 3, 1);
             data = actor->base.onEntry;
             SceneActorChase_SetControl(actor, (void *)data, 2);
             if (group->turn.turnsRemaining == 1) {
-                encoded = ((group->turn.savedDirection >> 5) + 3) & 7;
-                actor->base.nextDirection = encoded;
+                actor->base.nextDirection = ((group->turn.savedDirection >> 5) + 3) & 7;
             } else {
                 s32 prior = actor->base.body.direction;
                 s32 tries = 0;
@@ -1759,8 +1757,7 @@ void Dog_UpdateTurnSequence(struct ChaseActor *actor, s32 frame)
                         break;
                     }
                 }
-                encoded = ((choice >> 5) + 3) & 7;
-                actor->base.nextDirection = encoded;
+                actor->base.nextDirection = ((choice >> 5) + 3) & 7;
             }
             group->turn.turnsRemaining--;
         }
