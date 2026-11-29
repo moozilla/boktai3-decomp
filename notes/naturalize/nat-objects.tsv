@@ -3077,3 +3077,4 @@ src/bosses/vanargand/Vanargand_UpdateStateCallback.c	Vanargand_UpdateStateCallba
 src/bosses/vanargand/positioned_effect.c	PositionedEffect_InitContactCollider	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
 src/bosses/vanargand/Vanargand_InitPartCollider.c	Vanargand_InitPartCollider	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
 src/bosses/hresvelgr/Hresvelgr_GetAnimationIdentifier.c	Hresvelgr_GetAnimationIdentifier	minor	-	1	pass2: gHresvelgr typed; reads attackCollider.collisionId
+src/bosses/vanargand/Vanargand_EmitPartTrail.c	Vanargand_EmitPartTrail	minor	-	1	pass2: gEnginePauseFlags typed s32

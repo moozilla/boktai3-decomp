@@ -251,7 +251,7 @@ extern u16 gMosaicParam; /* packed mosaic parameter (byte and halfword accesses)
 /* 0x03005238 */
 extern u16 gDefaultAnimFlags; /* default animation/widget flags */
 /* 0x0300523C */
-extern u32
+extern s32
     gEnginePauseFlags; /* engine pause/suspend flags (bits 1-2: sound off; task list masks) */
 /* 0x03004390 */
 extern struct OamEntry gOamBuffer[]; /* final OAM entries, 8 bytes each (128) */
