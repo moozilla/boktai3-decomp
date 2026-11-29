@@ -584,6 +584,7 @@ static inline u8 Mummy_DisplacementStopped(s32 x, s32 z)
 
 void Mummy_UpdateDisplacementRecovery(struct ChaseActor *actor, s32 frame)
 {
+    u32 mask;
     struct DisplaySequenceState *animation =
         &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
     struct ContactPackedVector range;
@@ -604,10 +605,8 @@ void Mummy_UpdateDisplacementRecovery(struct ChaseActor *actor, s32 frame)
         actor->base.restart = 0;
     }
     SceneActorChase_SetActorFlags(actor, 0x2000);
-    {
-        u32 mask = 0x10000;
-        actor->base.statusFlags |= mask;
-    }
+    mask = 0x10000;
+    actor->base.statusFlags |= mask;
     if (frame <= 17 && animation->index == 0 && animation->elapsed == (animation->duration != 0) &&
         animation->duration != 1)
         animation->elapsed = 0;
@@ -2281,17 +2280,6 @@ static inline u32 Mask(u16 *flags, u32 maskInput)
 {
     u32 mask = maskInput;
     return *flags & mask;
-}
-
-static inline u8 Test2(u16 **out, struct ChaseActor *actor, u32 maskInput)
-{
-    u32 mask = maskInput;
-    u16 *flags = &actor->base.placementFlags;
-    u32 value = *flags & mask;
-    *out = flags;
-    if (value)
-        return 1;
-    return 0;
 }
 
 static inline u32 Flag2D0(struct ChaseActor *actor, u32 maskInput)
