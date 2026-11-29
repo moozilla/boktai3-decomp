@@ -2816,3 +2816,4 @@ src/bosses/hresvelgr/Math_ApproachAngleArrayBySixteenth.c	Math_ApproachAngleArra
 src/bosses/ratatosk/sub_081F348C.c	sub_081F348C	minor	-	1	pass2: the single-statement copy helper is what matches; the direct assignment differs by one instruction and *(&field) would be noise
 src/bosses/sabata/Sabata_RunVariantCallback.c	Sabata_RunVariantCallback	minor	-	1	pass2: raw offset replaced by SabataActorState.variant
 src/bosses/sabata/Sabata_RunPhaseEntryCallback.c	Sabata_RunPhaseEntryCallback	minor	-	1	pass2: raw offset replaced by SabataActorState.phase
+src/bosses/sabata/Sabata_RunPhaseExitCallback.c	Sabata_RunPhaseExitCallback	minor	-	1	pass2: raw offset replaced by SabataActorState.phase
