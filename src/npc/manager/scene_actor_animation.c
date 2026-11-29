@@ -1430,9 +1430,8 @@ void SceneCharacter_UpdatePathWaitState(struct SceneActorManager *manager, struc
         actor->action = 2;
     }
     if (!(actor->ticks & 15)) {
-        s8 *firstRead = (s8 *)&actor->hasDestination;
-        int flag = *firstRead;
-        s8 *hasDestination = firstRead;
+        int flag = *((s8 *)&actor->hasDestination);
+        s8 *hasDestination = &actor->hasDestination;
         if (flag) {
             struct ContactPosition *tether = TetherActor_GetPosition();
             int nearby = 0;

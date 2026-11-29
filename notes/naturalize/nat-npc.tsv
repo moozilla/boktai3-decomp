@@ -1294,3 +1294,4 @@ src/bosses/ratatosk/Ratatosk_SpawnAnimatedParticle.c	Ratatosk_SpawnAnimatedParti
 src/npc/manager/scene_actor_animation.c	Actor_InitBehaviorFromScript	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,value-reuse,magic-numbers) did not come out singly, no hand rewrite yet
 src/npc/manager/scene_actor_animation.c	Actor_OnPathFollowUpdate	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,cast-noise) did not come out singly, no hand rewrite yet
 src/npc/manager/scene_actor_animation.c	Actor_UpdateTargetFacing	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,magic-numbers,control-flow) did not come out singly, no hand rewrite yet
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathWaitState	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow,pointer-temp) did not come out singly, no hand rewrite yet
