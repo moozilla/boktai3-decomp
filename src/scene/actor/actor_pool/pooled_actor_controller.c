@@ -280,15 +280,10 @@ static inline void ActorController_SetAction(struct PooledActor *actor, void (*a
 
 s32 Actor_TryStartPendingAction(struct PooledActor *actor)
 {
-    s32 started;
-    if (actor->pendingAction) {
-        void (*const *actions)(void *, int) = gUnk_08605050;
-        u16 id = actor->pendingAction;
-        ActorController_SetAction(actor, actions[id], id);
-        started = 1;
-    } else
-        started = 0;
-    return started;
+    if (!actor->pendingAction)
+        return 0;
+    ActorController_SetAction(actor, gUnk_08605050[actor->pendingAction], actor->pendingAction);
+    return 1;
 }
 
 int Actor_OnDamage(struct PooledActor *actor)
