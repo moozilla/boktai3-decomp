@@ -130,9 +130,8 @@ void PauseMenu_SetSpritePalette(struct AnimSprite *animSprite, u32 bank)
 
 void PauseMenu_SmoothPoint(s16 *position, s16 *target, s32 weight)
 {
-    s32 divisor;
-    position[0] = Div(position[0] * weight + target[0], divisor = weight + 1);
-    position[1] = Div(position[1] * weight + target[1], divisor);
+    position[0] = Div(position[0] * weight + target[0], weight + 1);
+    position[1] = Div(position[1] * weight + target[1], weight + 1);
 }
 
 u32 PauseMenu_GetPlayerStatusValue(struct SceneHudState *hud)
@@ -220,7 +219,8 @@ static inline s32 BendSine(s32 angle, s32 bend)
 }
 
 void PauseMenu_BeginSpriteMotion(struct SceneHudState *hud, u32 index, u32 keyframe, u32 palette,
-                                 struct ContactPosition *from, struct ContactPosition *to, s32 bend, u32 duration)
+                                 struct ContactPosition *from, struct ContactPosition *to, s32 bend,
+                                 u32 duration)
 {
     struct SceneHudWidgetMotion *motion = &hud->widgetMotions[index];
     struct AnimSprite *animSprite;

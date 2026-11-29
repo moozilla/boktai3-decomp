@@ -2537,3 +2537,4 @@ src/ui/hud/display/hud_stat_display.c	Hud_DrawPlayerValue	minor	-	1	pass2: maxim
 src/ui/pause/menu/pause_menu.c	PauseMenu_UpdateSpriteMotion	minor	-	1	pass2: bend test reads the fields
 src/ui/pause/menu/pause_menu.c	PauseMenu_HideAllSprites	minor	-	1	pass2: direct flags store changes registers; only the shared AnimSprite_Hide accessor matched, which swaps one flagged shape for another
 src/ui/pause/menu/pause_menu.c	PauseMenu_BeginSpriteMotion	minor	-	3	pass2: motion endpoints are ContactPosition, the sprite position type; casts and the reused zero bend gone
+src/ui/pause/menu/pause_menu.c	PauseMenu_SmoothPoint	minor	-	1	pass2: assignment inside the argument removed
