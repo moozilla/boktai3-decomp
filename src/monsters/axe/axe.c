@@ -238,14 +238,6 @@ static inline s32 FoldAngle(s32 a)
     return a;
 }
 
-static inline s32 Magnitude(s32 a)
-{
-    s32 result = a;
-    if (result < 0)
-        result = -result;
-    return result;
-}
-
 void SceneActorControl_TiltRotation(struct ChaseActor *actor, s32 elapsed)
 {
     struct Axe *axe = actor->base.context;
@@ -277,15 +269,6 @@ s32 Mod(s32, s32);
 void Axe_SpawnHeadingBurst(struct ChaseActor *actor, s32 count);
 
 void SceneActorControl_FinishRotation(struct ChaseActor *actor, s32 elapsed);
-
-static inline s32 FoldRotation(s32 a)
-{
-    if (a > 128)
-        return a - 256;
-    if (a < -128)
-        return a + 256;
-    return a;
-}
 
 void SceneActorControl_RecoverRotation(struct ChaseActor *actor, s32 elapsed)
 {
@@ -1130,13 +1113,12 @@ struct AxeFlags16 {
 
 void Axe_UpdateCollapsePhase(struct ChaseActor *actor)
 {
+    u32 flag;
     if (Chase_TakeArrived(actor)) {
         SceneActorChase_SetControl(actor, ActorPhase_UpdateSpriteCollapse, 0x23);
-        {
-            u32 flag = 0x1800;
-            flag |= actor->base.placementFlags;
-            actor->base.placementFlags = flag;
-        }
+        flag = 0x1800;
+        flag |= actor->base.placementFlags;
+        actor->base.placementFlags = flag;
     }
     if (actor->base.stepDone) {
         struct AxeFlags16 *flags = (void *)&actor->base.placementFlags;
@@ -2246,16 +2228,6 @@ void Axe_RecordRoutePoint(struct ChaseActor *actor, u32 x);
 
 u8 Axe_IsRoutePointRecent(struct ChaseActor *, s32);
 
-static inline u32 Random(void)
-{
-    gRandomTableIndex = (gRandomTableIndex + 1) & 1023;
-    {
-        u32 offset = gRandomTableIndex * 2;
-        const u16 *table = gRandomTable;
-        return *(u16 *)(offset + (u32)table);
-    }
-}
-
 inline static u32 Random_SelectDistantWaypoint(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 1023;
@@ -3140,14 +3112,6 @@ static inline u16 Random_FollowDeceleratingRoute(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 1023;
     return *(const u16 *)(gRandomIndex * 2 + (u32)gRandomTable);
-}
-
-static inline u16 RandomMotion(void)
-{
-    u32 offset;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    offset = gRandomIndex * 2;
-    return *(const u16 *)(offset + RANDOM_TABLE_ADDR);
 }
 
 static inline u32 Facing(u32 value, u8 *direction)
