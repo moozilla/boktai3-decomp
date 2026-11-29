@@ -2711,3 +2711,11 @@ src/ui/title/date_menu.c	DateMenu_LoadCurrentDate	minor	-	1	pass2: scratch temp 
 src/ui/title/password_menu.c	PasswordMenu_Update	minor	-	1	pass2: shadowing bare block removed
 src/ui/title/name_entry.c	NameEntry_Destroy	minor	-	1	pass2: pointer and mask temps replaced by the existing Bg_DisableDisplay
 src/ui/title/password_menu.c	PasswordMenu_Destroy	minor	-	1	pass2: pointer and mask temps replaced by the existing Bg_DisableDisplay
+src/ui/dialogue/text_sequence.c	TextSequence_Update	minor	-	1	pass2: ROM copies the phase table to the stack before indexing; reading the global directly drops the copy
+src/ui/dialogue/text_sequence.c	TextSequence_CreateFromScript	minor	-	1	pass2: the shared Task_SetCallbacks prototype takes void (*)(void *) and these callbacks return values
+src/ui/dialogue/script_option_menu.c	OptionMenu_Create	minor	-	1	pass2: the shared Task_SetCallbacks prototype takes void (*)(void *)
+src/ui/title/options.c	Options_Create	minor	-	1	pass2: the shared Task_SetCallbacks prototype takes void (*)(void *)
+src/ui/dialogue/screen_message.c	ScreenMessage_Update	minor	-	1	pass2: the confirm and cancel blocks are duplicated in the ROM; factoring them needs a new helper
+src/ui/title/date_menu.c	DateMenu_HideAnimations	minor	-	1	pass2: ROM unrolls the four widgets; a loop changes code
+src/ui/title/date_menu.c	DateMenu_Destroy	minor	-	1	pass2: ROM unrolls the four widgets; a loop changes code
+src/ui/dialogue/script_prompt.c	ScriptPrompt_Initialize	minor	-	1	pass2: local renamed to the fill value it supplies
