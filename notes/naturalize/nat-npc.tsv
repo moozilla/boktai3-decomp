@@ -1499,3 +1499,4 @@ src/npc/story_character/SceneCharacter_UpdatePaletteFade.c	SceneCharacter_Update
 src/npc/otenko/Otenko_UpdateTransitionFade.c	Otenko_UpdateTransitionFade	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,pointer-temp) did not come out singly, no hand rewrite yet
 src/npc/otenko/Otenko_UpdateBlinkPhase.c	Otenko_UpdateBlinkPhase	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
 src/npc/otenko/Otenko_UpdateBlinkWithCallback.c	Otenko_UpdateBlinkWithCallback	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
+src/npc/otenko/Otenko_UpdateDescendingDash.c	Otenko_UpdateDescendingDash	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
