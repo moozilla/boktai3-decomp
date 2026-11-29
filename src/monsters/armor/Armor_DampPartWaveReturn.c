@@ -23,19 +23,10 @@ void Armor_DampPartWaveReturn(struct Motion0818Object *p)
             p->dz = p->endZ - p->startZ;
             p->turnDirection = -p->turnDirection;
             p->byte1DD = -10;
-            {
-                s32 x = p->dx;
-                s32 z;
-                if (x < 0)
-                    x = -x;
-                z = p->dz;
-                if (z < 0)
-                    z = -z;
-                if (x < z)
-                    p->callback = Armor_UpdatePartWaveXReturn;
-                else
-                    p->callback = Armor_UpdatePartWaveZReturn;
-            }
+            if (abs(p->dx) < abs(p->dz))
+                p->callback = Armor_UpdatePartWaveXReturn;
+            else
+                p->callback = Armor_UpdatePartWaveZReturn;
         }
         p->velocityX = MonsterInit_Half(p->velocityX);
         p->velocityZ = MonsterInit_Half(p->velocityZ);

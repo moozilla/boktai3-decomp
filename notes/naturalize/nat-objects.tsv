@@ -3402,3 +3402,4 @@ src/monsters/armor/armor_motion.c	Armor_UpdateStrafeMotion	minor	-	1	pass2: cast
 src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction	minor	-	1	pass2: casts join separate struct views of the armor controller; merging them needs a shared type change
 src/monsters/armor/ActorController_UpdateAnimation.c	ActorController_UpdateAnimation	minor	-	1	pass2: casts join separate struct views of the armor controller; merging them needs a shared type change
 src/monsters/armor/actor_controller_requests.c	ActorController_UpdateTargetMovement	minor	-	1	pass2: result reuse replaced
+src/monsters/armor/Armor_DampPartWaveReturn.c	Armor_DampPartWaveReturn	minor	-	1	pass2: bare block of temporaries replaced with abs
