@@ -359,7 +359,7 @@ void Palette_UpdatePulseFade(struct ArmorPaletteController *controller)
         red = controller->palettes[controller->bank + 1][1];
         green = (red >> 5) & 31;
         blue = (red >> 10) & 31;
-        red = red & 31;
+        red &= 31;
         red = (red * (32 - controller->timer)) >> 5;
         green = (green * (32 - controller->timer)) >> 5;
         blue = (blue * (32 - controller->timer)) >> 5;
@@ -367,7 +367,7 @@ void Palette_UpdatePulseFade(struct ArmorPaletteController *controller)
         red = controller->palettes[controller->bank + 2][1];
         green = (red >> 5) & 31;
         blue = (red >> 10) & 31;
-        red = red & 31;
+        red &= 31;
         red = (red * (32 - controller->timer)) >> 5;
         green = (green * (32 - controller->timer)) >> 5;
         blue = (blue * (32 - controller->timer)) >> 5;
@@ -376,7 +376,7 @@ void Palette_UpdatePulseFade(struct ArmorPaletteController *controller)
         red = controller->palettes[controller->bank + 1][1];
         green = (red >> 5) & 31;
         blue = (red >> 10) & 31;
-        red = red & 31;
+        red &= 31;
         red = (red * (controller->timer - 32)) >> 5;
         green = (green * (controller->timer - 32)) >> 5;
         blue = (blue * (controller->timer - 32)) >> 5;
@@ -384,7 +384,7 @@ void Palette_UpdatePulseFade(struct ArmorPaletteController *controller)
         red = controller->palettes[controller->bank + 2][1];
         green = (red >> 5) & 31;
         blue = (red >> 10) & 31;
-        red = red & 31;
+        red &= 31;
         red = (red * (controller->timer - 32)) >> 5;
         green = (green * (controller->timer - 32)) >> 5;
         blue = (blue * (controller->timer - 32)) >> 5;
