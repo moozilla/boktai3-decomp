@@ -1208,10 +1208,8 @@ void Vanargand_UpdatePartEmergence(struct VanargandAttackPair *boss, struct Pair
     struct AnimSpriteResource *keyframes;
     struct AnimSprite *animation;
     u32 entering;
-    u32 state;
     u32 mask = 12;
-    void *paletteSource;
-    void *paletteDestination;
+    u32 zero;
     p->actionFlags |= mask;
     if (p->entered) {
         p->entered = 0;
@@ -1231,18 +1229,13 @@ void Vanargand_UpdatePartEmergence(struct VanargandAttackPair *boss, struct Pair
             Anim_SetSequence(&p->graphics.sequence, data, 9, (u8)p->mode, zero);
         }
         PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->graphics.sequence);
-        paletteSource = p->palettes[0];
-        paletteDestination = (void *)p->graphics.palette;
-        CpuSet(paletteSource, paletteDestination, 0x04000008);
-        {
-            u32 zero = 0;
-            p->actionCounters[0] = zero;
-            p->actionCounters[1] = zero;
-        }
+        CpuSet(p->palettes[0], p->graphics.palette, 0x04000008);
+        zero = 0;
+        p->actionCounters[0] = 0;
+        p->actionCounters[1] = zero;
         p->actionEntered = 1;
     }
-    state = p->actionCounters[0];
-    switch (state) {
+    switch (p->actionCounters[0]) {
         case 0:
             entering = p->actionEntered;
             enter = &p->actionEntered;
@@ -1257,7 +1250,7 @@ void Vanargand_UpdatePartEmergence(struct VanargandAttackPair *boss, struct Pair
                 Vanargand_SetState(p, 1);
                 *enter = 1;
             }
-            p->sprite.position = *((struct ContactPosition *)p->origin);
+            p->sprite.position = *(p->origin);
             break;
 
         case 1:
@@ -1274,7 +1267,7 @@ void Vanargand_UpdatePartEmergence(struct VanargandAttackPair *boss, struct Pair
                 *enter = 1;
                 boss->animSprite.flags |= 1;
             }
-            p->sprite.position = *((struct ContactPosition *)p->origin);
+            p->sprite.position = *(p->origin);
             break;
 
         case 2: {
@@ -1285,7 +1278,7 @@ void Vanargand_UpdatePartEmergence(struct VanargandAttackPair *boss, struct Pair
                 p->actionEntered = 0;
                 p->sprite.flags &= ~1;
                 Vanargand_PolarVectorShort(&p->offset, (s16)p->heading, 640);
-                Vanargand_PolarVectorShort(&target, (s16)p->heading, (s16)p->scale);
+                Vanargand_PolarVectorShort(&target, (s16)p->heading, p->scale);
                 MotionTrack_Initialize(&p->motion, &p->offset, &target, 0, 4);
                 Vanargand_SpawnPartEmergenceEffects(p);
                 Sound_PlaySong(0x58e);
