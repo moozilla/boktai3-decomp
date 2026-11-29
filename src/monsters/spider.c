@@ -1591,7 +1591,7 @@ s32 SceneActorPlacement_BeginDefaultResponse(struct ChaseActor *p)
     }
     {
         u16 *flags = &p->base.reactionFlags;
-        s32 mask = (s32)0xFFFFF636;
+        s32 mask = 0xFFFFF636;
         mask &= *flags;
         *flags = mask;
     }
