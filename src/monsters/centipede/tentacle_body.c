@@ -27,20 +27,20 @@ void CentipedeBody_OnBodyContact(struct SceneActorBehaviorContactView *source,
     Centipede_EnterHitReaction(actor);
 }
 
-void CentipedeBody_UpdateAttackWindup(struct RoomActor *actor)
+void CentipedeBody_UpdateAttackWindup(struct ChaseActor *actor)
 {
-    struct SceneActorProfileEntry *entry =
-        (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 0);
+    struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
+        actor->base.profileId, actor->base.profileMode, 0);
     u32 variant, flags;
-    if (CentipedeSpread_Take(&actor->field2B2)) {
-        CentipedeBody_GetDirectionFrame(actor->body.direction, &variant, &flags);
-        CentipedeBody_SelectAnimation(actor, entry[14].value, variant, flags);
-        CentipedeBody_RefreshDirectionalAnimations(((struct ChaseActor *)actor)->base.context, 15);
-        Centipede_AssignSegmentPhases(((struct ChaseActor *)actor)->base.context);
+    if (CentipedeSpread_Take(&actor->base.field2B2)) {
+        CentipedeBody_GetDirectionFrame(actor->base.body.direction, &variant, &flags);
+        CentipedeBody_SelectAnimation(&actor->base, entry[14].value, variant, flags);
+        CentipedeBody_RefreshDirectionalAnimations(actor->base.context, 15);
+        Centipede_AssignSegmentPhases(actor->base.context);
     } else {
-        CentipedeBody_GetDirectionFrame(actor->body.direction, &variant, &flags);
-        CentipedeBody_SelectAnimation(actor, entry[14].value, variant, flags);
-        CentipedeBody_RefreshDirectionalAnimations(((struct ChaseActor *)actor)->base.context, 15);
+        CentipedeBody_GetDirectionFrame(actor->base.body.direction, &variant, &flags);
+        CentipedeBody_SelectAnimation(&actor->base, entry[14].value, variant, flags);
+        CentipedeBody_RefreshDirectionalAnimations(actor->base.context, 15);
     }
 }
 

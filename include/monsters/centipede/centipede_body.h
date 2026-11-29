@@ -70,7 +70,7 @@ void CentipedeBody_OnAttackCollision(u8 *unused, struct ContactCollider *obj,
 void CentipedeBody_OnBodyContact(struct SceneActorBehaviorContactView *source,
                                  struct SceneActorBehaviorContactView *destination,
                                  struct ChaseActor *actor);
-void CentipedeBody_UpdateAttackWindup(struct RoomActor *actor);
+void CentipedeBody_UpdateAttackWindup(struct ChaseActor *actor);
 void CentipedeBody_ResetDirectionalPose(struct RoomActor *actor);
 void CentipedeBody_OnIdleState(void);
 void CentipedeBody_UpdateInactiveState(void);
