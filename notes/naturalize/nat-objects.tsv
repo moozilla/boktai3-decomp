@@ -1257,3 +1257,4 @@ src/scene/camera/Camera_SetSway.c	Camera_SetSway	contrived	-	4	the known-zero ar
 src/scene/camera/Camera_SetIsometricOffset.c	Camera_SetIsometricOffset	contrived	-	25	unchanged: x and y are packed through a u32 store of two shifted halves; struct and bitfield assignments move 5-15 insns
 src/scene/camera/sub_082260D8.c	sub_082260D8	contrived	-	12	two near-identical scale helpers folded into one and the bare sum block removed. Stays: casts of the u8* gActiveCamera global (engine/ram.h)
 src/scene/camera/Camera_SnapTo.c	Camera_SnapTo	contrived	-	6	bare projection block replaced by a shared SceneCamera_Project helper in the camera vector header. Stays: casts of the u8* gActiveCamera global (engine/ram.h; a typed local changes the reloads)
+src/scene/camera/sub_082260D8.c	sub_082260D8	contrived	-	4	uses the shared SceneCamera_Project helper. Stays: casts of the u8* gActiveCamera global
