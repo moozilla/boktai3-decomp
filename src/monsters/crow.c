@@ -1052,30 +1052,25 @@ void Crow_ReadSpawnScript(void *input)
     }
     ((struct Crow *)actor)->base.body.direction = Script_GetKeywordValue(0x64, 0);
     if (Script_SeekToKeyword(0x70)) {
-        u16 *height;
-        struct ContactPosition *copy;
         actor->position.x = Crow_ReadScriptValue();
         actor->position.y = Crow_ReadScriptValue();
         {
-            u8 *pc = Script_GetPc();
             s32 value;
-            height = &actor->position.y;
-            if (pc)
+            if (Script_GetPc())
                 value = Script_GetValue();
             else
                 value = 0;
             actor->position.z = value;
         }
-        copy = &s->storedPosition;
-        *copy = actor->position;
-        actor->cellIndex = Crow_GetPositionCell((struct ContactPosition *)&s->storedPosition);
+        s->storedPosition = actor->position;
+        actor->cellIndex = Crow_GetPositionCell(&s->storedPosition);
         actor->groundHeight = Crow_GetGroundHeight(actor->cellIndex, &s->storedPosition);
         {
-            u16 y = *height;
+            u16 y = actor->position.y;
             actor->heightOffset = y;
             s->heightOffset = y;
         }
-        *height = actor->groundHeight;
+        actor->position.y = actor->groundHeight;
         s->homeCell = actor->cellIndex;
         s->groundHeight = actor->groundHeight;
     }
