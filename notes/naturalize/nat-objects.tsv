@@ -4256,3 +4256,4 @@ src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	minor	-	1	pass2: skipped: not 
 src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	minor	-	1	pass2: skipped: not attempted: same byte-pointer cell accessor as the sibling query
 src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	minor	-	1	pass2: skipped: break in place of the counter assignment differs (10 hunks)
 src/scene/collision/collider.c	Collider_Register	minor	-	1	pass2: gColliderManager typed as ContactColliderManager; casts removed at every use in the unit
+src/scene/terrain/nav_mesh.c	NavMesh_SteerOctant	minor	-	1	pass2: angle constants named at every site
