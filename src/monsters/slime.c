@@ -1080,6 +1080,7 @@ static inline void Slime_DebrisPalette(struct ChaseActor *actor, u16 **bank, u16
 
 void Slime_EmitDeathDebris(struct ChaseActor *actor)
 {
+    u32 sum;
     /* The actor, then (from the first emission on) the actor's position at 0x5C. */
     void *base = actor;
     struct ContactPosition v;
@@ -1087,14 +1088,10 @@ void Slime_EmitDeathDebris(struct ChaseActor *actor)
     u16 *a;
     BURST(v)
     v.y = 0x30;
-    {
-        Slime_DebrisPalette(base, &a, &b);
-    }
-    {
-        u32 sum = *a + *b;
-        base = &((struct ChaseActor *)base)->base.body.position;
-        SpriteProjectile_Create(base, &v, 0xB96C, 0xA929, 6, 0x18, 0x200, 0, sum, 0, 0, 0, 0, 0, 0);
-    }
+    Slime_DebrisPalette(base, &a, &b);
+    sum = *a + *b;
+    base = &((struct ChaseActor *)base)->base.body.position;
+    SpriteProjectile_Create(base, &v, 0xB96C, 0xA929, 6, 0x18, 0x200, 0, sum, 0, 0, 0, 0, 0, 0);
     BURST(v)
     v.y = 0x25;
     {
@@ -1103,10 +1100,8 @@ void Slime_EmitDeathDebris(struct ChaseActor *actor)
     }
     BURST(v)
     v.y = 0x20;
-    {
-        u32 sum = *a + *b;
-        SpriteProjectile_Create(base, &v, 0xB96C, 0xA929, 7, 0x18, 0x200, 0, sum, 1, 0, 0, 0, 0, 0);
-    }
+    sum = *a + *b;
+    SpriteProjectile_Create(base, &v, 0xB96C, 0xA929, 7, 0x18, 0x200, 0, sum, 1, 0, 0, 0, 0, 0);
 }
 
 static inline u16 Slime_TargetBurstRandom(void)
