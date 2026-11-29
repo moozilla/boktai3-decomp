@@ -279,7 +279,7 @@ void sub_0817AEC8(void *, int);
 
 void Sabata_ConfigureAttackCollider(void *, int, int, int);
 
-void SceneActors_SetParticleControlMode(void *, int);
+void SceneActors_SetParticleControlMode(struct SabataActorState *, int);
 
 // confidence=low: decays impact speed, then plays a recovery animation
 
