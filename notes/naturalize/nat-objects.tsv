@@ -3833,3 +3833,6 @@ src/player/appearance/player_visuals.c	Player_InitEventProcedureFromScript	minor
 src/player/core/player_core.c	Player_GetMaxLife	minor	-	2	pass2: Player 0x32C-0x33C is struct EquipmentFlagState; all casts to it are gone
 src/player/core/player_core.c	Player_GetMaxEnergy	minor	-	1	pass2: cast removed in the Player_GetMaxLife commit (equipment state embedded in Player)
 src/player/appearance/player_visuals.c	Player_RefreshEquipmentWithOptions	minor	-	1	pass2: cast removed in the Player_GetMaxLife commit (equipment state embedded in Player)
+src/player/attack/Player_CalculatePreviewActionStat.c	Player_CalculatePreviewActionStat	minor	-	1	pass2: equipment cast removed in the Player_GetMaxLife commit; the descriptor buffer is a real stack output of Inventory_GetEquipmentDescriptor
+src/player/attack/Player_CalculateBaseAttackPower.c	Player_CalculateBaseAttackPower	minor	-	1	pass2: cast removed in the Player_GetMaxLife commit (equipment state embedded in Player)
+src/player/attack/Player_GetAttackPower.c	Player_GetAttackPower	minor	-	1	pass2: u8 * parameter typed as struct Player *

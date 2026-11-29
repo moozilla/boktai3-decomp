@@ -30,7 +30,7 @@ u32 Player_ConsumeStateEntry(void *);
 void Player_SetActionPhase(void *, u8);
 u32 Player_SetAnimation(void *, u32, u32, u32);
 u32 Player_UpdateAttackFacing(void *);
-u32 Player_GetAttackPower(void *);
+u32 Player_GetAttackPower(struct Player *);
 void Player_SetDirectionalVelocity(void *, u32);
 void Player_UpdateFacingSide(void *);
 void DirectionalSpriteEffect_PlaceOppositeAngle(void *, u32, void *);
