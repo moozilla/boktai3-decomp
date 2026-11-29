@@ -125,8 +125,7 @@ void WirelessStatusMenu_UpdateExitState(struct WirelessStatusMenu *menu)
 
 int WirelessStatusMenu_Update(struct WirelessStatusMenu *menu)
 {
-    int previous = menu->state;
-    if (!previous) {
+    if (!menu->state) {
         int state = Wireless_GetStatus();
         if (state == 1)
             WirelessStatusMenu_SetState(menu, 1);

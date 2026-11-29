@@ -2064,3 +2064,4 @@ src/ui/town/storage/Storage_InitSelectionGrid.c	Storage_InitSelectionGrid	minor	
 src/ui/widgets/selection_menu.c	Presentation_UpdateActorGraphic	minor	-	0	remove the bare block
 src/player/clone.c	PlayerClone_InitConfig	minor	-	0	remove the bare block
 src/link/wireless/status_menu.c	WirelessStatusMenu_LoadStatusBackground	minor	-	0	remove the ordering block or temporary
+src/link/wireless/status_menu.c	WirelessStatusMenu_Update	minor	-	0	test the state field directly
