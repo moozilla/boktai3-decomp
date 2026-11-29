@@ -76,10 +76,6 @@ void PauseMenu_ClearEquippedItemState(void)
     equipment->condition = 0;
 }
 
-#define SceneHud_TestActionFlag Inventory_GetUsePermissionFlag
-
-#define SceneHud_GetActionEffectKind Inventory_GetItemUseCondition
-
 #define gActionDefinitions gUnk_08E61280
 
 extern const struct SceneValueItemDefinition gUnk_08E61280[];
