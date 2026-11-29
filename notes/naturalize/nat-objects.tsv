@@ -3211,3 +3211,4 @@ src/monsters/ghoul.c	Ghoul_UpdateProbeApproach	minor	-	1	pass2: plain spelling o
 src/monsters/slime.c	Slime_SelectWanderTarget	minor	-	1	pass2: plain spelling of the quoted construct tried with scope; changes instruction order or allocation, or the construct is real ROM behavior (debug-stub test, guarded zero store)
 src/monsters/spider.c	Spider_Destroy	minor	-	1	pass2: plain spelling of the quoted construct tried with scope; changes instruction order or allocation, or the construct is real ROM behavior (debug-stub test, guarded zero store)
 src/monsters/centipede/CentipedeBody_ApproachWaypoint.c	CentipedeBody_ApproachWaypoint	minor	-	1	pass2: numbered local state helpers replaced
+src/monsters/centipede/CentipedeBody_UpdateRetreat.c	CentipedeBody_UpdateRetreat	minor	-	1	pass2: numbered local state helpers replaced
