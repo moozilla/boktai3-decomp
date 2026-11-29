@@ -1316,3 +1316,4 @@ src/objects/floor_traps.c	FloorTrap_EmitParticles	minor	-	3	the parked 1 stays: 
 src/objects/roaming_object.c	RoamingObject_ApplyImpulse	minor	-	3	listener pointer and mask local stay: plain &= does not match
 src/objects/puzzle_blocks.c	PuzzleBlock_CheckNeighborHeight	minor	-	20	removed casts (pointer-temp). Anything else in the evidence stays: its plain form did not match the scripted cleanup
 src/objects/light_fixtures.c	LightFixture_InitSlot	minor	-	20	removed one-use locals (drawable, rawable). Anything else in the evidence stays: its plain form did not match the scripted cleanup
+src/objects/light_fixtures.c	LightFixture_Activate	minor	-	20	scripted cleanup removed one-use locals (reviewer tags magic-numbers); anything else the evidence names stays because its plain form did not match

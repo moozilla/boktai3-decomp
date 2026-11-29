@@ -135,12 +135,11 @@ void LightFixture_Activate(struct PooledInteractableManager *manager,
 {
     struct ContactPosition effect;
     if (LightFixture_ConsumeEnteredFlag(slot)) {
-        void *drawable = &slot->drawable;
-        Anim_SetKeyframes(drawable, slot->resource, gUnk_086049CE[slot->kind][0], 1, 0);
+        Anim_SetKeyframes(&slot->drawable, slot->resource, gUnk_086049CE[slot->kind][0], 1, 0);
         slot->flash = 10;
         LightFixture_RunScript(slot);
         if (slot->kind != 2) {
-            Anim_SelectPaletteBank(drawable, gUnk_086049DA[slot->kind] + 1);
+            Anim_SelectPaletteBank(&slot->drawable, gUnk_086049DA[slot->kind] + 1);
             effect = slot->drawable.position;
             effect.x = slot->drawable.position.x;
             effect.y = slot->drawable.position.y + 400;
