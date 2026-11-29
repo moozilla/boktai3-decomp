@@ -59,9 +59,9 @@ struct SolarRootManager {
 typedef char SolarRootEntrySizeCheck[sizeof(struct SolarRootEntry) == 0x118 ? 1 : -1];
 typedef char SolarRootManagerSizeCheck[sizeof(struct SolarRootManager) == 0x4C0 ? 1 : -1];
 
-static inline void SolarRoot_SetFrame(struct SolarRootEntry *entry, u16 frame)
+static inline void SolarRoot_SetFrame(struct DisplaySequenceSprite *sprite, u16 frame)
 {
-    entry->sprite.frame = frame;
+    sprite->frame = frame;
 }
 
 static inline void SolarRoot_SetUpdate(struct SolarRootEntry *entry,
