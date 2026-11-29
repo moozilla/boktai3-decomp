@@ -2027,3 +2027,4 @@ src/link/panel/link_panel.c	LinkPanel_GetConnectionStatus	minor	-	1	wrote the un
 src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	minor	-	1	write the cleared bits as a complement
 src/ui/title/password_menu.c	PasswordDisplay_Update	minor	-	1	name the tested buttons
 src/link/wireless/connection/Wireless_SelectParentFromInput.c	Wireless_SelectParentFromInput	minor	-	1	name the tested buttons
+src/bosses/nidhoggr/NidhoggrEffect_TickSpriteLifetime.c	NidhoggrEffect_TickSpriteLifetime	minor	-	0	step the sequence directly and drop the argument copy

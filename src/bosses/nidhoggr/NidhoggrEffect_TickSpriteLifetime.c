@@ -14,15 +14,9 @@ struct NidhoggrAnimatedSlot {
     u8 unknown69[3];
 };
 s32 Callback_InvokeActor(void *, void *);
-static inline void StepSequence(struct NidhoggrAnimatedSlot *owner)
+void NidhoggrEffect_TickSpriteLifetime(struct NidhoggrAnimatedSlot *owner)
 {
     PlayerCue_StepSequence(&owner->sprite, &owner->sequence);
-}
-
-void NidhoggrEffect_TickSpriteLifetime(struct NidhoggrAnimatedSlot *ownerArg)
-{
-    struct NidhoggrAnimatedSlot *owner = ownerArg;
-    StepSequence(owner);
     if (--owner->lifetime == 0) {
         owner->update = 0;
         if (owner->onComplete) {
