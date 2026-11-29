@@ -53,7 +53,7 @@ void Ghoul_UpdateAimedDiscThrow(struct ChaseActor *actor)
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
     if (SceneActorReaction_TakePrepared(actor)) {
         actor->base.body.direction = (((actor->base.tracking.heading + 32) & 255) >> 6) << 6;
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 5);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 5);
         if (Ghoul_TestDiscFlags(context, 4)) {
             sequence->index = 2;
             sequence->elapsed = 0;
