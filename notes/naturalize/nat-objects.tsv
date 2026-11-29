@@ -2255,3 +2255,10 @@ src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c	TimedSprite_Bl
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	EffectPool_ReleaseSlot	minor	-	0	placeholder-named reset field and EffectPool prefix; renaming out of scope
 src/effects/sun_discs/EffectPoolA_AllocateSlot.c	EffectPoolA_AllocateSlot	minor	-	3	takes struct SunDiscPool; cast and private view structs removed; mask helper stays (bit test needs the boolean helper)
 src/effects/sun_discs/SunDiscPool_Init.c	SunDiscPool_Init	minor	-	1	pool typed; raw offsets became fields
+src/effects/sun_discs/SunDiscPool_AllocSprite.c	SunDiscPool_AllocSprite	minor	-	0	a bare return folds away the null test; address-of-first-member view stays
+src/effects/bursts/fragment_burst/FragmentBurst_UpdateImpactAnimation.c	FragmentBurst_UpdateImpactAnimation	minor	-	0	cast comes from the PlayerCue_StepSequence parameter type in a shared player header
+src/effects/sun_discs/SunDiscSprite_Update.c	SunDiscSprite_Update	minor	-	0	cast comes from the PlayerCue_StepSequence parameter type in a shared player header
+src/effects/sun_discs/SunDiscEffect_Update.c	SunDiscEffect_Update	minor	-	0	cast comes from the PlayerCue_StepSequence parameter type in a shared player header
+src/effects/bursts/fragment_burst/SpriteGroup_Release.c	SpriteGroup_Release	minor	-	0	placeholder field name unknown4 in a shared sprite type; renaming out of scope
+src/effects/bursts/fragment_burst/SpriteGroupPool_Destroy.c	SpriteGroupPool_Destroy	minor	-	0	placeholder field name unknown4 in a shared sprite type; renaming out of scope
+src/effects/bursts/linked_effect/ActorEffect_InitColliders.c	ActorEffect_InitColliders	minor	-	1	mixed access removed

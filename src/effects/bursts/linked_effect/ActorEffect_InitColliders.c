@@ -33,5 +33,5 @@ void ActorEffect_InitColliders(struct LinkedEffect *effect, s32 attackPower, s32
     Collider_SetBodyProperties(body, 0, 0, 0);
     Collider_SetCallback(body, LinkedEffect_ApplyVariant, effect);
     Collider_SetPosition(body, &effect->sprite.position, 0);
-    effect->colliders[1].responseValue = 60;
+    body->responseValue = 60;
 }
