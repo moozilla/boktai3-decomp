@@ -91,12 +91,12 @@ s32 PairCallbackPool_Update(struct FollowingSpriteManager *p)
 
 u32 FollowingSpriteEffect_DestroyManager(void)
 {
-    s32 i = 0;
-    do {
+    s32 i;
+
+    for (i = 0; i < 2; i++)
         SpritePair_ReleaseSlot(i, 1);
-        i++;
-    } while (i <= 1);
-    return gSpritePairPool = 0;
+    gSpritePairPool = 0;
+    return 0;
 }
 
 s32 SpritePairPool_Initialize(struct FollowingSpriteManager *pool)

@@ -2191,3 +2191,4 @@ src/effects/sprites/projectile_effects.c	SceneGroundEffect_IsBelowGround	minor	-
 src/effects/sprites/ballistic_trail.c	BallisticTrail_IsBelowHeightLimit	minor	-	2	if/else boolean removed
 src/effects/sprites/ability_scatter.c	SpritePool_StartEntry	minor	-	1	reassigned key input removed
 src/effects/sprites/bike_charge_and_following_effects.c	SpritePairPool_StartEntry	minor	-	1	reassigned key input removed
+src/effects/sprites/bike_charge_and_following_effects.c	FollowingSpriteEffect_DestroyManager	minor	-	1	removes the quoted constructs that match
