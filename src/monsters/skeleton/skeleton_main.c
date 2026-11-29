@@ -458,17 +458,16 @@ void SceneActorControl_InitBehaviorColliders(struct ChaseActor *actor)
     struct ContactPosition innerSize, innerOffset;
     struct ContactPosition attackSize, attackOffset;
     struct ContactPosition extraSize, extraOffset;
+    u32 flags;
     bodySize.x = 0x80;
     bodySize.y = 0x80;
     bodySize.z = 0x80;
     bodyOffset.x = 0;
     bodyOffset.y = 128;
     bodyOffset.z = 0;
-    {
-        u32 flags = 0x410B;
-        SceneActorCollision_InitExternalBody(actor, &context->bodyCollider, &bodySize, &bodyOffset,
-                                             SceneActorReaction_TryStartContact, actor, flags);
-    }
+    flags = 0x410B;
+    SceneActorCollision_InitExternalBody(actor, &context->bodyCollider, &bodySize, &bodyOffset,
+                                         SceneActorReaction_TryStartContact, actor, flags);
     innerSize.x = 0x80;
     innerSize.y = 0x80;
     innerSize.z = 0x80;
