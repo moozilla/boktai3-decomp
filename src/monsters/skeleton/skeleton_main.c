@@ -2419,17 +2419,18 @@ static inline s32 Quarter(s32 value)
     return value >= 0 ? value >> 6 : -((-value) >> 6);
 }
 
-void Skeleton_UpdateHomingBurst(struct ChaseActor *p, s32 tick)
+void Skeleton_UpdateHomingBurst(struct ChaseActor *actor, s32 tick)
 {
-    struct Skeleton *skeleton = p->base.context;
-    if (SceneActorReaction_TakePrepared(p)) {
-        struct ContactPackedVector spawn = *(struct ContactPackedVector *)&p->base.body.position;
+    struct Skeleton *skeleton = actor->base.context;
+    if (SceneActorReaction_TakePrepared(actor)) {
+        struct ContactPackedVector spawn =
+            *(struct ContactPackedVector *)&actor->base.body.position;
         struct ContactPosition delta;
         struct ContactPosition step;
-        u32 heading = (u8)(Quarter((p->base.body.direction + 0x20) & 0xFF) << 6);
+        u32 heading = (u8)(Quarter((actor->base.body.direction + 0x20) & 0xFF) << 6);
         s32 angle, diff;
         struct ContactPosition *dp = &delta;
-        struct ContactPosition *pos = &p->base.body.position;
+        struct ContactPosition *pos = &actor->base.body.position;
         Difference(dp, &skeleton->capturedTargetPosition, pos);
         angle = Math_Atan2(dp->x, dp->z);
         diff = Wrap(angle - heading);
@@ -2445,17 +2446,17 @@ void Skeleton_UpdateHomingBurst(struct ChaseActor *p, s32 tick)
             heading = (u8)angle;
         {
             u32 power, cost, reaction, parameter;
-            power = p->base.attacks.first[2];
-            cost = p->base.attacks.second[2];
-            reaction = p->base.attacks.flags[2];
-            parameter = p->base.attacks.parameter[2];
+            power = actor->base.attacks.first[2];
+            cost = actor->base.attacks.second[2];
+            reaction = actor->base.attacks.flags[2];
+            parameter = actor->base.attacks.parameter[2];
             MovingSprite_Create(&spawn, heading, power, cost, reaction, parameter, 0x2A);
         }
         Sound_PlaySong(0x3A8);
     }
-    SceneActorAnimation_SelectDirectionalEntry(&p->base, 0x14);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0x14);
     if (tick > 0x18)
-        SceneActorChase_SetControl(p, Skeleton_UpdateHeavyAttackRecovery, 0x2E);
+        SceneActorChase_SetControl(actor, Skeleton_UpdateHeavyAttackRecovery, 0x2E);
 }
 
 void Skeleton_UpdateHeavyAttackRecovery(struct ChaseActor *p)
