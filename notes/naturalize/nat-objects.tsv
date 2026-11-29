@@ -1417,3 +1417,4 @@ src/scene/collision/collider.c	Collider_Remove	minor	-	20	scripted cleanup remov
 src/scene/lifecycle/SceneLifecycle_InitSceneState.c	SceneLifecycle_InitSceneState	minor	-	20	scripted cleanup removed one-use locals (reviewer tags parked-constant); anything else the evidence names stays because its plain form did not match
 src/scene/collision/body/Terrain_LoadHP.c	Terrain_LoadHP	minor	-	20	scripted cleanup removed casts (reviewer tags cast-noise); anything else the evidence names stays because its plain form did not match
 src/objects/floor_traps.c	FloorTrapPool_IsReadyFromScript	minor	-	5	assignments moved out of the chained condition; anything else the evidence names stays
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UpdateActiveSubjects	minor	-	5	ordinary for-loop initialization

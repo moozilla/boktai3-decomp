@@ -170,8 +170,8 @@ void PileDriver_WaitTetherOrActiveSubject(struct PileDriver *panel)
 void PileDriver_UpdateActiveSubjects(struct PileDriver *panel)
 {
     s32 active = 0;
-    s32 i = 0;
-    for (; i < panel->subjectCount; i++) {
+    s32 i;
+    for (i = 0; i < panel->subjectCount; i++) {
         if (panel->subjects[i]->state == 4) {
             active++;
             if (panel->subjects[i]->changed) {
