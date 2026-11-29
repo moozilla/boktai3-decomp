@@ -1470,3 +1470,4 @@ src/bosses/vanargand/VanargandHead_OnEffectMotionComplete.c	VanargandHead_OnEffe
 src/bosses/vanargand/SpriteGroup_RemoveSlot.c	SpriteGroup_RemoveSlot	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,cast-noise) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/sub_081F25A4.c	sub_081F25A4	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,pointer-temp) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/SpriteGroup_UpdateExpiringSlot.c	SpriteGroup_UpdateExpiringSlot	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,cast-noise) did not come out singly, no hand rewrite yet
+src/bosses/ratatosk/Ratatosk_UpdateDirectionalRecovery.c	Ratatosk_UpdateDirectionalRecovery	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor) did not come out singly, no hand rewrite yet
