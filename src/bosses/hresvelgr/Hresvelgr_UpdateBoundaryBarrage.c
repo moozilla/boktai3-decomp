@@ -53,6 +53,8 @@ void Hresvelgr_UpdateBoundaryBarrage(struct HresvelgrTravelActor *actor, u32 tic
     u32 normalPaletteBank = 0x2f0;
     struct BossActionState *action = &actor->action;
     struct SceneVec *target = actor->origin;
+    u32 direction;
+    u32 mask;
     if (actor->changed) {
         actor->changed = 0;
         ActionState_Reset(action);
@@ -88,38 +90,32 @@ void Hresvelgr_UpdateBoundaryBarrage(struct HresvelgrTravelActor *actor, u32 tic
                 }
                 if (!(tick & 7)) {
                     struct ContactPosition pos;
-                    const u16 *table = gRandomTable;
-                    s32 rawX = ParticleRandom_ReadDirectSample(table);
+                    s32 rawX = ParticleRandom_ReadDirectSample(gRandomTable);
                     s32 px = actor->position.x;
                     // Not `% 512`: as the whole right-hand side, expand_divmod would
                     // compute the quotient in x itself. Here the division is a
                     // subexpression, so the quotient gets its own register, as in the ROM.
                     s32 x = (rawX >> 3) - ((rawX >> 3) / 512) * 512;
-                    s32 rawZ = ParticleRandom_ReadDirectSample(table);
-                    s32 pz = actor->position.z;
+                    s32 rawZ = ParticleRandom_ReadDirectSample(gRandomTable);
                     u32 height;
-                    SetVector(&pos, px + x - 256, 0x2000, pz + ((rawZ >> 3) % 512) - 256);
+                    SetVector(&pos, px + x - 256, 0x2000,
+                              actor->position.z + ((rawZ >> 3) % 512) - 256);
                     height = Terrain_SampleHeight(&pos) - 256;
                     if (height <= 0x6ff)
                         Hresvelgr_SpawnProjectile(&pos, 0, 1);
                 }
-                {
-                    u32 direction =
-                        (actor->facing4 >> 1) | (normalPaletteBank & (actor->facing4 >> 8));
-                    if (direction == 0 && actor->position.x > 0x1400)
-                        ActionState_AdvanceState(action);
-                    else if (direction == 1 && actor->position.z > 0x1400)
-                        ActionState_AdvanceState(action);
-                }
+                direction = (actor->facing4 >> 1) | (normalPaletteBank & (actor->facing4 >> 8));
+                if (direction == 0 && actor->position.x > 0x1400)
+                    ActionState_AdvanceState(action);
+                else if (direction == 1 && actor->position.z > 0x1400)
+                    ActionState_AdvanceState(action);
             }
             break;
         case 2:
-            actor->animation.paletteBank = normalPaletteBank;
+            actor->animation.paletteBank = 0x2f0;
             actor->animation.palette = actor->normalPalette[0];
-            {
-                u32 mask = 16;
-                actor->flags |= mask;
-            }
+            mask = 16;
+            actor->flags |= mask;
             actor->finished = 1;
             break;
     }
