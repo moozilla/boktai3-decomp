@@ -1965,3 +1965,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitResourceConfigura
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeInteraction	minor	-	2	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsPresent	minor	-	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeLifecycle	minor	-	6	
+src/objects/pile_driver/PileDriverSubject_Update.c	PileDriverSubject_Update	minor	-	1	
