@@ -12,6 +12,8 @@
 #include "engine/ram.h"
 #include "scene/motion/scene_actor_turn.h"
 #include "scene/motion/scene_actor_chase_shared.h"
+#include "engine/word_flags.h"
+#include "scene/actor/scene_actor_drawable_flags.h"
 
 void SceneActorAttachment_ReplaceResponseSlot(struct ChaseActor *, u32, u32, u32);
 void SceneActorEffects_AdvanceSteps(u8 *, s32);
@@ -49,14 +51,6 @@ static inline void MarkHitFlag(s16 bit, struct HitMotionFlags *flags)
     flags->bits = bit | flags->bits;
 }
 
-static inline u32 *StatusFlags(struct ChaseActor *actor)
-{
-    return &actor->base.statusFlags;
-}
-static inline void MaskContactFlags(u32 *dst, u32 mask)
-{
-    *dst = mask & *dst;
-}
 union HitSparkTable {
     const u16 *table;
     struct {
@@ -82,21 +76,19 @@ static inline struct SceneActorChaseTracking *ContactTracking(struct ChaseActor 
     return &actor->base.tracking;
 }
 
-void SceneActorReaction_ApplyHitResponse(void *victim, u32 mode, struct ContactPosition *position,
-                                         u32 heightOffset, u32 fullDamage, u32 unused)
+void SceneActorReaction_ApplyHitResponse(void *victim, s32 mode, struct ContactPosition *position,
+                                         u32 heightOffset, s32 fullDamage, u32 unused)
 {
     struct ChaseActor *a = victim;
     struct SceneActorChaseGroup *group = &a->group;
     struct ContactCollider *collider = &a->base.colliderA;
     s32 category;
     struct HitMotionFlags *motion;
-    u32 partFlag;
     struct SceneActorRegistryControl *control;
     category = a->base.category;
     a->base.hitLockTimer = 0;
 
-    partFlag = 0x2000;
-    if (HitResponse_Test(a->base.motionFlags & partFlag))
+    if (SceneActorChase_MotionFlags(a, 0x2000))
         SceneActorEffects_SpawnContactParts((void *)a);
     {
         struct HitMotionFlags *field = (void *)SceneActorChase_MotionFlagsOf(a);
@@ -104,7 +96,7 @@ void SceneActorReaction_ApplyHitResponse(void *victim, u32 mode, struct ContactP
         field->bits &= bits;
         motion = field;
     }
-    switch ((s32)mode) {
+    switch (mode) {
         case 0:
         case 1: {
             struct ChaseActor *state = victim;
@@ -112,24 +104,14 @@ void SceneActorReaction_ApplyHitResponse(void *victim, u32 mode, struct ContactP
                 SceneActorTerrain_EnterState(a, 3, 0, 0);
                 SceneActorTerrain_InstallControl(a, group->fadeControl, 0x15);
                 a->base.hitLockTimer = 0;
-                {
-                    u32 mask = 0x20000;
-                    *StatusFlags(a) |= mask;
-                }
+                SceneActorChase_SetStatusFlags(a, 0x20000);
             }
-            {
-                u32 mask = 4;
-                *StatusFlags(a) |= mask;
-            }
-            MaskContactFlags(&a->base.behaviorFlags, ~0x400000);
+            SceneActorChase_SetStatusFlags(a, 4);
+            SceneActorChase_ClearWordFlags(&a->base.behaviorFlags, 0x400000);
             state->base.field2C2 = 0x40;
             state->group.common.gate.flags = 0;
             state->group.common.gate.counter = 0;
-            {
-                u16 *flags = &state->base.motionFlags;
-                u32 mask = ~0x380;
-                *flags = mask & *flags;
-            }
+            SceneActorChase_ClearBits(&state->base.motionFlags, 0x380);
             {
                 struct SceneActorChaseTracking *tracking = ContactTracking(victim);
                 u32 mask = ~0x18;
@@ -138,24 +120,14 @@ void SceneActorReaction_ApplyHitResponse(void *victim, u32 mode, struct ContactP
 
             control = &state->group.common.control;
             if (SceneActorTurn_ActorFlags(victim, 0x200000)) {
-                {
-                    u32 *status = StatusFlags(victim);
-                    u32 mask = ~0x1000000;
-                    *status = mask & *status;
-                }
-                {
-                    u32 mask = ~0x200;
-                    state->base.motionFlags = mask & state->base.motionFlags;
-                }
+                SceneActorChase_AndWordFlags(&state->base.statusFlags, ~0x1000000);
+                HalfwordFlags_Clear(&state->base.motionFlags, 0x200);
 
                 control->mode = 0;
                 control->counter = 0;
                 control->timer = 0;
             }
-            {
-                u32 mask = ~0x400;
-                state->base.motionFlags = mask & state->base.motionFlags;
-            }
+            HalfwordFlags_Clear(&state->base.motionFlags, 0x400);
             state->group.turn.turnsRemaining = 0xFF;
             a->base.body.position = *position;
             a->base.body.position.y += heightOffset;
@@ -165,29 +137,14 @@ void SceneActorReaction_ApplyHitResponse(void *victim, u32 mode, struct ContactP
             else
                 ((struct SceneActorRegistryTileDrawable *)a->base.drawable)->position =
                     a->base.body.position;
-            {
-                u32 mask = 0x2000;
-                a->base.reactionFlags = mask | a->base.reactionFlags;
-            }
+            SceneActorChase_OrReactionFlags(a, 0x2000);
             break;
         }
         case 2: {
-            {
-                u32 mask = 4;
-                *StatusFlags(a) |= mask;
-            }
+            SceneActorChase_SetStatusFlags(a, 4);
             ActorShadow_Disable(a->base.shadow);
-            {
-                u32 mask = 1;
-                if (a->base.drawableKind == 0)
-                    *(u32 *)a->base.drawable |= mask;
-                else {
-                    struct SceneActorPlacementTileFlags *draw =
-                        (void *)((u8 *)a->base.drawable + 0x20);
-                    draw->flags |= mask;
-                }
-            }
-            if ((s32)fullDamage > 0) {
+            ActorStatus_SetDrawableFlags(a, 1);
+            if (fullDamage > 0) {
                 a->base.heightOffset = 0;
                 {
                     s32 damage = a->base.health;
@@ -196,14 +153,8 @@ void SceneActorReaction_ApplyHitResponse(void *victim, u32 mode, struct ContactP
                 }
                 a->base.health = 0;
                 MarkHitFlag(8, motion);
-                {
-                    u32 mask = 0x400;
-                    a->base.behaviorFlags = mask | a->base.behaviorFlags;
-                }
-                {
-                    u32 mask = 0xA0000;
-                    *StatusFlags(a) |= mask;
-                }
+                SceneActorChase_SetBehaviorFlags(a, 0x400);
+                SceneActorChase_SetStatusFlags(a, 0xA0000);
                 SceneActorAttachment_ReplaceResponseSlot(victim, 0, 0x7F, 0);
                 SceneActorAttachment_ReplaceResponseSlot(victim, 1, 0x7F, 0);
                 SceneActorAttachment_ReplaceResponseSlot(victim, 3, 0x7F, 0);
