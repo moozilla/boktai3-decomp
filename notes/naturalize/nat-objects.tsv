@@ -1063,3 +1063,4 @@ src/objects/solar_stand/ResourceStation_Destroy.c	ResourceStation_Destroy	contri
 src/objects/solar_stand/ResourceStation_InitializeSprite.c	ResourceStation_InitializeSprite	contrived	-	20	typed sprite fields
 src/objects/solar_stand/ResourceStation_SetTriggerPosition.c	ResourceStation_SetTriggerPosition	contrived	-	10	typed positions
 src/objects/solar_stand/ResourceStation_InitializeCollider.c	ResourceStation_InitializeCollider	contrived	-	20	PackedContactVector for the extents, typed station
+src/objects/solar_stand/ResourceStation_Initialize.c	ResourceStation_Initialize	contrived	-	20	typed station, four plain zero stores
