@@ -2045,3 +2045,4 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation2	minor	-	0
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation3	minor	-	0	call the bob update directly
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation4	minor	-	0	call the bob update directly
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation5	minor	-	0	call the bob update directly
+src/bosses/count/actor_graphics_and_basic_states.c	sub_08022B18	minor	-	0	drop the unneeded casts
