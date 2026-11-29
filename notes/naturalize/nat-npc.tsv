@@ -1956,3 +1956,4 @@ src/bosses/vanargand/VanargandCombat_UpdatePlayerApproach.c	VanargandCombat_Upda
 src/bosses/ratatosk/AnimationActor_UpdateProjectileSequence.c	AnimationActor_UpdateProjectileSequence	contrived	-	6	other fudges the reviewer named stay
 src/npc/story_character/StoryCharacter_StartKind9Animation6Then5.c	StoryCharacter_StartKind9Animation6Then5	contrived	-	6	other fudges the reviewer named stay
 src/bosses/vanargand/VanargandPair_AdvanceConditionalPairState.c	VanargandPair_AdvanceConditionalPairState	contrived	-	2	other fudges the reviewer named stay
+src/bosses/count/sub_08028F78.c	sub_08028F78	contrived	-	3	other fudges the reviewer named stay
