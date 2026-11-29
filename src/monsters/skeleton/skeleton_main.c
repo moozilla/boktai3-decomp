@@ -199,14 +199,14 @@ void Skeleton_BeginStationaryPursuit(struct ChaseActor *actor)
 
 /* actor must be nonnull: its control context is loaded before the availability gate. */
 
-void Skeleton_HandleVisibilityRequest(struct ChaseActor *input, const u16 *inputRequest)
+void Skeleton_HandleVisibilityRequest(struct ChaseActor *actor, const u16 *inputRequest)
 {
-    struct Skeleton *state = input->base.context;
-    if (SceneActor_ActionsBlocked(input))
+    struct Skeleton *state = actor->base.context;
+    if (SceneActor_ActionsBlocked(actor))
         return;
     {
         u32 mask = 0x4000;
-        if (!(input->base.motionFlags & mask))
+        if (!(actor->base.motionFlags & mask))
             return;
     }
     if (inputRequest[1] == 0) {
@@ -216,7 +216,7 @@ void Skeleton_HandleVisibilityRequest(struct ChaseActor *input, const u16 *input
         active = state->actionFlags & mask;
         savedFlags = &state->actionFlags;
         if (!(SceneActorControl_TestFlags(active, ~0))) {
-            if (SceneActorVisibility_IsHidden(input)) {
+            if (SceneActorVisibility_IsHidden(actor)) {
                 state->visibilityFrame = 0;
                 {
                     u32 mask = ~0x18000;
@@ -232,7 +232,7 @@ void Skeleton_HandleVisibilityRequest(struct ChaseActor *input, const u16 *input
         active = state->actionFlags & mask;
         savedFlags = &state->actionFlags;
         if (!(SceneActorControl_TestFlags(active, ~0))) {
-            u32 hidden = SceneActorVisibility_IsHidden(input);
+            u32 hidden = SceneActorVisibility_IsHidden(actor);
             if (!hidden) {
                 state->visibilityFrame = hidden;
                 {
