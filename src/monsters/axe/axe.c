@@ -1287,17 +1287,17 @@ struct AxeMoveNode {
 
 u8 Axe_StepCurveMotion(struct ChaseActor *actor)
 {
-    struct Axe *ctx = actor->base.context;
+    struct Axe *context = actor->base.context;
     struct ContactPosition start, end;
-    start = ctx->curveStart;
+    start = context->curveStart;
     start.y = 0;
-    end = ctx->curveEnd;
+    end = context->curveEnd;
     end.y = 0;
     MovementCurve_InterpolatePosition(&((struct AxeMoveNode *)actor->group.route)->position, &start,
-                                      &end, 1, ctx->curveTime, 0, ctx->curve);
-    if (ctx->curveTime > 1023)
+                                      &end, 1, context->curveTime, 0, context->curve);
+    if (context->curveTime > 1023)
         return 1;
-    ctx->curveTime += 128;
+    context->curveTime += 128;
     return 0;
 }
 
