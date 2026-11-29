@@ -2709,17 +2709,20 @@ u8 SceneActor_TryTrackNearbyPlayer(struct ChaseActor *actor, struct ContactPosit
 {
     struct SceneActorChaseGroup *group = &actor->group;
     struct ContactPosition delta;
-    if (playerId != gTrackedPlayerId[0])
-        goto fail;
+    if (playerId != gTrackedPlayerId[0]) {
+        return 0;
+    }
     {
         struct Player *player = gPlayers[0];
         u32 mask = 8;
-        if (!(player->statusFlags & mask))
-            goto fail;
+        if (!(player->statusFlags & mask)) {
+            return 0;
+        }
     }
     Vanargand_Difference(&delta, input, &actor->base.body.position);
-    if ((delta.x * delta.x + delta.z * delta.z) >= group->common.control.radiusSquared)
-        goto fail;
+    if ((delta.x * delta.x + delta.z * delta.z) >= group->common.control.radiusSquared) {
+        return 0;
+    }
     if (!(u8)SceneActorPath_FaceAndCheckStraightPath(actor))
         goto fail;
     SceneActorChase_ClearActorFlags(actor, 0x80);
