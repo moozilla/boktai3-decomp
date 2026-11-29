@@ -22,20 +22,18 @@ void SceneActorRegistry_DefeatActorsFromScript(void)
     if (actor) {
         u32 zero = 0;
         u32 one = 1;
-        const void *defaultControl = (const void *)SceneActorControl_OnIdle;
+        const void *defaultControl = SceneActorControl_OnIdle;
         do {
             u32 *flags;
             u32 primary;
-            {
-                u32 mask = 2;
-                u32 *field;
-                u32 value;
-                field = &actor->base.behaviorFlags;
-                value = *field;
-                value &= mask;
-                flags = field;
-                primary = value;
-            }
+            u32 mask = 2;
+            u32 *field;
+            u32 value;
+            field = &actor->base.behaviorFlags;
+            value = *field;
+            value &= mask;
+            flags = field;
+            primary = value;
             if (primary && actor->base.health > 0) {
                 if (!category || category == actor->base.category) {
                     actor->base.health = zero;
