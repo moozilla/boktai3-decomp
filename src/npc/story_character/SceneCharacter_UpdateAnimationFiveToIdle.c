@@ -3,7 +3,7 @@ s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void SceneCharacter_UpdateAnimationFiveToIdle(u32 a, struct SceneActor *p)
 {
     u32 r;
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
@@ -46,7 +46,7 @@ void SceneCharacter_UpdateAnimationFiveToIdle(u32 a, struct SceneActor *p)
         Actor_PlayAnimationEntry(p, r, 2, 0, 4);
         p->animationPhase = 0;
     }
-    if (DisplayAnimation_TestFinished(&p->drawable.common) != 0) {
+    if (DisplayAnimation_TestFinished(&p->drawable.common)) {
         switch (p->animationPhase) {
             case 0:
                 Actor_PlayAnimationEntry(p, 0, 1, 0, 4);
