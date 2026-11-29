@@ -36,11 +36,7 @@ void SceneActorControl_ConvergeSavedMotion(struct ChaseActor *actor)
     s16 *priorX;
     s16 *priorZ;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        {
-            u16 mask = 0x20;
-            u16 *flags = &actor->base.motionFlags;
-            *flags = mask | *flags;
-        }
+        SceneActorChase_SetMotionFlags(actor, 0x20);
         SceneActorAnimation_SelectDirectionalEntry((struct RoomActor *)actor, 3);
         {
             struct ContactCollider *collider = &actor->base.colliderB;
