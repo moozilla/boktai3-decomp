@@ -516,7 +516,6 @@ void Armor_FinalizeDefeat(struct ArmorDefeatActor *p)
     u32 mask = 0x400;
     if (!((gEngineFlags | gScenePauseFlags) & mask) && !Armor_TestDefeatBlocked()) {
         s32 v;
-        u32 script;
         Player_AddExperience(p->rewardId);
         H(gGameState, 0x87c) = H(gGameState, 0x87c) < 9999 ? H(gGameState, 0x87c) + 1 : 9999;
         H(gGameState, 0x538) = H(gGameState, 0x538) < 9999 ? H(gGameState, 0x538) + 1 : 9999;
@@ -528,8 +527,7 @@ void Armor_FinalizeDefeat(struct ArmorDefeatActor *p)
             v = 0;
         H(gGameState, 0x58c) = v;
         Bestiary_UnlockEntry(gUnk_0824F004[p->variant]);
-        script = p->defeatScript;
-        if (script) {
+        if (p->defeatScript) {
             args.count = 8;
             args.values = values;
             values[0] = p->x;
@@ -540,7 +538,7 @@ void Armor_FinalizeDefeat(struct ArmorDefeatActor *p)
             values[5] = 0;
             values[6] = p->scriptParam;
             values[7] = p->scriptValue;
-            Script_Call(script, &args);
+            Script_Call(p->defeatScript, &args);
         }
     }
     Task_Kill(p);
