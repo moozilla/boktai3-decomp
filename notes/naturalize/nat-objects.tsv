@@ -1247,3 +1247,4 @@ src/scene/actor/steering_actor/SceneSteeringActor_BobInPlace.c	SceneSteeringActo
 src/scene/actor/steering_actor/SceneSteeringActor_EmitRandomParticle.c	SceneSteeringActor_EmitRandomParticle	contrived	-	60	velocity blocks flattened, position alias removed. Stays: the saved sample origin, the parked 255 mask (flat, it trips the literal-local lint; as a literal it moves 27 insns), the byte sample pointer and the velocity pointer
 src/scene/areas/AreaEffect_IsPositionCovered.c	AreaEffect_IsPositionCovered	contrived	-	9	goto maze replaced by an early return and a plain loop
 src/scene/areas/AreaEffect_HasEnabledTerrainValue.c	AreaEffect_HasEnabledTerrainValue	contrived	-	3	goto maze replaced by an early return and a plain loop
+src/scene/areas/AreaEffect_FindContainingEntry.c	AreaEffect_FindContainingEntry	contrived	-	1	goto maze replaced by an early return and a plain loop
