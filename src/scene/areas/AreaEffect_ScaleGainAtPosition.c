@@ -7,15 +7,9 @@ s32 AreaEffect_ScaleResourceGain(s32);
 s32 AreaEffect_ScaleGainAtPosition(struct SceneVec *position, s32 amount)
 {
     if (gGameState->unk876 == 0)
-        goto no;
-    if (WordFlags_Has(2, &gGameState->flags868))
-        goto yes;
-    if (AreaEffect_FindContainingEntry(position) >= 0)
-        goto yes;
-    if (gAreaEffectManager->override != 0)
-        goto yes;
-no:
-    return 0;
-yes:
+        return 0;
+    if (!WordFlags_Has(2, &gGameState->flags868) && AreaEffect_FindContainingEntry(position) < 0 &&
+        gAreaEffectManager->override == 0)
+        return 0;
     return AreaEffect_ScaleResourceGain(amount);
 }
