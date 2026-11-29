@@ -548,7 +548,7 @@ static inline u8 Vorn_TestNear(struct Vorn *p, u32 mask, u16 **out)
 void Vorn_UpdatePursuitDistance(struct ChaseActor *actor)
 {
     struct Vorn *context = actor->base.context;
-    u8 *group = (u8 *)&context->chase.group;
+    struct SceneActorChaseGroup *group = &context->chase.group;
     struct ContactPosition center;
     u16 *flags;
     if (SceneActorReaction_TakePrepared(actor))
@@ -605,9 +605,8 @@ void Vorn_UpdatePursuitDistance(struct ChaseActor *actor)
                     Chase_CellIndex(actor->base.tracking.target->position.x >> 8,
                                     actor->base.tracking.target->position.z >> 8),
                     &center);
-                if (!Chase_TryRoute(actor, *(void **)(group + 0x1FC), &actor->base.body.position,
-                                    &center)) {
-                    Callback_InvokeActor(actor, *(void **)(group + 0x224));
+                if (!Chase_TryRoute(actor, group->route, &actor->base.body.position, &center)) {
+                    Callback_InvokeActor(actor, group->fallback);
                     return;
                 }
                 SceneActorAnimation_SelectDirectionalEntry((void *)actor, 1);
@@ -631,9 +630,8 @@ void Vorn_UpdatePursuitDistance(struct ChaseActor *actor)
                     Chase_CellIndex(actor->base.tracking.target->position.x >> 8,
                                     actor->base.tracking.target->position.z >> 8),
                     &center);
-                if (!Chase_TryRoute(actor, *(void **)(group + 0x1FC), &actor->base.body.position,
-                                    &center)) {
-                    Callback_InvokeActor(actor, *(void **)(group + 0x224));
+                if (!Chase_TryRoute(actor, group->route, &actor->base.body.position, &center)) {
+                    Callback_InvokeActor(actor, group->fallback);
                     return;
                 }
                 SceneActorAnimation_SelectDirectionalEntry((void *)actor, 1);
