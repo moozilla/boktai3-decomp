@@ -291,13 +291,15 @@ void PuzzleBlock_DropObjectsAbove(struct SceneObject *object)
         {
             u8 *height = &p->cellRef.cell.height;
             u8 *reference = &object->cellRef.cell.height;
+            UpdateFn callback;
             if (p->cellRef.index != object->cellRef.index)
                 continue;
             if (p->kind != 0)
                 continue;
             if ((u32)(*height & 15) <= (u32)(*reference & 15))
                 continue;
-            p->update = fallCallback();
+            callback = PuzzleBlock_UpdateFallingObject;
+            p->update = callback;
             p->timer = 0;
             p->entered = 1;
             p->kind = 2;
