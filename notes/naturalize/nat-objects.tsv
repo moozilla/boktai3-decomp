@@ -4095,3 +4095,4 @@ src/scene/actor/control/SceneActorControl_TryActivateNearby.c	SceneActorControl_
 src/scene/actor/control/SceneActorControl_Update.c	SceneActorControl_Update	minor	-	1	pass2: skipped: indexing the slot array is an allocation-only (shape 0) mismatch
 src/scene/actor/steering_actor/SceneSteeringActor_Appear.c	SceneSteeringActor_Appear	minor	-	1	pass2: SceneSteeringState enum added and used at every state site in the directory
 src/scene/actor/steering_actor/SceneSteeringActor_CreateTravelActor.c	SceneSteeringActor_CreateTravelActor	minor	-	2	pass2: a-d parameters named (alias removal tried)
+src/scene/actor/steering_actor/SceneSteeringActor_CreateBobbingActor.c	SceneSteeringActor_CreateBobbingActor	minor	-	2	pass2: a-d parameters named (alias removal tried)
