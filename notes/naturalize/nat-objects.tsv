@@ -3287,3 +3287,32 @@ src/monsters/golem/golem_main.c	Golem_BeginChargeBuildup	minor	-	1	pass2: direct
 src/monsters/golem/golem_main.c	Golem_UpdateRouteMotion	minor	-	1	pass2: direct operator tried with scope; operand order/allocation differs from the flag helper form
 src/monsters/golem/golem_main.c	Golem_UpdateReactionRecovery	minor	-	1	pass2: boolean-compare of duration reproduces a two-register compare; plain constants change the branch
 src/monsters/golem/golem_2.c	Golem_ResumeDelayedRoute	minor	-	1	pass2: duplicate snap helper replaced
+src/monsters/golem/golem_2.c	Golem_TickFacingQuadrant	minor	-	1	pass2: plain spelling tried with scope (several variants); instruction order, allocation or branch layout differs
+src/monsters/golem/golem_main_2.c	Golem_ResumeRouteAfterControl	minor	-	1	pass2: plain spelling tried with scope (several variants); instruction order, allocation or branch layout differs
+src/monsters/golem/golem_main_2.c	Golem_OnUpdate	minor	-	1	pass2: plain spelling tried with scope (several variants); instruction order, allocation or branch layout differs
+src/monsters/mummy/mummy.c	SceneActor_UpdateAnimationCheckpoint	minor	-	1	pass2: plain spelling tried with scope (several variants); instruction order, allocation or branch layout differs
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateRevival	minor	-	1	pass2: plain spelling tried with scope (several variants); instruction order, allocation or branch layout differs
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateDeath	minor	-	1	pass2: plain spelling tried with scope (several variants); instruction order, allocation or branch layout differs
+src/monsters/mummy/mummy_entry.c	Mummy_EnterIdleControl	minor	-	1	pass2: plain spelling tried with scope (several variants); instruction order, allocation or branch layout differs
+src/monsters/mummy/mummy_entry.c	SceneActorPath_FaceAndCheckStraightPath	minor	-	1	pass2: plain spelling tried with scope (several variants); instruction order, allocation or branch layout differs
+src/monsters/mummy/mummy_entry.c	SceneActor_FindDirectionalCell	minor	-	1	pass2: plain spelling tried with scope (several variants); instruction order, allocation or branch layout differs
+src/monsters/golem/golem_main.c	Golem_ResumeBehaviorAfterDisplacement	minor	-	1	pass2: construct is a shared macro, inlined pursuit helper, sanctioned DEBUG_PRINT or double check present in the ROM
+src/monsters/golem/golem_2.c	Golem_UpdateDefeat	minor	-	1	pass2: construct is a shared macro, inlined pursuit helper, sanctioned DEBUG_PRINT or double check present in the ROM
+src/monsters/golem/golem_main_2.c	Golem_ArriveAndRestore	minor	-	1	pass2: construct is a shared macro, inlined pursuit helper, sanctioned DEBUG_PRINT or double check present in the ROM
+src/monsters/mummy/mummy_entry.c	Mummy_WaitReplaceResponse	minor	-	1	pass2: construct is a shared macro, inlined pursuit helper, sanctioned DEBUG_PRINT or double check present in the ROM
+src/monsters/mummy/mummy_entry.c	Mummy_TryDirectPursuit	minor	-	1	pass2: construct is a shared macro, inlined pursuit helper, sanctioned DEBUG_PRINT or double check present in the ROM
+src/monsters/mummy/mummy_entry.c	Mummy_IsPlayerFlag8Set	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateMovementTimers	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateMovementCooldown	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/mummy/mummy_entry.c	Mummy_OnClearActivityFlag	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateTemporaryFlagTimer	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/mummy/mummy_entry.c	Mummy_ClearInactiveActionFlags	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/mummy/mummy_entry.c	Mummy_OnUpdate	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/dog.c	Dog_RequestHeadingTurn	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/dog.c	Dog_OnClearActivityFlag	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/dog.c	SceneActorCollision_InitGateColliders	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/dog.c	SceneActorControl_CallContextScript	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/dog.c	Dog_OnSensorContact	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/dog.c	Dog_OnBodyCollision	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
+src/monsters/mummy/mummy_entry.c	SceneEffect_EmitPositionPattern	minor	-	1	pass2: position re-copy is in the ROM; remaining evidence is data symbol naming in the shared symbol table
+src/monsters/dog.c	SceneActorAnimation_RefreshTimedAttackCollider	minor	-	3	pass2: range written as two comparisons; parked variant removed

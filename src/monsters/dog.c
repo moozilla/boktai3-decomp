@@ -1583,14 +1583,12 @@ void SceneActorAnimation_RefreshTimedAttackCollider(struct ChaseActor *actor, u3
         u32 variant, palette;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 17);
         palette = actor->base.paletteOffset;
-        variant = 0;
-        if (palette == 1)
-            variant = 1;
+        variant = palette == 1;
         FeatherEffectPool_CreateDirectional(&actor->base.body.position, actor->base.body.direction,
                                             0, variant);
         Sound_PlaySong(0x3A5);
     }
-    if (frame - 13 <= 10)
+    if (frame >= 13 && frame <= 23)
         Collider_Refresh(&context->collider);
     if (actor->base.restart)
         actor->base.stepDone = 1;
