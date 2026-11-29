@@ -1457,3 +1457,4 @@ src/objects/sun_orb/SunOrb_InitManager.c	SunOrb_InitManager	minor	-	3	manager st
 src/objects/sun_orb/SunOrb_SetEffectTimings.c	SunOrb_SetEffectTimings	minor	-	1	writes the collision extent fields; raw offsets gone
 src/objects/sun_orb/SunOrb_CreatePlayerTargeted.c	SunOrb_CreatePlayerTargeted	minor	-	1	OrbitEffectParams replaces placeholder S; kind constant stays unnamed
 src/objects/sun_orb/SunOrb_CreateSceneTargeted.c	SunOrb_CreateSceneTargeted	minor	-	1	OrbitEffectParams replaces placeholder S; kind constant stays unnamed
+src/objects/sun_orb/sub_081FE9B0.c	sub_081FE9B0	minor	-	2	reads slots[index].params.kind through the manager struct
