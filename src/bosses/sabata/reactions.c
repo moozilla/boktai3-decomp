@@ -38,6 +38,7 @@ static inline s32 ScaleMovement(s32 value)
 void Sabata_UpdateHitRecoil(struct SabataActorState *eventActor)
 {
     struct SabataActorState *actor = eventActor;
+    u32 one;
     if (eventActor->changed) {
         eventActor->changed = 0;
         SceneActors_StartDirectionalAnimation(eventActor, &eventActor->graphics,
@@ -53,10 +54,8 @@ void Sabata_UpdateHitRecoil(struct SabataActorState *eventActor)
                 eventActor->body.motion.z =
                     ScaleMovement(gUnk_086149C4[angle] * actor->hitParameter);
                 actor->hitParameter = (actor->hitParameter * 3) >> 3;
-                {
-                    u32 one = 1;
-                    eventActor->flags |= one;
-                }
+                one = 1;
+                eventActor->flags |= one;
             } else {
                 eventActor->hitParameter = 0;
                 SceneActors_StartDirectionalAnimation(eventActor, &eventActor->graphics,
