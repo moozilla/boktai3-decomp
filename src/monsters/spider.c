@@ -1437,41 +1437,41 @@ static inline u32 SaveFlags(struct ChaseActor *a, u16 **out, u32 m)
 
 // confidence=low: starts close player contact when within the actor's stored distance limit
 
-u8 SceneActorPlacement_BeginNearbyPlayerContact(struct ChaseActor *a)
+u8 SceneActorPlacement_BeginNearbyPlayerContact(struct ChaseActor *actor)
 {
-    u8 *c = (void *)SceneActorControl_GetState(a);
-    struct SceneActorChaseGroup *group = &a->group;
-    u8 *transform = (u8 *)&a->base.body;
+    u8 *c = (void *)SceneActorControl_GetState(actor);
+    struct SceneActorChaseGroup *group = &actor->group;
+    u8 *transform = (u8 *)&actor->base.body;
     u8 *player;
     u16 *flags;
     struct ContactPosition delta;
     s32 angle;
     if (HasFlag_BeginNearbyPlayerContact(c, 4))
         return 0;
-    if (SceneActorPlacement_BeginContactRoute(a))
+    if (SceneActorPlacement_BeginContactRoute(actor))
         return 1;
     player = ((u8 **)gPlayers)[0];
     if (SceneActorChase_Bits32((void *)(player + 0x20), 0x20000))
         return 0;
-    if (SaveFlags(a, &flags, 128))
+    if (SaveFlags(actor, &flags, 128))
         return 0;
-    if (a->base.tracking.distance > a->base.tracking.limit)
+    if (actor->base.tracking.distance > actor->base.tracking.limit)
         return 0;
-    Chase_Delta(&delta, &a->base.body.position, (void *)(player + 0x30));
-    angle = Facing(a, &delta);
+    Chase_Delta(&delta, &actor->base.body.position, (void *)(player + 0x30));
+    angle = Facing(actor, &delta);
     if (angle < 0)
         angle = -angle;
     if (angle > 32)
         return 0;
     if (!Terrain_IsSegmentBelowHeightLimit(transform + 12, ((u8 **)gPlayers)[0] + 0x30, 5, 256))
         return 0;
-    a->base.tracking.target = (u32)(((u8 **)gPlayers)[0] + 0x24);
-    Chase_SetBehavior(a, 12);
-    Chase_SetCtl(a, group->common.gate.control, 26);
-    Spider_SelectRouteEntryAwayFromTarget(a);
-    SceneActorMovement_ResolveRoutePosition(a);
+    actor->base.tracking.target = (u32)(((u8 **)gPlayers)[0] + 0x24);
+    Chase_SetBehavior(actor, 12);
+    Chase_SetCtl(actor, group->common.gate.control, 26);
+    Spider_SelectRouteEntryAwayFromTarget(actor);
+    SceneActorMovement_ResolveRoutePosition(actor);
     {
-        u16 *p = &a->group.common.gate.flags;
+        u16 *p = &actor->group.common.gate.flags;
         u32 m = 4;
         m |= *p;
         *p = m;
@@ -1482,8 +1482,8 @@ u8 SceneActorPlacement_BeginNearbyPlayerContact(struct ChaseActor *a)
         *flags = m;
     }
     {
-        u32 v = F(a, 0x416, u16);
-        F(a, 0x418, u16) = v;
+        u32 v = F(actor, 0x416, u16);
+        F(actor, 0x418, u16) = v;
     }
     return 1;
 }
