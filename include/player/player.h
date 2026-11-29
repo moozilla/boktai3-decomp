@@ -27,11 +27,12 @@ struct PlayerActionRequest {
 };
 
 /* The block at Player::actionFlagState (0x32C), rebuilt from the equipped items by
- * PlayerAction_RefreshFlagState (tentative). It spans fields the owner also lists separately. */
+ * PlayerAction_RefreshFlagState (tentative). */
 struct EquipmentFlagState {
-    u8 unknown0[6];
-    u16 bonus[3];
-    u32 special;
+    u8 flags[4];             /* 0x32C: refreshed after action modifiers */
+    u16 movementLoadPercent; /* 0x330: reduces base movement speed (tentative) */
+    u16 bonus[3];            /* 0x332: copied to menu panel +0x48B0 (tentative) */
+    u32 collisionFlags;      /* 0x338: combined with the current collision category. */
 };
 
 struct PlayerIndexedAction {
@@ -238,10 +239,7 @@ struct Player {
         [0x10]; /* 0x2E8: a struct SceneActorContactNode (scene_actor_contacts.h; not included here, it pulls in engine.h) */
     struct SceneEventReceiver cueReceiver; /* 0x2F8 */
     u8 unk320[0xC];
-    u8 actionFlagState[4];     /* 0x32C: refreshed after action modifiers */
-    u16 movementLoadPercent;   /* 0x330: reduces base movement speed (tentative) */
-    u16 menuSnapshotValues[3]; /* 0x332: copied to menu panel +0x48B0 (tentative) */
-    u32 bodyCollisionFlags;    /* 0x338: combined with the current collision category. */
+    struct EquipmentFlagState equipmentState; /* 0x32C */
     u8 thresholdMode;          /* 0x33C: values 6 through 11 qualify for the scene threshold */
     u8 actionEnabled;          /* 0x33D: zero bypasses action mode filtering */
     u8 actionSelectionStamp,

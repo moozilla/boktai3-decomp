@@ -382,7 +382,7 @@ s32 Player_GetMaxLife(struct Player *player)
     if (gEngineFlags & 0x1000)
         return gGameState->lifeMax;
     {
-        struct EquipmentFlagState *equipment = (struct EquipmentFlagState *)player->actionFlagState;
+        struct EquipmentFlagState *equipment = &player->equipmentState;
         lifeStat = (s16)equipment->bonus[0] + player->derivedStats[0];
     }
     if (lifeStat > 0x78)
@@ -392,7 +392,7 @@ s32 Player_GetMaxLife(struct Player *player)
 
 s32 Player_GetMaxEnergy(struct Player *player)
 {
-    struct EquipmentFlagState *equipment = (struct EquipmentFlagState *)player->actionFlagState;
+    struct EquipmentFlagState *equipment = &player->equipmentState;
     s32 energyStat;
     if (gEngineFlags & 0x1000)
         return 0xc;
@@ -470,18 +470,18 @@ void Player_RefreshBodyCollision(struct Player *player)
         if (level > 99)
             level = 99;
         defense = PLAYER_BODY_DEFENSE;
-        flags = player->bodyCollisionFlags | 2;
+        flags = player->equipmentState.collisionFlags | 2;
         category = 1;
     } else if (player->actionMode == 0) {
         defense = PLAYER_BODY_DEFENSE;
-        flags = player->bodyCollisionFlags | 1;
+        flags = player->equipmentState.collisionFlags | 1;
         category = 2;
     } else {
         defense = PLAYER_BODY_DEFENSE;
-        flags = player->bodyCollisionFlags | 2;
+        flags = player->equipmentState.collisionFlags | 2;
         category = 1;
     }
-    if ((player && IsSpecialScene(player)) || player->bodyCollisionFlags == 0x40)
+    if ((player && IsSpecialScene(player)) || player->equipmentState.collisionFlags == 0x40)
         flags = 0x40;
     if (defense > 99)
         defense = 99;

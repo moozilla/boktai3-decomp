@@ -3830,3 +3830,4 @@ src/effects/bursts/radial_burst/RadialBurstEffect_BlendSpritePalette.c	RadialBur
 src/effects/sprites/glyph_trail.c	ActorGlyphTrail_UpdateAnchor	minor	-	1	pass2: skipped: removing the forwarding helper changes allocation
 src/effects/directional_effect/DirectionalEffect_Init.c	DirectionalEffect_Init	minor	-	1	pass2: skipped: position view casts or channel mask required to match
 src/player/appearance/player_visuals.c	Player_InitEventProcedureFromScript	minor	-	1	pass2: known-zero variable removed
+src/player/core/player_core.c	Player_GetMaxLife	minor	-	2	pass2: Player 0x32C-0x33C is struct EquipmentFlagState; all casts to it are gone

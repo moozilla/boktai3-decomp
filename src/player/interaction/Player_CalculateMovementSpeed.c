@@ -18,7 +18,7 @@ s32 Player_CalculateMovementSpeed(struct Player *p)
     else {
         speed = p->derivedStats[2];
         speed += 100;
-        speed -= p->movementLoadPercent;
+        speed -= p->equipmentState.movementLoadPercent;
         speed -= gTetherActor->kindLimit;
         speed = Div(speed * 12, 100);
         if (speed > 16)

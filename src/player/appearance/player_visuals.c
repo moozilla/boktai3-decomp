@@ -1580,7 +1580,7 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
 {
     s32 i;
     struct SceneValueConsumableDefinition *override;
-    state->special = 0;
+    state->collisionFlags = 0;
     for (i = 0; i < 3; i++)
         state->bonus[i] = 0;
     if (p) {
@@ -1833,14 +1833,14 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
                     state->bonus[2] += item->effects[0].amount;
                     break;
                 case 72:
-                    state->special = 1;
+                    state->collisionFlags = 1;
                     SetEquipmentFlag(p, 19);
                     break;
                 case 73:
-                    state->special = 2;
+                    state->collisionFlags = 2;
                     break;
                 case 74:
-                    state->special = 64;
+                    state->collisionFlags = 64;
                     break;
                 case 75:
                     SetEquipmentFlag(p, 17);
@@ -1916,7 +1916,7 @@ void Player_RefreshStatsAndVitals(struct Player *);
 
 void Player_RefreshEquipmentWithOptions(struct Player *p, s32 unused, s32 flag)
 {
-    PlayerAction_RefreshFlagState(p, (void *)p->actionFlagState, flag);
+    PlayerAction_RefreshFlagState(p, &p->equipmentState, flag);
     Player_RefreshStatsAndVitals(p);
     p->movementStatTimer = 0;
 }
