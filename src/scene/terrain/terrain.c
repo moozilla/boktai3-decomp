@@ -482,6 +482,8 @@ void Terrain_SampleSurface(struct SurfaceTrack *track, struct Pos16 *out, struct
     if (gTerrainMap->cells) {
         u32 cell = (u16)cellIndexAt(in);
         u8 *props = cellProps(cell);
+        u32 sampleCell, type, height;
+        u8 *sample;
         if (track->cell != cell) {
             track->previousCell = track->cell;
             track->previousShape = track->shape;
@@ -493,21 +495,19 @@ void Terrain_SampleSurface(struct SurfaceTrack *track, struct Pos16 *out, struct
             track->flags = ((struct TerrainCell *)props)->flags;
         }
         *out = *in;
-        {
-            u32 sampleCell = cellIndexAt(in);
-            u8 *sample = cellProps(sampleCell);
-            u32 type = *sample >> 4;
-            u32 height = (*sample & 0xf) << 8;
-            switch (type) {
-                case 1:
-                    height -= (u8)in->z;
-                    break;
-                case 2:
-                    height -= (u8)in->x;
-                    break;
-            }
-            out->y = height;
+        sampleCell = cellIndexAt(in);
+        sample = cellProps(sampleCell);
+        type = *sample >> 4;
+        height = (*sample & 0xf) << 8;
+        switch (type) {
+            case 1:
+                height -= (u8)in->z;
+                break;
+            case 2:
+                height -= (u8)in->x;
+                break;
         }
+        out->y = height;
     }
 }
 

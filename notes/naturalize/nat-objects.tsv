@@ -4217,3 +4217,22 @@ src/scene/actor/behavior/SceneActor_UpdateActiveCallbacks.c	SceneActor_UpdateAct
 src/scene/actor/behavior/SceneActor_UpdateBehaviorCallbacks.c	SceneActor_UpdateBehaviorCallbacks	minor	-	1	pass2: skipped: same as the sibling: direct invocation and compare differ
 src/scene/actor/behavior/SceneActorControl_EnterTimedState.c	SceneActorControl_EnterTimedState	minor	-	2	pass2: entry flag cleared in place; wrapper helper removed
 src/scene/actor/behavior/SceneActorRoute_UpdateTimedPhase.c	SceneActorRoute_UpdateTimedPhase	minor	-	1	pass2: function alias macro removed
+src/scene/actor/behavior/SceneActorControl_AdvancePhaseIfFlagged.c	SceneActorControl_AdvancePhaseIfFlagged	minor	-	1	pass2: skipped: direct motion flag mask test differs (shape 2); accessor puts the mask first
+src/scene/actor/behavior/SceneActorControl_UpdateCallbackTrigger.c	SceneActorControl_UpdateCallbackTrigger	minor	-	1	pass2: skipped: plain OR for the reaction flag (shape 8) and the position member for the raw offset (shape 2) both differ
+src/scene/actor/behavior/SceneActorRoute_UpdateReturnEntry.c	SceneActorRoute_UpdateReturnEntry	minor	-	1	pass2: skipped: direct mask test changes the branch layout (11 hunks)
+src/scene/actor/behavior/SceneActorBehavior_InstallCallbackTables.c	SceneActorBehavior_InstallCallbackTables	minor	-	1	pass2: skipped: callback table fields and data symbols are placeholders used across many units; no evidence for better names
+src/scene/actor/reaction/SceneActorBehavior_DispatchFlaggedCategory.c	SceneActorBehavior_DispatchFlaggedCategory	minor	-	1	pass2: skipped: direct behavior flag test differs (shape 6)
+src/scene/actor/reaction/SceneActorPlacement_BeginDestinationJump.c	SceneActorPlacement_BeginDestinationJump	minor	-	1	pass2: skipped: direct motion flag test differs (shape 4)
+src/scene/actor/reaction/SceneActor_ClearReactionFlags.c	SceneActor_ClearReactionFlags	minor	-	1	pass2: skipped: &= forms of the mask all differ (shape 4); the helper result order sets the load
+src/scene/actor/behavior/SceneActorRoute_UpdateTriggeredWaitPhase.c	SceneActorRoute_UpdateTriggeredWaitPhase	minor	-	1	pass2: skipped: direct status flag access differs; retyping homeRoute would need a second view used by many units
+src/scene/actor/placement/SceneActorPlacement_ResetStateThree.c	SceneActorPlacement_ResetStateThree	minor	-	1	pass2: skipped: plain OR and AND spellings differ (shape 2 to 8); the helpers set the constant load order
+src/scene/actor/placement/sub_08136A9C.c	sub_08136A9C	minor	-	1	pass2: skipped: plain OR in both operand orders differs (shape 2)
+src/scene/actor/placement/SceneActorPlacement_HideActor.c	SceneActorPlacement_HideActor	minor	-	1	pass2: skipped: plain tests and ORs differ (shape 2 to 8)
+src/scene/actor/placement/SceneActorPlacement_ResumeResetControl.c	SceneActorPlacement_ResumeResetControl	minor	-	1	pass2: skipped: plain test and AND differ (shape 2 to 8)
+src/scene/actor/motion_track.c	OrbitMotion_BeginDistanceWave	minor	-	1	pass2: skipped: direct struct copy into the field differs (shape 4); the pointer sets the register order
+src/scene/actor/motion_track.c	OrbitMotion_BeginArc	minor	-	1	pass2: skipped: same pointer shape as the sibling: direct copy differs (shape 8)
+src/scene/actor/motion_track.c	OrbitMotion_BeginVerticalDistanceWave	minor	-	1	pass2: skipped: same pointer shape as the sibling: direct copy differs (shape 4)
+src/scene/terrain/terrain.c	Terrain_SetNeighborOffsets	minor	-	1	pass2: skipped: not attempted: retyping EngineMap.cells would change about forty byte-arithmetic users in other areas
+src/scene/terrain/terrain.c	Terrain_BuildRowOffsets	minor	-	1	pass2: skipped: not attempted: needs the same EngineMap.cells retype
+src/scene/terrain/terrain.c	Terrain_UpdateSize	minor	-	1	pass2: skipped: not attempted: needs the same EngineMap.cells retype
+src/scene/terrain/terrain.c	Terrain_SampleSurface	minor	-	1	pass2: bare block removed
