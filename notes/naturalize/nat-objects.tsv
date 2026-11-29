@@ -1549,3 +1549,6 @@ src/scene/actor/control/SceneActorControl_TickRandomMotion.c	SceneActorControl_T
 src/scene/actor/control/SceneActorControl_GetTravelProfile.c	SceneActorControl_GetTravelProfile	minor	-	2	plain mask test changes load order; parked mask stays
 src/scene/actor/control/SceneActorControl_RestartPositionCurve.c	SceneActorControl_RestartPositionCurve	minor	-	0	or-ing the tracking bit directly loads the field first; helper stays
 src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_UpdateWanderTarget	minor	-	2	callback result passed directly, bare block gone; stored curve cast stays (passing the position member changes the address code)
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_WanderAroundPlayer	minor	-	1	passing the curve position member changes the address code; view cast stays
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_StartStoredCurve	minor	-	0	the unused random index step is in the ROM; stays
+src/scene/actor/steering_actor/SceneSteeringActor_InitializeCollider.c	SceneSteeringActor_InitializeCollider	minor	-	2	collider member passed directly; unused parameters stay
