@@ -110,7 +110,7 @@ void SceneActorAnimation_SelectDirectionalEntry(struct RoomActor *, s32);
 
 void Spider_SelectActiveAnimation(u8 *p)
 {
-    if (p[0x2b2] != 0)
+    if (p[0x2b2])
         p[0x2b2] = 0;
     SceneActorAnimation_SelectDirectionalEntry(p, 1);
 }

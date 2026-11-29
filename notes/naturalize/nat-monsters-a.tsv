@@ -2044,3 +2044,4 @@ src/monsters/ghost.c	Ghost_StartMovementToPosition	minor	-	0	automatic pass remo
 src/monsters/lun.c	Lun_UpdateLaunchedReaction	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,pointer-temp) did not come out that way
 src/monsters/crow.c	Crow_OnIdleAnimation	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (control-flow) did not come out that way
 src/monsters/crow.c	Crow_OnSpecialAnimation	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (control-flow) did not come out that way
+src/monsters/spider.c	Spider_SelectActiveAnimation	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise) did not come out that way
