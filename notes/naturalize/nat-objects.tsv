@@ -1530,3 +1530,4 @@ src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_InitBodyCollider	minor	-
 src/scene/areas/AreaEffect_SetModeFromScript.c	AreaEffect_SetModeFromScript	minor	-	3	plain if/else storing zero; found local gone
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_CreateControllerFromScript	minor	-	1	using actor on the failure path changes register allocation; second name stays
 src/scene/areas/AreaEffect_AddRectangleFromScript.c	AreaEffect_AddRectangleFromScript	minor	-	2	plain if/else storing zero and keyword characters; repeated entry indexing stays
+src/scene/areas/AreaEffect_AddSpriteFromScript.c	AreaEffect_AddSpriteFromScript	minor	-	3	keyword characters; locals declared at the top, bare block gone; indexed entry accesses stay
