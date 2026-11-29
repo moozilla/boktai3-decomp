@@ -2153,11 +2153,6 @@ static inline const void *Axe_TrailResource(struct Axe *context, u32 index)
     return context->trail[index].resource;
 }
 
-static inline void Axe_CopyTrailScaleX(struct DisplaySequenceSprite *source, struct Axe *row)
-{
-    row->trail[0].sprite.palette = source->palette;
-}
-
 static inline void Axe_CopyTrailScaleY(struct DisplaySequenceSprite *source, struct Axe *row)
 {
     row->trail[0].sprite.paletteVariant = source->paletteVariant;
@@ -2251,10 +2246,9 @@ void ActorPhase_EmitTrailSprite(struct ChaseActor *actor, const struct ContactPo
             u16 selection = source->sequenceId;
             struct AxeTrailSlot *slot = &context->trail[context->nextTrail];
             struct DisplaySequenceState *destination = &slot->sequence;
-            const void *resource;
 
-            resource = Axe_TrailResource(context, context->nextTrail);
-            Anim_SetSequence(destination, resource, selection, context->variant, remainder);
+            Anim_SetSequence(destination, Axe_TrailResource(context, context->nextTrail), selection,
+                             context->variant, remainder);
         }
     }
     Axe_StepSequence(&context->trail[context->nextTrail].sprite,
@@ -2268,7 +2262,7 @@ void ActorPhase_EmitTrailSprite(struct ChaseActor *actor, const struct ContactPo
         struct DisplaySequenceSprite *source = actor->base.drawable;
         struct Axe *row =
             (void *)((u8 *)context + context->nextTrail * sizeof(struct AxeTrailSlot));
-        Axe_CopyTrailScaleX(source, row);
+        row->trail[0].sprite.palette = source->palette;
     }
     {
         struct DisplaySequenceSprite *source = actor->base.drawable;
