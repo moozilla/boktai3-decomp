@@ -1497,3 +1497,18 @@ src/scene/actor/actor_emitter.c	ActorEmitter_TryEmit	minor	-	2	reaches the actor
 src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitLow	minor	-	2	reaches the actor through one pointer consistently
 src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitPair	minor	-	2	reaches the actor through one pointer consistently
 src/scene/actor/actor_particles.c	Character_SetLowResourceColorEffect	minor	-	3	threshold names and a plain if/else chain; raw byte indices stay because the effect struct is untyped
+src/scene/actor/actor_particles.c	ActorParticles_SpawnSideBurst	minor	-	1	reading field4A inside the call changes argument evaluation order; temp stays
+src/scene/actor/actor_emitter.c	Modifier_IsFirstSourceReady	minor	-	0	padded view struct name is shared by the unit; types out of scope
+src/scene/actor/actor_emitter.c	CallbackList_SubtractClampedValue	minor	-	0	padded view struct; struct types are out of scope
+src/scene/actor/actor_emitter.c	ActorAction_InitializeMode	minor	-	0	mixed host/action access and the record index are unchanged
+src/scene/actor/actor_ability.c	CallbackStatus_ResetSelectorAndTest	minor	-	0	the ROM function falls off the end; an explicit return changes the code
+src/scene/actor/actor_ability.c	ActorAbility_SpawnProjectile	minor	-	0	the unused launch snapshot is stored to the stack in the ROM; stays
+src/scene/actor/actor_ability.c	ActorAbility_SpawnAlternateProjectile	minor	-	0	the unused launch snapshot is stored to the stack in the ROM; stays
+src/scene/actor/actor_ability.c	ActorAction_TrySpawn	minor	-	0	the unused launch snapshot is stored to the stack in the ROM; stays
+src/scene/actor/actor_ability.c	Modifier_InitFourthSourceEffect	minor	-	0	callback casts follow from the shared callback field type
+src/scene/actor/actor_ability.c	ModifierAction_SpawnBurst	minor	-	0	pointer cast follows from the PalFade_Start prototype
+src/scene/actor/actor_ability.c	ActorAction_TickRecovery	minor	-	1	plain &= loads the field before the mask; ClearDamageFlag stays
+src/scene/actor/actor_ability.c	Modifier_InitSourceInfo	minor	-	0	view struct over actor fields; types out of scope
+src/scene/actor/actor_utilities.c	SceneActor_SetPositionXZ	minor	-	3	plain differences change the sign extension of the arguments; FacingDelta stays
+src/scene/actor/actor_utilities.c	SceneActorRoute_SelectRandomNextPoint	minor	-	0	random read and point address arithmetic unchanged
+src/scene/actor/control/SceneActorControl_Destroy.c	SceneActorControl_Destroy	minor	-	2	stores NULL then returns 0
