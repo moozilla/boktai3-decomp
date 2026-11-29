@@ -18,9 +18,7 @@ void SpritePool_ConsumeStateFlag(struct ChaseActor *);
 u32 CentipedeBody_Destroy(struct ChaseActor *s)
 {
     u8 *p;
-    u8 *q;
     u32 m;
-    u32 v;
     CentipedeBody_RemoveSegmentSprites(s);
     SpritePool_ConsumeStateFlag(s);
     p = s->base.drawable;
@@ -32,18 +30,13 @@ u32 CentipedeBody_Destroy(struct ChaseActor *s)
     m = 0x100;
     if (SceneActorChase_TestField(&s->base.placementFlags, m))
         SceneMessages_UnregisterReceiver(s->base.receiver);
-    {
-        u8 *r = s->base.shadow;
-        if (*r == 1)
-            Shadow_Destroy(r);
-    }
+    if (*s->base.shadow == 1)
+        Shadow_Destroy(s->base.shadow);
     m = 0x2000000;
-    v = s->base.statusFlags & m;
-    q = (u8 *)&s->base.body;
-    if (v == 0)
-        TerrainOverlay_QueueRemoveActor(q);
+    if ((s->base.statusFlags & m) == 0)
+        TerrainOverlay_QueueRemoveActor(&s->base.body);
 
-    SceneBody_Unregister(q);
+    SceneBody_Unregister(&s->base.body);
     Collider_Remove(&s->base.colliderA);
     SceneActorRegistry_UnlinkActor(s);
     return 0;
