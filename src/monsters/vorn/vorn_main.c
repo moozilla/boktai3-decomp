@@ -643,7 +643,7 @@ u8 Vorn_FindSlotByValue(s16 *p0, s16 *p1, s16 *p2, s32 p3)
     for (i = 0; i <= 15; i++) {
         s32 v = Inventory_GetItemId(i);
         *p1 = v;
-        if ((s16)v < 0)
+        if (*p1 < 0)
             continue;
         if (*p1 != p3)
             continue;
