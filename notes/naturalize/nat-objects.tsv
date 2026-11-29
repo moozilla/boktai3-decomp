@@ -1525,3 +1525,4 @@ src/scene/actor/attachment/ActorAttachment_TickDetachedParts.c	ActorAttachment_T
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_ClearStateChanged	minor	-	1	an unconditional store drops the ROM compare; guard stays
 src/scene/actor/attachment/ActorAttachment_TickRisingPart.c	ActorAttachment_TickRisingPart	minor	-	6	merging the duplicate cases, the id temp or the random step changes the code; stays
 src/scene/actor/registry/SceneActorRegistry_DispatchMessages.c	SceneActorRegistry_DispatchMessages	minor	-	2	message payload struct replaces the raw u16 reads and byte offsets; the one payload cast stays because the shared message holds a byte pointer
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_InitHitSensor	minor	-	2	collider member passed directly; pointer local gone; untyped parameters stay

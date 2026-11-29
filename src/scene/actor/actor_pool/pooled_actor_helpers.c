@@ -67,11 +67,10 @@ void Actor_ClearPendingHit(struct PooledActor *actor)
 
 void Actor_InitHitSensor(struct PooledActor *actor, void *a, void *b, void *fn)
 {
-    struct ContactCollider *q = &actor->hitSensor;
-    Collider_Init(q, 0, 0x2001, 0, 16, a, b);
-    Collider_SetPosition(q, &actor->body.position, 0);
-    Collider_SetCallback(q, fn, actor);
-    Collider_SetAttackProperties(q, actor->attackProperty0, actor->attackProperty1,
+    Collider_Init(&actor->hitSensor, 0, 0x2001, 0, 16, a, b);
+    Collider_SetPosition(&actor->hitSensor, &actor->body.position, 0);
+    Collider_SetCallback(&actor->hitSensor, fn, actor);
+    Collider_SetAttackProperties(&actor->hitSensor, actor->attackProperty0, actor->attackProperty1,
                                  actor->attackProperty3, actor->attackProperty4,
                                  actor->attackProperty2);
     PooledActor_SetFlags(actor, 4);
