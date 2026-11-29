@@ -1391,3 +1391,4 @@ src/bosses/count/CountBats_Update.c	CountBats_Update	minor	-	0	one-at-a-time rem
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_OnDamageCollision	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_GetGridPosition	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateTargetedAttack	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,cast-noise,flag-accessor) did not come out singly, no hand rewrite yet
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageHold	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor) did not come out singly, no hand rewrite yet

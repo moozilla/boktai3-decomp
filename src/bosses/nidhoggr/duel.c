@@ -520,7 +520,7 @@ void NidhoggrDuel_UpdateDamageHold(struct GridAttackActor *p)
     p->damage = 0;
     p->special = 0;
     NidhoggrDuel_AddFlags(p, 12);
-    NidhoggrDuel_AddFlags(p, 64);
+    p->flags |= 64;
 }
 
 void NidhoggrDuel_UpdateDamageRecovery(struct GridAttackActor *p, int tick)
