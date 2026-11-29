@@ -1,4 +1,3 @@
-#define SceneInput_SetWidgetPalette PauseMenu_SetSpritePalette
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 void SceneHud_RefreshEquipmentIcons(void *, int);
