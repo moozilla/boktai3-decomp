@@ -1,6 +1,5 @@
 #include "objects/quest_barriers/quest_barrier.h"
 #include "engine/math/monster_particle_random.h"
-#include "scene/collision/packed_contact_vector.h"
 void QuestBarrier_EmitBreakParticles(struct BreakableProp *prop)
 {
     struct AnimatedParticleConfig config;
