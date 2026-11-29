@@ -437,7 +437,7 @@ void FallingObject_UpdateFinish(struct FallingObject *object)
         object->entered = 0;
         Anim_SetSequence(&object->anim, gFallingObjectManager->animation, 4, 0, 0);
         if (object->collider) {
-            ((struct ContactCollider *)object->collider)->flags |= 4;
+            object->collider->flags |= 4;
         }
         FallingObject_ClearEffect(object);
     }
