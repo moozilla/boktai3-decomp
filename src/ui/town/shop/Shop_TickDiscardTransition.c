@@ -24,8 +24,7 @@ s32 Shop_TickDiscardTransition(struct ShopTail *p)
                 GameState_ClearConsumableSlot(selection);
                 break;
         }
-        Shop_SetControllerCallback(
-            p, (ShopCallback)Shop_TickDiscardFeedback);
+        Shop_SetControllerCallback(p, Shop_TickDiscardFeedback);
     }
     return 0;
 }

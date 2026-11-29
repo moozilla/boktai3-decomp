@@ -13,6 +13,5 @@ void Shop_BeginRemovalTransition(struct ShopControlView *panel)
             Shop_BeginConsumableRemoveMove((void *)panel);
             break;
     }
-    Shop_SetControllerCallback(
-        panel, (ShopCallback)Shop_TickDiscardTransition);
+    Shop_SetControllerCallback(panel, Shop_TickDiscardTransition);
 }

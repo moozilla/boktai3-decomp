@@ -6,5 +6,5 @@ void Shop_BeginReposition(struct ShopControlView *panel)
     panel->display.category.position = panel->display.compareA.position;
     SceneInput_SetGridFlags(&panel->grid, SCENE_GRID_NO_CATALOG | SCENE_GRID_NO_BUTTONS);
     Shop_UpdateModePrompt(panel, 1);
-    Shop_SetControllerCallback(panel, (ShopCallback)Shop_TickMoveSelection);
+    Shop_SetControllerCallback(panel, Shop_TickMoveSelection);
 }

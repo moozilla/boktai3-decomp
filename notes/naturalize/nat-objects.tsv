@@ -2482,3 +2482,4 @@ src/ui/town/shop/Shop_BeginItemSelection.c	Shop_BeginItemSelection	minor	-	1	pas
 src/ui/town/shop/Shop_BeginConsumableSelection.c	Shop_BeginConsumableSelection	minor	-	1	pass2: flags named
 src/ui/town/shop/Shop_BeginReposition.c	Shop_BeginReposition	minor	-	1	pass2: flags named; pointer temp removed
 src/ui/town/shop/Shop_SelectActionDestination.c	Shop_SelectActionDestination	minor	-	2	pass2: bare block removed
+src/ui/town/shop/Shop_BeginActionSelection.c	Shop_BeginActionSelection	minor	-	1	pass2: flags named; callback typedef takes the handlers without casts

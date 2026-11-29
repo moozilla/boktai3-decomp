@@ -16,6 +16,5 @@ void Shop_BeginExitConfirmation(struct ShopControlView *panel)
     Shop_UpdateModePrompt(panel, 3);
     SceneInput_BeginChoice(&panel->display.prompt, &panel->display.widgetResource,
                            &panel->choiceValue, 1, &panel->choiceBlink);
-    Shop_SetControllerCallback(
-        panel, (ShopCallback)Shop_TickResetConfirmation);
+    Shop_SetControllerCallback(panel, Shop_TickResetConfirmation);
 }
