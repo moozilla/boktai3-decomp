@@ -2006,3 +2006,4 @@ src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateDamageFlas
 src/bosses/hresvelgr/sub_081A14FC.c	sub_081A14FC	contrived	-	0	reverted the goto removal: it copied code into the allocation-only dead block and added two dead-code lint warnings
 src/bosses/ratatosk/Ratatosk_InitializeFromScript.c	Ratatosk_InitializeFromScript	contrived	-	62	some defaults still go through slot with param/value, self alias and one-line helpers stay: register choice
 src/bosses/hresvelgr/Math_ApproachEighth.c	Math_ApproachEighth	minor	-	1	wrote the unsigned range trick as two comparisons
+src/bosses/hresvelgr/Math_ApproachSixteenth.c	Math_ApproachSixteenth	minor	-	1	wrote the unsigned range trick as two comparisons
