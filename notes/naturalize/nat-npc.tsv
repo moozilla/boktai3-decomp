@@ -2044,3 +2044,4 @@ src/ui/pause/menu/pause_menu.c	PauseMenu_SetSpritePalette	minor	-	0	drop the unn
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation2	minor	-	0	call the bob update directly
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation3	minor	-	0	call the bob update directly
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation4	minor	-	0	call the bob update directly
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation5	minor	-	0	call the bob update directly
