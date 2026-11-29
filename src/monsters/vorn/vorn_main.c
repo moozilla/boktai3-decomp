@@ -434,51 +434,51 @@ static inline u8 PhaseComplete(struct ChaseActor *p)
     return p->base.stepDone;
 }
 
-void SceneActorPhase_BeginTimedMotion(struct ChaseActor *p)
+void SceneActorPhase_BeginTimedMotion(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&p->base.field2B1))
-        Chase_SetCtl(p, p->base.onEntry, 2);
-    if (SceneActor_IsFacingNearbyTarget(p)) {
-        if ((u8)Callback_InvokeActor(p, p->base.contactQuery.opaque))
+    if (SceneActorControl_TakeFlag(&actor->base.field2B1))
+        Chase_SetCtl(actor, actor->base.onEntry, 2);
+    if (SceneActor_IsFacingNearbyTarget(actor)) {
+        if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
             return;
-        if (SceneActorReaction_BeginContactResponse(p))
+        if (SceneActorReaction_BeginContactResponse(actor))
             return;
     }
-    if (PhaseComplete(p)) {
+    if (PhaseComplete(actor)) {
         u32 state = 3;
         u16 one = 1;
-        p->base.state2A8 = state;
-        p->base.phase2A9 = one;
-        p->base.behavior2AA = 0;
-        p->base.counter2AC = 0;
-        p->base.field2B1 = one;
+        actor->base.state2A8 = state;
+        actor->base.phase2A9 = one;
+        actor->base.behavior2AA = 0;
+        actor->base.counter2AC = 0;
+        actor->base.field2B1 = one;
         {
-            void *control = p->base.onStanding;
+            void *control = actor->base.onStanding;
             u32 *flags;
-            p->base.field2B2 = one;
-            p->base.stepDone = 0;
-            p->base.controlKind = 0;
-            p->base.target = control;
-            p->base.field2C8 = 0;
-            flags = &p->base.pendingControlFlags;
+            actor->base.field2B2 = one;
+            actor->base.stepDone = 0;
+            actor->base.controlKind = 0;
+            actor->base.target = control;
+            actor->base.field2C8 = 0;
+            flags = &actor->base.pendingControlFlags;
             {
                 s32 mask = -2;
                 *flags &= mask;
             }
             {
                 u16 duration;
-                u32 *word104 = &p->base.pendingControl;
+                u32 *word104 = &actor->base.pendingControl;
                 u32 handler = (u32)Vorn_UpdateApproachRange;
                 duration = 40;
                 *word104 = handler;
-                p->base.pendingControlData = 0;
-                p->base.pendingControlRelease = 0;
-                p->base.pendingControlKind = duration;
+                actor->base.pendingControlData = 0;
+                actor->base.pendingControlRelease = 0;
+                actor->base.pendingControlKind = duration;
                 *flags = one;
             }
         }
     } else
-        ++p->base.counter2AC;
+        ++actor->base.counter2AC;
 }
 
 void Vorn_UpdateActionCompletion(struct ChaseActor *actor)
