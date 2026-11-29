@@ -58,17 +58,14 @@ s32 PlasmaCannon_InitializeFromScript(struct OrangeSpineActor *p, void *parent)
     else
         p->recoveryDelay = 60;
     if (Script_SeekToKeyword('h')) {
-        s8 *b;
-        s32 v = Script_GetValue();
-        b = (s8 *)&p->facing;
-        *b = v;
-        *b = (*b - 1) / 2;
-        if ((u8)*b > 3)
-            *b = 1;
-        if (*b <= 1)
-            *b = 0;
+        *((s8 *)&p->facing) = Script_GetValue();
+        *((s8 *)&p->facing) = (*((s8 *)&p->facing) - 1) / 2;
+        if ((u8) * ((s8 *)&p->facing) > 3)
+            *((s8 *)&p->facing) = 1;
+        if (*((s8 *)&p->facing) <= 1)
+            *((s8 *)&p->facing) = 0;
         else
-            *b = 1;
+            *((s8 *)&p->facing) = 1;
     } else
         p->facing = 0;
     if (Script_SeekToKeyword('S'))
