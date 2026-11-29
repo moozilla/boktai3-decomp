@@ -311,7 +311,7 @@ void ModifierAction_InitializeSecondary(struct ActorStats *stats, u32 argument)
 void Modifier_InitSourceInfo(struct ActorStats *stats, u32 argument)
 {
     u8 *selection = stats->state48;
-    struct ActorAbilitySourceInfo *info = (void *)&stats->sourceInfoId;
+    struct ActorAbilitySourceInfo *info = &stats->sourceInfo;
     info->argument = argument;
     Memory_Clear(info, 8);
     ScriptRecord_FindByteModifier(info, selection[ACTOR_ABILITY_BYTE_SOURCE]);

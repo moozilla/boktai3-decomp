@@ -4196,3 +4196,4 @@ src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitPair	minor	-	1	pass2: skippe
 src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitAnimatedPair	minor	-	1	pass2: skipped: not attempted: the calls are prototyped with matching types; no change found for the quoted evidence
 src/scene/actor/actor_emitter.c	ActorEffect_EmitOffsetPair	minor	-	1	pass2: skipped: writing the offsets as constants mismatches
 src/scene/actor/actor_ability.c	ModifierAction_InitializeSecondary	minor	-	1	pass2: embedded struct ActorSecondaryAbility in ActorStats and typed its callback; cast view and callback casts removed
+src/scene/actor/actor_ability.c	Modifier_InitSourceInfo	minor	-	1	pass2: embedded struct ActorAbilitySourceInfo in ActorStats; cast view removed

@@ -45,9 +45,7 @@ struct ActorStats {
     struct ActorAbility ability;
     struct ActorSecondaryAbility secondary; /* Third-source record starts at 0x330. */
     struct ActorPaletteFade fade;
-    u8 sourceInfoId;
-    u8 rate519, factor51A;
-    u8 unknown51B[9];
+    struct ActorAbilitySourceInfo sourceInfo;
     u16 song;
     u8 unknown526[2];
     u16 increment;

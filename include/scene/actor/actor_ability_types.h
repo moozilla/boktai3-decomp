@@ -25,7 +25,8 @@ struct ActorSecondaryAbility {
     u32 argument;
 };
 struct ActorAbilitySourceInfo {
-    u8 values[8];
+    u8 id, rate, factor;
+    u8 unknown3[5];
     u32 argument;
 };
 #endif
