@@ -2719,3 +2719,4 @@ src/ui/dialogue/screen_message.c	ScreenMessage_Update	minor	-	1	pass2: the confi
 src/ui/title/date_menu.c	DateMenu_HideAnimations	minor	-	1	pass2: ROM unrolls the four widgets; a loop changes code
 src/ui/title/date_menu.c	DateMenu_Destroy	minor	-	1	pass2: ROM unrolls the four widgets; a loop changes code
 src/ui/dialogue/script_prompt.c	ScriptPrompt_Initialize	minor	-	1	pass2: local renamed to the fill value it supplies
+src/ui/title/game_start.c	GameStart_Destroy	minor	-	1	pass2: pointer and mask temps replaced by the existing Bg_DisableDisplay
