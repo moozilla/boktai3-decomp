@@ -880,7 +880,7 @@ s32 PileDriver_InitializeLifecycle(struct PileDriver *parent)
     if (found)
         parent->skipMainSprite = Script_GetValue();
     else
-        parent->skipMainSprite = found;
+        parent->skipMainSprite = 0;
     {
         struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
         parent->savedPlayer = player;
