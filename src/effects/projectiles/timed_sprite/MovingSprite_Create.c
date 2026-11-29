@@ -2,7 +2,7 @@
 #include "engine/ram.h"
 extern const s16 gUnk_086149C4[];
 struct TimedSpritePool *DirectionalProjectile_EnsurePool(void);
-struct DisplaySequenceSprite *DirectionalProjectile_AllocateSprite(struct TimedSpritePool *);
+struct TimedSprite *DirectionalProjectile_AllocateSprite(struct TimedSpritePool *);
 void TimedSprite_InitCollider(struct TimedSprite *, u32, u32, u32, u32);
 void Sprite_Init(void *, void *, u32);
 u32 Anim_SetSequence(void *, void *, u32, u32, u32);
@@ -23,8 +23,8 @@ static inline s32 Scale(s32 value)
         return value >> 12;
     return -((-value) >> 12);
 }
-void MovingSprite_Create(struct ContactPosition *position, u32 angle, u32 arg2, u32 arg3, u32 arg4,
-                         u32 arg5, s32 speed)
+void MovingSprite_Create(struct ContactPosition *position, u32 angle, u32 damage, u32 knockback,
+                         u32 element, u32 extra, s32 speed)
 {
     struct TimedSpritePool *pool = (struct TimedSpritePool *)gMovingSpritePool;
     struct TimedSprite *slot;
@@ -35,14 +35,14 @@ void MovingSprite_Create(struct ContactPosition *position, u32 angle, u32 arg2, 
         if (!pool)
             return;
     }
-    slot = (struct TimedSprite *)DirectionalProjectile_AllocateSprite(pool);
+    slot = DirectionalProjectile_AllocateSprite(pool);
     if (!slot)
         return;
     slot->state = 1;
     slot->age = 0;
     slot->angle = angle;
     slot->blinkAge = 0;
-    TimedSprite_InitCollider(slot, arg2, arg3, arg4, arg5);
+    TimedSprite_InitCollider(slot, damage, knockback, element, extra);
     sprite = &slot->sprite;
     Sprite_Init(sprite, &pool->graphics, 0);
     SelectDirection(&slot->angle, &row, &flip);
