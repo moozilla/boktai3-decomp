@@ -163,13 +163,13 @@ void SceneActorRoute_ClampTargetToAnchor(struct ChaseActor *actor, struct Contac
     struct SceneActorBody *body = &actor->base.body;
     s32 dx = (u16)((struct SceneActorRouteCursor *)body->currentRoute)->point->x - body->position.x;
     s32 dz = (u16)((struct SceneActorRouteCursor *)body->currentRoute)->point->z - body->position.z;
-    s32 len = (s16)Math_GetVectorLength((s16)dx, (s16)dz);
+    s32 length = Math_GetVectorLength(dx, dz);
     dx = target->x - body->position.x;
     dz = target->z - body->position.z;
-    if (len <= (s16)Math_GetVectorLength((s16)dx, (s16)dz)) {
-        target->x = (u16)((struct SceneActorRouteCursor *)body->currentRoute)->point->x;
+    if (length <= Math_GetVectorLength(dx, dz)) {
+        target->x = ((struct SceneActorRouteCursor *)body->currentRoute)->point->x;
         target->y = 0;
-        target->z = (u16)((struct SceneActorRouteCursor *)body->currentRoute)->point->z;
+        target->z = ((struct SceneActorRouteCursor *)body->currentRoute)->point->z;
     }
     SceneActorChase_TryRoute(actor, actor->group.route, &actor->base.body.position, target);
 }
