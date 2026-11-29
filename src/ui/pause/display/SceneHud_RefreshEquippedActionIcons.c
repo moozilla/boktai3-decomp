@@ -1,5 +1,4 @@
-#define GameState_GetActionDescriptionIndex SolarFruit_GetInventorySlot
-#define gAnimationPaletteData               gPaletteBankData
+#define gAnimationPaletteData gPaletteBankData
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 #include "system/game_state/game_state.h"
