@@ -396,7 +396,7 @@ s32 LinkRecordPanel_InitializeFromScript(struct LinkRecordPanel *owner)
     u8 *count;
 
     if (Script_SeekToKeyword('s')) {
-        owner->sourceScript = (u32)Script_GetTextSourcePc();
+        owner->sourceScript = Script_GetTextSourcePc();
         if (!owner->sourceScript)
             return -1;
     }
