@@ -1,7 +1,6 @@
 #include "global.h"
-#define Script_GetArgumentPc  Script_GetTextSourcePc
-#define TextWindow_SetMode    MessageWindow_SetDisplayMode
-#define TextWindow_SetPalette MessageWindow_SetPalette
+#define Script_GetArgumentPc Script_GetTextSourcePc
+#define TextWindow_SetMode   MessageWindow_SetDisplayMode
 struct Storage {
     u8 pad0[0x1734];
     u32 optionI, optionW, optionA, optionS;
