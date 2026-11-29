@@ -12,7 +12,7 @@ void StoryCharacter_StartKind5Animation9AndAttach(struct StateActorTargetContext
     u32 r;
     u32 mask;
 
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
