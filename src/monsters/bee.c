@@ -846,22 +846,16 @@ void Bee_SetTrackingReactionFlag(struct ChaseActor *actor)
 
 u32 Bee_GetMovementVariant(struct ChaseActor *actor)
 {
-    u32 r;
     switch (actor->base.paletteOffset) {
         case 0:
-            r = 7;
-            break;
+            return 7;
         case 1:
-            r = 4;
-            break;
+            return 4;
         case 2:
-            r = 6;
-            break;
+            return 6;
         default:
-            r = 4;
-            break;
+            return 4;
     }
-    return r;
 }
 
 void Bee_TickActionCooldown(struct Bee *context)
