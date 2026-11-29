@@ -1995,3 +1995,4 @@ src/npc/story_character/Actor_UpdateKindNineteenEntrySix.c	Actor_UpdateKindNinet
 src/npc/story_character/Actor_UpdateKindNineteenEntrySeven.c	Actor_UpdateKindNineteenEntrySeven	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/npc/story_character/Actor_UpdateKindTwentyPairEntryFour.c	Actor_UpdateKindTwentyPairEntryFour	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/npc/story_character/Actor_BeginKindFifteenEntryNine.c	Actor_BeginKindFifteenEntryNine	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
+src/npc/story_character/Actor_UpdateKindFifteenEntryTenTimed.c	Actor_UpdateKindFifteenEntryTenTimed	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
