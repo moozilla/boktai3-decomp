@@ -274,35 +274,19 @@ void SceneHud_IncreaseStatBonus(struct SceneHudState *s, s32 index, s32 amount)
     }
 }
 
-struct QD308 {
-    u8 f[0x418];
-    u8 mode;
-};
-
-struct SD308 {
-    u8 f0[0xa40];
-    struct QD308 *q;
-    u8 f1[0x42a0 - 0xa44];
-    u8 state2;
-    u8 f2[0x4870 - 0x42a1];
-    u8 state;
-    u8 x;
-    u16 y;
-};
-
-void Inventory_BeginItemEffect(struct SD308 *s, u32 x, u32 y)
+void Inventory_BeginItemEffect(struct SceneHudState *s, u32 mode, u32 kind)
 {
-    struct QD308 *q = s->q;
-    if (q == 0)
+    struct Player *p = s->actionOwner;
+    if (p == 0)
         return;
-    s->x = x;
-    if (q->mode == 6) {
-        if ((u8)x == 0)
-            s->x = 2;
-        else if ((u8)x == 2)
-            s->x = 0;
+    s->particleEffectMode = mode;
+    if (p->actionMode == 6) {
+        if ((u8)mode == 0)
+            s->particleEffectMode = 2;
+        else if ((u8)mode == 2)
+            s->particleEffectMode = 0;
     }
-    s->y = y;
-    s->state = 1;
-    s->state2 = 1;
+    s->particleEffectKind = kind;
+    s->particleEffectRequested = 1;
+    s->statusRefreshRequested = 1;
 }

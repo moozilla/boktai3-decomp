@@ -19,7 +19,7 @@ static inline s32 Shift(s32 x)
 static inline s32 Approach(s32 cur, s32 target)
 {
     s32 d = target - cur;
-    if ((u32)(d + 1) <= 2)
+    if (d >= -1 && d <= 1)
         return target;
     return cur + Shift(d);
 }

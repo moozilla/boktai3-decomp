@@ -7,9 +7,7 @@ struct TextWindow *TextWindowManager_FindWindow(struct WindowManager *, int);
 
 struct TextWindow *TextWindow_Find(int id)
 {
-    struct WindowManager *manager = (void *)gWindowManager;
-
-    if (!manager)
+    if (!gWindowManager)
         return 0;
-    return TextWindowManager_FindWindow(manager, id);
+    return TextWindowManager_FindWindow(gWindowManager, id);
 }

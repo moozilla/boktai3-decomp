@@ -1,4 +1,5 @@
 #include "global.h"
+#include "engine/video/palette_resource.h"
 #include "engine/video/render.h"
 #include "engine/ram.h"
 #include "engine/input.h"
@@ -47,7 +48,9 @@ void Anim_Remove(void *);
 void WirelessGameMenu_LoadBackground(struct LinkMenu *p, int layer)
 {
     void *resource = ScriptProc_Start(0xC091, 0xA597);
+    struct PaletteResource *palette;
     Bg_SetupLayers(0, 0, resource, 0, 0, 1, &layer);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
-    CpuSet((u8 *)ScriptProc_Start(0x92B3, 0xEFDA) + 0x14, gBgPaletteBuffer, 256);
+    palette = ScriptProc_Start(0x92B3, 0xEFDA);
+    CpuSet(palette->banks, gBgPaletteBuffer, 256);
 }

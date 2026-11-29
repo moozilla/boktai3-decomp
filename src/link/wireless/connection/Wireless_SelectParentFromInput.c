@@ -20,9 +20,9 @@ int Wireless_SelectParentFromInput(struct Engine *p)
     WirelessController_RebuildAvailablePeerList(p);
     if (p->availablePeerCount) {
         int old = p->peerScroll;
-        if (gPadState[1] & 64)
+        if (gPadState[1] & DPAD_UP)
             p->peerScroll--;
-        else if (gPadState[1] & 128)
+        else if (gPadState[1] & DPAD_DOWN)
             p->peerScroll++;
         if (old != p->peerScroll) {
             if (p->peerScroll > 7)
@@ -33,7 +33,7 @@ int Wireless_SelectParentFromInput(struct Engine *p)
         {
             int index = p->peerScroll;
             int n = p->availablePeerCount;
-            if ((gPadState[1] & 1) && index < n) {
+            if ((gPadState[1] & A_BUTTON) && index < n) {
                 int parent = p->availablePeerIndices[index];
                 if (!(u8)RfuManager_StartChildConnect(gRfuLinkStatus->partner[parent].id, 0)) {
                     setOperation(p, 10, 0);

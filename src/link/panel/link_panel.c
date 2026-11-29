@@ -104,7 +104,7 @@ s32 LinkPanel_GetConnectionStatus(struct LinkPanel *panel)
     if (panel->role < 0)
         return 2;
     state = LinkSession_GetSessionState();
-    if ((u32)(state - 5) <= 1)
+    if (state >= 5 && state <= 6)
         return 4;
     if (connected() && state == 8)
         return 6;
@@ -140,7 +140,7 @@ void LinkPanel_UpdateStatusMessage(struct LinkPanel *panel)
         return;
     }
     state = LinkSession_GetSessionState();
-    if ((u32)(state - 5) <= 1) {
+    if (state >= 5 && state <= 6) {
         if ((s8)panel->message == 4)
             return;
         if (delayMessage(panel))

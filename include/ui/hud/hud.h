@@ -10,8 +10,8 @@ void Hud_DrawEnergyMeter(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 
                          s32 cap);
 void Hud_DrawDefaultEnergyMeter(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 value,
                                 s32 maximum);
-void Hud_DrawHealthLabel(s32 unused, s32 x, s32 y);
-void Hud_DrawEnergyLabel(s32 unused, s32 x, s32 y);
+void Hud_DrawHealthLabel(struct SceneHudState *hud, s32 x, s32 y);
+void Hud_DrawEnergyLabel(struct SceneHudState *hud, s32 x, s32 y);
 void Hud_DrawAlternateMeterLabel(s32 unused, s32 x, s32 y);
 void Hud_DrawPlayerGauge(struct SceneHudState *hud, s32 x, s32 y);
 void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y);

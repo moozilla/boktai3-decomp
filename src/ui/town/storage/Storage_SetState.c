@@ -3,7 +3,7 @@
 void Storage_SetInteractionMode(struct StorageScreen *, u32);
 void Storage_GetSlotPosition(void *, s32);
 
-void Storage_SetState(struct StorageScreen *screen, u32 state, u32 interactionMode)
+void Storage_SetState(struct StorageScreen *screen, void *state, u32 interactionMode)
 {
     screen->state = state;
     Storage_SetInteractionMode(screen, interactionMode);

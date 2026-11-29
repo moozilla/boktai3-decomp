@@ -10,7 +10,7 @@ void Player_StartContactAttack(struct Player *p)
 {
     struct PlayerStatModifierContext *q = &p->statModifierContext;
     u32 power, flags, param;
-    q->contactOrigin = *(struct SceneVec *)&p->position;
+    q->contactOrigin = p->position;
     q->contactOrigin.y += 200;
     q->contactHeading = ((p->facing + 5) & 7) << 5;
     power = Player_GetConfiguredActionPower(p);

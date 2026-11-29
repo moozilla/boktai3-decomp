@@ -15,7 +15,7 @@ void Ratatosk_UpdateTimedAttack(struct Ratatosk *p, s32 frame)
     }
     if (frame == 13)
         Sound_PlaySong(0x565);
-    if ((u32)(frame - 13) <= 12 && p->actionPhase != 5)
+    if (frame >= 13 && frame <= 25 && p->actionPhase != 5)
         Ratatosk_SetFlags(p, 0x20000);
     if (frame > 37)
         p->actionFinished = 1;

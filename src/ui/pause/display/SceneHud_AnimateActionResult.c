@@ -29,7 +29,7 @@ void SceneHud_AnimateActionResult(struct SceneHudState *s)
         mode = 1;
         palette = 0x3A9;
     }
-    Anim_SetKeyframes(&s->motionWidgets[14], s->actionResultResources[s->actionTransferBonus],
+    Anim_SetKeyframes(&s->motionWidgets[14], &s->actionResultResources[s->actionTransferBonus],
                       keyframe, mode, 4);
     PauseMenu_SetSpritePalette(&s->motionWidgets[14], palette);
     Sound_PlaySong(0x10D);

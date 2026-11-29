@@ -1,10 +1,12 @@
 #include "global.h"
+#include "engine/video/palette_resource.h"
 #include "ui/books/forging_book.h"
 #include "ui/books/collection.h"
 
 void ForgingBook_InitBackgrounds(struct ForgingBook *book)
 {
     u32 size = 16;
+    struct CollectionPalette *palette;
 
     Bg_ClearTilemap(0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
@@ -17,6 +19,6 @@ void ForgingBook_InitBackgrounds(struct ForgingBook *book)
     Bg_SetupLayers(2, 0, book->backgroundMap, 0, 0, 1, &size);
     Bg_SetPriority(3, 2);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
-    CpuSet(((struct CollectionPalette *)ScriptProc_Start(0x92b3, 0x204))->colors, gBgPaletteBuffer,
-           0x100);
+    palette = ScriptProc_Start(0x92b3, 0x204);
+    CpuSet(palette->colors, gBgPaletteBuffer, 0x100);
 }

@@ -54,7 +54,6 @@ s32 ModeMenu_LoadAvailableSave(struct ModeMenu *unused)
     }
     flag = gGameState->flag86E;
     if (flag) {
-        flag = gGameState->flag86E;
         GameState_BackupActiveRegions(flag);
     }
     return result;

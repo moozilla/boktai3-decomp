@@ -691,7 +691,7 @@ u32 PasswordDisplay_Update(struct PasswordDisplay *p)
         case 0:
             if (p->frame <= 20 && !(p->frame & 1))
                 Sound_PlaySong(628);
-            if (p->frame > 59 && (gPadState[1] & 8)) {
+            if (p->frame > 59 && (gPadState[1] & START_BUTTON)) {
                 Sound_PlaySong(221);
                 p->state = 1;
                 Menu_StartFadeOut(p->fadeShift);

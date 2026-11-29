@@ -220,7 +220,7 @@ void GameOver_InitOverlay(struct GameOver *panel)
         position.y = -8;
         position.z = 0;
         AnimSprite_InitCleared(&panel->overlay, &panel->overlayResource, 0x4B, 0x1091, 0, 0, 60,
-                           &position);
+                               &position);
         CpuCopy32(panel->overlay.palette, panel->overlayPalette, sizeof(panel->overlayPalette));
         panel->overlay.paletteBank = 0x3AA;
         panel->overlay.palette = panel->overlayPalette;
@@ -395,7 +395,7 @@ s32 GameOver_Initialize(struct GameOver *panel)
         panel->procedure = Script_GetValue();
     else
         panel->procedure = 0;
-    gGameOver = (void *)panel;
+    gGameOver = panel;
     panel->pulseFrame = 0;
     return 0;
 }

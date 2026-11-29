@@ -21,12 +21,12 @@ void PauseMenu_CreateSelectionWidgets(struct SceneHudState *p)
     PauseMenu_SetWidgetPosition(&secondaryPos, 0xD8, 0x88, 0);
     PauseMenu_SetWidgetPosition(&tertiaryPos, 0xB8, 0x88, 0);
     for (i = 0; i < 3; i++) {
-        AnimSprite_InitLinked(&p->primaryWidgets[i], p->motionResource, 0x184, 0x10011, 0, 0, 60,
+        AnimSprite_InitLinked(&p->primaryWidgets[i], &p->motionResource, 0x184, 0x10011, 0, 0, 60,
                               &primaryPos.x);
-        AnimSprite_InitLinked(&p->secondaryWidgets[i], p->motionResource, 0xF0, 0x10011, 0, 0, 60,
+        AnimSprite_InitLinked(&p->secondaryWidgets[i], &p->motionResource, 0xF0, 0x10011, 0, 0, 60,
                               &secondaryPos.x);
         tertiaryPos.y = 0x88 - i * 0x18;
-        AnimSprite_InitLinked(&p->tertiaryWidgets[i], p->motionResource, 0xE7, 0x10011, 0, 0, 60,
+        AnimSprite_InitLinked(&p->tertiaryWidgets[i], &p->motionResource, 0xE7, 0x10011, 0, 0, 60,
                               &tertiaryPos.x);
     }
 

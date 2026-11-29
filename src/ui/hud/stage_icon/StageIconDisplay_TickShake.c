@@ -3,14 +3,13 @@
 extern const u16 gUnk_086141BC[];
 void StageIconDisplay_TickShake(struct StageIconDisplay *display)
 {
+    u32 sample;
     if (!display->stateFrame)
         Sound_PlaySong(707);
     if (display->stateFrame < 8) {
         gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-        {
-            u32 sample = gUnk_086141BC[gEffectRandomTableIndex];
-            display->icon.position.x = (sample & 3) - 2;
-        }
+        sample = gUnk_086141BC[gEffectRandomTableIndex];
+        display->icon.position.x = (sample & 3) - 2;
         gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
         {
             u32 sample = gUnk_086141BC[gEffectRandomTableIndex];

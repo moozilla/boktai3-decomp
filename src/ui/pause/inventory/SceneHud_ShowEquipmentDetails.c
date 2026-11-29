@@ -22,7 +22,7 @@ void SceneHud_ShowEquipmentDetails(struct SceneHudState *p)
         equipment = Inventory_GetEquipmentEntry(p->actionCursor);
         ActionRecord_CopyFromEntry(equipment, values);
         PauseMenu_ClearSpriteFlags(p, 0x3b, 1);
-        Anim_LoadKeyframe(&p->actionAnimation, p->motionResource,
+        Anim_LoadKeyframe(&p->actionAnimation, &p->motionResource,
                           (u16)Presentation_SelectGraphicResource(equipment), 1);
         MessageWindow_SetDisplayMode(1);
         MessageWindow_SetMessageTable(p->timedMessageScript);

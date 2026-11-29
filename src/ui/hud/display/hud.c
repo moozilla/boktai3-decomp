@@ -206,7 +206,7 @@ void Hud_DrawDefaultEnergyMeter(struct SceneHudState *hud, s32 mode, s32 x, s32 
     Hud_DrawEnergyMeter(hud, mode, x, y, value, maximum, 0);
 }
 
-void Hud_DrawHealthLabel(s32 unused, s32 x, s32 y)
+void Hud_DrawHealthLabel(struct SceneHudState *hud, s32 x, s32 y)
 {
     u16 *cell = Hud_GetTilemapCell(0, x, y);
     *cell++ = 0xD040;
@@ -214,7 +214,7 @@ void Hud_DrawHealthLabel(s32 unused, s32 x, s32 y)
     *cell = 0xD042;
 }
 
-void Hud_DrawEnergyLabel(s32 unused, s32 x, s32 y)
+void Hud_DrawEnergyLabel(struct SceneHudState *hud, s32 x, s32 y)
 {
     u16 *cell = Hud_GetTilemapCell(0, x, y);
     *cell++ = 0xD050;
@@ -262,14 +262,12 @@ static inline u8 SlotCount(s32 slot)
     return gLinkSession->playerValues[slot];
 }
 
-
 static inline u8 testFlag(u32 mask, u32 *flags)
 {
     if (*flags & mask)
         return TRUE;
     return FALSE;
 }
-
 
 void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
 {
@@ -554,7 +552,7 @@ void Hud_UpdateTimedStatusIcon(struct SceneHudState *hud)
     s32 value, digit;
     if (hud->actionOwner->active) {
         hud->controlAnimation.flags &= ~1;
-        Anim_LoadKeyframe(&hud->controlAnimation, hud->motionResource,
+        Anim_LoadKeyframe(&hud->controlAnimation, &hud->motionResource,
                           (u16)Selection_GetDisplayFrame(hud->actionOwner->unk536), 1);
         cell = Hud_GetTilemapCell(0, 1, 6);
         value = Div(hud->actionOwner->active + 59, 60);
@@ -565,7 +563,7 @@ void Hud_UpdateTimedStatusIcon(struct SceneHudState *hud)
         hud->timedStatusIconVisible = 1;
     } else if (gGameState->unk610) {
         hud->controlAnimation.flags &= ~1;
-        Anim_LoadKeyframe(&hud->controlAnimation, hud->motionResource,
+        Anim_LoadKeyframe(&hud->controlAnimation, &hud->motionResource,
                           (u16)Selection_GetDisplayFrame(0x1b), 1);
         cell = Hud_GetTilemapCell(0, 1, 6);
         cell[0] = 0xd000;
@@ -573,7 +571,7 @@ void Hud_UpdateTimedStatusIcon(struct SceneHudState *hud)
         hud->timedStatusIconVisible = 1;
     } else if (gGameState->unk612) {
         hud->controlAnimation.flags &= ~1;
-        Anim_LoadKeyframe(&hud->controlAnimation, hud->motionResource,
+        Anim_LoadKeyframe(&hud->controlAnimation, &hud->motionResource,
                           (u16)Selection_GetDisplayFrame(0x1c), 1);
         cell = Hud_GetTilemapCell(0, 1, 6);
         cell[0] = 0xd000;

@@ -357,12 +357,9 @@ u32 Bestiary_CountUnlockedGroupEntries(s32 group)
 u32 Bestiary_AreAllEntriesUnlocked(void)
 {
     struct GameState *state = gGameState;
-    if ((s32)state->bestiaryUnlocked[0] == -1) {
-        if ((s32)state->bestiaryUnlocked[1] == -1) {
-            if ((state->bestiaryUnlocked[2] & 0x7FFFF) == 0x7FFFF) {
-                return 1;
-            }
-        }
+    if ((s32)state->bestiaryUnlocked[0] == -1 && (s32)state->bestiaryUnlocked[1] == -1 &&
+        (state->bestiaryUnlocked[2] & 0x7FFFF) == 0x7FFFF) {
+        return 1;
     }
     return 0;
 }

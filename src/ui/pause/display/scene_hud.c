@@ -57,7 +57,7 @@ void SceneHud_ShowActionPreview(struct SceneHudState *s)
         ScrollingDialogue_ClearScript();
     } else {
         PauseMenu_ClearSpriteFlags(s, 59, 1);
-        Anim_LoadKeyframe(&s->actionAnimation, s->motionResource, (u16)keyframe, 1);
+        Anim_LoadKeyframe(&s->actionAnimation, &s->motionResource, (u16)keyframe, 1);
         MessageWindow_SetDisplayMode(1);
         MessageWindow_SetMessageTable(s->actionTextScript);
         MessageWindow_SetBounds(2, 16, 28, 2);
@@ -131,7 +131,7 @@ void SceneHud_RefreshActionIcons(struct SceneHudState *owner)
         } else {
             struct AnimSprite *current = ((struct SceneHudState *)base)->categoryWidgets + 10;
             current->flags &= ~1;
-            Anim_LoadKeyframe(w, owner->motionResource, (u16)Selection_GetDisplayFrame(action), 1);
+            Anim_LoadKeyframe(w, &owner->motionResource, (u16)Selection_GetDisplayFrame(action), 1);
             if (*category == 0) {
                 if ((u32)(action - 30) <= 1 || SceneHud_CanApplySelectedAction(action))
                     PauseMenu_SetSpritePalette(w, 0x373);
@@ -158,7 +158,7 @@ void SceneHud_BeginActionIconMotion(struct SceneHudState *s, s32 index, s32 sour
     struct AnimSprite *w = &s->motionWidgets[index];
     w->flags &= ~1;
     Anim_LoadKeyframe(
-        w, s->motionResource,
+        w, &s->motionResource,
         (u16)Selection_GetDisplayFrame(SceneHud_FindCategoryAction(s->actionCategory, source)), 1);
     SceneHud_GetActionIconPosition(&w->position, source);
     SceneHud_GetActionIconPosition(&s->actionTargets[index], target);

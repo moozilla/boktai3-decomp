@@ -27,7 +27,7 @@ void PauseMenu_OnItemUseSelectionUpdate(struct SceneHudState *p)
             Sound_PlaySong(0x192);
         else {
             PauseMenu_AddSpriteFlags(p, 0x3b, 1);
-            PauseMenu_OpenPrompt((void *)p->optionUpperEScript, 2, 1);
+            PauseMenu_OpenPrompt(p->optionUpperEScript, 2, 1);
             PauseMenu_SetConfirmationIndicator(p, 0);
             MenuDisplay_SetPaletteOverrides(p, 0, 0, 1, 0);
             Hud_SetInteractionCallback(p, SceneHud_ResolveActionConfirmation, 1);

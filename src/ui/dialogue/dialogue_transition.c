@@ -44,7 +44,7 @@ void DialogueTransition_UpdateHold(struct DialogueTransition *transition)
 {
     if (DialogueTransition_ConsumeStateEntry(transition))
         gBgFadeLevel = 64;
-    if (transition->ticks >= (u32)transition->delays[transition->index])
+    if (transition->ticks >= transition->delays[transition->index])
         DialogueTransition_SetState(transition, 2);
 }
 
