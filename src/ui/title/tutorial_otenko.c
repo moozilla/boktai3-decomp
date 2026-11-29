@@ -509,12 +509,6 @@ static inline u8 TakeApproachEntry(struct ActorAnimController *p)
     return 0;
 }
 
-static inline u32 frame_factor_v2(u16 v)
-{
-    u32 value = v;
-    return 15 & value;
-}
-
 void Sound_PlaySong(s32);
 
 void ActorShadow_Enable(void *);
@@ -1079,13 +1073,6 @@ static inline void TutorialOtenko_ApplyBob(struct ActorAnimController *p, struct
 static inline void rotate(struct ActorAnimController *p)
 {
     TutorialOtenko_ApplyBob(p, (void *)&p->obj);
-}
-
-static inline u32 frame_factor(u16 v)
-{
-    u32 mask = 15;
-    mask &= v;
-    return mask;
 }
 
 void TutorialOtenko_UpdateRotatingAnimation(struct ActorAnimController *p)
@@ -1731,7 +1718,7 @@ void TutorialOtenko_UpdateRotatingAnimation2(struct ActorAnimController *p)
     }
     if (p->fn)
         p->fn(p);
-    rotate(p);
+    TutorialOtenko_ApplyBob(p, &p->obj);
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
