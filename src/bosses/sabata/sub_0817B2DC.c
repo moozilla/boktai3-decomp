@@ -18,9 +18,9 @@ void sub_0817B2DC(struct SabataAttackActor *p)
                     u8 *subaction = &p->subaction;
                     u8 *choice = &p->choice;
                     u32 *timer = &p->actionTimer;
-                    *action = zero;
-                    *subaction = zero;
-                    *choice = zero;
+                    *action = 0;
+                    *subaction = 0;
+                    *choice = 0;
                     *timer = zero;
                     p->queued = 1;
                     break;
