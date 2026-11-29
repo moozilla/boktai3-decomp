@@ -1,9 +1,13 @@
 #include "scene/camera/camera_tracking.h"
-#include "bosses/vanargand/vanargand_parts.h"
+#include "engine/word_flags.h"
 int abs(int);
 u16 Sqrt(u32);
 s32 Div(s32, s32);
 void Camera_SetPosition(struct CameraPosition *);
+static inline s32 CameraTracking_Shift(s32 value, u32 bits)
+{
+    return value >= 0 ? value >> bits : -((-value) >> bits);
+}
 void CameraTracking_UpdatePosition(struct CameraTracking *tracking)
 {
     struct CameraPosition *first = tracking->first;
@@ -24,12 +28,12 @@ void CameraTracking_UpdatePosition(struct CameraTracking *tracking)
         tracking->scale = tracking->minimum;
     if (tracking->scale > tracking->maximum)
         tracking->scale = tracking->maximum;
-    factor = Vanargand_TruncateShift(tracking->scale * tracking->blend, 7);
-    position.x = first->x + Vanargand_TruncateShift((second->x - first->x) * factor, 8);
-    if (Vanargand_MaskedFlags(&tracking->flags, 1))
+    factor = CameraTracking_Shift(tracking->scale * tracking->blend, 7);
+    position.x = first->x + CameraTracking_Shift((second->x - first->x) * factor, 8);
+    if (WordFlags_Test(&tracking->flags, 1))
         position.y = first->y + 150;
     else
-        position.y = first->y + Vanargand_TruncateShift((second->y - first->y) * factor, 8);
-    position.z = first->z + Vanargand_TruncateShift((second->z - first->z) * factor, 8);
+        position.y = first->y + CameraTracking_Shift((second->y - first->y) * factor, 8);
+    position.z = first->z + CameraTracking_Shift((second->z - first->z) * factor, 8);
     Camera_SetPosition(&position);
 }
