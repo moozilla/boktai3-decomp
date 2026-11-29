@@ -202,24 +202,22 @@ void SabataState_UpdateRestartableAnimation(struct SabataActorStateOwner *owner)
 {
     struct SabataActorState *actor = &owner->actor;
     u32 nextState;
+    u32 state;
+    u8 *request;
     if (SabataState_TakeEntryTrigger(&owner->actor)) {
         actor->animationState = 3;
         ActorVariation_SelectRandomPair(actor, &actor->movementTarget);
         actor->animationPhase = 0;
-        {
-            u32 state = 4;
-            owner->actor.state = state;
-        }
+        state = 4;
+        owner->actor.state = state;
     }
     if (Sabata_GetAttackActivity(&owner->actor))
         Sabata_BeginCombatPhase(&owner->actor, 2);
     else if (Sabata_TakeReachedTarget(actor)) {
         owner->actor.requestedVariant = owner->actor.variant;
-        {
-            u8 *request = &owner->actor.request;
-            nextState = 1;
-            *request = nextState;
-        }
+        request = &owner->actor.request;
+        nextState = 1;
+        *request = 1;
         owner->actor.requestPhase = 0;
         goto setState;
     } else if (owner->actor.pending) {

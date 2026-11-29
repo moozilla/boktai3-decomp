@@ -1117,3 +1117,4 @@ src/bosses/vanargand/Vanargand_UpdateCameraOffset.c	Vanargand_UpdateCameraOffset
 src/bosses/hresvelgr/Hresvelgr_CopyUpdateTable.c	Hresvelgr_CopyUpdateTable	contrived	contrived	0	the unused local table copy is in the ROM (stack copy with no reader); removing it removes code
 src/bosses/sabata/combat_commands.c	SabataState_UpdateSelectedAnimation	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,control-flow,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/sabata/combat_commands.c	SabataState_BeginReverseAnimation	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,control-flow,decl-order) did not come out singly, no hand rewrite yet
+src/bosses/sabata/combat_commands.c	SabataState_UpdateRestartableAnimation	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow,parked-constant,pointer-temp) did not come out singly, no hand rewrite yet
