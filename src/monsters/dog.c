@@ -190,8 +190,7 @@ void Dog_SelectTargetAction(struct ChaseActor *actor)
         s32 angle;
         struct ContactPosition *out = &delta;
         struct ContactPosition *from = &actor->base.body.position;
-        struct ContactPosition *to = &((struct ChaseTarget *)actor->base.tracking.target)->position;
-        SceneActorTerrain_Subtract(out, to, from);
+        SceneActorTerrain_Subtract(out, &(actor->base.tracking.target)->position, from);
         angle =
             RotationPhase_HeadingDistance(Math_Atan2(delta.x, delta.z), actor->base.body.direction);
         if (angle <= 23) {
