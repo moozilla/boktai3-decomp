@@ -1260,9 +1260,8 @@ void TetherActor_AddStatusFlags(u32 a, u32 b)
 
 void TetherActor_RemoveStatusFlags(u32 m)
 {
-    struct TetherActor *p = gTetherActor;
-    if (p) {
-        p->statusFlags &= ~m;
+    if (gTetherActor) {
+        gTetherActor->statusFlags &= ~m;
         gTetherActor->statusTag = 0;
     }
 }
