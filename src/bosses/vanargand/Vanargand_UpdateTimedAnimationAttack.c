@@ -10,6 +10,8 @@ void Vanargand_UpdateTimedAnimationAttack(struct VanargandPairAttack *p)
     struct VanargandBodyAnimation *animation = &p->animation;
     u32 mask = 0x40;
     u32 *flags = &p->flags;
+    u32 one;
+    u32 five;
     value = *flags | mask;
     *flags = value;
     Vanargand_SetPendingCue(p, 1);
@@ -20,21 +22,19 @@ void Vanargand_UpdateTimedAnimationAttack(struct VanargandPairAttack *p)
         p->pending = 0;
         SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 15, 2, 2);
         Anim_SetFrameDurationScale(animation, 0x100);
-        {
-            u32 one = 1;
-            u32 five = 5;
-            p->attackParameter5B8 = one;
-            p->attackParameter5BA = five;
-            PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 0x13);
-            p->phase = 0;
-            p->timer = 0;
-        }
+        one = 1;
+        five = 5;
+        p->attackParameter5B8 = one;
+        p->attackParameter5BA = five;
+        PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 0x13);
+        p->phase = 0;
+        p->timer = 0;
         Sound_PlaySong(0x591);
     }
     switch (p->phase) {
         case 0:
             value = 24;
-            if (++p->timer > value) {
+            if (++p->timer > 24) {
                 p->phase = 1;
                 p->timer = 0;
             }
