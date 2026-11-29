@@ -1424,3 +1424,4 @@ src/bosses/sabata/Sabata_AdvanceStepFromScript.c	Sabata_AdvanceStepFromScript	mi
 src/bosses/hresvelgr/Hresvelgr_GetEnvironmentalLevel.c	Hresvelgr_GetEnvironmentalLevel	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise) did not come out singly, no hand rewrite yet
 src/bosses/hresvelgr/Hresvelgr_EmitFacingMotion.c	Hresvelgr_SetPartApproachMotion	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (decl-order) did not come out singly, no hand rewrite yet
 src/bosses/hresvelgr/Hresvelgr_GetTravelTarget.c	Hresvelgr_GetTravelTarget	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp) did not come out singly, no hand rewrite yet
+src/bosses/hresvelgr/SceneMover_IsNearTarget.c	SceneMover_IsNearTarget	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,magic-numbers) did not come out singly, no hand rewrite yet
