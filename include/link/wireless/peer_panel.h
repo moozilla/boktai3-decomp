@@ -7,6 +7,10 @@
 #include "engine/video/display_sequence.h"
 #include "lib/rfu/rfu_compat.h"
 
+/* Added to a panel style's palette bank and sprite priority. */
+#define WIRELESS_PEER_PALETTE_BASE 503
+#define WIRELESS_PEER_SPRITE_FLAGS 48
+
 struct WirelessPeerStyle {
     s32 resource;
     u8 paletteBank, animation, priority, x, y;

@@ -23,8 +23,10 @@ int WirelessPeerPanel_Init(struct WirelessPeerMenu *owner, struct WirelessPeerPa
 
     resource = ScriptProc_Start(0x922E, 0x4BBF);
     AnimData_Load(panel->graphics, gUnk_0824DE64[kind].resource);
-    AnimData_SelectPaletteBank(panel->graphics, gUnk_0824DE64[kind].paletteBank + 503);
-    Sprite_Init(&panel->sprite, panel->graphics, gUnk_0824DE64[kind].priority | 48);
+    AnimData_SelectPaletteBank(panel->graphics,
+                               gUnk_0824DE64[kind].paletteBank + WIRELESS_PEER_PALETTE_BASE);
+    Sprite_Init(&panel->sprite, panel->graphics,
+                gUnk_0824DE64[kind].priority | WIRELESS_PEER_SPRITE_FLAGS);
     Anim_RestartSequence(&animation, resource, gUnk_0824DE64[kind].animation, 0, 0);
     PlayerCue_StepSequenceEnded(&panel->sprite, &animation);
     panel->sprite.priority = 1;
