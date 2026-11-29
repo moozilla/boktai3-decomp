@@ -165,7 +165,7 @@ void Bee_ResetIdleAnimation(struct ChaseActor *actor)
 {
     if (actor->base.field2B2 != 0)
         actor->base.field2B2 = 0;
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
 }
 
 void Bee_ResetReactionAnimation(struct ChaseActor *actor)
