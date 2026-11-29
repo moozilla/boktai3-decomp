@@ -624,7 +624,7 @@ void Tile_SetEnabledFromScript(void)
         if (tile) {
             if (enabled == 1) {
                 tile->triggerFlags |= 0x200;
-                tile->sprite.flags |= enabled;
+                tile->sprite.flags |= 1;
             } else {
                 tile->triggerFlags &= 0xFDFF;
                 tile->state = 1;
