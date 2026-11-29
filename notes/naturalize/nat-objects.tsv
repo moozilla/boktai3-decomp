@@ -3025,3 +3025,4 @@ src/bosses/hresvelgr/Hresvelgr_BeginRestAnimation.c	Hresvelgr_BeginRestAnimation
 src/bosses/hresvelgr/ActorReaction_BeginCollisionPhase.c	ActorReaction_BeginCollisionPhase	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
 src/bosses/hresvelgr/Hresvelgr_PlayNearestPointTravel.c	Hresvelgr_PlayNearestPointTravel	minor	-	2	pass2: u8 return type replaces the cast
 src/bosses/hresvelgr/Hresvelgr_UpdateRecoilBurstPhase.c	Hresvelgr_UpdateRecoilBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
+src/bosses/hresvelgr/Hresvelgr_UpdateBurstPhase.c	Hresvelgr_UpdateBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
