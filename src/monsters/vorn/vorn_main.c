@@ -2570,21 +2570,21 @@ u32 Vorn_UpdateActionTimers(struct Vorn *);
 
 void SceneActorControl_DispatchControl(void *);
 
-s32 Vorn_OnUpdate(struct ChaseActor *s)
+s32 Vorn_OnUpdate(struct ChaseActor *actor)
 {
     u32 m;
-    Vorn_UpdateBehavior(s);
+    Vorn_UpdateBehavior(actor);
     m = 0x2000;
-    if ((s->base.motionFlags & m) || s->base.hitLockTimer == 0) {
-        Callback_InvokeActor(s, s->base.stateCallbacks[s->base.state2A8]);
+    if ((actor->base.motionFlags & m) || actor->base.hitLockTimer == 0) {
+        Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state2A8]);
         {
-            struct SceneActorChaseTracking *tracking = &s->base.tracking;
+            struct SceneActorChaseTracking *tracking = &actor->base.tracking;
             u32 mask = ~0x20;
             tracking->flags &= mask;
         }
-        SceneActorControl_DispatchControl(s);
+        SceneActorControl_DispatchControl(actor);
     }
-    Vorn_UpdateActionTimers((struct Vorn *)s);
+    Vorn_UpdateActionTimers((struct Vorn *)actor);
     return 1;
 }
 
