@@ -245,14 +245,12 @@ void Ghoul_UpdateDyingState(struct ChaseActor *actor, s32 frame)
     u32 mask;
     if (SceneActorReaction_TakePrepared(actor)) {
         u32 test;
-        u32 value;
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 8);
         test = 2;
-        value = actor->base.motionFlags;
-        test &= value;
+        test &= actor->base.motionFlags;
         if (test == 0) {
             test = 1;
-            test |= value;
+            test |= actor->base.motionFlags;
             actor->base.motionFlags = test;
         }
     }
