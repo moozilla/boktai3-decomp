@@ -2088,3 +2088,4 @@ src/ui/books/monster_book/bestiary.c	Bestiary_AreAllEntriesUnlocked	minor	-	1	on
 src/ui/dialogue/choice_menu.c	ChoiceMenu_PrintText	minor	-	1	declare the message table setter with a pointer parameter
 src/ui/hud/hud_tilemaps.c	SceneHud_DrawClock	minor	-	1	pass 0 for the style in the first branch
 src/ui/hud/display/hud_stat_display.c	Hud_SetUpdateCallback	minor	-	1	callback parameter is a function pointer
+src/ui/hud/display/hud_stat_display.c	Hud_SetInteractionCallback	minor	-	1	page callback parameter is a pointer; keyframe numbers stay

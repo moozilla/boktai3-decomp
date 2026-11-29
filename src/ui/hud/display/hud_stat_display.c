@@ -8,9 +8,9 @@ void Hud_SetUpdateCallback(struct SceneHudState *hud, void (*callback)(struct Sc
     hud->pageFadeTimer = 0;
 }
 
-void Hud_SetInteractionCallback(struct SceneHudState *hud, u32 callback, u32 comparison)
+void Hud_SetInteractionCallback(struct SceneHudState *hud, void *callback, u32 comparison)
 {
-    hud->pageCallback = (void *)callback;
+    hud->pageCallback = callback;
     hud->actionTransferDelay = 0;
     hud->comparisonModifier = comparison;
     if ((u8)comparison) {
