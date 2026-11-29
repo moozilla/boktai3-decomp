@@ -1485,3 +1485,4 @@ src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathTurnState	minor
 src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateTetherReactionState	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (naming,magic-numbers) did not come out singly, no hand rewrite yet
 src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePhaseReactionState	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (naming,magic-numbers) did not come out singly, no hand rewrite yet
 src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePhaseTransitionState	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (decl-order) did not come out singly, no hand rewrite yet
+src/npc/sabata_rider/script.c	SabataRider_CreateFromScript	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor) did not come out singly, no hand rewrite yet
