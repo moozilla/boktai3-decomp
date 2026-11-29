@@ -3,7 +3,6 @@
 #include "system/game_state/game_state.h"
 #include "monsters/armor/scene_combat_colliders.h"
 
-
 void ActorController_SetBehavior(void *, s32);
 void ActorController_SetBehaviorIfFinished(void *, s32);
 s32 Math_Atan2(s32, s32);
@@ -60,14 +59,11 @@ void sub_08188B7C(struct SceneCombatActor *p)
         p->state.common.timer--;
     if ((s16)p->state.common.value6 > 0)
         p->state.common.value6--;
-    if (p->behaviorPhase != 0xFF && p->behavior != 2 && p->behavior != 0x1A && p->behavior != 0x1B &&
-        p->behavior != 0x1C)
+    if (p->behaviorPhase != 0xFF && p->behavior != 2 && p->behavior != 0x1A &&
+        p->behavior != 0x1B && p->behavior != 0x1C)
         return;
-    {
-        struct GameState *tgt = gGameState;
-        dx = tgt->positionX - p->navigation.referencePosition.x;
-        dz = tgt->positionZ - p->navigation.referencePosition.z;
-    }
+    dx = gGameState->positionX - p->navigation.referencePosition.x;
+    dz = gGameState->positionZ - p->navigation.referencePosition.z;
     dx = (dx + 128) >> 8;
     dz = (dz + 128) >> 8;
     ax = dx;
@@ -107,18 +103,17 @@ void sub_08188B7C(struct SceneCombatActor *p)
                     p->state.common.valueA = 0;
                     return;
                 } else {
-                    s16 bh = p->behavior;
-                    if (bh == 3) {
+                    if (p->behavior == 3) {
                         ActorController_SetBehavior(p, 10);
                         p->state.common.value6 = 120;
                         return;
                     }
-                    if (bh == 15) {
+                    if (p->behavior == 15) {
                         ActorController_SetBehavior(p, 0xA);
                         p->state.common.value6 = 0x78;
                         return;
                     }
-                    if ((u8)(bh - 10) <= 1 || bh == 0xD) {
+                    if ((u8)(p->behavior - 10) <= 1 || p->behavior == 0xD) {
                         if ((s16)p->state.common.value6 > 0)
                             return;
                     }
