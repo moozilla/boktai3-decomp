@@ -2662,3 +2662,4 @@ src/ui/pause/status/status_options.c	StatusOptions_GetLevelScaledValue	minor	-	1
 src/ui/town/storage/Storage_CompleteCategoryRemoval.c	Storage_CompleteCategoryRemoval	minor	-	2	pass2: local overlay struct removed
 src/ui/town/solar_bank/SpriteMenu_InitBackground.c	SpriteMenu_InitBackground	minor	-	1	pass2: zero renamed to the fill value it supplies
 src/ui/town/solar_bank/SolarBank_Init.c	SolarBank_Init	minor	-	1	pass2: known-zero reuse removed
+src/ui/town/storage/Storage_InitEntries.c	Storage_InitEntries	minor	-	1	pass2: known-zero reuse removed
