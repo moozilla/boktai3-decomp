@@ -3554,3 +3554,4 @@ src/monsters/ivy/child_group.c	ChildGroup_UpdateTransitionJitter	minor	-	2	pass2
 src/effects/screen/background_controller.c	ScrollingBackground_ClearSlots	minor	-	2	pass2: fill macro replaced
 src/effects/shadows/terrain_shadow.c	Shadow_Initialize	minor	-	1	pass2: manager global typed; casts removed
 src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Init	minor	-	1	pass2: manager global typed; casts removed
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateFromScript	minor	-	1	pass2: position typed as SceneVec; cast removed
