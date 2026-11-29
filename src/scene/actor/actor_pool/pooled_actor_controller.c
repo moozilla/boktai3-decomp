@@ -96,9 +96,7 @@ void Actor_DispatchActionCallback(struct PooledActor *actor)
 void Actor_UpdateCollisionAndEffectTimers(struct PooledActor *actor)
 {
     struct ActorPoolManager *manager = ActorPool_GetManager();
-    int selected = 0;
-    if (manager->updateSlot == actor->updateSlot)
-        selected = 1;
+    int selected = manager->updateSlot == actor->updateSlot;
     if (selected) {
         if (PooledActor_TestFlags(actor, 4))
             Collider_Refresh(&actor->hitSensor);
