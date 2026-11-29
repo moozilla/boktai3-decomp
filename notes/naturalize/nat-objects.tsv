@@ -2410,3 +2410,4 @@ src/ui/dialogue/message_window/message_window.c	MessageWindow_Update	minor	-	1	p
 src/ui/dialogue/text_interpreter/Text_CopyStringPair.c	Text_CopyStringPair	minor	-	1	pass2: literal zero reloads a register the ROM reuses from the loop
 src/ui/dialogue/text_interpreter/Text_FormatDecimal.c	Text_FormatDecimal	minor	-	1	pass2: the final digit is a counting loop in the ROM, not an extractor call
 src/ui/dialogue/text_interpreter/TextState_ClearSelectedChoices.c	TextState_ClearSelectedChoices	minor	-	1	pass2: typed parameter
+src/ui/dialogue/text_interpreter/TextState_RunSelectedProcedures.c	TextState_RunSelectedProcedures	minor	-	1	pass2: typed parameter

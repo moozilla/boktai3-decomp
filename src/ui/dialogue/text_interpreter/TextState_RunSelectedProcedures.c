@@ -1,9 +1,7 @@
 #include "ui/dialogue/message_window.h"
 
-
-void TextState_RunSelectedProcedures(void *playback)
+void TextState_RunSelectedProcedures(struct MessagePlaybackState *state)
 {
-    struct MessagePlaybackState *state = playback;
     u32 i;
 
     for (i = 0; i < state->selectedCount; i++)

@@ -64,7 +64,7 @@ u32 TextState_SetString(void *, u32, u32);
 u32 TextState_SetNumber(void *, int, int);
 int TextState_StepPlayback(void *);
 void TextState_ClearSelectedChoices(struct MessagePlaybackState *);
-void TextState_RunSelectedProcedures(void *);
+void TextState_RunSelectedProcedures(struct MessagePlaybackState *);
 u32 sub_08227E9C(void);
 u32 Script_GetValueSafe(void);
 u32 MessageWindow_IsCreated(void);
