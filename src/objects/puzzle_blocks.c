@@ -256,18 +256,12 @@ void PuzzleBlock_ApplyTerrainInteraction(struct SceneCollider *contact, void *un
         }
     }
     if (applied) {
-        if ((u16)(actor->kind - 1) <= 1) {
-            if (actor->health <= 0)
-                actor->health = 1;
-            else
-                goto sound;
-        }
+        if ((u16)(actor->kind - 1) <= 1 && actor->health <= 0)
+            actor->health = 1;
         if (actor->health < 0)
             actor->health = 0;
-        else {
-        sound:
+        else
             Sound_PlaySong(0x13E);
-        }
     }
 }
 
