@@ -2165,35 +2165,35 @@ static inline void Dog_ClearAttackFlags(struct Dog *ctx, u32 bits)
     SceneActorChase_AndWordFlags(&ctx->flags, ~bits);
 }
 
-void Dog_UpdateLeapAttack(struct ChaseActor *a)
+void Dog_UpdateLeapAttack(struct ChaseActor *actor)
 {
-    struct Dog *context = a->base.context;
-    if (SceneActorControl_TakeStateEntry(a)) {
+    struct Dog *context = actor->base.context;
+    if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorChase_AndWordFlags(&context->flags, ~8);
-        SceneActorReaction_EnableMotionFlags(0x100, &a->base.motionFlags);
-        SceneActorChase_SetControl(a, Dog_UpdateLeapWindup, 34);
-        Dog_ClearAttackFlags(a->base.context, 2);
+        SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
+        SceneActorChase_SetControl(actor, Dog_UpdateLeapWindup, 34);
+        Dog_ClearAttackFlags(actor->base.context, 2);
         {
             void *collider = &context->collider;
-            u32 damage = a->base.attacks.first[1];
-            u32 response = a->base.attacks.second[1];
-            u32 power = a->base.attacks.flags[1];
-            u32 extra = a->base.attacks.parameter[1];
+            u32 damage = actor->base.attacks.first[1];
+            u32 response = actor->base.attacks.second[1];
+            u32 power = actor->base.attacks.flags[1];
+            u32 extra = actor->base.attacks.parameter[1];
             Collider_SetAttackProperties(collider, damage, response, 0, power, extra);
         }
         context->retreatCount = 0;
         context->nearTimer = context->nearDistance;
     }
-    if (a->base.stepDone) {
+    if (actor->base.stepDone) {
         context->nearTimer = context->nearDistance;
         {
-            u16 *flags = &a->base.motionFlags;
+            u16 *flags = &actor->base.motionFlags;
             u32 mask = ~0x100;
             *flags = mask & *flags;
         }
-        Dog_SelectRetreatOrChase(a);
+        Dog_SelectRetreatOrChase(actor);
     } else
-        a->base.counter2AC++;
+        actor->base.counter2AC++;
 }
 
 void SceneActorAnimation_EmitDirectionalTrail(struct ChaseActor *a, s32 frame);
