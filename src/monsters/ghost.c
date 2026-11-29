@@ -1607,15 +1607,15 @@ static inline void Show(struct ChaseActor *input)
 
 // confidence=low: flickers the drawable and shadow during a pending visibility transition.
 
-void Ghost_TickVisibilityTransition(struct ChaseActor *input)
+void Ghost_TickVisibilityTransition(struct ChaseActor *actor)
 {
     struct Ghost *state;
-    if (SceneActor_ActionsBlocked(input))
+    if (SceneActor_ActionsBlocked(actor))
         return;
     {
 
         u32 mask;
-        state = input->base.context;
+        state = actor->base.context;
         mask = 0x60;
         if (!(SceneActorControl_TestFlags(state->flags, mask)))
             return;
@@ -1627,14 +1627,14 @@ void Ghost_TickVisibilityTransition(struct ChaseActor *input)
         counter = (u32)state->visibilityTimer << 16;
         if ((counter >> 16) <= 19) {
             if ((u8)(counter >> 18) & 1)
-                Show(input);
+                Show(actor);
             else
-                Hide(input);
+                Hide(actor);
         } else if ((counter >> 16) <= 29) {
             if ((u8)(counter >> 17) & 1)
-                Show(input);
+                Show(actor);
             else
-                Hide(input);
+                Hide(actor);
         } else {
             u32 mask = 0x20;
             u32 *flags;
@@ -1642,20 +1642,20 @@ void Ghost_TickVisibilityTransition(struct ChaseActor *input)
             active = state->flags & mask;
             flags = &state->flags;
             if (SceneActorControl_TestFlags(active, ~0)) {
-                ((struct ActorSprite *)input->base.drawable)->flags &= ~1;
+                ((struct ActorSprite *)actor->base.drawable)->flags &= ~1;
                 {
                     u32 mask = ~0x20;
                     *flags &= mask;
                 }
-                ActorShadow_Enable(input->base.shadow);
+                ActorShadow_Enable(actor->base.shadow);
             } else {
-                u32 *field = input->base.drawable;
+                u32 *field = actor->base.drawable;
                 *field = (*field) | 1;
                 {
                     u32 mask = ~0x40;
                     *flags &= mask;
                 }
-                ActorShadow_Disable(input->base.shadow);
+                ActorShadow_Disable(actor->base.shadow);
             }
         }
     }
