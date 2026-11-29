@@ -3485,3 +3485,67 @@ src/monsters/statue/Statue_UpdateDamageState.c	Statue_UpdateDamageState	minor	-	
 src/monsters/axe_armor/AxeArmor_FireProjectile.c	AxeArmor_FireProjectile	minor	-	1	pass2: pointer alias to a local vector is the matching form; direct member access reloads from the stack
 src/monsters/axe_armor/AxeArmor_UpdateDeath.c	AxeArmor_UpdateDeath	minor	-	1	pass2: pointer alias to a local vector is the matching form; direct member access reloads from the stack
 src/monsters/cannons/plasma/PlasmaCannon_UpdateDefeatEffect.c	PlasmaCannon_UpdateDefeatEffect	minor	-	1	pass2: pointer alias to a local vector is the matching form; direct member access reloads from the stack
+src/monsters/vorn/vorn_main.c	Vorn_SelectRecoveryAction	minor	-	1	pass2: direct form tried or signature retype only moves casts to callers; shared prototypes disagree on the actor type
+src/monsters/mummy/mummy_entry.c	Mummy_ResumePlayerPursuit	minor	-	1	pass2: direct form tried or signature retype only moves casts to callers; shared prototypes disagree on the actor type
+src/monsters/dog.c	Dog_ResumeAfterReaction	minor	-	1	pass2: direct form tried or signature retype only moves casts to callers; shared prototypes disagree on the actor type
+src/monsters/dog.c	SceneActorMotion_UpdateTargetTransition	minor	-	1	pass2: direct form tried or signature retype only moves casts to callers; shared prototypes disagree on the actor type
+src/monsters/octopus.c	Octopus_UpdateActiveCollider	minor	-	1	pass2: direct form tried or signature retype only moves casts to callers; shared prototypes disagree on the actor type
+src/monsters/dog.c	Dog_UpdateArrivalAnimation	minor	-	1	pass2: direct form tried or signature retype only moves casts to callers; shared prototypes disagree on the actor type
+src/monsters/ghoul_states.c	Ghoul_OnAttackCollision	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/ghoul_states.c	Ghoul_UpdateDeathAnimation	minor	-	1	pass2: skipped: motion-flag accessor loads the word before the mask; frame numbers left with it
+src/monsters/slime.c	Slime_UpdateShake	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/slime.c	Slime_RunDefeatScript	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/slime.c	Slime_UpdateActionScript	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/slime.c	Slime_PlayPendingSound	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/slime.c	Slime_ProcessPendingStateChange	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/bee.c	Bee_UpdateDefeat	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/bee.c	Bee_ReturnToPlayerWhenStopped	minor	-	1	pass2: skipped: player position cast needs Player.position retyped across many users
+src/monsters/bee.c	Bee_UpdateFlightHeight	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/bee.c	Bee_GetMovementAnimationCode	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/bee.c	Bee_DisableMovement	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/bee.c	Bee_SetTrackingReactionFlag	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/bee.c	SceneActorControl_TickPendingTarget	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/bee.c	Bee_ApproachSavedPlayerPosition	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/bee.c	Bee_UpdateWanderPause	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/bee.c	Bee_OnPlayerInteraction	minor	-	1	pass2: skipped: player position cast needs Player.position retyped across many users
+src/monsters/bee.c	Bee_Destroy	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/ghost.c	SceneActorBehavior_OnContactForward	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/ghost.c	Ghost_DecelerateMovement	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/ghost.c	SceneActor_BeginLinkedIdleReaction	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/ghost.c	Ghost_SelectRandomRouteEntry	minor	-	1	pass2: skipped: pointer alias keeps two registers in the ROM
+src/monsters/ghost.c	SceneActor_InitLinkedReactionColliders	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/ghost.c	Ghost_ResetMovementState	minor	-	1	pass2: skipped: player position cast needs Player.position retyped across many users
+src/monsters/ghost.c	Ghost_EndPlayerSlowdown	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/lun.c	Lun_UpdateWaitingAnimation	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/lun.c	Lun_BeginLinkedIdleReaction	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/lun.c	Lun_SelectRandomRouteEntry	minor	-	1	pass2: skipped: pointer alias keeps two registers in the ROM
+src/monsters/lun.c	ActorContact_InitializeBodyAndSecondary	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/lun.c	Lun_EnterIdleOrCopyCell	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/lun.c	Lun_FollowParticipantDisplacement	minor	-	1	pass2: skipped: player position cast needs Player.position retyped across many users
+src/monsters/lun.c	RouteActor_UpdatePlayerDestinationPhase	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/lun.c	Lun_OnPlayerTargetInit	minor	-	1	pass2: skipped: player position cast needs Player.position retyped across many users
+src/monsters/lun.c	Lun_Destroy	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/crow.c	Crow_OnAttackContact	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/crow.c	Crow_OnBodyContact	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/crow.c	Crow_UpdatePeriodicAnimation	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/crow.c	Crow_UpdateDefeat	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/crow.c	Crow_UpdateWanderTimer	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/crow.c	Crow_ApproachPlayer	minor	-	1	pass2: skipped: player position cast needs Player.position retyped across many users
+src/monsters/crow.c	Crow_BeginScriptedAction	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/crow.c	Crow_DisableAttackCollision	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/crow.c	Crow_BeginReaction	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/crow.c	Crow_Destroy	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/spider.c	Spider_ClearGroupFlag	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/spider.c	SceneActor_IsWithinTetherRange	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/spider.c	SceneActorPlacement_UpdateTetherTimer	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/spider.c	Spider_SelectRandomEntry	minor	-	1	pass2: skipped: pointer alias keeps two registers in the ROM
+src/monsters/centipede/tentacle_body.c	CentipedeBody_OnAttackCollision	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/centipede/CentipedeBody_ConvergeReactionMotion.c	CentipedeBody_ConvergeReactionMotion	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/centipede/SceneActorPlacement_UpdateFlaggedResponse.c	SceneActorPlacement_UpdateFlaggedResponse	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/centipede/SpritePool_ConsumeStateFlag.c	SpritePool_ConsumeStateFlag	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/centipede/ActorTrail_ApplyAngularOffsets.c	ActorTrail_ApplyAngularOffsets	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/centipede/sub_080AA240.c	sub_080AA240	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/centipede/ActorTrail_RemoveLastSegment.c	ActorTrail_RemoveLastSegment	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/centipede/ActorTrail_RemoveAllSegments.c	ActorTrail_RemoveAllSegments	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/golem/golem_main.c	Skeleton_LookupAnimationEntry	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
+src/monsters/golem/golem_main_2.c	Golem_ChargeOrApproach	minor	-	1	pass2: skipped: typing the golem context through the helpers moves allocation (6 branches differ)
