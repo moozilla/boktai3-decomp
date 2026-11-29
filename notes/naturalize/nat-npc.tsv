@@ -1297,3 +1297,4 @@ src/npc/manager/scene_actor_animation.c	Actor_UpdateTargetFacing	contrived	-	0	o
 src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathWaitState	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow,pointer-temp) did not come out singly, no hand rewrite yet
 src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathActionState	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow,pointer-temp) did not come out singly, no hand rewrite yet
 src/npc/sabata_rider/ActorScript_ParseParams.c	ActorScript_ParseParams	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,magic-numbers) did not come out singly, no hand rewrite yet
+src/npc/sabata_rider/SceneActor_DispatchCommands.c	SceneActor_DispatchCommands	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor,cast-noise,control-flow) did not come out singly, no hand rewrite yet

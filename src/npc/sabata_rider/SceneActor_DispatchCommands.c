@@ -48,6 +48,7 @@ s32 SceneActor_DispatchCommands(struct RegistryActor *p)
     s32 i;
     struct RegistryActorCommand *cmd;
     struct ContactPosition *screen;
+    struct SceneEventDispatchState *g;
 
     if (!RegistryActor_TestMotionFlags(REGISTRY_ACTOR_MOTION_COMMANDS, m))
         return 0;
@@ -63,10 +64,8 @@ s32 SceneActor_DispatchCommands(struct RegistryActor *p)
     i = 0;
     if (i < queue->count[gSceneEventDispatchState->phase])
         do {
-            {
-                struct SceneEventDispatchState *g = gSceneEventDispatchState;
-                cmd = (void *)queue->pending[g->phase][i];
-            }
+            g = gSceneEventDispatchState;
+            cmd = (void *)queue->pending[g->phase][i];
             switch (cmd->type) {
                 case 0:
                     m->x = cmd->x << 12;
@@ -99,9 +98,7 @@ s32 SceneActor_DispatchCommands(struct RegistryActor *p)
                 case 4:
                     if (cmd->x == 0) {
                         p->control.attachment = ActorAttachment_UpdateFromDescriptor(
-                            p->control.attachment,
-                            (struct RegistryActorAttachment *)&p->control.owner, 0, 1, 0, 0, 0,
-                            -20);
+                            p->control.attachment, &p->control.owner, 0, 1, 0, 0, 0, -20);
                         Sound_PlaySong(0x1B1);
                     }
                     break;
