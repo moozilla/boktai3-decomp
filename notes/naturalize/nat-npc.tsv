@@ -3659,3 +3659,6 @@ src/system/game_state/GameState_ResetChallengeRecords.c	GameState_ResetChallenge
 src/system/game_state/SceneState_IncrementCounters.c	SceneState_IncrementCounters	minor	minor	1	unchanged: fourth counter also clamps below zero; Increment helper does not match it
 src/system/clock/Clock_ReadValidatedRtcDateTime.c	Clock_ReadValidatedRtcDateTime	minor	-	1	struct RtcDateTime with named fields; month/day range tests written as ranges; year local is plain u32
 src/system/clock/Clock_SyncFromRtc.c	Clock_SyncFromRtc	minor	-	1	struct RtcDateTime with named fields; month/day range tests written as ranges; year local is plain u32
+src/system/clock/clock_events.c	ClockEvents_Create	minor	minor	1	unchanged: Task_SetCallbacks takes void (*)(void *); object-typed callbacks need the casts or untyped signatures
+src/system/clock/Time_CalculateSolarRiseTransitSet.c	Time_CalculateSolarRiseTransitSet	minor	minor	1	unchanged: hoisting the block's doubles changes stack slot layout (90.9% in every order tried)
+src/system/game_state/GameState_HasEquipmentFromScript.c	GameState_HasEquipmentFromScript	minor	-	1	the other path falls off the end; explicit return under UBFIX
