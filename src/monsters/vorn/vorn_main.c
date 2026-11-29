@@ -1721,7 +1721,7 @@ u8 Vorn_SelectReachableEscapeCell(struct ChaseActor *actor, u32 savedDirection)
     u32 found = 0;
     s32 range = 2;
     s32 dest;
-    for (;;) {
+    while (!found && range > 0) {
         for (tries = 0; tries < 4; tries++) {
             dest = Vorn_SweepEscapeCells(actor, range);
             if (dest != actor->base.terrainCell) {
@@ -1732,9 +1732,8 @@ u8 Vorn_SelectReachableEscapeCell(struct ChaseActor *actor, u32 savedDirection)
         }
         range--;
         actor->base.body.direction = savedDirection;
-        if (found || range <= 0)
-            break;
     }
+
     Vorn_CellCenter(dest, &target);
 
     group = &actor->group;
