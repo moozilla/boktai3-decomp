@@ -2229,3 +2229,17 @@ src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffect_InitCollider	mino
 src/effects/sprites/sprite_effect/SpriteParticle_SpawnBatch.c	SpriteParticle_SpawnBatch	minor	-	1	unused symbol-renaming defines removed
 src/effects/sprites/sprite_effect/SpriteEffectSet_LoadResources.c	SpriteEffectSet_LoadResources	minor	-	1	pool pointer typed; raw offsets became fields
 src/effects/sprites/sprite_effect/SceneSpriteBurst_InitManager.c	SceneSpriteBurst_InitManager	minor	-	1	takes the pool pointer instead of s32
+src/effects/particles/spread_shot.c	SpreadShot_Create	minor	-	0	inlining either forwarding wrapper changes agbcc argument setup; only one of four call sites can go
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_EmitParticle	minor	-	0	RNG sample casts force arithmetic shift of the u16-table read
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_ProcessMessages	minor	-	0	direct store loads the callback address in a different order; wrappers stay
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_Initialize	minor	-	0	direct store loads the callback address in a different order; wrappers stay
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_StopEmitting	minor	-	0	direct store loads the callback address in a different order; wrappers stay
+src/effects/particles/sabata_frost.c	SceneNpc_SetSpecialModeFromScript	minor	-	0	literal store materializes the constant after the earlier stores; local stays
+src/effects/particles/sabata_frost.c	SabataFrost_StartEmission	minor	-	0	direct callback store orders the address load differently; temp stays
+src/effects/sprites/sprite_effect/SpriteGroup_RemoveEntry.c	SpriteGroup_RemoveEntry	minor	-	0	slot local forces the load order of the signed slot byte; block stays
+src/effects/sprites/sprite_effect/SpriteParticle_ClaimEffectSlot.c	SpriteParticle_ClaimEffectSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/sprites/sprite_effect/SpriteGroup_RemoveSprites.c	SpriteGroup_RemoveSprites	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffectPool_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffect_UpdateBlinkAndExpire	minor	-	0	alias is a real register copy; removing it changes allocation
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffectPool_Update	minor	-	0	array indexing swaps the add operands; manual address arithmetic stays
+src/effects/particles/trap_and_spell_effects/TrapSpellParticles_CreateBurst.c	TrapSpellParticles_CreateBurst	minor	-	1	parameters named and typed like SpriteParticle_Create; position is a pointer; resource ids stay literal
