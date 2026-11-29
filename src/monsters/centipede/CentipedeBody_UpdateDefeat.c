@@ -90,8 +90,7 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         actor->base.restart = 0;
         SceneActorPlacement_PlayCategoryEventSound(actor);
         {
-            struct ContactCollider *c = &actor->base.colliderA;
-            c->flags |= 4;
+            (&actor->base.colliderA)->flags |= 4;
         }
     }
     if (Mod(frame, 10) == 0) {
