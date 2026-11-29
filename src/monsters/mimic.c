@@ -193,11 +193,6 @@ static inline u8 HasMode(struct Mimic *p)
     return 0;
 }
 
-static inline s32 SpeedBase(struct Mimic *context)
-{
-    return context->leapSpeed - 2;
-}
-
 // confidence=low: generic scene actor leap; species ownership is not established.
 
 void SceneActor_LeapTowardTarget(struct ChaseActor *actor)
@@ -248,15 +243,12 @@ void SceneActor_LeapTowardTarget(struct ChaseActor *actor)
             gRandomIndex = (gRandomIndex + 1) & 1023;
             {
                 u32 random = samples[gRandomIndex];
-                s32 base = SpeedBase(context);
+                s32 base = context->leapSpeed - 2;
                 speed = base + (random & 3);
             }
         }
-        {
-            s32 angle = Math_Atan2(delta.x, delta.z);
-            actor->base.body.direction = angle;
-            Polar(&actor->base.secondaryMotion, actor->base.body.direction, speed);
-        }
+        actor->base.body.direction = Math_Atan2(delta.x, delta.z);
+        Polar(&actor->base.secondaryMotion, actor->base.body.direction, speed);
         actor->base.secondaryMotion.y = 24;
         SceneActorAnimation_SelectEntryFlags(
             (void *)actor, 14, SceneActor_GetDirectionFlags(actor->base.body.direction));
