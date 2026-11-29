@@ -21,7 +21,7 @@ s32 AxeArmor_UpdateAttackTiming(struct AxeArmor *enemy)
     } else {
         s32 value = Mod(enemy->timer, enemy->interval);
         if (!value) {
-            Anim_RestartSequence(&enemy->sequence, enemy->resource, 3, (u8)enemy->facing, value);
+            Anim_RestartSequence(&enemy->sequence, enemy->resource, 3, (u8)enemy->facing, 0);
             enemy->update = AxeArmor_UpdateCountdown;
         }
     }
