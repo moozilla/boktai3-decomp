@@ -2901,3 +2901,10 @@ src/bosses/count/SceneActorAnimation_UpdateImpactHazard.c	SceneActorAnimation_Up
 src/bosses/count/SceneActors_UpdateRouteProjectileAttack.c	SceneActors_UpdateRouteProjectileAttack	minor	-	2	pass2: recasts replaced by typed fields
 src/bosses/count/SceneActors_UpdateTravelProjectileAttack.c	SceneActors_UpdateTravelProjectileAttack	minor	-	2	pass2: recasts replaced by typed fields
 src/bosses/count/SceneActors_UpdateContractingShake.c	SceneActors_UpdateContractingShake	minor	-	1	pass2: position casts removed: StateActor.targetPosition is a ContactPosition
+src/bosses/count/SceneActors_UpdateExpandingShake.c	SceneActors_UpdateExpandingShake	minor	-	1	pass2: position casts removed: StateActor.targetPosition is a ContactPosition (committed with SceneActors_UpdateContractingShake)
+src/bosses/count/SceneActors_UpdateAnchoredReaction.c	SceneActors_UpdateAnchoredReaction	minor	-	1	pass2: position casts removed: StateActor.targetPosition is a ContactPosition (committed with SceneActors_UpdateContractingShake)
+src/bosses/count/SceneActors_UpdateBlinkReaction.c	SceneActors_UpdateBlinkReaction	minor	-	1	pass2: position casts removed: StateActor.targetPosition is a ContactPosition (committed with SceneActors_UpdateContractingShake)
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_SelectResource	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/SceneActorAnimation_UpdateFlashAlternatingRepeat.c	SceneActorAnimation_UpdateFlashAlternatingRepeat	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_SnapReactionPosition	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateActionController	minor	-	1	pass2: raw offset replaced by StateActor.unkA1

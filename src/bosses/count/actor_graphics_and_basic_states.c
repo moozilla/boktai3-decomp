@@ -1540,8 +1540,7 @@ extern u32 gUnk_08604EFC[];
 
 void SceneActorState_UpdateActionController(struct StateActor *p)
 {
-    /* Raw offset: 0xA1 is still unknown in state_actor.h (within unkA0). */
-    ((u8 *)p)[0xa1] = 0;
+    p->unkA1 = 0;
     Callback_InvokeActor(p, gUnk_08604EFC[p->actionMode]);
 }
 
