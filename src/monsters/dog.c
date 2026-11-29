@@ -2747,6 +2747,7 @@ static inline void clearRouteFlag(u32 *flags)
 
 void Dog_ResetIdleControl(struct ChaseActor *actor)
 {
+    u32 mask;
     if (Chase_TakeArrived(actor)) {
         struct SceneActorChaseTracking *tracking;
         struct SceneActorRegistryControl *control;
@@ -2755,11 +2756,9 @@ void Dog_ResetIdleControl(struct ChaseActor *actor)
         actor->group.common.gate.flags = 0;
         actor->group.common.gate.counter = 0;
         flags = &actor->base.motionFlags;
-        {
-            u32 mask = ~0x380;
-            mask &= *flags;
-            *flags = mask;
-        }
+        mask = ~0x380;
+        mask &= *flags;
+        *flags = mask;
         tracking = &actor->base.tracking;
         {
             s32 mask = ~0x18;
