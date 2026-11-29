@@ -3274,8 +3274,7 @@ void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame)
         actor->base.hitLockTimer = 0;
         {
             u32 mask = 0x20000;
-            u32 *flags = &actor->base.statusFlags;
-            *flags |= mask;
+            actor->base.statusFlags |= mask;
         }
     }
     if (frame > 6) {
@@ -3297,8 +3296,7 @@ void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame)
             }
             {
                 u32 mask = 0x400;
-                u32 *flags = &actor->base.behaviorFlags;
-                *flags |= mask;
+                actor->base.behaviorFlags |= mask;
             }
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
             SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
