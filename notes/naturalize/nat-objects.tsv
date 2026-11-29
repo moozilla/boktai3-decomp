@@ -1229,3 +1229,4 @@ src/scene/actor/registry/SceneActorRegistry_ResetRoute.c	SceneActorRegistry_Rese
 src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c	SceneActorRegistry_RestoreActorDefaults	contrived	-	50	duplicated restore block in both branches is the ROM layout; responseIndex local, flags pointer and collider temp stay (plain forms differ)
 src/scene/actor/control/SceneActorControl_StartPositionCurve.c	SceneActorControl_StartPositionCurve	contrived	-	15	nothing of note
 src/scene/actor/control/SceneActorControl_TryActivateNearby.c	SceneActorControl_TryActivateNearby	contrived	-	25	TryPlayer keeps its pointer parameters
+src/scene/actor/control/SceneActorControl_ApplyRecoveryContact.c	SceneActorControl_ApplyRecoveryContact	contrived	-	22	contact/amount union, healthPtr/cap heal branch and LocalState/flag wrappers stay (rewrites spread through register allocation)
