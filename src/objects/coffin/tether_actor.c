@@ -2465,9 +2465,8 @@ void TetherActor_UpdateAuxiliaryTransition(struct TetherActor *actor)
     frame = frameBits;
     if (frame <= 63) {
         actor->position.y = (actor->position.y * 7 + actor->auxiliaryOrigin.y) >> 3;
-        goto show;
-    }
-    if (frame <= 127) {
+        visible = TRUE;
+    } else if (frame <= 127) {
         s32 shake = (ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 1) * 17 - 8;
         actor->shakeX = shake;
         actor->shakeZ = -shake;
@@ -2490,7 +2489,6 @@ void TetherActor_UpdateAuxiliaryTransition(struct TetherActor *actor)
             emit = TRUE;
     }
     if (visible) {
-    show:
         DisplayAnimation_ClearFlags(&actor->display.animation, 1);
         actor->auxiliarySprite.flags &= ~1;
         position = &actor->auxiliarySprite.position;

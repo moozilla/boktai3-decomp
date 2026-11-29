@@ -952,3 +952,4 @@ src/objects/coffin/tether_actor.c	TetherActor_SetCardinalEntry	contrived	-	13	un
 src/objects/coffin/tether_actor.c	TetherActor_TestMatchingStatus	contrived	-	7	goto labels replaced by nested ifs with separate returns
 src/objects/coffin/tether_actor.c	TetherActor_SelectNextState	contrived	-	33	unchanged: gotos stay; all 24 case orders and both if orientations keep the other copy of the shared return-1/return-0x11 tails (jump2 cross-jump)
 src/objects/coffin/tether_actor.c	TetherActor_OnChargeContact	contrived	-	20	flag test uses ContactCollider_TestFlags (parked 0x800 gone); stays: responseMask (statRewardFlags & 1 loads the field before the 1), inputActor alias (parameter move order)
+src/objects/coffin/tether_actor.c	TetherActor_UpdateAuxiliaryTransition	contrived	-	38	goto into the visible block is an if/else-if arm setting visible; stays: frame/frameBits pair and mask local (agbcc ties the and to the constant register only with the u32 m = K; m &= v form)
