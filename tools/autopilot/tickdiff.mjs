@@ -7,7 +7,8 @@
 // by global (types.json) and, for heap words, left as an address.
 //
 //   node tools/autopilot/tickdiff.mjs build/autopilot/run1 FROM TO [--base K] [--keep]
-//   (--base K: the noise floor is every byte that differs in the first K ticks)
+//   (--base K: the noise floor is every byte that differs in the first K ticks;
+//    --more N: report N more divergences after the first, each new bytes only)
 //
 // Output: build/autopilot/tickdiff/{port,rom}.bin (deleted unless --keep) and a report.
 import fs from 'node:fs';
@@ -56,7 +57,7 @@ for (const line of lines) {
   if (!left) break;
 }
 fs.writeFileSync(path.join(out, 'harness.txt'), script.join('\n') + '\n');
-runRom(path.join(out, 'harness.txt'), out, { save: run.save, render: false, timeout: 600_000 });
+runRom(path.join(out, 'harness.txt'), out, { save: run.save, render: false, timeout: 1_800_000 });
 
 // Port side: hooks installed at boot see the replayed movie
 let ticks = 0, s;
@@ -106,6 +107,9 @@ for (let t = 0; t < BASE; t++) {
 if (BASE) console.log(`noise floor over ticks ${FROM}..${FROM + BASE - 1}: ${noise.size} bytes`);
 const dense = (offs) => { const runs = []; for (const o of offs) { const l = runs[runs.length - 1]; if (l && o - l[1] <= 4) l[1] = o; else runs.push([o, o]); } return runs; };
 for (const [lo, hi] of dense([...noise].sort((a, b) => a - b)).slice(0, 40)) console.log(`  noise ${nameOf(addrOf(lo))} .. +${hi - lo + 1}`);
+// --more N: after a divergence, fold its bytes into the noise and report the next N
+// (padding copied from uninitialized stack differs harmlessly; the real split may come later)
+let more = +opt('--more', 0);
 for (let t = 0; t < n; t++) {
   const portOffset = t * REC, romOffset = t * ROM_REC, diff = [];
   if (t >= BASE) {
@@ -114,7 +118,7 @@ for (let t = 0; t < n; t++) {
   const romKeys = readPressedKeys(romMemory, romOffset + REC);
   const keyDiffers = portKeys[t] !== romKeys;
   if (!diff.length && !keyDiffers) continue;
-  console.log(`first divergence at tick ${FROM + t} (frame ${portFrames[t]}): ${diff.length} bytes`);
+  console.log(`${more === +opt('--more', 0) ? 'first divergence' : 'next divergence'} at tick ${FROM + t} (frame ${portFrames[t]}): ${diff.length} bytes`);
   if (keyDiffers)
     console.log(`  KEYINPUT pressed mask port 0x${portKeys[t].toString(16)} rom 0x${romKeys.toString(16)}`);
   for (const [lo, hi] of dense(diff).slice(0, 60)) {
@@ -122,7 +126,8 @@ for (let t = 0; t < n; t++) {
     const hx = (B, base) => B.subarray(base + lo, base + hi + 1).toString('hex');
     console.log(`  ${nameOf(a)} (0x${a.toString(16)}, ${len} B) port ${hx(P, portOffset)} rom ${hx(R, romOffset)}`);
   }
-  break;
+  if (more-- <= 0) break;
+  for (const o of diff) noise.add(o);
 }
 if (process.argv.includes('--keep')) {
   const ram = Buffer.alloc(portCount * REC);
