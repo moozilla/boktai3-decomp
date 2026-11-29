@@ -35,7 +35,7 @@ u32 Centipede_RecoverFromSegmentLoss(struct ChaseActor *p)
     ClearHalf(MotionFlags(p), ~0x100);
     {
         u16 bit = 4;
-        bit = bit | body->attackFlags;
+        bit |= body->attackFlags;
         body->attackFlags = bit;
     }
     body->hitReactionTimer = 240;
