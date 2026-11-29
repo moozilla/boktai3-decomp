@@ -29,6 +29,9 @@ void StoryCharacter_RunPaletteFlashSequence(u32 a, struct SceneActor *p, s32 a2)
         p->finished = 0;
         DisplayAnimation_SetFlags(&p->drawable.common, 2);
         switch (p->variant) {
+            case 27:
+                animId = 0x10;
+                break;
             case 4:
             case 5:
             case 6:
@@ -53,11 +56,6 @@ void StoryCharacter_RunPaletteFlashSequence(u32 a, struct SceneActor *p, s32 a2)
             case 26:
             case 28:
             case 29:
-                animId = 0;
-                break;
-            case 27:
-                animId = 0x10;
-                break;
             default:
                 animId = 0;
                 break;
