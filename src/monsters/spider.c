@@ -117,7 +117,7 @@ void Spider_SelectActiveAnimation(u8 *p)
 
 void Spider_SelectIdleAnimation(u8 *p)
 {
-    if (p[0x2b2] != 0)
+    if (p[0x2b2])
         p[0x2b2] = 0;
     SceneActorAnimation_SelectDirectionalEntry(p, 0);
 }
