@@ -6,12 +6,6 @@
 
 s32 ScaledShadow_Initialize(void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 Div(s32, s32);
-static inline s32 ReadOptional(void)
-{
-    if (Script_GetPc())
-        return Script_GetValue();
-    return 0;
-}
 // confidence=low: script options initialize a member of Pool184's actor group.
 void LootDeposit_CreateFromScript(void)
 {
@@ -52,12 +46,12 @@ void LootDeposit_CreateFromScript(void)
     entry->triggerDistanceSquared = range * range;
     entry->spawnTarget = Script_GetKeywordValue('b', 0);
     if (Script_SeekToKeyword('A')) {
-        entry->health = ReadOptional();
-        entry->displayMode = ReadOptional();
-        entry->unknown150 = ReadOptional();
-        a = ReadOptional();
-        b = ReadOptional();
-        c = ReadOptional();
+        entry->health = Script_GetPc() ? Script_GetValue() : 0;
+        entry->displayMode = Script_GetPc() ? Script_GetValue() : 0;
+        entry->unknown150 = Script_GetPc() ? Script_GetValue() : 0;
+        a = Script_GetPc() ? Script_GetValue() : 0;
+        b = Script_GetPc() ? Script_GetValue() : 0;
+        c = Script_GetPc() ? Script_GetValue() : 0;
     } else {
         entry->health = 100;
         entry->displayMode = 3;
@@ -69,8 +63,7 @@ void LootDeposit_CreateFromScript(void)
     entry->maxHealth = entry->health;
     entry->damageThreshold = Div(entry->health, entry->spawnTarget - 1);
     if (Script_SeekToKeyword('P')) {
-        u32 *dest = &entry->spawnScript;
-        *dest = ReadOptional();
+        entry->spawnScript = Script_GetPc() ? Script_GetValue() : 0;
     }
     if (LootDepositPool_TestStatusFlags(entry, 2))
         entry->effectIndex = ScaledShadow_Initialize(&entry->shadow, &entry->sprite.position, 64,
@@ -82,13 +75,8 @@ void LootDeposit_CreateFromScript(void)
     if (entry->script) {
         Memory_Clear(entry->arguments, sizeof(entry->arguments));
         if (Script_SeekToKeyword('G')) {
-            i = 0;
-            do {
-                u32 offset = i * 4;
-                s32 *base = entry->arguments;
-                s32 *dest = (s32 *)((u32)base + offset);
-                *dest = ReadOptional();
-            } while (++i <= 2);
+            for (i = 0; i < 3; i++)
+                entry->arguments[i] = Script_GetPc() ? Script_GetValue() : 0;
         }
     }
     Anim_SetSequence(&entry->sequence, pool->sequenceResource, 0, 0, entry->animationRow);
