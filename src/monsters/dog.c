@@ -1979,13 +1979,10 @@ void SceneActorControl_CompleteBlinkOut(struct ChaseActor *actor, s32 frame)
                 Bestiary_UnlockEntry(
                     Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
         }
-        {
 
-            u16 busy = SceneActorChase_FlagComponentBits((void *)flags, 0x4000);
-            if (!busy) {
-                SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
-                SceneActorChase_SetState(actor, 1, 0, 2);
-            }
+        if (!(SceneActorChase_FlagComponentBits((void *)flags, 0x4000))) {
+            SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
+            SceneActorChase_SetState(actor, 1, 0, 2);
         }
         ActorShadow_Disable(actor->base.shadow);
         ActorStatus_SetDrawableFlags(actor, 1);
