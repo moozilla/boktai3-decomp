@@ -10,10 +10,8 @@ s32 Screamer_WaitForPlayerApproach(struct ScreamerState *);
 
 s32 Screamer_UpdateScream(struct ScreamerState *screamer)
 {
-    s32 phase;
     screamer->sprite.flags &= ~1;
-    phase = screamer->f1D6;
-    switch (phase) {
+    switch (screamer->f1D6) {
         case 0:
             Screamer_StepAnimation(screamer);
             if (screamer->f1CA > screamer->f1D4) {
@@ -29,7 +27,7 @@ s32 Screamer_UpdateScream(struct ScreamerState *screamer)
             break;
         case 1:
             if (PlayerCue_StepSequenceEndedWithFirstFlipMask(&screamer->sprite, &screamer->sequence,
-                                                             phase)) {
+                                                             screamer->f1D6)) {
                 if (++screamer->f1D2 >= screamer->f1D0) {
                     Anim_RestartSequence(&screamer->sequence, screamer->f218, 0x1D,
                                          (u8)screamer->f1D8, 0);

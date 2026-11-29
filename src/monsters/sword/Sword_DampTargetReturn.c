@@ -1,11 +1,11 @@
 #include "global.h"
 #include "monsters/sword/sword_task.h"
+#include "scene/actor/scene_actor_init_actor.h"
 
 s32 Mod(s32, s32);
 void TargetMotion_AdvanceFollowSegment(struct SwordComponent *);
 void Sword_DampTargetReturn(struct SwordComponent *p)
 {
-    s32 value, half;
     p->sprite.attribute += 20;
     p->sprite.position.x += p->velocityX;
     p->sprite.position.z += p->velocityZ;
@@ -33,17 +33,7 @@ void Sword_DampTargetReturn(struct SwordComponent *p)
             p->rotationStep = -15;
             p->lungeUpdate = TargetMotion_AdvanceFollowSegment;
         }
-        value = p->velocityX;
-        if (value >= 0)
-            half = value >> 1;
-        else
-            half = -(-value >> 1);
-        p->velocityX = half;
-        value = p->velocityZ;
-        if (value >= 0)
-            half = value >> 1;
-        else
-            half = -(-value >> 1);
-        p->velocityZ = half;
+        p->velocityX = MonsterInit_Half(p->velocityX);
+        p->velocityZ = MonsterInit_Half(p->velocityZ);
     }
 }

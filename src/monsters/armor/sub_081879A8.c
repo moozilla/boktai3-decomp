@@ -111,8 +111,10 @@ void sub_081879A8(struct ArmorChaseActor *actor)
                     ActorController_SetBehaviorIfFinished(actor, 19);
                 break;
             case 1:
-                if (actor->behavior == 3)
-                    goto recover;
+                if (actor->behavior == 3) {
+                    ActorController_SetBehavior(actor, 30);
+                    break;
+                }
                 distance = absX + absZ;
                 if (distance > 4) {
                     ActorController_SetBehavior(actor, 19);
@@ -121,8 +123,10 @@ void sub_081879A8(struct ArmorChaseActor *actor)
                 }
                 direction = Math_Atan2(playerX - actorX, playerZ - actorZ);
                 direction = (direction + 32) & 192;
-                if (Armor_FacingValue(actor) == direction && distance <= 1)
-                    goto attack;
+                if (Armor_FacingValue(actor) == direction && distance <= 1) {
+                    ActorController_SetBehavior(actor, 3);
+                    break;
+                }
                 if ((s16)actor->attackCooldown <= 0) {
                     if (deltaX == 0) {
                         if (deltaZ < 0) {
@@ -130,7 +134,10 @@ void sub_081879A8(struct ArmorChaseActor *actor)
                                 goto alignHighZ;
                         } else if (actor->facing == 64)
                             goto alignHighZ;
-                        goto idleHigh;
+                        {
+                            ActorController_SetBehaviorIfFinished(actor, 32);
+                            break;
+                        }
                     alignHighZ:
                         ActorController_SetBehavior(actor, 24);
                         actor->attackCooldown = 180;
@@ -141,19 +148,23 @@ void sub_081879A8(struct ArmorChaseActor *actor)
                                 goto alignHighX;
                         } else if (actor->facing == 0)
                             goto alignHighX;
-                        goto idleHigh;
+                        {
+                            ActorController_SetBehaviorIfFinished(actor, 32);
+                            break;
+                        }
                     alignHighX:
                         ActorController_SetBehavior(actor, 24);
                         actor->attackCooldown = 180;
                         break;
                     }
                 }
-            idleHigh:
                 ActorController_SetBehaviorIfFinished(actor, 32);
                 break;
             case 2:
-                if (actor->behavior == 15)
-                    goto attack;
+                if (actor->behavior == 15) {
+                    ActorController_SetBehavior(actor, 3);
+                    break;
+                }
                 ActorController_SetBehavior(actor, 32);
                 *decision = 1;
                 actor->attackCooldown = 180;
@@ -216,7 +227,6 @@ void sub_081879A8(struct ArmorChaseActor *actor)
                 break;
             case 1:
                 if (actor->behavior == 3) {
-                recover:
                     ActorController_SetBehavior(actor, 30);
                     break;
                 }
@@ -231,8 +241,10 @@ void sub_081879A8(struct ArmorChaseActor *actor)
                 }
                 direction = Math_Atan2(playerX - actorX, playerZ - actorZ);
                 direction = (direction + 32) & 192;
-                if (Armor_FacingValue(actor) == direction && distance <= 1)
-                    goto attack;
+                if (Armor_FacingValue(actor) == direction && distance <= 1) {
+                    ActorController_SetBehavior(actor, 3);
+                    break;
+                }
                 if ((s16)actor->attackCooldown <= 0) {
                     if (deltaX == 0) {
                         if (deltaZ < 0) {
@@ -266,7 +278,6 @@ void sub_081879A8(struct ArmorChaseActor *actor)
                 break;
             case 2:
                 if (actor->behavior == 15) {
-                attack:
                     ActorController_SetBehavior(actor, 3);
                     break;
                 }

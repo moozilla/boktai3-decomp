@@ -64,7 +64,7 @@ void Armor_InitPartStretch(struct StretchPart *p)
 {
     if (reset((u8 *)p)) {
         struct StretchBody *parent = p->parent;
-        s32 one, choice;
+        s32 choice;
         p->id10A = parent->value;
         p->angle = parent->base + Div(256, parent->count) * p->index118;
         p->x = parent->x + Div(gUnk_086149C4[(p->angle + 64) & 255] * 200, 4096);
@@ -73,11 +73,10 @@ void Armor_InitPartStretch(struct StretchPart *p)
         p->flags &= ~1;
         p->rotation = 128;
         p->byte8 = 127;
-        one = 1;
-        p->byte9 = one;
+        p->byte9 = 1;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         choice = *(const u16 *)((gRandomIndex * 2) + (u32)gRandomTable);
-        choice &= one;
+        choice &= 1;
         p->spin = choice ? 1 : -1;
         p->flagsA2 &= ~4;
         p->flags4E &= ~4;

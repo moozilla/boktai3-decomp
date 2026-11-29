@@ -1,11 +1,7 @@
-#include "global.h"
-struct S {
-    u8 a[0x120];
-    s16 h;
-};
-u32 WindCannon_UpdateInactive(struct S *p)
+#include "monsters/cannons/wind_cannon.h"
+u32 WindCannon_UpdateInactive(struct FanCannon *p)
 {
-    if (p->h > 0)
-        p->h--;
+    if (p->wind > 0)
+        p->wind--;
     return 0;
 }

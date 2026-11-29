@@ -6,6 +6,11 @@ void ContactActor_UpdateRandomWalk(struct ContactActorPool *pool, struct Contact
                                    s32 index)
 {
     struct ContactPosition delta;
+    struct ContactPosition *write;
+    u32 direction;
+    u32 speed;
+    struct ContactPosition *position;
+    const struct ContactPosition *read;
     if (slot->enter) {
         slot->enter = 0;
         slot->direction = ParticleRandom_ReadDirectSample(gRandomTable);
@@ -21,22 +26,18 @@ void ContactActor_UpdateRandomWalk(struct ContactActorPool *pool, struct Contact
         slot->steeringTimer = (ParticleRandom_ReadDirectSample(gRandomTable) & 15) + 16;
     } else
         slot->steeringTimer--;
-    {
-        struct ContactPosition *write = &delta;
-        u32 direction = slot->direction;
-        u32 speed = slot->speed;
-        write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
-        write->y = 0;
-        write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
-    }
-    {
-        struct ContactPosition *position = &slot->position;
-        const struct ContactPosition *read = &delta;
-        position->x += read->x;
-        position->y += read->y;
-        position->z += read->z;
-        Collider_SetPosition(&slot->healthCollider, position, 0);
-    }
+    write = &delta;
+    direction = slot->direction;
+    speed = slot->speed;
+    write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
+    write->y = 0;
+    write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
+    position = &slot->position;
+    read = &delta;
+    position->x += read->x;
+    position->y += read->y;
+    position->z += read->z;
+    Collider_SetPosition(&slot->healthCollider, position, 0);
     ContactActor_SetDirectionalSequence(pool, slot, 0);
     if (slot->stateFrame > 31) {
         ContactActor_EnterState(slot, 2);

@@ -57,11 +57,10 @@ void sub_0820B034(struct ProjectileActor *actor)
     polar(&delta, (actor->direction << 6) + 192, 160);
     {
         struct ContactPosition *p = &position;
-        struct ContactPosition *d = &delta;
         const struct ContactPosition *first = &delta;
         position.x += first->x;
-        p->y += d->y;
-        p->z += d->z;
+        p->y += delta.y;
+        p->z += delta.z;
     }
     ProjectileConfig_Init(config);
     ProjectileConfig_SetAppearance(config, 0x7e7c, 0, 0x1b9);

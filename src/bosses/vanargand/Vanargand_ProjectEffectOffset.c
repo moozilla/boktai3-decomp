@@ -9,19 +9,17 @@ union PackedXY {
 void Vanargand_ProjectEffectOffset(struct ContactPosition *out, s16 x, s16 y, s32 height)
 {
     union PackedXY in;
-    s32 screenX, screenY, projected;
+    s32 screenX, screenY;
     s16 *coordinates;
     u32 low, high;
-    low = (u32)x << 16;
-    high = (u32)y << 16;
+    low = x << 16;
+    high = y << 16;
     screenY = (low >> 16) | high;
     in.packed = screenY;
     coordinates = in.xy;
     screenX = in.xy[0];
     screenY = coordinates[1];
-    projected = (screenX + screenY) * 32 / 3 + height;
-    out->x = MonsterInit_Half(projected);
+    out->x = MonsterInit_Half((screenX + screenY) * 32 / 3 + height);
     out->y = height;
-    projected = (screenY - screenX) * 32 / 3 + height;
-    out->z = MonsterInit_Half(projected);
+    out->z = MonsterInit_Half((screenY - screenX) * 32 / 3 + height);
 }

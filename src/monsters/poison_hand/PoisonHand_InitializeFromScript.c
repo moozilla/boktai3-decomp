@@ -89,7 +89,7 @@ s32 PoisonHand_InitializeFromScript(struct PoisonHand *hand, void *parent)
     resource = ScriptProc_Start(0x922e, 0x5184);
     hand->animationResource = resource;
     if (!hand->initialDead) {
-        hand->update = (void (*)(void))PoisonHand_WaitForPlayerApproach;
+        hand->update = PoisonHand_WaitForPlayerApproach;
         Anim_SetSequence(&hand->sequence, resource, 0x17, 0, 0);
     } else {
         hand->update = PoisonHand_UpdateDefeatBurst;

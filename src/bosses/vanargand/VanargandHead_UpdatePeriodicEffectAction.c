@@ -78,7 +78,7 @@ void VanargandHead_UpdatePeriodicEffectAction(struct DepartureActor *input, s32 
                 actor->foreground.sequenceId = 1;
                 actor->foreground.sequence.flags |= 4;
                 Anim_RestartSequence(&actor->foreground.sequence, actor->sequenceResource,
-                                     (u16)actor->foreground.sequenceId, 0, 0);
+                                     actor->foreground.sequenceId, 0, 0);
                 actor->motionState = 2;
                 actor->displacement = 0;
             }

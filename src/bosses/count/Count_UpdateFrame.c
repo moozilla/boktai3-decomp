@@ -47,10 +47,9 @@ void Count_UpdateFrame(struct StateActor *p)
     SceneActors_UpdateTargetMetrics((struct StateActor *)owner);
     for (i = 0; i < actor->playerCount; i++) {
         struct SceneActorBody *base = &owner->body;
-        struct ContactPosition *target = owner->playerPositions[i];
-        if (target) {
-            s32 x = target->x - base->position.x;
-            s32 z = target->z - base->position.z;
+        if (owner->playerPositions[i]) {
+            s32 x = owner->playerPositions[i]->x - base->position.x;
+            s32 z = owner->playerPositions[i]->z - base->position.z;
             owner->playerBearings[i] = Math_Atan2(x, z);
             owner->playerDistances[i] = x * x + z * z;
         }

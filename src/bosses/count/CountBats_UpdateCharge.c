@@ -7,6 +7,8 @@ void CountBats_UpdateCharge(struct ContactSwarm *pool, struct ContactSwarmSlot *
     struct ContactSwarmSprite *sprite = &slot->display.animation.draw.sprite;
     s32 k2 = 255;
     struct ContactPosition *position;
+    const struct ContactPosition *velocity;
+    s32 count;
     if (slot->enter) {
         struct ContactPosition *velocity;
         u32 direction;
@@ -22,21 +24,17 @@ void CountBats_UpdateCharge(struct ContactSwarm *pool, struct ContactSwarmSlot *
         velocity->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
     }
     position = &sprite->position;
-    {
-        const struct ContactPosition *velocity = &slot->velocity;
-        position->x += velocity->x;
-        position->y += velocity->y;
-        position->z += velocity->z;
-    }
+    velocity = &slot->velocity;
+    position->x += velocity->x;
+    position->y += velocity->y;
+    position->z += velocity->z;
     Collider_SetPosition(&slot->display.healthCollider, position, 0);
     if ((index & 1) == pool->resourceParity) {
         struct ContactCollider *resource = &slot->resourceCollider;
         Collider_SetPosition(resource, position, 0);
-        {
-            s32 count = resource->unknown3C;
-            if (count > 0) {
-                Collider_Refresh(resource);
-            }
+        count = resource->unknown3C;
+        if (count > 0) {
+            Collider_Refresh(resource);
         }
     }
     if (slot->stateFrame > 119)

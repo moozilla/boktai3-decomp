@@ -22,9 +22,7 @@ static inline s32 UpdateMotionAnimation(struct HresvelgrTravelActor *actor)
 void Hresvelgr_UpdateMotionPhase(struct HresvelgrTravelActor *actor, u32 frame)
 {
     struct HresvelgrTravelActor *a2;
-    struct HresvelgrTravelActor *q;
-    q = actor;
     a2 = *(&actor);
-    if (!UpdateMotionAnimation(q))
+    if (!UpdateMotionAnimation(actor))
         Hresvelgr_SetCosineScaledVelocity(a2, 12, frame << 2);
 }

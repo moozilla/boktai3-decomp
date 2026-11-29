@@ -12,6 +12,7 @@ void Actor_OnHiddenIdleUpdate(void);
 
 void Otenko_UpdateParticleDisappearance(void *ctx, struct OtenkoActor *npc, s32 tick)
 {
+    struct SceneAnimation *graphics;
     if (npc->animationEntered) {
         npc->animationEntered = 0;
         npc->done = 0;
@@ -25,12 +26,9 @@ void Otenko_UpdateParticleDisappearance(void *ctx, struct OtenkoActor *npc, s32 
         case 0:
             if (npc->stateFrame <= 0x80) {
                 u8 *from = gPaletteBankData + 0x2AE0, *to = gPaletteBankData + 0x2B00;
-                u16 *palette = npc->workPalette;
-                Palette_InterpolateBanks(palette, from, to, tick, 7);
-                {
-                    struct SceneAnimation *graphics = &npc->display.resource.sequence.graphics;
-                    graphics->palette = palette;
-                }
+                Palette_InterpolateBanks(npc->workPalette, from, to, tick, 7);
+                graphics = &npc->display.resource.sequence.graphics;
+                graphics->palette = npc->workPalette;
             } else {
                 npc->animationPhase = 1;
                 npc->stateFrame = 0;

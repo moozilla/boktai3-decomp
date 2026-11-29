@@ -51,22 +51,21 @@ void Hresvelgr_UpdateAnimationAndTargets(struct Hresvelgr *actor)
     actor->renderPosition.z = sprite->position.z;
     if (actor->shake) {
         u32 angle;
-        s32 product, x, z;
+        s32 x, z;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         angle = *(u16 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));
-        product = gUnk_086149C4[(angle + 64) & 255] * (actor->shake << 2);
-        actor->renderPosition.x += SceneVec_TruncateComponent(product);
-        product = gUnk_086149C4[angle & 255] * (actor->shake << 2);
-        actor->renderPosition.z += SceneVec_TruncateComponent(product);
+        actor->renderPosition.x +=
+            SceneVec_TruncateComponent(gUnk_086149C4[(angle + 64) & 255] * (actor->shake << 2));
+        actor->renderPosition.z +=
+            SceneVec_TruncateComponent(gUnk_086149C4[angle & 255] * (actor->shake << 2));
         actor->shake--;
     }
     SceneActors_UpdateTargetMetrics(owner);
     for (i = 0; i < actor->targetCount; i++) {
         struct Sprite *base = &owner->sprite;
-        struct Vec *target = owner->targets[i];
-        if (target) {
-            s32 x = target->x - base->position.x;
-            s32 z = target->z - base->position.z;
+        if (owner->targets[i]) {
+            s32 x = owner->targets[i]->x - base->position.x;
+            s32 z = owner->targets[i]->z - base->position.z;
             owner->bearings[i] = Math_Atan2(x, z);
             owner->distances[i] = x * x + z * z;
         }

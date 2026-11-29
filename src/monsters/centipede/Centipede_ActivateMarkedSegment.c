@@ -10,11 +10,11 @@ inline static u8 TestMask(u8 *flags, char mask)
 
 void Centipede_ActivateMarkedSegment(struct RoomActor *actor)
 {
-    struct TentacleBody *g = actor->context;
+    struct TentacleBody *context = actor->context;
     s32 found = 0xff;
     s32 i;
-    for (i = 0; i < g->segmentCount; i++) {
-        if (TestMask(&g->segments[i].animation.status, 4)) {
+    for (i = 0; i < context->segmentCount; i++) {
+        if (TestMask(&context->segments[i].animation.status, 4)) {
             found = i;
             break;
         }
@@ -22,10 +22,11 @@ void Centipede_ActivateMarkedSegment(struct RoomActor *actor)
 
     if (found != 0xff) {
         u16 m;
-        SceneBody_Init(&g->markedSegmentBody, actor->body.id + 1, &g->segments[found].position, 0, 7, g);
-        g->markedSegmentBody.sprite = &g->segments[found];
-        TerrainOverlay_QueueAddActor(&g->markedSegmentBody);
+        SceneBody_Init(&context->markedSegmentBody, actor->body.id + 1,
+                       &context->segments[found].position, 0, 7, context);
+        context->markedSegmentBody.sprite = &context->segments[found];
+        TerrainOverlay_QueueAddActor(&context->markedSegmentBody);
         m = 1;
-        g->attackFlags |= m;
+        context->attackFlags |= m;
     }
 }

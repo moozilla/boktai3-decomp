@@ -81,13 +81,11 @@ void ChildGroup_LaunchNextInactiveMember(struct SwordGroup *p)
         for (; i < p->count; i++) {
             if (p->children[i].mode.active == 0) {
                 u32 address = i * stride;
-                struct SwordChild *child;
                 void (**callback)(void);
                 u32 offset;
                 address += (u32)p;
                 address += (u32) & ((struct SwordGroup *)0)->children;
-                child = (struct SwordChild *)address;
-                SwordChild_Activate(child, 1);
+                SwordChild_Activate(((struct SwordChild *)address), 1);
                 offset = i * stride;
                 callback = &p->children[0].update;
                 callback = (void *)((u8 *)callback + offset);
@@ -171,11 +169,10 @@ void Ivy_InitPaletteBuffers(struct IvyPaletteBuffers *p)
 
 void Ivy_SetSegmentFlags(u8 *p, u32 v)
 {
-    struct PhaseObject *object = (struct PhaseObject *)p;
     s32 i;
 
     for (i = 3; i >= 0; i--)
-        object->segments[i].property = v;
+        ((struct PhaseObject *)p)->segments[i].property = v;
 }
 
 void Ivy_SetSegmentProperties(u8 *p, u32 b, s32 a)
@@ -323,7 +320,7 @@ void ChildGroup_UpdateTransitionJitter(struct PhaseObject *p)
         p->hitFrames--;
     }
     p->pulseTimer = 0;
-    if (p->phaseUpdate != 0) {
+    if (p->phaseUpdate) {
         Callback_InvokeActor(p, p->phaseUpdate);
     }
 }
@@ -493,13 +490,12 @@ void Sword_UpdateWaveAttack(struct PhaseObject *);
 
 void ChildGroup_UpdateAlternatingCallbacks(struct PhaseObject *p)
 {
+    u32 index;
     if (PhaseObject_TakeEntry(p, 1)) {
         p->launchFrames = 0;
-        {
-            u32 index = (gRandomIndex + 1) & 1023;
-            gRandomIndex = index;
-            p->attackHeading = ((const u16 *)RANDOM_TABLE_ADDR)[index];
-        }
+        index = (gRandomIndex + 1) & 1023;
+        gRandomIndex = index;
+        p->attackHeading = ((const u16 *)RANDOM_TABLE_ADDR)[index];
         p->launchUpdate = ChildGroup_AdvanceLaunchCycle;
         p->attackFrames = 0;
         switch (p->attackMode) {

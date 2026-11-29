@@ -74,55 +74,48 @@ static inline u32 Frame(struct Entry *entry)
 void HresvelgrEffectPool_UpdateEntry(void *pool, struct Entry *entry)
 {
     s32 reverse = 0;
+    u32 zero;
+    s32 loaded;
     if (sub_08249350(entry->frame, entry->homingInterval) == 0) {
         s32 diff = Hresvelgr_GetHomingShotTargetAngle(entry, Player_GetEffectivePosition(0));
-        s32 heading = entry->heading;
         u32 angleMask;
-        diff -= heading;
+        diff -= entry->heading;
         angleMask = 255;
-        *(&diff) &= angleMask;
+        *(&diff) &= 255;
         if (diff > 128) {
             diff = 255 - diff;
             reverse = 1;
         }
         diff >>= entry->turnShift;
         if (reverse == 1)
-            diff = heading - diff;
+            diff = entry->heading - diff;
         else
-            diff = heading + diff;
+            diff = entry->heading + diff;
         entry->heading = diff & angleMask;
     }
     SetVelocity(&entry->velocity, entry->heading, entry->speed);
     AddVelocity(&entry->position, &entry->position, &entry->velocity);
     PlayerCue_StepSequence((struct ContactSwarmSprite *)entry, &entry->animation);
     Collider_SetPosition(entry->collider, &entry->position, 0);
-    {
-        u32 zero = 0;
-        entry->collider[0x42] = zero;
-    }
+    zero = 0;
+    entry->collider[0x42] = zero;
     Collider_Refresh(entry->collider);
-    {
-        u8 *trailCount = &entry->trailCount;
-        if (*trailCount <= 3 && !(Frame(entry) & 31)) {
-            s32 index;
-            struct Types types;
-            s32 angle, sample;
-            const u16 *table = gRandomTable;
-            gRandomIndex = (gRandomIndex + 1) & 1023;
-            sample = table[gRandomIndex];
-            index = Mod((sample >> 3) & 15, 4);
-            types = gUnk_0824F760;
-            gRandomIndex = (gRandomIndex + 1) & 1023;
-            {
-                s32 loaded = table[gRandomIndex];
+    if (entry->trailCount <= 3 && !(Frame(entry) & 31)) {
+        s32 index;
+        struct Types types;
+        s32 sample;
+        const u16 *table = gRandomTable;
+        gRandomIndex = (gRandomIndex + 1) & 1023;
+        sample = table[gRandomIndex];
+        index = Mod((sample >> 3) & 15, 4);
+        types = gUnk_0824F760;
+        gRandomIndex = (gRandomIndex + 1) & 1023;
+        loaded = table[gRandomIndex];
 
-                sample = loaded;
-            }
-            angle = ((sample >> 3) & 127) + 64;
-            entry->trails[*trailCount] = HresvelgrMotion_CreateConfigured(
-                &entry->position, index, angle, 96, types.values[index], 200);
-            (*trailCount)++;
-        }
+        sample = loaded;
+        entry->trails[entry->trailCount] = HresvelgrMotion_CreateConfigured(
+            &entry->position, index, ((sample >> 3) & 127) + 64, 96, types.values[index], 200);
+        (entry->trailCount)++;
     }
     if (entry->lifetime)
         entry->lifetime--;

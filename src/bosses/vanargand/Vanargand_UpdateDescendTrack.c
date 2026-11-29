@@ -29,13 +29,13 @@ void Vanargand_UpdateDescendTrack(struct VanargandPairAttack *p)
     void *animation = &p->animation;
     u32 mask = 4;
     struct MotionTrackVector first, second;
-    p->flags |= mask;
+    p->flags |= 4;
     Vanargand_SetPendingCue(p, 1);
     if (p->pending) {
         p->pending = 0;
         p->phase = 0;
         p->timer = 0;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 2, 1, mask);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 2, 1, 4);
         Anim_SetFrameDurationScale(animation, 0x20);
     }
     switch (p->phase) {

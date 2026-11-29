@@ -19,8 +19,7 @@ void VanargandHead_UpdateTransitionDisplay(struct DepartureActor *actor)
         actor->foreground.sequenceId = 0;
         state = &actor->foreground.sequence;
         Anim_SetSequence(state, actor->sequenceResource, 0, 0, 0);
-        foreground = &actor->foreground;
-        PlayerCue_StepSequenceEnded(&foreground->sprite, state);
+        PlayerCue_StepSequenceEnded(&actor->foreground.sprite, state);
         Trigger_ConsumePending(&((struct DepartureActor *)motion)->messages, 1);
     }
     motion->actionTimer++;

@@ -149,6 +149,7 @@ static inline void SetStateCallback(struct BossInit *p, void *callback)
 // confidence=low: boss actor setup from its script, sprite and collider init, VRAM copies
 s32 sub_0817FDE0(struct BossInit *boss, u32 arg1)
 {
+    void *callback;
     struct PackedPosition {
         s32 x : 16;
         s32 y : 16;
@@ -211,10 +212,9 @@ s32 sub_0817FDE0(struct BossInit *boss, u32 arg1)
         pos.z = Script_GetValue();
         flags = ((Script_GetValue() << 29) + 0xA0000000u) >> 24;
     } else {
-        struct GameState *gp = gGameState;
-        pos.x = gp->positionX;
-        pos.y = gp->positionY;
-        pos.z = gp->positionZ;
+        pos.x = gGameState->positionX;
+        pos.y = gGameState->positionY;
+        pos.z = gGameState->positionZ;
         flags = 0x40;
     }
     boss->floorHeight = pos.y;
@@ -260,11 +260,9 @@ s32 sub_0817FDE0(struct BossInit *boss, u32 arg1)
     actor->choice = 0;
     actor->timer = 0;
     actor->queued = 1;
-    {
-        void *callback = ActorAnimation_UpdateDirectional;
-        actor->animationReady = 1;
-        actor->animationCallback = callback;
-    }
+    callback = ActorAnimation_UpdateDirectional;
+    actor->animationReady = 1;
+    actor->animationCallback = callback;
     actor->pending = 0;
     actor->restart = 1;
     actor->impactState = 0;
@@ -320,48 +318,37 @@ s32 sub_0817FDE0(struct BossInit *boss, u32 arg1)
         u8 *normalTiles, *specialTiles;
         u32 off;
         u8 **tiles = &gPaletteBankData;
-        dstp = boss->tiles0;
-        off = 0x680;
-        i = 15;
-        do {
+        for (dstp = boss->tiles0, off = 0x680, i = 15; i >= 0; dstp += 0x20, off += 0x20, i--) {
             srcp = *tiles + off;
             CpuSet(srcp, dstp, 0x04000008);
-            dstp += 0x20;
-            off += 0x20;
-        } while (--i >= 0);
+        }
         srcp = gPaletteBankData + 0x3240;
-        normalTiles = boss->tiles1;
-        i = 15;
-        do {
+        for (normalTiles = boss->tiles1, i = 15; i >= 0; normalTiles += 0x20, i--) {
             CpuSet(srcp, normalTiles, 0x04000008);
-            normalTiles += 0x20;
-        } while (--i >= 0);
+        }
         srcp = gPaletteBankData + 0x3240;
-        specialTiles = boss->tiles2;
-        i = 15;
-        do {
+        for (specialTiles = boss->tiles2, i = 15; i >= 0; specialTiles += 0x20, i--) {
             CpuSet(srcp, specialTiles, 0x04000008);
-            specialTiles += 0x20;
-        } while (--i >= 0);
+        }
         zero = 0;
         CpuSet(srcp, boss->tiles3, 0x04000008);
     }
 
     boss->widget.tileData = boss->tiles0;
-    boss->effectIndex = zero;
+    boss->effectIndex = 0;
     boss->effectResource = 0x34;
-    boss->effectState = zero;
+    boss->effectState = 0;
     boss->effectCount = 5;
     boss->effectEnabled = 1;
     CameraFollow_Initialize(&boss->camera, *cameraTarget, boss->widget.shadowPart, 1);
-    CameraTracking_SetRange(&boss->camera, zero, 0x8C);
+    CameraTracking_SetRange(&boss->camera, 0, 0x8C);
     SceneActors_SetDamageCallback((u8 *)actor, boss->attackCollider, SabataPosition_BeginReaction,
                                   boss->damage);
     ProximityVolume_TranslateBounds(boss->bounds, volumePosition);
     ProjectileTask_Destroy();
     TimedEffect_GetOrCreateManager(0x11);
-    boss->signalPending = zero;
-    boss->signalTimer = zero;
+    boss->signalPending = 0;
+    boss->signalTimer = 0;
     boss->active = zero;
     return 0;
 }

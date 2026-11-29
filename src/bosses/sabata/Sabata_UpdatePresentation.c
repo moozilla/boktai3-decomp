@@ -34,6 +34,8 @@ void Sabata_UpdatePresentation(struct SabataActorState *p)
     u32 *flags;
     struct ContactCollider *collider;
     u8 *grounded;
+    u32 v;
+    u32 val;
     SceneActors_UpdateEffects(p);
     SceneActors_UpdateConvergingParticles(p);
     if (p->controlPhase == 10) {
@@ -41,13 +43,11 @@ void Sabata_UpdatePresentation(struct SabataActorState *p)
             q->effectDuration--;
     } else
         q->effectDuration = 0;
-    {
-        u32 v = q->contactHoldoff;
-        flags = &p->flags;
-        if (v) {
-            WordFlags_Set(4, flags);
-            q->contactHoldoff--;
-        }
+    v = q->contactHoldoff;
+    flags = &p->flags;
+    if (v) {
+        WordFlags_Set(4, flags);
+        q->contactHoldoff--;
     }
     collider = &q->bodyCollider;
     if (WordFlags_Test(flags, 4)) {
@@ -56,10 +56,7 @@ void Sabata_UpdatePresentation(struct SabataActorState *p)
     } else {
         ContactCollider_ClearFlags(collider, 6);
         Collider_SetPosition(collider, &q->graphics.position, 0);
-        {
-            u32 direction = sprite->direction;
-            q->bodyCollider.direction = direction;
-        }
+        q->bodyCollider.direction = sprite->direction;
     }
     collider = &q->proximityCollider;
     if (WordFlags_Test(flags, 0x400000)) {
@@ -67,10 +64,7 @@ void Sabata_UpdatePresentation(struct SabataActorState *p)
     } else {
         ContactCollider_ClearFlags(collider, 4);
         Collider_SetPosition(collider, &q->graphics.position, 0);
-        {
-            u32 direction = sprite->direction;
-            q->proximityCollider.direction = direction;
-        }
+        q->proximityCollider.direction = sprite->direction;
     }
     if (WordFlags_Test(flags, 0x100000))
         SpriteComponent_Resume(q->effect);
@@ -96,16 +90,14 @@ void Sabata_UpdatePresentation(struct SabataActorState *p)
         grounded = &p->special;
     } else {
         unfade(&q->graphics);
-        {
-            u32 val = p->special;
-            grounded = &p->special;
-            if (val) {
-                ActorShadow_Enable(q->shadow);
-                CameraTracking_ClearRequests(&q->camera, 1);
-            } else {
-                ActorShadow_Enable(q->shadow);
-                CameraTracking_ClearRequests(&q->camera, 1);
-            }
+        val = p->special;
+        grounded = &p->special;
+        if (val) {
+            ActorShadow_Enable(q->shadow);
+            CameraTracking_ClearRequests(&q->camera, 1);
+        } else {
+            ActorShadow_Enable(q->shadow);
+            CameraTracking_ClearRequests(&q->camera, 1);
         }
         if (WordFlags_Test(flags, 0x20)) {
             struct ContactCollider *body = &q->bodyCollider;
@@ -114,8 +106,7 @@ void Sabata_UpdatePresentation(struct SabataActorState *p)
             ContactCollider_ClearFlags(&q->bodyCollider, 8);
     }
     if (q->shakeTimer) {
-        u32 n = q->shakeTimer;
-        Camera_RequestShake((s32)(n * n) >> 2);
+        Camera_RequestShake((q->shakeTimer * q->shakeTimer) >> 2);
         q->shakeTimer--;
     }
     if (q->jitterTicks) {

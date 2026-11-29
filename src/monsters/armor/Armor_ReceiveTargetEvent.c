@@ -27,7 +27,6 @@ s32 Armor_ReceiveTargetEvent(struct ArmorTarget *target, s32 event, s32 amount)
 {
     struct ArmorActor *p = target->actor;
     s32 damage;
-    s32 result;
     if (event == 0) {
         damage = amount;
         p->health -= damage;
@@ -51,10 +50,7 @@ s32 Armor_ReceiveTargetEvent(struct ArmorTarget *target, s32 event, s32 amount)
     } else {
         goto unrecognized;
     }
-    result = 1;
-    goto done;
+    return 1;
 unrecognized:
-    result = 0;
-done:
-    return result;
+    return 0;
 }

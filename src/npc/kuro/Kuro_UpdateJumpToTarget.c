@@ -63,7 +63,7 @@ void Kuro_UpdateJumpToTarget(void *manager, struct SceneActor *actor)
             position->x = tag->startX + Div(tag->ticks * dx, tag->duration);
             position->z = tag->startZ + Div(tag->ticks * dz, tag->duration);
             position->y = tag->velocity * tag->ticks + tag->startY +
-                          Math_ShiftTowardZero(-(s32)tag->ticks * tag->ticks, 1);
+                          Math_ShiftTowardZero(-tag->ticks * tag->ticks, 1);
             if (tag->ticks >= tag->duration) {
                 position->y = actor->target.y;
                 landing->phase = 2;

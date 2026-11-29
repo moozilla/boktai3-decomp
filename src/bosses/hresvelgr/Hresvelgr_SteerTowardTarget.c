@@ -29,6 +29,10 @@ void Hresvelgr_SteerTowardTarget(struct HresvelgrTravelActor *a)
     s32 y;
     struct SceneVec *out = &delta;
     struct SceneVec *target = &a->target, *position = &a->position;
+    s32 x;
+    s32 yy;
+    s32 z;
+    struct SceneVec *q;
     delta.x = target->x - position->x;
     out->y = target->y - position->y;
     out->z = target->z - position->z;
@@ -38,15 +42,13 @@ void Hresvelgr_SteerTowardTarget(struct HresvelgrTravelActor *a)
     }
     y = y >= 0 ? y >> 4 : -(-y >> 4);
     Normalize(&delta);
-    {
-        s32 x = Scale(v->x * gUnk_086149C4[68] - v->z * gUnk_086149C4[4]);
-        s32 yy = v->y;
-        s32 z = Scale(v->x * gUnk_086149C4[4] + v->z * gUnk_086149C4[68]);
-        struct SceneVec *q = &left;
-        q->x = x;
-        q->y = yy;
-        q->z = z;
-    }
+    x = Scale(v->x * gUnk_086149C4[68] - v->z * gUnk_086149C4[4]);
+    yy = v->y;
+    z = Scale(v->x * gUnk_086149C4[4] + v->z * gUnk_086149C4[68]);
+    q = &left;
+    q->x = x;
+    q->y = yy;
+    q->z = z;
     {
         s32 x = Scale(v->x * gUnk_086149C4[68] + v->z * gUnk_086149C4[4]);
         s32 yy = v->y;
@@ -59,7 +61,7 @@ void Hresvelgr_SteerTowardTarget(struct HresvelgrTravelActor *a)
     if (Dot(v, &left) <= Dot(v, &delta)) {
         v->x = delta.x;
         v->z = delta.z;
-    } else if (Dot(&left, &delta) <= Dot(&right, &delta))
+    } else if ((left.x * delta.x + left.z * delta.z) <= right.x * delta.x + right.z * delta.z)
         *v = right;
     else
         *v = left;

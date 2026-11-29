@@ -15,6 +15,7 @@ void ScreenPalette_UpdateState(struct ScreenPaletteTransition *s)
 {
     s32 jitter;
     u32 mask = 4;
+    u32 visible;
     if (gUnk_02000560 & mask)
         goto hide;
     switch (s->enabled) {
@@ -43,10 +44,8 @@ void ScreenPalette_UpdateState(struct ScreenPaletteTransition *s)
         case 3:
             break;
     }
-    {
-        u32 visible = 0x200;
-        gDispCntShadow = visible | gDispCntShadow;
-    }
+    visible = 0x200;
+    gDispCntShadow = visible | gDispCntShadow;
     ScreenPalette_UpdateTransition(s);
     if (s->enabled > 1) {
         jitter = sub_08249350(randomValue() >> 3, 3) - 1;

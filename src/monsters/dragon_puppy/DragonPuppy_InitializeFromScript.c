@@ -113,8 +113,7 @@ s32 DragonPuppy_InitializeFromScript(struct DragonPuppy *p, void *parent)
         p->update = DragonPuppy_UpdateAttackWindup;
         Anim_SetSequence(&p->animation, resource, 5, p->deathVariant, 0);
     }
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)(&p->sprite),
-                           (struct DisplaySequenceState *)(&p->animation));
+    PlayerCue_StepSequence((&p->sprite), (&p->animation));
     if (!p->initialDead)
         DragonPuppy_InitCollider(p);
     if (p->terrainEnabled && !p->initialDead) {

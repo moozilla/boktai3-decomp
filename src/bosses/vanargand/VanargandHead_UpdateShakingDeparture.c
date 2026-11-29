@@ -38,7 +38,7 @@ void VanargandHead_UpdateShakingDeparture(struct DepartureActor *input, s32 fram
         union DepartureJitterSource jitter;
         jitter.halves[0] = (u16)RANDOM_TABLE_ADDR;
         jitter.halves[1] = RANDOM_TABLE_ADDR >> 16;
-        input->shakeX = (ReadDepartureJitter(&jitter) & 7) - 4;
+        input->shakeX = ((NextRandom(jitter.table)) & 7) - 4;
         input->shakeZ = (ReadDepartureJitter(&jitter) & 7) - 4;
     } else if (input->foreground.mode && input->accent.mode) {
         input->dispersalTimer += 2;

@@ -16,7 +16,7 @@ s32 Hresvelgr_UpdateShots(struct P *p)
     struct E *e = p->e;
     s32 i;
     for (i = 0; i < 32; e++, i++) {
-        if (e->h != 0)
+        if (e->h)
             Hresvelgr_TickShot(p, e, (p->n + i) & 3);
     }
     p->n++;

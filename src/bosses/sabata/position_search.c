@@ -32,13 +32,10 @@ void ActorMovement_FindQuarterTurnPoint(struct SabataActorState *actor, struct C
         s32 x = SabataPosition_ScaleOffset(gUnk_086149C4[(angle + 64) & mask] * 128);
         coordinates->x = x;
         coordinates->y = 0;
-        {
-            s32 sample = gUnk_086149C4[angle & mask];
-            coordinates->z = SabataPosition_ScaleOffset(speed * sample);
-            coordinates->x += center->x;
-            coordinates->y += center->y;
-            coordinates->z += center->z;
-        }
+        coordinates->z = SabataPosition_ScaleOffset(speed * (gUnk_086149C4[angle & mask]));
+        coordinates->x += center->x;
+        coordinates->y += center->y;
+        coordinates->z += center->z;
         if (SabataPosition_TestPath(actor, &point)) {
             *out = point;
             return;

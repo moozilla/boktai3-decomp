@@ -32,6 +32,8 @@ void Vanargand_UpdateLeapTrack(struct VanargandPairAttack *p)
     void *animation = &p->animation;
     struct MotionTrackVector first;
     u32 mask = 12;
+    struct VanargandDamagePart *part;
+    u8 next;
     p->flags |= mask;
     Vanargand_SetPendingCue(p, 1);
     if (p->pending) {
@@ -60,21 +62,17 @@ void Vanargand_UpdateLeapTrack(struct VanargandPairAttack *p)
                 SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 0xF, 2, 2);
                 Anim_SetFrameDurationScale(animation, 0x80);
                 p->timer++;
-                {
-                    struct VanargandDamagePart *part = &p->part;
-                    part->sprite.frame = 7;
-                }
+                part = &p->part;
+                part->sprite.frame = 7;
                 p->part.animation = 0;
                 p->attackParameter5B8 = 0;
                 p->attackParameter5BA = 0;
             }
             if (p->animationEvent) {
                 PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 0x19);
-                {
-                    u8 next = 2;
-                    p->phase = next;
-                    p->timer = 0;
-                }
+                next = 2;
+                p->phase = next;
+                p->timer = 0;
             }
             break;
         case 2:

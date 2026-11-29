@@ -5,6 +5,11 @@ void ContactActor_UpdateBurst(struct ContactActorPool *pool, struct ContactActor
 {
     struct ContactPosition delta;
     u32 speed;
+    struct ContactPosition *write;
+    u32 direction;
+    struct ContactPosition *position;
+    const struct ContactPosition *origin;
+    const struct ContactPosition *read;
     if (slot->enter) {
         struct ContactPosition *position;
         slot->enter = 0;
@@ -12,8 +17,8 @@ void ContactActor_UpdateBurst(struct ContactActorPool *pool, struct ContactActor
         position = &slot->position;
         slot->origin = slot->position;
         if (slot->targetIndex >= 0) {
-            const struct ContactPosition *target = pool->targets[slot->targetIndex];
-            slot->direction = Math_Atan2(target->x - slot->position.x, target->z - position->z);
+            slot->direction = Math_Atan2((pool->targets[slot->targetIndex])->x - slot->position.x,
+                                         (pool->targets[slot->targetIndex])->z - position->z);
         }
     }
     if (pool->clearRequested) {
@@ -24,24 +29,20 @@ void ContactActor_UpdateBurst(struct ContactActorPool *pool, struct ContactActor
         speed = slot->stateFrame * 16;
     else
         speed = (32 - slot->stateFrame) * 16;
-    {
-        struct ContactPosition *write = &delta;
-        u32 direction = slot->direction;
-        write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
-        write->y = 0;
-        write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
-    }
-    {
-        struct ContactPosition *position = &slot->position;
-        const struct ContactPosition *origin = &slot->origin;
-        const struct ContactPosition *read = &delta;
-        position->x = origin->x + read->x;
-        position->y = origin->y + read->y;
-        position->z = origin->z + read->z;
-        Collider_SetPosition(&slot->resourceCollider, position, 0);
-        Collider_SetPosition(&slot->healthCollider, position, 0);
-        Collider_Refresh(&slot->resourceCollider);
-    }
+    write = &delta;
+    direction = slot->direction;
+    write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
+    write->y = 0;
+    write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
+    position = &slot->position;
+    origin = &slot->origin;
+    read = &delta;
+    position->x = origin->x + read->x;
+    position->y = origin->y + read->y;
+    position->z = origin->z + read->z;
+    Collider_SetPosition(&slot->resourceCollider, position, 0);
+    Collider_SetPosition(&slot->healthCollider, position, 0);
+    Collider_Refresh(&slot->resourceCollider);
     ContactActor_SetDirectionalSequence(pool, slot, 0);
     if (slot->stateFrame > 31) {
         ContactActor_EnterState(slot, 2);

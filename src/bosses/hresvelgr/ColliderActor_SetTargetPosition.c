@@ -13,7 +13,6 @@ s32 ColliderActor_SetTargetPosition(struct HresvelgrTravelActor *actor, struct S
     struct SceneVec delta;
     struct SceneVec *out;
     struct SceneVec *position;
-    s32 distance;
     actor->target = *target;
     actor->facing = (actor->side << 6) | 0x80u;
     actor->facing4 = SceneFacing_FourWay(actor->facing);
@@ -23,7 +22,6 @@ s32 ColliderActor_SetTargetPosition(struct HresvelgrTravelActor *actor, struct S
     delta.x = target->x - position->x;
     out->y = target->y - position->y;
     out->z = target->z - position->z;
-    distance = Sqrt(delta.x * delta.x + out->z * out->z);
-    SetTravelTime(actor, distance * 628 / 25600);
+    SetTravelTime(actor, (Sqrt(delta.x * delta.x + out->z * out->z)) * 628 / 25600);
     /* All three direct ROM callers discard the incidental return register. */
 }

@@ -50,7 +50,7 @@ void Centipede_ResolveBlockedMovement(struct ChaseActor *actor)
     }
     {
         u32 mask = 0x2000;
-        actor->base.behaviorFlags = actor->base.behaviorFlags | mask;
+        actor->base.behaviorFlags |= mask;
     }
     if (**(u8 **)((u8 *)actor + 0x6c) & 1) {
         ++trail->blockedFrameCount;

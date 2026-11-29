@@ -12,6 +12,7 @@ void TargetMotion_UpdateFlashingExit(struct SwordComponent *component)
 {
     struct SwordTask *parent = component->parent;
     struct ContactPosition position, size;
+    u8 state;
     if (SwordComponent_TakeEntry(component)) {
         component->attack.flags |= 4;
         component->body.flags |= 4;
@@ -20,11 +21,9 @@ void TargetMotion_UpdateFlashingExit(struct SwordComponent *component)
     }
     if (Sprite_BlinkUntilExpired(component, component->blinkElapsed, 10, 30)) {
         AnimData_SelectPaletteBank((void *)component->sprite.resource, parent->paletteBank);
-        {
-            u8 state = 5;
-            component->active = 0;
-            component->phase = state;
-        }
+        state = 5;
+        component->active = 0;
+        component->phase = state;
         TargetMotion_SetFlag(component, 1);
     } else {
         if (!(component->blinkElapsed & 7)) {

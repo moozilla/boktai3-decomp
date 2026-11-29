@@ -3,7 +3,6 @@
 #include "system/game_state/game_state.h"
 #include "monsters/armor/scene_combat_colliders.h"
 
-
 void ActorController_SetBehavior(void *, s32);
 void ActorController_SetBehaviorIfFinished(void *, s32);
 s32 Armor_IsSequenceIncomplete(void *);
@@ -61,14 +60,11 @@ void sub_081885BC(struct SceneCombatActor *p)
         p->state.common.timer--;
     if ((s16)p->state.common.value6 > 0)
         p->state.common.value6--;
-    if (p->behaviorPhase != 0xFF && p->behavior != 2 && p->behavior != 0x1A && p->behavior != 0x1B &&
-        p->behavior != 0x1C)
+    if (p->behaviorPhase != 0xFF && p->behavior != 2 && p->behavior != 0x1A &&
+        p->behavior != 0x1B && p->behavior != 0x1C)
         return;
-    {
-        struct GameState *tgt = gGameState;
-        dx = tgt->positionX - p->navigation.referencePosition.x;
-        dz = tgt->positionZ - p->navigation.referencePosition.z;
-    }
+    dx = gGameState->positionX - p->navigation.referencePosition.x;
+    dz = gGameState->positionZ - p->navigation.referencePosition.z;
     dx = (dx + 128) >> 8;
     dz = (dz + 128) >> 8;
     ax = dx;
@@ -86,17 +82,29 @@ void sub_081885BC(struct SceneCombatActor *p)
                     return;
                 }
                 if (dx == 0) {
-                    if (p->behavior != 2)
-                        goto waitAttack;
-                    if (!(p->navigation.probe[0] & 4))
-                        goto waitAttack;
-                    goto beginAttack;
+                    if (p->behavior != 2) {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        return;
+                    }
+                    if (!(p->navigation.probe[0] & 4)) {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        return;
+                    }
+                    {
+                        ActorController_SetBehavior(p, 24);
+                        return;
+                    }
                 } else if (dz == 0) {
                     if (p->behavior == 2) {
-                        if (p->navigation.probe[0] & 4)
-                            goto beginAttack;
+                        if (p->navigation.probe[0] & 4) {
+                            ActorController_SetBehavior(p, 24);
+                            return;
+                        }
                     }
-                    goto waitAttack;
+                    {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        return;
+                    }
                 } else
                     ActorController_SetBehaviorIfFinished(p, 2);
                 return;
@@ -108,18 +116,17 @@ void sub_081885BC(struct SceneCombatActor *p)
                     p->state.common.valueA = 0;
                     return;
                 } else {
-                    s16 bh = p->behavior;
-                    if (bh == 3) {
+                    if (p->behavior == 3) {
                         ActorController_SetBehavior(p, 10);
                         p->state.common.value6 = 120;
                         return;
                     }
-                    if (bh == 15) {
+                    if (p->behavior == 15) {
                         ActorController_SetBehavior(p, 0xA);
                         p->state.common.value6 = 0x78;
                         return;
                     }
-                    if ((u8)(bh - 10) <= 1 || bh == 0xD) {
+                    if ((u8)(p->behavior - 10) <= 1 || p->behavior == 0xD) {
                         if ((s16)p->state.common.value6 > 0)
                             return;
                     }
@@ -142,17 +149,29 @@ void sub_081885BC(struct SceneCombatActor *p)
                         return;
                     }
                     if (dx == 0) {
-                        if (p->behavior != 26)
-                            goto waitWait;
-                        if (!(p->navigation.probe[0] & 4))
-                            goto waitWait;
-                        goto beginWait;
+                        if (p->behavior != 26) {
+                            ActorController_SetBehaviorIfFinished(p, 26);
+                            return;
+                        }
+                        if (!(p->navigation.probe[0] & 4)) {
+                            ActorController_SetBehaviorIfFinished(p, 26);
+                            return;
+                        }
+                        {
+                            ActorController_SetBehavior(p, 25);
+                            return;
+                        }
                     } else if (dz == 0) {
                         if (p->behavior == 26) {
-                            if (p->navigation.probe[0] & 4)
-                                goto beginWait;
+                            if (p->navigation.probe[0] & 4) {
+                                ActorController_SetBehavior(p, 25);
+                                return;
+                            }
                         }
-                        goto waitWait;
+                        {
+                            ActorController_SetBehaviorIfFinished(p, 26);
+                            return;
+                        }
                     } else
                         ActorController_SetBehaviorIfFinished(p, 0x1A);
                 }
@@ -183,17 +202,25 @@ void sub_081885BC(struct SceneCombatActor *p)
                     return;
                 }
                 if (dx == 0) {
-                    if (p->behavior != 2)
-                        goto waitAttack;
-                    if (!(p->navigation.probe[0] & 4))
-                        goto waitAttack;
-                    goto beginAttack;
+                    if (p->behavior != 2) {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        return;
+                    }
+                    if (!(p->navigation.probe[0] & 4)) {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        return;
+                    }
+                    {
+                        ActorController_SetBehavior(p, 24);
+                        return;
+                    }
                 } else if (dz == 0) {
-                    if (p->behavior != 2)
-                        goto waitAttack;
+                    if (p->behavior != 2) {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        return;
+                    }
                     if (!(p->navigation.probe[0] & 4))
                         goto waitAttack;
-                beginAttack:
                     ActorController_SetBehavior(p, 24);
                     return;
                 waitAttack:
@@ -228,17 +255,25 @@ void sub_081885BC(struct SceneCombatActor *p)
                     Armor_BeginCharge(p);
                 else {
                     if (dx == 0) {
-                        if (p->behavior != 26)
-                            goto waitWait;
-                        if (!(p->navigation.probe[0] & 4))
-                            goto waitWait;
-                        goto beginWait;
+                        if (p->behavior != 26) {
+                            ActorController_SetBehaviorIfFinished(p, 26);
+                            return;
+                        }
+                        if (!(p->navigation.probe[0] & 4)) {
+                            ActorController_SetBehaviorIfFinished(p, 26);
+                            return;
+                        }
+                        {
+                            ActorController_SetBehavior(p, 25);
+                            return;
+                        }
                     } else if (dz == 0) {
-                        if (p->behavior != 26)
-                            goto waitWait;
+                        if (p->behavior != 26) {
+                            ActorController_SetBehaviorIfFinished(p, 26);
+                            return;
+                        }
                         if (!(p->navigation.probe[0] & 4))
                             goto waitWait;
-                    beginWait:
                         ActorController_SetBehavior(p, 25);
                         return;
                     waitWait:

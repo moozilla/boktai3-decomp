@@ -14,13 +14,13 @@ static inline u8 Tentacle_TestSegmentFlags(struct TentacleAnimationSegment *p, u
     return 0;
 }
 
-void Centipede_UpdateSegmentImpulses(struct ChaseActor *p)
+void Centipede_UpdateSegmentImpulses(struct ChaseActor *actor)
 {
     struct TentacleBody *g;
     s32 i;
-    if (SceneActor_ActionsBlocked(p))
+    if (SceneActor_ActionsBlocked(actor))
         return;
-    g = p->base.context;
+    g = actor->base.context;
     for (i = 0; i < g->segmentCount; i++) {
         if (Tentacle_TestSegmentFlags(&g->segments[i], 2) &&
             !Tentacle_TestSegmentFlags(&g->segments[i], 1)) {

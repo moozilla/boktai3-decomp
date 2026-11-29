@@ -16,8 +16,7 @@ void GarmrStatue_HandleDefeat(struct GarmrStatue *p)
 {
     s32 values[8];
     struct ScriptUtilityArguments arguments;
-    u32 script = p->unknown160;
-    if (script) {
+    if (p->unknown160) {
         values[0] = p->sprite.display.position.x;
         values[1] = p->sprite.display.position.y;
         values[2] = p->sprite.display.position.z;
@@ -28,7 +27,7 @@ void GarmrStatue_HandleDefeat(struct GarmrStatue *p)
         values[7] = (s32)p->hud;
         arguments.count = 8;
         arguments.values = values;
-        Script_Call(script, &arguments);
+        Script_Call(p->unknown160, &arguments);
     }
     Bestiary_UnlockEntry(30);
     if (p->reactionFlags & 1) {

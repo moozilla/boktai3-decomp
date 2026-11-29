@@ -60,6 +60,8 @@ void SceneNpc_DispatchCutsceneCommands(struct SceneNpc *npc)
 {
     struct SceneEventReceiver *receiver = &npc->receiver;
     s32 i = 0;
+    struct SceneActorBody *body;
+    s32 speed;
     if (i < receiver->count[gSceneEventDispatchState[0x24]])
         do {
             u8 *controller = gSceneEventDispatchState;
@@ -370,9 +372,9 @@ void SceneNpc_DispatchCutsceneCommands(struct SceneNpc *npc)
                 case 100: {
                     struct SceneCharacterEffects *sub = &npc->effects;
                     struct PackedContactVector pos;
-                    pos.x = (u16)m[4];
-                    pos.y = (u16)m[5];
-                    pos.z = (u16)m[6];
+                    pos.x = m[4];
+                    pos.y = m[5];
+                    pos.z = m[6];
                     SunOrb_GetOrCreateManager();
                     sub->orbId = SunOrb_CreateSceneTargeted(&pos);
                     Trigger_ConsumePending(&npc->receiver, 1);
@@ -387,24 +389,20 @@ void SceneNpc_DispatchCutsceneCommands(struct SceneNpc *npc)
                 } break;
                 case 103: {
                     npc->effects.tag = m[4];
-                    if ((s16)npc->effects.tag == 1) {
+                    if (npc->effects.tag == 1) {
                         setState(npc, 93);
                         npc->commandEntered = 1;
-                        {
-                            struct SceneActorBody *body = &npc->body;
-                            s32 speed = 528;
-                            body->positionOffset.x = 0;
-                            body->positionOffset.y = speed;
-                            body->positionOffset.z = 0;
-                        }
+                        body = &npc->body;
+                        speed = 528;
+                        body->positionOffset.x = 0;
+                        body->positionOffset.y = speed;
+                        body->positionOffset.z = 0;
                     } else {
-                        {
-                            struct SceneActorBody *body = &npc->body;
-                            s32 speed = 400;
-                            body->positionOffset.x = 0;
-                            body->positionOffset.y = speed;
-                            body->positionOffset.z = 0;
-                        }
+                        body = &npc->body;
+                        speed = 400;
+                        body->positionOffset.x = 0;
+                        body->positionOffset.y = speed;
+                        body->positionOffset.z = 0;
                     }
                     Trigger_ConsumePending(&npc->receiver, 1);
                 } break;

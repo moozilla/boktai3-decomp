@@ -4,7 +4,7 @@ s32 Callback_InvokeActor(void *, void *);
 s32 sub_081C8FB0(void *, void *, s32);
 void StoryCharacter_SimpleStep(void *context, struct SceneActor *p)
 {
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         Actor_PlayAnimationEntry(p, 0, 1, 0, 4);

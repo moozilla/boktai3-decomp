@@ -31,6 +31,8 @@ static inline void EndEffect(struct NidhoggrOwnedEffect *effect)
 // confidence=low: rising effect retargets the player before descending and emitting an impact.
 void Nidhoggr_UpdateFallingAttackEffect(struct NidhoggrOwnedEffect *effect)
 {
+    struct ContactCollider *collider;
+    s32 mask;
     PlayerCue_StepSequence(&effect->sprite, &effect->sequence);
     if (!(effect->age & 3))
         Nidhoggr_CreateFallingAttackTrail(&((struct Nidhoggr *)effect->owner)->effectPool,
@@ -64,7 +66,7 @@ void Nidhoggr_UpdateFallingAttackEffect(struct NidhoggrOwnedEffect *effect)
                 x = position->x >> 8;
                 z = position->z >> 8;
                 saved = position;
-                if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+                if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
                     index = 0;
                 else
                     index = gTerrainMap->rows[z] + x;
@@ -80,12 +82,10 @@ void Nidhoggr_UpdateFallingAttackEffect(struct NidhoggrOwnedEffect *effect)
                         break;
                 }
                 effect->referenceCoordinate = height;
-                {
-                    struct ContactCollider *collider = &effect->attackCollider;
-                    s32 mask = ~4;
+                collider = &effect->attackCollider;
+                mask = ~4;
 
-                    collider->flags &= mask;
-                }
+                collider->flags &= mask;
                 ScaledShadow_Enable(effect->shadow);
                 v.x = saved->x;
                 v.y = effect->referenceCoordinate;

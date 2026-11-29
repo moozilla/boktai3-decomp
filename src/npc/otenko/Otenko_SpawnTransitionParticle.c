@@ -11,6 +11,9 @@ s32 Mod(s32, s32);
 void Otenko_SpawnTransitionParticle(struct TransitionEffect *effect, s32 angle)
 {
     s32 i;
+    u32 index;
+    s32 random;
+    u32 value;
     for (i = 0; i < 8; i++) {
         struct TransitionParticle *particle = &effect->particles[i];
         if (particle->motion.active == 0) {
@@ -24,21 +27,15 @@ void Otenko_SpawnTransitionParticle(struct TransitionEffect *effect, s32 angle)
             source.halves[1] = RANDOM_TABLE_ADDR >> 16;
             table = ParticleRandom_GetTable(&source);
             seed = &gRandomIndex;
-            {
-                u32 index = *seed + 1;
-                const u16 *sample;
-                index &= 0x3FF;
-                *seed = index;
-                sample = ParticleRandom_SampleAddress(table, *seed);
-                particle->motion.lifetime = Mod(*sample, 10) + 10;
-            }
+            index = *seed + 1;
+            index &= 0x3FF;
+            *seed = index;
+            particle->motion.lifetime = Mod(*(ParticleRandom_SampleAddress(table, *seed)), 10) + 10;
             if (angle < 0) {
-                {
-                    s32 random = Mod(ParticleRandom_NextSample(table, seed, 0x3FF), 160);
-                    u32 value = (u16)effect->origin.x;
-                    value -= 80;
-                    particle->motion.position.x = value + random;
-                }
+                random = Mod(ParticleRandom_NextSample(table, seed, 0x3FF), 160);
+                value = (u16)effect->origin.x;
+                value -= 80;
+                particle->motion.position.x = value + random;
                 {
                     s32 random = Mod(ParticleRandom_NextSample(table, seed, 0x3FF), 80);
                     u32 value = (u16)effect->origin.y;

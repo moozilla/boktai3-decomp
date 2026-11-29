@@ -14,13 +14,14 @@ void SlotController_SetSlotFlag2(s32);
 s32 Callback_InvokeActor(void *, void *);
 void Ratatosk_UpdateFadeIn(struct Ratatosk *p, s32 timer)
 {
+    struct RatatoskAnimation *animation;
+    struct RatatoskAnimation *faded;
     if (p->actionChanged) {
-        struct RatatoskAnimation *a;
         p->actionChanged = 0;
         ScaledShadow_Disable(p->shadow);
-        a = &p->animationData;
-        SceneActors_StartUnmirroredAnimation(p, a, p->animation, 0x19, 1, 4);
-        a->flags |= 2;
+        animation = &p->animationData;
+        SceneActors_StartUnmirroredAnimation(p, animation, p->animation, 0x19, 1, 4);
+        animation->flags |= 2;
         p->fade = 0;
         Sound_PlaySong(0x573);
     }
@@ -33,10 +34,8 @@ void Ratatosk_UpdateFadeIn(struct Ratatosk *p, s32 timer)
     SlotController_SetSlotFlag2(Ratatosk_GetSelectedPointIndex());
     if (timer > 299 || p->fade > 63) {
         p->fade = 64;
-        {
-            struct RatatoskAnimation *a = &p->animationData;
-            a->flags &= ~2;
-        }
+        faded = &p->animationData;
+        faded->flags &= ~2;
         ScaledShadow_Enable(p->shadow);
         p->actionFinished = 1;
     }

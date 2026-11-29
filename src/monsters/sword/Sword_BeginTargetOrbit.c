@@ -16,14 +16,13 @@ void Sword_BeginTargetOrbit(struct SwordComponent *component)
     struct SwordTask *parent = component->parent;
     s32 angle;
     s32 choice;
+    s32 rotation;
 
     angle = Math_Atan2(parent->target->position.x - component->sprite.position.x,
                        parent->target->position.z - component->sprite.position.z);
     component->angle = angle;
-    {
-        s32 rotation = 0xa0 - angle;
-        component->targetAngle = rotation;
-    }
+    rotation = 0xa0 - angle;
+    component->targetAngle = rotation;
     gRandomIndex = (gRandomIndex + 1) & 1023;
     choice = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
     component->orbitDirection = Sword_OrbitDirection(choice & 1);

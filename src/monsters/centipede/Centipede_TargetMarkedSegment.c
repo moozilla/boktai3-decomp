@@ -10,20 +10,20 @@ inline static u8 TestMask(struct TentacleAnimationSegment *e, char mask)
 
 void Centipede_TargetMarkedSegment(struct ChaseActor *actor)
 {
-    struct TentacleBody *g = actor->base.context;
+    struct TentacleBody *context = actor->base.context;
     s32 found = 0xff;
     s32 i;
-    for (i = 0; i < g->segmentCount; i++) {
-        if (TestMask(&g->segments[i], 4)) {
+    for (i = 0; i < context->segmentCount; i++) {
+        if (TestMask(&context->segments[i], 4)) {
             found = i;
             break;
         }
     }
     if (found != 0xff) {
         u32 mask = 1;
-        if (SceneActorChase_TestField(&g->attackFlags, mask)) {
-            g->markedSegmentBody.position = g->segments[found].position;
-            g->markedSegmentBody.sprite = &g->segments[found];
+        if (SceneActorChase_TestField(&context->attackFlags, mask)) {
+            context->markedSegmentBody.position = context->segments[found].position;
+            context->markedSegmentBody.sprite = &context->segments[found];
         }
     }
 }

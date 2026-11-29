@@ -75,8 +75,7 @@ void Bee_ApplyContactReaction(struct SceneActorBehaviorContactView *source,
     index *= 2;
     sample = *(const u16 *)(index + RANDOM_TABLE_ADDR);
     power = destination->power - (sample & 15);
-    power = power < 20 ? 20 : power;
-    destination->power = power;
+    destination->power = power < 20 ? 20 : power;
     {
         u32 *flags = &(SceneActorControl_GetState(actor))->flags3D4;
         u32 mask = ~4;
@@ -136,15 +135,13 @@ void Bee_UpdateTurnAnimation(struct RoomActor *actor)
 {
     struct Bee *body = actor->context;
     u32 variant, flags;
+    struct DisplaySequenceState *sequence;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         struct SceneActorProfileEntry *entry =
             (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
         Bee_GetDirectionalFrameAndFlip(actor->body.direction, &variant, &flags);
-        {
-            struct DisplaySequenceState *sequence =
-                &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
-            sequence->frameCount = 0;
-        }
+        sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
+        sequence->frameCount = 0;
         Bee_SelectAnimation(actor, entry->value, variant, flags);
         body->savedFacing = actor->body.direction;
     } else if (body->savedFacing != actor->body.direction) {
@@ -166,14 +163,14 @@ void Bee_ResetIdleAnimation(struct ChaseActor *actor)
 {
     if (actor->base.field2B2 != 0)
         actor->base.field2B2 = 0;
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
 }
 
 void Bee_ResetReactionAnimation(struct ChaseActor *actor)
 {
     if (actor->base.field2B2 != 0)
         actor->base.field2B2 = 0;
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0xe);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0xe);
 }
 
 static inline u8 Bee_TakeReadyFlag(u8 *flag)
@@ -254,11 +251,9 @@ void Bee_UpdateMovementStop(struct ChaseActor *actor)
     s32 x, z;
     s16 *priorX, *priorZ;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        u16 *flags;
         u32 value = 0x20;
-        flags = &actor->base.motionFlags;
-        value |= *flags;
-        *flags = value;
+        value |= actor->base.motionFlags;
+        actor->base.motionFlags = value;
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
         {
             u32 mask = ~0x100;
@@ -319,13 +314,7 @@ void Bee_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 10);
         SceneActorPlacement_PlayCategoryEventSound(actor);
-        {
-            u16 *flags = &actor->base.colliderA.flags;
-            u32 v = *flags;
-            u32 m = 4;
-            m |= v;
-            *flags = m;
-        }
+        actor->base.colliderA.flags |= 4;
     }
     if (!Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30))
         return;
@@ -504,7 +493,7 @@ void Bee_ResetRoute(struct ChaseActor *actor)
     actor->base.body.position = *source;
     {
         s32 x = source->x >> 8, z = source->z >> 8, index;
-        if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+        if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
             index = 0;
         else
             index = gTerrainMap->rows[z] + x;
@@ -536,7 +525,7 @@ void Bee_ResetRoute(struct ChaseActor *actor)
     ZeroFill8(&context->start);
     ZeroFill8(&context->end);
     ZeroFill8(&context->motion);
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     DisplaySequence_Step(actor->base.drawable);
 }
 
@@ -555,16 +544,18 @@ static inline u8 Bee_HasRouteFlag(const struct Bee *state, u32 bits)
 
 void Bee_UpdateFlightHeight(struct ChaseActor *actor)
 {
-    s32 delta, absolute;
+    s32 delta;
     struct Bee *state = actor->base.context;
+    u32 diff;
+    s32 currentGround;
+    s32 raisedY;
+    struct SceneActorRegistrySequenceDrawable *drawable;
 
     if (SceneActor_ActionsBlocked(actor))
         return;
-    {
-        u32 diff = actor->base.groundHeight - state->previousGround;
-        actor->base.heightOffset -= diff;
-        state->previousGround = actor->base.groundHeight;
-    }
+    diff = actor->base.groundHeight - state->previousGround;
+    actor->base.heightOffset -= diff;
+    state->previousGround = actor->base.groundHeight;
     if (!Bee_FlightActorFlags(actor, 0x100000, 0x2D0)) {
         actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
         return;
@@ -579,23 +570,18 @@ void Bee_UpdateFlightHeight(struct ChaseActor *actor)
             state->flightPhase++;
         actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
     }
-    {
-        s32 currentGround = actor->base.groundHeight;
-        s32 raisedY = actor->base.body.position.y - 260;
-        delta = currentGround - raisedY;
-    }
-    absolute = delta >= 0 ? delta : -delta;
-    if (absolute > 16) {
+    currentGround = actor->base.groundHeight;
+    raisedY = actor->base.body.position.y - 260;
+    delta = currentGround - raisedY;
+    if ((delta >= 0 ? delta : -delta) > 16) {
         if (delta < 0)
             actor->base.heightOffset -= 8;
         else
             actor->base.heightOffset += 8;
     }
     actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
-    {
-        struct SceneActorRegistrySequenceDrawable *drawable = actor->base.drawable;
-        drawable->position.y -= Math_ShiftTowardZero(gUnk_086149C4[state->flightPhase], 5);
-    }
+    drawable = actor->base.drawable;
+    drawable->position.y -= Math_ShiftTowardZero(gUnk_086149C4[state->flightPhase], 5);
     if (state->flightPhase > 64)
         state->flightPhase = 0;
     else
@@ -632,11 +618,6 @@ static inline s32 Bee_QuantizeCurveTime(s32 value)
     if (value >= 0)
         return value >> 7;
     return -((-value) >> 7);
-}
-
-static inline u32 Bee_ReadMovementCode(const u32 *t, u32 i)
-{
-    return t[i];
 }
 
 u32 Bee_GetMovementAnimationCode(struct ChaseActor *actor)
@@ -795,6 +776,11 @@ void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 
 void SceneActorCollision_FireSecondaryAttack(struct ChaseActor *actor)
 {
+    struct ContactCollider *collider;
+    u16 field3C;
+    u16 field40;
+    u32 reactionFlags;
+    u16 field44;
     if (SceneActor_ActionsBlocked(actor))
         return;
     if (SceneActorChase_QueryMotionFlagComponent(actor, 0x100)) {
@@ -806,48 +792,41 @@ void SceneActorCollision_FireSecondaryAttack(struct ChaseActor *actor)
         Collider_SetAttackProperties(collider, field3C, field40, 0, reactionFlags, field44);
         return;
     }
-    {
-        struct ContactCollider *collider = &actor->base.colliderB;
-        u16 field3C = actor->base.attacks.first[0];
-        u16 field40 = actor->base.attacks.second[0];
-        u32 reactionFlags = actor->base.attacks.flags[0];
-        u16 field44 = actor->base.attacks.parameter[0];
-        Collider_SetAttackProperties(collider, field3C, field40, 0, reactionFlags, field44);
-    }
+    collider = &actor->base.colliderB;
+    field3C = actor->base.attacks.first[0];
+    field40 = actor->base.attacks.second[0];
+    reactionFlags = actor->base.attacks.flags[0];
+    field44 = actor->base.attacks.parameter[0];
+    Collider_SetAttackProperties(collider, field3C, field40, 0, reactionFlags, field44);
 }
 
 u32 Bee_OnDetectionCheck(struct ChaseActor *actor)
 {
-    struct SceneActorChaseTracking *p;
+    struct SceneActorChaseTracking *tracking;
     s32 distance;
     if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2))
-        goto zero;
-    p = &actor->base.tracking;
+        return 0;
+    tracking = &actor->base.tracking;
     {
         s32 mask = -3;
-        mask &= p->flags;
-        p->flags = mask;
+        mask &= tracking->flags;
+        tracking->flags = mask;
     }
     distance = actor->base.body.position.y -
                ((struct SceneActorChasePlayer *)gPlayers[0])->target.position.y;
     if (distance < 0)
         distance = -distance;
-    if (distance > 0x200)
-        goto zero;
-    if (actor->base.tracking.distance >= actor->base.tracking.limit)
-        goto zero;
-    goto one;
-zero:
-    return 0;
-one: {
-    u32 mask = 0x80;
-    mask |= actor->base.reactionFlags;
-    actor->base.reactionFlags = mask;
-}
+    if (distance > 0x200 || actor->base.tracking.distance >= actor->base.tracking.limit)
+        return 0;
+    {
+        u32 mask = 0x80;
+        mask |= actor->base.reactionFlags;
+        actor->base.reactionFlags = mask;
+    }
     {
         u32 mask = 0x10;
-        mask |= p->flags;
-        p->flags = mask;
+        mask |= tracking->flags;
+        tracking->flags = mask;
     }
     return 1;
 }
@@ -860,22 +839,16 @@ void Bee_SetTrackingReactionFlag(struct ChaseActor *actor)
 
 u32 Bee_GetMovementVariant(struct ChaseActor *actor)
 {
-    u32 r;
     switch (actor->base.paletteOffset) {
         case 0:
-            r = 7;
-            break;
+            return 7;
         case 1:
-            r = 4;
-            break;
+            return 4;
         case 2:
-            r = 6;
-            break;
+            return 6;
         default:
-            r = 4;
-            break;
+            return 4;
     }
-    return r;
 }
 
 void Bee_TickActionCooldown(struct Bee *context)
@@ -910,16 +883,6 @@ static inline u32 Bee_OffsetHeading(u32 value, const u8 *heading)
     return (value & 63) + *heading;
 }
 
-static inline u16 Bee_GetWaypointX(struct Bee *body, s32 index)
-{
-    return body->points[index].x;
-}
-
-static inline u16 Bee_GetWaypointZ(struct Bee *body, s32 index)
-{
-    return body->points[index].z;
-}
-
 static inline s32 Bee_Max(s32 a, s32 b)
 {
     if (a < b)
@@ -945,11 +908,6 @@ static inline void Bee_AddPosition(struct ContactPosition *out, const struct Con
     out->x = out->x + from->x;
     out->y = out->y + from->y;
     out->z = out->z + from->z;
-}
-
-static inline u8 Bee_GetHeading(const struct ChaseActor *actor)
-{
-    return actor->base.tracking.heading;
 }
 
 // confidence=low: follows a randomized route and returns to the Bee behavior selector.
@@ -1137,21 +1095,6 @@ static inline u16 Bee_NextAnchorRandom(void)
     return *(const u16 *)(offset + (u32)table);
 }
 
-static inline u32 Bee_OffsetAnchorHeading(u32 value, u8 *direction)
-{
-    return (value & 63) + *direction;
-}
-
-static inline u16 Bee_GetPreviousX(struct Bee *route, s32 index)
-{
-    return route->points[index].x;
-}
-
-static inline u16 Bee_GetPreviousZ(struct Bee *route, s32 index)
-{
-    return route->points[index].z;
-}
-
 // confidence=low: steps along nine route points toward an anchor, then retargets after the route ends.
 
 void Bee_FollowAnchorRoute(struct ChaseActor *actor)
@@ -1165,10 +1108,9 @@ void Bee_FollowAnchorRoute(struct ChaseActor *actor)
         route->index = 0;
         Chase_Delta(&delta, &actor->base.body.position, &route->anchor->position);
         actor->base.tracking.heading = Math_Atan2(delta.x, delta.z);
-        Bee_MakeAnchorVector(
-            &target,
-            Bee_OffsetAnchorHeading(Bee_NextAnchorRandom(), &actor->base.tracking.heading) & 255,
-            route->polarSpeed);
+        Bee_MakeAnchorVector(&target,
+                             (((Bee_NextAnchorRandom()) & 63) + actor->base.tracking.heading) & 255,
+                             route->polarSpeed);
         route->remaining = 0x500;
         Bee_AddPosition(&target, &actor->base.body.position);
         Bee_BuildMovementCurve(actor, &target);
@@ -1198,9 +1140,7 @@ void Bee_FollowAnchorRoute(struct ChaseActor *actor)
             Chase_Delta(&delta, &actor->base.body.position, &route->anchor->position);
             actor->base.tracking.heading = Math_Atan2(delta.x, delta.z);
             Bee_MakeAnchorVector(
-                &target,
-                Bee_OffsetAnchorHeading(Bee_NextAnchorRandom(), &actor->base.tracking.heading) &
-                    255,
+                &target, (((Bee_NextAnchorRandom()) & 63) + actor->base.tracking.heading) & 255,
                 route->polarSpeed);
             Bee_AddPosition(&target, &actor->base.body.position);
             Bee_BuildMovementCurve(actor, &target);
@@ -1286,7 +1226,7 @@ u32 Bee_Destroy(struct ChaseActor *actor)
         Shadow_Destroy(actor->base.shadow);
     if (!SceneActorPlacement_ReadFlags32(&actor->base, 0x2000000))
         TerrainOverlay_QueueRemoveActor(&actor->base.body);
-    SceneBody_Unregister((u8 *)&actor->base.body);
+    SceneBody_Unregister(&actor->base.body);
     Collider_Remove(&actor->base.colliderA);
     SceneActorRegistry_UnlinkActor(actor);
     return 0;
@@ -1444,7 +1384,6 @@ s32 Bee_Init(void *object)
     struct ChaseActor *actor = object;
     struct ContactPosition tmp;
     u32 flag;
-    s32 r1v;
     bee->flags = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_BEE);

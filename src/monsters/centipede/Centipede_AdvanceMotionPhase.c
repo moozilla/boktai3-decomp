@@ -1,7 +1,9 @@
-#include "global.h"
-void Centipede_AdvanceMotionPhase(u8 *p, s32 f)
+#include "monsters/centipede/centipede_body.h"
+
+void Centipede_AdvanceMotionPhase(struct ChaseActor *actor, s32 speed)
 {
-    if (f != 0) {
-        (*(u8 **)(p + 0x3d0))[0x8d2] += 4;
+    if (speed != 0) {
+        struct TentacleBody *body = actor->base.context;
+        body->unknown8D2 += 4;
     }
 }

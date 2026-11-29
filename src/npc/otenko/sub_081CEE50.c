@@ -10,6 +10,8 @@ void sub_081CEE50(void *ctx, struct OtenkoActor *npc)
 {
     struct OtenkoEffectState *effect = &npc->effect;
     u32 play = 0;
+    s32 three;
+    u32 mask;
     if (npc->animationEntered) {
         s32 a;
         u32 two;
@@ -25,33 +27,28 @@ void sub_081CEE50(void *ctx, struct OtenkoActor *npc)
         f = npc->commandFlags;
         if (!(two & f))
             play = 1;
-        {
-            s32 three = 3;
-            npc->commandFlags = f & -three;
-        }
-        {
-            u32 mask = 0x100;
-            npc->displayFlags = mask | npc->displayFlags;
-        }
+        three = 3;
+        npc->commandFlags = f & -three;
+        mask = 0x100;
+        npc->displayFlags = mask | npc->displayFlags;
         effect->bobOffset = 0;
     }
     if ((u8)Callback_InvokeActor(npc, npc->animationCallback) != 1) {
-        u32 one, zero;
+        u32 one;
         if (play)
             Sound_PlaySong(0x11E);
         one = 1;
-        zero = 0;
-        npc->displayFlags |= one;
+        npc->displayFlags |= 1;
         if (DisplayAnimation_TestFinished(&npc->display)) {
             void (*cb)(void);
-            npc->done = one;
+            npc->done = 1;
             Actor_PlayAnimationEntry(npc, 0, 1, 0, 4);
             cb = Actor_OnIdleUpdate;
             npc->prevState = 2;
             npc->stateCallback = cb;
             npc->stateFrame = 0;
-            npc->animationEntered = one;
-            npc->animationPhase = zero;
+            npc->animationEntered = 1;
+            npc->animationPhase = 0;
             if (!(npc->commandFlags & one)) {
                 Sound_PlaySong(0x120);
                 npc->commandFlags = ~one & npc->commandFlags;

@@ -12,7 +12,7 @@ void Ratatosk_UpdateRepeatedRetreat(struct Ratatosk *p)
         p->sequence = 0;
         p->waitTimer = 0;
     }
-    switch ((u32)p->sequence) {
+    switch (p->sequence) {
         case 0:
             if (actor->actionFinished) {
                 if (++p->waitTimer > 1) {

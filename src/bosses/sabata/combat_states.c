@@ -18,13 +18,12 @@ static inline s32 RandomValue(void)
 void Sabata_UpdateTimedAttackChoice(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
+    u32 phase;
     if (SabataState_TakeEntryTrigger(actor)) {
         stateData->animationState = 3;
         stateData->movementTarget = stateData->nearbyPosition;
-        {
-            u32 phase = 5;
-            actor->state = phase;
-        }
+        phase = 5;
+        actor->state = phase;
         stateData->animationPhase = 0;
     }
     if (actor->timer == 30) {
@@ -72,8 +71,7 @@ void Sabata_UpdateTurningAttackChoice(struct SabataActorStateOwner *input)
     s32 result;
     actor = input;
     if (GetPulseTrigger(input, &trigger)) {
-        actor = (struct SabataActorStateOwner *)(trigger -
-                                                 ((u8 *)&input->actor.triggered - (u8 *)input));
+        actor = (struct SabataActorStateOwner *)(trigger - (&input->actor.triggered - (u8 *)input));
         actor->actor.triggered = 0;
         input->actor.pending = 0;
     }
@@ -100,16 +98,15 @@ void Sabata_UpdateTurningAttackChoice(struct SabataActorStateOwner *input)
 void Sabata_FollowHazardPath(struct SabataActorState *actor)
 {
     struct SabataActorState *path = actor;
+    u32 state;
     if (SabataState_TakeEntryTrigger(actor)) {
         path->animationState = 3;
         path->animationIndex = (RandomValue() >> 8) & 3;
         path->animationDetail = Mod(RandomValue(), 5);
         Path_GetPointPositionById(&path->movementTarget, path->animationIndex,
                                   path->animationDetail);
-        {
-            u32 state = 4;
-            actor->state = state;
-        }
+        state = 4;
+        actor->state = state;
         path->attackFlags |= 2;
     }
     if (Sabata_GetAttackActivity(actor))
@@ -142,13 +139,11 @@ void Sabata_FollowHazardPath(struct SabataActorState *actor)
 void Sabata_WaitForAttackActivity(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
-    s32 result;
     if (SabataState_TakeEntryTrigger(actor)) {
         u32 phase = 8;
         actor->state = phase;
     }
-    result = Sabata_GetAttackActivity(actor);
-    if (result) {
+    if (Sabata_GetAttackActivity(actor)) {
         Sabata_BeginCombatPhase(actor, 2);
         stateData->attackFlags |= 1;
     } else if (actor->timer > 600) {
@@ -189,13 +184,12 @@ void Sabata_WaitForPendingAttackEvent(struct SabataActorState *actor)
 void Sabata_UpdateAttackThreshold(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
+    u32 phase;
     if (SabataState_TakeEntryTrigger(actor)) {
         stateData->animationState = 3;
         ActorMovement_FindQuarterTurnPoint(stateData, &stateData->movementTarget);
-        {
-            u32 phase = 4;
-            actor->state = phase;
-        }
+        phase = 4;
+        actor->state = phase;
     } else if (actor->timer < 60 && actor->threshold > 0x10000) {
         if (actor->pending == 1) {
             stateData->animationState = 3;
@@ -245,8 +239,8 @@ void Sabata_WaitForVariantTrigger(struct SabataActorState *actor)
         actor->phase = flags;
         actor->variant = variant;
         actor->timer = flags;
-        actor->triggered = mask;
-        actor->state = mask;
+        actor->triggered = 1;
+        actor->state = 1;
     } else
         actor->timer++;
 }

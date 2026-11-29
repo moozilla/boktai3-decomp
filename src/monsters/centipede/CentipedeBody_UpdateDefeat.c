@@ -60,7 +60,7 @@ static inline void Select(struct RoomActor *actor, u32 selection, u32 variant, u
 }
 
 s32 Mod(s32, s32);
-void CentipedeBody_GetDirectionFrame(u8, u32 *, u32 *);
+void CentipedeBody_GetDirectionFrame(u16, u32 *, u32 *);
 void CentipedeBody_ResetDirectionalAnimations(void *, s32);
 void CentipedeBody_UpdateSegmentMotion(void *, s32);
 void ActorTrail_RemoveAllSegments(void *);
@@ -88,10 +88,9 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         Select((void *)actor, entry[0x44], variant, flags);
         CentipedeBody_ResetDirectionalAnimations(actor->base.context, 18);
         actor->base.restart = 0;
-        SceneActorPlacement_PlayCategoryEventSound((void *)actor);
+        SceneActorPlacement_PlayCategoryEventSound(actor);
         {
-            struct ContactCollider *c = &actor->base.colliderA;
-            c->flags |= 4;
+            (&actor->base.colliderA)->flags |= 4;
         }
     }
     if (Mod(frame, 10) == 0) {

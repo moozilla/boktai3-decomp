@@ -3,16 +3,15 @@
 // confidence=low: animation 13 rising phase that settles onto terrain height plus 160.
 void Otenko_UpdateRisingToTerrain(void *ctx, struct OtenkoActor *npc, s32 tick)
 {
+    u32 mask;
     if (npc->animationEntered) {
         npc->animationEntered = 0;
         npc->done = 0;
         Actor_PlayAnimationEntry(npc, 13, 2, 0, 4);
         npc->animationPhase = 0;
     }
-    {
-        u32 mask = 0x409;
-        npc->displayFlags |= mask;
-    }
+    mask = 0x409;
+    npc->displayFlags |= mask;
     if ((u8)npc->animationCallback(npc) != 1) {
         switch (npc->animationPhase) {
             case 0:

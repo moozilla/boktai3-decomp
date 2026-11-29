@@ -82,6 +82,22 @@ const means = (flag, bags) => [
   ...BREAKERS.weapons.filter((w) => w.flags & flag).map((w) => ({ kind: 'sword', id: w.id, name: w.name, owned: bags.swords.includes(w.id) })),
 ].sort((a, b) => b.owned - a.owned);
 const stageIndex = new Map(STAGES.map((stage) => [stage.scene, stage]));
+// Doors that led somewhere other than stages.json says (a ride or challenge
+// that ends in another scene, a cutscene that moves the player on): each
+// adds a learned copy of the door, which routing uses and door choice skips.
+// 'scene:box|hubN' -> scenes, carried over from --from.
+const LEARNED = new Map(from && from.learned ? from.learned : []);
+const doorKey = (d) => d.hub !== undefined ? `hub${d.hub}` : d.box;
+const addLearned = (scene, d, to) => {
+  const stage = stageIndex.get(scene);
+  if (!stage || to === d.scene || stage.doors.some((o) => doorKey(o) === doorKey(d) && o.scene === to)) return false;
+  stage.doors.push({ ...d, scene: to, learned: true });
+  return true;
+};
+for (const [edge, tos] of LEARNED) {
+  const [scene, key] = edge.split(':'), d = stageIndex.get(+scene)?.doors.find((o) => doorKey(o) === key);
+  if (d) for (const to of tos) addLearned(+scene, d, to);
+}
 const emptyStage = { items: [], doors: [], entrances: [] };
 const stageOf = (scene) => stageIndex.get(scene) || emptyStage;
 const log = [];
@@ -90,9 +106,8 @@ const UNREACHABLE = new Set(from && from.unreachable ? from.unreachable : []);  
 // Doors a coffin drag failed through twice (a patrol in a corridor): an escort
 // takes another way round while there is one.
 const COFFIN_FAILS = new Map();
-const HELD = new Set();
-const HUB_FAILS = new Map();
-const ROOM_LOSSES = new Map();  // scene -> fights there that ended in Game Over  // 'scene:hub' world-map entries that failed this run  // rooms where a switch-holding block was tried this visit
+const HELD = new Set();  // rooms where a switch-holding block was tried this visit
+const HUB_FAILS = new Map();  // 'scene:hub' world-map entries that failed this run
 let escorting = false, draggedIn = false;  // draggedIn: the last door was taken with the coffin
 const distancesTo = (scene, locked, entrances) => routeDistances(STAGES, scene,
   escorting ? new Set([...UNREACHABLE, ...[...COFFIN_FAILS].filter(([, n]) => n >= 2).map(([edge]) => edge)]) : UNREACHABLE,
@@ -177,11 +192,19 @@ const GOALS = {
     // without a story beat (the San Miguel tour at story 30 takes 19), route to
     // the room whose script raises the story to its next value instead.
     // Three arrivals there without the beat hand the choice back.
-    let routeGoal = fixedGoal, milestone = storyGoal, storyAt = L.story(), sinceBeat = 0;
+    let routeGoal = fixedGoal, milestone = storyGoal, storyAt = L.story(), sinceBeat = 0, stale = 0;
     const beatArrivals = new Map();
     const updateGoal = () => {
       if (fixedGoal >= 0) return;
-      if (L.story() !== storyAt) { storyAt = L.story(); sinceBeat = 0; }
+      if (L.story() !== storyAt) {
+        storyAt = L.story(); sinceBeat = 0; stale = 0;
+        // A story beat opens doors: what was unreachable before may not be now.
+        if (UNREACHABLE.size) event({ skill: 'unreachable-cleared', story: storyAt, edges: [...UNREACHABLE] });
+        UNREACHABLE.clear();
+      }
+      // Exploration that only re-enters known rooms (two world maps sending the
+      // player back and forth) gives way to the story beat early.
+      stale = visited.has(L.where().scene) ? stale + 1 : 0;
       // A coffin in tow goes to the nearest Pile Driver the story allows
       // (escort-targets.py). Scripts on the way can test the drag itself
       // (3124's exit trap plays story 58 only in player tether mode 6).
@@ -200,7 +223,7 @@ const GOALS = {
           return;
         }
       }
-      const beat = ++sinceBeat > 24 ? nextBeat(L.story()) : undefined, here = L.where().scene;
+      const beat = ++sinceBeat > 24 || stale > 6 ? nextBeat(L.story()) : undefined, here = L.where().scene;
       const key = beat && `${beat.value}:${beat.scene}`;
       if (beat && here === beat.scene) beatArrivals.set(key, (beatArrivals.get(key) || 0) + 1);
       const use = beat && (beatArrivals.get(key) || 0) < 3;
@@ -213,12 +236,12 @@ const GOALS = {
     const arrivalForGoal = () => routeGoal >= 0 && milestone > L.story() ?
       storyEntrances(stageOf(routeGoal), milestone, L.conditionsAllow) : undefined;
     if (from?.landingDetour?.goal === fixedGoal) landingDetour = from.landingDetour;
-    let prev, keyGoal;
+    let prev, keyGoal, lastDoor;
     const failedKeyRooms = new Set(), bossRetries = new Map();
     const bossActive = () => L.fightTargets().some((target) => target.boss || target.barrier);
     for (let rooms = 0; rooms < limit; rooms++) {
       const doorsHere = (resolve = true) => {
-        const doors = stageOf(L.where().scene).doors, hub = L.hub();
+        const doors = stageOf(L.where().scene).doors.filter((d) => !d.learned), hub = L.hub();
         if (hub) {
           const entries = doors.filter((d) => d.hub !== undefined && (!d.hubMenu || d.hubMenu === hub.kind));
           return resolve ? L.doorBranches(entries, (d) => d.hub) : entries;
@@ -232,6 +255,14 @@ const GOALS = {
         !L.message().open && !L.activeMenu() && !g.fn.ScriptUtility_IsControlFlagSet() && bossActive();
       if (!resumeBattle && !(yield* untilControl(g, L, ready, 120, 30000))) { event({ skill: 'stop', why: 'no control with a door or enemy in 30000 frames', ...L.where() }); return !endpoint && rooms > 0; }
       event({ skill: 'entry', ...L.where(), story: L.story() });
+      if (lastDoor && ![lastDoor.d.scene, lastDoor.here].includes(L.where().scene)) {
+        const edge = `${lastDoor.here}:${doorKey(lastDoor.d)}`, to = L.where().scene;
+        if (addLearned(lastDoor.here, lastDoor.d, to)) {
+          LEARNED.set(edge, [...(LEARNED.get(edge) || []), to]);
+          event({ skill: 'learned', edge, to, listed: lastDoor.d.scene });
+        }
+      }
+      lastDoor = undefined;
       updateGoal();
       if (reached()) {
         event({ skill: 'goal', reached: reachedScene() ? `scene ${destination}` : `story ${storyGoal}`, ...L.where(), story: L.story() });
@@ -366,6 +397,44 @@ const GOALS = {
         event({ skill: 'hit', name: h.name, x: h.x, z: h.z, ...r });
         if (L.where().scene !== here) break;
       }
+      // Hit switches (HitSwitch_ReceiveCollision): each counts hits whose
+      // collider carries reaction flag 0x20 up to requiredHits, then runs its
+      // completion script, which can raise a cell toward the next switch.
+      const openSwitches = () => {
+        const m = g.$.gHitSwitchManager, out = [];
+        for (let i = 0; m && i < m.count; i++) if (!m.entries[i].completed) out.push(m.entries[i]);
+        return out;
+      };
+      if (L.where().scene === here && openSwitches().length && !TRIED.has(`${here}:hit-switch:${L.story()}`)) {
+        const ways = means(0x20, L.bags()), way = ways.find((w) => w.owned && w.kind === 'lens');
+        if (!way) event({ skill: 'needs', what: 'hit switch', flag: 0x20, open: openSwitches().length, means: ways.map((w) => `${w.kind} ${w.name}`) });
+        else {
+          TRIED.add(`${here}:hit-switch:${L.story()}`);
+          let qc = yield* L.quickChange({ gun: true, lens: way.id });
+          if (!qc.done) {
+            const m = yield* L.menuSearch(() => L.weapon().lens === way.id, { max: 300 });
+            event({ skill: 'menu', goal: `lens ${way.name}`, ...m });
+            qc = yield* L.quickChange({ gun: true, lens: way.id });
+          }
+          yield* L.chargeEnergy(12);
+          for (let pass = 0, progress = true; pass < 4 && progress && L.where().scene === here; pass++) {
+            progress = false;
+            for (const e of openSwitches()) {
+              let r = { done: false };
+              for (const dist of [2, 1, 3]) {
+                r = yield* L.hitAt(e.world.x >> 8, e.world.z >> 8, { dist, hits: e.requiredHits + 3, done: () => Boolean(e.completed),
+                  avoid: stageOf(here).doors.map((d) => d.box), trace: (t) => event({ skill: 'nav', ...t }) });
+                if (e.completed || L.where().scene !== here) break;
+              }
+              event({ skill: 'hit-switch', x: e.world.x, z: e.world.z, hits: e.hitCount, done: Boolean(e.completed), script: e.completedScriptId, with: `lens ${way.name}`, ...r });
+              yield* untilControl(g, L, () => true, 60, 3000);
+              if (e.completed) progress = true;
+              if (L.where().scene !== here) break;
+            }
+          }
+          if (L.where().scene === here) yield* L.quickChange({ gun: false });
+        }
+      }
       // people: talk to each once (towns count who was heard before the story goes on).
       // The live actors (world.js people(): SceneActorManager) where they stand now, else
       // the characters the script placed (stages.json talk).
@@ -436,10 +505,21 @@ const GOALS = {
         arrival = undefined;
         dist = distancesTo(routeGoal);
       }
+      // No route left over the doors not known to be unreachable: they may
+      // have opened since (a story beat, a switch); try them again.
+      if (!keyGoal && routeGoal >= 0 && !dist.has(here) && UNREACHABLE.size) {
+        const retry = routeDistances(STAGES, landingDetour?.via ?? routeGoal, new Set());
+        if (retry.has(here)) {
+          event({ skill: 'unreachable-cleared', goal: routeGoal, edges: [...UNREACHABLE] });
+          UNREACHABLE.clear();
+          dist = retry;
+        }
+      }
       VISITS.set(here, (VISITS.get(here) || 0) + 1);
       HELD.delete(here);
       const distanceFromDoor = (d) => distanceFromEntrance(d, stageOf, dist);
-      const hops = (d) => d.scene === routeGoal && arrival?.has(d.entrance) ? 0 : dist.get(d.scene) ?? 1e9;
+      const hops = (d) => d.scene === routeGoal && arrival?.has(d.entrance) ? 0 : Math.min(dist.get(d.scene) ?? 1e9,
+        ...stageOf(here).doors.filter((o) => o.learned && doorKey(o) === doorKey(d)).map((o) => o.scene === routeGoal ? 0 : dist.get(o.scene) ?? 1e9));
       const returnDoor = (d) => landingDetour?.via === here && d.box === landingDetour.returnBox && d.entrance === landingDetour.entrance;
       const doors = doorsHere().sort((a, b) => returnDoor(b) - returnDoor(a) || (b.scene === toward) - (a.scene === toward) ||
         hops(a) - hops(b) || visited.has(a.scene) - visited.has(b.scene) ||
@@ -463,6 +543,11 @@ const GOALS = {
       // World-map entries that failed this run go last (a later story beat
       // can open them, so they are not marked unreachable).
       doors.sort((a, b) => (HUB_FAILS.get(`${here}:${a.hub}`) || 0) - (HUB_FAILS.get(`${here}:${b.hub}`) || 0));
+      // Exploring only known rooms: the way back to the room just left goes
+      // last, so two rooms that each rate the other as the way on do not
+      // trade the player forever.
+      if (routeGoal < 0 && !keyGoal && stale > 2 && prev !== undefined && prev !== here)
+        doors.sort((a, b) => (a.scene === prev) - (b.scene === prev));
       event({ skill: 'room', ...L.where(), doors: doors.map((d) => `${d.hub !== undefined ? 'hub' + d.hub : d.box}->${d.scene}`) });
       let moved = false;
       // a room can still be playing its arrival event (a dialogue that starts late, the
@@ -477,6 +562,7 @@ const GOALS = {
         }
         for (const d of doors) {
           prev = here;
+          lastDoor = { here, d };
           if (d.hub !== undefined) {
             VISITS.set(d.scene, (VISITS.get(d.scene) || 0) + 1);
             visited.add(d.scene);
@@ -564,7 +650,8 @@ function nextBeat(story) {
 // destination gets the number of doors from it to that frontier.
 function exploreDistances(here, visited) {
   const out = new Map(), adj = new Map();
-  for (const st of STAGES) adj.set(st.scene, st.doors.filter((d) => !UNREACHABLE.has(`${st.scene}:${d.box}`)).map((d) => d.scene));
+  for (const st of STAGES) adj.set(st.scene, st.doors.filter((d) => !UNREACHABLE.has(`${st.scene}:${d.box}`) &&
+    !(d.hub !== undefined && HUB_FAILS.get(`${st.scene}:${d.hub}`))).map((d) => d.scene));
   const toFrontier = new Map();  // scene -> doors to the nearest unvisited scene
   const frontier = STAGES.map((st) => st.scene).filter((sc) => !visited.has(sc));
   // reverse breadth first from all unvisited scenes
@@ -638,8 +725,6 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
     const lifeBefore = life();
     const lossBudget = Math.max(4, Math.floor(lifeBefore / 10));
     const interrupted = () => {
-      // A room whose patrols already won a fight: run for the door.
-      if ((ROOM_LOSSES.get(scene) || 0) > 0) return false;
       const targets = L.fightTargets();
       return targets.some((t) => t.boss || t.barrier || !initial.has(t.addr)) ||
         (targets.length && lifeBefore - life() >= lossBudget);
@@ -653,7 +738,6 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
       fights++;
       const f = yield* L.fight({ trace: (e) => event({ skill: 'fight', ...e }) });
       event({ skill: 'fought', ...f, scene: L.where().scene });
-      if (!f.won && !f.life) ROOM_LOSSES.set(scene, (ROOM_LOSSES.get(scene) || 0) + 1);
       if (L.where().scene !== scene) return true;
       attempt--;
       continue;
@@ -782,7 +866,7 @@ process.exit(ok && verified ? 0 : 1);
 function writeMovie(file, end) {
   const frames = s.movie.length;
   const movie = {
-    goal, save: battery, frames, end, visited: [...VISITED], tried: [...TRIED], unreachable: [...UNREACHABLE],
+    goal, save: battery, frames, end, visited: [...VISITED], tried: [...TRIED], unreachable: [...UNREACHABLE], learned: [...LEARNED],
     landingDetour,
     rooms: rooms.filter((entry) => entry.frame < frames), solar: s.solarLog,
     readFrames: readFrames.slice(0, tickAt(readFrames, frames)), movie: s.movie,

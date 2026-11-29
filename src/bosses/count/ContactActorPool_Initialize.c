@@ -5,6 +5,8 @@ void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
 s32 ContactActorPool_Initialize(struct ContactActorPool *pool, u32 mode, u32 resourceId,
                                 u32 healthId)
 {
+    void *first;
+    void *second;
     union {
         struct ContactActor *slot;
         struct ContactActorPool *pool;
@@ -17,11 +19,9 @@ s32 ContactActorPool_Initialize(struct ContactActorPool *pool, u32 mode, u32 res
     cursor.pool->state = 0;
     cursor.pool->mode = mode;
     cursor.pool->sequenceResource = ScriptProc_Start(0x922E, 0x5BB7);
-    {
-        void *first = gPaletteBankData + 0x5A60;
-        void *second = gPaletteBankData + 0x5AA0;
-        Palette_InterpolateBanks(cursor.pool->tileData, first, second, 64, 6);
-    }
+    first = gPaletteBankData + 0x5A60;
+    second = gPaletteBankData + 0x5AA0;
+    Palette_InterpolateBanks(cursor.pool->tileData, first, second, 64, 6);
     cursor.slot = cursor.pool->slots;
     index = 0;
     do {

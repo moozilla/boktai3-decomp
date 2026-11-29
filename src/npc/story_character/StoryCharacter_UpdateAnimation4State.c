@@ -3,10 +3,13 @@ s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void StoryCharacter_UpdateAnimation4State(u32 a, struct SceneActor *p)
 {
     u32 r;
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
+            case 27:
+                r = 4;
+                break;
             case 4:
             case 5:
             case 6:
@@ -19,8 +22,6 @@ void StoryCharacter_UpdateAnimation4State(u32 a, struct SceneActor *p)
             case 13:
             case 14:
             case 15:
-                r = 0;
-                break;
             case 16:
             case 17:
             case 18:
@@ -34,11 +35,6 @@ void StoryCharacter_UpdateAnimation4State(u32 a, struct SceneActor *p)
             case 26:
             case 28:
             case 29:
-                r = 0;
-                break;
-            case 27:
-                r = 4;
-                break;
             default:
                 r = 0;
                 break;
@@ -47,6 +43,6 @@ void StoryCharacter_UpdateAnimation4State(u32 a, struct SceneActor *p)
         p->animationPhase = 0;
         p->stateFrame = 0;
     }
-    if (DisplayAnimation_TestFinished(&p->drawable.common) != 0)
+    if (DisplayAnimation_TestFinished(&p->drawable.common))
         p->finished = 1;
 }

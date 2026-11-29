@@ -49,7 +49,7 @@ static inline u8 Armor_FacingValue(struct ArmorDecisionActor *actor)
 // Selects axis attacks and recovery behavior while updating the current mode timers.
 void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
 {
-    s32 playerX, actorX, playerZ, actorZ;
+    s32 playerX, actorX, playerZ;
     s32 dx, dz, absX, absZ, distance, direction;
     u32 mode;
     u16 timer;
@@ -93,8 +93,7 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
     actorX = p->body.position.x;
     ARMOR_CAPTURE_COMPONENT_DELTA(dx, playerX, actorX);
     playerZ = gGameState->positionZ;
-    actorZ = p->body.position.z;
-    ARMOR_CAPTURE_COMPONENT_DELTA(dz, playerZ, actorZ);
+    ARMOR_CAPTURE_COMPONENT_DELTA(dz, playerZ, p->body.position.z);
     ARMOR_ROUND_GRID_COMPONENT(dx);
     ARMOR_ROUND_GRID_COMPONENT(dz);
     absX = dx;
@@ -120,8 +119,10 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                     ActorController_SetBehavior(p, 19);
                 break;
             case 1:
-                if (p->behavior == 3)
-                    goto recover;
+                if (p->behavior == 3) {
+                    ActorController_SetBehavior(p, 30);
+                    break;
+                }
                 distance = absX + absZ;
                 if (distance > 4) {
                     if (p->fastMode)
@@ -131,10 +132,12 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                     p->decision = 0;
                     break;
                 }
-                direction = Math_Atan2(playerX - actorX, playerZ - actorZ);
+                direction = Math_Atan2(playerX - actorX, playerZ - p->body.position.z);
                 direction = (direction + 32) & 192;
-                if (Armor_FacingValue(p) == direction && distance <= 1)
-                    goto attack;
+                if (Armor_FacingValue(p) == direction && distance <= 1) {
+                    ActorController_SetBehavior(p, 3);
+                    break;
+                }
                 if ((s16)p->attackCooldown <= 0) {
                     if (dx == 0) {
                         ARMOR_BRANCH_FACING_AXIS(p, dz, 192, 64, alignedZ, approach);
@@ -162,8 +165,10 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                     ActorController_SetBehavior(p, 32);
                 break;
             case 2:
-                if (p->behavior == 15)
-                    goto attack;
+                if (p->behavior == 15) {
+                    ActorController_SetBehavior(p, 3);
+                    break;
+                }
                 if (p->fastMode)
                     ActorController_SetBehavior(p, 34);
                 else
@@ -184,11 +189,10 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                 break;
             case 1:
                 if (p->behavior == 3) {
-                recover:
                     ActorController_SetBehavior(p, 30);
                     break;
                 }
-                direction = Math_Atan2(playerX - actorX, playerZ - actorZ);
+                direction = Math_Atan2(playerX - actorX, playerZ - p->body.position.z);
                 direction = (direction + 32) & 192;
                 if (Armor_FacingValue(p) == direction) {
                     s32 alignedDistance = absX + absZ;
@@ -198,13 +202,14 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                         break;
                     }
                     if (alignedDistance <= 1) {
-                    attack:
                         ActorController_SetBehavior(p, 3);
                         break;
                     }
                 }
-                if ((s16)p->attackCooldown > 0)
-                    goto axisApproach;
+                if ((s16)p->attackCooldown > 0) {
+                    ActorController_SetBehavior(p, 37);
+                    break;
+                }
                 if (dx) {
                     if (dz)
                         goto axisApproach;

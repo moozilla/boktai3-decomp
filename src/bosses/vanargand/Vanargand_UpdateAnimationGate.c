@@ -6,6 +6,8 @@ void Vanargand_UpdateAnimationGate(struct VanargandPairAttack *p, s32 frame)
 {
     struct VanargandBodyAnimation *anim = &p->animation;
     u8 phase;
+    u16 v;
+    u32 mask;
     Vanargand_SetPendingCue(p, 3);
     if (p->pending) {
         p->pending = 0;
@@ -21,11 +23,9 @@ void Vanargand_UpdateAnimationGate(struct VanargandPairAttack *p, s32 frame)
             if (frame > 16 && p->animationEvent) {
                 p->phase = 1;
                 p->timer = phase;
-                {
-                    u16 v = 4;
-                    p->attackParameter5B8 = v;
-                    p->attackParameter5BA = v;
-                }
+                v = 4;
+                p->attackParameter5B8 = 4;
+                p->attackParameter5BA = v;
                 return;
             }
             break;
@@ -33,8 +33,6 @@ void Vanargand_UpdateAnimationGate(struct VanargandPairAttack *p, s32 frame)
             p->finished = phase;
             return;
     }
-    {
-        u32 mask = 5;
-        p->flags |= mask;
-    }
+    mask = 5;
+    p->flags |= mask;
 }

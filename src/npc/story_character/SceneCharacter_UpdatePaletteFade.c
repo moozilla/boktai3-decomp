@@ -14,7 +14,7 @@ s32 SceneCharacter_UpdatePaletteFade(void *context, struct SceneNpc *actor)
         u8 *to = gPaletteBankData + (fade->bankB << 5);
         Palette_InterpolateBanks(actor->workPalette, from, to, counter, 6);
         if (counter > 62) {
-            fade->fadeMode = zero;
+            fade->fadeMode = 0;
         }
     } else if (fade->fadeMode == 2) {
         u32 idx = fade->bankB;

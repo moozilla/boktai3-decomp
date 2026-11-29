@@ -9,7 +9,7 @@ struct Octopus {
     u8 unknown624[4];
     u32 flags628;
     u32 captureFlags;
-    u8 unknown630[4];
+    u32 holderActorId; /* sent message 8 on defeat (low) */
     s16 targetMissFrames; /* frames the tracked target stayed out of reach */
     s16 targetMissLimit;  /* script halfword */
     u8 startTick;

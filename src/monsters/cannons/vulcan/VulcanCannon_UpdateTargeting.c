@@ -20,7 +20,7 @@ static inline s32 TargetDistance(struct SceneVec *player, struct ContactPosition
 s32 VulcanCannon_UpdateTargeting(struct VulcanCannon *p)
 {
     s32 facingRight = 0;
-    s32 distance = TargetDistance((Player_GetEffectivePosition(0)), &p->display.position);
+    s32 distance = TargetDistance(Player_GetEffectivePosition(0), &p->display.position);
     struct SceneVec target;
 
     SceneVec_Copy(&target, Player_GetEffectivePosition(0));
@@ -37,7 +37,7 @@ s32 VulcanCannon_UpdateTargeting(struct VulcanCannon *p)
                 p->delayIndex = 0;
         }
     } else {
-        if (p->timer > p->turnDelay && p->turnDelay != 0) {
+        if (p->timer > p->turnDelay && p->turnDelay) {
             if (!p->facing)
                 Anim_RestartSequence(&p->sequence, p->resource, 0x1c, 0, 8);
             else

@@ -77,6 +77,7 @@ void VanargandCombat_UpdateGuardedApproach(struct VanargandAttackPair *boss,
     struct SceneVec delta;
     u8 *enter;
     u32 mask = 0x28;
+    u8 *e;
     part->actionFlags |= mask;
     if (part->entered) {
         part->entered = 0;
@@ -91,13 +92,10 @@ void VanargandCombat_UpdateGuardedApproach(struct VanargandAttackPair *boss,
             enter = &part->actionEntered;
             if (entered) {
                 u32 zero = 0;
-                *enter = zero;
+                *enter = 0;
                 SetVector(&target, -1024, zero, -1024);
-                {
-                    struct SceneVec *origin = (void *)&part->offset;
-                    AddOffset(&target, origin, &target);
-                    MotionTrack_Initialize(&part->motion, origin, &target, 0, 4);
-                }
+                AddOffset(&target, (void *)&part->offset, &target);
+                MotionTrack_Initialize(&part->motion, &part->offset, &target, 0, 4);
             }
             MotionTrack_Update(&part->motion);
             if (MotionEnded(part)) {
@@ -113,7 +111,7 @@ void VanargandCombat_UpdateGuardedApproach(struct VanargandAttackPair *boss,
             enter = &part->actionEntered;
             if (entered) {
                 u32 zero = 0;
-                *enter = zero;
+                *enter = 0;
                 Difference(&delta, Player_GetEffectivePosition(zero),
                            (struct SceneVec *)part->origin);
                 MotionTrack_Initialize(&part->motion, &part->offset, &delta, 0, 4);
@@ -134,17 +132,15 @@ void VanargandCombat_UpdateGuardedApproach(struct VanargandAttackPair *boss,
             enter = &part->actionEntered;
             if (entered) {
                 u32 zero = 0;
-                *enter = zero;
+                *enter = 0;
                 SetAnimation(part, (void *)boss->effectResource, 12, zero);
                 Sound_PlaySong(0x58a);
             }
             if ((++part->actionCounters[1]) > 120) {
                 SetAnimation(part, (void *)boss->effectResource, 9, 0);
                 SetState(part, 3);
-                {
-                    u8 *e = enter;
-                    *e = 1;
-                }
+                e = enter;
+                *e = 1;
             }
             break;
         }

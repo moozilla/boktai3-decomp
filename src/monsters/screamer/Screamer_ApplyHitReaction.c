@@ -37,11 +37,9 @@ void Screamer_ApplyHitReaction(struct ContactCollider *source, struct ContactCol
                                      &screamer->bodyCollider.offset, 1);
             SceneHud_SetTimedState(screamer->f1F8, screamer->f1E4, screamer->f1E6, screamer->f1EC,
                                    screamer->bodyCollider.costFlags == 4, screamer->f1F4);
-            if (source->reactionFlags & 0x40)
-                goto sparks;
         }
-        PlayerStats_AddContactHundredths(source, hit, 0);
-    sparks:
+        if (!(source->reactionFlags & 0x40))
+            PlayerStats_AddContactHundredths(source, hit, 0);
         if (source->reactionFlags & (u16)screamer->f1EA) {
             s32 i;
             struct Vec *vel = &frame.velocity;

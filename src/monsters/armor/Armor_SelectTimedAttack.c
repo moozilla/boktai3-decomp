@@ -65,14 +65,18 @@ void Armor_SelectTimedAttack(struct ArmorDecisionActor *p)
                     ActorController_SetBehavior(p, 12);
                     break;
                 }
-                if (ay > 127)
-                    goto far;
+                if (ay > 127) {
+                    ActorController_SetBehaviorIfFinished(p, 2);
+                    break;
+                }
                 if (dx == 0) {
                     if (az > 1)
                         goto far;
                 } else {
-                    if (dz != 0 || ax > 1)
-                        goto far;
+                    if (dz != 0 || ax > 1) {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        break;
+                    }
                 }
                 ActorController_SetBehavior(p, 4);
                 break;

@@ -32,16 +32,16 @@ s32 ContactActorPool_Start(struct ContactActorPool *pool, const struct ContactPo
     s32 index;
     union ContactRandomSource source;
     const u16 *table;
+    void *first;
+    void *second;
     pool->hideRequested = 0;
     pool->clearRequested = 0;
     pool->lifetime = 0;
     pool->fadeMode = 1;
     pool->fadeLevel = 63;
-    {
-        void *first = gPaletteBankData + 0x5A60;
-        void *second = gPaletteBankData + 0x5AA0;
-        Palette_InterpolateBanks(pool->tileData, first, second, 63, 6);
-    }
+    first = gPaletteBankData + 0x5A60;
+    second = gPaletteBankData + 0x5AA0;
+    Palette_InterpolateBanks(pool->tileData, first, second, 63, 6);
     source.halves[0] = (u16)RANDOM_TABLE_ADDR;
     source.halves[1] = RANDOM_TABLE_ADDR >> 16;
     pool->retreatCenter = *center;
@@ -50,7 +50,6 @@ s32 ContactActorPool_Start(struct ContactActorPool *pool, const struct ContactPo
         struct ContactSwarmColliderAnimation *display;
         struct ContactSwarmSprite *sprite;
         struct ContactPosition *actorPosition;
-        struct ContactCollider *health;
         u32 radius;
 
         slot->state = 0;
@@ -88,9 +87,8 @@ s32 ContactActorPool_Start(struct ContactActorPool *pool, const struct ContactPo
         display->animation.draw.graphics.paletteData = pool->tileData;
         ActorShadow_Enable(slot->shadow);
         Collider_SetPosition(&slot->resourceCollider, actorPosition, 0);
-        health = &slot->healthCollider;
-        Collider_SetPosition(health, actorPosition, 0);
-        health->flags |= 4;
+        Collider_SetPosition(&slot->healthCollider, actorPosition, 0);
+        slot->healthCollider.flags |= 4;
     }
     pool->state = 1;
     return 0;

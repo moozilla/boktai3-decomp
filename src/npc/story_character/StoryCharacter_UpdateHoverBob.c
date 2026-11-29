@@ -8,8 +8,7 @@ extern const s16 gUnk_086149C4[];
 void StoryCharacter_UpdateHoverBob(u32 context, struct SceneActor *p, u32 ticks)
 {
     u32 animation;
-    s32 bob;
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
@@ -53,8 +52,8 @@ void StoryCharacter_UpdateHoverBob(u32 context, struct SceneActor *p, u32 ticks)
         CpuSet(gPaletteBankData + 0x5C0, (u8 *)p + 0x1CC, 0x04000008);
     }
     SceneActor_SetFlags(p, 0x400);
-    bob = Math_ShiftTowardZero(gUnk_086149C4[(ticks << 2) & 0xFF] << 4, 12);
-    ((struct ContactPosition *)p->drawable.sequence.position)->y += 0x80 + bob;
+    ((struct ContactPosition *)p->drawable.sequence.position)->y +=
+        0x80 + (Math_ShiftTowardZero(gUnk_086149C4[(ticks << 2) & 0xFF] << 4, 12));
     if (ticks & 0x10)
         SceneActor_SetFlags(p, 0x100);
 }

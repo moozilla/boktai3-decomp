@@ -94,7 +94,7 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
             } else if (q->actionPhase == 1) {
                 if (p->interval != 60)
                     p->duration = 32;
-                if ((s32)randomByte() > 128 && p->savedState != 3)
+                if (randomByte() > 128 && p->savedState != 3)
                     Ratatosk_EnterPhase(q, p->savedState);
                 else {
                     p->destination = *Ratatosk_GetRandomMovementPoint(p);
@@ -125,7 +125,7 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
                         p->pendingAttack = 0;
                     } else {
                         p->duration = 32;
-                        if ((s32)randomByte() > 128)
+                        if (randomByte() > 128)
                             Ratatosk_EnterPhase(q, p->savedState);
                         else {
                             p->destination = *Ratatosk_GetRandomMovementPoint(p);

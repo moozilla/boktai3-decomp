@@ -30,6 +30,7 @@ void Hresvelgr_UpdateAdjacentRandomBurstPhase(struct HresvelgrTravelActor *actor
     struct ReactionIds angles;
     struct SceneVec pos;
     struct HresvelgrTravelActor *self;
+    u8 side;
     ids = gUnk_0824F734;
     angles = gUnk_0824F744;
     self = actor;
@@ -51,11 +52,9 @@ void Hresvelgr_UpdateAdjacentRandomBurstPhase(struct HresvelgrTravelActor *actor
         SceneVec_SetPolarXZ(&pos, angles.ids[actor->side], 256);
         AddVectors(&pos, &actor->position, &pos);
         pos.y = actor->origin->y + 0x80;
-        {
-            u8 side = self->side;
-            count = self->burstCount;
-            angle = (side << 6) + 16;
-        }
+        side = self->side;
+        count = self->burstCount;
+        angle = (side << 6) + 16;
         elapsed = frame - 16;
         if (count > 1)
             DirectionBurst_Emit(&pos, (angle + elapsed * step / (count - 1)) & 255, 12, 128);

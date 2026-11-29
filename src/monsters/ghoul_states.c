@@ -53,7 +53,7 @@ void Ghoul_UpdateAimedDiscThrow(struct ChaseActor *actor)
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
     if (SceneActorReaction_TakePrepared(actor)) {
         actor->base.body.direction = (((actor->base.tracking.heading + 32) & 255) >> 6) << 6;
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 5);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 5);
         if (Ghoul_TestDiscFlags(context, 4)) {
             sequence->index = 2;
             sequence->elapsed = 0;
@@ -245,14 +245,12 @@ void Ghoul_UpdateDyingState(struct ChaseActor *actor, s32 frame)
     u32 mask;
     if (SceneActorReaction_TakePrepared(actor)) {
         u32 test;
-        u32 value;
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 8);
         test = 2;
-        value = actor->base.motionFlags;
-        test &= value;
+        test &= actor->base.motionFlags;
         if (test == 0) {
             test = 1;
-            test |= value;
+            test |= actor->base.motionFlags;
             actor->base.motionFlags = test;
         }
     }
@@ -260,8 +258,7 @@ void Ghoul_UpdateDyingState(struct ChaseActor *actor, s32 frame)
         SceneActorAttachment_ReplaceResponseSlot(actor, 2, 0, actor->base.category);
     }
     if ((s16)group->field5C6 <= 0) {
-        mask = 0x80;
-        mask <<= 5;
+        mask = 0x1000;
         if ((actor->base.statusFlags & mask) == 0) {
             SceneActorChase_SetControl(actor, Ghoul_UpdateDeathAnimation, 6);
         }
@@ -271,7 +268,7 @@ void Ghoul_UpdateDyingState(struct ChaseActor *actor, s32 frame)
 void Ghoul_UpdateDeathAnimation(struct ChaseActor *actor, s32 frame)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 7);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 7);
         SceneActorChase_ClearMotionFlagComponent(actor, 1);
     }
     if (frame == 0x28)
@@ -284,14 +281,13 @@ void Bat_RestoreSavedState(struct ChaseActor *);
 
 void Ghoul_UpdateHiddenRecovery(struct ChaseActor *actor, s32 frame, u32 unused)
 {
-    u32 queued = SceneActorReaction_TakePrepared(actor);
-    if (queued) {
+    if (SceneActorReaction_TakePrepared(actor)) {
         ActorStatus_SetBodyBit(actor, 1);
         ActorShadow_Disable(actor->base.shadow);
     } else if (frame > 0x1A) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 9);
         SceneActorChase_SetControl(actor, Bat_RestoreSavedState, 0xD);
     } else {
-        actor->base.restart = queued;
+        actor->base.restart = 0;
     }
 }

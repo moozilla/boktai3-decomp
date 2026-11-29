@@ -25,9 +25,8 @@ void Popbud_RecordDefeat(struct PinkSpineState *popbud)
 {
     s32 values[8];
     struct ScriptUtilityArguments args;
-    u32 script = popbud->f158;
 
-    if (script) {
+    if (popbud->f158) {
         values[0] = popbud->sprite.position.x;
         values[1] = popbud->sprite.position.y;
         values[2] = popbud->sprite.position.z;
@@ -38,7 +37,7 @@ void Popbud_RecordDefeat(struct PinkSpineState *popbud)
         values[7] = (s32)popbud->f140;
         args.count = 8;
         args.values = values;
-        Script_Call(script, &args);
+        Script_Call(popbud->f158, &args);
     }
     Bestiary_UnlockEntry(2);
     if (popbud->f144 & 1) {

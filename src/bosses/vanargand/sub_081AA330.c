@@ -19,7 +19,7 @@ void sub_081AA330(struct VanargandPairAttack *p)
     u32 mask = 4;
     p->flags |= mask;
     Vanargand_SetPendingCue(p, 1);
-    if (p->pending != 0) {
+    if (p->pending) {
         p->pending = 0;
         p->phase = 0;
         p->timer = 0;

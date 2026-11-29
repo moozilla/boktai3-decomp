@@ -2,18 +2,17 @@
 
 s32 Math_StepTowardTarget(s32 cur, s32 target, s32 step)
 {
-    s32 next, r;
+    s32 next, result;
     if (cur < target) {
         next = cur + step;
-        if (next < target)
-            goto use_next;
-        r = target;
-    } else {
-        next = cur - step;
-        r = target;
-        if (next > r)
-        use_next:
-            r = next;
+        if (next >= target)
+            return target;
+        result = next;
+        return result;
     }
-    return r;
+    next = cur - step;
+    result = target;
+    if (next > result)
+        result = next;
+    return result;
 }

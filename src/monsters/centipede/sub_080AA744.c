@@ -62,8 +62,7 @@ void sub_080AA744(struct ChaseActor *actor)
     for (i = 0; i < trail->segmentCount; i++) {
         if (Tentacle_TestSegmentFlags(&trail->segments[i], activeMask) &&
             !Tentacle_TestSegmentFlags(&trail->segments[i], hiddenMask)) {
-            u32 sample = Tentacle_Random();
-            Tentacle_Polar(&trail->segments[i].offset, sample & mask, 12);
+            Tentacle_Polar(&trail->segments[i].offset, (Tentacle_Random())&mask, 12);
         }
     }
     if (Tentacle_TestTrailFlags(trail, 4)) {

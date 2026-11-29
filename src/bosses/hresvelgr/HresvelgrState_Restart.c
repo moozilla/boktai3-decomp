@@ -13,7 +13,7 @@ void HresvelgrState_Restart(struct HresvelgrTravelActor *actor)
         u32 zero = 0;
         u8 animation;
         void *callback;
-        actor->actionMode = zero;
+        actor->actionMode = 0;
         actor->actionIndex = zero;
         actor->actionPhase = phase;
         animation = self->savedAnimation;

@@ -34,6 +34,8 @@ void SceneActorControl_ResetRotation(struct ChaseActor *);
 void ActorPhase_UpdateAcceleratingTrail(struct ChaseActor *actor, s32 frame)
 {
     struct Axe *axe = actor->base.context;
+    s32 angle;
+    s32 next;
     if (SceneActorReaction_TakePrepared(actor)) {
         axe->auxiliarySprite.flags |= 2;
         axe->flagsCAB = 0;
@@ -44,13 +46,11 @@ void ActorPhase_UpdateAcceleratingTrail(struct ChaseActor *actor, s32 frame)
         ActorShadow_Disable(axe->auxiliaryShadow);
         axe->auxiliarySprite.flags = 1;
     }
-    {
-        s32 angle = axe->trailAngle;
-        s32 next = angle - axe->trailSpinRate;
-        axe->trailAngle = next;
-        if (angle < next)
-            Sound_PlaySong(0x169);
-    }
+    angle = axe->trailAngle;
+    next = angle - axe->trailSpinRate;
+    axe->trailAngle = next;
+    if (angle < next)
+        Sound_PlaySong(0x169);
     if (1 & frame && axe->trailSpinRate <= 19)
         axe->trailSpinRate++;
     ActorPhase_EmitTrailSprite(actor, &axe->trailPosition, axe->trailAngle);
@@ -138,12 +138,12 @@ void ActorPhase_WaitBeforeRelocation(struct ChaseActor *actor, s32 frame)
     if (SceneActorReaction_TakePrepared(actor)) {
         ActorPhase_GetDrawable(actor)->flags &= ~2;
         {
-            struct ContactCollider *collision = &actor->base.colliderB;
-            collision->flags |= 4;
+            struct ContactCollider *collision;
+            (&actor->base.colliderB)->flags |= 4;
         }
         {
-            struct ContactCollider *collision = &actor->base.colliderA;
-            collision->flags |= 4;
+            struct ContactCollider *collision;
+            (&actor->base.colliderA)->flags |= 4;
         }
     }
     ActorPhase_GetDrawable(actor)->flags |= 1;

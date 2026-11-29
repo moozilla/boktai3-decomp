@@ -42,20 +42,20 @@ void SceneActorSequence_BeginDownwardMotion(struct SceneActorSequence *p)
 {
     struct SceneActorSequencePoint start, end;
     s16 *q = (s16 *)&start;
-    int x = 120, y = 80, zero = 0;
-    start.x = x;
+    int x = 120, y = 80;
+    s16 *r;
+    int y2;
+    start.x = 120;
     q[1] = y;
-    q[2] = zero;
-    {
-        s16 *r = (s16 *)&end;
-        int y2 = 144;
-        r[0] = x;
-        r[1] = y2;
-        r[2] = zero;
-    }
+    q[2] = 0;
+    r = (s16 *)&end;
+    y2 = 144;
+    r[0] = x;
+    r[1] = y2;
+    r[2] = 0;
     SceneTarget_BeginMove(p->actor, &start, &end, 1, 64, 128, 60);
     p->updateState = SceneActorSequence_UpdateFadeInHold;
-    p->timer = zero;
+    p->timer = 0;
 }
 
 s32 PopInSprite_GetStateResult(void *);
@@ -105,13 +105,13 @@ void SceneActorSequence_BeginCornerMotion(struct SceneActorSequence *p)
 {
     struct SceneActorSequencePoint end;
     s16 *q = (s16 *)&end;
-    int xy = 48, zero = 0;
-    end.x = xy;
-    q[1] = xy;
-    q[2] = zero;
-    SceneTarget_BeginMove(p->actor, 0, (s16 *)&end, -1, xy, p->secondWaypointSpeed, 45);
+    int xy = 48;
+    end.x = 48;
+    q[1] = 48;
+    q[2] = 0;
+    SceneTarget_BeginMove(p->actor, 0, &end, -1, xy, p->secondWaypointSpeed, 45);
     p->updateState = SceneActorSequence_UpdateFirstWaypointMotion;
-    p->timer = zero;
+    p->timer = 0;
 }
 
 void SceneActorSequence_BeginSecondWaypointMotion(struct SceneActorSequence *);
@@ -128,11 +128,11 @@ void SceneActorSequence_BeginSecondWaypointMotion(struct SceneActorSequence *p)
 {
     struct SceneActorSequencePoint v;
     s16 *q = (s16 *)&v;
-    int a = 0x70, b = 0x48, z = 0;
+    int a = 0x70, b = 0x48;
     v.x = a;
     q[1] = b;
-    q[2] = z;
-    SceneTarget_BeginMove(p->actor, 0, (s16 *)&v, -1, 0x10, p->firstWaypointSpeed, 0x32);
+    q[2] = 0;
+    SceneTarget_BeginMove(p->actor, 0, &v, -1, 0x10, p->firstWaypointSpeed, 0x32);
     p->updateState = SceneActorSequence_UpdateSecondWaypointMotion;
     p->timer = 0;
 }
@@ -151,11 +151,11 @@ void SceneActorSequence_BeginFinalWaypointMotion(struct SceneActorSequence *p)
 {
     struct SceneActorSequencePoint v;
     s16 *q = (s16 *)&v;
-    int a = 0x36, b = 0x52, z = 0;
+    int a = 0x36, b = 0x52;
     v.x = a;
     q[1] = b;
-    q[2] = z;
-    SceneTarget_BeginMove(p->actor, 0, (s16 *)&v, -1, 0x1, p->finalWaypointSpeed, 0x3C);
+    q[2] = 0;
+    SceneTarget_BeginMove(p->actor, 0, &v, -1, 0x1, p->finalWaypointSpeed, 0x3C);
     p->updateState = SceneActorSequence_UpdateFinalWaypointMotion;
     p->timer = 0;
 }
@@ -280,7 +280,7 @@ s32 SceneActorSequence_InitFromScript(struct SceneActorSequence *p, void *script
     ZeroFill8(&p->layer1X);
     p->layer1X = 0xE0;
     p->layer3X = 0x140;
-    if ((e = Script_SeekToKeyword('e')) != 0)
+    if ((e = Script_SeekToKeyword('e')))
         e = Script_GetValue();
     p->completionScript = e;
     p->secondWaypointSpeed = 0x70;

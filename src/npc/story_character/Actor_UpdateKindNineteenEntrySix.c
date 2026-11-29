@@ -3,10 +3,13 @@ s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void Actor_UpdateKindNineteenEntrySix(u32 a, struct SceneActor *p)
 {
     u32 r;
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
+            case 19:
+                r = 6;
+                break;
             case 4:
             case 5:
             case 6:
@@ -32,11 +35,6 @@ void Actor_UpdateKindNineteenEntrySix(u32 a, struct SceneActor *p)
             case 27:
             case 28:
             case 29:
-                r = 0;
-                break;
-            case 19:
-                r = 6;
-                break;
             default:
                 r = 0;
                 break;

@@ -23,12 +23,15 @@ void StoryCharacter_RunPaletteFlashSequence(u32 a, struct SceneActor *p, s32 a2)
 {
     s32 *effects = (s32 *)p->unknown20;
     SceneActor_SetFlags(p, 0x400);
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         u32 animId;
         p->animationEntered = 0;
         p->finished = 0;
         DisplayAnimation_SetFlags(&p->drawable.common, 2);
         switch (p->variant) {
+            case 27:
+                animId = 0x10;
+                break;
             case 4:
             case 5:
             case 6:
@@ -53,11 +56,6 @@ void StoryCharacter_RunPaletteFlashSequence(u32 a, struct SceneActor *p, s32 a2)
             case 26:
             case 28:
             case 29:
-                animId = 0;
-                break;
-            case 27:
-                animId = 0x10;
-                break;
             default:
                 animId = 0;
                 break;
@@ -72,10 +70,8 @@ void StoryCharacter_RunPaletteFlashSequence(u32 a, struct SceneActor *p, s32 a2)
         case 0:
             if (a2 <= 119) {
                 s32 color = Interpolate(0x40, 0, a2, 0x78);
-                s32 base;
                 DisplayAnimation_SetPalette(&p->drawable.common, color, color, 0);
-                base = p->target.y;
-                p->body.position.y = Interpolate(base, base + 0x40, a2, 0x78);
+                p->body.position.y = Interpolate(p->target.y, p->target.y + 0x40, a2, 0x78);
             } else {
                 DisplayAnimation_SetPalette(&p->drawable.common, 0x40, 0x40, 0);
                 DisplayAnimation_ClearFlags(&p->drawable.common, 2);

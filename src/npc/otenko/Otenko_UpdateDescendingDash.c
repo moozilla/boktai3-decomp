@@ -13,6 +13,7 @@ static inline void polar(struct ContactPosition *v, u32 angle, s32 speed)
 void Otenko_UpdateDescendingDash(void *ctx, struct OtenkoActor *npc, s32 tick)
 {
     struct OtenkoEffectState *effect = &npc->effect;
+    u32 mask;
     if (npc->animationEntered) {
         npc->animationEntered = 0;
         npc->done = 0;
@@ -21,10 +22,8 @@ void Otenko_UpdateDescendingDash(void *ctx, struct OtenkoActor *npc, s32 tick)
         npc->body.position.y += 160;
         effect->bobOffset = 300;
     }
-    {
-        u32 mask = 0x409;
-        npc->displayFlags |= mask;
-    }
+    mask = 0x409;
+    npc->displayFlags |= mask;
     if ((u8)npc->animationCallback(npc) != 1) {
         switch (npc->animationPhase) {
             case 0:

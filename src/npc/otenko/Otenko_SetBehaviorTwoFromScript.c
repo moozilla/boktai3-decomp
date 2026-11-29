@@ -12,10 +12,9 @@ void Otenko_SetBehaviorTwoFromScript(void)
     if (!gSceneNpc)
         return;
     if (Script_SeekToKeyword(0x6e)) {
-        void *manager = gSceneActorListManager;
-        if (!manager)
+        if (!gSceneActorListManager)
             return;
-        p = Actor_FindById(manager, Script_GetKeywordValue(0x6e, 0));
+        p = Actor_FindById(gSceneActorListManager, Script_GetKeywordValue(0x6e, 0));
         if (!p)
             return;
     } else

@@ -29,12 +29,11 @@ u32 MuspellHead_TryProjectileAttack(struct MuspellHead *head)
             head->attackDistance) {
             subtract(&delta, Player_GetEffectivePosition(0), &head->sprite.position);
             for (i = 1; i <= 4; i++) {
-                u8 *cell;
                 sample.x = head->sprite.position.x + Div(delta.x * i, 4);
                 sample.y = head->sprite.position.y + Div(delta.y * i, 4);
                 sample.z = head->sprite.position.z + Div(delta.z * i, 4);
-                cell = cellProps(cellIndexAt((struct Pos16 *)&sample));
-                if (((cell[0] & 15u) << 8) > head->sprite.position.y + 128)
+                if ((((cellProps(cellIndexAt((struct Pos16 *)&sample)))[0] & 15u) << 8) >
+                    head->sprite.position.y + 128)
                     break;
                 if (i == 4) {
                     head->action = (void (*)(void))MuspellHead_UpdateProjectileAttack;

@@ -37,9 +37,9 @@ void Hresvelgr_InitializeRadialOffsets(struct Hresvelgr *actor)
     for (; i <= 3; i++) {
         struct MotionPosition *position;
         s32 angle;
-        // actor + i * 8 first, then the field offset: as one expression
-        // (&actor->radial[i]) fold moves 0x338 into the index sum. angle as a
-        // multiply (not i << 6) has fewer references, so position outranks
+        // actor + 0 * 8 first, then the field offset: as one expression
+        // (&actor->radial[0]) fold moves 0x338 into the index sum. angle as a
+        // multiply (not 0 << 6) has fewer references, so position outranks
         // it in register allocation.
         position = (struct MotionPosition *)(i * 8 + (u32)actor);
         position = (struct MotionPosition *)((u8 *)position + 0x338);
