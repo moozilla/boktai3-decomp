@@ -2569,3 +2569,11 @@ src/ui/pause/status/StatusPanel_UpdateGaugePosition.c	StatusPanel_UpdateGaugePos
 src/ui/pause/map/MapMenu_InitializeDisplay.c	MapMenu_InitializeDisplay	minor	-	1	pass2: zero renamed to the fill value it supplies
 src/ui/pause/status/SceneHud_EnterOptionControls.c	SceneHud_EnterOptionControls	minor	-	1	pass2: gFieldHud is struct SceneHudState * (all users cast-free); the box pointer copy is needed
 src/ui/pause/map/GameState_ClearAreaFlagsFromScript.c	GameState_ClearAreaFlagsFromScript	minor	-	2	pass2: mapMarkerFlags is a word array; casts gone (all users)
+src/ui/pause/map/GameState_SetAreaFlagFromScript.c	GameState_SetAreaFlagFromScript	minor	-	1	pass2: cast gone via GameState_ClearAreaFlagsFromScript commit (typed mapMarkerFlags); pointer-plus-index spelling is the form that matches
+src/ui/pause/map/GameState_ClearAreaFlagFromScript.c	GameState_ClearAreaFlagFromScript	minor	-	1	pass2: cast gone via GameState_ClearAreaFlagsFromScript commit (typed mapMarkerFlags); pointer-plus-index spelling is the form that matches
+src/ui/pause/map/Script_GetSelectedStateSlot.c	Script_GetSelectedStateSlot	minor	-	1	pass2: cast gone via GameState_ClearAreaFlagsFromScript commit; the two assignments follow the two keyword paths
+src/ui/pause/map/MapScreen_SuppressSpecialMarkers.c	MapScreen_SuppressSpecialMarkers	minor	-	1	pass2: global cast gone via SceneHud_EnterOptionControls commit (gFieldHud typed)
+src/ui/pause/status/StatusPanel_BeginRefresh.c	StatusPanel_BeginRefresh	minor	-	1	pass2: ROM keeps the animation address in a register across flag store and call; direct field use mismatches
+src/ui/pause/map/MapMenu_RefreshMarkers.c	MapMenu_RefreshMarkers	minor	-	1	pass2: ROM reads the four destination bytes with one word load; byte compares cannot match and a union would be needed
+src/ui/pause/map/MapMenu_ResetMarkers.c	MapMenu_ResetMarkers	minor	-	1	pass2: ROM reads the four destination bytes with one word load; byte compares cannot match and a union would be needed
+src/ui/pause/menu_prompt.c	MenuPrompt_UpdateDetail	minor	-	1	pass2: direct compound and expression forms add a branch of difference (3 variants); the pointer local is how the ROM addresses the balance
