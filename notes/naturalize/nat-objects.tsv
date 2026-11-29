@@ -1460,3 +1460,4 @@ src/objects/sun_orb/SunOrb_CreateSceneTargeted.c	SunOrb_CreateSceneTargeted	mino
 src/objects/sun_orb/sub_081FE9B0.c	sub_081FE9B0	minor	-	2	reads slots[index].params.kind through the manager struct
 src/objects/sun_orb/sub_081FEA04.c	sub_081FEA04	minor	-	1	reads manager->count
 src/objects/sun_orb/sub_081FEA28.c	sub_081FEA28	minor	-	2	tests activeSlots through the manager struct; two-step boolean stays
+src/objects/sun_orb/sub_081FED14.c	sub_081FED14	minor	-	1	passes the slot address from the manager struct
