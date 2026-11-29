@@ -3337,3 +3337,16 @@ src/monsters/octopus.c	SceneActorReaction_FindAdjacentTarget	minor	-	1	pass2: ca
 src/monsters/ivy/ivy.c	Ivy_UpdateHold	minor	-	1	pass2: casts select the drawable or position view; shared struct change needed that other callers do not allow, or odd test is in the ROM
 src/monsters/ivy/ivy.c	SceneActorControl_UpdateAnimationTransition	minor	-	1	pass2: casts select the drawable or position view; shared struct change needed that other callers do not allow, or odd test is in the ROM
 src/monsters/ivy/ivy.c	Ivy_FindAdjacentTarget	minor	-	1	pass2: tried replacing the store helper at its eight return sites; adds repeated casts and keeps the raw map-width macro, so reverted
+src/monsters/ivy/ivy.c	Ivy_OnPrimaryContact	minor	-	1	pass2: plain operator tried with scope (variants); instruction order, allocation or branch layout differs
+src/monsters/ivy/ivy.c	Ivy_SetAuxiliaryColliderFlag	minor	-	1	pass2: plain operator tried with scope (variants); instruction order, allocation or branch layout differs
+src/monsters/ivy/ivy.c	Ivy_ReleaseCapturedPlayer	minor	-	1	pass2: plain operator tried with scope (variants); instruction order, allocation or branch layout differs
+src/monsters/ivy/ivy.c	ColorPulse_FinishRedFade	minor	-	1	pass2: plain operator tried with scope (variants); instruction order, allocation or branch layout differs
+src/monsters/ivy/ivy.c	ColorPulse_ApplyContact	minor	-	1	pass2: plain operator tried with scope (variants); instruction order, allocation or branch layout differs
+src/monsters/ivy/ColorPulse_AlignTargetHeading.c	ColorPulse_AlignTargetHeading	minor	-	1	pass2: plain operator tried with scope (variants); instruction order, allocation or branch layout differs
+src/monsters/ivy/ivy.c	Ivy_UpdatePartColliders	minor	-	1	pass2: bitfield scratch, nested index reuse and per-iteration stores are in the ROM; no plainer form found
+src/monsters/ivy/PhaseObject_TickEntryReset.c	PhaseObject_TickEntryReset	minor	-	1	pass2: bitfield scratch, nested index reuse and per-iteration stores are in the ROM; no plainer form found
+src/monsters/ivy/PhaseObject_UpdateEntryScatter.c	PhaseObject_UpdateEntryScatter	minor	-	1	pass2: bitfield scratch, nested index reuse and per-iteration stores are in the ROM; no plainer form found
+src/monsters/ivy/ivy.c	ColorPulse_UnpackColor	minor	-	1	pass2: bitfield scratch, nested index reuse and per-iteration stores are in the ROM; no plainer form found
+src/monsters/ivy/sub_080F2BE4.c	sub_080F2BE4	minor	-	1	pass2: bitfield scratch, nested index reuse and per-iteration stores are in the ROM; no plainer form found
+src/monsters/ivy/sub_080F2F24.c	sub_080F2F24	minor	-	1	pass2: bitfield scratch, nested index reuse and per-iteration stores are in the ROM; no plainer form found
+src/monsters/ivy/child_group.c	ChildGroup_UpdateTransitionJitter	minor	-	2	pass2: jitter helper with a field pointer replaced

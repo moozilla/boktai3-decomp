@@ -272,12 +272,6 @@ void ChildGroup_UpdateTimedOscillation(struct PhaseObject *p)
 
 void Ivy_InitColorTransition();
 
-static inline u32 ChildGroup_Jitter(u32 value, const s16 *base)
-{
-    value &= 31;
-    return value + (u16)*base - 15;
-}
-
 static inline u32 ChildGroup_RandomValue(void)
 {
     const u16 *table = gRandomTable;
@@ -313,9 +307,9 @@ void ChildGroup_UpdateTransitionJitter(struct PhaseObject *p)
         p->actionCompletions = 0;
     }
     if (p->hitFrames > 0) {
-        p->position.x = ChildGroup_Jitter(ChildGroup_RandomValue(), &p->previousPosition.x);
-        p->position.y = ChildGroup_Jitter(ChildGroup_RandomValue(), &p->previousPosition.y);
-        p->position.z = ChildGroup_Jitter(ChildGroup_RandomValue(), &p->previousPosition.z);
+        p->position.x = p->previousPosition.x + (ChildGroup_RandomValue() & 31) - 15;
+        p->position.y = p->previousPosition.y + (ChildGroup_RandomValue() & 31) - 15;
+        p->position.z = p->previousPosition.z + (ChildGroup_RandomValue() & 31) - 15;
         p->hitFrames--;
     }
     p->pulseTimer = 0;
