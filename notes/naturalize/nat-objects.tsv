@@ -2380,3 +2380,4 @@ src/effects/bursts/linked_effect/FragmentProjectilePool_AllocSprite.c	FragmentPr
 src/effects/bursts/linked_effect/ActorEffect_Spawn.c	ActorEffect_Spawn	minor	-	0	null test on the address of the first member only survives through the wrapper and its prototype
 src/ui/dialogue/choice_menu.c	ChoiceMenu_Select	minor	-	2	pass2: bare flag and sound id named
 src/ui/dialogue/choice_menu.c	ChoiceMenu_ParseTag	minor	-	2	pass2: capturing macro removed
+src/ui/dialogue/message_menu.c	MessageMenu_Destroy	minor	-	1	pass2: indexing past a field removed

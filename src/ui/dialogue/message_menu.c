@@ -11,7 +11,7 @@ void MessageMenu_LoadBackground(struct MessageMenu *m, int id)
 
 int MessageMenu_CreateTextWindows(struct MessageMenu *m)
 {
-    int *handle = &m->mainText;
+    int *handle = &m->textWindows[0];
     int i;
     u8 *palette;
     *handle = TextWindow_Create(2, 5, 28, 4);
@@ -22,14 +22,14 @@ int MessageMenu_CreateTextWindows(struct MessageMenu *m)
     TextWindow_SetScript(*handle, m->text);
     TextWindow_Refresh(*handle, 0);
     TextWindow_StartPlayback(*handle);
-    handle = &m->footerText;
+    handle = &m->textWindows[1];
     *handle = TextWindow_Create(6, 17, 28, 2);
     if (*handle < 0)
         return -1;
     TextWindow_SetScript(*handle, m->text);
     TextWindow_Refresh(*handle, 1);
     TextWindow_StartPlayback(*handle);
-    handle = &m->choiceText;
+    handle = &m->textWindows[2];
     *handle = TextWindow_Create(0, 11, 30, 4);
     if (*handle < 0)
         return -1;
@@ -76,7 +76,7 @@ int MessageMenu_Destroy(struct MessageMenu *m)
     int i;
 
     for (i = 0; i < 3; i++)
-        TextWindow_Destroy((&m->mainText)[i]);
+        TextWindow_Destroy(m->textWindows[i]);
     Anim_Remove(m->transition);
     return 0;
 }
