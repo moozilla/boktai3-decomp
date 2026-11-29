@@ -1531,3 +1531,17 @@ src/scene/areas/AreaEffect_SetModeFromScript.c	AreaEffect_SetModeFromScript	mino
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_CreateControllerFromScript	minor	-	1	using actor on the failure path changes register allocation; second name stays
 src/scene/areas/AreaEffect_AddRectangleFromScript.c	AreaEffect_AddRectangleFromScript	minor	-	2	plain if/else storing zero and keyword characters; repeated entry indexing stays
 src/scene/areas/AreaEffect_AddSpriteFromScript.c	AreaEffect_AddSpriteFromScript	minor	-	3	keyword characters; locals declared at the top, bare block gone; indexed entry accesses stay
+src/scene/areas/AreaEffect_UpdateLinkPlayerResources.c	AreaEffect_UpdateLinkPlayerResources	minor	-	3	plain mask tests change load order in the inlined mode helper; parked mask stays
+src/scene/areas/AreaEffect_InitializeEntry.c	AreaEffect_InitializeEntry	minor	-	0	priority view over the sprite flags field; no shared sprite type matches the entry layout
+src/scene/terrain/edge_marker/TerrainEdgeMarker_FindTerrainDirection.c	TerrainEdgeMarker_FindTerrainDirection	minor	-	2	flattening the nested kind test folds it into a range compare; nested form stays
+src/scene/actor/attachment/ActorAttachment_BeginPartJitter.c	ActorAttachment_BeginPartJitter	minor	-	1	inlining the status test changes the branch code; predicate stays
+src/scene/actor/attachment/ActorAttachment_TickValueFrame.c	ActorAttachment_TickValueFrame	minor	-	2	the parked mask and flag helper keep the load order; plain test does not match
+src/scene/actor/attachment/ActorAttachment_DestroyManager.c	ActorAttachment_DestroyManager	minor	-	2	direct bit tests do not produce the ROM boolean materialization; occupancy helper stays
+src/scene/actor/attachment/ActorAttachment_ReleaseAll.c	ActorAttachment_ReleaseAll	minor	-	2	direct bit tests do not produce the ROM boolean materialization; occupancy helper stays
+src/scene/actor/attachment/ActorAttachment_AllocateSlot.c	ActorAttachment_AllocateSlot	minor	-	2	direct bit tests do not produce the ROM boolean materialization; occupancy helper stays
+src/scene/actor/attachment/ActorAttachment_TickRemoval.c	ActorAttachment_TickRemoval	minor	-	0	parked bit and owner view are needed for the ROM test order; stays
+src/scene/actor/attachment/ActorAttachment_UpdateFromDescriptor.c	ActorAttachment_UpdateFromDescriptor	minor	-	0	ROM falls off the end for unsupported kinds; explicit return changes the code
+src/scene/actor/attachment/ActorAttachment_InitManager.c	ActorAttachment_InitManager	minor	-	0	already passes the manager without a cast; nothing left to change
+src/scene/actor/attachment/ActorAttachment_CreateManager.c	ActorAttachment_CreateManager	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/scene/actor/attachment/ActorAttachment_NotifySourceState.c	ActorAttachment_NotifySourceState	minor	-	2	plain comparison changes load order; SameOwner stays
+src/scene/actor/control/SceneActorControl_UpdateTimedFacing.c	SceneActorControl_UpdateTimedFacing	minor	-	3	bit clear written as ~4; collider pointer temp stays (plain member store does not match)
