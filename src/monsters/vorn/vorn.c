@@ -1009,6 +1009,12 @@ s32 Vorn_TryRestorePatrolRoute(struct ChaseActor *actor)
     struct Vorn *context = actor->base.context;
     struct SceneActorReactionMotion *savedMotion;
     struct ContactPosition *destination;
+    struct SceneActorRegistryRoute *route;
+    s32 mask;
+    struct SceneActorRegistryControl *control;
+    u32 restoreBits;
+    u32 *flags;
+    u32 k2;
     if (((!SceneActorTurn_ActorFlags(actor, 0x400000)) ||
          (!SceneActorTurn_ActorFlags(actor, 0x200000))) ||
         (!Vorn_GetRestorableMotion((void *)(&actor->base.tracking.target), 1, &savedMotion)))
@@ -1021,45 +1027,37 @@ s32 Vorn_TryRestorePatrolRoute(struct ChaseActor *actor)
     MonsterInit_SetBehaviorFlags(actor, 16);
     SceneActorDelay_Prepare((void *)&group->saved, actor->base.onStanding, 9, 30);
     destination = group->destination;
-    {
-        struct SceneActorRegistryRoute *route = &group->homeRoute;
-        destination->x = route->point->x;
-        destination->z = route->point->z;
-    }
+    route = &group->homeRoute;
+    destination->x = route->point->x;
+    destination->z = route->point->z;
     destination->y = Chase_Height(destination);
     (group->destination)->pad = 1;
     actor->base.field2C2 = 64;
     actor->group.common.gate.flags = 0;
     actor->group.common.gate.counter = 0;
     Chase_ClearBits(&actor->base.motionFlags, 0x380);
-    {
-        s32 mask = ~0x18;
-        savedMotion->flags &= mask;
+    mask = ~0x18;
+    savedMotion->flags &= mask;
+    control = &actor->group.common.control;
+    restoreBits = SceneActorTurn_ActorFlags(actor, 0x200000);
+    flags = &actor->base.statusFlags;
+    if (restoreBits) {
+        k2 = 0x1000000;
+        *flags &= ~k2;
+        Chase_ClearBits(&actor->base.motionFlags, 0x200);
+        control->mode = 0;
+        control->counter = 0;
+        control->timer = 0;
     }
+    Chase_ClearBits(&actor->base.motionFlags, 0x400);
+    actor->group.turn.turnsRemaining = 0xFF;
+    Chase_ClearBits(&actor->base.motionFlags, 0x1000);
+    context->flags6D4 = 0;
+    context->field69E = 0;
+    context->pursuitCooldown = 0;
     {
-        struct SceneActorRegistryControl *control = &actor->group.common.control;
-        u32 restoreBits = SceneActorTurn_ActorFlags(actor, 0x200000);
-        u32 *flags = &actor->base.statusFlags;
-        if (restoreBits) {
-            {
-                u32 k2 = 0x1000000;
-                *flags &= ~k2;
-            }
-            Chase_ClearBits(&actor->base.motionFlags, 0x200);
-            control->mode = 0;
-            control->counter = 0;
-            control->timer = 0;
-        }
-        Chase_ClearBits(&actor->base.motionFlags, 0x400);
-        actor->group.turn.turnsRemaining = 0xFF;
-        Chase_ClearBits(&actor->base.motionFlags, 0x1000);
-        context->flags6D4 = 0;
-        context->field69E = 0;
-        context->pursuitCooldown = 0;
-        {
-            s32 mask = ~4;
-            *flags &= mask;
-        }
+        s32 mask = ~4;
+        *flags &= mask;
     }
     Vorn_SendMessage(actor);
     return 1;
