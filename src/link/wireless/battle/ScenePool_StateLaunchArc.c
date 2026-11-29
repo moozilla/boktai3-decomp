@@ -15,10 +15,7 @@ s32 ScenePool_StateLaunchArc(void *manager, struct ScenePoolActor *actor,
         entry->stateEntered = 0;
     ScenePool_UpdateSpeedPulse(actor, entry, gUnk_0860588C);
     if (entry->stateFrame <= 29) {
-        s32 magnitude = entry->unknown5c;
-        if (magnitude < 0)
-            magnitude = -magnitude;
-        if (magnitude > 0xa000) {
+        if (abs(entry->unknown5c) > 0xa000) {
             if (entry->unknown5c > 0)
                 actor->controlFlags |= 0x80;
             else
