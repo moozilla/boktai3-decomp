@@ -690,14 +690,14 @@ void Ghost_FollowRoute(struct ChaseActor *actor)
 
 void Ghost_DecelerateMovement(struct ChaseActor *actor)
 {
-    struct Ghost *ctx = actor->base.context;
+    struct Ghost *context = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1))
         SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
-    actor->base.body.motion.x += ctx->motion.x;
-    actor->base.body.motion.z += ctx->motion.z;
+    actor->base.body.motion.x += context->motion.x;
+    actor->base.body.motion.z += context->motion.z;
     if (Mod(actor->base.counter2AC, 4) == 0) {
-        ctx->motion.x >>= 1;
-        ctx->motion.z >>= 1;
+        context->motion.x >>= 1;
+        context->motion.z >>= 1;
     }
     if (actor->base.stepDone) {
         u16 flags = SceneActor_MaskedHalfword(0x100, &actor->base.motionFlags);
