@@ -118,20 +118,20 @@ void TetherActor_PositionRequestIndicator(struct TetherRequestIndicator *indicat
     projectPosition(&indicator->projected, TetherActor_GetPosition());
     switch (DirectionMarker_Update(indicator)) {
         case 0:
-            screen->x = (u16)indicator->projected.x - 32;
-            screen->y = (u16)indicator->projected.y + 32;
+            screen->x = indicator->projected.x - 32;
+            screen->y = indicator->projected.y + 32;
             break;
         case 1:
-            screen->x = (u16)indicator->projected.x - 32;
-            screen->y = (u16)indicator->projected.y - 32;
+            screen->x = indicator->projected.x - 32;
+            screen->y = indicator->projected.y - 32;
             break;
         case 2:
-            screen->x = (u16)indicator->projected.x + 32;
-            screen->y = (u16)indicator->projected.y - 32;
+            screen->x = indicator->projected.x + 32;
+            screen->y = indicator->projected.y - 32;
             break;
         case 3:
-            screen->x = (u16)indicator->projected.x + 32;
-            screen->y = (u16)indicator->projected.y + 32;
+            screen->x = indicator->projected.x + 32;
+            screen->y = indicator->projected.y + 32;
             break;
     }
 
