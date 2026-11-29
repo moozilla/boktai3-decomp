@@ -1981,3 +1981,4 @@ src/objects/wooden_crate/WoodenCrate_DestroyManager.c	WoodenCrate_DestroyManager
 src/objects/wooden_crate/WoodenCrate_UpdateShake.c	WoodenCrate_UpdateShake	minor	-	2	index update lifted out of the subscript
 src/objects/floor_switch/FloorSwitch_AllocateSlot.c	FloorSwitch_AllocateSlot	minor	-	2	removes the quoted constructs that still match
 src/objects/floor_switch/SpriteSlots_UpdateActive.c	SpriteSlots_UpdateActive	minor	-	3	removes the quoted constructs that still match
+src/objects/items/sprite_drop/CallbackPool_RemoveSmallSprites.c	CallbackPool_RemoveSmallSprites	minor	-	1	assignment no longer folded into a cast return
