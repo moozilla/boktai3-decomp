@@ -2097,3 +2097,17 @@ src/effects/screen/background_controller.c	ScrollingBackground_CreateFromScript	
 src/effects/screen/background_controller.c	Background_LoadMapsFromScript	minor	-	0	rebasing the copied map offsets and the missing return are in the ROM
 src/effects/screen/magic_cannon_departure.c	SceneTransition_Initialize	minor	-	1	bare block removed; the assignment-in-condition stays
 src/effects/palette/palette_set.c	PaletteSet_Initialize	minor	-	1	decimal keywords replaced; the second slot store is in the ROM
+src/effects/palette/palette_controller.c	Palette_SetPendingFlags	minor	-	0	real out-of-line one-line functions; the evidence is the function itself
+src/effects/palette/palette_controller.c	Palette_ClearPendingFlags	minor	-	0	real out-of-line one-line functions; the evidence is the function itself
+src/effects/palette/palette_controller.c	Palette_TestPendingFlags	minor	-	0	real out-of-line one-line functions; the evidence is the function itself
+src/effects/palette/palette_controller.c	Palette_ApplyOverlayBlend	minor	-	0	real out-of-line one-line functions; the evidence is the function itself
+src/effects/palette/palette_controller.c	Palette_InitializeFromScript	minor	-	0	one-use blend predicate materializes a u16; direct test differs
+src/effects/palette/palette_controller.c	Palette_SetBrightnessMode	minor	-	0	pointer local fixes the field address materialization
+src/effects/palette/palette_controller.c	Palette_GetBrightness	minor	-	0	pointer local fixes the field address materialization
+src/effects/screen/magic_cannon_departure.c	SceneTransition_UpdateShakingBackground	minor	-	0	hand-inlined random read keeps the index address in a register
+src/effects/palette/palette_set.c	PaletteSet_Create	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Create	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/effects/palette/palette_cycle.c	PaletteCycle_Create	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/effects/palette/palette_cycle.c	PaletteCycle_Initialize	minor	-	0	global is declared u32 in shared engine/ram.h
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Update	minor	-	0	no return value in the ROM; per-branch assignments are the ROM code shape
+src/effects/palette/palette_cycle.c	PaletteCycle_UpdateEntry	minor	-	0	no return value in the ROM; per-branch assignments are the ROM code shape
