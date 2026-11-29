@@ -2903,15 +2903,14 @@ static inline void ResetPhase(struct ChaseActor *actor, u32 state, u32 phase, u3
 void ActorGroup_ResetActivePhase(struct ChaseActor *actor)
 {
     struct Axe *group = actor->base.context;
+    u32 m;
+    u16 *f;
     if (actor->base.field2B1)
         actor->base.field2B1 = 0;
     if (actor->base.stepDone) {
-        {
-            u32 m;
-            u16 *f = &actor->base.motionFlags;
-            m = ~0x100;
-            actor->base.motionFlags = m & *f;
-        }
+        f = &actor->base.motionFlags;
+        m = ~0x100;
+        actor->base.motionFlags = m & *f;
         {
             u32 *g = &group->flagsE4C;
             u32 m = ~0x400;
