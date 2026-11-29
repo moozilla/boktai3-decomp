@@ -9,9 +9,9 @@ void SceneHud_TickActionResult(struct SceneHudState *s)
         PauseMenu_TickPaletteBlend(s);
     if (!s->actionTransferBonus) {
         if (s->actionTransferDelay > 9)
-            Anim_Step(&s->motionWidgets[14], s->actionResultResources[s->actionTransferBonus]);
+            Anim_Step(&s->motionWidgets[14], &s->actionResultResources[s->actionTransferBonus]);
     } else {
-        Anim_Step(&s->motionWidgets[14], s->actionResultResources[s->actionTransferBonus]);
+        Anim_Step(&s->motionWidgets[14], &s->actionResultResources[s->actionTransferBonus]);
     }
     if ((s->actionTransferDelay & 7) < 7 - (s->actionTransferDelay >> 3))
         s->motionWidgets[14].flags |= 1;

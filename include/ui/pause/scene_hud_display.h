@@ -80,7 +80,7 @@ struct SceneHudState {
     struct Task task;
     u32 panelResource; /* 0x18: passed to panel initialization */
     u32 resource1C;
-    void *mapLayerMap; /* 0x20: tilemaps of the area map screens */
+    void *mapLayerMap;      /* 0x20: tilemaps of the area map screens */
     void *accountLayerMap;  /* 0x24: selection/detail background map */
     u32 largePanelResource; /* 0x28: background used in HUD mode eight */
     u32 panelConfig;        /* 0x2C: passed to panel initialization */
@@ -92,18 +92,18 @@ struct SceneHudState {
     const void *unlockTextScript;        /* 0x48 */
     const void *actionDescriptionScript; /* 0x4C */
     u8 unknown50[4];
-    const void *optionUpperAScript;            /* 0x54: -A */
-    const void *optionLScript;                 /* 0x58: -l */
-    const void *optionUpperEScript;            /* 0x5C: -E */
-    s32 optionEValue;                          /* 0x60: -e */
-    u8 widgetResource[0x40];                   /* 0x64 */
-    u8 motionResource[0x20];                   /* 0xA4: keyframe resource */
-    struct AnimSpriteResource accountResource; /* 0xC4: account prompt glyphs and keyframes */
-    u8 unknownE4[0x20];
-    u8 actionResultResources[2][0x20];      /* 0x104: normal and bonus keyframes */
-    u8 controlAnimationResource[0x20];      /* 0x144 */
-    u8 comparisonResource[0x20];            /* 0x164 */
-    struct ContactSwarmSprite promptSprite; /* 0x184 */
+    const void *optionUpperAScript;              /* 0x54: -A */
+    const void *optionLScript;                   /* 0x58: -l */
+    const void *optionUpperEScript;              /* 0x5C: -E */
+    s32 optionEValue;                            /* 0x60: -e */
+    struct AnimSpriteResource widgetResource[2]; /* 0x64 */
+    struct AnimSpriteResource motionResource; /* 0xA4: keyframe resource */
+    struct AnimSpriteResource accountResource;   /* 0xC4: account prompt glyphs and keyframes */
+    struct AnimSpriteResource unknownE4;
+    struct AnimSpriteResource actionResultResources[2];    /* 0x104: normal and bonus keyframes */
+    struct AnimSpriteResource controlAnimationResource; /* 0x144 */
+    struct AnimSpriteResource comparisonResource;       /* 0x164 */
+    struct ContactSwarmSprite promptSprite;                /* 0x184 */
     u8 unknown1B0[0x1C];
     struct DisplaySequenceState promptSequence; /* 0x1CC */
     const void *promptSequenceResource;         /* 0x1DC */
@@ -213,24 +213,24 @@ struct SceneHudState {
     struct AnimSprite motionWidgets[15]; /* 0x2AA0: extent bounded by valueWidgets */
     struct AnimSprite valueWidgets[2];   /* 0x3040, 0x30A0: widget indices 75 and 76 */
     u8 unknown3100[0xC0];
-    struct AnimSprite statusIcons[4];          /* 0x31C0 */
-    struct AnimSprite comparisonIndicators[2]; /* 0x3340 */
-    struct AnimSprite statMarkers[3][3];       /* 0x3400: base, bonus, delta */
-    struct AnimSprite settingsArrows[2];       /* 0x3760: left and right */
-    struct AnimSprite mapPositionMarkers[2];   /* 0x3820 */
+    struct AnimSprite statusIcons[4];           /* 0x31C0 */
+    struct AnimSprite comparisonIndicators[2];  /* 0x3340 */
+    struct AnimSprite statMarkers[3][3];        /* 0x3400: base, bonus, delta */
+    struct AnimSprite settingsArrows[2];        /* 0x3760: left and right */
+    struct AnimSprite mapPositionMarkers[2];    /* 0x3820 */
     struct AnimSprite directionalIndicators[4]; /* 0x38E0 */
-    struct AnimSprite navigationArrows[4];   /* 0x3A60: up, down, left, right. */
-    struct AnimSprite accountAnimation;      /* 0x3BE0 */
-    struct AnimSprite accountChoices[2];     /* 0x3C40 */
-    struct AnimSprite accountCursor;         /* 0x3D00 */
-    struct AnimSprite accountCountDigits[3]; /* 0x3D60 */
-    struct AnimSprite accountValueDigits[4]; /* 0x3E80 */
-    struct AnimSprite accountRateIcon;       /* 0x4000 */
-    struct AnimSprite accountTotalDigits[4]; /* 0x4060 */
-    struct AnimSprite transferWidgets[2];    /* 0x41E0: hidden after action transfer */
-    u8 statusRefreshRequested;               /* 0x42A0 */
-    u8 pageRepeatTimer;                      /* 0x42A1: held shoulder-button repeat */
-    u8 clockSelection;                       /* 0x42A2: base time, time A or time B */
+    struct AnimSprite navigationArrows[4];      /* 0x3A60: up, down, left, right. */
+    struct AnimSprite accountAnimation;         /* 0x3BE0 */
+    struct AnimSprite accountChoices[2];        /* 0x3C40 */
+    struct AnimSprite accountCursor;            /* 0x3D00 */
+    struct AnimSprite accountCountDigits[3];    /* 0x3D60 */
+    struct AnimSprite accountValueDigits[4];    /* 0x3E80 */
+    struct AnimSprite accountRateIcon;          /* 0x4000 */
+    struct AnimSprite accountTotalDigits[4];    /* 0x4060 */
+    struct AnimSprite transferWidgets[2];       /* 0x41E0: hidden after action transfer */
+    u8 statusRefreshRequested;                  /* 0x42A0 */
+    u8 pageRepeatTimer;                         /* 0x42A1: held shoulder-button repeat */
+    u8 clockSelection;                          /* 0x42A2: base time, time A or time B */
     u8 unknown42A3;
     struct AnimSprite comparisonActionWidget; /* 0x42A4 */
     struct AnimSprite comparisonUnlockWidget; /* 0x4304 */
@@ -263,11 +263,11 @@ struct SceneHudState {
         appliedStatIncrease; /* 0x4862: base-stat bonus selection and clamped increase */
     u8 scriptPanelIndex;     /* 0x4864: script -i (tentative) */
     u8 unknown4865;
-    s16 appliedStatB; /* 0x4866: nonnegative stat B change */
+    s16 appliedStatB;  /* 0x4866: nonnegative stat B change */
     u16 previousStatA; /* 0x4868: value shown before an item effect */
-    u16 savedStatA; /* 0x486A: restored after a previewed item effect */
+    u16 savedStatA;    /* 0x486A: restored after a previewed item effect */
     u16 previousStatB; /* 0x486C */
-    u16 savedStatB; /* 0x486E: restored after a previewed item effect */
+    u16 savedStatB;    /* 0x486E: restored after a previewed item effect */
     u8 particleEffectRequested, particleEffectMode; /* 0x4870 */
     u16 particleEffectKind;                         /* 0x4872 */
     u8 primaryEffectRequested, primaryEffectMode;   /* 0x4874 */
@@ -306,8 +306,8 @@ struct SceneHudState {
     u32 accountCompletionScript;        /* 0x48F0: script -d, run after account confirmation */
     struct DarkLoanScreen *loanDisplay; /* 0x48F4: optional child account display */
     struct SceneHudNavigationPage *navigationPages; /* 0x48F8 */
-    const struct MapFloorLocation *floorLocations; /* 0x48FC: one per floor of the area */
-    struct MapMenuMarker *mapMarkers; /* 0x4900 */
+    const struct MapFloorLocation *floorLocations;  /* 0x48FC: one per floor of the area */
+    struct MapMenuMarker *mapMarkers;               /* 0x4900 */
     u8 navigationPage, showAllMapLinks;
     u8 unknown4906[2];
     s8 navigationDestinations[4]; /* -1 when there is no displayed link. */

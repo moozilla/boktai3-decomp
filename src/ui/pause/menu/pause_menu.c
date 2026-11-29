@@ -236,7 +236,7 @@ void PauseMenu_BeginSpriteMotion(struct SceneHudState *hud, u32 index, u32 keyfr
         motion->bendY = bend;
     }
     animSprite = &hud->motionWidgets[index];
-    Anim_LoadKeyframe(animSprite, hud->motionResource, (u16)keyframe, 1);
+    Anim_LoadKeyframe(animSprite, &hud->motionResource, (u16)keyframe, 1);
     PauseMenu_SetSpritePalette(animSprite, palette);
     *(struct SceneVec *)&animSprite->position = motion->from;
     animSprite->flags &= ~1;
@@ -342,38 +342,38 @@ void PauseMenu_ShowPromptSprite(struct SceneHudState *hud, s16 x, s16 y)
 void PauseMenu_LoadCategoryIconFrame(struct SceneHudState *hud, struct AnimSprite *animSprite,
                                      s32 icon)
 {
-    Anim_LoadKeyframe(animSprite, hud->motionResource, (u16)(icon + 0xf0), 0);
+    Anim_LoadKeyframe(animSprite, &hud->motionResource, (u16)(icon + 0xf0), 0);
 }
 
 void PauseMenu_LoadEquipmentIconFrame(struct SceneHudState *hud, struct AnimSprite *animSprite,
                                       s32 icon)
 {
-    Anim_LoadKeyframe(animSprite, hud->motionResource, (u16)(icon + 0xd9), 0);
+    Anim_LoadKeyframe(animSprite, &hud->motionResource, (u16)(icon + 0xd9), 0);
 }
 
 void PauseMenu_LoadAttributeIconFrame(struct SceneHudState *hud, struct AnimSprite *animSprite,
                                       s32 icon)
 {
     if (icon <= 5)
-        Anim_LoadKeyframe(animSprite, hud->motionResource, (u16)(icon + 0x184), 1);
+        Anim_LoadKeyframe(animSprite, &hud->motionResource, (u16)(icon + 0x184), 1);
     else
-        Anim_LoadKeyframe(animSprite, hud->motionResource, (u16)(icon + 0x19c), 1);
+        Anim_LoadKeyframe(animSprite, &hud->motionResource, (u16)(icon + 0x19c), 1);
 }
 
 void PauseMenu_LoadStatusIconFrame(struct SceneHudState *hud, struct AnimSprite *animSprite,
                                    s32 icon)
 {
-    Anim_LoadKeyframe(animSprite, hud->motionResource, (u16)(icon + 0xe7), 0);
+    Anim_LoadKeyframe(animSprite, &hud->motionResource, (u16)(icon + 0xe7), 0);
 }
 
 void PauseMenu_LoadEmptySlotFrame(struct SceneHudState *hud, struct AnimSprite *animSprite)
 {
-    Anim_LoadKeyframe(animSprite, hud->motionResource, 0xc9, 1);
+    Anim_LoadKeyframe(animSprite, &hud->motionResource, 0xc9, 1);
 }
 
 void PauseMenu_LoadFixedIconKeyframe(struct SceneHudState *hud, struct AnimSprite *animSprite)
 {
-    Anim_LoadKeyframe(animSprite, hud->motionResource, 0xc8, 1);
+    Anim_LoadKeyframe(animSprite, &hud->motionResource, 0xc8, 1);
 }
 
 void PauseMenu_LoadIndexedIconKeyframe(struct SceneHudState *hud, struct AnimSprite *animSprite,

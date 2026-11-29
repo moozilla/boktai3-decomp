@@ -31,7 +31,7 @@ void PauseInventory_RefreshConsumableIcons(struct PauseInventory *p)
             AnimSprite_Hide(animSprite);
         else {
             AnimSprite_Show(animSprite);
-            Anim_LoadKeyframe(animSprite, p->hud.motionResource, (u16)(id + 0x121), 0);
+            Anim_LoadKeyframe(animSprite, &p->hud.motionResource, (u16)(id + 0x121), 0);
             PauseMenu_SetSpritePalette(animSprite, 0x373);
             if (GameState_IsConsumableSlotEquipped(consumableSlot)) {
                 PauseMenu_ClearSpriteFlags(p, markers + 30, 1);
@@ -62,7 +62,7 @@ void PauseInventory_RefreshConsumableIcons(struct PauseInventory *p)
             } else {
                 PauseMenu_ClearSpriteFlags(p, i + 26, 1);
                 PauseMenu_SetSpritePosition(p, i + 26, (i * 24) + 8, 104);
-                Anim_LoadKeyframe(equippedWidget, p->hud.motionResource, (u16)(id + 0x121), 0);
+                Anim_LoadKeyframe(equippedWidget, &p->hud.motionResource, (u16)(id + 0x121), 0);
                 PauseMenu_SetSpritePalette(equippedWidget, 0x373);
             }
         }

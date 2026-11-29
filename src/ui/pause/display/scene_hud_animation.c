@@ -123,10 +123,10 @@ void SceneHud_LoadActionMotion(struct SceneHudState *p, u32 index, u32 source, u
     struct AnimSprite *w = &p->motionWidgets[index];
     w->flags &= ~1;
     if (kind == 0) {
-        Anim_LoadKeyframe(w, p->motionResource, (u16)(SolarFruit_GetInventorySlot(source) + 0xe7),
+        Anim_LoadKeyframe(w, &p->motionResource, (u16)(SolarFruit_GetInventorySlot(source) + 0xe7),
                           1);
     } else if (kind == 1) {
-        Anim_LoadKeyframe(w, p->motionResource, (u16)(GameState_GetUnlockEntry(source - 8) + 0xd9),
+        Anim_LoadKeyframe(w, &p->motionResource, (u16)(GameState_GetUnlockEntry(source - 8) + 0xd9),
                           1);
     } else
         return;

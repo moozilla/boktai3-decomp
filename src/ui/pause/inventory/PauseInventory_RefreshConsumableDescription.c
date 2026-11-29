@@ -29,7 +29,7 @@ void PauseInventory_RefreshConsumableDescription(struct SceneHudState *p)
     } else {
         u8 *base;
         p->actionAnimation.flags &= ~1;
-        Anim_LoadKeyframe(&p->actionAnimation, p->motionResource, 0xcf, 1);
+        Anim_LoadKeyframe(&p->actionAnimation, &p->motionResource, 0xcf, 1);
         MessageWindow_SetDisplayMode(1);
         MessageWindow_SetMessageTable(p->optionAScript);
         MessageWindow_SetBounds(2, 16, 28, 2);

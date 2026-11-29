@@ -15,12 +15,12 @@ void SceneHud_InitGameplayResources(struct SceneHudState *hud)
     resource = ScriptProc_Start(0xCB05, 0x5D04);
     if (!resource)
         return;
-    *(struct AnimSpriteResource *)hud->motionResource = *resource;
-    ResourceHeader_Relocate(hud->motionResource, resource);
+    hud->motionResource = *resource;
+    ResourceHeader_Relocate(&hud->motionResource, resource);
     resource = ScriptProc_Start(0xCB05, 0x530D);
     if (!resource)
         return;
-    *(struct AnimSpriteResource *)hud->widgetResource = *resource;
+    hud->widgetResource[0] = *resource;
     ResourceHeader_Relocate(hud->widgetResource, resource);
     Hud_InitializePanelTransition(hud);
     Hud_InitializeThreeIcons(hud);
