@@ -241,8 +241,8 @@ void Sabata_WaitForVariantTrigger(struct SabataActorState *actor)
         actor->phase = flags;
         actor->variant = variant;
         actor->timer = flags;
-        actor->triggered = mask;
-        actor->state = mask;
+        actor->triggered = 1;
+        actor->state = 1;
     } else
         actor->timer++;
 }
