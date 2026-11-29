@@ -294,7 +294,7 @@ void Mummy_UpdateRecoveryWait(struct ChaseActor *a)
         Mummy_ResetMotionState(a);
         StoreHalf(a, 64);
         Chase_SetState(a, 3, 0, 0);
-        Chase_SetCtl(a, (void *)Mummy_ResumeSavedRouteAfterAnimation, 0x13);
+        Chase_SetCtl(a, Mummy_ResumeSavedRouteAfterAnimation, 0x13);
         SceneActorChase_ClearMotionFlagComponent(a, 0x30);
         SceneActorChase_SetActorFlags(a, 16);
         a->base.field2C2 = 64;
