@@ -2196,3 +2196,17 @@ src/effects/sprites/transient_sprite_effects/TransientSpriteEffects_Destroy.c	Tr
 src/effects/sprites/transient_sprite_effects/TransientSpriteEffects_Spawn.c	TransientSpriteEffects_Spawn	minor	-	1	hand-rolled loop removed
 src/effects/sprites/projectile_effects.c	ProjectileEffect_OnColliderExpire	minor	-	1	pool callbacks take the callback signature; every cast to it removed
 src/effects/sprites/projectile_effects.c	ProjectileEffect_OnColliderImpact	minor	-	1	pool callbacks take the callback signature; every cast to it removed
+src/effects/sprites/projectile_effects.c	EffectPool_CheckCapacity	minor	-	0	odd widening of the group byte is the ROM code shape
+src/effects/sprites/projectile_effects.c	ProjectileEffect_InitThresholdSprite	minor	-	0	the quoted construct is already gone
+src/effects/screen/background_flash/BackgroundFlash_Initialize.c	BackgroundFlash_Initialize	minor	-	0	the quoted construct is already gone
+src/effects/sprites/ballistic_trail.c	BallisticTrail_UpdateScatterTrail	minor	-	0	repeated literals are plain argument values; no named meaning known
+src/effects/sprites/ability_scatter.c	SpriteEffect_HideWithScatterBurst	minor	-	0	repeated literals are plain argument values; no named meaning known
+src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_LaunchFromFacing	minor	-	0	repeated literals are plain argument values; no named meaning known
+src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_PlaceOppositeAngle	minor	-	0	repeated literals are plain argument values; no named meaning known
+src/effects/sprites/ability_scatter.c	AbilityScatter_UpdateFalling	minor	-	0	projection block, position pointer and forwarding helper fix register order
+src/effects/sprites/bike_charge_and_following_effects.c	FollowingSpriteEffect_UpdateFollowing	minor	-	0	projection block, position pointer and forwarding helper fix register order
+src/effects/sprites/glyph_trail.c	ActorGlyphTrail_UpdateAnchor	minor	-	0	projection block, position pointer and forwarding helper fix register order
+src/effects/sprites/bike_charge_and_following_effects.c	SpriteParticle_InitManager	minor	-	0	casts follow from shared global and position types; raw resource offset is unnamed
+src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_InitSprite	minor	-	0	casts follow from shared global and position types; raw resource offset is unnamed
+src/effects/screen/background_flash/BackgroundFlash_LoadPalette.c	BackgroundFlash_LoadPalette	minor	-	0	casts follow from shared global and position types; raw resource offset is unnamed
+src/effects/screen/background_flash/BackgroundFlash_UpdateDisappearing.c	BackgroundFlash_UpdateDisappearing	minor	-	0	parked display bit fixes constant load order
