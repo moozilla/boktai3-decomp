@@ -6,14 +6,13 @@ void Sound_PlaySong(u32);
 void Vanargand_SetPendingCue(void *, u16);
 void Vanargand_UpdateTimedAnimationAttack(struct VanargandPairAttack *p)
 {
-    u32 value;
     struct VanargandBodyAnimation *animation = &p->animation;
     u32 mask = 0x40;
     u32 *flags = &p->flags;
     u32 one;
     u32 five;
-    value = *flags | mask;
-    *flags = value;
+    u32 value;
+    *flags |= mask;
     Vanargand_SetPendingCue(p, 1);
     value = p->callback(p);
     if (value)
