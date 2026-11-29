@@ -81,13 +81,11 @@ void ChildGroup_LaunchNextInactiveMember(struct SwordGroup *p)
         for (; i < p->count; i++) {
             if (p->children[i].mode.active == 0) {
                 u32 address = i * stride;
-                struct SwordChild *child;
                 void (**callback)(void);
                 u32 offset;
                 address += (u32)p;
                 address += (u32) & ((struct SwordGroup *)0)->children;
-                child = (struct SwordChild *)address;
-                SwordChild_Activate(child, 1);
+                SwordChild_Activate(((struct SwordChild *)address), 1);
                 offset = i * stride;
                 callback = &p->children[0].update;
                 callback = (void *)((u8 *)callback + offset);
