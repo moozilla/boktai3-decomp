@@ -78,6 +78,7 @@ void NidhoggrDuel_OnDamageCollision(struct ContactCollider *source, struct Conta
                                     struct GridAttackActor *p)
 {
     struct GridAttackActor *base = p;
+    u32 value;
     Collision_CalculateDamageResponse(source, other);
     PlayerStats_AddContactHundredths(source, other, p->contactReward);
     p->damage = other->cost;
@@ -85,12 +86,10 @@ void NidhoggrDuel_OnDamageCollision(struct ContactCollider *source, struct Conta
         p->damageAngle = source->direction;
     else
         p->damageAngle = Math_Atan2(other->x - source->x, other->z - source->z);
-    {
-        u32 value = source->statRewardFlags;
-        base->contactSource = value;
-        value = source->reactionFlags;
-        base->contactFlags = value;
-    }
+    value = source->statRewardFlags;
+    base->contactSource = value;
+    value = source->reactionFlags;
+    base->contactFlags = value;
     PlayerStats_AddContactHundredths(source, other, base->contactRewardParameter);
     if (ContactCollider_TestReactionFlags(source, 4))
         p->special = 1;
