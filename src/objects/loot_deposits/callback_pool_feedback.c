@@ -220,7 +220,7 @@ void LootDepositFeedback_CheckPlayerRange(struct CallbackPoolEntry *actor)
 {
     struct ContactPosition delta;
     s32 distance;
-    if (!(u8)LootDepositPool_TestStatusFlags(actor, 1)) {
+    if (!LootDepositPool_TestStatusFlags(actor, 1)) {
         LootDepositCallbackPool_Subtract(&delta, &actor->sprite.position, &gPlayers[0]->position);
         distance = delta.x * delta.x + delta.z * delta.z;
         actor->distanceSquared = distance;
