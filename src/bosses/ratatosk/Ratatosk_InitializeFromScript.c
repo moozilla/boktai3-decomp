@@ -77,7 +77,6 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     s32 i;
     u8 *base;
     struct ContactPosition point;
-    s32 k;
     s32 introFlag;
     void *pathPoints;
 
@@ -206,14 +205,12 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
         param = 0x1E;
         *slot = param;
         slot = &actor->secondaryAttack[2];
-        param = 0x1E;
         *slot = param;
         slot = &actor->alternateAttack[0];
-        param = 0x1E;
         *slot = param;
         slot = &actor->alternateAttack[1];
         value = 0x1E;
-        *slot = value;
+        *slot = 0x1E;
         slot = &actor->alternateAttack[2];
     }
     *slot = value;
@@ -235,7 +232,7 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
         *slot = 0x1E;
         slot = &actor->cloneAttack[4];
         value = 0x1E;
-        *slot = value;
+        *slot = 0x1E;
         slot = &actor->cloneAttack[5];
     }
     *slot = value;
@@ -353,8 +350,7 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     actor->savedState = 2;
     actor->duration = 128;
     gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-    k = Mod(((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex], 9);
-    actor->destination = *(k + actor->points);
+    actor->destination = *(Mod(((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex], 9) + actor->points);
 
     if (self->locked == 0) {
         struct CameraTracking *camera = &actor->camera;
