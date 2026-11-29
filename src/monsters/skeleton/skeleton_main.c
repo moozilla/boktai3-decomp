@@ -392,6 +392,10 @@ static inline void clearBits16(u16 *field, u32 bits)
 void Skeleton_ResetRouteReaction(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
+    struct SceneActorRegistryControl *control;
+    struct SceneActorChaseTracking *tracking;
+    s32 mask;
+    struct SceneActorAnimationTileDrawable *drawable;
     context->collisionDelay = 0;
     context->actionCooldown = 0;
     context->actionFlags = actor->base.saved.privateFlags;
@@ -400,25 +404,20 @@ void Skeleton_ResetRouteReaction(struct ChaseActor *actor)
     actor->base.field2C2 = 64;
     actor->group.common.gate.flags = 0;
     actor->group.common.gate.counter = 0;
-    {
-        struct SceneActorRegistryControl *control;
-        clearBits16(&actor->base.motionFlags, 0x380);
-        {
-            struct SceneActorChaseTracking *tracking = &actor->base.tracking;
-            s32 mask = ~0x18;
-            mask &= tracking->flags;
-            tracking->flags = mask;
-        }
-        control = &actor->group.common.control;
-        if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
-            clearRouteFlag(&actor->base.statusFlags);
-            clearBits16(&actor->base.motionFlags, 0x200);
-            control->mode = 0;
-            control->counter = 0;
-            control->timer = 0;
-        }
-        clearBits16(&actor->base.motionFlags, 0x400);
+    clearBits16(&actor->base.motionFlags, 0x380);
+    tracking = &actor->base.tracking;
+    mask = ~0x18;
+    mask &= tracking->flags;
+    tracking->flags = mask;
+    control = &actor->group.common.control;
+    if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
+        clearRouteFlag(&actor->base.statusFlags);
+        clearBits16(&actor->base.motionFlags, 0x200);
+        control->mode = 0;
+        control->counter = 0;
+        control->timer = 0;
     }
+    clearBits16(&actor->base.motionFlags, 0x400);
     actor->group.turn.turnsRemaining = 255;
     SceneActorMovement_ResolveRoutePosition(actor);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
@@ -428,10 +427,8 @@ void Skeleton_ResetRouteReaction(struct ChaseActor *actor)
         Chase_SetBehavior(actor, 2);
     else
         Chase_SetBehavior(actor, 0);
-    {
-        struct SceneActorAnimationTileDrawable *drawable = actor->base.drawable;
-        Anim_Step(&drawable->tile, drawable);
-    }
+    drawable = actor->base.drawable;
+    Anim_Step(&drawable->tile, drawable);
 }
 
 void SceneActorCollision_InitExternalBody(struct ChaseActor *, struct ContactCollider *, void *,
@@ -821,13 +818,6 @@ static inline void OrMotion(struct SceneActorChaseTracking *p, u32 mask)
     u32 v = mask;
     v |= p->flags;
     p->flags = v;
-}
-
-static inline void SetFlags(struct ChaseActor *p, u32 mask)
-{
-    u32 v = mask;
-    v |= p->base.motionFlags;
-    p->base.motionFlags = v;
 }
 
 void SceneActorReaction_UpdateGate(struct ChaseActor *actor)
@@ -2616,11 +2606,6 @@ void Skeleton_UpdateDownedState(struct ChaseActor *actor, s32 frame)
     }
 }
 
-static inline u32 orr(u32 k, u16 *a)
-{
-    return k | *a;
-}
-
 void Skeleton_UpdateRevivalState(struct ChaseActor *actor, s32 n)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
@@ -3178,13 +3163,6 @@ void Skeleton_UpdateTargetTransition(struct ChaseActor *actor)
 void SceneActorEffects_AdvanceSteps(void *, u32);
 
 void SceneActorReaction_BeginHiddenDefeat(struct ChaseActor *);
-
-static inline u8 IsControlled(struct ChaseActor *a)
-{
-    if (a->base.object == (void *)1)
-        return 1;
-    return 0;
-}
 
 static inline u8 ContextFlag(u8 *context)
 {
