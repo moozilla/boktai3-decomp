@@ -139,14 +139,12 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
                                           s32 attackMode)
 {
     struct ContactPosition targetPosition;
-    u32 result;
     if ((actor->behaviorCounter & 7) == 0) {
         targetPosition.x = gGameState->positionX;
         targetPosition.y = gGameState->positionY;
         targetPosition.z = gGameState->positionZ;
-        result = Terrain_ApplyBlocked(&actor->navigation, &actor->navigation.referencePosition,
-                                      &targetPosition);
-        if (result == 1) {
+        if (Terrain_ApplyBlocked(&actor->navigation, &actor->navigation.referencePosition,
+                                 &targetPosition) == 1) {
             actor->behaviorPhase = 1;
         } else if (ActorController_IsNearTarget(actor) == 0) {
             actor->behaviorPhase = 1;
