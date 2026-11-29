@@ -1054,3 +1054,4 @@ src/objects/puzzle_blocks.c	PuzzleBlock_TryStepDown	contrived	-	20	stray callbac
 src/objects/puzzle_blocks.c	PuzzleBlock_SpawnDirectionalDust	contrived	-	5	unchanged: word masking, address macro and scatter helpers (plain halfword form differs 70+ insns, first pass)
 src/objects/quest_barriers/QuestBarrier_InitializeCollider.c	QuestBarrier_InitializeCollider	contrived	-	8	both extents are PackedContactVector with plain field stores; collider typed
 src/objects/solar_stand/ResourceStation_CheckInteraction.c	ResourceStation_CheckInteraction	contrived	-	60	station->player used directly, abs(), IsBlocked returns TRUE/FALSE; stays: three separate actionMode returns (a || chain folds to a range test)
+src/objects/solar_stand/ResourceStation_TransferStoredResource.c	ResourceStation_TransferStoredResource	contrived	-	40	typed station and player, no byte offsets; stays: u32 *playerSlot alias, parked 0x40 mask local, balance/stored locals (load order)

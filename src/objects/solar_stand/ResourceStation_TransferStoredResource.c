@@ -4,17 +4,14 @@ void ResourceStation_TransferStoredResource(struct ResourceStation *station)
 {
     u32 *playerSlot = (u32 *)&station->player;
     struct Player *player = (void *)*playerSlot;
-    u8 *playerBytes = (void *)player;
     if (player->tetherMode == 8) {
         u32 m = 0x40;
         if (player->statusFlags & m) {
             s32 *balance = &gGameState->unk77C;
             s32 stored = *balance;
-            if (stored > 0) {
-                if (*(u16 *)(playerBytes + 0x428) < *(u16 *)(playerBytes + 0x42a)) {
-                    *balance = stored - 1;
-                    (*(u16 *)((u8 *)*playerSlot + 0x428))++;
-                }
+            if (stored > 0 && station->player->resource < station->player->resourceMaximum) {
+                *balance = stored - 1;
+                station->player->resource++;
             }
         }
     } else {
