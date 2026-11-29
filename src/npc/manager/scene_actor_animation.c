@@ -522,11 +522,10 @@ static inline void Actor_SetScriptState(struct SceneActor *actor, u8 state)
 
 int Actor_BeginScriptControl(void)
 {
-    void *m = gSceneActorListManager;
     struct SceneActor *actor;
-    if (!m)
+    if (!gSceneActorListManager)
         return -1;
-    actor = Actor_FindById(m, Script_GetKeywordValue(0x6e, 0));
+    actor = Actor_FindById(gSceneActorListManager, Script_GetKeywordValue(0x6e, 0));
     if (!actor)
         return -1;
     if (Script_SeekToKeyword(0x64)) {
