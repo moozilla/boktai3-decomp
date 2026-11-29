@@ -1258,3 +1258,4 @@ src/scene/camera/Camera_SetIsometricOffset.c	Camera_SetIsometricOffset	contrived
 src/scene/camera/sub_082260D8.c	sub_082260D8	contrived	-	12	two near-identical scale helpers folded into one and the bare sum block removed. Stays: casts of the u8* gActiveCamera global (engine/ram.h)
 src/scene/camera/Camera_SnapTo.c	Camera_SnapTo	contrived	-	6	bare projection block replaced by a shared SceneCamera_Project helper in the camera vector header. Stays: casts of the u8* gActiveCamera global (engine/ram.h; a typed local changes the reloads)
 src/scene/camera/sub_082260D8.c	sub_082260D8	contrived	-	4	uses the shared SceneCamera_Project helper. Stays: casts of the u8* gActiveCamera global
+src/scene/camera/Camera_SetPosition.c	Camera_SetPosition	natural	-	2	uses the shared SceneCamera_Project helper instead of its own copy
