@@ -3606,3 +3606,4 @@ src/link/wireless/result_panel/WirelessGameDisplay_UpdateStatusIcons.c	WirelessG
 src/link/wireless/packet_exchange/WirelessExchange_SendPacket.c	WirelessExchange_SendPacket	minor	-	1	do/while replaced by a for loop; the count guard stays (unguarded for differs)
 src/link/wireless/packet_exchange/WirelessExchange_CaptureLocalResult.c	WirelessExchange_CaptureLocalResult	minor	minor	1	unchanged: separate result variable differs (14+ bytes) in four forms
 src/link/wireless/result_panel/WirelessResultPanel_Update.c	WirelessResultPanel_Update	minor	-	1	countdown stepping-pointer loop replaced by an indexed for
+src/link/wireless/result_panel/WirelessResultPanel_UpdatePointsReveal.c	WirelessResultPanel_UpdatePointsReveal	minor	-	1	raw offsets replaced by digits/digitResource fields; the digits pointer local and second clamp are in the ROM
