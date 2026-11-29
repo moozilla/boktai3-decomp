@@ -1,7 +1,7 @@
 #include "scene/camera/scene_camera_controller.h"
 #include "global.h"
 void Camera_ClampCenteredPosition(struct SceneCameraController *, struct CameraPosition *);
-void Camera_ClampDiagonalPosition(struct SceneCameraController *, s16 *);
+void Camera_ClampDiagonalPosition(struct SceneCameraController *, struct CameraPosition *);
 void Camera_ApplyPositionBounds(struct SceneCameraController *camera,
                                 struct CameraPosition *position)
 {
