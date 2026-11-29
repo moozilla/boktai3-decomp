@@ -1139,3 +1139,4 @@ src/scene/actor/scene_actors.c	SceneActors_SpawnAmbientParticle	contrived	-	25	s
 src/scene/actor/actor_particles.c	Actor_UpdateShadowSpriteParts	contrived	-	40	unchanged: struct position goes to registers; an s16 array is 19 insns off (the ROM keeps the sp base in r2 across the three writes, which only the coordinate pointer reproduces); the per-index switch matches the ROM loop
 src/scene/actor/actor_emitter.c	ActorEmitter_UpdateAnimation	contrived	-	1	animation buffers are owner fields; actor pointer used throughout
 src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitAnimatedPair	contrived	-	1	animation buffers are owner fields; actor pointer used throughout
+src/scene/actor/actor_emitter.c	ActorEffect_EmitOffsetPair	contrived	-	20	bitfield half-pair extents replaced by position vectors; owner passed as a pointer; negated extent components stay as written

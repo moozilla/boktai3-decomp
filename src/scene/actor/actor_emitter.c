@@ -1,4 +1,5 @@
 #include "global.h"
+#include "scene/collision/contact_position.h"
 
 struct O {
     u8 pad[0x54];
@@ -279,15 +280,6 @@ s32 ActorEmitter_TryEmitAnimatedPair(struct ActorEmitter *emitter)
 
 // Tentative descriptive names; inferred from static field accesses and callees.
 
-struct EffectHalfPair {
-    u32 lo : 16;
-    s32 hi : 16;
-};
-
-struct EffectExtent {
-    struct EffectHalfPair x, y;
-};
-
 struct EffectSource {
     u8 pad0[0xa];
     u16 id;
@@ -295,23 +287,22 @@ struct EffectSource {
     u8 origin[1];
 };
 
-void SpatialIndex_InitEntry(void *, void *, struct EffectExtent *, struct EffectExtent *, u32, u32,
-                            u32, u32, u32, u32, u32);
+void SpatialIndex_InitEntry(void *, void *, struct ContactPosition *, struct ContactPosition *, u32,
+                            u32, u32, u32, u32, u32, void *);
 
 void ActorEffect_EmitOffsetPair(void *owner, void *unused, struct EffectSource *source, u32 arg,
                                 u32 kind)
 {
-    s16 position[4];
-    struct EffectExtent extent, offset;
-    Character_GetHeightAdjustedPosition(owner, position);
-    extent.x.lo = 24;
-    extent.x.hi = 2;
-    extent.y.lo = 12;
-    offset.x.lo = 32;
-    offset.x.hi = -extent.x.hi;
-    offset.y.lo = -extent.y.lo;
-    SpatialIndex_InitEntry(source->origin, position, &extent, &offset, 12, kind, 5, source->id, 30,
-                           arg, (u32)owner);
+    struct ContactPosition position, extent, offset;
+    Character_GetHeightAdjustedPosition(owner, &position);
+    extent.x = 24;
+    extent.y = 2;
+    extent.z = 12;
+    offset.x = 32;
+    offset.y = -extent.y;
+    offset.z = -extent.z;
+    SpatialIndex_InitEntry(source->origin, &position, &extent, &offset, 12, kind, 5, source->id, 30,
+                           arg, owner);
 }
 
 // Tentative descriptive names; inferred from static field accesses and callees.
