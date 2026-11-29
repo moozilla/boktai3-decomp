@@ -1569,7 +1569,6 @@ void TetherActor_InitBodyFromScript(struct TetherActor *actor)
 {
     s32 found = Script_SeekToKeyword('p');
     struct ContactPosition *position;
-    struct TetherBodyConfig *initialConfig;
     struct TetherBodyConfig *config;
     u32 displayKind;
     if (found) {
@@ -1588,15 +1587,15 @@ void TetherActor_InitBodyFromScript(struct TetherActor *actor)
     *(struct ContactPosition *)actor->display.animation.position = actor->savedPosition;
     actor->origin = actor->savedPosition;
     actor->targetPosition = actor->savedPosition;
-    initialConfig = &actor->bodyConfig;
-    SceneBody_Init(initialConfig, actor->entry, &actor->savedPosition, 0, 6, actor);
+    SceneBody_Init(&actor->bodyConfig, actor->entry, &actor->savedPosition, 0, 6, actor);
     displayKind = actor->display.animation.kind;
-    config = initialConfig;
+    config = &actor->bodyConfig;
     if (displayKind != 0) {
         if (displayKind == 1)
-            SceneBody_SetSprite(config, (u8 *)&actor->display.animation.resource + 0x1C);
+            SceneBody_SetSprite(config, &actor->display.animation.resource.sequence.sprite);
         else if (displayKind == 2)
-            SceneBody_SetKeyframeDisplay(config, (u8 *)&actor->display.animation.resource + 0x20);
+            SceneBody_SetKeyframeDisplay(config,
+                                         &actor->display.animation.resource.keyframes.sprite);
     }
     actor->bodyConfig.angle = ((actor->heading + 5) & 7) << 5;
     actor->interactionProbe.bodyId = actor->bodyConfig.id;
