@@ -3476,3 +3476,5 @@ src/link/player/sub_08239D38.c	sub_08239D38	minor	minor	1	unchanged: ROM has two
 src/link/player/ActorEffect_TestStatusFlags.c	ActorEffect_TestStatusFlags	minor	minor	1	unchanged: ROM tests each bit separately with the first mask loaded early; plain tests, || chain and combined mask differ
 src/link/player/ActorEffect_SelectModeFlag.c	ActorEffect_SelectModeFlag	minor	minor	1	unchanged: parked mask in IsFeatureEnabled stays: inline test and 3 helper bodies without it differ
 src/link/panel/link_panel.c	LinkPanel_Create	minor	-	1	gLinkPanel typed struct LinkPanel *; task callback casts stay (s32 callbacks vs void(*)(void *))
+src/link/player/LinkPlayer_LoadBaseStats.c	LinkPlayer_LoadBaseStats	minor	-	1	statSlot field added to PlayerActionConfig; (void *) and SceneVec casts dropped in ResetToIdle
+src/link/player/LinkPlayer_ResetToIdleState.c	LinkPlayer_ResetToIdleState	minor	-	1	statSlot field added to PlayerActionConfig; (void *) and SceneVec casts dropped in ResetToIdle

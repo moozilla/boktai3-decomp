@@ -55,6 +55,8 @@ struct PlayerActionConfig {
     u8 kind, unknown1, unknown2, duration;
     u8 unknown4[0x10];
     u16 catalogOption;
+    u8 unknown16[0x3D - 0x16];
+    u8 statSlot; /* 0x3D: passed to LinkSession_GetSlotValues */
 };
 
 struct PlayerActionEntry {
