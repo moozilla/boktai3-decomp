@@ -505,22 +505,22 @@ s32 SelectionPanel_OnDestroy(struct SelectionPanel *panel)
 
 s32 SelectionPanel_InitializeFromScript(struct SelectionPanel *panel)
 {
-    if (Script_SeekToKeyword(0x73)) {
+    if (Script_SeekToKeyword('s')) {
         panel->sourceScript = Script_GetTextSourcePc();
         if (panel->sourceScript == 0)
             return -1;
     }
-    if (Script_SeekToKeyword(0x63)) {
+    if (Script_SeekToKeyword('c')) {
         panel->contextScript = Script_GetTextSourcePc();
         if (panel->contextScript == 0)
             return -1;
     }
-    if (Script_SeekToKeyword(0x61)) {
+    if (Script_SeekToKeyword('a')) {
         panel->descriptionText = Script_GetTextSourcePc();
         if (panel->descriptionText == 0)
             return -1;
     }
-    if (Script_SeekToKeyword(0x6e)) {
+    if (Script_SeekToKeyword('n')) {
         panel->nameScript = Script_GetPc();
         if (panel->nameScript == 0)
             return -1;
@@ -540,8 +540,8 @@ s32 SelectionPanel_InitializeFromScript(struct SelectionPanel *panel)
         panel->heldKeys = 0;
         panel->column = 0;
     }
-    panel->selectionScript = Script_GetKeywordValue(0x65, 0);
-    panel->cancelScript = Script_GetKeywordValue(0x43, 0);
+    panel->selectionScript = Script_GetKeywordValue('e', 0);
+    panel->cancelScript = Script_GetKeywordValue('C', 0);
     Bg_ClearTilemap(3);
     Bg_ClearTilemap(2);
     Bg_ClearTilemap(1);
@@ -558,10 +558,10 @@ s32 SelectionPanel_InitializeFromScript(struct SelectionPanel *panel)
     SelectionPanel_UpdateDescription(panel);
     SelectionPanel_SetState(panel, SelectionPanel_UpdateInput, SELECTION_PANEL_INPUT);
     panel->widgets[9].flags |= 1;
-    if (Script_GetKeywordValue(0x66, 0)) {
+    if (Script_GetKeywordValue('f', 0)) {
         ScreenTransition_SendCommand(2, 5, 4, 4, 4, 0xFFFF, 0);
     }
-    gConfirmPanel = (u32)panel;
+    gConfirmPanel = panel;
     return 1;
 }
 
@@ -569,7 +569,7 @@ struct SelectionPanel *SelectionPanel_Create(void)
 {
     struct SelectionPanel *panel;
     if (gConfirmPanel != 0)
-        return (void *)gConfirmPanel;
+        return gConfirmPanel;
     panel = Task_Create(0xb, 0xd38);
     if (panel != 0) {
         Task_SetCallbacks(panel, (void (*)(void *))SelectionPanel_Update,

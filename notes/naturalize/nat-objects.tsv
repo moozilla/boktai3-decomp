@@ -2512,3 +2512,11 @@ src/ui/town/shop/Shop_TickDiscardFeedback.c	Shop_TickDiscardFeedback	minor	-	1	p
 src/ui/town/shop/Shop_WaitForController.c	Shop_WaitForController	minor	-	1	pass2: view cast removed
 src/ui/town/shop/Shop_RunController.c	Shop_RunController	minor	-	1	pass2: view cast removed
 src/ui/town/shop/Shop_InitCatalogBackground.c	Shop_InitCatalogBackground	minor	-	1	pass2: view cast removed
+src/ui/town/shop/Shop_BuildConsumableCatalog.c	Shop_BuildConsumableCatalog	minor	-	1	pass2: direct table copy loses the register the ROM keeps
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_ClearTextWindows	minor	-	1	pass2: the ROM clears the first window apart from the loop
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_PositionWidgets	minor	-	1	pass2: the two cases are separate blocks in the ROM
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateInput	minor	-	1	pass2: setting the state through the helper or without the pointer local compiles differently
+src/ui/town/shop/Shop_InitializeController.c	Shop_InitializeController	minor	-	1	pass2: page count assignments are repeated in the ROM
+src/ui/town/shop/Shop_RefreshCatalogDisplay.c	Shop_RefreshCatalogDisplay	minor	-	1	pass2: panel casts remain: populate functions take another view of the same panel
+src/ui/town/shop/Shop_UpdateDisplay.c	Shop_UpdateDisplay	minor	-	1	pass2: panel casts remain: populate functions take another view of the same panel
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeFromScript	minor	-	2	pass2: gConfirmPanel is a struct SelectionPanel *; keywords as characters
