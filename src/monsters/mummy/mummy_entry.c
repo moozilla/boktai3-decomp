@@ -84,16 +84,13 @@ void Mummy_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         blocked = SceneActorChase_QueryMotionFlags(actor, 0x80);
         if (blocked) {
-            void *target = group->common.gate.control;
-            SceneActorChase_SetControl(actor, target, 0x25);
+            SceneActorChase_SetControl(actor, group->common.gate.control, 0x25);
             SceneActorChase_SetBehavior(actor, 12);
             group->destination->pad = 1;
             SceneActorChase_GroupSetFlags(group, 4);
         } else {
-            void *target;
             SceneActorChase_SetBehavior(actor, 7);
-            target = actor->base.onAlternateEntry;
-            SceneActorChase_SetControl(actor, target, 1);
+            SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
             group->destination->pad = blocked;
             actor->base.field2C2 = Div(64, 3);
             SceneActorChase_SetActorFlags(actor, 16);
