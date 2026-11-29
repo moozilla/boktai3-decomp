@@ -22,9 +22,9 @@ void SceneActorTerrain_DisableCollision(struct RoomActor *actor)
     SceneActorPalette_ClearCompletedTransitions();
     {
         u32 queryMask = 0x800;
-        if (WordFlags_Test(&actor->statusFlags, queryMask) && IsDisposable(actor)) {
+        if (actor->statusFlags & queryMask && IsDisposable(actor)) {
             u32 removalMask = 0x1000;
-            actor->reactionFlags = removalMask | actor->reactionFlags;
+            actor->reactionFlags |= removalMask;
         }
     }
 }
