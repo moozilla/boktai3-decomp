@@ -114,12 +114,11 @@ void NidhoggrDuelMinion_Initialize(struct ContactSequenceOwner *owner,
 void NidhoggrDuelMinion_Deactivate(struct ContactSequenceOwner *owner,
                                    struct ContactSequenceActor *actor)
 {
+    struct ContactCollider *collider;
     actor->sprite.flags |= 1;
     NidhoggrDuelMinion_SetState(actor, 0);
-    {
-        struct ContactCollider *collider = &actor->healthCollider;
-        collider->flags |= 4;
-    }
+    collider = &actor->healthCollider;
+    collider->flags |= 4;
     actor->active = 0;
 }
 

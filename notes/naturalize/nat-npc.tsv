@@ -1400,3 +1400,4 @@ src/bosses/nidhoggr/duel.c	NidhoggrDuel_ApplyRequestedState	minor	-	0	one-at-a-t
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_TryStartDamageReaction	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageAction	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,decl-order,flag-accessor) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_ApplyHealthContact	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp) did not come out singly, no hand rewrite yet
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_Deactivate	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,decl-order) did not come out singly, no hand rewrite yet
