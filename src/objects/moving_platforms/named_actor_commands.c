@@ -221,10 +221,7 @@ void MovingPlatformActor_ClearScriptLatch(void)
         struct NamedObject *actor = MovingPlatform_FindByName(name);
 
         if (actor) {
-            u16 *flags = (u16 *)&actor->flags;
-            u32 mask = ~0x1000;
-
-            *flags = mask & *flags;
+            MovingPlatform_DisableFlags(0x1000, actor);
         }
     }
 }
