@@ -1136,3 +1136,5 @@ src/scene/actor/actor_utilities.c	InventorySlot_PickRandom	contrived	-	110	uncha
 src/scene/actor/actor_utilities.c	ActorParticles_SpawnBurst	contrived	-	9	unchanged: the ROM loads the unused origin literal 0x0403B714 after the first velocity store; only the captured-origin read reproduces it
 src/scene/actor/scene_actors.c	SceneActors_UpdateEffects	contrived	-	6	unchanged: a plain |= loads the flags before the constant; the shared state accessor is what orders constant first
 src/scene/actor/scene_actors.c	SceneActors_SpawnAmbientParticle	contrived	-	25	shared particle random reads replace the hand-managed cursor and cast z pointer
+src/scene/actor/actor_particles.c	Actor_UpdateShadowSpriteParts	contrived	-	40	unchanged: struct position goes to registers; an s16 array is 19 insns off (the ROM keeps the sp base in r2 across the three writes, which only the coordinate pointer reproduces); the per-index switch matches the ROM loop
+src/scene/actor/actor_emitter.c	ActorEmitter_UpdateAnimation	contrived	-	1	animation buffers are owner fields; actor pointer used throughout

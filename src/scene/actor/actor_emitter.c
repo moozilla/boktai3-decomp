@@ -66,7 +66,9 @@ struct EmitterActor {
 struct EmitterOwner {
     u8 pad0[0x18];
     struct EmitterActor actor;
-    u8 pad2D8[0x610];
+    u8 pad2D8[0x398];
+    u8 keyframes[0x180]; /* 0x670 */
+    u8 display[0xF8];    /* 0x7F0 */
     s32 velocity;
     u8 pad8EC[0xC];
     s8 kind;
@@ -191,16 +193,16 @@ s32 ActorEmitter_UpdateAnimation(struct ActorEmitter *emitter)
     owner = emitter->owner;
     actor = &owner->actor;
     cost = CallbackList_RunMatchingState(actor, emitter->id, 9);
-    if (owner->actor.energy < cost)
+    if (actor->energy < cost)
         return 0;
     if (emitter->entered) {
-        Anim_SetKeyframes((u8 *)owner + 0x670, (u8 *)owner + 0x7F0, emitter->animation, 1, 0);
+        Anim_SetKeyframes(owner->keyframes, owner->display, emitter->animation, 1, 0);
         if (LinkParticipant_IsLocallySelected(owner))
             Sound_PlaySong(0x93);
         emitter->entered = 0;
     }
     CallbackList_SubtractClampedValue(actor, emitter, cost);
-    Anim_Step((u8 *)owner + 0x670, (u8 *)owner + 0x7F0);
+    Anim_Step(owner->keyframes, owner->display);
     Character_GetHeightAdjustedPosition(actor, &position);
     SpatialIndex_SetPosition(emitter->collision, position.x, position.y, position.z);
     SpatialIndex_InsertEntry(emitter->collision);
