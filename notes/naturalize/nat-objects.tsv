@@ -946,3 +946,7 @@ src/objects/bouncing_bombs/BouncingBomb_TickActive.c	BouncingBomb_TickActive	con
 src/objects/bouncing_bombs/BouncingBomb_SpawnFromScript.c	BouncingBomb_SpawnFromScript	contrived	-	8	optional script values are inline conditionals (allocation helper and its comment gone), vectors are ContactPosition, prototype moved to the header
 src/objects/coffin/tether_actor.c	TetherActor_InitInteractionFromScript	contrived	-	2	else branches store plain 0, keyword result tested directly
 src/objects/coffin/tether_actor.c	TetherActor_InitBodyFromScript	contrived	-	8	raw offsets are sequence.sprite / keyframes.sprite, duplicate initialConfig pointer gone; stays: position and config pointer locals
+src/objects/coffin/tether_actor.c	TetherActor_InitKindFromScript	contrived	-	4	unchanged: direct or chained stores to gGameState->unk5AA reload base and offset (5 insns); ROM duplicates the pointer in both branches
+src/objects/coffin/tether_actor.c	TetherActor_SelectPalette	contrived	-	12	unchanged: ROM copies display and buffer to separate registers before the loop; indexed and single-pointer loops are 10-21 insns off
+src/objects/coffin/tether_actor.c	TetherActor_SetCardinalEntry	contrived	-	13	unchanged: u8[2] direct indexing, struct pair and boolean stores are 11-29 insns off (ROM keeps &flags[1] in its own register)
+src/objects/coffin/tether_actor.c	TetherActor_TestMatchingStatus	contrived	-	7	goto labels replaced by nested ifs with separate returns
