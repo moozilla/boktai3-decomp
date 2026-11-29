@@ -96,11 +96,9 @@ invoke:
             const u16 *table;
             p->dead = 1;
             if (p->terrain) {
-                s32 cell;
                 TerrainModifiers_UnregisterCell(p->terrainCell);
-                cell = Fan_Cell(&p->sprite.position);
-                TerrainModifiers_RegisterCell(p->terrainCell, cell, 0, p->sprite.position.y >> 8, 0,
-                                              1);
+                TerrainModifiers_RegisterCell(p->terrainCell, Fan_Cell(&p->sprite.position), 0,
+                                              p->sprite.position.y >> 8, 0, 1);
             }
             {
                 struct ContactPosition *v = &center;
