@@ -899,6 +899,7 @@ void Lun_UpdateLaunchedReaction(struct ChaseActor *actor)
     struct Lun *state = actor->base.context;
     u8 entered = SceneActorControl_TakeFlag(&actor->base.field2B1);
     u32 *flags = &actor->base.statusFlags;
+    u32 mask;
     if (entered) {
         u8 angle;
         SceneActorChase_SetControl(actor, Lun_OnSpecialAnimation, 0x24);
@@ -911,14 +912,12 @@ void Lun_UpdateLaunchedReaction(struct ChaseActor *actor)
         flags = ClearFlags(&actor->base.statusFlags, ~0x100000);
     }
     SceneActorChase_SetActorFlags(actor, 0x2000);
-    {
-        u32 mask = 0x10;
-        if (*flags & mask) {
-            *flags |= 0x100000;
-            ZeroFill8(&actor->base.secondaryMotion);
-            SceneActorTerrain_EnterState(actor, 0, 0, 4);
-            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-        }
+    mask = 0x10;
+    if (*flags & mask) {
+        *flags |= 0x100000;
+        ZeroFill8(&actor->base.secondaryMotion);
+        SceneActorTerrain_EnterState(actor, 0, 0, 4);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     }
     actor->base.counter2AC++;
 }
