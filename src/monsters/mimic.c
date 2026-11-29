@@ -132,7 +132,7 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
 
 void Mimic_InitBehaviorTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = (void **)gUnk_08606264;
+    actor->base.callbacks284 = gUnk_08606264;
 }
 
 s32 Mimic_UpdateReactionState(struct ChaseActor *actor)

@@ -61,7 +61,7 @@ s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPositio
 s32 Terrain_ApplyBlocked(void *, struct ContactPosition *, struct ContactPosition *);
 
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
-extern const u8 gUnk_08606264[];
+extern void *gUnk_08606264[];
 void Mimic_ResetExpiredTarget(struct ChaseActor *actor);
 u32 SceneActor_GetDirectionFlags(s32 direction);
 s32 Div(s32, s32);
