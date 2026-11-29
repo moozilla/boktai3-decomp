@@ -2604,3 +2604,9 @@ src/ui/pause/display/SceneHud_UpdateTimedMessage.c	SceneHud_UpdateTimedMessage	m
 src/ui/pause/display/PauseMenu_OnSwapSelectionUpdate.c	PauseMenu_OnSwapSelectionUpdate	minor	-	1	pass2: position pointer temps removed
 src/ui/pause/inventory/PauseInventory_RefreshConsumableDescription.c	PauseInventory_RefreshConsumableDescription	minor	-	2	pass2: text id arithmetic without a u8 pointer
 src/ui/pause/display/PauseMenu_OnItemUseSelectionUpdate.c	PauseMenu_OnItemUseSelectionUpdate	minor	-	1	pass2: button names
+src/ui/pause/display/PauseDisplay_BeginRandomTransition.c	PauseDisplay_BeginRandomTransition	minor	-	1	pass2: a single combined condition changes registers; ROM shape is the two-arm form
+src/ui/pause/display/SceneHud_ShowSelectionDescription.c	SceneHud_ShowSelectionDescription	minor	-	1	pass2: single-expression sums reorder the additions
+src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionChoice	minor	-	1	pass2: ternary and comparison forms change registers (2 variants)
+src/ui/pause/display/SceneHud_DispatchSelectedAction.c	SceneHud_DispatchSelectedAction	minor	-	1	pass2: case 7 plays its own sounds before the shared body, so ordering cases for fallthrough cannot express it; duplicating the body or a new helper would be worse than the goto
+src/ui/pause/display/PauseMenu_UpdateItemActions.c	PauseMenu_UpdateItemActions	minor	-	1	pass2: the helper names describe the screens they open; the cursor-to-screen mapping is the ROM's and I have no better names
+src/ui/pause/inventory/SceneHud_LayoutEquipmentGrid.c	SceneHud_LayoutEquipmentGrid	minor	-	2	pass2: widget at 0x2680 is actionPanelWidgets[3] (actionFeedbackY was its y)

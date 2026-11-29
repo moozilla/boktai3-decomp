@@ -194,10 +194,7 @@ struct SceneHudState {
     u8 unknown1F60[0xC0];
     struct AnimSprite modeWidget; /* 0x2020 */
     u8 unknown2080[0x4E0];
-    struct AnimSprite actionPanelWidgets[3]; /* 0x2560 */
-    u8 unknown2680[0x22];
-    u16 actionFeedbackY; /* 0x26A2: transient action feedback animation */
-    u8 unknown26A4[0x3C];
+    struct AnimSprite actionPanelWidgets[4]; /* 0x2560: the fourth is the transient feedback */
     struct AnimSprite settingsValues[3]; /* 0x26E0: glyphs for the three settings */
     u8 unknown2800[0x240];
     struct SceneHudControlAnimation actionAnimation; /* 0x2A40 */
