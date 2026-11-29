@@ -3248,16 +3248,16 @@ void SceneActorControl_DispatchControl(void *);
 
 s32 Mummy_UpdateSpecialFlags(void *);
 
-s32 Mummy_OnUpdate(struct ChaseActor *s)
+s32 Mummy_OnUpdate(struct ChaseActor *actor)
 {
     u32 m;
-    Mummy_UpdateBehavior(s);
+    Mummy_UpdateBehavior(actor);
     m = 0x2000;
-    if ((s->base.motionFlags & m) || s->base.hitLockTimer == 0) {
-        Callback_InvokeActor(s, s->base.stateCallbacks[s->base.state2A8]);
-        SceneActorControl_DispatchControl(s);
+    if ((actor->base.motionFlags & m) || actor->base.hitLockTimer == 0) {
+        Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state2A8]);
+        SceneActorControl_DispatchControl(actor);
     }
-    Mummy_UpdateSpecialFlags(s);
+    Mummy_UpdateSpecialFlags(actor);
     return 1;
 }
 
