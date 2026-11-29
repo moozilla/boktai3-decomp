@@ -12,7 +12,7 @@ void LootDeposit_CreateFromScript(void)
     struct CallbackPool *pool = gActorGroupPool;
     struct CallbackPoolEntry *entry;
     struct DisplaySequenceSprite *render;
-    s32 a, b, c;
+    s32 power, reactionFlags, rewardFlags;
     s32 i;
     s32 range;
     if (!pool) {
@@ -49,16 +49,16 @@ void LootDeposit_CreateFromScript(void)
         entry->health = Script_GetPc() ? Script_GetValue() : 0;
         entry->displayMode = Script_GetPc() ? Script_GetValue() : 0;
         entry->unknown150 = Script_GetPc() ? Script_GetValue() : 0;
-        a = Script_GetPc() ? Script_GetValue() : 0;
-        b = Script_GetPc() ? Script_GetValue() : 0;
-        c = Script_GetPc() ? Script_GetValue() : 0;
+        power = Script_GetPc() ? Script_GetValue() : 0;
+        reactionFlags = Script_GetPc() ? Script_GetValue() : 0;
+        rewardFlags = Script_GetPc() ? Script_GetValue() : 0;
     } else {
         entry->health = 100;
         entry->displayMode = 3;
         entry->unknown150 = 0;
-        a = 0;
-        b = 0;
-        c = 0;
+        power = 0;
+        reactionFlags = 0;
+        rewardFlags = 0;
     }
     entry->maxHealth = entry->health;
     entry->damageThreshold = Div(entry->health, entry->spawnTarget - 1);
@@ -82,5 +82,5 @@ void LootDeposit_CreateFromScript(void)
     Anim_SetSequence(&entry->sequence, pool->sequenceResource, 0, 0, entry->animationRow);
 
     DisplaySequence_StepSprite(render, &entry->sequence);
-    LootDepositCallbackPool_InitializeCollider(entry, a, b, c);
+    LootDepositCallbackPool_InitializeCollider(entry, power, reactionFlags, rewardFlags);
 }

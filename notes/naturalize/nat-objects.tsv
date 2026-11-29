@@ -1722,3 +1722,9 @@ src/scene/actor/reaction/SceneActorTarget_ResetContactResponse.c	SceneActorTarge
 src/scene/actor/reaction/SceneActorTarget_TryStimulusRoute.c	SceneActorTarget_TryStimulusRoute	contrived	-	41	unchanged: parked flag-set masks stay; plain |= loads the field before the constant
 src/scene/actor/registry/SceneActorRegistry_CountLivingByCategoryAndField.c	SceneActorRegistry_CountLivingByCategoryAndField	contrived	-	11	unchanged: offset arithmetic and mask local stay; plain field reads hoist the mask and reload the offset
 src/scene/actor/attachment/SceneActorAttachment_BeginReturnResponse.c	SceneActorAttachment_BeginReturnResponse	contrived	-	3	unchanged: route inlines stay; plain calls change jump sharing and register copies
+src/objects/deck_cannons/sub_08199BD8.c	sub_08199BD8	minor	-	0	unchanged: the ROM loads the constant before the field address (state store); only a named local gives that order
+src/objects/deck_cannons/CallbackSlot_BeginPaletteTransition.c	CallbackSlot_BeginPaletteTransition	minor	-	0	unchanged: the ROM loads the constant before the field address (state store); only a named local gives that order
+src/objects/items/collectible/Collectible_OnPickup.c	Collectible_OnPickup	minor	-	0	unchanged: plain |= and & load the field before the constant; the mask local fixes the order
+src/objects/items/collectible/Collectible_OnContact.c	Collectible_OnContact	minor	-	0	unchanged: plain |= and & load the field before the constant; the mask local fixes the order
+src/objects/loot_deposits/sub_08104748.c	sub_08104748	minor	-	0	unchanged: the ROM copies the entry pointer at entry; dropping the alias loses that copy
+src/objects/loot_deposits/LootDeposit_CreateFromScript.c	LootDeposit_CreateFromScript	minor	-	2	local names for the script collider values; the two shadow calls stay (the ROM has both) and the HUD id cast stays
