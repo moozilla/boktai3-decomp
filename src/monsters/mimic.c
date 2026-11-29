@@ -826,8 +826,7 @@ u8 SceneActor_IsCollisionTargetUnavailable(struct ChaseActor *actor)
                 return 1;
             {
                 u32 mask8 = 8;
-                u32 flags = gPlayerSlotStatus[target->playerIndex];
-                if (flags & mask8)
+                if ((gPlayerSlotStatus[target->playerIndex]) & mask8)
                     return 1;
             }
         }
