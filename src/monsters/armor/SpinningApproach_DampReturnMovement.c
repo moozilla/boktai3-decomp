@@ -1,10 +1,10 @@
 #include "monsters/armor/spinning_approach.h"
+#include "scene/actor/scene_actor_init_actor.h"
 s32 Mod(s32, s32);
 void SpinningApproach_UpdateOwnerRelativeSegment(struct Motion0818Object *);
 void SpinningApproach_DampReturnMovement(struct Motion0818Object *p)
 {
     struct SpinningApproachOwner *owner = (struct SpinningApproachOwner *)p->parent;
-    s32 value, half;
     p->rotation += 20;
     p->x += p->velocityX;
     p->z += p->velocityZ;
@@ -32,17 +32,7 @@ void SpinningApproach_DampReturnMovement(struct Motion0818Object *p)
             p->byte1DD = -15;
             p->callback = SpinningApproach_UpdateOwnerRelativeSegment;
         }
-        value = p->velocityX;
-        if (value >= 0)
-            half = value >> 1;
-        else
-            half = -(-value >> 1);
-        p->velocityX = half;
-        value = p->velocityZ;
-        if (value >= 0)
-            half = value >> 1;
-        else
-            half = -(-value >> 1);
-        p->velocityZ = half;
+        p->velocityX = MonsterInit_Half(p->velocityX);
+        p->velocityZ = MonsterInit_Half(p->velocityZ);
     }
 }
