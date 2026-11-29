@@ -3113,3 +3113,4 @@ src/bosses/vanargand/VanargandHead_InitCollider.c	VanargandHead_InitCollider	min
 src/bosses/ratatosk/Ratatosk_FindPointFarthestFromPosition.c	Ratatosk_FindPointFarthestFromPosition	minor	-	1	pass2: plain spelling of the quoted construct tried with scope; changes instruction order or allocation
 src/bosses/vanargand/vanargand_projectiles.c	PooledController_ActivateIdleSlots	minor	-	1	pass2: evidence is the function name; renames are out of scope
 src/bosses/vanargand/VanargandHead_InitSecondaryCollider.c	VanargandHead_InitSecondaryCollider	minor	-	1	pass2: cast removed; field retyped
+src/bosses/vanargand/VanargandHead_InitDisplaySprites.c	VanargandHead_InitDisplaySprites	minor	-	1	pass2: StepPlayback wrapper removed
