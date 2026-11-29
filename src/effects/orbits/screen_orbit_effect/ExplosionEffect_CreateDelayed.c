@@ -10,8 +10,9 @@ struct ExplosionEffect *ExplosionEffect_CreateDelayed(struct ContactPosition *po
 
     if (effect) {
         Task_SetCallbacks(&effect->task, ExplosionEffect_Update, ExplosionEffect_Destroy);
-        if (ExplosionEffect_Init(effect, position, collisionId, attack, arg3, 0x240004, 60, palette,
-                                 delay) < 0) {
+        if (ExplosionEffect_Init(effect, position, collisionId, attack, arg3,
+                                 EXPLOSION_EFFECT_REACTION_FLAGS, EXPLOSION_EFFECT_HIT_DURATION,
+                                 palette, delay) < 0) {
             Task_Kill(&effect->task);
             return NULL;
         }
