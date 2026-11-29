@@ -1053,3 +1053,4 @@ src/objects/puzzle_blocks.c	PuzzleBlock_DropObjectsAbove	contrived	-	24	one-retu
 src/objects/puzzle_blocks.c	PuzzleBlock_TryStepDown	contrived	-	20	stray callback blocks gone (one callback local); unused fallCallback removed; lowMask and saved index stay (mismatch)
 src/objects/puzzle_blocks.c	PuzzleBlock_SpawnDirectionalDust	contrived	-	5	unchanged: word masking, address macro and scatter helpers (plain halfword form differs 70+ insns, first pass)
 src/objects/quest_barriers/QuestBarrier_InitializeCollider.c	QuestBarrier_InitializeCollider	contrived	-	8	both extents are PackedContactVector with plain field stores; collider typed
+src/objects/solar_stand/ResourceStation_CheckInteraction.c	ResourceStation_CheckInteraction	contrived	-	60	station->player used directly, abs(), IsBlocked returns TRUE/FALSE; stays: three separate actionMode returns (a || chain folds to a range test)
