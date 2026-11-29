@@ -248,72 +248,52 @@ void ScriptObjectPool_ResetManager(void)
     gRegistryE7BCManager = 0;
 }
 
-static inline s16 *GameState_ResultIndexSlot(void)
-{
-    return &gGameState->unk890;
-}
-
-static inline s32 *GameState_ResultTimerSlot(void)
-{
-    return &gGameState->unk88C;
-}
-
-static inline s16 *GameState_PickupRewardCountSlot(void)
-{
-    return &gGameState->unk892;
-}
-
-static inline s16 *GameState_BikeRecoveryCountSlot(void)
-{
-    return &gGameState->unk894;
-}
-
 void GameState_SetResultIndex(s32 value)
 {
     s32 clamped;
-    *GameState_ResultIndexSlot() = value;
-    clamped = *GameState_ResultIndexSlot();
+    (*(s16 *)(u32)&gGameState->unk890) = value;
+    clamped = (*(s16 *)(u32)&gGameState->unk890);
     if (clamped > 0xb)
         clamped = 0xb;
     else if (clamped < 0)
         clamped = 0;
-    *GameState_ResultIndexSlot() = clamped;
+    (*(s16 *)(u32)&gGameState->unk890) = clamped;
 }
 
 void GameState_SetResultTimer(s32 value)
 {
     s32 clamped;
-    *GameState_ResultTimerSlot() = value;
-    clamped = *GameState_ResultTimerSlot();
-    if (clamped > 60000)
-        clamped = 60000;
+    (*(s32 *)(u32)&gGameState->unk88C) = value;
+    clamped = (*(s32 *)(u32)&gGameState->unk88C);
+    if (clamped > 0xEA60)
+        clamped = 0xEA60;
     else if (clamped < 0)
         clamped = 0;
-    *GameState_ResultTimerSlot() = clamped;
+    (*(s32 *)(u32)&gGameState->unk88C) = clamped;
 }
 
 void GameState_SetPickupRewardCount(s32 value)
 {
     s32 clamped;
-    *GameState_PickupRewardCountSlot() = value;
-    clamped = *GameState_PickupRewardCountSlot();
-    if (clamped > 999)
-        clamped = 999;
+    (*(s16 *)(u32)&gGameState->unk892) = value;
+    clamped = (*(s16 *)(u32)&gGameState->unk892);
+    if (clamped > 0x3E7)
+        clamped = 0x3E7;
     else if (clamped < 0)
         clamped = 0;
-    *GameState_PickupRewardCountSlot() = clamped;
+    (*(s16 *)(u32)&gGameState->unk892) = clamped;
 }
 
 void GameState_SetBikeRecoveryCount(s32 value)
 {
     s32 clamped;
-    *GameState_BikeRecoveryCountSlot() = value;
-    clamped = *GameState_BikeRecoveryCountSlot();
-    if (clamped > 999)
-        clamped = 999;
+    (*(s16 *)(u32)&gGameState->unk894) = value;
+    clamped = (*(s16 *)(u32)&gGameState->unk894);
+    if (clamped > 0x3E7)
+        clamped = 0x3E7;
     else if (clamped < 0)
         clamped = 0;
-    *GameState_BikeRecoveryCountSlot() = clamped;
+    (*(s16 *)(u32)&gGameState->unk894) = clamped;
 }
 
 s16 GameState_GetResultIndex(void)
