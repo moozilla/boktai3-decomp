@@ -1114,7 +1114,7 @@ void SceneActorState_UpdateVariantActionPlayback(struct SceneGraphicsActor *acto
         SceneActorState_SetValueClampedWhenInactive(actor, 4);
     if (p->actionFinished) {
         if (((struct StateActor *)actor)->actionState != 3) {
-            SceneActorState_SelectReactionPhase((u8 *)actor);
+            SceneActorState_SelectReactionPhase(actor);
             actor->graphics.recoveryTimer = 60;
             return;
         } else
