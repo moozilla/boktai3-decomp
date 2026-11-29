@@ -1830,7 +1830,7 @@ u32 ActorContact_UpdateColliderPositions(struct RoomActor *actor)
         u32 mask = 0x20;
 
         if (actor->motionFlags & mask)
-            goto done;
+            return 1;
     }
     if (actor->motionFlags & 0x110)
         goto secondary;
@@ -1855,7 +1855,6 @@ secondary: {
 }
 primary:
     Collider_SetPosition(&actor->colliderA, position, 0);
-done:
     return 1;
 }
 
