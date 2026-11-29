@@ -1979,7 +1979,6 @@ void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
 {
     s32 d = gGameState->positionZ - (t->basePos.z - gUnk_0824F598.z);
     s32 target;
-    s16 *speed;
     if (d > 0x200)
         target = 40;
     else if (d > 0x40)
@@ -1994,21 +1993,20 @@ void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
         target = -12;
     else
         target = -40;
-    speed = &t->speed;
-    d = target - *speed;
+    d = target - t->speed;
     if (d > 16)
-        *speed += 4;
+        t->speed += 4;
     else if (d > 4)
-        *speed += 2;
+        t->speed += 2;
     else if (d > 0)
-        *speed += 1;
+        t->speed += 1;
     else if (d) {
         if (d > -4)
-            *speed -= 1;
+            t->speed -= 1;
         else if (d > -16)
-            *speed -= 2;
+            t->speed -= 2;
         else
-            *speed -= 4;
+            t->speed -= 4;
     }
     t->basePos.z += t->speed;
 }
