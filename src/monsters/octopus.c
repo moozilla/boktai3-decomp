@@ -1012,23 +1012,23 @@ void SceneActor_BeginReactionAnimation(struct ChaseActor *actor);
 
 // animation, otherwise after 60 frames it moves on to phase 2, behavior 5.
 
-void SceneActorReaction_WaitHiddenForAdjacentTarget(struct ChaseActor *a)
+void SceneActorReaction_WaitHiddenForAdjacentTarget(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&a->base.field2B1)) {
-        struct ContactCollider *c = &a->base.colliderA;
+    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+        struct ContactCollider *c = &actor->base.colliderA;
         u16 v = 4 | c->flags;
         c->flags = v & 0xfff7;
-        HalfwordFlags_Set(0x800, &a->base.placementFlags);
-        ActorStatus_SetBodyBit(a, 1);
+        HalfwordFlags_Set(0x800, &actor->base.placementFlags);
+        ActorStatus_SetBodyBit(actor, 1);
     }
-    if (SceneActorReaction_FindAdjacentTarget(a, 1) == 0) {
-        if ((s32)a->base.counter2AC > 60)
-            SceneActorTerrain_EnterState(a, 0, 2, 5);
+    if (SceneActorReaction_FindAdjacentTarget(actor, 1) == 0) {
+        if ((s32)actor->base.counter2AC > 60)
+            SceneActorTerrain_EnterState(actor, 0, 2, 5);
         else
-            a->base.counter2AC++;
+            actor->base.counter2AC++;
     } else {
-        SceneActorTerrain_EnterState(a, 0, 0, 2);
-        SceneActorChase_SetControl(a, SceneActor_BeginReactionAnimation, 41);
+        SceneActorTerrain_EnterState(actor, 0, 0, 2);
+        SceneActorChase_SetControl(actor, SceneActor_BeginReactionAnimation, 41);
     }
 }
 
