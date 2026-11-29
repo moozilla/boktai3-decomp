@@ -266,24 +266,20 @@ void Skeleton_UpdateVisibilityFlicker(struct ChaseActor *actor)
         return;
     {
         u32 mask;
-        u32 active;
         state = actor->base.context;
         mask = 0xC000;
-        active = SceneActorControl_TestFlags(state->actionFlags, mask);
-        if (!active)
+        if (!(SceneActorControl_TestFlags(state->actionFlags, mask)))
             return;
     }
     {
         u32 counter;
-        u32 value;
         counter = (u32)state->visibilityFrame << 16;
-        value = counter >> 16;
-        if (value <= 19) {
+        if ((counter >> 16) <= 19) {
             if ((u8)(counter >> 18) & 1)
                 Show(actor);
             else
                 Hide(actor);
-        } else if (value <= 29) {
+        } else if ((counter >> 16) <= 29) {
             if ((u8)(counter >> 17) & 1)
                 Show(actor);
             else
