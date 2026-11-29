@@ -1411,8 +1411,7 @@ void *SceneActorTarget_FindNearbyPlayer(struct ChaseActor *actor)
     difference = delta;
     position = &actor->base.body.position;
     players = (union ScenePlayerSlot *)gPlayers;
-    count = 0;
-    do {
+    for (count = 0; count >= 0; count--) {
         if (players->player && !(players->player->statusFlags & excluded)) {
             s32 distance;
             SubtractPosition(difference, &players->player->position, position);
@@ -1423,8 +1422,7 @@ void *SceneActorTarget_FindNearbyPlayer(struct ChaseActor *actor)
             }
         }
         players++;
-        count--;
-    } while (count >= 0);
+    }
     return result;
 }
 
