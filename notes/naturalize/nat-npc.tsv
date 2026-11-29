@@ -3464,3 +3464,5 @@ src/link/menu/LinkMenu_ShowChoiceMessage.c	LinkMenu_ShowChoiceMessage	minor	-	1	
 src/link/menu/LinkMenu_ShowReadyMessage.c	LinkMenu_ShowReadyMessage	minor	-	1	LINK_SELECTION_* constants for mask and modes; parked mask local kept: passing the constant matches but adds a literal-param lint warning, removing the mask parameter does not match (4 helper bodies)
 src/link/menu/LinkMenu_ExchangePayload.c	LinkMenu_ExchangePayload	minor	-	1	LINK_SELECTION_* constants for mask and modes; parked mask local kept: passing the constant matches but adds a literal-param lint warning, removing the mask parameter does not match (4 helper bodies)
 src/link/player/LinkPlayer_IsAbilityIdValid.c	LinkPlayer_IsAbilityIdValid	minor	-	1	ge helper removed; plain if/return
+src/link/player/LinkPlayer_InitializeActor.c	LinkPlayer_InitializeActor	minor	-	1	effectPosition typed struct ContactPosition: byte-array casts replaced by struct copy and member stores (all users)
+src/link/player/sub_0823A2E4.c	sub_0823A2E4	minor	-	1	effectPosition typed struct ContactPosition: byte-array casts replaced by struct copy and member stores (all users)

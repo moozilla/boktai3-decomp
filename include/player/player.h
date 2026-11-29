@@ -3,6 +3,7 @@
 
 #include "global.h"
 #include "engine/math/scene_vec.h"
+#include "scene/collision/contact_position.h"
 #include "engine/video/display_sequence.h"
 #include "effects/projectiles/contact_swarm_sprite.h"
 #include "scene/actor/scene_event_types.h"
@@ -409,8 +410,7 @@ struct Player {
     u8 unk5BC[4];
     struct SceneVec *visualPosition;
     u8 unk5C4[0x6F0 - 0x5C4];
-    u16 effectPosition[3]; /* 0x6F0 */
-    u8 unk6F6[2];
+    struct ContactPosition effectPosition; /* 0x6F0 */
     u16 resetValue6F8, resetValue6FA, resetValue6FC;
     u8 unk6FE[2];
     u8 shadow[0x40];  /* 0x700: actor shadow state */
