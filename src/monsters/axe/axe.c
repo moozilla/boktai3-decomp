@@ -1563,7 +1563,7 @@ void Axe_InitRoutePointHistory(struct ChaseActor *actor)
     struct Axe *context = actor->base.context;
     s32 i;
     for (i = 0; i < 3; i++)
-        context->recentRoutePoints[i] = 0xff;
+        context->recentRoutePoints[i] = AXE_NO_ROUTE_POINT;
     context->recentRoutePointIndex = 0;
 }
 
