@@ -3555,3 +3555,4 @@ src/effects/screen/background_controller.c	ScrollingBackground_ClearSlots	minor	
 src/effects/shadows/terrain_shadow.c	Shadow_Initialize	minor	-	1	pass2: manager global typed; casts removed
 src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Init	minor	-	1	pass2: manager global typed; casts removed
 src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateFromScript	minor	-	1	pass2: position typed as SceneVec; cast removed
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetPositionFromScript	minor	-	1	pass2: position typed as SceneVec; cast removed

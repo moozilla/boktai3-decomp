@@ -193,13 +193,13 @@ s32 ShadowRegistry_SetEntryPosition(u32 id, struct SceneVec *position)
 
 s32 ShadowRegistry_SetPositionFromScript(void)
 {
-    struct ShadowScriptPosition position;
+    struct SceneVec position;
     u32 id = Script_GetKeywordValue('n', 0);
     if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
         position.z = Script_GetValue();
-        return ShadowRegistry_SetEntryPosition(id, (void *)&position);
+        return ShadowRegistry_SetEntryPosition(id, &position);
     }
     return -1;
 }
