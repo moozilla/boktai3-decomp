@@ -2147,23 +2147,22 @@ void Ghost_UpdateFacingTrigger(struct ChaseActor *actor)
         actor->base.placementFlags = mask | actor->base.placementFlags;
     }
     actor->base.body.direction = actor->base.tracking.heading;
-    if (!(gPadState[1] & A_BUTTON))
-        goto wait;
-    if (((u8 **)gPlayers)[0]) {
-        s32 own = ((actor->base.body.direction + 0x20) & 0xFF) >> 5;
-        s32 player = (((u8)gPlayers[0]->unk2D + 0x20) & 0xFF) >> 5;
-        s32 diff = ((own + 4) & 7) - player;
-        if (diff < 0)
-            diff = -diff;
-        if (diff <= 1 && actor->base.tracking.distance < context->triggerRange &&
-            !(gEngineFlags & 0x200) && !Flags_MaskedWord(4, &gUnk_02000560)) {
-            SceneActorChase_SetState(actor, 2, 0, 0);
-            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-            Script_Call(context->effectScript, 0);
-            return;
+    if (gPadState[1] & A_BUTTON) {
+        if (((u8 **)gPlayers)[0]) {
+            s32 own = ((actor->base.body.direction + 0x20) & 0xFF) >> 5;
+            s32 player = (((u8)gPlayers[0]->unk2D + 0x20) & 0xFF) >> 5;
+            s32 diff = ((own + 4) & 7) - player;
+            if (diff < 0)
+                diff = -diff;
+            if (diff <= 1 && actor->base.tracking.distance < context->triggerRange &&
+                !(gEngineFlags & 0x200) && !Flags_MaskedWord(4, &gUnk_02000560)) {
+                SceneActorChase_SetState(actor, 2, 0, 0);
+                SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
+                Script_Call(context->effectScript, 0);
+                return;
+            }
         }
     }
-wait:
     actor->base.counter2AC++;
 }
 
