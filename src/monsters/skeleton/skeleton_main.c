@@ -757,29 +757,29 @@ u8 Skeleton_TryBeginGuardedAttack(struct ChaseActor *, struct Skeleton *, s32);
 
 u8 Skeleton_TryBeginArmedAttack(struct ChaseActor *, struct Skeleton *, s32);
 
-void SceneActorControl_SelectBehaviorByTargetAngle(struct ChaseActor *s)
+void SceneActorControl_SelectBehaviorByTargetAngle(struct ChaseActor *actor)
 {
     struct Skeleton *context;
     struct ContactPosition delta;
     s32 angle;
 
-    if (!(SceneActorContact_MotionFlags(s, 0x100))) {
-        context = s->base.context;
-        if (s->base.tracking.distance < s->base.tracking.range) {
+    if (!(SceneActorContact_MotionFlags(actor, 0x100))) {
+        context = actor->base.context;
+        if (actor->base.tracking.distance < actor->base.tracking.range) {
             struct ContactPosition *difference = &delta;
-            struct ContactPosition *from = &s->base.body.position;
-            SceneActorTerrain_Subtract(difference, &s->base.tracking.target->position, from);
+            struct ContactPosition *from = &actor->base.body.position;
+            SceneActorTerrain_Subtract(difference, &actor->base.tracking.target->position, from);
             angle = RotationPhase_HeadingDistance(Math_Atan2(delta.x, difference->z),
-                                                  s->base.body.direction);
-            if (angle < s->base.tracking.heading) {
-                if (s->base.category == MONSTER_CATEGORY_SKELETON) {
-                    if (SceneActorControl_TryBeginNearbyBehavior16(s, context, angle))
+                                                  actor->base.body.direction);
+            if (angle < actor->base.tracking.heading) {
+                if (actor->base.category == MONSTER_CATEGORY_SKELETON) {
+                    if (SceneActorControl_TryBeginNearbyBehavior16(actor, context, angle))
                         return;
-                } else if (s->base.category == MONSTER_CATEGORY_SKELETON_GUARD) {
-                    if (Skeleton_TryBeginGuardedAttack(s, context, angle))
+                } else if (actor->base.category == MONSTER_CATEGORY_SKELETON_GUARD) {
+                    if (Skeleton_TryBeginGuardedAttack(actor, context, angle))
                         return;
-                } else if (s->base.category == MONSTER_CATEGORY_SKELETON_ARMED) {
-                    if (Skeleton_TryBeginArmedAttack(s, context, angle))
+                } else if (actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED) {
+                    if (Skeleton_TryBeginArmedAttack(actor, context, angle))
                         return;
                 }
                 if (IsFlag512Set(context))
@@ -788,11 +788,11 @@ void SceneActorControl_SelectBehaviorByTargetAngle(struct ChaseActor *s)
                 if (IsFlag512Set(context))
                     return;
             }
-            Skeleton_SelectDistanceReaction(s);
+            Skeleton_SelectDistanceReaction(actor);
         } else {
             if (IsFlag512Set(context))
                 return;
-            Skeleton_SelectDistanceReaction(s);
+            Skeleton_SelectDistanceReaction(actor);
         }
     }
 }
