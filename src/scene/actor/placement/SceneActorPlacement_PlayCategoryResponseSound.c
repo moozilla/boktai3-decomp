@@ -1,9 +1,10 @@
 #include "scene/actor/scene_actor_placement.h"
+#include "engine/word_flags.h"
+#include "scene/motion/scene_actor_chase.h"
 void SceneActorPlacement_PlayCategoryResponseSound(struct ChaseActor *argument)
 {
     struct RoomActor *actor = (void *)argument;
-    u32 mask = 0x400000;
-    if (mask & actor->statusFlags) {
+    if (Flags_MaskedWord(0x400000, &actor->statusFlags)) {
         actor->statusFlags &= ~0x400000;
         return;
     }
