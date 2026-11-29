@@ -3,9 +3,8 @@ s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void StoryCharacter_UpdateAnimation17State(u32 a, struct SceneActor *p)
 {
     u32 r;
-    s32 state;
 
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
@@ -47,8 +46,7 @@ void StoryCharacter_UpdateAnimation17State(u32 a, struct SceneActor *p)
         p->animationPhase = 0;
     }
 
-    state = p->animationPhase;
-    switch (state) {
+    switch (p->animationPhase) {
         case 0:
             if (DisplayAnimation_TestFinished(&p->drawable.common) == 0)
                 break;
