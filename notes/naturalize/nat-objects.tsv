@@ -2329,3 +2329,4 @@ src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Initializ
 src/effects/orbits/orbit_effect/OrbitEffect_DestroyManager.c	OrbitEffect_DestroyManager	minor	-	1	assignment cast removed
 src/effects/bursts/radial_burst/CallbackGroup_UpdateActive.c	CallbackGroup_UpdateActive	minor	-	1	known-zero reuse removed
 src/effects/projectiles/projectile/projectile_config.c	Projectile_SetEntryDirection	minor	-	1	bare block and copies removed
+src/effects/bursts/spiral_burst/SpiralBurst_InitCollider.c	SpiralBurst_InitCollider	minor	-	1	collider is struct ContactCollider

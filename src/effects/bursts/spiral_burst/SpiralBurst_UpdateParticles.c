@@ -27,7 +27,7 @@ void SpiralBurst_UpdateParticles(struct SpiralBurst *p)
     u16 *timer;
     GetSpiralUpdateState(p, &initialFrame, &owner);
     if (*initialFrame <= 11)
-        Collider_Refresh(owner->collider);
+        Collider_Refresh(&owner->collider);
     timer = &p->timer;
     off = 0;
     FirstSpiralParticle(owner, &sprite, &motion);
@@ -43,9 +43,8 @@ void SpiralBurst_UpdateParticles(struct SpiralBurst *p)
                 p->origin.x +
                 SpiralBurst_ScaleOffset(motion->radius * gUnk_086149C4[(motion->angle + 64) & 255]);
 
-            motion->position.z =
-                p->origin.z +
-                SpiralBurst_ScaleOffset(motion->radius * gUnk_086149C4[motion->angle]);
+            motion->position.z = p->origin.z + SpiralBurst_ScaleOffset(
+                                                   motion->radius * gUnk_086149C4[motion->angle]);
             if (*timer >= motion->riseDelay) {
                 if ((*timer & 7) == 0 && motion->angularSpeed > 2)
                     motion->angularSpeed--;
