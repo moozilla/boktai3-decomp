@@ -108,11 +108,10 @@ void SceneActorContact_ApplyWithinBounds(struct SceneActorBehaviorContactView *s
 
 void SceneActorAnimation_SelectDirectionalEntry(struct RoomActor *, s32);
 
-void Spider_SelectActiveAnimation(u8 *p)
+void Spider_SelectActiveAnimation(struct RoomActor *actor)
 {
-    if (p[0x2b2])
-        p[0x2b2] = 0;
-    SceneActorAnimation_SelectDirectionalEntry(p, 1);
+    SceneActorControl_TakeFlag(&actor->field2B2);
+    SceneActorAnimation_SelectDirectionalEntry(actor, 1);
 }
 
 void Spider_SelectIdleAnimation(u8 *p)
@@ -1688,7 +1687,7 @@ s32 Spider_GetAnimationEvent(struct ChaseActor *s);
 
 void Spider_AdvanceTurnAnimation(struct ChaseActor *actor);
 
-void Spider_SelectActiveAnimation(u8 *p);
+void Spider_SelectActiveAnimation(struct RoomActor *actor);
 
 void Spider_SelectIdleAnimation(u8 *p);
 
