@@ -1112,3 +1112,4 @@ src/objects/loot_deposits/callback_pool_feedback.c	LootDepositCallbackPool_Spawn
 src/objects/loot_deposits/callback_pool_feedback.c	LootDeposit_EmitRemovalDebris	contrived	-	110	unchanged: first particle needs the pointer/angle aliases (pointer takes r4 only with them); shared polar helpers and alias subsets all swap r3/r4
 src/objects/loot_deposits/callback_pool_feedback.c	LootDepositFeedback_SetState	contrived	-	0	unchanged: earlier search of shared random helpers (27 forms) all differ by 20+ insns
 src/objects/markers/interaction/InteractionMarker_TickIdle.c	InteractionMarker_TickIdle	contrived	-	8	mask locals gone, shared Flags_MaskedWord
+src/objects/markers/saved_position/SavedPositionMarker_TickIdle.c	SavedPositionMarker_TickIdle	contrived	-	1	mask locals gone, shared Flags_MaskedWord
