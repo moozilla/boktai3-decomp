@@ -4,10 +4,9 @@ void AnimData_SelectPaletteBank(void *, u32);
 void Trigger_ConsumePending(void *, u32);
 void WarpCircle_RaiseLift(struct WarpCircle *actor)
 {
-    u16 *frame = &actor->frame;
-    if (!*frame) {
+    if (!actor->frame) {
         Sound_PlaySong(0x198);
-        (*frame)++;
+        actor->frame++;
     }
     if (actor->animationPhase <= 7)
         actor->animationPhase++;
@@ -19,7 +18,7 @@ void WarpCircle_RaiseLift(struct WarpCircle *actor)
         actor->sprite.flags |= 1;
     else {
         actor->sprite.flags &= ~1;
-        actor->sprite.position.y = (u16)actor->world.y + actor->lift;
+        actor->sprite.position.y = actor->world.y + actor->lift;
     }
     if (actor->animationPhase > 7)
         AnimData_SelectPaletteBank(actor->graphics, actor->paletteBase + 2);
