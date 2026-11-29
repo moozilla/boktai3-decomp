@@ -2963,4 +2963,22 @@ src/bosses/nidhoggr/EffectPool_CreateTimedEffect.c	EffectPool_CreateTimedEffect	
 src/bosses/nidhoggr/SceneEffectPool_AllocateSlot.c	SceneEffectPool_AllocateSlot	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
 src/bosses/nidhoggr/Nidhoggr_UpdateDetachedAttackEffect.c	Nidhoggr_UpdateDetachedAttackEffect	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
 src/bosses/nidhoggr/Nidhoggr_CreateAttachedAttackEffect.c	Nidhoggr_CreateAttachedAttackEffect	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
-src/bosses/hresvelgr/Hresvelgr_GetTravelTarget.c	Hresvelgr_GetTravelTarget	minor	-	2	pass2: redundant actor alias removed
+src/bosses/hresvelgr/Hresvelgr_GetTravelTarget.c	Hresvelgr_GetTravelTarget	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_TryStartReaction.c	Hresvelgr_TryStartReaction	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/OffsetActor_UpdateRepeatedAnimation.c	OffsetActor_UpdateRepeatedAnimation	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/OffsetActor_UpdateAnimationSequence.c	OffsetActor_UpdateAnimationSequence	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/OffsetActor_UpdateExtendedAnimationSequence.c	OffsetActor_UpdateExtendedAnimationSequence	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateTerrainManeuver.c	Hresvelgr_UpdateTerrainManeuver	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/OffsetActor_UpdateFacingWait.c	OffsetActor_UpdateFacingWait	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateActionTwoRequest.c	Hresvelgr_UpdateActionTwoRequest	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/ActorAction_PlayDescentSequence.c	ActorAction_PlayDescentSequence	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/ActorAction_PlayTetherSequence.c	ActorAction_PlayTetherSequence	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateRepeatedCharge.c	Hresvelgr_UpdateRepeatedCharge	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateOpeningAttackCycle.c	Hresvelgr_UpdateOpeningAttackCycle	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateAttackCycle.c	Hresvelgr_UpdateAttackCycle	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateActionTwentySevenRequest.c	Hresvelgr_UpdateActionTwentySevenRequest	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/HresvelgrState_Hold37.c	HresvelgrState_Hold37	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/ActorAction_FinishRecoveryAnimation.c	ActorAction_FinishRecoveryAnimation	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/HresvelgrState_Hold35.c	HresvelgrState_Hold35	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_BeginLinkedAnimation.c	Hresvelgr_BeginLinkedAnimation	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateHazardVisit.c	Hresvelgr_UpdateHazardVisit	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it

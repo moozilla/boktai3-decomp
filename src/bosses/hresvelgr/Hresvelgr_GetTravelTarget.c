@@ -34,18 +34,18 @@ static inline void add(struct ContactPosition *d, struct ContactPosition *a,
     d->z = b->z + a->z;
 }
 
-void Hresvelgr_GetTravelTarget(void *context, struct ContactPosition *out)
+void Hresvelgr_GetTravelTarget(struct BurstActor *object, struct ContactPosition *out)
 {
-    struct BurstActor *object = context;
+    struct BurstActor *actor = object;
     if (out) {
         s32 radius = ((s32)ParticleRandom_ReadSample(gRandomTable) >> 3) % 512 + 256;
         s32 sample = ParticleRandom_ReadDirectSample(gRandomTable);
-        s32 base = object->side << 6;
+        s32 base = actor->side << 6;
         s32 offset = (sample >> 3) % 32 + 112;
         s32 angle = base + offset;
         angle &= 255;
         polar(out, angle, radius);
-        add(out, object->target, out);
+        add(out, actor->target, out);
         out->y = 832;
     }
 }
