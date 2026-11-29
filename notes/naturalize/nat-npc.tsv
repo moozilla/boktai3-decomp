@@ -1448,3 +1448,4 @@ src/bosses/vanargand/Vanargand_UpdateSynchronizedPairAttack.c	Vanargand_UpdateSy
 src/bosses/vanargand/Vanargand_UpdateChargedPairAttack.c	Vanargand_UpdateChargedPairAttack	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,value-reuse) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/sub_081AA330.c	sub_081AA330	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,naming) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/Vanargand_EmitPartTrail.c	Vanargand_EmitPartTrail	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise) did not come out singly, no hand rewrite yet
+src/bosses/vanargand/VanargandCombat_BeginPlayerRelease.c	VanargandCombat_BeginPlayerRelease	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,decl-order) did not come out singly, no hand rewrite yet

@@ -11,6 +11,7 @@ void VanargandCombat_BeginPlayerRelease(struct VanargandAttackPair *owner,
                                         struct PairedSceneHalf *s)
 {
     u32 mask = 12;
+    void *data;
     s->actionFlags |= mask;
     if (s->entered) {
         s->entered = 0;
@@ -19,10 +20,8 @@ void VanargandCombat_BeginPlayerRelease(struct VanargandAttackPair *owner,
     switch (s->actionCounters[0]) {
         case 0:
             Player_ApplyPositionRequest(gPlayers[0], &s->sprite.position, 80, 32, 128, 0, 0, 0);
-            {
-                void *data = (void *)owner->effectResource;
-                Anim_SetSequence(&s->graphics.sequence, data, 9, (u8)s->mode, 0);
-            }
+            data = (void *)owner->effectResource;
+            Anim_SetSequence(&s->graphics.sequence, data, 9, (u8)s->mode, 0);
             PlayerCue_StepSequence(&s->sprite, &s->graphics.sequence);
             PairedSceneHalf_BeginActionPhase(s, 1);
             break;
