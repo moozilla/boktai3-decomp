@@ -9,11 +9,6 @@ s32 Callback_InvokeActor(void *, void *);
 s32 Math_Atan2(s32, s32);
 void Nidhoggr_CreateTimedPositionEffect(struct ContactPosition *, void *);
 
-static inline void StepSequence(struct NidhoggrOwnedEffect *slot)
-{
-    PlayerCue_StepSequence(&slot->sprite, &slot->sequence);
-}
-
 static inline s32 RandomValue(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
@@ -33,7 +28,7 @@ void Nidhoggr_UpdateSeekingAttackEffect(struct NidhoggrOwnedEffect *owner)
     struct EffectDelta delta;
     s32 dx, dy, dz, angle;
 
-    StepSequence(owner);
+    PlayerCue_StepSequence(&owner->sprite, &owner->sequence);
     switch (owner->state) {
         case 0:
             if ((s16)++owner->motion.x > 8)
@@ -60,9 +55,9 @@ void Nidhoggr_UpdateSeekingAttackEffect(struct NidhoggrOwnedEffect *owner)
             return;
         }
     }
-    dx = gGameState->positionX - (s16)owner->sprite.position.x;
-    dy = gGameState->positionY - (s16)owner->sprite.position.y;
-    dz = gGameState->positionZ - (s16)owner->sprite.position.z;
+    dx = gGameState->positionX - owner->sprite.position.x;
+    dy = gGameState->positionY - owner->sprite.position.y;
+    dz = gGameState->positionZ - owner->sprite.position.z;
     angle = Math_Atan2(dx, dz);
     if (RandomValue() <= 0xdfff) {
         delta.x = gUnk_086149C4[(angle + 64) & 255] >> 10;
