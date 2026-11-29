@@ -205,7 +205,7 @@ void InventoryGrid_BeginNumberPhase(void);
 void SceneHud_BeginSelectedActionTransfer(struct SceneHudState *s)
 {
     struct ContactPosition from;
-    struct SceneInputPackedPosition to;
+    struct ContactPosition to;
     s32 keyframe;
     s->categoryWidgets[s->actionSelection + 10].flags |= 1;
     SceneHud_GetActionIconPosition(&from, s->actionCursor);
