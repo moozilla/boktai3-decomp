@@ -17,9 +17,6 @@ void Ratatosk_OnDamageCollision(struct ContactCollider *hit, struct ContactColli
         response->cost = 0;
         response->costFlags = 0;
     } else {
-        u32 attack;
-        u32 flags;
-        s32 motion;
         u32 contactFlags;
         owner->frameDamage = response->cost;
         owner->incomingDamage = hit->contactFlags;
@@ -30,14 +27,12 @@ void Ratatosk_OnDamageCollision(struct ContactCollider *hit, struct ContactColli
             owner->targetAngle = hit->direction;
         else
             owner->targetAngle = Math_Atan2(response->x - hit->x, response->z - hit->z);
-        motion = owner->frameDamage;
-        attack = hit->statRewardFlags;
-        flags = hit->reactionFlags;
-        if (motion > 0 && owner->lastAttack == attack && owner->damageWindow > 0) {
-            if (flags & 0x100)
+        if (owner->frameDamage > 0 && owner->lastAttack == hit->statRewardFlags &&
+            owner->damageWindow > 0) {
+            if (hit->reactionFlags & 0x100)
                 goto contact;
             if ((u8)(p->actionPhase - 9) > 1) {
-                if (attack & 16) {
+                if (hit->statRewardFlags & 16) {
                     if (++owner->repeatHits > 0) {
                         owner->damageWindow = 0;
                         Ratatosk_SetFlags(p, 0x200000);
@@ -48,12 +43,12 @@ void Ratatosk_OnDamageCollision(struct ContactCollider *hit, struct ContactColli
                 }
             }
         }
-        if (!(flags & 0x100) && owner->frameDamage > 0) {
+        if (!(hit->reactionFlags & 0x100) && owner->frameDamage > 0) {
             owner->damageWindow = 120;
-            owner->lastAttack = attack;
+            owner->lastAttack = hit->statRewardFlags;
         }
     contact:
-        p->contactAttack = attack;
+        p->contactAttack = hit->statRewardFlags;
         contactFlags = hit->reactionFlags;
         p->contactFlags = contactFlags;
         PlayerStats_AddContactHundredths(hit, response, p->healthRatio);
