@@ -143,15 +143,19 @@ s32 Mimic_UpdateReactionState(struct ChaseActor *actor)
 
 /* SceneActor_EnterFlaggedEntryPhase: plays directional entry 16 once, clears the 0x4 bit, and forwards the restart flag */
 
-void SceneActor_EnterFlaggedEntryPhase(struct RoomActor *actor)
+void SceneActor_EnterFlaggedEntryPhase(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->field2B2)) {
-        SceneActorAnimation_SelectEntryFlags(actor, 16,
-                                             SceneActor_GetDirectionFlags(actor->body.direction));
-        (&((struct ChaseActor *)actor)->base.colliderB)->flags &= 0xFFFB;
+    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+        SceneActorAnimation_SelectEntryFlags(
+            &actor->base, 16, SceneActor_GetDirectionFlags(actor->base.body.direction));
+        {
+            struct ContactCollider *collider = &actor->base.colliderB;
+
+            collider->flags &= ~4;
+        }
     }
-    if (actor->restart)
-        actor->stepDone = 1;
+    if (actor->base.restart)
+        actor->base.stepDone = 1;
 }
 
 static inline void CellCenter(struct ContactPosition *out, u32 cell)

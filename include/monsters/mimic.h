@@ -95,7 +95,7 @@ void SceneActorEffects_ReleaseResources(struct ChaseActor *);
 void Mimic_InitProfile(struct ChaseActor *actor);
 void SceneActor_InitializeReactionColliders(void *p);
 s32 Mimic_UpdateBehavior(struct ChaseActor *actor);
-void SceneActor_EnterFlaggedEntryPhase(struct RoomActor *p);
+void SceneActor_EnterFlaggedEntryPhase(struct ChaseActor *p);
 void Mimic_OnAnimationStateChanged(struct ChaseActor *p);
 void Mimic_ConvergeAndTurn(struct ChaseActor *actor);
 void Mimic_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame);
