@@ -54,7 +54,7 @@ u32 NavMesh_ConsumeProbeEvent(void *);
 u8 SceneActorBehavior_RequestDescriptorTurn(void *, void *, u32, u32, s32);
 u8 SceneActorBehavior_AccelerateTowardDescriptor(void *, void *, u32, u32, s32);
 void SceneActorApproach_UpdateRange(struct ChaseActor *actor);
-extern const u32 gUnk_086060B4[];
+extern void *gUnk_086060B4[];
 s32 SceneActorReaction_TickHiddenResponse(struct ChaseActor *actor);
 void SceneActorControl_DispatchControl(void *);
 s32 Skeleton_UpdateActionFlags(struct Skeleton *p);
