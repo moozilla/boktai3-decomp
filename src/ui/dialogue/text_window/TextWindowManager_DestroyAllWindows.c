@@ -7,10 +7,8 @@ int TextWindow_Destroy(int);
 
 void TextWindowManager_DestroyAllWindows(void)
 {
-    struct WindowManager *manager = (void *)gWindowManager;
-
-    if (manager) {
-        struct TextWindow *window = manager->head;
+    if (gWindowManager) {
+        struct TextWindow *window = gWindowManager->head;
 
         while (window) {
             struct TextWindow *previous = window->previous;
