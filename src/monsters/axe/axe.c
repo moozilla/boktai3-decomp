@@ -1491,7 +1491,7 @@ void Axe_InitAttackCooldowns(struct ChaseActor *actor)
     s16 value;
     s16 *healthField;
     s32 zero;
-    if (Script_SeekToKeyword(0x50) != 0) {
+    if (Script_SeekToKeyword(0x50)) {
         for (i = 0; i <= 3; i++) {
             state->attackDelays[i] = Script_GetPc() ? Script_GetValue() : 0;
         }

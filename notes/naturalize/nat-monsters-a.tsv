@@ -2014,3 +2014,4 @@ src/monsters/sword/TargetMotion_UpdateFlashingExit.c	TargetMotion_UpdateFlashing
 src/monsters/sword/Sword_UpdateDamage.c	Sword_UpdateDamage	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (control-flow,cast-noise) did not come out that way
 src/monsters/axe/axe.c	Axe_UpdateCollapsePhase	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,parked-constant) did not come out that way
 src/monsters/axe/axe.c	Axe_UpdateRouteWander	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,control-flow,magic-numbers) did not come out that way
+src/monsters/axe/axe.c	Axe_InitAttackCooldowns	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (control-flow,value-reuse) did not come out that way
