@@ -33,24 +33,19 @@ s32 MovingPlatform_GetSelectedMemberId(void)
     struct NamedObject *member;
     s32 i;
     if (!gNamedActorManager)
-        goto fail;
+        return -1;
     group = gNamedActorManager;
     if (!group->used)
-        goto fail;
-    if (TetherActor_TestStatusFlags(1))
-        goto scan;
-    goto fail;
-found:
-    return member->name;
-scan:
+        return -1;
+    if (!TetherActor_TestStatusFlags(1))
+        return -1;
     for (i = 0; i < 12; i++) {
         if (HasBit(group->used, 1 << i)) {
             member = &group->slots[i];
             if (HasBit((u16)member->flags, 0x10))
-                goto found;
+                return member->name;
         }
     }
-fail:
     return -1;
 }
 

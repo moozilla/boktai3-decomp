@@ -993,3 +993,7 @@ src/objects/ice_boulders.c	IceBoulderPool_DestroyActors	contrived	-	8	unchanged:
 src/objects/items/collectible/Collectible_IsNearPlayer.c	Collectible_IsNearPlayer	contrived	-	7	each branch returns explicitly; fail label and goto gone
 src/objects/items/sprite_drop/SpriteDrop_IsNearPlayer.c	SpriteDrop_IsNearPlayer	contrived	-	1	each branch returns explicitly; fail label and goto gone
 src/objects/coffin/tether_actor.c	TetherActor_SelectNextState	contrived	-	40	every switch arm returns explicitly; gotos gone
+src/objects/items/item_container.c	Trigger_UpdateProximity	contrived	-	30	unchanged: box/pointer aliases and i*8+manager+60 address (array forms strength-reduce)
+src/objects/items/item_container.c	TriggerManager_Update	contrived	-	40	unchanged: i*8+p+60 projection address and shown/object pointer pair
+src/objects/items/item_container.c	TriggerManager_Initialize	contrived	-	10	unchanged: projection address built as i*8+p+60 (&p->projected[i] strength-reduces)
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetSelectedMemberId	contrived	-	5	goto maze gone: early returns; HasBit stays (plain tests unmatched)
