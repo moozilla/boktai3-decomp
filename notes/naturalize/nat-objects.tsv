@@ -3316,3 +3316,14 @@ src/monsters/dog.c	Dog_OnSensorContact	minor	-	1	pass2: direct operator tried wi
 src/monsters/dog.c	Dog_OnBodyCollision	minor	-	1	pass2: direct operator tried with scope (variants); operand load order or allocation differs from the parked-local form
 src/monsters/mummy/mummy_entry.c	SceneEffect_EmitPositionPattern	minor	-	1	pass2: position re-copy is in the ROM; remaining evidence is data symbol naming in the shared symbol table
 src/monsters/dog.c	SceneActorAnimation_RefreshTimedAttackCollider	minor	-	3	pass2: range written as two comparisons; parked variant removed
+src/monsters/dog.c	Dog_LeapTowardTarget	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/dog.c	Dog_UpdateScriptedAction	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/dog.c	Dog_BeginDelayedRouteRecovery	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/dog.c	Dog_Update	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/dog.c	Dog_UpdateLeapControl	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/mimic.c	SceneActor_EnterFlaggedEntryPhase	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/mimic.c	Mimic_OnAnimationStateChanged	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/mimic.c	SceneActor_WaitForCategoryAttachment	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/mimic.c	Mimic_StartHitReaction	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/mimic.c	SceneActor_GetDirectionFlags	minor	-	1	pass2: undefined fall-off or cast encodes a ROM-level contract; no matching direct spelling
+src/monsters/mimic.c	Mimic_TryPursuitRoute	minor	-	1	pass2: parameter typed as struct Mimic; subclass cast removed

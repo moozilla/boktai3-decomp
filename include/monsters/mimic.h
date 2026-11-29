@@ -68,7 +68,7 @@ s32 Div(s32, s32);
 s32 Mod(s32, s32);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 u8 Mimic_TryTargetRoute(struct ChaseActor *actor);
-u8 Mimic_TryPursuitRoute(struct ChaseActor *actor);
+u8 Mimic_TryPursuitRoute(struct Mimic *mimic);
 extern const s16 gUnk_086149C4[];
 u8 SceneActor_IsCollisionTargetUnavailable(struct ChaseActor *actor);
 s32 ActorAttachment_IsUnavailable(void *);
