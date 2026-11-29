@@ -2637,6 +2637,9 @@ s32 SceneActor_StartAdjacentCellRoute(struct Mummy *actor);
 u8 BouncingObject_RefreshNearbyHeading(struct ChaseActor *actor)
 {
     struct Mummy *context = actor->base.context;
+    struct Mummy *control;
+    u32 mask;
+    u16 *flags;
     if (context->flags6D4) {
         context->flags6D4--;
         return 0;
@@ -2649,12 +2652,10 @@ u8 BouncingObject_RefreshNearbyHeading(struct ChaseActor *actor)
         context->flags6D4 = 0;
         return 0;
     }
-    {
-        struct Mummy *control = actor->base.context;
-        u32 mask = 0x400;
-        u16 *flags = &control->flags6F2;
-        *flags = mask | *flags;
-    }
+    control = actor->base.context;
+    mask = 0x400;
+    flags = &control->flags6F2;
+    *flags = mask | *flags;
     SceneActor_StartAdjacentCellRoute(actor);
     return 1;
 }
