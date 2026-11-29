@@ -353,10 +353,7 @@ void Vorn_ResumeRouteAfterDelay(struct ChaseActor *actor, s32 frame)
     if (SceneActorReaction_TakePrepared(actor)) {
         DEBUG_PRINT();
     }
-    {
-        u32 mask = ReactionFlagMask(16);
-        actor->base.reactionFlags = mask | actor->base.reactionFlags;
-    }
+    actor->base.reactionFlags = (ReactionFlagMask(16)) | actor->base.reactionFlags;
     if (frame <= 18)
         return;
     actor->base.stepDone = 1;
