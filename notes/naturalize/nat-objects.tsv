@@ -2019,3 +2019,4 @@ src/scene/actor/actor_emitter.c	ActorEmitter_UpdateAnimation	minor	-	1	emitter r
 src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitAnimatedPair	minor	-	1	emitter readiness and cost helpers take the real emitter types; unprototyped declarations and private views removed
 src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	minor	-	1	bare index block removed
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetFourDirectionAnimationEntry	minor	-	1	facing branches written consistently
+src/scene/actor/behavior/SceneActorBehavior_AccelerateTowardDescriptor.c	SceneActorBehavior_AccelerateTowardDescriptor	minor	-	1	double cast removed
