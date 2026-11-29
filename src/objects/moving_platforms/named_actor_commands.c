@@ -158,9 +158,12 @@ void MovingPlatform_SetPaletteFromScript(void)
 {
     s32 name = Script_GetKeywordValue('n', 0);
     struct NamedObject *actor;
-    if (gNamedActorManager && name && (actor = MovingPlatform_FindByName(name))) {
-        s32 c = Script_GetKeywordValue('c', 0);
-        AnimData_SelectPaletteBank(actor->anim, c + 0x23F);
+    if (gNamedActorManager && name) {
+        actor = MovingPlatform_FindByName(name);
+        if (actor) {
+            s32 c = Script_GetKeywordValue('c', 0);
+            AnimData_SelectPaletteBank(actor->anim, c + 0x23F);
+        }
     }
 }
 
