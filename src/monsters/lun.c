@@ -172,53 +172,53 @@ static inline s32 WrapCounter(s32 n)
     return n - 256;
 }
 
-void ActorBehavior_TickParticipantProgress(struct ChaseActor *a)
+void ActorBehavior_TickParticipantProgress(struct ChaseActor *actor)
 {
-    struct Lun *s = a->base.context;
+    struct Lun *context = actor->base.context;
     s32 delta;
-    if (SceneActorReaction_TakePrepared(a)) {
-        s->participantStart = gPlayers[0]->facingChangeEffects;
-        s->participantProgress = 0;
+    if (SceneActorReaction_TakePrepared(actor)) {
+        context->participantStart = gPlayers[0]->facingChangeEffects;
+        context->participantProgress = 0;
     }
-    SceneActorAnimation_SelectProfileEntry(&a->base, 14);
-    if (Mod(a->base.frameCounter, s->parameter3D8) == 0) {
-        u32 value = a->base.paletteOffset;
+    SceneActorAnimation_SelectProfileEntry(&actor->base, 14);
+    if (Mod(actor->base.frameCounter, context->parameter3D8) == 0) {
+        u32 value = actor->base.paletteOffset;
         if (!value) {
-            u32 first = a->base.attacks.first[0];
-            u32 second = a->base.attacks.second[0];
-            u32 last = a->base.attacks.flags[0];
+            u32 first = actor->base.attacks.first[0];
+            u32 second = actor->base.attacks.second[0];
+            u32 last = actor->base.attacks.flags[0];
             PlayerContact_ApplySyntheticContact((*(u8 **)gPlayers), first, second, 0, value, last);
         } else {
             {
-                u32 increment = a->base.attacks.first[0];
-                s->participantProgress += increment;
+                u32 increment = actor->base.attacks.first[0];
+                context->participantProgress += increment;
             }
-            if (s->participantProgress > 100) {
-                if (a->base.paletteOffset == 1)
+            if (context->participantProgress > 100) {
+                if (actor->base.paletteOffset == 1)
                     Player_QueueStatusEffect((*(u8 **)gPlayers), 1);
                 else
                     Player_QueueStatusEffect((*(u8 **)gPlayers), 2);
-                s->participantProgress = 0;
+                context->participantProgress = 0;
             }
         }
     }
     {
-        s32 start = s->participantStart;
+        s32 start = context->participantStart;
         if (gPlayers[0]->facingChangeEffects < start) {
             delta = gPlayers[0]->facingChangeEffects - (WrapCounter(start));
         } else
             delta = gPlayers[0]->facingChangeEffects - start;
     }
-    if (s->participantElapsed != delta) {
-        if (Mod(s->participantElapsed, 4) == 0) {
+    if (context->participantElapsed != delta) {
+        if (Mod(context->participantElapsed, 4) == 0) {
             u32 mask = 0x20;
-            mask |= a->base.reactionFlags;
-            a->base.reactionFlags = mask;
+            mask |= actor->base.reactionFlags;
+            actor->base.reactionFlags = mask;
         }
-        s->participantElapsed = delta;
+        context->participantElapsed = delta;
     }
-    if (s->participantElapsed > s->parameter3D9)
-        a->base.stepDone = 1;
+    if (context->participantElapsed > context->parameter3D9)
+        actor->base.stepDone = 1;
 }
 
 void Lun_GetDirectionalFrame(u16 a, s32 *b, s32 *c);
