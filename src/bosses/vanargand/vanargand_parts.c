@@ -1019,7 +1019,7 @@ void Vanargand_UpdatePartRecovery(struct VanargandAttackPair *boss, struct Paire
             void *resource = boss->effectResource;
             Anim_SetSequence(&p->graphics.sequence, resource, 11, (u8)p->mode, 0);
         }
-        Vanargand_StepSequence(p);
+        PlayerCue_StepSequence(&p->sprite, &p->graphics.sequence);
     }
     if (frame > 180) {
         {
