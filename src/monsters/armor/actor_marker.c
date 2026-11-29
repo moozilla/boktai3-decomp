@@ -182,7 +182,6 @@ void ActorMarker_LaunchFragments(struct SceneCombatActor *actor, u32 fast)
     const u16 *posZ;
     switch (((actor->heading + 0x60) >> 6) & 3) {
         case 1:
-            row = 0;
             break;
         case 2:
             row = 0;
