@@ -2203,34 +2203,34 @@ static inline void Dog_SetContextFlags(struct Dog *context, u32 mask)
     context->flags |= mask;
 }
 
-void Dog_UpdateTrailAttack(struct ChaseActor *a)
+void Dog_UpdateTrailAttack(struct ChaseActor *actor)
 {
-    struct Dog *context = a->base.context;
-    if (SceneActorControl_TakeStateEntry(a)) {
+    struct Dog *context = actor->base.context;
+    if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorChase_AndWordFlags(&context->flags, ~8);
-        SceneActorReaction_EnableMotionFlags(0x100, &a->base.motionFlags);
-        SceneActorChase_SetControl(a, SceneActorAnimation_EmitDirectionalTrail, 37);
-        Dog_SetContextFlags(a->base.context, 2);
+        SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
+        SceneActorChase_SetControl(actor, SceneActorAnimation_EmitDirectionalTrail, 37);
+        Dog_SetContextFlags(actor->base.context, 2);
         {
             void *collider = &context->collider;
-            u32 damage = a->base.attacks.first[2];
-            u32 response = a->base.attacks.second[2];
-            u32 power = a->base.attacks.flags[2];
-            u32 extra = a->base.attacks.parameter[2];
+            u32 damage = actor->base.attacks.first[2];
+            u32 response = actor->base.attacks.second[2];
+            u32 power = actor->base.attacks.flags[2];
+            u32 extra = actor->base.attacks.parameter[2];
             Collider_SetAttackProperties(collider, damage, response, 0, power, extra);
         }
         context->retreatCount = 0;
     }
-    if (a->base.stepDone) {
+    if (actor->base.stepDone) {
         context->farTimer = context->farDistance;
         {
-            u16 *flags = &a->base.motionFlags;
+            u16 *flags = &actor->base.motionFlags;
             u32 mask = ~0x100;
             *flags = mask & *flags;
         }
-        Dog_SelectRetreatOrChase(a);
+        Dog_SelectRetreatOrChase(actor);
     } else
-        a->base.counter2AC++;
+        actor->base.counter2AC++;
 }
 
 extern void *gUnk_0860620C[];
