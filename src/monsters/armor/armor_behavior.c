@@ -3,6 +3,7 @@
 #include "system/game_state/game_state.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
+#include "engine/math/monster_particle_random.h"
 
 s32 Armor_TryStartAction(void *, s32);
 s32 DirectionalActor_TryBeginState(void *, s32);
@@ -76,7 +77,7 @@ void Armor_UpdateRandomFlankAction42(struct ArmorActor *p)
             s32 a = Math_Atan2(g->x - p->x, g->y - p->y);
             u32 random;
             gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-            random = *(const u16 *)((gRandomIndex * 2) + (u32)gRandomTable);
+            random = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
             if (random & 0x10)
                 a += 0x40;
             else
