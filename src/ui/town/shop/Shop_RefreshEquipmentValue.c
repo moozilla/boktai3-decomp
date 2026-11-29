@@ -1,7 +1,7 @@
 #include "ui/town/shop_actions.h"
 void Shop_RefreshEquipmentValue(struct ShopActionView *panel)
 {
-    struct SceneInputPosition position;
+    struct ContactPosition position;
     s32 kind, value, label;
     switch (panel->valueMode) {
         case 4:

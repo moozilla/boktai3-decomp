@@ -2449,3 +2449,15 @@ src/ui/modifier_menu/ModifierMenu_InitializePreview.c	ModifierMenu_InitializePre
 src/ui/hud/level_advance/LevelAdvanceDisplay_UpdateManager.c	LevelAdvanceDisplay_UpdateManager	minor	-	1	pass2: assignment moved out of the condition
 src/ui/hud/stage_icon/StageIconDisplay_TickShake.c	StageIconDisplay_TickShake	minor	-	1	pass2: bare block removed
 src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_RenderDigits	minor	-	2	pass2: guarded do-while became a loop
+src/ui/modifier_menu/ModifierMenu_UpdateTask.c	ModifierMenu_UpdateTask	minor	-	1	pass2: the ROM tests the redraw flag twice
+src/ui/modifier_menu/ModifierMenu_InitializeGraphics.c	ModifierMenu_InitializeGraphics	minor	-	1	pass2: direct array stores change addressing throughout
+src/ui/modifier_menu/ModifierMenu_DrawPendingChoice.c	ModifierMenu_DrawPendingChoice	minor	-	1	pass2: direct array stores change addressing throughout
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawBackground	minor	-	1	pass2: per-case hidden assignments are separate in the ROM
+src/ui/modifier_menu/ModifierMenu_DestroyTextWindows.c	ModifierMenu_DestroyTextWindows	minor	-	1	pass2: window array field changes the address computation order
+src/ui/hud/countdown_controller.c	Countdown_Tick	minor	-	1	pass2: direct countdown field accesses reload the game state pointer unlike the ROM
+src/ui/hud/stage_icon/StageIconDisplay_SelectUpdate.c	StageIconDisplay_SelectUpdate	minor	-	1	pass2: compiler merges the reveal arms differently from the ROM
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawSecondSourceStats	minor	-	1	pass2: identical page branches are in the ROM
+src/ui/modifier_menu/ModifierMenu_LoadSavedSelection.c	ModifierMenu_LoadSavedSelection	minor	-	1	pass2: same s16 cast of the saved ids as the other modifier rows; the array field does not match
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_SetGroup	minor	-	1	pass2: glyph base values have no known meaning to name
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Show	minor	-	1	pass2: the source address is packed into the key; the s32 return is the shared prototype
+src/ui/widgets/input_grid/SceneInput_BeginPairTransition.c	SceneInput_BeginPairTransition	minor	-	1	pass2: duplicate position struct removed; cast removed (the unused parameter is passed by callers)

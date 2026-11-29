@@ -2,11 +2,11 @@
 #include "ui/widgets/scene_input_grid.h"
 #include "ui/town/storage_screen.h"
 s32 Inventory_GetEquipmentId(u32);
-void Storage_GetSlotPosition(struct SceneInputPosition *, u32);
+void Storage_GetSlotPosition(struct ContactPosition *, u32);
 void Storage_BeginEquipmentSpecialMove(struct StorageScreen *screen)
 {
-    struct SceneInputPosition starts[2];
-    struct SceneInputPosition targets[2];
+    struct ContactPosition starts[2];
+    struct ContactPosition targets[2];
     u32 enabled[2];
     u32 frames[2];
     u32 attributes[2];

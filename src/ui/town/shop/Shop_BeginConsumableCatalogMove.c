@@ -2,7 +2,7 @@
 #include "system/game_state/game_state.h"
 void Shop_BeginConsumableCatalogMove(struct ShopActionView *panel)
 {
-    struct SceneInputPosition starts[2], targets[2];
+    struct ContactPosition starts[2], targets[2];
     u32 enabled[2], frames[2], attributes[2];
     enabled[0] = 1;
     frames[0] = panel->catalog[panel->savedSelection - 16 + panel->page * 8] + 0x121;

@@ -40,7 +40,7 @@ void Storage_RefreshCategoryWidgets(struct StorageScreen *p)
     }
     {
         u32 categoryKind = p->categoryKinds[p->category];
-        struct SceneInputPosition *position = &p->controls[3].position;
+        struct ContactPosition *position = &p->controls[3].position;
         position->x = (categoryKind << 3) + 16;
         position->y = 0;
         position->z = 0;
