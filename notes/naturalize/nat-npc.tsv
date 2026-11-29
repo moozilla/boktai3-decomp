@@ -1457,3 +1457,4 @@ src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_TurnTowardTarge
 src/bosses/vanargand/ScreenLayers_ShowPair.c	ScreenLayers_ShowPair	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/ScreenLayers_HidePair.c	ScreenLayers_HidePair	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/ActorMotion_AdvanceTowardScreenTarget.c	ActorMotion_AdvanceTowardScreenTarget	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp) did not come out singly, no hand rewrite yet
+src/bosses/vanargand/SceneMover_ApproachScreenX.c	SceneMover_ApproachScreenX	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,decl-order) did not come out singly, no hand rewrite yet
