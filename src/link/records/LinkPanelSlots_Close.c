@@ -1,7 +1,7 @@
 #include "global.h"
 #include "engine/ram.h"
 
-void LinkPanelSlots_HideAnimations(void *);
+void LinkPanelSlots_HideAnimations(struct LinkPanel *);
 void ScrollingDialogue_ClearScript(void);
 void ScrollingDialogue_HideImmediately(void);
 void Bg_ClearTilemap(s32);

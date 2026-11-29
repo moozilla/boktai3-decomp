@@ -5,6 +5,7 @@
 
 typedef void (*SerialIntrFunc)(void);
 
+struct LinkPanel;
 struct RecordMenu;
 struct SceneCameraController;
 struct ContactColliderManager;
@@ -100,7 +101,7 @@ extern struct SmallCallbackPool *gCompactParticlePool;
 /* 0x02000240 */
 extern void *gMotionEntryManager;
 /* 0x020001C4 */
-extern u32 gLinkPanel;
+extern struct LinkPanel *gLinkPanel;
 /* 0x03005274 */
 extern u16 gSceneSelectionDisplaySlots[];
 /* 0x02000184 */
