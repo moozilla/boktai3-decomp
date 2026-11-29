@@ -2479,3 +2479,4 @@ src/ui/town/shop/SceneInputPanel_RequestAction.c	SceneInputPanel_RequestAction	m
 src/ui/town/shop/Shop_BeginBrowse.c	Shop_BeginBrowse	minor	-	1	pass2: flags named; cast removed with the callback type
 src/ui/town/shop/Shop_BeginMoveSelection.c	Shop_BeginMoveSelection	minor	-	1	pass2: flags named
 src/ui/town/shop/Shop_BeginItemSelection.c	Shop_BeginItemSelection	minor	-	1	pass2: flags named
+src/ui/town/shop/Shop_BeginConsumableSelection.c	Shop_BeginConsumableSelection	minor	-	1	pass2: flags named
