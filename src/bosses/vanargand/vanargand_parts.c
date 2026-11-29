@@ -95,7 +95,7 @@ void Vanargand_UpdatePartPairedStrike(struct VanargandAttackPair *boss, struct P
         case 1:
             if (Vanargand_ReadEntryFlag(&p->actionEntered, &enter)) {
                 u32 zero = 0;
-                *enter = zero;
+                *enter = 0;
                 MotionTrack_Initialize(&p->motion, &p->offset, &p->targetPosition, 0, 1);
                 p->shake = zero;
             }
@@ -127,10 +127,7 @@ void Vanargand_UpdatePartPairedStrike(struct VanargandAttackPair *boss, struct P
                     p->finished = 1;
                 } else {
                     Sound_PlaySong(0x3d9);
-                    {
-                        ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4,
-                                              4);
-                    }
+                    ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
                     PairedSceneHalf_BeginActionPhase(p, 6);
                     p->finished = 1;
                 }
