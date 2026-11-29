@@ -491,18 +491,14 @@ void SceneActorControl_ResetRotation(struct ChaseActor *actor)
     }
     angle = NormalizeAngle(drawable->angle);
     if (angle > 0) {
-        s32 step;
         timer = &axe->unknownEAF;
-        step = Div(angle, *timer);
-        drawable->angle -= step;
+        drawable->angle -= Div(angle, *timer);
     } else {
         s32 magnitude = angle;
-        s32 step;
         if (magnitude < 0)
             magnitude = -magnitude;
         timer = &axe->unknownEAF;
-        step = Div(magnitude, *timer);
-        drawable->angle += step;
+        drawable->angle += Div(magnitude, *timer);
     }
     --*timer;
     if (axe->unknownEAF == 0) {
