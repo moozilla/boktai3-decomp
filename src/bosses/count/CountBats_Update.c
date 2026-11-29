@@ -20,9 +20,7 @@ u32 CountBats_Update(struct ContactSwarm *pool)
                     pool->fadeReverse = 1;
                 }
             } else {
-                u32 value = (u8)pool->fadeLevel - 1;
-                pool->fadeLevel = value;
-                if ((s8)value <= 0) {
+                if (--pool->fadeLevel <= 0) {
                     pool->fadeLevel = 0;
                     pool->fadeReverse = 0;
                     pool->fadeActive = 0;

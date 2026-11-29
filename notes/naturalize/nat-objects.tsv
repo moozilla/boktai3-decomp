@@ -2860,3 +2860,24 @@ src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationThreeState	minor	-	1	pass
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateFastAnimationThreeState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDeathState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
 src/bosses/sabata/position_search.c	ActorVariation_SelectRandomPair	minor	-	2	pass2: integer casts removed
+src/bosses/sabata/position_target.c	ActorMovement_CanReachTarget	minor	-	1	pass2: scope mismatches the direct forms (alias/accessor/temporaries shape register allocation)
+src/bosses/sabata/position_target.c	SabataPosition_SaveSelectedPoint	minor	-	1	pass2: scope mismatches the direct forms (alias/accessor/temporaries shape register allocation)
+src/bosses/sabata/position_effects.c	SceneActors_UpdateConvergingParticles	minor	-	1	pass2: scope mismatches the direct forms (alias/accessor/temporaries shape register allocation)
+src/bosses/sabata/position_effects.c	SceneActors_SpawnConvergingParticle	minor	-	1	pass2: scope mismatches the direct forms (alias/accessor/temporaries shape register allocation)
+src/bosses/sabata/impact.c	CollisionReaction_RecordImpact	minor	-	1	pass2: scope mismatches the direct forms (alias/accessor/temporaries shape register allocation)
+src/bosses/sabata/position_effects.c	SceneActors_EmitRandomBursts	minor	-	1	pass2: scope mismatches the direct forms (alias/accessor/temporaries shape register allocation)
+src/bosses/sabata/impact.c	ActorExtension_ResetState	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/nidhoggr/NidhoggrEffect_InitPool.c	NidhoggrEffect_InitPool	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackTrail.c	Nidhoggr_CreateFallingAttackTrail	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackGroundBurst.c	Nidhoggr_CreateFallingAttackGroundBurst	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/ContactActor_UpdateAwaitHide.c	ContactActor_UpdateAwaitHide	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/ContactActor_UpdateInactive.c	ContactActor_UpdateInactive	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/CountBats_HideSlot.c	CountBats_HideSlot	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/contact_actor_display.c	ContactActor_HideSlot	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/sabata/impact.c	ActorResource_IsBelowSelectedLimit	minor	-	1	pass2: the two branches index the limit with a constant; merging them changes the code
+src/bosses/sabata/impact.c	ActorResource_ClampDecrease	minor	-	1	pass2: the two branches index the limit with a constant; merging them changes the code
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_SetFlags	minor	-	1	pass2: SetFlags/ClearFlags/GetFlags are real ROM functions called with bl from the pool code
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_ClearFlags	minor	-	1	pass2: SetFlags/ClearFlags/GetFlags are real ROM functions called with bl from the pool code
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_GetFlags	minor	-	1	pass2: SetFlags/ClearFlags/GetFlags are real ROM functions called with bl from the pool code
+src/bosses/nidhoggr/Nidhoggr_CreateThreePointBurst.c	Nidhoggr_CreateThreePointBurst	minor	-	1	pass2: scope mismatches without the local struct alias
+src/bosses/count/CountBats_Update.c	CountBats_Update	minor	-	1	pass2: casts removed
