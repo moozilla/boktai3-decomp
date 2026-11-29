@@ -60,7 +60,7 @@ static inline void Select(struct RoomActor *actor, u32 selection, u32 variant, u
 }
 
 s32 Mod(s32, s32);
-void CentipedeBody_GetDirectionFrame(u8, u32 *, u32 *);
+void CentipedeBody_GetDirectionFrame(u16, u32 *, u32 *);
 void CentipedeBody_ResetDirectionalAnimations(void *, s32);
 void CentipedeBody_UpdateSegmentMotion(void *, s32);
 void ActorTrail_RemoveAllSegments(void *);
