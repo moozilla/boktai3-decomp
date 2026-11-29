@@ -3452,3 +3452,4 @@ src/link/wireless/result_panel/WirelessResultPanel_UpdateOutcomeReveal.c	Wireles
 src/system/save/SaveData_RequestSave.c	SaveData_RequestSave	contrived	-	1	gSessionState typed struct SessionSave *: casts and local session views replaced by fields
 src/system/save/Settings_LoadOrInitializeDefaults.c	Settings_LoadOrInitializeDefaults	contrived	-	1	gSessionState typed struct SessionSave *: casts and local session views replaced by fields
 src/scene/lifecycle/SceneLifecycle_UpdateTask.c	SceneLifecycle_UpdateTask	contrived	-	1	gSessionState typed struct SessionSave *: casts and local session views replaced by fields
+src/link/handshake/sub_08108C94.c	sub_08108C94	minor	-	1	HANDSHAKE_* constants for the command words and masks; function name left (no renames)

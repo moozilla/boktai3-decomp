@@ -18,7 +18,7 @@ void SlotMonitor_PollResult(struct SlotMonitor *obj)
         }
     } else {
         obj->callback = sub_08108C94;
-        obj->flags = 0x1BC0 | obj->config;
+        obj->flags = HANDSHAKE_SEARCH | obj->config;
         obj->errorFrames = 0;
         obj->readyFrames = 0;
         obj->roleRetryTimer = 0;
