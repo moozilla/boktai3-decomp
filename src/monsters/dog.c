@@ -1519,20 +1519,33 @@ void Dog_UpdateContactRecovery(struct ChaseActor *actor)
     actor->base.body.motion.z += dz;
     *x += dx;
     *z += dz;
-    if (!Dog_DisplacementStopped(dx, dz))
-        goto moving;
-    if (!actor->base.restart)
-        goto moving;
-    group = &actor->group;
-    actor->base.stepDone = 1;
-    SceneActorChase_ClearMotionFlagComponent(actor, 0x20);
-    if (actor->base.hitReactionFlags & 0x80000) {
-        SceneActorChase_SetReactionFlags(actor, 2);
-        return;
-    }
-    if (SceneActorChase_QueryMotionFlagComponent(actor, 0x80)) {
-        SceneActorChase_SetActorFlags(actor, 0x80);
+    if (Dog_DisplacementStopped(dx, dz) && actor->base.restart) {
+        group = &actor->group;
+        actor->base.stepDone = 1;
+        SceneActorChase_ClearMotionFlagComponent(actor, 0x20);
+        if (actor->base.hitReactionFlags & 0x80000) {
+            SceneActorChase_SetReactionFlags(actor, 2);
+            return;
+        }
+        if (SceneActorChase_QueryMotionFlagComponent(actor, 0x80)) {
+            SceneActorChase_SetActorFlags(actor, 0x80);
+            SceneActorChase_TrackPlayer(actor);
+            if (!Dog_Arrive(actor)) {
+                if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
+                                              &actor->base.tracking.target->position)) {
+                    Callback_InvokeActor(actor, group->fallback);
+                    return;
+                }
+            }
+            SceneActorChase_SetFlagComponent(
+                (struct SceneActorChaseFlags16 *)&group->common.gate.flags, 4);
+            SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
+            SceneActorChase_SetBehavior(actor, 12);
+            return;
+        }
         SceneActorChase_TrackPlayer(actor);
+        SceneActorChase_SetActorFlags(actor, 0x10);
+        group->destination->pad = 0;
         if (!Dog_Arrive(actor)) {
             if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                           &actor->base.tracking.target->position)) {
@@ -1540,27 +1553,11 @@ void Dog_UpdateContactRecovery(struct ChaseActor *actor)
                 return;
             }
         }
-        SceneActorChase_SetFlagComponent((struct SceneActorChaseFlags16 *)&group->common.gate.flags,
-                                         4);
-        SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
-        SceneActorChase_SetBehavior(actor, 12);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
+        SceneActorChase_SetBehavior(actor, 7);
+        actor->base.field2C2 = 16;
         return;
     }
-    SceneActorChase_TrackPlayer(actor);
-    SceneActorChase_SetActorFlags(actor, 0x10);
-    group->destination->pad = 0;
-    if (!Dog_Arrive(actor)) {
-        if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
-                                      &actor->base.tracking.target->position)) {
-            Callback_InvokeActor(actor, group->fallback);
-            return;
-        }
-    }
-    SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-    SceneActorChase_SetBehavior(actor, 7);
-    actor->base.field2C2 = 16;
-    return;
-moving:
     SceneActorChase_SetActorFlags(actor, 0x2000);
 }
 
