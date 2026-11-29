@@ -224,8 +224,7 @@ void SceneActorRoute_SelectRandomNextPoint(struct SceneActorRandomRoute *route)
     route->previousIndex = previous;
     route->cursor.pointIndex = next;
     route->cursor.unknown3 = 0;
-    route->cursor.point =
-        (void *)(Path_GetPointData(route->cursor.definition) + route->cursor.pointIndex * 8);
+    route->cursor.point = Path_GetPointData(route->cursor.definition) + route->cursor.pointIndex;
 }
 
 static inline struct SceneCell *CellProperties(s32 cell)

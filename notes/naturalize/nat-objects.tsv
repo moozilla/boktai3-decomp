@@ -4206,3 +4206,4 @@ src/scene/actor/actor_ability.c	ActorAbility_SpawnAlternateProjectile	minor	-	1	
 src/scene/actor/actor_ability.c	ActorAction_TrySpawn	minor	-	1	pass2: skipped: same never-read args stores; retyping request alone would leave them
 src/scene/actor/actor_ability.c	ActorAction_TickRecovery	minor	-	1	pass2: skipped: &= ~1, &= 0xfe and both explicit forms load the field before the mask (shape 4), helper kept
 src/scene/actor/actor_utilities.c	ActorParticles_SpawnDirectionalBurst	minor	-	1	pass2: velocity, spread and position are ContactPosition as the spawner declares; casts removed in the three bursts
+src/scene/actor/actor_utilities.c	SceneActorRoute_SelectRandomNextPoint	minor	-	1	pass2: typed route point indexing; pointer arithmetic and cast removed
