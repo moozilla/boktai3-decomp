@@ -2791,4 +2791,3 @@ src/ui/books/forging_book/ForgingBook_InitSprites.c	ForgingBook_InitSprites	mino
 src/ui/books/forging_book/Lookup_FindValueIndex.c	Lookup_FindValueIndex	minor	-	1	pass2: ROM has the range guard; the unused first parameter fixes the argument register
 src/ui/books/forging_book/CollectionBook_RefreshCompletionDigits.c	CollectionBook_RefreshCompletionDigits	minor	-	1	pass2: ROM calls Div and Mod on the constants
 src/ui/pause/menu_sequences/StatGauge_Draw.c	StatGauge_Draw	minor	-	1	pass2: ROM compares before storing
-src/ui/pause/status/sub_0816A0D0.c	sub_0816A0D0	minor	-	2	pass2: one array spelling
