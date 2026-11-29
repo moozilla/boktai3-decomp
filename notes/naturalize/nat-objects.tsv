@@ -1270,3 +1270,4 @@ src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	contrived	-	1	goto maze
 src/scene/collision/collision_manager.c	GameState_SetResultIndex	contrived	-	10	cast chain replaced by a field address accessor. Stays: the accessor (a plain field access forwards the stored value; the ROM reloads it)
 src/scene/collision/collision_manager.c	GameState_SetResultTimer	contrived	-	10	cast chain replaced by a field address accessor. Stays: the accessor (a plain field access forwards the stored value; the ROM reloads it)
 src/scene/collision/collision_manager.c	GameState_SetPickupRewardCount	contrived	-	10	cast chain replaced by a field address accessor. Stays: the accessor (a plain field access forwards the stored value; the ROM reloads it)
+src/scene/collision/collision_manager.c	GameState_SetBikeRecoveryCount	contrived	-	10	cast chain replaced by a field address accessor. Stays: the accessor (a plain field access forwards the stored value; the ROM reloads it)

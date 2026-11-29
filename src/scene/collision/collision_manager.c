@@ -264,6 +264,11 @@ static inline s16 *GameState_PickupRewardCountSlot(void)
     return &gGameState->unk892;
 }
 
+static inline s16 *GameState_BikeRecoveryCountSlot(void)
+{
+    return &gGameState->unk894;
+}
+
 void GameState_SetResultIndex(s32 value)
 {
     s32 clamped;
@@ -303,13 +308,13 @@ void GameState_SetPickupRewardCount(s32 value)
 void GameState_SetBikeRecoveryCount(s32 value)
 {
     s32 clamped;
-    (*(s16 *)(u32)&gGameState->unk894) = value;
-    clamped = (*(s16 *)(u32)&gGameState->unk894);
-    if (clamped > 0x3E7)
-        clamped = 0x3E7;
+    *GameState_BikeRecoveryCountSlot() = value;
+    clamped = *GameState_BikeRecoveryCountSlot();
+    if (clamped > 999)
+        clamped = 999;
     else if (clamped < 0)
         clamped = 0;
-    (*(s16 *)(u32)&gGameState->unk894) = clamped;
+    *GameState_BikeRecoveryCountSlot() = clamped;
 }
 
 s16 GameState_GetResultIndex(void)
