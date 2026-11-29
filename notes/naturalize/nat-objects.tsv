@@ -1083,3 +1083,4 @@ src/objects/warp_circle/WarpCircle_Appear.c	WarpCircle_Appear	contrived	-	20	fra
 src/objects/warp_circle/WarpCircle_Disappear.c	WarpCircle_Disappear	contrived	-	10	frame counter used directly, chained scale store, pointer and block gone
 src/objects/warp_circle/WarpCircle_TickIdle.c	WarpCircle_TickIdle	contrived	-	30	mask locals replaced by shared word flag tests, nearby local and proximity pointer gone; zeros written as 0
 src/objects/warp_circle/WarpCircle_BeginPlayerInteraction.c	WarpCircle_BeginPlayerInteraction	contrived	-	5	lift and tetherAccepted used directly, typed player tetherMode; stays: u8 pointer cast for the cue
+src/objects/warp_circle/WarpCircle_UpdateSegments.c	WarpCircle_UpdateSegments	contrived	-	90	worldY pointer dropped in the last three branches; stays: height pointer, first-branch worldY and the frame blocks (the ROM loads baseFrame before computing the sprite address; only a setter helper reproduces it)
