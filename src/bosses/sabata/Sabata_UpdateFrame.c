@@ -112,17 +112,15 @@ void Sabata_UpdateFrame(struct SabataTick *p)
         p->b4E5 = 1;
     }
     SceneActors_UpdateTargetMetrics(owner);
-    i = 0;
-    if (i < p->targetCount) {
+    for (i = 0; i < p->targetCount; i++) {
         struct Sprite *base = &owner->sprite;
-        do {
-            if (owner->targets[i]) {
-                s32 x = owner->targets[i]->x - base->position.x;
-                s32 z = owner->targets[i]->z - base->position.z;
-                owner->bearings[i] = Math_Atan2(x, z);
-                owner->distances[i] = x * x + z * z;
-            }
-            i++;
-        } while (i < p->targetCount);
+
+        if (owner->targets[i]) {
+            s32 x = owner->targets[i]->x - base->position.x;
+            s32 z = owner->targets[i]->z - base->position.z;
+
+            owner->bearings[i] = Math_Atan2(x, z);
+            owner->distances[i] = x * x + z * z;
+        }
     }
 }
