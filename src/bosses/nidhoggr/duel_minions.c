@@ -55,7 +55,6 @@ void NidhoggrDuelMinion_ApplyHealthContact(struct ContactCollider *source,
 {
     struct ContactPackedVector size;
     struct ContactSequenceActor *saved;
-    struct ContactPosition *position;
     saved = actor;
     Collision_CalculateDamageResponse(source, other);
     if (actor->cooldown == 0) {
@@ -67,12 +66,11 @@ void NidhoggrDuelMinion_ApplyHealthContact(struct ContactCollider *source,
             actor->health = 0;
             NidhoggrDuelMinion_SetState(actor, 3);
         }
-        position = &saved->position;
-        ImpactParticleGroup_SpawnRadial(2, 14, position, 64, 256, 12, 8, 8, 8, 30, 30);
+        ImpactParticleGroup_SpawnRadial(2, 14, &saved->position, 64, 256, 12, 8, 8, 8, 30, 30);
         size.x = 16;
         size.y = 0;
         size.z = 16;
-        DamageNumberDisplay_Show(other, other->cost, 0, position, &size, 1);
+        DamageNumberDisplay_Show(other, other->cost, 0, &saved->position, &size, 1);
         Sound_PlaySongChecked(0x3B9);
     }
 }
