@@ -1093,29 +1093,29 @@ void SceneActorReaction_AwaitTargetControl(struct ChaseActor *actor)
 
 s32 Math_Atan2(s32, s32);
 
-void SceneActorReaction_WaitForAdjacentTarget(struct ChaseActor *a)
+void SceneActorReaction_WaitForAdjacentTarget(struct ChaseActor *actor)
 {
-    struct Octopus *ctx = a->base.context;
-    struct SceneActorBody *target = (void *)a->base.tracking.target;
+    struct Octopus *context = actor->base.context;
+    struct SceneActorBody *target = (void *)actor->base.tracking.target;
     s32 found;
-    if (SceneActorControl_TakeFlag(&a->base.field2B1))
-        ctx->targetMissFrames = 0;
-    found = SceneActorReaction_FindAdjacentTarget(a, 1);
+    if (SceneActorControl_TakeFlag(&actor->base.field2B1))
+        context->targetMissFrames = 0;
+    found = SceneActorReaction_FindAdjacentTarget(actor, 1);
     if (!found) {
-        if (ctx->targetMissFrames > ctx->targetMissLimit)
-            ResetState(a, 0);
+        if (context->targetMissFrames > context->targetMissLimit)
+            ResetState(actor, 0);
         else
-            ctx->targetMissFrames++;
+            context->targetMissFrames++;
     } else
-        ctx->targetMissFrames = 0;
-    if ((s32)a->base.counter2AC > 30 && ctx->targetMissFrames == 0) {
-        struct ContactPosition *position = &a->base.body.position;
-        a->base.body.direction =
+        context->targetMissFrames = 0;
+    if ((s32)actor->base.counter2AC > 30 && context->targetMissFrames == 0) {
+        struct ContactPosition *position = &actor->base.body.position;
+        actor->base.body.direction =
             Math_Atan2(target->position.x - position->x, target->position.z - position->z);
-        SceneActorChase_SetState(a, 3, 0, 0);
-        SceneActorChase_SetControl(a, Octopus_UpdateCaptureAttack, 3);
+        SceneActorChase_SetState(actor, 3, 0, 0);
+        SceneActorChase_SetControl(actor, Octopus_UpdateCaptureAttack, 3);
     }
-    a->base.counter2AC++;
+    actor->base.counter2AC++;
 }
 
 void SceneActorReaction_RestoreAfterControl(struct ChaseActor *actor)
