@@ -652,38 +652,37 @@ void Ghost_FollowRoute(struct ChaseActor *actor)
     if (Ghost_ApproachCurvePosition(actor, &body->curveSubject, speed) &&
         Ghost_AdvanceMovementCurve(actor)) {
         struct SceneActorRouteCursor *route;
-        struct ContactPosition *p;
-        struct ContactPosition *saved;
-        s32 cell, height;
-        u32 kind;
-        u16 attr;
         Ghost_MakeRouteMotion((void *)(&body->motion), actor->base.body.direction, speed);
         route = &body->route.cursor;
-        if (!Ghost_SelectRandomRouteEntry(route))
-            goto done;
-        p = &target;
-        p->x = route->point->x;
-        p->z = route->point->z;
-        cell = Ghost_GetCellAndPosition(p, &saved);
-        attr = *SceneActorTerrain_GetCell(cell);
-        kind = attr >> 4;
-        {
-            u32 mask = 15;
-            mask &= attr;
-            height = mask << 8;
+        if (Ghost_SelectRandomRouteEntry(route)) {
+            struct ContactPosition *p;
+            struct ContactPosition *saved;
+            s32 cell, height;
+            u32 kind;
+            u16 attr;
+            p = &target;
+            p->x = route->point->x;
+            p->z = route->point->z;
+            cell = Ghost_GetCellAndPosition(p, &saved);
+            attr = *SceneActorTerrain_GetCell(cell);
+            kind = attr >> 4;
+            {
+                u32 mask = 15;
+                mask &= attr;
+                height = mask << 8;
+            }
+            switch (kind) {
+                case 1:
+                    height -= ((u8 *)p)[4];
+                    break;
+                case 2:
+                    height -= ((u8 *)p)[0];
+                    break;
+            }
+            p->y = height;
+            Ghost_StartMovementToPosition(actor, saved);
         }
-        switch (kind) {
-            case 1:
-                height -= ((u8 *)p)[4];
-                break;
-            case 2:
-                height -= ((u8 *)p)[0];
-                break;
-        }
-        p->y = height;
-        Ghost_StartMovementToPosition(actor, saved);
     }
-done:
     actor->base.counter2AC++;
 }
 
