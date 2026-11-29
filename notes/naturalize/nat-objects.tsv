@@ -4009,3 +4009,36 @@ src/player/attack/Player_UpdateStatThreshold.c	Player_UpdateStatThreshold	minor	
 src/player/attack/Player_UpdateWeaponCueCombo.c	Player_UpdateWeaponCueCombo	minor	-	1	pass2: skipped: assigning -1 directly changes the code; the helper stays
 src/player/movement/Player_PlayPositionEffect.c	Player_PlayPositionEffect	minor	-	1	pass2: opaque struct casts removed
 src/player/attack/Player_UpdateSelectedSpinAttack.c	Player_UpdateSelectedSpinAttack	minor	-	1	pass2: phases, animations, sounds, palette and button named
+src/player/appearance/character_model.c	ActorResource_SelectElementResource	minor	-	1	pass2: skipped: dropping the unreachable slot check removes the ROM's cmp/beq; the cast stays
+src/player/appearance/character_model.c	CharacterPreview_InitializePalette	minor	-	1	pass2: skipped: merging the clamp into one range test mismatches
+src/player/appearance/character_model.c	ActorSprite_InitPartDrawings	minor	-	1	pass2: skipped: writing the local screen position directly mismatches (pointer local is load-bearing)
+src/player/appearance/character_model.c	GameState_ClearSlots7A8FromScript	minor	-	1	pass2: skipped: retyping modifierIds as s16[4] at all users mismatches this clear loop (three loop forms tried)
+src/player/core/player_core.c	Player_ApplyContactResponse	minor	-	1	pass2: skipped: testing the flags with plain & mismatches; removing the first store mismatches
+src/player/core/player_core.c	ActorFlags_SelectResponse	minor	-	1	pass2: skipped: merging the identical branches (both spellings) mismatches
+src/player/core/player_core.c	Player_UpdateDirectionalEffectPair	minor	-	1	pass2: skipped: not attempted: the s16 reads and offset helper repeat in every switch arm
+src/player/core/player_core.c	Player_InitDirectionalEffectPair	minor	-	1	pass2: skipped: counting upward with an index mismatches
+src/player/core/player_core.c	Player_UpdateOrbitingEffect	minor	-	1	pass2: skipped: both signed-field spellings mismatch (shape 4)
+src/player/core/player_core.c	DirectionalEffect_GetAnimationParams	minor	-	1	pass2: skipped: plain range test and merged duplicate case mismatch
+src/player/appearance/PaletteFade_ApplyBrightenedPalette.c	PaletteFade_ApplyBrightenedPalette	minor	-	1	pass2: skipped: merging the plain copy loops mismatches; the brighten block needs a new helper
+src/player/appearance/player_visuals.c	Player_UpdateVisualPalette	minor	-	1	pass2: skipped: removing the shadowing local mismatches
+src/player/appearance/player_visuals.c	Player_QueueStatusEffect	minor	-	1	pass2: skipped: both single-declaration spellings of the table pointer mismatch
+src/player/appearance/player_visuals.c	Player_ConsumeActionCharge	minor	-	1	pass2: skipped: clearing through the existing pointer or the full path mismatches
+src/player/appearance/player_visuals.c	Player_GetEnchantmentEnergyCost	minor	-	1	pass2: skipped: testing the flag where the cost is divided mismatches
+src/player/movement/Player_ClampPositionToStoredTerrainCell.c	Player_ClampPositionToStoredTerrainCell	minor	-	1	pass2: skipped: not attempted: removing the casts means retyping EngineMap.cells and TerrainModifiers_FindCellOverride across many areas
+src/player/movement/Player_ClampAlternateTerrainPosition.c	Player_ClampAlternateTerrainPosition	minor	-	1	pass2: skipped: not attempted: removing the casts means retyping EngineMap.cells and TerrainModifiers_FindCellOverride across many areas
+src/player/movement/Player_RequestNearbyEffectTarget.c	Player_RequestNearbyEffectTarget	minor	-	1	pass2: skipped: not attempted: removing the casts means retyping EngineMap.cells across many areas
+src/player/movement/Player_IsTurnTerrainBlocked.c	Player_IsTurnTerrainBlocked	minor	-	1	pass2: skipped: dropping the repeated cell lookup mismatches
+src/player/movement/Player_SelectLockedTurnDirection.c	Player_SelectLockedTurnDirection	minor	-	1	pass2: skipped: not attempted: the union passes one vector as two types; fixing it means retyping the position structs
+src/player/movement/Player_SelectHistoryDirection.c	Player_SelectHistoryDirection	minor	-	1	pass2: skipped: not attempted: the forwarding function is a real ROM function
+src/player/movement/Player_UpdateResourceDash.c	Player_UpdateResourceDash	minor	-	1	pass2: skipped: inline flag test matched but added a literal-param lint warning
+src/player/interaction/Player_TestTetherTarget.c	Player_TestTetherTarget	minor	-	1	pass2: skipped: not attempted: typed terrain cells need a new override cast or a cross-area retype
+src/player/motions/Player_UpdateChargedBurst.c	Player_UpdateChargedBurst	minor	-	1	pass2: skipped: not attempted: the bitfield copy depends on the BurstPosition parameter type
+src/player/motions/Player_UpdateSpiralBurst.c	Player_UpdateSpiralBurst	minor	-	1	pass2: skipped: not attempted: the bitfield copy depends on the BurstPosition parameter type
+src/player/attack/Player_CalculateActionStat.c	Player_CalculateActionStat	minor	-	1	pass2: skipped: switching on count without the bias mismatches
+src/player/attack/Player_CalculateTotalAttackPower.c	Player_CalculateTotalAttackPower	minor	-	1	pass2: skipped: testing the bonus flag with plain & mismatches (shape 2)
+src/player/attack/Player_SelectNearestMotionTarget.c	Player_SelectNearestMotionTarget	minor	-	1	pass2: skipped: not attempted: the s16 view casts depend on the shared projection helper's type
+src/player/attack/Player_FindNearestVisibleTarget.c	Player_FindNearestVisibleTarget	minor	-	1	pass2: skipped: not attempted: the s16 view casts depend on the shared projection helper's type
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateTurningPalette	minor	-	1	pass2: skipped: RGB-style and shift spellings of the packing helper mismatch
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSpiralRecovery	minor	-	1	pass2: skipped: not attempted: casts depend on the Player sprite block overlay and position type
+src/player/cutscene/player_cue_dispatch.c	PlayerCue_InitAttackCollider	minor	-	1	pass2: skipped: removing the reused sum local is allocation-only (shape 0) mismatch
+src/player/core/PlayerContact_ComputeCost.c	PlayerContact_ComputeCost	minor	-	1	pass2: skipped: merging the response tails and the plain flag test mismatch
