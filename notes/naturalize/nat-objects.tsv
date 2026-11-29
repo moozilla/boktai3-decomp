@@ -2642,3 +2642,4 @@ src/ui/hud/display/Hud_InitAlternateLayout.c	Hud_InitAlternateLayout	minor	-	1	p
 src/ui/hud/field_hud.c	NumericDisplay_InitializeWidgets	minor	-	1	pass2: ROM has a six-way jump table for the digit x positions; a table lookup cannot match
 src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	-	2	pass2: offsets in palette banks; named bank symbol and CpuCopy32
 src/ui/world_map.c	WorldMap_InitializeFromScript	minor	-	1	pass2: keywords as characters
+src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	-	1	pass2: copy sizes and destination in palette banks

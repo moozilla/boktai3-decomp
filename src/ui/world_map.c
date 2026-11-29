@@ -184,18 +184,18 @@ void WorldMap_ApplyPalettePhase(struct WorldMapMenu *menu, u32 phase)
             WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base, base + 6 * PALETTE_BANK_SIZE,
                                        0x30, 6, 3);
             if (extra)
-                WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 0x40,
+                WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 2 * PALETTE_BANK_SIZE,
                                            base + 2 * PALETTE_BANK_SIZE, extra, 0x30, 6, 1);
             break;
         case 1:
             WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base, base + 6 * PALETTE_BANK_SIZE,
                                        0x10, 6, 3);
             if (extra)
-                WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 0x40,
+                WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 2 * PALETTE_BANK_SIZE,
                                            base + 2 * PALETTE_BANK_SIZE, extra, 0x10, 6, 1);
             break;
         case 2:
-            CpuSet(base, gBgPaletteBuffer, 0x04000018);
+            CpuSet(base, gBgPaletteBuffer, CPU_SET_32BIT | (3 * PALETTE_BANK_SIZE / 4));
             break;
         case 3:
             WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base, base + 3 * PALETTE_BANK_SIZE,
@@ -205,13 +205,15 @@ void WorldMap_ApplyPalettePhase(struct WorldMapMenu *menu, u32 phase)
             WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base + 3 * PALETTE_BANK_SIZE,
                                        base + 6 * PALETTE_BANK_SIZE, 0x30, 6, 3);
             if (extra)
-                WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 0x40,
+                WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 2 * PALETTE_BANK_SIZE,
                                            base + 5 * PALETTE_BANK_SIZE, extra, 0x30, 6, 1);
             break;
         case 5:
-            CpuSet(base + 6 * PALETTE_BANK_SIZE, gBgPaletteBuffer, 0x04000018);
+            CpuSet(base + 6 * PALETTE_BANK_SIZE, gBgPaletteBuffer,
+                   CPU_SET_32BIT | (3 * PALETTE_BANK_SIZE / 4));
             if (extra)
-                CpuSet(base + 9 * PALETTE_BANK_SIZE, (u8 *)gBgPaletteBuffer + 0x40, 0x04000008);
+                CpuSet(base + 9 * PALETTE_BANK_SIZE, (u8 *)gBgPaletteBuffer + 2 * PALETTE_BANK_SIZE,
+                       CPU_SET_32BIT | (PALETTE_BANK_SIZE / 4));
             break;
     }
 }
