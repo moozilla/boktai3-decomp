@@ -177,6 +177,7 @@ void Axe_UpdateReturningTrail(struct ChaseActor *actor, s32 frame)
 
 void SceneActorControl_SettleRotation(struct RoomActor *actor, s32 elapsed)
 {
+    struct RotatingDrawable *drawableView;
     struct Axe *axe = actor->context;
     struct RotatingDrawable *drawable = actor->drawable;
     s32 angle;
@@ -190,7 +191,8 @@ void SceneActorControl_SettleRotation(struct RoomActor *actor, s32 elapsed)
     Axe_EmitMotionTrail(actor);
     previous = drawable->angle;
     drawable->angle = previous - axe->trailSpinRate;
-    if ((s32)previous < ((struct RotatingDrawable *)actor->drawable)->angle)
+    drawableView = actor->drawable;
+    if ((s32)previous < drawableView->angle)
         Sound_PlaySong(0x169);
     if (elapsed > 29) {
         s32 magnitude = angle;
