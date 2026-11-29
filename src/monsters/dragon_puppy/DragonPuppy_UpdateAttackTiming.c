@@ -19,13 +19,11 @@ u32 DragonPuppy_UpdateAttackTiming(struct DragonPuppy *puppy)
                 puppy->attackIndex = 0;
         }
     } else {
-        s32 value = Mod(puppy->ticks, puppy->attackInterval);
-        if (!value) {
+        if (!Mod(puppy->ticks, puppy->attackInterval)) {
             sub_0820B034(puppy);
-            Anim_SetSequence(&puppy->animation, puppy->deathAnimation, 4, puppy->deathVariant,
-                             value);
+            Anim_SetSequence(&puppy->animation, puppy->deathAnimation, 4, puppy->deathVariant, 0);
             puppy->unknown12C = 30;
-            puppy->ticks = value;
+            puppy->ticks = 0;
             puppy->update = DragonPuppy_UpdateAttackRecovery;
         }
     }
