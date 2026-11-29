@@ -211,8 +211,7 @@ void SceneActors_StartUnmirroredAnimation(struct StateActor *actor, struct AnimS
     actor->animationSequence = sequence;
     Anim_SetKeyframes(animation, (void *)resource, actor->animationSequence, (u16)speed,
                       (u16)flags);
-    flags &= 1;
-    if (!flags) {
+    if (!(flags & 1)) {
         actor->animationCompletions = 0;
     }
     if (actor->animationMirrored) {
