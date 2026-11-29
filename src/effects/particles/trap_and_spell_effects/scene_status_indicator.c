@@ -274,7 +274,8 @@ struct BurstSpark {
     struct ContactPosition position;
     u8 pad24[8];
     struct ContactPosition velocity;
-    u8 direction, delay;
+    u8 direction;
+    s8 delay;
     u16 stepInterval, age;
     u8 pad3A[2], state, frameShift, slotIndex, allocated;
 };
@@ -296,10 +297,10 @@ void BouncingParticle_Update(void *unused, void *context)
 {
     struct BurstSpark *particle = context;
     s32 frame;
-    if ((s8)particle->delay > 0) {
+    if (particle->delay > 0) {
         particle->delay--;
     } else {
-        if ((s8)particle->delay == 0)
+        if (particle->delay == 0)
             particle->delay = -1;
         particle->age++;
         frame = particle->age >> particle->frameShift;
