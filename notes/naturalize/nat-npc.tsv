@@ -1492,3 +1492,4 @@ src/npc/story_character/StoryCharacter_UpdateAnimation26State.c	StoryCharacter_U
 src/npc/story_character/StoryCharacter_SpawnRaisedEffect.c	StoryCharacter_SpawnRaisedEffect	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,pointer-temp) did not come out singly, no hand rewrite yet
 src/npc/story_character/sub_081C8FB0.c	sub_081C8FB0	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,naming) did not come out singly, no hand rewrite yet
 src/npc/story_character/StoryCharacter_SimpleStep.c	StoryCharacter_SimpleStep	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor,magic-numbers) did not come out singly, no hand rewrite yet
+src/npc/story_character/SceneCharacter_UpdateSlowingBlink.c	SceneCharacter_UpdateSlowingBlink	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor,magic-numbers) did not come out singly, no hand rewrite yet
