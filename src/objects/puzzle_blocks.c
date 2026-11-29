@@ -65,20 +65,18 @@ u8 PuzzleBlock_CanEnterNeighborCell(struct SceneObject *object, s32 index, s32 d
     }
     neighbor = index + delta;
     cell = (struct SceneCell *)SceneActorTerrain_GetCell(neighbor);
-    if (cell) {
-        if (!(cell->height >> 4)) {
-            if ((u32)(cell->height & 15) < (u32)(*reference & 15))
-                goto fail;
-            if (cell->flags & 8)
-                goto fail;
-            goto success;
-        } else if ((u32)(cell->height & 15) >= (u32)(*reference & 15))
-            goto success;
+    if (!cell)
+        return 0;
+    if (!(cell->height >> 4)) {
+        if ((u32)(cell->height & 15) < (u32)(*reference & 15))
+            return 0;
+        if (cell->flags & 8)
+            return 0;
+        return 1;
     }
-fail:
+    if ((u32)(cell->height & 15) >= (u32)(*reference & 15))
+        return 1;
     return 0;
-success:
-    return 1;
 }
 
 void PuzzleBlock_PlayNeighborStepSound(u32 type)

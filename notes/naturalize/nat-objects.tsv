@@ -1042,3 +1042,4 @@ src/objects/pile_driver/PileDriver_UpdateBackgroundEffect.c	PileDriver_UpdateBac
 src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectStep	contrived	-	14	register keyword and stray bare blocks gone; a callback local stays (plain p->update assignment loads the address late)
 src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectFlash	contrived	-	14	register keyword and stray bare blocks gone; a callback local stays (plain p->update assignment loads the address late)
 src/objects/puzzle_blocks.c	PuzzleBlock_UpdateFallingObject	contrived	-	14	register keyword and stray bare blocks gone; a callback local stays (plain p->update assignment loads the address late)
+src/objects/puzzle_blocks.c	PuzzleBlock_CanEnterNeighborCell	contrived	-	18	fail/success gotos replaced by direct returns; reference pointer stays
