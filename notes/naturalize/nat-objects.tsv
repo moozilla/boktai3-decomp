@@ -1628,3 +1628,4 @@ src/scene/actor/behavior/SceneActorRoute_UpdateTimedPhase.c	SceneActorRoute_Upda
 src/scene/actor/behavior/SceneActorRoute_UpdateTriggeredWaitPhase.c	SceneActorRoute_UpdateTriggeredWaitPhase	minor	-	0	pointer local keeps the load order; placeholder names are out of scope
 src/scene/actor/behavior/SceneActorBehavior_InstallCallbackTables.c	SceneActorBehavior_InstallCallbackTables	minor	-	0	table symbol and field names are shared; out of scope
 src/scene/collision/collider.c	Collider_CalculateFacingSeparation	minor	-	2	stores literal zeros instead of reusing the zero side value
+src/scene/collision/collision_manager.c	Collision_DispatchOverlaps	minor	-	2	stores 1 instead of reusing the overlap result; flag accessor stays

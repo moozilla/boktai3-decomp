@@ -40,7 +40,7 @@ void Collision_DispatchOverlaps(struct SpatialEntry *body, struct SpatialLink *l
             if (!(other->flags & 0x40))
                 body->callback(body->owner, other);
             if (!(body->flags & 0x40)) {
-                other->hit = overlap;
+                other->hit = 1;
                 other->hitTimer = 10;
                 other->callback(other->owner, body);
             }
