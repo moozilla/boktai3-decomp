@@ -30,6 +30,7 @@
 #include "scene/collision/scene_actor_contact_response.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/motion/scene_actor_chase.h"
+#include "engine/math/monster_particle_random.h"
 
 /* Records type-one contacts reported by the Crow attack collider. */
 
@@ -54,7 +55,6 @@ void SceneActorBehavior_ApplyContactReaction(struct SceneActorBehaviorContactVie
 void Crow_OnBodyContact(struct SceneActorBehaviorContactView *source,
                         struct SceneActorBehaviorContactView *destination, struct ChaseActor *actor)
 {
-    u32 index;
     s32 power;
     u32 sample;
     if (SceneActor_ActionsBlocked(actor)) {
@@ -63,10 +63,7 @@ void Crow_OnBodyContact(struct SceneActorBehaviorContactView *source,
     if (SceneActor_MaskedHalfword(0x800, &source->flags))
         return;
     SceneActorBehavior_ApplyContactReaction(source, destination, (void *)actor);
-    index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    index *= 2;
-    sample = *(u16 *)(index + (u32)((const u16 *)0x0203B400));
+    sample = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
     power = destination->power - (sample & 15);
     destination->power = power < 20 ? 20 : power;
 }
