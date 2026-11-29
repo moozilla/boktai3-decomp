@@ -1709,7 +1709,7 @@ void Nidhoggr_SelectRandomPart22Animation(struct Nidhoggr *p)
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
         *c = 0;
-    if (p->bgMode != 0)
+    if (p->bgMode)
         Nidhoggr_ChangeCompletedPartState(p, 0x16, *c + 0x3f);
     else
         Nidhoggr_ChangeCompletedPartState(p, 0x16, *c + 0x16);
