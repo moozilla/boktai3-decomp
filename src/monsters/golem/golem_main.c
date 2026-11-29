@@ -1633,7 +1633,7 @@ void Golem_UpdateReactionRecovery(struct ChaseActor *actor, s32 frame)
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
     struct SceneActorChaseGroup *group = SceneActorChase_GroupOf(actor);
     if (SceneActorReaction_TakePrepared(actor))
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
     SceneActorChase_SetReactionFlags(actor, 0x10);
     if (frame <= 19 && !DisplaySequence_GetIndex(sequence) &&
         sequence->elapsed == (sequence->duration != 0) && sequence->duration != 1)
@@ -1641,7 +1641,7 @@ void Golem_UpdateReactionRecovery(struct ChaseActor *actor, s32 frame)
     if (!actor->base.restart)
         return;
     actor->base.stepDone = 1;
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     SceneActorChase_SetState(actor, 3, 1, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     if (SceneActorChase_MotionFlags(actor, 0x80)) {
