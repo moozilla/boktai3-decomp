@@ -50,11 +50,10 @@ void Hresvelgr_UpdateAlternatingVolley(struct HresvelgrTravelActor *actor)
             s32 random = NextRandom(table.samples);
             s32 base = saved->side << 6;
             s32 variation = (((random >> 3) % 9) << 4) - 64;
-            s32 angle, speed, duration;
+            s32 angle, speed;
             angle = (base + variation) & 255;
             speed = (NextRandom(table.samples) >> 3) % 16 + 8;
-            duration = (NextRandom(table.samples) >> 3) % 64 + 96;
-            DirectionBurst_Emit(&pos, angle, speed, duration);
+            DirectionBurst_Emit(&pos, angle, speed, (NextRandom(table.samples) >> 3) % 64 + 96);
         }
         if (gHresvelgrVolleyCount > 15) {
             actor->finished = 1;
