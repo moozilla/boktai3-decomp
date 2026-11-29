@@ -3685,3 +3685,81 @@ src/effects/projectiles/sprite_projectile/SpriteProjectile_DestroyPool.c	SpriteP
 src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c	TimedSprite_BlinkAndRemove	minor	-	1	pass2: skipped: using one pointer does not match the aliases
 src/effects/sprites/bike_charge_and_following_effects.c	SpriteParticle_InitManager	minor	-	1	pass2: manager global typed; cast removed
 src/effects/screen/magic_cannon_departure.c	SceneTransition_Initialize	minor	-	1	pass2: known-zero variable removed
+src/effects/projectiles/timed_sprite/DirectionalProjectile_AllocateSlot.c	DirectionalProjectile_AllocateSlot	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/projectiles/timed_sprite/MovingSprite_Create.c	MovingSprite_Create	minor	-	1	pass2: skipped: manager cast and out-parameter helper match the caller; not changed
+src/effects/projectiles/timed_sprite/TimedSpritePool_UpdateActive.c	TimedSpritePool_UpdateActive	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/projectiles/timed_sprite/DirectionalProjectile_DestroyPool.c	DirectionalProjectile_DestroyPool	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/bursts/fragment_burst/FragmentBurst_UpdateImpactAnimation.c	FragmentBurst_UpdateImpactAnimation	minor	-	1	pass2: skipped: sequence stepping cast required by the shared prototype
+src/effects/bursts/fragment_burst/FragmentBurst_Create.c	FragmentBurst_Create	minor	-	1	pass2: skipped: scoped sample block mirrors load order; unused parameter is part of the signature
+src/effects/sun_discs/SunDiscSprite_Update.c	SunDiscSprite_Update	minor	-	1	pass2: skipped: sequence stepping cast required by the shared prototype
+src/effects/sun_discs/SunDiscEffect_Update.c	SunDiscEffect_Update	minor	-	1	pass2: skipped: sequence stepping cast required by the shared prototype
+src/effects/sun_discs/SunDiscPool_UpdateFallingDisc.c	SunDiscPool_UpdateFallingDisc	minor	-	1	pass2: skipped: using one pointer does not match the alias
+src/effects/sun_discs/SunDiscPool_AllocSprite.c	SunDiscPool_AllocSprite	minor	-	1	pass2: skipped: wrapper return is how the null test matches
+src/effects/bursts/linked_effect/LinkedEffect_UpdateColliders.c	LinkedEffect_UpdateColliders	minor	-	1	pass2: skipped: direct collider flag operation does not match the helper
+src/effects/bursts/linked_effect/LinkedEffect_BeginRisingTravel.c	LinkedEffect_BeginRisingTravel	minor	-	1	pass2: skipped: plain random table read does not match the address arithmetic
+src/effects/bursts/linked_effect/FragmentProjectilePool_AllocSprite.c	FragmentProjectilePool_AllocSprite	minor	-	1	pass2: skipped: wrapper return is how the null test matches
+src/effects/bursts/linked_effect/ActorEffect_Spawn.c	ActorEffect_Spawn	minor	-	1	pass2: skipped: mismatched allocation prototype shared with other units
+src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_EmitTrail	minor	-	1	pass2: skipped: sequence stepping cast required by the shared prototype
+src/effects/projectiles/pursuing_actor.c	SwooshProjectile_OnPrimaryColliderContact	minor	-	1	pass2: skipped: direct collider flag operation does not match the helper
+src/effects/projectiles/pursuing_actor.c	SlashEffect_OnSecondaryColliderContact	minor	-	1	pass2: skipped: direct collider flag operation does not match the helper
+src/effects/projectiles/pursuing_actor.c	SlashEffect_AllocateSlot	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/projectiles/pursuing_actor.c	PursuingActor_AdvanceChase	minor	-	1	pass2: skipped: raw cell helper and swapped operands match the ROM
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRetirement	minor	-	1	pass2: skipped: direct collider flag operation does not match the helper
+src/effects/projectiles/pursuing_actor.c	PursuingActor_CreateHomingSlash	minor	-	1	pass2: skipped: using one pointer does not match the alias
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateManager	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/projectiles/pursuing_actor.c	PursuingActors_ReleaseAll	minor	-	1	pass2: skipped: reaching the trail through one pointer does not match
+src/effects/projectiles/pursuing_actor.c	SlashEffect_GetOrCreateManager	minor	-	1	pass2: skipped: task callback casts are required by the shared Task_SetCallbacks types
+src/effects/bursts/fragment_effect/PursuingActor_RetireAll.c	PursuingActor_CreateHomingSlashFromScript	minor	-	1	pass2: skipped: optional values spelled out per keyword match ROM branches
+src/effects/bursts/fragment_effect/FragmentEffect_UpdateOrbit.c	FragmentEffect_UpdateOrbit	minor	-	1	pass2: skipped: plain random table read does not match the address arithmetic
+src/effects/bursts/fragment_effect/FragmentEffect_ShrinkAndRemove.c	FragmentEffect_ShrinkAndRemove	minor	-	1	pass2: skipped: both timer stores are in the ROM
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_IsActive	minor	-	1	pass2: skipped: one manager global serves two pool types, so no single typed view
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_StopAll	minor	-	1	pass2: skipped: one manager global serves two pool types, so no single typed view
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_UpdateAnimation	minor	-	1	pass2: skipped: sequence stepping cast required by the shared prototype
+src/effects/bursts/large_fragment_effect.c	ScriptedColliderActor_Create	minor	-	1	pass2: skipped: slot cast links two unrelated views
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_UpdateTask	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_DestroyTask	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_GetOrCreate	minor	-	1	pass2: skipped: task callback casts are required by the shared Task_SetCallbacks types
+src/effects/sprites/ballistic_trail.c	BallisticTrail_UpdateScatterTrail	minor	-	1	pass2: skipped: effect resource ids have no agreed names
+src/effects/sprites/ability_scatter.c	SpriteEffect_HideWithScatterBurst	minor	-	1	pass2: skipped: effect resource ids have no agreed names
+src/effects/sprites/ability_scatter.c	AbilityScatter_UpdateFalling	minor	-	1	pass2: skipped: position pointer introduced for address order; not matched without it
+src/effects/sprites/ability_scatter.c	SpritePool_StartEntry	minor	-	1	pass2: skipped: repeated key computation is in the ROM
+src/effects/sprites/bike_charge_and_following_effects.c	FollowingSpriteEffect_UpdateFollowing	minor	-	1	pass2: skipped: position pointer introduced for address order; not matched without it
+src/effects/sprites/bike_charge_and_following_effects.c	SpritePairPool_StartEntry	minor	-	1	pass2: skipped: repeated key computation is in the ROM
+src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_LaunchFromFacing	minor	-	1	pass2: skipped: offset numbers have no agreed meaning to name
+src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_PlaceOppositeAngle	minor	-	1	pass2: skipped: offset numbers have no agreed meaning to name
+src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_InitSprite	minor	-	1	pass2: skipped: position union views differ; cast required
+src/effects/orbits/converging_effects.c	ConvergingEffects_UpdateParticles	minor	-	1	pass2: skipped: using one pointer does not match the alias
+src/effects/orbits/converging_effects.c	ConvergingEffects_EmitNearParticle	minor	-	1	pass2: skipped: using one pointer does not match the alias
+src/effects/orbits/converging_effects.c	ConvergingEffects_EmitFarParticle	minor	-	1	pass2: skipped: using one pointer does not match the alias
+src/effects/palette/palette_effect.c	PaletteEffect_Create	minor	-	1	pass2: skipped: tagged pointer encoding is the data format
+src/effects/palette/palette_effect.c	PaletteEffect_ApplyBufferedPalette	minor	-	1	pass2: skipped: tagged pointer encoding is the data format
+src/effects/palette/palette_effect.c	PaletteEffect_Destroy	minor	-	1	pass2: skipped: tagged pointer encoding is the data format
+src/effects/palette/palette_effect.c	PaletteEffect_UpdateSharedOverride	minor	-	1	pass2: skipped: raw palette offsets and twin loops match the ROM
+src/effects/palette/palette_effect.c	PaletteEffect_UpdateRedPulse	minor	-	1	pass2: skipped: raw palette offsets and twin loops match the ROM
+src/effects/scene/scene_effect.c	SceneEffect_UpdateRingSpawn	minor	-	1	pass2: skipped: mirrored branches match the ROM
+src/effects/scene/scene_effect.c	SceneEffect_AllocateActor	minor	-	1	pass2: skipped: one-iteration loop matches the ROM loop shape
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_UpdateEffects	minor	-	1	pass2: skipped: one-iteration loop matches the ROM loop shape
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeZeroEffect	minor	-	1	pass2: skipped: union view supplies the packed stores
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeOneEffect	minor	-	1	pass2: skipped: union view supplies the packed stores
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeTwoEffect	minor	-	1	pass2: skipped: union view supplies the packed stores
+src/effects/link_effect.c	LinkEffect_UpdateProjectileBurst	minor	-	1	pass2: skipped: direct spawn position does not match the pointer
+src/effects/link_effect.c	SceneBurstEmitter_Init	minor	-	1	pass2: skipped: integer pointer round trips are prototype differences across units
+src/effects/link_effect.c	SceneEffect_CreateEntryTask	minor	-	1	pass2: skipped: task callback casts required; sizes have no struct name
+src/effects/link_effect.c	SceneEffect_CreateMovingTask	minor	-	1	pass2: skipped: task callback casts required; sizes have no struct name
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_UpdateParticles	minor	-	1	pass2: skipped: direct field stores do not match the one-store wrappers
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_EmitParticle	minor	-	1	pass2: skipped: reading the angle twice differently is what matches
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_ProcessMessages	minor	-	1	pass2: skipped: direct field stores do not match the one-store wrappers
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_Initialize	minor	-	1	pass2: skipped: direct field stores do not match the one-store wrappers
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_StopEmitting	minor	-	1	pass2: skipped: direct field stores do not match the one-store wrappers
+src/effects/contact_impact.c	ContactImpactEffect_UpdateBlinkFrame	minor	-	1	pass2: skipped: direct frame store does not match the helper
+src/effects/contact_impact.c	SpriteController_AnimateGrowing	minor	-	1	pass2: skipped: naming the duration without the parked local does not match
+src/effects/contact_impact.c	SpriteController_AnimateShrinking	minor	-	1	pass2: skipped: naming the duration without the parked local does not match
+src/effects/contact_impact.c	ContactImpactEffect_UpdateShakingPosition	minor	-	1	pass2: skipped: offset helper matches the address order
+src/effects/contact_impact.c	ContactImpactEffect_ProcessMessages	minor	-	1	pass2: skipped: for loop does not match the guarded do loop
+src/effects/contact_impact.c	PopInSprite_CreateHidden	minor	-	1	pass2: skipped: direct motion field stores do not match the pointer local
+src/effects/contact_impact.c	PopInSprite_Create	minor	-	1	pass2: skipped: direct motion field stores do not match the pointer local
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnFlyingParticle	minor	-	1	pass2: skipped: direct position fill does not match
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateSecondScrollTransition	minor	-	1	pass2: skipped: testing the state directly drops the ROM flag materialization
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFirstScrollTransition	minor	-	1	pass2: skipped: testing the state directly drops the ROM flag materialization
+src/effects/screen/magic_cannon_departure.c	SceneTransition_UpdateShakingBackground	minor	-	1	pass2: skipped: hand-written random read matches the ROM address reuse
+src/effects/particles/sabata_frost.c	SceneNpc_SetSpecialModeFromScript	minor	-	1	pass2: skipped: storing the literal does not match the local
