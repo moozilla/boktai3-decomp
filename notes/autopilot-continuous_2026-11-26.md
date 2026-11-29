@@ -15,6 +15,7 @@ position. The run used the source port and the worktree-local mGBA harness.
 | Default continuous route | 50 | 3154 | 214,322 | 3,913 |
 | Live floor-trap routing | 51 | 3154 | 212,902 | 3,893 |
 | Count defeated, coffin escort | 57 | 3219 | 307,497 | 4,311 |
+| Pile Driver purified | 64 | 2569 | 298,259 | 4,520 |
 
 The Bronze Armor reward in scene 2803 reused storage after `Armor_Destroy`
 unregistered the body. `TerrainOverlay_Update` still had that body in its
@@ -142,3 +143,70 @@ timing got past 3219's trap. The next step is to read the strike trap slots
 (`struct CollisionManager` slots: timer, delay, range) and pick a route or
 moment from their live state, or to fight past the 3177 ghoul inside its
 revival window.
+
+### Coffin escort to the Pile Driver (story 58 to 64)
+
+The coffin did not fall in 3219 because of the strike traps. It fell on four
+scene-indicator spikes (`gSceneIndicators`, src/ui/hud/scene_indicator.c)
+at cells (4,5), (4,6), (4,7) and (5,7). A player hook on
+`Player_ApplyContactResponse` traced the hits to colliders owned by
+`SceneIndicators_Update`. The spikes run in script mode 2. Floor switch 4
+at (1280,1024) pauses them on press (`SceneIndicator_Pause`) and resumes
+them on release. A puzzle block at (7,4) is meant to hold that switch.
+`holdSwitchWithBlock` pushes a block onto any release switch beside live
+mode-2 spikes. The push walk may cross the strike-trap cells, now a path
+cost instead of a wall. Contact sets a strike trap off, but traps also
+strike nearby players on a timer, so each crossing costs a hit.
+
+Four smaller issues followed.
+
+* The roaming coffin can end up wedged against the block. The plan then
+  rolls back and first parks the coffin on the nearest cell clear of the
+  push route.
+* The switch counts as held only when a block sits on its cell. Before
+  this check, the coffin itself pressed the switch, and dragging it off
+  brought the spikes back.
+* Spikes cost extra on foot and are walls while dragging.
+* The coffin struggles on a cumulative drag timer.
+  `TetherActor_UpdateSecondaryLock` counts `secondaryValue` down from
+  600 frames. At zero the coffin locks, shakes for 128 frames and
+  bursts: its `secondaryCollider` hits everything within 128 to 256
+  units. The drag now lets go when `interactionLock` is set, stands
+  clear (never inside a door box), waits for the coffin to settle and
+  grabs it again.
+
+3148's corridor is blocked by a block that cannot be pushed while the
+player drags. With no path, the drag now lets go, pushes, and grabs the
+coffin again. Only a block that holds a switch is protected from pushes.
+A game over during a drag never continued. The drag held A in `g.keys`,
+so the continue prompt never saw a new A press, and the menu soft-reset
+to the title. The drag now stops at game over with A released.
+
+Continue costs nothing here (money 0, cost 200). It restores 75 life,
+which matters because the healing items ran out at the Count. From the
+story-57 checkpoint, the coffin went through 3219, 3148, 3141 and 3124
+attached, and 3124's CD22 trap raised story 58. The escort then ran out
+through the town to 6201. There the existing purification skills drove
+the Pile Driver (story 59 to 63) and the cutscene set 64.
+
+At story 64, hubs 6 to 8 of 2569 timed out on every visit, and hub 0
+always succeeded first. Hub 3 (the second coffin bike course, 6278) was
+never tried. World-map entries that fail now go last for the rest of the
+run. The ride set story 65, and the giant tree (3363, 3373, 3377) gave
+66 to 69 in port-only runs.
+
+The current blocker is 3386 at story 69, an arena with two ghouls and
+bats. Numbered objects seal both door boxes until the enemy count
+clears. With no healing items, Continue returns 75 life, and the fight
+loses each time. Rooms where a fight ended in game over are now run past
+instead of fought. That cannot open a sealed arena.
+
+The story-64 milestone resumed the planner from a story-57 checkpoint
+(`c57d`). That checkpoint came from an earlier blank-save run, not the
+verified story-57 movie. `--from c57d --scenes 150 --until-story 64 --verify
+--coverage` reached story 64 in 2569 at frame 298,259. The whole movie,
+replayed from boot on the ROM, matched: 4,520 of 11,384 functions
+executed, 209 more than at story 57. A fresh blank-save run with the new
+spike costs took a different route earlier on. Its 3095 armor fight
+stalled with the armor at 544 HP: the boss intro (dialogue 1925) never
+played, and the preview chose to stand still. That run was stopped.
