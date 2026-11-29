@@ -856,57 +856,57 @@ u8 SceneActorTarget_TrySelectNearestParticipant(struct ChaseActor *);
 
 void SceneActorMotion_TestTargetTransition(struct ChaseActor *a);
 
-void Dog_SelectRetreatOrChase(struct ChaseActor *a)
+void Dog_SelectRetreatOrChase(struct ChaseActor *actor)
 {
-    struct Dog *context = a->base.context;
-    struct SceneActorChaseGroup *group = &a->group;
+    struct Dog *context = actor->base.context;
+    struct SceneActorChaseGroup *group = &actor->group;
     SceneActorReaction_ResetResponseState(&group->saved, gUnk_0824E2A8, 0x2AA);
     if (context->retreatCount <= 3) {
-        if (a->base.tracking.distance < context->retreatRangeSquared ||
-            !Dog_IsActionTimerExpired(a)) {
+        if (actor->base.tracking.distance < context->retreatRangeSquared ||
+            !Dog_IsActionTimerExpired(actor)) {
             if (context->retreatCount <= 3) {
-                u32 saved = a->base.body.direction;
-                a->base.body.direction = a->base.tracking.heading + 128;
-                if (Dog_SelectRetreatDirection(a, saved)) {
-                    Chase_SetCtl(a, SceneActorControl_OnIdle, 0x10);
-                    Chase_SetBehavior(a, 17);
+                u32 saved = actor->base.body.direction;
+                actor->base.body.direction = actor->base.tracking.heading + 128;
+                if (Dog_SelectRetreatDirection(actor, saved)) {
+                    Chase_SetCtl(actor, SceneActorControl_OnIdle, 0x10);
+                    Chase_SetBehavior(actor, 17);
                 }
                 return;
             }
         }
-        if (a->base.tracking.distance > context->chaseRangeSquared) {
-            if (a->base.controlKind == 0x1A)
+        if (actor->base.tracking.distance > context->chaseRangeSquared) {
+            if (actor->base.controlKind == 0x1A)
                 return;
-            if ((*(u32 *)&a->base.state2A8 & 0xFFFFFF) == 0xC0000)
+            if ((*(u32 *)&actor->base.state2A8 & 0xFFFFFF) == 0xC0000)
                 return;
             if (Chase_Test(gEngineFlags, 0x4800)) {
-                if (!SceneActorTarget_TrySelectNearestParticipant(a))
+                if (!SceneActorTarget_TrySelectNearestParticipant(actor))
                     return;
             } else
-                SceneActorChase_TrackPlayer(a);
+                SceneActorChase_TrackPlayer(actor);
             {
                 void *route = group->route;
-                if (!Chase_TryRoute(a, route, &a->base.body.position,
-                                    &a->base.tracking.target->position)) {
-                    Callback_InvokeActor(a, group->fallback);
+                if (!Chase_TryRoute(actor, route, &actor->base.body.position,
+                                    &actor->base.tracking.target->position)) {
+                    Callback_InvokeActor(actor, group->fallback);
                     return;
                 }
             }
-            Chase_SetCtl(a, group->common.gate.control, 0x1A);
-            Chase_SetBehavior(a, 12);
+            Chase_SetCtl(actor, group->common.gate.control, 0x1A);
+            Chase_SetBehavior(actor, 12);
             return;
         }
     }
     {
         u32 state = 3;
         u32 phase = 1;
-        a->base.state2A8 = state;
-        a->base.phase2A9 = phase;
-        a->base.behavior2AA = 0;
-        a->base.counter2AC = 0;
-        a->base.field2B1 = phase;
+        actor->base.state2A8 = state;
+        actor->base.phase2A9 = phase;
+        actor->base.behavior2AA = 0;
+        actor->base.counter2AC = 0;
+        actor->base.field2B1 = phase;
     }
-    Chase_SetCtl(a, SceneActorMotion_TestTargetTransition, 0x2B);
+    Chase_SetCtl(actor, SceneActorMotion_TestTargetTransition, 0x2B);
 }
 
 void Dog_TickCooldown(struct Dog *dog)
