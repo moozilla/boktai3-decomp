@@ -3136,13 +3136,9 @@ void Nidhoggr_CheckActivationTriggers(struct Nidhoggr *p)
 {
     struct E *e;
     s32 n = MessageQueue_GetMessagesById(p->actorId, &e);
-    if (n > 0) {
-        do {
-            if (*e->b == 0 && p->mode == 0)
-                Nidhoggr_SetBehavior(p, 1);
-            n--;
-            e++;
-        } while (n > 0);
+    for (; n > 0; n--, e++) {
+        if (*e->b == 0 && p->mode == 0)
+            Nidhoggr_SetBehavior(p, 1);
     }
 }
 
