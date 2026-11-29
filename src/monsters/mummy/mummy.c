@@ -117,7 +117,6 @@ void SceneActor_UpdateDirectionalAnimation(struct ChaseActor *actor)
     struct SceneActorAnimationSequenceDrawable *drawable = actor->base.drawable;
     struct DisplaySequenceState *sequence = &drawable->sequence;
     if (SceneActorReaction_TakePrepared(actor)) {
-        u32 mask;
         Actor_InitLaunchVelocity(actor);
         body->direction = Math_Atan2(actor->base.secondaryMotion.x, actor->base.secondaryMotion.z);
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 5);
