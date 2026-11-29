@@ -38,7 +38,7 @@ void Slime_ApplyBodyHit(struct ContactCollider *target, struct ContactCollider *
     if (!SceneActor_ActionsBlocked(actor)) {
         switch (info->contactFlags) {
             case 1:
-                if (!SceneActor_ActionsBlocked((void *)actor) && (info->contactFlags & 0xF)) {
+                if (!SceneActor_ActionsBlocked(actor) && (info->contactFlags & 0xF)) {
                     actor->base.counter304 = info->collisionId;
                     {
                         u32 *field = &actor->base.statusFlags;
@@ -47,7 +47,7 @@ void Slime_ApplyBodyHit(struct ContactCollider *target, struct ContactCollider *
                     }
                 }
                 if (actor->base.paletteOffset == 3) {
-                    target->reactionFlags = Slime_GetRandomVariantFlags((u8 *)actor);
+                    target->reactionFlags = Slime_GetRandomVariantFlags(actor);
                 }
         }
     }
