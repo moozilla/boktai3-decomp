@@ -170,6 +170,8 @@ static inline u32 CountInit_ForcedDamageFlag(u32 flags)
 
 int sub_08028F78(struct CountInit *s, u32 id)
 {
+    u8 **bank;
+    u32 off;
     struct CountInitBase *base = &s->base;
     u32 actorType;
     s32 i, n;
@@ -367,19 +369,16 @@ int sub_08028F78(struct CountInit *s, u32 id)
                             1, 0);
     ScaledShadow_SetGraphic(s->base.shadow, 0x1C1B, 7);
 
-    {
-        u8 **bank = &gPaletteBankData;
-        u32 off;
-        dst = (u32 *)(s->paletteDefault);
-        off = 0x66A0;
-        i = 15;
-        do {
-            palette = *bank + off;
-            CpuSet(palette, dst, 0x04000008);
-            dst += 8;
-            off += 0x20;
-        } while (--i >= 0);
-    }
+    bank = &gPaletteBankData;
+    dst = (u32 *)(s->paletteDefault);
+    off = 0x66A0;
+    i = 15;
+    do {
+        palette = *bank + off;
+        CpuSet(palette, dst, 0x04000008);
+        dst += 8;
+        off += 0x20;
+    } while (--i >= 0);
     palette = gPaletteBankData + 0x6720;
     dst = (u32 *)s->paletteNormal;
     for (i = 0; i < 16; i++) {

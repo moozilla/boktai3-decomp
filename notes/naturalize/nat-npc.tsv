@@ -1524,3 +1524,4 @@ src/bosses/nidhoggr/duel.c	NidhoggrDuel_Initialize	contrived	-	0	hoisted declara
 src/bosses/ratatosk/Ratatosk_UpdateSunOrbPlacement.c	Ratatosk_UpdateSunOrbPlacement	contrived	-	0	hoisted declarations only; remaining reviewer objections unchanged
 src/npc/story_character/StoryCharacter_UpdateAnimation16State.c	StoryCharacter_UpdateAnimation16State	contrived	-	0	hoisted declarations only; remaining reviewer objections unchanged
 src/bosses/vanargand/Vanargand_Init.c	Vanargand_Init	contrived	-	0	hoisted declarations only; remaining reviewer objections unchanged
+src/bosses/count/sub_08028F78.c	sub_08028F78	contrived	-	0	hoisted declarations only; remaining reviewer objections unchanged
