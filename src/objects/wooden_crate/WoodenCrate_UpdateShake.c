@@ -9,9 +9,9 @@ void WoodenCrate_UpdateShake(struct WoodenCrate *crate)
         crate->position = crate->origin;
     else {
         crate->position.x =
-            crate->origin.x + Mod(gRandomTable[gRandomIndex = (gRandomIndex + 1) % 1024], 20) - 10;
+            crate->origin.x + Mod(gRandomTable[gRandomIndex = (gRandomIndex + 1) & 0x3FF], 20) - 10;
         crate->position.z =
-            crate->origin.z + Mod(gRandomTable[gRandomIndex = (gRandomIndex + 1) % 1024], 20) - 10;
+            crate->origin.z + Mod(gRandomTable[gRandomIndex = (gRandomIndex + 1) & 0x3FF], 20) - 10;
         crate->shakeTimer--;
     }
 }

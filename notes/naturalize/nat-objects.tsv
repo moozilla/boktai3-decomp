@@ -1452,7 +1452,6 @@ src/objects/wooden_crate/WoodenCrate_InitManager.c	WoodenCrate_InitManager	minor
 src/objects/wooden_crate/WoodenCrate_GetFlagsFromScript.c	WoodenCrate_GetFlagsFromScript	minor	-	1	crate struct field and keyword character
 src/objects/wooden_crate/WoodenCrate_Create.c	WoodenCrate_Create	minor	-	2	shared struct replaces padded view; timer is the collider response value; helper and accessors stay (direct |= does not match)
 src/objects/wooden_crate/WoodenCrate_ClearTriggerFlagFromScript.c	WoodenCrate_ClearTriggerFlagFromScript	minor	-	2	crate pointer typed; keyword character; ClearFlags accessor stays (direct &= does not match)
-src/objects/wooden_crate/WoodenCrate_UpdateShake.c	WoodenCrate_UpdateShake	minor	-	3	shared crate struct replaces local position view; index macro gone; assignment inside the index stays (RANDOM_NEXT does not match)
 src/objects/sun_orb/SunOrb_InitManager.c	SunOrb_InitManager	minor	-	3	manager struct and slot array replace raw offsets and the placeholder E; do/while walk and global cast stay
 src/objects/sun_orb/SunOrb_SetEffectTimings.c	SunOrb_SetEffectTimings	minor	-	1	writes the collision extent fields; raw offsets gone
 src/objects/sun_orb/SunOrb_CreatePlayerTargeted.c	SunOrb_CreatePlayerTargeted	minor	-	1	OrbitEffectParams replaces placeholder S; kind constant stays unnamed
@@ -1978,7 +1977,6 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherReturn	mino
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitPaletteSprite	minor	-	0	no matching form found for the quoted construct
 src/objects/pile_driver/PileDriverSubject_ApplyContact.c	PileDriverSubject_ApplyContact	minor	-	0	no matching form found for the quoted construct
 src/objects/wooden_crate/WoodenCrate_DestroyManager.c	WoodenCrate_DestroyManager	minor	-	1	assignment no longer folded into the return
-src/objects/wooden_crate/WoodenCrate_UpdateShake.c	WoodenCrate_UpdateShake	minor	-	2	index update lifted out of the subscript
 src/objects/floor_switch/FloorSwitch_AllocateSlot.c	FloorSwitch_AllocateSlot	minor	-	2	removes the quoted constructs that still match
 src/objects/floor_switch/SpriteSlots_UpdateActive.c	SpriteSlots_UpdateActive	minor	-	3	removes the quoted constructs that still match
 src/objects/items/sprite_drop/CallbackPool_RemoveSmallSprites.c	CallbackPool_RemoveSmallSprites	minor	-	1	assignment no longer folded into a cast return
