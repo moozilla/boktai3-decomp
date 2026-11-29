@@ -1960,3 +1960,4 @@ src/monsters/lun.c	Lun_ChooseDelayedDestination	contrived	-	0	automatic pass rem
 src/monsters/crow.c	Crow_SteerAroundPlayer	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (control-flow,odd-helper,pointer-temp) did not come out that way
 src/monsters/crow.c	Crow_StopAtRaisedTerrain	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (pointer-temp,flag-accessor) did not come out that way
 src/monsters/crow.c	Crow_BeginReaction	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (odd-helper,parked-constant) did not come out that way
+src/monsters/crow.c	Crow_Init	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,value-reuse,flag-accessor,magic-numbers) did not come out that way
