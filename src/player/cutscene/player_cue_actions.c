@@ -2631,7 +2631,7 @@ static inline void TargetDash_EmitTargetSpark(struct Player *player)
     verticalResult = &vel;
     verticalResult->y = vertical;
     q = &pos;
-    *q = (*(struct ContactPosition *)&player->cueDestination);
+    *q = player->cueDestination;
     q->y += 0x1E;
     DebrisMote_Create(&pos, &vel, 60, 1);
 }
@@ -2667,7 +2667,7 @@ static inline void TargetDash_EmitRelativeTargetSpark(struct Player *player)
     verticalResult = &vel;
     verticalResult->y = vertical;
     q = &pos;
-    *q = (*(struct ContactPosition *)&player->cueDestination);
+    *q = player->cueDestination;
     q->y += 0x1E;
     DebrisMote_Create(&pos, &vel, 60, 1);
 }

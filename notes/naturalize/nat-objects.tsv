@@ -3883,3 +3883,13 @@ src/player/cutscene/player_script_stats.c	ScriptActor_SetEnergyMaxFromScript	min
 src/player/cutscene/player_script_stats.c	Player_AddExpFromScript	minor	-	1	pass2: keyword written as a character
 src/player/cutscene/player_script_stats.c	ScriptActor_ApplyItemFromScript	minor	-	1	pass2: action kinds, flash palette and duration named
 src/player/state/Player_GetCurrentAttribute.c	Player_GetCurrentAttribute	minor	-	1	pass2: GameState baseStats and statBonuses are s16; casts removed here and in the candidate reader
+src/player/state/Player_GetCandidateAttribute.c	Player_GetCandidateAttribute	minor	-	1	pass2: cast removed in the Player_GetCurrentAttribute commit (GameState stats typed s16)
+src/player/cutscene/player_script_stats.c	ScriptActor_GetFacingFromScript	minor	-	1	pass2: removing the second pointer name changes branches or allocation (tried direct use and a single initialized local)
+src/player/cutscene/player_script_stats.c	ScriptActor_TestFlagFromScript	minor	-	1	pass2: removing the second pointer name changes branches or allocation (tried direct use and a single initialized local)
+src/player/cutscene/player_script_stats.c	ScriptActor_GetActiveSceneMode	minor	-	1	pass2: removing the second pointer name changes branches or allocation (tried direct use and a single initialized local)
+src/player/cutscene/player_script_stats.c	ScriptActor_SetActionFlagsFromScript	minor	-	1	pass2: removing the second pointer name changes branches or allocation (tried direct use and a single initialized local)
+src/player/state/Player_GetCollisionData.c	Player_GetCollisionData	minor	-	1	pass2: palette bank base + offset returned as u32; shared prototype types keep the cast
+src/player/state/Player_BeginInterpolatedMovement.c	Player_BeginInterpolatedMovement	minor	-	1	pass2: inline mask test/set loads the field before the constant (shape 2); the shared accessor stays
+src/player/state/Player_ResetPositionState.c	Player_ResetPositionState	minor	-	1	pass2: inline mask test/set loads the field before the constant (shape 2); the shared accessor stays
+src/player/state/Player_ApplyForcedFacing.c	Player_ApplyForcedFacing	minor	-	1	pass2: inline mask test/set loads the field before the constant (shape 2); the shared accessor stays
+src/player/cutscene/player_cue_commands.c	PlayerCue_WalkTo	minor	-	1	pass2: Player::cueDestination typed ContactPosition; destination casts removed here, in MoveTo, RunTo and the dash sparks; identical callback branches remain

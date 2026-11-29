@@ -393,7 +393,7 @@ struct Player {
     u16 interactionPromptCategory; /* 0x578: selects which bit ControlPanel ORs into interactionPromptFlags (tentative) */
     u8 unk57A[0x58C - 0x57A];
     void (*triggerAnimationCallback)(struct Player *); /* 0x58C */
-    struct SceneVec cueDestination;
+    struct ContactPosition cueDestination;
     u16 recoilSpeed;             /* 0x598: decays by three quarters per update */
     u8 animationBranchRequested; /* 0x59A: selects phase one in 081502AC */
     u8 cuePhase;                 /* 0x59B: reset by cue-seven mode two (tentative) */
