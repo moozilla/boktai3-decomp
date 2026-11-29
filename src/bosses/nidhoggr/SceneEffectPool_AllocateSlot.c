@@ -18,9 +18,8 @@ struct SceneEffect *SceneEffectPool_AllocateSlot(struct SceneEffectPool *pool)
         u32 shift = index & mask;
         u32 *word = &occupied[wordIndex];
         u32 bit = 1 << shift;
-        u32 flags = *word;
-        if (!(flags & bit)) {
-            *word = flags | bit;
+        if (!((*word) & bit)) {
+            *word = (*word) | bit;
             return slot;
         }
         slot++;
