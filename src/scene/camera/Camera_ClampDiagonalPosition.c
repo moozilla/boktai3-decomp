@@ -1,9 +1,6 @@
 #include "scene/camera/scene_camera_controller.h"
 #include "global.h"
-struct Vec3s {
-    s16 x, y, z;
-};
-void Camera_ClampDiagonalPosition(struct SceneCameraController *camera, struct Vec3s *pos)
+void Camera_ClampDiagonalPosition(struct SceneCameraController *camera, struct CameraPosition *pos)
 {
     s32 d = pos->z - pos->x;
     s32 adjust;

@@ -231,8 +231,10 @@ s32 Player_IsActionBlocked(struct Player *player)
 {
     s32 phase;
     if (*(gGameState->counters628 + player->timedEventSlot) > 0 ||
-        (player != 0 && Player_ReadStatusBits(&player->statBonusFlags, 0x4000) != 0) ||
-        (phase = SunClock_GetPhase(), phase == 4 || phase == 5 || phase == 0))
+        (player != 0 && Player_ReadStatusBits(&player->statBonusFlags, 0x4000) != 0))
+        return 1;
+    phase = SunClock_GetPhase();
+    if (phase == 4 || phase == 5 || phase == 0)
         return 1;
     return 0;
 }
@@ -382,7 +384,7 @@ s32 Player_GetMaxLife(struct Player *player)
     if (gEngineFlags & 0x1000)
         return gGameState->lifeMax;
     {
-        struct EquipmentFlagState *equipment = (struct EquipmentFlagState *)player->actionFlagState;
+        struct EquipmentFlagState *equipment = &player->equipmentState;
         lifeStat = (s16)equipment->bonus[0] + player->derivedStats[0];
     }
     if (lifeStat > 0x78)
@@ -392,7 +394,7 @@ s32 Player_GetMaxLife(struct Player *player)
 
 s32 Player_GetMaxEnergy(struct Player *player)
 {
-    struct EquipmentFlagState *equipment = (struct EquipmentFlagState *)player->actionFlagState;
+    struct EquipmentFlagState *equipment = &player->equipmentState;
     s32 energyStat;
     if (gEngineFlags & 0x1000)
         return 0xc;
@@ -470,18 +472,18 @@ void Player_RefreshBodyCollision(struct Player *player)
         if (level > 99)
             level = 99;
         defense = PLAYER_BODY_DEFENSE;
-        flags = player->bodyCollisionFlags | 2;
+        flags = player->equipmentState.collisionFlags | 2;
         category = 1;
     } else if (player->actionMode == 0) {
         defense = PLAYER_BODY_DEFENSE;
-        flags = player->bodyCollisionFlags | 1;
+        flags = player->equipmentState.collisionFlags | 1;
         category = 2;
     } else {
         defense = PLAYER_BODY_DEFENSE;
-        flags = player->bodyCollisionFlags | 2;
+        flags = player->equipmentState.collisionFlags | 2;
         category = 1;
     }
-    if ((player && IsSpecialScene(player)) || player->bodyCollisionFlags == 0x40)
+    if ((player && IsSpecialScene(player)) || player->equipmentState.collisionFlags == 0x40)
         flags = 0x40;
     if (defense > 99)
         defense = 99;
@@ -543,8 +545,7 @@ void Player_UpdateTimedEffect(struct Player *player)
     }
 }
 
-void HiddenEffect_StartAtPosition(struct Player *player, union PlayerEffectPosition *position,
-                                  s32 alternate)
+void HiddenEffect_StartAtPosition(struct Player *player, struct SceneVec *position, s32 alternate)
 {
     struct PlayerEffectSprite *sprite = &player->visualEffects748[0].sprite;
     if (alternate)
@@ -553,7 +554,7 @@ void HiddenEffect_StartAtPosition(struct Player *player, union PlayerEffectPosit
         player->visualEffects748[0].baseFrame = 4;
     SpriteDrawable_SelectTileFrame(sprite, player->timedEffectGraphics,
                                    player->visualEffects748[0].baseFrame);
-    sprite->position = *position;
+    sprite->position.coordinates = *position;
     sprite->flags &= ~1;
     player->visualEffects748[0].active = 1;
     player->visualEffects748[0].ticks = 0;

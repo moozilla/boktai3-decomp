@@ -15,8 +15,8 @@ struct SceneCameraController {
     struct CameraPosition saved, target;
     u16 positionMode, positionTimer;
     struct CameraPosition position;
-    s16 offsetX, offsetY, offsetZ;
-    u16 unknown7A, targetId;
+    struct CameraPosition offset;
+    u16 targetId;
     u16 field7E, field80, field82;
     u8 field84, field85;
     u16 field86, field88, unknown8A;

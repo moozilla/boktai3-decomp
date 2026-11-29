@@ -49,7 +49,7 @@ void PauseMenu_UpdateEquipmentSelection(struct SceneHudState *p)
     } else {
         if ((gPadState[1] & 0x200) && !p->primarySlideTimer && p->primaryVisible) {
             struct Player *owner = p->actionOwner;
-            if (owner->actionRequestBlocked || Player_IsEquipmentLocked(owner)) {
+            if (owner->actionRequest.blocked || Player_IsEquipmentLocked(owner)) {
                 Sound_PlaySong(0x192);
             } else {
                 Sound_PlaySong(0x10B);

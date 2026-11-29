@@ -8,8 +8,8 @@ void SceneSteeringActor_FinishSettledAll(void)
     if (pool) {
         s32 i;
         for (i = 0; i < 8; i++) {
-            if (pool->slots[i].state == 4)
-                pool->slots[i].state = 5;
+            if (pool->slots[i].state == STEERING_FLY)
+                pool->slots[i].state = STEERING_DEPART;
         }
     }
 }

@@ -18,9 +18,9 @@ void sub_08226CF8(struct SceneCameraController *camera)
 {
     struct GameState *player = gGameState;
     struct PackedVec target;
-    target.x = player->positionX + camera->offsetX;
-    target.y = player->positionY + camera->offsetY;
-    target.z = player->positionZ + camera->offsetZ;
+    target.x = player->positionX + camera->offset.x;
+    target.y = player->positionY + camera->offset.y;
+    target.z = player->positionZ + camera->offset.z;
     switch (camera->secondaryMode) {
         case 0:
             if (gEngineFlags & 0x800) {

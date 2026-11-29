@@ -9,7 +9,7 @@ struct RecoilPuffPool *RecoilPuffPool_GetOrCreate(void)
 {
     struct RecoilPuffPool *p;
     if (gRisingSpritePool != 0)
-        return (struct RecoilPuffPool *)gRisingSpritePool;
+        return gRisingSpritePool;
     p = Task_Create(0xa, sizeof(*p));
     if (p != 0) {
         Task_SetCallbacks(p, (void (*)(void))RecoilPuffPool_UpdateTask,

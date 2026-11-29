@@ -9,7 +9,7 @@ s32 Player_CalculatePreviewActionStat(struct Player *p, s32 bonus,
                                       struct PlayerActionEntry *entry, s32 mode)
 {
     u8 buffer[32];
-    struct EquipmentFlagState *equipment = (struct EquipmentFlagState *)p->actionFlagState;
+    struct EquipmentFlagState *equipment = &p->equipmentState;
     s32 sum = (s16)equipment->bonus[2] + p->derivedStats[2] + bonus;
     switch (mode) {
         case 0:

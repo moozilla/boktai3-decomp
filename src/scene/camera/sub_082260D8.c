@@ -6,11 +6,11 @@
 void sub_082260D8(void)
 {
     if (gActiveCamera) {
-        gCamera.position.x -= ((struct SceneCameraController *)gActiveCamera)->field80;
-        gCamera.position.z -= ((struct SceneCameraController *)gActiveCamera)->field82;
+        gCamera.position.x -= gActiveCamera->field80;
+        gCamera.position.z -= gActiveCamera->field82;
         SceneCamera_Project((void *)&gCameraOrigin, &gCamera.position);
-        ((struct SceneCameraController *)gActiveCamera)->field7E = 0;
-        ((struct SceneCameraController *)gActiveCamera)->field80 = 0;
-        ((struct SceneCameraController *)gActiveCamera)->field82 = 0;
+        gActiveCamera->field7E = 0;
+        gActiveCamera->field80 = 0;
+        gActiveCamera->field82 = 0;
     }
 }

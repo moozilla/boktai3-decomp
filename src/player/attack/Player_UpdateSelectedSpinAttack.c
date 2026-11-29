@@ -2,6 +2,7 @@
 #include "player/player.h"
 #include "effects/particles/scene_particle_burst_api.h"
 #include "global.h"
+#include "gba/io_reg.h"
 #include "player/player.h"
 // confidence=low: charge phases and orbiting attack collider identify a spinning attack.
 extern const s16 gUnk_086149C4[];
@@ -30,7 +31,7 @@ u32 Player_ConsumeStateEntry(void *);
 void Player_SetActionPhase(void *, u8);
 u32 Player_SetAnimation(void *, u32, u32, u32);
 u32 Player_UpdateAttackFacing(void *);
-u32 Player_GetAttackPower(void *);
+u32 Player_GetAttackPower(struct Player *);
 void Player_SetDirectionalVelocity(void *, u32);
 void Player_UpdateFacingSide(void *);
 void DirectionalSpriteEffect_PlaceOppositeAngle(void *, u32, void *);
@@ -38,110 +39,131 @@ void Player_SpawnSelectedAttackProjectile(void *);
 void ActorSequence_Begin(void *, u32, u32);
 void Sound_PlaySong(u32);
 // confidence=low: charge stages precede the selected weapon's orbiting spin collider.
+/* Charge tiers while B is held, the shot, and the released spin. */
+enum SpinAttackPhase {
+    SPIN_ATTACK_READY,
+    SPIN_ATTACK_RAISE,
+    SPIN_ATTACK_BUILD,
+    SPIN_ATTACK_BUILD_MORE,
+    SPIN_ATTACK_HOLD_FULL,
+    SPIN_ATTACK_SHOOT,
+    SPIN_ATTACK_SHOOT_RECOVER,
+    SPIN_ATTACK_END,
+    SPIN_ATTACK_SPIN,
+};
+
 void Player_UpdateSelectedSpinAttack(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p))
-        Player_SetActionPhase(p, 0);
+        Player_SetActionPhase(p, SPIN_ATTACK_READY);
     switch (p->tetherPhase) {
-        case 0:
-            if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x23), 0x40, 1)) {
+        case SPIN_ATTACK_READY:
+            if (Player_SetAnimation(
+                    p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_READY), 0x40,
+                    1)) {
                 p->statModifierContext.chargeDuration = 30;
-                Player_SetActionPhase(p, 1);
+                Player_SetActionPhase(p, SPIN_ATTACK_RAISE);
             }
             break;
-        case 1:
+        case SPIN_ATTACK_RAISE:
             if (!p->tetherFrame)
-                Sound_PlaySong(0x1F7);
+                Sound_PlaySong(SOUND_PLAYER_CHARGE_START);
             Player_UpdateAttackFacing(p);
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40, 1);
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
             if (++p->tetherFrame > 6) {
                 p->statModifierContext.chargeTier = 0;
                 if (p->currentStatB > 4) {
-                    if (!(p->inputKeys[0] & 2)) {
-                        Player_SetActionPhase(p, 5);
+                    if (!(p->inputKeys[0] & B_BUTTON)) {
+                        Player_SetActionPhase(p, SPIN_ATTACK_SHOOT);
                         Player_SpawnSelectedAttackProjectile(p);
                     } else
-                        Player_SetActionPhase(p, 2);
+                        Player_SetActionPhase(p, SPIN_ATTACK_BUILD);
                 }
             }
             break;
-        case 2:
+        case SPIN_ATTACK_BUILD:
             Player_UpdateAttackFacing(p);
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40, 1);
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
             if (p->tetherFrame == 6)
-                Sound_PlaySong(0x1F8);
-            if (!(p->inputKeys[0] & 2)) {
+                Sound_PlaySong(SOUND_PLAYER_CHARGE_BUILD);
+            if (!(p->inputKeys[0] & B_BUTTON)) {
                 Player_SpawnSelectedAttackProjectile(p);
-                Player_SetActionPhase(p, 5);
+                Player_SetActionPhase(p, SPIN_ATTACK_SHOOT);
             } else if (++p->tetherFrame >= p->statModifierContext.chargeDuration) {
                 p->statModifierContext.chargeTier = 1;
-                p->actionEighteenParameter = 0x16F;
+                p->actionEighteenParameter = PLAYER_CHARGE_FLASH_PALETTE;
                 p->actionEighteenDuration = 0x24;
-                Sound_PlaySong(0x1F8);
-                Player_SetActionPhase(p, 3);
+                Sound_PlaySong(SOUND_PLAYER_CHARGE_BUILD);
+                Player_SetActionPhase(p, SPIN_ATTACK_BUILD_MORE);
             }
             break;
-        case 3:
+        case SPIN_ATTACK_BUILD_MORE:
             Player_UpdateAttackFacing(p);
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40, 1);
-            if (!(p->inputKeys[0] & 2)) {
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
+            if (!(p->inputKeys[0] & B_BUTTON)) {
                 u32 power;
 
-                Sound_PlaySong(0x2E9);
+                Sound_PlaySong(SOUND_PLAYER_SPIN_ATTACK_RELEASE);
                 p->statModifierContext.contactTimer = ((8 - p->facing) & 7) << 5;
                 power = Player_GetAttackPower(p);
                 Collider_SetAttackProperties(&p->statModifierContext.attackCollider, power, 0x20,
                                              0x10, 2, 20);
                 Player_SpawnSelectedAttackProjectile(p);
-                Player_SetActionPhase(p, 8);
+                Player_SetActionPhase(p, SPIN_ATTACK_SPIN);
             } else if (++p->tetherFrame >= p->statModifierContext.chargeDuration) {
                 p->statModifierContext.chargeTier = 2;
-                p->actionEighteenParameter = 0x16F;
+                p->actionEighteenParameter = PLAYER_CHARGE_FLASH_PALETTE;
                 p->actionEighteenDuration = 0x24;
-                Sound_PlaySong(0x1F9);
-                Player_SetActionPhase(p, 4);
+                Sound_PlaySong(SOUND_PLAYER_CHARGE_COMPLETE);
+                Player_SetActionPhase(p, SPIN_ATTACK_HOLD_FULL);
             }
             break;
-        case 4:
+        case SPIN_ATTACK_HOLD_FULL:
             Player_UpdateAttackFacing(p);
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40, 1);
-            if (!(p->inputKeys[0] & 2)) {
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
+            if (!(p->inputKeys[0] & B_BUTTON)) {
                 u32 power;
 
-                Sound_PlaySong(0x2E9);
+                Sound_PlaySong(SOUND_PLAYER_SPIN_ATTACK_RELEASE);
                 p->statModifierContext.contactTimer = ((8 - p->facing) & 7) << 5;
                 power = Player_GetAttackPower(p);
                 Collider_SetAttackProperties(&p->statModifierContext.attackCollider, power, 0x20,
                                              0x10, 2, 20);
-                Player_SetActionPhase(p, 8);
+                Player_SetActionPhase(p, SPIN_ATTACK_SPIN);
             }
             break;
-        case 5:
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x25), 0x40, 1);
-            if (p->inputKeys[1] & 2)
+        case SPIN_ATTACK_SHOOT:
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_FIRE), 0x40, 1);
+            if (p->inputKeys[1] & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (++p->tetherFrame > 4)
-                Player_SetActionPhase(p, 6);
+                Player_SetActionPhase(p, SPIN_ATTACK_SHOOT_RECOVER);
             break;
-        case 6: {
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40, 1);
-            if (p->inputKeys[1] & 2)
+        case SPIN_ATTACK_SHOOT_RECOVER:
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
+            if (p->inputKeys[1] & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.bufferedAttack = 0;
-                p->tetherPhase = 1;
+                p->tetherPhase = SPIN_ATTACK_RAISE;
             } else if (++p->tetherFrame > 14) {
                 p->statModifierContext.bufferedAttack = 0;
-                Player_SetActionPhase(p, 7);
+                Player_SetActionPhase(p, SPIN_ATTACK_END);
             }
             break;
-        }
-        case 7:
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x23), 0x40, 1);
+        case SPIN_ATTACK_END:
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_READY), 0x40, 1);
             if (++p->tetherFrame > 4)
                 ActorSequence_Begin(p, 0, 0);
             break;
-        case 8: {
+        case SPIN_ATTACK_SPIN: {
             struct ContactPosition offset, size;
             struct ContactPosition pos;
             s32 angle;
@@ -171,11 +193,12 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
             Collider_Refresh(&p->statModifierContext.attackCollider);
             p->facing = ((p->statModifierContext.contactTimer + 15) & 255) >> 5;
             Player_UpdateFacingSide(p);
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x25), 0x40, 1);
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_FIRE), 0x40, 1);
             if (!p->tetherFrame)
-                Sound_PlaySong(0x57C);
+                Sound_PlaySong(SOUND_PLAYER_SPIN_ATTACK_SPIN);
             if (++p->tetherFrame >= (p->statModifierContext.chargeTier << 5)) {
-                Player_SetActionPhase(p, 6);
+                Player_SetActionPhase(p, SPIN_ATTACK_SHOOT_RECOVER);
             }
             break;
         }

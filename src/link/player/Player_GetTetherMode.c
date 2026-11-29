@@ -2,7 +2,7 @@
 #include "player/player.h"
 u32 Player_GetTetherMode(struct Player *s)
 {
-    s8 *action = (s8 *)&s->thresholdMode;
+    s8 *action = &s->actionRequest.kind;
     if (*action < 0)
         return s->tetherMode;
     if (((u8 *)action)[1] == 0)

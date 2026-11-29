@@ -4,6 +4,7 @@
 #include "engine/video/display_sequence_sprite.h"
 #include "ui/hud/scene_indicator.h"
 #include "effects/particles/impact_burst.h"
+#include "engine/video/sprite.h"
 
 struct AnimatedParticleManager *ImpactBurstManager_Create(int, int);
 int Mod(int, int);
@@ -26,8 +27,7 @@ int ImpactBurst_Create(int count, struct ContactPosition *position,
         return -1;
     emitted = 0;
     for (i = 0; i < 32; i++) {
-        struct AnimatedParticle *particle =
-            &((struct AnimatedParticleManager *)gAnimatedParticleManager)->pieces[i];
+        struct AnimatedParticle *particle = &gAnimatedParticleManager->pieces[i];
         struct DisplaySequenceSprite *sprite = &particle->sprite;
         if (!particle->active) {
             int pitch, yaw;
@@ -68,16 +68,16 @@ int ImpactBurst_Create(int count, struct ContactPosition *position,
                 particle->horizontalStart =
                     config->horizontalStart + Mod(ParticleRandom_ReadDirectSample(gRandomTable),
                                                   config->horizontalStartRange);
-            if (config->flags & 1)
-                sprite->flags |= 512;
+            if (config->flags & IMPACT_BURST_EVEN_PHASE_ONLY)
+                sprite->flags |= DISPLAY_SPRITE_HIDE_ODD_PHASE;
             else {
-                sprite->flags &= ~512;
-                sprite->flags &= ~1024;
+                sprite->flags &= ~DISPLAY_SPRITE_HIDE_ODD_PHASE;
+                sprite->flags &= ~DISPLAY_SPRITE_HIDE_EVEN_PHASE;
             }
-            if (config->flags & 2)
-                sprite->flags |= 16;
+            if (config->flags & IMPACT_BURST_SCREEN_SPACE)
+                sprite->flags |= DISPLAY_SPRITE_SCREEN_SPACE;
             else
-                sprite->flags &= ~16;
+                sprite->flags &= ~DISPLAY_SPRITE_SCREEN_SPACE;
             particle->direction.x = gUnk_086149C4[(yaw + 64) & 255];
             particle->direction.y = gUnk_086149C4[pitch & 255];
             particle->direction.z = gUnk_086149C4[yaw & 255];
@@ -88,33 +88,21 @@ int ImpactBurst_Create(int count, struct ContactPosition *position,
                 AnimData_Load(&particle->resource, 0x61f9);
                 AnimData_SelectPaletteBank(&particle->resource, 0x29f);
                 IndicatorSprite_SetFrame(&particle->sprite, 32);
-                Anim_SetSequence(
-                    &particle->anim,
-                    ((struct AnimatedParticleManager *)gAnimatedParticleManager)->resources[1], 6,
-                    0, 0);
+                Anim_SetSequence(&particle->anim, gAnimatedParticleManager->resources[1], 6, 0, 0);
             } else if (particle->type == 6) {
                 AnimData_Load(&particle->resource, 0x61f9);
                 AnimData_SelectPaletteBank(&particle->resource, 0x2a7);
                 IndicatorSprite_SetFrame(&particle->sprite, 32);
-                Anim_SetSequence(
-                    &particle->anim,
-                    ((struct AnimatedParticleManager *)gAnimatedParticleManager)->resources[1], 6,
-                    0, 0);
+                Anim_SetSequence(&particle->anim, gAnimatedParticleManager->resources[1], 6, 0, 0);
             } else if (particle->type == 7) {
                 AnimData_Load(&particle->resource, 0x61f9);
                 AnimData_SelectPaletteBank(&particle->resource, 0x2a6);
                 IndicatorSprite_SetFrame(&particle->sprite, 45);
-                Anim_SetSequence(
-                    &particle->anim,
-                    ((struct AnimatedParticleManager *)gAnimatedParticleManager)->resources[1], 8,
-                    0, 0);
+                Anim_SetSequence(&particle->anim, gAnimatedParticleManager->resources[1], 8, 0, 0);
             } else {
                 AnimData_Load(&particle->resource, 0x4384);
                 AnimData_SelectPaletteBank(&particle->resource, particle->type + 182);
-                Anim_SetSequence(
-                    &particle->anim,
-                    ((struct AnimatedParticleManager *)gAnimatedParticleManager)->resources[0], 0,
-                    0, 0);
+                Anim_SetSequence(&particle->anim, gAnimatedParticleManager->resources[0], 0, 0, 0);
             }
             DisplaySequence_StepSprite(sprite, &particle->anim);
             sprite->position = *position;

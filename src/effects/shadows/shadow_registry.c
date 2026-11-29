@@ -124,14 +124,14 @@ s32 ShadowRegistry_Create(s32 id, s32 mode, struct SceneVec *position)
 
 s32 ShadowRegistry_CreateFromScript(void)
 {
-    struct ShadowScriptPosition position;
+    struct SceneVec position;
     s32 id = Script_GetKeywordValue('n', 0);
     s32 mode = Script_GetKeywordValue('m', 1);
     if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
         position.z = Script_GetValue();
-        return ShadowRegistry_Create(id, mode, (void *)&position);
+        return ShadowRegistry_Create(id, mode, &position);
     }
     return -1;
 }
@@ -160,7 +160,10 @@ s32 ShadowRegistry_SetEntryMode(u32 id, u32 mode)
 {
     struct ShadowRegistry *registry = ShadowRegistry_GetTask();
     struct ShadowRegistryEntry *entry;
-    if (registry == 0 || (entry = ShadowRegistry_FindEntry(registry, id)) == 0)
+    if (registry == 0)
+        return -1;
+    entry = ShadowRegistry_FindEntry(registry, id);
+    if (entry == 0)
         return -1;
     entry->mode = mode;
     if ((u8)mode == 1)
@@ -193,13 +196,13 @@ s32 ShadowRegistry_SetEntryPosition(u32 id, struct SceneVec *position)
 
 s32 ShadowRegistry_SetPositionFromScript(void)
 {
-    struct ShadowScriptPosition position;
+    struct SceneVec position;
     u32 id = Script_GetKeywordValue('n', 0);
     if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
         position.z = Script_GetValue();
-        return ShadowRegistry_SetEntryPosition(id, (void *)&position);
+        return ShadowRegistry_SetEntryPosition(id, &position);
     }
     return -1;
 }

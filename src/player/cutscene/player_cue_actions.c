@@ -55,7 +55,7 @@ void PlayerCue_BeginAcknowledgement(struct Player *player)
 void PlayerCue_AcknowledgePendingTrigger(struct Player *player)
 {
     if (player->cueAcknowledgementPending != 0) {
-        Trigger_ConsumePending(&player->cueReceiver, 1);
+        Trigger_ConsumePending(&player->cueReceiver.queue, 1);
         player->cueAcknowledgementPending = 0;
     }
 }
@@ -1842,17 +1842,6 @@ void PlayerCue_UpdateSideWalkTarget(struct Player *player)
 
 // confidence=low: tentative player cue role; see callback body.
 
-static inline void FoldSideFacingZero(struct Player *player)
-{
-    if (player->facing > 4) {
-        player->heading = (8 - player->facing) >> 1;
-        player->side = 1;
-    } else {
-        player->heading = player->facing >> 1;
-        player->side = 0;
-    }
-}
-
 static inline void FoldSideFacing(struct Player *player, u32 phase)
 {
     if (player->facing > 4) {
@@ -1881,7 +1870,13 @@ void PlayerCue_UpdateSideDeparture(struct Player *player)
                 else
                     ScreenTransition_SendCommand(3, 3, 4, 4, 4, 0x1FFF, 1);
             }
-            FoldSideFacingZero(player);
+            if (player->facing > 4) {
+                player->heading = (8 - player->facing) >> 1;
+                player->side = 1;
+            } else {
+                player->heading = player->facing >> 1;
+                player->side = 0;
+            }
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 2,
                              player->heading, player->side);
             PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
@@ -2636,7 +2631,7 @@ static inline void TargetDash_EmitTargetSpark(struct Player *player)
     verticalResult = &vel;
     verticalResult->y = vertical;
     q = &pos;
-    *q = (*(struct ContactPosition *)&player->cueDestination);
+    *q = player->cueDestination;
     q->y += 0x1E;
     DebrisMote_Create(&pos, &vel, 60, 1);
 }
@@ -2672,7 +2667,7 @@ static inline void TargetDash_EmitRelativeTargetSpark(struct Player *player)
     verticalResult = &vel;
     verticalResult->y = vertical;
     q = &pos;
-    *q = (*(struct ContactPosition *)&player->cueDestination);
+    *q = player->cueDestination;
     q->y += 0x1E;
     DebrisMote_Create(&pos, &vel, 60, 1);
 }

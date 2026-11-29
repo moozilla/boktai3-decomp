@@ -274,7 +274,7 @@ static inline void Lun_SelectDirectionalAnimation(struct RoomActor *actor, u32 s
 void Lun_UpdateDirectionalPoseNoSelect(struct RoomActor *actor)
 {
     struct SceneActorProfileEntry *entry =
-        (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+        SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
     u32 variant, flags;
     if (actor->field2B2)
         actor->field2B2 = 0;
@@ -304,7 +304,7 @@ void Lun_OnSpecialAnimation(struct ChaseActor *actor)
 void Lun_UpdateDirectionalPose(struct RoomActor *actor)
 {
     struct SceneActorProfileEntry *entry =
-        (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+        SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
     u32 variant, flags;
     if (actor->field2B2)
         actor->field2B2 = 0;
@@ -380,8 +380,8 @@ void Lun_TurnTowardSavedDirection(struct ChaseActor *actor)
     if (actor->base.frameCounter & 4) {
         u32 variant;
         u32 flags;
-        struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
-            actor->base.profileId, actor->base.profileMode, 1);
+        struct SceneActorProfileEntry *entry =
+            SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 1);
         SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
         if (SceneActorTurn_ActorFlags(actor, 0x10000))
             motion->direction += 32;
@@ -404,7 +404,7 @@ static inline u16 Flag(struct RoomActor *actor, u16 mask)
 void Lun_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame)
 {
     struct SceneActorProfileEntry *entry =
-        (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
+        SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
     u32 variant, flags;
     if (actor->field2B2)
         actor->field2B2 = 0;

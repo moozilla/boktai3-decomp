@@ -15,7 +15,7 @@ void VanargandHead_InitSecondaryCollider(struct DepartureActor *actor)
         position.y = actor->position.x >> 12;
         position.z = actor->position.x >> 12;
     } else {
-        position = *(struct PackedContactVector *)&actor->initialPosition;
+        position = actor->initialPosition;
     }
     size.x = 80;
     size.y = 120;

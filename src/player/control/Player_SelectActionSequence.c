@@ -45,7 +45,7 @@ s32 Player_SelectActionSequence(struct Player *p)
     u32 mode;
     if ((gEngineFlags & 0x1000) && (p->tetherMode == 10 || p->tetherMode == 11))
         return p->tetherMode;
-    if (p->tetherMode != 0x17 && (s8)p->movementAnimationState >= 0 && p->tetherMode != 0x26) {
+    if (p->tetherMode != 0x17 && p->controlSlot >= 0 && p->tetherMode != 0x26) {
         p->interactionResetCounter = 0;
         p->directionFrame = 0;
         p->terrainRecoveryCounter = 0;

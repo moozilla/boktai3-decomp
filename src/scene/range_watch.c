@@ -5,6 +5,8 @@ void SceneRangeWatch_CheckRange(struct SceneRangeWatch *watch)
 {
     s32 watchedValue = gGameState->unk876;
     u32 inside;
+    s32 values[3];
+    struct ScriptUtilityArguments args;
     if (watch->minimum <= watchedValue && watch->maximum >= watchedValue) {
         inside = 1;
         if (watch->inside == 1)
@@ -14,25 +16,21 @@ void SceneRangeWatch_CheckRange(struct SceneRangeWatch *watch)
         if (watch->inside == 0)
             return;
     }
-    {
-        s32 values[3];
-        struct ScriptUtilityArguments args;
-        values[0] = watchedValue;
-        values[1] = watch->arguments[0];
-        values[2] = watch->arguments[1];
-        /* Assign only the count bitfield; leave upper-half padding unspecified. */
-        args.count = 3;
-        args.values = values;
-        if (inside != 0) {
-            if (watch->enterScript != 0) {
-                Script_Call(watch->enterScript, &args);
-                watch->inside = 1;
-            }
-        } else {
-            if (watch->leaveScript != 0) {
-                Script_Call(watch->leaveScript, &args);
-                watch->inside = inside;
-            }
+    values[0] = watchedValue;
+    values[1] = watch->arguments[0];
+    values[2] = watch->arguments[1];
+    /* Assign only the count bitfield; leave upper-half padding unspecified. */
+    args.count = 3;
+    args.values = values;
+    if (inside != 0) {
+        if (watch->enterScript != 0) {
+            Script_Call(watch->enterScript, &args);
+            watch->inside = 1;
+        }
+    } else {
+        if (watch->leaveScript != 0) {
+            Script_Call(watch->leaveScript, &args);
+            watch->inside = inside;
         }
     }
 }

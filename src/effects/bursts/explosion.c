@@ -1,5 +1,9 @@
 #include "effects/bursts/explosion.h"
 
+/* Reaction flags and hit duration of the explosions created with default parameters. */
+#define EXPLOSION_REACTION_FLAGS 0x40000
+#define EXPLOSION_HIT_DURATION   60
+
 s32 Explosion_Update(struct Explosion *explosion)
 {
     if (explosion->delay) {
@@ -112,8 +116,8 @@ struct Explosion *Explosion_CreateImmediate(struct ContactPosition *position, u3
     struct Explosion *explosion = Task_Create(10, 188);
     if (explosion) {
         Task_SetCallbacks(explosion, Explosion_Update, Explosion_Destroy);
-        if (Explosion_Init(explosion, position, contactFlags, power, force, 262144, 60, palette,
-                           0) < 0) {
+        if (Explosion_Init(explosion, position, contactFlags, power, force,
+                           EXPLOSION_REACTION_FLAGS, EXPLOSION_HIT_DURATION, palette, 0) < 0) {
             Task_Kill(explosion);
             return 0;
         }
@@ -129,8 +133,8 @@ struct Explosion *Explosion_CreateDelayed(struct ContactPosition *position, u32 
     struct Explosion *explosion = Task_Create(10, 188);
     if (explosion) {
         Task_SetCallbacks(explosion, Explosion_Update, Explosion_Destroy);
-        if (Explosion_Init(explosion, position, contactFlags, power, force, 262144, 60, palette,
-                           delay) < 0) {
+        if (Explosion_Init(explosion, position, contactFlags, power, force,
+                           EXPLOSION_REACTION_FLAGS, EXPLOSION_HIT_DURATION, palette, delay) < 0) {
             Task_Kill(explosion);
             return 0;
         }

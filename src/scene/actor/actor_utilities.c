@@ -224,8 +224,7 @@ void SceneActorRoute_SelectRandomNextPoint(struct SceneActorRandomRoute *route)
     route->previousIndex = previous;
     route->cursor.pointIndex = next;
     route->cursor.unknown3 = 0;
-    route->cursor.point =
-        (void *)(Path_GetPointData(route->cursor.definition) + route->cursor.pointIndex * 8);
+    route->cursor.point = Path_GetPointData(route->cursor.definition) + route->cursor.pointIndex;
 }
 
 static inline struct SceneCell *CellProperties(s32 cell)
@@ -353,7 +352,7 @@ static inline s32 ActorParticles_NextRandom(void)
 
 void ActorParticles_SpawnDirectionalBurst(struct ChaseActor *actor, s32 amount)
 {
-    struct SceneExtent velocity, spread;
+    struct ContactPosition velocity, spread;
     u32 count;
     u32 angle;
     if (amount > 0) {
@@ -366,8 +365,7 @@ void ActorParticles_SpawnDirectionalBurst(struct ChaseActor *actor, s32 amount)
         spread.z = (ActorParticles_NextRandom() & 7) + 3;
         count = (ActorParticles_NextRandom() & 1) + 2;
         ImpactParticleGroup_SpawnBouncing(count, ActorMode_SelectOddStateVariant(actor),
-                                          (struct SceneExtent *)&actor->base.body.position,
-                                          &velocity, &spread, 45, 31);
+                                          &actor->base.body.position, &velocity, &spread, 45, 31);
     }
 }
 
@@ -387,7 +385,7 @@ static inline s32 ActorParticles_Half(s16 n)
 
 void ActorParticles_SpawnBurst(struct ChaseActor *actor)
 {
-    struct SceneExtent velocity, spread;
+    struct ContactPosition velocity, spread;
     u32 count;
     u32 sampleOrigin;
     velocity.x = ActorParticles_Half(actor->base.body.motion.x);
@@ -399,8 +397,7 @@ void ActorParticles_SpawnBurst(struct ChaseActor *actor)
     spread.z = (ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable) & 3) + 15;
     count = (ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable) & 3) + 4;
     ImpactParticleGroup_SpawnBouncing(count, ActorMode_SelectOddStateVariant(actor),
-                                      (struct SceneExtent *)&actor->base.body.position, &velocity,
-                                      &spread, 45, 31);
+                                      &actor->base.body.position, &velocity, &spread, 45, 31);
 }
 
 u32 ActorMode_SelectOddStateVariant(struct ChaseActor *actor)
@@ -422,7 +419,7 @@ u32 ActorMode_SelectOddStateVariant(struct ChaseActor *actor)
 
 void ActorParticles_SpawnWideBurst(struct ChaseActor *actor)
 {
-    struct SceneExtent velocity, spread;
+    struct ContactPosition velocity, spread;
     u32 count;
     velocity.x = -12;
     velocity.y = ActorParticles_NextRandom() & 7;
@@ -432,6 +429,5 @@ void ActorParticles_SpawnWideBurst(struct ChaseActor *actor)
     spread.z = 24;
     count = (ActorParticles_NextRandom() & 3) + 4;
     ImpactParticleGroup_SpawnBouncing(count, ActorMode_SelectOddStateVariant(actor),
-                                      (struct SceneExtent *)&actor->base.body.position, &velocity,
-                                      &spread, 60, 63);
+                                      &actor->base.body.position, &velocity, &spread, 60, 63);
 }

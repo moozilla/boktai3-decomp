@@ -12,7 +12,7 @@ s32 Player_UpdateStatThreshold(struct Player *p)
     s32 threshold;
     if (gEngineFlags & 0x1000) {
         threshold = Player_GetSelectedSlotActionScale();
-        if ((u8)(p->thresholdMode - 6) <= 5 && current >= threshold)
+        if ((u8)(p->actionRequest.kind - 6) <= 5 && current >= threshold)
             satisfied = 1;
         if (satisfied) {
             p->statModifierContext.thresholdSatisfied = 1;

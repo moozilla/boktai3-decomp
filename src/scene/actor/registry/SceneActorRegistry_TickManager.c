@@ -11,7 +11,7 @@ s32 SceneActorRegistry_TickManager(struct SceneActorRegistryManager *manager)
     SceneActorRegistry_ScheduleAvailableActors(manager);
     SceneActorRegistry_UpdateBackgroundFlag(manager);
     SceneActorRegistry_UpdateActors(manager);
-    mask = 0xFFFF3FFF;
+    mask = ~(REGISTRY_PALETTE_ADVANCED_MIMIC | REGISTRY_PALETTE_ADVANCED_GHOST);
     manager->flags &= mask;
     manager->frame++;
     return 0;

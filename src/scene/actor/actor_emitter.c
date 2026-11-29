@@ -276,6 +276,9 @@ struct ActorAction {
     void *owner;
 };
 
+/* Index of the extended modifier in the host's source list. */
+#define ACTOR_EXTENDED_MODIFIER_SOURCE 13
+
 struct ActorActionHost {
     u8 unknown0[0x48];
     u8 modifierSources[0x10];
@@ -295,10 +298,10 @@ void ActorAction_InitializeMode(struct ActorActionHost *host, void *owner)
     u8 *source = host->modifierSources;
     struct ActorAction *action = &host->action;
     action->callback = NULL;
-    host->action.active = 0;
+    action->active = 0;
     action->owner = owner;
     Memory_Clear(&action->unknown4, 16);
-    ScriptRecord_FindExtendedModifier(&action->unknown4, source[13]);
+    ScriptRecord_FindExtendedModifier(&action->unknown4, source[ACTOR_EXTENDED_MODIFIER_SOURCE]);
     switch (action->mode) {
         case 0:
             action->callback = ActorEmitter_TryEmit;

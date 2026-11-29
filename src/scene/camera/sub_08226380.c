@@ -5,7 +5,7 @@
 void Camera_PanTo(s32, void *);
 void sub_08226380(s32 speed, void *target)
 {
-    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera != NULL) {
         camera->completionMode = 0;
         Camera_PanTo(speed, target);

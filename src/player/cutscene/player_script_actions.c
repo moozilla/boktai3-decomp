@@ -22,7 +22,7 @@ void ScriptActor_BlockActionRequestsFromScript(void)
     s32 index = Script_GetActorIndex();
     struct Player *actor = gPlayers[index];
     if (actor != NULL)
-        actor->actionRequestBlocked = 1;
+        actor->actionRequest.blocked = 1;
 }
 
 void ScriptActor_AllowActionRequestsFromScript(void)
@@ -30,7 +30,7 @@ void ScriptActor_AllowActionRequestsFromScript(void)
     s32 index = Script_GetActorIndex();
     struct Player *actor = gPlayers[index];
     if (actor != NULL)
-        actor->actionRequestBlocked = 0;
+        actor->actionRequest.blocked = 0;
 }
 
 u8 ScriptActor_HasEnergyOverrideFromScript(void)

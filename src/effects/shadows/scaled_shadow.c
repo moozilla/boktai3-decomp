@@ -107,7 +107,7 @@ void ScaledShadowManager_OnTaskDestroy(void)
 
 s32 ScaledShadowManager_Init(struct ScaledShadowManager *manager, void *unused)
 {
-    gScaledShadowManager = (u32)manager;
+    gScaledShadowManager = manager;
     manager->head = 0;
     return 0;
 }
@@ -130,7 +130,7 @@ s32 ScaledShadow_Initialize(struct ScaledShadow *shadow, struct SceneVec *source
                             int minScale, int maxScale, int unknown57, int maxHeight, int minHeight,
                             int shift, int nearShift, int mode)
 {
-    struct ScaledShadowManager *manager = (void *)gScaledShadowManager;
+    struct ScaledShadowManager *manager = gScaledShadowManager;
     struct ScaledShadowSprite *sprite;
     if (!manager && !(manager = ScaledShadowManager_Create(0, 0)))
         return -1;
@@ -212,7 +212,7 @@ u32 ScaledShadow_Destroy(struct ScaledShadow *shadow)
 {
     Sprite_Remove(&shadow->sprite);
     if (gScaledShadowManager != 0)
-        ScaledShadowManager_RemoveShadow((void *)gScaledShadowManager, shadow);
+        ScaledShadowManager_RemoveShadow(gScaledShadowManager, shadow);
     return 0;
 }
 

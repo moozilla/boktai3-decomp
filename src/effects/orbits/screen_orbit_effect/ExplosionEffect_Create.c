@@ -9,8 +9,9 @@ struct ExplosionEffect *ExplosionEffect_Create(struct ContactPosition *position,
 
     if (effect) {
         Task_SetCallbacks(&effect->task, ExplosionEffect_Update, ExplosionEffect_Destroy);
-        if (ExplosionEffect_Init(effect, position, collisionId, attack, arg3, 0x240004, 60, palette,
-                                 0) < 0) {
+        if (ExplosionEffect_Init(effect, position, collisionId, attack, arg3,
+                                 EXPLOSION_EFFECT_REACTION_FLAGS, EXPLOSION_EFFECT_HIT_DURATION,
+                                 palette, 0) < 0) {
             Task_Kill(&effect->task);
             return NULL;
         }

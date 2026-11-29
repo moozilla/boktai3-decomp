@@ -16,7 +16,7 @@ struct SceneActorProfileList {
 };
 s32 SceneActorProfiles_FindDefaultIndex(u32);
 struct SceneActorProfile *SceneActorProfiles_Find(u32, u32);
-u32 SceneActorProfiles_GetEntryAddress(u32, u32, s32);
+struct SceneActorProfileEntry *SceneActorProfiles_GetEntryAddress(u32, u32, s32);
 s32 SceneActorProfiles_Add(u32, u32);
 s32 SceneActorProfiles_FindOrAdd(u32, u32);
 #endif

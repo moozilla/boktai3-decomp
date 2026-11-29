@@ -15,9 +15,9 @@ void SceneActorAnimation_UpdateFlashAlternatingRepeat(struct StateActor *p, int 
             sequence = 28;
         else
             sequence = 66;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartDirectionalAnimation(p, &actor->animation, &actor->animationResource,
                                               sequence, 2, 1, 0);
-        SceneActors_UpdateAnimation(p, &actor->animation, (int)&actor->animationResource);
+        SceneActors_UpdateAnimation(p, &actor->animation, &actor->animationResource);
         BackgroundFlash_BeginAlternating(actor->graphics.backgroundFlash);
         if (actor->graphics.stepTableKind == 1)
             Sound_PlaySongChecked(900);

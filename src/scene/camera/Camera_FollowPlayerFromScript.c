@@ -2,7 +2,7 @@
 #include "engine/ram.h"
 s32 Script_SeekToKeyword(s32);
 s32 Script_GetValue(void);
-void Camera_ReadMoveRate(void *);
+void Camera_ReadMoveRate(struct SceneCameraController *);
 void Camera_FollowPlayer(s32);
 void Camera_FollowPlayerFromScript(void)
 {

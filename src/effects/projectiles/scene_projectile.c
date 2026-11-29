@@ -110,7 +110,7 @@ void SceneProjectile_RespondToContact(void *unused, struct ContactCollider *cont
 {
     struct SceneProjectileParams *state = &projectile->params;
     if (projectile->params.mode == 1 && contact->contactFlags == 1)
-        ((struct SceneProjectilePool *)gSceneProjectilePool)->hitEvent = 1;
+        gSceneProjectilePool->hitEvent = 1;
     if (projectile->params.mode == 0) {
         if (gPlayers[0]->tetherMode != 26 && gPlayers[0]->positionResetTimer == 0) {
             if (Player_StartForcedStun((u8 *)gPlayers[0], 90) == 1)

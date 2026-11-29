@@ -29,6 +29,6 @@ void Player_UpdateDirectionRecovery(struct Player *p)
     Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.setupResource, 1, p->heading,
                      p->side);
     PlayerCue_StepSequence(&PlayerCue_Graphics(p)->sprite, &p->cueCollider.sequence);
-    if ((s8)p->movementAnimationState < 0)
+    if (p->controlSlot < 0)
         ActorSequence_Begin(p, 0, 0);
 }

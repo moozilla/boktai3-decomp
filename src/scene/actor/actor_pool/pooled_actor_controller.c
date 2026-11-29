@@ -2,10 +2,10 @@
 
 void Actor_InitControllerFromScript(struct PooledActor *actor)
 {
-    struct ActorScriptPosition position;
-    s32 scriptId = Script_GetKeywordValue(0x6e, 0);
+    struct ContactPosition position;
+    s32 scriptId = Script_GetKeywordValue('n', 0);
     s32 health;
-    if (Script_SeekToKeyword(0x70)) {
+    if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
         position.z = Script_GetValue();
@@ -14,21 +14,21 @@ void Actor_InitControllerFromScript(struct PooledActor *actor)
         position.y = 0;
         position.z = 0;
     }
-    Actor_InitEntity(actor, scriptId, Script_GetKeywordValue(0x64, 0), (void *)&position);
+    Actor_InitEntity(actor, scriptId, Script_GetKeywordValue('d', 0), &position);
     actor->flags = 0;
     actor->frameFlags = 0;
     actor->pendingDamage = 0;
     actor->damageSource = 0;
     actor->attackFlags = 0;
-    actor->targetRangeSquared = Script_GetKeywordValue(0x65, 0x10000);
-    actor->targetArc = Script_GetKeywordValue(0x45, 0x80);
+    actor->targetRangeSquared = Script_GetKeywordValue('e', 0x10000);
+    actor->targetArc = Script_GetKeywordValue('E', 0x80);
     actor->targetDistanceSquared = -1;
     actor->targetAngleDelta = 0x7f;
     actor->targetIndex = -1;
-    actor->targetCount = Script_GetKeywordValue(0x73, 1);
-    health = Script_GetKeywordValue(0x6c, 0x64);
+    actor->targetCount = Script_GetKeywordValue('s', 1);
+    health = Script_GetKeywordValue('l', 0x64);
     Actor_SetHealthLimits(actor, health, health);
-    if (Script_SeekToKeyword(0x53)) {
+    if (Script_SeekToKeyword('S')) {
         actor->bodyProperty = Script_GetValue();
         actor->attackProperty0 = Script_GetValue();
         actor->attackProperty1 = Script_GetValue();
@@ -47,8 +47,8 @@ void Actor_InitControllerFromScript(struct PooledActor *actor)
         actor->bodyProperty1 = 0;
         actor->bodyProperty2 = 0;
     }
-    actor->action = Script_GetKeywordValue(0x44, 0);
-    if (Script_SeekToKeyword(0x61)) {
+    actor->action = Script_GetKeywordValue('D', 0);
+    if (Script_SeekToKeyword('a')) {
         s32 i;
         for (i = 0; i < 4; i++)
             actor->actionParameters[i] = Script_GetValue();

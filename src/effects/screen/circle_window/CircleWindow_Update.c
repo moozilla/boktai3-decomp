@@ -1,5 +1,8 @@
 #include "global.h"
 #include "engine/video/render.h"
+#include "gba/io_reg.h"
+#define CIRCLE_WINDOW_MIN_RADIUS 512
+#define CIRCLE_WINDOW_MAX_RADIUS 4000
 struct Circle {
     u8 pad[24];
     s16 radius;
@@ -17,20 +20,20 @@ int CircleWindow_Update(struct Circle *p)
     p->y = 80;
     CircleWindow_GenerateScanlines(p, 1 - p->bank);
     gScanlineDmaSource = p->rows[p->bank];
-    gScanlineDmaTarget = (void *)0x04000040;
+    gScanlineDmaTarget = (void *)REG_ADDR_WIN0H;
     gScanlineDmaCount = 1;
     gScanlineDmaMode = 1;
     if (p->direction) {
         p->radius += p->step;
-        if (p->radius >= 4000) {
-            p->radius = 4000;
+        if (p->radius >= CIRCLE_WINDOW_MAX_RADIUS) {
+            p->radius = CIRCLE_WINDOW_MAX_RADIUS;
             if (p->dispose)
                 Task_Kill(p);
         }
     } else {
         p->radius -= p->step;
-        if (p->radius <= 512) {
-            p->radius = 512;
+        if (p->radius <= CIRCLE_WINDOW_MIN_RADIUS) {
+            p->radius = CIRCLE_WINDOW_MIN_RADIUS;
             if (p->dispose)
                 Task_Kill(p);
         }

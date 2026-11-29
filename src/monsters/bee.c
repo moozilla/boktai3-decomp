@@ -138,7 +138,7 @@ void Bee_UpdateTurnAnimation(struct RoomActor *actor)
     struct DisplaySequenceState *sequence;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         struct SceneActorProfileEntry *entry =
-            (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+            SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
         Bee_GetDirectionalFrameAndFlip(actor->body.direction, &variant, &flags);
         sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
         sequence->frameCount = 0;
@@ -146,7 +146,7 @@ void Bee_UpdateTurnAnimation(struct RoomActor *actor)
         body->savedFacing = actor->body.direction;
     } else if (body->savedFacing != actor->body.direction) {
         struct SceneActorProfileEntry *entry =
-            (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+            SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
         struct DisplaySequenceState *sequence =
             &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
         u32 frame = sequence->index, time = sequence->elapsed;
@@ -196,14 +196,14 @@ void Bee_UpdateFacingAnimation(struct RoomActor *actor)
     u32 variant, flags;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         struct SceneActorProfileEntry *entry =
-            (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+            SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
         Bee_GetDirectionalFrameAndFlip(actor->tracking.heading, &variant, &flags);
         Bee_SelectAnimation(actor, entry->value, variant, flags);
         SceneActorAnimation_SelectDirectionalEntry(actor, 1);
         body->savedFacing = actor->tracking.heading;
     } else if (body->savedFacing != actor->tracking.heading) {
         struct SceneActorProfileEntry *entry =
-            (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+            SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
         struct DisplaySequenceState *sequence =
             &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
         u32 frame = sequence->index, time = sequence->elapsed;
@@ -1117,13 +1117,9 @@ void Bee_FollowAnchorRoute(struct ChaseActor *actor)
     }
     Chase_Delta(&step, &actor->base.body.position, &route->points[route->index]);
     Chase_Delta(&delta, &actor->base.body.position, &route->anchor->position);
-    {
-        u32 heading = Math_Atan2(delta.x, delta.z);
-        actor->base.tracking.heading = heading;
-        actor->base.body.direction = heading;
-    }
-    if ((s16)route->remaining > 0 && step.x * step.x + step.z * step.z > 1024) {
-        n = Bee_Max(Math_ShiftTowardZero((s16)route->remaining, 5), 1);
+    actor->base.body.direction = actor->base.tracking.heading = Math_Atan2(delta.x, delta.z);
+    if (route->remaining > 0 && step.x * step.x + step.z * step.z > 1024) {
+        n = Bee_Max(Math_ShiftTowardZero(route->remaining, 5), 1);
         actor->base.body.motion.x +=
             Div(route->points[route->index].x - actor->base.body.position.x, n);
         actor->base.body.motion.z +=

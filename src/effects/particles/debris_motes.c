@@ -124,7 +124,7 @@ void EffectSlot_Release(void *unused, struct MovingParticleEntry *slot)
 
     if (slot->reset)
         slot->reset = 0;
-    pool = (void *)gSpriteBurstManager;
+    pool = gSpriteBurstManager;
     index = slot->index;
     pool->occupied &= ~(1 << index);
     slot->state = 0;
@@ -158,7 +158,7 @@ struct MovingParticleEntry *SpriteBurst_Create(const struct ContactPosition *pos
                                                const struct ContactPosition *velocity, u32 lifetime,
                                                u32 direction, u32 priority)
 {
-    struct MovingParticlePool *manager = (void *)gSpriteBurstManager;
+    struct MovingParticlePool *manager = gSpriteBurstManager;
     struct MovingParticleEntry *entry;
     u32 frame;
     if (!manager) {
@@ -246,7 +246,7 @@ s32 DebrisMote_InitPool(struct MovingParticlePool *pool)
 {
     pool->resource = AnimData_FindEntry(0x1c1e);
     pool->occupied = 0;
-    gSpriteBurstManager = (u32)pool;
+    gSpriteBurstManager = pool;
     return 0;
 }
 
@@ -254,7 +254,7 @@ struct MovingParticlePool *DebrisMote_EnsurePool(void)
 {
     struct MovingParticlePool *pool;
     if (gSpriteBurstManager != 0)
-        return (void *)gSpriteBurstManager;
+        return gSpriteBurstManager;
     pool = Task_Create(10, sizeof(*pool));
     if (pool != 0) {
         Task_SetCallbacks(pool, (void (*)(void *))DebrisMote_UpdatePool,

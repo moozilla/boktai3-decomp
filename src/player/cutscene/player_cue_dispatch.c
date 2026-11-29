@@ -9,7 +9,7 @@ void Player_RegisterSceneMessageReceiver(struct Player *player)
 
 void Player_UnregisterSceneMessageReceiver(struct Player *player)
 {
-    SceneMessages_UnregisterReceiver((struct SceneMessageReceiver *)&player->cueReceiver);
+    SceneMessages_UnregisterReceiver(&player->cueReceiver);
 }
 
 static inline s32 PlayerCue_ReadArgument(const struct SceneEventCommand *command, u32 index)
@@ -20,7 +20,7 @@ static inline s32 PlayerCue_ReadArgument(const struct SceneEventCommand *command
 
 void PlayerCue_Dispatch(struct Player *player)
 {
-    struct SceneEventReceiver *receiver = &player->cueReceiver;
+    struct SceneEventReceiver *receiver = &player->cueReceiver.queue;
     s32 index;
     struct ContactPosition position, walkDestination, runDestination;
     struct SceneVec dashDestination;

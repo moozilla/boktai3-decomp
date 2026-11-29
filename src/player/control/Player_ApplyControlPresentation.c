@@ -20,9 +20,8 @@ void Player_ApplyControlPresentation(struct Player *p)
         if (Player_GetControlFlags(p, 16))
             p->followTarget = NULL;
         else if (!p->followTarget) {
-            void *position = &p->movementContactFlags;
-            CellObject_Init(position, &p->position);
-            p->followTarget = position;
+            CellObject_Init(&p->movementContactFlags, &p->position);
+            p->followTarget = &p->movementContactFlags;
         }
     }
     Obj_StepPosition(&p->positionalEffectGroup);

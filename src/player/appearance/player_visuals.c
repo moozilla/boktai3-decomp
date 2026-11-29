@@ -150,7 +150,7 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
     }
     if (!p->actionEighteenDuration) {
         if (gEngineFlags & 0x1000)
-            effect = WirelessGame_GetSelectedEquipmentEffect((s8)p->thresholdMode) - 1;
+            effect = WirelessGame_GetSelectedEquipmentEffect(p->actionRequest.kind) - 1;
         else
             effect = Player_GetUsableEnchantment(p);
         if (effect >= 0) {
@@ -439,10 +439,9 @@ void Player_EmitQueuedEffects(struct Player *p)
 {
     u8 count = p->movementModifierActive;
     if (count) {
-        s32 i = count;
-        do
+        s32 i;
+        for (i = count; i != 0; i--)
             SceneActor_StartRandomizedEffect(p);
-        while (--i);
     }
 }
 
@@ -455,10 +454,9 @@ void Player_FlushQueuedEffects(struct Player *p)
     } else {
         u8 count = p->movementModifierActive;
         if (count) {
-            s32 i = count;
-            do
+            s32 i;
+            for (i = count; i != 0; i--)
                 SceneActor_StartRandomizedEffect(p);
-            while (--i);
         }
     }
 }
@@ -937,7 +935,7 @@ void Player_InitEffects(struct Player *p)
     gPlayerDirectionLatch = 1;
     gForceDirectionMode = 1;
     gPlayerEffectPendingCount = 0;
-    p->movementAnimationState = 255;
+    p->controlSlot = -1;
 }
 
 s16 Player_GetEffectIntensity(void)
@@ -1352,7 +1350,7 @@ void Player_ConfigureActionCollider(struct Player *p)
 {
     struct SceneVec size, offset;
     s32 category;
-    void *collider = &p->statModifierContext.attackCollider;
+    struct ContactCollider *collider = &p->statModifierContext.attackCollider;
     if (p->actionMode != 6) {
         switch (p->statModifierContext.statBOverrideEnabled) {
             case 0:
@@ -1376,7 +1374,7 @@ void Player_ConfigureActionCollider(struct Player *p)
                 category = 16;
                 p->statModifierContext.actionTimer = 32;
                 p->statModifierContext.contactParameter = 20;
-                p->actionSelectionStamp = 0;
+                p->actionRequest.latched = 0;
                 break;
             default:
                 return;
@@ -1580,7 +1578,7 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
 {
     s32 i;
     struct SceneValueConsumableDefinition *override;
-    state->special = 0;
+    state->collisionFlags = 0;
     for (i = 0; i < 3; i++)
         state->bonus[i] = 0;
     if (p) {
@@ -1833,14 +1831,14 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
                     state->bonus[2] += item->effects[0].amount;
                     break;
                 case 72:
-                    state->special = 1;
+                    state->collisionFlags = 1;
                     SetEquipmentFlag(p, 19);
                     break;
                 case 73:
-                    state->special = 2;
+                    state->collisionFlags = 2;
                     break;
                 case 74:
-                    state->special = 64;
+                    state->collisionFlags = 64;
                     break;
                 case 75:
                     SetEquipmentFlag(p, 17);
@@ -1916,7 +1914,7 @@ void Player_RefreshStatsAndVitals(struct Player *);
 
 void Player_RefreshEquipmentWithOptions(struct Player *p, s32 unused, s32 flag)
 {
-    PlayerAction_RefreshFlagState(p, (void *)p->actionFlagState, flag);
+    PlayerAction_RefreshFlagState(p, &p->equipmentState, flag);
     Player_RefreshStatsAndVitals(p);
     p->movementStatTimer = 0;
 }
@@ -1941,9 +1939,9 @@ s32 Player_GetEnchantmentEnergyCost(struct Player *p)
 {
     s32 v;
     s32 pct;
-    if ((s8)p->thresholdMode < 0)
+    if (p->actionRequest.kind < 0)
         return 0;
-    v = ActorParameter_GetModeValue((s8)p->thresholdMode);
+    v = ActorParameter_GetModeValue(p->actionRequest.kind);
     pct = 100;
     if (p != 0 && Player_ReadStatusBits(&p->actionFlags, 0x1000))
         pct = 50;
@@ -1981,9 +1979,9 @@ s32 Player_CanAffordEnchantment(struct Player *);
 
 s32 Player_GetUsableEnchantment(struct Player *p)
 {
-    if (p->actionSelectionStamp != 0 && Player_CanAffordEnchantment(p) != 0 &&
+    if (p->actionRequest.latched != 0 && Player_CanAffordEnchantment(p) != 0 &&
         (u8)(p->statModifierContext.statBOverrideEnabled - 3) > 1)
-        return (s8)p->thresholdMode;
+        return p->actionRequest.kind;
     return -1;
 }
 
@@ -2011,7 +2009,7 @@ s32 PileTrap_IsActive(void *);
 
 s32 Player_SelectRequestedActionMode(struct Player *p)
 {
-    struct PlayerActionRequest *request = (struct PlayerActionRequest *)&p->thresholdMode;
+    struct PlayerActionRequest *request = &p->actionRequest;
 
     if (request->kind < 0 || !request->enabled || request->blocked)
         return p->tetherMode;
@@ -2048,7 +2046,7 @@ s32 Player_SelectRequestedActionMode(struct Player *p)
 
 void Player_SetActionRequest(struct Player *p, s32 kind)
 {
-    struct PlayerActionRequest *request = (struct PlayerActionRequest *)&p->thresholdMode;
+    struct PlayerActionRequest *request = &p->actionRequest;
     if (request->kind != kind) {
         if (request->latched) {
             request->latched = 0;
@@ -2093,7 +2091,7 @@ s32 Player_GetSelectedAbility(struct Player *p)
 
 void Player_InitActionRequest(struct Player *p)
 {
-    struct PlayerActionRequest *request = (struct PlayerActionRequest *)&p->thresholdMode;
+    struct PlayerActionRequest *request = &p->actionRequest;
     if (gEngineFlags & 0x1000)
         request->kind = 0xFF;
     else
@@ -2134,12 +2132,9 @@ void Player_ClearDirectionHistory(struct Player *p)
 
 void Player_InitEventProcedureFromScript(struct Player *p)
 {
-    s32 v;
-
-    v = Script_SeekToKeyword(0x52);
-    if (v != 0) {
+    if (Script_SeekToKeyword(0x52)) {
         p->eventProcedure = Script_GetValue();
     } else {
-        p->eventProcedure = v;
+        p->eventProcedure = 0;
     }
 }

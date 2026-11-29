@@ -19,7 +19,7 @@ void CallbackList_SubtractStateTenValue(struct ActorStats *stats, struct ActorAb
         stats->value = 0;
 }
 
-u32 CallbackStatus_ResetSelectorAndTest(struct ActorAbility *ability)
+s32 CallbackStatus_ResetSelectorAndTest(struct ActorAbility *ability)
 {
     ability->request = 0xff;
     if (!Modifier_IsFourthSourceReady(ability))
@@ -204,39 +204,39 @@ void Modifier_InitFourthSourceEffect(struct ActorStats *stats, u32 owner)
     Memory_Clear(&ability->id, 0xc);
     if (ScriptRecord_FindAttributeModifier(&ability->id,
                                            (s8)selection[ACTOR_ABILITY_FOURTH_SOURCE]) < 0) {
-        ability->callback = (void (*)(void))CallbackStatus_ResetSelectorAndTest;
+        ability->callback = CallbackStatus_ResetSelectorAndTest;
         ability->enabled = 0;
     } else {
         switch (ability->kind) {
             case 0:
-                ability->callback = (void (*)(void))ActorAbility_SpawnProjectile;
+                ability->callback = ActorAbility_SpawnProjectile;
                 ability->enabled = 1;
                 break;
             case 1:
-                ability->callback = (void (*)(void))ActorAbility_ActivatePaletteEffect;
+                ability->callback = ActorAbility_ActivatePaletteEffect;
                 ability->enabled = 1;
                 break;
             case 2:
-                ability->callback = (void (*)(void))ActorAbility_SpawnAlternateProjectile;
+                ability->callback = ActorAbility_SpawnAlternateProjectile;
                 ability->enabled = 1;
                 break;
             case 3:
-                ability->callback = (void (*)(void))ActorAction_TrySpawn;
+                ability->callback = ActorAction_TrySpawn;
                 ability->enabled = 1;
                 break;
             case 4:
-                ability->callback = (void (*)(void))ModifierAction_ActivateCost;
+                ability->callback = ModifierAction_ActivateCost;
                 ability->enabled = 1;
                 break;
             case 5:
-                ability->callback = (void (*)(void))ActorAbility_UpdateRecovery;
+                ability->callback = ActorAbility_UpdateRecovery;
                 ability->enabled = 1;
                 break;
         }
     }
 }
 
-s32 ModifierAction_SpawnBurst(struct ActorStats *stats, void *target)
+s32 ModifierAction_SpawnBurst(struct ActorStats *stats, s32 palette)
 {
     struct ActorAbility *ability = &stats->ability;
     ability->request = 0xff;
@@ -244,7 +244,7 @@ s32 ModifierAction_SpawnBurst(struct ActorStats *stats, void *target)
         if (!ability->cooldown) {
             ability->cooldown = ability->interval;
             CallbackList_SubtractStateTenValue(stats, ability, 0);
-            PalFade_Start(stats, 0x385, 0x385, (s32)target, stats->recoveryValue, 16, 4, 0);
+            PalFade_Start(stats, 0x385, 0x385, palette, stats->recoveryValue, 16, 4, 0);
             ability->remaining = ability->duration;
             Sound_PlaySong(0x3e3);
         }
@@ -290,19 +290,19 @@ s32 Modifier_EvaluateThirdSourceModeTwo(struct ActorSecondaryAbility *ability)
 void ModifierAction_InitializeSecondary(struct ActorStats *stats, u32 argument)
 {
     u8 *selection = stats->state48;
-    struct ActorSecondaryAbility *ability = (void *)&stats->secondaryCallback;
+    struct ActorSecondaryAbility *ability = &stats->secondary;
     ability->callback = NULL;
     ability->enabled = 0;
     ability->argument = argument;
-    Memory_Clear(ability->config, 12);
-    ScriptRecord_FindModifier(ability->config, selection[ACTOR_ABILITY_THIRD_SOURCE]);
+    Memory_Clear(&ability->id, 12);
+    ScriptRecord_FindModifier(&ability->id, selection[ACTOR_ABILITY_THIRD_SOURCE]);
     switch (ability->kind) {
         case 1:
-            ability->callback = (void (*)(void))Modifier_EvaluateThirdSourceModeOne;
+            ability->callback = Modifier_EvaluateThirdSourceModeOne;
             ability->enabled = 1;
             break;
         case 2:
-            ability->callback = (void (*)(void))Modifier_EvaluateThirdSourceModeTwo;
+            ability->callback = Modifier_EvaluateThirdSourceModeTwo;
             ability->enabled = 1;
             break;
     }
@@ -311,7 +311,7 @@ void ModifierAction_InitializeSecondary(struct ActorStats *stats, u32 argument)
 void Modifier_InitSourceInfo(struct ActorStats *stats, u32 argument)
 {
     u8 *selection = stats->state48;
-    struct ActorAbilitySourceInfo *info = (void *)&stats->sourceInfoId;
+    struct ActorAbilitySourceInfo *info = &stats->sourceInfo;
     info->argument = argument;
     Memory_Clear(info, 8);
     ScriptRecord_FindByteModifier(info, selection[ACTOR_ABILITY_BYTE_SOURCE]);

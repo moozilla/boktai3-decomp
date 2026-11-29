@@ -188,8 +188,7 @@ void Crow_UpdateDirectionalPose(struct ChaseActor *actor)
     if (!SceneActorControl_TakeFlag(&actor->base.field2B2))
         return;
     body = &actor->base.body;
-    entry = (void *)SceneActorProfiles_GetEntryAddress(actor->base.profileId,
-                                                       actor->base.profileMode, 2);
+    entry = SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 2);
     Crow_GetDirectionalFrameAndFlip(body->direction, &variant, &flags);
     Crow_SelectAnimation(&actor->base, entry->value, variant, flags);
 }

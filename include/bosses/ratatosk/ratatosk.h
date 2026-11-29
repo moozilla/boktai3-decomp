@@ -79,7 +79,7 @@ struct Ratatosk {
     void *attachment; /* 0x14C: Ratatosk_PlayAttachmentEffect. */
     s16 attachmentParams[2];
     u8 unknown154[0x17C - 0x154];
-    u32 actionCounter; /* 0x17C: frames or events counted by the current action. */
+    s32 actionCounter; /* 0x17C: frames or events counted by the current action. */
     s32 sequence;      /* 0x180: step of the current action's sequence. */
     u32 sequenceDone;  /* 0x184 */
     struct ContactCollider hurtCollider;     /* 0x188: Ratatosk_InitHurtCollider. */

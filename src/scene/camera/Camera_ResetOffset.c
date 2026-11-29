@@ -4,7 +4,7 @@
 
 void Camera_ResetOffset(s32 duration)
 {
-    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera != NULL) {
         if (duration <= 1) {
             camera->secondaryMode = 0;

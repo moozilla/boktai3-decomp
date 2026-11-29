@@ -227,7 +227,7 @@ next:
                 if ((u8)SceneActorPalette_ApplyTransition(manager, actor)) {
                     if (TransitionComplete(manager)) {
                         u32 bank;
-                        manager->flags &= ~0x22000;
+                        manager->flags &= ~(REGISTRY_PALETTE_ACTIVE | REGISTRY_PALETTE_AUXILIARY);
                         flagField = (void *)&actor->base.statusFlags;
                         SceneActorChase_ClearWordFlags(&flagField->word, 0x200000);
                         bank = DefaultPalette(actor);

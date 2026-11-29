@@ -8,14 +8,12 @@ static inline void GetSourcePosition(s32 index, struct TrailVector *sourcePositi
         sourcePosition->x = 0;
         sourcePosition->y = 0;
         sourcePosition->z = 0;
-        return;
     } else {
         struct ScenePoolPlayer *other = gParticipantActors[index];
         if (other == 0) {
             sourcePosition->x = 0;
             sourcePosition->y = 0;
             sourcePosition->z = 0;
-            return;
         } else {
             sourcePosition->x = other->position[0];
             sourcePosition->y = other->position[1];

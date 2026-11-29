@@ -6,7 +6,7 @@ s32 Player_GetSpecialAttackPower(struct Player *, s32, s32);
 
 s32 Player_CalculateBaseAttackPower(struct Player *p, s32 bonus)
 {
-    struct EquipmentFlagState *equipment = (struct EquipmentFlagState *)p->actionFlagState;
+    struct EquipmentFlagState *equipment = &p->equipmentState;
     s32 sum = (s16)equipment->bonus[2] + p->derivedStats[2] + bonus;
 
     switch (p->statModifierContext.statBOverrideEnabled) {

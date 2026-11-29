@@ -56,31 +56,31 @@ void Player_UpdateTerrainRecoil(struct Player *p)
             z = p->terrainTarget->z - p->position.z;
             p->velocityX = eighth(x);
             p->velocityZ = eighth(z);
-            if (p->unk461[0] <= 5) {
-                if (!(p->unk461[0] & 1)) {
+            if (p->recoilEffectCount <= 5) {
+                if (!(p->recoilEffectCount & 1)) {
                     Sound_PlaySong(0x191);
                     RecoilPuff_Spawn(&p->position);
                 }
-                p->unk461[0]++;
+                p->recoilEffectCount++;
             }
         } else if (p->terrainRecoveryActive) {
             x = p->terrainTarget->x - p->position.x;
             z = p->terrainTarget->z - p->position.z;
             p->velocityX = eighth(x);
             p->velocityZ = eighth(z);
-            if (p->unk461[0] <= 5) {
-                if (!(p->unk461[0] & 1)) {
+            if (p->recoilEffectCount <= 5) {
+                if (!(p->recoilEffectCount & 1)) {
                     Sound_PlaySong(0x191);
                     SparkParticle_Spawn(&p->position, 1, 0, 0, 0, 12, 2, 2);
                 }
-                p->unk461[0]++;
+                p->recoilEffectCount++;
             }
         } else if (p->actionActive489) {
             x = p->terrainTarget->x - p->position.x;
             z = p->terrainTarget->z - p->position.z;
             p->velocityX = eighth(x);
             p->velocityZ = eighth(z);
-            p->unk461[0]++;
+            p->recoilEffectCount++;
         } else {
             angle = ((p->facing + 5) & 7) << 5;
             value = gUnk_086149C4[(angle + 64) & 255] * p->directionFrame;
@@ -96,15 +96,15 @@ void Player_UpdateTerrainRecoil(struct Player *p)
         p->terrainRecoveryActive = 0;
         p->actionActive489 = 0;
         if (p->movementModifierKind == 3 && p->movementModifierActive) {
-            p->unk461[0] = 0;
+            p->recoilEffectCount = 0;
             ActorSequence_Begin(p, 0x16, 0);
         } else if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x2A), 64, 1)) {
             Player_UpdateFacingSide(p);
             if (p->positionResetTimer && !(gEngineFlags & 0x1000)) {
-                p->unk461[0] = 0;
+                p->recoilEffectCount = 0;
                 ActorSequence_Begin(p, 0x15, 0);
             } else {
-                p->unk461[0] = 0;
+                p->recoilEffectCount = 0;
                 ActorSequence_Begin(p, 0, 0);
             }
         }

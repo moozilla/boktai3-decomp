@@ -214,7 +214,7 @@ static inline void Slime_SelectWaitAnimation(struct RoomActor *actor, s32 index,
                                              u32 inputFlags)
 {
     struct SceneActorProfileEntry *entry =
-        (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, index);
+        SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, index);
     u32 selection = entry->value;
     u32 flags = inputFlags;
     u32 force;

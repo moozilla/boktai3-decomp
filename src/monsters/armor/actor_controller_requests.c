@@ -10,8 +10,8 @@ s32 DirectionalActor_TryBeginState(struct SceneCombatActor *actor, u32 state)
     actor->action = state;
     actor->actionPhase = 0;
     actor->actionCounter = 0;
-    actor->colliderGroup.colliders[0].flags |= 4;
-    actor->flags &= 0xfffd;
+    actor->colliderGroup.colliders[0].flags |= CONTACT_COLLIDER_DISABLED;
+    actor->flags &= ~SCENE_COMBAT_ACTOR_GUARDING;
     return 1;
 }
 
@@ -139,15 +139,13 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
                                           s32 attackMode)
 {
     struct ContactPosition targetPosition;
-    u32 result;
     if ((actor->behaviorCounter & 7) == 0) {
         targetPosition.x = gGameState->positionX;
         targetPosition.y = gGameState->positionY;
         targetPosition.z = gGameState->positionZ;
-        result = Terrain_ApplyBlocked(&actor->navigation, &actor->navigation.referencePosition,
-                                      &targetPosition);
-        if (result == 1) {
-            actor->behaviorPhase = result;
+        if (Terrain_ApplyBlocked(&actor->navigation, &actor->navigation.referencePosition,
+                                 &targetPosition) == 1) {
+            actor->behaviorPhase = 1;
         } else if (ActorController_IsNearTarget(actor) == 0) {
             actor->behaviorPhase = 1;
         }

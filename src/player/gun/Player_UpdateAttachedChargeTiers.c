@@ -34,17 +34,20 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
     }
     switch (p->tetherPhase) {
         case 0:
-            if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x23), 64, 1)) {
+            if (Player_SetAnimation(
+                    p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_READY), 64,
+                    1)) {
                 p->contactCounted = 0;
                 Player_SetActionPhase(p, 1);
             }
             break;
         case 1:
             if (!p->tetherFrame)
-                Sound_PlaySong(0x1F7);
+                Sound_PlaySong(SOUND_PLAYER_CHARGE_START);
             if (p->inputKeys[0] & 2) {
                 Player_UpdateAttackFacing(p);
-                Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 64, 1);
+                Player_SetAnimation(
+                    p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
             }
             if (++p->tetherFrame > 6) {
                 s32 cost = Player_GetSpecialAttackDescriptor(p->statModifierContext.actionKind)[2];
@@ -52,7 +55,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
                 p->contactMagnitude = 0;
                 cost = ActorResponse_Apply(p, cost);
                 if (p->currentStatB < cost) {
-                    Sound_PlaySong(0xD5);
+                    Sound_PlaySong(SOUND_PLAYER_CHARGE_NO_ENERGY);
                     Player_SetActionPhase(p, 5);
                     break;
                 }
@@ -66,17 +69,18 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
         case 2:
             p->statModifierContext.chargeSparkTimer++;
             if (++p->tetherFrame == 6)
-                Sound_PlaySong(0x1F8);
+                Sound_PlaySong(SOUND_PLAYER_CHARGE_BUILD);
             if (!(p->inputKeys[0] & 2)) {
                 Player_SetActionPhase(p, 5);
                 Player_UpdateAttachedEntryPosition(p);
                 break;
             }
             Player_UpdateAttackFacing(p);
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 64, 1);
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
             if (ProjectileTask_GetKind7Value(p->statModifierContext.attachedEntry) > 1) {
                 p->contactMagnitude = 30;
-                p->actionEighteenParameter = 0x16E;
+                p->actionEighteenParameter = PLAYER_FLASH_PALETTE;
                 p->actionEighteenDuration = 36;
                 Player_SetActionPhase(p, 3);
             }
@@ -90,12 +94,13 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
                 break;
             }
             Player_UpdateAttackFacing(p);
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 64, 1);
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
             if (ProjectileTask_GetKind7Value(p->statModifierContext.attachedEntry) > 2) {
                 p->contactMagnitude = 60;
-                p->actionEighteenParameter = 0x16E;
+                p->actionEighteenParameter = PLAYER_FLASH_PALETTE;
                 p->actionEighteenDuration = 36;
-                Sound_PlaySong(0x1F9);
+                Sound_PlaySong(SOUND_PLAYER_CHARGE_COMPLETE);
                 Player_SetActionPhase(p, 4);
             }
             Player_UpdateAttachedEntryPosition(p);
@@ -106,7 +111,8 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
                 Player_SetActionPhase(p, 5);
             } else {
                 Player_UpdateAttackFacing(p);
-                Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 64, 1);
+                Player_SetAnimation(
+                    p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
             }
             Player_UpdateAttachedEntryPosition(p);
             break;
@@ -118,7 +124,8 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
                     Player_SetActionPhase(p, 6);
                 p->statModifierContext.contactTimer++;
             }
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x25), 64, 1);
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_FIRE), 64, 1);
             if (p->inputKeys[1] & 2)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->contactMagnitude) {
@@ -143,7 +150,8 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             }
             break;
         case 6:
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 64, 1);
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
             if (p->inputKeys[1] & 2)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
@@ -156,7 +164,8 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             }
             break;
         case 7:
-            Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x23), 64, 1);
+            Player_SetAnimation(
+                p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_READY), 64, 1);
             if (++p->tetherFrame > 4)
                 ActorSequence_Begin(p, 0, 0);
             break;

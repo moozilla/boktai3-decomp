@@ -1,6 +1,7 @@
 #include "scene/motion/scene_actor_chase_reaction.h"
 #include "monsters/scene_route_sample.h"
 #include "global.h"
+#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "monsters/centipede/centipede_body.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/motion/scene_actor_terrain.h"
@@ -19,25 +20,6 @@ static inline u8 Take(u8 *p)
         return 1;
     }
     return 0;
-}
-
-static inline void State0(struct ChaseActor *a)
-{
-    a->base.state2A8 = 0;
-    a->base.phase2A9 = 0;
-    a->base.behavior2AA = 0;
-    a->base.counter2AC = 0;
-    a->base.field2B1 = 1;
-}
-
-static inline void State2(struct ChaseActor *a)
-{
-    u32 behavior = 2;
-    a->base.state2A8 = 0;
-    a->base.phase2A9 = 0;
-    a->base.behavior2AA = behavior;
-    a->base.counter2AC = 0;
-    a->base.field2B1 = 1;
 }
 
 struct SavedPair {
@@ -91,7 +73,7 @@ void CentipedeBody_UpdatePursuit(struct ChaseActor *actor)
         Centipede_SelectWanderRoute(actor);
     }
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) {
-        State0(actor);
+        SceneActorTerrain_EnterState(actor, 0, 0, 0);
         return;
     }
     if (body->hitReactionTimer <= 0)
@@ -112,7 +94,7 @@ void CentipedeBody_UpdatePursuit(struct ChaseActor *actor)
     Centipede_UpdateOscillation(actor, 120, 10);
     if (((s32)actor->base.counter2AC) > 800) {
         Centipede_SelectWanderRoute(actor);
-        State2(actor);
+        SceneActorTerrain_EnterState(actor, 0, 0, 2);
     } else
         actor->base.counter2AC++;
 }

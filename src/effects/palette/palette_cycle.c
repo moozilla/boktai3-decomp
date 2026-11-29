@@ -103,7 +103,7 @@ void PaletteCycle_Destroy(void)
 
 s32 PaletteCycle_Initialize(struct PaletteCycle *cycle)
 {
-    gPaletteCycle = (u32)cycle;
+    gPaletteCycle = cycle;
     cycle->entryCount = 0;
     PaletteCycle_RefreshBasePalette(cycle);
     return 0;
@@ -113,7 +113,7 @@ struct PaletteCycle *PaletteCycle_Create(void)
 {
     struct PaletteCycle *cycle;
     if (gPaletteCycle != 0)
-        return (void *)gPaletteCycle;
+        return gPaletteCycle;
     cycle = Task_Create(0xC, sizeof(*cycle));
     if (cycle != 0) {
         Task_SetCallbacks(cycle, (void *)PaletteCycle_Update, (void *)PaletteCycle_Destroy);

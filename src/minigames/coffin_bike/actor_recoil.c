@@ -113,7 +113,7 @@ void CoffinBike_ReceiveBodyContact(void *owner, struct SpatialEntry *other)
             angle = Math_Atan2(positions.diff.x, positions.diff.z);
             angle = (angle >> 5) << 5;
             CoffinBike_SetPolarVelocity(&vel, angle, msg->parameter);
-            durationScale = obj->secondaryConfig[0] >> 1;
+            durationScale = obj->secondary.config[0] >> 1;
             obj->knockback.forward = vel.x << 10;
             obj->knockback.lateral = vel.z << 10;
             obj->knockbackTimer = 60 - durationScale;
