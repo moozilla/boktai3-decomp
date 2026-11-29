@@ -33,11 +33,9 @@ void VanargandHead_DispatchPendingCommands(struct DepartureActor *owner)
         do {
             struct SceneEventDispatchState *scene = gSceneEventDispatchState;
             struct PendingCommand *command = (void *)receiver->pending[scene->phase][i];
-            u32 kind;
             SceneMessages_SetPendingTrigger(receiver, (void *)command);
-            kind = command->kind;
 
-            switch (kind) {
+            switch (command->kind) {
                 case 0:
                     actor->targetX = -100;
                     actor->targetMode = 1;
