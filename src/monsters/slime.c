@@ -307,10 +307,11 @@ void Anim_SetDurationScale(void *, u32);
 
 void Slime_UpdateWalkTransition(struct ChaseActor *actor)
 {
+    struct SceneActorAnimationSequenceDrawable *drawable;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectProfileEntry(&actor->base, 0xe);
-        Anim_SetDurationScale(
-            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);
+        drawable = actor->base.drawable;
+        Anim_SetDurationScale(&drawable->sequence, 0x40);
     }
     if (actor->base.restart != 0) {
         s32 r;
