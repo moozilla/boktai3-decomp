@@ -143,8 +143,10 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
                         goto aligned3;
                     goto reset;
                 aligned3:
-                    if ((ay <= 127) && (ax <= 1))
-                        goto attack2;
+                    if ((ay <= 127) && (ax <= 1)) {
+                        ActorController_SetBehavior(p, 3);
+                        break;
+                    }
                 } else
                     goto reset;
                 ActorController_SetBehaviorIfFinished(p, 21);
