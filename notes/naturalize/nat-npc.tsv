@@ -3466,3 +3466,5 @@ src/link/menu/LinkMenu_ExchangePayload.c	LinkMenu_ExchangePayload	minor	-	1	LINK
 src/link/player/LinkPlayer_IsAbilityIdValid.c	LinkPlayer_IsAbilityIdValid	minor	-	1	ge helper removed; plain if/return
 src/link/player/LinkPlayer_InitializeActor.c	LinkPlayer_InitializeActor	minor	-	1	effectPosition typed struct ContactPosition: byte-array casts replaced by struct copy and member stores (all users)
 src/link/player/sub_0823A2E4.c	sub_0823A2E4	minor	-	1	effectPosition typed struct ContactPosition: byte-array casts replaced by struct copy and member stores (all users)
+src/link/player/sub_0823A2E4.c	sub_0823A2E4	minor	minor	1	unchanged: callback bare block stays: passing the field directly loads it before the effect address (ROM forms the field address first); effect position casts fixed separately
+src/link/player/SpriteEffect_UpdateBriefAnimation.c	SpriteEffect_UpdateBriefAnimation	minor	-	1	sprite passed as &p->sprite
