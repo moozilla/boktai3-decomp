@@ -2004,3 +2004,4 @@ src/npc/story_character/sub_081CDEF8.c	sub_081CDEF8	contrived	-	5	case labels st
 src/bosses/vanargand/Vanargand_UpdateTimedAnimationAttack.c	Vanargand_UpdateTimedAnimationAttack	contrived	-	20	mask/flags pointer, one/five and the reused 24 stay: register choice
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateDamageFlashAndPartAnimations	contrived	-	55	gDispCntShadow pointer/mask blocks and numeric flags[] stay: agbcc loads the address before the mask
 src/bosses/hresvelgr/sub_081A14FC.c	sub_081A14FC	contrived	-	0	reverted the goto removal: it copied code into the allocation-only dead block and added two dead-code lint warnings
+src/bosses/ratatosk/Ratatosk_InitializeFromScript.c	Ratatosk_InitializeFromScript	contrived	-	62	some defaults still go through slot with param/value, self alias and one-line helpers stay: register choice

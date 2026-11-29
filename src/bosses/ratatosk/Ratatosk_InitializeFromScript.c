@@ -135,16 +135,12 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
         value = Script_GetValue();
         slot = &actor->frontAttack[2];
     } else {
-        // The defaults are stored through slot. param is reassigned for each store, and
-        // value carries the last one to the store after the join, as in the parse branch.
+        // The stores still made through slot need it, and value carries the last one to the
+        // store after the join, as in the parse branch.
         actor->bodyAttack[0] = attack;
         actor->bodyAttack[1] = damage;
-        slot = &actor->bodyAttack[2];
-        param = 0x1E;
-        *slot = param;
-        slot = &actor->frontAttack[0];
-        param = 0x28;
-        *slot = param;
+        actor->bodyAttack[2] = 0x1E;
+        actor->frontAttack[0] = 0x28;
         slot = &actor->frontAttack[1];
         param = 0x1E;
         *slot = param;
@@ -157,9 +153,7 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
         actor->wideAttack[1] = Script_GetValue();
         actor->wideAttack[2] = Script_GetValue();
     } else {
-        slot = &actor->wideAttack[0];
-        param = 5;
-        *slot = param;
+        actor->wideAttack[0] = 5;
         slot = &actor->wideAttack[1];
         param = 0;
         *slot = param;
@@ -170,8 +164,7 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
         actor->attackEA8[1] = Script_GetValue();
         actor->attackEA8[2] = Script_GetValue();
     } else {
-        slot = &actor->attackEA8[0];
-        *slot = 0x1E;
+        actor->attackEA8[0] = 0x1E;
         slot = &actor->attackEA8[1];
         *slot = 0x1E;
         slot = &actor->attackEA8[2];
@@ -189,9 +182,7 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
         value = Script_GetValue();
         slot = &actor->alternateAttack[2];
     } else {
-        slot = &actor->projectileAttack[0];
-        param = 0x1E;
-        *slot = param;
+        actor->projectileAttack[0] = 0x1E;
         slot = &actor->projectileAttack[1];
         param = 0xA;
         *slot = param;
