@@ -681,11 +681,11 @@ void TutorialOtenko_SetAnimationPhase(u32 phase)
         if (g == 0)
             return;
     }
-    if (phase == 12) {
+    if (phase == TUTORIAL_OTENKO_REQUEST_SOUND) {
         Sound_PlaySong(288);
         return;
     }
-    if (phase == 14) {
+    if (phase == TUTORIAL_OTENKO_REQUEST_CLEAR_CONTROL) {
         ScriptUtility_ClearControlFlag();
         return;
     }

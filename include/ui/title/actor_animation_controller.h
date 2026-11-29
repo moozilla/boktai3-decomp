@@ -63,6 +63,10 @@ struct Player;
 #define TUTORIAL_OTENKO_NIGHT_IDLE_DELAY (30 * 60)
 #define TUTORIAL_OTENKO_DAY_IDLE_DELAY (3 * 60 * 60)
 
+/* Script animation requests that act at once instead of starting an animation. */
+#define TUTORIAL_OTENKO_REQUEST_SOUND 12
+#define TUTORIAL_OTENKO_REQUEST_CLEAR_CONTROL 14
+
 struct ActorAnimController {
     struct Task task;
     struct Player *owner;               /* 0x18: player linked to this controller */

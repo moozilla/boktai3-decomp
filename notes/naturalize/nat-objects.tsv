@@ -2733,3 +2733,4 @@ src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateReverseFade	minor	-	1
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateScaleGrowth	minor	-	1	pass2: the sprite reuses its palette bytes as scale bytes when affine; renaming needs a union in the shared sprite struct
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdleWait	minor	-	1	pass2: ROM reads both pad words as one 32-bit load; no 32-bit view of gPadState exists
 src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseOne	minor	-	4	pass2: typed gScriptedActorController; casts removed (all users)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetAnimationPhase	minor	-	2	pass2: request numbers named; global typed
