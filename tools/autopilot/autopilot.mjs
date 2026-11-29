@@ -563,7 +563,8 @@ function nextBeat(story) {
 // destination gets the number of doors from it to that frontier.
 function exploreDistances(here, visited) {
   const out = new Map(), adj = new Map();
-  for (const st of STAGES) adj.set(st.scene, st.doors.filter((d) => !UNREACHABLE.has(`${st.scene}:${d.box}`)).map((d) => d.scene));
+  for (const st of STAGES) adj.set(st.scene, st.doors.filter((d) => !UNREACHABLE.has(`${st.scene}:${d.box}`) &&
+    !(d.hub !== undefined && HUB_FAILS.get(`${st.scene}:${d.hub}`))).map((d) => d.scene));
   const toFrontier = new Map();  // scene -> doors to the nearest unvisited scene
   const frontier = STAGES.map((st) => st.scene).filter((sc) => !visited.has(sc));
   // reverse breadth first from all unvisited scenes
