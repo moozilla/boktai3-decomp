@@ -730,7 +730,7 @@ s32 SceneActor_AcquireCollisionTarget(struct ChaseActor *actor)
     struct SceneActorChaseTarget *target;
     s32 d;
     if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2))
-        goto zero;
+        return 0;
     if ((s32)actor->base.counter304 > 0) {
         setTargetFlags(actor);
         actor->base.tracking.target =
@@ -738,35 +738,30 @@ s32 SceneActor_AcquireCollisionTarget(struct ChaseActor *actor)
         return 1;
     }
     if (collisionMode()) {
-        if (SceneActor_FindNearbyActivePlayer(actor))
-            goto yes;
-        if (!SceneActor_IsCollisionTargetUnavailable(actor))
-            goto collision;
-        goto zero;
+        if (SceneActor_FindNearbyActivePlayer(actor)) {
+            setTargetFlags(actor);
+            return 1;
+        }
+        if (SceneActor_IsCollisionTargetUnavailable(actor))
+            return 0;
     } else {
         d = actor->base.body.position.y - gPlayers[0]->position.y;
         if (d < 0)
             d = -d;
         if (d > 0x200)
-            goto zero;
-        if (!SceneActor_FindNearbyActivePlayer(actor))
-            goto collision;
+            return 0;
+        if (SceneActor_FindNearbyActivePlayer(actor)) {
+            setTargetFlags(actor);
+            return 1;
+        }
     }
-yes:
-    setTargetFlags(actor);
-    return 1;
-collision:
     target = actor->base.tracking.target;
     if (!target)
         return 0;
-    if (actor->base.tracking.distance >= actor->base.tracking.limit)
-        goto zero;
-    if (!Nav_IsPositionInMesh(group->route, &actor->base.body.position, &target->position))
-        goto zero;
-    if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 8))
-        goto zero;
-    setTargetFlags(actor);
-zero:
+    if (actor->base.tracking.distance < actor->base.tracking.limit &&
+        Nav_IsPositionInMesh(group->route, &actor->base.body.position, &target->position) &&
+        SceneActorChase_TrackingFlags(&actor->base.tracking, 8))
+        setTargetFlags(actor);
     return 0;
 }
 
