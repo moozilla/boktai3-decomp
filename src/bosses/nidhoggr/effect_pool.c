@@ -10,7 +10,7 @@ void NidhoggrEffect_InitPool(struct NidhoggrEffectPool *);
 
 void PlayerStats_AddContactHundredths(u32, u32, s32);
 
-void ExplosionEffect_Create(u32, u32, u32, u32, u32);
+void ExplosionEffect_Create(const struct ContactPosition *, s32, u32, u32, u32);
 
 struct NidhoggrOwnedEffect *SceneEffectPool_AllocateSlot(void *);
 
@@ -84,7 +84,7 @@ void NidhoggrEffect_OnContact(u32 first, u32 second, struct NidhoggrOwnedEffect 
 void NidhoggrEffect_CreatePositionEffect(const struct ContactPosition *position,
                                          struct NidhoggrEffect *effect)
 {
-    ExplosionEffect_Create((u32)position, 0x10, effect->impactVariant, 0xa, 0);
+    ExplosionEffect_Create(position, 0x10, effect->impactVariant, 0xa, 0);
 }
 
 void Nidhoggr_UpdateOwnedSeekingEffect(struct NidhoggrOwnedEffect *owner)
