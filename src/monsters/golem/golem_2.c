@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_chase_direct_arrival.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "monsters/golem/golem.h"
 #include "scene/actor/scene_actor_behavior.h"
@@ -551,69 +552,6 @@ static inline void Golem_BeginTurn_ResumeDelayedRoute(void *obj, u32 saved,
     }
 }
 
-static inline u8 Golem_Arrive_ResumeDelayedRoute(void *obj)
-{
-    struct ContactPosition target;
-    struct ChaseActor *actor = obj;
-    struct SceneActorChaseGroup *group = SceneActorChase_GroupOf(obj);
-    struct SceneActorChaseTracking *tracking = &actor->base.tracking;
-    s32 cell, player;
-    const u16 *randomSamples = gRandomTable;
-    void **callback;
-    Golem_SnapToRoute_ResumeDelayedRoute(group->destination, &group->homeRoute);
-    if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
-        struct SceneActorChaseTarget *t = tracking->target;
-        if (!t)
-            goto invalid_target;
-        player = SceneActorChase_PlayerSlot(t);
-        if (player < 0) {
-        invalid_target:
-            callback = &group->fallback;
-            goto invoke;
-        }
-        cell = ((struct SceneActorChasePlayer *)gPlayers[player])->cell->index;
-    } else {
-        struct SceneActorChaseTarget *t = tracking->target;
-        cell = SceneActorChase_CellIndex((t)->position.x >> 8, (t)->position.z >> 8);
-        player = 0;
-    }
-    if (cell != actor->base.terrainCell &&
-        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags, 0x20000))
-        goto reroute;
-    if (SceneActorChase_MotionFlags(actor, 0x400))
-        return 0;
-    SceneActorChase_ClearFlagComponent((void *)&group->common.gate.flags, 4);
-    if (SceneActorChase_MotionFlags(actor, 0x80)) {
-        SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
-        Golem_SetBehavior(actor, 12);
-    } else {
-        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        Golem_SetBehavior(actor, 5);
-        Golem_SnapToRoute_ResumeDelayedRoute(group->destination, &group->homeRoute);
-        (group->destination)->y =
-            SceneActorChase_HeightAt(Golem_CellAt(group->destination), group->destination);
-        (group->destination)->pad = 0;
-    }
-    {
-        u8 saved = actor->base.body.direction;
-        Golem_BeginTurn_ResumeDelayedRoute(obj, saved, randomSamples);
-    }
-    SceneActorTerrain_RequestRetreatRoute(obj);
-    actor->base.field2C2 = 0x20;
-    return 0;
-reroute: {
-    SceneActorChase_CellCenter(cell, &target);
-    if (SceneActorChase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        goto success;
-}
-    callback = &group->fallback;
-invoke:
-    Callback_InvokeActor(actor, *callback);
-    return 0;
-success:
-    return 1;
-}
-
 /* Queue pursuit or a return-home route after the recovery delay. */
 
 void Golem_ResumeDelayedRoute(struct ChaseActor *actor)
@@ -630,7 +568,7 @@ void Golem_ResumeDelayedRoute(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         if (SceneActorChase_MotionFlags(actor, 0x80)) {
             SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
-            Golem_Arrive_ResumeDelayedRoute(actor);
+            SceneActorChase_ArriveWithDirectFallback(actor);
         } else {
             SceneActorChase_SetActorFlags(actor, 0x10);
             SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
