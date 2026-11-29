@@ -636,18 +636,18 @@ static inline u8 IsFlag512Set(struct Skeleton *context)
     return 0;
 }
 
-u8 SceneActorControl_TryBeginNearbyBehavior16(struct ChaseActor *s, struct Skeleton *context,
+u8 SceneActorControl_TryBeginNearbyBehavior16(struct ChaseActor *actor, struct Skeleton *context,
                                               s32 angle)
 {
-    if (!SceneActorReaction_IsRangeReady(s)) {
+    if (!SceneActorReaction_IsRangeReady(actor)) {
         if (IsFlag512Set(context))
             return 1;
-        Skeleton_SelectDistanceReaction(s);
+        Skeleton_SelectDistanceReaction(actor);
         return 1;
     }
-    if (angle <= 24 && s->base.tracking.distance < context->distanceThresholds[0]) {
-        SceneActorChase_SetControl(s, SceneActorControl_OnIdle, 0x10);
-        SceneActorChase_SetState(s, 0, 2, 0);
+    if (angle <= 24 && actor->base.tracking.distance < context->distanceThresholds[0]) {
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
+        SceneActorChase_SetState(actor, 0, 2, 0);
         context->attempts = 0;
         return 1;
     }
