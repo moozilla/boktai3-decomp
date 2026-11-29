@@ -19,7 +19,7 @@ struct MessageTagScratch {
 struct MessagePlaybackState {
     u8 x, y, left, top, width, height, palette, stream;
     u8 characterTimer, characterDelay, skip, busy, defaultDelay, choiceCount;
-    u8 hold, complete, unknown10, spacing, toggle, lastWidth, unknown14;
+    u8 hold, complete, unknown10, spacing, toggle, lastWidth, pauseOnTags;
     s8 speaker;
     u8 instant, wrap;
     u32 frame;

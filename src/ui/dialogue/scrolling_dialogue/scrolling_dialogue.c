@@ -191,7 +191,7 @@ int ScrollingDialogue_Init(struct ScrollingDialogue *dialogue)
     dialogue->row = 0;
     dialogue->column = 0;
     TextState_Init(text, 0, 18, 2, 2);
-    text->unknown14 = 0;
+    text->pauseOnTags = 0;
     dialogue->script = gUnk_086056D0;
     text->pc = gUnk_086056D0;
     ScrollingDialogue_ResetPlayback(dialogue, 0);

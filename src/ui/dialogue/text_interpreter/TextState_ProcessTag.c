@@ -298,7 +298,7 @@ const u8 *TextState_ProcessTag(struct MessagePlaybackState *state, const u8 *tag
         state->palette = 0;
         end = Text_FindChar(tag, '>');
     }
-    if (!state->unknown14)
+    if (!state->pauseOnTags)
         state->hold = 1;
     if (state->hold)
         end++;
