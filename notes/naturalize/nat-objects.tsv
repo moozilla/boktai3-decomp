@@ -1664,3 +1664,4 @@ src/scene/actor/actor_utilities.c	ActorParticles_SpawnDirectionalBurst	minor	-	0
 src/scene/actor/actor_utilities.c	ActorParticles_SpawnWideBurst	minor	-	0	extent cast follows from the shared particle prototype
 src/objects/sun_orb/SunOrb_SetTargetSource.c	SunOrb_SetTargetSource	minor	-	0	position casts follow from other categories' return types
 src/scene/actor/placement/SceneActorRoute_AdvanceActorPoint.c	SceneActorRoute_AdvanceActorPoint	minor	-	3	route cursor taken without the void cast; split flag clear stays
+src/scene/actor/attachment/ActorAttachment_ReleaseResource.c	ActorAttachment_ReleaseResource	minor	-	2	manager assignment split out of the long condition
