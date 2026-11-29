@@ -1022,3 +1022,4 @@ src/objects/moving_platforms/MovingPlatform_UpdateContactTrigger.c	MovingPlatfor
 src/objects/moving_platforms/MovingPlatform_TryCapturePlayer.c	MovingPlatform_TryCapturePlayer	contrived	-	6	unchanged: flag accessors and position casts follow the terrain helper types; one-player loop is the family shape
 src/objects/moving_platforms/MovingPlatform_CreateFromScript.c	MovingPlatform_CreateFromScript	contrived	-	310	sprite/route union, bare block and empty do-while all gone (they were only needed together); optionalValue/readOptional/SelectObjectPalette helpers stay (each mismatches)
 src/objects/pile_driver/PileDriverRig_InitCollider.c	PileDriverRig_InitCollider	contrived	-	2	offset built with plain bitfield stores; collider typed
+src/objects/pile_driver/PileDriverSubject_InitCollider.c	PileDriverSubject_InitCollider	contrived	-	1	offset built with plain bitfield stores
