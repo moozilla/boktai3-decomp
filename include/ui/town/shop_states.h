@@ -8,7 +8,7 @@ struct ShopConsumableSlot {
 };
 void SceneInput_SaveSelection(struct SceneInputGridView *);
 void Shop_BeginActionSelection(struct ShopControlView *, s32);
-void SceneInputPanel_ShowDescription(void *, s32, const void *, s32);
+void SceneInputPanel_ShowDescription(struct ShopControlView *, s32, const void *, s32);
 s32 Shop_TickModeMenu(struct ShopControlView *);
 s32 Shop_TickMoveSelection(struct ShopControlView *);
 s32 Shop_TickResetConfirmation(struct ShopControlView *);

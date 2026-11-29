@@ -7,7 +7,8 @@
 /* Catalog and transition/controller storage overlap across UI phases. */
 struct ShopControlView {
     struct SceneInputPanel display;
-    u8 unknown14E8[0x1A8C - 0x14E8];
+    u8 unknown14E8[0x1A88 - 0x14E8];
+    const void *messageText;
     const void *equipmentText;
     u32 unknown1A90;
     const void *itemText, *consumableText;

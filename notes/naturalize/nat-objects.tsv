@@ -2467,3 +2467,4 @@ src/ui/town/shop/SceneItemValue_CalculateEquipment.c	SceneItemValue_CalculateEqu
 src/ui/town/shop/Shop_ShowItemDescription.c	Shop_ShowItemDescription	minor	-	1	pass2: constants named
 src/ui/town/shop/Shop_ShowConsumableDescription.c	Shop_ShowConsumableDescription	minor	-	2	pass2: bare block removed; constants named
 src/ui/hud/hud_tilemaps.c	SceneHud_DrawNumericStatus	minor	-	1	pass2: literal style in every branch
+src/ui/town/shop/SceneInputPanel_ShowDescription.c	SceneInputPanel_ShowDescription	minor	-	1	pass2: casts removed
