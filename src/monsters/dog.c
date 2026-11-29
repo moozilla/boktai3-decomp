@@ -1045,17 +1045,16 @@ void SceneActorAnimation_SpawnTrailAtPosition(void *position, u32 palette)
         speed = raw;
     }
     {
-        s32 x, rawX;
+        s32 rawX;
         rawX = gUnk_086149C4[(heading + 64) & 255] * speed;
         sampleOrigin = randomOrigin;
-        x = Math_ShiftTowardZero(rawX, 12);
-        planar->x = x;
+        planar->x = Math_ShiftTowardZero(rawX, 12);
         planar->y = 0;
         planar->z = Math_ShiftTowardZero(gUnk_086149C4[heading] * speed, 12);
     }
-    vertical = ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR);
-    vertical &= 63;
-    vertical -= 48;
+    vertical =
+        ((ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR)) & 63) -
+        48;
     velocity.y = vertical;
     if (palette == 3)
         DebrisMote_CreateWithOptions(position, &velocity, 60, 3, 3);
