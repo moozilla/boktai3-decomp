@@ -855,11 +855,11 @@ static inline void DisableCollider(struct ContactCollider *collider)
 
 void Lun_UpdateTimedRecovery(struct ChaseActor *actor)
 {
-    u8 *state = actor->base.context;
+    struct Lun *lun = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
         SceneActorAnimation_SelectProfileEntry((void *)actor, 16);
-        *(u32 *)(state + 0x3D4) |= 1;
+        lun->flags3D4 |= 1;
         DisableCollider(&actor->base.colliderB);
         DisableCollider(&actor->base.colliderA);
         {
