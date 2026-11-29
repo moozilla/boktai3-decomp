@@ -1,22 +1,7 @@
 #include "global.h"
+#include "effects/particles/animated_particle.h"
+#include "engine/engine.h"
 #include "engine/video/display_sequence_sprite.h"
-#include "ui/hud/scene_indicator.h"
-struct Piece {
-    u8 active, pad1;
-    u16 timer;
-    s16 verticalScale, horizontalScale;
-    u16 verticalStart, verticalDecay, horizontalStart, horizontalDecay;
-    struct Vec direction, velocity;
-    u8 resource[28];
-    struct DisplaySequenceSprite sprite;
-    struct DisplaySequenceState anim;
-};
-struct Manager {
-    u8 pad[32];
-    u32 timer;
-    struct Piece pieces[32];
-};
-void Sprite_Remove(void *);
 static inline int scale8(int a, int b)
 {
     int x = a * b;
@@ -31,37 +16,40 @@ static inline int scale12(int a, int b)
         return x >> 12;
     return -((-x) >> 12);
 }
-int ImpactBurstManager_Update(struct Manager *m)
+s32 ImpactBurstManager_Update(struct AnimatedParticleManager *manager)
 {
-    struct DisplaySequenceSprite *sprites = &m->pieces[0].sprite;
-    struct Piece *cursor = m->pieces, *base = cursor;
-    int i;
-    for (i = 31; i >= 0; sprites = (void *)((u8 *)sprites + 120), base++, cursor++, i--) {
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        struct AnimatedParticle *cursor = &manager->pieces[i];
+
         if (cursor->active) {
-            struct Piece *p = base;
-            struct DisplaySequenceSprite *o = sprites;
-            if (cursor->timer >= cursor->horizontalStart) {
-                p->horizontalScale = scale8(cursor->horizontalScale, cursor->horizontalDecay);
-                p->velocity.x = scale12(p->direction.x, p->horizontalScale);
-                p->velocity.z = scale12(p->direction.z, p->horizontalScale);
+            struct AnimatedParticle *particle = &manager->pieces[i];
+            struct DisplaySequenceSprite *sprite = &particle->sprite;
+
+            if (particle->timer >= particle->horizontalStart) {
+                particle->horizontalScale =
+                    scale8(particle->horizontalScale, particle->horizontalDecay);
+                particle->velocity.x = scale12(particle->direction.x, particle->horizontalScale);
+                particle->velocity.z = scale12(particle->direction.z, particle->horizontalScale);
             }
-            if (p->timer >= p->verticalStart) {
-                p->verticalScale = scale8(p->verticalScale, p->verticalDecay);
-                p->velocity.y = scale12(p->direction.y, p->verticalScale);
+            if (particle->timer >= particle->verticalStart) {
+                particle->verticalScale = scale8(particle->verticalScale, particle->verticalDecay);
+                particle->velocity.y = scale12(particle->direction.y, particle->verticalScale);
             }
-            o->position.x += p->velocity.x;
-            o->position.y += p->velocity.y;
-            if (!(o->flags & 16))
-                o->position.z += p->velocity.z;
-            if (DisplaySequence_StepSprite(o, &p->anim)) {
-                p->active = 0;
-                Sprite_Remove(o);
-                p->timer++;
+            sprite->position.x += particle->velocity.x;
+            sprite->position.y += particle->velocity.y;
+            if (!(sprite->flags & 16))
+                sprite->position.z += particle->velocity.z;
+            if (DisplaySequence_StepSprite(sprite, &particle->anim)) {
+                particle->active = 0;
+                Sprite_Remove(sprite);
+                particle->timer++;
             } else {
-                p->timer++;
+                particle->timer++;
             }
         }
     }
-    m->timer++;
+    manager->timer++;
     return 0;
 }

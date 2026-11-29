@@ -8,8 +8,9 @@ void SparkExplosion_InitCollider(struct BurstEmitter *emitter, s32 a, s32 b, s32
     size.x = 256;
     size.y = 256;
     size.z = 256;
-    *(u32 *)&offset = 0;
-    ((u32 *)&offset)[1] &= 0xFFFF0000;
+    offset.x = 0;
+    offset.y = 0;
+    offset.z = 0;
     Collider_Init(collider, 0, 0x2001, 0, (u16)config, &size, &offset);
     if (!emitter->context)
         Collider_SetAttackProperties(collider, a, b, 512, 0x240004, c);

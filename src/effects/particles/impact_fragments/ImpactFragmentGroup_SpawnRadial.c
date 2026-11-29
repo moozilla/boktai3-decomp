@@ -16,126 +16,110 @@ static inline s32 RandomByte(const u16 *table, u32 *rng)
     return *(u8 *)&table[r];
 }
 s32 ImpactFragmentGroup_SpawnRadial(s32 count, s32 type, const struct ContactPosition *position,
-                              s32 radius, s32 lifetime, s32 lifetimeRange, s32 speed,
-                              s32 speedRange, s32 angle, s32 angleRange, s32 vertical,
-                              s32 verticalRange)
+                                    s32 radius, s32 lifetime, s32 lifetimeRange, s32 speed,
+                                    s32 speedRange, s32 angle, s32 angleRange, s32 vertical,
+                                    s32 verticalRange)
 {
-    struct FragmentManager *m;
-    struct FragmentGroup *g;
-    struct FragmentGroup *base;
-    u16 *speeds;
-    u32 *rng;
+    struct FragmentManager *manager;
+    struct FragmentGroup *group;
+    struct FragmentGroup *current;
+    u16 *firstSpeeds;
+    u32 *seed;
     s32 i;
     struct SpriteRenderResource *animation;
     u8 *cursor;
-    u8 *lifetimes;
+    u8 *firstLifetimes;
     s32 j;
     struct SpriteRenderResource *animData;
     if ((!gFragmentManager) && (!ImpactFragmentManager_Create(0, 0)))
         return -1;
-    m = gFragmentManager;
+    manager = gFragmentManager;
     if (count > 6)
         count = 6;
     j = 0;
-    rng = &gRandomIndex;
-    g = m->groups;
-    speeds = m->groups[0].speed;
-    lifetimes = m->groups[0].lifetime;
-    animData = &m->groups[0].animation;
-    base = g;
-    for (; j < 4; g++, speeds = (void *)(((u8 *)speeds) + sizeof(struct FragmentGroup)),
-                       lifetimes += sizeof(struct FragmentGroup),
-                       animData = (void *)((u8 *)animData + sizeof(struct FragmentGroup)), base++,
-                       j++) {
-        if (!g->active) {
+    seed = &gRandomIndex;
+    group = manager->groups;
+    firstSpeeds = manager->groups[0].speed;
+    firstLifetimes = manager->groups[0].lifetime;
+    animData = &manager->groups[0].animation;
+    current = group;
+    for (; j < 4; group++,
+                  firstSpeeds = (void *)(((u8 *)firstSpeeds) + sizeof(struct FragmentGroup)),
+                  firstLifetimes += sizeof(struct FragmentGroup),
+                  animData = (void *)((u8 *)animData + sizeof(struct FragmentGroup)), current++,
+                  j++) {
+        if (!group->active) {
             s32 loaded;
-            g->type = type;
-            g->count = count;
-            loaded = AnimData_Load(animData, gUnk_08604C42[g->type]);
+            group->type = type;
+            group->count = count;
+            loaded = AnimData_Load(animData, gUnk_08604C42[group->type]);
             animation = animData;
             if (!loaded)
                 return -1;
-            if ((g->type == 4) || (g->type == 8))
-                AnimData_SelectPaletteBank(animation, g->animation.paletteKey + 1);
-            {
-                i = 0;
-                if (i < count) {
-                    const u16 *table;
-                    struct SceneVec *velocity;
-                    u16 *speedOut;
-                    u8 *life;
-                    table = (const u16 *)(0x0203B400 + (g->type >> 8));
-                    cursor = (u8 *)base;
-                    velocity = base->velocity;
-                    speedOut = speeds;
-                    life = lifetimes;
-                    do {
-                        struct DisplaySequenceSprite *p;
-                        s32 direction;
-                        u8 *out;
-                        p = &base->sprites[i];
-                        ((struct FragmentGroup *)((u32)base + (base->active >> 8)))
-                            ->initialized[i] = 1;
-                        if (!lifetimeRange) {
-                            u8 value = lifetime;
-                            out = life;
-                            *out = value;
+            if ((group->type == 4) || (group->type == 8))
+                AnimData_SelectPaletteBank(animation, group->animation.paletteKey + 1);
+            i = 0;
+            if (i < count) {
+                const u16 *table;
+                struct SceneVec *velocity;
+                u16 *speedSlot;
+                u8 *lifetimeSlot;
+                table = (const u16 *)(0x0203B400 + (group->type >> 8));
+                cursor = (u8 *)current;
+                velocity = current->velocity;
+                speedSlot = firstSpeeds;
+                lifetimeSlot = firstLifetimes;
+                do {
+                    struct DisplaySequenceSprite *sprite;
+                    s32 direction;
+                    sprite = &current->sprites[i];
+                    ((struct FragmentGroup *)((u32)current + (current->active >> 8)))
+                        ->initialized[i] = 1;
+                    if (!lifetimeRange) {
+                        *lifetimeSlot = lifetime;
+                    } else {
+                        *lifetimeSlot = lifetime + Mod(Random(table, seed), lifetimeRange);
+                    }
+                    {
+                        if (!speedRange) {
+                            *speedSlot = speed;
                         } else {
-                            u32 *seed = rng;
-                            u32 index;
-                            s32 random, value;
-                            index = (*seed + 1) & 1023;
-                            *seed = index;
-                            random = table[index];
-                            value = lifetime + Mod(random, lifetimeRange);
-                            out = life;
-                            *out = value;
+                            *speedSlot = speed + Mod(Random(table, seed), speedRange);
                         }
-                        {
-                            s32 spread = speedRange;
-                            if (!spread) {
-                                u32 value = (u16)speed;
-                                *speedOut = value;
-                            } else {
-                                s32 random = Random(table, rng);
-                                *speedOut = speed + Mod(random, speedRange);
-                            }
-                        }
-                        if (!angleRange)
-                            direction = angle;
-                        else {
-                            s32 random = Random(table, rng);
-                            direction = angle + Mod(random, angleRange);
-                        }
-                        velocity->x = gUnk_086149C4[(direction + 64) & 255];
-                        velocity->z = gUnk_086149C4[direction & 255];
-                        if (!verticalRange)
-                            velocity->y = vertical;
-                        else {
-                            s32 random = Random(table, rng);
-                            s32 value = vertical + Mod(random, verticalRange);
-                            ((struct FragmentGroup *)cursor)->velocity[0].y = value;
-                        }
-                        p->flags &= ~1;
-                        p->position = *position;
-                        p->position.x += SceneVec_TruncateComponent(velocity->x * radius);
-                        p->position.z += SceneVec_TruncateComponent(velocity->z * radius);
-                        Sprite_Init(p, animation, 0x200);
-                        p->frame = gUnk_08604C30[g->type];
-                        if (RandomByte(table, rng) <= 128)
-                            p->flags |= 4;
-                        else
-                            p->flags &= ~4;
-                        ((struct FragmentGroup *)((u32)base + (base->active >> 8)))->enabled[i] = 1;
-                        cursor += 8;
-                        velocity++;
-                        speedOut++;
-                        life++;
-                        i++;
-                    } while (i < count);
-                }
+                    }
+                    if (!angleRange)
+                        direction = angle;
+                    else {
+                        direction = angle + Mod(Random(table, seed), angleRange);
+                    }
+                    velocity->x = gUnk_086149C4[(direction + 64) & 255];
+                    velocity->z = gUnk_086149C4[direction & 255];
+                    if (!verticalRange)
+                        velocity->y = vertical;
+                    else {
+                        ((struct FragmentGroup *)cursor)->velocity[0].y =
+                            vertical + Mod(Random(table, seed), verticalRange);
+                    }
+                    sprite->flags &= ~1;
+                    sprite->position = *position;
+                    sprite->position.x += SceneVec_TruncateComponent(velocity->x * radius);
+                    sprite->position.z += SceneVec_TruncateComponent(velocity->z * radius);
+                    Sprite_Init(sprite, animation, 0x200);
+                    sprite->frame = gUnk_08604C30[group->type];
+                    if (RandomByte(table, seed) <= 128)
+                        sprite->flags |= 4;
+                    else
+                        sprite->flags &= ~4;
+                    ((struct FragmentGroup *)((u32)current + (current->active >> 8)))->enabled[i] =
+                        1;
+                    cursor += 8;
+                    velocity++;
+                    speedSlot++;
+                    lifetimeSlot++;
+                    i++;
+                } while (i < count);
             }
-            g->active = 1;
+            group->active = 1;
             break;
         }
     }

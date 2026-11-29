@@ -1,71 +1,39 @@
 #include "effects/particles/proximity_emitter.h"
+#include "engine/math/monster_particle_random.h"
 void TetherRing_EmitParticle(struct ProximityEmitter *emitter, void *resource)
 {
-    u8 *next = &emitter->nextParticle;
-    struct ProximityEmitterParticle *particle = &emitter->particles[*next];
+    struct ProximityEmitterParticle *particle = &emitter->particles[emitter->nextParticle];
     const u16 *random;
-    u32 *indexAddress;
     u32 index;
+    s32 sampleX;
+    s32 sampleY;
+    s32 sampleZ;
+    s32 sampleUp;
+
     SpriteDrawable_SelectTileFrame(particle, resource, 2);
     particle->flags &= ~1;
     random = (const u16 *)RANDOM_TABLE_ADDR;
-    {
-        u32 *address = &gRandomIndex;
-        indexAddress = address;
-        index = *address + 1;
-    }
+    index = gRandomIndex + 1;
     index &= 1023;
-    {
-        s32 sample = random[index];
-        u16 *address = (u16 *)&emitter->position.x;
-        particle->position.x = *address + ((sample >> 4) & 255) - 127;
-    }
-    index += 1;
+    sampleX = random[index];
+    particle->position.x = emitter->position.x + ((sampleX >> 4) & 255) - 127;
+    index++;
     index &= 1023;
-    {
-        s32 sample = random[index];
-        u16 *address;
-        u32 base;
-        address = (u16 *)&emitter->position.y;
-        sample &= 63;
-        {
-            u16 *loadAddress = address;
-            base = *loadAddress;
-        }
-        particle->position.y = sample + base;
-    }
-    index += 1;
+    sampleY = random[index];
+    particle->position.y = emitter->position.y + (sampleY & 63);
+    index++;
     index &= 1023;
-    {
-        s32 sample = random[index];
-        u16 *address = (u16 *)&emitter->position.z;
-        particle->position.z = *address + ((sample >> 4) & 255) - 127;
-    }
-    {
-        particle->velocityX = 0;
-    }
-    index += 1;
+    sampleZ = random[index];
+    particle->position.z = emitter->position.z + ((sampleZ >> 4) & 255) - 127;
+    particle->velocityX = 0;
+    index++;
     index &= 1023;
-    {
-        u32 *address = indexAddress;
-        *address = index;
-    }
-    {
-        u32 sample = random[index];
-        sample &= 15;
-        sample += 16;
-        particle->velocityY = sample;
-    }
-    {
-        particle->velocityZ = 0;
-        particle->frame = 0;
-    }
+    gRandomIndex = index;
+    sampleUp = random[index];
+    particle->velocityY = (sampleUp & 15) + 16;
+    particle->velocityZ = 0;
+    particle->frame = 0;
     particle->active = 1;
-    {
-        u8 *address = next;
-        u32 updated = *address + 1;
-        *address = updated;
-        if ((u8)updated > 7)
-            *address = 0;
-    }
+    if (++emitter->nextParticle > 7)
+        emitter->nextParticle = 0;
 }

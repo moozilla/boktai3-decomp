@@ -1,5 +1,4 @@
 #include "effects/particles/spark_particle.h"
-#include "engine/video/display_sequence_inline.h"
 s32 SparkParticle_UpdatePool(struct SparkParticlePool *pool)
 {
     if (pool->activeCount) {
@@ -10,25 +9,15 @@ s32 SparkParticle_UpdatePool(struct SparkParticlePool *pool)
             if (particle->active) {
                 const u16 *command;
                 u32 ended;
+                const struct SparkParticleResource *graphics;
                 particle->sprite.position.x += particle->velocity.x;
                 particle->sprite.position.y += particle->velocity.y;
                 particle->sprite.position.z += particle->velocity.z;
-                {
-                    const struct SparkParticleResource *graphics = pool->graphics;
-                    {
-                        u32 offset = DisplaySequence_GetIndex(state) << 1;
-                        const u16 *table;
-                        table = state->commands;
-                        command = (const u16 *)((u32)table + offset);
-                    }
-                    {
-                        u32 frame = *command >> 6;
-                        particle->sprite.tile =
-                            ((particle->sprite.width >> 3) * (particle->sprite.height >> 3)) *
-                                frame +
-                            graphics->tileBase;
-                    }
-                }
+                graphics = pool->graphics;
+                command = state->commands + state->index;
+                particle->sprite.tile = (*command >> 6) * ((particle->sprite.width >> 3) *
+                                                           (particle->sprite.height >> 3)) +
+                                        graphics->tileBase;
                 {
                     union DisplaySequenceControl control;
                     u32 bit, first;

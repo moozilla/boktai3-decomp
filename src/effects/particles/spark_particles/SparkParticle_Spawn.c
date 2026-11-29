@@ -73,9 +73,7 @@ s32 SparkParticle_Spawn(const struct ContactPosition *pos, u8 requestedCount,
     projected = (struct SparkParticleDrawView *)sprite;
     particle = pool->particles;
     for (; index < 48; index++) {
-        if (motion->active)
-            goto next;
-        {
+        if (!motion->active) {
             if (spread != NULL) {
                 if (spread->x == 0)
                     projected->sprite.position.x = pos->x;
@@ -150,7 +148,6 @@ s32 SparkParticle_Spawn(const struct ContactPosition *pos, u8 requestedCount,
             if (angleOrCount == 0)
                 break;
         }
-    next:
         motion = (struct SparkParticleMotion *)((u8 *)motion + sizeof(*particle));
         projected = (struct SparkParticleDrawView *)((u8 *)projected + sizeof(*particle));
         sprite = (struct SparkParticleSprite *)((u8 *)sprite + sizeof(*particle));

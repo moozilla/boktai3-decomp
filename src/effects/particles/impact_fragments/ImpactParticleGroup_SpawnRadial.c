@@ -22,12 +22,6 @@ static inline s32 Random(u16 *table, u32 mask, u32 *rng)
     sample = table[r];
     return sample;
 }
-static inline void ClearFlag(u32 *p, u32 mask)
-{
-    u32 v = *p;
-    v &= ~mask;
-    *p = v;
-}
 static inline s32 FixedMultiply(s32 a, s32 b)
 {
     s32 value = a * b;
@@ -56,10 +50,10 @@ static inline s32 SpawnInline(s32 count, s32 options, struct ContactPosition *po
                               s32 angleRange, s32 speed, s32 speedRange, s32 vertical,
                               s32 verticalRange, s32 lifetime, s32 lifetimeMask)
 {
-    struct ParticleGroupManager *m = gParticleGroupManager;
-    struct ParticleGroup *g;
+    struct ParticleGroupManager *manager = gParticleGroupManager;
+    struct ParticleGroup *group;
     struct ParticleGroup *pool;
-    u32 *rng;
+    u32 *seed;
     s32 priority;
     s32 j;
     s32 halfRange;
@@ -67,71 +61,69 @@ static inline s32 SpawnInline(s32 count, s32 options, struct ContactPosition *po
     s32 angleOffset;
     s32 i;
     struct ParticleGroupGraphics *resource;
-    if (!m) {
-        m = ImpactParticleManager_Create(0, 0);
-        if (!m)
+    if (!manager) {
+        manager = ImpactParticleManager_Create(0, 0);
+        if (!manager)
             return -1;
     }
     halfRange = ReadScalar(&options);
     priority = halfRange >> 8;
     options &= 255;
     palette = 8;
-    if (ReadScalar(&count) > palette)
+    if (count > palette)
         count = palette;
     if (options <= 20) {
-        resource = m->small;
+        resource = manager->small;
         palette = resource->paletteBank;
     } else {
-        resource = m->large;
+        resource = manager->large;
         palette = resource->paletteBank + 1;
     }
     halfRange = angleRange >> 1;
     j = 0;
-    rng = &gRandomIndex;
-    pool = m->groups;
-    g = m->groups;
-    for (; j < 6; g++, pool++, j++) {
-        if (!g->active) {
-            g->active = 1;
-            g->type = *((u8 *)&options);
-            g->count = *((u8 *)&count);
+    seed = &gRandomIndex;
+    pool = manager->groups;
+    group = manager->groups;
+    for (; j < 6; group++, pool++, j++) {
+        if (!group->active) {
+            group->active = 1;
+            group->type = options;
+            group->count = count;
             if (priority > 0)
-                g->priority = priority - 1;
-            else {
-                g->priority = 2;
-            }
+                group->priority = priority - 1;
+            else
+                group->priority = 2;
             i = 0;
             angleOffset = count;
             if (i < angleOffset) {
                 u32 randomMask = 0x3ff;
                 u16 *table = gRandomTable;
                 struct ContactPosition *vector = &pool->particles[0].velocity;
-                struct ParticleGroupParticle *p;
+                struct ParticleGroupParticle *particle;
                 u8 *sprite;
                 s32 normalizedAngle;
-                p = pool->particles;
+                particle = pool->particles;
                 sprite = (u8 *)&pool->particles[0].flags;
                 normalizedAngle = ReadScalar(&angle);
                 normalizedAngle &= 255;
                 angleOffset = normalizedAngle * 2;
                 i = count;
                 do {
-                    p->active = 1;
-                    p->unknown1 = 1;
-                    p->timer = 0;
-                    p->lifetime = lifetime + (Random(table, randomMask, rng) & lifetimeMask);
-                    p->cell = CellIndex(ReadOrigin(&position));
-                    p->height = position->y;
+                    particle->active = 1;
+                    particle->unknown1 = 1;
+                    particle->timer = 0;
+                    particle->lifetime =
+                        lifetime + (Random(table, randomMask, seed) & lifetimeMask);
+                    particle->cell = CellIndex(ReadOrigin(&position));
+                    particle->height = position->y;
                     {
                         s32 magnitude;
                         if (speedRange) {
-                            s32 r = Random(table, randomMask, rng);
-                            magnitude = speed + Mod(r, speedRange);
+                            magnitude = speed + Mod(Random(table, randomMask, seed), speedRange);
                         } else
                             magnitude = speed;
                         if (angleRange) {
-                            s32 r = Random(table, randomMask, rng);
-                            s32 offset = Mod(r, angleRange);
+                            s32 offset = Mod(Random(table, randomMask, seed), angleRange);
                             s32 baseDirection = angle - halfRange;
                             Direction(vector, baseDirection, offset, magnitude);
                         } else {
@@ -143,35 +135,35 @@ static inline s32 SpawnInline(s32 count, s32 options, struct ContactPosition *po
                         }
                     }
                     if (verticalRange) {
-                        s32 r = Random(table, randomMask, rng);
-                        p->velocity.y = vertical + Mod(r, verticalRange);
+                        particle->velocity.y =
+                            vertical + Mod(Random(table, randomMask, seed), verticalRange);
                     } else
-                        p->velocity.y = vertical;
-                    if ((Random(table, randomMask, rng) & 15) <= 7)
-                        p->flags |= 4;
+                        particle->velocity.y = vertical;
+                    if ((Random(table, randomMask, seed) & 15) <= 7)
+                        particle->flags |= 4;
                     else
-                        p->flags &= ~4;
-                    ClearFlag(&p->flags, 1);
-                    p->position = *position;
-                    p->palette = *((u8 *)&palette);
-                    p->tile = resource->tileBase + gUnk_08604B90[options];
-                    p->priority = g->priority;
+                        particle->flags &= ~4;
+                    particle->flags &= ~1;
+                    particle->position = *position;
+                    particle->palette = palette;
+                    particle->tile = resource->tileBase + gUnk_08604B90[options];
+                    particle->priority = group->priority;
                     sub_08217E40(sprite, 0);
-                    vector = (void *)((u8 *)vector + sizeof(*p));
-                    p++;
-                    sprite += sizeof(*p);
+                    vector = (void *)((u8 *)vector + sizeof(*particle));
+                    particle++;
+                    sprite += sizeof(*particle);
                 } while (--i);
                 i = count;
             }
             if (i < 8) {
                 u32 inactive = 0, hidden = 1;
                 u32 offset = i * sizeof(struct ParticleGroupParticle);
-                struct ParticleGroupParticle *p =
+                struct ParticleGroupParticle *particle =
                     (struct ParticleGroupParticle *)(offset + (u32)pool->particles);
                 do {
-                    p->active = inactive;
-                    p->flags |= hidden;
-                    p++;
+                    particle->active = inactive;
+                    particle->flags |= hidden;
+                    particle++;
                     i++;
                 } while (i < 8);
             }
@@ -182,9 +174,9 @@ static inline s32 SpawnInline(s32 count, s32 options, struct ContactPosition *po
     return 0;
 }
 
-s32 ImpactParticleGroup_SpawnRadial(s32 count, s32 options, struct ContactPosition *position, s32 angle,
-                              s32 angleRange, s32 speed, s32 speedRange, s32 vertical,
-                              s32 verticalRange, s32 lifetime, s32 lifetimeMask)
+s32 ImpactParticleGroup_SpawnRadial(s32 count, s32 options, struct ContactPosition *position,
+                                    s32 angle, s32 angleRange, s32 speed, s32 speedRange,
+                                    s32 vertical, s32 verticalRange, s32 lifetime, s32 lifetimeMask)
 {
     return SpawnInline(count, options, position, angle, angleRange, speed, speedRange, vertical,
                        verticalRange, lifetime, lifetimeMask);

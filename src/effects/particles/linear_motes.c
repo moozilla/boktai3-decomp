@@ -2,8 +2,8 @@
 #include "engine/ram.h"
 #include "effects/particles/particle_effect_pool.h"
 
-void ScriptedColliderActor_Create(struct ScriptedColliderPosition *position, u32 variant, u32 a, u32 b, u32 c,
-                                  u32 d);
+void ScriptedColliderActor_Create(struct ScriptedColliderPosition *position, u32 variant, u32 a,
+                                  u32 b, u32 c, u32 d);
 
 s32 ScriptedColliderPool_HasActorAtPosition(s16 *pos)
 {
@@ -65,7 +65,7 @@ struct SceneParticle *SceneMovingParticle_AllocateEntry(struct SceneParticlePool
 void SpriteDrawable_SelectTileFrame(struct SceneParticle *, void *, u32);
 
 s32 LinearMote_UpdateAlternatingFrame(struct SceneParticlePool *pool,
-                                         struct SceneParticle *particle)
+                                      struct SceneParticle *particle)
 {
     if (particle->frameTimer == 0) {
         particle->frameTimer = particle->frameInterval;
@@ -85,12 +85,12 @@ void LinearMote_UpdateMotion(struct SceneParticlePool *pool, struct SceneParticl
         particle->flags &= ~1;
         particle->reset = 0;
     }
-    particle->position.x = particle->position.x + particle->velocity.x;
-    particle->position.y = particle->position.y + particle->velocity.y;
+    particle->position.x += particle->velocity.x;
+    particle->position.y += particle->velocity.y;
     LinearMote_UpdateAlternatingFrame(pool, particle);
-    if (particle->lifetime)
+    if (particle->lifetime) {
         particle->lifetime--;
-    else {
+    } else {
         particle->state = 2;
         particle->reset = 1;
     }
@@ -119,23 +119,24 @@ struct SceneParticle;
 struct SceneParticleVector;
 
 struct SceneParticle *LinearMote_Create(struct SceneParticleVector *position,
-                                           struct SceneParticleVector *velocity, u32 lifetime,
-                                           u32 kind, u32 mode);
+                                        struct SceneParticleVector *velocity, u32 lifetime,
+                                        u32 kind, u32 mode);
 
 struct SceneParticle *LinearMote_CreateDefaultMode(struct SceneParticleVector *position,
-                                   struct SceneParticleVector *velocity, u32 lifetime, u32 kind)
+                                                   struct SceneParticleVector *velocity,
+                                                   u32 lifetime, u32 kind)
 {
     return LinearMote_Create(position, velocity, lifetime, kind, 1);
 }
 
 struct SceneParticle *LinearMote_CreateWithMode(struct SceneParticleVector *position,
-                                   struct SceneParticleVector *velocity, u32 lifetime, u32 kind,
-                                   u32 mode)
+                                                struct SceneParticleVector *velocity, u32 lifetime,
+                                                u32 kind, u32 mode)
 {
     return LinearMote_Create(position, velocity, lifetime, kind, mode);
 }
 
-#define LinearMote_Allocate   SceneMovingParticle_AllocateEntry
+#define LinearMote_Allocate SceneMovingParticle_AllocateEntry
 
 #define LinearMote_CreatePool ParticleEffectPool_GetOrCreate
 
@@ -152,8 +153,8 @@ void SpriteDrawable_SelectTileFrame(struct SceneParticle *, void *, u32);
 void Effect_SetPalette(struct SceneParticle *, u32);
 
 struct SceneParticle *LinearMote_Create(struct SceneParticleVector *position,
-                                           struct SceneParticleVector *velocity, u32 lifetime,
-                                           u32 kind, u32 mode)
+                                        struct SceneParticleVector *velocity, u32 lifetime,
+                                        u32 kind, u32 mode)
 {
     struct SceneParticlePool *pool = gSceneParticlePool;
     struct SceneParticle *p;
@@ -240,17 +241,13 @@ u32 ParticleEffectPool_Update(struct SceneParticlePool *pool)
 
 u32 ParticleEffectPool_DestroyTask(struct SceneParticlePool *pool)
 {
-    s32 i = 0;
-    u32 *occupied = &pool->occupied;
-    struct SceneParticle *particle = pool->particles;
-    for (; i < 26; particle++, i++) {
-        if (SceneParticlePool_IsOccupied(occupied, i))
-            Effect_Remove(particle);
+    s32 i;
+
+    for (i = 0; i < 26; i++) {
+        if (SceneParticlePool_IsOccupied(&pool->occupied, i))
+            Effect_Remove(&pool->particles[i]);
     }
-    {
-        u32 z = 0;
-        gSceneParticlePool = z;
-    }
+    gSceneParticlePool = NULL;
     return 0;
 }
 
@@ -271,7 +268,6 @@ void Task_SetCallbacks(u8 *, void (*)(void), void (*)(void));
 s32 ParticleEffectPool_Init(struct SceneParticlePool *);
 
 void Task_Kill(u8 *);
-
 
 struct SceneParticlePool *ParticleEffectPool_GetOrCreate(void)
 {

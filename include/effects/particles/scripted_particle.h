@@ -28,5 +28,9 @@ struct ScriptedParticlePool {
 
 struct ScriptedParticlePool *ScriptedParticle_EnsurePool(void);
 struct ScriptedParticle *ScriptedParticle_AllocateSlot(struct ScriptedParticlePool *);
+void ScriptedParticle_ReleaseSlot(struct ScriptedParticle *);
+u32 ScriptedParticle_UpdatePool(struct ScriptedParticlePool *);
+u32 ScriptedParticle_DestroyPool(struct ScriptedParticlePool *);
+s32 ScriptedParticle_InitPool(struct ScriptedParticlePool *);
 
 #endif

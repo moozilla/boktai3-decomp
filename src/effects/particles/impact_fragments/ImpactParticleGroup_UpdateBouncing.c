@@ -26,97 +26,96 @@ static inline int Scale(int a, int b)
         return v >> 6;
     return -(-v >> 6);
 }
-void ImpactParticleGroup_UpdateBouncing(struct ParticleGroupManager *m, struct ParticleGroup *g)
+void ImpactParticleGroup_UpdateBouncing(struct ParticleGroupManager *manager,
+                                        struct ParticleGroup *group)
 {
     int i;
     int alive;
-    u32 base = gUnk_08604B90[0x27];
-    struct ParticleGroupParticle *p;
-    u8 *sprite;
+    u32 shadowTile = gUnk_08604B90[0x27];
+    struct ParticleGroupParticle *particle;
+    u32 *sprite;
     alive = 0;
     i = 0;
-    if (i < g->count) {
+    if (i < group->count) {
         union ParticleRandomTableSource source;
         const u16 *table;
         source.halves[0] = (u16)RANDOM_TABLE_ADDR;
         source.halves[1] = RANDOM_TABLE_ADDR >> 16;
         table = ParticleRandom_GetTable(&source);
-        p = g->particles;
-        sprite = (u8 *)&g->particles[0].flags;
+        particle = group->particles;
+        sprite = &group->particles[0].flags;
         do {
-            if (p->active) {
-                u16 index = CellIndex(&p->position);
+            if (particle->active) {
+                u16 index = CellIndex(&particle->position);
                 struct ParticleGroupGraphics *resource;
                 int height;
-                if (g->type <= 20)
-                    resource = m->small;
+                if (group->type <= 20)
+                    resource = manager->small;
                 else
-                    resource = m->large;
-                p->position.x += p->velocity.x;
-                p->position.z += p->velocity.z;
-                p->height += p->velocity.y;
-                p->velocity.y--;
+                    resource = manager->large;
+                particle->position.x += particle->velocity.x;
+                particle->position.z += particle->velocity.z;
+                particle->height += particle->velocity.y;
+                particle->velocity.y--;
                 if (index != 0xffff) {
                     height = (ShadowTerrain_Cell(index)->height & 15) << 8;
-                    if (p->height < height) {
-                        if (index != p->cell) {
-                            int d = index - p->cell;
-                            if (d < 0)
-                                d = -d;
-                            if (d == 1) {
+                    if (particle->height < height) {
+                        if (index != particle->cell) {
+                            if (abs(index - particle->cell) == 1) {
                                 u32 random = ParticleRandom_ReadDirectSample(table);
-                                p->velocity.x = -Scale(p->velocity.x, (random & 7) + 50);
-                                if (index - p->cell < 0)
-                                    p->position.x = (p->position.x & ~255) + 256;
+                                particle->velocity.x =
+                                    -Scale(particle->velocity.x, (random & 7) + 50);
+                                if (index - particle->cell < 0)
+                                    particle->position.x = (particle->position.x & ~255) + 256;
                                 else
-                                    p->position.x = (p->position.x & ~255) - 1;
+                                    particle->position.x = (particle->position.x & ~255) - 1;
                             } else {
                                 u32 random = ParticleRandom_ReadDirectSample(table);
-                                p->velocity.z = -Scale(p->velocity.z, (random & 7) + 50);
-                                if (index - p->cell < 0)
-                                    p->position.z = (p->position.z & ~255) + 256;
+                                particle->velocity.z =
+                                    -Scale(particle->velocity.z, (random & 7) + 50);
+                                if (index - particle->cell < 0)
+                                    particle->position.z = (particle->position.z & ~255) + 256;
                                 else
-                                    p->position.z = (p->position.z & ~255) - 1;
+                                    particle->position.z = (particle->position.z & ~255) - 1;
                             }
                         } else
-                            p->height = height;
+                            particle->height = height;
                         {
                             u32 random = ParticleRandom_ReadDirectSample(table);
-                            p->velocity.y = -Scale(p->velocity.y, (random & 3) + 55);
+                            particle->velocity.y = -Scale(particle->velocity.y, (random & 3) + 55);
                         }
                     }
                     if (ShadowTerrain_HidesShadow(ShadowTerrain_Cell(index)))
                         height = 0xffff;
                 } else
                     height = 0xffff;
-                p->cell = index;
-                if ((m->timer & 1) == (i & 1)) {
+                particle->cell = index;
+                if ((manager->timer & 1) == (i & 1)) {
                     if (height != 0xffff) {
-                        p->position.y = height;
-                        p->tile = resource->tileBase + base;
-                        p->priority = 3;
-                        goto age;
+                        particle->position.y = height;
+                        particle->tile = resource->tileBase + shadowTile;
+                        particle->priority = 3;
+                    } else {
+                        particle->position.y = particle->height;
+                        particle->tile = resource->tileBase + gUnk_08604B90[group->type];
+                        particle->priority = group->priority;
                     }
-                    p->position.y = p->height;
-                    p->tile = resource->tileBase + gUnk_08604B90[g->type];
-                    p->priority = g->priority;
-                    goto age;
+                } else {
+                    particle->position.y = particle->height;
+                    particle->tile = resource->tileBase + gUnk_08604B90[group->type];
+                    particle->priority = group->priority;
                 }
-                p->position.y = p->height;
-                p->tile = resource->tileBase + gUnk_08604B90[g->type];
-                p->priority = g->priority;
-            age:
-                if (p->timer++ >= p->lifetime) {
-                    p->active = 0;
+                if (particle->timer++ >= particle->lifetime) {
+                    particle->active = 0;
                     Effect_Remove(sprite);
                 } else
                     alive++;
             }
-            p++;
-            sprite += sizeof(*p);
+            particle++;
+            sprite += sizeof(*particle) / sizeof(*sprite);
             i++;
-        } while (i < g->count);
+        } while (i < group->count);
     }
     if (!alive)
-        g->active = 0;
+        group->active = 0;
 }

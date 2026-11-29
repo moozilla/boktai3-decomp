@@ -414,20 +414,15 @@ static inline u32 Random(void)
 
 void SpreadShot_Step(u32 unused, struct SpreadShot *shot)
 {
-    u16 *timer;
     s32 angle;
     u32 cell;
     struct ContactPosition noticePosition;
     struct ContactPosition previousPosition;
     if (shot->reset)
         shot->reset = 0;
-    {
-        u16 remaining = shot->timer;
-        timer = &shot->timer;
-        if (remaining) {
-            *timer = remaining - 1;
-            return;
-        }
+    if (shot->timer) {
+        shot->timer--;
+        return;
     }
 
     {
@@ -471,7 +466,7 @@ void SpreadShot_Step(u32 unused, struct SpreadShot *shot)
             BurstSpark_Create(&noticePosition, 1, 8, i << 6, 0x22, 1, 0);
             BurstSpark_Create(&noticePosition, 1, 14, i << 6, 0x40, 1, 0);
         }
-        *timer = 8;
+        shot->timer = 8;
     } else {
         if (((s32(*)(const struct ContactPosition *, u32, u32))SpriteNotice_Create)(
                 &noticePosition, 2, shot->kind) < 0)
@@ -479,7 +474,7 @@ void SpreadShot_Step(u32 unused, struct SpreadShot *shot)
         if (!(u8)SpriteNotice_CreateBetweenPositions(&previousPosition, &noticePosition,
                                                      shot->kind))
             goto done;
-        *timer = (Random() & 7) + 3;
+        shot->timer = (Random() & 7) + 3;
     }
     if (shot->hits) {
         shot->hits--;
@@ -497,16 +492,14 @@ void SceneBody_Unregister(void *);
 
 void SpreadShot_DestroyEntry(struct PairSlotPool *pool, struct SpreadShot *shot)
 {
-    u8 *slotIndex;
     s32 index;
     shot->state = 0;
-    slotIndex = (u8 *)&shot->index;
-    index = *(s8 *)slotIndex;
+    index = shot->index;
     pool->allocated &= ~(1 << index);
     TerrainOverlay_QueueRemoveActor(shot);
     SceneBody_Unregister(shot);
     Memory_Clear(shot, sizeof(*shot));
-    *slotIndex = 0xff;
+    shot->index = -1;
 }
 
 static inline u8 PairSlotPool_IsAllocated(struct PairSlotPool *pool, s32 index)

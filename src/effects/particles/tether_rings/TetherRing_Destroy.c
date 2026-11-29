@@ -1,15 +1,11 @@
 #include "effects/particles/proximity_emitter.h"
 u32 TetherRing_Destroy(struct ProximityEmitter *emitter)
 {
-    struct ProximityEmitterParticle *particle;
     s32 i;
+
     Sprite_Remove(&emitter->primary.sprite);
     Sprite_Remove(&emitter->secondary.sprite);
-    particle = emitter->particles;
-    i = 7;
-    do {
-        Effect_Remove(particle);
-        particle++;
-    } while (--i >= 0);
+    for (i = 0; i < 8; i++)
+        Effect_Remove(&emitter->particles[i]);
     return 0;
 }
