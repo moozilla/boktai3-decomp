@@ -3366,6 +3366,7 @@ s32 Mummy_Init(void *object)
     struct Mummy *arg0 = object;
     struct Mummy *actor = object;
     struct SceneActorChaseGroup *group = &arg0->chase.group;
+    struct Mummy *context;
     // concession-ok(const-local): Both CpuSet fills read the same fixed source word.
     u32 zero;
     struct ContactPosition tmp;
@@ -3389,7 +3390,7 @@ s32 Mummy_Init(void *object)
         u8 *heap;
         actor->chase.base.drawable = Heap_Alloc(sizeof(struct SceneActorAnimationTileDrawable));
         Memory_Clear(actor->chase.base.drawable, sizeof(struct SceneActorAnimationTileDrawable));
-        heap = MonsterInit_Drawable(&actor->chase);
+        heap = actor->chase.base.drawable;
         MonsterInit_ClearPosition(&zero, &tmp);
         MonsterInit_InitializeWidget(heap, 0xCB05, 0x48DE, &tmp);
         actor->chase.base.animationIndex = 0xFF;
@@ -3434,7 +3435,7 @@ s32 Mummy_Init(void *object)
     MonsterInit_InitializeRegion(&actor->chase);
     if (MonsterInit_TestMotionFlags(&actor->chase, 0x40))
         MonsterInit_MaskColliderFlags(&actor->chase.base.colliderA, ~0x100);
-    if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(&actor->chase))
+    if (Script_GetKeywordValue(0x53, 0) || !MonsterInit_IsInCurrentRegion(&actor->chase))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(&actor->chase.base, 0);
     if (actor->chase.base.drawableKind == 0)
@@ -3450,15 +3451,13 @@ s32 Mummy_Init(void *object)
     Mummy_SetBehaviorTable(&actor->chase);
 
     arg0->field6E8 = actor->chase.base.tracking.x;
-    {
-        struct Mummy *context = MummyInit_Context(actor);
-        if (Script_SeekToKeyword(0x42)) {
-            context->field6CC = MonsterInit_ReadHalfword(0x14);
-            context->currentTick = MonsterInit_ReadHalfword(0xB4);
-        } else {
-            context->field6CC = 0x14;
-            context->currentTick = 0xB4;
-        }
+    context = MummyInit_Context(actor);
+    if (Script_SeekToKeyword(0x42)) {
+        context->field6CC = MonsterInit_ReadHalfword(0x14);
+        context->currentTick = MonsterInit_ReadHalfword(0xB4);
+    } else {
+        context->field6CC = 0x14;
+        context->currentTick = 0xB4;
     }
     {
         struct Mummy *context = MummyInit_Context(actor);
