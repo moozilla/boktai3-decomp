@@ -2307,3 +2307,21 @@ src/effects/projectiles/projectile/ProjectileTask_StartAlternateTimedAnimation.c
 src/effects/projectiles/projectile/ProjectileTask_OnDefaultTimedAnimation.c	ProjectileTask_OnDefaultTimedAnimation	minor	-	0	plain |= loads the field before the constant; parked constant stays
 src/effects/projectiles/projectile/ProjectileTask_OnAlternateTimedAnimation.c	ProjectileTask_OnAlternateTimedAnimation	minor	-	0	plain |= loads the field before the constant; parked constant stays
 src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateAnimation	minor	-	1	pointer temp removed
+src/effects/projectiles/projectile/ProjectileTask_StepTimedSequence.c	ProjectileTask_StepTimedSequence	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/ProjectileTask_UpdateTimedSprite.c	ProjectileTask_UpdateTimedSprite	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/ProjectileTask_UpdateGrowingImpact.c	ProjectileTask_UpdateGrowingImpact	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/TimedEffect_TestDuration.c	TimedEffect_TestDuration	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/Projectile_InitArcFlight.c	Projectile_InitArcFlight	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateResetDelay	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/Projectile_UpdateTimedRemoval.c	Projectile_UpdateTimedRemoval	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/Projectile_UpdateSecondaryExpiry.c	Projectile_UpdateSecondaryExpiry	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/SpriteSequence_BeginStageAnimation.c	SpriteSequence_BeginStageAnimation	minor	-	0	direct store computes the field address in a different order; pointer temp stays
+src/effects/projectiles/projectile/ProjectileTask_StartType4TimedAnimation.c	ProjectileTask_StartType4TimedAnimation	minor	-	0	direct store computes the field address in a different order; pointer temp stays
+src/effects/projectiles/projectile/Projectile_InitAlternatingExpiry.c	Projectile_InitAlternatingExpiry	minor	-	0	direct store computes the field address in a different order; pointer temp stays
+src/effects/projectiles/projectile/Projectile_InitSecondaryExpiry.c	Projectile_InitSecondaryExpiry	minor	-	0	direct store computes the field address in a different order; pointer temp stays
+src/effects/projectiles/projectile/ProjectileTask_StartTimedImpact.c	ProjectileTask_StartTimedImpact	minor	-	0	direct bounds copy computes addresses in a different order; block stays
+src/effects/projectiles/projectile/TimedEffect_BeginPhase26.c	TimedEffect_BeginPhase26	minor	-	0	literal store materializes the constant later; block stays
+src/effects/projectiles/projectile/ProjectileTask_OnType8DirectionalAnimation.c	ProjectileTask_OnType8DirectionalAnimation	minor	-	0	literal mask is materialized at a different point; parked mask stays
+src/effects/projectiles/projectile/ProjectileTask_OnType7DirectionalAnimation.c	ProjectileTask_OnType7DirectionalAnimation	minor	-	0	literal mask is materialized at a different point; parked mask stays
+src/effects/projectiles/projectile/Boss_FinalExplosions.c	Boss_FinalExplosions	minor	-	0	second pointer is a real register copy used for the stores
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_DestroyManager	minor	-	2	countdown do-while replaced

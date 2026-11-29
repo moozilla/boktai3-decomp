@@ -253,13 +253,10 @@ void TimedEffect_RemoveFromManager(struct TimedEffectManager *, struct TimedEffe
 void ResourceRegistry_UnregisterResource(u16);
 s32 TimedEffect_DestroyManager(struct TimedEffectManager *manager)
 {
-    struct TimedEffectManagerSprite *effect = manager->effects;
-    s32 i = 3;
+    s32 i;
     struct TimedEffect *entry;
-    do {
-        Effect_Remove(effect);
-        effect++;
-    } while (--i >= 0);
+    for (i = 0; i < 4; i++)
+        Effect_Remove(&manager->effects[i]);
     entry = manager->entries;
     for (i = 0; i < manager->capacity; i++, entry++) {
         if (manager->activeMask & (1 << i))
