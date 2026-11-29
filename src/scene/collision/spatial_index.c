@@ -191,7 +191,6 @@ void SpatialIndex_InsertEntry(struct SpatialEntry *entry)
 u8 SpatialIndex_RemoveEntry(struct SpatialEntry *entry)
 {
     struct SpatialIndex *index = gSpatialIndex;
-    struct SpatialBucket *matchBucket;
     struct SpatialBucket *bucket;
     struct SpatialLink *link;
     s32 column;
@@ -210,28 +209,26 @@ u8 SpatialIndex_RemoveEntry(struct SpatialEntry *entry)
     while (link) {
         if (link->entry == entry) {
             struct SpatialLink *previous;
-            matchBucket = bucket;
             entry->registrationFlags &= 0xfe;
             previous = link->previous;
             if (!previous) {
                 if (link->next) {
                     link->next->previous = previous;
                     if (entry->flags & 8) {
-                        matchBucket->active = link->next;
-                        goto activeRemoved;
+                        bucket->active = link->next;
+                        bucket->activeCount--;
                     } else if (entry->flags & 16) {
-                        matchBucket->passive = link->next;
-                        goto passiveRemoved;
+                        bucket->passive = link->next;
+                        bucket->passiveCount--;
                     }
-                    goto freeLink;
                 } else {
                     Heap_Free(link);
                     if (entry->flags & 8) {
-                        matchBucket->active = previous;
-                        matchBucket->activeCount--;
+                        bucket->active = previous;
+                        bucket->activeCount--;
                     } else if (entry->flags & 16) {
-                        matchBucket->passive = previous;
-                        matchBucket->passiveCount--;
+                        bucket->passive = previous;
+                        bucket->passiveCount--;
                     }
                     return 1;
                 }
@@ -239,15 +236,12 @@ u8 SpatialIndex_RemoveEntry(struct SpatialEntry *entry)
                 previous->next = link->next;
                 if (link->next)
                     link->next->previous = link->previous;
+                if (entry->flags & 8) {
+                    bucket->activeCount--;
+                } else if (entry->flags & 16) {
+                    bucket->passiveCount--;
+                }
             }
-            if (entry->flags & 8) {
-            activeRemoved:
-                matchBucket->activeCount--;
-            } else if (entry->flags & 16) {
-            passiveRemoved:
-                matchBucket->passiveCount--;
-            }
-        freeLink:
             Heap_Free(link);
             return 1;
         }
