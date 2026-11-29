@@ -1113,3 +1113,4 @@ src/objects/loot_deposits/callback_pool_feedback.c	LootDeposit_EmitRemovalDebris
 src/objects/loot_deposits/callback_pool_feedback.c	LootDepositFeedback_SetState	contrived	-	0	unchanged: earlier search of shared random helpers (27 forms) all differ by 20+ insns
 src/objects/markers/interaction/InteractionMarker_TickIdle.c	InteractionMarker_TickIdle	contrived	-	8	mask locals gone, shared Flags_MaskedWord
 src/objects/markers/saved_position/SavedPositionMarker_TickIdle.c	SavedPositionMarker_TickIdle	contrived	-	1	mask locals gone, shared Flags_MaskedWord
+src/objects/markers/saved_position/SavedPositionMarker_InitializeFromScript.c	SavedPositionMarker_InitializeFromScript	contrived	-	12	all nine pointer locals, tile locals gone; stays: position pointer for the terrain height call
