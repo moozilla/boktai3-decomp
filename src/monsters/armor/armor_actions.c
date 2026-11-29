@@ -5,8 +5,9 @@
 #include "engine/engine_globals.h"
 #include "scene/collision/packed_contact_vector.h"
 #include "script/script_call_arguments_layout.h"
+#include "system/game_state/game_state.h"
 
-extern u8 *gGameState;
+extern struct GameState *gGameState;
 
 struct ArmorFacingAction6Actor {
     u8 f0[0x48];
@@ -33,21 +34,13 @@ struct ArmorFacingAction6Actor {
     s16 z;
 };
 
-struct ArmorPlayerPosition {
-    u8 f[0x30];
-    s16 x;
-    s16 pad;
-    s16 y;
-};
-
 s32 Math_Atan2(s32, s32);
 
 void Armor_UpdateFacingAction6(struct ArmorFacingAction6Actor *p)
 {
     switch (p->b3d) {
         case 0: {
-            struct ArmorPlayerPosition *g = gGameState;
-            s32 a = Math_Atan2(g->x - p->a48, g->y - p->a4c);
+            s32 a = Math_Atan2(gGameState->positionX - p->a48, gGameState->positionZ - p->a4c);
             a = (a + 0x20) & 0xc0;
             if (p->b39 != a)
                 ActorController_StartTurn(p, a);
@@ -72,9 +65,9 @@ void Armor_UpdateFacingAction9(struct ArmorFacingAction6Actor *p)
         case 0: {
             struct P v;
             s32 angle;
-            v.x = *(u16 *)(gGameState + 0x30);
-            v.y = *(u16 *)(gGameState + 0x32);
-            v.z = *(u16 *)(gGameState + 0x34);
+            v.x = gGameState->positionX;
+            v.y = gGameState->positionY;
+            v.z = gGameState->positionZ;
             angle = Math_Atan2((s16)v.x - p->a48, (s16)v.z - p->a4c);
             angle = (angle + 0x20) & 0xc0;
             if (p->b39 != angle)
@@ -96,9 +89,9 @@ void Armor_UpdateFacingAction29(struct ArmorFacingAction6Actor *p)
         case 0: {
             struct P v;
             s32 angle;
-            v.x = *(u16 *)(gGameState + 0x30);
-            v.y = *(u16 *)(gGameState + 0x32);
-            v.z = *(u16 *)(gGameState + 0x34);
+            v.x = gGameState->positionX;
+            v.y = gGameState->positionY;
+            v.z = gGameState->positionZ;
             angle = Math_Atan2((s16)v.x - p->a48, (s16)v.z - p->a4c);
             angle = (angle + 0x20) & 0xc0;
             if (p->b39 != angle)
@@ -361,10 +354,9 @@ void Armor_UpdateTargetFacing(struct ArmorTargetFacingActor *p)
 {
     struct PackedContactVector pos;
     if ((p->timer & 3) == 0) {
-        u8 *target = gGameState;
-        pos.x = *(u16 *)(target + 0x30);
-        pos.y = *(u16 *)(target + 0x32);
-        pos.z = *(u16 *)(target + 0x34);
+        pos.x = gGameState->positionX;
+        pos.y = gGameState->positionY;
+        pos.z = gGameState->positionZ;
         Terrain_ApplyBlocked(p->navigation, p->position, &pos);
     }
     NavMesh_SteerCardinal(p->navigation, p->position, p->direction, 0x40);
@@ -500,7 +492,7 @@ void Script_Call(u32, void *);
 
 void Task_Kill(void *);
 
-#define H(p, o) (*(s16 *)((p) + (o)))
+#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 
 static inline u32 Armor_TestDefeatBlocked(void)
 {
