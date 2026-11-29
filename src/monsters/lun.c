@@ -938,9 +938,9 @@ void Lun_UpdateLaunchedReaction(struct ChaseActor *actor)
 
 extern u8 gUnk_08605E34[];
 
-void Lun_InitMotionPreset(u8 *p)
+void Lun_InitMotionPreset(struct ChaseActor *actor)
 {
-    *(u8 **)(p + 0x284) = gUnk_08605E34;
+    actor->base.callbacks284 = (void **)gUnk_08605E34;
 }
 
 /* Lun_BeginLinkedIdleReaction: SceneActor_BeginLinkedIdleReaction variant with other offsets/flags and without the collider flag clear (provisional name) */
@@ -1688,7 +1688,7 @@ s32 Anim_Step(void *, void *);
 
 void SceneActorBehavior_InstallCallbackTables(void *);
 
-void Lun_InitMotionPreset(u8 *p);
+void Lun_InitMotionPreset(struct ChaseActor *actor);
 
 void Lun_InitSecondaryActionTable(u8 *p);
 
