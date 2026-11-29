@@ -8,7 +8,6 @@ void SpriteEffect_UpdateBriefAnimation(struct PlayerBriefSpriteEffect *p)
             p->sprite.flags |= 1;
             p->active = 0;
         } else
-            SpriteDrawable_SelectTileFrame(&p->sprite, p->graphics,
-                                           p->firstFrame + (p->tick >> 2));
+            SpriteDrawable_SelectTileFrame(&p->sprite, p->graphics, p->firstFrame + (p->tick >> 2));
     }
 }
