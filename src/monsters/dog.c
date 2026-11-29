@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_chase_direct_arrival.h"
 #include "global.h"
 #include "engine/math/math_shift.h"
 #include "scene/actor/scene_actor_visibility.h"
@@ -2385,66 +2386,6 @@ static inline void Dog_BeginTurn(void *obj, u32 saved, const u16 *randomSamples)
     }
 }
 
-static inline u8 Dog_Arrive_BeginDelayedRouteRecovery(void *obj)
-{
-    struct ContactPosition target;
-    struct ChaseActor *actor = obj;
-    struct SceneActorChaseGroup *group = SceneActorChase_GroupOf(obj);
-    struct SceneActorChaseTracking *tracking = &actor->base.tracking;
-    s32 cell, player;
-    const u16 *randomSamples = gRandomTable;
-    void **callback;
-    Dog_SnapToRoute(group->destination, &group->homeRoute);
-    if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
-        struct SceneActorChaseTarget *t = tracking->target;
-        if (!t)
-            goto invalid_target;
-        player = SceneActorChase_PlayerSlot(t);
-        if (player < 0) {
-        invalid_target:
-            callback = &group->fallback;
-            goto invoke;
-        }
-        cell = ((struct SceneActorChasePlayer *)gPlayers[player])->cell->index;
-    } else {
-        struct SceneActorChaseTarget *t = tracking->target;
-        cell = SceneActorChase_CellIndex((t)->position.x >> 8, (t)->position.z >> 8);
-        player = 0;
-    }
-    if (cell != actor->base.terrainCell &&
-        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags, 0x20000))
-        goto reroute;
-    if (SceneActorChase_MotionFlags(actor, 0x400))
-        return 0;
-    SceneActorChase_ClearFlagComponent((void *)&group->common.gate.flags, 4);
-    if (SceneActorChase_MotionFlags(actor, 0x80)) {
-        SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
-        SceneActorChase_SetBehavior(actor, 12);
-    } else {
-        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        SceneActorChase_SetBehavior(actor, 5);
-        Dog_SnapToRoute(group->destination, &group->homeRoute);
-        (group->destination)->y =
-            SceneActorChase_HeightAt(Dog_CellAt(group->destination), group->destination);
-        (group->destination)->pad = 0;
-    }
-    {
-        u8 saved = actor->base.body.direction;
-        Dog_BeginTurn(obj, saved, randomSamples);
-    }
-    SceneActorTerrain_RequestRetreatRoute(obj);
-    actor->base.field2C2 = 0x20;
-    return 0;
-reroute:
-    SceneActorChase_CellCenter(cell, &target);
-    if (SceneActorChase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        return 1;
-    callback = &group->fallback;
-invoke:
-    Callback_InvokeActor(actor, *callback);
-    return 0;
-}
-
 /* Re-arm the saved controller, then resume the delayed pursuit route. */
 
 void Dog_BeginDelayedRouteRecovery(struct ChaseActor *actor)
@@ -2466,7 +2407,7 @@ void Dog_BeginDelayedRouteRecovery(struct ChaseActor *actor)
         SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12,
                                 group->common.gate.field41A);
         SceneActorChase_SetState(actor, 3, 1, 0);
-        Dog_Arrive_BeginDelayedRouteRecovery(actor);
+        SceneActorChase_ArriveWithDirectFallback(actor);
         return;
     }
     actor->base.counter2AC++;
