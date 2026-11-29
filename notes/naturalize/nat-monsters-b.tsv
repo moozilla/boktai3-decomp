@@ -829,3 +829,46 @@ src/monsters/dog.c	Dog_Arrive_BeginDelayedRouteRecovery	contrived	contrived	1	ar
 src/monsters/mummy/mummy_entry.c	Mummy_Arrive_pursuit	contrived	contrived	1	arrive helper keeps the shared fallback goto
 src/monsters/mummy/mummy_entry.c	Mummy_ArriveWithDirectFallback	contrived	contrived	1	arrive helper keeps the shared fallback goto
 src/monsters/mummy/mummy_entry.c	Mummy_Arrive_path	contrived	contrived	1	arrive helper keeps the shared fallback goto
+src/monsters/sword/Sword_UpdateWaveAttack.c	Sword_UpdateWaveAttack	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
+src/monsters/sword/Sword_UpdateThrustAttack.c	Sword_UpdateThrustAttack	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
+src/monsters/sword/Sword_UpdateSpinningLungeAttack.c	Sword_UpdateSpinningLungeAttack	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
+src/monsters/sword/IvyChild_UpdateAfterBob.c	IvyChild_UpdateAfterBob	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
+src/monsters/sword/Sword_BeginRestOrbit.c	Sword_BeginRestOrbit	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
+src/monsters/sword/TargetMotion_UpdateFlashingExit.c	TargetMotion_UpdateFlashingExit	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
+src/monsters/sword/ActorPhase_BeginLunge.c	ActorPhase_BeginLunge	minor	natural	12	-
+src/monsters/sword/Sword_BeginRestOrbit.c	Sword_BeginRestOrbit	minor	natural	8	-
+src/monsters/sword/Sword_BeginTargetOrbit.c	Sword_BeginTargetOrbit	minor	minor	40	angle block orders the subtraction before the target angle store
+src/monsters/sword/Sword_UpdateHorizontalWaveFlight.c	Sword_UpdateHorizontalWaveFlight	minor	natural	2	-
+src/monsters/sword/Sword_UpdateDepthWaveFlight.c	Sword_UpdateDepthWaveFlight	minor	natural	2	-
+src/monsters/sword/ActorPhase_DampMovement.c	ActorPhase_DampMovement	minor	natural	3	-
+src/monsters/sword/Sword_UpdateDamage.c	Sword_UpdateDamage	minor	minor	38	do/while(0) wrappers: without them the reaction flags land in r3 not r2, or a u16 local loads a halfword
+src/monsters/skeleton/skeleton_main.c	Skeleton_ShedBones	contrived	minor	2	polar motion and position helpers
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickForwardBurst	contrived	contrived	7	motion add pointer temps and the parked behavior mask stay: agbcc load order
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_CanTurnTowardTarget	contrived	minor	6	motion pointer local; cast to the facing-target view
+src/monsters/sword/Sword_DecelerateReturn.c	Sword_DecelerateReturn	minor	natural	1	-
+src/monsters/sword/Sword_UpdateLungeSpinup.c	Sword_UpdateLungeSpinup	minor	natural	1	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_TurnTowardRouteFacing	contrived	contrived	3	octant mask local and delta negate stay: abs there changes the branch layout
+src/monsters/skeleton/skeleton.c	Actor_StepTowardTargetAxis	minor	minor	1	-
+src/monsters/sword/ActorPhase_DampMovement.c	ActorPhase_DampMovement	natural	natural	1	-
+src/monsters/sword/ActorPhase_OrbitParent.c	ActorPhase_OrbitParent	minor	minor	1	shared action setter keeps its helper form: plain stores allocate differently
+src/monsters/sword/Sword_AccelerateReturnTurn.c	Sword_AccelerateReturnTurn	minor	minor	1	shared action setter keeps its helper form: plain stores allocate differently
+src/monsters/sword/Sword_UpdateHorizontalWaveReturn.c	Sword_UpdateHorizontalWaveReturn	minor	minor	1	shared action setter keeps its helper form: plain stores allocate differently
+src/monsters/sword/Sword_UpdateDepthWaveReturn.c	Sword_UpdateDepthWaveReturn	minor	minor	1	shared action setter keeps its helper form: plain stores allocate differently
+src/monsters/sword/TargetMotion_AdvanceFollowSegment.c	TargetMotion_AdvanceFollowSegment	minor	minor	1	shared action setter keeps its helper form: plain stores allocate differently
+src/monsters/sword/Sword_InitializeFromScript.c	Sword_InitializeFromScript	minor	natural	6	-
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_ParseOptions	minor	minor	145	still present: gotos
+src/monsters/skeleton/skeleton_main.c	SceneActorScript_TriggerCallOnCount	minor	minor	50	still present: helpers or locals
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_SelectBehaviorByTargetAngle	contrived	contrived	242	still present: pointer temporaries
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickForwardBurst	contrived	contrived	531	still present: pointer temporaries, parked constants, bare blocks
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickHiddenResponse	contrived	contrived	756	still present: pointer temporaries, parked constants, bare blocks, struct casts
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_UpdateGate	contrived	contrived	373	still present: helpers or locals
+src/monsters/skeleton/skeleton_main.c	Skeleton_BeginStationaryPursuit	contrived	contrived	423	still present: pointer temporaries
+src/monsters/skeleton/skeleton_main.c	Skeleton_OnContactEvent	contrived	contrived	706	still present: pointer temporaries, parked constants, bare blocks
+src/monsters/skeleton/skeleton_main.c	Skeleton_TickDecayingLunge	contrived	contrived	900	still present: pointer temporaries, parked constants, bare blocks
+src/monsters/skeleton/skeleton_main.c	Skeleton_TurnTowardRouteFacing	contrived	contrived	743	still present: pointer temporaries, parked constants, struct casts
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateDownedState	contrived	contrived	341	still present: pointer temporaries
+src/monsters/skeleton/scene_actor_approach.c	Skeleton_UpdateTargetApproach	contrived	contrived	900	still present: pointer temporaries, parked constants, bare blocks, struct casts
+src/monsters/sword/Sword_InitTask.c	Sword_InitTask	contrived	contrived	900	still present: void casts, pointer temporaries, parked constants, bare blocks
+src/monsters/skeleton/skeleton.c	Skeleton_UpdateBehaviorCallbacks	contrived	contrived	192	still present: void casts, pointer temporaries
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_SinkThenDefeat	contrived	contrived	899	still present: pointer temporaries, parked constants, bare blocks, struct casts
+src/monsters/skeleton/skeleton_main.c	SceneActorTarget_ResolvePendingObjectSkeleton	contrived	contrived	900	still present: void casts, pointer temporaries, parked constants, bare blocks

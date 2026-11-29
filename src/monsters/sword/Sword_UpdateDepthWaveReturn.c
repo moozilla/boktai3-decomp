@@ -1,5 +1,4 @@
 #include "monsters/sword/sword_task.h"
-#include "monsters/sword/sword_wave_component.h"
 
 extern const s16 gUnk_086149C4[];
 s32 Div(s32, s32);
@@ -20,7 +19,7 @@ void Sword_UpdateDepthWaveReturn(struct SwordComponent *component)
     component->timer--;
     if (component->timer == 0) {
         component->sprite.attribute = 128;
-        SwordWaveComponent_SetAction((void *)component, 1, 1);
+        SwordComponent_SetAction(component, 1, 1);
         component->update = IvyChild_UpdateAfterBob;
     }
 }

@@ -6,12 +6,6 @@ s32 Div(s32, s32);
 void Sword_UpdateWaveAttack(struct SwordComponent *);
 void Sword_UpdateThrustAttack(struct SwordComponent *);
 void Sword_UpdateSpinningLungeAttack(struct SwordComponent *);
-static inline void SetMode(struct SwordComponent *p, u8 enabled, u8 phase)
-{
-    p->active = enabled;
-    p->phase = phase;
-    p->entryFlags |= enabled;
-}
 void ActorPhase_OrbitParent(struct SwordComponent *p)
 {
     struct SwordTask *parent = p->parent;
@@ -29,13 +23,13 @@ void ActorPhase_OrbitParent(struct SwordComponent *p)
     if (--p->timer == 0) {
         void *update = parent->attackUpdate;
         if (update == Sword_UpdateWaveAttack) {
-            SetMode(p, 1, 2);
+            SwordComponent_SetAction(p, 1, 2);
             p->update = update;
         } else if (update == Sword_UpdateThrustAttack) {
-            SetMode(p, 1, 3);
+            SwordComponent_SetAction(p, 1, 3);
             p->update = update;
         } else if (update == Sword_UpdateSpinningLungeAttack) {
-            SetMode(p, 1, 4);
+            SwordComponent_SetAction(p, 1, 4);
             p->update = update;
         }
     }

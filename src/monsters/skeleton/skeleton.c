@@ -255,11 +255,9 @@ s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *actor)
         SceneActorTarget_OnBindingChanged(actor);
         return 1;
     }
-    {
-        if (!(actor->base.behaviorFlags & 1) && sameRegion(&actor->base.regionId))
-            SceneActorPlacement_ShowActor(actor, 0);
-        SceneActorTarget_OnBindingChanged(actor);
-    }
+    if (!(actor->base.behaviorFlags & 1) && sameRegion(&actor->base.regionId))
+        SceneActorPlacement_ShowActor(actor, 0);
+    SceneActorTarget_OnBindingChanged(actor);
     return 0;
 }
 
@@ -464,10 +462,7 @@ void Skeleton_Create(void)
 
 /* Actor_StepTowardTargetAxis: steps toward a target point along one axis (the larger delta, or the current facing on ties); turns first if the axis changes */
 
-static inline s32 Abs(s32 x)
-{
-    return x < 0 ? -x : x;
-}
+int abs(int);
 
 u32 Actor_StepTowardTargetAxis(struct ChaseActor *actor, struct ActorSprite *target, u32 nearX,
                                u32 nearZ, s32 speed)
@@ -477,8 +472,8 @@ u32 Actor_StepTowardTargetAxis(struct ChaseActor *actor, struct ActorSprite *tar
     s32 dz = target->z - actor->base.body.position.z;
     u8 angle;
 
-    if ((u32)Abs(dx) <= nearX && (u32)Abs(dz) <= nearZ) {
-        if (Abs(dx) > Abs(dz))
+    if ((u32)abs(dx) <= nearX && (u32)abs(dz) <= nearZ) {
+        if (abs(dx) > abs(dz))
             dz = 0;
         else
             dx = 0;
@@ -489,9 +484,9 @@ u32 Actor_StepTowardTargetAxis(struct ChaseActor *actor, struct ActorSprite *tar
         return 1;
     }
     if (dx || dz) {
-        if (Abs(dx) > Abs(dz))
+        if (abs(dx) > abs(dz))
             dz = 0;
-        else if (Abs(dz) > Abs(dx))
+        else if (abs(dz) > abs(dx))
             dx = 0;
         else
             switch (((state->direction68E + 0x20) & 0xFF) >> 6) {

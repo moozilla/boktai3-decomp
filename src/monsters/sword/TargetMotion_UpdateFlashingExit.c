@@ -4,23 +4,6 @@ void Sound_PlaySong(u32);
 void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
 u8 Sprite_BlinkUntilExpired(void *, u32, s32, s32);
 
-static inline u8 Take(struct SwordComponent *s)
-{
-    u32 test = 1;
-    u8 *p = &s->entryFlags;
-    u8 value = *p;
-    test &= value;
-    if (test) {
-        u32 zero;
-        s32 mask = -2;
-        mask &= value;
-        zero = 0;
-        *p = mask;
-        s->entryReset = zero;
-        return 1;
-    }
-    return 0;
-}
 static inline void TargetMotion_SetFlag(struct SwordComponent *component, u8 flag)
 {
     component->entryFlags |= flag;
@@ -29,7 +12,7 @@ void TargetMotion_UpdateFlashingExit(struct SwordComponent *component)
 {
     struct SwordTask *parent = component->parent;
     struct ContactPosition position, size;
-    if (Take(component)) {
+    if (SwordComponent_TakeEntry(component)) {
         component->attack.flags |= 4;
         component->body.flags |= 4;
         component->blinkElapsed = 0;

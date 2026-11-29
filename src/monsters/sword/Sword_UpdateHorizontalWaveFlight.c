@@ -13,7 +13,7 @@ void Sword_UpdateHorizontalWaveFlight(struct SwordComponent *component)
     component->sprite.attribute += component->rotationStep;
     table = gUnk_086149C4;
     position = component->timer;
-    wave = (table[*(u8 *)&component->timer] >> 3) * component->orbitDirection;
+    wave = (table[(u8)component->timer] >> 3) * component->orbitDirection;
     component->sprite.position.x =
         component->origin.x + Div(component->delta.x * position, 128) + wave;
     component->sprite.position.y =

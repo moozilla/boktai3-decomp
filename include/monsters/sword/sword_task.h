@@ -125,7 +125,33 @@ struct SwordTask {
     u8 unknownD90[0x14];
 };
 
+/* Switches a component to another action and queues its entry action. */
+static inline void SwordComponent_SetAction(struct SwordComponent *component, u8 active, u8 action)
+{
+    component->active = active;
+    component->phase = action;
+    component->entryFlags |= active;
+}
+
 typedef char SwordComponentSizeCheck[sizeof(struct SwordComponent) == 0x194 ? 1 : -1];
 typedef char SwordTaskSizeCheck[sizeof(struct SwordTask) == 0xDA4 ? 1 : -1];
+
+/* Bit of SwordComponent.entryFlags set while a state still has its entry action to run. */
+enum { SWORD_ENTRY_PENDING = 1 };
+
+/* Consumes a pending entry action and restarts its progress. */
+static inline u8 SwordComponent_TakeEntry(struct SwordComponent *component)
+{
+    u32 mask = SWORD_ENTRY_PENDING;
+    u32 flags = component->entryFlags;
+    if (mask & flags) {
+        u32 remaining = ~mask;
+        remaining &= flags;
+        component->entryFlags = remaining;
+        component->entryReset = 0;
+        return 1;
+    }
+    return 0;
+}
 
 #endif
