@@ -454,25 +454,25 @@ s32 WorldMap_InitializeFromScript(struct WorldMapMenu *menu, void *arg)
                              sub_08219624);
     WorldMap_InitializeBackground(menu);
     WorldMap_InitializeAnimations(menu);
-    if (Script_SeekToKeyword(0x70)) {
+    if (Script_SeekToKeyword('p')) {
         for (i = 0; i < 9; i++)
             menu->entryValues[i] = Script_GetValue();
     } else {
         for (i = 0; i < 9; i++)
             menu->entryValues[i] = 0;
     }
-    if (Script_SeekToKeyword(0x50))
+    if (Script_SeekToKeyword('P'))
         menu->initialSelection = Script_GetValue();
     else
         menu->initialSelection = 0;
-    if (Script_SeekToKeyword(0x43))
+    if (Script_SeekToKeyword('C'))
         menu->cancelSelection = Script_GetValue();
     else
         menu->cancelSelection = -1;
-    if (Script_SeekToKeyword(0x63) && Script_GetValue() == 0)
+    if (Script_SeekToKeyword('c') && Script_GetValue() == 0)
         menu->inputDisabled = 1;
     menu->availableEntries = 0;
-    if (Script_SeekToKeyword(0x66)) {
+    if (Script_SeekToKeyword('f')) {
         for (i = 0; i < 9; i++) {
             if (Script_GetValue())
                 menu->availableEntries |= 1 << i;
@@ -480,7 +480,7 @@ s32 WorldMap_InitializeFromScript(struct WorldMapMenu *menu, void *arg)
     }
     menu->selection = menu->initialSelection;
     menu->unknown524 = 0;
-    if (Script_SeekToKeyword(0x62))
+    if (Script_SeekToKeyword('b'))
         WorldMap_ApplyPalettePhase(menu, Script_GetValue());
     else
         WorldMap_ApplyPalettePhase(menu, SunClock_GetPhase());
