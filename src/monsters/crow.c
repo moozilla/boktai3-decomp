@@ -1263,8 +1263,7 @@ void Crow_ReturnToGround(struct ChaseActor *actor)
     {
         s32 y;
         delta = actor->base.groundHeight;
-        y = actor->base.body.position.y;
-        y += -280;
+        y = actor->base.body.position.y + -280;
         delta -= y;
     }
     if (delta < 0)
