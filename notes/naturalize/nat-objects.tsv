@@ -3360,3 +3360,4 @@ src/monsters/sword/Sword_UpdateComponentPaletteRestore.c	Sword_UpdateComponentPa
 src/monsters/sword/Sword_UpdateBodyPaletteRestore.c	Sword_UpdateBodyPaletteRestore	minor	-	1	pass2: casts or bitfield truncation come from generic struct fields (sprite resource, collider position); shared struct change needed
 src/monsters/sword/TargetMotion_UpdateFlashingExit.c	TargetMotion_UpdateFlashingExit	minor	-	1	pass2: casts or bitfield truncation come from generic struct fields (sprite resource, collider position); shared struct change needed
 src/monsters/axe/axe.c	Axe_UpdateTrailFadeIn	minor	-	2	pass2: shadowing locals removed
+src/monsters/axe/axe.c	SceneActorControl_TiltRotation	minor	-	1	pass2: written-out absolute value replaced with abs

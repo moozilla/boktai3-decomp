@@ -246,9 +246,7 @@ void SceneActorControl_TiltRotation(struct ChaseActor *actor, s32 elapsed)
         axe->savedAngle = actor->base.tracking.heading;
     }
     angle = FoldAngle(drawable->angle);
-    magnitude = angle;
-    if (magnitude < 0)
-        magnitude = -magnitude;
+    magnitude = abs(angle);
     if (magnitude > 48) {
         if (elapsed > 42) {
             RotationPhase_Change(actor, SceneActorControl_RecoverRotation, 50);
