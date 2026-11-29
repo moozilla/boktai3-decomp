@@ -20,7 +20,7 @@ void HitSwitch_RegisterCompletedCell(struct HitSwitchEntry *entry)
         {
             s32 y = entry->world.y;
             if (y >= 0)
-                y = y >> 8;
+                y >>= 8;
             else
                 y = -(-y >> 8);
             height = y + 1;
