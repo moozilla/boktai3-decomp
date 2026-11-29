@@ -117,29 +117,29 @@ void ActorPhase_UpdateTimedFlicker(struct ChaseActor *s, s32 frame);
 
 s32 Div(s32, s32);
 
-void SceneActor_AdvanceOffsetApproach(struct ChaseActor *p)
+void SceneActor_AdvanceOffsetApproach(struct ChaseActor *actor)
 {
-    struct SceneActorApproachContext *context = p->base.context;
+    struct SceneActorApproachContext *context = actor->base.context;
     struct ContactPosition difference;
     struct ContactPosition *current;
-    if (SceneActorReaction_TakePrepared(p)) {
+    if (SceneActorReaction_TakePrepared(actor)) {
         context->stateED2 = 0;
-        context->destination = p->base.body.position;
+        context->destination = actor->base.body.position;
         context->destination.x -= 256;
-        context->current = p->base.body.position;
+        context->current = actor->base.body.position;
         context->motionMode = 0;
         context->remaining = context->duration;
         context->flagsCAB = 0;
-        Axe_SetAuxiliarySpriteRenderState(p, context->trail, 316);
+        Axe_SetAuxiliarySpriteRenderState(actor, context->trail, 316);
     }
     current = &context->current;
-    ActorPhase_EmitTrailSprite(p, current, context->motionMode);
-    Axe_UpdateTrailColliders(p);
+    ActorPhase_EmitTrailSprite(actor, current, context->motionMode);
+    Axe_UpdateTrailColliders(actor);
     Vanargand_Difference(&difference, &context->destination, current);
     current->x += Div(difference.x, context->remaining);
     context->remaining--;
     if (!context->remaining) {
-        SceneActorChase_SetControl(p, ActorPhase_UpdateTimedFlicker, 43);
+        SceneActorChase_SetControl(actor, ActorPhase_UpdateTimedFlicker, 43);
     }
 }
 
