@@ -11,7 +11,7 @@ void ActorController_UpdateLayeredEnd(struct SceneCombatActor *actor)
         *s = 0xff;
         actor->actionReady = 1;
         actor->flags |= 2;
-        SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)(actor));
+        SceneCombatActor_SelectFirstCollider(actor);
         *(u16 *)(s - 14) &= ~0x20;
     }
 }
