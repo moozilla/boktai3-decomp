@@ -269,7 +269,7 @@ extern u32 gWirelessTradeMenu; /* wireless trade/exchange menu (WirelessTradeMen
 /* 0x02000108 */
 extern u32 gScenePool; /* scene pool manager (ScenePool_*) */
 /* 0x02000154 */
-extern u8 *gScriptedParticlePool; /* scripted particle pool (ScriptedParticle_*) */
+extern struct ScriptedParticlePool *gScriptedParticlePool; /* scripted particle pool (ScriptedParticle_*) */
 /* 0x0200017C */
 extern u8 *gSunDiscPool; /* sun disc pool (SunDiscPool_*) */
 /* 0x0200018C */

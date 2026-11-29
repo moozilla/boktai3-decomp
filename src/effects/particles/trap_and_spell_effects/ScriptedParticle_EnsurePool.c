@@ -7,7 +7,7 @@ struct ScriptedParticlePool *ScriptedParticle_EnsurePool(void)
     struct ScriptedParticlePool *pool;
 
     if (gScriptedParticlePool)
-        return (struct ScriptedParticlePool *)gScriptedParticlePool;
+        return gScriptedParticlePool;
     pool = Task_Create(10, sizeof(*pool));
     if (pool) {
         Task_SetCallbacks(pool, (void (*)(void *))ScriptedParticle_UpdatePool,

@@ -3564,3 +3564,4 @@ src/effects/screen/circle_window/CircleWindow_Update.c	CircleWindow_Update	minor
 src/effects/screen/background_flash/BackgroundFlash_LoadPalette.c	BackgroundFlash_LoadPalette	minor	-	1	pass2: raw resource offset replaced by banks[12]
 src/effects/scene/ground_effect.c	GroundEffect_Initialize	minor	-	2	pass2: bare block removed
 src/effects/particles/debris_motes.c	EffectSlot_Release	minor	-	1	pass2: manager global typed; casts removed
+src/effects/particles/trap_and_spell_effects/SpriteParticle_Create.c	SpriteParticle_Create	minor	-	1	pass2: pool global typed; casts removed
