@@ -3609,3 +3609,4 @@ src/link/wireless/result_panel/WirelessResultPanel_Update.c	WirelessResultPanel_
 src/link/wireless/result_panel/WirelessResultPanel_UpdatePointsReveal.c	WirelessResultPanel_UpdatePointsReveal	minor	-	1	raw offsets replaced by digits/digitResource fields; the digits pointer local and second clamp are in the ROM
 src/link/wireless/result_panel/ScenePool_PackResourceKey.c	ScenePool_PackResourceKey	minor	minor	1	unchanged: literal mask and u16 forms differ
 src/link/wireless/result_panel/WirelessResultPanel_ClearStateEntry.c	WirelessResultPanel_ClearStateEntry	minor	minor	1	unchanged: the test before clearing is in the ROM
+src/link/wireless/rfu_manager/RfuManager_StartConnect.c	RfuManager_StartConnect	minor	-	1	state, message and RFU slot constants named from the SDK; REG_IME and real RFU structs where used
