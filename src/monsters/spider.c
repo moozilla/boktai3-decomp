@@ -470,35 +470,36 @@ static inline u8 Spider_MoveLanding(struct ChaseActor *a)
     return 0;
 }
 
-void Spider_UpdateLandingMotion(struct ChaseActor *a, s32 frame)
+void Spider_UpdateLandingMotion(struct ChaseActor *actor, s32 frame)
 {
     struct DisplaySequenceState *seq =
-        &((struct SceneActorAnimationSequenceDrawable *)a->base.drawable)->sequence;
+        &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
     u32 *flags;
-    if (SceneActorControl_TakeFlag(&a->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         Spider_ClearContextFlags(
-            (struct SceneActorReactionMotionFlags *)&((struct Spider *)a->base.context)->flags62C,
+            (struct SceneActorReactionMotionFlags *)&((struct Spider *)actor->base.context)
+                ->flags62C,
             ~6);
-        SceneActorAnimation_SelectDirectionalEntry(a, 3);
-        Spider_AddMotionFlags(a, 0x20);
+        SceneActorAnimation_SelectDirectionalEntry(actor, 3);
+        Spider_AddMotionFlags(actor, 0x20);
     }
-    MonsterInit_SetStatusFlags(a, 0x10000);
-    MonsterInit_SetBehaviorFlags(a, 0x2000);
-    flags = &a->base.behaviorFlags;
+    MonsterInit_SetStatusFlags(actor, 0x10000);
+    MonsterInit_SetBehaviorFlags(actor, 0x2000);
+    flags = &actor->base.behaviorFlags;
     if (frame <= 17 && seq->index == 1)
         seq->elapsed = 0;
-    if (Spider_MoveLanding(a)) {
-        struct SceneActorRegistryControlGroup *group = &a->group.common;
-        a->base.stepDone = 1;
-        Chase_SetState(a, 0, 0, 12);
-        Chase_SetCtl(a, group->gate.control, 26);
-        Spider_SelectRouteEntryAwayFromTarget(a);
-        SceneActorMovement_ResolveRoutePosition(a);
-        Spider_AddGroupFlags(&a->group.common, 4);
-        Spider_AddMotionFlags(a, 0x80);
-        a->group.common.gate.counter = a->group.common.gate.duration;
-        Spider_ClearMotionFlags(a, ~0x20);
-        a->base.body.direction = a->base.tracking.heading;
+    if (Spider_MoveLanding(actor)) {
+        struct SceneActorRegistryControlGroup *group = &actor->group.common;
+        actor->base.stepDone = 1;
+        Chase_SetState(actor, 0, 0, 12);
+        Chase_SetCtl(actor, group->gate.control, 26);
+        Spider_SelectRouteEntryAwayFromTarget(actor);
+        SceneActorMovement_ResolveRoutePosition(actor);
+        Spider_AddGroupFlags(&actor->group.common, 4);
+        Spider_AddMotionFlags(actor, 0x80);
+        actor->group.common.gate.counter = actor->group.common.gate.duration;
+        Spider_ClearMotionFlags(actor, ~0x20);
+        actor->base.body.direction = actor->base.tracking.heading;
         {
             u32 mask = 0x10;
             *flags |= mask;
