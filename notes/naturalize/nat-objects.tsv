@@ -1914,3 +1914,4 @@ src/objects/coffin/tether_actor.c	TetherActor_UpdateBounceReturn	minor	-	0	ROM s
 src/objects/coffin/tether_actor.c	TetherActor_UpdateReverseDirectedState	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
 src/objects/coffin/tether_actor.c	TetherActor_UpdateRoamingState	minor	-	0	heading mask local only changes registers; stays
 src/objects/warp_circle/WarpCircle_LowerLift.c	WarpCircle_LowerLift	minor	-	2	
+src/objects/quest_barriers/QuestBarrier_Tick.c	QuestBarrier_Tick	minor	-	1	
