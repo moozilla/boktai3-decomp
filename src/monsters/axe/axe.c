@@ -1458,7 +1458,6 @@ void Axe_UpdateRouteWander(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct AxeVec targetStorage;
     struct AxeVec *target;
-    struct SceneActorChaseRoutePoint *point;
     if (IsDown(actor))
         return;
     if (Flag_UpdateRouteWander(actor, 0x100, 0x2D4))
@@ -1467,15 +1466,14 @@ void Axe_UpdateRouteWander(struct ChaseActor *actor)
         group->common.gate.counter = 0;
         return;
     }
-    if (group->common.gate.counter != 0) {
+    if (group->common.gate.counter) {
         group->common.gate.counter--;
         return;
     }
     Axe_SelectRandomRoutePoint(actor);
     target = &targetStorage;
-    point = group->homeRoute.point;
-    targetStorage.x = point->x;
-    target->z = point->z;
+    targetStorage.x = group->homeRoute.point->x;
+    target->z = group->homeRoute.point->z;
     target->y = CellHeight(target, CellIndex(&targetStorage));
     Axe_BeginMoveToPosition(actor, &targetStorage);
     Axe_ClearForcedMovement(actor);
