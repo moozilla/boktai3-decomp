@@ -27,7 +27,7 @@ void SceneSteeringActor_CreateBobbingActor(const struct ContactPosition *positio
     slot = SceneSteeringActor_Allocate(pool);
     if (!slot)
         return;
-    slot->state = 2;
+    slot->state = STEERING_APPEAR_IDLE;
     slot->lifetime = 120;
     slot->flags120 = 0;
     slot->initialDirection = direction;

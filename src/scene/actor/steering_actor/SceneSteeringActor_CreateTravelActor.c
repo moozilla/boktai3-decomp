@@ -27,7 +27,7 @@ void SceneSteeringActor_CreateTravelActor(const struct ContactPosition *position
     slot = SceneSteeringActor_Allocate(pool);
     if (!slot)
         return;
-    slot->state = 1;
+    slot->state = STEERING_APPEAR;
     slot->lifetime = 120;
     slot->flags120 = 0;
     slot->initialDirection = direction;

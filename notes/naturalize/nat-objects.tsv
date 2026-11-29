@@ -4086,3 +4086,11 @@ src/scene/actor/attachment/ActorAttachment_AllocateSlot.c	ActorAttachment_Alloca
 src/scene/actor/attachment/ActorAttachment_AllocateSlotHeader.c	ActorAttachment_AllocateSlotHeader	minor	-	1	pass2: skipped: returning the allocation directly mismatches
 src/scene/actor/attachment/ActorAttachment_ReleaseResource.c	ActorAttachment_ReleaseResource	minor	-	1	pass2: skipped: taking the addresses at their use mismatches
 src/scene/actor/control/SceneActorControl_ClearUnusedParameters.c	SceneActorControl_ClearUnusedParameters	minor	-	1	pass2: Player.movementAnimationState retyped s8 controlSlot; view struct and (s8) casts removed
+src/scene/actor/attachment/ActorAttachment_DestroyManager.c	ActorAttachment_DestroyManager	minor	-	1	pass2: skipped: testing the occupied bit inline mismatches
+src/scene/actor/attachment/ActorAttachment_CreateManager.c	ActorAttachment_CreateManager	minor	-	1	pass2: skipped: not attempted: Task_SetCallbacks takes void (*)(void *); the casts are the repo-wide callback idiom
+src/scene/actor/attachment/ActorAttachment_ReleaseAll.c	ActorAttachment_ReleaseAll	minor	-	1	pass2: skipped: testing the occupied bit inline mismatches
+src/scene/actor/attachment/ActorAttachment_UpdateFromDescriptor.c	ActorAttachment_UpdateFromDescriptor	minor	-	1	pass2: skipped: an explicit return value mismatches; the leftover r0 is the original behavior
+src/scene/actor/control/SceneActorControl_TickDeparture.c	SceneActorControl_TickDeparture	minor	-	1	pass2: skipped: a plain flag clear mismatches
+src/scene/actor/control/SceneActorControl_TryActivateNearby.c	SceneActorControl_TryActivateNearby	minor	-	1	pass2: skipped: not attempted: the view struct passes the position as ContactPosition, which struct Player does not declare
+src/scene/actor/control/SceneActorControl_Update.c	SceneActorControl_Update	minor	-	1	pass2: skipped: indexing the slot array is an allocation-only (shape 0) mismatch
+src/scene/actor/steering_actor/SceneSteeringActor_Appear.c	SceneSteeringActor_Appear	minor	-	1	pass2: SceneSteeringState enum added and used at every state site in the directory

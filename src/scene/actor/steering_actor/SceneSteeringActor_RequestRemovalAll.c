@@ -8,8 +8,8 @@ void SceneSteeringActor_RequestRemovalAll(void)
     if (pool) {
         for (i = 0; i < 8; i++) {
             struct SceneSteeringActor *slot = &slots[i];
-            if (WordFlags_Has(1 << i, &pool->used) && slot->state != 5) {
-                slot->state = 5;
+            if (WordFlags_Has(1 << i, &pool->used) && slot->state != STEERING_DEPART) {
+                slot->state = STEERING_DEPART;
                 slot->enter = 1;
             }
         }

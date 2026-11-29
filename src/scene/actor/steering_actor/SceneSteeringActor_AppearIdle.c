@@ -23,7 +23,7 @@ void SceneSteeringActor_AppearIdle(struct SceneSteeringActorPool *unused,
     }
     PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->sequence);
     if (p->scaleTimer <= 0) {
-        p->state = 3;
+        p->state = STEERING_BOB;
         p->flags &= ~2;
         p->enter = 1;
     } else {
