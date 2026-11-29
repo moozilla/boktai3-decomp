@@ -42,18 +42,18 @@ s32 ScenePool_StateCruise(void *manager, struct ScenePoolActor *actor, struct Sc
     }
     if (Within(entry->direction, 0x28000)) {
         if (entry->direction > 0x1e000)
-            actor->controlFlags |= 0x10;
+            actor->controlFlags |= SCENE_POOL_CONTROL_FASTER;
         else if (entry->direction < -0x1e000)
-            actor->controlFlags |= 0x20;
+            actor->controlFlags |= SCENE_POOL_CONTROL_SLOWER;
         history[0]++;
         history[1]--;
     } else {
         if (entry->direction > 0x78000)
-            actor->controlFlags |= 0x300;
+            actor->controlFlags |= SCENE_POOL_CONTROL_STEP | SCENE_POOL_CONTROL_BOOST;
         else if (entry->direction < -0x14000)
-            actor->controlFlags |= 0x20;
+            actor->controlFlags |= SCENE_POOL_CONTROL_SLOWER;
         else
-            actor->controlFlags |= 0x110;
+            actor->controlFlags |= SCENE_POOL_CONTROL_FASTER | SCENE_POOL_CONTROL_STEP;
         history[0] = 0;
         history[1]++;
     }

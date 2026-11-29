@@ -37,10 +37,10 @@ void ScenePool_UpdateSpeedPulse(struct ScenePoolActor *actor, struct ScenePoolEn
             entry->speedControlDelay--;
         if (entry->speedControlPulse > 0) {
             entry->speedControlPulse--;
-            actor->controlFlags |= 0x10;
+            actor->controlFlags |= SCENE_POOL_CONTROL_FASTER;
         } else if (entry->speedControlPulse < 0) {
             entry->speedControlPulse++;
-            actor->controlFlags |= 0x20;
+            actor->controlFlags |= SCENE_POOL_CONTROL_SLOWER;
         }
     } else {
         s32 high = bounds->high;
@@ -52,10 +52,10 @@ void ScenePool_UpdateSpeedPulse(struct ScenePoolActor *actor, struct ScenePoolEn
             return;
         }
         if (metric - 1 > bounds->emergencyHigh)
-            actor->controlFlags |= 0x300;
+            actor->controlFlags |= SCENE_POOL_CONTROL_STEP | SCENE_POOL_CONTROL_BOOST;
         else if (metric < bounds->low)
-            actor->controlFlags |= 0x20;
+            actor->controlFlags |= SCENE_POOL_CONTROL_SLOWER;
         else
-            actor->controlFlags |= 0x110;
+            actor->controlFlags |= SCENE_POOL_CONTROL_FASTER | SCENE_POOL_CONTROL_STEP;
     }
 }

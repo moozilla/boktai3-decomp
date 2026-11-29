@@ -12,14 +12,14 @@ s32 ScenePool_StateLateralWeave(void *manager, struct ScenePoolActor *actor,
     }
     if (entry->stateFrame <= 7) {
         if (entry->settingB <= 0)
-            actor->controlFlags |= 0x80;
+            actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_POSITIVE;
         else
-            actor->controlFlags |= 0x40;
+            actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_NEGATIVE;
     } else if (entry->stateFrame > 24) {
         if (entry->settingB > 0)
-            actor->controlFlags |= 0x80;
+            actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_POSITIVE;
         else
-            actor->controlFlags |= 0x40;
+            actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_NEGATIVE;
     }
     if (entry->stateFrame > 59) {
         entry->turnStep = 0x200;

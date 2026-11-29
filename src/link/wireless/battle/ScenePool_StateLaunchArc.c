@@ -17,9 +17,9 @@ s32 ScenePool_StateLaunchArc(void *manager, struct ScenePoolActor *actor,
     if (entry->stateFrame <= 29) {
         if (abs(entry->unknown5c) > 0xa000) {
             if (entry->unknown5c > 0)
-                actor->controlFlags |= 0x80;
+                actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_POSITIVE;
             else
-                actor->controlFlags |= 0x40;
+                actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_NEGATIVE;
         }
     }
     fire = 0;

@@ -25,7 +25,7 @@ s32 ScenePool_StateDepartForward(void *manager, struct ScenePoolActor *actor,
             actor->forwardSpeed = 0;
             actor->forwardBias = 0;
         } else
-            actor->controlFlags |= 0x110;
+            actor->controlFlags |= SCENE_POOL_CONTROL_FASTER | SCENE_POOL_CONTROL_STEP;
     }
     entry->stateFrame++;
     return 0;

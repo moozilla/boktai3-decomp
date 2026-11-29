@@ -4,7 +4,7 @@ u32 ScenePool_StateBrake(void *manager, struct ScenePoolActor *actor, struct Sce
 {
     if (entry->stateEntered)
         entry->stateEntered = 0;
-    actor->controlFlags |= 0x20;
+    actor->controlFlags |= SCENE_POOL_CONTROL_SLOWER;
     ScenePoolActor_SetStateFlags(actor, 0x10);
     entry->stateFrame++;
     return 0;
