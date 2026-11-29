@@ -524,9 +524,28 @@ verified on the ROM from the same battery save.
   owns frames 0, 2, 4 and 7. The Bomber is the item 3923 places at
   (2816,512) (place_random_items from data 9942; pickup flag 79 runs
   Otenko's cutscene 199 about it), and a mimic guards that spot when no
-  goddess statue stands there. Two tries died to it at life 220.
+  goddess statue stands there. What hurts on the way is not the mimic but
+  the corridor at cells (8,6) to (8,8), next to the two scene indicators
+  0x33da and 0x33db at (2048,1536) and (2048,1792), with four category-17
+  targets of 30 hp each (two MuspellHead tasks are live). The toggle crate
+  0xa667 at (1536,2048) runs proc 3927, which pauses those indicators: the
+  run now hits it (r708[0x2b8] reads 1 afterwards), but life still drains
+  there. A solar Trance clears the targets; a plain fight deals nothing.
+  The bank save's player has 220 life and runs out of healing items on the
+  way, so each try dies or stops short (runs b31 to b35).
   New skills for this: a quest-barrier step that equips an explosive
   frame (gun.js explosiveFrames, equipFrame) and shoots any reachable
   QuestBarrier, and one retry per item after a full heal when the way to
   it costs more than a tenth of the life bar.
+  The pickup retry now hits each toggle crate in the room once, fights
+  what is left, heals, and goes on with a stop at half the remaining life.
+  Food is not retried: it costs more healing than it gives back.
+* After merging main (PR 1094 and later) the story-82 movie (t77) replays
+  room for room until the Hresvelgr fight (3588, from frame 708,054), but
+  the fight now ends differently on the port: the player falls and the
+  game reloads the story-30 save at frame 732,906. It does so with and
+  without the sensor latch. tickdiff probes at ticks 709,000 to 724,000
+  failed ("Incomplete tick dump"), so the first differing tick is not
+  known yet. Main's Hresvelgr code changed in that range (sub_0819B69C
+  now calls abs(), which the port defines in port/game/libgcc.c).
 

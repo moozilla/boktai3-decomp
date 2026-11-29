@@ -616,12 +616,35 @@ const GOALS = {
           trace: (e) => event({ skill: 'nav', ...e }) });
         event({ skill: 'collect', item: it.name || `${it.category}:${it.item}`, x: it.x, z: it.z, ...c });
         // Hurt on the way (3923's chest with the explosive gun frame lies past a damaging
-        // floor): once per item, heal up and go again, stopping only near 40% of the maximum.
-        if (c.reason === 'stopped' && tooCostly() && !bossActive() && L.where().scene === here && !COSTLY.has(`${here}:${it.x},${it.z}`)) {
+        // floor): once per item that is not food (category 0: a retry would spend more healing than
+        // it brings), heal up, clear the way and go again.
+        if (c.reason === 'stopped' && it.category !== 0 && tooCostly() && !bossActive() && L.where().scene === here && !COSTLY.has(`${here}:${it.x},${it.z}`)) {
           COSTLY.add(`${here}:${it.x},${it.z}`);
           yield* heal(g, L, 1, 3, 0);
-          const max = g.$.gPlayers[0]?.maximumStatA || L.where().life;
-          c = yield* L.collect(it.x, it.z, { avoid: stageOf(here).doors.map((d) => d.box), stopIf: () => bossActive() || L.where().life < max * 0.4,
+          // A toggle crate (WoodenCrate, crate flags 1: every hit runs its script) can
+          // switch a hazard off: 3923's pauses the two Muspell heads that breathe fire
+          // across the way to the Bomber. Hit each once (the first hit pauses).
+          const toggles = (stageOf(here).hittables || []).filter((h) => h.flags === 1 && h.script && !TRIED.has(`${here}:toggle:${h.name}`));
+          for (const h of toggles) {
+            TRIED.add(`${here}:toggle:${h.name}`);
+            if (L.weapon().gun) yield* L.quickChange({ gun: false });
+            const r = yield* L.hitAt(h.x >> 8, h.z >> 8, { hits: 1, stopOnEvent: true, avoid: stageOf(here).doors.map((d) => d.box), trace: (e) => event({ skill: 'nav', ...e }) });
+            event({ skill: 'toggle', name: h.name, x: h.x, z: h.z, script: h.script, ...r });
+            yield* untilControl(g, L, () => true, 30, 1200);
+            if (L.where().scene !== here) break;
+          }
+          if (L.where().scene !== here) break;
+          // what still hurts on the way is a guard: fight it first (the Muspell heads'
+          // breath falls to a solar Trance)
+          if (L.fightTargets().length) {
+            const f = yield* L.fight({ heal: () => heal(g, L, 0.9, 2, 0), trace: (e) => event({ skill: 'fight', ...e }) });
+            event({ skill: 'fought', ...f, scene: L.where().scene, for: 'pickup' });
+            if (L.where().scene !== here) break;
+            yield* heal(g, L, 1, 3, 0);
+          }
+          // stop near 40% of the maximum, or at half of what is left when healing ran out
+          const max = g.$.gPlayers[0]?.maximumStatA || L.where().life, floor = Math.min(max * 0.4, L.where().life / 2);
+          c = yield* L.collect(it.x, it.z, { avoid: stageOf(here).doors.map((d) => d.box), stopIf: () => bossActive() || L.where().life < floor,
             trace: (e) => event({ skill: 'nav', ...e }) });
           event({ skill: 'collect', retry: true, item: it.name || `${it.category}:${it.item}`, x: it.x, z: it.z, ...c });
           if (c.done || L.where().scene !== here) break;
