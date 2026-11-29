@@ -2465,3 +2465,4 @@ src/ui/widgets/input_grid/SceneInput_PositionCursor.c	SceneInput_PositionCursor	
 src/ui/town/shop/Shop_RefreshEquipmentValue.c	Shop_RefreshEquipmentValue	minor	-	1	pass2: casts removed; the shared default fallthrough stays
 src/ui/town/shop/SceneItemValue_CalculateEquipment.c	SceneItemValue_CalculateEquipment	minor	-	1	pass2: empty branch replaced by its value
 src/ui/town/shop/Shop_ShowItemDescription.c	Shop_ShowItemDescription	minor	-	1	pass2: constants named
+src/ui/town/shop/Shop_ShowConsumableDescription.c	Shop_ShowConsumableDescription	minor	-	2	pass2: bare block removed; constants named
