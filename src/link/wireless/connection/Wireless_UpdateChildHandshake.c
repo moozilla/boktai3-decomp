@@ -60,7 +60,7 @@ int Wireless_UpdateChildHandshake(struct Engine *p)
                 p->scratch[0] = 0;
                 p->mask |= 64;
             }
-            rfu_clearSlot(8, *slot);
+            rfu_clearSlot(TYPE_NI_RECV, *slot);
         }
     }
     if (gPadState[1] & 2) {
@@ -82,7 +82,7 @@ int Wireless_UpdateChildHandshake(struct Engine *p)
                 *data = 1;
                 p->mask = (p->mask & ~0x100) | 8;
             }
-            rfu_clearSlot(4, *slot);
+            rfu_clearSlot(TYPE_NI_SEND, *slot);
             if (rfu_NI_setSendData(1 << *slot, 6, data, 4)) {
                 Wireless_SetStatus(2);
                 return 0;
@@ -95,14 +95,14 @@ int Wireless_UpdateChildHandshake(struct Engine *p)
     {
         int state = gRfuSlotStatusNI[*slot]->send.state;
         if (state == 0x26) {
-            rfu_clearSlot(4, *slot);
+            rfu_clearSlot(TYPE_NI_SEND, *slot);
             p->mask &= ~2;
             if (p->mask & 8) {
                 p->mask = (p->mask & ~8) | 32;
                 *(u8 *)&p->number = 0;
             }
         } else if (state == 0x27) {
-            rfu_clearSlot(4, *slot);
+            rfu_clearSlot(TYPE_NI_SEND, *slot);
             p->mask = 0;
         }
     }

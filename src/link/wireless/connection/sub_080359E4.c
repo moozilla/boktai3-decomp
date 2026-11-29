@@ -90,7 +90,7 @@ void sub_080359E4(struct Engine *p)
     RfuManager_SetMscCallback(Wireless_OnParentUniSendComplete);
     for (i = 0; i <= 3; i++) {
         if (scratch[2] & (2 << i))
-            rfu_setRecvBuffer(16, i, p->recv[i], 4);
+            rfu_setRecvBuffer(TYPE_UNI, i, p->recv[i], 4);
     }
     if ((u16)rfu_UNI_setSendData(scratch[2] >> 1, p->send, 16) == 0) {
         for (i = 0; i <= 3; i++) {

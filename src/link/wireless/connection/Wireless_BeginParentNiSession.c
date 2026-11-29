@@ -20,12 +20,12 @@ void Wireless_BeginParentNiSession(WirelessController *p)
     Wireless_InitPacketQueue(p->packetQueue);
     Memory_Clear(p->niSend, sizeof(p->niSend));
     Memory_Clear(p->niReceive, sizeof(p->niReceive));
-    rfu_clearSlot(8, p->sendSlot);
+    rfu_clearSlot(TYPE_NI_RECV, p->sendSlot);
     RfuManager_SetEventCallback(Wireless_OnParentNiSessionEvent);
     RfuManager_SetMscCallback(Wireless_OnParentNiSendComplete);
     for (i = 0; i <= 3; i++) {
         if (roster->slots & (2 << i))
-            rfu_setRecvBuffer(32, i, p->niReceive, sizeof(p->niReceive));
+            rfu_setRecvBuffer(TYPE_NI, i, p->niReceive, sizeof(p->niReceive));
     }
     p->sessionMode = 2;
     WirelessController_SetOperation(p, WIRELESS_OP_PARENT_NI_RECEIVE);

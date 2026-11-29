@@ -62,7 +62,7 @@ int Wireless_UpdatePeerHandshake(struct Engine *p)
             *message = 0;
             p->mask |= 64;
         }
-        rfu_clearSlot(8, p->mode);
+        rfu_clearSlot(TYPE_NI_RECV, p->mode);
     }
     if ((p->mask & 96) == 96) {
         p->mask &= ~0x20;

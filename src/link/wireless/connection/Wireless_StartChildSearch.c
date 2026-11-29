@@ -12,7 +12,7 @@ int Wireless_StartChildSearch(WirelessController *p)
         int i;
         p->operationEntered = 0;
         for (i = 0; i <= 3; i++)
-            rfu_setRecvBuffer(32, i, p->exchangeWork, 4);
+            rfu_setRecvBuffer(TYPE_NI, i, p->exchangeWork, 4);
     }
     status = RfuManager_StartConnect(1, 0, 600, gUnk_0824DE60);
     if (status) {

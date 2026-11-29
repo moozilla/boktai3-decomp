@@ -77,7 +77,7 @@ void sub_08035B98(struct Engine *p)
     p->send[0] = 0;
     RfuManager_SetEventCallback(Wireless_OnChildUniSessionEvent);
     RfuManager_SetMscCallback(Wireless_OnChildUniClockEvent);
-    rfu_setRecvBuffer(16, p->index, p->recv, 16);
+    rfu_setRecvBuffer(TYPE_UNI, p->index, p->recv, 16);
     {
         u16 result = rfu_UNI_setSendData(1 << p->index, p->send, 4);
         if (result) {

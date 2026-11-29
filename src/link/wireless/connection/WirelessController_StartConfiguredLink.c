@@ -3,13 +3,6 @@
 void Memory_Clear(void *, int);
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
-static inline void setOperation(struct Engine *p, int op, int zero)
-{
-    p->operationStage = zero;
-    p->operation = op;
-    p->operationFrame = zero;
-    p->operationEntered = 1;
-}
 void RfuManager_StartConfiguration(void *);
 int WirelessController_StartConfiguredLink(struct Engine *p)
 {
@@ -18,7 +11,7 @@ int WirelessController_StartConfiguredLink(struct Engine *p)
     if (p->operationFrame > 59) {
         RfuManager_StartConfiguration(p->rfuConfig);
         gWirelessSessionState = 0;
-        setOperation(p, 4, 0);
+        WirelessController_SetOperation(p, 4);
     }
     return 0;
 }

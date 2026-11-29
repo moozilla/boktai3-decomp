@@ -27,7 +27,7 @@ void sub_080347D8(u8 msg)
             break;
         case LMAN_MSG_CONNECT_PARENT_SUCCEEDED:
             p->parentSlot = gRfuLinkManager.event.param[0];
-            rfu_setRecvBuffer(0x20, p->parentSlot, &p->roster, sizeof(p->roster));
+            rfu_setRecvBuffer(TYPE_NI, p->parentSlot, &p->roster, sizeof(p->roster));
             WirelessController_SetOperation(p, WIRELESS_OP_CHILD_HANDSHAKE);
             break;
         case LMAN_MSG_CONNECT_PARENT_FAILED:

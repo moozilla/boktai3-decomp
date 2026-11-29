@@ -4,13 +4,6 @@ void Memory_Clear(void *, int);
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
 #include "engine/runtime.h"
-static inline void setOperation(struct Engine *p, int op, int zero)
-{
-    p->operationStage = zero;
-    p->operation = op;
-    p->operationFrame = zero;
-    p->operationEntered = 1;
-}
 void Solar_PauseMeasurement(void);
 void Solar_ResumeMeasurement(void);
 void Task_UnlinkFromPriorityList(void *);
@@ -49,7 +42,7 @@ int Wireless_UpdateControllerTask(struct Engine *p)
     if (p->resetRequested) {
         p->resetRequested = 0;
         sub_082238F0(1);
-        setOperation(p, 0, 0);
+        WirelessController_SetOperation(p, 0);
     }
     if (p->shutdownRequested) {
         gClockSynced = 0;
