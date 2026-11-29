@@ -891,10 +891,10 @@ s32 Terrain_HasHigherCorner(struct ContactPosition *p, s32 threshold)
     s32 x = (p->x & 0xff00) + 128;
     s32 y = p->y & 0xff00;
     s32 z = (p->z & 0xff00) + 128;
-    s32 index = cellIndexAt((struct Pos16 *)p);
+    s32 index = Terrain_GetCellIndex(p);
     u8 *data = cellProps(index);
     s32 height;
-    struct TerrainSignedProbe sample;
+    struct ContactPosition sample;
     u32 low;
     if (!data)
         return 0;
@@ -907,31 +907,31 @@ s32 Terrain_HasHigherCorner(struct ContactPosition *p, s32 threshold)
         sample.x = x;
         sample.y = y;
         sample.z = z + 255;
-        data = cellProps(cellIndexAt((struct Pos16 *)&sample));
+        data = cellProps(Terrain_GetCellIndex(&sample));
     } else {
         low &= (u16)p->z;
         if ((s32)low >= threshold) {
             sample.x = x + 255;
             sample.y = y;
             sample.z = z;
-            data = cellProps(cellIndexAt((struct Pos16 *)&sample));
+            data = cellProps(Terrain_GetCellIndex(&sample));
             if (height < (*data & 15))
                 return 1;
             sample.x = x;
             sample.y = y;
             sample.z = z + 255;
-            data = cellProps(cellIndexAt((struct Pos16 *)&sample));
+            data = cellProps(Terrain_GetCellIndex(&sample));
             if (height < (*data & 15))
                 return 1;
             sample.x = x + 255;
             sample.y = y;
             sample.z = z + 255;
-            data = cellProps(cellIndexAt((struct Pos16 *)&sample));
+            data = cellProps(Terrain_GetCellIndex(&sample));
         } else {
             sample.x = x + 255;
             sample.y = y;
             sample.z = z;
-            data = cellProps(cellIndexAt((struct Pos16 *)&sample));
+            data = cellProps(Terrain_GetCellIndex(&sample));
         }
     }
     if (height >= (*data & 15))

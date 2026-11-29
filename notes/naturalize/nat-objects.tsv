@@ -4237,3 +4237,4 @@ src/scene/terrain/terrain.c	Terrain_BuildRowOffsets	minor	-	1	pass2: skipped: no
 src/scene/terrain/terrain.c	Terrain_UpdateSize	minor	-	1	pass2: skipped: not attempted: needs the same EngineMap.cells retype
 src/scene/terrain/terrain.c	Terrain_SampleSurface	minor	-	1	pass2: bare block removed
 src/scene/terrain/terrain.c	Terrain_IsSegmentBelowHeightLimit	minor	-	1	pass2: shared ContactPosition cell index; casts removed
+src/scene/terrain/terrain.c	Terrain_HasHigherCorner	minor	-	1	pass2: probe typed as ContactPosition; casts removed
