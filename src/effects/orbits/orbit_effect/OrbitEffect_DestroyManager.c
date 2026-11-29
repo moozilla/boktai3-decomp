@@ -15,5 +15,6 @@ u32 OrbitEffect_DestroyManager(struct OrbitEffectManager *manager)
             OrbitEffect_RemoveSlot(manager, effect, i);
     }
     Sound_StopSong(0x564);
-    return (u32)(gSlotController = 0);
+    gSlotController = 0;
+    return 0;
 }
