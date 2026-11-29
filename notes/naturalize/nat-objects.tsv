@@ -1800,3 +1800,4 @@ src/objects/light_fixtures.c	LightFixture_Activate	minor	-	0	pointer temp / dupl
 src/objects/light_fixtures.c	LightFixture_UpdateRouteMotion	minor	-	0	result cast needed (shared prototype return type)
 src/objects/hazards/falling_objects.c	FallingObject_ReceiveHit	minor	-	5	callback context is void * initializing one typed local; alias target removed
 src/objects/bouncing_bombs/BouncingBomb_HandleTimerContact.c	BouncingBomb_HandleTimerContact	minor	-	5	callback context is void * initializing one typed local; alias self removed
+src/objects/dungeon_prop/scenery.c	DungeonScenery_ApplyHitFlash	minor	-	5	callback context is void * initializing one typed local; alias prop removed
