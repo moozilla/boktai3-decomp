@@ -1030,3 +1030,4 @@ src/objects/pile_driver/PileDriverRig_TickRise.c	PileDriverRig_TickRise	contrive
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitPaletteSprite	contrived	-	60	bare blocks, position temp and source/destination pointer walk gone (indexed 16-color copy); position sprite alias stays (shifts registers)
 src/objects/pile_driver/PileDriver_InitTimePalette.c	PileDriver_InitTimePalette	contrived	-	40	both bare blocks gone; the bank/frame split stays (every single-expression order mismatches); effects-view cast stays
 src/objects/pile_driver/PileDriver_UpdateTimePalette.c	PileDriver_UpdateTimePalette	contrived	-	60	all bare blocks gone; the bank/frame split and per-site locals stay (shared locals or direct expressions mismatch); banks pointer and out temp stay
+src/objects/pile_driver/PileDriver_InitOverlay.c	PileDriver_InitOverlay	contrived	-	6	bare blocks gone; the local relocated-resource struct stays (it is the load layout)
