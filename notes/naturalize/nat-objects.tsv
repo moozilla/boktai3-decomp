@@ -4166,3 +4166,13 @@ src/scene/actor/behavior/SceneActorBehavior_AccelerateTowardDescriptor.c	SceneAc
 src/scene/actor/behavior/SceneActorAttachment_ApplySlotCommand.c	SceneActorAttachment_ApplySlotCommand	minor	-	1	pass2: skipped: not attempted: removing the casts means retyping the attachment owner id parameters across areas
 src/scene/actor/behavior/SceneActor_UpdateStatus.c	SceneActor_UpdateStatus	minor	-	1	pass2: skipped: removing the parameter alias changes allocation throughout
 src/scene/actor/reaction/SceneActorControl_DispatchControl.c	SceneActorControl_DispatchControl	minor	-	1	pass2: RoomActor.target retyped as the control function pointer; cast removed
+src/scene/actor/attachment/SceneActorAttachment_FindReachableNeighbor.c	SceneActorAttachment_FindReachableNeighbor	minor	-	1	pass2: skipped: not attempted: a loop over the four neighbors changes the unrolled ROM code and the cell casts need a cross-file retype
+src/scene/actor/attachment/SceneActorAttachment_RetargetNearestPlayer.c	SceneActorAttachment_RetargetNearestPlayer	minor	-	1	pass2: skipped: testing the named mask inline mismatches
+src/scene/actor/placement/SceneActorEffects_EmitRandomOffsets.c	SceneActorEffects_EmitRandomOffsets	minor	-	1	pass2: skipped: reading the random table by name mismatches
+src/scene/actor/placement/SceneActorEffects_InitAtActorPosition.c	SceneActorEffects_InitAtActorPosition	minor	-	1	pass2: skipped: not attempted: the view struct reaches a field ChaseActor does not declare
+src/scene/actor/reaction/SceneActorReaction_BeginHiddenDefeat.c	SceneActorReaction_BeginHiddenDefeat	minor	-	1	pass2: skipped: merging the duplicate sound cases mismatches
+src/scene/actor/reaction/SceneActorReaction_ResumeAfterAnimation.c	SceneActorReaction_ResumeAfterAnimation	minor	-	1	pass2: skipped: direct flag updates mismatch
+src/scene/actor/reaction/SceneActorReaction_TryResumeRoute.c	SceneActorReaction_TryResumeRoute	minor	-	1	pass2: skipped: setting the behavior bit directly mismatches (shape 2)
+src/scene/actor/control/SceneActorControl_ApplyContactPowerFloor.c	SceneActorControl_ApplyContactPowerFloor	minor	-	1	pass2: skipped: testing the contact flag directly mismatches (shape 2)
+src/scene/actor/control/SceneActorControl_UpdateTimedFacing.c	SceneActorControl_UpdateTimedFacing	minor	-	1	pass2: skipped: clearing the collider flag directly mismatches
+src/scene/collision/spatial_index.c	Collider_SetFixedPositionWithYOffset	minor	-	1	pass2: pointer cast removed

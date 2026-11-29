@@ -107,7 +107,7 @@ void SpatialIndex_SetPosition(struct SpatialEntry *entry, s32 x, s32 y, s32 z)
 void Collider_SetFixedPositionWithYOffset(struct SpatialEntry *entry, u32 position, u32 yOffset)
 {
     struct ContactPosition coordinates;
-    Position_GetHeightAdjustedCoordinates(position, yOffset, (s16 *)&coordinates);
+    Position_GetHeightAdjustedCoordinates(position, yOffset, &coordinates.x);
     SpatialIndex_SetPosition(entry, coordinates.x, coordinates.y, coordinates.z);
 }
 
