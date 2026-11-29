@@ -2026,3 +2026,4 @@ src/player/cutscene/player_script_cues.c	ScriptActor_SetModeFromScript	minor	-	1
 src/link/panel/link_panel.c	LinkPanel_GetConnectionStatus	minor	-	1	wrote the unsigned range trick as two comparisons
 src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	minor	-	1	write the cleared bits as a complement
 src/ui/title/password_menu.c	PasswordDisplay_Update	minor	-	1	name the tested buttons
+src/link/wireless/connection/Wireless_SelectParentFromInput.c	Wireless_SelectParentFromInput	minor	-	1	name the tested buttons
