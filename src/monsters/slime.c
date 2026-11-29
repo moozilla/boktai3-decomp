@@ -269,7 +269,7 @@ void Slime_UpdateRandomWait(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
         u32 index;
-        Slime_SelectWaitAnimation((void *)actor, 15, 0, 0);
+        Slime_SelectWaitAnimation(&actor->base, 15, 0, 0);
         index = (gRandomIndex + 1) & 1023;
         gRandomIndex = index;
         {
