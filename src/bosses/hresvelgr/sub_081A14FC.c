@@ -117,10 +117,7 @@ void sub_081A14FC(struct HresvelgrTravelActor *saved, u32 tick)
                     /* Allocation-only: this bounded fallback retains the argument copy. */
                     if ((s32)side < 0) {
                         HresvelgrMotion_CreateWithDelta(&saved->position, &delta, 0, sampleY);
-                        if (saved->pulse)
-                            Sound_PlaySong(0x3d9);
-                        action->frame++;
-                        break;
+                        goto sprayDone;
                     }
                     oy = sampleY - (sampleY / 128) * 128;
                     py = actor->animation.position.y;
@@ -131,6 +128,7 @@ void sub_081A14FC(struct HresvelgrTravelActor *saved, u32 tick)
                     HresvelgrMotion_CreateWithDelta(&position, &delta,
                                                     (RandomValue(table) >> 3) % 4, 64);
                 }
+            sprayDone:
                 if (saved->pulse)
                     Sound_PlaySong(0x3d9);
                 action->frame++;
