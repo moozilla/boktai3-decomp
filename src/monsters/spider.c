@@ -745,31 +745,31 @@ static inline u8 Peek(struct ChaseActor *s)
     return s->base.stepDone;
 }
 
-void SceneActorControl_UpdateRouteResponse(struct ChaseActor *s)
+void SceneActorControl_UpdateRouteResponse(struct ChaseActor *actor)
 {
-    u8 entered = Chase_TakeArrived(s);
+    u8 entered = Chase_TakeArrived(actor);
     if (entered) {
-        SceneActorChase_SetControl(s, s->base.onEntry, 2);
-    } else if (Peek(s)) {
-        struct SceneActorChaseGroup *group = &s->group;
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
+    } else if (Peek(actor)) {
+        struct SceneActorChaseGroup *group = &actor->group;
         void *fn;
         u32 kind;
-        SceneActorChase_SetState(s, 0, 0, 12);
+        SceneActorChase_SetState(actor, 0, 0, 12);
         fn = group->common.gate.control;
         kind = 26;
-        s->base.field2B2 = 1;
-        s->base.stepDone = entered;
-        s->base.controlKind = kind;
-        s->base.target = fn;
-        s->base.field2C8 = entered;
+        actor->base.field2B2 = 1;
+        actor->base.stepDone = entered;
+        actor->base.controlKind = kind;
+        actor->base.target = fn;
+        actor->base.field2C8 = entered;
         {
-            u32 *flags = &s->base.pendingControlFlags;
+            u32 *flags = &actor->base.pendingControlFlags;
             s32 mask = -2;
             *flags &= mask;
         }
-        s->base.pendingControl = entered;
+        actor->base.pendingControl = entered;
     } else {
-        ++s->base.counter2AC;
+        ++actor->base.counter2AC;
     }
 }
 
