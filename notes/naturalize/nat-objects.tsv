@@ -2004,3 +2004,16 @@ src/objects/floor_switch/SpriteSlots_UpdateActive.c	SpriteSlots_UpdateActive	min
 src/objects/wooden_crate/SlotPool_UpdateActiveSlots.c	SlotPool_UpdateActiveSlots	minor	-	0	one-use wrapper stays: direct handler call changes register choice
 src/objects/pile_driver/PileDriverRig_InitPayloadVectors.c	PileDriverRig_InitPayloadVectors	minor	-	1	payload vectors typed as ContactPosition in PileDriverRig; the view struct is removed
 src/objects/quest_barriers/QuestBarrier_InitializeSprite.c	QuestBarrier_InitializeSprite	minor	-	1	typed position parameter; the flag literal stays as the plain operator
+src/scene/camera/sub_08226CF8.c	sub_08226CF8	minor	-	0	private packed target struct stays: ContactPosition changes register use
+src/scene/actor/steering_actor/sub_0806CCC8.c	sub_0806CCC8	minor	-	0	only the placeholder name is quoted; renaming functions is out of scope
+src/scene/camera/Camera_SetPosition.c	Camera_SetPosition	minor	-	0	second read of the active camera and the casts follow from the shared global's type
+src/objects/moving_platforms/MovingPlatform_FindNearPosition.c	MovingPlatform_FindNearPosition	minor	-	0	Occupied bool helper / flag helpers stay: plain tests change register use
+src/objects/moving_platforms/MovingPlatform_AllocateSlot.c	MovingPlatform_AllocateSlot	minor	-	0	Occupied bool helper / flag helpers stay: plain tests change register use
+src/objects/moving_platforms/MovingPlatform_ClearAttachmentFlag.c	MovingPlatform_ClearAttachmentFlag	minor	-	0	Occupied bool helper / flag helpers stay: plain tests change register use
+src/objects/moving_platforms/MovingPlatform_MoveAttachedTether.c	MovingPlatform_MoveAttachedTether	minor	-	0	Occupied bool helper / flag helpers stay: plain tests change register use
+src/objects/moving_platforms/MovingPlatform_EmitMovementTrail.c	MovingPlatform_EmitMovementTrail	minor	-	0	duplicated position setup per trail phase is in the ROM
+src/objects/moving_platforms/MovingPlatform_IsPlayerWithinContactBounds.c	MovingPlatform_IsPlayerWithinContactBounds	minor	-	0	local difference helper and view stay: the shared subtract changes code
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceTetherAcquisition	minor	-	0	temporaries and byte casts fix operand load order
+src/objects/pile_driver/PileDriver_InitRig.c	PileDriver_InitRig	minor	-	0	discarded random read and manual index step are in the ROM
+src/scene/actor/actor_emitter.c	ActorEmitter_UpdateAnimation	minor	-	1	emitter readiness and cost helpers take the real emitter types; unprototyped declarations and private views removed
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitAnimatedPair	minor	-	1	emitter readiness and cost helpers take the real emitter types; unprototyped declarations and private views removed
