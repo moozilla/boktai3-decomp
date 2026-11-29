@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_status.h"
 #include "scene/actor/scene_actor_behavior.h"
 #include "scene/actor/scene_actor_control_phase.h"
 #include "scene/actor/scene_actor_reaction.h"
@@ -38,17 +39,11 @@ void SceneActorControl_CompleteScriptedResponse(struct ChaseActor *actor, s32 fr
         arguments.values = values;
         Script_Call(script, &arguments);
     }
-    {
-        u32 mask = 0x4000;
-        if (!(actor->base.motionFlags & mask) && (u32)(actor->base.category - 11) > 2)
-            Bestiary_UnlockEntry(
-                Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
-    }
-    {
-        u32 mask = 0x400;
-        if (!(actor->base.behaviorFlags & mask))
-            SceneActorBehavior_CallTerrainScript((void *)actor);
-    }
+    if (!(ActorStatus_MotionFlags(actor, 0x4000)) && (u32)(actor->base.category - 11) > 2)
+        Bestiary_UnlockEntry(
+            Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
+    if (!(ActorStatus_BehaviorFlags(actor, 0x400)))
+        SceneActorBehavior_CallTerrainScript((void *)actor);
     actor->base.attachmentTimer = 0;
     SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorTerrain_EnterState(actor, 1, 0, 2);
