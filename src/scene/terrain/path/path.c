@@ -418,11 +418,8 @@ s32 Path_SnapToRandomPointInBox(struct Pos16 *out, struct Pos16 *lo, struct Pos1
         out->z = 0;
         return best;
     }
-    {
-        u32 r = (gRandomIndex + 1) & 0x3FF;
-        gRandomIndex = r;
-        start = Mod(((const u16 *)RANDOM_TABLE_ADDR)[r], def->pointCount);
-    }
+    gRandomIndex = (gRandomIndex + 1) & 0x3FF;
+    start = Mod(((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex], def->pointCount);
     Path_GetPointPosition(&pos, data, 0);
     out->x = pos.x;
     out->z = pos.z;

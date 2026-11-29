@@ -2017,3 +2017,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceTetherAcquisit
 src/objects/pile_driver/PileDriver_InitRig.c	PileDriver_InitRig	minor	-	0	discarded random read and manual index step are in the ROM
 src/scene/actor/actor_emitter.c	ActorEmitter_UpdateAnimation	minor	-	1	emitter readiness and cost helpers take the real emitter types; unprototyped declarations and private views removed
 src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitAnimatedPair	minor	-	1	emitter readiness and cost helpers take the real emitter types; unprototyped declarations and private views removed
+src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	minor	-	1	bare index block removed
