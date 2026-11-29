@@ -1,6 +1,7 @@
 #include "bosses/vanargand/vanargand_pair_attack.h"
 void Collider_SetPosition(void *, void *, u32);
-void Vanargand_UpdatePartCollision(struct VanargandPairAttack *boss, struct VanargandDamagePart *part)
+void Vanargand_UpdatePartCollision(struct VanargandPairAttack *boss,
+                                   struct VanargandDamagePart *part)
 {
     struct VanargandPairAttack *owner = boss;
     struct ContactCollider *collider;
@@ -21,17 +22,15 @@ void Vanargand_UpdatePartCollision(struct VanargandPairAttack *boss, struct Vana
             graphics->palette = owner->palettes[3];
         }
     }
-    {
-        u32 mask = 0x40;
-        if (boss->flags & mask) {
-            struct MotionTarget *target = &part->target;
-            s32 mask = -2;
-            target->flags &= mask;
-        } else {
-            struct MotionTarget *target = &part->target;
-            u32 mask = 1;
-            target->flags |= mask;
-        }
+    mask = 0x40;
+    if (boss->flags & mask) {
+        struct MotionTarget *target = &part->target;
+        s32 mask = -2;
+        target->flags &= mask;
+    } else {
+        struct MotionTarget *target = &part->target;
+        u32 mask = 1;
+        target->flags |= mask;
     }
     collider = &part->collider;
     if (part->flags & 1) {

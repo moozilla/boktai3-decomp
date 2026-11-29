@@ -25,10 +25,9 @@ void Otenko_CommandFromScript(void)
     if (!gSceneNpc)
         return;
     if (Script_SeekToKeyword('n')) {
-        void *manager = gSceneActorListManager;
-        if (!manager)
+        if (!gSceneActorListManager)
             return;
-        npc = Actor_FindById(manager, Script_GetKeywordValue('n', 0));
+        npc = Actor_FindById(gSceneActorListManager, Script_GetKeywordValue('n', 0));
         if (!npc)
             return;
     } else

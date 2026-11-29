@@ -1,5 +1,5 @@
 #include "scene/actor/actor_attachment_manager.h"
-void ActorAttachment_LoadManagerResources(struct ActorAttachmentManagerResources *manager)
+void ActorAttachment_LoadManagerResources(struct ActorAttachmentManagerView *manager)
 {
     AnimData_Load(manager->graphicsA, 0x363C);
     AnimData_Load(manager->graphicsB, 0x363D);

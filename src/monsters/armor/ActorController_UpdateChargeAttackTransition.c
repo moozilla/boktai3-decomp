@@ -22,22 +22,22 @@ s32 Math_Atan2(s32, s32);
 
 void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor)
 {
+    struct ActorControllerMotion *motion;
+    u32 mask;
     switch (actor->actionPhase) {
         case 0:
             Armor_SetAnimationFromStart(actor, &gUnk_0824EE80[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectPairedColliders(actor);
-            {
-                struct ActorControllerMotion *motion = &actor->colliderGroup.motion;
-                u32 mask = 1;
-                motion->flags |= mask;
-            }
+            motion = &actor->colliderGroup.motion;
+            mask = 1;
+            motion->flags |= mask;
             actor->flags &= ~0x20;
             Sound_PlaySongChecked(0xC1);
             break;
         case 1:
-            if (actor->animationComplete != 0) {
+            if (actor->animationComplete) {
                 struct ContactCollider *c;
                 Armor_SetAnimationFromStart(actor,
                                             &gUnk_0824EE90[((actor->heading + 0x60) >> 6) & 3]);
@@ -72,14 +72,14 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
             }
             break;
         case 3:
-            if (actor->animationComplete != 0) {
+            if (actor->animationComplete) {
                 actor->actionPhase = 0xFF;
                 actor->actionReady = 1;
                 ActorPalette_Reset(actor);
             }
             break;
     }
-    if (actor->shakeStrength != 0) {
+    if (actor->shakeStrength) {
         Camera_RequestShake(0x80);
         actor->shakeStrength--;
     }

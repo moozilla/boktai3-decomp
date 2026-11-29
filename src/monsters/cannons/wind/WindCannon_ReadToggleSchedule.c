@@ -6,7 +6,7 @@ void WindCannon_ReadToggleSchedule(struct FanCannon *p)
 {
     s32 i;
 
-    Script_SetPc((u8 *)p->schedule);
+    Script_SetPc(p->schedule);
     i = 0;
     if (Script_GetPc() != 0) {
         p->scheduleCount = Script_GetValue();

@@ -49,14 +49,12 @@ s32 LightFixture_InitSlot(struct PooledInteractableManager *manager,
 {
     struct SceneExtent dimensions, scale, offset;
     void *resource;
-    void *drawable;
     void *collider;
     slot->resource = manager->resources;
     resource = slot->resource;
     ZeroFill8(&dimensions);
-    drawable = &slot->drawable;
-    AnimSprite_InitCleared(drawable, resource, 0, 1, 2, 0, 60, &dimensions);
-    Anim_SetKeyframes(drawable, slot->resource, 0, 1, 0);
+    AnimSprite_InitCleared(&slot->drawable, resource, 0, 1, 2, 0, 60, &dimensions);
+    Anim_SetKeyframes(&slot->drawable, slot->resource, 0, 1, 0);
     collider = &slot->collider;
     scale.x = 128;
     scale.y = 128;
@@ -137,12 +135,11 @@ void LightFixture_Activate(struct PooledInteractableManager *manager,
 {
     struct ContactPosition effect;
     if (LightFixture_ConsumeEnteredFlag(slot)) {
-        void *drawable = &slot->drawable;
-        Anim_SetKeyframes(drawable, slot->resource, gUnk_086049CE[slot->kind][0], 1, 0);
+        Anim_SetKeyframes(&slot->drawable, slot->resource, gUnk_086049CE[slot->kind][0], 1, 0);
         slot->flash = 10;
         LightFixture_RunScript(slot);
         if (slot->kind != 2) {
-            Anim_SelectPaletteBank(drawable, gUnk_086049DA[slot->kind] + 1);
+            Anim_SelectPaletteBank(&slot->drawable, gUnk_086049DA[slot->kind] + 1);
             effect = slot->drawable.position;
             effect.x = slot->drawable.position.x;
             effect.y = slot->drawable.position.y + 400;

@@ -13,7 +13,7 @@ void Hresvelgr_DestroyHomingShotPool(struct E *e)
     s32 i;
     e = (struct E *)((u8 *)e + 0x48);
     for (i = 0; i < 3; e++, i++) {
-        if (e->a != 0) {
+        if (e->a) {
             Sprite_Remove(e);
             ScaledShadow_Destroy((u8 *)e + 0xec);
             Collider_Remove((u8 *)e + 0x3c);

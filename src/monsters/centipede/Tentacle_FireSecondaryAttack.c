@@ -11,12 +11,11 @@ void Tentacle_FireSecondaryAttack(struct ChaseActor *actor)
         return;
     {
         u32 busy = 0xA027;
-        u32 flags = actor->base.motionFlags;
         u16 mask;
-        if (busy & flags)
+        if (busy & actor->base.motionFlags)
             return;
         mask = 0x100;
-        if (flags & mask) {
+        if (actor->base.motionFlags & mask) {
             struct ContactCollider *collider = &actor->base.colliderB;
             u16 field3C, field40, field44;
             u32 reactionFlags;

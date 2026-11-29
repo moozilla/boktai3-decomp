@@ -33,6 +33,7 @@ void PositionedEffect_InitContactCollider(struct VanargandPairAttack *actor)
 {
     struct PositionedPackedVector size, offset;
     struct ContactCollider *collider = &actor->damageSource;
+    u8 direction;
 
     size.x = 256;
     size.y = 256;
@@ -44,10 +45,8 @@ void PositionedEffect_InitContactCollider(struct VanargandPairAttack *actor)
     Collider_SetPosition(collider, &actor->animation.position, 0);
     Collider_SetCallback(collider, PositionedEffect_ReceiveContact, actor);
     Collider_SetBodyProperties(collider, 10, 2048, 0);
-    {
-        u8 direction = 32;
-        actor->damageSource.direction = direction;
-    }
+    direction = 32;
+    actor->damageSource.direction = direction;
     Collider_Refresh(collider);
 }
 
@@ -112,6 +111,7 @@ void PositionedEffect_EmitParticles(struct VanargandPairAttack *actor)
     s32 i;
     u32 *src = &fill;
     struct PositionedParticleOffset *dst = &center;
+    u16 random;
     fill = 0;
     ClearWords(src, dst, 0x05000002);
     for (i = 0; i < 4; i++) {
@@ -122,10 +122,8 @@ void PositionedEffect_EmitParticles(struct VanargandPairAttack *actor)
         offset.y = center.y;
         index = (index + 1) & 0x3FF;
         gRandomIndex = index;
-        {
-            u16 random = table[index];
-            offset.z = ((random & 0xFF) + center.z) - 0x80;
-        }
+        random = table[index];
+        offset.z = ((random & 0xFF) + center.z) - 0x80;
         table = 0;
         SceneParticle_CreateParticles(&body->position, &offset, table, table, 1, 1);
     }
@@ -154,9 +152,9 @@ void Debug_TestIsometricProjection(void)
         s32 height = 0;
         s16 *v = in;
         s32 screenY = 1;
-        in[0] = height;
+        in[0] = 0;
         v[1] = screenY;
-        v[2] = height;
+        v[2] = 0;
         Unproject(&out, in, height);
     }
 }

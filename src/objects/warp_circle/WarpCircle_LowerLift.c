@@ -8,7 +8,7 @@ void WarpCircle_LowerLift(struct WarpCircle *actor)
     else
         value = 0;
     *lift = value;
-    actor->sprite.position.y = (u16)actor->world.y + actor->lift;
+    actor->sprite.position.y = actor->world.y + actor->lift;
     if (!actor->lift) {
         actor->sprite.flags &= ~0x200;
         actor->sprite.renderMode = 3;

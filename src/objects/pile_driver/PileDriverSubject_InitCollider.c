@@ -6,8 +6,9 @@ void PileDriverSubject_InitCollider(struct PileDriverSubject *subject, u32 value
     size.x = 100;
     size.y = 200;
     size.z = 100;
-    *(u32 *)&offset = 0xC80000;
-    ((u32 *)&offset)[1] &= 0xFFFF0000;
+    offset.x = 0;
+    offset.y = 200;
+    offset.z = 0;
     Collider_Init(collider, 0, 0x4001, 0, 0x10, &size, &offset);
     Collider_SetBodyProperties(collider, value, 0, 0);
     Collider_SetPosition(collider, &subject->home, 0);

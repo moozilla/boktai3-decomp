@@ -3,7 +3,7 @@ s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void StoryCharacter_StartKind28Animation4(u32 a, struct SceneActor *p)
 {
     u32 r;
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {

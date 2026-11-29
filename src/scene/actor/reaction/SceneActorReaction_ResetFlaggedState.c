@@ -18,7 +18,7 @@ u32 SceneActorReaction_ResetFlaggedState(struct ChaseActor *actor)
         {
             u16 *flags = &actor->base.reactionFlags;
             u32 mask = ~0x9CB;
-            *flags = mask & *flags;
+            *flags &= mask;
         }
         bit = 2;
         {

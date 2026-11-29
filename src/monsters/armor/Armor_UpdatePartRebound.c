@@ -39,6 +39,6 @@ void Armor_UpdatePartRebound(struct ArmorPart *p)
         p->flags119 |= one;
         parent->activePartCount--;
         p->callback = 0;
-        p->flags = (p->flags & ~512) | one;
+        p->flags = (p->flags & ~512) | 1;
     }
 }

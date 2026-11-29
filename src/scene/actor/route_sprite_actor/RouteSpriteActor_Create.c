@@ -8,7 +8,6 @@ void RouteSpriteActor_Create(struct ContactPosition *anchor, void *unused, s32 i
 {
     struct RouteSpritePool *pool;
     struct RouteSpriteActor *actor;
-    struct ContactSwarmGraphics *graphics;
     pool = gRouteSpritePool;
     if (!pool) {
         pool = RouteSpritePool_Create();
@@ -36,9 +35,8 @@ void RouteSpriteActor_Create(struct ContactPosition *anchor, void *unused, s32 i
                                                   96, 100, 0xE00, 1, 5, 1, 0);
     actor->elevatedPosition = *anchor;
     actor->elevatedPosition.y += 0x2C8;
-    graphics = &actor->graphics;
-    if (AnimData_Load(graphics, 0xD45E)) {
-        Sprite_Init(&actor->sprite, graphics, 0);
+    if (AnimData_Load(&actor->graphics, 0xD45E)) {
+        Sprite_Init(&actor->sprite, &actor->graphics, 0);
         actor->sprite.flags |= 1;
         Anim_SetSequence(&actor->sequence, pool->sequenceResource, 0x17, 0, 0);
         AnimData_SelectPaletteBank((void *)((struct DisplaySequenceSprite *)actor)->resource,

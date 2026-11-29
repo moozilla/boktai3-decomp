@@ -33,5 +33,6 @@ u32 MovingPlatform_Destroy(struct NamedObjectManager *group)
             Sprite_Remove(member);
         }
     }
-    return (u32)(gNamedActorManager = 0);
+    gNamedActorManager = 0;
+    return 0;
 }

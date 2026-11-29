@@ -11,5 +11,6 @@ u32 SceneActorControl_Destroy(struct SceneActorControlManager *p)
             Collider_Remove(&slot->collider);
         }
     }
-    return (u32)(gSceneActorControlManager = 0);
+    gSceneActorControlManager = NULL;
+    return 0;
 }

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "scene/collision/contact_position.h"
 
 struct O {
     u8 pad[0x54];
@@ -66,7 +67,9 @@ struct EmitterActor {
 struct EmitterOwner {
     u8 pad0[0x18];
     struct EmitterActor actor;
-    u8 pad2D8[0x610];
+    u8 pad2D8[0x398];
+    u8 keyframes[0x180]; /* 0x670 */
+    u8 display[0xF8];    /* 0x7F0 */
     s32 velocity;
     u8 pad8EC[0xC];
     s8 kind;
@@ -109,15 +112,14 @@ s32 ActorEmitter_TryEmit(struct ActorEmitter *emitter)
     owner = emitter->owner;
     actor = &owner->actor;
     cost = CallbackList_RunMatchingState(actor, emitter->id, 9);
-    if (owner->actor.energy < cost)
+    if (actor->energy < cost)
         return 0;
     velocity.x = owner->velocity;
     velocity.y = 0;
     velocity.z = 0;
     height = actor->height - 0x16000;
-    if (ProjectileEffect_CreateFromProfile(&owner->actor.position, height, &velocity,
-                                           owner->actor.profile.data, owner->kind + 1, 0, 1,
-                                           0) >= 0) {
+    if (ProjectileEffect_CreateFromProfile(&actor->position, height, &velocity, actor->profile.data,
+                                           owner->kind + 1, 0, 1, 0) >= 0) {
         CallbackList_SubtractClampedValue(actor, emitter, cost);
         emitter->timer = emitter->duration;
         return 1;
@@ -141,17 +143,16 @@ s32 ActorEmitter_TryEmitLow(struct ActorEmitter *emitter)
     owner = emitter->owner;
     actor = &owner->actor;
     cost = CallbackList_RunMatchingState(actor, emitter->id, 9);
-    if (owner->actor.energy < cost)
+    if (actor->energy < cost)
         return 0;
     velocity.x = owner->velocity;
     velocity.y = 0;
     velocity.z = 0;
     height = actor->height - 0x12000;
-    if (ProjectileEffect_CreateFromProfile(&owner->actor.position, height, &velocity,
-                                           owner->actor.profile.data, owner->kind + 1, 0, 1,
-                                           0) >= 0) {
+    if (ProjectileEffect_CreateFromProfile(&actor->position, height, &velocity, actor->profile.data,
+                                           owner->kind + 1, 0, 1, 0) >= 0) {
         CallbackList_SubtractClampedValue(actor, emitter, cost);
-        owner->actor.profile.low.emissionTimer = 0;
+        actor->profile.low.emissionTimer = 0;
         emitter->timer = emitter->duration;
         return 1;
     }
@@ -191,16 +192,16 @@ s32 ActorEmitter_UpdateAnimation(struct ActorEmitter *emitter)
     owner = emitter->owner;
     actor = &owner->actor;
     cost = CallbackList_RunMatchingState(actor, emitter->id, 9);
-    if (owner->actor.energy < cost)
+    if (actor->energy < cost)
         return 0;
     if (emitter->entered) {
-        Anim_SetKeyframes((u8 *)owner + 0x670, (u8 *)owner + 0x7F0, emitter->animation, 1, 0);
+        Anim_SetKeyframes(owner->keyframes, owner->display, emitter->animation, 1, 0);
         if (LinkParticipant_IsLocallySelected(owner))
             Sound_PlaySong(0x93);
         emitter->entered = 0;
     }
     CallbackList_SubtractClampedValue(actor, emitter, cost);
-    Anim_Step((u8 *)owner + 0x670, (u8 *)owner + 0x7F0);
+    Anim_Step(owner->keyframes, owner->display);
     Character_GetHeightAdjustedPosition(actor, &position);
     SpatialIndex_SetPosition(emitter->collision, position.x, position.y, position.z);
     SpatialIndex_InsertEntry(emitter->collision);
@@ -222,7 +223,7 @@ s32 ActorEmitter_TryEmitPair(struct ActorEmitter *emitter)
     owner = emitter->owner;
     actor = &owner->actor;
     cost = CallbackList_RunMatchingState(actor, emitter->id, 9);
-    if (owner->actor.energy < cost)
+    if (actor->energy < cost)
         return 0;
     velocity.x = owner->velocity;
     velocity.y = 0;
@@ -257,18 +258,17 @@ s32 ActorEmitter_TryEmitAnimatedPair(struct ActorEmitter *emitter)
     owner = emitter->owner;
     actor = &owner->actor;
     cost = CallbackList_RunMatchingState(actor, emitter->id, 9);
-    if (owner->actor.energy < cost)
+    if (actor->energy < cost)
         return 0;
     velocity.x = owner->velocity;
     velocity.y = 0;
     velocity.z = 0;
     height = actor->height - 0x8000;
-    if (ProjectileEffect_CreateFromProfile(&owner->actor.position, height, &velocity,
-                                           owner->actor.profile.data, owner->kind + 1, 1, 2,
-                                           0) >= 0) {
-        ProjectileEffect_CreateFromProfile(&owner->actor.position, height, &velocity,
-                                           owner->actor.profile.data, owner->kind + 1, 0, 1, 1);
-        Anim_SetKeyframes((u8 *)owner + 0x670, (u8 *)owner + 0x7F0, emitter->animation, 2, 0);
+    if (ProjectileEffect_CreateFromProfile(&actor->position, height, &velocity, actor->profile.data,
+                                           owner->kind + 1, 1, 2, 0) >= 0) {
+        ProjectileEffect_CreateFromProfile(&actor->position, height, &velocity, actor->profile.data,
+                                           owner->kind + 1, 0, 1, 1);
+        Anim_SetKeyframes(owner->keyframes, owner->display, emitter->animation, 2, 0);
         CallbackList_SubtractClampedValue(actor, emitter, cost);
         emitter->timer = emitter->duration;
         return 1;
@@ -278,15 +278,6 @@ s32 ActorEmitter_TryEmitAnimatedPair(struct ActorEmitter *emitter)
 
 // Tentative descriptive names; inferred from static field accesses and callees.
 
-struct EffectHalfPair {
-    u32 lo : 16;
-    s32 hi : 16;
-};
-
-struct EffectExtent {
-    struct EffectHalfPair x, y;
-};
-
 struct EffectSource {
     u8 pad0[0xa];
     u16 id;
@@ -294,23 +285,22 @@ struct EffectSource {
     u8 origin[1];
 };
 
-void SpatialIndex_InitEntry(void *, void *, struct EffectExtent *, struct EffectExtent *, u32, u32,
-                            u32, u32, u32, u32, u32);
+void SpatialIndex_InitEntry(void *, void *, struct ContactPosition *, struct ContactPosition *, u32,
+                            u32, u32, u32, u32, u32, void *);
 
 void ActorEffect_EmitOffsetPair(void *owner, void *unused, struct EffectSource *source, u32 arg,
                                 u32 kind)
 {
-    s16 position[4];
-    struct EffectExtent extent, offset;
-    Character_GetHeightAdjustedPosition(owner, position);
-    extent.x.lo = 24;
-    extent.x.hi = 2;
-    extent.y.lo = 12;
-    offset.x.lo = 32;
-    offset.x.hi = -extent.x.hi;
-    offset.y.lo = -extent.y.lo;
-    SpatialIndex_InitEntry(source->origin, position, &extent, &offset, 12, kind, 5, source->id, 30,
-                           arg, (u32)owner);
+    struct ContactPosition position, extent, offset;
+    Character_GetHeightAdjustedPosition(owner, &position);
+    extent.x = 24;
+    extent.y = 2;
+    extent.z = 12;
+    offset.x = 32;
+    offset.y = -extent.y;
+    offset.z = -extent.z;
+    SpatialIndex_InitEntry(source->origin, &position, &extent, &offset, 12, kind, 5, source->id, 30,
+                           arg, owner);
 }
 
 // Tentative descriptive names; inferred from static field accesses and callees.

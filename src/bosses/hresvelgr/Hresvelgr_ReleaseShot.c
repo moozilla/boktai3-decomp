@@ -12,7 +12,7 @@ struct P {
 void Hresvelgr_ReleaseShot(struct P *p)
 {
     struct G *g = gDirectionBurstEmitter;
-    if (p != 0) {
+    if (p) {
         g->n--;
         p->fl |= 1;
         p->h = 0;

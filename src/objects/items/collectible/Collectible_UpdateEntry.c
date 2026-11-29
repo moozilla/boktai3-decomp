@@ -14,7 +14,7 @@ struct Camera {
 void Collectible_UpdateEntry(struct Collectible *item)
 {
     if (item->entered) {
-        item->sprite.position.y = item->y - ((struct Camera *)gSceneCamera)->screenY;
+        item->sprite.position.y = item->y - gSceneCamera->screenY;
         item->sprite.position.z = item->z;
         item->sprite.flags &= ~1;
         SpatialIndex_SetPosition(&item->pickup, item->x, item->y - (item->z + 0x60), item->z);
@@ -23,7 +23,7 @@ void Collectible_UpdateEntry(struct Collectible *item)
         DisplaySequence_StepSprite(&item->sprite, &item->sequence);
         item->entered = 0;
     }
-    item->sprite.position.x = item->x - ((struct Camera *)gSceneCamera)->screenX;
+    item->sprite.position.x = item->x - gSceneCamera->screenX;
     if (Collectible_IsNearPlayer(item)) {
         struct SpatialEntry *body;
         u32 mask;

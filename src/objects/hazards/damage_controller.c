@@ -27,11 +27,10 @@ void DamageController_AccumulateHit(struct DamageCollider *attack, struct Damage
 
 s32 DamageController_Update(struct DamageController *controller)
 {
-    /* Each script receives its separate descriptor in this block. The original
-     * writes only the hit coordinates, leaving both descriptors uninitialized. */
-    struct {
-        s32 values[3], deathArgs[2], hitArgs[2];
-    } call;
+    /* The original writes only the hit coordinates; both descriptors are uninitialized. */
+    s32 values[3];
+    s32 deathArgs[2];
+    s32 hitArgs[2];
     struct DamageCollider *collider = &controller->collider;
     if (controller->cooldown) {
         controller->cooldown--;
@@ -44,20 +43,20 @@ s32 DamageController_Update(struct DamageController *controller)
         controller->health -= collider->damage;
         if (controller->health < 0) {
             if (controller->deathScript) {
-                call.values[0] = controller->hitPosition.x;
-                call.values[1] = controller->hitPosition.y;
-                call.values[2] = controller->hitPosition.z;
-                Script_Call(controller->deathScript, call.deathArgs);
+                values[0] = controller->hitPosition.x;
+                values[1] = controller->hitPosition.y;
+                values[2] = controller->hitPosition.z;
+                Script_Call(controller->deathScript, deathArgs);
             }
             if (controller->flags & 1)
                 Task_Kill(controller);
             else
                 controller->health = controller->maximum;
         } else if (controller->hitScript) {
-            call.values[0] = controller->hitPosition.x;
-            call.values[1] = controller->hitPosition.y;
-            call.values[2] = controller->hitPosition.z;
-            Script_Call(controller->hitScript, call.hitArgs);
+            values[0] = controller->hitPosition.x;
+            values[1] = controller->hitPosition.y;
+            values[2] = controller->hitPosition.z;
+            Script_Call(controller->hitScript, hitArgs);
         }
         collider->damage = 0;
     }

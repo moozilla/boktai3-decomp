@@ -7,10 +7,8 @@ s32 Callback_InvokeActor(void *, void *);
 void Ratatosk_UpdateDirectionalRecovery(struct Ratatosk *p, s32 timer)
 {
     if (p->actionChanged) {
-        int angle;
         p->actionChanged = 0;
-        angle = p->targetAngle + 0x80;
-        Ratatosk_SetFacing(p, angle);
+        Ratatosk_SetFacing(p, p->targetAngle + 0x80);
         SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 0x1d, 0, 1, 4);
         Sound_PlaySongChecked(0x55f);
     }

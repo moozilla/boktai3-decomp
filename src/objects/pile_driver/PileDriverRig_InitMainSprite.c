@@ -1,15 +1,14 @@
 #include "objects/pile_driver/pile_driver_rig_setup.h"
 void PileDriverRig_InitMainSprite(struct PileDriverRig *rig)
 {
-    struct SceneRigSprite *sprite = (void *)&rig->main;
-    void *graphics = sprite->graphics;
+    struct SceneRigSprite *sprite = &rig->main;
     void *resource;
-    AnimData_Load(graphics, (u16)String_Hash(gUnk_0824DEAC));
-    Sprite_Init(sprite, graphics, 0);
+    AnimData_Load(sprite->graphics, (u16)String_Hash(gUnk_0824DEAC));
+    Sprite_Init(sprite, sprite->graphics, 0);
     sprite->frame = 0;
     sprite->renderMode = 1;
     sprite->position = rig->position;
-    resource = ScriptProc_Start(0x922E, (u16)String_Hash(gUnk_0824DEB0));
+    resource = ScriptProc_Start(0x922E, String_Hash(gUnk_0824DEB0));
     sprite->animationResource = resource;
     Anim_SetSequence(&sprite->sequence, resource, 0, 0, 0);
 }

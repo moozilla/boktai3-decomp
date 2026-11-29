@@ -69,26 +69,26 @@ void Hresvelgr_EmitFacingMotionBurst(struct BurstActor *actor)
     union BurstWord skip;
     const u16 *table;
     union BurstWord source;
+    struct ContactPosition *target;
     polar(&offset, (actor->direction + 128) & 255, 768);
-    {
-        struct ContactPosition *target = actor->target;
-        add(&position, target, &offset);
-    }
+    target = actor->target;
+    add(&position, target, &offset);
     skip.halves[0] = 512;
     skip.halves[1] = 0;
     source.value = (u32)gResourceRegistryEntries;
     for (i = 0; i < 16; i++) {
         s32 type;
-        s32 vertical;
-        s32 sample;
         union BurstWord inverted;
-        inverted.value = ~ReadBurstWord(&source);
+        inverted.value = ~(source.value);
         table = (u16 *)~ReadBurstWord(&inverted);
-        sample = firstRandomValue(table, ReadBurstWord(&skip));
-        polar(&delta, ((actor->direction + ((sample >> 3) % 64)) - 32) & 255, 128);
+        polar(&delta,
+              ((actor->direction + ((firstRandomValue(table, ReadBurstWord(&skip)) >> 3) % 64)) -
+               32) &
+                  255,
+              128);
         type = randomValue(table) >> 3;
         type %= 4;
-        vertical = 32 - ((randomValue(table) >> 3) % 64);
-        HresvelgrMotion_CreateWithDelta(&actor->position, &delta, type, vertical);
+        HresvelgrMotion_CreateWithDelta(&actor->position, &delta, type,
+                                        32 - ((randomValue(table) >> 3) % 64));
     }
 }

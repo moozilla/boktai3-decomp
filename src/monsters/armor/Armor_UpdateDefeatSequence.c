@@ -22,13 +22,12 @@ static inline void Armor_CheckFlagRefresh(u8 *q)
 void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
 {
     u8 *p = (void *)actor;
-    u8 *s = p + 0xb40;
-    u8 st = *s;
+    u8 st = *(p + 0xb40);
     switch (st) {
         case 0: {
             u32 one;
             Armor_SetAnimationFromStart(actor, &gUnk_0824EE40[((actor->heading + 0x60) >> 6) & 3]);
-            (*s)++;
+            (*(p + 0xb40))++;
             actor->actionReady = st;
             ((struct ContactCollider *)(p + 0x238))->flags |= 4;
             ((struct ContactCollider *)(p + 0x1e4))->flags |= 4;
@@ -60,9 +59,9 @@ void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
             ActorMarker_LaunchFragments(p, 0);
             SpriteColliderGroup_ResetActiveParts(&actor->parts);
             {
-                u8 v = *s + 1;
+                u8 v = *(p + 0xb40) + 1;
                 u8 zero = 0;
-                *s = v;
+                *(p + 0xb40) = v;
                 p[0xb42] = zero;
             }
         case 3:

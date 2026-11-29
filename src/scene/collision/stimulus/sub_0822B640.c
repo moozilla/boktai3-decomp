@@ -11,7 +11,7 @@ void sub_0822B640(void)
             if (ctx->stimuli[i].flags & 4)
                 ctx->stimuli[i].flags &= ~4;
             else {
-                ctx->stimuli[i].id |= 0xFFFF;
+                ctx->stimuli[i].id = -1;
                 ctx->stimuli[i].flags = 0;
             }
         }

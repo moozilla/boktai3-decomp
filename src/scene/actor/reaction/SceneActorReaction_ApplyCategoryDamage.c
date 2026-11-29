@@ -9,6 +9,8 @@
 #include "scene/areas/area_effect_link.h"
 #include "engine/video/render.h"
 #include "engine/runtime.h"
+#include "scene/motion/scene_actor_chase_shared.h"
+#include "scene/motion/scene_actor_chase_shared.h"
 /* Clears hit timers; at zero health hands control to the defeat target and records the defeat. */
 void AnimData_SelectPaletteBank(void *, s32);
 void SceneHud_SetTimedState(u32, s32, s32, s32, s32, s32);
@@ -26,10 +28,7 @@ void SceneActorReaction_ApplyCategoryDamage(struct ChaseActor *actor)
     }
     if (!(actor->base.hitAttributes & 0x20000)) {
         SceneActorDamage_Flash(actor);
-        {
-            u32 bit = 0x8000;
-            actor->base.behaviorFlags |= bit;
-        }
+        SceneActorChase_SetBehaviorFlags(actor, 0x8000);
         if (SceneActorDamage_ShouldShow(actor)) {
             struct ContactPosition offset;
             s32 health = actor->base.health;
@@ -44,14 +43,8 @@ void SceneActorReaction_ApplyCategoryDamage(struct ChaseActor *actor)
         }
     }
     SceneActorMovement_ProjectProbe(actor, 0, 0);
-    {
-        u16 *flags = &actor->base.motionFlags;
-        u32 mask = ~0x2000;
-        u16 value = mask & *flags;
-        u32 zero = 0;
-        *flags = value;
-        actor->base.hitLockTimer = zero;
-    }
+    SceneActorChase_ClearMotionFlagComponent(actor, 0x2000);
+    actor->base.hitLockTimer = 0;
     SceneActorTerrain_ClearCollisionTimers(actor);
     SceneActorDamage_ClearHitReaction(actor);
     if (actor->base.health <= 0) {

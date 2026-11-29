@@ -103,7 +103,7 @@ s32 TerrainOverlay_Update(struct TerrainOverlay *overlay)
                 Sprite_LinkToList(&overlay->drawables[i], 0);
         }
     }
-    for (i = 0; (u32)i < overlay->count; i++) {
+    for (i = 0; i < overlay->count; i++) {
         switch (overlay->commands[i][0]) {
             case 0:
                 TerrainOverlay_AddActor(overlay, overlay->commands[i][1]);

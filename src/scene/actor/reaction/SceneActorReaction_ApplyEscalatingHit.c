@@ -19,15 +19,12 @@ u8 SceneActorReaction_ApplyEscalatingHit(struct ChaseActor *actor)
     if (actor->base.category == 1 && (actor->base.hitReactionFlags & 4)) {
         u32 test = 0x2000;
         u16 *flags2D4 = &actor->base.motionFlags;
-        u32 value = *flags2D4;
-        if (!(test & value)) {
+        if (!(test & *flags2D4)) {
             u32 *flags2D0;
             u8 *hits;
-            {
-                u32 v = 0x10 | value;
-                v &= ~0xA007;
-                *flags2D4 = v;
-            }
+            u32 v = 0x10 | *flags2D4;
+            v &= ~0xA007;
+            *flags2D4 = v;
             flags2D0 = &actor->base.statusFlags;
             {
                 u32 mask = ~2;
@@ -48,11 +45,9 @@ u8 SceneActorReaction_ApplyEscalatingHit(struct ChaseActor *actor)
                 {
                     u32 idx = actor->group.field5C0 * 2;
                     u8 *arr = (u8 *)&actor->group.motion5B8;
-                    {
-                        u16 *slot = (u16 *)(arr + idx);
-                        u32 v = 0x244;
-                        *slot = v;
-                    }
+                    u16 *slot = (u16 *)(arr + idx);
+                    u32 v = 0x244;
+                    *slot = v;
                 }
                 actor->group.field5C2 |= 1 << actor->group.field5C0;
                 actor->group.field5C0++;
@@ -64,13 +59,11 @@ u8 SceneActorReaction_ApplyEscalatingHit(struct ChaseActor *actor)
             }
             if (SceneActorDamage_ShouldShow(actor)) {
                 struct ContactPosition offset;
-                {
-                    s32 h = actor->base.health;
-                    s32 maxh = (u16)actor->base.defaultHealth;
-                    s32 kind = (s16)actor->base.hudKind;
-                    s32 param = (s16)actor->base.hudLabel;
-                    SceneHud_SetTimedState(actor->base.body.id, h, maxh, kind, 1, param);
-                }
+                s32 h = actor->base.health;
+                s32 maxh = (u16)actor->base.defaultHealth;
+                s32 kind = (s16)actor->base.hudKind;
+                s32 param = (s16)actor->base.hudLabel;
+                SceneHud_SetTimedState(actor->base.body.id, h, maxh, kind, 1, param);
                 ZeroFill8(&offset);
                 if (actor->base.reactionSoundVariant || !(actor->base.hitAttributes & 0x20000))
                     DamageNumberDisplay_Show(&actor->base.colliderA,

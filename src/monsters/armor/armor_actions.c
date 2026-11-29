@@ -5,8 +5,9 @@
 #include "engine/engine_globals.h"
 #include "scene/collision/packed_contact_vector.h"
 #include "script/script_call_arguments_layout.h"
+#include "system/game_state/game_state.h"
 
-extern u8 *gGameState;
+extern struct GameState *gGameState;
 
 struct ArmorFacingAction6Actor {
     u8 f0[0x48];
@@ -33,21 +34,13 @@ struct ArmorFacingAction6Actor {
     s16 z;
 };
 
-struct ArmorPlayerPosition {
-    u8 f[0x30];
-    s16 x;
-    s16 pad;
-    s16 y;
-};
-
 s32 Math_Atan2(s32, s32);
 
 void Armor_UpdateFacingAction6(struct ArmorFacingAction6Actor *p)
 {
     switch (p->b3d) {
         case 0: {
-            struct ArmorPlayerPosition *g = gGameState;
-            s32 a = Math_Atan2(g->x - p->a48, g->y - p->a4c);
+            s32 a = Math_Atan2(gGameState->positionX - p->a48, gGameState->positionZ - p->a4c);
             a = (a + 0x20) & 0xc0;
             if (p->b39 != a)
                 ActorController_StartTurn(p, a);
@@ -72,9 +65,9 @@ void Armor_UpdateFacingAction9(struct ArmorFacingAction6Actor *p)
         case 0: {
             struct P v;
             s32 angle;
-            v.x = *(u16 *)(gGameState + 0x30);
-            v.y = *(u16 *)(gGameState + 0x32);
-            v.z = *(u16 *)(gGameState + 0x34);
+            v.x = gGameState->positionX;
+            v.y = gGameState->positionY;
+            v.z = gGameState->positionZ;
             angle = Math_Atan2((s16)v.x - p->a48, (s16)v.z - p->a4c);
             angle = (angle + 0x20) & 0xc0;
             if (p->b39 != angle)
@@ -96,9 +89,9 @@ void Armor_UpdateFacingAction29(struct ArmorFacingAction6Actor *p)
         case 0: {
             struct P v;
             s32 angle;
-            v.x = *(u16 *)(gGameState + 0x30);
-            v.y = *(u16 *)(gGameState + 0x32);
-            v.z = *(u16 *)(gGameState + 0x34);
+            v.x = gGameState->positionX;
+            v.y = gGameState->positionY;
+            v.z = gGameState->positionZ;
             angle = Math_Atan2((s16)v.x - p->a48, (s16)v.z - p->a4c);
             angle = (angle + 0x20) & 0xc0;
             if (p->b39 != angle)
@@ -121,11 +114,11 @@ struct E {
     u8 b;
 };
 
-void Armor_StartAction7(struct E *p)
+void Armor_StartAction7(struct ArmorActionController *p)
 {
-    if (p->a == 0) {
+    if (p->phase == 0) {
         if (Armor_TryStartAction(p, 7) != 0)
-            p->a = 0xff;
+            p->phase = 0xff;
     }
 }
 
@@ -169,11 +162,9 @@ void Armor_SpawnPairedProjectiles(struct ArmorProjectileActor *p)
     u16 *out = pos;
     u16 *base = p->position;
     for (; i < 2; i++) {
-        const struct ArmorProjectileActorProjectileOffset *offset =
-            &((const struct ArmorProjectileActorProjectileOffset *)gUnk_0824EFDC)[direction + i];
-        out[0] = base[0] + offset->x;
-        out[1] = base[1] + offset->y;
-        out[2] = base[2] + offset->z;
+        out[0] = base[0] + (&(gUnk_0824EFDC)[direction + i])->x;
+        out[1] = base[1] + (&(gUnk_0824EFDC)[direction + i])->y;
+        out[2] = base[2] + (&(gUnk_0824EFDC)[direction + i])->z;
         ActorEffect_Spawn(pos, owner + 0x30, p->projectileParam, 20, 0x40000, 30, 20, 120, 240,
                           ((i << 6) + p->direction - 32) & 255);
     }
@@ -277,71 +268,50 @@ void Armor_UpdateScriptedAttack(struct ArmorScriptedActor *p)
 
 void SpriteColliderGroup_ActivateParts(void *, s32);
 
-void Armor_UpdateDelayedAction12(struct S *p)
+void Armor_UpdateDelayedAction12(struct ArmorActionController *p)
 {
-    switch (p->b3d) {
+    switch (p->phase) {
         case 0:
             if (Armor_TryStartAction(p, 0xa)) {
-                p->b3d = 1;
-                p->b3e = 0;
+                p->phase = 1;
+                p->phaseTimer = 0;
             }
             break;
         case 1:
-            if (p->b40 == 0xff) {
-                SpriteColliderGroup_ActivateParts((u8 *)p + 0xB58, 0x64);
-                if (p->b3e > 0x13) {
+            if (p->actionState == 0xff) {
+                SpriteColliderGroup_ActivateParts(p->parts, 0x64);
+                if (p->phaseTimer > 0x13) {
                     if (Armor_TryStartAction(p, 0xc))
-                        p->b3d = 3;
+                        p->phase = 3;
                 }
             }
             break;
         case 3:
-            if (p->b40 == 0xff)
-                p->b3d = 0xff;
+            if (p->actionState == 0xff)
+                p->phase = 0xff;
             break;
     }
 }
 
-struct ArmorAction13Actor {
-    u8 f0[0x48];
-    s16 a48;
-    s16 a4a;
-    s16 a4c;
-    u8 g0[0xB3A - 0x4E];
-    u8 b3a;
-    u8 f1;
-    u8 b3c;
-    u8 b3d;
-    u8 b3e;
-    u8 b3f;
-    u8 b40;
-    u8 f2[4];
-    u8 b45;
-    u8 g1[0x1124 - 0xB46];
-    s16 x;
-    s16 y;
-    s16 z;
-};
-
-void Armor_UpdateAction13Transition(struct ArmorAction13Actor *p)
+void Armor_UpdateAction13Transition(struct ArmorActionController *p)
 {
-    switch (p->b3d) {
+    switch (p->phase) {
         case 0:
             if (DirectionalActor_TryBeginState(p, 0xd))
-                p->b3d = 1;
+                p->phase = 1;
             break;
         case 1:
-            if (p->b40 == 0xff)
+            if (p->actionState == 0xff)
                 ActorController_SetBehavior(p, 0xb);
             break;
     }
 }
 
-void Armor_StartAction14(struct E *p)
+void Armor_StartAction14(struct ArmorActionController *p)
 {
-    if (p->a == 0) {
+    if (p->phase == 0) {
         if (DirectionalActor_TryBeginState(p, 0xe) != 0)
-            p->a = 0xff;
+            p->phase = 0xff;
     }
 }
 
@@ -363,10 +333,9 @@ void Armor_UpdateTargetFacing(struct ArmorTargetFacingActor *p)
 {
     struct PackedContactVector pos;
     if ((p->timer & 3) == 0) {
-        u8 *target = gGameState;
-        pos.x = *(u16 *)(target + 0x30);
-        pos.y = *(u16 *)(target + 0x32);
-        pos.z = *(u16 *)(target + 0x34);
+        pos.x = gGameState->positionX;
+        pos.y = gGameState->positionY;
+        pos.z = gGameState->positionZ;
         Terrain_ApplyBlocked(p->navigation, p->position, &pos);
     }
     NavMesh_SteerCardinal(p->navigation, p->position, p->direction, 0x40);
@@ -502,7 +471,7 @@ void Script_Call(u32, void *);
 
 void Task_Kill(void *);
 
-#define H(p, o) (*(s16 *)((p) + (o)))
+#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 
 static inline u32 Armor_TestDefeatBlocked(void)
 {
@@ -517,7 +486,6 @@ void Armor_FinalizeDefeat(struct ArmorDefeatActor *p)
     u32 mask = 0x400;
     if (!((gEngineFlags | gScenePauseFlags) & mask) && !Armor_TestDefeatBlocked()) {
         s32 v;
-        u32 script;
         Player_AddExperience(p->rewardId);
         H(gGameState, 0x87c) = H(gGameState, 0x87c) < 9999 ? H(gGameState, 0x87c) + 1 : 9999;
         H(gGameState, 0x538) = H(gGameState, 0x538) < 9999 ? H(gGameState, 0x538) + 1 : 9999;
@@ -529,8 +497,7 @@ void Armor_FinalizeDefeat(struct ArmorDefeatActor *p)
             v = 0;
         H(gGameState, 0x58c) = v;
         Bestiary_UnlockEntry(gUnk_0824F004[p->variant]);
-        script = p->defeatScript;
-        if (script) {
+        if (p->defeatScript) {
             args.count = 8;
             args.values = values;
             values[0] = p->x;
@@ -541,7 +508,7 @@ void Armor_FinalizeDefeat(struct ArmorDefeatActor *p)
             values[5] = 0;
             values[6] = p->scriptParam;
             values[7] = p->scriptValue;
-            Script_Call(script, &args);
+            Script_Call(p->defeatScript, &args);
         }
     }
     Task_Kill(p);

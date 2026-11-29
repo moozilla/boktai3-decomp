@@ -27,9 +27,9 @@ void SceneActor_AimArcAtPlayer(struct ChaseActor *actor)
     actor->base.secondaryMotion.x =
         SceneVec_TruncateComponent(gUnk_086149C4[(angle + 64) & 255] * 32);
     actor->base.secondaryMotion.z = SceneVec_TruncateComponent(gUnk_086149C4[angle & 255] * 32);
-    if (actor->base.secondaryMotion.x != 0)
+    if (actor->base.secondaryMotion.x)
         time = Div(delta.x, actor->base.secondaryMotion.x);
-    else if (actor->base.secondaryMotion.z != 0)
+    else if (actor->base.secondaryMotion.z)
         time = Div(delta.z, actor->base.secondaryMotion.z);
     else
         time = 0;

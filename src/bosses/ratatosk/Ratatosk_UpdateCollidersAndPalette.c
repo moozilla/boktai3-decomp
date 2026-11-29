@@ -44,7 +44,7 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
     struct SceneActorBody *sprite = &p->body;
     struct ContactCollider *collider;
     struct ContactPosition pos;
-    s32 base, bank, value;
+    s32 base, bank;
     u8 *palette;
     s32 zero;
     if (p->invulnerability) {
@@ -86,9 +86,9 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
             polar(&pos, (u8)((actor->facing8 + 5) << 5), 512);
             {
                 struct ContactPosition *v = &pos, *b = &p->anchor;
-                v->x = v->x + b->x;
-                v->y = v->y + b->y;
-                v->z = v->z + b->z;
+                v->x += b->x;
+                v->y += b->y;
+                v->z += b->z;
             }
             Collider_SetPosition(collider, &pos, 0);
             collider->direction = sprite->direction;
@@ -102,10 +102,10 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
     if (flags(actor, 16)) {
         if (!actor->locked)
             CameraTracking_ClearRequests(&p->camera, 1);
-        AnimSprite_Hide((struct AnimSprite *)p->animationData);
+        ((struct AnimSprite *)p->animationData)->flags |= 1;
         ScaledShadow_Disable(p->shadow);
     } else {
-        AnimSprite_Show((struct AnimSprite *)p->animationData);
+        ((struct AnimSprite *)p->animationData)->flags &= ~1;
         if (flags(actor, 0x40000)) {
             if (!actor->locked)
                 CameraTracking_ClearRequests(&p->camera, 1);
@@ -139,9 +139,9 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
     if (p->hurtCollider.responseValue) {
         p->hurtCollider.responseValue--;
         if ((p->hurtCollider.responseValue >> 2) & 1)
-            AnimSprite_Hide((struct AnimSprite *)p->animationData);
+            ((struct AnimSprite *)p->animationData)->flags |= 1;
         else
-            AnimSprite_Show((struct AnimSprite *)p->animationData);
+            ((struct AnimSprite *)p->animationData)->flags &= ~1;
     }
     if (p->damageTimer > 0) {
         AnimData_SelectPaletteBank(p->paletteAnimation, 402);

@@ -140,7 +140,6 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
 {
     struct ContactPosition targetPosition;
     u32 result;
-    u8 *phase;
     if ((actor->behaviorCounter & 7) == 0) {
         targetPosition.x = gGameState->positionX;
         targetPosition.y = gGameState->positionY;
@@ -153,14 +152,13 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
             actor->behaviorPhase = 1;
         }
     }
-    phase = &actor->behaviorPhase;
-    if (*phase == 0) {
+    if (actor->behaviorPhase == 0) {
         DirectionalActor_TryBeginState(actor, 0);
-    } else if (*phase == 1) {
+    } else if (actor->behaviorPhase == 1) {
         u32 targetHeading = NavMesh_SteerCardinal(
             &actor->navigation, &actor->navigation.referencePosition, actor->heading, 0x40);
         if (ActorController_IsNearTarget(actor) != 0) {
-            *phase = 0;
+            actor->behaviorPhase = 0;
             DirectionalActor_TryBeginState(actor, 0);
         } else if (actor->actionReady != 0) {
             if (NavMesh_ConsumeProbeEvent(actor->navigation.probe) != 0) {

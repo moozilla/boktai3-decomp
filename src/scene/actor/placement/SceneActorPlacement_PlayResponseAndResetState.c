@@ -22,23 +22,25 @@ s32 SceneActorPlacement_PlayResponseAndResetState(struct RoomActor *s)
     u32 flags = MaskFlags(&s->motionFlags, 0xFFFFFEFF);
     switch (s->category) {
         case 0x12:
-            if (!s->reactionSoundVariant)
-                goto fallback;
-            Sound_PlaySong(0x108);
+            if (s->reactionSoundVariant)
+                Sound_PlaySong(0x108);
+            else
+                Sound_PlaySong(0x211);
             break;
         case 0x13:
-            if (!s->reactionSoundVariant)
-                goto fallback;
-            Sound_PlaySong(0x109);
+            if (s->reactionSoundVariant)
+                Sound_PlaySong(0x109);
+            else
+                Sound_PlaySong(0x211);
             break;
         case 0x14:
-            if (!s->reactionSoundVariant)
-                goto fallback;
-            Sound_PlaySong(0x13E);
+            if (s->reactionSoundVariant)
+                Sound_PlaySong(0x13E);
+            else
+                Sound_PlaySong(0x211);
             break;
         case 0x17:
             if (!s->reactionSoundVariant) {
-            fallback:
                 Sound_PlaySong(0x211);
             } else if ((u8)TestFlags(flags, 8)) {
                 Sound_PlaySong(0x13E);

@@ -1,4 +1,7 @@
 #include "scene/actor/scene_actor_behavior.h"
+#include "scene/actor/scene_actor_record.h"
+#include "scene/actor/scene_actor_drawable_flags.h"
+#include "engine/word_flags.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "script/script_utility.h"
 #include "engine/runtime.h"
@@ -8,18 +11,11 @@ void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void SceneActorEffects_AdvanceSteps(void *, u32);
 void *Bestiary_GetEntryForActor(u32, u32);
 void Bestiary_UnlockEntry(void *);
-void SceneActorRecord_RecordPair(u16, u16);
 static inline u8 IsPrimary(struct ChaseActor *actor)
 {
     if (actor->base.object == (void *)1)
         return 1;
     return 0;
-}
-static inline u32 Flag(struct ChaseActor *actor, u32 maskInput, u32 off)
-{
-    /* The actor stores flags2D4 as a halfword and flags2D0 as a word. */
-    u32 mask = maskInput;
-    return off == 0x2D4 ? *(u16 *)((u8 *)actor + off) & mask : *(u32 *)((u8 *)actor + off) & mask;
 }
 void SceneActorReaction_BeginHiddenDefeat(struct ChaseActor *actor)
 {
@@ -37,16 +33,7 @@ void SceneActorReaction_BeginHiddenDefeat(struct ChaseActor *actor)
         SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
         SceneActorEffects_AdvanceSteps(actor, 4);
     }
-    {
-        u32 showFlag = 1;
-        if (actor->base.drawableKind == 0) {
-            u32 *sequence = actor->base.drawable;
-            *sequence |= showFlag;
-        } else {
-            u8 *tile = (u8 *)actor->base.drawable + 0x20;
-            *(u32 *)(tile + 8) |= showFlag;
-        }
-    }
+    ActorStatus_SetDrawableFlags(actor, 1);
     actor->base.stepDone = 1;
     script = (u16)actor->base.script1F8;
     if (script) {
@@ -62,16 +49,15 @@ void SceneActorReaction_BeginHiddenDefeat(struct ChaseActor *actor)
         arguments.values = values;
         Script_Call(script, &arguments);
     }
-    if ((!Flag(actor, 0x4000, 0x2D4)) && (((u32)(actor->base.category - 11)) > 2)) {
+    if ((!HalfwordFlags_Test(0x4000, &actor->base.motionFlags)) &&
+        (((u32)(actor->base.category - 11)) > 2)) {
         Bestiary_UnlockEntry(
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     }
     actor->base.attachmentTimer = 0;
     SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorTerrain_EnterState(actor, 1, 0, 2);
-    if ((!SceneActorControl_TestFlags(gEngineFlags, 0x4800)) && (!Flag(actor, 0x800, 0x2D0))) {
-        SceneActorRecord_RecordPair(gScriptEntryProcedure, actor->base.body.id);
-    }
+    SceneActorRecord_RecordDefeat(actor);
     ActorShadow_Disable(actor->base.shadow);
     switch (actor->base.category) {
         case 4:

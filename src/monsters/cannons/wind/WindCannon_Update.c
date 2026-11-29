@@ -46,9 +46,7 @@ s32 WindCannon_Update(void *manager, struct FanCannon *p, s32 slot)
         p->wind = p->maximumWind;
         WindCannon_Activate(p);
     }
-    if (p->stopped) {
-        if (p->dead)
-            goto invoke;
+    if (p->stopped && !p->dead) {
         p->wind = 0;
         p->update = WindCannon_UpdateInactive;
     }
@@ -64,7 +62,6 @@ s32 WindCannon_Update(void *manager, struct FanCannon *p, s32 slot)
         } else if (Mod(p->age, p->period) == 0)
             WindCannon_ToggleActiveState(p);
     }
-invoke:
     Callback_InvokeActor(p, p->update);
     p->sprite.flags &= ~1;
     if (p->dead == 0) {
@@ -77,9 +74,7 @@ invoke:
         c->flags |= 4;
         collider = c;
     }
-    if (p->damage > 0) {
-        if (p->dead != 0)
-            goto tail;
+    if (p->damage > 0 && p->dead == 0) {
         p->health -= p->damage;
         p->f158 = p->f15c;
         Sound_PlaySong(0x13e);
@@ -96,11 +91,9 @@ invoke:
             const u16 *table;
             p->dead = 1;
             if (p->terrain) {
-                s32 cell;
                 TerrainModifiers_UnregisterCell(p->terrainCell);
-                cell = Fan_Cell(&p->sprite.position);
-                TerrainModifiers_RegisterCell(p->terrainCell, cell, 0, p->sprite.position.y >> 8, 0,
-                                              1);
+                TerrainModifiers_RegisterCell(p->terrainCell, Fan_Cell(&p->sprite.position), 0,
+                                              p->sprite.position.y >> 8, 0, 1);
             }
             {
                 struct ContactPosition *v = &center;
@@ -177,7 +170,6 @@ invoke:
             }
         }
     }
-tail:
     if (p->flash > 0 && p->dead == 0) {
         AnimData_SelectPaletteBank(p->graphics, 0x192);
         p->flash--;

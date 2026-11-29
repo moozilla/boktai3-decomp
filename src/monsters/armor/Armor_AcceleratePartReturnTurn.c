@@ -13,7 +13,7 @@ void Armor_AcceleratePartReturnTurn(struct Motion0818Object *p)
     u8 *parent = p->parent;
     s32 i;
     for (i = 0; i < (s8)p->done; i++) {
-        p->rotation += (u8)p->turnDirection;
+        p->rotation += p->turnDirection;
         if (p->rotation == 0x80) {
             finish(p, 1);
             return;

@@ -31,13 +31,11 @@ s32 Screamer_UpdateDamageParticles(struct ScreamerState *screamer)
     struct ContactPosition position;
     s32 emitted;
     void *dataOwner;
-    u16 amount;
     if (Engine_PauseBits(0x400) || Flags_MaskedWord(4, &gPlayerSlotStatus[0]))
         return 0;
     Callback_InvokeActor(screamer, screamer->update);
-    amount = screamer->f1DC;
     if (screamer->f1DC > 0 && !screamer->f1E0) {
-        screamer->f1E4 -= amount;
+        screamer->f1E4 -= screamer->f1DC;
         screamer->f200 = screamer->f204;
         Sound_PlaySong(0x13e);
         if (screamer->f1DC > 0) {

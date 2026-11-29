@@ -8,7 +8,7 @@ void Armor_AcceleratePartTurn(struct Motion0818Object *p)
     u8 *parent = p->parent;
     s32 i;
     for (i = 0; i < (s8)p->done; i++) {
-        p->rotation += (u8)p->turnDirection;
+        p->rotation += p->turnDirection;
         if (p->rotation == p->targetRotation) {
             p->timer = 30;
             p->callback = Armor_UpdatePartLungeDelay;

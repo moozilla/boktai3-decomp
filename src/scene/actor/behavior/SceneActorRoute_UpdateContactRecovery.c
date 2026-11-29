@@ -64,13 +64,11 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
     }
     if (actor->base.counter2AC == 30) {
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
-        {
-            if (SceneActorChase_FlagComponentBits((struct SceneActorChaseFlags16 *)motionFlags,
-                                                  0x1000)) {
-                void (*callback)(struct ChaseActor *) = group->interactionCallback;
-                callback(actor);
-                return;
-            }
+        if (SceneActorChase_FlagComponentBits((struct SceneActorChaseFlags16 *)motionFlags,
+                                              0x1000)) {
+            void (*callback)(struct ChaseActor *) = group->interactionCallback;
+            callback(actor);
+            return;
         }
     }
     if (((s32)actor->base.counter2AC) > 60) {
@@ -86,15 +84,13 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
             struct SceneActorRegistryControl *control = &group->common.control;
             u32 mask = 0x200000;
             if (actor->base.behaviorFlags & mask) {
-                {
-                    u32 *flags = &actor->base.statusFlags;
-                    u32 mask = ~0x1000000;
-                    *flags &= mask;
-                }
+                u32 *flags = &actor->base.statusFlags;
+                u32 mask = ~0x1000000;
+                *flags &= mask;
                 {
                     u32 mask = ~0x200;
                     struct ChaseFlags40 *flags = (void *)motionFlags;
-                    flags->bits = mask & flags->bits;
+                    flags->bits &= mask;
                 }
                 control->mode = 0;
                 control->counter = 0;

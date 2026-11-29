@@ -8,14 +8,13 @@ void VanargandHead_UpdateDelayedMovement(struct DepartureActor *input, s32 time)
 {
     s32 completed = 0;
     struct DepartureActor *actor = input;
+    u32 sample;
     DepartureActor_EnterDisplay(actor);
     if (time > 120)
         completed = SceneMover_StepPastScreenX(input, actor->targetX, 0x6000);
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    {
-        u32 sample = gUnk_086141BC[gEffectRandomTableIndex];
-        actor->jitter = sample & 1;
-    }
+    sample = gUnk_086141BC[gEffectRandomTableIndex];
+    actor->jitter = sample & 1;
     ActorDisplay_UpdateScreenAnchor(input);
     ActorDisplay_UpdateForegroundSprite(input);
     ActorDisplay_UpdateAccentSprite(input);

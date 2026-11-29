@@ -18,9 +18,6 @@ void MovingPlatform_MoveAttachedTether(struct NamedObject *object)
             target.z += object->motion.z;
             TetherActor_SetPosition(&target);
         }
-        {
-            u32 mask = ~0x200;
-            object->flags = mask & object->flags;
-        }
+        MovingPlatform_DisableFlags(0x200, object);
     }
 }

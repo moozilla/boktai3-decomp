@@ -55,7 +55,6 @@ void NidhoggrDuelMinion_ApplyHealthContact(struct ContactCollider *source,
 {
     struct ContactPackedVector size;
     struct ContactSequenceActor *saved;
-    struct ContactPosition *position;
     saved = actor;
     Collision_CalculateDamageResponse(source, other);
     if (actor->cooldown == 0) {
@@ -67,12 +66,11 @@ void NidhoggrDuelMinion_ApplyHealthContact(struct ContactCollider *source,
             actor->health = 0;
             NidhoggrDuelMinion_SetState(actor, 3);
         }
-        position = &saved->position;
-        ImpactParticleGroup_SpawnRadial(2, 14, position, 64, 256, 12, 8, 8, 8, 30, 30);
+        ImpactParticleGroup_SpawnRadial(2, 14, &saved->position, 64, 256, 12, 8, 8, 8, 30, 30);
         size.x = 16;
         size.y = 0;
         size.z = 16;
-        DamageNumberDisplay_Show(other, other->cost, 0, position, &size, 1);
+        DamageNumberDisplay_Show(other, other->cost, 0, &saved->position, &size, 1);
         Sound_PlaySongChecked(0x3B9);
     }
 }
@@ -116,12 +114,11 @@ void NidhoggrDuelMinion_Initialize(struct ContactSequenceOwner *owner,
 void NidhoggrDuelMinion_Deactivate(struct ContactSequenceOwner *owner,
                                    struct ContactSequenceActor *actor)
 {
+    struct ContactCollider *collider;
     actor->sprite.flags |= 1;
     NidhoggrDuelMinion_SetState(actor, 0);
-    {
-        struct ContactCollider *collider = &actor->healthCollider;
-        collider->flags |= 4;
-    }
+    collider = &actor->healthCollider;
+    collider->flags |= 4;
     actor->active = 0;
 }
 
@@ -203,19 +200,17 @@ void NidhoggrDuelMinion_UpdateDying(struct ContactSequenceOwner *parent,
             scatterPosition->x = sx;
             sy += (u16)position->y;
             scatterPosition->y = sy;
-            scatterPosition->z = (u16)position->z + sz;
+            scatterPosition->z = position->z + sz;
         }
         TransientSpriteEffects_Spawn(0, 0x1004, scatterPosition, 0, 256, 256);
         ImpactParticleGroup_SpawnRadial(4, 14, position, 64, 256, 12, 8, 8, 8, 30, 30);
-        {
-            if ((actor->health <= 0) && parent->script) {
-                coordinates[0] = actor->position.x;
-                coordinates[1] = actor->position.y;
-                coordinates[2] = actor->position.z;
-                args.count = 3;
-                args.values = coordinates;
-                Script_Call(parent->script, &args);
-            }
+        if ((actor->health <= 0) && parent->script) {
+            coordinates[0] = actor->position.x;
+            coordinates[1] = actor->position.y;
+            coordinates[2] = actor->position.z;
+            args.count = 3;
+            args.values = coordinates;
+            Script_Call(parent->script, &args);
         }
         Sound_PlaySongChecked(0x3BA);
     }
@@ -238,6 +233,8 @@ void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,
                                struct ContactSequenceActor *actor)
 {
     struct ContactPosition jitter;
+    struct ContactPosition *destination;
+    const struct ContactPosition *first;
     actor->flags = 0;
     gUnk_086059A4[actor->state](parent, actor);
     if (actor->cooldown) {
@@ -284,14 +281,11 @@ void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,
             offset->x = scaleOffset(gUnk_086149C4[(direction + 64) & mask] * amplitude);
             offset->y = 0;
             offset->z = scaleOffset(gUnk_086149C4[direction] * amplitude);
-            {
-                struct ContactPosition *destination = &actor->sprite.position;
-                const struct ContactPosition *source = &jitter;
-                const struct ContactPosition *first = &jitter;
-                destination->x = first->x + actor->position.x;
-                destination->y = actor->position.y + source->y;
-                destination->z = source->z + actor->position.z;
-            }
+            destination = &actor->sprite.position;
+            first = &jitter;
+            destination->x = first->x + actor->position.x;
+            destination->y = actor->position.y + jitter.y;
+            destination->z = jitter.z + actor->position.z;
         }
     }
     actor->healthCollider.cost = 0;
@@ -311,6 +305,7 @@ s32 NidhoggrDuelMinionPool_Update(struct ContactSequenceOwner *owner)
 {
     struct ContactSequenceActor *actor;
     s32 remaining;
+    u8 *first, *second;
     owner->activeCount = 0;
     actor = owner->actors;
     for (remaining = 0; remaining < 8; remaining++, actor++) {
@@ -334,13 +329,9 @@ s32 NidhoggrDuelMinionPool_Update(struct ContactSequenceOwner *owner)
                 owner->fadeReverse = 0;
             }
         }
-        {
-            u8 *bank = gPaletteBankData;
-            u8 *first, *second;
-            first = bank + 0x2C00;
-            second = bank + 0x2CA0;
-            Palette_InterpolateBanks(owner->palette, first, second, owner->fadeLevel, 5);
-        }
+        first = gPaletteBankData + 0x2C00;
+        second = gPaletteBankData + 0x2CA0;
+        Palette_InterpolateBanks(owner->palette, first, second, owner->fadeLevel, 5);
     }
     return 0;
 }
@@ -396,19 +387,12 @@ struct ContactSequenceActor *
 NidhoggrDuelMinionPool_FindInactiveActor(struct ContactSequenceOwner *owner)
 {
     struct ContactSequenceActor *actor = owner->actors;
-    s32 index = 0;
-    struct ContactSequenceActor *result;
-    do {
-        if (!actor->active) {
-            result = actor;
-            goto done;
-        }
-        ++index;
-        ++actor;
-    } while (index <= 7);
-    result = NULL;
-done:
-    return result;
+    s32 i;
+    for (i = 0; i < 8; i++, actor++) {
+        if (!actor->active)
+            return actor;
+    }
+    return NULL;
 }
 
 struct ContactSequenceActor *
@@ -429,7 +413,6 @@ s32 NidhoggrDuelMinionPool_SpawnActor(struct ContactSequenceOwner *pool,
     u32 cell;
     const u8 *entry;
     u32 height, slope;
-    struct ContactCollider *healthCollider, *resourceCollider;
     owner = pool;
     if (!owner)
         return -1;
@@ -441,7 +424,7 @@ s32 NidhoggrDuelMinionPool_SpawnActor(struct ContactSequenceOwner *pool,
     x = actor->position.x >> 8;
     z = actorPosition->z >> 8;
     savedPosition = actorPosition;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+    if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
         cell = 0;
     else
         cell = gTerrainMap->rows[z] + x;
@@ -449,9 +432,7 @@ s32 NidhoggrDuelMinionPool_SpawnActor(struct ContactSequenceOwner *pool,
     if (entry)
         entry += 4;
     else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        entry = map->cells + offset;
+        entry = gTerrainMap->cells + (cell * 4 + 12);
     }
     slope = *entry >> 4;
     height = (*entry & 15) << 8;
@@ -465,24 +446,19 @@ s32 NidhoggrDuelMinionPool_SpawnActor(struct ContactSequenceOwner *pool,
     }
     actor->position.y = height;
     actor->sprite.position = actor->position;
-    healthCollider = &actor->healthCollider;
-    Collider_SetPosition(healthCollider, savedPosition, 0);
-    resourceCollider = &actor->resourceCollider;
-    Collider_SetPosition(resourceCollider, savedPosition, 0);
-    Collider_SetAttackPowerAndForce(resourceCollider, (u16)owner->resourceValue, 50);
-    Collider_SetBodyProperties(healthCollider, owner->contactValue, 0, 0);
+    Collider_SetPosition(&actor->healthCollider, savedPosition, 0);
+    Collider_SetPosition(&actor->resourceCollider, savedPosition, 0);
+    Collider_SetAttackPowerAndForce(&actor->resourceCollider, (u16)owner->resourceValue, 50);
+    Collider_SetBodyProperties(&actor->healthCollider, owner->contactValue, 0, 0);
     NidhoggrDuelMinion_SetState(actor, 1);
     actor->stateFrame = 0;
     actor->flash = 0;
     actor->health = owner->initialHealth;
     actor->variant = variant;
-    {
-        struct DisplaySequenceState *state = &actor->sequence;
-        Anim_SetSequence(state, (void *)owner->sequenceResource, gUnk_08605974[variant & 1].frame,
-                         0, 8);
-        actor->cooldown = 0;
-        actor->active = 1;
-    }
+    Anim_SetSequence(&actor->sequence, (void *)owner->sequenceResource,
+                     gUnk_08605974[variant & 1].frame, 0, 8);
+    actor->cooldown = 0;
+    actor->active = 1;
     return 0;
 }
 

@@ -22,8 +22,7 @@ void MovingPlatform_UpdatePlayerAttachment(struct NamedObject *object)
     target.z = player->position.z + object->motion.z;
     SceneActorTerrain_Subtract(&delta, &target, &object->body.position);
     manager = gNamedActorManager;
-    if (delta.x <= gUnk_086064B4.x && delta.x >= -gUnk_086064B4.x && delta.y <= gUnk_086064B4.y &&
-        delta.y >= -gUnk_086064B4.y && delta.z <= gUnk_086064B4.z && delta.z >= -gUnk_086064B4.z) {
+    if (IN_BOUNDS(gUnk_086064B4)) {
         MovingPlatform_ClearAttachmentFlag(manager->followName, 0);
         manager->followName = object->name;
         MovingPlatform_UpdatePlayerFollowFlags(object);

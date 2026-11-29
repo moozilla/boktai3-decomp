@@ -79,13 +79,11 @@ struct SceneActor *Actor_Allocate(int unused, int variant)
 int Actor_InitMotion(struct SceneActor *actor, int id, const struct ContactPosition *position,
                      int direction)
 {
-    struct SceneActorBody *body;
     int result;
     actor->direction = direction;
-    body = &actor->body;
-    SceneBody_Init(body, id, position, (u8)direction, 7, actor);
-    result = SceneBody_SetPositionTarget(body, &actor->positionLink);
-    SceneActorBody_SetFlags(body, 4);
+    SceneBody_Init(&actor->body, id, position, (u8)direction, 7, actor);
+    result = SceneBody_SetPositionTarget(&actor->body, &actor->positionLink);
+    SceneActorBody_SetFlags(&actor->body, 4);
     return result;
 }
 

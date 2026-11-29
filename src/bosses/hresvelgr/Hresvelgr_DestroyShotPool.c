@@ -17,7 +17,7 @@ s32 Hresvelgr_DestroyShotPool(struct Pool *pool)
     s32 i;
     struct E *e = pool->e;
     for (i = 0; i < 32; e++, i++) {
-        if (e->a != 0) {
+        if (e->a) {
             Sprite_Remove(e);
             Collider_Remove((u8 *)e + 0x2c);
         }

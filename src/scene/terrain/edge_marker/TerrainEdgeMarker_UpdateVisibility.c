@@ -2,8 +2,7 @@
 s32 TerrainEdgeMarker_UpdateVisibility(struct TerrainMarkerManager *manager)
 {
     u32 visible = 0;
-    u32 mode = manager->mode;
-    if (mode == 0 && gGameState->unk14 != 0) {
+    if (manager->mode == 0 && gGameState->unk14 != 0) {
         if (manager->blinkFrame <= 47)
             visible = 1;
         manager->blinkFrame++;

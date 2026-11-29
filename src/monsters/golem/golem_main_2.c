@@ -223,23 +223,20 @@ void Golem_UpdateChargePursuit(struct ChaseActor *actor)
     }
     SceneActor_AccelerateForTerrain(actor);
     if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
-        struct SceneActorChaseTarget *partner = actor->base.tracking.target;
         s32 index;
-        if (!partner)
+        if (!actor->base.tracking.target)
             goto route;
-        index = SceneActorChase_PlayerSlot(partner);
+        index = SceneActorChase_PlayerSlot(actor->base.tracking.target);
         if (index < 0)
             goto route;
         if (IsDazzled(gPlayers[index])) {
-            u8 held = Golem_HasRouteFlag(body, 0x80000);
-            if (!held) {
+            if (!(Golem_HasRouteFlag(body, 0x80000))) {
                 Golem_Recover(body);
                 return;
             }
         }
     } else if (IsDazzled(gPlayers[0])) {
-        u8 held = Golem_HasRouteFlag(body, 0x80000);
-        if (!held) {
+        if (!(Golem_HasRouteFlag(body, 0x80000))) {
             Golem_Recover(body);
             return;
         }
@@ -287,11 +284,10 @@ route:
             distance = diff.x * diff.x + diff.z * diff.z;
             if (distance <= 0xFFFE && body->pushSpeed > 199) {
                 if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
-                    struct SceneActorChaseTarget *partner = actor->base.tracking.target;
                     s32 index;
-                    if (!partner)
+                    if (!actor->base.tracking.target)
                         goto recover;
-                    index = SceneActorChase_PlayerSlot(partner);
+                    index = SceneActorChase_PlayerSlot(actor->base.tracking.target);
                     if (index < 0)
                         goto recover;
                     if (IsDazzled(gPlayers[index]))
@@ -590,7 +586,6 @@ void Golem_ChargeOrReturnHome(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     struct Golem *body = actor->base.context;
-    u8 coop;
     if (Chase_TakeArrived(actor))
         actor->base.stepDone = 0;
     if (Golem_InvokeEnabledBehavior(actor))
@@ -598,25 +593,20 @@ void Golem_ChargeOrReturnHome(struct ChaseActor *actor)
     if (actor->base.stepDone) {
         Golem_Charge(body);
         body->routeDelay -= 0x1E;
-        coop = Test(gEngineFlags, 0x4800);
-        if (coop) {
+        if (Test(gEngineFlags, 0x4800)) {
             s32 index;
             if (!actor->base.tracking.target)
                 goto check;
             index = SceneActorChase_PlayerSlot(actor->base.tracking.target);
             if (index < 0)
                 goto check;
-            {
-                struct Player *player = gPlayers[index];
-                if (!IsDazzled(player))
-                    goto check;
-            }
+            if (!IsDazzled(gPlayers[index]))
+                goto check;
             SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeStop, 0x27);
             SceneActorChase_SetPhase(actor, 2, 3);
             return;
         } else {
-            struct Player *player = gPlayers[0];
-            if (!IsDazzled(player))
+            if (!IsDazzled(gPlayers[0]))
                 goto check;
             SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeStop, 0x27);
             SceneActorChase_SetPhase(actor, 2, 3);
@@ -754,7 +744,7 @@ void Golem_ArriveAndRestore(struct ChaseActor *actor)
     }
     if (!actor->base.stepDone)
         return;
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     if (SceneActorChase_MotionFlags(actor, 0x80))
         SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 120);
@@ -1090,7 +1080,7 @@ s32 Golem_Init(void *object)
     MonsterInit_InitializeRegion(&actor->chase);
     if (MonsterInit_TestMotionFlags(&actor->chase, 0x40))
         MonsterInit_MaskColliderFlags(&actor->chase.base.colliderA, ~0x100);
-    if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(&actor->chase))
+    if (Script_GetKeywordValue(0x53, 0) || !MonsterInit_IsInCurrentRegion(&actor->chase))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     if (MonsterInit_GetDrawableKind(&actor->chase) == 0)

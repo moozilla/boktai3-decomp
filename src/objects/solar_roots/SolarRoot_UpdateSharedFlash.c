@@ -1,93 +1,57 @@
-#include "global.h"
+#include "objects/solar_roots/solar_root.h"
 #include "engine/video/render.h"
-
-struct GrowthHazardManager {
-    u8 unk_00[0x18];
-    u8 count;
-    u8 pending;
-    u8 flash[2];
-    u16 palette[2][16];
-};
+#include "gba/macro.h"
+#include "gba/syscall.h"
 
 extern const u32 gUnk_08612154[];
-void Sound_PlaySong(u32);
 
-static inline u16 SolarRoot_ReadColor(const u16 *color)
-{
-    return *color;
-}
-static inline u32 SolarRoot_ReadBank(const u32 *bank)
-{
-    return *bank;
-}
-
-static inline u32 SolarRoot_MaskChannel(u32 value, const u32 *mask)
-{
-    return value & *mask;
-}
 // Starts 32-tick palette flashes and blends their last 15 ticks.
-void SolarRoot_UpdateSharedFlash(struct GrowthHazardManager *manager)
+void SolarRoot_UpdateSharedFlash(struct SolarRootManager *manager)
 {
-    s32 channel;
-    if (manager->pending) {
-        if (manager->pending & 1) {
+    s32 i;
+
+    if (manager->pendingFlashes) {
+        if (manager->pendingFlashes & 1) {
             Sound_PlaySong(0x1A9);
-            manager->flash[0] = 32;
+            manager->flashTimers[0] = 32;
         }
-        if (manager->pending & 2) {
+        if (manager->pendingFlashes & 2) {
             Sound_PlaySong(0x13E);
-            manager->flash[1] = 32;
+            manager->flashTimers[1] = 32;
         }
-        manager->pending = 0;
+        manager->pendingFlashes = 0;
     }
-    for (channel = 0; channel < 2; channel++) {
-        if (manager->flash[channel]) {
-            manager->flash[channel]--;
-            if (manager->flash[channel] == 0)
-                CpuSet(gPaletteBankData + 0x1AA0, manager->palette[channel], 0x04000008);
-            else if (manager->flash[channel] > 15) {
-                const u32 *banks = gUnk_08612154;
-                CpuSet(gPaletteBankData + SolarRoot_ReadBank(banks + channel) * 32,
-                       manager->palette[channel], 0x04000008);
+    for (i = 0; i < 2; i++) {
+        if (manager->flashTimers[i]) {
+            manager->flashTimers[i]--;
+            if (manager->flashTimers[i] == 0) {
+                CpuCopy32(gPaletteBankData + 0x1AA0, manager->palettes[i],
+                          sizeof(manager->palettes[i]));
+            } else if (manager->flashTimers[i] > 15) {
+                CpuCopy32(gPaletteBankData + gUnk_08612154[i] * 32, manager->palettes[i],
+                          sizeof(manager->palettes[i]));
             } else {
-                s32 flash = manager->flash[channel];
-                s32 inverse = 16 - flash;
-                const u32 *banks = gUnk_08612154;
-                u16 *from = (u16 *)(gPaletteBankData + SolarRoot_ReadBank(banks + channel) * 32);
-                u16 *to = (u16 *)(gPaletteBankData + 0x1AA0);
-                s32 colorIndex;
-                u32 channelMask;
-                colorIndex = 0;
-                channelMask = 31;
-                do {
-                    u32 fromColor = SolarRoot_ReadColor(from);
-                    s32 fromRed = 31;
-                    s32 fromGreen;
-                    u32 toColor;
-                    s32 toRed;
-                    s32 toGreen;
-                    s32 red, green, blue;
-                    fromRed &= fromColor;
-                    fromColor <<= 16;
-                    fromGreen = fromColor >> 21;
-                    fromGreen = SolarRoot_MaskChannel(fromGreen, &channelMask);
-                    fromColor >>= 26;
-                    fromColor = SolarRoot_MaskChannel(fromColor, &channelMask);
-                    toColor = SolarRoot_ReadColor(to);
-                    toRed = 31;
-                    toRed &= toColor;
-                    toColor <<= 16;
-                    toGreen = toColor >> 21;
-                    toGreen = SolarRoot_MaskChannel(toGreen, &channelMask);
-                    toColor >>= 26;
-                    toColor = SolarRoot_MaskChannel(toColor, &channelMask);
-                    red = (fromRed * flash + toRed * inverse) >> 4;
-                    green = (fromGreen * flash + toGreen * inverse) >> 4;
-                    blue = ((s32)fromColor * flash + (s32)toColor * inverse) >> 4;
-                    manager->palette[channel][colorIndex] = (blue << 10) | (green << 5) | red;
+                s32 weight = manager->flashTimers[i];
+                s32 inverse = 16 - weight;
+                const u16 *from = (const u16 *)(gPaletteBankData + gUnk_08612154[i] * 32);
+                const u16 *to = (const u16 *)(gPaletteBankData + 0x1AA0);
+                s32 color;
+
+                for (color = 0; color < 16; color++) {
+                    s32 fromRed = *from & 31;
+                    s32 fromGreen = (*from >> 5) & 31;
+                    s32 fromBlue = (*from >> 10) & 31;
+                    s32 toRed = *to & 31;
+                    s32 toGreen = (*to >> 5) & 31;
+                    s32 toBlue = (*to >> 10) & 31;
+                    s32 red = (fromRed * weight + toRed * inverse) >> 4;
+                    s32 green = (fromGreen * weight + toGreen * inverse) >> 4;
+                    s32 blue = (fromBlue * weight + toBlue * inverse) >> 4;
+
+                    manager->palettes[i][color] = (blue << 10) | (green << 5) | red;
                     from++;
                     to++;
-                } while (++colorIndex < 16);
+                }
             }
         }
     }

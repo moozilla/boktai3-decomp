@@ -19,7 +19,6 @@ int SceneActorGraphics_GetResourceId(struct StateActor *p)
     // concession-ok(duplicate-branches): every lock state names resource 0x335; the ROM still loads it
     switch (p->locked) {
         case 0:
-            return 0x335;
         case 1:
             return 0x335;
         default:
@@ -27,9 +26,9 @@ int SceneActorGraphics_GetResourceId(struct StateActor *p)
     }
 }
 
-u8 *SceneActorGraphics_GetDefaultResourceId(void)
+s32 SceneActorGraphics_GetDefaultResourceId(void)
 {
-    return (u8 *)0x00000335;
+    return 0x335;
 }
 
 int SceneActorGraphics_GetResourceId(struct StateActor *);
@@ -193,9 +192,9 @@ void SceneActorGraphics_InitializeOverlay(struct StateActor *p, int resource)
 
 void SceneActorGraphics_UpdateVariant(struct SceneGraphicsActor *actor)
 {
-    struct StateActor *p = (struct StateActor *)actor;
-    struct ContactCollider *drawable = (struct ContactCollider *)p->bodyDrawable;
-    if (SceneActorState_TestFlags(p, 0x40000))
+    struct ContactCollider *drawable =
+        (struct ContactCollider *)((struct StateActor *)actor)->bodyDrawable;
+    if (SceneActorState_TestFlags((struct StateActor *)actor, 0x40000))
         actor->graphics.variantToggle = 1;
     else
         actor->graphics.variantToggle = 0;
@@ -456,7 +455,7 @@ void sub_08022878(BurstVec *p)
     BurstVec pos, vel;
     center.y += 0xc8;
     for (i = 0; i < 8; i++) {
-        void *data = (void *)gRandomTable;
+        void *data = gRandomTable;
         pos.x = (s16)(p->x + gUnk_08604D84[i].x - 16) + (BurstRandom(data) & 0x1f);
         pos.y = (s16)(p->y + gUnk_08604D84[i].y - 16) + (BurstRandom(data) & 0x1f);
         pos.z = (s16)(p->z + gUnk_08604D84[i].z - 16) + (BurstRandom(data) & 0x1f);
@@ -1114,7 +1113,7 @@ void SceneActorState_UpdateVariantActionPlayback(struct SceneGraphicsActor *acto
         SceneActorState_SetValueClampedWhenInactive(actor, 4);
     if (p->actionFinished) {
         if (((struct StateActor *)actor)->actionState != 3) {
-            SceneActorState_SelectReactionPhase((u8 *)actor);
+            SceneActorState_SelectReactionPhase(actor);
             actor->graphics.recoveryTimer = 60;
             return;
         } else
@@ -1244,8 +1243,7 @@ void sub_08023FE8(struct StateActor *p)
         ProbeAdd(&max, &off);
         r = sub_08022624(actor, actor->playerCount, &min, &max);
         if (r >= 0) {
-            struct Player *player = gPlayers[r];
-            if (!SceneActorState_TestPlayerFlags(player, 0x40000)) {
+            if (!SceneActorState_TestPlayerFlags(gPlayers[r], 0x40000)) {
                 actor->graphics.trackedPlayer = r;
                 SceneActorState_EnterPhase6AndResetAnimation(p);
                 return;

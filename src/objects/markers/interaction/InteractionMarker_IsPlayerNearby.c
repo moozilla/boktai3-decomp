@@ -1,7 +1,7 @@
 #include "objects/markers/interaction_marker.h"
 u32 InteractionMarker_IsPlayerNearby(struct InteractionMarker *marker)
 {
-    u16 state = (u16)gGameState->form - 3;
+    u16 state = gGameState->form - 3;
     struct Player *player;
     s32 x, z;
     if (state <= 2)

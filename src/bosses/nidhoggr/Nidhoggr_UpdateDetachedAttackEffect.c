@@ -2,14 +2,9 @@
 #include "engine/video/display_animation.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "bosses/nidhoggr/nidhoggr_animation.h"
-static inline u32 Nidhoggr_StepAnimation(struct NidhoggrOwnedEffect *owner)
-{
-    return PlayerCue_StepSequenceEnded((void *)&owner->sprite, &owner->sequence);
-}
-
 void Nidhoggr_UpdateDetachedAttackEffect(struct NidhoggrOwnedEffect *p)
 {
-    u32 ended = Nidhoggr_StepAnimation(p);
+    u32 ended = PlayerCue_StepSequenceEnded(&p->sprite, &p->sequence);
     switch (p->state) {
         case 0:
             if (ended) {

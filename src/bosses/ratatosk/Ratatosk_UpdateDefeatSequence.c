@@ -121,9 +121,7 @@ void Ratatosk_UpdateDefeatSequence(struct Ratatosk *p, s32 tick)
         {
             struct ContactPosition *home = &p2->motionPath.position;
             struct ContactPosition *pos = &p->body.position;
-            s32 x = home->x - pos->x;
-            s32 z = home->z - pos->z;
-            s32 angle = Math_Atan2(x, z);
+            s32 angle = Math_Atan2(home->x - pos->x, home->z - pos->z);
             struct ContactPosition *velocity = &p->body.motion;
             radius = 20;
             polar(velocity, angle, radius);
@@ -143,7 +141,7 @@ void Ratatosk_UpdateDefeatSequence(struct Ratatosk *p, s32 tick)
             u16 variant;
             value = speedSample;
             variant = randomA() & 1;
-            angle = (u8)randomA();
+            angle = randomA();
             radius = randomA() & 15;
             spawn = p->body.position;
             position->x -= 128;

@@ -9,14 +9,12 @@ s32 sub_08249240(void *, void *, void *);
 s32 LootDepositCallbackPool_UpdateEntries(struct CallbackPool *pool)
 {
     struct CallbackPoolEntry *start = pool->entries;
-    struct CallbackPoolEntry *entry;
     s32 i;
     if (!pool->activeMask)
         return 0;
     for (i = 0; i < 4; i++) {
-        entry = &start[i];
         if (LootDepositCallbackPool_IsActive(&pool->activeMask, i))
-            sub_08249240(pool, entry, gUnk_086064E8[pool->entries[i].callbackIndex]);
+            sub_08249240(pool, &start[i], gUnk_086064E8[pool->entries[i].callbackIndex]);
     }
     return 0;
 }

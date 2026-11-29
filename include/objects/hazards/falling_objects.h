@@ -2,6 +2,7 @@
 #define FALLING_OBJECTS_H
 #include "engine/engine.h"
 #include "engine/video/display_sequence.h"
+#include "scene/collision/contact_collider.h"
 
 // Tentative: a manager task owning a linked list of objects that drop from above (type 0 and 1
 // props, type 2+ variants with cycling frames), land, then get destroyed or bounce away.
@@ -29,7 +30,7 @@ struct FallingObject {
     s16 health;
     u16 speed, ground, pad16;
     struct FallingVec position;
-    void *collider, *attack;
+    struct ContactCollider *collider, *attack;
     u8 resource[28];
     struct FallingSprite sprite;
     struct DisplaySequenceState anim;

@@ -44,6 +44,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
     s32 broken;
     s32 sound;
     u32 savedProperties, savedCategory;
+    s32 facing;
     broken = 0;
     p = input;
     if (p->flags & 0x80)
@@ -58,10 +59,8 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
     knockback = 30;
     if (attack->flags & 0x100) {
         direction = attack->direction;
-        {
-            s32 facing = direction + 0xA0;
-            p->direction = facing & -64;
-        }
+        facing = direction + 0xA0;
+        p->direction = facing & -64;
     } else {
         direction = (p->direction + 0xA0) & 0xC0;
     }

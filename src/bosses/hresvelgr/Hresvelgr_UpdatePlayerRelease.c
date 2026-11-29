@@ -92,6 +92,8 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
 {
     struct HresvelgrTravelActor *saved = actor;
     struct BossActionState *action = &actor->action;
+    u32 mask;
+    struct SceneVec *requested;
     if (actor->changed) {
         actor->changed = 0;
         if (PlayerCanMove(actor->player, 0x40000)) {
@@ -101,10 +103,8 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
         } else
             ActionState_SetState(action, 6);
     }
-    {
-        u32 mask = 0x200008;
-        saved->flags |= mask;
-    }
+    mask = 0x200008;
+    saved->flags |= mask;
     switch (action->state) {
         case 0:
             if ((++action->frame) > 1) {
@@ -118,10 +118,8 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
         case 1:
             if (!action->frame) {
                 Hresvelgr_SelectPlayerAnimation(actor, 0);
-                {
-                    struct SceneVec *requested = actor->origin;
-                    saved->savedPosition = *requested;
-                }
+                requested = actor->origin;
+                saved->savedPosition = *requested;
                 action->frame = 1;
             }
             if (actor->pulse)
@@ -163,7 +161,7 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
                 action->frame = 1;
                 Sound_PlaySong(0x3dd);
             }
-            if ((u32)actor->position.y <= (u32)Terrain_SampleHeight(&actor->position)) {
+            if (actor->position.y <= (u32)Terrain_SampleHeight(&actor->position)) {
                 actor->position.y = Terrain_SampleHeight(&actor->position);
                 ActionState_AdvanceState(action);
             } else {

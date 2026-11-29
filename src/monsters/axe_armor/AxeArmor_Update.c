@@ -69,8 +69,8 @@ s32 AxeArmor_Update(struct AxeArmor *p)
             spread.x = 24;
             spread.y = (ParticleRandom_ReadDirectSample(table) & 7) + 3;
             spread.z = 24;
-            ImpactParticleGroup_SpawnBouncing((ParticleRandom_ReadDirectSample(table) & 3) + 4, 13, &center, &velocity,
-                         &spread, 15, 15);
+            ImpactParticleGroup_SpawnBouncing((ParticleRandom_ReadDirectSample(table) & 3) + 4, 13,
+                                              &center, &velocity, &spread, 15, 15);
             Anim_RestartSequence(&p->sequence, p->resource, 4, 0, 0);
             *position = p->initialPosition.x + 0x40;
             {
@@ -87,13 +87,9 @@ s32 AxeArmor_Update(struct AxeArmor *p)
             *z -= 0x60;
             Sound_PlaySong(0x52b);
         }
-        {
-            s16 *flash = &p->flashTimer;
-            s32 zero = 0;
-            *flash = 8;
-            p->hitFlash = 1;
-            p->pendingDamage = zero;
-        }
+        p->flashTimer = 8;
+        p->hitFlash = 1;
+        p->pendingDamage = 0;
     }
     if (p->flashTimer > 0 && p->dead == 0) {
         AnimData_SelectPaletteBank(&p->graphics, 0x192);
@@ -107,7 +103,6 @@ s32 AxeArmor_Update(struct AxeArmor *p)
         else
             p->sprite.flags &= ~1;
     }
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->sprite,
-                           &p->sequence);
+    PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->sprite, &p->sequence);
     p->timer++;
 }

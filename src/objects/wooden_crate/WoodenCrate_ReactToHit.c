@@ -1,52 +1,36 @@
 #include "global.h"
+#include "engine/word_flags.h"
+#include "objects/wooden_crate/wooden_crate.h"
 
-#define WoodenCrate_TestFlag      WoodenCrate_HasFlags
-#define WoodenCrate_SetFlag       WoodenCrate_SetFlags
-#define WoodenCrate_StartSequence WoodenCrate_BeginToggleAnimation
-struct WoodenCrate {
-    u8 pad0[0xA4];
-    u16 timer;
-    u8 padA6[0xBC - 0xA6];
-    u32 script;
-    u8 padC0[0xCD - 0xC0];
-    u8 state;
-    u8 padCE[7];
-    u8 shakeTimer;
-};
-struct CrateHit {
-    u8 pad0[0x34];
-    u32 flags;
-};
 u8 WoodenCrate_HasFlags(struct WoodenCrate *, s32);
-void WoodenCrate_SetFlags(struct WoodenCrate *, s32);
+void WoodenCrate_SetFlags(struct WoodenCrate *, u16);
 void WoodenCrate_BeginToggleAnimation(struct WoodenCrate *);
 void Sound_PlaySong(u32);
 void Script_Call(u32, void *);
-static inline u32 hitFlags(struct CrateHit *hit, u32 mask)
+
+static inline void WoodenCrate_Shake(struct WoodenCrate *crate)
 {
-    return hit->flags & mask;
-}
-static inline void WoodenCrate_Shake(struct WoodenCrate *p)
-{
-    u8 *shake = &p->shakeTimer;
-    if (!*shake)
+    if (!crate->shakeTimer)
         Sound_PlaySong(0x14D);
-    *shake = 10;
+    crate->shakeTimer = 10;
 }
-void WoodenCrate_ReactToHit(struct CrateHit *hit, void *unused, struct WoodenCrate *p)
+
+void WoodenCrate_ReactToHit(struct ContactCollider *hit, void *unused, struct WoodenCrate *crate)
 {
-    struct WoodenCrate *crate = p;
-    if (WoodenCrate_HasFlags(p, 16))
-        WoodenCrate_Shake(p);
-    else if (!hitFlags(hit, 0x17))
-        WoodenCrate_Shake(p);
-    else if (!p->timer) {
-        p->state = 3;
-        p->timer = 24;
-        if (p->script)
-            Script_Call(p->script, 0);
-        WoodenCrate_BeginToggleAnimation(crate);
-        if (WoodenCrate_HasFlags(crate, 8))
-            WoodenCrate_SetFlags(crate, 16);
+    struct WoodenCrate *self;
+
+    self = crate;
+    if (WoodenCrate_HasFlags(crate, 16))
+        WoodenCrate_Shake(crate);
+    else if (!Flags_MaskedWord(0x17, &hit->statRewardFlags))
+        WoodenCrate_Shake(crate);
+    else if (!crate->collider.responseValue) {
+        crate->flashTimer = 3;
+        crate->collider.responseValue = 24;
+        if (crate->releaseScript)
+            Script_Call(crate->releaseScript, 0);
+        WoodenCrate_BeginToggleAnimation(self);
+        if (WoodenCrate_HasFlags(self, 8))
+            WoodenCrate_SetFlags(self, 16);
     }
 }

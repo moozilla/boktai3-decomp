@@ -1,21 +1,16 @@
-#include "global.h"
-void ResourceStation_ReadDisplayCommands(u8 *);
-void ResourceStation_CheckInteraction(u8 *);
-void ResourceStation_TransferStoredResource(u8 *);
-void ResourceStation_UpdateAnimation(u8 *);
-void ResourceStation_UpdateDigits(u8 *);
-u32 ResourceStation_Tick(u8 *p)
+#include "objects/solar_stand/resource_station.h"
+u32 ResourceStation_Tick(struct ResourceStation *station)
 {
-    ResourceStation_ReadDisplayCommands(p);
-    switch (p[0x262]) {
+    ResourceStation_ReadDisplayCommands(station);
+    switch (station->state) {
         case 0:
-            ResourceStation_CheckInteraction(p);
+            ResourceStation_CheckInteraction(station);
             break;
         case 1:
-            ResourceStation_TransferStoredResource(p);
+            ResourceStation_TransferStoredResource(station);
             break;
     }
-    ResourceStation_UpdateAnimation(p);
-    ResourceStation_UpdateDigits(p);
+    ResourceStation_UpdateAnimation(station);
+    ResourceStation_UpdateDigits(station);
     return 0;
 }

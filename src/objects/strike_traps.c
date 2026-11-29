@@ -3,6 +3,7 @@
 #include "effects/sprites/sprite_effect_controller.h"
 #include "system/clock/sun_clock.h"
 #include "player/player_slot_status.h"
+#include "effects/scene/effect_part.h"
 
 static inline void StrikeTrap_SetManager(struct CollisionManager *manager)
 {
@@ -16,14 +17,10 @@ void StrikeTrap_ClearGlobal(void)
 
 struct CollisionSlot *StrikeTrap_FindFreeSlot(struct CollisionManager *manager)
 {
-    s32 i = 0;
-    struct CollisionSlot *slot = manager->slots;
-    while (i <= 15) {
-        if (slot->active == 0) {
-            return slot;
-        }
-        slot++;
-        i++;
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        if (!manager->slots[i].active)
+            return &manager->slots[i];
     }
     return 0;
 }
@@ -36,36 +33,31 @@ static inline void StrikeTrap_SetMode(struct CollisionSlot *slot, u32 mode)
 }
 
 void StrikeTrap_ReceiveHit(struct SceneCollider *collider, struct CollisionOther *other,
-                                    struct CollisionSlot *slot)
+                           struct CollisionSlot *slot)
 {
-    if (SceneCollider_ReadReactionFlags(collider, 0x4000) == 0) {
-        u32 attackBits = SceneCollider_ReadContactFlags(collider, 0xe00);
-        if (attackBits == 0) {
-            other->hit = 1;
-            StrikeTrap_SetMode(slot, 1);
-            slot->collider.state |= 4;
-        }
+    if (!SceneCollider_ReadReactionFlags(collider, 0x4000) &&
+        !SceneCollider_ReadContactFlags(collider, 0xe00)) {
+        other->hit = 1;
+        StrikeTrap_SetMode(slot, 1);
+        slot->collider.state |= 4;
     }
 }
 
 s32 StrikeTrap_InitSlot(struct CollisionManager *manager, struct CollisionSlot *slot)
 {
     struct SceneExtent scale, offset;
-    void *collider, *sprite;
     scale.x = 30;
     scale.y = 320;
     scale.z = 30;
     offset.x = 0;
     offset.y = 160;
     offset.z = 0;
-    collider = &slot->collider;
-    Collider_Init(collider, 0, 0x4020, 0, 16, &scale, &offset);
-    Collider_SetCallback(collider, StrikeTrap_ReceiveHit, slot);
-    Collider_Refresh(collider);
-    sprite = &slot->sprite;
-    ParticleSprite_Initialize(sprite, manager->graphics, 1);
-    SpriteDrawable_SelectTileFrame(sprite, manager->graphics, 12);
-    Effect_SetOrigin(sprite, -8, -8);
+    Collider_Init(&slot->collider, 0, 0x4020, 0, 16, &scale, &offset);
+    Collider_SetCallback(&slot->collider, StrikeTrap_ReceiveHit, slot);
+    Collider_Refresh(&slot->collider);
+    ParticleSprite_Initialize(&slot->sprite, manager->graphics, 1);
+    SpriteDrawable_SelectTileFrame(&slot->sprite, manager->graphics, 12);
+    Effect_SetOrigin(&slot->sprite, -8, -8);
     slot->active = 1;
 }
 
@@ -97,13 +89,11 @@ static inline u8 stateMode(void)
     return 0;
 }
 
-static inline u8 globalMode(void)
+static inline bool32 globalMode(void)
 {
-    u32 active = gPlayerPassageState;
-    s32 yes = 0;
-    if (active && gPlayerInteractionMode == 4)
-        yes = 1;
-    return yes;
+    if (gPlayerPassageState && gPlayerInteractionMode == 4)
+        return TRUE;
+    return FALSE;
 }
 
 static inline u32 randomDelay(void)
@@ -118,212 +108,77 @@ static inline u32 randomDelay(void)
         return value;
     }
 }
-void StrikeTrap_UpdateIdleAnimation(struct CollisionManager *manager,
-                                             struct CollisionSlot *p)
+void StrikeTrap_UpdateIdleAnimation(struct CollisionManager *manager, struct CollisionSlot *slot)
 {
-    struct SpriteDrawable *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u8 done;
-    if (p->entered) {
-        p->entered = 0;
-        Effect_SetOrigin(&p->sprite, -4, -4);
-        SpriteDrawable_SelectTileFrame(&p->sprite, manager->animationGraphics, 0);
-        Anim_SetSequence(&p->anim, manager->idleResource, 8, 0, 0);
-        p->sprite.flags &= ~1;
-        p->delay = randomDelay();
+    u32 done;
+    if (slot->entered) {
+        slot->entered = 0;
+        Effect_SetOrigin(&slot->sprite, -4, -4);
+        SpriteDrawable_SelectTileFrame(&slot->sprite, manager->animationGraphics, 0);
+        Anim_SetSequence(&slot->anim, manager->idleResource, 8, 0, 0);
+        slot->sprite.flags &= ~1;
+        slot->delay = randomDelay();
     }
-    {
-        u32 flags = p->sprite.flags;
-        if (flags & 1) {
-            if (p->timer++ > p->delay) {
-                p->timer = 0;
-                p->delay = randomDelay();
-                Effect_SetOrigin(&p->sprite, -4, -4);
-                SpriteDrawable_SelectTileFrame(&p->sprite, manager->animationGraphics, 0);
-                Anim_SetSequence(&p->anim, manager->idleResource, 8, 0, 0);
-                p->sprite.flags &= ~1;
-            }
-        } else {
-            o = &p->sprite;
-            {
-                struct SpriteEffectTileResource *graphics = manager->animationGraphics;
-                a = &p->anim;
-                entry = a->commands + a->index;
-                {
-                    u32 factor = *entry >> 6;
-                    o->tile = (o->width >> 3) * (o->height >> 3) * factor + graphics->tileBase;
-                }
-            }
-            {
-                union DisplaySequenceControl control;
-                u32 bit, first;
-                control.raw = a->flags;
-                bit = 1;
-                first = (u8)(control.raw & bit);
-                if (first != (((*entry & 0x30) >> 4) & bit))
-                    o->flags |= 4;
-                else
-                    o->flags &= ~4;
-            }
-            {
-                union DisplaySequenceControl control;
-                u32 bit, first;
-                control.raw = a->flags;
-                bit = 2;
-                first = (u8)(control.raw & bit);
-                if (first != (((*entry & 0x30) >> 4) & bit))
-                    o->flags |= 8;
-                else
-                    o->flags &= ~8;
-            }
-            if (++a->elapsed >= a->duration) {
-                a->elapsed = 0;
-                if (a->flags & 4) {
-                    if (a->index == 0) {
-                        if (a->flags & 8) {
-                            a->elapsed = a->duration;
-                        } else {
-                            a->index = a->frameCount - 1;
-                        }
-                        done = 1;
-                    } else {
-                        a->index--;
-                        done = 0;
-                    }
-                } else {
-                    if (++a->index >= a->frameCount) {
-                        if ((u8)(a->flags & 8)) {
-                            a->elapsed = a->duration;
-                            a->index = a->frameCount - 1;
-                            done = 1;
-                        } else {
-                            a->index = 0;
-                            done = 1;
-                        }
-                    } else
-                        done = 0;
-                }
-                entry = a->commands + a->index;
-                a->duration = ((*entry & 15) * a->speed) >> 6;
-            } else
-                done = 0;
-            p->done = done;
-            if (done)
-                p->sprite.flags |= 1;
+    if (slot->sprite.flags & 1) {
+        if (slot->timer++ > slot->delay) {
+            slot->timer = 0;
+            slot->delay = randomDelay();
+            Effect_SetOrigin(&slot->sprite, -4, -4);
+            SpriteDrawable_SelectTileFrame(&slot->sprite, manager->animationGraphics, 0);
+            Anim_SetSequence(&slot->anim, manager->idleResource, 8, 0, 0);
+            slot->sprite.flags &= ~1;
         }
+    } else {
+        done = EffectPart_StepSequence((struct SceneParticleEffect *)&slot->sprite,
+                                       (const u16 *)manager->animationGraphics, &slot->anim);
+        slot->done = done;
+        if (done)
+            slot->sprite.flags |= 1;
     }
 }
 
 void StrikeTrap_UpdateHitDelayAnimation(u32 x, struct CollisionSlot *slot)
 {
-    u16 n;
     if (slot->entered != 0)
         slot->entered = 0;
-    n = slot->timer++;
-    if (n > 0x1e) {
+    if (slot->timer++ > 30) {
         StrikeTrap_SetMode(slot, 2);
     }
 }
 
-void StrikeTrap_UpdateHitAnimation(struct CollisionManager *manager,
-                                            struct CollisionSlot *p)
+void StrikeTrap_UpdateHitAnimation(struct CollisionManager *manager, struct CollisionSlot *slot)
 {
-    struct SpriteDrawable *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u8 done;
+    u32 done;
     struct SceneExtent effect;
-    if (p->entered) {
-        p->entered = 0;
-        p->sprite.flags &= ~1;
-        Effect_SetOrigin(&p->sprite, -8, -8);
-        SpriteDrawable_SelectTileFrame(&p->sprite, manager->graphics, 0);
-        Anim_SetSequence(&p->anim, manager->hitResource, 0, 0, 0);
+    if (slot->entered) {
+        slot->entered = 0;
+        slot->sprite.flags &= ~1;
+        Effect_SetOrigin(&slot->sprite, -8, -8);
+        SpriteDrawable_SelectTileFrame(&slot->sprite, manager->graphics, 0);
+        Anim_SetSequence(&slot->anim, manager->hitResource, 0, 0, 0);
         Sound_PlaySongChecked(290);
     }
-    if (p->anim.index == 1 && p->anim.elapsed == 0)
-        p->sprite.position.y += 16;
-    if (p->anim.index == 2 && p->anim.elapsed == 0)
-        p->sprite.position.y -= 16;
-    if (p->anim.index == 4 && p->anim.elapsed == 0) {
+    if (slot->anim.index == 1 && slot->anim.elapsed == 0)
+        slot->sprite.position.y += 16;
+    if (slot->anim.index == 2 && slot->anim.elapsed == 0)
+        slot->sprite.position.y -= 16;
+    if (slot->anim.index == 4 && slot->anim.elapsed == 0) {
         effect.x = 10;
         effect.y = 10;
         effect.z = 10;
-        EffectManager_SpawnParticles(p->kind, p->type | 16, p->attack, &p->sprite.position, &effect,
-                                     p->range, p->script);
-        if (p->type == 2)
+        EffectManager_SpawnParticles(slot->kind, slot->type | 16, slot->attack,
+                                     &slot->sprite.position, &effect, slot->range, slot->script);
+        if (slot->type == 2)
             Sound_PlaySongChecked(696);
         else
             Sound_PlaySongChecked(285);
     }
-    o = &p->sprite;
-    {
-        struct SpriteEffectTileResource *graphics = manager->graphics;
-        a = &p->anim;
-        entry = a->commands + a->index;
-        {
-            u32 factor = *entry >> 6;
-            o->tile = (o->width >> 3) * (o->height >> 3) * factor + graphics->tileBase;
-        }
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 4;
-        else
-            o->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                    done = 1;
-                } else {
-                    a->index = 0;
-                    done = 1;
-                }
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->duration = ((*entry & 15) * a->speed) >> 6;
-    } else
-        done = 0;
-    p->done = done;
+    done = EffectPart_StepSequence((struct SceneParticleEffect *)&slot->sprite,
+                                   (const u16 *)manager->graphics, &slot->anim);
+    slot->done = done;
     if (done) {
-        p->finished = 1;
-        p->sprite.flags |= 1;
+        slot->finished = 1;
+        slot->sprite.flags |= 1;
     }
 }
 
@@ -331,33 +186,31 @@ s32 StrikeTrap_UpdateAll(struct CollisionManager *manager)
 {
     s32 paused = 0;
     s32 i;
-    struct CollisionSlot *p;
-    u32 mode = gSunClock.phase;
-    if ((u8)(mode - 4) <= 1 || mode == 0 || ActorStatus_EnvironmentPaletteActive(0)) {
+
+    if (gSunClock.phase == 4 || gSunClock.phase == 5 || gSunClock.phase == 0 ||
+        ActorStatus_EnvironmentPaletteActive(0)) {
         paused = 1;
         if (manager->paused == 0)
             for (i = 0; i < 16; i++) {
                 struct CollisionSlot *slot = &manager->slots[i];
-                if (slot->mode == 0) {
+                if (slot->mode == 0)
                     StrikeTrap_SetMode(slot, 0);
-                }
             }
     } else if (manager->paused == 1)
         for (i = 0; i < 16; i++) {
             struct CollisionSlot *slot = &manager->slots[i];
-            if (slot->mode == 0) {
+            if (slot->mode == 0)
                 StrikeTrap_SetMode(slot, 0);
-            }
         }
     manager->paused = paused;
     for (i = 0; i < 16; i++) {
-        p = &manager->slots[i];
-        if (p->active) {
-            if (p->finished)
-                StrikeTrap_RemoveSlot(manager, p);
+        struct CollisionSlot *slot = &manager->slots[i];
+        if (slot->active) {
+            if (slot->finished)
+                StrikeTrap_RemoveSlot(manager, slot);
             else {
-                p->done = 0;
-                sub_08249240(manager, p, gUnk_08604A00[paused][p->mode]);
+                slot->done = 0;
+                sub_08249240(manager, slot, gUnk_08604A00[paused][slot->mode]);
             }
         }
     }
@@ -377,35 +230,26 @@ s32 StrikeTrap_DestroyManager(struct CollisionManager *manager)
     return 0;
 }
 
+// confidence=low: whether the traps stay paused (sun phase, weather and player state).
+static inline bool32 StrikeTrap_ShouldPause(void)
+{
+    if (gSunClock.phase == 4 || gSunClock.phase == 5 || gSunClock.phase == 0)
+        return TRUE;
+    if (gEngineFlags & 2048)
+        return stateMode();
+    if (gWeatherCollisionTimer > 0)
+        return TRUE;
+    if (gPlayers[0] && Player_ReadStatusBits(&gPlayers[0]->actionFlags, 16))
+        return TRUE;
+    return globalMode();
+}
 s32 StrikeTrap_InitManager(struct CollisionManager *manager, void *owner)
 {
-    u32 mode;
-    u8 available;
     StrikeTrap_SetManager(manager);
-    mode = gSunClock.phase;
-    if ((((u8)(mode - 4)) <= 1) || (mode == 0)) {
-        goto pause;
-    }
-    if (gEngineFlags & 2048) {
-        available = stateMode();
-    } else {
-        struct Player *actor;
-        if (gWeatherCollisionTimer > 0) {
-            goto pause;
-        }
-        actor = gPlayers[0];
-        if (actor) {
-            if (Player_ReadStatusBits(&actor->actionFlags, 16)) {
-                goto pause;
-            }
-        }
-        available = globalMode();
-    }
-    if (available) {
-    pause:
-        available = 1;
-    }
-    manager->paused = available;
+    if (StrikeTrap_ShouldPause())
+        manager->paused = 1;
+    else
+        manager->paused = 0;
     manager->graphics = AnimData_FindEntry(0x1c1a);
     manager->animationGraphics = AnimData_FindEntry(0x1c1c);
     manager->hitResource = ScriptProc_Start(0x922e, 0xd1b8);
@@ -430,28 +274,26 @@ s32 StrikeTrap_ScriptCreate(void)
 {
     struct ContactPosition position;
     struct CollisionManager *manager = gCollisionManager;
-    struct CollisionSlot *p;
+    struct CollisionSlot *slot;
     if (!manager) {
         manager = StrikeTrap_CreateManager(0, 0);
         if (!manager)
-            goto fail;
+            return -1;
     }
-    p = StrikeTrap_FindFreeSlot(manager);
-    if (!p) {
-    fail:
+    slot = StrikeTrap_FindFreeSlot(manager);
+    if (!slot)
         return -1;
-    }
-    Memory_Clear(p, sizeof(*p));
-    p->id = Script_GetKeywordValue('n', 0);
-    p->type = Script_GetKeywordValue('t', 0);
-    p->kind = Script_GetKeywordValue('b', 0);
-    p->done = 0;
-    p->mode = 0;
-    p->timer = 0;
-    p->entered = 1;
-    p->delay = 0;
-    p->finished = 0;
-    StrikeTrap_InitSlot(manager, p);
+    Memory_Clear(slot, sizeof(*slot));
+    slot->id = Script_GetKeywordValue('n', 0);
+    slot->type = Script_GetKeywordValue('t', 0);
+    slot->kind = Script_GetKeywordValue('b', 0);
+    slot->done = 0;
+    slot->mode = 0;
+    slot->timer = 0;
+    slot->entered = 1;
+    slot->delay = 0;
+    slot->finished = 0;
+    StrikeTrap_InitSlot(manager, slot);
     if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
@@ -461,23 +303,24 @@ s32 StrikeTrap_ScriptCreate(void)
         position.y = 0;
         position.z = 0;
     }
-    Collider_SetPosition(&p->collider, &position, 0);
-    p->sprite.position = position;
-    p->sprite.position.y += 230;
+    Collider_SetPosition(&slot->collider, &position, 0);
+    slot->sprite.position = position;
+    slot->sprite.position.y += 230;
     if (Script_SeekToKeyword('s')) {
-        p->attack = Script_GetValue();
-        p->range = Script_GetValue();
-        p->script = Script_GetValue();
+        slot->attack = Script_GetValue();
+        slot->range = Script_GetValue();
+        slot->script = Script_GetValue();
     } else {
-        p->attack = 50;
-        p->range = 600;
-        p->script = 100;
+        slot->attack = 50;
+        slot->range = 600;
+        slot->script = 100;
     }
     return 0;
 }
 
 s32 StrikeTrap_ScriptGetActiveCount(void)
 {
+    u8 reference[8];
     s32 count;
     struct CollisionManager *manager;
     s32 i;
@@ -492,11 +335,8 @@ s32 StrikeTrap_ScriptGetActiveCount(void)
             slot++;
         }
     }
-    {
-        u8 temp[8];
-        Script_ReadReference(temp);
-        Script_WriteReferenceValue(temp, 0, count);
-    }
+    Script_ReadReference(reference);
+    Script_WriteReferenceValue(reference, 0, count);
     return count;
 }
 

@@ -36,11 +36,6 @@ extern const struct ContactPosition gUnk_0824F2D4, gUnk_0824F2CC;
 
 extern struct ContactPosition gUnk_0824F2DC;
 
-static inline void StepSequence(struct NidhoggrOwnedEffect *slot)
-{
-    PlayerCue_StepSequence(&slot->sprite, &slot->sequence);
-}
-
 static inline s32 RandomValue(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
@@ -97,7 +92,7 @@ void Nidhoggr_UpdateOwnedSeekingEffect(struct NidhoggrOwnedEffect *owner)
     struct NidhoggrEffectDelta delta;
     s32 dx, dy, dz, angle;
 
-    StepSequence(owner);
+    PlayerCue_StepSequence(&owner->sprite, &owner->sequence);
     switch (owner->state) {
         case 0:
             if ((s16)++owner->motion.x > 8)
@@ -124,9 +119,9 @@ void Nidhoggr_UpdateOwnedSeekingEffect(struct NidhoggrOwnedEffect *owner)
             return;
         }
     }
-    dx = gGameState->positionX - (s16)owner->sprite.position.x;
-    dy = gGameState->positionY - (s16)owner->sprite.position.y;
-    dz = gGameState->positionZ - (s16)owner->sprite.position.z;
+    dx = gGameState->positionX - owner->sprite.position.x;
+    dy = gGameState->positionY - owner->sprite.position.y;
+    dz = gGameState->positionZ - owner->sprite.position.z;
     angle = Math_Atan2(dx, dz);
     if (RandomValue() <= 0xdfff) {
         delta.x = gUnk_086149C4[(angle + 64) & 255] >> 10;
@@ -172,6 +167,8 @@ void Nidhoggr_CreateOwnedSeekingEffect(struct NidhoggrEffect *owner, struct Cont
     struct NidhoggrOwnedEffect *effect;
     struct ContactPosition *position;
     struct ContactCollider *attack, *body;
+    u32 attackFlag;
+    u32 bodyFlags;
 
     if (Engine_PauseBits(0x400))
         return;
@@ -200,23 +197,19 @@ void Nidhoggr_CreateOwnedSeekingEffect(struct NidhoggrEffect *owner, struct Cont
     attack = &effect->attackCollider;
     attack->bounds = gUnk_0824F2D4;
     attack->offset = gUnk_0824F2DC;
-    {
-        u32 attackFlag = 4;
+    attackFlag = 4;
 
-        attack->flags |= attackFlag;
-        Collider_SetAttackProperties(attack, 0, 0, 0, 0, 0);
-        Collider_SetCallback(attack, Nidhoggr_OnEffectCollision, effect);
-        body = &effect->bodyCollider;
-        body->bounds = gUnk_0824F2CC;
-        body->offset = gUnk_0824F2DC;
-        body->flags &= ~attackFlag;
-        {
-            u32 bodyFlags = 0x1008;
+    attack->flags |= 4;
+    Collider_SetAttackProperties(attack, 0, 0, 0, 0, 0);
+    Collider_SetCallback(attack, Nidhoggr_OnEffectCollision, effect);
+    body = &effect->bodyCollider;
+    body->bounds = gUnk_0824F2CC;
+    body->offset = gUnk_0824F2DC;
+    body->flags &= ~attackFlag;
+    bodyFlags = 0x1008;
 
-            body->flags |= bodyFlags;
-        }
-        Collider_SetBodyProperties(body, 1, 0x120, 16);
-    }
+    body->flags |= bodyFlags;
+    Collider_SetBodyProperties(body, 1, 0x120, 16);
     Collider_SetCallback(body, NidhoggrEffect_OnContact, effect);
     Collider_Refresh(body);
     ScaledShadow_InitializeDefaultSmall(effect->shadow, position);

@@ -91,7 +91,6 @@ s32 FallingObject_Create(u16 id, s32 type, u32 flags, u32 parameter, u32 speed, 
     struct FallingObject *p;
     s32 variant;
     struct ContactPosition *ground;
-    void *resource;
     if (!gFallingObjectManager && !FallingObjectManager_Create((void *)0xc0db, 0))
         return -1;
     p = Heap_Alloc(sizeof(*p));
@@ -175,14 +174,13 @@ s32 FallingObject_Create(u16 id, s32 type, u32 flags, u32 parameter, u32 speed, 
         Collider_SetPosition(p->attack, &p->position, 0);
     } else
         p->attack = 0;
-    resource = p->resource;
-    if (!AnimData_Load(resource, gUnk_08604ABC[p->type]))
+    if (!AnimData_Load(p->resource, gUnk_08604ABC[p->type]))
         return -1;
-    Sprite_Init(&p->sprite, resource, 0);
+    Sprite_Init(&p->sprite, p->resource, 0);
     p->sprite.priority = 2;
     p->sprite.position = p->position;
     if (type > 1)
-        AnimData_SelectPaletteBank(resource, 739 + variant);
+        AnimData_SelectPaletteBank(p->resource, 739 + variant);
     if (p->flags & 4) {
         p->sprite.flags |= 2;
         p->sprite.scaleY = 120;
@@ -437,11 +435,7 @@ void FallingObject_UpdateFinish(struct FallingObject *object)
         object->entered = 0;
         Anim_SetSequence(&object->anim, gFallingObjectManager->animation, 4, 0, 0);
         if (object->collider) {
-            u32 flags = ((u16 *)object->collider)[3];
-            u32 result;
-            result = 4;
-            result |= flags;
-            ((u16 *)object->collider)[3] = result;
+            object->collider->flags |= 4;
         }
         FallingObject_ClearEffect(object);
     }

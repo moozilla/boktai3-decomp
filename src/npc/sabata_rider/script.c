@@ -4,7 +4,6 @@ void SabataRider_CreateFromScript(void)
 {
     RegistryActorManager *manager = gActorManager;
     struct RegistryActor *actor;
-    void *animation;
     if (!manager) {
         manager = SabataRider_EnsureManager();
         if (!manager)
@@ -16,9 +15,8 @@ void SabataRider_CreateFromScript(void)
     Memory_Clear(actor->stats.relativeOrigin, 16);
     actor->control.boostEffect = 0xFF;
     ActorScript_ParseParams(actor);
-    animation = &actor->model;
-    ActorSprite_InitPartDrawings(actor, animation, 0x3D99);
-    CharacterPreview_InitializePalette(&actor->stats.pendingDamage, animation,
+    ActorSprite_InitPartDrawings(actor, &actor->model, 0x3D99);
+    CharacterPreview_InitializePalette(&actor->stats.pendingDamage, &actor->model,
                                        actor->stats.state48[3]);
     SceneSlot_RegisterObject(&actor->stats.position);
     ActorCollision_InitBounds(actor);
@@ -33,12 +31,11 @@ void SabataRider_ResetFromScript(void)
 {
     RegistryActorManager *manager = gActorManager;
     struct RegistryActor *actor;
-    if (manager &&
-        (actor = SabataRider_FindEntryByName(manager, Script_GetKeywordValue('n', 0))) != 0) {
+    if (manager && (actor = SabataRider_FindEntryByName(manager, Script_GetKeywordValue('n', 0)))) {
         struct RegistryActor *entry = actor;
         s32 i;
         for (i = 0; i < 5; i++)
-            Anim_Remove((void *)&actor->model.view.parts[i]);
+            Anim_Remove(&actor->model.view.parts[i]);
         SpatialIndex_RemoveEntry(entry->stats.contactHeader);
         if (!RegistryActor_MessagePauseBits(REGISTRY_ACTOR_MESSAGES_PAUSED))
             SceneMessages_UnregisterReceiver(actor->control.messages);

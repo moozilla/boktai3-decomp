@@ -16,20 +16,20 @@ void sub_08233B78(struct SolarBomb *bomb)
     } else {
         s32 n = 32 - bomb->age;
         s32 d = n + 1;
-        const s16 *x = &bomb->source.x, *y = &bomb->source.y, *z = &bomb->source.z;
-        const s16 *sine = gUnk_086149C4;
-        struct SolarBombParticle *particle = bomb->particles;
         for (i = 0; i < 8; i++) {
-            particle->angle = (particle->angle + 4) & 255;
-            particle->radius = Div(particle->radius * n, d);
-            particle->position.x = *x + SceneVec_TruncateComponent(
-                                            particle->radius * sine[(particle->angle + 64) & 255]);
-            particle->position.y = (30 - bomb->age) * 10 + *y;
-            particle->position.z =
-                *z + SceneVec_TruncateComponent(particle->radius * sine[particle->angle & 255]);
+            bomb->particles[i].angle = (bomb->particles[i].angle + 4) & 255;
+            bomb->particles[i].radius = Div(bomb->particles[i].radius * n, d);
+            bomb->particles[i].position.x =
+                bomb->source.x +
+                SceneVec_TruncateComponent(bomb->particles[i].radius *
+                                           gUnk_086149C4[(bomb->particles[i].angle + 64) & 255]);
+            bomb->particles[i].position.y = (30 - bomb->age) * 10 + bomb->source.y;
+            bomb->particles[i].position.z =
+                bomb->source.z +
+                SceneVec_TruncateComponent(bomb->particles[i].radius *
+                                           gUnk_086149C4[bomb->particles[i].angle & 255]);
             if (bomb->age == 8)
-                SpriteDrawable_SelectTileFrame(particle, bomb->particleResource, 6);
-            particle++;
+                SpriteDrawable_SelectTileFrame(&bomb->particles[i], bomb->particleResource, 6);
         }
     }
 }

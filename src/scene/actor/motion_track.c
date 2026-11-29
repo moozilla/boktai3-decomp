@@ -72,19 +72,18 @@ void OrbitMotion_BeginArc(struct OrbitMotion *motion, struct OrbitVector *positi
                           struct OrbitVector *end, s32 sweep, s32 duration)
 {
     if (motion && position && end) {
-        struct OrbitVector *target;
         s32 angle;
+        s32 centerX, centerZ, x, z;
+        struct OrbitVector *target;
         motion->position = position;
         target = &motion->base;
         *target = *end;
         motion->radius = SceneryMotion_CalculateArcCenter(&motion->center, position, target, sweep);
-        {
-            s32 cx = motion->center.x;
-            s32 cz = motion->center.z;
-            s32 x = motion->position->x;
-            s32 z = motion->position->z;
-            angle = Math_Atan2(x - cx, z - cz);
-        }
+        centerX = motion->center.x;
+        centerZ = motion->center.z;
+        x = motion->position->x;
+        z = motion->position->z;
+        angle = Math_Atan2(x - centerX, z - centerZ);
         motion->startAngle = angle;
         motion->endAngle = angle + sweep;
         motion->duration = duration;

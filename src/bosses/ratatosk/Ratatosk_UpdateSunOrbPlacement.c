@@ -21,6 +21,7 @@ void SunOrb_SetMotionParams(void *, s32, s32, s32, s32);
 // confidence=low: raises a sun orb at a player-near point; precise attack name tentative.
 void Ratatosk_UpdateSunOrbPlacement(struct Ratatosk *p)
 {
+    s32 slot;
     struct OrbitEffectParams config;
     struct Ratatosk *q = p;
     if (Ratatosk_ConsumeActionEntry(p) == 1) {
@@ -35,10 +36,7 @@ void Ratatosk_UpdateSunOrbPlacement(struct Ratatosk *p)
             p->hasOrb = 0;
             p->orbReady = 0;
             gRandomIndex = (gRandomIndex + 1) & 1023;
-            {
-                s32 sample = (u8)((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-                p->orbParameter = sample;
-            }
+            p->orbParameter = (u8)((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
             if (p->orbParameter > 128)
                 p->orbParameter = 1;
             else
@@ -49,66 +47,61 @@ void Ratatosk_UpdateSunOrbPlacement(struct Ratatosk *p)
             p->orbReady = 1;
         }
     }
-    {
-        switch (p->sequence) {
-            case 0:
-                if (q->actionFinished) {
-                    if (Ratatosk_IsPositionOutsideArena(&q->body.position)) {
-                        Ratatosk_EnterPhase(q, 11);
-                    } else {
-                        Ratatosk_SetAnimation(q, 11);
-                        p->sequence = 1;
+    switch (p->sequence) {
+        case 0:
+            if (q->actionFinished) {
+                if (Ratatosk_IsPositionOutsideArena(&q->body.position)) {
+                    Ratatosk_EnterPhase(q, 11);
+                } else {
+                    Ratatosk_SetAnimation(q, 11);
+                    p->sequence = 1;
+                }
+            }
+            break;
+        case 1:
+            if (q->actionFinished) {
+                Ratatosk_SetAnimation(q, 12);
+                p->sequence = 2;
+            }
+            break;
+        case 2:
+            if (p->orbTimer > 5 && p->hasOrb == 0 && p->orbReady == 1)
+                q->actionFinished = 1;
+            if (p->hasOrb == 1 && p->orbReady == 1) {
+                SunOrb_FadeOutAll(p->sunOrbs);
+                p->sequenceDone = 1;
+            }
+            if (q->actionFinished) {
+                if (p->hasOrb == 0) {
+                    s32 point = Ratatosk_FindPointNearestPlayer(p, 0);
+                    if (point < 0) {
+                        p->sequenceDone = 1;
+                        break;
                     }
-                }
-                break;
-            case 1:
-                if (q->actionFinished) {
-                    Ratatosk_SetAnimation(q, 12);
-                    p->sequence = 2;
-                }
-                break;
-            case 2:
-                if (p->orbTimer > 5 && p->hasOrb == 0 && p->orbReady == 1)
-                    q->actionFinished = 1;
-                if (p->hasOrb == 1 && p->orbReady == 1) {
-                    SunOrb_FadeOutAll(p->sunOrbs);
-                    p->sequenceDone = 1;
-                }
-                if (q->actionFinished) {
-                    if (p->hasOrb == 0) {
-                        s32 point = Ratatosk_FindPointNearestPlayer(p, 0);
-                        if (point < 0) {
-                            p->sequenceDone = 1;
-                            break;
-                        }
-                        RisingActorConfig_Initialize(&config);
-                        config.unk_07 = point;
-                        SunOrb_SetTargetSource(&config, 2);
-                        SunOrb_SetMotionParams(&config, 360, 4, 0, 2);
-                        config.unk_16 = p->orbParameter;
-                        {
-                            s32 slot = SunOrb_CreateAtPosition(
-                                &config,
-                                (struct OrbitEffectPosition *)&p->orbPoints[point].position);
-                            if (slot >= 0) {
-                                p->orbPoints[point].active = 1;
-                                p->targets[slot].active = 1;
-                                RisingActorManager_BeginRaise(slot);
-                                p->selectedTarget = slot;
-                            }
-                        }
-                        p->hasOrb = 1;
+                    RisingActorConfig_Initialize(&config);
+                    config.unk_07 = point;
+                    SunOrb_SetTargetSource(&config, 2);
+                    SunOrb_SetMotionParams(&config, 360, 4, 0, 2);
+                    config.unk_16 = p->orbParameter;
+                    slot = SunOrb_CreateAtPosition(
+                        &config, (struct OrbitEffectPosition *)&p->orbPoints[point].position);
+                    if (slot >= 0) {
+                        p->orbPoints[point].active = 1;
+                        p->targets[slot].active = 1;
+                        RisingActorManager_BeginRaise(slot);
+                        p->selectedTarget = slot;
                     }
-                    p->sequence = 4;
-                } else
-                    p->timer++;
-                break;
-            case 4:
-                if ((s16)++p->timer > 600) {
-                    SunOrb_FadeOutAll(p->sunOrbs);
-                    p->sequenceDone = 1;
+                    p->hasOrb = 1;
                 }
-                break;
-        }
+                p->sequence = 4;
+            } else
+                p->timer++;
+            break;
+        case 4:
+            if ((s16)++p->timer > 600) {
+                SunOrb_FadeOutAll(p->sunOrbs);
+                p->sequenceDone = 1;
+            }
+            break;
     }
 }

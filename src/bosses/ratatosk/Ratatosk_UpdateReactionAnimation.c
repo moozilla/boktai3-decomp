@@ -21,20 +21,16 @@ void Ratatosk_UpdateReactionAnimation(struct Ratatosk *p, s32 frame)
             p->actionFinished = 1;
         else if (q->stateParameter == 0)
             SceneActors_StartAnimation(p, q->animationData, q->animation, 0x22, 1, 4);
-        else
-            goto other;
     }
     if (q->stateParameter == 0) {
         if (frame == 51)
             SceneActors_StartAnimation(p, q->animationData, q->animation, 0x23, 1, 4);
         if (frame > 56)
             p->actionFinished = 1;
-    } else {
-    other:
-        if (q->stateParameter == 1) {
-            if (frame == 49)
-                p->actionFinished = 1;
-        } else if (frame == 34)
+    } else if (q->stateParameter == 1) {
+        if (frame == 49)
             p->actionFinished = 1;
+    } else if (frame == 34) {
+        p->actionFinished = 1;
     }
 }

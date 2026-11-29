@@ -887,9 +887,8 @@ void TetherActor_AdjustSlopeMovement(struct TetherActor *actor)
     if (actor->kind != 9 || actor->state == 11 || gPlayerBackgroundState < gPlayerDirectionLatch)
         return;
     if (!actor->movementProbe) {
-        void *probe = &actor->movementProbeStorage;
-        CellObject_Init(probe, &actor->position);
-        actor->movementProbe = probe;
+        CellObject_Init(&actor->movementProbeStorage, &actor->position);
+        actor->movementProbe = &actor->movementProbeStorage;
     }
     octant = ((gPlayerBackgroundMode + 112) & 255) >> 5;
     neighbor = 0;
@@ -970,23 +969,16 @@ void TetherActor_ClearExternalStatus(void)
 
 s32 TetherActor_TestMatchingStatus(u32 a, u32 b, u32 c, u32 d)
 {
-    s32 r;
     if (b & 4) {
-        if (d & 4) {
-            if (a == c)
-                goto yes;
-        }
-    no:
-        r = 0;
-        goto done;
+        if (!(d & 4))
+            return FALSE;
+        if (a != c)
+            return FALSE;
     } else {
         if (d & 4)
-            goto no;
+            return FALSE;
     }
-yes:
-    r = 1;
-done:
-    return r;
+    return TRUE;
 }
 
 u32 TetherActor_TestNearbyInteraction(struct ContactPosition *position, u32 tag, u32 flags)
@@ -1260,18 +1252,16 @@ u16 TetherActor_GetStatusTag(void)
 
 void TetherActor_AddStatusFlags(u32 a, u32 b)
 {
-    struct TetherActor *p = gTetherActor;
-    if (p) {
-        p->statusFlags |= a;
+    if (gTetherActor) {
+        gTetherActor->statusFlags |= a;
         gTetherActor->statusTag = b;
     }
 }
 
 void TetherActor_RemoveStatusFlags(u32 m)
 {
-    struct TetherActor *p = gTetherActor;
-    if (p) {
-        p->statusFlags &= ~m;
+    if (gTetherActor) {
+        gTetherActor->statusFlags &= ~m;
         gTetherActor->statusTag = 0;
     }
 }
@@ -1494,21 +1484,21 @@ extern const u8 gUnk_08605A04[];
 
 void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
 {
-    s32 value = Script_SeekToKeyword('r');
-    if (value) {
+    s32 value;
+    if (Script_SeekToKeyword('r')) {
         actor->interactionTarget.x = Script_GetValue();
         actor->interactionTarget.y = Script_GetValue();
         actor->interactionTarget.z = Script_GetValue();
     } else {
-        actor->interactionTarget.x = value;
-        actor->interactionTarget.y = value;
-        actor->interactionTarget.z = value;
+        actor->interactionTarget.x = 0;
+        actor->interactionTarget.y = 0;
+        actor->interactionTarget.z = 0;
     }
     value = Script_SeekToKeyword('O');
     if (value)
         actor->interactionScriptId = Script_GetValue();
     else
-        actor->interactionScriptId = value;
+        actor->interactionScriptId = 0;
     actor->currentValue = actor->maximumValue = gUnk_08605A04[actor->kind] * 120;
     if (actor->kind == 2 || actor->kind == 9) {
         actor->interactionEnabled = 0;
@@ -1538,7 +1528,6 @@ void TetherActor_InitDisplayFromScript(struct TetherActor *actor)
         value = Script_SeekToKeyword('d');
     } else {
         const u16 *palette;
-        u16 *buffer;
         s32 i;
         display = &actor->display.animation;
         DisplayAnimation_InitializeSequence(display, 0x2499, 0x3D95, 0, &position);
@@ -1549,10 +1538,9 @@ void TetherActor_InitDisplayFromScript(struct TetherActor *actor)
             palette = actor->display.colors.keyframePalette;
         else
             palette = actor->display.colors.palette;
-        buffer = actor->palette;
         for (i = 0; i < 16; i++)
-            buffer[i] = palette[i];
-        DisplayAnimation_SetTileSource(display, (u32)buffer);
+            actor->palette[i] = palette[i];
+        DisplayAnimation_SetTileSource(display, (u32)actor->palette);
         DisplayAnimation_SetPriority(display, 2);
         value = Script_SeekToKeyword('d');
     }
@@ -1569,7 +1557,6 @@ void TetherActor_InitBodyFromScript(struct TetherActor *actor)
 {
     s32 found = Script_SeekToKeyword('p');
     struct ContactPosition *position;
-    struct TetherBodyConfig *initialConfig;
     struct TetherBodyConfig *config;
     u32 displayKind;
     if (found) {
@@ -1588,15 +1575,15 @@ void TetherActor_InitBodyFromScript(struct TetherActor *actor)
     *(struct ContactPosition *)actor->display.animation.position = actor->savedPosition;
     actor->origin = actor->savedPosition;
     actor->targetPosition = actor->savedPosition;
-    initialConfig = &actor->bodyConfig;
-    SceneBody_Init(initialConfig, actor->entry, &actor->savedPosition, 0, 6, actor);
+    SceneBody_Init(&actor->bodyConfig, actor->entry, &actor->savedPosition, 0, 6, actor);
     displayKind = actor->display.animation.kind;
-    config = initialConfig;
+    config = &actor->bodyConfig;
     if (displayKind != 0) {
         if (displayKind == 1)
-            SceneBody_SetSprite(config, (u8 *)&actor->display.animation.resource + 0x1C);
+            SceneBody_SetSprite(config, &actor->display.animation.resource.sequence.sprite);
         else if (displayKind == 2)
-            SceneBody_SetKeyframeDisplay(config, (u8 *)&actor->display.animation.resource + 0x20);
+            SceneBody_SetKeyframeDisplay(config,
+                                         &actor->display.animation.resource.keyframes.sprite);
     }
     actor->bodyConfig.angle = ((actor->heading + 5) & 7) << 5;
     actor->interactionProbe.bodyId = actor->bodyConfig.id;
@@ -1907,7 +1894,6 @@ void TetherActor_UpdateWorldPosition(struct TetherActor *actor)
 
 u32 TetherActor_TestTerrainTransition(struct TetherActor *actor)
 {
-    struct ContactPosition *position;
     s32 difference;
     u32 attributes;
     if (!actor->terrainCheckReady) {
@@ -1920,12 +1906,12 @@ u32 TetherActor_TestTerrainTransition(struct TetherActor *actor)
         return 0;
     attributes =
         ((u16 *)SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(&actor->position)))[1];
-    position = &actor->position;
     if (attributes & 64)
         return 1;
     if (actor->state == 1)
         return 0;
-    difference = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position) -
+    difference = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(&actor->position),
+                                             &actor->position) -
                  actor->position.y;
     if (difference < 0)
         difference = -difference;
@@ -1947,23 +1933,19 @@ u32 TetherActor_SelectNextState(struct TetherActor *p)
         case 3:
         case 4:
             if (gPlayers[0]->tetherMode == 6)
-                goto r1;
-            break;
-        case 1:
-            if (gPlayers[0]->tetherMode == 6) {
-            r1:
                 return 1;
-            }
+            return p->state;
+        case 1:
+            if (gPlayers[0]->tetherMode == 6)
+                return 1;
             return 0;
         case 0x10:
             if (gPlayers[0]->tetherMode == 6)
-                goto r11;
-            break;
-        case 0x11:
-            if (gPlayers[0]->tetherMode == 6) {
-            r11:
                 return 0x11;
-            }
+            return p->state;
+        case 0x11:
+            if (gPlayers[0]->tetherMode == 6)
+                return 0x11;
             return 0x10;
     }
     return p->state;
@@ -2114,10 +2096,9 @@ void TetherActor_UpdateFollowingState(struct TetherActor *actor)
     if (actor->state != 1)
         TetherActor_SetState(actor, 1);
     if (actor->interactionReset && actor->interactionEnabled) {
-        s32 x = actor->position.x;
-        s32 differenceX = absolute_0804BB30(x - actor->interactionTarget.x);
+        s32 differenceX = absolute_0804BB30(actor->position.x - actor->interactionTarget.x);
         /* The second comparison also uses X in the original. */
-        s32 differenceZ = absolute_0804BB30(x - actor->interactionTarget.z);
+        s32 differenceZ = absolute_0804BB30(actor->position.x - actor->interactionTarget.z);
         if (differenceX > 256 || differenceZ > 256)
             actor->interactionReset = 0;
     }
@@ -2404,16 +2385,15 @@ void TetherActor_UpdateDisplayDeparture(struct TetherActor *actor)
     if (actor->stateFrame <= 43) {
         u32 frame = actor->stateFrame;
         s32 phase = frame - 28;
-        struct DisplayAnimation *display = &actor->display.animation;
         s32 first, second;
-        DisplayAnimation_SetFlags(display, 2);
+        DisplayAnimation_SetFlags(&actor->display.animation, 2);
         first = 64 - phase * 4;
         second = 64;
         if (phase > 8) {
             second = phase * 8;
             actor->displayOffsetY = (frame - 36) * 30;
         }
-        DisplayAnimation_SetPalette(display, first, second, 0);
+        DisplayAnimation_SetPalette(&actor->display.animation, first, second, 0);
     } else if (actor->stateFrame <= 51)
         actor->displayOffsetY = (actor->stateFrame - 44) * 200 + 240;
     else
@@ -2474,9 +2454,8 @@ void TetherActor_UpdateAuxiliaryTransition(struct TetherActor *actor)
     frame = frameBits;
     if (frame <= 63) {
         actor->position.y = (actor->position.y * 7 + actor->auxiliaryOrigin.y) >> 3;
-        goto show;
-    }
-    if (frame <= 127) {
+        visible = TRUE;
+    } else if (frame <= 127) {
         s32 shake = (ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 1) * 17 - 8;
         actor->shakeX = shake;
         actor->shakeZ = -shake;
@@ -2499,7 +2478,6 @@ void TetherActor_UpdateAuxiliaryTransition(struct TetherActor *actor)
             emit = TRUE;
     }
     if (visible) {
-    show:
         DisplayAnimation_ClearFlags(&actor->display.animation, 1);
         actor->auxiliarySprite.flags &= ~1;
         position = &actor->auxiliarySprite.position;
@@ -2752,7 +2730,7 @@ void TetherActor_UpdateReverseDirectedMovement(struct TetherActor *actor)
         angle = ((actor->directedHeading + 5) & 7) << 5;
         actor->position.x += scale(gUnk_086149C4[(angle + 64) & 255] * 6);
         actor->position.z += scale(gUnk_086149C4[angle] * 6);
-        actor->heading = ((u8)actor->directedHeading + 4) & 7;
+        actor->heading = (actor->directedHeading + 4) & 7;
         TetherActor_LimitPlayerDistance(actor);
         actor->moving = 1;
     }

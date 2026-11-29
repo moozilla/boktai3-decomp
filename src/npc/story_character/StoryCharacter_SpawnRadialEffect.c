@@ -15,11 +15,9 @@ void StoryCharacter_SpawnRadialEffect(struct StateActor *actor)
     struct StateActorTag *tag = &actor->tag;
     u32 randomOrigin, sampleOrigin;
     s32 heading, bits, speed, frames;
-    const u16 *table;
     randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
-    table = gRandomTable;
-    heading = (u8)ParticleRandom_ReadDirectSample(table);
-    bits = (s32)ParticleRandom_ReadDirectSample(table);
+    heading = (u8)ParticleRandom_ReadDirectSample(gRandomTable);
+    bits = ParticleRandom_ReadDirectSample(gRandomTable);
     bits = (bits >> 4) & 63;
     v = &velocity;
     speed = bits + 32;

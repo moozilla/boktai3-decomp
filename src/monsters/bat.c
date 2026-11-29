@@ -203,6 +203,8 @@ s32 Bat_Init(void *object)
     struct ChaseActor *actor = object;
     struct ContactPosition tmp;
     u32 flag;
+    s32 groundHeight;
+    s32 offset;
     bat->flags3D4 = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_BAT);
@@ -253,18 +255,14 @@ s32 Bat_Init(void *object)
             position.z += 0x80;
         bat->initialPosition = position;
         actor->base.terrainCell = MonsterInit_CellId(&bat->initialPosition);
-        {
-            s32 groundHeight =
-                MonsterInit_TerrainHeight(actor->base.terrainCell, &bat->initialPosition);
-            s32 offset;
-            actor->base.groundHeight = groundHeight;
-            offset = (u16)actor->base.body.position.y - groundHeight;
-            actor->base.heightOffset = offset;
-            bat->height = offset;
-            actor->base.body.position.y = actor->base.groundHeight;
-            bat->field3DE = actor->base.groundHeight;
-            bat->field3EA = actor->base.groundHeight;
-        }
+        groundHeight = MonsterInit_TerrainHeight(actor->base.terrainCell, &bat->initialPosition);
+        actor->base.groundHeight = groundHeight;
+        offset = (u16)actor->base.body.position.y - groundHeight;
+        actor->base.heightOffset = offset;
+        bat->height = offset;
+        actor->base.body.position.y = actor->base.groundHeight;
+        bat->field3DE = actor->base.groundHeight;
+        bat->field3EA = actor->base.groundHeight;
     }
     MonsterInit_ReadBatPalette(actor, 0x2D2, 0x192);
 
@@ -292,7 +290,7 @@ s32 Bat_Init(void *object)
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
-    if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
+    if (Script_GetKeywordValue(0x53, 0) || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     if (actor->base.drawableKind == 0)

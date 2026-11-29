@@ -1,44 +1,23 @@
 #include "global.h"
+#include "objects/wooden_crate/wooden_crate.h"
+
 extern void *gUnk_0860649C[];
-struct PoolSlot {
-    u8 unknown0[0xC4];
-    u16 state;
-    u8 unknownC6[0xD8 - 0xC6];
-};
-struct SlotPool {
-    u8 unknown0[0x1C];
-    struct PoolSlot slots[12];
-    u32 used;
-};
-static inline u8 Occupied(u32 *mask, u32 bit)
-{
-    if (*mask & bit)
-        return TRUE;
-    return FALSE;
-}
 
-static inline void SlotPool_DispatchOccupied(struct SlotPool *pool, struct PoolSlot *slots)
+static inline void WoodenCrate_Dispatch(struct WoodenCrateManager *manager,
+                                        struct WoodenCrate *slot)
 {
+    sub_08249240(manager, slot, gUnk_0860649C[slot->state]);
+}
+s32 SlotPool_UpdateActiveSlots(struct WoodenCrateManager *manager)
+{
+    struct WoodenCrate *slots = manager->slots;
     s32 i;
-    u32 *used;
-    void **table;
-    i = 0;
-    used = &pool->used;
-    table = gUnk_0860649C;
-    do {
-        if (Occupied(used, 1 << i)) {
-            struct PoolSlot *slot = (void *)((u32)i * sizeof(*slots) + (u32)slots);
-            sub_08249240(pool, slot, table[slot->state]);
-        }
-        i++;
-    } while (i < 12);
-}
 
-s32 SlotPool_UpdateActiveSlots(struct SlotPool *pool)
-{
-    struct PoolSlot *slots = pool->slots;
-    if (!pool->used)
+    if (!manager->used)
         return 0;
-    SlotPool_DispatchOccupied(pool, slots);
+    for (i = 0; i < 12; i++) {
+        if (WoodenCrateManager_IsSlotUsed(manager, i))
+            WoodenCrate_Dispatch(manager, &slots[i]);
+    }
     return 0;
 }

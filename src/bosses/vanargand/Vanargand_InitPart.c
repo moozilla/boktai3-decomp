@@ -22,14 +22,14 @@ void Vanargand_InitPart(u8 *s, u8 *t)
     width = 0x33B;
     height = 0x100;
     zero = 0;
-    *(u16 *)(t + 0x1C) = width;
-    *(u16 *)(coords + 2) = height;
+    *(u16 *)(t + 0x1C) = 0x33B;
+    *(u16 *)(coords + 2) = 0x100;
     *(u16 *)(coords + 4) = width;
     VanargandPair_InitAuxiliarySprite(s, coords + 0x44);
     Vanargand_InitPartCollider(t);
     TargetRegistry_RegisterSceneActor(t + 0x110, t + 0xA8, Vanargand_OnPartTrigger);
-    *(u16 *)(t + 0x120) = zero;
-    *(u32 *)(t + height) = zero;
+    *(u16 *)(t + 0x120) = 0;
+    *(u32 *)(t + height) = 0;
     *(u16 *)(t + 0x106) = zero;
     *(u8 **)(t + 0x130) = s + 0x598;
     *(u8 **)(t + 0x134) = (s += 0xF34);

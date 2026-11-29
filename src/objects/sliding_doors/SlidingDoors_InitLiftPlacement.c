@@ -9,9 +9,7 @@ void SlidingDoors_InitLiftPlacement(struct SceneObjPool *mgr, struct SceneObjSlo
 {
     s32 cell = cellIndexAt(&obj->pos.position);
     struct DisplaySequenceSprite *sprite;
-    s32 d;
-    d = obj->dir;
-    switch (d) {
+    switch (obj->dir) {
         case 0:
             obj->cellA = cell - 1;
             obj->cellB = cell;
@@ -75,16 +73,15 @@ void SlidingDoors_InitLiftPlacement(struct SceneObjPool *mgr, struct SceneObjSlo
     }
     obj->cellHeight = *SceneActorTerrain_GetCell(obj->cellA) & 15;
     TerrainModifiers_RegisterCell(obj->terrain, obj->cellA, 0, obj->cellHeight, 0xff, 0);
-    obj->pose = *(u8 *)&obj->loweredPose;
-    obj->poseFrame = 0;
+    SceneObjSlot_ResetPose(obj, obj->loweredPose);
     sprite = &obj->sprite;
     Sprite_Init(sprite, &mgr->animationData[1][obj->animationIndex], 0);
-    obj->sprite.position = obj->r0.signedPosition;
+    sprite->position = obj->r0.signedPosition;
     if (!(obj->dir & 1)) {
-        obj->sprite.position.z += 0x80;
+        sprite->position.z += 0x80;
     } else {
-        obj->sprite.position.x += 0x80;
-        obj->sprite.flags |= 4;
+        sprite->position.x += 0x80;
+        sprite->flags |= 4;
     }
     obj->q0.signedPosition = sprite->position;
     if (obj->variant == 0)
@@ -97,8 +94,7 @@ void SlidingDoors_InitLiftPlacement(struct SceneObjPool *mgr, struct SceneObjSlo
         obj->timer = 0;
         obj->variant = 1;
         obj->callback = SlidingDoors_UpdateLowered;
-        obj->pose = *(u8 *)&obj->loweredPose;
-        obj->poseFrame = 0;
+        SceneObjSlot_ResetPose(obj, obj->loweredPose);
         obj->terrain->cell.flags &= ~2;
         obj->terrain->cell.flags |= 3;
         obj->terrain->flags &= ~1;
@@ -110,8 +106,7 @@ void SlidingDoors_InitLiftPlacement(struct SceneObjPool *mgr, struct SceneObjSlo
         obj->timer = 0;
         obj->variant = 0;
         obj->callback = SlidingDoors_UpdateRaised;
-        obj->pose = 0;
-        obj->poseFrame = 0;
+        SceneObjSlot_ResetPose(obj, 0);
         obj->terrain->cell.flags &= ~3;
         obj->terrain->cell.flags |= 2;
         obj->terrain->flags |= 1;

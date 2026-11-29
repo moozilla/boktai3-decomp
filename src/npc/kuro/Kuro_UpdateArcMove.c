@@ -15,6 +15,7 @@ void Kuro_UpdateArcMove(void *ctx, struct SceneActor *actor)
 {
     struct KuroArcTag *tag = (struct KuroArcTag *)actor->unknown20;
     struct ContactPosition *position = &actor->body.position;
+    u32 next;
     if (actor->animationEntered) {
         actor->animationEntered = 0;
         actor->finished = 0;
@@ -43,12 +44,10 @@ void Kuro_UpdateArcMove(void *ctx, struct SceneActor *actor)
             position->y = tag->startY + Math_ShiftTowardZero(height, 12);
             if (tag->elapsed >= tag->duration) {
                 position->y = actor->target.y;
-                {
-                    u32 next = 1;
-                    landing->phase = next;
-                    landing->entered = next;
-                    landing->elapsed = 0;
-                }
+                next = 1;
+                landing->phase = 1;
+                landing->entered = next;
+                landing->elapsed = 0;
                 actor->finished = 1;
             }
             break;

@@ -1,9 +1,6 @@
 #include "global.h"
 #include "engine/engine.h"
-struct WoodenCrate {
-    u8 pad0[0xA4];
-    u16 timer;
-};
+#include "objects/wooden_crate/wooden_crate.h"
 struct WoodenCrate *WoodenCrate_FindByName(s32 name);
 u8 WoodenCrate_HasFlags(struct WoodenCrate *, s32 flag);
 void WoodenCrate_BeginToggleAnimation(struct WoodenCrate *);
@@ -11,7 +8,7 @@ void WoodenCrate_SetFlags(struct WoodenCrate *, s32);
 static inline void trigger(struct WoodenCrate *crate, s32 flag)
 {
     if (!WoodenCrate_HasFlags(crate, flag)) {
-        crate->timer = 24;
+        crate->collider.responseValue = 24;
         WoodenCrate_BeginToggleAnimation(crate);
         WoodenCrate_SetFlags(crate, 0x10);
     }

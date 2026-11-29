@@ -31,6 +31,8 @@ void EnemyAttackParticle_Emit(void *, void *);
 s32 PoisonHand_Update(struct PoisonHand *hand)
 {
     u16 amount;
+    s32 frame;
+    u8 direction;
     /* The random bank and the final age update share one pointer. */
     void *dataOwner;
     if (Engine_PauseBits(0x400) || Flags_MaskedWord(4, &gPlayerSlotStatus[0]))
@@ -67,26 +69,23 @@ s32 PoisonHand_Update(struct PoisonHand *hand)
             for (i = 0; i < 8; i++) {
                 dataOwner = gUnk_0203B000;
                 randomTable = (const u16 *)dataOwner + 512;
-                {
-                    s32 frame = Mod(ParticleRandom_ReadSample(randomTable), 2) + 0x1d;
-                    u8 direction;
-                    EnemyAttackParticle_InitParameters(&parameters);
-                    direction = ParticleRandom_ReadSample(randomTable);
-                    EnemyAttackParticle_SetGraphicsParameters(&parameters, 0x7e7c, frame, 0x1c5);
-                    EnemyAttackParticle_SetMotionParameters(
-                        &parameters, 0, 60, direction, ParticleRandom_ReadSample(randomTable) & 15);
-                    EnemyAttackParticle_SetVerticalMotion(&parameters, 0x2000, 0x18000);
-                    EnemyAttackParticle_EnableShadow(&parameters);
-                    if (i & 1)
-                        EnemyAttackParticle_AddFlags(&parameters, 0x200);
-                    else
-                        EnemyAttackParticle_AddFlags(&parameters, 0x400);
-                    if (ParticleRandom_ReadBankSample((const u16 *)dataOwner) & 1)
-                        EnemyAttackParticle_AddFlags(&parameters, 4);
-                    if (ParticleRandom_ReadBankSample((const u16 *)dataOwner) & 1)
-                        EnemyAttackParticle_AddFlags(&parameters, 8);
-                    EnemyAttackParticle_Emit(&parameters, &hand->sprite.position);
-                }
+                frame = Mod(ParticleRandom_ReadSample(randomTable), 2) + 0x1d;
+                EnemyAttackParticle_InitParameters(&parameters);
+                direction = ParticleRandom_ReadSample(randomTable);
+                EnemyAttackParticle_SetGraphicsParameters(&parameters, 0x7e7c, frame, 0x1c5);
+                EnemyAttackParticle_SetMotionParameters(
+                    &parameters, 0, 60, direction, ParticleRandom_ReadSample(randomTable) & 15);
+                EnemyAttackParticle_SetVerticalMotion(&parameters, 0x2000, 0x18000);
+                EnemyAttackParticle_EnableShadow(&parameters);
+                if (i & 1)
+                    EnemyAttackParticle_AddFlags(&parameters, 0x200);
+                else
+                    EnemyAttackParticle_AddFlags(&parameters, 0x400);
+                if (ParticleRandom_ReadBankSample(dataOwner) & 1)
+                    EnemyAttackParticle_AddFlags(&parameters, 4);
+                if (ParticleRandom_ReadBankSample(dataOwner) & 1)
+                    EnemyAttackParticle_AddFlags(&parameters, 8);
+                EnemyAttackParticle_Emit(&parameters, &hand->sprite.position);
             }
             Anim_RestartSequence(&hand->sequence, hand->animationResource, 0x19, 0, 0);
             AnimData_SelectPaletteBank(&hand->graphics, 0x1c5);

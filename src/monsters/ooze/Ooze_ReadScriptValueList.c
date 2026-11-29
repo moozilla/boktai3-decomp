@@ -8,11 +8,11 @@ void Ooze_ReadScriptValueList(struct Ooze *ooze)
 
     Script_SetPc(ooze->delayScript);
     i = 0;
-    if (Script_GetPc() != 0) {
+    if (Script_GetPc()) {
         ooze->delayCount = Script_GetValue();
         if (ooze->delayCount > 8)
             ooze->delayCount = 8;
-        if (ooze->delayCount != 0) {
+        if (ooze->delayCount) {
             for (; i < ooze->delayCount; i++)
                 ooze->delays[i] = Script_GetValue();
         }

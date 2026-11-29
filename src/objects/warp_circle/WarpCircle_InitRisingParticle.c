@@ -5,13 +5,12 @@ static inline u16 StackedParticle_GetRaisedHeight(const struct WarpCircleParticl
     return 768 + (u16)particle->position.y;
 }
 void WarpCircle_InitRisingParticle(struct WarpCircleParticle *particle,
-                                     struct WarpCirclePosition *position)
+                                   struct WarpCirclePosition *position)
 {
     particle->position = *position;
     {
         const u16 *random = gRandomTable;
-        u32 *rng = &gRandomIndex;
-        u32 index = *rng + 1;
+        u32 index = gRandomIndex + 1;
         u32 mask31;
         u32 sample;
         u32 coordinate;
@@ -41,10 +40,7 @@ void WarpCircle_InitRisingParticle(struct WarpCircleParticle *particle,
         particle->velocityX = 0;
         index += 1;
         index &= 1023;
-        {
-            u32 *store = rng;
-            *store = index;
-        }
+        gRandomIndex = index;
         {
             u32 sample = random[index];
             particle->velocityY = -((sample & mask31) + 32);

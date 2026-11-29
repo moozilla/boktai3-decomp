@@ -15,6 +15,7 @@ void Count_UpdateSwayReaction(struct StateActor *base, int time)
     s16 *maximum;
     u16 old;
     s32 current;
+    u8 variant;
 
     if (base->actionChanged) {
         int sequence;
@@ -57,9 +58,9 @@ void Count_UpdateSwayReaction(struct StateActor *base, int time)
         u32 zero;
         u8 *state = &base->actionState;
         zero = 0;
-        *state = one;
+        *state = 1;
         base->actionCallback = (void (*)(void *, int))callback;
-        base->callbackFrame = zero;
+        base->callbackFrame = 0;
         base->actionChanged = one;
         SceneActorState_EnterReactionPhase(base, 0);
         if (actor->specialReaction) {
@@ -67,15 +68,13 @@ void Count_UpdateSwayReaction(struct StateActor *base, int time)
             actor->specialReaction = 0;
             if (actor->graphics.reactionScript) {
                 Script_Call(actor->graphics.reactionScript, 0);
-                actor->graphics.reactionScript = zero;
+                actor->graphics.reactionScript = 0;
             }
         }
-        {
-            u8 variant = zero;
-            *minimum = 0;
-            *maximum = 0;
-            actor->variant = variant;
-        }
+        variant = zero;
+        *minimum = 0;
+        *maximum = 0;
+        actor->variant = variant;
     } else {
         SceneActorState_SetFlags(base, 1);
     }

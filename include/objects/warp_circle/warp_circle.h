@@ -2,6 +2,7 @@
 #define GUARD_OBJECTS_WARP_CIRCLE_WARP_CIRCLE_H
 #include "system/game_state/game_state.h"
 #include "engine/engine_globals.h"
+#include "scene/actor/scene_event_types.h"
 /* Tentative identity: an actor with three vertically stacked display segments. */
 struct WarpCirclePosition {
     s16 x, y, z, pad;
@@ -25,7 +26,9 @@ struct WarpCircleParticle {
     u16 unknown32;
 };
 struct WarpCircle {
-    u8 task[0x18], trigger[0x34];
+    u8 task[0x18];
+    struct SceneEventReceiver trigger;
+    u8 receiverLinks[0xC]; /* the rest of the SceneMessageReceiver */
     u16 proximityState, baseFrame;
     struct WarpCircleSprite sprite;
     u8 graphics[0x1C];

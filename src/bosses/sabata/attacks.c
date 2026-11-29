@@ -139,9 +139,9 @@ void Sabata_UpdateRepeatedShot(struct SabataAttackActor *actor)
             if (actor->timer > 10) {
                 s32 result = SabataImpact_TestForwardPoint(actor);
                 if (result) {
-                    u32 phase = 2, zero = 0;
+                    u32 phase = 2;
                     actor->phase = phase;
-                    actor->timer = zero;
+                    actor->timer = 0;
                     ActorEffect_InitializeOffset(volume);
                 } else {
                     actor->pending = 1;

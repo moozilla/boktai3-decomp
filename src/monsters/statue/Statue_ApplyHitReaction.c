@@ -36,11 +36,9 @@ void Statue_ApplyHitReaction(struct ContactCollider *source, struct ContactColli
                                      &statue->collider.position, &statue->collider.offset, 1);
             SceneHud_SetTimedState(statue->owner, statue->hp, statue->maxHp, statue->hudStyle,
                                    statue->collider.costFlags == 4, statue->hudTime);
-            if (source->reactionFlags & 0x40)
-                goto sparks;
         }
-        PlayerStats_AddContactHundredths(source, hit, 0);
-    sparks:
+        if (!(source->reactionFlags & 0x40))
+            PlayerStats_AddContactHundredths(source, hit, 0);
         if (source->reactionFlags & (u16)statue->sparkMask) {
             s32 i;
             struct Vec *vel = &frame.velocity;

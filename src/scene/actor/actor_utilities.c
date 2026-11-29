@@ -31,7 +31,7 @@ u8 SceneActorTerrain_CheckNeighborHeight(s32 direction, s32 cell, struct Contact
             SceneActorTerrain_GetCenter(cell, &center);
             break;
     }
-    if ((u32)SceneActorTerrain_GetHeight(cell, &center) > ceiling)
+    if (SceneActorTerrain_GetHeight(cell, &center) > ceiling)
         return 0;
     return 1;
 }
@@ -43,7 +43,7 @@ s32 SceneActorTerrain_FindReachableCell(struct ContactPosition *position, s32 di
     s32 z = position->z >> 8;
     s32 startCell, i, startHeight, cell;
 
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+    if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
         startCell = 0;
     else
         startCell = gTerrainMap->rows[z] + x;
@@ -163,13 +163,13 @@ void SceneActorRoute_ClampTargetToAnchor(struct ChaseActor *actor, struct Contac
     struct SceneActorBody *body = &actor->base.body;
     s32 dx = (u16)((struct SceneActorRouteCursor *)body->currentRoute)->point->x - body->position.x;
     s32 dz = (u16)((struct SceneActorRouteCursor *)body->currentRoute)->point->z - body->position.z;
-    s32 len = (s16)Math_GetVectorLength((s16)dx, (s16)dz);
+    s32 length = Math_GetVectorLength(dx, dz);
     dx = target->x - body->position.x;
     dz = target->z - body->position.z;
-    if (len <= (s16)Math_GetVectorLength((s16)dx, (s16)dz)) {
-        target->x = (u16)((struct SceneActorRouteCursor *)body->currentRoute)->point->x;
+    if (length <= Math_GetVectorLength(dx, dz)) {
+        target->x = ((struct SceneActorRouteCursor *)body->currentRoute)->point->x;
         target->y = 0;
-        target->z = (u16)((struct SceneActorRouteCursor *)body->currentRoute)->point->z;
+        target->z = ((struct SceneActorRouteCursor *)body->currentRoute)->point->z;
     }
     SceneActorChase_TryRoute(actor, actor->group.route, &actor->base.body.position, target);
 }

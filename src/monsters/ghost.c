@@ -105,27 +105,27 @@ void Ghost_NoOp(void)
 // confidence=low: contact type 1 interrupts control and starts a linked-player reaction.
 
 void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
-                                struct ChaseActor *input)
+                                struct ChaseActor *actor)
 {
-    if (!SceneActor_ActionsBlocked(input)) {
-        if (!SceneActorChase_QueryMotionFlagComponent(input, 0x4000) &&
+    if (!SceneActor_ActionsBlocked(actor)) {
+        if (!SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) &&
             contact->contactFlags == 1) {
-            struct Ghost *p = input->base.context;
+            struct Ghost *context = actor->base.context;
             u8 linked;
-            SceneActorChase_SetControl(input, SceneActorControl_OnIdle, 0x10);
-            SceneActorChase_SetState(input, 0, 2, 0);
-            EffectCollision_Disable(&input->base.colliderB);
-            EffectCollision_Disable(&input->base.colliderA);
-            SceneActorChase_ClearBits(&input->base.reactionFlags, 0x180);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
+            SceneActorChase_SetState(actor, 0, 2, 0);
+            EffectCollision_Disable(&actor->base.colliderB);
+            EffectCollision_Disable(&actor->base.colliderA);
+            SceneActorChase_ClearBits(&actor->base.reactionFlags, 0x180);
             /* The linked flag is read here, but the result goes unused. */
-            linked = Ghost_TestFlags(p, 0x80);
+            linked = Ghost_TestFlags(context, 0x80);
             {
                 struct Player *player = gPlayers[0];
                 u32 three;
                 three = 3;
                 player->movementSpeedReduction += 3;
-                Ghost_SetFlags(p, 0x80);
-                p->revealTicks = three;
+                Ghost_SetFlags(context, 0x80);
+                context->revealTicks = three;
             }
             Sound_PlaySong(0x3CB);
         }
@@ -237,19 +237,17 @@ void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor)
     Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
     if (((struct ChaseActor *)actor)->base.paletteOffset == 0) {
         if (Mod(((struct ChaseActor *)actor)->base.frameCounter, body->drainInterval) == 0)
-            Player_SubtractEnergy(((u8 **)gPlayers)[0],
-                                  ((struct ChaseActor *)actor)->base.attacks.first[0]);
+            Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.first[0]);
     } else if (((struct ChaseActor *)actor)->base.paletteOffset == 1) {
         if (Mod(((struct ChaseActor *)actor)->base.frameCounter, body->drainInterval) == 0)
-            Player_SubtractEnergy(((u8 **)gPlayers)[0],
-                                  ((struct ChaseActor *)actor)->base.attacks.first[0]);
-        if (((u8 **)gPlayers)[0])
-            sub_0813D834(((u8 **)gPlayers)[0], 1, 900);
+            Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.first[0]);
+        if (gPlayers[0])
+            sub_0813D834(gPlayers[0], 1, 900);
     }
     {
         s32 start = body->drainStart, now = gPlayers[0]->facingChangeEffects;
         if (now < start) {
-            delta = now - (Ghost_UnwrapProgressCounter(start));
+            delta = now - Ghost_UnwrapProgressCounter(start);
         } else
             delta = now - start;
     }
@@ -336,7 +334,6 @@ void Ghost_TurnTowardHeading(struct ChaseActor *actor)
     if (actor->base.frameCounter & 4) {
         u32 variant;
         u32 flags;
-        u32 selection;
         SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
         if (SceneActorTurn_ActorFlags(actor, 0x10000))
             motion->direction += 32;
@@ -344,9 +341,10 @@ void Ghost_TurnTowardHeading(struct ChaseActor *actor)
             motion->direction -= 32;
         Ghost_GetDirectionalFrame(motion->direction, &variant, &flags);
         sequence->count = 0;
-        selection = *((u8 *)SceneActorProfiles_GetEntryAddress(actor->base.profileId,
-                                                               actor->base.profileMode, 1));
-        Ghost_SelectDirectionalAnimation((void *)actor, selection, variant, flags);
+        Ghost_SelectDirectionalAnimation((void *)actor,
+                                         *((u8 *)SceneActorProfiles_GetEntryAddress(
+                                             actor->base.profileId, actor->base.profileMode, 1)),
+                                         variant, flags);
     }
 }
 
@@ -421,7 +419,7 @@ static inline u32 Ghost_RandomSparkCount(void)
 
 void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
 {
-    struct Ghost *ctx = actor->base.context;
+    struct Ghost *context = actor->base.context;
     struct ContactPosition range;
     s32 x, z;
     s16 *priorX, *priorZ;
@@ -476,8 +474,8 @@ void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
         MonsterInit_SetStatusFlags(actor, 0x100000);
         SceneActor_EndLinkedReaction(actor);
-        Ghost_SetFlags(ctx, 0x10);
-        ctx->delay = ctx->delayDuration;
+        Ghost_SetFlags(context, 0x10);
+        context->delay = context->delayDuration;
         SceneActorTerrain_EnterState(actor, 0, 2, 2);
     }
 }
@@ -507,12 +505,11 @@ static inline void Ghost_SetScriptValue(s32 value, s32 *entry)
 
 void Ghost_UpdateDefeat(struct ChaseActor *actor)
 {
-    struct Ghost *ctx = actor->base.context;
+    struct Ghost *context = actor->base.context;
     struct {
         u16 x;
         u16 y;
         u16 z;
-        u16 w;
     } pieces[3];
     u16 script;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
@@ -533,8 +530,8 @@ void Ghost_UpdateDefeat(struct ChaseActor *actor)
                 pieces[i].y = *((u16 *)&actor->base.body.position.y);
                 pieces[i].z = *((u16 *)&actor->base.body.position.z);
             }
-            EffectManager_SpawnParticlesAt(count, 0, ctx->particleStyle, &actor->base.body.position,
-                                           pieces, 300, 120);
+            EffectManager_SpawnParticlesAt(count, 0, context->particleStyle,
+                                           &actor->base.body.position, pieces, 300, 120);
         }
     }
     if (!actor->base.restart)
@@ -653,38 +650,37 @@ void Ghost_FollowRoute(struct ChaseActor *actor)
     if (Ghost_ApproachCurvePosition(actor, &body->curveSubject, speed) &&
         Ghost_AdvanceMovementCurve(actor)) {
         struct SceneActorRouteCursor *route;
-        struct ContactPosition *p;
-        struct ContactPosition *saved;
-        s32 cell, height;
-        u32 kind;
-        u16 attr;
         Ghost_MakeRouteMotion((void *)(&body->motion), actor->base.body.direction, speed);
         route = &body->route.cursor;
-        if (!Ghost_SelectRandomRouteEntry(route))
-            goto done;
-        p = &target;
-        p->x = route->point->x;
-        p->z = route->point->z;
-        cell = Ghost_GetCellAndPosition(p, &saved);
-        attr = *SceneActorTerrain_GetCell(cell);
-        kind = attr >> 4;
-        {
-            u32 mask = 15;
-            mask &= attr;
-            height = mask << 8;
+        if (Ghost_SelectRandomRouteEntry(route)) {
+            struct ContactPosition *p;
+            struct ContactPosition *saved;
+            s32 cell, height;
+            u32 kind;
+            u16 attr;
+            p = &target;
+            p->x = route->point->x;
+            p->z = route->point->z;
+            cell = Ghost_GetCellAndPosition(p, &saved);
+            attr = *SceneActorTerrain_GetCell(cell);
+            kind = attr >> 4;
+            {
+                u32 mask = 15;
+                mask &= attr;
+                height = mask << 8;
+            }
+            switch (kind) {
+                case 1:
+                    height -= ((u8 *)p)[4];
+                    break;
+                case 2:
+                    height -= ((u8 *)p)[0];
+                    break;
+            }
+            p->y = height;
+            Ghost_StartMovementToPosition(actor, saved);
         }
-        switch (kind) {
-            case 1:
-                height -= ((u8 *)p)[4];
-                break;
-            case 2:
-                height -= ((u8 *)p)[0];
-                break;
-        }
-        p->y = height;
-        Ghost_StartMovementToPosition(actor, saved);
     }
-done:
     actor->base.counter2AC++;
 }
 
@@ -692,14 +688,14 @@ done:
 
 void Ghost_DecelerateMovement(struct ChaseActor *actor)
 {
-    struct Ghost *ctx = actor->base.context;
+    struct Ghost *context = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1))
         SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
-    actor->base.body.motion.x += ctx->motion.x;
-    actor->base.body.motion.z += ctx->motion.z;
+    actor->base.body.motion.x += context->motion.x;
+    actor->base.body.motion.z += context->motion.z;
     if (Mod(actor->base.counter2AC, 4) == 0) {
-        ctx->motion.x >>= 1;
-        ctx->motion.z >>= 1;
+        context->motion.x >>= 1;
+        context->motion.z >>= 1;
     }
     if (actor->base.stepDone) {
         u16 flags = SceneActor_MaskedHalfword(0x100, &actor->base.motionFlags);
@@ -716,6 +712,7 @@ void Ghost_ChooseRouteDestination(struct ChaseActor *actor)
     struct Ghost *state = actor->base.context;
     struct ContactPosition destination;
     struct ContactPosition *target, *endpoint;
+    struct ContactPosition *position;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
@@ -738,13 +735,11 @@ void Ghost_ChooseRouteDestination(struct ChaseActor *actor)
         Ghost_SetMovementEndpoints(actor, endpoint);
         Ghost_AdvanceMovementCurve(actor);
         SceneActorTerrain_EnterState(actor, 0, 0, 2);
-        {
-            struct ContactPosition *position = &actor->base.body.position;
-            target = &destination;
-            target->x -= position->x;
-            endpoint->y -= position->y;
-            endpoint->z -= position->z;
-        }
+        position = &actor->base.body.position;
+        target = &destination;
+        target->x -= position->x;
+        endpoint->y -= position->y;
+        endpoint->z -= position->z;
 
         actor->base.nextDirection = Math_Atan2(target->x, endpoint->z);
         ZeroFill8(&state->motion);
@@ -896,7 +891,7 @@ void Ghost_AdvanceApproachRoute(struct ChaseActor *actor)
             target = (*(struct SceneActorChasePlayer **)gPlayers)->target.position;
         }
         Chase_Delta(&delta, &actor->base.body.position, &target);
-        route->approachDistance = Ghost_QuarterDistance(Ghost_LengthSquared(&delta));
+        route->approachDistance = Ghost_QuarterDistance(delta.x * delta.x + delta.z * delta.z);
         Ghost_MakePolarMotion(
             &route->motion,
             Ghost_OffsetHeading(Ghost_NextMotionRandom(), &actor->base.tracking.heading) & 255, 32);
@@ -957,12 +952,12 @@ void SceneActor_BeginLinkedIdleReaction(struct ChaseActor *actor)
 
 /* actor must be nonnull: its control context is loaded before the availability gate. */
 
-void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
+void Ghost_RequestVisibility(struct ChaseActor *actor, const u16 *inputRequest)
 {
-    struct Ghost *state = input->base.context;
-    if (SceneActor_ActionsBlocked(input))
+    struct Ghost *state = actor->base.context;
+    if (SceneActor_ActionsBlocked(actor))
         return;
-    if (!SceneActor_MaskedHalfword(0x4000, &input->base.motionFlags))
+    if (!SceneActor_MaskedHalfword(0x4000, &actor->base.motionFlags))
         return;
     if (inputRequest[1] == 0) {
         u32 mask = 0x20;
@@ -972,9 +967,8 @@ void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
         flags = &state->flags;
         active = *flags & mask;
         savedFlags = flags;
-        active = SceneActorControl_TestFlags(active, ~0);
-        if (!active) {
-            if (SceneActorVisibility_IsHidden(input)) {
+        if (!(SceneActorControl_TestFlags(active, ~0))) {
+            if (SceneActorVisibility_IsHidden(actor)) {
                 state->visibilityTimer = 0;
                 {
                     u32 mask = ~0x240;
@@ -984,7 +978,7 @@ void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
                 {
                     u32 mask = 0x800;
                     u16 *flags;
-                    flags = &input->base.placementFlags;
+                    flags = &actor->base.placementFlags;
                     mask |= *flags;
                     *flags = mask;
                 }
@@ -998,9 +992,8 @@ void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
         flags = &state->flags;
         active = *flags & mask;
         savedFlags = flags;
-        active = SceneActorControl_TestFlags(active, ~0);
-        if (!active) {
-            if (!SceneActorVisibility_IsHidden(input)) {
+        if (!(SceneActorControl_TestFlags(active, ~0))) {
+            if (!SceneActorVisibility_IsHidden(actor)) {
                 state->visibilityTimer = 0;
                 {
                     u32 mask = ~0x220;
@@ -1010,7 +1003,7 @@ void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
                 {
                     u32 mask = 0x800;
                     u16 *flags;
-                    flags = &input->base.placementFlags;
+                    flags = &actor->base.placementFlags;
                     mask |= *flags;
                     *flags = mask;
                 }
@@ -1053,11 +1046,10 @@ void SceneActor_EasePlayerHeight(struct ChaseActor *actor)
 void Ghost_UpdateCurveSway(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
-    s32 value = context->curve;
-    if (value > 0x140) {
+    if (context->curve > 0x140) {
         context->curveDirection = 0xff;
         context->curve = 0x140;
-    } else if (value < -0x140) {
+    } else if (context->curve < -0x140) {
         context->curveDirection = 1;
         context->curve = -0x140;
     }
@@ -1091,6 +1083,7 @@ void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void SceneActor_InitLinkedReactionColliders(struct ChaseActor *actor)
 {
     union GhostColliderVector size, offset;
+    u32 flags;
     size.packed.x = 16;
     size.packed.y = 64;
     size.packed.z = 16;
@@ -1104,13 +1097,11 @@ void SceneActor_InitLinkedReactionColliders(struct ChaseActor *actor)
     offset.position.x = 0;
     offset.position.y = 0;
     offset.position.z = 0;
-    {
-        u32 flags = 0x2003;
-        Collider_Init(&actor->base.colliderB, actor->base.body.id, flags, 0, 16, &size, &offset);
-        Collider_SetAttackProperties(&actor->base.colliderB, 0, 0, 0, 0, 0);
-        Collider_SetPosition(&actor->base.colliderB, &actor->base.body.position, 0);
-        Collider_SetCallback(&actor->base.colliderB, Ghost_BeginContactReaction, actor);
-    }
+    flags = 0x2003;
+    Collider_Init(&actor->base.colliderB, actor->base.body.id, flags, 0, 16, &size, &offset);
+    Collider_SetAttackProperties(&actor->base.colliderB, 0, 0, 0, 0, 0);
+    Collider_SetPosition(&actor->base.colliderB, &actor->base.body.position, 0);
+    Collider_SetCallback(&actor->base.colliderB, Ghost_BeginContactReaction, actor);
 }
 
 s32 Ghost_GetBehaviorCode(void)
@@ -1161,7 +1152,7 @@ void Ghost_ResetMovementState(struct ChaseActor *actor)
     ZeroFill8(&context->start);
     ZeroFill8(&context->end);
     ZeroFill8(&context->motion);
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     {
         struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
         DisplaySequence_StepState(drawable, &drawable->sequence);
@@ -1174,8 +1165,7 @@ void SceneActor_EndLinkedReaction(struct ChaseActor *actor)
     MonsterInit_SetStatusFlags(actor, 0x100000);
     SceneActorChase_ClearWordFlags(&state->flags, 0x11);
     {
-        struct ContactCollider *collider = &actor->base.colliderA;
-        collider->flags &= 0xFFFB;
+        (&actor->base.colliderA)->flags &= 0xFFFB;
     }
     {
         u32 mask = 0x80;
@@ -1209,12 +1199,10 @@ void Ghost_StartMovementToPosition(struct ChaseActor *actor, s16 *destination)
     struct ContactPosition delta;
     Ghost_SetMovementEndpoints(actor, target);
     Ghost_AdvanceMovementCurve(actor);
-    {
-        SceneActorTerrain_EnterState(actor, 0, 0, 1);
-        Chase_Delta(&delta, &actor->base.body.position, target);
-        actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
-        ZeroFill8(&context->motion);
-    }
+    SceneActorTerrain_EnterState(actor, 0, 0, 1);
+    Chase_Delta(&delta, &actor->base.body.position, target);
+    actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
+    ZeroFill8(&context->motion);
 }
 
 void Ghost_ClearActionFlags(struct ChaseActor *actor)
@@ -1227,7 +1215,7 @@ void Ghost_ClearActionFlags(struct ChaseActor *actor)
     SceneActorChase_ClearMotionFlagComponent(actor, 0x100);
     tracking = &actor->base.tracking;
     trackingMask = ~8;
-    tracking->flags = tracking->flags & trackingMask;
+    tracking->flags &= trackingMask;
     actionFlags = &((struct Ghost *)actor->base.context)->flags;
     actionMask = ~0x10;
     *actionFlags = *actionFlags & actionMask;
@@ -1245,48 +1233,46 @@ static inline u16 Ghost_TestDestinationFlags(struct ChaseActor *actor, u32 mask)
 void Ghost_UpdateRandomDestination(struct ChaseActor *actor)
 {
     struct Ghost *state = actor->base.context;
+    u8 ready;
+    u32 mask;
     if (SceneActor_ActionsBlocked(actor))
         return;
     if (Ghost_TestDestinationFlags(actor, 0x120))
         return;
-    {
-        u8 ready = Ghost_TestFlags(state, 0x10);
-        if (!ready) {
-            state->delay = ready;
-        } else if (state->delay) {
-            state->delay--;
-        } else {
-            struct ContactPosition target;
-            struct ContactPosition *p;
-            struct SceneActorRouteCursor *route = &state->route.cursor;
-            u16 attr;
-            u32 kind;
-            s32 height;
-            Ghost_SelectRandomRouteEntry(route);
-            p = &target;
-            p->x = route->point->x;
-            p->z = route->point->z;
-            attr = *SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(p));
-            kind = attr >> 4;
-            {
-                u32 mask = 15;
-                mask &= attr;
-                height = mask << 8;
-            }
-            switch (kind) {
-                case 1:
-                    height -= ((u8 *)p)[4];
-                    break;
-                case 2:
-                    height -= ((u8 *)p)[0];
-                    break;
-            }
-            p->y = height;
-            Ghost_StartMovementToPosition(actor, &target);
-            Ghost_ClearActionFlags(actor);
-            SceneActor_EndLinkedReaction(actor);
-            SceneActorChase_SetState(actor, 0, 0, 2);
+    ready = Ghost_TestFlags(state, 0x10);
+    if (!ready) {
+        state->delay = ready;
+    } else if (state->delay) {
+        state->delay--;
+    } else {
+        struct ContactPosition target;
+        struct ContactPosition *p;
+        struct SceneActorRouteCursor *route = &state->route.cursor;
+        u16 attr;
+        u32 kind;
+        s32 height;
+        Ghost_SelectRandomRouteEntry(route);
+        p = &target;
+        p->x = route->point->x;
+        p->z = route->point->z;
+        attr = *SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(p));
+        kind = attr >> 4;
+        mask = 15;
+        mask &= attr;
+        height = mask << 8;
+        switch (kind) {
+            case 1:
+                height -= ((u8 *)p)[4];
+                break;
+            case 2:
+                height -= ((u8 *)p)[0];
+                break;
         }
+        p->y = height;
+        Ghost_StartMovementToPosition(actor, &target);
+        Ghost_ClearActionFlags(actor);
+        SceneActor_EndLinkedReaction(actor);
+        SceneActorChase_SetState(actor, 0, 0, 2);
     }
 }
 
@@ -1329,9 +1315,8 @@ void Ghost_ReactToPlayerMovement(struct ChaseActor *actor)
         return;
     state = actor->base.context;
     {
-        u8 **players = &(*(u8 **)gPlayers);
         u8 **slots;
-        slots = players;
+        slots = &(*(u8 **)gPlayers);
         Chase_Delta(&delta, &state->previousPlayer, (void *)&gPlayers[0]->position);
     }
     state->previousPlayer = *(struct ContactPosition *)&gPlayers[0]->position;
@@ -1398,12 +1383,10 @@ void SceneActor_InitLinkedSprites(struct ChaseActor *actor)
     s32 i;
     /* agbcc retains independent sprite and sequence cursors in the original. */
     for (i = 0; i < 4; i++) {
-        void *script;
         AnimData_Load(&animation->animation, 0xD637);
         Sprite_Init(sprite, &animation->animation, 0);
         AnimData_SelectPaletteBank(&animation->animation, 0x1EE);
-        script = ScriptProc_Start(0x922E, 0x29FB);
-        state->visuals[i].sequence.resource = script;
+        state->visuals[i].sequence.resource = ScriptProc_Start(0x922E, 0x29FB);
         sprite->flags = 0x201;
         animation->life = 0;
         animation = (void *)((u8 *)animation + sizeof(struct GhostVisual));
@@ -1485,66 +1468,51 @@ inline static void Ghost_StepAfterimage(struct ActorSprite *o, struct ActorAnim 
 
 void Ghost_EmitAfterimage(struct ChaseActor *actor)
 {
-    struct Ghost *ctx = actor->base.context;
+    struct Ghost *context = actor->base.context;
     u32 variant;
     u32 flags;
-    if (Mod(actor->base.frameCounter, ctx->visualInterval) == 0) {
+    if (Mod(actor->base.frameCounter, context->visualInterval) == 0) {
         Ghost_GetDirectionalFrame(actor->base.body.direction, &variant, &flags);
         {
             struct ActorAnim *source = &((struct GhostVisual *)actor->base.drawable)->sequence.anim;
             u32 sequence = source->unused;
-            Anim_SetSequence(&ctx->visuals[ctx->visualIndex].sequence.anim,
-                             ctx->visuals[ctx->visualIndex].sequence.resource, sequence,
+            Anim_SetSequence(&context->visuals[context->visualIndex].sequence.anim,
+                             context->visuals[context->visualIndex].sequence.resource, sequence,
                              (u8)variant, (u8)flags);
         }
-        Ghost_StepAfterimage(&(&ctx->visuals[ctx->visualIndex])->sprite,
-                             &ctx->visuals[ctx->visualIndex].sequence.anim,
-                             &ctx->visuals[ctx->visualIndex]);
+        Ghost_StepAfterimage(&context->visuals[context->visualIndex].sprite,
+                             &context->visuals[context->visualIndex].sequence.anim,
+                             &context->visuals[context->visualIndex]);
         {
-            u32 offset = ctx->visualIndex * sizeof(struct GhostVisual);
-            struct ContactPosition *base = (void *)&ctx->visuals[0].sprite.x;
+            u32 offset = context->visualIndex * sizeof(struct GhostVisual);
+            struct ContactPosition *base = (void *)&context->visuals[0].sprite.x;
             struct ContactPosition *position = (void *)((u8 *)base + offset);
             *position = actor->base.body.position;
         }
-        ctx->visuals[ctx->visualIndex].sprite.flags &= ~1;
-        ctx->visuals[ctx->visualIndex].sequence.life = 8;
-        if ((++ctx->visualIndex) > 3)
-            ctx->visualIndex = 0;
+        context->visuals[context->visualIndex].sprite.flags &= ~1;
+        context->visuals[context->visualIndex].sequence.life = 8;
+        if ((++context->visualIndex) > 3)
+            context->visualIndex = 0;
     }
 }
 
 void ActorContact_TickAuxiliaryTimers(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
-    struct ActorSprite *sprite = &context->visuals[0].sprite;
-    struct Ghost *entry = context;
-    u32 lifeOffset = (u32) & ((struct Ghost *)0)->visuals[0].sequence.life;
     s32 i;
-    /* Keep the life cursor independent of the sprite cursor for agbcc. */
-    i = 3;
-loop: {
-    u16 *timer = (void *)((u8 *)entry + lifeOffset);
-    if (*timer) {
-        --*timer;
-        if (*timer == 0)
-            sprite->flags |= 1;
+    for (i = 0; i < 4; i++) {
+        if (context->visuals[i].sequence.life) {
+            if (--context->visuals[i].sequence.life == 0)
+                context->visuals[i].sprite.flags |= 1;
+        }
     }
-    sprite = (void *)((u8 *)sprite + sizeof(struct GhostVisual));
-    entry = (void *)((u8 *)entry + sizeof(struct GhostVisual));
-}
-    if (--i >= 0)
-        goto loop;
 }
 
 void Ghost_RemoveAuxiliarySprites(struct Ghost *context)
 {
-    struct GhostVisual *visual = context->visuals;
-    s32 remaining = 3;
-    do {
-        Sprite_Remove(&visual->sprite);
-        visual++;
-        remaining--;
-    } while (remaining >= 0);
+    s32 i;
+    for (i = 0; i < 4; i++)
+        Sprite_Remove(&context->visuals[i].sprite);
 }
 
 static inline void Ghost_InterpolatePoint(struct ContactPosition *out,
@@ -1631,60 +1599,55 @@ static inline void Show(struct ChaseActor *input)
 
 // confidence=low: flickers the drawable and shadow during a pending visibility transition.
 
-void Ghost_TickVisibilityTransition(struct ChaseActor *input)
+void Ghost_TickVisibilityTransition(struct ChaseActor *actor)
 {
     struct Ghost *state;
-    if (SceneActor_ActionsBlocked(input))
+    if (SceneActor_ActionsBlocked(actor))
         return;
     {
 
         u32 mask;
-        u32 active;
-        state = input->base.context;
+        state = actor->base.context;
         mask = 0x60;
-        active = SceneActorControl_TestFlags(state->flags, mask);
-        if (!active)
+        if (!(SceneActorControl_TestFlags(state->flags, mask)))
             return;
     }
     {
         /* The engine flags are tested here, but the result goes unused. */
         u8 ignored = SceneActorControl_TestFlags(gEngineFlags, 0x4800);
         u32 counter;
-        u32 value;
         counter = (u32)state->visibilityTimer << 16;
-        value = counter >> 16;
-        if (value <= 19) {
+        if ((counter >> 16) <= 19) {
             if ((u8)(counter >> 18) & 1)
-                Show(input);
+                Show(actor);
             else
-                Hide(input);
-        } else if (value <= 29) {
+                Hide(actor);
+        } else if ((counter >> 16) <= 29) {
             if ((u8)(counter >> 17) & 1)
-                Show(input);
+                Show(actor);
             else
-                Hide(input);
+                Hide(actor);
         } else {
             u32 mask = 0x20;
             u32 *flags;
             u32 active;
             active = state->flags & mask;
             flags = &state->flags;
-            active = SceneActorControl_TestFlags(active, ~0);
-            if (active) {
-                ((struct ActorSprite *)input->base.drawable)->flags &= ~1;
+            if (SceneActorControl_TestFlags(active, ~0)) {
+                ((struct ActorSprite *)actor->base.drawable)->flags &= ~1;
                 {
                     u32 mask = ~0x20;
                     *flags &= mask;
                 }
-                ActorShadow_Enable(input->base.shadow);
+                ActorShadow_Enable(actor->base.shadow);
             } else {
-                u32 *field = input->base.drawable;
+                u32 *field = actor->base.drawable;
                 *field = (*field) | 1;
                 {
                     u32 mask = ~0x40;
                     *flags &= mask;
                 }
-                ActorShadow_Disable(input->base.shadow);
+                ActorShadow_Disable(actor->base.shadow);
             }
         }
     }
@@ -1693,15 +1656,15 @@ void Ghost_TickVisibilityTransition(struct ChaseActor *input)
 
 void ActorVisibility_TickRevealDelay(struct ChaseActor *actor)
 {
-    struct Ghost *s = actor->base.context;
+    struct Ghost *context = actor->base.context;
     if (SceneActor_ActionsBlocked(actor))
         return;
     if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
         DEBUG_PRINT();
     }
-    if (s->revealTicks) {
-        *(u32 *)actor->base.drawable &= ~1;
-        s->revealTicks--;
+    if (context->revealTicks) {
+        ((struct ActorSprite *)actor->base.drawable)->flags &= ~1;
+        context->revealTicks--;
     }
 }
 
@@ -1709,7 +1672,7 @@ void Ghost_EndPlayerSlowdown(struct ChaseActor *actor)
 {
 
     if (Ghost_TestFlags(actor->base.context, 0x80)) {
-        gPlayers[0]->movementSpeedReduction = gPlayers[0]->movementSpeedReduction - 3;
+        gPlayers[0]->movementSpeedReduction -= 3;
         {
             u32 *f = &((struct Ghost *)actor->base.context)->flags;
             u32 m = ~0x80;
@@ -1721,10 +1684,9 @@ void Ghost_EndPlayerSlowdown(struct ChaseActor *actor)
 void ActorTick_DecrementCounterAA(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor)) {
-        s16 *p = (s16 *)&actor->base.attachmentTimer;
-        s32 v = *p;
+        s32 v = *((s16 *)&actor->base.attachmentTimer);
         if (v > 0)
-            *p = v - 1;
+            *((s16 *)&actor->base.attachmentTimer) = v - 1;
     }
 }
 
@@ -1766,8 +1728,7 @@ u32 Ghost_UpdateVisibility(struct ChaseActor *actor)
 {
     struct ChaseActor *saved = actor;
     struct Ghost *ctx;
-    struct ContactCollider *c = &actor->base.colliderB;
-    c->flags |= 4;
+    (&actor->base.colliderB)->flags |= 4;
     if (Ghost_ReadMotionFlags(actor, 0x4000)) {
         if (Ghost_TestFlags((void *)actor, 0x200)) {
             *((u32 *)actor->base.drawable) |= 1;
@@ -1780,7 +1741,11 @@ u32 Ghost_UpdateVisibility(struct ChaseActor *actor)
         } else
             Ghost_TickVisibilityTransition(actor);
         ActorTick_DecrementCounterAA(actor);
-        goto finish;
+        {
+            SceneActor_EasePlayerHeight(actor);
+
+            return 1;
+        }
     }
     ctx = actor->base.context;
     if (!SceneActor_ActionsBlocked(actor)) {
@@ -1827,7 +1792,6 @@ u32 Ghost_UpdateVisibility(struct ChaseActor *actor)
     ActorVisibility_TickRevealDelay(actor);
     Ghost_UpdateRandomDestination(actor);
     Ghost_ReactToPlayerMovement(actor);
-finish:
     SceneActor_EasePlayerHeight(actor);
 
     return 1;
@@ -1843,7 +1807,7 @@ u32 ActorContact_UpdateColliderPositions(struct RoomActor *actor)
         u32 mask = 0x20;
 
         if (actor->motionFlags & mask)
-            goto done;
+            return 1;
     }
     if (actor->motionFlags & 0x110)
         goto secondary;
@@ -1851,8 +1815,10 @@ u32 ActorContact_UpdateColliderPositions(struct RoomActor *actor)
         u32 near = (u32)SceneActorBehavior_IsNearParticipant((void *)actor) << 24;
         position = (void *)actor;
         position = &((struct RoomActor *)position)->body.position;
-        if (!near || SceneActorTurn_Flags(&actor->motionFlags, 6))
-            goto primary;
+        if (!near || SceneActorTurn_Flags(&actor->motionFlags, 6)) {
+            Collider_SetPosition(&actor->colliderA, position, 0);
+            return 1;
+        }
     }
 secondary: {
     struct ContactCollider *collider = &actor->colliderB;
@@ -1866,9 +1832,7 @@ secondary: {
         Collider_Refresh(collider);
     }
 }
-primary:
     Collider_SetPosition(&actor->colliderA, position, 0);
-done:
     return 1;
 }
 
@@ -1908,15 +1872,14 @@ void Ghost_FollowDrainedPlayer(struct ChaseActor *actor)
     struct Ghost *context = actor->base.context;
     struct ContactPosition delta;
     u16 *flags = Ghost_BeginPlayerFollow(actor, context);
-    {
-        u32 scale = 64;
-        actor->base.paletteTimer = scale;
-        Chase_Delta(&delta, &context->start, (struct ContactPosition *)&gPlayers[0]->position);
-        actor->base.body.motion.x += delta.x;
-        actor->base.body.motion.z += delta.z;
-        context->start = *((struct ContactPosition *)&gPlayers[0]->position);
-        Ghost_UpdateAnimationScale(actor, flags);
-    }
+    u32 scale;
+    scale = 64;
+    actor->base.paletteTimer = scale;
+    Chase_Delta(&delta, &context->start, (struct ContactPosition *)&gPlayers[0]->position);
+    actor->base.body.motion.x += delta.x;
+    actor->base.body.motion.z += delta.z;
+    context->start = *((struct ContactPosition *)&gPlayers[0]->position);
+    Ghost_UpdateAnimationScale(actor, flags);
     if (actor->base.stepDone || (gPlayers[0]->currentStatB == 0)) {
         Sound_PlaySong(0x3CC);
         Chase_SetBehavior(actor, 3);
@@ -2106,6 +2069,7 @@ void Ghost_ChooseMovementDestination(struct ChaseActor *actor)
     struct Ghost *state = actor->base.context;
     struct ContactPosition destination;
     struct ContactPosition *target, *endpoint;
+    struct ContactPosition *position;
 
     SceneActorControl_TakeFlag(&actor->base.field2B1);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
@@ -2127,13 +2091,11 @@ void Ghost_ChooseMovementDestination(struct ChaseActor *actor)
         Ghost_SetMovementEndpoints(actor, endpoint);
         Ghost_AdvanceMovementCurve(actor);
         SceneActorTerrain_EnterState(actor, 0, 0, 1);
-        {
-            struct ContactPosition *position = &actor->base.body.position;
-            target = &destination;
-            target->x -= position->x;
-            endpoint->y -= position->y;
-            endpoint->z -= position->z;
-        }
+        position = &actor->base.body.position;
+        target = &destination;
+        target->x -= position->x;
+        endpoint->y -= position->y;
+        endpoint->z -= position->z;
 
         actor->base.nextDirection = Math_Atan2(target->x, endpoint->z);
         ZeroFill8(&state->motion);
@@ -2161,23 +2123,22 @@ void Ghost_UpdateFacingTrigger(struct ChaseActor *actor)
         actor->base.placementFlags = mask | actor->base.placementFlags;
     }
     actor->base.body.direction = actor->base.tracking.heading;
-    if (!(gPadState[1] & A_BUTTON))
-        goto wait;
-    if (((u8 **)gPlayers)[0]) {
-        s32 own = ((actor->base.body.direction + 0x20) & 0xFF) >> 5;
-        s32 player = (((u8)gPlayers[0]->unk2D + 0x20) & 0xFF) >> 5;
-        s32 diff = ((own + 4) & 7) - player;
-        if (diff < 0)
-            diff = -diff;
-        if (diff <= 1 && actor->base.tracking.distance < context->triggerRange &&
-            !(gEngineFlags & 0x200) && !Flags_MaskedWord(4, &gUnk_02000560)) {
-            SceneActorChase_SetState(actor, 2, 0, 0);
-            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-            Script_Call(context->effectScript, 0);
-            return;
+    if (gPadState[1] & A_BUTTON) {
+        if (((u8 **)gPlayers)[0]) {
+            s32 own = ((actor->base.body.direction + 0x20) & 0xFF) >> 5;
+            s32 player = (((u8)gPlayers[0]->unk2D + 0x20) & 0xFF) >> 5;
+            s32 diff = ((own + 4) & 7) - player;
+            if (diff < 0)
+                diff = -diff;
+            if (diff <= 1 && actor->base.tracking.distance < context->triggerRange &&
+                !(gEngineFlags & 0x200) && !Flags_MaskedWord(4, &gUnk_02000560)) {
+                SceneActorChase_SetState(actor, 2, 0, 0);
+                SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
+                Script_Call(context->effectScript, 0);
+                return;
+            }
         }
     }
-wait:
     actor->base.counter2AC++;
 }
 
@@ -2624,7 +2585,7 @@ s32 Ghost_Init(void *object)
     Ghost_InitializeCallbacks(a);
     if (Script_GetKeywordValue('S', 0) || !MonsterInit_IsInCurrentRegion(a))
         SceneActorPlacement_HideActor(a, 0);
-    SceneActorAnimation_SelectDirectionalEntry((void *)a, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&a->base, 0);
     if (!MonsterInit_GetDrawableKind(a))
         DisplaySequence_Step(a->base.drawable);
     else

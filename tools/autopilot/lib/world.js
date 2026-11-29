@@ -283,9 +283,12 @@ exports.navigate = function* (target, opts = {}) {
     // the same lines again: a scripted gate turned the player back
     if (opts.seen && [...opts.seen.values()].some((n) => n >= 2)) return done(false, 'gated', { lines: [...opts.seen.keys()] });
     const here = exports.cellOf(p.position.x, p.position.z);
-    // opts.allowStrikeTraps: set one-shot strike traps off on purpose (no coffin in tow)
+    // One-shot strike traps cost life (about 7) but clear once set off: on
+    // foot they are costly cells, not walls (3616 after story 71 is walled
+    // off by them). With the coffin in tow (avoidEnemies) they knock it
+    // loose: walls unless opts.allowStrikeTraps.
     const traps = exports.floorTrapCells();
-    const strikes = opts.allowStrikeTraps ? exports.strikeTrapCells() : new Set();
+    const strikes = opts.allowStrikeTraps || !opts.avoidEnemies ? exports.strikeTrapCells() : new Set();
     for (const k of strikes) traps.delete(k);
     const obstacles = new Set([...blocked, ...avoid, ...traps]);
     // Live spikes knock a dragged coffin loose: walls while dragging.
@@ -354,7 +357,10 @@ exports.navigate = function* (target, opts = {}) {
       if (yield* exports.clearInterruptions(opts)) { interrupted = true; break; }
       if (!r.reached) {
         // a scripted event can hold the player and talk only later
-        yield g.until(() => exports.message().open, opts.eventWait ?? 600);
+        // Not while something hurts the player: an enemy in the way is no event.
+        const life0 = exports.where().life, me = $.gPlayers[0].position;
+        const close = (exports.fightTargets?.() || []).some((t) => t.x !== undefined && Math.hypot(t.x - me.x, t.z - me.z) < 512);
+        yield g.until(() => exports.message().open || exports.where().life < life0, close ? 60 : opts.eventWait ?? 600);
         if (yield* exports.clearInterruptions(opts)) { interrupted = true; break; }
         // something the grid does not show (a person, furniture): search for inputs
         // that get into the cell anyway, once per cell
@@ -393,7 +399,8 @@ exports.navigate = function* (target, opts = {}) {
 // counts dialogue lines and menus that followed.
 exports.interact = function* (x, z, opts = {}) {
   exports.message();
-  const grid = exports.grid(), p = $.gPlayers[0];
+  let grid = exports.grid();
+  const p = $.gPlayers[0];
   if (!grid || !p) return { done: false, reason: 'no field' };
   const [tx, tz] = exports.cellOf(x, z);
   // next to it first; then across a counter (two cells away in a straight line, the cell
@@ -411,7 +418,22 @@ exports.interact = function* (x, z, opts = {}) {
       if (opts.stopIf?.()) return { done: false, reason: 'stopped' };
       const here = exports.cellOf(p.position.x, p.position.z);
       const left = new Set([...goals].filter((k) => !tried.has(k)));
-      const path = left.has(here.join(',')) ? [here] : exports.findPath(grid, here, left);
+      let path = left.has(here.join(',')) ? [here] : exports.findPath(grid, here, left);
+      // Blocked: a push plan (3425's chest with the Earth lens sits behind a
+      // block staircase), unless a block is holding a switch.
+      if (!path && !opts.noPush && attempt === 0) {
+        const plan = exports.planPushes(grid, here, left, exports.blocks(), 200000, { avoidCells: exports.floorTrapCells() });
+        if (opts.trace) opts.trace({ itemPushPlan: plan && plan.map((q) => `${q.x},${q.z}>${q.dir}`) });
+        for (const step of plan || []) {
+          const r = yield* exports.push(step, opts);
+          if (!r.done || opts.stopIf?.()) break;
+        }
+        if (plan) {
+          grid = exports.grid();
+          const now = exports.cellOf(p.position.x, p.position.z);
+          path = left.has(now.join(',')) ? [now] : exports.findPath(grid, now, left);
+        }
+      }
       if (!path) break;
       const [sx, sz] = path[path.length - 1];
       tried.add(`${sx},${sz}`);
@@ -693,8 +715,10 @@ exports.planPushes = (grid, start, goals, blocks, maxStates = 20000, opts = {}) 
         const nx = x + dx, nz = z + dz;
         if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue;
         const n = ix(nx, nz);
-        if (seen.has(n) || !open[n] || bset.has(n)) continue;
-        if (!(lvl[n] === lvl[c] || ((slope[n] || slope[c]) && Math.abs(lvl[n] - lvl[c]) <= 1))) continue;
+        if (seen.has(n) || !open[n]) continue;
+        // A block top level with the floor is floor (3425: walk onto a block
+        // from a ramp and push the next one off its pillar).
+        if (bset.has(n) || bset.has(c) ? lvl[n] !== lvl[c] : !(lvl[n] === lvl[c] || ((slope[n] || slope[c]) && Math.abs(lvl[n] - lvl[c]) <= 1))) continue;
         seen.add(n); q.push(n);
       }
     }
@@ -797,8 +821,11 @@ exports.fightTargets = () => {
   const scene = exports.where().scene;
   if (scene !== ignoredScene) {
     ignoredScene = scene;
-    ignored = new Set();
+    ignored = new Map();
   }
+  // An ignore lapses after 1800 frames: a ghoul that is invulnerable while
+  // down (3386) gets up again, and a sealed arena opens only once it falls.
+  for (const [addr, at] of ignored) if (g.frameNo - at > 1800) ignored.delete(addr);
   // The scene heap can give a later enemy the same address.
   const reg = exports.barrierTargets().concat(exports.vampireTargets(), exports.hresvelgrTargets(), exports.axeArmorTargets());
   const owners = new Set(reg.map((e) => e.addr));
@@ -830,7 +857,7 @@ exports.fight = function* (opts = {}) {
     return KEY8[`${sx},${sz}`];
   };
   const life = () => $.gPlayers[0]?.currentStatA ?? 0;
-  let steps = 0, interruptions = 0, healAfter = 0, heavyHits = false, lastLife = life();
+  let steps = 0, interruptions = 0, healAfter = 0, heavyHits = false, lastLife = life(), crowdTrance = false;
   while (exports.where().scene === scene && p && life() > 0 && living().length && S.frame - start < (opts.frames ?? 6000)) {
     if (yield* exports.clearInterruptions(opts)) {
       interruptions++;
@@ -887,6 +914,17 @@ exports.fight = function* (opts = {}) {
       if (opts.trace) opts.trace({ approach: target.boss, reached: r.reached, distance: Math.round(distance(target)) });
       steps++;
       continue;
+    }
+    // A crowd (an arena sealed until its enemy count clears: 3386's ghouls
+    // and bats) outlasts the plain weapon: Solar Django (else Dark),
+    // once per fight, when the trance gauge is full.
+    if (!crowdTrance && !transformed && living().filter((e) => !e.boss).length >= 4 &&
+        exports.solarTranceReady()) {
+      crowdTrance = true;
+      let form = 'solar', changed = yield* exports.enterSolarTrance();
+      if (!changed && exports.darkTranceReady()) { form = 'dark'; changed = yield* exports.enterDarkTrance(); }
+      if (opts.trace) opts.trace({ trance: changed, tranceForm: form, crowd: living().length });
+      if (changed) continue;
     }
     if (target.boss === 'Armor' && pr.tranceAttempt !== interruptions && steps - pr.since >= 8 && exports.darkTranceReady()) {
       pr.tranceAttempt = interruptions;
@@ -984,7 +1022,7 @@ exports.fight = function* (opts = {}) {
     S.restore(best.mid);
     steps++;
     // Some targets are scripted actors or invulnerable during this encounter.
-    if (!target.boss && !target.barrier && steps - pr.since > 40) { ignored.add(target.addr); if (opts.trace) opts.trace({ ignore: target.addr, category: target.category }); }
+    if (!target.boss && !target.barrier && steps - pr.since > 40) { ignored.set(target.addr, g.frameNo); if (opts.trace) opts.trace({ ignore: target.addr, category: target.category }); }
     if (opts.trace && (steps % 10 === 0 || (solarTrance && steps === 1))) {
       const enemies = living();
       const hp = enemies.reduce((sum, enemy) => sum + enemy.health, 0);

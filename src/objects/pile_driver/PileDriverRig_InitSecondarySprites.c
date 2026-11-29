@@ -27,8 +27,9 @@ void PileDriverRig_InitSecondarySprites(struct PileDriverRig *rig)
         sprite->position = rig->position;
         animated->phase = i << 5;
         animated->randomPhase = (u8)PileDriverRig_NextRandom();
-        animated->animationResource = ScriptProc_Start(0x922E, (u16)String_Hash(gUnk_0824DEB0));
-        Anim_SetSequence(&animated->sequence, animated->animationResource, (u16)(5 - ((i + 1) >> 1)), 0, 0);
+        animated->animationResource = ScriptProc_Start(0x922E, String_Hash(gUnk_0824DEB0));
+        Anim_SetSequence(&animated->sequence, animated->animationResource,
+                         (u16)(5 - ((i + 1) >> 1)), 0, 0);
         if (i & 1)
             sprite->flags |= 4;
     }

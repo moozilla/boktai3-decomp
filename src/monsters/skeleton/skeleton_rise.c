@@ -318,9 +318,10 @@ void Skeleton_UpdateRiseRecovery(struct ChaseActor *actor)
             flags = &actor->base.motionFlags;
             if (actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED) {
                 u32 mask = 0x200;
-                u16 blocked = SceneActorChase_FlagComponentBits(
-                    (struct SceneActorChaseFlags16 *)&actor->base.motionFlags, mask);
-                if (blocked || actor->base.animationIndex == 0x67) {
+                u16 blocked;
+                if ((SceneActorChase_FlagComponentBits(
+                        (struct SceneActorChaseFlags16 *)&actor->base.motionFlags, mask)) ||
+                    actor->base.animationIndex == 0x67) {
                     s32 finalQuadrant;
                     SKELETON_PLAY_RISE(0x67, done7, finalQuadrant);
                 done7:

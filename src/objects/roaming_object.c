@@ -21,8 +21,8 @@ s32 RoamingObject_OnDamage(struct SceneActorBody *source, u32 event, s32 amount)
         if (owner->state != 2) {
             if (amount > 0) {
                 struct ContactPackedVector offset;
-                offset.x = event;
-                offset.y = event;
+                offset.x = 0;
+                offset.y = 0;
                 offset.z = 0;
                 DamageNumberDisplay_Show(&owner->collider, amount, 0, &owner->body.position,
                                          &offset, 1);
@@ -33,7 +33,7 @@ s32 RoamingObject_OnDamage(struct SceneActorBody *source, u32 event, s32 amount)
         owner->impulse = amount;
         {
             struct RoamingObjectListener *listener = &owner->listener;
-            listener->flags |= event;
+            listener->flags |= 1;
         }
         RoamingObject_SetState(owner, 2);
     }
@@ -223,8 +223,8 @@ s32 RoamingObjectB_OnDamage(struct ContactCollider *source, u32 event, s32 amoun
         if (owner->state != 2) {
             if (amount > 0) {
                 struct ContactPackedVector offset;
-                offset.x = event;
-                offset.y = event;
+                offset.x = 0;
+                offset.y = 0;
                 offset.z = 0;
                 DamageNumberDisplay_Show(&owner->collider, amount, 0, &owner->body.position,
                                          &offset, 1);
@@ -235,7 +235,7 @@ s32 RoamingObjectB_OnDamage(struct ContactCollider *source, u32 event, s32 amoun
         owner->impulse = amount;
         {
             struct RoamingObjectListener *listener = &owner->listener;
-            listener->flags |= event;
+            listener->flags |= 1;
         }
         RoamingObjectB_SetState(owner, 2);
     }

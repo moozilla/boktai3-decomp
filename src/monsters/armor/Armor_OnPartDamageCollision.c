@@ -99,7 +99,6 @@ void Armor_OnPartDamageCollision(struct ArmorContact *source, struct ArmorContac
     struct SceneVec displacement;
     s16 *health;
     struct ArmorBody *parent;
-    u32 phaseSnapshot;
     u8 *phase;
 
     parent = part->parent;
@@ -124,8 +123,7 @@ void Armor_OnPartDamageCollision(struct ArmorContact *source, struct ArmorContac
         }
     }
 
-    phaseSnapshot = Armor_GetPhase(part, &phase);
-    if ((phaseSnapshot == 2 && part->callback != Armor_DampPartWaveReturn) ||
+    if (((Armor_GetPhase(part, &phase)) == 2 && part->callback != Armor_DampPartWaveReturn) ||
         part->callback == Armor_UpdatePartLungeDelay || part->callback == Armor_UpdatePartLunge ||
         part->callback == SpinningApproach_UpdateSpinRamp ||
         part->callback == SpinningApproach_UpdateApproach ||

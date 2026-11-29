@@ -14,9 +14,10 @@ void Sabata_AdvanceStepFromScript(void)
 {
     struct StateActor *actor = SceneActors_GetBySlot(2);
     struct SabataActorState *p = (struct SabataActorState *)actor;
+    u8 cleared;
     if (p) {
         if (p->requestMode == 0) {
-            BossTask_SetStep(p, 1);
+            p->requestMode = 1;
             SceneActorState_StartAction(actor, 0, 0, 8);
         } else if (p->requestMode == 1) {
             BossTask_SetStep(p, 2);
@@ -25,10 +26,8 @@ void Sabata_AdvanceStepFromScript(void)
             BossTask_SetStep(p, 0);
             SceneActorState_StartAction(actor, 0, 0, 3);
         }
-        {
-            u8 cleared = 0;
-            actor->locked = cleared;
-        }
+        cleared = 0;
+        actor->locked = cleared;
         p->requestPhase = 0;
         p->request = 0;
     }

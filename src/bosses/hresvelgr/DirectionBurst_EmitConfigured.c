@@ -24,23 +24,23 @@ struct ShotG {
 struct ShotE *Hresvelgr_FindInactiveShot(void);
 void EffectVariant_SetProperties(struct ShotE *, u32);
 
-void DirectionBurst_EmitConfigured(const struct XZ *origin, u32 angle, u32 speed, u32 a3, s32 a4,
-                                   u32 a5, u32 param, u32 a7)
+void DirectionBurst_EmitConfigured(const struct XZ *origin, u32 angle, u32 speed, u32 unused3,
+                                   s32 limit, u32 unused5, u32 param, u32 flag)
 {
-    struct ShotG *g = gDirectionBurstEmitter;
-    struct ShotE *e = Hresvelgr_FindInactiveShot();
-    if (e) {
-        g->n++;
-        e->pos = *origin;
-        e->speed = speed;
-        if (a4 <= 0)
-            a7 = 0;
-        MakeOffset(&e->velocity, angle, e->speed);
-        e->flag88 = a7;
-        e->f8e = 0;
-        EffectVariant_SetProperties(e, angle);
-        e->angle = angle;
-        e->param = param;
-        e->flags &= ~1;
+    struct ShotG *emitter = gDirectionBurstEmitter;
+    struct ShotE *shot = Hresvelgr_FindInactiveShot();
+    if (shot) {
+        emitter->n++;
+        shot->pos = *origin;
+        shot->speed = speed;
+        if (limit <= 0)
+            flag = 0;
+        MakeOffset(&shot->velocity, angle, shot->speed);
+        shot->flag88 = flag;
+        shot->f8e = 0;
+        EffectVariant_SetProperties(shot, angle);
+        shot->angle = angle;
+        shot->param = param;
+        shot->flags &= ~1;
     }
 }

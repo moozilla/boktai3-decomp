@@ -7,10 +7,6 @@ struct PaletteBinding {
     u8 unknown0[0x68];
     u16 *palette;
 };
-static inline void SetPalette(struct PaletteBinding *binding, u16 *palette)
-{
-    binding->palette = palette;
-}
 void Kuro_BlendPalette(u8 *actor, s32 step, s32 length)
 {
     const u16 *source = (u16 *)(gPaletteBankData + 0x6120);
@@ -19,12 +15,11 @@ void Kuro_BlendPalette(u8 *actor, s32 step, s32 length)
     s32 i;
     s32 inverse;
     s32 tr;
-    s32 tg;
     s32 tb;
     u32 mask;
     s32 tg_2;
     u32 k1 = 31;
-    SetPalette((struct PaletteBinding *)(actor + 0xe0), output);
+    ((struct PaletteBinding *)(actor + 0xe0))->palette = output;
     step *= 4;
     length *= 4;
     inverse = length - step;
@@ -32,8 +27,7 @@ void Kuro_BlendPalette(u8 *actor, s32 step, s32 length)
     tg_2 = 0;
     tr = 0;
     mask = k1;
-    i = 15;
-    do {
+    for (i = 15; i >= 0; source++, output++, i--) {
         u32 color = *source;
         u32 red = k1;
         u32 green;
@@ -51,9 +45,7 @@ void Kuro_BlendPalette(u8 *actor, s32 step, s32 length)
         }
         red = Div((red * inverse) + (tr * step), length) & mask;
         green = Div((green * inverse) + (tg_2 * step), length) & mask;
-        blue = Div((blue * inverse) + (tb * step), length) & mask;
-        *output = red | ((blue << 10) | (green << 5));
-        source++;
-        output++;
-    } while ((--i) >= 0);
+        *output =
+            red | (((Div((blue * inverse) + (tb * step), length) & mask) << 10) | (green << 5));
+    }
 }

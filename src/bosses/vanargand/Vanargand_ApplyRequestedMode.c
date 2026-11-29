@@ -9,6 +9,7 @@ extern void *gUnk_08612020[];
 void Vanargand_SetPairedMotionParameter(void *, u16);
 s32 Vanargand_ApplyRequestedMode(struct VanargandPairAttack *p)
 {
+    void *callback;
     if (p->requestedAnimation == 0 || p->requestedAnimation > 32)
         return 0;
     {
@@ -17,9 +18,7 @@ s32 Vanargand_ApplyRequestedMode(struct VanargandPairAttack *p)
         p->attackParameter5BA = b;
     }
     Vanargand_SetPairedMotionParameter(p->pair, p->parameter584);
-    {
-        void *callback = gUnk_08612020[p->requestedAnimation];
-        Vanargand_StartReaction(p, p->requestedAnimation, callback);
-    }
+    callback = gUnk_08612020[p->requestedAnimation];
+    Vanargand_StartReaction(p, p->requestedAnimation, callback);
     return 1;
 }

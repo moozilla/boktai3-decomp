@@ -10,11 +10,9 @@ void ResourceStation_InitializeDigits(struct ResourceStation *station)
         *(struct AnimSpriteResource *)station->digitGraphics = *source;
         cursor = station->digitGraphics;
         ResourceHeader_Relocate(cursor, source);
-        {
-            position.x = 0;
-            position.y = 0;
-            position.z = 0;
-        }
+        position.x = 0;
+        position.y = 0;
+        position.z = 0;
         graphics = cursor;
         cursor += sizeof(struct AnimSpriteResource);
         remaining = 3;

@@ -43,22 +43,7 @@ static inline void SceneActorRegistry_ResetRouteState(struct ChaseActor *actor)
                 ActorStatus_ClearInteraction(actor, control);
         }
     }
-    {
-        const u16 *base;
-        const u16 *offset;
-        u32 bank;
-        base = &actor->base.basePaletteBank;
-        offset = &actor->base.paletteOffset;
-        bank = *base;
-        bank += *offset;
-        if (!actor->base.drawableKind)
-            AnimData_SelectPaletteBank(
-                ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->animation,
-                bank);
-        else
-            ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->palette =
-                gPaletteBankData + (bank << 5);
-    }
+    ActorStatus_SetPalette(actor, ActorStatus_DefaultPalette(actor));
     {
         u32 mask = 0xFDFF7FFF;
         *flags &= mask;

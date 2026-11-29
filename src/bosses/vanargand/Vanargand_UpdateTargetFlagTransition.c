@@ -8,8 +8,7 @@ void Vanargand_UpdateTargetFlagTransition(struct VanargandPairAttack *p)
     if (p->finished) {
         struct Player *player = p->player;
         u32 mask = 0x1000;
-        u32 flags = player->statusFlags & mask;
-        if (!flags) {
+        if (!(player->statusFlags & mask)) {
             Vanargand_EnterActionPhase(p, 13);
             return;
         } else {

@@ -30,10 +30,10 @@ void Armor_RetractPartStretch(struct ArmorPart *p)
         gRandomIndex = (gRandomIndex + 1) & 1023;
         random = *(gRandomTable + gRandomIndex);
         one = 1;
-        random &= one;
+        random &= 1;
         p->direction = random ? 1 : -1;
-        p->byte11E = one;
-        p->byte11F = one;
+        p->byte11E = 1;
+        p->byte11F = 1;
         p->flags119 |= one;
     }
 }

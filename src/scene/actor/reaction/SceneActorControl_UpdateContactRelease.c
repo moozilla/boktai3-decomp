@@ -2,6 +2,8 @@
 #include "scene/actor/scene_actor_control_phase.h"
 #include "engine/math/movement_curve.h"
 #include "scene/collision/scene_actor_contacts.h"
+#include "scene/motion/scene_actor_chase_shared.h"
+#include "scene/motion/scene_actor_displacement.h"
 // confidence=low: animate contact release, then resume the saved actor callback.
 s32 Math_Atan2(s32, s32);
 void SceneActorEffect_PlayCategorySound(u32, u32, u32);
@@ -15,17 +17,6 @@ static inline s32 Angle(s32 angle)
         angle += 256;
     return angle;
 }
-struct ContactTargetView {
-    u8 unknown0[0xC];
-    struct ContactPosition position;
-};
-static inline void SetActorFlags(struct ChaseActor *input, u32 mask)
-{
-    u32 value = mask;
-    value |= input->base.reactionFlags;
-    input->base.reactionFlags = value;
-}
-
 static inline s32 RelativeAngle(s32 x, s32 z, s32 facing)
 {
     return Angle(Math_Atan2(x, z) - facing);
@@ -39,7 +30,8 @@ void SceneActorControl_UpdateContactRelease(struct ChaseActor *actor, s32 frame)
         SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     MovementCurve_SubtractPositions(
         &delta, &actor->base.body.position,
-        &((struct ContactTargetView *)((struct SceneActorContactNode *)group->contactNode)->object)
+        &((struct SceneActorChaseTarget *)((struct SceneActorContactNode *)group->contactNode)
+              ->object)
              ->position);
     RelativeAngle(delta.x, delta.z, actor->base.body.direction);
     if (frame > 59) {
@@ -53,16 +45,13 @@ void SceneActorControl_UpdateContactRelease(struct ChaseActor *actor, s32 frame)
                 SceneActorContacts_ReleaseNode(group->contactNode);
             }
             if ((frame >> 2) & 1)
-                SetActorFlags(actor, 0x20);
+                SceneActorChase_SetReactionFlags(actor, 0x20);
             if (!actor->base.drawableKind) {
-                struct Sequence {
-                    u8 pad[14];
-                    u16 elapsed;
-                };
-                struct Sequence *s = (void *)(((u8 *)actor->base.drawable) + 0x48);
-                s->elapsed = 0;
+                struct DisplaySequenceState *status =
+                    &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
+                status->elapsed = 0;
             } else
-                *((u16 *)(((u8 *)actor->base.drawable) + 0x2C)) = 0;
+                ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->state2C = 0;
         }
         if (actor->base.restart) {
             Callback_InvokeActor(actor, group->interactionCallback);

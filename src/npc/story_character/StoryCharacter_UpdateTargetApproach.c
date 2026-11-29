@@ -38,12 +38,6 @@ struct Actor {
     u8 pad210[212];
     int (*callback)(struct Actor *);
 };
-struct Map {
-    u32 pad;
-    u8 *cells;
-    u8 pad8[28];
-    u16 rows[1];
-};
 u8 *TerrainModifiers_FindCellOverride(int, int);
 extern const s16 gUnk_086149C4[];
 int Actor_PlayAnimationEntry(struct Actor *, int, int, int, int);
@@ -58,22 +52,6 @@ static inline int scale(int v)
     if (v >= 0)
         return v >> 12;
     return -((-v) >> 12);
-}
-static inline u8 *cell(int i)
-{
-    u8 *p = TerrainModifiers_FindCellOverride(i, 1);
-    if (p)
-        return p + 4;
-    return ((struct Map *)gTerrainMap)->cells + 12 + i * 4;
-}
-static inline int height(struct Vec *pos)
-{
-    int x = pos->x >> 8, z = pos->z >> 8, index;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        index = 0;
-    else
-        index = ((struct Map *)gTerrainMap)->rows[z] + x;
-    return (*cell(index) & 15) << 8;
 }
 static inline u32 walkAnimation(struct Actor *p)
 {
@@ -121,48 +99,54 @@ static inline u32 walkAnimation(struct Actor *p)
 // Actor_UpdateRunToPosition without the callback test, choosing animation 9 for kind 27.
 void StoryCharacter_UpdateTargetApproach(void *unused, struct Actor *p)
 {
+    struct Vec *pos;
+    struct Vec *target;
+    int dx;
+    int dz;
+    u32 distance;
+    u32 limit;
+    struct Vec *from;
+    struct Vec *to;
+    int value;
+    u8 *out;
     if (p->entered) {
         p->entered = 0;
         p->done = 0;
         Actor_PlayAnimationEntry(p, walkAnimation(p), 1, 0, 4);
         p->phase = 0;
     }
-    {
-        struct Vec *pos = &p->pos;
-        struct Vec *target = &p->target;
-        int dx = target->x - pos->x;
-        int dz = target->z - pos->z;
-        u32 distance = dx * dx + dz * dz;
-        u32 limit = p->speedSquared;
-        struct Vec *from = pos;
-        struct Vec *to = target;
+    pos = &p->pos;
+    target = &p->target;
+    dx = target->x - pos->x;
+    dz = target->z - pos->z;
+    distance = dx * dx + dz * dz;
+    limit = p->speedSquared;
+    from = pos;
+    to = target;
 
-        if (distance <= limit) {
-            p->pos = p->target;
-            p->done = 1;
-        } else {
-            u8 *ap = &p->angle;
-            struct Vec *vel = &p->velocity;
-            int angle = *ap;
-            int speed = p->speed;
+    if (distance <= limit) {
+        p->pos = p->target;
+        p->done = 1;
+    } else {
+        u8 *ap = &p->angle;
+        struct Vec *vel = &p->velocity;
+        int angle = *ap;
+        int speed = p->speed;
 
-            s32 product = speed * gUnk_086149C4[(angle + 64) & 255];
-            u8 *savedAngle = ap;
+        s32 product = speed * gUnk_086149C4[(angle + 64) & 255];
+        u8 *savedAngle = ap;
 
-            vel->x = scale(product);
-            vel->y = 0;
-            vel->z = scale(speed * gUnk_086149C4[angle]);
-            p->targetAngle = Math_Atan2(to->x - from->x, to->z - from->z);
-            {
-                int value = p->targetAngle;
-                u8 *out = savedAngle;
+        vel->x = scale(product);
+        vel->y = 0;
+        vel->z = scale(speed * gUnk_086149C4[angle]);
+        p->targetAngle = Math_Atan2(to->x - from->x, to->z - from->z);
+        value = p->targetAngle;
+        out = savedAngle;
 
-                *out = value;
-                p->facing8 = SceneFacing_EightWay(value);
-                p->facing4 = SceneFacing_FourWay(value);
-            }
-            Actor_PlayAnimationEntry(p, walkAnimation(p), 1, 0, 1);
-        }
-        Actor_PlayFootstepSound(p, 3);
+        *out = value;
+        p->facing8 = SceneFacing_EightWay(value);
+        p->facing4 = SceneFacing_FourWay(value);
+        Actor_PlayAnimationEntry(p, walkAnimation(p), 1, 0, 1);
     }
+    Actor_PlayFootstepSound(p, 3);
 }

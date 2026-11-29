@@ -74,6 +74,13 @@ void sub_08027214(struct StateActor *base, s32 tick)
 {
     struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)base;
     u8 *pos;
+    s32 direction;
+    u32 mask;
+    u32 resource;
+    u32 mode;
+    u32 step;
+    s16 *origin;
+    s32 angle;
 
     if (base->actionChanged) {
         base->actionChanged = 0;
@@ -83,17 +90,14 @@ void sub_08027214(struct StateActor *base, s32 tick)
             struct DeathState state;
             s32 sequence;
             base->bodyDirection = angle;
-            {
-                s32 direction = (base->bodyDirection + 0x60) >> 6;
-                u32 mask = 3;
-                mask &= direction;
-                base->animationFacing4 = mask;
-            }
+            direction = (base->bodyDirection + 0x60) >> 6;
+            mask = 3;
+            mask &= direction;
+            base->animationFacing4 = mask;
             {
                 s32 direction = (base->bodyDirection + 0x70) >> 5;
                 state.value = 7;
-                direction = (u8)direction & state.value;
-                base->animationFacing8 = direction;
+                base->animationFacing8 = direction & state.value;
             }
             sequence = (actor->graphics.animationFlags & 1) ? 0xB : 0x31;
             SceneActors_StartDirectionalAnimation(base, &actor->animation,
@@ -117,14 +121,12 @@ void sub_08027214(struct StateActor *base, s32 tick)
                 Sound_PlaySongChecked(0x359);
             }
         }
-        {
-            u32 resource = SceneActorGraphics_GetResourceId(actor);
-            u32 mode = 2;
-            u32 step = 1;
-            actor->graphics.resourceId = resource;
-            actor->graphics.effectMode = mode;
-            actor->graphics.effectDuration = step;
-        }
+        resource = SceneActorGraphics_GetResourceId(actor);
+        mode = 2;
+        step = 1;
+        actor->graphics.resourceId = resource;
+        actor->graphics.effectMode = mode;
+        actor->graphics.effectDuration = step;
         if (actor->graphics.effectMode == 2) {
             actor->graphics.effectScale = 2;
         } else if (actor->graphics.effectMode == 1) {
@@ -139,7 +141,7 @@ void sub_08027214(struct StateActor *base, s32 tick)
     }
 
     if (Death_GetTerrainHeight((struct Pos16 *)&base->target) <
-            (u32)actor->graphics.recoveryGroundHeight ||
+            actor->graphics.recoveryGroundHeight ||
         Death_CellBlocks((struct Pos16 *)&base->target)) {
         actor->graphics.retreatFrames = 8;
     }
@@ -147,13 +149,9 @@ void sub_08027214(struct StateActor *base, s32 tick)
     pos = (u8 *)&base->target;
     if (actor->graphics.retreatFrames) {
         actor->graphics.retreatFrames--;
-        {
-            s16 *origin = &actor->retreatTarget.x;
-            s32 dx = origin[0] - *(s16 *)(pos + 0);
-            s32 dy = origin[2] - *(s16 *)(pos + 4);
-            s32 angle = Math_Atan2(dx, dy);
-            Death_SetVelocity((struct ContactPosition *)base->motion, angle, 20);
-        }
+        origin = &actor->retreatTarget.x;
+        angle = Math_Atan2(origin[0] - *(s16 *)(pos + 0), origin[2] - *(s16 *)(pos + 4));
+        Death_SetVelocity((struct ContactPosition *)base->motion, angle, 20);
     }
 
     switch (base->reactionPhase) {
@@ -215,14 +213,13 @@ void sub_08027214(struct StateActor *base, s32 tick)
             }
             break;
         case 6:
+        default:
             break;
         case 7:
             actor->graphics.reactionDelay = 8;
             if (base->reactionTimer > 0xEF) {
                 SceneActorState_EnterReactionPhase(base, 5);
             }
-            break;
-        default:
             break;
     }
     base->reactionTimer += 1;

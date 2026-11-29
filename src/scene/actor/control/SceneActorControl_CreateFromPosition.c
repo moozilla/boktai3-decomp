@@ -10,16 +10,15 @@ u32 AreaEffect_HasEnabledTerrainValue(s32);
 void SceneActorControl_InitCollider(struct SceneActorControlSlot *, s32, s32);
 s32 SceneActorControl_CreateFromPosition(const struct SceneActorControlInput *input)
 {
-    struct SceneActorControlManager *found = gSceneActorControlManager;
     struct SceneActorControlManager *p;
     struct SceneActorControlSlot *slot, *sprite;
     u8 unused, sequence;
-    if (!found) {
+    if (!gSceneActorControlManager) {
         p = SceneActorControl_EnsureSingleton();
         if (!p)
             return -1;
     } else
-        p = found;
+        p = gSceneActorControlManager;
     slot = SceneActorControl_AllocateSlot(p);
     if (!slot)
         return -1;

@@ -51,7 +51,6 @@ s32 DragonPuppy_UpdateCombat(struct DragonPuppy *p)
                                    p->collider.costFlags == 4, p->hudValue148);
         }
         if (p->health <= 0) {
-            s32 count;
             p->defeated = 1;
             Sound_PlaySong(0x530);
             {
@@ -65,8 +64,9 @@ s32 DragonPuppy_UpdateCombat(struct DragonPuppy *p)
             size.x = 24;
             size.y = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 1;
             size.z = 24;
-            count = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 4;
-            ImpactParticleGroup_SpawnBouncing(count, 0x16, &position, &velocity, &size, 15, 15);
+            ImpactParticleGroup_SpawnBouncing(
+                ((ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 4), 0x16, &position,
+                &velocity, &size, 15, 15);
             Anim_RestartSequence(&p->animation, p->deathAnimation, 5, p->deathVariant, 0);
             AnimData_SelectPaletteBank(p->palette, 0x1b9);
             p->flashTimer = 0;

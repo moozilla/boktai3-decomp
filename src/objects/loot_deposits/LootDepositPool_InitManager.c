@@ -7,5 +7,6 @@ s32 LootDepositPool_InitManager(struct CallbackPool *pool)
 {
     pool->sequenceResource = ScriptProc_Start(0x922E, 0x74C9);
     gActorGroupPool = pool;
-    return pool->activeMask = 0;
+    pool->activeMask = 0;
+    return 0;
 }

@@ -5,16 +5,11 @@ u8 sub_0822B5FC(void *point)
 {
     struct SceneStimulusState *state = gSceneStimulusState;
     s32 i;
-    if (state != NULL)
-        goto search;
-    goto none;
-found:
-    return 1;
-search:
+    if (!state)
+        return 0;
     for (i = 0; i < 16; i++) {
         if (state->ids[i] > 0 && Terrain_IsPositionInBox((u16)state->ids[i], point))
-            goto found;
+            return 1;
     }
-none:
     return 0;
 }

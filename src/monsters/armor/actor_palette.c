@@ -5,18 +5,14 @@ void ArmorPalette_CopyKindBanks(struct ArmorPaletteController *controller, void 
 {
     u16 *from;
     u16 *to;
-    u8 *index;
-    from = (u16 *)((u8 *)data + (first << 5));
-    index = &controller->bank;
-    to = controller->palettes[*index];
+    from = (u16 *)(data + (first << 5));
+    Palette_CopyBank((controller->palettes[controller->bank]), from);
+    from = (u16 *)(data + ((first + 1) << 5));
+    Palette_CopyBank((controller->palettes[controller->bank + 1]), from);
+    from = (u16 *)(data + ((first + 2) << 5));
+    to = controller->palettes[controller->bank + 2];
     Palette_CopyBank(to, from);
-    from = (u16 *)((u8 *)data + ((first + 1) << 5));
-    to = controller->palettes[*index + 1];
-    Palette_CopyBank(to, from);
-    from = (u16 *)((u8 *)data + ((first + 2) << 5));
-    to = controller->palettes[*index + 2];
-    Palette_CopyBank(to, from);
-    from = (u16 *)((u8 *)data + (extra << 5));
+    from = (u16 *)(data + (extra << 5));
     to = controller->palettes[controller->otherBank];
     Palette_CopyBank(to, from);
 }
@@ -59,17 +55,15 @@ void Armor_BindPaletteBanks(struct SceneCombatActor *actor)
 {
     struct ArmorPaletteController *controller = &actor->paletteController;
     u32 index = actor->kind;
-    u32 resource;
     void *source;
     u32 tag;
     u32 bank, otherBank;
 
     if (actor->flags & 0x200)
         index += 4;
-    resource = gUnk_0824E8A8[index];
-    if (resource != 0) {
-        source = (u8 *)ScriptProc_Start(0x92b3, resource) + 0x14;
-        tag = 0xf000 | resource;
+    if (gUnk_0824E8A8[index] != 0) {
+        source = ScriptProc_Start(0x92b3, gUnk_0824E8A8[index]) + 0x14;
+        tag = 0xf000 | gUnk_0824E8A8[index];
     } else {
         source = gPaletteBankData + 0x41e0;
         tag = 0xf20f;
@@ -363,7 +357,7 @@ void Palette_UpdatePulseFade(struct ArmorPaletteController *controller)
         red = controller->palettes[controller->bank + 1][1];
         green = (red >> 5) & 31;
         blue = (red >> 10) & 31;
-        red = red & 31;
+        red &= 31;
         red = (red * (32 - controller->timer)) >> 5;
         green = (green * (32 - controller->timer)) >> 5;
         blue = (blue * (32 - controller->timer)) >> 5;
@@ -371,7 +365,7 @@ void Palette_UpdatePulseFade(struct ArmorPaletteController *controller)
         red = controller->palettes[controller->bank + 2][1];
         green = (red >> 5) & 31;
         blue = (red >> 10) & 31;
-        red = red & 31;
+        red &= 31;
         red = (red * (32 - controller->timer)) >> 5;
         green = (green * (32 - controller->timer)) >> 5;
         blue = (blue * (32 - controller->timer)) >> 5;
@@ -380,7 +374,7 @@ void Palette_UpdatePulseFade(struct ArmorPaletteController *controller)
         red = controller->palettes[controller->bank + 1][1];
         green = (red >> 5) & 31;
         blue = (red >> 10) & 31;
-        red = red & 31;
+        red &= 31;
         red = (red * (controller->timer - 32)) >> 5;
         green = (green * (controller->timer - 32)) >> 5;
         blue = (blue * (controller->timer - 32)) >> 5;
@@ -388,7 +382,7 @@ void Palette_UpdatePulseFade(struct ArmorPaletteController *controller)
         red = controller->palettes[controller->bank + 2][1];
         green = (red >> 5) & 31;
         blue = (red >> 10) & 31;
-        red = red & 31;
+        red &= 31;
         red = (red * (controller->timer - 32)) >> 5;
         green = (green * (controller->timer - 32)) >> 5;
         blue = (blue * (controller->timer - 32)) >> 5;

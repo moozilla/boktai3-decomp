@@ -3,7 +3,8 @@
 #include "objects/deck_cannons/cannon_battery_sprite_layout.h"
 #include "objects/deck_cannons/cannon_battery_position_layout.h"
 struct CannonBatteryCannon {
-    u32 update, destroy;
+    void (*update)(void *);
+    void (*destroy)(void *);
     u8 animation[0x1C];
     struct CannonBatterySprite sprite;
     struct CannonBatteryPosition position;
@@ -24,6 +25,8 @@ extern u8 gUnk_0824F6D8[], gUnk_0824F6E0[];
 void DeckCannon_InitCannon(struct CannonBatteryCannon *p, s32 x, s32 y, s32 z, s32 flip)
 {
     struct CannonBatterySprite *sprite;
+    void (*update)(void *);
+    void (*destroy)(void *);
     DeckCannon_LoadAnimation();
     AnimData_Load(p->animation, 0x8D95);
     AnimData_SelectPaletteBank(p->animation, 0x8F);
@@ -47,10 +50,8 @@ void DeckCannon_InitCannon(struct CannonBatteryCannon *p, s32 x, s32 y, s32 z, s
     Collider_SetBodyProperties(p->collider, 0, 0x100, 0);
     Collider_SetCallback(p->collider, CallbackSlot_StartWhenTimerReady, p);
     Collider_Refresh(p->collider);
-    {
-        u32 update = (u32)DeckCannon_UpdateCannon;
-        u32 destroy = (u32)DeckCannon_DestroyCannon;
-        p->update = update;
-        p->destroy = destroy;
-    }
+    update = DeckCannon_UpdateCannon;
+    destroy = DeckCannon_DestroyCannon;
+    p->update = update;
+    p->destroy = destroy;
 }

@@ -1,25 +1,23 @@
 #include "global.h"
+#include "objects/sun_orb/sun_orb_effect.h"
 #include "engine/ram.h"
-struct E {
-    u8 p[0x3ac];
-};
-void OrbitEffect_InitSlot(u8 *, struct E *, s32);
+void OrbitEffect_InitSlot(struct OrbitEffectManager *, struct OrbitEffect *, s32);
 void AnimData_Load(u8 *, u32);
 u32 SceneActors_GetBySlot(u32);
-u32 SunOrb_InitManager(u8 *a)
+u32 SunOrb_InitManager(struct OrbitEffectManager *manager)
 {
-    struct E *e;
+    struct OrbitEffect *slot;
     s32 i;
-    gSlotController = a;
-    *(u32 *)(a + 0x18) = 0;
-    e = (struct E *)(a + 0x38);
+    gSlotController = (u8 *)manager;
+    manager->activeSlots = 0;
+    slot = manager->slots;
     i = 0;
     do {
-        OrbitEffect_InitSlot(a, e, i);
+        OrbitEffect_InitSlot(manager, slot, i);
         i++;
-        e++;
-    } while (i <= 3);
-    AnimData_Load(a + 0x1c, 0x3641);
-    *(u32 *)(a + 0xEF4) = SceneActors_GetBySlot(7);
+        slot++;
+    } while (i < 4);
+    AnimData_Load(manager->animation, 0x3641);
+    manager->target = (struct OrbitEffectTarget *)SceneActors_GetBySlot(7);
     return 0;
 }

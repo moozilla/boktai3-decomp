@@ -8,10 +8,6 @@ static inline s32 scale24(s32 value)
 {
     return value >= 0 ? value >> 24 : -((-value) >> 24);
 }
-static inline u32 readWord(const u16 *table, u32 index)
-{
-    return table[index];
-}
 #define SCALE12(out, n)                                                                            \
     do {                                                                                           \
         (out) = scale12(n);                                                                        \
@@ -19,17 +15,15 @@ static inline u32 readWord(const u16 *table, u32 index)
 void PileDriverRig_TickWandering(struct PileDriverRig *rig)
 {
     u32 angle;
-    u32 turnStep;
     s32 value;
     s32 wave;
     s32 x;
     s32 z;
     u16 *timer;
-    turnStep = (u16)rig->turnStep;
     if (rig->turnStep < rig->turnRate)
-        rig->turnStep = turnStep + 1;
+        rig->turnStep++;
     else if (rig->turnStep > rig->turnRate)
-        rig->turnStep = turnStep - 1;
+        rig->turnStep--;
     timer = &rig->turnDuration;
     if (--*timer == 0) {
 

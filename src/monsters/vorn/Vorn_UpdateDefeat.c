@@ -71,8 +71,7 @@ void Vorn_UpdateDefeat(struct ChaseActor *actor)
             Sound_PlaySong(0x12A);
         Vorn_ClearRoute(actor, &actor->group.common.control, 0);
         {
-            struct ContactCollider *collider = &actor->base.colliderA;
-            collider->flags |= 4;
+            (&actor->base.colliderA)->flags |= 4;
         }
         Vorn_SendMessage(actor);
     }

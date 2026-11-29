@@ -9,36 +9,25 @@ struct ChaseActor *sub_0806F06C(const struct ContactPosition *center,
     do {
     repeat: {
         struct ChaseActor *a = SceneActorRegistry_FindAvailableAfterId(*cursor);
-        if (!a) {
+        struct SceneActorBody *body;
+        if (!a)
             return 0;
-        }
-        {
-            if (ActorStatus_HasStatusFlags(a, 0x400)) {
-                continue;
-            }
-        }
+        if (ActorStatus_HasStatusFlags(a, 0x400))
+            continue;
         *cursor = a->base.body.id;
-        {
-            struct SceneActorBody *body = &a->base.body;
-            if (ActorStatus_IsDown(a)) {
-                continue;
-            }
-            if (center->x - radius->x > body->position.x ||
-                ((center->x + radius->x) < body->position.x)) {
-                if (++i <= 19)
-                    goto repeat;
+        body = &a->base.body;
+        if (ActorStatus_IsDown(a))
+            continue;
+        if (center->x - radius->x > body->position.x || center->x + radius->x < body->position.x) {
+            if (++i > 19)
                 return 0;
-            }
-            if (center->y - radius->y > body->position.y ||
-                ((center->y + radius->y) < body->position.y)) {
-                continue;
-            }
-            if (center->z - radius->z > body->position.z ||
-                ((center->z + radius->z) < body->position.z)) {
-                continue;
-            }
-            return a;
+            goto repeat;
         }
+        if (center->y - radius->y > body->position.y || center->y + radius->y < body->position.y)
+            continue;
+        if (center->z - radius->z > body->position.z || center->z + radius->z < body->position.z)
+            continue;
+        return a;
     }
     } while (++i <= 19);
     return 0;

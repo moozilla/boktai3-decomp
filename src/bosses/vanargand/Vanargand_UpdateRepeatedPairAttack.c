@@ -14,14 +14,13 @@ void Vanargand_UpdateRepeatedPairAttack(struct VanargandPairAttack *p)
 {
     s32 callbackResult;
     s32 phase;
+    u32 mask;
     if (p->mode == 1) {
         u32 mask = 0x40000;
         p->flags |= mask;
     }
-    {
-        u32 mask = 0x40;
-        p->flags |= mask;
-    }
+    mask = 0x40;
+    p->flags |= mask;
     Vanargand_SetPendingCue(p, 0);
     callbackResult = p->callback(p);
     if ((s16)callbackResult > 0)

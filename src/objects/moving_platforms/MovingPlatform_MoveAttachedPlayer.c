@@ -18,9 +18,6 @@ void MovingPlatform_MoveAttachedPlayer(struct NamedObject *object)
             MovingPlatform_ResolveAttachmentPosition(&target, &gPlayers[0]->position, object);
             Player_SetPositionAndSave(gPlayers[0], &target);
         }
-        {
-            u32 mask = ~0x100;
-            object->flags = mask & object->flags;
-        }
+        MovingPlatform_DisableFlags(0x100, object);
     }
 }

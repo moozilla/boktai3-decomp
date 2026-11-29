@@ -14,7 +14,6 @@ u32 CountBats_InitializeSlot(struct ContactSwarm *pool, struct ContactSwarmSlot 
 {
     struct ContactPackedVector bounds;
     struct ContactPackedVector offset;
-    struct ContactSwarmGraphics *graphics;
     struct ContactSwarmSprite *sprite;
     struct ContactCollider *collider;
     slot->direction = 0;
@@ -22,11 +21,10 @@ u32 CountBats_InitializeSlot(struct ContactSwarm *pool, struct ContactSwarmSlot 
     slot->state = 0;
     slot->enter = 1;
     slot->stateFrame = 0;
-    graphics = &slot->display.animation.draw.graphics;
-    AnimData_Load(graphics, 0xDA6D);
-    selectSwarmSlotPalette(graphics);
+    AnimData_Load(&slot->display.animation.draw.graphics, 0xDA6D);
+    selectSwarmSlotPalette(&slot->display.animation.draw.graphics);
     sprite = &slot->display.animation.draw.sprite;
-    Sprite_Init(sprite, graphics, 1);
+    Sprite_Init(sprite, &slot->display.animation.draw.graphics, 1);
     sprite->priority = 2;
     ZeroFill8(&sprite->position);
     Shadow_Initialize(slot->shadow, &sprite->position, 0);

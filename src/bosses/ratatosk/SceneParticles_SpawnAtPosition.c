@@ -20,6 +20,12 @@ s32 SceneParticles_SpawnAtPosition(struct ParticleConfig *config, struct Contact
     struct Particle *e;
     s32 slot;
     u32 zero2;
+    s16 *vel;
+    s32 angle;
+    s32 speed;
+    s32 x;
+    s32 zero;
+    s32 z;
     if (!pool) {
         Ratatosk_CreateParticlePool();
         return -1;
@@ -32,20 +38,16 @@ s32 SceneParticles_SpawnAtPosition(struct ParticleConfig *config, struct Contact
     e->age = 0;
     e->fallDistance = 0;
     e->fallSpeed = 0;
-    {
-        s16 *vel = &e->velocity.x;
-        s32 angle = config->angle;
-        s32 speed = config->mode;
-        s32 x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
-        s32 zero = 0;
-        vel[0] = x;
-        vel[1] = zero;
-        {
-            s32 z = Scale(gUnk_086149C4[angle & 255] * speed);
-            zero2 = 0;
-            vel[2] = z;
-        }
-    }
+    vel = &e->velocity.x;
+    angle = config->angle;
+    speed = config->mode;
+    x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
+    zero = 0;
+    vel[0] = x;
+    vel[1] = zero;
+    z = Scale(gUnk_086149C4[angle & 255] * speed);
+    zero2 = 0;
+    vel[2] = z;
     {
         u32 zero = zero2;
         e->sprite.position = *position;

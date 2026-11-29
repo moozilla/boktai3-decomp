@@ -41,14 +41,13 @@ s32 PoisonHand_UpdateEmergence(struct PoisonHand *hand)
     struct SceneVec position;
     struct ContactPosition velocity;
     s32 angle;
-    s32 jitter;
     u32 attributes;
     u32 palette;
     PoisonHand_CopyPosition(&position, (struct SceneVec *)&hand->sprite.position);
     position.y += 0x80;
     angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
-    jitter = ParticleRandom_ReadDirectSample(gRandomTable);
-    Polar(&velocity, angle, hand->spread + (jitter & 15) - 8);
+    Polar(&velocity, angle,
+          hand->spread + ((ParticleRandom_ReadDirectSample(gRandomTable)) & 15) - 8);
     attributes = 0x8000;
     palette = 0x1c5;
     if (Mod(hand->countdown, 10) == 0 && hand->countdown > 90) {

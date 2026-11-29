@@ -146,6 +146,8 @@ int SabataPosition_BeginReaction(struct SabataActorState *actor, int kind, int d
     struct SceneActorBody *body = &actor->body;
     void (*callback)(void *);
     u32 requestedState;
+    int rq;
+    u32 mask;
     switch (kind) {
         case 0: {
             int state;
@@ -155,7 +157,7 @@ int SabataPosition_BeginReaction(struct SabataActorState *actor, int kind, int d
             SabataPosition_StartReaction(actor, 0, 0);
             callback = Sabata_UpdateHitJitter;
             state = 0xb;
-            actor->controlPhase = state;
+            actor->controlPhase = 0xb;
             actor->stateCallback = callback;
             actor->stateTicks = kind;
             actor->changed = 1;
@@ -166,10 +168,8 @@ int SabataPosition_BeginReaction(struct SabataActorState *actor, int kind, int d
         }
         case 2:
             SabataPosition_StartReaction(actor, 1, 0);
-            {
-                int rq = 0xc;
-                actor->state = rq;
-            }
+            rq = 0xc;
+            actor->state = rq;
             actor->direction = body->direction + 0x80;
             break;
         case 1: {
@@ -177,10 +177,8 @@ int SabataPosition_BeginReaction(struct SabataActorState *actor, int kind, int d
             u8 *dst = &actor->direction;
             int zero = 0;
             *dst = angle;
-            {
-                u32 mask = 2;
-                actor->flags |= mask;
-            }
+            mask = 2;
+            actor->flags |= mask;
             SabataPosition_StartReaction(actor, 3, zero);
             requestedState = 0xd;
             actor->state = requestedState;

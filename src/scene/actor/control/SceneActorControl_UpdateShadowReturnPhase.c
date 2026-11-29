@@ -17,7 +17,7 @@ void SceneActorControl_UpdateShadowReturnPhase(struct ChaseActor *actor)
 {
     struct SceneActorControlState *control = SceneActorControl_GetState(actor);
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        SceneActorTerrain_InstallControl(actor, (void *)SceneActorControl_UpdateShadowReturn, 35);
+        SceneActorTerrain_InstallControl(actor, SceneActorControl_UpdateShadowReturn, 35);
         {
             u32 *flags = &actor->base.statusFlags;
             u32 mask = ~0x100000;

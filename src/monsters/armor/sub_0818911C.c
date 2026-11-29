@@ -50,6 +50,8 @@ void sub_0818911C(void *arg0)
     s32 targetX, targetZ, actorX, actorZ;
     s32 gridX, gridZ, absoluteX, absZ, total;
     u8 *decision;
+    s32 dir;
+    struct ArmorTarget *target;
 
     if (a->attackCooldown > 0) {
         a->attackCooldown--;
@@ -89,7 +91,7 @@ void sub_0818911C(void *arg0)
                         ActorController_SetBehavior(a, 0x25);
                     a->decision = 1;
                     a->attackCooldown = 0x168;
-                } else if (a->fastMode != 0 || a->secondaryCooldown <= 0)
+                } else if (a->fastMode || a->secondaryCooldown <= 0)
                     ActorController_SetBehavior(a, 0x26);
                 else
                     ActorController_SetBehavior(a, 2);
@@ -101,34 +103,31 @@ void sub_0818911C(void *arg0)
                 }
                 total = absoluteX + absZ;
                 if (total > 5) {
-                    if (a->fastMode != 0 || a->secondaryCooldown <= 0)
+                    if (a->fastMode || a->secondaryCooldown <= 0)
                         ActorController_SetBehavior(a, 0x26);
                     else
                         ActorController_SetBehavior(a, 2);
                     a->decision = 0;
                     return;
                 }
-                {
-                    s32 dir;
-                    struct ArmorTarget *target = (struct ArmorTarget *)gGameState;
-                    dir = Math_Atan2(target->x - a->x, target->z - a->z);
-                    dir = (dir + 0x20) & 0xC0;
-                    if (a->facing == dir && total <= 1) {
-                        ActorController_SetBehavior(a, 3);
-                        return;
-                    }
-                    if (a->attackCooldown <= 0 && (gridX == 0 || gridZ == 0)) {
-                        if (a->fastMode != 0) {
-                            ActorController_SetBehavior(a, 0x24);
-                        } else {
-                            ActorController_SetBehavior(a, 0x18);
-                        }
-                        a->attackCooldown = 0x168;
-                    } else if (a->fastMode != 0 || a->secondaryCooldown <= 0)
-                        ActorController_SetBehavior(a, 0x27);
-                    else
-                        ActorController_SetBehavior(a, 0x25);
+                target = (struct ArmorTarget *)gGameState;
+                dir = Math_Atan2(target->x - a->x, target->z - a->z);
+                dir = (dir + 0x20) & 0xC0;
+                if (a->facing == dir && total <= 1) {
+                    ActorController_SetBehavior(a, 3);
+                    return;
                 }
+                if (a->attackCooldown <= 0 && (gridX == 0 || gridZ == 0)) {
+                    if (a->fastMode) {
+                        ActorController_SetBehavior(a, 0x24);
+                    } else {
+                        ActorController_SetBehavior(a, 0x18);
+                    }
+                    a->attackCooldown = 0x168;
+                } else if (a->fastMode || a->secondaryCooldown <= 0)
+                    ActorController_SetBehavior(a, 0x27);
+                else
+                    ActorController_SetBehavior(a, 0x25);
                 return;
             case 2:
                 ActorController_SetBehavior(a, 3);
@@ -145,7 +144,7 @@ void sub_0818911C(void *arg0)
                     a->decision = 0;
                     a->collisionCooldown = 0;
                 } else {
-                    if (a->fastMode != 0) {
+                    if (a->fastMode) {
                         ActorController_SetBehavior(a, 0xc);
                         a->decision = 0;
                         a->collisionCooldown = 0;
@@ -181,7 +180,7 @@ void sub_0818911C(void *arg0)
                     ActorController_SetBehavior(a, 0x25);
                 a->decision = 1;
                 a->attackCooldown = 0x168;
-            } else if (a->fastMode != 0 || a->secondaryCooldown <= 0)
+            } else if (a->fastMode || a->secondaryCooldown <= 0)
                 ActorController_SetBehavior(a, 0x26);
             else
                 ActorController_SetBehavior(a, 2);
@@ -193,33 +192,30 @@ void sub_0818911C(void *arg0)
             }
             total = absoluteX + absZ;
             if (total > 5) {
-                if (a->fastMode != 0 || a->secondaryCooldown <= 0)
+                if (a->fastMode || a->secondaryCooldown <= 0)
                     ActorController_SetBehavior(a, 0x26);
                 else
                     ActorController_SetBehavior(a, 2);
                 a->decision = 0;
                 return;
             }
-            {
-                s32 dir;
-                dir = Math_Atan2(targetX - actorX, targetZ - actorZ);
-                dir = (dir + 0x20) & 0xC0;
-                if (a->facing == dir && total <= 1) {
-                    ActorController_SetBehavior(a, 3);
-                    return;
-                }
-                if (a->attackCooldown <= 0 && (gridX == 0 || gridZ == 0)) {
-                    if (a->fastMode != 0) {
-                        ActorController_SetBehavior(a, 0x24);
-                    } else {
-                        ActorController_SetBehavior(a, 0x18);
-                    }
-                    a->attackCooldown = 0x168;
-                } else if (a->fastMode != 0 || a->secondaryCooldown <= 0)
-                    ActorController_SetBehavior(a, 0x27);
-                else
-                    ActorController_SetBehavior(a, 0x25);
+            dir = Math_Atan2(targetX - actorX, targetZ - actorZ);
+            dir = (dir + 0x20) & 0xC0;
+            if (a->facing == dir && total <= 1) {
+                ActorController_SetBehavior(a, 3);
+                return;
             }
+            if (a->attackCooldown <= 0 && (gridX == 0 || gridZ == 0)) {
+                if (a->fastMode) {
+                    ActorController_SetBehavior(a, 0x24);
+                } else {
+                    ActorController_SetBehavior(a, 0x18);
+                }
+                a->attackCooldown = 0x168;
+            } else if (a->fastMode || a->secondaryCooldown <= 0)
+                ActorController_SetBehavior(a, 0x27);
+            else
+                ActorController_SetBehavior(a, 0x25);
             return;
         case 2:
             ActorController_SetBehavior(a, 3);

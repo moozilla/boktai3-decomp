@@ -58,10 +58,9 @@ void Actor_InitControllerFromScript(struct PooledActor *actor)
 void Actor_InitializeSequenceDrawable(struct PooledActor *actor, s32 resourceId, s32 sequenceId,
                                       s32 flags)
 {
-    struct DisplayAnimation *drawable = &actor->drawable;
-    DisplayAnimation_InitializeSequence(drawable, resourceId, sequenceId, flags,
+    DisplayAnimation_InitializeSequence(&actor->drawable, resourceId, sequenceId, flags,
                                         (const struct DisplayPosition *)&actor->body.position);
-    actor->paletteBank = DisplayAnimation_GetTileIndex(drawable);
+    actor->paletteBank = DisplayAnimation_GetTileIndex(&actor->drawable);
 }
 
 void Actor_InitializeKeyframeDrawable(struct PooledActor *actor, s32 resourceId, s32 flags)
@@ -96,9 +95,7 @@ void Actor_DispatchActionCallback(struct PooledActor *actor)
 void Actor_UpdateCollisionAndEffectTimers(struct PooledActor *actor)
 {
     struct ActorPoolManager *manager = ActorPool_GetManager();
-    int selected = 0;
-    if (manager->updateSlot == actor->updateSlot)
-        selected = 1;
+    int selected = manager->updateSlot == actor->updateSlot;
     if (selected) {
         if (PooledActor_TestFlags(actor, 4))
             Collider_Refresh(&actor->hitSensor);
@@ -184,13 +181,8 @@ s32 Actor_SetFourDirectionAnimationEntry(struct PooledActor *actor, u32 entry, u
         }
     } else {
         u8 facing = actor->facing4;
-        u8 side = facing - 1;
-        direction = 0;
-        if (side <= 1)
-            direction = stride;
-        flip = 0;
-        if (facing > 1)
-            flip = 1;
+        direction = (facing == 1 || facing == 2) ? stride : 0;
+        flip = facing > 1;
     }
     return DisplayAnimation_SetEntry(drawable, entry, direction, flip, mode, sequenceFlags,
                                      keyframeFlags);
@@ -288,15 +280,10 @@ static inline void ActorController_SetAction(struct PooledActor *actor, void (*a
 
 s32 Actor_TryStartPendingAction(struct PooledActor *actor)
 {
-    s32 started;
-    if (actor->pendingAction) {
-        void (*const *actions)(void *, int) = gUnk_08605050;
-        u16 id = actor->pendingAction;
-        ActorController_SetAction(actor, actions[id], id);
-        started = 1;
-    } else
-        started = 0;
-    return started;
+    if (!actor->pendingAction)
+        return 0;
+    ActorController_SetAction(actor, gUnk_08605050[actor->pendingAction], actor->pendingAction);
+    return 1;
 }
 
 int Actor_OnDamage(struct PooledActor *actor)

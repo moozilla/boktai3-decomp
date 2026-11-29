@@ -1,4 +1,5 @@
 #include "scene/camera/camera_tracking.h"
+#include "engine/word_flags.h"
 #include "bosses/vanargand/vanargand_parts.h"
 int abs(int);
 u16 Sqrt(u32);
@@ -26,7 +27,7 @@ void CameraTracking_UpdatePosition(struct CameraTracking *tracking)
         tracking->scale = tracking->maximum;
     factor = Vanargand_TruncateShift(tracking->scale * tracking->blend, 7);
     position.x = first->x + Vanargand_TruncateShift((second->x - first->x) * factor, 8);
-    if (Vanargand_MaskedFlags(&tracking->flags, 1))
+    if (WordFlags_Test(&tracking->flags, 1))
         position.y = first->y + 150;
     else
         position.y = first->y + Vanargand_TruncateShift((second->y - first->y) * factor, 8);

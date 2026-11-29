@@ -10,6 +10,8 @@ void DeckCannon_InitMuzzleFlash(struct DeckCannonBattery *battery, struct DeckCa
                                 struct ContactPosition *origin, s32 horizontal)
 {
     void *resource = DeckCannon_LoadAnimation();
+    void (*update)(struct DeckCannonShot *);
+    void (*destroy)(struct DeckCannonShot *);
 
     AnimData_Load(shot->animation, 0x8D95);
     AnimData_SelectPaletteBank(shot->animation, 0x8F);
@@ -29,10 +31,8 @@ void DeckCannon_InitMuzzleFlash(struct DeckCannonBattery *battery, struct DeckCa
         shot->sprite.position.z = origin->z - 0xC0;
     }
     shot->finished = 0;
-    {
-        void (*update)(struct DeckCannonShot *) = DeckCannon_UpdateMuzzleFlash;
-        void (*destroy)(struct DeckCannonShot *) = DeckCannon_DestroyMuzzleFlash;
-        shot->update = update;
-        shot->destroy = destroy;
-    }
+    update = DeckCannon_UpdateMuzzleFlash;
+    destroy = DeckCannon_DestroyMuzzleFlash;
+    shot->update = update;
+    shot->destroy = destroy;
 }

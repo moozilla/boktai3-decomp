@@ -45,7 +45,7 @@ void SceneActorBehavior_ApplyContactReaction(struct SceneActorBehaviorContactVie
                                              struct SceneActorBehaviorContactView *,
                                              struct RoomActor *);
 void Centipede_EnterHitReaction(struct ChaseActor *);
-void CentipedeBody_GetDirectionFrame(u8, u32 *, u32 *);
+void CentipedeBody_GetDirectionFrame(u16, u32 *, u32 *);
 void CentipedeBody_ResetDirectionalAnimations(void *, s32);
 void CentipedeBody_RefreshDirectionalAnimations(void *, s32);
 void Centipede_AssignSegmentPhases(void *);

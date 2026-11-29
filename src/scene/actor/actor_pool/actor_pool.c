@@ -85,7 +85,7 @@ struct ActorPoolManager *ActorPool_CreateManager(void)
 {
     struct ActorPoolManager *manager;
     if (gActorPoolManager != 0)
-        return (void *)gActorPoolManager;
+        return gActorPoolManager;
     manager = Task_Create(8, sizeof(*manager));
     if (manager != 0) {
         Task_SetCallbacks(manager, (void (*)(void *))ActorPool_UpdateCallback,

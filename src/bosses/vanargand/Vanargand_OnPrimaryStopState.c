@@ -9,7 +9,7 @@ void Vanargand_OnPrimaryStopState(struct VanargandPairAttack *p)
     u32 m = 4;
     p->flags |= m;
     Vanargand_SetPendingCue(p, 1);
-    if (p->pending != 0) {
+    if (p->pending) {
         p->pending = 0;
         p->attackParameter5B8 = 0;
         p->attackParameter5BA = 0;

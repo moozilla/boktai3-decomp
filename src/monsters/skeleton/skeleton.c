@@ -114,8 +114,7 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
         SceneActorChase_SetControl(actor, Skeleton_UpdateTargetTransition, 0x3B);
         {
             u32 bit = 0x200;
-            u32 *flags = &control->actionFlags;
-            *flags |= bit;
+            control->actionFlags |= bit;
         }
     }
     if (SceneActorReaction_IsRangeReady(&actor->chase)) {
@@ -138,8 +137,7 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
         Skeleton_SetState(&actor->chase, 3, 1, 0);
         {
             u32 bit = 0x100;
-            u32 *flags = &control->actionFlags;
-            *flags |= bit;
+            control->actionFlags |= bit;
         }
         return;
     }
@@ -443,7 +441,7 @@ s32 Skeleton_Init(void *object)
         MonsterInit_SetMotionFlags(actor, 0x800);
 
     SkeletonInit_InstallCompletionCallbacks(actor);
-    if (!SceneActorRegistry_LinkActor((struct ChaseActor *)actor))
+    if (!SceneActorRegistry_LinkActor(actor))
         return -1;
     return 0;
 }
@@ -472,7 +470,7 @@ u32 Actor_StepTowardTargetAxis(struct ChaseActor *actor, struct ActorSprite *tar
     s32 dz = target->z - actor->base.body.position.z;
     u8 angle;
 
-    if ((u32)abs(dx) <= nearX && (u32)abs(dz) <= nearZ) {
+    if (abs(dx) <= nearX && abs(dz) <= nearZ) {
         if (abs(dx) > abs(dz))
             dz = 0;
         else
@@ -516,6 +514,7 @@ s32 SceneActorTerrain_CompareNeighborHeight(s32 cell, s32 height, s32 direction)
 {
     s32 slope = -1;
     s32 nextHeight, kind, delta;
+    u32 flags;
     switch (direction) {
         case 0:
             ++cell;
@@ -536,13 +535,11 @@ s32 SceneActorTerrain_CompareNeighborHeight(s32 cell, s32 height, s32 direction)
     }
     nextHeight = *SceneActorTerrain_GetCell(cell) & 15;
     kind = *SceneActorTerrain_GetCell(cell) >> 4;
-    {
-        u32 flags = ((struct SceneActorChaseTerrainCell *)SceneActorTerrain_GetCell(cell))->flags;
-        if (flags & 3) {
-            if (nextHeight >= height)
-                return 1;
-            return 2;
-        }
+    flags = ((struct SceneActorChaseTerrainCell *)SceneActorTerrain_GetCell(cell))->flags;
+    if (flags & 3) {
+        if (nextHeight >= height)
+            return 1;
+        return 2;
     }
     delta = nextHeight - height;
     if (delta == 1 && kind == slope)

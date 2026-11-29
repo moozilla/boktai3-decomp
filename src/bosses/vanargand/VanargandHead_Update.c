@@ -61,7 +61,7 @@ s32 VanargandHead_Update(void *arg)
     VanargandHead_ResetDisplayState(actor);
     VanargandHead_DispatchUpdateCallback(actor);
     VanargandHead_TickStateCallback(actor);
-    if (p->motionMode != 0) {
+    if (p->motionMode) {
         u32 mask = 0x40;
         u32 *fp = &p->actorFlags;
         *fp |= mask;

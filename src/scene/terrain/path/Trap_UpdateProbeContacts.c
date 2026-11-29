@@ -11,7 +11,9 @@ static inline u32 Pressed(struct TerrainTrap *trap)
 {
     if (trap->flags & 16) {
         u32 value = gPadState[1] & trap->f20;
-        return (-value | value) >> 31;
+        if (value)
+            return 1;
+        return 0;
     }
     return 1;
 }
@@ -30,18 +32,15 @@ static inline s32 Contains(struct ContactPosition *position, struct TerrainTrap 
 
 static inline s32 Remove(struct TrapProbe *p, s32 count, const u32 *serial, s32 *index)
 {
-    s32 i;
+    s32 i, j;
     for (i = 0; i < count; i++) {
         if (p->serials[i] == *serial) {
             *index = i;
-            {
-                s32 j;
-                for (j = i; j < count; j++) {
-                    if (j < count - 1)
-                        p->serials[j] = p->serials[j + 1];
-                    else
-                        p->serials[j] = 0;
-                }
+            for (j = i; j < count; j++) {
+                if (j < count - 1)
+                    p->serials[j] = p->serials[j + 1];
+                else
+                    p->serials[j] = 0;
             }
             return 1;
         }
@@ -79,19 +78,19 @@ void Trap_UpdateProbeContacts(struct TrapProbe *probe)
         if (Pressed(trap) && Contains(probe->position, trap)) {
             s32 result = Append(probe->serials, count, &trap->serial, &index);
             if (result == 0) {
-                if (trap->f4 == 0xDD2 || trap->f4 == 0x14C9 || trap->f4 == 0x1516 ||
+                if (trap->f4 == TRAP_EVENT_ENTER || trap->f4 == 0x14C9 || trap->f4 == 0x1516 ||
                     trap->f4 == 0x1517)
-                    Trap_DispatchEvent(probe, trap, 0xDD2);
+                    Trap_DispatchEvent(probe, trap, TRAP_EVENT_ENTER);
                 count++;
             } else if (result == 1) {
-                if (trap->f4 == 0xA5BF || trap->f4 == 0x1516 || trap->f4 == 0x1517)
-                    Trap_DispatchEvent(probe, trap, 0xA5BF);
+                if (trap->f4 == TRAP_EVENT_STAY || trap->f4 == 0x1516 || trap->f4 == 0x1517)
+                    Trap_DispatchEvent(probe, trap, TRAP_EVENT_STAY);
             } else if (result == 2)
                 return;
         } else if (Remove(probe, count, &trap->serial, &index) == 1) {
             count--;
-            if (trap->f4 == 0xD5CC || trap->f4 == 0x14C9 || trap->f4 == 0x1516)
-                Trap_DispatchEvent(probe, trap, 0xD5CC);
+            if (trap->f4 == TRAP_EVENT_LEAVE || trap->f4 == 0x14C9 || trap->f4 == 0x1516)
+                Trap_DispatchEvent(probe, trap, TRAP_EVENT_LEAVE);
         }
     }
     probe->count = count;

@@ -10,6 +10,7 @@ int Actor_UpdateMovementAnimationAndEffects(void *, void *);
 
 int sub_081D0864(struct SceneNpcBobContext *ctx, struct OtenkoActor *npc)
 {
+    u32 m8;
     struct OtenkoEffectState *effect = &npc->effect;
     u32 m2, t;
     union {
@@ -27,11 +28,9 @@ int sub_081D0864(struct SceneNpcBobContext *ctx, struct OtenkoActor *npc)
         }
     }
     Actor_UpdateMovementAnimationAndEffects(ctx, npc);
-    {
-        u32 m8 = 8;
-        if (!(m8 & npc->displayFlags))
-            ((struct ContactPosition *)npc->display.position)->y += 0xA0;
-    }
+    m8 = 8;
+    if (!(m8 & npc->displayFlags))
+        ((struct ContactPosition *)npc->display.position)->y += 0xA0;
     {
         work.flags = 1;
         if (!(work.flags & npc->displayFlags)) {

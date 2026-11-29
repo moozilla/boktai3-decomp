@@ -168,10 +168,7 @@ void Sword_InitTask(struct SwordTask *sword)
 
     AnimData_Load(graphics, 0x5291);
     Sprite_Init(mainSprite, graphics, 0);
-    {
-        void *script = ScriptProc_Start(0x922E, 0x3F72);
-        Anim_SetSequence(&sword->sequence, script, 0, sword->variant, 0);
-    }
+    Anim_SetSequence(&sword->sequence, ScriptProc_Start(0x922E, 0x3F72), 0, sword->variant, 0);
 
     DisplaySequence_StepSprite(mainSprite, &sword->sequence);
     mainSprite->flags |= 2;

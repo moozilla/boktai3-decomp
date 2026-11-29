@@ -9,6 +9,12 @@
 #include "scene/areas/area_effect_link.h"
 #include "engine/video/render.h"
 #include "engine/runtime.h"
+#include "scene/motion/scene_actor_chase_shared.h"
+#include "engine/word_flags.h"
+#include "scene/motion/scene_actor_chase_shared.h"
+#include "engine/word_flags.h"
+#include "scene/motion/scene_actor_chase_shared.h"
+#include "engine/word_flags.h"
 /* Clears hit timers; at zero health hands control to the defeat target and records the defeat. */
 void AnimData_SelectPaletteBank(void *, s32);
 void SceneHud_SetTimedState(u32, s32, s32, s32, s32, s32);
@@ -24,10 +30,6 @@ static inline void ClearHit(struct FlagHalfword *flags, u32 mask)
 {
     flags->bits = mask & flags->bits;
 }
-static inline void SetHit(s16 bit, struct FlagHalfword *p)
-{
-    p->bits = bit | p->bits;
-}
 void SceneActorReaction_ApplyStaggerDamage(struct ChaseActor *actor)
 {
     struct ContactCollider *collider = &actor->base.colliderA;
@@ -37,10 +39,7 @@ void SceneActorReaction_ApplyStaggerDamage(struct ChaseActor *actor)
     }
     if (!(actor->base.hitAttributes & 0x20000)) {
         SceneActorDamage_Flash(actor);
-        {
-            u32 bit = 0x8000;
-            actor->base.behaviorFlags |= bit;
-        }
+        SceneActorChase_SetBehaviorFlags(actor, 0x8000);
         if (SceneActorDamage_ShouldShow(actor)) {
             struct ContactPosition offset;
             s32 health = actor->base.health;
@@ -70,12 +69,9 @@ void SceneActorReaction_ApplyStaggerDamage(struct ChaseActor *actor)
         actor->base.hitOwners = 32;
         SceneActorRecord_RecordDefeat(actor);
     } else {
-        SetHit(0x20, (void *)&actor->base.motionFlags);
+        HalfwordFlags_Set(0x20, &actor->base.motionFlags);
         SceneActorTerrain_InstallControl(actor, SceneActorReaction_PlayStaggerBurst, 0x21);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
     }
-    {
-        u32 mask = 0x2000;
-        actor->base.behaviorFlags |= mask;
-    }
+    SceneActorChase_SetBehaviorFlags(actor, 0x2000);
 }

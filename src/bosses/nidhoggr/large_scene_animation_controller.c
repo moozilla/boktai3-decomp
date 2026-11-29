@@ -713,12 +713,12 @@ void Nidhoggr_UpdatePartAnimation27(struct Nidhoggr *boss, s32 i)
 }
 
 /* Tentative: called once per frame from Nidhoggr_Update. For each of the 26 parts it looks up
- * a callback in gUnk_0824F364 keyed by t->partState[i] and runs it through sub_08249240
+ * a callback in gUnk_0824F364 keyed by t->partState[i] and runs it
  * (or resets the row latches when there is none), blinks the row via rowBlink, then
  * repositions each row's offset (rows[i].position) and collider from t->pos plus constant offset
  * tables. confidence=low. */
 
-extern void (*const gUnk_0824F364[])(void);
+extern void (*const gUnk_0824F364[])(struct Nidhoggr *, s32);
 extern const struct SceneVec gUnk_0824F2E4[];
 extern const struct SceneVec gUnk_0824F324[];
 extern const struct SceneVec gUnk_0824F334[];
@@ -727,11 +727,11 @@ extern const struct SceneVec gUnk_0824F344[];
 
 void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
 {
-    void **q;
+    void **callback;
     s32 i;
     s32 j;
-    struct ContactPosition *p21, *p20;
-    struct SceneVec *pa, *pb, *pc, *pd, *pe, *pf;
+    struct ContactPosition *row21, *row20;
+    struct SceneVec *root, *origin, *anchor;
     for (i = 0; i <= 25; i++) {
         if (gUnk_0824F364[t->partState[i]] == 0) {
             t->rows[i].flags |= 1;
@@ -748,52 +748,52 @@ void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
             } else {
                 t->rows[i].flags &= ~0x600;
             }
-            sub_08249240(t, (void *)i, gUnk_0824F364[t->partState[i]]);
+            gUnk_0824F364[t->partState[i]](t, i);
             t->rowCounter[i]++;
         }
     }
-    for (i = 0, p21 = &t->rows[21].position, p20 = &t->rows[20].position, pa = &t->pos; i <= 1;
-         i++) {
-        t->rows[i].position.x = pa->x + gUnk_0824F344->x;
-        t->rows[i].position.y = pa->y + gUnk_0824F344->y;
-        t->rows[i].position.z = pa->z + gUnk_0824F344->z;
-        Collider_SetPosition(&t->colliders[i], pa, 0);
-        Collider_SetPosition(&t->attackColliders[i], pa, 0);
+    for (i = 0, row21 = &t->rows[21].position, row20 = &t->rows[20].position, root = &t->pos;
+         i <= 1; i++) {
+        t->rows[i].position.x = root->x + gUnk_0824F344->x;
+        t->rows[i].position.y = root->y + gUnk_0824F344->y;
+        t->rows[i].position.z = root->z + gUnk_0824F344->z;
+        Collider_SetPosition(&t->colliders[i], root, 0);
+        Collider_SetPosition(&t->attackColliders[i], root, 0);
     }
-    for (i = 2, j = 0, pb = &t->pos; i <= 9; i++, j++) {
-        t->rows[i].position.x = pb->x + j[gUnk_0824F2E4].x;
-        t->rows[i].position.y = pb->y + j[gUnk_0824F2E4].y;
-        t->rows[i].position.z = pb->z + j[gUnk_0824F2E4].z;
+    for (i = 2, j = 0, origin = &t->pos; i <= 9; i++, j++) {
+        t->rows[i].position.x = origin->x + j[gUnk_0824F2E4].x;
+        t->rows[i].position.y = origin->y + j[gUnk_0824F2E4].y;
+        t->rows[i].position.z = origin->z + j[gUnk_0824F2E4].z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
-    for (i = 10, j = 0, pc = &t->pos; i <= 17; i++, j++) {
-        t->rows[i].position.x = pc->x + j[gUnk_0824F2E4].x;
-        t->rows[i].position.y = pc->y + j[gUnk_0824F2E4].y;
-        t->rows[i].position.z = pc->z + j[gUnk_0824F2E4].z;
+    for (i = 10, j = 0, origin = &t->pos; i <= 17; i++, j++) {
+        t->rows[i].position.x = origin->x + j[gUnk_0824F2E4].x;
+        t->rows[i].position.y = origin->y + j[gUnk_0824F2E4].y;
+        t->rows[i].position.z = origin->z + j[gUnk_0824F2E4].z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
-    for (i = 18, j = 0, pd = &t->pos; i <= 19; i++, j++) {
-        t->rows[i].position.x = pd->x + j[gUnk_0824F324].x;
-        t->rows[i].position.y = pd->y + j[gUnk_0824F324].y;
-        t->rows[i].position.z = pd->z + j[gUnk_0824F324].z;
+    for (i = 18, j = 0, origin = &t->pos; i <= 19; i++, j++) {
+        t->rows[i].position.x = origin->x + j[gUnk_0824F324].x;
+        t->rows[i].position.y = origin->y + j[gUnk_0824F324].y;
+        t->rows[i].position.z = origin->z + j[gUnk_0824F324].z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
-    pe = &t->pos;
-    p21->x = pe->x + gUnk_0824F334->x;
-    p21->y = pe->y + gUnk_0824F334->y;
-    p21->z = pe->z + gUnk_0824F334->z;
-    p20->x = pe->x + gUnk_0824F33C->x;
-    p20->y = pe->y + gUnk_0824F33C->y;
-    p20->z = pe->z + gUnk_0824F33C->z;
+    anchor = &t->pos;
+    row21->x = anchor->x + gUnk_0824F334->x;
+    row21->y = anchor->y + gUnk_0824F334->y;
+    row21->z = anchor->z + gUnk_0824F334->z;
+    row20->x = anchor->x + gUnk_0824F33C->x;
+    row20->y = anchor->y + gUnk_0824F33C->y;
+    row20->z = anchor->z + gUnk_0824F33C->z;
     for (i = 22; i <= 23; i++) {
         t->rows[i].position.x = (&t->pos)->x + gUnk_0824F344->x;
         t->rows[i].position.y = (&t->pos)->y + gUnk_0824F344->y;
         t->rows[i].position.z = (&t->pos)->z + gUnk_0824F344->z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
-    q = (void **)t->paletteTransition;
-    if (*q != 0)
-        Callback_InvokeActor(q, *q);
+    callback = (void **)t->paletteTransition;
+    if (*callback != 0)
+        Callback_InvokeActor(callback, *callback);
 }
 
 void Bg_SetupLayers(int, int, void *, int, int, int, void *);
@@ -803,11 +803,6 @@ void Bg_SetPriority(u32, u32);
 static inline void Or16(u32 m, u16 *p)
 {
     *p |= m;
-}
-
-static inline void And16(u32 m, u16 *p)
-{
-    *p &= m;
 }
 
 void Nidhoggr_InitBackgrounds(struct Nidhoggr *t)
@@ -966,12 +961,12 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
     PlayerStats_AddContactHundredths(src, c, t->optionS);
     part = (u32)c - (u32)&t->colliders[0];
     part /= sizeof(t->colliders[0]);
-    if (t->rowBlink[part] != 0)
+    if (t->rowBlink[part])
         return;
     t->rowBlink[part] = ((struct ContactCollider *)src)->responseValue;
 
     total = t->groupHp[0] + t->groupHp[1];
-    if ((u32)part <= 1) {
+    if (part <= 1) {
         quarter = t->optionY >> 2;
         half = t->optionY >> 1;
         threeQuarters = (t->optionY * 3) >> 2;
@@ -985,7 +980,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
         t->groupHp[slot] -= dmg;
         if (t->groupHp[slot] < 0) {
             dmg += t->groupHp[slot];
-            t->groupHp[slot] = slotState;
+            t->groupHp[slot] = 0;
         }
         total = t->groupHp[0] + t->groupHp[1];
         if (total <= 0 && t->mode != 6)
@@ -1024,7 +1019,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
             Nidhoggr_CreateBurstEffects(&t->effectPool, &c->x);
         }
         if (t->groupHp[slot] > threeQuarters) {
-            if (GetGroupStages(t)[slot] != 0)
+            if (GetGroupStages(t)[slot])
                 GetGroupStages(t)[slot] = 0;
             return;
         }
@@ -1052,10 +1047,10 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
         case 2:
         case 3:
         case 8:
-            if ((u32)(part - 6) <= 3) {
+            if ((part - 6) <= 3) {
                 slot = part - 6;
                 slotState = 5;
-            } else if ((u32)(part - 14) <= 3) {
+            } else if ((part - 14) <= 3) {
                 slot = part - 10;
                 slotState = 10;
             } else if (part == 19) {
@@ -1068,10 +1063,10 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
         case 4:
         case 5:
         case 9:
-            if ((u32)(part - 2) <= 3) {
+            if ((part - 2) <= 3) {
                 slot = part - 2;
                 slotState = 5;
-            } else if ((u32)(part - 10) <= 3) {
+            } else if ((part - 10) <= 3) {
                 slot = part - 6;
                 slotState = 10;
             } else if (part == 18) {
@@ -1134,7 +1129,7 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
     s32 damage;
     u32 part;
     u32 slotState;
-    if (kind != 0)
+    if (kind)
         return 0;
     part = 0;
     slotState = 0;
@@ -1184,7 +1179,7 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
                 p->flags[2] |= 4;
         }
         if (p->groupHp[part] > threeQuarters) {
-            if (*(stage = GetGroupStages(p) + part) != 0) {
+            if (*(stage = GetGroupStages(p) + part)) {
                 next = 0;
                 goto setStage;
             }
@@ -1308,107 +1303,93 @@ void Nidhoggr_InitParts(void *arg0)
     struct ContactCollider *collider;
     u32 damage;
     u32 partAttributes = 0x120;
+    void *zeroVector;
+    u32 extent;
+    u32 bodyOffset;
+    u32 attackOffset;
+    u32 address;
+    u32 flags;
     void (*receiveContact)(void *, struct ContactCollider *, struct Nidhoggr *) =
         Nidhoggr_ReceivePartContact;
     src = ScriptProc_Start(0xcb05, 0x546b);
     t->animHdr = *src;
     ResourceHeader_Relocate(&t->animHdr, src);
     i = 0;
+    zeroVector = gUnk_0824F4AC;
+    extent = 16;
+    for (row = t->rows, target = t->partExtra; i <= 25; row++, target++, i++) {
+        AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, zeroVector);
+        SceneAnimation_SetSlotState(t, i, gUnk_0824F490[i]);
+        t->rowBlink[i] = 0;
+        Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, zeroVector,
+                      zeroVector);
+        collider = &t->colliders[i];
+        Collider_Init(collider, t->actorId, 0x4005, 0, extent, zeroVector, zeroVector);
+        Collider_Refresh(collider);
+        TargetRegistry_RegisterSceneActor(target, collider, Nidhoggr_ApplyPartDamage);
+        Nidhoggr_AddTargetFlags(&target->flags, 1);
+    }
+    damage = t->optionD >> 1;
+    bodyOffset = (u32)&t->colliders[0];
+    bodyOffset -= (u32)t;
+    collider = (void *)((u8 *)t + bodyOffset);
+    collider->bounds = gUnk_0824F4CC;
+    collider->offset = gUnk_0824F4C4;
+    Nidhoggr_MaskPartFlags(collider, ~4);
+    Collider_SetBodyProperties(collider, damage, 0x120, 16);
+    Collider_SetCallback(collider, Nidhoggr_ReceivePartContact, t);
     {
-        void *zeroVector = gUnk_0824F4AC;
-        u32 extent = 16;
-        row = t->rows;
-        target = t->partExtra;
-        do {
-            AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, zeroVector);
-            SceneAnimation_SetSlotState(t, i, gUnk_0824F490[i]);
-            t->rowBlink[i] = 0;
-            Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, zeroVector,
-                          zeroVector);
-            collider = &t->colliders[i];
-            Collider_Init(collider, t->actorId, 0x4005, 0, extent, zeroVector, zeroVector);
-            Collider_Refresh(collider);
-            TargetRegistry_RegisterSceneActor(target, collider, Nidhoggr_ApplyPartDamage);
-            Nidhoggr_AddTargetFlags(&target->flags, 1);
-            row++;
-            target++;
-            i++;
-        } while (i <= 25);
+        struct ContactCollider *collider;
+        attackOffset = (u32)&t->attackColliders[0];
+        attackOffset -= (u32)t;
+        collider = (void *)((u8 *)t + attackOffset);
+        collider->bounds = gUnk_0824F4CC;
+        collider->offset = gUnk_0824F4C4;
+        Nidhoggr_MaskPartFlags(collider, ~4);
+        Collider_SetAttackProperties(collider, 10, 10, 0, 0x40000, 30);
+        Collider_SetCallback(collider, 0, 0);
     }
     {
-        u32 bodyOffset;
-        u32 attackOffset;
-        damage = t->optionD >> 1;
-        {
-            struct ContactCollider *collider;
-            bodyOffset = (u32)&t->colliders[0];
-            bodyOffset -= (u32)t;
-            collider = (void *)((u8 *)t + bodyOffset);
-            collider->bounds = gUnk_0824F4CC;
-            collider->offset = gUnk_0824F4C4;
-            Nidhoggr_MaskPartFlags(collider, ~4);
-            Collider_SetBodyProperties(collider, damage, 0x120, 16);
-            Collider_SetCallback(collider, Nidhoggr_ReceivePartContact, t);
-        }
-        {
-            struct ContactCollider *collider;
-            attackOffset = (u32)&t->attackColliders[0];
-            attackOffset -= (u32)t;
-            collider = (void *)((u8 *)t + attackOffset);
-            collider->bounds = gUnk_0824F4CC;
-            collider->offset = gUnk_0824F4C4;
-            Nidhoggr_MaskPartFlags(collider, ~4);
-            Collider_SetAttackProperties(collider, 10, 10, 0, 0x40000, 30);
-            Collider_SetCallback(collider, 0, 0);
-        }
-        {
-            struct ContactCollider *collider;
-            collider = &t->colliders[1];
-            collider->bounds = gUnk_0824F4DC;
-            collider->offset = gUnk_0824F4D4;
-            Nidhoggr_MaskPartFlags(collider, ~4);
-            bodyOffset += sizeof(*collider);
-            bodyOffset += (u32)t;
-            Collider_SetBodyProperties((void *)bodyOffset, damage, 0x120, 16);
-            Collider_SetCallback((void *)bodyOffset, Nidhoggr_ReceivePartContact, t);
-        }
-        {
-            struct ContactCollider *collider;
-            collider = &t->attackColliders[1];
-            collider->bounds = gUnk_0824F4DC;
-            collider->offset = gUnk_0824F4D4;
-            Nidhoggr_MaskPartFlags(collider, ~4);
-            attackOffset += sizeof(*collider);
-            {
-                u32 address = (u32)t + attackOffset;
-                attackOffset = address;
-            }
-            Collider_SetAttackProperties((void *)attackOffset, 10, 10, 0, 0x40000, 30);
-            Collider_SetCallback((void *)attackOffset, 0, 0);
-        }
+        struct ContactCollider *collider;
+        collider = &t->colliders[1];
+        collider->bounds = gUnk_0824F4DC;
+        collider->offset = gUnk_0824F4D4;
+        Nidhoggr_MaskPartFlags(collider, ~4);
+        bodyOffset += sizeof(*collider);
+        bodyOffset += (u32)t;
+        Collider_SetBodyProperties((void *)bodyOffset, damage, 0x120, 16);
+        Collider_SetCallback((void *)bodyOffset, Nidhoggr_ReceivePartContact, t);
+    }
+    {
+        struct ContactCollider *collider;
+        collider = &t->attackColliders[1];
+        collider->bounds = gUnk_0824F4DC;
+        collider->offset = gUnk_0824F4D4;
+        Nidhoggr_MaskPartFlags(collider, ~4);
+        attackOffset += sizeof(*collider);
+        address = (u32)t + attackOffset;
+        attackOffset = address;
+        Collider_SetAttackProperties((void *)attackOffset, 10, 10, 0, 0x40000, 30);
+        Collider_SetCallback((void *)attackOffset, 0, 0);
     }
     damage = t->optionD;
-    {
-        struct ContactCollider *collider = &t->colliders[2];
-        u32 flags = 0x1008;
-        for (i = 7; i >= 0; collider++, i--) {
-            collider->bounds = gUnk_0824F4BC;
-            collider->offset = gUnk_0824F4B4;
-            ContactCollider_SetFlags(collider, flags);
-            Collider_SetBodyProperties(collider, damage, partAttributes, 16);
-            Collider_SetCallback(collider, receiveContact, t);
-        }
+    collider = &t->colliders[2];
+    flags = 0x1008;
+    for (i = 7; i >= 0; collider++, i--) {
+        collider->bounds = gUnk_0824F4BC;
+        collider->offset = gUnk_0824F4B4;
+        collider->flags |= flags;
+        Collider_SetBodyProperties(collider, damage, 0x120, 16);
+        Collider_SetCallback(collider, receiveContact, t);
     }
-    {
-        struct ContactCollider *collider = &t->colliders[10];
-        u32 flags = 0x1008;
-        for (i = 7; i >= 0; collider++, i--) {
-            collider->bounds = gUnk_0824F4BC;
-            collider->offset = gUnk_0824F4B4;
-            Collider_SetBodyProperties(collider, damage, partAttributes, 16);
-            Collider_SetCallback(collider, receiveContact, t);
-            ContactCollider_SetFlags(collider, flags);
-        }
+    collider = &t->colliders[10];
+    flags = 0x1008;
+    for (i = 7; i >= 0; collider++, i--) {
+        collider->bounds = gUnk_0824F4BC;
+        collider->offset = gUnk_0824F4B4;
+        Collider_SetBodyProperties(collider, damage, 0x120, 16);
+        Collider_SetCallback(collider, receiveContact, t);
+        collider->flags |= flags;
     }
     {
         struct ContactCollider *collider = &t->colliders[18];
@@ -1418,7 +1399,7 @@ void Nidhoggr_InitParts(void *arg0)
             collider->offset = gUnk_0824F4B4;
             Collider_SetBodyProperties(collider, damage, partAttributes, 16);
             Collider_SetCallback(collider, receiveContact, t);
-            ContactCollider_SetFlags(collider, flags);
+            collider->flags |= flags;
             collider++;
             if (--i < 0) {
                 TimePalette_InitTransition(t->paletteTransition, gPaletteBankData + 0x3500,
@@ -1455,28 +1436,25 @@ void Collider_SetAttackProperties(void *, s32, s32, u32, u32, s32);
 
 void Nidhoggr_InitSuspendedObject(struct Nidhoggr *t)
 {
-    struct SpriteRenderResource *anim = &t->suspendedAnim;
     struct DisplaySequenceSprite *sprite;
     u32 h;
-    struct ContactCollider *collider;
     u8 bz;
-    AnimData_Load(anim, 0xc7f0);
-    AnimData_SelectPaletteBank(anim, 0x1a3);
+    AnimData_Load(&t->suspendedAnim, 0xc7f0);
+    AnimData_SelectPaletteBank(&t->suspendedAnim, 0x1a3);
     sprite = &t->suspendedSprite;
-    Sprite_Init(sprite, anim, 0);
+    Sprite_Init(sprite, &t->suspendedAnim, 0);
     sprite->flags |= 1;
     bz = 0;
     sprite->frame = 0;
     t->suspendedSprite.position = gUnk_0824F4E4;
-    t->suspendedState = bz;
+    t->suspendedState = 0;
     t->terrainCellsRegistered = bz;
     t->suspendedTimer = 0;
     h = t->attackPower >> 1;
-    collider = &t->suspendedCollider;
-    Collider_Init(collider, t->actorId, 0x2001, 0, 16, (void *)gUnk_0824F4EC,
+    Collider_Init(&t->suspendedCollider, t->actorId, 0x2001, 0, 16, (void *)gUnk_0824F4EC,
                   (void *)gUnk_0824F4F4);
-    Collider_SetAttackProperties(collider, h, 10, 0, 0x40000, 30);
-    Collider_SetCallback(collider, NULL, NULL);
+    Collider_SetAttackProperties(&t->suspendedCollider, h, 10, 0, 0x40000, 30);
+    Collider_SetCallback(&t->suspendedCollider, NULL, NULL);
 }
 
 void Nidhoggr_DestroySuspendedObjectSprite(struct Nidhoggr *p)
@@ -1623,14 +1601,14 @@ void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
             collider = &p->colliders[1];
             NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F54C, gUnk_0824F544);
             collider = &p->attackColliders[1];
-            goto copy;
+            collider->bounds = *bounds;
+            collider->offset = *offset;
         }
     } else {
         if (Nidhoggr_ChangeCompletedPartState(p, 0, 0x12)) {
             collider = &p->colliders[0];
             NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F55C, gUnk_0824F554);
             collider = &p->attackColliders[0];
-        copy:
             collider->bounds = *bounds;
             collider->offset = *offset;
         }
@@ -1658,14 +1636,14 @@ void Nidhoggr_RestoreSecondPartRanges(struct Nidhoggr *p)
             collider = &p->colliders[0];
             NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F56C, gUnk_0824F564);
             collider = &p->attackColliders[0];
-            goto copy;
+            collider->bounds = *bounds;
+            collider->offset = *offset;
         }
     } else {
         if (Nidhoggr_ChangeCompletedPartState(p, 1, 0x14)) {
             collider = &p->colliders[1];
             NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F57C, gUnk_0824F574);
             collider = &p->attackColliders[1];
-        copy:
             collider->bounds = *bounds;
             collider->offset = *offset;
         }
@@ -1726,7 +1704,7 @@ void Nidhoggr_SelectRandomPart22Animation(struct Nidhoggr *p)
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
         *c = 0;
-    if (p->bgMode != 0)
+    if (p->bgMode)
         Nidhoggr_ChangeCompletedPartState(p, 0x16, *c + 0x3f);
     else
         Nidhoggr_ChangeCompletedPartState(p, 0x16, *c + 0x16);
@@ -1742,7 +1720,7 @@ void Nidhoggr_SelectRandomPart23Animation(struct Nidhoggr *p)
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
         *c = 0;
-    if (p->bgMode != 0)
+    if (p->bgMode)
         Nidhoggr_ChangeCompletedPartState(p, 0x17, *c + 0x39);
     else
         Nidhoggr_ChangeCompletedPartState(p, 0x17, *c + 0x1c);
@@ -1816,6 +1794,8 @@ extern const u8 gUnk_0824F588[];
 
 void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
 {
+    u16 *g;
+    u32 m;
     if (t->flags[1]) {
         s32 n = 0x1e - t->flags[1];
         if (n <= 0xf) {
@@ -1824,11 +1804,9 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
             Collider_Refresh(&t->timedCollider);
         } else {
             t->flags[2] |= 0x10;
-            {
-                u16 *g = &gDispCntShadow;
-                u32 m = ~0x200;
-                *g = *g & m;
-            }
+            g = &gDispCntShadow;
+            m = ~0x200;
+            *g = *g & m;
         }
         t->flags[2] |= 3;
         t->flags[1]--;
@@ -1880,14 +1858,13 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
     }
     if (t->flags[2] & 0x10) {
         t->flags[2] &= ~0x10;
-        goto reset23;
+        Nidhoggr_ResetPart23Animation(t);
     } else if (t->flags[2] & 2) {
         Nidhoggr_SelectRandomPart23AlternateAnimation(t);
         t->flags[2] &= ~2;
     } else {
         switch (t->flags[4]) {
             case 0:
-            reset23:
                 Nidhoggr_ResetPart23Animation(t);
                 break;
             case 1:
@@ -2025,7 +2002,7 @@ void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
         *speed += 2;
     else if (d > 0)
         *speed += 1;
-    else if (d != 0) {
+    else if (d) {
         if (d > -4)
             *speed -= 1;
         else if (d > -16)
@@ -2071,27 +2048,27 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
                 t->dead[p]++;
                 break;
             case 2:
-                if (t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 3);
                     t->dead[p]++;
                 }
                 break;
             case 4:
             case 6:
-                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 3);
                     t->dead[p]++;
                 }
                 break;
             case 3:
             case 7:
-                if (t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 2);
                     t->dead[p]++;
                 }
                 break;
             case 5:
-                if (t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 2);
                     if (t->mode == 4)
                         t->dead[p]++;
@@ -2100,13 +2077,13 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
                 }
                 break;
             case 8:
-                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 4);
                     t->dead[p]++;
                 }
                 break;
             case 9:
-                if (t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 0);
                     t->dead[p] = 0;
                 }
@@ -2122,19 +2099,19 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
                 t->dead[p]++;
                 break;
             case 2:
-                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)] != 0) {
+                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (b + i), 8);
                     t->dead[p]++;
                 }
                 break;
             case 3:
-                if (t->rowDoneFlag[(b + i)] != 0) {
+                if (t->rowDoneFlag[(b + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (b + i), 7);
                     t->dead[p]++;
                 }
                 break;
             case 4:
-                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)] != 0) {
+                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (b + i), 9);
                     t->dead[p]++;
                 }
@@ -3301,6 +3278,7 @@ s32 Nidhoggr_Init(struct Nidhoggr *t, s32 unusedA, s32 unusedB)
 {
     s32 i;
     u32 tmp;
+    s32 *maximum;
     t->active = 1;
     t->pos.x = -0xe00;
     t->pos.y = 0;
@@ -3315,10 +3293,8 @@ s32 Nidhoggr_Init(struct Nidhoggr *t, s32 unusedA, s32 unusedB)
     Nidhoggr_InitSuspendedObject(t);
     Nidhoggr_SetBehavior(t, 0);
     t->life = t->maxLife;
-    {
-        s32 *maximum = &gGameState->unk61C;
-        *maximum = (s16)t->maxLife;
-    }
+    maximum = &gGameState->unk61C;
+    *maximum = (s16)t->maxLife;
     gGameState->unk618 = t->life;
     t->flags[0] = 0;
     t->flags[1] = 0;

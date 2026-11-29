@@ -1,8 +1,9 @@
 #include "global.h"
+#include "objects/wooden_crate/wooden_crate.h"
 
-u8 WoodenCrate_HasFlags(u8 *s, u32 m)
+u8 WoodenCrate_HasFlags(struct WoodenCrate *crate, u32 flags)
 {
-    if (*(u16 *)(s + 0xC8) & m)
+    if (crate->crateFlags & flags)
         return TRUE;
     return FALSE;
 }

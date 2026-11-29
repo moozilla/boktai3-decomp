@@ -11,29 +11,28 @@ void PlayerStats_AddContactHundredths(void *, void *, s32);
 void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
 
 void PlasmaCannon_ApplyHitReaction(struct ContactCollider *sourceInput,
-                                  struct ContactCollider *input,
-                                  struct OrangeSpineActor *targetInput)
+                                   struct ContactCollider *input,
+                                   struct OrangeSpineActor *targetInput)
 {
     struct {
         struct ContactPosition position, velocity;
     } frame;
-    struct ContactCollider *source = sourceInput;
     struct ContactCollider *hit = input;
     struct OrangeSpineActor *target = targetInput;
-    Collision_CalculateDamageResponse(source, hit);
+    Collision_CalculateDamageResponse(sourceInput, hit);
     if (hit->responseValue) {
         hit->cost = 0;
         hit->costFlags = 0;
     } else {
         target->damage = hit->cost;
-        target->pendingReaction = source->contactFlags;
+        target->pendingReaction = sourceInput->contactFlags;
         /* Allocation-only: reuse the incoming values for the response copy. */
-        targetInput = (struct OrangeSpineActor *)(u32)source->responseValue;
+        targetInput = (struct OrangeSpineActor *)(u32)sourceInput->responseValue;
         input = (struct ContactCollider *)&target->collider.responseValue;
         *(u16 *)input = (u32)targetInput;
-        if (source->reactionFlags & 0x40) {
+        if (sourceInput->reactionFlags & 0x40) {
             void *hud;
-            s32 health, a, b, direction;
+            s32 health, a, b;
             target->flashTimer = 8;
             Sound_PlaySong(0x211);
             DamageNumberDisplay_Show((void *)&target->collider, target->damage, 0,
@@ -48,16 +47,12 @@ void PlasmaCannon_ApplyHitReaction(struct ContactCollider *sourceInput,
                     a += target->hudStyle + target->hudTime;
             }
             b = target->hudStyle;
-            direction = 0;
-            if (target->collider.costFlags == 4)
-                direction = 1;
-            SceneHud_SetTimedState((u32)hud, health, a, b, direction, target->hudTime);
-            if (source->reactionFlags & 0x40)
-                goto sparks;
+            SceneHud_SetTimedState((u32)hud, health, a, b, target->collider.costFlags == 4,
+                                   target->hudTime);
         }
-        PlayerStats_AddContactHundredths(source, hit, 0);
-    sparks:
-        if (source->reactionFlags & target->sparkMask) {
+        if (!(sourceInput->reactionFlags & 0x40))
+            PlayerStats_AddContactHundredths(sourceInput, hit, 0);
+        if (sourceInput->reactionFlags & target->sparkMask) {
             s32 i;
             struct ContactPosition *vel = &frame.velocity;
             struct ContactPosition *pos = &frame.position;

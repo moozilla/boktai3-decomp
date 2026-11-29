@@ -22,13 +22,13 @@ static inline s32 Truncate6(s32 value)
 void RouteSpriteActor_TickWandering(struct RouteSpritePool *pool, struct RouteSpriteActor *actor)
 {
     struct ContactPosition delta;
-    struct RouteSpriteActor *self = actor;
+    struct ContactSwarmSprite *sprite = &actor->sprite;
     struct DisplaySequenceState *sequence;
     u32 finished;
     sequence = &actor->sequence;
     finished = 0;
     if (actor->entered) {
-        Anim_SetSequence(sequence, pool->sequenceResource, 0xE, 0, finished);
+        Anim_SetSequence(sequence, pool->sequenceResource, 0xE, 0, 0);
         actor->timer = actor->initialTimer;
         actor->angle = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
         Vanargand_MakeRadialVector(&actor->target, (u8)actor->angle, 0x18);
@@ -65,13 +65,13 @@ void RouteSpriteActor_TickWandering(struct RouteSpritePool *pool, struct RouteSp
         }
     }
     actor->frames++;
-    self->sprite.position.y = actor->savedPosition.y + Truncate8(gUnk_086149C4[(u8)actor->angle]);
-    actor->savedPosition.x = self->sprite.position.x;
-    actor->savedPosition.z = self->sprite.position.z;
+    sprite->position.y = actor->savedPosition.y + Truncate8(gUnk_086149C4[(u8)actor->angle]);
+    actor->savedPosition.x = sprite->position.x;
+    actor->savedPosition.z = sprite->position.z;
     actor->angle += 6;
-    PlayerCue_StepSequenceEnded(&self->sprite, sequence);
-    if (*(u16 *)&actor->timer)
-        (*(u16 *)&actor->timer)--;
+    PlayerCue_StepSequenceEnded(sprite, sequence);
+    if (actor->timer)
+        actor->timer--;
     else if (finished) {
         actor->state = 3;
         actor->entered = 1;

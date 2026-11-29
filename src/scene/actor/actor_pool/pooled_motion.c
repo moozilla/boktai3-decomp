@@ -1,5 +1,6 @@
 #include "scene/actor/pooled_motion.h"
 #include "scene/actor/scene_actor_components.h"
+#include "engine/word_flags.h"
 
 void MotionPool_FinishOnResourceContact(void *a, void *b, struct MotionPoolSlot *slot)
 {
@@ -17,20 +18,16 @@ void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 void MotionPool_InitializeSlot(struct MotionPool *pool, struct MotionPoolSlot *slot, s32 index)
 {
     struct MotionPoolParams *params = &slot->params;
-    struct ContactSwarmGraphics *graphics;
-    struct ContactCollider *collider;
     struct ContactPosition *velocity;
     MotionPool_InitializeParams(params);
     slot->frame = 0;
     ZeroFill8(&slot->velocity);
-    graphics = &slot->graphics;
-    AnimData_Load(graphics, params->graphicResource);
-    Sprite_InitUnlinked(&slot->sprite, graphics, 1);
-    collider = &slot->collider;
-    Collider_Init(collider, 0, 0x2001, 0, 0x10, &params->bounds, &params->offset);
-    Collider_SetCallback(collider, MotionPool_FinishOnResourceContact, slot);
-    Collider_SetAttackProperties(collider, params->resourceId, params->cost, params->contactMode,
-                                 params->contactFlags, params->option);
+    AnimData_Load(&slot->graphics, params->graphicResource);
+    Sprite_InitUnlinked(&slot->sprite, &slot->graphics, 1);
+    Collider_Init(&slot->collider, 0, 0x2001, 0, 0x10, &params->bounds, &params->offset);
+    Collider_SetCallback(&slot->collider, MotionPool_FinishOnResourceContact, slot);
+    Collider_SetAttackProperties(&slot->collider, params->resourceId, params->cost,
+                                 params->contactMode, params->contactFlags, params->option);
 }
 
 void MotionPool_HideSlot(struct MotionPool *pool, struct MotionPoolSlot *slot, s32 index)
@@ -82,12 +79,9 @@ s32 MotionPool_Update(struct MotionPool *pool)
             sprite->position.x += slot->velocity.x;
             position->y += velocity->y;
             position->z += velocity->z;
-            {
-                u32 flag = 2;
-                if (slot->flags & flag) {
-                    Collider_SetPosition(collider, position, 0);
-                    Collider_Refresh(collider);
-                }
+            if (WordFlags_Test(&slot->flags, 2)) {
+                Collider_SetPosition(collider, position, 0);
+                Collider_Refresh(collider);
             }
             slot->frame++;
         }
@@ -168,7 +162,6 @@ s32 MotionPool_Spawn(const struct MotionPoolParams *params, const struct Contact
     struct MotionPoolSlot *slot;
     struct ContactPosition *velocity;
     struct ContactCollider *collider;
-    struct ContactSwarmGraphics *graphics;
     struct ContactSwarmSprite *sprite;
     s32 index;
     s32 direction;
@@ -195,12 +188,11 @@ s32 MotionPool_Spawn(const struct MotionPoolParams *params, const struct Contact
     collider->offset = params->offset;
     Collider_SetPosition(collider, position, 0);
     slot->sprite.position = *position;
-    graphics = &slot->graphics;
-    AnimData_Load(graphics, params->graphicResource);
+    AnimData_Load(&slot->graphics, params->graphicResource);
     sprite = &slot->sprite;
     sprite->frame = params->frame;
     if (params->tile >= 0)
-        AnimData_SelectPaletteBank(graphics, params->tile);
+        AnimData_SelectPaletteBank(&slot->graphics, params->tile);
     sprite->flags &= ~1;
     Sprite_LinkToList(sprite, 0);
     if (params->trackingFrames) {
@@ -283,22 +275,17 @@ void MotionPool_AdjustHeading(struct MotionPoolSlot *slot)
         const struct ContactPosition *target = slot->target;
         if (target) {
             struct ContactPosition *position = &slot->sprite.position;
-            u8 desired = Math_Atan2(target->x - position->x, target->z - position->z);
-            u32 current = (u8)params->direction;
-            s32 delta = (s8)desired;
-            u32 step;
-            delta = (s8)(delta - current);
-            step = params->turnSpeed;
-            if (delta > (s8)params->turnSpeed)
+            s8 desired = Math_Atan2(target->x - position->x, target->z - position->z);
+            s32 current = (u8)params->direction;
+            s8 delta = desired - current;
+            u32 step = params->turnSpeed;
+            if (delta > (s8)step)
                 params->direction = current + step;
-            else if (delta < (s8)params->turnSpeed)
+            else if (delta < (s8)step)
                 params->direction = current - step;
             else
                 params->direction = desired;
-            {
-                u32 flag = 1;
-                slot->flags |= flag;
-            }
+            WordFlags_Set(1, &slot->flags);
         }
     }
 }
@@ -309,10 +296,7 @@ s32 MotionPool_UpdateUntilDeadline(struct MotionPoolSlot *slot, s32 index)
 {
     struct MotionPoolParams *params = &slot->params;
     MotionPool_AdjustHeading(slot);
-    {
-        u32 flag = 2;
-        slot->flags |= flag;
-    }
+    WordFlags_Set(2, &slot->flags);
     if (slot->frame >= params->endFrame)
         return 1;
     return 0;

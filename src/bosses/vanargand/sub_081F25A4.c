@@ -16,13 +16,13 @@ void sub_081F25A4(void *unused, struct SpriteTrail *p)
 {
     struct TrailVector step;
     s32 i;
+    u32 *flags;
+    s32 mask;
     if (p->entered) {
         p->entered = 0;
-        {
-            u32 *flags = &((struct SpatialEntry *)p->renderCollider)->flags;
-            s32 mask = ~1;
-            *flags &= mask;
-        }
+        flags = &((struct SpatialEntry *)p->renderCollider)->flags;
+        mask = ~1;
+        *flags &= mask;
     }
     Vector3_CopyComponents(&step, &p->velocity);
     if (p->frame < 0x20) {
@@ -30,10 +30,10 @@ void sub_081F25A4(void *unused, struct SpriteTrail *p)
         step.y >>= 3;
         step.z >>= 3;
     }
-    step.x += (s32)p->style;
+    step.x += p->style;
     Vector3_AddComponents(&p->position, &p->position, &step);
     for (i = 0; i < 4; i++)
-        p->history[i].x += (s32)p->style;
+        p->history[i].x += p->style;
     Collider_SetFixedPositionWithYOffset((struct SpatialEntry *)p->renderCollider, &p->position, 0);
     Collider_SetFixedPositionWithYOffset((struct SpatialEntry *)p->collider, &p->position, 0);
     SpatialIndex_InsertEntry((struct SpatialEntry *)p->collider);

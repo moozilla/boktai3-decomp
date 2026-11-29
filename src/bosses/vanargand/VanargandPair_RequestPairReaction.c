@@ -19,7 +19,7 @@ s32 VanargandPair_RequestPairReaction(struct VanargandPairAttack *panel)
         return 1;
     }
     if (Vanargand_IsEitherComponentFlag40Set(panel->pair)) {
-        Vanargand_StartAction(panel, 0, 0, two);
+        Vanargand_StartAction(panel, 0, 0, 2);
         return 1;
     }
     if (ScenePair_CountPositiveCounters(panel->pair) == 0 && panel->mode != 1 &&

@@ -39,15 +39,14 @@ void Otenko_FollowSceneTarget(struct Context *ctx, struct OtenkoActor *npc)
     struct SceneActorBody *motion = &npc->body;
     struct ContactPosition *position = &motion->position;
     struct ContactPosition offset;
+    s32 mask;
     if (npc->animationEntered) {
         npc->animationEntered = 0;
         npc->done = 0;
         Actor_PlayAnimationEntry(npc, 0, 1, 0, 4);
     }
-    {
-        s32 mask = 0x402;
-        npc->displayFlags = mask | npc->displayFlags;
-    }
+    mask = 0x402;
+    npc->displayFlags = mask | npc->displayFlags;
     if ((u8)Callback_InvokeActor(npc, npc->animationCallback) == 1)
         return;
     if (target) {
@@ -77,9 +76,8 @@ void Otenko_FollowSceneTarget(struct Context *ctx, struct OtenkoActor *npc)
         } else {
             Face(npc, angle);
             if (Ghoul_Abs(motion->position.y - ctx->position->y) <= 255) {
-                struct ContactPosition *destination = ctx->position;
                 s32 direction =
-                    (s8)Math_Atan2(position->x - destination->x, position->z - destination->z);
+                    (s8)Math_Atan2(position->x - ctx->position->x, position->z - ctx->position->z);
                 s32 delta = targetAngle - direction;
                 s32 oppositeFacing = npc->body.direction + 128;
                 u8 opposite = targetAngle - oppositeFacing;
