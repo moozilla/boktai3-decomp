@@ -254,11 +254,9 @@ void Bee_UpdateMovementStop(struct ChaseActor *actor)
     s32 x, z;
     s16 *priorX, *priorZ;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        u16 *flags;
         u32 value = 0x20;
-        flags = &actor->base.motionFlags;
-        value |= *flags;
-        *flags = value;
+        value |= actor->base.motionFlags;
+        actor->base.motionFlags = value;
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
         {
             u32 mask = ~0x100;
