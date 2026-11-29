@@ -1,4 +1,5 @@
 #include "ui/dialogue/message_menu.h"
+#include "scene/collision/contact_position.h"
 
 void MessageMenu_LoadBackground(struct MessageMenu *m, int id)
 {
@@ -43,17 +44,13 @@ int MessageMenu_CreateTextWindows(struct MessageMenu *m)
     return 0;
 }
 
-struct Position {
-    s32 x : 16, y : 16, z : 16, pad : 16;
-};
-
 void MessageMenu_InitializeTransition(struct MessageMenu *m)
 {
-    struct Position zero;
-    zero.x = 0;
-    zero.y = 0;
-    zero.z = 0;
-    AnimSprite_InitLinked(m->transition, &m->resource, 57, 16, 0, 0, 60, &zero);
+    struct ContactPosition position;
+    position.x = 0;
+    position.y = 0;
+    position.z = 0;
+    AnimSprite_InitLinked(m->transition, &m->resource, 57, 16, 0, 0, 60, &position);
 }
 
 int MessageMenu_Update(struct MessageMenu *m)
