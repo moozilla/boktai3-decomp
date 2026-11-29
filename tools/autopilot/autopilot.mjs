@@ -90,6 +90,9 @@ const UNREACHABLE = new Set(from && from.unreachable ? from.unreachable : []);  
 // Doors a coffin drag failed through twice (a patrol in a corridor): an escort
 // takes another way round while there is one.
 const COFFIN_FAILS = new Map();
+const HELD = new Set();
+const HUB_FAILS = new Map();
+const ROOM_LOSSES = new Map();  // scene -> fights there that ended in Game Over  // 'scene:hub' world-map entries that failed this run  // rooms where a switch-holding block was tried this visit
 let escorting = false, draggedIn = false;  // draggedIn: the last door was taken with the coffin
 const distancesTo = (scene, locked, entrances) => routeDistances(STAGES, scene,
   escorting ? new Set([...UNREACHABLE, ...[...COFFIN_FAILS].filter(([, n]) => n >= 2).map(([edge]) => edge)]) : UNREACHABLE,
@@ -434,6 +437,7 @@ const GOALS = {
         dist = distancesTo(routeGoal);
       }
       VISITS.set(here, (VISITS.get(here) || 0) + 1);
+      HELD.delete(here);
       const distanceFromDoor = (d) => distanceFromEntrance(d, stageOf, dist);
       const hops = (d) => d.scene === routeGoal && arrival?.has(d.entrance) ? 0 : dist.get(d.scene) ?? 1e9;
       const returnDoor = (d) => landingDetour?.via === here && d.box === landingDetour.returnBox && d.entrance === landingDetour.entrance;
@@ -456,6 +460,9 @@ const GOALS = {
           event({ skill: 'key', scene: here, box: lock.box, item: lock.item, toward: route.scene });
         }
       }
+      // World-map entries that failed this run go last (a later story beat
+      // can open them, so they are not marked unreachable).
+      doors.sort((a, b) => (HUB_FAILS.get(`${here}:${a.hub}`) || 0) - (HUB_FAILS.get(`${here}:${b.hub}`) || 0));
       event({ skill: 'room', ...L.where(), doors: doors.map((d) => `${d.hub !== undefined ? 'hub' + d.hub : d.box}->${d.scene}`) });
       let moved = false;
       // a room can still be playing its arrival event (a dialogue that starts late, the
@@ -477,6 +484,7 @@ const GOALS = {
             event({ skill: 'hub', entry: d.hub, to: d.scene, ...r });
             yield g.until(() => L.where().scene !== here, 600);
             if (L.where().scene !== here) { moved = true; break; }
+            HUB_FAILS.set(`${here}:${d.hub}`, (HUB_FAILS.get(`${here}:${d.hub}`) || 0) + 1);
             continue;
           }
           const edge = `${here}:${d.box}`;
@@ -580,7 +588,14 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
   if (landing) event({ skill: 'lift', box, ...landing });
   if (L.where().scene !== scene) return true;
   if (L.coffinAvailable()) {
-    let foughtPatrol = false;
+    let foughtPatrol = false, struggles = 0;
+    // Spikes a release switch pauses: hold the switch with a block first.
+    if (!HELD.has(scene)) {
+      HELD.add(scene);
+      yield* untilControl(g, L, () => !g.fn.ScriptUtility_IsControlFlagSet(), 30, 2400);
+      const held = yield* L.holdSwitchWithBlock({ avoid, heal: () => heal(g, L, 0.9, 3, 0), trace: (e) => event({ skill: 'nav', ...e }) });
+      if (held) event({ skill: 'hold-switch', scene, ...held });
+    }
     for (let attempt = 0; attempt < 3 && L.coffinAvailable(); attempt++) {
       yield* untilControl(g, L, () => !g.fn.ScriptUtility_IsControlFlagSet(), 30, 2400);
       if (L.where().scene !== scene) return true;
@@ -590,6 +605,8 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
       event({ skill: 'coffin', box, ...L.where(), ...r });
       draggedIn = L.where().scene !== scene;
       if (r.reached || L.where().scene !== scene || stopIf?.()) return true;
+      // The coffin struggled and settled: grab it again, at most four extra times.
+      if ((r.reason === 'struggle' || r.reason === 'cleared') && struggles++ < 6) { attempt--; continue; }
       if (r.reason !== 'lost grip') break;
       // A patrol that knocked the coffin loose would do it again: clear it
       // with the life bar topped up, then top up again before the drag.
@@ -621,6 +638,8 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
     const lifeBefore = life();
     const lossBudget = Math.max(4, Math.floor(lifeBefore / 10));
     const interrupted = () => {
+      // A room whose patrols already won a fight: run for the door.
+      if ((ROOM_LOSSES.get(scene) || 0) > 0) return false;
       const targets = L.fightTargets();
       return targets.some((t) => t.boss || t.barrier || !initial.has(t.addr)) ||
         (targets.length && lifeBefore - life() >= lossBudget);
@@ -634,6 +653,7 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
       fights++;
       const f = yield* L.fight({ trace: (e) => event({ skill: 'fight', ...e }) });
       event({ skill: 'fought', ...f, scene: L.where().scene });
+      if (!f.won && !f.life) ROOM_LOSSES.set(scene, (ROOM_LOSSES.get(scene) || 0) + 1);
       if (L.where().scene !== scene) return true;
       attempt--;
       continue;
