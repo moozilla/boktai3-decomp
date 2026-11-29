@@ -1503,19 +1503,15 @@ void Golem_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         actor->base.restart = 0;
     }
     if (frame > 60) {
-        u16 blocked;
         if (!actor->base.restart)
             return;
         actor->base.stepDone = 1;
-        blocked = SceneActorChase_QueryMotionFlags(actor, 0x80);
-        if (blocked) {
-            void *target;
+        if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
             SceneActor_SetPositionXZ(&actor->base.body.id,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
-            target = group->common.gate.control;
-            SceneActorChase_SetTypedControl(actor, target, 0x1A);
+            SceneActorChase_SetTypedControl(actor, group->common.gate.control, 0x1A);
             SceneActorChase_SelectState(actor, 0, 0, 12);
             SceneActorChase_ResetStateEntry(actor);
             SceneActorChase_GroupSetFlags(group, 4);
