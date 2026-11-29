@@ -3519,3 +3519,6 @@ src/link/score_panel/LinkScorePanel_LoadBackground.c	LinkScorePanel_LoadBackgrou
 src/link/score_panel/RecordList_InitializeSprites.c	sub_0810FADC	minor	minor	1	unchanged: the ROM is a switch with literal positions; a table would change the data
 src/link/selection/SceneMenu_UpdateRecords.c	SceneMenu_UpdateRecords	minor	-	1	byte alias of records dropped (missing return stays: ROM); playerKinds cleared with -1
 src/link/session/SelectionSlots_ClearValue.c	SelectionSlots_ClearValue	minor	-	1	byte alias of records dropped (missing return stays: ROM); playerKinds cleared with -1
+src/link/serial/sub_082225FC.c	sub_082225FC	minor	-	1	SERIAL_WORD_*, SERIAL_ERROR_* and SIO register names; word/word2/word3 locals
+src/link/serial/sub_082227D8.c	sub_082227D8	minor	-	1	SERIAL_WORD_*, SERIAL_ERROR_* and SIO register names; word/word2/word3 locals
+src/link/serial/Serial_CheckMultiplayerReady.c	Serial_CheckMultiplayerReady	minor	-	1	SERIAL_WORD_*, SERIAL_ERROR_* and SIO register names; word/word2/word3 locals

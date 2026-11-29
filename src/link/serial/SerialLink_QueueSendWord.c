@@ -9,7 +9,7 @@ s32 SerialLink_QueueSendWord(u16 v)
 {
     s32 r;
     Serial_DisableGlobalInterrupts();
-    if (gSerialQueuedSendWord & 0x4000) {
+    if (gSerialQueuedSendWord & SERIAL_WORD_FULL) {
         gSerialQueuedSendWord = v;
         r = 0;
     } else {
