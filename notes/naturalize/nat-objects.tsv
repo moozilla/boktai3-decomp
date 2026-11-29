@@ -1618,3 +1618,13 @@ src/scene/actor/placement/SceneActorPlacement_ResetStateThree.c	SceneActorPlacem
 src/scene/actor/placement/SceneActorPlacement_ResumeResetControl.c	SceneActorPlacement_ResumeResetControl	minor	-	0	parked bit and reversed-operand mask clear are needed for load order
 src/scene/actor/placement/SceneActorTerrain_CheckHeightTransition.c	SceneActorTerrain_CheckHeightTransition	minor	-	0	declaration order and height thresholds left as they are
 src/scene/actor/reaction/SceneActorControl_OnIdle.c	SceneActorControl_OnIdle	minor	-	2	takes the actor type directly; cast gone
+src/scene/actor/reaction/SceneActorReaction_ResumeAfterAnimation.c	SceneActorReaction_ResumeAfterAnimation	minor	-	2	plain &= and |= load the field before the mask; both blocks stay
+src/scene/actor/reaction/SceneActorControl_DispatchControl.c	SceneActorControl_DispatchControl	minor	-	0	target field is untyped in the shared actor struct; call cast stays
+src/scene/actor/reaction/SceneActor_ClearReactionFlags.c	SceneActor_ClearReactionFlags	minor	-	0	helper shape gives the ROM load order and halfword result
+src/scene/actor/behavior/SceneActorControl_EnterTimedState.c	SceneActorControl_EnterTimedState	minor	-	0	accessors and the empty debug branch keep the ROM test order
+src/scene/actor/behavior/SceneActorControl_AdvancePhaseIfFlagged.c	SceneActorControl_AdvancePhaseIfFlagged	minor	-	0	mask accessor keeps the mask-first load order
+src/scene/actor/behavior/SceneActorControl_UpdateCallbackTrigger.c	SceneActorControl_UpdateCallbackTrigger	minor	-	0	flag accessor and byte offset left; no typed member at that offset
+src/scene/actor/behavior/SceneActorRoute_UpdateTimedPhase.c	SceneActorRoute_UpdateTimedPhase	minor	-	0	function alias and placeholder field names are out of scope
+src/scene/actor/behavior/SceneActorRoute_UpdateTriggeredWaitPhase.c	SceneActorRoute_UpdateTriggeredWaitPhase	minor	-	0	pointer local keeps the load order; placeholder names are out of scope
+src/scene/actor/behavior/SceneActorBehavior_InstallCallbackTables.c	SceneActorBehavior_InstallCallbackTables	minor	-	0	table symbol and field names are shared; out of scope
+src/scene/collision/collider.c	Collider_CalculateFacingSeparation	minor	-	2	stores literal zeros instead of reusing the zero side value

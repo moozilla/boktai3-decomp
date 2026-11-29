@@ -303,8 +303,8 @@ void Collider_CalculateFacingSeparation(struct ContactCollider *a, struct Contac
 
     if (side == 0) {
         out->x = a->x + a->bounds.x + b->bounds.x - b->x;
-        out->y = side;
-        out->z = side;
+        out->y = 0;
+        out->z = 0;
     } else if (side == 1) {
         out->x = 0;
         out->y = 0;
