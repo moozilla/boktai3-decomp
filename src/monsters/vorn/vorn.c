@@ -861,17 +861,16 @@ void Vorn_ResumeReactionRoute(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorAnimationLink *context = actor->base.context;
     struct SceneActorChaseFlags16 *motion;
+    u32 value;
     if (SceneActorReaction_TakePrepared(actor)) {
         actor->base.body.direction = (((actor->base.body.direction + 128) & 255) >> 6) << 6;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     }
-    {
-        u32 value = actor->base.statusFlags;
-        if (!(value & 16))
-            return;
-        value &= ~4;
-        actor->base.statusFlags = value;
-    }
+    value = actor->base.statusFlags;
+    if (!(value & 16))
+        return;
+    value &= ~4;
+    actor->base.statusFlags = value;
     Vorn_SendMessage(actor);
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     motion = (struct SceneActorChaseFlags16 *)&actor->base.motionFlags;
