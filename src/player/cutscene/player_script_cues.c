@@ -605,7 +605,7 @@ void ScriptActor_SetModeFromScript(void)
     if (actor && Script_SeekToKeyword('m')) {
         s32 mode = Script_GetValue();
         s32 countOption, amplitudeOption;
-        if ((u32)(mode - 4) <= 1) {
+        if (mode >= 4 && mode <= 5) {
             if (Script_SeekToKeyword('c'))
                 countOption = Script_GetValue();
             else
