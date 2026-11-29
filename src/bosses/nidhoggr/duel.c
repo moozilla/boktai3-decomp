@@ -274,24 +274,19 @@ void NidhoggrDuel_ResetAttackAnimationHistory(struct GridAttackActor *p)
 
 int NidhoggrDuel_SelectAttackAnimation(struct GridAttackActor *p)
 {
-    int start, i, index;
+    int i, index;
+    int value;
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    {
-        u32 offset = gRandomIndex * 2;
-        {
-            int value = *(u16 *)((u8 *)gRandomTable + offset);
-            value &= 3;
-            start = value;
-        }
-    }
-    for (i = start; i < start + 4; i++) {
+    value = *(u16 *)((u8 *)gRandomTable + (gRandomIndex * 2));
+    value &= 3;
+    for (i = value; i < value + 4; i++) {
         index = i & 3;
         if (!((p->attackAnimationHistory >> index) & 1)) {
             p->attackAnimationHistory |= 1 << index;
             return index + 4;
         }
     }
-    index = start;
+    index = value;
     p->attackAnimationHistory = 1 << index;
     return index + 4;
 }
