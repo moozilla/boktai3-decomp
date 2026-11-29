@@ -1981,6 +1981,7 @@ void SpriteGroup_InitAnimatedSprites(struct ChaseActor *owner)
     struct AxeTrailSlot *slot = group->trail;
     s32 offset = 0;
     s32 i = 3;
+    u16 state;
     do {
         const void **sharedField;
         const void **resourceField;
@@ -2001,10 +2002,8 @@ void SpriteGroup_InitAnimatedSprites(struct ChaseActor *owner)
         slot++;
         offset += sizeof(struct AxeTrailSlot);
     } while (--i >= 0);
-    {
-        u16 state = 0;
-        group->nextTrail = state;
-    }
+    state = 0;
+    group->nextTrail = state;
     group->trailSpacing = 2;
 }
 
