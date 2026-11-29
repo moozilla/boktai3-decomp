@@ -1360,24 +1360,19 @@ one: {
     return 1;
 }
 
-void Lun_EnterIdleOrCopyCell(struct ChaseActor *s)
+void Lun_EnterIdleOrCopyCell(struct ChaseActor *actor)
 {
-    u32 mask;
-    struct Lun *g;
-    u16 zero;
-    u16 zero_2;
-    g = s->base.context;
-    mask = 0x100;
-    zero_2 = s->base.motionFlags;
-    zero = zero_2 & mask;
-    if (zero) {
-        g->routeDelay = g->field442;
+    struct Lun *lun = actor->base.context;
+    u32 mask = 0x100;
+    u16 flags = actor->base.motionFlags;
+    u16 playerRoute = flags & mask;
+    if (playerRoute) {
+        lun->routeDelay = lun->field442;
     } else {
-        struct SceneActorChaseTracking *tracking;
-        SceneActorChase_SetControl(s, SceneActorControl_OnIdle, 0x10);
-        SceneActorChase_SetPhase(s, 1, 0);
-        tracking = &s->base.tracking;
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
+        SceneActorChase_SetPhase(actor, 1, 0);
         {
+            struct SceneActorChaseTracking *tracking = &actor->base.tracking;
             u32 bit = 8;
             bit |= tracking->flags;
             tracking->flags = bit;
