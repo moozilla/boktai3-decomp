@@ -534,12 +534,12 @@ void Ghoul_InitCollision(struct ChaseActor *actor)
     *(u32 *)&offset = 0x800000;
     ((u32 *)&offset)[1] &= 0xFFFF0000;
     SceneActorCollision_InitBody(actor, &bounds, &offset, Ghoul_OnBodyCollision, actor);
-    ((struct ContactPosition *)&bounds)->x = 0x40;
-    ((struct ContactPosition *)&bounds)->y = 0x64;
-    ((struct ContactPosition *)&bounds)->z = 0x40;
-    ((struct ContactPosition *)&offset)->x = 0;
-    ((struct ContactPosition *)&offset)->y = 0x80;
-    ((struct ContactPosition *)&offset)->z = 0;
+    (&bounds)->x = 0x40;
+    (&bounds)->y = 0x64;
+    (&bounds)->z = 0x40;
+    (&offset)->x = 0;
+    (&offset)->y = 0x80;
+    (&offset)->z = 0;
     SceneActorCollision_InitAttack(actor, &bounds, &offset, Ghoul_OnAttackCollision, 0, actor);
 }
 
