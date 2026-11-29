@@ -46,12 +46,11 @@ s32 PileDriver_CanAcceptPlayer(struct PileDriver *panel)
     struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
     if (player->kindValue != 1)
         return 0;
-    if ((u8)(player->actionMode - 3) <= 2)
+    if (player->actionMode >= 3 && player->actionMode <= 5)
         return 0;
     if (player->tetherMode == 7) {
         if (PileDriver_IsWithinHorizontalRadius(&player->position, &panel->approachPosition, 100))
             return 1;
-        return 0;
     }
     return 0;
 }

@@ -1954,3 +1954,8 @@ src/objects/pile_driver/PileDriver_InitScheduledAction.c	PileDriver_InitSchedule
 src/objects/pile_driver/PileDriverRig_TickResourceDrain.c	PileDriverRig_TickResourceDrain	minor	-	1	
 src/objects/pile_driver/PileDriverRig_TickHideBurst.c	PileDriverRig_TickHideBurst	minor	-	1	
 src/objects/pile_driver/PileDriverRig_GetParentMode.c	PileDriverRig_GetParentMode	minor	-	1	
+src/objects/pile_driver/PileDriverRig_CheckContactTransition.c	PileDriverRig_CheckContactTransition	minor	-	0	plain forms change the generated code
+src/objects/pile_driver/PileDriverRig_TickPrimarySprites.c	PileDriverRig_TickPrimarySprites	minor	-	0	plain forms change the generated code
+src/objects/pile_driver/PileDriverRig_InitSecondarySprites.c	PileDriverRig_InitSecondarySprites	minor	-	0	plain forms change the generated code
+src/objects/pile_driver/PileDriverRig_TickSprites.c	PileDriverRig_TickSprites	minor	-	0	plain forms change the generated code
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcceptPlayer	minor	-	1	
