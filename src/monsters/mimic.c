@@ -496,6 +496,7 @@ void Mimic_InitProfile(struct ChaseActor *actor)
 void Mimic_ResetExpiredTarget(struct ChaseActor *actor)
 {
     u32 activeMask = 0x80;
+    u32 mask;
     if (!(activeMask & actor->base.motionFlags))
         return;
     if (!actor->group.common.gate.counter && !(actor->base.motionFlags & 0x38)) {
@@ -506,11 +507,9 @@ void Mimic_ResetExpiredTarget(struct ChaseActor *actor)
         actor->base.field2C2 = 0x40;
         actor->group.common.gate.flags = 0;
         actor->group.common.gate.counter = 0;
-        {
-            u32 mask = ~0x380;
-            mask &= actor->base.motionFlags;
-            actor->base.motionFlags = mask;
-        }
+        mask = ~0x380;
+        mask &= actor->base.motionFlags;
+        actor->base.motionFlags = mask;
         {
             s32 mask = ~0x18;
             mask &= motion->flags;
