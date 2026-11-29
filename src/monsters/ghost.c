@@ -971,8 +971,7 @@ void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
         flags = &state->flags;
         active = *flags & mask;
         savedFlags = flags;
-        active = SceneActorControl_TestFlags(active, ~0);
-        if (!active) {
+        if (!(SceneActorControl_TestFlags(active, ~0))) {
             if (SceneActorVisibility_IsHidden(input)) {
                 state->visibilityTimer = 0;
                 {
@@ -997,8 +996,7 @@ void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
         flags = &state->flags;
         active = *flags & mask;
         savedFlags = flags;
-        active = SceneActorControl_TestFlags(active, ~0);
-        if (!active) {
+        if (!(SceneActorControl_TestFlags(active, ~0))) {
             if (!SceneActorVisibility_IsHidden(input)) {
                 state->visibilityTimer = 0;
                 {
