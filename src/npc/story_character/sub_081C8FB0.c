@@ -29,20 +29,18 @@ static inline s32 near(struct StateActor *p, struct StateActorPos *a, struct Sta
 s32 sub_081C8FB0(struct StateActorTargetContext *ctx, struct StateActor *p, s32 checkAngle)
 {
     s32 facing;
-    if (ctx->target != 0)
+    if (ctx->target)
         facing = (u8)ctx->targetPlayer->unk2D;
     else
         facing = 0;
     if (near(p, &p->position, ctx->target)) {
-        if (checkAngle != 0) {
+        if (checkAngle) {
             struct StateActorPos *a = &p->position;
             struct StateActorPos *target = ctx->target;
-            s32 dx = a->x - target->x;
-            s32 dz = a->z - target->z;
             u16 diff1;
             u8 diff2;
             s32 d1, d2, behind;
-            diff1 = facing - ((s8)Math_Atan2(dx, dz));
+            diff1 = facing - ((s8)Math_Atan2(a->x - target->x, a->z - target->z));
             behind = p->angle + 0x80;
             diff2 = facing - behind;
             d1 = (s8)diff1;

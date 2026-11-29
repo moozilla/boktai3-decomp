@@ -1490,3 +1490,4 @@ src/npc/sabata_rider/script.c	SabataRider_ResetFromScript	minor	-	0	one-at-a-tim
 src/npc/actor_sequence.c	SceneActorSequence_InitFromScript	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (decl-order) did not come out singly, no hand rewrite yet
 src/npc/story_character/StoryCharacter_UpdateAnimation26State.c	StoryCharacter_UpdateAnimation26State	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow) did not come out singly, no hand rewrite yet
 src/npc/story_character/StoryCharacter_SpawnRaisedEffect.c	StoryCharacter_SpawnRaisedEffect	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,pointer-temp) did not come out singly, no hand rewrite yet
+src/npc/story_character/sub_081C8FB0.c	sub_081C8FB0	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,naming) did not come out singly, no hand rewrite yet
