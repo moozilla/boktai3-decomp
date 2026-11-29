@@ -500,12 +500,12 @@ void SceneActorControl_InitBehaviorColliders(struct ChaseActor *actor)
 void Vorn_SpawnHazard(struct ChaseActor *actor, s32 index)
 {
     struct Skeleton *context = actor->base.context;
-    u16 b4 = actor->base.attacks.first[index];
-    u16 bc = actor->base.attacks.second[index];
-    u32 cc = actor->base.attacks.flags[index];
-    u16 c4 = actor->base.attacks.parameter[index];
+    u16 attack = actor->base.attacks.first[index];
+    u16 defense = actor->base.attacks.second[index];
+    u32 flags = actor->base.attacks.flags[index];
+    u16 parameter = actor->base.attacks.parameter[index];
 
-    Collider_SetAttackProperties(&context->attackCollider, b4, bc, 0, cc, c4);
+    Collider_SetAttackProperties(&context->attackCollider, attack, defense, 0, flags, parameter);
 }
 
 #define gSineTable gUnk_086149C4
