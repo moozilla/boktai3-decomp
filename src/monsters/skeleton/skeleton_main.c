@@ -979,8 +979,8 @@ extern const u16 gUnk_08606058[2][8];
 
 u16 SceneActorReaction_SelectTileParameter(struct ChaseActor *actor)
 {
-    struct SceneActorAnimationTileDrawable *drawable = actor->base.drawable;
-    struct AnimSprite *tile = &drawable->tile;
+    struct AnimSprite *tile =
+        &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile;
     struct AnimSprite *defaultTile = tile;
     u32 variant;
     if (tile->elapsed == 0) {
