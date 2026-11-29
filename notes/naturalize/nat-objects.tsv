@@ -1756,3 +1756,4 @@ src/objects/loot_deposits/LootDepositPool_AddStatusFlags.c	LootDepositPool_AddSt
 src/objects/loot_deposits/LootDepositPool_RemoveStatusFlags.c	LootDepositPool_RemoveStatusFlags	minor	-	0	the function itself is the mask-argument helper; nothing to remove at this site
 src/objects/loot_deposits/LootDepositPool_TestStatusFlags.c	LootDepositPool_TestStatusFlags	minor	-	0	the function itself is the mask-argument helper; nothing to remove at this site
 src/objects/sun_orb/sub_081FEA28.c	sub_081FEA28	minor	-	1	
+src/objects/solar_bomb/sub_08233B78.c	sub_08233B78	minor	-	2	per-iteration state change is what the ROM does
