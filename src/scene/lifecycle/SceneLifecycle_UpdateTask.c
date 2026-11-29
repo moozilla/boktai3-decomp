@@ -46,7 +46,7 @@ s32 SceneLifecycle_UpdateTask(struct SceneRuntimeTask *task)
                 if (!procedure)
                     goto no_procedure;
                 Script_Call(procedure, 0);
-                if ((u32)procedure << 16)
+                if (procedure << 16)
                     goto ran_procedure;
             no_procedure:
                 Script_RunMainBlock();
@@ -67,14 +67,14 @@ s32 SceneLifecycle_UpdateTask(struct SceneRuntimeTask *task)
                             gSceneTransitionActive = state;
                             {
                                 u32 mask = ~14;
-                                gEnginePauseFlags = mask & gEnginePauseFlags;
+                                gEnginePauseFlags &= mask;
                             }
                             TaskSystem_KillBelowPersistenceLevel(1);
                             task->counter = 3;
                             {
                                 u16 *ptr = &gDispCntShadow;
                                 u32 mask = ~0xE00;
-                                *ptr = mask & *ptr;
+                                *ptr &= mask;
                             }
                             gFadeMultiplier = 0x40;
                             break;
