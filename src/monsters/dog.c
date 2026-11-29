@@ -93,30 +93,31 @@ static inline void SetFlags(struct ChaseActor *p, u32 mask)
     p->base.motionFlags = v;
 }
 
-void Dog_UpdateTargetGate(struct ChaseActor *p)
+void Dog_UpdateTargetGate(struct ChaseActor *actor)
 {
-    struct Dog *context = p->base.context;
+    struct Dog *context = actor->base.context;
     u32 v;
     context->actionTimer = context->actionDelay;
-    if (SceneActorChase_TrackingFlags(&p->base.tracking, 8)) {
-        SceneActorChase_GroupSetFlags(&p->group, 4);
+    if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
+        SceneActorChase_GroupSetFlags(&actor->group, 4);
         v = 0x80;
-        v |= p->base.motionFlags;
-        p->base.motionFlags = v;
-        p->group.common.gate.counter = p->group.common.gate.duration;
-        if (SceneActorTurn_Flags(&p->base.motionFlags, 0x100) || !Dog_IsActionTimerExpired(p)) {
+        v |= actor->base.motionFlags;
+        actor->base.motionFlags = v;
+        actor->group.common.gate.counter = actor->group.common.gate.duration;
+        if (SceneActorTurn_Flags(&actor->base.motionFlags, 0x100) ||
+            !Dog_IsActionTimerExpired(actor)) {
             if (!ContextBlocked(context))
-                Dog_SelectRetreatOrChase(p);
+                Dog_SelectRetreatOrChase(actor);
             return;
         } else {
-            Dog_SelectTargetAction(p);
+            Dog_SelectTargetAction(actor);
         }
     } else {
         SceneActorChase_AndWordFlags(&context->flags, ~12);
-        SceneActorChase_SetPhase(p, 1, 0);
-        SceneActorChase_SetControl(p, SceneActorControl_OnIdle, 0x10);
+        SceneActorChase_SetPhase(actor, 1, 0);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     }
-    OrMotion((struct SceneActorReactionMotion *)&p->base.tracking.target, 8);
+    OrMotion((struct SceneActorReactionMotion *)&actor->base.tracking.target, 8);
 }
 
 /* Dog_RestoreRoute: unless flags2D4 bit 0x100 is set, restores after a delay, records the follow-up control (chase when flags2D4 & 0x80, else the entry target) and routes back toward the chased object via the route point (provisional name) */
