@@ -2113,3 +2113,4 @@ src/effects/palette/palette_level_transitions.c	PaletteLevels_Update	minor	-	0	n
 src/effects/palette/palette_cycle.c	PaletteCycle_UpdateEntry	minor	-	0	no return value in the ROM; per-branch assignments are the ROM code shape
 src/effects/palette/palette_fade.c	PaletteFade_StartScrollFromScript	minor	-	1	hex keywords replaced
 src/effects/palette/palette_effect.c	PaletteEffect_Create	minor	-	1	literal stores replace the known-null pointer
+src/effects/bat_flock.c	BatFlockBat_ApproachTarget	minor	-	2	mixed position access removed
