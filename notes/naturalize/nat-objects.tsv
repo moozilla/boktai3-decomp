@@ -2538,3 +2538,13 @@ src/ui/pause/menu/pause_menu.c	PauseMenu_UpdateSpriteMotion	minor	-	1	pass2: ben
 src/ui/pause/menu/pause_menu.c	PauseMenu_HideAllSprites	minor	-	1	pass2: direct flags store changes registers; only the shared AnimSprite_Hide accessor matched, which swaps one flagged shape for another
 src/ui/pause/menu/pause_menu.c	PauseMenu_BeginSpriteMotion	minor	-	3	pass2: motion endpoints are ContactPosition, the sprite position type; casts and the reused zero bend gone
 src/ui/pause/menu/pause_menu.c	PauseMenu_SmoothPoint	minor	-	1	pass2: assignment inside the argument removed
+src/ui/game_over/game_over.c	GameOver_UpdateLetterTransforms	minor	-	1	pass2: inline addition forms change registers (3 variants); the spacing helper keeps the extent load order
+src/ui/game_over/game_over.c	GameOver_StopPresentation	minor	-	1	pass2: direct &= and plain expression both change registers; the helper takes the address first
+src/ui/game_over/game_over.c	GameOver_UpdateExit	minor	-	1	pass2: direct &= and plain expression both change registers; the helper takes the address first
+src/ui/game_over/particle_pool.c	ParticlePool_EmitTriple	minor	-	1	pass2: using the parameter directly swaps registers (3 variants, loop type and bound changed)
+src/ui/pause/menu/pause_menu.c	PauseMenu_UpdateBinaryChoice	minor	-	1	pass2: combined condition, ternary mask and early returns all change branch layout (3 variants)
+src/ui/pause/menu/pause_menu.c	PauseMenu_GetPlayerStatusValue	minor	-	1	pass2: array index, ternary and if/else forms all change registers (3 variants)
+src/ui/hud/display/hud.c	Hud_DrawSelectedClock	minor	-	1	pass2: range test and switch both compile to a range check; ROM compares the six values one by one in this order
+src/ui/hud/display/hud.c	Hud_DrawSelectedCounter	minor	-	1	pass2: ROM clamps in the branch as well as inside the callee, and the third branch clamps without drawing: real duplication
+src/ui/pause/menu/pause_menu.c	PauseMenu_CloseTextWindows	minor	-	1	pass2: the eight window ids are separate named fields used at 78 sites; walking them needs a rename to one array across the subsystem
+src/ui/pause/menu/PauseMenu_GetSelectedListEntryType.c	PauseMenu_GetSelectedListEntryType	minor	-	1	pass2: options are a SceneHudState field; view struct removed (all users)

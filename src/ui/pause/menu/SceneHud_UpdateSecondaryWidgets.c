@@ -12,14 +12,12 @@ void SceneHud_UpdateSecondaryWidgets(struct SceneHudState *p)
         s32 index = i + p->selection;
         if (index >= p->secondaryCount)
             index -= p->secondaryCount;
-        if (((struct SceneHudSecondaryView *)p)->options[index].enabled)
-            PauseMenu_LoadEquipmentIconFrame(
-                p, &p->secondaryWidgets[i],
-                ((struct SceneHudSecondaryView *)p)->options[index].icon);
+        if (p->secondaryOptions[index].enabled)
+            PauseMenu_LoadEquipmentIconFrame(p, &p->secondaryWidgets[i],
+                                             p->secondaryOptions[index].icon);
         else
-            PauseMenu_LoadCategoryIconFrame(
-                p, &p->secondaryWidgets[i],
-                ((struct SceneHudSecondaryView *)p)->options[index].icon);
+            PauseMenu_LoadCategoryIconFrame(p, &p->secondaryWidgets[i],
+                                            p->secondaryOptions[index].icon);
         p->secondaryWidgets[i].position.y = PauseMenu_GetEquipmentRowY(p, i, p->selection, 3, 0);
     }
 }

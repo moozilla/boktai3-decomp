@@ -71,7 +71,7 @@ void PauseMenu_UpdateEquipmentSelection(struct SceneHudState *p)
                     p->selection = 0;
                 {
                     u16 *out = &gGameState->unk50;
-                    *out = ((struct SceneHudSecondaryView *)p)->options[p->selection].value;
+                    *out = p->secondaryOptions[p->selection].value;
                 }
                 p->secondarySlideTimer = 8;
                 SceneHud_RefreshSecondaryOptions(p);

@@ -52,11 +52,6 @@ struct SceneHudSecondaryOption {
     u8 enabled, icon;
     s32 actionValue;
 };
-/* View of the stride-eight secondary option records at SceneHudState + 0xDA8. */
-struct SceneHudSecondaryView {
-    u8 unknown0[0xDA8];
-    struct SceneHudSecondaryOption options[16];
-};
 struct SceneHudNavigationPage {
     u8 map;
     u8 layerScreen, focusX, focusY, widthTiles, heightTiles;
@@ -172,11 +167,7 @@ struct SceneHudState {
     s16 *primarySelectionOutput; /* 0xC74 */
     struct SceneHudPrimaryOption primaryOptions[4];
     struct AnimSprite primaryWidgets[3]; /* 0xC88 */
-    s8 secondaryFirstValue;              /* 0xDA8: first value of stride-eight option records */
-    s8 secondaryUnlockIndex;             /* 0xDA9: indexed with stride eight */
-    u8 secondaryEntryEnabled, secondaryEntryIcon; /* 0xDAA: indexed with stride eight */
-    s32 secondaryActionValue;                     /* 0xDAC: indexed with stride eight */
-    u8 unknownDB0[0x78];
+    struct SceneHudSecondaryOption secondaryOptions[16]; /* 0xDA8 */
     struct AnimSprite secondaryWidgets[3]; /* 0xE28 */
     s8 selection;                          /* 0xF48 */
     u8 callbackBurstTimer;                 /* 0xF49: set to six with the panel burst (tentative) */

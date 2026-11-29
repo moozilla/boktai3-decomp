@@ -21,8 +21,7 @@ void SceneHud_CyclePrimarySecondaryOptions(struct SceneHudState *p)
         Sound_PlaySong(0x10B);
         if (++p->selection >= p->secondaryCount)
             p->selection = 0;
-        *(s16 *)&gGameState->unk50 =
-            ((struct SceneHudSecondaryView *)p)->options[p->selection].value;
+        *(s16 *)&gGameState->unk50 = p->secondaryOptions[p->selection].value;
         p->secondarySlideTimer = 8;
         SceneHud_RefreshSecondaryOptions(p);
     }
