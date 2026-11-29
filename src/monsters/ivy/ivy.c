@@ -1232,6 +1232,12 @@ struct ChaseActor *SceneActorRegistry_FindNearestCategoryActor(const struct Cont
 
 #define MAP_WIDTH (*(s16 *)(gTerrainMap->cells + 4))
 
+static inline struct SceneActorBody *Keep(struct ChaseActor *actor, struct SceneActorBody *target)
+{
+    actor->base.tracking.target = (u32)target;
+    return target;
+}
+
 static inline u32 CellIndex(const struct ContactPosition *position)
 {
     s32 x = position->x >> 8, z = position->z >> 8;
@@ -1276,57 +1282,37 @@ s32 Ivy_FindAdjacentTarget(struct ChaseActor *actor, s32 mode)
     if (mode == 1) {
         if (actor->base.terrainCell + 1 == cell) {
             actor->base.body.direction = 0;
-            {
-                actor->base.tracking.target = (u32)target;
-                return (s32)target;
-            }
+            return Keep(actor, target);
         }
         if (actor->base.terrainCell - 1 == cell) {
             actor->base.body.direction = 0x80;
-            {
-                actor->base.tracking.target = (u32)target;
-                return (s32)target;
-            }
+            return Keep(actor, target);
         }
         if (actor->base.terrainCell + MAP_WIDTH == cell) {
             actor->base.body.direction = 0x40;
-            {
-                actor->base.tracking.target = (u32)target;
-                return (s32)target;
-            }
+            return Keep(actor, target);
         }
         if (actor->base.terrainCell - MAP_WIDTH == cell) {
             actor->base.body.direction = 0xC0;
-            {
-                actor->base.tracking.target = (u32)target;
-                return (s32)target;
-            }
+            return Keep(actor, target);
         }
     } else {
         switch (((actor->base.body.direction + 0x20) >> 6) & 3) {
             case 0:
-                if (actor->base.terrainCell + 1 == cell) {
-                    actor->base.tracking.target = (u32)target;
-                    return (s32)target;
-                }
+                if (actor->base.terrainCell + 1 == cell)
+                    return Keep(actor, target);
                 break;
             case 1:
-                if (actor->base.terrainCell + MAP_WIDTH == cell) {
-                    actor->base.tracking.target = (u32)target;
-                    return (s32)target;
-                }
+                if (actor->base.terrainCell + MAP_WIDTH == cell)
+                    return Keep(actor, target);
                 break;
             case 2:
-                if (actor->base.terrainCell - 1 == cell) {
-                    actor->base.tracking.target = (u32)target;
-                    return (s32)target;
-                }
+                if (actor->base.terrainCell - 1 == cell)
+                    return Keep(actor, target);
                 break;
             case 3:
-                if (actor->base.terrainCell - MAP_WIDTH == cell) {
-                    actor->base.tracking.target = (u32)target;
-                    return (s32)target;
-                }
+                if (actor->base.terrainCell - MAP_WIDTH == cell)
+                    return Keep(actor, target);
                 break;
         }
     }

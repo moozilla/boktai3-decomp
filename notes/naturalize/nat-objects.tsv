@@ -3336,4 +3336,4 @@ src/monsters/octopus.c	Octopus_UpdateCaptureMotion	minor	-	1	pass2: casts select
 src/monsters/octopus.c	SceneActorReaction_FindAdjacentTarget	minor	-	1	pass2: casts select the drawable or position view; shared struct change needed that other callers do not allow, or odd test is in the ROM
 src/monsters/ivy/ivy.c	Ivy_UpdateHold	minor	-	1	pass2: casts select the drawable or position view; shared struct change needed that other callers do not allow, or odd test is in the ROM
 src/monsters/ivy/ivy.c	SceneActorControl_UpdateAnimationTransition	minor	-	1	pass2: casts select the drawable or position view; shared struct change needed that other callers do not allow, or odd test is in the ROM
-src/monsters/ivy/ivy.c	Ivy_FindAdjacentTarget	minor	-	1	pass2: store helper removed
+src/monsters/ivy/ivy.c	Ivy_FindAdjacentTarget	minor	-	1	pass2: tried replacing the store helper at its eight return sites; adds repeated casts and keeps the raw map-width macro, so reverted
