@@ -3350,3 +3350,13 @@ src/monsters/ivy/ivy.c	ColorPulse_UnpackColor	minor	-	1	pass2: bitfield scratch,
 src/monsters/ivy/sub_080F2BE4.c	sub_080F2BE4	minor	-	1	pass2: bitfield scratch, nested index reuse and per-iteration stores are in the ROM; no plainer form found
 src/monsters/ivy/sub_080F2F24.c	sub_080F2F24	minor	-	1	pass2: bitfield scratch, nested index reuse and per-iteration stores are in the ROM; no plainer form found
 src/monsters/ivy/child_group.c	ChildGroup_UpdateTransitionJitter	minor	-	2	pass2: jitter helper with a field pointer replaced
+src/monsters/ivy/ivy_child.c	Ivy_DispatchState	minor	-	1	pass2: direct form tried with scope (variants); operand order or allocation differs
+src/monsters/ivy/ivy_child.c	Ivy_BeginChildRandomDelay	minor	-	1	pass2: direct form tried with scope (variants); operand order or allocation differs
+src/monsters/ivy/child_group.c	ChildGroup_WaitForInactiveMembers	minor	-	1	pass2: cast joins two struct views of one object; merging them changes layout used by many callers, invariant store is in the ROM
+src/monsters/ivy/child_group.c	ChildGroup_UpdateLandingState	minor	-	1	pass2: cast joins two struct views of one object; merging them changes layout used by many callers, invariant store is in the ROM
+src/monsters/sword/Sword_UpdateComponentControl.c	Sword_UpdateComponentControl	minor	-	1	pass2: direct form tried with scope; allocation differs
+src/monsters/sword/TargetMotion_AdvanceFollowSegment.c	TargetMotion_AdvanceFollowSegment	minor	-	1	pass2: casts or bitfield truncation come from generic struct fields (sprite resource, collider position); shared struct change needed
+src/monsters/sword/Sword_UpdateComponentPaletteRestore.c	Sword_UpdateComponentPaletteRestore	minor	-	1	pass2: casts or bitfield truncation come from generic struct fields (sprite resource, collider position); shared struct change needed
+src/monsters/sword/Sword_UpdateBodyPaletteRestore.c	Sword_UpdateBodyPaletteRestore	minor	-	1	pass2: casts or bitfield truncation come from generic struct fields (sprite resource, collider position); shared struct change needed
+src/monsters/sword/TargetMotion_UpdateFlashingExit.c	TargetMotion_UpdateFlashingExit	minor	-	1	pass2: casts or bitfield truncation come from generic struct fields (sprite resource, collider position); shared struct change needed
+src/monsters/axe/axe.c	Axe_UpdateTrailFadeIn	minor	-	2	pass2: shadowing locals removed
