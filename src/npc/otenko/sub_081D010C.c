@@ -28,7 +28,7 @@ void sub_081D010C(struct OtenkoActor *npc, struct Msg081D010C *m)
     }
     effect->dashDuration = m->w;
     if (m->dir <= 7)
-        ang = ((u32)(m->dir << 29) + 0xA0000000) >> 24;
+        ang = ((m->dir << 29) + 0xA0000000) >> 24;
     else {
         struct ContactPosition *p = &npc->savedPosition;
         ang = Math_Atan2(t->x - p->x, t->z - p->z);

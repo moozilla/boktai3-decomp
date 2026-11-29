@@ -1366,3 +1366,4 @@ src/npc/story_character/SceneCharacter_CommandFromScript.c	SceneCharacter_Comman
 src/npc/otenko/sub_081CEE50.c	sub_081CEE50	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,value-reuse,decl-order) did not come out singly, no hand rewrite yet
 src/npc/otenko/Otenko_UpdateStopped.c	Otenko_UpdateStopped	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,decl-order) did not come out singly, no hand rewrite yet
 src/npc/otenko/Otenko_FollowSceneTarget.c	Otenko_FollowSceneTarget	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,decl-order,pointer-temp) did not come out singly, no hand rewrite yet
+src/npc/otenko/sub_081D010C.c	sub_081D010C	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow,parked-constant,value-reuse) did not come out singly, no hand rewrite yet
