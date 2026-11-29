@@ -1629,3 +1629,11 @@ src/scene/actor/behavior/SceneActorRoute_UpdateTriggeredWaitPhase.c	SceneActorRo
 src/scene/actor/behavior/SceneActorBehavior_InstallCallbackTables.c	SceneActorBehavior_InstallCallbackTables	minor	-	0	table symbol and field names are shared; out of scope
 src/scene/collision/collider.c	Collider_CalculateFacingSeparation	minor	-	2	stores literal zeros instead of reusing the zero side value
 src/scene/collision/collision_manager.c	Collision_DispatchOverlaps	minor	-	2	stores 1 instead of reusing the overlap result; flag accessor stays
+src/scene/collision/collider.c	Collider_SetBodyProperties	minor	-	1	shared headers declare a void pointer parameter
+src/scene/collision/collider.c	Collider_ResetManagerLists	minor	-	0	manager global is typed void in the shared header; cast stays
+src/scene/collision/collider.c	Collider_GetManager	minor	-	0	manager global is typed void in the shared header; cast stays
+src/scene/collision/spatial_index.c	Collider_SetFixedPositionWithYOffset	minor	-	0	callee takes a halfword array in the shared interface
+src/scene/collision/collision_manager.c	ScriptObjectPool_SetFlags	minor	-	0	real functions in ROM order; position union is needed for halfword stores
+src/scene/collision/collision_manager.c	ScriptObjectPool_ClearFlags	minor	-	0	real functions in ROM order; position union is needed for halfword stores
+src/scene/collision/collision_manager.c	ScriptObjectPool_CreateFromScript	minor	-	0	real functions in ROM order; position union is needed for halfword stores
+src/scene/actor/registry/SceneActorRegistry_LinkActor.c	SceneActorRegistry_LinkActor	minor	-	3	mask declared with the function, bare block gone; parked masks stay for load order
