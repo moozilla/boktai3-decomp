@@ -1496,3 +1496,4 @@ src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	minor	-	0	function 
 src/scene/actor/actor_emitter.c	ActorEmitter_TryEmit	minor	-	2	reaches the actor through one pointer consistently
 src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitLow	minor	-	2	reaches the actor through one pointer consistently
 src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitPair	minor	-	2	reaches the actor through one pointer consistently
+src/scene/actor/actor_particles.c	Character_SetLowResourceColorEffect	minor	-	3	threshold names and a plain if/else chain; raw byte indices stay because the effect struct is untyped
