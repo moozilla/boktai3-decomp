@@ -36,18 +36,17 @@ void sub_081AF7F4(struct PairedSceneHalf *actor)
     void *collider = &actor->damageCollider;
     u32 special;
     struct ContactReactionVector size;
+    struct ContactReactionVector *v;
     special = actor->specialDamage != 0;
     actor->specialDamage = 0;
     actor->damage = 0;
     actor->hitFlags = 0;
     if (damage > 0 || hit) {
         actor->health -= damage;
-        {
-            struct ContactReactionVector *v = &size;
-            v->x = 16;
-            v->y = 0;
-            v->z = 16;
-        }
+        v = &size;
+        v->x = 16;
+        v->y = 0;
+        v->z = 16;
         DamageNumberDisplay_Show(collider, damage, 0, &actor->sprite.position, &size, 1);
         Sound_PlaySong(hit ? 0x211 : 0x13E);
         actor->flashTimer = 6;

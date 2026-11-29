@@ -1222,3 +1222,4 @@ src/bosses/vanargand/Vanargand_InitAnimatedAttachment.c	Vanargand_InitAnimatedAt
 src/bosses/vanargand/Vanargand_Init.c	Vanargand_Init	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (decl-order,cast-noise,union-or-alias,control-flow) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/Vanargand_ProjectEffectOffset.c	Vanargand_ProjectEffectOffset	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (union-or-alias,cast-noise) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/Vanargand_ResetState.c	Vanargand_ResetState	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (value-reuse,parked-constant,decl-order) did not come out singly, no hand rewrite yet
+src/bosses/vanargand/sub_081AF7F4.c	sub_081AF7F4	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (value-reuse,parked-constant,pointer-temp) did not come out singly, no hand rewrite yet
