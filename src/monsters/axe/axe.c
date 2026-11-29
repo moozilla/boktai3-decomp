@@ -876,12 +876,12 @@ void Axe_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         SceneActorAnimation_SelectProfileEntry(actor, 10);
         SceneActorPlacement_PlayCategoryEventSound(actor);
         {
-            struct ContactCollider *c = &actor->base.colliderB;
-            c->flags |= 4;
+            struct ContactCollider *c;
+            (&actor->base.colliderB)->flags |= 4;
         }
         {
-            struct ContactCollider *c = &actor->base.colliderA;
-            c->flags |= 4;
+            struct ContactCollider *c;
+            (&actor->base.colliderA)->flags |= 4;
         }
         {
             u32 mask = 0x800;
@@ -891,7 +891,6 @@ void Axe_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         Axe_ReleaseAuxiliarySprite(actor);
     }
     if (Mod(frame, 2) == 0) {
-        s32 x, z, x2;
         range.x = 60;
         range.y = 60;
         range.z = 40;
@@ -925,12 +924,13 @@ void Axe_UpdateDefeat(struct ChaseActor *actor, s32 frame)
                 context->sparkStep = 0;
                 break;
         }
-        x = Scale_UpdateDefeat(offset.x * gUnk_086149C4[(drawable->attribute + 64) & 255]);
-        z = Scale_UpdateDefeat(offset.z * gUnk_086149C4[drawable->attribute]);
-        position.x = x + z + position.x;
-        x2 = Scale_UpdateDefeat(-(offset.x * gUnk_086149C4[drawable->attribute]));
-        z = Scale_UpdateDefeat(offset.z * gUnk_086149C4[(drawable->attribute + 64) & 255]);
-        position.z = x2 + z + position.z;
+        position.x =
+            (Scale_UpdateDefeat(offset.x * gUnk_086149C4[(drawable->attribute + 64) & 255])) +
+            (Scale_UpdateDefeat(offset.z * gUnk_086149C4[drawable->attribute])) + position.x;
+        position.z =
+            (Scale_UpdateDefeat(-(offset.x * gUnk_086149C4[drawable->attribute]))) +
+            (Scale_UpdateDefeat(offset.z * gUnk_086149C4[(drawable->attribute + 64) & 255])) +
+            position.z;
         SparkParticle_Spawn(&position, 2, &range, 0, 0, 22, 2, 1);
     }
     if (!Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30))
