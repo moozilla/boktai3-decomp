@@ -801,7 +801,7 @@ void Vanargand_EmitRadialPartEffects(struct VanargandAttackPair *boss, struct Pa
         }
 
         case 1:
-            if (Vanargand_StepSequenceEnded(p)) {
+            if (PlayerCue_StepSequenceEnded(&p->sprite, &p->graphics.sequence)) {
                 Sound_PlaySong(0x58c);
                 PairedSceneHalf_BeginActionPhase(p, 2);
             }
