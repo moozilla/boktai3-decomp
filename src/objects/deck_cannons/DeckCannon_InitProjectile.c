@@ -14,6 +14,8 @@ void DeckCannon_InitProjectile(struct DeckCannonBattery *battery, struct DeckCan
 {
     void *resource = DeckCannon_LoadAnimation();
     struct ContactCollider *collider;
+    void (*update)(struct DeckCannonShot *);
+    void (*destroy)(struct DeckCannonShot *);
 
     AnimData_Load(shot->animation, 0x8D95);
     AnimData_SelectPaletteBank(shot->animation, 0x8F);
@@ -36,25 +38,21 @@ void DeckCannon_InitProjectile(struct DeckCannonBattery *battery, struct DeckCan
     collider->offset = gUnk_0824F6E8;
     collider->bounds = gUnk_0824F6F0;
     if (horizontal) {
+        u32 direction;
         shot->direction = 0x10;
-        {
-            u32 direction = 0x80;
-            shot->collider.direction = direction;
-        }
+        direction = 0x80;
+        shot->collider.direction = direction;
         shot->startCoordinate = shot->sprite.position.x;
     } else {
+        u32 direction;
         shot->direction = 0;
-        {
-            u32 direction = 0xC0;
-            shot->collider.direction = direction;
-        }
+        direction = 0xC0;
+        shot->collider.direction = direction;
         shot->startCoordinate = shot->sprite.position.z;
     }
     Collider_SetCallback(&shot->collider, DeckCannon_OnProjectileCollision, shot);
-    {
-        void (*update)(struct DeckCannonShot *) = DeckCannon_UpdateProjectile;
-        void (*destroy)(struct DeckCannonShot *) = DeckCannon_DestroyProjectile;
-        shot->update = update;
-        shot->destroy = destroy;
-    }
+    update = DeckCannon_UpdateProjectile;
+    destroy = DeckCannon_DestroyProjectile;
+    shot->update = update;
+    shot->destroy = destroy;
 }
