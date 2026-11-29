@@ -2218,3 +2218,4 @@ src/effects/sprites/display_track/DisplayTrack_SetSequenceFromScript.c	DisplayTr
 src/effects/particles/tether_rings/TetherRing_InitializeParticles.c	TetherRing_InitializeParticles	minor	-	2	particle struct now embeds SpriteDrawable; second view and cast removed
 src/effects/sprites/display_track/DisplayTrack_CreateManagerFromScript.c	DisplayTrack_CreateManagerFromScript	minor	-	1	bare block removed
 src/effects/sprites/sprite_effect_controller/SpriteEffectController_LoadSpriteResources.c	SpriteEffectController_LoadSpriteResources	minor	-	1	raw byte offset removed
+src/effects/particles/linear_motes.c	LinearMote_Remove	minor	-	1	bare block removed

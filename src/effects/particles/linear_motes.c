@@ -100,13 +100,14 @@ void Effect_Remove(void *);
 
 void LinearMote_Remove(void *unused, struct SceneParticle *particle)
 {
+    struct SceneParticlePool *pool;
+    s32 index;
+
     if (particle->reset)
         particle->reset = 0;
-    {
-        struct SceneParticlePool *pool = gSceneParticlePool;
-        s32 index = particle->slotIndex;
-        pool->occupied &= ~(1 << index);
-    }
+    pool = gSceneParticlePool;
+    index = particle->slotIndex;
+    pool->occupied &= ~(1 << index);
     particle->state = 0;
     Effect_Remove(particle);
     particle->slotIndex = -1;
