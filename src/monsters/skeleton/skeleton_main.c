@@ -2267,7 +2267,7 @@ void SceneActorReaction_TickForwardBurst(struct ChaseActor *p_)
     HeadingStep(&scratch.step, heading, 32);
     {
         struct ContactPosition *v;
-        p_->base.body.motion.x += (&scratch.step)->x;
+        p_->base.body.motion.x += scratch.step.x;
         v = &p_->base.body.motion;
         AddZ(&v->z, &scratch.step);
     }
