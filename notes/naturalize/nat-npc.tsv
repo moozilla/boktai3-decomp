@@ -3524,3 +3524,4 @@ src/link/serial/sub_082227D8.c	sub_082227D8	minor	-	1	SERIAL_WORD_*, SERIAL_ERRO
 src/link/serial/Serial_CheckMultiplayerReady.c	Serial_CheckMultiplayerReady	minor	-	1	SERIAL_WORD_*, SERIAL_ERROR_* and SIO register names; word/word2/word3 locals
 src/link/serial/sub_082222BC.c	sub_082222BC	minor	-	1	abs() instead of the open-coded absolute value (landed in the serial constants commit); target pointer temp stays (93 bytes)
 src/link/session/LinkSession_CallPositionScript.c	LinkSession_CallPositionScript	minor	-	1	data accessor tests p->unavailable directly; helper itself stays (shared shape)
+src/link/session/sub_081376B4.c	sub_081376B4	minor	-	1	SceneActorPositionSource was SceneActorBody: removed it, retyped the search and resolve prototypes, GetTaggedPosition takes ContactPosition as its definition does; no casts left at the call
