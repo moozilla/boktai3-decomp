@@ -2882,3 +2882,7 @@ src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_GetFlags	minor	-	1	pass2: 
 src/bosses/nidhoggr/Nidhoggr_CreateThreePointBurst.c	Nidhoggr_CreateThreePointBurst	minor	-	1	pass2: scope mismatches without the local struct alias
 src/bosses/count/CountBats_Update.c	CountBats_Update	minor	-	1	pass2: casts removed
 src/bosses/count/ContactActor_UpdateTracking.c	ContactActor_UpdateTracking	minor	-	1	pass2: inner declarations no longer shadow an outer pair
+src/bosses/count/CountBats_InitializeSlot.c	CountBats_InitializeSlot	minor	-	1	pass2: scope mismatches without the construct (register allocation or argument load order)
+src/bosses/count/CountBats_UpdateAdvance.c	CountBats_UpdateAdvance	minor	-	1	pass2: scope mismatches without the construct (register allocation or argument load order)
+src/bosses/count/ContactActor_UpdateRoaming.c	ContactActor_UpdateRoaming	minor	-	1	pass2: scope mismatches without the construct (register allocation or argument load order)
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateAppearing	minor	-	1	pass2: parameters renamed; SetFlags is a real bl call in the ROM

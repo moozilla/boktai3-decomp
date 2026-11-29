@@ -133,19 +133,19 @@ void Anim_RestartSequence(void *, const void *, u32, u32, u32);
 
 extern const struct ContactSequenceFrame gUnk_08605974[];
 
-void NidhoggrDuelMinion_UpdateAppearing(struct ContactSequenceOwner *parent,
-                                        struct ContactSequenceActor *owner)
+void NidhoggrDuelMinion_UpdateAppearing(struct ContactSequenceOwner *pool,
+                                        struct ContactSequenceActor *actor)
 {
-    if (NidhoggrDuelMinion_TakeEntryFlag(owner)) {
-        owner->sprite.flags &= ~1;
-        Anim_RestartSequence(&owner->sequence, parent->sequenceResource,
-                             gUnk_08605974[owner->variant & 1].frame, 0, 8);
+    if (NidhoggrDuelMinion_TakeEntryFlag(actor)) {
+        actor->sprite.flags &= ~1;
+        Anim_RestartSequence(&actor->sequence, pool->sequenceResource,
+                             gUnk_08605974[actor->variant & 1].frame, 0, 8);
     }
-    if (owner->sequence.index == 3 && owner->sequence.elapsed == 0)
+    if (actor->sequence.index == 3 && actor->sequence.elapsed == 0)
         Sound_PlaySongChecked(0x3B8);
-    NidhoggrDuelMinion_SetFlags(owner, 1);
-    if (PlayerCue_StepSequenceEnded(&owner->sprite, &owner->sequence))
-        NidhoggrDuelMinion_SetState(owner, 2);
+    NidhoggrDuelMinion_SetFlags(actor, 1);
+    if (PlayerCue_StepSequenceEnded(&actor->sprite, &actor->sequence))
+        NidhoggrDuelMinion_SetState(actor, 2);
 }
 
 void NidhoggrDuelMinion_UpdateActive(struct ContactSequenceOwner *parent,
