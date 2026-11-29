@@ -1849,3 +1849,18 @@ src/objects/ship_wheel.c	SceneFade_BeginFinalMove	minor	-	1	fade positions typed
 src/objects/ship_wheel.c	SceneFade_Initialize	minor	-	2	
 src/objects/items/item_container.c	Trigger_TryOpenNearby	minor	-	1	
 src/objects/animated_tile.c	AnimatedTile_TickAlternateAnimation	minor	-	1	
+src/objects/ship_wheel.c	SceneMessageSprite_EnterHiddenState	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/ship_wheel.c	SceneMessageSprite_StartVisibilityFlicker	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/ship_wheel.c	SceneMessageSprite_StartLandingAnimation	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/ship_wheel.c	SceneMessageSprite_StartFalling	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/ship_wheel.c	SceneMessageSprite_UpdateHiddenState	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/ship_wheel.c	FallingSceneSprite_ProcessMessages	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/ship_wheel.c	FallingSceneSprite_Initialize	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/items/item_container.c	Trigger_RunScript	minor	-	0	both branches are in the ROM
+src/objects/items/item_container.c	Trigger_UpdateBobbingAnimation	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_UpdateIdleAnimation	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_UpdateOpeningAnimation	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_UpdateActivation	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_UpdateLockedPause	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_UpdateLockedRecovery	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_MoveDropsByItemFromScript	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
