@@ -175,9 +175,8 @@ void Ivy_SetSegmentFlags(struct PhaseObject *p, u32 v)
         p->segments[i].property = v;
 }
 
-void Ivy_SetSegmentProperties(u8 *p, u32 b, s32 a)
+void Ivy_SetSegmentProperties(struct PhaseObject *object, u32 b, s32 a)
 {
-    struct PhaseObject *object = (struct PhaseObject *)p;
     s32 i;
 
     for (i = 0; i < 4; i++) {
