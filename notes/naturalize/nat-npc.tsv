@@ -1964,3 +1964,4 @@ src/npc/kuro/Kuro_BlendPalette.c	Kuro_BlendPalette	contrived	-	3	other fudges th
 src/bosses/sabata/sub_0817FDE0.c	sub_0817FDE0	contrived	-	3	other fudges the reviewer named stay
 src/bosses/sabata/sub_0817FDE0.c	sub_0817FDE0	contrived	-	3	other fudges the reviewer named stay
 src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_Update	contrived	-	4	collider pointer locals and the mask local stay
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_GetResourceId	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged

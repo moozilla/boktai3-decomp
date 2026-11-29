@@ -19,7 +19,6 @@ int SceneActorGraphics_GetResourceId(struct StateActor *p)
     // concession-ok(duplicate-branches): every lock state names resource 0x335; the ROM still loads it
     switch (p->locked) {
         case 0:
-            return 0x335;
         case 1:
             return 0x335;
         default:
