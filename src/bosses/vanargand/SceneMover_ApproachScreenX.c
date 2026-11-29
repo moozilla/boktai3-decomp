@@ -10,7 +10,7 @@ s32 SceneMover_ApproachScreenX(struct DepartureActor *actor, s32 target)
     struct ScenePoolVec32 *position;
     struct SceneVec *screen;
     s32 y;
-    if ((u32)(delta + 4) <= 8) {
+    if (delta >= -4 && delta <= 4) {
         if (!actor->displacementTimer)
             actor->velocity = Player_GetHorizontalVelocity(actor->playerIndex);
         actor->acceleration = 0;
