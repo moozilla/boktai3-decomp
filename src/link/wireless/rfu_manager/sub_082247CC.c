@@ -8,6 +8,8 @@ void RfuManager_DisconnectAndWait(u32);
 // confidence=low: counts down the slot timeout and tears the link down when it expires.
 void sub_082247CC(void)
 {
+    // concession-ok(literal-local): the interrupt-enable value is saved and restored around the
+    // critical section, as the SDK's own library code does.
     u16 ime = REG_IME;
     REG_IME = 0;
     if (gRfuLinkManager.state == LMAN_STATE_SEND_CHILD_NAME) {
