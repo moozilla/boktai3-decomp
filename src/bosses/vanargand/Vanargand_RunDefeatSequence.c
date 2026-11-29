@@ -146,15 +146,14 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
             break;
         case 7:
             if (p->timer == 0) {
-                SceneActors_StartUnmirroredAnimation(p, animation, (u8 *)animation + 0x60, 0xF, 2,
-                                                     2);
+                SceneActors_StartUnmirroredAnimation(p, animation, animation + 0x60, 0xF, 2, 2);
                 Anim_SetFrameDurationScale(animation, 0x100);
                 startPulse(self, 1, 8);
                 setShake(self, 1, 2);
             }
             if (++p->timer > 0xFF) {
                 u32 zero = 0;
-                self->attackParameter5B8 = zero;
+                self->attackParameter5B8 = 0;
                 self->attackParameter5BA = zero;
                 advance(p, 8);
                 Bestiary_UnlockEntry(0x42);
