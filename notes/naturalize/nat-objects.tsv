@@ -3377,3 +3377,28 @@ src/monsters/axe/axe.c	Axe_OnRender	minor	-	1	pass2: player position cast needs 
 src/monsters/axe/axe.c	Axe_StepCurveMotion	minor	-	1	pass2: player position cast needs Player.position retyped across many users; remaining constructs are in the ROM
 src/monsters/axe/axe.c	Axe_InitRoutePointHistory	minor	-	1	pass2: OR replaced with assignment of the named empty-slot value
 src/monsters/armor/armor_motion.c	ActorController_SetAnimation	minor	-	3	pass2: temporary and default-then-override replaced
+src/monsters/armor/scene_combat_actor.c	ActorMarker_InitBouncingParticles	minor	-	1	pass2: direct form tried with scope (variants); instruction order, allocation or merged-case layout differs
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_SpawnBouncingEffect	minor	-	1	pass2: direct form tried with scope (variants); instruction order, allocation or merged-case layout differs
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_SpawnBouncingParticle	minor	-	1	pass2: direct form tried with scope (variants); instruction order, allocation or merged-case layout differs
+src/monsters/armor/actor_marker.c	ActorMarker_InitOffsetPosition	minor	-	1	pass2: direct form tried with scope (variants); instruction order, allocation or merged-case layout differs
+src/monsters/armor/actor_palette.c	Armor_StartPaletteTransition	minor	-	1	pass2: direct form tried with scope (variants); instruction order, allocation or merged-case layout differs
+src/monsters/armor/actor_palette.c	Armor_InitPaletteBanks	minor	-	1	pass2: direct form tried with scope (variants); instruction order, allocation or merged-case layout differs
+src/monsters/axe/axe_contact.c	SceneActor_AdvanceOffsetApproach	minor	-	1	pass2: raw-offset view, repeated per-branch blocks, hand-computed table address: shared type or ROM layout, no plainer matching form found
+src/monsters/axe/axe.c	Axe_UpdateHealthPacedMotion	minor	-	1	pass2: raw-offset view, repeated per-branch blocks, hand-computed table address: shared type or ROM layout, no plainer matching form found
+src/monsters/armor/actor_marker.c	ActorMarker_EmitIndexedEffect	minor	-	1	pass2: raw-offset view, repeated per-branch blocks, hand-computed table address: shared type or ROM layout, no plainer matching form found
+src/monsters/armor/actor_palette.c	Palette_UpdatePulseFade	minor	-	1	pass2: raw-offset view, repeated per-branch blocks, hand-computed table address: shared type or ROM layout, no plainer matching form found
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateFixedAnimationTransition	minor	-	1	pass2: direct field or return form tried with scope; address computation, allocation or branch layout differs
+src/monsters/armor/ActorController_UpdateChargeAttackTransition.c	ActorController_UpdateChargeAttackTransition	minor	-	1	pass2: direct field or return form tried with scope; address computation, allocation or branch layout differs
+src/monsters/armor/actor_controller_motion.c	ActorController_UpdateTimedMotion	minor	-	1	pass2: direct field or return form tried with scope; address computation, allocation or branch layout differs
+src/monsters/armor/ActorController_UpdateLayeredEnd.c	ActorController_UpdateLayeredEnd	minor	-	1	pass2: direct field or return form tried with scope; address computation, allocation or branch layout differs
+src/monsters/armor/ArmorActor_UpdateFixedSpeedMotion.c	ArmorActor_UpdateFixedSpeedMotion	minor	-	1	pass2: direct field or return form tried with scope; address computation, allocation or branch layout differs
+src/monsters/armor/actor_controller_motion.c	ActorController_UpdateRetreatMotion	minor	-	1	pass2: direct field or return form tried with scope; address computation, allocation or branch layout differs
+src/monsters/armor/actor_controller_requests.c	Armor_TryStartAction	minor	-	1	pass2: direct field or return form tried with scope; address computation, allocation or branch layout differs
+src/monsters/armor/armor_behavior.c	DirectionalActor_UpdateVisibilityDelay	minor	-	1	pass2: direct field or return form tried with scope; address computation, allocation or branch layout differs
+src/monsters/armor/armor_motion.c	Armor_EnterFacingAnimation	minor	-	1	pass2: casts join separate struct views of the armor controller; merging them needs a shared type change
+src/monsters/armor/armor_motion.c	Armor_UpdateWalk	minor	-	1	pass2: casts join separate struct views of the armor controller; merging them needs a shared type change
+src/monsters/armor/armor_motion.c	Armor_UpdateRunMotion	minor	-	1	pass2: casts join separate struct views of the armor controller; merging them needs a shared type change
+src/monsters/armor/armor_motion.c	Armor_UpdateStrafeMotion	minor	-	1	pass2: casts join separate struct views of the armor controller; merging them needs a shared type change
+src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction	minor	-	1	pass2: casts join separate struct views of the armor controller; merging them needs a shared type change
+src/monsters/armor/ActorController_UpdateAnimation.c	ActorController_UpdateAnimation	minor	-	1	pass2: casts join separate struct views of the armor controller; merging them needs a shared type change
+src/monsters/armor/actor_controller_requests.c	ActorController_UpdateTargetMovement	minor	-	1	pass2: result reuse replaced

@@ -147,7 +147,7 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
         result = Terrain_ApplyBlocked(&actor->navigation, &actor->navigation.referencePosition,
                                       &targetPosition);
         if (result == 1) {
-            actor->behaviorPhase = result;
+            actor->behaviorPhase = 1;
         } else if (ActorController_IsNearTarget(actor) == 0) {
             actor->behaviorPhase = 1;
         }
