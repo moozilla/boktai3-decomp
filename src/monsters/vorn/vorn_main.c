@@ -84,29 +84,28 @@ void Vorn_QueueDelayedResponse(struct ChaseActor *actor)
     zero = (u8)SceneActorReaction_BeginContactResponse(actor);
     if (zero)
         return;
-    if ((s32)actor->base.counter2AC <= 60)
-        goto waiting;
-    SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
-    SceneActorChase_SetState(actor, 3, 1, zero);
-    SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-    if (SceneActorChase_MotionFlags(actor, 0x80)) {
-        SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
-        SceneActorChase_Arrive(actor);
-    } else if (SceneActorTurn_ActorFlags(actor, 0x10)) {
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
-        SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
-        if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
-                                      group->destination)) {
-            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
-            SceneActorChase_SetState(actor, 3, 0, 0);
-        } else
-            group->destination->pad = 1;
-    } else {
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 2, 30);
-        actor->base.field2C2 = 64;
+    if (!((s32)actor->base.counter2AC <= 60)) {
+        SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
+        SceneActorChase_SetState(actor, 3, 1, zero);
+        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
+        if (SceneActorChase_MotionFlags(actor, 0x80)) {
+            SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+            SceneActorChase_Arrive(actor);
+        } else if (SceneActorTurn_ActorFlags(actor, 0x10)) {
+            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
+            SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
+            if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
+                                          group->destination)) {
+                SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
+                SceneActorChase_SetState(actor, 3, 0, 0);
+            } else
+                group->destination->pad = 1;
+        } else {
+            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 2, 30);
+            actor->base.field2C2 = 64;
+        }
+        return;
     }
-    return;
-waiting:
     actor->base.counter2AC++;
 }
 
