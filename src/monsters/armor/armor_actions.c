@@ -268,27 +268,27 @@ void Armor_UpdateScriptedAttack(struct ArmorScriptedActor *p)
 
 void SpriteColliderGroup_ActivateParts(void *, s32);
 
-void Armor_UpdateDelayedAction12(struct S *p)
+void Armor_UpdateDelayedAction12(struct ArmorActionController *p)
 {
-    switch (p->b3d) {
+    switch (p->phase) {
         case 0:
             if (Armor_TryStartAction(p, 0xa)) {
-                p->b3d = 1;
-                p->b3e = 0;
+                p->phase = 1;
+                p->phaseTimer = 0;
             }
             break;
         case 1:
-            if (p->b40 == 0xff) {
-                SpriteColliderGroup_ActivateParts((u8 *)p + 0xB58, 0x64);
-                if (p->b3e > 0x13) {
+            if (p->actionState == 0xff) {
+                SpriteColliderGroup_ActivateParts(p->parts, 0x64);
+                if (p->phaseTimer > 0x13) {
                     if (Armor_TryStartAction(p, 0xc))
-                        p->b3d = 3;
+                        p->phase = 3;
                 }
             }
             break;
         case 3:
-            if (p->b40 == 0xff)
-                p->b3d = 0xff;
+            if (p->actionState == 0xff)
+                p->phase = 0xff;
             break;
     }
 }
