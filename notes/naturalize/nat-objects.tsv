@@ -2289,3 +2289,6 @@ src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_IsActive	minor	-	
 src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_StopAll	minor	-	0	global cast comes from the shared u32 declaration in engine/ram.h
 src/effects/bursts/fragment_effect/PursuingActor_RetireAll.c	PursuingActor_CreateHomingSlashFromScript	minor	-	0	using OptionalValue in either keyword group changes the branch layout; expanded blocks stay
 src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_InitCollider	minor	-	1	placeholder names replaced; unused parameters are part of the ROM call
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_Init	minor	-	1	takes the real pool type; second struct view removed
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_GetOrCreate	minor	-	1	returns the pool type; casts to the init view removed; callback casts stay (return types differ)
+src/effects/bursts/large_fragment_effect.c	ScriptedColliderActor_Create	minor	-	1	manager is the pool type; manager casts removed; slot-to-actor cast stays

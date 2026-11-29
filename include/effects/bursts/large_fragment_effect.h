@@ -16,7 +16,9 @@ struct LargeFragmentSlot {
 };
 
 struct LargeFragmentSlotPool {
-    u8 taskAndResource[0x38];
+    u8 task[0x18];
+    u8 graphics[0x1C];
+    u8 unknown34[4];
     u32 occupied;
     struct LargeFragmentSlot slots[8];
 };

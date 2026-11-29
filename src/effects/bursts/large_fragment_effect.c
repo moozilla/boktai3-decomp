@@ -289,26 +289,20 @@ void SceneSlot_Remove(struct LargeFragmentSlotPool *pool, struct LargeFragmentSl
     }
 }
 
-struct ScriptedColliderManager {
-    u8 task[0x18];
-    u8 resource[0x1c];
-};
-
-u8 *FragmentSpritePool_GetOrCreate(void);
+struct LargeFragmentSlotPool *FragmentSpritePool_GetOrCreate(void);
 
 void ScriptedColliderActor_Create(struct SceneVec *position, u32 variant, u32 a, u32 b, u32 c,
                                   u32 d)
 {
-    struct ScriptedColliderManager *manager = gScriptedColliderManager;
+    struct LargeFragmentSlotPool *manager = gScriptedColliderManager;
     struct ScriptedColliderActor *actor;
 
     if (!manager) {
-        manager = (struct ScriptedColliderManager *)FragmentSpritePool_GetOrCreate();
+        manager = FragmentSpritePool_GetOrCreate();
         if (!manager)
             return;
     }
-    actor =
-        (struct ScriptedColliderActor *)SceneSlot_Allocate((struct LargeFragmentSlotPool *)manager);
+    actor = (struct ScriptedColliderActor *)SceneSlot_Allocate(manager);
     if (!actor)
         return;
     actor->variant = variant;
@@ -320,7 +314,7 @@ void ScriptedColliderActor_Create(struct SceneVec *position, u32 variant, u32 a,
     actor->entered = 1;
     actor->position = *position;
     actor->script = ScriptProc_Start(0x922e, 0x121b);
-    Sprite_Init(actor, manager->resource, 0);
+    Sprite_Init(actor, manager->graphics, 0);
     Anim_SetSequence(actor->animation, actor->script, 6, 0, 0);
     AnimData_SelectPaletteBank(actor->graphics, 0x127);
     actor->priority = 2;
@@ -370,30 +364,24 @@ u32 FragmentSpritePool_DestroyTask(struct LargeFragmentSlotPool *pool)
     return 0;
 }
 
-struct FragmentInitManager {
-    u8 filler[0x18];
-    u8 a[0x20];
-    u32 c;
-};
-
-s32 FragmentSpritePool_Init(struct FragmentInitManager *s)
+s32 FragmentSpritePool_Init(struct LargeFragmentSlotPool *pool)
 {
-    s->c = 0;
-    AnimData_Load(s->a, 0x0000F422);
-    gScriptedColliderManager = s;
+    pool->occupied = 0;
+    AnimData_Load(pool->graphics, 0x0000F422);
+    gScriptedColliderManager = pool;
     return 0;
 }
 
-u8 *FragmentSpritePool_GetOrCreate(void)
+struct LargeFragmentSlotPool *FragmentSpritePool_GetOrCreate(void)
 {
-    u8 *p;
+    struct LargeFragmentSlotPool *p;
     if (gScriptedColliderManager != 0)
         return gScriptedColliderManager;
-    p = Task_Create(0xa, 0x53c);
+    p = Task_Create(0xa, sizeof(*p));
     if (p != 0) {
         Task_SetCallbacks(p, (void (*)(void *))FragmentSpritePool_UpdateTask,
                           (void (*)(void *))FragmentSpritePool_DestroyTask);
-        if (FragmentSpritePool_Init((struct FragmentInitManager *)p) < 0) {
+        if (FragmentSpritePool_Init(p) < 0) {
             Task_Kill(p);
             return 0;
         }
