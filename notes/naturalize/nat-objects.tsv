@@ -2034,3 +2034,6 @@ src/scene/actor/route_sprite_actor/RouteSpriteActor_TickWandering.c	RouteSpriteA
 src/scene/actor/registry/SceneActorRegistry_CountAvailable.c	SceneActorRegistry_CountAvailable	minor	-	0	duplicated advance is in the ROM
 src/scene/actor/animation/SceneActorScript_SetPositionFromScript.c	SceneActorScript_SetPositionFromScript	minor	-	0	late position alias and view cast stay: reading through the actor changes register use
 src/scene/collision/spatial_index.c	SpatialIndex_RemoveEntry	minor	-	1	literal NULL stored
+src/scene/actor/registry/SceneActorRegistry_FindNearestCategoryActor.c	SceneActorRegistry_FindNearestCategoryActor	minor	-	0	parked masks stay: literals inside the predicate or at the site change code
+src/scene/actor/behavior/SceneActorAttachment_ApplySlotCommand.c	SceneActorAttachment_ApplySlotCommand	minor	-	0	casts follow from the shared attachment prototypes' parameter types
+src/scene/actor/reaction/SceneActorReaction_BeginHiddenDefeat.c	SceneActorReaction_BeginHiddenDefeat	minor	-	0	predicate helper and duplicated sound case are in the ROM code shape
