@@ -1569,12 +1569,12 @@ void SceneCharacter_UpdateTargetProximityState(struct SceneActorManager *manager
 
 void SceneCharacter_UpdateTetherReactionState(u8 *a, struct SceneActor *actor)
 {
-    if (actor->commandEntered != 0) {
+    if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 0xa;
     }
-    if (actor->finished != 0) {
+    if (actor->finished) {
         SceneCharacter_EnterState(actor, 0xc);
     }
     actor->ticks += 1;

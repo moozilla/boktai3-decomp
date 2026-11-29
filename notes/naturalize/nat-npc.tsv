@@ -1482,3 +1482,4 @@ src/npc/manager/scene_actor_animation.c	Actor_BeginScriptControl	minor	-	0	one-a
 src/npc/manager/scene_actor_animation.c	Actor_EndScriptControl	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow) did not come out singly, no hand rewrite yet
 src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateTurnState	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp) did not come out singly, no hand rewrite yet
 src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathTurnState	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (decl-order) did not come out singly, no hand rewrite yet
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateTetherReactionState	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (naming,magic-numbers) did not come out singly, no hand rewrite yet
