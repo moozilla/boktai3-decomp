@@ -34,7 +34,7 @@ void sub_08234138(struct SolarBomb *bomb)
         particle->position.y = 300 + bomb->source.y;
         particle->position.z = bomb->source.z + SceneVec_TruncateComponent(
                                                     bomb->particles[i].radius *
-                                                    gUnk_086149C4[(u8)bomb->particles[i].angle]);
+                                                    gUnk_086149C4[bomb->particles[i].angle & 255]);
         particle->renderMode = 2;
         particle->palette = 0xec;
     }
