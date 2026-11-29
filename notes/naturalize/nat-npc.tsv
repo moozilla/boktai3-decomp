@@ -1479,3 +1479,4 @@ src/npc/manager/scene_actor_lifecycle.c	Actor_InitMotion	minor	-	0	one-at-a-time
 src/npc/manager/scene_actor_animation.c	Actor_UpdateMovementAnimationAndEffects	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor,cast-noise,magic-numbers) did not come out singly, no hand rewrite yet
 src/npc/manager/scene_actor_animation.c	Actor_PlayFootstepSound	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp) did not come out singly, no hand rewrite yet
 src/npc/manager/scene_actor_animation.c	Actor_BeginScriptControl	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (magic-numbers,cast-noise) did not come out singly, no hand rewrite yet
+src/npc/manager/scene_actor_animation.c	Actor_EndScriptControl	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow) did not come out singly, no hand rewrite yet

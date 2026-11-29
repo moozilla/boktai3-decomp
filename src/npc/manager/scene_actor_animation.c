@@ -566,17 +566,14 @@ int Actor_BeginScriptControl(void)
 
 int Actor_EndScriptControl(void)
 {
-    struct SceneActorManager *manager = gSceneActorListManager;
     struct SceneActor *actor;
-    int mode;
-    if (!manager)
+    if (!gSceneActorListManager)
         return -1;
-    actor = Actor_FindById(manager, Script_GetKeywordValue('n', 0));
+    actor = Actor_FindById(gSceneActorListManager, Script_GetKeywordValue('n', 0));
     if (!actor)
         return -1;
     actor->controlled = 0;
-    mode = Script_GetKeywordValue('i', 0);
-    switch (mode) {
+    switch (Script_GetKeywordValue('i', 0)) {
         case 0:
             Actor_SetScriptState(actor, 1);
             break;
