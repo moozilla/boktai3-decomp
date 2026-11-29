@@ -257,7 +257,7 @@ s32 DamageNumberDisplay_Update(struct DamageNumberDisplay *display)
 
     for (i = 0; i < 4; i++, group++) {
         if (DamageNumberDisplay_GetActiveBit(display, i))
-            sub_08249244(display, group, i, (void *)gUnk_086059D4[group->phase]);
+            sub_08249244(display, group, i, gUnk_086059D4[group->phase]);
     }
     return 0;
 }
