@@ -192,14 +192,14 @@ void Projectile_SetVerticalMotion(struct Task4E01Params *params, u16 tracking, u
     params->turnSpeed = turnSpeed;
 }
 
-void Projectile_SetDamageParams(struct Task4E01Params *params, u32 mode, u32 contactFlags,
-                                u32 resource, u32 cost, u32 options)
+void Projectile_SetDamageParams(struct Task4E01Params *params, u32 attackFlags, u32 element,
+                                u32 damage, u32 knockback, u32 extra)
 {
-    params->damage[0] = mode;
-    params->damage[1] = contactFlags;
-    params->damage[2] = resource;
-    params->damage[3] = cost;
-    params->damage[4] = options;
+    params->damage[0] = attackFlags;
+    params->damage[1] = element;
+    params->damage[2] = damage;
+    params->damage[3] = knockback;
+    params->damage[4] = extra;
 }
 
 void Projectile_SetCollisionSize(void *input, s32 width, s32 height, s32 depth)

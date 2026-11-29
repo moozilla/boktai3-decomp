@@ -2333,3 +2333,4 @@ src/effects/bursts/spiral_burst/SpiralBurst_InitCollider.c	SpiralBurst_InitColli
 src/effects/sprites/timed_character_effects/SpritePulseEffect_OnAnimationEvent.c	SpritePulseEffect_OnAnimationEvent	minor	-	1	placeholder struct replaced by struct TimedSpriteEffect
 src/effects/sprites/timed_character_effects/TimedSpriteEffect_Destroy.c	TimedSpriteEffect_Destroy	minor	-	1	typed task struct; raw offset removed
 src/effects/sprites/timed_character_effects/TimedSpriteEffect_Create.c	TimedSpriteEffect_Create	minor	-	1	typed task struct; parameters named; size from sizeof
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetDamageParams	minor	-	1	misleading names replaced
