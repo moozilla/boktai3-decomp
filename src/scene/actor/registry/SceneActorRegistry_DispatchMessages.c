@@ -8,8 +8,7 @@ void SceneActorRegistry_DispatchMessages(struct SceneActorRegistryManager *p)
     s32 n = MessageQueue_GetMessagesById(p->resourceId, &p->messages);
     if (n > 0) {
         struct SceneActorRegistryMessage *q = p->messages;
-        n--;
-        do {
+        while (n-- > 0) {
             struct SceneActorDelivery *delivery = (struct SceneActorDelivery *)q->data;
             switch (delivery->target) {
                 case 1:
@@ -25,6 +24,6 @@ void SceneActorRegistry_DispatchMessages(struct SceneActorRegistryManager *p)
                     break;
             }
             q++;
-        } while (n-- > 0);
+        }
     }
 }

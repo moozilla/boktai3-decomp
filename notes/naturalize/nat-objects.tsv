@@ -4109,3 +4109,11 @@ src/scene/actor/route_sprite_actor/RouteSpriteActor_TickEmitting.c	RouteSpriteAc
 src/scene/actor/route_sprite_actor/RouteSpritePool_AllocateSlot.c	RouteSpritePool_AllocateSlot	minor	-	1	pass2: skipped: testing the occupied bit inline mismatches
 src/scene/actor/route_sprite_actor/RouteSpritePool_TryAllocateSlot.c	RouteSpritePool_TryAllocateSlot	minor	-	1	pass2: skipped: returning the allocation directly mismatches
 src/scene/range_watch.c	SceneRangeWatch_CheckRange	minor	-	1	pass2: bare block removed
+src/scene/actor/route_sprite_actor/RouteSpritePool_Tick.c	RouteSpritePool_Tick	minor	-	1	pass2: skipped: testing the pause bit inline mismatches (shape 2)
+src/scene/actor/route_sprite_actor/RouteSpritePool_Destroy.c	RouteSpritePool_Destroy	minor	-	1	pass2: skipped: storing NULL directly mismatches (shape 4)
+src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c	SceneGrid_TryRandomNearbyPosition	minor	-	1	pass2: skipped: reading gRandomTable by name mismatches
+src/scene/terrain/grid/SceneGrid_ScanRows.c	SceneGrid_ScanRows	minor	-	1	pass2: skipped: returning at each failure site instead of the goto mismatches
+src/scene/terrain/grid/SceneGrid_ScanColumns.c	SceneGrid_ScanColumns	minor	-	1	pass2: skipped: returning at each failure site instead of the goto mismatches
+src/scene/range_watch.c	SceneRangeWatch_Tick	minor	-	1	pass2: skipped: merging the two calls into one condition mismatches
+src/scene/range_watch.c	SceneRangeWatch_Initialize	minor	-	1	pass2: skipped: not attempted: the two helpers name the optional script value read used at every keyword
+src/scene/actor/registry/SceneActorRegistry_DispatchMessages.c	SceneActorRegistry_DispatchMessages	minor	-	1	pass2: pre-decremented do loop replaced
