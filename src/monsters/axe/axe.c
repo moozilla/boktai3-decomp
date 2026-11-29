@@ -1943,15 +1943,15 @@ u32 Axe_UpdatePaletteTransition(struct ChaseActor *actor)
 
 void Axe_InitEffectPalettes(struct ChaseActor *actor)
 {
-    struct Axe *d = actor->base.context;
+    struct Axe *context = actor->base.context;
     struct SceneActorAnimationSequenceDrawable *drawable = actor->base.drawable;
     s32 i = 0;
     const u16 *src = drawable->graphics.palette;
-    u16 *red = d->redPalette;
-    u16 *black = d->blackPalette;
+    u16 *red = context->redPalette;
+    u16 *black = context->blackPalette;
     u32 zero = 0;
     u32 full = 0x7fff;
-    u16 *white = d->whitePalette;
+    u16 *white = context->whitePalette;
 
 loop: {
     u32 color;
