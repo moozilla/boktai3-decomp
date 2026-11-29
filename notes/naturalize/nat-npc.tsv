@@ -2056,3 +2056,4 @@ src/link/wireless/connection/Wireless_UpdateChildNiSession.c	Wireless_UpdateChil
 src/link/wireless/rfu_manager/RfuManager_ResetAndCheckAdapter.c	RfuManager_ResetAndCheckAdapter	minor	-	0	remove the ordering block or temporary
 src/system/clock/sub_08229180.c	sub_08229180	minor	-	0	drop the unneeded casts
 src/system/inventory/Inventory_AddEquipmentFromRecord.c	Inventory_AddEquipmentFromRecord	minor	-	0	write the constant where it is used
+src/system/solar/solar_calibration_menu.c	SolarCalibration_SetParametersFromScript	minor	-	0	use the field directly instead of a pointer or alias local

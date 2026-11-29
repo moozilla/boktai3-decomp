@@ -163,17 +163,16 @@ s32 SolarCalibration_Initialize(struct SolarCalibrationMenu *s)
 
 void SolarCalibration_SetParametersFromScript(void)
 {
-    struct MessageMenuParameters *p = &gMessageMenuParameters;
-    p->c = 0;
-    p->f = 0;
+    gMessageMenuParameters.c = 0;
+    gMessageMenuParameters.f = 0;
     if (Script_SeekToKeyword('l'))
-        p->lBlock = Script_GetPc();
+        gMessageMenuParameters.lBlock = Script_GetPc();
     if (Script_SeekToKeyword('o'))
-        p->o = Script_GetValue();
+        gMessageMenuParameters.o = Script_GetValue();
     if (Script_SeekToKeyword('c'))
-        p->c = Script_GetValue();
+        gMessageMenuParameters.c = Script_GetValue();
     if (Script_SeekToKeyword('f'))
-        p->f = Script_GetValue();
+        gMessageMenuParameters.f = Script_GetValue();
 }
 
 struct SolarCalibrationMenu *SolarCalibration_Create(void)
