@@ -182,7 +182,8 @@ exports.searchTo = function* (cx, cz, opts = {}) {
   for (let depth = 0; depth < (opts.depth ?? 24); depth++) {
     const next = [];
     for (const node of beam) {
-      for (const [k, n] of KEYS.flatMap((k) => [[k, 8], [k, 32]])) {
+      // Waits too: a moving platform or a timed gap is crossed by waiting.
+      for (const [k, n] of [...KEYS.flatMap((k) => [[k, 8], [k, 32]]), [0, 16], [0, 48]]) {
         S.restore(node.snap);
         yield g.press(k, n);
         const w = exports.where();
@@ -190,10 +191,11 @@ exports.searchTo = function* (cx, cz, opts = {}) {
         // still standing a few frames later with the same key? (a step off an edge
         // looks fine on its first frame)
         { const look = S.snapshot(); yield g.press(k, 6); const fell = p.position.y < y0 - 64; S.restore(look); if (fell) continue; }
-        const key = `${p.position.x >> 4},${p.position.z >> 4},${p.statusFlags & 0xff}`;
+        // a wait in place is new while the world moves on (a platform arriving)
+        const key = `${p.position.x >> 4},${p.position.z >> 4},${p.statusFlags & 0xff}${k ? "" : ":" + (g.frameNo >> 4)}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        const d = dist(), keys = [...node.keys, `${k}:${n}`];
+        const d = dist(), keys = [...node.keys, `${k || 'wait'}:${n}`];
         if (d === 0) { if (opts.trace) opts.trace({ searched: [cx, cz], keys: keys.join(' ') }); return { reached: true, x: p.position.x, z: p.position.z, searched: keys.length }; }
         next.push({ snap: S.snapshot(), d, keys, mode: p.statusFlags & 0xff });
       }

@@ -109,9 +109,11 @@ const COFFIN_FAILS = new Map();
 const HELD = new Set();  // rooms where a switch-holding block was tried this visit
 const HUB_FAILS = new Map();  // 'scene:hub' world-map entries that failed this run
 let escorting = false, draggedIn = false;  // draggedIn: the last door was taken with the coffin
+// Set once the session's lib is up: a door's extracted conditions hold now.
+let doorAllowed;
 const distancesTo = (scene, locked, entrances) => routeDistances(STAGES, scene,
   escorting ? new Set([...UNREACHABLE, ...[...COFFIN_FAILS].filter(([, n]) => n >= 2).map(([edge]) => edge)]) : UNREACHABLE,
-  locked, entrances);
+  locked, entrances, doorAllowed);
 const SEEN = new Map();  // person id -> rooms they were in
 const VISITS = new Map();  // room visits this run: least visited doors first
 const TRIED = new Set(from && from.tried ? from.tried : []);  // floor items already gone for
@@ -192,6 +194,7 @@ const GOALS = {
     // without a story beat (the San Miguel tour at story 30 takes 19), route to
     // the room whose script raises the story to its next value instead.
     // Three arrivals there without the beat hand the choice back.
+    doorAllowed = (d) => !d.cond?.length || L.conditionsAllow(d.cond);
     let routeGoal = fixedGoal, milestone = storyGoal, storyAt = L.story(), sinceBeat = 0, stale = 0;
     const beatArrivals = new Map();
     const updateGoal = () => {

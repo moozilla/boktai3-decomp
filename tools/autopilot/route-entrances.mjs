@@ -23,14 +23,19 @@ export function storyEntrances(stage, milestone, conditionsAllow) {
 
 // Traverse incoming doors once to measure walking hops to a goal. Ignore
 // failed approaches and a locked door being bypassed on a key detour.
-export function routeDistances(stages, goal, failed, locked, entrances) {
+export function routeDistances(stages, goal, failed, locked, entrances, allow) {
   if (goal < 0) return new Map();
+  // allow(door): its conditions hold now (a door the story has not opened
+  // yet is no route). As doorBranches does, a box whose every variant
+  // fails stays: its trap may predate the current conditions.
+  const open = (stage, door) => !allow || allow(door) ||
+    !stage.doors.some((other) => other.box === door.box && other.hub === door.hub && allow(other));
   // An ordinary arrival can still be on the route to the scripted arrival.
   const terminal = entrances ? Symbol('scripted arrival') : goal;
   const incoming = new Map();
   for (const stage of stages) for (const door of stage.doors) {
     const edge = `${stage.scene}:${door.box}`;
-    if (edge === locked || failed.has(edge)) continue;
+    if (edge === locked || failed.has(edge) || !open(stage, door)) continue;
     const to = door.scene === goal && entrances?.has(door.entrance) ? terminal : door.scene;
     if (!incoming.has(to)) incoming.set(to, []);
     incoming.get(to).push(stage.scene);
