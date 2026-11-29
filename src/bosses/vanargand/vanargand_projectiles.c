@@ -562,7 +562,6 @@ VanargandAfterimagePool_FindFreeSlot(struct VanargandAfterimagePool *pool)
 {
     s32 *slot;
     s32 offset;
-    s32 end;
     if (pool->count <= 7)
         goto scan;
     goto fail;
@@ -571,13 +570,12 @@ found:
 scan:
     slot = (s32 *)pool->slots;
     offset = 0;
-    end = (s32)&pool->slots[7];
     do {
         if (*slot <= 0)
             goto found;
         slot = (s32 *)((struct VanargandAfterimage *)slot + 1);
         offset += sizeof(struct VanargandAfterimage);
-    } while ((s32)slot <= end);
+    } while ((s32)slot <= ((s32)&pool->slots[7]));
 fail:
     return 0;
 }
