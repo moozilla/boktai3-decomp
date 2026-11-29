@@ -2385,10 +2385,10 @@ src/ui/dialogue/message_menu.c	MessageMenu_InitializeTransition	minor	-	2	pass2:
 src/ui/dialogue/choice_menu.c	ChoiceMenu_HandleInput	minor	-	2	pass2: bare masks and song ids named; duplicated row blocks are in the ROM
 src/ui/dialogue/choice_menu.c	ChoiceMenu_Initialize	minor	-	2	pass2: options array replaced by named fields
 src/ui/status_screen/status_screen_fade.c	StatusScreen_UpdateScanlineNoise	minor	-	3	pass2: pointer arithmetic or temps removed
-src/ui/results/result_prompt.c	ResultPrompt_Init	minor	-	2	pass2: reused local removed
 src/ui/dialogue/choice_menu.c	ChoiceMenu_CreateFromScript	minor	-	1	pass2: options array replaced by struct ChoiceMenuOptions with named fields (landed with ChoiceMenu_Initialize)
 src/ui/status_screen/status_screen_fade.c	StatusScreen_WaitForStart	minor	-	1	pass2: post-decrement test compiles differently; copy temp stays
 src/ui/status_screen/status_screen_fade.c	StatusScreen_FadeOutPalette	minor	-	1	pass2: parked mask: the in-expression forms load the channel before the constant
 src/ui/title/password.c	Text_CopyWithoutTags	minor	-	1	pass2: u8 character variable changes the zero-extension and loop shape
 src/ui/title/password.c	Password_EncodeSymbols	minor	-	1	pass2: literal stride is not hoisted into a register as the ROM does
 src/ui/status_screen/status_screen.c	NumericDisplay_DrawPair	minor	-	1	pass2: output pointer temp fixes the address computation order
+src/ui/results/result_prompt.c	ResultPrompt_Init	minor	-	1	pass2: literal -1 changes the shared register the ROM keeps for the store and the return

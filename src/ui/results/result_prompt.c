@@ -42,11 +42,11 @@ s32 ResultPrompt_Init(struct ResultPrompt *p)
 {
     s32 r;
     Hud_SetMode(3);
-    p->script = Script_GetKeywordValue('e', 0);
+    p->script = Script_GetKeywordValue(0x65, 0);
     p->timer = 0;
     r = -1;
     p->result = r;
-    if (Script_SeekToKeyword('s')) {
+    if (Script_SeekToKeyword(0x73)) {
         p->message = (const u8 *)Script_GetTextSourcePc();
         if (p->message != 0) {
             p->window = TextWindow_Create(1, 0xd, 0x1c, 6);
