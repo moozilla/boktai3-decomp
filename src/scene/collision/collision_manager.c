@@ -254,6 +254,11 @@ static inline s16 *GameState_ResultIndexSlot(void)
     return &gGameState->unk890;
 }
 
+static inline s32 *GameState_ResultTimerSlot(void)
+{
+    return &gGameState->unk88C;
+}
+
 void GameState_SetResultIndex(s32 value)
 {
     s32 clamped;
@@ -269,13 +274,13 @@ void GameState_SetResultIndex(s32 value)
 void GameState_SetResultTimer(s32 value)
 {
     s32 clamped;
-    (*(s32 *)(u32)&gGameState->unk88C) = value;
-    clamped = (*(s32 *)(u32)&gGameState->unk88C);
-    if (clamped > 0xEA60)
-        clamped = 0xEA60;
+    *GameState_ResultTimerSlot() = value;
+    clamped = *GameState_ResultTimerSlot();
+    if (clamped > 60000)
+        clamped = 60000;
     else if (clamped < 0)
         clamped = 0;
-    (*(s32 *)(u32)&gGameState->unk88C) = clamped;
+    *GameState_ResultTimerSlot() = clamped;
 }
 
 void GameState_SetPickupRewardCount(s32 value)
