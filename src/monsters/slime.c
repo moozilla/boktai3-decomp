@@ -1156,11 +1156,6 @@ static inline u16 *Slime_TargetBurstOffset(struct ChaseActor *actor)
     return &actor->base.paletteOffset;
 }
 
-static inline u16 *Slime_TargetBurstPower(struct ChaseActor *actor)
-{
-    return &actor->base.attacks.first[1];
-}
-
 static inline u16 *Slime_TargetBurstParameter(struct ChaseActor *actor)
 {
     return &actor->base.attacks.second[1];
@@ -1185,22 +1180,12 @@ void Slime_EmitTargetedReactionBurst(struct ChaseActor *input)
     Slime_TargetBurstPolarMotion(&velocity, angle + jitter, (Slime_TargetBurstRandom() & 7) + 6);
     velocity.y = 48;
     {
-        u16 *palette;
-        u16 *offset;
-        u16 *power;
-        u16 *parameter;
-        u32 *flags;
         struct ContactPosition *position;
         u32 sum, attack, response, bits, v;
-        palette = Slime_TargetBurstPalette(actor);
-        offset = Slime_TargetBurstOffset(actor);
-        sum = *palette + *offset;
-        power = Slime_TargetBurstPower(actor);
-        attack = *power;
-        parameter = Slime_TargetBurstParameter(actor);
-        response = *parameter;
-        flags = Slime_TargetBurstFlags(actor);
-        bits = *flags | variant;
+        sum = *(Slime_TargetBurstPalette(actor)) + *(Slime_TargetBurstOffset(actor));
+        attack = *(&actor->base.attacks.first[1]);
+        response = *(Slime_TargetBurstParameter(actor));
+        bits = *(Slime_TargetBurstFlags(actor)) | variant;
         v = actor->base.attacks.parameter[1];
         position = &actor->base.body.position;
         SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 6, 24, 0, 0, sum, 0, 0, attack,
@@ -1210,25 +1195,13 @@ void Slime_EmitTargetedReactionBurst(struct ChaseActor *input)
     Slime_TargetBurstPolarMotion(&velocity, angle + jitter, (Slime_TargetBurstRandom() & 7) + 6);
     velocity.y = 37;
     {
-        u16 *palette;
-        u16 *offset;
-        u16 *power;
-        u16 *parameter;
-        u32 *flags;
-        u16 *value;
         struct ContactPosition *position;
         u32 sum, attack, response, bits, v;
-        palette = Slime_TargetBurstPalette(actor);
-        offset = Slime_TargetBurstOffset(actor);
-        sum = *palette + *offset;
-        power = Slime_TargetBurstPower(actor);
-        attack = *power;
-        parameter = Slime_TargetBurstParameter(actor);
-        response = *parameter;
-        flags = Slime_TargetBurstFlags(actor);
-        bits = *flags | variant;
-        value = &actor->base.attacks.parameter[1];
-        v = *value;
+        sum = *(Slime_TargetBurstPalette(actor)) + *(Slime_TargetBurstOffset(actor));
+        attack = actor->base.attacks.first[1];
+        response = *(Slime_TargetBurstParameter(actor));
+        bits = *(Slime_TargetBurstFlags(actor)) | variant;
+        v = actor->base.attacks.parameter[1];
         position = &actor->base.body.position;
         SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 7, 24, 0, 0, sum, 0, 0, attack,
                                 response, bits, v);
@@ -1237,25 +1210,13 @@ void Slime_EmitTargetedReactionBurst(struct ChaseActor *input)
     Slime_TargetBurstPolarMotion(&velocity, angle + jitter, (Slime_TargetBurstRandom() & 7) + 6);
     velocity.y = 32;
     {
-        u16 *palette;
-        u16 *offset;
-        u16 *power;
-        u16 *parameter;
-        u32 *flags;
-        u16 *value;
         struct ContactPosition *position;
         u32 sum, attack, response, bits, v;
-        palette = Slime_TargetBurstPalette(actor);
-        offset = Slime_TargetBurstOffset(actor);
-        sum = *palette + *offset;
-        power = Slime_TargetBurstPower(actor);
-        attack = *power;
-        parameter = Slime_TargetBurstParameter(actor);
-        response = *parameter;
-        flags = Slime_TargetBurstFlags(actor);
-        bits = *flags | variant;
-        value = &actor->base.attacks.parameter[1];
-        v = *value;
+        sum = *(Slime_TargetBurstPalette(actor)) + *(Slime_TargetBurstOffset(actor));
+        attack = actor->base.attacks.first[1];
+        response = *(Slime_TargetBurstParameter(actor));
+        bits = *(Slime_TargetBurstFlags(actor)) | variant;
+        v = actor->base.attacks.parameter[1];
         position = &actor->base.body.position;
         SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 6, 24, 0, 0, sum, 1, 0, attack,
                                 response, bits, v);
