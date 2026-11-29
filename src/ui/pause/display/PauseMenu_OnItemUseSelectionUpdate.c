@@ -1,4 +1,5 @@
 #include "global.h"
+#include "gba/io_reg.h"
 #include "ui/pause/scene_hud_display.h"
 #include "engine/input.h"
 s32 SceneInput_NavigateGridKeys(void *, s32);
@@ -21,7 +22,7 @@ void PauseMenu_OnItemUseSelectionUpdate(struct SceneHudState *p)
         SceneHud_ShowActionPreview(p);
     }
     MenuDisplay_UpdateActionPrompt(p, 4);
-    if (1 & gPadState[1]) {
+    if (gPadState[1] & A_BUTTON) {
         Hud_SaveGridSelection(p->actionInput);
         if (Inventory_GetQuantityByStorage(p->actionCategory, p->actionSelection) < 0)
             Sound_PlaySong(0x192);
@@ -32,7 +33,7 @@ void PauseMenu_OnItemUseSelectionUpdate(struct SceneHudState *p)
             MenuDisplay_SetPaletteOverrides(p, 0, 0, 1, 0);
             Hud_SetInteractionCallback(p, SceneHud_ResolveActionConfirmation, 1);
         }
-    } else if (2 & gPadState[1]) {
+    } else if (gPadState[1] & B_BUTTON) {
         Sound_PlaySong(0xde);
         SceneHud_ReturnToActionGrid(p);
     }

@@ -2603,3 +2603,4 @@ src/ui/pause/inventory/PauseInventory_BeginConsumableSortConfirmation.c	PauseInv
 src/ui/pause/display/SceneHud_UpdateTimedMessage.c	SceneHud_UpdateTimedMessage	minor	-	2	pass2: plain indexing
 src/ui/pause/display/PauseMenu_OnSwapSelectionUpdate.c	PauseMenu_OnSwapSelectionUpdate	minor	-	1	pass2: position pointer temps removed
 src/ui/pause/inventory/PauseInventory_RefreshConsumableDescription.c	PauseInventory_RefreshConsumableDescription	minor	-	2	pass2: text id arithmetic without a u8 pointer
+src/ui/pause/display/PauseMenu_OnItemUseSelectionUpdate.c	PauseMenu_OnItemUseSelectionUpdate	minor	-	1	pass2: button names
