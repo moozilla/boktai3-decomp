@@ -1252,9 +1252,8 @@ u16 TetherActor_GetStatusTag(void)
 
 void TetherActor_AddStatusFlags(u32 a, u32 b)
 {
-    struct TetherActor *p = gTetherActor;
-    if (p) {
-        p->statusFlags |= a;
+    if (gTetherActor) {
+        gTetherActor->statusFlags |= a;
         gTetherActor->statusTag = b;
     }
 }
