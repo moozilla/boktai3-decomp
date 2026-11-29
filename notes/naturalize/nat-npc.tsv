@@ -3547,3 +3547,5 @@ src/link/session/sub_08137AFC.c	sub_08137AFC	minor	-	1	bare block removed; the t
 src/link/session/sub_08137AFC.c	sub_08137AFC	minor	minor	1	unchanged: Test helper: direct & differs; stays
 src/link/session/SceneActorTarget_TrySelectNearestParticipant.c	SceneActorTarget_TrySelectNearestParticipant	minor	minor	1	unchanged: early returns differ 48 bytes; target cast needs a Player embedded-body layout
 src/link/session/LinkSession_UpdatePlayerValueAverage.c	LinkSession_UpdatePlayerValueAverage	minor	-	1	u16 local value, plain += on playerValueSum
+src/link/session/LinkSession_HasParticipantCount.c	LinkSession_HasParticipantCount	minor	minor	1	unchanged: the guarded word read is shared with ReceiveSelectionByte; direct read differs 42 bytes
+src/link/session/ByteSequence_AdvanceEncodedValue.c	ByteSequence_AdvanceEncodedValue	minor	-	1	LINK_SELECTION_BYTE/SEQUENCE constants; value declared without a bare block; the separate |= stays (one expression differs 35 bytes)

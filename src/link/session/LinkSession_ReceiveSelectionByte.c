@@ -3,7 +3,7 @@
 #include "link/selection/link_selection_mode.h"
 static inline u8 IsByte(u16 word)
 {
-    if ((word & LINK_SELECTION_MODE_MASK) == 0x800)
+    if ((word & LINK_SELECTION_MODE_MASK) == LINK_SELECTION_BYTE)
         return 1;
     return 0;
 }

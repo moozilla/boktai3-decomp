@@ -7,10 +7,13 @@
  * bits 10-13 and a value in the low bits. Each test takes the mode mask from its caller,
  * which always passes LINK_SELECTION_MODE_MASK. */
 #define LINK_SELECTION_MODE_MASK 0x3C00
-#define LINK_SELECTION_READY     0x1000
-#define LINK_SELECTION_START     0x1400
-#define LINK_SELECTION_SELECTED  0x1800
-#define LINK_SELECTION_CHOICE    0x2C00
+/* Byte transfer: bits 8-9 hold the low bits of the byte's position. */
+#define LINK_SELECTION_BYTE     0x0800
+#define LINK_SELECTION_SEQUENCE 0x0300
+#define LINK_SELECTION_READY    0x1000
+#define LINK_SELECTION_START    0x1400
+#define LINK_SELECTION_SELECTED 0x1800
+#define LINK_SELECTION_CHOICE   0x2C00
 
 static inline u8 LinkSelection_IsReady(u32 value, u32 mask)
 {
