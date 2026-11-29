@@ -305,6 +305,7 @@ s32 NidhoggrDuelMinionPool_Update(struct ContactSequenceOwner *owner)
 {
     struct ContactSequenceActor *actor;
     s32 remaining;
+    u8 *first, *second;
     owner->activeCount = 0;
     actor = owner->actors;
     for (remaining = 0; remaining < 8; remaining++, actor++) {
@@ -328,13 +329,9 @@ s32 NidhoggrDuelMinionPool_Update(struct ContactSequenceOwner *owner)
                 owner->fadeReverse = 0;
             }
         }
-        {
-            u8 *bank = gPaletteBankData;
-            u8 *first, *second;
-            first = bank + 0x2C00;
-            second = bank + 0x2CA0;
-            Palette_InterpolateBanks(owner->palette, first, second, owner->fadeLevel, 5);
-        }
+        first = gPaletteBankData + 0x2C00;
+        second = gPaletteBankData + 0x2CA0;
+        Palette_InterpolateBanks(owner->palette, first, second, owner->fadeLevel, 5);
     }
     return 0;
 }
