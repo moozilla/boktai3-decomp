@@ -841,11 +841,11 @@ void Spider_TickActionUntilComplete(struct RoomActor *actor)
 
 /* Spider_TickActionTimer: Clears the queued flag and unconditionally increments the action timer */
 
-void Spider_TickActionTimer(u8 *p)
+void Spider_TickActionTimer(struct ChaseActor *actor)
 {
-    if (p[0x2b1])
-        p[0x2b1] = 0;
-    (*(u32 *)(p + 0x2ac))++;
+    if (actor->base.field2B1)
+        actor->base.field2B1 = 0;
+    actor->base.counter2AC++;
 }
 
 extern const u32 gUnk_08605EE0[];
