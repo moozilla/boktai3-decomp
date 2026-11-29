@@ -321,14 +321,14 @@ s32 SelectionPanel_GetSelection(struct SelectionPanel *panel)
 {
     s32 index;
     switch (panel->page) {
-        default:
-            return 0;
         case 0:
             index = 0;
             break;
         case 1:
             index = 6;
             break;
+        default:
+            return 0;
     }
     index += panel->column;
     return index;
