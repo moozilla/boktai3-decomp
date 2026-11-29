@@ -4,6 +4,8 @@ void CountBats_SetDirectionalSequence(struct ContactSwarm *, struct ContactSwarm
 void CountBats_UpdateAdvance(struct ContactSwarm *pool, struct ContactSwarmSlot *slot, s32 index)
 {
     struct ContactSwarmSprite *sprite = &slot->display.animation.draw.sprite;
+    struct ContactPosition *position;
+    const struct ContactPosition *velocity;
     if (slot->enter) {
         struct ContactPosition *velocity;
         u32 direction;
@@ -18,13 +20,11 @@ void CountBats_UpdateAdvance(struct ContactSwarm *pool, struct ContactSwarmSlot 
         velocity->y = 0;
         velocity->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
     }
-    {
-        struct ContactPosition *position = &sprite->position;
-        const struct ContactPosition *velocity = &slot->velocity;
-        position->x += velocity->x;
-        position->y += velocity->y;
-        position->z += velocity->z;
-    }
+    position = &sprite->position;
+    velocity = &slot->velocity;
+    position->x += velocity->x;
+    position->y += velocity->y;
+    position->z += velocity->z;
     if (slot->stateFrame >= slot->advanceFrames) {
         slot->state = 2;
         slot->enter = 1;

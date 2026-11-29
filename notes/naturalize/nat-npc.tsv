@@ -1386,3 +1386,4 @@ src/bosses/count/SceneActors_UpdateSwarmAttack.c	SceneActors_UpdateSwarmAttack	m
 src/bosses/count/Count_UpdateFrame.c	Count_UpdateFrame	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,pointer-temp) did not come out singly, no hand rewrite yet
 src/bosses/count/ContactActor_UpdateTracking.c	ContactActor_UpdateTracking	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,flag-accessor,magic-numbers) did not come out singly, no hand rewrite yet
 src/bosses/count/CountBats_InitializeSlot.c	CountBats_InitializeSlot	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (odd-helper) did not come out singly, no hand rewrite yet
+src/bosses/count/CountBats_UpdateAdvance.c	CountBats_UpdateAdvance	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,flag-accessor) did not come out singly, no hand rewrite yet
