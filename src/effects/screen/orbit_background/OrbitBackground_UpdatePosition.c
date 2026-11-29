@@ -54,10 +54,7 @@ void OrbitBackground_UpdatePosition(struct OrbitBackground *background)
             s32 difference;
             s32 reverse;
             s32 step;
-            {
-                s32 adjusted = angle - 256;
-                difference = (source - adjusted) & 255;
-            }
+            difference = (source + 256 - angle) & 255;
             reverse = 128 - difference;
             if (Ghoul_Abs(reverse) <= 16) {
                 if (difference != 128) {
@@ -65,20 +62,13 @@ void OrbitBackground_UpdatePosition(struct OrbitBackground *background)
                         step = (reverse >> 2) + 1;
                         background->angle = (angle + step) & 255;
                     } else {
-                        s32 next = difference - 128;
-                        next >>= 2;
-                        next = angle - next;
-                        next += 255;
-                        background->angle = next & 255;
+                        background->angle = (angle - ((difference - 128) >> 2) + 255) & 255;
                     }
                 }
-                {
-                    s32 radius = (background->radius * 3 - 300) >> 2;
-                    background->radius = radius;
-                    if ((s16)radius < 0) {
-                        background->radius = -radius;
-                        background->angle = gGameState->unk85E;
-                    }
+                background->radius = (background->radius * 3 - 300) >> 2;
+                if (background->radius < 0) {
+                    background->radius = -background->radius;
+                    background->angle = gGameState->unk85E;
                 }
             } else {
                 if (difference) {
@@ -93,49 +83,41 @@ void OrbitBackground_UpdatePosition(struct OrbitBackground *background)
                 if (background->radius <= 299)
                     background->radius = (background->radius * 3 + 300) >> 2;
             }
-            {
-                if (background->blendFrame > 1) {
-                    s32 denominator;
-                    background->target.x =
-                        (u16)gPlayers[background->playerIndex]->position.x +
-                        VanargandProjectile_Scale(gUnk_086149C4[(background->angle + 64) & 255] *
-                                                  background->radius);
-                    {
-                        struct Player *player = gPlayers[background->playerIndex];
-                        background->target.y = (((128 - player->visualSlowdownTimer) * 150) >> 7) +
-                                               (u16)player->position.y;
-                    }
-                    background->target.z =
-                        (u16)gPlayers[background->playerIndex]->position.z +
-                        VanargandProjectile_Scale(gUnk_086149C4[background->angle & 255] *
-                                                  background->radius);
-                    background->blendFrame--;
-                    denominator = background->blendFrame + 1;
-                    background->position.x =
-                        Div(background->position.x * background->blendFrame + background->target.x,
-                            denominator);
-                    background->position.y =
-                        Div(background->position.y * background->blendFrame + background->target.y,
-                            denominator);
-                    finalZ =
-                        Div(background->position.z * background->blendFrame + background->target.z,
-                            denominator);
-                } else {
-                    background->blendFrame = 0;
-                    background->position.x =
-                        (u16)gPlayers[background->playerIndex]->position.x +
-                        VanargandProjectile_Scale(gUnk_086149C4[(background->angle + 64) & 255] *
-                                                  background->radius);
-                    {
-                        struct Player *player = gPlayers[background->playerIndex];
-                        background->position.y =
-                            (((128 - player->visualSlowdownTimer) * 150) >> 7) +
-                            (u16)player->position.y;
-                    }
-                    finalZ = (u16)gPlayers[background->playerIndex]->position.z +
-                             VanargandProjectile_Scale(gUnk_086149C4[background->angle & 255] *
-                                                       background->radius);
-                }
+            if (background->blendFrame > 1) {
+                s32 denominator;
+                background->target.x =
+                    gPlayers[background->playerIndex]->position.x +
+                    VanargandProjectile_Scale(gUnk_086149C4[(background->angle + 64) & 255] *
+                                              background->radius);
+                background->target.y =
+                    (((128 - gPlayers[background->playerIndex]->visualSlowdownTimer) * 150) >> 7) +
+                    gPlayers[background->playerIndex]->position.y;
+                background->target.z =
+                    (u16)gPlayers[background->playerIndex]->position.z +
+                    VanargandProjectile_Scale(gUnk_086149C4[background->angle & 255] *
+                                              background->radius);
+                background->blendFrame--;
+                denominator = background->blendFrame + 1;
+                background->position.x =
+                    Div(background->position.x * background->blendFrame + background->target.x,
+                        denominator);
+                background->position.y =
+                    Div(background->position.y * background->blendFrame + background->target.y,
+                        denominator);
+                finalZ = Div(background->position.z * background->blendFrame + background->target.z,
+                             denominator);
+            } else {
+                background->blendFrame = 0;
+                background->position.x =
+                    gPlayers[background->playerIndex]->position.x +
+                    VanargandProjectile_Scale(gUnk_086149C4[(background->angle + 64) & 255] *
+                                              background->radius);
+                background->position.y =
+                    (((128 - gPlayers[background->playerIndex]->visualSlowdownTimer) * 150) >> 7) +
+                    gPlayers[background->playerIndex]->position.y;
+                finalZ = (u16)gPlayers[background->playerIndex]->position.z +
+                         VanargandProjectile_Scale(gUnk_086149C4[background->angle & 255] *
+                                                   background->radius);
             }
         }
     }

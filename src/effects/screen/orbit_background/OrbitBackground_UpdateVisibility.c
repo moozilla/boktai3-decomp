@@ -1,23 +1,4 @@
 #include "effects/screen/orbit_background.h"
-static inline s32 LinkSession_Selected(void)
-{
-    if (!gLinkSession)
-        return -1;
-    return gLinkSession->selected;
-}
-static inline u8 LinkSession_SelectedStatus(void)
-{
-    s32 selected = LinkSession_Selected();
-    if (!gLinkSession || selected < 0)
-        return 0;
-    return gLinkSession->status[selected];
-}
-static inline bool32 isSpecial(void)
-{
-    if (gPlayerActionPending == 1)
-        return TRUE;
-    return FALSE;
-}
 void OrbitBackground_UpdateVisibility(struct OrbitBackground *background)
 {
     if (gEngineFlags & 0x800) {
@@ -32,7 +13,7 @@ void OrbitBackground_UpdateVisibility(struct OrbitBackground *background)
         else
             Bg_DisableDisplay(0x200);
     } else {
-        if (isSpecial()) {
+        if (OrbitBackground_IsSpecialMode()) {
             if (!background->specialMode)
                 background->specialMode = 1;
         } else if (background->specialMode) {

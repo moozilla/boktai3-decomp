@@ -56,8 +56,6 @@ s32 Presentation_Update(struct PresentationSequence *p)
         p->frameTimer++;
     }
     if (p->result == 1) {
-        u16 *dest = &gBgPaletteBuffer;
-        u32 value = 0x1084;
-        *dest = value;
+        gBgPaletteBuffer[0] = 0x1084;
     }
 }

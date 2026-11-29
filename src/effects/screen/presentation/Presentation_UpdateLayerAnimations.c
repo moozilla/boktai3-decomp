@@ -1,11 +1,12 @@
 #include "global.h"
+#include "effects/screen/presentation_sequence.h"
 
 void Anim_Step(u8 *, u8 *);
 
-void Presentation_UpdateLayerAnimations(u8 *p)
+void Presentation_UpdateLayerAnimations(struct PresentationSequence *p)
 {
-    Anim_Step(p + 0x98, p + 0x18);
-    Anim_Step(p + 0xf8, p + 0x18);
-    Anim_Step(p + 0x1b8, p + 0x18);
-    (*(u16 *)(p + 0x21e))++;
+    Anim_Step(&p->layers[1], &p->resource);
+    Anim_Step(&p->layers[2], &p->resource);
+    Anim_Step(&p->layers[4], &p->resource);
+    p->dropTimer++;
 }

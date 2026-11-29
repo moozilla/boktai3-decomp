@@ -49,7 +49,7 @@ void Menu_StartFadeIn(u32);
 
 s32 TimedPresentation_Initialize(struct TimedPresentation *presentation)
 {
-    u32 zero, value;
+    u32 value;
     void *map;
     struct ScreenPaletteResource *palette;
     presentation->minShift = 4;
@@ -66,14 +66,14 @@ s32 TimedPresentation_Initialize(struct TimedPresentation *presentation)
     if (Script_SeekToKeyword(0x65))
         presentation->exitScript = Script_GetValue();
     Bg_ClearTilemap(0);
-    BgGfx_LoadTilemapSimple(0, 0, 0, 0, zero = 0);
+    BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     Bg_ClearTilemap(2);
-    BgGfx_LoadTilemapSimple(2, 0, 0, 0, zero);
+    BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
     Bg_ClearTilemap(3);
     map = ScriptProc_Start(0xC091, 0x52AE);
     value = presentation->tileLayer;
-    Bg_SetupLayers(2, 0, map, 0, zero, 1, &value);
-    BgGfx_LoadTilemapSimple(3, 0, 0, 0, zero);
+    Bg_SetupLayers(2, 0, map, 0, 0, 1, &value);
+    BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     palette = ScriptProc_Start(0x92B3, 0xD985);
     CpuSet(palette->colors, gBgPaletteBuffer, 0x100);
     Menu_StartFadeIn(presentation->minShift);

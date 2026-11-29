@@ -11,8 +11,7 @@ void RepeatedEffect_TickNeutral(struct RepeatedEffect *effect)
             effect->stateFrame &= 15;
     }
     if (effect->flashing) {
-        u16 frame = ++effect->stateFrame;
-        if (frame > 95) {
+        if (++effect->stateFrame > 95) {
             effect->sprite.frame = 2;
             effect->flashing = 0;
             effect->stateFrame = 0;
@@ -32,11 +31,11 @@ void RepeatedEffect_TickNeutral(struct RepeatedEffect *effect)
     }
     {
         s32 intensity = gGameState->unk876;
-        if (intensity == 0) {
+        if (!intensity) {
             if (effect->behaviorFlags & 2) {
                 effect->balance--;
                 if (effect->balance < 0)
-                    effect->balance = intensity;
+                    effect->balance = 0;
             } else {
                 effect->balance--;
                 if (effect->balance < -300)

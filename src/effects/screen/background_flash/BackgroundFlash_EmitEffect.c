@@ -3,6 +3,6 @@
 void PlayerContact_ApplySyntheticContact(void *, void *, u32, u32, u32, u32);
 void BackgroundFlash_EmitEffect(void *source)
 {
-    if ((*(void **)gPlayers))
-        PlayerContact_ApplySyntheticContact((*(void **)gPlayers), source, 0, 0, 0, 0x1000);
+    if (gPlayers[0])
+        PlayerContact_ApplySyntheticContact(gPlayers[0], source, 0, 0, 0, 0x1000);
 }

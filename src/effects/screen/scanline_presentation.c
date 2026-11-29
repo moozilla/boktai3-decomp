@@ -25,8 +25,7 @@ void ScanlinePresentation_UpdateNoise(struct ScanlinePresentation *p)
     s16 *amplitude;
     for (i = 0; i < p->start; i++)
         p->rows[p->active][i] = 0;
-    i = p->start;
-    for (; i < p->end; i++) {
+    for (i = p->start; i < p->end; i++) {
         s32 sample = ScanlinePresentation_NextNoiseRandom();
         s32 v;
         amplitude = &p->amplitude;
@@ -140,18 +139,14 @@ void Mosaic_ResetParameters(void);
 int ScanlinePresentation_Destroy(struct ScanlinePresentation *p)
 {
     int i;
-    struct ScanlineLayer *layer;
     ScanlineEffect_StopTransfer(p);
     Mosaic_ResetParameters();
     Anim_Remove(&p->layers[0]);
     Anim_Remove(&p->layers[1]);
     Anim_Remove(&p->layers[2]);
     Anim_Remove(&p->layers[3]);
-    layer = &p->layers[4];
-    for (i = 1; i >= 0; i--) {
-        Anim_Remove(layer);
-        layer++;
-    }
+    for (i = 0; i < 2; i++)
+        Anim_Remove(&p->layers[4 + i]);
     return 0;
 }
 
@@ -176,11 +171,9 @@ s32 sub_0800DC90(struct ScanlinePresentation *p)
 {
     struct WidgetAttr attr;
     s32 digits[2];
-    s32 message, shown, number, *d;
-    struct ScanlineLayer *layer;
+    s32 message, shown, number;
     s32 i;
     u32 handle;
-    s32 x;
     void *res;
     s16 *mode;
     s8 *pb;
@@ -213,13 +206,12 @@ s32 sub_0800DC90(struct ScanlinePresentation *p)
     if (handle)
         handle = Script_GetTextSourcePc();
     p->handle = handle;
-    x = Script_SeekToKeyword(0x79);
-    if (x) {
+    if (Script_SeekToKeyword(0x79)) {
         p->start = Script_GetValue();
         p->end = Script_GetValue();
     } else {
-        p->start = x;
-        p->end = x;
+        p->start = 0;
+        p->end = 0;
     }
     res = ScriptProc_Start(0xCB05, 0xE89F);
     if (res == 0)
@@ -228,13 +220,14 @@ s32 sub_0800DC90(struct ScanlinePresentation *p)
     ResourceHeader_Relocate(&p->header, res);
     if (number >= 0)
         AnimSprite_InitLinked(&p->layers[0], &p->header, (u16)(number + 0x17), 0x870, 0, 0, 0x3C,
-                          &attr);
+                              &attr);
     else
         AnimSprite_InitLinked(&p->layers[0], &p->header, 0x17, 0x871, 0, 0, 0x3C, &attr);
     AnimSprite_InitLinked(&p->layers[1], &p->header, 0x16, 0x871, 0, 0, 0x3C, &attr);
     if (shown)
         p->layers[1].flags &= ~1;
-    AnimSprite_InitLinked(&p->layers[3], &p->header, p->banner ? 0x26 : 1, 0x871, 0, 0, 0x3C, &attr);
+    AnimSprite_InitLinked(&p->layers[3], &p->header, p->banner ? 0x26 : 1, 0x871, 0, 0, 0x3C,
+                          &attr);
     if (p->digitsA >= 0) {
         p->layers[3].flags &= ~1;
         digits[0] = Mod(p->digitsA, 10);
@@ -248,17 +241,14 @@ s32 sub_0800DC90(struct ScanlinePresentation *p)
         digits[1] = 12;
     }
     mode = &p->mode;
-    d = digits;
-    layer = &p->layers[4];
     for (i = 0; i < 2; i++) {
-        AnimSprite_InitLinked(layer, &p->header, (u16)*d, 0x871, 0, 0, 0x3C, &attr);
+        AnimSprite_InitLinked(&p->layers[4 + i], &p->header, (u16)digits[i], 0x871, 0, 0, 0x3C,
+                              &attr);
         if (p->digitsA >= 0) {
             s32 off = i * 0x60;
             u32 *f = &p->layers[4].flags;
             *(u32 *)((u8 *)f + off) &= ~1;
         }
-        d++;
-        layer++;
     }
     pb = &p->digitsB;
     v = *pb < 0 ? 0 : *pb;
@@ -291,7 +281,7 @@ s32 sub_0800DC90(struct ScanlinePresentation *p)
 
 void *ScanlinePresentation_Create(void)
 {
-    struct ScanlinePresentation *p = Task_Create(8, 0x52C);
+    struct ScanlinePresentation *p = Task_Create(8, sizeof(*p));
     if (p) {
         Task_SetCallbacks(p, (void *)ScanlinePresentation_Update,
                           (void *)ScanlinePresentation_Destroy);
