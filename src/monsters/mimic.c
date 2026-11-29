@@ -393,6 +393,7 @@ void Mimic_ConvergeAndTurn(struct ChaseActor *actor)
 {
     s16 *px, *pz;
     s32 x, z;
+    u8 mask;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectEntryFlags(
             (void *)actor, 3, SceneActor_GetDirectionFlags(actor->base.body.direction));
@@ -439,10 +440,8 @@ void Mimic_ConvergeAndTurn(struct ChaseActor *actor)
             SetFlags(flags, 0x80);
             actor->group.common.gate.counter = actor->group.common.gate.duration;
             SceneActorChase_ClearBits(&((struct Mimic *)actor->base.context)->reactionFlags, 1);
-            {
-                u8 mask = 8;
-                tracking->flags |= mask;
-            }
+            mask = 8;
+            tracking->flags |= mask;
             SceneActorChase_SetBehavior(actor, 2);
         } else {
             SceneActorChase_SetBehavior(actor, 0);
