@@ -3683,3 +3683,4 @@ src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	Sprite
 src/effects/projectiles/sprite_projectile/sub_081274F4.c	sub_081274F4	minor	-	1	pass2: skipped: parameter meanings unknown beyond the collider call order
 src/effects/projectiles/sprite_projectile/SpriteProjectile_DestroyPool.c	SpriteProjectile_DestroyPool	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
 src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c	TimedSprite_BlinkAndRemove	minor	-	1	pass2: skipped: using one pointer does not match the aliases
+src/effects/sprites/bike_charge_and_following_effects.c	SpriteParticle_InitManager	minor	-	1	pass2: manager global typed; cast removed

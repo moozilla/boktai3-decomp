@@ -83,7 +83,7 @@ extern struct WorldMapMenu *gSelectionPanel;
 /* 0x020004D0 */
 extern u32 gSceneProcParticles;
 /* 0x020001E0 */
-extern u32 gScreenMoteManager;
+extern struct ScreenMoteManager *gScreenMoteManager;
 /* 0x020001BC */
 extern u32 gNamedEntryPool;
 /* 0x020001B8 */
