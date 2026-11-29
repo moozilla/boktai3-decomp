@@ -1518,13 +1518,9 @@ void ActorContact_TickAuxiliaryTimers(struct ChaseActor *actor)
 
 void Ghost_RemoveAuxiliarySprites(struct Ghost *context)
 {
-    struct GhostVisual *visual = context->visuals;
-    s32 remaining = 3;
-    do {
-        Sprite_Remove(&visual->sprite);
-        visual++;
-        remaining--;
-    } while (remaining >= 0);
+    s32 i;
+    for (i = 0; i < 4; i++)
+        Sprite_Remove(&context->visuals[i].sprite);
 }
 
 static inline void Ghost_InterpolatePoint(struct ContactPosition *out,
