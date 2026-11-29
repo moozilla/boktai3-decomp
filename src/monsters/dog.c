@@ -1798,7 +1798,7 @@ void SceneActorMotion_TestTargetTransition(struct ChaseActor *a)
     struct Dog *context = a->base.context;
     if (!SceneActorReaction_TakePrepared(a)) {
         SceneActorAnimation_SelectDirectionalEntry(&a->base, 11);
-        if ((u8)Dog_IsActionTimerExpired(a)) {
+        if (Dog_IsActionTimerExpired(a)) {
             struct SceneActorChaseGroup *group = &a->group;
             SceneActorAnimation_SelectDirectionalEntry(&a->base, 0);
             if (!SceneActorChase_TryRoute(a, a->group.route, &a->base.body.position,
