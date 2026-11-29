@@ -4,7 +4,7 @@ void Camera_ClearTargetOffset(void);
 
 void Camera_Reset(void)
 {
-    struct SceneCameraController *camera = (void *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera) {
         camera->moving = 1;
         camera->positionMode = 0;

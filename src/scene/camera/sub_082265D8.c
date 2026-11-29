@@ -4,7 +4,7 @@ void Camera_SetSway(s32, s32, s32);
 
 void sub_082265D8(s32 target, s32 frames, s32 mode)
 {
-    struct SceneCameraController *camera = (void *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera != NULL) {
         camera->completionMode = 0;
         Camera_SetSway(target, frames, mode);

@@ -5,7 +5,7 @@ void Camera_PanToActor(u32, s32, struct SceneCameraVector *);
 
 void sub_08226454(u32 id, s32 duration, struct SceneCameraVector *offset)
 {
-    struct SceneCameraController *camera = (void *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera != NULL) {
         camera->completionMode = 0;
         Camera_PanToActor(id, duration, offset);

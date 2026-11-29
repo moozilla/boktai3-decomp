@@ -3,7 +3,7 @@
 #include "scene/camera/scene_camera_controller.h"
 void Camera_ClearSwayCounter(void)
 {
-    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera)
         camera->boundsMode = 0;
 }

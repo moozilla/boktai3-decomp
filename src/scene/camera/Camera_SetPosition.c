@@ -10,13 +10,13 @@ void Camera_ApplyPositionBounds(struct SceneCameraController *, s16 *);
    (f1c == 0) refresh the scroll position from it plus the offset at 0x80. */
 void Camera_SetPosition(u16 *pos)
 {
-    struct SceneCameraController *c = (void *)gActiveCamera;
+    struct SceneCameraController *c = gActiveCamera;
     if (c) {
         c->target.x = pos[0];
         c->target.y = pos[1];
         c->target.z = pos[2];
         Camera_ApplyPositionBounds(c, &c->target.x);
-        c = (void *)gActiveCamera;
+        c = gActiveCamera;
         c->secondaryMode = 1;
         if (c->moving == 0) {
             gCamera.position.x = c->target.x + c->field80;

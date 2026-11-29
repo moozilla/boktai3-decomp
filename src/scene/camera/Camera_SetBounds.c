@@ -9,7 +9,7 @@ void Camera_ApplyPositionBounds(struct SceneCameraController *, void *);
    then Camera_ApplyPositionBounds (tentative). */
 void Camera_SetBounds(struct SceneCameraVector *a, struct SceneCameraVector *b)
 {
-    struct SceneCameraController *c = (void *)gActiveCamera;
+    struct SceneCameraController *c = gActiveCamera;
     if (c) {
         c->minBounds[0] = a->z - a->x;
         c->minBounds[1] = a->z + a->x - a->y;

@@ -5,7 +5,7 @@ void Camera_TrackActor(u32, struct SceneCameraVector *);
 
 void sub_082263DC(u32 id, struct SceneCameraVector *offset)
 {
-    struct SceneCameraController *camera = (void *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera != NULL) {
         camera->completionMode = 0;
         Camera_TrackActor(id, offset);

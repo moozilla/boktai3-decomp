@@ -5,7 +5,7 @@
 
 void Camera_SetTargetOffset(struct SceneCameraVector *offset)
 {
-    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera != NULL)
         *(struct SceneCameraVector *)&camera->offsetX = *offset;
 }

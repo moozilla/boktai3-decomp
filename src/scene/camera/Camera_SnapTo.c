@@ -8,7 +8,7 @@
    the scroll origin (gCameraOrigin) from its isometric projection. */
 void Camera_SnapTo(struct SceneCameraVector *pos)
 {
-    struct SceneCameraController *c = ((struct SceneCameraController *)gActiveCamera);
+    struct SceneCameraController *c = gActiveCamera;
     if (c) {
         c->position.x = pos->x;
         c->position.y = pos->y;
@@ -17,7 +17,7 @@ void Camera_SnapTo(struct SceneCameraVector *pos)
         gCamera.position.y = c->position.y;
         gCamera.position.z = c->position.z;
         SceneCamera_Project((void *)&gCameraOrigin, &gCamera.position);
-        ((struct SceneCameraController *)gActiveCamera)->moving = 1;
-        ((struct SceneCameraController *)gActiveCamera)->positionMode = 1;
+        gActiveCamera->moving = 1;
+        gActiveCamera->positionMode = 1;
     }
 }

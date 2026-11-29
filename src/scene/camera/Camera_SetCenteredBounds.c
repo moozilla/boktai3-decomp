@@ -11,7 +11,7 @@ void Camera_ApplyPositionBounds(struct SceneCameraController *, void *);
    center - size / 2 (+0x8E..+0x94), then Camera_ApplyPositionBounds (tentative). */
 void Camera_SetCenteredBounds(struct Rect *a, struct Rect *b)
 {
-    struct SceneCameraController *c = (void *)gActiveCamera;
+    struct SceneCameraController *c = gActiveCamera;
     if (c) {
         c->minBounds[0] = a->x - (a->size >> 1);
         c->minBounds[1] = a->y - (a->size >> 1);

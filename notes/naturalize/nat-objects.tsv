@@ -4257,3 +4257,13 @@ src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	minor	-	1	pass2: skipped: not 
 src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	minor	-	1	pass2: skipped: break in place of the counter assignment differs (10 hunks)
 src/scene/collision/collider.c	Collider_Register	minor	-	1	pass2: gColliderManager typed as ContactColliderManager; casts removed at every use in the unit
 src/scene/terrain/nav_mesh.c	NavMesh_SteerOctant	minor	-	1	pass2: angle constants named at every site
+src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	minor	-	1	pass2: skipped: not attempted: placeholder function name cannot change; the missing return is the matching form
+src/scene/collision/collider.c	Collider_InsertPriorityList	minor	-	1	pass2: skipped: manager global typed in the register commit; casts removed
+src/scene/collision/collider.c	Collider_Remove	minor	-	1	pass2: skipped: manager global typed in the register commit; casts removed
+src/scene/collision/collider.c	Collider_SetBodyProperties	minor	-	1	pass2: skipped: not attempted: about ten headers declare this void * and callers pass different actor types
+src/scene/collision/collider.c	Collider_ResetManagerLists	minor	-	1	pass2: skipped: manager global typed in the register commit; cast removed
+src/scene/collision/collider.c	Collider_GetManager	minor	-	1	pass2: skipped: manager global typed in the register commit; cast removed
+src/scene/lifecycle/SceneLifecycle_InitSceneState.c	SceneLifecycle_InitSceneState	minor	-	1	pass2: skipped: direct OR of the literal differs (shape 6)
+src/scene/lifecycle/SceneLifecycle_InitManager.c	SceneLifecycle_InitManager	minor	-	1	pass2: skipped: storing the literal directly differs (shape 2); the second zeroing is in the ROM
+src/scene/collision/body/SceneBody_GetRegistry.c	SceneBody_GetRegistry	minor	-	1	pass2: skipped: dropping the null branch differs (shape 8)
+src/scene/camera/Camera_SnapTo.c	Camera_SnapTo	minor	-	1	pass2: gActiveCamera typed as SceneCameraController; casts removed at every user

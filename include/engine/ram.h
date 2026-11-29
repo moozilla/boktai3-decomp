@@ -5,6 +5,7 @@
 
 typedef void (*SerialIntrFunc)(void);
 
+struct SceneCameraController;
 struct ContactColliderManager;
 struct SelectionPanel;
 struct ActorAnimController;
@@ -140,7 +141,7 @@ extern u8 *gSceneProcSprites;
 /* 0x02000174 */
 extern struct FeatherPool *gFadingSpritePool;
 /* 0x03005420 */
-extern u8 *gActiveCamera;
+extern struct SceneCameraController *gActiveCamera;
 /* 0x03005300 */
 extern u32 gTerrainTrapSerial;
 /* 0x02000238 */
