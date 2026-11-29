@@ -1063,14 +1063,12 @@ int NidhoggrDuel_TryStartDamageReaction(struct GridAttackActor *p)
         NidhoggrDuel_SetState(p, NidhoggrDuel_UpdateDeathState, 8);
     }
     p->healthCheck = 0;
-    {
-        if (NidhoggrDuel_TestFlags(p, 2)) {
-            NidhoggrDuel_StartActionMode(p, 1, 0, 3);
-            return 1;
-        } else if (p->flags & 1) {
-            NidhoggrDuel_StartActionMode(p, 1, 0, 2);
-            return 1;
-        }
+    if (NidhoggrDuel_TestFlags(p, 2)) {
+        NidhoggrDuel_StartActionMode(p, 1, 0, 3);
+        return 1;
+    } else if (p->flags & 1) {
+        NidhoggrDuel_StartActionMode(p, 1, 0, 2);
+        return 1;
     }
     return 0;
 }
