@@ -31,10 +31,8 @@ void SceneHud_LayoutActionGrid(struct SceneHudState *s)
     AnimSprite_Show(&s->actionPanelWidgets[0]);
     AnimSprite_Show(&s->actionPanelWidgets[1]);
     if (s->actionCategory == 0) {
-        struct AnimSprite *w;
-        w = (void *)((u8 *)s + 0x2680);
-        w->flags &= ~1;
-        PauseMenu_SetSpritePalette(w, 0x373);
+        AnimSprite_Show(&s->actionPanelWidgets[3]);
+        PauseMenu_SetSpritePalette(&s->actionPanelWidgets[3], 0x373);
     }
     AnimSprite_Show(&s->actionPanelWidgets[2]);
     if (s->actionInput[0] & 0x40)
