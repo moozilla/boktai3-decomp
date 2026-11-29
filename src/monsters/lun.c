@@ -714,6 +714,7 @@ void Lun_FollowRoute(struct ChaseActor *actor)
     struct Lun *body = actor->base.context;
     s32 speed;
     struct ContactPosition target;
+    u32 mask;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         ZeroFill8(&body->routeMotion);
@@ -728,23 +729,20 @@ void Lun_FollowRoute(struct ChaseActor *actor)
         struct SceneActorRouteCursor *route;
         struct ContactPosition *p;
         struct ContactPosition *saved;
-        s32 cell, height;
+        s32 height;
         u32 kind;
         u16 attr;
-        Polar((void *)(&body->routeMotion), actor->base.body.direction, speed);
+        Polar(&body->routeMotion, actor->base.body.direction, speed);
         route = &body->route.cursor;
         Lun_SelectRandomRouteEntry(route);
         p = &target;
         p->x = route->point->x;
         p->z = route->point->z;
-        cell = CellIndex(p, &saved);
-        attr = *SceneActorTerrain_GetCell(cell);
+        attr = *SceneActorTerrain_GetCell(CellIndex(p, &saved));
         kind = attr >> 4;
-        {
-            u32 mask = 15;
-            mask &= attr;
-            height = mask << 8;
-        }
+        mask = 15;
+        mask &= attr;
+        height = mask << 8;
         switch (kind) {
             case 1:
                 height -= ((u8 *)p)[4];
