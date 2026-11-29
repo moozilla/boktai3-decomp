@@ -465,6 +465,7 @@ void Mimic_ConvergeAndTurn(struct ChaseActor *actor)
 void Mimic_ResetPursuitDrawable(struct ChaseActor *actor)
 {
     struct Mimic *context = actor->base.context;
+    struct SceneActorControlMotionDrawable *drawable;
     context->timer = 0;
     context->reactionFlags = 0;
     if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
@@ -473,10 +474,8 @@ void Mimic_ResetPursuitDrawable(struct ChaseActor *actor)
     }
     SceneActorAnimation_SelectEntryFlags(&actor->base, 0,
                                          SceneActor_GetDirectionFlags(actor->base.body.direction));
-    {
-        struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
-        DisplaySequence_StepState(drawable, &drawable->sequence);
-    }
+    drawable = actor->base.drawable;
+    DisplaySequence_StepState(drawable, &drawable->sequence);
 }
 
 void Mimic_OnAttackContact(u8 *unused, struct ContactCollider *obj, struct ChaseActor *actor)
