@@ -17,7 +17,7 @@ struct ActorAttachmentSlotView *
 ActorAttachment_CreateValueSpriteSlot(u8, struct ContactPosition *, void *, s32, s32, u32, s16 *,
                                       s16, u32, void *, struct ActorAttachmentFollowView *);
 struct ActorAttachmentSlotView *
-ActorAttachment_CreateSinglePartSlot(u32, struct ContactPosition *, void *, s32, u32,
+ActorAttachment_CreateSinglePartSlot(u8, struct ContactPosition *, void *, s32, u32,
                                      struct ActorAttachmentFollowView *);
 struct ActorAttachmentSlotView *
 ActorAttachment_CreateThreePartSlot(u8, struct ContactPosition *, void *, s32, u32, s16 *, s32,
