@@ -32,17 +32,15 @@ static inline u8 Bat_IsRevivalReady(struct ChaseActor *actor)
 void Bat_RestoreSavedState(struct ChaseActor *actor)
 {
     s32 health;
+    struct DisplaySequenceState *a;
     if (SceneActorReaction_TakePrepared(actor)) {
         ActorShadow_Enable(actor->base.shadow);
         ActorStatus_SetBodyBit(actor, 0);
         SceneActorReaction_BeginRevival(&actor->base, 1);
     }
-    {
-        struct DisplaySequenceState *a =
-            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
-        if (a->index == 3 && a->elapsed == 4)
-            Sound_PlaySong(0xEE);
-    }
+    a = &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
+    if (a->index == 3 && a->elapsed == 4)
+        Sound_PlaySong(0xEE);
     if (!Bat_IsRevivalReady(actor))
         return;
     Ghoul_ResetRouteState(actor);
@@ -613,11 +611,6 @@ union HitSparkTable {
         u8 region;
     } encoded;
 };
-
-static inline const u16 *ReadSparkTable(const union HitSparkTable *r)
-{
-    return r->table;
-}
 
 static inline u16 Bat_ReadDefeatMotionFlags(struct ChaseActor *actor, u16 mask, u16 **field)
 {
