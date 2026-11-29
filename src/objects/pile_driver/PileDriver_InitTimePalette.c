@@ -7,6 +7,10 @@ void PileDriver_InitTimePalette(struct PileDriver *input)
     u32 resourceIds[3];
     s32 i;
     const u16 *colors;
+    struct PileDriverGraphics *graphics;
+    u32 bank;
+    u32 paletteFrame;
+    struct PileDriverMainSprite *sprite;
     if (Script_SeekToKeyword('A')) {
         for (i = 0; i < 3; i++)
             resourceIds[i] = Script_GetValue();
@@ -30,21 +34,15 @@ void PileDriver_InitTimePalette(struct PileDriver *input)
         CpuCopy32(&colors[i * 16], &gBgPaletteBuffer[i * 16], 32);
     for (i = 0; i < 3; i++)
         panel->channels[i] = i;
-    {
-        struct PileDriverMainSprite *sprite = &panel->mainSprite;
-        if (PileDriver_IsSpriteVisible(sprite)) {
-            sprite->paletteFrame = PileDriver_AdvancePaletteFrame(sprite);
-            {
-                struct PileDriverGraphics *graphics = &sprite->graphics;
-                u32 bank;
-                u32 paletteFrame;
-                bank = panel->targetPalette * 4;
-                paletteFrame = sprite->paletteFrame;
-                paletteFrame += 0x203;
-                bank += paletteFrame;
-                AnimData_SelectPaletteBank(graphics, bank);
-            }
-        }
+    sprite = &panel->mainSprite;
+    if (PileDriver_IsSpriteVisible(sprite)) {
+        sprite->paletteFrame = PileDriver_AdvancePaletteFrame(sprite);
+        graphics = &sprite->graphics;
+        bank = panel->targetPalette * 4;
+        paletteFrame = sprite->paletteFrame;
+        paletteFrame += 0x203;
+        bank += paletteFrame;
+        AnimData_SelectPaletteBank(graphics, bank);
     }
     panel->state = 0;
 }
