@@ -1596,14 +1596,12 @@ void SceneCharacter_UpdatePhaseReactionState(u8 *a, struct SceneActor *actor)
 void SceneCharacter_UpdatePhaseTransitionState(struct SceneActorManager *manager,
                                                struct SceneActor *actor)
 {
-    int close;
     if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 12;
     }
-    close = SceneActor_HasNearbyTarget(manager, actor);
-    if (close) {
+    if (SceneActor_HasNearbyTarget(manager, actor)) {
         SceneCharacter_InterruptForTarget(actor);
     } else {
         if (actor->finished) {
