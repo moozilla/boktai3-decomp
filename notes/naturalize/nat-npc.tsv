@@ -2093,3 +2093,4 @@ src/ui/hud/display/Hud_ShowPanelFromScript.c	Hud_ShowPanelFromScript	minor	-	1	p
 src/ui/pause/display/sub_08172094.c	sub_08172094	minor	-	1	take the input grid and name the cursor fields
 src/ui/pause/display/sub_081720D4.c	sub_081720D4	minor	-	1	take the input grid and name the cursor fields
 src/ui/hud/display/SceneHud_InitActionIcons.c	SceneHud_InitActionIcons	minor	-	1	call PauseMenu_SetSpritePalette by name instead of a macro alias
+src/link/session/LinkSession_UpdatePlayerValueAverage.c	LinkSession_UpdatePlayerValueAverage	minor	-	1	call Solar_GetLevelForIntensity by name instead of a macro alias
