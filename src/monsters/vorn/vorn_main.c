@@ -2004,6 +2004,7 @@ void Vorn_BeginResponsePursuit(struct Vorn *a, u32 reset, const void *unused, u3
     struct Vorn *ctx = a->chase.base.context;
     struct SceneActorChaseGroup *group = &ctx->chase.group;
     struct VornResponseFlags *flags;
+    u32 mask;
 
     if (ctx->field69E)
         return;
@@ -2019,10 +2020,8 @@ void Vorn_BeginResponsePursuit(struct Vorn *a, u32 reset, const void *unused, u3
         SceneBody_StartRoute(&a->chase.base.body.id, &group->homeRoute,
                              group->homeRoute.branches[1 ^ group->homeRoute.activeBranch], 0, 0);
     Vorn_SelectRouteAwayFromTarget(&a->chase);
-    {
-        u32 mask = 4;
-        a->chase.base.statusFlags = mask | a->chase.base.statusFlags;
-    }
+    mask = 4;
+    a->chase.base.statusFlags = mask | a->chase.base.statusFlags;
     {
         s8 mask = ~16;
         a->chase.base.behaviorFlags = mask & a->chase.base.behaviorFlags;
