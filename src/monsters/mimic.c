@@ -263,20 +263,20 @@ void SceneActor_LeapTowardTarget(struct ChaseActor *actor)
     }
 }
 
-void SceneActor_EnterShadowlessPhase(struct RoomActor *actor)
+void SceneActor_EnterShadowlessPhase(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->field2B2)) {
-        if (SceneActor_IsCollisionTargetUnavailable(actor)) {
+    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+        if (SceneActor_IsCollisionTargetUnavailable(&actor->base)) {
             SceneActorAnimation_SelectEntryFlags(
-                actor, 15, SceneActor_GetDirectionFlags(actor->body.direction));
+                &actor->base, 15, SceneActor_GetDirectionFlags(actor->base.body.direction));
         } else {
             SceneActorAnimation_SelectEntryFlags(
-                actor, 16, SceneActor_GetDirectionFlags(actor->body.direction));
+                &actor->base, 16, SceneActor_GetDirectionFlags(actor->base.body.direction));
         }
-        ActorShadow_Disable(((struct ChaseActor *)actor)->base.shadow);
+        ActorShadow_Disable(actor->base.shadow);
     }
-    if (actor->restart)
-        actor->stepDone = 1;
+    if (actor->base.restart)
+        actor->base.stepDone = 1;
 }
 
 void SceneActor_RestoreSavedTargetOnCompletion(struct ChaseActor *actor)

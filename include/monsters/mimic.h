@@ -129,7 +129,7 @@ u8 SceneActorRegistry_LinkActor(void *);
 s32 Mimic_Init(void *object);
 void Mimic_UpdateHitRecovery(struct ChaseActor *actor);
 void SceneActor_LeapTowardTarget(struct ChaseActor *actor);
-void SceneActor_EnterShadowlessPhase(struct RoomActor *p);
+void SceneActor_EnterShadowlessPhase(struct ChaseActor *p);
 void SceneActor_WaitForCategoryAttachment(struct ChaseActor *p, s32 frame);
 void Mimic_UpdateIdleState(void);
 void Mimic_BeginActionResponse(struct ChaseActor *actor);
