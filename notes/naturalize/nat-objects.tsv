@@ -1805,3 +1805,33 @@ src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	Sprite
 src/effects/scene/repeated_effect/RepeatedEffect_HandleContact.c	RepeatedEffect_HandleContact	minor	-	5	callback context is void * initializing one typed local; alias saved removed
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BouncingParticle_Update	minor	-	5	callback context is void * initializing one typed local; alias sprite removed
 src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	SpriteProjectile_UpdateExpiry	minor	-	6	reverted: only one of the two aliases can go; the sprite view alias and cast are needed
+src/objects/floor_traps.c	FloorTrap_StepHold	minor	-	0	the second name is a real register copy: removing it changes code
+src/objects/floor_traps.c	FloorTrap_StepActivation	minor	-	0	the second name is a real register copy: removing it changes code
+src/objects/floor_traps.c	FloorTrap_StepRelease	minor	-	0	the second name is a real register copy: removing it changes code
+src/scene/actor/steering_actor/SceneSteeringActor_CreateTravelActor.c	SceneSteeringActor_CreateTravelActor	minor	-	0	the second name is a real register copy: removing it changes code
+src/scene/actor/steering_actor/SceneSteeringActor_CreateBobbingActor.c	SceneSteeringActor_CreateBobbingActor	minor	-	0	the second name is a real register copy: removing it changes code
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_CreateControllerFromScript	minor	-	0	the second name is a real register copy: removing it changes code
+src/effects/projectiles/pursuing_actor.c	PursuingActor_CreateHomingSlash	minor	-	0	the second name is a real register copy: removing it changes code
+src/objects/animated_tile.c	AnimatedTile_CreateFromScript	minor	-	0	the second name is a real register copy: removing it changes code
+src/objects/pile_driver/PileDriverRig_TickPrimarySprites.c	PileDriverRig_TickPrimarySprites	minor	-	0	the second name is a real register copy: removing it changes code
+src/scene/actor/behavior/SceneActor_UpdateStatus.c	SceneActor_UpdateStatus	minor	-	0	the second name is a real register copy: removing it changes code
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffect_UpdateBlinkAndExpire	minor	-	0	the second name is a real register copy: removing it changes code
+src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c	TimedSprite_BlinkAndRemove	minor	-	0	the second name is a real register copy: removing it changes code
+src/effects/sun_discs/SunDiscPool_UpdateFallingDisc.c	SunDiscPool_UpdateFallingDisc	minor	-	0	the second name is a real register copy: removing it changes code
+src/objects/interaction_prompts.c	InteractionPrompt_ScriptCreate	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/strike_traps.c	StrikeTrap_ReceiveHit	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/strike_traps.c	StrikeTrap_UpdateIdleAnimation	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/strike_traps.c	StrikeTrap_UpdateHitAnimation	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/strike_traps.c	StrikeTrap_DestroyManager	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/strike_crystal.c	StrikeCrystal_ReceiveHit	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/strike_crystal.c	StrikeCrystal_Update	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObject_OnDamage	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObjectB_OnDamage	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObject_ApplyImpulse	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObjectB_ApplyImpulse	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObject_InitializePosition	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObjectB_InitializePosition	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObject_SetState	minor	-	0	local initialized from the ROM table is how the table copy compiles
+src/objects/roaming_object.c	RoamingObjectB_SetState	minor	-	0	local initialized from the ROM table is how the table copy compiles
+src/objects/hit_switch.c	HitSwitch_ReceiveCollision	minor	-	0	mask literal costs one instruction at the store; local stays
+src/objects/floor_traps.c	FloorTrap_SetStateFromScript	minor	-	1	

@@ -668,7 +668,7 @@ void FloorTrap_SetStateFromScript(void)
                 trigger->triggerFlags |= 0x20;
                 trigger->triggerFlags &= ~0x40;
                 trigger->state = 3;
-                trigger->forced = mode;
+                trigger->forced = 1;
             }
             break;
     }
