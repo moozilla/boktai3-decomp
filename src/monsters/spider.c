@@ -1774,11 +1774,6 @@ static inline void MonsterInit_InstallCompletionCallbacks(struct ChaseActor *arg
     arg0->base.destroy = (SceneActorResultCallback)Spider_Destroy;
 }
 
-static inline void Spider_SetFlags(struct Spider *actor, u32 mask)
-{
-    actor->flags62C |= mask;
-}
-
 static inline void Spider_InstallContact(struct ChaseActor *actor,
                                          struct SceneActorChaseGroup *group)
 {
@@ -1829,7 +1824,7 @@ s32 Spider_Init(void *object)
     Spider_InitColliders(actor);
     extra = Script_GetKeywordValue(0x66, 0);
     if (Script_GetKeywordValue(0x54, 0))
-        Spider_SetFlags(arg0, 0x10);
+        arg0->flags62C |= 0x10;
     MonsterInit_InstallAnimationCallbacks(
         actor, Spider_OnUpdate, Spider_GetAnimationEvent, Spider_AdvanceTurnAnimation,
         Spider_SelectActiveAnimation, Spider_SelectIdleAnimation, Spider_OnActionEvent,
@@ -1875,7 +1870,7 @@ s32 Spider_Init(void *object)
         MonsterInit_SetState(actor, 3, 0, 0);
         ScaledShadow_Initialize((u8 *)actor + 0x360, &actor->base.body.position, 0x40, 0x10, 0x60,
                                 0x64, 0xA00, 1, 5, 1, 0);
-        Spider_SetFlags(arg0, 1);
+        arg0->flags62C |= 1;
     } else {
         MonsterInit_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 0xE);
         SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 0x3C);
