@@ -2704,3 +2704,4 @@ src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateDescription	minor	-	1
 src/ui/books/monster_book/monster_book.c	MonsterBook_SetupPageBackgrounds	minor	-	1	pass2: the script block is a headered resource viewed as palette colors; naming it needs the same cast
 src/ui/books/monster_book/monster_book.c	MonsterBook_Create	minor	-	1	pass2: the shared Task_SetCallbacks prototype takes void (*)(void *)
 src/ui/title/name_entry.c	TextEntry_DrawName	minor	-	1	pass2: typed NameEntryParams replaces the array casts and the local view struct (all users)
+src/ui/title/name_entry.c	NameEntry_EraseCharacter	minor	-	2	pass2: goto removed

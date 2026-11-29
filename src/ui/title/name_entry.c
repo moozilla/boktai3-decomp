@@ -478,14 +478,16 @@ s32 NameEntry_EraseCharacter(struct NameEntryTask *p)
     if ((ch[0] == 0 && ch[1] == 0) || (ch[0] == placeholder[0] && ch[1] == placeholder[1])) {
         if (p->position == 0) {
             result = 1;
-            goto draw;
+        } else {
+            p->position--;
+            ch = &p->name[p->position * 2];
+            ch[0] = 0;
+            ch[1] = 0;
         }
-        p->position--;
-        ch = &p->name[p->position * 2];
+    } else {
+        ch[0] = 0;
+        ch[1] = 0;
     }
-    ch[0] = 0;
-    ch[1] = 0;
-draw:
     TextEntry_DrawName(p->name);
     return result;
 }
