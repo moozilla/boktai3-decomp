@@ -2111,3 +2111,4 @@ src/effects/palette/palette_cycle.c	PaletteCycle_Create	minor	-	0	callback casts
 src/effects/palette/palette_cycle.c	PaletteCycle_Initialize	minor	-	0	global is declared u32 in shared engine/ram.h
 src/effects/palette/palette_level_transitions.c	PaletteLevels_Update	minor	-	0	no return value in the ROM; per-branch assignments are the ROM code shape
 src/effects/palette/palette_cycle.c	PaletteCycle_UpdateEntry	minor	-	0	no return value in the ROM; per-branch assignments are the ROM code shape
+src/effects/palette/palette_fade.c	PaletteFade_StartScrollFromScript	minor	-	1	hex keywords replaced

@@ -364,8 +364,8 @@ void PaletteFade_StartScrollFromScript(void)
     if (gPaletteFade) {
         struct PaletteFade *fade = gPaletteFade;
 
-        fade->remaining = Script_GetKeywordValue(0x66, 0);
-        fade->destination = Script_GetKeywordValue(0x70, 0) << 7;
+        fade->remaining = Script_GetKeywordValue('f', 0);
+        fade->destination = Script_GetKeywordValue('p', 0) << 7;
         if (fade->remaining == 0)
             fade->speed = fade->destination;
         else
