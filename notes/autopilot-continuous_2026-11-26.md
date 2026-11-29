@@ -17,6 +17,7 @@ position. The run used the source port and the worktree-local mGBA harness.
 | Count defeated, coffin escort | 57 | 3219 | 307,497 | 4,311 |
 | Pile Driver purified | 64 | 2569 | 298,259 | 4,520 |
 | Giant tree arena cleared | 70 | 2580 | 353,967 | 4,682 |
+| Purple Slime scene, 3422 | 71 | 3616 | 416,573 | 4,717 |
 
 The Bronze Armor reward in scene 2803 reused storage after `Armor_Destroy`
 unregistered the body. `TerrainOverlay_Update` still had that body in its
@@ -246,3 +247,31 @@ room budget in that loop, while the frontier run took hub 3 after hubs
 3422 also die to patrols at low life. Learning ride and cutscene
 destinations from observed scene changes, so routes can use them, would
 remove the town loop.
+
+### Story 71 in 3422
+
+Three changes got the run from the giant tree to 3422:
+
+* The checkpoint carried `3616:CD23`, the door into 3422, as
+  unreachable from an earlier visit. It was locked then, but the story
+  has since opened it. Unreachable marks now clear when the story
+  advances, and when no route to the goal is left without them.
+* Exploration that only re-enters known rooms (the 2569/2553 hub loop)
+  now gives way to the story beat after 6 rooms instead of 24.
+* A step blocked by an enemy waited 600 frames for a scripted event
+  while the enemy hit the player (75 to 17 life in 3373). The wait now
+  ends when life drops, and lasts 60 frames with an enemy within two cells.
+
+Doors that lead somewhere other than stages.json says (a ride, a
+cutscene exit) now add a learned copy of the door for routing. The copy
+is saved in the movie as `learned`.
+
+From the story-70 movie, the run went 3373, 3363, the town, back up the
+tree, 3616 and 3422, where Otenko's Purple Slime scene set story 71.
+Replayed with `--scenes 0 --verify --coverage`, it matched the ROM in
+3616 at frame 416,573: 4,717 of 11,384 functions executed.
+
+Next blocker: story 73 is set by proc 3419. It runs when the third of
+three hit switches in 3413 (proc 1090, `HitSwitch_AddFromScript`, three
+hits each) completes. stages.json does not list them as hittables, so
+the run reaches 3413 three times, then wanders back to town.
