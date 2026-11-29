@@ -23,7 +23,7 @@ void ChildGroup_AdvanceLaunchCycle(struct PhaseObject *p)
     if (p->actionCompletions > 1) {
         p->actionCompletions = 0;
         p->launchDelay = p->launchInterval;
-        p->launchUpdate = (void (*)(struct PhaseObject *))ChildGroup_LaunchNextInactiveMember;
+        p->launchUpdate = ChildGroup_LaunchNextInactiveMember;
     }
 }
 

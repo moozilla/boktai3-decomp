@@ -94,7 +94,7 @@ struct PhaseObject {
     void (*transition)(struct PhaseObject *);
     void (*secondaryTransition)(struct PhaseObject *);
     void (*scatterTransition)(struct PhaseObject *);
-    void (*launchUpdate)(struct PhaseObject *);
+    void *launchUpdate;
     void (*attackUpdate)(struct PhaseObject *);
     void (*hitUpdate)(struct PhaseObject *); /* the hit flash, set on a damaging contact */
     void *phaseUpdate;
