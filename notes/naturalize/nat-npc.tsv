@@ -1951,3 +1951,4 @@ src/bosses/vanargand/vanargand_parts.c	Vanargand_InitializePartController	minor	
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RestoreFirstPartRanges	contrived	-	6	other fudges the reviewer named stay
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RestoreSecondPartRanges	contrived	-	6	other fudges the reviewer named stay
 src/bosses/hresvelgr/sub_081A14FC.c	sub_081A14FC	contrived	-	6	other fudges the reviewer named stay
+src/bosses/hresvelgr/Hresvelgr_ApplyContactDamage.c	Hresvelgr_ApplyContactDamage	contrived	-	6	other fudges the reviewer named stay

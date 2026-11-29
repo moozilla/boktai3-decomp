@@ -181,8 +181,9 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
     } else {
         saved->environmentTimer--;
     }
-    if (damage <= 0 && !(flags & 0x40))
-        goto noReaction;
+    if (damage <= 0 && !(flags & 0x40)) {
+        return 0;
+    }
     if (hasControllerFlag(p, 2) && p->contactSource == 16) {
         addFlags(p, 0x04000000);
         goto reacted;
@@ -195,7 +196,7 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
     if (p->health <= 0) {
         p->health = 0;
         addFlags(p, 2);
-        goto noReaction;
+        return 0;
     }
     if (p->state == 16) {
         if (p->contactSource & 16) {
@@ -204,7 +205,7 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
                 addFlags(p, 0x80000000);
                 goto reacted;
             }
-            goto noReaction;
+            return 0;
         }
         if (p->contactSource & 1) {
             saved->reactionDamage = 0;
@@ -241,6 +242,5 @@ reacted:
     return 1;
 playSound:
     Sound_PlaySong(sound);
-noReaction:
     return 0;
 }
