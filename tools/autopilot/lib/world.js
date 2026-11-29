@@ -69,6 +69,7 @@ exports.cellOf = (x, z) => [x >> 8, z >> 8];
 // A* over open cells (8 neighbors; a diagonal needs both sides open). goals: a set
 // of "x,z" keys. blocked: extra "x,z" keys learned from failed moves. Returns
 // [[x, z], ...] from start to a goal, or null.
+const trapBoxesTried = new Set();  // scenes where navigate tried filling trap boxes
 exports.findPath = (grid, start, goals, blocked = new Set(), loose = false, penalty = undefined) => {
   const key = (x, z) => x + ',' + z;
   const open = (x, z) => { const c = grid.at(x, z); return c && c.open && !blocked.has(key(x, z)); };
@@ -182,18 +183,23 @@ exports.searchTo = function* (cx, cz, opts = {}) {
   for (let depth = 0; depth < (opts.depth ?? 24); depth++) {
     const next = [];
     for (const node of beam) {
-      for (const [k, n] of KEYS.flatMap((k) => [[k, 8], [k, 32]])) {
+      // Waits too: a moving platform or a timed gap is crossed by waiting.
+      for (const [k, n] of [...KEYS.flatMap((k) => [[k, 8], [k, 32]]), [0, 16], [0, 48]]) {
         S.restore(node.snap);
         yield g.press(k, n);
         const w = exports.where();
-        if (w.scene !== scene || p.position.y < y0 - 64 || (w.life ?? 0) < (life0 ?? 0)) continue;
+        // Player_ApplyTerrainDamage: a cell with flag 0x40 starts the fall
+        // to death (mode 0x21/0x22) before any life is lost.
+        const dying = () => p.tetherMode === 0x21 || p.tetherMode === 0x22;
+        if (w.scene !== scene || p.position.y < y0 - 64 || (w.life ?? 0) < (life0 ?? 0) || dying()) continue;
         // still standing a few frames later with the same key? (a step off an edge
         // looks fine on its first frame)
-        { const look = S.snapshot(); yield g.press(k, 6); const fell = p.position.y < y0 - 64; S.restore(look); if (fell) continue; }
-        const key = `${p.position.x >> 4},${p.position.z >> 4},${p.statusFlags & 0xff}`;
+        { const look = S.snapshot(); yield g.press(k, 6); const fell = p.position.y < y0 - 64 || dying(); S.restore(look); if (fell) continue; }
+        // a wait in place is new while the world moves on (a platform arriving)
+        const key = `${p.position.x >> 4},${p.position.z >> 4},${p.statusFlags & 0xff}${k ? "" : ":" + (g.frameNo >> 4)}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        const d = dist(), keys = [...node.keys, `${k}:${n}`];
+        const d = dist(), keys = [...node.keys, `${k || 'wait'}:${n}`];
         if (d === 0) { if (opts.trace) opts.trace({ searched: [cx, cz], keys: keys.join(' ') }); return { reached: true, x: p.position.x, z: p.position.z, searched: keys.length }; }
         next.push({ snap: S.snapshot(), d, keys, mode: p.statusFlags & 0xff });
       }
@@ -246,7 +252,10 @@ exports.clearInterruptions = function* (opts = {}) {
 // Plans on the live grid, follows cell centers with walkTo, marks cells it could
 // not enter and re-plans. Returns { reached, reason, scene, frames, plans }.
 exports.navigate = function* (target, opts = {}) {
-  const start = g.frameNo, scene0 = exports.where().scene, blocked = new Set(), budget = opts.frames ?? 3600;
+  const start = g.frameNo, scene0 = exports.where().scene, blocked = new Set();
+  // A searched step that got through (moving platforms, ice) extends the
+  // budget by the frames it took: slow progress is still progress.
+  let budget = opts.frames ?? 3600;
   // never walk through another door's box on the way (opts.avoid: box names)
   const avoid = new Set(opts.avoidCells);
   for (const b of exports.boxes()) if ((opts.avoid || []).includes(b.name) && b.name !== String(target).toUpperCase())
@@ -327,6 +336,32 @@ exports.navigate = function* (target, opts = {}) {
         if (opts.trace) opts.trace({ push: plan[0], ...r });
         if (r.done) { blocked.clear(); continue; }
       }
+      // Trap boxes: a one-cell named box next to a block is where a script
+      // wants it (3483: proc_1062 pushes both blocks off their pedestals onto
+      // boxes 1123 and 1124, and the solved flag lowers the floor round the
+      // CD42 drop). The new terrain shows only after, so plan to fill them,
+      // once per scene, and plan the route again.
+      if (!plan && !trapBoxesTried.has(scene0)) {
+        trapBoxesTried.add(scene0);
+        const blocks = exports.blocks().filter((b) => b.kind === 0);
+        const cells = exports.boxes().filter((b) => !/^CD/.test(b.name) && b.x1 - b.x0 === 256 && b.z1 - b.z0 === 256)
+          .map((b) => [b.x0 >> 8, b.z0 >> 8]).filter(([x, z]) => grid.at(x, z)?.open &&
+            !blocks.some((k) => k.x === x && k.z === z) && blocks.some((k) => Math.abs(k.x - x) + Math.abs(k.z - z) <= 2));
+        const fill = cells.length && cells.length <= blocks.length &&
+          exports.planPushes(grid, here, new Set(cells.map((c) => c.join(','))), blocks, 200000, { occupy: true, avoidCells: traps });
+        if (opts.trace) opts.trace({ trapBoxes: cells, fill: fill && fill.map((q) => `${q.x},${q.z}>${q.dir}`) });
+        let pushed = 0;
+        for (const step of fill || []) {
+          const r = yield* exports.push(step, opts);
+          if (!r.done) break;
+          pushed++;
+        }
+        if (pushed) {
+          yield* exports.clearInterruptions(opts);
+          blocked.clear();
+          continue;
+        }
+      }
     }
     if (!path && !opts.noBreak) {
       // breakable blocks (wooden crates, health > 0) in the way: plan as if they were
@@ -367,7 +402,8 @@ exports.navigate = function* (target, opts = {}) {
         const k = `${cx},${cz}`;
         if (exports.session && !searched.has(k)) {
           searched.add(k);
-          const s2 = yield* exports.searchTo(cx, cz, opts);
+          const before = g.frameNo, s2 = yield* exports.searchTo(cx, cz, opts);
+          if (s2.reached && opts.frames === undefined) budget = Math.min(budget + (g.frameNo - before), 12000);
           if (opts.trace) opts.trace({ around: [cx, cz], ...s2 });
           if (exports.where().scene !== scene0) return done(true, 'scene changed');
           if (s2.reached) continue;
@@ -501,7 +537,9 @@ exports.hitAt = function* (tx, tz, opts = {}) {
   const path = goals.has(here.join(',')) ? [here] : exports.findPath(grid, here, goals);
   if (!path) return { done: false, reason: 'no cell next to it' };
   const [sx, sz] = path[path.length - 1];
-  const r = yield* exports.navigate([sx * 256 + 128, sz * 256 + 128], { ...opts, noBreak: true, frames: 1800 });
+  // Across a gap a moving floor carries the player (3522's candlesticks).
+  const gaps = exports.movingFloors?.().length ? yield* exports.crossMovingFloors({ cells: [`${sx},${sz}`] }, { avoid: opts.avoid, trace: opts.trace }) : undefined;
+  const r = yield* exports.navigate([sx * 256 + 128, sz * 256 + 128], { ...opts, noBreak: true, frames: 1800, ...(gaps ? { avoidCells: new Set([...(opts.avoidCells || []), ...gaps]) } : {}) });
   if (!r.reached) return { done: false, reason: 'could not get next to it: ' + r.reason };
   const key = exports.DIR_KEYS[DIRS.findIndex(([dx, dz]) => sx + dx * dist === tx && sz + dz * dist === tz)];
   const done = opts.done || (() => false);
@@ -619,7 +657,8 @@ exports.breakables = () => {
   const first = typeof m.slots === 'object' ? m.slots : g.at(Number(m.slots), 'struct PooledInteractable'), out = [];
   for (let i = 0; i < m.count; i++) {
     const sl = first.$at(i);
-    if (sl.active) out.push({ index: i, id: sl.id, state: sl.state, kind: sl.kind });
+    if (sl.active) out.push({ index: i, id: sl.id, state: sl.state, kind: sl.kind, script: sl.script,
+      x: sl.drawable.position.x, y: sl.drawable.position.y, z: sl.drawable.position.z });
   }
   return out;
 };
@@ -926,7 +965,7 @@ exports.fight = function* (opts = {}) {
       if (opts.trace) opts.trace({ trance: changed, tranceForm: form, crowd: living().length });
       if (changed) continue;
     }
-    if (target.boss === 'Armor' && pr.tranceAttempt !== interruptions && steps - pr.since >= 8 && exports.darkTranceReady()) {
+    if (target.boss === 'Armor' && pr.tranceAttempt !== interruptions && exports.darkTranceReady()) {
       pr.tranceAttempt = interruptions;
       const changed = yield* exports.enterDarkTrance();
       if (opts.trace) opts.trace({ trance: changed, target: target.addr });
@@ -988,7 +1027,14 @@ exports.fight = function* (opts = {}) {
     if (!transformed && (target.barrier || target.boss) && tk && !weapon.gun) tactics.push([[tk, 4], [tk + '+b', 4], [0, 16]]);
     const wait = exports.combatWait(target);
     if (solarTrance || target.boss || wait) tactics.push([[0, wait || 18]]);
-    const root = S.snapshot(), hp0 = hpSum(), life0 = life();
+    const root = S.snapshot(), hp0 = hpSum(), life0 = life(), gauge0 = p.statHundredths;
+    // A boss that only fights back once woken (3466's armor idles until
+    // struck, then hits hard) makes every attack look like a loss: after 40
+    // steps without damage, trade life for damage (hits also fill the trance
+    // gauge, and the armor rule turns Dark at full).
+    if (pr.startHp === undefined) pr.startHp = target.health;
+    const stalled = target.boss && (target.health === pr.startHp || steps - pr.since >= 12);
+    const lifeCost = stalled ? 2 : opts.lifeCost ?? (heavyHits ? 8 : 3);
     const trinityHits = target.boss === 'Hresvelgr' ? exports.hresvelgrTrinityHits : null;
     const hits0 = trinityHits?.();
     // The session clock rewinds immediately when a speculative branch is restored.
@@ -1000,7 +1046,7 @@ exports.fight = function* (opts = {}) {
         for (const [k, n] of t) yield g.press(k, n);
         if (exports.where().scene !== scene) continue;  // walked out through a door
         const mid = S.snapshot();
-        const look = opts.look ?? (longPreview ? exports.solarTranceLook(S.frame - decisionFrame) :
+        const look = opts.look ?? (forced ? 60 : longPreview ? exports.solarTranceLook(S.frame - decisionFrame) :
           target.boss ? (heavyHits ? 120 : 60) : weapon.gun ? 40 : 20);
         if (look > 0) yield g.press(0, look);
         if (exports.where().scene !== scene) continue;
@@ -1009,12 +1055,18 @@ exports.fight = function* (opts = {}) {
         const lost = life0 - life();
         const spent = Math.max(0, weapon.energy - exports.weapon().energy);
         const trinityCost = trinityHits ? exports.hresvelgrTrinityCost(hits0, trinityHits(), target.health) : 0;
-        const score = dealt - (opts.lifeCost ?? (heavyHits ? 8 : 3)) * lost - trinityCost - spent / 8 - dist / 400 - (life() > 0 ? 0 : 10000);
+        // Stalled: hits that fill the trance gauge count too (the Dark rule).
+        const gauge = stalled ? Math.max(0, p.statHundredths - gauge0) : 0;
+        const score = dealt + gauge - lifeCost * lost - trinityCost - spent / 8 - dist / 400 - (life() > 0 ? 0 : 10000);
         if (!best || score > best.score) best = { score, t, mid };
       }
       return best;
     };
-    let best = yield* searchTactics(tactics);
+    // Stalled on a boss: commit to stepping in and striking, since a single
+    // preview sees only the first hit, which wakes it and deals nothing.
+    const forced = stalled && !transformed ? DIRS8.map((k) => Array.from({ length: 6 }, () => [[k, 6], [k + '+b', 2], [0, 14]]).flat()) : null;
+    let best = yield* searchTactics(forced || tactics);
+    if (forced && opts.trace) opts.trace({ forced: best?.t[0][0], score: best && Math.round(best.score) });
     // Compare the best short move and both trance attacks at the same frame.
     // Keep only the initial action so the player can still react afterward.
     if (best && tranceTactics.length) best = (yield* searchTactics([best.t, ...tranceTactics], true)) ?? best;
