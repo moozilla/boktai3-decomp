@@ -92,7 +92,7 @@ void TutorialOtenkoPalette_UpdateFade(struct ActorAnimController *p)
 
 // Provisional name: TutorialOtenkoPalette_UpdateFadeAndNotify
 
-void Script_Call(void *, s32);
+void Script_Call(u32, s32);
 
 // Interpolate the actor palette over fifty updates, then restore its asset palette.
 
@@ -119,7 +119,7 @@ void TutorialOtenkoPalette_UpdateFadeAndNotify(struct ActorAnimController *p)
         AnimData_SelectPaletteBank(p->effect, 344);
         p->palette = p->savedPalette;
         if (p->completionHandle) {
-            void *handle = p->completionHandle;
+            u32 handle = p->completionHandle;
             p->completionHandle = 0;
             Script_Call(handle, 0);
         }
@@ -753,7 +753,7 @@ void TutorialOtenko_BeginCurveToPosition(void)
         g->targetZ = g->owner->position.z;
     }
     g->targetFacing = Script_GetKeywordValue(0x64, -1);
-    g->handle = (void *)Script_GetKeywordValue(0x70, 0);
+    g->handle = Script_GetKeywordValue(0x70, 0);
     TutorialOtenko_SetState(g, 2, 10);
 }
 
@@ -769,7 +769,7 @@ void TutorialOtenko_BeginCurveToRest(void)
     }
     g->resource = Script_GetValue();
     g->variant8 = Script_GetKeywordValue(0x75, 0);
-    g->handle = (void *)Script_GetKeywordValue(0x70, 0);
+    g->handle = Script_GetKeywordValue(0x70, 0);
     TutorialOtenko_ProjectAndClampToScreen(g);
     TutorialOtenko_SetState(g, 2, 8);
 }
@@ -784,7 +784,7 @@ void TutorialOtenko_BeginScriptedCurve(void)
         if (g == 0)
             return;
     }
-    g->handle = (void *)Script_GetKeywordValue(0x70, 0);
+    g->handle = Script_GetKeywordValue(0x70, 0);
     if (Script_SeekToKeyword(0x74)) {
         g->targetX = Script_GetValue();
         g->targetY = Script_GetValue();
@@ -832,7 +832,7 @@ void TutorialOtenko_BeginFadeAnimation(void)
     }
     g->resource = Script_GetValue();
     TutorialOtenko_SetState(g, 2, 11);
-    g->completionHandle = (void *)Script_GetKeywordValue(0x70, 0);
+    g->completionHandle = Script_GetKeywordValue(0x70, 0);
 }
 
 void TutorialOtenko_BeginReverseFadeAnimation(void)
@@ -845,7 +845,7 @@ void TutorialOtenko_BeginReverseFadeAnimation(void)
     }
     g->resource = Script_GetValue();
     TutorialOtenko_SetState(g, 2, 12);
-    g->completionHandle = (void *)Script_GetKeywordValue(0x70, 0);
+    g->completionHandle = Script_GetKeywordValue(0x70, 0);
 }
 
 void TutorialOtenko_BeginHide(void)
@@ -993,7 +993,7 @@ void TutorialOtenko_OnInteractionChildRelease(struct ActorAnimController *input,
     struct ActorAnimController *p = input;
     if (child_take(c)) {
         if (p->handle) {
-            void *handle = p->handle;
+            u32 handle = p->handle;
             p->handle = 0;
             Script_Call(handle, 0);
         }
@@ -1118,7 +1118,7 @@ void TutorialOtenko_UpdateAppearanceAnimation(struct ActorAnimController *p)
         }
         Anim_SetSequence(&p->anim, p->arg, 0, 4, 0);
         if (p->handle) {
-            void *h = p->handle;
+            u32 h = p->handle;
             p->handle = 0;
             Script_Call(h, 0);
         }
@@ -1149,7 +1149,7 @@ void TutorialOtenko_UpdateCompactEntryAnimation(struct ActorAnimController *p)
     if (p->done) {
         TutorialOtenko_SetState(p, 3, 1);
         if (p->handle) {
-            void *handle = p->handle;
+            u32 handle = p->handle;
             p->handle = 0;
             Script_Call(handle, 0);
         }
@@ -1246,7 +1246,7 @@ void TutorialOtenko_UpdateShadowedRestAnimation(struct ActorAnimController *p)
     }
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
     if (p->handle) {
-        void *handle = p->handle;
+        u32 handle = p->handle;
         p->handle = 0;
         Script_Call(handle, 0);
     }
@@ -1274,7 +1274,7 @@ void TutorialOtenko_UpdateLargeRestAnimation(struct ActorAnimController *p)
     }
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
     if (p->handle) {
-        void *handle = p->handle;
+        u32 handle = p->handle;
         p->handle = 0;
         Script_Call(handle, 0);
     }
@@ -1369,7 +1369,7 @@ void TutorialOtenko_MoveAlongCurveToRest(struct ActorAnimController *p)
         p->obj.position.y = p->targetY;
         TutorialOtenko_SetState(p, 3, 1);
         if (p->handle) {
-            void *handle = p->handle;
+            u32 handle = p->handle;
             p->handle = 0;
             Script_Call(handle, 0);
         }
@@ -1416,7 +1416,7 @@ void TutorialOtenko_MoveAlongScriptedCurve(struct ActorAnimController *p)
         p->obj.position.y = p->targetY;
         TutorialOtenko_SetState(p, 3, 1);
         if (p->handle) {
-            void *handle = p->handle;
+            u32 handle = p->handle;
             p->handle = 0;
             Script_Call(handle, 0);
         }
@@ -1474,7 +1474,7 @@ static inline void FinishApproach(struct ActorAnimController *p)
         p->flags = set | p->flags;
     }
     if (p->handle) {
-        void *handle = p->handle;
+        u32 handle = p->handle;
         p->handle = 0;
         Script_Call(handle, 0);
     }
@@ -1611,7 +1611,7 @@ void TutorialOtenko_UpdateNotifyingAnimation(struct ActorAnimController *p)
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
     if (p->done) {
         if (p->completionHandle) {
-            void *handle = p->completionHandle;
+            u32 handle = p->completionHandle;
             p->completionHandle = 0;
             Script_Call(handle, 0);
         }

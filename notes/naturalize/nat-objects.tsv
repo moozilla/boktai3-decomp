@@ -2734,3 +2734,17 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateScaleGrowth	minor	-	1	pass2:
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdleWait	minor	-	1	pass2: ROM reads both pad words as one 32-bit load; no 32-bit view of gPadState exists
 src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseOne	minor	-	4	pass2: typed gScriptedActorController; casts removed (all users)
 src/ui/title/tutorial_otenko.c	TutorialOtenko_SetAnimationPhase	minor	-	2	pass2: request numbers named; global typed
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseOne	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseTwo	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseThree	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseFour	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseFive	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseSix	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseSeven	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseEight	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseTen	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseEleven	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginScriptedAnimationPhaseNine	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCompletionAnimation	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdlePhaseRestoration	minor	-	1	pass2: ROM reads both pad words as one 32-bit load; no 32-bit view of gPadState exists
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCurveToPosition	minor	-	1	pass2: handle fields typed as script ids; casts removed (all users)
