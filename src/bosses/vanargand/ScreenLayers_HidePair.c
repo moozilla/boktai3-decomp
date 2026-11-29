@@ -7,10 +7,8 @@ void ScreenLayers_HidePair(struct ScreenLayerPair *screen)
     screen->firstFlags |= 1;
     screen->secondFlags |= 1;
     if (screen->layer) {
-        u16 bits = 1;
-        gDispCntShadow &= ~bits;
+        Bg_DisableDisplay(1);
     } else {
-        u16 bits = 3;
-        gDispCntShadow &= ~bits;
+        Bg_DisableDisplay(3);
     }
 }
