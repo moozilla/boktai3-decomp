@@ -2508,3 +2508,4 @@ src/ui/town/shop/Shop_ReadCompletionScript.c	Shop_ReadCompletionScript	minor	-	1
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_GetSelection	minor	-	2	pass2: switch simplified
 src/ui/town/shop/Shop_TickDiscardTransition.c	Shop_TickDiscardTransition	minor	-	1	pass2: view cast removed
 src/ui/town/shop/Shop_TickSaleFeedback.c	Shop_TickSaleFeedback	minor	-	1	pass2: view cast removed
+src/ui/town/shop/Shop_TickDiscardFeedback.c	Shop_TickDiscardFeedback	minor	-	1	pass2: view cast removed
