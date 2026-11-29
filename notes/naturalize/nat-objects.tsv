@@ -3934,3 +3934,4 @@ src/player/core/PlayerContact_UpdateThresholdEvent.c	PlayerContact_UpdateThresho
 src/player/core/Player_InitializeFromScript.c	Player_InitializeFromScript	minor	-	1	pass2: the sprite cast reaches an overlaid sprite block and the locals carry the shared addresses
 src/player/core/Player_GetEffectivePosition.c	Player_GetEffectivePosition	minor	-	1	pass2: AnimSprite.position is ContactPosition while the return type is SceneVec
 src/player/effects/burst/PlayerStatEffect_Initialize.c	PlayerStatEffect_Initialize	minor	-	1	pass2: unused alias macro removed
+src/player/clone.c	PlayerClone_SetAnimation	minor	-	1	pass2: flag written as a comparison
