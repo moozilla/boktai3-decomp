@@ -805,11 +805,6 @@ static inline void Or16(u32 m, u16 *p)
     *p |= m;
 }
 
-static inline void And16(u32 m, u16 *p)
-{
-    *p &= m;
-}
-
 void Nidhoggr_InitBackgrounds(struct Nidhoggr *t)
 {
     u32 index;
@@ -966,12 +961,12 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
     PlayerStats_AddContactHundredths(src, c, t->optionS);
     part = (u32)c - (u32)&t->colliders[0];
     part /= sizeof(t->colliders[0]);
-    if (t->rowBlink[part] != 0)
+    if (t->rowBlink[part])
         return;
     t->rowBlink[part] = ((struct ContactCollider *)src)->responseValue;
 
     total = t->groupHp[0] + t->groupHp[1];
-    if ((u32)part <= 1) {
+    if (part <= 1) {
         quarter = t->optionY >> 2;
         half = t->optionY >> 1;
         threeQuarters = (t->optionY * 3) >> 2;
@@ -985,7 +980,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
         t->groupHp[slot] -= dmg;
         if (t->groupHp[slot] < 0) {
             dmg += t->groupHp[slot];
-            t->groupHp[slot] = slotState;
+            t->groupHp[slot] = 0;
         }
         total = t->groupHp[0] + t->groupHp[1];
         if (total <= 0 && t->mode != 6)
@@ -1024,7 +1019,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
             Nidhoggr_CreateBurstEffects(&t->effectPool, &c->x);
         }
         if (t->groupHp[slot] > threeQuarters) {
-            if (GetGroupStages(t)[slot] != 0)
+            if (GetGroupStages(t)[slot])
                 GetGroupStages(t)[slot] = 0;
             return;
         }
@@ -1052,10 +1047,10 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
         case 2:
         case 3:
         case 8:
-            if ((u32)(part - 6) <= 3) {
+            if ((part - 6) <= 3) {
                 slot = part - 6;
                 slotState = 5;
-            } else if ((u32)(part - 14) <= 3) {
+            } else if ((part - 14) <= 3) {
                 slot = part - 10;
                 slotState = 10;
             } else if (part == 19) {
@@ -1068,10 +1063,10 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
         case 4:
         case 5:
         case 9:
-            if ((u32)(part - 2) <= 3) {
+            if ((part - 2) <= 3) {
                 slot = part - 2;
                 slotState = 5;
-            } else if ((u32)(part - 10) <= 3) {
+            } else if ((part - 10) <= 3) {
                 slot = part - 6;
                 slotState = 10;
             } else if (part == 18) {
