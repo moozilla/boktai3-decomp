@@ -1960,3 +1960,4 @@ src/objects/pile_driver/PileDriverRig_InitSecondarySprites.c	PileDriverRig_InitS
 src/objects/pile_driver/PileDriverRig_TickSprites.c	PileDriverRig_TickSprites	minor	-	0	plain forms change the generated code
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcceptPlayer	minor	-	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceSubjectDeparture	minor	-	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitScriptProperty	minor	-	1	

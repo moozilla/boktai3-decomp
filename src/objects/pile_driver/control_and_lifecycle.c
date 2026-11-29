@@ -499,7 +499,7 @@ void PileDriver_InitScriptProperty(struct PileDriver *parent)
     if (value)
         parent->property = Script_GetValue();
     else
-        parent->property = value;
+        parent->property = 0;
 }
 
 void PileDriver_InitResourceConfiguration(struct PileDriver *parent)
