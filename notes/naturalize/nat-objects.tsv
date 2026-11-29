@@ -1637,3 +1637,30 @@ src/scene/collision/collision_manager.c	ScriptObjectPool_SetFlags	minor	-	0	real
 src/scene/collision/collision_manager.c	ScriptObjectPool_ClearFlags	minor	-	0	real functions in ROM order; position union is needed for halfword stores
 src/scene/collision/collision_manager.c	ScriptObjectPool_CreateFromScript	minor	-	0	real functions in ROM order; position union is needed for halfword stores
 src/scene/actor/registry/SceneActorRegistry_LinkActor.c	SceneActorRegistry_LinkActor	minor	-	3	mask declared with the function, bare block gone; parked masks stay for load order
+src/scene/actor/registry/SceneActorRegistry_TickManager.c	SceneActorRegistry_TickManager	minor	-	1	plain &= loads the field before the mask; parked mask stays
+src/scene/actor/registry/SceneActorRecord_Tick.c	SceneActorRecord_Tick	minor	-	0	plain mask tests load the field first; parked mask stays
+src/scene/actor/registry/SceneActorRegistry_TestNearestPlayerBounds.c	SceneActorRegistry_TestNearestPlayerBounds	minor	-	0	plain mask tests load the field first; parked mask stays
+src/scene/actor/registry/SceneActorRegistry_FindAvailableFilteredAfterId.c	SceneActorRegistry_FindAvailableFilteredAfterId	minor	-	0	plain mask tests load the field first; parked mask stays
+src/scene/actor/registry/SceneActorRegistry_AdvanceInactiveActors.c	SceneActorRegistry_AdvanceInactiveActors	minor	-	0	plain mask tests load the field first; parked mask stays
+src/scene/actor/registry/SceneActorRegistry_UpdateBackgroundFlag.c	SceneActorRegistry_UpdateBackgroundFlag	minor	-	0	plain mask tests load the field first; parked mask stays
+src/scene/actor/registry/SceneActorRegistry_CountLiving.c	SceneActorRegistry_CountLiving	minor	-	0	the discarded manager call is in the ROM
+src/scene/actor/registry/SceneActorRegistry_CountLivingByCategory.c	SceneActorRegistry_CountLivingByCategory	minor	-	0	the discarded manager call is in the ROM
+src/scene/actor/registry/SceneActorRegistry_FindLiving.c	SceneActorRegistry_FindLiving	minor	-	0	the discarded manager call is in the ROM
+src/scene/actor/registry/SceneActorRegistry_SetScriptActorMovementMode.c	SceneActorRegistry_SetScriptActorMovementMode	minor	-	0	flag helper keeps the mask-first load order
+src/scene/actor/animation/SceneActorPalette_BeginTransition.c	SceneActorPalette_BeginTransition	minor	-	0	discarded call and unused parameter are in the ROM interface; flag bits unnamed
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_UpdateCallback	minor	-	0	flag helper keeps the mask-first load order
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_RefreshTargets	minor	-	0	the target is a view over a player field; no typed member
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitControllerFromScript	minor	-	0	position casts follow from shared prototypes and types; flag helper keeps load order
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitializeKeyframeDrawable	minor	-	0	position casts follow from shared prototypes and types; flag helper keeps load order
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateDrawable	minor	-	0	position casts follow from shared prototypes and types; flag helper keeps load order
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnTrackingAction	minor	-	0	position casts follow from shared prototypes and types; flag helper keeps load order
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_Create	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/scene/terrain/edge_marker/TerrainEdgeMarker_CreateManager.c	TerrainEdgeMarker_CreateManager	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/scene/range_watch.c	SceneRangeWatch_CreateFromScript	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/scene/range_watch.c	SceneRangeWatch_Initialize	minor	-	0	script read helpers and the clearing loop keep the ROM shape
+src/scene/actor/actor_utilities.c	SceneActorTerrain_CanTraverseCell	minor	-	0	the ROM queries height before the position is filled
+src/scene/actor/actor_utilities.c	SceneActorTerrain_IsBelowForwardFloor	minor	-	0	the repeated stores per branch are the ROM shape
+src/scene/actor/actor_utilities.c	ActorParticles_SpawnDirectionalBurst	minor	-	0	extent cast follows from the shared particle prototype
+src/scene/actor/actor_utilities.c	ActorParticles_SpawnWideBurst	minor	-	0	extent cast follows from the shared particle prototype
+src/objects/sun_orb/SunOrb_SetTargetSource.c	SunOrb_SetTargetSource	minor	-	0	position casts follow from other categories' return types
+src/scene/actor/placement/SceneActorRoute_AdvanceActorPoint.c	SceneActorRoute_AdvanceActorPoint	minor	-	3	route cursor taken without the void cast; split flag clear stays
