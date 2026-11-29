@@ -1472,9 +1472,9 @@ void Lun_FollowParticipantDisplacement(struct ChaseActor *a)
 
 extern u8 gUnk_08605E68[];
 
-void Lun_InitSecondaryActionTable(u8 *p)
+void Lun_InitSecondaryActionTable(struct ChaseActor *actor)
 {
-    *(u8 **)(p + 0x28c) = gUnk_08605E68;
+    actor->base.behaviorCallbacks = (void **)gUnk_08605E68;
 }
 
 static inline u16 SetFlag_UpdatePlayerDestinationPhase(struct ChaseActor *actor, u32 mask)
@@ -1690,7 +1690,7 @@ void SceneActorBehavior_InstallCallbackTables(void *);
 
 void Lun_InitMotionPreset(struct ChaseActor *actor);
 
-void Lun_InitSecondaryActionTable(u8 *p);
+void Lun_InitSecondaryActionTable(struct ChaseActor *actor);
 
 void SceneActorControl_SetStoredMotionCallbacks(void *);
 
