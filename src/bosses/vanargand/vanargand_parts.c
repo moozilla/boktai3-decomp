@@ -233,7 +233,7 @@ void Vanargand_UpdatePartRetreat(struct VanargandAttackPair *boss, struct Paired
                 Anim_SetSequence(&p->graphics.sequence, boss->effectResource, 7, (u8)p->mode, 0);
             }
         }
-            if (Vanargand_StepSequenceEnded(p)) {
+            if (PlayerCue_StepSequenceEnded(&p->sprite, &p->graphics.sequence)) {
                 Vanargand_SetState(p, 2);
                 *enter = 1;
             }
