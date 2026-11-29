@@ -1263,3 +1263,6 @@ src/scene/camera/sub_08226CF8.c	sub_08226CF8	contrived	-	6	nested blocks and the
 src/scene/camera/Camera_UpdatePositionMode.c	Camera_UpdatePositionMode	contrived	-	4	the local bitfield vector is replaced by struct CameraPosition
 src/scene/camera/CameraTracking_UpdatePosition.c	CameraTracking_UpdatePosition	contrived	-	30	Vanargand helper calls replaced by a camera-named shift helper and the shared word-flag test. Stays: WordFlags_Test (plain & is 1 insn off: mask loads after the flags)
 src/scene/camera/CameraTracking_Update.c	CameraTracking_Update	contrived	-	20	unused testRequest inline, the Camera_SetFollowMode macro and duplicate prototypes removed. Stays: WordFlags_Test (plain & is 1 insn off)
+src/scene/camera/Camera_TrackActor.c	Camera_TrackActor	contrived	-	4	unchanged: the casts come from the u8* gActiveCamera global in engine/ram.h (shared header); a typed local changes the reloads (6-14 insns)
+src/scene/camera/Camera_PanToActor.c	Camera_PanToActor	contrived	-	1	unchanged: same gActiveCamera u8* casts as Camera_TrackActor
+src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	contrived	-	1	goto maze replaced by an early return and a plain loop
