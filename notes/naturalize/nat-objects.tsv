@@ -1127,3 +1127,4 @@ src/objects/solar_roots/AnimatedMarker_BeginStateThree.c	AnimatedMarker_BeginSta
 src/objects/solar_roots/SolarRoot_UpdateCooldown.c	SolarRoot_UpdateCooldown	contrived	-	1	private struct views and parked mask gone; shared collider accessor clears the flag
 src/objects/solar_roots/SolarRoot_UpdateSharedFlash.c	SolarRoot_UpdateSharedFlash	contrived	-	2	private manager struct, read/mask helpers, parked 31 and do-while gone; plain 5-bit channel extraction over the two palettes
 src/objects/solar_roots/SolarRoot_InitEntryFromScript.c	SolarRoot_InitEntryFromScript	contrived	-	70	typed entry throughout, plain script reads and state setup; stays: sprite alias at offset 0 and a named sprite resource local (the constant is loaded before the sprite pointer copy)
+src/objects/roaming_object.c	RoamingObject_OnDamage	contrived	-	6	zero offsets and the flag bit are literals; the listener pointer local stays (a plain member |= folds the address into the load offset)
