@@ -38,7 +38,7 @@ void SceneActors_StartEightDirectionAnimation(struct StateActor *actor,
 void SceneActors_StartUnmirroredAnimation(struct StateActor *actor,
                                           struct AnimSprite *animation, int resource,
                                           int sequence, int speed, int flags);
-int SceneActors_UpdateAnimation(struct StateActor *actor, void *animation, int delta);
+int SceneActors_UpdateAnimation(struct StateActor *actor, void *animation, void *resource);
 void SceneActors_UpdateTargetMetrics(struct StateActor *actor);
 void SceneActors_UpdateEffects(struct StateActor *actor);
 void SceneActors_RunStateCallback(struct StateActor *actor);

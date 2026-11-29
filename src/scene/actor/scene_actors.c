@@ -221,9 +221,9 @@ void SceneActors_StartUnmirroredAnimation(struct StateActor *actor, struct AnimS
     }
 }
 
-int SceneActors_UpdateAnimation(struct StateActor *actor, void *animation, int delta)
+int SceneActors_UpdateAnimation(struct StateActor *actor, void *animation, void *resource)
 {
-    actor->animationFinished = Anim_Step(animation, (void *)delta);
+    actor->animationFinished = Anim_Step(animation, resource);
     actor->previousAnimationSequence = actor->animationSequence;
     if (actor->animationFinished)
         actor->animationCompletions++;

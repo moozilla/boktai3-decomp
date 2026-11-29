@@ -21,7 +21,7 @@ void Count_UpdateFrame(struct StateActor *p)
     SceneActors_DispatchCommands(actor);
     Obj_StepPosition(body);
     SceneActors_UpdateAnimation((struct StateActor *)owner, &actor->animation,
-                                (int)&actor->animationResource);
+                                &actor->animationResource);
     SceneActorGraphics_OscillateScale(owner);
     body->position.y = actor->graphics.recoveryGroundHeight + (actor->graphics.scale >> 4);
     actor->animation.position.y = body->position.y;
