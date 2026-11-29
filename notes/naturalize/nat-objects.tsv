@@ -2568,3 +2568,4 @@ src/ui/pause/menu/SceneHud_UpdateOptionControls.c	SceneHud_UpdateOptionControls	
 src/ui/pause/status/StatusPanel_UpdateGaugePosition.c	StatusPanel_UpdateGaugePosition	minor	-	1	pass2: maximum has its own variable
 src/ui/pause/map/MapMenu_InitializeDisplay.c	MapMenu_InitializeDisplay	minor	-	1	pass2: zero renamed to the fill value it supplies
 src/ui/pause/status/SceneHud_EnterOptionControls.c	SceneHud_EnterOptionControls	minor	-	1	pass2: gFieldHud is struct SceneHudState * (all users cast-free); the box pointer copy is needed
+src/ui/pause/map/GameState_ClearAreaFlagsFromScript.c	GameState_ClearAreaFlagsFromScript	minor	-	2	pass2: mapMarkerFlags is a word array; casts gone (all users)

@@ -96,7 +96,7 @@ struct GameState {
     u8 unk5B4[0x4];
     u32 unk5B8;
     u32 unk5BC;
-    u8 unk5C0[0x40]; /* Map-marker flag words, indexed by signed savedX (tentative). */
+    s32 mapMarkerFlags[16]; /* 0x5C0: marker bits per area, indexed by savedX (tentative) */
     u32 unk600;
     s32 contactThreshold; /* 0x604: randomized 200..299 after player threshold event (tentative) */
     u32 statHundredths;   /* 0x608: restored by player initialization */
