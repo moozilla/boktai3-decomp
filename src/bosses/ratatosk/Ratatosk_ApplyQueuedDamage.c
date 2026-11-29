@@ -25,6 +25,7 @@ static inline u32 randomB(void)
 // confidence=low: consumes queued damage and transitions to recoil or defeat.
 s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
 {
+    u32 mask;
     struct {
         struct ContactPosition spawn, velocity;
     } scratch;
@@ -61,11 +62,9 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
         p2->damageTimer = 8;
         if (p->health <= 0) {
             p->health = 0;
-            {
-                u32 mask = 2;
-                changed = p->flags | mask;
-                p->flags = changed;
-            }
+            mask = 2;
+            changed = p->flags | mask;
+            p->flags = changed;
             {
                 void (*update)(void);
                 u32 animation;
