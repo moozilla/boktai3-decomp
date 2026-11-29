@@ -260,7 +260,7 @@ u32 PauseMenu_UpdateSpriteMotion(struct SceneHudState *hud, u32 index)
         Div(motion->from.x * remaining + motion->to.x * motion->timer, motion->duration);
     animSprite->position.y =
         Div(motion->from.y * remaining + motion->to.y * motion->timer, motion->duration);
-    if (*(u32 *)&motion->bendX) {
+    if (motion->bendX || motion->bendY) {
         s32 wave = gUnk_086149C4[Div(motion->timer * 128, motion->duration) & 255];
         animSprite->position.x += ScaleBend(motion->bendX * wave);
         animSprite->position.y += ScaleBend(motion->bendY * wave);
