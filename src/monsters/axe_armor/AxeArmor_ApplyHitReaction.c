@@ -9,13 +9,12 @@ void SceneHud_SetTimedState(void *, s32, s32, s32, s32, s32);
 void PlayerStats_AddContactHundredths(void *, void *, s32);
 void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
 void AxeArmor_ApplyHitReaction(struct ContactCollider *sourceInput, struct ContactCollider *input,
-                               struct AxeArmor *targetInput)
+                               struct AxeArmor *target)
 {
     struct {
         struct ContactPosition position;
         struct ContactPosition velocity;
     } frame;
-    struct AxeArmor *target = targetInput;
     Collision_CalculateDamageResponse(sourceInput, input);
     if (input->responseValue) {
         input->cost = 0;
@@ -27,7 +26,7 @@ void AxeArmor_ApplyHitReaction(struct ContactCollider *sourceInput, struct Conta
         if (sourceInput->reactionFlags & 0x40) {
             void *hud;
             s32 health;
-            s32 a, b, direction;
+            s32 a, b;
             target->collider.responseValue = 0x26;
             target->flashTimer = 8;
             Sound_PlaySong(0x211);
@@ -37,15 +36,11 @@ void AxeArmor_ApplyHitReaction(struct ContactCollider *sourceInput, struct Conta
             health = target->health;
             a = target->maxHealth;
             b = target->hudStyle;
-            direction = 0;
-            if (target->collider.costFlags == 4)
-                direction = 1;
-            SceneHud_SetTimedState(hud, health, a, b, direction, target->hudTime);
-            if (sourceInput->reactionFlags & 0x40)
-                goto sparks;
+            SceneHud_SetTimedState(hud, health, a, b, target->collider.costFlags == 4,
+                                   target->hudTime);
         }
-        PlayerStats_AddContactHundredths(sourceInput, input, 0);
-    sparks:
+        if (!(sourceInput->reactionFlags & 0x40))
+            PlayerStats_AddContactHundredths(sourceInput, input, 0);
         if (sourceInput->reactionFlags & (u16)target->rangeB) {
             s32 i;
             struct ContactPosition *vel = &frame.velocity;
