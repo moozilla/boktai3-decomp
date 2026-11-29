@@ -1049,16 +1049,19 @@ void Golem_UpdateChargeRecovery(struct ChaseActor *actor)
     struct GolemChargeContext *context = actor->base.context;
     struct SceneActorBody *body = &actor->base.body;
     u8 directionVariant, mirror;
+    u32 angle;
+    u32 quadrant;
+    struct ContactPackedVector step;
+    union SceneActorRegistryPackedPosition candidate;
+    s32 cell;
     if (SceneActorReaction_TakePrepared(actor)) {
         actor->base.stepDone = 0;
         actor->base.restart = 0;
         context->charge.phase = 0;
-        {
-            u32 angle = (context->charge.savedDirection + 0x60) >> 6;
-            u32 quadrant = 3;
-            quadrant &= angle;
-            context->charge.quadrant = quadrant;
-        }
+        angle = (context->charge.savedDirection + 0x60) >> 6;
+        quadrant = 3;
+        quadrant &= angle;
+        context->charge.quadrant = quadrant;
         context->charge.stopPosition = body->position;
         Golem_CenterPositionInCell(&context->charge.stopPosition);
     }
@@ -1072,25 +1075,20 @@ void Golem_UpdateChargeRecovery(struct ChaseActor *actor)
             context->charge.speed = 0;
             return;
         }
-        {
-            struct ContactPackedVector step;
-            union SceneActorRegistryPackedPosition candidate;
-            s32 cell;
-            step.x = (context->charge.speed *
-                      gUnk_086149C4[(context->charge.motionDirection + 0x40) & 0xFF]) >>
-                     16;
-            step.z = (context->charge.speed * gUnk_086149C4[context->charge.motionDirection]) >> 16;
-            candidate.position = actor->base.body.position;
-            candidate.packed.x += step.x;
-            candidate.packed.z += step.z;
-            cell = SceneActorTerrain_GetCellIndex(&candidate.position);
-            if (actor->base.terrainCell != cell) {
-                context->charge.speed = 0;
-                context->charge.phase = 1;
-            } else {
-                actor->base.body.motion.x += step.x;
-                actor->base.body.motion.z += step.z;
-            }
+        step.x = (context->charge.speed *
+                  gUnk_086149C4[(context->charge.motionDirection + 0x40) & 0xFF]) >>
+                 16;
+        step.z = (context->charge.speed * gUnk_086149C4[context->charge.motionDirection]) >> 16;
+        candidate.position = actor->base.body.position;
+        candidate.packed.x += step.x;
+        candidate.packed.z += step.z;
+        cell = SceneActorTerrain_GetCellIndex(&candidate.position);
+        if (actor->base.terrainCell != cell) {
+            context->charge.speed = 0;
+            context->charge.phase = 1;
+        } else {
+            actor->base.body.motion.x += step.x;
+            actor->base.body.motion.z += step.z;
         }
     } else if (context->charge.phase == 1) {
         struct ContactPosition delta, center;
