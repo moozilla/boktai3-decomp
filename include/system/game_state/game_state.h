@@ -116,7 +116,8 @@ struct GameState {
     s32 counters640[5]; /* 08228090: compared after division by 54000; meaning tentative. */
     u8 unk654[0xC];
     s16 unk660, unk662, unk664; /* encoded record fields; meanings tentative */
-    u8 unk666[0x8A];
+    s16 unk666[5];
+    u8 unk670[0x80];
     u32 bestiaryUnlocked[3];
     u32 unknown6FC;
     u32 bestiaryPairFlags[8];
