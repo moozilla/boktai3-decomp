@@ -68,8 +68,7 @@ void Crow_OnBodyContact(struct SceneActorBehaviorContactView *source,
     index *= 2;
     sample = *(u16 *)(index + (u32)((const u16 *)0x0203B400));
     power = destination->power - (sample & 15);
-    power = power < 20 ? 20 : power;
-    destination->power = power;
+    destination->power = power < 20 ? 20 : power;
 }
 
 void Crow_OnIdleAnimation(struct ChaseActor *actor)
