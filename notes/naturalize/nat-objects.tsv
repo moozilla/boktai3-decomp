@@ -2193,3 +2193,4 @@ src/effects/sprites/ability_scatter.c	SpritePool_StartEntry	minor	-	1	reassigned
 src/effects/sprites/bike_charge_and_following_effects.c	SpritePairPool_StartEntry	minor	-	1	reassigned key input removed
 src/effects/sprites/bike_charge_and_following_effects.c	FollowingSpriteEffect_DestroyManager	minor	-	1	removes the quoted constructs that match
 src/effects/sprites/transient_sprite_effects/TransientSpriteEffects_Destroy.c	TransientSpriteEffects_Destroy	minor	-	1	removes the quoted constructs that match
+src/effects/sprites/transient_sprite_effects/TransientSpriteEffects_Spawn.c	TransientSpriteEffects_Spawn	minor	-	1	hand-rolled loop removed
