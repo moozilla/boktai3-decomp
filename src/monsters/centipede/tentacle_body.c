@@ -422,6 +422,7 @@ void CentipedeBody_UpdateChargeSpread(struct ChaseActor *actor, s32 frame)
 
 void CentipedeBody_BeginDirectedAttack(struct ChaseActor *actor)
 {
+    u32 mask;
     struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
         actor->base.profileId, actor->base.profileMode, 0);
     struct TentacleBody *body = actor->base.context;
@@ -434,10 +435,8 @@ void CentipedeBody_BeginDirectedAttack(struct ChaseActor *actor)
         SceneActor_AimArcAtPlayer(actor);
         *direction = Math_Atan2(actor->base.secondaryMotion.x, actor->base.secondaryMotion.z);
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
-        {
-            u32 mask = ~0x100000;
-            *attackFlags &= mask;
-        }
+        mask = ~0x100000;
+        *attackFlags &= mask;
         {
             u16 *bodyFlags = &body->attackFlags;
             s32 mask = ~2;
@@ -451,18 +450,16 @@ void CentipedeBody_BeginDirectedAttack(struct ChaseActor *actor)
     CentipedeBody_SelectAnimation((void *)actor, entry[14].value, variant, flags);
     ActorTrail_ApplyAngularOffsets(actor, 18, 6, 0);
     CentipedeBody_RefreshDirectionalAnimations(actor->base.context, 15);
-    {
-        u32 mask = 16;
-        if ((*attackFlags) & mask) {
-            {
-                u16 *field = &actor->base.motionFlags;
-                s32 mask = ~256;
-                actor->base.motionFlags = *field & mask;
-            }
-            SceneActorChase_SetControl(actor, CentipedeBody_UpdateAttackRecovery, 37);
-        } else {
-            SceneActorChase_SetActorFlags(actor, 0x2000);
+    mask = 16;
+    if ((*attackFlags) & mask) {
+        {
+            u16 *field = &actor->base.motionFlags;
+            s32 mask = ~256;
+            actor->base.motionFlags = *field & mask;
         }
+        SceneActorChase_SetControl(actor, CentipedeBody_UpdateAttackRecovery, 37);
+    } else {
+        SceneActorChase_SetActorFlags(actor, 0x2000);
     }
 }
 
