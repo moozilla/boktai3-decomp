@@ -1487,3 +1487,10 @@ src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	minor	-	3	typing the cell poin
 src/scene/actor/scene_actors.c	SceneActors_StartAnimation	minor	-	2	tests flags & 1 without overwriting the parameter; the stored-then-tested mirror flag stays
 src/scene/actor/scene_actors.c	SceneActors_StartEightDirectionAnimation	minor	-	2	tests flags & 1 without overwriting the parameter; the stored-then-tested mirror flag stays
 src/scene/actor/scene_actors.c	SceneActors_StartUnmirroredAnimation	minor	-	2	tests flags & 1 without overwriting the parameter; the stored-then-tested mirror flag stays
+src/scene/actor/scene_actors.c	SceneActors_SetHealthLimits	minor	-	1	direct member store changes address materialization; pointer local in a block stays
+src/scene/actor/scene_actors.c	SceneActors_UpdateAnimation	minor	-	1	pointer cast comes from the shared Anim_Step prototype
+src/scene/actor/scene_actors.c	SceneActors_CopyAvailablePosition	minor	-	1	int pointer parameter is part of the declared interface; struct cast stays
+src/scene/terrain/nav_mesh.c	NavMesh_SteerCardinal	minor	-	0	angle window constants are the quantization arithmetic; naming them would not clarify
+src/scene/terrain/nav_mesh.c	NavMesh_SteerOctant	minor	-	0	angle window constants are the quantization arithmetic; naming them would not clarify
+src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	minor	-	0	function and type names are out of scope; no return statement stays
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmit	minor	-	2	reaches the actor through one pointer consistently
