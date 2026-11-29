@@ -299,14 +299,14 @@ void SceneActorReaction_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
 {
     struct Vorn *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
+    u16 *flags;
+    s32 mask;
     if (SceneActorReaction_TakePrepared(actor)) {
         actor->base.restart = 1;
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 12);
-        {
-            u16 *flags = &context->flags6D4;
-            s32 mask = ~12;
-            *flags &= mask;
-        }
+        flags = &context->flags6D4;
+        mask = ~12;
+        *flags &= mask;
     }
     if (frame > 60 && actor->base.restart) {
         u16 blocked;
