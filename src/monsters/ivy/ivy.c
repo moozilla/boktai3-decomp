@@ -435,7 +435,7 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
                                             0x3C, 0, 0, 0);
                 ClearHeld(context);
                 SceneActorChase_SetBehavior(actor, 2);
-                SceneActorChase_SetControl(actor, (void *)Ivy_UpdateActiveState, 0x22);
+                SceneActorChase_SetControl(actor, Ivy_UpdateActiveState, 0x22);
                 return;
             }
             status = Ivy_GetAnimationStatus(actor);
