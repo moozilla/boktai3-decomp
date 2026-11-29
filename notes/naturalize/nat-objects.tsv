@@ -1572,3 +1572,12 @@ src/scene/terrain/path/Terrain_LoadBoxesResource.c	Terrain_LoadBoxesResource	min
 src/scene/lifecycle/SceneLifecycle_RequestRestart.c	SceneLifecycle_RequestRestart	minor	-	2	named transition flag global replaces the raw address; flag value stays
 src/scene/lifecycle/SceneLifecycle_InitFrameCounterPointer.c	SceneLifecycle_InitFrameCounterPointer	minor	-	2	named session pointer replaces the raw destination address; the source address has no symbol
 src/scene/collision/stimulus/sub_0822B640.c	sub_0822B640	minor	-	2	stimulus id cleared with -1
+src/scene/terrain/path/Trap_DispatchEvent.c	Trap_DispatchEvent	minor	-	1	indexed array writes change the store sequence; post-increment fill stays
+src/scene/lifecycle/SceneLifecycle_InitManager.c	SceneLifecycle_InitManager	minor	-	1	storing the constant directly reorders the load; parked value stays
+src/scene/collision/body/SceneBody_SetPositionOffset.c	SceneBody_SetPositionOffset	minor	-	1	plain |= loads the field before the mask; parked mask stays
+src/scene/collision/stimulus/SceneStimulus_AddFromScript.c	SceneStimulus_AddFromScript	minor	-	1	passing literal zeros changes argument setup order; zero local stays
+src/scene/terrain/path/Terrain_FindBoxesById.c	Terrain_FindBoxesById	minor	-	0	box list cast follows from the shared map field type; reloaded on every test as in the ROM
+src/scene/terrain/path/Trap_FindBySerial.c	Trap_FindBySerial	minor	-	0	cast from the shared map field type, split halving helper or discarded call are as the ROM has them
+src/scene/terrain/path/Terrain_ExportBoxBoundsFromScript.c	Terrain_ExportBoxBoundsFromScript	minor	-	0	cast from the shared map field type, split halving helper or discarded call are as the ROM has them
+src/scene/terrain/path/sub_0821DE0C.c	sub_0821DE0C	minor	-	0	cast from the shared map field type, split halving helper or discarded call are as the ROM has them
+src/scene/actor/placement/SceneActorMovement_RequestAvailableAction.c	SceneActorMovement_RequestAvailableAction	minor	-	3	result declared with the function, bare block gone; assigned result stays (direct returns do not match)
