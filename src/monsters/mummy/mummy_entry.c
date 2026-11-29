@@ -2186,15 +2186,15 @@ void Mummy_UpdateAttackCollider(struct ChaseActor *actor)
     }
 }
 
-void Mummy_UpdateMovementTimers(struct ChaseActor *s)
+void Mummy_UpdateMovementTimers(struct ChaseActor *actor)
 {
-    struct Mummy *t = s->base.context;
+    struct Mummy *context = actor->base.context;
     u32 m = 0x40;
-    if (!(s->base.motionFlags & m)) {
-        if (t->targetTick != 0)
-            --t->targetTick;
-        if (t->savedTick != 0)
-            --t->savedTick;
+    if (!(actor->base.motionFlags & m)) {
+        if (context->targetTick != 0)
+            --context->targetTick;
+        if (context->savedTick != 0)
+            --context->savedTick;
     }
 }
 
