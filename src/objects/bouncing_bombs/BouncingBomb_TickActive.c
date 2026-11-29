@@ -6,48 +6,36 @@
 
 void Sound_PlaySong(u32 song);
 
-static inline void UpdateCollidersAndAnimation(struct BouncingObject *obj,
-                                               struct ContactSwarmSprite *sprite,
-                                               struct BouncingPool *pool,
-                                               struct ContactPosition *position)
+/* Swaps between the two animations, faster as the timer runs out. */
+static inline void BouncingBomb_Blink(struct BouncingObject *obj, struct BouncingPool *pool)
 {
     s16 delayIndex;
-    u32 timer;
-    u32 savedElapsed, savedIndex;
-    Collider_SetPosition(&obj->removalCollider, position, 0);
-    if (obj->collisionDelay != 0) {
-        obj->collisionDelay--;
-    } else {
-        Collider_SetPosition(&obj->bodyCollider, position, 0);
-        Collider_Refresh(&obj->bodyCollider);
-    }
+    u32 timer, elapsed, index;
     if (obj->animationDelay) {
         obj->animationDelay--;
-    } else {
-        timer = obj->timer;
-        if (timer <= 29)
-            delayIndex = 3;
-        else if (timer <= 49)
-            delayIndex = 2;
-        else if (timer <= 89)
-            delayIndex = 1;
-        else
-            goto playback;
-        savedElapsed = obj->sequence.elapsed;
-        savedIndex = obj->sequence.index;
-        if (obj->animation == 1) {
-            Anim_SetSequence(&obj->sequence, pool->sequenceResource, 2, 0, 0);
-            obj->animation = 2;
-        } else {
-            Anim_SetSequence(&obj->sequence, pool->sequenceResource, 1, 0, 0);
-            obj->animation = 1;
-        }
-        obj->sequence.elapsed = savedElapsed;
-        obj->sequence.index = savedIndex;
-        obj->animationDelay = gBouncingObjectBlinkDelays[delayIndex];
+        return;
     }
-playback:
-    PlayerCue_StepSequence(sprite, &obj->sequence);
+    timer = obj->timer;
+    if (timer <= 29)
+        delayIndex = 3;
+    else if (timer <= 49)
+        delayIndex = 2;
+    else if (timer <= 89)
+        delayIndex = 1;
+    else
+        return;
+    elapsed = obj->sequence.elapsed;
+    index = obj->sequence.index;
+    if (obj->animation == 1) {
+        Anim_SetSequence(&obj->sequence, pool->sequenceResource, 2, 0, 0);
+        obj->animation = 2;
+    } else {
+        Anim_SetSequence(&obj->sequence, pool->sequenceResource, 1, 0, 0);
+        obj->animation = 1;
+    }
+    obj->sequence.elapsed = elapsed;
+    obj->sequence.index = index;
+    obj->animationDelay = gBouncingObjectBlinkDelays[delayIndex];
 }
 static inline u32 TerrainBlockingFlags(s32 cell)
 {
@@ -137,7 +125,15 @@ void BouncingBomb_TickActive(struct BouncingPool *pool, struct BouncingObject *o
         }
     }
 
-    UpdateCollidersAndAnimation(obj, sprite, pool, &obj->sprite.position);
+    Collider_SetPosition(&obj->removalCollider, &obj->sprite.position, 0);
+    if (obj->collisionDelay != 0) {
+        obj->collisionDelay--;
+    } else {
+        Collider_SetPosition(&obj->bodyCollider, &obj->sprite.position, 0);
+        Collider_Refresh(&obj->bodyCollider);
+    }
+    BouncingBomb_Blink(obj, pool);
+    PlayerCue_StepSequence(sprite, &obj->sequence);
     obj->stateFrame++;
     if (obj->timer != 0) {
         obj->timer--;
