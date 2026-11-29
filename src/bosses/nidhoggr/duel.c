@@ -1620,12 +1620,9 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
         off += 0x20;
     }
     palette = gPaletteBankData + 0x3240;
-    dst = (u32 *)p->normalDamageGraphics;
-    i = 15;
-    do {
+    for (dst = (u32 *)p->normalDamageGraphics, i = 15; i >= 0; dst += 8, i--) {
         CpuSet(palette, dst, 0x04000008);
-        dst += 8;
-    } while (--i >= 0);
+    }
     palette = gPaletteBankData + 0x3240;
     dst = (u32 *)p->specialDamageGraphics;
     for (i = 0; i < 16; i++) {

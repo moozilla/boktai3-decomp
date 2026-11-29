@@ -1957,3 +1957,4 @@ src/bosses/ratatosk/AnimationActor_UpdateProjectileSequence.c	AnimationActor_Upd
 src/npc/story_character/StoryCharacter_StartKind9Animation6Then5.c	StoryCharacter_StartKind9Animation6Then5	contrived	-	6	other fudges the reviewer named stay
 src/bosses/vanargand/VanargandPair_AdvanceConditionalPairState.c	VanargandPair_AdvanceConditionalPairState	contrived	-	2	other fudges the reviewer named stay
 src/bosses/count/sub_08028F78.c	sub_08028F78	contrived	-	3	other fudges the reviewer named stay
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_Initialize	contrived	-	3	other fudges the reviewer named stay
