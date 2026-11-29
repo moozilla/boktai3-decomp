@@ -168,6 +168,10 @@ struct PlayerDirectionalEffect {
     u8 active;
     u8 unknown65[3];
 };
+/* Opaque particle drawable; the player owns six (tentative). */
+struct PlayerParticleSlot {
+    u8 unknown0[0x34];
+};
 struct PlayerAuxiliaryDrawable {
     struct ContactSwarmSprite sprite;
     u8 unknown2C[0x14];
@@ -413,7 +417,8 @@ struct Player {
     struct PlayerOrbitingSpriteState visualEffects7D0[1];
     struct DirectionalSpriteEffect directionalEffect[1]; /* 0x7FC */
     void *directionalEffectCallback;                     /* 0x864 */
-    u8 unk868[0x140];
+    u8 unk868[8];
+    struct PlayerParticleSlot particleSlots[6]; /* 0x870 */
     struct ConvergingEffectState convergingEffects; /* 0x9A8 */
     struct SceneVec actionOrigin;                   /* 0xA80: offset copy of position (tentative) */
     u32 unkA88[1]; /* cue particle pool handle; array keeps existing storage users */
