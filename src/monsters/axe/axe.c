@@ -1816,6 +1816,7 @@ void Axe_BeginPaletteTransition(void *object, s32 destinationBank, s32 sourceBan
     const u16 *source = &palettes[sourceBank * 16];
     const u16 *destination;
     s32 i;
+    u32 mask;
     transition->destinationBank = destinationBank;
     destination = (void *)((u8 *)palettes + destinationOffset);
     for (i = 0; i < 16; i++) {
@@ -1837,10 +1838,8 @@ void Axe_BeginPaletteTransition(void *object, s32 destinationBank, s32 sourceBan
         destination++;
     }
     transition->remaining = duration;
-    {
-        u32 mask = 2;
-        context->flags = mask | context->flags;
-    }
+    mask = 2;
+    context->flags = mask | context->flags;
 }
 
 struct S080FB938;
