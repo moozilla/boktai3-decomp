@@ -940,16 +940,15 @@ static inline u8 Crow_GetReactionTracking(struct ChaseActor *actor,
 void Crow_BeginReaction(struct ChaseActor *actor)
 {
     struct SceneActorChaseTracking *extra;
+    u32 bit;
     if (SceneActorChase_QueryMotionFlagComponent(actor, 0x100))
         return;
     if (!Crow_GetReactionTracking(actor, &extra)) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorTerrain_EnterState(actor, 0, 0, 3);
-        {
-            u32 bit = 8;
-            bit |= extra->flags;
-            extra->flags = bit;
-        }
+        bit = 8;
+        bit |= extra->flags;
+        extra->flags = bit;
         MonsterInit_SetStatusFlags(actor, 0x100000);
     }
 }
