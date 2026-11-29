@@ -84,3 +84,46 @@ minor and 7 contrived improved.
 
 Queue (not natural): 4,509 functions (was 4,653). About 2% of evidence quotes did not match the source
 exactly.
+
+# Blind re-judge after naturalize batch 7 (2026-11-29)
+
+Integration PR 1096 landed after the table above. `blind.py chunks 80` found 317 functions whose text
+hash had changed; none were added or removed. Each was re-judged by a fresh blind Sonnet reviewer as
+before (rubric and C only; 4 chunks over two reviewers, one at a time). About 0.46M reviewer tokens.
+
+## Old verdict -> new verdict (the 317 re-judged functions)
+
+| old \ new | natural | minor | contrived |
+|---|---|---|---|
+| natural | 68 | 9 | 0 |
+| minor | 134 | 58 | 6 |
+| contrived | 4 | 12 | 26 |
+
+**Minor -> natural rate for this batch: 134 of 198 previously-minor functions (67.7%)**; 58 (29.3%)
+stayed minor and 6 (3.0%) became contrived. Of the other 119 changed functions, 9 natural became
+minor and 16 contrived improved.
+
+## Tree after the re-judge
+
+`python3 tools/review/blind.py report --against 386e081d44`:
+
+| category | judged | natural | minor | contrived | natural share |
+|---|---|---|---|---|---|
+| **tree** | 11512 | 7132 (+129) | 2383 (-119) | 1997 (-10) | 62.0% |
+| bosses | 1353 | 740 (+16) | 338 (-13) | 275 (-3) | 54.7% |
+| effects | 1481 | 1004 (+21) | 257 (-21) | 220 | 67.8% |
+| engine | 397 | 284 | 80 | 33 | 71.5% |
+| link | 843 | 496 (+1) | 175 (-1) | 172 | 58.8% |
+| minigames | 164 | 96 | 38 (+1) | 30 (-1) | 58.5% |
+| monsters | 1576 | 733 (+9) | 345 (-7) | 498 (-2) | 46.5% |
+| npc | 431 | 233 (+1) | 72 | 126 (-1) | 54.1% |
+| objects | 1061 | 736 | 216 | 109 | 69.4% |
+| player | 774 | 507 (+35) | 180 (-32) | 87 (-3) | 65.5% |
+| scene | 975 | 610 (+47) | 199 (-47) | 166 | 62.6% |
+| script | 232 | 149 | 66 | 17 | 64.2% |
+| system | 355 | 200 | 115 | 40 | 56.3% |
+| ui | 1870 | 1344 (-1) | 302 (+1) | 224 | 71.9% |
+
+Queue (not natural): 4,380 functions (was 4,509). About 5% of evidence quotes did not match the source
+exactly. One reviewer ran two shell commands against its brief (a row count and a fix-up adding the
+empty evidence field to natural rows); it read nothing outside its list.
