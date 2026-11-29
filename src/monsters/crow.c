@@ -602,7 +602,6 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
 {
     struct Crow *state = actor->base.context;
     struct ContactPosition delta, velocity;
-    u8 **pp;
     s32 limit;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         ((struct ActorSprite *)actor->base.drawable)->flags &= ~2;
@@ -614,9 +613,8 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
             SceneActorTerrain_EnterState(actor, 0, 0, 1);
             return;
         }
-        pp = &gPlayers;
         Chase_Delta(&delta, &actor->base.body.position,
-                    &((struct SceneActorChasePlayer *)*pp)->target.position);
+                    &((struct SceneActorChasePlayer *)gPlayers[0])->target.position);
         if (Crow_HeadingMagnitude(Crow_NormalizeHeading(Math_Atan2(delta.x, delta.z) -
                                                         actor->base.body.direction)) > 0x40) {
             SceneActorTerrain_EnterState(actor, 0, 0, 1);
