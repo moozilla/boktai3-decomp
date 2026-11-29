@@ -553,13 +553,13 @@ static inline void AddImpact(struct Golem *state)
 }
 
 void Golem_OnAttackCollision(struct ContactCollider *self, struct ContactCollider *other,
-                             struct ChaseActor *a)
+                             struct ChaseActor *actor)
 {
-    struct ChaseActor *base = a;
-    struct Golem *state = a->base.context;
+    struct ChaseActor *base = actor;
+    struct Golem *state = actor->base.context;
     struct ContactPosition origin;
     struct ContactPosition delta;
-    if (SceneActor_ActionsBlocked(a))
+    if (SceneActor_ActionsBlocked(actor))
         return;
     origin = *(struct ContactPosition *)&self->x;
     switch ((s32)((base->base.body.direction + 0x20) & 255) >> 6) {
@@ -581,7 +581,7 @@ void Golem_OnAttackCollision(struct ContactCollider *self, struct ContactCollide
     if (other->contactFlags & 15) {
         if (Flag(base, 0x100, 0x2D4)) {
             if (base->base.controlKind == 0x29 || IsFrontal(base->base.body.direction, other)) {
-                RecordContact(a, other);
+                RecordContact(actor, other);
                 AddImpact(state);
                 other->responseFlags |= 1;
                 state->pendingEvent = other->collisionId;
@@ -605,11 +605,11 @@ void Golem_OnAttackCollision(struct ContactCollider *self, struct ContactCollide
                 }
             }
         } else {
-            RecordContact(a, other);
+            RecordContact(actor, other);
             AddImpact(state);
         }
     } else
-        RecordContact(a, other);
+        RecordContact(actor, other);
 }
 
 void SceneActorReaction_HandleColliderContact(void *, void *, void *);
