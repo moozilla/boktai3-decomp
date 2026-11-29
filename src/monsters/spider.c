@@ -857,12 +857,12 @@ void Spider_UpdateIdleWander(struct ChaseActor *a)
     }
 }
 
-void Spider_TickActionUntilComplete(u8 *p)
+void Spider_TickActionUntilComplete(struct RoomActor *actor)
 {
-    if (p[0x2b1])
-        p[0x2b1] = 0;
-    if (!(*(u8(**)(u8 *))(p + 0x270))(p))
-        (*(u32 *)(p + 0x2ac))++;
+    if (actor->field2B1)
+        actor->field2B1 = 0;
+    if (!actor->contactQuery.predicate(actor))
+        actor->counter2AC++;
 }
 
 /* Spider_TickActionTimer: Clears the queued flag and unconditionally increments the action timer */
