@@ -2983,3 +2983,4 @@ src/bosses/hresvelgr/HresvelgrState_Hold35.c	HresvelgrState_Hold35	minor	-	1	pas
 src/bosses/hresvelgr/Hresvelgr_BeginLinkedAnimation.c	Hresvelgr_BeginLinkedAnimation	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
 src/bosses/hresvelgr/Hresvelgr_UpdateHazardVisit.c	Hresvelgr_UpdateHazardVisit	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
 src/bosses/hresvelgr/Hresvelgr_GetEnvironmentalLevel.c	Hresvelgr_GetEnvironmentalLevel	minor	-	1	pass2: raw offset replaced by HresvelgrTravelActor.position
+src/bosses/hresvelgr/Math_BlendAngleWithTableFactor.c	Math_BlendAngleWithTableFactor	minor	-	1	pass2: parameter no longer reused for the table factor

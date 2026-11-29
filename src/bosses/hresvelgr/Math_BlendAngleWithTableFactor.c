@@ -15,11 +15,12 @@ static inline s32 AngleNear(s32 angle, s32 ref)
 s32 Math_BlendAngleWithTableFactor(s32 angle, s32 target, s32 t)
 {
     s32 cur;
+    s32 factor;
     if (t > 15)
         t = 15;
-    t = gUnk_08611D24[t];
+    factor = gUnk_08611D24[t];
     cur = AngleNear(angle, target);
-    if (t == 0)
+    if (factor == 0)
         return target;
-    return (target - cur) * scale8(t) + cur;
+    return (target - cur) * scale8(factor) + cur;
 }
