@@ -1197,7 +1197,7 @@ void Vorn_BeginTargetPursuit(struct Vorn *actor)
     struct SceneActorChaseGroup *group;
     struct ContactPosition *dest;
     struct SceneActorRegistryRoute *point;
-    Chase_ClearBits((void *)((u8 *)actor->chase.base.context + 0x6d4), 8);
+    Chase_ClearBits((void *)(actor->chase.base.context + 0x6d4), 8);
     if (NeedsResponse(actor->chase.base.context)) {
         Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E230, 0x29a);
         return;
