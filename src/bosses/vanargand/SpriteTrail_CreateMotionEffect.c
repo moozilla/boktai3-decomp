@@ -9,15 +9,19 @@ s32 SpriteTrail_CreateMotionEffect(struct SpriteTrailPool *pool, struct TrailVec
 {
     s32 index;
     struct SpriteTrail *p = MotionEffectPool_FindFreeEntry(pool, &index);
+    struct TrailVector *origin;
+    s32 i;
+    struct DisplaySequenceSprite *head, *tail, *sprite;
+    struct TrailVector *history;
+    s32 y;
+    s32 z;
     register struct TrailVector *renderOrigin;
-    struct TrailVector *position;
     if (!p)
         return -1;
     p->state = 0;
     p->entered = 1;
     p->frame = 0;
-    position = &p->position;
-    Vector3_CopyComponents(position, start);
+    Vector3_CopyComponents(&p->position, start);
     Vector3_CopyComponents(&p->target, end);
     p->style = style;
     p->velocity.x = (end->x - start->x) >> 4;
@@ -26,51 +30,42 @@ s32 SpriteTrail_CreateMotionEffect(struct SpriteTrailPool *pool, struct TrailVec
     p->collisionArg0 = argA;
     p->collisionArg1 = argB;
     p->historyIndex = 0;
-    {
-        struct TrailVector *origin = position;
-        s32 i;
-        struct DisplaySequenceSprite *head, *tail, *sprite;
-        struct TrailVector *history;
-        head = p->head;
-        tail = p->tail;
-        do {
-            renderOrigin = origin;
-        } while (0);
-        sprite = head;
-        history = p->history;
-        for (i = 3; i >= 0;) {
-            Vector3_CopyComponents(history, origin);
-            sprite->position.x = (p->position.x >> 12) - gSceneCamera->x;
-            {
-                s32 y = origin->y;
-                s32 z = origin->z;
-                sprite->position.y = ((z + y) >> 12) + 96;
-            }
-            sprite->position.z = origin->z >> 12;
-            sprite->flags &= ~1;
-            Sprite_LinkToList(head, 0);
-            history++;
-            i--;
-            sprite++;
-            head++;
-        }
-        origin = renderOrigin;
-        i = 2;
-        sprite = tail;
-        for (; i >= 0;) {
-            sprite->position.x = (p->position.x >> 12) - gSceneCamera->x;
-            {
-                s32 y = origin->y;
-                s32 z = origin->z;
-                sprite->position.y = ((z + y) >> 12) + 96;
-            }
-            sprite->position.z = origin->z >> 12;
-            sprite->flags &= ~1;
-            Sprite_LinkToList(tail, 0);
-            i--;
-            sprite++;
-            tail++;
-        }
+    origin = &p->position;
+    head = p->head;
+    tail = p->tail;
+    do {
+        renderOrigin = origin;
+    } while (0);
+    sprite = head;
+    history = p->history;
+    for (i = 3; i >= 0;) {
+        Vector3_CopyComponents(history, origin);
+        sprite->position.x = (p->position.x >> 12) - gSceneCamera->x;
+        y = origin->y;
+        z = origin->z;
+        sprite->position.y = ((z + y) >> 12) + 96;
+        sprite->position.z = origin->z >> 12;
+        sprite->flags &= ~1;
+        Sprite_LinkToList(head, 0);
+        history++;
+        i--;
+        sprite++;
+        head++;
+    }
+    origin = renderOrigin;
+    i = 2;
+    sprite = tail;
+    for (; i >= 0;) {
+        sprite->position.x = (p->position.x >> 12) - gSceneCamera->x;
+        y = origin->y;
+        z = origin->z;
+        sprite->position.y = ((z + y) >> 12) + 96;
+        sprite->position.z = origin->z >> 12;
+        sprite->flags &= ~1;
+        Sprite_LinkToList(tail, 0);
+        i--;
+        sprite++;
+        tail++;
     }
     AnimData_SelectPaletteBank(&p->graphics, 485);
     SpriteTrail_InitRenderCollider(p);
