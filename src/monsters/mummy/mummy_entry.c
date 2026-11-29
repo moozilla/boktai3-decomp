@@ -2520,7 +2520,7 @@ s32 Mummy_GetAnimationStepOffset(struct ChaseActor *actor)
         s32 m = Mod(q->index, 4);
         u32 c = 0x10000;
         actor->base.statusFlags |= c;
-        if (m != 0) {
+        if (m) {
             u16 h = actor->base.field2C2;
             s32 k = 1;
             if (h <= 0x1f)
