@@ -97,7 +97,7 @@ struct PhaseObject {
     void (*launchUpdate)(struct PhaseObject *);
     void (*attackUpdate)(struct PhaseObject *);
     void (*hitUpdate)(struct PhaseObject *); /* the hit flash, set on a damaging contact */
-    void (*phaseUpdate)(struct PhaseObject *);
+    void *phaseUpdate;
     s32 scatterDelay;
     u32 bobbingTimer;
     s32 pulseTimer; /* frames into the color pulse step */
