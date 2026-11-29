@@ -2577,3 +2577,4 @@ src/ui/pause/status/StatusPanel_BeginRefresh.c	StatusPanel_BeginRefresh	minor	-	
 src/ui/pause/map/MapMenu_RefreshMarkers.c	MapMenu_RefreshMarkers	minor	-	1	pass2: ROM reads the four destination bytes with one word load; byte compares cannot match and a union would be needed
 src/ui/pause/map/MapMenu_ResetMarkers.c	MapMenu_ResetMarkers	minor	-	1	pass2: ROM reads the four destination bytes with one word load; byte compares cannot match and a union would be needed
 src/ui/pause/menu_prompt.c	MenuPrompt_UpdateDetail	minor	-	1	pass2: direct compound and expression forms add a branch of difference (3 variants); the pointer local is how the ROM addresses the balance
+src/ui/pause/display/SceneMenuPanel_AdvanceAfterMotion.c	SceneMenuPanel_AdvanceAfterMotion	minor	-	1	pass2: alias macros expanded to the real function names
