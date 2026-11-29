@@ -1757,3 +1757,12 @@ src/objects/loot_deposits/LootDepositPool_RemoveStatusFlags.c	LootDepositPool_Re
 src/objects/loot_deposits/LootDepositPool_TestStatusFlags.c	LootDepositPool_TestStatusFlags	minor	-	0	the function itself is the mask-argument helper; nothing to remove at this site
 src/objects/sun_orb/sub_081FEA28.c	sub_081FEA28	minor	-	1	
 src/objects/solar_bomb/sub_08233B78.c	sub_08233B78	minor	-	2	per-iteration state change is what the ROM does
+src/objects/sun_orb/RisingActorConfig_Initialize.c	RisingActorConfig_Initialize	minor	-	0	SunOrb_SetUpdateCallback is a real function the ROM calls
+src/objects/sun_orb/RisingActorManager_BeginRaise.c	RisingActorManager_BeginRaise	minor	-	0	SunOrb_SetUpdateCallback is a real function the ROM calls
+src/objects/sun_orb/SlotController_RequestReset.c	SlotController_RequestReset	minor	-	0	SunOrb_SetUpdateCallback is a real function the ROM calls
+src/objects/sun_orb/SlotController_SetSlotFlag2.c	SlotController_SetSlotFlag2	minor	-	0	plain flags operator changes load order
+src/objects/sun_orb/SunOrb_SetTargetSource.c	SunOrb_SetTargetSource	minor	-	0	casts come from shared u8* position getters
+src/objects/sun_orb/sub_081FEC38.c	sub_081FEC38	minor	-	0	function rename out of scope; bare song id has no known name
+src/objects/sun_orb/sub_081FED40.c	sub_081FED40	minor	-	0	function rename out of scope; bare song id has no known name
+src/objects/solar_bomb/sub_08233CAC.c	sub_08233CAC	minor	-	0	source pointer temp needed for register order; cell flags read as second halfword
+src/objects/puzzle_blocks.c	PuzzleBlock_CanEnterNeighborCell	minor	-	1	height reference pointer stays

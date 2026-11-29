@@ -68,13 +68,13 @@ u8 PuzzleBlock_CanEnterNeighborCell(struct SceneObject *object, s32 index, s32 d
     if (!cell)
         return 0;
     if (!(cell->height >> 4)) {
-        if ((u32)(cell->height & 15) < (u32)(*reference & 15))
+        if ((cell->height & 15) < (*reference & 15))
             return 0;
         if (cell->flags & 8)
             return 0;
         return 1;
     }
-    if ((u32)(cell->height & 15) >= (u32)(*reference & 15))
+    if ((cell->height & 15) >= (*reference & 15))
         return 1;
     return 0;
 }
