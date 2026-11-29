@@ -258,8 +258,7 @@ void Ghoul_UpdateDyingState(struct ChaseActor *actor, s32 frame)
         SceneActorAttachment_ReplaceResponseSlot(actor, 2, 0, actor->base.category);
     }
     if ((s16)group->field5C6 <= 0) {
-        mask = 0x80;
-        mask <<= 5;
+        mask = 0x1000;
         if ((actor->base.statusFlags & mask) == 0) {
             SceneActorChase_SetControl(actor, Ghoul_UpdateDeathAnimation, 6);
         }
