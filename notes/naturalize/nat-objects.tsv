@@ -2461,3 +2461,4 @@ src/ui/modifier_menu/ModifierMenu_LoadSavedSelection.c	ModifierMenu_LoadSavedSel
 src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_SetGroup	minor	-	1	pass2: glyph base values have no known meaning to name
 src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Show	minor	-	1	pass2: the source address is packed into the key; the s32 return is the shared prototype
 src/ui/widgets/input_grid/SceneInput_BeginPairTransition.c	SceneInput_BeginPairTransition	minor	-	1	pass2: duplicate position struct removed; cast removed (the unused parameter is passed by callers)
+src/ui/widgets/input_grid/SceneInput_PositionCursor.c	SceneInput_PositionCursor	minor	-	1	pass2: cast removed
