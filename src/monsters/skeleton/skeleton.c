@@ -441,7 +441,7 @@ s32 Skeleton_Init(void *object)
         MonsterInit_SetMotionFlags(actor, 0x800);
 
     SkeletonInit_InstallCompletionCallbacks(actor);
-    if (!SceneActorRegistry_LinkActor((struct ChaseActor *)actor))
+    if (!SceneActorRegistry_LinkActor(actor))
         return -1;
     return 0;
 }
