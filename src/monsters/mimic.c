@@ -462,7 +462,7 @@ void Mimic_ResetPursuitDrawable(struct ChaseActor *actor)
         context->origin = actor->base.body.position;
         context->originCell = SceneActorTerrain_GetCellIndex(&actor->base.body.position);
     }
-    SceneActorAnimation_SelectEntryFlags((void *)actor, 0,
+    SceneActorAnimation_SelectEntryFlags(&actor->base, 0,
                                          SceneActor_GetDirectionFlags(actor->base.body.direction));
     {
         struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
