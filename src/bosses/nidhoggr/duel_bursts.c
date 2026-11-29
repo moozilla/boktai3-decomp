@@ -10,20 +10,17 @@
 void NidhoggrDuelBurst_OnContact(struct ContactCollider *self, struct ContactCollider *otherInput,
                                  struct ContactBurst *effectInput)
 {
-    struct ContactCollider *other = otherInput;
-    struct ContactBurst *effect = effectInput;
     u32 direction;
+    u32 mask;
     do {
-        effect->contactTimer = 18;
+        effectInput->contactTimer = 18;
     } while (0);
-    {
-        u32 mask = 256;
-        if (self->flags & mask)
-            direction = self->direction;
-        else
-            direction = Math_Atan2(other->x - self->x, other->z - self->z);
-    }
-    effect->contactDirection = direction;
+    mask = 256;
+    if (self->flags & mask)
+        direction = self->direction;
+    else
+        direction = Math_Atan2(otherInput->x - self->x, otherInput->z - self->z);
+    effectInput->contactDirection = direction;
 }
 
 static inline s32 nextRandomHighByte(void)
