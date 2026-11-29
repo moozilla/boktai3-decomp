@@ -57,6 +57,7 @@ void Otenko_CreateFromScript(void)
     struct PackedContactVector position;
     struct OtenkoEffectState *effect;
     struct SceneActorBody *body;
+    s32 speed;
     if (!manager) {
         return;
     }
@@ -85,12 +86,10 @@ void Otenko_CreateFromScript(void)
         return;
     }
     body = &npc->body;
-    {
-        s32 speed = 400;
-        body->positionOffset.x = 0;
-        body->positionOffset.y = speed;
-        body->positionOffset.z = 0;
-    }
+    speed = 400;
+    body->positionOffset.x = 0;
+    body->positionOffset.y = speed;
+    body->positionOffset.z = 0;
     Actor_InitShadow(npc, (u32)npc->display.position, 1, 0, 0x40);
     SceneMessages_RegisterReceiver(&npc->receiver, name, 5);
     npc->body.direction = angle;
