@@ -1142,3 +1142,4 @@ src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitAnimatedPair	contrived	-	1	a
 src/scene/actor/actor_emitter.c	ActorEffect_EmitOffsetPair	contrived	-	20	bitfield half-pair extents replaced by position vectors; owner passed as a pointer; negated extent components stay as written
 src/scene/actor/motion_track.c	MotionTrack_Update	contrived	-	40	unchanged: the saved target/step pointers are real second variables (without them r8/r9 are not used); any change to which of them the tail reads breaks the match
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateCollisionAndEffectTimers	contrived	-	24	selected is one comparison; stays: actor and collider flag accessors (plain operators load before the mask)
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetFourDirectionAnimationEntry	contrived	-	6	range trick replaced by a facing test and boolean flip
