@@ -318,8 +318,10 @@ void FieldHud_InitializeNumber(struct FieldHudWidgets *widgets, s32 *source)
 
 void FieldHud_InitializeGauge(struct FieldHudWidgets *widgets, s32 *source)
 {
+    struct PaletteResource *resource;
     widgets->fill = 0;
-    widgets->paletteResource = (const u16 *)((u8 *)ScriptProc_Start(0x92B3, 0x6458) + 0x14);
+    resource = ScriptProc_Start(0x92B3, 0x6458);
+    widgets->paletteResource = resource->banks[0];
     widgets->gaugeSource = source;
 }
 
