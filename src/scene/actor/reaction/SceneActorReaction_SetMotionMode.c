@@ -32,9 +32,8 @@ u32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 
     switch (mode) {
         case 0: {
             u16 motionMode = 0x8000;
-            u16 *entryFlags = &actor->base.motionFlags;
-            u16 active = *entryFlags & motionMode;
-            u16 *motion = entryFlags;
+            u16 active = actor->base.motionFlags & motionMode;
+            u16 *motion = &actor->base.motionFlags;
             if (!active) {
                 second->flags |= 4;
                 first->flags |= 4;

@@ -3,6 +3,7 @@
 #define SceneActorRoute_GetStepDuration Route_GetCurrentPointNodeId
 #include "global.h"
 #include "scene/actor/scene_actor_control_phase.h"
+#include "scene/motion/scene_actor_chase.h"
 s32 SceneActorRoute_GetStepDuration(void *);
 u8 SceneActorReaction_BeginContactResponse(void *);
 void SceneActorRoute_AdvanceActorPoint(void *, void *);
@@ -16,11 +17,7 @@ void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *actor)
         if (!SceneActorReaction_BeginContactResponse(actor)) {
             u32 kind = route->point->attributes >> 4;
             if (kind == 1) {
-                actor->base.state2A8 = 0;
-                actor->base.phase2A9 = 0;
-                actor->base.behavior2AA = 1;
-                actor->base.counter2AC = 0;
-                actor->base.field2B1 = 1;
+                Chase_SetBehavior(actor, 1);
                 {
                     u32 *flags = &actor->base.statusFlags;
                     s32 mask = ~0x20;

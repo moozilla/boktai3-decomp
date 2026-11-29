@@ -6,8 +6,7 @@
 void SceneActorAttachment_BeginReturnResponse(struct ChaseActor *);
 s32 SceneActorBehavior_DispatchPendingFlags(struct ChaseActor *actor)
 {
-    u32 unavailable = SceneActor_ActionsBlocked((void *)actor);
-    if (!unavailable && actor->base.reactionFlags) {
+    if (!SceneActor_ActionsBlocked((void *)actor) && actor->base.reactionFlags) {
         struct ChaseActor *self = actor;
         struct SceneActorChaseGroup *group = &actor->group;
         u16 *flags;
@@ -35,16 +34,14 @@ s32 SceneActorBehavior_DispatchPendingFlags(struct ChaseActor *actor)
             return 1;
         }
         if (SceneActorPlacement_TestFlags(flags, 0x80)) {
-            void *callback = actor->base.reactionGate;
-            if (callback)
-                Callback_InvokeActor(actor, callback);
+            if (actor->base.reactionGate)
+                Callback_InvokeActor(actor, actor->base.reactionGate);
             SceneActorChase_ClearBits(flags, 0x180);
             return 1;
         }
         if (SceneActorPlacement_TestFlags(flags, 0x100)) {
-            void *callback = actor->group.routeRestoreCallback;
-            if (callback)
-                Callback_InvokeActor(actor, callback);
+            if (actor->group.routeRestoreCallback)
+                Callback_InvokeActor(actor, actor->group.routeRestoreCallback);
             SceneActorChase_ClearBits(flags, 0x180);
             return 1;
         }

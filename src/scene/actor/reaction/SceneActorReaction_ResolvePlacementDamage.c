@@ -193,8 +193,7 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
     SceneActorPlacement_BeginDestinationJump(actor);
     {
         u32 damage = actor->base.reactionSoundVariant;
-        s16 *health = &actor->base.health;
-        *health -= damage;
+        actor->base.health -= damage;
     }
     {
         u32 applied = SceneActorReaction_ApplyEscalatingHit(actor);
@@ -210,10 +209,9 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
             mode = 4;
     }
     {
-        u32 *damageFlags = &actor->base.hitAttributes;
-        u32 blocked = *damageFlags & 0x20000;
+        u32 blocked = actor->base.hitAttributes & 0x20000;
         flags2CC = &actor->base.behaviorFlags;
-        flags2D8 = damageFlags;
+        flags2D8 = &actor->base.hitAttributes;
         collider = &actor->base.colliderA;
         if (!blocked) {
             if ((mode & 4) && (!SceneActor_MaskedHalfword(4, flags2D4))) {

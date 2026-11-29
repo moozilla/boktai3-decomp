@@ -13,8 +13,7 @@ u32 SceneActorControl_GetTravelProfile(struct ChaseActor *actor)
         index = 7;
     {
         u32 mask = 8;
-        u32 flags = state->flags3D4;
-        if (SceneActorControl_TestFlags(flags, mask))
+        if (SceneActorControl_TestFlags(state->flags3D4, mask))
             return gUnk_08605C3C[index] + 6;
         return gUnk_08605C3C[index];
     }

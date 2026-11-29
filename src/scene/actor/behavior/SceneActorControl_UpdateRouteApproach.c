@@ -16,11 +16,6 @@ u32 NavMesh_ConsumeProbeEvent(void *);
 u8 SceneActorBehavior_RequestDescriptorTurn(void *, void *, u32, u32, s32);
 u8 SceneActorBehavior_AccelerateTowardDescriptor(void *, void *, u32, u32, s32);
 
-static inline void BeginRouteSelection(struct ChaseActor *actor, struct SceneActorChaseGroup *nav)
-{
-    SceneActorTerrain_EnterState(actor, 0, 0, 8);
-    SceneActorTerrain_InstallControl(actor, nav->routeChoiceControl, 0x13);
-}
 void SceneActorMovement_ResolveRoutePosition(void *);
 void SceneActorControl_UpdateRouteApproach(struct ChaseActor *actor)
 {
@@ -37,9 +32,8 @@ void SceneActorControl_UpdateRouteApproach(struct ChaseActor *actor)
             *p = 0x40;
             scale = p;
         } else {
-            u16 *q = &actor->base.field2C2;
-            u16 v = *q;
-            scale = q;
+            u16 v = actor->base.field2C2;
+            scale = &actor->base.field2C2;
             if (v == 0)
                 *scale = 0x40;
         }
@@ -58,7 +52,8 @@ void SceneActorControl_UpdateRouteApproach(struct ChaseActor *actor)
         }
     } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, nav->route, 0x20, 0x20,
                                                              speed)) {
-        BeginRouteSelection(actor, nav);
+        SceneActorTerrain_EnterState(actor, 0, 0, 8);
+        SceneActorTerrain_InstallControl(actor, nav->routeChoiceControl, 0x13);
         if (!SceneActorChase_Test(gEngineFlags, 0x4800)) {
             SceneActorChase_ChooseRoute(actor);
             SceneActorMovement_ResolveRoutePosition(actor);

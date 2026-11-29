@@ -5,9 +5,7 @@ void SceneActorControl_TickGroundBob(struct ChaseActor *);
 s32 SceneActorControl_TickHiddenResponse(struct ChaseActor *actor)
 {
     u32 mask = 0x4000;
-    u16 *field;
-    field = &actor->base.motionFlags;
-    if (*field & mask) {
+    if (actor->base.motionFlags & mask) {
         u32 mask = 0x10;
         u32 *input;
         u32 *flags;

@@ -58,7 +58,8 @@ void SceneActorAttachment_BeginReturnResponse(struct ChaseActor *actor)
     source = &actor->group.homeRoute;
     destination->x = source->point->x;
     destination->z = source->point->z;
-    destination->y = HeightAt(destination);
+    destination->y =
+        SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(destination), destination);
     if (!MoveToSource(owner, actor, group, group->contactNode)) {
         SetCoordinates(&position, group);
         MoveTo(owner, actor, group, &position);

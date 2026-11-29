@@ -27,7 +27,6 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *inputActor)
     struct RoomActor *actor;
     u32 slot;
     u32 zero;
-    u8 byteZero;
     zero = SceneActorChase_TrackingFlags(&a->base.tracking, 8);
     if (zero)
         return;
@@ -45,7 +44,6 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *inputActor)
         struct SceneActorRegistryControl *control = &group->common.control;
         SceneActorChase_AndWordFlags(&a->base.behaviorFlags, ~0x141C0);
         control->counter = zero;
-        byteZero = 0;
         control->field14 = zero;
         control->timer = zero;
     }
@@ -60,7 +58,7 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *inputActor)
             one = 1;
             *field = one;
         }
-        a->base.stepDone = byteZero;
+        a->base.stepDone = 0;
         a->base.controlKind = kind;
         a->base.target = control;
         a->base.field2C8 = zero;
@@ -76,7 +74,7 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *inputActor)
             *field = state;
         }
         a->base.phase2A9 = one;
-        a->base.behavior2AA = byteZero;
+        a->base.behavior2AA = 0;
         a->base.counter2AC = zero;
         a->base.field2B1 = one;
         {

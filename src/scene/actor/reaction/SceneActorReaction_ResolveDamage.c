@@ -83,9 +83,8 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
     u32 strong;
     if (!HasPendingHit(actor)) {
         if (SceneActorReaction_ApplyAreaDamage(actor)) {
-            u16 *borrowed = &actor->base.motionFlags;
-            u32 flags = *borrowed;
-            flags2D4 = borrowed;
+            u32 flags = actor->base.motionFlags;
+            flags2D4 = &actor->base.motionFlags;
             // The clear is written in both places it applies. jump2 cross-jumps the
             // two copies into one, but reload has already loaded the 0x2CC offset for
             // each, which advances its spill rotation before IsDown.
@@ -148,10 +147,9 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
         }
     }
     {
-        u32 *damageFlags = &actor->base.hitAttributes;
-        u32 blocked = *damageFlags & 0x20000;
+        u32 blocked = actor->base.hitAttributes & 0x20000;
         flags2CC = &actor->base.behaviorFlags;
-        flags2D8 = damageFlags;
+        flags2D8 = &actor->base.hitAttributes;
         if (blocked)
             goto done;
     }

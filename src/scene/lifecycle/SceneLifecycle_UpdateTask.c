@@ -112,9 +112,8 @@ s32 SceneLifecycle_UpdateTask(struct SceneRuntimeTask *task)
         (*((u32 *)gSessionState))++;
     gRuntimeFrameCounter++;
     if (gPlayTimeCounterEnabled) {
-        s32 *counter = &gGameState->unk614;
-        if (*counter <= 0x7FFFFFFE)
-            (*counter)++;
+        if (gGameState->unk614 <= 0x7FFFFFFE)
+            gGameState->unk614++;
     }
     return 0;
 }
