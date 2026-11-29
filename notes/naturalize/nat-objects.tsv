@@ -1114,3 +1114,5 @@ src/objects/loot_deposits/callback_pool_feedback.c	LootDepositFeedback_SetState	
 src/objects/markers/interaction/InteractionMarker_TickIdle.c	InteractionMarker_TickIdle	contrived	-	8	mask locals gone, shared Flags_MaskedWord
 src/objects/markers/saved_position/SavedPositionMarker_TickIdle.c	SavedPositionMarker_TickIdle	contrived	-	1	mask locals gone, shared Flags_MaskedWord
 src/objects/markers/saved_position/SavedPositionMarker_InitializeFromScript.c	SavedPositionMarker_InitializeFromScript	contrived	-	12	all nine pointer locals, tile locals gone; stays: position pointer for the terrain height call
+src/objects/markers/interaction/InteractionMarker_InitializeFromScript.c	InteractionMarker_InitializeFromScript	contrived	-	90	unchanged: plain fields + Terrain_SampleHeight + one sprite local differ only in two PRE stack slots (gcse hash table size, needs about 4 more insns); no natural form found that adds them
+src/objects/passage_barriers/PassageBarrier_UpdateForcedDirection.c	PassageBarrier_UpdateForcedDirection	contrived	-	80	result reuse and action local gone; the unregister tail written in each branch. stays: two action returns (a combined test folds)
