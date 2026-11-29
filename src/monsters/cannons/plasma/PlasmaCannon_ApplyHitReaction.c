@@ -32,7 +32,7 @@ void PlasmaCannon_ApplyHitReaction(struct ContactCollider *sourceInput,
         *(u16 *)input = (u32)targetInput;
         if (sourceInput->reactionFlags & 0x40) {
             void *hud;
-            s32 health, a, b, direction;
+            s32 health, a, b;
             target->flashTimer = 8;
             Sound_PlaySong(0x211);
             DamageNumberDisplay_Show((void *)&target->collider, target->damage, 0,
@@ -47,15 +47,11 @@ void PlasmaCannon_ApplyHitReaction(struct ContactCollider *sourceInput,
                     a += target->hudStyle + target->hudTime;
             }
             b = target->hudStyle;
-            direction = 0;
-            if (target->collider.costFlags == 4)
-                direction = 1;
-            SceneHud_SetTimedState((u32)hud, health, a, b, direction, target->hudTime);
-            if (sourceInput->reactionFlags & 0x40)
-                goto sparks;
+            SceneHud_SetTimedState((u32)hud, health, a, b, target->collider.costFlags == 4,
+                                   target->hudTime);
         }
-        PlayerStats_AddContactHundredths(sourceInput, hit, 0);
-    sparks:
+        if (!(sourceInput->reactionFlags & 0x40))
+            PlayerStats_AddContactHundredths(sourceInput, hit, 0);
         if (sourceInput->reactionFlags & target->sparkMask) {
             s32 i;
             struct ContactPosition *vel = &frame.velocity;
