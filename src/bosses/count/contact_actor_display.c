@@ -24,9 +24,9 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct Cont
 {
     struct ContactPackedVector size;
     u32 directionMask;
-    struct ContactPosition *position;
     u32 mode;
     struct SceneGraphicsActor *actor;
+    u32 state;
     directionMask = 0x100;
     if (source->flags & directionMask)
         owner->direction = source->direction;
@@ -35,7 +35,7 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct Cont
     mode = 0;
     if (owner->targetIndex >= 0) {
         owner->retargetTimer = 250;
-        owner->targetIndex = mode;
+        owner->targetIndex = 0;
     }
     Collision_CalculateDamageResponse(source, other);
     PlayerStats_AddContactHundredths(source, other, 2);
@@ -43,24 +43,18 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct Cont
     if (actor) {
         u32 playerMode = gPlayers[0]->actionMode;
         if ((actor->graphics.stepTableKind == 1) && (playerMode != 2)) {
-            other->cost = mode;
+            other->cost = 0;
         }
     }
     size.x = 16;
     size.y = 0;
     size.z = 16;
-    {
-        u32 cost = other->cost;
-        position = &owner->position;
-        DamageNumberDisplay_Show(other, cost, 0, position, &size, mode = 1);
-    }
+    DamageNumberDisplay_Show(other, other->cost, 0, &owner->position, &size, mode = 1);
     SceneActors_AddHealthCost(other->cost);
-    {
-        u32 state = 5;
-        owner->state = state;
-        owner->enter = mode;
-        owner->stateFrame = 0;
-    }
+    state = 5;
+    owner->state = state;
+    owner->enter = mode;
+    owner->stateFrame = 0;
     if (!other->cost) {
         Sound_PlaySongChecked(0x211);
     } else {
