@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "monsters/skeleton/skeleton.h"
 #include "monsters/golem/golem.h"
@@ -172,13 +173,7 @@ void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor)
             return;
     }
     if (actor->chase.base.stepDone) {
-        u32 state = 3;
-        u32 phase = 1;
-        actor->chase.base.state2A8 = state;
-        actor->chase.base.phase2A9 = phase;
-        actor->chase.base.behavior2AA = 0;
-        actor->chase.base.counter2AC = 0;
-        actor->chase.base.field2B1 = 1;
+        SceneActorTerrain_EnterState(&actor->chase, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorApproach_UpdateRange, 60);
     } else
         ++actor->chase.base.counter2AC;

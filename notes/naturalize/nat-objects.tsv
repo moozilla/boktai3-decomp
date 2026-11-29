@@ -3224,3 +3224,4 @@ src/monsters/centipede/Centipede_TargetMarkedSegment.c	Centipede_TargetMarkedSeg
 src/monsters/centipede/CentipedeBody_ReturnToCellCenter.c	CentipedeBody_ReturnToCellCenter	minor	-	1	pass2: single-use local state helper replaced
 src/monsters/dog.c	Dog_UpdateEntryRecovery	minor	-	1	pass2: single-use local state helper replaced
 src/monsters/centipede/CentipedeBody_ReturnToCellCenter.c	CentipedeBody_ReturnToCellCenter	minor	-	1	pass2: written-out absolute values replaced with abs
+src/monsters/skeleton/skeleton.c	Skeleton_UpdateEntryRecoveryPhase	minor	-	1	pass2: parked state and phase replaced by the shared helper
