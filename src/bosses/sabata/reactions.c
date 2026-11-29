@@ -291,13 +291,12 @@ advance:
 
 void Sabata_UpdateTimedAnimation(struct SabataActorState *actor, s32 tick)
 {
+    u32 mask;
     if (actor->changed) {
         actor->changed = 0;
         Sabata_SetReactionDirection(actor, actor->requestedDirection);
-        {
-            u32 mask = 0x400004;
-            actor->flags |= mask;
-        }
+        mask = 0x400004;
+        actor->flags |= mask;
     }
     SceneActors_StartEightDirectionAnimation(actor, &actor->graphics, &actor->animationResource,
                                              0xF4, 1, 1, 4);

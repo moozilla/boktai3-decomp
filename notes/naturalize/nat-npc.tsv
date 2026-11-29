@@ -1416,3 +1416,4 @@ src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartSequen
 src/bosses/sabata/position_target.c	ActorMovement_CanReachTarget	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/sabata/combat_states.c	Sabata_WaitForAttackActivity	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,pointer-temp) did not come out singly, no hand rewrite yet
 src/bosses/sabata/reactions.c	Sabata_UpdateRemovalSequence	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
+src/bosses/sabata/reactions.c	Sabata_UpdateTimedAnimation	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
