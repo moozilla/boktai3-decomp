@@ -15,7 +15,7 @@ void ActorController_FinishDelayedTransition(struct SceneCombatActor *actor)
         *state = 0xFF;
         actor->actionReady = 1;
         actor->animationDuration = 0x5B;
-        SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)(actor));
+        SceneCombatActor_SelectFirstCollider(actor);
         actor->flags &= ~0x20;
     }
 }
