@@ -3,6 +3,7 @@
 #include "system/game_state/game_state.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
+#include "engine/math/monster_particle_random.h"
 extern const s16 gUnk_086149C4[];
 u32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);
@@ -13,7 +14,7 @@ void Armor_InitPartLunge(struct Motion0818Object *p)
     p->angle = Math_Atan2(gGameState->positionX - p->x, gGameState->positionZ - p->z);
     p->targetRotation = 0xA0 - p->angle;
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    choice = *(const u16 *)((gRandomIndex * 2) + (u32)((const u16 *)RANDOM_TABLE_ADDR));
+    choice = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
     choice &= 1;
     p->turnDirection = Sword_OrbitDirection(choice);
     p->done = 1;
