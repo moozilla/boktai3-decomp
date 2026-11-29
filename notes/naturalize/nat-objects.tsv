@@ -2774,3 +2774,4 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingShrink	minor	-	1	pas
 src/ui/title/tutorial_otenko.c	TutorialOtenko_ConfigureFromScript	minor	-	1	pass2: ROM addresses priority and flags through the controller and the position through the sprite pointer; both uniform forms mismatch
 src/ui/title/tutorial_otenko.c	TutorialOtenko_HideAuxiliarySprites	minor	-	1	pass2: ROM computes two widget addresses first; direct accesses and a loop both mismatch
 src/ui/books/collection/collection.c	Collection_UpdateCountDigits	minor	-	1	pass2: entry count named; stray argument removed
+src/ui/books/forging_book/ForgingBook_IsItemDiscovered.c	ForgingBook_IsItemDiscovered	minor	-	1	pass2: masks named
