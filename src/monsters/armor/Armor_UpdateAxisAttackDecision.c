@@ -28,24 +28,27 @@ void ActorController_SetBehavior(void *, s32);
 void ActorController_SetBehaviorIfFinished(void *, s32);
 s32 Armor_IsSequenceIncomplete(void *);
 
-#define ARMOR_BRANCH_FACING_Z(actor, delta, aligned, unaligned) do { \
-    if ((delta) < 0) { \
-        if ((actor)->facing == 192) \
-            goto aligned; \
-    } else if ((actor)->facing == 64) \
-        goto aligned; \
-    goto unaligned; \
-} while (0)
+#define ARMOR_BRANCH_FACING_Z(actor, delta, aligned, unaligned)                                    \
+    do {                                                                                           \
+        if ((delta) < 0) {                                                                         \
+            if ((actor)->facing == 192)                                                            \
+                goto aligned;                                                                      \
+        } else if ((actor)->facing == 64)                                                          \
+            goto aligned;                                                                          \
+        goto unaligned;                                                                            \
+    } while (0)
 
-#define ARMOR_ABSOLUTE_COMPONENT(magnitude, value) do { \
-    if ((value) < 0) \
-        (magnitude) = -(value); \
-} while (0)
+#define ARMOR_ABSOLUTE_COMPONENT(magnitude, value)                                                 \
+    do {                                                                                           \
+        if ((value) < 0)                                                                           \
+            (magnitude) = -(value);                                                                \
+    } while (0)
 
-#define ARMOR_BRANCH_OUTSIDE_GRID(magnitude, maximum, label) do { \
-    if ((magnitude) > (maximum)) \
-        goto label; \
-} while (0)
+#define ARMOR_BRANCH_OUTSIDE_GRID(magnitude, maximum, label)                                       \
+    do {                                                                                           \
+        if ((magnitude) > (maximum))                                                               \
+            goto label;                                                                            \
+    } while (0)
 
 static inline void Armor_MarkAttack(u8 *decision)
 {
@@ -62,10 +65,9 @@ void Armor_UpdateAxisAttackDecision(struct ArmorDecisionActor *p)
     s32 ax;
     s32 ay;
     s32 az;
-    s16 *cooldown = &p->attackCooldown;
 
-    if (*cooldown > 0)
-        --*cooldown;
+    if (p->attackCooldown > 0)
+        --p->attackCooldown;
     if ((p->phase != 255) && (p->behavior != 20))
         return;
     dx = gGameState->positionX - p->body.position.x;
@@ -105,8 +107,7 @@ void Armor_UpdateAxisAttackDecision(struct ArmorDecisionActor *p)
                     ActorController_SetBehavior(p, 10);
                     return;
                 } else if (zDelta == 0) {
-                    s32 gridX = dx;
-                    if (gridX < 0) {
+                    if (dx < 0) {
                         if (p->facing == 128)
                             goto aligned1;
                     } else if (p->facing == 0)
@@ -189,8 +190,7 @@ void Armor_UpdateAxisAttackDecision(struct ArmorDecisionActor *p)
                     break;
                 }
             far:
-                if (++p->collisionCooldown > 300 &&
-                    Armor_IsSequenceIncomplete(&p->sequence)) {
+                if (++p->collisionCooldown > 300 && Armor_IsSequenceIncomplete(&p->sequence)) {
                     ActorController_SetBehavior(p, 31);
                     p->collisionCooldown = 0;
                     break;
@@ -200,7 +200,7 @@ void Armor_UpdateAxisAttackDecision(struct ArmorDecisionActor *p)
                 break;
 
             case 1:
-                if (*cooldown <= 0) {
+                if (p->attackCooldown <= 0) {
                     ActorController_SetBehavior(p, 6);
                     *decision = mode;
                     p->secondaryCooldown = mode;
