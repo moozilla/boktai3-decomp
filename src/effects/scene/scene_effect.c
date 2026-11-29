@@ -376,13 +376,12 @@ void SceneEffect_UpdateRecoil(struct SceneEffectActor *actor)
     }
 }
 
-extern const u8 gUnk_0824F67C[];
+extern void *const gUnk_0824F67C[];
 
 void SceneEffect_UpdateActor(void *arg)
 {
     struct SceneEffectActor *actor = arg;
-    const u32 *callbacks = (const u32 *)gUnk_0824F67C;
-    Callback_InvokeActor(actor, (void *)callbacks[actor->state]);
+    Callback_InvokeActor(actor, gUnk_0824F67C[actor->state]);
     Collider_Refresh(&actor->collider);
     Collider_SetPosition(&actor->collider, &actor->animation.position, 0);
 }
