@@ -3879,3 +3879,4 @@ src/player/stats/PlayerAction_BeginMode24.c	PlayerAction_BeginMode24	minor	-	1	p
 src/player/state/Player_InitState25.c	Player_InitState25	minor	-	1	pass2: inline mask test loads the field before the constant (shape 2); the shared accessor stays
 src/player/state/Player_BeginPositionRequest.c	Player_BeginPositionRequest	minor	-	1	pass2: inline mask test loads the field before the constant (shape 2); the shared accessor stays
 src/player/cutscene/player_script_stats.c	ScriptActor_SetPositionFromScript	minor	-	1	pass2: script position reader takes struct SceneVec *
+src/player/cutscene/player_script_stats.c	ScriptActor_SetEnergyMaxFromScript	minor	-	1	pass2: keyword written as a character

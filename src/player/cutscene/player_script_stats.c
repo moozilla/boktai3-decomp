@@ -102,7 +102,7 @@ void ScriptActor_SetEnergyMaxFromScript(void)
     s32 index = Script_GetActorIndex();
     player = gPlayers[index];
     if (player) {
-        u32 result = Script_GetKeywordValue(0x65, player->maximumStatB);
+        u32 result = Script_GetKeywordValue('e', player->maximumStatB);
         player->currentStatB = result;
         gGameState->unk2c = result;
     }
