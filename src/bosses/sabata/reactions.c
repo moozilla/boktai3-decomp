@@ -569,15 +569,14 @@ void Sabata_UpdateChargePaletteSequence(struct SabataActorState *eventActor)
 
 void Sabata_UpdateSongStopTransition(struct SabataActorState *actor)
 {
+    u32 mask;
     if (actor->changed) {
         actor->changed = 0;
         Sabata_EnterSequenceStep(actor, 0);
         Sound_StopSong(0x239);
     }
-    {
-        u32 mask = 0x400004;
-        actor->flags |= mask;
-    }
+    mask = 0x400004;
+    actor->flags |= mask;
     switch (actor->stateReset) {
         case 0:
             if (++actor->pendingAction > 8 && !actor->paletteTimer) {
