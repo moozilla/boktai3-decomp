@@ -1027,7 +1027,7 @@ void SceneActorReaction_WaitHiddenForAdjacentTarget(struct ChaseActor *a)
             a->base.counter2AC++;
     } else {
         SceneActorTerrain_EnterState(a, 0, 0, 2);
-        SceneActorChase_SetControl(a, (void *)SceneActor_BeginReactionAnimation, 41);
+        SceneActorChase_SetControl(a, SceneActor_BeginReactionAnimation, 41);
     }
 }
 
