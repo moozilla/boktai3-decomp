@@ -1156,17 +1156,16 @@ void Golem_UpdateChargeWindup(struct ChaseActor *actor, u32 frame)
     struct GolemChargeContext *context = actor->base.context;
     struct SceneActorBody *body = &actor->base.body;
     u8 directionVariant, mirror;
+    u32 mask;
     if (SceneActorReaction_TakePrepared(actor)) {
         actor->base.restart = 0;
         context->pendingHits = 0;
     }
     Golem_GetDirectionVariant(actor, &directionVariant, &mirror);
     Golem_SelectAnimation(actor, 8, directionVariant, Golem_MirrorFlags(mirror));
-    {
-        u32 mask = 0x20;
-        mask |= actor->base.reactionFlags;
-        actor->base.reactionFlags = mask;
-    }
+    mask = 0x20;
+    mask |= actor->base.reactionFlags;
+    actor->base.reactionFlags = mask;
     Golem_SetMotionFlags(actor, 0x100);
     if ((frame & 3) == 0) {
         struct ContactPosition velocity, size;
