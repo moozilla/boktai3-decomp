@@ -31,17 +31,17 @@ void Statue_SpawnProjectile(struct Statue *statue)
     struct ContactPosition delta;
     struct ContactPosition position;
     struct ContactPosition *raised = &position;
+    struct ContactPosition *sum;
+    const struct ContactPosition *offset;
     *raised = statue->sprite.position;
     raised->y += 300;
     polar(&delta, (statue->facing << 6) + 192, 128);
-    {
-        struct ContactPosition *sum = &position;
-        const struct ContactPosition *offset = &delta;
+    sum = &position;
+    offset = &delta;
 
-        position.x += delta.x;
-        sum->y += offset->y;
-        sum->z += offset->z;
-    }
+    position.x += delta.x;
+    sum->y += offset->y;
+    sum->z += offset->z;
     ProjectileConfig_Init(config);
     ProjectileConfig_SetAppearance(config, 0x7e7c, 0, 0x229);
     ProjectileConfig_SetCollision(config, 0, 0x200000, statue->attackX, statue->attackY,
