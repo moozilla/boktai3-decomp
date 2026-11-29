@@ -1227,7 +1227,7 @@ void Ghost_ClearActionFlags(struct ChaseActor *actor)
     SceneActorChase_ClearMotionFlagComponent(actor, 0x100);
     tracking = &actor->base.tracking;
     trackingMask = ~8;
-    tracking->flags = tracking->flags & trackingMask;
+    tracking->flags &= trackingMask;
     actionFlags = &((struct Ghost *)actor->base.context)->flags;
     actionMask = ~0x10;
     *actionFlags = *actionFlags & actionMask;
