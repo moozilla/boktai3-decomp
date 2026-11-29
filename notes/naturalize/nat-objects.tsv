@@ -2534,3 +2534,4 @@ src/ui/save/scene_tilemap.c	SceneTilemap_SetScrollSource	minor	-	1	pass2: gScene
 src/ui/save/scene_tilemap.c	SceneTilemap_CopyScrollSourceState	minor	-	1	pass2: gSceneCamera is declared struct Camera * / struct SceneArcCamera * by shared headers and reused by this panel; a cast is needed without a union or a second declaration
 src/ui/save/scene_tilemap.c	SceneTilemap_GetScrollLimit	minor	-	1	pass2: gSceneCamera is declared struct Camera * / struct SceneArcCamera * by shared headers and reused by this panel; a cast is needed without a union or a second declaration
 src/ui/hud/display/hud_stat_display.c	Hud_DrawPlayerValue	minor	-	1	pass2: maximum named
+src/ui/pause/menu/pause_menu.c	PauseMenu_HideAllSprites	minor	-	2	pass2: sprite pointer temp removed
