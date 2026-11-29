@@ -1106,3 +1106,4 @@ src/objects/items/collectible/Collectible_UpdateEntry.c	Collectible_UpdateEntry	
 src/objects/items/sprite_drop/CallbackPool_InvokeActiveSmall.c	CallbackPool_InvokeActiveSmall	contrived	-	9	hand-built addresses gone: the _call_via_r1 call was an ordinary callback call; callback field typed
 src/objects/loot_deposits/LootDeposit_CreateFromScript.c	LootDeposit_CreateFromScript	contrived	-	40	optional reads written as ternaries, argument loop and script store plain, helper gone. stays: render pointer (removing grows the frame)
 src/objects/loot_deposits/LootDeposit_UpdateMemberSway.c	LootDeposit_UpdateMemberSway	contrived	-	20	one truncating shift helper replaces the three copies
+src/objects/loot_deposits/LootDeposit_UpdateMemberProximity.c	LootDeposit_UpdateMemberProximity	contrived	-	12	one shift helper, typed clear. stays: flag test helper and active local (mask/flag order), nested condition ifs

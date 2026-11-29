@@ -1,29 +1,20 @@
 #include "global.h"
+#include "gba/macro.h"
+#include "gba/syscall.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "objects/loot_deposits/callback_pool.h"
 #include "player/player.h"
 
 extern const s16 gUnk_086149C4[];
-static inline s32 Scale(s32 x)
+// concession-ok(literal-param): arithmetic shift toward zero, a general helper (Math_ShiftTowardZero as a conditional expression) called with different counts
+static inline s32 ShiftTowardZero(s32 x, u32 bits)
 {
-    if (x >= 0)
-        return x >> 12;
-    return -((-x) >> 12);
+    return x >= 0 ? x >> bits : -((-x) >> bits);
 }
-static inline void Clear(void *p)
+static inline void ClearPosition(struct ContactPosition *position)
 {
-    u32 zero = 0;
-    CpuSet(&zero, p, 0x05000002);
-}
-static inline s32 LootDeposit_ProjectComponent(s32 x)
-{
-    s32 result;
-    if (x >= 0)
-        result = x >> 12;
-    else
-        result = -((-x) >> 12);
-    return result;
+    CpuFill32(0, position, sizeof(*position));
 }
 
 static inline u32 LootDeposit_TestPlayerFlag(const struct Player *player, u8 mask)
@@ -39,15 +30,15 @@ void LootDeposit_UpdateMemberProximity(void *unused, struct CallbackPoolEntry *e
         entry->frame = 0;
         entry->sprite.flags = (entry->sprite.flags & ~1) | 2;
         entry->defeated = 0;
-        Clear(&entry->swayRadius);
+        ClearPosition(&entry->swayRadius);
         entry->swayRadius.x = 41;
         entry->swayRadius.z = 148;
-        x = LootDeposit_ProjectComponent(entry->swayRadius.x *
-                                         gUnk_086149C4[(entry->sprite.attribute + 64) & 255]) +
-            Scale(entry->swayRadius.z * gUnk_086149C4[entry->sprite.attribute]);
-        z = LootDeposit_ProjectComponent(
-                -(entry->swayRadius.x * gUnk_086149C4[entry->sprite.attribute])) +
-            Scale(entry->swayRadius.z * gUnk_086149C4[(entry->sprite.attribute + 64) & 255]);
+        x = ShiftTowardZero(
+                entry->swayRadius.x * gUnk_086149C4[(entry->sprite.attribute + 64) & 255], 12) +
+            ShiftTowardZero(entry->swayRadius.z * gUnk_086149C4[entry->sprite.attribute], 12);
+        z = ShiftTowardZero(-(entry->swayRadius.x * gUnk_086149C4[entry->sprite.attribute]), 12) +
+            ShiftTowardZero(
+                entry->swayRadius.z * gUnk_086149C4[(entry->sprite.attribute + 64) & 255], 12);
         entry->sprite.position.x = entry->savedPosition.x + x;
         entry->sprite.position.z = z + entry->savedPosition.z;
     }
