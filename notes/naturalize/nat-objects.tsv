@@ -3958,3 +3958,4 @@ src/player/effects/spiral_trail/moving_glyph.c	MovingSprite_Initialize	minor	-	1
 src/player/effects/spiral_trail/sub_08236F48.c	sub_08236F48	minor	-	1	pass2: SceneVec and ContactPosition casts need Player.position retyped
 src/player/effects/spiral_trail/ActorAttachment_Initialize.c	ActorAttachment_Initialize	minor	-	1	pass2: SceneVec and ContactPosition casts need Player.position retyped
 src/player/core/player_core.c	Player_IsActionBlocked	minor	-	1	pass2: comma assignment in the condition removed
+src/player/appearance/player_visuals.c	Player_EmitQueuedEffects	minor	-	1	pass2: do loop replaced
