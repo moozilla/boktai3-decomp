@@ -33,6 +33,7 @@ void PositionedEffect_InitContactCollider(struct VanargandPairAttack *actor)
 {
     struct PositionedPackedVector size, offset;
     struct ContactCollider *collider = &actor->damageSource;
+    u8 direction;
 
     size.x = 256;
     size.y = 256;
@@ -44,10 +45,8 @@ void PositionedEffect_InitContactCollider(struct VanargandPairAttack *actor)
     Collider_SetPosition(collider, &actor->animation.position, 0);
     Collider_SetCallback(collider, PositionedEffect_ReceiveContact, actor);
     Collider_SetBodyProperties(collider, 10, 2048, 0);
-    {
-        u8 direction = 32;
-        actor->damageSource.direction = direction;
-    }
+    direction = 32;
+    actor->damageSource.direction = direction;
     Collider_Refresh(collider);
 }
 
