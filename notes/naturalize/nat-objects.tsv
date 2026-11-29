@@ -1253,3 +1253,4 @@ src/scene/areas/AreaEffect_ScaleLinkGainAtPosition.c	AreaEffect_ScaleLinkGainAtP
 src/scene/areas/AreaEffect_IsLinkPlayerCovered.c	AreaEffect_IsLinkPlayerCovered	contrived	-	3	goto labels replaced by early returns
 src/scene/areas/AreaEffect_TestPlayerCoverage.c	AreaEffect_TestPlayerCoverage	contrived	-	20	goto labels replaced by early returns; the pending-action test is one named bool. Stays: the u16 action local feeding it (a direct == 1 loads the global after the zero)
 src/scene/areas/AreaEffect_Tick.c	AreaEffect_Tick	contrived	-	5	zero-then-set pending local replaced by one named bool. Stays: the u16 action local feeding it
+src/scene/camera/Camera_SetSway.c	Camera_SetSway	contrived	-	4	the known-zero argument is no longer stored as zero. Stays: the casts of the u8* gActiveCamera global (typed in engine/ram.h, shared header; a local pointer changes the reloads)
