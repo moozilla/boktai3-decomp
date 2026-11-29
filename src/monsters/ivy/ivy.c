@@ -958,7 +958,7 @@ void Ivy_WaitForHold(struct ChaseActor *actor)
 
 void Ivy_ClearAnimationRestartFlag(struct ChaseActor *actor)
 {
-    if (actor->base.field2B1 != 0)
+    if (actor->base.field2B1)
         actor->base.field2B1 = 0;
 }
 

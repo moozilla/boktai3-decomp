@@ -2063,3 +2063,4 @@ src/monsters/golem/golem_2.c	Golem_TickFacingQuadrant	minor	-	0	automatic pass r
 src/monsters/golem/golem_2.c	Golem_UpdateEffectsAndContacts	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (flag-accessor) did not come out that way
 src/monsters/mummy/mummy.c	Mummy_UpdateIdle	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (control-flow) did not come out that way
 src/monsters/mummy/mummy_entry.c	Mummy_GetAnimationStepOffset	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant) did not come out that way
+src/monsters/ivy/ivy.c	Ivy_ClearAnimationRestartFlag	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (control-flow) did not come out that way
