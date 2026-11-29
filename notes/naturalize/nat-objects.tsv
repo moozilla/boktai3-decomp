@@ -1927,3 +1927,4 @@ src/objects/solar_stand/ResourceStation_InitializeSprite.c	ResourceStation_Initi
 src/objects/solar_stand/ResourceStation_Initialize.c	ResourceStation_Initialize	minor	-	0	ROM value reuse or player struct casts
 src/objects/passage_barriers/PassageBarrier_TestPlayerCell.c	PassageBarrier_TestPlayerCell	minor	-	0	ROM value reuse or player struct casts
 src/objects/passage_barriers/PassageBarrier_InitializeFromScript.c	PassageBarrier_InitializeFromScript	minor	-	1	
+src/objects/quest_barriers/QuestBarrier_InitializeFromScript.c	QuestBarrier_InitializeFromScript	minor	-	2	
