@@ -2,18 +2,18 @@
 
 void SceneAnimation_UpdateSlotSequenceFourReveal(struct Nidhoggr *boss, int i)
 {
+    struct ContactCollider *collider;
+    u32 mask;
     if (!boss->rowInitFlag[i]) {
         boss->rows[i].flags &= ~1;
         Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 4, 2, 4);
         boss->rowInitFlag[i]++;
         boss->rowDoneFlag[i] = 0;
-        {
-            struct ContactCollider *collider =
-                (struct ContactCollider *)(i * sizeof(struct ContactCollider) + (u32)boss + 0x66d8);
-            u32 mask = ~4;
+        collider =
+            (struct ContactCollider *)(i * sizeof(struct ContactCollider) + (u32)boss + 0x66d8);
+        mask = ~4;
 
-            collider->flags &= mask;
-        }
+        collider->flags &= mask;
         Sound_PlaySongChecked(0x3fe);
     }
     if (Anim_Step(&boss->rows[i], &boss->animHdr)) {
