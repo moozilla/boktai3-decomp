@@ -73,8 +73,7 @@ void Crow_OnBodyContact(struct SceneActorBehaviorContactView *source,
 
 void Crow_OnIdleAnimation(struct ChaseActor *actor)
 {
-    if (actor->base.field2B2)
-        actor->base.field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->base.field2B2);
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     Crow_PlayAnimationCue(actor);
 }
