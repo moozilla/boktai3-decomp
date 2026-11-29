@@ -7,6 +7,7 @@ s32 Save_VerifyBlock(u16 start, s32 length)
     u16 header[4];
     u16 calc[2];
     u16 buf[4];
+    u16 error;
     calc[0] = 0;
     calc[1] = 0;
     for (i = 0; i < blocks; address++, i++) {
@@ -18,12 +19,10 @@ s32 Save_VerifyBlock(u16 start, s32 length)
             calc[1] += buf[k];
         }
     }
-    {
-        u16 error = Eeprom_ReadBlock(address, header);
+    error = Eeprom_ReadBlock(address, header);
 
-        calc[0] ^= header[0];
-        if (error || calc[0] || calc[1] != header[1] || length != header[2])
-            return -1;
-    }
+    calc[0] ^= header[0];
+    if (error || calc[0] || calc[1] != header[1] || length != header[2])
+        return -1;
     return 0;
 }
