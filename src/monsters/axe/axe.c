@@ -132,28 +132,28 @@ static inline s32 Absolute(s32 value)
     return value;
 }
 
-void Axe_UpdateReturningTrail(struct ChaseActor *p, s32 frame)
+void Axe_UpdateReturningTrail(struct ChaseActor *actor, s32 frame)
 {
-    struct Axe *trail = p->base.context;
+    struct Axe *trail = actor->base.context;
     u32 previous;
-    if (SceneActorControl_TakeFlag(&p->base.field2B2)) {
-        ((struct RotatingDrawable *)p->base.drawable)->flags |= 2;
-        Velocity(&trail->trailVelocity, p->base.tracking.heading, 12);
-        trail->trailHeading = p->base.tracking.heading;
-        trail->trailPosition = p->base.body.position;
-        trail->trailAngle = ((struct RotatingDrawable *)p->base.drawable)->angle;
+    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+        ((struct RotatingDrawable *)actor->base.drawable)->flags |= 2;
+        Velocity(&trail->trailVelocity, actor->base.tracking.heading, 12);
+        trail->trailHeading = actor->base.tracking.heading;
+        trail->trailPosition = actor->base.body.position;
+        trail->trailAngle = ((struct RotatingDrawable *)actor->base.drawable)->angle;
         trail->trailSpinRate = 1;
     }
-    previous = ((struct RotatingDrawable *)p->base.drawable)->angle;
-    ((struct RotatingDrawable *)p->base.drawable)->angle = previous - trail->trailSpinRate;
+    previous = ((struct RotatingDrawable *)actor->base.drawable)->angle;
+    ((struct RotatingDrawable *)actor->base.drawable)->angle = previous - trail->trailSpinRate;
     if ((frame & 1) && trail->trailSpinRate <= 11)
         trail->trailSpinRate++;
-    Axe_UpdateTrailColliders(p);
-    if ((s32)previous < ((struct RotatingDrawable *)p->base.drawable)->angle)
+    Axe_UpdateTrailColliders(actor);
+    if ((s32)previous < ((struct RotatingDrawable *)actor->base.drawable)->angle)
         Sound_PlaySong(0x169);
     if (frame <= 119) {
         struct ContactPosition delta;
-        ActorPhase_EmitTrailSprite(p, &trail->trailPosition, trail->trailAngle);
+        ActorPhase_EmitTrailSprite(actor, &trail->trailPosition, trail->trailAngle);
         Advance(&trail->trailPosition, &trail->trailVelocity);
         trail->trailAngle -= trail->trailAngleDecay;
         Vanargand_Difference(&delta, (void *)&gPlayers[0]->position, &trail->trailPosition);
@@ -162,16 +162,16 @@ void Axe_UpdateReturningTrail(struct ChaseActor *p, s32 frame)
         Velocity(&trail->trailVelocity, trail->trailHeading, trail->returningTrailSpeed);
     } else {
         struct ContactPosition delta;
-        ActorPhase_EmitTrailSprite(p, &trail->trailPosition, trail->trailAngle);
+        ActorPhase_EmitTrailSprite(actor, &trail->trailPosition, trail->trailAngle);
         Advance(&trail->trailPosition, &trail->trailVelocity);
         trail->trailAngle -= 6;
-        Vanargand_Difference(&delta, &p->base.body.position, &trail->trailPosition);
+        Vanargand_Difference(&delta, &actor->base.body.position, &trail->trailPosition);
         if (Absolute(AngleDifference(Math_Atan2(delta.x, delta.z), trail->trailHeading)) > 12)
             trail->trailHeading += 6;
         Velocity(&trail->trailVelocity, trail->trailHeading, 8);
         if (LengthSquared(&delta) <= 1023 || frame > 600) {
-            trail->trailPosition = p->base.body.position;
-            SceneActorChase_SetControl(p, SceneActorControl_SettleRotation, 0x29);
+            trail->trailPosition = actor->base.body.position;
+            SceneActorChase_SetControl(actor, SceneActorControl_SettleRotation, 0x29);
         }
     }
 }
