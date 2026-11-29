@@ -1915,3 +1915,15 @@ src/objects/coffin/tether_actor.c	TetherActor_UpdateReverseDirectedState	minor	-
 src/objects/coffin/tether_actor.c	TetherActor_UpdateRoamingState	minor	-	0	heading mask local only changes registers; stays
 src/objects/warp_circle/WarpCircle_LowerLift.c	WarpCircle_LowerLift	minor	-	2	
 src/objects/quest_barriers/QuestBarrier_Tick.c	QuestBarrier_Tick	minor	-	1	
+src/objects/quest_barriers/QuestBarrier_Tick.c	QuestBarrier_Tick	minor	-	0	plain forms change the generated code
+src/objects/solar_stand/ResourceStation_UpdateAnimation.c	ResourceStation_UpdateAnimation	minor	-	0	plain forms change the generated code
+src/objects/solar_stand/ResourceStation_UpdateDigits.c	ResourceStation_UpdateDigits	minor	-	0	plain forms change the generated code
+src/objects/passage_barriers/PassageBarrier_UpdateForcedDirection.c	PassageBarrier_UpdateForcedDirection	minor	-	0	plain forms change the generated code
+src/objects/quest_barriers/QuestBarrier_RequestBreakOnContact.c	QuestBarrier_RequestBreakOnContact	minor	-	0	plain forms change the generated code
+src/objects/quest_barriers/QuestBarrier_EmitBreakParticles.c	QuestBarrier_EmitBreakParticles	minor	-	0	plain forms change the generated code
+src/objects/warp_circle/WarpCircle_ConsumeTriggers.c	WarpCircle_ConsumeTriggers	minor	-	0	plain forms change the generated code
+src/objects/warp_circle/WarpCircle_InitParticles.c	WarpCircle_InitParticles	minor	-	0	plain forms change the generated code
+src/objects/solar_stand/ResourceStation_InitializeSprite.c	ResourceStation_InitializeSprite	minor	-	0	ROM value reuse or player struct casts
+src/objects/solar_stand/ResourceStation_Initialize.c	ResourceStation_Initialize	minor	-	0	ROM value reuse or player struct casts
+src/objects/passage_barriers/PassageBarrier_TestPlayerCell.c	PassageBarrier_TestPlayerCell	minor	-	0	ROM value reuse or player struct casts
+src/objects/passage_barriers/PassageBarrier_InitializeFromScript.c	PassageBarrier_InitializeFromScript	minor	-	1	

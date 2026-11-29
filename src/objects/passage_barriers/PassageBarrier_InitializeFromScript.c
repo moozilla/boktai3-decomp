@@ -5,7 +5,7 @@ void PassageBarrier_UpdateForcedDirection(struct CellGate *);
 void PassageBarrier_UpdateConditionalBarrier(struct CellGate *);
 s32 PassageBarrier_InitializeFromScript(struct CellGate *gate, u32 id)
 {
-    struct ContactPackedVector position;
+    struct ContactPosition position;
 
     u32 value;
     u32 cell;
@@ -26,7 +26,7 @@ s32 PassageBarrier_InitializeFromScript(struct CellGate *gate, u32 id)
         position.y = 0;
         position.z = 0;
     }
-    cell = SceneActorTerrain_GetCellIndex((const struct ContactPosition *)&position);
+    cell = SceneActorTerrain_GetCellIndex(&position);
     gate->cell = cell;
     gate->height = position.y >> 8;
     if (Script_SeekToKeyword('R'))
