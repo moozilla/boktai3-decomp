@@ -3,6 +3,7 @@
 #include "effects/sprites/sprite_effect_controller.h"
 #include "system/clock/sun_clock.h"
 #include "player/player_slot_status.h"
+#include "effects/scene/effect_part.h"
 
 static inline void StrikeTrap_SetManager(struct CollisionManager *manager)
 {
@@ -36,7 +37,7 @@ static inline void StrikeTrap_SetMode(struct CollisionSlot *slot, u32 mode)
 }
 
 void StrikeTrap_ReceiveHit(struct SceneCollider *collider, struct CollisionOther *other,
-                                    struct CollisionSlot *slot)
+                           struct CollisionSlot *slot)
 {
     if (SceneCollider_ReadReactionFlags(collider, 0x4000) == 0) {
         u32 attackBits = SceneCollider_ReadContactFlags(collider, 0xe00);
@@ -118,100 +119,32 @@ static inline u32 randomDelay(void)
         return value;
     }
 }
-void StrikeTrap_UpdateIdleAnimation(struct CollisionManager *manager,
-                                             struct CollisionSlot *p)
+void StrikeTrap_UpdateIdleAnimation(struct CollisionManager *manager, struct CollisionSlot *slot)
 {
-    struct SpriteDrawable *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u8 done;
-    if (p->entered) {
-        p->entered = 0;
-        Effect_SetOrigin(&p->sprite, -4, -4);
-        SpriteDrawable_SelectTileFrame(&p->sprite, manager->animationGraphics, 0);
-        Anim_SetSequence(&p->anim, manager->idleResource, 8, 0, 0);
-        p->sprite.flags &= ~1;
-        p->delay = randomDelay();
+    u32 done;
+    if (slot->entered) {
+        slot->entered = 0;
+        Effect_SetOrigin(&slot->sprite, -4, -4);
+        SpriteDrawable_SelectTileFrame(&slot->sprite, manager->animationGraphics, 0);
+        Anim_SetSequence(&slot->anim, manager->idleResource, 8, 0, 0);
+        slot->sprite.flags &= ~1;
+        slot->delay = randomDelay();
     }
-    {
-        u32 flags = p->sprite.flags;
-        if (flags & 1) {
-            if (p->timer++ > p->delay) {
-                p->timer = 0;
-                p->delay = randomDelay();
-                Effect_SetOrigin(&p->sprite, -4, -4);
-                SpriteDrawable_SelectTileFrame(&p->sprite, manager->animationGraphics, 0);
-                Anim_SetSequence(&p->anim, manager->idleResource, 8, 0, 0);
-                p->sprite.flags &= ~1;
-            }
-        } else {
-            o = &p->sprite;
-            {
-                struct SpriteEffectTileResource *graphics = manager->animationGraphics;
-                a = &p->anim;
-                entry = a->commands + a->index;
-                {
-                    u32 factor = *entry >> 6;
-                    o->tile = (o->width >> 3) * (o->height >> 3) * factor + graphics->tileBase;
-                }
-            }
-            {
-                union DisplaySequenceControl control;
-                u32 bit, first;
-                control.raw = a->flags;
-                bit = 1;
-                first = (u8)(control.raw & bit);
-                if (first != (((*entry & 0x30) >> 4) & bit))
-                    o->flags |= 4;
-                else
-                    o->flags &= ~4;
-            }
-            {
-                union DisplaySequenceControl control;
-                u32 bit, first;
-                control.raw = a->flags;
-                bit = 2;
-                first = (u8)(control.raw & bit);
-                if (first != (((*entry & 0x30) >> 4) & bit))
-                    o->flags |= 8;
-                else
-                    o->flags &= ~8;
-            }
-            if (++a->elapsed >= a->duration) {
-                a->elapsed = 0;
-                if (a->flags & 4) {
-                    if (a->index == 0) {
-                        if (a->flags & 8) {
-                            a->elapsed = a->duration;
-                        } else {
-                            a->index = a->frameCount - 1;
-                        }
-                        done = 1;
-                    } else {
-                        a->index--;
-                        done = 0;
-                    }
-                } else {
-                    if (++a->index >= a->frameCount) {
-                        if ((u8)(a->flags & 8)) {
-                            a->elapsed = a->duration;
-                            a->index = a->frameCount - 1;
-                            done = 1;
-                        } else {
-                            a->index = 0;
-                            done = 1;
-                        }
-                    } else
-                        done = 0;
-                }
-                entry = a->commands + a->index;
-                a->duration = ((*entry & 15) * a->speed) >> 6;
-            } else
-                done = 0;
-            p->done = done;
-            if (done)
-                p->sprite.flags |= 1;
+    if (slot->sprite.flags & 1) {
+        if (slot->timer++ > slot->delay) {
+            slot->timer = 0;
+            slot->delay = randomDelay();
+            Effect_SetOrigin(&slot->sprite, -4, -4);
+            SpriteDrawable_SelectTileFrame(&slot->sprite, manager->animationGraphics, 0);
+            Anim_SetSequence(&slot->anim, manager->idleResource, 8, 0, 0);
+            slot->sprite.flags &= ~1;
         }
+    } else {
+        done = EffectPart_StepSequence((struct SceneParticleEffect *)&slot->sprite,
+                                       (const u16 *)manager->animationGraphics, &slot->anim);
+        slot->done = done;
+        if (done)
+            slot->sprite.flags |= 1;
     }
 }
 
@@ -226,8 +159,7 @@ void StrikeTrap_UpdateHitDelayAnimation(u32 x, struct CollisionSlot *slot)
     }
 }
 
-void StrikeTrap_UpdateHitAnimation(struct CollisionManager *manager,
-                                            struct CollisionSlot *p)
+void StrikeTrap_UpdateHitAnimation(struct CollisionManager *manager, struct CollisionSlot *p)
 {
     struct SpriteDrawable *o;
     struct DisplaySequenceState *a;

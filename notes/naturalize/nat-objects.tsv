@@ -1066,3 +1066,4 @@ src/objects/solar_stand/ResourceStation_InitializeCollider.c	ResourceStation_Ini
 src/objects/solar_stand/ResourceStation_Initialize.c	ResourceStation_Initialize	contrived	-	20	typed station, four plain zero stores
 src/objects/solar_stand/ResourceStation_CreateFromScript.c	ResourceStation_CreateFromScript	contrived	-	10	typed station, direct Initialize call
 src/objects/strike_crystal.c	StrikeCrystal_Initialize	contrived	-	12	position is a plain EmitterVec, collider/resource/sprite pointer locals and casts gone, setFrame helper for frame 0; stays: SceneExtent size/offset
+src/objects/strike_traps.c	StrikeTrap_UpdateIdleAnimation	contrived	-	6	uses the shared EffectPart_StepSequence instead of the pasted step; stays: two layout casts to the shared effect-part types
