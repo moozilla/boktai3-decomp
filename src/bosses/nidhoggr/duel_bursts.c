@@ -129,9 +129,10 @@ s32 NidhoggrDuelBurst_Update(struct ContactBurst *effect)
         u32 previous = effect->previousEnabled;
         struct ContactCollider *collider = &effect->collider;
         if (previous) {
-            s32 index = 0;
-            const u16 *randomTable = (const u16 *)RANDOM_TABLE_ADDR;
-            do {
+            s32 index;
+            const u16 *randomTable;
+
+            for (index = 0, randomTable = (const u16 *)RANDOM_TABLE_ADDR; index <= 7; index++) {
                 u32 sample;
                 s32 direction;
                 PARTICLE_RANDOM_DRAW(sample, randomTable, gRandomIndex);
@@ -140,8 +141,7 @@ s32 NidhoggrDuelBurst_Update(struct ContactBurst *effect)
                 direction += sample;
                 ImpactFragment_Spawn((struct DirectionalParticleSource *)effect, direction,
                                      NidhoggrDuelBurst_RandomParticleFrame());
-                ++index;
-            } while (index <= 7);
+            }
             Sound_PlaySong(0x3B7);
         }
         effect->sprite.flags |= 1;
