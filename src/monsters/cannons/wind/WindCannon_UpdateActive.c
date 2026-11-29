@@ -57,7 +57,7 @@ static inline void WindCannon_Polar(struct SceneVec *out, u8 angle, s32 radius)
 }
 
 static inline void WindCannon_AddPosition(struct SceneVec *out, const struct SceneVec *a,
-                                         const struct SceneVec *b)
+                                          const struct SceneVec *b)
 {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
@@ -83,8 +83,7 @@ u32 WindCannon_UpdateActive(struct FanCannon *p)
             sample = ParticleRandom_ReadRelativeSample(WindCannon_SampleOrigin(),
                                                        (const u16 *)RANDOM_TABLE_ADDR);
             value = (u16)pos->z - 128;
-            sample = (u8)sample;
-            pos->z = sample + value;
+            pos->z = ((u8)sample) + value;
             pos->y += 128;
             if (!p->reverse)
                 angle = 128;
@@ -97,8 +96,7 @@ u32 WindCannon_UpdateActive(struct FanCannon *p)
             sample = ParticleRandom_ReadRelativeSample(WindCannon_SampleOrigin(),
                                                        (const u16 *)RANDOM_TABLE_ADDR);
             value = (u16)pos->x - 128;
-            sample = (u8)sample;
-            pos->x = sample + value;
+            pos->x = ((u8)sample) + value;
             pos->y += 128;
             if (!p->reverse)
                 angle = 192;
