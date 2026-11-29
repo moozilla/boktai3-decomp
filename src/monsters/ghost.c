@@ -1488,7 +1488,7 @@ void Ghost_EmitAfterimage(struct ChaseActor *actor)
                              ctx->visuals[ctx->visualIndex].sequence.resource, sequence,
                              (u8)variant, (u8)flags);
         }
-        Ghost_StepAfterimage(&(&ctx->visuals[ctx->visualIndex])->sprite,
+        Ghost_StepAfterimage(&ctx->visuals[ctx->visualIndex].sprite,
                              &ctx->visuals[ctx->visualIndex].sequence.anim,
                              &ctx->visuals[ctx->visualIndex]);
         {
