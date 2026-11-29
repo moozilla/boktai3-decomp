@@ -479,6 +479,7 @@ void Sabata_UpdateSummonSpinSequence(struct SabataActorState *eventActor)
 
 void Sabata_UpdateDelayedFinish(struct SabataActorState *actor)
 {
+    u32 mask;
     if (actor->changed)
         actor->changed = 0;
     switch (actor->stateReset) {
@@ -497,15 +498,11 @@ void Sabata_UpdateDelayedFinish(struct SabataActorState *actor)
             if (!actor->pendingAction)
                 SceneActors_StartEightDirectionAnimation(actor, &actor->graphics,
                                                          &actor->animationResource, 0x14D, 1, 1, 1);
-            {
-                u32 mask = 0x200000;
-                actor->flags |= mask;
-            }
+            mask = 0x200000;
+            actor->flags |= 0x200000;
             actor->pendingAction++;
-            {
-                u32 mask = 0x50000;
-                actor->flags |= mask;
-            }
+            mask = 0x50000;
+            actor->flags |= 0x50000;
             if (actor->pendingAction > 120) {
                 ProximityVolume_SetPosition(actor->proximityVolume, &actor->body.position);
                 Sabata_EnterSequenceStep(actor, 2);
