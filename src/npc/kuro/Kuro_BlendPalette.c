@@ -27,8 +27,7 @@ void Kuro_BlendPalette(u8 *actor, s32 step, s32 length)
     tg_2 = 0;
     tr = 0;
     mask = k1;
-    i = 15;
-    do {
+    for (i = 15; i >= 0; source++, output++, i--) {
         u32 color = *source;
         u32 red = k1;
         u32 green;
@@ -48,7 +47,5 @@ void Kuro_BlendPalette(u8 *actor, s32 step, s32 length)
         green = Div((green * inverse) + (tg_2 * step), length) & mask;
         *output =
             red | (((Div((blue * inverse) + (tb * step), length) & mask) << 10) | (green << 5));
-        source++;
-        output++;
-    } while ((--i) >= 0);
+    }
 }
