@@ -8,7 +8,6 @@
 
 /* TimedEffect_OnContact.c */
 
-void Projectile_SetUpdateCallback(void *, void *);
 void ProjectileTask_SpawnImpactChildren(void);
 void Boss_FinalExplosions(void);
 void ProjectileTask_StartTerminalAnimation(void *);
@@ -82,7 +81,6 @@ void TimedEffect_RemoveFromManager(struct TimedEffectManager *manager, struct Ti
 /* sub_081DA1DC.c */
 // confidence=low: timed-effect projectile update that turns at terrain steps.
 
-void Projectile_SetUpdateCallback(void *, void *);
 void ProjectileTask_SpawnImpactChildren(void);
 void Sound_PlaySong(u32);
 s32 ProjectileTask_SelectTerrainTurn(u16 *a, u16 *b, s32 original);

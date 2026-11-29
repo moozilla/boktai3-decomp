@@ -237,9 +237,8 @@ void Projectile_SetSpriteParams(struct Task4E01Params *params, u32 graphics, u32
     params->sprite[2] = palette;
 }
 
-void Projectile_SetUpdateCallback(void *input, void *callback)
+void Projectile_SetUpdateCallback(struct Task4E01Params *params, void *callback)
 {
-    struct Task4E01Params *params = input;
     params->callback = callback;
 }
 
