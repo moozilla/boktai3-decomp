@@ -2044,3 +2044,4 @@ src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	minor	-	0	only placehol
 src/scene/actor/actor_emitter.c	ActorEffect_EmitOffsetPair	minor	-	0	negating the extent fields is what the ROM computes; literals differ
 src/scene/actor/motion_track.c	OrbitMotion_BeginArc	minor	-	0	arc base pointer temp stays: direct copy changes register use
 src/effects/bursts/charged_burst/sub_0823350C.c	sub_0823350C	minor	-	1	passes the sprite member; placeholder name stays
+src/effects/directional_effect/sub_08238FE0.c	sub_08238FE0	minor	-	1	mixed pointer paths removed

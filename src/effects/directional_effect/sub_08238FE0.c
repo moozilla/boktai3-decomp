@@ -19,7 +19,7 @@ void sub_08238FE0(struct PlayerSparkView *player)
                 spark->active = 0;
             } else {
                 if (spark->age == 6)
-                    SpriteDrawable_SelectTileFrame(&spark->drawable, player->burst.resource,
+                    SpriteDrawable_SelectTileFrame(drawable, player->burst.resource,
                                                    spark->baseFrame + 1);
                 drawable->position.x += spark->velocity.x;
                 drawable->position.y += spark->velocity.y;
