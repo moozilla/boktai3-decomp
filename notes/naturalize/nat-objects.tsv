@@ -2066,3 +2066,4 @@ src/effects/scene/collider_effect/sub_08121848.c	sub_08121848	minor	-	0	bit-test
 src/effects/scene/actor_effects/sub_08232264.c	sub_08232264	minor	-	0	repeated global casts are reloads in the ROM
 src/effects/scene/collider_effect/SceneEffect_UpdateBlink.c	SceneEffect_UpdateBlink	minor	-	0	alias is a real register copy
 src/effects/scene/collider_effect/SceneColliderEffect_DestroyPool.c	SceneColliderEffect_DestroyPool	minor	-	2	assignment no longer folded into the return
+src/effects/weather/Weather_UpdateTilemapScroll.c	Weather_UpdateTilemapScroll	minor	-	1	split scroll updates merged
