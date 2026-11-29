@@ -1,4 +1,5 @@
 #include "global.h"
+#include "engine/video/palette_resource.h"
 #include "engine/video/render.h"
 #include "engine/ram.h"
 #include "engine/input.h"
@@ -47,8 +48,10 @@ void Anim_Remove(void *);
 void WirelessResultPanel_InitBackground(struct LinkMenu *p, int layer)
 {
     void *resource = ScriptProc_Start(0xC091, 0xCF15);
+    struct PaletteResource *palette;
     p->resource = resource;
     Bg_SetupLayers(1, 0, resource, 0, 0, 1, &layer);
     BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
-    CpuSet((u8 *)ScriptProc_Start(0x92B3, 0x26BB) + 0x14, gBgPaletteBuffer, 256);
+    palette = ScriptProc_Start(0x92B3, 0x26BB);
+    CpuSet(palette->banks, gBgPaletteBuffer, 256);
 }
