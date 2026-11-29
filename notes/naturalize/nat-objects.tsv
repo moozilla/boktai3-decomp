@@ -3099,3 +3099,4 @@ src/bosses/vanargand/VanargandHead_UpdatePaletteDispersal.c	VanargandHead_Update
 src/bosses/vanargand/SceneMover_StepPastScreenX.c	SceneMover_StepPastScreenX	minor	-	1	pass2: alias stays: single typed actor, and StateActor base view with one actor, both mismatch (the ROM keeps two pointer registers)
 src/bosses/vanargand/ScreenLayers_HidePair.c	ScreenLayers_HidePair	minor	-	1	pass2: parked bits removed
 src/bosses/vanargand/ActorDisplay_UpdateForegroundSprite.c	ActorDisplay_UpdateForegroundSprite	minor	-	2	pass2: cast removed
+src/bosses/vanargand/ActorEffect_SpawnOffsetEffect.c	ActorEffect_SpawnOffsetEffect	minor	-	2	pass2: plain nested if/else
