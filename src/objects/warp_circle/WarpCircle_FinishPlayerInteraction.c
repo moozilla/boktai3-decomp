@@ -1,6 +1,6 @@
 #include "objects/warp_circle/warp_circle.h"
 #include "player/player.h"
-void PlayerCue_ReleaseControl(u8 *);
+void PlayerCue_ReleaseControl(struct Player *);
 void ScriptUtility_ClearControlFlag(void);
 s32 Script_Call(u32, void *);
 void WarpCircle_FinishPlayerInteraction(struct WarpCircle *actor)
@@ -12,7 +12,7 @@ void WarpCircle_FinishPlayerInteraction(struct WarpCircle *actor)
         actor->height--;
         WarpCircle_UpdateSegments(actor);
     } else {
-        PlayerCue_ReleaseControl((*(u8 **)gPlayers));
+        PlayerCue_ReleaseControl(gPlayers[0]);
         ScriptUtility_ClearControlFlag();
         actor->shadow.flags &= ~1;
         if (actor->removeAfterUse)
