@@ -1036,3 +1036,6 @@ src/objects/pile_driver/PileDriverRig_TickSecondarySprites.c	PileDriverRig_TickS
 src/objects/pile_driver/PileDriverRig_InitPrimarySprites.c	PileDriverRig_InitPrimarySprites	contrived	-	22	unchanged: animated alias and graphics/table union needed in every combination
 src/objects/pile_driver/PileDriverRig_TickHoverSelection.c	PileDriverRig_TickHoverSelection	contrived	-	20	unchanged: sample origin arithmetic and originY block needed
 src/objects/pile_driver/PileDriverRig_TickWandering.c	PileDriverRig_TickWandering	contrived	-	74	unused readWord and the turn-step copy gone (plain ++/--); SCALE12 macro, radius block and reused timer pointer stay (each mismatches)
+src/objects/pile_driver/PileDriverRig_RandomizeMovement.c	PileDriverRig_RandomizeMovement	contrived	-	32	unchanged: shared random sample helpers mismatch; table halves union stays
+src/objects/pile_driver/PileDriverRig_TickApproachSubject.c	PileDriverRig_TickApproachSubject	contrived	-	40	unchanged: register-sharing union and address reuse (first-pass search exhausted)
+src/objects/pile_driver/PileDriver_UpdateBackgroundEffect.c	PileDriver_UpdateBackgroundEffect	contrived	-	130	shifted/value truncation locals and the blend block gone ((u16)frame tested directly); mask locals and hide goto stay (plain forms mismatch; Bg_DisableDisplay matches but adds a literal-param warning)
