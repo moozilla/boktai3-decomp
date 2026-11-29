@@ -2108,3 +2108,4 @@ src/ui/town/storage/Storage_RefreshCategoryWidgets.c	Storage_RefreshCategoryWidg
 src/ui/title/name_entry.c	NameEntry_Create	minor	-	1	size the task with sizeof
 src/ui/pause/status/StatusPanel_BeginDetail.c	StatusPanel_BeginDetail	minor	-	1	pass the cursor palette field instead of a raw offset
 src/ui/pause/status/PauseMenu_UpdateQuantityInput.c	PauseMenu_UpdateQuantityInput	minor	-	1	pass the cursor palette field instead of a raw offset
+src/system/clock/SunClock_SetDateTime.c	SunClock_SetDateTime	minor	-	3	write the global clock fields directly and pass Clock_PackDate the date it inherited in registers
