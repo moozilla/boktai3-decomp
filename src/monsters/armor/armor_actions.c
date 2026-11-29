@@ -328,11 +328,11 @@ void Armor_UpdateAction13Transition(struct ArmorAction13Actor *p)
     }
 }
 
-void Armor_StartAction14(struct E *p)
+void Armor_StartAction14(struct ArmorActionController *p)
 {
-    if (p->a == 0) {
+    if (p->phase == 0) {
         if (DirectionalActor_TryBeginState(p, 0xe) != 0)
-            p->a = 0xff;
+            p->phase = 0xff;
     }
 }
 
