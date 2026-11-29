@@ -24,7 +24,7 @@ void Nidhoggr_ClearEffectPools(struct NidhoggrEffectPool *pool)
     e = pool->e;
     for (i = 24; i > 0; i--, e++) {
         e->a = 0;
-        if (e->b != 0) {
+        if (e->b) {
             Callback_InvokeActor(e, e->b);
             e->b = 0;
         }
@@ -32,7 +32,7 @@ void Nidhoggr_ClearEffectPools(struct NidhoggrEffectPool *pool)
     g = pool->f;
     for (i = 48; i > 0; i--, g++) {
         g->a = 0;
-        if (g->b != 0) {
+        if (g->b) {
             Callback_InvokeActor(g, g->b);
             g->b = 0;
         }
