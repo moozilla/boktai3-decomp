@@ -1328,12 +1328,11 @@ u8 SceneActorPlacement_BeginContactRoute(struct ChaseActor *p)
         SetBehavior(p, 12);
         Chase_SetCtl(p, group->gate.control, 26);
         Spider_SelectRouteEntryAwayFromTarget(p);
-        SceneActorMovement_ResolveRoutePosition((void *)p);
+        SceneActorMovement_ResolveRoutePosition(p);
         OrFlags((u16 *)&group->gate.flags, 4);
         {
             u32 mask = 128;
-            u32 value = p->base.motionFlags;
-            mask |= value;
+            mask |= p->base.motionFlags;
             p->base.motionFlags = mask;
         }
         group->gate.counter = group->gate.duration;
