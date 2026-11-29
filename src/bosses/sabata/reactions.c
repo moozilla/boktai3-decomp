@@ -356,15 +356,15 @@ static inline void Sabata_SetDirection(struct SabataActorState *eventActor, u32 
 void Sabata_UpdateSummonSpinSequence(struct SabataActorState *eventActor)
 {
     struct SabataActorState *boss = eventActor;
+    u32 mask;
+    u8 paletteShift;
     if (eventActor->changed) {
         eventActor->changed = 0;
         boss->impactCount = 0;
         Sabata_EnterSequenceStep(eventActor, 0);
     }
-    {
-        u32 mask = 0x400004;
-        eventActor->flags |= mask;
-    }
+    mask = 0x400004;
+    eventActor->flags |= mask;
     switch (eventActor->stateReset) {
         case 0: {
             u32 zero = eventActor->pendingAction;
@@ -374,11 +374,9 @@ void Sabata_UpdateSummonSpinSequence(struct SabataActorState *eventActor)
                                                          &boss->animationResource, 0xF4, 1, 1, 4);
                 Sound_PlaySong(0x2E4);
                 Sound_PlaySong(0x1A8);
-                {
-                    u8 paletteShift = 5;
-                    boss->paletteMode = 3;
-                    boss->paletteShift = paletteShift;
-                }
+                paletteShift = 5;
+                boss->paletteMode = 3;
+                boss->paletteShift = paletteShift;
                 boss->paletteTimer = zero;
                 boss->graphics.palette = boss->paletteData;
             }

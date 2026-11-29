@@ -1140,3 +1140,4 @@ src/bosses/sabata/attacks.c	Sabata_UpdateRepeatedShot	contrived	-	0	one-at-a-tim
 src/bosses/sabata/reactions.c	Sabata_UpdateHitJitter	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/sabata/reactions.c	Sabata_UpdateHitRecoil	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,parked-constant,value-reuse) did not come out singly, no hand rewrite yet
 src/bosses/sabata/reactions.c	Sabata_UpdateLungeApproach	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow,value-reuse,parked-constant,odd-helper) did not come out singly, no hand rewrite yet
+src/bosses/sabata/reactions.c	Sabata_UpdateSummonSpinSequence	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,value-reuse,parked-constant) did not come out singly, no hand rewrite yet
