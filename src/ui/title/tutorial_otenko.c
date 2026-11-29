@@ -1792,7 +1792,7 @@ static inline void rotate_v2(struct ActorAnimController *p)
             break;
     }
     if (Mod(p->anim.elapsed, 5) == 0)
-        (*(u16 *)&p->obj.position.y) += p->delta;
+        p->obj.position.y += p->delta;
 }
 
 void TutorialOtenko_UpdateRotatingAnimation6(struct ActorAnimController *p)

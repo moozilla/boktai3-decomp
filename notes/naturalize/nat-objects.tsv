@@ -2762,3 +2762,4 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_GetFacingDirection	minor	-	1	pass2
 src/ui/title/tutorial_otenko.c	TutorialOtenko_SetSpritePriorityFromScript	minor	-	1	pass2: global typed so the cast is gone; the lookup is repeated in the ROM
 src/ui/title/tutorial_otenko.c	TutorialOtenko_SetPreviousAnimationStateFromScript	minor	-	1	pass2: global typed so the cast is gone; the lookup is repeated in the ROM
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateCompactEntryAnimation	minor	-	1	pass2: rest position and sprite flags named (all uses in the unit); handle typed earlier
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation6	minor	-	1	pass2: cast removed
