@@ -742,15 +742,15 @@ static inline s32 scaled(s32 x)
     return -(-x >> 12);
 }
 
-void SceneActor_UpdateForwardCollider(struct ChaseActor *p)
+void SceneActor_UpdateForwardCollider(struct ChaseActor *actor)
 {
-    struct Vorn *context = p->base.context;
+    struct Vorn *context = actor->base.context;
     union SceneActorRegistryPackedPosition pos;
     union SceneActorRegistryPackedPosition bounds;
-    if (!SceneActor_ActionsBlocked(p) && p->base.controlKind == 0x22) {
-        pos.position = p->base.body.position;
-        pos.packed.x += scaled(180 * gUnk_086149C4[(p->base.body.direction + 64) & 255]);
-        pos.packed.z += scaled(180 * gUnk_086149C4[p->base.body.direction]);
+    if (!SceneActor_ActionsBlocked(actor) && actor->base.controlKind == 0x22) {
+        pos.position = actor->base.body.position;
+        pos.packed.x += scaled(180 * gUnk_086149C4[(actor->base.body.direction + 64) & 255]);
+        pos.packed.z += scaled(180 * gUnk_086149C4[actor->base.body.direction]);
         bounds.packed.x = 64;
         bounds.packed.z = 64;
         bounds.packed.y = 100;
