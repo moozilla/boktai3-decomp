@@ -3079,3 +3079,4 @@ src/bosses/vanargand/Vanargand_InitPartCollider.c	Vanargand_InitPartCollider	min
 src/bosses/hresvelgr/Hresvelgr_GetAnimationIdentifier.c	Hresvelgr_GetAnimationIdentifier	minor	-	1	pass2: gHresvelgr typed; reads attackCollider.collisionId
 src/bosses/vanargand/Vanargand_EmitPartTrail.c	Vanargand_EmitPartTrail	minor	-	1	pass2: gEnginePauseFlags typed s32
 src/bosses/vanargand/VanargandCombat_InitializeContact.c	VanargandCombat_InitializeContact	minor	-	1	pass2: typed player
+src/bosses/vanargand/VanargandEffect_UpdateLifetime.c	VanargandEffect_UpdateLifetime	minor	-	1	pass2: sibling prototype; cast removed
