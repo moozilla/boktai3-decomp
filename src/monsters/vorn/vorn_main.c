@@ -504,28 +504,28 @@ void SceneActor_UpdateTargetedAttack(struct ChaseActor *);
 
 u32 Vorn_SelectRetreatRoute(struct ChaseActor *actor, u32 reset);
 
-void SceneActorPhase_UpdateCooldown(struct ChaseActor *p)
+void SceneActorPhase_UpdateCooldown(struct ChaseActor *actor)
 {
-    struct SceneActorAnimationLink *link = p->base.context;
-    if (SceneActorControl_TakeFlag(&p->base.field2B1)) {
+    struct SceneActorAnimationLink *link = actor->base.context;
+    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         s32 mask = 0x100;
-        struct ChaseFlags40 *flags = (void *)&p->base.motionFlags;
+        struct ChaseFlags40 *flags = (void *)&actor->base.motionFlags;
         flags->bits |= mask;
-        Chase_SetCtl(p, SceneActor_UpdateTargetedAttack, 0x22);
+        Chase_SetCtl(actor, SceneActor_UpdateTargetedAttack, 0x22);
         link->phaseDuration = 120;
         {
             u32 mask = 4;
-            p->base.statusFlags |= mask;
+            actor->base.statusFlags |= mask;
         }
     }
-    if (p->base.stepDone) {
-        u16 *flags = &p->base.motionFlags;
+    if (actor->base.stepDone) {
+        u16 *flags = &actor->base.motionFlags;
         u32 mask = ~0x100;
         *flags = mask & *flags;
-        SceneActorAnimation_SelectDirectionalEntry((void *)p, 0);
-        Vorn_SelectRetreatRoute(p, 1);
+        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        Vorn_SelectRetreatRoute(actor, 1);
     } else
-        ++p->base.counter2AC;
+        ++actor->base.counter2AC;
 }
 
 extern const u32 gUnk_08606000[];
