@@ -189,19 +189,19 @@ u8 SabataImpact_TestForwardPoint(struct SabataActorImpact *actor)
     u32 angle = *anglePtr;
     s32 speed = 256;
     s32 x = SabataImpact_TruncateFixed(gUnk_086149C4[(angle + 64) & 255] * 256);
+    struct ContactPosition *destination;
+    struct ContactPosition *origin;
     components->x = x;
     components->y = 0;
     components->z = SabataImpact_TruncateFixed(gUnk_086149C4[angle] * speed);
-    {
-        struct ContactPosition *destination = &point;
-        struct ContactPosition *origin = &actor->body.position;
-        destination->x += origin->x;
-        destination->y += origin->y;
-        destination->z += origin->z;
-        if ((u8)Terrain_IsSegmentBelowHeightLimit(origin, &point, 2, 256) != 0)
-            return 1;
-        return 0;
-    }
+    destination = &point;
+    origin = &actor->body.position;
+    destination->x += origin->x;
+    destination->y += origin->y;
+    destination->z += origin->z;
+    if ((u8)Terrain_IsSegmentBelowHeightLimit(origin, &point, 2, 256))
+        return 1;
+    return 0;
 }
 
 s32 AreaEffect_IsPositionCovered(void *);

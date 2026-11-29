@@ -1099,3 +1099,4 @@ src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateDamageFlas
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Init	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (odd-helper,pointer-temp) did not come out singly, no hand rewrite yet
 src/bosses/sabata/impact.c	SabataImpact_CopyContact	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,parked-constant,flag-accessor,value-reuse) did not come out singly, no hand rewrite yet
 src/bosses/sabata/impact.c	ActorResource_ClampDecrease	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow) did not come out singly, no hand rewrite yet
+src/bosses/sabata/impact.c	SabataImpact_TestForwardPoint	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,parked-constant,decl-order,cast-noise) did not come out singly, no hand rewrite yet
