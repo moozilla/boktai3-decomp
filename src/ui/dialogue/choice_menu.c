@@ -1,6 +1,7 @@
 #include "ui/dialogue/choice_menu.h"
 #include "ui/menu_sounds.h"
 #include "engine/input.h"
+#include "gba/io_reg.h"
 #include "ui/widgets/scene_input.h"
 #include "script/script_utility.h"
 
@@ -71,9 +72,9 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
     p->leftCursor.flags &= ~1;
     p->rightCursor.flags &= ~1;
     if (p->selected < 0) {
-        if (gPadState[1] & 0xF0 || (!p->wakeDelay && gPadState[1] & 3)) {
+        if (gPadState[1] & DPAD_ANY || (!p->wakeDelay && gPadState[1] & (A_BUTTON | B_BUTTON))) {
             ChoiceMenu_Select(p, p->initial);
-            Sound_PlaySong(263);
+            Sound_PlaySong(SE_MENU_OPEN);
         } else if (p->wakeDelay)
             p->wakeDelay--;
         return 0;
@@ -87,10 +88,10 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
             p->repeatDelay--;
     } else
         p->repeatDelay = 0;
-    p->held = gPadState[0] & 0xF0;
-    if (gPadState[1] & 2) {
+    p->held = gPadState[0] & DPAD_ANY;
+    if (gPadState[1] & B_BUTTON) {
         if (p->allowCancel) {
-            Sound_PlaySong(222);
+            Sound_PlaySong(SE_MENU_CANCEL);
             MessageWindow_Clear();
             ChoiceMenu_DispatchSelection(p, -1);
             p->leftCursor.flags |= 1;
@@ -98,8 +99,8 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
             Task_Kill(p);
             return 1;
         }
-    } else if (gPadState[1] & 1) {
-        Sound_PlaySong(221);
+    } else if (gPadState[1] & A_BUTTON) {
+        Sound_PlaySong(SE_MENU_CONFIRM);
         MessageWindow_Clear();
         ChoiceMenu_DispatchSelection(p, p->selected);
         p->leftCursor.flags |= 1;
@@ -111,17 +112,17 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
         s32 current = p->selected;
         struct Choice *choice = &p->choices[current];
         s32 selection, limit, column, row;
-        if (gPadState[0] & 0x20) {
+        if (gPadState[0] & DPAD_LEFT) {
             selection = current - 1;
             limit = p->rowStart[choice->row];
             if (selection < limit)
                 selection = limit;
-        } else if (gPadState[0] & 0x10) {
+        } else if (gPadState[0] & DPAD_RIGHT) {
             selection = current + 1;
             limit = p->rowEnd[choice->row];
             if (selection > limit)
                 selection = limit;
-        } else if (gPadState[0] & 0x40) {
+        } else if (gPadState[0] & DPAD_UP) {
             column = current - p->rowStart[choice->row];
             row = ChoiceMenu_FindSelectableRow(p, choice->row, -1);
             if (choice->row == row)
@@ -132,7 +133,7 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
                 selection = p->rowStart[row];
             else if (selection > p->rowEnd[row])
                 selection = p->rowEnd[row];
-        } else if (!(gPadState[0] & 0x80)) {
+        } else if (!(gPadState[0] & DPAD_DOWN)) {
             return 0;
         } else {
             column = current - p->rowStart[choice->row];

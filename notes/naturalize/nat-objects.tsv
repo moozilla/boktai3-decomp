@@ -2382,3 +2382,4 @@ src/ui/dialogue/choice_menu.c	ChoiceMenu_Select	minor	-	2	pass2: bare flag and s
 src/ui/dialogue/choice_menu.c	ChoiceMenu_ParseTag	minor	-	2	pass2: capturing macro removed
 src/ui/dialogue/message_menu.c	MessageMenu_Destroy	minor	-	1	pass2: indexing past a field removed
 src/ui/dialogue/message_menu.c	MessageMenu_InitializeTransition	minor	-	2	pass2: file-local bitfield struct removed
+src/ui/dialogue/choice_menu.c	ChoiceMenu_HandleInput	minor	-	2	pass2: bare masks and song ids named; duplicated row blocks are in the ROM
