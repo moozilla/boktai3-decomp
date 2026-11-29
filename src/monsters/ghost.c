@@ -1051,7 +1051,7 @@ void Ghost_UpdateCurveSway(struct ChaseActor *actor)
         context->curveDirection = 1;
         context->curve = -0x140;
     }
-    *(u16 *)&context->curve += context->curveDirection * 12;
+    context->curve += context->curveDirection * 12;
 }
 
 u8 *Path_GetPointData(u8 *);
