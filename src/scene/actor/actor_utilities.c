@@ -43,7 +43,7 @@ s32 SceneActorTerrain_FindReachableCell(struct ContactPosition *position, s32 di
     s32 z = position->z >> 8;
     s32 startCell, i, startHeight, cell;
 
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+    if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
         startCell = 0;
     else
         startCell = gTerrainMap->rows[z] + x;
