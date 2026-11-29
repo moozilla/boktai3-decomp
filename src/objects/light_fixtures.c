@@ -32,15 +32,15 @@ u32 LightFixture_ConsumeEnteredFlag(struct PooledInteractable *slot)
 }
 
 /* Collider callback: moves to state 3 or 4 when hit by the matching attack kind. */
-void LightFixture_OnHit(struct SceneCollider *other, u32 unused, struct PooledInteractable *slot)
+void LightFixture_OnHit(struct SceneCollider *other, u32 unused, void *context)
 {
-    struct PooledInteractable *c = slot;
+    struct PooledInteractable *slot = context;
     if (slot->state == 1) {
         if (SceneCollider_ReadReactionFlags(other, 4))
             LightFixture_EnterState(slot, 3);
     } else if (slot->state == 2) {
         if (SceneCollider_ReadReactionFlags(other, 8))
-            LightFixture_EnterState(c, 4);
+            LightFixture_EnterState(slot, 4);
     }
 }
 

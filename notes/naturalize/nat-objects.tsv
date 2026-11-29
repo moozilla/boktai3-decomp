@@ -1784,3 +1784,14 @@ src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_EmitTrail	minor	-	1	sp
 src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_InitSlot.c	ScreenOrbitEffect_InitSlot	minor	-	1	
 src/effects/sprites/timed_character_effects/PlayerOrbitEffect_InitMovingParticle.c	PlayerOrbitEffect_InitMovingParticle	minor	-	1	
 src/objects/puzzle_blocks.c	PuzzleBlock_ApplyTerrainInteraction	minor	-	4	context parameter is void * and initializes the typed actor local at its declaration; applied initialized at declaration
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectIdle	minor	-	0	callback temp needed: the ROM loads the function address before the field address
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateFallingObject	minor	-	0	callback temp needed: the ROM loads the function address before the field address
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectFlash	minor	-	0	callback temp needed: the ROM loads the function address before the field address
+src/objects/puzzle_blocks.c	PuzzleBlock_CheckNeighborHeight	minor	-	0	direct forms change code; ROM has the duplicated structure
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayPushSound	minor	-	0	direct forms change code; ROM has the duplicated structure
+src/objects/puzzle_blocks.c	PuzzleBlock_StopSelectedObject	minor	-	0	direct forms change code; ROM has the duplicated structure
+src/objects/puzzle_blocks.c	PuzzleBlock_CreateFromScript	minor	-	0	direct forms change code; ROM has the duplicated structure
+src/objects/puzzle_blocks.c	PuzzleBlock_TryPushNeighbor	minor	-	0	direct forms change code; ROM has the duplicated structure
+src/objects/puzzle_blocks.c	PuzzleBlock_Update	minor	-	0	direct forms change code; ROM has the duplicated structure
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectDisappearance	minor	-	0	setter computes the draw sub-struct address; direct assignment changes the store
+src/objects/light_fixtures.c	LightFixture_OnHit	minor	-	2	context parameter is void * initializing a typed slot local; second alias removed
