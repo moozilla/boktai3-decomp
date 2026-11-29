@@ -1222,7 +1222,7 @@ void SceneActorControl_ResetTargetFlags(struct ChaseActor *input)
     *hp = hv;
     t = &s->base.tracking;
     bm = ~8;
-    t->flags = t->flags & bm;
+    t->flags &= bm;
     q->routeDelay = zero;
 }
 
