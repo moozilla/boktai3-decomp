@@ -507,7 +507,7 @@ static inline void Ghost_SetScriptValue(s32 value, s32 *entry)
 
 void Ghost_UpdateDefeat(struct ChaseActor *actor)
 {
-    struct Ghost *ctx = actor->base.context;
+    struct Ghost *context = actor->base.context;
     struct {
         u16 x;
         u16 y;
@@ -532,8 +532,8 @@ void Ghost_UpdateDefeat(struct ChaseActor *actor)
                 pieces[i].y = *((u16 *)&actor->base.body.position.y);
                 pieces[i].z = *((u16 *)&actor->base.body.position.z);
             }
-            EffectManager_SpawnParticlesAt(count, 0, ctx->particleStyle, &actor->base.body.position,
-                                           pieces, 300, 120);
+            EffectManager_SpawnParticlesAt(count, 0, context->particleStyle,
+                                           &actor->base.body.position, pieces, 300, 120);
         }
     }
     if (!actor->base.restart)
