@@ -249,8 +249,7 @@ s32 InteractionPrompt_CheckRemaining(struct DirectionalManager *manager,
                     c = 0;
                 }
                 if (a == direction || b == direction || c == direction) {
-                    u32 facing = manager->actor->facing;
-                    if (facingAllowed(facing, a, b, c))
+                    if (facingAllowed(manager->actor->facing, a, b, c))
                         return;
                 }
             }
