@@ -4237,49 +4237,49 @@ src/minigames/result_game/result_tutorial.c	ResultTutorial_UpdateSequence	natura
 src/minigames/result_game/sub_0801B600.c	sub_0801B600	natural			9e7956685450	98f22bff27
 src/minigames/result_game/sub_0801B700.c	sub_0801B700	natural			776370e13860	98f22bff27
 src/minigames/result_game/sub_0801C24C.c	sub_0801C24C	contrived	value-reuse,pointer-temp	`hideTime = menu->hideTimer;` is later passed as the zero argument in `Bg_SetTilemapEntry(menu->layer, 0x17, 0x12, 0x2c, hideTime, 0xd)`, `range = &menu->targetLeft; left = *range;` is a pointer temp, and `Div(Mod(menu->countdown, 60) * 100, 60);` discards its result (chose harsher).	aee56f05e531	98f22bff27
-src/monsters/armor/ActorController_CompleteMotionTransition.c	ActorController_CompleteMotionTransition	contrived	cast-noise,pointer-temp	Reaches fields through `u8 *p = (void *)actor; u8 *state = p + 0xB40;` and casts back with `SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)p)` (harsher of minor/contrived).	c35fb9dda7c7	98f22bff27
-src/monsters/armor/ActorController_FinishDelayedTransition.c	ActorController_FinishDelayedTransition	contrived	cast-noise,pointer-temp	Uses `u8 *state = p + 0xB40;` and `(struct SceneCombatActor *)p` instead of the typed actor field (harsher of minor/contrived).	92961aab05b4	98f22bff27
-src/monsters/armor/ActorController_UpdateAnimation.c	ActorController_UpdateAnimation	contrived	parked-constant,cast-noise,pointer-temp	Parks literals in `u32 mask = 0x400;` and `u32 four = 4;` and reaches fields with `(u8 *)p + 0xB4` and `finished = &p->animationComplete`.	c40ef3e5e74b	98f22bff27
-src/monsters/armor/ActorController_UpdateArmorAnimationTransition.c	ActorController_UpdateArmorAnimationTransition	minor	control-flow,magic-numbers	Four near-identical `if (actor->animationEvent != 3) break; song = ...; goto play;` arms jumping to a `play:` label inside the switch.	bd97f98145fd	98f22bff27
-src/monsters/armor/ActorController_UpdateBounceParticle.c	ActorController_UpdateBounceParticle	contrived	parked-constant,cast-noise,decl-order	`u32 four = 0xb32; ... *(u16 *)(p + four) &= ~1;` reuses a local as offset then mask, plus `&= ~(long long)0x20` and `((struct ContactCollider *)(p + 0x238))->flags &= ~four`.	74a06b08e6cc	98f22bff27
-src/monsters/armor/ActorController_UpdateBreakApartTransition.c	ActorController_UpdateBreakApartTransition	contrived	parked-constant,cast-noise,decl-order,value-reuse,union-or-alias	Raw-offset pokes such as `*(u16 *)(p + 0xB32)`, `p[0xB41] = zero`, `u32 m = 0x80; m |= v;`, `u16 four` and a `SetLayers(u8 *p)` helper.	032bb026eb6a	98f22bff27
-src/monsters/armor/ActorController_UpdateChargeAttackTransition.c	ActorController_UpdateChargeAttackTransition	minor	parked-constant,decl-order	Bare blocks `{ u32 mask = 1; motion->flags |= mask; }` and `{ u32 mask = 0x40000; c->reactionFlags |= mask; }` exist only to hold a literal.	b46d1479cc17	98f22bff27
-src/monsters/armor/ActorController_UpdateLayeredEnd.c	ActorController_UpdateLayeredEnd	contrived	cast-noise,pointer-temp	`*(u16 *)(s - 14) &= ~0x20;` reaches a flags field by negative offset from `u8 *s = &actor->actionPhase`.	598ba4de5de4	98f22bff27
-src/monsters/armor/ActorController_UpdateLayeredMid.c	ActorController_UpdateLayeredMid	contrived	parked-constant,cast-noise,decl-order	`u16 *flags = (u16 *)(p + 0xb32); u32 updated = 2; updated |= current;` and `*(u16 *)(s - 14) &= ~0x20`.	ee771d1755bc	98f22bff27
-src/monsters/armor/ActorController_UpdateLayeredMidNoSound.c	ActorController_UpdateLayeredMidNoSound	contrived	parked-constant,cast-noise,decl-order	`u32 updated = 2; updated |= current; *flags = updated;` and `*(u16 *)(s - 14) &= ~2`.	4014494d5fba	98f22bff27
-src/monsters/armor/ActorController_UpdateLayeredMidWithRestoreDelay.c	ActorController_UpdateLayeredMidWithRestoreDelay	contrived	parked-constant,cast-noise,value-reuse,decl-order	`u32 four = 4; u32 zero; ... actor->actionReady = zero;` and `((struct ContactCollider *)(p + 0x238))->flags &= ~four` with `st` reused as an animation index.	142bf89e95d9	98f22bff27
-src/monsters/armor/ArmorActor_UpdateFixedSpeedMotion.c	ArmorActor_UpdateFixedSpeedMotion	contrived	cast-noise,pointer-temp	`*(u16 *)(s - 14) &= ~0x20;` and `u8 *ap = &p->heading; ActorController_SetMotion(w, *ap, 32);` use pointer temps and a negative-offset cast.	449f3b75bf0f	98f22bff27
-src/monsters/armor/Armor_AcceleratePartReturnTurn.c	Armor_AcceleratePartReturnTurn	minor	odd-helper,cast-noise	`finish(p, 1)` helper parks a constant and `parent[0x5C2] & 7` reads a parent field by raw offset.	ce678ce4c46f	98f22bff27
-src/monsters/armor/Armor_AcceleratePartTurn.c	Armor_AcceleratePartTurn	minor	cast-noise	`u8 *parent = p->parent; ... parent[0x5C2] & 7` reads a parent field by raw offset.	cfb3b46c64fc	98f22bff27
-src/monsters/armor/Armor_ApplySceneCommands.c	Armor_ApplySceneCommands	contrived	cast-noise,pointer-temp,decl-order,magic-numbers	Whole actor is `u8 *p` with `*(void **)(p + 0xB48)`, `SETF(p)` macro over `(u16 *)((p) + 0xB32)` and `u8 *d = p + 0xB3A` temps.	eb5841465269	98f22bff27
+src/monsters/armor/ActorController_CompleteMotionTransition.c	ActorController_CompleteMotionTransition	minor	cast-noise	`u8 *state = ((void *)actor) + 0xB40;` reaches a field through a raw offset instead of a struct member.	b0751140703e	6f936168a8
+src/monsters/armor/ActorController_FinishDelayedTransition.c	ActorController_FinishDelayedTransition	minor	cast-noise	`u8 *state = ((void *)actor) + 0xB40;` reaches a field through a raw offset instead of a struct member.	37e95ed87603	6f936168a8
+src/monsters/armor/ActorController_UpdateAnimation.c	ActorController_UpdateAnimation	minor	parked-constant,cast-noise	`u32 four = 4;` is parked for one test and `anim = (void *)((u8 *)p + 0xB4);` uses a raw offset.	13b16416759e	6f936168a8
+src/monsters/armor/ActorController_UpdateArmorAnimationTransition.c	ActorController_UpdateArmorAnimationTransition	contrived	control-flow	`goto play;` jumps from four separate case arms to a shared label inside the last arm, with case 1 falling into case 2.	d2d712853774	6f936168a8
+src/monsters/armor/ActorController_UpdateBounceParticle.c	ActorController_UpdateBounceParticle	contrived	parked-constant,value-reuse,cast-noise	`four = 0xb32;` is reused as `four = 4;`, and flags are reached with `*(u16 *)(((void *)actor) + four) &= ~1;` and `~(long long)0x20`.	43bd2ce67a50	6f936168a8
+src/monsters/armor/ActorController_UpdateBreakApartTransition.c	ActorController_UpdateBreakApartTransition	contrived	parked-constant,value-reuse,cast-noise	`actor->actionCounter = zero;` after `u32 zero = 0;`, with `p[0xB41] = zero;` and raw `*(p + 0xB40)` offsets throughout.	ef6d300ece77	6f936168a8
+src/monsters/armor/ActorController_UpdateChargeAttackTransition.c	ActorController_UpdateChargeAttackTransition	minor	parked-constant,pointer-temp	`mask = 1;` then `motion->flags |= mask;` parks a literal and a pointer for one flag set.	b877de59a8d2	6f936168a8
+src/monsters/armor/ActorController_UpdateLayeredEnd.c	ActorController_UpdateLayeredEnd	minor	cast-noise	`*(u16 *)(s - 14) &= ~0x20;` reaches the flags by subtracting from the phase byte pointer.	a269cf650214	6f936168a8
+src/monsters/armor/ActorController_UpdateLayeredMid.c	ActorController_UpdateLayeredMid	contrived	cast-noise,pointer-temp,value-reuse	`u16 *flags = (u16 *)(((void *)actor) + 0xb32);` and `actor->actionReady = st;` reuse the switch value, plus `*(u16 *)(s - 14) &= ~0x20;`.	43e8f54364d7	6f936168a8
+src/monsters/armor/ActorController_UpdateLayeredMidNoSound.c	ActorController_UpdateLayeredMidNoSound	contrived	cast-noise,pointer-temp,value-reuse	`u16 *flags = (u16 *)(((void *)actor) + 0xb32);` and `actor->actionReady = st;` reuse the switch value, plus `*(u16 *)(s - 14) &= ~2;`.	01770d0e6fdd	6f936168a8
+src/monsters/armor/ActorController_UpdateLayeredMidWithRestoreDelay.c	ActorController_UpdateLayeredMidWithRestoreDelay	contrived	parked-constant,cast-noise,value-reuse	`((struct ContactCollider *)(((void *)actor) + 0x238))->flags &= ~four;` with `u32 four = 4;` and raw casts on four collider offsets.	e9e081a5870d	6f936168a8
+src/monsters/armor/ArmorActor_UpdateFixedSpeedMotion.c	ArmorActor_UpdateFixedSpeedMotion	minor	cast-noise	`*(u16 *)(s - 14) &= ~0x20;` reaches the flags by subtracting from the phase byte pointer.	e792d3c86256	6f936168a8
+src/monsters/armor/Armor_AcceleratePartReturnTurn.c	Armor_AcceleratePartReturnTurn	minor	odd-helper,parked-constant	`finish(p, 1);` passes the literal through a helper taking `u32 one`, and `parent[0x5C2]` is a raw offset.	c83010423d91	6f936168a8
+src/monsters/armor/Armor_AcceleratePartTurn.c	Armor_AcceleratePartTurn	minor	cast-noise	`if (!(parent[0x5C2] & 7)) {` reads a parent field through a raw offset on a u8 pointer.	cfca2965fc17	6f936168a8
+src/monsters/armor/Armor_ApplySceneCommands.c	Armor_ApplySceneCommands	contrived	cast-noise,magic-numbers	`*(void **)(arg + 0xB48) = ActorAttachment_CreateSpriteSlot(` and dozens of other raw `arg + 0x...` accesses stand in for struct members.	273427dc3bff	6f936168a8
 src/monsters/armor/Armor_BeginPartSpinup.c	Armor_BeginPartSpinup	natural	naming		44af6e15d49b	98f22bff27
 src/monsters/armor/Armor_BeginPartStretch.c	Armor_BeginPartStretch	natural	magic-numbers		085c2b9082db	98f22bff27
-src/monsters/armor/Armor_BeginPartTravelToPlayer.c	Armor_BeginPartTravelToPlayer	minor	cast-noise,naming	`random = *(const u16 *)((gRandomTableIndex << 1) + RANDOM_TABLE_ADDR);` plus `#define gPlayerObject gGameState` aliasing.	8ba194e13627	98f22bff27
+src/monsters/armor/Armor_BeginPartTravelToPlayer.c	Armor_BeginPartTravelToPlayer	minor	naming	`#define gPlayerObject gGameState` renames a global to hide the mismatch with its struct type.	74e2cb0ed7b9	6f936168a8
 src/monsters/armor/Armor_CapturePartMotionEndpoint.c	Armor_CapturePartMotionEndpoint	natural			5b271e59fdce	98f22bff27
 src/monsters/armor/Armor_Create.c	Armor_Create	natural	naming		ee525db53ce3	98f22bff27
-src/monsters/armor/Armor_DampPartMovement.c	Armor_DampPartMovement	minor	cast-noise	`parent[0x5C2] & 7` raw-offset read and the halving-toward-zero block written out twice for X and Z.	af00d304f4c7	98f22bff27
-src/monsters/armor/Armor_DampPartWaveReturn.c	Armor_DampPartWaveReturn	minor	cast-noise	`parent[0x5C2] & 7` raw-offset read and duplicated `value >= 0 ? value >> 1 : -(-value >> 1)` blocks.	93da15c1cb6d	98f22bff27
+src/monsters/armor/Armor_DampPartMovement.c	Armor_DampPartMovement	minor	cast-noise	`if (!(parent[0x5C2] & 7)) {` reads a parent field through a raw offset on a u8 pointer.	7540a3525247	6f936168a8
+src/monsters/armor/Armor_DampPartWaveReturn.c	Armor_DampPartWaveReturn	minor	cast-noise	`if (!(parent[0x5C2] & 7)) {` reads a parent field through a raw offset on a u8 pointer.	12fe16d4df8f	6f936168a8
 src/monsters/armor/Armor_Destroy.c	Armor_Destroy	natural			242a6a5a81da	98f22bff27
 src/monsters/armor/Armor_DestroySpriteColliders.c	Armor_DestroySpriteColliders	natural			288c287bb3c0	98f22bff27
 src/monsters/armor/Armor_DispatchTypeUpdate.c	Armor_DispatchTypeUpdate	natural			30c7f642656a	98f22bff27
 src/monsters/armor/Armor_InitCollider.c	Armor_InitCollider	natural	naming		830174e20307	98f22bff27
-src/monsters/armor/Armor_InitCombatColliders.c	Armor_InitCombatColliders	contrived	flag-accessor,pointer-temp	Many `ContactCollider_SetReactionFlags(&p->colliderGroup.colliders[2], 0x20)` calls plus `addCategory(...)` helper and `c_2`, `c`, `position` pointer temps.	4b8a8980e9ef	98f22bff27
+src/monsters/armor/Armor_InitCombatColliders.c	Armor_InitCombatColliders	contrived	flag-accessor,odd-helper	`ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[2], 0x20);` and `addCategory(&actor->colliderGroup.colliders[2], 0x10);` are flag accessors repeated across every case.	308895b185cf	6f936168a8
 src/monsters/armor/Armor_InitExtendedCollider.c	Armor_InitExtendedCollider	natural	naming		a2fd50356bf7	98f22bff27
-src/monsters/armor/Armor_InitFromScript.c	Armor_InitFromScript	contrived	parked-constant,pointer-temp,cast-noise,odd-helper	`u32 one; ... one = 1; n[1] |= one;`, `u8 *w = p->fb4; u8 *x = p->f3c;` and `((struct SceneCombatActor *)p)->fragments[i].update = NULL` with a `clr` helper.	ee5153d268a0	98f22bff27
+src/monsters/armor/Armor_InitFromScript.c	Armor_InitFromScript	contrived	cast-noise,parked-constant,naming	`((struct SceneCombatActor *)p)->fragments[i].update = NULL;` recasts a pad-and-offset struct, and `one = 1;` then `n[1] |= one;` parks a literal.	7136ef1c95a6	6f936168a8
 src/monsters/armor/Armor_InitPartDescent.c	Armor_InitPartDescent	contrived	parked-constant,odd-helper,magic-numbers,cast-noise	`reset(u8 *p)` helper with `s32 one = 1; s32 value = ~1; value &= old;`, `p->flags &= ~513` and `setVector` wrapper.	e55a37e1b049	98f22bff27
-src/monsters/armor/Armor_InitPartLunge.c	Armor_InitPartLunge	contrived	cast-noise,pointer-temp	`u8 **player = &gGameState; target = *player; *(s16 *)(target + 0x30)` and `*(u16 *)((*player) + 0x32)` read player fields by raw offset.	f38315c81921	98f22bff27
+src/monsters/armor/Armor_InitPartLunge.c	Armor_InitPartLunge	minor	cast-noise	`choice = *(const u16 *)((gRandomIndex * 2) + (u32)((const u16 *)RANDOM_TABLE_ADDR));` indexes the table with raw casts.	3c3a4bc63993	6f936168a8
 src/monsters/armor/Armor_InitPartOrbitTimer.c	Armor_InitPartOrbitTimer	natural	naming		339b2cacdaea	98f22bff27
-src/monsters/armor/Armor_InitPartStretch.c	Armor_InitPartStretch	contrived	parked-constant,odd-helper,cast-noise	`reset(u8 *p)` helper with `s32 one = 1; s32 value = ~1;` and `s32 one, choice; one = 1; p->byte9 = one; choice &= one;`.	a23ff7e53ece	98f22bff27
-src/monsters/armor/Armor_InitParts.c	Armor_InitParts	contrived	parked-constant,control-flow,decl-order	Chained `q->word1CC = (q->b.h10 = (q->b.h0e = ... = 0))`, `s32 zero = 0`, `u8 active = 1; q->b.b1 |= active;` and empty `case 0:` falling into `default:`.	082e90180361	98f22bff27
+src/monsters/armor/Armor_InitPartStretch.c	Armor_InitPartStretch	contrived	union-or-alias,cast-noise,parked-constant	`struct F { u8 flags; } *flag = (struct F *)(p + 0x119);` declares a local struct view at a raw offset inside a helper with `s32 one = 1;`.	ccd34e353abd	6f936168a8
+src/monsters/armor/Armor_InitParts.c	Armor_InitParts	contrived	control-flow,value-reuse,parked-constant	`p->b5C0 = (p->z = (p->y = (p->x = (p->b5C5 = (p->b5C2 = 0)))));` chains assignments, and `s32 zero = 0;` is stored into `p->b5C1`.	1d36436e2229	6f936168a8
 src/monsters/armor/Armor_IsSequenceIncomplete.c	Armor_IsSequenceIncomplete	natural			c9934c84a300	98f22bff27
-src/monsters/armor/Armor_OnPartDamageCollision.c	Armor_OnPartDamageCollision	contrived	odd-helper,flag-accessor,decl-order	`Armor_GetPhase(part, &phase)` returns a snapshot and an out-pointer, with `Armor_ContactFlags(source, 0x2000)` and `Armor_SetPartState(part, 1, 5)` wrapping single operators.	e70f430197c7	98f22bff27
-src/monsters/armor/Armor_OnPartStateSound.c	Armor_OnPartStateSound	minor	cast-noise	`if (*(p + 0x11F) == 6)` reads a field of an untyped `u8 *p` by raw offset.	ef60f7eaaced	98f22bff27
+src/monsters/armor/Armor_OnPartDamageCollision.c	Armor_OnPartDamageCollision	contrived	odd-helper,control-flow	`if (((Armor_GetPhase(part, &phase)) == 2 && part->callback != Armor_DampPartWaveReturn) ||` uses an out-parameter helper to get a field pointer inside a long condition.	56d05aba0200	6f936168a8
+src/monsters/armor/Armor_OnPartStateSound.c	Armor_OnPartStateSound	natural			c32b729ce7d3	6f936168a8
 src/monsters/armor/Armor_QueueFallingParts.c	Armor_QueueFallingParts	contrived	cast-noise,pointer-temp,parked-constant,decl-order	`ARMOR_QUEUE_PART_ACTION(state, 6, active, 1, activeCount)` macro with `active = 1` and `state = (struct ArmorLaunchState *)&group->parts[0].flags` walking parallel pointers.	05ad0f0dd6d6	98f22bff27
-src/monsters/armor/Armor_ReceiveColliderContact.c	Armor_ReceiveColliderContact	minor	magic-numbers,control-flow	Six near-identical switch cases repeating `contact->reactionFlags = 0x3B; ... ContactCollider_TestReactionFlags(attack, 8)` with bare masks (harsher of natural/minor).	ba1eb156639a	98f22bff27
-src/monsters/armor/Armor_ReceiveTargetEvent.c	Armor_ReceiveTargetEvent	contrived	control-flow	`else { goto unrecognized; } result = 1; goto done; unrecognized: result = 0; done: return result;`.	f8fcaeb76764	98f22bff27
-src/monsters/armor/Armor_RetractPartStretch.c	Armor_RetractPartStretch	minor	parked-constant	`u8 one; one = 1; random &= one; p->byte11E = one;` reuses a parked literal.	ab1ad268221d	98f22bff27
-src/monsters/armor/Armor_SelectAlignedAttack.c	Armor_SelectAlignedAttack	contrived	control-flow,decl-order	Labeled `goto far/near/displaced/save/approach/aligned` jumps and `ARMOR_ABSOLUTE_COMPONENT(ax, ax)` / `ARMOR_BRANCH_OUTSIDE_GRID(az, 1, far)` macros.	336bfeb950fd	98f22bff27
-src/monsters/armor/Armor_SelectTimedAttack.c	Armor_SelectTimedAttack	contrived	control-flow,value-reuse,pointer-temp	`goto far`, `goto aligned`, `goto wait` into other branches and `*decision = mode;` storing a flag local known to be 0.	40486ebfeaaa	98f22bff27
+src/monsters/armor/Armor_ReceiveColliderContact.c	Armor_ReceiveColliderContact	minor	naming,magic-numbers	`p->direction = facing & -64;` goes through a `facing` temp with magic masks, and `p = input;` renames the parameter.	b76798e0d0b0	6f936168a8
+src/monsters/armor/Armor_ReceiveTargetEvent.c	Armor_ReceiveTargetEvent	minor	control-flow	`goto unrecognized;` jumps to a plain `return 0;` that could be written inline.	5383a5915106	6f936168a8
+src/monsters/armor/Armor_RetractPartStretch.c	Armor_RetractPartStretch	minor	parked-constant	`u8 one;` assigned `one = 1;` just before `p->flags119 |= one;`.	2e30bdf0f86e	6f936168a8
+src/monsters/armor/Armor_SelectAlignedAttack.c	Armor_SelectAlignedAttack	contrived	control-flow	`ARMOR_BRANCH_OUTSIDE_GRID(az, 1, far);` and `goto near;` / `goto displaced;` / `goto save;` jump between labelled blocks across the switch.	20d6edb3ccd0	6f936168a8
+src/monsters/armor/Armor_SelectTimedAttack.c	Armor_SelectTimedAttack	contrived	control-flow,value-reuse	`goto aligned;` jumps into a label after a `break`, and `*decision = mode;` stores the known-zero flag value.	4bcc470af75b	6f936168a8
 src/monsters/armor/Armor_SetPlanarVelocity.c	Armor_SetPlanarVelocity	natural			c8283df7322e	98f22bff27
 src/monsters/armor/Armor_StartPartApproachMotion.c	Armor_StartPartApproachMotion	contrived	parked-constant,odd-helper	`reset()` helper with `s32 one = 1; s32 value = ~1; value &= old;` for a simple clear-flag-and-set-phase.	496217d8c63f	98f22bff27
 src/monsters/armor/Armor_StartPartOrbitMotion.c	Armor_StartPartOrbitMotion	contrived	parked-constant,odd-helper	Same `reset()` helper with `s32 one = 1; s32 value = ~1; value &= old;`.	2042c26f36a4	98f22bff27
@@ -4287,40 +4287,40 @@ src/monsters/armor/Armor_StartPartReturnMotion.c	Armor_StartPartReturnMotion	con
 src/monsters/armor/Armor_StartPartSpinMotion.c	Armor_StartPartSpinMotion	contrived	parked-constant,odd-helper	Same `reset()` helper with `s32 one = 1; s32 value = ~1; value &= old;`.	39079e969944	98f22bff27
 src/monsters/armor/Armor_TriggerBehavior35.c	Armor_TriggerBehavior35	minor	pointer-temp	`struct ArmorActor *q = p;` alias is used in one branch while `p` is used in the other.	63847278a3d5	98f22bff27
 src/monsters/armor/Armor_UpdateAccumulatedBehavior.c	Armor_UpdateAccumulatedBehavior	natural			73a6130e20b7	98f22bff27
-src/monsters/armor/Armor_UpdateAlignedAttackDecision.c	Armor_UpdateAlignedAttackDecision	contrived	control-flow,decl-order	Jumps into other branches such as `goto attack2`, `goto recover`, `goto idle`, `goto reset` plus an `ARMOR_ALIGNED_GRID(...)` macro.	e21cedf07624	98f22bff27
-src/monsters/armor/Armor_UpdateAlignedStrikeDecision.c	Armor_UpdateAlignedStrikeDecision	contrived	control-flow,value-reuse,parked-constant	`goto approach`, `goto attack`, `goto wait` crossing branches and `*decisionPtr = flag;` plus `u32 zero = 0;` blocks.	ae7f286c665c	98f22bff27
-src/monsters/armor/Armor_UpdateAxisAttackDecision.c	Armor_UpdateAxisAttackDecision	contrived	control-flow,value-reuse,decl-order	Macros `ARMOR_BRANCH_FACING_Z(p, zDelta, aligned0, idle)` hiding a `goto`, labels across branches, and `*decision = mode; p->secondaryCooldown = mode;`.	f56976f960c4	98f22bff27
-src/monsters/armor/Armor_UpdateBehaviorAfterContact.c	Armor_UpdateBehaviorAfterContact	contrived	control-flow,value-reuse,magic-numbers	`s32 k2 = 0; ... *q = k2;` and `*q = flag;` store known zeros via variables, with `goto afec`/`goto b178` jumping between cases.	b46a225758ee	98f22bff27
+src/monsters/armor/Armor_UpdateAlignedAttackDecision.c	Armor_UpdateAlignedAttackDecision	contrived	control-flow	`goto aligned0;` and `goto attack2;` jump into the middle of other branches and switch cases.	ab2b87a511f6	6f936168a8
+src/monsters/armor/Armor_UpdateAlignedStrikeDecision.c	Armor_UpdateAlignedStrikeDecision	contrived	control-flow,value-reuse,parked-constant	`*decisionPtr = flag;` stores a flag known to be zero, with `u32 zero = 0;` blocks and `goto wait;` into the other switch.	2e3b92fead17	6f936168a8
+src/monsters/armor/Armor_UpdateAxisAttackDecision.c	Armor_UpdateAxisAttackDecision	contrived	control-flow,value-reuse,odd-helper	`ARMOR_BRANCH_FACING_Z(p, zDelta, aligned0, idle);` hides gotos in a do-while macro, and `p->secondaryCooldown = mode;` stores a known zero.	d7ce29103cac	6f936168a8
+src/monsters/armor/Armor_UpdateBehaviorAfterContact.c	Armor_UpdateBehaviorAfterContact	contrived	control-flow,value-reuse,parked-constant	`goto afec;` for a two-way choice, `*q = k2;` with `s32 k2 = 0;`, and `*q = flag;` storing a known zero.	c6b3fbf6c985	6f936168a8
 src/monsters/armor/Armor_UpdateContactBoost.c	Armor_UpdateContactBoost	natural	magic-numbers		fb0d43f75e51	98f22bff27
-src/monsters/armor/Armor_UpdateDefeatSequence.c	Armor_UpdateDefeatSequence	contrived	cast-noise,pointer-temp,parked-constant,magic-numbers	`u8 *s = p + 0xb40; p[0xb42] > 14` and `((struct ContactCollider *)(p + 0x238))->flags |= 4` with `u8 v = *s + 1; u8 zero = 0;`.	1f561aa1635d	98f22bff27
-src/monsters/armor/Armor_UpdateFacingDecision.c	Armor_UpdateFacingDecision	contrived	control-flow,decl-order,magic-numbers	Duplicated flag branches with `goto approach`, `goto idle`, `goto close`, `goto hold` jumping into the other branch's labels and `ARMOR_GET_RELATIVE_GRID(..., playerX = player->x, ...)`.	7dd076872c09	98f22bff27
-src/monsters/armor/Armor_UpdateModeAttackDecision.c	Armor_UpdateModeAttackDecision	contrived	control-flow,value-reuse,decl-order	`goto setCollision` into an else block, `goto recover`/`goto attack` across the switch, `p->decision = mode;` and `u32 flag = p->flags & 1; p->modeTimer = flag;`.	f82cb16ad864	98f22bff27
+src/monsters/armor/Armor_UpdateDefeatSequence.c	Armor_UpdateDefeatSequence	contrived	cast-noise,parked-constant,control-flow	`*(u32 *)(p + 0xbc) |= 1;` and `u8 zero = 0;` with raw `p[0xb42]` offsets and case fallthrough from 0 into 1 and 2 into 3.	de9810759dcd	6f936168a8
+src/monsters/armor/Armor_UpdateFacingDecision.c	Armor_UpdateFacingDecision	contrived	control-flow,odd-helper	`goto approach;` / `goto idle;` / `goto close;` / `goto hold;` jump into labels in the other half of the function.	3421e40a8684	6f936168a8
+src/monsters/armor/Armor_UpdateModeAttackDecision.c	Armor_UpdateModeAttackDecision	contrived	control-flow,value-reuse	`goto spin;` and `goto swing;` jump into nested branches, and `p->decision = mode;` stores a known zero.	6747ce89317d	6f936168a8
 src/monsters/armor/Armor_UpdatePart.c	Armor_UpdatePart	minor	parked-constant	`s32 mask = 16; if (!(p->flags119 & mask))` parks a literal.	1fccf5825ac5	98f22bff27
 src/monsters/armor/Armor_UpdatePartBobbing.c	Armor_UpdatePartBobbing	natural	naming		bd70384175ff	98f22bff27
 src/monsters/armor/Armor_UpdatePartColliders.c	Armor_UpdatePartColliders	natural			cee1a496bcb2	98f22bff27
 src/monsters/armor/Armor_UpdatePartDescent.c	Armor_UpdatePartDescent	natural			0146057a4888	98f22bff27
 src/monsters/armor/Armor_UpdatePartFlash.c	Armor_UpdatePartFlash	contrived	parked-constant,odd-helper,cast-noise	`reset(u8 *p)` helper, `u8 five; u8 one; five = 5; one = 1;` and `*((u8 *)p + 0x119) = one | *((u8 *)p + 0x119);`.	7bd00746ff84	98f22bff27
 src/monsters/armor/Armor_UpdatePartLunge.c	Armor_UpdatePartLunge	natural			4391d4f46943	98f22bff27
-src/monsters/armor/Armor_UpdatePartLungeDelay.c	Armor_UpdatePartLungeDelay	contrived	cast-noise,control-flow	`u32 c = *(u16 *)(p + 0x1D6) - 1; if ((c << 16) == 0) { *(u32 *)(p + 0x1D0) = (u32)Armor_UpdatePartLunge;` on an untyped `u8 *p`.	4a4564285af1	98f22bff27
-src/monsters/armor/Armor_UpdatePartOrbit.c	Armor_UpdatePartOrbit	minor	parked-constant,odd-helper	`SetPartState(p, 2)` helper with `u8 active = 1;` called from a switch whose cases just repeat the parent state.	1c80ec65d60a	98f22bff27
-src/monsters/armor/Armor_UpdatePartPaletteRestore.c	Armor_UpdatePartPaletteRestore	contrived	value-reuse,cast-noise	`p->z = v;` stores the known-zero loop value instead of 0 and `*(u16 *)(q + 0x5BC)` reads the parent by raw offset.	6f02a53b3270	98f22bff27
-src/monsters/armor/Armor_UpdatePartRebound.c	Armor_UpdatePartRebound	minor	parked-constant	`u32 state = 5; u8 one; ... one = 1; p->flags = (p->flags & ~512) | one;` parks literals.	09cc85acd883	98f22bff27
+src/monsters/armor/Armor_UpdatePartLungeDelay.c	Armor_UpdatePartLungeDelay	natural			7290b8bd091e	6f936168a8
+src/monsters/armor/Armor_UpdatePartOrbit.c	Armor_UpdatePartOrbit	minor	odd-helper,parked-constant	`u8 active = 1;` inside `SetPartState`, called from three identical switch arms that differ only in a constant.	97a1adf2c70d	6f936168a8
+src/monsters/armor/Armor_UpdatePartPaletteRestore.c	Armor_UpdatePartPaletteRestore	natural			691d054d81b0	6f936168a8
+src/monsters/armor/Armor_UpdatePartRebound.c	Armor_UpdatePartRebound	minor	parked-constant	`u32 state = 5;` and `u8 one;` with `one = 1;` park literals before storing them.	0b70a0881328	6f936168a8
 src/monsters/armor/Armor_UpdatePartRetraction.c	Armor_UpdatePartRetraction	natural			be1c7223c922	98f22bff27
 src/monsters/armor/Armor_UpdatePartStretch.c	Armor_UpdatePartStretch	natural			8cda947d0e1a	98f22bff27
 src/monsters/armor/Armor_UpdatePartTravelXWave.c	Armor_UpdatePartTravelXWave	natural			7d79aeee4430	98f22bff27
 src/monsters/armor/Armor_UpdatePartTravelZWave.c	Armor_UpdatePartTravelZWave	natural			022cedcf2fd1	98f22bff27
-src/monsters/armor/Armor_UpdatePartWaveXReturn.c	Armor_UpdatePartWaveXReturn	minor	parked-constant	`u8 one; ... one = 1; p->byte11E = one; p->byte11F = one;` parks a literal.	e29d405007e9	98f22bff27
-src/monsters/armor/Armor_UpdatePartWaveZReturn.c	Armor_UpdatePartWaveZReturn	minor	parked-constant	`u8 one; ... one = 1; p->byte11E = one; p->byte11F = one;` parks a literal.	d90c273f13d5	98f22bff27
+src/monsters/armor/Armor_UpdatePartWaveXReturn.c	Armor_UpdatePartWaveXReturn	minor	parked-constant	`u8 one;` assigned `one = 1;` then stored into two fields and a flag.	c9cb1c2c4b4d	6f936168a8
+src/monsters/armor/Armor_UpdatePartWaveZReturn.c	Armor_UpdatePartWaveZReturn	minor	parked-constant	`u8 one;` assigned `one = 1;` then stored into two fields and a flag.	d464fba26f9e	6f936168a8
 src/monsters/armor/Armor_UpdatePrimaryBehaviorByFlag.c	Armor_UpdatePrimaryBehaviorByFlag	minor	naming	Calls `sub_081885BC(actor)` / `sub_0818911C(actor)` and declares unused prototypes (harsher of natural/minor).	acf643baa333	98f22bff27
 src/monsters/armor/Armor_UpdatePrimaryBehaviorByInverseFlag.c	Armor_UpdatePrimaryBehaviorByInverseFlag	minor	naming	Calls `sub_0818911C(actor)` / `sub_081885BC(actor)` and declares unused prototypes (harsher of natural/minor).	758d6d882974	98f22bff27
 src/monsters/armor/Armor_UpdateSecondaryBehaviorByFlag.c	Armor_UpdateSecondaryBehaviorByFlag	minor	naming	Calls `sub_08188B7C(actor)` and declares unused prototypes (harsher of natural/minor).	e9c835366a8d	98f22bff27
 src/monsters/armor/Armor_UpdateSecondaryBehaviorByInverseFlag.c	Armor_UpdateSecondaryBehaviorByInverseFlag	minor	naming	Calls `sub_08188B7C(actor)` and declares unused prototypes (harsher of natural/minor).	5d4757effce4	98f22bff27
 src/monsters/armor/SceneEffectPool_Update.c	SceneEffectPool_Update	natural			3d6fc7f1599b	98f22bff27
-src/monsters/armor/SpinningApproach_DampReturnMovement.c	SpinningApproach_DampReturnMovement	contrived	cast-noise,union-or-alias	`Mod(++((struct ReturnDampingCounter *)p)->ticks, 5)` second struct view and repeated `*(u16 *)(owner + 0x5ac)` raw-offset reads.	219f92cd8147	98f22bff27
+src/monsters/armor/SpinningApproach_DampReturnMovement.c	SpinningApproach_DampReturnMovement	minor	control-flow	`half = -(-value >> 1);` is a hand-written halving repeated for velocityX and velocityZ.	ea85ee7852a4	6f936168a8
 src/monsters/armor/SpriteColliderGroup_ActivateParts.c	SpriteColliderGroup_ActivateParts	minor	cast-noise	Re-casts inside the loop with `struct ArmorLaunchState *parts = (struct ArmorLaunchState *)&p->parts[0].flags;`.	6016ebf0ce8b	98f22bff27
 src/monsters/armor/SpriteColliderGroup_ResetActiveParts.c	SpriteColliderGroup_ResetActiveParts	minor	cast-noise,magic-numbers	Per-iteration `(struct ArmorLaunchState *)&p->parts[0].flags` cast and bare `Sound_PlaySongChecked(0x13e)`.	2c2abf501523	98f22bff27
 src/monsters/armor/actor_controller_motion.c	ActorController_UpdateRetreatMotion	minor	flag-accessor,magic-numbers	`ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);` next to `actor->flags |= 0x20;`.	4d584c33a539	98f22bff27
-src/monsters/armor/actor_controller_motion.c	ActorController_UpdateTimedMotion	contrived	parked-constant,pointer-temp,decl-order	`{ struct ActorControllerMotion *motion = ...; u32 one = 1; motion->flags |= one; }` bare block with parked constant.	701c3ec3f928	98f22bff27
+src/monsters/armor/actor_controller_motion.c	ActorController_UpdateTimedMotion	minor	parked-constant,pointer-temp	`one = 1;` then `motion->flags |= one;` parks a literal and a pointer for one flag set.	74c7a81d9e74	6f936168a8
 src/monsters/armor/actor_controller_requests.c	ActorController_ForceAction	natural	magic-numbers		3df53c1e2ad3	98f22bff27
 src/monsters/armor/actor_controller_requests.c	ActorController_IsNearTarget	natural			9b70a774143f	98f22bff27
 src/monsters/armor/actor_controller_requests.c	ActorController_RequestIdleAction	natural			00f91c8e0692	98f22bff27
@@ -4335,31 +4335,31 @@ src/monsters/armor/actor_controller_requests.c	ActorController_UpdateModeOneMove
 src/monsters/armor/actor_controller_requests.c	ActorController_UpdateModeThreeMovement	natural			5680feab8cdb	98f22bff27
 src/monsters/armor/actor_controller_requests.c	ActorController_UpdateModeTwoMovement	natural			5f1ef9a3c698	98f22bff27
 src/monsters/armor/actor_controller_requests.c	ActorController_UpdateModeZeroMovement	natural			2b9139078c08	98f22bff27
-src/monsters/armor/actor_controller_requests.c	ActorController_UpdateTargetMovement	minor	pointer-temp,magic-numbers	`u8 *phase = &actor->behaviorPhase;` then `*phase == 0` instead of the field directly.	445a264c2fca	98f22bff27
+src/monsters/armor/actor_controller_requests.c	ActorController_UpdateTargetMovement	minor	value-reuse	`actor->behaviorPhase = result;` stores the known value 1 via the Terrain_ApplyBlocked result.	565e12213b2e	6f936168a8
 src/monsters/armor/actor_controller_requests.c	Armor_TryStartAction	minor	control-flow	`started` local set in if/else branches instead of returning directly.	4f2ac220ace4	98f22bff27
 src/monsters/armor/actor_controller_requests.c	DirectionalActor_TryBeginState	minor	magic-numbers	`actor->flags &= 0xfffd;` and `colliders[0].flags |= 4` bare masks.	d6d57902959b	98f22bff27
-src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateAttackCollider	contrived	parked-constant,pointer-temp,cast-noise,decl-order	`{ ... u32 mask = 0x60000; attackCollider->reactionFlags |= mask; }` plus `tableOffset + (const u8 *)gUnk_0824EC24` casts and `facing = &actor->heading`.	215bf83229a7	98f22bff27
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateAttackCollider	contrived	parked-constant,pointer-temp,odd-helper	`u32 mask = 0x60000;` with `struct ContactCollider *attackCollider` and `collider->bounds = *(gUnk_0824EC24 + direction);` instead of indexing.	420ce5b19106	6f936168a8
 src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateDecayingVelocity	natural	magic-numbers		e284cfad490a	98f22bff27
-src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateFadeAnimationTransition	minor	flag-accessor,control-flow	`ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);` and `} else break; case 2:` fallthrough.	6f60c083aded	98f22bff27
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateFadeAnimationTransition	natural			d701af273776	6f936168a8
 src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateFastMotionReset	natural			5dcca599cbdc	98f22bff27
-src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateFixedAnimationTransition	contrived	parked-constant,pointer-temp,decl-order	`{ struct ActorControllerMotion *render = ...; u32 one = 1; render->flags |= one; }` bare block (harsher pick).	85a40148a56d	98f22bff27
-src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateHeavyAttackCollider	contrived	parked-constant,pointer-temp,cast-noise,decl-order,flag-accessor	`u32 one = 1; motion->flags |= one;`, `mask = 0x60000` in nested block, and `ActorController_SetColliderFlags(&...colliders[2], 4)` helpers with `tableOffset + (const u8 *)gUnk_0824ED0C`.	f3034f654810	98f22bff27
-src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateLayeredAnimationTransition	contrived	parked-constant,pointer-temp,decl-order	`{ struct ActorControllerMotion *render = ...; u32 one = 1; render->flags |= one; }` bare block.	cc4d85015c67	98f22bff27
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateFixedAnimationTransition	minor	parked-constant,pointer-temp	`one = 1;` then `render->flags |= one;` parks a literal and a pointer for one flag set.	14ff6182cbc9	6f936168a8
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateHeavyAttackCollider	contrived	pointer-temp,parked-constant,flag-accessor	`(&actor->colliderGroup.motion)->flags |= 1;` beside an unused `struct ActorControllerMotion *motion;`, plus `ActorController_SetColliderFlags(&actor->colliderGroup.colliders[2], 4);`.	0aba809c7855	6f936168a8
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateLayeredAnimationTransition	minor	parked-constant,pointer-temp	`one = 1;` then `render->flags |= one;` parks a literal and a pointer for one flag set.	25b33b9be8af	6f936168a8
 src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateMovementVelocity	natural	magic-numbers		ecfb1ec7ff91	98f22bff27
-src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateMovingAttackCollider	contrived	parked-constant,pointer-temp,cast-noise,decl-order,value-reuse	`u32 tableOffset, zero;` with `zero = 0;` passed to SceneParticleBurst_CreateWithPause, `u32 mask = 0xfff9ffff;` in bare blocks, and byte-offset casts into the table.	d5b00fec6343	98f22bff27
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateMovingAttackCollider	contrived	parked-constant,union-or-alias,pointer-temp	`u32 mask = 0xfff9ffff;` in a bare block and `union ActorControllerPosition out;` filled through `s16 *dest = out.components;`.	5de57dcea4ad	6f936168a8
 src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateNegativeTurnSpeed32	natural			e1c337dd0889	98f22bff27
 src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateNegativeTurnSpeed91	natural			ba939dc59971	98f22bff27
-src/monsters/armor/actor_controller_transitions.c	ActorController_UpdatePaletteAnimationTransition	minor	flag-accessor,magic-numbers	`ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);` helper wrapper.	309f0d53793e	98f22bff27
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdatePaletteAnimationTransition	natural			48bc24dc86d7	6f936168a8
 src/monsters/armor/actor_controller_transitions.c	ActorController_UpdatePositiveTurnSpeed32	natural			e714cc2fabd2	98f22bff27
 src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateResetMotion	natural			12f863dcfdec	98f22bff27
-src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateResetMotionTransition	minor	flag-accessor,magic-numbers	`ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);` helper for one flag clear.	7565ae39ee56	98f22bff27
-src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateSoundedAnimationTransition	minor	flag-accessor,magic-numbers	`ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);` helper wrapper.	55cfca3fba1e	98f22bff27
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateResetMotionTransition	natural			4a603ae6ac84	6f936168a8
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateSoundedAnimationTransition	natural			35f51de711a4	6f936168a8
 src/monsters/armor/actor_controller_transitions.c	DirectionalActor_UpdateSequence	natural			41419e46e33a	98f22bff27
-src/monsters/armor/actor_marker.c	ActorMarker_EmitIndexedEffect	contrived	cast-noise,decl-order	`{ u32 table = (u32)gUnk_0824E778; u32 scaled = index * 8; scaled += row * 80; offset = (const u16 *)(scaled + table); }`.	27cc60646e99	98f22bff27
+src/monsters/armor/actor_marker.c	ActorMarker_EmitIndexedEffect	minor	cast-noise	`offset = (const u16 *)(((index * 8) + (row * 80)) + table);` does table indexing by hand with a u32 cast.	6299faba30b7	6f936168a8
 src/monsters/armor/actor_marker.c	ActorMarker_EmitRingEffects	contrived	cast-noise,pointer-temp	`(const u16 *)((row * 7 + i) * sizeof(*offsetTable) + (u32)offsetTable)` hand-computed table address.	0d3380ecf8bb	98f22bff27
 src/monsters/armor/actor_marker.c	ActorMarker_InitMovingSprite	minor	magic-numbers,control-flow	`velocity.components[0] = 0xfff1;` for -15 and a `default:` branch placed before empty `case 3: case 5:` labels.	73c838c99637	98f22bff27
 src/monsters/armor/actor_marker.c	ActorMarker_InitOffsetPosition	minor	control-flow,magic-numbers	`case 3:` and `case 0:` repeat the same three assignments verbatim.	2516a3848654	98f22bff27
-src/monsters/armor/actor_marker.c	ActorMarker_LaunchFragments	contrived	pointer-temp,cast-noise,control-flow,parked-constant	`gUnk_0824E818[(rowStart + index) - table].x` repeated with `rowStart`/`table` pointer arithmetic, `case 1: row = 0; case 2: row = 0;`, and `NextFragmentLift` with `mask = 0x3ff` locals.	94a3687dbdd3	98f22bff27
+src/monsters/armor/actor_marker.c	ActorMarker_LaunchFragments	contrived	pointer-temp,control-flow	`rowStart = table + (row8 + row);` with `gUnk_0824E818[(rowStart + index) - table].x` recomputes the same index by pointer difference, and the fast/slow branches are duplicated.	e4e8b6740a83	6f936168a8
 src/monsters/armor/actor_marker.c	Armor_SpawnDirectionalParticleFan	natural	magic-numbers		0dde39cb735d	98f22bff27
 src/monsters/armor/actor_marker.c	Armor_SpawnRandomDirectionalParticle	natural	magic-numbers		2a43da0ea664	98f22bff27
 src/monsters/armor/actor_palette.c	ActorPalette_BeginTransition	natural			23817ff7871e	98f22bff27
@@ -4373,8 +4373,8 @@ src/monsters/armor/actor_palette.c	ActorPalette_PulseBlendSaved	contrived	cast-n
 src/monsters/armor/actor_palette.c	ActorPalette_Reset	natural			f7e7da590eb8	98f22bff27
 src/monsters/armor/actor_palette.c	ActorPalette_RestoreSelectedBanks	natural			f4198c4c6c94	98f22bff27
 src/monsters/armor/actor_palette.c	ActorPalette_ReturnImmediately	natural			14bf99242732	98f22bff27
-src/monsters/armor/actor_palette.c	ArmorPalette_CopyKindBanks	minor	pointer-temp	`index = &controller->bank;` then `controller->palettes[*index + 1]`.	7b35fa3b4a19	98f22bff27
-src/monsters/armor/actor_palette.c	Armor_BindPaletteBanks	minor	magic-numbers,naming	`source = gPaletteBankData + 0x41e0; tag = 0xf20f;` bare offsets and tags.	63379483aa1a	98f22bff27
+src/monsters/armor/actor_palette.c	ArmorPalette_CopyKindBanks	minor	cast-noise,pointer-temp	`from = (u16 *)(data + (first << 5));` indexes void * data by hand through from/to temporaries.	1174a06ccd54	6f936168a8
+src/monsters/armor/actor_palette.c	Armor_BindPaletteBanks	minor	magic-numbers,cast-noise	`source = ScriptProc_Start(0x92b3, gUnk_0824E8A8[index]) + 0x14;` adds a raw offset to a returned void *.	24c2b5084bf3	6f936168a8
 src/monsters/armor/actor_palette.c	Armor_CopyScenePalette	natural	magic-numbers		cf22f51aa102	98f22bff27
 src/monsters/armor/actor_palette.c	Armor_InitPaletteBanks	minor	pointer-temp	`update = ActorPalette_BlendSavedBanksSlow; finish = ActorPalette_RestoreSelectedBanks;` single-use function pointer locals.	cb9bc9c6d700	98f22bff27
 src/monsters/armor/actor_palette.c	Armor_InitPaletteController	natural			098a238431d4	98f22bff27
@@ -4385,13 +4385,13 @@ src/monsters/armor/actor_palette.c	Armor_StartPaletteRestoreDelay	natural			548b
 src/monsters/armor/actor_palette.c	Armor_StartPaletteTransition	minor	pointer-temp	`void (*update)(...) = ActorPalette_BlendSavedBanks;` locals assigned once to fields.	ca2d3cc092c5	98f22bff27
 src/monsters/armor/actor_palette.c	Armor_StartSlowWhiteFade	natural			4abd4003b5c2	98f22bff27
 src/monsters/armor/actor_palette.c	Armor_UpdatePaletteRestoreDelay	natural			749435ca4196	98f22bff27
-src/monsters/armor/actor_palette.c	Palette_UpdatePulseFade	minor	control-flow	Both branches repeat the same unpacked red/green/blue scale for banks 1 and 2, differing only in `(32 - controller->timer)` versus `(controller->timer - 32)`.	d0b82ad79163	98f22bff27
-src/monsters/armor/armor_actions.c	Armor_FinalizeDefeat	contrived	parked-constant,flag-accessor,cast-noise	Parks `u32 mask = 0x400;` and calls `Armor_TestDefeatBlocked()` (which holds `u32 mask = 4;`), and writes gGameState fields through the `H(gGameState, 0x87c)` raw-offset macro.	b8da234ecbae	98f22bff27
-src/monsters/armor/armor_actions.c	Armor_SpawnPairedProjectiles	contrived	cast-noise,pointer-temp,magic-numbers	`u16 *out = pos;` alias and a redundant `(const struct ...ProjectileOffset *)gUnk_0824EFDC` cast on a typed array, plus `owner + 0x30`.	8530276c1658	98f22bff27
-src/monsters/armor/armor_actions.c	Armor_StartAction14	minor	naming	`struct E` placeholder with `p->a == 0` and `p->a = 0xff`.	c4801dd4cd19	98f22bff27
+src/monsters/armor/actor_palette.c	Palette_UpdatePulseFade	minor	control-flow	`red = (red * (32 - controller->timer)) >> 5;` is repeated six times across two near-identical branches.	a9e799e9681e	6f936168a8
+src/monsters/armor/armor_actions.c	Armor_FinalizeDefeat	contrived	cast-noise,magic-numbers,odd-helper	`H(gGameState, 0x87c) = H(gGameState, 0x87c) < 9999 ? H(gGameState, 0x87c) + 1 : 9999;` edits game state through a raw-offset macro, repeated three times.	ac58caa5e113	6f936168a8
+src/monsters/armor/armor_actions.c	Armor_SpawnPairedProjectiles	contrived	cast-noise,pointer-temp,magic-numbers	`out[0] = base[0] + (&(gUnk_0824EFDC)[direction + i])->x;` takes the address of an element only to read a field, and `owner + 0x30` is a raw offset.	7d032aba3538	6f936168a8
+src/monsters/armor/armor_actions.c	Armor_StartAction14	natural			2276ce4fc92c	6f936168a8
 src/monsters/armor/armor_actions.c	Armor_StartAction4	natural			d28fc3af4089	98f22bff27
-src/monsters/armor/armor_actions.c	Armor_StartAction7	minor	naming	`struct E { u8 f0[0xB3D]; u8 a; ...}` placeholder struct with `p->a == 0`.	2eaa027ca3e3	98f22bff27
-src/monsters/armor/armor_actions.c	Armor_UpdateAction13Transition	minor	naming	Uses placeholder struct fields `p->b3d`, `p->b40` for the state machine.	357b13e87113	98f22bff27
+src/monsters/armor/armor_actions.c	Armor_StartAction7	natural			8e8849e5e29d	6f936168a8
+src/monsters/armor/armor_actions.c	Armor_UpdateAction13Transition	natural			fa12830da340	6f936168a8
 src/monsters/armor/armor_actions.c	Armor_UpdateAction15	natural			c31a52180e91	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdateAction16Transition	natural			800b379b97a6	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdateAction17	natural			0830573b9b44	98f22bff27
@@ -4399,42 +4399,42 @@ src/monsters/armor/armor_actions.c	Armor_UpdateAction4	natural			c279000afeca	98
 src/monsters/armor/armor_actions.c	Armor_UpdateAction5	natural			a43afd04c66e	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdateAction8	natural			ed785ee887f6	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdateDeathSequence	natural			08d7f2d26527	98f22bff27
-src/monsters/armor/armor_actions.c	Armor_UpdateDelayedAction12	minor	cast-noise,naming	`SpriteColliderGroup_ActivateParts((u8 *)p + 0xB58, 0x64);` raw offset cast with placeholder `p->b3e`.	45b9f6f413c3	98f22bff27
-src/monsters/armor/armor_actions.c	Armor_UpdateFacingAction29	contrived	union-or-alias,cast-noise,naming	`struct P v; v.x = *(u16 *)(gGameState + 0x30);` bitfield struct used to read raw offsets, then `(s16)v.z`.	28171a902ebc	98f22bff27
-src/monsters/armor/armor_actions.c	Armor_UpdateFacingAction6	minor	naming,magic-numbers	Placeholder fields `p->b3d`, `p->a48` and `struct ArmorPlayerPosition *g = gGameState` assigned from a `u8 *`.	4f880585d456	98f22bff27
-src/monsters/armor/armor_actions.c	Armor_UpdateFacingAction9	contrived	union-or-alias,cast-noise,naming	`struct P v; v.x = *(u16 *)(gGameState + 0x30);` bitfield struct used to read raw offsets, then `(s16)v.x`.	4f095ac02f9e	98f22bff27
+src/monsters/armor/armor_actions.c	Armor_UpdateDelayedAction12	natural			21a65b1a674b	6f936168a8
+src/monsters/armor/armor_actions.c	Armor_UpdateFacingAction29	contrived	union-or-alias,cast-noise,naming	`angle = Math_Atan2((s16)v.x - p->a48, (s16)v.z - p->a4c);` reads a bitfield struct copy back through casts.	a50bad508666	6f936168a8
+src/monsters/armor/armor_actions.c	Armor_UpdateFacingAction6	minor	naming,magic-numbers	`if (p->b39 != a)` with `p->b3d` state fields uses placeholder byte names in a pad-and-offset struct.	0733be6db992	6f936168a8
+src/monsters/armor/armor_actions.c	Armor_UpdateFacingAction9	contrived	union-or-alias,cast-noise,naming	`v.x = gGameState->positionX;` stores into a `struct P` of 16-bit bitfields and reads back with `(s16)v.x`, a second view of the player position.	d48aa6b84484	6f936168a8
 src/monsters/armor/armor_actions.c	Armor_UpdatePairedProjectileAttack	minor	value-reuse,naming	`u8 s = p->b3d; ... p->b3e = s;` stores the switch value (0) instead of the constant.	798b508bf216	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdateScriptedAttack	natural	magic-numbers		13c53584708b	98f22bff27
-src/monsters/armor/armor_actions.c	Armor_UpdateTargetFacing	minor	cast-noise	Reads the target with raw offsets, `pos.x = *(u16 *)(target + 0x30);`, off a `u8 *target = gGameState`.	2211d2f62c16	98f22bff27
+src/monsters/armor/armor_actions.c	Armor_UpdateTargetFacing	natural			0a7ff97f7a11	6f936168a8
 src/monsters/armor/armor_behavior.c	Armor_DispatchBehaviorUpdate	natural			46fa07a0e5bc	98f22bff27
 src/monsters/armor/armor_behavior.c	Armor_IsNearSavedPosition	natural			dc9f5f1e7664	98f22bff27
 src/monsters/armor/armor_behavior.c	Armor_SaveCurrentPosition	natural			ec0477dd4489	98f22bff27
 src/monsters/armor/armor_behavior.c	Armor_StartAction47	natural			d36825d48644	98f22bff27
-src/monsters/armor/armor_behavior.c	Armor_UpdateAction10Sequence	minor	value-reuse	Stores `p->phaseTimer = phase;` (known zero in case 0) instead of the constant 0.	bd035e3df9f3	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_UpdateAction10Sequence	natural			8d83ab7c5458	6f936168a8
 src/monsters/armor/armor_behavior.c	Armor_UpdateAction48Completion	natural			ca330cbf023f	98f22bff27
-src/monsters/armor/armor_behavior.c	Armor_UpdateAxisChase	minor	control-flow	Re-dispatches the state machine with `goto loop;` after case 0 chooses a phase.	67367226d85a	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_UpdateAxisChase	minor	control-flow	`while (1) {` wraps the switch only so `continue` can re-dispatch after phase 0, and `break;` ends it after one pass otherwise.	37434ce608e9	6f936168a8
 src/monsters/armor/armor_behavior.c	Armor_UpdateFacingActionSequence	natural			ea4b6b8868b2	98f22bff27
 src/monsters/armor/armor_behavior.c	Armor_UpdatePlayerAlignmentAction25	natural			107844b6b87e	98f22bff27
 src/monsters/armor/armor_behavior.c	Armor_UpdatePlayerAlignmentAction45	natural			6206043f275a	98f22bff27
 src/monsters/armor/armor_behavior.c	Armor_UpdateRandomFlankAction42	minor	cast-noise	Random table read as `*(const u16 *)((gRandomIndex * 2) + (u32)gRandomTable)` with a pointer cast to u32.	2178028256a3	98f22bff27
 src/monsters/armor/armor_behavior.c	Armor_UpdateTurnTriggerCompletion	minor	cast-noise	Raw pointer arithmetic `Trigger_ConsumePending((u8 *)p + 0xB40 - 0x64, 1);`.	8888c79770fd	98f22bff27
 src/monsters/armor/armor_behavior.c	Armor_UpdateWhiteFadeSequence	natural			780079b2914e	98f22bff27
-src/monsters/armor/armor_behavior.c	DirectionalActor_UpdateVisibilityDelay	minor	cast-noise	Casts `((struct DirectionalActorDisplay *)((u8 *)p + 0xB4))->flags |= 1` although the struct already has a `display` member at that offset.	f084b4095648	98f22bff27
-src/monsters/armor/armor_motion.c	ActorController_SetAnimation	contrived	decl-order,magic-numbers	A bare block `{ u32 facing = s->flags & 1; side = 1; if (facing) side = 0; }` exists only to order evaluation; chosen harsher.	f42f19a73edd	98f22bff27
+src/monsters/armor/armor_behavior.c	DirectionalActor_UpdateVisibilityDelay	minor	cast-noise	`((struct DirectionalActorDisplay *)((u8 *)p + 0xB4))->flags |= 1;` casts a raw offset to a struct pointer, twice.	2ed19840f6f0	6f936168a8
+src/monsters/armor/armor_motion.c	ActorController_SetAnimation	minor	parked-constant	`side = 1;` then `if (facing) side = 0;` computes a flag in two steps through a `facing` local.	c1f6781660f5	6f936168a8
 src/monsters/armor/armor_motion.c	Armor_EnterFacingAnimation	minor	cast-noise	Passes `(u32)p` and `(u32)&gUnk_0824EB84[...]` as integers and casts `(struct SceneCombatActor *)p`.	17b6a2c2b09f	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_SetAnimationFromStart	minor	cast-noise	Takes `u32 a, u32 b` and forwards pointers as integers to `ActorController_SetAnimation(a, b, 0)`.	f4943616b1f6	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_SpawnScatterEffect	minor	cast-noise	`*(const u16 *)((gRandomIndex << 1) + (u32)gRandomTable)` casts the table to u32.	bc30a618e9fe	98f22bff27
-src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurn	contrived	pointer-temp,value-reuse,cast-noise	`u8 *s = &p->turnState; u8 state = *s;` then `p->turnComplete = state;` reuses the known-zero state instead of 0, with `(u32)p` casts.	0746b2dcce0d	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurn	contrived	value-reuse,cast-noise	`p->turnComplete = state;` stores the switch value (0 or 1) instead of the constant, and `(u32)p` pointer casts are passed to the animation call.	a4b43dfdd8ff	6f936168a8
 src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurnFast	natural			e675969cd8ba	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurnFaster	natural			6369a1526049	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurnNormal	natural			bd1a16f52701	98f22bff27
-src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurn	contrived	pointer-temp,value-reuse,cast-noise	`u8 *s = &p->turnState; u8 state = *s;` then `p->turnComplete = state;` reuses the known-zero state instead of 0, with `(u32)p` casts.	463e8bd033cb	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurn	contrived	value-reuse,cast-noise	`p->turnComplete = state;` stores the switch value (0 or 1) instead of the constant, and `(u32)p` pointer casts are passed to the animation call.	f12b49e4db35	6f936168a8
 src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurnFast	natural			cb34065be47b	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurnFaster	natural			8499284a7514	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurnNormal	natural			3e6dabad3fc1	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurnSlow	natural			964da17596c5	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_UpdateRun	natural			87e374dc31e3	98f22bff27
-src/monsters/armor/armor_motion.c	Armor_UpdateRunMotion	minor	cast-noise	Casts `(struct ArmorMotionVector *)&p->motionX` and passes `(u32)p, (u32)&gUnk_0824EBA4[...]` as integers.	98bd4f26efff	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateRunMotion	minor	cast-noise	`Armor_SetAnimationFromStart((u32)p, (u32)&gUnk_0824EBA4[((p->facing + 0x60) >> 6) & 3]);` casts pointers to u32.	9918b8fe6062	6f936168a8
 src/monsters/armor/armor_motion.c	Armor_UpdateRunWithScatterEffect	natural			469f41499ccb	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_UpdateRunWithTrailEffect	natural			8412bd8120bc	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_UpdateStrafeFast	natural			57ac024cda84	98f22bff27
@@ -4442,7 +4442,7 @@ src/monsters/armor/armor_motion.c	Armor_UpdateStrafeFaster	natural			c373c7a3d0a
 src/monsters/armor/armor_motion.c	Armor_UpdateStrafeMotion	minor	cast-noise	Calls `ActorController_SetAnimation((u32)p, (u32)&gUnk_0824EBB4[direction], mode)` and casts `(struct ArmorMotionVector *)&p->motionX`.	385123556309	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_UpdateStrafeNormal	natural			e1cdbfb5b21c	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_UpdateStrafeNormalWithScatterEffect	natural			cb81b6893684	98f22bff27
-src/monsters/armor/armor_motion.c	Armor_UpdateWalk	contrived	pointer-temp,cast-noise	`u8 *s = &p->walkState; ... (*s)++;` plus `(struct ArmorMotionVector *)&p->motionX` and `(u32)p` casts.	7af79ffb1c6c	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateWalk	minor	cast-noise	`Armor_SetAnimationFromStart((u32)p,` passes the struct pointer as u32.	d66725985be8	6f936168a8
 src/monsters/armor/armor_motion.c	Armor_UpdateWalkFast	natural			ca53dc1f15fe	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_UpdateWalkFastWithTrailEffect	natural			f046f4dfcbcd	98f22bff27
 src/monsters/armor/armor_motion.c	Armor_UpdateWalkFaster	natural			6276e81acb66	98f22bff27
@@ -4458,7 +4458,7 @@ src/monsters/armor/armor_tracking.c	Armor_UpdateDelayedTrackingAction31	natural	
 src/monsters/armor/armor_tracking.c	Armor_UpdateDelayedTrackingModeThree	natural			683fc24cda70	98f22bff27
 src/monsters/armor/armor_tracking.c	Armor_UpdateDelayedTrackingModeTwo	natural			85acd6dbc73f	98f22bff27
 src/monsters/armor/armor_tracking.c	Armor_UpdateDelayedTrackingModeZero	natural			ef3fd9052090	98f22bff27
-src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction	minor	cast-noise	Reads the target via `*(s16 *)(gGameState + 0x30) - p->x` raw offsets.	709d274fabf6	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction	minor	cast-noise	`((struct ArmorTrackingTarget *)gGameState)->x - p->x,` casts the global twice to read two fields.	e3232215d196	6f936168a8
 src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction25	natural			7df7772a5bfd	98f22bff27
 src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction32	natural			db3f9e0030aa	98f22bff27
 src/monsters/armor/armor_tracking.c	Armor_UpdateOffsetTracking	contrived	cast-noise,control-flow	Repeats `((struct ArmorTrackingTarget *)gGameState)->x` casts about thirty times and duplicates a near-identical eight-way sector ladder in both branches.	082eab9b34d8	98f22bff27
@@ -4470,8 +4470,8 @@ src/monsters/armor/scene_combat_actor.c	ActorOverlay_InitSprite	natural			acd0e0
 src/monsters/armor/scene_combat_actor.c	ArmorEffect_Stop	natural			8baa0987e6e2	98f22bff27
 src/monsters/armor/scene_combat_actor.c	BouncingEffect_RemoveSprite	natural			f173b12d1daa	98f22bff27
 src/monsters/armor/scene_combat_actor.c	SceneCombatActor_InitBouncingParticle	natural			c8b9188df3b2	98f22bff27
-src/monsters/armor/scene_combat_actor.c	SceneCombatActor_ResetAttackMode	contrived	parked-constant,decl-order,flag-accessor	Copies `struct SceneCombatState saved = actor->state;`, uses a bare block `{ u32 mask = ~0x200004; ... }` and `SetAttackCategories` with `u32 mask = ~4; u32 mask2 = ~8;`.	872ef02eea7b	98f22bff27
-src/monsters/armor/scene_combat_actor.c	SceneCombatActor_ResetDefenseMode	contrived	parked-constant,decl-order,flag-accessor	Bare block `{ u32 mask = ~0x400008; ... }` and `SetDefenseCategories` with `u32 mask = ~8; u32 mask2 = ~4;` park literals in locals.	ffc62d33e634	98f22bff27
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_ResetAttackMode	contrived	parked-constant,odd-helper,pointer-temp	`struct SceneCombatState saved = actor->state;` is copied then written back to itself, and `u32 mask = ~0x200004;` plus `SetAttackCategories` park literals.	2f8293838d24	6f936168a8
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_ResetDefenseMode	contrived	parked-constant,odd-helper,pointer-temp	`struct SceneCombatSnapshot saved = actor->state.common;` is copied then written back to itself, and `u32 mask = ~0x400008;` plus `SetDefenseCategories` park literals.	f306f66087fe	6f936168a8
 src/monsters/armor/scene_combat_actor.c	SceneCombatActor_SpawnBouncingEffect	minor	value-reuse	Sets `velocity.packed.y = 0;` and then `velocity.packed.y = 30;` redundantly.	7b0517e93c4d	98f22bff27
 src/monsters/armor/scene_combat_actor.c	SceneCombatActor_SpawnBouncingParticle	minor	value-reuse	Sets `velocity.packed.y = 0;` and then `velocity.packed.y = 30;` redundantly.	9e5560099529	98f22bff27
 src/monsters/armor/scene_combat_actor.c	SceneParticle_UpdateBounce	natural			185ba70883b4	98f22bff27
@@ -4479,11 +4479,11 @@ src/monsters/armor/spinning_approach.c	SpinningApproach_InitMotion	natural			5e8
 src/monsters/armor/spinning_approach.c	SpinningApproach_UpdateApproach	natural			45ef084b0efd	98f22bff27
 src/monsters/armor/spinning_approach.c	SpinningApproach_UpdateOwnerRelativeSegment	minor	value-reuse	`finished = motion->done = 1;` then stores `finished` into `byte11E`, `byte11F` and `flags119 |= finished` instead of the constant.	103f3c84c0f0	98f22bff27
 src/monsters/armor/spinning_approach.c	SpinningApproach_UpdateSpinRamp	natural			e6039c2f7bde	98f22bff27
-src/monsters/armor/sub_081879A8.c	sub_081879A8	contrived	control-flow,flag-accessor,cast-noise,naming	Uses labels and jumps such as `goto setCollision;`, `goto alignHighZ;`, `goto attack;` into the middle of switch arms, `ContactCollider_SetFlags(&actor->collision, 4)` and a do/while(0) ARMOR_PLAYER_DELTAS macro.	f7dc2680004f	98f22bff27
-src/monsters/armor/sub_08187F44.c	sub_08187F44	contrived	control-flow,flag-accessor,odd-helper,naming	Uses `goto setCollision;`, `goto alignHighZ;`, `goto attack;` jumping into switch arms, a do/while(0) ARMOR_PLAYER_DELTAS macro, and the `Armor_FacingValue` getter wrapper.	68fd97b99c5b	98f22bff27
-src/monsters/armor/sub_081885BC.c	sub_081885BC	contrived	control-flow,naming	Branches with `goto waitAttack;` and `goto beginAttack;` across switch cases and splits `ax`/`az` abs values by hand.	b598219f29e4	98f22bff27
-src/monsters/armor/sub_08188B7C.c	sub_08188B7C	contrived	control-flow,naming	Branches with `goto waitAttack;` and `goto beginAttack;` across switch cases and splits `ax`/`az` abs values by hand.	96b29a00e6fe	98f22bff27
-src/monsters/armor/sub_0818911C.c	sub_0818911C	contrived	control-flow,decl-order,cast-noise,naming	Takes `void *arg0`, passes assignments as macro arguments in `ARMOR_GET_RELATIVE_GRID(... targetX = ((struct ArmorTarget *)gGameState)->x, ...)`, and duplicates the whole decision switch for both flag states.	02bb2b808ce7	98f22bff27
+src/monsters/armor/sub_081879A8.c	sub_081879A8	contrived	control-flow,odd-helper,flag-accessor	`goto alignHighZ;` / `goto strikeHighZ;` / `goto resetHigh;` jump around nested branches, with a do-while `ARMOR_PLAYER_DELTAS` macro and `ContactCollider_SetFlags(&actor->collision, 4);`.	2e627e1ce9c6	6f936168a8
+src/monsters/armor/sub_08187F44.c	sub_08187F44	contrived	control-flow,odd-helper,flag-accessor	`goto alignHighZ;` / `goto idleLow;` / `goto resetHigh;` jump around nested branches, with a do-while `ARMOR_PLAYER_DELTAS` macro.	79fea9099ae6	6f936168a8
+src/monsters/armor/sub_081885BC.c	sub_081885BC	contrived	odd-helper,control-flow	`static inline void Armor_AimAtPlayer(struct SceneCombatActor *p, s32 ax, s32 az, s32 timed)` is a single-use inline split out of the function, with bare `{ ... return; }` blocks after early returns.	ab1aad1b095c	6f936168a8
+src/monsters/armor/sub_08188B7C.c	sub_08188B7C	contrived	odd-helper,control-flow	`static inline void Armor_BeginCharge(struct SceneCombatActor *p)` is a single-use inline split out of the function, with bare `{ ... return; }` blocks after early returns.	9fb3ae8d4690	6f936168a8
+src/monsters/armor/sub_0818911C.c	sub_0818911C	contrived	odd-helper,cast-noise	`ARMOR_GET_RELATIVE_GRID(gridX, gridZ, absoluteX, absZ,` takes assignment expressions as macro arguments such as `targetX = ((struct ArmorTarget *)gGameState)->x`.	41b577d6ad48	6f936168a8
 src/monsters/armor/sub_0818A820.c	sub_0818A820	contrived	flag-accessor,parked-constant,odd-helper	`Armor_SetCollisionControl` parks `u32 mask = 1;`, `Armor_MovementProbe(&actor->body)` wraps a field read, and callbacks are invoked inconsistently by inline `if (...callback != NULL)` and `Armor_InvokeSlot`.	829d2431dab1	98f22bff27
 src/monsters/axe/actor_phase.c	ActorPhase_UpdateAcceleratingTrail	minor	decl-order,magic-numbers	A bare block holds `s32 angle = axe->trailAngle; s32 next = angle - axe->trailSpinRate;` and the test is written `1 & frame`.	0811aaed7e5d	98f22bff27
 src/monsters/axe/actor_phase.c	ActorPhase_UpdateReverseFlicker	natural			0f16de1c0963	98f22bff27
@@ -5260,41 +5260,41 @@ src/monsters/lun.c	SceneActorControl_ConsumeLiftFlagPenalty	contrived	parked-con
 src/monsters/lun.c	SceneActorControl_ResetCollisionFlags	contrived	parked-constant,decl-order	One `mask` is shadowed and reused across statements (`u32 mask = 0x100000;` then `u32 mask;` `mask = ~4;` `mask &= colliderA->flags;`) and a raw `mask = 0xFFFFF7FF;` clears a halfword.	88fd3107a2a7	6f936168a8
 src/monsters/lun.c	SceneActorControl_ResetTargetFlags	contrived	parked-constant,value-reuse	Locals are parked for plain clears (`u32 hm = 0xFFFFFEFF;` `bm = ~8;`) and `u16 zero;` `zero = 0;` is stored as `context->routeDelay = zero;`.	6ca0fd78abd2	6f936168a8
 src/monsters/mimic.c	Mimic_BeginActionResponse	natural			5708f8973a63	98f22bff27
-src/monsters/mimic.c	Mimic_BeginTargetResponse	contrived	parked-constant,decl-order,cast-noise	`{ u32 flag = 4; flag |= *h; *h = flag; }` and `mask = -2; mask &= *p; *p = mask;` with unused `off` and hoisted locals.	85ac77868e11	98f22bff27
-src/monsters/mimic.c	Mimic_ConvergeAndTurn	contrived	parked-constant,odd-helper	`{ u8 mask = 8; tracking->flags |= mask; }` and `SetFlags(flags, 0x80)` / `hit = gEngineFlags & 0x4800; SceneActorChase_Test(hit, hit)` are compiler-shaped.	54f2a808500b	98f22bff27
+src/monsters/mimic.c	Mimic_BeginTargetResponse	contrived	parked-constant,pointer-temp	`u32 flag = 4;` then `flag |= *h;` and `*h = flag;` spell out `|=` through a pointer and a parked constant.	ca1521a547d0	6f936168a8
+src/monsters/mimic.c	Mimic_ConvergeAndTurn	contrived	odd-helper,flag-accessor,parked-constant	`SetFlags(&actor->group.common.gate.flags, 4);` is a flag-accessor helper and `mask = 8;` is a parked constant before `tracking->flags |= mask;`.	389edc20c345	6f936168a8
 src/monsters/mimic.c	Mimic_Create	natural			8c65e1512939	98f22bff27
-src/monsters/mimic.c	Mimic_Init	minor	odd-helper,naming	`flag = 0; ... flag = 1; if (flag != 1)` and a stack of `MimicInit_*` single-statement inlines plus `u32 zero` fill source.	604402868c32	98f22bff27
+src/monsters/mimic.c	Mimic_Init	contrived	parked-constant,control-flow	`flag = 0;` then `if (flag != 1) {` is a flag local standing in for an else, and `u32 zero;` is kept only as a fill source.	23c91a231522	6f936168a8
 src/monsters/mimic.c	Mimic_InitActionTable	natural			52ba1678be02	98f22bff27
 src/monsters/mimic.c	Mimic_InitBehaviorTable	minor	cast-noise	`actor->base.callbacks284 = (void **)gUnk_08606264;` needs a cast to a differently typed table.	7665d67e007f	98f22bff27
 src/monsters/mimic.c	Mimic_InitProfile	natural			dc6977ac7240	98f22bff27
-src/monsters/mimic.c	Mimic_OnAnimationStateChanged	minor	pointer-temp,naming	`u32 r`, `struct ContactCollider *w; w->flags = 4 | w->flags;` uses placeholder names and a pointer temp for one field.	b48ce3543b06	98f22bff27
-src/monsters/mimic.c	Mimic_OnAttackContact	minor	parked-constant,pointer-temp	`int mask; u32 *flags; ... flags = &ctx->base.statusFlags; mask = 0xFEFFFFFF; *flags &= mask;` where one statement would do.	b5f13510273c	98f22bff27
+src/monsters/mimic.c	Mimic_OnAnimationStateChanged	minor	cast-noise	`(&actor->base.colliderB)->flags |= 4;` takes the address of a field only to dereference it again.	39a5a713329e	6f936168a8
+src/monsters/mimic.c	Mimic_OnAttackContact	contrived	parked-constant,pointer-temp	`mask = 0xFEFFFFFF;` and `flags = &actor->base.statusFlags;` are temporaries for `*flags &= mask;`.	01de886e4d3c	6f936168a8
 src/monsters/mimic.c	Mimic_OnBehaviorComplete	natural			1d65deb6eef7	98f22bff27
 src/monsters/mimic.c	Mimic_OnBodyContact	natural			b33f8c90f46e	98f22bff27
 src/monsters/mimic.c	Mimic_OnUpdate	natural			7cec843be450	98f22bff27
 src/monsters/mimic.c	Mimic_ReleaseResources	natural			31513c75e7f5	98f22bff27
-src/monsters/mimic.c	Mimic_ResetExpiredTarget	contrived	parked-constant,pointer-temp,magic-numbers	`u32 activeMask = 0x80;` and repeated `{ u32 mask = ~0x380; mask &= actor->base.motionFlags; actor->base.motionFlags = mask; }` blocks.	5f3f633370b3	98f22bff27
-src/monsters/mimic.c	Mimic_ResetPursuitDrawable	minor	magic-numbers,cast-noise	`SceneActorChase_Test(gEngineFlags, 0x4800)` hides a bare mask in a helper and `(void *)actor` is cast.	54b571b9466a	98f22bff27
-src/monsters/mimic.c	Mimic_StartHitReaction	minor	control-flow	Both `if (HasMode(...))` and `else if (health < threshold)` branches have identical bodies `SceneActorChase_SetReactionFlags(actor, 0x80); ...ClearBits(..., 1);`.	cbafe10502a5	98f22bff27
-src/monsters/mimic.c	Mimic_TryPursuitRoute	minor	cast-noise	`u32 output; ... &((struct Mimic *)actor)->origin` casts the actor to Mimic and routes the return through a temp.	2b34ef534cfc	98f22bff27
-src/monsters/mimic.c	Mimic_TryTargetRoute	contrived	control-flow,parked-constant	`goto fail; ... goto join; goto fail;` with `u32 mask = 8;` and a `slot` pointer assigned in both branches.	ed1668b64ed0	98f22bff27
+src/monsters/mimic.c	Mimic_ResetExpiredTarget	contrived	parked-constant,decl-order,pointer-temp	`u32 activeMask = 0x80;` plus repeated bare blocks of `mask = ~0x380;` / `u32 mask = ~0x400;` instead of plain `&=`.	12ec27c4ad3d	6f936168a8
+src/monsters/mimic.c	Mimic_ResetPursuitDrawable	minor	decl-order	`struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;` lives in a bare block just to step the sequence.	76bdac1de1b4	6f936168a8
+src/monsters/mimic.c	Mimic_StartHitReaction	minor	control-flow	`SceneActorChase_SetReactionFlags(actor, 0x80);` is duplicated in the `HasMode` and health branches that do the same thing.	c1aba8fe6c72	6f936168a8
+src/monsters/mimic.c	Mimic_TryPursuitRoute	minor	cast-noise	`&((struct Mimic *)actor)->origin` casts the actor to its subclass inside the call argument.	5907e02d6420	6f936168a8
+src/monsters/mimic.c	Mimic_TryTargetRoute	contrived	control-flow	`goto join;` and `goto fail;` jump between two branches that could be written as plain nested ifs.	9f6edc1a2bff	6f936168a8
 src/monsters/mimic.c	Mimic_UpdateBehavior	natural			14a561e9a625	98f22bff27
-src/monsters/mimic.c	Mimic_UpdateDefeatBlink	minor	odd-helper,cast-noise	`ResetElapsed(&((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence);` is a one-store helper behind a cast.	53217452f3a0	98f22bff27
+src/monsters/mimic.c	Mimic_UpdateDefeatBlink	contrived	odd-helper,cast-noise,decl-order	`ResetElapsed(&((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence);` goes through a one-line helper and a cast, and the Bestiary call sits in a bare block.	a8258c8526a1	6f936168a8
 src/monsters/mimic.c	Mimic_UpdateHitRecovery	contrived	parked-constant,decl-order,cast-noise	Bare blocks park masks (`u32 mask = ~0x380;` `mask &= *flags;` `*flags = mask;`), re-declare `struct Mimic *current = actor->base.context;` and set a bit through `struct SceneActorReactionMotionFlags *mode = (void *)&current->reactionFlags;`.	b3b4c54d3eb5	6f936168a8
 src/monsters/mimic.c	Mimic_UpdateIdleState	natural			b155b82357e1	98f22bff27
 src/monsters/mimic.c	Mimic_UpdateReactionState	natural			8bac1987970f	98f22bff27
-src/monsters/mimic.c	SceneActor_AcquireCollisionTarget	contrived	control-flow	`goto zero; goto yes; goto collision; zero: return 0;` chains replace plain if/else structure.	62df99b3c0b0	98f22bff27
+src/monsters/mimic.c	SceneActor_AcquireCollisionTarget	contrived	odd-helper,flag-accessor,parked-constant	`setTargetFlags(actor);` hides `u32 mask = 0x80;` ... `mask |= *flags;` and a second nested `mask = 0x10` block.	43eda09620dc	6f936168a8
 src/monsters/mimic.c	SceneActor_EnterFlaggedEntryPhase	minor	cast-noise,magic-numbers	The collider is reached through a cast and a raw mask: `(&((struct ChaseActor *)actor)->base.colliderB)->flags &= 0xFFFB;`.	acf2775752b3	6f936168a8
 src/monsters/mimic.c	SceneActor_EnterShadowlessPhase	minor	cast-noise	The shadow is reached through a cast: `ActorShadow_Disable(((struct ChaseActor *)actor)->base.shadow);`.	b4849906181c	6f936168a8
-src/monsters/mimic.c	SceneActor_FindNearbyActivePlayer	contrived	cast-noise,parked-constant,decl-order	`*(u32 *)((u32)gPlayerSlotStatus + indexOffset) & excluded` with `u32 excluded = 8;`, `indexOffset = i << 2` and a separate `deltaZ` temp.	07461fc482e4	98f22bff27
+src/monsters/mimic.c	SceneActor_FindNearbyActivePlayer	contrived	parked-constant,cast-noise	`u32 excluded = 8;` and `*(u32 *)((u32)gPlayerSlotStatus + indexOffset)` replace a plain array index.	ffca9ceb88ce	6f936168a8
 src/monsters/mimic.c	SceneActor_GetDirectionFlags	minor	control-flow	The switch falls off the end with no return for other values; it is documented as UB inherited from the ROM (harsher verdict chosen).	93ba6dcf682d	98f22bff27
 src/monsters/mimic.c	SceneActor_InitializeReactionColliders	natural			cbe750f037f1	98f22bff27
-src/monsters/mimic.c	SceneActor_IsCollisionTargetUnavailable	contrived	parked-constant	`u32 mask = 0x20000;` and `u32 mask8 = 8; u32 flags = gPlayerSlotStatus[...]` park literals (two of them) in separate blocks.	a776460d5944	98f22bff27
+src/monsters/mimic.c	SceneActor_IsCollisionTargetUnavailable	contrived	parked-constant	`u32 mask = 0x20000;` and a second `u32 mask8 = 8;` park single-use literals in locals.	c9e239bd902f	6f936168a8
 src/monsters/mimic.c	SceneActor_LeapTowardTarget	minor	decl-order,parked-constant	Bare blocks hold temps (`u32 random = samples[gRandomIndex];` `s32 base = context->leapSpeed - 2;`) and a mask is parked as `u32 mask = 16;` `if (actor->base.statusFlags & mask)`.	15f69a314e51	6f936168a8
-src/monsters/mimic.c	SceneActor_PrepareStationaryReaction	contrived	parked-constant,cast-noise,decl-order	`(offset = *(s16 *)&actor->base.heightOffset)` assigned inside a condition, `reactionStarted` helper with `u32 mask = 8`, and a trailing `{ u32 mask = 8; mask |= motion->flags; ...}`.	f51f56ff0aef	98f22bff27
-src/monsters/mimic.c	SceneActor_ResetCollisionReaction	contrived	parked-constant,magic-numbers	`{ u32 mask = ~0x380; mask &= *flags; *flags = mask; }` repeated for three masks, plus `clearRouteFlag` helper.	76892c925838	98f22bff27
-src/monsters/mimic.c	SceneActor_RestoreSavedTargetOnCompletion	contrived	pointer-temp,parked-constant,magic-numbers	`u32 mask = 0x10; if (actor->base.statusFlags & mask)` and `collider->flags = 4 | collider->flags;` with repeated collider pointer temps.	4a265b769e53	98f22bff27
-src/monsters/mimic.c	SceneActor_WaitForCategoryAttachment	minor	pointer-temp	`collider = &actor->base.colliderB; collider->flags = 4 | collider->flags;` and `(u8)ActorAttachment_IsUnavailable(...)` cast.	c85726ea1854	98f22bff27
+src/monsters/mimic.c	SceneActor_PrepareStationaryReaction	contrived	cast-noise,odd-helper	`struct SceneActorReactionMotion *motion = (void *)&actor->base.tracking.target;` views a pointer field as another struct, and `(offset = *(s16 *)&actor->base.heightOffset)` assigns inside the condition.	982965142b30	6f936168a8
+src/monsters/mimic.c	SceneActor_ResetCollisionReaction	contrived	parked-constant,flag-accessor,pointer-temp	`mask = ~0x380;` / `u32 mask = ~0x400;` temporaries and `clearRouteFlag(&actor->base.statusFlags);` replace plain `&=`.	74dcbb334a6f	6f936168a8
+src/monsters/mimic.c	SceneActor_RestoreSavedTargetOnCompletion	contrived	parked-constant,pointer-temp,cast-noise	A person would not write `u32 mask = 0x10;` for one test or `(&actor->base.colliderA)->flags |= 4;` with an unused `struct ContactCollider *collider;` beside it.	d3da8ee7a055	6f936168a8
+src/monsters/mimic.c	SceneActor_WaitForCategoryAttachment	minor	cast-noise	`(&actor->base.colliderB)->flags |= 4;` takes the address of a field only to dereference it again.	374d69712580	6f936168a8
 src/monsters/mummy/Mummy_ResumeSavedRouteAfterAnimation.c	Mummy_ResumeSavedRouteAfterAnimation	minor	cast-noise,pointer-temp	`SceneBody_StartRoute((u8 *)body, (u32)route, ...)` and `(void *)&group->saved` use casts and a bare block with a `route` pointer temp.	bd45878554d8	98f22bff27
 src/monsters/mummy/mummy.c	Mummy_OnAttackCollision	contrived	cast-noise,odd-helper,parked-constant,flag-accessor,control-flow	Reads a field via `Mummy_ResponseAddress((u32) & ((struct ChaseActor *)0)->base.colliderA.responseValue, base)`, uses `u32 mask = ~0x800; *flags &= mask;` and `Mummy_LoadContactLatch(state, &flags, 0x800)`, and duplicates the counter304 block in both branches.	f0c084ac57d2	98f22bff27
 src/monsters/mummy/mummy.c	Mummy_OnBodyCollision	natural			b953cf9b28bc	98f22bff27
@@ -5377,52 +5377,52 @@ src/monsters/muspell_head/MuspellHead_TryProjectileAttack.c	MuspellHead_TryProje
 src/monsters/muspell_head/MuspellHead_UpdateDefeatEffect.c	MuspellHead_UpdateDefeatEffect	minor	cast-noise,pointer-temp	Edits y through `u16 *y = (u16 *)&position.y; *y += 200;` and reads `*(u8 *)&gRandomTable[gRandomIndex]`.	51cad3f906ee	98f22bff27
 src/monsters/muspell_head/MuspellHead_UpdateProjectileAttack.c	MuspellHead_UpdateProjectileAttack	contrived	pointer-temp,decl-order,cast-noise	Declares `pos`, `target`, `origin` pointer locals and `u8 config[0x5c]` up front and assigns `pos = &position; *pos = head->sprite.position;`; chose harsher.	c8dc6d776d66	98f22bff27
 src/monsters/muspell_head/MuspellHead_UpdateState.c	MuspellHead_UpdateState	contrived	control-flow,pointer-temp,magic-numbers	Both arms of `if ((s16)head->dead == 0)` declare the same `struct ContactCollider *collider = &head->bodyCollider;` and `if (head->damage > 0)` is tested twice nested.	62fdea7197d8	98f22bff27
-src/monsters/octopus.c	Ivy_ApplyHeldTargetDamage	minor	decl-order,cast-noise	`u32 a3, a4, a5, a6;` temps for attack fields and `player + 0x24` raw offset on a `u8 *`.	39972179c727	98f22bff27
+src/monsters/octopus.c	Ivy_ApplyHeldTargetDamage	contrived	parked-constant,odd-helper,cast-noise	`HideCollider(actor);` hides `u32 m = 4; m |= f; m &= 0xFFF7;` and the call uses `player + 0x24` on a raw byte pointer.	eddd10a424bf	6f936168a8
 src/monsters/octopus.c	Octopus_BeginIdleAnimation	natural			5d7118f59603	98f22bff27
-src/monsters/octopus.c	Octopus_BeginReturnToRoutePoint	minor	pointer-temp	`void *cb = Octopus_ReturnToRoutePoint; delay->control = cb;` goes through a needless temp.	4617a324b59f	98f22bff27
+src/monsters/octopus.c	Octopus_BeginReturnToRoutePoint	minor	pointer-temp	`cb = Octopus_ReturnToRoutePoint;` stores the function in a void * local before assigning it.	e77b9394ba57	6f936168a8
 src/monsters/octopus.c	Octopus_ClearAnimationRestartFlag	natural			250297dbfe7c	98f22bff27
 src/monsters/octopus.c	Octopus_ClearStateChangedFlag	natural			53da19e6b28c	98f22bff27
 src/monsters/octopus.c	Octopus_Create	natural			2198b392c8a8	98f22bff27
-src/monsters/octopus.c	Octopus_Destroy	minor	cast-noise	`Anim_Remove(drawable + 0x20)` and `*actor->base.shadow == 1` use raw offsets and untyped pointers.	33666f4c3d2b	98f22bff27
+src/monsters/octopus.c	Octopus_Destroy	minor	cast-noise	`Anim_Remove(drawable + 0x20);` frees the tile through a raw offset on a u8 pointer.	0c0d90e1380c	6f936168a8
 src/monsters/octopus.c	Octopus_EnterReleasePhase	natural			ab63667deadf	98f22bff27
 src/monsters/octopus.c	Octopus_EnterThrowPhase	natural			7a12b7c020d2	98f22bff27
 src/monsters/octopus.c	Octopus_GetAnimationStatus	natural			e5c7d89521e5	98f22bff27
-src/monsters/octopus.c	Octopus_Init	minor	odd-helper,parked-constant	`flag = 0; ... flag = 1; if (flag != 1)` and a stack of `OctopusInit_*` one-statement inlines with `u32 zero` as fill source.	6ca5c71db290	98f22bff27
+src/monsters/octopus.c	Octopus_Init	contrived	parked-constant,control-flow	`flag = 0;` then `if (flag != 1) {` is a flag local standing in for an else, and `u32 zero;` is kept as a fill source.	467f08088363	6f936168a8
 src/monsters/octopus.c	Octopus_InitControlPresets	natural			bca0680c2921	98f22bff27
 src/monsters/octopus.c	Octopus_InitProfileId	natural			d8f13710fc20	98f22bff27
 src/monsters/octopus.c	Octopus_OnAttackContact	natural			9a15e88f2f58	98f22bff27
 src/monsters/octopus.c	Octopus_OnBodyContact	natural			2a6b6823ba38	98f22bff27
-src/monsters/octopus.c	Octopus_PlayReactionAndBeginTransition	minor	parked-constant,decl-order	`{ u32 mask = 0x100; value = ...; suppressed = mask & value; }` and `u32 mask = ~0x20; mask &= value;` use mask temps and a u16 `suppressed`.	afba3489dc67	98f22bff27
-src/monsters/octopus.c	Octopus_ReleaseCapturedTarget	contrived	parked-constant,cast-noise	`u32 eight = 8; actor->base.flashTimer = eight;` and `(turn >= 0 ? turn >> 6 : -(-turn >> 6)) << 6` hand-expanded angle snap.	b12149dc77fc	98f22bff27
-src/monsters/octopus.c	Octopus_ReturnToRoutePoint	contrived	cast-noise,pointer-temp	`AnimData_SelectPaletteBank((u8 *)actor->base.drawable + 0x2C, v)` and `*(u8 **)((u8 *)actor->base.drawable + 0x68) = ...` raw drawable offsets with `bank`/`offset` pointer temps.	0e5464a80e59	98f22bff27
+src/monsters/octopus.c	Octopus_PlayReactionAndBeginTransition	contrived	parked-constant,decl-order	`mask = 0x100;` with `u16 suppressed` and a nested `u32 mask = ~0x20;` shadow the same mask name.	5de20d47c597	6f936168a8
+src/monsters/octopus.c	Octopus_ReleaseCapturedTarget	contrived	parked-constant,odd-helper,cast-noise	`eight = 8;` then `actor->base.flashTimer = eight;` parks a literal, and `Palette(actor, ...)`/`HideCollider(actor)` are single-purpose helpers.	cbd470ad1d02	6f936168a8
+src/monsters/octopus.c	Octopus_ReturnToRoutePoint	contrived	cast-noise,decl-order	`AnimData_SelectPaletteBank(actor->base.drawable + 0x2C, v);` and `*(u8 **)(actor->base.drawable + 0x68) = gPaletteBankData + v * 32;` use raw offsets inside a bare block.	a50b9bf8650f	6f936168a8
 src/monsters/octopus.c	Octopus_SetAnimationRefreshFlag	natural			73d56628122a	98f22bff27
 src/monsters/octopus.c	Octopus_StartHoldControl	natural			d344037ecd66	98f22bff27
-src/monsters/octopus.c	Octopus_ThrowCapturedTarget	contrived	parked-constant,decl-order,cast-noise	`{ u32 bit = 0x800; ... = bit | ...}` and `{ u32 flags = ...; u32 mask = 4; mask |= flags; mask &= 0xFFF7; }` plus `who`/`player` temps and `*(u32 *)target`.	54f000999950	98f22bff27
+src/monsters/octopus.c	Octopus_ThrowCapturedTarget	contrived	parked-constant,pointer-temp	`mask = 4;` `mask |= flags;` `bit = 0x800;` with declared-up-front locals instead of `|=` on the fields.	29cd4ae3bda6	6f936168a8
 src/monsters/octopus.c	Octopus_Update	natural			f83890f36f15	98f22bff27
 src/monsters/octopus.c	Octopus_UpdateActiveCollider	minor	magic-numbers	`(flags & 0xFFFB) | 8` and `HalfwordFlags_Clear(&placementFlags, 0x800)` use bare masks.	218701dcf70e	98f22bff27
 src/monsters/octopus.c	Octopus_UpdateBodyColliderPosition	natural			fd1763e0f7db	98f22bff27
-src/monsters/octopus.c	Octopus_UpdateCaptureAttack	contrived	odd-helper,cast-noise,magic-numbers	`Octopus_ReadFrame(anim).index` wraps a u16 read in a one-field struct, with `started`/`palette` temps and repeated bare `flags |= 4; flags &= 0xFFF7`.	cadfa976a6b0	98f22bff27
-src/monsters/octopus.c	Octopus_UpdateCaptureMotion	minor	cast-noise	`*(struct ContactPosition *)((u8 *)actor->base.drawable + 0x40) = actor->base.body.position;` raw drawable offset.	26997e570f12	98f22bff27
-src/monsters/octopus.c	Octopus_UpdateDefeat	contrived	cast-noise,parked-constant,magic-numbers	`*((s16 *)(((u8 *)context) + 0x62A))` raw offsets, `u8 k1 = 1; health = k1;` and `Octopus_SpinSpeed(value) { return value | ~0x1F; }`.	b4041595f844	98f22bff27
-src/monsters/octopus.c	Octopus_UpdateHold	contrived	control-flow,cast-noise,decl-order	`goto animate; ... release: ... goto release;` with `(*(u8 **)gPlayers)[0x4F4]` and `(u8 *)actor->base.drawable + 0x48`.	cd90d29307fd	98f22bff27
+src/monsters/octopus.c	Octopus_UpdateCaptureAttack	contrived	odd-helper,flag-accessor,cast-noise	`if (Octopus_ReadFrame(anim).index == 3 && anim->elapsed > limit) {` copies a field through a one-field struct helper, beside `Octopus_EnableCollider` and `Octopus_DisableContact` flag helpers.	8abb555fcad4	6f936168a8
+src/monsters/octopus.c	Octopus_UpdateCaptureMotion	minor	cast-noise	`*(struct ContactPosition *)(actor->base.drawable + 0x40) = actor->base.body.position;` writes through a raw drawable offset.	49c67219158c	6f936168a8
+src/monsters/octopus.c	Octopus_UpdateDefeat	contrived	parked-constant,cast-noise,odd-helper	`u8 k1 = 1;` then `actor->base.health = k1;` and `*((s16 *)((context) + 0x62A))` read a raw context offset.	27e2c28c20bc	6f936168a8
+src/monsters/octopus.c	Octopus_UpdateHold	contrived	control-flow,cast-noise	`goto animate;` plus a `release:` label inside a nested block, and `(*(u8 **)gPlayers)[0x4F4]` reads a raw offset.	44ffa6a2f653	6f936168a8
 src/monsters/octopus.c	Octopus_UpdateIdleState	natural			0d4c3883a199	98f22bff27
 src/monsters/octopus.c	Octopus_UpdateInteraction	natural			fad585a789e5	98f22bff27
-src/monsters/octopus.c	Octopus_UpdateStagger	contrived	parked-constant,magic-numbers,control-flow	`if (elapsed == (duration != 0) && duration != 1)` and repeated `{ u32 flags = 0x20; flags |= ...; }` blocks.	8923525d510f	98f22bff27
+src/monsters/octopus.c	Octopus_UpdateStagger	contrived	parked-constant,decl-order	`bit = 0x800;` and nested bare blocks with `u32 mask = ~0x80;` / `*field &= mask;` instead of plain flag updates.	74b7a095570c	6f936168a8
 src/monsters/octopus.c	Octopus_WaitLimitThenResetPhase	contrived	control-flow	`if (SceneActorControl_TakeFlag(&actor->base.field2B1)) { DEBUG_PRINT(); }` is an empty-bodied test kept only to steer the compiler.	3e1aae8325f9	98f22bff27
 src/monsters/octopus.c	Octopus_WaitThenResetPhase	contrived	control-flow	`if (SceneActorControl_TakeFlag(&actor->base.field2B1)) { DEBUG_PRINT(); }` is an empty-bodied test kept only to steer the compiler.	de1bdacbcac7	98f22bff27
 src/monsters/octopus.c	SceneActorCollision_InitCompactBody	contrived	union-or-alias,magic-numbers	`offset.words[0] = 0x800000; offset.vector.z = 0;` fills a vector through a union of u32 words to get another access width.	225820bb7f1a	98f22bff27
 src/monsters/octopus.c	SceneActorReaction_AwaitTargetControl	natural			4fde3c4413a8	98f22bff27
 src/monsters/octopus.c	SceneActorReaction_BeginHiddenCollisionless	natural			16b40cbe5a1c	98f22bff27
-src/monsters/octopus.c	SceneActorReaction_FindAdjacentTarget	contrived	control-flow,magic-numbers	`goto fail;` after if-chains and after a switch whose cases all return, with a `Keep` helper and a `MAP_WIDTH` raw-offset macro.	b2a60b863aa5	98f22bff27
-src/monsters/octopus.c	SceneActorReaction_PlayEntry17	minor	cast-noise	`SceneActorChase_ClearFlagComponent((void *)&actor->base.placementFlags, 0x800)` casts to reach a field.	9005928d9ee1	98f22bff27
+src/monsters/octopus.c	SceneActorReaction_FindAdjacentTarget	minor	cast-noise	`actor->base.tracking.target = (u32)target;` stores a pointer as an integer.	b5efea16360d	6f936168a8
+src/monsters/octopus.c	SceneActorReaction_PlayEntry17	minor	cast-noise	`SceneActorChase_ClearFlagComponent((void *)&actor->base.placementFlags, 0x800);` casts a field address to void * to clear a bit.	65713f149f4c	6f936168a8
 src/monsters/octopus.c	SceneActorReaction_ReacquireAdjacentTarget	natural			cecada4ef522	98f22bff27
 src/monsters/octopus.c	SceneActorReaction_RestoreAfterControl	natural			7068bcb67459	98f22bff27
 src/monsters/octopus.c	SceneActorReaction_ReturnToIdle	natural			ea68ceb3cfc4	98f22bff27
-src/monsters/octopus.c	SceneActorReaction_WaitForAdjacentTarget	minor	value-reuse	`ResetState(a, found);` passes the known-zero `found` instead of 0.	5e41e35ef857	98f22bff27
-src/monsters/octopus.c	SceneActorReaction_WaitHiddenForAdjacentTarget	minor	naming,magic-numbers	`struct ContactCollider *c; u16 v = 4 | c->flags; c->flags = v & 0xfff7;` uses single-letter temps and bare masks.	dbfcf6d06084	98f22bff27
-src/monsters/octopus.c	SceneActorTarget_FindNearbyPlayer	contrived	union-or-alias,decl-order,parked-constant	`union ScenePlayerSlot *players = (union ScenePlayerSlot *)gPlayers;` with `u32 mask = 0x10000; excluded = 0x1000;`, hoisted locals and a negative-counting `count--` loop.	a4517e99ee16	98f22bff27
+src/monsters/octopus.c	SceneActorReaction_WaitForAdjacentTarget	minor	pointer-temp	`struct ContactPosition *position = &actor->base.body.position;` is a pointer local used once.	bc05f011b247	6f936168a8
+src/monsters/octopus.c	SceneActorReaction_WaitHiddenForAdjacentTarget	minor	pointer-temp,magic-numbers	`u16 v = 4 | c->flags;` then `c->flags = v & 0xfff7;` goes through a temp for a simple flag edit.	96e836c458f7	6f936168a8
+src/monsters/octopus.c	SceneActorTarget_FindNearbyPlayer	contrived	union-or-alias,cast-noise,parked-constant	`players = (union ScenePlayerSlot *)gPlayers;` aliases the player array through a union and `u32 excluded = 0x1000;` is parked.	8aeda253c350	6f936168a8
 src/monsters/octopus.c	SceneActor_BeginReactionAnimation	contrived	parked-constant,value-reuse,cast-noise	`u32 zero = 0; ... responseValue = zero;`, `drawable[7] = 2;` and a `clearColliderFlag` mask helper.	05f1eb1d9339	98f22bff27
-src/monsters/octopus.c	SceneActor_EndReactionAnimation	contrived	parked-constant,cast-noise,magic-numbers	`{ u32 mask = 4; mask |= flags; mask &= 0xFFF7; ...}`, nested `u32 mask = 0x800` and `*(u32 *)actor->base.drawable |= 1` with `(u8 *)drawable + 0x20`.	815f9ea35480	98f22bff27
+src/monsters/octopus.c	SceneActor_EndReactionAnimation	contrived	parked-constant,pointer-temp,cast-noise	`mask &= 0xFFF7;` after `u32 mask = 4; mask |= flags;` and `*(u32 *)actor->base.drawable |= 1;` with a raw `drawable + 0x20`.	4348ea68c32f	6f936168a8
 src/monsters/ooze/Ooze_BeginAttack.c	Ooze_BeginAttack	minor	pointer-temp	Case 1 declares `struct ContactCollider *collider = &ooze->collider;` used only twice.	199848451433	98f22bff27
 src/monsters/ooze/Ooze_Create.c	Ooze_Create	minor	cast-noise	Casts callbacks `(void (*)(void *))SceneTask_DispatchUnlessPaused` and falls off the end.	a5599e8eac3b	98f22bff27
 src/monsters/ooze/Ooze_Destroy.c	Ooze_Destroy	minor	cast-noise	Uses `Sprite_Remove(p + 0x20)` on a `u8 *`.	8b9158f11ddf	98f22bff27
@@ -5565,20 +5565,20 @@ src/monsters/skeleton/skeleton_rise.c	Skeleton_SetAttackControlTable	natural			9
 src/monsters/skeleton/skeleton_rise.c	Skeleton_UpdateDelayedArrival	contrived	control-flow,odd-helper	Relies on `Skeleton_ArriveAfterDelay_UpdateDelayedArrival`, a near-copy of another inline with `goto invalid_target; goto invoke; goto reroute;`; chosen harsher.	d079db2bf1fd	98f22bff27
 src/monsters/skeleton/skeleton_rise.c	Skeleton_UpdateRiseRecovery	contrived	control-flow,decl-order,cast-noise	Expands the multi-line `SKELETON_PLAY_RISE(0x63, done5, quadrant)` macro with `goto done;` into labels `done5:`/`done6:`/`done7:` repeated three times.	c77bf7902ecf	98f22bff27
 src/monsters/slime.c	SceneActorMotion_ArmPrimaryCollider	natural			c12ddf67c04e	98f22bff27
-src/monsters/slime.c	SceneActorMotion_RefreshGroundHeight	minor	union-or-alias	Takes `struct Slime *slime` and also views it as `struct SceneActorMotionView *actor = (void *)slime;` to read `actor->groundHeight`.	ea6f10596d99	98f22bff27
-src/monsters/slime.c	Slime_ApplyBodyHit	contrived	control-flow,pointer-temp,parked-constant	A single-case `switch (info->contactFlags)` re-checks `SceneActor_ActionsBlocked` and clears the flag through `u32 *field = &actor->base.statusFlags; u32 mask = ~0x1000000; *field &= mask;`.	34e08afe9b31	98f22bff27
+src/monsters/slime.c	SceneActorMotion_RefreshGroundHeight	minor	cast-noise	`struct SceneActorMotionView *actor = (void *)slime;` keeps a second struct view of the same object.	c55108818be4	6f936168a8
+src/monsters/slime.c	Slime_ApplyBodyHit	contrived	control-flow,parked-constant,pointer-temp	`switch (info->contactFlags) {` has one case and repeats `if (!SceneActor_ActionsBlocked(actor) && (info->contactFlags & 0xF)) {` after the outer check, then `u32 mask = ~0x1000000;` in a bare block.	fdf59c8d0373	6f936168a8
 src/monsters/slime.c	Slime_ApproachSavedTarget	natural			cb8f76e076be	98f22bff27
-src/monsters/slime.c	Slime_ConvergeReactionMotion	contrived	pointer-temp,parked-constant,odd-helper	Keeps `s16 *priorX`, `u32 *actorFlags`, `u32 *t = Slime_EnableReactionMotion(actor, 0x2000)` and `u32 mask = ~0x80; *actorFlags = mask & *actorFlags;`.	f224be991b75	98f22bff27
+src/monsters/slime.c	Slime_ConvergeReactionMotion	contrived	odd-helper,value-reuse,pointer-temp,parked-constant	`t = Slime_EnableReactionMotion(actor, 0x2000);` returns a flags pointer reused via `actorFlags = t;`, and `sequence->elapsed = rest;` stores a known zero.	7e2215aa9fa5	6f936168a8
 src/monsters/slime.c	Slime_Create	natural			ade7733bbbc3	98f22bff27
 src/monsters/slime.c	Slime_Destroy	natural			0c560bb7a4d1	98f22bff27
-src/monsters/slime.c	Slime_EmitDeathDebris	contrived	cast-noise,pointer-temp,value-reuse	Uses a `BURST(v)` macro, repurposes `void *base = actor;` as the position pointer mid-function, and fetches palette through `Slime_DebrisPalette(base, &a, &b)`.	d5d4cee9875a	98f22bff27
-src/monsters/slime.c	Slime_EmitScatteredReactionBurst	contrived	odd-helper,pointer-temp,flag-accessor	Repeats `palette = Slime_PaletteBase(actor); ... value = Slime_AttackParameter(actor); v = *value;` in three blocks of single-field pointer accessors.	71a87fab9322	98f22bff27
-src/monsters/slime.c	Slime_EmitTargetedReactionBurst	contrived	odd-helper,pointer-temp,flag-accessor	Each of three blocks declares `u16 *palette; u16 *offset; u16 *power; ...` filled by one-field accessors like `Slime_TargetBurstPower(actor)`, duplicated verbatim.	386b8da3b22f	98f22bff27
-src/monsters/slime.c	Slime_FollowPlayer	contrived	value-reuse,parked-constant	Stores `zero` in `SceneActorChase_SetState(actor, 3, zero, zero)` and builds the flag with `u32 v = 8; ... v |= f;`.	ec8c08f08cfe	98f22bff27
+src/monsters/slime.c	Slime_EmitDeathDebris	contrived	decl-order,odd-helper,cast-noise	`BURST(v)` is a single-use macro, and `base = &((struct ChaseActor *)base)->base.body.position;` reuses a void * `base` for the actor and then its position.	fbfa8b8a2952	6f936168a8
+src/monsters/slime.c	Slime_EmitScatteredReactionBurst	contrived	odd-helper,decl-order	`sum = *(Slime_PaletteBase(actor)) + *(Slime_PaletteOffset(actor));` goes through one-field accessors, repeated in three bare blocks.	7aaf44e3ebb8	6f936168a8
+src/monsters/slime.c	Slime_EmitTargetedReactionBurst	contrived	odd-helper,decl-order	`sum = *(Slime_TargetBurstPalette(actor)) + *(Slime_TargetBurstOffset(actor));` goes through one-field accessors, repeated in three bare blocks.	6036a7bdcc8d	6f936168a8
+src/monsters/slime.c	Slime_FollowPlayer	contrived	value-reuse,parked-constant	`SceneActorChase_SetState(actor, 3, zero, zero);` passes a variable known to be zero.	67ce257e4d70	6f936168a8
 src/monsters/slime.c	Slime_GetAnimationMovePulse	natural			06a0120ea98d	98f22bff27
-src/monsters/slime.c	Slime_GetRandomVariantFlags	minor	cast-noise,magic-numbers	Reads `*(u8 *)(((u8 *)gRandomTable) + gRandomIndex * 2)` and returns bare `0x200004`/`0x400008`.	bb04bb9c5feb	98f22bff27
-src/monsters/slime.c	Slime_Init	contrived	value-reuse,parked-constant,control-flow	Uses `flag = 0; ... flag = 1; if (flag != 1)`, `actor->base.field2E8 = j;` for the zero case, and a `zero` local passed to `MonsterInit_InitializeBody(actor, &zero)`.	4091cedce571	98f22bff27
-src/monsters/slime.c	Slime_InitColliders	contrived	cast-noise,union-or-alias	Writes `*(u32 *)&s2 = 0x800000; ((u32 *)&s2)[1] &= 0xFFFF0000;` and reuses the vectors through `((struct ContactPosition *)&s1)->x`.	5bf614ed2013	98f22bff27
+src/monsters/slime.c	Slime_GetRandomVariantFlags	minor	cast-noise	`v = *(((u8 *)gRandomTable) + gRandomIndex * 2);` indexes a u16 table through a u8 cast.	7ab31de7643b	6f936168a8
+src/monsters/slime.c	Slime_Init	contrived	value-reuse,parked-constant,control-flow	`actor->base.field2E8 = j;` stores the known-zero `j`, and `flag = 0;` with `if (flag != 1) {` stands in for an else.	54bef1a4daf5	6f936168a8
+src/monsters/slime.c	Slime_InitColliders	contrived	cast-noise	`*(u32 *)&s2 = 0x800000;` and `((u32 *)&s2)[1] &= 0xFFFF0000;` write a struct through u32 views.	b8bfd92e17a7	6f936168a8
 src/monsters/slime.c	Slime_InitProfile	natural			e926bc0e7062	98f22bff27
 src/monsters/slime.c	Slime_OnInterrupt	natural			0b1f9cbba000	98f22bff27
 src/monsters/slime.c	Slime_OnMessage	natural			3e0a8f0ea36f	98f22bff27
@@ -5587,76 +5587,76 @@ src/monsters/slime.c	Slime_OnUnusedEvent	natural			978160a6e556	98f22bff27
 src/monsters/slime.c	Slime_PlayPendingSound	minor	flag-accessor	Wraps one test and one clear in `Slime_TestPendingFlag(0x10, &context->flags)` and `Slime_ClearPendingFlags(&context->flags, ~0x10)`.	3e157f866607	98f22bff27
 src/monsters/slime.c	Slime_PlayWaitAnimation	natural			4f78d10a932c	98f22bff27
 src/monsters/slime.c	Slime_ProcessPendingStateChange	minor	flag-accessor	Uses `Slime_TestPendingFlag(0x100, &actor->base.reactionFlags)` and `Slime_ClearPendingFlags(..., ~0x100)` for plain bit ops.	25ec9f2582aa	98f22bff27
-src/monsters/slime.c	Slime_ReadSplitScript	minor	value-reuse	Stores the keyword result in both fields with `context->splitScript = a; context->splitParameter = a;` and reuses `a` for the value.	99b26f725477	98f22bff27
+src/monsters/slime.c	Slime_ReadSplitScript	minor	value-reuse	`a = Script_GetValue();` reuses the `Script_SeekToKeyword` result variable `a` for the value.	46c1757ed820	6f936168a8
 src/monsters/slime.c	Slime_ResetAnimation	natural			117dc1faeac1	98f22bff27
 src/monsters/slime.c	Slime_ResetIdlePlayback	natural			9889dc9f5ddd	98f22bff27
-src/monsters/slime.c	Slime_ResolveBodyContact	contrived	value-reuse,cast-noise,flag-accessor	Writes `displacement.z = angle;` for the zero case, casts `(void *)&contact->x`, and uses `Slime_ContactFlags(contact, 0x800)` to apply one mask.	6e708356d022	98f22bff27
-src/monsters/slime.c	Slime_ResolveDamageReaction	contrived	flag-accessor,cast-noise,odd-helper,magic-numbers	Uses `Slime_ClearMotionBits`, `Slime_ClearReactionBits` (a cast to `SceneActorReactionMotionFlags`), `Slime_MaskedDamage(actor, Slime_CollisionDamageFlags(...), 0x7f)` and `*(u32 *)&actor->base.state2A8 & 0xffffff`.	0017a886ba5d	98f22bff27
+src/monsters/slime.c	Slime_ResolveBodyContact	contrived	value-reuse,odd-helper,cast-noise	`displacement.z = angle;` stores the quadrant index (0) as a position instead of the constant, and `Slime_ContactFlags` wraps one `&`.	ab9757207a52	6f936168a8
+src/monsters/slime.c	Slime_ResolveDamageReaction	contrived	cast-noise,flag-accessor,odd-helper	`} else if (*(u32 *)&actor->base.state2A8 & 0xffffff) {` reads packed bytes as a word, and `Slime_ClearMotionBits(&actor->base.motionFlags, ~0x20);` is a mask-taking helper.	851470a32b06	6f936168a8
 src/monsters/slime.c	Slime_RestoreSavedTarget	natural			1b450ada0815	98f22bff27
-src/monsters/slime.c	Slime_RollMoveFlag	contrived	parked-constant,pointer-temp	Sets flags with `u32 mask = 0x10; mask |= actor->base.reactionFlags;` and `u16 *flags = &actor->base.reactionFlags; mask |= *flags;` instead of `|=`.	5b01c97f34ae	98f22bff27
-src/monsters/slime.c	Slime_RunDefeatScript	minor	pointer-temp,parked-constant	Clears bits with `u16 *p = &actor->base.motionFlags; u32 mask = ~0x38; *p = mask & *p;`.	aac338b6adb4	98f22bff27
-src/monsters/slime.c	Slime_RunPendingActionScript	minor	parked-constant,pointer-temp	Sets flags with `u32 flags = 8; flags |= context->flags;` and clears with `u16 *p = &actor->base.reactionFlags; u32 mask = ~0x980;`.	0b6bd41f3e1c	98f22bff27
+src/monsters/slime.c	Slime_RollMoveFlag	contrived	parked-constant,cast-noise	`roll = *(u8 *)(index * 2 + RANDOM_TABLE_ADDR);` and two bare blocks with `u32 mask = 0x10;` / `u32 mask = 0x20;` parked before `|=`.	2d77ef1b3048	6f936168a8
+src/monsters/slime.c	Slime_RunDefeatScript	minor	parked-constant,pointer-temp	`u16 *p = &actor->base.motionFlags;` with `u32 mask = ~0x38;` in a bare block replaces `&=`.	cc0383afc71e	6f936168a8
+src/monsters/slime.c	Slime_RunPendingActionScript	contrived	parked-constant,pointer-temp	`flags = 8;` / `mask = ~0x980;` / `u16 *p` are declared at the top and used once each instead of `|=` and `&=`.	2b72c10eaa26	6f936168a8
 src/monsters/slime.c	Slime_RunUpdateThenWait	natural			12c6b3d7406f	98f22bff27
-src/monsters/slime.c	Slime_SelectWanderTarget	contrived	control-flow	Jumps out of the loop with `if (chosen != actor->base.terrainCell) goto selected;` inside `do { } while (tries <= 3);` with a comment about preserving loop rotation.	f014912672d8	98f22bff27
+src/monsters/slime.c	Slime_SelectWanderTarget	minor	control-flow	`actor->base.body.direction = direction;` overwrites the direction the loop just searched with.	5693eff11e2b	6f936168a8
 src/monsters/slime.c	Slime_SetPrimaryStateTable	natural			5bceb669d25a	98f22bff27
 src/monsters/slime.c	Slime_SetSecondaryStateTable	natural			3488aa408228	98f22bff27
-src/monsters/slime.c	Slime_StartRandomWait	minor	cast-noise	Casts `(struct SceneActorAnimationSequenceDrawable *)actor->base.drawable` to reach the sequence for `Anim_SetDurationScale`.	767272cd9759	98f22bff27
-src/monsters/slime.c	Slime_StartWalkChoice	minor	cast-noise,magic-numbers	Reads the random table as `*(u16 *)(gRandomIndex * 2 + (u32)gRandomTable)` with raw thresholds `r <= 23` and `0x29`.	1e8683b18c93	98f22bff27
-src/monsters/slime.c	Slime_TickWaitTimer	minor	cast-noise	Reads the table with `*(u16 *)(index * 2 + (u32)gRandomTable)` and a local `q` for the context.	44216804b5b7	98f22bff27
-src/monsters/slime.c	Slime_TryEnrage	contrived	flag-accessor,parked-constant,pointer-temp	Calls `Slime_SetFlags2D6(actor, 0x80)` and `(actor, 0x100)` and sets tracking flags via `struct SceneActorChaseTracking *p; u32 mask = 0x10; mask |= p->flags;`.	9436d3244da4	98f22bff27
+src/monsters/slime.c	Slime_StartRandomWait	minor	cast-noise	`&((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);` casts the drawable at the call site.	7231461b5bc6	6f936168a8
+src/monsters/slime.c	Slime_StartWalkChoice	minor	cast-noise	`r = *(u16 *)(gRandomIndex * 2 + (u32)gRandomTable);` indexes the table with raw casts.	dcb60f1b840f	6f936168a8
+src/monsters/slime.c	Slime_TickWaitTimer	minor	cast-noise	`random = *(u16 *)(index * 2 + (u32)gRandomTable);` indexes the table with raw casts.	b8e4a966c2d3	6f936168a8
+src/monsters/slime.c	Slime_TryEnrage	contrived	flag-accessor,parked-constant,pointer-temp	`Slime_SetFlags2D6(actor, 0x80);` is a mask-taking flag helper and `u32 mask = 0x10;` / `p->flags = mask;` is a parked temp.	5261fe9ceb26	6f936168a8
 src/monsters/slime.c	Slime_Update	natural			6f7074df1f73	98f22bff27
-src/monsters/slime.c	Slime_UpdateActionScript	minor	parked-constant	Sets context flags with `u32 flag = 4; flag |= context->flags; context->flags = flag;`.	6a4c96955d7d	98f22bff27
-src/monsters/slime.c	Slime_UpdateLaunch	contrived	parked-constant,pointer-temp	Uses `speed = 0x12;`, `u8 *hp = &actor->base.tracking.heading;`, `mask = 0x10; if (actor->base.statusFlags & mask)` (unsure; chose harsher).	e45c175e9480	98f22bff27
-src/monsters/slime.c	Slime_UpdateRandomWait	minor	cast-noise,magic-numbers	Uses `*(u16 *)(index * 2 + (u32)gRandomTable)` and a nested block for `random` before `field2C2 = random & 63`.	ee7553e811b6	98f22bff27
-src/monsters/slime.c	Slime_UpdateReturnToIdle	minor	cast-noise	Casts the drawable to `struct SceneActorAnimationSequenceDrawable *` and passes `(void *)actor`.	0e35e1ffb34f	98f22bff27
-src/monsters/slime.c	Slime_UpdateShake	minor	parked-constant	Sets a flag with `u32 mask = 0x20; mask |= actor->base.reactionFlags;` and leaves an unused `st` alias duplicating the drawable cast (unsure with contrived; chose harsher not warranted).	4193c52afe94	98f22bff27
+src/monsters/slime.c	Slime_UpdateActionScript	minor	parked-constant	`u32 flag = 4;` then `flag |= context->flags;` parks a literal before `|=`.	ecc9cf47f60a	6f936168a8
+src/monsters/slime.c	Slime_UpdateLaunch	contrived	parked-constant,pointer-temp	`mask = 0x10;` before the status test, `speed = 0x12;` and `hp = &actor->base.tracking.heading;` are single-use temporaries.	04d4d8ef87ab	6f936168a8
+src/monsters/slime.c	Slime_UpdateRandomWait	minor	cast-noise	`u32 random = *(u16 *)(index * 2 + (u32)gRandomTable);` indexes the table with raw casts.	7d3a22f7b795	6f936168a8
+src/monsters/slime.c	Slime_UpdateReturnToIdle	minor	cast-noise	`&((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);` casts the drawable at the call site.	1f77a42aafca	6f936168a8
+src/monsters/slime.c	Slime_UpdateShake	minor	parked-constant	`u32 mask = 0x20;` is parked before `mask |= actor->base.reactionFlags;`.	2c0e8177d0a3	6f936168a8
 src/monsters/slime.c	Slime_UpdateStill	natural			275deeb28b8d	98f22bff27
-src/monsters/slime.c	Slime_UpdateWalkTransition	minor	cast-noise,magic-numbers	Same random-table cast `*(u16 *)(index * 2 + (u32)gRandomTable)` with `r &= 0x1f; if (r <= 0x17)`.	202108e481c8	98f22bff27
+src/monsters/slime.c	Slime_UpdateWalkTransition	minor	cast-noise	`r = *(u16 *)(index * 2 + (u32)gRandomTable);` indexes the table with raw casts.	059f13169093	6f936168a8
 src/monsters/spider.c	SceneActorContact_ApplyWithinBounds	natural			0dac20fffed5	98f22bff27
 src/monsters/spider.c	SceneActorControl_UpdateEntryWait	natural			e71ff4cb22b4	98f22bff27
-src/monsters/spider.c	SceneActorControl_UpdateRouteResponse	contrived	value-reuse,decl-order,parked-constant	Hand-expands SetControl with `s->base.stepDone = entered; ... s->base.field2C8 = entered; ... s->base.pendingControl = entered;` and `s32 mask = -2; *flags &= mask;`.	53c7a79e73f9	98f22bff27
-src/monsters/spider.c	SceneActorPlacement_BeginContactRoute	contrived	parked-constant,flag-accessor,value-reuse	Uses `SetBehavior`, `OrFlags((u16 *)&group->gate.flags, 4)` and `u32 mask = 128; mask |= value;` with a `result` variable assigned 0 and 1.	5e8fde9aa17c	98f22bff27
-src/monsters/spider.c	SceneActorPlacement_BeginDefaultResponse	minor	parked-constant,magic-numbers	Uses `u32 mask = 32; mask |= p->base.motionFlags;` and `s32 mask = (s32)0xFFFFF636; mask &= *flags;`.	18a48608af95	98f22bff27
-src/monsters/spider.c	SceneActorPlacement_BeginNearbyPlayerContact	contrived	cast-noise,magic-numbers,parked-constant	Reads the player as `(u8 *)` with `player + 0x20`, `player + 0x30`, `((u8 **)gPlayers)[0] + 0x24`, and `F(a, 0x416, u16)` copied to `F(a, 0x418, u16)`.	0d1315fc1681	98f22bff27
-src/monsters/spider.c	SceneActorPlacement_SelectPlayerApproach	contrived	cast-noise,control-flow	Casts `gPlayers[0]` to `struct SpiderApproachPlayer *` repeatedly, discards `Math_Atan2(delta.x, delta.z);` and duplicates the `BeginContactRoute` call across both branches of the flag test.	061000e668b2	98f22bff27
-src/monsters/spider.c	SceneActorPlacement_TriggerTetherAction	contrived	cast-noise,pointer-temp	Uses `u8 *nav = (u8 *)&a->group; F(nav, 0x1fc, void *)` and `struct SceneActorReactionMotionFlags *p = (void *)&c->flags62C; p->bits |= 4;`.	8d3aaf001ad0	98f22bff27
-src/monsters/spider.c	SceneActorPlacement_UpdateMovementSlowdown	contrived	odd-helper,pointer-temp,parked-constant	Uses `SaveControlFlags(c, &flags, 16)` returning a test plus an out pointer, `SceneActorChase_TestField(flags, 8)`, and `u32 m = 8; m |= v; *flags = m;`.	668b7150c1e9	98f22bff27
-src/monsters/spider.c	SceneActorPlacement_UpdateTetherTimer	minor	parked-constant,pointer-temp	Clears with `u16 *flags = &s->flags62C; s32 mask = -5; mask &= *flags; *flags = mask;`.	18b96b4bad93	98f22bff27
+src/monsters/spider.c	SceneActorControl_UpdateRouteResponse	contrived	value-reuse,parked-constant	`actor->base.stepDone = entered;` stores the known-zero `entered`, as do `field2C8` and `pendingControl`.	f7ee6b3ad75d	6f936168a8
+src/monsters/spider.c	SceneActorPlacement_BeginContactRoute	contrived	flag-accessor,parked-constant,cast-noise	`OrFlags((u16 *)&group->gate.flags, 4);` is a flag helper with a cast, and `u32 mask = 128;` is parked for `|=`.	84aee56c9350	6f936168a8
+src/monsters/spider.c	SceneActorPlacement_BeginDefaultResponse	contrived	parked-constant,pointer-temp	`s32 mask = 0xFFFFF636;` with `u16 *flags`, `u32 mask = 32;` and `u32 mask = ~0x1000000;` park three literals in bare blocks.	8af9f234dad6	6f936168a8
+src/monsters/spider.c	SceneActorPlacement_BeginNearbyPlayerContact	contrived	cast-noise,magic-numbers	`F(actor, 0x418, u16) = v;` and `(void *)(player + 0x30)` use raw offsets on u8 pointers.	d8f008c2e9ba	6f936168a8
+src/monsters/spider.c	SceneActorPlacement_SelectPlayerApproach	contrived	cast-noise,union-or-alias	`u8 *transform = (u8 *)&actor->base.body.id;` and `((struct SpiderApproachPlayer *)player)->unknown24` view the player through a second struct.	9df827c7fcb9	6f936168a8
+src/monsters/spider.c	SceneActorPlacement_TriggerTetherAction	contrived	cast-noise,odd-helper	`if (!Route(actor, F(nav, 0x1fc, void *), &actor->base.body.position, target))` reads a field through the raw-offset `F` macro on a u8 pointer.	381a096e250f	6f936168a8
+src/monsters/spider.c	SceneActorPlacement_UpdateMovementSlowdown	contrived	odd-helper,flag-accessor	`if (SaveControlFlags(context, &flags, 16)) {` is an out-parameter helper that tests a flag and returns the field pointer.	da77da041b6f	6f936168a8
+src/monsters/spider.c	SceneActorPlacement_UpdateTetherTimer	minor	parked-constant,pointer-temp	`s32 mask = -5;` with `u16 *flags = &s->flags62C;` in a bare block replaces `&=`.	73e47c353e5e	6f936168a8
 src/monsters/spider.c	SceneActorReaction_ResumeEntryTarget	natural			bf636b0a1cb3	98f22bff27
 src/monsters/spider.c	SceneActorRoute_ResetStep	natural			103198116f21	98f22bff27
-src/monsters/spider.c	SceneActor_IsWithinTetherRange	contrived	pointer-temp,decl-order	Builds `s16 delta[4]; s16 *p = delta;` and mixes `*delta` with `p[1]`, `p[2]` inside nested bare blocks.	9e329cb62727	98f22bff27
-src/monsters/spider.c	Spider_AdvanceTurnAnimation	minor	control-flow	Jumps with `if (difference == 2) goto turn;` and a `turn:` label before the switch.	a4d4f6ddee60	98f22bff27
-src/monsters/spider.c	Spider_ApproachRouteProbe	minor	cast-noise	Uses `(u8 *)actor->base.drawable + 0x48` and `+ 0x20` instead of typed drawable fields.	856ff68822d5	98f22bff27
-src/monsters/spider.c	Spider_BeginPlayerPursuit	contrived	value-reuse,parked-constant,pointer-temp	Uses `(*point)->pad = ready;` where ready is known zero, `motionMask = 0x200`, and pointer locals `mesh`, `point`, `terrain`, `dest`.	68542d9b5ca3	98f22bff27
-src/monsters/spider.c	Spider_ClearGroupFlag	minor	cast-noise,pointer-temp,parked-constant	Takes `u8 *s` and clears with `u16 *flags = &ctx->flags62C; u32 mask = ~2; *flags &= mask;`.	5482d74565c3	98f22bff27
+src/monsters/spider.c	SceneActor_IsWithinTetherRange	minor	pointer-temp	`p = delta;` aliases the array so the code mixes `*delta = value;` with `p[1]`.	9c6c2143ce45	6f936168a8
+src/monsters/spider.c	Spider_AdvanceTurnAnimation	contrived	control-flow	`goto turn;` jumps over the early return to the switch, which two nested ifs would express.	a0decd95b191	6f936168a8
+src/monsters/spider.c	Spider_ApproachRouteProbe	minor	cast-noise	`Anim_SetDurationScale(actor->base.drawable + 0x48, *scale);` uses a raw offset into the drawable.	a4d23617fdde	6f936168a8
+src/monsters/spider.c	Spider_BeginPlayerPursuit	contrived	value-reuse,parked-constant	`(*point)->pad = ready;` stores the known-zero flag, and `motionMask = 0x200;` is parked.	b43b55889c5a	6f936168a8
+src/monsters/spider.c	Spider_ClearGroupFlag	minor	parked-constant,pointer-temp	`u16 *flags = &context->flags62C;` with `u32 mask = ~2;` replaces a plain `&=`.	f7266abefbe6	6f936168a8
 src/monsters/spider.c	Spider_Create	natural			59458d6e5a41	98f22bff27
-src/monsters/spider.c	Spider_Destroy	minor	cast-noise	Checks `actor->base.shadow[0x40]` and passes `actor->base.shadow + 0x40` instead of a typed shadow.	8404fc268a04	98f22bff27
+src/monsters/spider.c	Spider_Destroy	minor	cast-noise	`if (actor->base.shadow[0x40])` reads a flag at a raw offset into the shadow bytes.	eec373d8790c	6f936168a8
 src/monsters/spider.c	Spider_GetAnimationEvent	natural			4b9ccd37a50e	98f22bff27
 src/monsters/spider.c	Spider_HandleUnusedAction	natural			21801f70f9fb	98f22bff27
-src/monsters/spider.c	Spider_Init	contrived	value-reuse,control-flow,cast-noise	Uses `flag = 0; ... flag = 1; if (flag != 1)`, a `zero` local passed as `&zero`, and `(u8 *)actor + 0x360`, `actor->base.drawable + 0x20`.	38fefc185122	98f22bff27
+src/monsters/spider.c	Spider_Init	contrived	parked-constant,control-flow	`flag = 0;` with `if (flag != 1) {` stands in for an else, and `u32 zero;` is kept only as a fill source.	1d2d5ea920b9	6f936168a8
 src/monsters/spider.c	Spider_InitColliders	contrived	cast-noise,union-or-alias	Sets `*(u32 *)&s2.a = 0x800000; *(u32 *)&s2.b &= 0xFFFF0000;` twice on a `struct Z` of packed halfwords.	567219de2e29	98f22bff27
-src/monsters/spider.c	Spider_InitProfile	minor	cast-noise	Writes `*(u32 *)(p + 0x308) = SceneActorProfiles_FindOrAdd(2, 0);` via a raw offset.	4dc42e3e510d	98f22bff27
+src/monsters/spider.c	Spider_InitProfile	natural			2ba6115aa577	6f936168a8
 src/monsters/spider.c	Spider_OnActionEvent	natural			462c980e8800	98f22bff27
-src/monsters/spider.c	Spider_OnAttackCollision	contrived	cast-noise,magic-numbers,pointer-temp	Works on `u8 *obj, u8 *ctx` with `*((u32 *)(ctx + 0x304)) = *((u16 *)(obj + 4));` and `mask = 0xFEFFFFFF` through a raw-offset goto-based `blocked2048`.	bfae36247ad6	98f22bff27
+src/monsters/spider.c	Spider_OnAttackCollision	contrived	parked-constant,pointer-temp	`mask = 0xFEFFFFFF;` and `flags = &actor->base.statusFlags;` are temporaries for `*flags &= mask;`.	746c81dd2cf5	6f936168a8
 src/monsters/spider.c	Spider_OnSecondaryColliderContact	natural			f32c1e77c491	98f22bff27
 src/monsters/spider.c	Spider_OnSecondaryUpdate	natural			383ba2629d55	98f22bff27
-src/monsters/spider.c	Spider_OnUpdate	contrived	cast-noise,magic-numbers	Takes `u8 *p` and reads `i = p[0x2a8]; t = *(u32 **)(p + 0x27c);` instead of typed fields.	57b641d1f93b	98f22bff27
-src/monsters/spider.c	Spider_SelectActiveAnimation	minor	cast-noise	Takes `u8 *p` and does `if (p[0x2b2] != 0) p[0x2b2] = 0;`.	84124cdab351	98f22bff27
-src/monsters/spider.c	Spider_SelectIdleAnimation	minor	cast-noise	Takes `u8 *p` and does `if (p[0x2b2] != 0) p[0x2b2] = 0;`.	5f64a325db1e	98f22bff27
+src/monsters/spider.c	Spider_OnUpdate	natural			ff41b0567549	6f936168a8
+src/monsters/spider.c	Spider_SelectActiveAnimation	minor	cast-noise	`if (p[0x2b2])` reads a field through a raw byte offset on a u8 pointer.	912509dfb8cc	6f936168a8
+src/monsters/spider.c	Spider_SelectIdleAnimation	minor	cast-noise	`if (p[0x2b2])` reads a field through a raw byte offset on a u8 pointer.	2682373d6c3b	6f936168a8
 src/monsters/spider.c	Spider_SelectRandomEntry	minor	pointer-temp	Aliases the argument with `struct SceneActorRouteCursor *q = p;` and mixes `q->` and `p->`.	ed42b831eace	98f22bff27
-src/monsters/spider.c	Spider_SelectRecoveryRoute	contrived	control-flow,cast-noise	The `if (... CreateFromPosition >= 0)` branch and the `choice == 0` branch repeat the same three calls, and flags clear via `ClearContext_SelectRecoveryRoute((struct SceneActorReactionMotionFlags *)&ctx->flags62C, ~4)`.	2f5cfadf2d81	98f22bff27
-src/monsters/spider.c	Spider_SelectRouteEntryAwayFromTarget	contrived	cast-noise,magic-numbers	Treats the group as bytes with `(struct RouteCursor *)(group + 0x74)` and `**((u32 **)(group + 0x7C))`, plus `selected`/`found` flags.	5f786b820fdd	98f22bff27
-src/monsters/spider.c	Spider_SetBehaviorTables	minor	cast-noise	Writes `*(const u32 **)(p + 0x284) = gUnk_08605EE0;` through raw offsets.	7702b4b4f2dd	98f22bff27
-src/monsters/spider.c	Spider_TickActionTimer	minor	cast-noise	Uses `p[0x2b1]` and `(*(u32 *)(p + 0x2ac))++` on a raw `u8 *p`.	16050a824952	98f22bff27
-src/monsters/spider.c	Spider_TickActionUntilComplete	contrived	cast-noise,magic-numbers	Calls `(*(u8(**)(u8 *))(p + 0x270))(p)` and `(*(u32 *)(p + 0x2ac))++` on a raw `u8 *p`.	8b079dbb8f87	98f22bff27
-src/monsters/spider.c	Spider_UpdateContactWindup	contrived	parked-constant,cast-noise,pointer-temp	Uses `u32 *p = &a->base.behaviorFlags; u32 m = ~0x4000; *p &= m;`, `struct ChaseFlags40 *p = (void *)&a->base.motionFlags;` and `u32 mask = 128; mask |= a->base.motionFlags;`.	8e19f91a547c	98f22bff27
-src/monsters/spider.c	Spider_UpdateDefeat	contrived	cast-noise,magic-numbers,decl-order	Nests blocks to do `const u16 *table = (const u16 *)0x0203B400; ... u8 *field = (u8 *)actor + 0x2BA; *field = value;` and `ActorShadow_Disable(((u8 *)actor) + 0x320)`.	aa31e096c748	98f22bff27
-src/monsters/spider.c	Spider_UpdateHiddenRecovery	contrived	cast-noise,parked-constant,flag-accessor	Uses `(u8 *)a + 0x360` for the shadow, `u32 mask = 0x800; a->base.placementFlags = mask | ...`, and `ClearHidden((void *)&a->base.placementFlags, ~0x800)`.	34dea4b036e8	98f22bff27
-src/monsters/spider.c	Spider_UpdateIdleWander	contrived	cast-noise,parked-constant,control-flow	Uses `u8 *group = (u8 *)&a->group.common; ... (void *)(group + 0x74)`, `u32 four = 4;`, and two near-identical nested branches for paletteOffset 0 and non-0.	ff855189d968	98f22bff27
-src/monsters/spider.c	Spider_UpdateLandingMotion	contrived	flag-accessor,cast-noise,parked-constant	Applies one operator each through `Spider_AddMotionFlags(a, 0x20)`, `Spider_AddGroupFlags`, `Spider_ClearMotionFlags`, `Spider_ClearContextFlags((struct SceneActorReactionMotionFlags *)&...flags62C, ~6)` and `u32 mask = 0x10; *flags |= mask;`.	c11f609c4e14	98f22bff27
-src/monsters/spider.c	Spider_UpdatePreAction	minor	cast-noise	Takes `u8 *p` and passes it to four helpers expecting actor pointers.	4423bdc31bf5	98f22bff27
-src/monsters/spider.c	Spider_UpdateProbeNavigation	contrived	cast-noise,odd-helper,pointer-temp,parked-constant	Uses `GetFlags(actor, 0x4000, &flags)` returning a masked value plus an out pointer, `ClearFlag((struct SceneActorReactionMotionFlags *)&((struct Spider *)actor->base.context)->flags62C, ~2)` and `u32 mask = ~0x4000; *flags &= mask;`.	8a2921dac440	98f22bff27
-src/monsters/spider.c	Spider_UpdateWanderGoal	contrived	cast-noise,control-flow,magic-numbers	Computes `table`, `mask` and `indexAddress` with `& ~((u16)(u32)input >> 16)` no-ops, and jumps into the else branch with `goto decrement;`.	7ea54e125829	98f22bff27
+src/monsters/spider.c	Spider_SelectRecoveryRoute	contrived	control-flow,cast-noise,flag-accessor	The same three calls `SceneActorDelay_Prepare((void *)&group->saved, a->base.onAlternateEntry, 7, 60);` appear in two branches, and `ClearContext_SelectRecoveryRoute((struct SceneActorReactionMotionFlags *)&context->flags62C,` casts to clear a bit.	a8658931bfb1	6f936168a8
+src/monsters/spider.c	Spider_SelectRouteEntryAwayFromTarget	minor	cast-noise	`entry = (u16 *)Path_GetPointData(route->data);` plus `struct RouteCursor *route = (struct RouteCursor *)&group->homeRoute;` recasts the route as another struct.	4b139258e7cf	6f936168a8
+src/monsters/spider.c	Spider_SetBehaviorTables	minor	cast-noise	`actor->base.callbacks284 = (void **)gUnk_08605EE0;` casts a u32 table to a pointer table.	b14ea1c60b70	6f936168a8
+src/monsters/spider.c	Spider_TickActionTimer	natural			d27485eefdf3	6f936168a8
+src/monsters/spider.c	Spider_TickActionUntilComplete	natural			7c403e385cc9	6f936168a8
+src/monsters/spider.c	Spider_UpdateContactWindup	contrived	parked-constant,pointer-temp,cast-noise	`u32 m = ~0x4000;` / `*p &= m;` and `struct ChaseFlags40 *p = (void *)&actor->base.motionFlags;` are temps and casts for plain flag edits.	50984b8c39e2	6f936168a8
+src/monsters/spider.c	Spider_UpdateDefeat	contrived	cast-noise,magic-numbers	`*((u8 *)actor + 0x2BA) = value;` and `(void *)(index + (u32)((const u16 *)0x0203B400))` use raw offsets and a fixed address.	efb3041957e2	6f936168a8
+src/monsters/spider.c	Spider_UpdateHiddenRecovery	contrived	cast-noise,flag-accessor,parked-constant	`ScaledShadow_Enable((u8 *)actor + 0x360);` uses a raw offset, `u32 mask = 0x800;` is parked, and `ClearHidden`/`ClearCollider`/`ClearContext` are flag helpers.	303c1f0a3692	6f936168a8
+src/monsters/spider.c	Spider_UpdateIdleWander	contrived	parked-constant,control-flow	`u32 four = 4;` is parked for one test, and the recovery and entry branches are duplicated under both palette cases.	292cffe943b0	6f936168a8
+src/monsters/spider.c	Spider_UpdateLandingMotion	contrived	parked-constant,flag-accessor,cast-noise	`u32 mask = 0x10;` before `*flags |= mask;` and `Spider_ClearContextFlags(` with a cast of the context flags.	5bf772be2c12	6f936168a8
+src/monsters/spider.c	Spider_UpdatePreAction	natural			b685857dcd46	6f936168a8
+src/monsters/spider.c	Spider_UpdateProbeNavigation	contrived	odd-helper,flag-accessor,cast-noise	`if (!GetFlags(actor, 0x4000, &flags) && !HasFlag(actor->base.context, 4))` uses an out-parameter flag helper to get a pointer.	d61b1f0ce2a2	6f936168a8
+src/monsters/spider.c	Spider_UpdateWanderGoal	contrived	cast-noise,parked-constant	`const u16 *table = (const u16 *)((u32)gRandomTable & ~((u16)(u32)actor >> 16));` masks pointers with a value derived from the actor address.	0d52bb7eaa7f	6f936168a8
 src/monsters/statue/Statue_ApplyHitReaction.c	Statue_ApplyHitReaction	contrived	control-flow,value-reuse,parked-constant,pointer-temp	Re-tests `if (source->reactionFlags & 0x40) goto sparks;` just after the same condition and hoists `u32 limit = 0x3ff; u32 mask = 0x7f;` and `struct Vec *vel = &frame.velocity;` locals with `value = 0;` reused as an argument.	547c1ca96361	98f22bff27
 src/monsters/statue/Statue_Create.c	Statue_Create	minor	cast-noise,control-flow	Casts `(void (*)(void *))Statue_UpdateDamageState` and falls off the end of the function when `Task_Create` returns null.	c82ebe878a2a	98f22bff27
 src/monsters/statue/Statue_Destroy.c	Statue_Destroy	minor	cast-noise,magic-numbers	Takes `u8 *p` and calls `Sprite_Remove(p + 0x24)` with a raw offset instead of `&statue->sprite`.	9528735ee4a4	98f22bff27
