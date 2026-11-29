@@ -22,13 +22,14 @@ void AnimationActor_UpdateProjectileSequence(struct Ratatosk *p)
                 if (p->healthPhase > 0) {
                     Ratatosk_SetAnimation(q, 10);
                     p->sequence = 1;
-                } else
-                    goto next;
+                } else {
+                    *sequence = 2;
+                    Ratatosk_SetAnimation(q, 8);
+                }
             }
             break;
         case 1:
             if (q->actionFinished) {
-            next:
                 *sequence = 2;
                 Ratatosk_SetAnimation(q, 8);
             }
