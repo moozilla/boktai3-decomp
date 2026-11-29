@@ -1803,7 +1803,6 @@ void AnimData_SelectPaletteBank(void *, s32);
 void Axe_UpdatePaletteFade(struct S080FB4EC_Actor *a)
 {
     struct S080FB4EC_Ctx *ctx;
-    s32 sv;
     ctx = a->context;
     if (ctx->unkED0) {
         a->drawable->unk32 = 0x13F;
