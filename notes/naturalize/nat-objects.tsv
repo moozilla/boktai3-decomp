@@ -3764,3 +3764,4 @@ src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFirstScro
 src/effects/screen/magic_cannon_departure.c	SceneTransition_UpdateShakingBackground	minor	-	1	pass2: skipped: hand-written random read matches the ROM address reuse
 src/effects/particles/sabata_frost.c	SceneNpc_SetSpecialModeFromScript	minor	-	1	pass2: skipped: storing the literal does not match the local
 src/effects/bursts/explosion.c	Explosion_CreateImmediate	minor	-	1	pass2: default reaction flags and duration named at every site
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_Create.c	ExplosionEffect_Create	minor	-	1	pass2: reaction flags and duration named
