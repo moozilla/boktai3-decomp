@@ -6,7 +6,6 @@
 #include "engine/video/render.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
 #include "scene/actor/scene_actor_status.h"
-#include "engine/word_flags.h"
 void SceneActorEffects_EmitRandomOffsets(void *, s32, u32, u32, s32, s32);
 void SceneHud_SetTimedState(u32, s32, s32, s32, s32, s32);
 void CpuSet(const void *, void *, u32);
@@ -76,7 +75,10 @@ u8 SceneActorReaction_ApplyEscalatingHit(struct ChaseActor *actor)
                                  0);
             group->field5C4 = 600;
             ActorStatus_SetPalette(actor, actor->base.alternateOffset);
-            WordFlags_Set(0x2000000, &actor->base.behaviorFlags);
+            {
+                u32 bit = 0x2000000;
+                actor->base.behaviorFlags |= bit;
+            }
             {
                 u16 timer = 6000;
                 actor->base.paletteTimer = timer;
