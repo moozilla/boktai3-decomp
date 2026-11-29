@@ -30,13 +30,6 @@ struct Engine {
 void Memory_Clear(void *, int);
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
-static inline void setOperation(struct Engine *p, int op, int zero)
-{
-    p->flag = zero;
-    p->operation = op;
-    p->ticks = zero;
-    p->pending = 1;
-}
 void Wireless_RemoveConnectedSlots(struct Engine *p, u8 slots)
 {
     u8 *scratch = p->scratch;
