@@ -66,7 +66,7 @@ static inline void polar(struct OrbitVector *v, s32 angle, s32 radius)
 {
     v->x = scale12(gUnk_086149C4[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = scale12(gUnk_086149C4[angle] * radius);
+    v->z = scale12(gUnk_086149C4[angle & 255] * radius);
 }
 static inline void add(struct OrbitVector *out, struct OrbitVector *a, struct OrbitVector *b)
 {

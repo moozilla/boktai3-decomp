@@ -965,3 +965,5 @@ src/objects/coffin/tether_actor.c	TetherActor_SetInteractionPathFromScript	contr
 src/objects/deck_cannons/DeckCannon_InitCannon.c	DeckCannon_InitCannon	contrived	-	4	typed update/destroy function pointers, no bare block or casts; stays: locals so both addresses load first, sprite pointer (18 insns off without)
 src/objects/deck_cannons/DeckCannon_InitProjectile.c	DeckCannon_InitProjectile	contrived	-	12	bare blocks gone; stays: callback locals and a per-branch direction local (constant materialized before the field address)
 src/objects/deck_cannons/DeckCannon_InitMuzzleFlash.c	DeckCannon_InitMuzzleFlash	contrived	-	4	bare block gone; stays: horizontal tested twice (ROM branches twice), callback locals
+src/objects/deck_cannons/sub_0819A414.c	sub_0819A414	contrived	-	12	unchanged: ROM adds the battery base before the member offset; every typed array or pointer-sum form folds the other way (7-8 insns)
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXZ	contrived	-	55	rewritten with polar() and add(); vector pointer temps, bare blocks and shadowed destination gone; polar() masks both table indexes; stays: position/target pointer locals
