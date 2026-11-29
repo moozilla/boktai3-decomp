@@ -219,7 +219,8 @@ void ScriptActor_SetActionFlagsFromScript(void)
     if (actor != NULL && Script_SeekToKeyword('f')) {
         Player_AddEventFlags(actor, Script_GetValue());
         if (Player_GetEventFlags(actor, 0x3ffe))
-            actor->actionEnabled = Player_IsEnchantmentAvailable(actor, actor->thresholdMode);
+            actor->actionRequest.enabled =
+                Player_IsEnchantmentAvailable(actor, actor->actionRequest.kind);
         if (Script_SeekToKeyword('p'))
             player->completionProcedure = Script_GetValue();
     }

@@ -44,7 +44,7 @@ void Player_ApplyLatchedActionMode(struct Player *p)
         p->actionVariant = enchantment;
         p->baseActionVariant = enchantment + 1;
         p->animation.paletteBank = p->baseSpriteResource;
-        p->actionEnabled = Player_IsEnchantmentAvailable(p, p->thresholdMode);
+        p->actionRequest.enabled = Player_IsEnchantmentAvailable(p, p->actionRequest.kind);
         p->actionLatch464 = 0;
     }
 }

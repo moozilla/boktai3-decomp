@@ -3962,3 +3962,13 @@ src/player/appearance/player_visuals.c	Player_EmitQueuedEffects	minor	-	1	pass2:
 src/player/appearance/player_visuals.c	Player_ConfigureActionCollider	minor	-	1	pass2: collider pointer typed
 src/player/motions/Player_UpdateTerrainRecoil.c	Player_UpdateTerrainRecoil	minor	-	1	pass2: unk461[0] named recoilEffectCount
 src/player/appearance/player_visuals.c	Player_FlushQueuedEffects	minor	-	1	pass2: do loop replaced
+src/player/appearance/character_model.c	ScenePool_ApplyMotionInput	minor	-	1	pass2: replacing known-zero returns changes branches
+src/player/appearance/player_visuals.c	SceneActor_StartRandomizedEffect	minor	-	1	pass2: merging the duplicate branches or dropping the position pointer changes codegen
+src/player/appearance/player_visuals.c	SceneActor_UpdateVisualEffects	minor	-	1	pass2: removing the block changes allocation (shape 6)
+src/player/appearance/player_visuals.c	Player_GetStateModifierBonus	minor	-	1	pass2: indexing changes address arithmetic (shape 8)
+src/player/core/Player_InitActionMode.c	Player_InitActionMode	minor	-	1	pass2: reusing the index changes allocation (shape 0)
+src/player/core/sub_0813FE30.c	sub_0813FE30	minor	-	1	pass2: direct access changes the code; the duplicated heading branches are in the ROM
+src/player/attack/ActorFlags_GetResponseBits.c	ActorFlags_GetResponseBits	minor	-	1	pass2: for loops over the callback array change the loop code (shape 8)
+src/player/attack/Player_UpdateAttackColliderMotion.c	Player_UpdateAttackColliderMotion	minor	-	1	pass2: using one pointer or the field consistently changes allocation across the function
+src/player/attack/Player_SelectActionCue.c	Player_SelectActionCue	minor	-	1	pass2: reading the byte once or through the array changes branches
+src/player/appearance/player_visuals.c	Player_InitActionRequest	minor	-	1	pass2: Player 0x33C-0x343 is struct PlayerActionRequest; casts removed here, in SetActionRequest and SelectRequestedActionMode
