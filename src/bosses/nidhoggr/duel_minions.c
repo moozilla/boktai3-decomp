@@ -426,7 +426,6 @@ s32 NidhoggrDuelMinionPool_SpawnActor(struct ContactSequenceOwner *pool,
     u32 cell;
     const u8 *entry;
     u32 height, slope;
-    struct ContactCollider *healthCollider, *resourceCollider;
     owner = pool;
     if (!owner)
         return -1;
@@ -438,7 +437,7 @@ s32 NidhoggrDuelMinionPool_SpawnActor(struct ContactSequenceOwner *pool,
     x = actor->position.x >> 8;
     z = actorPosition->z >> 8;
     savedPosition = actorPosition;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+    if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
         cell = 0;
     else
         cell = gTerrainMap->rows[z] + x;
@@ -446,9 +445,7 @@ s32 NidhoggrDuelMinionPool_SpawnActor(struct ContactSequenceOwner *pool,
     if (entry)
         entry += 4;
     else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        entry = map->cells + offset;
+        entry = gTerrainMap->cells + (cell * 4 + 12);
     }
     slope = *entry >> 4;
     height = (*entry & 15) << 8;
@@ -462,24 +459,19 @@ s32 NidhoggrDuelMinionPool_SpawnActor(struct ContactSequenceOwner *pool,
     }
     actor->position.y = height;
     actor->sprite.position = actor->position;
-    healthCollider = &actor->healthCollider;
-    Collider_SetPosition(healthCollider, savedPosition, 0);
-    resourceCollider = &actor->resourceCollider;
-    Collider_SetPosition(resourceCollider, savedPosition, 0);
-    Collider_SetAttackPowerAndForce(resourceCollider, (u16)owner->resourceValue, 50);
-    Collider_SetBodyProperties(healthCollider, owner->contactValue, 0, 0);
+    Collider_SetPosition(&actor->healthCollider, savedPosition, 0);
+    Collider_SetPosition(&actor->resourceCollider, savedPosition, 0);
+    Collider_SetAttackPowerAndForce(&actor->resourceCollider, (u16)owner->resourceValue, 50);
+    Collider_SetBodyProperties(&actor->healthCollider, owner->contactValue, 0, 0);
     NidhoggrDuelMinion_SetState(actor, 1);
     actor->stateFrame = 0;
     actor->flash = 0;
     actor->health = owner->initialHealth;
     actor->variant = variant;
-    {
-        struct DisplaySequenceState *state = &actor->sequence;
-        Anim_SetSequence(state, (void *)owner->sequenceResource, gUnk_08605974[variant & 1].frame,
-                         0, 8);
-        actor->cooldown = 0;
-        actor->active = 1;
-    }
+    Anim_SetSequence(&actor->sequence, (void *)owner->sequenceResource,
+                     gUnk_08605974[variant & 1].frame, 0, 8);
+    actor->cooldown = 0;
+    actor->active = 1;
     return 0;
 }
 
