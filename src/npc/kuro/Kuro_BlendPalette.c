@@ -26,7 +26,7 @@ void Kuro_BlendPalette(u8 *actor, s32 step, s32 length)
     tb = 0;
     tg_2 = 0;
     tr = 0;
-    mask = 31;
+    mask = k1;
     i = 15;
     do {
         u32 color = *source;
