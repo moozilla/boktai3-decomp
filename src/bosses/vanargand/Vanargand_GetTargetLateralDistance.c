@@ -49,11 +49,9 @@ static inline void Unproject(struct SceneVec *out, struct SceneVec *p, s32 y)
 u32 Vanargand_GetTargetLateralDistance(struct VanargandPairAttack *boss)
 {
     struct SceneVec origin, target, difference, world;
-    struct SceneVec **destination;
 
     Project(&origin, &boss->position);
-    destination = &boss->destination;
-    Project(&target, *destination);
+    Project(&target, *(&boss->destination));
     SetVector(&difference, target.x - origin.x, 0, 0);
     Unproject(&world, &difference, 0);
     return Sqrt(world.x * world.x + world.z * world.z);
