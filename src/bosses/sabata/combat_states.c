@@ -186,13 +186,12 @@ void Sabata_WaitForPendingAttackEvent(struct SabataActorState *actor)
 void Sabata_UpdateAttackThreshold(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
+    u32 phase;
     if (SabataState_TakeEntryTrigger(actor)) {
         stateData->animationState = 3;
         ActorMovement_FindQuarterTurnPoint(stateData, &stateData->movementTarget);
-        {
-            u32 phase = 4;
-            actor->state = phase;
-        }
+        phase = 4;
+        actor->state = phase;
     } else if (actor->timer < 60 && actor->threshold > 0x10000) {
         if (actor->pending == 1) {
             stateData->animationState = 3;
