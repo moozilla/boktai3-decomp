@@ -54,9 +54,7 @@ void CentipedeBody_ResetDirectionalAnimations(struct TentacleBodyAnimationView *
                         other->flags |= 4;
                     else {
                         u32 *flags = &body->segments[i].flags;
-                        u32 value = *flags;
-                        value &= ~4;
-                        *flags = value;
+                        *flags = (*flags) & ~4;
                     }
                 }
                 {
@@ -64,8 +62,7 @@ void CentipedeBody_ResetDirectionalAnimations(struct TentacleBodyAnimationView *
                     u32 bit, first;
                     control.raw = state->flags;
                     bit = 2;
-                    first = (u8)(control.raw & bit);
-                    if (first != (((*command & 0x30) >> 4) & bit))
+                    if (((u8)(control.raw & bit)) != (((*command & 0x30) >> 4) & bit))
                         other->flags |= 8;
                     else
                         other->flags &= ~8;
