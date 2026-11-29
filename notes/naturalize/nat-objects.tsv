@@ -2996,3 +2996,4 @@ src/bosses/hresvelgr/Hresvelgr_ApproachArrayEighth.c	Hresvelgr_ApproachArrayEigh
 src/bosses/hresvelgr/Hresvelgr_ApproachArraySixteenth.c	Hresvelgr_ApproachArraySixteenth	minor	-	1	pass2: the four shift variants differ only in the inline body and the ROM has all four; the three cases are separate code in the ROM
 src/bosses/hresvelgr/Hresvelgr_SelectPlayerAnimation.c	Hresvelgr_SelectPlayerAnimation	minor	-	1	pass2: the four shift variants differ only in the inline body and the ROM has all four; the three cases are separate code in the ROM
 src/bosses/hresvelgr/Math_ApproachAngleByFrameCount.c	Math_ApproachAngleByFrameCount	minor	-	1	pass2: thresholds are 16x fixed point with no known names; the shift helper is the signed divide the ROM does
+src/bosses/hresvelgr/Hresvelgr_OnHomingShotCollision.c	Hresvelgr_OnHomingShotCollision	minor	-	1	pass2: raw offset replaced by HresvelgrEffectEntry.delay
