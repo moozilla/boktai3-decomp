@@ -4,6 +4,7 @@
 #include "player/cutscene/player_cue_sequence.h"
 #include "link/wireless/scene_pool.h"
 #include "engine/math/scene_vec.h"
+#include "scene/collision/packed_contact_vector.h"
 #include "scene/actor/scene_event_dispatch.h"
 #include "ui/hud/damage_number_display.h"
 #include "bosses/state_actor_action_entry.h"
@@ -46,7 +47,7 @@ struct DepartureActor {
     u16 damageTimer;
     u8 unknown242[0xE];
     u8 targetEntry[0x10];
-    struct SceneVec initialPosition;
+    struct PackedContactVector initialPosition;
     struct ScenePoolVec32 position;
     struct SceneVec screen;
     s32 velocity, acceleration, jitter, unknown28C, displacement, targetX, displacementTimer;
