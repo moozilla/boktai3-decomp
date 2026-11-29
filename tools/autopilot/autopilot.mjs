@@ -397,6 +397,44 @@ const GOALS = {
         event({ skill: 'hit', name: h.name, x: h.x, z: h.z, ...r });
         if (L.where().scene !== here) break;
       }
+      // Hit switches (HitSwitch_ReceiveCollision): each counts hits whose
+      // collider carries reaction flag 0x20 up to requiredHits, then runs its
+      // completion script, which can raise a cell toward the next switch.
+      const openSwitches = () => {
+        const m = g.$.gHitSwitchManager, out = [];
+        for (let i = 0; m && i < m.count; i++) if (!m.entries[i].completed) out.push(m.entries[i]);
+        return out;
+      };
+      if (L.where().scene === here && openSwitches().length && !TRIED.has(`${here}:hit-switch:${L.story()}`)) {
+        const ways = means(0x20, L.bags()), way = ways.find((w) => w.owned && w.kind === 'lens');
+        if (!way) event({ skill: 'needs', what: 'hit switch', flag: 0x20, open: openSwitches().length, means: ways.map((w) => `${w.kind} ${w.name}`) });
+        else {
+          TRIED.add(`${here}:hit-switch:${L.story()}`);
+          let qc = yield* L.quickChange({ gun: true, lens: way.id });
+          if (!qc.done) {
+            const m = yield* L.menuSearch(() => L.weapon().lens === way.id, { max: 300 });
+            event({ skill: 'menu', goal: `lens ${way.name}`, ...m });
+            qc = yield* L.quickChange({ gun: true, lens: way.id });
+          }
+          yield* L.chargeEnergy(12);
+          for (let pass = 0, progress = true; pass < 4 && progress && L.where().scene === here; pass++) {
+            progress = false;
+            for (const e of openSwitches()) {
+              let r = { done: false };
+              for (const dist of [2, 1, 3]) {
+                r = yield* L.hitAt(e.world.x >> 8, e.world.z >> 8, { dist, hits: e.requiredHits + 3, done: () => Boolean(e.completed),
+                  avoid: stageOf(here).doors.map((d) => d.box), trace: (t) => event({ skill: 'nav', ...t }) });
+                if (e.completed || L.where().scene !== here) break;
+              }
+              event({ skill: 'hit-switch', x: e.world.x, z: e.world.z, hits: e.hitCount, done: Boolean(e.completed), script: e.completedScriptId, with: `lens ${way.name}`, ...r });
+              yield* untilControl(g, L, () => true, 60, 3000);
+              if (e.completed) progress = true;
+              if (L.where().scene !== here) break;
+            }
+          }
+          if (L.where().scene === here) yield* L.quickChange({ gun: false });
+        }
+      }
       // people: talk to each once (towns count who was heard before the story goes on).
       // The live actors (world.js people(): SceneActorManager) where they stand now, else
       // the characters the script placed (stages.json talk).
@@ -505,6 +543,11 @@ const GOALS = {
       // World-map entries that failed this run go last (a later story beat
       // can open them, so they are not marked unreachable).
       doors.sort((a, b) => (HUB_FAILS.get(`${here}:${a.hub}`) || 0) - (HUB_FAILS.get(`${here}:${b.hub}`) || 0));
+      // Exploring only known rooms: the way back to the room just left goes
+      // last, so two rooms that each rate the other as the way on do not
+      // trade the player forever.
+      if (routeGoal < 0 && !keyGoal && stale > 2 && prev !== undefined && prev !== here)
+        doors.sort((a, b) => (a.scene === prev) - (b.scene === prev));
       event({ skill: 'room', ...L.where(), doors: doors.map((d) => `${d.hub !== undefined ? 'hub' + d.hub : d.box}->${d.scene}`) });
       let moved = false;
       // a room can still be playing its arrival event (a dialogue that starts late, the
