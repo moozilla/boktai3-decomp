@@ -214,13 +214,10 @@ void PuzzleBlock_PlayPushSound(s32 type)
 
 void ImpactBurst_EmitBurst(struct SceneVec *, s32, s32, s32, s32, s32, s32, s32);
 
-void PuzzleBlock_ApplyTerrainInteraction(struct SceneCollider *contact, void *unused,
-                                         struct SceneObject *object)
+void PuzzleBlock_ApplyTerrainInteraction(struct SceneCollider *contact, void *unused, void *context)
 {
-    s32 applied;
-    struct SceneObject *actor;
-    applied = 0;
-    actor = object;
+    s32 applied = 0;
+    struct SceneObject *actor = context;
     if (actor->type == 0) {
         if (SceneCollider_ReadContactFlags(contact, 0x17)) {
             if (SceneCollider_ReadReactionFlags(contact, 0x10)) {
