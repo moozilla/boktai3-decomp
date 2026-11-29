@@ -67,6 +67,8 @@ void VanargandCombat_UpdatePlayerApproach(struct VanargandAttackPair *boss,
     struct MotionTrackVector target, delta;
     u8 *enter;
     u32 mask = 0x28;
+    u32 *flags;
+    u32 next;
     p->actionFlags |= mask;
     if (p->entered) {
         p->entered = 0;
@@ -80,7 +82,7 @@ void VanargandCombat_UpdatePlayerApproach(struct VanargandAttackPair *boss,
             enter = &p->actionEntered;
             if (entered) {
                 u32 zero = 0;
-                *enter = zero;
+                *enter = 0;
                 SetVector(&target, -256, zero, -256);
                 AddOffset(&target, &p->offset, &target);
                 MotionTrack_Initialize(&p->motion, &p->offset, &target, 0, 4);
@@ -88,7 +90,7 @@ void VanargandCombat_UpdatePlayerApproach(struct VanargandAttackPair *boss,
             MotionTrack_Update((struct OrbitMotion *)&p->motion);
             if (MotionEnded(p)) {
                 u32 next = 1;
-                p->actionCounters[0] = next;
+                p->actionCounters[0] = 1;
                 p->actionCounters[1] = 0;
                 *enter = next;
             }
@@ -100,7 +102,7 @@ void VanargandCombat_UpdatePlayerApproach(struct VanargandAttackPair *boss,
             enter = &p->actionEntered;
             if (entered) {
                 u32 zero = 0;
-                *enter = zero;
+                *enter = 0;
                 Difference(&delta, (struct ContactPosition *)Player_GetEffectivePosition(zero),
                            p->origin);
                 MotionTrack_Initialize(&p->motion, &p->offset, &delta, 0, 3);
@@ -131,10 +133,8 @@ void VanargandCombat_UpdatePlayerApproach(struct VanargandAttackPair *boss,
                 Sound_PlaySong(0x58a);
             }
             mask = 0x10;
-            {
-                u32 *flags = &p->actionFlags;
-                *flags |= mask;
-            }
+            flags = &p->actionFlags;
+            *flags |= mask;
             goto finished;
         case 3: {
             u32 entered;
@@ -142,16 +142,14 @@ void VanargandCombat_UpdatePlayerApproach(struct VanargandAttackPair *boss,
             enter = &p->actionEntered;
             if (entered) {
                 u32 zero = 0;
-                *enter = zero;
+                *enter = 0;
                 SetAnimation(p, (void *)owner->effectResource, 12, zero);
                 Sound_PlaySong(0x58a);
             }
             if (++p->actionCounters[1] > 30) {
                 SetAnimation(p, (void *)owner->effectResource, 9, 0);
-                {
-                    u32 next = 4;
-                    p->actionCounters[0] = next;
-                }
+                next = 4;
+                p->actionCounters[0] = next;
                 p->actionCounters[1] = 0;
                 *enter = 1;
             }
