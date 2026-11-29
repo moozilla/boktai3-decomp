@@ -2886,3 +2886,4 @@ src/bosses/count/CountBats_InitializeSlot.c	CountBats_InitializeSlot	minor	-	1	p
 src/bosses/count/CountBats_UpdateAdvance.c	CountBats_UpdateAdvance	minor	-	1	pass2: scope mismatches without the construct (register allocation or argument load order)
 src/bosses/count/ContactActor_UpdateRoaming.c	ContactActor_UpdateRoaming	minor	-	1	pass2: scope mismatches without the construct (register allocation or argument load order)
 src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateAppearing	minor	-	1	pass2: parameters renamed; SetFlags is a real bl call in the ROM
+src/bosses/sabata/Sabata_UpdateFrame.c	Sabata_UpdateFrame	minor	-	2	pass2: open-coded signed shifts use SceneActor_ChargeComponent
