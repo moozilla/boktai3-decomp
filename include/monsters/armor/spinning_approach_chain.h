@@ -32,7 +32,7 @@ struct Motion0818Object {
     u8 flags119, angle, pad11B[3], byte11E, byte11F;
     u8 pad120[6];
     u16 returnTicks;     /* +126: counts updates between velocity damping steps */
-    u16 paletteTimer; /* +128: hit palette restoration delay */
+    s16 paletteTimer; /* +128: hit palette restoration delay */
     u8 pad12A[0xA];
     u16 endX, endY, endZ, pad13A;       /* +134: endpoint */
     u16 startX, startY, startZ, pad142; /* +13c: segment origin */
