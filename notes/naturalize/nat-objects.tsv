@@ -4239,3 +4239,4 @@ src/scene/terrain/terrain.c	Terrain_SampleSurface	minor	-	1	pass2: bare block re
 src/scene/terrain/terrain.c	Terrain_IsSegmentBelowHeightLimit	minor	-	1	pass2: shared ContactPosition cell index; casts removed
 src/scene/terrain/terrain.c	Terrain_HasHigherCorner	minor	-	1	pass2: probe typed as ContactPosition; casts removed
 src/scene/terrain/terrain.c	Terrain_GetHigherNeighborMask	minor	-	1	pass2: probes typed as ContactPosition; casts removed
+src/scene/terrain/path/Terrain_FindBoxesById.c	Terrain_FindBoxesById	minor	-	1	pass2: EngineMap.boxes typed as TerrainBoxList; casts removed here and in the trap lookup

@@ -8,8 +8,8 @@ struct TerrainBox *Terrain_FindBoxesById(u16 id, u16 *count)
     s32 i;
     *count = 0;
     first = 0;
-    for (i = 0; i < ((struct TerrainBoxList *)gTerrainMap->boxes)->count; i++) {
-        struct TerrainBox *box = &((struct TerrainBoxList *)gTerrainMap->boxes)->boxes[i];
+    for (i = 0; i < gTerrainMap->boxes->count; i++) {
+        struct TerrainBox *box = &gTerrainMap->boxes->boxes[i];
         if (box->id == id) {
             if (first == 0)
                 first = box;
