@@ -6,9 +6,9 @@ void ActorDisplay_UpdateForegroundSprite(struct DepartureActor *actor)
 {
     struct DepartureDrawable *draw = &actor->foreground;
     draw->ended = 0;
-    draw->sprite.position.x = actor->screen.x + (s16)(actor->shakeStrength + 42) + actor->shakeX;
-    draw->sprite.position.y = actor->jitter + (actor->displacement + 74) + actor->dispersalTimer
-                              + actor->shakeStrength + actor->shakeZ;
+    draw->sprite.position.x = actor->screen.x + 42 + actor->shakeStrength + actor->shakeX;
+    draw->sprite.position.y = actor->jitter + (actor->displacement + 74) + actor->dispersalTimer +
+                              actor->shakeStrength + actor->shakeZ;
     if (actor->statePhase != 9) {
         if (actor->motionMode && actor->alternateLayer)
             draw->sprite.flags |= 1;
