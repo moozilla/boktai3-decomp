@@ -969,3 +969,4 @@ src/objects/deck_cannons/sub_0819A414.c	sub_0819A414	contrived	-	12	unchanged: R
 src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXZ	contrived	-	55	rewritten with polar() and add(); vector pointer temps, bare blocks and shadowed destination gone; polar() masks both table indexes; stays: position/target pointer locals
 src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXY	contrived	-	12	rewritten with an XY sibling of polar() and add(); bare blocks and shadowed names gone; stays: position/current locals (load order of the object pointer)
 src/objects/floor_traps.c	FloorTrap_TickIdle	contrived	-	4	each trigger source activates and returns; goto into the last if gone
+src/objects/floor_switch/FloorSwitch_UpdateOccupancy.c	FloorSwitch_UpdateOccupancy	contrived	-	7	found is now set when an occupant is found (loop breaks); stays: guarded field8A clear (plain store is 4 insns off), x/y/z cast to ContactPosition

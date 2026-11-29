@@ -46,7 +46,8 @@ void FloorSwitch_UpdateOccupancy(struct FloorSwitch *p)
             FloorSwitch_SetOccupant(p, o->id);
             if (p->field8C < p->field8E - 1)
                 p->field8C++;
-            return;
+            found = 1;
+            break;
         }
     }
     if (!found) {
