@@ -455,7 +455,7 @@ addr,name,size,kind,decl,header,confidence,notes
 03005420,gActiveCamera,4,object,extern u8 *gActiveCamera;,include/engine/ram.h,low,
 03005428,gSilentGlyph,2,object,extern u16 gSilentGlyph;,include/engine/ram.h,low,"glyph code that plays no text sound; set by Text_SetSilentCharacterFromScript, compared in TextState_PlayGlyphSound"
 03005430,gSunClock,24,object,extern struct SunClock gSunClock;,include/system/clock/sun_clock.h,low,"sun clock state (base time, times A and B, spans, light phase); the object is 0x24 bytes"
-03005460,gRtcDateTime,8,object,extern u8 gRtcDateTime[8];,include/system/clock/sun_clock.h,low,"RTC date/time bytes (BCD year, month, day, weekday, hour, minute, second) read and written by the Clock functions"
+03005460,gRtcDateTime,8,object,extern struct RtcDateTime gRtcDateTime;,include/system/clock/rtc_date_time.h,low,"RTC date/time bytes (BCD year, month, day, weekday, hour, minute, second) read and written by the Clock functions"
 0300546C,gClockSynced,4,object,extern u32 gClockSynced;,include/engine/ram.h,low,nonzero once the clock has been synced from the RTC; SunClock_Refresh syncs while it is zero
 03005470,gMusicSlotSongs,3E,object,extern u16 gMusicSlotSongs[];,include/engine/ram.h,low,
 030054B0,gRegionOverride,4,object,extern u32 gRegionOverride;,include/engine/ram.h,low,"region override flag: set by Region_SetCurrentFromScript, cleared when the region list is destroyed"

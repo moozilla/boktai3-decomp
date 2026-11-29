@@ -1,9 +1,6 @@
 #include "global.h"
 #include "gba/io_reg.h"
-struct Bytes {
-    u8 b0, b1, b2, b3, b4, b5, b6, b7;
-};
-extern struct Bytes gRtcDateTime;
+#include "system/clock/rtc_date_time.h"
 void Solar_PauseMeasurement(void);
 void Solar_ResumeMeasurement(void);
 void Clock_WaitCycles(s32);
@@ -32,34 +29,34 @@ u32 Clock_ReadValidatedRtcDateTime(void)
     }
     Solar_ResumeMeasurement();
     if (status == 1) {
-
-        if ((gRtcDateTime.b0 & 0xf0) > 0x9f || (15 & gRtcDateTime.b0) > 9) {
+        if ((gRtcDateTime.year & 0xf0) > 0x9f || (0xf & gRtcDateTime.year) > 9) {
             status = -2;
-            gRtcDateTime.b0 = 0;
+            gRtcDateTime.year = 0;
         }
-        if ((u8)(gRtcDateTime.b1 - 1) > 0x11 || (15 & gRtcDateTime.b1) > 9) {
+        if (gRtcDateTime.month < 0x01 || gRtcDateTime.month > 0x12 ||
+            (0xf & gRtcDateTime.month) > 9) {
             status = -3;
-            gRtcDateTime.b1 = 1;
+            gRtcDateTime.month = 1;
         }
-        if ((u8)(gRtcDateTime.b2 - 1) > 0x30 || (15 & gRtcDateTime.b2) > 9) {
+        if (gRtcDateTime.day < 0x01 || gRtcDateTime.day > 0x31 || (0xf & gRtcDateTime.day) > 9) {
             status = -4;
-            gRtcDateTime.b2 = 1;
+            gRtcDateTime.day = 1;
         }
-        if (gRtcDateTime.b3 == 7) {
+        if (gRtcDateTime.weekday == 7) {
             status = -5;
-            gRtcDateTime.b3 = 0;
+            gRtcDateTime.weekday = 0;
         }
-        if (gRtcDateTime.b4 > 0x23 || (15 & gRtcDateTime.b4) > 9) {
+        if (gRtcDateTime.hour > 0x23 || (0xf & gRtcDateTime.hour) > 9) {
             status = -6;
-            gRtcDateTime.b4 = 0;
+            gRtcDateTime.hour = 0;
         }
-        if (gRtcDateTime.b5 > 0x5f || (15 & gRtcDateTime.b5) > 9) {
+        if (gRtcDateTime.minute > 0x5f || (0xf & gRtcDateTime.minute) > 9) {
             status = -7;
-            gRtcDateTime.b5 = 0;
+            gRtcDateTime.minute = 0;
         }
-        if (gRtcDateTime.b6 > 0x5f || (15 & gRtcDateTime.b6) > 9) {
+        if (gRtcDateTime.second > 0x5f || (0xf & gRtcDateTime.second) > 9) {
             status = -8;
-            gRtcDateTime.b6 = 0;
+            gRtcDateTime.second = 0;
         }
     }
     return status;

@@ -3651,3 +3651,11 @@ src/system/clock/sun_clock.c	SunClock_SetSunrise	minor	-	1	dropped the alias poi
 src/system/clock/sun_clock.c	SunClock_SetSunset	minor	-	1	dropped the alias pointer
 src/system/clock/Clock_CheckRtcDate.c	Clock_CheckRtcDate	minor	-	1	1 written instead of reusing status
 src/system/clock/region_menu.c	Time_OnRegionListSelect	minor	-	1	bare block removed
+src/system/clock/region_menu.c	Time_ShowRegionMenu	minor	minor	1	unchanged: the first/skipped flag arithmetic is the counted behaviour; dropping the guard mismatches
+src/system/clock/SunClock_TickFrame.c	SunClock_TickFrame	minor	minor	1	unchanged: single clock spelling (all pointer or all global) mismatches 82-87%: pointer formed mid-function
+src/system/clock/SunClock_GetLightPhaseFromScript.c	SunClock_GetLightPhaseFromScript	minor	minor	1	unchanged: early read r is what the ROM returns (55% if re-read)
+src/system/game_state/GameState_GetChallengeBestRank.c	GameState_GetChallengeBestRank	minor	minor	1	unchanged: GameState index-first array: unk800[i] adds base+offset first (65%)
+src/system/game_state/GameState_ResetChallengeRecords.c	GameState_ResetChallengeRecords	minor	minor	1	unchanged: GameState index-first arrays, same reason (15%)
+src/system/game_state/SceneState_IncrementCounters.c	SceneState_IncrementCounters	minor	minor	1	unchanged: fourth counter also clamps below zero; Increment helper does not match it
+src/system/clock/Clock_ReadValidatedRtcDateTime.c	Clock_ReadValidatedRtcDateTime	minor	-	1	struct RtcDateTime with named fields; month/day range tests written as ranges; year local is plain u32
+src/system/clock/Clock_SyncFromRtc.c	Clock_SyncFromRtc	minor	-	1	struct RtcDateTime with named fields; month/day range tests written as ranges; year local is plain u32
