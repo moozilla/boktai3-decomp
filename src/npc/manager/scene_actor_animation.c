@@ -51,7 +51,7 @@ int Actor_UpdateMovementAnimationAndEffects(void *unused, struct SceneActor *act
         int x = pos->x >> 8, z = pos->z >> 8;
         int index, slope, height;
         u8 *cell;
-        if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+        if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
             index = 0;
         else
             index = gTerrainMap->rows[z] + x;
