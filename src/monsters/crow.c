@@ -636,10 +636,10 @@ void Crow_InitActionTable(struct ChaseActor *actor)
 void Crow_BeginScriptedAction(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor) && gPlayers[0]) {
-        struct Crow *p = actor->base.context;
+        struct Crow *context = actor->base.context;
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorTerrain_EnterState(actor, 0, 0, 3);
-        SceneActorChase_ClearWordFlags(&p->flags, 4);
+        SceneActorChase_ClearWordFlags(&context->flags, 4);
         {
             struct SceneActorChaseTracking *extra = &actor->base.tracking;
             u32 mask = 8;
