@@ -2357,3 +2357,4 @@ src/effects/projectiles/projectile/projectile_impact.c	Projectile_InitFromType	m
 src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionSize	minor	-	0	callers pass differing param views; typing the parameter spreads casts into other areas
 src/effects/projectiles/projectile/projectile_config.c	Projectile_SetUpdateCallback	minor	-	0	callers pass differing param views; typing the parameter spreads casts into other areas
 src/effects/scene/repeated_effect/RepeatedEffect_AddFromScript.c	RepeatedEffect_AddFromScript	minor	-	1	cast removed
+src/effects/particles/spark_explosions/SparkExplosion_UpdatePool.c	SparkExplosion_UpdatePool	minor	-	1	state table typed as callbacks; cast removed; bit-test helper stays
