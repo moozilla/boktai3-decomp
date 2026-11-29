@@ -24,7 +24,7 @@ void Collider_Register(struct ContactCollider *n)
 void Collider_InsertPriorityList(struct ContactCollider *node)
 {
     struct ContactCollider *entry;
-    if (!((struct ContactColliderManager *)gColliderManager))
+    if (!gColliderManager)
         return;
     for (entry = ((struct ContactColliderManager *)gColliderManager)->pending->next; entry;
          entry = entry->next) {
