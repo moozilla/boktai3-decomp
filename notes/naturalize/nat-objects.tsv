@@ -1290,3 +1290,5 @@ src/scene/collision/body/sub_08225C08.c	sub_08225C08	contrived	-	3	unchanged: th
 src/scene/lifecycle/SceneLifecycle_ResumeScene.c	SceneLifecycle_ResumeScene	contrived	-	4	pointer local and parked mask replaced by Engine_ClearPauseFlags
 src/scene/lifecycle/SceneLifecycle_PauseScene.c	SceneLifecycle_PauseScene	contrived	-	4	pointer local and parked value replaced by Engine_SetPauseFlags
 src/scene/room_queries/sub_0806F06C.c	sub_0806F06C	contrived	-	70	nested bare blocks removed; the X rejection's own count-and-goto stays (plain continue there puts i in a high register, 23 insns)
+src/scene/lifecycle/System_ShutdownAndSoftReset.c	System_ShutdownAndSoftReset	contrived	-	2	identical if/else arms are two separate SoftReset calls in the ROM; a single call or ?: drops one
+src/scene/terrain/terrain.c	Terrain_AreCellsConnected	contrived	-	2000	most gotos now returns, jump into the nested if flattened, bare blocks gone. Stays: the third branch's goto blocked/success pair and one goto to the shared lookup (returns there change jump2's cross-jump), the row helper (removing it at both sites swaps registers), per-branch height locals

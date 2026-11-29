@@ -192,6 +192,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
     s32 neighborIndex;
     u32 fromKind;
     u32 toKind;
+    u32 neighborHeight, fromHeight;
     toIndex = Terrain_GetCellIndex(to);
     toCell = (struct TerrainCell *)cellProps(toIndex);
     toFlags = toCell->flags;
@@ -203,19 +204,20 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
         limit = 100;
     }
     if (toFlags & mask)
-        goto blocked;
+        return 0;
     if (Terrain_GetHeightDifference(from, to) > limit)
-        goto blocked;
+        return 0;
     fromIndex = Terrain_GetCellIndex(from);
     fromCell = (struct TerrainCell *)cellProps(fromIndex);
     fromKind = fromCell->shapeAndHeight >> 4;
     toKind = toCell->shapeAndHeight >> 4;
     cellDelta = toIndex - fromIndex;
     if (fromKind == 1) {
+        u32 cellHeight, referenceHeight;
         if ((cellDelta != 1) && (cellDelta != (-1)))
             return 1;
         if ((gGameState->flags868 & 0x10) && (toFlags & 0x80))
-            goto blocked;
+            return 0;
         if (toKind != 0)
             return 1;
         if ((to->z & 0xFF) <= 0x7F) {
@@ -226,23 +228,21 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
             neighborIndex = toIndex + gTerrainWidth;
             cell = (struct TerrainCell *)cellProps(neighborIndex);
         }
-        {
-            u32 cellHeight, referenceHeight;
-            if (cell->shapeAndHeight >> 4)
-                goto blocked;
-            cellHeight = cell->shapeAndHeight & 15;
-            referenceHeight = toCell->shapeAndHeight & 15;
-            if (cellHeight != referenceHeight)
-                goto blocked;
-            if (!(cell->flags & mask))
-                goto success;
-            goto blocked;
-        }
+        if (cell->shapeAndHeight >> 4)
+            return 0;
+        cellHeight = cell->shapeAndHeight & 15;
+        referenceHeight = toCell->shapeAndHeight & 15;
+        if (cellHeight != referenceHeight)
+            return 0;
+        if (!(cell->flags & mask))
+            return 1;
+        return 0;
     } else if (fromKind == 2) {
+        u32 cellHeight, referenceHeight;
         if ((cellDelta != gTerrainWidth) && (cellDelta != (-gTerrainWidth)))
             return 1;
         if ((gGameState->flags868 & 0x10) && (toFlags & 0x80))
-            goto blocked;
+            return 0;
         if (toKind != 0)
             return 1;
         if ((to->x & 0xFF) <= 0x7F) {
@@ -252,30 +252,25 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
             neighborIndex = toIndex + 1;
             cell = (struct TerrainCell *)cellProps(neighborIndex);
         }
-        {
-            u32 cellHeight, referenceHeight;
-            if (cell->shapeAndHeight >> 4)
-                goto blocked;
-            cellHeight = cell->shapeAndHeight & 15;
-            referenceHeight = toCell->shapeAndHeight & 15;
-            if (cellHeight != referenceHeight)
-                goto blocked;
-            if (!(cell->flags & mask))
-                goto success;
-            goto blocked;
-        }
+        if (cell->shapeAndHeight >> 4)
+            return 0;
+        cellHeight = cell->shapeAndHeight & 15;
+        referenceHeight = toCell->shapeAndHeight & 15;
+        if (cellHeight != referenceHeight)
+            return 0;
+        if (!(cell->flags & mask))
+            return 1;
+        return 0;
     } else {
         neighborIndex = fromIndex;
         if ((cellDelta == gTerrainWidth) || (cellDelta == (-gTerrainWidth))) {
             if (toKind != 2)
                 return 1;
-            if ((to->x & 0xFF) <= 0x7F) {
+            if ((to->x & 0xFF) <= 0x7F)
                 neighborIndex--;
-                goto lookupNeighbor;
-            } else {
+            else
                 neighborIndex++;
-                goto lookupNeighbor;
-            }
+            goto lookupNeighbor;
         } else if ((cellDelta == 1) || (cellDelta == (-1))) {
             if (toKind != 1)
                 return 1;
@@ -289,18 +284,15 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
             }
         } else
             return 1;
-        {
-            u32 cellHeight, referenceHeight;
-            if (cell->shapeAndHeight >> 4)
-                goto blocked;
-            cellHeight = cell->shapeAndHeight & 15;
-            referenceHeight = fromCell->shapeAndHeight & 15;
-            if (cellHeight != referenceHeight)
-                goto blocked;
-            if (!(cell->flags & mask))
-                goto success;
+        if (cell->shapeAndHeight >> 4)
+            return 0;
+        neighborHeight = cell->shapeAndHeight & 15;
+        fromHeight = fromCell->shapeAndHeight & 15;
+        if (neighborHeight != fromHeight)
             goto blocked;
-        }
+        if (!(cell->flags & mask))
+            goto success;
+        goto blocked;
     }
 blocked:
     return 0;
