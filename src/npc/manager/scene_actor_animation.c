@@ -802,7 +802,6 @@ void Actor_OnDescendingFadeUpdate(void *unused, struct SceneActor *actor, int ti
     if ((u8)actor->query(actor) != 1) {
         int a = 0x40;
         int b = 0;
-        struct ContactPosition *position;
         int height;
         switch (actor->animationPhase) {
             case 0:
@@ -810,8 +809,7 @@ void Actor_OnDescendingFadeUpdate(void *unused, struct SceneActor *actor, int ti
                 height = SceneActor_TerrainHeightLevel(
                              (struct ContactPosition *)actor->drawable.common.position)
                          << 8;
-                position = (struct ContactPosition *)actor->drawable.common.position;
-                position->y = height + b;
+                ((struct ContactPosition *)actor->drawable.common.position)->y = height + b;
                 if (ticks > 7)
                     actor->animationPhase++;
                 DisplayAnimation_SetPalette(&actor->drawable.common.kind, 1, 0x80, 0);
@@ -828,8 +826,7 @@ void Actor_OnDescendingFadeUpdate(void *unused, struct SceneActor *actor, int ti
                 height = SceneActor_TerrainHeightLevel(
                              (struct ContactPosition *)actor->drawable.common.position)
                          << 8;
-                position = (struct ContactPosition *)actor->drawable.common.position;
-                position->y = height + b;
+                ((struct ContactPosition *)actor->drawable.common.position)->y = height + b;
                 DisplayAnimation_SetPalette(&actor->drawable.common.kind, c, a, 0);
                 break;
             }
