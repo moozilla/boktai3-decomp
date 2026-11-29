@@ -83,6 +83,7 @@ void Sabata_UpdateHitRecoil(struct SabataActorState *eventActor)
 
 void Sabata_UpdateRemovalSequence(struct SabataActorState *actor)
 {
+    u32 mask;
     if (actor->changed) {
         actor->changed = 0;
         Sabata_EnterSequenceStep(actor, 0);
@@ -116,10 +117,8 @@ void Sabata_UpdateRemovalSequence(struct SabataActorState *actor)
             }
             break;
     }
-    {
-        u32 mask = 0xD;
-        actor->flags |= mask;
-    }
+    mask = 0xD;
+    actor->flags |= mask;
 }
 
 static inline void Sabata_SetReactionDirection(struct SabataActorState *eventActor, int angle)
