@@ -2358,3 +2358,23 @@ src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionSi
 src/effects/projectiles/projectile/projectile_config.c	Projectile_SetUpdateCallback	minor	-	0	callers pass differing param views; typing the parameter spreads casts into other areas
 src/effects/scene/repeated_effect/RepeatedEffect_AddFromScript.c	RepeatedEffect_AddFromScript	minor	-	1	cast removed
 src/effects/particles/spark_explosions/SparkExplosion_UpdatePool.c	SparkExplosion_UpdatePool	minor	-	1	state table typed as callbacks; cast removed; bit-test helper stays
+src/effects/scene/repeated_effect/RepeatedEffect_TickNeutral.c	RepeatedEffect_TickNeutral	minor	-	0	balance updates are duplicated in the ROM branches
+src/effects/screen/orbit_background/OrbitBackground_UpdatePosition.c	OrbitBackground_UpdatePosition	minor	-	0	camera and player blend copies are in the ROM; merging them changes codegen
+src/effects/screen/orbit_background/OrbitBackground_Tick.c	OrbitBackground_Tick	minor	-	0	passing the unoffset values reorders the arithmetic; offset temps stay
+src/effects/screen/orbit_background/OrbitBackground_Create.c	OrbitBackground_Create	minor	-	0	casts come from Task_SetCallbacks callback types (return values differ)
+src/effects/particles/tether_rings/TetherRing_InitializeFromScript.c	TetherRing_InitializeFromScript	minor	-	0	both nearby tests are in the ROM; sprite locals are real register copies
+src/effects/particles/hit_effects/SceneParticleBurst_UpdateSlot.c	SceneParticleBurst_UpdateSlot	minor	-	0	temps copy index and graphics before the call; inlining reorders the loads
+src/effects/particles/hit_effects/SceneParticle_UpdateSlot.c	SceneParticle_UpdateSlot	minor	-	0	temps copy index and graphics before the call; inlining reorders the loads
+src/effects/particles/hit_effects/SceneParticleBurst_AllocateSlot.c	SceneParticleBurst_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/particles/hit_effects/SceneParticle_AllocateSlot.c	SceneParticle_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/particles/hit_effects/SceneParticlePool_Destroy.c	SceneParticlePool_Destroy	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_DestroyPool	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/projectiles/timed_sprite/DirectionalProjectile_AllocateSlot.c	DirectionalProjectile_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/projectiles/timed_sprite/TimedSpritePool_UpdateActive.c	TimedSpritePool_UpdateActive	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/projectiles/timed_sprite/DirectionalProjectile_DestroyPool.c	DirectionalProjectile_DestroyPool	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/sprites/sprite_effect_controller/SpriteEffectController_AllocateSlot.c	SpriteEffectController_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/particles/spark_explosions/SparkExplosion_EmitFrame.c	SparkExplosion_EmitFrame	minor	-	0	literal argument is materialized differently; parked kind stays
+src/effects/particles/scene_debris.c	SceneDebris_ReleaseSprite	minor	-	0	placeholder field name unknown4 in a shared sprite type; renaming out of scope
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatusIndicator_Create	minor	-	0	word-pair copy into the position union needs the cast; vector copy would change the load width
+src/effects/bursts/linked_effect/FragmentProjectilePool_AllocSprite.c	FragmentProjectilePool_AllocSprite	minor	-	0	null test on the address of the first member only survives through the wrapper and its prototype
+src/effects/bursts/linked_effect/ActorEffect_Spawn.c	ActorEffect_Spawn	minor	-	0	null test on the address of the first member only survives through the wrapper and its prototype
