@@ -397,7 +397,7 @@ void Vorn_UpdateStaggerRecovery(struct ChaseActor *actor, s32 frame)
     struct Vorn *context = actor->base.context;
     struct SceneActorAnimationTileDrawable *drawable = actor->base.drawable;
     struct AnimSprite *tile = &drawable->tile;
-    struct SceneActorChaseGroup *group = &actor->group;
+    struct SceneActorChaseGroup *group = SceneActorChase_GroupOf(actor);
     struct ContactPosition range;
     s16 *x, *z;
     s32 dx, dz;

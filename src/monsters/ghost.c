@@ -1671,8 +1671,7 @@ void Ghost_EndPlayerSlowdown(struct ChaseActor *actor)
     if (Ghost_TestFlags(actor->base.context, 0x80)) {
         gPlayers[0]->movementSpeedReduction -= 3;
         {
-            struct Ghost *ghost = actor->base.context;
-            u32 *f = &ghost->flags;
+            u32 *f = &((struct Ghost *)actor->base.context)->flags;
             u32 m = ~0x80;
             *f = *f & m;
         }
