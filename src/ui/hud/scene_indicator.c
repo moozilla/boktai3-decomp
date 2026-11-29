@@ -172,7 +172,7 @@ struct SceneIndicators *SceneIndicators_Create(void)
     struct SceneIndicators *p;
     if (gSceneIndicators != 0)
         return gSceneIndicators;
-    p = Task_Create(0x8, 0xbd0);
+    p = Task_Create(0x8, sizeof(struct SceneIndicators));
     if (p != 0) {
         Task_SetCallbacks(p, SceneIndicators_Update, SceneIndicators_Destroy);
         if (SceneIndicators_Initialize(p) < 0) {
