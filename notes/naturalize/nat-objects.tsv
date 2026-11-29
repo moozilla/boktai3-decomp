@@ -1665,3 +1665,12 @@ src/scene/actor/actor_utilities.c	ActorParticles_SpawnWideBurst	minor	-	0	extent
 src/objects/sun_orb/SunOrb_SetTargetSource.c	SunOrb_SetTargetSource	minor	-	0	position casts follow from other categories' return types
 src/scene/actor/placement/SceneActorRoute_AdvanceActorPoint.c	SceneActorRoute_AdvanceActorPoint	minor	-	3	route cursor taken without the void cast; split flag clear stays
 src/scene/actor/attachment/ActorAttachment_ReleaseResource.c	ActorAttachment_ReleaseResource	minor	-	2	manager assignment split out of the long condition
+src/scene/actor/animation/SceneActorScript_SetControlBytesFromScript.c	SceneActorScript_SetControlBytesFromScript	minor	-	1	storing through the actor changes address reuse; control pointer stays
+src/scene/actor/attachment/SceneActorAttachment_FindReachableNeighbor.c	SceneActorAttachment_FindReachableNeighbor	minor	-	0	terrain cell view cast and four unrolled candidates are the ROM shape
+src/scene/actor/placement/SceneActorMovement_UpdateHeight.c	SceneActorMovement_UpdateHeight	minor	-	0	plain mask test loads the field first; parked mask stays
+src/scene/actor/placement/SceneActorPlacement_PlayCategoryEventSound.c	SceneActorPlacement_PlayCategoryEventSound	minor	-	0	parked mask keeps the load order
+src/scene/actor/placement/SceneActorEffects_InitAtActorPosition.c	SceneActorEffects_InitAtActorPosition	minor	-	0	effect member has no field in the shared actor struct
+src/scene/actor/reaction/SceneActorReaction_TryResumeRoute.c	SceneActorReaction_TryResumeRoute	minor	-	0	mask accessor keeps the load order
+src/scene/actor/reaction/SceneActorPlacement_BeginDestinationJump.c	SceneActorPlacement_BeginDestinationJump	minor	-	0	mask accessor keeps the load order
+src/scene/camera/Camera_SetTargetOffset.c	Camera_SetTargetOffset	minor	-	0	camera struct holds the offset as separate fields; vector copy cast stays
+src/scene/camera/Camera_ClearSwayCounter.c	Camera_ClearSwayCounter	minor	-	0	global is untyped in the shared header and the name is out of scope
