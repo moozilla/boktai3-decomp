@@ -1945,3 +1945,4 @@ src/bosses/ratatosk/Ratatosk_UpdateAnimatedParticlePool.c	Ratatosk_UpdateAnimate
 src/bosses/ratatosk/Ratatosk_UpdateParticlePool.c	Ratatosk_UpdateParticlePool	contrived	-	6	velocity/position pointer locals and the ClearFlags helper stay (each changes the code if removed)
 src/bosses/vanargand/vanargand_parts.c	Vanargand_ReleaseRadialEffects	contrived	-	4	loop is a for now; remaining pointer locals and other fudges the reviewer named stay
 src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdateRadialExpiry	contrived	-	4	loop is a for now; remaining pointer locals and other fudges the reviewer named stay
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitParts	contrived	-	4	loop is a for now; remaining pointer locals and other fudges the reviewer named stay

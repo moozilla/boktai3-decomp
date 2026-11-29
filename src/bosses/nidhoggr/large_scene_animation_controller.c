@@ -1317,9 +1317,7 @@ void Nidhoggr_InitParts(void *arg0)
     i = 0;
     zeroVector = gUnk_0824F4AC;
     extent = 16;
-    row = t->rows;
-    target = t->partExtra;
-    do {
+    for (row = t->rows, target = t->partExtra; i <= 25; row++, target++, i++) {
         AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, zeroVector);
         SceneAnimation_SetSlotState(t, i, gUnk_0824F490[i]);
         t->rowBlink[i] = 0;
@@ -1330,10 +1328,7 @@ void Nidhoggr_InitParts(void *arg0)
         Collider_Refresh(collider);
         TargetRegistry_RegisterSceneActor(target, collider, Nidhoggr_ApplyPartDamage);
         Nidhoggr_AddTargetFlags(&target->flags, 1);
-        row++;
-        target++;
-        i++;
-    } while (i <= 25);
+    }
     damage = t->optionD >> 1;
     bodyOffset = (u32)&t->colliders[0];
     bodyOffset -= (u32)t;
