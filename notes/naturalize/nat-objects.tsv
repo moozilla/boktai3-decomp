@@ -1262,3 +1262,4 @@ src/scene/camera/Camera_SetPosition.c	Camera_SetPosition	natural	-	2	uses the sh
 src/scene/camera/sub_08226CF8.c	sub_08226CF8	contrived	-	6	nested blocks and the gPlayers table/element pointer temps replaced by gPlayers[index]
 src/scene/camera/Camera_UpdatePositionMode.c	Camera_UpdatePositionMode	contrived	-	4	the local bitfield vector is replaced by struct CameraPosition
 src/scene/camera/CameraTracking_UpdatePosition.c	CameraTracking_UpdatePosition	contrived	-	30	Vanargand helper calls replaced by a camera-named shift helper and the shared word-flag test. Stays: WordFlags_Test (plain & is 1 insn off: mask loads after the flags)
+src/scene/camera/CameraTracking_Update.c	CameraTracking_Update	contrived	-	20	unused testRequest inline, the Camera_SetFollowMode macro and duplicate prototypes removed. Stays: WordFlags_Test (plain & is 1 insn off)
