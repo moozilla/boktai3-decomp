@@ -1571,26 +1571,26 @@ s32 Spider_GetAnimationEvent(struct ChaseActor *s)
     return 0;
 }
 
-s32 SceneActorPlacement_BeginDefaultResponse(struct ChaseActor *p)
+s32 SceneActorPlacement_BeginDefaultResponse(struct ChaseActor *actor)
 {
-    if (p->base.reactionSoundVariant == 0)
+    if (actor->base.reactionSoundVariant == 0)
         Sound_PlaySong(0x211);
     else
         Sound_PlaySong(0x112);
-    if (p->base.hitReactionFlags & 0x40000) {
+    if (actor->base.hitReactionFlags & 0x40000) {
         u32 mask = 32;
-        mask |= p->base.motionFlags;
-        p->base.motionFlags = mask;
+        mask |= actor->base.motionFlags;
+        actor->base.motionFlags = mask;
     }
-    Chase_SetCtl(p, p->base.onReaction, 18);
-    Chase_SetState(p, 3, 0, 0);
+    Chase_SetCtl(actor, actor->base.onReaction, 18);
+    Chase_SetState(actor, 3, 0, 0);
     {
-        u32 *flags = &p->base.statusFlags;
+        u32 *flags = &actor->base.statusFlags;
         u32 mask = ~0x1000000;
         *flags &= mask;
     }
     {
-        u16 *flags = &p->base.reactionFlags;
+        u16 *flags = &actor->base.reactionFlags;
         s32 mask = 0xFFFFF636;
         mask &= *flags;
         *flags = mask;
