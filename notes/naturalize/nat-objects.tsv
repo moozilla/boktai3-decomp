@@ -1308,3 +1308,4 @@ src/objects/puzzle_blocks.c	PuzzleBlock_PlayPushSound	minor	-	3	default repeatin
 src/objects/puzzle_blocks.c	PuzzleBlock_StopSelectedObject	minor	-	4	repeated p++; continue stays: a for-step increment or one condition changes the loop code
 src/objects/strike_traps.c	StrikeTrap_FindFreeSlot	minor	-	4	counted for loop over the slot array
 src/objects/interaction_prompts.c	InteractionPrompt_ScriptCreate	minor	-	4	no goto. Stays: the drawable flags pointer (direct field access changes code)
+src/objects/strike_traps.c	StrikeTrap_UpdateHitDelayAnimation	minor	-	4	pre-increment compare, no u16 temp

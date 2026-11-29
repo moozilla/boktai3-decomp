@@ -144,11 +144,9 @@ void StrikeTrap_UpdateIdleAnimation(struct CollisionManager *manager, struct Col
 
 void StrikeTrap_UpdateHitDelayAnimation(u32 x, struct CollisionSlot *slot)
 {
-    u16 n;
     if (slot->entered != 0)
         slot->entered = 0;
-    n = slot->timer++;
-    if (n > 0x1e) {
+    if (slot->timer++ > 30) {
         StrikeTrap_SetMode(slot, 2);
     }
 }
