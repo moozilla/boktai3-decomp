@@ -681,7 +681,7 @@ static inline u32 GetFlags(struct ChaseActor *a, u32 mask, u32 **out)
 
 void Spider_UpdateProbeNavigation(struct ChaseActor *actor)
 {
-    struct Spider *ctx = actor->base.context;
+    struct Spider *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
     s32 speed;
     u32 *flags;
@@ -715,7 +715,7 @@ void Spider_UpdateProbeNavigation(struct ChaseActor *actor)
         if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, speed))
             Chase_SetBehavior(actor, 6);
     }
-    if (!SceneActorChase_Bits32(flags, 0x4000) && ctx->wanderTimer > 0) {
+    if (!SceneActorChase_Bits32(flags, 0x4000) && context->wanderTimer > 0) {
         *flags |= 0x2000;
     }
     actor->base.counter2AC++;
