@@ -2216,3 +2216,4 @@ src/effects/scene/repeated_effect/RepeatedEffect_TickEntry.c	RepeatedEffect_Tick
 src/effects/sprites/display_track/DisplayTrack_SetScaleTrackFromScript.c	DisplayTrack_SetScaleTrackFromScript	minor	-	2	bare block removed
 src/effects/sprites/display_track/DisplayTrack_SetSequenceFromScript.c	DisplayTrack_SetSequenceFromScript	minor	-	2	known-zero local no longer stored
 src/effects/particles/tether_rings/TetherRing_InitializeParticles.c	TetherRing_InitializeParticles	minor	-	2	particle struct now embeds SpriteDrawable; second view and cast removed
+src/effects/sprites/display_track/DisplayTrack_CreateManagerFromScript.c	DisplayTrack_CreateManagerFromScript	minor	-	1	bare block removed
