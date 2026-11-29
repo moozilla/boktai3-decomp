@@ -1143,3 +1143,6 @@ src/scene/actor/actor_emitter.c	ActorEffect_EmitOffsetPair	contrived	-	20	bitfie
 src/scene/actor/motion_track.c	MotionTrack_Update	contrived	-	40	unchanged: the saved target/step pointers are real second variables (without them r8/r9 are not used); any change to which of them the tail reads breaks the match
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateCollisionAndEffectTimers	contrived	-	24	selected is one comparison; stays: actor and collider flag accessors (plain operators load before the mask)
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetFourDirectionAnimationEntry	contrived	-	6	range trick replaced by a facing test and boolean flip
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetFacingAnimationEntry	contrived	-	4	unchanged: hoisting the shared mirror block changes the branch layout; only a new helper would remove the duplication
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitializeControllerFromScript	contrived	-	26	unchanged: reusing one size/offset pair or storing the callbacks directly shifts stack frame and register order
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_UpdateUntilDeadline	contrived	-	4	parked flag block replaced by the shared word flag helper
