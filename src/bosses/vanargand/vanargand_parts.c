@@ -1357,7 +1357,9 @@ void Vanargand_UpdatePartFadeOut(struct VanargandAttackPair *boss, struct Paired
 
 extern u32 gUnk_02000560;
 
-extern void *gPairedSceneHalfStateCallbacks[];
+typedef void (*PairedSceneHalfStateCallback)(struct VanargandAttackPair *, struct PairedSceneHalf *,
+                                             u32);
+extern PairedSceneHalfStateCallback gPairedSceneHalfStateCallbacks[];
 
 void Vanargand_ClearPartContact(struct PairedSceneHalf *);
 
@@ -1365,43 +1367,29 @@ void sub_081AFF98(struct PairedSceneHalf *);
 
 void sub_081AF7F4(struct PairedSceneHalf *);
 
-void sub_08249244(struct VanargandAttackPair *, struct PairedSceneHalf *, s32, void *);
-
 void PairedSceneActor_UpdateHalves(struct VanargandAttackPair *actor)
 {
     s32 i;
-    struct PairedSceneHalf *half;
-    u8 *state;
-    u32 *timer;
-    u32 mask;
-    void **table;
-    void **callback;
+
     if (!(gEnginePauseFlags & 7)) {
-        mask = 4;
-        timer = &actor->halves[0].stateTimer;
-        state = &actor->halves[0].requestedState;
-        half = &actor->halves[0];
-        i = 1;
-        do {
-            if (*state) {
-                u32 paused;
+        u32 pauseMask = 4;
+
+        for (i = 0; i < 2; i++) {
+            struct PairedSceneHalf *half = &actor->halves[i];
+
+            if (half->requestedState) {
                 Vanargand_ClearPartContact(half);
-                paused = gUnk_02000560 & mask;
-                if (!paused) {
+                if (!(gUnk_02000560 & pauseMask)) {
                     sub_081AFF98(half);
                     sub_081AF7F4(half);
-                    state[3] = paused;
-                    table = gPairedSceneHalfStateCallbacks;
-                    callback = (void **)((*state << 2) + (u32)table);
-                    sub_08249244(actor, half, *timer, *callback);
+                    half->finished = 0;
+                    gPairedSceneHalfStateCallbacks[half->requestedState](actor, half,
+                                                                         half->stateTimer);
                 }
                 PairedSceneActor_UpdateHalfPresentation(actor, half);
-                ++*timer;
+                half->stateTimer++;
             }
-            timer = (u32 *)((u8 *)timer + sizeof(*half));
-            state += sizeof(*half);
-            half++;
-        } while (--i >= 0);
+        }
     }
 }
 
