@@ -286,8 +286,8 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
                 ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], 4);
                 ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[0], 4);
                 {
-                    struct ActorControllerMotion *motion = &actor->colliderGroup.motion;
-                    motion->flags |= 1;
+                    struct ActorControllerMotion *motion;
+                    (&actor->colliderGroup.motion)->flags |= 1;
                 }
                 actor->flags &= ~0x20;
                 {
