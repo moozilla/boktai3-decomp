@@ -25,17 +25,16 @@ end:
 void VanargandProjectile_OnContact(struct ContactCollider *actor, void *context,
                                    struct VanargandProjectile *reaction)
 {
+    u32 one;
     reaction->direction = actor->direction;
     Collision_CalculateDamageResponse(actor, context);
-    {
-        u32 one = 1;
-        if (actor->statRewardFlags & one) {
-            Sound_PlaySong(0x592);
-            reaction->state = one;
-            reaction->entered = one;
-            reaction->timer = 0;
-            PlayerStats_AddContactHundredths(actor, context, 0x19);
-        }
+    one = 1;
+    if (actor->statRewardFlags & one) {
+        Sound_PlaySong(0x592);
+        reaction->state = 1;
+        reaction->entered = 1;
+        reaction->timer = 0;
+        PlayerStats_AddContactHundredths(actor, context, 0x19);
     }
 }
 
