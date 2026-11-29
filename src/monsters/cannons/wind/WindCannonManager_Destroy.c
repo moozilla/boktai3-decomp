@@ -1,6 +1,5 @@
 #include "monsters/cannons/wind_cannon.h"
 #include "engine/ram.h"
-#define WindCannonManager_RemoveCannon WindCannonManager_DestroySlot
 void Sound_StopSong(u32);
 void WindCannonManager_DestroySlot(struct FanCannonManager *, struct FanCannon *, u32);
 u32 WindCannonManager_Destroy(struct FanCannonManager *p)
@@ -13,5 +12,6 @@ u32 WindCannonManager_Destroy(struct FanCannonManager *p)
         if (p->occupiedSlots & (1 << i))
             WindCannonManager_DestroySlot(p, cannon, i);
     }
-    return gFanCannonManager = 0;
+    gFanCannonManager = 0;
+    return 0;
 }
