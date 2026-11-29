@@ -230,11 +230,10 @@ static inline void SetMotion(struct ArmorMotionVector *v, s32 angle, s32 speed)
 
 void Armor_UpdateWalk(struct ArmorWalkController *p, s32 speed, s32 duration)
 {
-    u8 *s = &p->walkState;
-    if (*s == 0) {
+    if (p->walkState == 0) {
         Armor_SetAnimationFromStart((u32)p,
                                     (u32)&gArmorWalkAnimations[((p->facing + 0x60) >> 6) & 3]);
-        (*s)++;
+        p->walkState++;
         p->walkComplete = 1;
         p->animationDuration = duration;
         SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)p);
@@ -242,16 +241,14 @@ void Armor_UpdateWalk(struct ArmorWalkController *p, s32 speed, s32 duration)
     }
     SetMotion((struct ArmorMotionVector *)&p->motionX, p->facing, speed);
     if (p->motionX == 0) {
-        s32 d = 0x80 - p->axisX;
-        if (d > 0x10)
+        if ((0x80 - p->axisX) > 0x10)
             p->motionX = 3;
-        else if (d < -0x10)
+        else if ((0x80 - p->axisX) < -0x10)
             p->motionX = -3;
     } else if (p->motionZ == 0) {
-        s32 d = 0x80 - p->axisZ;
-        if (d > 0x10)
+        if ((0x80 - p->axisZ) > 0x10)
             p->motionZ = 3;
-        else if (d < -0x10)
+        else if ((0x80 - p->axisZ) < -0x10)
             p->motionZ = -3;
     }
     if ((p->surfaceType & 3) == 1) {
