@@ -4279,3 +4279,11 @@ src/scene/camera/Camera_DispatchCommands.c	Camera_DispatchCommands	minor	-	1	pas
 src/scene/camera/Camera_RunCompletionScript.c	Camera_RunCompletionScript	minor	-	1	pass2: skipped: clearing the rate once differs (2 hunks)
 src/scene/camera/Camera_UpdateShake.c	Camera_UpdateShake	minor	-	1	pass2: assignment inside the index replaced by the shared random sample
 src/scene/camera/Camera_Update.c	Camera_Update	minor	-	1	pass2: bare block removed
+src/scene/camera/Camera_ClearSwayCounter.c	Camera_ClearSwayCounter	minor	-	1	pass2: skipped: cast removed with the typed camera global; the function name cannot change
+src/scene/camera/sub_08226CF8.c	sub_08226CF8	minor	-	1	pass2: skipped: CameraPosition for the target differs by allocation only (18 hunks, shape 0); the name cannot change
+src/scene/camera/Camera_Initialize.c	Camera_Initialize	minor	-	1	pass2: skipped: not attempted: both scroll updates are in the ROM
+src/scene/camera/PlayerName_SetFromScript.c	PlayerName_SetFromScript	minor	-	1	pass2: skipped: not attempted: two-byte game text characters stored one byte at a time; a string copy changes the stores
+src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	minor	-	1	pass2: skipped: not attempted: placeholder function name cannot change
+src/scene/collision/stimulus/sub_0822B640.c	sub_0822B640	minor	-	1	pass2: skipped: not attempted: placeholder function name cannot change
+src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	minor	-	1	pass2: skipped: not attempted: placeholder function name cannot change
+src/scene/collision/stimulus/SceneStimulus_AddFromScript.c	SceneStimulus_AddFromScript	minor	-	1	pass2: skipped: passing literal zeros differs (shape 4); the shared zero local matches
