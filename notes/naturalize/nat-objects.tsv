@@ -3568,3 +3568,118 @@ src/effects/particles/trap_and_spell_effects/SpriteParticle_Create.c	SpriteParti
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BouncingParticle_Update	minor	-	1	pass2: delay typed s8; casts removed
 src/effects/sprites/projectile_effects.c	SceneGroundEffect_IsBelowGround	minor	-	1	pass2: stepwise temporaries removed
 src/effects/palette/palette_cycle.c	PaletteCycle_Initialize	minor	-	1	pass2: manager global typed; casts removed
+src/effects/screen/background_controller.c	Background_Initialize	minor	-	1	pass2: skipped: blend step is stored twice in the ROM; testing the mode flag at the site does not match
+src/effects/screen/background_controller.c	Background_CreateFromScript	minor	-	1	pass2: skipped: script pointer read as an integer through shared helpers; a typed read does not fit the callers
+src/effects/screen/background_controller.c	Background_LoadMapsFromScript	minor	-	1	pass2: skipped: relocation arithmetic and the missing return match the ROM
+src/effects/screen/background_controller.c	Background_LoadMapFromScript	minor	-	1	pass2: skipped: found flag steers the second lookup; no plainer control flow tried matched
+src/effects/screen/background_controller.c	ScrollingBackground_CreateFromScript	minor	-	1	pass2: skipped: script pointer read as an integer through shared helpers; a typed read does not fit the callers
+src/effects/palette/palette_controller.c	Palette_SetPendingFlags	minor	-	1	pass2: skipped: the quoted construct is a real out-of-line ROM function
+src/effects/palette/palette_controller.c	Palette_ClearPendingFlags	minor	-	1	pass2: skipped: the quoted construct is a real out-of-line ROM function
+src/effects/palette/palette_controller.c	Palette_TestPendingFlags	minor	-	1	pass2: skipped: the quoted construct is a real out-of-line ROM function
+src/effects/palette/palette_controller.c	Palette_ApplyOverlayBlend	minor	-	1	pass2: skipped: the quoted construct is a real out-of-line ROM function
+src/effects/palette/palette_controller.c	Palette_InitializeFromScript	minor	-	1	pass2: skipped: testing flag 8 at the site drops the helper-forced extra instructions (mismatch)
+src/effects/palette/palette_controller.c	Palette_SetBrightnessMode	minor	-	1	pass2: skipped: plain field access does not match; the pointer local sets address arithmetic order
+src/effects/palette/palette_controller.c	Palette_GetBrightness	minor	-	1	pass2: skipped: plain field access does not match; the pointer local sets address arithmetic order
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateNoise	minor	-	1	pass2: skipped: plain field access does not match; the pointer local sets address arithmetic order
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_Destroy	minor	-	1	pass2: skipped: the ROM has four unrolled removes then a loop; one loop does not match
+src/effects/palette/palette_set.c	PaletteSet_Create	minor	-	1	pass2: skipped: task callback casts are required by the shared Task_SetCallbacks types
+src/effects/bat_flock.c	BatFlockBat_Initialize	minor	-	1	pass2: skipped: assigning the timer a literal zero does not match the stack array store
+src/effects/bat_flock.c	BatFlockBat_UpdateAnimation	minor	-	1	pass2: skipped: applying a frame needs the motion drawable cast
+src/effects/bat_flock.c	BatFlockBat_ApproachTarget	minor	-	1	pass2: skipped: reading the position directly does not match; table reload comes from the random helper
+src/effects/bat_flock.c	BatFlockBat_ConvergeOnTarget	minor	-	1	pass2: skipped: reading the position directly does not match; table reload comes from the random helper
+src/effects/bat_flock.c	BatFlockBat_HomeToTarget	minor	-	1	pass2: skipped: reading the position directly does not match; table reload comes from the random helper
+src/effects/shadows/terrain_shadow.c	Shadow_UpdateTerrain	minor	-	1	pass2: skipped: direct field access changes address caching (many hunks)
+src/effects/shadows/terrain_shadow.c	ShadowTask_Create	minor	-	1	pass2: skipped: task callback casts are required by the shared Task_SetCallbacks types
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Update	minor	-	1	pass2: skipped: height nibbles are packed terrain data; no field names agreed with other users
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Create	minor	-	1	pass2: skipped: task callback casts are required by the shared Task_SetCallbacks types
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	-	1	pass2: skipped: direct sprite or position access does not match the pointer local
+src/effects/shadows/scaled_shadow.c	ScaledShadow_SetGraphic	minor	-	1	pass2: skipped: direct sprite or position access does not match the pointer local
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateTask	minor	-	1	pass2: skipped: task callback casts are required by the shared Task_SetCallbacks types
+src/effects/shadows/shadow_registry.c	ShadowRegistry_Create	minor	-	1	pass2: skipped: direct sprite or position access does not match the pointer local
+src/effects/particles/impact_bursts/ImpactBurstManager_Update.c	ImpactBurstManager_Update	minor	-	1	pass2: skipped: merging the two particle pointers moves allocation
+src/effects/particles/impact_bursts/ImpactBurstManager_Initialize.c	ImpactBurstManager_Initialize	minor	-	1	pass2: skipped: direct zero stores do not match the zero struct copy
+src/effects/particles/impact_bursts/ImpactBurst_EmitOffset.c	ImpactBurst_EmitOffset	minor	-	1	pass2: skipped: plain random table read does not match the address arithmetic
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Update	minor	-	1	pass2: skipped: returning void changes the epilogue
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Create	minor	-	1	pass2: skipped: task callback casts are required by the shared Task_SetCallbacks types
+src/effects/floating_item_effect.c	FloatingItemEffect_UpdateFlight	minor	-	1	pass2: skipped: player position cast needs Player.position retyped across many users
+src/effects/floating_item_effect.c	LinkedWidgetSet_Init	minor	-	1	pass2: skipped: zero position local is passed by address in the ROM
+src/effects/weather/Weather_TestFlags.c	Weather_TestFlags	minor	-	1	pass2: skipped: the quoted construct is a real out-of-line ROM function
+src/effects/weather/Weather_UpdateTilemapScroll.c	Weather_UpdateTilemapScroll	minor	-	1	pass2: skipped: camera origin type is shared by over a hundred users
+src/effects/weather/sub_08017684.c	sub_08017684	minor	-	1	pass2: skipped: passing &particle->sprite does not match the pointer local
+src/effects/weather/Weather_ClearEffects.c	Weather_ClearEffects	minor	-	1	pass2: skipped: passing &particle->sprite does not match the pointer local
+src/effects/weather/WeatherParticles_Update.c	WeatherParticles_Update	minor	-	1	pass2: skipped: passing &particle->sprite does not match the pointer local
+src/effects/weather/Weather_SpawnTerrainParticles.c	Weather_SpawnTerrainParticles	minor	-	1	pass2: skipped: random table and sprite locals shape register allocation like the sibling rows
+src/effects/weather/Weather_StormEnd.c	Weather_StormEnd	minor	-	1	pass2: skipped: plain field update does not match the pointer local order
+src/effects/weather/Weather_Update.c	Weather_Update	minor	-	1	pass2: skipped: plain field update does not match the pointer local order
+src/effects/weather/Weather_GetTypeFromScript.c	Weather_GetTypeFromScript	minor	-	1	pass2: skipped: the quoted construct is a real out-of-line ROM function
+src/effects/palette/palette_cycle.c	PaletteCycle_UpdateEntry	minor	-	1	pass2: skipped: repeated assignments mirror ROM branches
+src/effects/palette/palette_cycle.c	PaletteCycle_Create	minor	-	1	pass2: skipped: task callback casts are required by the shared Task_SetCallbacks types
+src/effects/palette/palette_cycle.c	PaletteBlend_AddFromScript	minor	-	1	pass2: skipped: palette buffer cast and missing return match the ROM
+src/effects/screen/circle_window/CircleWindow_Create.c	CircleWindow_Create	minor	-	1	pass2: skipped: task kinds and size have no existing constants
+src/effects/palette/palette_frames.c	PaletteFrames_Create	minor	-	1	pass2: skipped: task callback casts are required by the shared Task_SetCallbacks types
+src/effects/screen/scene_presentation_commands.c	SceneCommands_Fade	minor	-	1	pass2: skipped: conditional expression forms change the load and move order
+src/effects/screen/scene_presentation_commands.c	SceneCommands_FadePalette	minor	-	1	pass2: skipped: conditional expression forms change the load and move order
+src/effects/screen/scene_presentation_commands.c	SceneCommands_BlendPalette	minor	-	1	pass2: skipped: direct element access does not match
+src/effects/scene/scene_arc.c	SceneArc_UpdateSlot	minor	-	1	pass2: skipped: duplicated position reload matches ROM; constants alone would leave it
+src/effects/scene/scene_arc.c	SceneArc_Create	minor	-	1	pass2: skipped: plain statements do not match the scoped temporaries
+src/effects/sprites/projected_display.c	ProjectedDisplay_Initialize	minor	-	1	pass2: skipped: second store of the world position is in the ROM
+src/effects/screen/background_flash/BackgroundFlash_UpdateDisappearing.c	BackgroundFlash_UpdateDisappearing	minor	-	1	pass2: skipped: bit operations without the parked mask do not match
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_CreateEntry	minor	-	1	pass2: skipped: folding the call into a condition argument does not match
+src/effects/sprites/staged_effect.c	StagedEffect_MarkOuterSprites	minor	-	1	pass2: skipped: two identical ROM functions; renaming is outside this pass
+src/effects/sprites/staged_effect.c	StagedEffect_MarkOuterSpritesAlternate	minor	-	1	pass2: skipped: two identical ROM functions; renaming is outside this pass
+src/effects/sprites/staged_effect.c	StagedEffect_CheckScriptCompletion	minor	-	1	pass2: skipped: direct global index does not match the loop pointer
+src/effects/sprites/staged_effect.c	StagedEffect_Tick	minor	-	1	pass2: skipped: position types differ; cast required
+src/effects/scene/repeated_effect/RepeatedEffect_TickNeutral.c	RepeatedEffect_TickNeutral	minor	-	1	pass2: skipped: hoisting the shared step changes branch layout
+src/effects/screen/orbit_background/OrbitBackground_UpdatePosition.c	OrbitBackground_UpdatePosition	minor	-	1	pass2: skipped: duplicated blend steps match ROM branches
+src/effects/screen/orbit_background/OrbitBackground_Tick.c	OrbitBackground_Tick	minor	-	1	pass2: skipped: folding the add and subtract does not match
+src/effects/screen/orbit_background/OrbitBackground_Create.c	OrbitBackground_Create	minor	-	1	pass2: skipped: task callback casts are required by the shared Task_SetCallbacks types
+src/effects/particles/tether_rings/TetherRing_InitializeParticles.c	TetherRing_InitializeParticles	minor	-	1	pass2: skipped: direct element access does not match
+src/effects/particles/tether_rings/TetherRing_InitializeFromScript.c	TetherRing_InitializeFromScript	minor	-	1	pass2: skipped: both nearby checks are in the ROM
+src/effects/sprites/display_track/DisplayTrack_SetScaleTrackFromScript.c	DisplayTrack_SetScaleTrackFromScript	minor	-	1	pass2: skipped: scale bytes live in unnamed sprite fields shared across sprite types
+src/effects/sprites/display_track/DisplayTrack_CreateManagerFromScript.c	DisplayTrack_CreateManagerFromScript	minor	-	1	pass2: skipped: task callback casts are required by the shared Task_SetCallbacks types
+src/effects/particles/hit_effects/SceneParticleBurst_UpdateSlot.c	SceneParticleBurst_UpdateSlot	minor	-	1	pass2: skipped: passing fields directly does not match the temporaries
+src/effects/particles/hit_effects/SceneParticleBurst_AllocateSlot.c	SceneParticleBurst_AllocateSlot	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/particles/hit_effects/SceneParticle_UpdateSlot.c	SceneParticle_UpdateSlot	minor	-	1	pass2: skipped: passing fields directly does not match the temporaries
+src/effects/particles/hit_effects/SceneParticle_AllocateSlot.c	SceneParticle_AllocateSlot	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/particles/hit_effects/SceneParticlePool_Destroy.c	SceneParticlePool_Destroy	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/particles/spark_explosions/SparkExplosion_EmitFrame.c	SparkExplosion_EmitFrame	minor	-	1	pass2: skipped: passing the literal does not match the parked local
+src/effects/sprites/sprite_effect_controller/SpriteEffectController_AllocateSlot.c	SpriteEffectController_AllocateSlot	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/palette/palette_fade.c	ScanlineScroll_AdvancePhases	minor	-	1	pass2: skipped: adding the speed field directly moves allocation
+src/effects/palette/palette_fade.c	PaletteFade_SetupBackground	minor	-	1	pass2: skipped: address of a copied parameter is required and the unused parameters are part of the signature
+src/effects/palette/palette_fade.c	PaletteFade_CreateFromScript	minor	-	1	pass2: skipped: task callback casts are required by the shared Task_SetCallbacks types
+src/effects/particles/scene_debris.c	SceneDebris_Create	minor	-	1	pass2: skipped: removing the duplicate case changes the switch dispatch
+src/effects/sprites/projectile_effects.c	ActorEffect_SpawnAtActorPos	minor	-	1	pass2: skipped: filling the local directly does not match the pointer
+src/effects/sprites/projectile_effects.c	ActorParticles_CreateAtOffset	minor	-	1	pass2: skipped: filling the local directly does not match the pointer
+src/effects/sprites/projectile_effects.c	SpriteEffect_CreateAtPosition	minor	-	1	pass2: skipped: filling the local directly does not match the pointer
+src/effects/sprites/projectile_effects.c	ProjectileEffect_UpdateLinearFlight	minor	-	1	pass2: skipped: packed position store casts and repeated branches match the ROM
+src/effects/sprites/projectile_effects.c	ProjectileEffect_UpdateRotatingFlight	minor	-	1	pass2: skipped: packed position store casts and repeated branches match the ROM
+src/effects/sprites/projectile_effects.c	EffectPool_CheckCapacity	minor	-	1	pass2: skipped: comparing without the widened temporary does not match
+src/effects/particles/projectile_motes.c	ProjectileMote_CreateBatch	minor	-	1	pass2: skipped: testing the night flag at the site does not match
+src/effects/scene/collider_effect/SceneEffect_UpdateBlink.c	SceneEffect_UpdateBlink	minor	-	1	pass2: skipped: using the parameter directly does not match the alias
+src/effects/scene/collider_effect/sub_08121848.c	sub_08121848	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/scene/collider_effect/SceneColliderEffect_AllocateSprite.c	SceneColliderEffect_AllocateSprite	minor	-	1	pass2: skipped: wrapper struct return is how the null test matches
+src/effects/sprites/sprite_effect/SpriteGroup_RemoveEntry.c	SpriteGroup_RemoveEntry	minor	-	1	pass2: skipped: clearing the bit without the temporary moves allocation
+src/effects/sprites/sprite_effect/SpriteParticle_ClaimEffectSlot.c	SpriteParticle_ClaimEffectSlot	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/sprites/sprite_effect/SpriteParticle_SpawnBatch.c	SpriteParticle_SpawnBatch	minor	-	1	pass2: skipped: file-level rename macros are shared setup, not the function body
+src/effects/sprites/sprite_effect/SpriteGroup_RemoveSprites.c	SpriteGroup_RemoveSprites	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffect_InitCollider	minor	-	1	pass2: skipped: union view supplies the packed stores
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffectPool_AllocateSlot	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffect_UpdateBlinkAndExpire	minor	-	1	pass2: skipped: using the parameter directly does not match the alias
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffectPool_Update	minor	-	1	pass2: skipped: array indexing differs by operand order in one instruction
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffectSet_UpdateAnimState	minor	-	1	pass2: skipped: numbers are state and animation indexes without agreed names
+src/effects/scene/scene_scheduled_effect.c	AnimatedBodyPool_Destroy	minor	-	1	pass2: skipped: cast required by the shared overlay prototype
+src/effects/scene/scene_scheduled_effect.c	StateSprite_InitCollider	minor	-	1	pass2: skipped: duplicated switches match ROM branches
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_Create	minor	-	1	pass2: skipped: duplicated switches match ROM branches
+src/effects/scene/sprite_notice.c	SequencedSprite_StepAnimation	minor	-	1	pass2: skipped: dropping the bare block changes move order
+src/effects/scene/sprite_notice.c	SpriteNotice_Create	minor	-	1	pass2: skipped: dropping the bare block changes move order
+src/effects/particles/spread_shot.c	SpreadShot_Create	minor	-	1	pass2: skipped: direct collider calls change argument widening
+src/effects/particles/trap_and_spell_effects/DriftingSprite_Update.c	DriftingSprite_Update	minor	-	1	pass2: skipped: passing &s->sprite does not match the pointer local
+src/effects/particles/trap_and_spell_effects/SpriteParticle_ForwardCreate.c	SpriteParticle_ForwardCreate	minor	-	1	pass2: skipped: pass-through wrapper is a real ROM function
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	EffectPool_ReleaseSlot	minor	-	1	pass2: skipped: status-indicator naming would rename the function
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatusIndicator_Create	minor	-	1	pass2: skipped: packed position copy needs the cast to match
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_DestroyPool	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/projectiles/sprite_projectile/SpriteProjectilePool_AllocateSlot.c	SpriteProjectilePool_AllocateSlot	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	SpriteProjectile_UpdateExpiry	minor	-	1	pass2: skipped: using one pointer does not match the aliases
+src/effects/projectiles/sprite_projectile/sub_081274F4.c	sub_081274F4	minor	-	1	pass2: skipped: parameter meanings unknown beyond the collider call order
+src/effects/projectiles/sprite_projectile/SpriteProjectile_DestroyPool.c	SpriteProjectile_DestroyPool	minor	-	1	pass2: skipped: testing the bit directly does not match the u8 helper
+src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c	TimedSprite_BlinkAndRemove	minor	-	1	pass2: skipped: using one pointer does not match the aliases
