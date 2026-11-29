@@ -2008,3 +2008,4 @@ src/bosses/ratatosk/Ratatosk_InitializeFromScript.c	Ratatosk_InitializeFromScrip
 src/bosses/hresvelgr/Math_ApproachEighth.c	Math_ApproachEighth	minor	-	1	wrote the unsigned range trick as two comparisons
 src/bosses/hresvelgr/Math_ApproachSixteenth.c	Math_ApproachSixteenth	minor	-	1	wrote the unsigned range trick as two comparisons
 src/bosses/hresvelgr/Math_ApproachAngleByHalf.c	Math_ApproachAngleByHalf	minor	-	1	wrote the unsigned range trick as two comparisons
+src/bosses/hresvelgr/Math_ApproachAngleByQuarter.c	Math_ApproachAngleByQuarter	minor	-	1	wrote the unsigned range trick as two comparisons
