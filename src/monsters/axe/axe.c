@@ -248,7 +248,6 @@ static inline s32 Magnitude(s32 a)
 
 void SceneActorControl_TiltRotation(struct ChaseActor *actor, s32 elapsed)
 {
-    s32 turn;
     struct Axe *axe = actor->base.context;
     struct RotatingDrawable *drawable = actor->base.drawable;
     s32 angle, magnitude;
@@ -265,8 +264,7 @@ void SceneActorControl_TiltRotation(struct ChaseActor *actor, s32 elapsed)
             RotationPhase_Change(actor, SceneActorControl_RecoverRotation, 50);
         }
     } else {
-        turn = FoldAngle(32 - axe->savedAngle);
-        if (turn < 0) {
+        if ((FoldAngle(32 - axe->savedAngle)) < 0) {
             drawable->angle -= 2;
         } else {
             drawable->angle += 2;
