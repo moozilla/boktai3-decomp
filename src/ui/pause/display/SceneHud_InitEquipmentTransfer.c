@@ -1,4 +1,3 @@
-#define SceneHud_SetWidgetPalette PauseMenu_SetSpritePalette
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 s32 Inventory_GetEquipmentId(u32);
