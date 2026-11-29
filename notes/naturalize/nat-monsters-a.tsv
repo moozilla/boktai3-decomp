@@ -1953,3 +1953,4 @@ src/monsters/ghost.c	Ghost_FollowDrainedPlayer	contrived	-	0	automatic pass remo
 src/monsters/ghost.c	Ghost_ChooseMovementDestination	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (pointer-temp,decl-order) did not come out that way
 src/monsters/lun.c	Lun_TurnTowardSavedDirection	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,pointer-temp,magic-numbers) did not come out that way
 src/monsters/lun.c	Lun_FollowRoute	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,pointer-temp,magic-numbers) did not come out that way
+src/monsters/lun.c	Lun_ChooseMovementDestination	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (pointer-temp,decl-order) did not come out that way

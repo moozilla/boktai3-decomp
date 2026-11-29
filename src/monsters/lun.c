@@ -787,6 +787,7 @@ void Lun_ChooseMovementDestination(struct ChaseActor *actor)
     struct Lun *state = actor->base.context;
     struct ContactPosition destination;
     struct ContactPosition *target, *endpoint;
+    struct ContactPosition *position;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
@@ -812,13 +813,11 @@ void Lun_ChooseMovementDestination(struct ChaseActor *actor)
         Lun_SetMovementEndpoints(actor, endpoint);
         Lun_StepCurveMotion(actor);
         SceneActorTerrain_EnterState(actor, 0, 0, 1);
-        {
-            struct ContactPosition *position = &actor->base.body.position;
-            target = &destination;
-            target->x -= position->x;
-            endpoint->y -= position->y;
-            endpoint->z -= position->z;
-        }
+        position = &actor->base.body.position;
+        target = &destination;
+        target->x -= position->x;
+        endpoint->y -= position->y;
+        endpoint->z -= position->z;
 
         actor->base.nextDirection = Math_Atan2(target->x, endpoint->z);
         ZeroFill8(&state->routeMotion);
