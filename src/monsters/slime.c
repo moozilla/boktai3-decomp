@@ -960,8 +960,8 @@ void Slime_ReadSplitScript(struct ChaseActor *actor)
             b = 0;
         context->splitParameter = b;
     } else {
-        context->splitScript = a;
-        context->splitParameter = a;
+        context->splitScript = 0;
+        context->splitParameter = 0;
     }
 }
 
