@@ -181,8 +181,14 @@ s32 Actor_SetFourDirectionAnimationEntry(struct PooledActor *actor, u32 entry, u
         }
     } else {
         u8 facing = actor->facing4;
-        direction = (facing == 1 || facing == 2) ? stride : 0;
-        flip = facing > 1;
+        if (facing == 1 || facing == 2)
+            direction = stride;
+        else
+            direction = 0;
+        if (facing > 1)
+            flip = 1;
+        else
+            flip = 0;
     }
     return DisplayAnimation_SetEntry(drawable, entry, direction, flip, mode, sequenceFlags,
                                      keyframeFlags);
