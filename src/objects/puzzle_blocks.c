@@ -944,6 +944,7 @@ void PuzzleBlock_UpdateFallingObject(struct SceneObject *p)
 {
     struct SceneBody *body = &p->body;
     struct SceneCell *terrain = &p->cellRef.cell;
+    void (*callback)(struct SceneObject *);
     if (p->entered) {
         s32 height;
         p->entered = 0;
@@ -968,10 +969,8 @@ void PuzzleBlock_UpdateFallingObject(struct SceneObject *p)
             p->cellRef.cell.flags &= ~0x21;
             PuzzleBlock_PlayMovementEffect(p);
         }
-        {
-            register void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateObjectIdle;
-            p->update = callback;
-        }
+        callback = PuzzleBlock_UpdateObjectIdle;
+        p->update = callback;
         p->timer = 0;
         p->entered = 1;
         p->dx = 0;

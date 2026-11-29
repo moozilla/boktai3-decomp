@@ -1041,3 +1041,4 @@ src/objects/pile_driver/PileDriverRig_TickApproachSubject.c	PileDriverRig_TickAp
 src/objects/pile_driver/PileDriver_UpdateBackgroundEffect.c	PileDriver_UpdateBackgroundEffect	contrived	-	130	shifted/value truncation locals and the blend block gone ((u16)frame tested directly); mask locals and hide goto stay (plain forms mismatch; Bg_DisableDisplay matches but adds a literal-param warning)
 src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectStep	contrived	-	14	register keyword and stray bare blocks gone; a callback local stays (plain p->update assignment loads the address late)
 src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectFlash	contrived	-	14	register keyword and stray bare blocks gone; a callback local stays (plain p->update assignment loads the address late)
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateFallingObject	contrived	-	14	register keyword and stray bare blocks gone; a callback local stays (plain p->update assignment loads the address late)
