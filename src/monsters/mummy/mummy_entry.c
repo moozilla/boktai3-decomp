@@ -97,16 +97,8 @@ void Mummy_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         }
     } else if (anim->index == 2) {
         u16 frame = anim->elapsed;
-        if (anim->duration) {
-            if (frame == (anim->duration - 1)) {
-                goto rewind;
-            }
-            return;
-        } else if (frame) {
-            return;
-        }
-    rewind:
-        anim->elapsed = 0;
+        if (anim->duration ? frame == anim->duration - 1 : !frame)
+            anim->elapsed = 0;
     }
 }
 
