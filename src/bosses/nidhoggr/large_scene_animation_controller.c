@@ -1303,107 +1303,98 @@ void Nidhoggr_InitParts(void *arg0)
     struct ContactCollider *collider;
     u32 damage;
     u32 partAttributes = 0x120;
+    void *zeroVector;
+    u32 extent;
+    u32 bodyOffset;
+    u32 attackOffset;
+    u32 address;
+    u32 flags;
     void (*receiveContact)(void *, struct ContactCollider *, struct Nidhoggr *) =
         Nidhoggr_ReceivePartContact;
     src = ScriptProc_Start(0xcb05, 0x546b);
     t->animHdr = *src;
     ResourceHeader_Relocate(&t->animHdr, src);
     i = 0;
+    zeroVector = gUnk_0824F4AC;
+    extent = 16;
+    row = t->rows;
+    target = t->partExtra;
+    do {
+        AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, zeroVector);
+        SceneAnimation_SetSlotState(t, i, gUnk_0824F490[i]);
+        t->rowBlink[i] = 0;
+        Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, zeroVector,
+                      zeroVector);
+        collider = &t->colliders[i];
+        Collider_Init(collider, t->actorId, 0x4005, 0, extent, zeroVector, zeroVector);
+        Collider_Refresh(collider);
+        TargetRegistry_RegisterSceneActor(target, collider, Nidhoggr_ApplyPartDamage);
+        Nidhoggr_AddTargetFlags(&target->flags, 1);
+        row++;
+        target++;
+        i++;
+    } while (i <= 25);
+    damage = t->optionD >> 1;
+    bodyOffset = (u32)&t->colliders[0];
+    bodyOffset -= (u32)t;
+    collider = (void *)((u8 *)t + bodyOffset);
+    collider->bounds = gUnk_0824F4CC;
+    collider->offset = gUnk_0824F4C4;
+    Nidhoggr_MaskPartFlags(collider, ~4);
+    Collider_SetBodyProperties(collider, damage, 0x120, 16);
+    Collider_SetCallback(collider, Nidhoggr_ReceivePartContact, t);
     {
-        void *zeroVector = gUnk_0824F4AC;
-        u32 extent = 16;
-        row = t->rows;
-        target = t->partExtra;
-        do {
-            AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, zeroVector);
-            SceneAnimation_SetSlotState(t, i, gUnk_0824F490[i]);
-            t->rowBlink[i] = 0;
-            Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, zeroVector,
-                          zeroVector);
-            collider = &t->colliders[i];
-            Collider_Init(collider, t->actorId, 0x4005, 0, extent, zeroVector, zeroVector);
-            Collider_Refresh(collider);
-            TargetRegistry_RegisterSceneActor(target, collider, Nidhoggr_ApplyPartDamage);
-            Nidhoggr_AddTargetFlags(&target->flags, 1);
-            row++;
-            target++;
-            i++;
-        } while (i <= 25);
+        struct ContactCollider *collider;
+        attackOffset = (u32)&t->attackColliders[0];
+        attackOffset -= (u32)t;
+        collider = (void *)((u8 *)t + attackOffset);
+        collider->bounds = gUnk_0824F4CC;
+        collider->offset = gUnk_0824F4C4;
+        Nidhoggr_MaskPartFlags(collider, ~4);
+        Collider_SetAttackProperties(collider, 10, 10, 0, 0x40000, 30);
+        Collider_SetCallback(collider, 0, 0);
     }
     {
-        u32 bodyOffset;
-        u32 attackOffset;
-        damage = t->optionD >> 1;
-        {
-            struct ContactCollider *collider;
-            bodyOffset = (u32)&t->colliders[0];
-            bodyOffset -= (u32)t;
-            collider = (void *)((u8 *)t + bodyOffset);
-            collider->bounds = gUnk_0824F4CC;
-            collider->offset = gUnk_0824F4C4;
-            Nidhoggr_MaskPartFlags(collider, ~4);
-            Collider_SetBodyProperties(collider, damage, 0x120, 16);
-            Collider_SetCallback(collider, Nidhoggr_ReceivePartContact, t);
-        }
-        {
-            struct ContactCollider *collider;
-            attackOffset = (u32)&t->attackColliders[0];
-            attackOffset -= (u32)t;
-            collider = (void *)((u8 *)t + attackOffset);
-            collider->bounds = gUnk_0824F4CC;
-            collider->offset = gUnk_0824F4C4;
-            Nidhoggr_MaskPartFlags(collider, ~4);
-            Collider_SetAttackProperties(collider, 10, 10, 0, 0x40000, 30);
-            Collider_SetCallback(collider, 0, 0);
-        }
-        {
-            struct ContactCollider *collider;
-            collider = &t->colliders[1];
-            collider->bounds = gUnk_0824F4DC;
-            collider->offset = gUnk_0824F4D4;
-            Nidhoggr_MaskPartFlags(collider, ~4);
-            bodyOffset += sizeof(*collider);
-            bodyOffset += (u32)t;
-            Collider_SetBodyProperties((void *)bodyOffset, damage, 0x120, 16);
-            Collider_SetCallback((void *)bodyOffset, Nidhoggr_ReceivePartContact, t);
-        }
-        {
-            struct ContactCollider *collider;
-            collider = &t->attackColliders[1];
-            collider->bounds = gUnk_0824F4DC;
-            collider->offset = gUnk_0824F4D4;
-            Nidhoggr_MaskPartFlags(collider, ~4);
-            attackOffset += sizeof(*collider);
-            {
-                u32 address = (u32)t + attackOffset;
-                attackOffset = address;
-            }
-            Collider_SetAttackProperties((void *)attackOffset, 10, 10, 0, 0x40000, 30);
-            Collider_SetCallback((void *)attackOffset, 0, 0);
-        }
+        struct ContactCollider *collider;
+        collider = &t->colliders[1];
+        collider->bounds = gUnk_0824F4DC;
+        collider->offset = gUnk_0824F4D4;
+        Nidhoggr_MaskPartFlags(collider, ~4);
+        bodyOffset += sizeof(*collider);
+        bodyOffset += (u32)t;
+        Collider_SetBodyProperties((void *)bodyOffset, damage, 0x120, 16);
+        Collider_SetCallback((void *)bodyOffset, Nidhoggr_ReceivePartContact, t);
+    }
+    {
+        struct ContactCollider *collider;
+        collider = &t->attackColliders[1];
+        collider->bounds = gUnk_0824F4DC;
+        collider->offset = gUnk_0824F4D4;
+        Nidhoggr_MaskPartFlags(collider, ~4);
+        attackOffset += sizeof(*collider);
+        address = (u32)t + attackOffset;
+        attackOffset = address;
+        Collider_SetAttackProperties((void *)attackOffset, 10, 10, 0, 0x40000, 30);
+        Collider_SetCallback((void *)attackOffset, 0, 0);
     }
     damage = t->optionD;
-    {
-        struct ContactCollider *collider = &t->colliders[2];
-        u32 flags = 0x1008;
-        for (i = 7; i >= 0; collider++, i--) {
-            collider->bounds = gUnk_0824F4BC;
-            collider->offset = gUnk_0824F4B4;
-            ContactCollider_SetFlags(collider, flags);
-            Collider_SetBodyProperties(collider, damage, partAttributes, 16);
-            Collider_SetCallback(collider, receiveContact, t);
-        }
+    collider = &t->colliders[2];
+    flags = 0x1008;
+    for (i = 7; i >= 0; collider++, i--) {
+        collider->bounds = gUnk_0824F4BC;
+        collider->offset = gUnk_0824F4B4;
+        collider->flags |= flags;
+        Collider_SetBodyProperties(collider, damage, 0x120, 16);
+        Collider_SetCallback(collider, receiveContact, t);
     }
-    {
-        struct ContactCollider *collider = &t->colliders[10];
-        u32 flags = 0x1008;
-        for (i = 7; i >= 0; collider++, i--) {
-            collider->bounds = gUnk_0824F4BC;
-            collider->offset = gUnk_0824F4B4;
-            Collider_SetBodyProperties(collider, damage, partAttributes, 16);
-            Collider_SetCallback(collider, receiveContact, t);
-            ContactCollider_SetFlags(collider, flags);
-        }
+    collider = &t->colliders[10];
+    flags = 0x1008;
+    for (i = 7; i >= 0; collider++, i--) {
+        collider->bounds = gUnk_0824F4BC;
+        collider->offset = gUnk_0824F4B4;
+        Collider_SetBodyProperties(collider, damage, 0x120, 16);
+        Collider_SetCallback(collider, receiveContact, t);
+        collider->flags |= flags;
     }
     {
         struct ContactCollider *collider = &t->colliders[18];
@@ -1413,7 +1404,7 @@ void Nidhoggr_InitParts(void *arg0)
             collider->offset = gUnk_0824F4B4;
             Collider_SetBodyProperties(collider, damage, partAttributes, 16);
             Collider_SetCallback(collider, receiveContact, t);
-            ContactCollider_SetFlags(collider, flags);
+            collider->flags |= flags;
             collider++;
             if (--i < 0) {
                 TimePalette_InitTransition(t->paletteTransition, gPaletteBankData + 0x3500,
