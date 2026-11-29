@@ -3551,3 +3551,4 @@ src/monsters/golem/golem_main.c	Skeleton_LookupAnimationEntry	minor	-	1	pass2: s
 src/monsters/golem/golem_main_2.c	Golem_ChargeOrApproach	minor	-	1	pass2: skipped: typing the golem context through the helpers moves allocation (6 branches differ)
 src/monsters/armor/actor_controller_requests.c	DirectionalActor_TryBeginState	minor	-	1	pass2: both bare masks named
 src/monsters/ivy/child_group.c	ChildGroup_UpdateTransitionJitter	minor	-	2	pass2: random cursor pointer removed
+src/effects/screen/background_controller.c	ScrollingBackground_ClearSlots	minor	-	2	pass2: fill macro replaced
