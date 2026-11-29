@@ -1528,7 +1528,6 @@ void TetherActor_InitDisplayFromScript(struct TetherActor *actor)
         value = Script_SeekToKeyword('d');
     } else {
         const u16 *palette;
-        u16 *buffer;
         s32 i;
         display = &actor->display.animation;
         DisplayAnimation_InitializeSequence(display, 0x2499, 0x3D95, 0, &position);
@@ -1539,10 +1538,9 @@ void TetherActor_InitDisplayFromScript(struct TetherActor *actor)
             palette = actor->display.colors.keyframePalette;
         else
             palette = actor->display.colors.palette;
-        buffer = actor->palette;
         for (i = 0; i < 16; i++)
-            buffer[i] = palette[i];
-        DisplayAnimation_SetTileSource(display, (u32)buffer);
+            actor->palette[i] = palette[i];
+        DisplayAnimation_SetTileSource(display, (u32)actor->palette);
         DisplayAnimation_SetPriority(display, 2);
         value = Script_SeekToKeyword('d');
     }
