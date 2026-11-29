@@ -2519,7 +2519,18 @@ src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateInput	mino
 src/ui/town/shop/Shop_InitializeController.c	Shop_InitializeController	minor	-	1	pass2: page count assignments are repeated in the ROM
 src/ui/town/shop/Shop_RefreshCatalogDisplay.c	Shop_RefreshCatalogDisplay	minor	-	1	pass2: panel casts remain: populate functions take another view of the same panel
 src/ui/town/shop/Shop_UpdateDisplay.c	Shop_UpdateDisplay	minor	-	1	pass2: panel casts remain: populate functions take another view of the same panel
-src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeFromScript	minor	-	2	pass2: gConfirmPanel is a struct SelectionPanel *; keywords as characters
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeFromScript	minor	-	2	pass2: gConfirmPanel is a struct SelectionPanel *; keywords as characters; the two link-mode branches really repeat the four common stores (hoisting them mismatches)
 src/ui/save/scene_tilemap.c	Bg_SetControlFields	minor	-	1	pass2: BG control registers by name
 src/ui/results/stage_results/StageResults_InitPortraitDisplay.c	StageResults_InitPortraitDisplay	minor	-	1	pass2: local bitfield struct replaced by struct ContactPosition
 src/ui/results/stage_results/ActorMarkerPool_EnsureSingleton.c	ActorMarkerPool_EnsureSingleton	minor	-	1	pass2: gPanelSpritePool and the result are struct MarkerPool *
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_Create	minor	-	1	pass2: int-pointer cast gone: fixed together with SelectionPanel_InitializeFromScript (gConfirmPanel typed in ram.h)
+src/ui/save/save_menu.c	SaveMenu_UpdateScoreReveal	minor	-	1	pass2: ROM calls the three window functions seven times each in sequence; agbcc does not unroll a loop
+src/ui/save/scene_tilemap.c	TilemapPanel_DrawRegion	minor	-	1	pass2: screen-map local and base/index pair: reading panel->screenMap directly and a single index each change loop code (3 variants)
+src/ui/save/scene_tilemap.c	SceneTilemap_LoadLayoutFromScript	minor	-	1	pass2: ROM branches around the pad computation; add-assign, single-variable and ternary forms all mismatch (3 variants)
+src/ui/results/stage_results/StageResults_InitAnimationIds.c	StageResults_InitAnimationIds	minor	-	1	pass2: ROM stores index 6 before 4 and 5; sequential order mismatches
+src/ui/save/scene_tilemap.c	SceneTilemap_GetLayoutLength	minor	-	1	pass2: gSceneCamera is declared struct Camera * / struct SceneArcCamera * by shared headers and reused by this panel; a cast is needed without a union or a second declaration
+src/ui/save/scene_tilemap.c	SceneTilemap_GetScrollDelta	minor	-	1	pass2: gSceneCamera is declared struct Camera * / struct SceneArcCamera * by shared headers and reused by this panel; a cast is needed without a union or a second declaration
+src/ui/save/scene_tilemap.c	SceneTilemap_SetScrollSource	minor	-	1	pass2: gSceneCamera is declared struct Camera * / struct SceneArcCamera * by shared headers and reused by this panel; a cast is needed without a union or a second declaration
+src/ui/save/scene_tilemap.c	SceneTilemap_CopyScrollSourceState	minor	-	1	pass2: gSceneCamera is declared struct Camera * / struct SceneArcCamera * by shared headers and reused by this panel; a cast is needed without a union or a second declaration
+src/ui/save/scene_tilemap.c	SceneTilemap_GetScrollLimit	minor	-	1	pass2: gSceneCamera is declared struct Camera * / struct SceneArcCamera * by shared headers and reused by this panel; a cast is needed without a union or a second declaration
+src/ui/hud/display/hud_stat_display.c	Hud_DrawPlayerValue	minor	-	1	pass2: maximum named
