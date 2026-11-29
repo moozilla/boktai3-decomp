@@ -1372,3 +1372,4 @@ src/scene/actor/scene_actors.c	SceneActors_ConfigureEffect	minor	-	20	scripted c
 src/scene/actor/actor_ability.c	ModifierAction_InitializeSecondary	minor	-	20	scripted cleanup removed one-use locals (reviewer tags cast-noise); anything else the evidence names stays because its plain form did not match
 src/scene/actor/actor_utilities.c	SceneActorTerrain_CheckNeighborHeight	minor	-	20	scripted cleanup removed casts (reviewer tags control-flow); anything else the evidence names stays because its plain form did not match
 src/scene/actor/actor_utilities.c	SceneActorTerrain_FindReachableCell	minor	-	20	scripted cleanup removed casts (reviewer tags control-flow); anything else the evidence names stays because its plain form did not match
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_CreateManager	minor	-	20	scripted cleanup removed casts (reviewer tags cast-noise); anything else the evidence names stays because its plain form did not match
