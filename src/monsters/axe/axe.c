@@ -3034,7 +3034,7 @@ void Axe_UpdateRecoverTimer2(struct ChaseActor *actor)
         actor->base.field2B1 = 0;
     if (actor->base.stepDone) {
         u32 mask = 0x100;
-        actor->base.motionFlags = actor->base.motionFlags & ~mask;
+        actor->base.motionFlags &= ~mask;
         Chase_SetState(actor, 0, 0, 3);
     } else
         actor->base.counter2AC++;
