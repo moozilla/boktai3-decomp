@@ -1363,9 +1363,7 @@ void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
         u32 id = base->effectId;
         if (base->effectMode == 1) {
             s8 *amount = &base->effectVariant;
-            s32 value = *amount;
-            u8 *duration = &base->effectDuration;
-            if (value < (1 << *duration)) {
+            if ((*amount) < (1 << base->effectDuration)) {
                 u8 *src;
                 u8 *dest;
                 void *palette;
@@ -1373,7 +1371,7 @@ void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
                 src = gPaletteBankData;
                 dest = src + (id << 5);
                 palette = base->palette;
-                Palette_InterpolateBanks(palette, src, dest, *amount, *duration);
+                Palette_InterpolateBanks(palette, src, dest, *amount, base->effectDuration);
                 base->animData.palette = palette;
             }
         } else if (base->effectMode == 2) {
@@ -1390,8 +1388,8 @@ void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
                 base->animData.palette = palette;
             } else {
                 const u8 *src;
-                *amount = zero;
-                base->effectMode = zero;
+                *amount = 0;
+                base->effectMode = 0;
                 base->effectId = 1;
                 src = gPaletteBankData + 0x2BA0;
                 palette = base->palette;
@@ -1414,7 +1412,7 @@ void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
             } else {
                 (*amount)--;
                 if (*amount <= 0) {
-                    *amount = zero;
+                    *amount = 0;
                     base->effectDirection = zero;
                 }
             }
