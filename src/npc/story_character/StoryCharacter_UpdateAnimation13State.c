@@ -9,9 +9,11 @@ static inline s32 shift12(s32 x)
 void StoryCharacter_UpdateAnimation13State(u32 a, struct SceneActor *p)
 {
     u32 r;
-    u32 speed;
+    struct ContactPosition *vel;
+    u8 angle;
+    u32 spd;
 
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
@@ -52,18 +54,15 @@ void StoryCharacter_UpdateAnimation13State(u32 a, struct SceneActor *p)
         Actor_PlayAnimationEntry(p, r, 1, 1, 4);
     }
 
-    speed = p->distance;
-    if (speed == 0) {
+    if (p->distance == 0) {
         p->finished = 1;
         return;
     }
-    {
-        struct ContactPosition *vel = &p->body.motion;
-        u8 angle = p->direction;
-        u32 spd = speed;
-        vel->x = shift12(spd * gUnk_086149C4[(angle + 0x40) & 0xff]);
-        vel->y = 0;
-        vel->z = shift12(spd * gUnk_086149C4[angle]);
-    }
+    vel = &p->body.motion;
+    angle = p->direction;
+    spd = p->distance;
+    vel->x = shift12(spd * gUnk_086149C4[(angle + 0x40) & 0xff]);
+    vel->y = 0;
+    vel->z = shift12(spd * gUnk_086149C4[angle]);
     p->distance = (u32)p->distance * 3 / 4;
 }
