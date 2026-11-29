@@ -24,12 +24,12 @@ void Axe_LatchColliderContact(void *a, void *b, struct Axe *s)
     if (!(s->flagsCAB & 1)) {
         s->flagsCAB |= 1;
         {
-            struct ContactCollider *p = &s->chase.base.colliderB;
-            p->flags |= 4;
+            struct ContactCollider *p;
+            (&s->chase.base.colliderB)->flags |= 4;
         }
         {
-            struct ContactCollider *p = &s->chase.base.colliderA;
-            p->flags |= 4;
+            struct ContactCollider *p;
+            (&s->chase.base.colliderA)->flags |= 4;
         }
     }
 }
