@@ -1808,13 +1808,14 @@ void Skeleton_OnContactEvent(u8 *unused, struct ContactCollider *collider, struc
 {
     int mask;
     u32 *flags;
-    u32 *state = actor->base.context;
+    struct Skeleton *skeleton = actor->base.context;
+    u32 *held;
     if (SceneActor_ActionsBlocked(actor))
         return;
     {
         u32 bit = 0x10;
-        u32 v = *((u32 *)((u8 *)state + 0x6DC)) & bit;
-        state = (u32 *)((u8 *)state + 0x6DC);
+        u32 v = skeleton->actionFlags & bit;
+        held = &skeleton->actionFlags;
         if (Test(v, ~0))
             return;
     }
@@ -1826,7 +1827,7 @@ void Skeleton_OnContactEvent(u8 *unused, struct ContactCollider *collider, struc
     }
     {
         u32 m = 0x20;
-        *state |= m;
+        *held |= m;
     }
 }
 
