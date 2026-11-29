@@ -131,7 +131,7 @@ void Dog_RestoreRoute(struct ChaseActor *actor)
     if (SceneActorContact_QueryMotionField(actor, 0x100, (void *)&flags))
         return;
     SceneActorChase_SetState(actor, 3, 1, 0);
-    SceneActorChase_SetControl(actor, (void *)SceneActorReaction_RestoreAfterDelay, 0xE);
+    SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 0xE);
     chasing = 0x80;
     if (*flags & chasing) {
         actor->base.field2C2 = 0x20;
