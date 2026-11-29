@@ -1980,3 +1980,4 @@ src/npc/story_character/StoryCharacter_UpdateAnimation18State.c	StoryCharacter_U
 src/npc/story_character/StoryCharacter_UpdateAnimation20State.c	StoryCharacter_UpdateAnimation20State	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/npc/story_character/StoryCharacter_RunEntryAnimSequence.c	StoryCharacter_RunEntryAnimSequence	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/npc/story_character/StoryCharacter_UpdateAnimation21State.c	StoryCharacter_UpdateAnimation21State	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
+src/npc/story_character/StoryCharacter_UpdateAnimation22State.c	StoryCharacter_UpdateAnimation22State	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
