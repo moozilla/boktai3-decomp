@@ -2551,3 +2551,5 @@ src/ui/pause/menu/PauseMenu_GetSelectedListEntryType.c	PauseMenu_GetSelectedList
 src/ui/pause/menu/SceneHud_RebuildTertiaryOptions.c	SceneHud_RebuildTertiaryOptions	minor	-	2	pass2: auxiliary slots are their own GameState array (all users)
 src/ui/pause/menu/SceneHud_RebuildTertiaryOptions.c	SceneHud_RebuildTertiaryOptions	minor	-	2	pass2: auxiliary slots are their own GameState array (all users)
 src/ui/pause/inventory_panel.c	InventoryPanel_CreateEntry	minor	-	2	pass2: array indexing
+src/ui/pause/menu/PauseMenu_GetEquipmentRowY.c	PauseMenu_GetEquipmentRowY	minor	-	2	pass2: parameters named
+src/ui/pause/menu/PauseMenu_BeginEquipmentSelection.c	PauseMenu_BeginEquipmentSelection	minor	-	1	pass2: typed parameter
