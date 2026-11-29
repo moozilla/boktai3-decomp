@@ -38,26 +38,24 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
     s32 i;
     u32 *flags;
     u32 *resetB, *resetA;
+    u16 invuln;
+    u32 mask;
     SceneActors_UpdateEffects(actor);
     if (actor->invulnerabilityTimer) {
         u32 mask = 4;
         actor->flags |= mask;
         actor->invulnerabilityTimer--;
     }
-    {
-        u16 invuln = actor->recoveryFrames;
-        flags = &actor->flags;
-        if (invuln) {
-            actor->recoveryFrames--;
-            if ((actor->recoveryFrames >> 2) & 1) {
-                u32 mask = 16;
-                *flags |= mask;
-            }
-            {
-                u32 mask = 4;
-                *flags |= mask;
-            }
+    invuln = actor->recoveryFrames;
+    flags = &actor->flags;
+    if (invuln) {
+        actor->recoveryFrames--;
+        if ((actor->recoveryFrames >> 2) & 1) {
+            u32 mask = 16;
+            *flags |= mask;
         }
+        mask = 4;
+        *flags |= 4;
     }
     collider = actor->bodyColliders;
     if (test(flags, 4)) {
@@ -97,10 +95,8 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
         actor->animation.attribute1A = 2;
     if (test(flags, 16)) {
         SetSpriteVisibility(&actor->animation, 1);
-        {
-            u32 mask = 0x10000;
-            *flags |= mask;
-        }
+        mask = 0x10000;
+        *flags |= 0x10000;
     } else
         SetSpriteVisibility(&actor->animation, 0);
     if (test(flags, 0x10000))
