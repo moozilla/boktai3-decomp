@@ -1471,15 +1471,13 @@ void SceneCharacter_UpdatePathWaitState(struct SceneActorManager *manager, struc
 
 void SceneCharacter_UpdatePathTurnState(struct SceneActorManager *manager, struct SceneActor *actor)
 {
-    int close;
     if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 4;
         actor->direction = (actor->nodeFacing + 5) << 5;
     }
-    close = SceneActor_HasNearbyTarget(manager, actor);
-    if (close) {
+    if (SceneActor_HasNearbyTarget(manager, actor)) {
         SceneCharacter_InterruptForTarget(actor);
     } else if (actor->finished) {
         SceneCharacter_EnterState(actor, 7);
