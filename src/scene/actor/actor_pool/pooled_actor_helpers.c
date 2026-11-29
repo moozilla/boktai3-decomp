@@ -78,12 +78,12 @@ void Actor_InitHitSensor(struct PooledActor *actor, void *a, void *b, void *fn)
 
 void Actor_InitBodyCollider(struct PooledActor *actor, void *a, void *b, void *fn)
 {
-    struct ContactCollider *q = &actor->bodyCollider;
-    Collider_Init(q, 0, 0x4001, 0, 16, a, b);
-    Collider_SetPosition(q, &actor->body.position, 0);
-    Collider_SetCallback(q, fn, actor);
-    Collider_SetBodyProperties(q, actor->bodyProperty, actor->bodyProperty1, actor->bodyProperty2);
-    Collider_Refresh(q);
+    Collider_Init(&actor->bodyCollider, 0, 0x4001, 0, 16, a, b);
+    Collider_SetPosition(&actor->bodyCollider, &actor->body.position, 0);
+    Collider_SetCallback(&actor->bodyCollider, fn, actor);
+    Collider_SetBodyProperties(&actor->bodyCollider, actor->bodyProperty, actor->bodyProperty1,
+                               actor->bodyProperty2);
+    Collider_Refresh(&actor->bodyCollider);
     PooledActor_SetFlags(actor, 8);
 }
 
