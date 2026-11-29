@@ -1755,7 +1755,11 @@ u32 Ghost_UpdateVisibility(struct ChaseActor *actor)
         } else
             Ghost_TickVisibilityTransition(actor);
         ActorTick_DecrementCounterAA(actor);
-        goto finish;
+        {
+            SceneActor_EasePlayerHeight(actor);
+
+            return 1;
+        }
     }
     ctx = actor->base.context;
     if (!SceneActor_ActionsBlocked(actor)) {
@@ -1802,7 +1806,6 @@ u32 Ghost_UpdateVisibility(struct ChaseActor *actor)
     ActorVisibility_TickRevealDelay(actor);
     Ghost_UpdateRandomDestination(actor);
     Ghost_ReactToPlayerMovement(actor);
-finish:
     SceneActor_EasePlayerHeight(actor);
 
     return 1;
