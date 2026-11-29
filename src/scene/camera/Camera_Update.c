@@ -22,6 +22,10 @@ static inline s32 Scale(s32 v)
 
 u32 Camera_Update(struct SceneCameraController *c)
 {
+    u16 *out;
+    struct CameraPosition *position;
+    s32 x, z, ground, height;
+
     if (!(gEngineFlags & 0x800)) {
         Camera_DispatchCommands(c);
     }
@@ -37,17 +41,14 @@ u32 Camera_Update(struct SceneCameraController *c)
         Camera_UpdateShake(c);
         Camera_ApplyPositionBounds(c, &gCamera.position);
     }
-    {
-        u16 *out = gCameraOrigin;
-        struct CameraPosition *position = &gCamera.position;
-        s32 x = position->x;
-        s32 z = position->z;
-        s32 ground, height;
-        out[0] = Scale(x - z);
-        ground = Scale(x + z);
-        height = Scale(position->y);
-        out[1] = ground - height;
-        out[2] = ground + height;
-    }
+    out = gCameraOrigin;
+    position = &gCamera.position;
+    x = position->x;
+    z = position->z;
+    out[0] = Scale(x - z);
+    ground = Scale(x + z);
+    height = Scale(position->y);
+    out[1] = ground - height;
+    out[2] = ground + height;
     return 0;
 }

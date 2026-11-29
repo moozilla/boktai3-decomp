@@ -4278,3 +4278,4 @@ src/scene/camera/sub_082265D8.c	sub_082265D8	minor	-	1	pass2: skipped: not attem
 src/scene/camera/Camera_DispatchCommands.c	Camera_DispatchCommands	minor	-	1	pass2: skipped: for loop differs (3 hunks); the guarded do-while is the matching form
 src/scene/camera/Camera_RunCompletionScript.c	Camera_RunCompletionScript	minor	-	1	pass2: skipped: clearing the rate once differs (2 hunks)
 src/scene/camera/Camera_UpdateShake.c	Camera_UpdateShake	minor	-	1	pass2: assignment inside the index replaced by the shared random sample
+src/scene/camera/Camera_Update.c	Camera_Update	minor	-	1	pass2: bare block removed
