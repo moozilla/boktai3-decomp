@@ -943,37 +943,37 @@ s32 Terrain_HasHigherCorner(struct ContactPosition *p, s32 threshold)
 
 u32 Terrain_GetHigherNeighborMask(struct ContactPosition *p)
 {
-    struct TerrainProbe center, sample;
+    struct ContactPosition center, sample;
     u32 result = 0;
     u32 height;
     center.x = (p->x & ~255) | 128;
     center.y = p->y & ~255;
     center.z = (p->z & ~255) + 128;
-    height = *cellProps(Terrain_GetCellIndex((struct ContactPosition *)&center)) & 15;
+    height = *cellProps(Terrain_GetCellIndex(&center)) & 15;
     sample.x = center.x - 256;
     sample.y = center.y;
     sample.z = center.z + 256;
-    if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
+    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
         result |= 1;
     sample.x = center.x;
     sample.y = center.y;
     sample.z = center.z + 256;
-    if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
+    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
         result |= 2;
     sample.x = center.x + 256;
     sample.y = center.y;
     sample.z = center.z + 256;
-    if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
+    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
         result |= 4;
     sample.x = center.x + 256;
     sample.y = center.y;
     sample.z = center.z;
-    if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
+    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
         result |= 8;
     sample.x = center.x + 256;
     sample.y = center.y;
     sample.z = center.z - 256;
-    if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
+    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
         result |= 16;
     return result;
 }
