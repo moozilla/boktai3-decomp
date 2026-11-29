@@ -560,13 +560,13 @@ void TutorialOtenko_UpdateInteractionSoundDelay(struct ActorAnimController *p)
     }
 }
 
-u8 *TutorialOtenko_EnsureController(u32, u32);
+struct ActorAnimController *TutorialOtenko_EnsureController(u32, u32);
 
 void TutorialOtenko_BeginAnimationPhaseOne(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -575,9 +575,9 @@ void TutorialOtenko_BeginAnimationPhaseOne(void)
 
 void TutorialOtenko_BeginAnimationPhaseTwo(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -586,9 +586,9 @@ void TutorialOtenko_BeginAnimationPhaseTwo(void)
 
 void TutorialOtenko_BeginAnimationPhaseThree(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -597,9 +597,9 @@ void TutorialOtenko_BeginAnimationPhaseThree(void)
 
 void TutorialOtenko_BeginAnimationPhaseFour(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -608,9 +608,9 @@ void TutorialOtenko_BeginAnimationPhaseFour(void)
 
 void TutorialOtenko_BeginAnimationPhaseFive(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -619,9 +619,9 @@ void TutorialOtenko_BeginAnimationPhaseFive(void)
 
 void TutorialOtenko_BeginAnimationPhaseSix(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -630,9 +630,9 @@ void TutorialOtenko_BeginAnimationPhaseSix(void)
 
 void TutorialOtenko_BeginAnimationPhaseSeven(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -641,9 +641,9 @@ void TutorialOtenko_BeginAnimationPhaseSeven(void)
 
 void TutorialOtenko_BeginAnimationPhaseEight(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -660,7 +660,7 @@ s32 Script_GetKeywordValue(s32, s32);
 
 void TutorialOtenko_BeginScriptedAnimationPhaseNine(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0)
         return;
     g->releaseControl = Script_GetKeywordValue(0x70, 0);
@@ -675,9 +675,9 @@ void ScriptUtility_ClearControlFlag(void);
 
 void TutorialOtenko_SetAnimationPhase(u32 phase)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -697,9 +697,9 @@ void TutorialOtenko_SetAnimationPhase(u32 phase)
 
 void TutorialOtenko_BeginAnimationPhaseTen(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -710,9 +710,9 @@ void TutorialOtenko_BeginAnimationPhaseTen(void)
 
 void TutorialOtenko_BeginAnimationPhaseEleven(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -723,9 +723,9 @@ void TutorialOtenko_BeginAnimationPhaseEleven(void)
 
 void TutorialOtenko_BeginCompletionAnimation(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -736,9 +736,9 @@ void TutorialOtenko_BeginCompletionAnimation(void)
 
 void TutorialOtenko_BeginCurveToPosition(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -761,9 +761,9 @@ void TutorialOtenko_BeginCurveToPosition(void)
 
 void TutorialOtenko_BeginCurveToRest(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -778,9 +778,9 @@ void TutorialOtenko_BeginCurveToRest(void)
 
 void TutorialOtenko_BeginScriptedCurve(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -799,9 +799,9 @@ void TutorialOtenko_BeginScriptedCurve(void)
 
 void TutorialOtenko_SetFacingAndIdle(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -824,9 +824,9 @@ void TutorialOtenko_SetFacingAndIdle(void)
 
 void TutorialOtenko_BeginFadeAnimation(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -837,9 +837,9 @@ void TutorialOtenko_BeginFadeAnimation(void)
 
 void TutorialOtenko_BeginReverseFadeAnimation(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -850,9 +850,9 @@ void TutorialOtenko_BeginReverseFadeAnimation(void)
 
 void TutorialOtenko_BeginHide(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -863,9 +863,9 @@ void TutorialOtenko_BeginHide(void)
 
 void TutorialOtenko_BeginPositionedEffect(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -883,10 +883,10 @@ void TutorialOtenko_BeginPositionedEffect(void)
 
 void TutorialOtenko_BeginRadialBurst(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     u32 mode = 2;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -903,13 +903,13 @@ void TutorialOtenko_BeginRadialBurst(void)
     }
 }
 
-u8 *TutorialOtenko_EnsureController(u32, u32);
+struct ActorAnimController *TutorialOtenko_EnsureController(u32, u32);
 
 u8 TutorialOtenko_GetFacingDirection(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return 0;
     }
@@ -918,9 +918,9 @@ u8 TutorialOtenko_GetFacingDirection(void)
 
 void TutorialOtenko_SetSpritePriorityFromScript(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -929,9 +929,9 @@ void TutorialOtenko_SetSpritePriorityFromScript(void)
 
 void TutorialOtenko_SetPreviousAnimationStateFromScript(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -2186,7 +2186,7 @@ void TutorialOtenko_ConfigureInteractionChildFromScript(void)
 {
     struct Vec position;
     s32 byteOffset;
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     struct ScriptInteractionChild *children;
     struct Vec *world;
     u8 *orientation;
@@ -2199,7 +2199,7 @@ void TutorialOtenko_ConfigureInteractionChildFromScript(void)
     s32 remaining;
     u32 interactionMode;
     if (!g) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xbb34, 0);
+        g = TutorialOtenko_EnsureController(0xbb34, 0);
         if (!g)
             return;
     }
@@ -2342,10 +2342,10 @@ void TutorialOtenko_ConfigureInteractionChildFromScript(void)
 
 void TutorialOtenko_ConfigureFromScript(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     struct DisplaySequenceSprite *obj;
     if (!g)
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xbb34, 0);
+        g = TutorialOtenko_EnsureController(0xbb34, 0);
     obj = &g->obj;
     AnimData_SelectPaletteBank(g->effect, 343);
     g->obj.priority = 0;
@@ -2513,7 +2513,7 @@ void Task_SetCallbacks(void *, void (*)(void *), void (*)(void *));
 
 s32 TutorialOtenko_InitializeController(void *);
 
-u8 *TutorialOtenko_EnsureController(u32 resource, u32 unused)
+struct ActorAnimController *TutorialOtenko_EnsureController(u32 resource, u32 unused)
 {
     struct ActorAnimController *p;
     if (gScriptedActorController)

@@ -2723,3 +2723,13 @@ src/ui/title/game_start.c	GameStart_Destroy	minor	-	1	pass2: pointer and mask te
 src/ui/title/sound_test.c	SoundTest_Destroy	minor	-	1	pass2: parked mask replaced by the existing Bg_DisableDisplay
 src/ui/title/tutorial_otenko.c	TutorialOtenko_ProjectAndClampToScreen	minor	-	1	pass2: cast removed by typing the projection source
 src/ui/title/tutorial_otenko.c	TutorialOtenko_ArmRestIdleTransition	minor	-	1	pass2: sun phase enum and idle delay constants; typed gSunClock in this unit
+src/ui/title/game_start.c	GameStart_LoadAvailableSave	minor	-	1	pass2: ROM reads the save flag once into a register after the branches (2 variants)
+src/ui/title/game_start.c	GameStart_Update	minor	-	1	pass2: ROM stores the register holding the switch value; storing the literal 0 changes code
+src/ui/title/sound_test.c	SoundTest_MoveCategoryCursor	minor	-	1	pass2: storing the position in place changes registers (3 variants)
+src/ui/title/sound_test.c	SoundTest_UpdatePlaybackIndicators	minor	-	1	pass2: the per-row table and cached-index selection is a switch in the ROM; parallel tables would change the data
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateFade	minor	-	1	pass2: channel operand order follows the ROM add order; swapping it changes code
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateFadeAndNotify	minor	-	1	pass2: channel operand order follows the ROM add order; swapping it changes code
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateReverseFade	minor	-	1	pass2: channel operand order follows the ROM add order; swapping it changes code
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateScaleGrowth	minor	-	1	pass2: the sprite reuses its palette bytes as scale bytes when affine; renaming needs a union in the shared sprite struct
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdleWait	minor	-	1	pass2: ROM reads both pad words as one 32-bit load; no 32-bit view of gPadState exists
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseOne	minor	-	4	pass2: typed gScriptedActorController; casts removed (all users)

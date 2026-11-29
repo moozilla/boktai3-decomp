@@ -6,12 +6,14 @@
 typedef void (*SerialIntrFunc)(void);
 
 struct SelectionPanel;
+struct ActorAnimController;
 struct MarkerPool;
 struct NameEntryParams;
 struct WorldMapMenu;
 struct SceneHudState;
 
 struct SelectionPanel;
+struct ActorAnimController;
 struct MarkerPool;
 struct NameEntryParams;
 struct WorldMapMenu;
@@ -363,7 +365,7 @@ extern struct F3E4Actor *gRegistryF3E4Actor; /* provisional: registry F3E4 singl
 extern u16
     gSceneNpcBlendPalette[16]; /* sixteen-color output palette blended by Kuro_BlendPalette */
 /* 0x020003C8 */
-extern u8
+extern struct ActorAnimController
     *gScriptedActorController; /* provisional: singleton scripted actor animation controller */
 /* 0x02000448 */
 extern u8 *gScriptSectionBases[4]; /* four resolved section bases from the loaded script header */
