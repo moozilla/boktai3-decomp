@@ -1059,3 +1059,4 @@ src/objects/solar_stand/ResourceStation_UpdateAnimation.c	ResourceStation_Update
 src/objects/solar_stand/ResourceStation_UpdateDigits.c	ResourceStation_UpdateDigits	contrived	-	30	plain nearby || digitsVisible test, u16 cast gone; stays: scaledSum/sum copy and two screen->x stores in projection helper
 src/objects/solar_stand/ResourceStation_ReadDisplayCommands.c	ResourceStation_ReadDisplayCommands	contrived	-	15	typed station, digitsVisible member
 src/objects/solar_stand/ResourceStation_Tick.c	ResourceStation_Tick	contrived	-	5	typed station
+src/objects/solar_stand/ResourceStation_Destroy.c	ResourceStation_Destroy	contrived	-	5	typed station
