@@ -794,9 +794,7 @@ void Vorn_UpdateKnockbackRecovery(struct ChaseActor *actor)
     Vorn_SetPaletteTimer(actor, 65);
     timer = (s16)actor->base.attachmentTimer;
     if ((u32)(timer - 30) <= 89) {
-        s32 frame = Mod(timer, 30);
-        s32 threshold = 15 - Div(timer, 10);
-        if (frame < threshold)
+        if ((Mod(timer, 30)) < (15 - Div(timer, 10)))
             SceneActorChase_SetReactionFlags(actor, 32);
     }
     dx = SceneActorDisplacement_ReadAxis(actor->base.reactionStart.x, &actor->base.reactionEnd.x,
