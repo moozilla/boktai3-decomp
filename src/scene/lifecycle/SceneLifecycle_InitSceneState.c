@@ -13,5 +13,5 @@ void SceneLifecycle_InitSceneState(void)
     Terrain_ResetMap();
     Collider_EnsureManager();
     m = 0x100;
-    gDispCntShadow = m | gDispCntShadow;
+    gDispCntShadow |= m;
 }

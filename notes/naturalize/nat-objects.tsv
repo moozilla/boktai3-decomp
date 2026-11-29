@@ -1414,3 +1414,4 @@ src/scene/actor/reaction/SceneActorBehavior_DispatchFlaggedCategory.c	SceneActor
 src/scene/collision/collider.c	Collider_Register	minor	-	20	scripted cleanup removed casts (reviewer tags cast-noise); anything else the evidence names stays because its plain form did not match
 src/scene/collision/collider.c	Collider_InsertPriorityList	minor	-	20	scripted cleanup removed casts (reviewer tags cast-noise); anything else the evidence names stays because its plain form did not match
 src/scene/collision/collider.c	Collider_Remove	minor	-	20	scripted cleanup removed casts (reviewer tags cast-noise); anything else the evidence names stays because its plain form did not match
+src/scene/lifecycle/SceneLifecycle_InitSceneState.c	SceneLifecycle_InitSceneState	minor	-	20	scripted cleanup removed one-use locals (reviewer tags parked-constant); anything else the evidence names stays because its plain form did not match
