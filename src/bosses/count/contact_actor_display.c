@@ -195,26 +195,16 @@ void ContactActorPool_HideSlots(struct ContactActorPool *pool)
     pool->state = 0;
 }
 
+#include "bosses/count/facing_flips.h"
 void ContactActor_SetDirectionalSequence(struct ContactActorPool *pool, struct ContactActor *slot,
                                          u32 index)
 {
-    u8 flip[2];
-    u32 direction = ((slot->direction + 96) >> 6) & 3;
-    u8 *first = &flip[0];
-    u8 *second = &flip[1];
-    u8 *saved;
-    u32 check;
-    check = (u8)(direction - 1);
-    saved = second;
-    if (check <= 1)
-        *first = 1;
-    else
-        *first = 0;
-    if (direction > 1)
-        *second = 1;
-    else
-        *second = 0;
-    Anim_SetSequence(&slot->sequence, pool->sequenceResource, (u16)index, flip[0], *saved);
+    u32 quadrant = ((slot->direction + 96) >> 6) & 3;
+    u8 flipX;
+    u8 flipY;
+
+    Count_GetFacingFlips(quadrant, &flipX, &flipY);
+    Anim_SetSequence(&slot->sequence, pool->sequenceResource, (u16)index, flipX, flipY);
 }
 
 void ContactActor_UpdateDisplay(struct ContactActor *owner)
