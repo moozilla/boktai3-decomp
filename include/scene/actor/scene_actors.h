@@ -45,7 +45,7 @@ void SceneActors_RunStateCallback(struct StateActor *actor);
 void SceneActors_SetEventScripts(struct StateActor *actor, u32 first, u32 second);
 void SceneActors_RunFirstEventScript(struct StateActor *actor, s16 *position);
 void SceneActors_RunSecondEventScript(struct StateActor *actor, s16 *position);
-int SceneActors_CopyAvailablePosition(int *out);
+int SceneActors_CopyAvailablePosition(struct StateActorPos *out);
 struct StateActorPos *SceneActors_GetAvailablePosition(void);
 void SceneActors_ConfigureEffect(struct StateActor *actor, unsigned mode, int first, int second);
 void SceneActors_SpawnAmbientParticle(struct StateActor *actor);
