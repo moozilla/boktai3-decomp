@@ -1139,24 +1139,22 @@ void Lun_ResetMovementState(struct ChaseActor *actor)
 
 void SceneActorControl_ResetCollisionFlags(struct ChaseActor *input)
 {
-    struct ChaseActor *actor = input;
-    struct Lun *state = actor->base.context;
+    struct Lun *state = input->base.context;
     u32 mask = 0x100000;
-    actor->base.statusFlags |= mask;
+    struct ContactCollider *colliderA;
+    input->base.statusFlags |= mask;
     SceneActorChase_ClearWordFlags(&state->flags3D4, 1);
     {
-        struct ContactCollider *colliderB = &actor->base.colliderB;
+        struct ContactCollider *colliderB = &input->base.colliderB;
         u32 mask;
         mask = ~4;
         colliderB->flags = mask & colliderB->flags;
-        {
-            struct ContactCollider *colliderA = &actor->base.colliderA;
-            mask &= colliderA->flags;
-            colliderA->flags = mask;
-        }
+        colliderA = &input->base.colliderA;
+        mask &= colliderA->flags;
+        colliderA->flags = mask;
     }
     {
-        u16 *p = &actor->base.placementFlags;
+        u16 *p = &input->base.placementFlags;
         u32 mask;
         mask = 0xFFFFF7FF;
         *p &= mask;
