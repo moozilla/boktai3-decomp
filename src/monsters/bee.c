@@ -1123,11 +1123,6 @@ static inline u16 Bee_NextAnchorRandom(void)
     return *(const u16 *)(offset + (u32)table);
 }
 
-static inline u32 Bee_OffsetAnchorHeading(u32 value, u8 *direction)
-{
-    return (value & 63) + *direction;
-}
-
 static inline u16 Bee_GetPreviousX(struct Bee *route, s32 index)
 {
     return route->points[index].x;
@@ -1151,10 +1146,9 @@ void Bee_FollowAnchorRoute(struct ChaseActor *actor)
         route->index = 0;
         Chase_Delta(&delta, &actor->base.body.position, &route->anchor->position);
         actor->base.tracking.heading = Math_Atan2(delta.x, delta.z);
-        Bee_MakeAnchorVector(
-            &target,
-            Bee_OffsetAnchorHeading(Bee_NextAnchorRandom(), &actor->base.tracking.heading) & 255,
-            route->polarSpeed);
+        Bee_MakeAnchorVector(&target,
+                             (((Bee_NextAnchorRandom()) & 63) + actor->base.tracking.heading) & 255,
+                             route->polarSpeed);
         route->remaining = 0x500;
         Bee_AddPosition(&target, &actor->base.body.position);
         Bee_BuildMovementCurve(actor, &target);
@@ -1184,9 +1178,7 @@ void Bee_FollowAnchorRoute(struct ChaseActor *actor)
             Chase_Delta(&delta, &actor->base.body.position, &route->anchor->position);
             actor->base.tracking.heading = Math_Atan2(delta.x, delta.z);
             Bee_MakeAnchorVector(
-                &target,
-                Bee_OffsetAnchorHeading(Bee_NextAnchorRandom(), &actor->base.tracking.heading) &
-                    255,
+                &target, (((Bee_NextAnchorRandom()) & 63) + actor->base.tracking.heading) & 255,
                 route->polarSpeed);
             Bee_AddPosition(&target, &actor->base.body.position);
             Bee_BuildMovementCurve(actor, &target);
