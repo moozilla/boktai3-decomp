@@ -1814,29 +1814,30 @@ void SceneActorMotion_TestTargetTransition(struct ChaseActor *actor)
     }
 }
 
-void SceneActorMotion_UpdateTargetTransition(struct ChaseActor *a)
+void SceneActorMotion_UpdateTargetTransition(struct ChaseActor *actor)
 {
     u32 *flags;
-    struct Dog *c = a->base.context;
-    if (!SceneActorReaction_TakePrepared(a)) {
-        if (TestContext(c, 4, &flags)) {
-            if (a->base.tracking.distance > c->chaseRangeSquared) {
-                Chase_SetBehavior(a, 19);
-                a->base.nextDirection = (Math_ShiftTowardZero(a->base.tracking.heading, 5) + 3) & 7;
+    struct Dog *context = actor->base.context;
+    if (!SceneActorReaction_TakePrepared(actor)) {
+        if (TestContext(context, 4, &flags)) {
+            if (actor->base.tracking.distance > context->chaseRangeSquared) {
+                Chase_SetBehavior(actor, 19);
+                actor->base.nextDirection =
+                    (Math_ShiftTowardZero(actor->base.tracking.heading, 5) + 3) & 7;
             } else {
                 s32 mask = -5;
                 *flags &= mask;
-                if (c->retreatCount <= 3) {
-                    if ((u8)Dog_SelectRetreatDirection(a, a->base.body.direction))
-                        Chase_SetBehavior(a, 17);
+                if (context->retreatCount <= 3) {
+                    if ((u8)Dog_SelectRetreatDirection(actor, actor->base.body.direction))
+                        Chase_SetBehavior(actor, 17);
                 } else {
-                    Chase_SetBehavior(a, 19);
-                    a->base.nextDirection =
-                        (Math_ShiftTowardZero(a->base.tracking.heading, 5) + 3) & 7;
+                    Chase_SetBehavior(actor, 19);
+                    actor->base.nextDirection =
+                        (Math_ShiftTowardZero(actor->base.tracking.heading, 5) + 3) & 7;
                 }
             }
         } else
-            SceneActorAnimation_SelectDirectionalEntry(&a->base, 1);
+            SceneActorAnimation_SelectDirectionalEntry(&actor->base, 1);
     }
 }
 
