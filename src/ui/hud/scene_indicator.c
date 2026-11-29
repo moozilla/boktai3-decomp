@@ -122,7 +122,7 @@ u32 SceneIndicators_Destroy(struct SceneIndicators *s)
 int SceneIndicators_Initialize(struct SceneIndicators *m)
 {
     int i;
-    struct SceneIndicator *first;
+    struct SceneIndicator *p;
     gSceneIndicators = m;
     m->count = 0;
     if (Script_SeekToKeyword('t')) {
@@ -142,26 +142,20 @@ int SceneIndicators_Initialize(struct SceneIndicators *m)
                 return -1;
         m->count = 4;
     }
-    {
-        int has = Script_SeekToKeyword('p');
-        first = m->indicators;
-        if (has) {
-            for (i = 0; i < 4; i++) {
-                int value;
-                if (Script_GetPc()) {
-                    value = Script_GetValue();
-                    m->count++;
-                } else
-                    value = 0;
-                AnimData_SelectPaletteBank(&m->animations[i], m->animations[i].paletteKey + value);
-            }
+    if (Script_SeekToKeyword('p')) {
+        for (i = 0; i < 4; i++) {
+            int value;
+            if (Script_GetPc()) {
+                value = Script_GetValue();
+                m->count++;
+            } else
+                value = 0;
+            AnimData_SelectPaletteBank(&m->animations[i], m->animations[i].paletteKey + value);
         }
     }
-    {
-        struct SceneIndicator *p = first;
-        for (i = 0; i < 16; i++, p++)
-            SceneIndicator_Initialize(m, p);
-    }
+    p = m->indicators;
+    for (i = 0; i < 16; i++, p++)
+        SceneIndicator_Initialize(m, p);
     if (gPlayers[0]) {
         int x = gPlayers[0]->position.x >> 8, y = gPlayers[0]->position.z >> 8, tile;
         if (x < 0 || y < 0 || x >= gTerrainWidth || y >= gTerrainHeight)
