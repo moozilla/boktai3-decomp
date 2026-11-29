@@ -1592,3 +1592,20 @@ src/scene/camera/Camera_Initialize.c	Camera_Initialize	minor	-	0	the ROM updates
 src/scene/camera/Camera_Update.c	Camera_Update	minor	-	0	projection block matches the ROM only in this form
 src/scene/camera/PlayerName_SetFromScript.c	PlayerName_SetFromScript	minor	-	0	default name is stored byte by byte in the ROM
 src/scene/actor/animation/SceneActorScript_GetManagerField62.c	SceneActorScript_GetManagerField62	minor	-	2	returns the field or zero directly; value local gone; field name stays
+src/scene/actor/animation/SceneActorScript_SetFlagFromScript.c	SceneActorScript_SetFlagFromScript	minor	-	1	removing the pointer local changes load order; stays
+src/scene/actor/registry/SceneActorRegistry_TestScriptActorLiving.c	SceneActorRegistry_TestScriptActorLiving	minor	-	2	direct comparison returns do not match; result temps stay
+src/scene/actor/registry/SceneActorRegistry_InitializeManager.c	SceneActorRegistry_InitializeManager	minor	-	0	the ROM returns the cleared subsystem address as the status
+src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c	SceneGrid_TryRandomNearbyPosition	minor	-	1	reading the table directly changes address reuse; pointer local stays
+src/scene/actor/motion_track.c	OrbitMotion_BeginDistanceWave	minor	-	1	storing through the member changes address reuse; pointer local stays
+src/scene/actor/motion_track.c	OrbitMotion_BeginVerticalDistanceWave	minor	-	1	storing through the member changes address reuse; pointer local stays
+src/scene/actor/registry/scene_actor_terrain_reactions.c	SceneActorScript_DispatchKindPayload	minor	-	0	the identity switch is a jump table in the ROM
+src/scene/actor/animation/SceneActorPalette_ClearCompletedTransitions.c	SceneActorPalette_ClearCompletedTransitions	minor	-	0	byte casts truncate the returned flag in the ROM; return type is shared
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalEntry.c	SceneActorAnimation_SelectDirectionalEntry	minor	-	0	entry address function returns an integer used by other categories; cast stays
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalEntryFlags.c	SceneActorAnimation_SelectDirectionalEntryFlags	minor	-	0	entry address function returns an integer used by other categories; cast stays
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalExtraFlags.c	SceneActorAnimation_SelectDirectionalExtraFlags	minor	-	0	entry address function returns an integer used by other categories; cast stays
+src/scene/actor/animation/SceneActorAnimation_SelectEntryFlags.c	SceneActorAnimation_SelectEntryFlags	minor	-	0	entry address function returns an integer used by other categories; cast stays
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionFlagsVariant.c	SceneActorAnimation_SelectDirectionFlagsVariant	minor	-	0	entry address function returns an integer used by other categories; cast stays
+src/scene/actor/animation/SceneActorAnimation_SelectExplicitVariant.c	SceneActorAnimation_SelectExplicitVariant	minor	-	0	entry address function returns an integer used by other categories; cast stays
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalFlags.c	SceneActorAnimation_SelectDirectionalFlags	minor	-	0	entry address function returns an integer used by other categories; cast stays
+src/scene/actor/animation/SceneActorAnimation_SelectProfileEntry.c	SceneActorAnimation_SelectProfileEntry	minor	-	0	entry address function returns an integer used by other categories; cast stays
+src/scene/actor/behavior/SceneActorBehavior_CallActionScript.c	SceneActorBehavior_CallActionScript	minor	-	2	halfword truncation replaces the address cast
