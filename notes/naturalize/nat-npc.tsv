@@ -2002,3 +2002,4 @@ src/npc/story_character/SceneCharacter_UpdateAnimationSevenSixFive.c	SceneCharac
 src/npc/story_character/SceneCharacter_UpdateAnimationFiveToIdle.c	SceneCharacter_UpdateAnimationFiveToIdle	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/npc/story_character/sub_081CDEF8.c	sub_081CDEF8	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/bosses/vanargand/Vanargand_UpdateTimedAnimationAttack.c	Vanargand_UpdateTimedAnimationAttack	contrived	-	20	mask/flags pointer, one/five and the reused 24 stay: register choice
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateDamageFlashAndPartAnimations	contrived	-	55	gDispCntShadow pointer/mask blocks and numeric flags[] stay: agbcc loads the address before the mask

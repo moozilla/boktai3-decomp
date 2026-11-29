@@ -1858,14 +1858,13 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
     }
     if (t->flags[2] & 0x10) {
         t->flags[2] &= ~0x10;
-        goto reset23;
+        Nidhoggr_ResetPart23Animation(t);
     } else if (t->flags[2] & 2) {
         Nidhoggr_SelectRandomPart23AlternateAnimation(t);
         t->flags[2] &= ~2;
     } else {
         switch (t->flags[4]) {
             case 0:
-            reset23:
                 Nidhoggr_ResetPart23Animation(t);
                 break;
             case 1:
