@@ -656,9 +656,9 @@ void Collider_OnManagerDestroy(void);
 
 void Collider_ResetManagerLists(void);
 
-u8 *Collider_EnsureManager(void)
+struct ContactColliderManager *Collider_EnsureManager(void)
 {
-    u8 *p;
+    struct ContactColliderManager *p;
     if (gColliderManager != 0)
         return gColliderManager;
     p = Task_Create(0xb, sizeof(struct ContactColliderManager));
