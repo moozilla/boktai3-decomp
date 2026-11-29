@@ -934,9 +934,7 @@ u32 Slime_TryEnrage(struct ChaseActor *actor)
 void Slime_FollowPlayer(struct ChaseActor *actor)
 {
     struct Slime *q = actor->base.context;
-    struct SceneActorChasePlayer *p;
     u32 zero;
-    struct ContactPosition *dst;
     struct SceneActorChaseTracking *m = &actor->base.tracking;
     {
         u32 v = 8;
@@ -945,9 +943,7 @@ void Slime_FollowPlayer(struct ChaseActor *actor)
         v |= f;
         m->flags = v;
     }
-    dst = &q->wanderTarget.position;
-    p = (struct SceneActorChasePlayer *)gPlayers[0];
-    *dst = p->target.position;
+    q->wanderTarget.position = ((struct SceneActorChasePlayer *)gPlayers[0])->target.position;
     if (q->enrageCount >= q->launchThreshold) {
         SceneActorChase_SetControl(actor, Slime_UpdateShake, 0x2A);
         SceneActorChase_SetState(actor, 3, zero, zero);
