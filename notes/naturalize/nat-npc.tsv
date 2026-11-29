@@ -3506,3 +3506,5 @@ src/link/player/Player_UpdateChargedTetherStrike.c	Player_UpdateChargedTetherStr
 src/link/player/Player_UpdateKnockback.c	Player_UpdateKnockback	minor	minor	1	unchanged: the redundant zero store is in the ROM (dropping it differs)
 src/link/player/Terrain_ClassifyOffsetHeight.c	Terrain_ClassifyOffsetHeight	minor	minor	1	unchanged: casts come from SceneVec/ContactPosition mix and the u8 * cell override return used by ~200 sites
 src/link/player/Player_UpdateActionPhase.c	Player_UpdateActionPhase	minor	-	1	(void *) cast on triggerAnimationCallback removed; lockedVelocity copy cast stays (velocity is three s16 fields)
+src/link/records/link_record_panel.c	LinkRecordPanel_DrawTime	minor	-	1	u8 *text coordinate typed u32 x; casts removed in DrawPeerTimes
+src/link/records/link_record_panel.c	LinkRecordPanel_DrawPeerTimes	minor	-	1	u8 *text coordinate typed u32 x; casts removed in DrawPeerTimes

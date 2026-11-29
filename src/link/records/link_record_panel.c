@@ -13,11 +13,11 @@ void Bg_SetupLayers(u32, u32, void *, u32, u32, u32, u32 *);
 
 s32 TextWindow_Create(s32, s32, s32, s32);
 
-u16 *Video_GetWrappedBackgroundMapEntry(s32, u8 *, u32);
+u16 *Video_GetWrappedBackgroundMapEntry(s32, u32, u32);
 
-void PanelText_DrawDigits(s32, s32, u8 *, u32, s32);
+void PanelText_DrawDigits(s32, s32, u32, u32, s32);
 
-void Video_DrawBackgroundRowMarkers(u8 *, u32);
+void Video_DrawBackgroundRowMarkers(u32, u32);
 
 void ActorSprite_InitPartDrawings(void *, void *, u32);
 
@@ -117,14 +117,14 @@ void LinkRecordPanel_LoadBackground(struct LinkRecordPanel *owner)
     CpuSet(palette, gBgPaletteBuffer, 0x100);
 }
 
-void LinkRecordPanel_DrawTime(struct LinkTimeRecord *record, u8 *text, u32 style, s32 index)
+void LinkRecordPanel_DrawTime(struct LinkTimeRecord *record, u32 x, u32 style, s32 index)
 {
     s32 value, whole, fraction;
     if (!record)
-        Video_DrawBackgroundRowMarkers(text, style);
+        Video_DrawBackgroundRowMarkers(x, style);
     value = record->times[index];
     if (value < 0) {
-        Video_DrawBackgroundRowMarkers(text, style);
+        Video_DrawBackgroundRowMarkers(x, style);
         return;
     }
     if (value > 59999) {
@@ -133,9 +133,9 @@ void LinkRecordPanel_DrawTime(struct LinkTimeRecord *record, u8 *text, u32 style
         whole = Div(value, 60);
         fraction = Div((value - whole * 60) * 169, 10);
     }
-    PanelText_DrawDigits(whole, 100, text, style, 0);
-    PanelText_DrawDigits(fraction, 100, text + 4, style, 0);
-    *Video_GetWrappedBackgroundMapEntry(3, text + 7, style) = 1;
+    PanelText_DrawDigits(whole, 100, x, style, 0);
+    PanelText_DrawDigits(fraction, 100, x + 4, style, 0);
+    *Video_GetWrappedBackgroundMapEntry(3, x + 7, style) = 1;
 }
 
 void LinkRecordPanel_DrawPeerTimes(struct LinkRecordPanel *owner)
@@ -143,9 +143,9 @@ void LinkRecordPanel_DrawPeerTimes(struct LinkRecordPanel *owner)
     struct LinkTimeRecord *peer = getPeer(0);
     s32 index = owner->selection - 6;
     index = clampIndex(index, 0, 5);
-    LinkRecordPanel_DrawTime(peer, (u8 *)2, 15, index);
+    LinkRecordPanel_DrawTime(peer, 2, 15, index);
     peer = getPeer(1);
-    LinkRecordPanel_DrawTime(peer, (u8 *)20, 15, index);
+    LinkRecordPanel_DrawTime(peer, 20, 15, index);
 }
 
 void LinkRecordPanel_CreateTextWindows(struct LinkRecordPanel *owner)
