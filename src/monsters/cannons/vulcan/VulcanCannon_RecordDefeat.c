@@ -16,8 +16,7 @@ void VulcanCannon_RecordDefeat(struct VulcanCannon *p)
 {
     s32 values[8];
     struct ScriptUtilityArguments arguments;
-    u32 script = p->deathScript;
-    if (script) {
+    if (p->deathScript) {
         values[0] = p->display.position.x;
         values[1] = p->display.position.y;
         values[2] = p->display.position.z;
@@ -28,7 +27,7 @@ void VulcanCannon_RecordDefeat(struct VulcanCannon *p)
         values[7] = (s32)p->owner;
         arguments.count = 8;
         arguments.values = values;
-        Script_Call(script, &arguments);
+        Script_Call(p->deathScript, &arguments);
     }
     Bestiary_UnlockEntry(35);
     if (p->hitFlags & 1) {
