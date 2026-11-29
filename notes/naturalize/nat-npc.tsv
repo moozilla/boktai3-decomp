@@ -1509,3 +1509,4 @@ src/npc/otenko/Otenko_SetBehaviorTwoFromScript.c	Otenko_SetBehaviorTwoFromScript
 src/npc/otenko/Otenko_SetBehaviorFourFromScript.c	Otenko_SetBehaviorFourFromScript	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
 src/bosses/hresvelgr/sub_0819B69C.c	sub_0819B69C	contrived	-	0	s16 *v / *t parameter copies still keep the register order
 src/bosses/hresvelgr/sub_081A398C.c	sub_081A398C	contrived	-	0	nothing
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_FindInactiveActor	contrived	-	0	nothing

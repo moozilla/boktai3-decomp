@@ -387,19 +387,12 @@ struct ContactSequenceActor *
 NidhoggrDuelMinionPool_FindInactiveActor(struct ContactSequenceOwner *owner)
 {
     struct ContactSequenceActor *actor = owner->actors;
-    s32 index = 0;
-    struct ContactSequenceActor *result;
-    do {
-        if (!actor->active) {
-            result = actor;
-            goto done;
-        }
-        ++index;
-        ++actor;
-    } while (index <= 7);
-    result = NULL;
-done:
-    return result;
+    s32 i;
+    for (i = 0; i < 8; i++, actor++) {
+        if (!actor->active)
+            return actor;
+    }
+    return NULL;
 }
 
 struct ContactSequenceActor *
