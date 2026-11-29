@@ -2595,3 +2595,8 @@ src/ui/pause/inventory_grid.c	InventoryGrid_ShowNumber	minor	-	2	pass2: parallel
 src/ui/pause/map/MapMenu_DrawLocationIcons.c	MapMenu_DrawLocationIcons	minor	-	2	pass2: unused outer k removed
 src/ui/town/shop/Shop_BeginSaleConfirmation.c	Shop_BeginSaleConfirmation	minor	-	1	pass2: message temps removed
 src/ui/pause/status/PauseMenu_UpdateQuantityInput.c	PauseMenu_UpdateQuantityInput	minor	-	1	pass2: named buttons, balance cap and cursor frames
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ClearEquippedItemState	minor	-	1	pass2: array subscript form changes registers; pointer-plus-index is the matching spelling
+src/ui/pause/display/scene_hud.c	SceneHud_ShowActionPreview	minor	-	1	pass2: single-expression sum reorders the additions (2 variants, one with the offset named)
+src/ui/pause/display/MotionSequence_AdvanceAfterDelay.c	MotionSequence_AdvanceAfterDelay	minor	-	1	pass2: unused alias macro removed in the 'call functions by their own names' commit
+src/ui/pause/inventory/MotionSequence_ResolveSelection.c	MotionSequence_ResolveSelection	minor	-	1	pass2: unused alias macro removed in the 'call functions by their own names' commit
+src/ui/pause/inventory/PauseInventory_BeginConsumableSortConfirmation.c	PauseInventory_BeginConsumableSortConfirmation	minor	-	1	pass2: const prototype; cast gone
