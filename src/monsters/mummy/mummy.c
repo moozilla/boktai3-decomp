@@ -59,8 +59,7 @@ void Mummy_OnAttackCollision(u8 *unused, struct ContactCollider *obj, u8 *input)
             base->base.hitReactionFlags = 4;
             base->base.hitAttributes = 0;
             {
-                struct ContactCollider *collider = &base->base.colliderA;
-                collider->cost = 1;
+                (&base->base.colliderA)->cost = 1;
             }
             base->base.reactionSoundVariant = base->base.colliderA.cost;
             base->base.colliderA.responseParameter = 1;
