@@ -2328,7 +2328,6 @@ void Axe_SpawnHeadingBurst(struct ChaseActor *actor, s32 count)
     struct ContactPosition offset;
     struct ContactPosition velocity;
     struct ContactPosition position;
-    s32 x, z, x2, z2;
 
     range.x = 120;
     range.y = 60;
@@ -2338,12 +2337,11 @@ void Axe_SpawnHeadingBurst(struct ChaseActor *actor, s32 count)
     ZeroFill8(&velocity);
     offset.x = -140;
     offset.z = -140;
-    x = Burst080FC094_Scale(offset.x * gUnk_086149C4[(drawable->attribute + 64) & 255]);
-    z = Burst080FC094_Scale(offset.z * gUnk_086149C4[drawable->attribute]);
-    position.x = x + z + position.x;
-    x2 = Burst080FC094_Scale(-(offset.x * gUnk_086149C4[drawable->attribute]));
-    z2 = Burst080FC094_Scale(offset.z * gUnk_086149C4[(drawable->attribute + 64) & 255]);
-    position.z = x2 + z2 + position.z;
+    position.x = (Burst080FC094_Scale(offset.x * gUnk_086149C4[(drawable->attribute + 64) & 255])) +
+                 (Burst080FC094_Scale(offset.z * gUnk_086149C4[drawable->attribute])) + position.x;
+    position.z = (Burst080FC094_Scale(-(offset.x * gUnk_086149C4[drawable->attribute]))) +
+                 (Burst080FC094_Scale(offset.z * gUnk_086149C4[(drawable->attribute + 64) & 255])) +
+                 position.z;
     SceneParticleBurst_CreateWithPause(&position, &velocity, &range, count, 2, 4);
 }
 
