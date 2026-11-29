@@ -1,3 +1,4 @@
+#include "engine/word_flags.h"
 #include "engine/math/math_shift.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_control_motion.h"
@@ -30,12 +31,9 @@ void SceneActorControl_TickGroundBob(struct ChaseActor *actor)
             return;
         }
         if ((s16)actor->base.heightOffset <= 259) {
-            {
-                u32 mask = 1;
-                if (Test(*stateFlags, mask)) {
-                    actor->base.body.position.y = actor->base.groundHeight;
-                    return;
-                }
+            if (WordFlags_Has(1, stateFlags)) {
+                actor->base.body.position.y = actor->base.groundHeight;
+                return;
             }
             actor->base.heightOffset += Math_ShiftTowardZero(gUnk_086149C4[state->phase], 9);
             if (state->phase <= 63) {
