@@ -42,6 +42,7 @@ void SabataImpact_CopyContact(struct ContactCollider *attack, struct ContactColl
     struct SabataActorImpact *boss = actor;
     u32 rewardMask;
     u32 attributes;
+    u32 one;
     Collision_CalculateDamageResponse(attack, defense);
     actor->damage = defense->cost;
     if (TestColliderFlags(attack, 0x100))
@@ -54,11 +55,9 @@ void SabataImpact_CopyContact(struct ContactCollider *attack, struct ContactColl
     attributes = attack->reactionFlags;
     boss->contactAttributes = attributes;
     PlayerStats_AddContactHundredths(attack, defense, boss->damageBonus);
-    {
-        u32 one = 1;
-        if (attack->reactionFlags & one)
-            actor->hitByLight = one;
-    }
+    one = 1;
+    if (attack->reactionFlags & one)
+        actor->hitByLight = 1;
     attributes = attack->reactionFlags;
     actor->hitAttributes = attributes;
     actor->response = attack->responseValue;
