@@ -1520,11 +1520,11 @@ void Lun_ChooseDelayedDestination(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern u8 gUnk_08605E70[];
+extern void *gUnk_08605E70[];
 
 void Lun_InitReactionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = (void **)gUnk_08605E70;
+    actor->base.alternateBehaviorCallbacks = gUnk_08605E70;
 }
 
 static inline void SetFlags(struct RoomActor *s, u16 mask)
