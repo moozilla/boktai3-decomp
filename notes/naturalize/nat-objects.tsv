@@ -1869,3 +1869,30 @@ src/objects/items/item_container.c	Trigger_CreateContainer	minor	-	0	zero stores
 src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_UpdateSprite	minor	-	1	
 src/objects/bat_curtain/breakable_barrier.c	BreakableBarriers_Destroy	minor	-	1	
 src/objects/sliding_doors/SlidingDoors_ScriptReadPosition.c	SlidingDoors_ScriptReadPosition	minor	-	1	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_Hide	minor	-	0	plain forms change the generated code
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_Update	minor	-	0	plain forms change the generated code
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_UpdateBroken	minor	-	0	plain forms change the generated code
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Initialize	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_InitPlacement.c	SlidingDoors_InitPlacement	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_AnimateInactive.c	SlidingDoors_AnimateInactive	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_ScriptLower.c	SlidingDoors_ScriptLower	minor	-	0	plain forms change the generated code
+src/objects/hazards/falling_objects.c	FallingObject_Destroy	minor	-	0	unchanged: the ROM structure or callback prototypes force it
+src/objects/hazards/falling_objects.c	FallingObject_Create	minor	-	0	unchanged: the ROM structure or callback prototypes force it
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_SetPosition	minor	-	0	unchanged: the ROM structure or callback prototypes force it
+src/objects/bat_curtain/breakable_barrier.c	BatCurtain_Create	minor	-	0	unchanged: the ROM structure or callback prototypes force it
+src/objects/sliding_doors/SlidingDoors_Append.c	SlidingDoors_Append	minor	-	0	unchanged: the ROM structure or callback prototypes force it
+src/objects/sliding_doors/SlidingDoors_AnimateActive.c	SlidingDoors_AnimateActive	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_UpdateRaised.c	SlidingDoors_UpdateRaised	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_UpdateLowered.c	SlidingDoors_UpdateLowered	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_EmitRandomEffect	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_EmitRingEffects	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_SelectInteractionState	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_ClearExternalStatus	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_AdjustSlopeMovement	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_StartInteractionEffect	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_BeginRaising.c	SlidingDoors_BeginRaising	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_UpdateRaising.c	SlidingDoors_UpdateRaising	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_UpdateLowering.c	SlidingDoors_UpdateLowering	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_Destroy.c	SlidingDoors_Destroy	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_Init.c	SlidingDoors_Init	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_TestStepDelta	minor	-	1	

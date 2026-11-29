@@ -354,7 +354,7 @@ void TetherActor_UpdateFollowingState(struct TetherActor *actor);
 u32 TetherActor_TestStepPosition(struct ContactPosition *origin, struct ContactPosition *candidate,
                                  u32 mask);
 
-u32 TetherActor_TestStepDelta(struct ContactPackedVector *origin, struct ContactPackedVector *delta,
+u32 TetherActor_TestStepDelta(struct ContactPosition *origin, struct ContactPackedVector *delta,
                               u32 mask);
 
 u32 TetherActor_TestNearDelta(s32 a, s32 b);
@@ -2152,31 +2152,31 @@ u32 TetherActor_TestStepPosition(struct ContactPosition *origin, struct ContactP
     return 1;
 }
 
-u32 TetherActor_TestStepDelta(struct ContactPackedVector *origin, struct ContactPackedVector *delta,
+u32 TetherActor_TestStepDelta(struct ContactPosition *origin, struct ContactPackedVector *delta,
                               u32 mask)
 {
-    struct ContactPackedVector candidate;
+    struct ContactPosition candidate;
     if (!delta->x) {
         candidate = *origin;
         candidate.z += delta->z;
-        if (!TetherActor_TestStepPosition((void *)origin, (void *)&candidate, mask))
+        if (!TetherActor_TestStepPosition(origin, &candidate, mask))
             return 0;
     } else if (!delta->z) {
         candidate = *origin;
         candidate.x += delta->x;
-        if (!TetherActor_TestStepPosition((void *)origin, (void *)&candidate, mask))
+        if (!TetherActor_TestStepPosition(origin, &candidate, mask))
             return 0;
     } else {
         candidate = *origin;
         candidate.x += delta->x;
-        if (!TetherActor_TestStepPosition((void *)origin, (void *)&candidate, mask))
+        if (!TetherActor_TestStepPosition(origin, &candidate, mask))
             return 0;
         candidate = *origin;
         candidate.z += delta->z;
-        if (!TetherActor_TestStepPosition((void *)origin, (void *)&candidate, mask))
+        if (!TetherActor_TestStepPosition(origin, &candidate, mask))
             return 0;
         candidate.x += delta->x;
-        if (!TetherActor_TestStepPosition((void *)origin, (void *)&candidate, mask))
+        if (!TetherActor_TestStepPosition(origin, &candidate, mask))
             return 0;
     }
     return 1;
@@ -2216,8 +2216,7 @@ void TetherActor_UpdateRoamingState(struct TetherActor *actor)
                 delta.x = scale(gUnk_086149C4[(angle + 64) & 255] * 3);
                 delta.y = 0;
                 delta.z = scale(gUnk_086149C4[angle & 255] * 3);
-                if (TetherActor_TestStepDelta((struct ContactPackedVector *)&actor->position,
-                                              &delta, 0x841)) {
+                if (TetherActor_TestStepDelta(&actor->position, &delta, 0x841)) {
                     actor->position.x += delta.x;
                     actor->position.z += delta.z;
                     actor->moving = 1;
@@ -2279,8 +2278,7 @@ void TetherActor_UpdateWanderingState(struct TetherActor *actor)
         delta.x = scale(gUnk_086149C4[(angle + 64) & 255] * 3);
         delta.y = 0;
         delta.z = scale(gUnk_086149C4[angle] * 3);
-        if (TetherActor_TestStepDelta((struct ContactPackedVector *)&actor->position, &delta,
-                                      0x843)) {
+        if (TetherActor_TestStepDelta(&actor->position, &delta, 0x843)) {
             actor->position.x += delta.x;
             actor->position.z += delta.z;
             actor->moving = 1;
