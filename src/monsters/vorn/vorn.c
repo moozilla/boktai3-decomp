@@ -110,16 +110,16 @@ void SceneActor_UpdateDelayedAnimation(struct ChaseActor *s)
 {
     struct Vorn *context = s->base.context;
     if (SceneActorReaction_TakePrepared(s))
-        SceneActorAnimation_SelectDirectionalEntry((void *)s, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&s->base, 0);
     if (context->delayedAnimationTimer) {
         if (--context->delayedAnimationTimer == 0) {
             if (!(context->delayedAnimationFlags & 1))
-                SceneActorAnimation_SelectDirectionalEntry((void *)s, 14);
+                SceneActorAnimation_SelectDirectionalEntry(&s->base, 14);
             else
-                SceneActorAnimation_SelectDirectionalEntryFlags((void *)s, 14, 4);
+                SceneActorAnimation_SelectDirectionalEntryFlags(&s->base, 14, 4);
         }
     } else if (s->base.restart) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)s, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&s->base, 0);
         s->base.stepDone = 1;
     }
 }
