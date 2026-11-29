@@ -318,12 +318,12 @@ void Axe_UpdateOrbitAttack(struct ChaseActor *p, s32 frame)
         s32 i;
         u32 stride = sizeof(struct ContactCollider);
         {
-            struct ContactCollider *c = &p->base.colliderB;
-            c->flags |= 4;
+            struct ContactCollider *c;
+            (&p->base.colliderB)->flags |= 4;
         }
         {
-            struct ContactCollider *c = &p->base.colliderA;
-            c->flags |= 4;
+            struct ContactCollider *c;
+            (&p->base.colliderA)->flags |= 4;
         }
         i = 0;
         do {
