@@ -926,7 +926,7 @@ exports.fight = function* (opts = {}) {
       if (opts.trace) opts.trace({ trance: changed, tranceForm: form, crowd: living().length });
       if (changed) continue;
     }
-    if (target.boss === 'Armor' && pr.tranceAttempt !== interruptions && steps - pr.since >= 8 && exports.darkTranceReady()) {
+    if (target.boss === 'Armor' && pr.tranceAttempt !== interruptions && exports.darkTranceReady()) {
       pr.tranceAttempt = interruptions;
       const changed = yield* exports.enterDarkTrance();
       if (opts.trace) opts.trace({ trance: changed, target: target.addr });
@@ -988,7 +988,14 @@ exports.fight = function* (opts = {}) {
     if (!transformed && (target.barrier || target.boss) && tk && !weapon.gun) tactics.push([[tk, 4], [tk + '+b', 4], [0, 16]]);
     const wait = exports.combatWait(target);
     if (solarTrance || target.boss || wait) tactics.push([[0, wait || 18]]);
-    const root = S.snapshot(), hp0 = hpSum(), life0 = life();
+    const root = S.snapshot(), hp0 = hpSum(), life0 = life(), gauge0 = p.statHundredths;
+    // A boss that only fights back once woken (3466's armor idles until
+    // struck, then hits hard) makes every attack look like a loss: after 40
+    // steps without damage, trade life for damage (hits also fill the trance
+    // gauge, and the armor rule turns Dark at full).
+    if (pr.startHp === undefined) pr.startHp = target.health;
+    const stalled = target.boss && (target.health === pr.startHp || steps - pr.since >= 12);
+    const lifeCost = stalled ? 2 : opts.lifeCost ?? (heavyHits ? 8 : 3);
     const trinityHits = target.boss === 'Hresvelgr' ? exports.hresvelgrTrinityHits : null;
     const hits0 = trinityHits?.();
     // The session clock rewinds immediately when a speculative branch is restored.
@@ -1000,7 +1007,7 @@ exports.fight = function* (opts = {}) {
         for (const [k, n] of t) yield g.press(k, n);
         if (exports.where().scene !== scene) continue;  // walked out through a door
         const mid = S.snapshot();
-        const look = opts.look ?? (longPreview ? exports.solarTranceLook(S.frame - decisionFrame) :
+        const look = opts.look ?? (forced ? 60 : longPreview ? exports.solarTranceLook(S.frame - decisionFrame) :
           target.boss ? (heavyHits ? 120 : 60) : weapon.gun ? 40 : 20);
         if (look > 0) yield g.press(0, look);
         if (exports.where().scene !== scene) continue;
@@ -1009,12 +1016,18 @@ exports.fight = function* (opts = {}) {
         const lost = life0 - life();
         const spent = Math.max(0, weapon.energy - exports.weapon().energy);
         const trinityCost = trinityHits ? exports.hresvelgrTrinityCost(hits0, trinityHits(), target.health) : 0;
-        const score = dealt - (opts.lifeCost ?? (heavyHits ? 8 : 3)) * lost - trinityCost - spent / 8 - dist / 400 - (life() > 0 ? 0 : 10000);
+        // Stalled: hits that fill the trance gauge count too (the Dark rule).
+        const gauge = stalled ? Math.max(0, p.statHundredths - gauge0) : 0;
+        const score = dealt + gauge - lifeCost * lost - trinityCost - spent / 8 - dist / 400 - (life() > 0 ? 0 : 10000);
         if (!best || score > best.score) best = { score, t, mid };
       }
       return best;
     };
-    let best = yield* searchTactics(tactics);
+    // Stalled on a boss: commit to stepping in and striking, since a single
+    // preview sees only the first hit, which wakes it and deals nothing.
+    const forced = stalled && !transformed ? DIRS8.map((k) => Array.from({ length: 6 }, () => [[k, 6], [k + '+b', 2], [0, 14]]).flat()) : null;
+    let best = yield* searchTactics(forced || tactics);
+    if (forced && opts.trace) opts.trace({ forced: best?.t[0][0], score: best && Math.round(best.score) });
     // Compare the best short move and both trance attacks at the same frame.
     // Keep only the initial action so the player can still react afterward.
     if (best && tranceTactics.length) best = (yield* searchTactics([best.t, ...tranceTactics], true)) ?? best;
