@@ -21,6 +21,7 @@ position. The run used the source port and the worktree-local mGBA harness.
 | Earth lens, hit switches | 74 | 3446 | 437,560 | 4,763 |
 | Armor in 3466, beehive | 78 | 3466 | 494,578 | 4,933 |
 | Spider fix, 3522 entry event | 79 | 3670 | 646,101 | 4,958 |
+| Candle shutters, red key in 3532 | 80 | 3532 | 663,284 | 4,977 |
 
 The Bronze Armor reward in scene 2803 reused storage after `Armor_Destroy`
 unregistered the body. `TerrainOverlay_Update` still had that body in its
@@ -364,3 +365,36 @@ non-pit cell in line with one, one to three cells away.
 came back through 3670.
 Replayed with `--scenes 0 --verify --coverage`, it matched the ROM at
 frame 646,101: 4,958 of 11,384 functions executed.
+
+## Story 80: candles from a moving floor, a ledge along a wall
+
+3522's entry dialogue sends Django for a key. The route to it runs
+through two candle shutters and a narrow ledge.
+
+* 3522's CD23 opens once its two candles (proc_3527, proc_3528) are
+  lit. They stand on wall cells across a pit, and the only cells in line
+  with them, three to the south, are the track of the room's moving
+  floor. The earlier attempts shot from fixed cells, or faced "up",
+  which on this isometric screen is diagonal. `hitAt` now hands such
+  targets to `hitFromMovingFloor`. It boards the floor at a stop with a
+  reachable landing, faces the target and fires each time the floor
+  carries the player into line. Then it rides back and steps off.
+  `hitReachable` counts a track cell in line as reachable. Both candles
+  lit with one Flame shot each.
+* 3675 has five more candles (proc_3678) on CD23, all in line with its
+  floor track, but the floor's landings lie past two cell gates at
+  (11,6) and (12,6). Those cells are authored pits that a CellGate
+  holds only while `PassageBarrier_TestPassage` passes: tether mode 4
+  (`Player_UpdateTerrainSidestep`, flat against a wall) on coordinate
+  axis 1 or 7, or the Redshroom's mode 5. Walking on drops the player.
+  Pushing into the wall north of them enters the sidestep. Holding up
+  (the wall's key and west together) slides along it. `navigate` now
+  crosses a run of gated cells this way (`hugAcross`), and
+  `floorGaps` no longer counts gate cells as moving-floor gaps.
+* Live candles wait while one of the room's story arrivals is still
+  due, so the candle menu no longer opens over 3522's entry event.
+
+3675's CD23 led on through 3682 to 3532, where the red key's pickup
+sets story 80.
+Replayed with `--scenes 0 --verify --coverage`, it matched the ROM at
+frame 663,284: 4,977 of 11,384 functions executed.
