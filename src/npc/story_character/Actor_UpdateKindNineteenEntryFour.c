@@ -7,6 +7,9 @@ void Actor_UpdateKindNineteenEntryFour(u32 a, struct SceneActor *p)
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
+            case 19:
+                r = 4;
+                break;
             case 4:
             case 5:
             case 6:
@@ -32,11 +35,6 @@ void Actor_UpdateKindNineteenEntryFour(u32 a, struct SceneActor *p)
             case 27:
             case 28:
             case 29:
-                r = 0;
-                break;
-            case 19:
-                r = 4;
-                break;
             default:
                 r = 0;
                 break;
