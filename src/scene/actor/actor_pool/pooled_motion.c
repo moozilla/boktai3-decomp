@@ -18,20 +18,16 @@ void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 void MotionPool_InitializeSlot(struct MotionPool *pool, struct MotionPoolSlot *slot, s32 index)
 {
     struct MotionPoolParams *params = &slot->params;
-    struct ContactSwarmGraphics *graphics;
-    struct ContactCollider *collider;
     struct ContactPosition *velocity;
     MotionPool_InitializeParams(params);
     slot->frame = 0;
     ZeroFill8(&slot->velocity);
-    graphics = &slot->graphics;
-    AnimData_Load(graphics, params->graphicResource);
-    Sprite_InitUnlinked(&slot->sprite, graphics, 1);
-    collider = &slot->collider;
-    Collider_Init(collider, 0, 0x2001, 0, 0x10, &params->bounds, &params->offset);
-    Collider_SetCallback(collider, MotionPool_FinishOnResourceContact, slot);
-    Collider_SetAttackProperties(collider, params->resourceId, params->cost, params->contactMode,
-                                 params->contactFlags, params->option);
+    AnimData_Load(&slot->graphics, params->graphicResource);
+    Sprite_InitUnlinked(&slot->sprite, &slot->graphics, 1);
+    Collider_Init(&slot->collider, 0, 0x2001, 0, 0x10, &params->bounds, &params->offset);
+    Collider_SetCallback(&slot->collider, MotionPool_FinishOnResourceContact, slot);
+    Collider_SetAttackProperties(&slot->collider, params->resourceId, params->cost,
+                                 params->contactMode, params->contactFlags, params->option);
 }
 
 void MotionPool_HideSlot(struct MotionPool *pool, struct MotionPoolSlot *slot, s32 index)
