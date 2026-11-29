@@ -1939,23 +1939,19 @@ u32 TetherActor_SelectNextState(struct TetherActor *p)
         case 3:
         case 4:
             if (gPlayers[0]->tetherMode == 6)
-                goto r1;
-            break;
-        case 1:
-            if (gPlayers[0]->tetherMode == 6) {
-            r1:
                 return 1;
-            }
+            return p->state;
+        case 1:
+            if (gPlayers[0]->tetherMode == 6)
+                return 1;
             return 0;
         case 0x10:
             if (gPlayers[0]->tetherMode == 6)
-                goto r11;
-            break;
-        case 0x11:
-            if (gPlayers[0]->tetherMode == 6) {
-            r11:
                 return 0x11;
-            }
+            return p->state;
+        case 0x11:
+            if (gPlayers[0]->tetherMode == 6)
+                return 0x11;
             return 0x10;
     }
     return p->state;
