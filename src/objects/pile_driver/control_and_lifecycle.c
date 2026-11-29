@@ -815,9 +815,9 @@ void PileDriver_SubmitPlayerMidpoint(struct PileDriver *panel)
 {
     struct PileDriverInteractionPackedPosition position;
     struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
-    position.x = ((u32)(player->position.x + panel->origin.x) << 15) >> 16;
-    position.y = (u16)player->position.y + 150;
-    position.z = ((u32)(player->position.z + panel->origin.z) << 15) >> 16;
+    position.x = ((player->position.x + panel->origin.x) << 15) >> 16;
+    position.y = player->position.y + 150;
+    position.z = ((player->position.z + panel->origin.z) << 15) >> 16;
     Camera_SetPosition(&position);
 }
 
