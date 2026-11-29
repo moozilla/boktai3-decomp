@@ -1384,6 +1384,8 @@ void PairedSceneActor_UpdateHalves(struct VanargandAttackPair *actor)
     u8 *state;
     u32 *timer;
     u32 mask;
+    void **table;
+    void **callback;
     if (!(gEnginePauseFlags & 7)) {
         mask = 4;
         timer = &actor->halves[0].stateTimer;
@@ -1399,11 +1401,9 @@ void PairedSceneActor_UpdateHalves(struct VanargandAttackPair *actor)
                     sub_081AFF98(half);
                     sub_081AF7F4(half);
                     state[3] = paused;
-                    {
-                        void **table = gPairedSceneHalfStateCallbacks;
-                        void **callback = (void **)((*state << 2) + (u32)table);
-                        sub_08249244(actor, half, *timer, *callback);
-                    }
+                    table = gPairedSceneHalfStateCallbacks;
+                    callback = (void **)((*state << 2) + (u32)table);
+                    sub_08249244(actor, half, *timer, *callback);
                 }
                 PairedSceneActor_UpdateHalfPresentation(actor, half);
                 ++*timer;
