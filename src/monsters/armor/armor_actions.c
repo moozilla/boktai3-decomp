@@ -169,10 +169,9 @@ void Armor_SpawnPairedProjectiles(struct ArmorProjectileActor *p)
     u16 *out = pos;
     u16 *base = p->position;
     for (; i < 2; i++) {
-        const struct ArmorProjectileActorProjectileOffset *offset = &(gUnk_0824EFDC)[direction + i];
-        out[0] = base[0] + offset->x;
-        out[1] = base[1] + offset->y;
-        out[2] = base[2] + offset->z;
+        out[0] = base[0] + (&(gUnk_0824EFDC)[direction + i])->x;
+        out[1] = base[1] + (&(gUnk_0824EFDC)[direction + i])->y;
+        out[2] = base[2] + (&(gUnk_0824EFDC)[direction + i])->z;
         ActorEffect_Spawn(pos, owner + 0x30, p->projectileParam, 20, 0x40000, 30, 20, 120, 240,
                           ((i << 6) + p->direction - 32) & 255);
     }
