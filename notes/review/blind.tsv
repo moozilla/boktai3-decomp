@@ -11321,6 +11321,159 @@ src/ui/town/town_map.c	TownMap_UpdateAnimations	minor	flag-accessor,pointer-temp
 src/ui/town/town_map.c	TownMap_UpdateOpeningDelay	natural			f84fe69c20c7	98f22bff27
 src/ui/town/town_map.c	TownMap_UpdateScriptDelay	natural			ff80d3f8a575	98f22bff27
 src/ui/town/town_map.c	TownMap_UpdateSelection	natural			78f81f3ae934	98f22bff27
+src/ui/widgets/input_grid/SceneInput_BeginChoice.c	SceneInput_BeginChoice	natural			cefb52f2a71d	98f22bff27
+src/ui/widgets/input_grid/SceneInput_BeginPairTransition.c	SceneInput_BeginPairTransition	minor	cast-noise	`pair->widgets[i].position = *(const struct ContactPosition *)&starts[i];` reinterprets one position struct as another, and an `unused` parameter is carried.	60509165248a	98f22bff27
+src/ui/widgets/input_grid/SceneInput_DestroyGlyphPair.c	SceneInput_DestroyGlyphPair	natural			f89a8055e950	98f22bff27
+src/ui/widgets/input_grid/SceneInput_DestroyMarkerPair.c	SceneInput_DestroyMarkerPair	natural			831b5da4cbaf	98f22bff27
+src/ui/widgets/input_grid/SceneInput_GetGridPosition.c	SceneInput_GetGridPosition	natural	magic-numbers		2acbea8a0260	98f22bff27
+src/ui/widgets/input_grid/SceneInput_GetGridSelection.c	SceneInput_GetGridSelection	natural			a03f881c5838	98f22bff27
+src/ui/widgets/input_grid/SceneInput_GetNavigationKeys.c	SceneInput_GetNavigationKeys	natural			f4b170241f12	98f22bff27
+src/ui/widgets/input_grid/SceneInput_InitGlyphPair.c	SceneInput_InitGlyphPair	natural			a266565a9513	98f22bff27
+src/ui/widgets/input_grid/SceneInput_InitGrid.c	SceneInput_InitGrid	natural			a3bcdaebb199	98f22bff27
+src/ui/widgets/input_grid/SceneInput_InitMarkerPair.c	SceneInput_InitMarkerPair	natural			fce272cfc43e	98f22bff27
+src/ui/widgets/input_grid/SceneInput_MapGlyphIndex.c	SceneInput_MapGlyphIndex	natural			26733463585d	98f22bff27
+src/ui/widgets/input_grid/SceneInput_MoveDown.c	SceneInput_MoveDown	natural			c5dd4ee9d841	98f22bff27
+src/ui/widgets/input_grid/SceneInput_MoveLeft.c	SceneInput_MoveLeft	natural			98096ad69ead	98f22bff27
+src/ui/widgets/input_grid/SceneInput_MoveRight.c	SceneInput_MoveRight	natural			b0ba57eaa600	98f22bff27
+src/ui/widgets/input_grid/SceneInput_MoveUp.c	SceneInput_MoveUp	natural			f6321eaaf380	98f22bff27
+src/ui/widgets/input_grid/SceneInput_NavigateGrid.c	SceneInput_NavigateGrid	natural			b1888524c794	98f22bff27
+src/ui/widgets/input_grid/SceneInput_PositionCursor.c	SceneInput_PositionCursor	minor	cast-noise	`SceneInput_GetGridPosition((void *)&animSprite->position, grid->selection);` casts the sprite position to a void pointer to reach another struct type.	ead067fcdbeb	98f22bff27
+src/ui/widgets/input_grid/SceneInput_RebuildGrid.c	SceneInput_RebuildGrid	minor	control-flow	The `cells[8][column] = -1` clear loop is written out three times across the `if`/`else if` branches, and cells[row + 4] rows are cleared then refilled.	2a36af7619a4	98f22bff27
+src/ui/widgets/input_grid/SceneInput_RestoreSelection.c	SceneInput_RestoreSelection	natural			2b6400a881ee	98f22bff27
+src/ui/widgets/input_grid/SceneInput_SaveSelection.c	SceneInput_SaveSelection	natural			189e64ecf0c4	98f22bff27
+src/ui/widgets/input_grid/SceneInput_SetGlyphPair.c	SceneInput_SetGlyphPair	natural			bc46ffd3cb50	98f22bff27
+src/ui/widgets/input_grid/SceneInput_SetGridFlags.c	SceneInput_SetGridFlags	natural			1ad028de4c31	98f22bff27
+src/ui/widgets/input_grid/SceneInput_TestGridFlags.c	SceneInput_TestGridFlags	minor	flag-accessor	`SceneInput_TestGridFlags(grid, mask)` only returns `grid->flags & mask`, where a person writes the operator at the site.	d2c4d4a63f01	98f22bff27
+src/ui/widgets/input_grid/SceneInput_TickChoice.c	SceneInput_TickChoice	natural			6072f0e70321	98f22bff27
+src/ui/widgets/input_grid/SceneInput_TickPairTransition.c	SceneInput_TickPairTransition	natural			6b085c6cad74	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_CopyEntries	natural			d5cd67a6e98f	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_Create	natural			40d0854f9d1a	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_Destroy	natural			6ccab6013261	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_EnableInput	natural			ace2148af80e	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_FindEntryAtPosition	minor	parked-constant	`u32 mask = 1;` is declared inside the loop only to be used in `bounds.flags & mask`.	d2e5aed89346	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_GetEntry	natural			da5a1de5b837	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_Hide	natural			52ab24882d82	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_Initialize	natural			b108abdf47a1	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_OnDestroy	natural			aec9858a0da5	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_OnHidden	minor	parked-constant	`u32 m = 1; cursor->stateFlags |= m;` parks the flag in a local.	98039a572dec	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_OnSelectionFlag	natural			7e9a4cedb2e4	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_ProcessInput	contrived	cast-noise,parked-constant,pointer-temp,control-flow	`EntryForIndex` computes the entry through a null-pointer offsetof and `mask = 1;` is parked, with `s16 *position = &cursor->position.x` indexed as position[0]/position[1] and the left/right branches duplicated.	f777036650d3	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_SelectNearestEnabledEntry	minor	parked-constant	`u16 one = 1; if (!(cursor->entries[i].bounds.flags & one))` parks the literal 1 in a local.	144cab126c2a	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_SetPositionFromSelection	natural			dbfc90639c81	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_SetSelection	natural			0d1cc57fb927	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_SetSelectionFlag	natural			db99144fd397	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_SetUpdate	natural			c5b89d615155	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_TickShake	natural			473df8f6e531	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_UpdateInput	minor	parked-constant	`u32 m; ... m = 2; cursor->stateFlags |= m;` parks the flag in a local.	227073596251	98f22bff27
+src/ui/widgets/menu_cursor.c	MenuCursor_UpdateState	contrived	decl-order,parked-constant,pointer-temp,cast-noise	A bare block holds `u32 one = 1;` and `state = &cursor->stateFlags;`, with `u32 clear = ~2;` and `mask = 2;` locals and `EntryForIndex` (null-offsetof) used for the entry lookup.	72f9131aa0c1	98f22bff27
+src/ui/widgets/selection_menu.c	Presentation_SetActorIconFrame	natural	naming		0ae1d94265f9	98f22bff27
+src/ui/widgets/selection_menu.c	Presentation_SetItemGraphic	natural	naming		86a7a751283d	98f22bff27
+src/ui/widgets/selection_menu.c	Presentation_ShowItemDescription	minor	cast-noise	`Script_ParseStringRef((void *)q)` and `(u32)Text_LookupString(s + *p)` pass pointers through u32 casts.	148bd96348ea	98f22bff27
+src/ui/widgets/selection_menu.c	Presentation_UpdateActorGraphic	minor	decl-order	A bare block `{ u32 resource = Presentation_SelectGraphicResource(actor); ... }` exists only to scope one temporary.	7de6dbaa8f61	98f22bff27
+src/ui/widgets/selection_menu.c	Presentation_UpdateItemGraphic	natural			cbdb65b68e9e	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_ActorAvailability	natural			76dcbb39cbd0	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_AdvanceChoice	natural			d893938c1994	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_AnimateChoice	natural			f6bf26fe6bef	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_Back	natural			b381f3828247	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_CallConfirmScript	natural			ead239320e0b	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_Choose	minor	control-flow,magic-numbers	Two near-identical case blocks duplicate the whole stats-page and navigation logic with bare `gPadState[1] & 1` and `0x192` constants.	abd4b2193a80	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_Close	natural			a23b2a6ad207	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_ConfigureLayers	natural			9751262cf652	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_Confirm	natural			ef73490ab813	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_ConsumeCallbackFlag	natural			c273e076bb0c	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_Create	natural			d5de9dd70d43	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_Destroy	natural			a449c7823173	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_DrawStatistics	minor	parked-constant	`s16 k2 = 10;` parks a literal that is then passed as `Text_DrawNumber(0, k2, 9, ...)`.	250cabcd0d2d	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_GetIconPalette	natural			68f5b0c7806d	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_HandleHorizontalInput	natural	magic-numbers		216ddcf0d584	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_Hide	minor	pointer-temp	`g = &p->panels[0]; g->flags |= 1; g = &p->panels[1]; g->flags |= 1;` uses a reused pointer local where the field would be written directly.	ee76f2b5f6a3	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_HideMarkers	natural			621f25723dbb	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_InitCursors	natural			06112bc059d5	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_InitHighlight	natural			ec7d00cbe21b	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_InitIconGrid	minor	pointer-temp	`heading = &p->heading;` is a pointer local used only for one call right after setting position.	72aa2a78b367	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_InitMarkers	natural			c6f1f93dd4d1	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_InitPanel	natural			f55f2282eabb	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_Initialize	contrived	control-flow	The keyword parsing jumps between `goto fail;` and `goto configure;` labels with `fail: return -1; configure:` placed mid-function, which nobody would write.	7feba6074005	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_ItemAvailability	minor	control-flow	Three `else if` branches each execute the identical `p->availableSlots &= ~(1 << i);`.	0907c9a1803a	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_NavigateGrid	contrived	control-flow,pointer-temp,parked-constant,magic-numbers	`int pressedUp = gPadState[1] & 0x40; u16 *held = gPadState;` and `int left = 0x10; left &= keys;` split the same tests into odd temporaries and mixed spellings.	857302197bdb	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_OpenActorPage	natural			3a1c3dd20af6	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_PlaySelectionSound	natural	magic-numbers		ebdfd1a4257c	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_PopulateActors	natural			6f60ef2dff36	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_PopulateItems	natural			5e3fdfef158c	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_PositionCursors	natural			efde25ed35c8	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_PositionEquipmentMarkers	natural			c777aed7bb6c	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_PositionInventoryMarkers	minor	control-flow	`if (i <= 7) index = *(i + gGameState->inventory); else index = -1;` tests a condition that is always true inside `for (i = 0; i < 8; i++)`.	9d82c6de0a3a	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_RefreshActorPage	natural			1ac772185192	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_RefreshItemPage	natural			f1df7e12dec2	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_RemoveCursors	natural			cace18644cf8	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_RemoveHighlight	natural			30cf65895fa6	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_RemoveIconGrid	natural			1b6f526930e9	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_RemoveMarkerAnim	natural			53a26490dba0	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_RemovePanel	natural			eef4dfbbdc84	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_ReviewChoice	minor	decl-order,control-flow	A bare block `{ struct SelectionMenuActor *actor = ... }` scopes one temporary and the hide/flag/Back sequence is duplicated in two branches.	72abc42f3926	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_SetActorIcon	minor	control-flow	`Presentation_SetActorIconFrame(p, q, r); q->flags &= ~1;` repeats the flag clear the callee already performs.	ce5af315a4cb	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_SetCallback	natural			4c71ceb4bbfb	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_StartAnimateChoice	natural			f26acd5d8626	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_StepCursors	natural			d66306439ce9	98f22bff27
+src/ui/widgets/selection_menu.c	SelectionMenu_Update	natural			a63f745c4893	98f22bff27
+src/ui/widgets/selection_panel/RecordPanel_Destroy.c	RecordPanel_Destroy	natural			67477f976f08	98f22bff27
+src/ui/widgets/selection_panel/RecordPanel_ResetInstance.c	RecordPanel_ResetInstance	natural			21d3800d4f15	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	Hud_InitConfigMenu	natural	magic-numbers		283158c63cb7	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigFirstValueBounds	natural	magic-numbers		ef099416c5a8	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigSecondValueBounds	natural	magic-numbers		6e574b3864e2	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigThirdValueBounds	natural	magic-numbers		7057fe107fa9	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_ProcessOptionInput	natural	magic-numbers		696a7ef08797	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_RefreshAllOptionText	natural			563adc73521c	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_RefreshOptionText	natural	magic-numbers		65b009029cb1	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_BeginSleepPrompt	natural			465c2b72ffb7	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_InitConfigChoice	natural			052cf2c14a7c	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_UpdateConfigChoice	natural			fb6cd1db1498	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_ConfirmSettings	natural			9cb1ab13b6b7	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_ProcessChoice	natural			cd79e74c29f8	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_UpdateCursor	contrived	pointer-temp,decl-order,parked-constant	`u8 *row = &menu->settingsRow;` and bare blocks with `s32 y` and `s8 first = 0x4e;` exist only to shape evaluation, and the y expression is computed twice.	6956f18bace1	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_WaitConfirmDelay	natural			2ad9c188953c	98f22bff27
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_WaitThenSleep	natural			4b180ce89bd1	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	Hud_UpdateBlendRamp	natural			6a270a5fe1e5	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_EnterPrompt	natural			fc674aff75a9	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_InitSleepTab	natural			08aa72827e9f	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_RestoreDisplayState	minor	parked-constant,decl-order	`bgEnable = 0x100; flags = gDispCntShadow; flags &= ~bgEnable; flags &= ~0x200;` splits one mask into separate statements via a temporary.	9570cb6da370	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_SaveDisplayState	minor	parked-constant,decl-order	`bgEnable = 0x100; flags &= ~bgEnable; flags &= ~0x200; flags &= ~0x400; flags &= ~0x800;` splits one mask into four statements via a temporary.	44593a1aa789	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_BeginTimedMessage	natural			089d56c31b8a	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_ConfigureVariantSlot	natural			896e9d1ea142	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FindNextEnabledEntry	natural			e0dae74efd7a	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FindPreviousEnabledEntry	natural			4a1ede242874	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FinishFailedResult	natural			7e4b85a905ef	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FinishSuccessfulResult	natural			6f51937a59c0	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_SelectResultPhase	natural			1378e0f8a777	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_UpdateEntryFade	natural			41687dbea904	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	SceneHud_UpdatePageInput	natural	magic-numbers		2815ef502ddc	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	SelectionPanel_ConfirmTransition	natural			dd8b5a472dbe	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	SelectionPanel_ProcessFlaggedChoice	natural			e3b285c2abe5	98f22bff27
+src/ui/widgets/selection_panel/scene_dialog.c	SelectionPanel_ProcessSecondChoice	natural			4fa3301536cb	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_ClearTextWindows	minor	control-flow	`TextWindow_Clear(panel->windows[0]); for (i = 0; i < 6; i++) TextWindow_Clear(panel->windows[i + 1]);` splits one seven-window clear into a call plus an offset loop.	30acd27b15e5	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_Close	natural			6c2be51eb9f4	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_CommitSelection	contrived	control-flow,cast-noise	`if (&context->exchangeValue)` tests an address that is never null, and `*(u8 *)&context->exchangeValue = ...` casts to write the low byte.	3d048d525ce2	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_Create	minor	cast-noise	`return (void *)gConfirmPanel;` casts an integer global back to a panel pointer.	95f62d5daa37	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_GetSelection	minor	control-flow	`switch (panel->page) { default: return 0; case 0: index = 0; break; case 1: index = 6; break; }` is a switch with a default-first return where `page * 6 + column` would do.	f76b7165b32e	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_HandleInput	natural	magic-numbers		04b8e8731815	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_HideDisplayObjects	natural			56cdafb6980a	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitEntryIds	natural	magic-numbers		0af611a30360	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitPreview	natural			48025b16bdaa	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeFromScript	minor	cast-noise	`gConfirmPanel = (u32)panel;` stores a pointer in an integer global, and the link/non-link branches duplicate five identical assignments.	dbe8402f4c92	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeTextState	natural			2a5a8a883953	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeWidgets	natural			2c9eb7b19205	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_OnCloseRequested	natural			3417f6ea86fa	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_OnDestroy	natural			a62020e3c1cb	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_OnTransitionIdle	natural			a571450179a1	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_PositionWidgets	minor	control-flow	`case 7:` and `case 8:` assign identical `0x60, 0x10` positions as separate branches, and the loop-switch sets mostly zeros.	619376673e3e	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RemoveWidgets	natural			f6f93e5a6520	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RunCancelScript	natural			4b431701a460	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RunSelectionScript	natural			05f83d07b65b	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_Update	natural			ebe19c5fc241	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateCancelTransition	natural			7be6333ac5b6	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateConfirmTransition	natural			55ed202fc34f	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateDescription	natural			bb55fb8045be	98f22bff27
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateInput	minor	pointer-temp	`cb = SelectionPanel_UpdateCancelTransition; panel->update = cb;` goes through a function-pointer local and hand-sets update/entering/state instead of calling SelectionPanel_SetState as the branch above does.	dff64a76e4b6	98f22bff27
 src/ui/world_map.c	PositionMotion_InitTimedInterpolation	natural			1cfc29d134ca	98f22bff27
 src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	cast-noise,magic-numbers	`(u8 *)gBgPaletteBuffer + 0x40` casts and bare offsets like `base + 0xc0` and `0x04000018` appear in every case.	d6264395e8fc	98f22bff27
 src/ui/world_map.c	WorldMap_BeginFadeIn	natural			7be3f1450a53	98f22bff27
