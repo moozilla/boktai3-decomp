@@ -2219,3 +2219,9 @@ src/effects/particles/tether_rings/TetherRing_InitializeParticles.c	TetherRing_I
 src/effects/sprites/display_track/DisplayTrack_CreateManagerFromScript.c	DisplayTrack_CreateManagerFromScript	minor	-	1	bare block removed
 src/effects/sprites/sprite_effect_controller/SpriteEffectController_LoadSpriteResources.c	SpriteEffectController_LoadSpriteResources	minor	-	1	raw byte offset removed
 src/effects/particles/linear_motes.c	LinearMote_Remove	minor	-	1	bare block removed
+src/effects/particles/scene_debris.c	SceneDebris_Create	minor	-	0	case 0 duplicates default; removing or merging the label changes the compare chain agbcc emits
+src/effects/particles/projectile_motes.c	ProjectileMote_CreateBatch	minor	-	0	plain flag test folds differently; boolean-returning helper with parked mask stays
+src/effects/particles/debris_motes.c	EffectSlot_Release	minor	-	0	casts come from u32 global in shared engine/ram.h
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_UpdateParticles	minor	-	0	emitter->count-- inline changes address reuse of emitter; helper stays
+src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithFlag	minor	-	1	pointer parameters typed; casts removed
+src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithoutFlag	minor	-	1	pointer parameters typed; casts removed
