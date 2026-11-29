@@ -699,14 +699,12 @@ void PlayerClone_InitConfig(struct PlayerCloneConfiguration *p)
     p->lifetime = 0x3c;
     p->speed = 0x10;
     p->angle = 0;
-    {
-        p->operation.attack = 0x1e;
-        p->operation.element = 0x1e;
-        p->primaryPower = 0x1e;
-        p->secondaryCollider[0] = 0x1e;
-        p->secondaryCollider[1] = 0xf;
-        p->secondaryCollider[2] = 0x1e;
-    }
+    p->operation.attack = 0x1e;
+    p->operation.element = 0x1e;
+    p->primaryPower = 0x1e;
+    p->secondaryCollider[0] = 0x1e;
+    p->secondaryCollider[1] = 0xf;
+    p->secondaryCollider[2] = 0x1e;
 }
 
 void PlayerClone_SetLifetimeAndBehavior(struct PlayerCloneConfiguration *p, u16 a, u32 b, u8 c)
