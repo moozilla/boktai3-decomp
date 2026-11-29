@@ -15,7 +15,7 @@ void Vanargand_InitAnimatedAttachment(struct VanargandPairAttack *s, u8 *t)
     u32 width = 0x280, height = 0x300;
     u8 *obj;
     void *p;
-    coords->x = width;
+    coords->x = 0x280;
     coords->y = height;
     coords->z = width;
     p = ScriptProc_Start(0xCB05, 0xB3DE);
