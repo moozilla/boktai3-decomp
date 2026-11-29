@@ -268,7 +268,7 @@ void Ghoul_UpdateDyingState(struct ChaseActor *actor, s32 frame)
 void Ghoul_UpdateDeathAnimation(struct ChaseActor *actor, s32 frame)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 7);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 7);
         SceneActorChase_ClearMotionFlagComponent(actor, 1);
     }
     if (frame == 0x28)
