@@ -1035,3 +1035,4 @@ src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_OnDamageCo
 src/bosses/count/actor_graphics_and_basic_states.c	sub_08022790	contrived	contrived	0	struct ContactPosition *at = &pos alias: without a pointer the position stays a register-like aggregate (word ops) instead of the ROM halfword stores to the stack slot; plain pos.x/pos.z/pos.y writes differ by 31 insns
 src/bosses/count/CountBats_SetDirectionalSequence.c	CountBats_SetDirectionalSequence	contrived	-	0	(u16)index cast; helper added in include/bosses/count/facing_flips.h (copy of BatFlockBat_GetFacingFlips)
 src/bosses/count/contact_actor_display.c	ContactActor_SetDirectionalSequence	contrived	-	0	(u16)index cast
+src/bosses/hresvelgr/Math_StepTowardTarget.c	Math_StepTowardTarget	contrived	-	0	result = next; return result in the ascending arm keeps that tail shared with the descending one (jump2 cross-jump)
