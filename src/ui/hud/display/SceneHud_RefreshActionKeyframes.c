@@ -7,7 +7,7 @@ void SceneHud_RefreshActionKeyframes(struct SceneHudState *hud)
         Anim_LoadKeyframe(&hud->primaryWidgets[0], &hud->motionResource, 0xC9, 1);
     else
         Anim_LoadKeyframe(&hud->primaryWidgets[0], &hud->motionResource,
-                          (u16)((s8)hud->actionOwner->thresholdMode + 0x184), 1);
+                          (u16)(hud->actionOwner->thresholdMode + 0x184), 1);
     Anim_LoadKeyframe(&hud->secondaryWidgets[0], &hud->motionResource,
                       hud->actionOwner->statModifierContext.actionKind, 1);
 }

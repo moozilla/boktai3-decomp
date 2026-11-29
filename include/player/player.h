@@ -249,7 +249,7 @@ struct Player {
         [0x10]; /* 0x2E8: a struct SceneActorContactNode (scene_actor_contacts.h; not included here, it pulls in engine.h) */
     struct SceneMessageReceiver cueReceiver; /* 0x2F8 */
     struct EquipmentFlagState equipmentState; /* 0x32C */
-    u8 thresholdMode;          /* 0x33C: values 6 through 11 qualify for the scene threshold */
+    s8 thresholdMode;          /* 0x33C: values 6 through 11 qualify for the scene threshold */
     u8 actionEnabled;          /* 0x33D: zero bypasses action mode filtering */
     u8 actionSelectionStamp,
         actionModeValue;     /* 0x33E: cached selection and mode value (tentative) */

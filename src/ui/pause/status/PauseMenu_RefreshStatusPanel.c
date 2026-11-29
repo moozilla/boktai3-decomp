@@ -21,7 +21,8 @@ void PauseMenu_RefreshStatusPanel(struct SceneHudState *p)
 
     if (p->actionOwner && p->controlMode <= 2) {
         Hud_DrawHealthMeter(p, 0, 4, 1, 1);
-        Hud_DrawEnergyMeter(p, 0, 4, 2, p->actionOwner->currentStatB, p->actionOwner->maximumStatB, 1);
+        Hud_DrawEnergyMeter(p, 0, 4, 2, p->actionOwner->currentStatB, p->actionOwner->maximumStatB,
+                            1);
         Hud_DrawPlayerGauge(p, 3, 3);
         StatusPanel_ClearLowerRows(p);
         Hud_UpdateTimedStatusIcon(p);
@@ -29,7 +30,7 @@ void PauseMenu_RefreshStatusPanel(struct SceneHudState *p)
         Hud_UpdateCountdownDigits(p);
         StatusPanel_DrawFirstValue(p);
         StatusPanel_DrawSecondValue(p);
-        if ((s8)p->actionOwner->thresholdMode >= 0) {
+        if (p->actionOwner->thresholdMode >= 0) {
             sel = p->primarySelection;
             icon = p->primaryOptions[sel].icon;
             if (icon > 5) {

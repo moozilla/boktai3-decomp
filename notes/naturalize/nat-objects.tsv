@@ -3913,3 +3913,6 @@ src/player/cutscene/player_script_cues.c	ScriptActor_ShootFromScript	minor	-	1	p
 src/player/cutscene/player_script_cues.c	ScriptActor_StartTimedChargeFromScript	minor	-	1	pass2: durations, sequence and action mode named
 src/player/effects/attack/PlayerAttackEffect_SetEmissionState.c	PlayerAttackEffect_SetEmissionState	minor	-	1	pass2: gPlayerAttackEffect typed struct AttackParticleEffect *; casts removed here, in SetElementMode and SetDefaultPaletteSource
 src/player/effects/recoil_puffs/RecoilPuffPool_Init.c	RecoilPuffPool_Init	minor	-	1	pass2: gRisingSpritePool typed struct RecoilPuffPool *; casts removed here and in GetOrCreate (shared callback casts remain)
+src/player/cutscene/player_cue_commands.c	Player_ConfigureAttachmentEffect	minor	-	1	pass2: destination of the repeated calls is a plain action table; the arguments have no known meaning to name
+src/player/cutscene/player_cue_commands.c	PlayerCue_ReleaseControl	minor	-	1	pass2: removing the test changes the code (shape 4)
+src/player/core/Player_ApplyLatchedActionMode.c	Player_ApplyLatchedActionMode	minor	-	1	pass2: Player::thresholdMode is s8; casts removed here and at the other readers

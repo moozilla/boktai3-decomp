@@ -150,7 +150,7 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
     }
     if (!p->actionEighteenDuration) {
         if (gEngineFlags & 0x1000)
-            effect = WirelessGame_GetSelectedEquipmentEffect((s8)p->thresholdMode) - 1;
+            effect = WirelessGame_GetSelectedEquipmentEffect(p->thresholdMode) - 1;
         else
             effect = Player_GetUsableEnchantment(p);
         if (effect >= 0) {
@@ -1941,9 +1941,9 @@ s32 Player_GetEnchantmentEnergyCost(struct Player *p)
 {
     s32 v;
     s32 pct;
-    if ((s8)p->thresholdMode < 0)
+    if (p->thresholdMode < 0)
         return 0;
-    v = ActorParameter_GetModeValue((s8)p->thresholdMode);
+    v = ActorParameter_GetModeValue(p->thresholdMode);
     pct = 100;
     if (p != 0 && Player_ReadStatusBits(&p->actionFlags, 0x1000))
         pct = 50;
@@ -1983,7 +1983,7 @@ s32 Player_GetUsableEnchantment(struct Player *p)
 {
     if (p->actionSelectionStamp != 0 && Player_CanAffordEnchantment(p) != 0 &&
         (u8)(p->statModifierContext.statBOverrideEnabled - 3) > 1)
-        return (s8)p->thresholdMode;
+        return p->thresholdMode;
     return -1;
 }
 
