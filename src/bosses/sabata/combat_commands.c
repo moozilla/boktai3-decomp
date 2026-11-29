@@ -122,14 +122,13 @@ void SabataState_UpdateRandomAnimation(struct SabataActorStateOwner *owner)
     struct SabataActorState *actor = &owner->actor;
     s32 duration;
     s32 result;
+    u32 state;
     if (SabataState_TakeEntryTrigger(actor)) {
         actor->animationIndex = (RandomValue() >> 8) & 3;
         if (Path_PickRandomPoint(&actor->movementTarget, actor->animationIndex) >= 0)
             actor->animationState = 3;
-        {
-            u32 state = 4;
-            owner->actor.state = state;
-        }
+        state = 4;
+        owner->actor.state = state;
     }
     duration = actor->mode == 1 ? 20 : 60;
     if (ActorMovement_CanReachTarget(actor))
