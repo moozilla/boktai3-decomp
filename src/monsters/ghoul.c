@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_availability.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/collision/contact_actor.h"
 #include "monsters/ghoul.h"
@@ -905,21 +906,6 @@ u8 Ghoul_ReactToContact(struct ChaseActor *actor)
 
 void SceneActor_SetPositionXZ(void *, s32, s32);
 
-static inline u8 Ghoul_ActionsUnavailable(struct ChaseActor *actor)
-{
-    if (actor) {
-        u32 mask = 0x40;
-        if (actor->base.motionFlags & mask)
-            return 1;
-        mask = 0x20000;
-        if (actor->base.statusFlags & mask)
-            return 1;
-        if (actor->base.health <= 0)
-            return 1;
-    }
-    return 0;
-}
-
 static inline u8 Ghoul_TestPendingRoute(struct Ghoul *context, u32 mask, u16 **pending)
 {
     u16 *pointer = &context->discFlags;
@@ -938,7 +924,7 @@ s32 Ghoul_ResumePendingRoute(struct ChaseActor *actor)
     u16 *pending;
     struct ChaseRouteProbe *route;
     void *body;
-    if (Ghoul_ActionsUnavailable(actor))
+    if (SceneActor_ActionsBlocked(actor))
         return 1;
     if (!Ghoul_TestPendingRoute(context, 1, &pending))
         return 1;
