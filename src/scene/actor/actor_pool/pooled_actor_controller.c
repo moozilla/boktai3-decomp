@@ -58,10 +58,9 @@ void Actor_InitControllerFromScript(struct PooledActor *actor)
 void Actor_InitializeSequenceDrawable(struct PooledActor *actor, s32 resourceId, s32 sequenceId,
                                       s32 flags)
 {
-    struct DisplayAnimation *drawable = &actor->drawable;
-    DisplayAnimation_InitializeSequence(drawable, resourceId, sequenceId, flags,
+    DisplayAnimation_InitializeSequence(&actor->drawable, resourceId, sequenceId, flags,
                                         (const struct DisplayPosition *)&actor->body.position);
-    actor->paletteBank = DisplayAnimation_GetTileIndex(drawable);
+    actor->paletteBank = DisplayAnimation_GetTileIndex(&actor->drawable);
 }
 
 void Actor_InitializeKeyframeDrawable(struct PooledActor *actor, s32 resourceId, s32 flags)
