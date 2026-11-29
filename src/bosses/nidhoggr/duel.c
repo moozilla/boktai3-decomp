@@ -1451,6 +1451,8 @@ void *NidhoggrDuelOrb_Create(const struct ContactPosition *, u32);
 
 s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
 {
+    u8 **bank;
+    u32 off;
     struct GridAttackActor *actor = p;
     struct GridAttackPacked pk;
 
@@ -1609,17 +1611,14 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
 
     p->contactReward = Script_GetKeywordValue(0x53, 0);
 
-    {
-        u8 **bank = &gPaletteBankData;
-        u32 off;
-        dst = (u32 *)p->palette;
-        off = 0x2BA0;
-        for (i = 0; i < 16; i++) {
-            palette = *bank + off;
-            CpuSet(palette, dst, 0x04000008);
-            dst += 8;
-            off += 0x20;
-        }
+    bank = &gPaletteBankData;
+    dst = (u32 *)p->palette;
+    off = 0x2BA0;
+    for (i = 0; i < 16; i++) {
+        palette = *bank + off;
+        CpuSet(palette, dst, 0x04000008);
+        dst += 8;
+        off += 0x20;
     }
     palette = gPaletteBankData + 0x3240;
     dst = (u32 *)p->normalDamageGraphics;
