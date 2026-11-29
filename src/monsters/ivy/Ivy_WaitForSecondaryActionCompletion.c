@@ -8,6 +8,6 @@ void Ivy_WaitForSecondaryActionCompletion(struct PhaseObject *p)
         p->actionCompletions++;
     if (p->actionCompletions > 1) {
         p->actionCompletions = 0;
-        p->secondaryTransition = (void *)sub_080F2BE4;
+        p->secondaryTransition = sub_080F2BE4;
     }
 }
