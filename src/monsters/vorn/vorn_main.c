@@ -2872,7 +2872,7 @@ s32 Vorn_Init(void *object)
         u8 *heap;
         actor->base.drawable = Heap_Alloc(sizeof(struct SceneActorAnimationTileDrawable));
         Memory_Clear(actor->base.drawable, sizeof(struct SceneActorAnimationTileDrawable));
-        heap = MonsterInit_Drawable(actor);
+        heap = actor->base.drawable;
         MonsterInit_ClearPosition(&zero, &tmp);
         MonsterInit_InitializeWidget(heap, 0xCB05, 0x3DB6, &tmp);
         actor->base.animationIndex = 0xFF;
@@ -2916,7 +2916,7 @@ s32 Vorn_Init(void *object)
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
-    if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
+    if (Script_GetKeywordValue(0x53, 0) || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     if (MonsterInit_GetDrawableKind(actor) == 0)
