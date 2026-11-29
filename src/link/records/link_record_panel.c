@@ -58,26 +58,17 @@ static inline s32 clampIndex(s32 index, s32 low, s32 high)
 static inline u8 validSelection(s32 index)
 {
     if (index < 0)
-        goto no;
-    if (index <= 1)
-        goto yes;
-no:
-    return 0;
-yes:
+        return 0;
+    if (index > 1)
+        return 0;
     return 1;
 }
 
 static inline u8 *GetSelectionCount(void)
 {
-    struct AreaEffectLinkState *state = gLinkSession;
-    u32 result;
-    if (!state)
-        return 0;
-    result = state->unavailable;
-    if (result != 1)
-        return 0;
-    result = (u32)state->outgoingChoices;
-    return (u8 *)result;
+    if (!gLinkSession || gLinkSession->unavailable != 1)
+        return NULL;
+    return gLinkSession->outgoingChoices;
 }
 
 static inline void PanelSequence_SetUpdate(struct LinkRecordPanel *panel,
@@ -433,7 +424,7 @@ s32 LinkRecordPanel_InitializeFromScript(struct LinkRecordPanel *owner)
     owner->transition = 0;
     if (Script_GetKeywordValue('f', 0))
         ScreenTransition_SendCommand(2, 5, 4, 4, 4, 0xFFFF, 0);
-    gPanelSequence = (u32)owner;
+    gPanelSequence = owner;
     return 1;
 }
 
@@ -441,8 +432,8 @@ struct LinkRecordPanel *LinkRecordPanel_Create(void)
 {
     struct LinkRecordPanel *owner;
     if (gPanelSequence != 0)
-        return (void *)gPanelSequence;
-    owner = Task_Create(0xb, 0x1414);
+        return gPanelSequence;
+    owner = Task_Create(0xb, sizeof(struct LinkRecordPanel));
     if (owner != 0) {
         Task_SetCallbacks(owner, (void (*)(void *))LinkRecordPanel_Update,
                           (void (*)(void *))LinkRecordPanel_Destroy);

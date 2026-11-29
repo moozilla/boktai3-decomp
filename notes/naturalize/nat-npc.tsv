@@ -3508,3 +3508,5 @@ src/link/player/Terrain_ClassifyOffsetHeight.c	Terrain_ClassifyOffsetHeight	mino
 src/link/player/Player_UpdateActionPhase.c	Player_UpdateActionPhase	minor	-	1	(void *) cast on triggerAnimationCallback removed; lockedVelocity copy cast stays (velocity is three s16 fields)
 src/link/records/link_record_panel.c	LinkRecordPanel_DrawTime	minor	-	1	u8 *text coordinate typed u32 x; casts removed in DrawPeerTimes
 src/link/records/link_record_panel.c	LinkRecordPanel_DrawPeerTimes	minor	-	1	u8 *text coordinate typed u32 x; casts removed in DrawPeerTimes
+src/link/records/link_record_panel.c	LinkRecordPanel_InitializePreviews	minor	-	1	goto-free selection test, plain selection-count getter, gPanelSequence typed; null payload check and default arm stay (ROM)
+src/link/records/link_record_panel.c	LinkRecordPanel_InitializeFromScript	minor	-	1	goto-free selection test, plain selection-count getter, gPanelSequence typed; null payload check and default arm stay (ROM)
