@@ -1928,3 +1928,15 @@ src/objects/solar_stand/ResourceStation_Initialize.c	ResourceStation_Initialize	
 src/objects/passage_barriers/PassageBarrier_TestPlayerCell.c	PassageBarrier_TestPlayerCell	minor	-	0	ROM value reuse or player struct casts
 src/objects/passage_barriers/PassageBarrier_InitializeFromScript.c	PassageBarrier_InitializeFromScript	minor	-	1	
 src/objects/quest_barriers/QuestBarrier_InitializeFromScript.c	QuestBarrier_InitializeFromScript	minor	-	2	
+src/objects/pile_driver/PileDriver_SetEffectState.c	PileDriver_SetEffectState	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_CallPendingScript.c	PileDriver_CallPendingScript	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_UpdateParticles.c	PileDriver_UpdateParticles	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_AddParticle.c	PileDriver_AddParticle	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_DestroyParticles.c	PileDriver_DestroyParticles	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_InitParticles.c	PileDriver_InitParticles	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_SelectTimePalette.c	PileDriver_SelectTimePalette	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_UpdatePaletteState.c	PileDriver_UpdatePaletteState	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_SetPresentationMode.c	PileDriver_SetPresentationMode	minor	-	0	bare state number / projected macros / camera global typed as shared
+src/objects/pile_driver/PileDriver_DrawOverlay.c	PileDriver_DrawOverlay	minor	-	0	bare state number / projected macros / camera global typed as shared
+src/objects/pile_driver/PileDriver_DrawBackgroundLayers.c	PileDriver_DrawBackgroundLayers	minor	-	0	bare state number / projected macros / camera global typed as shared
+src/objects/pile_driver/PileDriver_AdvancePaletteFrame.c	PileDriver_AdvancePaletteFrame	minor	-	1	
