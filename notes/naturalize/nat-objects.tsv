@@ -2803,3 +2803,4 @@ src/ui/town/storage/sub_081BE730.c	sub_081BE730	minor	-	1	pass2: the ROM stores 
 src/ui/town/storage/sub_081BEBE0.c	sub_081BEBE0	minor	-	1	pass2: itemText overlaps the glyph pair; naming it in StorageScreen needs a union
 src/ui/title/password_menu.c	PasswordDisplay_Initialize	minor	-	1	pass2: indexing the window array directly changes registers (2 variants)
 src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateAppearing	minor	-	1	pass2: helper calls written at the site
+src/bosses/ratatosk/sub_081F348C.c	sub_081F348C	minor	-	1	pass2: helper calls written at the site
