@@ -1079,3 +1079,4 @@ src/objects/warp_circle/WarpCircle_InitFallingParticle.c	WarpCircle_InitFallingP
 src/objects/warp_circle/WarpCircle_EmitFallingParticles.c	WarpCircle_EmitFallingParticles	contrived	-	3	plain frame tests, shifted/mask locals and block gone
 src/objects/warp_circle/WarpCircle_EmitScriptParticles.c	WarpCircle_EmitScriptParticles	contrived	-	3	plain frame tests, shifted/mask locals and block gone
 src/objects/warp_circle/WarpCircle_EmitRisingParticles.c	WarpCircle_EmitRisingParticles	contrived	-	3	plain frame tests; stays: u8 pointer cast for the cue
+src/objects/warp_circle/WarpCircle_Appear.c	WarpCircle_Appear	contrived	-	20	frame counter incremented directly, pointer, block and byte casts gone; one u32 frame local for the three tests
