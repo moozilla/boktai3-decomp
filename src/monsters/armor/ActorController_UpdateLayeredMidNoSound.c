@@ -14,9 +14,7 @@ void ActorController_UpdateLayeredMidNoSound(struct SceneCombatActor *actor)
             actor->actionReady = st;
             {
                 u16 *flags = (u16 *)(((void *)actor) + 0xb32);
-                u32 current = *flags;
-                u32 updated = 2;
-                updated |= current;
+                u32 updated = (*flags) | 2;
                 *flags = updated;
             }
             SceneCombatActor_SelectFirstCollider(actor);
