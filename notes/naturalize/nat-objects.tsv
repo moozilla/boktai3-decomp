@@ -3032,3 +3032,36 @@ src/bosses/vanargand/Vanargand_RemovePartSprites.c	Vanargand_RemovePartSprites	m
 =======
 >>>>>>> parent of 4f03b6a08a (Naturalize Hresvelgr_PlayNearestPointTravel: declare the callback result as a byte)
 src/bosses/hresvelgr/Hresvelgr_PlayNearestPointTravel.c	Hresvelgr_PlayNearestPointTravel	minor	-	1	pass2: removing the body alias mismatches
+src/bosses/hresvelgr/Hresvelgr_EmitRandomMotionBurst.c	Hresvelgr_EmitRandomMotionBurst	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_UpdateOscillatingMotionBurst.c	Hresvelgr_UpdateOscillatingMotionBurst	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_UpdateFlaggedMotionBurst.c	Hresvelgr_UpdateFlaggedMotionBurst	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_UpdateTimedPose.c	Hresvelgr_UpdateTimedPose	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/HresvelgrMotion_Create.c	HresvelgrMotion_Create	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/ScreenPalette_UpdateTransition.c	ScreenPalette_UpdateTransition	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/Vanargand_SetPendingCue.c	Vanargand_SetPendingCue	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_InitRadialAttackColliders	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/Vanargand_UpdatePaletteTransition.c	Vanargand_UpdatePaletteTransition	minor	-	1	pass2: mismatches; offsets index banks with no known names
+src/bosses/hresvelgr/Hresvelgr_UpdateMotionEntry.c	Hresvelgr_UpdateMotionEntry	minor	-	1	pass2: MotionEntry would need its sprite header retyped across the pool code
+src/bosses/vanargand/Vanargand_UpdateMode2.c	Vanargand_UpdateMode2	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/VanargandPair_RunSelectionScript.c	VanargandPair_RunSelectionScript	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/VanargandPair_ApplyPairTransition.c	VanargandPair_ApplyPairTransition	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdatePairEntry.c	Vanargand_UpdatePairEntry	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/VanargandPair_UpdateDelayedPairState.c	VanargandPair_UpdateDelayedPairState	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateTimedMode4.c	Vanargand_UpdateTimedMode4	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateTimedMode5.c	Vanargand_UpdateTimedMode5	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateTimedMode6.c	Vanargand_UpdateTimedMode6	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateModeCycle.c	Vanargand_UpdateModeCycle	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateTimedMode10.c	Vanargand_UpdateTimedMode10	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/VanargandPair_UpdateActivePairState.c	VanargandPair_UpdateActivePairState	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateVariantEntry.c	Vanargand_UpdateVariantEntry	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateTimedMode13.c	Vanargand_UpdateTimedMode13	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/VanargandPair_ResetPairMode.c	VanargandPair_ResetPairMode	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/ActorSoundPhase_UpdateStop.c	ActorSoundPhase_UpdateStop	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateQueuedActionTransition.c	Vanargand_UpdateQueuedActionTransition	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateMode25Transition.c	Vanargand_UpdateMode25Transition	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/ActorSoundPhase_EnterPhase21.c	ActorSoundPhase_EnterPhase21	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateSequencedPairAttack.c	Vanargand_UpdateSequencedPairAttack	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateSynchronizedPairAttack.c	Vanargand_UpdateSynchronizedPairAttack	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateChargedPairAttack.c	Vanargand_UpdateChargedPairAttack	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateAnimationAndTargets.c	Vanargand_UpdateAnimationAndTargets	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_InitBackgroundAttachment.c	Vanargand_InitBackgroundAttachment	minor	-	1	pass2: raw offset replaced by VanargandPairAttack.fadeA
