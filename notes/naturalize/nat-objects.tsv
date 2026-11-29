@@ -2054,3 +2054,4 @@ src/effects/healing/sub_082359CC.c	sub_082359CC	minor	-	0	offset icon frame arit
 src/effects/healing/sub_08235B34.c	sub_08235B34	minor	-	0	attack-flag local assigned in both branches matches the ROM; single use form differs
 src/effects/projectiles/projectile_pool/sub_08202F48.c	sub_08202F48	minor	-	0	parked one and signed-angle temp are needed for the register order
 src/effects/projectiles/projectile_pool/TimedSpriteEffect_InitSlot.c	TimedSpriteEffect_InitSlot	minor	-	1	untyped single-purpose pointers removed
+src/effects/projectiles/projectile_pool/ProximitySequence_TestPlayerDistance.c	ProximitySequence_TestPlayerDistance	minor	-	2	mixed position access removed
