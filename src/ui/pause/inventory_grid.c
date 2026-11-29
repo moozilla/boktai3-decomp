@@ -87,7 +87,6 @@ void InventoryGrid_ShowNumber(struct SceneHudState *s, s32 value,
     s32 first, i, remainder;
     struct ContactPosition position;
     struct SpriteDrawable *digit;
-    s32 *number;
     if (value > 0) {
         if (value > 9999)
             value = 9999;
@@ -109,18 +108,16 @@ void InventoryGrid_ShowNumber(struct SceneHudState *s, s32 value,
         position = *origin;
         position.x -= (4 - first) * 4;
         position.y -= 4;
-        for (i = 0, number = digits, digit = s->numberDigits; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
+            digit = &s->numberDigits[i];
             if (i < first) {
                 digit->flags |= 1;
             } else {
                 digit->flags &= ~1;
-                SpriteDrawable_SelectTileFrame(&s->numberDigits[i], s->numberDigitResource,
-                                               *number + 42);
+                SpriteDrawable_SelectTileFrame(digit, s->numberDigitResource, digits[i] + 42);
                 digit->position = position;
                 position.x += 5;
             }
-            number++;
-            digit++;
         }
     }
 }
