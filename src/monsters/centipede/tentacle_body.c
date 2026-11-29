@@ -423,7 +423,7 @@ void CentipedeBody_UpdateChargeSpread(struct ChaseActor *actor, s32 frame)
     }
     Centipede_UpdateSegmentPositions(actor, 64, 0xFFFF);
     if (frame > 60)
-        SceneActorChase_SetControl(actor, (void *)CentipedeBody_BeginDirectedAttack, 36);
+        SceneActorChase_SetControl(actor, CentipedeBody_BeginDirectedAttack, 36);
 }
 
 void CentipedeBody_BeginDirectedAttack(struct ChaseActor *actor)
