@@ -242,6 +242,7 @@ void MoveSequence_Destroy(void *fade)
 s32 SceneFade_Initialize(struct SceneFade *fade)
 {
     struct ContactPosition from, to;
+    s32 wait, exitScript;
     if (Script_SeekToKeyword('s')) {
         from.x = Script_GetValue();
         from.y = Script_GetValue();
@@ -256,18 +257,14 @@ s32 SceneFade_Initialize(struct SceneFade *fade)
     } else {
         SetVec(&to, 0x580, 0x200, 0x780);
     }
-    {
-        s32 v = Script_SeekToKeyword('w');
-        if (v)
-            v = Script_GetValue();
-        fade->wait = v;
-    }
-    {
-        s32 v = Script_SeekToKeyword('e');
-        if (v)
-            v = Script_GetValue();
-        fade->exitScript = v;
-    }
+    wait = Script_SeekToKeyword('w');
+    if (wait)
+        wait = Script_GetValue();
+    fade->wait = wait;
+    exitScript = Script_SeekToKeyword('e');
+    if (exitScript)
+        exitScript = Script_GetValue();
+    fade->exitScript = exitScript;
     fade->target = PopInSprite_CreateHidden(3, 1);
     fade->from = from;
     fade->to = to;

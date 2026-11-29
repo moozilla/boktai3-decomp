@@ -1846,3 +1846,4 @@ src/objects/floor_traps.c	FloorTrap_TickIdle	minor	-	0	plain forms change the ge
 src/objects/ship_wheel.c	SceneFade_BeginTargetMove	minor	-	1	fade positions typed as struct ContactPosition; vector casts removed
 src/objects/ship_wheel.c	SceneFade_BeginSecondMove	minor	-	1	fade positions typed as struct ContactPosition; vector casts removed
 src/objects/ship_wheel.c	SceneFade_BeginFinalMove	minor	-	1	fade positions typed as struct ContactPosition; vector casts removed
+src/objects/ship_wheel.c	SceneFade_Initialize	minor	-	2	
