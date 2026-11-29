@@ -1910,7 +1910,6 @@ s32 Lun_Init(void *object)
     struct ChaseActor *actor = object;
     struct ContactPosition tmp;
     u32 flag;
-    s32 r1v;
     lun->flags3D4 = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_LUN);
