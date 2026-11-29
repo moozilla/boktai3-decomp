@@ -5,5 +5,5 @@
 void PlayerAttackEffect_SetElementMode(u32 element)
 {
     if (gPlayerAttackEffect != NULL)
-        ((struct AttackParticleEffect *)gPlayerAttackEffect)->element = element;
+        gPlayerAttackEffect->element = element;
 }

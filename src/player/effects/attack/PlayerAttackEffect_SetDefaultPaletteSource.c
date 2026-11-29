@@ -4,7 +4,7 @@
 
 void PlayerAttackEffect_SetDefaultPaletteSource(u32 palette)
 {
-    struct AttackParticleEffect *effect = (struct AttackParticleEffect *)gPlayerAttackEffect;
+    struct AttackParticleEffect *effect = gPlayerAttackEffect;
     if (effect != NULL) {
         if (effect->element == 0)
             effect->graphics[0].palette = (void *)palette;

@@ -11,6 +11,7 @@ struct MarkerPool;
 struct NameEntryParams;
 struct WorldMapMenu;
 struct SceneHudState;
+struct AttackParticleEffect;
 
 struct SelectionPanel;
 struct ActorAnimController;
@@ -18,6 +19,7 @@ struct MarkerPool;
 struct NameEntryParams;
 struct WorldMapMenu;
 struct SceneHudState;
+struct AttackParticleEffect;
 
 /* RAM objects; each row of symbols/ram.csv with header include/ram.h. */
 /* 0x020004BC */
@@ -414,7 +416,7 @@ extern u16
 extern u16
     gPlayerEffectPendingCount; /* provisional: pending player effect count; separate from actor pointers */
 /* 0x0200059C */
-extern u8 *gPlayerAttackEffect; /* player attack effect singleton */
+extern struct AttackParticleEffect *gPlayerAttackEffect; /* player attack effect singleton */
 /* 0x020005A8 */
 extern u16 gHudResetFlag; /* provisional: HUD flag initialized to one by Hud_ResetGlobals */
 /* 0x020005B4 */
