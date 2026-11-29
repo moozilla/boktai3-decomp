@@ -203,19 +203,17 @@ void NidhoggrDuelMinion_UpdateDying(struct ContactSequenceOwner *parent,
             scatterPosition->x = sx;
             sy += (u16)position->y;
             scatterPosition->y = sy;
-            scatterPosition->z = (u16)position->z + sz;
+            scatterPosition->z = position->z + sz;
         }
         TransientSpriteEffects_Spawn(0, 0x1004, scatterPosition, 0, 256, 256);
         ImpactParticleGroup_SpawnRadial(4, 14, position, 64, 256, 12, 8, 8, 8, 30, 30);
-        {
-            if ((actor->health <= 0) && parent->script) {
-                coordinates[0] = actor->position.x;
-                coordinates[1] = actor->position.y;
-                coordinates[2] = actor->position.z;
-                args.count = 3;
-                args.values = coordinates;
-                Script_Call(parent->script, &args);
-            }
+        if ((actor->health <= 0) && parent->script) {
+            coordinates[0] = actor->position.x;
+            coordinates[1] = actor->position.y;
+            coordinates[2] = actor->position.z;
+            args.count = 3;
+            args.values = coordinates;
+            Script_Call(parent->script, &args);
         }
         Sound_PlaySongChecked(0x3BA);
     }
