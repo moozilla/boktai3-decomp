@@ -1950,3 +1950,4 @@ src/bosses/nidhoggr/duel.c	NidhoggrDuel_Initialize	contrived	-	4	loop is a for n
 src/bosses/vanargand/vanargand_parts.c	Vanargand_InitializePartController	minor	-	4	loop is a for now; remaining pointer locals and other fudges the reviewer named stay
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RestoreFirstPartRanges	contrived	-	6	other fudges the reviewer named stay
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RestoreSecondPartRanges	contrived	-	6	other fudges the reviewer named stay
+src/bosses/hresvelgr/sub_081A14FC.c	sub_081A14FC	contrived	-	6	other fudges the reviewer named stay
