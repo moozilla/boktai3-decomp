@@ -865,14 +865,13 @@ void Crow_StopAtRaisedTerrain(struct ChaseActor *actor)
         struct ContactPosition *position = &actor->base.body.position;
         struct ContactPosition *offset = &actor->base.secondaryMotion;
 
-        s32 cell, height;
+        s32 height;
 
         p->x = offset->x + position->x;
         p->y = offset->y + position->y;
         p->z = offset->z + position->z;
         Crow_AddMotion(p, &actor->base.body.motion);
-        cell = SceneActorTerrain_GetCellIndex(&target);
-        height = Crow_GetCollisionHeight(cell, &target);
+        height = Crow_GetCollisionHeight(SceneActorTerrain_GetCellIndex(&target), &target);
         if (actor->base.groundHeight + (s16)actor->base.heightOffset < height) {
             actor->base.secondaryMotion.x = 0;
             actor->base.secondaryMotion.y = 0;
