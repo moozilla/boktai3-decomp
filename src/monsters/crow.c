@@ -198,8 +198,7 @@ void Crow_UpdateDirectionalPose(struct RoomActor *actor)
 
 void Crow_OnSpecialAnimation(struct ChaseActor *actor)
 {
-    if (actor->base.field2B2)
-        actor->base.field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->base.field2B2);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0xe);
 }
 
