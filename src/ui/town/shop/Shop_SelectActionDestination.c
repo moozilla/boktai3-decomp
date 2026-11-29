@@ -1,11 +1,10 @@
 #include "ui/town/shop_control.h"
 void Shop_SelectActionDestination(struct ShopControlView *panel)
 {
-    short destination = (u16)panel->destination;
+    short destination = panel->destination;
+    u32 column;
     panel->grid.selection = destination;
-    {
-        u32 column = 3 & destination;
-        panel->grid.cursorX = column + 4;
-    }
+    column = destination & 3;
+    panel->grid.cursorX = column + 4;
     panel->grid.cursorY = panel->grid.selection >> 2;
 }
