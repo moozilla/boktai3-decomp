@@ -377,30 +377,21 @@ void PileDriver_InitPaletteSprite(struct PileDriver *parent)
         struct PileDriverPaletteSprite *positionSprite;
         struct PileDriverPaletteGraphics *graphics;
         u16 *paletteCopy;
-        u16 *destination;
-        u16 *source;
         s32 i;
         sprite = &parent->paletteSprite;
         positionSprite = sprite;
-        graphics = &parent->paletteSprite.graphics;
+        graphics = &sprite->graphics;
         AnimData_Load(graphics, 0xC039);
         Sprite_Init(sprite, graphics, 0);
         sprite->renderMode = 3;
-        {
-            paletteCopy = parent->paletteSprite.paletteCopy;
-        }
-        source = graphics->palette;
-        destination = paletteCopy;
-        for (i = 15; i >= 0; i--)
-            *destination++ = *source++;
+        paletteCopy = sprite->paletteCopy;
+        for (i = 0; i < 16; i++)
+            paletteCopy[i] = graphics->palette[i];
         graphics->palette = paletteCopy;
         sprite->transform[0] = 0;
         sprite->transform[1] = 0;
         sprite->transform[2] = 0;
-        {
-            struct ContactPosition position = parent->origin;
-            positionSprite->position = position;
-        }
+        positionSprite->position = parent->origin;
         sprite->active = 1;
     }
 }

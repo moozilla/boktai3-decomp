@@ -1024,3 +1024,7 @@ src/objects/moving_platforms/MovingPlatform_CreateFromScript.c	MovingPlatform_Cr
 src/objects/pile_driver/PileDriverRig_InitCollider.c	PileDriverRig_InitCollider	contrived	-	2	offset built with plain bitfield stores; collider typed
 src/objects/pile_driver/PileDriverSubject_InitCollider.c	PileDriverSubject_InitCollider	contrived	-	1	offset built with plain bitfield stores
 src/objects/pile_driver/PileDriverRig_TickKnockback.c	PileDriverRig_TickKnockback	contrived	-	20	both force blocks gone (force read in place), shared SceneVec truncation, >= 490000
+src/objects/pile_driver/PileDriverRig_ApplyContact.c	PileDriverRig_ApplyContact	contrived	-	42	unchanged: parameter alias and mask locals each needed (parameter copy sinks into the branch)
+src/objects/pile_driver/PileDriver_TickRig.c	PileDriver_TickRig	contrived	-	18	unchanged: plain, accessor and shared-helper collider flag forms all mismatch
+src/objects/pile_driver/PileDriverRig_TickRise.c	PileDriverRig_TickRise	contrived	-	22	unchanged: do-while(0) restarts cse; explicit returns and direct stateFrame forms mismatch
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitPaletteSprite	contrived	-	60	bare blocks, position temp and source/destination pointer walk gone (indexed 16-color copy); position sprite alias stays (shifts registers)
