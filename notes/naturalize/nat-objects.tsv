@@ -1940,3 +1940,15 @@ src/objects/pile_driver/PileDriver_SetPresentationMode.c	PileDriver_SetPresentat
 src/objects/pile_driver/PileDriver_DrawOverlay.c	PileDriver_DrawOverlay	minor	-	0	bare state number / projected macros / camera global typed as shared
 src/objects/pile_driver/PileDriver_DrawBackgroundLayers.c	PileDriver_DrawBackgroundLayers	minor	-	0	bare state number / projected macros / camera global typed as shared
 src/objects/pile_driver/PileDriver_AdvancePaletteFrame.c	PileDriver_AdvancePaletteFrame	minor	-	1	
+src/objects/markers/interaction/InteractionMarker_TickIdle.c	InteractionMarker_TickIdle	minor	-	0	plain forms change the generated code
+src/objects/markers/saved_position/SavedPositionMarker_TickIdle.c	SavedPositionMarker_TickIdle	minor	-	0	plain forms change the generated code
+src/objects/pile_driver/PileDriver_InitBackground.c	PileDriver_InitBackground	minor	-	0	plain forms change the generated code
+src/objects/markers/proximity_icon.c	ProximityIcon_InitFromScript	minor	-	0	plain forms change the generated code
+src/objects/pile_driver/PileDriver_RunScheduledAction.c	PileDriver_RunScheduledAction	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_TickHazardSpawner.c	PileDriver_TickHazardSpawner	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_TickAngleBurst.c	PileDriver_TickAngleBurst	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_TickHandlePosition.c	PileDriver_TickHandlePosition	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_TickHandleActionA.c	PileDriver_TickHandleActionA	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_TickHandleActionB.c	PileDriver_TickHandleActionB	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_InitScheduledAction.c	PileDriver_InitScheduledAction	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriverRig_TickResourceDrain.c	PileDriverRig_TickResourceDrain	minor	-	1	

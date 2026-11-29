@@ -39,7 +39,7 @@ void PileDriverRig_TickResourceDrain(struct PileDriverRig *rig)
                 gPileDriver->warningStage = 1;
                 if (gPileDriver->warningSounds[gPileDriver->warningStage])
                     Sound_PlaySong(gPileDriver->warningSounds[gPileDriver->warningStage]);
-                ScreenTransition_SendCommand(0, 4, 31, 31, 31, 8191, stage);
+                ScreenTransition_SendCommand(0, 4, 31, 31, 31, 8191, 0);
                 PileDriver_CallPendingScript(gPileDriver, 4);
             }
         }
