@@ -17,12 +17,12 @@ void SceneActors_UpdateContractingShake(struct StateActor *p, int time)
         SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
                                               sequence, 1, 1, 4);
         SceneActorState_SetFlags(p, 16);
-        p->targetPosition = *(struct StateActorPos *)&body->position;
+        p->targetPosition = body->position;
     }
     SceneGraphicsActor_ClearPendingDamage(actor);
     SceneActorState_SetFlags(p, 0x1000c);
     if (!p->actionReset(p)) {
-        *(struct StateActorPos *)&body->position = p->targetPosition;
+        body->position = p->targetPosition;
         if (time > 31)
             p->actionFinished = 1;
         else

@@ -15,7 +15,7 @@ void SceneActors_UpdateAnchoredReaction(struct StateActor *p)
             sequence = 49;
         SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
                                               sequence, 2, 1, 4);
-        p->targetPosition = *(struct StateActorPos *)&body->position;
+        p->targetPosition = body->position;
     }
     SceneGraphicsActor_ClearPendingDamage(actor);
     SceneActorState_SetFlags(p, 12);
