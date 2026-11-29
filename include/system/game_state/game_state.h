@@ -16,9 +16,9 @@ struct GameState {
     u16 unk12;
     s16 unk14;
     u8 unk16[2];
-    u16 baseStats[3]; /* 0x18: combined with stat bonuses by 0813B4C8 */
+    s16 baseStats[3]; /* 0x18: combined with stat bonuses by 0813B4C8 */
     u8 unk1E[2];
-    u16 statBonuses[3]; /* 0x20: added to normal and alternate-mode stats */
+    s16 statBonuses[3]; /* 0x20: added to normal and alternate-mode stats */
     u8 unk26[2];
     s16 life; /* (guess) current; (lifeMax - life) / lifeMax is a ratio in Player_ModifyValueByRemainingLife */
     s16 lifeMax; /* (guess) */

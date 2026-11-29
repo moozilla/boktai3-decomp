@@ -3882,3 +3882,4 @@ src/player/cutscene/player_script_stats.c	ScriptActor_SetPositionFromScript	mino
 src/player/cutscene/player_script_stats.c	ScriptActor_SetEnergyMaxFromScript	minor	-	1	pass2: keyword written as a character
 src/player/cutscene/player_script_stats.c	Player_AddExpFromScript	minor	-	1	pass2: keyword written as a character
 src/player/cutscene/player_script_stats.c	ScriptActor_ApplyItemFromScript	minor	-	1	pass2: action kinds, flash palette and duration named
+src/player/state/Player_GetCurrentAttribute.c	Player_GetCurrentAttribute	minor	-	1	pass2: GameState baseStats and statBonuses are s16; casts removed here and in the candidate reader
