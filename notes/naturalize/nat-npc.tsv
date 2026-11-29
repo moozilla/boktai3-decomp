@@ -2047,3 +2047,4 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation4	minor	-	0
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation5	minor	-	0	call the bob update directly
 src/bosses/count/actor_graphics_and_basic_states.c	sub_08022B18	minor	-	0	drop the unneeded casts
 src/player/appearance/player_visuals.c	Player_AdvanceEffectTick	minor	-	0	use the field directly instead of a pointer or alias local
+src/player/attack/sub_0814A4F8.c	sub_0814A4F8	minor	-	0	write the constant instead of reusing a local
