@@ -640,8 +640,10 @@ u32 FloorTrapPool_IsReadyFromScript(void)
 {
     s32 name = Script_GetKeywordValue('i', -1);
     struct TileTrigger *tile;
-    if (name < 0 || (tile = FloorTrapPool_FindByName(name)) == 0 ||
-        (tile->triggerFlags & 0x180) != 0x180)
+    if (name < 0)
+        return 0;
+    tile = FloorTrapPool_FindByName(name);
+    if (!tile || (tile->triggerFlags & 0x180) != 0x180)
         return 0;
     return 1;
 }
