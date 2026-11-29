@@ -2366,14 +2366,14 @@ void Dog_UpdateProbeApproach(struct ChaseActor *actor)
     struct SceneActorChaseGroup *nav = &actor->group;
     struct Dog *control = actor->base.context;
     s32 speed;
+    u32 bit;
+    u32 *flags;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, SceneActorMotion_UpdateTargetTransition, 0x2A);
-        {
-            u32 bit = 8;
-            u32 *flags = &control->flags;
-            *flags |= bit;
-        }
+        bit = 8;
+        flags = &control->flags;
+        *flags |= bit;
     }
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     actor->base.field2C2 = 0x20;
@@ -2385,11 +2385,9 @@ void Dog_UpdateProbeApproach(struct ChaseActor *actor)
     } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, nav->route, 0x20, 0x20,
                                                              speed)) {
         SceneActorChase_SetState(actor, 3, 1, 0);
-        {
-            u32 bit = 4;
-            u32 *flags = &control->flags;
-            *flags |= bit;
-        }
+        bit = 4;
+        flags = &control->flags;
+        *flags |= bit;
         return;
     }
     if (Dog_IsActionTimerExpired(actor)) {
