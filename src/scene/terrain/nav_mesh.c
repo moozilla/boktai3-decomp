@@ -435,6 +435,15 @@ s32 Actor_MoveAlongAngle(struct NavSteeringPosition *pos, u32 angle, s32 dist)
 
 // or `target` cannot move along `angle`, snaps to a 4-way direction and sets flag 2.
 
+/* Binary angles: 256 to the turn. Cardinal steering snaps to quarter turns. */
+#define NAV_FULL_TURN     0x100
+#define NAV_ANGLE_MASK    (NAV_FULL_TURN - 1)
+#define NAV_QUARTER_TURN  (NAV_FULL_TURN / 4)
+#define NAV_EIGHTH_TURN   (NAV_FULL_TURN / 8)
+#define NAV_CARDINAL_MASK 0xC0
+/* A target at least this far off the heading is turned toward at once. */
+#define NAV_AHEAD_ANGLE 0x30
+
 s32 NavMesh_SteerCardinal(struct NavSteeringProbe *probe, struct NavSteeringPosition *target,
                           s32 angle, s32 dist)
 {
@@ -445,17 +454,17 @@ s32 NavMesh_SteerCardinal(struct NavSteeringProbe *probe, struct NavSteeringPosi
     probe->flags &= ~2;
     NavSteering_Subtract(&d, &probe->pos, target);
     a = Math_Atan2(d.x, d.z);
-    diff = (a - angle) & 0xFF;
-    if ((u32)(diff - 0x30) <= 0xA0) {
-        a = (a + 0x20) & 0xC0;
+    diff = (a - angle) & NAV_ANGLE_MASK;
+    if ((u32)(diff - NAV_AHEAD_ANGLE) <= NAV_FULL_TURN - 2 * NAV_AHEAD_ANGLE) {
+        a = (a + NAV_EIGHTH_TURN) & NAV_CARDINAL_MASK;
         probe->flags |= 2;
         return a;
     }
     if (Actor_MoveAlongAngle(target, angle, dist) == 0) {
-        if (diff <= 0x3F)
-            a = (a + 0x40) & 0xC0;
+        if (diff < NAV_QUARTER_TURN)
+            a = (a + NAV_QUARTER_TURN) & NAV_CARDINAL_MASK;
         else
-            a &= 0xC0;
+            a &= NAV_CARDINAL_MASK;
         probe->flags |= 2;
         return a;
     }
