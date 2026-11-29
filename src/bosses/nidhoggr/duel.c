@@ -1519,11 +1519,11 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
         pk.x = Script_GetValue();
         pk.y = Script_GetValue();
         pk.z = Script_GetValue();
-        facing = ((u32)Script_GetValue() << 5) + 0xA0;
+        facing = (Script_GetValue() << 5) + 0xA0;
     } else {
-        pk.x = (u16)gGameState->positionX;
-        pk.y = (u16)gGameState->positionY;
-        pk.z = (u16)gGameState->positionZ;
+        pk.x = gGameState->positionX;
+        pk.y = gGameState->positionY;
+        pk.z = gGameState->positionZ;
         facing = 0x40;
     }
 
@@ -1636,22 +1636,18 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
             off += 0x20;
         }
     }
-    {
-        palette = gPaletteBankData + 0x3240;
-        dst = (u32 *)p->normalDamageGraphics;
-        i = 15;
-        do {
-            CpuSet(palette, dst, 0x04000008);
-            dst += 8;
-        } while (--i >= 0);
-    }
-    {
-        palette = gPaletteBankData + 0x3240;
-        dst = (u32 *)p->specialDamageGraphics;
-        for (i = 0; i < 16; i++) {
-            CpuSet(palette, dst, 0x04000008);
-            dst += 8;
-        }
+    palette = gPaletteBankData + 0x3240;
+    dst = (u32 *)p->normalDamageGraphics;
+    i = 15;
+    do {
+        CpuSet(palette, dst, 0x04000008);
+        dst += 8;
+    } while (--i >= 0);
+    palette = gPaletteBankData + 0x3240;
+    dst = (u32 *)p->specialDamageGraphics;
+    for (i = 0; i < 16; i++) {
+        CpuSet(palette, dst, 0x04000008);
+        dst += 8;
     }
 
     p->animData.palette = p->palette;
@@ -1664,14 +1660,14 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
     CameraFollow_Initialize(&p->camera, positions[0], &p->shadowPosition, 1);
     CameraTracking_SetRange(&p->camera, 0, 0x8C);
 
-    SceneActors_SetDamageCallback(actor, &p->damageCollider, (void *)NidhoggrDuel_OnDamage, 0);
-    if (Script_GetKeywordValue(0x43, 1) != 0)
+    SceneActors_SetDamageCallback(actor, &p->damageCollider, NidhoggrDuel_OnDamage, 0);
+    if (Script_GetKeywordValue(0x43, 1))
         p->projectedDisplay = ProjectedDisplay_Create(position);
     else
         p->projectedDisplay = 0;
 
-    p->contactPool = NidhoggrDuelMinionPool_Create(poolHealth, poolValue, poolResource, ctx,
-                                                   (s16)p->contactReward);
+    p->contactPool =
+        NidhoggrDuelMinionPool_Create(poolHealth, poolValue, poolResource, ctx, p->contactReward);
     p->orbitContact = NidhoggrDuelOrb_Create(position, orbitValue);
     p->contactBurst = NidhoggrDuelBurst_Create(&p->drawable.position);
     p->linkedActorId = Script_GetKeywordValue(0x54, 0);
