@@ -49,14 +49,12 @@ s32 LightFixture_InitSlot(struct PooledInteractableManager *manager,
 {
     struct SceneExtent dimensions, scale, offset;
     void *resource;
-    void *drawable;
     void *collider;
     slot->resource = manager->resources;
     resource = slot->resource;
     ZeroFill8(&dimensions);
-    drawable = &slot->drawable;
-    AnimSprite_InitCleared(drawable, resource, 0, 1, 2, 0, 60, &dimensions);
-    Anim_SetKeyframes(drawable, slot->resource, 0, 1, 0);
+    AnimSprite_InitCleared(&slot->drawable, resource, 0, 1, 2, 0, 60, &dimensions);
+    Anim_SetKeyframes(&slot->drawable, slot->resource, 0, 1, 0);
     collider = &slot->collider;
     scale.x = 128;
     scale.y = 128;
