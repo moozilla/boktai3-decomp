@@ -4,7 +4,7 @@
 #include "engine/ram.h"
 #include "scene/camera/scene_camera_vector_layout.h"
 
-void Camera_ApplyPositionBounds(struct SceneCameraController *, void *);
+void Camera_ApplyPositionBounds(struct SceneCameraController *, struct CameraPosition *);
 /* Camera mode 2 with limits from two ranges {start, ?, end} (+0x8E..+0x94),
    then Camera_ApplyPositionBounds (tentative). */
 void Camera_SetBounds(struct SceneCameraVector *a, struct SceneCameraVector *b)

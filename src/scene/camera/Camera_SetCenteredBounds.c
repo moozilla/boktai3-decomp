@@ -6,7 +6,7 @@
 struct Rect {
     s16 x, size, y;
 };
-void Camera_ApplyPositionBounds(struct SceneCameraController *, void *);
+void Camera_ApplyPositionBounds(struct SceneCameraController *, struct CameraPosition *);
 /* Camera mode 1 with limits centered on two ranges {center, size, center2}:
    center - size / 2 (+0x8E..+0x94), then Camera_ApplyPositionBounds (tentative). */
 void Camera_SetCenteredBounds(struct Rect *a, struct Rect *b)

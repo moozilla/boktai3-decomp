@@ -7,7 +7,7 @@ void Camera_DispatchCommands(struct SceneCameraController *);
 void sub_08226CF8(struct SceneCameraController *);
 void Camera_UpdatePositionMode(struct SceneCameraController *);
 void Camera_UpdateShake(struct SceneCameraController *);
-void Camera_ApplyPositionBounds(struct SceneCameraController *, s16 *);
+void Camera_ApplyPositionBounds(struct SceneCameraController *, struct CameraPosition *);
 
 static inline s32 Scale(s32 v)
 {
@@ -35,7 +35,7 @@ u32 Camera_Update(struct SceneCameraController *c)
             Camera_UpdatePositionMode(c);
         }
         Camera_UpdateShake(c);
-        Camera_ApplyPositionBounds(c, (s16 *)&gCamera.position);
+        Camera_ApplyPositionBounds(c, &gCamera.position);
     }
     {
         u16 *out = gCameraOrigin;
