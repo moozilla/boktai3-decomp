@@ -162,7 +162,6 @@ s32 MotionPool_Spawn(const struct MotionPoolParams *params, const struct Contact
     struct MotionPoolSlot *slot;
     struct ContactPosition *velocity;
     struct ContactCollider *collider;
-    struct ContactSwarmGraphics *graphics;
     struct ContactSwarmSprite *sprite;
     s32 index;
     s32 direction;
@@ -189,12 +188,11 @@ s32 MotionPool_Spawn(const struct MotionPoolParams *params, const struct Contact
     collider->offset = params->offset;
     Collider_SetPosition(collider, position, 0);
     slot->sprite.position = *position;
-    graphics = &slot->graphics;
-    AnimData_Load(graphics, params->graphicResource);
+    AnimData_Load(&slot->graphics, params->graphicResource);
     sprite = &slot->sprite;
     sprite->frame = params->frame;
     if (params->tile >= 0)
-        AnimData_SelectPaletteBank(graphics, params->tile);
+        AnimData_SelectPaletteBank(&slot->graphics, params->tile);
     sprite->flags &= ~1;
     Sprite_LinkToList(sprite, 0);
     if (params->trackingFrames) {
