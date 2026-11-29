@@ -78,31 +78,29 @@ void StoryCharacter_UpdateEightWayBurst(u32 context, struct SceneActor *p, s32 t
 {
     u8 variance = 5;
     u32 animation;
-    if (p->animationEntered != 0) {
+    s32 choice;
+    u16 *x;
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         animation = Burst_SelectAnimation(p->variant, 8);
 
         Actor_PlayAnimationEntry(p, animation, 2, 0, 4);
         p->animationPhase = 0;
-        {
-            s32 choice = Burst_RollSound();
-            if (choice <= 84)
-                Sound_PlaySong(0x2DE);
-            else if (choice <= 169)
-                Sound_PlaySong(0x2DF);
-            else
-                Sound_PlaySong(0x2E0);
-        }
+        choice = Burst_RollSound();
+        if (choice <= 84)
+            Sound_PlaySong(0x2DE);
+        else if (choice <= 169)
+            Sound_PlaySong(0x2DF);
+        else
+            Sound_PlaySong(0x2E0);
     }
     if ((u8)Callback_InvokeActor(p, p->query) == 1)
         return;
     if ((p->animationPhase == 0) && (tick == 3)) {
         struct ContactPosition position = p->body.position;
-        {
-            u16 *x = (u16 *)&position.x;
-            *x += 200;
-        }
+        x = &position.x;
+        *x += 200;
         Burst_EmitOuter(gRandomTable, variance, 0, &position);
         Burst_EmitOuter(gRandomTable, variance, 64, &position);
         Burst_EmitOuter(gRandomTable, variance, 128, &position);
