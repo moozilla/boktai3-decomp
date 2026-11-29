@@ -2325,3 +2325,4 @@ src/effects/projectiles/projectile/ProjectileTask_OnType8DirectionalAnimation.c	
 src/effects/projectiles/projectile/ProjectileTask_OnType7DirectionalAnimation.c	ProjectileTask_OnType7DirectionalAnimation	minor	-	0	literal mask is materialized at a different point; parked mask stays
 src/effects/projectiles/projectile/Boss_FinalExplosions.c	Boss_FinalExplosions	minor	-	0	second pointer is a real register copy used for the stores
 src/effects/projectiles/projectile/timed_effect.c	TimedEffect_DestroyManager	minor	-	2	countdown do-while replaced
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Initialize	minor	-	1	hex keywords replaced
