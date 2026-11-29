@@ -3,12 +3,9 @@ static inline s32 Within(s32 value, s32 high, s32 low)
 {
     if (value > high)
         return 0;
-    {
-        s32 inside = 1;
-        if (value < low)
-            inside = 0;
-        return inside;
-    }
+    if (value < low)
+        return 0;
+    return 1;
 }
 void ScenePool_UpdateSpeedPulse(struct ScenePoolActor *actor, struct ScenePoolEntry *entry,
                                 const struct ScenePoolSpeedBounds *bounds)
@@ -48,7 +45,7 @@ void ScenePool_UpdateSpeedPulse(struct ScenePoolActor *actor, struct ScenePoolEn
         if (Within(metric, high, bounds->low)) {
             entry->speedControlActive = 1;
             entry->speedControlDelay = 30;
-            entry->speedControlPulse = active;
+            entry->speedControlPulse = 0;
             return;
         }
         if (metric - 1 > bounds->emergencyHigh)
