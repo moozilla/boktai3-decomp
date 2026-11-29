@@ -231,6 +231,8 @@ void Sabata_UpdateLungeApproach(struct SabataActorState *eventActor)
     struct SabataActorState *actor = eventActor;
     int dx, dz, angle;
     int speed;
+    u32 mask;
+    int radiusSquared;
     if (eventActor->changed) {
         eventActor->changed = zero;
         ProximityVolume_TranslateBounds(eventActor->bounds, &eventActor->body.position);
@@ -243,10 +245,8 @@ void Sabata_UpdateLungeApproach(struct SabataActorState *eventActor)
         Sabata_TestPlayerInAttackArea(actor);
     else if (actor->animationState == 3)
         SabataPosition_TestPath(actor, &actor->movementTarget);
-    {
-        u32 mask = 0x480004;
-        eventActor->flags |= mask;
-    }
+    mask = 0x480004;
+    eventActor->flags |= mask;
     if (eventActor->pendingAction == 8)
         Sound_PlaySong(0x344);
     if (++eventActor->pendingAction > 15) {
@@ -255,7 +255,7 @@ void Sabata_UpdateLungeApproach(struct SabataActorState *eventActor)
         FinishLunge(eventActor, ActorAnimation_UpdateDirectional, 1);
         return;
     }
-    if ((u32)(eventActor->pendingAction - 5) <= 7) {
+    if ((eventActor->pendingAction - 5) <= 7) {
         u32 mask = 0x10010;
         eventActor->flags |= mask;
     } else {
@@ -264,31 +264,25 @@ void Sabata_UpdateLungeApproach(struct SabataActorState *eventActor)
     }
     if (eventActor->pendingAction > 7)
         Sabata_SetPalette(actor, 1, 5);
-    {
-        int radiusSquared = 2500;
-        speed = 32;
-        dx = actor->destination.x - eventActor->body.position.x;
-        dz = actor->destination.z - eventActor->body.position.z;
-        angle = Math_Atan2(dx, dz) & 0xE0;
-        if (dx * dx + dz * dz > radiusSquared) {
-            struct SceneActorBody *base = &actor->body;
-            struct ContactPosition position;
-            int invalid;
-            u32 heightDifference;
-            SetVelocity(&position, angle, speed);
-            AddPosition(&position, base, &position);
-            heightDifference = TerrainHeight(&position) - actor->floorHeight + 511;
-            invalid = HeightInvalid(heightDifference, 766);
-            if (!invalid)
-                goto advance;
-        }
-        eventActor->body.motion.x = dx;
-        eventActor->body.motion.z = dz;
-        actor->animationPhase = 1;
-        SceneActors_StartEightDirectionAnimation(eventActor, &actor->graphics,
-                                                 &actor->animationResource, 0xF4, 1, 1, 4);
-        return;
+    radiusSquared = 2500;
+    speed = 32;
+    dx = actor->destination.x - eventActor->body.position.x;
+    dz = actor->destination.z - eventActor->body.position.z;
+    angle = Math_Atan2(dx, dz) & 0xE0;
+    if (dx * dx + dz * dz > radiusSquared) {
+        struct SceneActorBody *base = &actor->body;
+        struct ContactPosition position;
+        SetVelocity(&position, angle, speed);
+        AddPosition(&position, base, &position);
+        if (!HeightInvalid(TerrainHeight(&position) - actor->floorHeight + 511, 766))
+            goto advance;
     }
+    eventActor->body.motion.x = dx;
+    eventActor->body.motion.z = dz;
+    actor->animationPhase = 1;
+    SceneActors_StartEightDirectionAnimation(eventActor, &actor->graphics,
+                                             &actor->animationResource, 0xF4, 1, 1, 4);
+    return;
 advance:
     SetHorizontalVelocity(eventActor, angle, speed);
     Sabata_SetReactionDirection(eventActor, angle);
