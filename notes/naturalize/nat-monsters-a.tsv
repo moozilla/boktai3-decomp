@@ -1949,3 +1949,4 @@ src/monsters/ghost.c	Ghost_ChooseRouteDestination	contrived	-	0	automatic pass r
 src/monsters/ghost.c	Ghost_AdvanceApproachRoute	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (flag-accessor,odd-helper) did not come out that way
 src/monsters/ghost.c	SceneActor_InitLinkedReactionColliders	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (union-or-alias,parked-constant) did not come out that way
 src/monsters/ghost.c	Ghost_UpdateRandomDestination	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (value-reuse,parked-constant,pointer-temp) did not come out that way
+src/monsters/ghost.c	Ghost_FollowDrainedPlayer	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,decl-order) did not come out that way

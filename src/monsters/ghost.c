@@ -1874,15 +1874,14 @@ void Ghost_FollowDrainedPlayer(struct ChaseActor *actor)
     struct Ghost *context = actor->base.context;
     struct ContactPosition delta;
     u16 *flags = Ghost_BeginPlayerFollow(actor, context);
-    {
-        u32 scale = 64;
-        actor->base.paletteTimer = scale;
-        Chase_Delta(&delta, &context->start, (struct ContactPosition *)&gPlayers[0]->position);
-        actor->base.body.motion.x += delta.x;
-        actor->base.body.motion.z += delta.z;
-        context->start = *((struct ContactPosition *)&gPlayers[0]->position);
-        Ghost_UpdateAnimationScale(actor, flags);
-    }
+    u32 scale;
+    scale = 64;
+    actor->base.paletteTimer = scale;
+    Chase_Delta(&delta, &context->start, (struct ContactPosition *)&gPlayers[0]->position);
+    actor->base.body.motion.x += delta.x;
+    actor->base.body.motion.z += delta.z;
+    context->start = *((struct ContactPosition *)&gPlayers[0]->position);
+    Ghost_UpdateAnimationScale(actor, flags);
     if (actor->base.stepDone || (gPlayers[0]->currentStatB == 0)) {
         Sound_PlaySong(0x3CC);
         Chase_SetBehavior(actor, 3);
