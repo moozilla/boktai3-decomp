@@ -1836,3 +1836,13 @@ src/objects/roaming_object.c	RoamingObjectB_SetState	minor	-	0	local initialized
 src/objects/hit_switch.c	HitSwitch_ReceiveCollision	minor	-	0	mask literal costs one instruction at the store; local stays
 src/objects/floor_traps.c	FloorTrap_SetStateFromScript	minor	-	1	
 src/objects/animated_tile.c	AnimatedTile_CreateFromScript	minor	-	1	
+src/objects/ice_boulders.c	IceBoulderPool_Allocate	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/ice_boulders.c	IceBoulder_UpdateBehaviorAnimation	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/ice_boulders.c	IceBoulder_UpdateDamageAnimation	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/floor_traps.c	FloorTrap_EmitParticles	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/floor_traps.c	FloorTrap_TickManager	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/floor_traps.c	FloorTrap_CreateFromScript	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/floor_traps.c	FloorTrap_TickIdle	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/ship_wheel.c	SceneFade_BeginTargetMove	minor	-	1	fade positions typed as struct ContactPosition; vector casts removed
+src/objects/ship_wheel.c	SceneFade_BeginSecondMove	minor	-	1	fade positions typed as struct ContactPosition; vector casts removed
+src/objects/ship_wheel.c	SceneFade_BeginFinalMove	minor	-	1	fade positions typed as struct ContactPosition; vector casts removed
