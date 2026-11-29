@@ -2,12 +2,9 @@
 #include "player/player.h"
 #include "scene/collision/contact_position.h"
 #include "scene/collision/contact_collider.h"
+#include "monsters/centipede/centipede_body.h"
 
 // confidence=low: inferred from segment state and collider updates.
-
-void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
-void Collider_SetPosition(void *, void *, s32);
-void Collider_Refresh(void *);
 
 struct TentacleActor {
     u8 pad0[0x9c];
@@ -65,7 +62,7 @@ static inline void SetAttack(void *collider, u8 *p, s32 variant)
 
 void Centipede_UpdateSegmentColliders(struct TentacleActor *actor)
 {
-    u8 *trail = actor->context;
+    struct TentacleBody *trail = (struct TentacleBody *)actor->context;
     s32 index;
     struct ContactPosition delta;
     struct ContactPosition *distance;
@@ -75,14 +72,14 @@ void Centipede_UpdateSegmentColliders(struct TentacleActor *actor)
     if (ActorUnavailable(actor))
         return;
     index = 0;
-    if (index >= *(s16 *)(trail + 0x8da))
+    if (index >= trail->segmentCount)
         return;
     distance = &delta;
-    attackCollider = trail + 0x41c;
-    position = trail + 0x3f0;
-    contactCollider = trail + 0x470;
+    attackCollider = (u8 *)&trail->segments[0].attackCollider;
+    position = (u8 *)&trail->segments[0].position;
+    contactCollider = (u8 *)&trail->segments[0].bodyCollider;
     offset = 0;
-    flags = trail + 0x4d9;
+    flags = &trail->segments[0].animation.status;
     do {
         if (!SegmentFlagSet(1, flags)) {
             struct Player *player;
@@ -111,18 +108,20 @@ void Centipede_UpdateSegmentColliders(struct TentacleActor *actor)
                     SetAttack(attackCollider, (u8 *)actor, 2);
                 } else {
                     {
-                        struct ContactCollider *f = (void *)(trail + offset + 0x41c);
+                        struct ContactCollider *f =
+                            &((struct TentacleAnimationSegment *)((u8 *)trail->segments + offset))
+                                 ->attackCollider;
                         f->flags |= 0x100;
                     }
                     SetAttack(attackCollider, (u8 *)actor, 0);
                 }
             }
         }
-        attackCollider += 0x128;
-        position += 0x128;
-        contactCollider += 0x128;
-        offset += 0x128;
-        flags += 0x128;
+        attackCollider += sizeof(struct TentacleAnimationSegment);
+        position += sizeof(struct TentacleAnimationSegment);
+        contactCollider += sizeof(struct TentacleAnimationSegment);
+        offset += sizeof(struct TentacleAnimationSegment);
+        flags += sizeof(struct TentacleAnimationSegment);
         index++;
-    } while (index < *(s16 *)(trail + 0x8da));
+    } while (index < trail->segmentCount);
 }
