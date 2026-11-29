@@ -119,7 +119,7 @@ void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
                                 struct ChaseActor *input);
 
 void SceneActorBehavior_OnContactForward(struct ContactCollider *source, void *destination,
-                                        struct ChaseActor *actor);
+                                         struct ChaseActor *actor);
 
 void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor);
 

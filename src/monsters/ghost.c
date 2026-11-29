@@ -1190,15 +1190,14 @@ void Ghost_GetDirectionalFrame(u16 heading, s32 *variant, s32 *flags)
     }
 }
 
-void Ghost_StartMovementToPosition(struct ChaseActor *actor, s16 *destination)
+void Ghost_StartMovementToPosition(struct ChaseActor *actor, struct ContactPosition *destination)
 {
     struct Ghost *context = actor->base.context;
-    struct ContactPosition *target = (void *)destination;
     struct ContactPosition delta;
-    Ghost_SetMovementEndpoints(actor, target);
+    Ghost_SetMovementEndpoints(actor, destination);
     Ghost_AdvanceMovementCurve(actor);
     SceneActorTerrain_EnterState(actor, 0, 0, 1);
-    Chase_Delta(&delta, &actor->base.body.position, target);
+    Chase_Delta(&delta, &actor->base.body.position, destination);
     actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
     ZeroFill8(&context->motion);
 }
