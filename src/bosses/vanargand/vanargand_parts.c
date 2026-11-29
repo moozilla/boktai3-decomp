@@ -1429,16 +1429,12 @@ s32 AnimSprite_InitLinked(void *, void *, u16, u32, u8, u8, u8, const void *);
 s32 Vanargand_InitializePartController(struct VanargandAttackPair *boss, void *origin,
                                        u16 (*palettes)[16], s32 mode)
 {
-    struct AnimSpriteResource *resource;
-    struct AnimSprite *animation;
     const void *source;
     s32 i;
     void *data = ScriptProc_Start(0xcb05, 0xb3de);
-    resource = &boss->resource;
-    ResourceHeader_Relocate(resource, data);
-    animation = &boss->animSprite;
-    AnimSprite_InitLinked(animation, resource, 0, 16, 3, 1, 60, 0);
-    Anim_SetKeyframes(animation, resource, 0, 1, 0);
+    ResourceHeader_Relocate(&boss->resource, data);
+    AnimSprite_InitLinked(&boss->animSprite, &boss->resource, 0, 16, 3, 1, 60, 0);
+    Anim_SetKeyframes(&boss->animSprite, &boss->resource, 0, 1, 0);
     if (!palettes)
         source = gPaletteBankData + 0xe00;
     else

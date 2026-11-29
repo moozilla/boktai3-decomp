@@ -1452,3 +1452,4 @@ src/bosses/vanargand/VanargandCombat_BeginPlayerRelease.c	VanargandCombat_BeginP
 src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartLunge	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,control-flow) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartFlashFade	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartFadeOut	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,decl-order) did not come out singly, no hand rewrite yet
+src/bosses/vanargand/vanargand_parts.c	Vanargand_InitializePartController	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow,pointer-temp) did not come out singly, no hand rewrite yet
