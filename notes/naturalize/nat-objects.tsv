@@ -1420,3 +1420,4 @@ src/objects/floor_traps.c	FloorTrapPool_IsReadyFromScript	minor	-	5	assignments 
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UpdateActiveSubjects	minor	-	5	ordinary for-loop initialization
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_TryStartPendingAction	minor	-	5	returns 0/1 directly; result locals gone
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_SetPaletteFromScript	minor	-	5	assignment moved out of the condition
+src/objects/loot_deposits/LootDepositPool_InitManager.c	LootDepositPool_InitManager	minor	-	5	plain store then return 0
