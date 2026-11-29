@@ -1540,9 +1540,9 @@ void Lun_ChooseDelayedDestination(struct ChaseActor *actor)
 
 extern u8 gUnk_08605E70[];
 
-void Lun_InitReactionTable(u8 *p)
+void Lun_InitReactionTable(struct ChaseActor *actor)
 {
-    *(u8 **)(p + 0x288) = gUnk_08605E70;
+    actor->base.alternateBehaviorCallbacks = (void **)gUnk_08605E70;
 }
 
 static inline void SetFlags(struct RoomActor *s, u16 mask)
@@ -1710,7 +1710,7 @@ extern MonsterInitCommandHandler const gUnk_086108B0[];
 
 u32 Route_GetCurrentPointFacing(void *);
 
-void Lun_InitReactionTable(u8 *p);
+void Lun_InitReactionTable(struct ChaseActor *actor);
 
 #define SV(d) MonsterInit_ReadWord(d)
 
