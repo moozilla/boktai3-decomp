@@ -226,15 +226,14 @@ void Vorn_RestoreSavedState(struct ChaseActor *s);
 
 void Vorn_UpdateHiddenRecovery(struct ChaseActor *actor, s32 frame)
 {
-    u32 queued = SceneActorReaction_TakePrepared(actor);
-    if (queued) {
+    if (SceneActorReaction_TakePrepared(actor)) {
         ActorStatus_SetDrawableFlags(actor, 1);
         ActorShadow_Disable(actor->base.shadow);
     } else if (frame > 0x1A) {
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 9);
         SceneActorChase_SetControl(actor, Vorn_RestoreSavedState, 13);
     } else {
-        actor->base.restart = queued;
+        actor->base.restart = 0;
     }
 }
 
