@@ -413,7 +413,7 @@ void ActorController_UpdatePaletteAnimationTransition(struct SceneCombatActor *a
             Armor_StartPaletteTransition(actor);
             break;
         case 1:
-            if (actor->animationComplete != 0) {
+            if (actor->animationComplete) {
                 actor->actionPhase = 0xFF;
                 actor->actionReady = 1;
             }
