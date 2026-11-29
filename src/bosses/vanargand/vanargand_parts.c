@@ -657,10 +657,8 @@ void Vanargand_UpdatePartLunge(void *unused, struct PairedSceneHalf *p)
             entering = p->actionEntered;
             enter = &p->actionEntered;
             if (entering) {
-                struct ContactPosition *player;
                 p->actionEntered = 0;
-                player = Player_GetEffectivePosition(0);
-                Vanargand_DifferenceFromPartBase(&delta, player, p);
+                Vanargand_DifferenceFromPartBase(&delta, Player_GetEffectivePosition(0), p);
                 delta.x = Vanargand_TruncateShift(delta.x, 1);
                 delta.y = p->offset.y;
                 delta.z = Vanargand_TruncateShift(delta.z, 1);
