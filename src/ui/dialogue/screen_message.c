@@ -94,7 +94,7 @@ void ScreenMessage_Destroy(struct ScreenMessage *p)
 
 s32 ScreenMessage_Initialize(struct ScreenMessage *s)
 {
-    u32 size;
+    u32 fill;
     void *resource;
 
     Bg_ClearTilemap(0);
@@ -103,8 +103,8 @@ s32 ScreenMessage_Initialize(struct ScreenMessage *s)
     BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
     Bg_ClearTilemap(3);
     resource = ScriptProc_Start(0xC091, 0xA597);
-    size = 3;
-    Bg_SetupLayers(2, 0, resource, 0, 0, 1, &size);
+    fill = 3;
+    Bg_SetupLayers(2, 0, resource, 0, 0, 1, &fill);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     CpuSet(((struct ScreenMessagePalette *)ScriptProc_Start(0x92B3, 0x81B))->colors,
            gBgPaletteBuffer, 0x100);
