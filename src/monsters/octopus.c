@@ -109,14 +109,6 @@ static inline void HideCollider(struct ChaseActor *actor)
     }
 }
 
-static inline void ShowCollider(struct ChaseActor *actor)
-{
-    actor->base.colliderA.flags = (actor->base.colliderA.flags & 0xFFFB) | 8;
-    {
-        actor->base.placementFlags = ~0x800 & actor->base.placementFlags;
-    }
-}
-
 // confidence=low: applies a contact effect to the held player and waits before release.
 
 void Ivy_ApplyHeldTargetDamage(struct ChaseActor *actor, s32 frame)
@@ -380,68 +372,11 @@ static inline void FacingAngle(struct ChaseActor *actor, u8 *angle)
     *angle = quadrant << 6;
 }
 
-static inline void ClearHeld(struct Octopus *context)
-{
-    u32 *flags = &context->flags628;
-    *flags &= ~2;
-}
-
 static inline u8 IsIdle(struct Player *player)
 {
     if (player->currentStatA == 0)
         return 1;
     return 0;
-}
-
-static inline s32 HudMode(void)
-{
-    if (!gLinkSession)
-        return -1;
-    return gLinkSession[0xC];
-}
-
-static inline u8 MayCount(struct ChaseActor *victim)
-{
-    if ((gEngineFlags & 0x4800)) {
-        u32 value = victim->base.hitOwners;
-        if (!(value & 0x20) && value) {
-            switch (HudMode()) {
-                case 0:
-                    if (victim->base.hitOwners != 1)
-                        return 0;
-                    break;
-                case 1:
-                    if (victim->base.hitOwners != 2)
-                        return 0;
-                    break;
-                case 2:
-                    if (victim->base.hitOwners != 4)
-                        return 0;
-                    break;
-                case 3:
-                    if (victim->base.hitOwners != 8)
-                        return 0;
-                    break;
-            }
-        }
-    }
-    return 1;
-}
-
-static inline void ReportDrain(struct ChaseActor *victim)
-{
-    struct ContactPackedVector range;
-    if (MayCount(victim)) {
-        s32 health = victim->base.health;
-        u32 max = (u16)victim->base.defaultHealth;
-        s32 kind = (s16)victim->base.hudKind;
-        s32 parameter = (s16)victim->base.hudLabel;
-        SceneHud_SetTimedState(victim->base.body.id, health, max, kind, 0, parameter);
-        ZeroFill8(&range);
-        if (victim->base.reactionSoundVariant || !(victim->base.hitAttributes & 0x20000))
-            DamageNumberDisplay_Show(&victim->base.colliderA, victim->base.reactionSoundVariant, 0,
-                                     &victim->base.body.position, &range, 1);
-    }
 }
 
 void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
@@ -545,6 +480,9 @@ void *SceneActorRegistry_FindById(u32);
 
 void Octopus_ThrowCapturedTarget(struct ChaseActor *actor)
 {
+    u32 flags;
+    u32 mask;
+    u32 bit;
     struct DisplaySequenceState *sequence =
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
     struct SceneActorBody *target;
@@ -555,17 +493,13 @@ void Octopus_ThrowCapturedTarget(struct ChaseActor *actor)
     void *player;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectDirectionalFlags((void *)actor, 0x13);
-        {
-            u32 flags = actor->base.colliderA.flags;
-            u32 mask = 4;
-            mask |= flags;
-            mask &= 0xFFF7;
-            actor->base.colliderA.flags = mask;
-        }
-        {
-            u32 bit = 0x800;
-            actor->base.placementFlags = bit | actor->base.placementFlags;
-        }
+        flags = actor->base.colliderA.flags;
+        mask = 4;
+        mask |= flags;
+        mask &= 0xFFF7;
+        actor->base.colliderA.flags = mask;
+        bit = 0x800;
+        actor->base.placementFlags = bit | actor->base.placementFlags;
     }
     target = (void *)actor->base.tracking.target;
     if (target->mode <= 3 && sequence->elapsed + 1 >= sequence->duration) {
