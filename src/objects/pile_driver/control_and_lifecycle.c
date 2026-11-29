@@ -768,10 +768,7 @@ void PileDriver_ClearGlobal(void)
 
 u32 PileDriver_IsPresent(void)
 {
-    u32 present = (u32)gPileDriver;
-    if (present != 0)
-        present = 1;
-    return present;
+    return gPileDriver != NULL;
 }
 
 void PileDriver_SelectMode(struct PileDriver *panel)
