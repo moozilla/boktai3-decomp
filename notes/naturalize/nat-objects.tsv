@@ -3363,3 +3363,16 @@ src/monsters/axe/axe.c	SceneActorControl_TiltRotation	minor	-	1	pass2: abs repla
 src/monsters/axe/axe.c	Axe_UpdateTrailFadeIn	minor	-	1	pass2: partial rewrite only (shadowed local or fill-word clear remains in matching form), reverted
 src/monsters/axe/axe.c	Axe_UpdateTrailColliders	minor	-	1	pass2: partial rewrite only (shadowed local or fill-word clear remains in matching form), reverted
 src/monsters/axe/axe.c	SceneActorControl_SettleRotation	minor	-	1	pass2: abs alone matches but the drawable cast changes the reload; partial rewrite reverted
+src/monsters/axe/axe.c	Axe_UpdateTrailFadeIn	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or reload pattern differs
+src/monsters/axe/axe.c	Axe_UpdateFadeOut	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or reload pattern differs
+src/monsters/axe/axe.c	SceneActorControl_ResetRotation	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or reload pattern differs
+src/monsters/axe/axe.c	Axe_UpdateWaitingAnimation	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or reload pattern differs
+src/monsters/axe/axe.c	Axe_UpdateScreenShake	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or reload pattern differs
+src/monsters/axe/axe.c	Axe_InitAttackTrail	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or reload pattern differs
+src/monsters/axe/axe.c	Axe_UpdateRecoverTimer	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or reload pattern differs
+src/monsters/axe/axe.c	Axe_UpdateRecoverTimer2	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or reload pattern differs
+src/monsters/axe/axe.c	Axe_UpdateTargetWindup	minor	-	1	pass2: player position cast needs Player.position retyped across many users; remaining constructs are in the ROM
+src/monsters/axe/axe.c	SceneActorControl_InitializeHoverState	minor	-	1	pass2: player position cast needs Player.position retyped across many users; remaining constructs are in the ROM
+src/monsters/axe/axe.c	Axe_OnRender	minor	-	1	pass2: player position cast needs Player.position retyped across many users; remaining constructs are in the ROM
+src/monsters/axe/axe.c	Axe_StepCurveMotion	minor	-	1	pass2: player position cast needs Player.position retyped across many users; remaining constructs are in the ROM
+src/monsters/axe/axe.c	Axe_InitRoutePointHistory	minor	-	1	pass2: OR replaced with assignment
