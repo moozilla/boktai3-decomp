@@ -2,6 +2,15 @@
 #include "ui/pause/scene_hud_display.h"
 #include "system/game_state/game_state.h"
 #include "player/player.h"
+#include "gba/io_reg.h"
+
+/* Cap of the account balance. */
+#define BALANCE_MAX 9999
+/* Cursor keyframes: at rest, and the first of the pressed up and down frames. */
+#define QUANTITY_ARROW_IDLE    0x12
+#define QUANTITY_ARROW_UP      0x13
+#define QUANTITY_ARROW_DOWN    0x16
+#define BALANCE_WARNING_FRAMES 60
 
 void StatusPanel_UpdateGaugePosition(struct SceneHudState *);
 void sub_0816A0D0(struct SceneHudState *);
@@ -14,26 +23,26 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
 {
     s32 bank, frame, i;
 
-    if ((gPadState[0] & 0x20) &&
-        gGameState->menuRewardBalance + (p->valueRate + 1) * p->selectedQuantity <= 9999 &&
+    if ((gPadState[0] & DPAD_LEFT) &&
+        gGameState->menuRewardBalance + (p->valueRate + 1) * p->selectedQuantity <= BALANCE_MAX &&
         p->actionOwner->currentStatB + p->valueRate < p->actionOwner->maximumStatB) {
         p->valueRate++;
         Sound_PlaySong(0x37D);
         StatusPanel_UpdateGaugePosition(p);
         sub_0816A0D0(p);
         PauseMenu_RefreshPriceDigits(p);
-        p->quantityArrowFrame = 0x13;
+        p->quantityArrowFrame = QUANTITY_ARROW_UP;
         bank = StatusPanel_GetDirectionAxis(p->quantityArrowTimer);
         frame = p->quantityArrowFrame + bank;
         if (++p->quantityArrowTimer >= 16)
             p->quantityArrowTimer = 0;
-    } else if ((gPadState[0] & 0x10) && p->valueRate) {
+    } else if ((gPadState[0] & DPAD_RIGHT) && p->valueRate) {
         p->valueRate--;
         Sound_PlaySong(0x37D);
         StatusPanel_UpdateGaugePosition(p);
         sub_0816A0D0(p);
         PauseMenu_RefreshPriceDigits(p);
-        p->quantityArrowFrame = 0x16;
+        p->quantityArrowFrame = QUANTITY_ARROW_DOWN;
         bank = StatusPanel_GetDirectionAxis(p->quantityArrowTimer);
         frame = p->quantityArrowFrame + bank;
         if (p->balanceLimitTimer)
@@ -47,11 +56,11 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
             p->quantityArrowTimer = 0;
     } else {
         bank = 0;
-        frame = 0x12;
+        frame = QUANTITY_ARROW_IDLE;
     }
-    if ((gPadState[0] & 0x20) &&
-        gGameState->menuRewardBalance + (p->valueRate + 1) * p->selectedQuantity > 9999)
-        p->balanceLimitTimer = 60;
+    if ((gPadState[0] & DPAD_LEFT) &&
+        gGameState->menuRewardBalance + (p->valueRate + 1) * p->selectedQuantity > BALANCE_MAX)
+        p->balanceLimitTimer = BALANCE_WARNING_FRAMES;
     if (p->balanceLimitTimer) {
         if (--p->balanceLimitTimer == 0) {
             PauseMenu_RefreshPriceDigits(p);

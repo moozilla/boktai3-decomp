@@ -2594,3 +2594,4 @@ src/ui/pause/display/scene_hud.c	SceneHud_FinishRandomActionReturn	minor	-	1	pas
 src/ui/pause/inventory_grid.c	InventoryGrid_ShowNumber	minor	-	2	pass2: parallel pointer walk replaced by indexing
 src/ui/pause/map/MapMenu_DrawLocationIcons.c	MapMenu_DrawLocationIcons	minor	-	2	pass2: unused outer k removed
 src/ui/town/shop/Shop_BeginSaleConfirmation.c	Shop_BeginSaleConfirmation	minor	-	1	pass2: message temps removed
+src/ui/pause/status/PauseMenu_UpdateQuantityInput.c	PauseMenu_UpdateQuantityInput	minor	-	1	pass2: named buttons, balance cap and cursor frames
