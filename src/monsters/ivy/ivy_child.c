@@ -595,11 +595,9 @@ void ActorPhase_ApproachNeutral(struct IvyChildPulse *p)
     p->blendHigh = phase;
     if (phase == 64) {
         u32 random;
-        u32 offset;
         p->blendUpdate = Ivy_BeginChildPulse;
         gRandomIndex = (gRandomIndex + 1) & 1023;
-        offset = gRandomIndex * 2;
-        random = *(const u16 *)(offset + (u32)gRandomTable);
+        random = *(const u16 *)((gRandomIndex * 2) + (u32)gRandomTable);
         random &= 1;
         p->orbitDirection = random ? 1 : -1;
         SwordWaveComponent_SetAction((void *)p, 1, 1);
