@@ -224,6 +224,8 @@ void ContactActor_UpdateAdvance(struct ContactActorPool *pool, struct ContactAct
     u32 rawSpeed;
     u32 direction;
     s32 speed;
+    struct ContactPosition *position;
+    const struct ContactPosition *read;
     if (slot->enter)
         slot->enter = 0;
     rawSpeed = slot->speed;
@@ -232,18 +234,13 @@ void ContactActor_UpdateAdvance(struct ContactActorPool *pool, struct ContactAct
     speed = rawSpeed * 2;
     write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
     write->y = 0;
-    {
-        const s16 *entry = gUnk_086149C4 + direction;
-        write->z = SceneActor_ChargeComponent(*entry * speed);
-    }
-    {
-        struct ContactPosition *position = &slot->position;
-        const struct ContactPosition *read = &delta;
-        position->x += read->x;
-        position->y += read->y;
-        position->z += read->z;
-        Collider_SetPosition(&slot->healthCollider, position, 0);
-    }
+    write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
+    position = &slot->position;
+    read = &delta;
+    position->x += read->x;
+    position->y += read->y;
+    position->z += read->z;
+    Collider_SetPosition(&slot->healthCollider, position, 0);
     ContactActor_SetDirectionalSequence(pool, slot, 0);
     if (slot->stateFrame >= index + 2) {
         slot->state = 1;
