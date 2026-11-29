@@ -1545,3 +1545,4 @@ src/scene/actor/attachment/ActorAttachment_InitManager.c	ActorAttachment_InitMan
 src/scene/actor/attachment/ActorAttachment_CreateManager.c	ActorAttachment_CreateManager	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
 src/scene/actor/attachment/ActorAttachment_NotifySourceState.c	ActorAttachment_NotifySourceState	minor	-	2	plain comparison changes load order; SameOwner stays
 src/scene/actor/control/SceneActorControl_UpdateTimedFacing.c	SceneActorControl_UpdateTimedFacing	minor	-	3	bit clear written as ~4; collider pointer temp stays (plain member store does not match)
+src/scene/actor/control/SceneActorControl_TickRandomMotion.c	SceneActorControl_TickRandomMotion	minor	-	1	motion pointer declared with the other locals, bare block gone; zero helper stays
