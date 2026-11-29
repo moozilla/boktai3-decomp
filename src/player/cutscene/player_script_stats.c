@@ -110,7 +110,7 @@ void ScriptActor_SetEnergyMaxFromScript(void)
 
 void Player_AddExpFromScript(void)
 {
-    if (Script_SeekToKeyword(0x65))
+    if (Script_SeekToKeyword('e'))
         Player_AddExperience(Script_GetValue());
 }
 
