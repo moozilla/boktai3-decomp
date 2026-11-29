@@ -49,14 +49,12 @@ void Armor_BeginPartTravelToPlayer(struct ArmorPart *p)
     if (delta > 9) {
         s32 dx, dz;
         u32 random;
-        struct ArmorTravelTarget *target;
         p->startX = p->x;
         p->startY = p->y;
         p->startZ = p->z;
-        target = gPlayerObject;
-        p->endX = target->x;
-        p->endY = target->y + 220;
-        p->endZ = target->z;
+        p->endX = gPlayerObject->x;
+        p->endY = gPlayerObject->y + 220;
+        p->endZ = gPlayerObject->z;
         p->dx = p->endX - p->startX;
         p->dy = p->endY - p->startY;
         p->dz = p->endZ - p->startZ;
