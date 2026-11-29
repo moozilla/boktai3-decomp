@@ -30,6 +30,7 @@ void SceneIndicator_Initialize(struct SceneIndicators *m, struct SceneIndicator 
 void SceneIndicator_Update(struct SceneIndicators *owner, struct SceneIndicator *p)
 {
     u8 old;
+    int visible;
     if (p->disabled) {
         if (p->visible) {
             p->visible = 0;
@@ -40,7 +41,7 @@ void SceneIndicator_Update(struct SceneIndicators *owner, struct SceneIndicator 
     old = p->visible;
     switch (p->mode) {
         case 0:
-            if (p->timer >= (u32)(s16)p->times[p->index]) {
+            if (p->timer >= (s16)p->times[p->index]) {
                 p->index++;
                 if (p->index >= p->count)
                     p->index = 0;
@@ -73,11 +74,9 @@ void SceneIndicator_Update(struct SceneIndicators *owner, struct SceneIndicator 
         case 2:
             break;
     }
-    {
-        int visible = p->visible;
-        if (old != visible)
-            IndicatorSprite_SetFrame(&p->sprite, p->frame + visible);
-    }
+    visible = p->visible;
+    if (old != visible)
+        IndicatorSprite_SetFrame(&p->sprite, p->frame + visible);
     if (p->visible == 1)
         Collider_Refresh(&p->collider);
     p->timer++;

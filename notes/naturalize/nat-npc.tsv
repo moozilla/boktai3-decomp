@@ -2035,3 +2035,4 @@ src/ui/dialogue/text_window/TextWindowManager_OnUpdate.c	TextWindowManager_OnUpd
 src/ui/dialogue/text_window/TextWindowManager_Init.c	TextWindowManager_Init	minor	-	0	drop the unneeded casts
 src/ui/dialogue/text_window/TextWindowManager_DestroyAllWindows.c	TextWindowManager_DestroyAllWindows	minor	-	0	drop the unneeded casts
 src/ui/game_over/game_over.c	GameOver_Initialize	minor	-	0	drop the unneeded casts
+src/ui/hud/scene_indicator.c	SceneIndicator_Update	minor	-	0	remove the ordering block or temporary
