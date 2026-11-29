@@ -3359,6 +3359,6 @@ src/monsters/sword/TargetMotion_AdvanceFollowSegment.c	TargetMotion_AdvanceFollo
 src/monsters/sword/Sword_UpdateComponentPaletteRestore.c	Sword_UpdateComponentPaletteRestore	minor	-	1	pass2: casts or bitfield truncation come from generic struct fields (sprite resource, collider position); shared struct change needed
 src/monsters/sword/Sword_UpdateBodyPaletteRestore.c	Sword_UpdateBodyPaletteRestore	minor	-	1	pass2: casts or bitfield truncation come from generic struct fields (sprite resource, collider position); shared struct change needed
 src/monsters/sword/TargetMotion_UpdateFlashingExit.c	TargetMotion_UpdateFlashingExit	minor	-	1	pass2: casts or bitfield truncation come from generic struct fields (sprite resource, collider position); shared struct change needed
-src/monsters/axe/axe.c	SceneActorControl_TiltRotation	minor	-	1	pass2: written-out absolute value replaced with abs
+src/monsters/axe/axe.c	SceneActorControl_TiltRotation	minor	-	1	pass2: abs replaces the written-out absolute value; magnitude locals dropped; tilt constants named
 src/monsters/axe/axe.c	Axe_UpdateTrailFadeIn	minor	-	1	pass2: partial rewrite only (shadowed local or fill-word clear remains in matching form), reverted
 src/monsters/axe/axe.c	Axe_UpdateTrailColliders	minor	-	1	pass2: partial rewrite only (shadowed local or fill-word clear remains in matching form), reverted

@@ -237,23 +237,24 @@ static inline s32 FoldAngle(s32 a)
     return a;
 }
 
+#define AXE_TILT_LIMIT     48 /* angle units from upright before the swing recovers */
+#define AXE_TILT_FRAMES    42 /* frames of tilting before recovery may start */
+#define AXE_TILT_AIM_ANGLE 32 /* offset of the tilt direction from the saved heading */
+
 void SceneActorControl_TiltRotation(struct ChaseActor *actor, s32 elapsed)
 {
     struct Axe *axe = actor->base.context;
     struct RotatingDrawable *drawable = actor->base.drawable;
-    s32 angle, magnitude;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         drawable->flags |= 2;
         axe->savedAngle = actor->base.tracking.heading;
     }
-    angle = FoldAngle(drawable->angle);
-    magnitude = abs(angle);
-    if (magnitude > 48) {
-        if (elapsed > 42) {
+    if (abs(FoldAngle(drawable->angle)) > AXE_TILT_LIMIT) {
+        if (elapsed > AXE_TILT_FRAMES) {
             RotationPhase_Change(actor, SceneActorControl_RecoverRotation, 50);
         }
     } else {
-        if ((FoldAngle(32 - axe->savedAngle)) < 0) {
+        if ((FoldAngle(AXE_TILT_AIM_ANGLE - axe->savedAngle)) < 0) {
             drawable->angle -= 2;
         } else {
             drawable->angle += 2;
