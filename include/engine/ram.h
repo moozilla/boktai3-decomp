@@ -248,7 +248,7 @@ extern void *gFadingParticleManager; /* fading particle manager (FadingParticleM
 /* 0x0200007C */
 extern u32 gScanlineWave; /* scanline wave effect task (ScanlineWave_*) */
 /* 0x02000094 */
-extern u32 gPaletteCycle; /* palette cycle task (PaletteCycle_*) */
+extern struct PaletteCycle *gPaletteCycle; /* palette cycle task (PaletteCycle_*) */
 /* 0x0200009C */
 extern u32 gCircleWindow; /* circle window task (CircleWindow_*) */
 /* 0x020000A4 */
