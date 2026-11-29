@@ -67,10 +67,10 @@ void ActorMarker_InitMovingSprite(struct SceneCombatActor *actor)
                     actor->facingMarker.velocity.components[2] = 15;
                     break;
                 case 1:
-                    actor->facingMarker.velocity.components[0] = 0xfff1;
+                    actor->facingMarker.velocity.components[0] = -15;
                     break;
                 case 2:
-                    actor->facingMarker.velocity.components[2] = 0xfff1;
+                    actor->facingMarker.velocity.components[2] = -15;
                     break;
                 case 3:
                     actor->facingMarker.velocity.components[0] = 15;

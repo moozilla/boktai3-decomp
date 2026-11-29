@@ -2089,3 +2089,314 @@ src/monsters/cannons/vulcan/VulcanCannon_ReadScriptValueList.c	VulcanCannon_Read
 src/monsters/garmr_statue/GarmrStatue_FireAimedVolley.c	GarmrStatue_FireAimedVolley	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant) did not come out that way
 src/monsters/cannons/wind/WindCannonManager_Update.c	WindCannonManager_Update	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,decl-order) did not come out that way
 src/monsters/dragon_puppy/DragonPuppy_ReadAttackSchedule.c	DragonPuppy_ReadAttackSchedule	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (control-flow) did not come out that way
+src/monsters/ghoul_states.c	Ghoul_OnAttackCollision	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/ghoul_states.c	Ghoul_UpdateDeathAnimation	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/slime.c	Slime_StartWalkChoice	minor	-	-	
+src/monsters/slime.c	Slime_StartRandomWait	minor	-	-	
+src/monsters/slime.c	Slime_UpdateReturnToIdle	minor	-	-	
+src/monsters/slime.c	Slime_UpdateRandomWait	minor	-	-	
+src/monsters/slime.c	Slime_TickWaitTimer	minor	-	-	
+src/monsters/slime.c	Slime_UpdateWalkTransition	minor	-	-	
+src/monsters/slime.c	Slime_UpdateShake	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/slime.c	Slime_RunDefeatScript	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/slime.c	Slime_UpdateActionScript	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/slime.c	Slime_ReadSplitScript	minor	-	-	
+src/monsters/slime.c	Slime_GetRandomVariantFlags	minor	-	-	
+src/monsters/slime.c	Slime_PlayPendingSound	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/slime.c	Slime_ProcessPendingStateChange	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/bee.c	Bee_UpdateTurnAnimation	minor	-	-	removing the quoted cast or pointer changes register use; the plain form did not match
+src/monsters/bee.c	Bee_ResetIdleAnimation	minor	-	-	
+src/monsters/bee.c	Bee_ResetReactionAnimation	minor	-	-	
+src/monsters/bee.c	Bee_UpdateFacingAnimation	minor	-	-	removing the quoted cast or pointer changes register use; the plain form did not match
+src/monsters/bee.c	Bee_UpdateDefeat	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/bee.c	Bee_UpdateFlightHeight	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/bee.c	Bee_GetMovementAnimationCode	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/bee.c	Bee_DisableMovement	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/bee.c	Bee_SetTrackingReactionFlag	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/bee.c	SceneActorControl_TickPendingTarget	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/bee.c	Bee_ApproachSavedPlayerPosition	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/bee.c	Bee_UpdateWanderPause	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/bee.c	Bee_Destroy	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/ghost.c	SceneActorBehavior_OnContactForward	minor	-	-	ROM loads the mask before the field and materializes a u8 result, as the inline predicate does
+src/monsters/ghost.c	Ghost_DecelerateMovement	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/ghost.c	Ghost_RecoilTowardEndpoint	minor	-	-	
+src/monsters/ghost.c	SceneActor_BeginLinkedIdleReaction	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/ghost.c	SceneActor_EasePlayerHeight	minor	-	-	the simpler control flow or constant store changes the emitted branches or stores
+src/monsters/ghost.c	Ghost_UpdateCurveSway	minor	-	-	
+src/monsters/ghost.c	Ghost_SelectRandomRouteEntry	minor	-	-	ROM keeps the pointer in two registers; one name allocates one
+src/monsters/ghost.c	SceneActor_InitLinkedReactionColliders	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/ghost.c	Ghost_StartMovementToPosition	minor	-	-	
+src/monsters/ghost.c	Ghost_EndPlayerSlowdown	minor	-	-	parked mask: plain clear loads the field before the constant
+src/monsters/ghost.c	ActorTick_DecrementCounterAA	minor	-	-	
+src/monsters/lun.c	Lun_UpdateWaitingAnimation	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/lun.c	Lun_InitMotionPreset	minor	-	-	
+src/monsters/lun.c	Lun_BeginLinkedIdleReaction	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/lun.c	Lun_SelectRandomRouteEntry	minor	-	-	ROM keeps the pointer in two registers; one name allocates one
+src/monsters/lun.c	ActorContact_InitializeBodyAndSecondary	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/lun.c	Lun_EnterIdleOrCopyCell	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/lun.c	Lun_InitSecondaryActionTable	minor	-	-	
+src/monsters/lun.c	RouteActor_UpdatePlayerDestinationPhase	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/lun.c	Lun_InitReactionTable	minor	-	-	
+src/monsters/lun.c	Lun_Destroy	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/crow.c	Crow_OnAttackContact	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/crow.c	Crow_OnBodyContact	minor	-	-	
+src/monsters/crow.c	Crow_OnIdleAnimation	minor	-	-	
+src/monsters/crow.c	Crow_UpdatePeriodicAnimation	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/crow.c	Crow_UpdateDirectionalPose	minor	-	-	
+src/monsters/crow.c	Crow_OnSpecialAnimation	minor	-	-	
+src/monsters/crow.c	Crow_UpdateDefeat	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/crow.c	Crow_UpdateWanderTimer	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/crow.c	Crow_ApproachPlayer	minor	-	-	
+src/monsters/crow.c	Crow_BeginScriptedAction	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/crow.c	Crow_DisableAttackCollision	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/crow.c	Crow_BeginReaction	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/crow.c	Crow_UpdateKnockback	minor	-	-	removing the quoted cast or pointer changes register use; the plain form did not match
+src/monsters/crow.c	Crow_Destroy	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/spider.c	Spider_SelectActiveAnimation	minor	-	-	
+src/monsters/spider.c	Spider_SelectIdleAnimation	minor	-	-	
+src/monsters/spider.c	Spider_ApproachRouteProbe	minor	-	-	
+src/monsters/spider.c	Spider_SetBehaviorTables	minor	-	-	
+src/monsters/spider.c	Spider_ClearGroupFlag	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/spider.c	SceneActor_IsWithinTetherRange	minor	-	-	the pointer or callback temporary fixes when the address is computed
+src/monsters/spider.c	SceneActorPlacement_UpdateTetherTimer	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/spider.c	Spider_SelectRandomEntry	minor	-	-	ROM keeps the pointer in two registers; one name allocates one
+src/monsters/centipede/tentacle_body.c	CentipedeBody_OnAttackCollision	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateAttackWindup	minor	-	-	
+src/monsters/centipede/tentacle_body.c	CentipedeBody_ResetDirectionalPose	minor	-	-	
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateHiddenTransition	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/CentipedeBody_ApproachWaypoint.c	CentipedeBody_ApproachWaypoint	minor	-	-	partial: raw offset gone; the parked behavior constant stays
+src/monsters/centipede/CentipedeBody_UpdateRetreat.c	CentipedeBody_UpdateRetreat	minor	-	-	partial: raw offset gone; the state helper stays
+src/monsters/centipede/CentipedeBody_UpdatePursuit.c	CentipedeBody_UpdatePursuit	minor	-	-	partial: raw offset gone; the state helpers stay
+src/monsters/centipede/CentipedeBody_UpdateSpiral.c	CentipedeBody_UpdateSpiral	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/SceneActorPlacement_UpdateFlaggedResponse.c	SceneActorPlacement_UpdateFlaggedResponse	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/CentipedeBody_ReturnToCellCenter.c	CentipedeBody_ReturnToCellCenter	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/Centipede_AssignSegmentPhases.c	Centipede_AssignSegmentPhases	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/CentipedeBody_UpdateSegmentMotion.c	CentipedeBody_UpdateSegmentMotion	minor	-	-	ROM loads the mask before the field and materializes a u8 result, as the inline predicate does
+src/monsters/centipede/Centipede_UpdateSegmentHeadings.c	Centipede_UpdateSegmentHeadings	minor	-	-	ROM loads the mask before the field and materializes a u8 result, as the inline predicate does
+src/monsters/centipede/SpritePool_ConsumeStateFlag.c	SpritePool_ConsumeStateFlag	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/Centipede_TargetMarkedSegment.c	Centipede_TargetMarkedSegment	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/Centipede_ActivateMarkedSegment.c	Centipede_ActivateMarkedSegment	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/Centipede_ShiftSegmentTrail.c	Centipede_ShiftSegmentTrail	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/ActorTrail_ApplyAngularOffsets.c	ActorTrail_ApplyAngularOffsets	minor	-	-	ROM loads the mask before the field and materializes a u8 result, as the inline predicate does
+src/monsters/centipede/sub_080AA240.c	sub_080AA4B8	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/ActorTrail_RemoveLastSegment.c	ActorTrail_RemoveLastSegment	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/Centipede_RemoveSegmentColliders.c	Centipede_RemoveSegmentColliders	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/centipede/Centipede_UpdateSegmentImpulses.c	Centipede_UpdateSegmentImpulses	minor	-	-	ROM loads the mask before the field and materializes a u8 result, as the inline predicate does
+src/monsters/vorn/vorn.c	Vorn_OnContactEvent	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn.c	Vorn_ResetStateEntry	minor	-	-	installed as SceneActorAction (void *); a typed parameter adds an incompatible-pointer warning
+src/monsters/vorn/vorn.c	SceneActorReaction_UpdateFacingAttack	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn.c	Vorn_RestoreSavedState	minor	-	-	direct field test drops the u8 helper result the ROM materializes
+src/monsters/vorn/vorn.c	Vorn_UpdateStaggerRecovery	minor	-	-	the quoted predicate helpers decide the load order
+src/monsters/vorn/vorn.c	Vorn_UpdateApproachRange	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn_main.c	Vorn_UpdateAnimationRetries	minor	-	-	plain flag update loads the field before the constant
+src/monsters/vorn/vorn_main.c	Vorn_SelectPursuitAfterAction	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn_main.c	Vorn_UpdateActionCompletion	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn_main.c	SceneActor_RunPositionScript	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn_main.c	Vorn_FindSlotByValue	minor	-	-	
+src/monsters/vorn/vorn_main.c	SceneActor_TryLaunchItem13	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn_main.c	SceneActor_TryLaunchSelectedItem	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn_main.c	SceneActor_UpdateForwardCollider	minor	-	-	the union or cast copy is a different block copy from a typed member copy
+src/monsters/vorn/vorn_main.c	SceneActor_TickRandomReaction	minor	-	-	ROM loads the mask before the field and materializes a u8 result, as the inline predicate does
+src/monsters/vorn/vorn_main.c	Vorn_ClearRouteResumeFlag	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn_main.c	Vorn_GetAnimationEvent	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn_main.c	Vorn_SelectRandomBehavior	minor	-	-	ROM keeps the pointer in two registers; one name allocates one
+src/monsters/vorn/vorn_main.c	Vorn_SelectReachableEscapeCell	minor	-	-	
+src/monsters/vorn/vorn_main.c	Vorn_ReadHiddenStartOptions	minor	-	-	the pointer or callback temporary fixes when the address is computed
+src/monsters/vorn/vorn_main.c	SceneActor_IsFacingNearbyTarget	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn_main.c	Vorn_UpdateActionTimers	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn_main.c	Vorn_OnUpdate	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/vorn/vorn_main.c	Vorn_HasActiveResponse	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/skeleton_main.c	Skeleton_RerouteToTarget	minor	-	-	the simpler control flow or constant store changes the emitted branches or stores
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_RestartBehavior57	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_BeginTimedBehavior56	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_InitBehaviorColliders	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateFacingColliders	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_TryBeginNearbyBehavior16	minor	-	-	ROM loads the mask before the field and materializes a u8 result, as the inline predicate does
+src/monsters/skeleton/skeleton_main.c	Skeleton_TryBeginGuardedAttack	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_SelectTileParameter	minor	-	-	ROM keeps the pointer in two registers; one name allocates one
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_SetProfileEntries	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_IsRangeReady	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateActionFlags	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/skeleton_main.c	SceneActor_TryForward	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickHiddenTimeout	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/skeleton_main.c	SceneActorApproach_UpdateRange	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_RunCategoryAction	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_RunTimedAction	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_RunAlternateTimedAction	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_CaptureTargetAndRunAction	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/scene_actor_approach.c	Skeleton_SetReactionControlTable	minor	-	-	partial: table cast gone; void * parameter stays (callback type)
+src/monsters/skeleton/skeleton.c	Skeleton_UpdateEntryRecoveryPhase	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/skeleton/skeleton.c	Skeleton_SetMovementControlPreset	minor	-	-	
+src/monsters/skeleton/skeleton.c	Skeleton_Update	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/golem/golem_main.c	SceneActorRoute_SetReachableDestination	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/golem/golem_main.c	Golem_ClearControlFlag	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/golem/golem_main.c	Golem_InvokeEnabledBehavior	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/golem/golem_main.c	Skeleton_LookupAnimationEntry	minor	-	-	ROM keeps the pointer in two registers; one name allocates one
+src/monsters/golem/golem_main.c	Golem_UpdateDeath	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/golem/golem_main.c	Golem_BeginChargeBuildup	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/golem/golem_main.c	Golem_UpdateRouteMotion	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/golem/golem_main.c	Golem_UpdateChargeStop	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/golem/golem_main.c	Golem_ResumeBehaviorAfterDisplacement	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/golem/golem_2.c	Golem_TickFacingQuadrant	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/golem/golem_main_2.c	Golem_ReturnHome	minor	-	-	
+src/monsters/golem/golem_main_2.c	Golem_ResumeRouteAfterControl	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/golem/golem_main_2.c	Golem_OnUpdate	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/mummy/mummy.c	SceneActor_UpdateAnimationCheckpoint	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateRevival	minor	-	-	direct field test drops the u8 helper result the ROM materializes
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateDeath	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateDescriptorPursuit	minor	-	-	
+src/monsters/mummy/mummy_entry.c	Mummy_EnterIdleControl	minor	-	-	the simpler control flow or constant store changes the emitted branches or stores
+src/monsters/mummy/mummy_entry.c	SceneActorPath_FaceAndCheckStraightPath	minor	-	-	the simpler control flow or constant store changes the emitted branches or stores
+src/monsters/mummy/mummy_entry.c	Mummy_IsPlayerFlag8Set	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateMovementTimers	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateMovementCooldown	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/mummy/mummy_entry.c	SceneActor_FindDirectionalCell	minor	-	-	typed form changes load order or register choice
+src/monsters/mummy/mummy_entry.c	Mummy_OnClearActivityFlag	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateTemporaryFlagTimer	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/mummy/mummy_entry.c	Mummy_ClearInactiveActionFlags	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/mummy/mummy_entry.c	Mummy_ResumePlayerPursuit	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/mummy/mummy_entry.c	Mummy_OnUpdate	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	Dog_RequestHeadingTurn	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	Dog_OnClearActivityFlag	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	SceneActorCollision_InitGateColliders	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	SceneActorControl_CallContextScript	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	Dog_OnSensorContact	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	Dog_OnBodyCollision	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	Dog_UpdateArrivalAnimation	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	Dog_ResumeAfterReaction	minor	-	-	removing the quoted cast or pointer changes register use; the plain form did not match
+src/monsters/dog.c	SceneActorAnimation_RefreshTimedAttackCollider	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	Dog_LeapTowardTarget	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	SceneActorMotion_TestTargetTransition	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	SceneActorMotion_UpdateTargetTransition	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	Dog_UpdateScriptedAction	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	Dog_UpdateEntryRecovery	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dog.c	Dog_Update	minor	-	-	ROM keeps the pointer in two registers; one name allocates one
+src/monsters/dog.c	Dog_UpdateLeapControl	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/mimic.c	Mimic_InitBehaviorTable	minor	-	-	
+src/monsters/mimic.c	SceneActor_EnterFlaggedEntryPhase	minor	-	-	
+src/monsters/mimic.c	SceneActor_LeapTowardTarget	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/mimic.c	SceneActor_EnterShadowlessPhase	minor	-	-	
+src/monsters/mimic.c	Mimic_OnAnimationStateChanged	minor	-	-	
+src/monsters/mimic.c	SceneActor_WaitForCategoryAttachment	minor	-	-	
+src/monsters/mimic.c	Mimic_ResetPursuitDrawable	minor	-	-	
+src/monsters/octopus.c	SceneActorReaction_WaitHiddenForAdjacentTarget	minor	-	-	plain flag update loads the field before the constant
+src/monsters/octopus.c	SceneActorReaction_WaitForAdjacentTarget	minor	-	-	the pointer or callback temporary fixes when the address is computed
+src/monsters/octopus.c	Octopus_UpdateCaptureMotion	minor	-	-	
+src/monsters/octopus.c	Octopus_BeginReturnToRoutePoint	minor	-	-	the pointer or callback temporary fixes when the address is computed
+src/monsters/octopus.c	Octopus_Destroy	minor	-	-	
+src/monsters/ivy/ivy.c	Ivy_OnPrimaryContact	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/ivy/ivy.c	Ivy_UpdateHold	minor	-	-	removing the quoted cast or pointer changes register use; the plain form did not match
+src/monsters/ivy/ivy.c	Ivy_SetAuxiliaryColliderFlag	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/ivy/ivy.c	Ivy_ReleaseCapturedPlayer	minor	-	-	flag accessors build the constant before the load
+src/monsters/ivy/ivy.c	Ivy_TickDrawable	minor	-	-	
+src/monsters/ivy/ivy.c	Ivy_InitColorTransition	minor	-	-	
+src/monsters/ivy/ivy.c	SceneActor_RampColorRed	minor	-	-	
+src/monsters/ivy/ivy.c	SceneActor_RampColorRedHigh	minor	-	-	
+src/monsters/ivy/ivy.c	Ivy_UpdateRedBrightening	minor	-	-	
+src/monsters/ivy/ivy.c	SceneActor_LowerColorRedPeak	minor	-	-	
+src/monsters/ivy/ivy.c	ColorPulse_FadeRed	minor	-	-	
+src/monsters/ivy/ivy.c	ColorPulse_FinishRedFade	minor	-	-	partial: cast gone; duplicated store and result local stay
+src/monsters/ivy/ivy.c	Ivy_WaitForColorRelease	minor	-	-	partial: cast gone; result local stays
+src/monsters/ivy/ivy.c	ColorPulse_ApplyContact	minor	-	-	ROM forms the offset address before testing the mode
+src/monsters/ivy/PhaseObject_UpdateEntryScatter.c	PhaseObject_UpdateEntryScatter	minor	-	-	the simpler control flow or constant store changes the emitted branches or stores
+src/monsters/ivy/child_group.c	ChildGroup_AdvanceLaunchCycle	minor	-	-	
+src/monsters/ivy/child_group.c	Ivy_SetSegmentFlags	minor	-	-	partial: cast gone; name unchanged
+src/monsters/ivy/child_group.c	Ivy_SetSegmentProperties	minor	-	-	
+src/monsters/ivy/child_group.c	ChildGroup_UpdateLandingState	minor	-	-	the simpler control flow or constant store changes the emitted branches or stores
+src/monsters/ivy/ivy_child.c	Ivy_DispatchState	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/ivy/ivy_child.c	ActorPhase_ApproachNeutral	minor	-	-	
+src/monsters/ivy/ivy_child.c	Ivy_BeginChildRandomDelay	minor	-	-	standard random-table forms order the base load differently
+src/monsters/sword/Sword_UpdateComponentPaletteRestore.c	Sword_UpdateComponentPaletteRestore	minor	-	-	
+src/monsters/sword/TargetMotion_UpdateFlashingExit.c	TargetMotion_UpdateFlashingExit	minor	-	-	the union or cast copy is a different block copy from a typed member copy
+src/monsters/sword/Sword_UpdateComponentControl.c	Sword_UpdateComponentControl	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/sword/Sword_UpdateBodyPaletteRestore.c	Sword_UpdateBodyPaletteRestore	minor	-	-	sprite.resource is const u8 *; a typed local needs an incompatible assignment
+src/monsters/sword/Sword_InitializeFromScript.c	Sword_InitializeFromScript	minor	-	-	
+src/monsters/axe/axe.c	SceneActorControl_SettleRotation	minor	-	-	the existing drawable pointer cannot replace the second load
+src/monsters/axe/axe.c	Axe_UpdateFadeOut	minor	-	-	ROM reloads the drawable after the first write; one typed pointer drops that load
+src/monsters/axe/axe.c	SceneActorControl_ResetRotation	minor	-	-	the pointer or callback temporary fixes when the address is computed
+src/monsters/axe/axe.c	Axe_UpdateWaitingAnimation	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/axe/axe.c	Axe_StepCurveMotion	minor	-	-	removing the quoted cast or pointer changes register use; the plain form did not match
+src/monsters/axe/axe.c	Axe_UpdateScreenShake	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/axe/axe.c	Axe_InitAttackTrail	minor	-	-	the four temporaries fix the argument load order
+src/monsters/axe/axe.c	Axe_SetAuxiliarySpriteParameters	minor	-	-	
+src/monsters/axe/axe.c	Axe_UpdateRecoverTimer	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/axe/axe.c	Axe_UpdateRecoverTimer2	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/axe/axe.c	Axe_OnUpdate	minor	-	-	
+src/monsters/armor/scene_combat_actor.c	ActorMarker_InitBouncingParticles	minor	-	-	direct frame store allocates differently from the inline parameter
+src/monsters/armor/actor_marker.c	ActorMarker_InitOffsetPosition	minor	-	-	the simpler control flow or constant store changes the emitted branches or stores
+src/monsters/armor/actor_marker.c	ActorMarker_InitMovingSprite	minor	-	-	partial: -15 written; default label order stays
+src/monsters/armor/actor_marker.c	ActorMarker_EmitIndexedEffect	minor	-	-	two-dimensional indexing adds the row offset in another order
+src/monsters/armor/actor_palette.c	ArmorPalette_CopyKindBanks	minor	-	-	the pointer or callback temporary fixes when the address is computed
+src/monsters/armor/actor_palette.c	Armor_StartPaletteTransition	minor	-	-	the pointer or callback temporary fixes when the address is computed
+src/monsters/armor/actor_palette.c	Armor_InitPaletteBanks	minor	-	-	the pointer or callback temporary fixes when the address is computed
+src/monsters/armor/armor_motion.c	ActorController_SetAnimation	minor	-	-	partial: only const added for its callers; the quoted two-step flag stays
+src/monsters/armor/armor_motion.c	Armor_SetAnimationFromStart	minor	-	-	
+src/monsters/armor/armor_motion.c	Armor_SpawnScatterEffect	minor	-	-	
+src/monsters/armor/armor_motion.c	Armor_EnterFacingAnimation	minor	-	-	partial: u32 casts gone; the actor view cast stays
+src/monsters/armor/armor_motion.c	Armor_UpdateWalk	minor	-	-	
+src/monsters/armor/armor_motion.c	Armor_UpdateRunMotion	minor	-	-	
+src/monsters/armor/armor_motion.c	Armor_UpdateStrafeMotion	minor	-	-	partial: u32 casts gone; the motion vector and actor view casts stay
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateFixedAnimationTransition	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateLayeredAnimationTransition	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/armor/ActorController_UpdateLayeredEnd.c	ActorController_UpdateLayeredEnd	minor	-	-	ROM reaches flags as phase pointer minus 14; actor->flags builds a new address
+src/monsters/armor/ArmorActor_UpdateFixedSpeedMotion.c	ArmorActor_UpdateFixedSpeedMotion	minor	-	-	ROM reaches flags as phase pointer minus 14; actor->flags builds a new address
+src/monsters/armor/ActorController_UpdateChargeAttackTransition.c	ActorController_UpdateChargeAttackTransition	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/armor/ActorController_FinishDelayedTransition.c	ActorController_FinishDelayedTransition	minor	-	-	
+src/monsters/armor/actor_controller_motion.c	ActorController_UpdateRetreatMotion	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/armor/actor_controller_motion.c	ActorController_UpdateTimedMotion	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/armor/ActorController_CompleteMotionTransition.c	ActorController_CompleteMotionTransition	minor	-	-	
+src/monsters/armor/ActorController_UpdateAnimation.c	ActorController_UpdateAnimation	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/armor/actor_controller_requests.c	Armor_TryStartAction	minor	-	-	the simpler control flow or constant store changes the emitted branches or stores
+src/monsters/armor/armor_actions.c	Armor_UpdatePairedProjectileAttack	minor	-	-	
+src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction	minor	-	-	typed form changes load order or register choice
+src/monsters/armor/armor_behavior.c	Armor_UpdateRandomFlankAction42	minor	-	-	
+src/monsters/armor/armor_behavior.c	Armor_UpdateTurnTriggerCompletion	minor	-	-	
+src/monsters/armor/Armor_ReceiveColliderContact.c	Armor_ReceiveColliderContact	minor	-	-	typed form changes load order or register choice
+src/monsters/armor/Armor_ReceiveTargetEvent.c	Armor_ReceiveTargetEvent	minor	-	-	the simpler control flow or constant store changes the emitted branches or stores
+src/monsters/armor/Armor_TriggerBehavior35.c	Armor_TriggerBehavior35	minor	-	-	ROM keeps the pointer in two registers; one name allocates one
+src/monsters/armor/Armor_RetractPartStretch.c	Armor_RetractPartStretch	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/armor/Armor_UpdatePartOrbit.c	Armor_UpdatePartOrbit	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/armor/Armor_BeginPartTravelToPlayer.c	Armor_BeginPartTravelToPlayer	minor	-	-	
+src/monsters/armor/Armor_UpdatePartWaveXReturn.c	Armor_UpdatePartWaveXReturn	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/armor/Armor_UpdatePartWaveZReturn.c	Armor_UpdatePartWaveZReturn	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/armor/Armor_DampPartWaveReturn.c	Armor_DampPartWaveReturn	minor	-	-	
+src/monsters/armor/Armor_InitPartLunge.c	Armor_InitPartLunge	minor	-	-	
+src/monsters/armor/Armor_AcceleratePartTurn.c	Armor_AcceleratePartTurn	minor	-	-	
+src/monsters/armor/Armor_AcceleratePartReturnTurn.c	Armor_AcceleratePartReturnTurn	minor	-	-	partial: owner pointer typed; finish(p, 1) stays: the inline parameter loads the constant once
+src/monsters/armor/Armor_DampPartMovement.c	Armor_DampPartMovement	minor	-	-	
+src/monsters/armor/spinning_approach.c	SpinningApproach_UpdateOwnerRelativeSegment	minor	-	-	the simpler control flow or constant store changes the emitted branches or stores
+src/monsters/armor/SpinningApproach_DampReturnMovement.c	SpinningApproach_DampReturnMovement	minor	-	-	
+src/monsters/armor/Armor_UpdatePartRebound.c	Armor_UpdatePartRebound	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/armor/Armor_UpdatePart.c	Armor_UpdatePart	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/muspell_head/MuspellHead_UpdateDefeatEffect.c	MuspellHead_UpdateDefeatEffect	minor	-	-	the pointer or callback temporary fixes when the address is computed
+src/monsters/muspell_head/MuspellHead_UpdateState.c	MuspellHead_UpdateState	minor	-	-	
+src/monsters/muspell_head/MuspellHead_Destroy.c	MuspellHead_Destroy	minor	-	-	engine.h declares void Sprite_Remove but the callback returns its r0, so the object header cannot be included
+src/monsters/pollen_flowers/PollenFlower_UpdateAnimation.c	PollenFlower_UpdateAnimation	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/pollen_flowers/PollenFlower_Destroy.c	PollenFlower_Destroy	minor	-	-	engine.h declares void Sprite_Remove but the callback returns its r0, so the object header cannot be included
+src/monsters/statue/Statue_UpdateDeath.c	Statue_UpdateDeath	minor	-	-	partial: random read cast gone; pointer temporary stays
+src/monsters/statue/Statue_UpdateDamageState.c	Statue_UpdateDamageState	minor	-	-	the pointer or callback temporary fixes when the address is computed
+src/monsters/statue/Statue_Destroy.c	Statue_Destroy	minor	-	-	engine.h declares void Sprite_Remove but the callback returns its r0, so the object header cannot be included
+src/monsters/axe_armor/AxeArmor_FireProjectile.c	AxeArmor_FireProjectile	minor	-	-	the pointer or callback temporary fixes when the address is computed
+src/monsters/axe_armor/AxeArmor_UpdateDeath.c	AxeArmor_UpdateDeath	minor	-	-	the pointer or callback temporary fixes when the address is computed
+src/monsters/axe_armor/AxeArmor_Destroy.c	AxeArmor_Destroy	minor	-	-	engine.h declares void Sprite_Remove but the callback returns its r0, so the object header cannot be included
+src/monsters/ooze/Ooze_InitAttackCollider.c	Ooze_InitAttackCollider	minor	-	-	
+src/monsters/ooze/Ooze_ReadScriptValueList.c	Ooze_ReadScriptValueList	minor	-	-	the simpler control flow or constant store changes the emitted branches or stores
+src/monsters/ooze/Ooze_BeginAttack.c	Ooze_BeginAttack	minor	-	-	the collider pointer is held in a saved register across calls
+src/monsters/ooze/SceneTask_DispatchUnlessPaused.c	SceneTask_DispatchUnlessPaused	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/ooze/Ooze_Destroy.c	Ooze_Destroy	minor	-	-	engine.h declares void Sprite_Remove but the callback returns its r0, so the object header cannot be included
+src/monsters/cannons/vulcan/VulcanCannon_FireProjectile.c	VulcanCannon_FireProjectile	minor	-	-	the copy helper decides the block-copy address registers
+src/monsters/cannons/vulcan/VulcanCannon_UpdateDefeatEffects.c	VulcanCannon_UpdateDefeatEffects	minor	-	-	
+src/monsters/cannons/vulcan/VulcanCannon_Destroy.c	VulcanCannon_Destroy	minor	-	-	engine.h declares void Sprite_Remove but the callback returns its r0, so the object header cannot be included
+src/monsters/garmr_statue/sub_0820843C.c	sub_0820843C	minor	-	-	
+src/monsters/garmr_statue/GarmrStatue_OnTaskDestroy.c	GarmrStatue_OnTaskDestroy	minor	-	-	engine.h declares void Sprite_Remove but the callback returns its r0, so the object header cannot be included
+src/monsters/cannons/wind/sub_082093F8.c	sub_082093F8	minor	-	-	the collider pointer is held in a saved register across calls
+src/monsters/cannons/wind/WindCannonManager_Update.c	WindCannonManager_Update	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/dragon_puppy/DragonPuppy_UpdateAttackTiming.c	DragonPuppy_UpdateAttackTiming	minor	-	-	
+src/monsters/dragon_puppy/DragonPuppy_OnTaskDestroy.c	DragonPuppy_OnTaskDestroy	minor	-	-	engine.h declares void Sprite_Remove but the callback returns its r0, so the object header cannot be included
+src/monsters/screamer/Screamer_Destroy.c	Screamer_Destroy	minor	-	-	engine.h declares void Sprite_Remove but the callback returns its r0, so the object header cannot be included
+src/monsters/poison_hand/PoisonHand_InitCollider.c	PoisonHand_InitCollider	minor	-	-	
+src/monsters/poison_hand/PoisonHand_UpdateEmergence.c	PoisonHand_UpdateEmergence	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/poison_hand/PoisonHand_Destroy.c	PoisonHand_Destroy	minor	-	-	engine.h declares void Sprite_Remove but the callback returns its r0, so the object header cannot be included
+src/monsters/cannons/plasma/PlasmaCannon_OnTaskDestroy.c	PlasmaCannon_OnTaskDestroy	minor	-	-	engine.h declares void Sprite_Remove but the callback returns its r0, so the object header cannot be included
+src/monsters/popbud/Popbud_UpdateDamageAnimation.c	Popbud_UpdateDamageAnimation	minor	-	-	flag helper or parked constant: plain &= and |= load the field before the constant the ROM builds first
+src/monsters/popbud/Popbud_OnTaskDestroy.c	Popbud_OnTaskDestroy	minor	-	-	engine.h declares void Sprite_Remove but the callback returns its r0, so the object header cannot be included

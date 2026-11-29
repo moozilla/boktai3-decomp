@@ -3,6 +3,7 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "scene/collision/contact_actor.h"
+#include "engine/math/monster_particle_random.h"
 
 struct ArmorActor {
     u8 pad0[0x94];
@@ -27,7 +28,7 @@ extern const u8 gUnk_0824EB60[];
 
 extern const u16 gUnk_0824E920[][2][36];
 
-void ActorController_SetAnimation(struct ArmorActor *s, struct ArmorAnimationRequest *request,
+void ActorController_SetAnimation(struct ArmorActor *s, const struct ArmorAnimationRequest *request,
                                   u32 flags)
 {
     u32 index = request->index;
@@ -101,12 +102,10 @@ struct ArmorWalkController {
     u8 ticks;        // 0xB42
 };
 
-void Armor_SetAnimationFromStart(u32 a, u32 b)
+void Armor_SetAnimationFromStart(void *actor, const struct ArmorAnimationRequest *request)
 {
-    ActorController_SetAnimation(a, b, 0);
+    ActorController_SetAnimation(actor, request, 0);
 }
-
-#define gArmorScatterOffset gUnk_0824EB74
 
 struct ArmorEffectActor {
     u8 pad0[0x48];
@@ -119,7 +118,7 @@ void Armor_SpawnScatterEffect(struct ArmorEffectActor *s)
 {
     u32 lifetime;
     gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-    lifetime = *(const u16 *)((gRandomIndex << 1) + (u32)gRandomTable);
+    lifetime = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
     lifetime &= 0x3f;
     lifetime += 0x14;
     SpriteEffectController_Create(s->position, gUnk_0824EB74, 0x1c1a, 0xd1b8, 3, 0, 0x31, 0, 1, 0,
@@ -141,18 +140,16 @@ void SceneActor_SpawnSpriteEffect(struct SceneEffectActor *p)
                                   0, 0, 0, 4, 1, 0x400008, 30, 8, 8);
 }
 
-#define gArmorFacingAnimations gUnk_0824EB84
-
 /* Observed component offsets; collision interpretations are tentative. */
 
-extern const u32 gUnk_0824EB84[];
+extern const struct ArmorAnimationRequest gUnk_0824EB84[];
 
-void Armor_SetAnimationFromStart(u32, u32);
+void Armor_SetAnimationFromStart(void *, const struct ArmorAnimationRequest *);
 
 void Armor_EnterFacingAnimation(struct ArmorWalkController *p)
 {
     if (p->walkState == 0) {
-        Armor_SetAnimationFromStart((u32)p, (u32)&gUnk_0824EB84[((p->facing + 0x60) >> 6) & 3]);
+        Armor_SetAnimationFromStart(p, &gUnk_0824EB84[((p->facing + 0x60) >> 6) & 3]);
         p->walkState = 0xff;
         p->walkComplete = 1;
         SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)p);
@@ -174,7 +171,7 @@ struct ArmorSpriteState {
     u16 unknown0, unknown2, unknown4, flags;
 };
 
-extern const u32 gArmorWalkAnimations[];
+extern const struct ArmorAnimationRequest gArmorWalkAnimations[];
 
 void Sound_PlaySongChecked(u32);
 
@@ -195,8 +192,7 @@ static inline void SetMotion(struct ArmorMotionVector *v, s32 angle, s32 speed)
 void Armor_UpdateWalk(struct ArmorWalkController *p, s32 speed, s32 duration)
 {
     if (p->walkState == 0) {
-        Armor_SetAnimationFromStart((u32)p,
-                                    (u32)&gArmorWalkAnimations[((p->facing + 0x60) >> 6) & 3]);
+        Armor_SetAnimationFromStart(p, &gArmorWalkAnimations[((p->facing + 0x60) >> 6) & 3]);
         p->walkState++;
         p->walkComplete = 1;
         p->animationDuration = duration;
@@ -272,12 +268,12 @@ void Armor_UpdateWalkFastWithTrailEffect(struct ArmorWalkController *p)
 
 /* tentative: picks a directional animation and moves along the facing with a nudge near the cell edge */
 
-extern u32 gUnk_0824EBA4[];
+extern const struct ArmorAnimationRequest gUnk_0824EBA4[];
 
 void Armor_UpdateRunMotion(struct ArmorWalkController *p, s32 speed, u32 duration)
 {
     if (p->walkState == 0) {
-        Armor_SetAnimationFromStart((u32)p, (u32)&gUnk_0824EBA4[((p->facing + 0x60) >> 6) & 3]);
+        Armor_SetAnimationFromStart(p, &gUnk_0824EBA4[((p->facing + 0x60) >> 6) & 3]);
         p->walkState++;
         p->walkComplete = 1;
         p->animationDuration = duration;
@@ -331,7 +327,7 @@ void Armor_UpdateRunWithTrailEffect(struct ArmorWalkController *p)
 
 /* tentative: picks a directional animation and moves along the facing with a nudge near the cell edge */
 
-extern u32 gUnk_0824EBB4[];
+extern const struct ArmorAnimationRequest gUnk_0824EBB4[];
 
 void Armor_UpdateStrafeMotion(struct ArmorWalkController *p, s32 speed, u32 duration)
 {
@@ -341,7 +337,7 @@ void Armor_UpdateStrafeMotion(struct ArmorWalkController *p, s32 speed, u32 dura
         u32 mode = 0;
         if ((turn & 0xFF) > 0x40 && (turn & 0xFF) < 0xC0)
             mode = 2;
-        ActorController_SetAnimation((u32)p, (u32)&gUnk_0824EBB4[direction], mode);
+        ActorController_SetAnimation((struct ArmorActor *)p, &gUnk_0824EBB4[direction], mode);
         p->walkState++;
         p->walkComplete = 1;
         p->animationDuration = duration;
@@ -418,7 +414,7 @@ struct ArmorTurnController {
     u8 animationComplete;
 };
 
-extern const u32 gArmorPositiveTurnAnimations[];
+extern const struct ArmorAnimationRequest gArmorPositiveTurnAnimations[];
 
 void Armor_UpdatePositiveTurn(struct ArmorTurnController *p, s32 duration)
 {
@@ -431,7 +427,7 @@ void Armor_UpdatePositiveTurn(struct ArmorTurnController *p, s32 duration)
                 break;
             }
             Armor_SetAnimationFromStart(
-                (u32)p, (u32)&gArmorPositiveTurnAnimations[((p->facing + 0x60) >> 6) & 3]);
+                p, &gArmorPositiveTurnAnimations[((p->facing + 0x60) >> 6) & 3]);
             p->turnState++;
             p->turnComplete = state;
             p->turnDuration = duration;
@@ -458,7 +454,7 @@ void Armor_UpdatePositiveTurn(struct ArmorTurnController *p, s32 duration)
 
 // Explicit subobject views retain the original base-plus-field addressing.
 
-extern const u32 gArmorNegativeTurnAnimations[];
+extern const struct ArmorAnimationRequest gArmorNegativeTurnAnimations[];
 
 void Armor_UpdateNegativeTurn(struct ArmorTurnController *p, s32 duration)
 {
@@ -471,7 +467,7 @@ void Armor_UpdateNegativeTurn(struct ArmorTurnController *p, s32 duration)
                 break;
             }
             Armor_SetAnimationFromStart(
-                (u32)p, (u32)&gArmorNegativeTurnAnimations[((p->facing + 0x60) >> 6) & 3]);
+                p, &gArmorNegativeTurnAnimations[((p->facing + 0x60) >> 6) & 3]);
             p->turnState++;
             p->turnComplete = state;
             p->turnDuration = duration;

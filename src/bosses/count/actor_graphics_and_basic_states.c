@@ -508,13 +508,12 @@ void WirelessGame_AddItem(void *, s32);
 s32 sub_08022B18(struct StateActor *p, s32 kind, s32 damage)
 {
     struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &((struct SceneGraphicsActor *)p)->body;
+    struct SceneActorBody *body = &actor->body;
     s32 result = 1;
     switch (kind) {
         case 0: {
             s32 shown = damage;
-            if (((struct SceneGraphicsActor *)p)->graphics.stepTableKind == 1 &&
-                gPlayers[0]->actionMode != 2) {
+            if (actor->graphics.stepTableKind == 1 && gPlayers[0]->actionMode != 2) {
                 shown = 0;
                 result = 0;
             }
@@ -546,10 +545,10 @@ s32 sub_08022B18(struct StateActor *p, s32 kind, s32 damage)
         case 2:
             SceneActorState_StartAction(p, 1, 0, 1);
             SceneActorState_EnterAction(p, SceneActors_UpdateKnockbackReaction, 0x17);
-            ((struct SceneGraphicsActor *)p)->hitAngle = body->direction + 0x80;
+            actor->hitAngle = body->direction + 0x80;
             break;
         case 1:
-            ((struct SceneGraphicsActor *)p)->hitAngle = actor->players[0]->unk2D;
+            actor->hitAngle = actor->players[0]->unk2D;
             SceneActorState_SetFlags(p, 2);
             SceneActorState_StartAction(p, 1, 0, 3);
             SceneActorState_EnterAction(p, sub_08027214, 0x19);

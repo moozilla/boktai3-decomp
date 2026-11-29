@@ -11,7 +11,7 @@ static inline u8 Eq(u32 a, u32 b)
     return FALSE;
 }
 
-u32 FloorSwitch_UpdateRegionVisibility(struct FloorSwitch *floorSwitch)
+u8 FloorSwitch_UpdateRegionVisibility(struct FloorSwitch *floorSwitch)
 {
     u32 region = floorSwitch->region;
 

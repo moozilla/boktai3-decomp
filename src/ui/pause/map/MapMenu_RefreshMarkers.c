@@ -16,7 +16,7 @@ void MapMenu_RefreshMarkers(struct SceneHudState *p)
         p->motionWidgets[2].position.z = 0;
     }
     p->mapPositionMarkers[0].flags &= ~1;
-    Anim_LoadKeyframe(&p->mapPositionMarkers[0], &p->widgetResource[0x20],
+    Anim_LoadKeyframe(&p->mapPositionMarkers[0], &p->widgetResource[1],
                       (u16)MapScreen_GetPositionMarkerKeyframe(p), 1);
     p->mapPositionMarkers[0].position.x = p->mapPositionX - (p->mapScrollX - p->mapFocusX);
     p->mapPositionMarkers[0].position.y = p->mapPositionY - (p->mapScrollY - p->mapFocusY);

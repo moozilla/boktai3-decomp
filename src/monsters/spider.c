@@ -108,18 +108,16 @@ void SceneActorContact_ApplyWithinBounds(struct SceneActorBehaviorContactView *s
 
 void SceneActorAnimation_SelectDirectionalEntry(struct RoomActor *, s32);
 
-void Spider_SelectActiveAnimation(u8 *p)
+void Spider_SelectActiveAnimation(struct RoomActor *actor)
 {
-    if (p[0x2b2])
-        p[0x2b2] = 0;
-    SceneActorAnimation_SelectDirectionalEntry(p, 1);
+    SceneActorControl_TakeFlag(&actor->field2B2);
+    SceneActorAnimation_SelectDirectionalEntry(actor, 1);
 }
 
-void Spider_SelectIdleAnimation(u8 *p)
+void Spider_SelectIdleAnimation(struct RoomActor *actor)
 {
-    if (p[0x2b2])
-        p[0x2b2] = 0;
-    SceneActorAnimation_SelectDirectionalEntry(p, 0);
+    SceneActorControl_TakeFlag(&actor->field2B2);
+    SceneActorAnimation_SelectDirectionalEntry(actor, 0);
 }
 
 static inline u8 Spider_TargetDirection(struct ChaseActor *actor)
@@ -631,10 +629,13 @@ void Spider_ApproachRouteProbe(struct ChaseActor *actor)
         actor->base.field2B1 = 0;
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     scale = SceneActorChase_PrepareAnimationScale(actor, 0xA02F);
-    if (!actor->base.drawableKind)
-        Anim_SetDurationScale(actor->base.drawable + 0x48, *scale);
-    else
-        Anim_SetFrameDurationScale(actor->base.drawable + 0x20, *scale);
+    if (!actor->base.drawableKind) {
+        struct SceneActorAnimationSequenceDrawable *drawable = actor->base.drawable;
+        Anim_SetDurationScale(&drawable->sequence, *scale);
+    } else {
+        struct SceneActorAnimationTileDrawable *drawable = actor->base.drawable;
+        Anim_SetFrameDurationScale(&drawable->tile, *scale);
+    }
     if (NavMesh_ConsumeProbeEvent(group->route)) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, speed)) {
             Chase_SetBehavior(actor, 13);
@@ -850,14 +851,14 @@ void Spider_TickActionTimer(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern const u32 gUnk_08605EE0[];
+extern void *gUnk_08605EE0[];
 
-extern const u32 gUnk_08605F24[];
+extern void *gUnk_08605F24[];
 
 void Spider_SetBehaviorTables(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = (void **)gUnk_08605EE0;
-    actor->base.callbacks294 = (void **)gUnk_08605F24;
+    actor->base.callbacks284 = gUnk_08605EE0;
+    actor->base.callbacks294 = gUnk_08605F24;
 }
 
 struct Z {
@@ -1688,9 +1689,9 @@ s32 Spider_GetAnimationEvent(struct ChaseActor *s);
 
 void Spider_AdvanceTurnAnimation(struct ChaseActor *actor);
 
-void Spider_SelectActiveAnimation(u8 *p);
+void Spider_SelectActiveAnimation(struct RoomActor *actor);
 
-void Spider_SelectIdleAnimation(u8 *p);
+void Spider_SelectIdleAnimation(struct RoomActor *actor);
 
 void Spider_UpdateLandingMotion(struct ChaseActor *a, s32 frame);
 

@@ -30,6 +30,7 @@ void SceneIndicator_Initialize(struct SceneIndicators *m, struct SceneIndicator 
 void SceneIndicator_Update(struct SceneIndicators *owner, struct SceneIndicator *p)
 {
     u8 old;
+    int visible;
     if (p->disabled) {
         if (p->visible) {
             p->visible = 0;
@@ -40,7 +41,7 @@ void SceneIndicator_Update(struct SceneIndicators *owner, struct SceneIndicator 
     old = p->visible;
     switch (p->mode) {
         case 0:
-            if (p->timer >= (u32)(s16)p->times[p->index]) {
+            if (p->timer >= (s16)p->times[p->index]) {
                 p->index++;
                 if (p->index >= p->count)
                     p->index = 0;
@@ -73,11 +74,9 @@ void SceneIndicator_Update(struct SceneIndicators *owner, struct SceneIndicator 
         case 2:
             break;
     }
-    {
-        int visible = p->visible;
-        if (old != visible)
-            IndicatorSprite_SetFrame(&p->sprite, p->frame + visible);
-    }
+    visible = p->visible;
+    if (old != visible)
+        IndicatorSprite_SetFrame(&p->sprite, p->frame + visible);
     if (p->visible == 1)
         Collider_Refresh(&p->collider);
     p->timer++;
@@ -123,7 +122,7 @@ u32 SceneIndicators_Destroy(struct SceneIndicators *s)
 int SceneIndicators_Initialize(struct SceneIndicators *m)
 {
     int i;
-    struct SceneIndicator *first;
+    struct SceneIndicator *p;
     gSceneIndicators = m;
     m->count = 0;
     if (Script_SeekToKeyword('t')) {
@@ -143,26 +142,20 @@ int SceneIndicators_Initialize(struct SceneIndicators *m)
                 return -1;
         m->count = 4;
     }
-    {
-        int has = Script_SeekToKeyword('p');
-        first = m->indicators;
-        if (has) {
-            for (i = 0; i < 4; i++) {
-                int value;
-                if (Script_GetPc()) {
-                    value = Script_GetValue();
-                    m->count++;
-                } else
-                    value = 0;
-                AnimData_SelectPaletteBank(&m->animations[i], m->animations[i].paletteKey + value);
-            }
+    if (Script_SeekToKeyword('p')) {
+        for (i = 0; i < 4; i++) {
+            int value;
+            if (Script_GetPc()) {
+                value = Script_GetValue();
+                m->count++;
+            } else
+                value = 0;
+            AnimData_SelectPaletteBank(&m->animations[i], m->animations[i].paletteKey + value);
         }
     }
-    {
-        struct SceneIndicator *p = first;
-        for (i = 0; i < 16; i++, p++)
-            SceneIndicator_Initialize(m, p);
-    }
+    p = m->indicators;
+    for (i = 0; i < 16; i++, p++)
+        SceneIndicator_Initialize(m, p);
     if (gPlayers[0]) {
         int x = gPlayers[0]->position.x >> 8, y = gPlayers[0]->position.z >> 8, tile;
         if (x < 0 || y < 0 || x >= gTerrainWidth || y >= gTerrainHeight)
@@ -179,7 +172,7 @@ struct SceneIndicators *SceneIndicators_Create(void)
     struct SceneIndicators *p;
     if (gSceneIndicators != 0)
         return gSceneIndicators;
-    p = Task_Create(0x8, 0xbd0);
+    p = Task_Create(0x8, sizeof(struct SceneIndicators));
     if (p != 0) {
         Task_SetCallbacks(p, SceneIndicators_Update, SceneIndicators_Destroy);
         if (SceneIndicators_Initialize(p) < 0) {

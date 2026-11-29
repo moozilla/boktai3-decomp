@@ -31,7 +31,7 @@ struct StorageScreen {
     u8 unknown17E9[3];
     u32 completionScript;
     u32 updateCallback;
-    u32 state;
+    void *state; /* the current update step, set by Storage_SetState */
 };
 
 /* The background, palette and message table pointers overlap the end of the glyph pair. */

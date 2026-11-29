@@ -22,12 +22,9 @@ u8 BallisticTrail_IsBelowHeightLimit(struct ParticleEmitter *p)
     struct ScenePoolVec32 *position = &p->position;
     s32 height = Terrain_GetHeightAtFixedPosition(position);
     s32 offset = p->heightOffset;
-    s32 y = position->y;
-    s32 limit = position->z + (y + offset);
-    if (height < (limit >> 12) + 0x70)
+    if (height < ((position->z + (position->y + offset)) >> 12) + 0x70)
         return 1;
-    else
-        return 0;
+    return 0;
 }
 
 void BallisticTrail_OnStop(struct ParticleEmitter *emitter)

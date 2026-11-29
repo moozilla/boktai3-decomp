@@ -12,8 +12,6 @@ void SpriteParticle_Create(const struct ContactPosition *position, s32 rise, s32
 {
     struct ScriptedParticlePool *pool = (void *)gScriptedParticlePool;
     struct ScriptedParticle *particle;
-    struct SpriteRenderResource *graphics;
-    const u16 *table;
     if (!pool) {
         pool = ScriptedParticle_EnsurePool();
         if (!pool)
@@ -25,17 +23,16 @@ void SpriteParticle_Create(const struct ContactPosition *position, s32 rise, s32
     particle->state = 1;
     particle->unknown66 = 0;
     particle->sprite.position = *position;
-    graphics = &particle->graphics;
-    AnimData_Load(graphics, graphicsId);
-    pool->sequenceData = ScriptProc_Start(0x922E, (u16)sequenceResourceId);
-    Sprite_Init(&particle->sprite, graphics, 0);
+    AnimData_Load(&particle->graphics, graphicsId);
+    pool->sequenceData = ScriptProc_Start(0x922E, sequenceResourceId);
+    Sprite_Init(&particle->sprite, &particle->graphics, 0);
     Anim_SetSequence(&particle->sequence, pool->sequenceData, (u16)sequenceId, (u8)row, 0);
-    AnimData_SelectPaletteBank(graphics, paletteBank);
-    table = gRandomTable;
-    particle->rise = Mod(ParticleRandom_ReadDirectSample(table), riseRange) + rise;
+    AnimData_SelectPaletteBank(&particle->graphics, paletteBank);
+    particle->rise = Mod(ParticleRandom_ReadDirectSample(gRandomTable), riseRange) + rise;
     particle->speed =
-        (Mod(ParticleRandom_ReadDirectSample(table), speedRange) - (speedRange >> 1)) + speed;
-    particle->angle = angle + Mod(ParticleRandom_ReadDirectSample(table), angleRange);
+        (Mod(ParticleRandom_ReadDirectSample(gRandomTable), speedRange) - (speedRange >> 1)) +
+        speed;
+    particle->angle = angle + Mod(ParticleRandom_ReadDirectSample(gRandomTable), angleRange);
     particle->riseDelay = riseDelay;
     particle->durationScale = durationScale;
     particle->riseSteps = 12;

@@ -23,7 +23,7 @@ void ChildGroup_AdvanceLaunchCycle(struct PhaseObject *p)
     if (p->actionCompletions > 1) {
         p->actionCompletions = 0;
         p->launchDelay = p->launchInterval;
-        p->launchUpdate = (void (*)(struct PhaseObject *))ChildGroup_LaunchNextInactiveMember;
+        p->launchUpdate = ChildGroup_LaunchNextInactiveMember;
     }
 }
 
@@ -167,17 +167,16 @@ void Ivy_InitPaletteBuffers(struct IvyPaletteBuffers *p)
     }
 }
 
-void Ivy_SetSegmentFlags(u8 *p, u32 v)
+void Ivy_SetSegmentFlags(struct PhaseObject *p, u32 v)
 {
     s32 i;
 
     for (i = 3; i >= 0; i--)
-        ((struct PhaseObject *)p)->segments[i].property = v;
+        p->segments[i].property = v;
 }
 
-void Ivy_SetSegmentProperties(u8 *p, u32 b, s32 a)
+void Ivy_SetSegmentProperties(struct PhaseObject *object, u32 b, s32 a)
 {
-    struct PhaseObject *object = (struct PhaseObject *)p;
     s32 i;
 
     for (i = 0; i < 4; i++) {

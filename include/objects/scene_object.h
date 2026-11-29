@@ -45,8 +45,6 @@ struct SceneBody {
     u8 tail[46];
 };
 
-
-
 struct SceneDraw {
     u32 flags; /* bit 0: hidden (owner is not the current one) */
     u8 pad4[12];
@@ -148,7 +146,7 @@ void PuzzleBlock_UpdateFallingObject(struct SceneObject *);
 void PuzzleBlock_UpdateObjectDisappearance(struct SceneObject *);
 void PuzzleBlock_UpdateObjectFlash(struct SceneObject *);
 void PuzzleBlock_UpdateObjectIdle(struct SceneObject *); /* idle state */
-void PuzzleBlock_ApplyTerrainInteraction(struct SceneCollider *, void *, struct SceneObject *);
+void PuzzleBlock_ApplyTerrainInteraction(struct SceneCollider *, void *, void *);
 void PuzzleBlock_NoOpUpdate(void);
 
 void PuzzleBlock_SpawnEdgeParticles(struct SceneVec *position, s32 offset);
@@ -179,8 +177,8 @@ struct SceneObjectManager *PuzzleBlock_CreateTask(void *);
 struct SceneObject *PuzzleBlock_FindFreeSlot(struct SceneObjectManager *);
 struct SceneObject *PuzzleBlock_FindByScriptId(struct SceneObjectManager *, u32 id);
 s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct SceneVec *position,
-                              u32 animationResource, s32 drawMode, s32 health, s32 basePalette,
-                              s32 animation, u32 script);
+                             u32 animationResource, s32 drawMode, s32 health, s32 basePalette,
+                             s32 animation, u32 script);
 s32 PuzzleBlock_CreateFromScript(void);
 s32 PuzzleBlock_SwitchPaletteFromScript(void);
 

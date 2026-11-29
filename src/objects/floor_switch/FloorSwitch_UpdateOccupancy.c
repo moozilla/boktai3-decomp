@@ -40,7 +40,7 @@ void FloorSwitch_UpdateOccupancy(struct FloorSwitch *p)
             if (!gPlayers[0] || gPlayers[0]->actionMode == 3)
                 continue;
         }
-        SceneActorTerrain_Subtract(&delta, &o->position, (struct ContactPosition *)&p->x);
+        SceneActorTerrain_Subtract(&delta, &o->position, &p->position);
         if ((u16)delta.x <= 256 && delta.y <= 32 && delta.y >= 0 && delta.z <= 256 &&
             delta.z >= 0) {
             FloorSwitch_SetOccupant(p, o->id);

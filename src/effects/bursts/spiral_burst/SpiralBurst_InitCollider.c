@@ -6,7 +6,7 @@ void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void SpiralBurst_InitCollider(struct SpiralBurst *burst)
 {
     struct PackedContactVector size, offset;
-    u8 *collider = burst->collider;
+    struct ContactCollider *collider = &burst->collider;
 
     size.x = 100;
     size.y = 50;

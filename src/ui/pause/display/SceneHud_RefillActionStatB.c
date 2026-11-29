@@ -11,7 +11,7 @@ void SceneHud_RefillActionStatB(struct SceneHudState *s)
     s32 complete;
     s32 step;
     s32 value;
-    Anim_Step(&s->motionWidgets[14], s->actionResultResources[s->actionTransferBonus]);
+    Anim_Step(&s->motionWidgets[14], &s->actionResultResources[s->actionTransferBonus]);
     complete = 0;
     step = Div(s->actionOwner->maximumStatB, 120);
     if (step <= 0)

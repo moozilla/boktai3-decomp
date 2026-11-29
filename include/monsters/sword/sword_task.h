@@ -35,7 +35,7 @@ struct SwordComponent {
     u8 active, phase;
     u8 pad120[0x6];
     u16 field126;
-    u16 field128;
+    s16 field128;
     u8 field12A;
     u8 field12B;
     u8 blinkElapsed, blinkDuration;

@@ -11,15 +11,15 @@ void ScaledShadow_Destroy(void *);
 s32 sub_0822D490(s32, s32);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 void ScaledShadow_Disable(void *);
-void FloatingItemEffect_Spawn(s32, s32, s32, s32, struct SceneVec *, struct SceneVec *, s32,
-                              struct Trigger *);
+void FloatingItemEffect_Spawn(s32, s32, s32, s32, struct ContactPosition *,
+                              struct ContactPosition *, s32, struct Trigger *);
 u8 Sprite_BlinkUntilExpired(void *, u32, s32, s32);
 void ParticleSprite_Initialize(struct TriggerSprite *, struct TriggerGraphics *, u32);
 void Effect_SetOrigin(struct TriggerSprite *, s32, s32);
-s32 Terrain_HasHigherCorner(struct SceneVec *, s32);
+s32 Terrain_HasHigherCorner(struct ContactPosition *, s32);
 s32 Region_FindContaining();
-void ScaledShadow_Initialize(void *, struct SceneVec *, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32);
+void ScaledShadow_Initialize(void *, struct ContactPosition *, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32);
 
 static inline s32 absolute(s32 value)
 {
@@ -27,7 +27,7 @@ static inline s32 absolute(s32 value)
         value = -value;
     return value;
 }
-static inline u8 nearby(struct SceneVec *a, struct SceneVec *p)
+static inline u8 nearby(struct ContactPosition *a, struct ContactPosition *p)
 {
     if (absolute(p->x - a->x) <= 95 && absolute(p->y - a->y) <= 127) {
         s32 distance = absolute(p->z - a->z);
@@ -39,14 +39,14 @@ static inline u8 nearby(struct SceneVec *a, struct SceneVec *p)
     return 0;
 }
 
-static inline s32 cellIndex(struct SceneVec *pos)
+static inline s32 cellIndex(struct ContactPosition *pos)
 {
     s32 x = pos->x >> 8, z = pos->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
         return 0;
     return gTerrainMap->rows[z] + x;
 }
-static inline s32 groundHeight(struct SceneVec *position)
+static inline s32 groundHeight(struct ContactPosition *position)
 {
     s32 index = cellIndex(position), height;
     u8 *cell = TerrainModifiers_FindCellOverride(index, 1);
@@ -193,8 +193,8 @@ void Trigger_UpdateShake(struct Trigger *p)
     }
 }
 
-static inline s32 inBox(struct SceneVec *v, struct SceneVec *proj, s16 *o, struct Player *actor,
-                        s32 dy)
+static inline s32 inBox(struct ContactPosition *v, struct ContactPosition *proj, s16 *o,
+                        struct Player *actor, s32 dy)
 {
     if (absolute(v->y - actor->position.y) <= 127 && absolute(o[0] - proj->x) <= 14 && dy >= -24) {
         if (dy <= 4)
@@ -206,11 +206,11 @@ static inline s32 inBox(struct SceneVec *v, struct SceneVec *proj, s16 *o, struc
 s32 Trigger_UpdateProximity(struct TriggerManager *manager, struct Trigger *p)
 {
     s16 box[3];
-    struct SceneVec pos;
+    struct ContactPosition pos;
     s32 armed, i;
     {
         s16 *out = box;
-        struct SceneVec *v = p->position;
+        struct ContactPosition *v = p->position;
         s32 x = v->x, z = v->z, a, y;
         out[0] = scale(x - z);
         a = scale(x + z);
@@ -226,14 +226,14 @@ s32 Trigger_UpdateProximity(struct TriggerManager *manager, struct Trigger *p)
     armed = 1;
     for (i = 0; i < 4; i++) {
         struct Player *actor = manager->actors[i];
-        struct SceneVec *proj, *v;
+        struct ContactPosition *proj, *v;
         s32 dy;
         s16 *o = box;
         if (!actor || PlayerSlot_ReadStatus(i, 12))
             continue;
         v = p->position;
-        proj = (struct SceneVec *)(i * 8 + (u32)manager);
-        proj = (struct SceneVec *)((u8 *)proj + 60);
+        proj = (struct ContactPosition *)(i * 8 + (u32)manager);
+        proj = (struct ContactPosition *)((u8 *)proj + 60);
         dy = o[1] - proj->y;
         if (!inBox(v, proj, o, actor, dy))
             continue;
@@ -282,6 +282,7 @@ s32 Trigger_TryOpenNearby(struct TriggerOpener *actor)
     index = actor->index;
     for (p = manager->head; p;) {
         struct Player *state;
+        s32 event;
         if ((p->flags & 1) || p->actor != -1 || p->type != 1 ||
             !nearby(&actor->position, p->position)) {
             p = p->next;
@@ -301,14 +302,11 @@ s32 Trigger_TryOpenNearby(struct TriggerOpener *actor)
             p->timer = 0;
             p->started = 0;
             Anim_SetSequence(p->animation, manager->resource, 5, 0, 0);
-            {
-                s32 event;
-                if (gEngineFlags & 2048)
-                    event = 1;
-                else
-                    event = sub_0822D490(p->id, p->kind) == 1;
-                Trigger_RunScript(p, p->startScript, event);
-            }
+            if (gEngineFlags & 2048)
+                event = 1;
+            else
+                event = sub_0822D490(p->id, p->kind) == 1;
+            Trigger_RunScript(p, p->startScript, event);
             return 1;
         }
     }
@@ -350,7 +348,7 @@ void Trigger_UpdateLanding(struct TriggerManager *manager, struct Trigger *p)
 
 void Trigger_UpdateBobbingAnimation(struct TriggerManager *manager, struct Trigger *p)
 {
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)p->object, p->animation);
+    PlayerCue_StepSequence(p->object, p->animation);
     if (p->flip)
         p->object->flags |= 4;
     if (p->timer <= 3)
@@ -392,7 +390,7 @@ void Trigger_UpdateDropTimer(struct TriggerManager *manager, struct Trigger *p)
 
 void Trigger_UpdateIdleAnimation(struct TriggerManager *manager, struct Trigger *p)
 {
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)p->object, p->animation);
+    PlayerCue_StepSequence(p->object, p->animation);
     if (p->flip)
         p->object->flags |= 4;
     p->timer++;
@@ -401,8 +399,8 @@ void Trigger_UpdateIdleAnimation(struct TriggerManager *manager, struct Trigger 
 void Trigger_UpdateOpeningAnimation(struct TriggerManager *manager, struct Trigger *p)
 {
     s32 done;
-    struct SceneVec raised;
-    done = PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)p->object, p->animation);
+    struct ContactPosition raised;
+    done = PlayerCue_StepSequenceEnded(p->object, p->animation);
     if (p->flip)
         p->object->flags |= 4;
     if (done) {
@@ -425,7 +423,7 @@ void Trigger_UpdateOpeningAnimation(struct TriggerManager *manager, struct Trigg
 
 void Trigger_UpdateActivation(struct TriggerManager *manager, struct Trigger *p)
 {
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)p->object, p->animation);
+    PlayerCue_StepSequence(p->object, p->animation);
     if (p->flip)
         p->object->flags |= 4;
     if (p->timer == 8) {
@@ -441,7 +439,7 @@ void Trigger_UpdateActivation(struct TriggerManager *manager, struct Trigger *p)
 
 void Trigger_UpdateLockedPause(struct TriggerManager *manager, struct Trigger *p)
 {
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)p->object, p->animation);
+    PlayerCue_StepSequence(p->object, p->animation);
     if (p->flip)
         p->object->flags |= 4;
     if (p->timer > 31) {
@@ -455,7 +453,7 @@ void Trigger_UpdateLockedPause(struct TriggerManager *manager, struct Trigger *p
 void Trigger_UpdateLockedRecovery(struct TriggerManager *manager, struct Trigger *p)
 {
     s32 done;
-    done = PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)p->object, p->animation);
+    done = PlayerCue_StepSequenceEnded(p->object, p->animation);
     if (p->flip)
         p->object->flags |= 4;
     if (done) {
@@ -477,11 +475,11 @@ s32 TriggerManager_Update(struct TriggerManager *p)
         p->actors[i] = actor;
         if (actor) {
             u32 offset = i * 8;
-            struct SceneVec *out;
-            struct SceneVec *in;
+            struct ContactPosition *out;
+            struct ContactPosition *in;
             s32 x, z, horizontal, height;
-            out = (struct SceneVec *)(offset + (u32)p);
-            out = (struct SceneVec *)((u8 *)out + 60);
+            out = (struct ContactPosition *)(offset + (u32)p);
+            out = (struct ContactPosition *)((u8 *)out + 60);
             in = &actor->position;
             x = actor->position.x;
             z = in->z;
@@ -501,8 +499,8 @@ s32 TriggerManager_Update(struct TriggerManager *p)
                 if (trigger->sprite)
                     trigger->sprite->flags &= ~1;
                 {
-                    struct TriggerObject *shown = trigger->object;
-                    struct TriggerObject *object = shown;
+                    struct ContactSwarmSprite *shown = trigger->object;
+                    struct ContactSwarmSprite *object = shown;
                     if (shown) {
                         if (trigger->started) {
                             if (gWeatherCollisionTimer > 0) {
@@ -596,11 +594,11 @@ s32 TriggerManager_Initialize(struct TriggerManager *p, void *unused)
         p->actors[i] = actor;
         if (actor) {
             u32 offset = i * 8;
-            struct SceneVec *out;
-            struct SceneVec *in;
+            struct ContactPosition *out;
+            struct ContactPosition *in;
             s32 x, z, horizontal, height;
-            out = (struct SceneVec *)(offset + (u32)p);
-            out = (struct SceneVec *)((u8 *)out + 60);
+            out = (struct ContactPosition *)(offset + (u32)p);
+            out = (struct ContactPosition *)((u8 *)out + 60);
             in = &actor->position;
             x = actor->position.x;
             z = in->z;
@@ -635,8 +633,8 @@ struct TriggerManager *TriggerManager_GetOrCreate(void)
     return gTriggerManager;
 }
 
-s32 Trigger_CreateDrop(struct SceneVec *position, s32 id, s32 kind, u32 script, u32 *arguments,
-                       s32 sound, s32 persistent, s32 option)
+s32 Trigger_CreateDrop(struct ContactPosition *position, s32 id, s32 kind, u32 script,
+                       u32 *arguments, s32 sound, s32 persistent, s32 option)
 {
     struct TriggerManager *manager = TriggerManager_GetOrCreate();
     struct Trigger *p;
@@ -697,7 +695,7 @@ s32 Trigger_CreateDrop(struct SceneVec *position, s32 id, s32 kind, u32 script, 
 s32 Trigger_CreateDropFromScript(void)
 {
     s32 arguments[3];
-    struct SceneVec position;
+    struct ContactPosition position;
     s32 script, id, kind, mode, persistent, option;
     s32 i;
     if (Script_SeekToKeyword('s')) {
@@ -729,7 +727,7 @@ s32 Trigger_CreateDropFromScript(void)
     return Trigger_CreateDrop(&position, id, kind, script, arguments, mode, persistent, option);
 }
 
-s32 Trigger_CreateContainer(struct SceneVec *position, s32 id, s32 kind, s32 flip, s32 bob,
+s32 Trigger_CreateContainer(struct ContactPosition *position, s32 id, s32 kind, s32 flip, s32 bob,
                             u32 startScript, u32 script, u32 *arguments, s32 sound, s32 hidden,
                             s32 condition)
 {
@@ -841,7 +839,7 @@ s32 Trigger_CreateContainer(struct SceneVec *position, s32 id, s32 kind, s32 fli
 s32 Trigger_CreateContainerFromScript(void)
 {
     s32 arguments[3];
-    struct SceneVec position;
+    struct ContactPosition position;
     s32 flip, id, kind, startScript, script, bob, sound, hidden, condition;
     s32 i;
     if (Script_SeekToKeyword('s')) {
@@ -894,7 +892,7 @@ u32 TriggerManager_DestroyAllOfTypeFromScript(void)
     return TriggerManager_DestroyAllOfType(Script_GetKeywordValue('t', 0));
 }
 
-s32 Trigger_MoveDropsByItem(struct SceneVec *position, s32 id, s32 kind)
+s32 Trigger_MoveDropsByItem(struct ContactPosition *position, s32 id, s32 kind)
 {
     struct TriggerManager *manager = TriggerManager_GetOrCreate();
     struct Trigger *p, *next;
@@ -910,7 +908,7 @@ s32 Trigger_MoveDropsByItem(struct SceneVec *position, s32 id, s32 kind)
 
 u32 Trigger_MoveDropsByItemFromScript(void)
 {
-    struct PackedContactVector position;
+    struct ContactPosition position;
     u32 kind = Script_GetKeywordValue('k', 0);
     u32 id = Script_GetKeywordValue('i', 0);
     if (Script_SeekToKeyword('p')) {
@@ -918,5 +916,5 @@ u32 Trigger_MoveDropsByItemFromScript(void)
         position.y = Script_GetValue();
         position.z = Script_GetValue();
     }
-    return Trigger_MoveDropsByItem((struct SceneVec *)&position, kind, id);
+    return Trigger_MoveDropsByItem(&position, kind, id);
 }

@@ -201,7 +201,7 @@ void SceneProjectile_ReleaseSlot(struct SceneProjectilePool *pool,
     projectile->body.flags |= 4;
     projectile->sprite.flags &= ~2;
     projectile->sprite.flags |= 1;
-    Sprite_Remove(&projectile->sprite.flags);
+    Sprite_Remove(&projectile->sprite);
     pool->used &= ~(1 << index);
 }
 

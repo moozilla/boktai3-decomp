@@ -359,16 +359,19 @@ u32 MonsterBook_InitWidgets(struct MonsterBook *book)
     for (i = 0; i < 7; i++) {
         for (j = 0; j < 2; j++)
             AnimSprite_InitLinked(&book->entryDigits[i][j], &book->resource, 0, 0x10, 0, 2, 0x3C,
+                                  &position);
+        AnimSprite_InitLinked(&book->rowMarkers[i], &book->resource, 0x14, 0x10, 0, 2, 0x3C,
                               &position);
-        AnimSprite_InitLinked(&book->rowMarkers[i], &book->resource, 0x14, 0x10, 0, 2, 0x3C, &position);
     }
     WidgetPos_Clear(&position);
     for (i = 0; i < 2; i++) {
         AnimSprite_InitLinked(&book->unlockedDigits[i], &book->resource, 0, 0x10, 0, 2, 0x3C,
-                          &position);
-        AnimSprite_InitLinked(&book->totalDigits[i], &book->resource, 0, 0x10, 0, 2, 0x3C, &position);
+                              &position);
+        AnimSprite_InitLinked(&book->totalDigits[i], &book->resource, 0, 0x10, 0, 2, 0x3C,
+                              &position);
     }
-    AnimSprite_InitLinked(&book->countSeparator, &book->resource, 0x15, 0x10, 0, 2, 0x3C, &position);
+    AnimSprite_InitLinked(&book->countSeparator, &book->resource, 0x15, 0x10, 0, 2, 0x3C,
+                          &position);
     WidgetPos_Clear(&position);
     AnimSprite_InitLinked(&book->completionBadge, &book->resource, 0x3E, 0x10, 0, 2, 0x3C,
                           &position);
@@ -385,7 +388,8 @@ u32 MonsterBook_InitWidgets(struct MonsterBook *book)
     WidgetPos_Clear(&position);
     AnimSprite_InitLinked(&book->categoryBadge, &book->resource, 0x41, 0x10, 0, 2, 0x3C, &position);
     WidgetPos_Clear(&position);
-    AnimSprite_InitLinked(&book->selectionCursor, &book->resource, 0x46, 0x10, 0, 2, 0x3C, &position);
+    AnimSprite_InitLinked(&book->selectionCursor, &book->resource, 0x46, 0x10, 0, 2, 0x3C,
+                          &position);
     book->selectionCursor.position.y = book->selectedRow << 4;
     WidgetPos_Clear(&position);
     AnimSprite_InitLinked(&book->tabCursor, &book->resource, 0x47, 0x10, 0, 2, 0x3C, &position);
@@ -396,11 +400,9 @@ u32 MonsterBook_InitWidgets(struct MonsterBook *book)
 
 u32 MonsterBook_SetupPageBackgrounds(struct MonsterBook *book, u32 value)
 {
-    u16 *palette;
     struct BackgroundLayer *layer;
     s32 i;
     u32 dispcnt = DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON;
-    u32 white;
 
     dispcnt |= gDispCntShadow;
     gDispCntShadow = dispcnt;
@@ -409,11 +411,9 @@ u32 MonsterBook_SetupPageBackgrounds(struct MonsterBook *book, u32 value)
     Bg_SetPriority(2, 0);
     BgGfx_LoadTilemapAtPosition(2, 0, 0);
     book->paletteSource = ((struct MonsterBookPalette *)ScriptProc_Start(0x92B3, 0x204))->colors;
-    palette = (u16 *)gBgPaletteBuffer;
-    CpuSet(book->paletteSource, palette, 0x30);
-    white = 0x73FF;
+    CpuSet(book->paletteSource, gBgPaletteBuffer, 0x30);
     for (i = 0; i < 16; i++)
-        palette[0x40 + i] = white;
+        gBgPaletteBuffer[0x40 + i] = 0x73FF;
     Bg_SetupLayers(2, 0, book->backgroundResource, 0, 0, 1, &value);
     layer = &gBgRecords[3];
     layer->width = 0x10;
@@ -503,7 +503,8 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
                     book->selectedRow--;
                 } else {
                     book->selectedRow = Bestiary_GetCategoryEntryCount(book->category) - 1;
-                    book->entry = Bestiary_GetCategoryFirstEntry(book->category) + book->selectedRow;
+                    book->entry =
+                        Bestiary_GetCategoryFirstEntry(book->category) + book->selectedRow;
                 }
                 Sound_PlaySong(0xDC);
                 changed = 1;

@@ -10,8 +10,7 @@ s32 Projectile_UpdateAnimation(struct Task4E01Projectile *projectile)
     PlayerCue_StepSequenceEnded(first, &projectile->runtime.sequence);
     if (projectile->frame > 4 || (projectile->frame > 2 && (projectile->params.flags & 0x10))) {
         if (config->flags & 0x10) {
-            u16 *counter = &config->parent->count;
-            *counter = *counter - 1;
+            config->parent->count--;
             return 2;
         }
         Projectile_SetUpdateCallback(config, Projectile_UpdateAnimationTail);
@@ -131,8 +130,9 @@ s32 Projectile_SpawnImpactPair(struct Task4E01Projectile *entry)
                 s32 turn;
                 s32 random = (ReadSample(table, rng, mask) & jitterMask) - 0x80;
                 first = (u8)source->direction + random - 0x20;
-                turn = ProjectileTask_SelectTerrainTurn(childPosition, &entry->runtime.previousPosition,
-                                                  DirectionSector(source->direction, sectorMask));
+                turn = ProjectileTask_SelectTerrainTurn(
+                    childPosition, &entry->runtime.previousPosition,
+                    DirectionSector(source->direction, sectorMask));
                 {
                     s32 random = ReadSample(table, rng, mask);
                     turn <<= 5;
@@ -152,7 +152,6 @@ s32 Projectile_SpawnImpactPair(struct Task4E01Projectile *entry)
     }
     return 2;
 }
-
 
 void Projectile_InitFromType(struct Task4E01Params *params)
 {

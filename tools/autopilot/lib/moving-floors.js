@@ -73,9 +73,12 @@ exports.planMovingFloor = (grid, here, goals, gaps, floors) => {
   return best;
 };
 
-exports.approachMovingFloor = function* (boxName, opts = {}) {
+// target: a box name (a door), or { cells: ['x,z', ...] } (a spot to stand on,
+// such as next to a candlestick across a gap).
+exports.approachMovingFloor = function* (target, opts = {}) {
   const floors = exports.movingFloors(), routes = $.gTerrainMap?.routes;
-  const box = floors.length && exports.boxes().find((entry) => entry.name === boxName);
+  const cells = typeof target === 'object' ? new Set(target.cells) : null;
+  const box = floors.length && (cells ? { x0: 0, z0: 0, x1: 1 << 16, z1: 1 << 16 } : exports.boxes().find((entry) => entry.name === target));
   if (!routes || !box) return null;
   const grid = exports.grid(), player = $.gPlayers[0];
   if (!player || !grid) return null;
@@ -87,6 +90,7 @@ exports.approachMovingFloor = function* (boxName, opts = {}) {
     }
   }
   const goals = new Set(grid.cells.filter((cell) => cell.open && !gaps.has(`${cell.x},${cell.z}`) &&
+    (!cells || cells.has(`${cell.x},${cell.z}`)) &&
     cell.x >= box.x0 >> 8 && cell.x <= (box.x1 - 1) >> 8 &&
     cell.z >= box.z0 >> 8 && cell.z <= (box.z1 - 1) >> 8).map((cell) => `${cell.x},${cell.z}`));
   if (!goals.size || exports.findPath(grid, here, goals, blocked)) return { gaps };

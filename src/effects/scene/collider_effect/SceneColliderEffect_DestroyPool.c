@@ -25,5 +25,6 @@ u32 SceneColliderEffect_DestroyPool(struct ColliderEffectPool *pool)
         if (Tst(&pool->used, i))
             Sprite_Remove(&pool->slots[i]);
     }
-    return gColliderEffectPool = 0;
+    gColliderEffectPool = 0;
+    return 0;
 }

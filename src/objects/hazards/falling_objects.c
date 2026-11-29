@@ -7,18 +7,18 @@ void FallingObjectManager_ClearGlobal(void)
     gFallingObjectManager = 0;
 }
 
-void FallingObject_ReceiveHit(struct FallingHit *hit, u32 unused, struct FallingObject *object)
+void FallingObject_ReceiveHit(struct FallingHit *hit, u32 unused, void *context)
 {
-    struct FallingObject *target = object;
-    if (target->type == 0) {
+    struct FallingObject *object = context;
+    if (object->type == 0) {
         u32 flags = hit->flags;
         u32 damage = hit->damage;
         if (flags & 8) {
             damage <<= 1;
             object->health -= damage;
         }
-        if (target->health < 0)
-            target->health = 0;
+        if (object->health < 0)
+            object->health = 0;
     }
 }
 

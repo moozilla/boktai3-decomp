@@ -107,7 +107,7 @@ void ProjectileEffect_SetState(struct ScenePoolSlot *slot,
 
 void Sprite_Remove(void *);
 
-void ProjectileEffect_DestroyEntry(struct ScenePoolSlot *effect)
+void ProjectileEffect_DestroyEntry(struct ScenePoolSlot *effect, u32 index)
 {
     if (effect->key.entered) {
         Sprite_Remove(&effect->sprite);
@@ -120,9 +120,9 @@ void ProjectileEffect_DestroyEntry(struct ScenePoolSlot *effect)
 
 void Sound_PlaySong(u32);
 
-void SpriteEffect_RemoveWithBurst(struct ScenePoolSlot *actor)
+void SpriteEffect_RemoveWithBurst(struct ScenePoolSlot *actor, u32 index)
 {
-    struct NativeEffectPackedBits offset;
+    struct ContactPosition offset;
     if (actor->key.entered) {
         Sprite_Remove(&actor->sprite);
         actor->key.active = 0;
@@ -132,8 +132,8 @@ void SpriteEffect_RemoveWithBurst(struct ScenePoolSlot *actor)
         offset.x = 0;
         offset.y = actor->height >> 12;
         offset.z = 0;
-        SpriteEffect_CreateAtPosition(&actor->position, (void *)&offset, 0, 0x8639, 0x75f6, 0, 0, 0,
-                                      0, 0x153, 30, 0, 0, 1, 0);
+        SpriteEffect_CreateAtPosition(&actor->position, &offset, 0, 0x8639, 0x75f6, 0, 0, 0, 0,
+                                      0x153, 30, 0, 0, 1, 0);
         Sound_PlaySong(0x16e);
     }
 }
@@ -189,11 +189,9 @@ void ProjectileEffect_UpdateLinearFlight(struct ScenePoolSlot *effect)
     Collider_SetFixedPositionWithYOffset(&effect->collider, &effect->position, effect->height);
     SpatialIndex_InsertEntry(&effect->collider);
     if ((u8)SceneGroundEffect_IsBelowGround(effect, 8)) {
-        ProjectileEffect_SetState(
-            effect, (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
+        ProjectileEffect_SetState(effect, ProjectileEffect_DestroyEntry);
     } else if (!--effect->lifetime) {
-        ProjectileEffect_SetState(
-            effect, (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
+        ProjectileEffect_SetState(effect, ProjectileEffect_DestroyEntry);
     }
 }
 
@@ -255,11 +253,9 @@ void ProjectileEffect_UpdateAcceleratingTrail(struct ScenePoolSlot *effect)
     }
     effect->timer++;
     if ((u8)SceneGroundEffect_IsBelowGround(effect, 0)) {
-        ProjectileEffect_SetState(
-            effect, (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
+        ProjectileEffect_SetState(effect, SpriteEffect_RemoveWithBurst);
     } else if (!(--effect->lifetime)) {
-        ProjectileEffect_SetState(
-            effect, (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
+        ProjectileEffect_SetState(effect, SpriteEffect_RemoveWithBurst);
     }
 }
 
@@ -304,11 +300,9 @@ void ProjectileEffect_UpdateRotatingFlight(struct ScenePoolSlot *effect)
     Collider_SetFixedPositionWithYOffset(&effect->collider, &effect->position, effect->height);
     SpatialIndex_InsertEntry(&effect->collider);
     if ((u8)SceneGroundEffect_IsBelowGround(effect, 8)) {
-        ProjectileEffect_SetState(
-            effect, (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
+        ProjectileEffect_SetState(effect, ProjectileEffect_DestroyEntry);
     } else if (!--effect->lifetime) {
-        ProjectileEffect_SetState(
-            effect, (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
+        ProjectileEffect_SetState(effect, ProjectileEffect_DestroyEntry);
     }
 }
 
@@ -374,11 +368,9 @@ void ProjectileEffect_UpdateTurningTrail(struct ScenePoolSlot *effect)
     Collider_SetFixedPositionWithYOffset(&effect->collider, &effect->position, effect->height);
     SpatialIndex_InsertEntry(&effect->collider);
     if ((u8)SceneGroundEffect_IsBelowGround(effect, 0)) {
-        ProjectileEffect_SetState(
-            effect, (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
+        ProjectileEffect_SetState(effect, SpriteEffect_RemoveWithBurst);
     } else if (!--effect->lifetime) {
-        ProjectileEffect_SetState(
-            effect, (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
+        ProjectileEffect_SetState(effect, SpriteEffect_RemoveWithBurst);
     }
 }
 
@@ -471,14 +463,12 @@ s32 EffectPool_CheckCapacity(struct SceneCallbackPool *pool, s32 group, s32 requ
 
 void ProjectileEffect_OnColliderExpire(struct ScenePoolSlot *p)
 {
-    ProjectileEffect_SetState(p,
-                              (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
+    ProjectileEffect_SetState(p, ProjectileEffect_DestroyEntry);
 }
 
 void ProjectileEffect_OnColliderImpact(struct ScenePoolSlot *p)
 {
-    ProjectileEffect_SetState(p,
-                              (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
+    ProjectileEffect_SetState(p, SpriteEffect_RemoveWithBurst);
 }
 
 /* Threshold profiles use this callback to continue after contact. */
@@ -546,14 +536,11 @@ void ProjectileEffect_InitTypeZeroSprite(struct ScenePoolSlot *effect)
 
 void ProjectileEffect_InitThresholdSprite(struct ScenePoolSlot *effect, s32 threshold)
 {
-    struct SceneAnimation *graphics = &effect->graphics;
-    if (AnimData_Load(graphics, 0x409c) != 0) {
+    if (AnimData_Load(&effect->graphics, 0x409c) != 0) {
         void *sequence;
-        void **sequenceSlot;
-        Sprite_Init(&effect->sprite, graphics, 0);
+        Sprite_Init(&effect->sprite, &effect->graphics, 0);
         sequence = ScriptProc_Start(0x922e, 0x1c22);
-        sequenceSlot = &effect->data;
-        *sequenceSlot = (void *)sequence;
+        effect->data = sequence;
         if (threshold > 0x3c) {
             Anim_SetSequence(&effect->animation, sequence, 5, 2, 0);
         } else {

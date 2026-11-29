@@ -8,11 +8,7 @@ void DisplayTrack_SetScaleTrackFromScript(void)
             track->scaleEnd = Script_GetValue();
             if (Script_SeekToKeyword('f')) {
                 track->scaleDuration = Script_GetValue();
-                {
-                    u32 end = track->scaleEnd;
-                    track->sprite.unknown8[0] = end;
-                    track->sprite.unknown8[1] = end;
-                }
+                track->sprite.unknown8[1] = track->sprite.unknown8[0] = track->scaleEnd;
                 if (track->scaleDuration <= 1) {
                     if ((s8)track->sprite.unknown8[0] != 64)
                         track->sprite.flags |= 2;

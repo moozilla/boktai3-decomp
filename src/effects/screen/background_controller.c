@@ -436,24 +436,22 @@ s32 Background_LoadMapFromScript(void)
     struct BgMapResource resource;
     u16 layer = Script_GetKeywordValue('p', 0);
     u16 index;
+    u8 found = FALSE;
+    u8 *arg;
     u8 *base = sub_08216E54(Script_GetKeywordValue('d', 0));
     resource = *(struct BgMapResource *)base;
     resource.maps += (u32)base;
     resource.tiles += (u32)base;
     resource.extra += (u32)base;
-    {
-        u8 found = FALSE;
-        u8 *arg;
-        if (Script_SeekToKeyword('i') && (arg = Script_GetPc())) {
-            index = Script_ReadValue(arg);
-            found = TRUE;
-        } else
-            index = 0;
-        if (!found && Script_SeekToKeyword('c')) {
-            u8 *p = Script_GetPc();
-            if (p)
-                index = (u16)Background_FindMapId(&resource, Script_ReadValue(p));
-        }
+    if (Script_SeekToKeyword('i') && (arg = Script_GetPc())) {
+        index = Script_ReadValue(arg);
+        found = TRUE;
+    } else
+        index = 0;
+    if (!found && Script_SeekToKeyword('c')) {
+        u8 *p = Script_GetPc();
+        if (p)
+            index = (u16)Background_FindMapId(&resource, Script_ReadValue(p));
     }
     Bg_SetLayerMap(layer, base, index);
     return index;
@@ -526,10 +524,10 @@ void Background_QueueCommand(u32 layer, u32 type, s32 length, s32 *args)
 void Background_QueueCommandFromScript(void)
 {
     s32 buf[8];
-    u32 a = Script_GetKeywordValue(0x74, 1);
-    u32 b = Script_GetKeywordValue(0x72, 0);
+    u32 a = Script_GetKeywordValue('t', 1);
+    u32 b = Script_GetKeywordValue('r', 0);
     s32 n = 0;
-    if (Script_SeekToKeyword(0x70)) {
+    if (Script_SeekToKeyword('p')) {
         while (Script_GetPc() != 0 && n <= 7) {
             buf[n] = Script_GetValue();
             n++;
@@ -853,10 +851,10 @@ void ScrollingBackground_QueueCommand(u32 layer, u32 type, s32 length, s32 *args
 void ScrollingBackground_QueueCommandFromScript(void)
 {
     s32 buf[8];
-    u32 a = Script_GetKeywordValue(0x74, 1);
-    u32 b = Script_GetKeywordValue(0x72, 0);
+    u32 a = Script_GetKeywordValue('t', 1);
+    u32 b = Script_GetKeywordValue('r', 0);
     s32 n = 0;
-    if (Script_SeekToKeyword(0x70)) {
+    if (Script_SeekToKeyword('p')) {
         while (Script_GetPc() != 0 && n <= 7) {
             buf[n] = Script_GetValue();
             n++;

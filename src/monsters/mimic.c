@@ -132,7 +132,7 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
 
 void Mimic_InitBehaviorTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = (void **)gUnk_08606264;
+    actor->base.callbacks284 = gUnk_08606264;
 }
 
 s32 Mimic_UpdateReactionState(struct ChaseActor *actor)
@@ -143,15 +143,19 @@ s32 Mimic_UpdateReactionState(struct ChaseActor *actor)
 
 /* SceneActor_EnterFlaggedEntryPhase: plays directional entry 16 once, clears the 0x4 bit, and forwards the restart flag */
 
-void SceneActor_EnterFlaggedEntryPhase(struct RoomActor *actor)
+void SceneActor_EnterFlaggedEntryPhase(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->field2B2)) {
-        SceneActorAnimation_SelectEntryFlags(actor, 16,
-                                             SceneActor_GetDirectionFlags(actor->body.direction));
-        (&((struct ChaseActor *)actor)->base.colliderB)->flags &= 0xFFFB;
+    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+        SceneActorAnimation_SelectEntryFlags(
+            &actor->base, 16, SceneActor_GetDirectionFlags(actor->base.body.direction));
+        {
+            struct ContactCollider *collider = &actor->base.colliderB;
+
+            collider->flags &= ~4;
+        }
     }
-    if (actor->restart)
-        actor->stepDone = 1;
+    if (actor->base.restart)
+        actor->base.stepDone = 1;
 }
 
 static inline void CellCenter(struct ContactPosition *out, u32 cell)
@@ -259,20 +263,20 @@ void SceneActor_LeapTowardTarget(struct ChaseActor *actor)
     }
 }
 
-void SceneActor_EnterShadowlessPhase(struct RoomActor *actor)
+void SceneActor_EnterShadowlessPhase(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->field2B2)) {
-        if (SceneActor_IsCollisionTargetUnavailable(actor)) {
+    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+        if (SceneActor_IsCollisionTargetUnavailable(&actor->base)) {
             SceneActorAnimation_SelectEntryFlags(
-                actor, 15, SceneActor_GetDirectionFlags(actor->body.direction));
+                &actor->base, 15, SceneActor_GetDirectionFlags(actor->base.body.direction));
         } else {
             SceneActorAnimation_SelectEntryFlags(
-                actor, 16, SceneActor_GetDirectionFlags(actor->body.direction));
+                &actor->base, 16, SceneActor_GetDirectionFlags(actor->base.body.direction));
         }
-        ActorShadow_Disable(((struct ChaseActor *)actor)->base.shadow);
+        ActorShadow_Disable(actor->base.shadow);
     }
-    if (actor->restart)
-        actor->stepDone = 1;
+    if (actor->base.restart)
+        actor->base.stepDone = 1;
 }
 
 void SceneActor_RestoreSavedTargetOnCompletion(struct ChaseActor *actor)
@@ -296,19 +300,25 @@ void SceneActor_RestoreSavedTargetOnCompletion(struct ChaseActor *actor)
 
 void Mimic_OnAnimationStateChanged(struct ChaseActor *actor)
 {
+    struct ContactCollider *collider;
+
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectEntryFlags(
             actor, 0, SceneActor_GetDirectionFlags(actor->base.body.direction));
-        (&actor->base.colliderB)->flags |= 4;
+        collider = &actor->base.colliderB;
+        collider->flags |= 4;
     }
 }
 
 void SceneActor_WaitForCategoryAttachment(struct ChaseActor *actor, s32 frame)
 {
+    struct ContactCollider *collider;
+
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectEntryFlags(
             actor, 0, SceneActor_GetDirectionFlags(actor->base.body.direction));
-        (&actor->base.colliderB)->flags |= 4;
+        collider = &actor->base.colliderB;
+        collider->flags |= 4;
     }
     if (frame == 160) {
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
@@ -455,6 +465,7 @@ void Mimic_ConvergeAndTurn(struct ChaseActor *actor)
 void Mimic_ResetPursuitDrawable(struct ChaseActor *actor)
 {
     struct Mimic *context = actor->base.context;
+    struct SceneActorControlMotionDrawable *drawable;
     context->timer = 0;
     context->reactionFlags = 0;
     if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
@@ -463,10 +474,8 @@ void Mimic_ResetPursuitDrawable(struct ChaseActor *actor)
     }
     SceneActorAnimation_SelectEntryFlags(&actor->base, 0,
                                          SceneActor_GetDirectionFlags(actor->base.body.direction));
-    {
-        struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
-        DisplaySequence_StepState(drawable, &drawable->sequence);
-    }
+    drawable = actor->base.drawable;
+    DisplaySequence_StepState(drawable, &drawable->sequence);
 }
 
 void Mimic_OnAttackContact(u8 *unused, struct ContactCollider *obj, struct ChaseActor *actor)

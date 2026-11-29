@@ -11,13 +11,13 @@ void Hud_InitializePanelTransition(struct SceneHudState *hud)
         offset.x = 0;
         offset.y = 0;
         offset.z = 0;
-        AnimSprite_InitLinked(&hud->controlAnimation, hud->controlAnimationResource, 0x1c, 0x10031,
+        AnimSprite_InitLinked(&hud->controlAnimation, &hud->controlAnimationResource, 0x1c, 0x10031,
                               0, 0, 60, &offset);
     } else {
         offset.x = 8;
         offset.y = 32;
         offset.z = 0;
-        AnimSprite_InitLinked(&hud->controlAnimation, hud->motionResource, 0x68, 0x10031, 0, 0, 60,
+        AnimSprite_InitLinked(&hud->controlAnimation, &hud->motionResource, 0x68, 0x10031, 0, 0, 60,
                               &offset);
         hud->actionRefreshRequested = 0;
     }

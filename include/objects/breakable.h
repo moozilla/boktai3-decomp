@@ -84,7 +84,7 @@ u8 *TerrainModifiers_FindCellOverride(s32, s32);
 struct PooledInteractable *LightFixture_FindFreeSlot(struct PooledInteractableManager *);
 void LightFixture_EnterState(struct PooledInteractable *, u32);
 u32 LightFixture_ConsumeEnteredFlag(struct PooledInteractable *);
-void LightFixture_OnHit(struct SceneCollider *, u32, struct PooledInteractable *);
+void LightFixture_OnHit(struct SceneCollider *, u32, void *);
 s32 LightFixture_InitSlot(struct PooledInteractableManager *, struct PooledInteractable *);
 void LightFixture_RunScript(struct PooledInteractable *);
 void LightFixture_NullCallback(void);

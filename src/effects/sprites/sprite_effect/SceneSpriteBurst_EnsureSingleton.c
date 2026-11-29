@@ -1,19 +1,17 @@
 #include "global.h"
 #include "engine/ram.h"
+#include "effects/sprites/sprite_particle_pool.h"
 
-u8 *Task_Create(u32, u32);
-void Task_SetCallbacks(u8 *, void (*)(void), void (*)(void));
-s32 SceneSpriteBurst_InitManager(u8 *);
-void Task_Kill(u8 *);
+s32 SceneSpriteBurst_InitManager(struct SpriteParticlePool *);
 void SpriteGroup_UpdateEntries(void);
 void SpriteGroup_RemoveSprites(void);
 
-u8 *SceneSpriteBurst_EnsureSingleton(void)
+struct SpriteParticlePool *SceneSpriteBurst_EnsureSingleton(void)
 {
-    u8 *p;
+    struct SpriteParticlePool *p;
     if (gSpriteGroup != 0)
         return gSpriteGroup;
-    p = Task_Create(0xa, 0x27c);
+    p = Task_Create(0xa, sizeof(*p));
     if (p != 0) {
         Task_SetCallbacks(p, SpriteGroup_UpdateEntries, SpriteGroup_RemoveSprites);
         if (SceneSpriteBurst_InitManager(p) < 0) {

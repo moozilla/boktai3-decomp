@@ -19,6 +19,7 @@ position. The run used the source port and the worktree-local mGBA harness.
 | Giant tree arena cleared | 70 | 2580 | 353,967 | 4,682 |
 | Purple Slime scene, 3422 | 71 | 3616 | 416,573 | 4,717 |
 | Earth lens, hit switches | 74 | 3446 | 437,560 | 4,763 |
+| Armor in 3466, beehive | 78 | 3466 | 494,578 | 4,933 |
 
 The Bronze Armor reward in scene 2803 reused storage after `Armor_Destroy`
 unregistered the body. `TerrainOverlay_Update` still had that body in its
@@ -299,3 +300,38 @@ The run went 3425 (Earth lens), 3413 (all three switches completed, story
 73), then 3431, 3436, 3629, 3441 and 3457, which set story 74. It ended
 in 3446. Replayed with `--scenes 0 --verify --coverage`, it matched the
 ROM at frame 437,560: 4,763 of 11,384 functions executed.
+
+### Armor in 3466 to story 78
+
+Story 75 is set once the armor in 3466 (836 HP) is beaten. Three things
+had blocked it:
+
+* The armor idles until struck. Every attack in a 60-frame preview
+  scored as a loss, since the first hit wakes it and deals nothing. So
+  the fight waited beside it for 6,000 frames, retried, and waited again.
+  While a boss is untouched in a fight, or after 12 steps without damage,
+  the search now tries six step-and-slash cycles in each of eight
+  directions at a lower life cost. Gauge gained from hits counts toward
+  the score.
+* The armor rule entered Dark trance only after 8 steps without damage.
+  Now it enters as soon as the gauge is full. Dark Django took the armor
+  from 563 HP to 0 in about 10 steps.
+* Heal searches ran mid-fight with nothing in the bags that heals,
+  costing 16 life to one boss exchange. A failed search now sticks
+  until the bags change.
+
+Continue restores the room-entry state, so the trance gauge does not
+build across deaths: the armor has to fall in one life. From the 3466
+entry, the run beat it at the first attempt (story 75). It then went
+through 3583 and 3634 (76, 77) and the beehive in 3651 (78). The room
+budget ran out back at 3466. Replayed with `--scenes 0 --verify
+--coverage`, it matched the ROM at frame 494,578: 4,933 of 11,384
+functions executed.
+
+Next: story 79 is set in 3522. Two more changes are in for the run there:
+
+* Routes now skip door variants whose conditions are false at the
+  current story. The shortest graph path to 3522 crossed 3569's CD42,
+  which opens only at story 83.
+* The input search can wait (16 or 48 frames) to cross the moving
+  platforms in 3452.

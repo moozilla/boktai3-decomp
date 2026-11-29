@@ -8,7 +8,7 @@ void SceneHud_PrepareActionTransfer(struct SceneHudState *p, s32 index, s32 acti
 {
     struct AnimSprite *animSprite = &p->motionWidgets[index];
     animSprite->flags &= ~1;
-    Anim_LoadKeyframe(animSprite, p->motionResource,
+    Anim_LoadKeyframe(animSprite, &p->motionResource,
                       (u16)(Inventory_GetConsumableId(action) + 0x121), 1);
     SceneHud_GetActionIconPosition(&animSprite->position, action);
     p->actionTargets[index].x = Inventory_GetConsumableCategory(action) * 24 + 8;

@@ -16,20 +16,20 @@ void Wireless_PollParentNiSend(struct Engine *p)
 {
     int lost = 0;
     if (p->niFlags & 2) {
-        struct RfuSlotStatusNI **slots = gRfuSlotStatusNI;
-        u8 *slot = &p->sendSlot;
-        int state = slots[*slot]->send.state;
-        if (state == 0x26) {
+        int state = gRfuSlotStatusNI[p->sendSlot]->send.state;
+        if (state == SLOT_STATE_SEND_SUCCESS) {
             if (p->onSend)
                 Callback_InvokeActor(p->niSend, p->onSend);
-            lost = slots[*slot]->send.bmSlotOrg ^ slots[*slot]->send.bmSlot;
-            rfu_clearSlot(4, *slot);
+            lost = gRfuSlotStatusNI[p->sendSlot]->send.bmSlotOrg ^
+                   gRfuSlotStatusNI[p->sendSlot]->send.bmSlot;
+            rfu_clearSlot(4, p->sendSlot);
             p->niFlags &= ~2;
-        } else if (state == 0x27) {
+        } else if (state == SLOT_STATE_SEND_FAILED) {
             if (p->onSendFailure)
                 sub_08249238(p->onSendFailure);
-            lost = slots[*slot]->send.bmSlotOrg ^ slots[*slot]->send.bmSlot;
-            rfu_clearSlot(4, *slot);
+            lost = gRfuSlotStatusNI[p->sendSlot]->send.bmSlotOrg ^
+                   gRfuSlotStatusNI[p->sendSlot]->send.bmSlot;
+            rfu_clearSlot(4, p->sendSlot);
             p->niFlags = 0;
         }
         if (lost)

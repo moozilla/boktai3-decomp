@@ -1,14 +1,8 @@
 #include "global.h"
 #include "engine/ram.h"
+#include "system/game_state/game_state.h"
 
-#define gPlayerObject     gGameState
-#define gRandomTableIndex gRandomIndex
-extern u32 gRandomTableIndex;
-struct ArmorTravelTarget {
-    u8 pad0[0x30];
-    u16 x, y, z;
-};
-extern struct ArmorTravelTarget *gPlayerObject;
+extern u32 gRandomIndex;
 struct ArmorBody {
     u8 pad0[0x5C2];
     u8 flags5C2;
@@ -52,15 +46,15 @@ void Armor_BeginPartTravelToPlayer(struct ArmorPart *p)
         p->startX = p->x;
         p->startY = p->y;
         p->startZ = p->z;
-        p->endX = gPlayerObject->x;
-        p->endY = gPlayerObject->y + 220;
-        p->endZ = gPlayerObject->z;
+        p->endX = gGameState->positionX;
+        p->endY = gGameState->positionY + 220;
+        p->endZ = gGameState->positionZ;
         p->dx = p->endX - p->startX;
         p->dy = p->endY - p->startY;
         p->dz = p->endZ - p->startZ;
         p->timer = 0;
-        gRandomTableIndex = (gRandomTableIndex + 1) & 1023;
-        random = *(const u16 *)((gRandomTableIndex << 1) + RANDOM_TABLE_ADDR);
+        gRandomIndex = (gRandomIndex + 1) & 1023;
+        random = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
         p->direction = (random & 1) ? -1 : 1;
         dx = p->dx;
         if (dx < 0)

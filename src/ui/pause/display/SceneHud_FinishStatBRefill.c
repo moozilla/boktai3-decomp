@@ -14,7 +14,7 @@ void SceneHud_RefreshActionIcons(void *);
 void SceneHud_UpdateActionSelection(void);
 void SceneHud_FinishStatBRefill(struct SceneHudState *s)
 {
-    Anim_Step(&s->motionWidgets[14], s->actionResultResources[s->actionTransferBonus]);
+    Anim_Step(&s->motionWidgets[14], &s->actionResultResources[s->actionTransferBonus]);
     if ((s->actionTransferDelay & 7) < 7 - (s->actionTransferDelay >> 3))
         s->motionWidgets[14].flags &= ~1;
     else

@@ -1,5 +1,5 @@
 #include "objects/quest_barriers/quest_barrier.h"
-void QuestBarrier_InitializeSprite(struct BreakableProp *prop, void *packet)
+void QuestBarrier_InitializeSprite(struct BreakableProp *prop, const struct ContactPosition *position)
 {
     struct ContactSwarmSprite *sprite = &prop->sprite;
     u8 *graphics = prop->graphics;
@@ -13,7 +13,7 @@ void QuestBarrier_InitializeSprite(struct BreakableProp *prop, void *packet)
     if (frame)
         frame = Script_GetValue();
     sprite->frame = frame;
-    sprite->position = *(struct ContactPosition *)packet;
+    sprite->position = *position;
     if (Script_SeekToKeyword('r') && Script_GetValue())
         sprite->flags |= 4;
 }

@@ -213,7 +213,7 @@ u8 SpatialIndex_RemoveEntry(struct SpatialEntry *entry)
             previous = link->previous;
             if (!previous) {
                 if (link->next) {
-                    link->next->previous = previous;
+                    link->next->previous = NULL;
                     if (entry->flags & 8) {
                         bucket->active = link->next;
                         bucket->activeCount--;
@@ -224,10 +224,10 @@ u8 SpatialIndex_RemoveEntry(struct SpatialEntry *entry)
                 } else {
                     Heap_Free(link);
                     if (entry->flags & 8) {
-                        bucket->active = previous;
+                        bucket->active = NULL;
                         bucket->activeCount--;
                     } else if (entry->flags & 16) {
-                        bucket->passive = previous;
+                        bucket->passive = NULL;
                         bucket->passiveCount--;
                     }
                     return 1;

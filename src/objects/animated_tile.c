@@ -86,9 +86,9 @@ void AnimatedTile_CreateFromScript(void)
     tile->name = Script_GetKeywordValue('n', 0);
     tile->script = Script_GetKeywordValue('C', 0);
     palette = Script_GetKeywordValue('c', 0);
-    AnimData_SelectPaletteBank((void *)tile->sprite.resource, palette + 0x304);
+    AnimData_SelectPaletteBank(tile->sprite.resource, palette + 0x304);
     Anim_SetSequence(&tile->animation, manager->sequences, 0, 0, tile->sequence);
-    PlayerCue_StepSequenceEndedWithFirstFlipMask((void *)tile, &tile->animation, 1);
+    PlayerCue_StepSequenceEndedWithFirstFlipMask(&tile->sprite, &tile->animation, 1);
 }
 
 /* AnimatedTile_UpdateIdleState: Empty entry preceding an animation state handler; provisionally an idle state hook */
@@ -107,7 +107,7 @@ void AnimatedTile_TickAlternateAnimation(struct AnimatedTileManager *manager,
         Anim_SetSequence(&tile->animation, manager->sequences, 5, 0, tile->sequence);
         tile->entered = 0;
     }
-    if (PlayerCue_StepSequenceEnded((void *)&tile->sprite, &tile->animation)) {
+    if (PlayerCue_StepSequenceEnded(&tile->sprite, &tile->animation)) {
         tile->state = 3;
         tile->entered = 1;
     }

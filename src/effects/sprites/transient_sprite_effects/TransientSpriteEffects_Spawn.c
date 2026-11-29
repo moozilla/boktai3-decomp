@@ -7,8 +7,7 @@ s32 TransientSpriteEffects_Spawn(u32 kind, u32 options, const struct ContactPosi
     s32 index;
     if (!gTransientSpriteEffects && !TransientSpriteEffects_Create(NULL, 0))
         return -1;
-    index = 0;
-    do {
+    for (index = 0; index < 16; index++) {
         struct TransientSpriteEffect *slot = &gTransientSpriteEffects->slots[index];
         struct TransientEffectSprite *sprite = &slot->sprite;
         if (!slot->active) {
@@ -41,7 +40,6 @@ s32 TransientSpriteEffects_Spawn(u32 kind, u32 options, const struct ContactPosi
             Sprite_LinkToList(sprite, 0);
             return 0;
         }
-        ++index;
-    } while (index <= 15);
+    }
     return -1;
 }

@@ -19,7 +19,7 @@ s32 PileDriverSubject_Update(struct PileDriverSubject *subject)
                 subject->hold--;
             }
         } else
-            subject->hold = mode;
+            subject->hold = 0;
     }
     return 0;
 }

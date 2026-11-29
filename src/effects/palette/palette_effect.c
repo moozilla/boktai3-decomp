@@ -24,8 +24,8 @@ struct PaletteEffect *PaletteEffect_Create(struct DisplaySequenceSprite *anim,
         effect->savedPaletteIndex = sprite->paletteIndex;
         effect->savedPalette = sprite->paletteData;
     } else {
-        effect->savedPaletteIndex = (u32)sprite;
-        effect->savedPalette = (u8 *)sprite;
+        effect->savedPaletteIndex = 0;
+        effect->savedPalette = NULL;
     }
     effect->state = 0;
     effect->phase = 0;

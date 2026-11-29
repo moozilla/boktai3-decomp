@@ -143,18 +143,18 @@ s32 ProjectileMote_CreateBatch(struct ContactPosition *position, s16 *range, s16
     return 0;
 }
 
-u32 ProjectileMote_CreateWithFlag(u32 position, u32 range, u32 spread, u32 count, u32 priority,
-                                  u32 spriteFlags, u32 animationFlags)
+u32 ProjectileMote_CreateWithFlag(struct ContactPosition *position, s16 *range, s16 *spread,
+                                  u32 count, u32 priority, u32 spriteFlags, u32 animationFlags)
 {
-    return ProjectileMote_CreateBatch((void *)position, (void *)range, (void *)spread, count,
-                                      priority, animationFlags, spriteFlags, 1);
+    return ProjectileMote_CreateBatch(position, range, spread, count, priority, animationFlags,
+                                      spriteFlags, 1);
 }
 
-s32 ProjectileMote_CreateWithoutFlag(u32 position, u32 range, u32 spread, u32 count, u32 priority,
-                                     u32 spriteFlags, u32 animationFlags)
+s32 ProjectileMote_CreateWithoutFlag(struct ContactPosition *position, s16 *range, s16 *spread,
+                                     u32 count, u32 priority, u32 spriteFlags, u32 animationFlags)
 {
-    return ProjectileMote_CreateBatch((void *)position, (void *)range, (void *)spread, count,
-                                      priority, animationFlags, spriteFlags, 0);
+    return ProjectileMote_CreateBatch(position, range, spread, count, priority, animationFlags,
+                                      spriteFlags, 0);
 }
 
 extern void *gUnk_086106B4[];

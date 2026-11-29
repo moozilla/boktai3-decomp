@@ -25,10 +25,8 @@ void *SpriteEffectController_Create(void *, void *, u32, u32, u32, u32, u32, u32
 
 static inline s32 ProximitySequence_NextSpread(const u16 *table)
 {
-    u32 offset;
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    offset = gRandomIndex * 2;
-    return *(const u16 *)(offset + (u32)table);
+    return table[gRandomIndex];
 }
 static inline void ProximitySequence_CopyPosition(struct SceneVec *dst, struct SceneVec *src)
 {

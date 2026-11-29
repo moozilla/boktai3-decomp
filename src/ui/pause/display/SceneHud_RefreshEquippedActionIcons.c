@@ -23,7 +23,7 @@ void SceneHud_RefreshEquippedActionIcons(struct SceneHudState *p)
         entry = GameState_GetUnlockEntry(unlock);
         description = SolarFruit_GetInventorySlot(action);
         w = &p->comparisonUnlockWidget;
-        resource = p->comparisonResource;
+        resource = &p->comparisonResource;
         Anim_LoadKeyframe(w, resource, (u16)(entry + 1), 0);
         w->flags &= ~1;
         if (description <= 5)

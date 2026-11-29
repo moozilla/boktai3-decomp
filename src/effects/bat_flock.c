@@ -88,7 +88,7 @@ void BatFlockBat_UpdateAnimation(struct GroupPiece *p)
                 done = FALSE;
             }
         } else if (++anim->index >= anim->frameCount) {
-            if ((u8)(anim->flags & 8)) {
+            if (anim->flags & 8) {
                 anim->elapsed = anim->duration;
                 anim->index = anim->frameCount - 1;
             } else {
@@ -159,7 +159,8 @@ static inline int BatFlock_Random(void)
     return ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
 }
 
-int BatFlockBats_StartStraightAdvance(struct GroupObjects *m, struct GroupQueue *q, struct GroupCommand *cmd)
+int BatFlockBats_StartStraightAdvance(struct GroupObjects *m, struct GroupQueue *q,
+                                      struct GroupCommand *cmd)
 {
     struct ContactPosition origin;
     int i;
@@ -278,7 +279,7 @@ static inline void BatFlock_Subtract(struct ContactPosition *d, const struct Con
 
 // confidence=low: converges the board pieces on the command origin at a scaled speed.
 int BatFlockBats_StartConvergence(struct GroupObjects *m, struct GroupQueue *q,
-                                 struct GroupCommand *cmd)
+                                  struct GroupCommand *cmd)
 {
     struct ContactPosition origin;
     struct ContactPosition delta;
@@ -335,7 +336,8 @@ static inline int BatFlockBats_NextRandomValue(const u16 *table, u32 *index, u32
     return *(const u16 *)(offset + (u32)table);
 }
 
-int BatFlockBats_StartActorChase(struct GroupObjects *m, struct GroupQueue *q, struct GroupCommand *cmd)
+int BatFlockBats_StartActorChase(struct GroupObjects *m, struct GroupQueue *q,
+                                 struct GroupCommand *cmd)
 {
     struct SceneActorBody *actor;
     s32 duration;
@@ -481,7 +483,7 @@ void BatFlockBat_ApproachTarget(struct GroupObjects *m, struct GroupPiece *p, in
         p->speed = (randomWith(table) & 15) + 16;
     }
     position = &p->position;
-    dx = p->target.x - p->position.x;
+    dx = p->target.x - position->x;
     dz = p->target.z - position->z;
     if (dx * dx + dz * dz < 200 * 200) {
         BatFlockBat_SetState(p, 2);
@@ -521,7 +523,7 @@ void BatFlockBat_ConvergeOnTarget(struct GroupObjects *m, struct GroupPiece *p, 
         p->speed = (randomWith(table) & 15) + 16;
     }
     position = &p->position;
-    dx = p->target.x - p->position.x;
+    dx = p->target.x - position->x;
     dz = p->target.z - position->z;
     if (dx * dx + dz * dz < 200 * 200) {
         BatFlockBat_SetState(p, 8);
@@ -662,7 +664,7 @@ void BatFlockBat_HomeToTarget(struct GroupObjects *m, struct GroupPiece *p, int 
         p->speed = (randomWith(table) & 15) + 16;
     }
     position = &p->position;
-    dx = p->target.x - p->position.x;
+    dx = p->target.x - position->x;
     dz = p->target.z - position->z;
     if (dx * dx + dz * dz < 200 * 200) {
         BatFlockBat_SetState(p, 2);

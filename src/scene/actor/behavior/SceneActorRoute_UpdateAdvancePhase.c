@@ -18,7 +18,7 @@ void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *actor)
         SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
-    if ((u8)SceneActorReaction_BeginContactResponse(actor))
+    if (SceneActorReaction_BeginContactResponse(actor))
         return;
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);

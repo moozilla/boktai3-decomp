@@ -764,11 +764,9 @@ void Ghost_RecoilTowardEndpoint(struct ChaseActor *actor)
     struct ContactPosition pos;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         u32 angle;
-        u32 n;
         SceneActorChase_SetControl(actor, Ghost_UpdateRecoilAnimation, 0x24);
         Ghost_EndPlayerSlowdown(actor);
-        gRandomIndex = n = (gRandomIndex + 1) & 1023;
-        angle = *(u8 *)&((const u16 *)RANDOM_TABLE_ADDR)[n];
+        angle = (u8)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
         ZeroFill8(&context->motion);
         actor->base.secondaryMotion.x = SceneRoute_ScaleComponent(gUnk_086149C4[angle] * 64);
         actor->base.secondaryMotion.z =
@@ -1053,7 +1051,7 @@ void Ghost_UpdateCurveSway(struct ChaseActor *actor)
         context->curveDirection = 1;
         context->curve = -0x140;
     }
-    *(u16 *)&context->curve += context->curveDirection * 12;
+    context->curve += context->curveDirection * 12;
 }
 
 u8 *Path_GetPointData(u8 *);
@@ -1192,15 +1190,14 @@ void Ghost_GetDirectionalFrame(u16 heading, s32 *variant, s32 *flags)
     }
 }
 
-void Ghost_StartMovementToPosition(struct ChaseActor *actor, s16 *destination)
+void Ghost_StartMovementToPosition(struct ChaseActor *actor, struct ContactPosition *destination)
 {
     struct Ghost *context = actor->base.context;
-    struct ContactPosition *target = (void *)destination;
     struct ContactPosition delta;
-    Ghost_SetMovementEndpoints(actor, target);
+    Ghost_SetMovementEndpoints(actor, destination);
     Ghost_AdvanceMovementCurve(actor);
     SceneActorTerrain_EnterState(actor, 0, 0, 1);
-    Chase_Delta(&delta, &actor->base.body.position, target);
+    Chase_Delta(&delta, &actor->base.body.position, destination);
     actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
     ZeroFill8(&context->motion);
 }
@@ -1684,9 +1681,9 @@ void Ghost_EndPlayerSlowdown(struct ChaseActor *actor)
 void ActorTick_DecrementCounterAA(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor)) {
-        s32 v = *((s16 *)&actor->base.attachmentTimer);
+        s16 v = actor->base.attachmentTimer;
         if (v > 0)
-            *((s16 *)&actor->base.attachmentTimer) = v - 1;
+            actor->base.attachmentTimer = v - 1;
     }
 }
 

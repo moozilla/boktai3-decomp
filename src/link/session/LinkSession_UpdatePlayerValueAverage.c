@@ -1,8 +1,7 @@
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
 
-#define PlayerValue_GetBand Solar_GetLevelForIntensity
-s32 PlayerValue_GetBand(s32);
+s32 Solar_GetLevelForIntensity(s32);
 s32 Div(s32, s32);
 static inline u16 GetSelection(s32 player)
 {
@@ -21,7 +20,7 @@ void LinkSession_UpdatePlayerValueAverage(struct AreaEffectLinkState *session)
     session->playerValueSum = 0;
     for (i = 0; i < session->participantCount; i++) {
         s32 value = GetSelection(i) * 4;
-        session->playerValues[i] = PlayerValue_GetBand(value);
+        session->playerValues[i] = Solar_GetLevelForIntensity(value);
         value += session->playerValueSum;
         session->playerValueSum = value;
     }

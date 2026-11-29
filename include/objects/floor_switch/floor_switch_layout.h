@@ -3,6 +3,7 @@
 
 #include "global.h"
 #include "engine/task.h"
+#include "scene/collision/contact_position.h"
 
 struct FloorSwitch {
     u32 flags;
@@ -10,10 +11,8 @@ struct FloorSwitch {
     void *anim;
     u16 field10; /* confidence=low */
     u8 pad12[0xa];
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad22[0xa];
+    struct ContactPosition position;
+    u8 pad24[8];
     u8 animData[0x1C];
     s32 name;
     s32 r[2];

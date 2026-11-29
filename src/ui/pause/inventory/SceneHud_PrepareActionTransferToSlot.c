@@ -8,7 +8,7 @@ void SceneHud_PrepareActionTransferToSlot(struct SceneHudState *p, s32 index, s3
 {
     struct AnimSprite *animSprite = &p->motionWidgets[index];
     animSprite->flags &= ~1;
-    Anim_LoadKeyframe(animSprite, p->motionResource,
+    Anim_LoadKeyframe(animSprite, &p->motionResource,
                       (u16)(Inventory_GetConsumableId(action) + 0x121), 1);
     SceneHud_GetActionIconPosition(&animSprite->position, action);
     SceneHud_GetActionIconPosition(&p->actionTargets[index], target);

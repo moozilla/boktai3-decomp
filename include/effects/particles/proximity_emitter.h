@@ -2,11 +2,9 @@
 #define GUARD_PROXIMITY_EMITTER_H
 #include "scene/collision/contact_swarm.h"
 #include "engine/task.h"
+#include "engine/video/sprite_oam.h"
 struct ProximityEmitterParticle {
-    u32 flags;
-    u8 unknown4[0x14];
-    struct ContactPosition position;
-    u8 unknown20[8];
+    struct SpriteDrawable sprite;
     s16 velocityX, velocityY, velocityZ;
     u16 unknown2E, active, frame;
 };

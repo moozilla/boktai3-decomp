@@ -481,7 +481,7 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
                 Sound_PlaySong(0x327);
             player->resetValue6FC = 30;
             player->animation.flags |= 2;
-            player->animation.scaleX = 64 - ((u8)player->tetherFrame << 2);
+            player->animation.scaleX = 64 - (player->tetherFrame << 2);
             if (player->tetherFrame > 8) {
                 player->animation.scaleY = player->tetherFrame << 3;
                 player->terrainRecoveryCounter = (player->tetherFrame - 8) * 20;
@@ -516,7 +516,7 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
         case 5:
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0), 64, 1);
             player->animation.flags |= 2;
-            player->animation.scaleX = 64 - ((15 - (u8)player->tetherFrame) << 2);
+            player->animation.scaleX = 64 - ((15 - player->tetherFrame) << 2);
             if (player->tetherFrame <= 7) {
                 player->animation.scaleY = (15 - player->tetherFrame) << 3;
                 player->terrainRecoveryCounter = (8 - player->tetherFrame) * 20;
@@ -542,7 +542,7 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
                 Sound_PlaySong(0x327);
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0), 64, 1);
             player->animation.flags |= 2;
-            player->animation.scaleX = 64 - ((u8)player->tetherFrame << 2);
+            player->animation.scaleX = 64 - (player->tetherFrame << 2);
             if (player->tetherFrame > 8) {
                 player->animation.scaleY = player->tetherFrame << 3;
                 player->terrainRecoveryCounter = (player->tetherFrame - 8) * 20;

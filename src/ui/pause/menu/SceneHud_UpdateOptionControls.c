@@ -20,9 +20,9 @@ void SceneHud_UpdateOptionControls(struct SceneHudState *p)
             Hud_SetUpdateCallback(p, SelectionPanel_RefreshPrimaryIfReady);
         else if (gPadState[1] & 4) {
             if (p->auxiliaryToggle = WirelessGame_ToggleItemMode())
-                Anim_LoadKeyframe(&p->controlAnimation, p->controlAnimationResource, 0x1B, 1);
+                Anim_LoadKeyframe(&p->controlAnimation, &p->controlAnimationResource, 0x1B, 1);
             else
-                Anim_LoadKeyframe(&p->controlAnimation, p->controlAnimationResource, 0x1C, 1);
+                Anim_LoadKeyframe(&p->controlAnimation, &p->controlAnimationResource, 0x1C, 1);
         }
     }
 }

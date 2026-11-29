@@ -23,9 +23,7 @@ void SlidingDoors_ScriptReadPosition(void)
             index = i;
         }
     }
-    if (!count)
-        return;
-    if (count > 1)
+    if (!count || count > 1)
         return;
     if (!Script_SeekToKeyword('p'))
         return;

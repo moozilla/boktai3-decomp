@@ -20,7 +20,7 @@ void SceneHud_ShowSelectionDescription(struct SceneHudState *p)
             return;
         }
         PauseMenu_ClearSpriteFlags(p, 0x3B, 1);
-        Anim_LoadKeyframe(&p->actionAnimation, p->motionResource, 0x18A, 1);
+        Anim_LoadKeyframe(&p->actionAnimation, &p->motionResource, 0x18A, 1);
         MessageWindow_SetDisplayMode(1);
         MessageWindow_SetMessageTable(p->actionDescriptionScript);
         MessageWindow_SetBounds(2, 16, 28, 2);
@@ -38,7 +38,7 @@ void SceneHud_ShowSelectionDescription(struct SceneHudState *p)
             ScrollingDialogue_ClearScript();
         } else {
             PauseMenu_ClearSpriteFlags(p, 0x3B, 1);
-            Anim_LoadKeyframe(&p->actionAnimation, p->motionResource, 0x18A, 1);
+            Anim_LoadKeyframe(&p->actionAnimation, &p->motionResource, 0x18A, 1);
             MessageWindow_SetDisplayMode(1);
             MessageWindow_SetMessageTable(p->unlockTextScript);
             MessageWindow_SetBounds(2, 16, 28, 2);

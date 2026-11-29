@@ -156,7 +156,7 @@ void SceneHud_RefreshEquipmentPreview(struct SceneHudState *p)
     return;
 show:
     p->actionAnimation.flags &= ~1;
-    Anim_LoadKeyframe(&p->actionAnimation, p->motionResource,
+    Anim_LoadKeyframe(&p->actionAnimation, &p->motionResource,
                       (u16)Presentation_SelectGraphicResource(equipment), 1);
     MessageWindow_SetDisplayMode(1);
     MessageWindow_SetMessageTable(p->timedMessageScript);
@@ -298,7 +298,7 @@ void SceneHud_RefreshEquipmentAvailability(struct SceneHudState *owner)
 
     if (owner->actionOwner->actionMode == 6) {
         owner->categoryWidgets[10].flags &= ~1;
-        Anim_LoadKeyframe(&owner->categoryWidgets[10], owner->motionResource, 0x2F, 1);
+        Anim_LoadKeyframe(&owner->categoryWidgets[10], &owner->motionResource, 0x2F, 1);
         PauseMenu_SetSpritePalette(&owner->categoryWidgets[10], 0x373);
         for (i = 1; i < 16; i++)
             owner->categoryWidgets[i + 10].flags |= 1;
@@ -309,7 +309,7 @@ void SceneHud_RefreshEquipmentAvailability(struct SceneHudState *owner)
                 owner->categoryWidgets[i + 10].flags |= 1;
             } else {
                 owner->categoryWidgets[i + 10].flags &= ~1;
-                Anim_LoadKeyframe(&owner->categoryWidgets[i + 10], owner->motionResource, (u16)id,
+                Anim_LoadKeyframe(&owner->categoryWidgets[i + 10], &owner->motionResource, (u16)id,
                                   1);
                 PauseMenu_SetSpritePalette(&owner->categoryWidgets[i + 10], 0x373);
                 if (gGameState->level >= gUnk_08E6092C[id].requiredLevel)
@@ -327,7 +327,7 @@ void SceneHud_ConfigureEquipmentTransfer(struct SceneHudState *owner, s32 index,
 {
     struct AnimSprite *animSprite = &owner->motionWidgets[index];
     animSprite->flags &= ~1;
-    Anim_LoadKeyframe(animSprite, owner->motionResource, (u16)Inventory_GetEquipmentId(from), 1);
+    Anim_LoadKeyframe(animSprite, &owner->motionResource, (u16)Inventory_GetEquipmentId(from), 1);
     InventoryGrid_GetSlotPosition(&animSprite->position, from);
     InventoryGrid_GetSlotPosition(&owner->actionTargets[index], to);
     PauseMenu_SetSpritePalette(animSprite, owner->categoryWidgets[from + 10].paletteBank);

@@ -99,7 +99,7 @@ int BreakableBarrier_Initialize(struct BreakableBarrierManager *m, struct Breaka
     return 0;
 }
 
-u32 BreakableBarrier_Destroy(u32 a, struct BreakableBarrier *p)
+u32 BreakableBarrier_Destroy(struct BreakableBarrierManager *a, struct BreakableBarrier *p)
 {
     Collider_Remove(&p->collider);
     Sprite_Remove(p);
@@ -211,11 +211,11 @@ void BreakableBarrier_UpdateBroken(struct BreakableBarrierManager *m, struct Bre
     }
 }
 
-extern const u32 gUnk_08604B84[];
+extern void *const gUnk_08604B84[];
 
 u32 BreakableBarrier_UpdateSprite(void *a, struct BreakableBarrier *p)
 {
-    sub_08249240(a, p, (void *)gUnk_08604B84[p->state]);
+    sub_08249240(a, p, gUnk_08604B84[p->state]);
     p->timer += 1;
     return 0;
 }
@@ -232,7 +232,7 @@ u32 BreakableBarriers_Update(struct BreakableBarrierManager *p)
     return 0;
 }
 
-u32 BreakableBarrier_Destroy(u32, struct BreakableBarrier *);
+u32 BreakableBarrier_Destroy(struct BreakableBarrierManager *, struct BreakableBarrier *);
 
 u32 BreakableBarriers_Destroy(struct BreakableBarrierManager *p)
 {
@@ -240,7 +240,7 @@ u32 BreakableBarriers_Destroy(struct BreakableBarrierManager *p)
     s32 i;
 
     for (i = 0; i < 4; i++, barrier++)
-        BreakableBarrier_Destroy((u32)p, barrier);
+        BreakableBarrier_Destroy(p, barrier);
     return 0;
 }
 

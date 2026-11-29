@@ -218,11 +218,10 @@ u32 ScaledShadow_Destroy(struct ScaledShadow *shadow)
 
 u32 ScaledShadow_SetGraphic(struct ScaledShadow *shadow, u32 resourceId, u32 frame)
 {
-    struct ShadowAnimationResource *resource = &shadow->resource;
     struct ScaledShadowSprite *sprite;
-    AnimData_Load(resource, resourceId);
+    AnimData_Load(&shadow->resource, resourceId);
     sprite = &shadow->sprite;
-    Sprite_ApplyAnimation(sprite, resource);
+    Sprite_ApplyAnimation(sprite, &shadow->resource);
     sprite->frame = frame;
 }
 

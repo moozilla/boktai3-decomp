@@ -26,8 +26,8 @@ void ConvergingEffects_UpdateParticles(struct Player *player)
                 e->offsetX -=
                     Math_ShiftTowardZero(e->speed * gUnk_086149C4[(angle + 64) & 255], 12);
                 e->offsetZ -= Math_ShiftTowardZero(e->speed * gUnk_086149C4[angle & 255], 12);
-                draw->position.x = player->actionOrigin.x + (u16)e->offsetX;
-                draw->position.z = player->actionOrigin.z + (u16)e->offsetZ;
+                draw->position.x = player->actionOrigin.x + e->offsetX;
+                draw->position.z = player->actionOrigin.z + e->offsetZ;
                 if (++e->ticks == 4)
                     SpriteDrawable_SelectTileFrame(draw, player->convergingEffects.graphics,
                                                    e->kind + 1);

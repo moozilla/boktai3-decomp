@@ -15,14 +15,12 @@ int TextWindowManager_OnUpdate(struct WindowManager *manager)
     while (window) {
         struct TextWindow *previous = window->previous;
 
-        struct TextState *text = &window->text;
-
-        TextState_ClearSelectedChoices(text);
+        TextState_ClearSelectedChoices(&window->text);
         if (window->symbol >= 0)
             TextWindow_Refresh(window->id, window->symbol);
         if (window->callback)
             sub_08249240(manager, window, window->callback);
-        TextState_RunSelectedProcedures(text);
+        TextState_RunSelectedProcedures(&window->text);
         window = previous;
     }
     return 0;

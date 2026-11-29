@@ -44,7 +44,7 @@ void SceneHud_RefreshEquipmentIcons(struct SceneHudState *p, u32 mode)
             u32 widgetOffset = 0x17E0;
             ((struct AnimSprite *)(flagBase + widgetOffset))->flags &= ~1;
             widgetOffset += offset;
-            Anim_LoadKeyframe((u8 *)p + widgetOffset, p->motionResource, (u16)(id + 0xF0), 0);
+            Anim_LoadKeyframe((u8 *)p + widgetOffset, &p->motionResource, (u16)(id + 0xF0), 0);
             if (((mode == 0) && (!ItemRecord_MeetsLevelRequirement(i))) ||
                 ((mode == 1) && (!Inventory_CanAssignEquipment(i))))
                 PauseMenu_SetSpritePalette(widget, 0x374);

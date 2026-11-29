@@ -5,7 +5,7 @@
 
 // confidence=low: HealthRestoreEffect_Init's placement for the health burst; also hides the
 // owner's sprite and keeps the mode argument (mode 0 creates the sprites).
-s32 sub_08235C30(struct HealthBurstEffect *effect, struct Player *owner, u16 mode)
+s32 sub_08235C30(struct HealthBurstEffect *effect, struct Player *owner, u32 mode)
 {
     struct ContactPosition position;
 

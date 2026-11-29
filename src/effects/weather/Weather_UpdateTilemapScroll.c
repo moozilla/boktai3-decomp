@@ -31,27 +31,19 @@ void Weather_UpdateTilemapScroll(struct WeatherState *p)
     }
     if (p->alternateScroll) {
         if (p->frame & 1) {
-            p->scrollX[0] += 2;
-            p->scrollX[0] += p->drift;
-            p->scrollY[0] -= 4;
-            p->scrollY[0] -= p->drift;
+            p->scrollX[0] += p->drift + 2;
+            p->scrollY[0] -= p->drift + 4;
         } else {
-            p->scrollX[1] += 3;
-            p->scrollX[1] += p->drift;
-            p->scrollY[1] -= 8;
-            p->scrollY[1] -= p->drift;
+            p->scrollX[1] += p->drift + 3;
+            p->scrollY[1] -= p->drift + 8;
         }
     } else {
         if (p->frame & 1) {
-            p->scrollX[0] += 3;
-            p->scrollX[0] += p->drift;
-            p->scrollY[0] -= 8;
-            p->scrollY[0] -= p->drift;
+            p->scrollX[0] += p->drift + 3;
+            p->scrollY[0] -= p->drift + 8;
         } else {
-            p->scrollX[1] += 6;
-            p->scrollX[1] += p->drift;
-            p->scrollY[1] -= 16;
-            p->scrollY[1] -= p->drift;
+            p->scrollX[1] += p->drift + 6;
+            p->scrollY[1] -= p->drift + 16;
         }
     }
     pixelX = (x + p->scrollX[p->tilemapLayer]) & 255;

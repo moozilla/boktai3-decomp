@@ -186,7 +186,7 @@ void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor)
 
 void Skeleton_SetMovementControlPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = (void **)gUnk_086060B4;
+    actor->base.callbacks284 = gUnk_086060B4;
 }
 
 s32 Skeleton_Update(struct Skeleton *actor)

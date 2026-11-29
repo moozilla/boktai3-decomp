@@ -220,11 +220,11 @@ next:
                     } else {
                         struct AnimSprite *tile;
                         draw = actor->base.drawable;
-                        tile = (void *)((u8 *)draw + 0x20);
+                        tile = draw + 0x20;
                         tile->paletteBank = actor->base.paletteOffset;
                     }
                 }
-                if ((u8)SceneActorPalette_ApplyTransition((void *)manager, actor)) {
+                if ((u8)SceneActorPalette_ApplyTransition(manager, actor)) {
                     if (TransitionComplete(manager)) {
                         u32 bank;
                         manager->flags &= ~0x22000;
@@ -232,7 +232,7 @@ next:
                         SceneActorChase_ClearWordFlags(&flagField->word, 0x200000);
                         bank = DefaultPalette(actor);
                         if (actor->base.drawableKind == 0)
-                            AnimData_SelectPaletteBank((u8 *)actor->base.drawable + 0x2C, bank);
+                            AnimData_SelectPaletteBank(actor->base.drawable + 0x2C, bank);
                         else
                             ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)
                                 ->palette = gPaletteBankData + (bank << 5);

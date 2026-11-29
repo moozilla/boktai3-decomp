@@ -16,7 +16,7 @@ void MapMenu_ResetMarkers(struct SceneHudState *p)
         p->motionWidgets[2].position.z = 0;
     }
     p->mapPositionMarkers[0].flags &= ~1;
-    Anim_LoadKeyframe(&p->mapPositionMarkers[0], &p->widgetResource[0x20], 3, 1);
+    Anim_LoadKeyframe(&p->mapPositionMarkers[0], &p->widgetResource[1], 3, 1);
     p->mapPositionMarkers[0].position.x = 0;
     p->mapPositionMarkers[0].position.y = 0;
     p->mapPositionMarkers[0].position.z = 0;

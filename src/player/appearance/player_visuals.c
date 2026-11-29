@@ -782,9 +782,7 @@ void Player_UpdateStatusVisuals(void *actor)
 
 void Player_AdvanceEffectTick(struct Player *p)
 {
-    const u16 *q = p->inputKeys;
-
-    if (q[1] & 0xF3) {
+    if (p->inputKeys[1] & 0xF3) {
         p->facingChangeEffects++;
     }
 }

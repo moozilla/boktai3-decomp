@@ -10,7 +10,6 @@ void Player_BeginDescriptorAction(void *, void *);
 s32 Inventory_AddEquipmentFromRecord(const void *record)
 {
     s32 count, i, slot;
-    const s32 empty = -1;
 
     for (i = 0; i < 16; i++) {
         if (Inventory_GetEquipmentId(i) == 0xFF)
@@ -22,7 +21,7 @@ s32 Inventory_AddEquipmentFromRecord(const void *record)
     slot = i;
     count = 0;
     for (i = 0; i < 8; i++) {
-        if (gGameState->inventory[i] > empty)
+        if (gGameState->inventory[i] > -1)
             count++;
     }
     if (count <= 0) {

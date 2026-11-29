@@ -54,7 +54,7 @@ int PaletteSet_Initialize(struct PaletteSet *p, u16 id)
     int i;
     p->id = id;
     p->count = 0;
-    if (Script_SeekToKeyword(111)) {
+    if (Script_SeekToKeyword('o')) {
         for (i = 0; i < 6 && Script_GetPc(); i++)
             offsets[i] = Script_GetValue();
         for (; i < 6; i++)
@@ -63,7 +63,7 @@ int PaletteSet_Initialize(struct PaletteSet *p, u16 id)
         for (i = 0; i < 6; i++)
             offsets[i] = 0;
     }
-    if (Script_SeekToKeyword(112)) {
+    if (Script_SeekToKeyword('p')) {
         for (i = 0; i < 6 && Script_GetPc(); i++) {
             struct PaletteSetEntry *entry = &p->palettes[i];
 

@@ -7,5 +7,5 @@ void MapScreen_StepDirectionalIndicators(struct SceneHudState *p)
     s32 i;
 
     for (i = 0; i < 4; i++)
-        Anim_Step(&p->directionalIndicators[i], &p->widgetResource[0x20]);
+        Anim_Step(&p->directionalIndicators[i], &p->widgetResource[1]);
 }

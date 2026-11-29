@@ -19,7 +19,7 @@ void PoisonHand_InitCollider(struct PoisonHand *hand)
     Collider_Init(collider, 0, 0x5009, 0, 0x10, &bounds, &offset);
     Collider_SetPosition(collider, &hand->sprite.position, 0);
     Collider_SetCallback(collider, PoisonHand_ApplyHitReaction, hand);
-    Collider_SetBodyProperties(collider, 0, (u16)hand->bodyReactionFlags, (u16)hand->sparkMask);
+    Collider_SetBodyProperties(collider, 0, hand->bodyReactionFlags, hand->sparkMask);
     Collider_Refresh(collider);
     collider->flags |= 4;
 }

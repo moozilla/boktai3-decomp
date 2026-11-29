@@ -20,10 +20,9 @@ void TwinSpriteEffect_InitGraphics(struct PursuingActor *effect)
 void TwinSpriteEffect_EmitTrail(struct PursuingActor *p)
 {
     if (!Mod(p->timer, p->trailPeriod)) {
-        Anim_SetSequence((void *)&p->trail[p->trailIndex].sequence, (void *)p->sequenceResource, 1,
-                         0, 0);
+        Anim_SetSequence(&p->trail[p->trailIndex].sequence, p->sequenceResource, 1, 0, 0);
         PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->trail[p->trailIndex].sprite,
-                               (struct DisplaySequenceState *)&p->trail[p->trailIndex].sequence);
+                               &p->trail[p->trailIndex].sequence);
         p->trail[p->trailIndex].sprite.position = p->position;
         p->trail[p->trailIndex].sprite.flags &= ~1;
         p->trail[p->trailIndex].sprite.flags |= 2;
@@ -368,7 +367,8 @@ u32 PursuingActors_ReleaseAll(struct PursuingActorManager *manager)
             }
         }
     }
-    return (u32)(gPursuingActorManager = 0);
+    gPursuingActorManager = 0;
+    return 0;
 }
 
 s32 SlashEffect_InitManager(struct PursuingActorManager *s)

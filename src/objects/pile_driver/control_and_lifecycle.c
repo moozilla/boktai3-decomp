@@ -46,12 +46,11 @@ s32 PileDriver_CanAcceptPlayer(struct PileDriver *panel)
     struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
     if (player->kindValue != 1)
         return 0;
-    if ((u8)(player->actionMode - 3) <= 2)
+    if (player->actionMode >= 3 && player->actionMode <= 5)
         return 0;
     if (player->tetherMode == 7) {
         if (PileDriver_IsWithinHorizontalRadius(&player->position, &panel->approachPosition, 100))
             return 1;
-        return 0;
     }
     return 0;
 }
@@ -219,8 +218,8 @@ void PileDriver_AdvanceSubjectDeparture(struct PileDriver *panel)
 {
     u32 frame = (u16)++panel->effectFrame;
     if (frame == 30) {
-        s32 i = 0;
-        for (; i < panel->subjectCount; i++) {
+        s32 i;
+        for (i = 0; i < panel->subjectCount; i++) {
             if (panel->subjects[i]->state == 4) {
                 PileDriverSubject_SetState(panel->subjects[i], 5);
             }
@@ -500,7 +499,7 @@ void PileDriver_InitScriptProperty(struct PileDriver *parent)
     if (value)
         parent->property = Script_GetValue();
     else
-        parent->property = value;
+        parent->property = 0;
 }
 
 void PileDriver_InitResourceConfiguration(struct PileDriver *parent)
@@ -512,7 +511,7 @@ void PileDriver_InitResourceConfiguration(struct PileDriver *parent)
         gGameState->unk61C = Script_GetValue();
     } else {
         s32 *resource;
-        parent->resourceIndex = found;
+        parent->resourceIndex = 0;
         resource = &gGameState->unk618;
         *resource = 6000;
         gGameState->unk61C = 6000;
@@ -619,7 +618,7 @@ void PileDriver_InitializeInteraction(struct PileDriver *panel)
             gTetherActor->state = 12;
             gTetherActor->position = panel->center;
             gTetherActor->heading = 0;
-            gTetherActor->unknown1B = mode;
+            gTetherActor->unknown1B = 1;
             if (gTetherActor->kind == 6)
                 panel->resourceScale = 80;
             else if (gTetherActor->kind == 7)
@@ -769,10 +768,7 @@ void PileDriver_ClearGlobal(void)
 
 u32 PileDriver_IsPresent(void)
 {
-    u32 present = (u32)gPileDriver;
-    if (present != 0)
-        present = 1;
-    return present;
+    return gPileDriver != NULL;
 }
 
 void PileDriver_SelectMode(struct PileDriver *panel)
@@ -884,7 +880,7 @@ s32 PileDriver_InitializeLifecycle(struct PileDriver *parent)
     if (found)
         parent->skipMainSprite = Script_GetValue();
     else
-        parent->skipMainSprite = found;
+        parent->skipMainSprite = 0;
     {
         struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
         parent->savedPlayer = player;

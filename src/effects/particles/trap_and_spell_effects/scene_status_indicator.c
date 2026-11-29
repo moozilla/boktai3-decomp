@@ -292,9 +292,9 @@ void Sprite_LinkToList(struct BurstSpark *, s32);
 
 void Sprite_UnlinkFromList(struct BurstSpark *, u32);
 
-void BouncingParticle_Update(void *unused, struct BurstSpark *particle)
+void BouncingParticle_Update(void *unused, void *context)
 {
-    struct BurstSpark *sprite = particle;
+    struct BurstSpark *particle = context;
     s32 frame;
     if ((s8)particle->delay > 0) {
         particle->delay--;
@@ -311,12 +311,12 @@ void BouncingParticle_Update(void *unused, struct BurstSpark *particle)
         } else {
             if (!particle->queued)
                 Sprite_LinkToList(particle, 0);
-            particle->position.x += sprite->velocity.x;
-            particle->position.y += sprite->velocity.y;
-            particle->position.z += sprite->velocity.z;
-            sprite->velocity.x = sprite->velocity.x >> 1;
-            sprite->velocity.z = sprite->velocity.z >> 1;
-            sprite->frame = frame;
+            particle->position.x += particle->velocity.x;
+            particle->position.y += particle->velocity.y;
+            particle->position.z += particle->velocity.z;
+            particle->velocity.x = particle->velocity.x >> 1;
+            particle->velocity.z = particle->velocity.z >> 1;
+            particle->frame = frame;
         }
     }
 }
