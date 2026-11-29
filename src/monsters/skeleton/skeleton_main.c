@@ -1237,32 +1237,31 @@ static inline u8 ContextHasFlag(struct SceneActorScriptPropertiesView *p, u32 ma
 
 u8 SceneActorReaction_IsRangeReady(struct ChaseActor *actor)
 {
-    struct SceneActorScriptPropertiesView *context = actor->base.context;
+    struct Skeleton *context = actor->base.context;
     switch (actor->base.paletteOffset) {
         case 0:
         case 5:
         case 12:
             if (actor->base.category == MONSTER_CATEGORY_SKELETON) {
-                if (context->timer6F0 <= 0)
+                if (context->pursuitTimer <= 0)
                     return 1;
             } else if (actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED) {
-                if (actor->base.health <
-                        ((struct SceneActorReactionHealthTail *)context)->healthThreshold ||
+                if (actor->base.health < context->healthThreshold ||
                     ContextHasFlag(context, 0x80)) {
-                    if (context->timer6F0 <= 0)
+                    if (context->pursuitTimer <= 0)
                         return 1;
                 } else {
                     if (context->timer6F2 <= 0)
                         return 1;
                 }
             } else {
-                if (actor->base.tracking.distance < context->distanceThreshold6E0 &&
-                    context->timer6F0 <= 0)
+                if (actor->base.tracking.distance < context->distanceThresholds[0] &&
+                    context->pursuitTimer <= 0)
                     return 1;
-                if (actor->base.tracking.distance < context->distanceThreshold6E4 &&
+                if (actor->base.tracking.distance < context->distanceThresholds[1] &&
                     context->timer6F2 <= 0)
                     return 1;
-                if (actor->base.tracking.distance < context->distanceThreshold6E8 &&
+                if (actor->base.tracking.distance < context->distanceThresholds[2] &&
                     context->timer6F4 <= 0)
                     return 1;
             }
