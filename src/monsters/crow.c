@@ -33,15 +33,15 @@
 
 /* Records type-one contacts reported by the Crow attack collider. */
 
-void Crow_OnAttackContact(u8 *unused, struct ContactCollider *obj, struct ChaseActor *ctx)
+void Crow_OnAttackContact(u8 *unused, struct ContactCollider *obj, struct ChaseActor *actor)
 {
     int mask;
     u32 *flags;
     if (obj->contactFlags != 1)
         return;
-    if ((SceneActor_ActionsBlocked(ctx) == 0) && (obj->contactFlags & 0xF)) {
-        ctx->base.counter304 = obj->collisionId;
-        flags = &ctx->base.statusFlags;
+    if ((SceneActor_ActionsBlocked(actor) == 0) && (obj->contactFlags & 0xF)) {
+        actor->base.counter304 = obj->collisionId;
+        flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
     }
