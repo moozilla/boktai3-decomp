@@ -2483,3 +2483,10 @@ src/ui/town/shop/Shop_BeginConsumableSelection.c	Shop_BeginConsumableSelection	m
 src/ui/town/shop/Shop_BeginReposition.c	Shop_BeginReposition	minor	-	1	pass2: flags named; pointer temp removed
 src/ui/town/shop/Shop_SelectActionDestination.c	Shop_SelectActionDestination	minor	-	2	pass2: bare block removed
 src/ui/town/shop/Shop_BeginActionSelection.c	Shop_BeginActionSelection	minor	-	1	pass2: flags named; callback typedef takes the handlers without casts
+src/ui/town/shop/Shop_BeginEquipmentCatalogMove.c	Shop_BeginEquipmentCatalogMove	minor	-	1	pass2: the transition pair overlaps the catalog; frame and bank ids have no known names
+src/ui/town/shop/Shop_BeginConsumableCatalogMove.c	Shop_BeginConsumableCatalogMove	minor	-	1	pass2: the transition pair overlaps the catalog; frame and bank ids have no known names
+src/ui/town/shop/Shop_BeginItemCatalogMove.c	Shop_BeginItemCatalogMove	minor	-	1	pass2: the transition pair overlaps the catalog; frame and bank ids have no known names
+src/ui/town/shop/Shop_ClassifyConsumableMove.c	Shop_ClassifyConsumableMove	minor	-	1	pass2: array indexing adds base and index in the other order from the ROM
+src/ui/town/shop/Shop_ClassifyConsumableAction.c	Shop_ClassifyConsumableAction	minor	-	1	pass2: array indexing adds base and index in the other order from the ROM
+src/ui/town/shop/Shop_ClassifyItemAction.c	Shop_ClassifyItemAction	minor	-	1	pass2: catalog view read stays: panel array form compiles differently (see consumable action)
+src/ui/town/shop/Shop_BeginAlternateSelection.c	Shop_BeginAlternateSelection	minor	-	1	pass2: flags named
