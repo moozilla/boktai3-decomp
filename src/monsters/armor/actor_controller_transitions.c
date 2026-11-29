@@ -302,11 +302,8 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
     if (actor->actionPhase) {
         u32 frame = actor->animationEvent;
         struct ContactCollider *collider = &actor->colliderGroup.colliders[0];
-        u32 tableOffset = frame * sizeof(struct ContactPosition);
-        collider->bounds =
-            *(const struct ContactPosition *)(tableOffset + (const u8 *)gUnk_0824ED0C);
-        collider->offset =
-            *(const struct ContactPosition *)(tableOffset + (const u8 *)gUnk_0824ECCC);
+        collider->bounds = *(gUnk_0824ED0C + frame);
+        collider->offset = *(gUnk_0824ECCC + frame);
         actor->colliderGroup.colliders[0].direction = gUnk_0824ED4C[frame];
         if (frame == 3 && actor->animationFrame == 0)
             Sound_PlaySongChecked(0xbe);
