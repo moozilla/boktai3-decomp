@@ -1671,7 +1671,7 @@ void ActorVisibility_TickRevealDelay(struct ChaseActor *actor)
         DEBUG_PRINT();
     }
     if (s->revealTicks) {
-        *(u32 *)actor->base.drawable &= ~1;
+        ((struct ActorSprite *)actor->base.drawable)->flags &= ~1;
         s->revealTicks--;
     }
 }
