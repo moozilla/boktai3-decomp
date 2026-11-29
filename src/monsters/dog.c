@@ -1313,32 +1313,32 @@ void Dog_UpdateArrivalAnimation(struct ChaseActor *actor)
 
 // confidence=low: animation completion resumes group movement or idle.
 
-void Dog_ResumeAfterReaction(struct ChaseActor *a)
+void Dog_ResumeAfterReaction(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group;
-    if (SceneActorReaction_TakePrepared(a)) {
-        SceneActorAnimation_SelectDirectionalEntry(a, 11);
-        a->base.restart = 0;
+    if (SceneActorReaction_TakePrepared(actor)) {
+        SceneActorAnimation_SelectDirectionalEntry(actor, 11);
+        actor->base.restart = 0;
     }
-    if (!a->base.restart) {
+    if (!actor->base.restart) {
         return;
     }
-    group = &a->group;
-    a->base.stepDone = 1;
-    if (SceneActorChase_QueryMotionFlags(a, 0x80)) {
-        SceneActor_SetPositionXZ(&a->base.body,
+    group = &actor->group;
+    actor->base.stepDone = 1;
+    if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
+        SceneActor_SetPositionXZ(&actor->base.body,
                                  ((struct ChaseRouteProbe *)group->route)->destination.x,
                                  ((struct ChaseRouteProbe *)group->route)->destination.z);
-        SceneActorAnimation_SelectDirectionalEntry(a, 0);
-        SceneActorChase_SetControl(a, group->common.gate.control, 0x1A);
-        SceneActorChase_SetBehavior(a, 12);
-        SceneActorChase_GroupSetFlags(&a->group, 4);
-        a->base.field2C2 = 0x20;
+        SceneActorAnimation_SelectDirectionalEntry(actor, 0);
+        SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
+        SceneActorChase_SetBehavior(actor, 12);
+        SceneActorChase_GroupSetFlags(&actor->group, 4);
+        actor->base.field2C2 = 0x20;
     } else {
-        SceneActorAnimation_SelectDirectionalEntry(a, 0);
-        SceneActorChase_SetControl(a, SceneActorControl_OnIdle, 0x10);
-        SceneActorChase_SetBehavior(a, 7);
-        a->base.behaviorFlags |= 0x10;
+        SceneActorAnimation_SelectDirectionalEntry(actor, 0);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
+        SceneActorChase_SetBehavior(actor, 7);
+        actor->base.behaviorFlags |= 0x10;
     }
 }
 
