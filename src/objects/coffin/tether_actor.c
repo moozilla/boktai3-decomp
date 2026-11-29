@@ -2730,7 +2730,7 @@ void TetherActor_UpdateReverseDirectedMovement(struct TetherActor *actor)
         angle = ((actor->directedHeading + 5) & 7) << 5;
         actor->position.x += scale(gUnk_086149C4[(angle + 64) & 255] * 6);
         actor->position.z += scale(gUnk_086149C4[angle] * 6);
-        actor->heading = ((u8)actor->directedHeading + 4) & 7;
+        actor->heading = (actor->directedHeading + 4) & 7;
         TetherActor_LimitPlayerDistance(actor);
         actor->moving = 1;
     }
