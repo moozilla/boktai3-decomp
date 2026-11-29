@@ -3925,3 +3925,4 @@ src/player/core/Player_UpdateResetBlink.c	Player_UpdateResetBlink	minor	-	1	pass
 src/player/core/PlayerContact_ApplySyntheticContact.c	PlayerContact_ApplySyntheticContact	minor	-	1	pass2: removing the temps changes load order (shape 2)
 src/player/core/Player_RecordInputTicks.c	Player_RecordInputTicks	minor	-	1	pass2: indexing changes address arithmetic (shape 4)
 src/player/effects/burst/PlayerTransition_InitCollider.c	PlayerTransition_InitCollider	minor	-	1	pass2: collider pointer typed; the mask cast remains
+src/player/effects/burst/PlayerTransition_InitCollider.c	PlayerTransition_InitCollider	minor	-	1	pass2: mask written as (u16)(1 << slot)
