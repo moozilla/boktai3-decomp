@@ -1095,29 +1095,29 @@ static inline void MarkReactionMotion(struct SceneActorReactionMotion *m)
     m->flags = mask | m->flags;
 }
 
-void Vorn_SelectReactionControl(struct ChaseActor *a)
+void Vorn_SelectReactionControl(struct ChaseActor *actor)
 {
-    struct Vorn *ctx = a->base.context;
-    u16 *flags = &ctx->flags6D4;
+    struct Vorn *context = actor->base.context;
+    u16 *flags = &context->flags6D4;
     u32 value = ~8;
     value &= *flags;
     *flags = value;
-    if (ShouldReact(ctx, value)) {
-        Vorn_BeginResponsePursuit(a, 1, gUnk_0824E230, 0x279);
-        MarkReactionMotion((void *)&a->base.tracking.target);
+    if (ShouldReact(context, value)) {
+        Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E230, 0x279);
+        MarkReactionMotion((void *)&actor->base.tracking.target);
         {
             u32 mask = 0x80;
-            a->base.behaviorFlags = mask | a->base.behaviorFlags;
+            actor->base.behaviorFlags = mask | actor->base.behaviorFlags;
         }
     } else {
-        u32 active = MotionFlag((void *)&a->base.tracking.target, 8);
+        u32 active = MotionFlag((void *)&actor->base.tracking.target, 8);
         if (active)
-            SceneActor_DispatchContextAction(ctx, 0);
+            SceneActor_DispatchContextAction(context, 0);
         else {
-            Chase_SetState(a, active, 1, active);
-            Chase_SetCtl(a, SceneActorControl_OnIdle, 16);
+            Chase_SetState(actor, active, 1, active);
+            Chase_SetCtl(actor, SceneActorControl_OnIdle, 16);
         }
-        SetMotion_SelectReactionControl((void *)&a->base.tracking.target, 8);
+        SetMotion_SelectReactionControl((void *)&actor->base.tracking.target, 8);
     }
 }
 
