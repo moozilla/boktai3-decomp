@@ -954,6 +954,7 @@ void Vanargand_UpdatePartFlashFade(struct VanargandAttackPair *boss, struct Pair
 
 void Vanargand_UpdatePartSidestep(struct VanargandAttackPair *bossArg, struct PairedSceneHalf *p)
 {
+    u32 zero;
     Vanargand_SetFlags(p, 12);
     if (p->entered) {
         p->entered = 0;
@@ -962,49 +963,45 @@ void Vanargand_UpdatePartSidestep(struct VanargandAttackPair *bossArg, struct Pa
             Anim_SetSequence(&p->graphics.sequence, resource, 11, (u8)p->mode, 0);
         }
         PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->graphics.sequence);
-        {
-            u32 zero = 0;
-            p->actionCounters[0] = zero;
-            p->actionCounters[1] = zero;
-        }
+        zero = 0;
+        p->actionCounters[0] = 0;
+        p->actionCounters[1] = zero;
         p->actionEntered = 1;
     }
-    {
-        switch (p->actionCounters[0]) {
-            case 0: {
-                struct ContactPosition target;
-                u32 entering = p->actionEntered;
-                u8 *enter;
-                enter = &p->actionEntered;
-                if (entering) {
-                    *enter = 0;
-                    Vanargand_PolarVector(&target, p->field187, 128);
-                    Vanargand_AddPlanar(&target, &p->offset);
-                    target.y = p->offset.y;
-                    MotionTrack_Initialize(&p->motion, &p->offset, &target, 0, 4);
-                }
-                MotionTrack_Update(&p->motion);
-                if (Vanargand_MotionEnded(p)) {
-                    u32 next = 1;
-                    p->actionCounters[0] = next;
-                    p->actionCounters[1] = 0;
-                    *enter = next;
-                }
-                break;
+    switch (p->actionCounters[0]) {
+        case 0: {
+            struct ContactPosition target;
+            u32 entering = p->actionEntered;
+            u8 *enter;
+            enter = &p->actionEntered;
+            if (entering) {
+                *enter = 0;
+                Vanargand_PolarVector(&target, p->field187, 128);
+                Vanargand_AddPlanar(&target, &p->offset);
+                target.y = p->offset.y;
+                MotionTrack_Initialize(&p->motion, &p->offset, &target, 0, 4);
             }
-
-            case 1:
-                if (p->actionEntered) {
-                    p->actionEntered = 0;
-                    {
-                        void *resource = bossArg->effectResource;
-                        Anim_SetSequence(&p->graphics.sequence, resource, 9, (u8)p->mode, 0);
-                    }
-                    PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->graphics.sequence);
-                }
-                p->finished = 1;
-                break;
+            MotionTrack_Update(&p->motion);
+            if (Vanargand_MotionEnded(p)) {
+                u32 next = 1;
+                p->actionCounters[0] = 1;
+                p->actionCounters[1] = 0;
+                *enter = next;
+            }
+            break;
         }
+
+        case 1:
+            if (p->actionEntered) {
+                p->actionEntered = 0;
+                {
+                    void *resource = bossArg->effectResource;
+                    Anim_SetSequence(&p->graphics.sequence, resource, 9, (u8)p->mode, 0);
+                }
+                PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->graphics.sequence);
+            }
+            p->finished = 1;
+            break;
     }
 }
 
