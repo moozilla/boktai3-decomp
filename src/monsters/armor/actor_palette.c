@@ -6,11 +6,9 @@ void ArmorPalette_CopyKindBanks(struct ArmorPaletteController *controller, void 
     u16 *from;
     u16 *to;
     from = (u16 *)(data + (first << 5));
-    to = controller->palettes[controller->bank];
-    Palette_CopyBank(to, from);
+    Palette_CopyBank((controller->palettes[controller->bank]), from);
     from = (u16 *)(data + ((first + 1) << 5));
-    to = controller->palettes[controller->bank + 1];
-    Palette_CopyBank(to, from);
+    Palette_CopyBank((controller->palettes[controller->bank + 1]), from);
     from = (u16 *)(data + ((first + 2) << 5));
     to = controller->palettes[controller->bank + 2];
     Palette_CopyBank(to, from);
