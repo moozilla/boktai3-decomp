@@ -494,36 +494,36 @@ static inline u8 Pending(u8 *context, u16 **out)
 
 // confidence=low: waits for pursuit distance or timeout before restoring behavior 15.
 
-void Vorn_UpdatePursuitWait(struct ChaseActor *input)
+void Vorn_UpdatePursuitWait(struct ChaseActor *actor)
 {
-    struct Vorn *context = input->base.context;
+    struct Vorn *context = actor->base.context;
     u16 *flags;
-    if (SceneActorControl_TakeFlag(&input->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         context->pursuitWaitTimer = 0;
     } else if (Pending((u8 *)context, &flags)) {
-        if (input->base.tracking.distance <= 0x18FFF) {
-            Vorn_SelectRouteAwayFromTarget(input);
+        if (actor->base.tracking.distance <= 0x18FFF) {
+            Vorn_SelectRouteAwayFromTarget(actor);
             {
                 s32 mask = ~2;
                 ((struct ChaseFlags40 *)flags)->bits &= mask;
             }
-            Chase_SetState(input, 0, 0, 15);
+            Chase_SetState(actor, 0, 0, 15);
         } else {
-            input->base.body.direction = input->base.tracking.heading;
-            SceneActorAnimation_SelectDirectionalEntry((void *)input, 0);
+            actor->base.body.direction = actor->base.tracking.heading;
+            SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
             ++context->pursuitWaitTimer;
             if (context->pursuitWaitTimer > 120) {
-                Vorn_SelectRouteAwayFromTarget(input);
+                Vorn_SelectRouteAwayFromTarget(actor);
                 {
                     s32 mask = ~2;
                     ((struct ChaseFlags40 *)flags)->bits &= mask;
                 }
-                Chase_SetState(input, 0, 0, 15);
+                Chase_SetState(actor, 0, 0, 15);
                 context->pursuitWaitTimer = 0;
             }
         }
     } else
-        SceneActorAnimation_SelectDirectionalEntry((void *)input, 1);
+        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 1);
 }
 
 // confidence=low: tentative Vorn behavior inferred from context and neighboring callbacks.
