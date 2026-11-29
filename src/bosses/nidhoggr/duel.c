@@ -859,43 +859,10 @@ static inline void NidhoggrDuel_BeginIdleWait(struct GridAttackActor *actor, u16
 }
 
 void SceneActors_ConfigureEffect(void *, s32, s32, s32);
-static inline void NidhoggrDuel_SetMessageX(struct GridAttackActor *p, u16 value)
-{
-    p->transform.position.x = value;
-}
-static inline u16 NidhoggrDuel_GetMessageX(struct GridAttackActor *p)
-{
-    return p->transform.position.x;
-}
-static inline void NidhoggrDuel_SetDrawableX(struct GridAttackActor *p, u16 value)
-{
-    p->drawable.position.x = value;
-}
-static inline void NidhoggrDuel_SetMessageY(struct GridAttackActor *p, u16 value)
-{
-    p->transform.position.y = value;
-}
 static inline u16 NidhoggrDuel_GetMessageY(struct GridAttackActor *p)
 {
     return p->transform.position.y;
 }
-static inline void NidhoggrDuel_SetDrawableY(struct GridAttackActor *p, u16 value)
-{
-    p->drawable.position.y = value;
-}
-static inline void NidhoggrDuel_SetMessageZ(struct GridAttackActor *p, u16 value)
-{
-    p->transform.position.z = value;
-}
-static inline u16 NidhoggrDuel_GetMessageZ(struct GridAttackActor *p)
-{
-    return p->transform.position.z;
-}
-static inline void NidhoggrDuel_SetDrawableZ(struct GridAttackActor *p, u16 value)
-{
-    p->drawable.position.z = value;
-}
-
 void NidhoggrDuel_ProcessMessages(struct GridAttackActor *p)
 {
     struct GridAttackActor *base = p;
@@ -912,7 +879,7 @@ void NidhoggrDuel_ProcessMessages(struct GridAttackActor *p)
                     break;
 
                 case 1:
-                    p->savedAngle = ((u8)command->value + 5) << 5;
+                    p->savedAngle = (command->value + 5) << 5;
                     NidhoggrDuel_StartActionMode(p, 2, 0, 1);
                     break;
 
@@ -955,13 +922,12 @@ void NidhoggrDuel_ProcessMessages(struct GridAttackActor *p)
                     break;
 
                 case 2: {
-                    NidhoggrDuel_SetMessageX(p, ((u16 *)command)[4]);
-                    NidhoggrDuel_SetMessageY(p, ((u16 *)command)[5]);
-                    NidhoggrDuel_SetMessageZ(p, ((u16 *)command)[6]);
-                    NidhoggrDuel_SetDrawableX(base, NidhoggrDuel_GetMessageX(p));
-                    NidhoggrDuel_SetDrawableY(base,
-                                              (u16)base->height + NidhoggrDuel_GetMessageY(p));
-                    NidhoggrDuel_SetDrawableZ(base, NidhoggrDuel_GetMessageZ(p));
+                    p->transform.position.x = (((u16 *)command)[4]);
+                    p->transform.position.y = (((u16 *)command)[5]);
+                    p->transform.position.z = (((u16 *)command)[6]);
+                    base->drawable.position.x = p->transform.position.x;
+                    base->drawable.position.y = (base->height + NidhoggrDuel_GetMessageY(p));
+                    base->drawable.position.z = p->transform.position.z;
                     Trigger_ConsumePending(&p->receiver, 1);
                     break;
                 }
