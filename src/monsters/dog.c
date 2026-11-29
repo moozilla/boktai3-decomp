@@ -1564,21 +1564,21 @@ void SceneActorAnimation_SpawnTrailAtPosition(void *, u32);
 
 void SceneActorAnimation_RefreshTimedAttackCollider(struct ChaseActor *a, u32 frame);
 
-void SceneActorAnimation_EmitDirectionalTrail(struct ChaseActor *a, s32 frame)
+void SceneActorAnimation_EmitDirectionalTrail(struct ChaseActor *actor, s32 frame)
 {
     union SceneActorRegistryPackedPosition p;
-    if (SceneActorReaction_TakePrepared(a))
-        SceneActorAnimation_SelectDirectionalEntry(&a->base, 17);
+    if (SceneActorReaction_TakePrepared(actor))
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 17);
     {
         struct DisplaySequenceState *sequence =
-            &((struct SceneActorAnimationSequenceDrawable *)a->base.drawable)->sequence;
+            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
         sequence->index = 0;
-        sequence = &((struct SceneActorAnimationSequenceDrawable *)a->base.drawable)->sequence;
+        sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
         sequence->elapsed = 0;
     }
     if (Mod(frame, 4) == 0) {
-        s32 direction = ((a->base.body.direction + 32) & 255) >> 6;
-        p.position = a->base.body.position;
+        s32 direction = ((actor->base.body.direction + 32) & 255) >> 6;
+        p.position = actor->base.body.position;
         switch (direction) {
             case 0:
                 p.packed.x += 128;
@@ -1593,10 +1593,10 @@ void SceneActorAnimation_EmitDirectionalTrail(struct ChaseActor *a, s32 frame)
                 p.packed.z -= 128;
                 break;
         }
-        SceneActorAnimation_SpawnTrailAtPosition(&p, a->base.paletteOffset);
+        SceneActorAnimation_SpawnTrailAtPosition(&p, actor->base.paletteOffset);
     }
     if (frame > 30) {
-        SceneActorChase_SetControl(a, SceneActorAnimation_RefreshTimedAttackCollider, 38);
+        SceneActorChase_SetControl(actor, SceneActorAnimation_RefreshTimedAttackCollider, 38);
     }
 }
 
