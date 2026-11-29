@@ -184,6 +184,7 @@ void VanargandProjectile_TurnTowardTarget(struct VanargandProjectile *effect)
 {
     u16 delta;
     s16 limit;
+    u32 angle;
     effect->targetAngle =
         Math_Atan2(effect->target->x - effect->position.x, effect->target->z - effect->position.z)
         << 8;
@@ -193,11 +194,9 @@ void VanargandProjectile_TurnTowardTarget(struct VanargandProjectile *effect)
         delta = -limit;
     else if ((s16)delta > limit)
         delta = limit;
-    {
-        u32 angle = effect->angle;
-        angle += delta;
-        effect->angle = angle;
-    }
+    angle = effect->angle;
+    angle += delta;
+    effect->angle = angle;
     effect->direction = effect->angle >> 8;
 }
 
