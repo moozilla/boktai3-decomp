@@ -1,4 +1,3 @@
-#define MotionSequence_SetCallback Hud_SetInteractionCallback
 #include "global.h"
 /* Tentative semantic names; field offsets are established by static accesses. */
 struct MotionSequence {
