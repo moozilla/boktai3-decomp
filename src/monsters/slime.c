@@ -729,12 +729,12 @@ void Slime_InitColliders(struct ChaseActor *actor)
     *(u32 *)&s2 = 0x800000;
     ((u32 *)&s2)[1] &= 0xFFFF0000;
     SceneActorCollision_InitBody(actor, &s1, &s2, Slime_ResolveBodyContact, actor);
-    (&s1)->x = 0x40;
-    (&s1)->y = 0x64;
-    (&s1)->z = 0x40;
-    (&s2)->x = 0;
-    (&s2)->y = 0x80;
-    (&s2)->z = 0;
+    s1.x = 0x40;
+    s1.y = 0x64;
+    s1.z = 0x40;
+    s2.x = 0;
+    s2.y = 0x80;
+    s2.z = 0;
     SceneActorCollision_InitAttack(actor, &s1, &s2, Slime_ApplyBodyHit, 0, actor);
 }
 
