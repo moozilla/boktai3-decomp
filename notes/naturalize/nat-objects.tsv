@@ -3001,3 +3001,26 @@ src/bosses/hresvelgr/HresvelgrEffectPool_FindIdleActiveEntry.c	HresvelgrEffectPo
 src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	minor	-	1	pass2: placeholder structs replaced by HresvelgrShot/HresvelgrShotPool
 src/bosses/hresvelgr/Hresvelgr_DestroyShotPool.c	Hresvelgr_DestroyShotPool	minor	-	1	pass2: raw offset replaced by HresvelgrShot.collider
 src/bosses/hresvelgr/Hresvelgr_InitHomingShotCollider.c	Hresvelgr_InitHomingShotCollider	minor	-	1	pass2: byte arrays and unused bitfield structs replaced
+src/bosses/vanargand/Vanargand_TestProjectedHorizontalRange.c	Vanargand_TestProjectedHorizontalRange	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/Vanargand_GetTargetLateralDistance.c	Vanargand_GetTargetLateralDistance	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/HresvelgrMotion_SetEnabled.c	HresvelgrMotion_SetEnabled	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_UpdateFallingProjectile.c	Hresvelgr_UpdateFallingProjectile	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_ResetMotionState.c	Hresvelgr_ResetMotionState	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_UpdateFallingMotion.c	Hresvelgr_UpdateFallingMotion	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/TimedEffect_UpdateShutdown.c	TimedEffect_UpdateShutdown	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/Camera_UpdatePlayerBlendOffset.c	Camera_UpdatePlayerBlendOffset	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_EmitImpactExplosions.c	Hresvelgr_EmitImpactExplosions	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/DamageNumberDisplay_ShowWithDefaultScale.c	DamageNumberDisplay_ShowWithDefaultScale	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_PlayAscentSequence.c	Hresvelgr_PlayAscentSequence	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_InitializeFallingActor.c	Hresvelgr_InitializeFallingActor	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/ActorAction_UpdateDirectionalAnimation.c	ActorAction_UpdateDirectionalAnimation	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_UpdateRandomVolleyPhase.c	Hresvelgr_UpdateRandomVolleyPhase	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_UpdateRecoveryPhase.c	Hresvelgr_UpdateRecoveryPhase	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_UpdateFacingActionPhase.c	Hresvelgr_UpdateFacingActionPhase	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/OffsetActor_PlayTargetSequence.c	OffsetActor_PlayTargetSequence	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/OffsetActor_PlayBoundarySequence.c	OffsetActor_PlayBoundarySequence	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_UpdateTargetMotion.c	Hresvelgr_UpdateTargetMotion	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingOrbit.c	Hresvelgr_UpdateAlternatingOrbit	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_BeginRestAnimation.c	Hresvelgr_BeginRestAnimation	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/ActorReaction_BeginCollisionPhase.c	ActorReaction_BeginCollisionPhase	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_PlayNearestPointTravel.c	Hresvelgr_PlayNearestPointTravel	minor	-	2	pass2: u8 return type replaces the cast
