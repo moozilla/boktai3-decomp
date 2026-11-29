@@ -48,6 +48,8 @@ void sub_081A14FC(struct HresvelgrTravelActor *saved, u32 tick)
     s32 i;
     struct HresvelgrTravelActor *actor = saved;
     struct BossActionState *action = &actor->action;
+    s32 period;
+    u32 side;
     if (actor->changed) {
         actor->changed = 0;
         ActionState_Reset(action);
@@ -79,12 +81,9 @@ void sub_081A14FC(struct HresvelgrTravelActor *saved, u32 tick)
                 if (!remainder) {
                     s32 x = ScalarApproach_StepQuarter(saved->position.x, 0xb54);
                     s32 z = ScalarApproach_StepQuarter(saved->position.z, 0xb54);
-                    s32 dx, dy, dz;
                     SetVector(&actor->target, x, remainder, z);
-                    dx = (actor->target.x - saved->position.x) / 30;
-                    dy = 60 / (step + 1);
-                    dz = (actor->target.z - saved->position.z) / 30;
-                    SetVector(&actor->delta, dx, dy, dz);
+                    SetVector(&actor->delta, (actor->target.x - saved->position.x) / 30,
+                              60 / (step + 1), (actor->target.z - saved->position.z) / 30);
                     Anim_SetFrameDurationScale(&actor->animation, (step + 1) * 24 + 64);
                     if (step == 7)
                         Anim_SetKeyframes(&actor->animation, &actor->animationData, 20, 3,
@@ -96,43 +95,38 @@ void sub_081A14FC(struct HresvelgrTravelActor *saved, u32 tick)
                     if (step == 7)
                         Hresvelgr_SetFlags(saved, 0x800000);
                 }
-                {
-                    s32 period = (step + 1) * 4;
-                    if (!sub_08249498(action->frame, period)) {
-                        struct SceneVec delta, position;
-                        const u16 *table = gRandomTable;
-                        s32 ox, px, oy, py, oz, pz;
-                        s32 sampleX, sampleZ;
-                        s32 sampleY;
-                        s32 rawY;
-                        SetVector(&delta, (RandomValue(table) >> 3) % 32 - 16, actor->delta.y,
-                                  (RandomValue(table) >> 3) % 32 - 16);
-                        sampleX = RandomValue(table) >> 3;
-                        ox = sampleX - (sampleX / 256) * 256;
-                        px = actor->animation.position.x;
-                        rawY = RandomValue(table);
-                        sampleY = rawY >> 3;
-                        /* Allocation-only: preserve the table and raw-sample lifetimes. */
-                        if (rawY < 0)
-                            table++;
-                        {
-                            u32 side = actor->side;
-                            /* Allocation-only: this bounded fallback retains the argument copy. */
-                            if ((s32)side < 0) {
-                                HresvelgrMotion_CreateWithDelta(&saved->position, &delta, 0,
-                                                                sampleY);
-                                goto sprayDone;
-                            }
-                        }
-                        oy = sampleY - (sampleY / 128) * 128;
-                        py = actor->animation.position.y;
-                        sampleZ = RandomValue(table) >> 3;
-                        oz = sampleZ - (sampleZ / 256) * 256;
-                        pz = actor->animation.position.z;
-                        SetVector(&position, px + ox - 128, py + oy, pz + oz - 128);
-                        HresvelgrMotion_CreateWithDelta(&position, &delta,
-                                                        (RandomValue(table) >> 3) % 4, 64);
+                period = (step + 1) * 4;
+                if (!sub_08249498(action->frame, period)) {
+                    struct SceneVec delta, position;
+                    const u16 *table = gRandomTable;
+                    s32 ox, px, oy, py, oz;
+                    s32 sampleX, sampleZ;
+                    s32 sampleY;
+                    s32 rawY;
+                    SetVector(&delta, (RandomValue(table) >> 3) % 32 - 16, actor->delta.y,
+                              (RandomValue(table) >> 3) % 32 - 16);
+                    sampleX = RandomValue(table) >> 3;
+                    ox = sampleX - (sampleX / 256) * 256;
+                    px = actor->animation.position.x;
+                    rawY = RandomValue(table);
+                    sampleY = rawY >> 3;
+                    /* Allocation-only: preserve the table and raw-sample lifetimes. */
+                    if (rawY < 0)
+                        table++;
+                    side = actor->side;
+                    /* Allocation-only: this bounded fallback retains the argument copy. */
+                    if ((s32)side < 0) {
+                        HresvelgrMotion_CreateWithDelta(&saved->position, &delta, 0, sampleY);
+                        goto sprayDone;
                     }
+                    oy = sampleY - (sampleY / 128) * 128;
+                    py = actor->animation.position.y;
+                    sampleZ = RandomValue(table) >> 3;
+                    oz = sampleZ - (sampleZ / 256) * 256;
+                    SetVector(&position, px + ox - 128, py + oy,
+                              actor->animation.position.z + oz - 128);
+                    HresvelgrMotion_CreateWithDelta(&position, &delta,
+                                                    (RandomValue(table) >> 3) % 4, 64);
                 }
             sprayDone:
                 if (saved->pulse)
