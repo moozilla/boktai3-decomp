@@ -297,11 +297,11 @@ void SceneActor_RestoreSavedTargetOnCompletion(struct ChaseActor *actor)
 void Mimic_OnAnimationStateChanged(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        u32 r = SceneActor_GetDirectionFlags(actor->base.body.direction);
         struct ContactCollider *w;
-        SceneActorAnimation_SelectEntryFlags(actor, 0, r);
+        SceneActorAnimation_SelectEntryFlags(
+            actor, 0, SceneActor_GetDirectionFlags(actor->base.body.direction));
         w = &actor->base.colliderB;
-        w->flags = 4 | w->flags;
+        w->flags |= 4;
     }
 }
 
