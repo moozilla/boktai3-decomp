@@ -6,8 +6,8 @@ void TextWindow_Refresh(int, int);
 void Sound_PlaySong(int);
 static inline s32 WirelessTradeMenu_ClampScore(s32 score)
 {
-    if (score > 9999)
-        score = 9999;
+    if (score > SESSION_POINTS_MAX)
+        score = SESSION_POINTS_MAX;
     else if (score < 0)
         score = 0;
     return score;
@@ -18,9 +18,9 @@ void WirelessTradeMenu_UpdateSaveResult(struct WirelessGameExchange *p)
     if (p->entered) {
         s32 score;
         p->entered = 0;
-        score = ((struct SessionSave *)gSessionState)->points;
+        score = gSessionState->points;
         score += p->total;
-        ((struct SessionSave *)gSessionState)->points = WirelessTradeMenu_ClampScore(score);
+        gSessionState->points = WirelessTradeMenu_ClampScore(score);
     }
     if (p->timer == 60) {
         p->saveResult = Save_WriteHeader();

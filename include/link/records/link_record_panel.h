@@ -57,7 +57,7 @@ struct LinkRecordPanel {
     u16 timer, completionScript, exitScript;
 };
 void LinkRecordPanel_LoadBackground(struct LinkRecordPanel *s);
-void LinkRecordPanel_DrawTime(struct LinkTimeRecord *p, u8 *text, u32 style, s32 index);
+void LinkRecordPanel_DrawTime(struct LinkTimeRecord *p, u32 x, u32 style, s32 index);
 void LinkRecordPanel_DrawPeerTimes(struct LinkRecordPanel *p);
 void LinkRecordPanel_CreateTextWindows(struct LinkRecordPanel *p);
 void LinkRecordPanel_StartDescriptions(struct LinkRecordPanel *p);

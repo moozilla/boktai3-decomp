@@ -1,43 +1,7 @@
 #include "global.h"
 #include "lib/rfu/rfu_compat.h"
 #include "link/wireless/rfu_manager.h"
-#define LMAN_MSG_INITIALIZE_COMPLETED                    0x00
-#define LMAN_MSG_SEARCH_CHILD_PERIOD_EXPIRED             0x13
-#define LMAN_MSG_PARENT_FOUND                            0x20
-#define LMAN_MSG_SEARCH_PARENT_PERIOD_EXPIRED            0x21
-#define LMAN_MSG_CHILD_NAME_SEND_FAILED_AND_DISCONNECTED 0x25
-#define LMAN_MSG_LINK_DISCONNECTED_BY_USER               0x40
-#define LMAN_MSG_CHANGE_AGB_CLOCK_SLAVE                  0x41
-#define LMAN_MSG_RFU_POWER_DOWN                          0x42
-#define LMAN_MSG_RECV_DATA_REQ_COMPLETED                 0x50
-#define LMAN_MSG_REQ_API_ERROR                           0xf0
-#define LMAN_MSG_CLOCK_SLAVE_MS_CHANGE_ERROR_BY_DMA      0xf2
-#define RFU_CHILD_CLOCK_SLAVE_ON                         1
-#define FSP_ON                                           1
-#define PCSWITCH_2ND_SP_START                            0x03
-#define PCSWITCH_2ND_SP                                  0x04
-#define PCSWITCH_3RD_SC_START                            0x05
-#define PCSWITCH_3RD_SC                                  0x06
-#define PCSWITCH_CP                                      0x07
-#define PCSWITCH_SC_LOCK                                 0x08
-#define PCSWITCH_1ST_SC_START                            0x01
-#define LMAN_STATE_READY                                 0x00
-#define LMAN_STATE_CONFIG_GAME_DATA                      0x04
-#define LMAN_STATE_START_SEARCH_CHILD                    0x05
-#define LMAN_STATE_POLL_SEARCH_CHILD                     0x06
-#define LMAN_STATE_END_SEARCH_CHILD                      0x07
-#define LMAN_STATE_WAIT_RECV_CHILD_NAME                  0x08
-#define LMAN_STATE_START_SEARCH_PARENT                   0x09
-#define LMAN_STATE_POLL_SEARCH_PARENT                    0x0a
-#define LMAN_STATE_END_SEARCH_PARENT                     0x0b
-#define LMAN_STATE_POLL_CONNECT_PARENT                   0x0d
-#define LMAN_STATE_END_CONNECT_PARENT                    0x0e
-#define LMAN_STATE_SEND_CHILD_NAME                       0x0f
-#define LMAN_STATE_POLL_LINK_RECOVERY                    0x11
-#define LMAN_STATE_END_LINK_RECOVERY                     0x12
-#define LMAN_STATE_MS_CHANGE                             0x13
-#define LMAN_STATE_BACK_STATE                            0x16
-
+#define RFU_CHILD_CLOCK_SLAVE_ON 1
 
 /* pret/pokeemerald AgbRfu_LinkManager.h: struct RfuLinkManager (gRfuLinkManager). */
 #define lman gRfuLinkManager

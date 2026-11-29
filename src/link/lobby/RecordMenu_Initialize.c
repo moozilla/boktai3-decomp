@@ -71,6 +71,6 @@ s32 RecordMenu_Initialize(struct RecordMenu *menu)
     RecordMenu_Begin(menu, RecordMenu_UpdateRecords, 0);
     if (Script_GetKeywordValue('f', 0))
         ScreenTransition_SendCommand(2, 5, 4, 4, 4, 0xFFFF, 0);
-    gActiveRecordMenu = (u32)menu;
+    gActiveRecordMenu = menu;
     return 1;
 }

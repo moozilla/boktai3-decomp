@@ -7,6 +7,7 @@
 #include "engine/video/render.h"
 #include "engine/input.h"
 #include "system/clock/sun_clock.h"
+#include "link/session/session_save.h"
 
 void Menu_EraseRect(s32, s32, s32, s32);
 
@@ -43,24 +44,19 @@ void Time_ShowRegionMenu(struct RegionMenu *menu)
     }
 }
 
-struct TimeState {
-    u8 pad0[0x18];
-    u32 region;
-};
-
 void Time_CalculateSunriseSunset(s32 latitude, s32 longitude, s32 timezone);
 
 void Save_WriteHeader(void);
 
 void Time_OnRegionListSelect(struct RegionMenu *menu)
 {
+    s32 region;
+
     Time_CalculateSunriseSunset(menu->entries[menu->selected].latitude,
                                 menu->entries[menu->selected].longitude, 0);
     gSunClock.pad9 = 0;
-    {
-        s32 sel = menu->selected;
-        ((struct TimeState *)gSessionState)->region = sel;
-    }
+    region = menu->selected;
+    gSessionState->region = region;
     Save_WriteHeader();
 }
 
@@ -216,7 +212,7 @@ s32 Time_LoadRegionList(struct RegionMenu *menu)
     if (gRegionMenuParameters.flag == 1)
         menu->selected = 6;
     else
-        menu->selected = ((struct TimeState *)gSessionState)->region;
+        menu->selected = gSessionState->region;
     if (menu->selected == 0)
         menu->selected = 1;
     menu->fadeSpeed = 0;
@@ -318,7 +314,7 @@ void *Time_CreateRegionMenu(void)
 
 void Time_OnLoadSave(void)
 {
-    struct TimeState *session;
+    struct SessionSave *session;
     struct RegionEntry entries[64];
     s32 n, k, count, group;
     u32 region;
@@ -336,7 +332,7 @@ void Time_OnLoadSave(void)
             entries[n].latitude = Script_GetValue();
         }
     }
-    session = (struct TimeState *)gSessionState;
+    session = gSessionState;
     region = session->region;
     if (region - 1 > 52) {
         session->region = 6;

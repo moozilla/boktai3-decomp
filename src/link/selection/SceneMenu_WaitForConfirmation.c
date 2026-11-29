@@ -19,7 +19,7 @@ s32 SceneMenu_WaitForConfirmation(struct AreaEffectLinkState *p)
     completed = 0;
     for (i = 0; i < p->participantCount; i++) {
         u16 v = ReadInput(p, i);
-        if (LinkSelection_IsReady(v, 0x3c00) && (v & 0x3F) == 2)
+        if (LinkSelection_IsReady(v, LINK_SELECTION_MODE_MASK) && (v & 0x3F) == 2)
             completed++;
     }
     if (completed == p->participantCount)

@@ -41,7 +41,7 @@ static inline u8 MoveToSource(struct ChaseActor *owner, struct ChaseActor *actor
 {
     void *shape = group->route;
     struct ContactPosition *position = &actor->base.body.position;
-    struct SceneActorPositionSource *target = source->object;
+    struct SceneActorBody *target = source->object;
     struct ContactPosition *destination = &target->position;
     return SceneActorChase_TryRoute(owner, shape, position, destination);
 }

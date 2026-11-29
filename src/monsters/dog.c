@@ -1853,7 +1853,7 @@ void SceneActorControl_BeginHiddenDefeat(struct ChaseActor *actor)
             field = &actor->base.behaviorFlags;
             mask = ~0x141C0;
             *field &= mask;
-            control->counter = 0;
+            control->targetId = 0;
             control->field14 = 0;
             control->timer = 0;
         }
@@ -2761,7 +2761,7 @@ void Dog_ResetIdleControl(struct ChaseActor *actor)
                 *flags = mask;
             }
             control->mode = 0;
-            control->counter = 0;
+            control->targetId = 0;
             control->timer = 0;
         }
         {

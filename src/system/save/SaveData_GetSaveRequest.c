@@ -3,5 +3,5 @@
 
 u32 SaveData_GetSaveRequest(void)
 {
-    return ((struct SessionSave *)gSessionState)->saveRequested;
+    return gSessionState->saveRequested;
 }

@@ -5,5 +5,5 @@
 
 u32 Time_GetSavedRegion(void)
 {
-    return ((struct SessionSave *)gSessionState)->region;
+    return gSessionState->region;
 }

@@ -12,20 +12,20 @@ static inline void ApplyMotionControls(struct ScenePoolEntry *entry, struct Scen
         blocked = (u32)(-value | value) >> 31;
     }
     if (!blocked) {
-        if (controls & 0x200) {
+        if (controls & SCENE_POOL_CONTROL_BOOST) {
             actor->timerB = 500;
             actor->timerA = 500;
             Modifier_StartDrainIfAboveThreshold(actor);
         }
-        if (controls & 0x100)
+        if (controls & SCENE_POOL_CONTROL_STEP)
             actor->forwardSpeed += entry->step;
-        if (controls & 0x40)
+        if (controls & SCENE_POOL_CONTROL_LATERAL_NEGATIVE)
             actor->lateralSpeed -= entry->turnStep;
-        else if (controls & 0x80)
+        else if (controls & SCENE_POOL_CONTROL_LATERAL_POSITIVE)
             actor->lateralSpeed += entry->turnStep;
-        if (controls & 0x10)
+        if (controls & SCENE_POOL_CONTROL_FASTER)
             actor->forwardSpeed += entry->speed;
-        else if (controls & 0x20)
+        else if (controls & SCENE_POOL_CONTROL_SLOWER)
             actor->forwardSpeed -= entry->speed;
     }
 }

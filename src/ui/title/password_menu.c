@@ -534,7 +534,7 @@ void PasswordMenu_Update(struct PasswordMenu *p)
             if (code == 0) {
                 Sound_PlaySong(0x296);
                 playerValue = (s16)gGameState->values08[1];
-                ((struct SessionSave *)gSessionState)->region = playerValue;
+                gSessionState->region = playerValue;
                 Menu_StartFadeOut(p->fadeShift);
                 p->result = 1;
                 p->state = 2;

@@ -11,17 +11,17 @@ int WirelessController_BuildPeerRosterPacket(WirelessController *p)
     int i;
 
     CpuFill16(0, packet, sizeof(*packet));
-    if (p->niFlags & 0x100) {
+    if (p->niFlags & WIRELESS_NI_PENDING_REQUESTED) {
         packet->pending = 1;
-        p->niFlags |= 8;
-        p->niFlags &= ~0x100;
+        p->niFlags |= WIRELESS_NI_PENDING_IN_FLIGHT;
+        p->niFlags &= ~WIRELESS_NI_PENDING_REQUESTED;
     } else {
         packet->pending = 0;
     }
-    if (p->niFlags & 0x200) {
+    if (p->niFlags & WIRELESS_NI_SENT_REQUESTED) {
         packet->sent = 1;
-        p->niFlags |= 0x10;
-        p->niFlags &= ~0x200;
+        p->niFlags |= WIRELESS_NI_SENT_IN_FLIGHT;
+        p->niFlags &= ~WIRELESS_NI_SENT_REQUESTED;
     } else {
         packet->sent = 0;
     }

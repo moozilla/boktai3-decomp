@@ -3,6 +3,7 @@
 #include "scene/areas/area_effect_link.h"
 #include "engine/ram.h"
 #include "engine/engine_pause_flags.h"
+#include "link/selection/link_selection_mode.h"
 
 u8 LinkSession_ConsumeStateEntry(struct AreaEffectLinkState *);
 s32 LinkSession_CheckSessionReady(struct AreaEffectLinkState *);
@@ -42,7 +43,7 @@ s32 SceneSelection_WaitForSlotTransition(struct AreaEffectLinkState *p)
     i = 0;
     length = p->participantCount;
     if (i < length) {
-        unsigned short mask = 0x3c00;
+        unsigned short mask = LINK_SELECTION_MODE_MASK;
         do {
             if (IsTransitionSlot(GetSlot(p, i) & mask))
                 count++;

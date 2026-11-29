@@ -10,10 +10,10 @@ s32 Inventory_RemoveAssignedSlot(s32 slot)
     for (i = 0; i < 16; i++) {
         if (i == slot) {
             if (n < 8) {
-                if (n == (s16)gGameState->unk50)
-                    gGameState->unk50 = 0;
-                else if (n < (s16)gGameState->unk50)
-                    gGameState->unk50--;
+                if (n == gGameState->itemSlot)
+                    gGameState->itemSlot = 0;
+                else if (n < gGameState->itemSlot)
+                    gGameState->itemSlot--;
             }
         } else if (Inventory_IsEquipmentAssigned(i)) {
             list[n] = i;

@@ -8,37 +8,37 @@
 void sub_082225FC(void)
 {
     // concession-ok(literal-local): samples the live SIO hardware state once, not a constant
-    u16 a = REG_SIOMULTI1;
+    u16 word = REG_SIOMULTI1;
     // concession-ok(literal-local): samples the live SIO hardware state once, not a constant
-    u32 b = REG_SIOMULTI2;
+    u32 word2 = REG_SIOMULTI2;
     // concession-ok(literal-local): samples the live SIO hardware state once, not a constant
-    u32 c = REG_SIOMULTI3;
+    u32 word3 = REG_SIOMULTI3;
     u32 send = 0;
-    gSerialMultiplayer1Word = a;
-    if ((REG_SIOCNT & 0xC0) || b != 0xFFFF || c != b) {
-        if (b != 0xFFFF || c != b)
-            gSerialTransferStatus = -7;
+    gSerialMultiplayer1Word = word;
+    if ((REG_SIOCNT & (SIO_START | SIO_ERROR)) || word2 != SERIAL_NO_WORD || word3 != word2) {
+        if (word2 != SERIAL_NO_WORD || word3 != word2)
+            gSerialTransferStatus = SERIAL_ERROR_EXTRA_PEER;
         else
-            gSerialTransferStatus = -8;
+            gSerialTransferStatus = SERIAL_ERROR_HARDWARE;
     } else {
-        if ((a & 0x2000) && a != c) {
-            gSerialByteReceiveBuffer[gSerialByteReceiveWrite] = a;
+        if ((word & SERIAL_WORD_DATA) && word != word3) {
+            gSerialByteReceiveBuffer[gSerialByteReceiveWrite] = word;
             gSerialByteReceiveWrite = (gSerialByteReceiveWrite + 1) & 0x3F;
             gSerialByteReceiveCount++;
         }
         if (gSerialByteReceiveCount > 0x3E)
-            send |= 0x4000;
-        if (gSerialByteSendCount > 0 && !(a & 0x4000)) {
+            send |= SERIAL_WORD_FULL;
+        if (gSerialByteSendCount > 0 && !(word & SERIAL_WORD_FULL)) {
             send |= gSerialByteSendBuffer[gSerialByteSendRead];
             gSerialByteSendRead = (gSerialByteSendRead + 1) & 0x3F;
             gSerialByteSendCount--;
-            send |= 0x2000;
+            send |= SERIAL_WORD_DATA;
         }
-        if (send == 0xFFFF)
-            send = 0x8000;
+        if (send == SERIAL_NO_WORD)
+            send = SERIAL_WORD_IDLE;
         REG_SIOMLT_SEND = send;
     }
-    REG_SIOCNT |= 0x80;
+    REG_SIOCNT |= SIO_START;
     REG_TM3CNT_L = 0xF5D8;
     gSerialPeer1Interrupts++;
 }

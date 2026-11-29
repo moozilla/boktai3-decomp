@@ -29,7 +29,7 @@ s32 Inventory_AddAssignedSlot(s32 slot)
     }
     if (found < 0)
         return 0;
-    gGameState->unk50 = found;
+    gGameState->itemSlot = found;
     for (; n < 8; n++)
         list[n] = -1;
     for (i = 0; i < 8; i++)

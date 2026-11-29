@@ -21,7 +21,8 @@ void RfuManager_UpdateChildAdmissions(void)
     const u16 *ptr;
 
     if (lman.state == 5 || lman.state == 6 || lman.state == 7 || lman.state == 8) {
-        newSlot = ((gRfuLinkStatus->connSlotFlag ^ lman.connectSlot_flag_old) & gRfuLinkStatus->connSlotFlag) &
+        newSlot = ((gRfuLinkStatus->connSlotFlag ^ lman.connectSlot_flag_old) &
+                   gRfuLinkStatus->connSlotFlag) &
                   ~gRfuLinkStatus->getNameFlag;
         lman.connectSlot_flag_old = gRfuLinkStatus->connSlotFlag;
         if (newSlot) {
@@ -57,7 +58,7 @@ void RfuManager_UpdateChildAdmissions(void)
                 if (flags & 2) {
                     lman.nameAcceptTimer.active &= ~tgtSlot;
                     lman.nameAcceptTimer.count[i] = 0;
-                    rfu_clearSlot(8, i);
+                    rfu_clearSlot(TYPE_NI_RECV, i);
                 }
                 if (flags & 4)
                     lman.reserveDisconnectSlot_flag |= tgtSlot;

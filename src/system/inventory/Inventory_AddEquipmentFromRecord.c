@@ -25,7 +25,7 @@ s32 Inventory_AddEquipmentFromRecord(const void *record)
             count++;
     }
     if (count <= 0) {
-        gGameState->unk50 = 0;
+        gGameState->itemSlot = 0;
         Inventory_AddAssignedSlot(slot);
         Hud_RefreshInventoryDisplay();
         if (gPlayers[0])

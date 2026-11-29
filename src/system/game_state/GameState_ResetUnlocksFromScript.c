@@ -14,7 +14,7 @@ void GameState_ResetUnlocksFromScript(void)
         GameState_SetUnlockSlot(i, 0);
     for (i = 0; i <= 7; i++)
         (&gGameState->inventory[8])[i] = -1;
-    gGameState->unk50 = 0;
+    gGameState->itemSlot = 0;
     if (Script_SeekToKeyword('n'))
         count = Script_GetValue();
     else
@@ -28,7 +28,7 @@ void GameState_ResetUnlocksFromScript(void)
             }
         }
         if (Script_SeekToKeyword('q')) {
-            gGameState->unk50 = 8;
+            gGameState->itemSlot = 8;
             for (i = 0; i <= 7; i++)
                 Inventory_AssignUniqueSecondarySlot(Script_GetValue(), i);
         }

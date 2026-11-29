@@ -5,11 +5,11 @@ void Wireless_SetStatus(int);
 int Wireless_TryStartParentNiSend(WirelessController *p)
 {
     int index;
-    if (p->niFlags & 2)
+    if (p->niFlags & WIRELESS_NI_SENDING)
         goto failed;
     if (gRfuLinkStatus->linkLossSlotFlag)
         goto failed;
-    if (!(p->niFlags & 1))
+    if (!(p->niFlags & WIRELESS_NI_ROSTER_QUEUED))
         goto ready;
     rfu_clearSlot(TYPE_NI_SEND, p->sendSlot);
     if (rfu_NI_setSendData((u8)(1 << p->sendSlot), 15, p->niSend, sizeof(p->niSend)))
@@ -19,7 +19,7 @@ int Wireless_TryStartParentNiSend(WirelessController *p)
             break;
     }
     p->sendSlot = index;
-    p->niFlags = (p->niFlags & 0xFFFE) | 2;
+    p->niFlags = (p->niFlags & ~WIRELESS_NI_ROSTER_QUEUED) | WIRELESS_NI_SENDING;
     goto ready;
 sendError:
     Wireless_SetStatus(2);

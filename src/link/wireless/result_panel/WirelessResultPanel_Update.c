@@ -28,11 +28,9 @@ void Sprite_Remove(void *);
 int WirelessResultPanel_Update(struct ResultMenu *p)
 {
     if (Wireless_GetStatus()) {
-        int *w = p->windows;
-        int i = 3;
-        do {
-            TextWindow_Destroy(*w++);
-        } while (--i >= 0);
+        int i;
+        for (i = 0; i < 4; i++)
+            TextWindow_Destroy(p->windows[i]);
         Task_Kill(p);
     } else
         Callback_InvokeActor(p, gUnk_08605814[p->state]);

@@ -25,11 +25,11 @@ void PlayerCue_UpdateSpiralPose(struct Player *p)
         p->animation.position = *(struct ContactPosition *)&p->position;
     }
     Player_SetAnimationIndex(p, 0x9a, 0x40);
-    p->animation.palette = (u16 *)((u32)gPaletteBankData + 0x2DE0);
+    p->animation.palette = (u16 *)(gPaletteBankData + PLAYER_CHARGE_FLASH_PALETTE * 32);
     Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.sideResource, 0, p->heading, p->side);
     PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->secondaryDrawFlags,
                            &p->cueCollider.sequence);
-    p->actionEighteenParameter = 0x16f;
+    p->actionEighteenParameter = PLAYER_CHARGE_FLASH_PALETTE;
     if ((p->actionEighteenDuration += 3) > 32)
         p->actionEighteenDuration = 32;
     if (++p->tetherFrame > 31) {

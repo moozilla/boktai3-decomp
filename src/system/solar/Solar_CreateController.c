@@ -12,7 +12,7 @@ void *Solar_CreateController(void)
 {
     void *p;
     if (gSolarController != 0)
-        return (void *)gSolarController;
+        return gSolarController;
     p = Task_Create(5, sizeof(struct SolarController));
     if (p != 0) {
         Task_SetCallbacks(p, Solar_UpdateTask, Solar_DestroyController);

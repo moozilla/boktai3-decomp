@@ -19,10 +19,9 @@ void LinkSession_UpdatePlayerValueAverage(struct AreaEffectLinkState *session)
     s32 i;
     session->playerValueSum = 0;
     for (i = 0; i < session->participantCount; i++) {
-        s32 value = GetSelection(i) * 4;
+        u16 value = GetSelection(i) * 4;
         session->playerValues[i] = Solar_GetLevelForIntensity(value);
-        value += session->playerValueSum;
-        session->playerValueSum = value;
+        session->playerValueSum += value;
     }
     if (session->participantCount == 0)
         session->value = 0;

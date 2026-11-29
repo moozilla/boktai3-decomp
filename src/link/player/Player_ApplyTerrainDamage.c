@@ -32,7 +32,7 @@ void SceneHud_SetTimedState(u32, s32, s32, u32, u32, s32);
 
 s32 Player_ApplyTerrainDamage(struct Player *p)
 {
-    u8 *data;
+    struct TerrainCell *data;
     u32 flash;
 
     data = cellProps(Terrain_GetCellIndex((struct ContactPosition *)&p->position));

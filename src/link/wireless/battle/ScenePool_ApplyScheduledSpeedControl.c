@@ -4,16 +4,16 @@ void ScenePool_ApplyScheduledSpeedControl(struct ScenePoolActor *actor,
 {
     switch (entry->settingA) {
         case 1:
-            actor->controlFlags |= 0x20;
+            actor->controlFlags |= SCENE_POOL_CONTROL_SLOWER;
             break;
         case 2:
-            actor->controlFlags |= 0x10;
+            actor->controlFlags |= SCENE_POOL_CONTROL_FASTER;
             break;
         case 3:
-            actor->controlFlags |= 0x110;
+            actor->controlFlags |= SCENE_POOL_CONTROL_FASTER | SCENE_POOL_CONTROL_STEP;
             break;
         case 4:
-            actor->controlFlags |= 0x300;
+            actor->controlFlags |= SCENE_POOL_CONTROL_STEP | SCENE_POOL_CONTROL_BOOST;
             break;
     }
 }

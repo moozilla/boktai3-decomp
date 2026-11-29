@@ -5,8 +5,7 @@
 /* Solar_IsMeasurementReady: Checks that the solar task is in measurement state and is not paused */
 u32 Solar_IsMeasurementReady(void)
 {
-    struct SolarMeasurementTask *task = (void *)gSolarController;
-    if (task && !gSolarPaused && task->state == 2)
+    if (gSolarController && !gSolarPaused && gSolarController->measurement.state == 2)
         return 1;
     return 0;
 }

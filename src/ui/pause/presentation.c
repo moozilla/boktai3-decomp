@@ -436,7 +436,7 @@ void InventoryGrid_UpdateStatPreview(struct SceneHudState *p)
         value = 120;
     energyMaximum = value * 5 + 100;
     Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->currentStatB, energyMaximum, 1);
-    Inventory_GetEquippedDescriptor((s16)gGameState->unk50, &descriptor);
+    Inventory_GetEquippedDescriptor(gGameState->itemSlot, &descriptor);
     InventoryPanel_UpdateSelectedUnlock(p, 20, 7, 0, p->comparisonOffsets[2]);
     InventoryPanel_UpdateSelectedEquipment(p, 26, 7, 0, p->comparisonOffsets[2]);
 }

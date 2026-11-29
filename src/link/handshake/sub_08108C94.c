@@ -27,12 +27,12 @@ void sub_08108C94(struct SlotMonitor *obj)
     if (obj->receiveResult >= 0) {
         obj->ticks58++;
         for (i = 0; i < 4; i++) {
-            if (obj->slots[i] != 0xFFFF) {
+            if (obj->slots[i] != HANDSHAKE_NO_WORD) {
                 if (contiguous) {
-                    if (obj->slots[i] == (0x1BC0 | obj->config)) {
+                    if (obj->slots[i] == (HANDSHAKE_SEARCH | obj->config)) {
                         matches++;
-                    } else if ((obj->slots[i] & 0xFFC0) == 0x2FC0) {
-                        obj->mode = obj->slots[0] & 0x3F;
+                    } else if ((obj->slots[i] & HANDSHAKE_COMMAND_MASK) == HANDSHAKE_READY) {
+                        obj->mode = obj->slots[0] & HANDSHAKE_VALUE_MASK;
                         if (obj->mode) {
                             matches++;
                             ready++;
@@ -47,7 +47,7 @@ void sub_08108C94(struct SlotMonitor *obj)
         if (count == 2 && matches == 2) {
             obj->readyFrames++;
             if (obj->readyFrames >= obj->limit)
-                obj->flags = obj->mode | 0x2FC0;
+                obj->flags = HANDSHAKE_READY | obj->mode;
             obj->elapsed = 0;
         } else {
             if (LinkHandshake_AdvanceTimeout(obj))
@@ -60,7 +60,7 @@ void sub_08108C94(struct SlotMonitor *obj)
         }
         obj->errorFrames = 0;
     } else {
-        obj->flags = 0x1BC0 | obj->config;
+        obj->flags = HANDSHAKE_SEARCH | obj->config;
         if (obj->receiveResult == -3) {
             obj->field4c++;
             if (obj->errorFrames > 29) {

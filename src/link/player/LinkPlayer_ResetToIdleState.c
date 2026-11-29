@@ -16,11 +16,11 @@ void LinkPlayer_ResetToIdleState(struct Player *p)
     s32 i;
     if (p->actionMode == 4) {
         p->actionMode = 1;
-        p->updateCallback = (void *)Player_UpdateLinkKind;
+        p->updateCallback = Player_UpdateLinkKind;
         p->unk419 = 0;
         p->activeAnimation = &p->animation;
         p->visualState = 0;
-        p->visualPosition = (struct SceneVec *)&p->animation.position;
+        p->visualPosition = &p->animation.position;
         p->savedSpriteResource = 0xFFFF;
     }
     p->facing |= 1;

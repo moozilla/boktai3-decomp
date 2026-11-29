@@ -22,7 +22,7 @@ void GameState_ResetEntriesFromScript(void)
         Inventory_ClearEquipmentEntry(i);
     for (i = 0; i < 8; i++)
         *(i + gGameState->inventory) = -1;
-    gGameState->unk50 = 0;
+    gGameState->itemSlot = 0;
     if (Script_SeekToKeyword('n'))
         count = Script_GetValue();
     else

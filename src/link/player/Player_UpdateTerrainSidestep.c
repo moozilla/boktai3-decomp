@@ -70,14 +70,12 @@ void Player_UpdateTerrainSidestep(struct Player *player)
                 index = Terrain_GetCellIndex(&pt);
                 height = Terrain_SampleHeight(&pt);
                 if (height > p->position.y - 128 && height < p->position.y + 128 &&
-                    !Player_IsFlaggedWithGlobalModifier08(
-                        ((struct TerrainCell *)cellProps(index))->flags)) {
+                    !Player_IsFlaggedWithGlobalModifier08(cellProps(index)->flags)) {
                     pt.x -= Scale(gUnk_086149C4[((((p->coordinateAxis + 1) & 7) * 32) + 64) & 255] *
                                   50);
                     pt.z -= Scale(gUnk_086149C4[((p->coordinateAxis + 1) & 7) * 32] * 50);
                     if ((s32)Terrain_SampleHeight(&pt) >= height + 200) {
-                        u32 flags =
-                            ((struct TerrainCell *)cellProps(Terrain_GetCellIndex(&pt)))->flags;
+                        u32 flags = cellProps(Terrain_GetCellIndex(&pt))->flags;
                         if (!(flags & 4)) {
                             anim = ActorVariant_GetTableValue(p->actionMode, 4);
                             frame = p->animation.frameIndex;

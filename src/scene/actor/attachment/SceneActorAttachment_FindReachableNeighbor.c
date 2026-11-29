@@ -26,8 +26,8 @@ static inline s32 DistanceSquared_FindReachableNeighbor(struct ContactPosition *
     return difference->x * difference->x + difference->z * difference->z;
 }
 
-void SceneActorAttachment_FindReachableNeighbor(const struct SceneActorPositionSource *source,
-                                                void *context, struct ContactPosition *output,
+void SceneActorAttachment_FindReachableNeighbor(const struct SceneActorBody *source, void *context,
+                                                struct ContactPosition *output,
                                                 const struct ContactPosition *input)
 {
     s32 cell = SceneActorTerrain_GetCellIndex(input);

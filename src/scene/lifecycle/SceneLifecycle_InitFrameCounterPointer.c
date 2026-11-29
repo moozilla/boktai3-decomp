@@ -3,5 +3,5 @@
 
 void SceneLifecycle_InitFrameCounterPointer(void)
 {
-    gSessionState = (u8 *)0x030025C0;
+    gSessionState = (struct SessionSave *)0x030025C0;
 }

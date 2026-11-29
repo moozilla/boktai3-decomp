@@ -5,6 +5,10 @@
 
 typedef void (*SerialIntrFunc)(void);
 
+struct WirelessGameExchange;
+struct LinkPanel;
+struct LinkRecordPanel;
+struct RecordMenu;
 struct SceneCameraController;
 struct ContactColliderManager;
 struct SelectionPanel;
@@ -15,6 +19,7 @@ struct WorldMapMenu;
 struct SceneHudState;
 struct RecoilPuffPool;
 struct AttackParticleEffect;
+struct SolarController;
 
 struct SelectionPanel;
 struct ActorAnimController;
@@ -79,7 +84,7 @@ extern struct SpatialIndex *gSpatialIndex;
 /* 0x02000194 */
 extern struct SceneParticlePool *gSceneParticlePool;
 /* 0x020001C8 */
-extern u32 gPanelSequence;
+extern struct LinkRecordPanel *gPanelSequence;
 /* 0x02000600 */
 extern struct Slot600Manager *gFanCannonManager;
 /* 0x0200016C */
@@ -99,7 +104,7 @@ extern struct SmallCallbackPool *gCompactParticlePool;
 /* 0x02000240 */
 extern void *gMotionEntryManager;
 /* 0x020001C4 */
-extern u32 gLinkPanel;
+extern struct LinkPanel *gLinkPanel;
 /* 0x03005274 */
 extern u16 gSceneSelectionDisplaySlots[];
 /* 0x02000184 */
@@ -113,7 +118,7 @@ extern u16 gPlayerNotificationPending;
 /* 0x02000260 */
 extern u32 gSegmentDisplay;
 /* 0x020001D0 */
-extern u32 gActiveRecordMenu;
+extern struct RecordMenu *gActiveRecordMenu;
 /* 0x03001734 */
 extern u32 gSerialLatestPacketIndex;
 /* 0x03005340 */
@@ -271,7 +276,8 @@ extern struct ScrollingDialogue *gScrollingDialogue; /* scrolling dialogue windo
 /* 0x020000EC */
 extern volatile u8 gWirelessSessionState; /* wireless session state byte (Wireless_*) */ // concession-ok(volatile): the session code busy-waits on it (`while (state == 1);`)
 /* 0x020000FC */
-extern u32 gWirelessTradeMenu; /* wireless trade/exchange menu (WirelessTradeMenu_*) */
+extern struct WirelessGameExchange
+    *gWirelessTradeMenu; /* wireless trade/exchange menu (WirelessTradeMenu_*) */
 /* 0x02000108 */
 extern u32 gScenePool; /* scene pool manager (ScenePool_*) */
 /* 0x02000154 */
@@ -314,7 +320,7 @@ extern u32 gForgingBook; /* forging book task (ForgingBook_*) */
 /* 0x02000470 */
 extern u32 gShadowRegistry; /* shadow registry task (ShadowRegistry_*) */
 /* 0x03002604 */
-extern u8 *gSolarController; /* solar sensor controller (Solar_*) */
+extern struct SolarController *gSolarController; /* solar sensor controller (Solar_*) */
 /* 0x030053F0 */
 extern u32 gScenePauseFlags; /* scene pause/mute flags (bit tests across effects and actors) */
 /* 0x02000060 */

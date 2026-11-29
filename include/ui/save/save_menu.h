@@ -23,8 +23,7 @@ struct SaveMenu {
     u32 flags;
     s32 localPlayer;
     u8 state, unknown1001[3];
-    s32 nameWindow; /* 0x1004 */
-    s32 windows[7];
+    s32 windows[8]; /* 0x1004: [0] shows the peer name */
     u8 entering, unknown1025;
     u16 timer, unknown1028, exitScript, unknown102C, skip, remaining, step;
 };

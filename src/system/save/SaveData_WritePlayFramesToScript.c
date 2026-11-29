@@ -6,5 +6,5 @@ void SaveData_WritePlayFramesToScript(void)
 {
     u32 buf[2];
     Script_ReadReference(buf);
-    Script_WriteReferenceValue(buf, 0, ((struct SessionSave *)gSessionState)->unknown0);
+    Script_WriteReferenceValue(buf, 0, gSessionState->playFrames);
 }

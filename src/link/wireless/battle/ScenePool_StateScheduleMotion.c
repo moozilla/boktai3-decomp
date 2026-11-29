@@ -6,13 +6,6 @@ s32 ScenePool_SelectStateAtPositionLimit(struct ScenePoolEntry *);
 void ScenePool_ApplyScheduledSpeedControl(struct ScenePoolActor *, struct ScenePoolEntry *);
 void ScenePool_UpdateLateralControlPulse(struct ScenePoolActor *, struct ScenePoolEntry *);
 void ScenePool_ScheduleSpeedControl(struct ScenePoolEntry *);
-static inline s32 RandomByte(const u16 *table)
-{
-    s32 value;
-    gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-    value = table[gRandomIndex];
-    return value & 0xff;
-}
 s32 ScenePool_StateScheduleMotion(void *manager, struct ScenePoolActor *actor,
                                   struct ScenePoolEntry *entry)
 {
@@ -25,18 +18,16 @@ s32 ScenePool_StateScheduleMotion(void *manager, struct ScenePoolActor *actor,
     }
     if (ScenePool_SelectStateAtPositionLimit(entry))
         return 0;
-    ScenePoolActor_SetStateFlags(actor, 0x10);
+    ScenePoolActor_SetStateFlags(actor, SCENE_POOL_ACTOR_DRIVEN);
     if (!entry->delayA) {
         ScenePool_ScheduleSpeedControl(entry);
-        /* The shared sampler (monster_particle_random.h) weights the table register as the ROM
-         * does: its statement macro doubles the table's refs (README fact 110). */
         if ((s32)(ParticleRandom_ReadSample(gRandomTable) & 0xff) <= 31) {
             s32 z = actor->position.z >> 12;
             if (z <= 18)
                 ScenePool_SetLateralControlSchedule(entry, 1, 3, 6);
             else if (z > 47)
                 ScenePool_SetLateralControlSchedule(entry, -1, 3, 6);
-            else if (RandomByte(gRandomTable) <= 127)
+            else if ((s32)(ParticleRandom_ReadDirectSample(gRandomTable) & 0xff) <= 127)
                 ScenePool_SetLateralControlSchedule(entry, 1, 3, 6);
             else
                 ScenePool_SetLateralControlSchedule(entry, -1, 3, 6);

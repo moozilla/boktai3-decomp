@@ -483,7 +483,7 @@ void Golem_ResumeRouteAfterControl(struct ChaseActor *actor)
                     SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000000);
                     SceneActorChase_ClearMotionFlagComponent(actor, bit);
                     control->mode = 0;
-                    control->counter = 0;
+                    control->targetId = 0;
                     control->timer = 0;
                 }
                 SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);

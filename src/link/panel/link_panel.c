@@ -389,7 +389,7 @@ s32 LinkPanel_InitFromScript(struct LinkPanel *panel)
     SetUpdate(panel, LinkPanel_UpdateConnection, 0);
     if (Script_GetKeywordValue('f', 0))
         ScreenTransition_SendCommand(2, 5, 4, 4, 4, 0xFFFF, 0);
-    gLinkPanel = (u32)panel;
+    gLinkPanel = panel;
     return 1;
 }
 
@@ -397,7 +397,7 @@ struct LinkPanel *LinkPanel_Create(void)
 {
     struct LinkPanel *panel;
     if (gLinkPanel != 0)
-        return (struct LinkPanel *)gLinkPanel;
+        return gLinkPanel;
     panel = Task_Create(0xb, 0xf78);
     if (panel != 0) {
         Task_SetCallbacks(panel, (void (*)(void *))LinkPanel_Update,

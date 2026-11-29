@@ -11,9 +11,9 @@ static inline s32 s08025FFC_Trunc12(s32 v)
 
 static inline u32 Impact_GetTerrainHeight(struct Pos16 *pos)
 {
-    u8 *props = cellProps(cellIndexAt(pos));
-    u32 type = *props >> 4;
-    u32 height = (*props & 0xf) << 8;
+    struct TerrainCell *props = cellProps(cellIndexAt(pos));
+    u32 type = props->shapeAndHeight >> 4;
+    u32 height = (props->shapeAndHeight & 0xf) << 8;
     switch (type) {
         case 1:
             height -= (u8)pos->z;

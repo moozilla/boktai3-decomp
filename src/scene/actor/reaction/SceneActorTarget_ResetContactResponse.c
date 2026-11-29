@@ -43,7 +43,7 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *inputActor)
     {
         struct SceneActorRegistryControl *control = &group->common.control;
         SceneActorChase_AndWordFlags(&a->base.behaviorFlags, ~0x141C0);
-        control->counter = zero;
+        control->targetId = zero;
         control->field14 = zero;
         control->timer = zero;
     }

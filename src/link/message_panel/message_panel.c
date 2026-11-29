@@ -112,7 +112,7 @@ void MessagePanel_RunOutcomeScript(struct MessagePanel *panel, u32 context, u32 
     } else {
         panel->result = result;
         if (result <= 31)
-            *(u32 *)gGameState->unk820 |= 1 << result;
+            gGameState->linkResultFlags |= 1 << result;
         if (panel->outcomeScript) {
             value = panel->result;
             args.count = 1;

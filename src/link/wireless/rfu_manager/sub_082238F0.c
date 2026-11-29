@@ -11,63 +11,63 @@ void sub_082238F0(u8 reset)
 {
     struct RfuLinkManager *m;
     u8 event = 0;
-    gRfuLinkManager.pcswitch_flag = event;
+    gRfuLinkManager.pcswitch_flag = 0;
     m = &gRfuLinkManager;
     if (reset) {
         RfuManager_ResetConnectionState();
-        m->state = 0x17;
+        m->state = LMAN_STATE_FORCED_STOP;
         return;
     }
     switch (m->state) {
-        case 5:
-            m->state = 8;
-            m->next_state = 0;
-            event = 0x13;
+        case LMAN_STATE_START_SEARCH_CHILD:
+            m->state = LMAN_STATE_WAIT_RECV_CHILD_NAME;
+            m->next_state = LMAN_STATE_READY;
+            event = LMAN_MSG_SEARCH_CHILD_PERIOD_EXPIRED;
             break;
-        case 6:
-        case 7:
-            m->state = 7;
-            m->next_state = 8;
+        case LMAN_STATE_POLL_SEARCH_CHILD:
+        case LMAN_STATE_END_SEARCH_CHILD:
+            m->state = LMAN_STATE_END_SEARCH_CHILD;
+            m->next_state = LMAN_STATE_WAIT_RECV_CHILD_NAME;
             break;
-        case 8:
-        case 15:
+        case LMAN_STATE_WAIT_RECV_CHILD_NAME:
+        case LMAN_STATE_SEND_CHILD_NAME:
             break;
-        case 9:
-            m->next_state = 0;
-            m->state = 0;
-            event = 0x21;
+        case LMAN_STATE_START_SEARCH_PARENT:
+            m->next_state = LMAN_STATE_READY;
+            m->state = LMAN_STATE_READY;
+            event = LMAN_MSG_SEARCH_PARENT_PERIOD_EXPIRED;
             break;
-        case 10:
-        case 11:
-            m->state = 0xB;
-            m->next_state = 0;
+        case LMAN_STATE_POLL_SEARCH_PARENT:
+        case LMAN_STATE_END_SEARCH_PARENT:
+            m->state = LMAN_STATE_END_SEARCH_PARENT;
+            m->next_state = LMAN_STATE_READY;
             break;
-        case 12:
-            m->next_state = 0;
-            m->state = 0;
-            event = 0x23;
+        case LMAN_STATE_START_CONNECT_PARENT:
+            m->next_state = LMAN_STATE_READY;
+            m->state = LMAN_STATE_READY;
+            event = LMAN_MSG_CONNECT_PARENT_FAILED;
             break;
-        case 13:
-        case 14:
-            m->state = 0xE;
+        case LMAN_STATE_POLL_CONNECT_PARENT:
+        case LMAN_STATE_END_CONNECT_PARENT:
+            m->state = LMAN_STATE_END_CONNECT_PARENT;
             break;
-        case 16:
+        case LMAN_STATE_START_LINK_RECOVERY:
             m->state = m->state_bak[0];
             m->next_state = m->state_bak[1];
             RfuManager_DisconnectAndWait(gRfuLinkStatus->linkLossSlotFlag);
             m->event.words.code = gRfuLinkStatus->linkLossSlotFlag;
-            RfuManager_NotifyEvent(0x33, 1);
+            RfuManager_NotifyEvent(LMAN_MSG_LINK_RECOVERY_FAILED_AND_DISCONNECTED, 1);
             return;
-        case 17:
-        case 18:
-            m->state = 0x12;
+        case LMAN_STATE_POLL_LINK_RECOVERY:
+        case LMAN_STATE_END_LINK_RECOVERY:
+            m->state = LMAN_STATE_END_LINK_RECOVERY;
             break;
         default:
-            m->next_state = 0;
-            m->state = 0;
-            event = 0x43;
+            m->next_state = LMAN_STATE_READY;
+            m->state = LMAN_STATE_READY;
+            event = LMAN_MSG_MANAGER_STOPPED;
             break;
     }
-    if (m->state == 0)
+    if (m->state == LMAN_STATE_READY)
         RfuManager_NotifyEvent(event, 0);
 }

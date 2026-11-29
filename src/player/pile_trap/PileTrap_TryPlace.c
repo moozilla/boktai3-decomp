@@ -8,7 +8,7 @@ s32 PileTrap_TryPlace(void *task, struct SceneVec *source)
     struct SceneVec *position;
     s32 x, y, z;
     s32 cell = cellIndexAt((struct Pos16 *)source);
-    u32 flags = ((struct SceneCell *)cellProps(cell))->flags;
+    u32 flags = cellProps(cell)->flags;
 
     if (flags & 0x1083)
         return 0;

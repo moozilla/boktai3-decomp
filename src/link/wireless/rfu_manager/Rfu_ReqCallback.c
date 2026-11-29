@@ -1,27 +1,23 @@
 #include "global.h"
+#include "lib/rfu/rfu_compat.h"
 #include "link/wireless/rfu_manager.h"
 
-extern u8 *gRfuLinkStatus;
 void RfuManager_UpdateLinkRecovery(u16);
 void RfuManager_CompletePendingMscCycle(void);
-u16 rfu_UNI_PARENT_getDRAC_ACK(u8 *);
-void Callback_InvokeActor(u16, u32);
-void rfu_waitREQComplete(void);
 
-void Rfu_ReqCallback(u16 a)
+void Rfu_ReqCallback(u16 reqCommandId)
 {
-    u8 saved = gRfuLinkManager.active;
-    u8 zero, ack;
-    u32 cb;
+    u8 active = gRfuLinkManager.active;
+    u8 ack;
+
     gRfuLinkManager.active = 0;
     gRfuLinkManager.msc_exe_flag = 1;
-    zero = *gRfuLinkStatus;
-    if (zero == 0) {
-        RfuManager_UpdateLinkRecovery(a);
+    if (gRfuLinkStatus->parentChild == MODE_CHILD) {
+        RfuManager_UpdateLinkRecovery(reqCommandId);
         if (gRfuLinkManager.childClockSlave_flag != 1) {
             RfuManager_CompletePendingMscCycle();
-            gRfuLinkManager.msc_exe_flag = zero;
-            gRfuLinkManager.active = saved;
+            gRfuLinkManager.msc_exe_flag = 0;
+            gRfuLinkManager.active = active;
             return;
         }
     } else {
@@ -29,14 +25,13 @@ void Rfu_ReqCallback(u16 a)
             gRfuLinkManager.parentAck_flag |= ack;
         }
     }
-    cb = gRfuLinkManager.unk44;
-    if (cb != 0) {
-        Callback_InvokeActor(a, cb);
+    if (gRfuLinkManager.mscCallback != NULL) {
+        gRfuLinkManager.mscCallback(reqCommandId);
         rfu_waitREQComplete();
         if (gRfuLinkManager.childClockSlave_flag == 2) {
             RfuManager_CompletePendingMscCycle();
         }
     }
     gRfuLinkManager.msc_exe_flag = 0;
-    gRfuLinkManager.active = saved;
+    gRfuLinkManager.active = active;
 }

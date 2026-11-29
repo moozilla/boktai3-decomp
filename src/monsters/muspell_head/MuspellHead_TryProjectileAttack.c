@@ -32,7 +32,7 @@ u32 MuspellHead_TryProjectileAttack(struct MuspellHead *head)
                 sample.x = head->sprite.position.x + Div(delta.x * i, 4);
                 sample.y = head->sprite.position.y + Div(delta.y * i, 4);
                 sample.z = head->sprite.position.z + Div(delta.z * i, 4);
-                if ((((cellProps(cellIndexAt((struct Pos16 *)&sample)))[0] & 15u) << 8) >
+                if (((cellProps(cellIndexAt((struct Pos16 *)&sample))->shapeAndHeight & 15u) << 8) >
                     head->sprite.position.y + 128)
                     break;
                 if (i == 4) {

@@ -2,6 +2,7 @@
 #include "gba/io_reg.h"
 #include "scene/areas/area_effect_link.h"
 #include "engine/ram.h"
+#include "link/selection/link_selection_mode.h"
 u8 LinkSession_ConsumeStateEntry(void *);
 s32 LinkSession_CheckSessionReady(void *);
 void LinkSession_BeginShutdown(void *, void *);
@@ -23,19 +24,19 @@ static inline u16 Slot(struct AreaEffectLinkState *p, s32 i)
 }
 static inline u8 ModeLeave(u32 value)
 {
-    if ((value & 0x3c00) == 0x3400)
+    if ((value & LINK_SELECTION_MODE_MASK) == 0x3400)
         return 1;
     return 0;
 }
 static inline u8 ModeInput(u32 value)
 {
-    if ((value & 0x3c00) == 0xc00)
+    if ((value & LINK_SELECTION_MODE_MASK) == 0xc00)
         return 1;
     return 0;
 }
 static inline u8 ModeCancel(u32 value)
 {
-    if ((value & 0x3c00) == 0x2800)
+    if ((value & LINK_SELECTION_MODE_MASK) == 0x2800)
         return 1;
     return 0;
 }

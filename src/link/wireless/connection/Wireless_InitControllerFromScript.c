@@ -15,7 +15,7 @@ s32 Wireless_InitControllerFromScript(WirelessController *p)
 
     p->shutdownRequested = 0;
     WirelessController_ResetSession(p);
-    WirelessController_SetOperation(p, 1);
+    WirelessController_SetOperation(p, WIRELESS_OP_INIT_LINK_CALLBACKS);
 
     p->connectionScript = (void *)Script_GetKeywordValue('p', 0);
     if (!Script_SeekToKeyword('a') || !(p->gameNameScript = Script_GetTextSourcePc()))

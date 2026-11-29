@@ -72,7 +72,7 @@ void PauseMenu_ClearItemSlotValues(void)
 void PauseMenu_ClearEquippedItemState(void)
 {
     struct SceneValueEquipment *equipment =
-        Inventory_GetEquipmentEntry(*(gGameState->inventory + (s16)gGameState->unk50));
+        Inventory_GetEquipmentEntry(*(gGameState->inventory + gGameState->itemSlot));
     equipment->condition = 0;
 }
 
@@ -137,9 +137,9 @@ u32 SceneHud_CanApplySelectedAction(u32 action)
                 return 1;
             break;
         case 5:
-            if (*(gGameState->inventory + (s16)gGameState->unk50) < 0)
+            if (*(gGameState->inventory + gGameState->itemSlot) < 0)
                 return 0;
-            Inventory_GetEquipmentEntry(*(gGameState->inventory + (s16)gGameState->unk50));
+            Inventory_GetEquipmentEntry(*(gGameState->inventory + gGameState->itemSlot));
             break;
     }
     return 0;

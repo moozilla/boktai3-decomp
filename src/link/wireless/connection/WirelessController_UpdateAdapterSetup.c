@@ -6,13 +6,6 @@ void Memory_Clear(void *, int);
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
 #include "engine/math/monster_particle_random.h"
-static inline void setOperation(struct Engine *p, int op, int zero)
-{
-    p->operationStage = zero;
-    p->operation = op;
-    p->operationFrame = zero;
-    p->operationEntered = 1;
-}
 int Wireless_CheckAdapterReady(void);
 int Script_ParseStringRef(const void *);
 const u8 *Text_LookupString(int);
@@ -40,7 +33,7 @@ int WirelessController_UpdateAdapterSetup(struct Engine *p)
     }
     switch (Wireless_CheckAdapterReady()) {
         case -1:
-            setOperation(p, 27, 0);
+            WirelessController_SetOperation(p, WIRELESS_OP_WAIT_FOR_RESET);
             break;
         case 0:
             p->adapterDelay = 60;
@@ -54,7 +47,7 @@ int WirelessController_UpdateAdapterSetup(struct Engine *p)
             const u8 *name;
             u8 *userName;
             u8 *gameName;
-            setOperation(p, 3, 0);
+            WirelessController_SetOperation(p, 3);
             base = Script_ParseStringRef(p->gameNameScript);
             source.halves[0] = (u16)RANDOM_TABLE_ADDR;
             source.halves[1] = RANDOM_TABLE_ADDR >> 16;

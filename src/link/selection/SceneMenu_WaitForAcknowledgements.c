@@ -31,7 +31,7 @@ s32 SceneMenu_WaitForAcknowledgements(struct AreaEffectLinkState *p)
     i = 0;
     count = p->participantCount;
     if (completed < count) {
-        mask = 0x3C00;
+        mask = LINK_SELECTION_MODE_MASK;
         do {
             u16 v = ReadInput(p, i);
             if (LinkSelection_IsReady(v, mask) && (v & 0x3F) == 1)

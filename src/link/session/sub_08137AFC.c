@@ -63,13 +63,12 @@ static inline u8 MoveTo(struct ChaseActor *actor, struct SceneActorChaseGroup *g
 u32 sub_08137AFC(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
+    struct Player **slots;
     s32 best = FindNearestEligiblePlayer(actor);
 
     if (best < 0)
         return 0;
-    {
-        struct Player **slots = gPlayers;
-        MoveTo(actor, group, &slots[best]);
-    }
+    slots = gPlayers;
+    MoveTo(actor, group, &slots[best]);
     return 1;
 }

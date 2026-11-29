@@ -8,11 +8,9 @@ struct LinkScriptArgs {
 void Script_Call(u32, struct LinkScriptArgs *);
 static inline u8 *LinkSession_GetData(struct AreaEffectLinkState *p)
 {
-    u8 *flag;
     if (!p)
         return NULL;
-    flag = &p->unavailable;
-    if (*flag)
+    if (p->unavailable)
         return NULL;
     return p->sessionData;
 }

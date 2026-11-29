@@ -46,7 +46,7 @@ void Player_UpdateActionPhase(struct Player *p)
         }
         case 2:
             Player_SetSecondaryActionFlags(p, 8);
-            Callback_InvokeActor(p, (void *)p->triggerAnimationCallback);
+            Callback_InvokeActor(p, p->triggerAnimationCallback);
             Player_SynchronizeColliderState(p);
             break;
     }

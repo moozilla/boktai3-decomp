@@ -7,7 +7,7 @@ void Script_WriteReferenceValue(void *, s32, s32);
 void SaveData_WritePlayTimeToScript(void)
 {
     u32 context[2];
-    s32 q = Div(((struct SessionSave *)gSessionState)->unknown0, 60);
+    s32 q = Div(gSessionState->playFrames, 60);
     s32 r;
     Mod(q, 60);
     q = Div(q, 60);
