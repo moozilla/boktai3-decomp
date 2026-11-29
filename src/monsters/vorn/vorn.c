@@ -21,13 +21,13 @@
 #include "scene/actor/scene_actor_init_actor.h"
 #include "ui/hud/damage_number_display.h"
 
-void Vorn_OnContactEvent(u8 *unused, struct ContactCollider *collider, struct ChaseActor *ctx)
+void Vorn_OnContactEvent(u8 *unused, struct ContactCollider *collider, struct ChaseActor *actor)
 {
     int mask;
     u32 *flags;
-    if ((SceneActor_ActionsBlocked(ctx) == 0) && (collider->contactFlags & 0xF)) {
-        ctx->base.counter304 = collider->collisionId;
-        flags = &ctx->base.statusFlags;
+    if ((SceneActor_ActionsBlocked(actor) == 0) && (collider->contactFlags & 0xF)) {
+        actor->base.counter304 = collider->collisionId;
+        flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
     }
