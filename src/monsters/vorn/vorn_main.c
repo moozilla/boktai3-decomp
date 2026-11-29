@@ -2258,6 +2258,7 @@ u8 SceneActor_DispatchContextAction(struct Vorn *q, u32 reset)
     struct Vorn *p = q;
     u16 *flags;
     u32 first;
+    u32 mask;
     if (TestActor(p, 1)) {
         if (reset == 1) {
             q->field69E = 0;
@@ -2266,12 +2267,10 @@ u8 SceneActor_DispatchContextAction(struct Vorn *q, u32 reset)
         Vorn_BeginResponsePursuit(p, reset, gUnk_0824E230, 0x60B);
         return 1;
     }
-    {
-        u32 mask = 4;
-        first = q->flags6D4 & mask;
-        flags = &q->flags6D4;
-        first = TestValue(first);
-    }
+    mask = 4;
+    first = q->flags6D4 & mask;
+    flags = &q->flags6D4;
+    first = TestValue(first);
     if (first) {
         if (reset == 1)
             q->pursuitCooldown = 0;
