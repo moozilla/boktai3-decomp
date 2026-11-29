@@ -2121,8 +2121,7 @@ void Axe_EmitMotionTrail(struct ChaseActor *actor)
     sprite = (void *)((u8 *)sprite + 0x708);
     PlayerCue_StepSequence((void *)sprite, &trail->trail[trail->nextTrail].sequence);
     {
-        u32 offset = ((struct Axe *)context)->nextTrail * sizeof(struct AxeTrailSlot);
-        u8 *slot = context + offset;
+        u8 *slot = context + (((struct Axe *)context)->nextTrail * sizeof(struct AxeTrailSlot));
         *((struct ContactPosition *)(slot + 0x724)) = actor->base.body.position;
     }
     {
@@ -2134,8 +2133,7 @@ void Axe_EmitMotionTrail(struct ChaseActor *actor)
     }
     {
         u32 offset = ((struct Axe *)context)->nextTrail * sizeof(struct AxeTrailSlot);
-        u8 *slot = context + offset;
-        *((u16 *)(slot + 0x764)) = 8;
+        *((u16 *)((context + offset) + 0x764)) = 8;
     }
     sourceDrawable = actor->base.drawable;
     slotBase = context + ((((struct Axe *)context)->nextTrail) * sizeof(struct AxeTrailSlot));
