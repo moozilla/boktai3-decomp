@@ -25,12 +25,7 @@ s32 Math_Atan2(s32, s32);
 s32 Callback_InvokeActor(void *, void *);
 
 /* The block at 0x3F0 of the control context; the position curve writes its position at 0x3FC. */
-struct StoredCurve {
-    u8 unknown0[0xC];
-    struct ContactPosition position;
-};
-
-static inline u8 ApproachStoredPoint(struct ChaseActor *actor, struct StoredCurve *curve,
+static inline u8 ApproachStoredPoint(struct ChaseActor *actor, struct SceneActorStoredCurve *curve,
                                      s32 inSpeed)
 {
     struct SceneActorBody *motion = &actor->base.body;
@@ -77,7 +72,7 @@ void SceneActorControl_WanderAroundPlayer(struct ChaseActor *actor)
         context->swayStep = 1;
     }
     SceneActorControl_TickSway(actor);
-    if (ApproachStoredPoint(actor, (struct StoredCurve *)body->unknown3F0,
+    if (ApproachStoredPoint(actor, &body->curve,
                             Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
         if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
             struct ContactPosition target;
@@ -130,7 +125,7 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
         }
     } else {
         SceneActorControl_TickSway(actor);
-        if (ApproachStoredPoint(actor, (struct StoredCurve *)body->unknown3F0,
+        if (ApproachStoredPoint(actor, &body->curve,
                                 Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
             if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
                 struct ContactPosition target;
@@ -287,7 +282,7 @@ void SceneActorControl_UpdateWanderTarget(struct ChaseActor *actor)
         SceneActorPlacement_SetFlags(0x800, &actor->base);
     }
     SceneActorControl_TickSway(actor);
-    if (ApproachStoredPoint(actor, (struct StoredCurve *)body->unknown3F0,
+    if (ApproachStoredPoint(actor, &body->curve,
                             Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
         if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
             Trigger_ConsumePending(actor->base.receiver, 1);
