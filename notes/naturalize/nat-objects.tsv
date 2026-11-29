@@ -1775,3 +1775,4 @@ src/effects/sprites/staged_effect.c	StagedEffect_BlendAndShake	minor	-	1
 src/effects/sprites/ballistic_trail.c	BallisticTrail_IsBelowHeightLimit	minor	-	2	
 src/effects/screen/background_flash/BackgroundFlash_Initialize.c	BackgroundFlash_Initialize	minor	-	1	
 src/effects/sprites/projectile_effects.c	ProjectileEffect_InitThresholdSprite	minor	-	1	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_EmitParticle	minor	-	2	screen projection helpers stay
