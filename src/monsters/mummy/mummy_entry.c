@@ -261,17 +261,13 @@ void Mummy_UpdateDying(struct ChaseActor *actor, s32 frame)
     u32 mask;
     if (SceneActorReaction_TakePrepared(actor)) {
         u32 test;
-        u16 *flags;
-        u32 value;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 8);
         test = 2;
-        flags = &actor->base.motionFlags;
-        value = *flags;
-        test &= value;
+        test &= actor->base.motionFlags;
         if (test == 0) {
             test = 1;
-            test |= value;
-            *flags = test;
+            test |= actor->base.motionFlags;
+            actor->base.motionFlags = test;
         }
     }
     if (Mod(frame, 60) == 0) {
