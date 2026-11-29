@@ -141,16 +141,15 @@ void Presentation_UpdateActorGraphic(struct SelectionMenu *p, u32 fallback)
 {
     u8 *actor = Inventory_GetEquipmentEntry(p->selectedSlot);
     u8 data[32];
+    u32 resource;
     if (*actor != 255) {
         ActionRecord_CopyFromEntry(actor, data);
         MessageWindow_SetMessageTable(p->actorMessages);
         Presentation_ApplyGraphicData(data, p->graphicData);
         Presentation_ApplyGraphicSettings(actor, p->actorMessages);
-        {
-            u32 resource = Presentation_SelectGraphicResource(actor);
-            AnimSprite_Show(&p->highlight);
-            Anim_LoadKeyframe(&p->highlight, &p->iconResource, (u16)resource, 0);
-        }
+        resource = Presentation_SelectGraphicResource(actor);
+        AnimSprite_Show(&p->highlight);
+        Anim_LoadKeyframe(&p->highlight, &p->iconResource, (u16)resource, 0);
     } else {
         MessageWindow_Clear();
         if (!fallback)
