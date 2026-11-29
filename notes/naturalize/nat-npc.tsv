@@ -1939,3 +1939,4 @@ src/bosses/hresvelgr/sub_0819B410.c	sub_0819B410	contrived	-	14	no goto now; out
 src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_FindFreeSlot	contrived	-	2	nothing
 src/bosses/vanargand/vanargand_parts.c	PairedSceneActor_UpdateHalves	contrived	-	6	pauseMask = 4 stays (the ROM keeps the 4 in a register across the loop)
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartMotion	contrived	-	25	position pointers root/origin/anchor/row20/row21 and the j[table] index order stay (loop strength reduction picks different registers without them)
+src/bosses/vanargand/Vanargand_UpdateAnimationAndTargets.c	Vanargand_UpdateAnimationAndTargets	contrived	-	8	owner alias and the in-loop base pointer stay (one load moves without them)

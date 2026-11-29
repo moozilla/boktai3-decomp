@@ -63,18 +63,16 @@ void Vanargand_UpdateAnimationAndTargets(struct VanargandTargets *p)
     PositionedEffect_InterpolateArcNodes(p->arc);
     PositionedEffect_UpdateVectors(p->animation);
     SceneActors_UpdateTargetMetrics(owner);
-    i = 0;
-    if (i < p->targetCount) {
+    for (i = 0; i < p->targetCount; i++) {
         struct SceneActorBody *base = &owner->sprite;
-        do {
-            if (owner->targets[i]) {
-                s32 x = owner->targets[i]->x - base->position.x;
-                s32 z = owner->targets[i]->z - base->position.z;
-                owner->bearings[i] = Math_Atan2(x, z);
-                owner->distances[i] = x * x + z * z;
-            }
-            i++;
-        } while (i < p->targetCount);
+
+        if (owner->targets[i]) {
+            s32 x = owner->targets[i]->x - base->position.x;
+            s32 z = owner->targets[i]->z - base->position.z;
+
+            owner->bearings[i] = Math_Atan2(x, z);
+            owner->distances[i] = x * x + z * z;
+        }
     }
     if ((u32)p->distances[0] <= 0x3FFFF) {
         if (p->player->tetherMode != 24)
