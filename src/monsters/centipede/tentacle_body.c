@@ -478,12 +478,12 @@ void CentipedeBody_UpdateAttackRecovery(struct ChaseActor *actor, s32 frame)
     if (actor->base.field2B2)
         actor->base.field2B2 = 0;
     CentipedeBody_GetDirectionFrame(actor->base.body.direction, &variant, &flags);
-    CentipedeBody_SelectAnimation((void *)actor, entry[17].value, variant, flags);
+    CentipedeBody_SelectAnimation(&actor->base, entry[17].value, variant, flags);
     CentipedeBody_ResetDirectionalAnimations(actor->base.context, 18);
     Centipede_UpdateSegmentPositions(actor, 20, 25600);
     if (frame > 40) {
         CentipedeBody_GetDirectionFrame(actor->base.body.direction, &variant, &flags);
-        CentipedeBody_SelectAnimation((void *)actor, entry[14].value, variant, flags);
+        CentipedeBody_SelectAnimation(&actor->base, entry[14].value, variant, flags);
         CentipedeBody_RefreshDirectionalAnimations(actor->base.context, 15);
         actor->base.stepDone = 1;
     }
