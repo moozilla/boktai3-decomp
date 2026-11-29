@@ -549,7 +549,7 @@ void Spider_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     u32 *stateFlags;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
-        SceneActorPlacement_PlayCategoryEventSound((void *)actor);
+        SceneActorPlacement_PlayCategoryEventSound(actor);
         actor->base.defeatTimer = 60;
         {
             u32 index = (gRandomIndex + 1) & 1023;
@@ -557,16 +557,10 @@ void Spider_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             gRandomIndex = index;
             index *= 2;
             {
-                const u16 *table = (const u16 *)0x0203B400;
-                {
-                    const u16 *entry = (void *)(index + (u32)table);
-                    value = *entry;
-                }
-                {
-                    u8 *field = (u8 *)actor + 0x2BA;
-                    *field = value;
-                }
+                const u16 *entry = (void *)(index + (u32)((const u16 *)0x0203B400));
+                value = *entry;
             }
+            *((u8 *)actor + 0x2BA) = value;
         }
         actor->base.unknown2BA[1] = 1;
     }
