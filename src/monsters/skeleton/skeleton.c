@@ -470,7 +470,7 @@ u32 Actor_StepTowardTargetAxis(struct ChaseActor *actor, struct ActorSprite *tar
     s32 dz = target->z - actor->base.body.position.z;
     u8 angle;
 
-    if ((u32)abs(dx) <= nearX && (u32)abs(dz) <= nearZ) {
+    if (abs(dx) <= nearX && abs(dz) <= nearZ) {
         if (abs(dx) > abs(dz))
             dz = 0;
         else
