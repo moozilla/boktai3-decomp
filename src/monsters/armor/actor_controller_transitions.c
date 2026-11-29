@@ -28,14 +28,14 @@ void ActorController_UpdateResetMotionTransition(struct SceneCombatActor *actor,
             actor->actionPhase++;
             actor->actionReady = 0;
             Armor_StartFullPaletteRestoreDelay(actor);
-            if (setSpeed != 0)
+            if (setSpeed)
                 actor->animationDuration = 120;
             ActorController_SelectDefenseColliders(actor);
             ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
             actor->flags &= ~0x20;
             break;
         case 1:
-            if (actor->animationComplete != 0) {
+            if (actor->animationComplete) {
                 actor->actionPhase = 0xFF;
                 actor->actionReady = 1;
             }

@@ -2071,3 +2071,4 @@ src/monsters/ivy/ivy_child.c	Ivy_UpdateDefeatBurst	minor	-	0	automatic pass remo
 src/monsters/axe/actor_phase.c	ActorPhase_UpdateAcceleratingTrail	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (decl-order,magic-numbers) did not come out that way
 src/monsters/axe/axe.c	Axe_UpdateTrailFadeIn	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (pointer-temp,decl-order) did not come out that way
 src/monsters/axe/axe.c	Axe_UpdateTargetWindup	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise) did not come out that way
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateResetMotionTransition	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (flag-accessor,magic-numbers) did not come out that way
