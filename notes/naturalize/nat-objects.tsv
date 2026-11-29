@@ -2664,3 +2664,4 @@ src/ui/town/solar_bank/SpriteMenu_InitBackground.c	SpriteMenu_InitBackground	min
 src/ui/town/solar_bank/SolarBank_Init.c	SolarBank_Init	minor	-	1	pass2: known-zero reuse removed
 src/ui/town/storage/Storage_InitEntries.c	Storage_InitEntries	minor	-	1	pass2: known-zero reuse removed
 src/ui/town/dark_loan.c	DarkLoan_ShowCompletionMessage	minor	-	1	pass2: typed GameState field replaces the offset casts (all users)
+src/ui/town/storage/Storage_ShowConsumableDescription.c	Storage_ShowConsumableDescription	minor	-	2	pass2: bare block removed

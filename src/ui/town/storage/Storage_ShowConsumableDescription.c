@@ -17,6 +17,7 @@ struct StoragePanel {
 void Storage_ShowConsumableDescription(struct StoragePanel *panel)
 {
     s32 item;
+    s32 text;
     if (panel->selection <= 7) {
         item = *(panel->items[panel->savedSelection] + gGameState->table160);
     } else
@@ -34,11 +35,9 @@ void Storage_ShowConsumableDescription(struct StoragePanel *panel)
         ScrollingDialogue_SetNumberArgument(1, 999);
         MessageWindow_SetDisplayMode(1);
         MessageWindow_ShowMessage(item);
-        {
-            s32 text = Script_ParseStringRef(panel->consumableText);
-            text += 48;
-            text += item;
-            ScrollingDialogue_SetScript(Text_LookupString(text));
-        }
+        text = Script_ParseStringRef(panel->consumableText);
+        text += 48;
+        text += item;
+        ScrollingDialogue_SetScript(Text_LookupString(text));
     }
 }
