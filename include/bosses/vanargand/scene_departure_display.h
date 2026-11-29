@@ -6,6 +6,7 @@
 #include "engine/math/scene_vec.h"
 #include "scene/actor/scene_event_dispatch.h"
 #include "ui/hud/damage_number_display.h"
+#include "bosses/state_actor_action_entry.h"
 
 struct DepartureDrawable {
     struct ContactSwarmSprite sprite;
@@ -135,4 +136,15 @@ static inline void DepartureActor_EnterDisplay(struct DepartureActor *input)
         PlayerCue_StepSequenceEnded(&accent->sprite, &accent->sequence);
     }
 }
+
+/* Install a head behavior: restart its frame count, mark the change for its first frame and
+ * restart the reaction substate (SceneActorState_EnterAction without a state id). */
+static inline void VanargandHead_TransitionTo(struct StateActor *actor, void *callback)
+{
+    actor->actionCallback = callback;
+    actor->callbackFrame = 0;
+    actor->actionChanged = 1;
+    SceneActorState_EnterReactionPhase(actor, 0);
+}
+
 #endif
