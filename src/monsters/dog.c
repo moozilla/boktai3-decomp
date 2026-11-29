@@ -938,7 +938,9 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
     struct Dog *context;
     u32 palette;
     struct SceneActorEffectsOffset position;
-    s32 responseValue, spawned, health;
+    s32 responseValue, health;
+    s32 dx;
+    s32 dz;
     if (SceneActorChase_Test(gEngineFlags, 0x4800))
         return;
     if (contact->contactFlags != 1)
@@ -947,7 +949,7 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
     palette = actor->base.paletteOffset;
     if (context->stolenSlot >= 0)
         return;
-    if (palette != 0 && palette != 2)
+    if (palette && palette != 2)
         return;
     position = *(struct SceneActorEffectsOffset *)&((struct SceneActorChasePlayer *)gPlayers[0])
                     ->target.position;
@@ -955,9 +957,8 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
     if (!InventorySlot_PickRandom(&context->stolenSlot, &context->stolenKind,
                                   &context->stolenParameter))
         return;
-    spawned = FloatingItemEffect_Spawn(0, context->stolenKind, 3, 0, &position,
-                                       &actor->base.body.position, 24, actor);
-    if (spawned < 0) {
+    if (FloatingItemEffect_Spawn(0, context->stolenKind, 3, 0, &position,
+                                 &actor->base.body.position, 24, actor) < 0) {
         SceneActorChase_SetFlagComponent((struct SceneActorChaseFlags16 *)&context->stolenSlot,
                                          0xFFFF);
         return;
@@ -991,13 +992,10 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
         actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
     else if (!actor->base.tracking.target)
         return;
-    {
-        struct SceneActorChaseTarget *target = actor->base.tracking.target;
-        s32 dx = target->position.x - actor->base.body.position.x;
-        s32 dz = target->position.z - actor->base.body.position.z;
-        actor->base.tracking.heading = Math_Atan2(dx, dz);
-        actor->base.tracking.distance = dx * dx + dz * dz;
-    }
+    dx = actor->base.tracking.target->position.x - actor->base.body.position.x;
+    dz = actor->base.tracking.target->position.z - actor->base.body.position.z;
+    actor->base.tracking.heading = Math_Atan2(dx, dz);
+    actor->base.tracking.distance = dx * dx + dz * dz;
 }
 
 u32 DebrisMote_CreateWithOptions(void *, void *, s32, s32, s32);
