@@ -1728,3 +1728,4 @@ src/objects/items/collectible/Collectible_OnPickup.c	Collectible_OnPickup	minor	
 src/objects/items/collectible/Collectible_OnContact.c	Collectible_OnContact	minor	-	0	unchanged: plain |= and & load the field before the constant; the mask local fixes the order
 src/objects/loot_deposits/sub_08104748.c	sub_08104748	minor	-	0	unchanged: the ROM copies the entry pointer at entry; dropping the alias loses that copy
 src/objects/loot_deposits/LootDeposit_CreateFromScript.c	LootDeposit_CreateFromScript	minor	-	2	local names for the script collider values; the two shadow calls stay (the ROM has both) and the HUD id cast stays
+src/objects/loot_deposits/LootDepositCallbackPool_DestroyEntries.c	LootDepositCallbackPool_DestroyEntries	minor	-	1	raw member offsets replaced by fields
