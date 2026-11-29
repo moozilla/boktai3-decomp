@@ -388,7 +388,7 @@ void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *a
             Sound_PlaySongChecked(0xC1);
             break;
         case 1:
-            if (actor->animationComplete != 0) {
+            if (actor->animationComplete) {
                 Armor_SetAnimationFromStart(actor,
                                             &gUnk_0824ED88[((actor->heading + 0x60) >> 6) & 3]);
                 actor->actionPhase = 0xFF;
