@@ -2030,3 +2030,4 @@ src/link/wireless/connection/Wireless_SelectParentFromInput.c	Wireless_SelectPar
 src/bosses/nidhoggr/NidhoggrEffect_TickSpriteLifetime.c	NidhoggrEffect_TickSpriteLifetime	minor	-	0	step the sequence directly and drop the argument copy
 src/ui/books/monster_book/monster_book.c	MonsterBook_SetupPageBackgrounds	minor	-	0	write the constant where it is used
 src/ui/dialogue/dialogue_transition.c	DialogueTransition_UpdateHold	minor	-	0	drop the unneeded casts
+src/ui/dialogue/text_window/TextWindow_Find.c	TextWindow_Find	minor	-	0	drop the unneeded casts
