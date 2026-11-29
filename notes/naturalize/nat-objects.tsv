@@ -1234,3 +1234,5 @@ src/scene/actor/placement/SceneActorEffects_ReleaseResources.c	SceneActorEffects
 src/scene/actor/placement/SceneActorPlacement_EmitTimedParticles.c	SceneActorPlacement_EmitTimedParticles	contrived	-	54	byte-assembled random table pointer (scope fact 48) stays; the shared halves union adds a stack word
 src/scene/actor/reaction/SceneActorContacts_TestPlayerCondition.c	SceneActorContacts_TestPlayerCondition	contrived	-	40	TestCondition goto/result form stays; early-return and switch forms move the return blocks
 src/scene/actor/reaction/SceneActorContacts_ReleaseInvalidOwners.c	SceneActorContacts_ReleaseInvalidOwners	contrived	-	16	hoisted mask locals, Unavailable saved-pointer helper and reused cooldown value stay (literals are not hoisted)
+src/scene/actor/reaction/SceneActorContacts_EvaluateCandidate.c	SceneActorContacts_EvaluateCandidate	contrived	-	5	goto halved-range paths, delta pointer and self alias stay; each plain form spreads through register allocation
+src/scene/actor/reaction/SceneActorControl_UpdateContactRelease.c	SceneActorControl_UpdateContactRelease	contrived	-	14	unused RelativeAngle call and Angle helpers stay
