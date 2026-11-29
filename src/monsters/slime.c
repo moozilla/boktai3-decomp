@@ -886,7 +886,7 @@ static inline void Slime_SetFlags2D6(struct ChaseActor *actor, u32 bits)
 
 u32 Slime_TryEnrage(struct ChaseActor *actor)
 {
-    struct Slime *q = actor->base.context;
+    struct Slime *context = actor->base.context;
     s32 dy;
     actor->base.field2C2 = 0x40;
     if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2))
@@ -899,7 +899,7 @@ u32 Slime_TryEnrage(struct ChaseActor *actor)
         return 0;
     if (actor->base.tracking.distance > actor->base.tracking.limit)
         return 0;
-    if (actor->base.health < q->halfHealth || Slime_HasContextFlag(q, 8)) {
+    if (actor->base.health < context->halfHealth || Slime_HasContextFlag(context, 8)) {
         Slime_SetFlags2D6(actor, 0x80);
         {
             struct SceneActorChaseTracking *p = &actor->base.tracking;
@@ -908,7 +908,7 @@ u32 Slime_TryEnrage(struct ChaseActor *actor)
             p->flags = mask;
         }
         actor->base.field2C2 = 0x20;
-        q->enrageCount++;
+        context->enrageCount++;
     } else {
         Slime_SetFlags2D6(actor, 0x100);
     }
