@@ -175,7 +175,7 @@ void SceneActor_EndLinkedReaction(struct ChaseActor *actor);
 
 void Ghost_GetDirectionalFrame(u16 heading, s32 *variant, s32 *flags);
 
-void Ghost_StartMovementToPosition(struct ChaseActor *s, s16 *v);
+void Ghost_StartMovementToPosition(struct ChaseActor *s, struct ContactPosition *v);
 
 void Ghost_ClearActionFlags(struct ChaseActor *s);
 
