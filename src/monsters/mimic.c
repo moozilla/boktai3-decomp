@@ -664,7 +664,7 @@ void Mimic_BeginTargetResponse(struct ChaseActor *actor)
     s32 mask;
     u16 *p;
     actor->base.body.direction = actor->base.tracking.heading;
-    SceneActorAttachment_ReplaceResponseSlot((u8 *)actor, 0, 0, actor->base.category);
+    SceneActorAttachment_ReplaceResponseSlot(actor, 0, 0, actor->base.category);
     SceneActorBehavior_CallActionScript((u8 *)actor);
     h = (u16 *)&actor->group.common.gate.flags;
     {
