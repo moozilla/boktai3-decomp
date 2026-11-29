@@ -127,11 +127,10 @@ void Hresvelgr_EmitFacingMotion(struct ActorReaction *input)
 void Hresvelgr_SetPartApproachMotion(struct ActorReaction *actor, s32 radius, s32 speed, u32 part)
 {
     struct ContactPosition offset;
+    struct ContactPosition *target;
     MotionPolar(&offset, ((actor->motionFacing >> 1) << 6) + 128, radius);
-    {
-        struct ContactPosition *target = actor->parts[part];
-        Add(&offset, target, &offset);
-    }
+    target = actor->parts[part];
+    Add(&offset, target, &offset);
     Difference(&actor->velocity, &offset, &actor->position);
     Normalize(&actor->velocity, speed);
 }
