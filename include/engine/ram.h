@@ -234,7 +234,7 @@ extern struct RegionList *gRegionList;
 /* 0x030054D0 */
 extern struct Snapshot gSnapshot;
 /* 0x02000054 */
-extern u32 gShadowManager; /* shadow task singleton (Shadow_*) */
+extern struct TerrainShadowManager *gShadowManager; /* shadow task singleton (Shadow_*) */
 /* 0x02000058 */
 extern u32 gScaledShadowManager; /* scaled shadow manager singleton (ScaledShadow_*) */
 /* 0x0200005C */

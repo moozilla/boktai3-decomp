@@ -3552,3 +3552,4 @@ src/monsters/golem/golem_main_2.c	Golem_ChargeOrApproach	minor	-	1	pass2: skippe
 src/monsters/armor/actor_controller_requests.c	DirectionalActor_TryBeginState	minor	-	1	pass2: both bare masks named
 src/monsters/ivy/child_group.c	ChildGroup_UpdateTransitionJitter	minor	-	2	pass2: random cursor pointer removed
 src/effects/screen/background_controller.c	ScrollingBackground_ClearSlots	minor	-	2	pass2: fill macro replaced
+src/effects/shadows/terrain_shadow.c	Shadow_Initialize	minor	-	1	pass2: manager global typed; casts removed
