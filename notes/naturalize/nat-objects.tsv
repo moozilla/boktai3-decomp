@@ -1081,3 +1081,4 @@ src/objects/warp_circle/WarpCircle_EmitScriptParticles.c	WarpCircle_EmitScriptPa
 src/objects/warp_circle/WarpCircle_EmitRisingParticles.c	WarpCircle_EmitRisingParticles	contrived	-	3	plain frame tests; stays: u8 pointer cast for the cue
 src/objects/warp_circle/WarpCircle_Appear.c	WarpCircle_Appear	contrived	-	20	frame counter incremented directly, pointer, block and byte casts gone; one u32 frame local for the three tests
 src/objects/warp_circle/WarpCircle_Disappear.c	WarpCircle_Disappear	contrived	-	10	frame counter used directly, chained scale store, pointer and block gone
+src/objects/warp_circle/WarpCircle_TickIdle.c	WarpCircle_TickIdle	contrived	-	30	mask locals replaced by shared word flag tests, nearby local and proximity pointer gone; zeros written as 0
