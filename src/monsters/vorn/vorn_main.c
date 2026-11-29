@@ -1888,10 +1888,10 @@ void SceneActor_TrySoloAction(struct Vorn *p)
 
 void Vorn_ReadHiddenStartOptions(struct Vorn *ctx)
 {
-    if (Script_SeekToKeyword(0x73) != 0) {
+    if (Script_SeekToKeyword(0x73)) {
         s32 val1;
 
-        if (Script_GetPc() != 0)
+        if (Script_GetPc())
             val1 = Script_GetValue();
         else
             val1 = 0;
@@ -1903,7 +1903,7 @@ void Vorn_ReadHiddenStartOptions(struct Vorn *ctx)
             u32 *p = &ctx->field688;
             s32 val2;
 
-            if (Script_GetPc() != 0)
+            if (Script_GetPc())
                 val2 = Script_GetValue();
             else
                 val2 = 0;
