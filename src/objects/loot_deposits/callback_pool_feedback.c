@@ -1,4 +1,6 @@
 #include "global.h"
+#include "gba/macro.h"
+#include "gba/syscall.h"
 #include "objects/loot_deposits/callback_pool.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
@@ -29,10 +31,9 @@ void DamageNumberDisplay_Show(void *, int, int, void *, void *, int);
 
 void Sound_PlaySong(u32);
 
-static inline void ClearVector(void *dest, u32 *zero)
+static inline void ClearVector(struct ContactPosition *vector)
 {
-    *zero = 0;
-    CpuSet(zero, dest, 0x05000002);
+    CpuFill32(0, vector, sizeof(*vector));
 }
 
 void LootDepositCallbackPool_ApplyDamage(struct ContactCollider *source,
@@ -41,8 +42,7 @@ void LootDepositCallbackPool_ApplyDamage(struct ContactCollider *source,
 {
 
     s32 damage;
-    u32 stack[3];
-    u32 *vector;
+    struct ContactPosition velocity;
     if (entry->collider.responseValue != 0)
         return;
     Collision_CalculateDamageResponse(source, target);
@@ -57,9 +57,8 @@ void LootDepositCallbackPool_ApplyDamage(struct ContactCollider *source,
         entry->health = 0;
     SceneHud_SetTimedState(entry->healthDisplay, entry->health, entry->maxHealth,
                            entry->displayMode, 0, -1);
-    vector = stack + 1;
-    ClearVector(vector, stack);
-    DamageNumberDisplay_Show(target, damage, 0, &entry->sprite.position, vector, 1);
+    ClearVector(&velocity);
+    DamageNumberDisplay_Show(target, damage, 0, &entry->sprite.position, &velocity, 1);
     entry->hitTimer = 3;
     entry->shakeTimer = 10;
     LootDepositCallbackPool_SpawnHitParticles(entry);
@@ -81,17 +80,16 @@ void ImpactParticleGroup_SpawnBouncing(u32, u32, struct SceneExtent *, struct Sc
 
 void LootDepositCallbackPool_SpawnHitParticles(struct CallbackPoolEntry *entry)
 {
-    u32 stack[3];
+    struct ContactPosition velocity;
     struct SceneExtent spread;
-    struct SceneExtent *velocity = (struct SceneExtent *)(stack + 1);
-    ClearVector(velocity, stack);
-    ((u16 *)velocity)[1] = 16;
+    ClearVector(&velocity);
+    velocity.y = 16;
     spread.x = (ParticleRandom_ReadDirectSample(gRandomTable) & 3U) + 15U;
     spread.y = (ParticleRandom_ReadDirectSample(gRandomTable) & 7U) + 15U;
     spread.z = (ParticleRandom_ReadDirectSample(gRandomTable) & 3U) + 15U;
     ImpactParticleGroup_SpawnBouncing((ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 2, 17,
-                                      (struct SceneExtent *)&entry->sprite.position, velocity,
-                                      &spread, 12, 15);
+                                      (struct SceneExtent *)&entry->sprite.position,
+                                      (struct SceneExtent *)&velocity, &spread, 12, 15);
 }
 
 void LootDepositCallbackPool_ApplyDamage(struct ContactCollider *, struct ContactCollider *,
