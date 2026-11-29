@@ -86,7 +86,7 @@ void Vorn_QueueDelayedResponse(struct ChaseActor *actor)
         return;
     if ((s32)actor->base.counter2AC <= 60)
         goto waiting;
-    SceneActorAttachment_ReplaceResponseSlot((u8 *)actor, 0, 2, actor->base.category);
+    SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
     SceneActorChase_SetState(actor, 3, 1, zero);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     if (SceneActorChase_MotionFlags(actor, 0x80)) {
