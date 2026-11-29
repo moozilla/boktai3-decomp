@@ -2071,6 +2071,7 @@ void Ghost_ChooseMovementDestination(struct ChaseActor *actor)
     struct Ghost *state = actor->base.context;
     struct ContactPosition destination;
     struct ContactPosition *target, *endpoint;
+    struct ContactPosition *position;
 
     SceneActorControl_TakeFlag(&actor->base.field2B1);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
@@ -2092,13 +2093,11 @@ void Ghost_ChooseMovementDestination(struct ChaseActor *actor)
         Ghost_SetMovementEndpoints(actor, endpoint);
         Ghost_AdvanceMovementCurve(actor);
         SceneActorTerrain_EnterState(actor, 0, 0, 1);
-        {
-            struct ContactPosition *position = &actor->base.body.position;
-            target = &destination;
-            target->x -= position->x;
-            endpoint->y -= position->y;
-            endpoint->z -= position->z;
-        }
+        position = &actor->base.body.position;
+        target = &destination;
+        target->x -= position->x;
+        endpoint->y -= position->y;
+        endpoint->z -= position->z;
 
         actor->base.nextDirection = Math_Atan2(target->x, endpoint->z);
         ZeroFill8(&state->motion);
