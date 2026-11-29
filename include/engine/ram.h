@@ -43,7 +43,7 @@ extern u8 *gActorEffectManager;
 /* 0x03003A50 */
 extern u32 gSceneEffectPalettePhase;
 /* 0x02000150 */
-extern u32 gSpriteBurstManager;
+extern struct MovingParticlePool *gSpriteBurstManager;
 /* 0x02000598 */
 extern struct MotionTargets *gSceneLinkList;
 /* 0x020004D4 */
