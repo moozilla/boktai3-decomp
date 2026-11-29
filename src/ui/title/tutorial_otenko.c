@@ -209,7 +209,7 @@ static inline void screen(struct Vec *dst, struct ContactPosition *src)
 void TutorialOtenko_ProjectAndClampToScreen(struct ActorAnimController *p)
 {
     struct Vec pos;
-    p->obj.flags |= 0x30;
+    p->obj.flags |= DISPLAY_SPRITE_SCREEN_SPACE | DISPLAY_SPRITE_ALT_TILE_POOL;
     screen(&pos, &p->obj.position);
     if (pos.x > 240)
         pos.x = 240;
@@ -441,8 +441,8 @@ void TutorialOtenko_UpdateScaleGrowth(struct ActorAnimController *p)
 
 void TutorialOtenko_ArmRestIdleTransition(struct ActorAnimController *p)
 {
-    if (p->obj.position.x == 25 && p->obj.position.z == 0 &&
-        absolute(p->obj.position.y - 102) <= 9) {
+    if (p->obj.position.x == TUTORIAL_OTENKO_REST_X && p->obj.position.z == 0 &&
+        absolute(p->obj.position.y - TUTORIAL_OTENKO_REST_Y) <= 9) {
         p->timer = 0;
         p->fn = TutorialOtenko_UpdateIdleWait;
         if (gSunClock.phase == SUN_PHASE_NIGHT || gSunClock.phase == SUN_PHASE_PRE_SUNRISE ||
@@ -1125,13 +1125,13 @@ void TutorialOtenko_UpdateAppearanceAnimation(struct ActorAnimController *p)
 void TutorialOtenko_UpdateCompactEntryAnimation(struct ActorAnimController *p)
 {
     if (take(p)) {
-        p->targetX = 25;
-        p->targetY = 102;
+        p->targetX = TUTORIAL_OTENKO_REST_X;
+        p->targetY = TUTORIAL_OTENKO_REST_Y;
         p->targetZ = 0;
         p->state = 1;
         Anim_SetSequence(&p->anim, p->arg, 1, 0, p->next);
         p->obj.flags &= ~1;
-        p->obj.flags |= 48;
+        p->obj.flags |= DISPLAY_SPRITE_SCREEN_SPACE | DISPLAY_SPRITE_ALT_TILE_POOL;
         p->obj.paletteVariant = 64;
         p->obj.palette = 64;
         ActorShadow_Disable(p->p2);
@@ -1156,8 +1156,8 @@ void TutorialOtenko_UpdateCompactEntryAnimation(struct ActorAnimController *p)
 void TutorialOtenko_UpdateProjectedEntryAnimation(struct ActorAnimController *p)
 {
     if (take(p)) {
-        p->targetX = 25;
-        p->targetY = 102;
+        p->targetX = TUTORIAL_OTENKO_REST_X;
+        p->targetY = TUTORIAL_OTENKO_REST_Y;
         p->targetZ = 0;
         p->state = 1;
         Anim_SetSequence(&p->anim, p->arg, 1, 0, p->next);
@@ -1189,8 +1189,8 @@ void TutorialOtenko_UpdateProjectedEntryAnimation(struct ActorAnimController *p)
 void TutorialOtenko_UpdateSilentProjectedEntryAnimation(struct ActorAnimController *p)
 {
     if (take(p)) {
-        p->targetX = 25;
-        p->targetY = 102;
+        p->targetX = TUTORIAL_OTENKO_REST_X;
+        p->targetY = TUTORIAL_OTENKO_REST_Y;
         p->targetZ = 0;
         p->state = 1;
         Anim_SetSequence(&p->anim, p->arg, 1, 0, p->next);
@@ -1253,7 +1253,7 @@ void TutorialOtenko_UpdateLargeRestAnimation(struct ActorAnimController *p)
 {
     if (take(p)) {
         p->obj.flags &= ~1;
-        p->obj.flags |= 48;
+        p->obj.flags |= DISPLAY_SPRITE_SCREEN_SPACE | DISPLAY_SPRITE_ALT_TILE_POOL;
         p->obj.paletteVariant = 127;
         p->obj.palette = 127;
         ActorShadow_Disable(p->p2);
@@ -1342,16 +1342,16 @@ void TutorialOtenko_MoveAlongCurveToRest(struct ActorAnimController *p)
         if (p->growFlag && (s8)p->obj.palette != 127 && (p->obj.flags & 16))
             p->scaleFn = TutorialOtenko_UpdateScaleGrowth;
         if (!p->variant8) {
-            p->targetX = 25;
-            p->targetY = 102;
+            p->targetX = TUTORIAL_OTENKO_REST_X;
+            p->targetY = TUTORIAL_OTENKO_REST_Y;
             p->targetZ = 0;
         } else if (gSunClock.phase != SUN_PHASE_NIGHT && gSunClock.phase != SUN_PHASE_PRE_SUNRISE &&
                    gSunClock.phase != SUN_PHASE_POST_SUNSET) {
-            p->targetX = 25;
+            p->targetX = TUTORIAL_OTENKO_REST_X;
             p->targetY = 92;
             p->targetZ = 0;
         } else {
-            p->targetX = 25;
+            p->targetX = TUTORIAL_OTENKO_REST_X;
             p->targetY = 75;
             p->targetZ = 0;
         }
@@ -2484,8 +2484,8 @@ s32 TutorialOtenko_InitializeController(void *arg0)
     p->deltaY = 0;
     p->deltaX = 0;
     p->savedY2 = 0;
-    p->targetX = 25;
-    p->targetY = 102;
+    p->targetX = TUTORIAL_OTENKO_REST_X;
+    p->targetY = TUTORIAL_OTENKO_REST_Y;
     p->targetZ = 0;
     p->speed = 200;
     if (!SceneBody_GetById(p->resource))

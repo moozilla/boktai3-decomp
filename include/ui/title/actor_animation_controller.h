@@ -67,6 +67,10 @@ struct Player;
 #define TUTORIAL_OTENKO_REQUEST_SOUND 12
 #define TUTORIAL_OTENKO_REQUEST_CLEAR_CONTROL 14
 
+/* Where Otenko rests, in screen coordinates. */
+#define TUTORIAL_OTENKO_REST_X 25
+#define TUTORIAL_OTENKO_REST_Y 102
+
 struct ActorAnimController {
     struct Task task;
     struct Player *owner;               /* 0x18: player linked to this controller */

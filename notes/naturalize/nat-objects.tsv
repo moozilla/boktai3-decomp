@@ -2749,3 +2749,16 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCompletionAnimation	minor	-	1
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdlePhaseRestoration	minor	-	1	pass2: ROM reads both pad words as one 32-bit load; no 32-bit view of gPadState exists
 src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCurveToPosition	minor	-	1	pass2: handle fields typed as script ids; casts removed (all users)
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation	minor	-	1	pass2: pointer temps removed
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildUpdate	minor	-	1	pass2: the second copy order (child first, controller after) needs the alias; direct parameter use swaps the two moves
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildDelay	minor	-	1	pass2: the second copy order (child first, controller after) needs the alias; direct parameter use swaps the two moves
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetFacingAndIdle	minor	-	1	pass2: branching on the mirrored direction duplicates the stores differently from the ROM
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCurveToRest	minor	-	1	pass2: global typed so the casts are gone and script ids are integers; the helper's constant-first or and the repeated lookup stay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginScriptedCurve	minor	-	1	pass2: global typed so the casts are gone and script ids are integers; the helper's constant-first or and the repeated lookup stay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginFadeAnimation	minor	-	1	pass2: global typed so the casts are gone and script ids are integers; the helper's constant-first or and the repeated lookup stay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginReverseFadeAnimation	minor	-	1	pass2: global typed so the casts are gone and script ids are integers; the helper's constant-first or and the repeated lookup stay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginHide	minor	-	1	pass2: global typed so the casts are gone and script ids are integers; the helper's constant-first or and the repeated lookup stay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginPositionedEffect	minor	-	1	pass2: global typed so the casts are gone and script ids are integers; the helper's constant-first or and the repeated lookup stay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_GetFacingDirection	minor	-	1	pass2: global typed so the cast is gone; the lookup is repeated in the ROM
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetSpritePriorityFromScript	minor	-	1	pass2: global typed so the cast is gone; the lookup is repeated in the ROM
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetPreviousAnimationStateFromScript	minor	-	1	pass2: global typed so the cast is gone; the lookup is repeated in the ROM
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateCompactEntryAnimation	minor	-	1	pass2: rest position and sprite flags named (all uses in the unit); handle typed earlier
