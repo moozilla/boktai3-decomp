@@ -1566,3 +1566,4 @@ src/scene/actor/steering_actor/sub_0806C3A0.c	sub_0806C3A0	minor	-	0	function na
 src/scene/camera/Camera_SnapToWithoutCompletion.c	Camera_SnapToWithoutCompletion	minor	-	1	wrapper and callee prototype use the real parameter types
 src/scene/camera/sub_082263DC.c	sub_082263DC	minor	-	1	wrapper and callee prototype use the real parameter types
 src/scene/camera/sub_08226454.c	sub_08226454	minor	-	1	wrapper and callee prototype use the real parameter types
+src/scene/camera/sub_082264B0.c	sub_082264B0	minor	-	1	wrapper and callee prototype use the real parameter types
