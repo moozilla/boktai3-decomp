@@ -26,9 +26,8 @@ s32 VanargandPair_UpdatePairConditions(struct VanargandPairState *p)
             s32 count = ScenePair_CountPositiveCounters(p->pair);
 
             if (count == 0) {
-                u8 state = p->state;
-
-                if (state != 2 && state != 6 && state != 11 && state != 12 && state != 9) {
+                if (p->state != 2 && p->state != 6 && p->state != 11 && p->state != 12 &&
+                    p->state != 9) {
                     p->state = mode;
                     p->cursor = count;
                 }
