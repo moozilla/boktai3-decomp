@@ -1443,3 +1443,5 @@ src/scene/actor/registry/SceneActorRegistry_SendToCategoryPaletteOffset.c	SceneA
 src/objects/strike_traps.c	StrikeTrap_ReceiveHit	minor	-	4	merged the two flag tests into one condition, local gone; collider accessors stay because the plain member tests do not match
 src/objects/strike_traps.c	StrikeTrap_InitSlot	minor	-	2	member addresses passed directly; untyped pointer locals gone; s32 without return stays
 src/objects/strike_traps.c	StrikeTrap_ScriptGetActiveCount	minor	-	3	script reference declared with the other locals; bare block gone
+src/objects/strike_traps.c	StrikeTrap_DestroyManager	minor	-	1	storing NULL directly changes register use; StrikeTrap_SetManager call stays
+src/objects/wooden_crate/WoodenCrate_HasFlags.c	WoodenCrate_HasFlags	minor	-	1	takes struct WoodenCrate and tests crateFlags; raw offset gone; mask-parameter accessor remains by design of the function
