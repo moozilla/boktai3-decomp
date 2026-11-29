@@ -330,16 +330,14 @@ void Armor_UpdateRunMotion(struct ArmorWalkController *p, s32 speed, u32 duratio
     }
     SetMotion((struct ArmorMotionVector *)&p->motionX, p->facing, speed);
     if (p->motionX == 0) {
-        s32 d = 0x80 - p->axisX;
-        if (d > 16)
+        if ((0x80 - p->axisX) > 16)
             p->motionX = 3;
-        else if (d < -16)
+        else if ((0x80 - p->axisX) < -16)
             p->motionX = -3;
     } else if (p->motionZ == 0) {
-        s32 d = 0x80 - p->axisZ;
-        if (d > 16)
+        if ((0x80 - p->axisZ) > 16)
             p->motionZ = 3;
-        else if (d < -16)
+        else if ((0x80 - p->axisZ) < -16)
             p->motionZ = -3;
     }
     switch (p->surfaceType) {
