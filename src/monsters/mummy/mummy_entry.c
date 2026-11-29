@@ -1850,18 +1850,17 @@ s32 Mummy_CanPassMovementThreshold(struct ChaseActor *s)
 void SceneActor_EnterMotionPhase(struct ChaseActor *actor)
 {
     struct Mummy *parent;
+    u32 mask;
     SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 4);
     parent = actor->base.context;
     SceneActorChase_ClearFlagComponent((void *)&parent->flags6F2, 0x1400);
     if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
         u16 *motionFlags;
         SceneActorChase_GroupSetFlags(&actor->group, 4);
-        {
-            u32 mask = 0x80;
-            motionFlags = &actor->base.motionFlags;
-            mask |= *motionFlags;
-            *motionFlags = mask;
-        }
+        mask = 0x80;
+        motionFlags = &actor->base.motionFlags;
+        mask |= *motionFlags;
+        *motionFlags = mask;
         {
             u32 mask;
             actor->group.common.gate.counter = actor->group.common.gate.duration;
