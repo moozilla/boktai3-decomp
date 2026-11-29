@@ -16,8 +16,7 @@ void AxeArmor_RecordDefeat(struct AxeArmor *p)
 {
     s32 values[8];
     struct ScriptUtilityArguments arguments;
-    u32 script = p->valueD;
-    if (script) {
+    if (p->valueD) {
         values[0] = p->sprite.position.x;
         values[1] = p->sprite.position.y;
         values[2] = p->sprite.position.z;
@@ -28,7 +27,7 @@ void AxeArmor_RecordDefeat(struct AxeArmor *p)
         values[7] = (s32)p->parent;
         arguments.count = 8;
         arguments.values = values;
-        Script_Call(script, &arguments);
+        Script_Call(p->valueD, &arguments);
     }
     Bestiary_UnlockEntry(29);
     if (p->displayedDamageType & 1) {
