@@ -15,5 +15,6 @@ u32 WoodenCrate_DestroyManager(struct WoodenCrateManager *manager)
             Collider_Remove(&manager->slots[i].collider);
         }
     }
-    return gWoodenCrateManager = 0;
+    gWoodenCrateManager = 0;
+    return 0;
 }

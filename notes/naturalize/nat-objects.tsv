@@ -1961,10 +1961,20 @@ src/objects/pile_driver/PileDriverRig_TickSprites.c	PileDriverRig_TickSprites	mi
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcceptPlayer	minor	-	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceSubjectDeparture	minor	-	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitScriptProperty	minor	-	1	
-src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitResourceConfiguration	minor	-	3	
-src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeInteraction	minor	-	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitResourceConfiguration	minor	-	3	literal defaults stored directly; s32 *resource pointer temp stays (address materialization)
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeInteraction	minor	-	2	literal 1 stored directly; tetherState pointer temp stays
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsPresent	minor	-	1	
-src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeLifecycle	minor	-	6	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeLifecycle	minor	-	6	literal 0 stored directly; bare blocks stay
 src/objects/pile_driver/PileDriverSubject_Update.c	PileDriverSubject_Update	minor	-	1	
 src/objects/bouncing_bombs/BouncingBomb_IsActive.c	BouncingBomb_IsActive	minor	-	5	callback context is void * initializing one typed local; alias object removed
 src/objects/bouncing_bombs/BouncingBomb_EnsurePool.c	BouncingBomb_EnsurePool	minor	-	1	casts removed
+src/objects/bouncing_bombs/BouncingBomb_ApplyContactImpulse.c	BouncingBomb_ApplyContactImpulse	minor	-	0	single-use out/from pointers: passing &delta and &b->position directly swaps the argument-address registers; componentwise subtraction differs
+src/objects/bouncing_bombs/BouncingBomb_Allocate.c	BouncingBomb_Allocate	minor	-	0	Occupied bool helper stays: testing the mask at the site loses the materialized boolean
+src/objects/bouncing_bombs/BouncingBomb_GetNearbyHeading.c	BouncingBomb_GetNearbyHeading	minor	-	0	Occupied bool helper stays: testing the mask at the site loses the materialized boolean
+src/objects/bouncing_bombs/BouncingBomb_UpdatePool.c	BouncingBomb_UpdatePool	minor	-	0	parked mask 4 stays (plain & loads the field first); Occupied bool helper stays
+src/objects/bouncing_bombs/BouncingBomb_Spawn.c	BouncingBomb_Spawn	minor	-	0	self is a real second register copy of object after the position store
+src/objects/bouncing_bombs/BouncingBomb_SpawnFromScript.c	BouncingBomb_SpawnFromScript	minor	-	0	CpuFill32 wrapper is needed for the stack-pointer setup order; field stores differ
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherReturn	minor	-	0	no matching form found for the quoted construct
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitPaletteSprite	minor	-	0	no matching form found for the quoted construct
+src/objects/pile_driver/PileDriverSubject_ApplyContact.c	PileDriverSubject_ApplyContact	minor	-	0	no matching form found for the quoted construct
+src/objects/wooden_crate/WoodenCrate_DestroyManager.c	WoodenCrate_DestroyManager	minor	-	1	assignment no longer folded into the return
