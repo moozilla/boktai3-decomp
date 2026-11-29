@@ -527,37 +527,37 @@ static inline void SetBounds(struct ContactCollider *collider,
     collider->bounds = *(struct ContactPosition *)bounds;
 }
 
-void Skeleton_UpdateFacingColliders(struct ChaseActor *p)
+void Skeleton_UpdateFacingColliders(struct ChaseActor *actor)
 {
-    struct Skeleton *context = p->base.context;
+    struct Skeleton *context = actor->base.context;
     union SceneActorRegistryPackedPosition pos, bounds;
     u32 mask;
-    if (SceneActor_ActionsBlocked(p))
+    if (SceneActor_ActionsBlocked(actor))
         return;
     mask = 0x800;
-    if (p->base.motionFlags & mask)
+    if (actor->base.motionFlags & mask)
         return;
-    if (p->base.controlKind == 0x39)
+    if (actor->base.controlKind == 0x39)
         return;
-    if (p->base.controlKind == 0x3D)
+    if (actor->base.controlKind == 0x3D)
         return;
     if (context->collisionDelay) {
-        p->base.colliderA.flags |= 4;
+        actor->base.colliderA.flags |= 4;
         context->bodyCollider.flags |= 4;
         context->collisionDelay--;
     } else {
-        p->base.colliderA.flags &= ~4;
+        actor->base.colliderA.flags &= ~4;
         context->bodyCollider.flags &= ~4;
     }
-    pos.position = p->base.body.position;
+    pos.position = actor->base.body.position;
     Collider_SetPosition(&context->bodyCollider, &pos, 0);
     pos.packed.x +=
-        VanargandProjectile_Scale(gUnk_086149C4[(p->base.body.direction + 64) & 255] * 128);
-    pos.packed.z += VanargandProjectile_Scale(gUnk_086149C4[p->base.body.direction] * 128);
-    switch (((p->base.body.direction + 16) & 255) >> 6) {
+        VanargandProjectile_Scale(gUnk_086149C4[(actor->base.body.direction + 64) & 255] * 128);
+    pos.packed.z += VanargandProjectile_Scale(gUnk_086149C4[actor->base.body.direction] * 128);
+    switch (((actor->base.body.direction + 16) & 255) >> 6) {
         case 0:
         case 2:
-            if (p->base.category == MONSTER_CATEGORY_SKELETON_GUARD) {
+            if (actor->base.category == MONSTER_CATEGORY_SKELETON_GUARD) {
                 bounds.packed.x = 180;
                 bounds.packed.z = 84;
             } else {
@@ -567,7 +567,7 @@ void Skeleton_UpdateFacingColliders(struct ChaseActor *p)
             break;
         case 1:
         case 3:
-            if (p->base.category == MONSTER_CATEGORY_SKELETON_GUARD) {
+            if (actor->base.category == MONSTER_CATEGORY_SKELETON_GUARD) {
                 bounds.packed.x = 84;
                 bounds.packed.z = 180;
             } else {
