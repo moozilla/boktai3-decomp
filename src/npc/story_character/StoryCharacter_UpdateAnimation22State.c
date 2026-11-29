@@ -5,7 +5,7 @@ void Sound_PlaySong(u32);
 void StoryCharacter_UpdateAnimation22State(u32 a, struct SceneActor *p, u32 frame)
 {
     u32 r;
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
