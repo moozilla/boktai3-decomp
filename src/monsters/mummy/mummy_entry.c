@@ -2730,9 +2730,8 @@ u8 SceneActor_TryTrackNearbyPlayer(struct ChaseActor *actor, struct ContactPosit
     {
         struct Mummy *parent = actor->base.context;
         u32 mask = 0x800;
-        u16 *flags = &parent->flags6F2;
-        mask |= *flags;
-        *flags = mask;
+        mask |= parent->flags6F2;
+        parent->flags6F2 = mask;
     }
     actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
     if (IsPlayerTracked(actor))
@@ -2747,9 +2746,8 @@ u8 SceneActor_TryTrackNearbyPlayer(struct ChaseActor *actor, struct ContactPosit
     }
 ready: {
     u32 mask = 0x80;
-    u16 *flags = &actor->base.reactionFlags;
-    mask |= *flags;
-    *flags = mask;
+    mask |= actor->base.reactionFlags;
+    actor->base.reactionFlags = mask;
 }
     return 1;
 fail:
