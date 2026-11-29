@@ -57,14 +57,12 @@ void sub_08168214(struct SceneHudState *p)
             if (k >= n)
                 k -= n;
             show(&p->secondaryWidgets[i]);
-            if (((struct SceneHudSecondaryView *)p)->options[k].enabled)
-                PauseMenu_LoadEquipmentIconFrame(
-                    p, &p->secondaryWidgets[i],
-                    ((struct SceneHudSecondaryView *)p)->options[k].icon);
+            if (p->secondaryOptions[k].enabled)
+                PauseMenu_LoadEquipmentIconFrame(p, &p->secondaryWidgets[i],
+                                                 p->secondaryOptions[k].icon);
             else
-                PauseMenu_LoadCategoryIconFrame(
-                    p, &p->secondaryWidgets[i],
-                    ((struct SceneHudSecondaryView *)p)->options[k].icon);
+                PauseMenu_LoadCategoryIconFrame(p, &p->secondaryWidgets[i],
+                                                p->secondaryOptions[k].icon);
         } else {
             hideWithMask(&p->secondaryWidgets[i], hidden);
         }

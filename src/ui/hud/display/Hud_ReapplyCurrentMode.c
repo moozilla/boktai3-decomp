@@ -6,5 +6,5 @@ void Hud_SetMode(u32);
 void Hud_ReapplyCurrentMode(void)
 {
     if (gFieldHud)
-        Hud_SetMode(((struct SceneHudState *)gFieldHud)->controlMode);
+        Hud_SetMode(gFieldHud->controlMode);
 }

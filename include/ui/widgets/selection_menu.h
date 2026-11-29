@@ -22,7 +22,7 @@ struct SelectionMenu {
     struct AnimSprite highlight, heading, icons[19];
     u8 result[16];
     void (*callback)(struct SelectionMenu *);
-    u32 actorMessages, itemMessages, promptMessages;
+    const u8 *actorMessages, *itemMessages, *promptMessages;
 };
 struct SelectionMenuItem {
     u8 graphic, unknown1[9], available, unknownB[5];

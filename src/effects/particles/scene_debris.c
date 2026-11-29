@@ -69,7 +69,7 @@ void Heap_Free(void *);
 void SceneDebris_ReleaseSprite(struct SceneDebris *debris)
 {
     union SceneDebrisVisual *visual = debris->visual;
-    if (visual->sequence.sprite.unknown4[0] != 0) {
+    if (visual->sequence.sprite.active != 0) {
         Sprite_Remove(&visual->sequence.sprite);
         Heap_Free(debris->visual);
         debris->active = 0;

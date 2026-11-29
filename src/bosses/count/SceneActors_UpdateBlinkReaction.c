@@ -17,7 +17,7 @@ void SceneActors_UpdateBlinkReaction(struct StateActor *p, int tick)
             sequence = 70;
         SceneActors_StartUnmirroredAnimation(p, &actor->animation, (int)&actor->animationResource,
                                              sequence, 1, 4);
-        p->targetPosition = *(struct StateActorPos *)&body->position;
+        p->targetPosition = body->position;
     }
     done = 0;
     if (Sprite_BlinkUntilExpired(&done, tick, 10, 30))

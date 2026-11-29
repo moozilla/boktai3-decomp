@@ -1,6 +1,7 @@
 #include "global.h"
+#include "bosses/sabata/sabata_actor_state.h"
 
-void SceneActors_SetParticleControlMode(u8 *p, u8 v)
+void SceneActors_SetParticleControlMode(struct SabataActorState *p, u8 v)
 {
-    p[0x51f] = v;
+    p->shakeTimer = v;
 }

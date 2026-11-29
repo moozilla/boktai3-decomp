@@ -16,8 +16,7 @@ static inline void AddPosition(const struct ContactPosition *offset,
 void Nidhoggr_HidePartWithExplosion(struct Nidhoggr *boss, s32 index)
 {
     struct ContactPosition effect;
-    u8 phase = boss->rowInitFlag[index];
-    if (phase == 0) {
+    if (boss->rowInitFlag[index] == 0) {
         boss->rows[index].flags |= 1;
         Nidhoggr_DisablePartCollider(&boss->colliders[index]);
         Nidhoggr_SetPartExtraFlags(&boss->partExtra[index], 1);
@@ -25,7 +24,7 @@ void Nidhoggr_HidePartWithExplosion(struct Nidhoggr *boss, s32 index)
         effect.y = 0x80;
         effect.z = 0;
         AddPosition(&boss->rows[index].position, &effect);
-        ExplosionEffect_Create(&effect, 0x10, 0, 0, phase);
+        ExplosionEffect_Create(&effect, 0x10, 0, 0, 0);
         boss->rowDoneFlag[index] = 1;
         Nidhoggr_ChangeCompletedPartState(boss, index, 0);
     }

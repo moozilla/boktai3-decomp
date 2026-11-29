@@ -1,7 +1,7 @@
 #include "ui/town/shop_actions.h"
 void Shop_BeginEquipmentSwapPair(struct ShopActionView *panel)
 {
-    struct SceneInputPosition starts[2], targets[2];
+    struct ContactPosition starts[2], targets[2];
     u32 enabled[2], frames[2], attributes[2];
     s32 i;
     for (i = 0; i < 2; i++) {

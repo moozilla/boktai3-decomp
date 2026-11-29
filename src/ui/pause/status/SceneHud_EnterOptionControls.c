@@ -17,7 +17,7 @@ void Hud_SetUpdateCallback(void *, void (*)(void));
 void SceneHud_UpdateOptionControls(void);
 void SceneHud_EnterOptionControls(void)
 {
-    struct SceneHudState *p = (void *)gFieldHud;
+    struct SceneHudState *p = gFieldHud;
     if (p) {
         Hud_LoadConditionalPaletteRows(p);
         sub_08168850(p);

@@ -1,5 +1,5 @@
 #include "ui/widgets/scene_input.h"
-void SceneInput_GetGridPosition(struct SceneInputPosition *position, s32 index)
+void SceneInput_GetGridPosition(struct ContactPosition *position, s32 index)
 {
     if (index <= 15) {
         position->x = (index & 3) * 24 + 112;

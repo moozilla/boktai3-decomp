@@ -1,21 +1,13 @@
 #include "global.h"
 #include "engine/ram.h"
-struct G {
-    u8 f[0x3c];
-    s32 n;
-};
-struct P {
-    u32 fl;
-    u8 f[0x8a - 4];
-    u16 h;
-};
-void Hresvelgr_ReleaseShot(struct P *p)
+#include "bosses/hresvelgr/hresvelgr_shot.h"
+void Hresvelgr_ReleaseShot(struct HresvelgrShot *shot)
 {
-    struct G *g = gDirectionBurstEmitter;
-    if (p) {
-        g->n--;
-        p->fl |= 1;
-        p->h = 0;
-        p->fl &= ~0x600;
+    struct HresvelgrShotPool *pool = gDirectionBurstEmitter;
+    if (shot) {
+        pool->activeCount--;
+        shot->sprite.flags |= 1;
+        shot->lifetime = 0;
+        shot->sprite.flags &= ~0x600;
     }
 }

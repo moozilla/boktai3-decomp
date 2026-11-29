@@ -1,5 +1,4 @@
-#define GameState_GetActionDescriptionIndex SolarFruit_GetInventorySlot
-#define gAnimationPaletteData               gPaletteBankData
+#define gAnimationPaletteData gPaletteBankData
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 #include "system/game_state/game_state.h"
@@ -15,7 +14,7 @@ void SceneHud_RefreshEquippedActionIcons(struct SceneHudState *p)
     else
         slot = (s16)gGameState->unk50 - 8;
     unlock = (&gGameState->inventory[8])[slot];
-    action = (&gGameState->slots88[4])[gGameState->actionAuxiliarySlot];
+    action = *(gGameState->auxiliarySlots + gGameState->actionAuxiliarySlot);
     if (unlock == -1 || action == -1) {
         AnimSprite_Hide(&p->comparisonUnlockWidget);
         AnimSprite_Hide(&p->comparisonActionWidget);

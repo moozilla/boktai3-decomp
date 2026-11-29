@@ -554,6 +554,21 @@ exports.hitAt = function* (tx, tz, opts = {}) {
   return { done: done(), hits, lines };
 };
 
+// Whether some open cell `dist` cells in line from (tx, tz), for any of `dists`, at
+// the target's floor or any level when the target cell is closed, can be walked to.
+exports.hitReachable = (tx, tz, dists = [1]) => {
+  // pits (flag 0x40) neither count as standing cells nor as a way there
+  const grid = exports.grid(), p = $.gPlayers[0], target = grid.at(tx, tz) || {};
+  const pits = new Set(grid.cells.filter((c) => c.flags & 0x40).map((c) => `${c.x},${c.z}`));
+  const goals = new Set();
+  for (const dist of dists) for (const [dx, dz] of DIRS) {
+    const c = grid.at(tx - dx * dist, tz - dz * dist);
+    if (c && c.open && !pits.has(`${c.x},${c.z}`) && (!target.open || c.level === target.level)) goals.add(`${c.x},${c.z}`);
+  }
+  const here = exports.cellOf(p.position.x, p.position.z);
+  return goals.has(here.join(',')) || !!exports.findPath(grid, here, goals, pits);
+};
+
 // The weapon in hand (src/player/core/Player_RefreshActionEquipment.c Player_RefreshActionEquipment): GameState+0x50
 // is the selected slot of the equip list at +0x68 (0-7 swords, 8-15 the Gun Del Sol with a
 // frame); the gun's lens is lenses[slots88[4 + actionAuxiliarySlot]] (+0x828, +0x90, +0x54),

@@ -1,7 +1,6 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 
-#define SceneHud_GetEquipmentSlotPosition SceneHud_GetActionIconPosition
 int SceneInput_NavigateGridKeys(void *, int);
 void SceneHud_GetActionIconPosition(void *, int);
 void SceneHud_ShowEquipmentDetails(void *);

@@ -92,7 +92,7 @@ u32 SceneHud_InitFromScript(struct SceneHudState *hud)
     hud->previousCueSelection = -1;
     hud->previousPage = -1;
     hud->hideSpecialMarkers = 0;
-    gFieldHud = (u8 *)hud;
+    gFieldHud = hud;
     SceneHud_RebuildTertiaryOptions(hud);
     if ((gGameState->flags868 & 0x580) || (gEngineFlags & 0x3800))
         hud->loanDisplay = 0;

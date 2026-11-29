@@ -3,5 +3,5 @@
 
 u8 PauseMenu_GetSelectedListEntryType(struct SceneHudState *p)
 {
-    return ((struct SceneHudSecondaryView *)p)->options[p->selection].enabled;
+    return p->secondaryOptions[p->selection].enabled;
 }

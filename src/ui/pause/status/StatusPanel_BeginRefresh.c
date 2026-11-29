@@ -11,7 +11,7 @@ void Hud_SetUpdateCallback(struct SceneHudState *, void (*)(void));
 
 void StatusPanel_BeginRefresh(void)
 {
-    struct SceneHudState *p = (void *)gFieldHud;
+    struct SceneHudState *p = gFieldHud;
 
     if (p) {
         struct SceneHudControlAnimation *box;

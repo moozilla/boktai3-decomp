@@ -5,7 +5,7 @@
 s32 Inventory_GetConsumableId(u32);
 s32 GameState_IsConsumableSlotEquipped(u32);
 void SceneHud_SetKeyframePaletteBank(void *, u32);
-void Storage_GetSlotPosition(struct SceneInputPosition *, u32);
+void Storage_GetSlotPosition(struct ContactPosition *, u32);
 
 static inline void Storage_ClearOffset(u32 *offset)
 {

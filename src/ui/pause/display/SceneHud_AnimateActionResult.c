@@ -1,8 +1,7 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
-#define SceneHud_TickWidgetMotion  PauseMenu_UpdateSpriteMotion
-#define SceneHud_BeginPaletteBlend PauseMenu_StartPaletteTransition
-#define SceneHud_SetWidgetPalette  PauseMenu_SetSpritePalette
+#define SceneHud_TickWidgetMotion PauseMenu_UpdateSpriteMotion
+#define SceneHud_SetWidgetPalette PauseMenu_SetSpritePalette
 void Hud_SetInteractionCallback(void *, void (*)(void), int);
 void PauseMenu_SetSpritePalette(void *, u32);
 void PauseMenu_StartPaletteTransition(void *, u32, u32, s32);

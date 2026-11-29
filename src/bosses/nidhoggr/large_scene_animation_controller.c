@@ -1,4 +1,6 @@
 #include "global.h"
+#include "engine/video/render.h"
+#include "gba/io_reg.h"
 #include "bosses/nidhoggr/nidhoggr_animation.h"
 #include "system/game_state/game_state.h"
 #include "engine/engine.h"
@@ -816,7 +818,7 @@ void Nidhoggr_InitBackgrounds(struct Nidhoggr *t)
     index = 2;
     Bg_SetupLayers(3, 0, t->bgScript, 0, 0, 1, &index);
     BgGfx_LoadTilemapSimple(1, 0, 0, 0, 0);
-    Or16(0xc00, &gDispCntShadow);
+    Bg_EnableDisplay(DISPCNT_BG2_ON | DISPCNT_BG3_ON);
     t->bgScrollX = 0;
     t->bgScrollY = 0;
     t->bgMode = 0;
@@ -922,11 +924,11 @@ void Nidhoggr_SetTerrainCellFlag40(struct Nidhoggr *p)
 
 extern const u8 gUnk_0824F488[];
 
-void SparkParticle_Spawn(u32, u32, const u8 *, u32, u32, u32, u32, u32);
+void SparkParticle_Spawn(struct SceneVec *, u32, const u8 *, u32, u32, u32, u32, u32);
 
 void Nidhoggr_EmitSparks(struct SceneVec *pos)
 {
-    SparkParticle_Spawn((u32)pos, 1, gUnk_0824F488, 0x20, 3, 8, 2, 2);
+    SparkParticle_Spawn(pos, 1, gUnk_0824F488, 0x20, 3, 8, 2, 2);
 }
 
 /* Collider-contact callback for Nidhoggr's grouped and independent body parts. */
@@ -1979,7 +1981,6 @@ void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
 {
     s32 d = gGameState->positionZ - (t->basePos.z - gUnk_0824F598.z);
     s32 target;
-    s16 *speed;
     if (d > 0x200)
         target = 40;
     else if (d > 0x40)
@@ -1994,21 +1995,20 @@ void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
         target = -12;
     else
         target = -40;
-    speed = &t->speed;
-    d = target - *speed;
+    d = target - t->speed;
     if (d > 16)
-        *speed += 4;
+        t->speed += 4;
     else if (d > 4)
-        *speed += 2;
+        t->speed += 2;
     else if (d > 0)
-        *speed += 1;
+        t->speed += 1;
     else if (d) {
         if (d > -4)
-            *speed -= 1;
+            t->speed -= 1;
         else if (d > -16)
-            *speed -= 2;
+            t->speed -= 2;
         else
-            *speed -= 4;
+            t->speed -= 4;
     }
     t->basePos.z += t->speed;
 }
@@ -2773,7 +2773,8 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             t->posOffsetX += t->posOffsetXVelocity;
             if (t->posOffsetX < 0)
                 t->state++;
-            goto update;
+            Nidhoggr_UpdateWideSway(t);
+            break;
         case 2:
             Nidhoggr_SetBackgroundMode(t, 1);
             t->basePos = gUnk_0824F598;
@@ -2794,14 +2795,16 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
                 t->posOffsetX = 0;
                 t->posOffsetXVelocity = 0;
             }
-            goto update;
+            Nidhoggr_UpdateWideSway(t);
+            break;
         case 4:
             if (t->timer > 0x28) {
                 t->state++;
                 t->timer = 0;
                 Sound_PlaySongChecked(0x1b8);
             }
-            goto update;
+            Nidhoggr_UpdateWideSway(t);
+            break;
         case 5:
             if (!(t->timer & 1))
                 Nidhoggr_CreateDistanceLimitedEffect(&t->effectPool, &t->pos, gUnk_0824F5A0, t);
@@ -2820,7 +2823,6 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             t->posOffsetXVelocity -= 6;
             if (t->posOffsetXVelocity < -0xe00)
                 t->posOffsetXVelocity = -0xe00;
-        update:
             Nidhoggr_UpdateWideSway(t);
             break;
         case 7:
@@ -3138,13 +3140,9 @@ void Nidhoggr_CheckActivationTriggers(struct Nidhoggr *p)
 {
     struct E *e;
     s32 n = MessageQueue_GetMessagesById(p->actorId, &e);
-    if (n > 0) {
-        do {
-            if (*e->b == 0 && p->mode == 0)
-                Nidhoggr_SetBehavior(p, 1);
-            n--;
-            e++;
-        } while (n > 0);
+    for (; n > 0; n--, e++) {
+        if (*e->b == 0 && p->mode == 0)
+            Nidhoggr_SetBehavior(p, 1);
     }
 }
 

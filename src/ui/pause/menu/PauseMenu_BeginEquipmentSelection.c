@@ -1,12 +1,13 @@
 #include "global.h"
 #include "engine/video/render.h"
 #include "engine/word_flags.h"
-void Hud_LoadConditionalPaletteRows(u8 *);
-void sub_08168214(u8 *);
+#include "ui/pause/scene_hud_display.h"
+void Hud_LoadConditionalPaletteRows(struct SceneHudState *);
+void sub_08168214(struct SceneHudState *);
 void Sound_SuspendPlayer29And30Songs(void);
-void Hud_SetUpdateCallback(u8 *, void *);
+void Hud_SetUpdateCallback(struct SceneHudState *, void *);
 void PauseMenu_UpdateEquipmentSelection(void);
-void PauseMenu_BeginEquipmentSelection(u8 *p)
+void PauseMenu_BeginEquipmentSelection(struct SceneHudState *p)
 {
     Hud_LoadConditionalPaletteRows(p);
     sub_08168214(p);

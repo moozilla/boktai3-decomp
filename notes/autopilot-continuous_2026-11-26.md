@@ -20,6 +20,7 @@ position. The run used the source port and the worktree-local mGBA harness.
 | Purple Slime scene, 3422 | 71 | 3616 | 416,573 | 4,717 |
 | Earth lens, hit switches | 74 | 3446 | 437,560 | 4,763 |
 | Armor in 3466, beehive | 78 | 3466 | 494,578 | 4,933 |
+| Spider fix, 3522 entry event | 79 | 3670 | 646,101 | 4,958 |
 
 The Bronze Armor reward in scene 2803 reused storage after `Armor_Destroy`
 unregistered the body. `TerrainOverlay_Update` still had that body in its
@@ -335,3 +336,31 @@ Next: story 79 is set in 3522. Two more changes are in for the run there:
   which opens only at story 83.
 * The input search can wait (16 or 48 frames) to cross the moving
   platforms in 3452.
+
+## Story 79: the spiders in 3498 and the 3522 entry
+
+The first runs past 3466 stopped matching the ROM in 3498's spider fight.
+`tickdiff.mjs` (now with `--more N` to step past harmless stack padding)
+put the first real split at tick 634,367, in the spider's heap record.
+`Spider_SelectRouteEntryAwayFromTarget` runs from the approach probe and
+the landing motion, sometimes with no tracking target. It still reads
+`target->position.x` and `.z`. On the GBA that reads 0000000C and
+00000010, which are in the BIOS. Those reads return the low half of the
+last opcode the BIOS prefetched. A harness probe on the ROM read 0xC002
+for both every time: the sensor's timer IRQ returns through E55EC002.
+The port read zeros, so its spiders turned a different way. The port now
+uses 0xC002 for a NULL target there, under `UBFIX`. The unit still
+matches. An open-bus latch emulated for every low read in `port/hw`
+was tried first. It took replays elsewhere through wild pointers into
+`CpuSet`, so it was dropped.
+
+On the fixed port the run reached 3522. Its entry event (dialogues 9056,
+9058, 31) sets story 79, then the planner froze. It had opened the menu
+to switch lenses for 3522's two candles while the event was starting.
+Those candles stand in closed cells behind walls, out of reach of any
+shot. Live candles now count only when the player can walk to an open,
+non-pit cell in line with one, one to three cells away.
+`world.hitReachable` does the check. The run let the event play out and
+came back through 3670.
+Replayed with `--scenes 0 --verify --coverage`, it matched the ROM at
+frame 646,101: 4,958 of 11,384 functions executed.

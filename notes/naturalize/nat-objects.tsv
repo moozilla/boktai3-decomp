@@ -2378,3 +2378,702 @@ src/effects/particles/scene_debris.c	SceneDebris_ReleaseSprite	minor	-	0	placeho
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatusIndicator_Create	minor	-	0	word-pair copy into the position union needs the cast; vector copy would change the load width
 src/effects/bursts/linked_effect/FragmentProjectilePool_AllocSprite.c	FragmentProjectilePool_AllocSprite	minor	-	0	null test on the address of the first member only survives through the wrapper and its prototype
 src/effects/bursts/linked_effect/ActorEffect_Spawn.c	ActorEffect_Spawn	minor	-	0	null test on the address of the first member only survives through the wrapper and its prototype
+src/ui/dialogue/choice_menu.c	ChoiceMenu_Select	minor	-	2	pass2: bare flag and sound id named
+src/ui/dialogue/choice_menu.c	ChoiceMenu_ParseTag	minor	-	2	pass2: capturing macro removed
+src/ui/dialogue/message_menu.c	MessageMenu_Destroy	minor	-	1	pass2: indexing past a field removed
+src/ui/dialogue/message_menu.c	MessageMenu_InitializeTransition	minor	-	2	pass2: file-local bitfield struct removed
+src/ui/dialogue/choice_menu.c	ChoiceMenu_HandleInput	minor	-	2	pass2: bare masks and song ids named; duplicated row blocks are in the ROM
+src/ui/dialogue/choice_menu.c	ChoiceMenu_Initialize	minor	-	2	pass2: options array replaced by named fields
+src/ui/status_screen/status_screen_fade.c	StatusScreen_UpdateScanlineNoise	minor	-	3	pass2: pointer arithmetic or temps removed
+src/ui/dialogue/choice_menu.c	ChoiceMenu_CreateFromScript	minor	-	1	pass2: options array replaced by struct ChoiceMenuOptions with named fields (landed with ChoiceMenu_Initialize)
+src/ui/status_screen/status_screen_fade.c	StatusScreen_WaitForStart	minor	-	1	pass2: post-decrement test compiles differently; copy temp stays
+src/ui/status_screen/status_screen_fade.c	StatusScreen_FadeOutPalette	minor	-	1	pass2: parked mask: the in-expression forms load the channel before the constant
+src/ui/title/password.c	Text_CopyWithoutTags	minor	-	1	pass2: u8 character variable changes the zero-extension and loop shape
+src/ui/title/password.c	Password_EncodeSymbols	minor	-	1	pass2: literal stride is not hoisted into a register as the ROM does
+src/ui/status_screen/status_screen.c	NumericDisplay_DrawPair	minor	-	1	pass2: output pointer temp fixes the address computation order
+src/ui/results/result_prompt.c	ResultPrompt_Init	minor	-	1	pass2: literal -1 changes the shared register the ROM keeps for the store and the return
+src/ui/hud/scene_indicator.c	SceneIndicators_Update	minor	-	1	pass2: bare block removed; the tile lookup repeats Initialize
+src/ui/widgets/selection_menu.c	Presentation_ShowItemDescription	minor	-	1	pass2: message tables typed as pointers; item struct passed
+src/ui/title/password.c	Password_DecodeWordList	minor	-	1	pass2: macro's do-while weights a parameter in Password_DecodeEntry; plain if flips r6/r7 and a one-user macro is a lint error
+src/ui/widgets/selection_menu.c	SelectionMenu_SetActorIcon	minor	-	1	pass2: second flag clear is in the ROM
+src/ui/widgets/selection_menu.c	SelectionMenu_PositionInventoryMarkers	minor	-	1	pass2: bound check is in the ROM; unconditional read changes the loop
+src/ui/widgets/selection_menu.c	SelectionMenu_InitIconGrid	minor	-	1	pass2: direct member address is computed after the position stores, unlike the ROM
+src/ui/widgets/selection_menu.c	SelectionMenu_DrawStatistics	minor	-	1	pass2: literal column loads r1 after the stack arguments; narrower parameter types do not move it
+src/ui/widgets/selection_menu.c	SelectionMenu_ItemAvailability	minor	-	1	pass2: ROM keeps three separate clears; a merged condition compiles differently
+src/ui/widgets/selection_menu.c	SelectionMenu_Choose	minor	-	1	pass2: buttons and sounds named; the two page cases are duplicated in the ROM
+src/ui/widgets/selection_menu.c	SelectionMenu_ReviewChoice	minor	-	1	pass2: bare block removed; buttons and sounds named
+src/ui/dialogue/message_window/message_window.c	MessageWindow_ClearFromScript	minor	-	1	pass2: unused parameter removed; return type follows MessageWindow_Clear
+src/ui/dialogue/text_interpreter/TextState_GetPairSpeakerLabel.c	TextState_GetPairSpeakerLabel	minor	-	3	pass2: duplicate branch merged
+src/ui/widgets/selection_menu.c	SelectionMenu_Hide	minor	-	1	pass2: direct field and AnimSprite_Hide combinations reach only a register difference (128 variants)
+src/ui/dialogue/message_window/message_window.c	MessageWindow_ClearTextCompletion	minor	-	1	pass2: direct field store computes the address differently
+src/ui/dialogue/message_window/message_window.c	MessageWindow_Update	minor	-	1	pass2: the two arms keep their own stores in the ROM; hoisted forms are shorter
+src/ui/dialogue/text_interpreter/Text_CopyStringPair.c	Text_CopyStringPair	minor	-	1	pass2: literal zero reloads a register the ROM reuses from the loop
+src/ui/dialogue/text_interpreter/Text_FormatDecimal.c	Text_FormatDecimal	minor	-	1	pass2: the final digit is a counting loop in the ROM, not an extractor call
+src/ui/dialogue/text_interpreter/TextState_ClearSelectedChoices.c	TextState_ClearSelectedChoices	minor	-	1	pass2: typed parameter
+src/ui/dialogue/text_interpreter/TextState_RunSelectedProcedures.c	TextState_RunSelectedProcedures	minor	-	1	pass2: typed parameter
+src/ui/dialogue/text_interpreter/TextState_ResetPlaybackMode.c	TextState_ResetPlaybackMode	minor	-	2	pass2: bare block removed
+src/ui/dialogue/text_interpreter/TextState_Init.c	TextState_Init	minor	-	1	pass2: padding names replaced
+src/ui/dialogue/text_interpreter/TextState_Reset.c	TextState_Reset	minor	-	1	pass2: typed parameter
+src/ui/dialogue/text_interpreter/TextState_SetBounds.c	TextState_SetBounds	minor	-	1	pass2: typed parameter
+src/ui/dialogue/text_interpreter/TextState_SetNumber.c	TextState_SetNumber	minor	-	1	pass2: return type must stay u32 (non-void epilogue) and the string slot takes script integers
+src/ui/dialogue/text_interpreter/TextState_SetString.c	TextState_SetString	minor	-	1	pass2: return type must stay u32 (non-void epilogue) and the string slot takes script integers
+src/ui/dialogue/text_interpreter/TextState_GetNumberWidth.c	TextState_GetNumberWidth	minor	-	1	pass2: abs written as ternary, flag or builtin loses the temporary the ROM keeps
+src/ui/dialogue/text_interpreter/TextState_StepPlayback.c	TextState_StepPlayback	minor	-	1	pass2: the four stream cases are separate blocks in the ROM
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_UpdatePlayback	minor	-	2	pass2: scroll masks named; the tag loop and tail recursion stay (while forms rotate differently)
+src/ui/dialogue/text_window/TextWindowManager_Create.c	TextWindowManager_Create	minor	-	1	pass2: global already has the manager type
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_LoadFromScript	minor	-	1	pass2: untyped pointer cast removed
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_Init	minor	-	1	pass2: global typed as the dialogue struct; casts removed
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_Initialize	minor	-	1	pass2: global typed; bare block removed
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindSix	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindZero	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindSeven	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyPositiveKindThree	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindEight	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindNine	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindTen	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindTwelve	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_CollectSources	minor	-	1	pass2: an s16 array field changes the address computation order at four of five sites
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_ReconcileSelection	minor	-	1	pass2: an s16 array field changes the address computation order at four of five sites
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_LoadSecondSource	minor	-	1	pass2: the ROM caller passes the second argument
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawStatComparison	minor	-	1	pass2: the ROM keeps both kind branches and the full case list
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_OnTaskDestroy	minor	-	1	pass2: redundant guard store is in the ROM
+src/ui/dialogue/text_window/TextWindow_SetBounds.c	TextWindow_SetBounds	minor	-	1	pass2: text pointer temp is a real register copy
+src/ui/dialogue/text_window/TextWindow_OnIdle.c	TextWindow_OnIdle	minor	-	1	pass2: text pointer temp is a real register copy
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ReadPackedValue	minor	-	1	pass2: per-case shift and mask kept in the ROM; literal mask forms differ
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_Create	minor	-	1	pass2: remaining casts are the shared Task_SetCallbacks prototype
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_CreateFromScript	minor	-	1	pass2: remaining casts are the shared Task_SetCallbacks prototype
+src/ui/dialogue/text_window/TextWindowManager_OnDestroy.c	TextWindowManager_OnDestroy	minor	-	1	pass2: remaining casts are the shared Task_SetCallbacks prototype
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_CommitSelection	minor	-	1	pass2: void return changes the epilogue; the ROM function is typed as returning a value
+src/ui/modifier_menu/ModifierMenu_RefreshPreviewModel.c	ModifierMenu_RefreshPreviewModel	minor	-	1	pass2: raw offset replaced by a field
+src/ui/modifier_menu/ModifierMenu_InitializePreview.c	ModifierMenu_InitializePreview	minor	-	2	pass2: helper typed as the link session or removed
+src/ui/hud/level_advance/LevelAdvanceDisplay_UpdateManager.c	LevelAdvanceDisplay_UpdateManager	minor	-	1	pass2: assignment moved out of the condition
+src/ui/hud/stage_icon/StageIconDisplay_TickShake.c	StageIconDisplay_TickShake	minor	-	1	pass2: bare block removed
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_RenderDigits	minor	-	2	pass2: guarded do-while became a loop
+src/ui/modifier_menu/ModifierMenu_UpdateTask.c	ModifierMenu_UpdateTask	minor	-	1	pass2: the ROM tests the redraw flag twice
+src/ui/modifier_menu/ModifierMenu_InitializeGraphics.c	ModifierMenu_InitializeGraphics	minor	-	1	pass2: direct array stores change addressing throughout
+src/ui/modifier_menu/ModifierMenu_DrawPendingChoice.c	ModifierMenu_DrawPendingChoice	minor	-	1	pass2: direct array stores change addressing throughout
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawBackground	minor	-	1	pass2: per-case hidden assignments are separate in the ROM
+src/ui/modifier_menu/ModifierMenu_DestroyTextWindows.c	ModifierMenu_DestroyTextWindows	minor	-	1	pass2: window array field changes the address computation order
+src/ui/hud/countdown_controller.c	Countdown_Tick	minor	-	1	pass2: direct countdown field accesses reload the game state pointer unlike the ROM
+src/ui/hud/stage_icon/StageIconDisplay_SelectUpdate.c	StageIconDisplay_SelectUpdate	minor	-	1	pass2: compiler merges the reveal arms differently from the ROM
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawSecondSourceStats	minor	-	1	pass2: identical page branches are in the ROM
+src/ui/modifier_menu/ModifierMenu_LoadSavedSelection.c	ModifierMenu_LoadSavedSelection	minor	-	1	pass2: same s16 cast of the saved ids as the other modifier rows; the array field does not match
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_SetGroup	minor	-	1	pass2: glyph base values have no known meaning to name
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Show	minor	-	1	pass2: the source address is packed into the key; the s32 return is the shared prototype
+src/ui/widgets/input_grid/SceneInput_BeginPairTransition.c	SceneInput_BeginPairTransition	minor	-	1	pass2: duplicate position struct removed; cast removed (the unused parameter is passed by callers)
+src/ui/widgets/input_grid/SceneInput_PositionCursor.c	SceneInput_PositionCursor	minor	-	1	pass2: cast removed
+src/ui/town/shop/Shop_RefreshEquipmentValue.c	Shop_RefreshEquipmentValue	minor	-	1	pass2: casts removed; the shared default fallthrough stays
+src/ui/town/shop/SceneItemValue_CalculateEquipment.c	SceneItemValue_CalculateEquipment	minor	-	1	pass2: empty branch replaced by its value
+src/ui/town/shop/Shop_ShowItemDescription.c	Shop_ShowItemDescription	minor	-	1	pass2: constants named
+src/ui/town/shop/Shop_ShowConsumableDescription.c	Shop_ShowConsumableDescription	minor	-	2	pass2: bare block removed; constants named
+src/ui/hud/hud_tilemaps.c	SceneHud_DrawNumericStatus	minor	-	1	pass2: literal style in every branch
+src/ui/town/shop/SceneInputPanel_ShowDescription.c	SceneInputPanel_ShowDescription	minor	-	1	pass2: casts removed
+src/ui/hud/hud_tilemaps.c	SceneHud_DrawClock	minor	-	2	pass2: consistent store form
+src/ui/hud/hud_tilemaps.c	SceneHud_DrawDecimal	minor	-	1	pass2: folding the digit loop in reaches only a register difference (12 forms)
+src/ui/town/shop/Shop_PopulateItemGrid.c	Shop_PopulateItemGrid	minor	-	1	pass2: display field flags compile with different address steps than the view
+src/ui/town/shop/SceneInputPanel_PositionModeCursor.c	SceneInputPanel_PositionModeCursor	minor	-	1	pass2: the default arm uses a second copy of the panel pointer in the ROM
+src/ui/widgets/input_grid/SceneInput_RebuildGrid.c	SceneInput_RebuildGrid	minor	-	1	pass2: repeated clear loops are in the ROM
+src/ui/widgets/input_grid/SceneInput_TestGridFlags.c	SceneInput_TestGridFlags	minor	-	1	pass2: real out-of-line function with its own callers
+src/ui/town/shop/SceneInputPanel_ShowAttributeComparison.c	SceneInputPanel_ShowAttributeComparison	minor	-	1	pass2: three unrolled comparisons are in the ROM
+src/ui/town/shop/SceneInputPanel_RequestAction.c	SceneInputPanel_RequestAction	minor	-	1	pass2: the fields lie past the end of every shared shop panel struct
+src/ui/town/shop/Shop_BeginBrowse.c	Shop_BeginBrowse	minor	-	1	pass2: flags named; cast removed with the callback type
+src/ui/town/shop/Shop_BeginMoveSelection.c	Shop_BeginMoveSelection	minor	-	1	pass2: flags named
+src/ui/town/shop/Shop_BeginItemSelection.c	Shop_BeginItemSelection	minor	-	1	pass2: flags named
+src/ui/town/shop/Shop_BeginConsumableSelection.c	Shop_BeginConsumableSelection	minor	-	1	pass2: flags named
+src/ui/town/shop/Shop_BeginReposition.c	Shop_BeginReposition	minor	-	1	pass2: flags named; pointer temp removed
+src/ui/town/shop/Shop_SelectActionDestination.c	Shop_SelectActionDestination	minor	-	2	pass2: bare block removed
+src/ui/town/shop/Shop_BeginActionSelection.c	Shop_BeginActionSelection	minor	-	1	pass2: flags named; callback typedef takes the handlers without casts
+src/ui/town/shop/Shop_BeginEquipmentCatalogMove.c	Shop_BeginEquipmentCatalogMove	minor	-	1	pass2: the transition pair overlaps the catalog; frame and bank ids have no known names
+src/ui/town/shop/Shop_BeginConsumableCatalogMove.c	Shop_BeginConsumableCatalogMove	minor	-	1	pass2: the transition pair overlaps the catalog; frame and bank ids have no known names
+src/ui/town/shop/Shop_BeginItemCatalogMove.c	Shop_BeginItemCatalogMove	minor	-	1	pass2: the transition pair overlaps the catalog; frame and bank ids have no known names
+src/ui/town/shop/Shop_ClassifyConsumableMove.c	Shop_ClassifyConsumableMove	minor	-	1	pass2: array indexing adds base and index in the other order from the ROM
+src/ui/town/shop/Shop_ClassifyConsumableAction.c	Shop_ClassifyConsumableAction	minor	-	1	pass2: array indexing adds base and index in the other order from the ROM
+src/ui/town/shop/Shop_ClassifyItemAction.c	Shop_ClassifyItemAction	minor	-	1	pass2: catalog view read stays: panel array form compiles differently (see consumable action)
+src/ui/town/shop/Shop_BeginAlternateSelection.c	Shop_BeginAlternateSelection	minor	-	1	pass2: flags named
+src/ui/town/shop/Shop_BeginAlternateItemSelection.c	Shop_BeginAlternateItemSelection	minor	-	1	pass2: flags named
+src/ui/town/shop/Shop_BeginThirdSelection.c	Shop_BeginThirdSelection	minor	-	1	pass2: flags named
+src/ui/town/shop/Shop_BeginAlternateConsumableSelection.c	Shop_BeginAlternateConsumableSelection	minor	-	1	pass2: flags named
+src/ui/town/shop/Shop_HandleClockShortcut.c	Shop_HandleClockShortcut	minor	-	1	pass2: constants named
+src/ui/town/shop/Shop_HandlePageKeys.c	Shop_HandlePageKeys	minor	-	1	pass2: constants named
+src/ui/town/shop/Shop_BeginExitConfirmation.c	Shop_BeginExitConfirmation	minor	-	1	pass2: the two description cases are separate in the ROM
+src/ui/town/shop/Shop_BeginRemovalConfirmation.c	Shop_BeginRemovalConfirmation	minor	-	1	pass2: the two description cases are separate in the ROM
+src/ui/town/shop/Shop_BeginCatalogTransition.c	Shop_BeginCatalogTransition	minor	-	1	pass2: callees take a different view of the same panel; the views cannot be merged (storage overlaps by phase)
+src/ui/town/shop/Shop_BeginSpecialTransition.c	Shop_BeginSpecialTransition	minor	-	1	pass2: callees take a different view of the same panel; the views cannot be merged (storage overlaps by phase)
+src/ui/town/shop/Shop_BeginSwapTransition.c	Shop_BeginSwapTransition	minor	-	1	pass2: callees take a different view of the same panel; the views cannot be merged (storage overlaps by phase)
+src/ui/town/shop/Shop_BeginRemovalTransition.c	Shop_BeginRemovalTransition	minor	-	1	pass2: callees take a different view of the same panel; the views cannot be merged (storage overlaps by phase)
+src/ui/town/shop/Shop_TickModeMenu.c	Shop_TickModeMenu	minor	-	1	pass2: callees take a different view of the same panel; the views cannot be merged (storage overlaps by phase)
+src/ui/town/shop/Shop_UpdateMixedCatalogCategory.c	Shop_UpdateMixedCatalogCategory	minor	-	1	pass2: void return changes the code; the function is typed as returning a value
+src/ui/town/shop/Shop_TickSwapTransition.c	Shop_TickSwapTransition	minor	-	1	pass2: view cast removed
+src/ui/town/shop/Shop_ReadCompletionScript.c	Shop_ReadCompletionScript	minor	-	1	pass2: literal zero
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_GetSelection	minor	-	2	pass2: switch simplified
+src/ui/town/shop/Shop_TickDiscardTransition.c	Shop_TickDiscardTransition	minor	-	1	pass2: view cast removed
+src/ui/town/shop/Shop_TickSaleFeedback.c	Shop_TickSaleFeedback	minor	-	1	pass2: view cast removed
+src/ui/town/shop/Shop_TickDiscardFeedback.c	Shop_TickDiscardFeedback	minor	-	1	pass2: view cast removed
+src/ui/town/shop/Shop_WaitForController.c	Shop_WaitForController	minor	-	1	pass2: view cast removed
+src/ui/town/shop/Shop_RunController.c	Shop_RunController	minor	-	1	pass2: view cast removed
+src/ui/town/shop/Shop_InitCatalogBackground.c	Shop_InitCatalogBackground	minor	-	1	pass2: view cast removed
+src/ui/town/shop/Shop_BuildConsumableCatalog.c	Shop_BuildConsumableCatalog	minor	-	1	pass2: direct table copy loses the register the ROM keeps
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_ClearTextWindows	minor	-	1	pass2: the ROM clears the first window apart from the loop
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_PositionWidgets	minor	-	1	pass2: the two cases are separate blocks in the ROM
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateInput	minor	-	1	pass2: setting the state through the helper or without the pointer local compiles differently
+src/ui/town/shop/Shop_InitializeController.c	Shop_InitializeController	minor	-	1	pass2: page count assignments are repeated in the ROM
+src/ui/town/shop/Shop_RefreshCatalogDisplay.c	Shop_RefreshCatalogDisplay	minor	-	1	pass2: panel casts remain: populate functions take another view of the same panel
+src/ui/town/shop/Shop_UpdateDisplay.c	Shop_UpdateDisplay	minor	-	1	pass2: panel casts remain: populate functions take another view of the same panel
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeFromScript	minor	-	2	pass2: gConfirmPanel is a struct SelectionPanel *; keywords as characters; the two link-mode branches really repeat the four common stores (hoisting them mismatches)
+src/ui/save/scene_tilemap.c	Bg_SetControlFields	minor	-	1	pass2: BG control registers by name
+src/ui/results/stage_results/StageResults_InitPortraitDisplay.c	StageResults_InitPortraitDisplay	minor	-	1	pass2: local bitfield struct replaced by struct ContactPosition
+src/ui/results/stage_results/ActorMarkerPool_EnsureSingleton.c	ActorMarkerPool_EnsureSingleton	minor	-	1	pass2: gPanelSpritePool and the result are struct MarkerPool *
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_Create	minor	-	1	pass2: int-pointer cast gone: fixed together with SelectionPanel_InitializeFromScript (gConfirmPanel typed in ram.h)
+src/ui/save/save_menu.c	SaveMenu_UpdateScoreReveal	minor	-	1	pass2: ROM calls the three window functions seven times each in sequence; agbcc does not unroll a loop
+src/ui/save/scene_tilemap.c	TilemapPanel_DrawRegion	minor	-	1	pass2: screen-map local and base/index pair: reading panel->screenMap directly and a single index each change loop code (3 variants)
+src/ui/save/scene_tilemap.c	SceneTilemap_LoadLayoutFromScript	minor	-	1	pass2: ROM branches around the pad computation; add-assign, single-variable and ternary forms all mismatch (3 variants)
+src/ui/results/stage_results/StageResults_InitAnimationIds.c	StageResults_InitAnimationIds	minor	-	1	pass2: ROM stores index 6 before 4 and 5; sequential order mismatches
+src/ui/save/scene_tilemap.c	SceneTilemap_GetLayoutLength	minor	-	1	pass2: gSceneCamera is declared struct Camera * / struct SceneArcCamera * by shared headers and reused by this panel; a cast is needed without a union or a second declaration
+src/ui/save/scene_tilemap.c	SceneTilemap_GetScrollDelta	minor	-	1	pass2: gSceneCamera is declared struct Camera * / struct SceneArcCamera * by shared headers and reused by this panel; a cast is needed without a union or a second declaration
+src/ui/save/scene_tilemap.c	SceneTilemap_SetScrollSource	minor	-	1	pass2: gSceneCamera is declared struct Camera * / struct SceneArcCamera * by shared headers and reused by this panel; a cast is needed without a union or a second declaration
+src/ui/save/scene_tilemap.c	SceneTilemap_CopyScrollSourceState	minor	-	1	pass2: gSceneCamera is declared struct Camera * / struct SceneArcCamera * by shared headers and reused by this panel; a cast is needed without a union or a second declaration
+src/ui/save/scene_tilemap.c	SceneTilemap_GetScrollLimit	minor	-	1	pass2: gSceneCamera is declared struct Camera * / struct SceneArcCamera * by shared headers and reused by this panel; a cast is needed without a union or a second declaration
+src/ui/hud/display/hud_stat_display.c	Hud_DrawPlayerValue	minor	-	1	pass2: maximum named
+src/ui/pause/menu/pause_menu.c	PauseMenu_UpdateSpriteMotion	minor	-	1	pass2: bend test reads the fields
+src/ui/pause/menu/pause_menu.c	PauseMenu_HideAllSprites	minor	-	1	pass2: direct flags store changes registers; only the shared AnimSprite_Hide accessor matched, which swaps one flagged shape for another
+src/ui/pause/menu/pause_menu.c	PauseMenu_BeginSpriteMotion	minor	-	3	pass2: motion endpoints are ContactPosition, the sprite position type; casts and the reused zero bend gone
+src/ui/pause/menu/pause_menu.c	PauseMenu_SmoothPoint	minor	-	1	pass2: assignment inside the argument removed
+src/ui/game_over/game_over.c	GameOver_UpdateLetterTransforms	minor	-	1	pass2: inline addition forms change registers (3 variants); the spacing helper keeps the extent load order
+src/ui/game_over/game_over.c	GameOver_StopPresentation	minor	-	1	pass2: direct &= and plain expression both change registers; the helper takes the address first
+src/ui/game_over/game_over.c	GameOver_UpdateExit	minor	-	1	pass2: direct &= and plain expression both change registers; the helper takes the address first
+src/ui/game_over/particle_pool.c	ParticlePool_EmitTriple	minor	-	1	pass2: using the parameter directly swaps registers (3 variants, loop type and bound changed)
+src/ui/pause/menu/pause_menu.c	PauseMenu_UpdateBinaryChoice	minor	-	1	pass2: combined condition, ternary mask and early returns all change branch layout (3 variants)
+src/ui/pause/menu/pause_menu.c	PauseMenu_GetPlayerStatusValue	minor	-	1	pass2: array index, ternary and if/else forms all change registers (3 variants)
+src/ui/hud/display/hud.c	Hud_DrawSelectedClock	minor	-	1	pass2: range test and switch both compile to a range check; ROM compares the six values one by one in this order
+src/ui/hud/display/hud.c	Hud_DrawSelectedCounter	minor	-	1	pass2: ROM clamps in the branch as well as inside the callee, and the third branch clamps without drawing: real duplication
+src/ui/pause/menu/pause_menu.c	PauseMenu_CloseTextWindows	minor	-	1	pass2: the eight window ids are separate named fields used at 78 sites; walking them needs a rename to one array across the subsystem
+src/ui/pause/menu/PauseMenu_GetSelectedListEntryType.c	PauseMenu_GetSelectedListEntryType	minor	-	1	pass2: options are a SceneHudState field; view struct removed (all users)
+src/ui/pause/menu/SceneHud_RebuildTertiaryOptions.c	SceneHud_RebuildTertiaryOptions	minor	-	2	pass2: auxiliary slots are their own GameState array (all users)
+src/ui/pause/menu/SceneHud_RebuildTertiaryOptions.c	SceneHud_RebuildTertiaryOptions	minor	-	2	pass2: auxiliary slots are their own GameState array (all users)
+src/ui/pause/inventory_panel.c	InventoryPanel_CreateEntry	minor	-	2	pass2: array indexing
+src/ui/pause/menu/PauseMenu_GetEquipmentRowY.c	PauseMenu_GetEquipmentRowY	minor	-	2	pass2: parameters named
+src/ui/pause/menu/PauseMenu_BeginEquipmentSelection.c	PauseMenu_BeginEquipmentSelection	minor	-	1	pass2: typed parameter
+src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedUnlock	minor	-	1	pass2: value is s32; casts gone; zero passed as zero
+src/ui/pause/menu_display.c	MenuDisplay_BeginActionTransfer	minor	-	1	pass2: ROM keeps four separate branches (modes 2 and 3 differ only in the constant passed, yet both are emitted); merging them cannot match
+src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedEquipment	minor	-	1	pass2: (s32)value casts gone via InventoryPanel_UpdateSelectedUnlock commit; the two different hide paths are in the ROM
+src/ui/pause/menu/SelectionPanel_UpdateBlink.c	SelectionPanel_UpdateBlink	minor	-	1	pass2: typed stat point field: presentation.c reads and writes it as both u16 and s16 and a field mismatches there (3 variants)
+src/ui/pause/menu/SceneHud_RefreshSecondaryOptions.c	SceneHud_RefreshSecondaryOptions	minor	-	1	pass2: view casts gone via PauseMenu_GetSelectedListEntryType commit
+src/ui/pause/menu/SceneHud_UpdateSecondaryWidgets.c	SceneHud_UpdateSecondaryWidgets	minor	-	1	pass2: view casts gone via PauseMenu_GetSelectedListEntryType commit; the row helper keeps its equipment name (function rename out of scope)
+src/ui/pause/menu/SceneHud_UpdateTertiaryWidgets.c	SceneHud_UpdateTertiaryWidgets	minor	-	1	pass2: only a rename of PauseMenu_GetEquipmentRowY would clear the quoted helper; function renames need the symbol tables and report regroup
+src/ui/pause/menu/SceneHud_TickWidgetSlides.c	SceneHud_TickWidgetSlides	minor	-	1	pass2: only a rename of PauseMenu_GetEquipmentRowY would clear the quoted helper; function renames need the symbol tables and report regroup
+src/ui/pause/menu/SceneHud_CyclePrimarySecondaryOptions.c	SceneHud_CyclePrimarySecondaryOptions	minor	-	1	pass2: view cast gone; the s16 store through the u16 field stays: an s16 field moves the address computation after the value load (2 variants)
+src/ui/pause/menu/SceneHud_CanOpenSecondarySelection.c	SceneHud_CanOpenSecondarySelection	minor	-	1	pass2: ROM tests actionMode before the null check; reordering changes the code
+src/ui/pause/menu/PauseMenu_FinishEquipmentSelection.c	PauseMenu_FinishEquipmentSelection	minor	-	1	pass2: direct clear in both operand orders changes registers; only the shared flag helper matches
+src/ui/pause/menu/SceneHud_UpdateOptionControls.c	SceneHud_UpdateOptionControls	minor	-	1	pass2: button names
+src/ui/pause/status/StatusPanel_UpdateGaugePosition.c	StatusPanel_UpdateGaugePosition	minor	-	1	pass2: maximum has its own variable
+src/ui/pause/map/MapMenu_InitializeDisplay.c	MapMenu_InitializeDisplay	minor	-	1	pass2: zero renamed to the fill value it supplies
+src/ui/pause/status/SceneHud_EnterOptionControls.c	SceneHud_EnterOptionControls	minor	-	1	pass2: gFieldHud is struct SceneHudState * (all users cast-free); the box pointer copy is needed
+src/ui/pause/map/GameState_ClearAreaFlagsFromScript.c	GameState_ClearAreaFlagsFromScript	minor	-	2	pass2: mapMarkerFlags is a word array; casts gone (all users)
+src/ui/pause/map/GameState_SetAreaFlagFromScript.c	GameState_SetAreaFlagFromScript	minor	-	1	pass2: cast gone via GameState_ClearAreaFlagsFromScript commit (typed mapMarkerFlags); pointer-plus-index spelling is the form that matches
+src/ui/pause/map/GameState_ClearAreaFlagFromScript.c	GameState_ClearAreaFlagFromScript	minor	-	1	pass2: cast gone via GameState_ClearAreaFlagsFromScript commit (typed mapMarkerFlags); pointer-plus-index spelling is the form that matches
+src/ui/pause/map/Script_GetSelectedStateSlot.c	Script_GetSelectedStateSlot	minor	-	1	pass2: cast gone via GameState_ClearAreaFlagsFromScript commit; the two assignments follow the two keyword paths
+src/ui/pause/map/MapScreen_SuppressSpecialMarkers.c	MapScreen_SuppressSpecialMarkers	minor	-	1	pass2: global cast gone via SceneHud_EnterOptionControls commit (gFieldHud typed)
+src/ui/pause/status/StatusPanel_BeginRefresh.c	StatusPanel_BeginRefresh	minor	-	1	pass2: ROM keeps the animation address in a register across flag store and call; direct field use mismatches
+src/ui/pause/map/MapMenu_RefreshMarkers.c	MapMenu_RefreshMarkers	minor	-	1	pass2: ROM reads the four destination bytes with one word load; byte compares cannot match and a union would be needed
+src/ui/pause/map/MapMenu_ResetMarkers.c	MapMenu_ResetMarkers	minor	-	1	pass2: ROM reads the four destination bytes with one word load; byte compares cannot match and a union would be needed
+src/ui/pause/menu_prompt.c	MenuPrompt_UpdateDetail	minor	-	1	pass2: direct compound and expression forms add a branch of difference (3 variants); the pointer local is how the ROM addresses the balance
+src/ui/pause/display/SceneMenuPanel_AdvanceAfterMotion.c	SceneMenuPanel_AdvanceAfterMotion	minor	-	1	pass2: alias macros expanded to the real function names
+src/ui/pause/display/scene_hud.c	SceneHud_BeginActionIconMotion	minor	-	1	pass2: alias macros expanded to the real function names
+src/ui/pause/display/scene_hud.c	SceneHud_ReturnToActionGrid	minor	-	1	pass2: alias macros expanded to the real function names
+src/ui/pause/display/scene_hud.c	SceneHud_BeginSelectedActionTransfer	minor	-	1	pass2: alias macros expanded to the real function names
+src/ui/pause/display/scene_hud.c	SceneHud_BeginRandomActionReturn	minor	-	1	pass2: alias macros expanded to the real function names
+src/ui/pause/display/scene_hud.c	SceneHud_FinishRandomActionReturn	minor	-	1	pass2: alias macros expanded to the real function names
+src/ui/pause/menu_transition/SceneMenuPanel_FinishMotionDelay.c	SceneMenuPanel_FinishMotionDelay	minor	-	1	pass2: alias macros expanded to the real function names
+src/ui/pause/menu_transition/SceneMenuPanel_FinishResultMotion.c	SceneMenuPanel_FinishResultMotion	minor	-	1	pass2: alias macros expanded to the real function names
+src/ui/pause/menu_transition/SceneMenuPanel_ShowTimedResult.c	SceneMenuPanel_ShowTimedResult	minor	-	1	pass2: alias macros expanded to the real function names
+src/ui/pause/map/MapScreen_InitAreaView.c	MapScreen_InitAreaView	minor	-	1	pass2: navigationPages is const; cast gone
+src/ui/pause/display/scene_hud.c	SceneHud_BeginSelectedActionTransfer	minor	-	1	pass2: both endpoints are struct ContactPosition
+src/ui/pause/display/scene_hud.c	SceneHud_BeginRandomActionReturn	minor	-	1	pass2: both endpoints are struct ContactPosition
+src/ui/pause/menu_transition/MenuTransition_BeginSelectedWidget.c	MenuTransition_BeginSelectedWidget	minor	-	1	pass2: both endpoints are struct ContactPosition with typed prototypes
+src/ui/pause/display/scene_hud.c	SceneHud_FinishRandomActionReturn	minor	-	1	pass2: input temp removed
+src/ui/pause/inventory_grid.c	InventoryGrid_ShowNumber	minor	-	2	pass2: parallel pointer walk replaced by indexing
+src/ui/pause/map/MapMenu_DrawLocationIcons.c	MapMenu_DrawLocationIcons	minor	-	2	pass2: unused outer k removed
+src/ui/town/shop/Shop_BeginSaleConfirmation.c	Shop_BeginSaleConfirmation	minor	-	1	pass2: message temps removed
+src/ui/pause/status/PauseMenu_UpdateQuantityInput.c	PauseMenu_UpdateQuantityInput	minor	-	1	pass2: named buttons, balance cap and cursor frames
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ClearEquippedItemState	minor	-	1	pass2: array subscript form changes registers; pointer-plus-index is the matching spelling
+src/ui/pause/display/scene_hud.c	SceneHud_ShowActionPreview	minor	-	1	pass2: single-expression sum reorders the additions (2 variants, one with the offset named)
+src/ui/pause/display/MotionSequence_AdvanceAfterDelay.c	MotionSequence_AdvanceAfterDelay	minor	-	1	pass2: unused alias macro removed in the 'call functions by their own names' commit
+src/ui/pause/inventory/MotionSequence_ResolveSelection.c	MotionSequence_ResolveSelection	minor	-	1	pass2: unused alias macro removed in the 'call functions by their own names' commit
+src/ui/pause/inventory/PauseInventory_BeginConsumableSortConfirmation.c	PauseInventory_BeginConsumableSortConfirmation	minor	-	1	pass2: const prototype; cast gone
+src/ui/pause/display/SceneHud_UpdateTimedMessage.c	SceneHud_UpdateTimedMessage	minor	-	2	pass2: plain indexing
+src/ui/pause/display/PauseMenu_OnSwapSelectionUpdate.c	PauseMenu_OnSwapSelectionUpdate	minor	-	1	pass2: position pointer temps removed
+src/ui/pause/inventory/PauseInventory_RefreshConsumableDescription.c	PauseInventory_RefreshConsumableDescription	minor	-	2	pass2: text id arithmetic without a u8 pointer
+src/ui/pause/display/PauseMenu_OnItemUseSelectionUpdate.c	PauseMenu_OnItemUseSelectionUpdate	minor	-	1	pass2: button names
+src/ui/pause/display/PauseDisplay_BeginRandomTransition.c	PauseDisplay_BeginRandomTransition	minor	-	1	pass2: a single combined condition changes registers; ROM shape is the two-arm form
+src/ui/pause/display/SceneHud_ShowSelectionDescription.c	SceneHud_ShowSelectionDescription	minor	-	1	pass2: single-expression sums reorder the additions
+src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionChoice	minor	-	1	pass2: ternary and comparison forms change registers (2 variants)
+src/ui/pause/display/SceneHud_DispatchSelectedAction.c	SceneHud_DispatchSelectedAction	minor	-	1	pass2: case 7 plays its own sounds before the shared body, so ordering cases for fallthrough cannot express it; duplicating the body or a new helper would be worse than the goto
+src/ui/pause/display/PauseMenu_UpdateItemActions.c	PauseMenu_UpdateItemActions	minor	-	1	pass2: the helper names describe the screens they open; the cursor-to-screen mapping is the ROM's and I have no better names
+src/ui/pause/inventory/SceneHud_LayoutEquipmentGrid.c	SceneHud_LayoutEquipmentGrid	minor	-	2	pass2: widget at 0x2680 is actionPanelWidgets[3] (actionFeedbackY was its y)
+src/ui/pause/inventory/SceneHud_LayoutAlternateActionGrid.c	SceneHud_LayoutAlternateActionGrid	minor	-	2	pass2: no raw widget offset
+src/ui/pause/display/SceneHud_LayoutActionGrid.c	SceneHud_LayoutActionGrid	minor	-	2	pass2: no raw widget offset
+src/ui/pause/inventory/MotionSequence_BeginResetPrompt.c	MotionSequence_BeginResetPrompt	minor	-	1	pass2: local view struct removed
+src/ui/pause/display/SceneHud_BeginEquipmentSelection.c	SceneHud_BeginEquipmentSelection	minor	-	1	pass2: input temp removed
+src/ui/pause/inventory/PauseInventory_InitEquipmentSelectionPage.c	PauseInventory_InitEquipmentSelectionPage	minor	-	1	pass2: direct index and combined forms change registers
+src/ui/pause/presentation.c	InventoryGrid_LayoutStatMarkers	minor	-	1	pass2: ROM computes the flags element as base plus index while the position uses index plus base; one spelling for both mismatches
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_SaveDisplayState	minor	-	1	pass2: the separate BG-enable clears and the shared enable-bit variable are visible in the ROM; combining or naming the masks changes registers (2 variants)
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_RestoreDisplayState	minor	-	1	pass2: the separate BG-enable clears and the shared enable-bit variable are visible in the ROM; combining or naming the masks changes registers (2 variants)
+src/ui/pause/display/SceneHud_TickEquipmentSwap.c	SceneHud_TickEquipmentSwap	minor	-	1	pass2: unused alias macro removed in the 'call functions by their own names' commit
+src/ui/pause/display/MotionSequence_ResolveAlternateSelection.c	MotionSequence_ResolveAlternateSelection	minor	-	1	pass2: unused alias macro removed in the 'call functions by their own names' commit
+src/ui/pause/presentation.c	Presentation_ApplyGraphicSettings	minor	-	1	pass2: ROM issues the string argument calls with the running index by hand and sets the same palette twice; both are real
+src/ui/pause/presentation.c	SceneHud_RefreshEquipmentAvailability	minor	-	1	pass2: ROM issues the string argument calls with the running index by hand and sets the same palette twice; both are real
+src/ui/pause/presentation.c	Presentation_CommitListValues	minor	-	1	pass2: baseStats pointer arithmetic and the unk42 casts mismatch when typed (tried with a statPoints field)
+src/ui/pause/presentation.c	Presentation_InitListValues	minor	-	1	pass2: baseStats pointer arithmetic and the unk42 casts mismatch when typed (tried with a statPoints field)
+src/ui/hud/display/Hud_RefreshInventoryDisplay.c	Hud_RefreshInventoryDisplay	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/Hud_RefreshEquipmentDisplay.c	Hud_RefreshEquipmentDisplay	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/SceneHud_RefreshControls.c	SceneHud_RefreshControls	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/Hud_BeginModeSixCue.c	Hud_BeginModeSixCue	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/Hud_ClearTimer.c	Hud_ClearTimer	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/Hud_CloseMessageFromScript.c	Hud_CloseMessageFromScript	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/Hud_ShowPanelFromScript.c	Hud_ShowPanelFromScript	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/Hud_SetMode.c	Hud_SetMode	minor	-	1	pass2: casts removed
+src/ui/hud/display/SceneHud_DrawSlotMarkers.c	SceneHud_DrawSlotMarkers	minor	-	1	pass2: single condition reorders the loads; ROM tests the session, then selects
+src/ui/hud/display/SceneHud_RefreshGameplayDisplay.c	SceneHud_RefreshGameplayDisplay	minor	-	1	pass2: ROM emits the mode-7 test separately although > 2 subsumes it; dropping or merging loses two instructions
+src/ui/hud/display/SceneHud_InitializeOwner.c	SceneHud_InitializeOwner	minor	-	1	pass2: direct index changes registers; the u8 copy is what orders the load (2 variants)
+src/ui/hud/display/SceneHud_DestroyOwner.c	SceneHud_DestroyOwner	minor	-	1	pass2: direct flag test loses the boolean materialization the helper produces
+src/ui/hud/display/Hud_Create.c	Hud_Create	minor	-	1	pass2: direct flag test loses the boolean materialization the helper produces
+src/ui/world_map.c	WorldMap_UpdateIndicators	minor	-	1	pass2: direct flag test changes registers
+src/ui/hud/display/Hud_InitAlternateLayout.c	Hud_InitAlternateLayout	minor	-	1	pass2: ROM installs the same callback twice around the callback-group init; global cast gone via the typed gFieldHud commit
+src/ui/hud/field_hud.c	NumericDisplay_InitializeWidgets	minor	-	1	pass2: ROM has a six-way jump table for the digit x positions; a table lookup cannot match
+src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	-	2	pass2: offsets in palette banks; named bank symbol and CpuCopy32
+src/ui/world_map.c	WorldMap_InitializeFromScript	minor	-	1	pass2: keywords as characters
+src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	-	1	pass2: copy sizes and destination in palette banks
+src/ui/world_map.c	WorldMap_BlendTimedPalettes	minor	-	2	pass2: offsets in palette banks
+src/ui/widgets/menu_cursor.c	MenuCursor_OnHidden	minor	-	1	pass2: direct literal flag changes registers in these four (tried direct operand and expression forms); the parked mask sets load order
+src/ui/widgets/menu_cursor.c	MenuCursor_UpdateInput	minor	-	1	pass2: direct literal flag changes registers in these four (tried direct operand and expression forms); the parked mask sets load order
+src/ui/widgets/menu_cursor.c	MenuCursor_SelectNearestEnabledEntry	minor	-	1	pass2: direct literal flag changes registers in these four (tried direct operand and expression forms); the parked mask sets load order
+src/ui/widgets/menu_cursor.c	MenuCursor_FindEntryAtPosition	minor	-	1	pass2: direct literal flag changes registers in these four (tried direct operand and expression forms); the parked mask sets load order
+src/ui/world_map.c	WorldMap_ProcessConfirm	minor	-	1	pass2: direct literal flag changes registers in these four (tried direct operand and expression forms); the parked mask sets load order
+src/ui/town/town_map.c	TownMap_UpdateAnimations	minor	-	1	pass2: direct flag test changes registers and branches; the helper is what matches
+src/ui/town/town_map.c	TownMap_ConfirmSelection	minor	-	1	pass2: direct flag test changes registers and branches; the helper is what matches
+src/ui/world_map.c	WorldMap_Destroy	minor	-	1	pass2: ROM tests the pointer before clearing it
+src/ui/town/solar_bank/SolarBank_RefreshAmountDigits.c	SolarBank_RefreshAmountDigits	minor	-	1	pass2: ROM contains both digit-splitting blocks; merging them needs a new helper
+src/ui/world_map.c	WorldMap_StartTimedEffectFromScript	minor	-	1	pass2: gSelectionPanel is struct WorldMapMenu *; keywords as characters
+src/ui/world_map.c	WorldMap_SetVisibleFromScript	minor	-	1	pass2: global cast gone via the WorldMap_StartTimedEffectFromScript commit
+src/ui/world_map.c	WorldMap_Create	minor	-	1	pass2: global cast gone via the WorldMap_StartTimedEffectFromScript commit
+src/ui/town/solar_bank/SpriteMenu_HideAll.c	SpriteMenu_HideAll	minor	-	1	pass2: the sixteen widgets are separate named fields used across the bank panel; indexing them as one array needs a subsystem-wide rename
+src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionTransferSelection	minor	-	1	pass2: ternary and comparison forms change registers (2 variants)
+src/ui/pause/status/status_options.c	StatusOptions_GetLevelScaledValue	minor	-	1	pass2: indexed reads change registers (4 variants); the pointer advance is what matches
+src/ui/town/storage/Storage_CompleteCategoryRemoval.c	Storage_CompleteCategoryRemoval	minor	-	2	pass2: local overlay struct removed
+src/ui/town/solar_bank/SpriteMenu_InitBackground.c	SpriteMenu_InitBackground	minor	-	1	pass2: zero renamed to the fill value it supplies
+src/ui/town/solar_bank/SolarBank_Init.c	SolarBank_Init	minor	-	1	pass2: known-zero reuse removed
+src/ui/town/storage/Storage_InitEntries.c	Storage_InitEntries	minor	-	1	pass2: known-zero reuse removed
+src/ui/town/dark_loan.c	DarkLoan_ShowCompletionMessage	minor	-	1	pass2: typed GameState field replaces the offset casts (all users)
+src/ui/town/storage/Storage_ShowConsumableDescription.c	Storage_ShowConsumableDescription	minor	-	2	pass2: bare block removed
+src/ui/town/solar_bank/SolarBank_OnDestroy.c	SolarBank_OnDestroy	minor	-	1	pass2: the sixteen widgets are separate named fields used across the bank panel; indexing them as one array needs a subsystem-wide rename
+src/ui/town/storage/MenuPanel_IsEntryEmpty.c	MenuPanel_IsEntryEmpty	minor	-	1	pass2: table160 subscript changes registers; pointer-plus-index is the matching spelling
+src/ui/town/storage/MenuPanel_IsEntryAvailable.c	MenuPanel_IsEntryAvailable	minor	-	1	pass2: ROM branches for the empty cases; removing them drops two instructions
+src/ui/town/storage/Storage_BeginItemSpecialMove.c	Storage_BeginItemSpecialMove	minor	-	1	pass2: the zero pad entries are stored field by field in the ROM between the other stores; initializers cannot express that order
+src/ui/town/storage/Storage_BeginEquipmentSpecialMove.c	Storage_BeginEquipmentSpecialMove	minor	-	1	pass2: the zero pad entries are stored field by field in the ROM between the other stores; initializers cannot express that order
+src/ui/town/storage/Storage_ShowItemDescription.c	Storage_ShowItemDescription	minor	-	1	pass2: the ROM calls the string parse twice and discards the first result
+src/ui/town/storage/Storage_ShowEquipmentDescription.c	Storage_ShowEquipmentDescription	minor	-	1	pass2: direct banner field use changes registers (2 variants)
+src/ui/town/storage/Storage_InitBackground.c	Storage_InitBackground	minor	-	1	pass2: zero renamed to the fill value it supplies
+src/ui/town/dark_loan.c	DarkLoan_DrawPreview	minor	-	1	pass2: stat rename: player_script_stats.c writes the same words as s16 and u16 and a typed field mismatches there (2 variants)
+src/ui/town/dark_loan.c	DarkLoan_WaitAfterConfirm	minor	-	1	pass2: offset casts gone via the DarkLoan_ShowCompletionMessage commit (GameState.loanCount)
+src/ui/town/dark_loan.c	DarkLoan_UpdateAdjustment	minor	-	1	pass2: balance and limit are written as unsigned through pointers; typing the saved stat words mismatches in player_script_stats.c
+src/ui/town/storage/Storage_LoadDisplayResources.c	Storage_LoadDisplayResources	minor	-	1	pass2: StorageTextView overlaps the glyph pair storage; a cast is needed without a union
+src/ui/town/storage/Storage_InitTextOptions.c	Storage_InitTextOptions	minor	-	1	pass2: alias macro removed; the option field names describe script keywords whose meaning is unknown
+src/ui/town/storage/Storage_RefreshCategoryWidgets.c	Storage_RefreshCategoryWidgets	minor	-	1	pass2: direct field form changes code; the position pointer and cached kind are in the ROM
+src/ui/town/storage/Storage_BeginModeSelection.c	Storage_BeginModeSelection	minor	-	1	pass2: the shared StorageScreen has no field for the description pointer (it overlaps the glyph pair), so replacing the view needs another cast
+src/ui/town/storage/Storage_Destroy.c	Storage_Destroy	minor	-	1	pass2: the 56 widgets are five separate named arrays; walking them as one is what the ROM does
+src/ui/results/challenge_menu.c	ChallengeMenu_HideWidgets	minor	-	1	pass2: ROM unrolls the last two widgets; one loop mismatches
+src/ui/results/challenge_menu.c	ChallengeMenu_Destroy	minor	-	1	pass2: ROM unrolls the last two widgets; one loop mismatches
+src/ui/results/challenge_menu.c	ChallengeMenu_UpdateWidgets	minor	-	1	pass2: direct position fields and a void return both change code (2 variants)
+src/ui/results/time_result.c	TimeResult_ShowLabel	minor	-	1	pass2: direct field and void return both change code (3 variants)
+src/ui/results/challenge_menu.c	ChallengeMenu_SetGroupIcon	minor	-	1	pass2: ROM copies the two tables with different sequences (memcpy call vs inline block copy)
+src/ui/results/challenge_menu.c	ChallengeMenu_ResetStoredRanks	minor	-	1	pass2: ranks are nibble-packed bytes read through u8 pointers but reset as words; any retype moves the casts into the accessors
+src/ui/results/time_result.c	TimeResult_SetElapsedDigits	minor	-	1	pass2: the repeated digit load and order are literally in the ROM
+src/ui/books/monster_book/Dir_Decompose.c	Dir_Decompose	minor	-	1	pass2: the branch ladder is the compiled shape; bit-test rewrites would not match
+src/ui/books/monster_book/PaletteTransition_ResetBuffers.c	PaletteTransition_ResetBuffers	minor	-	1	pass2: copy size spelled from the buffer
+src/ui/books/monster_book/PaletteTransition_CopyBanks.c	PaletteTransition_CopyBanks	minor	-	1	pass2: direct bank arguments change registers (2 variants); ROM computes source then destination into the temps
+src/ui/books/monster_book/PaletteTransition_InitDisplays.c	PaletteTransition_InitDisplays	minor	-	1	pass2: folding the offset into the read or storing directly changes registers (3 variants); ROM loads x, y and the origin address before adding
+src/ui/books/monster_book/PaletteTransition_StartDisplay.c	PaletteTransition_StartDisplay	minor	-	1	pass2: folding the offset into the read or storing directly changes registers (3 variants); ROM loads x, y and the origin address before adding
+src/ui/books/monster_book/PaletteTransition_Restart.c	PaletteTransition_Restart	minor	-	1	pass2: folding the offset into the read or storing directly changes registers (3 variants); ROM loads x, y and the origin address before adding
+src/ui/books/monster_book/BestiaryDisplay_CreateEntryAnimations.c	BestiaryDisplay_CreateEntryAnimations	minor	-	1	pass2: folding the offset into the read or storing directly changes registers (3 variants); ROM loads x, y and the origin address before adding
+src/ui/books/monster_book/SceneDisplay_UpdateHopAnimation.c	SceneDisplay_UpdateHopAnimation	minor	-	1	pass2: post-increment and compare-then-increment forms change code (2 variants)
+src/ui/dialogue/text_sequence.c	TextSequence_UpdateFadeIn	minor	-	1	pass2: storing the quotient directly changes registers (2 variants)
+src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateNavigation	minor	-	1	pass2: if/else form changes the block layout; the switch is what matches
+src/ui/books/monster_book/PaletteTransition_UpdateWobble.c	PaletteTransition_UpdateWobble	minor	-	1	pass2: helpers are the two sign-aware shifts the ROM inlines; renaming them would not remove the construct and merging adds a helper
+src/ui/books/monster_book/monster_book.c	MonsterBook_DrawEntryDetails	minor	-	1	pass2: the six-line window block per reward kind is repeated in the ROM; folding it needs a new helper
+src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateDescription	minor	-	1	pass2: ROM clears bit 4 twice
+src/ui/books/monster_book/monster_book.c	MonsterBook_SetupPageBackgrounds	minor	-	1	pass2: the script block is a headered resource viewed as palette colors; naming it needs the same cast
+src/ui/books/monster_book/monster_book.c	MonsterBook_Create	minor	-	1	pass2: the shared Task_SetCallbacks prototype takes void (*)(void *)
+src/ui/title/name_entry.c	TextEntry_DrawName	minor	-	1	pass2: typed NameEntryParams replaces the array casts and the local view struct (all users)
+src/ui/title/name_entry.c	NameEntry_EraseCharacter	minor	-	2	pass2: goto removed
+src/ui/dialogue/screen_message.c	ScreenMessage_Initialize	minor	-	1	pass2: local renamed to the fill value it supplies
+src/ui/title/name_entry.c	NameEntry_Initialize	minor	-	2	pass2: keys and keywords named; zero renamed to the fill value
+src/ui/title/date_menu.c	DateMenu_LoadCurrentDate	minor	-	1	pass2: scratch temp removed
+src/ui/title/password_menu.c	PasswordMenu_Update	minor	-	1	pass2: shadowing bare block removed
+src/ui/title/name_entry.c	NameEntry_Destroy	minor	-	1	pass2: pointer and mask temps replaced by the existing Bg_DisableDisplay
+src/ui/title/password_menu.c	PasswordMenu_Destroy	minor	-	1	pass2: pointer and mask temps replaced by the existing Bg_DisableDisplay
+src/ui/dialogue/text_sequence.c	TextSequence_Update	minor	-	1	pass2: ROM copies the phase table to the stack before indexing; reading the global directly drops the copy
+src/ui/dialogue/text_sequence.c	TextSequence_CreateFromScript	minor	-	1	pass2: the shared Task_SetCallbacks prototype takes void (*)(void *) and these callbacks return values
+src/ui/dialogue/script_option_menu.c	OptionMenu_Create	minor	-	1	pass2: the shared Task_SetCallbacks prototype takes void (*)(void *)
+src/ui/title/options.c	Options_Create	minor	-	1	pass2: the shared Task_SetCallbacks prototype takes void (*)(void *)
+src/ui/dialogue/screen_message.c	ScreenMessage_Update	minor	-	1	pass2: the confirm and cancel blocks are duplicated in the ROM; factoring them needs a new helper
+src/ui/title/date_menu.c	DateMenu_HideAnimations	minor	-	1	pass2: ROM unrolls the four widgets; a loop changes code
+src/ui/title/date_menu.c	DateMenu_Destroy	minor	-	1	pass2: ROM unrolls the four widgets; a loop changes code
+src/ui/dialogue/script_prompt.c	ScriptPrompt_Initialize	minor	-	1	pass2: local renamed to the fill value it supplies
+src/ui/title/game_start.c	GameStart_Destroy	minor	-	1	pass2: pointer and mask temps replaced by the existing Bg_DisableDisplay
+src/ui/title/sound_test.c	SoundTest_Destroy	minor	-	1	pass2: parked mask replaced by the existing Bg_DisableDisplay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ProjectAndClampToScreen	minor	-	1	pass2: cast removed by typing the projection source
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ArmRestIdleTransition	minor	-	1	pass2: sun phase enum and idle delay constants; typed gSunClock in this unit
+src/ui/title/game_start.c	GameStart_LoadAvailableSave	minor	-	1	pass2: ROM reads the save flag once into a register after the branches (2 variants)
+src/ui/title/game_start.c	GameStart_Update	minor	-	1	pass2: ROM stores the register holding the switch value; storing the literal 0 changes code
+src/ui/title/sound_test.c	SoundTest_MoveCategoryCursor	minor	-	1	pass2: storing the position in place changes registers (3 variants)
+src/ui/title/sound_test.c	SoundTest_UpdatePlaybackIndicators	minor	-	1	pass2: the per-row table and cached-index selection is a switch in the ROM; parallel tables would change the data
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateFade	minor	-	1	pass2: channel operand order follows the ROM add order; swapping it changes code
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateFadeAndNotify	minor	-	1	pass2: channel operand order follows the ROM add order; swapping it changes code
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateReverseFade	minor	-	1	pass2: channel operand order follows the ROM add order; swapping it changes code
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateScaleGrowth	minor	-	1	pass2: the sprite reuses its palette bytes as scale bytes when affine; renaming needs a union in the shared sprite struct
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdleWait	minor	-	1	pass2: ROM reads both pad words as one 32-bit load; no 32-bit view of gPadState exists
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseOne	minor	-	4	pass2: typed gScriptedActorController; casts removed (all users)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetAnimationPhase	minor	-	2	pass2: request numbers named; global typed
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseOne	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseTwo	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseThree	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseFour	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseFive	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseSix	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseSeven	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseEight	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseTen	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseEleven	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginScriptedAnimationPhaseNine	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCompletionAnimation	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdlePhaseRestoration	minor	-	1	pass2: ROM reads both pad words as one 32-bit load; no 32-bit view of gPadState exists
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCurveToPosition	minor	-	1	pass2: handle fields typed as script ids; casts removed (all users)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation	minor	-	1	pass2: pointer temps removed
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildUpdate	minor	-	1	pass2: the second copy order (child first, controller after) needs the alias; direct parameter use swaps the two moves
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildDelay	minor	-	1	pass2: the second copy order (child first, controller after) needs the alias; direct parameter use swaps the two moves
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetFacingAndIdle	minor	-	1	pass2: branching on the mirrored direction duplicates the stores differently from the ROM
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCurveToRest	minor	-	1	pass2: global typed so the casts are gone and script ids are integers; the helper's constant-first or and the repeated lookup stay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginScriptedCurve	minor	-	1	pass2: global typed so the casts are gone and script ids are integers; the helper's constant-first or and the repeated lookup stay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginFadeAnimation	minor	-	1	pass2: global typed so the casts are gone and script ids are integers; the helper's constant-first or and the repeated lookup stay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginReverseFadeAnimation	minor	-	1	pass2: global typed so the casts are gone and script ids are integers; the helper's constant-first or and the repeated lookup stay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginHide	minor	-	1	pass2: global typed so the casts are gone and script ids are integers; the helper's constant-first or and the repeated lookup stay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginPositionedEffect	minor	-	1	pass2: global typed so the casts are gone and script ids are integers; the helper's constant-first or and the repeated lookup stay
+src/ui/title/tutorial_otenko.c	TutorialOtenko_GetFacingDirection	minor	-	1	pass2: global typed so the cast is gone; the lookup is repeated in the ROM
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetSpritePriorityFromScript	minor	-	1	pass2: global typed so the cast is gone; the lookup is repeated in the ROM
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetPreviousAnimationStateFromScript	minor	-	1	pass2: global typed so the cast is gone; the lookup is repeated in the ROM
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateCompactEntryAnimation	minor	-	1	pass2: rest position and sprite flags named (all uses in the unit); handle typed earlier
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation6	minor	-	1	pass2: cast removed
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateAppearanceAnimation	minor	-	1	pass2: the ROM clears the flag with constant-first ors and three separate ands; the or helper form stays
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateProjectedEntryAnimation	minor	-	1	pass2: the u8 one or is constant-first in the ROM; |= 1 and a bitfield both mismatch
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateSilentProjectedEntryAnimation	minor	-	1	pass2: the u8 one or is constant-first in the ROM; |= 1 and a bitfield both mismatch
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateShadowedRestAnimation	minor	-	1	pass2: the u8 one or is constant-first in the ROM; |= 1 and a bitfield both mismatch
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateLargeRestAnimation	minor	-	1	pass2: the u8 one or is constant-first in the ROM; |= 1 and a bitfield both mismatch
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateNotifyingAnimation	minor	-	1	pass2: ROM tests the done flag again after the script call
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingGrowth	minor	-	1	pass2: the sprite reuses its palette bytes as scale bytes when affine; renaming needs a union in the shared sprite struct
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingShrink	minor	-	1	pass2: the sprite reuses its palette bytes as scale bytes when affine; renaming needs a union in the shared sprite struct
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ConfigureFromScript	minor	-	1	pass2: ROM addresses priority and flags through the controller and the position through the sprite pointer; both uniform forms mismatch
+src/ui/title/tutorial_otenko.c	TutorialOtenko_HideAuxiliarySprites	minor	-	1	pass2: ROM computes two widget addresses first; direct accesses and a loop both mismatch
+src/ui/books/collection/collection.c	Collection_UpdateCountDigits	minor	-	1	pass2: entry count named; stray argument removed
+src/ui/books/forging_book/ForgingBook_IsItemDiscovered.c	ForgingBook_IsItemDiscovered	minor	-	1	pass2: masks named
+src/ui/books/forging_book/ForgingBook_IsGridPositionValid.c	ForgingBook_IsGridPositionValid	minor	-	1	pass2: cast removed
+src/ui/title/mode_menu.c	ModeMenu_Initialize	minor	-	1	pass2: removing the block changes evaluation order and the session pointer has no typed view
+src/ui/books/collection/collection.c	Collection_UpdateSelectedEntryText	minor	-	1	pass2: both text sequences are in the ROM
+src/ui/books/forging_book/ForgingBook_RefreshEntryDescription.c	ForgingBook_RefreshEntryDescription	minor	-	1	pass2: both text sequences are in the ROM
+src/ui/books/forging_book/ForgingBook_RefreshSelectedEntryText.c	ForgingBook_RefreshSelectedEntryText	minor	-	1	pass2: both text sequences are in the ROM
+src/ui/books/collection/collection.c	Collection_LoadPageBackground	minor	-	1	pass2: the layer fields are stored inside the loop in the ROM; renaming the value alone leaves the quoted construct
+src/ui/books/collection/CollectionMenu_InitGraphics.c	CollectionMenu_InitGraphics	minor	-	1	pass2: the cue helper is shared with another object and its sprite type differs; the sequence resource is reloaded each pass in the ROM
+src/ui/books/collection/CollectionMenu_Update.c	CollectionMenu_Update	minor	-	1	pass2: a void return type changes code and the repeated cursor blocks are in the ROM
+src/ui/books/collection/CollectionMenu_Init.c	CollectionMenu_Init	minor	-	1	pass2: moving the assignments out of the conditions changes the branch layout
+src/ui/books/forging_book/ForgingBook_GetCategoryEntryOffset.c	ForgingBook_GetCategoryEntryOffset	minor	-	1	pass2: ROM has the early return
+src/ui/books/forging_book/ForgingBook_SetAnimation.c	ForgingBook_SetAnimation	minor	-	1	pass2: passing the preview address directly changes registers (3 variants)
+src/ui/books/forging_book/ForgingBook_InitBackgrounds.c	ForgingBook_InitBackgrounds	minor	-	1	pass2: ROM stores 16 and then 15 to the same stack word
+src/ui/books/forging_book/ForgingBook_InitSprites.c	ForgingBook_InitSprites	minor	-	1	pass2: ROM reaches only the frame field through a pointer; both uniform forms mismatch
+src/ui/books/forging_book/Lookup_FindValueIndex.c	Lookup_FindValueIndex	minor	-	1	pass2: ROM has the range guard; the unused first parameter fixes the argument register
+src/ui/books/forging_book/CollectionBook_RefreshCompletionDigits.c	CollectionBook_RefreshCompletionDigits	minor	-	1	pass2: ROM calls Div and Mod on the constants
+src/ui/pause/menu_sequences/StatGauge_Draw.c	StatGauge_Draw	minor	-	1	pass2: ROM compares before storing
+src/ui/pause/status/sub_0816A0D0.c	sub_0816A0D0	minor	-	1	pass2: addressing only through motionWidgets mismatches; the other single spelling indexes past the 30-entry array
+src/ui/pause/inventory/sub_08170F54.c	sub_08170F54	minor	-	1	pass2: ROM forms the sprite address before the flags offset; the plain store mismatches and a flag accessor is itself a rubric reason
+src/ui/pause/inventory/sub_08173450.c	sub_08173450	minor	-	1	pass2: ROM forms the sprite address before the flags offset; the plain store mismatches and a flag accessor is itself a rubric reason
+src/ui/pause/menu/sub_08167FC0.c	sub_08167FC0	minor	-	1	pass2: ROM loads the seventh resource into config30 twice; a plain local changes registers
+src/ui/status_screen/status_screen_phases.c	sub_0800E974	minor	-	1	pass2: ROM reloads the width through the inlined getter; the direct read changes code
+src/ui/books/forging_book/sub_0821290C.c	sub_0821290C	minor	-	1	pass2: the stack copy of the frame table is in the ROM; the function name is an address name
+src/ui/pause/map/sub_0816CB50.c	sub_0816CB50	minor	-	1	pass2: typing the scroll fields signed changes the loads; the casts are what matches
+src/ui/town/shop/sub_0805F904.c	sub_0805F904	minor	-	1	pass2: the equipment definition is copied whole in the ROM and the fallback entry only supplies the condition
+src/ui/town/storage/sub_081BE730.c	sub_081BE730	minor	-	1	pass2: the ROM stores the zero positions field by field
+src/ui/town/storage/sub_081BEBE0.c	sub_081BEBE0	minor	-	1	pass2: itemText overlaps the glyph pair; naming it in StorageScreen needs a union
+src/ui/title/password_menu.c	PasswordDisplay_Initialize	minor	-	1	pass2: indexing the window array directly changes registers (2 variants)
+src/bosses/hresvelgr/Math_ApproachAngleByHalf.c	Math_ApproachAngleByHalf	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachAngleByQuarter.c	Math_ApproachAngleByQuarter	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachAngleByEighth.c	Math_ApproachAngleByEighth	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachAngleBySixteenth.c	Math_ApproachAngleBySixteenth	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachShortArrayByQuarter.c	Math_ApproachShortArrayByQuarter	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachShortArrayByEighth.c	Math_ApproachShortArrayByEighth	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachShortArrayBySixteenth.c	Math_ApproachShortArrayBySixteenth	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachAngleArrayByHalf.c	Math_ApproachAngleArrayByHalf	minor	-	1	pass2: range test already rewritten; the array helper holds the counted loop that matches
+src/bosses/hresvelgr/Math_ApproachAngleArrayByQuarter.c	Math_ApproachAngleArrayByQuarter	minor	-	1	pass2: range test already rewritten; the array helper holds the counted loop that matches
+src/bosses/hresvelgr/Math_ApproachAngleArrayByEighth.c	Math_ApproachAngleArrayByEighth	minor	-	1	pass2: range test already rewritten; the array helper holds the counted loop that matches
+src/bosses/hresvelgr/Math_ApproachAngleArrayBySixteenth.c	Math_ApproachAngleArrayBySixteenth	minor	-	1	pass2: range test already rewritten; the array helper holds the counted loop that matches
+src/bosses/ratatosk/sub_081F348C.c	sub_081F348C	minor	-	1	pass2: the single-statement copy helper is what matches; the direct assignment differs by one instruction and *(&field) would be noise
+src/bosses/sabata/Sabata_RunVariantCallback.c	Sabata_RunVariantCallback	minor	-	1	pass2: raw offset replaced by SabataActorState.variant
+src/bosses/sabata/Sabata_RunPhaseEntryCallback.c	Sabata_RunPhaseEntryCallback	minor	-	1	pass2: raw offset replaced by SabataActorState.phase
+src/bosses/sabata/Sabata_RunPhaseExitCallback.c	Sabata_RunPhaseExitCallback	minor	-	1	pass2: raw offset replaced by SabataActorState.phase
+src/bosses/sabata/SceneActors_DispatchSubtypeHandler.c	SceneActors_DispatchSubtypeHandler	minor	-	1	pass2: raw offset replaced by SabataActorState.variant
+src/bosses/sabata/SceneActors_SetParticleControlMode.c	SceneActors_SetParticleControlMode	minor	-	1	pass2: raw offset replaced by SabataActorState.shakeTimer
+src/bosses/sabata/SceneActors_ConsumePendingSignal.c	SceneActors_ConsumePendingSignal	minor	-	2	pass2: raw offset replaced by SabataActorState.frontalImpact
+src/bosses/sabata/SceneActors_UpdateTransitionToState14.c	SceneActors_UpdateTransitionToState14	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/SceneActors_UpdateTransitionToState15.c	SceneActors_UpdateTransitionToState15	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/SceneActors_UpdateTransitionToState16.c	SceneActors_UpdateTransitionToState16	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_commands.c	ActorEffect_StepTurn	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_commands.c	SabataState_UpdateDepletedState	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_commands.c	SabataState_UpdateRandomAnimation	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_commands.c	SabataState_UpdateSelectedAnimation	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_commands.c	SabataState_BeginReverseAnimation	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_states.c	Sabata_WaitBeforeRestart	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_states.c	Sabata_WaitForAttackActivity	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_states.c	SceneActorState_UpdateAnimationRequest	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_states.c	Sabata_WaitForPendingAttackEvent	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_states.c	SabataState_UpdateTrigger	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_states.c	SabataState_UpdateConditionalTrigger	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/Sabata_ConfigureAttackCollider.c	Sabata_ConfigureAttackCollider	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/reactions.c	Sabata_UpdateHitJitter	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/reactions.c	Sabata_UpdateRemovalSequence	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/reactions.c	Sabata_UpdateTimedAnimation	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/reactions.c	Sabata_UpdateTimedResponse	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/reactions.c	Sabata_UpdateChargePaletteSequence	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/reactions.c	Sabata_UpdateSongStopTransition	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/Sabata_AdvanceStepFromScript.c	Sabata_AdvanceStepFromScript	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/count/CountBats_ApplyHealthContact.c	CountBats_ApplyHealthContact	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_BeginExpansion	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateIdle	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateGridAttack	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateElevatedGridAttack	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageHold	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageRecovery	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStaggerState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateHiddenState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateIdleState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationNineState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationElevenState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAlternateIdleState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateRandomAnimationState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationThreeState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateFastAnimationThreeState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDeathState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/sabata/position_search.c	ActorVariation_SelectRandomPair	minor	-	2	pass2: integer casts removed
+src/bosses/sabata/position_target.c	ActorMovement_CanReachTarget	minor	-	1	pass2: scope mismatches the direct forms (alias/accessor/temporaries shape register allocation)
+src/bosses/sabata/position_target.c	SabataPosition_SaveSelectedPoint	minor	-	1	pass2: scope mismatches the direct forms (alias/accessor/temporaries shape register allocation)
+src/bosses/sabata/position_effects.c	SceneActors_UpdateConvergingParticles	minor	-	1	pass2: scope mismatches the direct forms (alias/accessor/temporaries shape register allocation)
+src/bosses/sabata/position_effects.c	SceneActors_SpawnConvergingParticle	minor	-	1	pass2: scope mismatches the direct forms (alias/accessor/temporaries shape register allocation)
+src/bosses/sabata/impact.c	CollisionReaction_RecordImpact	minor	-	1	pass2: scope mismatches the direct forms (alias/accessor/temporaries shape register allocation)
+src/bosses/sabata/position_effects.c	SceneActors_EmitRandomBursts	minor	-	1	pass2: scope mismatches the direct forms (alias/accessor/temporaries shape register allocation)
+src/bosses/sabata/impact.c	ActorExtension_ResetState	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/nidhoggr/NidhoggrEffect_InitPool.c	NidhoggrEffect_InitPool	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackTrail.c	Nidhoggr_CreateFallingAttackTrail	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackGroundBurst.c	Nidhoggr_CreateFallingAttackGroundBurst	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/ContactActor_UpdateAwaitHide.c	ContactActor_UpdateAwaitHide	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/ContactActor_UpdateInactive.c	ContactActor_UpdateInactive	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/CountBats_HideSlot.c	CountBats_HideSlot	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/contact_actor_display.c	ContactActor_HideSlot	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/sabata/impact.c	ActorResource_IsBelowSelectedLimit	minor	-	1	pass2: the two branches index the limit with a constant; merging them changes the code
+src/bosses/sabata/impact.c	ActorResource_ClampDecrease	minor	-	1	pass2: the two branches index the limit with a constant; merging them changes the code
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_SetFlags	minor	-	1	pass2: SetFlags/ClearFlags/GetFlags are real ROM functions called with bl from the pool code
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_ClearFlags	minor	-	1	pass2: SetFlags/ClearFlags/GetFlags are real ROM functions called with bl from the pool code
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_GetFlags	minor	-	1	pass2: SetFlags/ClearFlags/GetFlags are real ROM functions called with bl from the pool code
+src/bosses/nidhoggr/Nidhoggr_CreateThreePointBurst.c	Nidhoggr_CreateThreePointBurst	minor	-	1	pass2: scope mismatches without the local struct alias
+src/bosses/count/CountBats_Update.c	CountBats_Update	minor	-	1	pass2: casts removed
+src/bosses/count/ContactActor_UpdateTracking.c	ContactActor_UpdateTracking	minor	-	1	pass2: inner declarations no longer shadow an outer pair
+src/bosses/count/CountBats_InitializeSlot.c	CountBats_InitializeSlot	minor	-	1	pass2: scope mismatches without the construct (register allocation or argument load order)
+src/bosses/count/CountBats_UpdateAdvance.c	CountBats_UpdateAdvance	minor	-	1	pass2: scope mismatches without the construct (register allocation or argument load order)
+src/bosses/count/ContactActor_UpdateRoaming.c	ContactActor_UpdateRoaming	minor	-	1	pass2: scope mismatches without the construct (register allocation or argument load order)
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateAppearing	minor	-	1	pass2: parameters renamed; SetFlags is a real bl call in the ROM
+src/bosses/sabata/Sabata_UpdateFrame.c	Sabata_UpdateFrame	minor	-	2	pass2: open-coded signed shifts use SceneActor_ChargeComponent; owner alias stays (removing it changes allocation)
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_Deactivate	minor	-	1	pass2: scope mismatches without the temp/alias
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_ApplyHealthContact	minor	-	1	pass2: scope mismatches without the temp/alias
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_Update	minor	-	1	pass2: scope mismatches without the temp/alias
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateVariantActionPlayback	minor	-	1	pass2: with the typed local used everywhere only allocation or tail merging differs; the recast keeps a separate pseudo (param/void * typings tried)
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayVariantAnimation12ThenRecover	minor	-	1	pass2: with the typed local used everywhere only allocation or tail merging differs; the recast keeps a separate pseudo (param/void * typings tried)
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayVariantAnimation13ThenRecover	minor	-	1	pass2: with the typed local used everywhere only allocation or tail merging differs; the recast keeps a separate pseudo (param/void * typings tried)
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateVariantRecovery	minor	-	1	pass2: with the typed local used everywhere only allocation or tail merging differs; the recast keeps a separate pseudo (param/void * typings tried)
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateAction20Recovery	minor	-	1	pass2: with the typed local used everywhere only allocation or tail merging differs; the recast keeps a separate pseudo (param/void * typings tried)
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateAction21Recovery	minor	-	1	pass2: with the typed local used everywhere only allocation or tail merging differs; the recast keeps a separate pseudo (param/void * typings tried)
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_SelectReactionPhase	minor	-	2	pass2: duplicated returns merged
+src/bosses/count/SceneActorAnimation_UpdateImpactHazard.c	SceneActorAnimation_UpdateImpactHazard	minor	-	1	pass2: recast replaced by typed StateActor.players/playerPositions
+src/bosses/count/SceneActors_UpdateRouteProjectileAttack.c	SceneActors_UpdateRouteProjectileAttack	minor	-	2	pass2: recasts replaced by typed fields
+src/bosses/count/SceneActors_UpdateTravelProjectileAttack.c	SceneActors_UpdateTravelProjectileAttack	minor	-	2	pass2: recasts replaced by typed fields
+src/bosses/count/SceneActors_UpdateContractingShake.c	SceneActors_UpdateContractingShake	minor	-	1	pass2: position casts removed: StateActor.targetPosition is a ContactPosition
+src/bosses/count/SceneActors_UpdateExpandingShake.c	SceneActors_UpdateExpandingShake	minor	-	1	pass2: position casts removed: StateActor.targetPosition is a ContactPosition (committed with SceneActors_UpdateContractingShake)
+src/bosses/count/SceneActors_UpdateAnchoredReaction.c	SceneActors_UpdateAnchoredReaction	minor	-	1	pass2: position casts removed: StateActor.targetPosition is a ContactPosition (committed with SceneActors_UpdateContractingShake)
+src/bosses/count/SceneActors_UpdateBlinkReaction.c	SceneActors_UpdateBlinkReaction	minor	-	1	pass2: position casts removed: StateActor.targetPosition is a ContactPosition (committed with SceneActors_UpdateContractingShake)
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_SelectResource	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/SceneActorAnimation_UpdateFlashAlternatingRepeat.c	SceneActorAnimation_UpdateFlashAlternatingRepeat	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_SnapReactionPosition	minor	-	1	pass2: scope mismatches without the construct
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateActionController	minor	-	1	pass2: raw offset replaced by StateActor.unkA1
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_UpdateVariant	minor	-	1	pass2: double cast replaced by SceneGraphicsActor.bodyCollider
+src/bosses/count/SceneActors_UpdateSwarmAttack.c	SceneActors_UpdateSwarmAttack	minor	-	1	pass2: cast removed
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorAnimation_UpdateEightDirectionCallback	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
+src/bosses/count/SceneActorAnimation_UpdateChargeApproach.c	SceneActorAnimation_UpdateChargeApproach	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
+src/bosses/count/SceneActorAnimation_UpdateLungeAttack.c	SceneActorAnimation_UpdateLungeAttack	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorAnimation_UpdateDirectionalCallback	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
+src/bosses/count/SceneActorAnimation_TransitionVariant.c	SceneActorAnimation_TransitionVariant	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_WaitForFlagRelease	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_GetGridPosition	minor	-	1	pass2: parameter typed struct SceneVec *
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_ApplyRequestedState	minor	-	1	pass2: callback cast removed; table typed as function pointers
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SelectAttackAnimation	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SelectNextAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_TryStartDamageReaction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateWaitAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateActionTwo	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDeathAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAttackAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateRecoveryAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/Nidhoggr_CreateTimedPositionEffect.c	Nidhoggr_CreateTimedPositionEffect	minor	-	1	pass2: position typed as a contact position
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_CreatePositionEffect	minor	-	1	pass2: pointer to u32 cast removed
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_EmitSparks	minor	-	1	pass2: integer cast removed
+src/bosses/nidhoggr/Nidhoggr_HidePartWithExplosion.c	Nidhoggr_HidePartWithExplosion	minor	-	1	pass2: reused phase value removed
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_TrackPlayerDepth	minor	-	1	pass2: pointer temp removed
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_CheckActivationTriggers	minor	-	1	pass2: guarded do-while replaced by for
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitBackgrounds	minor	-	2	pass2: one-operator helper replaced; display bits named
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFourHide.c	SceneAnimation_UpdateSlotSequenceFourHide	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceSixHide.c	SceneAnimation_UpdateSlotSequenceSixHide	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceEightHide.c	SceneAnimation_UpdateSlotSequenceEightHide	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SelectRandomPart22Animation	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SelectRandomPart23Animation	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SelectRandomPart22AlternateAnimation	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SelectRandomPart23AlternateAnimation	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ShufflePartOrder	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/DamageNumberDisplay_ShowDefaultSize.c	DamageNumberDisplay_ShowDefaultSize	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Math_ClampAroundCenter.c	Math_ClampAroundCenter	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Math_ClampAngleAroundReference.c	Math_ClampAngleAroundReference	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/Nidhoggr_CreateLowerSweepBurst.c	Nidhoggr_CreateLowerSweepBurst	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/Nidhoggr_CreateUpperSweepBurst.c	Nidhoggr_CreateUpperSweepBurst	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateEffectAttack	minor	-	1	pass2: gotos removed
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitFirstPhaseParts	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateSlowReturn	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ActivateRandomPart	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateTimedAttackSequence	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateCutscene	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitSuspendedObject	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateFastReturn	minor	-	1	pass2: the repeated store/re-test is behavior in the ROM
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateDepartureTransition	minor	-	1	pass2: the repeated store/re-test is behavior in the ROM
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_CreateCutscene	minor	-	1	pass2: the repeated store/re-test is behavior in the ROM
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartSequences	minor	-	1	pass2: the state numbers and row-counter thresholds have no known meaning; naming them would be guesses
+src/bosses/nidhoggr/Nidhoggr_CreateBurstEffects.c	Nidhoggr_CreateBurstEffects	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
+src/bosses/nidhoggr/EffectPool_CreateTimedEffect.c	EffectPool_CreateTimedEffect	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
+src/bosses/nidhoggr/SceneEffectPool_AllocateSlot.c	SceneEffectPool_AllocateSlot	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
+src/bosses/nidhoggr/Nidhoggr_UpdateDetachedAttackEffect.c	Nidhoggr_UpdateDetachedAttackEffect	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
+src/bosses/nidhoggr/Nidhoggr_CreateAttachedAttackEffect.c	Nidhoggr_CreateAttachedAttackEffect	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
+src/bosses/hresvelgr/Hresvelgr_GetTravelTarget.c	Hresvelgr_GetTravelTarget	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_TryStartReaction.c	Hresvelgr_TryStartReaction	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/OffsetActor_UpdateRepeatedAnimation.c	OffsetActor_UpdateRepeatedAnimation	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/OffsetActor_UpdateAnimationSequence.c	OffsetActor_UpdateAnimationSequence	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/OffsetActor_UpdateExtendedAnimationSequence.c	OffsetActor_UpdateExtendedAnimationSequence	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateTerrainManeuver.c	Hresvelgr_UpdateTerrainManeuver	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/OffsetActor_UpdateFacingWait.c	OffsetActor_UpdateFacingWait	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateActionTwoRequest.c	Hresvelgr_UpdateActionTwoRequest	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/ActorAction_PlayDescentSequence.c	ActorAction_PlayDescentSequence	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/ActorAction_PlayTetherSequence.c	ActorAction_PlayTetherSequence	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateRepeatedCharge.c	Hresvelgr_UpdateRepeatedCharge	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateOpeningAttackCycle.c	Hresvelgr_UpdateOpeningAttackCycle	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateAttackCycle.c	Hresvelgr_UpdateAttackCycle	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateActionTwentySevenRequest.c	Hresvelgr_UpdateActionTwentySevenRequest	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/HresvelgrState_Hold37.c	HresvelgrState_Hold37	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/ActorAction_FinishRecoveryAnimation.c	ActorAction_FinishRecoveryAnimation	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/HresvelgrState_Hold35.c	HresvelgrState_Hold35	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_BeginLinkedAnimation.c	Hresvelgr_BeginLinkedAnimation	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_UpdateHazardVisit.c	Hresvelgr_UpdateHazardVisit	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
+src/bosses/hresvelgr/Hresvelgr_GetEnvironmentalLevel.c	Hresvelgr_GetEnvironmentalLevel	minor	-	1	pass2: raw offset replaced by HresvelgrTravelActor.position
+src/bosses/hresvelgr/Math_BlendAngleWithTableFactor.c	Math_BlendAngleWithTableFactor	minor	-	1	pass2: parameter no longer reused for the table factor
+src/bosses/hresvelgr/Hresvelgr_EmitFacingMotion.c	Hresvelgr_SetPartApproachMotion	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/ColliderActor_InitBodyCollider.c	ColliderActor_InitBodyCollider	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/SceneMover_SetSideTarget.c	SceneMover_SetSideTarget	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/ActorAnimation_ResetSequence.c	ActorAnimation_ResetSequence	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/ScalarApproach_ApplyProfileArray.c	ScalarApproach_ApplyProfileArray	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/ScalarApproach_ApplyAngleProfileArray.c	ScalarApproach_ApplyAngleProfileArray	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_ApproachArrayHalf.c	Hresvelgr_ApproachArrayHalf	minor	-	1	pass2: the four shift variants differ only in the inline body and the ROM has all four; the three cases are separate code in the ROM
+src/bosses/hresvelgr/Hresvelgr_ApproachArrayQuarter.c	Hresvelgr_ApproachArrayQuarter	minor	-	1	pass2: the four shift variants differ only in the inline body and the ROM has all four; the three cases are separate code in the ROM
+src/bosses/hresvelgr/Hresvelgr_ApproachArrayEighth.c	Hresvelgr_ApproachArrayEighth	minor	-	1	pass2: the four shift variants differ only in the inline body and the ROM has all four; the three cases are separate code in the ROM
+src/bosses/hresvelgr/Hresvelgr_ApproachArraySixteenth.c	Hresvelgr_ApproachArraySixteenth	minor	-	1	pass2: the four shift variants differ only in the inline body and the ROM has all four; the three cases are separate code in the ROM
+src/bosses/hresvelgr/Hresvelgr_SelectPlayerAnimation.c	Hresvelgr_SelectPlayerAnimation	minor	-	1	pass2: the four shift variants differ only in the inline body and the ROM has all four; the three cases are separate code in the ROM
+src/bosses/hresvelgr/Math_ApproachAngleByFrameCount.c	Math_ApproachAngleByFrameCount	minor	-	1	pass2: thresholds are 16x fixed point with no known names; the shift helper is the signed divide the ROM does
+src/bosses/hresvelgr/Hresvelgr_OnHomingShotCollision.c	Hresvelgr_OnHomingShotCollision	minor	-	1	pass2: raw offset replaced by HresvelgrEffectEntry.delay
+src/bosses/hresvelgr/HresvelgrEffectPool_FindIdleActiveEntry.c	HresvelgrEffectPool_FindIdleActiveEntry	minor	-	1	pass2: repeated casts replaced by HresvelgrEffectManager
+src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	minor	-	1	pass2: placeholder structs replaced by HresvelgrShot/HresvelgrShotPool
+src/bosses/hresvelgr/Hresvelgr_DestroyShotPool.c	Hresvelgr_DestroyShotPool	minor	-	1	pass2: raw offset replaced by HresvelgrShot.collider
+src/bosses/hresvelgr/Hresvelgr_InitHomingShotCollider.c	Hresvelgr_InitHomingShotCollider	minor	-	1	pass2: byte arrays and unused bitfield structs replaced
+<<<<<<< HEAD
+src/bosses/vanargand/Vanargand_TestProjectedHorizontalRange.c	Vanargand_TestProjectedHorizontalRange	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/Vanargand_GetTargetLateralDistance.c	Vanargand_GetTargetLateralDistance	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/HresvelgrMotion_SetEnabled.c	HresvelgrMotion_SetEnabled	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_UpdateFallingProjectile.c	Hresvelgr_UpdateFallingProjectile	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_ResetMotionState.c	Hresvelgr_ResetMotionState	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_UpdateFallingMotion.c	Hresvelgr_UpdateFallingMotion	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/TimedEffect_UpdateShutdown.c	TimedEffect_UpdateShutdown	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/Camera_UpdatePlayerBlendOffset.c	Camera_UpdatePlayerBlendOffset	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_EmitImpactExplosions.c	Hresvelgr_EmitImpactExplosions	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/DamageNumberDisplay_ShowWithDefaultScale.c	DamageNumberDisplay_ShowWithDefaultScale	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_PlayAscentSequence.c	Hresvelgr_PlayAscentSequence	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_InitializeFallingActor.c	Hresvelgr_InitializeFallingActor	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/ActorAction_UpdateDirectionalAnimation.c	ActorAction_UpdateDirectionalAnimation	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_UpdateRandomVolleyPhase.c	Hresvelgr_UpdateRandomVolleyPhase	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_UpdateRecoveryPhase.c	Hresvelgr_UpdateRecoveryPhase	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_UpdateFacingActionPhase.c	Hresvelgr_UpdateFacingActionPhase	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/OffsetActor_PlayTargetSequence.c	OffsetActor_PlayTargetSequence	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/OffsetActor_PlayBoundarySequence.c	OffsetActor_PlayBoundarySequence	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_UpdateTargetMotion.c	Hresvelgr_UpdateTargetMotion	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingOrbit.c	Hresvelgr_UpdateAlternatingOrbit	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_BeginRestAnimation.c	Hresvelgr_BeginRestAnimation	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/ActorReaction_BeginCollisionPhase.c	ActorReaction_BeginCollisionPhase	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
+src/bosses/hresvelgr/Hresvelgr_UpdateRecoilBurstPhase.c	Hresvelgr_UpdateRecoilBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
+src/bosses/hresvelgr/Hresvelgr_UpdateBurstPhase.c	Hresvelgr_UpdateBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
+src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRecoilBurstPhase.c	Hresvelgr_UpdateAdjacentRecoilBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
+src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentBurstPhase.c	Hresvelgr_UpdateAdjacentBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
+src/bosses/vanargand/Vanargand_RemovePartSprites.c	Vanargand_RemovePartSprites	minor	-	1	pass2: DisplaySequenceSprite.unknown4[0] named active
+=======
+>>>>>>> parent of 4f03b6a08a (Naturalize Hresvelgr_PlayNearestPointTravel: declare the callback result as a byte)
+src/bosses/hresvelgr/Hresvelgr_PlayNearestPointTravel.c	Hresvelgr_PlayNearestPointTravel	minor	-	1	pass2: removing the body alias mismatches
+src/bosses/hresvelgr/Hresvelgr_EmitRandomMotionBurst.c	Hresvelgr_EmitRandomMotionBurst	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_UpdateOscillatingMotionBurst.c	Hresvelgr_UpdateOscillatingMotionBurst	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_UpdateFlaggedMotionBurst.c	Hresvelgr_UpdateFlaggedMotionBurst	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_UpdateTimedPose.c	Hresvelgr_UpdateTimedPose	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/HresvelgrMotion_Create.c	HresvelgrMotion_Create	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/ScreenPalette_UpdateTransition.c	ScreenPalette_UpdateTransition	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/Vanargand_SetPendingCue.c	Vanargand_SetPendingCue	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_InitRadialAttackColliders	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/Vanargand_UpdatePaletteTransition.c	Vanargand_UpdatePaletteTransition	minor	-	1	pass2: mismatches; offsets index banks with no known names
+src/bosses/hresvelgr/Hresvelgr_UpdateMotionEntry.c	Hresvelgr_UpdateMotionEntry	minor	-	1	pass2: MotionEntry would need its sprite header retyped across the pool code
+src/bosses/vanargand/Vanargand_UpdateMode2.c	Vanargand_UpdateMode2	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/VanargandPair_RunSelectionScript.c	VanargandPair_RunSelectionScript	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/VanargandPair_ApplyPairTransition.c	VanargandPair_ApplyPairTransition	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdatePairEntry.c	Vanargand_UpdatePairEntry	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/VanargandPair_UpdateDelayedPairState.c	VanargandPair_UpdateDelayedPairState	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateTimedMode4.c	Vanargand_UpdateTimedMode4	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateTimedMode5.c	Vanargand_UpdateTimedMode5	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateTimedMode6.c	Vanargand_UpdateTimedMode6	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateModeCycle.c	Vanargand_UpdateModeCycle	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateTimedMode10.c	Vanargand_UpdateTimedMode10	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/VanargandPair_UpdateActivePairState.c	VanargandPair_UpdateActivePairState	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateVariantEntry.c	Vanargand_UpdateVariantEntry	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateTimedMode13.c	Vanargand_UpdateTimedMode13	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/VanargandPair_ResetPairMode.c	VanargandPair_ResetPairMode	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/ActorSoundPhase_UpdateStop.c	ActorSoundPhase_UpdateStop	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateQueuedActionTransition.c	Vanargand_UpdateQueuedActionTransition	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateMode25Transition.c	Vanargand_UpdateMode25Transition	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/ActorSoundPhase_EnterPhase21.c	ActorSoundPhase_EnterPhase21	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateSequencedPairAttack.c	Vanargand_UpdateSequencedPairAttack	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateSynchronizedPairAttack.c	Vanargand_UpdateSynchronizedPairAttack	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateChargedPairAttack.c	Vanargand_UpdateChargedPairAttack	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_UpdateAnimationAndTargets.c	Vanargand_UpdateAnimationAndTargets	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
+src/bosses/vanargand/Vanargand_InitBackgroundAttachment.c	Vanargand_InitBackgroundAttachment	minor	-	1	pass2: raw offset replaced by VanargandPairAttack.fadeA
+src/bosses/vanargand/VanargandPair_DispatchTransitionCommands.c	VanargandPair_DispatchTransitionCommands	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/Vanargand_UpdateProximityTransition.c	Vanargand_UpdateProximityTransition	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/Vanargand_UpdateTimedAlternateTransition.c	Vanargand_UpdateTimedAlternateTransition	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/VanargandPair_RequestPairReaction.c	VanargandPair_RequestPairReaction	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/Vanargand_UpdateTargetFlagTransition.c	Vanargand_UpdateTargetFlagTransition	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/ActorSoundPhase_StartFlaggedAnimation.c	ActorSoundPhase_StartFlaggedAnimation	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/ActorSoundPhase_StartTimedAnimation.c	ActorSoundPhase_StartTimedAnimation	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/Vanargand_UpdateDelayedPartAnimation.c	Vanargand_UpdateDelayedPartAnimation	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/Vanargand_UpdateStateCallback.c	Vanargand_UpdateStateCallback	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_InitContactCollider	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/Vanargand_InitPartCollider.c	Vanargand_InitPartCollider	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/hresvelgr/Hresvelgr_GetAnimationIdentifier.c	Hresvelgr_GetAnimationIdentifier	minor	-	1	pass2: gHresvelgr typed; reads attackCollider.collisionId

@@ -1,18 +1,12 @@
 #include "global.h"
 #include "scene/collision/packed_contact_vector.h"
+#include "scene/collision/contact_collider.h"
 /* Tentative homing-shot layout, established by its collider and position uses. */
 struct HomingShot {
     u8 unknown0[0x1c];
-    u8 position[0x20];
-    u8 collider[0x54];
-};
-struct ColliderHalfPair {
-    u32 lo : 16;
-    u32 hi : 16;
-};
-struct ColliderHalfTail {
-    u32 lo : 16;
-    u32 : 16;
+    struct ContactPosition position;
+    u8 unknown24[0x18];
+    struct ContactCollider collider;
 };
 void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
 void Collider_SetPosition(void *, void *, u32);
@@ -22,7 +16,7 @@ void Hresvelgr_OnHomingShotCollision(void);
 void Hresvelgr_InitHomingShotCollider(struct HomingShot *shot, s32 attack, s32 force, s32 arg)
 {
     struct PackedContactVector size, offset;
-    void *collider = shot->collider;
+    struct ContactCollider *collider = &shot->collider;
     size.x = 0x20;
     size.y = 0x40;
     size.z = 0x20;
@@ -30,7 +24,7 @@ void Hresvelgr_InitHomingShotCollider(struct HomingShot *shot, s32 attack, s32 f
     offset.y = 0x20;
     offset.z = 0;
     Collider_Init(collider, 0, 0x2001, 0, 0x10, &size, &offset);
-    Collider_SetPosition(collider, shot->position, 0);
+    Collider_SetPosition(collider, &shot->position, 0);
     Collider_SetCallback(collider, Hresvelgr_OnHomingShotCollision, shot);
     Collider_SetAttackProperties(collider, attack, force, 0, 0x40000, arg);
 }

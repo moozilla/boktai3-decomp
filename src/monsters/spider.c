@@ -1517,6 +1517,18 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
     s32 i;
     u8 found;
 
+#ifdef UBFIX
+    /* From Spider_ApproachRouteProbe or Spider_UpdateLandingMotion the spider may
+     * have no target (tracking.target == NULL). The GBA then reads position.x and .z
+     * from 0000000C and 00000010 in the BIOS, which return the low half of the BIOS's
+     * last prefetched opcode. That is E55EC002 after an IRQ return; the solar
+     * sensor's timer IRQ fires often, and a ROM probe of 3498's spiders read
+     * 0xC002 for both every time (E3A02004 would follow a SWI). */
+    if (actor->base.tracking.target == NULL)
+        angle = Math_Atan2((s16)0xC002 - actor->base.body.position.x,
+                           (s16)0xC002 - actor->base.body.position.z);
+    else
+#endif
     angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
                        actor->base.tracking.target->position.z - actor->base.body.position.z);
     dir.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;

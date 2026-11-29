@@ -301,10 +301,7 @@ void SoundTest_Update(struct SoundTest *p)
 void SoundTest_Destroy(struct SoundTest *p)
 {
     s32 i;
-    {
-        s32 mask = 3;
-        gDispCntShadow = ~mask & gDispCntShadow;
-    }
+    Bg_DisableDisplay(DISPCNT_MODE_3);
     p->cursor.flags |= 1;
     p->panel.flags |= 1;
     p->background.flags |= 1;

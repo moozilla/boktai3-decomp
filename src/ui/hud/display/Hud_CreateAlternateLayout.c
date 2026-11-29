@@ -11,7 +11,7 @@ struct SceneHudState *Hud_CreateAlternateLayout(u32 parameter)
 {
     struct SceneHudState *hud;
     if (gFieldHud)
-        return (struct SceneHudState *)gFieldHud;
+        return gFieldHud;
     hud = (struct SceneHudState *)Task_Create(0xc, 0x4DA0);
     if (hud) {
         Task_SetCallbacks(&hud->task, Hud_UpdateWithCallback, SceneHud_DestroyOwner);

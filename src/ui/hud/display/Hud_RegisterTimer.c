@@ -4,7 +4,7 @@
 #include "ui/pause/scene_hud_display.h"
 void Hud_RegisterTimer(u16 *timer)
 {
-    struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;
+    struct SceneHudState *hud = gFieldHud;
     if (hud) {
         hud->countdownValue = timer;
         hud->countdownEnabled = 1;

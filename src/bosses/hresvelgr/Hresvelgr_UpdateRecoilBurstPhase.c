@@ -26,7 +26,6 @@ void Hresvelgr_UpdateRecoilBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
 {
     struct ReactionIds sequences;
     struct SceneVec offset;
-    u32 step;
     sequences = gUnk_0824F72C;
     if (actor->changed) {
         actor->changed = 0;
@@ -37,14 +36,13 @@ void Hresvelgr_UpdateRecoilBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
     Hresvelgr_SetFlags(actor, 0x600040);
     if (frame == 16)
         Sound_PlaySong(0x3E2);
-    step = frame - 16;
-    if (step <= 4) {
+    if (frame >= 16 && frame <= 20) {
         u32 angle;
         struct SceneVec *origin;
         origin = AddReactionVector(&offset, &actor->shotOffsets[actor->side + 1], &actor->position);
         origin->y = actor->origin->y + 0x80;
         angle = ((actor->side << 6) - 16) & 255;
-        DirectionBurst_Emit(origin, (step * 16 - 32 + angle) & 255, 12, 128);
+        DirectionBurst_Emit(origin, ((frame - 16) * 16 - 32 + angle) & 255, 12, 128);
         SceneVec_SetPolarXZ(&actor->velocity, actor->side * 64 + 0x80, 28 - frame);
     }
     if (frame > 50)

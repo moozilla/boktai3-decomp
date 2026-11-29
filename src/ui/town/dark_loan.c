@@ -253,11 +253,11 @@ void DarkLoan_ShowCompletionMessage(struct DarkLoanScreen *panel)
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     DarkLoan_HideSprites(panel);
     panel->widgets[DARK_LOAN_BACKGROUND].flags &= ~1;
-    if (*(s16 *)&gGameState->unk524[0x10] <= 3)
+    if (gGameState->loanCount <= 3)
         MessageWindow_ShowMessage(9);
-    else if (*(s16 *)&gGameState->unk524[0x10] <= 5)
+    else if (gGameState->loanCount <= 5)
         MessageWindow_ShowMessage(0xa);
-    else if (*(s16 *)&gGameState->unk524[0x10] <= 7)
+    else if (gGameState->loanCount <= 7)
         MessageWindow_ShowMessage(0xb);
     else
         MessageWindow_ShowMessage(0xc);
@@ -485,7 +485,7 @@ void DarkLoan_WaitBeforeConfirmation(struct DarkLoanScreen *panel)
 void DarkLoan_WaitAfterConfirm(struct DarkLoanScreen *panel)
 {
     if (++panel->timer > 149) {
-        if (*(s16 *)&gGameState->unk524[0x10] == 0) {
+        if (gGameState->loanCount == 0) {
             ScreenTransition_SendCommand(3, 5, 4, 4, 4, 0xe000, 0);
             DarkLoan_SetState(panel, DarkLoan_CloseAfterDelay);
         } else {

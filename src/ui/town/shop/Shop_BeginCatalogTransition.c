@@ -15,6 +15,5 @@ void Shop_BeginCatalogTransition(struct ShopControlView *panel)
             Shop_BeginConsumableCatalogMove((void *)panel);
             break;
     }
-    Shop_SetControllerCallback(
-        panel, (ShopCallback)Shop_TickPurchaseTransition);
+    Shop_SetControllerCallback(panel, Shop_TickPurchaseTransition);
 }

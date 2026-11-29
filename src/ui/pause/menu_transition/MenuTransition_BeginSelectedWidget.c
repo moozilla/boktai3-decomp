@@ -1,19 +1,19 @@
-#define MenuTransition_SetCallback Hud_SetInteractionCallback
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 void MessageWindow_Clear(void);
 void ScrollingDialogue_ClearScript(void);
 void ScrollingDialogue_RequestHide(void);
-void SceneHud_GetActionIconPosition(void *, u32);
+void SceneHud_GetActionIconPosition(struct ContactPosition *, u32);
 s32 Inventory_GetQuantityByStorage(u32, u32);
 s32 Selection_GetDisplayFrame(s32);
-void PauseMenu_BeginSpriteMotion(struct SceneHudState *, u32, s32, u32, void *, void *, u32, u32);
+void PauseMenu_BeginSpriteMotion(struct SceneHudState *, u32, s32, u32, struct ContactPosition *,
+                                 struct ContactPosition *, u32, u32);
 void Hud_SetInteractionCallback(struct SceneHudState *, void (*)(struct SceneHudState *), u32);
 void SceneMenuPanel_FinishMotionDelay(struct SceneHudState *);
 void MenuTransition_BeginSelectedWidget(struct SceneHudState *p)
 {
-    struct SceneVec from;
-    struct SceneInputPackedPosition to;
+    struct ContactPosition from;
+    struct ContactPosition to;
     s32 frame;
     MessageWindow_Clear();
     ScrollingDialogue_ClearScript();

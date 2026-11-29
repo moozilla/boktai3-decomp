@@ -9,8 +9,8 @@ struct SceneInputGrid {
     s8 cells[9][4];
 };
 void SceneInput_BeginPairTransition(struct SceneInputPair *, const u32 *,
-                                    const struct SceneInputPosition *,
-                                    const struct SceneInputPosition *, const u32 *, const u32 *,
+                                    const struct ContactPosition *,
+                                    const struct ContactPosition *, const u32 *, const u32 *,
                                     u32);
 s32 SceneInput_TickPairTransition(struct SceneInputPair *);
 s8 SceneInput_GetGridSelection(struct SceneInputGrid *);

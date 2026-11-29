@@ -7,7 +7,7 @@ void Hud_SetMode(u32);
 void Hud_CloseMessageFromScript(void)
 {
     if (gFieldHud) {
-        ((struct SceneHudState *)gFieldHud)->messageDisplayTimer = 0;
+        gFieldHud->messageDisplayTimer = 0;
         Hud_SetMode(7);
     }
 }

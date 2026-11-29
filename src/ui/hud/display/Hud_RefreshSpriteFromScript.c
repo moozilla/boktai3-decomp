@@ -4,7 +4,7 @@
 void Hud_SetupBackgroundLayer(struct SceneHudState *, u32, s32, s32, u32);
 void Hud_RefreshSpriteFromScript(void)
 {
-    struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;
+    struct SceneHudState *hud = gFieldHud;
     if (hud)
         Hud_SetupBackgroundLayer(hud, hud->panelResource, 0, 0, hud->panelConfig);
 }

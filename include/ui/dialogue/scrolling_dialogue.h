@@ -4,6 +4,13 @@
 #include "ui/dialogue/message_window.h"
 #include "engine/runtime.h"
 
+/* The message strip scrolls one tile column every SCROLL_COLUMN_TICKS ticks (provisional names). */
+#define SCROLL_COLUMN_TICKS    8
+#define SCROLL_FAST_TICKS      4 /* tick step while Select is held */
+#define SCROLL_COLUMNS         32
+#define SCROLL_TEXT_Y          18
+#define SCROLL_TRAILING_BLANKS 8
+
 struct ScrollingDialogue {
     struct Task task;
     struct MessagePlaybackState text;

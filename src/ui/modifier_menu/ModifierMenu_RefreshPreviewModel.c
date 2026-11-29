@@ -9,7 +9,7 @@ void ModifierMenu_RefreshPreviewModel(struct ModifierMenu *menu)
 {
     u8 *resources = menu->previewResources;
     struct CharacterPreviewModel *model = &menu->preview;
-    SceneActorStyle_InitializeFromGameState(menu->previewResources + 0x48);
+    SceneActorStyle_InitializeFromGameState(menu->previewStyle);
     CharacterModel_SetComponentKeyframes(resources, model);
     CharacterModel_LoadSecondaryPalette(model, gGameState->unk81A);
 }

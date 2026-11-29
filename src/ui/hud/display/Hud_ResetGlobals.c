@@ -1,6 +1,5 @@
 #include "global.h"
 #include "engine/ram.h"
-#define gHudManager gFieldHud
 void Hud_ResetGlobals(void)
 {
     gFieldHud = 0;

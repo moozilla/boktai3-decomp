@@ -54,7 +54,7 @@ struct SabataActorState {
     u16 lastDamage;
     u32 hitAttributes;
     u8 slowDown, direction, hitParameter, impactCount;
-    u8 recentHitCount, hitSequence, unknown476;
+    u8 recentHitCount, hitSequence, frontalImpact;
     u8 transitionBlocked;
     struct ContactPosition savedPosition;
     struct ContactPosition nearbyPosition;

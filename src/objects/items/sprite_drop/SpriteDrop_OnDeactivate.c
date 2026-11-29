@@ -8,7 +8,7 @@ void Sprite_Remove(void *);
 void SpriteDrop_OnDeactivate(struct SpriteDrop *item)
 {
     if (item->entered) {
-        if (item->sprite.unknown4[0])
+        if (item->sprite.active)
             Sprite_Remove(&item->sprite);
         item->active = 0;
         item->entered = 0;

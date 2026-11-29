@@ -1,7 +1,7 @@
 #include "ui/town/shop_actions.h"
 void Shop_RefreshItemValue(struct ShopActionView *panel)
 {
-    struct SceneInputPosition position;
+    struct ContactPosition position;
     s32 kind, value, label;
     if (panel->selection <= 15) {
         kind = Inventory_GetItemId(panel->selection);

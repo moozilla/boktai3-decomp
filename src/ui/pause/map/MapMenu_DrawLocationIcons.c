@@ -7,7 +7,7 @@ u32 GameState_GetWorldMapFlag(u32);
 u16 *Hud_GetTilemapCell(u32, s32, s32);
 void MapMenu_DrawLocationIcons(void *menu, s32 left, s32 top)
 {
-    s32 i = 0, j, k;
+    s32 i = 0, j;
     u16 *d;
     s32 base;
     s32 right = left + 32;

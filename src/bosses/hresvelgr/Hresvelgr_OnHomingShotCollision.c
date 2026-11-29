@@ -1,10 +1,9 @@
 #include "global.h"
+#include "bosses/hresvelgr/hresvelgr_effect_entry.h"
 
-void EffectEntry_Release(u8 *);
-
-void Hresvelgr_OnHomingShotCollision(u32 a, u32 b, u8 *p)
+void Hresvelgr_OnHomingShotCollision(u32 a, u32 b, struct HresvelgrEffectEntry *entry)
 {
-    if (*(u16 *)(p + 0x15E)) {
-        EffectEntry_Release(p);
+    if (entry->delay) {
+        EffectEntry_Release(entry);
     }
 }

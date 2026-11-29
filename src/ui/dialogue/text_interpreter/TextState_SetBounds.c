@@ -1,9 +1,8 @@
 #include "ui/dialogue/message_window.h"
 
-void TextState_SetBounds(void *playback, u32 left, u32 top, u32 width, u32 height)
+void TextState_SetBounds(struct MessagePlaybackState *state, int left, int top, int width,
+                         int height)
 {
-    struct MessagePlaybackState *state = playback;
-
     state->left = left;
     state->top = top;
     state->width = width;

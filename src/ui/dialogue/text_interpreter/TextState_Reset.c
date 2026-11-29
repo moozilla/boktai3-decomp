@@ -1,8 +1,7 @@
 #include "ui/dialogue/message_window.h"
 
-void TextState_Reset(void *playback)
+void TextState_Reset(struct MessagePlaybackState *state)
 {
-    struct MessagePlaybackState *state = playback;
     state->palette = 0;
     state->depth = 0;
     state->stream = 0;

@@ -125,7 +125,7 @@ void ScriptPrompt_Destroy(struct ScriptPromptScreen *p)
 
 s32 ScriptPrompt_Initialize(struct ScriptPromptScreen *s)
 {
-    u32 size;
+    u32 fill;
     void *background;
     void *resource;
     struct AnimSpriteResource *frameGraphics, *acceptGraphics, *cancelGraphics;
@@ -136,8 +136,8 @@ s32 ScriptPrompt_Initialize(struct ScriptPromptScreen *s)
     BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
     Bg_ClearTilemap(3);
     background = ScriptProc_Start(0xC091, 0x3536);
-    size = 5;
-    Bg_SetupLayers(2, 0, background, 0, 0, 1, &size);
+    fill = 5;
+    Bg_SetupLayers(2, 0, background, 0, 0, 1, &fill);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     CpuSet(((struct ScriptPromptPalette *)ScriptProc_Start(0x92B3, 0x204))->colors,
            gBgPaletteBuffer, 0x100);

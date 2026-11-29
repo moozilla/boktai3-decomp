@@ -21,6 +21,6 @@ s32 PanelSpritePool_Init(struct MarkerPool *pool)
         pool->slots[i].sprite.flags |= 0x211;
         pool->slots[i].sprite.priority = 3;
     }
-    gPanelSpritePool = (u8 *)pool;
+    gPanelSpritePool = pool;
     return 0;
 }

@@ -20,12 +20,12 @@ void SceneActors_UpdateExpandingShake(struct StateActor *p, int time)
             sequence = 43;
         SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
                                               sequence, 1, 1, 4);
-        p->targetPosition = *(struct StateActorPos *)&body->position;
+        p->targetPosition = body->position;
     }
     SceneGraphicsActor_ClearPendingDamage(actor);
     SceneActorState_SetFlags(p, 0x1000c);
     if (!p->actionReset(p)) {
-        *(struct StateActorPos *)&body->position = p->targetPosition;
+        body->position = p->targetPosition;
         direction = time & 3;
         velocity = &body->motion;
         angle = direction << 6;

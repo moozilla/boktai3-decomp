@@ -20,7 +20,7 @@ void PaletteTransition_ResetBuffers(struct PaletteTransition *p)
         struct PaletteTransitionBanks *banks = &p->banks;
 
         PaletteTransition_LoadSource(p, p->parameter);
-        CpuSet(banks->source, banks->destination, 0x04000080);
+        CpuCopy32(banks->source, banks->destination, sizeof(banks->source));
         for (i = 0; i < 16; i++)
             banks->target[0][i] = 0x7fff;
         for (i = 0; i < 16; i++)

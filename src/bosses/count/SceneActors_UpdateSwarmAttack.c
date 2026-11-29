@@ -15,7 +15,7 @@ static inline void ContactPosition_Add(struct ContactPosition *dst,
 void SceneActors_UpdateSwarmAttack(struct StateActor *p, int tick)
 {
     struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = (struct SceneActorBody *)&p->bodyId;
+    struct SceneActorBody *body = &actor->body;
     struct ContactPosition spawn;
 
     if (p->actionChanged) {

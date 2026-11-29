@@ -1,12 +1,6 @@
 #include "global.h"
 #include "ui/results/stage_results.h"
-
-struct PortraitPosition {
-    u32 x : 16;
-    u32 y : 16;
-    u32 z : 16;
-    u32 unused : 16;
-};
+#include "scene/collision/contact_position.h"
 
 void SceneActorStyle_InitializeFromGameState(void *);
 void ActorSprite_InitPartDrawings(void *, void *, u32);
@@ -17,7 +11,7 @@ void CharacterModel_InitPalettes(void *, u32);
 
 void StageResults_InitPortraitDisplay(struct StageResults *results)
 {
-    struct PortraitPosition position;
+    struct ContactPosition position;
     SceneActorStyle_InitializeFromGameState(results->portraitStyle);
     results->unk11B2 = 0;
     position.x = 0x30;

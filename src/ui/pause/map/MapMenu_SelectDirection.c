@@ -7,7 +7,7 @@ void MapScreen_RefreshAreaDisplay(struct SceneHudState *);
 
 u32 MapMenu_SelectDirection(struct SceneHudState *p)
 {
-    struct SceneHudNavigationPage *pages = p->navigationPages;
+    const struct SceneHudNavigationPage *pages = p->navigationPages;
     s32 page = -1;
     u32 result;
 

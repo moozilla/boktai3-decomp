@@ -9,7 +9,7 @@ s32 CallbackPool_RemoveSmallSprites(struct SpriteDropPool *pool)
 {
     s32 i;
     for (i = 0; i < SPRITE_DROP_COUNT; i++) {
-        if (pool->items[i].sprite.unknown4[0])
+        if (pool->items[i].sprite.active)
             Sprite_Remove(&pool->items[i].sprite);
     }
     gCompactParticlePool = 0;

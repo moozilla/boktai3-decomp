@@ -6,5 +6,5 @@
 void Hud_SetField13F1FromScript(void)
 {
     if (gFieldHud && Script_SeekToKeyword('f'))
-        ((struct SceneHudState *)gFieldHud)->secondaryInputEnabled = Script_GetValue();
+        gFieldHud->secondaryInputEnabled = Script_GetValue();
 }

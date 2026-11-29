@@ -7,11 +7,11 @@ void SceneHud_TickEquipmentFeedback(struct SceneHudState *p)
         Sound_PlaySong(0x10e);
     if (++p->actionTransferDelay <= 11) {
         if ((p->actionTransferDelay >> 1) & 1)
-            p->actionFeedbackY = 0x68;
+            p->actionPanelWidgets[3].position.y = 0x68;
         else
-            p->actionFeedbackY = 0x68 - ((20 - p->actionTransferDelay) >> 3);
+            p->actionPanelWidgets[3].position.y = 0x68 - ((20 - p->actionTransferDelay) >> 3);
     } else if (p->actionTransferDelay <= 15) {
-        p->actionFeedbackY = 0x68;
+        p->actionPanelWidgets[3].position.y = 0x68;
     } else
         PauseInventory_BeginItemDiscardSelection(p, 0);
 }

@@ -5,14 +5,12 @@ s32 Script_GetValue(void);
 void Storage_InitEntries(struct StorageScreen *screen)
 {
     s32 i;
-    s32 found;
     screen->category = 0;
     screen->categoryCount = 6;
     for (i = 0; i < screen->categoryCount; i++)
         screen->categoryKinds[i] = i;
-    found = Script_SeekToKeyword(0x65);
-    if (found)
+    if (Script_SeekToKeyword('e'))
         screen->completionScript = Script_GetValue();
     else
-        screen->completionScript = found;
+        screen->completionScript = 0;
 }

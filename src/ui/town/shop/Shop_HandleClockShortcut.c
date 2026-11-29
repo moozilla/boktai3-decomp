@@ -1,16 +1,18 @@
 #include "ui/town/shop_control.h"
+#include "ui/menu_sounds.h"
+#include "gba/io_reg.h"
 s32 Shop_HandleClockShortcut(struct ShopControlView *panel)
 {
-    if (gPadState[0] & 4) {
-        panel->interactionFlags |= 2;
-        if (gPadState[1] & 1) {
-            Sound_PlaySong(0xDC);
+    if (gPadState[0] & SELECT_BUTTON) {
+        panel->interactionFlags |= SHOP_UI_CLOCK;
+        if (gPadState[1] & A_BUTTON) {
+            Sound_PlaySong(SE_MENU_CURSOR);
             panel->clockMode++;
             if (panel->clockMode > 2)
                 panel->clockMode = 0;
         }
         return 1;
     }
-    panel->interactionFlags &= 0xFD;
+    panel->interactionFlags &= ~SHOP_UI_CLOCK;
     return 0;
 }

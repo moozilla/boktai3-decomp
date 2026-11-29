@@ -6,7 +6,7 @@ void SceneHud_ReadPageVisibility(struct SceneHudState *);
    unless the HUD is still initializing. */
 void Hud_SetLayoutFromScript(void)
 {
-    struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;
+    struct SceneHudState *hud = gFieldHud;
     if (hud && !hud->initializationState)
         SceneHud_ReadPageVisibility(hud);
 }

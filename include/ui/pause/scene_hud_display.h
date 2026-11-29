@@ -21,7 +21,7 @@ struct SceneHudControlAnimation {
     u8 unknownC[0x14];
 };
 struct SceneHudWidgetMotion {
-    struct SceneVec from, to;
+    struct ContactPosition from, to;
     s16 bendX, bendY;
     u8 unknown14[4];
     u16 timer, duration;
@@ -51,11 +51,6 @@ struct SceneHudSecondaryOption {
     s8 value, unlockIndex;
     u8 enabled, icon;
     s32 actionValue;
-};
-/* View of the stride-eight secondary option records at SceneHudState + 0xDA8. */
-struct SceneHudSecondaryView {
-    u8 unknown0[0xDA8];
-    struct SceneHudSecondaryOption options[16];
 };
 struct SceneHudNavigationPage {
     u8 map;
@@ -172,11 +167,7 @@ struct SceneHudState {
     s16 *primarySelectionOutput; /* 0xC74 */
     struct SceneHudPrimaryOption primaryOptions[4];
     struct AnimSprite primaryWidgets[3]; /* 0xC88 */
-    s8 secondaryFirstValue;              /* 0xDA8: first value of stride-eight option records */
-    s8 secondaryUnlockIndex;             /* 0xDA9: indexed with stride eight */
-    u8 secondaryEntryEnabled, secondaryEntryIcon; /* 0xDAA: indexed with stride eight */
-    s32 secondaryActionValue;                     /* 0xDAC: indexed with stride eight */
-    u8 unknownDB0[0x78];
+    struct SceneHudSecondaryOption secondaryOptions[16]; /* 0xDA8 */
     struct AnimSprite secondaryWidgets[3]; /* 0xE28 */
     s8 selection;                          /* 0xF48 */
     u8 callbackBurstTimer;                 /* 0xF49: set to six with the panel burst (tentative) */
@@ -203,10 +194,7 @@ struct SceneHudState {
     u8 unknown1F60[0xC0];
     struct AnimSprite modeWidget; /* 0x2020 */
     u8 unknown2080[0x4E0];
-    struct AnimSprite actionPanelWidgets[3]; /* 0x2560 */
-    u8 unknown2680[0x22];
-    u16 actionFeedbackY; /* 0x26A2: transient action feedback animation */
-    u8 unknown26A4[0x3C];
+    struct AnimSprite actionPanelWidgets[4]; /* 0x2560: the fourth is the transient feedback */
     struct AnimSprite settingsValues[3]; /* 0x26E0: glyphs for the three settings */
     u8 unknown2800[0x240];
     struct SceneHudControlAnimation actionAnimation; /* 0x2A40 */
@@ -306,7 +294,7 @@ struct SceneHudState {
     u16 balanceLimitShown;              /* 0x48EE: over-limit message already shown */
     u32 accountCompletionScript;        /* 0x48F0: script -d, run after account confirmation */
     struct DarkLoanScreen *loanDisplay; /* 0x48F4: optional child account display */
-    struct SceneHudNavigationPage *navigationPages; /* 0x48F8 */
+    const struct SceneHudNavigationPage *navigationPages; /* 0x48F8 */
     const struct MapFloorLocation *floorLocations;  /* 0x48FC: one per floor of the area */
     struct MapMenuMarker *mapMarkers;               /* 0x4900 */
     u8 navigationPage, showAllMapLinks;

@@ -10,7 +10,7 @@ void TextState_Init(struct TextState *p, int x, int y, int w, int h)
     TextState_ResetPlaybackMode(p);
     p->skip = 0;
     p->busy = 0;
-    p->padC = p->mode;
+    p->defaultDelay = p->mode;
     p->lastWidth = 0;
     p->choiceCount = 0;
     p->pc = 0;
@@ -19,7 +19,7 @@ void TextState_Init(struct TextState *p, int x, int y, int w, int h)
     p->streams[2] = 0;
     p->streams[3] = 0;
     p->current = -1;
-    p->pad14 = 1;
+    p->pauseOnTags = 1;
     p->frame = 0;
     p->wrap = 0;
 }

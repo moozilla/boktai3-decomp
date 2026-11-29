@@ -6,10 +6,10 @@ void SceneHud_UpdateSecondaryWidgets(struct SceneHudState *);
 void SceneHud_RefreshWidgetVisibility(struct SceneHudState *);
 void Hud_RefreshInventoryDisplay(void)
 {
-    if (gFieldHud && ((struct SceneHudState *)gFieldHud)->actionOwner) {
-        sub_08168850((struct SceneHudState *)gFieldHud);
-        SceneHud_UpdateSecondaryWidgets((struct SceneHudState *)gFieldHud);
-        if (((struct SceneHudState *)gFieldHud)->controlMode <= 2)
-            SceneHud_RefreshWidgetVisibility((struct SceneHudState *)gFieldHud);
+    if (gFieldHud && gFieldHud->actionOwner) {
+        sub_08168850(gFieldHud);
+        SceneHud_UpdateSecondaryWidgets(gFieldHud);
+        if (gFieldHud->controlMode <= 2)
+            SceneHud_RefreshWidgetVisibility(gFieldHud);
     }
 }

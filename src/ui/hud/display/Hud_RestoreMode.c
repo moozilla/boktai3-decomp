@@ -7,7 +7,7 @@ void Hud_SetMode(u32);
    saved copy (-1). */
 void Hud_RestoreMode(void)
 {
-    struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;
+    struct SceneHudState *hud = gFieldHud;
     if (hud && hud->previousPage >= 0) {
         Hud_SetMode(hud->previousPage);
         hud->previousPage = -1;
