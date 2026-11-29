@@ -2881,3 +2881,4 @@ src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_ClearFlags	minor	-	1	pass2
 src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_GetFlags	minor	-	1	pass2: SetFlags/ClearFlags/GetFlags are real ROM functions called with bl from the pool code
 src/bosses/nidhoggr/Nidhoggr_CreateThreePointBurst.c	Nidhoggr_CreateThreePointBurst	minor	-	1	pass2: scope mismatches without the local struct alias
 src/bosses/count/CountBats_Update.c	CountBats_Update	minor	-	1	pass2: casts removed
+src/bosses/count/ContactActor_UpdateTracking.c	ContactActor_UpdateTracking	minor	-	1	pass2: inner declarations no longer shadow an outer pair

@@ -3,8 +3,8 @@ void ContactActor_SetDirectionalSequence(struct ContactActorPool *, struct Conta
 void ContactActor_UpdateTracking(struct ContactActorPool *pool, struct ContactActor *slot,
                                  s32 index)
 {
-    const struct ContactPosition *target;
-    const struct ContactPosition *position;
+    const struct ContactPosition *aim;
+    const struct ContactPosition *origin;
     if (slot->enter) {
         slot->enter = 0;
         ContactCollider_ClearFlags(&slot->healthCollider, 4);
@@ -28,9 +28,9 @@ void ContactActor_UpdateTracking(struct ContactActorPool *pool, struct ContactAc
                 return;
             }
         }
-        target = pool->targets[slot->targetIndex];
-        position = &slot->position;
-        slot->direction = Math_Atan2(target->x - position->x, target->z - position->z);
+        aim = pool->targets[slot->targetIndex];
+        origin = &slot->position;
+        slot->direction = Math_Atan2(aim->x - origin->x, aim->z - origin->z);
     }
     Collider_SetPosition(&slot->healthCollider, &slot->position, 0);
     ContactActor_SetDirectionalSequence(pool, slot, 0);
