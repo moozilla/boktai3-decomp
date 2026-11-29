@@ -530,12 +530,12 @@ void Lun_ApproachMovementTarget(struct ChaseActor *a, s32 frame)
         if (a->base.motionFlags & 8)
             Sound_PlaySong(0x12A);
         {
-            struct ContactCollider *c = &a->base.colliderB;
-            c->flags |= 4;
+            struct ContactCollider *c;
+            (&a->base.colliderB)->flags |= 4;
         }
         {
-            struct ContactCollider *c = &a->base.colliderA;
-            c->flags |= 4;
+            struct ContactCollider *c;
+            (&a->base.colliderA)->flags |= 4;
         }
         SetAnimationFlags(a, 0x800);
     }
