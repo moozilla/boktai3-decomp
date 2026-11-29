@@ -52,6 +52,9 @@ void StoryCharacter_UpdateAnimation16State(void *context, struct Npc *p)
         p->entered = 0;
         p->done = 0;
         switch (p->kind) {
+            case 27:
+                r = 0x10;
+                break;
             case 4:
             case 5:
             case 6:
@@ -75,11 +78,6 @@ void StoryCharacter_UpdateAnimation16State(void *context, struct Npc *p)
             case 24:
             case 25:
             case 26:
-                r = 0;
-                break;
-            case 27:
-                r = 0x10;
-                break;
             case 28:
             case 29:
             default:
