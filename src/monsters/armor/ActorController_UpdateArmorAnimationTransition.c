@@ -69,7 +69,7 @@ void ActorController_UpdateArmorAnimationTransition(struct SceneCombatActor *act
                     break;
             }
         case 2:
-            if (actor->animationComplete != 0) {
+            if (actor->animationComplete) {
                 actor->actionReady = 1;
                 DirectionalActor_TryBeginState(actor, 0);
             }
