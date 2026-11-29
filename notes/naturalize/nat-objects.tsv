@@ -1044,3 +1044,4 @@ src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectFlash	contrived	-	14	registe
 src/objects/puzzle_blocks.c	PuzzleBlock_UpdateFallingObject	contrived	-	14	register keyword and stray bare blocks gone; a callback local stays (plain p->update assignment loads the address late)
 src/objects/puzzle_blocks.c	PuzzleBlock_CanEnterNeighborCell	contrived	-	18	fail/success gotos replaced by direct returns; reference pointer stays
 src/objects/puzzle_blocks.c	PuzzleBlock_ApplyTerrainInteraction	contrived	-	10	goto sound gone (one clamp then the shared sound test); actor alias stays
+src/objects/puzzle_blocks.c	PuzzleBlock_Update	contrived	-	10	disable goto into an else branch gone (plain if / else-if / else); ownerIsCurrent helper stays

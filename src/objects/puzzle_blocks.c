@@ -1108,13 +1108,11 @@ s32 PuzzleBlock_Update(struct SceneObjectManager *manager)
             p->draw.flags |= 1;
         if (p->damageTimer || p->health <= 0) {
             p->damageTimer--;
-            goto disable;
-        }
-        if (!p->owner || ownerIsCurrent(p->owner)) {
+            p->collider.state |= 4;
+        } else if (!p->owner || ownerIsCurrent(p->owner)) {
             p->collider.state &= ~4;
             Collider_SetPosition(&p->collider, &p->body.position, 0);
         } else {
-        disable:
             p->collider.state |= 4;
         }
         if (p->animationTimer && !--p->animationTimer)
