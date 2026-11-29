@@ -298,10 +298,8 @@ void SceneActorControl_RecoverRotation(struct ChaseActor *actor, s32 elapsed)
         state->acceleration = 4;
         Sound_PlaySong(0x1E5);
     }
-    angle = NormalizeAngle(32 - state->savedAngle);
-    if (angle < 0) {
-        u32 step = state->acceleration;
-        step += drawable->angle;
+    if ((NormalizeAngle(32 - state->savedAngle)) < 0) {
+        u32 step = state->acceleration + drawable->angle;
         drawable->angle = step;
     } else
         drawable->angle -= state->acceleration;
