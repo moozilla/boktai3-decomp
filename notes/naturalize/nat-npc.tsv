@@ -2042,3 +2042,4 @@ src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Update	min
 src/ui/pause/display/PauseMenu_OnItemUseSelectionUpdate.c	PauseMenu_OnItemUseSelectionUpdate	minor	-	0	drop the unneeded casts
 src/ui/pause/menu/pause_menu.c	PauseMenu_SetSpritePalette	minor	-	0	drop the unneeded casts
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation2	minor	-	0	call the bob update directly
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation3	minor	-	0	call the bob update directly
