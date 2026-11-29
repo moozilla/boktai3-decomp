@@ -16,6 +16,7 @@ position. The run used the source port and the worktree-local mGBA harness.
 | Live floor-trap routing | 51 | 3154 | 212,902 | 3,893 |
 | Count defeated, coffin escort | 57 | 3219 | 307,497 | 4,311 |
 | Pile Driver purified | 64 | 2569 | 298,259 | 4,520 |
+| Giant tree arena cleared | 70 | 2580 | 353,967 | 4,682 |
 
 The Bronze Armor reward in scene 2803 reused storage after `Armor_Destroy`
 unregistered the body. `TerrainOverlay_Update` still had that body in its
@@ -210,3 +211,38 @@ executed, 209 more than at story 57. A fresh blank-save run with the new
 spike costs took a different route earlier on. Its 3095 armor fight
 stalled with the armor at 544 HP: the boss intro (dialogue 1925) never
 played, and the preview chose to stand still. That run was stopped.
+
+### Giant tree to story 70
+
+Story 69 stopped at the 3386 arena (two Bok ghouls and bats). The room
+seals both door boxes with numbered objects until its enemy count clears.
+Three changes got past it:
+
+* The plain weapon lost every exchange at 75 life. A crowd of four or
+  more now gets a trance: Solar Django, else Dark Django (Solar did not
+  take here). The trance gauge was full, and Dark Django cleared the
+  arena with 15 to 30 life left.
+* A target that takes no damage for 40 steps is ignored, and that ignore
+  used to last the whole visit. A Bok is invulnerable while down
+  (state 3). The last one was ignored for good, so the fight reported a
+  win while the doors stayed sealed and the Bok kept hitting the player
+  at the door. Ignores now lapse after 1,800 frames.
+* The rule that ran past rooms whose patrols had won a fight only died
+  at the sealed door, and was removed.
+
+The run went on through 3391, 3400 and 3403 to 3413, which set story 70.
+The frontier runs since the story-57 checkpoint are cuts and
+continuations of one movie, so the story-70 movie is one continuous play
+from a blank save. Replayed with `--scenes 0 --verify --coverage`, it
+matched the ROM in 2580 at frame 353,967: 4,682 of 11,384 functions
+executed.
+
+Next blocker: story 71 is set in 3422. At story 64 the town hubs 2569
+and 2553 can trade the player back and forth. Exploration rates each as
+the other's way to unvisited scenes, and the door graph does not know
+that the 6278 ride ends in 3363. A fresh continuation from c57d spent its
+room budget in that loop, while the frontier run took hub 3 after hubs
+6 to 8 failed. Later route nodes on the walk from the giant tree back to
+3422 also die to patrols at low life. Learning ride and cutscene
+destinations from observed scene changes, so routes can use them, would
+remove the town loop.
