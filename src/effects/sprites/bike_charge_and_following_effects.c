@@ -220,8 +220,7 @@ s32 SpritePairPool_StartEntry(struct FollowingPosition *position, s32 *height, u
             return -1;
     } else
         pool = gSpritePairPool;
-    key = pool->frame;
-    key = SpritePairPool_MakeKey(key, id);
+    key = SpritePairPool_MakeKey(pool->frame, id);
     if (SpritePairPool_TestUnavailable(pool, key, 1))
         return -1;
     for (i = 0; i < 2; i++) {
@@ -230,8 +229,7 @@ s32 SpritePairPool_StartEntry(struct FollowingPosition *position, s32 *height, u
             pool->entries[i].height = height;
             pool->entries[i].duration = params->duration;
             pool->entries[i].active = 1;
-            key = pool->frame;
-            key = SpritePairPool_MakeKey(key, id);
+            key = SpritePairPool_MakeKey(pool->frame, id);
             pool->entries[i].id = key;
             SpritePairEntry_CreateEffect(&pool->entries[i],
                                          FollowingSpriteEffect_OnAnimationComplete, params->value,
