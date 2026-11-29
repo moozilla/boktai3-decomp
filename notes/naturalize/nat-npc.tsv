@@ -1473,3 +1473,4 @@ src/bosses/vanargand/SpriteGroup_UpdateExpiringSlot.c	SpriteGroup_UpdateExpiring
 src/bosses/ratatosk/Ratatosk_UpdateDirectionalRecovery.c	Ratatosk_UpdateDirectionalRecovery	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor) did not come out singly, no hand rewrite yet
 src/bosses/ratatosk/Ratatosk_UpdateDecayingShake.c	Ratatosk_UpdateDecayingShake	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor,magic-numbers) did not come out singly, no hand rewrite yet
 src/bosses/ratatosk/SceneActors_UpdateSpawnShake.c	SceneActors_UpdateSpawnShake	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (decl-order) did not come out singly, no hand rewrite yet
+src/bosses/ratatosk/PreviewActor_UpdateHeading.c	PreviewActor_UpdateHeading	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp) did not come out singly, no hand rewrite yet
