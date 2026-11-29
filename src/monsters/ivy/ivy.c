@@ -1776,7 +1776,7 @@ s32 ColorPulse_FinishRedFade(struct PhaseObject *p)
 s32 Ivy_WaitForColorRelease(struct PhaseObject *s)
 {
     s32 r;
-    if (s->pulseMode != 0)
+    if (s->pulseMode)
         r = 1;
     else {
         s->phaseUpdate = (void *)SceneActor_LowerColorRedPeak;
