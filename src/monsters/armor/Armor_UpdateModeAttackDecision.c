@@ -206,8 +206,10 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                         break;
                     }
                 }
-                if ((s16)p->attackCooldown > 0)
-                    goto axisApproach;
+                if ((s16)p->attackCooldown > 0) {
+                    ActorController_SetBehavior(p, 37);
+                    break;
+                }
                 if (dx) {
                     if (dz)
                         goto axisApproach;
