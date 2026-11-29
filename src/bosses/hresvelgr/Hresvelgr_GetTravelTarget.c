@@ -38,9 +38,8 @@ void Hresvelgr_GetTravelTarget(struct BurstActor *object, struct ContactPosition
 {
     struct BurstActor *actor = object;
     if (out) {
-        const u16 *table = gRandomTable;
-        s32 radius = ((s32)ParticleRandom_ReadSample(table) >> 3) % 512 + 256;
-        s32 sample = ParticleRandom_ReadDirectSample(table);
+        s32 radius = ((s32)ParticleRandom_ReadSample(gRandomTable) >> 3) % 512 + 256;
+        s32 sample = ParticleRandom_ReadDirectSample(gRandomTable);
         s32 base = actor->side << 6;
         s32 offset = (sample >> 3) % 32 + 112;
         s32 angle = base + offset;
