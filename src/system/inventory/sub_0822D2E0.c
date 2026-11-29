@@ -1,4 +1,5 @@
 #include "global.h"
+#include "system/game_state/game_state.h"
 #include "player/player.h"
 #include "engine/word_flags.h"
 struct ItemAgingDefinition {
@@ -27,9 +28,9 @@ void sub_0822D2E0(s32 amount)
         if (gPlayers[0] && WordFlags_Test(&gPlayers[0]->statBonusFlags, 0x100000))
             amount *= 2;
         value = Inventory_GetItemStateValue(i) + amount;
-        if (value > 0x7FFF)
-            value = 0x7FFF;
-        if (value < gUnk_08E61280[id].agingLimit * 32) {
+        if (value > ITEM_STATE_VALUE_MASK)
+            value = ITEM_STATE_VALUE_MASK;
+        if (value < gUnk_08E61280[id].agingLimit * ITEM_STATE_LIMIT_UNIT) {
             Inventory_SetItemStateValue(i, value);
         } else if (id != 6) {
             Inventory_SetItemId(i, Inventory_GetAgedItemReplacement(id));

@@ -3689,3 +3689,9 @@ src/system/game_state/SolarFruit_Command.c	SolarFruit_Command	minor	minor	1	unch
 src/system/inventory/inventory.c	Inventory_InitializeSelectionGrid	minor	minor	1	unchanged: extra cell ids 0x20/0x26-0x28 and their kind bits have no known meaning; constants would park numbers
 src/system/inventory/inventory.c	SceneHud_ApplyStatBPercent	minor	minor	1	unchanged: Div runs twice in the ROM; folding the last two calls into a boolean argument mismatches
 src/system/game_state/sub_0822EB14.c	sub_0822EB14	minor	-	1	list[n++] = i replaces the pointer walking beside the counter; index-first slot accesses stay
+src/system/inventory/Inventory_GetItemStateValue.c	Inventory_GetItemStateValue	minor	-	1	ITEM_STATE_* used at every state-word site; index-first table100 accesses stay (subscripts change address order)
+src/system/inventory/Inventory_SetItemStateValue.c	Inventory_SetItemStateValue	minor	-	1	ITEM_STATE_* used at every state-word site; index-first table100 accesses stay (subscripts change address order)
+src/system/inventory/Inventory_SetItemOverrideFlag.c	Inventory_SetItemOverrideFlag	minor	-	1	ITEM_STATE_* used at every state-word site; index-first table100 accesses stay (subscripts change address order)
+src/system/inventory/Inventory_ClearItemOverrideFlag.c	Inventory_ClearItemOverrideFlag	minor	-	1	ITEM_STATE_* used at every state-word site; index-first table100 accesses stay (subscripts change address order)
+src/system/inventory/Inventory_GetItemOverrideFlag.c	Inventory_GetItemOverrideFlag	minor	-	1	ITEM_STATE_* used at every state-word site; index-first table100 accesses stay (subscripts change address order)
+src/system/inventory/Inventory_AddItemWithState.c	Inventory_AddItemWithState	minor	-	1	ITEM_STATE_* used at every state-word site; index-first table100 accesses stay (subscripts change address order)

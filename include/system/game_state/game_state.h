@@ -44,7 +44,10 @@ struct GameState {
     s16 slots88[4];    /* (guess) indexed by `selected` */
     s16 auxiliarySlots[8]; /* 0x90: indexed by actionAuxiliarySlot */
     s16 table0A0[48];  /* (guess) */
-    s16 table100[48];  /* (guess) bit 15 is a flag */
+#define ITEM_STATE_OVERRIDE   0x8000 /* the item is shown as a replacement item (guess) */
+#define ITEM_STATE_VALUE_MASK 0x7fff
+#define ITEM_STATE_LIMIT_UNIT 32 /* ItemDefinition limits count in these steps */
+    s16 table100[48];  /* (guess) per-slot state: ITEM_STATE_* */
     s16 table160[432]; /* (guess) -1 is empty */
     s16 table4C0[16];  /* (guess) indexes gUnk_08E60F48 */
     u32 unk4E0;
