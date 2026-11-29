@@ -2008,7 +2008,7 @@ void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
         *speed += 2;
     else if (d > 0)
         *speed += 1;
-    else if (d != 0) {
+    else if (d) {
         if (d > -4)
             *speed -= 1;
         else if (d > -16)
