@@ -801,9 +801,9 @@ void Crow_InitProfile(struct ChaseActor *actor)
 
 void Crow_DisableAttackCollision(struct ChaseActor *actor)
 {
-    struct Crow *q = actor->base.context;
+    struct Crow *context = actor->base.context;
     MonsterInit_SetStatusFlags(actor, 0x100000);
-    SceneActorChase_ClearWordFlags(&q->flags, 1);
+    SceneActorChase_ClearWordFlags(&context->flags, 1);
     actor->base.colliderB.flags &= ~4;
 }
 
