@@ -436,11 +436,11 @@ void Lun_ResumeAfterLiftPenalty(struct ChaseActor *actor, s32 frame)
     SceneActorChase_OrReactionFlags(actor, 0x10);
     MonsterInit_SetStatusFlags(actor, 0x100000);
     if (frame > 30) {
-        struct Lun *ctx = actor->base.context;
+        struct Lun *context = actor->base.context;
         SceneActorControl_ResetCollisionFlags(actor);
-        if (ctx->routeDelay) {
+        if (context->routeDelay) {
             SceneActorChase_SetMotionFlags(actor, 0x100);
-            ctx->routeDelay = ctx->field442;
+            context->routeDelay = context->field442;
             Lun_BeginMoveToPosition(actor, &gPlayers[0]->position);
             SceneActorChase_SetPhase(actor, 2, 1);
         } else {
