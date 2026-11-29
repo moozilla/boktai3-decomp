@@ -332,26 +332,26 @@ void SceneActorControl_BeginTimedBehavior56(struct ChaseActor *actor, struct Ske
     }
 }
 
-u8 SceneActorControl_CanTurnTowardTarget(struct ChaseActor *s)
+u8 SceneActorControl_CanTurnTowardTarget(struct ChaseActor *actor)
 {
-    struct Skeleton *context = s->base.context;
+    struct Skeleton *context = actor->base.context;
     s32 angle;
-    if (!s->base.tracking.target)
+    if (!actor->base.tracking.target)
         return 0;
     if (context->actionCooldown)
         return 0;
-    if (!SceneActorChase_TrackingFlags(&s->base.tracking, 0x10))
+    if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 0x10))
         return 0;
     {
-        struct ContactPosition *v = &s->base.secondaryMotion;
+        struct ContactPosition *v = &actor->base.secondaryMotion;
 
         if (v->x * v->x + v->y * v->y + v->z * v->z != 0)
             return 0;
     }
-    if (s->base.tracking.distance > 0x24000)
+    if (actor->base.tracking.distance > 0x24000)
         return 0;
-    angle = ((struct SceneActorFacingTarget *)s->base.tracking.target)->heading -
-            s->base.body.direction;
+    angle = ((struct SceneActorFacingTarget *)actor->base.tracking.target)->heading -
+            actor->base.body.direction;
     if (angle > 128)
         angle -= 256;
     else if (angle < -128)
