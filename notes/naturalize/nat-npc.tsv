@@ -3458,3 +3458,4 @@ src/link/lobby/RecordMenu_InitializeSprites.c	RecordMenu_InitializeSprites	minor
 src/link/lobby/RecordMenu_PositionSprites.c	RecordMenu_PositionSprites	minor	minor	1	unchanged: ROM keeps a separate case 6 test and block; dropping or merging case 6 with default changes the compare tree
 src/link/message_panel/LinkSession_InitSessionSettings.c	LinkSession_InitSessionSettings	minor	-	1	LinkExchangeRecord in link_session_state.h (sunPhase, time, crc); ClockPanel padded views replaced by session fields; exchangeValue is a byte pair
 src/link/message_panel/ClockPanel_CaptureTime.c	ClockPanel_CaptureTime	minor	-	1	LinkExchangeRecord in link_session_state.h (sunPhase, time, crc); ClockPanel padded views replaced by session fields; exchangeValue is a byte pair
+src/link/message_panel/message_panel.c	MessagePanel_RunOutcomeScript	minor	-	1	GameState linkResultFlags field replaces the byte array cast

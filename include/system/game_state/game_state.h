@@ -148,7 +148,8 @@ struct GameState {
     s16 unk800[13];
     s16 unk81A;
     u32 unk81C;
-    u8 unk820[0x8];
+    u32 linkResultFlags; /* 0x820: one bit per link outcome seen; confidence=low */
+    u8 unk824[0x4];
     s16 unk828[8];
     u16 unk838[16];
     u8 unk858[4];
