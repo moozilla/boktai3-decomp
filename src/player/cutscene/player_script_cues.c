@@ -588,7 +588,7 @@ void ScriptActor_FaceSideFromScript(void)
     struct Player *player = gPlayers[index];
     s32 direction;
     if (player != 0) {
-        if (Script_SeekToKeyword(0x72) != 0)
+        if (Script_SeekToKeyword('r') != 0)
             direction = Script_GetValue();
         else
             direction = 0;

@@ -3908,3 +3908,4 @@ src/player/cutscene/player_script_actions.c	ScriptActor_PlayKindFourSequenceFrom
 src/player/cutscene/player_script_actions.c	ScriptActor_TestFlagBit20FromScript	minor	-	1	pass2: inline test loads the field before the constant (shape 2)
 src/player/cutscene/player_cue_commands.c	PlayerCue_RunTo	minor	-	1	pass2: destination cast removed in the PlayerCue_WalkTo commit
 src/player/cutscene/player_cue_dispatch.c	Player_UnregisterSceneMessageReceiver	minor	-	1	pass2: Player::cueReceiver is a struct SceneMessageReceiver; cast removed here and in the register call
+src/player/cutscene/player_script_cues.c	ScriptActor_FaceSideFromScript	minor	-	1	pass2: keyword written as a character
