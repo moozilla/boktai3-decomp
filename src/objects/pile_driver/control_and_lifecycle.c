@@ -304,17 +304,15 @@ void PileDriver_WaitRigIdle(struct PileDriver *panel)
 
 void PileDriver_WaitTetherReturn(struct PileDriver *input)
 {
-    struct PileDriver *panel = (void *)input;
     if (PileDriver_CanAcquireTether(input)) {
         PlayerCue_MoveTo(PILE_DRIVER_PLAYER, 0, -1, 0, 0);
-        panel->variant = 2;
+        input->variant = 2;
         PileDriver_SetEffectState(input, 1);
     } else if (PileDriver_IsTetherDistant(input)) {
-        struct TetherActor *tether = gTetherActor;
-        s32 sourceX = tether->position.x;
+        s32 sourceX = gTetherActor->position.x;
         struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
         s32 x = sourceX - player->position.x;
-        s32 z = tether->position.z - player->position.z;
+        s32 z = gTetherActor->position.z - player->position.z;
         s32 direction;
         if (player->actionMode <= 1 || player->actionMode == 6) {
             direction = (((u16)Math_Atan2(x, z) + 112) >> 5) & 7;
