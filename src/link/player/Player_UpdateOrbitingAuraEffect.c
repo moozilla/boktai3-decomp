@@ -1,55 +1,40 @@
 #include "global.h"
+#include "player/player.h"
+
 /* Tentative role: start/stop and orbit a companion effect around the actor. */
-typedef struct Point {
-    u16 x, z, y, pad6;
-} Point;
-typedef struct Sprite {
-    u32 flags;
-    u8 pad4[0x14];
-    Point pos;
-    u8 pad20[8];
-} Sprite;
-typedef struct State {
-    u8 pad0[0x1c];
-    u32 mode;
-    u8 pad20[0x10];
-    Point pos;
-    u8 pad38[0x4fa];
-    u16 enabled;
-    u8 pad534[0x298];
-    void *graphics;
-    Sprite sprite;
-    u8 active, ticks;
-} State;
 extern const s16 gUnk_086149C4[];
-void SpriteDrawable_SelectTileFrame(Sprite *, void *, s32);
+void SpriteDrawable_SelectTileFrame(struct PlayerEffectSprite *, void *, s32);
 static inline s32 scale(s32 v)
 {
     if (v >= 0)
         return v >> 12;
     return -((-v) >> 12);
 }
-void Player_UpdateOrbitingAuraEffect(State *s)
+void Player_UpdateOrbitingAuraEffect(struct Player *p)
 {
-    if (s->active) {
+    if (p->visualEffects7D0[0].active) {
         s32 angle;
-        if (s->mode != 1 || !s->enabled) {
-            s->sprite.flags |= 1;
-            s->active = 0;
+        if (p->kind != 1 || !p->scriptStatus[1]) {
+            p->visualEffects7D0[0].sprite.flags |= 1;
+            p->visualEffects7D0[0].active = 0;
             return;
         }
-        angle = (s->ticks * 5) & 255;
-        s->sprite.pos.x = s->pos.x + scale(56 * gUnk_086149C4[(angle + 64) & 255]);
-        s->sprite.pos.z = scale(70 * gUnk_086149C4[angle]) + 350 + s->pos.z;
-        s->sprite.pos.y = s->pos.y - scale(56 * gUnk_086149C4[(angle + 64) & 255]);
-        s->ticks++;
-    } else if (s->mode == 1 && s->enabled) {
-        s->sprite.pos = s->pos;
-        s->sprite.pos.x += 56;
-        s->sprite.pos.z += 350;
-        s->sprite.flags &= ~1;
-        SpriteDrawable_SelectTileFrame(&s->sprite, s->graphics, 16);
-        s->ticks = 0;
-        s->active = 1;
+        angle = (p->visualEffects7D0[0].ticks * 5) & 255;
+        p->visualEffects7D0[0].sprite.position.unsignedCoordinates.x =
+            p->position.x + scale(56 * gUnk_086149C4[(angle + 64) & 255]);
+        p->visualEffects7D0[0].sprite.position.unsignedCoordinates.y =
+            scale(70 * gUnk_086149C4[angle]) + 350 + p->position.y;
+        p->visualEffects7D0[0].sprite.position.unsignedCoordinates.z =
+            p->position.z - scale(56 * gUnk_086149C4[(angle + 64) & 255]);
+        p->visualEffects7D0[0].ticks++;
+    } else if (p->kind == 1 && p->scriptStatus[1]) {
+        p->visualEffects7D0[0].sprite.position.coordinates = p->position;
+        p->visualEffects7D0[0].sprite.position.unsignedCoordinates.x += 56;
+        p->visualEffects7D0[0].sprite.position.unsignedCoordinates.y += 350;
+        p->visualEffects7D0[0].sprite.flags &= ~1;
+        SpriteDrawable_SelectTileFrame(&p->visualEffects7D0[0].sprite,
+                                       p->visualEffects7A0[0].orbitGraphics, 16);
+        p->visualEffects7D0[0].ticks = 0;
+        p->visualEffects7D0[0].active = 1;
     }
 }
