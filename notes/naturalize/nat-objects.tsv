@@ -3935,3 +3935,12 @@ src/player/core/Player_InitializeFromScript.c	Player_InitializeFromScript	minor	
 src/player/core/Player_GetEffectivePosition.c	Player_GetEffectivePosition	minor	-	1	pass2: AnimSprite.position is ContactPosition while the return type is SceneVec
 src/player/effects/burst/PlayerStatEffect_Initialize.c	PlayerStatEffect_Initialize	minor	-	1	pass2: unused alias macro removed
 src/player/clone.c	PlayerClone_SetAnimation	minor	-	1	pass2: flag written as a comparison
+src/player/effects/burst/FrameDisplay_UpdateSprite.c	FrameDisplay_UpdateSprite	minor	-	1	pass2: inline assignment or constant changes codegen (shape 4 or 2); the helper or parked mask stays
+src/player/effects/burst/ActorDebris_Show.c	ActorDebris_Show	minor	-	1	pass2: inline assignment or constant changes codegen (shape 4 or 2); the helper or parked mask stays
+src/player/effects/particle_cloud/sub_081D31EC.c	sub_081D31EC	minor	-	1	pass2: inline assignment or constant changes codegen (shape 4 or 2); the helper or parked mask stays
+src/player/effects/action_flash/TimedSprite_UpdateFrames.c	TimedSprite_UpdateFrames	minor	-	1	pass2: inline assignment or constant changes codegen (shape 4 or 2); the helper or parked mask stays
+src/player/effects/burst/FrameDisplay_GetCompactFrameIndex.c	FrameDisplay_GetCompactFrameIndex	minor	-	1	pass2: the sequential frame remapping is the ROM's table; ids have no confirmed names
+src/player/effects/attack/PlayerAttackEffect_AllocateParticle.c	PlayerAttackEffect_AllocateParticle	minor	-	1	pass2: mixed index and pointer walk is the loop shape the ROM has
+src/player/effects/recoil_puffs/RecoilPuffPool_GetOrCreate.c	RecoilPuffPool_GetOrCreate	minor	-	1	pass2: covered by the RecoilPuffPool_Init commit (global typed); the callback casts follow the shared Task_SetCallbacks type
+src/player/effects/attack/PlayerAttackEffect_SetElementMode.c	PlayerAttackEffect_SetElementMode	minor	-	1	pass2: covered by the PlayerAttackEffect_SetEmissionState commit (singleton typed)
+src/player/effects/action_flash/sub_08236790.c	sub_08236790	minor	-	1	pass2: placeholder fields and constants named (provisional)
