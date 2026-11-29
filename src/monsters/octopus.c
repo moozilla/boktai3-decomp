@@ -881,7 +881,7 @@ static inline void Octopus_EnableDefeatMotion(struct ChaseActor *actor, u16 bit,
 void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
 {
     u8 *context = actor->base.context;
-    u8 *drawable = actor->base.drawable;
+    struct DisplaySequenceSprite *drawable = actor->base.drawable;
     s32 values[8];
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectDirectionalFlags((void *)actor, 3);
@@ -915,11 +915,11 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         ActorStatus_SetDrawableFlags(actor, 2);
         SceneActorPlacement_PlayCategoryEventSound(actor);
     }
-    drawable[6] += context[0x62A];
+    drawable->attribute += context[0x62A];
     {
-        u32 angle = (0x1A0 - drawable[6]) & 0xFF;
-        *((u16 *)((drawable) + 0x20)) -= (gUnk_086149C4[angle & 0xFF] * 33) >> 11;
-        *((u16 *)((drawable) + 0x1C)) -= (gUnk_086149C4[(angle + 0x40) & 0xFF] * 33) >> 11;
+        u32 angle = (0x1A0 - drawable->attribute) & 0xFF;
+        drawable->position.z -= (gUnk_086149C4[angle & 0xFF] * 33) >> 11;
+        drawable->position.x -= (gUnk_086149C4[(angle + 0x40) & 0xFF] * 33) >> 11;
     }
     {
         u8 k2 = 0x10;
@@ -978,12 +978,12 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 0x10);
             SceneActorChase_SetTypedState(actor, 1, 0, 2);
             {
-                u8 *linked = actor->base.context;
+                struct Octopus *linked = actor->base.context;
                 struct OctopusDefeatMessage *message = (void *)values;
                 message->kind = 8;
                 Octopus_MessageValue(message, 0);
-                if (*((u32 *)((linked) + 0x630)))
-                    SceneActorRegistry_SendToActorId(15, values, *((u32 *)((linked) + 0x630)));
+                if (linked->holderActorId)
+                    SceneActorRegistry_SendToActorId(15, values, linked->holderActorId);
             }
         } else if (Mod(frame, 4) == 0)
             actor->base.secondaryMotion.y -= 8;
