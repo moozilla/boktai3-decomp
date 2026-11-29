@@ -117,7 +117,7 @@ struct BouncingObject *BouncingBomb_Spawn(struct ContactPosition *source,
                                           u32 strength, u32 id);
 void BouncingBomb_ApplyContactImpulse(struct BouncingContact *, struct BouncingContact *,
                                         struct BouncingObject *);
-void BouncingBomb_HandleTimerContact(struct BouncingContact *, void *, struct BouncingObject *);
+void BouncingBomb_HandleTimerContact(struct BouncingContact *, void *, void *);
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 s32 Math_Atan2(s32, s32);
 
