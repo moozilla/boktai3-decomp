@@ -25,12 +25,11 @@ void RouteSpriteActor_TickEmitting(struct RouteSpritePool *pool, struct RouteSpr
     }
     actor->sprite.position = actor->savedPosition;
     if (actor->frames <= 9) {
-        const u16 *table = gRandomTable;
         u32 random;
-        random = ParticleRandom_ReadDirectSample(table);
+        random = ParticleRandom_ReadDirectSample(gRandomTable);
         actor->sprite.position.x = Jitter((u16)actor->savedPosition.x, random);
         {
-            u16 sample = ParticleRandom_ReadDirectSample(table);
+            u16 sample = ParticleRandom_ReadDirectSample(gRandomTable);
             s16 center = actor->savedPosition.z;
             s16 result = Jitter((u16)center, sample);
             actor->sprite.position.z = result;
