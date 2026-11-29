@@ -2755,6 +2755,8 @@ void Axe_FireAttack(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
     struct AxeAttackSelection selection;
+    u32 reactionFlags;
+    u16 duration;
 
     if (WordFlags_Has(0x200, &context->flagsE4C)) {
         Axe_ApplyAttack(&actor->base.colliderB, actor, 2);
@@ -2766,12 +2768,10 @@ void Axe_FireAttack(struct ChaseActor *actor)
         if (Axe_TestMaskedFlags(value)) {
             s32 power = actor->base.attacks.first[2] * 2;
             s32 force = actor->base.attacks.second[2] * 2;
-            {
-                u32 reactionFlags = actor->base.attacks.flags[2];
-                u16 duration = actor->base.attacks.parameter[2];
-                Collider_SetAttackProperties(&actor->base.colliderB, power, force, 0, reactionFlags,
-                                             duration);
-            }
+            reactionFlags = actor->base.attacks.flags[2];
+            duration = actor->base.attacks.parameter[2];
+            Collider_SetAttackProperties(&actor->base.colliderB, power, force, 0, reactionFlags,
+                                         duration);
             {
                 u32 reactionFlags = actor->base.attacks.flags[2];
                 u16 duration = actor->base.attacks.parameter[2];
