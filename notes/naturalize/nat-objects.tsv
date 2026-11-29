@@ -1552,3 +1552,15 @@ src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_UpdateWand
 src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_WanderAroundPlayer	minor	-	1	passing the curve position member changes the address code; view cast stays
 src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_StartStoredCurve	minor	-	0	the unused random index step is in the ROM; stays
 src/scene/actor/steering_actor/SceneSteeringActor_InitializeCollider.c	SceneSteeringActor_InitializeCollider	minor	-	2	collider member passed directly; unused parameters stay
+src/scene/actor/steering_actor/SceneSteeringActor_CreateTravelActor.c	SceneSteeringActor_CreateTravelActor	minor	-	1	removing the sprite alias changes register allocation; stays
+src/scene/actor/steering_actor/SceneSteeringActor_DestroyPool.c	SceneSteeringActor_DestroyPool	minor	-	2	direct bit tests do not match; Used helper stays
+src/scene/actor/route_sprite_actor/RouteSpritePool_Tick.c	RouteSpritePool_Tick	minor	-	1	direct mask test changes load order; Locked helper stays
+src/scene/actor/steering_actor/SceneSteeringActor_Allocate.c	SceneSteeringActor_Allocate	minor	-	0	same occupancy helper shape as the other pools; direct test does not match
+src/scene/actor/route_sprite_actor/RouteSpritePool_AllocateSlot.c	RouteSpritePool_AllocateSlot	minor	-	0	same occupancy helper shape as the other pools; direct test does not match
+src/scene/actor/steering_actor/SceneSteeringActor_Appear.c	SceneSteeringActor_Appear	minor	-	0	sprite cast follows from the PlayerCue_StepSequence prototype
+src/scene/actor/steering_actor/SceneSteeringActor_CreateFixedTravelActor.c	SceneSteeringActor_CreateFixedTravelActor	minor	-	0	player position cast follows from the Player field type
+src/scene/actor/steering_actor/SceneSteeringActor_AppearIdle.c	SceneSteeringActor_AppearIdle	minor	-	0	casts follow from shared prototypes (sprite step, task callbacks); alias stays as in the sibling
+src/scene/actor/steering_actor/SceneSteeringActor_CreateBobbingActor.c	SceneSteeringActor_CreateBobbingActor	minor	-	0	casts follow from shared prototypes (sprite step, task callbacks); alias stays as in the sibling
+src/scene/actor/steering_actor/SceneSteeringActor_EnsurePool.c	SceneSteeringActor_EnsurePool	minor	-	0	casts follow from shared prototypes (sprite step, task callbacks); alias stays as in the sibling
+src/scene/actor/steering_actor/sub_0806C3A0.c	sub_0806C3A0	minor	-	0	function name and sprite cast out of scope; state numbers and distance constant stay
+src/scene/camera/Camera_SnapToWithoutCompletion.c	Camera_SnapToWithoutCompletion	minor	-	1	wrapper and callee prototype use the real parameter types
