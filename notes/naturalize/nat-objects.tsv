@@ -1039,3 +1039,4 @@ src/objects/pile_driver/PileDriverRig_TickWandering.c	PileDriverRig_TickWanderin
 src/objects/pile_driver/PileDriverRig_RandomizeMovement.c	PileDriverRig_RandomizeMovement	contrived	-	32	unchanged: shared random sample helpers mismatch; table halves union stays
 src/objects/pile_driver/PileDriverRig_TickApproachSubject.c	PileDriverRig_TickApproachSubject	contrived	-	40	unchanged: register-sharing union and address reuse (first-pass search exhausted)
 src/objects/pile_driver/PileDriver_UpdateBackgroundEffect.c	PileDriver_UpdateBackgroundEffect	contrived	-	130	shifted/value truncation locals and the blend block gone ((u16)frame tested directly); mask locals and hide goto stay (plain forms mismatch; Bg_DisableDisplay matches but adds a literal-param warning)
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectStep	contrived	-	14	register keyword and stray bare blocks gone; a callback local stays (plain p->update assignment loads the address late)

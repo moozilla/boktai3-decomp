@@ -886,11 +886,9 @@ void PuzzleBlock_UpdateObjectStep(struct SceneObject *p)
         terrain->tile = 255;
         if (p->type == 1) {
             if (p->kind == 2) {
-                {
-                    register void (*callback)(struct SceneObject *) =
-                        PuzzleBlock_UpdateFallingObject;
-                    p->update = callback;
-                }
+                void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateFallingObject;
+
+                p->update = callback;
                 p->timer = 0;
                 p->entered = 1;
                 p->kind = 2;
@@ -898,11 +896,11 @@ void PuzzleBlock_UpdateObjectStep(struct SceneObject *p)
                 p->dz = 0;
                 p->direction = 0;
             } else if (!PuzzleBlock_TryStepDown(p, p->cellRef.index, p->direction)) {
+                void (*callback)(struct SceneObject *);
+
                 PuzzleBlock_PlayNeighborMovementEffect(p);
-                {
-                    register void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateObjectIdle;
-                    p->update = callback;
-                }
+                callback = PuzzleBlock_UpdateObjectIdle;
+                p->update = callback;
                 p->timer = 0;
                 p->entered = 1;
                 p->kind = 0;
@@ -913,20 +911,18 @@ void PuzzleBlock_UpdateObjectStep(struct SceneObject *p)
             }
         } else {
             if (p->kind == 2) {
-                {
-                    register void (*callback)(struct SceneObject *) =
-                        PuzzleBlock_UpdateFallingObject;
-                    p->update = callback;
-                }
+                void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateFallingObject;
+
+                p->update = callback;
                 p->timer = 0;
                 p->entered = 1;
                 p->kind = 2;
             } else {
+                void (*callback)(struct SceneObject *);
+
                 PuzzleBlock_PlayNeighborMovementEffect(p);
-                {
-                    register void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateObjectIdle;
-                    p->update = callback;
-                }
+                callback = PuzzleBlock_UpdateObjectIdle;
+                p->update = callback;
                 p->timer = 0;
                 p->entered = 1;
                 p->kind = 0;
