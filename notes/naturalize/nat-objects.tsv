@@ -1146,3 +1146,4 @@ src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetFourDirectionAnima
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetFacingAnimationEntry	contrived	-	4	unchanged: hoisting the shared mirror block changes the branch layout; only a new helper would remove the duplication
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitializeControllerFromScript	contrived	-	26	unchanged: reusing one size/offset pair or storing the callbacks directly shifts stack frame and register order
 src/scene/actor/actor_pool/pooled_motion.c	MotionPool_UpdateUntilDeadline	contrived	-	4	parked flag block replaced by the shared word flag helper
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_AdjustHeading	contrived	-	46	typed signed delta replaces the cast juggling; shared word flag helper replaces the flag block

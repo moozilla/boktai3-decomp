@@ -284,22 +284,17 @@ void MotionPool_AdjustHeading(struct MotionPoolSlot *slot)
         const struct ContactPosition *target = slot->target;
         if (target) {
             struct ContactPosition *position = &slot->sprite.position;
-            u8 desired = Math_Atan2(target->x - position->x, target->z - position->z);
-            u32 current = (u8)params->direction;
-            s32 delta = (s8)desired;
-            u32 step;
-            delta = (s8)(delta - current);
-            step = params->turnSpeed;
-            if (delta > (s8)params->turnSpeed)
+            s8 desired = Math_Atan2(target->x - position->x, target->z - position->z);
+            s32 current = (u8)params->direction;
+            s8 delta = desired - current;
+            u32 step = params->turnSpeed;
+            if (delta > (s8)step)
                 params->direction = current + step;
-            else if (delta < (s8)params->turnSpeed)
+            else if (delta < (s8)step)
                 params->direction = current - step;
             else
                 params->direction = desired;
-            {
-                u32 flag = 1;
-                slot->flags |= flag;
-            }
+            WordFlags_Set(1, &slot->flags);
         }
     }
 }
