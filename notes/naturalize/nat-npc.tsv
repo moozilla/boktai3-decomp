@@ -2089,3 +2089,4 @@ src/ui/dialogue/choice_menu.c	ChoiceMenu_PrintText	minor	-	1	declare the message
 src/ui/hud/hud_tilemaps.c	SceneHud_DrawClock	minor	-	1	pass 0 for the style in the first branch
 src/ui/hud/display/hud_stat_display.c	Hud_SetUpdateCallback	minor	-	1	callback parameter is a function pointer
 src/ui/hud/display/hud_stat_display.c	Hud_SetInteractionCallback	minor	-	1	page callback parameter is a pointer; keyframe numbers stay
+src/ui/hud/display/Hud_ShowPanelFromScript.c	Hud_ShowPanelFromScript	minor	-	1	pass the HUD pointer to the label draws

@@ -206,7 +206,7 @@ void Hud_DrawDefaultEnergyMeter(struct SceneHudState *hud, s32 mode, s32 x, s32 
     Hud_DrawEnergyMeter(hud, mode, x, y, value, maximum, 0);
 }
 
-void Hud_DrawHealthLabel(s32 unused, s32 x, s32 y)
+void Hud_DrawHealthLabel(struct SceneHudState *hud, s32 x, s32 y)
 {
     u16 *cell = Hud_GetTilemapCell(0, x, y);
     *cell++ = 0xD040;
@@ -214,7 +214,7 @@ void Hud_DrawHealthLabel(s32 unused, s32 x, s32 y)
     *cell = 0xD042;
 }
 
-void Hud_DrawEnergyLabel(s32 unused, s32 x, s32 y)
+void Hud_DrawEnergyLabel(struct SceneHudState *hud, s32 x, s32 y)
 {
     u16 *cell = Hud_GetTilemapCell(0, x, y);
     *cell++ = 0xD050;
