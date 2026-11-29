@@ -427,6 +427,8 @@ extern const u32 gUnk_0824EDB8[];
 
 void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *actor)
 {
+    struct ActorControllerMotion *render;
+    u32 one;
     switch (actor->actionPhase) {
         case 0:
             Armor_SetAnimationFromStart(actor, &gUnk_0824EDA8[((actor->heading + 0x60) >> 6) & 3]);
@@ -434,11 +436,9 @@ void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *a
             actor->actionReady = 0;
             Sound_PlaySongChecked(0xc1);
             ActorController_SelectPairedColliders(actor);
-            {
-                struct ActorControllerMotion *render = &actor->colliderGroup.motion;
-                u32 one = 1;
-                render->flags |= one;
-            }
+            render = &actor->colliderGroup.motion;
+            one = 1;
+            render->flags |= one;
             actor->flags &= ~0x20;
             break;
         case 1:
