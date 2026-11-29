@@ -1644,7 +1644,7 @@ s32 Spider_Destroy(struct ChaseActor *actor)
     if (actor->base.shadow[0x40])
         ScaledShadow_Destroy(actor->base.shadow + 0x40);
     TerrainOverlay_QueueRemoveActor(&actor->base.body);
-    SceneBody_Unregister((u8 *)&actor->base.body);
+    SceneBody_Unregister(&actor->base.body);
     Collider_Remove(&actor->base.colliderA);
     SceneActorRegistry_UnlinkActor(actor);
     return 0;
