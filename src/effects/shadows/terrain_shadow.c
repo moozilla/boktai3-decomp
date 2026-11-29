@@ -98,7 +98,7 @@ void ShadowTask_Destroy(void)
 
 s32 ShadowTask_Init(struct TerrainShadowManager *manager, void *unused)
 {
-    gShadowManager = (u32)manager;
+    gShadowManager = manager;
     manager->head = 0;
     manager->resource = AnimData_FindEntry(0x1C1A);
     return 0;
@@ -120,7 +120,7 @@ struct TerrainShadowManager *ShadowTask_Create(void *argument, s32 unused)
 s32 Shadow_Initialize(struct TerrainShadow *shadow, struct SceneVec *source, s32 mode)
 {
     struct ShadowTileResource *resource;
-    if (!((struct TerrainShadowManager *)gShadowManager) && !ShadowTask_Create(0, 0))
+    if (!gShadowManager && !ShadowTask_Create(0, 0))
         return -1;
     shadow->active = 0;
     shadow->source = source;
@@ -131,15 +131,14 @@ s32 Shadow_Initialize(struct TerrainShadow *shadow, struct SceneVec *source, s32
         shadow->update = Shadow_UpdateTerrain;
     else
         shadow->update = ActorShadow_UpdateNone;
-    ParticleSprite_Initialize(&shadow->sprite,
-                              ((struct TerrainShadowManager *)gShadowManager)->resource, 512);
+    ParticleSprite_Initialize(&shadow->sprite, gShadowManager->resource, 512);
     Effect_SetOrigin(&shadow->sprite, -8, -8);
-    resource = ((struct TerrainShadowManager *)gShadowManager)->resource;
+    resource = gShadowManager->resource;
     shadow->sprite.tile =
         (shadow->sprite.width >> 3) * (shadow->sprite.height >> 3) * 34 + resource->tileBase;
     shadow->sprite.status = 252;
     shadow->sprite.mode = 2;
-    ShadowList_Insert(((struct TerrainShadowManager *)gShadowManager), shadow);
+    ShadowList_Insert(gShadowManager, shadow);
     return 0;
 }
 
@@ -147,7 +146,7 @@ u32 Shadow_Destroy(struct TerrainShadow *shadow)
 {
     Effect_Remove(&shadow->sprite);
     if (gShadowManager != 0)
-        ShadowList_Remove((struct TerrainShadowManager *)gShadowManager, shadow);
+        ShadowList_Remove(gShadowManager, shadow);
     return 0;
 }
 

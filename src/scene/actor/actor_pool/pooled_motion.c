@@ -18,7 +18,6 @@ void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 void MotionPool_InitializeSlot(struct MotionPool *pool, struct MotionPoolSlot *slot, s32 index)
 {
     struct MotionPoolParams *params = &slot->params;
-    struct ContactPosition *velocity;
     MotionPool_InitializeParams(params);
     slot->frame = 0;
     ZeroFill8(&slot->velocity);

@@ -4,8 +4,14 @@
 #include "player/cutscene/player_cue_sequence.h"
 #include "link/wireless/scene_pool.h"
 #include "engine/math/scene_vec.h"
+#include "scene/collision/packed_contact_vector.h"
 #include "scene/actor/scene_event_dispatch.h"
 #include "ui/hud/damage_number_display.h"
+#include "bosses/state_actor_action_entry.h"
+
+/* Screen offsets of the head's foreground sprite from the actor's screen position. */
+#define DEPARTURE_FOREGROUND_X 42
+#define DEPARTURE_FOREGROUND_Y 74
 
 struct DepartureDrawable {
     struct ContactSwarmSprite sprite;
@@ -45,7 +51,7 @@ struct DepartureActor {
     u16 damageTimer;
     u8 unknown242[0xE];
     u8 targetEntry[0x10];
-    struct SceneVec initialPosition;
+    struct PackedContactVector initialPosition;
     struct ScenePoolVec32 position;
     struct SceneVec screen;
     s32 velocity, acceleration, jitter, unknown28C, displacement, targetX, displacementTimer;
@@ -135,4 +141,15 @@ static inline void DepartureActor_EnterDisplay(struct DepartureActor *input)
         PlayerCue_StepSequenceEnded(&accent->sprite, &accent->sequence);
     }
 }
+
+/* Install a head behavior: restart its frame count, mark the change for its first frame and
+ * restart the reaction substate (SceneActorState_EnterAction without a state id). */
+static inline void VanargandHead_TransitionTo(struct StateActor *actor, void *callback)
+{
+    actor->actionCallback = callback;
+    actor->callbackFrame = 0;
+    actor->actionChanged = 1;
+    SceneActorState_EnterReactionPhase(actor, 0);
+}
+
 #endif

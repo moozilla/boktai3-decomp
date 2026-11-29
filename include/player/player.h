@@ -27,11 +27,12 @@ struct PlayerActionRequest {
 };
 
 /* The block at Player::actionFlagState (0x32C), rebuilt from the equipped items by
- * PlayerAction_RefreshFlagState (tentative). It spans fields the owner also lists separately. */
+ * PlayerAction_RefreshFlagState (tentative). */
 struct EquipmentFlagState {
-    u8 unknown0[6];
-    u16 bonus[3];
-    u32 special;
+    u8 flags[4];             /* 0x32C: refreshed after action modifiers */
+    u16 movementLoadPercent; /* 0x330: reduces base movement speed (tentative) */
+    u16 bonus[3];            /* 0x332: copied to menu panel +0x48B0 (tentative) */
+    u32 collisionFlags;      /* 0x338: combined with the current collision category. */
 };
 
 struct PlayerIndexedAction {
@@ -106,7 +107,7 @@ struct PlayerStatModifierContext {
 };
 
 struct PlayerColliderVector {
-    u32 x : 16, y : 16, z : 16;
+    s32 x : 16, y : 16, z : 16;
 };
 
 struct PlayerCueCollider {
@@ -176,6 +177,19 @@ struct PlayerAuxiliaryDrawable {
     struct ContactSwarmSprite sprite;
     u8 unknown2C[0x14];
 };
+/* Animation and sound ids of the charged attacks (provisional names). */
+#define PLAYER_ANIM_CHARGE_READY 0x23
+#define PLAYER_ANIM_CHARGE_HOLD 0x24
+#define PLAYER_ANIM_CHARGE_FIRE 0x25
+#define SOUND_PLAYER_CHARGE_NO_ENERGY 0xD5
+#define SOUND_PLAYER_CHARGE_START 0x1F7
+#define SOUND_PLAYER_CHARGE_BUILD 0x1F8
+#define SOUND_PLAYER_CHARGE_COMPLETE 0x1F9
+#define PLAYER_FLASH_PALETTE 0x16E
+#define PLAYER_CHARGE_FLASH_PALETTE 0x16F
+#define SOUND_PLAYER_SPIN_ATTACK_RELEASE 0x2E9
+#define SOUND_PLAYER_SPIN_ATTACK_SPIN 0x57C
+
 struct Player {
     struct Task task;
     s32 slot;                  /* 0x18: compared with local link player index */
@@ -236,18 +250,9 @@ struct Player {
     u8 unk29C[0x4C];
     u8 contactListNode
         [0x10]; /* 0x2E8: a struct SceneActorContactNode (scene_actor_contacts.h; not included here, it pulls in engine.h) */
-    struct SceneEventReceiver cueReceiver; /* 0x2F8 */
-    u8 unk320[0xC];
-    u8 actionFlagState[4];     /* 0x32C: refreshed after action modifiers */
-    u16 movementLoadPercent;   /* 0x330: reduces base movement speed (tentative) */
-    u16 menuSnapshotValues[3]; /* 0x332: copied to menu panel +0x48B0 (tentative) */
-    u32 bodyCollisionFlags;    /* 0x338: combined with the current collision category. */
-    u8 thresholdMode;          /* 0x33C: values 6 through 11 qualify for the scene threshold */
-    u8 actionEnabled;          /* 0x33D: zero bypasses action mode filtering */
-    u8 actionSelectionStamp,
-        actionModeValue;     /* 0x33E: cached selection and mode value (tentative) */
-    u8 actionRequestBlocked; /* 0x340 */
-    u8 unk341[3];
+    struct SceneMessageReceiver cueReceiver; /* 0x2F8 */
+    struct EquipmentFlagState equipmentState; /* 0x32C */
+    struct PlayerActionRequest actionRequest; /* 0x33C: kinds 6 through 11 qualify for the stat threshold */
     const struct PlayerActionConfig *actionConfig; /* 0x344 */
     const u16 *inputKeys;     /* 0x348: directional key bits consumed by Player_GetInputDirection */
     u16 directionHistory[10]; /* 0x34C: signed samples; 0xFFFF means absent (read through s16) */
@@ -285,7 +290,8 @@ struct Player {
     u8 movementStatTimer;       /* 0x45E: cycles through 0..60 */
     u8 historyDirectionMode;    /* 0x45F: 1 selects direction from history */
     u8 actionRequestRestricted; /* 0x460: rejects action requests one and two */
-    u8 unk461[3];
+    u8 recoilEffectCount; /* 0x461: frames of terrain recoil effects (provisional) */
+    u8 unk462[2];
     u8 actionLatch464, actionLatch465;
     u8 colliderHeightOffset; /* 0x466: added to the spiral collider Y position. */
     u8 colliderHeightTarget,
@@ -348,7 +354,7 @@ struct Player {
     u8 unk4EF;
     u8 dashSpeed, dashDuration; /* 0x4F0: timed resource dash */
     u8 movementRequestAnimated; /* 0x4F2: inverse of immediate movement flag */
-    u8 movementAnimationState;  /* 0x4F3: negative byte resets animation (tentative) */
+    s8 controlSlot;             /* 0x4F3: SceneActorControl slot on the player, -1 when none */
     u8 facingChangeEffects;     /* 0x4F4: bits zero/one enable/select facing cue */
     u8 savedEffectTick;         /* 0x4F5 */
     u8 movementSpeedReduction;  /* 0x4F6 */
@@ -385,7 +391,7 @@ struct Player {
     u16 interactionPromptCategory; /* 0x578: selects which bit ControlPanel ORs into interactionPromptFlags (tentative) */
     u8 unk57A[0x58C - 0x57A];
     void (*triggerAnimationCallback)(struct Player *); /* 0x58C */
-    struct SceneVec cueDestination;
+    struct ContactPosition cueDestination;
     u16 recoilSpeed;             /* 0x598: decays by three quarters per update */
     u8 animationBranchRequested; /* 0x59A: selects phase one in 081502AC */
     u8 cuePhase;                 /* 0x59B: reset by cue-seven mode two (tentative) */

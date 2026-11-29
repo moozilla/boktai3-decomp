@@ -1,7 +1,7 @@
-#include "bosses/vanargand/vanargand_head_transition.h"
+#include "bosses/vanargand/scene_departure_display.h"
 
-void VanargandHead_UpdatePrimaryTransitionWait(struct VanargandHeadTransition *actor)
+void VanargandHead_UpdatePrimaryTransitionWait(struct StateActor *actor)
 {
-    VanargandHead_TakeActionEntry(actor);
+    StateActor_ConsumeActionEntry(actor);
     actor->actionTimer++;
 }

@@ -1,6 +1,6 @@
 #include "player/effects/recoil_puff_sprite.h"
 #include "scene/collision/contact_position.h"
-extern struct RecoilPuffPool *gRisingSpritePool;
+#include "engine/ram.h"
 void RecoilPuff_Spawn(struct ContactPosition *position)
 {
     struct RecoilPuffSprite *p;

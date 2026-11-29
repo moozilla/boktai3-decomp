@@ -23,6 +23,10 @@ void ExplosionEffect_InitSprite(struct DisplaySequenceSprite *, void *graphics,
                                 const struct ContactPosition *, s32 palette);
 void ExplosionEffect_InitCollider(struct ExplosionEffect *, struct ContactCollider *,
                                   u32 collisionId, s32 attack, s32, s32, s32);
+/* Reaction flags and hit duration of the effects created with default parameters. */
+#define EXPLOSION_EFFECT_REACTION_FLAGS 0x240004
+#define EXPLOSION_EFFECT_HIT_DURATION 60
+
 s32 ExplosionEffect_Init(struct ExplosionEffect *, struct ContactPosition *, u32 collisionId,
                          s32 attack, s32, s32, s32, s32 palette, u32 delay);
 

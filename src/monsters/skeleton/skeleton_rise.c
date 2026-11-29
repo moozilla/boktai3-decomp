@@ -131,8 +131,8 @@ static inline u32 Skeleton_ReadFrame(u32 value, u32 *selectedFrame, u8 *variantR
                 *variantAddress = quadrant;                                                        \
             }                                                                                      \
         }                                                                                          \
-        entry = (void *)SceneActorProfiles_GetEntryAddress(actor->base.profileId,                  \
-                                                           Skeleton_ProfileMode(actor), 0);        \
+        entry = SceneActorProfiles_GetEntryAddress(actor->base.profileId,                          \
+                                                   Skeleton_ProfileMode(actor), 0);                \
         variantReload = &directionVariant;                                                         \
         mirrorValue = mirror;                                                                      \
         do {                                                                                       \

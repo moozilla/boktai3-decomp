@@ -49,10 +49,10 @@ struct SceneActorProfile *SceneActorProfiles_Find(u32 id, u32 mode)
 
 /* A lookup miss is not tested: the result is then an offset from address zero. */
 
-u32 SceneActorProfiles_GetEntryAddress(u32 id, u32 mode, s32 index)
+struct SceneActorProfileEntry *SceneActorProfiles_GetEntryAddress(u32 id, u32 mode, s32 index)
 {
     struct SceneActorProfile *profile = SceneActorProfiles_Find(id, mode);
-    return (u32)&profile->entries[index];
+    return &profile->entries[index];
 }
 
 static inline void SceneActorProfile_SetEntry(struct SceneActorProfile *profile, u32 index,

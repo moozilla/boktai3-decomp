@@ -2,6 +2,11 @@
 #define GUARD_SCENE_ACTOR_CONTROL_MOTION_H
 #include "scene/actor/scene_actor_control_phase.h"
 #include "engine/video/display_animation.h"
+/* Position the stored motions steer toward, written by the position curve. */
+struct SceneActorStoredCurve {
+    u8 unknown0[0xC];
+    struct ContactPosition position;
+};
 /* Tentative motion-phase extension of SceneActorControlState. */
 struct SceneActorControlMotionState {
     u8 unknown0[0x3D4];
@@ -19,8 +24,7 @@ struct SceneActorControlMotionState {
     u16 previousGround;
     u8 randomMotionAngle, randomDelay3ED;
     u16 visibilityFrame;
-    u8 unknown3F0[0xC];
-    struct ContactPosition curvePosition;
+    struct SceneActorStoredCurve curve;
     u8 unknown404[0x18];
     struct ContactPosition vectors[3];
     struct ContactPosition storedPosition;

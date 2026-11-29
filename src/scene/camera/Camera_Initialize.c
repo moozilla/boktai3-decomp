@@ -56,6 +56,6 @@ s32 Camera_Initialize(struct SceneCameraController *c, u32 id)
     updateScroll();
     if (!(gEngineFlags & 0x800))
         SceneMessages_RegisterReceiver(&c->receiver, c->id, 6);
-    gActiveCamera = (void *)c;
+    gActiveCamera = c;
     return 0;
 }

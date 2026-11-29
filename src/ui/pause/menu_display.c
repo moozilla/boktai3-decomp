@@ -379,7 +379,7 @@ void MenuDisplay_SnapshotValues(struct MenuDisplay *hud)
 {
     s32 i;
     for (i = 0; i < 3; i++)
-        hud->hud.comparisonDeltas[i] = hud->hud.actionOwner->menuSnapshotValues[i];
+        hud->hud.comparisonDeltas[i] = hud->hud.actionOwner->equipmentState.bonus[i];
 }
 
 void MenuDisplay_LoadDecimalDigits(struct MenuDisplay *hud, s32 value, s32 divisor, s32 frameBase,

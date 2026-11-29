@@ -538,8 +538,9 @@ void Background_QueueCommandFromScript(void)
 
 void ScrollingBackground_ClearSlots(void)
 {
-    struct ScrollingBackground **slots = gScrollingBackgrounds;
-    Array_FillDescending(slots[0], slots[3], NULL);
+    s32 i;
+    for (i = 0; i < 4; i++)
+        gScrollingBackgrounds[i] = NULL;
 }
 
 static inline s32 fixed4(s32 v)

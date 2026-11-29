@@ -1,9 +1,5 @@
 #include "scene/actor/scene_actor_control.h"
 #include "player/player.h"
-struct SceneActorControlPlayer {
-    u8 unknown0[0x4F3];
-    u8 parameter;
-};
 void TetherActor_SetParameter(s32);
 void SceneActorControl_ClearUnusedParameters(struct SceneActorControlManager *p)
 {
@@ -18,7 +14,7 @@ void SceneActorControl_ClearUnusedParameters(struct SceneActorControlManager *p)
         }
     }
     if (!first)
-        ((struct SceneActorControlPlayer **)gPlayers)[0]->parameter = 0xFF;
+        gPlayers[0]->controlSlot = -1;
     if (!second)
         TetherActor_SetParameter(-1);
 }

@@ -29,7 +29,7 @@ s32 Player_GetMovementSpeed(struct Player *p)
     if (IsFastMovement(p) || (p && Player_ReadStatusBits(&p->actionFlags, 0x40))) {
         speed = 16;
     } else {
-        speed = Div((100 - p->movementLoadPercent) * 12, 100);
+        speed = Div((100 - p->equipmentState.movementLoadPercent) * 12, 100);
         if (speed > 16)
             speed = 16;
         else if (speed <= 8)

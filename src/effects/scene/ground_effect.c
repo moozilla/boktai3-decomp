@@ -111,6 +111,7 @@ s32 GroundEffect_Initialize(struct SceneGroundEffect *effect, const struct Scene
                             u32 kind)
 {
     struct SceneGroundManager *manager = ResourceRegistry_GetResource(0xf0de);
+    const struct SpriteEffectTileResource *resource;
     if (!manager) {
         manager = GroundEffect_CreateManager(0, 0);
         if (!manager)
@@ -124,10 +125,8 @@ s32 GroundEffect_Initialize(struct SceneGroundEffect *effect, const struct Scene
     effect->value6 = 0;
     ParticleSprite_Initialize(&effect->flags, manager->resource, 0x210);
     Effect_SetOrigin(&effect->flags, -8, -8);
-    {
-        const struct SpriteEffectTileResource *resource = manager->resource;
-        effect->tile = (effect->width >> 3) * (effect->height >> 3) * 34 + resource->tileBase;
-    }
+    resource = manager->resource;
+    effect->tile = (effect->width >> 3) * (effect->height >> 3) * 34 + resource->tileBase;
     effect->priority = 0xfc;
     effect->mode = 2;
     if (!effect->kind)

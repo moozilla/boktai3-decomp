@@ -24,7 +24,7 @@ void Player_EnterKindFour(struct Player *p)
     p->tetherPhase = 0;
     p->tetherFrame = 0;
     p->positionResetValue = 0;
-    p->actionSelectionStamp = 0;
+    p->actionRequest.latched = 0;
     gPlayerSolarActionPending = 0;
     Player_SetTimedCue(0, 0);
     Player_EmitQueuedEffects(p);

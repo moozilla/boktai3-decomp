@@ -53,7 +53,7 @@ void sub_0806C3A0(void *unused, struct SceneSteeringActor *p)
     cell = SceneActorTerrain_GetCellIndex(&delta);
     height = (*SceneActorTerrain_GetCell(cell) & 15) << 8;
     if (height >= p->position.y || height == 0) {
-        p->state = 5;
+        p->state = STEERING_DEPART;
         p->enter = 1;
         return;
     }
@@ -84,7 +84,7 @@ void sub_0806C3A0(void *unused, struct SceneSteeringActor *p)
     if (p->lifetime > 0) {
         p->lifetime--;
     } else {
-        p->state = 5;
+        p->state = STEERING_DEPART;
         p->enter = 1;
     }
 }

@@ -21,7 +21,8 @@ void PauseMenu_RefreshStatusPanel(struct SceneHudState *p)
 
     if (p->actionOwner && p->controlMode <= 2) {
         Hud_DrawHealthMeter(p, 0, 4, 1, 1);
-        Hud_DrawEnergyMeter(p, 0, 4, 2, p->actionOwner->currentStatB, p->actionOwner->maximumStatB, 1);
+        Hud_DrawEnergyMeter(p, 0, 4, 2, p->actionOwner->currentStatB, p->actionOwner->maximumStatB,
+                            1);
         Hud_DrawPlayerGauge(p, 3, 3);
         StatusPanel_ClearLowerRows(p);
         Hud_UpdateTimedStatusIcon(p);
@@ -29,19 +30,19 @@ void PauseMenu_RefreshStatusPanel(struct SceneHudState *p)
         Hud_UpdateCountdownDigits(p);
         StatusPanel_DrawFirstValue(p);
         StatusPanel_DrawSecondValue(p);
-        if ((s8)p->actionOwner->thresholdMode >= 0) {
+        if (p->actionOwner->actionRequest.kind >= 0) {
             sel = p->primarySelection;
             icon = p->primaryOptions[sel].icon;
             if (icon > 5) {
                 PauseMenu_LoadAttributeIconFrame(p, &p->primaryWidgets[sel], icon);
-            } else if (!p->actionOwner->actionEnabled) {
+            } else if (!p->actionOwner->actionRequest.enabled) {
                 if (p->primaryBlinkTimer == 0)
                     PauseMenu_LoadFixedIconKeyframe(p, &p->primaryWidgets[sel]);
                 else if (p->primaryBlinkTimer == 30)
                     PauseMenu_LoadAttributeIconFrame(p, &p->primaryWidgets[sel], icon);
                 if (++p->primaryBlinkTimer >= 60)
                     p->primaryBlinkTimer = 0;
-            } else if (p->actionOwner->actionSelectionStamp) {
+            } else if (p->actionOwner->actionRequest.latched) {
                 if (++p->actionTransferDelay & 1)
                     PauseMenu_LoadAttributeIconFrame(p, &p->primaryWidgets[p->primarySelection],
                                                      p->primaryOptions[p->primarySelection].icon);

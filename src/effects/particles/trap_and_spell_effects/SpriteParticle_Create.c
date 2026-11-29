@@ -10,7 +10,7 @@ void SpriteParticle_Create(const struct ContactPosition *position, s32 rise, s32
                            u32 graphicsId, u32 sequenceResourceId, u32 sequenceId, u32 row,
                            u32 paletteBank)
 {
-    struct ScriptedParticlePool *pool = (void *)gScriptedParticlePool;
+    struct ScriptedParticlePool *pool = gScriptedParticlePool;
     struct ScriptedParticle *particle;
     if (!pool) {
         pool = ScriptedParticle_EnsurePool();

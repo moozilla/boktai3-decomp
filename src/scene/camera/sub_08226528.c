@@ -4,7 +4,7 @@
 
 void sub_08226528(struct CameraPosition *source, u32 *enabled)
 {
-    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera != NULL) {
         camera->source = source;
         camera->enabled = enabled;

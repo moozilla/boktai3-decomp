@@ -31,7 +31,7 @@ void Player_UpdateOddDirectionPose(struct Player *p)
     }
     Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.sideResource, 2, p->heading, p->side);
     PlayerCue_StepSequence(&PlayerCue_Graphics(p)->sprite, &p->cueCollider.sequence);
-    if ((s8)p->movementAnimationState < 0) {
+    if (p->controlSlot < 0) {
         Player_UpdateFacingSide(p);
         ActorSequence_Begin(p, 0, 0);
     }

@@ -11,9 +11,9 @@ void Camera_UpdatePositionMode(struct SceneCameraController *camera)
     struct GameState *player = gGameState;
     struct CameraPosition target;
     struct SceneActorBody *body;
-    target.x = player->positionX + camera->offsetX;
-    target.y = player->positionY + camera->offsetY;
-    target.z = player->positionZ + camera->offsetZ;
+    target.x = player->positionX + camera->offset.x;
+    target.y = player->positionY + camera->offset.y;
+    target.z = player->positionZ + camera->offset.z;
     switch (camera->positionMode) {
         case 0: {
             struct CameraRenderState *state = &gCamera;
@@ -50,9 +50,9 @@ void Camera_UpdatePositionMode(struct SceneCameraController *camera)
         case 3: {
             body = SceneBody_GetById(camera->targetId);
             if (body) {
-                gCamera.position.x = body->position.x + camera->offsetX;
-                gCamera.position.y = body->position.y + camera->offsetY;
-                gCamera.position.z = body->position.z + camera->offsetZ;
+                gCamera.position.x = body->position.x + camera->offset.x;
+                gCamera.position.y = body->position.y + camera->offset.y;
+                gCamera.position.z = body->position.z + camera->offset.z;
             }
             break;
         }
@@ -60,13 +60,13 @@ void Camera_UpdatePositionMode(struct SceneCameraController *camera)
             body = SceneBody_GetById(camera->targetId);
             if (body) {
                 gCamera.position.x = Div(gCamera.position.x * (camera->positionTimer - 1) +
-                                             (body->position.x + camera->offsetX),
+                                             (body->position.x + camera->offset.x),
                                          camera->positionTimer);
                 gCamera.position.y = Div(gCamera.position.y * (camera->positionTimer - 1) +
-                                             (body->position.y + camera->offsetY),
+                                             (body->position.y + camera->offset.y),
                                          camera->positionTimer);
                 gCamera.position.z = Div(gCamera.position.z * (camera->positionTimer - 1) +
-                                             (body->position.z + camera->offsetZ),
+                                             (body->position.z + camera->offset.z),
                                          camera->positionTimer);
                 if (--camera->positionTimer <= 1) {
                     camera->positionMode = 3;

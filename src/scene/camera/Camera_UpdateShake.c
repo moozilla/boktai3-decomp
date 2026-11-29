@@ -3,6 +3,7 @@
 #include "engine/video/render.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
+#include "engine/math/monster_particle_random.h"
 
 s32 Div(s32, s32);
 s32 DivArmMod(s32, s32);
@@ -31,10 +32,10 @@ u32 Camera_UpdateShake(struct SceneCameraController *camera)
     }
     if (camera->field7E) {
         camera->field80 =
-            DivArmMod(camera->field7E, gRandomTable[gRandomIndex = (gRandomIndex + 1) & 0x3FF]) -
+            DivArmMod(camera->field7E, ParticleRandom_ReadDirectSample(gRandomTable)) -
             (camera->field7E >> 1);
         camera->field82 =
-            DivArmMod(camera->field7E, gRandomTable[gRandomIndex = (gRandomIndex + 1) & 0x3FF]) -
+            DivArmMod(camera->field7E, ParticleRandom_ReadDirectSample(gRandomTable)) -
             (camera->field7E >> 1);
         gCamera.position.x += camera->field80;
         gCamera.position.z += camera->field82;

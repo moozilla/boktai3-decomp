@@ -64,7 +64,7 @@ s32 Player_SpawnSelectedAttackProjectile(struct Player *p)
     stat = p->currentStatB;
     special = 0;
     if (gEngineFlags & 0x1000) {
-        if ((u8)(p->thresholdMode - 6) <= 5 && stat >= cost)
+        if ((u8)(p->actionRequest.kind - 6) <= 5 && stat >= cost)
             special = 1;
     } else {
         if ((!p->statModifierContext.statBOverrideEnabled && p &&

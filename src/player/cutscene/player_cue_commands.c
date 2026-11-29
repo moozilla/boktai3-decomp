@@ -171,7 +171,7 @@ void PlayerCue_StandVariant3(struct Player *player, s32 facing, u32 parameter)
 void PlayerCue_WalkTo(struct Player *player, const struct ContactPosition *destination,
                       u32 parameter, s32 targetFacing)
 {
-    *(struct ContactPosition *)&player->cueDestination = *destination;
+    player->cueDestination = *destination;
     player->cueParameter = parameter;
     player->targetFacing = targetFacing;
     if (player->actionMode == 3) {
@@ -627,7 +627,7 @@ void PlayerCue_BeginModeSeven(struct Player *player, s32 mode)
         player->cuePhase = 0;
         player->tetherPhase = 5;
     } else if (mode == 3) {
-        player->targetFacing = mode;
+        player->targetFacing = 3;
         Player_UpdateFacingSide(player);
         player->heading--;
         player->tetherPhase = 0;
@@ -680,7 +680,7 @@ void PlayerCue_Motion17Variant2(struct Player *player, s32 unused)
     player->triggerAnimationCallback = Player_UpdateThreePhaseBaseAnimationAction;
 }
 
-static inline void PlayerCue_SetWindFacing(struct Player *player, u32 backSide)
+static inline void PlayerCue_SetSideFacing(struct Player *player, u32 backSide)
 {
     if (backSide) {
         player->facing = 5;
@@ -695,7 +695,7 @@ static inline void PlayerCue_SetWindFacing(struct Player *player, u32 backSide)
 
 void PlayerCue_Windblown(struct Player *player, s32 backSide, u32 parameter)
 {
-    PlayerCue_SetWindFacing(player, backSide);
+    PlayerCue_SetSideFacing(player, backSide);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
     ActorSequence_Begin(player, 0, 0);
@@ -704,7 +704,7 @@ void PlayerCue_Windblown(struct Player *player, s32 backSide, u32 parameter)
 
 void PlayerCue_WindblownVariant3(struct Player *player, s32 backSide, u32 parameter)
 {
-    PlayerCue_SetWindFacing(player, backSide);
+    PlayerCue_SetSideFacing(player, backSide);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
     ActorSequence_Begin(player, 0, 3);
@@ -713,7 +713,7 @@ void PlayerCue_WindblownVariant3(struct Player *player, s32 backSide, u32 parame
 
 void PlayerCue_WindblownVariant4(struct Player *player, s32 backSide, u32 parameter)
 {
-    PlayerCue_SetWindFacing(player, backSide);
+    PlayerCue_SetSideFacing(player, backSide);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
     ActorSequence_Begin(player, 0, 4);
@@ -722,7 +722,7 @@ void PlayerCue_WindblownVariant4(struct Player *player, s32 backSide, u32 parame
 
 void PlayerCue_WindblownVariant2(struct Player *player, s32 backSide, u32 parameter)
 {
-    PlayerCue_SetWindFacing(player, backSide);
+    PlayerCue_SetSideFacing(player, backSide);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
     ActorSequence_Begin(player, 0, 2);
@@ -756,7 +756,7 @@ void PlayerCue_StandDiagonalB(struct Player *player, s32 facing, u32 parameter)
 
 void PlayerCue_FaceSide(struct Player *player, u32 backSide)
 {
-    PlayerCue_SetWindFacing(player, backSide);
+    PlayerCue_SetSideFacing(player, backSide);
     Player_EnterKindTwo(player);
     ActorSequence_Begin(player, 0, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateFaceSide;

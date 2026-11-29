@@ -4,6 +4,6 @@ s32 RecoilPuffPool_Init(struct RecoilPuffPool *s)
 {
     sub_08237280(s);
     s->next = 0;
-    gRisingSpritePool = (u32)s;
+    gRisingSpritePool = s;
     return 0;
 }

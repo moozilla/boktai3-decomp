@@ -8,7 +8,7 @@ void Player_SetResistance(struct Player *, s32, u8);
 void ActionRecord_CopyFromEntry(struct PlayerActionEntry *, struct PlayerActionRecord *);
 void Player_BuildActionModifiers(struct Player *, struct PlayerStatModifierContext *,
                                  struct PlayerActionRecord *);
-void PlayerAction_RefreshFlagState(struct Player *, void *, s32);
+void PlayerAction_RefreshFlagState(struct Player *, struct EquipmentFlagState *, s32);
 void PlayerAction_RefreshModifiers(struct Player *p)
 {
     struct PlayerActionRecord record;
@@ -60,5 +60,5 @@ void PlayerAction_RefreshModifiers(struct Player *p)
     else
         record = gUnk_08E6092C[47];
     Player_BuildActionModifiers(p, &p->statModifierContext, &record);
-    PlayerAction_RefreshFlagState(p, p->actionFlagState, -1);
+    PlayerAction_RefreshFlagState(p, &p->equipmentState, -1);
 }

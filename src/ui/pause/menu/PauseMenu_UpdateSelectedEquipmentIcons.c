@@ -33,18 +33,18 @@ void PauseMenu_UpdateSelectedEquipmentIcons(struct SceneHudState *p)
             PauseMenu_LoadAttributeIconFrame(p, p->primaryWidgets, 1);
         else if (owner->actionMode == 1)
             PauseMenu_LoadAttributeIconFrame(p, p->primaryWidgets, 2);
-    } else if ((s8)owner->thresholdMode >= 0) {
+    } else if (owner->actionRequest.kind >= 0) {
         s8 *icon = (s8 *)p + p->primarySelection * 4 + 0xC79;
         if (*icon > 5) {
             PauseMenu_LoadAttributeIconFrame(p, p->primaryWidgets, *icon);
-        } else if (!owner->actionEnabled || owner->actionRequestBlocked) {
+        } else if (!owner->actionRequest.enabled || owner->actionRequest.blocked) {
             if (p->primaryBlinkTimer == 0)
                 PauseMenu_LoadFixedIconKeyframe(p, p->primaryWidgets);
             else if (p->primaryBlinkTimer == 30)
                 PauseMenu_LoadAttributeIconFrame(p, p->primaryWidgets, *icon);
             if (++p->primaryBlinkTimer > 59)
                 p->primaryBlinkTimer = 0;
-        } else if (owner->actionSelectionStamp) {
+        } else if (owner->actionRequest.latched) {
             if (++p->actionTransferDelay & 1)
                 PauseMenu_LoadAttributeIconFrame(p, p->primaryWidgets,
                                                  p->primaryOptions[p->primarySelection].icon);

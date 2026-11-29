@@ -1,10 +1,10 @@
-#include "bosses/vanargand/vanargand_head_transition.h"
+#include "bosses/vanargand/scene_departure_display.h"
 
 void VanargandHead_UpdatePaletteDispersal(void);
 
-void VanargandHead_UpdateAlternateStateTransition(struct VanargandHeadTransition *actor)
+void VanargandHead_UpdateAlternateStateTransition(struct StateActor *actor)
 {
-    if (VanargandHead_TakeActionEntry(actor) == TRUE) {
+    if (StateActor_ConsumeActionEntry(actor) == TRUE) {
         VanargandHead_TransitionTo(actor, VanargandHead_UpdatePaletteDispersal);
     }
     actor->actionTimer++;

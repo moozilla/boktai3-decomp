@@ -221,9 +221,9 @@ void SceneActors_StartUnmirroredAnimation(struct StateActor *actor, struct AnimS
     }
 }
 
-int SceneActors_UpdateAnimation(struct StateActor *actor, void *animation, int delta)
+int SceneActors_UpdateAnimation(struct StateActor *actor, void *animation, void *resource)
 {
-    actor->animationFinished = Anim_Step(animation, (void *)delta);
+    actor->animationFinished = Anim_Step(animation, resource);
     actor->previousAnimationSequence = actor->animationSequence;
     if (actor->animationFinished)
         actor->animationCompletions++;
@@ -337,12 +337,12 @@ void SceneActors_RunSecondEventScript(struct StateActor *actor, s16 *position)
     SceneActors_RunEventScript(actor, position, actor->secondEventScript);
 }
 
-int SceneActors_CopyAvailablePosition(int *out)
+int SceneActors_CopyAvailablePosition(struct StateActorPos *out)
 {
     struct StateActor *actor = SceneActors_FindAvailable();
     int result;
     if (actor) {
-        *(struct StateActorPos *)out = actor->target;
+        *out = actor->target;
         result = 0;
     } else
         result = -1;

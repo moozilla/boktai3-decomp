@@ -36,11 +36,10 @@ void ActorController_SetAnimation(struct ArmorActor *s, const struct ArmorAnimat
     s16 variant;
     s32 kind;
     s8 mode;
-    u32 facing;
-    facing = s->flags & 1;
-    side = 1;
-    if (facing)
+    if (s->flags & 1)
         side = 0;
+    else
+        side = 1;
     kind = s->variant;
     if (s->flags & 0x200)
         kind += 4;

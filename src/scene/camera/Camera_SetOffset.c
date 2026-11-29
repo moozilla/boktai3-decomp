@@ -4,7 +4,7 @@
 
 void Camera_SetOffset(s32 duration, struct CameraPosition *target)
 {
-    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera) {
         camera->target.x = target->x;
         camera->target.y = target->y;

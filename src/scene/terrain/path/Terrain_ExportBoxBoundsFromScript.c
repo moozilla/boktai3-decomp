@@ -8,14 +8,6 @@ static inline s32 half(s32 value)
         return value >> 1;
     return -((-value) >> 1);
 }
-static inline s32 half_shift(s32 value)
-{
-    if (value >= 0)
-        value >>= 1;
-    else
-        value = -((-value) >> 1);
-    return value << 4;
-}
 s32 Terrain_ExportBoxBoundsFromScript(void)
 {
     u16 count;
@@ -41,7 +33,7 @@ s32 Terrain_ExportBoxBoundsFromScript(void)
     Script_ReadReference(&ref);
     Script_WriteReferenceValue(&ref, 0, half(box->maxX + box->minX));
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, half_shift(box->maxY + box->minY));
+    Script_WriteReferenceValue(&ref, 0, half(box->maxY + box->minY) << 4);
     Script_ReadReference(&ref);
     Script_WriteReferenceValue(&ref, 0, half(box->maxZ + box->minZ));
     return 0;

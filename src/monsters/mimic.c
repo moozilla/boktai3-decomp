@@ -646,14 +646,14 @@ fail:
 
 // confidence=low: retries the saved pursuit goal and selects idle behavior on failure.
 
-u8 Mimic_TryPursuitRoute(struct ChaseActor *actor)
+u8 Mimic_TryPursuitRoute(struct Mimic *mimic)
 {
     u32 output;
-    if (SceneActorChase_TryRoute(actor, actor->group.route, &actor->base.body.position,
-                                 &((struct Mimic *)actor)->origin))
+    if (SceneActorChase_TryRoute(mimic, mimic->chase.group.route, &mimic->chase.base.body.position,
+                                 &mimic->origin))
         output = 1;
     else {
-        SceneActorChase_SetBehavior(actor, 17);
+        SceneActorChase_SetBehavior(mimic, 17);
         output = 0;
     }
     return output;

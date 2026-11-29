@@ -31,7 +31,7 @@ s32 Player_EvaluateItemStatA(struct PlayerActionEntry *item,
     PlayerAction_RefreshFlagState(0, stats, index);
     ActionRecord_CopyFromEntry(item, &descriptor);
     Player_BuildActionModifiers(0, &context, &descriptor);
-    value = (s16)gGameState->baseStats[2] + (s16)gGameState->statBonuses[2] + stats[5];
+    value = gGameState->baseStats[2] + gGameState->statBonuses[2] + stats[5];
     context.statBOverrideEnabled = 0;
     context.actionEntry = item;
     return Player_CalculateActionStat(0, &context, value);

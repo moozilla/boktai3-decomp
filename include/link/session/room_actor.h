@@ -102,7 +102,7 @@ struct RoomActor {
     u32 script1F0, script1F4, script1F8; /* script parameter words */
     s32 parameters1FC[5];
     u8 unknown210[0xC];
-    void *target;
+    void (*target)(struct RoomActor *actor, s32 frame); /* the running control */
     /* State handlers (MonsterInit_InstallSequenceCallbacks): the controls the shared code
      * switches the actor to with MonsterInit_SetControl. */
     SceneActorAction onHidden; /* while hidden (Vorn starts in it when field68C is set) */

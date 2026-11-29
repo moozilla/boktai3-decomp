@@ -85,15 +85,9 @@ s32 SceneGroundEffect_IsBelowGround(struct ScenePoolSlot *effect, s32 offsetY)
     struct NativeEffectVector *position = &effect->position;
     s32 terrainHeight = Terrain_GetHeightAtFixedPosition(position);
     s32 height = effect->height;
-    s32 heightAdjustedY = position->y;
-    s32 projectedY;
-    heightAdjustedY += height;
-    projectedY = position->z;
-    projectedY += heightAdjustedY;
-    projectedY >>= 12;
-    projectedY += 0x60;
-    projectedY += offsetY;
-    if (terrainHeight <= projectedY)
+    s32 y = position->y;
+    s32 projectedY = ((position->z + (y + height)) >> 12) + 0x60;
+    if (terrainHeight <= projectedY + offsetY)
         return 1;
     return 0;
 }

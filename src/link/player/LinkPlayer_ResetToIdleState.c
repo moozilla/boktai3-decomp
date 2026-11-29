@@ -35,7 +35,7 @@ void LinkPlayer_ResetToIdleState(struct Player *p)
     p->tetherPhase = 0;
     p->tetherFrame = 0;
     p->positionResetValue = 0;
-    p->actionSelectionStamp = 0;
+    p->actionRequest.latched = 0;
     LinkPlayer_FlushPendingEffects(p);
     Player_StopLocalActionSounds(p);
     if (p->cameraOffsetActive)

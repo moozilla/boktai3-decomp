@@ -2,12 +2,6 @@
 
 #include "bosses/vanargand/scene_departure_display.h"
 
-static inline u32 StepPlayback(struct DepartureDrawable *owner, struct DisplaySequenceState *frames)
-{
-    struct DisplaySequenceState *state = frames;
-    return PlayerCue_StepSequenceEnded(&owner->sprite, state);
-}
-
 void VanargandHead_InitDisplaySprites(struct DepartureActor *actor)
 {
     struct DepartureDrawable *foreground = &actor->foreground;
@@ -21,7 +15,7 @@ void VanargandHead_InitDisplaySprites(struct DepartureActor *actor)
     foreground->sprite.priority = 1;
     foreground->sequenceId = 0;
     Anim_SetSequence(&foreground->sequence, actor->sequenceResource, 0, 0, 0);
-    StepPlayback(foreground, &foreground->sequence);
+    PlayerCue_StepSequenceEnded(&foreground->sprite, &foreground->sequence);
     foreground->sprite.position.x = 0;
     foreground->sprite.position.y = 0;
     foreground->sprite.position.z = 0;
@@ -33,7 +27,7 @@ void VanargandHead_InitDisplaySprites(struct DepartureActor *actor)
     accent->sprite.priority = 1;
     accent->sequenceId = 4;
     Anim_SetSequence(&accent->sequence, actor->sequenceResource, 4, 0, 0);
-    StepPlayback(accent, &accent->sequence);
+    PlayerCue_StepSequenceEnded(&accent->sprite, &accent->sequence);
     accent->sprite.position.x = 0;
     accent->sprite.position.y = 0;
     accent->sprite.position.z = 0;

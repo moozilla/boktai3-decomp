@@ -99,9 +99,8 @@ void Vorn_UpdateScriptedAnimation(struct ChaseActor *p)
         p->base.stepDone = 1;
 }
 
-void Vorn_ResetStateEntry(void *object)
+void Vorn_ResetStateEntry(struct RoomActor *actor)
 {
-    struct RoomActor *actor = object;
     if (actor->field2B2)
         actor->field2B2 = 0;
 }

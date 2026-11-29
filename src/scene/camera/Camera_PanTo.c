@@ -4,7 +4,7 @@
 void Camera_NotifyMoveComplete(struct SceneCameraController *);
 void Camera_PanTo(s32 duration, struct CameraPosition *position)
 {
-    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera) {
         camera->position.x = position->x;
         camera->position.y = position->y;

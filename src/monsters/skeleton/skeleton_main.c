@@ -1095,8 +1095,8 @@ static inline void SetEntry(u32 value, u32 flags, struct SceneActorProfileEntry 
 void Skeleton_InitializeCategoryProfile(struct ChaseActor *actor)
 {
     s32 category = actor->base.category;
-    struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
-        actor->base.profileId, actor->base.profileMode, 0);
+    struct SceneActorProfileEntry *entry =
+        SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
     if (!entry)
         return;
     switch (category) {
@@ -1176,8 +1176,8 @@ static inline void SetEntry_SetProfileEntries(u32 value, struct SceneActorProfil
 void SceneActorReaction_SetProfileEntries(struct ChaseActor *actor)
 {
     s32 category = actor->base.category;
-    struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
-        actor->base.profileId, actor->base.profileMode, 0);
+    struct SceneActorProfileEntry *entry =
+        SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
     u32 mask = 0x280;
     if (mask & actor->base.motionFlags) {
         switch (category) {
@@ -1237,32 +1237,31 @@ static inline u8 ContextHasFlag(struct SceneActorScriptPropertiesView *p, u32 ma
 
 u8 SceneActorReaction_IsRangeReady(struct ChaseActor *actor)
 {
-    struct SceneActorScriptPropertiesView *context = actor->base.context;
+    struct Skeleton *context = actor->base.context;
     switch (actor->base.paletteOffset) {
         case 0:
         case 5:
         case 12:
             if (actor->base.category == MONSTER_CATEGORY_SKELETON) {
-                if (context->timer6F0 <= 0)
+                if (context->pursuitTimer <= 0)
                     return 1;
             } else if (actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED) {
-                if (actor->base.health <
-                        ((struct SceneActorReactionHealthTail *)context)->healthThreshold ||
+                if (actor->base.health < context->healthThreshold ||
                     ContextHasFlag(context, 0x80)) {
-                    if (context->timer6F0 <= 0)
+                    if (context->pursuitTimer <= 0)
                         return 1;
                 } else {
                     if (context->timer6F2 <= 0)
                         return 1;
                 }
             } else {
-                if (actor->base.tracking.distance < context->distanceThreshold6E0 &&
-                    context->timer6F0 <= 0)
+                if (actor->base.tracking.distance < context->distanceThresholds[0] &&
+                    context->pursuitTimer <= 0)
                     return 1;
-                if (actor->base.tracking.distance < context->distanceThreshold6E4 &&
+                if (actor->base.tracking.distance < context->distanceThresholds[1] &&
                     context->timer6F2 <= 0)
                     return 1;
-                if (actor->base.tracking.distance < context->distanceThreshold6E8 &&
+                if (actor->base.tracking.distance < context->distanceThresholds[2] &&
                     context->timer6F4 <= 0)
                     return 1;
             }
@@ -2479,7 +2478,7 @@ void Skeleton_TurnTowardRouteFacing(struct ChaseActor *actor)
     u16 *motionFlags;
     u8 prepared = SceneActorReaction_TakePrepared(actor);
     s32 direction, target, delta;
-    const u8 *entry;
+    const struct SceneActorProfileEntry *entry;
     struct AnimSprite *tile;
 
     motionFlags = &actor->base.motionFlags;
@@ -2507,37 +2506,37 @@ void Skeleton_TurnTowardRouteFacing(struct ChaseActor *actor)
         switch (direction) {
             case 0:
                 if ((u32)(target - 2) <= 3) {
-                    SceneActorTurn_SelectAnimation(actor, *entry, 1, 0);
+                    SceneActorTurn_SelectAnimation(actor, entry->value, 1, 0);
                     SceneActorChase_SetActorFlags(actor, 0x10000);
                 } else {
-                    SceneActorTurn_SelectAnimation(actor, *entry, 0, 4);
+                    SceneActorTurn_SelectAnimation(actor, entry->value, 0, 4);
                     SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x10000);
                 }
                 break;
             case 1:
                 if ((u32)(target - 4) <= 3) {
-                    SceneActorTurn_SelectAnimation(actor, *entry, 2, 0);
+                    SceneActorTurn_SelectAnimation(actor, entry->value, 2, 0);
                     SceneActorChase_SetActorFlags(actor, 0x10000);
                 } else {
-                    SceneActorTurn_SelectAnimation(actor, *entry, 1, 4);
+                    SceneActorTurn_SelectAnimation(actor, entry->value, 1, 4);
                     SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x10000);
                 }
                 break;
             case 2:
                 if ((u32)(target - 1) > 4) {
-                    SceneActorTurn_SelectAnimation(actor, *entry, 1, 5);
+                    SceneActorTurn_SelectAnimation(actor, entry->value, 1, 5);
                     SceneActorChase_SetActorFlags(actor, 0x10000);
                 } else {
-                    SceneActorTurn_SelectAnimation(actor, *entry, 2, 4);
+                    SceneActorTurn_SelectAnimation(actor, entry->value, 2, 4);
                     SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x10000);
                 }
                 break;
             case 3:
                 if ((u32)target <= 3) {
-                    SceneActorTurn_SelectAnimation(actor, *entry, 0, 0);
+                    SceneActorTurn_SelectAnimation(actor, entry->value, 0, 0);
                     SceneActorChase_SetActorFlags(actor, 0x10000);
                 } else {
-                    SceneActorTurn_SelectAnimation(actor, *entry, 1, 1);
+                    SceneActorTurn_SelectAnimation(actor, entry->value, 1, 1);
                     SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x10000);
                 }
                 break;

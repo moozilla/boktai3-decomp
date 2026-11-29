@@ -557,7 +557,7 @@ void SpriteParticle_LoadAnimationData(struct ScreenMoteManager *manager)
 s32 SpriteParticle_InitManager(struct ScreenMoteManager *manager)
 {
     SpriteParticle_LoadAnimationData(manager);
-    gScreenMoteManager = (u32)manager;
+    gScreenMoteManager = manager;
     return 0;
 }
 

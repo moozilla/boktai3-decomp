@@ -18,6 +18,6 @@ void Player_UpdateMovementFacing(struct Player *p)
         Player_UpdateFacingSide(p);
     }
     Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0), 64, 1);
-    if ((s8)p->movementAnimationState < 0)
+    if (p->controlSlot < 0)
         ActorSequence_Begin(p, 0, 0);
 }

@@ -11,7 +11,7 @@ s32 LinkPlayer_IsAbilityIdValid(struct Player *, s32);
 
 void LinkPlayer_InitAbilityState(struct Player *p)
 {
-    struct LinkAbilityState *ability = (struct LinkAbilityState *)&p->thresholdMode;
+    struct LinkAbilityState *ability = (struct LinkAbilityState *)&p->actionRequest;
 
     ability->id = ((const u8 *)p->actionConfig)[0x3E];
     if (ability->id < 0) {

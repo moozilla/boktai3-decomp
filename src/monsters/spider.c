@@ -998,7 +998,7 @@ void Spider_BeginPlayerPursuit(struct ChaseActor *actor)
 
 void Spider_ClearGroupFlag(struct ChaseActor *actor)
 {
-    if (!SceneActor_ActionsBlocked(actor) && (s8)gPlayers[0]->movementAnimationState < 0) {
+    if (!SceneActor_ActionsBlocked(actor) && gPlayers[0]->controlSlot < 0) {
         struct Spider *context = actor->base.context;
         u16 *flags = &context->flags62C;
         u32 mask = ~2;
@@ -1529,8 +1529,8 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
                            (s16)0xC002 - actor->base.body.position.z);
     else
 #endif
-    angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
-                       actor->base.tracking.target->position.z - actor->base.body.position.z);
+        angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
+                           actor->base.tracking.target->position.z - actor->base.body.position.z);
     dir.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
     dir.z = (gUnk_086149C4[angle] * 10) >> 12;
     entry = (u16 *)Path_GetPointData(route->data);

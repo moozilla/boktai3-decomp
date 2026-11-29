@@ -9,7 +9,7 @@ s32 SceneActorControl_AdvancePositionCurve(struct ChaseActor *actor)
     end = ctx->vectors[1];
     start.y = 0;
     end.y = 0;
-    MovementCurve_InterpolatePosition(&ctx->curvePosition, &start, &end, 1, ctx->field3E0, 0,
+    MovementCurve_InterpolatePosition(&ctx->curve.position, &start, &end, 1, ctx->field3E0, 0,
                                       ctx->sway);
     if (ctx->field3E0 > 1023) {
         ctx->field3E0 = 0;

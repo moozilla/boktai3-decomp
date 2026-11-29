@@ -1,5 +1,6 @@
 #include "scene/motion/scene_actor_chase_direct_arrival.h"
 #include "global.h"
+#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "engine/math/math_shift.h"
 #include "scene/actor/scene_actor_visibility.h"
 #include "scene/actor/scene_actor_status.h"
@@ -362,8 +363,8 @@ u16 Dog_UpdateItemDrop(struct ChaseActor *actor)
 
 void SceneActor_ConfigureSecondaryProfileEntry(struct ChaseActor *actor)
 {
-    struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
-        actor->base.profileId, actor->base.profileMode, 0);
+    struct SceneActorProfileEntry *entry =
+        SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
 
     {
         u16 v = SceneActorChase_QueryMotionFlagComponent(actor, 0x280);
@@ -1582,14 +1583,12 @@ void SceneActorAnimation_RefreshTimedAttackCollider(struct ChaseActor *actor, u3
         u32 variant, palette;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 17);
         palette = actor->base.paletteOffset;
-        variant = 0;
-        if (palette == 1)
-            variant = 1;
+        variant = palette == 1;
         FeatherEffectPool_CreateDirectional(&actor->base.body.position, actor->base.body.direction,
                                             0, variant);
         Sound_PlaySong(0x3A5);
     }
-    if (frame - 13 <= 10)
+    if (frame >= 13 && frame <= 23)
         Collider_Refresh(&context->collider);
     if (actor->base.restart)
         actor->base.stepDone = 1;
@@ -2421,17 +2420,6 @@ void Dog_UpdateActionPhase(struct ChaseActor *p)
 
 /* Dog_UpdateEntryRecovery: same code as SceneActorControl_UpdateEntryRecoveryPhase at another address (ported by relatives.py; provisional name) */
 
-static inline void Dog_QueueEntryRecoveryState(struct ChaseActor *actor)
-{
-    u32 state = 3;
-    u32 phase = 1;
-    actor->base.state2A8 = state;
-    actor->base.phase2A9 = phase;
-    actor->base.behavior2AA = 0;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
-}
-
 void Dog_UpdateEntryRecovery(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
@@ -2444,7 +2432,7 @@ void Dog_UpdateEntryRecovery(struct ChaseActor *actor)
             return;
     }
     if (actor->base.stepDone) {
-        Dog_QueueEntryRecoveryState(actor);
+        SceneActorTerrain_EnterState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorMotion_TestTargetTransition, 43);
     } else
         ++actor->base.counter2AC;

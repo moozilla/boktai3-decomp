@@ -35,9 +35,7 @@ void Anim_SetFrameDurationScale(void *, u32);
 
 s32 PlayerClone_SetAnimation(struct PlayerCloneSlot *s, s32 index, u32 frame, u32 mode)
 {
-    u32 same = 0;
-    if (s->animationIndex == index)
-        same = 1;
+    u32 same = s->animationIndex == index;
     s->animationIndex = index;
     Anim_SetKeyframes(&s->animation, &s->resource, (u16)(s->animationIndex + s->foldedFacing),
                       (u16)mode, same);

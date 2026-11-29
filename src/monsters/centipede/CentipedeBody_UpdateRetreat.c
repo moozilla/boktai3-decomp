@@ -1,6 +1,7 @@
 #include "scene/motion/scene_actor_chase_reaction.h"
 #include "monsters/scene_route_sample.h"
 #include "global.h"
+#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "monsters/centipede/centipede_body.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/motion/scene_actor_terrain.h"
@@ -46,16 +47,6 @@ static inline void Add(struct ContactPosition *out, const struct ContactPosition
     out->y = out->y + from->y;
     out->z = from->z + out->z;
 }
-static inline void State(struct ChaseActor *a)
-{
-    u32 behavior = 8;
-    a->base.state2A8 = 0;
-    a->base.phase2A9 = 0;
-    a->base.behavior2AA = behavior;
-    a->base.counter2AC = 0;
-    a->base.field2B1 = 1;
-}
-
 struct SavedPair {
     u32 x, z;
 };
@@ -124,7 +115,7 @@ void CentipedeBody_UpdateRetreat(struct ChaseActor *actor)
         Centipede_UpdateSegmentPositions(actor, 20, 0x6400);
     Centipede_UpdateOscillation(actor, 120, 10);
     if ((s32)actor->base.counter2AC > 80) {
-        State(actor);
+        SceneActorTerrain_EnterState(actor, 0, 0, 8);
     } else
         actor->base.counter2AC++;
 }

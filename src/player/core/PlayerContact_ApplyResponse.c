@@ -89,8 +89,8 @@ s32 PlayerContact_ApplyResponse(struct Player *p, struct ContactCollider *source
         p->contactActionTag = 0;
     else {
         p->contactActionTag = 230;
-        if ((s8)p->movementAnimationState >= 0)
-            SceneActorControl_RequestDeparture((s8)p->movementAnimationState);
+        if (p->controlSlot >= 0)
+            SceneActorControl_RequestDeparture(p->controlSlot);
         if (specialState(p, 6)) {
             p->sceneMode = 0;
             p->active = 0;

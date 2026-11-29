@@ -5,7 +5,7 @@
 
 void Camera_RequestShake(s32 strength)
 {
-    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera != NULL && !(gEngineFlags & 0x800)) {
         if (strength > camera->field7E)
             camera->field7E = strength;

@@ -20,7 +20,8 @@ function floorGaps(grid) {
   const cells = $.gTerrainMap.cells;
   const base = Number(cells.$addr ?? cells);
   const bytes = g.bytes(base + 12, grid.w * grid.h * 4);
-  return new Set(grid.cells.filter((cell) => bytes[cell.index * 4 + 2] & 0xc0).map((cell) => `${cell.x},${cell.z}`));
+  // (not a cell gate's pit, which is crossed along a wall: world.hugAcross)
+  return new Set(grid.cells.filter((cell) => bytes[cell.index * 4 + 2] & 0xc0 && !cell.gatedGap).map((cell) => `${cell.x},${cell.z}`));
 }
 
 function routePoints(floor, header) {
@@ -137,4 +138,104 @@ exports.crossMovingFloors = function* (box, opts) {
     if (!transit?.done) break;
   }
   return transit?.gaps;
+};
+
+// The cells a floor's route passes over, in order (points are cell centres; legs
+// run along an axis or diagonally a cell at a time).
+function routeCells(points) {
+  const cells = [];
+  for (let i = 0; i + 1 < points.length; i++) {
+    let [x, z] = exports.cellOf(points[i].x, points[i].z);
+    const [x1, z1] = exports.cellOf(points[i + 1].x, points[i + 1].z);
+    for (;;) {
+      if (!cells.some(([cx, cz]) => cx === x && cz === z)) cells.push([x, z]);
+      if (x === x1 && z === z1) break;
+      x += Math.sign(x1 - x);
+      z += Math.sign(z1 - z);
+    }
+  }
+  return cells;
+}
+
+const NORTH_EAST_SOUTH_WEST = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+// Attack the thing in cell (tx, tz) from a moving floor: when every cell in line with it
+// (dist 1-3) is a gap the floor crosses (3522's candlesticks stand across a pit from its
+// route), board the floor at a stop, face the target, and attack each time the floor
+// carries the player into line, until done() holds. Leaves at a stop with a landing.
+exports.hitFromMovingFloor = function* (tx, tz, opts = {}) {
+  const floors = exports.movingFloors(), routes = $.gTerrainMap?.routes;
+  const grid = exports.grid(), player = $.gPlayers[0];
+  if (!floors.length || !routes || !grid || !player) return { done: false, reason: 'no moving floor' };
+  const header = Number(routes.$addr ?? routes), gaps = floorGaps(grid);
+  const here = exports.cellOf(player.position.x, player.position.z);
+  const done = opts.done || (() => false);
+  for (const floor of floors) {
+    const points = routePoints(floor, header), y = floor.body.position.y;
+    const lines = [];
+    for (const [cx, cz] of routeCells(points)) {
+      for (let dir = 0; dir < 4; dir++) for (const dist of opts.dists ?? [1, 2, 3]) {
+        const [dx, dz] = NORTH_EAST_SOUTH_WEST[dir];
+        if (cx + dx * dist === tx && cz + dz * dist === tz) lines.push({ cx, cz, dir, dist });
+      }
+    }
+    if (!lines.length) continue;
+    // a stop to board from: a landing beside it that the player can walk to
+    const stops = points.filter((point) => point.wait > 0).map((board) => {
+      const [bx, bz] = exports.cellOf(board.x, board.z);
+      const landing = NORTH_EAST_SOUTH_WEST.map(([dx, dz]) => grid.at(bx + dx, bz + dz))
+        .find((cell) => cell?.open && cell.level === (y >> 8) && !gaps.has(`${cell.x},${cell.z}`) &&
+          (`${cell.x},${cell.z}` === here.join(',') || exports.findPath(grid, here, new Set([`${cell.x},${cell.z}`]), gaps)));
+      return landing && { board, landing };
+    }).filter(Boolean);
+    if (!stops.length) continue;
+    const { board, landing } = stops[0];
+    const docked = (point) => floor.state === 3 && (floor.flags & 1) &&
+      floor.body.position.x === point.x && floor.body.position.z === point.z;
+    const attached = () => floorManager()?.followName === floor.name;
+    const session = exports.session, root = session.snapshot(), scene = exports.where().scene;
+    const approach = yield* exports.navigate([landing.x * 256 + 128, landing.z * 256 + 128], { avoid: opts.avoid, avoidCells: gaps, tolerance: 24 });
+    if (!approach.reached || exports.where().scene !== scene) { session.restore(root); yield g.press(0, 1); continue; }
+    const ready = () => docked(board) && floor.route.unknown3 + 40 < board.wait;
+    yield g.until(ready, 850);
+    if (ready()) yield* exports.stepTo(board.x >> 8, board.z >> 8, { tolerance: 24, frames: 45 });
+    if (!attached()) { session.restore(root); yield g.press(0, 1); continue; }
+    // In line: across the line of fire within 40 units of the target's centre.
+    const inLine = (line) => {
+      const p = player.position, across = line.dir % 2 === 0 ? p.x - (tx * 256 + 128) : p.z - (tz * 256 + 128);
+      const [px, pz] = exports.cellOf(p.x, p.z);
+      return Math.abs(across) < 40 && (line.dir % 2 === 0 ? pz === line.cz : px === line.cx);
+    };
+    let shots = 0;
+    for (let t = 0; t < (opts.frames ?? 1600) && !done() && attached() && shots < (opts.hits ?? 6); t++) {
+      const line = lines.find(inLine);
+      if (!line) { yield g.press(0, 1); continue; }
+      const key = exports.DIR_KEYS[line.dir];
+      yield g.press(key, 1);  // turn to it (a frame's step stays on the floor)
+      yield g.press(key + '+b', 2);
+      shots++;
+      for (let i = 0; i < 30 && !done(); i++) yield g.press(0, 1);
+      while (lines.some(inLine) && attached() && !done()) yield g.press(0, 1);
+    }
+    const hit = done();
+    // leave at a stop with a landing (the boarding one, at the latest on the way back)
+    yield g.until(() => docked(board) || !attached(), 1200);
+    if (attached() && docked(board)) yield* exports.stepTo(landing.x, landing.z, { frames: 45 });
+    const onLanding = exports.where().scene === scene && !attached() &&
+      exports.cellOf(player.position.x, player.position.z).join(',') === `${landing.x},${landing.z}`;
+    if (!hit || !onLanding) { session.restore(root); yield g.press(0, 1); return { done: false, reason: hit ? 'stranded on the floor' : 'no hit', shots }; }
+    return { done: true, shots, board: [board.x >> 8, board.z >> 8], landing: [landing.x, landing.z] };
+  }
+  return { done: false, reason: 'no floor route in line' };
+};
+
+exports.floorGaps = (grid = exports.grid()) => floorGaps(grid);
+
+// Every cell some moving floor's route passes over ('x,z').
+exports.floorTrack = () => {
+  const routes = $.gTerrainMap?.routes, out = new Set();
+  if (!routes) return out;
+  const header = Number(routes.$addr ?? routes);
+  for (const floor of exports.movingFloors()) for (const [x, z] of routeCells(routePoints(floor, header))) out.add(`${x},${z}`);
+  return out;
 };

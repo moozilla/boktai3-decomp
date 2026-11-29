@@ -145,6 +145,42 @@ exports.stepTo = function* (cx, cz, opts = {}) {
   return { reached: false, reason: 'out of frames' };
 };
 
+// Cross a run of gated gaps (cell gates, PassageBarrier_UpdatePassageBarrier: an authored
+// pit that holds only while PassageBarrier_TestPassage passes) from (fx, fz) by (dx, dz):
+// flat against the wall beside them. Pushing into a wall enters the sidestep (tether mode
+// 4, Player_UpdateTerrainSidestep) with coordinateAxis 1 (a wall to the north) or 7 (to
+// the west), the axes the gate's flags 0x10 and 0x08 let across; holding the wall's key
+// and the travel key together slides along it (3675's (11,6)-(12,6) under its north wall).
+const WALL_AXES = [{ wall: [0, -1], key: 'up+right', axis: 1, flag: 0x10 }, { wall: [-1, 0], key: 'up+left', axis: 7, flag: 0x08 }];
+exports.hugAcross = function* (fx, fz, dx, dz) {
+  const grid = exports.grid(), p = $.gPlayers[0], S = exports.session;
+  if (!grid || !p || !S || (dx && dz)) return { reached: false, reason: 'not a straight crossing' };
+  let ex = fx + dx, ez = fz + dz;
+  const run = [];
+  while (grid.at(ex, ez)?.gatedGap) { run.push([ex, ez]); ex += dx; ez += dz; }
+  const land = grid.at(ex, ez), from = grid.at(fx, fz);
+  if (!run.length || !land?.open || !from) return { reached: false, reason: 'no landing' };
+  const high = (x, z) => { const c = grid.at(x, z); return !c || !c.open || c.level > from.level; };
+  const side = WALL_AXES.find(({ wall: [wx, wz] }) => (wx ? !dx : !dz) &&
+    high(fx + wx, fz + wz) && run.every(([x, z]) => high(x + wx, z + wz)));
+  if (!side) return { reached: false, reason: 'no wall to hug' };
+  const snap = S.snapshot(), life0 = exports.where().life;
+  const fail = function* (reason) { S.restore(snap); yield g.press(0, 1); return { reached: false, reason }; };
+  for (let i = 0; i < 30 && p.tetherMode !== 4; i++) yield g.press(side.key, 2);
+  if (p.tetherMode !== 4 || p.coordinateAxis !== side.axis) return yield* fail('could not get flat against the wall');
+  const slide = KEY8[`${side.wall[0] + dx},${side.wall[1] + dz}`];
+  const past = () => (dx ? (p.position.x >> 8) === ex : (p.position.z >> 8) === ez);
+  for (let t = 0; t < 600 && !past(); t += 2) {
+    yield g.press(slide, 2);
+    if (p.tetherMode === 0x21 || p.tetherMode === 0x22 || exports.where().life < life0) return yield* fail('fell');
+    if (p.tetherMode !== 4) return yield* fail('let go of the wall');
+  }
+  if (!past()) return yield* fail('out of frames');
+  const r = yield* exports.stepTo(ex, ez, { frames: 60 });
+  if (!r.reached || exports.where().life < life0) return yield* fail('landing');
+  return { reached: true, crossed: run.length };
+};
+
 // stepTo with a fall guard: snapshot, step, and if the player dropped a level (or
 // the cell is a narrow ledge, flags 0x800) fall back to searchTo. Needs
 // exports.session (the autopilot sets it).
@@ -383,8 +419,20 @@ exports.navigate = function* (target, opts = {}) {
     }
     if (!path) return done(false, 'no path');
     let interrupted = false;
-    for (const [cx, cz] of path.slice(1)) {
+    for (let i = 1; i < path.length; i++) {
+      const [cx, cz] = path[i];
       if (opts.stopIf && opts.stopIf()) return done(false, 'stopped');
+      // a gated gap: along the wall beside it, the whole run at once
+      if (grid.at(cx, cz)?.gatedGap) {
+        const [fx, fz] = path[i - 1], h = yield* exports.hugAcross(fx, fz, cx - fx, cz - fz);
+        if (opts.trace) opts.trace({ hug: [cx, cz], ...h });
+        if (!h.reached) { blocked.add(`${cx},${cz}`); break; }
+        const [lx, lz] = exports.cellOf(p.position.x, p.position.z);
+        const at = path.findIndex(([x, z]) => x === lx && z === lz);
+        if (at < 0) break;  // plan again from the landing
+        i = at;
+        continue;
+      }
       const r = yield* exports.safeStep(cx, cz, opts);
       if (exports.where().scene !== scene0) return done(true, 'scene changed');
       if (opts.trace) opts.trace({ to: [cx, cz], ...r });
@@ -529,10 +577,18 @@ exports.hitAt = function* (tx, tz, opts = {}) {
   const grid = exports.grid(), p = $.gPlayers[0], level = opts.level ?? (grid.at(tx, tz) || {}).level;
   const goals = new Set();
   const dist = opts.dist ?? 1;
+  // a moving floor's track (a gap the floor crosses) is no place to stand
+  const floors = exports.movingFloors?.().length ? exports.floorGaps(grid) : new Set();
+  let onTrack = false;
   for (const [dx, dz] of DIRS) {
     const c = grid.at(tx - dx * dist, tz - dz * dist);
-    if (c && c.open && c.level === level) goals.add(`${tx - dx * dist},${tz - dz * dist}`);
+    if (c && c.open && c.level === level) {
+      if (floors.has(`${c.x},${c.z}`)) onTrack = true;
+      else goals.add(`${tx - dx * dist},${tz - dz * dist}`);
+    }
   }
+  // only the floor's track is in line: shoot from the floor as it passes
+  if (!goals.size && onTrack) return yield* exports.hitFromMovingFloor(tx, tz, { ...opts, dists: [dist] });
   const here = exports.cellOf(p.position.x, p.position.z);
   const path = goals.has(here.join(',')) ? [here] : exports.findPath(grid, here, goals);
   if (!path) return { done: false, reason: 'no cell next to it' };
@@ -559,10 +615,15 @@ exports.hitAt = function* (tx, tz, opts = {}) {
 exports.hitReachable = (tx, tz, dists = [1]) => {
   // pits (flag 0x40) neither count as standing cells nor as a way there
   const grid = exports.grid(), p = $.gPlayers[0], target = grid.at(tx, tz) || {};
-  const pits = new Set(grid.cells.filter((c) => c.flags & 0x40).map((c) => `${c.x},${c.z}`));
+  const tracks = exports.movingFloors?.().length ? exports.floorTrack() : new Set();
+  const gaps = tracks.size ? exports.floorGaps(grid) : new Set();
+  const pits = new Set(grid.cells.filter((c) => c.flags & 0x40 || gaps.has(`${c.x},${c.z}`)).map((c) => `${c.x},${c.z}`));
   const goals = new Set();
   for (const dist of dists) for (const [dx, dz] of DIRS) {
     const c = grid.at(tx - dx * dist, tz - dz * dist);
+    // a moving floor's track in line (hitFromMovingFloor shoots from the floor; the
+    // floor itself lends its cell a floor while it is there)
+    if (c && tracks.has(`${c.x},${c.z}`)) return true;
     if (c && c.open && !pits.has(`${c.x},${c.z}`) && (!target.open || c.level === target.level)) goals.add(`${c.x},${c.z}`);
   }
   const here = exports.cellOf(p.position.x, p.position.z);

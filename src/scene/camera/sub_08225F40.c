@@ -4,7 +4,7 @@
 
 void sub_08225F40(void)
 {
-    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
+    struct SceneCameraController *camera = gActiveCamera;
     if (camera != NULL)
         camera->secondaryMode = 0;
 }

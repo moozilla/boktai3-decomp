@@ -237,25 +237,24 @@ static inline s32 FoldAngle(s32 a)
     return a;
 }
 
+#define AXE_TILT_LIMIT     48 /* angle units from upright before the swing recovers */
+#define AXE_TILT_FRAMES    42 /* frames of tilting before recovery may start */
+#define AXE_TILT_AIM_ANGLE 32 /* offset of the tilt direction from the saved heading */
+
 void SceneActorControl_TiltRotation(struct ChaseActor *actor, s32 elapsed)
 {
     struct Axe *axe = actor->base.context;
     struct RotatingDrawable *drawable = actor->base.drawable;
-    s32 angle, magnitude;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         drawable->flags |= 2;
         axe->savedAngle = actor->base.tracking.heading;
     }
-    angle = FoldAngle(drawable->angle);
-    magnitude = angle;
-    if (magnitude < 0)
-        magnitude = -magnitude;
-    if (magnitude > 48) {
-        if (elapsed > 42) {
+    if (abs(FoldAngle(drawable->angle)) > AXE_TILT_LIMIT) {
+        if (elapsed > AXE_TILT_FRAMES) {
             RotationPhase_Change(actor, SceneActorControl_RecoverRotation, 50);
         }
     } else {
-        if ((FoldAngle(32 - axe->savedAngle)) < 0) {
+        if ((FoldAngle(AXE_TILT_AIM_ANGLE - axe->savedAngle)) < 0) {
             drawable->angle -= 2;
         } else {
             drawable->angle += 2;
@@ -615,7 +614,7 @@ void Axe_UpdateTurnAnimation(struct RoomActor *actor, u32 events)
     }
     if (events & 4) {
         struct SceneActorProfileEntry *entry =
-            (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+            SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
         u32 variant;
         u32 flags;
         SceneActorChase_SetControl(actor, actor->onEntry, 2);
@@ -640,7 +639,7 @@ static inline u16 Flag(struct RoomActor *actor, u16 mask)
 void Axe_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame)
 {
     struct SceneActorProfileEntry *entry =
-        (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
+        SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
     u32 variant, flags;
     if (actor->field2B2)
         actor->field2B2 = 0;
@@ -1564,7 +1563,7 @@ void Axe_InitRoutePointHistory(struct ChaseActor *actor)
     struct Axe *context = actor->base.context;
     s32 i;
     for (i = 0; i < 3; i++)
-        context->recentRoutePoints[i] |= 0xff;
+        context->recentRoutePoints[i] = AXE_NO_ROUTE_POINT;
     context->recentRoutePointIndex = 0;
 }
 

@@ -1,8 +1,9 @@
 #include "global.h"
+#include "npc/story_character/state_actor.h"
 
-bool32 sub_0817AAB8(u8 *p)
+bool32 sub_0817AAB8(struct StateActor *p)
 {
-    if (*(s16 *)(p + 0x94) <= 0)
+    if (p->health <= 0)
         return TRUE;
     return FALSE;
 }

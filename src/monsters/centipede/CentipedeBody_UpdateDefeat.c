@@ -82,10 +82,10 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     struct ScriptUtilityArguments arguments;
     u16 script;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        u8 *entry = (void *)SceneActorProfiles_GetEntryAddress(actor->base.profileId,
-                                                               actor->base.profileMode, 0);
+        struct SceneActorProfileEntry *entry =
+            SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
         CentipedeBody_GetDirectionFrame(actor->base.body.direction, &variant, &flags);
-        Select((void *)actor, entry[0x44], variant, flags);
+        Select((void *)actor, entry[17].value, variant, flags);
         CentipedeBody_ResetDirectionalAnimations(actor->base.context, 18);
         actor->base.restart = 0;
         SceneActorPlacement_PlayCategoryEventSound(actor);

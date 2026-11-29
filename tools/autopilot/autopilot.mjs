@@ -418,9 +418,12 @@ const GOALS = {
       // are not in stages.json: take the live ones whose hit runs a script
       // (0x35c is the do-nothing script; 3522's two candles open its shutter).
       const listed = new Set((stageOf(here).hittables || []).map((h) => parseInt(h.name, 16)));
-      // Only those with a cell in line to shoot from that the player can walk to: 3522's
-      // stand behind walls, and opening the menu for them at the door froze its entry event.
-      const liveCandles = L.breakables().filter((b) => b.script && b.script !== 0x35c && !listed.has(b.id))
+      // Only those with a cell in line to shoot from that the player can walk to (or a
+      // moving floor's track: 3522's stand across a pit from it), and not while an
+      // arrival event of this room is still due: opening the menu for 3522's at the
+      // door, before its story entrance had run, froze that event.
+      const arrivalDue = stageOf(here).entrances.some((e) => e.cond?.some((c) => /progress\s*</.test(c)) && L.conditionsAllow(e.cond));
+      const liveCandles = L.breakables().filter((b) => b.script && b.script !== 0x35c && !listed.has(b.id) && !arrivalDue)
         .filter((b) => L.hitReachable(b.x >> 8, b.z >> 8, [1, 2, 3]))
         .map((b) => ({ flags: 9, breakable: true, name: b.id.toString(16), x: b.x, z: b.z }));
       for (const h of [...(stageOf(here).hittables || []), ...liveCandles].filter((h) => h.flags === 9 && !TRIED.has(`${here}:${h.breakable ? 'break' : 'hit'}:${h.name}`))) {

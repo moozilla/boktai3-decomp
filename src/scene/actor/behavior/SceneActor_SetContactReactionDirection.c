@@ -12,7 +12,7 @@ void SceneActor_SetContactReactionDirection(struct RoomActor *actor,
         struct ContactPosition *delta = &difference;
         struct ContactPosition *from = &source->position;
         struct ContactPosition *to = &destination->position;
-        difference.x = to->x - from->x;
+        delta->x = to->x - from->x;
         delta->y = to->y - from->y;
         delta->z = to->z - from->z;
         if (!difference.x && !difference.z) {

@@ -1,3 +1,4 @@
+#include "link/session/room_actor.h"
 #include "npc/manager/scene_actor_animation.h"
 #include "scene/actor/scene_actor_palette.h"
 /* SceneActorPalette_BindActiveTransition: Binds the active category transition colors and actor palette offset to the actor drawable without advancing the transition */
@@ -10,10 +11,10 @@ void SceneActorPalette_BindActiveTransition(struct ChaseActor *actor)
     if (!manager)
         return;
     switch (actor->base.category) {
-        case 23:
+        case MONSTER_CATEGORY_GHOST:
             transition = &manager->category23;
             break;
-        case 10:
+        case MONSTER_CATEGORY_MIMIC:
             transition = &view->category10;
             break;
         default:
@@ -30,6 +31,7 @@ void SceneActorPalette_BindActiveTransition(struct ChaseActor *actor)
         struct SceneActorAnimationTileDrawable *drawable = actor->base.drawable;
         struct AnimSprite *tile = &drawable->tile;
         tile->paletteBank = actor->base.paletteOffset;
-        ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.palette = transition->colors;
+        ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.palette =
+            transition->colors;
     }
 }

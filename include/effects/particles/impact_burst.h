@@ -3,6 +3,10 @@
 
 #include "global.h"
 
+/* AnimatedParticleConfig.flags */
+#define IMPACT_BURST_EVEN_PHASE_ONLY 1
+#define IMPACT_BURST_SCREEN_SPACE 2
+
 struct AnimatedParticleConfig {
     u16 type, flags, unused, speed;
     s16 vertical, verticalRange, horizontal, horizontalRange;

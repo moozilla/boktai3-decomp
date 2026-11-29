@@ -37,6 +37,6 @@ void Player_InitActionCallback(struct Player *p)
         p->actionVariant = Player_GetActionIndex(p) + 1;
         p->baseActionVariant = p->actionVariant + 1;
     }
-    p->actionEnabled = LinkPlayer_IsAbilityIdValid(p, (s8)p->thresholdMode);
+    p->actionRequest.enabled = LinkPlayer_IsAbilityIdValid(p, p->actionRequest.kind);
     p->actionLatch464 = 0;
 }
