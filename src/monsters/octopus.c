@@ -1295,7 +1295,7 @@ void Octopus_UpdateCaptureMotion(struct ChaseActor *actor)
         ((struct DisplaySequenceSprite *)actor->base.drawable)->position =
             actor->base.body.position;
     else
-        *(struct ContactPosition *)((u8 *)actor->base.drawable + 0x40) = actor->base.body.position;
+        *(struct ContactPosition *)(actor->base.drawable + 0x40) = actor->base.body.position;
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
     {
         struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
