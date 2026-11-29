@@ -211,11 +211,11 @@ void BreakableBarrier_UpdateBroken(struct BreakableBarrierManager *m, struct Bre
     }
 }
 
-extern const u32 gUnk_08604B84[];
+extern void *const gUnk_08604B84[];
 
 u32 BreakableBarrier_UpdateSprite(void *a, struct BreakableBarrier *p)
 {
-    sub_08249240(a, p, (void *)gUnk_08604B84[p->state]);
+    sub_08249240(a, p, gUnk_08604B84[p->state]);
     p->timer += 1;
     return 0;
 }

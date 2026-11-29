@@ -1864,3 +1864,6 @@ src/objects/items/item_container.c	Trigger_UpdateActivation	minor	-	1	container 
 src/objects/items/item_container.c	Trigger_UpdateLockedPause	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
 src/objects/items/item_container.c	Trigger_UpdateLockedRecovery	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
 src/objects/items/item_container.c	Trigger_MoveDropsByItemFromScript	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_CreateDrop	minor	-	0	zero stores after the clear are in the ROM
+src/objects/items/item_container.c	Trigger_CreateContainer	minor	-	0	zero stores after the clear are in the ROM
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_UpdateSprite	minor	-	1	
