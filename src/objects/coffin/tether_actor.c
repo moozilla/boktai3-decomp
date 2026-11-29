@@ -1494,21 +1494,21 @@ extern const u8 gUnk_08605A04[];
 
 void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
 {
-    s32 value = Script_SeekToKeyword('r');
-    if (value) {
+    s32 value;
+    if (Script_SeekToKeyword('r')) {
         actor->interactionTarget.x = Script_GetValue();
         actor->interactionTarget.y = Script_GetValue();
         actor->interactionTarget.z = Script_GetValue();
     } else {
-        actor->interactionTarget.x = value;
-        actor->interactionTarget.y = value;
-        actor->interactionTarget.z = value;
+        actor->interactionTarget.x = 0;
+        actor->interactionTarget.y = 0;
+        actor->interactionTarget.z = 0;
     }
     value = Script_SeekToKeyword('O');
     if (value)
         actor->interactionScriptId = Script_GetValue();
     else
-        actor->interactionScriptId = value;
+        actor->interactionScriptId = 0;
     actor->currentValue = actor->maximumValue = gUnk_08605A04[actor->kind] * 120;
     if (actor->kind == 2 || actor->kind == 9) {
         actor->interactionEnabled = 0;
