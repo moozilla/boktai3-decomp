@@ -83,12 +83,9 @@ s32 MotionPool_Update(struct MotionPool *pool)
             sprite->position.x += slot->velocity.x;
             position->y += velocity->y;
             position->z += velocity->z;
-            {
-                u32 flag = 2;
-                if (slot->flags & flag) {
-                    Collider_SetPosition(collider, position, 0);
-                    Collider_Refresh(collider);
-                }
+            if (WordFlags_Test(&slot->flags, 2)) {
+                Collider_SetPosition(collider, position, 0);
+                Collider_Refresh(collider);
             }
             slot->frame++;
         }
