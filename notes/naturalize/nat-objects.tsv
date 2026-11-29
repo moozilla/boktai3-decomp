@@ -2254,3 +2254,4 @@ src/effects/particles/trap_and_spell_effects/DriftingSprite_Update.c	DriftingSpr
 src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c	TimedSprite_BlinkAndRemove	minor	-	0	alias is a real second register copy
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	EffectPool_ReleaseSlot	minor	-	0	placeholder-named reset field and EffectPool prefix; renaming out of scope
 src/effects/sun_discs/EffectPoolA_AllocateSlot.c	EffectPoolA_AllocateSlot	minor	-	3	takes struct SunDiscPool; cast and private view structs removed; mask helper stays (bit test needs the boolean helper)
+src/effects/sun_discs/SunDiscPool_Init.c	SunDiscPool_Init	minor	-	1	pool typed; raw offsets became fields
