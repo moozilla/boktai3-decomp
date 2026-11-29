@@ -2088,15 +2088,15 @@ void Skeleton_ShedBones(struct ChaseActor *actor);
 
 void Skeleton_UpdateAttackRecovery(struct ChaseActor *p);
 
-void SceneActorReaction_TickQueuedContact(struct ChaseActor *p)
+void SceneActorReaction_TickQueuedContact(struct ChaseActor *actor)
 {
-    struct Skeleton *state = p->base.context;
-    struct SceneActorAnimationTileDrawable *drawable = p->base.drawable;
+    struct Skeleton *state = actor->base.context;
+    struct SceneActorAnimationTileDrawable *drawable = actor->base.drawable;
     struct AnimSprite *animation = &drawable->tile;
     u32 *flags;
     u32 queued;
-    if (SceneActorReaction_TakePrepared(p))
-        SceneActorAnimation_SelectDirectionalEntry(&p->base, 5);
+    if (SceneActorReaction_TakePrepared(actor))
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 5);
     if (animation->frameIndex == 2 && animation->elapsed == 0)
         Sound_PlaySong(0x3A9);
     if (animation->frameIndex == 3) {
@@ -2111,9 +2111,9 @@ void SceneActorReaction_TickQueuedContact(struct ChaseActor *p)
     if (queued) {
         s32 mask = ~0x20;
         *flags &= mask;
-        SceneActorChase_SetControl(p, Skeleton_ShedBones, 0x25);
-    } else if (p->base.restart) {
-        SceneActorChase_SetControl(p, Skeleton_UpdateAttackRecovery, 0x24);
+        SceneActorChase_SetControl(actor, Skeleton_ShedBones, 0x25);
+    } else if (actor->base.restart) {
+        SceneActorChase_SetControl(actor, Skeleton_UpdateAttackRecovery, 0x24);
     }
 }
 
