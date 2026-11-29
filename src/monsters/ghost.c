@@ -1235,48 +1235,46 @@ static inline u16 Ghost_TestDestinationFlags(struct ChaseActor *actor, u32 mask)
 void Ghost_UpdateRandomDestination(struct ChaseActor *actor)
 {
     struct Ghost *state = actor->base.context;
+    u8 ready;
+    u32 mask;
     if (SceneActor_ActionsBlocked(actor))
         return;
     if (Ghost_TestDestinationFlags(actor, 0x120))
         return;
-    {
-        u8 ready = Ghost_TestFlags(state, 0x10);
-        if (!ready) {
-            state->delay = ready;
-        } else if (state->delay) {
-            state->delay--;
-        } else {
-            struct ContactPosition target;
-            struct ContactPosition *p;
-            struct SceneActorRouteCursor *route = &state->route.cursor;
-            u16 attr;
-            u32 kind;
-            s32 height;
-            Ghost_SelectRandomRouteEntry(route);
-            p = &target;
-            p->x = route->point->x;
-            p->z = route->point->z;
-            attr = *SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(p));
-            kind = attr >> 4;
-            {
-                u32 mask = 15;
-                mask &= attr;
-                height = mask << 8;
-            }
-            switch (kind) {
-                case 1:
-                    height -= ((u8 *)p)[4];
-                    break;
-                case 2:
-                    height -= ((u8 *)p)[0];
-                    break;
-            }
-            p->y = height;
-            Ghost_StartMovementToPosition(actor, &target);
-            Ghost_ClearActionFlags(actor);
-            SceneActor_EndLinkedReaction(actor);
-            SceneActorChase_SetState(actor, 0, 0, 2);
+    ready = Ghost_TestFlags(state, 0x10);
+    if (!ready) {
+        state->delay = ready;
+    } else if (state->delay) {
+        state->delay--;
+    } else {
+        struct ContactPosition target;
+        struct ContactPosition *p;
+        struct SceneActorRouteCursor *route = &state->route.cursor;
+        u16 attr;
+        u32 kind;
+        s32 height;
+        Ghost_SelectRandomRouteEntry(route);
+        p = &target;
+        p->x = route->point->x;
+        p->z = route->point->z;
+        attr = *SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(p));
+        kind = attr >> 4;
+        mask = 15;
+        mask &= attr;
+        height = mask << 8;
+        switch (kind) {
+            case 1:
+                height -= ((u8 *)p)[4];
+                break;
+            case 2:
+                height -= ((u8 *)p)[0];
+                break;
         }
+        p->y = height;
+        Ghost_StartMovementToPosition(actor, &target);
+        Ghost_ClearActionFlags(actor);
+        SceneActor_EndLinkedReaction(actor);
+        SceneActorChase_SetState(actor, 0, 0, 2);
     }
 }
 
