@@ -2620,22 +2620,22 @@ static inline u32 orr(u32 k, u16 *a)
     return k | *a;
 }
 
-void Skeleton_UpdateRevivalState(struct ChaseActor *p, s32 n)
+void Skeleton_UpdateRevivalState(struct ChaseActor *actor, s32 n)
 {
-    if (SceneActorControl_TakeFlag(&p->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         s32 m;
         u16 *a;
-        SceneActorAnimation_SelectDirectionalEntry(&p->base, 7);
-        a = &p->base.motionFlags;
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 7);
+        a = &actor->base.motionFlags;
         m = -2;
         *a = m & *a;
     }
     if (n == 0x28) {
         u16 k = 0x10;
-        p->base.reactionFlags = k | p->base.reactionFlags;
+        actor->base.reactionFlags = k | actor->base.reactionFlags;
     }
-    if (p->base.restart && n > 0x78)
-        p->base.stepDone = 1;
+    if (actor->base.restart && n > 0x78)
+        actor->base.stepDone = 1;
 }
 
 /* Skeleton_BeginKnockedFlight: on entry makes the body's colliders inert, launches the actor along its facing at a random speed (0x1C-0x2B) with a random upward speed, and shows its shadow; on landing (motion bit 0) stops, and once flags2D0 & 0x10 plays the bone sound (if enabled) and resets the actor (provisional name) */
