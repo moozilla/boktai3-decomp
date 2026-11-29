@@ -2068,3 +2068,4 @@ src/monsters/ivy/ivy.c	Ivy_WaitForColorRelease	minor	-	0	automatic pass removing
 src/monsters/ivy/child_group.c	ChildGroup_UpdateTransitionJitter	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (odd-helper) did not come out that way
 src/monsters/ivy/child_group.c	ChildGroup_UpdateAlternatingCallbacks	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (decl-order,magic-numbers) did not come out that way
 src/monsters/ivy/ivy_child.c	Ivy_UpdateDefeatBurst	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (pointer-temp) did not come out that way
+src/monsters/axe/actor_phase.c	ActorPhase_UpdateAcceleratingTrail	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (decl-order,magic-numbers) did not come out that way
