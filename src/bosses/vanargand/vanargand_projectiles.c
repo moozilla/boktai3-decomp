@@ -434,6 +434,9 @@ s32 VanargandProjectile_Create(struct VanargandProjectilePool *pool,
     s32 i;
     struct ContactCollider *attack, *body;
     struct ContactPosition *pos;
+    void *animation;
+    u32 palette;
+    s32 property;
     if (!projectile)
         return -1;
     projectile->state = 0;
@@ -447,7 +450,7 @@ s32 VanargandProjectile_Create(struct VanargandProjectilePool *pool,
     projectile->steeringTimer = 64;
     projectile->trailIndex = 0;
     projectile->target = target;
-    projectile->targetSource = (void *)0;
+    projectile->targetSource = 0;
     projectile->position = *position;
     sprite = projectile->sprites;
     i = 0;
@@ -463,20 +466,16 @@ initializeSprite:
     sprite++;
     if (i <= 5)
         goto initializeSprite;
-    {
-        void *animation = &projectile->graphics;
-        u32 palette = projectile->type + 0x1db;
-        AnimData_SelectPaletteBank(animation, (u16)palette);
-    }
+    animation = &projectile->graphics;
+    palette = projectile->type + 0x1db;
+    AnimData_SelectPaletteBank(animation, (u16)palette);
     Collider_SetPosition(attack, pos, 0);
     Collider_SetPosition(body, pos, 0);
     body->flags |= 4;
     attack->contactFlags = 16;
     body->contactFlags = 16;
-    {
-        s32 property = gUnk_08612114[projectile->type].reaction;
-        Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
-    }
+    property = gUnk_08612114[projectile->type].reaction;
+    Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
     Collider_SetBodyProperties(body, 0, gUnk_08612114[projectile->type].reaction,
                                gUnk_08612114[projectile->type].damageScale);
     pool->activeMask |= 1 << index;
