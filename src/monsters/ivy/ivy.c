@@ -944,11 +944,8 @@ void Ivy_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         source.encoded.page = (u8)(RANDOM_TABLE_ADDR >> 16);
         source.encoded.region = (u8)(RANDOM_TABLE_ADDR >> 24);
         table = ReadSparkTable(&source);
-        {
-            u8 firstCount = SceneActorEffects_NextSparkCount(table);
-            SceneActorEffects_SpawnDefeatSparks(actor, (const struct ContactPosition *)&range,
-                                                table, firstCount);
-        }
+        SceneActorEffects_SpawnDefeatSparks(actor, (const struct ContactPosition *)&range, table,
+                                            SceneActorEffects_NextSparkCount(table));
         category = actor->base.category;
         categoryp = &actor->base.category;
         if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
