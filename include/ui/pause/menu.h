@@ -18,7 +18,7 @@ void PauseMenu_StartPaletteTransition(struct SceneHudState *hud, u16 sourceBank,
                                       s32 duration);
 s32 PauseMenu_TickPaletteBlend(struct SceneHudState *hud);
 void PauseMenu_BeginSpriteMotion(struct SceneHudState *hud, u32 index, u32 keyframe, u32 palette,
-                                 struct SceneVec *from, struct SceneVec *to, s32 bend,
+                                 struct ContactPosition *from, struct ContactPosition *to, s32 bend,
                                  u32 duration);
 u32 PauseMenu_UpdateSpriteMotion(struct SceneHudState *hud, u32 index);
 void PauseMenu_OpenPrompt(const void *messageTable, s32 message, s32 playSound);

@@ -220,7 +220,7 @@ static inline s32 BendSine(s32 angle, s32 bend)
 }
 
 void PauseMenu_BeginSpriteMotion(struct SceneHudState *hud, u32 index, u32 keyframe, u32 palette,
-                                 struct SceneVec *from, struct SceneVec *to, s32 bend, u32 duration)
+                                 struct ContactPosition *from, struct ContactPosition *to, s32 bend, u32 duration)
 {
     struct SceneHudWidgetMotion *motion = &hud->widgetMotions[index];
     struct AnimSprite *animSprite;
@@ -232,13 +232,13 @@ void PauseMenu_BeginSpriteMotion(struct SceneHudState *hud, u32 index, u32 keyfr
         motion->bendX = BendCosine(angle, bend);
         motion->bendY = BendSine(angle, bend);
     } else {
-        motion->bendX = bend;
-        motion->bendY = bend;
+        motion->bendX = 0;
+        motion->bendY = 0;
     }
     animSprite = &hud->motionWidgets[index];
     Anim_LoadKeyframe(animSprite, &hud->motionResource, (u16)keyframe, 1);
     PauseMenu_SetSpritePalette(animSprite, palette);
-    *(struct SceneVec *)&animSprite->position = motion->from;
+    animSprite->position = motion->from;
     animSprite->flags &= ~1;
     motion->timer = 0;
     motion->duration = duration;
@@ -254,7 +254,7 @@ u32 PauseMenu_UpdateSpriteMotion(struct SceneHudState *hud, u32 index)
         return 1;
     motion->timer++;
     if (motion->timer >= motion->duration) {
-        *(struct SceneVec *)&animSprite->position = motion->to;
+        animSprite->position = motion->to;
         motion->active = 0;
         return 1;
     }

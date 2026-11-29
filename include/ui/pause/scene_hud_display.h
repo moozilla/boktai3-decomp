@@ -21,7 +21,7 @@ struct SceneHudControlAnimation {
     u8 unknownC[0x14];
 };
 struct SceneHudWidgetMotion {
-    struct SceneVec from, to;
+    struct ContactPosition from, to;
     s16 bendX, bendY;
     u8 unknown14[4];
     u16 timer, duration;
