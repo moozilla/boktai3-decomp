@@ -1072,3 +1072,4 @@ src/objects/strike_traps.c	StrikeTrap_UpdateAll	contrived	-	9	plain phase compar
 src/objects/strike_traps.c	StrikeTrap_InitManager	contrived	-	55	gotos replaced by a StrikeTrap_ShouldPause predicate with early returns; globalMode returns TRUE/FALSE; stays: stateMode keeps its s32 yes = 0 local (every other form differs)
 src/objects/strike_traps.c	StrikeTrap_ScriptCreate	contrived	-	6	goto fail removed (plain early returns), slot named
 src/objects/sun_orb/SunOrb_FindFreeSlot.c	SunOrb_FindFreeSlot	contrived	-	8	for loop over typed manager slots; stays: slot pointer walked beside the index (the ROM computes it before the loop)
+src/objects/sun_orb/SunOrb_CreateAtPosition.c	SunOrb_CreateAtPosition	contrived	-	10	typed OrbitEffect/OrbitEffectManager, polar() and collider helper; offset macro, local struct views and bare blocks gone; stays: OrbitVector cast for polar, sprite pointers
