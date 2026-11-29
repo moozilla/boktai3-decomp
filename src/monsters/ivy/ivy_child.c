@@ -8,6 +8,7 @@
 #include "engine/engine_globals.h"
 #include "scene/collision/packed_contact_vector.h"
 #include "monsters/ivy/phase_object.h"
+#include "engine/math/monster_particle_random.h"
 
 struct IvyBurstScene {
     u8 unknown0[0x1C];
@@ -592,7 +593,7 @@ void ActorPhase_ApproachNeutral(struct IvyChildPulse *p)
         u32 random;
         p->blendUpdate = Ivy_BeginChildPulse;
         gRandomIndex = (gRandomIndex + 1) & 1023;
-        random = *(const u16 *)((gRandomIndex * 2) + (u32)gRandomTable);
+        random = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
         random &= 1;
         p->orbitDirection = random ? 1 : -1;
         SwordWaveComponent_SetAction((void *)p, 1, 1);
