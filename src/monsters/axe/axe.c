@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_availability.h"
 #include "scene/motion/scene_actor_chase.h"
 #include "effects/particles/scene_particle_burst_api.h"
 #include "global.h"
@@ -1617,36 +1618,9 @@ u8 Axe_IsRoutePointRecent(struct ChaseActor *actor, s32 x)
     return 0;
 }
 
-inline static u8 Actor_IsInactive(u8 *c)
-{
-    u32 mask;
-    u32 *p;
-    u32 off;
-    if (!c)
-        goto zero;
-    mask = 0x40;
-    off = 0xB5;
-    off <<= 2;
-    p = (u32 *)(c + off);
-    if ((*((u16 *)p)) & mask)
-        goto one;
-    mask = 0x80;
-    mask <<= 10;
-    off -= 4;
-    p = (u32 *)(c + off);
-    if ((*p) & mask)
-        goto one;
-    if ((*((s16 *)(c + 0x9C))) > 0)
-        goto zero;
-one:
-    return 1;
-zero:
-    return 0;
-}
-
 s32 SceneActorControl_CanAdvanceHover(struct ChaseActor *actor)
 {
-    if (!Actor_IsInactive((void *)actor)) {
+    if (!SceneActor_ActionsBlocked(actor)) {
         struct Axe *context = actor->base.context;
         context->target = *(struct ContactPosition *)&gPlayers[0]->position;
         if (!(SceneActorChase_QueryMotionFlags(actor, 0x100)) &&
