@@ -100,11 +100,11 @@ void StoryCharacter_StartKind9Animation6Then5(u32 ctx, struct SceneActor *p)
     if (phase == 1)
         goto phase1;
     if (phase > 1)
-        goto end;
+        return;
     if (phase)
-        goto end;
+        return;
     if (!DisplayAnimation_TestFinished(&p->drawable.common))
-        goto end;
+        return;
     switch (p->variant) {
         case 4:
             r = 0;
@@ -190,12 +190,10 @@ void StoryCharacter_StartKind9Animation6Then5(u32 ctx, struct SceneActor *p)
     }
     Actor_PlayAnimationEntry(p, r, 1, 1, 4);
     p->animationPhase = 1;
-    goto end;
+    return;
 phase1:
     if (!DisplayAnimation_TestFinished(&p->drawable.common))
-        goto end;
+        return;
     p->finished = phase;
     p->animationPhase = 2;
-end:
-    return;
 }

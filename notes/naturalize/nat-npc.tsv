@@ -1954,3 +1954,4 @@ src/bosses/hresvelgr/sub_081A14FC.c	sub_081A14FC	contrived	-	6	other fudges the 
 src/bosses/hresvelgr/Hresvelgr_ApplyContactDamage.c	Hresvelgr_ApplyContactDamage	contrived	-	6	other fudges the reviewer named stay
 src/bosses/vanargand/VanargandCombat_UpdatePlayerApproach.c	VanargandCombat_UpdatePlayerApproach	contrived	-	6	other fudges the reviewer named stay
 src/bosses/ratatosk/AnimationActor_UpdateProjectileSequence.c	AnimationActor_UpdateProjectileSequence	contrived	-	6	other fudges the reviewer named stay
+src/npc/story_character/StoryCharacter_StartKind9Animation6Then5.c	StoryCharacter_StartKind9Animation6Then5	contrived	-	6	other fudges the reviewer named stay
