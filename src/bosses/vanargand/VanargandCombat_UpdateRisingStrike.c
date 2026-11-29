@@ -108,7 +108,6 @@ void VanargandCombat_UpdateRisingStrike(struct VanargandAttackPair *boss, struct
     struct MotionTrackVector target;
     struct MotionTrackVector speed;
     u8 *enter;
-    struct MotionTrack *motion;
     u32 mask = 0x20;
     u32 currentState;
     p->actionFlags |= mask;
@@ -123,15 +122,14 @@ void VanargandCombat_UpdateRisingStrike(struct VanargandAttackPair *boss, struct
             u32 entered;
             entered = p->actionEntered;
             enter = &p->actionEntered;
-            motion = &p->motion;
             if (entered) {
                 u32 zero = 0;
                 *enter = 0;
                 SetVector(&rise, 0, 512, zero);
                 AddOffset(&rise, (void *)&p->offset, &rise);
-                MotionTrack_Initialize(motion, &p->offset, &rise, 0, 4);
+                MotionTrack_Initialize(&p->motion, &p->offset, &rise, 0, 4);
             }
-            MotionTrack_Update(motion);
+            MotionTrack_Update(&p->motion);
             if (MotionEnded(p)) {
                 Vanargand_SetState(p, 1);
                 *enter = 1;
@@ -159,7 +157,6 @@ void VanargandCombat_UpdateRisingStrike(struct VanargandAttackPair *boss, struct
             u32 entered;
             entered = p->actionEntered;
             enter = &p->actionEntered;
-            motion = &p->motion;
             if (entered) {
                 u32 zero = 0;
                 *enter = 0;
@@ -167,9 +164,9 @@ void VanargandCombat_UpdateRisingStrike(struct VanargandAttackPair *boss, struct
                 target = *(struct MotionTrackVector *)&p->offset;
                 targetPosition->y = -p->origin->y;
                 SetVector(&speed, 0, 64, zero);
-                MotionTrack_Initialize(motion, &p->offset, targetPosition, &speed, 1);
+                MotionTrack_Initialize(&p->motion, &p->offset, targetPosition, &speed, 1);
             }
-            MotionTrack_Update(motion);
+            MotionTrack_Update(&p->motion);
             if (MotionEnded(p)) {
                 Vanargand_SetState(p, 3);
                 *enter = 1;

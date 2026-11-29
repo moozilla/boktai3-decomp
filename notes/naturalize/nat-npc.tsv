@@ -1536,3 +1536,4 @@ src/bosses/vanargand/SpriteTrail_CreateFixedEffect.c	SpriteTrail_CreateFixedEffe
 src/bosses/vanargand/SpriteTrail_CreateMotionEffect.c	SpriteTrail_CreateMotionEffect	contrived	-	0	two-removal search; remaining reviewer objections unchanged
 src/bosses/vanargand/SpriteTrail_UpdatePositions.c	SpriteTrail_UpdatePositions	contrived	-	0	two-removal search; remaining reviewer objections unchanged
 src/npc/story_character/StoryCharacter_UpdateEightWayBurst.c	StoryCharacter_UpdateEightWayBurst	contrived	-	0	two-removal search; remaining reviewer objections unchanged
+src/bosses/vanargand/VanargandCombat_UpdateRisingStrike.c	VanargandCombat_UpdateRisingStrike	contrived	-	0	two-removal search; remaining reviewer objections unchanged
