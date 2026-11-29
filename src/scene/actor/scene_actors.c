@@ -142,8 +142,7 @@ void SceneActors_StartAnimation(struct StateActor *actor, struct AnimSprite *ani
     actor->animationSequence = sequence;
     Anim_SetKeyframes(animation, (void *)resource, actor->animationSequence, (u16)speed,
                       (u16)flags);
-    flags &= 1;
-    if (!flags)
+    if (!(flags & 1))
         actor->animationCompletions = 0;
     if (actor->animationFacing4 > 1) {
         actor->animationMirrored = 1;

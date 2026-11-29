@@ -1476,3 +1476,12 @@ src/objects/warp_circle/WarpCircle_FinishPlayerInteraction.c	WarpCircle_FinishPl
 src/objects/warp_circle/WarpCircle_InitParticles.c	WarpCircle_InitParticles	minor	-	1	storing enabled through the particle pointer changes the loop's induction variables; indexed store stays
 src/objects/coffin/tether_actor.c	TetherActor_UpdateDisplayReturn	minor	-	1	display flag accessors are the shared DisplayAnimation helpers; kept
 src/scene/terrain/terrain.c	Terrain_StepTowardCellBoundary	minor	-	1	named the four edge direction bits; return codes and cell arithmetic constants stay
+src/scene/terrain/terrain.c	Terrain_GetCardinalDirectionToCell	minor	-	3	removing the redundant index mask changes the loop code; mask and angle arithmetic stay
+src/scene/terrain/terrain.c	Terrain_SampleSurface	minor	-	10	casts between the shared probe types (Pos16, ContactPosition, bitfield probe) do not match when unified; stays
+src/scene/terrain/terrain.c	Terrain_MovePoint	minor	-	10	casts between the shared probe types (Pos16, ContactPosition, bitfield probe) do not match when unified; stays
+src/scene/terrain/terrain.c	Terrain_IsSegmentBelowHeightLimit	minor	-	10	casts between the shared probe types (Pos16, ContactPosition, bitfield probe) do not match when unified; stays
+src/scene/terrain/terrain.c	Terrain_HasHigherCorner	minor	-	10	casts between the shared probe types (Pos16, ContactPosition, bitfield probe) do not match when unified; stays
+src/scene/terrain/terrain.c	Terrain_GetHigherNeighborMask	minor	-	10	casts between the shared probe types (Pos16, ContactPosition, bitfield probe) do not match when unified; stays
+src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	minor	-	3	typing the cell pointer instead of the u8 result changes load order; cast stays
+src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	minor	-	3	typing the cell pointer instead of the u8 result changes load order; cast stays
+src/scene/actor/scene_actors.c	SceneActors_StartAnimation	minor	-	2	tests flags & 1 without overwriting the parameter; the stored-then-tested mirror flag stays
