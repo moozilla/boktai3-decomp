@@ -487,6 +487,7 @@ verified on the ROM from the same battery save.
 
 | Bank save | Story | Scene | Port frames | ROM functions executed |
 |---|---:|---:|---:|---:|
+| 0025 Pile Driver purified | 84 to 85 | 3452 | 38,456 | 2,438 |
 | 0029 White Forest | 95 to 97 | 1928 | 95,763 | 2,805 |
 
 * 0023 "After Hresvelgr" (story 82, 3588, entrance 47) loads back into
@@ -500,3 +501,15 @@ verified on the ROM from the same battery save.
   scene 1928, and the ROM replay matches (scene, story and position).
   Longer runs from it stop in 2127 at story 97: no control for 30,000
   frames with a door or enemy in view.
+* 0025 (story 84) purifies the Pile Driver (story 85) and walks on to
+  3452. The ROM replay first differed: the port took up a change of light
+  at once, the ROM only after a full measurement. mGBA samples the light
+  when the game resets the sensor and counts against that sample; the
+  port compared against the live value, so a change mid-measurement gave
+  an in-between reading (44 where the ROM read 0, then 140). The port
+  now latches the threshold at reset (`solar_sample`, port/hw), and the
+  run matches on the ROM.
+* 0029 again: talking to the Smith in 2126 opens the forge (2127), whose
+  item description stays in a message window; the text skill pressed A
+  for 30,000 frames. A window that shows the same string after two
+  rounds of advancing is now treated as a menu and backed out of with B.

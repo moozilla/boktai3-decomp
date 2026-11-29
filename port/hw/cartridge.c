@@ -229,9 +229,9 @@ void hw_cartridge_write(Hw *hw, uint32_t address, uint16_t value)
     hw->gpio_data = value & 15;
     if (!(value & 4)) {
         hw->rtc_active = 0;
-        if (value & 2) hw->solar_clocks = 0;
+        if (value & 2) { hw->solar_clocks = 0; hw->solar_sample = hw->solar_threshold; }
         else if ((value & 1) && !(old & 1) && hw->solar_clocks < 0xffff) ++hw->solar_clocks;
-        hw->solar_output = !(value & 2) && hw->solar_clocks >= hw->solar_threshold;
+        hw->solar_output = !(value & 2) && hw->solar_clocks >= hw->solar_sample;
         return;
     }
     if (!(old & 4)) {

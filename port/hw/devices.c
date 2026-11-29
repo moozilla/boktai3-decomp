@@ -20,7 +20,7 @@ void hw_init(Hw *hw, const HwHost *host)
 {
     hw_zero(hw, sizeof(*hw));
     if (host) hw->host = *host;
-    hw->solar_threshold = 232;
+    hw->solar_threshold = hw->solar_sample = 232;
     hw->rtc_status = 0x40;
     hw_save_configure(hw, HW_SAVE_EEPROM_8K);
     hw_put16(hw->io + 0x130, 0x3ff);
