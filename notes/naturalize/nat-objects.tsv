@@ -2271,3 +2271,4 @@ src/effects/projectiles/pursuing_actor.c	SlashEffect_OnSecondaryColliderContact	
 src/effects/projectiles/pursuing_actor.c	SlashEffect_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
 src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_EmitTrail	minor	-	0	casts come from shared inline prototypes (PlayerCue_StepSequence, sprite view types)
 src/effects/projectiles/pursuing_actor.c	PursuingActors_ReleaseAll	minor	-	2	assignment cast removed
+src/effects/projectiles/scene_projectile.c	SceneProjectile_ReleaseSlot	minor	-	1	flags-field address removed
