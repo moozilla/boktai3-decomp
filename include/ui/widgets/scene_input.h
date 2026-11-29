@@ -10,6 +10,15 @@
 struct SceneInputPackedPosition {
     u32 x : 16, y : 16, z : 16;
 };
+/* Selection grid flags: slot groups and action buttons that cannot be selected (provisional). */
+#define SCENE_GRID_NO_INVENTORY 0x01
+#define SCENE_GRID_NO_CATALOG 0x02
+#define SCENE_GRID_NO_FIRST_BUTTON 0x04
+#define SCENE_GRID_NO_SECOND_BUTTON 0x08
+#define SCENE_GRID_NO_THIRD_BUTTON 0x10
+#define SCENE_GRID_NO_BUTTONS \
+    (SCENE_GRID_NO_FIRST_BUTTON | SCENE_GRID_NO_SECOND_BUTTON | SCENE_GRID_NO_THIRD_BUTTON)
+
 struct SceneInputPair {
     struct AnimSpriteResource resource;
     struct AnimSprite widgets[2];

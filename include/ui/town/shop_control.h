@@ -4,6 +4,17 @@
 #include "ui/widgets/scene_input_navigation.h"
 #include "system/game_state/game_state.h"
 #include "ui/town/shop_callback.h"
+#include "ui/widgets/scene_input.h"
+/* ShopControlView.interactionFlags (provisional names, read by Shop_UpdateDisplay). */
+#define SHOP_UI_PAGING 0x01      /* shoulder buttons turn catalog pages */
+#define SHOP_UI_CLOCK 0x02       /* Select is held for the clock page */
+#define SHOP_UI_CURSOR 0x04
+#define SHOP_UI_CATEGORY 0x08    /* show the marker on the source slot */
+#define SHOP_UI_VALUE 0x10       /* show the price digits */
+#define SHOP_UI_DESCRIPTION 0x20
+#define SHOP_UI_REDRAW_GRID 0x40
+#define SHOP_UI_REDRAW_INFO 0x80
+
 /* Catalog and transition/controller storage overlap across UI phases. */
 struct ShopControlView {
     struct SceneInputPanel display;

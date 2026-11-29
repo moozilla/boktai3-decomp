@@ -2469,3 +2469,11 @@ src/ui/town/shop/Shop_ShowConsumableDescription.c	Shop_ShowConsumableDescription
 src/ui/hud/hud_tilemaps.c	SceneHud_DrawNumericStatus	minor	-	1	pass2: literal style in every branch
 src/ui/town/shop/SceneInputPanel_ShowDescription.c	SceneInputPanel_ShowDescription	minor	-	1	pass2: casts removed
 src/ui/hud/hud_tilemaps.c	SceneHud_DrawClock	minor	-	2	pass2: consistent store form
+src/ui/hud/hud_tilemaps.c	SceneHud_DrawDecimal	minor	-	1	pass2: folding the digit loop in reaches only a register difference (12 forms)
+src/ui/town/shop/Shop_PopulateItemGrid.c	Shop_PopulateItemGrid	minor	-	1	pass2: display field flags compile with different address steps than the view
+src/ui/town/shop/SceneInputPanel_PositionModeCursor.c	SceneInputPanel_PositionModeCursor	minor	-	1	pass2: the default arm uses a second copy of the panel pointer in the ROM
+src/ui/widgets/input_grid/SceneInput_RebuildGrid.c	SceneInput_RebuildGrid	minor	-	1	pass2: repeated clear loops are in the ROM
+src/ui/widgets/input_grid/SceneInput_TestGridFlags.c	SceneInput_TestGridFlags	minor	-	1	pass2: real out-of-line function with its own callers
+src/ui/town/shop/SceneInputPanel_ShowAttributeComparison.c	SceneInputPanel_ShowAttributeComparison	minor	-	1	pass2: three unrolled comparisons are in the ROM
+src/ui/town/shop/SceneInputPanel_RequestAction.c	SceneInputPanel_RequestAction	minor	-	1	pass2: the fields lie past the end of every shared shop panel struct
+src/ui/town/shop/Shop_BeginBrowse.c	Shop_BeginBrowse	minor	-	1	pass2: flags named; cast removed with the callback type
