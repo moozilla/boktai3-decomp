@@ -310,9 +310,9 @@ void Skeleton_UpdateVisibilityFlicker(struct ChaseActor *actor)
 
 void Skeleton_UpdateHopToOpenCell(struct ChaseActor *actor);
 
-void SceneActorControl_BeginTimedBehavior56(struct ChaseActor *s, struct Skeleton *other)
+void SceneActorControl_BeginTimedBehavior56(struct ChaseActor *actor, struct Skeleton *other)
 {
-    switch (s->base.category) {
+    switch (actor->base.category) {
         case MONSTER_CATEGORY_SKELETON_GUARD:
             other->actionCooldown = 60;
             break;
@@ -323,10 +323,10 @@ void SceneActorControl_BeginTimedBehavior56(struct ChaseActor *s, struct Skeleto
         default:
             return;
     }
-    SceneActorChase_SetControl(s, Skeleton_UpdateHopToOpenCell, 0x38);
-    SceneActorTerrain_EnterState(s, 3, 0, 0);
+    SceneActorChase_SetControl(actor, Skeleton_UpdateHopToOpenCell, 0x38);
+    SceneActorTerrain_EnterState(actor, 3, 0, 0);
     {
-        u16 *flags = &s->base.reactionFlags;
+        u16 *flags = &actor->base.reactionFlags;
         u32 mask = 0xFFFFF636;
         *flags &= mask;
     }
