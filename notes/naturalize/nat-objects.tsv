@@ -978,3 +978,16 @@ src/objects/ice_boulders.c	IceBoulder_UpdateDamageAnimation	contrived	-	2	passes
 src/objects/hazards/damage_controller.c	DamageController_Update	contrived	-	2	the aliasing struct is three separate locals (descriptors still uninitialized, as in the original)
 src/objects/hit_switch.c	HitSwitch_AddFromScript	contrived	-	5	unchanged: returns InitEntry's leftover r0; typing InitEntry s32/u8 with explicit or implicit return changes its code (2-22 insns)
 src/objects/hazards/falling_objects.c	FallingObject_UpdateFinish	contrived	-	6	plain object->collider->flags |= 4 with collider typed ContactCollider *
+src/objects/hazards/directional_force/DirectionalForce_InitializeFromScript.c	DirectionalForce_InitializeFromScript	contrived	-	52	unchanged: bare blocks and ReadRanges magnitude local (earlier attempts)
+src/objects/hazards/animated_hazard.c	AnimatedHazard_CreateProximity	contrived	-	60	unchanged: open-coded ground height (shared terrain helpers spill delay instead of hold)
+src/objects/hazards/directional_force/DirectionalForce_Tick.c	DirectionalForce_Tick	contrived	-	3200	unchanged: draw helper returning the table (second magnitude draw loads the table after the cursor)
+src/objects/hazards/falling_object_effects/FadingParticleGroup_Spawn.c	FadingParticleGroup_Spawn	contrived	-	120	unchanged: hand-walked sprite/anim pointers and local sampler (index form 15 insns off)
+src/objects/hazards/falling_object_effects/FadingParticleGroup_Update.c	FadingParticleGroup_Update	contrived	-	80	unchanged: hand-walked field pointers and expanded sequence step (index form changes induction variables)
+src/objects/hazards/timed_hazard/sub_08232420.c	sub_08232420	contrived	-	1	unchanged: the duplicated state branches and flag test are the ROM's control flow (state = delay == 0 is 16 insns off)
+src/objects/hit_switch.c	HitSwitch_UpdateSharedFlash	contrived	-	3	unchanged: hand-split color channels (masked halfword locals 56+ insns off)
+src/objects/ice_boulders.c	IceBoulder_ApplyContactDamage	contrived	-	8	unchanged: Mask() word test keeps constant-first operand order
+src/objects/ice_boulders.c	IceBoulder_UnregisterTerrain	contrived	-	12	unchanged: plain flag test/clear reloads the flag word in another order
+src/objects/ice_boulders.c	IceBoulder_CreateFromScript	contrived	-	25	unchanged: open-coded cell index and mask locals (shared helper reorders gcse spill slots)
+src/objects/ice_boulders.c	IceBoulderPool_UpdateActors	contrived	-	20	unchanged: cursor/used pointer locals and slot helpers (struct loop reorders two invariant loads)
+src/objects/ice_boulders.c	IceBoulderPool_DestroyActors	contrived	-	8	unchanged: mask/pointer locals for the terrain flag (plain test/clear reloads in another order)
+src/objects/items/collectible/Collectible_IsNearPlayer.c	Collectible_IsNearPlayer	contrived	-	7	each branch returns explicitly; fail label and goto gone
