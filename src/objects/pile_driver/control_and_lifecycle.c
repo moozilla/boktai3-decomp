@@ -221,9 +221,8 @@ void PileDriver_AdvanceSubjectDeparture(struct PileDriver *panel)
     if (frame == 30) {
         s32 i = 0;
         for (; i < panel->subjectCount; i++) {
-            struct PileDriverSubject *subject = panel->subjects[i];
-            if (subject->state == 4) {
-                PileDriverSubject_SetState(subject, 5);
+            if (panel->subjects[i]->state == 4) {
+                PileDriverSubject_SetState(panel->subjects[i], 5);
             }
         }
         PileDriver_SetState(panel, PileDriver_BeginLongSequence);
@@ -232,9 +231,8 @@ void PileDriver_AdvanceSubjectDeparture(struct PileDriver *panel)
         Camera_FollowPlayerWithoutCompletion(16);
         PlayerCue_Motion7End(PILE_DRIVER_PLAYER, 0);
     } else if (frame > 105) {
-        struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
-        if (!player->tetherMode) {
-            PlayerCue_ReleaseControl(player);
+        if (!PILE_DRIVER_PLAYER->tetherMode) {
+            PlayerCue_ReleaseControl(PILE_DRIVER_PLAYER);
             PileDriver_SetEffectState(panel, 3);
             panel->allSubjectsNotified = 0;
             PileDriver_CallPendingScript(panel, 2);
