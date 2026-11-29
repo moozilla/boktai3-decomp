@@ -132,13 +132,11 @@ static inline int StatusScreen_Random(void)
 }
 static inline void StatusScreen_AdvanceNoiseAmplitude(struct StatusScreen *p)
 {
-    s16 *amplitude = &p->amplitude;
-    u16 *delta = &p->delta;
-    *amplitude += *delta;
-    if (*amplitude < 0)
-        *amplitude = 0;
-    else if (*amplitude > 256)
-        *amplitude = 256;
+    p->amplitude += p->delta;
+    if (p->amplitude < 0)
+        p->amplitude = 0;
+    else if (p->amplitude > 256)
+        p->amplitude = 256;
 }
 void StatusScreen_UpdateScanlineNoise(struct StatusScreen *p)
 {
