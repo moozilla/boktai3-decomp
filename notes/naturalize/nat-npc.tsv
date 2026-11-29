@@ -1498,3 +1498,4 @@ src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForState0EAn
 src/npc/story_character/SceneCharacter_UpdatePaletteFade.c	SceneCharacter_UpdatePaletteFade	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,pointer-temp) did not come out singly, no hand rewrite yet
 src/npc/otenko/Otenko_UpdateTransitionFade.c	Otenko_UpdateTransitionFade	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,pointer-temp) did not come out singly, no hand rewrite yet
 src/npc/otenko/Otenko_UpdateBlinkPhase.c	Otenko_UpdateBlinkPhase	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
+src/npc/otenko/Otenko_UpdateBlinkWithCallback.c	Otenko_UpdateBlinkWithCallback	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
