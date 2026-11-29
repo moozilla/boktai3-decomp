@@ -124,7 +124,7 @@ void SceneActorReaction_ApplyHitResponse(void *victim, s32 mode, struct ContactP
                 HalfwordFlags_Clear(&state->base.motionFlags, 0x200);
 
                 control->mode = 0;
-                control->counter = 0;
+                control->targetId = 0;
                 control->timer = 0;
             }
             HalfwordFlags_Clear(&state->base.motionFlags, 0x400);

@@ -33,7 +33,7 @@ static inline void Vorn_ClearRoute(struct ChaseActor *actor,
                                    struct SceneActorRegistryControl *control, u32 cleared)
 {
     SceneActorChase_ClearActorFlags(actor, 0x141C0);
-    control->counter = cleared;
+    control->targetId = cleared;
     control->field14 = cleared;
     control->timer = cleared;
 }

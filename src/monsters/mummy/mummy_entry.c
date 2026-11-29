@@ -776,7 +776,7 @@ void Mummy_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             ActorStatus_ClearDrawableFlags(actor, 1);
         control = &group->common.control;
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x141C0);
-        control->counter = 0;
+        control->targetId = 0;
         control->field14 = 0;
         control->timer = 0;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 10);
@@ -1130,13 +1130,13 @@ u32 Mummy_TryStimulusRoute(struct ChaseActor *actor)
     SceneActorPosition_ResolveTaggedPosition(&group->common.control, &actor->base.body.id,
                                              group->route, tag);
     if (SceneActor_TryTrackNearbyPlayer(actor, &group->common.control.targetPosition,
-                                        group->common.control.counter))
+                                        group->common.control.targetId))
         return 1;
     SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
     group->destination->y = actor->base.body.position.y;
     group->destination->pad = 0;
     SceneGrid_SnapPositionToCellCenter(&group->common.control.targetPosition,
-                                       group->common.control.counter);
+                                       group->common.control.targetId);
     if (!Mummy_TryRoute_defeat(motionFlags, 0x200, group->route, &actor->base.body.position,
                                &group->common.control.targetPosition)) {
         Callback_InvokeActor(actor, group->fallback);
@@ -1721,7 +1721,7 @@ u8 Mummy_TryDirectPursuit(struct ChaseActor *actor)
     struct Mummy *body = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
     s32 goal = ((struct SceneActorContactTarget *)actor->base.tracking.target)->cell->index;
-    if (group->common.control.counter != gTrackedPlayerId[0])
+    if (group->common.control.targetId != gTrackedPlayerId[0])
         return 0;
     if (goal == actor->base.terrainCell)
         return 1;
@@ -2002,7 +2002,7 @@ u8 Mummy_TryEngageTarget(struct ChaseActor *actor)
         return 0;
     if (!SceneActorChase_StatusFlags(actor, 0x1000000))
         return 0;
-    if (group->common.control.counter != gTrackedPlayerId[0])
+    if (group->common.control.targetId != gTrackedPlayerId[0])
         return 0;
     target = Mummy_BeginContactTracking(&actor->base.tracking, 2);
     if (!actor->base.tracking.limit)
@@ -2049,7 +2049,7 @@ u8 Mummy_TryEngageTarget(struct ChaseActor *actor)
         goto restore;
     if (actor->base.field2C2 != 64)
         return 0;
-    if (group->common.control.counter != gTrackedPlayerId[0])
+    if (group->common.control.targetId != gTrackedPlayerId[0])
         return 0;
     SceneActorChase_SetReactionFlags(actor, 0x100);
 restore:
@@ -2769,7 +2769,7 @@ void Mummy_ResetResponseState(struct ChaseActor *actor)
         actor->base.statusFlags &= ~ROOM_ACTOR_STATUS_INTERACTING;
         ClearHalf(&actor->base.motionFlags, 0xFFFFFDFF);
         response->mode = 0;
-        response->counter = 0;
+        response->targetId = 0;
         response->timer = 0;
     }
     ClearHalf(&actor->base.motionFlags, 0xFFFFFBFF);

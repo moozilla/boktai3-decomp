@@ -94,7 +94,7 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
                 *flags = mask;
             }
             control->mode = 0;
-            control->counter = 0;
+            control->targetId = 0;
             control->timer = 0;
         }
         {
@@ -533,7 +533,7 @@ void Mimic_ResetExpiredTarget(struct ChaseActor *actor)
                 actor->base.motionFlags = mask;
             }
             control->mode = 0;
-            control->counter = 0;
+            control->targetId = 0;
             control->timer = 0;
         }
         {
@@ -867,7 +867,7 @@ void SceneActor_ResetCollisionReaction(struct ChaseActor *actor)
             *flags = mask;
         }
         control->mode = 0;
-        control->counter = 0;
+        control->targetId = 0;
         control->timer = 0;
     }
     {

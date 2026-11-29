@@ -759,7 +759,7 @@ void Axe_UpdateDamageSpin(struct ChaseActor *actor, s32 frame)
         u32 *field = &actor->base.behaviorFlags;
         u32 mask = ~0x141C0;
         *field &= mask;
-        control->counter = 0;
+        control->targetId = 0;
         control->field14 = 0;
         control->timer = 0;
         SceneActorAnimation_SelectProfileEntry((void *)actor, 3);

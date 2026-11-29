@@ -93,7 +93,7 @@ void SceneActorReaction_SettleDisplacement(struct ChaseActor *actor)
                 SceneActorChase_ClearStatusFlags(actor, 0x1000000);
                 SceneActorChase_ClearFlagComponent(motion, 0x200);
                 control->mode = 0;
-                control->counter = 0;
+                control->targetId = 0;
                 control->timer = 0;
             }
             SceneActorChase_ClearFlagComponent(motion, 0x400);

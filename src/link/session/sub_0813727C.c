@@ -67,7 +67,7 @@ static inline void ResetControl(struct ChaseActor *actor, u32 enabled, u16 *flag
         SceneActorChase_AndWordFlags(&actor->base.statusFlags, ~0x1000000);
         ClearHalfFlags(flags, ~0x200);
         control->mode = 0;
-        control->counter = 0;
+        control->targetId = 0;
         control->timer = 0;
     }
 }
@@ -179,7 +179,7 @@ u32 sub_0813727C(struct ChaseActor *actor)
         Callback_InvokeActor(actor, group->fallback);
     } else {
         u16 *resetFlags;
-        group->common.control.counter = 0;
+        group->common.control.targetId = 0;
         group->common.control.field14 = 0;
         actor->base.field2C2 = 0x40;
         actor->group.common.gate.flags = 0;

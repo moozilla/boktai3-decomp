@@ -63,7 +63,7 @@ void sub_08136F58(struct ChaseActor *actor)
                         actor->base.motionFlags &= ~k1;
                     }
                     control->mode = 0;
-                    control->counter = 0;
+                    control->targetId = 0;
                     control->timer = 0;
                 }
             }

@@ -55,7 +55,7 @@ u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *a)
     }
     control = &group->common.control;
     SceneActorChase_AndWordFlags(flags, 0xFFFEBE3F);
-    control->counter = 0;
+    control->targetId = 0;
     control->field14 = 0;
     control->timer = 0;
     group->contactNode = contact;

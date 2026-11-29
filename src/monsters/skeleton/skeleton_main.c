@@ -414,7 +414,7 @@ void Skeleton_ResetRouteReaction(struct ChaseActor *actor)
         clearRouteFlag(&actor->base.statusFlags);
         clearBits16(&actor->base.motionFlags, 0x200);
         control->mode = 0;
-        control->counter = 0;
+        control->targetId = 0;
         control->timer = 0;
     }
     clearBits16(&actor->base.motionFlags, 0x400);
@@ -3172,7 +3172,7 @@ static inline void ClearRoute(struct ChaseActor *a, struct SceneActorRegistryCon
 {
     struct SceneActorRegistryControl *route = &group->control;
     SceneActorChase_ClearWordFlags(&a->base.behaviorFlags, 0x141C0);
-    route->counter = 0;
+    route->targetId = 0;
     route->field14 = 0;
     route->timer = 0;
 }

@@ -14,7 +14,7 @@ void Mummy_ResumeSavedRouteAfterAnimation(struct ChaseActor *actor, s32 frame)
     if (SceneActorReaction_TakePrepared(actor)) {
         struct SceneActorRegistryControl *reaction = &group->common.control;
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x141C0);
-        reaction->counter = 0;
+        reaction->targetId = 0;
         reaction->field14 = 0;
         reaction->timer = 0;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 7);

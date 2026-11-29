@@ -65,7 +65,7 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
         SceneActorEffects_AdvanceSteps(actor, 4);
         control = &group->control;
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x141C0);
-        control->counter = 0;
+        control->targetId = 0;
         control->field14 = 0;
         control->timer = 0;
         Sound_PlaySong(0x13E);
