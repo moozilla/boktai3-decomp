@@ -1701,11 +1701,10 @@ u8 SceneActorReaction_TrySink(struct ChaseActor *actor)
         u16 cellFlags = *(u16 *)(SceneActorTerrain_GetCell(actor->base.terrainCell) + 2);
         if (cellFlags & 0x40 && actor->base.body.position.y + (s16)actor->base.heightOffset <=
                                     actor->base.groundHeight) {
-            void *sink = actor->base.sinkCallback;
-            if (!sink)
+            if (!actor->base.sinkCallback)
                 SceneActorChase_SetControl(actor, SceneActorReaction_SinkAndRemove, 0x16);
             else
-                SceneActorChase_SetControl(actor, sink, 0x16);
+                SceneActorChase_SetControl(actor, actor->base.sinkCallback, 0x16);
             SetState_TrySink(actor, 3);
             {
                 u32 mask = 0x20000;
