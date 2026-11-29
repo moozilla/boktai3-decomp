@@ -1288,25 +1288,25 @@ void Dog_UpdateDefeatFinish(struct ChaseActor *actor, s32 frame)
 
 // confidence=low: animation 11 is the route-arrival reaction selected by Dog_ResumeRoute.
 
-void Dog_UpdateArrivalAnimation(struct ChaseActor *a)
+void Dog_UpdateArrivalAnimation(struct ChaseActor *actor)
 {
     u16 saved;
-    if (SceneActorReaction_TakePrepared(a)) {
-        SceneActorAnimation_SelectDirectionalEntry(a, 11);
-        a->base.restart = 0;
+    if (SceneActorReaction_TakePrepared(actor)) {
+        SceneActorAnimation_SelectDirectionalEntry(actor, 11);
+        actor->base.restart = 0;
     }
-    saved = a->base.field2C2;
+    saved = actor->base.field2C2;
     {
         u32 mask = 0x80;
-        if (a->base.motionFlags & mask) {
-            a->base.field2C2 = Div(0x40, 3);
+        if (actor->base.motionFlags & mask) {
+            actor->base.field2C2 = Div(0x40, 3);
         }
     }
 
-    SceneActorTurn_ApplyDuration(a, &a->base.motionFlags);
-    a->base.field2C2 = saved;
-    if (a->base.restart) {
-        a->base.stepDone = 1;
+    SceneActorTurn_ApplyDuration(actor, &actor->base.motionFlags);
+    actor->base.field2C2 = saved;
+    if (actor->base.restart) {
+        actor->base.stepDone = 1;
     }
 }
 
