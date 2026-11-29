@@ -181,7 +181,7 @@ void MessageWindow_SetBounds(u32, u32, u32, u32);
 
 void MessageWindow_SetDisplayMode(u32);
 
-void MessageWindow_SetMessageTable(u32);
+int MessageWindow_SetMessageTable(void *script);
 
 void MessageWindow_ShowMessage(u32);
 
@@ -189,7 +189,7 @@ void ChoiceMenu_PrintText(struct ChoiceMenu *s)
 {
     MessageWindow_SetBounds(s->left, s->top, s->maxWidth, s->maxRows);
     MessageWindow_SetDisplayMode(1);
-    MessageWindow_SetMessageTable((u32)s->window);
+    MessageWindow_SetMessageTable(s->window);
     MessageWindow_ShowMessage(s->stringBase);
 }
 
