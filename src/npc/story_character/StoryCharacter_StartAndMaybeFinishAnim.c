@@ -9,6 +9,9 @@ void StoryCharacter_StartAndMaybeFinishAnim(u32 a, struct SceneActor *p, s32 a2)
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
+            case 27:
+                animId = 0xe;
+                break;
             case 4:
             case 5:
             case 6:
@@ -33,11 +36,6 @@ void StoryCharacter_StartAndMaybeFinishAnim(u32 a, struct SceneActor *p, s32 a2)
             case 26:
             case 28:
             case 29:
-                animId = 0;
-                break;
-            case 27:
-                animId = 0xe;
-                break;
             default:
                 animId = 0;
                 break;
@@ -49,6 +47,9 @@ void StoryCharacter_StartAndMaybeFinishAnim(u32 a, struct SceneActor *p, s32 a2)
     if (a2 != 1)
         return;
     switch (p->variant) {
+        case 27:
+            animId = 0xe;
+            break;
         case 4:
         case 5:
         case 6:
@@ -73,11 +74,6 @@ void StoryCharacter_StartAndMaybeFinishAnim(u32 a, struct SceneActor *p, s32 a2)
         case 26:
         case 28:
         case 29:
-            animId = 0;
-            break;
-        case 27:
-            animId = 0xe;
-            break;
         default:
             animId = 0;
             break;

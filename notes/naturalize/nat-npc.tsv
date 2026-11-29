@@ -1986,3 +1986,4 @@ src/npc/story_character/StoryCharacter_UpdateAnimation24State.c	StoryCharacter_U
 src/npc/story_character/StoryCharacter_StartAnimation25State.c	StoryCharacter_StartAnimation25State	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/npc/story_character/StoryCharacter_ApproachTargetPose.c	StoryCharacter_ApproachTargetPose	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/npc/story_character/StoryCharacter_RunPaletteFlashSequence.c	StoryCharacter_RunPaletteFlashSequence	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
+src/npc/story_character/StoryCharacter_StartAndMaybeFinishAnim.c	StoryCharacter_StartAndMaybeFinishAnim	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
