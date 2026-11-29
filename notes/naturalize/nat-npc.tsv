@@ -2012,3 +2012,4 @@ src/bosses/hresvelgr/Math_ApproachAngleByQuarter.c	Math_ApproachAngleByQuarter	m
 src/bosses/hresvelgr/Math_ApproachAngleByEighth.c	Math_ApproachAngleByEighth	minor	-	1	wrote the unsigned range trick as two comparisons
 src/bosses/hresvelgr/Math_ApproachAngleBySixteenth.c	Math_ApproachAngleBySixteenth	minor	-	1	wrote the unsigned range trick as two comparisons
 src/bosses/hresvelgr/Math_ApproachAngleByFrameCount.c	Math_ApproachAngleByFrameCount	minor	-	1	wrote the unsigned range trick as two comparisons
+src/bosses/hresvelgr/Math_ApproachShortArrayByQuarter.c	Math_ApproachShortArrayByQuarter	minor	-	1	wrote the unsigned range trick as two comparisons
