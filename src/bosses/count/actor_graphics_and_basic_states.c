@@ -193,9 +193,9 @@ void SceneActorGraphics_InitializeOverlay(struct StateActor *p, int resource)
 
 void SceneActorGraphics_UpdateVariant(struct SceneGraphicsActor *actor)
 {
-    struct StateActor *p = (struct StateActor *)actor;
-    struct ContactCollider *drawable = (struct ContactCollider *)p->bodyDrawable;
-    if (SceneActorState_TestFlags(p, 0x40000))
+    struct ContactCollider *drawable =
+        (struct ContactCollider *)((struct StateActor *)actor)->bodyDrawable;
+    if (SceneActorState_TestFlags((struct StateActor *)actor, 0x40000))
         actor->graphics.variantToggle = 1;
     else
         actor->graphics.variantToggle = 0;
