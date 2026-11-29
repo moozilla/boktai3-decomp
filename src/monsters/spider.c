@@ -850,14 +850,14 @@ void Spider_TickActionTimer(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern const u32 gUnk_08605EE0[];
+extern void *gUnk_08605EE0[];
 
-extern const u32 gUnk_08605F24[];
+extern void *gUnk_08605F24[];
 
 void Spider_SetBehaviorTables(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = (void **)gUnk_08605EE0;
-    actor->base.callbacks294 = (void **)gUnk_08605F24;
+    actor->base.callbacks284 = gUnk_08605EE0;
+    actor->base.callbacks294 = gUnk_08605F24;
 }
 
 struct Z {
