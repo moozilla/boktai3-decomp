@@ -1280,3 +1280,5 @@ src/scene/collision/spatial_index.c	Collider_ScheduleUpdates	contrived	-	12	unch
 src/scene/collision/spatial_index.c	SpatialIndex_SetPosition	contrived	-	2	unchanged: merging the repeated stores moves 12 insns; a store helper would be a new helper; gSceneCamera is typed differently in two headers
 src/scene/collision/spatial_index.c	SpatialIndex_RemoveEntry	contrived	-	3	gotos into later if blocks replaced by structured unlink branches; the bucket alias removed
 src/scene/collision/collider.c	Collision_CalculateElementalResponse	contrived	-	5	parked mask block replaced by the collider reaction-flag test used by the sibling. Stays: that accessor (a plain & is 1 insn off)
+src/scene/collision/collider.c	Collision_CalculateDamageResponse	contrived	-	10	unchanged: the identical if branches are in the ROM (removing the test moves 18 insns); plain flag tests move 3
+src/scene/collision/collider.c	PositionList_UpdateTranslatedCoordinates	contrived	-	15	shadowing bare block removed; the second list walks with its own named locals. Stays: two loop bodies (reusing one pair of locals moves 15-24 insns)

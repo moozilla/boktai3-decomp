@@ -533,6 +533,8 @@ void PositionList_UpdateTranslatedCoordinates(struct ContactCollider **first,
 {
     struct ContactCollider *next;
     struct ContactCollider *node;
+    struct ContactCollider *other;
+    struct ContactCollider *otherNext;
     next = *first;
     while (next) {
         node = next;
@@ -541,17 +543,14 @@ void PositionList_UpdateTranslatedCoordinates(struct ContactCollider **first,
         node->y = node->position.y + node->offset.y;
         node->z = node->position.z + node->offset.z;
     }
-    {
-        struct ContactCollider *node;
-        struct ContactCollider *next = *second;
-        while (next) {
-            node = next;
-            next = next->next;
-            if (!(node->flags & 4)) {
-                node->x = node->position.x + node->offset.x;
-                node->y = node->position.y + node->offset.y;
-                node->z = node->position.z + node->offset.z;
-            }
+    otherNext = *second;
+    while (otherNext) {
+        other = otherNext;
+        otherNext = otherNext->next;
+        if (!(other->flags & 4)) {
+            other->x = other->position.x + other->offset.x;
+            other->y = other->position.y + other->offset.y;
+            other->z = other->position.z + other->offset.z;
         }
     }
 }
