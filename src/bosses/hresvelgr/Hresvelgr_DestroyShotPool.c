@@ -1,25 +1,17 @@
 #include "global.h"
 #include "engine/ram.h"
-struct E {
-    u8 f[4];
-    u8 a;
-    u8 g[0x90 - 5];
-};
-struct Pool {
-    u8 f[0x48];
-    struct E e[32];
-};
+#include "bosses/hresvelgr/hresvelgr_shot.h"
 void Sprite_Remove(void *);
 void Collider_Remove(void *);
 
-s32 Hresvelgr_DestroyShotPool(struct Pool *pool)
+s32 Hresvelgr_DestroyShotPool(struct HresvelgrShotPool *pool)
 {
     s32 i;
-    struct E *e = pool->e;
-    for (i = 0; i < 32; e++, i++) {
-        if (e->a) {
-            Sprite_Remove(e);
-            Collider_Remove((u8 *)e + 0x2c);
+    struct HresvelgrShot *shot = pool->shots;
+    for (i = 0; i < 32; shot++, i++) {
+        if (shot->sprite.unknown4[0]) {
+            Sprite_Remove(shot);
+            Collider_Remove(&shot->collider);
         }
     }
     gDirectionBurstEmitter = 0;
