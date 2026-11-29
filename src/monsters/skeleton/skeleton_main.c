@@ -1856,9 +1856,8 @@ void Skeleton_OnContactEvent(u8 *unused, struct ContactCollider *collider, struc
         return;
     {
         u32 bit = 0x10;
-        u32 *sp = (u32 *)((u8 *)state + 0x6DC);
-        u32 v = *sp & bit;
-        state = sp;
+        u32 v = *((u32 *)((u8 *)state + 0x6DC)) & bit;
+        state = (u32 *)((u8 *)state + 0x6DC);
         if (Test(v, ~0))
             return;
     }
