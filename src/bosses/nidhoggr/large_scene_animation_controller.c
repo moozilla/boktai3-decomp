@@ -1601,14 +1601,14 @@ void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
             collider = &p->colliders[1];
             NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F54C, gUnk_0824F544);
             collider = &p->attackColliders[1];
-            goto copy;
+            collider->bounds = *bounds;
+            collider->offset = *offset;
         }
     } else {
         if (Nidhoggr_ChangeCompletedPartState(p, 0, 0x12)) {
             collider = &p->colliders[0];
             NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F55C, gUnk_0824F554);
             collider = &p->attackColliders[0];
-        copy:
             collider->bounds = *bounds;
             collider->offset = *offset;
         }
