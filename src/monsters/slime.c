@@ -1268,11 +1268,6 @@ static inline u32 *Slime_AttackFlags(struct ChaseActor *actor)
     return &actor->base.attacks.flags[1];
 }
 
-static inline u16 *Slime_AttackParameter(struct ChaseActor *actor)
-{
-    return &actor->base.attacks.parameter[1];
-}
-
 static inline struct ContactPosition *Slime_Position(struct ChaseActor *actor)
 {
     return &actor->base.body.position;
@@ -1292,84 +1287,42 @@ void Slime_EmitScatteredReactionBurst(struct ChaseActor *input)
     Slime_SetPolarMotion(&velocity, angle + jitter, (Slime_RandomSample() & 7) + 12);
     velocity.y = 48;
     {
-        u16 *palette;
-        u16 *offset;
-        u16 *power;
-        u16 *parameter;
-        u32 *flags;
-        u16 *value;
-        struct ContactPosition *position;
         u32 sum, attack, response, bits, v;
-        palette = Slime_PaletteBase(actor);
-        offset = Slime_PaletteOffset(actor);
-        sum = *palette + *offset;
-        power = Slime_AttackPower(actor);
-        attack = *power;
-        parameter = Slime_AttackResponse(actor);
-        response = *parameter;
-        flags = Slime_AttackFlags(actor);
-        bits = *flags | variant;
-        value = Slime_AttackParameter(actor);
-        v = *value;
-        position = Slime_Position(actor);
-        SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 6, 24, 0, 0, sum, 0, 0, attack,
-                                response, bits, v);
+        sum = *(Slime_PaletteBase(actor)) + *(Slime_PaletteOffset(actor));
+        attack = *(Slime_AttackPower(actor));
+        response = *(Slime_AttackResponse(actor));
+        bits = *(Slime_AttackFlags(actor)) | variant;
+        v = *(&actor->base.attacks.parameter[1]);
+        SpriteProjectile_Create((Slime_Position(actor)), &velocity, 0xB96C, 0xA929, 6, 24, 0, 0,
+                                sum, 0, 0, attack, response, bits, v);
     }
     jitter = Slime_RandomSample() & 15;
     angle = Slime_RandomSample() & 255;
     Slime_SetPolarMotion(&velocity, angle + jitter, (Slime_RandomSample() & 7) + 12);
     velocity.y = 37;
     {
-        u16 *palette;
-        u16 *offset;
-        u16 *power;
-        u16 *parameter;
-        u32 *flags;
-        u16 *value;
-        struct ContactPosition *position;
         u32 sum, attack, response, bits, v;
-        palette = Slime_PaletteBase(actor);
-        offset = Slime_PaletteOffset(actor);
-        sum = *palette + *offset;
-        power = Slime_AttackPower(actor);
-        attack = *power;
-        parameter = Slime_AttackResponse(actor);
-        response = *parameter;
-        flags = Slime_AttackFlags(actor);
-        bits = *flags | variant;
-        value = Slime_AttackParameter(actor);
-        v = *value;
-        position = Slime_Position(actor);
-        SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 7, 24, 0, 0, sum, 0, 0, attack,
-                                response, bits, v);
+        sum = *(Slime_PaletteBase(actor)) + *(Slime_PaletteOffset(actor));
+        attack = *(Slime_AttackPower(actor));
+        response = *(Slime_AttackResponse(actor));
+        bits = *(Slime_AttackFlags(actor)) | variant;
+        v = actor->base.attacks.parameter[1];
+        SpriteProjectile_Create((Slime_Position(actor)), &velocity, 0xB96C, 0xA929, 7, 24, 0, 0,
+                                sum, 0, 0, attack, response, bits, v);
     }
     jitter = Slime_RandomSample() & 15;
     angle = Slime_RandomSample() & 255;
     Slime_SetPolarMotion(&velocity, angle + jitter, (Slime_RandomSample() & 7) + 6);
     velocity.y = 32;
     {
-        u16 *palette;
-        u16 *offset;
-        u16 *power;
-        u16 *parameter;
-        u32 *flags;
-        u16 *value;
-        struct ContactPosition *position;
         u32 sum, attack, response, bits, v;
-        palette = Slime_PaletteBase(actor);
-        offset = Slime_PaletteOffset(actor);
-        sum = *palette + *offset;
-        power = Slime_AttackPower(actor);
-        attack = *power;
-        parameter = Slime_AttackResponse(actor);
-        response = *parameter;
-        flags = Slime_AttackFlags(actor);
-        bits = *flags | variant;
-        value = Slime_AttackParameter(actor);
-        v = *value;
-        position = Slime_Position(actor);
-        SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 6, 24, 0, 0, sum, 1, 0, attack,
-                                response, bits, v);
+        sum = *(Slime_PaletteBase(actor)) + *(Slime_PaletteOffset(actor));
+        attack = *(Slime_AttackPower(actor));
+        response = *(Slime_AttackResponse(actor));
+        bits = *(Slime_AttackFlags(actor)) | variant;
+        v = actor->base.attacks.parameter[1];
+        SpriteProjectile_Create((Slime_Position(actor)), &velocity, 0xB96C, 0xA929, 6, 24, 0, 0,
+                                sum, 1, 0, attack, response, bits, v);
     }
 }
 
