@@ -1037,3 +1037,4 @@ src/bosses/count/CountBats_SetDirectionalSequence.c	CountBats_SetDirectionalSequ
 src/bosses/count/contact_actor_display.c	ContactActor_SetDirectionalSequence	contrived	-	0	(u16)index cast
 src/bosses/hresvelgr/Math_StepTowardTarget.c	Math_StepTowardTarget	contrived	-	0	result = next; return result in the ascending arm keeps that tail shared with the descending one (jump2 cross-jump)
 src/bosses/hresvelgr/Math_StepAngleTowardTarget.c	Math_StepAngleTowardTarget	contrived	-	0	result = next; return result keeps the tail shared
+src/bosses/hresvelgr/Math_StepShortArrayTowardTargets.c	Math_StepShortArrayTowardTargets	contrived	-	12	result = next; return result keeps the tail shared; StepArray wrapper kept
