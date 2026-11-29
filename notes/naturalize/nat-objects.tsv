@@ -2918,3 +2918,12 @@ src/bosses/count/SceneActorAnimation_TransitionVariant.c	SceneActorAnimation_Tra
 src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_WaitForFlagRelease	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_GetGridPosition	minor	-	1	pass2: parameter typed struct SceneVec *
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_ApplyRequestedState	minor	-	1	pass2: callback cast removed; table typed as function pointers
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SelectAttackAnimation	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SelectNextAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_TryStartDamageReaction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateWaitAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateActionTwo	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDeathAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAttackAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateRecoveryAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageAction	minor	-	1	pass2: scope mismatches when the alias/temp/accessor is removed
