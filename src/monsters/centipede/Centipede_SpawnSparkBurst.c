@@ -17,30 +17,23 @@ union HitSparkTable {
         u8 region;
     } encoded;
 };
-static inline const u16 *ReadSparkTable(const union HitSparkTable *r)
-{
-    return r->table;
-}
-
 void Centipede_SpawnSparkBurst(u8 *p)
 {
     struct PackedContactVector v;
     u8 *tbl;
-    s32 *idx;
     union HitSparkTable source = {0};
     v.x = 0x50;
     v.y = 0x3c;
     v.z = 0x3c;
     source.encoded.offset = (u16)RANDOM_TABLE_ADDR;
     source.encoded.page = (u8)(RANDOM_TABLE_ADDR >> 16);
-    source.encoded.region = (u8)(RANDOM_TABLE_ADDR >> 24);
-    tbl = (u8 *)ReadSparkTable(&source);
-    idx = &gRandomIndex;
-    SparkParticle_Spawn(p, (rnd(tbl, idx) & 3) + 1, &v, 0x20, 4, 20, 2, 1);
-    SparkParticle_Spawn(p, (rnd(tbl, idx) & 1) + 1, &v, 0x40, 4, 20, 2, 1);
-    SparkParticle_Spawn(p, (rnd(tbl, idx) & 3) + 1, &v, 0x5e, 4, 20, 2, 1);
-    SparkParticle_Spawn(p, (rnd(tbl, idx) & 1) + 1, &v, 0x80, 4, 20, 2, 1);
-    SparkParticle_Spawn(p, (rnd(tbl, idx) & 3) + 1, &v, 0xc4, 4, 20, 2, 1);
-    SparkParticle_Spawn(p, (rnd(tbl, idx) & 1) + 1, &v, 0xf0, 4, 20, 2, 1);
+    source.encoded.region = (RANDOM_TABLE_ADDR >> 24);
+    tbl = (u8 *)(source.table);
+    SparkParticle_Spawn(p, (rnd(tbl, &gRandomIndex) & 3) + 1, &v, 0x20, 4, 20, 2, 1);
+    SparkParticle_Spawn(p, (rnd(tbl, &gRandomIndex) & 1) + 1, &v, 0x40, 4, 20, 2, 1);
+    SparkParticle_Spawn(p, (rnd(tbl, &gRandomIndex) & 3) + 1, &v, 0x5e, 4, 20, 2, 1);
+    SparkParticle_Spawn(p, (rnd(tbl, &gRandomIndex) & 1) + 1, &v, 0x80, 4, 20, 2, 1);
+    SparkParticle_Spawn(p, (rnd(tbl, &gRandomIndex) & 3) + 1, &v, 0xc4, 4, 20, 2, 1);
+    SparkParticle_Spawn(p, (rnd(tbl, &gRandomIndex) & 1) + 1, &v, 0xf0, 4, 20, 2, 1);
     Sound_PlaySong(0xe5);
 }

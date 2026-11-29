@@ -16,20 +16,19 @@ void ActorTrail_ResetAtSavedPosition(struct ChaseActor *actor)
     trail->returnCell = 0;
     {
         u32 index = (gRandomIndex + 1) & 1023;
-        u32 value, mask;
+        u32 value;
         gRandomIndex = index;
         index *= 2;
         value = *(const u16 *)((u32)gRandomTable + index);
-        mask = 3;
-        trail->wanderDirection = mask & value;
+        trail->wanderDirection = 3 & value;
     }
     trail->spin = 0;
     trail->unknown8F4 = 0;
     saved = &trail->savedPosition;
     if (!actor->base.drawableKind)
-        *(struct ContactPosition *)((u8 *)actor->base.drawable + 0x1C) = *saved;
+        *(struct ContactPosition *)(actor->base.drawable + 0x1C) = *saved;
     else
-        *(struct ContactPosition *)((u8 *)actor->base.drawable + 0x40) = *saved;
+        *(struct ContactPosition *)(actor->base.drawable + 0x40) = *saved;
     actor->base.body.position = trail->savedPosition;
     Centipede_ResetRouteHistory(actor);
     Centipede_ResetSegmentPositions(trail, &actor->base.body.position);

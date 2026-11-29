@@ -89,8 +89,10 @@ void Armor_UpdateFacingDecision(struct ArmorFacingActor *actor)
                     actor->decision = 1;
                     actor->timer = 0x168;
                 } else {
-                    if (actor->boost != 0)
-                        goto approach;
+                    if (actor->boost != 0) {
+                        ActorController_SetBehavior(actor, 0x26);
+                        return;
+                    }
                     if (actor->delay <= 0)
                         goto approach;
                     goto idle;
@@ -127,8 +129,10 @@ void Armor_UpdateFacingDecision(struct ArmorFacingActor *actor)
                         }
                         actor->timer = 0x168;
                     } else {
-                        if (actor->boost != 0)
-                            goto close;
+                        if (actor->boost != 0) {
+                            ActorController_SetBehavior(actor, 0x27);
+                            return;
+                        }
                         if (actor->delay <= 0)
                             goto close;
                         goto hold;

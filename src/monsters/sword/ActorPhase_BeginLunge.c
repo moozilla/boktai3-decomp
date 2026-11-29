@@ -14,7 +14,7 @@ void ActorPhase_BeginLunge(struct SwordComponent *component)
     struct SwordTask *parent = component->parent;
     if (!(parent->ticks & 3))
         --component->rotationStep;
-    component->sprite.attribute += (u8)component->rotationStep;
+    component->sprite.attribute += component->rotationStep;
     if (abs(component->rotationStep) > 9) {
         component->origin.x = component->sprite.position.x;
         component->origin.y = component->sprite.position.y;

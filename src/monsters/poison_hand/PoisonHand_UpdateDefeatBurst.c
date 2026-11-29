@@ -30,8 +30,8 @@ s32 PoisonHand_UpdateDefeatBurst(struct PoisonHand *hand)
             palette = 0x1c5;
             if (hand->age & 1)
                 SpriteEffectController_Create(&position, &velocity, 0x61f9, 0x31f4, 8, 0x200, 9,
-                                              palette, 2, 0, 0, 0, hand->effectX, hand->effectY,
-                                              attributes, hand->effectZ, 0, 0);
+                                              0x1c5, 2, 0, 0, 0, hand->effectX, hand->effectY,
+                                              0x8000, hand->effectZ, 0, 0);
             else
                 SpriteEffectController_Create(&position, &velocity, 0x61f9, 0x31f4, 8, 0x400, 9,
                                               palette, 2, 0, 0, 0, hand->effectX, hand->effectY,

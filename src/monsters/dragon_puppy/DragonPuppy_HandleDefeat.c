@@ -16,8 +16,7 @@ void DragonPuppy_HandleDefeat(struct DragonPuppy *p)
 {
     s32 values[8];
     struct ScriptUtilityArguments m;
-    u32 q = p->unknown168;
-    if (q) {
+    if (p->unknown168) {
         values[0] = p->sprite.position.x;
         values[1] = p->sprite.position.y;
         values[2] = p->sprite.position.z;
@@ -28,7 +27,7 @@ void DragonPuppy_HandleDefeat(struct DragonPuppy *p)
         values[7] = (s32)p->context;
         m.count = 8;
         m.values = values;
-        Script_Call(q, &m);
+        Script_Call(p->unknown168, &m);
     }
     Bestiary_UnlockEntry(3);
     if (p->stateWord & 1) {

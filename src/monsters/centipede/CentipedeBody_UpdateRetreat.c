@@ -107,10 +107,7 @@ void CentipedeBody_UpdateRetreat(struct ChaseActor *actor)
     if (Take(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         Centipede_ResetOscillation(actor);
-        {
-            u32 direction = ((actor->base.tracking.heading + 128) & 255) >> 6;
-            body->wanderDirection = direction;
-        }
+        body->wanderDirection = ((actor->base.tracking.heading + 128) & 255) >> 6;
         body->wanderAttempts = 0;
         Centipede_SelectWanderRoute(actor);
     }

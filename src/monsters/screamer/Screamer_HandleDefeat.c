@@ -25,9 +25,8 @@ void Screamer_HandleDefeat(struct ScreamerState *screamer)
 {
     s32 values[8];
     struct ScriptUtilityArguments args;
-    u32 script = screamer->f214;
 
-    if (script) {
+    if (screamer->f214) {
         values[0] = screamer->sprite.position.x;
         values[1] = screamer->sprite.position.y;
         values[2] = screamer->sprite.position.z;
@@ -38,7 +37,7 @@ void Screamer_HandleDefeat(struct ScreamerState *screamer)
         values[7] = (s32)screamer->f1F8;
         args.count = 8;
         args.values = values;
-        Script_Call(script, &args);
+        Script_Call(screamer->f214, &args);
     }
     Bestiary_UnlockEntry(33);
     if (screamer->f200 & 1) {

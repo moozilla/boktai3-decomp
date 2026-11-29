@@ -87,15 +87,12 @@ void CentipedeBody_ReturnToCellCenter(struct ChaseActor *actor)
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     Tentacle_ApplyDurationScale(actor);
     difference = Tentacle_HeadingDifference(actor->base.nextDirection, actor->base.body.direction);
-    {
-        s32 magnitude = (difference < 0) ? (-difference) : (difference);
-        if (magnitude > 8) {
-            s32 x = Tentacle_ShiftTowardZero(
-                speed * gUnk_086149C4[(actor->base.body.direction + 64) & 255], 12);
-            s32 z = Tentacle_ShiftTowardZero(speed * gUnk_086149C4[actor->base.body.direction], 12);
-            actor->base.body.motion.x += x;
-            actor->base.body.motion.z += z;
-        }
+    if (((difference < 0) ? (-difference) : (difference)) > 8) {
+        s32 x = Tentacle_ShiftTowardZero(
+            speed * gUnk_086149C4[(actor->base.body.direction + 64) & 255], 12);
+        s32 z = Tentacle_ShiftTowardZero(speed * gUnk_086149C4[actor->base.body.direction], 12);
+        actor->base.body.motion.x += x;
+        actor->base.body.motion.z += z;
     }
     Tentacle_AddPositions(&target, &actor->base.body.motion, &actor->base.body.position);
     index = SceneActorTerrain_GetCellIndex(&target);

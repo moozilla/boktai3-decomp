@@ -41,22 +41,19 @@ void Centipede_UpdateRetraction(struct ChaseActor *input)
         if (ax > az) {
             if (x < 0) {
                 Advance(actor.ptr, ax, az);
-                raw = actor.parts[0];
-                if ((s32)raw < 0)
+                if ((s32)actor.parts[0] < 0)
                     actor.parts[0] = 0;
                 raw = actor.parts[0];
             } else {
                 Advance(actor.ptr, ax, az);
-                raw = actor.parts[0];
-                if ((s32)raw < 0)
+                if ((s32)actor.parts[0] < 0)
                     actor.parts[0] = 0;
                 raw = actor.parts[0];
             }
         } else {
             if (z < 0) {
                 Advance(actor.ptr, ax, az);
-                raw = actor.parts[0];
-                if ((s32)raw < 0)
+                if ((s32)actor.parts[0] < 0)
                     actor.parts[0] = 0;
                 raw = actor.parts[0];
             } else {

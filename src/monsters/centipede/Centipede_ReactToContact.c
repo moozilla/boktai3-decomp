@@ -18,10 +18,10 @@ void Centipede_ReactToContact(struct SceneActorBehaviorContactView *source,
         const u16 *table;
         u32 distance;
 
-        difference.x = (u16)left->x - (u16)right->x;
-        delta->y = (u16)left->y - (u16)right->y;
+        difference.x = left->x - right->x;
+        delta->y = left->y - right->y;
         table = gRandomTable;
-        delta->z = (u16)left->z - (u16)right->z;
+        delta->z = left->z - right->z;
         distance = difference.x * difference.x + difference.z * difference.z;
         if (distance < body->pendingImpulse) {
             Collision_CalculateDamageResponse(source, destination);

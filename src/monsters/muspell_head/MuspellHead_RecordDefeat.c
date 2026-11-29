@@ -25,9 +25,8 @@ void MuspellHead_RecordDefeat(struct MuspellHead *head)
 {
     s32 values[8];
     struct ScriptUtilityArguments args;
-    u32 script = head->optionD;
 
-    if (script) {
+    if (head->optionD) {
         values[0] = head->sprite.position.x;
         values[1] = head->sprite.position.y;
         values[2] = head->sprite.position.z;
@@ -38,7 +37,7 @@ void MuspellHead_RecordDefeat(struct MuspellHead *head)
         values[7] = (s32)head->parent;
         args.count = 8;
         args.values = values;
-        Script_Call(script, &args);
+        Script_Call(head->optionD, &args);
     }
     Bestiary_UnlockEntry(31);
     if (head->previousHit & 1) {

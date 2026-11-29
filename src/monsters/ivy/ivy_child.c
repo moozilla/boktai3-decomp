@@ -140,11 +140,6 @@ static inline struct SwordPhase *Sword_ChildPhase(struct IvyBurstPrefix *actor, 
     return &actor->children[index].motion.phase;
 }
 
-static inline struct SwordMotion *Sword_ChildMotion(struct IvyBurstPrefix *actor, s32 index)
-{
-    return &actor->children[index].motion;
-}
-
 void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
 {
     if (Ivy_TakeBurstStart(actor)) {
@@ -152,7 +147,7 @@ void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
         struct IvyBurstPart *parts = actor->parts;
         for (; i <= 3; i++) {
             if (Sword_ChildIsActive(&actor->children[i])) {
-                struct SwordMotion *motion = Sword_ChildMotion(actor, i);
+                struct SwordMotion *motion = &actor->children[i].motion;
                 Sword_SetPhase(Sword_ChildPhase(actor, i), 1, 5);
                 motion->update = TargetMotion_UpdateFlashingExit;
             }
@@ -467,9 +462,8 @@ void Ivy_OnChildContact(struct SwordContact *source, struct SwordContact *target
         } else {
             Sword_ContactDisplacement(&displacement, (void *)target->pos, (void *)source->pos);
             if (displacement.x == 0 && displacement.z == 0) {
-                u32 *counter = &gRandomIndex;
-                *counter = (*counter + 1) & 0x3FF;
-                child->direction = ((const u16 *)RANDOM_TABLE_ADDR)[*counter];
+                gRandomIndex = (gRandomIndex + 1) & 0x3FF;
+                child->direction = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
             } else {
                 child->direction = Math_Atan2(displacement.x, displacement.z);
             }
@@ -596,11 +590,9 @@ void ActorPhase_ApproachNeutral(struct IvyChildPulse *p)
     p->blendHigh = phase;
     if (phase == 64) {
         u32 random;
-        u32 offset;
         p->blendUpdate = Ivy_BeginChildPulse;
         gRandomIndex = (gRandomIndex + 1) & 1023;
-        offset = gRandomIndex * 2;
-        random = *(const u16 *)(offset + (u32)gRandomTable);
+        random = *(const u16 *)((gRandomIndex * 2) + (u32)gRandomTable);
         random &= 1;
         p->orbitDirection = random ? 1 : -1;
         SwordWaveComponent_SetAction((void *)p, 1, 1);

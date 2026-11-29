@@ -9,7 +9,6 @@ extern const struct ContactPosition gUnk_0824EE08;
 void ArmorActor_UpdateFixedSpeedMotion(struct SceneCombatActor *p)
 {
     u8 *s = &p->actionPhase;
-    struct ActorControllerVelocity *w;
 
     if (p->actionPhase == 0) {
         Armor_SetAnimationFromStart(p, &gUnk_0824EDF8[((p->heading + 0x60) >> 6) & 3]);
@@ -21,9 +20,7 @@ void ArmorActor_UpdateFixedSpeedMotion(struct SceneCombatActor *p)
         *(u16 *)(s - 14) &= ~0x20;
     }
     if ((p->actionCounter & 0x1F) == 0) {
-        u8 *ap = &p->heading;
-        w = &p->velocity;
-        ActorController_SetMotion(w, *ap, 32);
+        ActorController_SetMotion(&p->velocity, p->heading, 32);
         p->flags |= 0x20;
         if (p->velocity.x == 0) {
             s32 distance = (u8)p->navigation.referencePosition.x;

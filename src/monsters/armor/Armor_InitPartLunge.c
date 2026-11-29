@@ -9,12 +9,8 @@ s32 Div(s32, s32);
 void Armor_AcceleratePartTurn(struct Motion0818Object *);
 void Armor_InitPartLunge(struct Motion0818Object *p)
 {
-    u8 **player = &gGameState;
-    u8 *target;
-
     s32 choice;
-    target = *player;
-    p->angle = Math_Atan2(*(s16 *)(target + 0x30) - p->x, *(s16 *)(target + 0x34) - p->z);
+    p->angle = Math_Atan2(gGameState->positionX - p->x, gGameState->positionZ - p->z);
     p->targetRotation = 0xA0 - p->angle;
     gRandomIndex = (gRandomIndex + 1) & 1023;
     choice = *(const u16 *)((gRandomIndex * 2) + (u32)((const u16 *)RANDOM_TABLE_ADDR));
@@ -25,7 +21,7 @@ void Armor_InitPartLunge(struct Motion0818Object *p)
     p->startY = p->y;
     p->startZ = p->z;
     p->endX = p->x + Div(800 * gUnk_086149C4[(p->angle + 64) & 255], 4096);
-    p->endY = *(u16 *)((*player) + 0x32) + 220;
+    p->endY = gGameState->positionY + 220;
     p->endZ = p->z + Div(800 * gUnk_086149C4[p->angle], 4096);
     p->dx = p->endX - p->startX;
     p->dy = p->endY - p->startY;

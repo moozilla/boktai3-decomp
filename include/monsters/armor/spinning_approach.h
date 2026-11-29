@@ -13,7 +13,9 @@ typedef struct Motion0818Object SpinningApproach;
 struct SpinningApproachOwner {
     u8 unknown0[0x5AC];
     u16 x, y, z;
-    u8 unknown5B2[0x10];
+    u8 unknown5B2[0xA];
+    u16 palette;
+    u8 unknown5BE[4];
     u8 flags;
 };
 

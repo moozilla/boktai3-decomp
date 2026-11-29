@@ -14,8 +14,7 @@ void Centipede_InitCollision(struct ChaseActor *actor)
     bodyOffset.x = 0;
     bodyOffset.y = 128;
     bodyOffset.z = 0;
-    SceneActorCollision_InitBody(actor, &bodySize, &bodyOffset, (void *)CentipedeBody_OnBodyContact,
-                                 actor);
+    SceneActorCollision_InitBody(actor, &bodySize, &bodyOffset, CentipedeBody_OnBodyContact, actor);
     attackSize.x = 64;
     attackSize.y = 100;
     attackSize.z = 64;
@@ -23,5 +22,5 @@ void Centipede_InitCollision(struct ChaseActor *actor)
     attackOffset.y = 128;
     attackOffset.z = 0;
     SceneActorCollision_InitAttack(actor, &attackSize, &attackOffset,
-                                   (void *)CentipedeBody_OnAttackCollision, 0, actor);
+                                   CentipedeBody_OnAttackCollision, 0, actor);
 }

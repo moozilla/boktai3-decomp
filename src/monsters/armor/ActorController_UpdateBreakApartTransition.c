@@ -49,13 +49,12 @@ static inline s32 FixToInt(s32 x)
 void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
 {
     u8 *p = (void *)actor;
-    u8 *s = p + 0xB40;
-    u8 st = *s;
+    u8 st = *(p + 0xB40);
 
     switch (st) {
         case 0:
             Armor_SetAnimationFromStart(actor, &gUnk_0824EE50[((actor->heading + 0x60) >> 6) & 3]);
-            (*s)++;
+            (*(p + 0xB40))++;
             p[0xB41] = st;
             {
                 struct ActorControllerMotion *r = &actor->colliderGroup.motion;
@@ -69,9 +68,9 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
                 Armor_SetAnimationFromStart(actor,
                                             &gUnk_0824EE60[((actor->heading + 0x60) >> 6) & 3]);
                 {
-                    u32 next = *s + 1;
+                    u32 next = *(p + 0xB40) + 1;
                     u32 zero = 0;
-                    *s = next;
+                    *(p + 0xB40) = next;
                     p[0xB41] = zero;
                     actor->actionCounter = zero;
                 }
@@ -81,16 +80,14 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
         case 2: {
             u8 zero;
             struct ContactCollider *c;
-            u8 *t = p + 0xB42;
-            if (*t <= 0x1D)
+            if (*(p + 0xB42) <= 0x1D)
                 break;
             {
-                u16 *f = (u16 *)(p + 0xB32);
-                u32 v = *f;
+                u32 v = *((u16 *)(p + 0xB32));
                 u32 m = 0x80;
                 zero = 0;
                 m |= v;
-                *f = m;
+                *((u16 *)(p + 0xB32)) = m;
             }
             ActorPalette_Reset(p);
             *(u32 *)(p + 0xBC) |= 1;
@@ -103,8 +100,8 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
             SceneCombatActor_SpawnBouncingEffect(p);
             ActorMarker_LaunchFragments(p, 1);
             SpriteColliderGroup_ResetActiveParts(p + 0xB58);
-            (*s)++;
-            *t = zero;
+            (*(p + 0xB40))++;
+            *(p + 0xB42) = zero;
             SetLayers(p);
             actor->shakeStrength = 0x14;
             *(u16 *)(p + 0x196) &= ~4;
@@ -121,13 +118,12 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
             p[0x1D2] = Math_Atan2(gGameState->positionX - *(s16 *)(p + 0x48),
                                   gGameState->positionZ - *(s16 *)(p + 0x4C));
         }
-        case 3: {
-            u8 *t = p + 0xB42;
-            if ((*t & 3) == 0) {
+        case 3:
+            if ((*(p + 0xB42) & 3) == 0) {
                 Armor_SpawnRandomDirectionalParticle(p);
                 Sound_PlaySongChecked(0x16E);
             }
-            if (*t > 0x1D) {
+            if (*(p + 0xB42) > 0x1D) {
                 {
                     u16 four;
                     p[0xB40] = 0xFF;
@@ -141,7 +137,6 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
                 }
             }
             break;
-        }
     }
     if (*(p + 0xB44) != 0) {
         Camera_RequestShake(0x80);

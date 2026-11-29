@@ -12,16 +12,15 @@ u32 ProjectileEmitter_EmitAttackFrame(struct PinkSpineState *popbud)
 {
     struct ContactPosition position;
     struct ContactPosition offset;
+    u32 sample;
     if (!popbud->f13A) {
         if ((s32)popbud->age <= 8) {
             Popbud_ProjectileOrigin(&position, popbud);
-            {
-                u32 sample = (u32)gRandomTable;
-                sample = ParticleRandom_ReadDirectSample((const u16 *)sample);
-                offset.x = (sample & 15) - 8;
-                offset.y = 0;
-                offset.z = (ParticleRandom_ReadDirectSample(gRandomTable) & 15) - 8;
-            }
+            sample = (u32)gRandomTable;
+            sample = ParticleRandom_ReadDirectSample((const u16 *)sample);
+            offset.x = (sample & 15) - 8;
+            offset.y = 0;
+            offset.z = (ParticleRandom_ReadDirectSample(gRandomTable) & 15) - 8;
             if (popbud->age & 1)
                 SpriteEffectController_Create(&position, &offset, 0x61F9, 0x31F4, 8, 0x200, 9,
                                               0x1C6, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0);

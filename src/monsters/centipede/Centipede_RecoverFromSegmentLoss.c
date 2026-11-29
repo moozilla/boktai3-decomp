@@ -24,37 +24,37 @@ static inline void ClearMotionFlags(struct ChaseActor *actor, u32 mask)
 // gcse's PRE computes the field addresses of the idle-control stores above the trail loop
 // (its stack slots follow the hash-table order of a 65-bucket table), and cse2 turns the
 // motion-flags address into a copy of the one the head computed through MotionFlags.
-u32 Centipede_RecoverFromSegmentLoss(struct ChaseActor *p)
+u32 Centipede_RecoverFromSegmentLoss(struct ChaseActor *actor)
 {
-    struct TentacleBody *body = p->base.context;
+    struct TentacleBody *body = actor->base.context;
     s32 count;
-    if (p->base.reactionSoundVariant == 0)
+    if (actor->base.reactionSoundVariant == 0)
         Sound_PlaySong(0x211);
     else
         Sound_PlaySong(0x19c);
-    ClearHalf(MotionFlags(p), ~0x100);
+    ClearHalf(MotionFlags(actor), ~0x100);
     {
         u16 bit = 4;
-        bit = bit | body->attackFlags;
+        bit |= body->attackFlags;
         body->attackFlags = bit;
     }
     body->hitReactionTimer = 240;
     {
-        u16 value = p->base.colliderA.responseValue + 30;
-        p->base.colliderA.responseValue = value;
+        u16 value = actor->base.colliderA.responseValue + 30;
+        actor->base.colliderA.responseValue = value;
     }
     body->unknown8F4 = 16;
-    ClearWord(&p->base.statusFlags, ~0x100000);
-    ClearHalf(MotionFlags(p), ~1);
-    count = Div(p->base.health, body->healthPerSegment);
+    ClearWord(&actor->base.statusFlags, ~0x100000);
+    ClearHalf(MotionFlags(actor), ~1);
+    count = Div(actor->base.health, body->healthPerSegment);
     while (count < body->spreadStage) {
-        ActorTrail_RemoveLastSegment(p);
+        ActorTrail_RemoveLastSegment(actor);
         count++;
     }
-    ClearMotionFlags(p, ~0x20);
-    Chase_SetCtl(p, SceneActorControl_OnIdle, 16);
-    Chase_SetBehavior(p, 5);
-    p->base.body.direction = p->base.tracking.heading;
-    p->base.field2C2 = 64;
+    ClearMotionFlags(actor, ~0x20);
+    Chase_SetCtl(actor, SceneActorControl_OnIdle, 16);
+    Chase_SetBehavior(actor, 5);
+    actor->base.body.direction = actor->base.tracking.heading;
+    actor->base.field2C2 = 64;
     return 1;
 }

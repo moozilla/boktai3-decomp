@@ -24,12 +24,12 @@ void Axe_LatchColliderContact(void *a, void *b, struct Axe *s)
     if (!(s->flagsCAB & 1)) {
         s->flagsCAB |= 1;
         {
-            struct ContactCollider *p = &s->chase.base.colliderB;
-            p->flags |= 4;
+            struct ContactCollider *p;
+            (&s->chase.base.colliderB)->flags |= 4;
         }
         {
-            struct ContactCollider *p = &s->chase.base.colliderA;
-            p->flags |= 4;
+            struct ContactCollider *p;
+            (&s->chase.base.colliderA)->flags |= 4;
         }
     }
 }
@@ -91,7 +91,7 @@ void Axe_OnBodyContact(struct SceneActorBehaviorContactView *source,
             body->flags |= 4;
             ++i;
         } while (Axe_ContactIndex(i) <= 2);
-        SceneActorChase_SetControl(actor, (void *)ActorPhase_UpdateReverseFlicker, 0x2F);
+        SceneActorChase_SetControl(actor, ActorPhase_UpdateReverseFlicker, 0x2F);
         context->reactionCount = 0;
     }
 }
@@ -117,29 +117,29 @@ void ActorPhase_UpdateTimedFlicker(struct ChaseActor *s, s32 frame);
 
 s32 Div(s32, s32);
 
-void SceneActor_AdvanceOffsetApproach(struct ChaseActor *p)
+void SceneActor_AdvanceOffsetApproach(struct ChaseActor *actor)
 {
-    struct SceneActorApproachContext *context = p->base.context;
+    struct SceneActorApproachContext *context = actor->base.context;
     struct ContactPosition difference;
-    struct ContactPosition *current, *destination;
-    if (SceneActorReaction_TakePrepared(p)) {
+    struct ContactPosition *current;
+    if (SceneActorReaction_TakePrepared(actor)) {
         context->stateED2 = 0;
-        context->destination = p->base.body.position;
+        context->destination = actor->base.body.position;
         context->destination.x -= 256;
-        context->current = p->base.body.position;
+        context->current = actor->base.body.position;
         context->motionMode = 0;
         context->remaining = context->duration;
         context->flagsCAB = 0;
-        Axe_SetAuxiliarySpriteRenderState(p, context->trail, 316);
+        Axe_SetAuxiliarySpriteRenderState(actor, context->trail, 316);
     }
     current = &context->current;
-    ActorPhase_EmitTrailSprite(p, current, context->motionMode);
-    Axe_UpdateTrailColliders(p);
+    ActorPhase_EmitTrailSprite(actor, current, context->motionMode);
+    Axe_UpdateTrailColliders(actor);
     Vanargand_Difference(&difference, &context->destination, current);
     current->x += Div(difference.x, context->remaining);
     context->remaining--;
     if (!context->remaining) {
-        SceneActorChase_SetControl(p, ActorPhase_UpdateTimedFlicker, 43);
+        SceneActorChase_SetControl(actor, ActorPhase_UpdateTimedFlicker, 43);
     }
 }
 
@@ -208,15 +208,15 @@ static inline s32 Axe_RandomByte(void)
 
 /* Orbit the actor and its auxiliary sprite around a moving shared center. */
 
-void Axe_UpdateOrbitAttack(struct ChaseActor *p, s32 frame)
+void Axe_UpdateOrbitAttack(struct ChaseActor *actor, s32 frame)
 {
-    struct Axe *data = p->base.context;
+    struct Axe *data = actor->base.context;
     struct ContactPosition delta;
     struct ContactPosition *position;
     u8 entered;
     s32 difference, absolute;
-    entered = SceneActorControl_TakeFlag(&p->base.field2B2);
-    position = &p->base.body.position;
+    entered = SceneActorControl_TakeFlag(&actor->base.field2B2);
+    position = &actor->base.body.position;
     if (entered) {
         data->flagsCAB |= 2;
         data->angle = 0;
@@ -231,7 +231,7 @@ void Axe_UpdateOrbitAttack(struct ChaseActor *p, s32 frame)
     }
     position->x = data->center.x +
                   Math_ShiftTowardZero(gUnk_086149C4[(data->angle + 64) & 255] * data->radius, 12);
-    p->base.body.position.z =
+    actor->base.body.position.z =
         data->center.z + Math_ShiftTowardZero(gUnk_086149C4[data->angle] * data->radius, 12);
     data->auxiliarySprite.position.x =
         data->center.x +
@@ -287,14 +287,14 @@ void Axe_UpdateOrbitAttack(struct ChaseActor *p, s32 frame)
         data->center.x += Math_ShiftTowardZero(gUnk_086149C4[(data->heading + 64) & 255] * 2, 12);
         data->center.z += Math_ShiftTowardZero(gUnk_086149C4[data->heading] * 2, 12);
         if (data->flagsCAB & 4) {
-            struct DisplaySequenceSprite *sprite = p->base.drawable;
+            struct DisplaySequenceSprite *sprite = actor->base.drawable;
             u32 previous;
             sprite->flags |= 2;
             data->auxiliarySprite.flags |= 2;
             previous = sprite->attribute;
             sprite->attribute = previous - 6;
             data->auxiliarySprite.attribute += 6;
-            if ((s32)previous < ((struct DisplaySequenceSprite *)p->base.drawable)->attribute)
+            if ((s32)previous < ((struct DisplaySequenceSprite *)actor->base.drawable)->attribute)
                 Sound_PlaySong(0x169);
             if (data->flagsCAB & 4) {
                 if (frame < 480)
@@ -311,19 +311,19 @@ void Axe_UpdateOrbitAttack(struct ChaseActor *p, s32 frame)
         }
     }
     data->angle += Math_ShiftTowardZero(data->speed * (s8)data->direction, 4);
-    Axe_UpdateAttackColliderPositions(p);
+    Axe_UpdateAttackColliderPositions(actor);
     if (data->flagsCAB & 1) {
-        SceneActorChase_SetControl(p, ActorPhase_UpdateAcceleratingTrail, 0x2E);
+        SceneActorChase_SetControl(actor, ActorPhase_UpdateAcceleratingTrail, 0x2E);
     } else if (frame > 1000) {
         s32 i;
         u32 stride = sizeof(struct ContactCollider);
         {
-            struct ContactCollider *c = &p->base.colliderB;
-            c->flags |= 4;
+            struct ContactCollider *c;
+            (&actor->base.colliderB)->flags |= 4;
         }
         {
-            struct ContactCollider *c = &p->base.colliderA;
-            c->flags |= 4;
+            struct ContactCollider *c;
+            (&actor->base.colliderA)->flags |= 4;
         }
         i = 0;
         do {
@@ -337,6 +337,6 @@ void Axe_UpdateOrbitAttack(struct ChaseActor *p, s32 frame)
             body->flags |= 4;
             ++i;
         } while (Axe_ContactIndex(i) <= 2);
-        SceneActorChase_SetControl(p, ActorPhase_UpdateReverseFlicker, 0x2F);
+        SceneActorChase_SetControl(actor, ActorPhase_UpdateReverseFlicker, 0x2F);
     }
 }

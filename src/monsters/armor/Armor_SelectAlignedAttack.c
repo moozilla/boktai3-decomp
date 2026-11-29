@@ -55,8 +55,11 @@ void Armor_SelectAlignedAttack(struct ArmorSelection *p)
                     ActorController_SetBehavior(p, 12);
                     break;
                 }
-                if (y > 127)
-                    goto far;
+                if (y > 127) {
+                    ActorController_SetBehaviorIfFinished(p, 2);
+
+                    break;
+                }
                 if (x == 0) {
                     ARMOR_BRANCH_OUTSIDE_GRID(az, 1, far);
                     if (Armor_IsNearSavedPosition(p))
@@ -92,8 +95,7 @@ void Armor_SelectAlignedAttack(struct ArmorSelection *p)
                 if (x && z)
                     *decision = 0;
                 else {
-                    u32 action = p->behavior;
-                    if ((((u8)(action - 10)) > 1) && (action != 13))
+                    if ((((u8)(p->behavior - 10)) > 1) && (p->behavior != 13))
                         ActorController_SetBehavior(p, 10);
                 }
                 break;

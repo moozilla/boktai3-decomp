@@ -61,6 +61,11 @@ void Armor_UpdateAction30(struct ArmorActionController *p)
     }
 }
 
+struct ArmorTrackingTarget {
+    u8 pad[0x30];
+    s16 x, y, z;
+};
+
 struct Armor {
     u8 pad0[0x48];
     s16 x, y, z;
@@ -80,8 +85,8 @@ void Armor_UpdateFacingAction(struct Armor *p, s32 alternate)
 {
     switch (p->state) {
         case 0: {
-            s32 direction = (Math_Atan2(*(s16 *)(gGameState + 0x30) - p->x,
-                                        *(s16 *)(gGameState + 0x34) - p->z) +
+            s32 direction = (Math_Atan2(((struct ArmorTrackingTarget *)gGameState)->x - p->x,
+                                        ((struct ArmorTrackingTarget *)gGameState)->z - p->z) +
                              32) &
                             0xc0;
             if (p->direction != direction) {
@@ -144,11 +149,6 @@ struct ArmorTrackingActor {
     u8 ready;
     u8 padb42[3];
     u8 delay;
-};
-
-struct ArmorTrackingTarget {
-    u8 pad[0x30];
-    s16 x, y, z;
 };
 
 void ActorController_StartTurn(void *, u32);

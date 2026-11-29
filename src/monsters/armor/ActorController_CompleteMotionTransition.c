@@ -8,13 +8,12 @@ void ActorPalette_DisableCallbacks(u8 *);
 
 void ActorController_CompleteMotionTransition(struct SceneCombatActor *actor)
 {
-    u8 *p = (void *)actor;
-    u8 *state = p + 0xB40;
+    u8 *state = ((void *)actor) + 0xB40;
     if (*state == 0) {
         Armor_SetAnimationFromStart(actor, &gUnk_0824EEF0[((actor->heading + 0x60) >> 6) & 3]);
         *state = 255;
         actor->actionReady = 1;
-        SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)p);
+        SceneCombatActor_SelectFirstCollider(actor);
         actor->flags &= ~0x20;
 
         switch (actor->kind) {
@@ -24,7 +23,7 @@ void ActorController_CompleteMotionTransition(struct SceneCombatActor *actor)
             case 9:
             case 13:
             case 15:
-                ActorPalette_DisableCallbacks(p);
+                ActorPalette_DisableCallbacks((void *)actor);
                 break;
         }
     }

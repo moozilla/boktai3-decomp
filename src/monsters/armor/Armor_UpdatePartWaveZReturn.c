@@ -7,7 +7,7 @@ s32 Div(s32, s32);
 void Armor_UpdatePartWaveZReturn(struct Motion0818Object *p)
 {
     s32 wave;
-    p->rotation += (u8)p->byte1DD;
+    p->rotation += p->byte1DD;
     wave = (gUnk_086149C4[(0x100 - p->timer) & 0xff] >> 3) * p->turnDirection;
     p->x = p->startX + Div(p->dx * p->timer, 128);
     p->y = p->startY + Div(p->dy * p->timer, 128);

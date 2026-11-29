@@ -208,14 +208,14 @@ void Ivy_UpdateGrabAttack(struct ChaseActor *actor)
             pos.z = actor->base.body.position.z + gUnk_08606384[flip][anim->index].z;
             target = (void *)actor->base.tracking.target;
             if (target->mode <= 3) {
-                Player_BeginPositionRequest((void *)gPlayers[target->mode], (void *)&pos, 0, 0,
-                                            flip, 0, 0, 0, 0);
+                Player_BeginPositionRequest(gPlayers[target->mode], (void *)&pos, 0, 0, flip, 0, 0,
+                                            0, 0);
             } else if (target->mode == 4) {
                 struct ChaseActor *victim = target->owner;
                 victim->base.colliderA.responseValue = 0;
                 SceneActorTerrain_ClearCollisionTimers((void *)victim);
                 HalfwordFlags_Clear(&victim->base.motionFlags, 0x20);
-                SceneActorReaction_ApplyHitResponse(victim, 0, (void *)&pos, 0, flip, 0);
+                SceneActorReaction_ApplyHitResponse(victim, 0, &pos, 0, flip, 0);
             }
             {
                 struct Ivy *context = actor->base.context;
@@ -435,7 +435,7 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
                                             0x3C, 0, 0, 0);
                 ClearHeld(context);
                 SceneActorChase_SetBehavior(actor, 2);
-                SceneActorChase_SetControl(actor, (void *)Ivy_UpdateActiveState, 0x22);
+                SceneActorChase_SetControl(actor, Ivy_UpdateActiveState, 0x22);
                 return;
             }
             status = Ivy_GetAnimationStatus(actor);
@@ -482,89 +482,6 @@ void Ivy_BeginRelease(struct ChaseActor *actor)
     }
     if (actor->base.restart)
         actor->base.stepDone = 1;
-}
-
-struct IvyTransitionActor {
-    u8 unknown0[0x59];
-    u8 direction;
-    u8 unknown5A[0x8F];
-    u8 savedDirection;
-    u8 unknownEA[0x1A];
-    u32 motion;
-    u8 unknown108[0xC];
-    u32 flags;
-    u8 unknown118[0x22];
-    u16 blendFlags;
-    u8 unknown13C[0xE0];
-    void (*callback)(void);
-    u8 unknown220[0x88];
-    u8 phase;
-    u8 subphase;
-    u8 phaseFlags;
-    u8 unknown2AB[0x1];
-    u32 phaseFrames;
-    u8 active;
-    u8 restart;
-    u8 prepared;
-    u8 complete;
-    u8 unknown2B4[0x1];
-    u8 kind;
-    u8 unknown2B6[0x12];
-    u16 timer;
-    u8 unknown2CA[0x2];
-    u32 controlFlags;
-    u8 unknown2D0[0x4];
-    u16 animationFlags;
-};
-
-struct IvyTransitionAnimation {
-    u8 unknown0[7];
-    u8 mode;
-    u16 count;
-    u8 unknownA[4];
-    u16 frame;
-};
-
-static inline void Ivy_SetHalf(u8 *p, u32 offset, u32 mask)
-{
-    u32 value = mask;
-    u16 *field = (void *)(p + offset);
-    value |= *field;
-    *field = value;
-}
-
-static inline void Ivy_ClearWord(u8 *p, u32 offset, u32 bits)
-{
-    u32 *field = (void *)(p + offset);
-    s32 mask = ~bits;
-    *field &= mask;
-}
-
-static inline void Ivy_SetBlend(u8 *p)
-{
-    u16 *field = (void *)(p + 0x13A);
-    u32 old = *field;
-    u32 value = 4;
-    value |= old;
-    value &= 0xFFF7;
-    *field = value;
-}
-
-static inline void Ivy_EnterActive(u8 *p, void (*callback)(void), u32 kind)
-{
-    struct ChaseActor *actor = (void *)p;
-    SceneActorChase_SetControl(actor, callback, kind);
-    SceneActorChase_SetBehavior(actor, 0);
-}
-
-static inline void Ivy_ClearHalf(u8 *p, u32 offset, u32 bits)
-{
-    struct IvyHalf {
-        u16 value;
-    };
-    struct IvyHalf *field = (void *)(p + offset);
-    s32 mask = ~bits;
-    field->value &= mask;
 }
 
 void SceneActorControl_UpdateAnimationTransition(struct ChaseActor *actor, s32 frame)
@@ -672,20 +589,6 @@ static inline s32 Clamp(s32 v)
 static inline s32 Scale(s32 n)
 {
     return n >= 0 ? n >> 12 : -((-n) >> 12);
-}
-
-static inline u32 Masked16(u16 *p, u32 maskInput)
-{
-    u32 mask = maskInput;
-    return *p & mask;
-}
-
-static inline u8 TestBits(u32 *p, u32 maskInput)
-{
-    u32 mask = maskInput;
-    if (*p & mask)
-        return 1;
-    return 0;
 }
 
 static inline u32 Flag(struct ChaseActor *actor, u32 maskInput, u32 off)
@@ -944,11 +847,8 @@ void Ivy_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         source.encoded.page = (u8)(RANDOM_TABLE_ADDR >> 16);
         source.encoded.region = (u8)(RANDOM_TABLE_ADDR >> 24);
         table = ReadSparkTable(&source);
-        {
-            u8 firstCount = SceneActorEffects_NextSparkCount(table);
-            SceneActorEffects_SpawnDefeatSparks(actor, (const struct ContactPosition *)&range,
-                                                table, firstCount);
-        }
+        SceneActorEffects_SpawnDefeatSparks(actor, (const struct ContactPosition *)&range, table,
+                                            SceneActorEffects_NextSparkCount(table));
         category = actor->base.category;
         categoryp = &actor->base.category;
         if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
@@ -1058,7 +958,7 @@ void Ivy_WaitForHold(struct ChaseActor *actor)
 
 void Ivy_ClearAnimationRestartFlag(struct ChaseActor *actor)
 {
-    if (actor->base.field2B1 != 0)
+    if (actor->base.field2B1)
         actor->base.field2B1 = 0;
 }
 
@@ -1236,7 +1136,7 @@ void Ivy_TickDrawable(struct ChaseActor *actor)
         ((struct DisplaySequenceSprite *)actor->base.drawable)->position =
             actor->base.body.position;
     else
-        *(struct ContactPosition *)((u8 *)actor->base.drawable + 0x40) = actor->base.body.position;
+        *(struct ContactPosition *)(actor->base.drawable + 0x40) = actor->base.body.position;
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
     drawable = actor->base.drawable;
     DisplaySequence_StepState(drawable, &drawable->sequence);
@@ -1285,8 +1185,7 @@ void *SceneActor_FindNearbyPlayerTarget(struct ChaseActor *actor)
     s32 i;
     u32 flags;
     {
-        struct Player **g0 = (struct Player **)0x02000580;
-        struct Player *player = g0[0];
+        struct Player *player = ((struct Player **)0x02000580)[0];
         u32 mask = 0x10000;
         flags = player->statusFlags;
         if (mask & flags) {
@@ -1301,8 +1200,7 @@ void *SceneActor_FindNearbyPlayerTarget(struct ChaseActor *actor)
         struct ContactPosition *delta = &difference;
         const struct ContactPosition *origin = &actor->base.body.position;
         slot = gPlayers;
-        i = 0;
-        do {
+        for (i = 0; i >= 0; i--) {
             struct Player *player = *slot;
             if (player && !(player->statusFlags & blocked) && player->positionResetValue == 0) {
                 s32 distance;
@@ -1317,8 +1215,7 @@ void *SceneActor_FindNearbyPlayerTarget(struct ChaseActor *actor)
                 }
             }
             slot++;
-            i--;
-        } while (i >= 0);
+        }
     }
     return target;
 }
@@ -1382,20 +1279,19 @@ s32 Ivy_FindAdjacentTarget(struct ChaseActor *actor, s32 mode)
         return 0;
     cell = CellIndex(&target->position);
     if (mode == 1) {
-        u32 here = actor->base.terrainCell;
-        if (here + 1 == cell) {
+        if (actor->base.terrainCell + 1 == cell) {
             actor->base.body.direction = 0;
             return Keep(actor, target);
         }
-        if (here - 1 == cell) {
+        if (actor->base.terrainCell - 1 == cell) {
             actor->base.body.direction = 0x80;
             return Keep(actor, target);
         }
-        if (here + MAP_WIDTH == cell) {
+        if (actor->base.terrainCell + MAP_WIDTH == cell) {
             actor->base.body.direction = 0x40;
             return Keep(actor, target);
         }
-        if (here - MAP_WIDTH == cell) {
+        if (actor->base.terrainCell - MAP_WIDTH == cell) {
             actor->base.body.direction = 0xC0;
             return Keep(actor, target);
         }
@@ -1737,7 +1633,7 @@ s32 Ivy_Init(void *object)
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
-    if (Script_GetKeywordValue('S', 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
+    if (Script_GetKeywordValue('S', 0) || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     if (actor->base.drawableKind == 0)
@@ -1846,11 +1742,6 @@ s32 SceneActor_LowerColorRedPeak(struct PhaseObject *actor)
     return 0;
 }
 
-static inline u16 color_FadeRed(struct PhaseObject *p)
-{
-    return ((u32)p->blue << 10) | ((u32)p->green << 5) | (u32)p->red;
-}
-
 s32 ColorPulse_FinishRedFade(struct PhaseObject *p);
 
 s32 ColorPulse_FadeRed(struct PhaseObject *p)
@@ -1862,11 +1753,6 @@ s32 ColorPulse_FadeRed(struct PhaseObject *p)
     }
     p->color = (p->blue << 10) | (p->green << 5) | p->red;
     return 0;
-}
-
-static inline u16 color_FinishRedFade(struct PhaseObject *p)
-{
-    return ((u32)p->blue << 10) | ((u32)p->green << 5) | (u32)p->red;
 }
 
 s32 Ivy_InitColorTransition(struct PhaseObject *p);
@@ -1890,7 +1776,7 @@ s32 ColorPulse_FinishRedFade(struct PhaseObject *p)
 s32 Ivy_WaitForColorRelease(struct PhaseObject *s)
 {
     s32 r;
-    if (s->pulseMode != 0)
+    if (s->pulseMode)
         r = 1;
     else {
         s->phaseUpdate = (void *)SceneActor_LowerColorRedPeak;
@@ -1938,11 +1824,6 @@ extern const s16 gUnk_086149C4[];
 extern const s32 gUnk_08606428[];
 
 s32 Collider_Refresh(void *);
-
-static inline void Armor_CopyRadius(const s32 **out, const s32 *radius)
-{
-    *out = radius;
-}
 
 void Armor_UpdateOrbitingColliders(struct PhaseObject *actor)
 {
@@ -2042,7 +1923,7 @@ void PlayerStats_AddContactHundredths(void *, void *, s32);
 void ColorPulse_ApplyContact(struct ContactCollider *a, struct ContactCollider *b,
                              struct PhaseObject *p)
 {
-    if (p->update == (void *)Ivy_UpdateDefeatBurst)
+    if (p->update == Ivy_UpdateDefeatBurst)
         return;
     if (p->colliderB.responseValue) {
         if (p->damageKind) {
@@ -2053,12 +1934,10 @@ void ColorPulse_ApplyContact(struct ContactCollider *a, struct ContactCollider *
         Collision_CalculateDamageResponse(a, b);
         b->responseValue = a->responseValue;
         if (!p->hitUpdate) {
-            u32 damage = b->cost;
-            u32 flags = a->reactionFlags;
-            if (damage || (flags & 0x40)) {
+            if (b->cost || (a->reactionFlags & 0x40)) {
                 u32 source = a->statRewardFlags;
                 p->hitResponseD60 = source;
-                p->hitResponseD64 = flags;
+                p->hitResponseD64 = a->reactionFlags;
                 p->hitResponseD68 = a->contactFlags;
                 p->flashTimer = 8;
                 p->hitUpdate = (void *)Sword_UpdateBodyPaletteRestore;

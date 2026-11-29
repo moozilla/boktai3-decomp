@@ -34,11 +34,9 @@ void MuspellHead_ApplyHitReaction(struct ContactCollider *source, struct Contact
                                      &head->bodyCollider.position, &head->bodyCollider.offset, 1);
             SceneHud_SetTimedState(head->parent, head->health, head->maximumHealth, head->hudMode,
                                    head->bodyCollider.costFlags == 4, head->hudValue);
-            if (source->reactionFlags & 0x40)
-                goto sparks;
         }
-        PlayerStats_AddContactHundredths(source, hit, 0);
-    sparks:
+        if (!(source->reactionFlags & 0x40))
+            PlayerStats_AddContactHundredths(source, hit, 0);
         if (source->reactionFlags & head->damageFlags) {
             struct {
                 struct SceneVec position, velocity;
