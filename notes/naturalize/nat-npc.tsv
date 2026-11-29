@@ -3615,3 +3615,4 @@ src/link/wireless/rfu_manager/sub_082247CC.c	sub_082247CC	minor	-	1	state, messa
 src/link/wireless/rfu_manager/RfuManager_FinishSlotReception.c	RfuManager_FinishSlotReception	minor	-	1	state, message and RFU slot constants named from the SDK; REG_IME and real RFU structs where used
 src/link/wireless/rfu_manager/RfuManager_StartConnect.c	RfuManager_StartConnect	minor	minor	1	unchanged: for-loop forms of the list scan differ (116 bytes)
 src/link/wireless/rfu_manager/sub_082247CC.c	sub_082247CC	minor	-	1	linter reads the REG_IME save as a literal local; marked as the standard critical-section idiom
+src/link/wireless/rfu_manager/sub_082247CC.c	sub_082247CC	minor	-	1	concession-ok on the REG_IME save
