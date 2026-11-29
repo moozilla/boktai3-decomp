@@ -1467,25 +1467,25 @@ void Mummy_ResumeDelayedRoute(struct ChaseActor *actor)
 
 // confidence=low: follows a navigation descriptor, switching between acceleration and turning.
 
-void Mummy_UpdateDescriptorPursuit(struct ChaseActor *a)
+void Mummy_UpdateDescriptorPursuit(struct ChaseActor *actor)
 {
-    struct SceneActorChaseGroup *group = &a->group;
+    struct SceneActorChaseGroup *group = &actor->group;
     s32 motion;
-    SceneActorControl_TakeStateEntry(a);
-    if ((u8)Callback_InvokeActor(a, a->base.contactQuery.opaque))
+    SceneActorControl_TakeStateEntry(actor);
+    if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
-    motion = Callback_InvokeActor(a, a->base.animationQuery.opaque);
-    SceneActorTurn_ApplyActorDuration(a);
+    motion = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
+    SceneActorTurn_ApplyActorDuration(actor);
     if (!NavMesh_ConsumeProbeEvent(group->route)) {
-        if (SceneActorBehavior_AccelerateTowardDescriptor(a, group->route, 32, 32, motion)) {
-            SceneActorChase_SetBehavior(a, 0x12);
+        if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, motion)) {
+            SceneActorChase_SetBehavior(actor, 0x12);
             return;
         }
     } else {
-        if (SceneActorBehavior_RequestDescriptorTurn(a, group->route, 32, 32, motion))
-            Chase_SetBehavior(a, 0x11);
+        if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, motion))
+            Chase_SetBehavior(actor, 0x11);
     }
-    a->base.counter2AC++;
+    actor->base.counter2AC++;
 }
 
 s32 Callback_InvokeActor(void *, void *);
