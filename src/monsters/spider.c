@@ -189,7 +189,7 @@ void Spider_AdvanceTurnAnimation(struct ChaseActor *actor)
                 goto turn;
         }
         actor->base.stepDone = 1;
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         return;
     turn:
         switch (direction) {
@@ -216,7 +216,7 @@ void Spider_AdvanceTurnAnimation(struct ChaseActor *actor)
     if (actor->base.restart) {
         actor->base.stepDone = 1;
         actor->base.body.direction = (Spider_ReadCardinal(actor->base.body.direction) << 6) - 64;
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     }
 }
 
