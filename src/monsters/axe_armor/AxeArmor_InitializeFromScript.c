@@ -144,12 +144,10 @@ s32 AxeArmor_InitializeFromScript(struct AxeArmor *p, void *parent)
     else
         p->interval = 60;
     if (Script_SeekToKeyword('h')) {
-        s32 v = Script_GetValue();
-        s8 *h = &p->facing;
-        *h = v;
-        *h = ((*h) - 1) / 2;
-        if (((u8)(*h)) > 3)
-            *h = 1;
+        p->facing = Script_GetValue();
+        p->facing = (p->facing - 1) / 2;
+        if (((u8)p->facing) > 3)
+            p->facing = 1;
     } else
         p->facing = 1;
     if (Script_SeekToKeyword('r'))
@@ -185,22 +183,18 @@ s32 AxeArmor_InitializeFromScript(struct AxeArmor *p, void *parent)
         p->hudTime = 0;
     p->parent = parent;
     {
-        struct DisplaySequenceSprite *earlySprite;
         s16 *x;
         s16 *z;
-        s8 *h;
         AnimData_Load(&p->graphics, 0x7e82);
-        earlySprite = &p->sprite;
-        Sprite_Init(earlySprite, &p->graphics, 1);
+        Sprite_Init(&p->sprite, &p->graphics, 1);
         x = &p->sprite.position.x;
         p->sprite.position = p->initialPosition;
-        h = &p->facing;
-        *x += offsets.e[*h].x << 2;
+        *x += offsets.e[p->facing].x << 2;
         z = &p->sprite.position.z;
-        *z += offsets.e[*h].z << 2;
+        *z += offsets.e[p->facing].z << 2;
         {
-            s32 facing = *h;
-            sprite = earlySprite;
+            s32 facing = p->facing;
+            sprite = &p->sprite;
             position = x;
             zp = z;
             if (facing <= 1)
@@ -234,8 +228,8 @@ s32 AxeArmor_InitializeFromScript(struct AxeArmor *p, void *parent)
     if ((*((s16 *)&p->initialDead)) == 0)
         AxeArmor_InitCollider(p);
     if (p->terrainEnabled && p->initialDead == 0) {
-        s32 cell = AxeArmor_CellIndex((struct SceneVec *)position);
-        TerrainModifiers_RegisterCell(&p->terrain, cell, 0, p->sprite.position.y >> 8, 0, 1);
+        TerrainModifiers_RegisterCell(&p->terrain, AxeArmor_CellIndex((struct SceneVec *)position),
+                                      0, p->sprite.position.y >> 8, 0, 1);
     }
     if (p->bodyEnabled) {
         SceneBody_Init(&p->body, p->parent, position, 0, 4, p);
