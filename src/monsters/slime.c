@@ -879,14 +879,12 @@ void Slime_SelectWanderTarget(struct ChaseActor *actor, u32 direction)
     struct Slime *context = actor->base.context;
     s32 tries, chosen;
     actor->base.body.direction = Slime_RandomDirection();
-    /* The selected exit preserves the original loop rotation in agbcc. */
     for (tries = 0; tries <= 3; tries++) {
         chosen = Slime_ForwardCell(actor, 2);
         if (chosen != actor->base.terrainCell)
-            goto selected;
+            break;
         actor->base.body.direction += 64;
     }
-selected:
     actor->base.body.direction = direction;
     SceneActorTerrain_GetCenter(chosen, &center);
     context->wanderTarget.position = center;
