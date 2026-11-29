@@ -3145,31 +3145,31 @@ void SceneActorApproach_UpdateRange(struct ChaseActor *actor)
 
 /* Skeleton_UpdateTargetTransition: skeleton variant of the target-motion transition */
 
-void Skeleton_UpdateTargetTransition(struct ChaseActor *a)
+void Skeleton_UpdateTargetTransition(struct ChaseActor *actor)
 {
-    struct Skeleton *c = a->base.context;
-    if (!SceneActorReaction_TakePrepared(a)) {
+    struct Skeleton *context = actor->base.context;
+    if (!SceneActorReaction_TakePrepared(actor)) {
         u32 flag = 0x100;
-        u32 value = c->actionFlags & flag;
-        u32 *flags = &c->actionFlags;
+        u32 value = context->actionFlags & flag;
+        u32 *flags = &context->actionFlags;
         if (IsActive(value)) {
-            if (a->base.tracking.distance > c->farDistance) {
-                Skeleton_ReturnToBehavior(a, 17);
+            if (actor->base.tracking.distance > context->farDistance) {
+                Skeleton_ReturnToBehavior(actor, 17);
                 {
-                    s32 angle = a->base.tracking.heading;
+                    s32 angle = actor->base.tracking.heading;
                     if (angle >= 0)
                         angle >>= 5;
                     else
                         angle = -(-angle >> 5);
-                    a->base.nextDirection = (angle + 3) & 7;
+                    actor->base.nextDirection = (angle + 3) & 7;
                 }
             } else {
                 s32 mask = ~0x100;
                 *flags &= mask;
-                Skeleton_SelectDistanceReaction(a);
+                Skeleton_SelectDistanceReaction(actor);
             }
         } else
-            SceneActorAnimation_SelectDirectionalEntry(&a->base, 1);
+            SceneActorAnimation_SelectDirectionalEntry(&actor->base, 1);
     }
 }
 
