@@ -470,6 +470,8 @@ void Crow_SteerAroundPlayer(struct ChaseActor *actor)
     s32 step;
     s16 t1;
     s16 t2;
+    u8 *speed;
+    struct ContactPosition *out;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         ((struct ActorSprite *)actor->base.drawable)->flags |= 2;
         SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
@@ -532,11 +534,9 @@ void Crow_SteerAroundPlayer(struct ChaseActor *actor)
         if (step > 6)
             step = 6;
     }
-    {
-        u8 *speed = &state->speed;
-        struct ContactPosition *out = &velocity;
-        Crow_MakeSteeringVelocity(out, actor->base.body.direction, *speed);
-    }
+    speed = &state->speed;
+    out = &velocity;
+    Crow_MakeSteeringVelocity(out, actor->base.body.direction, *speed);
     actor->base.body.motion = velocity;
     if (!state->turnDelay) {
         if ((Crow_NormalizeHeading(angle - actor->base.body.direction)) > 0)
