@@ -4044,3 +4044,4 @@ src/player/cutscene/player_cue_dispatch.c	PlayerCue_InitAttackCollider	minor	-	1
 src/player/core/PlayerContact_ComputeCost.c	PlayerContact_ComputeCost	minor	-	1	pass2: skipped: merging the response tails and the plain flag test mismatch
 src/scene/actor/scene_actors.c	SceneActors_UpdateAnimation	minor	-	1	pass2: int delta parameter retyped to the resource pointer; casts removed at callers
 src/scene/actor/scene_actors.c	SceneActors_CopyAvailablePosition	minor	-	1	pass2: output parameter typed as StateActorPos
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitControllerFromScript	minor	-	1	pass2: keyword ids written as characters
