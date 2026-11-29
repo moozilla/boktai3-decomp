@@ -37,13 +37,12 @@ void WirelessStatusMenu_LoadPrimaryBackground(struct WirelessStatusMenu *menu, u
 void WirelessStatusMenu_LoadStatusBackground(struct WirelessStatusMenu *menu, int layer)
 {
     void *resource = ScriptProc_Start(0xC091, 0xCF15);
+    struct PaletteResource *palette;
     menu->background = resource;
     Bg_SetupLayers(1, 0, resource, 0, 0, 1, &layer);
     BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
-    {
-        struct PaletteResource *palette = ScriptProc_Start(0x92B3, 0x26BB);
-        CpuSet(palette->banks, gBgPaletteBuffer, 256);
-    }
+    palette = ScriptProc_Start(0x92B3, 0x26BB);
+    CpuSet(palette->banks, gBgPaletteBuffer, 256);
 }
 
 void WirelessStatusMenu_UpdateIdleState(struct WirelessStatusMenu *menu)
