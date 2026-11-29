@@ -16,7 +16,8 @@ s32 Ratatosk_UpdateParticlePool(struct ParticlePool *pool)
 {
     s32 i;
     struct Particle *e;
-    s32 last;
+    struct ContactPosition *pos;
+    s16 *v;
     e = pool->particles;
     i = 0;
     do {
@@ -26,8 +27,7 @@ s32 Ratatosk_UpdateParticlePool(struct ParticlePool *pool)
             if (((s32(*)(struct Particle *, s32))cfg->callback)(e, i) == 1) {
                 RatatoskParticle_Remove(pool, e, i);
             } else {
-                u32 active = e->motionFlags & 1;
-                if (active) {
+                if (e->motionFlags & 1) {
                     struct ContactPosition *dst = &e->velocity;
                     s32 angle = cfg->angle;
                     s32 speed = cfg->mode;
@@ -37,19 +37,12 @@ s32 Ratatosk_UpdateParticlePool(struct ParticlePool *pool)
                     dst->z = Scale(gUnk_086149C4[angle & 255] * speed);
                     ClearFlags(~1, e);
                 }
-                {
-                    struct ContactPosition *pos = &sprite->position;
-                    pos->x += e->velocity.x;
-                    {
-                        s16 *v = &e->velocity.x;
-                        pos->y += v[1];
-                    }
-                    {
-                        s16 *v = &e->velocity.x;
-                        pos->z += v[2];
-                    }
-                    sprite->position.y -= e->fallSpeed >> 12;
-                }
+                pos = &sprite->position;
+                pos->x += e->velocity.x;
+                v = &e->velocity.x;
+                pos->y += v[1];
+                pos->z += v[2];
+                sprite->position.y -= e->fallSpeed >> 12;
                 PlayerCue_StepSequence(sprite, &e->sequence);
                 if (e->age >= cfg->duration)
                     RatatoskParticle_Remove(pool, e, i);
@@ -58,7 +51,6 @@ s32 Ratatosk_UpdateParticlePool(struct ParticlePool *pool)
         }
         i++;
         e++;
-        last = i;
-    } while (last <= 23);
+    } while (i <= 23);
     return 0;
 }
