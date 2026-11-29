@@ -3007,13 +3007,12 @@ void Axe_UpdateTrailFadeIn(struct ChaseActor *actor, s32 frame);
 void ActorGroup_BeginExtendedMotion(struct ChaseActor *actor)
 {
     struct Axe *group = actor->base.context;
+    u32 flag;
     if (Chase_TakeArrived(actor)) {
         SceneActorChase_SetControl(actor, Axe_UpdateTrailFadeIn, 0x27);
-        {
-            u32 flag = 0x100;
-            flag |= actor->base.motionFlags;
-            actor->base.motionFlags = flag;
-        }
+        flag = 0x100;
+        flag |= actor->base.motionFlags;
+        actor->base.motionFlags = flag;
         {
             u32 flag = 0x1000;
             group->flagsE4C |= flag;
