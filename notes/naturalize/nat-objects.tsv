@@ -991,3 +991,4 @@ src/objects/ice_boulders.c	IceBoulder_CreateFromScript	contrived	-	25	unchanged:
 src/objects/ice_boulders.c	IceBoulderPool_UpdateActors	contrived	-	20	unchanged: cursor/used pointer locals and slot helpers (struct loop reorders two invariant loads)
 src/objects/ice_boulders.c	IceBoulderPool_DestroyActors	contrived	-	8	unchanged: mask/pointer locals for the terrain flag (plain test/clear reloads in another order)
 src/objects/items/collectible/Collectible_IsNearPlayer.c	Collectible_IsNearPlayer	contrived	-	7	each branch returns explicitly; fail label and goto gone
+src/objects/items/sprite_drop/SpriteDrop_IsNearPlayer.c	SpriteDrop_IsNearPlayer	contrived	-	1	each branch returns explicitly; fail label and goto gone
