@@ -874,7 +874,7 @@ void SceneActor_ResetCollisionReaction(struct ChaseActor *actor)
 
 u8 Mimic_StartHitReaction(struct ChaseActor *actor)
 {
-    struct Mimic *ctx = actor->base.context;
+    struct Mimic *context = actor->base.context;
     if (actor->base.reactionSoundVariant == 0)
         Sound_PlaySong(0x211);
     else
@@ -889,7 +889,7 @@ u8 Mimic_StartHitReaction(struct ChaseActor *actor)
         if (HasMode(actor->base.context)) {
             SceneActorChase_SetReactionFlags(actor, 0x80);
             SceneActorChase_ClearBits(&((struct Mimic *)actor->base.context)->reactionFlags, 1);
-        } else if (actor->base.health < ctx->healthThreshold) {
+        } else if (actor->base.health < context->healthThreshold) {
             SceneActorChase_SetReactionFlags(actor, 0x80);
             SceneActorChase_ClearBits(&((struct Mimic *)actor->base.context)->reactionFlags, 1);
         }
