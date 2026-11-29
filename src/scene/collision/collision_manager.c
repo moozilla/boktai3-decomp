@@ -4,16 +4,15 @@ s32 Bounds_TestOverlap(struct BoundsPosition *position, struct ContactPosition *
                        struct BoundsPosition *otherPosition, struct ContactPosition *otherExtents)
 {
     s32 extent = extents->x + otherExtents->x;
-    if (position->x - extent > otherPosition->x || otherPosition->x - extent > position->x)
-        goto separated;
-    extent = extents->y + otherExtents->y;
-    if (position->y - extent > otherPosition->y || otherPosition->y - extent > position->y)
-        goto separated;
-    extent = extents->z + otherExtents->z;
-    if (position->z - extent > otherPosition->z || otherPosition->z - extent > position->z)
-        goto separated;
-    return 1;
-separated:
+    if (position->x - extent <= otherPosition->x && otherPosition->x - extent <= position->x) {
+        extent = extents->y + otherExtents->y;
+        if (position->y - extent <= otherPosition->y && otherPosition->y - extent <= position->y) {
+            extent = extents->z + otherExtents->z;
+            if (position->z - extent <= otherPosition->z &&
+                otherPosition->z - extent <= position->z)
+                return 1;
+        }
+    }
     return -1;
 }
 
