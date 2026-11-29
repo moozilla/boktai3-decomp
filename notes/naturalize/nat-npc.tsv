@@ -1116,3 +1116,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateRandomAnimation.c	Hresvelgr_UpdateRandomAni
 src/bosses/vanargand/Vanargand_UpdateCameraOffset.c	Vanargand_UpdateCameraOffset	contrived	contrived	0	same sign-split shift and out/position aliases as ColliderActor_UpdateCameraOffset; direct forms differ widely
 src/bosses/hresvelgr/Hresvelgr_CopyUpdateTable.c	Hresvelgr_CopyUpdateTable	contrived	contrived	0	the unused local table copy is in the ROM (stack copy with no reader); removing it removes code
 src/bosses/sabata/combat_commands.c	SabataState_UpdateSelectedAnimation	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,control-flow,decl-order) did not come out singly, no hand rewrite yet
+src/bosses/sabata/combat_commands.c	SabataState_BeginReverseAnimation	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,control-flow,decl-order) did not come out singly, no hand rewrite yet

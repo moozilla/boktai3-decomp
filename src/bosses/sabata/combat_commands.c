@@ -182,13 +182,12 @@ void SabataState_UpdateSelectedAnimation(struct SabataActorStateOwner *owner)
 void SabataState_BeginReverseAnimation(struct SabataActorStateOwner *owner)
 {
     struct SabataActorState *actor = &owner->actor;
+    u32 state;
     if (SabataState_TakeEntryTrigger(&owner->actor)) {
         actor->animationState = 3;
         SabataImpact_FindNearbyPoint(actor, &actor->movementTarget, (actor->direction + 128) & 255);
-        {
-            u32 state = 4;
-            owner->actor.state = state;
-        }
+        state = 4;
+        owner->actor.state = state;
     }
     if (Sabata_TakeReachedTarget(actor)) {
         Sabata_RequestRestart(&owner->actor);
