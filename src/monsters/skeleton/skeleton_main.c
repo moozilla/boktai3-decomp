@@ -288,8 +288,7 @@ void Skeleton_UpdateVisibilityFlicker(struct ChaseActor *actor)
             u32 active;
             active = state->actionFlags & mask;
             flags = &state->actionFlags;
-            active = SceneActorControl_TestFlags(active, ~0);
-            if (active) {
+            if (SceneActorControl_TestFlags(active, ~0)) {
                 ActorStatus_ClearDrawableFlags(actor, 1);
                 {
                     u32 mask = ~0x4000;
