@@ -1277,17 +1277,17 @@ void SceneActorTerrain_ResumeDrawable(struct ChaseActor *);
 
 void Octopus_BeginReturnToRoutePoint(struct ChaseActor *actor)
 {
+    struct SceneActorDelayedResponse *delay;
+    void *cb;
     SceneActorChase_SelectState(actor, 3, 0, 0);
     SceneActorChase_ResetStateEntry(actor);
-    {
-        struct SceneActorDelayedResponse *delay = (void *)&actor->group.saved;
-        void *cb = Octopus_ReturnToRoutePoint;
-        delay->delay = 60;
-        delay->control = cb;
-        delay->state = 3;
-        delay->phase = 0;
-        delay->behavior = 0;
-    }
+    delay = (void *)&actor->group.saved;
+    cb = Octopus_ReturnToRoutePoint;
+    delay->delay = 60;
+    delay->control = cb;
+    delay->state = 3;
+    delay->phase = 0;
+    delay->behavior = 0;
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
     SceneActorTerrain_ResumeDrawable(actor);
     ActorStatus_SetBodyBit(actor, 1);
