@@ -1466,8 +1466,7 @@ s32 Vanargand_InitializePartController(struct VanargandAttackPair *boss, void *o
             break;
 
         case 1:
-            i = 0;
-            do {
+            for (i = 0; i <= 1; i++) {
                 struct PairedSceneHalf *part = &boss->halves[i];
                 boss->halves[i].health = boss->halves[i].maxHealth;
                 part->sprite.flags &= ~1;
@@ -1475,8 +1474,7 @@ s32 Vanargand_InitializePartController(struct VanargandAttackPair *boss, void *o
                 Vanargand_MakeRadialVector(&boss->halves[i].offset, (s16)boss->halves[i].heading,
                                            (s16)boss->halves[i].scale);
                 Vanargand_RequestAction(&boss->halves[i], 2);
-                i++;
-            } while (i <= 1);
+            }
             break;
     }
 
