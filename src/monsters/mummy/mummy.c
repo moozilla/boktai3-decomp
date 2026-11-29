@@ -148,7 +148,7 @@ void Mummy_UpdateWalking(struct ChaseActor *actor)
 
 void Mummy_UpdateIdle(struct ChaseActor *actor)
 {
-    if (actor->base.field2B2 != 0)
+    if (actor->base.field2B2)
         actor->base.field2B2 = 0;
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
 }

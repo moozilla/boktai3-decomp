@@ -2061,3 +2061,4 @@ src/monsters/golem/golem_main.c	Golem_UpdateChargeRecovery	minor	-	0	automatic p
 src/monsters/golem/golem_main.c	Golem_UpdateRecoil	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,flag-accessor) did not come out that way
 src/monsters/golem/golem_2.c	Golem_TickFacingQuadrant	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,decl-order) did not come out that way
 src/monsters/golem/golem_2.c	Golem_UpdateEffectsAndContacts	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (flag-accessor) did not come out that way
+src/monsters/mummy/mummy.c	Mummy_UpdateIdle	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (control-flow) did not come out that way
