@@ -1260,3 +1260,4 @@ src/scene/camera/Camera_SnapTo.c	Camera_SnapTo	contrived	-	6	bare projection blo
 src/scene/camera/sub_082260D8.c	sub_082260D8	contrived	-	4	uses the shared SceneCamera_Project helper. Stays: casts of the u8* gActiveCamera global
 src/scene/camera/Camera_SetPosition.c	Camera_SetPosition	natural	-	2	uses the shared SceneCamera_Project helper instead of its own copy
 src/scene/camera/sub_08226CF8.c	sub_08226CF8	contrived	-	6	nested blocks and the gPlayers table/element pointer temps replaced by gPlayers[index]
+src/scene/camera/Camera_UpdatePositionMode.c	Camera_UpdatePositionMode	contrived	-	4	the local bitfield vector is replaced by struct CameraPosition
