@@ -58,7 +58,7 @@ void WirelessLinkIndicator_SelectStrengthFrame(struct WirelessLinkIndicator *ind
 void WirelessLinkIndicator_UpdateChildStatus(struct WirelessLinkIndicator *indicator)
 {
     struct RfuLinkStatus *status = gRfuLinkStatus;
-    if (!status->parentChild) {
+    if (status->parentChild == MODE_CHILD) {
         WirelessLinkIndicator_SelectStrengthFrame(indicator, status->strength[0]);
         indicator->animation.flags &= ~1;
     } else
@@ -71,7 +71,7 @@ void WirelessLinkIndicator_UpdateLinkStatus(struct WirelessLinkIndicator *indica
         s32 strength = 255;
         if (Wireless_IsSessionConnected()) {
             struct RfuLinkStatus *status = gRfuLinkStatus;
-            if (!status->parentChild) {
+            if (status->parentChild == MODE_CHILD) {
                 s32 slot = Wireless_GetConnectedParentSlot();
                 strength = gRfuLinkStatus->strength[slot];
                 WirelessLinkIndicator_SelectStrengthFrame(indicator, strength);
