@@ -1272,26 +1272,24 @@ void Golem_UpdateRecoil(struct ChaseActor *actor)
 {
     struct GolemChargeContext *context = actor->base.context;
     struct SceneActorBody *motion = &actor->base.body;
+    u32 angle;
+    u32 quadrant;
+    u8 directionVariant, mirror;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         actor->base.restart = 0;
         context->charge.phase = 0;
-        {
-            u32 angle = (context->charge.routeDirection + 0x60) >> 6;
-            u32 quadrant = 3;
-            quadrant &= angle;
-            context->charge.quadrant = quadrant;
-        }
+        angle = (context->charge.routeDirection + 0x60) >> 6;
+        quadrant = 3;
+        quadrant &= angle;
+        context->charge.quadrant = quadrant;
         context->charge.stopPosition = motion->position;
         Golem_CenterPositionInCell(&context->charge.stopPosition);
     }
     Golem_SetMotionFlags(actor, 0x100);
     SceneActorChase_SetActorFlags(actor, 0x2000);
-    {
-        u8 directionVariant, mirror;
-        Golem_GetDirectionVariant(actor, &directionVariant, &mirror);
-        Golem_SelectAnimation(actor, 8, directionVariant, Golem_MirrorFlags(mirror));
-    }
+    Golem_GetDirectionVariant(actor, &directionVariant, &mirror);
+    Golem_SelectAnimation(actor, 8, directionVariant, Golem_MirrorFlags(mirror));
     if (context->charge.phase == 0) {
         switch (actor->base.paletteOffset) {
             case 1:

@@ -2058,3 +2058,4 @@ src/monsters/skeleton/skeleton.c	SceneActorTerrain_CompareNeighborHeight	minor	-
 src/monsters/golem/golem_main.c	Skeleton_ClearPendingFlag	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,flag-accessor) did not come out that way
 src/monsters/golem/golem_main.c	Golem_UpdateRouteMotion	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (flag-accessor) did not come out that way
 src/monsters/golem/golem_main.c	Golem_UpdateChargeRecovery	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,flag-accessor) did not come out that way
+src/monsters/golem/golem_main.c	Golem_UpdateRecoil	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,flag-accessor) did not come out that way
