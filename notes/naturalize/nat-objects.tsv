@@ -2047,3 +2047,4 @@ src/effects/bursts/charged_burst/sub_0823350C.c	sub_0823350C	minor	-	1	passes th
 src/effects/directional_effect/sub_08238FE0.c	sub_08238FE0	minor	-	1	mixed pointer paths removed
 src/effects/healing/HealthRestoreEffect_InitParticlePool.c	HealthRestoreEffect_InitParticlePool	minor	-	2	mixed particle paths removed
 src/effects/healing/HealthBurstEffect_InitParticlePool.c	HealthBurstEffect_InitParticlePool	minor	-	2	mixed particle paths removed
+src/effects/healing/HealthBurstEffect_Create.c	HealthBurstEffect_Create	minor	-	1	initializer takes the mode as the u32 its caller passes; one prototype in the header; callback casts follow from Task_SetCallbacks

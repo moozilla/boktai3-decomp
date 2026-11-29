@@ -60,6 +60,8 @@ struct HealthBurstEffect {
     void (*state)(struct HealthBurstEffect *); /* 0x350 */
 };
 
+s32 sub_08235C30(struct HealthBurstEffect *, struct Player *, u32 mode);
+
 /* One draw from the random table, as the healing effects use it. */
 static inline s32 HealingEffect_Random(const u16 *table)
 {
