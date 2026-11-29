@@ -3287,6 +3287,7 @@ s32 Nidhoggr_Init(struct Nidhoggr *t, s32 unusedA, s32 unusedB)
 {
     s32 i;
     u32 tmp;
+    s32 *maximum;
     t->active = 1;
     t->pos.x = -0xe00;
     t->pos.y = 0;
@@ -3301,10 +3302,8 @@ s32 Nidhoggr_Init(struct Nidhoggr *t, s32 unusedA, s32 unusedB)
     Nidhoggr_InitSuspendedObject(t);
     Nidhoggr_SetBehavior(t, 0);
     t->life = t->maxLife;
-    {
-        s32 *maximum = &gGameState->unk61C;
-        *maximum = (s16)t->maxLife;
-    }
+    maximum = &gGameState->unk61C;
+    *maximum = (s16)t->maxLife;
     gGameState->unk618 = t->life;
     t->flags[0] = 0;
     t->flags[1] = 0;
