@@ -357,13 +357,13 @@ void Mummy_ResumeRouteAfterRecovery(struct ChaseActor *actor, s32 frame)
         }
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         SceneActorChase_SetState(actor, 3, 1, 0);
-        SceneActorChase_SetControl(actor, (void *)SceneActorReaction_RestoreAfterDelay, 0xE);
+        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 0xE);
         SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 0x28);
         SceneActorChase_SetActorFlags(actor, 0x10);
         Mummy_SnapToRoute(actor->group.destination, &actor->group.homeRoute);
         if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                       group->destination)) {
-            SceneActorChase_SetControl(actor, (void *)SceneActorControl_OnIdle, 0);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
             SceneActorChase_SetState(actor, 3, 0, 0);
         } else
             group->destination->pad = 1;
