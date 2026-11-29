@@ -2436,7 +2436,7 @@ void Axe_SpawnSparks(struct ChaseActor *actor, struct ContactPosition *origin, s
     struct ContactPosition position;
     struct Axe *context = actor->base.context;
     if (Mod(frame, 2) == 0) {
-        s32 x, z, x2;
+        s32 z, x2;
         range.x = 60;
         range.y = 60;
         range.z = 40;
@@ -2469,9 +2469,8 @@ void Axe_SpawnSparks(struct ChaseActor *actor, struct ContactPosition *origin, s
                 context->sparkStep = 0;
                 break;
         }
-        x = Scale_SpawnSparks(offset.x * gUnk_086149C4[(angle + 64) & 255]);
-        z = Scale_SpawnSparks(offset.z * gUnk_086149C4[angle & 255]);
-        position.x = x + z + position.x;
+        position.x = (Scale_SpawnSparks(offset.x * gUnk_086149C4[(angle + 64) & 255])) +
+                     (Scale_SpawnSparks(offset.z * gUnk_086149C4[angle & 255])) + position.x;
         x2 = Scale_SpawnSparks(-(offset.x * gUnk_086149C4[angle & 255]));
         z = offset.z * gUnk_086149C4[(angle + 64) & 255];
         if (z >= 0)
