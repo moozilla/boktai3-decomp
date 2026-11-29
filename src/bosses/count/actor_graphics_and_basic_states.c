@@ -629,13 +629,11 @@ void SceneActorState_SelectReactionPhase(struct SceneGraphicsActor *actor)
             SceneActorState_EnterPhase(state, 11);
             return;
         case 4:
-            if (SceneActorState_GetHealthRatio(state) <= 63) {
+            if (SceneActorState_GetHealthRatio(state) <= 63)
                 SceneActorState_EnterPhase(state, 14);
-                return;
-            } else {
+            else
                 SceneActorState_EnterPhase(state, 11);
-                return;
-            }
+            return;
         case 5:
             SceneActorState_EnterPhase(state, 15);
             return;
