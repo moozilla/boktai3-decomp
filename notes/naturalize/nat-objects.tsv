@@ -2522,3 +2522,4 @@ src/ui/town/shop/Shop_UpdateDisplay.c	Shop_UpdateDisplay	minor	-	1	pass2: panel 
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeFromScript	minor	-	2	pass2: gConfirmPanel is a struct SelectionPanel *; keywords as characters
 src/ui/save/scene_tilemap.c	Bg_SetControlFields	minor	-	1	pass2: BG control registers by name
 src/ui/results/stage_results/StageResults_InitPortraitDisplay.c	StageResults_InitPortraitDisplay	minor	-	1	pass2: local bitfield struct replaced by struct ContactPosition
+src/ui/results/stage_results/ActorMarkerPool_EnsureSingleton.c	ActorMarkerPool_EnsureSingleton	minor	-	1	pass2: gPanelSpritePool and the result are struct MarkerPool *

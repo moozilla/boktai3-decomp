@@ -8,9 +8,12 @@ typedef void (*SerialIntrFunc)(void);
 struct SelectionPanel;
 struct MarkerPool;
 
+struct SelectionPanel;
+struct MarkerPool;
+
 /* RAM objects; each row of symbols/ram.csv with header include/ram.h. */
 /* 0x020004BC */
-extern u8 *gPanelSpritePool;
+extern struct MarkerPool *gPanelSpritePool;
 /* 0x020005F8 */
 extern u8 *gDirectionalSpritePool;
 /* 0x0200020C */
