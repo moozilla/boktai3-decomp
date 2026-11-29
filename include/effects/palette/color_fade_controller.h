@@ -13,6 +13,28 @@ struct ColorFadeChannel {
     u16 shift; // duration is 1 << shift frames
 };
 
+// Channel selection, the first argument word of a fade command
+#define COLOR_FADE_BG_CHANNEL  1
+#define COLOR_FADE_OBJ_CHANNEL 2
+
+// Queued command ids; these five set the channel mode (ColorFade_SetMode)
+enum ColorFadeCommand {
+    COLOR_FADE_CMD_IN = 1,
+    COLOR_FADE_CMD_OUT,
+    COLOR_FADE_CMD_FORCE_IN, // replaces a running fade
+    COLOR_FADE_CMD_FORCE_OUT,
+    COLOR_FADE_CMD_SNAP_OUT, // fade out finished in one frame
+};
+
+// First argument of ScreenTransition_SendCommand
+enum ScreenTransitionKind {
+    SCREEN_TRANSITION_IN,
+    SCREEN_TRANSITION_OUT,
+    SCREEN_TRANSITION_FORCE_IN,
+    SCREEN_TRANSITION_FORCE_OUT,
+    SCREEN_TRANSITION_SNAP_OUT,
+};
+
 struct ColorFadeController {
     struct Task task;
     struct ColorFadeChannel channels[2];

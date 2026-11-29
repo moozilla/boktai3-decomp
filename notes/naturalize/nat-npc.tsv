@@ -3723,3 +3723,4 @@ src/system/save/SaveData_IsHeaderValid.c	SaveData_IsHeaderValid	minor	-	1	SESSIO
 src/system/save/SaveData_SetPointsFromScript.c	SaveData_SetPointsFromScript	minor	-	1	SESSION_SAVE_MAGIC and SESSION_POINTS_MAX at every site
 src/system/save/PaletteSet_GetSlotForId.c	PaletteSet_GetSlotForId	minor	-	1	prototype takes the entry pointer; no u32 cast
 src/system/save/sub_082280F8.c	sub_082280F8	minor	-	1	unk666 split into s16 unk666[5]; cast gone
+src/system/save/ScreenTransition_SendCommand.c	ScreenTransition_SendCommand	minor	-	1	ScreenTransitionKind/ColorFadeCommand enums and channel bits; switch reads as the translation; matches
