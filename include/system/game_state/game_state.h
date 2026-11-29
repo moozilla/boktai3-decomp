@@ -33,7 +33,7 @@ struct GameState {
     u8 unk42[6];
     s32 rewardTotal;         /* 0x48: capped at 999999; tentative reward accumulator */
     u32 unlockMask;          /* (guess) bit set per index */
-    u16 unk50;               /* set to 8 on reset */
+    s16 itemSlot;            /* equipped inventory slot; 8 and up index auxiliary entries */
     s16 selected;            /* (guess) index into the slot tables */
     s16 actionAuxiliarySlot; /* 0x54: selects the auxiliary action descriptor (tentative) */
     u8 unk56[2];

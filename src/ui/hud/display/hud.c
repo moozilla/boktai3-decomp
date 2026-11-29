@@ -724,7 +724,7 @@ void Hud_FillDigitCells(s32 count, u32 x, u32 y, s32 sign)
 
 void Hud_DrawActiveStatValue(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 mode)
 {
-    if ((s16)gGameState->unk50 <= 7) {
+    if (gGameState->itemSlot <= 7) {
         Hud_DrawDecimalDigits(Player_CalculateTotalAttackPower(gPlayers[0], mode), 100, x1, y1,
                               style);
         Hud_FillDigitCells(3, x2, y2, style);

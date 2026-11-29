@@ -14,5 +14,5 @@ void SceneHud_ApplySecondarySelection(struct SceneHudState *p)
             GameState_GetUnlockEntry(p->secondaryOptions[p->selection].unlockIndex));
     else
         Player_BeginDescriptorAction(p->actionOwner, p->secondaryOptions[p->selection].actionValue);
-    *(s16 *)&gGameState->unk50 = p->secondaryOptions[p->selection].value;
+    *(s16 *)&gGameState->itemSlot = p->secondaryOptions[p->selection].value;
 }

@@ -28,9 +28,9 @@ void sub_0822E764(s32 a, s32 b)
         }
     }
     sel = -1;
-    if ((s16)gGameState->unk50 > 7) {
+    if (gGameState->itemSlot > 7) {
         for (i = 0; i < n; i++) {
-            if (*((s16)gGameState->unk50 + gGameState->inventory) == list[i]) {
+            if (*(gGameState->itemSlot + gGameState->inventory) == list[i]) {
                 sel = i;
                 break;
             }
@@ -41,5 +41,5 @@ void sub_0822E764(s32 a, s32 b)
     for (i = 0; i <= 7; i++)
         *(i + &gGameState->inventory[8]) = list[i];
     if ((u32)sel <= 7)
-        *(s16 *)&gGameState->unk50 = sel + 8;
+        *(s16 *)&gGameState->itemSlot = sel + 8;
 }

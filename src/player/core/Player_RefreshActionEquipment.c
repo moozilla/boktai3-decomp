@@ -10,14 +10,14 @@ s32 SolarFruit_GetInventorySlot(s32);
 void Player_RefreshActionEquipment(struct Player *p)
 {
     if (p->actionMode != 6 && p->slot == 0) {
-        if ((s16)gGameState->unk50 <= 7) {
+        if (gGameState->itemSlot <= 7) {
             s16 *entry =
-                &((struct GameState *)((s16)gGameState->unk50 * 2 + (u32)gGameState))->inventory[0];
+                &((struct GameState *)(gGameState->itemSlot * 2 + (u32)gGameState))->inventory[0];
             if (*entry >= 0)
                 Player_BeginDescriptorAction(p, Inventory_GetEquipmentEntry(*entry));
         } else {
             s16 *entry =
-                &((struct GameState *)((s16)gGameState->unk50 * 2 + (u32)gGameState))->inventory[0];
+                &((struct GameState *)(gGameState->itemSlot * 2 + (u32)gGameState))->inventory[0];
             if (*entry >= 0) {
                 Player_BeginIndexedAction(p, GameState_GetUnlockEntry(*entry));
                 Player_SetWeaponMode(
