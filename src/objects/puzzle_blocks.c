@@ -111,7 +111,7 @@ u8 PuzzleBlock_CheckNeighborHeight(struct SceneObject *object, s32 index, s32 di
     neighbor = index + delta;
     cell = (struct SceneCell *)SceneActorTerrain_GetCell(neighbor);
     if (cell) {
-        if ((u32)(cell->height & 15) >= (u32)(*reference & 15))
+        if ((cell->height & 15) >= (*reference & 15))
             return 1;
         if (object->type == 5)
             PuzzleBlock_PlayNeighborStepSound(object->type);

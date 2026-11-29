@@ -1310,3 +1310,8 @@ src/objects/strike_traps.c	StrikeTrap_FindFreeSlot	minor	-	4	counted for loop ov
 src/objects/interaction_prompts.c	InteractionPrompt_ScriptCreate	minor	-	4	no goto. Stays: the drawable flags pointer (direct field access changes code)
 src/objects/strike_traps.c	StrikeTrap_UpdateHitDelayAnimation	minor	-	4	pre-increment compare, no u16 temp
 src/objects/floor_traps.c	Tile_SetEnabledFromScript	minor	-	4	stores the constant 1
+src/objects/strike_crystal.c	StrikeCrystal_ReceiveHit	minor	-	3	the reaction-flag accessor stays: the plain & does not match
+src/objects/strike_crystal.c	StrikeCrystal_Update	minor	-	3	visibility and frame helpers stay: plain forms do not match
+src/objects/floor_traps.c	FloorTrap_EmitParticles	minor	-	3	the parked 1 stays: literals change argument setup
+src/objects/roaming_object.c	RoamingObject_ApplyImpulse	minor	-	3	listener pointer and mask local stay: plain &= does not match
+src/objects/puzzle_blocks.c	PuzzleBlock_CheckNeighborHeight	minor	-	20	removed casts (pointer-temp). Anything else in the evidence stays: its plain form did not match the scripted cleanup
