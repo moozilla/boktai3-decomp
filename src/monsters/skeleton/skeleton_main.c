@@ -2707,23 +2707,23 @@ u8 SceneActorReaction_TrySink(struct ChaseActor *);
 
 void SceneActorReaction_TickHiddenTimeout(struct ChaseActor *p, s32 elapsed)
 {
-    struct SceneActorScriptPropertiesView *state = p->base.context;
+    struct Skeleton *skeleton = p->base.context;
     u16 mode;
     if (SceneActorReaction_TakePrepared(p)) {
         EffectCollision_Disable(&p->base.colliderB);
         EffectCollision_Disable(&p->base.colliderA);
-        ((struct ContactCollider *)((u8 *)state + 0x624))->flags |= 4;
-        ((struct ContactCollider *)((u8 *)state + 0x678))->flags |= 4;
+        EffectCollision_Disable(&skeleton->bodyCollider);
+        EffectCollision_Disable(&skeleton->attackCollider);
         SceneActorAnimation_SelectDirectionalEntry(&p->base, 0x11);
         ActorShadow_Disable(p->base.shadow);
     } else {
         if (Mod(elapsed, 10) == 0 && SceneActorReaction_TrySink(p))
             return;
-        if (Test(StateFlag(state, 2), ~0))
+        if (Test(StateFlag((void *)skeleton, 2), ~0))
             return;
-        if (((struct Skeleton *)state)->revivalDelay > 19999)
+        if (skeleton->revivalDelay > 19999)
             return;
-        if (((struct Skeleton *)state)->revivalDelay >= elapsed)
+        if (skeleton->revivalDelay >= elapsed)
             return;
         mode = 1;
         SceneActorPlacement_ResetActorState(p, &mode);
