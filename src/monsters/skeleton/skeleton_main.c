@@ -830,27 +830,27 @@ static inline void SetFlags(struct ChaseActor *p, u32 mask)
     p->base.motionFlags = v;
 }
 
-void SceneActorReaction_UpdateGate(struct ChaseActor *p)
+void SceneActorReaction_UpdateGate(struct ChaseActor *actor)
 {
-    struct Skeleton *context = p->base.context;
+    struct Skeleton *context = actor->base.context;
     u32 v;
-    if (SceneActorChase_TrackingFlags(&p->base.tracking, 8)) {
-        Or16(&p->group.common.gate.flags, 4);
+    if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
+        Or16(&actor->group.common.gate.flags, 4);
         v = 0x80;
-        v |= p->base.motionFlags;
-        p->base.motionFlags = v;
-        p->group.common.gate.counter = p->group.common.gate.duration;
-        if (SceneActorTurn_Flags(&p->base.motionFlags, 0x100) ||
-            !SceneActorReaction_IsRangeReady(p) || context->collisionDelay) {
+        v |= actor->base.motionFlags;
+        actor->base.motionFlags = v;
+        actor->group.common.gate.counter = actor->group.common.gate.duration;
+        if (SceneActorTurn_Flags(&actor->base.motionFlags, 0x100) ||
+            !SceneActorReaction_IsRangeReady(actor) || context->collisionDelay) {
             if (!ContextBlocked(context))
-                Skeleton_SelectDistanceReaction(p);
+                Skeleton_SelectDistanceReaction(actor);
         } else {
-            SceneActorControl_SelectBehaviorByTargetAngle(p);
+            SceneActorControl_SelectBehaviorByTargetAngle(actor);
         }
     } else {
-        SceneActorChase_SetState(p, 0, 1, 0);
-        SceneActorChase_SetControl(p, SceneActorControl_OnIdle, 0x10);
-        OrMotion(&p->base.tracking, 8);
+        SceneActorChase_SetState(actor, 0, 1, 0);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
+        OrMotion(&actor->base.tracking, 8);
     }
 }
 
