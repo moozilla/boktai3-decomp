@@ -1835,3 +1835,4 @@ src/objects/roaming_object.c	RoamingObject_SetState	minor	-	0	local initialized 
 src/objects/roaming_object.c	RoamingObjectB_SetState	minor	-	0	local initialized from the ROM table is how the table copy compiles
 src/objects/hit_switch.c	HitSwitch_ReceiveCollision	minor	-	0	mask literal costs one instruction at the store; local stays
 src/objects/floor_traps.c	FloorTrap_SetStateFromScript	minor	-	1	
+src/objects/animated_tile.c	AnimatedTile_CreateFromScript	minor	-	1	
