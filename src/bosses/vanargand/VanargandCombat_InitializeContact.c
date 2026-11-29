@@ -10,7 +10,7 @@ void Collision_CalculateDamageResponse(void *, void *);
 void VanargandCombat_InitializeContact(struct ContactCollider *input, struct ContactCollider *other,
                                        struct PairedSceneHalf *status)
 {
-    u8 *world = (*(u8 **)gPlayers);
+    struct Player *player = gPlayers[0];
     s32 strength;
     s32 shift;
     s32 scaled;
@@ -26,7 +26,8 @@ void VanargandCombat_InitializeContact(struct ContactCollider *input, struct Con
     value = input->reactionFlags;
     status->hitFlags = value;
     status->hiddenTimer = input->responseValue;
-    if (status->mode == 1 && Player_IsSlotInActionTwelveOrThirtyEight(0) && world[0x418] == 2) {
+    if (status->mode == 1 && Player_IsSlotInActionTwelveOrThirtyEight(0) &&
+        player->actionMode == 2) {
         if (status->damage < status->health)
             status->damage = status->health;
     }
