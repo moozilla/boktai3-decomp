@@ -101,10 +101,10 @@ void StoryCharacter_UpdateEightWayBurst(u32 context, struct SceneActor *p, s32 t
         struct ContactPosition position = p->body.position;
         x = &position.x;
         *x += 200;
-        Burst_EmitOuter(gRandomTable, variance, 0, &position);
+        Burst_EmitOuter(gRandomTable, 5, 0, &position);
         Burst_EmitOuter(gRandomTable, variance, 64, &position);
         Burst_EmitOuter(gRandomTable, variance, 128, &position);
-        Burst_EmitOuter(gRandomTable, variance, 192, &position);
+        Burst_EmitOuter(gRandomTable, 5, 192, &position);
 
         Burst_EmitInner(gRandomTable, 0, &position);
         Burst_EmitInner(gRandomTable, 64, &position);
