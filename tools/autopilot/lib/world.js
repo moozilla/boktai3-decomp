@@ -354,7 +354,10 @@ exports.navigate = function* (target, opts = {}) {
       if (yield* exports.clearInterruptions(opts)) { interrupted = true; break; }
       if (!r.reached) {
         // a scripted event can hold the player and talk only later
-        yield g.until(() => exports.message().open, opts.eventWait ?? 600);
+        // Not while something hurts the player: an enemy in the way is no event.
+        const life0 = exports.where().life, me = $.gPlayers[0].position;
+        const close = (exports.fightTargets?.() || []).some((t) => t.x !== undefined && Math.hypot(t.x - me.x, t.z - me.z) < 512);
+        yield g.until(() => exports.message().open || exports.where().life < life0, close ? 60 : opts.eventWait ?? 600);
         if (yield* exports.clearInterruptions(opts)) { interrupted = true; break; }
         // something the grid does not show (a person, furniture): search for inputs
         // that get into the cell anyway, once per cell
