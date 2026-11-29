@@ -236,6 +236,8 @@ void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,
                                struct ContactSequenceActor *actor)
 {
     struct ContactPosition jitter;
+    struct ContactPosition *destination;
+    const struct ContactPosition *first;
     actor->flags = 0;
     gUnk_086059A4[actor->state](parent, actor);
     if (actor->cooldown) {
@@ -282,14 +284,11 @@ void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,
             offset->x = scaleOffset(gUnk_086149C4[(direction + 64) & mask] * amplitude);
             offset->y = 0;
             offset->z = scaleOffset(gUnk_086149C4[direction] * amplitude);
-            {
-                struct ContactPosition *destination = &actor->sprite.position;
-                const struct ContactPosition *source = &jitter;
-                const struct ContactPosition *first = &jitter;
-                destination->x = first->x + actor->position.x;
-                destination->y = actor->position.y + source->y;
-                destination->z = source->z + actor->position.z;
-            }
+            destination = &actor->sprite.position;
+            first = &jitter;
+            destination->x = first->x + actor->position.x;
+            destination->y = actor->position.y + jitter.y;
+            destination->z = jitter.z + actor->position.z;
         }
     }
     actor->healthCollider.cost = 0;
