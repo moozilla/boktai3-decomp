@@ -1737,3 +1737,22 @@ src/objects/loot_deposits/LootDeposit_UpdateMemberRemoval.c	LootDeposit_UpdateMe
 src/objects/loot_deposits/LootDepositCallbackPool_UpdateEntries.c	LootDepositCallbackPool_UpdateEntries	minor	-	0	unchanged: direct forms lose instructions (the temp or the pool entry pointer is what the ROM computes)
 src/objects/sliding_doors/SlidingDoors_ScriptRaise.c	SlidingDoors_ScriptRaise	minor	-	1	variant constant helper and numeric keyword removed
 src/objects/sliding_doors/SlidingDoors_BeginLowering.c	SlidingDoors_BeginLowering	minor	-	1	variant helper removed; the two flag sets stay (both in the ROM)
+src/objects/moving_platforms/MovingPlatform_UpdatePool.c	MovingPlatform_UpdatePool	minor	-	0	plain bit test changes the instruction order or drops the materialized boolean; pointer temp / mask predicate stays
+src/objects/moving_platforms/MovingPlatform_Destroy.c	MovingPlatform_Destroy	minor	-	0	plain bit test changes the instruction order or drops the materialized boolean; pointer temp / mask predicate stays
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetSelectedMemberId	minor	-	0	plain bit test changes the instruction order or drops the materialized boolean; pointer temp / mask predicate stays
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_RemoveFromScript	minor	-	0	plain bit test changes the instruction order or drops the materialized boolean; pointer temp / mask predicate stays
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetFlag20FromScript	minor	-	0	plain flags operator does not match (s16 field: constant and load order); mask-argument accessor stays
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_ClearScriptLatch	minor	-	0	plain flags operator does not match (s16 field: constant and load order); mask-argument accessor stays
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_PlayAdjacentExitSound	minor	-	0	neighbor checks combined or inlined change branch layout; PlayExit helper stays
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetRouteFromScript	minor	-	0	repeated point store and optionalByte helper both needed: removing them changes code
+src/objects/deck_cannons/DeckCannon_InitCannon.c	DeckCannon_InitCannon	minor	-	0	callback-local removal did not match
+src/objects/items/collectible/sub_08115AC8.c	sub_08115AC8	minor	-	0	no plain form matched
+src/objects/loot_deposits/callback_pool_feedback.c	LootDepositFeedback_SetState	minor	-	0	no plain form matched
+src/objects/moving_platforms/MovingPlatformActor_PlayMovementSound.c	MovingPlatformActor_PlayMovementSound	minor	-	0	no plain form matched
+src/objects/moving_platforms/sub_0810103C.c	sub_0810103C	minor	-	0	no plain form matched
+src/objects/moving_platforms/MovingPlatform_UpdateMovementSound.c	MovingPlatform_UpdateMovementSound	minor	-	0	no plain form matched
+src/objects/items/collectible/Collectible_IsNearPlayer.c	Collectible_IsNearPlayer	minor	-	0	removing the helper duplicates code
+src/objects/loot_deposits/LootDepositPool_AddStatusFlags.c	LootDepositPool_AddStatusFlags	minor	-	0	the function itself is the mask-argument helper; nothing to remove at this site
+src/objects/loot_deposits/LootDepositPool_RemoveStatusFlags.c	LootDepositPool_RemoveStatusFlags	minor	-	0	the function itself is the mask-argument helper; nothing to remove at this site
+src/objects/loot_deposits/LootDepositPool_TestStatusFlags.c	LootDepositPool_TestStatusFlags	minor	-	0	the function itself is the mask-argument helper; nothing to remove at this site
+src/objects/sun_orb/sub_081FEA28.c	sub_081FEA28	minor	-	1	
