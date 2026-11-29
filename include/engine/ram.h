@@ -245,7 +245,8 @@ extern u32 gSpritePoolManager; /* sprite pool singleton (SpritePool_*) */
 /* 0x020000DC */
 extern struct Actor *gMessageWindow; /* message window (MessageWindow_*) */
 /* 0x020000E0 */
-extern struct Window *gScrollingDialogue; /* scrolling dialogue window (ScrollingDialogue_*) */
+struct ScrollingDialogue;
+extern struct ScrollingDialogue *gScrollingDialogue; /* scrolling dialogue window (ScrollingDialogue_*) */
 /* 0x020000EC */
 extern volatile u8 gWirelessSessionState; /* wireless session state byte (Wireless_*) */ // concession-ok(volatile): the session code busy-waits on it (`while (state == 1);`)
 /* 0x020000FC */

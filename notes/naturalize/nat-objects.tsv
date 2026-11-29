@@ -2422,3 +2422,4 @@ src/ui/dialogue/text_interpreter/TextState_StepPlayback.c	TextState_StepPlayback
 src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_UpdatePlayback	minor	-	2	pass2: scroll masks named; the tag loop and tail recursion stay (while forms rotate differently)
 src/ui/dialogue/text_window/TextWindowManager_Create.c	TextWindowManager_Create	minor	-	1	pass2: global already has the manager type
 src/ui/dialogue/dialogue_transition.c	DialogueTransition_LoadFromScript	minor	-	1	pass2: untyped pointer cast removed
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_Init	minor	-	1	pass2: global typed as the dialogue struct; casts removed

@@ -185,7 +185,7 @@ int ScrollingDialogue_OnTaskDestroy(struct ScrollingDialogue *dialogue)
 int ScrollingDialogue_Init(struct ScrollingDialogue *dialogue)
 {
     struct MessagePlaybackState *text;
-    gScrollingDialogue = (void *)dialogue;
+    gScrollingDialogue = dialogue;
     text = &dialogue->text;
     dialogue->active = 0;
     dialogue->showRequest = 0;
@@ -209,7 +209,7 @@ struct ScrollingDialogue *ScrollingDialogue_Create(void)
 {
     struct ScrollingDialogue *dialogue;
     if (gScrollingDialogue != 0)
-        return (void *)gScrollingDialogue;
+        return gScrollingDialogue;
     dialogue = Task_Create(0x3, sizeof(struct ScrollingDialogue));
     if (dialogue != 0) {
         Task_SetCallbacks(dialogue, (void (*)(void *))ScrollingDialogue_OnTaskUpdate,
@@ -224,7 +224,7 @@ struct ScrollingDialogue *ScrollingDialogue_Create(void)
 
 int ScrollingDialogue_SetScript(const u8 *script)
 {
-    struct ScrollingDialogue *dialogue = (void *)gScrollingDialogue;
+    struct ScrollingDialogue *dialogue = gScrollingDialogue;
 
     if (!dialogue)
         return -1;
@@ -240,7 +240,7 @@ u32 ScrollingDialogue_ClearScript(void)
 
 int ScrollingDialogue_SetNumberArgument(int index, int value)
 {
-    struct ScrollingDialogue *dialogue = (void *)gScrollingDialogue;
+    struct ScrollingDialogue *dialogue = gScrollingDialogue;
 
     if (!dialogue)
         return -1;
@@ -256,7 +256,7 @@ s32 ScrollingDialogue_SetNumberArgumentFromScript(void)
 
 s32 ScrollingDialogue_SetStringArgument(u32 a, u32 b)
 {
-    struct ScrollingDialogue *dialogue = (void *)gScrollingDialogue;
+    struct ScrollingDialogue *dialogue = gScrollingDialogue;
 
     if (dialogue)
         return TextState_SetString(&dialogue->text, a, b);
@@ -277,7 +277,7 @@ s32 ScrollingDialogue_SetStringReferenceFromScript(void)
 
 s32 ScrollingDialogue_SetChoicesFromScript(void)
 {
-    struct ScrollingDialogue *dialogue = (void *)gScrollingDialogue;
+    struct ScrollingDialogue *dialogue = gScrollingDialogue;
     if (dialogue != 0) {
         struct MessagePlaybackState *text = &dialogue->text;
         text->choiceCount = 0;
@@ -294,7 +294,7 @@ s32 ScrollingDialogue_SetChoicesFromScript(void)
 
 s32 ScrollingDialogue_RequestShow(void)
 {
-    struct ScrollingDialogue *dialogue = (void *)gScrollingDialogue;
+    struct ScrollingDialogue *dialogue = gScrollingDialogue;
 
     if (!dialogue)
         return -1;
@@ -304,7 +304,7 @@ s32 ScrollingDialogue_RequestShow(void)
 
 int ScrollingDialogue_RequestHide(void)
 {
-    struct ScrollingDialogue *dialogue = (void *)gScrollingDialogue;
+    struct ScrollingDialogue *dialogue = gScrollingDialogue;
 
     if (!dialogue)
         return -1;
@@ -316,6 +316,6 @@ s32 ScrollingDialogue_HideImmediately(void)
 {
     if (!gScrollingDialogue)
         return -1;
-    ScrollingDialogue_Hide((void *)gScrollingDialogue);
+    ScrollingDialogue_Hide(gScrollingDialogue);
     return 0;
 }
