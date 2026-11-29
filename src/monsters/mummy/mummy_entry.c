@@ -1099,63 +1099,63 @@ static inline u8 Mummy_ShouldSkipStimulus(u8 *object)
     return 0;
 }
 
-u32 Mummy_TryStimulusRoute(struct ChaseActor *a)
+u32 Mummy_TryStimulusRoute(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group;
     struct Mummy *body;
     s8 tag;
     u32 started;
     u16 *motionFlags;
-    if (Mummy_ShouldSkipStimulus((u8 *)a)) {
+    if (Mummy_ShouldSkipStimulus((u8 *)actor)) {
         return 0;
     }
-    group = &a->group;
+    group = &actor->group;
     group->common.control.mode = 0;
     started = 0;
-    body = a->base.context;
-    tag = SceneStimulus_FindOverlap(a->base.body.position.x, a->base.body.position.z,
+    body = actor->base.context;
+    tag = SceneStimulus_FindOverlap(actor->base.body.position.x, actor->base.body.position.z,
                                     group->common.control.radius, group->common.control.active,
-                                    (u16)a->base.body.id);
+                                    (u16)actor->base.body.id);
     if (tag < 0)
         goto failed;
     if (!group->common.control.timer) {
         group->common.control.timer = 180;
-        SceneActorChase_SetControl(a, group->common.field43C, 9);
-        SceneActorChase_SetBehavior(a, 11);
+        SceneActorChase_SetControl(actor, group->common.field43C, 9);
+        SceneActorChase_SetBehavior(actor, 11);
         {
             u32 mask = 0x4000;
             body->flags6F2 = mask | (body->flags6F2);
         }
         started = 1;
     }
-    if (SceneActorStimulus_CaptureMotionFlags(a, 0x80, &motionFlags)) {
-        SceneActorStimulus_ExtendGate(a);
+    if (SceneActorStimulus_CaptureMotionFlags(actor, 0x80, &motionFlags)) {
+        SceneActorStimulus_ExtendGate(actor);
     }
-    SceneActorPosition_ResolveTaggedPosition(&group->common.control, &a->base.body.id, group->route,
-                                             tag);
-    if (SceneActor_TryTrackNearbyPlayer(a, &group->common.control.targetPosition,
+    SceneActorPosition_ResolveTaggedPosition(&group->common.control, &actor->base.body.id,
+                                             group->route, tag);
+    if (SceneActor_TryTrackNearbyPlayer(actor, &group->common.control.targetPosition,
                                         group->common.control.counter))
         return 1;
     SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
-    group->destination->y = a->base.body.position.y;
+    group->destination->y = actor->base.body.position.y;
     group->destination->pad = 0;
     SceneGrid_SnapPositionToCellCenter(&group->common.control.targetPosition,
                                        group->common.control.counter);
-    if (!Mummy_TryRoute_defeat(motionFlags, 0x200, group->route, &a->base.body.position,
+    if (!Mummy_TryRoute_defeat(motionFlags, 0x200, group->route, &actor->base.body.position,
                                &group->common.control.targetPosition)) {
-        Callback_InvokeActor(a, group->fallback);
+        Callback_InvokeActor(actor, group->fallback);
         return 1;
     }
-    SceneActorChase_SetActorFlags(a, 16);
-    a->base.field2C2 = Div(64, 3);
-    SceneActorChase_ClearActorFlags(a, 0x800000);
+    SceneActorChase_SetActorFlags(actor, 16);
+    actor->base.field2C2 = Div(64, 3);
+    SceneActorChase_ClearActorFlags(actor, 0x800000);
     body->interactionFrames = 4;
     SceneActorChase_SetFlagComponent((void *)motionFlags, 0x200);
     {
         u32 mask = 0x1000000;
-        a->base.statusFlags |= mask;
+        actor->base.statusFlags |= mask;
     }
-    SceneActorAttachment_RetargetNearestPlayer(a, &group->common.control.targetPosition);
+    SceneActorAttachment_RetargetNearestPlayer(actor, &group->common.control.targetPosition);
     if (started)
         return 1;
 failed:
