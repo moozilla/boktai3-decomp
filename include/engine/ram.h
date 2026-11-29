@@ -5,6 +5,7 @@
 
 typedef void (*SerialIntrFunc)(void);
 
+struct ContactColliderManager;
 struct SelectionPanel;
 struct ActorAnimController;
 struct MarkerPool;
@@ -173,7 +174,7 @@ extern struct RecoilPuffPool *gRisingSpritePool;
 /* 0x02000144 */
 extern struct SpriteNoticeManager *gSpriteNoticeManager;
 /* 0x03001688 */
-extern u8 *gColliderManager;
+extern struct ContactColliderManager *gColliderManager;
 /* 0x02000250 */
 extern void *gSceneComposite;
 /* 0x02000508 */

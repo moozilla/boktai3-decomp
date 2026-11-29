@@ -11,14 +11,14 @@ void Collider_Register(struct ContactCollider *n)
     struct ContactCollider *p;
     if (gColliderManager == 0)
         return;
-    p = ((struct ContactColliderManager *)gColliderManager)->source;
+    p = gColliderManager->source;
     while ((p = p->next) != 0)
         if (p == n)
             return;
-    ((struct ContactColliderManager *)gColliderManager)->sourceTail->next = n;
+    gColliderManager->sourceTail->next = n;
     n->next = 0;
-    ((struct ContactColliderManager *)gColliderManager)->sourceTail = n;
-    ((struct ContactColliderManager *)gColliderManager)->sourceCount++;
+    gColliderManager->sourceTail = n;
+    gColliderManager->sourceCount++;
 }
 
 void Collider_InsertPriorityList(struct ContactCollider *node)
@@ -26,15 +26,14 @@ void Collider_InsertPriorityList(struct ContactCollider *node)
     struct ContactCollider *entry;
     if (!gColliderManager)
         return;
-    for (entry = ((struct ContactColliderManager *)gColliderManager)->pending->next; entry;
-         entry = entry->next) {
+    for (entry = gColliderManager->pending->next; entry; entry = entry->next) {
         if (entry == node)
             return;
     }
-    entry = ((struct ContactColliderManager *)gColliderManager)->pending;
+    entry = gColliderManager->pending;
     node->next = entry->next;
     entry->next = node;
-    ((struct ContactColliderManager *)gColliderManager)->pendingCount++;
+    gColliderManager->pendingCount++;
 }
 
 void Collider_Refresh(struct ContactCollider *collider)
@@ -51,14 +50,14 @@ void Collider_Remove(struct ContactCollider *n)
     struct ContactCollider *prev, *cur;
     if (gColliderManager == 0)
         return;
-    prev = ((struct ContactColliderManager *)gColliderManager)->source;
+    prev = gColliderManager->source;
     cur = prev->next;
     while (cur) {
         if (cur == n) {
-            if (cur == ((struct ContactColliderManager *)gColliderManager)->sourceTail)
-                ((struct ContactColliderManager *)gColliderManager)->sourceTail = prev;
+            if (cur == gColliderManager->sourceTail)
+                gColliderManager->sourceTail = prev;
             prev->next = cur->next;
-            ((struct ContactColliderManager *)gColliderManager)->sourceCount--;
+            gColliderManager->sourceCount--;
             break;
         }
         prev = cur;
@@ -636,7 +635,7 @@ void Collider_OnManagerDestroy(void)
 
 void Collider_ResetManagerLists(void)
 {
-    struct ContactColliderManager *manager = (struct ContactColliderManager *)gColliderManager;
+    struct ContactColliderManager *manager = gColliderManager;
     if (manager != NULL) {
         manager->source = &manager->sourceHead;
         manager->pending = &manager->pendingHead;
@@ -673,5 +672,5 @@ u8 *Collider_EnsureManager(void)
 
 struct ContactColliderManager *Collider_GetManager(void)
 {
-    return (struct ContactColliderManager *)gColliderManager;
+    return gColliderManager;
 }

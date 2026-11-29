@@ -4247,3 +4247,12 @@ src/scene/terrain/path/Trap_DispatchEvent.c	Trap_DispatchEvent	minor	-	1	pass2: 
 src/scene/terrain/path/Trap_FindBySerial.c	Trap_FindBySerial	minor	-	1	pass2: skipped: box list cast removed in the box lookup commit (EngineMap.boxes typed)
 src/scene/terrain/path/Terrain_ExportBoxBoundsFromScript.c	Terrain_ExportBoxBoundsFromScript	minor	-	1	pass2: half_shift helper removed
 src/scene/terrain/nav_mesh.c	NavMesh_SteerCardinal	minor	-	1	pass2: angle constants named at every site
+src/scene/terrain/path/path.c	Route_GetMovementTowardCurrentPoint	minor	-	1	pass2: skipped: subtracting straight from the route point differs (6 hunks, much shorter code); the temporary forces the reload
+src/scene/terrain/path/path.c	Path_SnapToNearestPoint	minor	-	1	pass2: skipped: not attempted: merging the two early-out blocks needs an assignment inside a condition
+src/scene/terrain/path/path.c	Path_SnapToFarthestPoint	minor	-	1	pass2: skipped: not attempted: same duplicated early-outs as the nearest-point sibling; unused parameter is in the shared signature
+src/scene/terrain/path/path.c	Path_SelectPoint	minor	-	1	pass2: skipped: squaring the parameter in place differs (3 hunks); the copy matches
+src/scene/terrain/nav_mesh.c	NavMesh_LoadResource	minor	-	1	pass2: skipped: conditional and direct single assignments differ (shape 2)
+src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	minor	-	1	pass2: skipped: not attempted: SceneActorTerrain_GetCell returns bytes for many users; a typed local would keep the cast
+src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	minor	-	1	pass2: skipped: not attempted: same byte-pointer cell accessor as the sibling query
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	minor	-	1	pass2: skipped: break in place of the counter assignment differs (10 hunks)
+src/scene/collision/collider.c	Collider_Register	minor	-	1	pass2: gColliderManager typed as ContactColliderManager; casts removed at every use in the unit
