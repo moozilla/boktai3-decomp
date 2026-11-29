@@ -997,14 +997,12 @@ void Golem_UpdateRouteMotion(struct ChaseActor *actor, u32 frame)
 {
     struct GolemChargeContext *body = actor->base.context;
     struct SceneActorBody *motion = &actor->base.body;
+    u8 directionVariant, mirror;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2))
         actor->base.restart = 0;
     Golem_SetMotionFlags(actor, 0x100);
-    {
-        u8 directionVariant, mirror;
-        Golem_GetDirectionVariant(actor, &directionVariant, &mirror);
-        Golem_SelectAnimation(actor, 8, directionVariant, Golem_MirrorFlags(mirror));
-    }
+    Golem_GetDirectionVariant(actor, &directionVariant, &mirror);
+    Golem_SelectAnimation(actor, 8, directionVariant, Golem_MirrorFlags(mirror));
     actor->base.field2C2 = 0x40 >> (body->charge.speed >> 7);
     Golem_ApplyDuration(actor);
     if (!(frame & 3)) {
