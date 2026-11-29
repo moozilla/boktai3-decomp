@@ -2212,3 +2212,4 @@ src/effects/screen/background_flash/BackgroundFlash_LoadPalette.c	BackgroundFlas
 src/effects/screen/background_flash/BackgroundFlash_UpdateDisappearing.c	BackgroundFlash_UpdateDisappearing	minor	-	0	parked display bit fixes constant load order
 src/effects/contact_impact.c	ContactImpactEffect_ProcessMessages	minor	-	0	hand-rotated loop is the ROM code shape
 src/effects/particles/impact_fragments/ImpactFragment_Update.c	ImpactFragment_Update	minor	-	1	casts removed
+src/effects/scene/repeated_effect/RepeatedEffect_TickEntry.c	RepeatedEffect_TickEntry	minor	-	1	known-zero local no longer stored

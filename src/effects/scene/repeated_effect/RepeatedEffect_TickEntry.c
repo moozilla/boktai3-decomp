@@ -12,7 +12,7 @@ void RepeatedEffect_TickEntry(struct RepeatedEffect *effect)
                 u8 state = effect->state;
                 if (state == 0) {
                     RepeatedEffect_SetState(effect, 0, RepeatedEffect_TickNeutral);
-                    effect->sprite.frame = state;
+                    effect->sprite.frame = 0;
                     effect->flashing = 0;
                     effect->request = 0;
                 } else if (state == 2) {
