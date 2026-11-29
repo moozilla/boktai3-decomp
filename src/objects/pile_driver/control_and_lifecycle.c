@@ -218,8 +218,8 @@ void PileDriver_AdvanceSubjectDeparture(struct PileDriver *panel)
 {
     u32 frame = (u16)++panel->effectFrame;
     if (frame == 30) {
-        s32 i = 0;
-        for (; i < panel->subjectCount; i++) {
+        s32 i;
+        for (i = 0; i < panel->subjectCount; i++) {
             if (panel->subjects[i]->state == 4) {
                 PileDriverSubject_SetState(panel->subjects[i], 5);
             }
