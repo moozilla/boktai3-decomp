@@ -247,13 +247,10 @@ void Collision_CalculateElementalResponse(struct ContactCollider *atk, struct Co
 
     if (def->cost != 0)
         return;
-    {
-        u32 m = 0x1000;
-        if (atk->reactionFlags & m)
-            dmg = atk->unknown3C;
-        else
-            dmg = atk->unknown3C - def->unknown3C;
-    }
+    if (ContactCollider_TestReactionFlags(atk, 0x1000))
+        dmg = atk->unknown3C;
+    else
+        dmg = atk->unknown3C - def->unknown3C;
     if (dmg <= 0)
         dmg = 1;
     attr = atk->reactionFlags;

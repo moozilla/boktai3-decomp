@@ -1279,3 +1279,4 @@ src/scene/collision/collision_manager.c	Bounds_TestOverlap	contrived	-	4	goto se
 src/scene/collision/spatial_index.c	Collider_ScheduleUpdates	contrived	-	12	unchanged: removing the do-while(0) around delay = count - 1 moves 17-32 insns in every placement tried
 src/scene/collision/spatial_index.c	SpatialIndex_SetPosition	contrived	-	2	unchanged: merging the repeated stores moves 12 insns; a store helper would be a new helper; gSceneCamera is typed differently in two headers
 src/scene/collision/spatial_index.c	SpatialIndex_RemoveEntry	contrived	-	3	gotos into later if blocks replaced by structured unlink branches; the bucket alias removed
+src/scene/collision/collider.c	Collision_CalculateElementalResponse	contrived	-	5	parked mask block replaced by the collider reaction-flag test used by the sibling. Stays: that accessor (a plain & is 1 insn off)
