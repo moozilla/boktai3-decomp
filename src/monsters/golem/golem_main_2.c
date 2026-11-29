@@ -223,23 +223,20 @@ void Golem_UpdateChargePursuit(struct ChaseActor *actor)
     }
     SceneActor_AccelerateForTerrain(actor);
     if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
-        struct SceneActorChaseTarget *partner = actor->base.tracking.target;
         s32 index;
-        if (!partner)
+        if (!actor->base.tracking.target)
             goto route;
-        index = SceneActorChase_PlayerSlot(partner);
+        index = SceneActorChase_PlayerSlot(actor->base.tracking.target);
         if (index < 0)
             goto route;
         if (IsDazzled(gPlayers[index])) {
-            u8 held = Golem_HasRouteFlag(body, 0x80000);
-            if (!held) {
+            if (!(Golem_HasRouteFlag(body, 0x80000))) {
                 Golem_Recover(body);
                 return;
             }
         }
     } else if (IsDazzled(gPlayers[0])) {
-        u8 held = Golem_HasRouteFlag(body, 0x80000);
-        if (!held) {
+        if (!(Golem_HasRouteFlag(body, 0x80000))) {
             Golem_Recover(body);
             return;
         }
@@ -287,11 +284,10 @@ route:
             distance = diff.x * diff.x + diff.z * diff.z;
             if (distance <= 0xFFFE && body->pushSpeed > 199) {
                 if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
-                    struct SceneActorChaseTarget *partner = actor->base.tracking.target;
                     s32 index;
-                    if (!partner)
+                    if (!actor->base.tracking.target)
                         goto recover;
-                    index = SceneActorChase_PlayerSlot(partner);
+                    index = SceneActorChase_PlayerSlot(actor->base.tracking.target);
                     if (index < 0)
                         goto recover;
                     if (IsDazzled(gPlayers[index]))
