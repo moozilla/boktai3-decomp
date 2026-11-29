@@ -1077,3 +1077,4 @@ src/objects/sun_orb/SlotController_SetSlotFlag2.c	SlotController_SetSlotFlag2	co
 src/objects/warp_circle/WarpCircle_InitRisingParticle.c	WarpCircle_InitRisingParticle	contrived	-	60	rng pointer and store alias replaced by gRandomIndex; stays: mask31 local, blocks, sampleAddress and raised-height helper (fold reassociates x - 15 + (sample & 31) unless split)
 src/objects/warp_circle/WarpCircle_InitFallingParticle.c	WarpCircle_InitFallingParticle	contrived	-	30	gRandomIndex directly, sampleAddress and store alias gone, mask declared with the other locals; stays: mask31 local and the outer block (fold reassociates x - 15 + (sample & 31) unless split)
 src/objects/warp_circle/WarpCircle_EmitFallingParticles.c	WarpCircle_EmitFallingParticles	contrived	-	3	plain frame tests, shifted/mask locals and block gone
+src/objects/warp_circle/WarpCircle_EmitScriptParticles.c	WarpCircle_EmitScriptParticles	contrived	-	3	plain frame tests, shifted/mask locals and block gone
