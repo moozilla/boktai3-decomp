@@ -107,7 +107,7 @@ struct PlayerStatModifierContext {
 };
 
 struct PlayerColliderVector {
-    u32 x : 16, y : 16, z : 16;
+    s32 x : 16, y : 16, z : 16;
 };
 
 struct PlayerCueCollider {

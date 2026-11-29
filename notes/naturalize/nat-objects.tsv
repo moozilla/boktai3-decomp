@@ -3859,3 +3859,11 @@ src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateAlternateFormChange	min
 src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateFormChange	minor	-	1	pass2: the repeated Player_UpdateFacingSide calls are in the ROM
 src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSideDeparture	minor	-	2	pass2: near-identical one-use helper removed
 src/player/control/Player_ApplyControlPresentation.c	Player_ApplyControlPresentation	minor	-	1	pass2: one-use pointer temp removed; the position cast remains
+src/player/cutscene/player_cue_actions.c	PlayerCue_RestartAlternateAnimation	minor	-	1	pass2: the cast reaches the sprite block overlaying Player 0x14C-0x177; needs a Player layout change across link/ and other areas
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateAlternateFade	minor	-	1	pass2: the cast reaches the sprite block overlaying Player 0x14C-0x177; needs a Player layout change across link/ and other areas
+src/player/cutscene/player_cue_actions.c	Player_UpdateTimedChargeAction	minor	-	1	pass2: adding the rate directly reorders the loads (shape 4); the repeated script call block and shared mask helpers stay
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateTimedChargePulse	minor	-	1	pass2: the repeated script call block and shared mask helpers would need a new helper
+src/player/control/Player_EmitPeriodicParticles.c	Player_EmitPeriodicParticles	minor	-	1	pass2: the ROM stores the spread in both branches; merging them changes the code, and the vector cast needs a Player.position retype
+src/player/control/Player_CheckFacingTerrainClearance.c	Player_CheckFacingTerrainClearance	minor	-	1	pass2: SceneVec/packed vector casts need a Player.position retype
+src/player/control/Player_TestMovementPosition.c	Player_TestMovementPosition	minor	-	1	pass2: TerrainModifiers_FindCellOverride returns u8 * shared by many units; a TerrainCell pointer would only move the cast
+src/player/control/Player_ClampInteractionVelocity.c	Player_ClampInteractionVelocity	minor	-	1	pass2: redundant (u16) casts removed and the range named
