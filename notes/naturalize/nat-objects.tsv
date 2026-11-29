@@ -1868,3 +1868,4 @@ src/objects/items/item_container.c	Trigger_CreateDrop	minor	-	0	zero stores afte
 src/objects/items/item_container.c	Trigger_CreateContainer	minor	-	0	zero stores after the clear are in the ROM
 src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_UpdateSprite	minor	-	1	
 src/objects/bat_curtain/breakable_barrier.c	BreakableBarriers_Destroy	minor	-	1	
+src/objects/sliding_doors/SlidingDoors_ScriptReadPosition.c	SlidingDoors_ScriptReadPosition	minor	-	1	
