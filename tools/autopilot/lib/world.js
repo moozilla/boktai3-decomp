@@ -830,7 +830,7 @@ exports.fight = function* (opts = {}) {
     return KEY8[`${sx},${sz}`];
   };
   const life = () => $.gPlayers[0]?.currentStatA ?? 0;
-  let steps = 0, interruptions = 0, healAfter = 0, heavyHits = false, lastLife = life();
+  let steps = 0, interruptions = 0, healAfter = 0, heavyHits = false, lastLife = life(), crowdTrance = false;
   while (exports.where().scene === scene && p && life() > 0 && living().length && S.frame - start < (opts.frames ?? 6000)) {
     if (yield* exports.clearInterruptions(opts)) {
       interruptions++;
@@ -887,6 +887,17 @@ exports.fight = function* (opts = {}) {
       if (opts.trace) opts.trace({ approach: target.boss, reached: r.reached, distance: Math.round(distance(target)) });
       steps++;
       continue;
+    }
+    // A crowd (an arena sealed until its enemy count clears: 3386's ghouls
+    // and bats) outlasts the plain weapon: Solar Django (else Dark),
+    // once per fight, when the trance gauge is full.
+    if (!crowdTrance && !transformed && living().filter((e) => !e.boss).length >= 4 &&
+        exports.solarTranceReady()) {
+      crowdTrance = true;
+      let form = 'solar', changed = yield* exports.enterSolarTrance();
+      if (!changed && exports.darkTranceReady()) { form = 'dark'; changed = yield* exports.enterDarkTrance(); }
+      if (opts.trace) opts.trace({ trance: changed, tranceForm: form, crowd: living().length });
+      if (changed) continue;
     }
     if (target.boss === 'Armor' && pr.tranceAttempt !== interruptions && steps - pr.since >= 8 && exports.darkTranceReady()) {
       pr.tranceAttempt = interruptions;
