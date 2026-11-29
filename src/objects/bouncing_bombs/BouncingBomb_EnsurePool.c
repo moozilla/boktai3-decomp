@@ -9,8 +9,7 @@ struct BouncingPool *BouncingBomb_EnsurePool(void)
         return gBouncingPool;
     pool = Task_Create(8, 0xFD0);
     if (pool) {
-        Task_SetCallbacks(pool, (void (*)(void *))BouncingBomb_UpdatePool,
-                          (void (*)(void *))BouncingBomb_DestroyPool);
+        Task_SetCallbacks(pool, BouncingBomb_UpdatePool, BouncingBomb_DestroyPool);
         if (BouncingBomb_InitializePool(pool) < 0) {
             Task_Kill(pool);
             return 0;
