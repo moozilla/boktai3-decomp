@@ -2071,3 +2071,4 @@ src/link/wireless/connection/Wireless_PollParentNiSend.c	Wireless_PollParentNiSe
 src/link/wireless/connection/Wireless_PollChildNiSend.c	Wireless_PollChildNiSend	minor	-	1	use the send-state names and index the slot directly
 src/ui/hud/field_hud.c	FieldHud_InitializeNumber	minor	-	1	read the palette resource through its struct
 src/ui/hud/field_hud.c	FieldHud_InitializeGauge	minor	-	1	read the palette resource through its struct
+src/ui/title/name_entry.c	NameEntry_Initialize	minor	-	1	read the palette resource through its struct

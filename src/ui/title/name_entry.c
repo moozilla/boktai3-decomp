@@ -1,4 +1,5 @@
 #include "ui/title/name_entry.h"
+#include "engine/video/palette_resource.h"
 #include "gba/io_reg.h"
 #include "engine/video/palette_pulse.h"
 #include "system/game_state/game_state.h"
@@ -686,6 +687,7 @@ void Menu_StartFadeIn(u32);
 
 s32 NameEntry_Initialize(struct NameEntryTask *screen)
 {
+    struct PaletteResource *resource;
     s32 count;
     u8 *name;
     u8 *blank;
@@ -752,7 +754,8 @@ s32 NameEntry_Initialize(struct NameEntryTask *screen)
     layerParam = 0;
     Bg_SetupLayers(2, 0, bg, 0, 0, 1, &layerParam);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
-    CpuSet((u8 *)ScriptProc_Start(0x92B3, 0x204) + 0x14, gBgPaletteBuffer, 0x100);
+    resource = ScriptProc_Start(0x92B3, 0x204);
+    CpuSet(resource->banks[0], gBgPaletteBuffer, 0x100);
     res = ScriptProc_Start(0xCB05, 0xE2AB);
     ResourceHeader_Relocate(screen->widgets[0].resource, res);
     if (screen->slot == 0)
