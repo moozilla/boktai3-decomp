@@ -300,7 +300,7 @@ void SceneActorReaction_PlayEntry17(struct ChaseActor *actor)
     if (SceneActorReaction_TakePrepared(actor)) {
         actor->base.colliderA.flags = (actor->base.colliderA.flags & 0xFFFB) | 8;
         SceneActorChase_ClearFlagComponent((void *)&actor->base.placementFlags, 0x800);
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 17);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 17);
     }
     if (actor->base.restart) {
         SceneActorChase_SetControl(actor, Octopus_UpdateActiveCollider, 34);
