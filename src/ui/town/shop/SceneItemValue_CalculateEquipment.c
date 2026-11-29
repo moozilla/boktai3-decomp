@@ -15,9 +15,9 @@ s32 SceneItemValue_CalculateEquipment(u32 slot)
         percent = 20;
     else if (equipment->condition <= 250)
         percent = 50;
-    else if (equipment->condition <= 500) {
-        DEBUG_PRINT();
-    } else if (equipment->condition <= 750)
+    else if (equipment->condition <= 500)
+        percent = 80;
+    else if (equipment->condition <= 750)
         percent = 90;
     else if (equipment->condition <= 1000)
         percent = 100;
