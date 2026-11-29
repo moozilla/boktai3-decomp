@@ -91,7 +91,7 @@ void Axe_OnBodyContact(struct SceneActorBehaviorContactView *source,
             body->flags |= 4;
             ++i;
         } while (Axe_ContactIndex(i) <= 2);
-        SceneActorChase_SetControl(actor, (void *)ActorPhase_UpdateReverseFlicker, 0x2F);
+        SceneActorChase_SetControl(actor, ActorPhase_UpdateReverseFlicker, 0x2F);
         context->reactionCount = 0;
     }
 }
