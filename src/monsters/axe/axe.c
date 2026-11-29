@@ -152,24 +152,20 @@ void Axe_UpdateReturningTrail(struct ChaseActor *p, s32 frame)
         Sound_PlaySong(0x169);
     if (frame <= 119) {
         struct ContactPosition delta;
-        s32 difference;
         ActorPhase_EmitTrailSprite(p, &trail->trailPosition, trail->trailAngle);
         Advance(&trail->trailPosition, &trail->trailVelocity);
         trail->trailAngle -= trail->trailAngleDecay;
         Vanargand_Difference(&delta, (void *)&gPlayers[0]->position, &trail->trailPosition);
-        difference = AngleDifference(Math_Atan2(delta.x, delta.z), trail->trailHeading);
-        if (Absolute(difference) > 32)
+        if (Absolute(AngleDifference(Math_Atan2(delta.x, delta.z), trail->trailHeading)) > 32)
             trail->trailHeading += 4;
         Velocity(&trail->trailVelocity, trail->trailHeading, trail->returningTrailSpeed);
     } else {
         struct ContactPosition delta;
-        s32 difference;
         ActorPhase_EmitTrailSprite(p, &trail->trailPosition, trail->trailAngle);
         Advance(&trail->trailPosition, &trail->trailVelocity);
         trail->trailAngle -= 6;
         Vanargand_Difference(&delta, &p->base.body.position, &trail->trailPosition);
-        difference = AngleDifference(Math_Atan2(delta.x, delta.z), trail->trailHeading);
-        if (Absolute(difference) > 12)
+        if (Absolute(AngleDifference(Math_Atan2(delta.x, delta.z), trail->trailHeading)) > 12)
             trail->trailHeading += 6;
         Velocity(&trail->trailVelocity, trail->trailHeading, 8);
         if (LengthSquared(&delta) <= 1023 || frame > 600) {
