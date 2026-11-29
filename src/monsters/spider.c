@@ -630,9 +630,9 @@ void Spider_ApproachRouteProbe(struct ChaseActor *actor)
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     scale = SceneActorChase_PrepareAnimationScale(actor, 0xA02F);
     if (!actor->base.drawableKind)
-        Anim_SetDurationScale((u8 *)actor->base.drawable + 0x48, *scale);
+        Anim_SetDurationScale(actor->base.drawable + 0x48, *scale);
     else
-        Anim_SetFrameDurationScale((u8 *)actor->base.drawable + 0x20, *scale);
+        Anim_SetFrameDurationScale(actor->base.drawable + 0x20, *scale);
     if (NavMesh_ConsumeProbeEvent(group->route)) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, speed)) {
             Chase_SetBehavior(actor, 13);
