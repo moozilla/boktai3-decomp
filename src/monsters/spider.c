@@ -1206,16 +1206,16 @@ static inline u8 SelectHeading(u16 random, u8 *direction)
     return angle + *direction;
 }
 
-void Spider_UpdateWanderGoal(struct ChaseActor *input)
+void Spider_UpdateWanderGoal(struct ChaseActor *actor)
 {
-    struct Spider *ctx = input->base.context;
-    struct SceneActorChaseGroup *group = &input->group;
-    struct SceneActorBody *body = &input->base.body;
+    struct Spider *context = actor->base.context;
+    struct SceneActorChaseGroup *group = &actor->group;
+    struct SceneActorBody *body = &actor->base.body;
     struct ContactPosition target;
-    const u16 *table = (const u16 *)((u32)gRandomTable & ~((u16)(u32)input >> 16));
-    u32 *indexAddress = (u32 *)((u32)&gRandomIndex & ~((u16)(u32)input >> 16));
+    const u16 *table = (const u16 *)((u32)gRandomTable & ~((u16)(u32)actor >> 16));
+    u32 *indexAddress = (u32 *)((u32)&gRandomIndex & ~((u16)(u32)actor >> 16));
     u32 rawIndex = *indexAddress + 1;
-    u32 mask = 1023 & ~((u16)(u32)input >> 16);
+    u32 mask = 1023 & ~((u16)(u32)actor >> 16);
     u16 index = rawIndex & mask;
     u16 distance = table[index];
     u8 heading;
@@ -1226,40 +1226,40 @@ void Spider_UpdateWanderGoal(struct ChaseActor *input)
     field = (void *)indexAddress;
     *(u32 *)field = index;
     {
-        heading = SelectHeading(table[index], &input->base.body.direction);
+        heading = SelectHeading(table[index], &actor->base.body.direction);
     }
-    if (Mod(input->base.counter2AC, 30) == 0 && ctx->wanderTimer <= 0) {
+    if (Mod(actor->base.counter2AC, 30) == 0 && context->wanderTimer <= 0) {
         target.x = ((gUnk_086149C4[(heading + 64) & 255] * distance) >> 14) + body->position.x;
         target.y = body->position.y;
         target.z = ((gUnk_086149C4[heading] * distance) >> 14) + body->position.z;
-        if (!Nav_IsPositionInMesh(input->group.route, &input->base.body.position, &target)) {
-            if (!Test(ctx, 16))
-                input->base.field2C2 = 64;
-            SceneActorMovement_ResolveRoutePosition(input);
-            ctx->wanderTimer = 0;
+        if (!Nav_IsPositionInMesh(actor->group.route, &actor->base.body.position, &target)) {
+            if (!Test(context, 16))
+                actor->base.field2C2 = 64;
+            SceneActorMovement_ResolveRoutePosition(actor);
+            context->wanderTimer = 0;
         } else {
-            input->base.reactionStart = target;
+            actor->base.reactionStart = target;
             if (!(RandomChoice(indexAddress, table, mask)))
-                input->base.field2C2 = 16;
+                actor->base.field2C2 = 16;
             else
-                input->base.field2C2 = 64;
+                actor->base.field2C2 = 64;
             {
                 s16 moved;
-                moved = Chase_TryRoute(input, group->route, &body->position,
-                                       &input->base.reactionStart);
+                moved = Chase_TryRoute(actor, group->route, &body->position,
+                                       &actor->base.reactionStart);
                 if (!moved) {
-                    SceneActorMovement_ResolveRoutePosition(input);
-                    ctx->wanderTimer = moved;
+                    SceneActorMovement_ResolveRoutePosition(actor);
+                    context->wanderTimer = moved;
                 }
             }
-            if (Test(ctx, 8 | (((u16)mask >> 16) | ((u16)(u32)indexAddress >> 16)))) {
+            if (Test(context, 8 | (((u16)mask >> 16) | ((u16)(u32)indexAddress >> 16)))) {
                 u32 value = 60;
-                ctx->wanderTimer = value;
+                context->wanderTimer = value;
             } else
-                ctx->wanderTimer = 120;
+                context->wanderTimer = 120;
         }
-    } else if (ctx->wanderTimer > 0) {
-        ctx->wanderTimer--;
+    } else if (context->wanderTimer > 0) {
+        context->wanderTimer--;
     }
 }
 
