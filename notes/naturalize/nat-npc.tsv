@@ -2075,3 +2075,4 @@ src/ui/title/name_entry.c	NameEntry_Initialize	minor	-	1	read the palette resour
 src/ui/town/solar_bank/SpriteMenu_LoadPalette.c	SpriteMenu_LoadPalette	minor	-	1	read the palette resource through its struct
 src/link/lobby/LinkLobbyPanel_LoadBackground.c	LinkLobbyPanel_LoadBackground	minor	-	1	read the palette resource through its struct
 src/system/clock/region_menu.c	Time_LoadRegionList	minor	-	1	read the palette resource through its struct
+src/ui/title/mode_menu.c	ModeMenu_LoadAvailableSave	minor	-	0	write the constant instead of reusing a local
