@@ -1953,3 +1953,4 @@ src/objects/pile_driver/PileDriver_TickHandleActionB.c	PileDriver_TickHandleActi
 src/objects/pile_driver/PileDriver_InitScheduledAction.c	PileDriver_InitScheduledAction	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
 src/objects/pile_driver/PileDriverRig_TickResourceDrain.c	PileDriverRig_TickResourceDrain	minor	-	1	
 src/objects/pile_driver/PileDriverRig_TickHideBurst.c	PileDriverRig_TickHideBurst	minor	-	1	
+src/objects/pile_driver/PileDriverRig_GetParentMode.c	PileDriverRig_GetParentMode	minor	-	1	
