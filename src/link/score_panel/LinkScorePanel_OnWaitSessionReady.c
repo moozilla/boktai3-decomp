@@ -25,11 +25,11 @@ void LinkScorePanel_OnWaitSessionReady(struct SaveMenu *menu)
         Bg_ClearTilemap(3);
         Bg_SetLayerMap(0, menu->alternateBackgroundResource, 3);
         BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
-        TextWindow_Clear(menu->windows[0]);
-        TextWindow_SetBounds(menu->windows[0], 1, 6, 0x1c, 6);
-        TextWindow_SetScript(menu->windows[0], menu->titleScript);
-        TextWindow_Refresh(menu->windows[0], 8);
-        TextWindow_StartPlayback(menu->windows[0]);
+        TextWindow_Clear(menu->windows[1]);
+        TextWindow_SetBounds(menu->windows[1], 1, 6, 0x1c, 6);
+        TextWindow_SetScript(menu->windows[1], menu->titleScript);
+        TextWindow_Refresh(menu->windows[1], 8);
+        TextWindow_StartPlayback(menu->windows[1]);
         LinkSession_RequestHandshakeStart();
         menu->entering = 0;
     }

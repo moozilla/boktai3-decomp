@@ -3510,3 +3510,9 @@ src/link/records/link_record_panel.c	LinkRecordPanel_DrawTime	minor	-	1	u8 *text
 src/link/records/link_record_panel.c	LinkRecordPanel_DrawPeerTimes	minor	-	1	u8 *text coordinate typed u32 x; casts removed in DrawPeerTimes
 src/link/records/link_record_panel.c	LinkRecordPanel_InitializePreviews	minor	-	1	goto-free selection test, plain selection-count getter, gPanelSequence typed; null payload check and default arm stay (ROM)
 src/link/records/link_record_panel.c	LinkRecordPanel_InitializeFromScript	minor	-	1	goto-free selection test, plain selection-count getter, gPanelSequence typed; null payload check and default arm stay (ROM)
+src/link/records/PanelText_DrawDecimal.c	PanelText_DrawDecimal	minor	minor	1	unchanged: removing the one-pass loop swaps the value and cell registers (14 spellings and loop shapes)
+src/link/records/sub_0810D760.c	sub_0810D760	minor	minor	1	unchanged: dropping the q alias differs (351 bytes)
+src/link/records/RecordPanel_RefreshEntryLabels.c	RecordPanel_RefreshEntryLabels	minor	minor	1	unchanged: hoisting the shared clear differs: ROM has a clear call in both arms
+src/link/player/sub_082424D0.c	sub_082424D0	minor	minor	1	unchanged: position copy cast is the SceneVec/ContactPosition alignment mix
+src/link/score_panel/sub_0810FA0C.c	sub_0810FA0C	minor	-	1	SaveMenu windows[8] replaces nameWindow + windows[7]; typed palette resource in LoadBackground (layerMaps[0] = 3 stays before the call)
+src/link/score_panel/LinkScorePanel_LoadBackground.c	LinkScorePanel_LoadBackground	minor	-	1	SaveMenu windows[8] replaces nameWindow + windows[7]; typed palette resource in LoadBackground (layerMaps[0] = 3 stays before the call)
