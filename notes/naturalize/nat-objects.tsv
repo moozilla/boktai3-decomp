@@ -2565,3 +2565,4 @@ src/ui/pause/menu/SceneHud_CyclePrimarySecondaryOptions.c	SceneHud_CyclePrimaryS
 src/ui/pause/menu/SceneHud_CanOpenSecondarySelection.c	SceneHud_CanOpenSecondarySelection	minor	-	1	pass2: ROM tests actionMode before the null check; reordering changes the code
 src/ui/pause/menu/PauseMenu_FinishEquipmentSelection.c	PauseMenu_FinishEquipmentSelection	minor	-	1	pass2: direct clear in both operand orders changes registers; only the shared flag helper matches
 src/ui/pause/menu/SceneHud_UpdateOptionControls.c	SceneHud_UpdateOptionControls	minor	-	1	pass2: button names
+src/ui/pause/status/StatusPanel_UpdateGaugePosition.c	StatusPanel_UpdateGaugePosition	minor	-	1	pass2: maximum has its own variable
