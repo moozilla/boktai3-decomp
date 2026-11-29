@@ -2053,3 +2053,4 @@ src/link/player/Player_StartContactAttack.c	Player_StartContactAttack	minor	-	0	
 src/link/player/sub_082424D0.c	sub_082424D0	minor	-	0	use the field directly instead of a pointer or alias local
 src/link/wireless/connection/Wireless_BeginChildTransfer.c	Wireless_BeginChildTransfer	minor	-	0	use the field directly instead of a pointer or alias local
 src/link/wireless/connection/Wireless_UpdateChildNiSession.c	Wireless_UpdateChildNiSession	minor	-	0	remove the ordering block or temporary
+src/link/wireless/rfu_manager/RfuManager_ResetAndCheckAdapter.c	RfuManager_ResetAndCheckAdapter	minor	-	0	remove the ordering block or temporary
