@@ -526,10 +526,10 @@ void Background_QueueCommand(u32 layer, u32 type, s32 length, s32 *args)
 void Background_QueueCommandFromScript(void)
 {
     s32 buf[8];
-    u32 a = Script_GetKeywordValue(0x74, 1);
-    u32 b = Script_GetKeywordValue(0x72, 0);
+    u32 a = Script_GetKeywordValue('t', 1);
+    u32 b = Script_GetKeywordValue('r', 0);
     s32 n = 0;
-    if (Script_SeekToKeyword(0x70)) {
+    if (Script_SeekToKeyword('p')) {
         while (Script_GetPc() != 0 && n <= 7) {
             buf[n] = Script_GetValue();
             n++;
