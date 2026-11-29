@@ -2031,3 +2031,4 @@ src/bosses/nidhoggr/NidhoggrEffect_TickSpriteLifetime.c	NidhoggrEffect_TickSprit
 src/ui/books/monster_book/monster_book.c	MonsterBook_SetupPageBackgrounds	minor	-	0	write the constant where it is used
 src/ui/dialogue/dialogue_transition.c	DialogueTransition_UpdateHold	minor	-	0	drop the unneeded casts
 src/ui/dialogue/text_window/TextWindow_Find.c	TextWindow_Find	minor	-	0	drop the unneeded casts
+src/ui/dialogue/text_window/TextWindowManager_OnUpdate.c	TextWindowManager_OnUpdate	minor	-	0	use the field directly instead of a pointer or alias local
