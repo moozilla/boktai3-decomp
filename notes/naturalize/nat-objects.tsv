@@ -3081,3 +3081,4 @@ src/bosses/vanargand/Vanargand_EmitPartTrail.c	Vanargand_EmitPartTrail	minor	-	1
 src/bosses/vanargand/VanargandCombat_InitializeContact.c	VanargandCombat_InitializeContact	minor	-	1	pass2: typed player
 src/bosses/vanargand/VanargandEffect_UpdateLifetime.c	VanargandEffect_UpdateLifetime	minor	-	1	pass2: sibling prototype; cast removed
 src/bosses/sabata/sub_0817AAB8.c	sub_0817AAB8	minor	-	1	pass2: typed StateActor parameter
+src/bosses/hresvelgr/sub_0819D190.c	sub_0819D190	minor	-	1	pass2: R_BUTTON and HRESVELGR_ANIMATION_COUNT

@@ -6,6 +6,8 @@
 #include "engine/video/anim_sprite.h"
 #include "scene/collision/contact_collider.h"
 
+#define HRESVELGR_ANIMATION_COUNT 39 /* animations 1 and up are real */
+
 struct HresvelgrTravelActor {
     u8 pad0[0x51];
     u8 facing;
