@@ -5,7 +5,7 @@ void StoryCharacter_UpdateAnimation11State(u32 a, struct SceneActor *p)
     u32 r;
     s32 state;
 
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
