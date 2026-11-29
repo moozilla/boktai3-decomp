@@ -1201,3 +1201,5 @@ src/scene/actor/placement/SceneActorTerrain_ResumeDrawable.c	SceneActorTerrain_R
 src/scene/actor/placement/SceneActorPlacement_ShowActor.c	SceneActorPlacement_ShowActor	contrived	-	21	plain two-bit tests differ: the parked 1 becomes the zero stored to responseValue
 src/scene/actor/placement/SceneActorControl_RestoreInactiveDefaults.c	SceneActorControl_RestoreInactiveDefaults	contrived	-	5	plain condition and literal zero forms differ: the parked one is the zero stored
 src/scene/actor/placement/SceneActorPlacement_PlayResponseAndResetState.c	SceneActorPlacement_PlayResponseAndResetState	contrived	-	27	goto fallback into the case 0x17 body replaced by if/else per case; stays: MaskFlags and TestFlags helpers (plain forms differ)
+src/scene/actor/placement/SceneActorPlacement_ResetToPathPoint.c	SceneActorPlacement_ResetToPathPoint	contrived	-	30	plain flag test/clear, collider clear and inlined control reset forms differ
+src/scene/actor/reaction/SceneActorContacts_SetOwner.c	SceneActorContacts_SetOwner	contrived	-	1	raw offset write replaced by the contact manager type and resourceId field; stays: returned leftover of the void reset
