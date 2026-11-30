@@ -478,7 +478,19 @@ while that holds.
 
 Each run starts from a battery save made with
 `tools/assets/saves.py make` from a bank checkpoint, then goes on with
-`--save`.
+`--save`. Bank saves hold no sensor baseline (SessionSave +4 is -2, so
+every reading clamps to zero sun); the autopilot now writes a copy with
+the default baseline of 230 into the run directory (`battery.sav`) and
+continues it from the title menu (GameStart: continue, not a new game).
+Rows here are separate from the table above: they start mid-game and are
+verified on the ROM from the same battery save.
+
+| Bank save | Story | Scene | Port frames | ROM functions executed |
+|---|---:|---:|---:|---:|
+| 0025 Pile Driver purified | 84 to 85 | 3452 | 38,456 | 2,438 |
+| 0029 White Forest | 95 to 97 | 1928 | 95,763 | 2,805 |
+| 0029 White Forest, Bomber and Trinity's wall | 95 to 99 | 3938 | 205,701 | 3,198 |
+| 0029 White Forest, 3949 ice blocks | 95 to 99 | 3955 | 212,260 | 3,213 |
 
 * 0023 "After Hresvelgr" (story 82, 3588, entrance 47) loads back into
   the fight. Hresvelgr is alive again, and the run lost it five times.
@@ -487,3 +499,142 @@ Each run starts from a battery save made with
   to CD23 fails from (12,19), first with "lost grip" (one Game Over),
   then with "no path". The searched steps then crawl for minutes per
   cell. Blocker: story 84, scene 3478, coffin drag to CD23.
+* 0029 "White Forest" (story 95) plays through the forest to story 97,
+  scene 1928, and the ROM replay matches (scene, story and position).
+  Longer runs from it stop in 2127 at story 97: no control for 30,000
+  frames with a door or enemy in view.
+* 0025 (story 84) purifies the Pile Driver (story 85) and walks on to
+  3452. The ROM replay first differed: the port took up a change of light
+  at once, the ROM only after a full measurement. mGBA samples the light
+  when the game resets the sensor and counts against that sample; the
+  port compared against the live value, so a change mid-measurement gave
+  an in-between reading (44 where the ROM read 0, then 140). The port
+  now latches the threshold at reset (`solar_sample`, port/hw), and the
+  run matches on the ROM.
+* 0029 again: talking to the Smith in 2126 opens the forge (2127), whose
+  item description stays in a message window; the text skill pressed A
+  for 30,000 frames. A window that shows the same string after two
+  rounds of advancing is now treated as a menu and backed out of with B.
+* Blocker past 0029: story 97 to 98 (Dark Castle, area 35). Trinity waits
+  in 3931 at a wall she cannot break ("BOOM! and bust down the wall in
+  one hit"). The wall is a QuestBarrier (proc_1091 at (512,512)); it
+  breaks only on a contact whose statRewardFlags carry 0x200
+  (QuestBarrier_RequestBreakOnContact), which only explosions set, and
+  breaking it runs cutscene 55 (proc 3770, story 98). The player's
+  explosion is the Bomber frame: action 10, projectile type 9, which
+  TimedEffect_OnContact turns into Boss_FinalExplosions. The bank save
+  owns frames 0, 2, 4 and 7. The Bomber is the item 3923 places at
+  (2816,512) (place_random_items from data 9942; pickup flag 79 runs
+  Otenko's cutscene 199 about it), and a mimic guards that spot when no
+  goddess statue stands there. What hurts on the way is not the mimic but
+  the corridor at cells (8,6) to (8,8), next to the two scene indicators
+  0x33da and 0x33db at (2048,1536) and (2048,1792), with four category-17
+  targets of 30 hp each (two MuspellHead tasks are live). The toggle crate
+  0xa667 at (1536,2048) runs proc 3927, which pauses those indicators: the
+  run now hits it (r708[0x2b8] reads 1 afterwards), but life still drains
+  there. A solar Trance clears the targets; a plain fight deals nothing.
+  The bank save's player has 220 life and runs out of healing items on the
+  way, so each try dies or stops short (runs b31 to b35).
+  New skills for this: a quest-barrier step that equips an explosive
+  frame (gun.js explosiveFrames, equipFrame) and shoots any reachable
+  QuestBarrier, and one retry per item after a full heal when the way to
+  it costs more than a tenth of the life bar.
+  The pickup retry now hits each toggle crate in the room once, fights
+  what is left, heals, and goes on with a stop at half the remaining life.
+  Food is not retried: it costs more healing than it gives back.
+* After merging main (PR 1094 and later) the story-82 movie (t77) replays
+  room for room until the Hresvelgr fight (3588, from frame 708,054), but
+  the fight now ends differently on the port: the player falls and the
+  game reloads the story-30 save at frame 732,906. It does so with and
+  without the sensor latch. tickdiff probes at ticks 709,000 to 724,000
+  failed ("Incomplete tick dump"), so the first differing tick is not
+  known yet. Main's Hresvelgr code changed in that range (sub_0819B69C
+  now calls abs(), which the port defines in port/game/libgcc.c).
+* Past the 97 to 98 blocker (run b40 from 0029, verified on the ROM:
+  scene 3938, story 99, 3,198 functions). In 3923 the pickup retry first
+  steers around the Lun group (avoidEnemies) and only then fights; once the
+  Bomber is held (frames 0, 2, 4, 7, 9; Otenko's line 9069) the run leaves
+  by the door it came in, so a Game Over continue cannot take the pickup
+  back. In 3931 the quest-barrier step equips frame 9 and shoots the wall:
+  hitAt now takes `anyLevel` (the wall raises its own cell and no cell
+  in line shares its floor; the grenade arcs, so any open floor in line
+  will do), tried at distances 2, 3, 1 and 4. The wall broke on the second
+  shot, cutscene 55 ran, and story 98 then 99 followed (3938, 3960, 3967).
+  Blocker at story 99: in 3949 the walk to CD23 (to 3955) ends "at the
+  box, no transition", and in 3960 CD24 (to 4006) has no path.
+* Hresvelgr divergence narrowed: the port goes off the t77 recording in
+  room 3148 (from frame 258,660), not in the fight. A port built from the
+  tree before the 12:28 main merge (e1de06ac92, against today's ELF)
+  replays all 732,878 ticks of t77 exactly; the current tree, with or
+  without the sensor latch and with or without the 14:21 merge, does not.
+  In 3148 a ghost's afterimage flag (ActorContact_TickAuxiliaryTimers and
+  Ghost_EmitAfterimage, both unchanged in meaning) toggles on other
+  frames, and a damage number appears that the ROM does not show, so the
+  ghost's movement already differs. A git bisect over the merged
+  naturalization commits (build plus tick replay per step) is running.
+  tickdiff now compares the ticks both runs reached instead of stopping
+  on an incomplete dump.
+* 3949's door to 3955 is sliding doors (0x2280) that a release switch at
+  (1280,1536) opens on press and closes on release, with two ice blocks
+  (scene objects type 1: PuzzleBlock_UpdateObjectStep steps again after
+  every cell, so a pushed block slides until stopped). When a door walk
+  ends "at the box, no transition", "no path" or "out of frames",
+  throughDoor now tries holdSwitchWithBlock with `door: true` (no spikes
+  needed). planPushes models the slide (a type 1 block keeps going while
+  the next cell is open, flat and one level below its top), the hold loop
+  waits for the blocks to stay idle and in place before it checks the
+  switch, and push() goes ahead from anywhere in the push cell. The plan
+  is the intended one: block A west to the wall, block B north, then west
+  against A onto the switch. Run b44 (from b40, until scene 3955) matches
+  on the ROM. Next blocker: 3955 (story 99), where the switch box 4D9D
+  (proc_1087, rolling IceBoulderPool, two more ice blocks at (2048,512)
+  and (2048,768)) is not reached in time.
+* Hresvelgr divergence, bisected over main's first-parent merges between
+  e1de06ac92 (replays t77 exactly) and the 12:28 merge (port built in a
+  side worktree against today's ELF, abs and the TextWindow return types
+  patched in, then t77 replayed tick by tick): the first bad merge is
+  b4e4ac1472 (PR 1084, naturalize batch 1). From it the ticks split at
+  705,963 (port frame 706,004 against 705,991, just before the fight); a
+  later batch (PR 1088 or 1090) adds the earlier split at 263,558 in 3148.
+  The RAM of the batch-1 port differs from the ROM's well before 705,880
+  (noise floor 46 KB), so the faulty C is still to be narrowed (heap
+  globals bisection as for 3148, then a `watch` of the first differing
+  word on the ROM). Bisecting the side branches' own commits misleads:
+  they fork before the Spider UBFIX (57c1467e01) and all fail at 705,963.
+* Hresvelgr divergence found and fixed. Two regressions came in with main's
+  naturalize batches; each was bisected with a port build plus a t77
+  tick replay per step, in a side worktree against today's ELF.
+  1. PR 1084 (batch 1) dropped the Spider UBFIX (57c1467e01). The ticks
+     split at 705,963. A later merge restored the UBFIX, so HEAD already
+     had it.
+  2. PR 1088 (batch 3), commit fc56fbf7b2 "TetherRing_IsTetherNearby: …
+     use abs", split the ticks at 263,558 (the ghost in 3148, the dropped
+     pickups and finally the lost Hresvelgr fight). With a tether inside the
+     127-unit box but outside the circle, the function falls off the end.
+     On the GBA r0 still holds TetherActor_GetPosition's result, a non-NULL
+     pointer, so the caller reads "nearby". The rewrite's
+     `#ifdef UBFIX return 0;` read "not nearby". The UBFIX now returns
+     `(u32)tether`, and the unit still matches (an explicit return does not).
+     t77 replays all 732,878 ticks exactly again and matches on the ROM
+     (3588, story 82, 5,092 functions).
+  Pattern for rewriters: a UBFIX for a function that falls off the end must
+  return the value the ROM leaves in r0 on that path (read it from
+  `scope.py rom FUNC`), never a guessed 0 or 1. When a rewrite drops locals
+  that made the inherited value visible (here `result`, the call's return
+  kept "live in r0"), keep the comment naming the inherited value.
+  38 files carry UBFIX blocks. Most constant returns are in Init or Create
+  functions whose callers ignore the value; the ones whose callers test
+  the result deserve the same check.
+* 3955 (story 99) blocker, analysed: the stepping box 4D9D at cell (3,3)
+  stops the weather and leads on to 3960. An ice boulder (IceBoulderPool,
+  variant 1, 20 hp, behavior 0x25) stands on that cell and registers as
+  terrain, so the walk is "blocked 129 away" and contact costs life.
+  IceBoulder_ApplyContactDamage takes 200 hp from a variant-1 boulder only
+  on a contact whose reactionFlags carry 8. On the player's sword those bits
+  come from the element callbacks (ActorFlags_GetResponseBits), and 8 is
+  element mode 3 in Player_SelectActionVariant. The plain sword and the
+  Bomber grenade did nothing in a probe. Next: find which equipment sets
+  element 3 on the sword, equip it, and add an "ice boulder on a switch box"
+  step. hitAt and push() now accept standing anywhere in the goal cell,
+  because a target's body can keep the player off the cell's centre.
+

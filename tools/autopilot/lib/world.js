@@ -593,7 +593,7 @@ exports.collect = function* (x, z, opts = {}) {
 };
 
 // Attack the thing in cell (tx, tz) with the weapon: stand on a neighboring open cell at
-// `level` (default: the target cell's floor), face it and attack (B) until done() holds
+// `level` (default: the target cell's floor; `anyLevel` for a shot that arcs, like a grenade), face it and attack (B) until done() holds
 // or `hits` attacks. A crate (SceneObject with health), a lever switch (a hittable whose
 // script runs when struck).
 exports.hitAt = function* (tx, tz, opts = {}) {
@@ -605,7 +605,7 @@ exports.hitAt = function* (tx, tz, opts = {}) {
   let onTrack = false;
   for (const [dx, dz] of DIRS) {
     const c = grid.at(tx - dx * dist, tz - dz * dist);
-    if (c && c.open && c.level === level) {
+    if (c && c.open && (opts.anyLevel || c.level === level)) {
       if (floors.has(`${c.x},${c.z}`)) onTrack = true;
       else goals.add(`${tx - dx * dist},${tz - dz * dist}`);
     }
@@ -619,7 +619,9 @@ exports.hitAt = function* (tx, tz, opts = {}) {
   // Across a gap a moving floor carries the player (3522's candlesticks).
   const gaps = exports.movingFloors?.().length ? yield* exports.crossMovingFloors({ cells: [`${sx},${sz}`] }, { avoid: opts.avoid, trace: opts.trace }) : undefined;
   const r = yield* exports.navigate([sx * 256 + 128, sz * 256 + 128], { ...opts, noBreak: true, frames: 1800, ...(gaps ? { avoidCells: new Set([...(opts.avoidCells || []), ...gaps]) } : {}) });
-  if (!r.reached) return { done: false, reason: 'could not get next to it: ' + r.reason };
+  // in the cell is enough: the target's own body can keep the player off the centre (3955's ice boulder)
+  const at = exports.cellOf(p.position.x, p.position.z);
+  if (!r.reached && !(at[0] === sx && at[1] === sz)) return { done: false, reason: 'could not get next to it: ' + r.reason };
   const key = exports.DIR_KEYS[DIRS.findIndex(([dx, dz]) => sx + dx * dist === tx && sz + dz * dist === tz)];
   const done = opts.done || (() => false);
   let hits = 0, lines = [];
@@ -898,7 +900,7 @@ exports.planPushes = (grid, start, goals, blocks, maxStates = 20000, opts = {}) 
   };
   const goalIdx = [...goals].map((k) => { const [x, z] = k.split(',').map(Number); return ix(x, z); });
   const s0 = { lvl: lvl0.slice(), blocks: blocks.filter((b) => b.kind === 0).map((b) => ({
-    c: ix(b.x, b.z), pushes: b.pushes, survivesFall: b.survivesFall, name: b.name,
+    c: ix(b.x, b.z), pushes: b.pushes, survivesFall: b.survivesFall, name: b.name, ice: b.type === 1,
   })), player: ix(...start), path: [] };
   // opts.assign: 'x,z' -> the block name that cell's trap waits for (blocks are then told apart)
   const assign = opts.assign && new Map([...opts.assign].map(([k, name]) => { const [x, z] = k.split(',').map(Number); return [ix(x, z), name]; }));
@@ -926,8 +928,17 @@ exports.planPushes = (grid, start, goals, blocks, maxStates = 20000, opts = {}) 
         lvl[T] += 1;
         // PuzzleBlock_UpdateFallingObject leaves an unbroken block on the lower
         // floor, where its body continues to occupy a pressure plate.
-        if (lvl[T] === top || (opts.occupy && b.survivesFall)) { nb[bi].c = T; nb[bi].pushes--; }
-        else nb.splice(bi, 1);
+        if (lvl[T] === top || (opts.occupy && b.survivesFall)) {
+          nb[bi].c = T; nb[bi].pushes--;
+          // A type 1 block slides on (PuzzleBlock_UpdateObjectStep steps again after
+          // each cell) until the next cell is not one level below its top (3949's ice).
+          for (let cx = tx + dx, cz = tz + dz; b.ice && lvl[nb[bi].c] === top; cx += dx, cz += dz) {
+            if (cx < 0 || cz < 0 || cx >= W || cz >= H) break;
+            const N = ix(cx, cz);
+            if (!open[N] || slope[N] || flag8[N] || bset.has(N) || lvl[N] !== top - 1) break;
+            lvl[nb[bi].c] = top - 1; lvl[N] = top; nb[bi].c = N;
+          }
+        } else nb.splice(bi, 1);
         q.push({ lvl, blocks: nb, player: P, path: [...st.path, { x: bx, z: bz, dir: d, from: [px, pz] }] });
       });
     });
@@ -939,7 +950,9 @@ exports.planPushes = (grid, start, goals, blocks, maxStates = 20000, opts = {}) 
 // along the grid axis until the block leaves its cell (or give up).
 exports.push = function* (step, opts = {}) {
   const r = yield* exports.navigate([step.from[0] * 256 + 128, step.from[1] * 256 + 128], { ...opts, noPush: true });
-  if (!r.reached) return { done: false, reason: 'could not reach the push spot: ' + r.reason };
+  // standing in the push cell is enough: holding toward the block lines the player up
+  const inCell = () => { const w = exports.where(); return exports.cellOf(w.x, w.z).join() === step.from.join(); };
+  if (!r.reached && !inCell()) return { done: false, reason: 'could not reach the push spot: ' + r.reason };
   const key = exports.DIR_KEYS[step.dir];
   const moved = () => !exports.blocks().some((b) => b.x === step.x && b.z === step.z && b.kind === 0);
   for (let t = 0; t < 180 && !moved(); t += 4) yield g.press(key, 4);

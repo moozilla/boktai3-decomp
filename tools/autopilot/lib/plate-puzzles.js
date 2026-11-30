@@ -26,8 +26,11 @@ exports.solvePlatePuzzle = function* (puzzle, opts) {
 // grabbed: then park it first on a cell far from the strike traps.
 exports.holdSwitchWithBlock = function* (opts = {}) {
   const spikes = () => exports.sceneSpikes().filter((s) => s.mode === 2 && s.visible);
-  if (!spikes().length) return null;
+  // opts.door: the switch holds a door open instead (3949: sliding doors 0x2280 open
+  // on press, close on release), so no spikes need be live.
+  if (!spikes().length && !opts.door) return null;
   const plates = exports.floorSwitches().filter((sw) => sw.release && !sw.pressed);
+  if (opts.door && !exports.blocks().some((b) => b.kind === 0)) return null;
   if (!plates.length) return null;
   const session = exports.session, root = session.snapshot(), life = exports.where().life;
   const coffin = () => exports.coffinAvailable() && $.gTetherActor;
@@ -72,6 +75,17 @@ exports.holdSwitchWithBlock = function* (opts = {}) {
     // The coffin or the player can press it too, but only a block stays.
     const held = () => exports.floorSwitches().some((sw) => sw.addr === plate.addr && sw.pressed) &&
       exports.blocks().some((b) => b.x === gx && b.z === gz);
+    // An ice block (type 1) is idle for a moment between the cells it slides
+    // across: wait until every block has stayed put and idle for 16 frames.
+    const settle = function* () {
+      let last = '', same = 0;
+      for (let t = 0; t < 300 && same < 2; t += 8) {
+        const now = exports.blocks().map((b) => `${b.x},${b.z},${b.kind}`).join(' ');
+        same = now === last && exports.blocks().every((b) => b.kind === 0) ? same + 1 : 0;
+        last = now;
+        yield g.press(0, 8);
+      }
+    };
     let moves = 0;
     while (moves < 12 && !held()) {
       const grid = exports.grid(), { x, z } = exports.where();
@@ -83,9 +97,11 @@ exports.holdSwitchWithBlock = function* (opts = {}) {
       const r = yield* exports.push(plan[0], { ...opts, allowStrikeTraps: true });
       if (opts.trace) opts.trace({ hold: plate.name, push: plan[0], ...r });
       if (!r.done) break;
+      yield* settle();
       moves++;
     }
     yield g.press(0, 30);
+    yield* settle();
     if (held() && !spikes().length && coffinFree() && exports.where().life > 0) {
       // Away from the strike traps before healing: back to the coffin.
       const c = coffin(), near = () => g.fn.Player_TestNearbyInteraction($.gPlayers[0].$addr);
