@@ -19,6 +19,8 @@ these go:
   build/*.elf  build/*.gba  build/*.map  build/*.o
                                     linked ROMs (make, make mod, make shifttest)
   build/permute/FUNC/               permuter folders of functions now matched in C
+  build/scope/FUNC/                 scope.py's compiler pass dumps of functions now matched
+                                    in C (scope remakes them on its next run)
   with --runs: cov-*.{read,exec,word32,ewram_exec,iwram_exec} and total.* of the
                same kinds anywhere under build/ (re-run the harness to remake them),
                and every folder directly under build/text/ (harness run output:
@@ -142,10 +144,14 @@ def targets(wt, runs):
     out = [os.path.join(b, d) for d in REGEN_DIRS if os.path.isdir(os.path.join(b, d))
            and not os.path.islink(os.path.join(b, d))]
     out += [os.path.join(b, f) for f in os.listdir(b) if REGEN_TOP.match(f) and os.path.isfile(os.path.join(b, f))]
-    perm = os.path.join(b, "permute")
-    if os.path.isdir(perm) and not os.path.islink(perm):
-        done = matched_functions(wt)
-        out += [os.path.join(perm, f) for f in os.listdir(perm) if f in done]
+    done = None
+    for scratch in ("permute", "scope"):
+        d = os.path.join(b, scratch)
+        if os.path.isdir(d) and not os.path.islink(d):
+            if done is None:
+                done = matched_functions(wt)
+            out += [os.path.join(d, f) for f in os.listdir(d)
+                    if f in done and os.path.isdir(os.path.join(d, f)) and not os.path.islink(os.path.join(d, f))]
     if runs:
         out += text_runs(wt)
         for dp, dn, fn in os.walk(b):
