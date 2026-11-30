@@ -557,8 +557,9 @@ const GOALS = {
           for (const b of barriersInReach()) {
             const gone = () => !L.questBarriers().some((q) => q.addr === b.addr);
             let r = { done: false };
-            for (const dist of [2, 3, 1]) {
-              r = yield* L.hitAt(b.x >> 8, b.z >> 8, { dist, hits: 3, done: gone, avoid: stageOf(here).doors.map((d) => d.box), trace: (t) => event({ skill: 'nav', ...t }) });
+            for (const dist of [2, 3, 1, 4]) {
+              // the barrier raises its own cell; the grenade arcs, so any floor in line will do
+              r = yield* L.hitAt(b.x >> 8, b.z >> 8, { dist, hits: 3, done: gone, anyLevel: true, avoid: stageOf(here).doors.map((d) => d.box), trace: (t) => event({ skill: 'nav', ...t }) });
               if (gone() || L.where().scene !== here) break;
             }
             event({ skill: 'quest-barrier', x: b.x, z: b.z, done: gone(), frame, ...r });
@@ -634,19 +635,34 @@ const GOALS = {
             if (L.where().scene !== here) break;
           }
           if (L.where().scene !== here) break;
-          // what still hurts on the way is a guard: fight it first (the Muspell heads'
-          // breath falls to a solar Trance)
-          if (L.fightTargets().length) {
+          // First steer round what moves (3923's Luns poison on contact, a stack per Lun);
+          // if that still costs, fight what is there, heal and go once more.
+          const pickup = (floor) => L.collect(it.x, it.z, { avoid: stageOf(here).doors.map((d) => d.box), avoidEnemies: true,
+            stopIf: () => bossActive() || L.where().life < floor, trace: (e) => event({ skill: 'nav', ...e }) });
+          // (a Game Over here continues at the entrance with most of the bar back, so press on)
+          c = yield* pickup(10);
+          event({ skill: 'collect', retry: true, avoid: true, item: it.name || `${it.category}:${it.item}`, x: it.x, z: it.z, ...c });
+          if (!c.done && L.where().scene === here && L.fightTargets().length) {
             const f = yield* L.fight({ heal: () => heal(g, L, 0.9, 2, 0), trace: (e) => event({ skill: 'fight', ...e }) });
             event({ skill: 'fought', ...f, scene: L.where().scene, for: 'pickup' });
             if (L.where().scene !== here) break;
             yield* heal(g, L, 1, 3, 0);
+            // stop near 40% of the maximum, or at half of what is left when healing ran out
+            const max = g.$.gPlayers[0]?.maximumStatA || L.where().life;
+            c = yield* pickup(Math.min(max * 0.4, L.where().life / 2));
+            event({ skill: 'collect', retry: true, item: it.name || `${it.category}:${it.item}`, x: it.x, z: it.z, ...c });
           }
-          // stop near 40% of the maximum, or at half of what is left when healing ran out
-          const max = g.$.gPlayers[0]?.maximumStatA || L.where().life, floor = Math.min(max * 0.4, L.where().life / 2);
-          c = yield* L.collect(it.x, it.z, { avoid: stageOf(here).doors.map((d) => d.box), stopIf: () => bossActive() || L.where().life < floor,
-            trace: (e) => event({ skill: 'nav', ...e }) });
-          event({ skill: 'collect', retry: true, item: it.name || `${it.category}:${it.item}`, x: it.x, z: it.z, ...c });
+          // A Game Over before the room is left continues from its entry and takes the
+          // item back (3923's Bomber went that way): leave at once by the door it came
+          // in by, round the enemies, without stopping to fight.
+          if (c.done && L.where().scene === here) {
+            const entry = (stageOf(here).entrances || []).find((e) => e.id === arrivedAt);
+            const door = stageOf(here).doors.find((d) => d.box === entry?.box) || (stageOf(here).doors.length === 1 ? stageOf(here).doors[0] : undefined);
+            if (door) {
+              const out = yield* L.navigate(door.box, { avoidEnemies: true, avoid: stageOf(here).doors.map((d) => d.box).filter((b) => b !== door.box), trace: (e) => event({ skill: 'nav', ...e }) });
+              event({ skill: 'leave', why: 'keep the pickup', box: door.box, reached: out.reached, reason: out.reason, life: L.where().life });
+            }
+          }
           if (c.done || L.where().scene !== here) break;
         }
         if (c.reason === 'no path' || (c.reason === 'stopped' && !tooCostly())) TRIED.delete(`${here}:${it.x},${it.z}`);

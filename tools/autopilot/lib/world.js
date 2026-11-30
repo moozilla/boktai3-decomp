@@ -593,7 +593,7 @@ exports.collect = function* (x, z, opts = {}) {
 };
 
 // Attack the thing in cell (tx, tz) with the weapon: stand on a neighboring open cell at
-// `level` (default: the target cell's floor), face it and attack (B) until done() holds
+// `level` (default: the target cell's floor; `anyLevel` for a shot that arcs, like a grenade), face it and attack (B) until done() holds
 // or `hits` attacks. A crate (SceneObject with health), a lever switch (a hittable whose
 // script runs when struck).
 exports.hitAt = function* (tx, tz, opts = {}) {
@@ -605,7 +605,7 @@ exports.hitAt = function* (tx, tz, opts = {}) {
   let onTrack = false;
   for (const [dx, dz] of DIRS) {
     const c = grid.at(tx - dx * dist, tz - dz * dist);
-    if (c && c.open && c.level === level) {
+    if (c && c.open && (opts.anyLevel || c.level === level)) {
       if (floors.has(`${c.x},${c.z}`)) onTrack = true;
       else goals.add(`${tx - dx * dist},${tz - dz * dist}`);
     }

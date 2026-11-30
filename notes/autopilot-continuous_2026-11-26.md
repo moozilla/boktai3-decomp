@@ -489,6 +489,7 @@ verified on the ROM from the same battery save.
 |---|---:|---:|---:|---:|
 | 0025 Pile Driver purified | 84 to 85 | 3452 | 38,456 | 2,438 |
 | 0029 White Forest | 95 to 97 | 1928 | 95,763 | 2,805 |
+| 0029 White Forest, Bomber and Trinity's wall | 95 to 99 | 3938 | 205,701 | 3,198 |
 
 * 0023 "After Hresvelgr" (story 82, 3588, entrance 47) loads back into
   the fight. Hresvelgr is alive again, and the run lost it five times.
@@ -548,4 +549,28 @@ verified on the ROM from the same battery save.
   failed ("Incomplete tick dump"), so the first differing tick is not
   known yet. Main's Hresvelgr code changed in that range (sub_0819B69C
   now calls abs(), which the port defines in port/game/libgcc.c).
+* Past the 97 to 98 blocker (run b40 from 0029, verified on the ROM:
+  scene 3938, story 99, 3,198 functions). In 3923 the pickup retry first
+  steers around the Lun group (avoidEnemies) and only then fights; once the
+  Bomber is held (frames 0, 2, 4, 7, 9; Otenko's line 9069) the run leaves
+  by the door it came in, so a Game Over continue cannot take the pickup
+  back. In 3931 the quest-barrier step equips frame 9 and shoots the wall:
+  hitAt now takes `anyLevel` (the wall raises its own cell and no cell
+  in line shares its floor; the grenade arcs, so any open floor in line
+  will do), tried at distances 2, 3, 1 and 4. The wall broke on the second
+  shot, cutscene 55 ran, and story 98 then 99 followed (3938, 3960, 3967).
+  Blocker at story 99: in 3949 the walk to CD23 (to 3955) ends "at the
+  box, no transition", and in 3960 CD24 (to 4006) has no path.
+* Hresvelgr divergence narrowed: the port goes off the t77 recording in
+  room 3148 (from frame 258,660), not in the fight. A port built from the
+  tree before the 12:28 main merge (e1de06ac92, against today's ELF)
+  replays all 732,878 ticks of t77 exactly; the current tree, with or
+  without the sensor latch and with or without the 14:21 merge, does not.
+  In 3148 a ghost's afterimage flag (ActorContact_TickAuxiliaryTimers and
+  Ghost_EmitAfterimage, both unchanged in meaning) toggles on other
+  frames, and a damage number appears that the ROM does not show, so the
+  ghost's movement already differs. A git bisect over the merged
+  naturalization commits (build plus tick replay per step) is running.
+  tickdiff now compares the ticks both runs reached instead of stopping
+  on an incomplete dump.
 
