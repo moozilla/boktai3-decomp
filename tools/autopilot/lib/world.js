@@ -619,7 +619,9 @@ exports.hitAt = function* (tx, tz, opts = {}) {
   // Across a gap a moving floor carries the player (3522's candlesticks).
   const gaps = exports.movingFloors?.().length ? yield* exports.crossMovingFloors({ cells: [`${sx},${sz}`] }, { avoid: opts.avoid, trace: opts.trace }) : undefined;
   const r = yield* exports.navigate([sx * 256 + 128, sz * 256 + 128], { ...opts, noBreak: true, frames: 1800, ...(gaps ? { avoidCells: new Set([...(opts.avoidCells || []), ...gaps]) } : {}) });
-  if (!r.reached) return { done: false, reason: 'could not get next to it: ' + r.reason };
+  // in the cell is enough: the target's own body can keep the player off the centre (3955's ice boulder)
+  const at = exports.cellOf(p.position.x, p.position.z);
+  if (!r.reached && !(at[0] === sx && at[1] === sz)) return { done: false, reason: 'could not get next to it: ' + r.reason };
   const key = exports.DIR_KEYS[DIRS.findIndex(([dx, dz]) => sx + dx * dist === tx && sz + dz * dist === tz)];
   const done = opts.done || (() => false);
   let hits = 0, lines = [];

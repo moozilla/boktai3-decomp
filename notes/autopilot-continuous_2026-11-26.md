@@ -601,4 +601,40 @@ verified on the ROM from the same battery save.
   globals bisection as for 3148, then a `watch` of the first differing
   word on the ROM). Bisecting the side branches' own commits misleads:
   they fork before the Spider UBFIX (57c1467e01) and all fail at 705,963.
+* Hresvelgr divergence found and fixed. Two regressions came in with main's
+  naturalize batches; each was bisected with a port build plus a t77
+  tick replay per step, in a side worktree against today's ELF.
+  1. PR 1084 (batch 1) dropped the Spider UBFIX (57c1467e01). The ticks
+     split at 705,963. A later merge restored the UBFIX, so HEAD already
+     had it.
+  2. PR 1088 (batch 3), commit fc56fbf7b2 "TetherRing_IsTetherNearby: …
+     use abs", split the ticks at 263,558 (the ghost in 3148, the dropped
+     pickups and finally the lost Hresvelgr fight). With a tether inside the
+     127-unit box but outside the circle, the function falls off the end.
+     On the GBA r0 still holds TetherActor_GetPosition's result, a non-NULL
+     pointer, so the caller reads "nearby". The rewrite's
+     `#ifdef UBFIX return 0;` read "not nearby". The UBFIX now returns
+     `(u32)tether`, and the unit still matches (an explicit return does not).
+     t77 replays all 732,878 ticks exactly again and matches on the ROM
+     (3588, story 82, 5,092 functions).
+  Pattern for rewriters: a UBFIX for a function that falls off the end must
+  return the value the ROM leaves in r0 on that path (read it from
+  `scope.py rom FUNC`), never a guessed 0 or 1. When a rewrite drops locals
+  that made the inherited value visible (here `result`, the call's return
+  kept "live in r0"), keep the comment naming the inherited value.
+  38 files carry UBFIX blocks. Most constant returns are in Init or Create
+  functions whose callers ignore the value; the ones whose callers test
+  the result deserve the same check.
+* 3955 (story 99) blocker, analysed: the stepping box 4D9D at cell (3,3)
+  stops the weather and leads on to 3960. An ice boulder (IceBoulderPool,
+  variant 1, 20 hp, behavior 0x25) stands on that cell and registers as
+  terrain, so the walk is "blocked 129 away" and contact costs life.
+  IceBoulder_ApplyContactDamage takes 200 hp from a variant-1 boulder only
+  on a contact whose reactionFlags carry 8. On the player's sword those bits
+  come from the element callbacks (ActorFlags_GetResponseBits), and 8 is
+  element mode 3 in Player_SelectActionVariant. The plain sword and the
+  Bomber grenade did nothing in a probe. Next: find which equipment sets
+  element 3 on the sword, equip it, and add an "ice boulder on a switch box"
+  step. hitAt and push() now accept standing anywhere in the goal cell,
+  because a target's body can keep the player off the cell's centre.
 
