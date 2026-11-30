@@ -490,6 +490,7 @@ verified on the ROM from the same battery save.
 | 0025 Pile Driver purified | 84 to 85 | 3452 | 38,456 | 2,438 |
 | 0029 White Forest | 95 to 97 | 1928 | 95,763 | 2,805 |
 | 0029 White Forest, Bomber and Trinity's wall | 95 to 99 | 3938 | 205,701 | 3,198 |
+| 0029 White Forest, 3949 ice blocks | 95 to 99 | 3955 | 212,260 | 3,213 |
 
 * 0023 "After Hresvelgr" (story 82, 3588, entrance 47) loads back into
   the fight. Hresvelgr is alive again, and the run lost it five times.
@@ -573,4 +574,31 @@ verified on the ROM from the same battery save.
   naturalization commits (build plus tick replay per step) is running.
   tickdiff now compares the ticks both runs reached instead of stopping
   on an incomplete dump.
+* 3949's door to 3955 is sliding doors (0x2280) that a release switch at
+  (1280,1536) opens on press and closes on release, with two ice blocks
+  (scene objects type 1: PuzzleBlock_UpdateObjectStep steps again after
+  every cell, so a pushed block slides until stopped). When a door walk
+  ends "at the box, no transition", "no path" or "out of frames",
+  throughDoor now tries holdSwitchWithBlock with `door: true` (no spikes
+  needed). planPushes models the slide (a type 1 block keeps going while
+  the next cell is open, flat and one level below its top), the hold loop
+  waits for the blocks to stay idle and in place before it checks the
+  switch, and push() goes ahead from anywhere in the push cell. The plan
+  is the intended one: block A west to the wall, block B north, then west
+  against A onto the switch. Run b44 (from b40, until scene 3955) matches
+  on the ROM. Next blocker: 3955 (story 99), where the switch box 4D9D
+  (proc_1087, rolling IceBoulderPool, two more ice blocks at (2048,512)
+  and (2048,768)) is not reached in time.
+* Hresvelgr divergence, bisected over main's first-parent merges between
+  e1de06ac92 (replays t77 exactly) and the 12:28 merge (port built in a
+  side worktree against today's ELF, abs and the TextWindow return types
+  patched in, then t77 replayed tick by tick): the first bad merge is
+  b4e4ac1472 (PR 1084, naturalize batch 1). From it the ticks split at
+  705,963 (port frame 706,004 against 705,991, just before the fight); a
+  later batch (PR 1088 or 1090) adds the earlier split at 263,558 in 3148.
+  The RAM of the batch-1 port differs from the ROM's well before 705,880
+  (noise floor 46 KB), so the faulty C is still to be narrowed (heap
+  globals bisection as for 3148, then a `watch` of the first differing
+  word on the ROM). Bisecting the side branches' own commits misleads:
+  they fork before the Spider UBFIX (57c1467e01) and all fail at 705,963.
 

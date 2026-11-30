@@ -976,6 +976,16 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
       attempt--;
       continue;
     }
+    // A door a release switch holds open (3949's ice blocks): park a block on the
+    // switch, then walk to the door again.
+    if (['at the box, no transition', 'no path', 'out of frames'].includes(r.reason) && !HELD.has(`${scene}:door`)) {
+      HELD.add(`${scene}:door`);
+      const held = yield* L.holdSwitchWithBlock({ door: true, avoid, heal: () => heal(g, L, 0.9, 3, 0), trace: (e) => event({ skill: 'nav', ...e }) });
+      if (held) {
+        event({ skill: 'hold-switch', scene, box, ...held });
+        if (held.done) { attempt--; continue; }
+      }
+    }
     if (r.reason !== 'gated') return false;
     const item = stageOf(scene).items.find((it) => !tried.has(`${it.x},${it.z}`));
     if (!item) return false;
