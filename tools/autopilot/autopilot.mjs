@@ -38,10 +38,27 @@ if (shots) fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
 
 // --from DIR/movie.json: start where an earlier run ended (its movie is replayed).
 const from = opt('--from') ? JSON.parse(fs.readFileSync(opt('--from'), 'utf8')) : null;
-const battery = opt('--save') || from?.save || null;
+// A new --save whose header holds no usable solar baseline (SessionSave +4; the
+// bank's saves.py template carries -2, so no light ever registers: Solar_GetIntensity
+// is baseline minus reading) is copied with 230, the game's own default when it can
+// read no header (GameState_LoadSessionOrInitDefaults). EEPROM blocks are stored
+// byte-reversed: header bytes 4..7 are file bytes 3..0. The header has no checksum.
+const battery = (() => {
+  const given = opt('--save');
+  if (!given) return from?.save || null;
+  const bytes = fs.readFileSync(given), baseline = bytes.readInt32BE(0);
+  if (baseline > 0 && baseline < 256) return given;
+  const fixed = path.join(out, 'battery.sav');
+  bytes.writeInt32BE(230, 0);
+  fs.writeFileSync(fixed, bytes);
+  console.log(JSON.stringify({ skill: 'battery', baseline, fixed: path.relative(ROOT, fixed) }));
+  return fixed;
+})();
+// Title menus: a battery save is continued, otherwise a new game starts.
+const MENU_POLICY = { password: 'no', gameStart: battery ? 'continue' : 'new' };
 const s = await openSession({
   movie: from ? from.movie : undefined, solarLog: from ? from.solar : undefined,
-  save: battery || undefined, render: shots, print: () => {},
+  save: battery || undefined, render: shots, print: () => {}, wasm: opt('--wasm') || undefined,
   lib: [path.join(ROOT, 'port/agent/lib'), path.join(ROOT, 'tools/autopilot/lib')],
   onBoot: (g) => g.lib.message(),
 });
@@ -150,7 +167,7 @@ const GOALS = {
     const msg = L.message();
     let named = false, seen;
     for (let idle = 0; g.frameNo < 20000;) {
-      const step = yield* L.menuStep({ password: 'no' });
+      const step = yield* L.menuStep(MENU_POLICY);
       if (step) {
         event({ skill: 'menu', ...step, scene: L.where().scene });
         if (step.menu === 'NameEntry_Update' && step.done) named = true;
@@ -264,6 +281,7 @@ const GOALS = {
       }
       return best?.id;
     };
+    const COSTLY = new Set();
     const failedKeyRooms = new Set(), bossRetries = new Map(), sealedFought = new Set();
     let accessoriesSeen = 0;
     const bossActive = () => L.fightTargets().some((target) => target.boss || target.barrier);
@@ -524,6 +542,33 @@ const GOALS = {
           if (L.where().scene === here) yield* L.quickChange({ gun: false });
         }
       }
+      // Quest barriers: walls only an explosion breaks (Trinity's in 3931: "BOOM! and bust
+      // down the wall"). Shoot them with an explosive gun frame once one is owned.
+      const barrierKey = `${here}@${arrivedAt}:quest-barrier:${L.story()}:${L.explosiveFrames().join()}`;
+      const barriersInReach = () => L.questBarriers().filter((b) => L.hitReachable(b.x >> 8, b.z >> 8, [1, 2, 3]));
+      if (L.where().scene === here && !TRIED.has(barrierKey) && barriersInReach().length) {
+        TRIED.add(barrierKey);
+        const frame = L.explosiveFrames()[0];
+        if (frame === undefined) event({ skill: 'needs', what: 'quest barrier', flag: 0x200, means: ['an explosive gun frame (action 10)'], frames: L.bags().frames });
+        else {
+          const eq = yield* L.equipFrame(frame);
+          event({ skill: 'frame', id: frame, ...eq });
+          yield* L.chargeEnergy(30);
+          for (const b of barriersInReach()) {
+            const gone = () => !L.questBarriers().some((q) => q.addr === b.addr);
+            let r = { done: false };
+            for (const dist of [2, 3, 1, 4]) {
+              // the barrier raises its own cell; the grenade arcs, so any floor in line will do
+              r = yield* L.hitAt(b.x >> 8, b.z >> 8, { dist, hits: 3, done: gone, anyLevel: true, avoid: stageOf(here).doors.map((d) => d.box), trace: (t) => event({ skill: 'nav', ...t }) });
+              if (gone() || L.where().scene !== here) break;
+            }
+            event({ skill: 'quest-barrier', x: b.x, z: b.z, done: gone(), frame, ...r });
+            yield* untilControl(g, L, () => true, 60, 6000);
+            if (L.where().scene !== here) break;
+          }
+          if (L.where().scene === here) yield* L.quickChange({ gun: false });
+        }
+      }
       // people: talk to each once (towns count who was heard before the story goes on).
       // The live actors (world.js people(): SceneActorManager) where they stand now, else
       // the characters the script placed (stages.json talk).
@@ -568,9 +613,58 @@ const GOALS = {
         TRIED.add(`${here}:${it.x},${it.z}`);
         const life = L.where().life;
         const tooCostly = () => L.where().life < life - Math.max(4, Math.floor(life / 10));
-        const c = yield* L.collect(it.x, it.z, { avoid: stageOf(here).doors.map((d) => d.box), stopIf: () => bossActive() || tooCostly(),
+        let c = yield* L.collect(it.x, it.z, { avoid: stageOf(here).doors.map((d) => d.box), stopIf: () => bossActive() || tooCostly(),
           trace: (e) => event({ skill: 'nav', ...e }) });
         event({ skill: 'collect', item: it.name || `${it.category}:${it.item}`, x: it.x, z: it.z, ...c });
+        // Hurt on the way (3923's chest with the explosive gun frame lies past a damaging
+        // floor): once per item that is not food (category 0: a retry would spend more healing than
+        // it brings), heal up, clear the way and go again.
+        if (c.reason === 'stopped' && it.category !== 0 && tooCostly() && !bossActive() && L.where().scene === here && !COSTLY.has(`${here}:${it.x},${it.z}`)) {
+          COSTLY.add(`${here}:${it.x},${it.z}`);
+          yield* heal(g, L, 1, 3, 0);
+          // A toggle crate (WoodenCrate, crate flags 1: every hit runs its script) can
+          // switch a hazard off: 3923's pauses the two Muspell heads that breathe fire
+          // across the way to the Bomber. Hit each once (the first hit pauses).
+          const toggles = (stageOf(here).hittables || []).filter((h) => h.flags === 1 && h.script && !TRIED.has(`${here}:toggle:${h.name}`));
+          for (const h of toggles) {
+            TRIED.add(`${here}:toggle:${h.name}`);
+            if (L.weapon().gun) yield* L.quickChange({ gun: false });
+            const r = yield* L.hitAt(h.x >> 8, h.z >> 8, { hits: 1, stopOnEvent: true, avoid: stageOf(here).doors.map((d) => d.box), trace: (e) => event({ skill: 'nav', ...e }) });
+            event({ skill: 'toggle', name: h.name, x: h.x, z: h.z, script: h.script, ...r });
+            yield* untilControl(g, L, () => true, 30, 1200);
+            if (L.where().scene !== here) break;
+          }
+          if (L.where().scene !== here) break;
+          // First steer round what moves (3923's Luns poison on contact, a stack per Lun);
+          // if that still costs, fight what is there, heal and go once more.
+          const pickup = (floor) => L.collect(it.x, it.z, { avoid: stageOf(here).doors.map((d) => d.box), avoidEnemies: true,
+            stopIf: () => bossActive() || L.where().life < floor, trace: (e) => event({ skill: 'nav', ...e }) });
+          // (a Game Over here continues at the entrance with most of the bar back, so press on)
+          c = yield* pickup(10);
+          event({ skill: 'collect', retry: true, avoid: true, item: it.name || `${it.category}:${it.item}`, x: it.x, z: it.z, ...c });
+          if (!c.done && L.where().scene === here && L.fightTargets().length) {
+            const f = yield* L.fight({ heal: () => heal(g, L, 0.9, 2, 0), trace: (e) => event({ skill: 'fight', ...e }) });
+            event({ skill: 'fought', ...f, scene: L.where().scene, for: 'pickup' });
+            if (L.where().scene !== here) break;
+            yield* heal(g, L, 1, 3, 0);
+            // stop near 40% of the maximum, or at half of what is left when healing ran out
+            const max = g.$.gPlayers[0]?.maximumStatA || L.where().life;
+            c = yield* pickup(Math.min(max * 0.4, L.where().life / 2));
+            event({ skill: 'collect', retry: true, item: it.name || `${it.category}:${it.item}`, x: it.x, z: it.z, ...c });
+          }
+          // A Game Over before the room is left continues from its entry and takes the
+          // item back (3923's Bomber went that way): leave at once by the door it came
+          // in by, round the enemies, without stopping to fight.
+          if (c.done && L.where().scene === here) {
+            const entry = (stageOf(here).entrances || []).find((e) => e.id === arrivedAt);
+            const door = stageOf(here).doors.find((d) => d.box === entry?.box) || (stageOf(here).doors.length === 1 ? stageOf(here).doors[0] : undefined);
+            if (door) {
+              const out = yield* L.navigate(door.box, { avoidEnemies: true, avoid: stageOf(here).doors.map((d) => d.box).filter((b) => b !== door.box), trace: (e) => event({ skill: 'nav', ...e }) });
+              event({ skill: 'leave', why: 'keep the pickup', box: door.box, reached: out.reached, reason: out.reason, life: L.where().life });
+            }
+          }
+          if (c.done || L.where().scene !== here) break;
+        }
         if (c.reason === 'no path' || (c.reason === 'stopped' && !tooCostly())) TRIED.delete(`${here}:${it.x},${it.z}`);
         if (L.where().scene !== here || c.reason === 'stopped' || tooCostly()) break;
       }
@@ -742,7 +836,7 @@ const GOALS = {
     const msg = L.message(), limit = +(opt('--frames', 30000));
     let scene = L.where().scene, idle = 0;
     while (g.frameNo < limit) {
-      const step = yield* L.menuStep({});
+      const step = yield* L.menuStep(MENU_POLICY);
       if (step) { event({ skill: 'menu', ...step }); continue; }
       if (msg.open) { yield* L.advanceText(600); event({ skill: 'dialogue', string: msg.id, scene: L.where().scene }); idle = 0; continue; }
       yield 1;
@@ -882,6 +976,16 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
       attempt--;
       continue;
     }
+    // A door a release switch holds open (3949's ice blocks): park a block on the
+    // switch, then walk to the door again.
+    if (['at the box, no transition', 'no path', 'out of frames'].includes(r.reason) && !HELD.has(`${scene}:door`)) {
+      HELD.add(`${scene}:door`);
+      const held = yield* L.holdSwitchWithBlock({ door: true, avoid, heal: () => heal(g, L, 0.9, 3, 0), trace: (e) => event({ skill: 'nav', ...e }) });
+      if (held) {
+        event({ skill: 'hold-switch', scene, box, ...held });
+        if (held.done) { attempt--; continue; }
+      }
+    }
     if (r.reason !== 'gated') return false;
     const item = stageOf(scene).items.find((it) => !tried.has(`${it.x},${it.z}`));
     if (!item) return false;
@@ -932,11 +1036,25 @@ function* settle(g) {
 // most `limit` frames.
 function* untilControl(g, L, ready = () => true, quiet = 120, limit = 60000) {
   const msg = L.message(), end = s.frame + limit;
-  let stuck = 0;
+  let stuck = 0, same = 0, last = -1;
   for (let calm = 0; s.frame < end;) {
-    const step = yield* L.menuStep({});
+    const step = yield* L.menuStep(MENU_POLICY);
     if (step) { event({ skill: 'menu', ...step }); calm = 0; continue; }
-    if (msg.open) { yield* L.advanceText(600); event({ skill: 'dialogue', string: msg.id, scene: L.where().scene }); calm = 0; continue; }
+    // A window that stays open on the same string after advancing is part of a menu
+    // (the forge shows item descriptions in one): back out of the menu with B.
+    if (msg.open && same >= 2) {
+      event({ skill: 'unstick', key: 'b', string: msg.id, scene: L.where().scene });
+      for (let i = 0; i < 4 && msg.open; i++) { yield g.press('b', 2); yield g.press(0, 30); }
+      same = 0; last = -1; calm = 0; continue;
+    }
+    if (msg.open) {
+      const id = msg.id;
+      yield* L.advanceText(600);
+      same = msg.open && msg.id === id && id === last ? same + 1 : msg.open && msg.id === id ? 1 : 0;
+      last = id;
+      event({ skill: 'dialogue', string: id, scene: L.where().scene }); calm = 0; continue;
+    }
+    same = 0; last = -1;
     yield 1;
     const field = $player(g) || (L.hub() && L.hub().state === 'TownMap_UpdateSelection');
     calm = field && ready() ? calm + 1 : 0;

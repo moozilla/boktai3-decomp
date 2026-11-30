@@ -21,7 +21,8 @@ u32 TetherRing_IsTetherNearby(struct ProximityEmitter *emitter)
             return 1;
     }
 #ifdef UBFIX
-    /* Fix: return a value on this path. */
-    return 0;
+    /* The ROM leaves TetherActor_GetPosition's result in r0 here (a non-NULL pointer),
+     * so the caller sees "nearby". Returning 0 desynced the port (3148, t77 tick 263,558). */
+    return (u32)tether;
 #endif
 }
