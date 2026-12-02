@@ -9458,6 +9458,7 @@ addr,name,mode,confidence,source,notes
 081FEC80,SunOrb_FadeOutAll,thumb,low,src-alias,Requests the fade-out behavior for all four orb slots
 081FEC9C,SunOrb_CreatePlayerTargeted,thumb,low,src-alias,Creates a stationary orb configured to use the player position source
 081FECD8,SunOrb_CreateSceneTargeted,thumb,low,src-alias,Creates a stationary orb configured to use the scene position source
+081FED40,SunOrb_BeginSlotContraction,thumb,low,src-alias,Contract an active slot in the global sun orb controller and stop its loop sound
 081FED9C,VanargandParticle_OnDefaultUpdate,thumb,low,src-alias,Default particle behavior callback that returns zero without changing the particle
 081FEDA0,SpritePool_InitEntry,thumb,low,src-alias,
 081FEE0C,VanargandParticle_UpdateManager,thumb,low,src-alias,

@@ -3,7 +3,7 @@
 
 s32 Mod(s32, s32);
 struct ContactPosition *SunOrb_GetPosition(s32);
-void sub_081FED40(s32);
+void SunOrb_BeginSlotContraction(s32);
 void Sound_PlaySong(u32);
 void StoryCharacter_SpawnRadialEffect(struct SceneNpc *);
 
@@ -15,7 +15,7 @@ void SceneCharacter_UpdateParticleDissolve(void *context, struct SceneNpc *actor
         actor->animationEntered = 0;
         actor->done = 0;
         effects->orbOrigin = *SunOrb_GetPosition((s16)effects->orbId);
-        sub_081FED40((s16)effects->orbId);
+        SunOrb_BeginSlotContraction((s16)effects->orbId);
         Sound_PlaySong(0x5ca);
         actor->animationPhase = 0;
         actor->stateFrame = 0;
