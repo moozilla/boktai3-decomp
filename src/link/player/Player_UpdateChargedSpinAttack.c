@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "global.h"
 #include "effects/particles/scene_particle_burst_api.h"
 #include "player/player.h"
@@ -119,12 +120,12 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
                 size.x = 32;
                 size.y = 0;
                 size.z = 32;
-                SceneParticleBurst_CreateWithPause((const struct ContactPosition *)&p->position,
+                SceneParticleBurst_CreateWithPause(&PlayerCue_Coordinates(p)->position,
                                                    &offset, &size, 1, 2, 4);
             }
             p->statModifierContext.contactTimer = (p->statModifierContext.contactTimer + 16) & 255;
             DirectionalEffect_PlaceSprite(p, p->statModifierContext.contactTimer, &p->position);
-            pos = *(struct ContactPosition *)&p->position;
+            pos = PlayerCue_Coordinates(p)->position;
             angle = (0x1A0 - p->statModifierContext.contactTimer) & 255;
             pos.x += scale(170 * gUnk_086149C4[(angle + 64) & 255]);
             pos.y += 230;
