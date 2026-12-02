@@ -5852,6 +5852,7 @@ addr,name,mode,confidence,source,notes
 08147768,Player_UpdateFormChangeCue,thumb,low,src-alias,
 08147CF0,Player_UpdateSpiralRelease,thumb,low,src-alias,
 08147FB8,Player_UpdateSpiralAfterglow,thumb,low,src-alias,
+081481E4,PlayerCue_UpdateSetupSequence,thumb,low,src-alias,Advance the cue sequence with its setup resource and current heading
 08148318,Player_UpdateWaveringMovement,thumb,low,src-alias,
 08148608,Player_UpdateDirectionRecovery,thumb,low,src-alias,
 081487B4,Player_UpdateTimedMovementRecovery,thumb,low,src-alias,
