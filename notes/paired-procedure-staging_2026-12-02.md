@@ -211,3 +211,23 @@ engines. The interval covers the opening movement of that callback.
 With the same twelve Up+Right samples, the closing position at poll
 1431 is (1376, 256, 1340) with staging and (1280, 256, 1244) in both
 controls. The two fresh replays returned the same observed positions.
+
+## White Forest Axe placement
+
+[The Axe recipe](../tools/portcov/recipes/axe-landing-placement.json)
+starts from checkpoint 0030. Autopilot authored a flat controller route
+from scene 4006 through 3960, 3967, 3972 and 3992 to Axe's scene 3998.
+The recipe records the inputs, missing poll frames, UTC clock and solar
+policy. The battery uses the standard Autopilot solar header word 230.
+A fresh independent replay of the full input prefix matched through
+poll 5279, before staging. At that poll both engines have a live enemy
+registry manager and the saved flag at r708[0x148.5] is set, so the
+original spawn in parent 3997 is dormant.
+
+Both engines stage the original `1625(52478, 0, 0, 0, 1148)` call at
+the first scheduler entry after poll 5279. The dispatcher resolves
+packet 08DF14F2, runs once and returns 0. Both runs enter the original
+`Axe_Create` (080FF754). At the closing poll 5295, body 52478 has
+mode 4 and position (1408, 495, 1408). The ordinary projection also
+shows this actor at 900 HP. The fresh omitted-command controls have
+no body with this identity at the close.

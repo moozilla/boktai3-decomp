@@ -245,7 +245,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/history/2026-11-26.md](../docs/history/2026-11-26.md) | Work log, 2026-11-26 | #actors #autopilot #bosses #camera #compiler #effects #engine #link #matching #menu #minigames #monster #monsters #phase3 #player #port #scene #script #scripts #system #terrain #tooling #tools #types #ui #verification | 25 |
 | [docs/history/2026-11-27.md](../docs/history/2026-11-27.md) | Work log, 2026-11-27 | #compiler #phase3 #tooling | 1 |
 | [docs/history/2026-12-01.md](../docs/history/2026-12-01.md) | Work log, 2026-12-01 | #actors #coverage #port #scripts #tooling | 1 |
-| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | December 2, 2026 | #coverage #port #scripts #tooling | 2 |
+| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | December 2, 2026 | #coverage #port #scripts #tooling | 3 |
 | [docs/history/HANDOFF_2026-10-23.md](../docs/history/HANDOFF_2026-10-23.md) | Handoff: current state and how to continue | #process | 14 |
 | [docs/history/MANAGER_HANDOFF_2026-10-19.md](../docs/history/MANAGER_HANDOFF_2026-10-19.md) | Manager handoff (2026-10-19) | #process #tooling | 6 |
 | [docs/history/README.md](../docs/history/README.md) | Handoff history |  | 17 |
@@ -453,7 +453,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/orbit-background_2026-10-14.md](../notes/orbit-background_2026-10-14.md) | Orbit-positioned background controller |  | 4 |
 | [notes/orbit-number-display_2026-10-14.md](../notes/orbit-number-display_2026-10-14.md) | Rotating contact actor and floating numbers, October 14 | *#actors* | 7 |
 | [notes/orbiting_particles_2026-10-18.md](../notes/orbiting_particles_2026-10-18.md) | Orbiting particles unit consolidation (2026-10-18) | #particles #types #matching | 3 |
-| [notes/paired-procedure-staging_2026-12-02.md](../notes/paired-procedure-staging_2026-12-02.md) | Paired GCL procedure staging | #port #coverage #tooling #scripts | 12 |
+| [notes/paired-procedure-staging_2026-12-02.md](../notes/paired-procedure-staging_2026-12-02.md) | Paired GCL procedure staging | #port #coverage #tooling #scripts | 13 |
 | [notes/palette-level-transitions_2026-10-18.md](../notes/palette-level-transitions_2026-10-18.md) | Palette level transitions unit (2026-10-18) | #palette #mosaic #unit-consolidation | 3 |
 | [notes/parameterized-motion-pool_2026-10-14.md](../notes/parameterized-motion-pool_2026-10-14.md) | Parameterized motion pool, 080454C0–08045A20 |  | 5 |
 | [notes/phase3-dp-bosses_2026-11-13.md](../notes/phase3-dp-bosses_2026-11-13.md) | Bosses, Player and Engine core phase 3 results | #matching #phase3 #bosses #player #tooling | 4 |
