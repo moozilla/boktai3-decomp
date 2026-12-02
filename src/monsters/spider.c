@@ -24,8 +24,8 @@
 #include "engine/video/display_sequence_inline.h"
 #include "player/player.h"
 #include "scene/motion/scene_actor_availability.h"
-#include "effects/particles/proximity_emitter.h"
 #include "monsters/spider.h"
+#include "effects/shadows/scaled_shadow_types.h"
 #include "engine/engine_globals.h"
 #include "scene/actor/scene_actor_init_dispatch.h"
 #include "engine/video/render.h"
@@ -780,6 +780,8 @@ void Spider_SelectRandomEntry(struct SceneActorRouteCursor *p);
 
 s32 SceneActorPlacement_TriggerTetherAction(struct ChaseActor *a);
 
+struct ContactPosition *TetherActor_GetPosition(void);
+
 s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRange);
 
 void Spider_SelectRecoveryRoute();
@@ -1045,8 +1047,6 @@ static inline u8 Disabled(struct ChaseActor *a)
     }
     return 0;
 }
-
-struct ContactPosition *TetherActor_GetPosition(void);
 
 static inline u8 Route(struct ChaseActor *a, void *nav, void *pos, void *target)
 {
@@ -1647,17 +1647,24 @@ void Collider_Remove(void *);
 
 void SceneActorRegistry_UnlinkActor(void *);
 
+struct SpiderShadows {
+    struct TerrainShadow terrain;
+    struct ScaledShadow scaled;
+};
+
 s32 Spider_Destroy(struct ChaseActor *actor)
 {
     u8 *drawable = actor->base.drawable;
+    struct SpiderShadows *shadows;
 
     if (actor->base.drawableKind == 0)
         Sprite_Remove(drawable);
     else
         Anim_Remove(&((struct SceneActorAnimationTileDrawable *)drawable)->tile);
     Heap_Free(drawable);
-    if (actor->base.shadow[0x40])
-        ScaledShadow_Destroy(actor->base.shadow + 0x40);
+    shadows = (void *)actor->base.shadow;
+    if (shadows->scaled.active)
+        ScaledShadow_Destroy(&shadows->scaled);
     TerrainOverlay_QueueRemoveActor(&actor->base.body);
     SceneBody_Unregister(&actor->base.body);
     Collider_Remove(&actor->base.colliderA);
