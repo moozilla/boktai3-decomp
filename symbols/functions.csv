@@ -9372,7 +9372,7 @@ addr,name,mode,confidence,source,notes
 081FBE14,Ratatosk_ConfigureParticle,thumb,low,src-alias,Sets particle lifetime speed direction behavior type and scale parameters
 081FBE2C,Ratatosk_OnAnimatedParticleUpdate,thumb,low,src-alias,Default animated particle behavior callback that returns zero to keep the particle active
 081FBE30,Ratatosk_UpdateParticleFallAndWander,thumb,low,src-alias,
-081FBEB8,OverlaySlot_InitializeExtended,thumb,low,src-alias,
+081FBEB8,Ratatosk_InitAnimatedParticle,thumb,low,src-alias,Initializes one Ratatosk particle pool entry
 081FBEF8,Ratatosk_ReleaseAnimatedParticle,thumb,low,src-alias,Removes the particle sprite and clears its occupied bit while decrementing the active count
 081FBF2C,Ratatosk_UpdateAnimatedParticlePool,thumb,low,src-alias,
 081FC16C,Ratatosk_OnAnimatedParticlePoolDestroy,thumb,low,src-alias,Task destruction callback that releases all active animated particles and clears the singleton
