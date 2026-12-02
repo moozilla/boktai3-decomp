@@ -722,12 +722,12 @@ u32 Script_RunBlock(u32 a, struct ScriptUtilityArguments *b)
     return gScriptVm.result = 0;
 }
 
-extern const u8 gUnk_08614184[];
+extern struct ScriptUtilityArguments gUnk_08614184;
 
 u32 Script_RunProcedureBlock(u32 a, const u8 *b, u32 c)
 {
     if (b == 0)
-        b = gUnk_08614184;
+        b = (const void *)&gUnk_08614184;
     if (Script_ExecuteBlock((u8 *)a, (u32)b, c) == 1)
         return gScriptVm.result;
     return gScriptVm.result = 0;
@@ -737,7 +737,7 @@ void Script_RunMainBlock(void)
 {
     u32 x;
     Script_RunBlock((u32)Script_DecodePacket(gScriptProcedureTable.mainBlock, &x),
-                    (struct ScriptUtilityArguments *)gUnk_08614184);
+                    &gUnk_08614184);
 }
 
 s32 Script_DiscardValueIfZero(void)
