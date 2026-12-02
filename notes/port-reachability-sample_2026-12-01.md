@@ -1045,3 +1045,25 @@ Material, equipment, equipped slots, forge score, callback pointer,
 action variant, motion, and reaction flags agree at each input poll
 from **7000** through closing. The supplementary sample reads
 `02000710+174:2,02000710+1c0:10,02000710+664:2,02000710+68:4,02000708+2b2:6,02000708+e4:8,02000580+c8c:4,02000580+ac9:1,02000580+457:1,02000580+bc4:4`.
+
+## Frontier follow-up — Solarsmith Earth weapon modifier
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-solarsmith-earth-modifier.json).
+Continue checkpoint 0066 and forge equipment slot 4, kind 14, with
+material slot 10, kind 7. The tracking and timing rounds produce
+**159 precise marks** and **1,000 condition**. At poll **7148** the
+material is consumed and equipment slot 4 becomes kind **21**, with
+modifiers **8** and **21**.
+
+Clear the result dialogue and use Pause Menu page 4 to equip the
+resulting sword on the workshop floor. Equipment slot 4 is assigned
+at **7977**, and the callback is installed at **8019**. The first swing
+enters `Player_OnWeaponHitApplyEarth` (0813E414) at **8115**, sets attack
+variant **6**, and places `0x20` in the collider reaction field at
+**8125**.
+
+Both engines agree through poll **8205** in scene **2126**, story
+**175**, with player life **440**, position **(1152, 256, 1520)** and
+zero keys. The supplementary comparison uses the Sol recipe fields
+with the equipment region `02000710+200:10` for slot 4. All fields
+agree from poll **7000** through closing.
