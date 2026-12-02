@@ -717,3 +717,32 @@ These read-only regions agree from poll 1680 through 15592:
 `02000710+50c:4,02000710+7b0:2,02000710+77c:4,02000710+534:2,02000708+99:1,02000260+590:2,02000260+59c:4,02000580+522:2`.
 The work-limit callback 081C1DCC needs a longer shift. The recording stays
 outside the replay ledger until its RTC policy supports cartridge date writes.
+
+## Frontier follow-up — Octopus capture and evasion
+
+Continue checkpoint 0044 in the Third Ship helm room, scene **4855**,
+story **139**. Three Octopus actors are already present, each with
+**266 HP**. Walk west from the door and then toward the southern
+Octopus. The two movies share this approach and both enter
+`Octopus_UpdateCaptureAttack` (080E9C20) at port poll **1980**.
+
+- [Capture and escape](../tools/portcov/recipes/reachability-octopus-capture.json)
+  stays in reach. `Octopus_UpdateHold` (080EA064) first runs at port poll
+  **2018**. Both engines observe the first 7 HP loss at poll **2019**
+  and repeated 7 HP losses eight polls apart through poll **2195**.
+  The port enters the throw and release bodies (080EA410, 080EA65C) at
+  polls **2200** and **2209**. Recover and retreat across the approach.
+  Both engines match through poll **2717** with player life **127**,
+  position **(3268, 512, 2921)**, zero keys and all three presence bits.
+- [Evade the windup](../tools/portcov/recipes/reachability-octopus-evade.json)
+  moves away as the Octopus starts the capture animation.
+  `SceneActorReaction_PlayEntry17` (080E9F88) first runs at port poll
+  **2021** as the attack ends. No capture or damage occurs. Both engines
+  match through poll **2404** with player life **320**, position
+  **(3202, 512, 3041)**, zero keys and all three presence bits.
+
+The two original ROM traces contain the corresponding original bodies.
+All three Octopus actors retain **266 HP** at both closing observations.
+`Octopus_OnAttackContact` (080E98B0) is still open. Its initializer
+registers an attack collider with zero bounds, and the observed hold
+begins through the separate adjacent-target check.
