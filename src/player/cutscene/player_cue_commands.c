@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "player/cutscene/player_cue_commands.h"
 #include "player/player_status_flags.h"
 #include "effects/bat_flock.h"
@@ -84,7 +85,7 @@ void PlayerCue_OverlayOff(struct Player *player)
 
 void PlayerCue_SetPosition(struct Player *player, const struct ContactPosition *position)
 {
-    *(struct ContactPosition *)&player->position = *position;
+    PlayerCue_Coordinates(player)->position = *position;
 }
 
 void PlayerCue_Hide(struct Player *player)
