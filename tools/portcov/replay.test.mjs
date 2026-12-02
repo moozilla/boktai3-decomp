@@ -141,3 +141,16 @@ test('the Warp Circle reaches full lift while the control stays absent', {
   assert.ok(rom.entries.includes(0x0805376c), 'both engines entered the original Warp Circle creator');
   assert.ok(rom.entries.includes(0x08052a40), 'both engines ran the sprite lift update');
 });
+
+test('Hresvelgr event locks movement on both engines', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0023.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/hresvelgr-event-input-lock.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/hresvelgr-test-'));
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.deepEqual(rom.outcome.after.position, [2816, 512, 2816]);
+  assert.deepEqual(rom.control.after.position, [2816, 512, 2672]);
+});

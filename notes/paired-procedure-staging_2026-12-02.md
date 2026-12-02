@@ -185,3 +185,29 @@ tested stock rooms (0021 and 0054). A second creation gives duplicate
 IDs. Bank 0060 similarly has its Cloud body already present. The
 earlier Flame and Frost rooms supply the same spawner variants as
 0058 and 0056 with one recipe for each variant.
+
+## Hresvelgr event input lock
+
+[The input-lock recipe](../tools/portcov/recipes/hresvelgr-event-input-lock.json)
+uses checkpoint 0023, scene 3588, story 82. Parent 12942 installs 12943
+as the first-event callback. The arena creates Hresvelgr during scene
+setup, so the recipe uses the live arena and invokes the callback's
+native event preparation directly at full gauge (1019/1019). Both
+engines resolve packet 08E1B0BE and return 0 after one stage dispatch
+following poll 1710. Both retain (2816, 512, 2816) through poll 1741
+despite the twelve Up+Right samples. The command-omitted runs move to
+(2816, 512, 2672) on the same samples. The control effect is observed
+through player position in the fixed projection.
+
+## Vanargand interlude approach
+
+[The interlude recipe](../tools/portcov/recipes/vanargand-interlude-approach.json)
+uses checkpoint 0070 in scene 6165, story 187. Parent 13052 names 6167 as
+the first interlude in its phase queue. Both engines invoke 6167 after
+poll 1400 with the arena loaded and its initial gauge at 8004/8004.
+The dispatcher resolves packet 08E549AB, runs once and returns 0.
+The original `SceneMessages_ScriptStart` (08020DF0) runs on both
+engines. The interval covers the opening movement of that callback.
+With the same twelve Up+Right samples, the closing position at poll
+1431 is (1376, 256, 1340) with staging and (1280, 256, 1244) in both
+controls. The two fresh replays returned the same observed positions.

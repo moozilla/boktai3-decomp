@@ -99,7 +99,8 @@ and three expected projections. For example, the Sealed Prison witness uses
 `"after": {"scene": 2698, "story": 4}` at the close, and
 `"without": {"scene": 2698, "story": 2}` at the same close in the
 command-omitted control. Each projection needs `scene` and can also assert
-`story`, `life` (saved life), `playerLife`, or the `storedEnergy` HUD gauge
+`story`, `life` (saved life), `playerLife`, `position` as player
+`[x, y, z]`, or the `storedEnergy` HUD gauge
 as `[current, maximum]`. When requested, the two engines compare that gauge
 from the staging poll through the closing poll. `sceneBody` selects a
 registered body as `[id, mode, [x, y, z]]`. Use `null` as the third

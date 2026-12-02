@@ -1,6 +1,11 @@
 """Stable input and declarative staging schema for the coverage ledger."""
 
 
+def _position(value):
+    return (isinstance(value, list) and len(value) == 3
+            and all(type(coord) is int and -32768 <= coord <= 32767 for coord in value))
+
+
 def _witness(movie, commands):
     witness = movie.get('stageWitness')
     if witness is None:
@@ -20,11 +25,13 @@ def _witness(movie, commands):
     for phase in ('before', 'after', 'without'):
         fields = witness[phase]
         if (not isinstance(fields, dict) or 'scene' not in fields
-                or not fields.keys() <= limits.keys() | {'storedEnergy', 'sceneBody', 'warpCircleLift'}):
+                or not fields.keys() <= limits.keys() | {'position', 'storedEnergy', 'sceneBody', 'warpCircleLift'}):
             raise ValueError('stageWitness observations need scene and use documented projection fields')
         if any(type(value) is not int or not limits[key][0] <= value <= limits[key][1]
                for key, value in fields.items() if key in limits):
             raise ValueError('invalid stageWitness observation value')
+        if 'position' in fields and not _position(fields['position']):
+            raise ValueError('position must be three signed 16-bit coordinates')
         if 'storedEnergy' in fields:
             gauge = fields['storedEnergy']
             if (not isinstance(gauge, list) or len(gauge) != 2
@@ -40,8 +47,7 @@ def _witness(movie, commands):
                     or type(body[1]) is not int or not 0 <= body[1] <= 255):
                 raise ValueError('sceneBody needs an id, mode and position')
             position = body[2]
-            if position is not None and (not isinstance(position, list) or len(position) != 3
-                    or any(type(coord) is not int or not -32768 <= coord <= 32767 for coord in position)):
+            if position is not None and not _position(position):
                 raise ValueError('sceneBody position must be null or three signed 16-bit coordinates')
             body_selectors.append(body[:2])
     if body_selectors and body_selectors != [body_selectors[0]] * 3:

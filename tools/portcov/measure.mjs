@@ -228,7 +228,7 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
   return { projection: PROJECTION, status: 'match', through: polls - 1 };
 }
 
-const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4 };
+const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4, position: 4 };
 
 function checkOutcome({ samples, frames, gauge, bodies, warp }, { beforeTick, closeTick, before, after }) {
   const outcome = {};
