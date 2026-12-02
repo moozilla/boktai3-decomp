@@ -459,8 +459,7 @@ void CentipedeBody_UpdateAttackRecovery(struct ChaseActor *actor, s32 frame)
     struct SceneActorProfileEntry *entry =
         SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
     u32 variant, flags;
-    if (actor->base.field2B2)
-        actor->base.field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->base.field2B2);
     CentipedeBody_GetDirectionFrame(actor->base.body.direction, &variant, &flags);
     CentipedeBody_SelectAnimation(&actor->base, entry[17].value, variant, flags);
     CentipedeBody_ResetDirectionalAnimations(actor->base.context, 18);
