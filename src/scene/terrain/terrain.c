@@ -306,12 +306,42 @@ s32 Div(s32, s32);
 
 u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPosition *to, u8 kind);
 
-static inline u32 AcceptPosition(struct ContactPosition *destination,
-                                 const struct ContactPosition *candidate)
+#define HIGH_EDGE(n) ((((n) + 1) << 8) - 1)
+
+#define LOW_EDGE(n) (((n) << 8) + 1)
+
+static inline s32 Terrain_TrackColumn(const struct SurfaceTrack *track, const struct TerrainGrid *grid)
 {
-    *destination = *candidate;
-    return 1;
+    return Mod(track->cell, grid->width);
 }
+
+static inline s32 Terrain_TrackRow(const struct SurfaceTrack *track, const struct TerrainGrid *grid)
+{
+    return Div(track->cell, grid->width);
+}
+
+/* Try one cell edge against a fresh copy of the destination. The second probe only
+ * runs when the first slide is blocked. */
+#define PROBE_EDGE(axis, edge)                                                             \
+    (candidate = *to, candidate.axis = (edge),                                             \
+     Terrain_AreCellsConnected(from, &candidate, kind))
+
+#define SLIDE_OR_CLAMP(firstProbe, secondProbe, xEdge, zEdge)                              \
+    if ((firstProbe) || (secondProbe)) {                                                   \
+        *to = candidate;                                                                   \
+    } else {                                                                               \
+        to->x = (xEdge);                                                                   \
+        to->z = (zEdge);                                                                   \
+    }
+
+#define CLIP_DIAGONAL(xFirst, xEdge, zEdge)                                                \
+    ({                                                                                     \
+        if (xFirst) {                                                                      \
+            SLIDE_OR_CLAMP(PROBE_EDGE(x, xEdge), PROBE_EDGE(z, zEdge), xEdge, zEdge);      \
+        } else {                                                                           \
+            SLIDE_OR_CLAMP(PROBE_EDGE(z, zEdge), PROBE_EDGE(x, xEdge), xEdge, zEdge);      \
+        }                                                                                  \
+    })
 
 u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosition *from,
                                   struct ContactPosition *to, u8 kind)
@@ -323,15 +353,7 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosi
     if (gTerrainMap->cells == 0)
         return 0;
     grid = (struct TerrainGrid *)gTerrainMap->cells;
-    {
-        s32 x = to->x >> 8, z = to->z >> 8;
-        s32 index;
-        if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-            index = 0;
-        else
-            index = gTerrainMap->rows[z] + x;
-        cell = index;
-    }
+    cell = Terrain_GetCellIndex(to);
     if ((track->cell == cell) || Terrain_AreCellsConnected(from, to, kind))
         return 0;
     diff = cell - track->cell;
@@ -346,136 +368,45 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosi
         diff = diff + (6 - (grid->width));
     switch ((u32)diff) {
         case 0:
-            if (track->previousCell == (cell + 1)) {
-                candidate = *to;
-                candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                candidate = *to;
-                candidate.z = (Div(track->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                to->x = (Mod(track->cell, grid->width) << 8) + 1;
-                to->z = (Div(track->cell, grid->width) << 8) + 1;
-                break;
-            } else {
-                candidate = *to;
-                candidate.z = (Div(track->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                candidate = *to;
-                candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                to->x = (Mod(track->cell, grid->width) << 8) + 1;
-                to->z = (Div(track->cell, grid->width) << 8) + 1;
-                break;
-            }
-
+            CLIP_DIAGONAL(track->previousCell == cell + 1,
+                          LOW_EDGE(Terrain_TrackColumn(track, grid)),
+                          LOW_EDGE(Terrain_TrackRow(track, grid)));
+            break;
         case 1:
-            to->z = (Div(track->cell, grid->width) << 8) + 1;
+            to->z = LOW_EDGE(Terrain_TrackRow(track, grid));
             break;
-
         case 2:
-            if (track->previousCell == (cell - 1)) {
-                candidate = *to;
-                candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                candidate = *to;
-                candidate.z = (Div(track->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
-                to->z = (Div(track->cell, grid->width) << 8) + 1;
-                break;
-            } else {
-                candidate = *to;
-                candidate.z = (Div(track->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                candidate = *to;
-                candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
-                to->z = (Div(track->cell, grid->width) << 8) + 1;
-                break;
-            }
-
+            CLIP_DIAGONAL(track->previousCell == cell - 1,
+                          HIGH_EDGE(Terrain_TrackColumn(track, grid)),
+                          LOW_EDGE(Terrain_TrackRow(track, grid)));
+            break;
         case 3:
-            to->x = (Mod(track->cell, grid->width) << 8) + 1;
+            to->x = LOW_EDGE(Terrain_TrackColumn(track, grid));
             break;
-
         case 4:
-            to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+            to->x = HIGH_EDGE(Terrain_TrackColumn(track, grid));
             break;
-
         case 5:
-            if (track->previousCell == (cell + 1)) {
-                candidate = *to;
-                candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                candidate = *to;
-                candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                to->x = (Mod(track->cell, grid->width) << 8) + 1;
-                to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
-                break;
-            } else {
-                candidate = *to;
-                candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                candidate = *to;
-                candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                to->x = (Mod(track->cell, grid->width) << 8) + 1;
-                to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
-                break;
-            }
-
-        case 6:
-            to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+            CLIP_DIAGONAL(track->previousCell == cell + 1,
+                          LOW_EDGE(Terrain_TrackColumn(track, grid)),
+                          HIGH_EDGE(Terrain_TrackRow(track, grid)));
             break;
-
+        case 6:
+            to->z = HIGH_EDGE(Terrain_TrackRow(track, grid));
+            break;
         case 7:
-            if (track->previousCell == (cell - 1)) {
-                candidate = *to;
-                candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                candidate = *to;
-                candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    return AcceptPosition(to, &candidate);
-                to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
-                to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
-                break;
-            } else {
-                candidate = *to;
-                candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind)) {
-                    *to = candidate;
-                    break;
-                }
-                candidate = *to;
-                candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind)) {
-                    *to = candidate;
-                    break;
-                }
-                to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
-                to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
-                break;
-            }
+            CLIP_DIAGONAL(track->previousCell == cell - 1,
+                          HIGH_EDGE(Terrain_TrackColumn(track, grid)),
+                          HIGH_EDGE(Terrain_TrackRow(track, grid)));
+            break;
     }
-
     return 1;
 }
+
+#undef CLIP_DIAGONAL
+#undef SLIDE_OR_CLAMP
+#undef PROBE_EDGE
+
 
 void Terrain_SampleSurface(struct SurfaceTrack *track, struct ContactPosition *out,
                            struct ContactPosition *in)
@@ -532,10 +463,6 @@ void Terrain_MovePoint(struct SurfaceTrack *track, struct ContactPosition *posit
 }
 
 u32 Terrain_AreCellsConnected(struct ContactPosition *, struct ContactPosition *, u8);
-
-#define HIGH_EDGE(n) ((((n) + 1) << 8) - 1)
-
-#define LOW_EDGE(n) (((n) << 8) + 1)
 
 #define OFFSET(v, step, sign) ((sign) > 0 ? (v) + (step) : (v) - (step))
 
