@@ -50,3 +50,23 @@ this search budget, and the coordinator's rerun determines agreement credit.
 | Scene actors and NPCs | 961 | 08237BAC | `ActorGlyphTrail_HideParticles` |
 | Player | 393 | 0823F56C | `Player_UpdateChargedDashAttack` |
 | Libraries | 212 | 0824A5D0 | `__subsf3` |
+
+## Accessory Shop move selection (08062190)
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-accessory-shop-move.json).
+Continue checkpoint 0017 on each engine. Its battery is reproduced by
+`tools/assets/saves.py bank --make` from the translation bank's San Miguel
+checkpoint. On the town map, select the Accessory Shop, follow the diagonal
+path to the counter, and use A to open the shopping panel in scene 2053.
+Press Down to select the second mode, then A twice to start repositioning.
+Move Right, press A to begin the swap transition, and back out to the shop
+floor.
+
+The required closing observation at zero-based poll **2399** is scene **2052**,
+story **64**, saved and player life **49**, player position **(896, 256,
+1152)** and sampled controller mask **0**, with game state, variables and
+player present. The port first entered move selection at poll **2124** and
+the swap transition at poll **2160**. The independent ROM execution map
+contains both original entries and the projections matched through the
+closing poll. The closing outcome is the return to the shop floor. The movie
+did not observe an equipment swap.
