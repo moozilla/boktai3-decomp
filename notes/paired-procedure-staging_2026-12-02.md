@@ -162,3 +162,26 @@ circle and witnesses the original lift update using only idle input.
 
 Changing only the ROM-side lift from 2 to 0 in the first present sample
 caused the supplemental comparison to reject poll 1402.
+
+## Additional Armor placements
+
+These recipes reuse the scene-body observer in the Armor variants'
+original rooms. Each starts from a stock post-fight checkpoint with
+the selected body absent, then calls its literal native argument list
+once after poll 1400. Both engines enter `Armor_Create` (0818C674).
+Both lists contain the selected mode-4 body from poll 1401 through
+poll 1412, and the fresh controls keep it absent.
+
+| Recipe | Bank and room | Parent and dispatched procedure | Body ID and position |
+|---|---|---|---|
+| [Iron](../tools/portcov/recipes/iron-armor-placement.json) | 0011, scene 3095 | 3098 → 1629 | 28191 at (1664, 512, 1280) |
+| [Frost](../tools/portcov/recipes/frost-armor-placement.json) | 0031, scene 4017 | 4014 → 1636 | 39557 at (1792, 256, 1280) |
+| [Flame](../tools/portcov/recipes/flame-armor-placement.json) | 0040, scene 4579 | 4576 → 1634 | 42887 at (1664, 512, 1920) |
+| [Cloud](../tools/portcov/recipes/cloud-armor-placement.json) | 0043, scene 4787 | 4784 → 1632 | 26223 at (1664, 512, 2176) |
+| [Dual](../tools/portcov/recipes/dual-armor-placement.json) | 0063, scene 5846 | 5843 → 1638 | 14825 at (1792, 256, 1280) |
+
+The Earth body is already present at that scheduler boundary in both
+tested stock rooms (0021 and 0054). A second creation gives duplicate
+IDs. Bank 0060 similarly has its Cloud body already present. The
+earlier Flame and Frost rooms supply the same spawner variants as
+0058 and 0056 with one recipe for each variant.
