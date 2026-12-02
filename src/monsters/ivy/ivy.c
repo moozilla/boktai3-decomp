@@ -378,7 +378,7 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
     struct SceneActorBody *target;
     u8 quadrant, flip;
-    struct ContactPosition position;
+    struct SceneVec position __attribute__((aligned(4)));
     s32 index;
 
     if (SceneActorReaction_TakePrepared(actor)) {
@@ -408,7 +408,7 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
         struct ChaseActor *victim;
         ((struct IvyDrawable *)actor->base.drawable)->mode = 2;
         victim = target->owner;
-        SceneActorReaction_ApplyHitResponse(victim, 0, &position, 0, flip, 0);
+        SceneActorReaction_ApplyHitResponse(victim, 0, (void *)&position, 0, flip, 0);
         if (frame > 0x8C) {
             s32 health = victim->base.health;
             victim->base.colliderA.cost = health;
@@ -430,8 +430,8 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
 
             if (IsIdle(player) || Ivy_TicksHeld(context) > context->holdTicks) {
                 quadrant = Math_ShiftTowardZero((actor->base.body.direction + 0x20) & 0xFF, 6) << 6;
-                CellCenter((struct SceneVec *)&position, actor->base.terrainCell);
-                Player_ApplyPositionRequest(player, (struct SceneVec *)&position, 0x40, quadrant,
+                CellCenter(&position, actor->base.terrainCell);
+                Player_ApplyPositionRequest(player, &position, 0x40, quadrant,
                                             0x3C, 0, 0, 0);
                 ClearHeld(context);
                 SceneActorChase_SetBehavior(actor, 2);
@@ -441,10 +441,10 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
             status = Ivy_GetAnimationStatus(actor);
             power = actor->base.attacks.first[1];
             flags = actor->base.attacks.flags[1];
-            Player_BeginPositionRequest(player, (struct SceneVec *)&position, 0, status, flip, 0, 0,
+            Player_BeginPositionRequest(player, &position, 0, status, flip, 0, 0,
                                         power, flags);
         } else {
-            Player_BeginPositionRequest(player, (struct SceneVec *)&position, 0,
+            Player_BeginPositionRequest(player, &position, 0,
                                         Ivy_GetAnimationStatus(actor), flip, 0, 0, 0, 0);
         }
     }
