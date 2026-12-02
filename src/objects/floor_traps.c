@@ -375,12 +375,12 @@ void Anim_RestartSequence(void *, void *, u32, u32, u32);
 
 void FloorTrap_StepHold(struct TileTrigger *trigger)
 {
-    struct TileTrigger *self;
+    struct ContactSwarmSprite *sprite;
     struct TileTriggerManager *manager;
     manager = gTileTriggerManager;
-    self = trigger;
+    sprite = &trigger->sprite;
     if (trigger->triggerFlags & 0x20) {
-        trigger->sprite.flags &= ~1;
+        sprite->flags &= ~1;
         if (trigger->forced) {
             FloorTrap_EmitParticles(trigger);
             Anim_SetSequence(&trigger->animation, manager->animationData, 0, (u8)trigger->sequence,
@@ -399,7 +399,7 @@ void FloorTrap_StepHold(struct TileTrigger *trigger)
         if ((trigger->animation.index == 0 && trigger->animation.elapsed > 2) ||
             (trigger->animation.index == 1 && trigger->animation.elapsed != 0))
             FloorTrap_ApplyContactEffects(trigger);
-        if (PlayerCue_StepSequenceEnded(&self->sprite, &trigger->animation)) {
+        if (PlayerCue_StepSequenceEnded(sprite, &trigger->animation)) {
             trigger->state = 6;
             trigger->triggerFlags = (trigger->triggerFlags & ~0x20) | 2;
         }
