@@ -49,3 +49,25 @@ at poll 1401. The recipe compares the two gauge words at every poll from
 1400 through the close, alongside the normal per-poll projection. The
 command-omitted controls kept the gauge at 73/6609 through the close.
 The full check repeated from fresh processes.
+
+## Ratatosk dream arrival
+
+[The dream recipe](../tools/portcov/recipes/ratatosk-dream-arrival.json)
+uses checkpoint 0001 in scene 6554, entrance 59, story 1. Procedure 6542
+starts the cutscene's actor sequence. In ordinary port playback that
+sequence called the manager setup procedure 1675 after poll 1462 and
+Ratatosk's placement procedure 1687 after poll 1464. The observed native
+argument block for 1687 was `[1024, 1024, 4, 1, 0, 0, 0, 0]`. The first
+four words are position, direction and intro flag. The remaining slots
+are zero in the cutscene's argument frame.
+
+The recipe calls 1687 after poll 1463, with the manager initialized and
+the natural placement still pending. On both engines the scheduler
+resolved packet 08DF33A3 and dispatched once with all eight words. The
+call returned 0, and both engines entered `Ratatosk_Create` (081FB788).
+At the close, poll 1464, the gauge read 2000/2000. Both command-omitted
+runs kept it at 1000/1000 through that poll. The staged replay and control
+repeated from fresh processes. Checkpoint 0065 was also tested as a
+possible start. Its scene 5965 creates Ratatosk in the room setup pass,
+so the dream offers a scheduler boundary with resources loaded before
+the natural placement.
