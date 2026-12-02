@@ -64,9 +64,14 @@ zero-based input poll 16,320.
 The 13 checkpoint recipes passed independent `portcov-v3` replays in
 0.059–0.115 minutes each. The erased t77 intro passed in 0.056 minutes and
 the implicit control diverged in 0.052 minutes. The Sealed Prison prefix took
-1.269 minutes and the Nidhoggr approach took 0.089 minutes. The observer tests
-reject an omitted closing check, a wrong
-ROM value, an absent state owner and an incomplete ROM dump. Paired-address
-totals and overlap with lane 1 belong to the combined ledger rerun.
+1.269 minutes and the Nidhoggr approach took 0.089 minutes. The complete b40
+and b44 v3 outcome replays passed in 11.372 and 13.778 minutes.
+
+The observer tests reject an omitted closing check, a wrong ROM value, an
+absent state owner and an incomplete ROM dump. An end-to-end negative control
+changed the expected sword cursor from 1 to 2 at poll 1950. The ordinary
+projection agreed through the closing poll and the outcome check rejected
+the interval. Paired-address totals and overlap with lane 1 belong to the
+combined ledger rerun.
 
 [Recipes](../tools/portcov/recipes) · [Verifier](../tools/portcov/README.md)
