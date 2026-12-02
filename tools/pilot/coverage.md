@@ -570,3 +570,19 @@ The port records 1,316 function entries. The `portcov-v3` recipe agrees
 across 3,363 polls and closes in scene 5524, story 164, at
 (1673, 512, 1967). The 17.5-second clip is
 `build/pilot/video/dark-castle-cloud-armor.mp4`.
+
+## Lost Paradise approach
+
+Bank 0069 starts in scene 6138 at story 184. Django takes the outer
+ramp to the scripted gate, crosses the center of the long bridge in
+6142, and walks around the red hall in 6147 to its portal. The route
+ends on the floor of the scripted Vanargand entrance in 6160 at
+story 185. The later Vanargand battle begins in a separate scene.
+
+Django keeps all 460 life. Across 3,517 player-present frames he uses
+zero attacks and zero healing and has zero measured attack-area
+exposure. The native witness checks the entrance actor's life and
+phase across 3,529 polls. The port records 1,438 function entries.
+The `portcov-v3` recipe agrees across 5,288 input polls and closes at
+(1920, 256, 1670). The 14.9-second excerpted clip is
+`build/pilot/video/lost-paradise-approach.mp4`.
