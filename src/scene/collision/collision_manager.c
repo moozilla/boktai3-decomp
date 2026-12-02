@@ -209,9 +209,9 @@ void ScriptObjectPool_CreateFromScript(void)
 {
     struct RegistryE7BCManager *manager = gRegistryE7BCManager;
     struct RegistryE7BCObject *object;
-    union RegistryE7BCPosition position;
-    union RegistryE7BCPosition extents;
-    union RegistryE7BCPosition offset;
+    struct ContactPosition position;
+    struct ContactPosition extents;
+    struct ContactPosition offset;
     if (!manager) {
         manager = ScriptObjectPool_CreateManager();
         if (!manager)
@@ -223,21 +223,21 @@ void ScriptObjectPool_CreateFromScript(void)
     object->procedure = Script_GetKeywordValue('P', 0);
     if (!Script_SeekToKeyword('p'))
         return;
-    position.packed.x = ScriptObjectPool_ReadOptionalValue();
-    position.packed.y = ScriptObjectPool_ReadOptionalValue();
-    position.packed.z = ScriptObjectPool_ReadOptionalValue();
+    position.x = ScriptObjectPool_ReadOptionalValue();
+    position.y = ScriptObjectPool_ReadOptionalValue();
+    position.z = ScriptObjectPool_ReadOptionalValue();
     if (!Script_SeekToKeyword('s'))
         return;
-    extents.packed.x = ScriptObjectPool_ReadOptionalValue();
-    extents.packed.y = ScriptObjectPool_ReadOptionalValue();
-    extents.packed.z = ScriptObjectPool_ReadOptionalValue();
+    extents.x = ScriptObjectPool_ReadOptionalValue();
+    extents.y = ScriptObjectPool_ReadOptionalValue();
+    extents.z = ScriptObjectPool_ReadOptionalValue();
     if (!Script_SeekToKeyword('o'))
         return;
-    offset.packed.x = ScriptObjectPool_ReadOptionalValue();
-    offset.packed.y = ScriptObjectPool_ReadOptionalValue();
-    offset.packed.z = ScriptObjectPool_ReadOptionalValue();
-    SpatialIndex_InitEntry(&object->collider, &position.coordinates, &extents.coordinates,
-                           &offset.coordinates, 12, 7, 0, 6, 12, ScriptObjectPool_OnObjectComplete,
+    offset.x = ScriptObjectPool_ReadOptionalValue();
+    offset.y = ScriptObjectPool_ReadOptionalValue();
+    offset.z = ScriptObjectPool_ReadOptionalValue();
+    SpatialIndex_InitEntry(&object->collider, &position, &extents,
+                           &offset, 12, 7, 0, 6, 12, ScriptObjectPool_OnObjectComplete,
                            object);
     SpatialIndex_InsertEntry(&object->collider);
     object->active = 1;
