@@ -10,7 +10,7 @@ s32 Actor_TickCallbacks(void *context, struct StateActor *actor)
     actor->done = 0;
     frame = actor->stateFrame++;
     actor->animationCallback(actor);
-    cb = (ActorStateCallback)actor->stateCallback;
+    cb = (ActorStateCallback)actor->stateCallback.raw;
     if (cb)
         cb(context, actor, frame);
     return 0;

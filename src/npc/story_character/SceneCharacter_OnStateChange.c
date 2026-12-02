@@ -8,7 +8,7 @@ s32 SceneCharacter_OnStateChange(struct StateActor *p)
     if (p->nextState >= 1 && p->nextState <= 0x60) {
         void (*callback)(void) = (void (*)(void))gUnk_086121C4[p->nextState];
         p->prevState = p->nextState;
-        p->stateCallback = callback;
+        p->stateCallback.raw = callback;
         p->stateFrame = 0;
         p->enter = 1;
         p->phase = 0;

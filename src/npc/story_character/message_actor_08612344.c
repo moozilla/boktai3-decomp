@@ -122,7 +122,7 @@ void MessageActor_RestoreIdleAfterState49(void *ctx, struct StateActor *p)
         p->enterCommand = 1;
         next = Actor_OnHiddenIdleUpdate;
         p->prevState = 1;
-        p->stateCallback = next;
+        p->stateCallback.raw = next;
         p->stateFrame = 0;
         p->enter = 1;
         p->phase = 0;
