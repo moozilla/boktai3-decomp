@@ -135,20 +135,22 @@ void Bee_UpdateTurnAnimation(struct RoomActor *actor)
 {
     struct Bee *body = actor->context;
     u32 variant, flags;
-    struct DisplaySequenceState *sequence;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         struct SceneActorProfileEntry *entry =
             SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+        struct SceneActorAnimationSequenceDrawable *drawable;
+        struct DisplaySequenceState *sequence;
         Bee_GetDirectionalFrameAndFlip(actor->body.direction, &variant, &flags);
-        sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
+        drawable = actor->drawable;
+        sequence = &drawable->sequence;
         sequence->frameCount = 0;
         Bee_SelectAnimation(actor, entry->value, variant, flags);
         body->savedFacing = actor->body.direction;
     } else if (body->savedFacing != actor->body.direction) {
         struct SceneActorProfileEntry *entry =
             SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
-        struct DisplaySequenceState *sequence =
-            &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
+        struct SceneActorAnimationSequenceDrawable *drawable = actor->drawable;
+        struct DisplaySequenceState *sequence = &drawable->sequence;
         u32 frame = sequence->index, time = sequence->elapsed;
         Bee_GetDirectionalFrameAndFlip(actor->body.direction, &variant, &flags);
         Bee_SelectAnimation(actor, entry->value, variant, flags);
