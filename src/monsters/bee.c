@@ -374,10 +374,11 @@ void Bee_ReturnToPlayerWhenStopped(struct ChaseActor *actor)
     }
     motion = &actor->base.secondaryMotion;
     if (!(motion->x * motion->x + motion->z * motion->z)) {
+        struct Player *player;
         Bee_DisableMovement(actor);
         ZeroFill8(motion);
-        Bee_BeginMoveToPosition(actor,
-                                &((struct SceneActorChasePlayer *)gPlayers[0])->target.position);
+        player = gPlayers[0];
+        Bee_BeginMoveToPosition(actor, (void *)&player->position);
         SceneActorTerrain_EnterState(actor, 0, 2, 0);
     }
     actor->base.counter2AC++;
