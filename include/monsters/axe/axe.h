@@ -2,6 +2,7 @@
 #define GUARD_AXE_H
 
 #include "monsters/chase_actor.h"
+#include "engine/math/scene_vec.h"
 #include "engine/video/sprite.h"
 #include "engine/video/display_sequence.h"
 #include "scene/collision/contact_swarm.h"
@@ -96,7 +97,10 @@ struct Axe {
     struct ContactPosition destination;
     struct ContactPosition curveStart, curveEnd; /* the movement curve's endpoints */
     u32 clearF14[2];
-    struct ContactPosition target;
+    union {
+        struct ContactPosition collision;
+        struct SceneVec world;
+    } target;
 };
 typedef char AxeSize[(sizeof(struct Axe) == 0xF24) ? 1 : -1];
 

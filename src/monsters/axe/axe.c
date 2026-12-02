@@ -341,7 +341,7 @@ void Axe_UpdateTargetWindup(struct ChaseActor *actor, s32 elapsed)
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         drawable->flags |= 2;
         state->savedAngle = actor->base.tracking.heading;
-        state->target = *(struct ContactPosition *)&gPlayers[0]->position;
+        state->target.world = gPlayers[0]->position;
         state->active = 1;
         Sound_PlaySong(0x16F);
     }
@@ -1305,7 +1305,7 @@ void SceneActorControl_InitializeHoverState(struct ChaseActor *actor)
     context->hoverEnabled = 1;
     context->curve = 0;
     context->flagsE4C = actor->base.saved.privateFlags;
-    context->target = *(struct ContactPosition *)&gPlayers[0]->position;
+    context->target.collision = *(struct ContactPosition *)&gPlayers[0]->position;
     MonsterInit_ClearPosition(&zero, &context->curveStart);
     MonsterInit_ClearPosition(&zero, &context->curveEnd);
     MonsterInit_ClearPosition(&zero, context->clearF14);
@@ -1594,7 +1594,7 @@ s32 SceneActorControl_CanAdvanceHover(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor)) {
         struct Axe *context = actor->base.context;
-        context->target = *(struct ContactPosition *)&gPlayers[0]->position;
+        context->target.collision = *(struct ContactPosition *)&gPlayers[0]->position;
         if (!(SceneActorChase_QueryMotionFlags(actor, 0x100)) &&
             actor->base.tracking.distance < actor->base.tracking.limit)
             goto one;
@@ -3587,7 +3587,7 @@ s32 Axe_Init(void *object)
     }
     arg0->routeId = Script_GetKeywordValue('w', -1);
     ActorGroup_ReadScriptOptions(actor);
-    arg0->target = *(const struct ContactPosition *)&gPlayers[0]->position;
+    arg0->target.collision = *(const struct ContactPosition *)&gPlayers[0]->position;
     MonsterInit_ReadPalette(actor, 0x2BD, 0x192);
     AxeInit_InitializePaletteRange(actor, 0, 2);
     Axe_InitEffectPalettes(actor);
