@@ -84,6 +84,12 @@ Changing the wasm, ROM, runner or harness invalidates dependent replays.
 `--fresh` reruns the selection. A `build/STOP` marker skips queued runs and keeps
 already completed cache entries.
 
+On the measurement machine with four workers, the first 320-recipe sweep
+took 12 minutes 51 seconds, including report generation and a cached wasm
+build. Updating the Floor Switch fixture reran the 212 testbench recipes
+in 69 seconds while reusing all 108 movie measurements. A fully cached
+rebuild took 6.5 seconds and reproduced the four reports byte for byte.
+
 ```sh
 build/venv/bin/python -m unittest discover -s tools/portcov
 node --test tools/portcov/measure.test.mjs

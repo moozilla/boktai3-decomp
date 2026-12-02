@@ -175,27 +175,23 @@ def origins(functions, edges, case_ids):
             if known is None or (not origin.stage, origin.key) < (not known.stage, known.key):
                 initial[entry_point] = origin
 
+    # Keep shared engine helpers out of actor groups. Prefer a registered
+    # creator over a name-based guess for its private initializer.
+    units = {a: (f.category, f.unit) for a, f in functions.items()}
+    local = {caller: {a: edge for a, edge in links.items() if units.get(a) == units[caller]}
+             for caller, links in edges.items() if caller in units}
+
+    def nearby(seeds):
+        paths, _ = nearest_paths(local, seeds)
+        return {address: seeds[source] for address, (hops, _, source) in paths.items() if hops <= 6}
+
+    registered = nearby(initial)
+    inferred = {}
     for address, fn in functions.items():
-        if address not in initial and CREATE.search(fn.name):
+        if address not in registered and CREATE.search(fn.name):
             kind = 'menu' if fn.category == 'Menus, HUD and dialogue' else 'scene' if fn.category == 'Scene actors and NPCs' else 'initializer'
-            initial[address] = Origin(f'{address:08X}', fn.name, kind)
-    # Keep shared engine helpers out of arbitrary actor groups.
-    nearest = {addr: (0, not origin.stage, addr) for addr, origin in initial.items()}
-    queue = [(key, address) for address, key in nearest.items()]
-    heapq.heapify(queue)
-    while queue:
-        key, caller = heapq.heappop(queue)
-        if nearest[caller] != key or key[0] >= 6:
-            continue
-        for callee in edges.get(caller, {}):
-            if callee not in functions or (functions[callee].category, functions[callee].unit) != (
-                    functions[caller].category, functions[caller].unit):
-                continue
-            candidate = (key[0] + 1, key[1], key[2])
-            if callee not in nearest or candidate < nearest[callee]:
-                nearest[callee] = candidate
-                heapq.heappush(queue, (candidate, callee))
-    return {address: initial[key[2]] for address, key in nearest.items()}
+            inferred[address] = Origin(f'{address:08X}', fn.name, kind)
+    return nearby(inferred) | registered
 
 
 def nearest_scenes(doors, seeds):
