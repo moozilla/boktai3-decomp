@@ -2057,7 +2057,7 @@ void PlayerCue_UpdateSideRecoil(struct Player *player)
     }
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 2,
                      player->heading, player->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
     if (player->recoilSpeed) {
         u32 angle = ((player->facing + 5) & 7) << 5;
