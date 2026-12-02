@@ -17,8 +17,8 @@ LightFixture_Activate	left	Either dropping the coordinate stores or dropping the
 LightFixture_UpdateRouteMotion	changed	Use separate route step and facing outputs and test a byte-sized arrival result
 InteractionPrompt_ScriptCreate	changed	Operate on the marker drawable through its type instead of taking a pointer to its flags word
 StrikeTrap_ReceiveHit	left	Direct flag expressions load both masks after their fields while the ROM loads the masks first
-StrikeTrap_UpdateIdleAnimation	left	Sharing the animation reset removes the ROM’s separate re-arm calls and changes the first-frame sequence path
-StrikeTrap_UpdateHitAnimation	left	Typed sprite and tile-resource operations change the inlined flip and sequence advancement instructions
+StrikeTrap_UpdateIdleAnimation	changed	Use the typed particle playback sprite and frame data in the idle sequence
+StrikeTrap_UpdateHitAnimation	changed	Use the shared typed playback sprite and frame data in the hit sequence
 StrikeTrap_DestroyManager	left	The ROM materializes separate zero values for the global store and return, which a direct clear combines
 StrikeCrystal_ReceiveHit	left	The direct mask expression loads the reaction flags before the mask while the ROM loads the mask first
 StrikeCrystal_Update	left	A direct comparison and frame store change the visibility branch and frame address order
@@ -262,7 +262,7 @@ LootDeposit_UpdateMemberFall	left	GNU C direct fill and direct position reads ch
 LootDeposit_UpdateMemberRemoval	left	Removing the slot temporary changes the mask calculation order and allocation
 LootDepositCallbackPool_UpdateEntries	changed	Use the same typed callback entry for its index read and for dispatch
 LootDepositCallbackPool_ApplyDamage	left	Direct vector clearing changes the fill control and address loads
-LootDepositCallbackPool_SpawnHitParticles	left	The canonical particle API removes both pointer casts, but the direct vector clear changes fill scheduling
+LootDepositCallbackPool_SpawnHitParticles	changed	Pass the position, velocity, and spread through the canonical particle API using its declared coordinate type
 LootDepositFeedback_SetState	left	A typed table pointer changes address construction and register allocation through the three samples
 IceBoulderPool_Allocate	left	A direct slot mask omits the observed boolean materialization and changes the loop
 IceBoulder_UpdateDamageAnimation	changed	Name the ice boulder behaviors and simplify the branches that return early
@@ -623,13 +623,13 @@ Script_LookupArchive	changed	Index the archive entries using the declared entry 
 ScriptProc_Start	left	Direct status forwarding and removing the saved-context temporary change argument and condition scheduling
 Script_DecodePacket	changed	Read all three payload bytes through one pointer to the payload
 Script_GetCallArgument	changed	Read the active argument frame through its declared structure
-Script_GetStackArgument	left	Direct indexing changes how agbcc forms the negative stack offset and schedules the base load
-Script_SetStackArgument	left	Direct indexing forms a different negative offset and reverses the address and source load order
+Script_GetStackArgument	changed	Use word pointer subtraction from the stack pointer at the argument depth
+Script_SetStackArgument	changed	Use word pointer subtraction from the stack pointer at the argument depth
 Script_SeekToKeyword	left	Narrowing only at the comparison changes register allocation throughout the decode loop
 Script_ReadVector32	changed	Store the three components directly through the destination parameter
 Script_ReadVector16	changed	Store the three components directly through the destination parameter
 Script_GetKeywordValue	changed	Narrow the keyword directly at the call
-Script_GetProcedure	left	The packed-entry and explicit metadata-word variants both change the original load and sign-extension sequence
+Script_GetProcedure	changed	Read the metadata byte and packed procedure offset through the same declared entry layout
 Script_CallInlineProcedure	left	The direct signed halfword expression changes which byte loads first and how its shift is scheduled
 Script_SaveContext	changed	Copy the procedure table and four named section pointers as their actual structures in both save and restore
 Script_ExecuteBlock	left	An explicit result and simpler exit path change argument stack restoration branches and register allocation

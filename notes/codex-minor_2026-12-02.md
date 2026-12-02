@@ -250,3 +250,21 @@ rows have an outcome, with 553 left after matching attempts.
   216 of 216 dependents match.
 
 All 3 rewrites passed the stock unit and concessions checks.
+
+## Strike trap and script stack follow-up
+
+This pass raised the rewrite count from 232 to 238. All 785 queue rows
+have outcomes, with 547 left after matching attempts.
+
+- Strike traps use typed renderer and playback views for the sprite and
+  its graphics. The idle and hit sequences retain their original timing
+  and the collision-controller header dependent matched.
+- The loot effect passes position, velocity, and spread using the shared
+  particle API. The original vector fill matches with its existing
+  helper. Expanding the fill changes instruction scheduling.
+- Script procedure lookup reads the metadata byte and packed offset
+  through the same declared entry. All four VM header dependents matched.
+- Both stack accesses use word-pointer subtraction from the top of the
+  stack. Using a negative subscript changes agbcc's address formation.
+
+All six rewrites passed the stock unit and concessions checks.
