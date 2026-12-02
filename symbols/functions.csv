@@ -9359,7 +9359,7 @@ addr,name,mode,confidence,source,notes
 081FAD74,Ratatosk_Destroy,thumb,low,src-alias,
 081FAE0C,Ratatosk_InitializeFromScript,thumb,low,src-alias,
 081FB788,Ratatosk_Create,thumb,medium,gcl-name,name from GCL key 1E93 ラタトスク (Ratatosk); registry callback
-081FB82C,OverlaySlot_Initialize,thumb,low,src-alias,
+081FB82C,Ratatosk_InitSmallParticle,thumb,low,src-alias,Initializes one Ratatosk particle pool entry
 081FB86C,RatatoskParticle_Remove,thumb,low,src-alias,Removes one pooled sprite and clears its active bit while decrementing the count; particle ownership tentative
 081FB8A0,Ratatosk_UpdateParticlePool,thumb,low,src-alias,
 081FBAA8,RatatoskParticle_Destroy,thumb,low,src-alias,Task destruction callback that removes all active pooled sprites and clears the singleton pointer; particle interpretation tentative
