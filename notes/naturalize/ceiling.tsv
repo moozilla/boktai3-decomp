@@ -1,6 +1,6 @@
 function	result	minutes	cause
 Weather_Initialize	changed	27.4	Sharing the existing signed solar-level read and updating cooldown counter 2 through its typed address reproduces the separate solar-offset loads and the reload before clamping.
-Actor_UpdateNavigationWalk	left	6.6	The typed planar-distance and heading rewrites load both coordinates through position pointers, while the ROM loads x from each parent and moves the actor position into sl only after loading the squared-radius cutoff.
+Actor_UpdateNavigationWalk	left	7.9	The ROM reads x at +12 from enclosing objects and z through position pointers, while extracting arrival, distance, or movement into typed operations still changes those loads or schedules the position copy before the radius cutoff.
 Wireless_GetLocalSessionId	changed	1.3	The shared WirelessController layout identifies the halfword at offset 0x6C as gameId, so the null-checked getter can return that field directly.
 CountBats_SpawnPairedAdvanceCount	left	7.2	Direct fade fields matched, but even the typed two-draw cursor with the correct instruction sequence allocated the first sample to r2 and the second address to r3 where the ROM uses r0 and r1.
 PileDriver_UpdateBackgroundEffect	left	5.5	Both particle temporaries matched as ContactPosition and structured returns recovered the hide branch, but the direct display clear reads the halfword before loading the full-width mask and the frame test loses the untruncated register.
