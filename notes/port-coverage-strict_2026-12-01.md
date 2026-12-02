@@ -103,4 +103,20 @@ streams, crediting 5,104 originals on both engines. It took 18 minutes
 continuous replays add 1,162 C strict witnesses. The opening remains
 the shorter witness for the 125 C functions it first contributed.
 
+## Forging Book and Collection Book
+
+The Forging Book unit had 44 functions with port entries and no strict
+witnesses. The two staged recipes recover all 44 from bank 0086. They
+invoke the original GCL procedures 2295 and 2539 on the shared scheduler
+boundary, use controller input to navigate, and close the menu with B.
+The Forging Book recording closes at poll 1,414. The Collection Book
+recording closes at poll 1,458. Together they add five C port entries
+and 50 C strict witnesses. The two-recipe rebuild took 6.6 seconds.
+The cached 324-recipe refresh took 5.7 seconds.
+
+The bank matters for the Collection Book setup. Staging procedure 2539
+from the world map produced a player-height difference at the next poll.
+The credits checkpoint gave both engines equal observations through
+the menu exit.
+
 [Coverage summary](../coverage/SUMMARY.md) · [Recipe documentation](../tools/portcov/README.md)

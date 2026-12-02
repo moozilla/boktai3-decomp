@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-4,982 functions have no port entry in the ledger.
+4,977 functions have no port entry in the ledger.
 30 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.
@@ -12,10 +12,10 @@ An empty caller or creator indicates missing static evidence.
 | Class | Functions |
 |---|---:|
 | needs real play | 2,306 |
-| near a save | 1,146 |
+| near a save | 1,145 |
 | never called | 750 |
 | needs a peer or hardware | 401 |
-| stageable | 379 |
+| stageable | 375 |
 
 ## Highest-yield groups
 

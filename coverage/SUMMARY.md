@@ -2,10 +2,10 @@
 
 Tags: #port #coverage #tooling
 
-- **Entered on the port:** 59.23% (6,743 / 11,384) of the function symbol inventory.
-- **Entered with ROM agreement:** 51.19% (5,828 / 11,384) of the function symbol inventory.
+- **Entered on the port:** 59.28% (6,748 / 11,384) of the function symbol inventory.
+- **Entered with ROM agreement:** 51.60% (5,874 / 11,384) of the function symbol inventory.
 
-The C progress inventory is 58.03% (6,853 / 11,810) entered and 50.09% (5,916 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
+The C progress inventory is 58.07% (6,858 / 11,810) entered and 50.52% (5,966 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
 
 48 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
 
@@ -13,18 +13,18 @@ Strict agreement requires a completed `portcov-v3` interval, equality at every i
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |
 |---|---:|---:|---:|---:|
-| Function symbols | 59.35% (6,756 / 11,384) | 59.23% (6,743 / 11,384) | 41.33% (4,705 / 11,384) | 51.19% (5,828 / 11,384) |
-| C progress | 57.98% (6,847 / 11,810) | 58.03% (6,853 / 11,810) | 40.25% (4,753 / 11,810) | 50.09% (5,916 / 11,810) |
+| Function symbols | 59.35% (6,756 / 11,384) | 59.28% (6,748 / 11,384) | 41.33% (4,705 / 11,384) | 51.60% (5,874 / 11,384) |
+| C progress | 57.98% (6,847 / 11,810) | 58.07% (6,858 / 11,810) | 40.25% (4,753 / 11,810) | 50.52% (5,966 / 11,810) |
 
-**Under half their blocks run:** 322 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
+**Under half their blocks run:** 319 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
 
 | Category | Functions | Entered | With ROM agreement |
 |---|---:|---:|---:|
 | Intentional assembly | 25 | 0.00% (0 / 25) | 0.00% (0 / 25) |
 | Engine core | 968 | 74.28% (719 / 968) | 72.31% (700 / 968) |
-| Effects and presentation | 1,558 | 54.56% (850 / 1,558) | 47.05% (733 / 1,558) |
+| Effects and presentation | 1,558 | 54.62% (851 / 1,558) | 47.18% (735 / 1,558) |
 | Field objects and hazards | 1,046 | 68.36% (715 / 1,046) | 58.60% (613 / 1,046) |
-| Menus, HUD and dialogue | 2,016 | 70.14% (1,414 / 2,016) | 55.21% (1,113 / 2,016) |
+| Menus, HUD and dialogue | 2,016 | 70.34% (1,418 / 2,016) | 57.59% (1,161 / 2,016) |
 | Minigames | 122 | 27.05% (33 / 122) | 27.05% (33 / 122) |
 | Scene actors and NPCs | 1,982 | 52.07% (1,032 / 1,982) | 46.52% (922 / 1,982) |
 | Link and wireless | 622 | 28.78% (179 / 622) | 6.43% (40 / 622) |
@@ -42,9 +42,9 @@ Counts are cumulative on the C progress inventory.
 |---|---:|---:|---:|---:|
 | Testbench | 40.07% (4,732 / 11,810) | +40.07 pp | 10.97% (1,296 / 11,810) | +10.97 pp |
 | Also checkpoint and bank movies | 43.88% (5,182 / 11,810) | +3.81 pp | 25.01% (2,954 / 11,810) | +14.04 pp |
-| Also archived Autopilot | 58.03% (6,853 / 11,810) | +14.15 pp | 50.09% (5,916 / 11,810) | +25.08 pp |
+| Also archived Autopilot | 58.07% (6,858 / 11,810) | +14.19 pp | 50.52% (5,966 / 11,810) | +25.50 pp |
 
-322 replays. ROM evidence: 124 match, 198 port-only.
+324 replays. ROM evidence: 126 match, 198 port-only.
 
 
 | Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick |
@@ -246,6 +246,8 @@ Counts are cumulative on the C progress inventory.
 | `auto/b38` | play | pass | 2976 | match | 138932 |
 | `auto/b40` | play | pass | 3233 | match | 205651 |
 | `auto/b44` | play | pass | 3248 | match | 212210 |
+| `auto/collection-book-navigation` | staged-on-both | pass | 829 | match | 1458 |
+| `auto/forging-book-navigation` | staged-on-both | pass | 773 | match | 1414 |
 | `auto/t77` | play | pass | 5155 | match | 732877 |
 | `auto/t77-erased-opening` | play | pass | 1684 | match | 17766 |
 | `auto/tutorial-otenko-controller` | staged-on-both | pass | 614 | match | 1313 |
