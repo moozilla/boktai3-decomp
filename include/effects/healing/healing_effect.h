@@ -39,6 +39,12 @@ struct HealthBurstSprite {
     u8 unk_24[8];
 };
 
+enum HealthBurstIcon {
+    HEALTH_BURST_ICON_ATLAS_OFFSET = 104,
+    HEALTH_BURST_RECOVERY_ICON = 47,
+    HEALTH_BURST_ATTACK_ICON = 48,
+};
+
 struct HealthBurstEffect {
     struct Task task;
     struct Player *owner;
