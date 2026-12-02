@@ -614,3 +614,30 @@ life **440**, zero keys and all three presence bits. Rendered
 samples from both engines match at every pixel for the three
 detail pages and the return to the floor. These snapshots were
 taken after video frames 2179, 2549, 2859, and 3137.
+
+## Frontier follow-up — Warehouse sword deposit
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-storage-sword-deposit.json).
+Continue checkpoint 0017, open the San Miguel map, and tap L twice
+after the map opens to select the coffin shop. Approach Violet on
+the north side and select Warehouse. Open the sword category,
+move the third sword to the first warehouse slot, and confirm
+the sort prompt before leaving the menu.
+
+| Port first poll | Function |
+|---:|---|
+| 2476 | `Storage_FindEquippedItemSlot` (081BDA10) |
+| 2600 | `MenuPanel_IsEntryAvailable` (081BDA44) |
+| 2600 | `MenuPanel_IsEntryEmpty` (081BDAA8) |
+| 2727 | `MenuPanel_ShowDescription` (081BDC34) |
+
+The ROM executes all four original bodies. Both engines move
+equipment kind **2** from slot **2** to slot **16** at poll
+**2612**, as verified by a read-only comparison of all 32
+equipment records from poll 1700 to closing
+(`02000710+1c0:200` at the input boundary).
+
+The `portcov-v3` replay agrees through poll **3111** on the
+coffin shop floor, scene **2537**, story **64**, player position
+**(1664, 256, 768)**, life **49**, zero keys, and all three
+presence bits.
