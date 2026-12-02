@@ -204,3 +204,21 @@ matched through closing poll **5653** in scene **2126**, story **64**,
 saved and player life **49**, position **(640, 256, 1408)** and keys
 **0**, with game state, variables and player present. The search and
 replay for this controller movie took place after the registered cutoff.
+
+## Frontier follow-up — Ratatosk's first health threshold
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-ratatosk-first-threshold.json).
+Continue checkpoint 0064 at the Dark Castle entrance. Climb north in
+scene 5948, advance the route dialogue in 5952, and enter the native
+Ratatosk encounter in scene 5965. Follow the boss with directional inputs
+and strike with B as it comes within reach.
+
+Combat task 138 starts with **4,040 HP**. The hit at poll **8311**
+brings it from **2,850** to **2,731 HP**, below the first phase threshold
+of **2,777 HP**. At poll **8315** the port first enters
+`Ratatosk_GetPlayerOffsetFarthestFromSelf` (081F3130), which also appears
+in the independent ROM execution map. At closing poll **8397** the
+`portcov-v2` comparison agrees on scene **5965**, story **170**, both
+life values **61**, player position **(2146, 512, 1585)**, keys **96**,
+and all three presence bits. Ratatosk still has **2,731 HP** and has
+moved to **(1632, 512, 1955)**.
