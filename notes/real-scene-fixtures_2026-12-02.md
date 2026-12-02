@@ -641,15 +641,37 @@ matches all four observations. The paired entries include
 `Hresvelgr_UpdateRecoilBurstPhase`, `Hresvelgr_UpdateRecoveryPhase`,
 and `Hresvelgr_PlayNearestPointTravel`.
 
+## Opening Solar Gun hits in the Nidhoggr duel
+
+[Recipe](../tools/portcov/recipes/nidhoggr-duel-opening-shots.json) uses
+checkpoint 0046 and native scene 4915 at entrance 48. After GCL 4918
+creates `917F`, the recording equips the Solar Gun with Select+R while
+the player is still at the entrance. It fires along the Z axis before
+the grid hazards activate the shield. Later attempts tested from
+closer positions after the shield was active and found the damage
+collider disabled.
+
+| Poll | Player life | Duel boss HP |
+| ---: | ---: | ---: |
+| 1489 | 320 | 1198 |
+| 1545 | 320 | 1136 |
+| 1573 | 320 | 1074 |
+| 1601 | 305 | 1074 |
+
+Both engines agree through poll 1601 and verify all four observations.
+The paired trace reaches `NidhoggrDuel_OnDamageCollision`,
+`NidhoggrDuel_ApplyPendingDamage`, and
+`NidhoggrDuel_TryStartDamageReaction`.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
 Otenko's ending, and Trinity's Hresvelgr warning, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
-twelve boss recipes, Octopus, and Skeleton, run
+thirteen boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
 `build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes
 are stored in the recipe JSON.
