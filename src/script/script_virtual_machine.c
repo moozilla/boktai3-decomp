@@ -132,8 +132,8 @@ u8 *Script_DecodePacket(u8 *p, u32 *length)
             return p + 3;
         }
         case 15: {
-            u8 *q = p + 1;
-            *length = (q[2] << 16) | (q[1] << 8) | p[1];
+            u8 *payload = p + 1;
+            *length = (payload[2] << 16) | (payload[1] << 8) | payload[0];
             return p + 4;
         }
         default:
