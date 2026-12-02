@@ -77,8 +77,11 @@ export function enemies(g) {
       const combatant = g.lib.armorCombatant(id);
       if (!combatant.alive) continue;
       const a = g.at(id, 'struct SceneCombatActor');
-      out.set(id, { id, kind: 'Armor', ...point(a.navigation.position), life: combatant.health,
+      const body = a.colliderGroup.colliders[2];
+      out.set(id, { id, kind: 'Armor', ...point(body.position), life: combatant.health,
         hitLock: combatant.hitLock, guard: combatant.guard, mode: a.behavior, phase: a.behaviorPhase,
+        phaseFrame: a.behaviorCounter, action: a.action, actionPhase: a.actionPhase,
+        vulnerable: !(body.flags & 4) && !combatant.hitLock,
         animation: a.animationFrame, facing: a.heading, type: a.kind });
     }
     if (task.update === 'SceneActor_UpdateUnlessPaused') {

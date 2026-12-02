@@ -552,3 +552,21 @@ active generator count and coffin HP over 1,077 polls. The `portcov-v3`
 recipe agrees over 2,844 polls and closes at story 147, scene 6248,
 position (2212, 512, 1830). The 18-second captioned clip is
 `build/pilot/video/pirate-pile-driver-generators.mp4`.
+
+## Dark Castle Cloud Armor
+
+Bank 0059 enters scene 5378 at story 164. The pilot takes CD23 into
+5524 and waits for control. The east side gives room to approach during
+the Armor's turn. One swing per opening keeps each strike outside the
+Armor's contact cooldown. Stepping east and then west clears the wind
+lanes. After five hits, Cloud Armor has 1,325 of 1,920 HP. Django moves
+northwest and waits out the last gust at his banked 410 life.
+
+The score covers both rooms and the 759-frame fight opening. All five
+attacks connect. Django takes zero damage, zero healing and zero
+measured attack-area exposure. The native witness checks boss HP,
+behavior, action and damage collider position across 1,590 polls.
+The port records 1,316 function entries. The `portcov-v3` recipe agrees
+across 3,363 polls and closes in scene 5524, story 164, at
+(1673, 512, 1967). The 17.5-second clip is
+`build/pilot/video/dark-castle-cloud-armor.mp4`.

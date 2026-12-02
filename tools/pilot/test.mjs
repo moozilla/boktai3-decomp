@@ -7,10 +7,12 @@ import { openPilot, toward } from './pilot.mjs';
 import { overlaps } from './observe.mjs';
 import { romScript } from './record.mjs';
 import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
+import cloudArmorTake from './segments/dark-castle-cloud-armor.mjs';
 import pirateGenerators from './segments/pirate-pile-driver-generators.mjs';
 import ratatoskVolley from './segments/ratatosk-first-volley.mjs';
 import sabataSunlight from './segments/sabata-return-to-sun.mjs';
 import vanargandBreak from './segments/vanargand-first-break.mjs';
+import { enterCloudArmorRoom } from './tactics/cloud-armor.mjs';
 import { firstGust } from './tactics/hresvelgr.mjs';
 import { counterOrbit } from './tactics/ratatosk.mjs';
 
@@ -367,6 +369,28 @@ test('Vanargand exposes two claws when the central collider closes', {
         [[0, 598, true], [1, 598, true]]);
       assert.equal(p.summary().connected, 4);
       assert.equal(p.life, 460);
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+test('Cloud Armor observation follows the damage collider instead of the player probe', {
+  skip: ![cloudArmorTake.save, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: cloudArmorTake.save, out });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      yield* p.wait(30);
+      assert.ok(yield* enterCloudArmorRoom(p));
+      const boss = p.observe().enemies.find(e => e.kind === 'Armor');
+      assert.deepEqual([boss.x, boss.y, boss.z], [1664, 512, 2070]);
+      assert.notEqual(boss.x, p.position.x);
+      assert.equal(boss.vulnerable, true);
+      assert.deepEqual([boss.mode, boss.phase, boss.action, boss.actionPhase], [19, 1, 22, 1]);
     });
   } finally {
     fs.rmSync(path.join(out, 'battery.sav'), { force: true });
