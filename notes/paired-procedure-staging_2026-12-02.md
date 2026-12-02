@@ -539,3 +539,18 @@ Both engines run its native setup, reach (2944, 256, 3712) at entrance
 47, and report the interior gauge 1198/1198 through poll 1454. Both
 fresh omitted controls remain on the exterior with the original full
 gauge. This is an early exit witness from the initialized rematch.
+
+## Count purification story completion
+
+[The story completion replay](../tools/portcov/recipes/count-purification-completion.json)
+uses the same indoor battery and waits through the natural closing fade.
+With only controller input, its two fade continuations run 6189 at
+poll 2658 and 6190 at 2674. Procedure 6190 starts the completion
+presentation and schedules 6191 after 146 frames. It ordinarily runs
+after input poll 2820.
+
+Stage that zero-argument continuation once after poll 2805, with the
+presentation in progress. By poll 2806 both engines advance story 59
+to 63 via the Count branch of 6192. At the closing poll 2818 the scene
+remains 6195 and both fade levels reach 59. Both omitted controls stay
+at story 59 with fade levels 64 until that close.
