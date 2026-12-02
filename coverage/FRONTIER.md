@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-4,955 functions have no port entry in the ledger.
+4,950 functions have no port entry in the ledger.
 30 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.
@@ -11,31 +11,31 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 2,298 |
-| near a save | 1,132 |
+| needs real play | 2,296 |
+| near a save | 1,131 |
 | never called | 750 |
 | needs a peer or hardware | 401 |
-| stageable | 374 |
+| stageable | 372 |
 
 ## Port entries awaiting ROM agreement
 
-621 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+494 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
 |---|---|---:|---|
 | Field objects and hazards | Roaming objects (tentative) | 20 | `actor/80E2` (10) |
-| Link and wireless | Link record panel | 16 | `actor/30AC` (16) |
-| Link and wireless | Link score panel | 15 | `actor/3960` (15) |
 | Menus, HUD and dialogue | Control panel | 15 | `actor/B3D1` (15) |
 | Scene actors and NPCs | Scene actor 14 | 15 | `actor/3F99` (15) |
 | Field objects and hazards | Tether actor | 13 | `actor/E00D` (13) |
-| Link and wireless | Link panel | 12 | `actor/1745` (12) |
-| Monsters | Octopus | 12 | `actor/3F99` (12) |
 | Effects and presentation | Five-slot burst emitter | 11 | `actor/1488` (11) |
 | Field objects and hazards | Native effect | 11 | `actor/E881` (11) |
-| Menus, HUD and dialogue | Dark loan | 11 | `actor/E9D3` (11) |
-| Menus, HUD and dialogue | Message panel | 11 | `actor/287D` (8) |
+| Monsters | Octopus | 11 | `actor/3F99` (11) |
+| Menus, HUD and dialogue | Mode menu | 10 | `actor/0BFE` (6) |
+| Menus, HUD and dialogue | Record menu | 10 | `actor/33FF` (10) |
+| Link and wireless | Link handshake | 9 | `actor/287D` (9) |
+| Link and wireless | Wireless connection controller | 9 | `actor/9284` (7) |
+| Scene actors and NPCs | State actor kind 086121C4 (tentative) | 9 | `actor/BD3D` (9) |
 
 ## Highest-yield groups
 

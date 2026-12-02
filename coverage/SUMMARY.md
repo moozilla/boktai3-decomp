@@ -2,10 +2,10 @@
 
 Tags: #port #coverage #tooling
 
-- **Entered on the port:** 59.47% (6,770 / 11,384) of the function symbol inventory.
-- **Entered with ROM agreement:** 54.15% (6,164 / 11,384) of the function symbol inventory.
+- **Entered on the port:** 59.51% (6,775 / 11,384) of the function symbol inventory.
+- **Entered with ROM agreement:** 55.26% (6,291 / 11,384) of the function symbol inventory.
 
-The C progress inventory is 58.26% (6,880 / 11,810) entered and 53.00% (6,259 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
+The C progress inventory is 58.30% (6,885 / 11,810) entered and 54.12% (6,391 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
 
 48 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
 
@@ -13,25 +13,25 @@ Strict agreement requires a completed `portcov-v3` interval, equality at every i
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |
 |---|---:|---:|---:|---:|
-| Function symbols | 59.35% (6,756 / 11,384) | 59.47% (6,770 / 11,384) | 41.33% (4,705 / 11,384) | 54.15% (6,164 / 11,384) |
-| C progress | 57.98% (6,847 / 11,810) | 58.26% (6,880 / 11,810) | 40.25% (4,753 / 11,810) | 53.00% (6,259 / 11,810) |
+| Function symbols | 59.35% (6,756 / 11,384) | 59.51% (6,775 / 11,384) | 41.33% (4,705 / 11,384) | 55.26% (6,291 / 11,384) |
+| C progress | 57.98% (6,847 / 11,810) | 58.30% (6,885 / 11,810) | 40.25% (4,753 / 11,810) | 54.12% (6,391 / 11,810) |
 
-**Under half their blocks run:** 315 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
+**Under half their blocks run:** 314 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
 
 | Category | Functions | Entered | With ROM agreement |
 |---|---:|---:|---:|
 | Intentional assembly | 25 | 0.00% (0 / 25) | 0.00% (0 / 25) |
-| Engine core | 968 | 74.59% (722 / 968) | 73.14% (708 / 968) |
+| Engine core | 968 | 74.59% (722 / 968) | 73.35% (710 / 968) |
 | Effects and presentation | 1,558 | 54.69% (852 / 1,558) | 48.65% (758 / 1,558) |
 | Field objects and hazards | 1,046 | 68.55% (717 / 1,046) | 61.57% (644 / 1,046) |
-| Menus, HUD and dialogue | 2,016 | 70.54% (1,422 / 2,016) | 62.60% (1,262 / 2,016) |
+| Menus, HUD and dialogue | 2,016 | 70.68% (1,425 / 2,016) | 65.97% (1,330 / 2,016) |
 | Minigames | 122 | 27.05% (33 / 122) | 27.05% (33 / 122) |
-| Scene actors and NPCs | 1,982 | 52.22% (1,035 / 1,982) | 49.45% (980 / 1,982) |
-| Link and wireless | 622 | 28.78% (179 / 622) | 6.43% (40 / 622) |
-| Monsters | 1,501 | 65.96% (990 / 1,501) | 61.49% (923 / 1,501) |
+| Scene actors and NPCs | 1,982 | 52.27% (1,036 / 1,982) | 49.50% (981 / 1,982) |
+| Link and wireless | 622 | 28.94% (180 / 622) | 15.76% (98 / 622) |
+| Monsters | 1,501 | 65.96% (990 / 1,501) | 61.56% (924 / 1,501) |
 | Player | 736 | 46.60% (343 / 736) | 45.24% (333 / 736) |
 | Bosses | 717 | 46.30% (332 / 717) | 45.47% (326 / 717) |
-| Hardware, time and save | 244 | 71.31% (174 / 244) | 70.49% (172 / 244) |
+| Hardware, time and save | 244 | 71.31% (174 / 244) | 71.31% (174 / 244) |
 | Libraries | 298 | 27.18% (81 / 298) | 26.85% (80 / 298) |
 
 ## Coverage by recipe set
@@ -42,9 +42,9 @@ Counts are cumulative on the C progress inventory.
 |---|---:|---:|---:|---:|
 | Testbench | 40.07% (4,732 / 11,810) | +40.07 pp | 10.97% (1,296 / 11,810) | +10.97 pp |
 | Also checkpoint and bank movies | 43.88% (5,182 / 11,810) | +3.81 pp | 25.01% (2,954 / 11,810) | +14.04 pp |
-| Also archived Autopilot | 58.26% (6,880 / 11,810) | +14.38 pp | 53.00% (6,259 / 11,810) | +27.98 pp |
+| Also archived Autopilot | 58.30% (6,885 / 11,810) | +14.42 pp | 54.12% (6,391 / 11,810) | +29.10 pp |
 
-339 replays. ROM evidence: 141 match, 198 port-only.
+348 replays. ROM evidence: 150 match, 198 port-only.
 
 
 | Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick |
@@ -248,17 +248,26 @@ Counts are cumulative on the C progress inventory.
 | `auto/b38` | play | pass | 2976 | match | 138932 |
 | `auto/b40` | play | pass | 3233 | match | 205651 |
 | `auto/b44` | play | pass | 3248 | match | 212210 |
+| `auto/catalog-collection-menu` | staged-on-both | pass | 837 | match | 1729 |
 | `auto/collection-book-navigation` | staged-on-both | pass | 829 | match | 1458 |
 | `auto/course-selection-panel` | staged-on-both | pass | 878 | match | 1746 |
+| `auto/dark-loan-confirmation` | staged-on-both | pass | 795 | match | 1712 |
 | `auto/forging-book-navigation` | staged-on-both | pass | 773 | match | 1414 |
+| `auto/link-connection-panel-disconnected` | staged-on-both | pass | 788 | match | 1404 |
+| `auto/link-connection-record-panel` | staged-on-both | pass | 854 | match | 1462 |
 | `auto/link-lobby-screen` | staged-on-both | pass | 770 | match | 1403 |
+| `auto/link-record-panel-no-session` | staged-on-both | pass | 764 | match | 1403 |
+| `auto/link-score-panel` | staged-on-both | pass | 778 | match | 1404 |
 | `auto/lost-paradise-move-sequence` | staged-on-both | pass | 1307 | match | 1806 |
+| `auto/monster-book-bestiary` | staged-on-both | pass | 839 | match | 1713 |
 | `auto/password-menu-navigation` | staged-on-both | pass | 807 | match | 1713 |
 | `auto/pirate-island-actor-sequence` | staged-on-both | pass | 1123 | match | 1718 |
 | `auto/pirate-island-cannon-departure` | staged-on-both | pass | 1061 | match | 1695 |
+| `auto/pirate-island-octopus-despawn` | staged-on-both | pass | 881 | match | 1819 |
 | `auto/pirate-island-scene-message` | staged-on-both | pass | 1077 | match | 1403 |
 | `auto/pirate-island-ship-wheel` | staged-on-both | pass | 1024 | match | 1403 |
 | `auto/pirate-island-sword` | staged-on-both | pass | 1096 | match | 1734 |
+| `auto/play-statistics-results` | staged-on-both | pass | 794 | match | 1709 |
 | `auto/sabata-rider-command` | staged-on-both | pass | 1082 | match | 1403 |
 | `auto/sound-test-menu` | staged-on-both | pass | 796 | match | 1722 |
 | `auto/stage-result-panel` | staged-on-both | pass | 858 | match | 1745 |

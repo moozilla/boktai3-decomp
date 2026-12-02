@@ -167,4 +167,39 @@ Lost Paradise movement, Sabata Rider, Sound Test and link lobby from
 their declared checkpoints. The committed replays took 27.6 seconds,
 and the cached 339-recipe refresh took 5.7 seconds.
 
+## Link panels, catalogs and Octopus teardown
+
+Nine staged recipes add five original C port entries and 132 C
+strict witnesses. Each calls the original GCL procedure on both engines
+at the scheduler boundary after poll 1,400. The link records panel enters
+its setup and timed display callbacks when procedure 6339 starts the link
+session before procedure 6345 runs. Calling 6345 alone leaves the session
+inactive and exercises the panel's immediate teardown. Procedure 6343
+similarly covers the disconnected link panel's teardown.
+
+| Replay | Bank | Procedure | Closing poll |
+|---|---:|---:|---:|
+| Link score panel | 0086 | 6342 | 1,404 |
+| Link record panel with no session | 0086 | 6345 | 1,403 |
+| Link connection and record panels | 0086 | 6339, 6345 | 1,462 |
+| Disconnected link connection panel | 0086 | 6343 | 1,404 |
+| Dark Loan confirmation | 0086 | 2148 | 1,712 |
+| Play statistics results | 0086 | 6621 | 1,709 |
+| Catalog collection menu | 0086 | 2296 | 1,729 |
+| Monster Book bestiary | 0086 | 2294 | 1,713 |
+| Pirate Island Octopus teardown | 0038 | 4590, 4591 | 1,819 |
+
+The link-session setup changes how many video frames elapse between
+polls. The shorter recording uses its own observed input count. The
+verifier still compares every projected field and the input bits across
+the full interval. Two native Octopus room setups yielded the same new
+witnesses, so the corpus keeps one. The Sealed Prison Mimic setup passed
+without adding coverage at its recorded story state. Its original spawn
+path requires mode 2 and a free location at (1280, 256).
+
+The nine committed replays took 28.4 seconds. The cached 348-recipe
+rebuild took 6.2 seconds. The audit confirmed that the earlier port and
+agreement unions are subsets of the new ones and that each new function
+uses the shortest passing committed witness.
+
 [Coverage summary](../coverage/SUMMARY.md) · [Recipe documentation](../tools/portcov/README.md)
