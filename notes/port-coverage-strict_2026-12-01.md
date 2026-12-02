@@ -94,4 +94,13 @@ reproduced its artifacts byte for byte. Adding an unrelated search
 path entry then reused the complete earlier 321-recipe cache in
 5.8 seconds.
 
+The continuous `t77` recipe now uses the same erased battery as the
+opening. The explicit-battery probe measured the same port function
+entry ticks, block flags and scenes as the implicit-battery run.
+The committed replay completed 732,878 polls with identical projection
+streams, crediting 5,104 originals on both engines. It took 18 minutes
+57 seconds. Relative to the 321-recipe ledger, the opening and
+continuous replays add 1,162 C strict witnesses. The opening remains
+the shorter witness for the 125 C functions it first contributed.
+
 [Coverage summary](../coverage/SUMMARY.md) · [Recipe documentation](../tools/portcov/README.md)
