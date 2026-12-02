@@ -106,3 +106,15 @@ with the same wasm, harness and battery, there were four ROM processes
 before and two afterward. The earlier runs took 14.14 and 17.29 seconds.
 The revised runs took 5.16 and 7.94 seconds. The serialized ROM result,
 including the entry list and outcome, was identical in all four runs.
+
+## Nidhoggr interior arrival
+
+[The interior recipe](../tools/portcov/recipes/nidhoggr-interior-arrival.json)
+uses checkpoint 0046, scene 4915, entrance 48, story 144. Parent 4916
+installs callback 4918 as this entrance's completion action. Natural
+port playback ran it after poll 1429. Staging calls it once on each
+engine after poll 1415, with the scene and player initialized. Both
+engines resolve packet 08E3954B, return 0 and enter the original
+`NidhoggrDuel_Create` (0802C620). At poll 1426 both gauges show
+1198/1198, up from 0/1198. Both omitted-command controls stay at
+0/1198 through the close. The run repeated from fresh processes.
