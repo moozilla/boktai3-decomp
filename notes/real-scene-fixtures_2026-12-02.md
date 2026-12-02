@@ -484,12 +484,29 @@ hit and 812 HP afterward. The player then takes return damage
 and closes at 152 life. Both engines match the full interval
 and the four reviewed observations through poll 2344.
 
+## San Miguel Monster Book transitions
+
+[Recipe](../tools/portcov/recipes/san-miguel-monster-book-transitions.json)
+uses checkpoint 0066, which has entries 13, 65, and 71 unlocked. The
+town map opens the guild in scene 2293. The player faces its left
+counter from world (592, 256, 2079) along the X axis. Prompt `BC4A`
+invokes GCL 2278 and enters native Monster Book scene 2294, which
+creates registry key `34EA`.
+
+The recording opens entry 13 for the chain display, entry 65 for
+wobble, and entry 71 for blink. Both engines reach
+PaletteTransition_InitializeChainDisplays, sub_081D3C90,
+PaletteTransition_UpdateWobble, and PaletteTransition_UpdateBlink.
+The scene observer checks entry into the book and the return to the
+guild at entrance 47. The v3 projection and outcome observations
+match through poll 3593.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
-Trinity, the Weapon Shop, both forge recipes, and Carmilla, run
+Trinity, the Weapon Shop, both forge recipes, Carmilla, and the Monster Book, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 eight boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
