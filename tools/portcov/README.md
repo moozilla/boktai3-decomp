@@ -37,7 +37,7 @@ observed entries before a scenario assertion, trap or movie fault.
 
 Each recipe supplies one strict interval from boot through its closing input
 poll. Both executors must complete the interval and agree at every poll under
-`portcov-v2`. The projection includes scene, story, saved life, player-slot-0
+`portcov-v3`. The projection includes scene, story, saved life, player-slot-0
 life and position, and controller bits. It records three families of live
 actors in oldest surviving spawn order within each family.
 
@@ -49,16 +49,18 @@ actors in oldest surviving spawn order within each family.
 
 Presence bits distinguish an absent game state, variable bank or player.
 The combat task type uses the original destroy callback, with a separate
-range for Armor subtypes. Actor pools outside these three sources are outside
-the v2 projection. Projection records and cache keys are versioned
-independently of the movie recipe format.
+range for Armor subtypes. Vanargand's head records the full 32-bit position
+read by its movement and collider logic. The v3 projection covers the
+three sources listed above. Its wire records are versioned independently
+of the movie recipe format.
 
 The ROM harness captures execution through the closing observation. The ledger
 intersects those executions at original function entry addresses with port
 entries in the same interval. A trap, unrun command, input mismatch or missing
 sample rejects the interval. The ledger keeps the shortest passing witness
 for each function in input polls, with recipe ID breaking ties. Port-only
-staging can contribute original-body entries. Testbench authors should declare
+staging can contribute original-body entries. Use `tickdiff` to diagnose
+additional state after a failed comparison. Testbench authors should declare
 `replay: false` when using raw agent operations. Use declarative movie commands
 for staged-on-both evidence.
 

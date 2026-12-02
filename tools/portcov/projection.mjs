@@ -1,6 +1,6 @@
-// portcov-v2, mirrored by tools/emu/portcov_projection.h.
-export const PROJECTION = 'portcov-v2';
-export const HEADER_BYTES = 24, ACTOR_BYTES = 40, KEYS_OFFSET = 16, ACTOR_HP_OFFSET = 16;
+// portcov-v3, mirrored by tools/emu/portcov_projection.h.
+export const PROJECTION = 'portcov-v3';
+export const HEADER_BYTES = 24, ACTOR_BYTES = 48, KEYS_OFFSET = 16, ACTOR_HP_OFFSET = 24;
 const MAX_ROOMS = 20, MAX_SCENE_ACTORS = 64, MAX_BOSSES = 16;
 export const MAX_SAMPLE_BYTES = HEADER_BYTES + (MAX_ROOMS + MAX_SCENE_ACTORS + MAX_BOSSES) * ACTOR_BYTES;
 
@@ -13,7 +13,7 @@ const bossLayouts = new Map([
   [0x081a2c3c, commonBoss], // Hresvelgr
   [0x081add9c, commonBoss], // Vanargand composite
   [0x0817fda0, commonBoss], // Sabata
-  [0x081f1bf8, commonBoss], // Vanargand head
+  [0x081f1bf8, [0x268, 0x94, 1, true]], // Vanargand head's fixed-point motion and collision position
   [0x081fad74, commonBoss], // Ratatosk
   [0x0819744c, nidhoggr],
   [0x081975b0, nidhoggr], // Nidhoggr cutscene
@@ -53,14 +53,17 @@ export function project(memory, sample) {
   sample.writeUInt16LE(~u16(0x04000130) & 0x3ff, KEYS_OFFSET);
 
   let row = HEADER_BYTES;
-  function actor(type, id, position, hp, healthFields, family) {
+  function actor(type, id, position, hp, healthFields, family, position32 = false) {
     sample.fill(0, row, row + ACTOR_BYTES);
     sample.writeUInt32LE(type, row);
     sample.writeUInt32LE(id, row + 4);
-    for (let n = 0; n < 3; n++) sample.writeUInt16LE(u16(position + n * 2), row + 8 + n * 2);
+    for (let n = 0; n < 3; n++) {
+      const coordinate = position32 ? u32(position + n * 4) | 0 : (u16(position + n * 2) << 16) >> 16;
+      sample.writeInt32LE(coordinate, row + 8 + n * 4);
+    }
     for (let n = 0; n < healthFields; n++) sample.writeUInt16LE(u16(hp + n * 2), row + ACTOR_HP_OFFSET + n * 2);
-    sample[row + 14] = family;
-    sample[row + 15] = healthFields;
+    sample[row + 20] = family;
+    sample[row + 21] = healthFields;
     row += ACTOR_BYTES;
   }
   const rooms = [];
@@ -105,30 +108,32 @@ export function project(memory, sample) {
       const destroy = u32(task + 0xc) & 0xfffffffe;
       const layout = bossLayouts.get(destroy);
       if (!layout) continue;
-      const [position, hp, healthFields] = layout;
-      if (bosses.length === MAX_BOSSES || !inRam(task, position + 6) || !inRam(task, hp + healthFields * 2)) return 0;
+      const [position, hp, healthFields, position32] = layout;
+      if (bosses.length === MAX_BOSSES || !inRam(task, position + (position32 ? 12 : 6)) ||
+          !inRam(task, hp + healthFields * 2)) return 0;
       let type = destroy;
       if (destroy === 0x0818adb4) {
         if (!inRam(task, 0xb39)) return 0;
         type = 0x80000000 + memory.getUint8(task + 0xb38);
       }
       const id = u16(task + 0x10);
-      bosses.push({ type, id, age: (nextId - id) & 0xffff, position: task + position, hp: task + hp, healthFields });
+      bosses.push({ type, id, age: (nextId - id) & 0xffff, position: task + position, hp: task + hp,
+        healthFields, position32 });
     }
   }
   sample[21] = bosses.length;
   for (const boss of bosses.sort((a, b) => b.age - a.age))
-    actor(boss.type, boss.id, boss.position, boss.hp, boss.healthFields, 2);
+    actor(boss.type, boss.id, boss.position, boss.hp, boss.healthFields, 2, boss.position32);
   return row;
 }
 
 export function describeSample(sample) {
   const actors = [];
   for (let off = HEADER_BYTES; off < sample.length; off += ACTOR_BYTES) {
-    const fields = sample[off + 15];
-    actors.push({ family: ['room', 'scene', 'boss'][sample[off + 14]], type: sample.readUInt32LE(off),
+    const fields = sample[off + 21];
+    actors.push({ family: ['room', 'scene', 'boss'][sample[off + 20]], type: sample.readUInt32LE(off),
       id: sample.readUInt32LE(off + 4),
-      position: [8, 10, 12].map(n => sample.readInt16LE(off + n)),
+      position: [8, 12, 16].map(n => sample.readInt32LE(off + n)),
       hp: fields ? sample.readInt16LE(off + ACTOR_HP_OFFSET) : null,
       ...(fields > 1 ? { partHp: Array.from({ length: fields - 1 },
         (_, n) => sample.readInt16LE(off + ACTOR_HP_OFFSET + 2 * (n + 1))) } : {}) });

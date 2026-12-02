@@ -46,7 +46,7 @@
 //   (env BOKTAI3_EXEC_ONLY=1 records executed addresses without ROM data reads)
 //   mark NAME           start a new coverage segment: subsequent coverage is
 //                       written to OUTDIR/cov-NAME.* in addition to the totals
-//   portcov-v2 N MODE   compare N input polls to OUTDIR/portcov-expected.bin
+//   portcov-v3 N MODE   compare N input polls to OUTDIR/portcov-expected.bin
 //                       MODE is check or trace. Trace ends at the final observation.
 //   covcall TICK PROC   run Script_Call(PROC, NULL) on the first scheduler entry
 //                       after the zero-based input poll TICK
@@ -662,7 +662,7 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 		}
-		else if (!strcmp(cmd, "portcov-v2")) {
+		else if (!strcmp(cmd, "portcov-v3")) {
 			char* end;
 			char path[1024];
 			cov.polls = strtol(a1, &end, 10);
@@ -671,9 +671,9 @@ int main(int argc, char** argv) {
 			tracing = !strcmp(a2, "trace");
 			snprintf(path, sizeof(path), "%s/portcov-expected.bin", outdir);
 			cov.expected = fopen(path, "rb");
-			snprintf(path, sizeof(path), "%s/portcov-v2.bin", outdir);
+			snprintf(path, sizeof(path), "%s/portcov-v3.bin", outdir);
 			cov.observed = fopen(path, "wb");
-			if (!cov.expected || !cov.observed) { perror("portcov-v2"); return 1; }
+			if (!cov.expected || !cov.observed) { perror("portcov-v3"); return 1; }
 		}
 		else if (!strcmp(cmd, "covcall")) {
 			char* end;
@@ -820,7 +820,7 @@ int main(int argc, char** argv) {
 	}
 	if (cov.expected) {
 		if (fclose(cov.expected) || fclose(cov.observed)) return 1;
-		printf("portcov-v2 %s %ld %u\n",
+		printf("portcov-v3 %s %ld %u\n",
 		       cov.status == COV_COMPLETE ? "complete" : cov.status == COV_DIFFERENT ? "different" : "error",
 		       tick_total, cov.applied);
 		free(cov.calls);

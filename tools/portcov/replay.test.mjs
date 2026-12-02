@@ -31,7 +31,7 @@ test('dual staging passes, then input, HP and closing-observation edits fail', {
   assert.equal(result.rom.status, 'match');
   assert.equal(result.rom.through, movie.ticks - 1);
   assert.ok(result.rom.entries.includes(0x0821AD08));
-  assert.match(log, /^portcov-v2 complete 1842 1$/m);
+  assert.match(log, /^portcov-v3 complete 1842 1$/m);
 
   const expected = fs.readFileSync(path.join(out, 'rom/portcov-expected.bin'));
   const script = fs.readFileSync(path.join(out, 'rom/harness.txt'), 'utf8').replace(' trace\n', ' check\n');
@@ -49,8 +49,8 @@ test('dual staging passes, then input, HP and closing-observation edits fail', {
     assert.match(output, want);
   }
   check('missing-close', script.replace(/(holdt \S+ )(\d+)\n$/, (_, hold, count) => `${hold}${Number(count) - 1}\n`),
-    expected, /^portcov-v2 error 1841 1$/m);
-  check('different-keys', script.replace('holdt NONE 942', 'holdt A 942'), expected, /^portcov-v2 different 1 0$/m);
+    expected, /^portcov-v3 error 1841 1$/m);
+  check('different-keys', script.replace('holdt NONE 942', 'holdt A 942'), expected, /^portcov-v3 different 1 0$/m);
   const hp = Buffer.from(expected);
   let offset = 0, actorPoll = 0;
   while (offset < hp.length && !hp[offset + 19]) {
@@ -62,5 +62,5 @@ test('dual staging passes, then input, HP and closing-observation edits fail', {
   assert.ok(offset < hp.length, 'fixture must contain a live room actor');
   hp[offset + HEADER_BYTES + ACTOR_HP_OFFSET] ^= 1;
   const stageCount = Number(actorPoll > movie.commands[0].afterTick);
-  check('different-hp', script, hp, new RegExp(`^portcov-v2 different ${actorPoll + 1} ${stageCount}$`, 'm'));
+  check('different-hp', script, hp, new RegExp(`^portcov-v3 different ${actorPoll + 1} ${stageCount}$`, 'm'));
 });

@@ -37,7 +37,7 @@ test('changing observed HP invalidates the entire interval', () => {
   const { observations, keys, footer } = fixture();
   const actorFrame = Buffer.alloc(HEADER_BYTES + ACTOR_BYTES);
   actorFrame[19] = 1;
-  actorFrame[HEADER_BYTES + 15] = 1;
+  actorFrame[HEADER_BYTES + 21] = 1;
   const health = HEADER_BYTES + ACTOR_HP_OFFSET;
   actorFrame.writeInt16LE(8, health);
   observations.samples = Buffer.concat([actorFrame, observations.samples.subarray(HEADER_BYTES)]);
@@ -89,4 +89,20 @@ test('the room registry head can point to freed storage after teardown', () => {
   const size = project({ getUint8: read, getUint16: read, getUint32: read }, sample);
   assert.equal(size, HEADER_BYTES);
   assert.deepEqual(describeSample(sample.subarray(0, size)).actors, []);
+});
+
+test('Vanargand head supplies its live 32-bit collision position', () => {
+  const head = 0x02004000;
+  const memory = new Map([
+    [0x03005280 + 8 * 8, head], [head + 0xc, 0x081f1bf9], [head + 0x10, 7],
+    [head + 0x54, 0xeeee], [head + 0x94, 1000],
+    [head + 0x268, 0xfff9c001], [head + 0x26c, 0x12002], [head + 0x270, 0x1c003],
+  ]);
+  const read = addr => memory.get(addr) ?? 0;
+  const sample = Buffer.alloc(MAX_SAMPLE_BYTES);
+  const size = project({ getUint8: read, getUint16: read, getUint32: read }, sample);
+  assert.equal(size, HEADER_BYTES + ACTOR_BYTES);
+  assert.deepEqual(describeSample(sample.subarray(0, size)).actors, [
+    { family: 'boss', type: 0x081f1bf8, id: 7, position: [-409599, 73730, 114691], hp: 1000 },
+  ]);
 });

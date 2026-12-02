@@ -1,14 +1,14 @@
 #ifndef BOKTAI3_PORTCOV_PROJECTION_H
 #define BOKTAI3_PORTCOV_PROJECTION_H
 
-/* portcov-v2 wire layout. Keep in sync with tools/portcov/projection.mjs.
+/* portcov-v3 wire layout. Keep in sync with tools/portcov/projection.mjs.
  * Counts describe the following packed room, scene and boss actor rows.
  */
 #define PORTCOV_ROOMS 20
 #define PORTCOV_SCENE_ACTORS 64
 #define PORTCOV_BOSSES 16
 #define PORTCOV_HEADER 24
-#define PORTCOV_ACTOR_BYTES 40
+#define PORTCOV_ACTOR_BYTES 48
 #define PORTCOV_SAMPLE (PORTCOV_HEADER + (PORTCOV_ROOMS + PORTCOV_SCENE_ACTORS + PORTCOV_BOSSES) * PORTCOV_ACTOR_BYTES)
 
 static int cov_ram(uint32_t addr, unsigned size) {
@@ -26,19 +26,22 @@ static unsigned cov_sample_size(const uint8_t* sample) {
 }
 
 static void cov_actor(struct mCore* c, uint8_t* row, uint32_t type, uint32_t id, uint32_t position,
-                      uint32_t hp, unsigned health_fields, unsigned family) {
+                      uint32_t hp, unsigned health_fields, unsigned family, bool position32) {
 	memset(row, 0, PORTCOV_ACTOR_BYTES);
 	cov_write(row, type, 4);
 	cov_write(row + 4, id, 4);
-	for (unsigned n = 0; n < 3; ++n)
-		cov_write(row + 8 + n * 2, c->rawRead16(c, position + n * 2, -1), 2);
+	for (unsigned n = 0; n < 3; ++n) {
+		uint32_t value = position32 ? c->rawRead32(c, position + n * 4, -1)
+		                            : (int32_t)(int16_t)c->rawRead16(c, position + n * 2, -1);
+		cov_write(row + 8 + n * 4, value, 4);
+	}
 	for (unsigned n = 0; n < health_fields; ++n)
-		cov_write(row + 16 + n * 2, c->rawRead16(c, hp + n * 2, -1), 2);
-	row[14] = family;
-	row[15] = health_fields;
+		cov_write(row + 24 + n * 2, c->rawRead16(c, hp + n * 2, -1), 2);
+	row[20] = family;
+	row[21] = health_fields;
 }
 
-struct CovBossLayout { uint16_t position, health; unsigned fields; };
+struct CovBossLayout { uint16_t position, health; unsigned fields; bool position32; };
 
 static struct CovBossLayout cov_boss_layout(uint32_t destroy) {
 	switch (destroy) {
@@ -47,17 +50,18 @@ static struct CovBossLayout cov_boss_layout(uint32_t destroy) {
 	case 0x081A2C3C: /* Hresvelgr */
 	case 0x081ADD9C: /* Vanargand composite */
 	case 0x0817FDA0: /* Sabata */
-	case 0x081F1BF8: /* Vanargand head */
 	case 0x081FAD74: /* Ratatosk */
-		return (struct CovBossLayout){ 0x54, 0x94, 1 };
+		return (struct CovBossLayout){ 0x54, 0x94, 1, false };
+	case 0x081F1BF8: /* Vanargand head moves and collides in its own fixed-point coordinates. */
+		return (struct CovBossLayout){ 0x268, 0x94, 1, true };
 	case 0x0819744C: /* Nidhoggr */
 	case 0x081975B0: /* Nidhoggr cutscene */
 		/* Total life, nine part HP fields, then two group HP fields. */
-		return (struct CovBossLayout){ 0x5404, 0x7276, 12 };
+		return (struct CovBossLayout){ 0x5404, 0x7276, 12, false };
 	case 0x0818ADB4: /* Armor */
-		return (struct CovBossLayout){ 0xD4, 0xB1C, 1 };
+		return (struct CovBossLayout){ 0xD4, 0xB1C, 1, false };
 	default:
-		return (struct CovBossLayout){ 0, 0, 0 };
+		return (struct CovBossLayout){ 0, 0, 0, false };
 	}
 }
 
@@ -103,7 +107,7 @@ static unsigned cov_project(struct mCore* c, uint8_t* sample) {
 	while (count) {
 		uint32_t actor = actors[--count];
 		cov_actor(c, row, c->rawRead8(c, actor + 0x98, -1), c->rawRead32(c, actor + 0x50, -1),
-		          actor + 0x5C, actor + 0x9C, 1, 0);
+		          actor + 0x5C, actor + 0x9C, 1, 0, false);
 		row += PORTCOV_ACTOR_BYTES;
 	}
 
@@ -123,7 +127,7 @@ static unsigned cov_project(struct mCore* c, uint8_t* sample) {
 			if (resource >= 0x08000000 && resource <= 0x087FFFFD)
 				type = ((uint32_t)c->rawRead16(c, resource, -1) << 8) | c->rawRead8(c, resource + 2, -1);
 			cov_actor(c, row, type,
-			          c->rawRead32(c, actor + 0x5C, -1), actor + 0x68, 0, 0, 1);
+			          c->rawRead32(c, actor + 0x5C, -1), actor + 0x68, 0, 0, 1, false);
 			row += PORTCOV_ACTOR_BYTES;
 			sample[20]++;
 		}
@@ -141,7 +145,7 @@ static unsigned cov_project(struct mCore* c, uint8_t* sample) {
 			uint32_t type = c->rawRead32(c, task + 0xC, -1) & ~1u;
 			struct CovBossLayout layout = cov_boss_layout(type);
 			if (!layout.fields) continue;
-			if (count == PORTCOV_BOSSES || !cov_ram(task, layout.position + 6) ||
+			if (count == PORTCOV_BOSSES || !cov_ram(task, layout.position + (layout.position32 ? 12 : 6)) ||
 			    !cov_ram(task, layout.health + layout.fields * 2)) return 0;
 			if (type == 0x0818ADB4) {
 				if (!cov_ram(task, 0xB39)) return 0;
@@ -161,7 +165,7 @@ static unsigned cov_project(struct mCore* c, uint8_t* sample) {
 	for (unsigned i = 0; i < count; ++i) {
 		struct CovBoss boss = bosses[i];
 		cov_actor(c, row, boss.type, boss.id, boss.task + boss.layout.position, boss.task + boss.layout.health,
-		          boss.layout.fields, 2);
+		          boss.layout.fields, 2, boss.layout.position32);
 		row += PORTCOV_ACTOR_BYTES;
 	}
 	return row - sample;

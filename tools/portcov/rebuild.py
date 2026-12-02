@@ -30,7 +30,7 @@ BANK = WORK / 'bank'
 HARNESS = Path('build/emu/harness')
 FIXTURES = Path('port/tests/verify-movies.json')
 STOP = Path('build/STOP')
-PROJECTION = 'portcov-v2'
+PROJECTION = 'portcov-v3'
 BASELINE = (('Function symbols', 11384, 6756, 4705), ('C progress', 11810, 6847, 4753))
 
 
@@ -337,7 +337,7 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
              f'The ledger includes all {len(functions):,} unique addresses from the two inventories.',
              '', f'{len(replacements):,} shim or replacement trace IDs ran. Their evidence is listed in '
              '[trace.tsv](trace.tsv).',
-             '', 'Strict agreement requires a completed `portcov-v2` interval, equality at every input poll, '
+             '', 'Strict agreement requires a completed `portcov-v3` interval, equality at every input poll, '
              'and entry of the original body on each executor before the closing observation. '
              'The ledger retains the shortest passing witness per function, measured in input polls.', '']
     lines += ['| Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |',
