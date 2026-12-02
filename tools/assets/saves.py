@@ -99,6 +99,10 @@ DERIVATIONS = {
     "ratatosk-rematch": ((5965, 170), (
         ("vars", 0x70, "H", (47,)), ("game", 0x5A4, "I", (6431,)),
     )),
+    # Select the ordinary south entrance instead of the Earth Armor event entrance.
+    "ancient-tree-south-entry": ((3466, 75), (
+        ("vars", 0x70, "H", (7,)),
+    )),
 }
 
 

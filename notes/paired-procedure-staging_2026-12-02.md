@@ -571,3 +571,17 @@ in all runs and schedules its display for after 1429. Both fresh
 omitted controls keep the icon absent through the close. The observer
 compares the initialized and enabled sprite, reveal progress, and the
 native update and destruction callbacks.
+
+## Earth Armor in Ancient Tree
+
+[The Earth Armor recipe](../tools/portcov/recipes/earth-armor-placement.json)
+uses the normal south entrance 7 registered by 3467 in scene 3466.
+The derived 0021 battery changes only the entrance. At the stock event
+entrance 97, 3461 selects 3463, which calls
+`1630(44573, 2176, 2176, 64, 860, 1148)` during room setup.
+At entrance 7 the same room procedure selects its ordinary enemy
+branch. The body registry is live and the Armor body is absent.
+
+Invoke the six original scalars after poll 1400. Both engines register
+body 44573 in mode 4 at (2176, 512, 2176) and agree on its placement
+through poll 1412. Both fresh omitted controls keep the body absent.
