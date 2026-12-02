@@ -470,14 +470,28 @@ StoryCharacter_StartKind9Animation6Then5. The two engines agree on
 the cutscene steps, return to step zero, and the story advance from
 184 to 185 through the closing poll 4751.
 
+## Earth Armor's first exchange
+
+[Recipe](../tools/portcov/recipes/earth-armor-first-exchange.json)
+boots checkpoint 0021 at story 75 and entrance 97. Despite the save's
+“After Earth Armor” label, GCL 3461 selects the encounter through 3463
+and places type 2 Armor as instance `AE1D`. GCL 3464 and 3465 run
+the intro and release its attack phase.
+
+The player approaches on the same axis and lands a hit with B.
+The paired projection records Earth Armor at 836 HP before the
+hit and 812 HP afterward. The player then takes return damage
+and closes at 152 life. Both engines match the full interval
+and the four reviewed observations through poll 2344.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, and Carmilla, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
-seven boss recipes, Octopus, and Skeleton, run
+eight boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
 `build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes
 are stored in the recipe JSON.
