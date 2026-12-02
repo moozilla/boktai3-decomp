@@ -3,7 +3,7 @@
 u32 Script_SeekToKeyword(u32);
 u32 Script_GetValue(void);
 u32 Script_GetPc(void);
-void sub_0822B640(void);
+void SceneStimulus_AgeSlots(void);
 u32 SceneStimulus_InitFromScript(struct SceneStimulusState *state)
 {
     if (Script_SeekToKeyword('a')) {
@@ -11,7 +11,7 @@ u32 SceneStimulus_InitFromScript(struct SceneStimulusState *state)
         while (Script_GetPc())
             *id++ = Script_GetValue();
     }
-    sub_0822B640();
+    SceneStimulus_AgeSlots();
     gSceneStimulusState = state;
     return 1;
 }

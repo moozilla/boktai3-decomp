@@ -1,7 +1,7 @@
 #include "global.h"
-void sub_0822B640(void);
+void SceneStimulus_AgeSlots(void);
 u32 SceneStimulus_UpdateTask(void)
 {
-    sub_0822B640();
+    SceneStimulus_AgeSlots();
     return 1;
 }

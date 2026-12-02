@@ -10529,6 +10529,7 @@ addr,name,mode,confidence,source,notes
 0822B590,Sound_IsSongPlaying,thumb,low,src-alias,Tests that the song matches its tracked player slot and the player's status is nonnegative
 0822B5D0,SceneStimulus_TestSquareOverlap,thumb,low,src-alias,Tests whether X and Z separations are both smaller than the combined radii
 0822B5FC,SceneStimulus_IsSuppressedAt,thumb,low,src-alias,Tests whether the position lies inside a stimulus suppression box
+0822B640,SceneStimulus_AgeSlots,thumb,low,src-alias,Clears the freshness flag or expires each stimulus slot
 0822B694,SceneStimulus_GetTaggedPosition,thumb,low,src-alias,Copies an indexed stimulus position as X zero Y and Z and returns its tag
 0822B788,SceneStimulus_AddUntagged,thumb,low,src-alias,Registers a spatial stimulus with supplied flags and a zero tag
 0822B7B4,SceneStimulus_AddTagged,thumb,low,src-alias,Registers a spatial stimulus with supplied flags and an identifying tag
