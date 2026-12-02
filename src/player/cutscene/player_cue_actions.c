@@ -2088,14 +2088,14 @@ void PlayerCue_UpdateSpiralRecovery(struct Player *player)
     }
     if ((player->tetherFrame & 7) >= 7 - (player->tetherFrame >> 2)) {
         Player_AddControlFlags(player, 0x41);
-        player->animation.position = *(struct ContactPosition *)&player->position;
+        player->animation.position = PlayerCue_Coordinates(player)->position;
     }
     Player_SetAnimation(player, 0x9A, 0x40, 1);
     player->animation.paletteBank = 0x16F;
     player->animation.palette = (u16 *)(gPaletteBankData + player->animation.paletteBank * 32);
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
     player->actionEighteenParameter = 0x16F;
     if ((player->actionEighteenDuration += 3) > 32)
