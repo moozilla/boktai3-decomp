@@ -591,3 +591,26 @@ scripted Count task 144, at **(2000, 512, 1600)** with **1,000 HP**.
 The scene's opening dialogue was visible by the closing input.
 The grab particle callback still needs the Count to hold the player
 through the health-drain animation frame.
+
+## Frontier follow-up — Monster Book chain, wobble, and blink
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-monster-book-chain-wobble-blink.json).
+Continue checkpoint 0066 and enter the Monster Book from the library
+counter. Use the shoulder buttons to change categories and open
+already-unlocked, zero-based entries **13**, **65**, and **71** in
+order. Close each detail page with B, then return to the library floor.
+
+| Display entry | Port first poll | Function |
+|---:|---:|---|
+| 13 | 2082 | `PaletteTransition_InitializeChainDisplays` (081D3B58) |
+| 13 | 2082 | `sub_081D3C90`, the chain update (081D3C90) |
+| 65 | 2419 | `PaletteTransition_UpdateWobble` (081D39E0) |
+| 71 | 2724 | `PaletteTransition_UpdateBlink` (081D3A98) |
+
+The ROM executes all four original bodies. The `portcov-v3`
+comparison agrees through poll **3122** at the library floor in
+scene **2293**, story **175**, position **(640, 256, 2176)**,
+life **440**, zero keys and all three presence bits. Rendered
+samples from both engines match at every pixel for the three
+detail pages and the return to the floor. These snapshots were
+taken after video frames 2179, 2549, 2859, and 3137.
