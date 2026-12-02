@@ -119,4 +119,30 @@ from the world map produced a player-height difference at the next poll.
 The credits checkpoint gave both engines equal observations through
 the menu exit.
 
+## Scene and menu witnesses
+
+The frontier now ranks units whose original bodies already have port
+entries and still need a strict witness. It names the existing recipe
+that reaches the most gaps in each listed unit. The unentered frontier
+retains all its rows and routing evidence.
+
+Six native GCL calls add four port entries and 142 strict C witnesses.
+The Pirate Island recipes use bank 0048. The four menu recipes use
+bank 0086. Each executes the original procedure on both engines at
+the next scheduler entry after poll 1,400 and closes after its last
+new port entry.
+
+| Replay | Procedure | Closing poll |
+|---|---:|---:|
+| Cannon departure | 4928 | 1,695 |
+| Scene actor sequence | 4929 | 1,718 |
+| Time result panel | 1214 | 1,558 |
+| Password menu | 1454 | 1,713 |
+| Stage result panel | 6353 | 1,745 |
+| Course selection panel | 6357 | 1,746 |
+
+Procedure 6344 also passed. Its new entries are a subset of those
+from the retained 6357 recipe. Replaying the six committed recipes
+took 20.3 seconds, and the cached 330-recipe refresh took 6.3 seconds.
+
 [Coverage summary](../coverage/SUMMARY.md) · [Recipe documentation](../tools/portcov/README.md)

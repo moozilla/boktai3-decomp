@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-4,977 functions have no port entry in the ledger.
+4,973 functions have no port entry in the ledger.
 30 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.
@@ -11,31 +11,31 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 2,306 |
-| near a save | 1,145 |
+| needs real play | 2,305 |
+| near a save | 1,143 |
 | never called | 750 |
 | needs a peer or hardware | 401 |
-| stageable | 375 |
+| stageable | 374 |
 
 ## Port entries awaiting ROM agreement
 
-892 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+754 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
 |---|---|---:|---|
 | Monsters | Axe | 40 | `actor/2D30` (40) |
 | Field objects and hazards | Ship wheel | 29 | `actor/C281` (19) |
-| Effects and presentation | Registry 6A37 | 21 | `actor/6A37` (21) |
-| Menus, HUD and dialogue | Stage results | 21 | `actor/D017` (21) |
-| Menus, HUD and dialogue | Time result | 21 | `actor/0F87` (19) |
 | Field objects and hazards | Roaming objects (tentative) | 20 | `actor/80E2` (10) |
-| Scene actors and NPCs | Scene actor sequence | 20 | `actor/70B6` (20) |
-| Menus, HUD and dialogue | Selection panel | 19 | `actor/3C9F` (19) |
 | Monsters | Ivy | 18 | `actor/DB8D` (18) |
 | Link and wireless | Link record panel | 16 | `actor/30AC` (16) |
-| Menus, HUD and dialogue | Password menu | 16 | `actor/648F` (13) |
-| Scene actors and NPCs | Contact impact effect | 16 | `actor/70B6` (13) |
+| Link and wireless | Link score panel | 15 | `actor/3960` (15) |
+| Menus, HUD and dialogue | Control panel | 15 | `actor/B3D1` (15) |
+| Scene actors and NPCs | Scene actor 14 | 15 | `actor/3F99` (15) |
+| Scene actors and NPCs | Registry A8CB | 14 | `actor/A8CB` (14) |
+| Field objects and hazards | Tether actor | 13 | `actor/E00D` (13) |
+| Menus, HUD and dialogue | Record menu | 13 | `actor/33FF` (13) |
+| Menus, HUD and dialogue | Sound-test menu | 13 | `actor/5CBB` (13) |
 
 ## Highest-yield groups
 
