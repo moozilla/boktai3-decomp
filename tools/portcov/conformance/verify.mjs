@@ -15,6 +15,7 @@ const observers = {
   kuroLibraryV1: 'kuro-library',
   nidhoggrCannonV1: 'nidhoggr-cannon',
   nidhoggrDuelGridV1: 'nidhoggr-duel',
+  octopusCaptureV1: 'octopus-capture',
   pileTrapActivationV1: 'pile-trap',
   ratatoskDamageV1: 'ratatosk-damage',
   shopEquipmentTradeV1: 'shop-equipment',
