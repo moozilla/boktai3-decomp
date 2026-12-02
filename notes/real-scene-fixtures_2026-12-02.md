@@ -663,13 +663,34 @@ The paired trace reaches `NidhoggrDuel_OnDamageCollision`,
 `NidhoggrDuel_ApplyPendingDamage`, and
 `NidhoggrDuel_TryStartDamageReaction`.
 
+## Kuro receives the Pile Parts
+
+[Recipe](../tools/portcov/recipes/san-miguel-kuro-pile-parts.json)
+continues from checkpoint 0036 in San Miguel, after White Forest.
+The player selects the house on the town map. Scene 2537 calls
+GCL 2548, which consumes the Pile Parts (item 48) and starts GCL
+2446. Holding B advances the dialogue. Procedure 2446 invokes
+key `5F70` for `ScriptActor_StandDiagonalBFromScript`. Both engines
+execute `PlayerCue_UpdateStandDiagonalB`.
+
+| Poll | Scene | Cutscene step | Third valuables slot |
+| ---: | ---: | ---: | ---: |
+| 1688 | 2553 | 0 | 48 |
+| 1948 | 2537 | 1 | -1 |
+| 2368 | 2537 | 4 | -1 |
+| 2508 | 2537 | 7 | -1 |
+| 3628 | 2537 | 0 | -1 |
+
+Both engines agree through poll 3628 and match all five reviewed
+observations. The slot stays empty after the cutscene returns to idle.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
-Otenko's ending, and Trinity's Hresvelgr warning, run
+Otenko's ending, Trinity's Hresvelgr warning, and the Pile Parts return, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 thirteen boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its

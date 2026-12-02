@@ -56,6 +56,10 @@ const fields = {
     { name: 'houseMode', base: GAME_VARIABLES, offset: 0x178, bytes: 1, read: 'readUInt8' },
     { name: 'hasSpoken', base: SCRIPT_LOCALS, offset: 0xff, bytes: 1, read: 'readUInt8', mask: 0x20 },
   ],
+  'san-miguel-kuro-return-v1': [
+    scene, cutsceneStep,
+    { name: 'valuableSlot2', offset: 0x83c, bytes: 2, read: 'readInt16LE' },
+  ],
   'options-tutorial-otenko-v1': [
     scene,
     { name: 'demoSource', base: GAME_VARIABLES, offset: 0x29e, bytes: 1, read: 'readUInt8' },
