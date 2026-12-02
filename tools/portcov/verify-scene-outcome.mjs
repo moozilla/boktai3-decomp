@@ -16,6 +16,16 @@ const fields = {
     { name: 'wallet', offset: 0x77c, bytes: 4, read: 'readInt32LE' },
     { name: 'bank', offset: 0x7b0, bytes: 2, read: 'readInt16LE' },
   ],
+  'dark-loan-v1': [
+    { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' },
+    { name: 'energy', offset: 0x2c, bytes: 2, read: 'readUInt16LE' },
+    { name: 'loanBalance', offset: 0x50c, bytes: 4, read: 'readInt32LE' },
+    { name: 'loanTotal', offset: 0x51c, bytes: 4, read: 'readInt32LE' },
+  ],
+  'nidhoggr-contact-v1': [
+    { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' },
+    { name: 'savedLife', offset: 0x28, bytes: 2, read: 'readInt16LE' },
+  ],
 };
 
 function expand(runs) {

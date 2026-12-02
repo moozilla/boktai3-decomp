@@ -45,3 +45,58 @@ same private battery and controller schedule.
 build/venv/bin/python tools/portcov/rebuild.py -j2 --only '^auto/solar-bank-deposit$'
 node tools/portcov/verify-scene-outcome.mjs tools/portcov/recipes/solar-bank-deposit.json build/port/game/game-blocks.wasm
 ```
+
+## Dark Loan
+
+[Recipe](../tools/portcov/recipes/dark-loan-borrow.json) uses the same checkpoint
+and town entry. The left booth at world (768, 1024) runs GCL 2136 and selects
+entrance 49. GCL 2152 enters scene 2148, which creates Dark Loan through key
+`E9D3` (081BD814), instance `A700`, confirm procedure 980, and exit procedure
+2151. The panel loads map resource `C091:8544`, palette data `92B3:02E9`,
+and widget resources `CB05:32BA` and `CB05:530D`. Exit returns through
+entrance 50 to world (896, 1152) in scene 2146.
+
+After A enters adjustment, the recording holds Left for twelve polls.
+Confirmation gives twelve energy and adds 108 to each of the two loan totals
+written by DarkLoan_UpdateAdjustment (081BCCD4). The `dark-loan-v1` observer
+reads the saved energy field at `0x2C` and the recorded totals at `0x50C`
+and `0x51C`. The names of the totals are provisional.
+
+| Poll | Scene | Energy | Loan balance | Loan total |
+| ---: | ---: | ---: | ---: | ---: |
+| 2404 | 2148 | 282 | 0 | 0 |
+| 2421 | 2148 | 294 | 108 | 108 |
+| 2981 | 2146 | 294 | 108 | 108 |
+
+Both the full `portcov-v3` interval and all three outcome samples passed
+against the original ROM. The catalog smoke case injected the panel, so this
+movie supplies its native caller, resource loading, adjustment, and exit.
+
+## Nidhoggr encounter
+
+[Recipe](../tools/portcov/recipes/nidhoggr-contact.json) continues bank `0045`
+into scene 4906 at story 143, entrance 48. Its stage loads map `6F19`,
+tileset `82E5`, and HP geometry `B16A` through GCL 4903. The entrance in
+GCL 4907 registers a native event for 4910, which calls 4909 and creates
+key `B06E`, instance `7C3A`. The procedure calculates the boss's parameters
+from the game's difficulty and sends its first battle message.
+
+The recording keeps the player at the entrance and lets the boss start its
+attack cycles. The two engines agreed through poll 2408. The v3 projection
+identified the same boss and part HP values at the first hit and closing poll.
+The named contact observer checked the player's saved life at the following
+polls on fresh runs.
+
+| Poll | Scene | Saved life |
+| ---: | ---: | ---: |
+| 1932 | 4906 | 320 |
+| 1933 | 4906 | 274 |
+| 2195 | 4906 | 228 |
+| 2373 | 4906 | 218 |
+| 2408 | 4906 | 218 |
+
+The paired trace includes Nidhoggr_CreateFallingAttackTrail,
+Nidhoggr_CreateFallingAttackEffect, and Nidhoggr_OnEffectCollision (0818F620).
+Use this recording for incoming damage and keep outgoing damage and later
+phases as separate outcomes. The observer rejected a changed Solar Bank
+final amount and a copy of that recipe with its closing poll removed.
