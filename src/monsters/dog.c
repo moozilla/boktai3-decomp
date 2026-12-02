@@ -2451,15 +2451,15 @@ void SceneActorControl_DispatchControl(void *);
 
 s32 Dog_FinishFrame(void *p);
 
-s32 Dog_Update(struct ChaseActor *actor)
+s32 Dog_Update(void *object)
 {
-    struct ChaseActor *self = actor;
+    struct ChaseActor *actor = object;
     Dog_PrepareFrame(actor);
     if (actor->base.hitLockTimer == 0) {
         Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state2A8]);
         SceneActorControl_DispatchControl(actor);
     }
-    Dog_FinishFrame(self);
+    Dog_FinishFrame(actor);
     return 1;
 }
 
@@ -2511,7 +2511,7 @@ u32 SceneActorReaction_OnEnemyDefault(void);
 
 void SceneActorReaction_ResolvePlacementDamage(void);
 
-s32 Dog_Update(struct ChaseActor *actor);
+s32 Dog_Update(void *object);
 
 u16 Dog_UpdateItemDrop(struct ChaseActor *actor);
 
