@@ -1079,7 +1079,7 @@ static inline void rotate(struct ActorAnimController *p)
 void TutorialOtenko_UpdateRotatingAnimation(struct ActorAnimController *p)
 {
     take(p);
-    rotate(p);
+    TutorialOtenko_ApplyBob(p, &p->obj);
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
