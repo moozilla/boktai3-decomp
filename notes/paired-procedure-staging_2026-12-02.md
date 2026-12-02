@@ -231,3 +231,19 @@ packet 08DF14F2, runs once and returns 0. Both runs enter the original
 mode 4 and position (1408, 495, 1408). The ordinary projection also
 shows this actor at 900 HP. The fresh omitted-command controls have
 no body with this identity at the close.
+
+## San Miguel Kuro placement
+
+[The Kuro recipe](../tools/portcov/recipes/san-miguel-kuro-placement.json)
+uses checkpoint 0017 and a short controller route from transit scene
+2553 to shop 2537. At the recipe's fixed nighttime RTC, procedure 1783
+selects the shop's ordinary nighttime branch. Parent 2488 initializes
+the NPC manager and leaves Kuro absent. The same route by day already
+places Kuro during setup, before any eligible scheduler boundary.
+
+Both engines run the original `1790(1408, 640, 64, 0)` after poll 2552.
+The call computes the native floor height and invokes the tag-zero
+creator. Both observe one mode-7 scene body 20962 at (1408, 512, 640)
+from poll 2553 through the closing poll 2568. The separately booted
+controls keep that body absent. The existing scene-body observer
+supplies the per-poll comparison for this NPC as well as enemies.
