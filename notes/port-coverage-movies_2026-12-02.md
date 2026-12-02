@@ -32,6 +32,7 @@ versioned projection and entry tracing.
 | Ratatosk arena opening | 5348 | Checkpoint 0064 leads through scene 5952 to the arena in scene 5965 at story 170. Ratatosk's opening hit lowers player HP from 410 to 372. |
 | Bronze Armor exchange | 3770 | Checkpoint 0004 leads through the north door into scene 2803 at story 23. Armor hits the player, and a sword hit lowers the same Armor actor's HP from 360 to 344 at poll 3752. |
 | Hresvelgr lift and opening | 4167 | Checkpoint 0022 leads up the ramp and through the Ancient Tree lift into scene 3583, then to scene 3588 at story 82. The opening hit lowers player HP from 220 to 200. |
+| Vanargand head ending | 4169 | Checkpoint 0084 runs the Vanargand head scene in 6323, advances story from 189 to 191, and returns control in scene 6587 with player HP 460. |
 | Otenko best-ending dialogue | 4470 | Checkpoint 0085 plays the best-ending dialogue in scene 6612 and advances story from 192 to 193 on entering scene 6616. |
 | Title Otenko tutorial | 2320 | Checkpoint 0000 opens Direction and Tilt from Options, plays the tutorial in scene 1480, returns to Options, and continues to the garage in scene 2201 at story 64. |
 | Trinity before the Ancient Tree Count | 5180 | Checkpoint 0026 reaches Trinity’s dialogue from the north exit of scene 6211. The dialogue advances story from 86 to 87 and loads scene 6231 with player HP 200. |
@@ -86,6 +87,12 @@ reaches `Hresvelgr_Create` (081A3270) and
 `Hresvelgr_ApplyContactDamage` (081A1EFC) in 0.120 minutes. It supplies a
 short witness for the native route also taken by t77. The four ranked
 Hresvelgr callbacks remain unwitnessed.
+
+The Vanargand head recipe extends checkpoint 0084 through the native
+ending sequence. The head enters `SceneMover_InterpolateScreenX`
+(081EEE34) at poll 1990 while scene 6323 is active. Both engines advance
+to story 191 and load the playable scene 6587 through poll 4169 in
+0.119 minutes. The other three ranked head callbacks remain unwitnessed.
 
 The best-ending replay extends the checkpoint smoke movie from 0085.
 Cutscene 145 in scene 6612 sends kind 5 message 18 to Otenko, selecting
