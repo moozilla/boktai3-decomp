@@ -41,6 +41,7 @@ versioned projection and entry tracing.
 | Lost Paradise story dialogue | 3508 | Checkpoint 0069 reaches the story dialogue in scene 6138 at story 184 and closes after the dialogue advances to story 185. |
 | Vanargand at Lost Paradise | 9751 | Checkpoint 0069 leads to scene 6165 at story 187. A sword hit reduces Vanargand's HP from 8004 to 7762, and a later attack reduces player HP from 460 to 436. |
 | b40 Dark Trance in sunlight | 5907 | A White Forest fork changes the solar reading at frame 5720 and enters Dark Trance. The native sunlight effect lowers player HP from 220 to 212 in scene 3865. |
+| b40 Storage equipment | 9050 | The scene 2538 native Storage menu opens the equipment category, selects an entry for transfer, opens and cancels its sort prompt, and returns to scene 2537. |
 | b40 Frost and Axe exchange | 86597 | The b40 fork collects Frost, advances story to 101, and enters scene 3998. Its first sword hit lowers Axe HP from 900 to 833, and the closing hit lowers player HP from 52 to 39. |
 
 The b40 and b44 battery is derived from checkpoint 0029 by replacing its
@@ -161,6 +162,17 @@ native Dark Trance ability with a full gauge. Both engines enter
 agrees through poll 5907 in 0.150 minutes. The recipe inherits b40's
 staged battery and keeps the sensor change in its movie. The other two
 ranked resource predicates remain unwitnessed.
+
+The equipment Storage replay keeps b40 through poll 8700.
+It uses the native E02E menu in scene 2538, selects the equipment
+category, and takes the transfer and sort confirmation paths. Both
+engines enter `Storage_FindEquippedItemSlot` (081BDA10),
+`MenuPanel_IsEntryAvailable` (081BDA44), `MenuPanel_IsEntryEmpty`
+(081BDAA8), and `MenuPanel_ShowDescription` (081BDC34). The return to
+scene 2537 at story 95 and player HP 220 closes the interval at poll
+9050. The strict replay took 0.231 minutes and inherits the staged
+battery from b40. The closing observation verifies the field return.
+The menu entries independently establish the ranked paths.
 
 The Axe movie forks b40 after the two enemy defeats in scene 3984.
 It collects the Frost lens in that room and equips it through the pause
