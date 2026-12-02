@@ -391,12 +391,27 @@ opening sequence step and return to idle, then on the conversation
 flag setting at poll 3596 and clearing at poll 3826. The final
 dismissal and closing state match through poll 4018.
 
+## San Miguel Weapon Shop transactions
+
+[Recipe](../tools/portcov/recipes/san-miguel-weapon-shop-transactions.json)
+uses checkpoint 0066. The town map calls GCL 2555 to open scene 1928.
+The counter's native choice enters 1929, where GCL 1926 creates the
+category-0 Weapon Shop through `744F`. The Accessory Shop in scene
+2053 uses category 2. The equipment branches run in the Weapon Shop.
+
+The player selects the organize mode, swaps equipment kinds 3 and 6
+between slots 0 and 5, then purchases catalog kind 0 into slot 6.
+The saved shop balance drops from 4137 to 4037. The paired entries
+include Shop_BeginEquipmentSwapPair, Shop_BeginEquipmentCatalogMove,
+and the swap and purchase transition ticks. Both engines verify the
+three slots and balance through the closing poll 3571 in scene 1928.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
-and Trinity, run
+Trinity, and the Weapon Shop, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 six boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its

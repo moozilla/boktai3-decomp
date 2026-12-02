@@ -64,6 +64,13 @@ const fields = {
     { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' },
     { name: 'talkFlag', base: SCRIPT_LOCALS, offset: 0xf0, bytes: 1, read: 'readUInt8' },
   ],
+  'san-miguel-weapon-shop-v1': [
+    scene,
+    { name: 'equipmentSlot0', offset: 0x1c0, bytes: 1, read: 'readUInt8' },
+    { name: 'equipmentSlot5', offset: 0x210, bytes: 1, read: 'readUInt8' },
+    { name: 'equipmentSlot6', offset: 0x220, bytes: 1, read: 'readUInt8' },
+    { name: 'shopBalance', offset: 0x7b0, bytes: 2, read: 'readUInt16LE' },
+  ],
 };
 
 function expand(runs) {
