@@ -956,3 +956,20 @@ lifetimes, and the first slot's position also agree from poll **4200**
 for Sidewinder and **6950** for Fairy Tail through their closing polls.
 The sampled regions are
 `02000710+7a0:2,020004c8:4,020004c8+18:4,020004c8+b8:c,020004c8+e0:8,020004c8+f0:4,020004c8+1b8:8`.
+
+## Frontier follow-up — Pause Menu accessory transactions
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-pause-accessory-transactions.json).
+Continue 0070, open the Accessory page, and select Move. Cancel the
+first destination selection to exercise cursor restoration (08170EE8
+at poll **2295**). Confirm the second attempt. Accessory slots 0 and 1
+exchange **9** and **25** at **2409**. Sort at **2614**, then discard
+accessory **1** from slot 1 at **2938**. Both engines observe the same
+slot mutations and enter all thirteen rank-69 bodies before closing.
+
+The `portcov-v3` replay matches through poll **3244** back in scene
+**6165** at story **187**, position **(1775, 256, 1280)**, player
+life **384**, zero keys, and all three presence bits. Vanargand remains
+at **8,004 HP**. A separate sample matches all sixteen accessory slots
+and currency at each poll from **1700** through closing. The sample
+reads `02000710+160:20,02000710+7b0:2`.
