@@ -21,10 +21,12 @@ function hud(s) {
 export function linkFixture(s) {
   // The local record/save screens need an active session and a selected record.
   // A zeroed peer count exercises the display without wireless negotiation.
-  s.$.gLinkSession = s.allocate('struct AreaEffectLinkState', {
-    unknown1C: 1, unavailable: 1, outgoingChoices: { 0: 5 }, participantCount: 0, localPlayer: 0,
+  const link = s.allocate('struct AreaEffectLinkState', {
+    unknown1C: 1, unavailable: 1, participantCount: 0, localPlayer: 0,
     menuCallback: s.g.addr('Video_OnFrameNoOp'),
   });
+  link.configuration.menu.outgoingChoices = { 0: 5 };
+  s.$.gLinkSession = link;
 }
 
 export function* openMenu(s, name) {
