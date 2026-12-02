@@ -246,7 +246,7 @@ s32 SceneMessages_UnregisterReceiver(struct SceneMessageReceiver *receiver)
 
 s32 SceneMessages_RequestAdvance(void)
 {
-    struct SceneEventDispatchState *controller = (struct SceneEventDispatchState *)gSceneEventDispatchState;
+    struct SceneEventDispatchState *controller = gSceneEventDispatchState;
     if (controller == 0)
         return -1;
     if (controller->advance != 0)
