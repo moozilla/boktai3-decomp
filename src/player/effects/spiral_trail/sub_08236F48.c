@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "player/effects/spiral_trail.h"
 #include "player/player.h"
 
@@ -8,7 +9,7 @@ void sub_08236F48(struct SpiralTrailTask *p)
             p->timer = p->fadeLimit;
         if (++p->timer < p->fadeLimit) {
             SpiralTrail_AdvanceFrame(&p->sprite);
-            p->sprite.drawable.position = *(const struct ContactPosition *)&p->parent->position;
+            p->sprite.drawable.position = PlayerCue_Coordinates(p->parent)->position;
             p->sprite.drawable.position.x += p->offset.x;
             p->sprite.drawable.position.y += p->offset.y;
             p->sprite.drawable.position.z += p->offset.z;
