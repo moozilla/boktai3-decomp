@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-4,993 functions have no port entry in the ledger.
+4,982 functions have no port entry in the ledger.
 30 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.
@@ -12,10 +12,10 @@ An empty caller or creator indicates missing static evidence.
 | Class | Functions |
 |---|---:|
 | needs real play | 2,306 |
-| near a save | 1,156 |
+| near a save | 1,146 |
 | never called | 750 |
 | needs a peer or hardware | 401 |
-| stageable | 380 |
+| stageable | 379 |
 
 ## Highest-yield groups
 
@@ -114,7 +114,7 @@ Exercise the missing send, receive, disconnect, or hardware state with a peer or
 Entries to check include `WirelessController_ResetPeerExchange` (08034178), `WirelessController_SetLocalInput` (080341B0), `WirelessController_ConsumePeerRefreshRequest` (08034240), `WirelessController_ConsumeAdvanceRequest` (08034258).
 TSV group `needs a peer or hardware / Wireless connection controller / bank/0086 at 08033E18`.
 
-### 12. Actor Ensure Controller · 50 candidates
+### 12. Actor Ensure Controller · 41 candidates
 
 Scene actors and NPCs / Actor animation controller (tentative). Near a save.
 Start with `bank/0086` and reach scene 6595. Route `6595`.

@@ -58,9 +58,24 @@ against the measured wasm. Thirty ledger addresses lack an original
 body in the current port. The frontier keeps their static evidence
 and leaves them out of the recipe ranking.
 
-The v3 sweep completed all 320 recipes: 121 matched, 198 provided
+The initial v3 sweep completed all 320 recipes. 121 matched, 198 provided
 port-only evidence, and `auto/t77` differed at poll 1,632. On one
 worker it took 43 minutes 35 seconds, including report generation.
 A cached rebuild took 6.4 seconds.
+
+## Tutorial Otenko example
+
+Bank 0086 enters the credits scene at poll 1,309. The staged recipe
+calls GCL procedure 1482 at the following scheduler entry on both
+engines. That procedure creates and configures the Tutorial Otenko
+controller. The next four observations cover its first updates and
+the rotating animation callback. This recipe adds eleven original
+bodies to both coverage unions.
+
+The 321-recipe sweep took 23 minutes 58 seconds with four workers at
+niceness 15. It first measured the longer form of the Otenko recipe.
+An incremental replay verified the shortened recording through poll
+1,313 with the same eleven contributions. The scoped rebuild took
+7.6 seconds. A fully cached refresh took 9.2 seconds.
 
 [Coverage summary](../coverage/SUMMARY.md) · [Recipe documentation](../tools/portcov/README.md)
