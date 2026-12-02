@@ -947,7 +947,7 @@ s32 Player_GetStateModifierBonus(struct Player *p)
         if (p->scriptStatus[i])
             return 10;
     }
-    if (*(s32 *)(p->timedEventSlot * 4 + (u8 *)gGameState + 0x628))
+    if (*(p->timedEventSlot + gGameState->counters628))
         return 10;
     if (p->movementModifierActive)
         return 10;
