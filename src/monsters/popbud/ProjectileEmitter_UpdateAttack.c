@@ -14,7 +14,7 @@ u32 ProjectileEmitter_UpdateAttack(struct PinkSpineState *popbud)
     s32 distance = x * x + z * z;
     s32 remaining, span;
     if (distance < popbud->farRadiusSquared)
-        popbud->f130 = 1;
+        popbud->pendingDamage = 1;
     remaining = popbud->nearRadiusSquared - distance;
     span = popbud->nearRadiusSquared - popbud->farRadiusSquared;
     if (remaining > (span * 9) / 16)

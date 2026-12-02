@@ -14,14 +14,14 @@ void Combat_ApplyHitReaction(struct ContactCollider *source, struct ContactColli
         hit->cost = 0;
         hit->costFlags = 0;
     } else {
-        popbud->f130 = hit->cost;
-        popbud->f148 = source->contactFlags;
+        popbud->pendingDamage = hit->cost;
+        popbud->hitContactFlags = source->contactFlags;
         popbud->collider.responseValue = source->responseValue;
         if (source->reactionFlags & 0x40) {
             popbud->collider.responseValue = 0x26;
             popbud->f12C = 8;
             Sound_PlaySong(0x211);
-            DamageNumberDisplay_Show(&popbud->collider, popbud->f130, 0, &popbud->collider.position,
+            DamageNumberDisplay_Show(&popbud->collider, popbud->pendingDamage, 0, &popbud->collider.position,
                                      &popbud->collider.offset, 1);
             if (source->reactionFlags & 0x40)
                 return;

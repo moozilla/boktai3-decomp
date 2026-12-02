@@ -25,9 +25,9 @@ s32 Popbud_UpdateDamageAnimation(struct PinkSpineState *popbud)
         collider = &popbud->collider;
         collider->flags |= 4;
     }
-    if ((popbud->f130 > 0) && (!popbud->f134)) {
-        popbud->f136 -= popbud->f130;
-        popbud->f144 = popbud->f148;
+    if ((popbud->pendingDamage > 0) && (!popbud->f134)) {
+        popbud->f136 -= popbud->pendingDamage;
+        popbud->f144 = popbud->hitContactFlags;
         Sound_PlaySong(0x13E);
         if (popbud->f136 <= 0) {
             popbud->f134 = 1;
@@ -40,7 +40,7 @@ s32 Popbud_UpdateDamageAnimation(struct PinkSpineState *popbud)
         }
         popbud->f12C = 4;
         popbud->f132 = 1;
-        popbud->f130 = 0;
+        popbud->pendingDamage = 0;
     }
     if (popbud->f12C > 0) {
         AnimData_SelectPaletteBank(&popbud->graphics, 0x192);

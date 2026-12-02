@@ -23,7 +23,7 @@ struct PinkSpineState {
     s16 f12A;
     s16 f12C;
     s16 projectileSpeed;
-    s16 f130;
+    s16 pendingDamage;
     s16 f132;
     s16 f134;
     s16 f136;
@@ -33,7 +33,7 @@ struct PinkSpineState {
     s16 f13E;
     void *f140;
     u32 f144;
-    u32 f148;
+    u32 hitContactFlags;
     u32 f14C;
     u32 f150;
     u32 f154;
