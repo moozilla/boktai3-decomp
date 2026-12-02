@@ -18,6 +18,7 @@ build/venv/bin/python tools/assets/stages.py json
 make -f tools/emu/Makefile build/emu/harness
 node --test tools/pilot/test.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-first-gust.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-central-root.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/ancient-tree-coffin.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-bomber.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-trinity-wall.mjs
@@ -60,7 +61,8 @@ actor's state machine to decide where to move and when to attack. Store useful
 repeatable timing or positioning in `tactics/`. To retry a fight, checkpoint
 before it, try an approach, and rewind before taking another line. Set the
 fight objective before playing and give the whole encounter its own window.
-The Hresvelgr recipe covers the first gust phase. The Ancient Tree recipe
+The Hresvelgr recipes cover the first gust and an elevated sword opening.
+The Ancient Tree recipe
 crosses scene 3478 on the moving floors with the coffin, then exits through CD23.
 The White Forest recipe turns off the fire corridor and brings the Bomber
 back through the entrance. The follow-up opens Trinity's wall with one
