@@ -1867,12 +1867,6 @@ void Armor_UpdateOrbitingColliders(struct PhaseObject *actor)
 
 /* Ivy_UpdatePartColliders: same as Armor_UpdatePartColliders but the scene comes from the owner at +0x160 (provisional name) */
 
-struct ArmorVector {
-    s32 x : 16;
-    s32 y : 16;
-    s32 z : 16;
-};
-
 struct ArmorPart {
     u8 pad0[0x1C];
     s16 x, y, z;
@@ -1894,9 +1888,9 @@ struct ArmorSceneUpdatePartColliders_080F2260 {
 
 void Ivy_UpdatePartColliders(struct ArmorPart *p)
 {
-    struct ArmorVector position;
-    struct ArmorVector delta;
-    delta.y = p->owner->scene->height - (s16)(p->y - 220);
+    struct ContactPosition position;
+    struct ContactPosition delta;
+    delta.y = p->owner->scene->height + 220 - p->y;
     delta.x = delta.z = (delta.y * 724) >> 10;
     position.x = p->x + delta.x;
     position.y = p->y + delta.y;
