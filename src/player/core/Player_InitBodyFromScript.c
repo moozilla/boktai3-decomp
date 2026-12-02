@@ -3,7 +3,7 @@
 #include "player/player.h"
 #include "engine/engine.h"
 #include "scene/collision/contact_actor.h"
-void sub_0813FE30(struct Player *);
+void Player_InitDualAnimations(struct Player *);
 void CellObject_Init(void *, void *);
 void SceneBody_SetKeyframeDisplay(void *, void *);
 void SceneBody_SetMovementProbe(void *, void *, s32, s32);
@@ -63,7 +63,7 @@ u32 Player_InitBodyFromScript(struct Player *p, s32 entry)
     ((u16 *)&position)[1] = height;
     initialBody = &p->positionalEffectGroup;
     SceneBody_Init(initialBody, entry, &position, 0, (u8)p->slot, p);
-    sub_0813FE30(p);
+    Player_InitDualAnimations(p);
     mode = p->actionMode;
     body = initialBody;
     switch (mode) {

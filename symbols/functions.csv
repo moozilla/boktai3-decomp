@@ -5763,6 +5763,7 @@ addr,name,mode,confidence,source,notes
 0813FBE4,Player_ClearDirectionHistory,thumb,low,src-alias,Sets all ten direction history entries to the invalid value 0xFFFF
 0813FC08,Player_InitEventProcedureFromScript,thumb,low,src-alias,Reads script option R into the procedure field used by Script_Call and defaults to zero
 0813FC38,Player_InitActionMode,thumb,low,src-alias,
+0813FE30,Player_InitDualAnimations,thumb,low,src-alias,Initialize both linked animation channels and the scripted facing
 0813FFE4,Player_InitBodyFromScript,thumb,low,src-alias,
 081401A0,Player_RefreshActionEquipment,thumb,low,src-alias,
 08140328,Player_IsNormalActionAllowed,thumb,low,src-alias,Requires input flag 0x80 and no global status bits in mask 0x2018; normal action interpretation tentative
