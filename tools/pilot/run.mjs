@@ -20,21 +20,31 @@ if (command === 'replay') {
   const { default: recipe } = await import(pathToFileURL(path.resolve(target)));
   if (!/^[a-z0-9][a-z0-9-]*$/.test(recipe.id)) throw new Error('Invalid recipe ID');
   const out = path.join('build/pilot', recipe.id);
-  const pilot = await openPilot({ save: recipe.save, out });
+  const attempts = 'build/pilot/attempts';
+  fs.mkdirSync(attempts, { recursive: true });
+  const attempt = fs.mkdtempSync(path.join(attempts, recipe.id + '-'));
+  const pilot = await openPilot({ save: recipe.save, out: attempt });
   const result = pilot.run(recipe.play);
   const run = pilot.recording({ ...recipe, result });
-  const movie = path.join(out, 'movie.json');
+  const movie = path.join(attempt, 'movie.json');
   write(movie, run);
-  write(path.join(out, 'log.json'), run.captions.map(c => ({ ...c, skill: 'caption' })));
-  const evidence = await replay(run, out);
+  write(path.join(attempt, 'log.json'), run.captions.map(c => ({ ...c, skill: 'caption' })));
+  let evidence = { match: null, skipped: 'play gate' };
+  if (run.objective && run.quality?.pass === true) {
+    try {
+      evidence = await replay(run, attempt);
+    } catch (error) {
+      evidence = { match: false, error: error.message };
+    }
+  }
   delete evidence.readFrames;
-  const kept = result === true && run.quality?.pass === true && evidence.match;
+  const kept = evidence.match === true;
   const report = { kept, objective: run.objective, quality: run.quality, metrics: run.metrics, replay: evidence, end: run.end };
   if (kept) {
     const directory = 'build/pilot/video';
     fs.mkdirSync(directory, { recursive: true });
     const video = path.join(directory, recipe.id + '.mp4');
-    const tmp = path.join(directory, recipe.id + '.tmp.mp4');
+    const tmp = path.join(attempt, recipe.id + '.tmp.mp4');
     const start = run.captions.find(c => c.frame >= run.start)?.frame ?? run.start;
     const seconds = Math.min(60, Math.max(2, (run.frames - start) / 60));
     const clip = spawnSync(process.execPath, ['tools/autopilot/video.mjs', movie, tmp,
@@ -47,7 +57,19 @@ if (command === 'replay') {
       report.video = video;
     }
   }
-  write(path.join(out, 'report.json'), report);
+  write(path.join(attempt, 'report.json'), report);
+  if (report.kept) {
+    fs.cpSync(attempt, out, { recursive: true });
+    if (run.save === path.join(attempt, 'battery.sav')) {
+      const save = path.join(out, 'battery.sav');
+      write(path.join(out, 'movie.json'), { ...run, save });
+      const coverageFile = path.join(out, 'coverage.json');
+      const coverage = JSON.parse(fs.readFileSync(coverageFile, 'utf8'));
+      write(coverageFile, { ...coverage, save });
+    }
+  } else {
+    process.stderr.write(`Rejected take saved to ${attempt}\n`);
+  }
   console.log(JSON.stringify(report, null, 2));
   process.exitCode = report.kept ? 0 : 1;
 }

@@ -112,4 +112,7 @@ recorded frame, including title and Continue. This excludes all rewound play.
 The output directory contains `movie.json`, `harness.txt`, `coverage.json`
 and `report.json`. The renderer writes kept videos in `build/pilot/video/`
 with port audio when the clip runs at normal speed.
+Each trial starts under `build/pilot/attempts/`. A failed play gate saves the
+trial for inspection. The last kept movie and clip stay available. Run
+`replay` on a trial movie to inspect its ROM behavior independently.
 Only code, tactics, and recipes belong in Git.
