@@ -84,10 +84,10 @@ void Sound_SuspendPlayer30Song(void);
 
 void ScriptUtility_SetControlFlag(s32 stopSong)
 {
-    gEngineFlags |= 0x200;
-    if (stopSong && !(gEnginePauseFlags & 8)) {
+    gEngineFlags |= SCRIPT_ENGINE_CONTROL_LOCK;
+    if (stopSong && !(gEnginePauseFlags & SCRIPT_CONTROL_SONG_PAUSE)) {
         Sound_SuspendPlayer30Song();
-        Engine_SetPauseFlags(8);
+        Engine_SetPauseFlags(SCRIPT_CONTROL_SONG_PAUSE);
     }
 }
 
