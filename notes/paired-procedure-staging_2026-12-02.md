@@ -599,3 +599,18 @@ The intact registry contains the Dog before dispatch after poll 1400.
 The original 1501 call selects 1503 and adds Mummy body 313 in mode 4.
 Both engines agree on its position from poll 1401 through 1412.
 Both fresh controls retain the Dog and keep the Mummy absent.
+
+## Sealed Prison opening Otenko arrival
+
+[The opening arrival replay](../tools/portcov/recipes/sealed-prison-otenko-arrival.json)
+starts stock 0002 in scene 2698 at story 2. The recorded Up+Right input
+and A presses advance the opening. Parent 2629 starts cutscene 5 and
+registers its Otenko placement. The natural probe entered 2629 at poll
+1904 and called 1676 with the words `[896, 1980, 5, 1, 0, 0, 0, 0]`
+at poll 1905.
+
+The stage uses those eight words after poll 1890 with the room actor
+manager already live and Otenko absent. Both engines create mode-7
+body 40190 at (896, 288, 1980), then settle it to (896, 256, 1980).
+Both fresh omitted controls keep it absent through poll 1903, before
+the natural cutscene runs.
