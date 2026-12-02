@@ -55,3 +55,24 @@ These recipes are ordinary play. The batteries have no additional edits.
 The authoring probes read the running game and only the recorded controller
 input is replayed. The lane outcome checker independently checks explicit
 pre- and postconditions against both logs after the ledger's full comparison.
+
+## Fan-out from distinct starts
+
+| Recipe | Reviewed outcome |
+| --- | --- |
+| [Bronze Armor approach](../tools/portcov/recipes/bank0004-armor-dialog.json) | Advance the entrance dialogue and walk through the north exit. The scene changes from 2799 to 2803 at poll 2506 and the player settles at (1408, 256, 3206) by poll 2586 with life 98 and story 23. |
+| [Hresvelgr arena](../tools/portcov/recipes/bank0023-hresvelgr-contact.json) | Step east in scene 3588 and take 20 damage at poll 1825. The player reaches (3276, 512, 2832) with life 125 at poll 2003. The scene still has active Hresvelgr effect and shot tasks at story 82. |
+| [Nidhoggr duel](../tools/portcov/recipes/bank0046-nidhoggr-duel.json) | The duel in scene 4915 is a separate encounter from form 2. Life falls from 305 to 271, 256 and 222 at polls 1862, 1982 and 2183. The player is still live at poll 2211. |
+| [Ratatosk approach](../tools/portcov/recipes/bank0064-ratatosk-door.json) | Climb the stairway from entrance 7 in scene 5948. Enter scene 5952 at poll 2107 and reach the encounter dialogue position (2176, 512, 2048) with story 169 and life 410 at poll 2488. |
+
+The inventory booted every one of the 83 pinned batteries on each engine.
+The observers agreed on scene, entrance, story, player presence and loadout
+at poll 1688 in every case. Checkpoint 0039 matched on its retry after the
+first ROM process timed out during the sweep. Twenty-three starts had no
+player slot at that poll, including the world map and some cutscenes. The
+private logs are under `build/`.
+
+All six recipes above completed both local replay and the ledger branch's
+`portcov-v3` replay, which also compares supported boss and scene actors.
+The outcome checker passed on each pair. The coordinator's combined rerun
+determines coverage.
