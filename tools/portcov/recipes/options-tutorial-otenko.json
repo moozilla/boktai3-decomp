@@ -1,0 +1,10 @@
+{
+  "save": {"checkpoint": "0000", "sha256": "f7f0aa20505d851605e9082575815ed1c76fb7357747133a2c66617ca35f6cfc"},
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "solar": [],
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 145], [16, 2], [0, 24], [1, 2], [0, 120], [64, 2], [0, 22], [16, 2], [0, 22], [16, 2], [0, 22], [16, 2], [0, 22], [16, 2], [0, 22], [1, 2], [0, 660], [1, 2], [0, 130], [2, 2], [0, 240]],
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 145], [16, 2], [0, 24], [1, 2], [0, 120], [64, 2], [0, 22], [16, 2], [0, 22], [16, 2], [0, 22], [16, 2], [0, 22], [16, 2], [0, 22], [1, 2], [0, 660], [1, 2], [0, 130], [2, 2], [0, 240]],
+  "outcome": {"observer": "options-tutorial-otenko-v1", "samples": [{"tick": 1510, "scene": 0, "demoSource": 0, "chapter": 0, "controllerPresent": 0}, {"tick": 1657, "scene": 1480, "demoSource": 2, "chapter": 6, "controllerPresent": 1}, {"tick": 1897, "scene": 1480, "demoSource": 2, "chapter": 6, "controllerPresent": 1}, {"tick": 2172, "scene": 1480, "demoSource": 2, "chapter": 6, "controllerPresent": 1}, {"tick": 2304, "scene": 1480, "demoSource": 2, "chapter": 6, "controllerPresent": 0}, {"tick": 2546, "scene": 1480, "demoSource": 2, "chapter": 6, "controllerPresent": 0}]}
+}

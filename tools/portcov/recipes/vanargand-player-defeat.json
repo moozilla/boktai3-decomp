@@ -1,0 +1,10 @@
+{
+  "save": {"checkpoint": "0082", "sha256": "4d4167fca1bc9ac1e4aeb1c1907aef13a05c352adedb3fbb9a30c2a1ab73c287"},
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "solar": [],
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 1260]],
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 1260]],
+  "outcome": {"observer": "portcov-v3", "samples": [{"tick": 1688, "scene": 6165, "playerLife": 460, "boss": {"type": 135978396, "hp": 8004}}, {"tick": 1808, "scene": 6165, "playerLife": 384, "boss": {"type": 135978396, "hp": 8004}}, {"tick": 2168, "scene": 6165, "playerLife": 349, "boss": {"type": 135978396, "hp": 8004}}, {"tick": 2648, "scene": 6165, "playerLife": 0, "boss": {"type": 135978396, "hp": 8004}}]}
+}

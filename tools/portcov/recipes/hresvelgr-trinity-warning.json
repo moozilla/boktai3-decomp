@@ -1,0 +1,10 @@
+{
+  "save": {"checkpoint": "0023", "sha256": "ccbdd9306c655575e7c4360e57880e4896f1a151cd0a92af6bf569cdf526fe59"},
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 0,
+  "solar": [],
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 860], [2, 1960]],
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 860], [2, 1960]],
+  "outcome": {"observer": "hresvelgr-trinity-warning-v1", "samples": [{"tick": 2248, "scene": 3588, "trinityHits": 0, "warningActive": 0}, {"tick": 2528, "scene": 3588, "trinityHits": 1, "warningActive": 64}, {"tick": 2668, "scene": 3588, "trinityHits": 1, "warningActive": 0}, {"tick": 4208, "scene": 3588, "trinityHits": 2, "warningActive": 0}]}
+}
