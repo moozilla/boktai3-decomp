@@ -53,7 +53,8 @@ def main():
     manifest = json.loads(trace.read_bytes())
     assert hashlib.sha256(wasm.read_bytes()).hexdigest() == manifest['wasm_sha256']
     command, = movie['commands']
-    assert command == {'afterTick': 1710, 'op': 'callproc', 'procedure': 1482}
+    assert command['op'] == 'callproc' and command['procedure'] == 1482
+    dispatch_tick = command['afterTick']
 
     with tempfile.TemporaryDirectory(dir='build', prefix='review-otenko-') as temp:
         out = Path(temp).resolve()
@@ -72,14 +73,14 @@ def main():
         check_body_intersection(result, manifest, rom)
         expected = (rom / 'portcov-expected.bin').read_bytes()
         script = (rom / 'harness.txt').read_text().replace(' trace\n', ' check\n')
-        call = 'covcall 1710 1482\n'
+        call = f'covcall {dispatch_tick} 1482\n'
         assert script.count(call) == 1
         env.update(BOKTAI3_SAV=str(bank), BOKTAI3_HEADLESS='1', BOKTAI3_NO_COVERAGE='1')
         for staged in (True, False):
             folder = out / ('present' if staged else 'omitted')
             folder.mkdir()
             # Observe the singleton pointer around dispatch using a separate mGBA dump.
-            probe = 'tickdump controller 1710:1713 020003c8:4\n'
+            probe = f'tickdump controller {dispatch_tick}:{dispatch_tick + 3} 020003c8:4\n'
             (folder / 'harness.txt').write_text(script.replace(call, (call if staged else '') + probe))
             (folder / 'portcov-expected.bin').write_bytes(expected)
             run = subprocess.run([harness, root / 'baserom.gba', folder / 'harness.txt', folder],

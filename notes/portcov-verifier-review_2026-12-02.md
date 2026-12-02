@@ -48,3 +48,5 @@ build/venv/bin/python -B tools/portcov/tests/otenko_outcome.py
 ```
 
 The final assertion fails because the ROM without the controller matches the staged port's observation stream. Controller presence after poll 1710 is a candidate outcome predicate. The test compares presence across executions without assuming identical heap addresses.
+
+Ledger revision `5f0f270f80` shortened this recipe to 1,314 polls. The same command above reads the dispatch poll from the recipe. At poll 1309 both ROM runs lacked the controller. At polls 1310 and 1311 only the staged ROM had it. The omitted run still matched all 1,314 staged port observations. The positive intersection was 578 paired bodies, including three witnessed in IWRAM alone. It excluded 35 replacement traces. This revision changed only the recipe, so the other audit results above still apply.
