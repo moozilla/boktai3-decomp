@@ -5858,6 +5858,7 @@ addr,name,mode,confidence,source,notes
 081487B4,Player_UpdateTimedMovementRecovery,thumb,low,src-alias,
 08148914,Player_UpdateDecayingRecoil,thumb,low,src-alias,
 08148B64,Player_UpdateSpiralDisorientation,thumb,low,src-alias,
+08148E4C,PlayerCue_UpdateSideSequence,thumb,low,src-alias,Advance the cue sequence with the side resource and current heading
 08148F80,Player_GetWalkSpeed,thumb,low,src-alias,Calculates the walking speed from status and slowdown fields with a minimum of two
 08148FC0,Player_UpdateWalkFootsteps,thumb,low,src-alias,
 081491E4,Player_UpdateRearSpiralCue,thumb,low,src-alias,
