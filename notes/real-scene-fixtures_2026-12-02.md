@@ -316,13 +316,39 @@ mode 2 and the transition from a clear flag at poll 2000 to a set flag
 at 2146. It checks that the flag persists through both dismissals and
 the second prompt.
 
+## Octopus grab and release
+
+[Recipe](../tools/portcov/recipes/octopus-grab-release.json) boots
+checkpoint 0044 in scene 4855, the third ship's helm room. GCL 4853
+loads resources `B92D`, `C786`, and `9F49`. GCL 4854 calls 1584
+with route indices 0 through 2. The nested callback runs GCL 1585 for
+each route and creates three Octopuses through registry key `3F99`.
+
+The player walks toward instance `DC98`, waits inside its attack
+range, then moves away. The paired entries include
+Octopus_UpdateCaptureAttack, Octopus_UpdateHold,
+Octopus_ThrowCapturedTarget, and Octopus_ReleaseCapturedTarget. The
+reviewed observations check the player's elevation and life and require
+one room actor with the named identifier and 266 HP.
+
+| Poll | Player position | Player life |
+| ---: | --- | ---: |
+| 1784 | (2322, 512, 2944) | 320 |
+| 1904 | (2546, 762, 3232) | 257 |
+| 2096 | (2432, 512, 3200) | 143 |
+| 2186 | (2432, 512, 2649) | 127 |
+
+The v3 replays match through poll 2186. The observer uses positions
+sampled at input poll entry. An altered closing actor ID failed the
+observer. The existing Ratatosk outcome passed with the same checker.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation)$'`.
-A fresh run makes the captured projection files available to the boss
-checker. For finance, switches, the coach, Storage, and Kuro, run `verify-scene-outcome.mjs`
-on each recipe with the ledger's wasm. For the six boss recipes, run
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release)$'`.
+For finance, switches, the coach, Storage, and Kuro, run
+`verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
+six boss recipes and Octopus, run
 `check-projection-outcome.mjs` with the recipe and its
 `build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes
 are stored in the recipe JSON.

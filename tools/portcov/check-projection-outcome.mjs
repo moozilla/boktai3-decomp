@@ -1,4 +1,4 @@
-// Check reviewed scene and boss outcomes in an existing strict replay.
+// Check reviewed scene and actor outcomes in an existing strict replay.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,13 +30,19 @@ for (let tick = 0; tick < keys.length; tick++) {
   const expected = samples[sampleIndex];
   if (expected?.tick === tick) {
     const sample = projection.describeSample(rom.subarray(offset, offset + size));
-    const { scene, playerLife, boss } = expected;
+    const { scene, playerLife, position, boss, roomActor } = expected;
     assert.equal(sample.presence & 5, 5, `Missing game state or player at poll ${tick}`);
     assert.equal(sample.scene, scene, `Wrong scene at poll ${tick}`);
     assert.equal(sample.playerLife, playerLife, `Wrong player life at poll ${tick}`);
-    const actors = sample.actors.filter(actor => actor.family === 'boss' && actor.type === boss.type);
-    assert.equal(actors.length, 1, `Missing or ambiguous boss at poll ${tick}`);
-    assert.equal(actors[0].hp, boss.hp, `Wrong boss life at poll ${tick}`);
+    if (position) assert.deepEqual(sample.position, position, `Wrong player position at poll ${tick}`);
+    assert(Boolean(boss) !== Boolean(roomActor), 'Outcome must identify one boss or room actor');
+    const target = boss ?? roomActor;
+    const family = boss ? 'boss' : 'room';
+    if (roomActor) assert(Number.isInteger(roomActor.id), 'Expected a room actor ID');
+    const actors = sample.actors.filter(actor =>
+      actor.family === family && actor.type === target.type && (boss || actor.id === target.id));
+    assert.equal(actors.length, 1, `Missing or ambiguous ${family} actor at poll ${tick}`);
+    assert.equal(actors[0].hp, target.hp, `Wrong ${family} actor life at poll ${tick}`);
     sampleIndex++;
   }
   offset += size;
