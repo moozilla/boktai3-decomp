@@ -1107,3 +1107,22 @@ The strict movie agrees through poll **8785** in scene **2126**,
 story **175**, with player life **440** and position **(1152, 256, 1520)**.
 The raw checks use the Sol recipe fields with equipment region
 `02000710+1f0:10`. Both engines agree from poll **7000** through closing.
+
+## Frontier follow-up — Solarsmith second weapon status roll
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-solarsmith-second-status.json).
+Continue checkpoint 0066 and forge equipment slot 0, kind 3, with
+material slot 7, kind 44. Both engines record **159 precise marks**
+and **1,000 condition**. The forge consumes the material and produces
+kind **6**, with modifiers **11** and **21**.
+
+Assign the result through Pause Menu page 4 and make sixteen normal
+swings on the workshop floor. Both engines enter
+`Player_RollSecondWeaponHitStatusLow` (0813E4CC) at **8099**, set attack
+variant **11**, and carry reaction bit `0x80000` at **8101**. The bit
+clears and recurs on later swings.
+
+The strict movie agrees through poll **8769** in scene **2126**, story
+**175**, at player life **440** and position **(1152, 256, 1520)**. The
+raw checks use the Sol recipe fields with material region
+`02000710+16e:2`. Both engines agree from poll **7000** through closing.
