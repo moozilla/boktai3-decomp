@@ -3,8 +3,8 @@
 Tags: #actors #animation #matching #process
 
 Reviewed 343 of 343 minor rows under `src/monsters` in ROM order. Changed
-104 (30.3%) and left 239 with per-row reasons. The retry revisited
-179 rows using the original ROM listing and scoped candidate comparisons.
+108 (31.5%) and left 235 with per-row reasons. The retry revisited
+182 rows using the original ROM listing and scoped candidate comparisons.
 The row log is [notes/naturalize/codex-minor.tsv](naturalize/codex-minor.tsv).
 The exact ROM matching progress for these functions stays at 100%.
 
@@ -32,6 +32,10 @@ The exact ROM matching progress for these functions stays at 100%.
   Four users of the probe slot now use its declared pointer type. The header
   check verified 628 of 629 dependents at their recorded address, and the
   corrected-address check verified the remaining Centipede unit.
+- The latest pass uses direct returns for the straight path result at 080D6DF8
+  and handled target events at 0818BCB4. The Ivy transition at 080EE000 uses the
+  named animation checkpoint tick. At 082069A8, the Vulcan Cannon constructs its
+  shot origin and uses the projectile pool's typed configuration.
 - Direct flag edits often move mask setup across a field read or change the
   address register used for the update. At 080B12AC the existing halfword clear
   matched but added a literal-parameter diagnostic, even with a named mask.
@@ -43,4 +47,4 @@ stock check at its symbol inventory address 080ACBA8 verifies that dependent.
 For `game_state.h`, the raw header checker reported 3581 of 3582 matching units
 and the corrected address check verified the last unit.
 
-103 of 103 changed translation units match.
+105 of 105 changed translation units match.

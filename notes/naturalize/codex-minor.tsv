@@ -160,7 +160,7 @@ Mummy_UpdateDeath	left	direct halfword and reaction updates change mask construc
 Mummy_WaitReplaceResponse	left	discarding the result removes the ROM byte predicate and CSE merges the preceding arrival flag copies
 Mummy_EnterIdleControl	left	shared control setup collapses the two ROM copies into one and alters the branch layout
 Mummy_TryDirectPursuit	changed	use the typed pursuit target
-SceneActorPath_FaceAndCheckStraightPath	left	nested early return moves the success result before the reload and the ROM uses a separate success block
+SceneActorPath_FaceAndCheckStraightPath	changed	return the path result directly
 Mummy_IsPlayerFlag8Set	left	direct mask test reads the status word before the ROM mask
 Mummy_UpdateMovementTimers	left	direct motion test changes bit load order and the registers live across the timer reset
 Mummy_UpdateMovementCooldown	left	direct motion test changes bit load order and the scratch registers in the cooldown branch
@@ -202,7 +202,7 @@ SceneActorReaction_FindAdjacentTarget	changed	retain the adjacent target as a po
 Octopus_Destroy	left	direct motion and placement tests remove the ROM Boolean and change bit load order
 Ivy_OnPrimaryContact	left	direct context test folds the byte predicate and changes global allocation of the contact argument
 Ivy_UpdateHold	changed	use a typed player hold position
-SceneActorControl_UpdateAnimationTransition	left	explicit duration cases remove the ROM first-tick Boolean and move the checkpoint branch
+SceneActorControl_UpdateAnimationTransition	changed	name the animation's first tick
 Ivy_SetAuxiliaryColliderFlag	left	direct OR folds the collider base into the field offset and changes the ROM address calculation
 Ivy_ReleaseCapturedPlayer	left	direct capture tests remove byte predicates and changing the collider operations reallocates the low scratch registers
 Ivy_FindAdjacentTarget	changed	return a typed target and read the terrain width by name
@@ -272,7 +272,7 @@ Armor_UpdateSecondaryBehaviorByFlag	changed	name the dispatched armor behavior
 Armor_UpdatePrimaryBehaviorByInverseFlag	changed	uses the named aligned-charge and timed-mode routines from the primary dispatch rename
 Armor_UpdateSecondaryBehaviorByInverseFlag	changed	uses the named distant-strike routine from the secondary dispatch rename
 Armor_ReceiveColliderContact	changed	name the contact heading adjustment
-Armor_ReceiveTargetEvent	left	direct failure return folds the ROM exit label and changes both branch destinations
+Armor_ReceiveTargetEvent	changed	return directly from handled target events
 Armor_TriggerBehavior35	left	eliminating the duplicate pointer changes which saved actor register reaches both behavior calls
 Armor_RetractPartStretch	left	direct mask and direction assignments move the constant across the random read and change operand allocation
 Armor_UpdatePartOrbit	left	sharing the state writes collapses three ROM case bodies and changes the switch dispatch
@@ -307,7 +307,7 @@ Ooze_BeginAttack	left	direct call arguments change the saved collider address an
 SceneTask_DispatchUnlessPaused	left	direct slot test loads the global status word before materializing its ROM mask
 Ooze_Destroy	changed	remove the typed actor sprite
 Ooze_Create	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
-VulcanCannon_FireProjectile	left	direct position assignment drops the copy destination address and changes the saved projectile and actor registers
+VulcanCannon_FireProjectile	changed	type the projectile configuration and copy its origin directly
 VulcanCannon_HasClearShot	changed	use typed positions for each clear-shot sample
 VulcanCannon_Destroy	changed	remove the typed actor sprite
 VulcanCannon_InitializeFromScript	left	the ROM writes the intermediate facing byte and tests both ranges before rewriting it
