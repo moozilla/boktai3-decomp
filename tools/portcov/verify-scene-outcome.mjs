@@ -9,18 +9,31 @@ import { openSession } from '../../port/agent/session.mjs';
 import { holdTicks, runRom } from '../autopilot/lib/rom.mjs';
 
 const GAME_STATE = 0x02000710;
+const SCRIPT_LOCALS = 0x02000700;
+const FLOOR_SWITCH_MANAGER = 0x020001a8;
 const INPUT = 0x08219b24;
+const ramSizes = new Map([[GAME_STATE, 0x858], [SCRIPT_LOCALS, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c]]);
+const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
 const fields = {
   'solar-bank-v1': [
-    { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' },
+    scene,
     { name: 'wallet', offset: 0x77c, bytes: 4, read: 'readInt32LE' },
     { name: 'bank', offset: 0x7b0, bytes: 2, read: 'readInt16LE' },
   ],
   'dark-loan-v1': [
-    { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' },
+    scene,
     { name: 'energy', offset: 0x2c, bytes: 2, read: 'readUInt16LE' },
     { name: 'loanBalance', offset: 0x50c, bytes: 4, read: 'readInt32LE' },
     { name: 'loanTotal', offset: 0x51c, bytes: 4, read: 'readInt32LE' },
+  ],
+  'lifeless-town-switch-v1': [
+    scene,
+    { name: 'firstPlate', base: SCRIPT_LOCALS, offset: 0xf0, bytes: 1, read: 'readUInt8' },
+    { name: 'secondPlate', base: SCRIPT_LOCALS, offset: 0x2ad, bytes: 1, read: 'readUInt8' },
+    { name: 'firstPlateId', base: FLOOR_SWITCH_MANAGER, offset: 0x60, bytes: 4, read: 'readUInt32LE' },
+    { name: 'secondPlateId', base: FLOOR_SWITCH_MANAGER, offset: 0xf0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'firstPlateFlags', base: FLOOR_SWITCH_MANAGER, offset: 0xa0, bytes: 2, read: 'readUInt16LE' },
+    { name: 'secondPlateFlags', base: FLOOR_SWITCH_MANAGER, offset: 0x130, bytes: 2, read: 'readUInt16LE' },
   ],
 };
 
@@ -54,7 +67,8 @@ assert.deepEqual(movie.filter((_, frame) => !skipped.has(frame)), keys, 'Recorde
 
 const samples = outcome.samples;
 assert(Array.isArray(samples) && samples.length >= 2, 'The outcome needs an initial and final state');
-const width = 4 + layout.reduce((size, field) => size + field.bytes, 0);
+const bases = [...new Set(layout.map(({ base = GAME_STATE }) => base))];
+const width = bases.length * 4 + layout.reduce((size, field) => size + field.bytes, 0);
 for (let i = 0; i < samples.length; i++) {
   const { tick, ...values } = samples[i];
   assert(Number.isInteger(tick) && tick > (samples[i - 1]?.tick ?? -1) && tick < keys.length,
@@ -65,15 +79,20 @@ for (let i = 0; i < samples.length; i++) {
 const first = samples[0].tick, end = keys.length;
 assert.equal(samples.at(-1).tick, end - 1, 'The final outcome must close the interval');
 
+function inRam(pointer, base) {
+  return pointer >= 0x02000000 && pointer + ramSizes.get(base) <= 0x02040000;
+}
+
 function check(engine, records) {
   assert.equal(records.length, (end - first) * width, `${engine} outcome window ended early`);
   for (const expected of samples) {
     const { tick } = expected;
     let off = (tick - first) * width;
-    const pointer = records.readUInt32LE(off);
-    assert(pointer >= 0x02000000 && pointer + 0x858 <= 0x02040000,
-      `${engine} game state is absent at poll ${tick}`);
-    off += 4;
+    for (const base of bases) {
+      const pointer = records.readUInt32LE(off);
+      assert(inRam(pointer, base), `${engine} observer source ${base.toString(16)} is absent at poll ${tick}`);
+      off += 4;
+    }
     const actual = { tick };
     for (const { name, bytes, read } of layout) {
       actual[name] = records[read](off);
@@ -97,12 +116,17 @@ const session = await openSession({ wasm, save, time, solar, movie,
       assert.equal((~memory.readUInt16LE(0x04000130)) & 1023, keys[tick], `Port input differs at poll ${tick}`);
       if (tick < first) return;
       let off = (tick - first) * width;
-      const pointer = memory.readUInt32LE(GAME_STATE);
-      port.writeUInt32LE(pointer, off);
-      if (pointer < 0x02000000 || pointer + 0x858 > 0x02040000) return;
-      off += 4;
-      for (const { offset, bytes } of layout) {
-        memory.copy(port, off, pointer + offset, pointer + offset + bytes);
+      const pointers = new Map();
+      for (const base of bases) {
+        const pointer = memory.readUInt32LE(base);
+        pointers.set(base, pointer);
+        port.writeUInt32LE(pointer, off);
+        off += 4;
+      }
+      for (const { base = GAME_STATE, offset, bytes } of layout) {
+        const pointer = pointers.get(base);
+        if (inRam(pointer, base))
+          memory.copy(port, off, pointer + offset, pointer + offset + bytes);
         off += bytes;
       }
     });
@@ -115,8 +139,11 @@ check('Port', port);
 
 const out = path.join('build/portcov/scene-outcomes', path.basename(recipePath, '.json'));
 fs.mkdirSync(out, { recursive: true });
-const regions = [`${GAME_STATE.toString(16)}:4`, ...layout.map(({ offset, bytes }) =>
-  `${GAME_STATE.toString(16)}+${offset.toString(16)}:${bytes.toString(16)}`)];
+const regions = [
+  ...bases.map(base => `${base.toString(16)}:4`),
+  ...layout.map(({ base = GAME_STATE, offset, bytes }) =>
+    `${base.toString(16)}+${offset.toString(16)}:${bytes.toString(16)}`),
+];
 const script = [
   'trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
   `fasttick ${INPUT.toString(16)}`, `tickdump outcome ${first}:${end} ${regions.join(',')}`,

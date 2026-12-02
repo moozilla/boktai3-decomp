@@ -214,3 +214,31 @@ approach moves toward the boss and takes damage from the encounter.
 Both engines match through poll 1998. The closing sample has the player
 at world (2944, 256, 2871) and one live duel actor identified by destroy
 callback 0802BF88.
+
+## Lifeless Town floor switch press and release
+
+[Recipe](../tools/portcov/recipes/lifeless-town-floor-switches.json) starts
+from ordinary checkpoint 0010 in scene 3091 at story 43. It backtracks
+through scene 3035 and enters scene 3043 by CD24. GCL 3042 loads map
+`CF05`, tileset `48E4`, HP geometry `6B79`, and the room overlay.
+GCL 3045 creates its display track manager and calls 1166 twice to create
+`AB8E` (0810067C) with sprite `B0BC`. The plates are instances `FFBD`
+and `FFBE`, recorded in that creation order. GCL 3046 and 3047 set the
+two local flags on press. GCL 3048 and 3049 clear them on release.
+
+The controller recording steps onto the first plate, steps onto the
+second, then moves off both. The observer requires the native manager
+and both named slots. It reads the plate states and the script locals
+that respond to the presses.
+
+| Poll | First plate | Second plate |
+| ---: | --- | --- |
+| 2182 | Released | Released |
+| 2242 | Pressed | Released |
+| 2309 | Released | Pressed |
+| 2377 | Released | Released |
+
+The v3 projection and the named switch observer both passed through poll
+2377. The recording exercises the native switch parents, resources, and
+callbacks. The simultaneous two-plate shutter condition is a separate
+outcome.
