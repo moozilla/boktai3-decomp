@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effects/effect_group.h"
 #include "gba/macro.h"
 #include "gba/syscall.h"
 #include "objects/loot_deposits/callback_pool.h"
@@ -73,23 +74,20 @@ void LootDepositCallbackPool_ApplyDamage(struct ContactCollider *source,
     }
 }
 
-void ImpactParticleGroup_SpawnBouncing(u32, u32, struct SceneExtent *, struct SceneExtent *,
-                                       struct SceneExtent *, u32, u32);
-
 // confidence=low: spawns a small burst of hit particles at the entry's position.
 
 void LootDepositCallbackPool_SpawnHitParticles(struct CallbackPoolEntry *entry)
 {
     struct ContactPosition velocity;
-    struct SceneExtent spread;
+    struct ContactPosition spread;
     ClearVector(&velocity);
     velocity.y = 16;
     spread.x = (ParticleRandom_ReadDirectSample(gRandomTable) & 3U) + 15U;
     spread.y = (ParticleRandom_ReadDirectSample(gRandomTable) & 7U) + 15U;
     spread.z = (ParticleRandom_ReadDirectSample(gRandomTable) & 3U) + 15U;
     ImpactParticleGroup_SpawnBouncing((ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 2, 17,
-                                      (struct SceneExtent *)&entry->sprite.position,
-                                      (struct SceneExtent *)&velocity, &spread, 12, 15);
+                                      &entry->sprite.position,
+                                      &velocity, &spread, 12, 15);
 }
 
 void LootDepositCallbackPool_ApplyDamage(struct ContactCollider *, struct ContactCollider *,
