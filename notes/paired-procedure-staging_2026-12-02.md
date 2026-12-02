@@ -536,9 +536,13 @@ runs at poll 1413, and the full 6609/6609 gauge and player position
 
 The zero-argument exit runs once and enters the rematch interior 6425.
 Both engines run its native setup, reach (2944, 256, 3712) at entrance
-47, and report the interior gauge 1198/1198 through poll 1454. Both
-fresh omitted controls remain on the exterior with the original full
-gauge. This is an early exit witness from the initialized rematch.
+47, and report the interior gauge 1198/1198. The ordinary Up+Right
+input approaches the active duel. Both engines enter
+`NidhoggrDuel_SpawnTargetedProjectile` and agree on the player's
+damage, knockback, and position at every poll. At 1692 the player
+has 290 life and is at (2944, 256, 3177). Both fresh omitted controls
+move on the exterior and retain 320 life, the full 6609/6609 gauge,
+and position (4352, 256, 2552).
 
 ## Count purification story completion
 
