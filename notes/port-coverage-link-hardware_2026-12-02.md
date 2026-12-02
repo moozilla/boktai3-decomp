@@ -158,12 +158,23 @@ reaches phase 0 at poll 1691 with the GPIO clock shadow high and the
 light bit high, which prevents phase 1 from starting. The ROM reaches
 phase 0 at 1696 with the shadow and light bit both low. At poll 1713
 the ROM is in phase 2 and the candidate remains in phase 0. Between
-phase resets in this window, the ROM counter advances about 20 or 21
-times per pad poll while the port counter advances 22 or 23 times.
+phase resets in this window, the ROM counter advances 19 to 21 times
+per pad poll while the port counter advances 22 or 23 times.
 An exploratory replay changing only the first solar edge from 1 to 2
 clears phase 0 on the candidate and both engines reach measurement 255.
 The raw 1 outcome depends on the GPIO clock level when the phase resets.
 The candidate is pending review.
+
+The Timer 3 probe follows the same movie through sixty ROM video frames
+around the raw 1 switch. It counts 1,340 overflows and 1,212 solar
+IRQ handler entries. At 128 overflows Timer 3 is already pending and
+IME is zero, so those overflows share an interrupt request. The PC is
+inside the IWRAM `SoundMainRAM` mixer on 127 of them and in `CgbSound`
+on the other. The port's synchronous mixer runs during VCount
+dispatch without advancing device time. Reproducing that masked
+interval is the remaining timing dependency for the raw 1 transition.
+The focused probe reports the overflow and handler counts together
+and builds its private harness beneath `build/`.
 
 ## Solar calibration timeout
 
@@ -256,6 +267,7 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-calibrati
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-region-confirm.json build/lane9/region-confirm-verify
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-region-cancel.json build/lane9/region-cancel-verify
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-bright-edge.diagnostic build/lane9/solar
+build/venv/bin/python tools/portcov/diagnostics/lane9_solar_timing.py
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-february-edge.diagnostic build/lane9/rtc-carry
 ```
 
