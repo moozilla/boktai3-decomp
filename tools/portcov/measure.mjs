@@ -15,6 +15,8 @@ const RESULT_TASK_LIST = 0x03005280 + 11 * 8, RESULT_MENU_BYTES = 8;
 const RESULT_UPDATE = 0x0801cf31, RESULT_DESTROY = 0x0801cf61;
 const HEAD_SLOT = 0x020000d4, HEAD_UPDATE = 0x081f1b15, HEAD_DESTROY = 0x081f1bf9;
 const HEAD_FOREGROUND = 0x2c0, HEAD_FOREGROUND_BYTES = 8;
+const PILE_DRIVER = 0x020004a4, PILE_UPDATE = 0x0805c8d9, PILE_DESTROY = 0x0805ca21;
+const PILE_SPRITE = 0x254, PILE_SPRITE_BYTES = 10;
 const inEwram = (addr, size) => addr >= 0x02000000 && addr + size <= 0x02040000;
 
 function observes(review, field) {
@@ -53,6 +55,27 @@ function projectHeadForeground(memory) {
   sample[1] = Number(!(memory.getUint32(head + HEAD_FOREGROUND, true) & 1));
   for (let i = 0; i < 2; i++)
     sample.writeInt16LE(memory.getInt16(head + HEAD_FOREGROUND + 0x1c + i * 2, true), 2 + i * 2);
+  return sample;
+}
+
+function pileDriverSpriteAt(bytes, offset) {
+  return bytes[offset] ? [bytes.readUInt16LE(offset + 2),
+    ...[4, 6, 8].map(n => bytes.readInt16LE(offset + n))] : null;
+}
+
+function projectPileDriverSprite(memory) {
+  const panel = memory.getUint32(PILE_DRIVER, true);
+  const sample = Buffer.alloc(PILE_SPRITE_BYTES);
+  if (!panel) return sample;
+  if (!inEwram(panel, PILE_SPRITE + 0x6a) || memory.getUint32(panel + 8, true) !== PILE_UPDATE ||
+      memory.getUint32(panel + 12, true) !== PILE_DESTROY) return null;
+  const sprite = panel + PILE_SPRITE;
+  if (memory.getUint16(panel + 0x1a, true) || !memory.getUint16(sprite + 0x68, true) ||
+      (memory.getUint32(sprite, true) & 1)) return sample;
+  sample[0] = 1;
+  sample.writeUInt16LE(memory.getUint16(sprite + 0x10, true), 2);
+  for (let i = 0; i < 3; i++)
+    sample.writeInt16LE(memory.getInt16(sprite + 0x1c + i * 2, true), 4 + i * 2);
   return sample;
 }
 
@@ -166,6 +189,7 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
   const warp = observes(review, 'warpCircleLift') ? [] : undefined;
   const resultMenu = observes(review, 'resultMenu') ? [] : undefined;
   const head = observes(review, 'headForeground') ? [] : undefined;
+  const pileSprite = observes(review, 'pileDriverSprite') ? [] : undefined;
   if (commands.length) session.g.on('TaskSystem_RunFrame', () => {
     while (!error && applied < commands.length && commands[applied].afterTick < frames.length) {
       const { afterTick, procedure } = commands[applied];
@@ -224,6 +248,11 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
         if (foreground) head.push(foreground);
         else error ??= `Invalid Vanargand Head projection at input poll ${frames.length}`;
       }
+      if (pileSprite) {
+        const sprite = projectPileDriverSprite(memory);
+        if (sprite) pileSprite.push(sprite);
+        else error ??= `Invalid Pile Driver projection at input poll ${frames.length}`;
+      }
     }
     frames.push(session.frame);
     session.setCoverageTick(frames.length);
@@ -233,7 +262,7 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
       return { input, frames, samples: samples.subarray(0, frames.length * SAMPLE_BYTES),
         applied, staged, error, gauge: gauge && Buffer.concat(gauge), bodies: bodies && Buffer.concat(bodies),
         warp: warp && Buffer.from(warp), resultMenu: resultMenu && Buffer.concat(resultMenu),
-        head: head && Buffer.concat(head) };
+        head: head && Buffer.concat(head), pileSprite: pileSprite && Buffer.concat(pileSprite) };
     },
     coverage() {
       const hits = session.coverageTicks();
@@ -290,7 +319,7 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
 
 const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4, position: 4 };
 
-function checkOutcome({ samples, frames, gauge, bodies, warp, resultMenu, head }, { beforeTick, closeTick, before, after }) {
+function checkOutcome({ samples, frames, gauge, bodies, warp, resultMenu, head, pileSprite }, { beforeTick, closeTick, before, after }) {
   const outcome = {};
   if (closeTick !== frames.length - 1) throw new Error(`Expected closing poll ${closeTick}, got ${frames.length - 1}`);
   for (const [phase, tick, expected] of [['before', beforeTick, before], ['after', closeTick, after]]) {
@@ -304,6 +333,7 @@ function checkOutcome({ samples, frames, gauge, bodies, warp, resultMenu, head }
       else if (key === 'warpCircleLift') actual = warpCircleLiftAt(warp, tick - beforeTick);
       else if (key === 'resultMenu') actual = resultMenuAt(resultMenu, (tick - beforeTick) * RESULT_MENU_BYTES);
       else if (key === 'headForeground') actual = headForegroundAt(head, (tick - beforeTick) * HEAD_FOREGROUND_BYTES);
+      else if (key === 'pileDriverSprite') actual = pileDriverSpriteAt(pileSprite, (tick - beforeTick) * PILE_SPRITE_BYTES);
       else if (key === 'sceneBody') {
         const [id, mode] = before.sceneBody;
         actual = [id, mode, sceneBodyAt(bodies, (tick - beforeTick) * SCENE_BODY_BYTES)];
@@ -333,6 +363,8 @@ function scriptFor({ ticks, time, solar, solarLog, review }, commands, input, ke
     lines.push(`covresult ${review.beforeTick} ${review.closeTick}`);
   if (observes(review, 'headForeground'))
     lines.push(`covhead ${review.beforeTick} ${review.closeTick}`);
+  if (observes(review, 'pileDriverSprite'))
+    lines.push(`covpile ${review.beforeTick} ${review.closeTick}`);
   let start = 0;
   for (const [frame, value] of solarLog) {
     let stop = start;
@@ -365,6 +397,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
       [observations.warp, 'warp-circle-lift.bin', 'warpCircleLift', 1, warpCircleLiftAt],
       [observations.resultMenu, 'result-menu.bin', 'resultMenu', RESULT_MENU_BYTES, resultMenuAt],
       [observations.head, 'head-foreground.bin', 'headForeground', HEAD_FOREGROUND_BYTES, headForegroundAt],
+      [observations.pileSprite, 'pile-driver-sprite.bin', 'pileDriverSprite', PILE_SPRITE_BYTES, pileDriverSpriteAt],
     ];
     for (const [bytes, filename, field, size, describe] of supplemental) {
       if (!bytes) continue;

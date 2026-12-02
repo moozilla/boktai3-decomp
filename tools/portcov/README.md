@@ -117,7 +117,9 @@ checks the forge Result Menu's `[equipmentSlot, consumableSlot, phaseFrame]`
 through the same range. It uses `null` when the task is absent and rejects
 duplicate live tasks. `headForeground` checks the Vanargand Head's native
 foreground sprite as `[enabled, x, y]` in screen coordinates, or `null`
-when its singleton slot is empty. Give the original
+when its singleton slot is empty. `pileDriverSprite` checks the active,
+enabled outdoor Pile Driver sprite as `[frame, x, y, z]` in world
+coordinates, or `null` when that sprite is unavailable. Give the original
 caller and argument provenance in a linked worker note. The replay requires matching
 loaded procedure context, argument words, single entry and synchronous
 return on both engines. It boots both again with the same battery and inputs

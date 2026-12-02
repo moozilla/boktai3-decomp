@@ -54,6 +54,7 @@
 //   covwarp FIRST LAST observe the active Warp Circle's sprite lift
 //   covresult FIRST LAST observe the active forge Result Menu
 //   covhead FIRST LAST observe the Vanargand Head foreground sprite
+//   covpile FIRST LAST observe the outdoor Pile Driver sprite
 
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
@@ -209,6 +210,10 @@ enum CovStatus { COV_RUNNING, COV_COMPLETE, COV_DIFFERENT, COV_ERROR };
 #define COV_HEAD_UPDATE 0x081F1B15
 #define COV_HEAD_DESTROY 0x081F1BF9
 #define COV_HEAD_FOREGROUND 0x2C0
+#define COV_PILE_DRIVER 0x020004A4
+#define COV_PILE_UPDATE 0x0805C8D9
+#define COV_PILE_DESTROY 0x0805CA21
+#define COV_PILE_SPRITE 0x254
 static struct {
 	FILE* expected;
 	FILE* observed;
@@ -221,6 +226,8 @@ static struct {
 	long result_first, result_last;
 	FILE* head;
 	long head_first, head_last;
+	FILE* pile;
+	long pile_first, pile_last;
 	long polls;
 	enum CovStatus status;
 	struct CovCall {
@@ -478,13 +485,32 @@ static bool cov_head_foreground(void) {
 	return fwrite(sample, 1, sizeof(sample), cov.head) == sizeof(sample);
 }
 
+static bool cov_pile_sprite(void) {
+	if (!cov.pile || tick_total < cov.pile_first || tick_total > cov.pile_last) return true;
+	uint8_t sample[10] = {0};
+	uint32_t panel = cov_word(COV_PILE_DRIVER);
+	if (panel) {
+		if (!cov_ram(panel, COV_PILE_SPRITE + 0x6A) ||
+		    cov_word(panel + 8) != COV_PILE_UPDATE || cov_word(panel + 12) != COV_PILE_DESTROY) return false;
+		uint32_t sprite = panel + COV_PILE_SPRITE;
+		if (!core->rawRead16(core, panel + 0x1A, -1) &&
+		    core->rawRead16(core, sprite + 0x68, -1) && !(cov_word(sprite) & 1)) {
+			sample[0] = 1;
+			cov_write(sample + 2, core->rawRead16(core, sprite + 0x10, -1), 2);
+			for (unsigned i = 0; i < 3; ++i)
+				cov_write(sample + 4 + i * 2, core->rawRead16(core, sprite + 0x1C + i * 2, -1), 2);
+		}
+	}
+	return fwrite(sample, 1, sizeof(sample), cov.pile) == sizeof(sample);
+}
+
 static void count_tick(void) {
 	if (cov.expected) {
 		if (cov.status) return;
 		uint8_t sample[PORTCOV_SAMPLE], expected[PORTCOV_SAMPLE];
 		if (!cov_project(core, sample) ||
 		    fread(expected, 1, sizeof(expected), cov.expected) != sizeof(expected) ||
-		    !cov_body() || !cov_warp() || !cov_result_menu() || !cov_head_foreground() ||
+		    !cov_body() || !cov_warp() || !cov_result_menu() || !cov_head_foreground() || !cov_pile_sprite() ||
 		    fwrite(sample, 1, sizeof(sample), cov.observed) != sizeof(sample)) {
 			cov.status = COV_ERROR;
 			return;
@@ -906,6 +932,17 @@ int main(int argc, char** argv) {
 			cov.head = fopen(path, "wb");
 			if (!cov.head) { perror("covhead"); return 1; }
 		}
+		else if (!strcmp(cmd, "covpile")) {
+			int end;
+			char path[1024];
+			if (!cov.expected || cov.pile || tick_total ||
+			    sscanf(line, "%*s %ld %ld%n", &cov.pile_first, &cov.pile_last, &end) != 2 ||
+			    line[end + strspn(line + end, " \r\n\t")] || cov.pile_first < 0 ||
+			    cov.pile_last < cov.pile_first || cov.pile_last >= cov.polls) return 1;
+			snprintf(path, sizeof(path), "%s/pile-driver-sprite.bin", outdir);
+			cov.pile = fopen(path, "wb");
+			if (!cov.pile) { perror("covpile"); return 1; }
+		}
 		else if (!strcmp(cmd, "tickdump")) {
 			// Ticks are decimal. Addresses, offsets and lengths are hex.
 			char path[1024], *rest = line;
@@ -1043,6 +1080,7 @@ int main(int argc, char** argv) {
 		if (cov.warp && fclose(cov.warp)) return 1;
 		if (cov.result && fclose(cov.result)) return 1;
 		if (cov.head && fclose(cov.head)) return 1;
+		if (cov.pile && fclose(cov.pile)) return 1;
 		printf("portcov-v1 %s %ld %u\n",
 		       cov.status == COV_COMPLETE ? "complete" : cov.status == COV_DIFFERENT ? "different" : "error",
 		       tick_total, cov.applied);

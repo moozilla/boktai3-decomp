@@ -191,3 +191,21 @@ test('the original Vanargand Head enables its foreground sprite', {
   assert.equal(rows[16 + 1], 1, 'the next native update enables it');
   assert.ok(rom.entries.includes(0x081f2034), 'both engines entered the native head creator');
 });
+
+test('the outdoor Pile Driver displays its active sprite at the room anchor', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0016.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/lifeless-town-piledriver-sprite.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/pile-driver-test-'));
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.equal(rom.outcome.before.pileDriverSprite, null);
+  assert.deepEqual(rom.outcome.after.pileDriverSprite, [0, 1920, 512, 1920]);
+  assert.equal(rom.control.after.pileDriverSprite, null);
+  const rows = fs.readFileSync(path.join(out, 'rom', 'pile-driver-sprite.bin'));
+  assert.equal(rows[0], 0, 'the panel is absent before staging');
+  assert.equal(rows[10], 1, 'the panel enables its sprite by the next poll');
+  assert.ok(rom.entries.includes(0x0805bcec), 'both engines entered the original sprite initializer');
+});

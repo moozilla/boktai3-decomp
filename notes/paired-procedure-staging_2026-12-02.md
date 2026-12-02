@@ -482,3 +482,21 @@ Both engines register body 40190, mode 7, at (1920, 544, 1920) on
 poll 1419. It settles at (1920, 512, 1920) on the next poll and stays
 through the declared close at 1430. Both fresh controls leave it
 absent. This witnesses the native entrance callback and NPC placement.
+
+## Lifeless Town outdoor Pile Driver sprite
+
+[The outdoor sprite recipe](../tools/portcov/recipes/lifeless-town-piledriver-sprite.json)
+uses the same stock 0016 entrance-7 start in scene 6201. The earlier
+[Pile Driver identification](unit-identities_2026-11-25.md#pile-driver)
+documents the outdoor apparatus at story 59. A local story-59 replay
+recorded parent 6208 calling 6182 with the scalar argument 0 during room
+setup. The stock story-58 room leaves the apparatus absent and supplies
+the initialized room for that same call after poll 1418.
+
+The live Pile Driver task on each engine initializes and enables the
+outdoor palette sprite at frame 0 and world position (1920, 512, 1920)
+by poll 1419. The pose agrees through 1430. Both fresh omitted controls
+keep the sprite absent. The paired observer checks the native task
+callbacks and samples only the active, enabled sprite in outdoor mode.
+The later arena interaction begins with a different original procedure,
+6183, and needs the native purification setup.
