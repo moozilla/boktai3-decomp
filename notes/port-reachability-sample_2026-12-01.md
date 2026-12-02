@@ -435,3 +435,20 @@ The `portcov-v3` replay matches through poll **5292** in scene **6616**
 after story advances from **192** to **193**. At closing the saved life
 is **460**, input is A, and presence **3** reflects the absent player
 slot. Director tables 107 and 144 also send command 18 to Otenko.
+
+## Frontier follow-up — Nidhoggr's grid duel
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-nidhoggr-duel-contact.json).
+Continue checkpoint 0046 in the grid arena, scene 4915. Confirm the
+prompts with A through a first defeat and retry. Approach Nidhoggr
+along the central lane and attack with the sword. The port first
+calls `NidhoggrDuel_RemoveSprite` (080297E8) during the reset at poll
+**3982** and `NidhoggrDuel_OnDamageCollision` (08029870) at poll
+**4127**. The ROM executes both original bodies. The new duel actor,
+task 124, loses **127 HP** from poll 4127 to 4128.
+
+The `portcov-v3` replay matches through poll **4781** with the duel
+actor at **817 HP** and the player at **146 HP**, scene **4915**,
+story **144**, position **(2961, 256, 2875)**, zero keys and all three
+presence bits set. The body collider and separately registered
+damage-reaction callback remain open.
