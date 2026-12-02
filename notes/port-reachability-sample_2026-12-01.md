@@ -660,17 +660,19 @@ pause menu. Advancing the dialogue returns to scene 5952. Confirm
 that the sun is out to enter the Pile Driver in scene 6195. This
 Dark Castle route configures resource index **4**.
 
-Both engines create the entry task at poll **11041**, and reach
+The port first enters the entry-task creator at poll **11041** and
+then enters
 `LinkEffect_UpdateEndpoints` (0819A698) and
 `LinkEffect_UpdateSecondOrb` (0819A954) at poll **11684**.
-The paired movie finishes at poll **12871** in scene **6195**,
+The ROM trace includes all three original bodies. The paired movie
+finishes at poll **12871** in scene **6195**,
 story **172**, at **(1680, 256, 3732)** with **321** player life,
 zero keys and all three presence bits. The panel remains in effect
 state **10** with **1,888** resource and solar level **10**. The
 same read-only poll comparison observes the resource of **4,000**
 at creation and **2,514** at the orb callback. Its regions are
 `02000710+618:4,02000710+876:2,020004a4+4fc:2,020004a4+133a:1`,
-sampled from poll 11040 through the closing poll. The verified
-periodic request takes the new emitter directly from state 0 to 3.
+sampled from poll 11040 through the closing poll. The periodic
+request's code takes an idle emitter directly from state 0 to 3.
 The linked-entry and projectile-burst examples still need a native
 transition to state 1.
