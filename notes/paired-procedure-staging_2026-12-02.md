@@ -664,3 +664,17 @@ and close at 6527. Both engines create the registered and enabled
 Coffin Bike stage icon at reveal frame 0 with no indicators revealed.
 Both fresh controls still have no icon at that poll. The interval
 closes before the ordinary dispatcher creates it.
+
+## Best ending Coffin Bike Otenko arrival
+
+[The ending Otenko replay](../tools/portcov/recipes/best-ending-coffin-bike-otenko.json)
+uses stock 0084 and the best-ending scene 6323. Its original 6330
+callback selects cutscene 149 through 6328. The ordinary input
+probe reached the registered Otenko placement 6317 after poll 2458.
+
+Stage that zero-argument callback after poll 2432 with the rider and
+body registry initialized. Both engines create the original manager
+and place Otenko body 47924 in mode 7. It moves from the callback's
+initial coordinates to the display anchor (-20, 120, 0) by poll 2434.
+Both engines agree through poll 2456. The two omitted runs keep Otenko
+absent through that close, before the normal cutscene placement.
