@@ -1758,7 +1758,7 @@ void Player_RestartAnimationFromResource(struct Player *player)
 {
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
 }
 
