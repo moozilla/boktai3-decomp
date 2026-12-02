@@ -141,10 +141,8 @@ export function verifyStrict(observations, replay, entries, coverage, completed,
   const expected = replay.expected ?? replay.ticks.map(f => replay.movie[f] ?? 0);
   const invalid = validatePort(observations, expected, commands, completed);
   if (invalid) return invalid;
-  // Screen out divergent runs with the same projection in mGBA's fast frame
-  // loop. Only a second, traced comparison may produce agreement evidence.
-  const check = romProjection(observations, replay, commands, expected, path.join(out, 'rom-check'), timeout, 'check');
-  if (check.status !== 'match') return check;
+  // The trace checks the projection online, so a divergent movie stops at
+  // its first bad poll and a passing movie needs only one ROM run.
   const romOut = path.join(out, 'rom');
   const result = romProjection(observations, replay, commands, expected, romOut, timeout, 'trace');
   if (result.status !== 'match') return result;

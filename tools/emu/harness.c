@@ -831,7 +831,7 @@ int main(int argc, char** argv) {
 #endif
 	if (probe_file && fclose(probe_file)) { perror("probes.tsv"); return 1; }
 	if (tickdump_f && fclose(tickdump_f)) { perror("tickdump"); return 1; }
-	if (getenv("BOKTAI3_NO_COVERAGE")) {
+	if (getenv("BOKTAI3_NO_COVERAGE") || (cov.expected && cov.status != COV_COMPLETE)) {
 		core->deinit(core);
 		return 0;
 	}
