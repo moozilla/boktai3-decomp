@@ -1,0 +1,79 @@
+# Link menus, adapter setup, and cartridge inputs
+
+Tags: #port #coverage #link #wireless #hardware #tooling
+
+The Lane 9 movies start fresh from unmodified translation-bank batteries.
+The recipes pin each battery's SHA-256, fixed UTC clock, raw sensor input,
+controller runs and port video frames without input polls. Both engines
+sample the same declared keys at every logical poll. The companion observer
+checks the menu choice or device outcome at the closing poll and fails on an
+incomplete run.
+
+| Recipe | Reviewed outcome |
+| --- | --- |
+| `lane9-link-local.json` | In the title's LINK menu, move down twice and confirm Crossover Battle 2. Scene 1486 shows the local explanation. The title and menu choices are both 2, and the wireless controller is absent at closing poll 2028. |
+| `lane9-rfu-no-adapter.json` | Continue through the explanation and confirm the entry. The peer panel shows the local player and an empty remote slot. In scene 1652 the controller enters adapter setup at poll 2384, then wait-for-reset at 2385 with no adapter ID. The closing poll is 2540. |
+| `lane9-rtc-fixed-date.json` | At poll 37 the game clock and hardware BCD data both represent February 28, 2008 at 23:59:59 UTC. The fixed timestamp is set before power-on. |
+
+The base ledger replay of the link recipes includes the original
+`TitleDisplay_Update` (081EAB64), `ModeMenu_Update` (081EB8E0),
+and `ModeMenu_ShowDescription` (081EB81C). The no-adapter trace also pairs
+`WirelessPeerPanel_Create` (08037D80), `WirelessController_UpdateAdapterSetup`
+(08034A80), `Wireless_WaitForReset` (0803521C) and `AgbRFU_checkID` (08248284).
+Credit for the combined revision comes from the coordinator's replay.
+
+## Adapter and peer boundary
+
+`Wireless_CheckAdapterReady` (08224D78) advances only when
+`rfu_REQBN_softReset_and_checkID` (08245890) returns the adapter identity
+0x8001. The independent solo replays stop at the wait-for-reset outcome.
+The later search needs an eligible peer from the adapter's RFU discovery
+response. The frontier classifies 131 RFU SDK, 31 RFU manager, and 89
+wireless controller targets as needing a peer or hardware, for 251 distinct
+potential targets across these three units. This bounds the targets to
+investigate after providing adapter negotiation and peer discovery. Some
+callbacks may be exercised by the solo prefix, and the table does not
+establish which later exchanges reach each target.
+
+The stock select menu belongs to `ModeMenu`. The synthetic `link lobby`
+and `link save` testbench fixtures create a session owner directly. Their
+script entries 6347 and 6342 derive from the separate session setup at
+6339. The linked mGBA Bike Battle control is documented in
+[the unit identification notes](unit-identities_2026-11-25.md#connected-bike-battle-control).
+
+## Hardware differences
+
+The `.diagnostic` files use the same movie schema. Their suffix keeps
+them out of the ledger's automatic agreement sweep until the named
+hardware observation agrees.
+
+- `lane9-rtc-february-edge.diagnostic` extends the fixed-February boot.
+  The original `SunClock_TickFrame` (08228848) rolls February 28 to
+  March 1 in the recovered calendar logic, and the fixed host RTC restores
+  February 28. After an observed sync, the first carry and resync occur
+  at polls 51/52 on mGBA and 53/54 on the port. The carry behavior itself
+  is present in both engines.
+- `lane9-solar-bright-edge.diagnostic` continues checkpoint 0029 into
+  White Forest, scene 3865, at raw sensor 232. It switches to 1 at
+  port video frame 1705 and 255 at 1845, before aligned polls 1689
+  and 1829. Both engines register a bright reading. They reach final
+  poll 1968 with measurements 255 on mGBA and 256 on the port.
+  The base play projection alone misses both hardware differences.
+
+## Replay
+
+From the repo root, generate the bank and build the port and worktree-local
+harness as in the [ledger README](../tools/portcov/README.md). Run the
+named checks alongside the normal ledger replay.
+
+```sh
+build/venv/bin/python tools/assets/saves.py bank --make
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-local.json build/lane9/link
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-no-adapter.json build/lane9/rfu
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-fixed-date.json build/lane9/rtc
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-bright-edge.diagnostic build/lane9/solar
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-february-edge.diagnostic build/lane9/rtc-carry
+```
+
+The observer exits nonzero for the two diagnostic differences. Pass
+`--rom-only` to verify the original ROM outcome independently.

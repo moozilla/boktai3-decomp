@@ -1,0 +1,173 @@
+// Read-only outcome checks for the Lane 9 movies. Run the normal ledger
+// replay as well to check the full play projection and original-body entries.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { setFlagsFromString } from 'node:v8';
+import { openSession } from '../../port/agent/session.mjs';
+import { holdTicks, runRom } from '../autopilot/lib/rom.mjs';
+
+setFlagsFromString('--wasm-enforce-bounds-checks');
+
+const input = 0x08219b24;
+const game = 0x02000710;
+const controller = 0x02000484;
+const scene = [game, 4, 0x5a4];
+const menuFields = [
+  scene,
+  [game, 2, 0x870], // timeDisplaySelection
+  [0x020005dc, 4], // gScreenTextSavedValue
+  [controller, 4],
+  [controller, 2, 0x38], // operation
+  [0x03006a9a, 2], // gRfuSIO32Id.lastId
+];
+const rtcFields = [[0x03005430, 4], [0x03005434, 4], [0x03005460, 4], [0x03005464, 2], [0x03005466, 1]];
+const fixedFebruaryRtc = { date: 0x20080228, time: 0x3b3b17, rtcDate: 0x04280208,
+  rtcHourMinute: 0x5923, rtcSecond: 0x59 };
+
+function clockAtEnd(rows) {
+  const [date, time, rtcDate, rtcHourMinute, rtcSecond] = rows.at(-1);
+  return { date, time: time & 0xffffff, rtcDate, rtcHourMinute, rtcSecond };
+}
+
+const cases = {
+  'lane9-link-local': {
+    fields: menuFields,
+    outcome(rows) {
+      const [sceneId, title, selection, wireless] = rows.at(-1);
+      return { sceneId, title, selection, wireless: Boolean(wireless) };
+    },
+    expected: { sceneId: 1486, title: 2, selection: 2, wireless: false },
+  },
+  'lane9-rfu-no-adapter': {
+    fields: menuFields,
+    outcome(rows) {
+      const [sceneId, title, selection, wireless, operation, adapterId] = rows.at(-1);
+      const setup = rows.findIndex(([sceneId, , , wireless, op]) =>
+        sceneId === 1652 && wireless && op === 2);
+      const reset = rows.findIndex(([, , , wireless, op], tick) =>
+        tick > setup && wireless && op === 27);
+      return { sceneId, title, selection, wireless: Boolean(wireless), setup, reset, operation, adapterId };
+    },
+    expected: { sceneId: 1652, title: 2, selection: 2, wireless: true, setup: 2384, reset: 2385,
+      operation: 27, adapterId: 0 },
+  },
+  'lane9-rtc-fixed-date': {
+    fields: rtcFields,
+    outcome: clockAtEnd,
+    expected: fixedFebruaryRtc,
+  },
+  'lane9-rtc-february-edge': {
+    fields: rtcFields,
+    outcome(rows) {
+      // Ignore the subsecond counter in the high byte. The carry must
+      // occur after a sampled 23:59:59, and precede another RTC sync.
+      const before = rows.findIndex(([date, time]) => date === 0x20080228 && (time & 0xffffff) === 0x3b3b17);
+      const carry = rows.findIndex(([date, time], tick) =>
+        tick > before && date === 0x20080301 && (time & 0xffffff) === 0);
+      const resync = rows.findIndex(([date], tick) => tick > carry && date === 0x20080228);
+      return { carry, resync, ...clockAtEnd(rows) };
+    },
+    expected: { carry: 51, resync: 52, ...fixedFebruaryRtc },
+  },
+  'lane9-solar-bright-edge': {
+    fields: [scene, [0x03006a38, 4], [0x03006a48, 4], [0x030035b0, 4]],
+    outcome(rows, changes) {
+      const bright = rows.slice(changes[0], changes[1]).some(([, active, value]) => active === 1 && value <= 2);
+      const [sceneId, active, measurement, phase] = rows.at(-1);
+      return { sceneId, active, bright, measurement, phase };
+    },
+    expected: { sceneId: 3865, active: 1, bright: true, measurement: 255, phase: 1 },
+  },
+};
+
+const [file, out, mode] = process.argv.slice(2);
+assert(file && out && (!mode || mode === '--rom-only'),
+  'Usage: node tools/portcov/lane9_observe.mjs RECIPE OUT [--rom-only]');
+const { fields, outcome, expected } = cases[path.basename(file, path.extname(file))];
+const recipe = JSON.parse(fs.readFileSync(file));
+const keys = recipe.keyRuns.flatMap(([key, count]) => Array(count).fill(key));
+const skipped = new Set(recipe.skipPollFrames);
+const frames = Array.from(keys.keys()).filter(frame => !skipped.has(frame));
+const expectedKeys = frames.map(frame => keys[frame]);
+assert(recipe.skipPollFrames && expectedKeys.length > 1, 'Recipe needs a recorded poll schedule');
+const changes = (recipe.solar ?? []).map(([frame, value]) => {
+  const tick = frames.findIndex(pollFrame => pollFrame >= frame);
+  assert(tick >= 0, 'Sensor change is after the closing poll');
+  return [tick, value];
+});
+const save = path.join('build/saves', recipe.save.checkpoint + '.sav');
+assert.equal(createHash('sha256').update(fs.readFileSync(save)).digest('hex'), recipe.save.sha256);
+fs.mkdirSync(out, { recursive: true });
+
+function get(memory, address, size) {
+  if (size === 1) return memory.getUint8(address);
+  if (size === 2) return memory.getUint16(address, true);
+  return memory.getUint32(address, true);
+}
+
+function readPort(memory, [address, size, offset]) {
+  if (offset === undefined) return get(memory, address, size);
+  const ptr = get(memory, address, 4);
+  if (ptr === 0) return 0;
+  assert(ptr >= 0x02000000 && ptr + offset + size <= 0x02040000, 'Invalid game RAM pointer');
+  return get(memory, ptr + offset, size);
+}
+
+let port;
+if (mode !== '--rom-only') {
+  const samples = [], observedFrames = [], observedKeys = [];
+  const session = await openSession({
+    save, movie: keys, time: recipe.time, solar: recipe.initialSolar, solarLog: recipe.solar,
+    wasm: process.env.BOKTAI3_WASM,
+    onBoot(g, s) {
+      const memory = new DataView(s.memory.buffer);
+      g.on(input, () => {
+        observedFrames.push(s.frame);
+        observedKeys.push(~memory.getUint16(0x04000130, true) & 0x3ff);
+        samples.push(fields.map(field => readPort(memory, field)));
+      });
+    },
+  });
+  session.run(function* () {});
+  assert.equal(session.frame, keys.length, 'Incomplete port movie');
+  assert.deepEqual(observedFrames, frames, 'Port poll frames differ from the recipe');
+  assert.deepEqual(observedKeys, expectedKeys, 'Port poll keys differ from the recipe');
+  port = outcome(samples, changes.map(([tick]) => tick));
+}
+
+const hex = n => n.toString(16);
+const spec = fields.map(([address, size, offset]) =>
+  hex(address) + (offset === undefined ? '' : '+' + hex(offset)) + ':' + hex(size));
+const script = path.join(out, 'harness.txt');
+const lines = ['trace off', `rtc ${Date.parse(recipe.time) / 1000}`,
+  `lux ${recipe.initialSolar}`, `fasttick ${hex(input)}`,
+  `tickdump outcome 0:${frames.length + 1} keyinput ${spec.join(' ')}`];
+let from = 0;
+for (const [tick, value] of changes) {
+  lines.push(...holdTicks(expectedKeys.slice(from, tick)), `lux ${value}`);
+  from = tick;
+}
+lines.push(...holdTicks(expectedKeys.slice(from)));
+fs.writeFileSync(script, lines.join('\n') + '\n');
+runRom(script, out, { save, render: false });
+
+const raw = fs.readFileSync(path.join(out, 'outcome.bin'));
+const recordBytes = fields.reduce((size, field) => size + field[1], 2);
+assert.equal(raw.length, frames.length * recordBytes, 'Incorrect ROM poll count');
+const memory = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+const samples = frames.map((_, tick) => {
+  let at = tick * recordBytes;
+  assert.equal(~get(memory, at, 2) & 0x3ff, expectedKeys[tick], `Wrong ROM keys at poll ${tick}`);
+  at += 2;
+  return fields.map(([, width]) => {
+    const value = get(memory, at, width);
+    at += width;
+    return value;
+  });
+});
+const rom = outcome(samples, changes.map(([tick]) => tick));
+console.log(JSON.stringify({ polls: frames.length, rom, port }, null, 2));
+assert.deepEqual(rom, expected, 'Unexpected ROM outcome');
+if (port) assert.deepEqual(port, rom, 'Outcome differs between engines');
