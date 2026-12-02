@@ -1187,7 +1187,7 @@ void SceneActor_UpdateActiveCallbacks(u8 *);
 
 u32 Bee_OnPlayerInteraction(struct ChaseActor *actor)
 {
-    actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
+    SceneActorChase_TrackPlayer(actor);
     SceneActor_UpdateActiveCallbacks((void *)actor);
     return 0;
 }
