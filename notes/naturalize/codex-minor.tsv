@@ -1,0 +1,344 @@
+function	result	reason
+Ghoul_OnAttackCollision	left	RTL expansion of the direct read-modify-write reads statusFlags before the mask in all four plain forms
+Ghoul_UpdateDeathAnimation	left	halfword clear in combine truncates the complement and the direct reaction OR expands the mask after the field; ROM needs full signed mask and mask-first loads
+Bat_RestoreSavedState	left	CSE shares the restart-field address across Ghoul_ResetRouteState; plain guard and typed snapshot forms keep it in r5 while ROM drops it before the call
+Bat_UpdateProbeReaction	changed	use the ghoul retreat flag directly
+Ghoul_UpdateProbeApproach	changed	name the approach step and retreat bit
+Bat_LookupAnimationEntry	left	CSE coalesces the sequence address when both table lookups read the same typed pointer; ROM keeps an extra saved copy for the second case
+Ghoul_SelectRandomRoutePoint	left	the recovered homeRoute type removes casts but expansion and allocation still coalesce the writeback cursor; hoisting the definition also loses the ROM reload
+Slime_UpdateShake	left	RTL expansion schedules the halfword load before the pulse bit for compound, commuted, and value-local forms
+Slime_RunDefeatScript	left	keeping a full-width computed flags value restores the negative mask but the load still precedes it and changes which operand AND updates
+Slime_UpdateActionScript	left	compound, commuted, and value-local forms all load the context flags before the completion bit
+Slime_SelectWanderTarget	left	ROM stores the trial heading before route checks and restores the caller direction; local heading variants remove or move those stores
+Slime_PlayPendingSound	left	jump optimization folds the two Boolean outcomes into a direct branch and CSE keeps the flag address across the sound call
+Slime_ProcessPendingStateChange	left	jump optimization folds even an explicit Boolean into the direct test and combine changes the clear constant width
+SceneActorMotion_RefreshGroundHeight	changed	use the embedded room actor
+Bee_UpdateTurnAnimation	changed	use typed drawables in each turn branch
+Bee_UpdateFacingAnimation	changed	use the sequence drawable directly
+Bee_UpdateDefeat	left	plain tests remove the byte predicate across the bestiary gate and RTL expansion delays the behavior mask past the field read
+Bee_ReturnToPlayerWhenStopped	changed	use the local player position
+Bee_UpdateFlightHeight	left	scope tied the direct test to spill rotation after loading the mask late; the exact typed query adds a literal-param warning
+Bee_GetMovementAnimationCode	left	jump optimization removes the route-bit Boolean and changes the lifetime of the table index in both return forms
+Bee_DisableMovement	left	direct clear reads context flags before the negative mask and local allocation moves the context to r2
+Bee_SetTrackingReactionFlag	left	even a typed tracking local with commuted OR loads flags before the ROM mask
+SceneActorControl_TickPendingTarget	left	both OR spellings move the bit past the field-address setup and local-alloc picks a different destination
+Bee_ApproachSavedPlayerPosition	left	the player copy lowers to four halfword transfers rather than the ROM aligned two-word move and the motion OR also loads its mask late
+Bee_UpdateWanderPause	left	the direct heading value and signed clear alter the RNG/heading order and local mask allocation
+Bee_OnPlayerInteraction	changed	use the shared player tracking operation
+Bee_Destroy	left	direct tests move both masks after the field address and remove the motion predicate Boolean, changing reload register choice
+SceneActorBehavior_OnContactForward	left	fold commutes the scalar expression back to a field-first AND even when the mask is written first
+Ghost_UpdateDirectionalPose	changed	consume the pose entry flag
+Ghost_UpdateDirectionalPoseB	changed	write the room actor field directly
+Ghost_UpdateWaitingAnimation	changed	consume the waiting animation entry flag
+Ghost_DecelerateMovement	left	retaining a computed flags value improves register assignment but the mask still follows the ROM halfword load site
+SceneActor_BeginLinkedIdleReaction	left	early guard fixes context load timing but jump optimization still removes the byte predicate and reallocates the flag address
+SceneActor_EasePlayerHeight	left	direct offset choices remove the ROM Boolean and local-alloc reassigns the gPlayers address
+Ghost_SelectRandomRouteEntry	left	local allocation coalesces the saved writeback cursor, and caching the definition removes the ROM second load
+SceneActor_InitLinkedReactionColliders	left	distinct packed and full vectors make separate frame slots, so reload and late stack addressing differ from the shared storage in the ROM
+Ghost_ResetMovementState	changed	store the previous player position as SceneVec
+ActorVisibility_TickRevealDelay	left	ROM emits a global flag load, AND, and branch even though the debug body compiles out; removing the condition deletes seven instructions
+Ghost_EndPlayerSlowdown	left	both direct clear spellings move the context flags read ahead of the negative mask in RTL; inlining the predicate also loses the ROM Boolean
+Lun_UpdateDirectionalPoseNoSelect	changed	consume the animation entry flag
+Lun_UpdateDirectionalPose	changed	consume the animation entry flag
+Lun_UpdateWaitingAnimation	left	the entry consumer matches but RTL materializes the reaction bit after the field in the direct write
+Lun_BeginLinkedIdleReaction	left	guard form preserves availability before context read but jump optimization folds the Boolean and changes the saved address
+Lun_SelectRandomRouteEntry	left	global allocation absorbs the second cursor pseudo and no callee-saved register remains for point writeback
+ActorContact_InitializeBodyAndSecondary	left	call expansion puts the inline flag mask after the body ID load even with individually typed body and collider pointers
+Lun_EnterIdleOrCopyCell	left	direct typed values still shift the motion mask and tracking mask loads and change read-modify-write register allocation
+Lun_FollowParticipantDisplacement	changed	type both curve start positions
+RouteActor_UpdatePlayerDestinationPhase	left	scope reload probe ties the difference to which low register holds the field offset; commuting the direct OR keeps the late mask
+Lun_OnPlayerTargetInit	left	generic room-actor tracking matches Lun but changes code generation in Mummy and Skeleton dependents
+Lun_Destroy	left	plain predicates alter both mask-to-address reload choices and remove the ROM motion Boolean
+Crow_OnAttackContact	left	plain status read-modify-write loads the status word before the ROM complementary mask
+Crow_OnBodyContact	left	plain collider test loads the halfword before constructing the mask even with the typed actor callback
+Crow_UpdatePeriodicAnimation	left	direct test removes Boolean control flow and both flag and readiness address reload choices change
+Crow_UpdateDefeat	left	late flag immediates change reload allocation and the motion Boolean falls out of the bestiary gate
+Crow_UpdateWanderTimer	left	both direct and early-return tests fold the Boolean and change reload rotation for the context
+Crow_ApproachPlayer	changed	read the local player position directly
+Crow_BeginScriptedAction	left	RTL expansion loads tracking flags before the immediate and changes the OR operand register
+Crow_DisableAttackCollision	left	local allocation moves the context to r2 when the direct clear reads flags before the negative mask
+Crow_BeginReaction	left	direct flag test folds the ROM Boolean even with an explicit tracking object, and CSE shares a different flag pseudo
+Crow_UpdateKnockback	changed	read the typed terrain cell
+Crow_Destroy	left	plain tests reorder the motion and placement masks and change the reload choices around the former byte predicate
+SceneActor_IsWithinTetherRange	changed	use a typed position delta
+SceneActorPlacement_UpdateTetherTimer	left	combine narrows the negative constant and the ROM mask-before-field load becomes field-first
+Spider_SelectRouteEntryAwayFromTarget	left	both cursor types change local allocation around the selected index and the typed point variant also changes extension of coordinates
+Spider_SelectRandomEntry	left	CSE substitutes the point index and global allocation coalesces the second cursor pseudo needed for ROM writeback
+Spider_Destroy	changed	read the scaled shadow activity field
+CentipedeBody_OnAttackCollision	left	RTL expands the plain status clear with a field load before the ROM mask
+CentipedeBody_UpdateAttackWindup	left	hoisting the common calls eliminates a full ROM inline copy, and inverting the duplicated branches changes the remaining branch allocation
+CentipedeBody_ResetDirectionalPose	changed	consume the animation entry flag
+CentipedeBody_UpdateHiddenTransition	changed	use the shared visibility operation
+CentipedeBody_UpdateAttackRecovery	changed	consume the recovery entry flag
+CentipedeBody_ConvergeReactionMotion	left	direct recoil writes change mask width and const-first set and clear operand ordering
+CentipedeBody_UpdateDefeat	changed	use typed collider and random data
+CentipedeBody_UpdateSpiral	left	jump optimization folds the byte predicate on the angle; hoisting the common amplitude separately changes branch allocation
+SceneActorPlacement_UpdateFlaggedResponse	left	the stock direct status clear loads status before the signed complement literal
+Centipede_AssignSegmentPhases	left	direct segment status tests thread the ROM Boolean and global allocation changes the phase counter through the loop
+CentipedeBody_UpdateSegmentMotion	left	the named mask is available but direct status testing still removes the byte Boolean and reallocates the loop cursor
+Centipede_UpdateSegmentHeadings	left	direct named status test omits the ROM materialized Boolean on each loop iteration
+SpritePool_ConsumeStateFlag	left	direct test folds the branch through the byte Boolean and combine reduces the width of the subsequent clear mask
+Centipede_TargetMarkedSegment	left	removing the scan and attack flag predicates changes loop and store allocation as well as the Boolean branch
+Centipede_ActivateMarkedSegment	left	plain mask operations lose the ROM byte predicate and change the actor setup registers
+Centipede_ShiftSegmentTrail	left	both combined and separate scalar tests lose the two materialized ROM predicates and change the saved carry copy
+ActorTrail_ApplyAngularOffsets	changed	name the removed and following segment bits
+sub_080AA240	changed	Centipede_UpdateSegmentWave; scope the drawable reads to each axis
+sub_080AA4B8	changed	Centipede_ClearAlternateTrailFollowers; write the named segment flag directly
+ActorTrail_RemoveLastSegment	left	the direct removed-or-marked test eliminates the ROM Boolean and local allocation no longer preserves the same segment and index registers
+ActorTrail_RemoveAllSegments	changed	name the removed segment bit
+Centipede_RemoveSegmentColliders	left	even the named direct bit test folds the ROM two-level predicate before loop allocation
+Centipede_UpdateSegmentImpulses	left	combining the two predicates removes the ROM Boolean gates and changes counter and offset register lifetimes
+ActorTrail_UpdateTimedScale	changed	name recovery timing and sound
+Centipede_UpdateComponents	changed	type the component update input
+Centipede_OnUpdate	changed	type the actor update callback boundary
+Centipede_InitPlayerReference	changed	use the shared player tracking operation
+Vorn_OnContactEvent	left	direct AND reads the status word before the ROM mask and the shared word operation changes saved registers
+Vorn_ResetStateEntry	changed	consume the animation entry flag
+SceneActorReaction_UpdateFacingAttack	left	direct OR moves the mask after the field address and the matching typed setter adds a literal-parameter warning
+Vorn_RestoreSavedState	left	direct restart test extends the actor field address across the reset and global allocation gives it r5
+Vorn_UpdateStaggerRecovery	left	flattened disjunction removes the ROM predicates and CSE merges group and actor values across recovery branches
+Vorn_UpdateApproachRange	left	direct halfword operations change the priorities of the actor and flag address, swapping saved registers
+Vorn_UpdateAnimationRetries	left	reusing the earlier context moves the callback-side reload and changes the register used for offset 0x6D4
+Vorn_SelectPursuitAfterAction	left	shared pending-control assignment shortens the action callback lifetime and the context fields reload into low scratch registers
+Vorn_UpdateActionCompletion	left	commuted OR restores the mask load order but address folding still loses the tracking-subobject offset present in the ROM
+SceneActorPhase_TryBeginSpecialMotion	left	flat context tests lose the two ROM predicates and extend the live context argument into a saved register
+SceneActor_RunPositionScript	left	direct clear reads the halfword before constructing the ROM mask and the exact typed call adds a literal-parameter warning
+SceneActor_TryLaunchItem13	left	eliminating the alias and busy helper changes global allocation priority and loses the saved actor pointer in r4
+SceneActor_TryLaunchSelectedItem	left	eliminating the alias and busy helper changes global allocation priority and loses the saved actor pointer in r4
+SceneActor_UpdateForwardCollider	left	one position type makes bounds win the r5 priority over context and removes the original stack copy
+SceneActor_TickRandomReaction	left	direct tests fold the ROM byte predicates and move the threshold literal before the first branch
+Vorn_ClearRouteResumeFlag	left	direct clear reads the halfword before constructing the ROM mask and the exact typed call adds a literal-parameter warning
+Vorn_SelectRecoveryAction	changed	type the recovery actor and its calls
+Vorn_GetAnimationEvent	left	direct OR changes common-subexpression handling of the actor pointer and allocates it to r2 rather than r1
+Vorn_SelectRandomBehavior	left	one cursor lets CSE drop the alias and allocates the surviving cursor to r4 rather than r5
+Vorn_ReadHiddenStartOptions	changed	assign the script option directly
+SceneActor_IsFacingNearbyTarget	left	the direct test drops the ROM predicate and moves the motion mask before its guard
+Vorn_UpdateActionTimers	left	direct status OR moves the mask below the flag address and allocates the base temporary to r0 rather than r1
+Vorn_OnUpdate	left	direct motion test changes the first reload choice and places the motion mask below its field address
+Vorn_HasActiveResponse	left	direct test folds the byte predicate and shifts the first reload for the context flag field
+Skeleton_RerouteToTarget	left	reconstructing the target as a local or using a separate return both change local allocation and the ROM target argument in r6
+SceneActorControl_RestartBehavior57	left	direct AND loads the behavior word before the ROM constructs the negative mask
+SceneActorControl_BeginTimedBehavior56	left	direct halfword clear swaps the ROM halfword read and mask materialization
+SceneActorControl_InitBehaviorColliders	left	direct flags argument uses a different local register for 0x410B and reorders the function's literal pool
+Skeleton_UpdateFacingColliders	left	directly typed bounds remain live longer and win the saved registers over the actor and context
+SceneActorControl_TryBeginNearbyBehavior16	left	direct flag test folds the ROM byte predicate and changes the first two offset reloads
+Skeleton_TryBeginGuardedAttack	left	shared attack setup eliminates the ROM dispatch copies and folds the guard predicate
+SceneActorReaction_SelectTileParameter	left	dropping the tile alias changes regmove and allocates the variant to r4 instead of the tile
+Skeleton_InitializeCategoryProfile	left	table iteration replaces the ROM unrolled byte stores and the animation resource meanings are only partly resolved
+SceneActorReaction_SetProfileEntries	left	direct tests alter regmove ties and CSE puts the shared 0x280 value in r5 rather than r6
+SceneActorReaction_IsRangeReady	left	direct context mask folds the ROM Boolean and changes the reload choice for actionFlags
+Skeleton_SelectRandomBehavior	changed	recover the home route cursor fields
+Skeleton_UpdateActionFlags	left	direct AND reads actionFlags before the ROM mask and uses a different scratch register for motionFlags
+SceneActor_TryForward	left	direct test folds the ROM Boolean and moves the state bit after the context address load
+SceneActorReaction_TickHiddenTimeout	left	compound literal changes stack addressing at the mode pointer call
+SceneActorApproach_UpdateRange	left	sharing the failed moves removes the ROM return path and changes the allocation and reload of the motion bit
+SceneActorApproach_RunCategoryAction	left	direct halfword operations change local allocation for the control flags and the address common subexpression
+SceneActorApproach_RunTimedAction	left	direct halfword operations change local allocation for the control flags and the address common subexpression
+SceneActorApproach_RunAlternateTimedAction	left	direct halfword operations change local allocation for the control flags and the address common subexpression
+SceneActorApproach_CaptureTargetAndRunAction	left	direct halfword operations change local allocation for the control flags and its target capture scratch register
+Skeleton_Update	left	direct motion test changes the first context reload choice and loads the mask after its ROM position
+Skeleton_StepPosition	changed	name the terrain cell size and center offset
+SceneActorRoute_SetReachableDestination	left	direct OR changes the base address and reload register used at the reachable bit store
+Golem_ClearControlFlag	left	direct AND loads status before the ROM mask
+Golem_InvokeEnabledBehavior	left	direct condition and early return remove the byte predicate used for the callback guard
+Skeleton_LookupAnimationEntry	left	one sequence pointer removes the saved alias and a scalar index folds the separate ROM lookups
+Golem_TurnTowardRouteFacing	left	direct field access changes the motion halfword address and the third reload choice through the turn
+Golem_UpdateDeath	left	direct writes move the reaction setter mask and change the temporary allocated to the halfword clear
+Golem_BeginChargeBuildup	left	direct OR changes the literal load order and fourth reload choice for control setup
+Golem_UpdateRouteMotion	left	direct OR changes mask setup and extends its live range through route motion
+Golem_UpdateChargeStop	left	direct halfword AND changes literal pool placement and the ROM order of the flag read and mask
+Golem_UpdateReactionRecovery	left	explicit duration cases change the Boolean playback branch and the local allocation of its predicate
+Golem_ResumeBehaviorAfterDisplacement	left	direct gate and motion updates change halfword mask encoding and the reload choices across the route callback
+Golem_ResumeDelayedRoute	left	typed callback results match but direct restoration members move the saved controller address and change stack allocation along both delay paths
+Golem_TickFacingQuadrant	left	direct AND and commuted form tie the read operand to the result while the ROM ties the constant to the result
+Golem_ChargeOrApproach	changed	read the typed golem context
+Golem_ArriveAndRestore	left	void return matches but structured recovery moves the ROM reroute block and changes the stack allocations under both route consumers
+Golem_OnUpdate	left	direct motion test loads the bit below the field address and changes which low register holds that address
+SceneActor_UpdateAnimationCheckpoint	left	merged checkpoint conditions omit the ROM first comparison and direct OR changes its register assignments
+Mummy_UpdateRevival	left	direct restart test and independent clamp extend the saved actor address and change the health field allocation
+Mummy_UpdateDeath	left	direct halfword and reaction updates change mask construction and the local allocation of the reaction bit
+Mummy_WaitReplaceResponse	left	discarding the result removes the ROM byte predicate and CSE merges the preceding arrival flag copies
+Mummy_EnterIdleControl	left	shared control setup collapses the two ROM copies into one and alters the branch layout
+Mummy_TryDirectPursuit	changed	use the typed pursuit target
+SceneActorPath_FaceAndCheckStraightPath	left	nested early return moves the success result before the reload and the ROM uses a separate success block
+Mummy_IsPlayerFlag8Set	left	direct mask test reads the status word before the ROM mask
+Mummy_UpdateMovementTimers	left	direct motion test changes bit load order and the registers live across the timer reset
+Mummy_UpdateMovementCooldown	left	direct motion test changes bit load order and the scratch registers in the cooldown branch
+SceneActor_FindDirectionalCell	left	direct arithmetic moves the reload of terrain width across the refreshed cell and changes the switch branch layout
+Mummy_OnClearActivityFlag	left	direct clear loads status before constructing the ROM mask
+Mummy_UpdateTemporaryFlagTimer	left	direct clear changes the mask and field address allocation in the expiry branch
+SceneEffect_EmitPositionPattern	changed	use the named effect pattern tables
+Mummy_ClearInactiveActionFlags	left	direct halfword AND narrows the mask and moves the read before the literal
+Mummy_ResumePlayerPursuit	left	shared arrival operation changes the route branch and the allocation of the typed callback context
+Mummy_OnUpdate	left	direct motion test changes the first address reload and loads the bit later
+Dog_RequestHeadingTurn	left	direct heading assignment changes the next direction address and the local allocation of the motion predicate
+Dog_OnClearActivityFlag	left	direct AND places the status load before the ROM mask
+SceneActorCollision_InitGateColliders	left	direct OR folds the collider base address and loads the final mask after its ROM position
+SceneActorControl_CallContextScript	left	direct status test reallocates the script arguments and delays the bit test
+Dog_OnSensorContact	left	direct AND moves the read above the constant-pool load as in Vorn
+Dog_OnBodyCollision	left	direct mask test moves bit setup after the halfword read
+Dog_UpdateArrivalAnimation	left	direct test changes mask operand order and the local allocation at the division
+Dog_ResumeAfterReaction	changed	name the route and body inputs
+Dog_LeapTowardTarget	left	typed probe byte matches on its own but omitting the context reload changes branch allocation and direct status mask moves the literal
+SceneActorMotion_TestTargetTransition	left	direct AND reads the field before constructing the ROM mask
+SceneActorMotion_UpdateTargetTransition	left	direct context test folds the ROM byte predicate and changes saved-register allocation
+Dog_UpdateScriptedAction	left	direct motion OR delays the mask load
+Dog_BeginDelayedRouteRecovery	left	straightened guard matches but direct gate clear loads the halfword before the ROM mask and the shared clear changes address reloads
+Dog_Update	left	one actor pointer loses the separate saved register used by the final update call
+Dog_UpdateLeapControl	left	direct behavior OR changes the reload for the flags address and the placement of the literal
+SceneActor_EnterFlaggedEntryPhase	left	direct flags addressing folds the collider base and the typed API changes the mask load sequence
+SceneActor_LeapTowardTarget	left	flat random speed expression changes the two position scratch registers and delays the motion test mask
+Mimic_OnAnimationStateChanged	left	direct write folds the collider base address and the matching typed setter adds a literal-parameter warning
+SceneActor_WaitForCategoryAttachment	left	direct write folds the collider base address and the matching typed setter adds a literal-parameter warning
+SceneActor_GetDirectionFlags	left	arithmetic and complete switches both make agbcc remove ROM comparisons used by the four explicit cases
+Mimic_StartHitReaction	left	combining the guards removes the ROM's two separately allocated copies of the reaction update
+Octopus_UpdateActiveCollider	changed	name collider and placement flags
+SceneActorReaction_PlayEntry17	changed	use the typed placement flag operation
+SceneActorReaction_WaitHiddenForAdjacentTarget	left	direct collider flags address and compound expression change literal and register ordering
+SceneActorReaction_WaitForAdjacentTarget	left	direct position components change signed coordinate loads and target control allocation
+Octopus_UpdateCaptureMotion	changed	write through typed sprite pointers
+Octopus_BeginReturnToRoutePoint	left	direct callback assignment changes materialization timing and allocation through the delay setup
+SceneActorReaction_FindAdjacentTarget	changed	retain the adjacent target as a pointer
+Octopus_Destroy	left	direct motion and placement tests remove the ROM Boolean and change bit load order
+Ivy_OnPrimaryContact	left	direct context test folds the byte predicate and changes global allocation of the contact argument
+Ivy_UpdateHold	changed	use a typed player hold position
+SceneActorControl_UpdateAnimationTransition	left	explicit duration cases remove the ROM first-tick Boolean and move the checkpoint branch
+Ivy_SetAuxiliaryColliderFlag	left	direct OR folds the collider base into the field offset and changes the ROM address calculation
+Ivy_ReleaseCapturedPlayer	left	direct capture tests remove byte predicates and changing the collider operations reallocates the low scratch registers
+Ivy_FindAdjacentTarget	changed	return a typed target and read the terrain width by name
+ColorPulse_FinishRedFade	left	one final color assignment removes the separate ROM packing bodies and changes the branch targets
+ColorPulse_UnpackColor	left	void and explicit pointer returns change allocation of the input and low registers while the ROM preserves the incoming r0
+Ivy_UpdatePartColliders	left	a halfword position and explicit base-height conversion change the ROM multiply input and scratch allocation
+ColorPulse_ApplyContact	left	direct signed multiplies eliminate the zero-extended halfword loads used by the ROM
+ColorPulse_AlignTargetHeading	left	dropping the equal-angle store changes the shared branch layout and theme update register allocation
+PhaseObject_TickEntryReset	left	separate loop counters and early return change the ROM shared loop core and exit branch
+sub_080F2BE4	changed	PhaseObject_GrowCountdown; name the growing countdown transition
+sub_080F2F24	changed	PhaseObject_QueueScatterAfterActions; name the scatter action gate
+PhaseObject_UpdateEntryScatter	left	hoisting the copied origin and offset negation removes repeated ROM loads and changes the entry loop allocation
+ChildGroup_WaitForInactiveMembers	left	direct group mode fields change the low register loads and the order of entry flag setup
+ChildGroup_UpdateLandingState	left	hoisting the height query removes the ROM per-member call and changes the loop register allocation
+Ivy_DispatchState	left	direct mask expression reads control flags before constructing the ROM bit
+Ivy_BeginChildRandomDelay	changed	index the typed random table
+TargetMotion_AdvanceFollowSegment	left	three scalar halfwords eliminate the ROM bitfield packing and change follow-loop stack and register allocation
+Sword_UpdateComponentPaletteRestore	changed	write the restored palette through a typed graphics pointer
+TargetMotion_UpdateFlashingExit	left	scalar coordinate copies change the ROM aligned stack copy and direct flag edits change reload and branch layout
+Sword_UpdateComponentControl	left	direct mask test changes the low register reloads for both flags and moves the bit below the first address calculation
+Sword_UpdateBodyPaletteRestore	changed	write the restored palette through a typed graphics pointer
+SceneActor_AdvanceOffsetApproach	changed	read the Axe trail fields directly
+Axe_UpdateTrailFadeIn	changed	distinguish the entry and ending drawable reads
+SceneActorControl_SettleRotation	changed	read the updated rotation through a typed drawable
+Axe_UpdateFadeOut	changed	use typed drawable reads at both fade checkpoints
+Axe_UpdateTargetWindup	changed	copy the player's position in its declared type
+SceneActorControl_ResetRotation	left	direct timer field updates lose the address kept across both ROM division paths and change saved-register allocation
+Axe_UpdateWaitingAnimation	left	direct halfword OR changes reaction-mask setup and the low registers used by the animation callback
+Axe_UpdateHealthPacedMotion	left	sharing the timed transitions removes three ROM dispatch bodies and changes the speed allocation along health branches
+Axe_StepCurveMotion	left	loading a route pointer in C changes global allocation and moves its address before the endpoint position copies
+SceneActorControl_InitializeHoverState	changed	copy the hover target as a world position
+Axe_UpdateScreenShake	left	direct test changes the motion halfword address reload and the order of mask materialization
+Axe_InitAttackTrail	left	direct arguments change the order of attack parameter loads and the saved current collider register through the loop
+Axe_UpdateTrailColliders	left	explicit offset initialization removes the ROM fill call and changes the stack slots and local coefficient allocation
+Axe_UpdateRecoverTimer	left	direct AND changes the halfword mask encoding and the reload choice shared with the next state stores
+Axe_UpdateRecoverTimer2	left	direct AND changes the halfword mask encoding and the reload choice shared with the next state stores
+Axe_OnRender	changed	use the shared player tracking operation
+ActorMarker_InitBouncingParticles	left	direct frame store selects a different fragment address and loop scratch register
+SceneCombatActor_SpawnBouncingEffect	left	removing the overwritten velocity field changes the bitfield combine and the subsequent switch layout
+SceneCombatActor_SpawnBouncingParticle	left	removing the overwritten velocity field changes bitfield read-modify-write scheduling and the switch branches
+ActorMarker_InitOffsetPosition	left	joining the two cases folds away ROM comparisons and emits a different switch dispatch
+ActorMarker_EmitIndexedEffect	left	typed array indexing changes the live range of the incoming index across the facing switch and moves the ROM literal load
+ArmorPalette_CopyKindBanks	left	direct typed bank subscripts change the order of the source and destination argument loads before the copy calls
+Armor_BindPaletteBanks	changed	read palette banks from the typed script resource
+Armor_StartPaletteTransition	left	direct callback stores load and write one address at a time while the ROM loads both before storing
+Palette_UpdatePulseFade	left	factoring the scale calculation removes the ROM two rate branches and changes the palette load allocation
+Armor_InitPaletteBanks	left	direct callback stores no longer load both addresses before the ROM stores
+Armor_EnterFacingAnimation	changed	use the combat actor's facing and collider fields
+Armor_UpdateWalk	changed	use the combat actor's velocity and facing fields
+Armor_UpdateRunMotion	changed	use the combat actor's velocity and run state
+Armor_UpdateStrafeMotion	changed	use the combat actor's strafe fields
+ActorController_UpdateFixedAnimationTransition	left	direct OR folds the motion base address and alters the operand registers for the ROM bit set
+ActorController_UpdateLayeredAnimationTransition	left	direct OR loses the ROM motion-group address and moves the bit load
+ActorController_UpdateLayeredEnd	left	using the typed actor flags folds the separate address into the earlier flag access and changes saved-register allocation
+ArmorActor_UpdateFixedSpeedMotion	left	direct typed flag access shares the address with earlier stores and changes the setup and branch register allocation
+ActorController_UpdateChargeAttackTransition	left	direct OR folds the motion-group address and changes the source registers used for the update
+ActorController_UpdateRetreatMotion	left	direct AND loads the motion group word before the ROM mask and changes its address calculation
+ActorController_UpdateTimedMotion	left	direct OR folds the motion-group address and changes the operand registers for the update
+ActorController_UpdateAnimation	left	typed playback fields match alone but direct player-slot test loads the bit after the ROM global word read
+Armor_TryStartAction	changed	return directly from the readiness check
+Armor_UpdateFacingAction6	changed	use the combat actor's behavior phase and heading
+Armor_UpdateFacingAction	changed	read target coordinates from the shared GameState
+Armor_UpdateAxisChase	left	separate setup and dispatch removes the ROM redispatch loop and changes the jump-table branch offsets
+DirectionalActor_UpdateVisibilityDelay	left	direct display flags fold away the ROM animation-base address and the typed local changes branch allocation
+Armor_UpdatePrimaryBehaviorByFlag	changed	name the dispatched armor behavior
+Armor_UpdateSecondaryBehaviorByFlag	changed	name the dispatched armor behavior
+Armor_UpdatePrimaryBehaviorByInverseFlag	changed	uses the named aligned-charge and timed-mode routines from the primary dispatch rename
+Armor_UpdateSecondaryBehaviorByInverseFlag	changed	uses the named distant-strike routine from the secondary dispatch rename
+Armor_ReceiveColliderContact	changed	name the contact heading adjustment
+Armor_ReceiveTargetEvent	left	direct failure return folds the ROM exit label and changes both branch destinations
+Armor_TriggerBehavior35	left	eliminating the duplicate pointer changes which saved actor register reaches both behavior calls
+Armor_RetractPartStretch	left	direct mask and direction assignments move the constant across the random read and change operand allocation
+Armor_UpdatePartOrbit	left	sharing the state writes collapses three ROM case bodies and changes the switch dispatch
+Armor_UpdatePartWaveXReturn	left	direct entry assignments share the bit setup differently and change the saved endpoint register through the divided motion
+Armor_UpdatePartWaveZReturn	left	direct entry assignments change the endpoint reloads and the operand allocation at the completion flags
+Armor_InitPartLunge	left	direct sign selection removes the ROM halfword sign conversion and changes the saved coordinates after the random branch
+Armor_AcceleratePartReturnTurn	left	direct completion writes change the loop exit branch and the low registers used in the ROM bit set
+SpinningApproach_UpdateOwnerRelativeSegment	left	direct completion stores move the flags constant and change scratch registers for owner-relative division
+Armor_UpdatePartRebound	left	direct state and active stores move the ROM mask down and change the parent pointer allocation
+Armor_UpdatePart	left	direct test loads flags before materializing the ROM bit
+SpriteColliderGroup_ActivateParts	left	typed full part indexing changes the base offset used by the loop and keeps the stride live in a saved register
+SpriteColliderGroup_ResetActiveParts	left	typed part indexing changes the stride allocation and moves the flag offset past the active test
+MuspellHead_TryProjectileAttack	changed	type the projectile action and terrain sample
+MuspellHead_UpdateDefeatEffect	left	direct height update packs the position into a register and replaces the ROM stack halfword increment
+MuspellHead_UpdateState	left	direct collider flag fields change the ROM address calculation and scratch allocation
+MuspellHead_Destroy	changed	remove the typed actor sprite
+MuspellHead_InitializeFromScript	changed	type the sprite origin and name its assets
+MuspellHead_CreateFromScript	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
+PollenFlower_UpdateAnimation	left	direct slot test delays the literal load and a void callback changes the return and playback register allocation
+PollenFlower_Destroy	changed	remove the typed actor sprite
+PollenFlower_CreateFromScript	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
+Statue_UpdateDeath	left	direct height assignment folds the stack halfword into a packed register and changes the load and store sequence
+Statue_UpdateDamageState	left	direct height assignment moves the local to another stack slot and combines the height word operations
+Statue_Destroy	changed	remove the typed actor sprite
+Statue_Create	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
+AxeArmor_FireProjectile	left	reusing a single heading and updating height directly changes playback argument lifetimes and the ROM stack halfword update
+AxeArmor_UpdateDeath	left	direct adjustment combines the local position into a word register instead of updating the second stack halfword
+AxeArmor_Destroy	changed	remove the typed actor sprite
+AxeArmor_Create	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
+Ooze_ReadScriptValueList	left	folding the empty-count guard changes the ROM loop entrance branch
+Ooze_BeginAttack	left	direct call arguments change the saved collider address and the branch targets in the completion state
+SceneTask_DispatchUnlessPaused	left	direct slot test loads the global status word before materializing its ROM mask
+Ooze_Destroy	changed	remove the typed actor sprite
+Ooze_Create	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
+VulcanCannon_FireProjectile	left	direct position assignment drops the copy destination address and changes the saved projectile and actor registers
+VulcanCannon_HasClearShot	changed	use typed positions for each clear-shot sample
+VulcanCannon_Destroy	changed	remove the typed actor sprite
+VulcanCannon_InitializeFromScript	left	the ROM writes the intermediate facing byte and tests both ranges before rewriting it
+VulcanCannon_Create	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
+GarmrStatue_OnTaskDestroy	changed	remove the typed actor sprite
+sub_082093F8	changed	WindCannon_InitBodyCollider; name the wind cannon collider initializer
+WindCannonManager_Update	left	direct mask test places the bit load after reading the player status word
+WindCannonManager_Create	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
+WindCannon_CreateFromScript	left	the simplified remap eliminates two intermediate direction byte stores and the ROM comparison branches
+DragonPuppy_UpdateAttackTiming	left	shared animation startup eliminates two ROM setup blocks and changes the callback and timer register allocation
+DragonPuppy_UpdateAttackWindup	changed	use the shared DragonPuppy layout
+DragonPuppy_OnTaskDestroy	changed	remove the typed actor sprite
+DragonPuppy_InitializeFromScript	changed	name the animated sprite resource and facing fields
+Screamer_InitColliders	changed	name the facing and collision properties
+Screamer_WaitForPlayerApproach	changed	use the signed trigger radius field
+Screamer_UpdateScream	left	removing either flag update changes the ROM read-modify-write before or after the animation calls
+SceneDrawablePair_SetFlags	changed	Screamer_HideAndDisableColliders; name the hidden collider state
+Screamer_Destroy	changed	remove the typed actor sprite
+Screamer_InitFromScript	left	direct facing conversion drops the ROM intermediate write and offset initialization changes stack and local reload allocation
+Screamer_Create	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
+PoisonHand_UpdateEmergence	left	direct arguments shorten the two effect settings' live ranges and change stack argument scheduling through the Mod calls
+PoisonHand_Destroy	changed	remove the typed actor sprite
+PoisonHand_Create	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
+PlasmaCannon_UpdateDefeatEffect	left	direct local height update replaces the ROM stack halfword read and write with word packing
+PlasmaCannon_OnTaskDestroy	changed	remove the typed actor sprite
+PlasmaCannon_Create	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
+Popbud_RecordDefeat	changed	increment the named credited-defeat counter
+Combat_ApplyHitReaction	changed	name the pending damage and hit contact flags
+ProjectileEmitter_WaitForPlayerApproach	changed	name the attack entry delay and animation resource
+ProjectileEmitter_UpdateAttack	changed	uses pending damage and the animation resource names from the shared Popbud field updates
+Popbud_UpdateDamageAnimation	changed	name the defeated state and palette flash timer
+Popbud_OnTaskDestroy	changed	remove the typed actor sprite
+Popbud_InitFromScript	changed	name initial health and defeat configuration
+Popbud_Create	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
