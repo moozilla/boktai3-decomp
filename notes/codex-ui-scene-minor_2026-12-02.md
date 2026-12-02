@@ -3,11 +3,12 @@
 Tags: #scene #menu #actors #matching #process
 
 The worker checked all 503 `minor` rows in `src/ui` and `src/scene`. It accepted
-28 of 304 UI rows and 14 of 199 scene rows. Each accepted function has its own
+29 of 304 UI rows and 15 of 199 scene rows. Each accepted function has its own
 commit. The [row log](naturalize/codex-minor.tsv) records the original names and
 the reason each candidate changed or stayed. The final combined check matched
-all 51 edited C units and all 117 header dependents. The concession audit found
-zero errors and no new warnings across the edited C and header files.
+all 59 edited C units. Every changed header's dependents matched, including
+all 300 units that depend on the modifier menu layout. The concession audit
+found zero errors and no new warnings across the edited C and header files.
 The independent re-review is pending.
 
 Shared layouts removed byte offsets and casts in the shop, storage, palette,
@@ -26,6 +27,13 @@ that order matched the ROM without the subtraction helper. The new name,
 At 0816C9F8, `MapMenu_DrawLocationIcons` now initializes the first iterator
 once and computes the stamp tile in the loop's scope. Initializing the
 iterator before the bounds arithmetic preserved the ROM's instruction order.
+
+At 08041458, `ModifierMenu_DestroyTextWindows` walks a declared eight-element
+window ID array. A pointer to the array's first element preserves the original
+loop setup. The creators and label routines use named indices for the two
+individual windows and the start of the list windows. At 0807CDC4,
+`SceneActorAttachment_FindReachableNeighbor` reads both flag tests through
+the same typed terrain lookup used by navigation.
 
 Applying flag masks or consolidating loops often changed immediate load order,
 branch targets, or register lifetimes with the stock compiler. Searches for a

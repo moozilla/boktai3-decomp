@@ -51,7 +51,7 @@ ModifierMenu_DrawSecondSourceStats	left	Sharing the draw paths changes the ROM�
 ModifierMenu_DrawBackground	left	Changing the visibility cases changes switch lowering or the call ordering.
 ModifierMenu_InitializeGraphics	left	Direct display indexing changes the allocation of addresses reused after animation calls.
 ModifierMenu_DrawPendingChoice	left	Direct access changes pointer allocation around the later marker callbacks.
-ModifierMenu_DestroyTextWindows	left	Separate members change the ROM’s single eight-entry window loop.
+ModifierMenu_DestroyTextWindows	changed	Represent the contiguous text window IDs as an array
 ModifierMenu_InitializePreview	left	The helper already takes the link session type, and inlining the check changes allocation.
 ModifierMenu_LoadSavedSelection	left	The shared signed-array conversion failed, leaving no typed field for name lookup.
 ModifierMenu_UpdateTask	left	The ROM reloads the dirty bit after the clear call and branches on the new value.
@@ -411,7 +411,7 @@ SceneActorBehavior_PlayReactionSound	left	The direct mask changes whether the RO
 SceneActorBehavior_AccelerateTowardDescriptor	left	Signed negation changes the ROM’s fixed-point truncation instructions.
 SceneActorAttachment_ApplySlotCommand	left	The attachment API treats the numeric actor identifier as an opaque handle and uses a separate follow layout.
 SceneActor_UpdateStatus	left	The original argument alias affects register reuse across status calls.
-SceneActorAttachment_FindReachableNeighbor	left	The terrain cell helper returns raw bytes for both the base cell and overrides, so this caller needs a typed view.
+SceneActorAttachment_FindReachableNeighbor	changed	Read reachability flags through the typed terrain cell
 SceneActorAttachment_RetargetNearestPlayer	left	The stored player location is SceneVec and the retargeting call expects ContactPosition.
 SceneActorEffects_EmitRandomOffsets	left	The two array readings use different registers without the union binding.
 SceneActorEffects_InitAtActorPosition	left	The common ChaseActor type lacks the extended effect object that this call initializes.
