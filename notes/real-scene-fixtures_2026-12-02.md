@@ -242,3 +242,40 @@ The v3 projection and the named switch observer both passed through poll
 2377. The recording exercises the native switch parents, resources, and
 callbacks. The simultaneous two-plate shutter condition is a separate
 outcome.
+
+## Coffin Bike coach opens Custom
+
+[Recipe](../tools/portcov/recipes/coffin-bike-coach-custom.json) boots
+checkpoint 0000 in scene 2201, story 64, and entrance 49. GCL 2153 loads
+map `6779`, tileset `826B`, and HP geometry `A509`. GCL 2178 creates
+the room actor manager and places the coach through procedure 8796 and
+registry key `8EA3`. The actual coach position is (1152, 256, 896).
+The recording faces the coach from (1222, 256, 966) and starts GCL 2179.
+
+The coach presents the Custom option. A dispatches GCL 2183, which writes
+choice 2 and entrance 50. The room routes that choice into scene 2202.
+Procedure 1777 creates the modifier panel through `893C` (08042158).
+The recording visits the selection list and closes the panel. GCL 2207
+brings the player back to the coach.
+
+| Poll | Scene | Pending choice | Outcome |
+| ---: | ---: | ---: | --- |
+| 1843 | 2201 | 0 | Coach selection is awaiting input. |
+| 1853 | 2201 | 2 | The Custom selection is pending transition. |
+| 1983 | 2202 | 0 | The customization panel is open. |
+| 2313 | 2201 | 0 | The player has returned to the coach. |
+
+Both engines matched the full v3 interval and all four reviewed samples.
+The case exercises the native NPC, Custom menu loading, input handling,
+and the return script.
+
+## Coordinator rerun
+
+Use the v3 ledger revision and generate the private bank. Replay the
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom)$'`.
+A fresh run makes the captured projection files available to the boss
+checker. For finance, switches, and the coach, run `verify-scene-outcome.mjs`
+on each recipe with the ledger's wasm. For the six boss recipes, run
+`check-projection-outcome.mjs` with the recipe and its
+`build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes
+are stored in the recipe JSON.

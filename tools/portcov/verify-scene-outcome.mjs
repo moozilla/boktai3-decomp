@@ -35,6 +35,10 @@ const fields = {
     { name: 'firstPlateFlags', base: FLOOR_SWITCH_MANAGER, offset: 0xa0, bytes: 2, read: 'readUInt16LE' },
     { name: 'secondPlateFlags', base: FLOOR_SWITCH_MANAGER, offset: 0x130, bytes: 2, read: 'readUInt16LE' },
   ],
+  'coffin-bike-coach-v1': [
+    scene,
+    { name: 'pendingChoice', base: SCRIPT_LOCALS, offset: 0x1d4, bytes: 2, read: 'readUInt16LE' },
+  ],
 };
 
 function expand(runs) {
