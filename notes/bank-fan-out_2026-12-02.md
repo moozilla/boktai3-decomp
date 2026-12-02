@@ -446,6 +446,16 @@ advance to story 24 at poll 4349. The player closes at poll 4945 with
 95 life. The paired trace includes `Armor_UpdateAction15` and
 `Armor_FinalizeDefeat`.
 
+[Sealed Prison release](../tools/portcov/recipes/bank0004-seal-release.json)
+continues from the Bronze Armor victory. The northern exit leads to 2814.
+The Boy in Blue Poncho cutscene plays in 2823 at story 25, then the player
+returns to 2814 at story 26. Otenko reappears in 2823 at story 27. The
+player is absent while Sabata's cutscene plays in 2824 at story 29. Both
+engines restore the player and Otenko in 2823, then reach story 30 at
+poll 14263. The player closes with 95 life at poll 14361. The paired
+trace includes `Otenko_UpdateAnimation22`, `Otenko_PlayAnimation12`,
+and `MessageActor_WaitForState3C` and `MessageActor_WaitForState3D`.
+
 ## Flame Armor defeat
 
 [Flame Armor victory](../tools/portcov/recipes/bank0039-flame-victory.json)
