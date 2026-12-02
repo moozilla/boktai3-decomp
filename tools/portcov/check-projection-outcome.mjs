@@ -42,10 +42,16 @@ for (let tick = 0; tick < keys.length; tick++) {
     if (roomActor) assert(Number.isInteger(roomActor.id), 'Expected a room actor ID');
     const actors = sample.actors.filter(actor =>
       actor.family === family && actor.type === target.type && (boss || actor.id === target.id));
-    assert.equal(actors.length, 1, `Missing or ambiguous ${family} actor at poll ${tick}`);
-    assert.equal(actors[0].hp, target.hp, `Wrong ${family} actor life at poll ${tick}`);
-    if (target.partHp) {
-      assert.deepEqual(actors[0].partHp, target.partHp, `Wrong ${family} part life at poll ${tick}`);
+    if (target.absent) {
+      assert.equal(actors.length, 0, `Unexpected ${family} actor at poll ${tick}`);
+      assert(target.hp === undefined && target.partHp === undefined, 'An absent actor cannot have HP observations');
+    } else {
+      assert.equal(actors.length, 1, `Missing or ambiguous ${family} actor at poll ${tick}`);
+      const [actor] = actors;
+      assert.equal(actor.hp, target.hp, `Wrong ${family} actor life at poll ${tick}`);
+      if (target.partHp) {
+        assert.deepEqual(actor.partHp, target.partHp, `Wrong ${family} part life at poll ${tick}`);
+      }
     }
     sampleIndex++;
   }
