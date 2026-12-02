@@ -503,14 +503,34 @@ The scene observer checks entry into the book and the return to the
 guild at entrance 47. The v3 projection and outcome observations
 match through poll 3593.
 
+## Ratatosk's moving exchange
+
+[Recipe](../tools/portcov/recipes/ratatosk-moving-exchange.json) builds
+on the first-hit route from bank 0065. It fixes the raw sensor at 0 and
+follows Ratatosk around the arena with controller movements and timed
+attacks. Both engines reach the timed attack, projectile volley,
+player orbit attack, and body collision handlers. The first-hit recipe
+closes before those events.
+
+| Poll | Player life | Ratatosk HP |
+| ---: | ---: | ---: |
+| 1753 | 342 | 4040 |
+| 1779 | 312 | 3921 |
+| 2035 | 253 | 3549 |
+| 2851 | 75 | 3073 |
+| 3499 | 0 | 2835 |
+
+The full v3 interval and all five observations agree through the
+player's defeat at poll 3499.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, and the Monster Book, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
-eight boss recipes, Octopus, and Skeleton, run
+nine boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
 `build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes
 are stored in the recipe JSON.
