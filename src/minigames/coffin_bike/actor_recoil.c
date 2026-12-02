@@ -7,7 +7,7 @@
 
 /* Clear the singleton sprite drop manager pointer. */
 
-void CoffinBike_ReturnZero(void)
+void CoffinBike_ResetCompactParticlePool(void)
 {
     gCompactParticlePool = 0;
 }

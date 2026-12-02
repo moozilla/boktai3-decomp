@@ -4905,7 +4905,7 @@ addr,name,mode,confidence,source,notes
 08115FE0,ActorParticles_InitCompactPool,thumb,low,src-alias,
 0811606C,SpriteDrop_CreateManager,thumb,low,src-alias,Returns or creates the singleton task managing 16 sprite drop entries
 081160B8,SpriteDrop_OnExpire,thumb,low,src-alias,Expiration callback schedules sprite removal and marks the cleanup state for initialization
-08116280,CoffinBike_ReturnZero,thumb,low,src-alias,
+08116280,CoffinBike_ResetCompactParticlePool,thumb,low,src-alias,Clear the compact particle pool singleton before it is created
 0811628C,ScenePool_CanAcceptControl,thumb,low,src-alias,
 081162D8,CoffinBike_ReceiveBodyContact,thumb,low,src-alias,
 08116538,CoffinBike_ApplyDirectionalImpulse,thumb,low,src-alias,
