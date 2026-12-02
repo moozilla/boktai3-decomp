@@ -284,3 +284,27 @@ closing poll **4608** both engines agree on scene **2803**, story
 **88**, keys **0**, and all three presence bits. Task 94 remains at
 **224 HP** after starting at **360**, and has advanced toward the
 player from **(1408, 256, 2420)** at entry to **(1408, 256, 2745)**.
+
+Armor's paired projectile callbacks (081857E0 and 0818573C) require
+behavior 7. The variant-11 decision selects it when the player moves
+farther away after its close alignment. Bank 0022 reached scene 3574
+through 3724, 3718, and the upper pocket of 3569, but the route to the
+Black Knight lead at CD24 stopped at the separate eastern platform.
+The remaining scripted attack callback (08185858) uses behavior 9
+from variant 7 or 9. The ordinary Flame Armor checkpoint supplies
+variant 6 on an even lap. These leads remain open.
+
+## Frontier follow-up — Hresvelgr collider contact
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-hresvelgr-collider-contact.json).
+Continue checkpoint 0022, enter scene 3583 from 3569, and advance the
+story dialogue to the native battle in scene 3588. Approach Hresvelgr
+and strike with B as it moves within reach. The port entered
+`Collider_IgnoreCallback` (0819C024) at poll **6191**. The independent
+ROM execution map contains the same original body.
+
+At poll **6191** Hresvelgr has **1,019 HP** and the player has **220**.
+Both engines match through poll **6313** in scene **3588**, story
+**82**, with player position **(2591, 512, 2393)**, saved and player
+life **215**, keys **96**, and all three presence bits. Combat task
+147 has **1,011 HP** at **(2319, 831, 2485)**.
