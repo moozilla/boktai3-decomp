@@ -728,6 +728,8 @@ Their output batteries have a valid slot B with story 1, scene 6551,
 and clear count 1. The bank-rate byte in the saved game state is 66 in
 the port and 65 in the ROM, which also changes that region's two
 checksums. The scene observer checks the ending and new-cycle fields.
+The shorter clock probe and candidate regression check are recorded in
+[the pending bank-rate case](../tools/portcov/pending_src_fixes/credits-solar-bank-rate.md).
 
 ## Coordinator rerun
 

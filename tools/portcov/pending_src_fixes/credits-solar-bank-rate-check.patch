@@ -1,0 +1,9 @@
+--- a/tools/portcov/verify-scene-outcome.mjs
++++ b/tools/portcov/verify-scene-outcome.mjs
+@@ -84,0 +85 @@
++    { name: 'solarBankRate', offset: 0x598, bytes: 2, read: 'readInt16LE' },
+--- a/tools/portcov/recipes/credits-new-cycle.json
++++ b/tools/portcov/recipes/credits-new-cycle.json
+@@ -9 +9 @@
+-  "outcome": {"observer": "credits-new-cycle-v1", "samples": [{"tick": 1688, "scene": 6595, "entrance": 57, "story": 192, "endingFlags": 0, "clearCount": 0}, {"tick": 11287, "scene": 6616, "entrance": 57, "story": 193, "endingFlags": 2, "clearCount": 0}, {"tick": 14831, "scene": 6623, "entrance": 57, "story": 193, "endingFlags": 2, "clearCount": 0}, {"tick": 14963, "scene": 6551, "entrance": 57, "story": 1, "endingFlags": 2, "clearCount": 1}, {"tick": 15153, "scene": 6551, "entrance": 57, "story": 1, "endingFlags": 2, "clearCount": 1}]}
++  "outcome": {"observer": "credits-new-cycle-v1", "samples": [{"tick": 1688, "scene": 6595, "entrance": 57, "story": 192, "endingFlags": 0, "clearCount": 0, "solarBankRate": 65}, {"tick": 11287, "scene": 6616, "entrance": 57, "story": 193, "endingFlags": 2, "clearCount": 0, "solarBankRate": 65}, {"tick": 14831, "scene": 6623, "entrance": 57, "story": 193, "endingFlags": 2, "clearCount": 0, "solarBankRate": 65}, {"tick": 14963, "scene": 6551, "entrance": 57, "story": 1, "endingFlags": 2, "clearCount": 1, "solarBankRate": 65}, {"tick": 15153, "scene": 6551, "entrance": 57, "story": 1, "endingFlags": 2, "clearCount": 1, "solarBankRate": 65}]}
