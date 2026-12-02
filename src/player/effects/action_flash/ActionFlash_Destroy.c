@@ -1,21 +1,13 @@
+#include "player/effects/action_flash.h"
 #include "global.h"
 #include "engine/ram.h"
-/* Tentative family name; fields are named by their observed use. */
-struct ParticleEffect {
-    u8 pad[0x19];
-    u8 pending;
-    u16 stopFlags;
-    u8 pad1C[0x94];
-    u8 active;
-    u8 suppressCleanup;
-};
-void sub_08235DB0(struct ParticleEffect *);
-void ActionFlashBurst_RemovePrimarySprites(struct ParticleEffect *);
-void ActionFlashBurst_RemoveGlowSprite(struct ParticleEffect *);
-void RadialBurstEffect_RemoveParticles(struct ParticleEffect *);
-u32 ActionFlash_Destroy(struct ParticleEffect *p)
+void sub_08235DB0(struct ActionFlash *);
+void ActionFlashBurst_RemovePrimarySprites(struct ActionFlash *);
+void ActionFlashBurst_RemoveGlowSprite(struct ActionFlash *);
+void RadialBurstEffect_RemoveParticles(struct ActionFlash *);
+u32 ActionFlash_Destroy(struct ActionFlash *p)
 {
-    if (p->active && !p->suppressCleanup && !p->stopFlags)
+    if (p->orbitActive && !p->suppressCleanup && !p->stop.raw)
         sub_08235DB0(p);
     ActionFlashBurst_RemovePrimarySprites(p);
     ActionFlashBurst_RemoveGlowSprite(p);
