@@ -1406,7 +1406,7 @@ void TetherActor_SetTransformFromScript(void)
                 SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position);
 
             actor->position = actor->savedPosition;
-            *(struct ContactPosition *)actor->display.animation.position = actor->savedPosition;
+            actor->display.animation.position->world = actor->savedPosition;
             actor->origin = actor->savedPosition;
         }
         if (Script_SeekToKeyword('d'))
