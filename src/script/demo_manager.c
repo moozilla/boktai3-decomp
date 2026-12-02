@@ -238,8 +238,7 @@ s32 SceneMessages_UnregisterReceiver(struct SceneMessageReceiver *receiver)
 {
     s32 result;
     if (gSceneEventDispatchState)
-        result = SceneMessages_UnlinkReceiver((struct SceneEventDispatchState *)gSceneEventDispatchState,
-                                              receiver);
+        result = SceneMessages_UnlinkReceiver(gSceneEventDispatchState, receiver);
     else
         result = -1;
     return result;
