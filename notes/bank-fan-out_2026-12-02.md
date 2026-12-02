@@ -176,3 +176,29 @@ starts from the following checkpoint in 6323. Advance the dialogue to
 story 191 at poll 4107. The next poll enters scene 6587. At poll 4113
 the field player is live at (1856, 256, 1431) with life 460. The two
 engines reached the neutral closing poll 6427 with that state.
+
+## Live Axe from the uncleared checkpoint
+
+[Live Axe contact](../tools/portcov/recipes/bank0029-axe-contact.json)
+extends the ordinary route from checkpoint 0029. After Trinity's wall,
+cross the lava room, win the two-opponent encounter in 3984 and collect
+Frost. Bring the lens back through 3949, where three ice-block moves
+hold the exit switch. A Frost shot removes the boulder from 4D9D in
+3955. Stepping onto the box starts the platform transit and advances
+story from 99 to 101 at poll 38043.
+
+The transit makes the previously blocked route through CD24 usable.
+Enter 3992 at poll 40620 and 3998 at poll 40931. The native Living Sword
+(Axe), ID 52478, has 900 HP at poll 41000. Its first observed hit lowers
+it to 834 HP at poll 41576. At closing poll 41780 the same actor has
+558 HP and the player still has 21 life. The late paired trace includes
+`Axe_OnAttackColliderContact` (080F75BC), `Axe_OnBodyContact`
+(080F75C0), and `Axe_FireAttack` (080FCDEC).
+
+The local portcov-v3 check compares every poll from boot through 41780.
+ROM tracing starts at poll 39000 for this diagnostic so it fits the
+sub-minute resource cap. A control using the Trinity wall recipe produced
+identical projected bytes with the full and late traces. The late trace
+was a proper subset and took 20.15 seconds versus 27.61 seconds in the
+full diagnostic. The coordinator can use the standard full trace for
+the committed Axe recipe.
