@@ -32,6 +32,7 @@ versioned projection and entry tracing.
 | Ratatosk arena opening | 5348 | Checkpoint 0064 leads through scene 5952 to the arena in scene 5965 at story 170. Ratatosk's opening hit lowers player HP from 410 to 372. |
 | Bronze Armor exchange | 3770 | Checkpoint 0004 leads through the north door into scene 2803 at story 23. Armor hits the player, and a sword hit lowers the same Armor actor's HP from 360 to 344 at poll 3752. |
 | Hresvelgr lift and opening | 4167 | Checkpoint 0022 leads up the ramp and through the Ancient Tree lift into scene 3583, then to scene 3588 at story 82. The opening hit lowers player HP from 220 to 200. |
+| Pirate Island guarded Skeleton | 4375 | A fork of the 0042 eastern route stops in scene 4695 to fight the guarded Skeleton. The first sword hit lowers its HP from 418 to 293. The reply lowers player HP from 223 to 198. |
 | Pirate Island eastern decks | 4596 | The checkpoint 0042 rope movie continues through scenes 4679, 4683, and 4695 to the east deck of scene 4704 at story 131 and player HP 248. |
 | Vanargand head ending | 4169 | Checkpoint 0084 runs the Vanargand head scene in 6323, advances story from 189 to 191, and returns control in scene 6587 with player HP 460. |
 | Otenko best-ending dialogue | 4470 | Checkpoint 0085 plays the best-ending dialogue in scene 6612 and advances story from 192 to 193 on entering scene 6616. |
@@ -96,6 +97,13 @@ poll 4596 in 0.124 minutes. The east entrance is separated from Trinity's
 cutscene trigger by the room terrain. The native room setup places
 Trinity at story 135 from entrance 8 or 9. The two ranked animation
 messages in cutscene 81 remain unwitnessed.
+
+A fork of the eastern route stops in scene 4695 to approach the
+category-6 Skeleton. Both engines enter
+`Skeleton_TryBeginGuardedAttack` (080B6618) at poll 4332. The exchange
+observes the same actor 43762 take the sword hit at poll 4357 and
+closes at poll 4375 in 0.117 minutes. The other three ranked Skeleton
+targets remain unwitnessed.
 
 The Vanargand head recipe extends checkpoint 0084 through the native
 ending sequence. The head enters `SceneMover_InterpolateScreenX`
