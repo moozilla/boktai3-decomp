@@ -23,6 +23,7 @@ incomplete run.
 | `lane9-clock-doll-other-moon.json` | Play the same Kagenko movie at midnight one day later. Moon phase 5 selects message 4996 at the same poll. |
 | `lane9-eeprom-save.json` | Continue checkpoint 0034 in White Forest and complete both save confirmations. The success flag is set and the slot changes from 0 to 1 at closing poll 2266. Both output batteries retain slot 1. |
 | `lane9-stop-return.json` | Accept the Sleep prompt in scene 4025. Both headless engines report the resume flag at poll 2115. At closing poll 2157 the display is active and keypad control has been cleared. |
+| `lane9-solar-calibration-timeout.json` | Open Options and start sensor calibration at raw solar 0. Both engines show timeout text 9742 at poll 1925 and preserve the original EEPROM baseline of -2. |
 
 The base ledger replay of the link recipes includes the original
 `TitleDisplay_Update` (081EAB64), `ModeMenu_Update` (081EB8E0),
@@ -103,6 +104,11 @@ hardware observation agrees.
   and 1829. Both engines register a bright reading. They reach final
   poll 1968 with measurements 255 on mGBA and 256 on the port.
   The base play projection alone misses both hardware differences.
+- `lane9-solar-calibration-offset.diagnostic` starts calibration at raw
+  solar 100. Both engines show success text 9741 at poll 1866. The
+  preceding sampled measurements are 100 on mGBA and 101 on the stock
+  port. The calibration subtracts two and writes an EEPROM header
+  baseline of 98 on mGBA and 99 on the port.
 
 Entry probes on `Input_UpdatePadStates` (08219B24),
 `SunClock_TickFrame` (08228848), and `Clock_SyncFromRtc` (08229380)
@@ -124,10 +130,24 @@ high also counts one pulse in mGBA. The
 changes those two behaviors and adds both reset writes to the existing
 seven-threshold oracle. The focused oracle passes 3,654 comparisons
 with the candidate, and the native hardware tests pass under ASan/UBSan.
-A full-game wasm replay with the candidate still diverges. The port
-stays in solar phase 0 after the bright switch and retains 232 at the
-closing poll. Phase and sensor reset alignment in that replay remain open.
-The candidate is for review and has not been applied to the port.
+The isolated candidate wasm agrees with both calibration outcomes,
+including the EEPROM write of 98 at raw solar 100. The dynamic
+bright-edge replay still diverges. The candidate stays in solar phase 0
+after the bright switch and retains 232 at the closing poll. Phase and
+sensor reset alignment in that replay remain open. The candidate is
+pending review.
+
+## Solar calibration timeout
+
+From the title, press Right twice to select Options. Confirm Solar
+Sensor Settings and allow the start prompt to settle before pressing A.
+At raw solar 0 the game keeps the pending measurement at -1 and shows
+the timeout message. Both engines leave the entire 8 KiB battery equal
+to the supplied bank checkpoint. The base ledger pairs
+`SolarCalibration_Update` (081DBB4C), `SolarCalibration_Initialize`
+(081DBE04), `SolarCalibration_SetParametersFromScript` (081DBF98),
+`SolarCalibration_Create` (081DBFEC), and `Solar_CaptureBaseline`
+(0822C198).
 
 ## EEPROM save
 
@@ -191,6 +211,8 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-doll-othe
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-eeprom-save.json build/lane9/eeprom-check
 build/venv/bin/python tools/assets/saves.py info build/lane9/eeprom-check/port.sav build/lane9/eeprom-check/battery.sav
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-stop-return.json build/lane9/stop-check
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-calibration-timeout.json build/lane9/calibration-timeout-verify
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-calibration-offset.diagnostic build/lane9/calibration-offset-verify
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-bright-edge.diagnostic build/lane9/solar
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-february-edge.diagnostic build/lane9/rtc-carry
 ```

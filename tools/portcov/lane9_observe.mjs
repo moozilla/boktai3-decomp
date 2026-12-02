@@ -30,6 +30,7 @@ const bikeWaiting = { sceneId: 6339, selection: 0, session: true, participants: 
 const messageFields = [[0x020000dc, 4, 0x1a4], [0x020000dc, 2, 0x180]]; // MessageWindow table and index
 const weekdayFields = [scene, [0x02000700, 2, 0x28c], [0x03005438, 1], ...messageFields];
 const moonFields = [scene, [0x02000708, 1, 0x171], [0x0300543e, 1], [0x03005446, 1], ...messageFields];
+const calibrationFields = [[0x030053f8, 4, 4], [0x03006a48, 4], ...messageFields];
 const fixedFebruaryRtc = { date: 0x20080228, time: 0x3b3b17, rtcDate: 0x04280208,
   rtcHourMinute: 0x5923, rtcSecond: 0x59 };
 
@@ -63,6 +64,15 @@ function weekdayDollAtEnd(rows) {
 function moonDollAtEnd(rows) {
   const [sceneId, doll, lightPhase, moonPhase, table, index] = rows.at(-1);
   return { sceneId, doll, lightPhase, moonPhase, textId: messageId(table, index) };
+}
+
+function calibrationAtEnd(rows) {
+  const [previousBaseline, capturedMeasurement] = rows[1864];
+  const [baseline, , table, index] = rows.at(-1);
+  const resultPoll = rows.findIndex(([, , resultTable, resultIndex], poll) =>
+    poll > 1864 && resultTable === table && resultIndex !== 0);
+  return { previousBaseline: previousBaseline | 0, capturedMeasurement: capturedMeasurement | 0,
+    baseline: baseline | 0, textId: messageId(table, index), resultPoll };
 }
 
 const cases = {
@@ -173,6 +183,22 @@ const cases = {
     },
     expected: { sceneId: 4025, resumed: 2115, pending: 0, keyControl: 0, blanked: false },
   },
+  'lane9-solar-calibration-timeout': {
+    fields: calibrationFields,
+    polls: 1934,
+    outcome: calibrationAtEnd,
+    expected: { previousBaseline: -2, capturedMeasurement: -1, baseline: -2,
+      textId: 9742, resultPoll: 1925, batteryBaseline: -2, batteryChanged: false },
+    calibrationBattery: true,
+  },
+  'lane9-solar-calibration-offset': {
+    fields: calibrationFields,
+    polls: 1881,
+    outcome: calibrationAtEnd,
+    expected: { previousBaseline: -2, capturedMeasurement: 100, baseline: 98,
+      textId: 9741, resultPoll: 1866, batteryBaseline: 98, batteryChanged: true },
+    calibrationBattery: true,
+  },
   'lane9-rtc-february-edge': {
     fields: rtcFields,
     polls: 173,
@@ -202,7 +228,8 @@ const cases = {
 const [file, out, mode] = process.argv.slice(2);
 assert(file && out && (!mode || mode === '--rom-only'),
   'Usage: node tools/portcov/lane9_observe.mjs RECIPE OUT [--rom-only]');
-const { fields, outcome, expected, polls, savedSlot } = cases[path.basename(file, path.extname(file))];
+const { fields, outcome, expected, polls, savedSlot, calibrationBattery } =
+  cases[path.basename(file, path.extname(file))];
 const recipe = JSON.parse(fs.readFileSync(file));
 const keys = recipe.keyRuns.flatMap(([key, count]) => Array(count).fill(key));
 const skipped = new Set(recipe.skipPollFrames);
@@ -225,6 +252,12 @@ function checkBattery(battery) {
   assert(!battery.equals(originalBattery), 'EEPROM contents did not change');
   // The emulator file reverses each 8-byte block. Header offset 8 is wire byte 15.
   assert.equal(battery[15], savedSlot, 'EEPROM header still selects the original slot');
+}
+
+function calibrationBatteryOutcome(battery) {
+  assert.equal(battery.length, 8192, 'Incorrect EEPROM size');
+  // Header offset 4 is in the first 8-byte block, which the emulator file reverses.
+  return { batteryBaseline: battery.readInt32BE(0), batteryChanged: !battery.equals(originalBattery) };
 }
 
 function get(memory, address, size) {
@@ -268,11 +301,17 @@ if (mode !== '--rom-only') {
   assert.deepEqual(observedFrames, frames, 'Port poll frames differ from the recipe');
   assert.deepEqual(observedKeys, expectedKeys, 'Port poll keys differ from the recipe');
   port = outcome(samples, changes.map(([tick]) => tick));
-  if (savedSlot !== undefined) {
-    assert(session.exports.port_game_save_dirty(), 'Port did not write EEPROM');
+  if (savedSlot !== undefined || calibrationBattery) {
+    const dirty = Boolean(session.exports.port_game_save_dirty());
     const pointer = session.exports.port_game_save_data();
     const battery = Buffer.from(new Uint8Array(session.memory.buffer, pointer, session.exports.port_game_save_size()));
-    checkBattery(battery);
+    if (calibrationBattery) {
+      Object.assign(port, calibrationBatteryOutcome(battery));
+      assert.equal(dirty, port.batteryChanged, 'EEPROM dirty flag disagrees with the calibration write');
+    } else {
+      assert(dirty, 'Port did not write EEPROM');
+      checkBattery(battery);
+    }
     fs.writeFileSync(path.join(out, 'port.sav'), battery);
   }
 }
@@ -308,8 +347,12 @@ const samples = frames.map((_, tick) => {
   });
 });
 const rom = outcome(samples, changes.map(([tick]) => tick));
-// mGBA can append RTC metadata after the 8 KiB EEPROM image.
-if (savedSlot !== undefined) checkBattery(fs.readFileSync(path.join(out, 'battery.sav')).subarray(0, 8192));
+if (savedSlot !== undefined || calibrationBattery) {
+  // mGBA can append RTC metadata after the 8 KiB EEPROM image.
+  const battery = fs.readFileSync(path.join(out, 'battery.sav')).subarray(0, 8192);
+  if (calibrationBattery) Object.assign(rom, calibrationBatteryOutcome(battery));
+  else checkBattery(battery);
+}
 console.log(JSON.stringify({ polls: frames.length, rom, port }, null, 2));
 assert.deepEqual(rom, expected, 'Unexpected ROM outcome');
 if (port) assert.deepEqual(port, rom, 'Outcome differs between engines');
