@@ -391,3 +391,32 @@ same command appears in director 36. The other native lead is director
 and 86. The tested approach from 0043 reached CD23 in room 4787
 without a transition. The director scan found no kind-5 entry with
 Trinity's command 74.
+
+## Frontier follow-up — Tutorial Otenko in Solar Sensor and Time
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-otenko-sensor-time.json).
+Boot checkpoint 0086 to the title screen. Open Options, move to the
+tutorial row, move five positions right to Solar Sensor and Time, and
+play it through to the return to Options. Procedure 1480 begins the
+options tutorial, and procedure 1482 creates its Otenko controller
+during the applicable chapters in scene 1480.
+
+| Port first poll | Function |
+|---:|---|
+| 1599 | `TutorialOtenko_UpdateLargeRestAnimation` (081E6604) |
+| 1600 | `TutorialOtenko_UpdateRotatingAnimation7` (081E8EA8) |
+| 1935 | `TutorialOtenko_MoveAlongScriptedCurve` (081E6E0C) |
+| 2380 | `TutorialOtenko_UpdateRotatingAnimation6` (081E8C84) |
+
+The ROM executes all four original bodies. The `portcov-v3` replay
+matches through poll **3913** with zero keys, story **1**, saved life
+**990**, and presence **3** for the game state and variable bank.
+The player slot is absent on both sides. A separate rendered replay
+of the same closing input shows Options with Solar Sensor and Time
+selected, and all 240 × 160 RGB pixels match.
+
+The four palette examples in the frontier use animation phases 11 and
+12. Their registry command keys are 7F67 for forward fade and 7F44 for
+reverse fade. The script registry index found no procedures issuing
+either command, and the nine tested Options tutorial choices did not
+call the palette callbacks during the sampled playback.
