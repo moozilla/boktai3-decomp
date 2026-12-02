@@ -546,3 +546,29 @@ A supplemental read-only comparison agrees at every poll from
 1680 and 2450 respectively through closing, using regions
 `02000580+457:2,02000580+4f0:2,02000710+876:2` in the ROM harness
 and the same offsets at `Input_UpdatePadStates` on the port.
+
+## Frontier follow-up — Live Solarsmith result
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-solarsmith-forge-result.json).
+Continue checkpoint 0017 to the Solarsmith workshop. Open and dismiss
+the notice, then approach the smith from the west and choose Forge.
+Select the first sword, Gradius, and the first accessory, Leather
+Armor, and confirm. Procedure 2123 opens the native result game in
+scene 2128. Advance the minigame and result dialogue with A until
+returning to the workshop.
+
+The port first enters `ResultMenu_ConfigureLayers` (0801B49C),
+`ResultMenu_SetPhase` (0801B534), and `ResultMenu_IsPhaseStart`
+(0801B54C) at poll **2998**, and `Transformation_Charge` (0801BA0C)
+at **6911**. All four original bodies execute on the ROM in the
+agreed interval.
+
+The `portcov-v3` replay agrees through poll **7533** in scene
+**2126**, story **64**, position **(1152, 256, 1280)**, life **49**,
+zero keys and all three presence bits. Both engines consume
+accessory slot 0, kind 11, and update the Gradius record at
+poll **7012**. Both report 16 misses and 143 condition and increment
+the forge count from **0** to **1** at poll **7269**. The supplemental
+raw comparison agrees from poll 1700 through closing for the regions
+`02000710+160:20,02000710+1c0:10,02000710+664:2,02000708+2ac:c`
+at the input boundary.
