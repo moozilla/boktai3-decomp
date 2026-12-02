@@ -244,14 +244,14 @@ s32 SceneEffectQueue_QueueTypeZeroEffect(void)
 
 s32 SceneEffectQueue_QueueTypeOneEffect(void)
 {
-    union SceneActorRegistryPackedPosition position;
+    struct ContactPosition position;
     s32 side;
     if (!gSceneEffectQueue || (gEnginePauseFlags & 7))
         return 0;
-    position.packed.x = gGameState->positionX;
-    position.packed.y = gGameState->positionY;
-    position.packed.z = gGameState->positionZ;
-    SET_PROJECTED_EFFECT_SIDE(&position.position, side);
+    position.x = gGameState->positionX;
+    position.y = gGameState->positionY;
+    position.z = gGameState->positionZ;
+    SET_PROJECTED_EFFECT_SIDE(&position, side);
     return QueueRequest((struct SceneEffectQueue *)gSceneEffectQueue, 1, side, 1);
 }
 
