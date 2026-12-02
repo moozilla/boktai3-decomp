@@ -105,3 +105,122 @@ Wireless_EnterChildTransferWait	changed	Clear the operation entry field directly
 Wireless_UpdateControllerTask	changed	Use the controller typedef and express the dialog activity interval with named operation bounds
 Wireless_InitControllerFromScript	left	A typed script handle and separate assignment change the failure branch and handle-store order
 Wireless_RequestDisconnectMode	changed	Use the wireless controller typedef for the disconnect request
+WirelessPeerMenu_UpdatePeerUnavailable	left	Direct digit indexing changes the address and induction-register order around the text refresh
+WirelessPeerMenu_UpdateStatusElevenNotice	changed	Name the search restart notice from its operation and identify its text and sound
+WirelessPeerMenu_UpdateStatusTwentyEightNotice	changed	Name the reset after error notice from its operation and identify its text and sound
+WirelessExchange_SendPacket	left	The indexed copy adds an index and loop condition absent from the ROM’s pointer walk
+WirelessExchange_CaptureLocalResult	left	Separate outcome variables change the branch sequence and which register carries the fallback flag
+WirelessGameMenu_ConsumeSelectedItem	left	Array index syntax changes the order of the inventory base and item-slot additions
+WirelessTradeMenu_UpdateResultsPanel	left	Direct window access changes the handle address setup around window creation
+WirelessTradeMenu_UpdateSaveResult	left	Direct window access changes the saved address and retry branch layout
+WirelessTradeMenu_InitFromScript	left	Removing the repeated count store and selecting the peer explicitly changes the ROM’s loop and slot address calculation
+WirelessGame_GetRemotePlayerHealthPercent	left	The direct read folds the remote record offset into the health byte address
+WirelessGame_GetRemoteOpponentHealthPercent	left	The direct read folds the remote record offset into the health byte address
+WirelessGameItems_UpdateSteadyItem	left	Decrementing through the item changes the byte address and reload order
+WirelessResultPanel_ClearStateEntry	left	A direct clear drops the conditional branch present in the ROM
+WirelessResultPanel_UpdatePointsReveal	left	Sharing the clamp changes the displayed-value branches and the pre-sound value test
+ScenePool_PackResourceKey	left	The ROM loads the mask before shifting the upper field but applies it after both shifts
+ScenePool_ResetProximityContact	left	Direct nested fields change the collider-base calculation and store addresses
+ScenePool_IsEntryOutsidePlayerBounds	left	Direct masks change the scheduling and sharing of the one-bit value between the test and shift
+WirelessObj_ApplyKnockback	left	The direct expression changes instruction order at the flag update
+ScenePool_ParseEntryParameters	left	The ROM shares a position base across the shifted coordinate stores
+ScenePool_UpdateSpeedPulse	left	Direct bounds and random sampling change the value and address order in the speed-control branch
+ScenePool_StateLateralWeave	left	Combining the identical cases removes separate state-transition paths in the ROM
+ScenePool_StateLaunchArc	left	Combining the identical cases removes separate state-transition paths in the ROM
+ScenePool_StateLaunchShortArc	left	Combining the identical cases removes separate state-transition paths in the ROM
+ScenePool_StateEmitBursts	left	Combining the identical cases removes separate state-transition paths in the ROM
+WirelessLinkIndicator_SelectStrengthFrame	left	Hoisting the tick load removes the per-strength reads and changes the frame selection branches
+WirelessLinkIndicator_SetPosition	left	Direct coordinate stores change the generated animation position address
+TetherActor_EmitRandomEffect	left	Plain signed coordinate math changes how agbcc extends the packed velocity fields
+TetherActor_EmitRingEffects	left	Direct velocity products and angle indexing change the packed field loads and loop allocation
+TetherActor_UpdateGlow	left	A direct subtraction changes the operand register and order in the descending glow branch
+TetherActor_SelectInteractionState	left	A combined condition merges distinct state calls that the ROM keeps
+TetherActor_AdjustSlopeMovement	left	A shared terrain comparison removes separate neighbor paths and changes register lifetimes
+TetherActor_ClearExternalStatus	left	The direct field store changes how agbcc materializes the saved-kind address and -1
+TetherActor_StartInteractionEffect	left	A shared attachment call eliminates a branch-local call kept in the ROM
+TetherActor_BeginDisplayPositionState	changed	Describe the display position as world coordinates and copy them directly to the auxiliary sprite
+TetherActor_SetTransformFromScript	left	Typed display coordinates match, but removing the quoted terrain-position pointer changes the saved-vector address and register allocation
+TetherActor_InitDisplayFromScript	left	Hoisting the common display address changes where it is formed and which registers survive both initialization paths
+TetherActor_InitBodyFromScript	changed	Write the typed display coordinates and pass the body configuration directly
+TetherActor_HandleFlaggedCell	changed	Read flags on the typed terrain cell returned by the shared lookup
+TetherActor_UpdateLockedShake	left	Plain table capture changes the address setup and random cursor update order
+TetherActor_BlockPlayerAcrossTerrain	left	The typed cell lookup and reused player position change repeated coordinate and cell address loads
+TetherActor_LimitPlayerDistance	left	A separate radial X value changes which offset registers the loop carries across the angle calculation
+TetherActor_UpdateRoamingState	left	The direct octant mask changes address and instruction ordering in the movement path
+TetherActor_UpdateDisplayReturn	left	Direct animation flag operations change field address formation and palette transition register allocation
+TetherActor_UpdateBounceReturn	left	Removing the zero offset changes the table address and shake sample register order
+TetherActor_UpdateReverseDirectedState	left	The compiler does not fold both comparisons after the struct copy and the ROM retains the movement gate
+ResourceStation_CheckInteraction	left	Combined action modes and distance guards change the ROM’s branch layout and repeated state checks
+ResourceStation_UpdateAnimation	left	Direct access through the station player view puts the mask and flags load in the opposite order
+ResourceStation_UpdateDigits	left	The direct projected sum changes the register reuse between Y and depth in the inlined projection
+ResourceStation_InitializeSprite	left	Separating the script result from the final mirror mask changes the branch and flag-store register order
+ResourceStation_Initialize	left	The player type matches this unit but requires migrating other station consumers of the private resource and state fields
+PassageBarrier_TestPlayerCell	left	The typed position query introduces an external call absent from the ROM
+PassageBarrier_UpdateForcedDirection	left	Combining the action-mode guards changes the distinct branches before the direction callback
+QuestBarrier_RequestBreakOnContact	left	A direct reaction mask changes its load order relative to the contact word
+QuestBarrier_EmitBreakParticles	left	Replacing the union with the table pointer changes the register lifetimes across all three samples
+QuestBarrier_InitializeCollider	changed	Name the collider, script ID, position, bounds and offset from the collider calls
+QuestBarrier_InitializeFromScript	left	Direct terrain arguments change the saved position address and reload order
+WarpCircle_ConsumeTriggers	left	A for loop changes the ROM’s initial guard and dispatch-loop structure
+WarpCircle_InitParticles	left	Using the cached particle for the enabled byte changes the index and base held across initialization calls
+InteractionMarker_TickIdle	left	Both direct flag tests reverse the ROM’s mask and word load order
+SavedPositionMarker_TickIdle	left	Both direct flag tests reverse the ROM’s mask and word load order
+HitSwitch_ReceiveCollision	left	Separate the flag and the cooldown values changes the instruction that supplies the shared literal
+ScriptKeyframe_CreateManagerFromScript	changed	Declare the manager and capacity in the function scope ahead of the existing guard
+ScriptUtility_ReadIndexed	left	Typed byte and halfword access changes the index scale and branch order for word-stride data
+ScriptUtility_SetControlFlag	changed	Name the script control lock and paused song flag
+ScriptUtility_ClearControlFlag	changed	Name the script control lock and paused song flag
+ScriptUtility_IsControlFlagSet	left	A direct boolean expression changes the ROM’s branch, literal pool and return value materialization
+ScriptUtility_SetPauseLatch	changed	Use the named script pause latch bit
+ScriptUtility_WritePauseLatchToReference	left	Combining the write calls removes the branch-specific call sites present in the ROM
+ProximityIcon_InitFromScript	left	Sharing the script keyword search removes the separate frame-selection paths kept in the ROM
+PileDriver_SetEffectState	changed	Use the canonical pile-driver layout for the effect state and recover its particle, palette and scheduling members
+PileDriver_CallPendingScript	changed	Read the event script ID on the canonical pile-driver parent
+PileDriver_UpdateParticles	changed	Access the embedded particle pool directly through the canonical pile-driver type
+PileDriver_AddParticle	changed	Access the embedded particle pool directly through the canonical pile-driver type
+PileDriver_DestroyParticles	changed	Access the embedded particle pool directly through the canonical pile-driver type
+PileDriver_InitParticles	changed	Access the embedded particle pool directly through the canonical pile-driver type
+PileDriver_SelectTimePalette	changed	Read the recorded time phase and palette transition fields on the parent
+PileDriver_UpdatePaletteState	changed	Update the palette channels and call the current state through the canonical parent type
+PileDriver_InitBackground	left	The ROM materializes the disabled-layer mask before the display-control field load
+PileDriver_SetPresentationMode	changed	Name the presentation mode that hides the active sequence
+PileDriver_DrawOverlay	left	Plain truncation and typed resource offsets change address scheduling and allocation across the tile loops
+PileDriver_DrawBackgroundLayers	changed	Interpret the camera origin coordinates as signed values at their scalar reads
+PileDriver_RunScheduledAction	changed	Read and invoke the scheduled action on the canonical parent type
+PileDriver_TickHazardSpawner	changed	Use the canonical scheduled interval, frame and step fields
+PileDriver_TickAngleBurst	left	The typed schedule matches, but a direct angle store changes the address and mask load order
+PileDriver_TickHandlePosition	left	The typed schedule matches, while deleting the unused angle calculation removes a ROM call
+PileDriver_TickHandleActionA	changed	Read and update scheduled action fields on the canonical parent
+PileDriver_TickHandleActionB	changed	Read and update scheduled action fields on the canonical parent
+PileDriver_InitScheduledAction	changed	Read and update scheduled action fields on the canonical parent
+PileDriverRig_TickResourceDrain	changed	Read the resource scale on the canonical parent and test the warning stage directly
+PileDriverRig_CheckContactTransition	left	Calculating each complete offset up front changes the load order and carry-through register for X
+PileDriverRig_TickPrimarySprites	left	A single sprite base shifts address and temporary register allocation across the position and sequence updates
+PileDriverRig_TickSprites	left	The typed rig step masks the delay with 255 where the ROM shifts the stored delay into the zero test
+PileDriverRig_InitSecondarySprites	left	One sprite pointer changes register allocation around animation selection and coordinate initialization
+PileDriver_InitRig	left	The ROM calls Mod even though only the sample cursor side effect is used afterward
+PileDriver_AdvanceTetherAcquisition	left	Removing the cast alone matches, but computing X directly and reusing frame changes the interpolation load and register order
+PileDriver_WaitTetherReturn	left	The ROM duplicates the angle calculation, and the direct coordinate expression reverses the first base load
+PileDriver_InitPaletteSprite	left	Both a single sprite base and a direct embedded position store change register allocation around setup calls
+PileDriver_InitResourceConfiguration	left	Direct stores share the computed state address differently, even as a chained assignment
+PileDriver_InitializeInteraction	left	Direct state assignment moves the zero load across the actor address load
+PileDriver_TickLifecycle	left	Returning zero changes the tail after the original void particle call
+PileDriver_InitializeLifecycle	left	Direct assignments change the load order and the destination address register in initialization
+PileDriverSubject_ApplyContact	left	A direct mask emits the flags load before the mask materialization
+RoamingObject_SetState	left	The ROM copies all three callbacks to its stack before indexing
+RoamingObject_OnDamage	left	A direct nested store uses a different base offset for the listener flags
+RoamingObject_ApplyImpulse	left	The direct flags expression collapses the listener base and the word offset
+RoamingObject_InitializePosition	changed	Use the terrain position type directly throughout initialization
+RoamingObjectB_SetState	left	The ROM copies all three callbacks to its stack before indexing
+RoamingObjectB_OnDamage	left	A direct nested store uses a different base offset for the listener flags
+RoamingObjectB_ApplyImpulse	left	The direct flags expression collapses the listener base and the word offset
+RoamingObjectB_InitializePosition	changed	Use the terrain position type directly throughout initialization
+BouncingBomb_ApplyContactImpulse	left	Direct call arguments reverse the coordinate address formation and change temporary allocation
+BouncingBomb_Allocate	left	A direct bit test removes explicit boolean materialization and changes the loop
+BouncingBomb_Spawn	left	Removing the pointer alias changes register lifetimes across animation and collider calls
+BouncingBomb_UpdatePool	left	Direct mask tests remove the in-loop boolean sequence and change the mask load order
+BouncingBomb_GetNearbyHeading	left	The ROM materializes TRUE or FALSE in a separate branch before testing the slot
+BouncingBomb_SpawnFromScript	left	Direct fill changes control-word scheduling, while scalar zeroes remove the ROM fill call
+SceneState_IncrementCounters	left	The fourth counter saturates at both ends of a signed range and a single clamp expression changes its branch order
+SlotPool_UpdateActiveSlots	left	Direct dispatch reverses the operands of the indexed slot address add
+WoodenCrate_UpdateShake	changed	Advance the sample index separately and use one table pointer for both shake offsets

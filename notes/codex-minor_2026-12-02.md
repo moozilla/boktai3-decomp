@@ -39,3 +39,24 @@ in the ROM. At 080045B0 the default and known-type cases each call the push
 sound even though the sound IDs coincide. At 0801F3CC both terrain flag
 writes survive. A direct callback field store at 080050AC forms its address
 before loading the handler, while the ROM loads the handler first.
+
+## Second checkpoint
+
+The pass reached 081000C0 with 225 rows attempted (28.7% of the queue),
+64 changed and 161 left. All source changes passed their unit ROM and
+concessions checks.
+
+- The tether actor now uses the shared display-position field. All 2,259
+  header dependents matched after correcting a stale ELF symbol lookup.
+  The checker uses the current function address from the symbol table
+  when a renamed symbol also occurs at an earlier address in the ELF.
+- The pile-driver state machines share the parent layout for screen
+  presentation, particle pools, palette state and scheduled callbacks.
+  All 125 dependents of the two pile-driver headers matched. The legacy
+  time-palette API still takes its own pointer type at the API boundary.
+- Both roaming-object initializers now use the terrain position type
+  throughout. Keeping a typed local address for the terrain queries
+  preserves the ROM's address calculation.
+- The wooden-crate shake reads the random table through one pointer and
+  advances the cursor before each lookup. A direct global table lookup
+  changed when the compiler loaded the table address.
