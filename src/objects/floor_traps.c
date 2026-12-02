@@ -427,7 +427,7 @@ void FloorTrap_StepPress(struct TileTrigger *trigger)
 
 void FloorTrap_StepActivation(struct TileTrigger *trigger)
 {
-    struct TileTrigger *self = trigger;
+    struct ContactSwarmSprite *sprite = &trigger->sprite;
     struct TileTriggerManager *manager = gTileTriggerManager;
     if (trigger->timer > 30) {
         if (trigger->forced) {
@@ -441,8 +441,8 @@ void FloorTrap_StepActivation(struct TileTrigger *trigger)
                     break;
             }
         }
-        if (PlayerCue_StepSequenceEnded(&self->sprite, &trigger->animation)) {
-            self->sprite.flags |= 1;
+        if (PlayerCue_StepSequenceEnded(sprite, &trigger->animation)) {
+            sprite->flags |= 1;
             trigger->state = 1;
             trigger->timer = 0;
             return;
