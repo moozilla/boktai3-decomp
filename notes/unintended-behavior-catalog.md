@@ -63,3 +63,31 @@ apply or clear an item. The 51 keypad samples of the 16 consumable IDs at
 `0203C4A0`, their packed states at `0203C500`, and the player's life pair at
 `0200B648` were identical. The before and after screenshots were pixel-identical.
 [Empty item replay](../tests/glitch/empty-item-use.txt).
+
+## Rank 1-2 (code-confirmed) — tether "nearby" check qualifies in the bounding-box corners
+
+`TetherRing_IsTetherNearby` (`src/effects/particles/tether_rings/TetherRing_IsTetherNearby.c`)
+is meant to test whether the tether is inside a circle of radius ~128 around a proximity emitter:
+
+    dx = abs(tether->x - emitter->x);  dz = abs(tether->z - emitter->z);
+    if (dx > 127 || dz > 127) return 0;        // outside the 127x127 box
+    if (dx*dx + dz*dz <= 16383) return 1;      // inside the circle
+    // tether inside the box but OUTSIDE the circle: falls off the end,
+    // returns the leftover r0 = the non-NULL tether pointer -> caller reads "nearby = true"
+
+So in the four corners of the bounding box (both |dx| and |dz| in roughly 91..127, with
+dx*dx + dz*dz > 16383), the circle test fails but the function returns a non-zero pointer, and
+every caller treats that as "inside the ring." Callers that this gates:
+`TetherRing_InitializeFromScript.c:44,56` (ring activates) and `TetherRing_TickActive.c:5,15`
+(ring stays active / tether counts as present). The decomp's own UBFIX note records that returning
+a clean 0 here desynced the port against the ROM at scene 3148 (t77 tick 263,558), confirming the
+stale-pointer path is taken during real play.
+
+Effect rank: the mechanism is confirmed from source and from the port/ROM desync; it is a genuine
+logic error (a circular range check that degrades to a square-plus-stale-pointer in the corners).
+An on-screen player-reachable demonstration is NOT yet captured: `tests/glitch/tether-ring-corner.txt`
+(save 0015, scene 3107) lights the coffin from INSIDE the circle (the result probe at `08051BCE`
+returns a clean `0x1`, not the fall-off-end pointer), so that replay shows ordinary activation, not
+the corner case. To demonstrate the bug on screen, position the tether at a box corner
+(|dx|,|dz| ~= 100,100) relative to a ring emitter and show the ring activating; the probe r0 at
+`08051BCE` should read a `0200xxxx` pointer rather than `0x00000001`.
