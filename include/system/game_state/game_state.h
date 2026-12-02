@@ -77,7 +77,8 @@ struct GameState {
     u8 unk568[0x2];
     u16 counter56A; /* (guess) capped at 9999 */
     u16 counter56C; /* (guess) capped at 9999 */
-    u8 unk56E[0x6];
+    u16 popbudDefeatCount;
+    u8 unk570[4];
     u16 counter574; /* (guess) capped at 9999 */
     u16 counter576; /* (guess) capped at 9999 */
     u8 unk578[0x4];
