@@ -181,6 +181,7 @@ void SceneActorControl_SettleRotation(struct RoomActor *actor, s32 elapsed)
     struct RotatingDrawable *drawable = actor->drawable;
     s32 angle;
     u32 previous;
+    const struct RotatingDrawable *current;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         drawable->flags |= 2;
         axe->trailSpinRate = 12;
@@ -190,12 +191,11 @@ void SceneActorControl_SettleRotation(struct RoomActor *actor, s32 elapsed)
     Axe_EmitMotionTrail(actor);
     previous = drawable->angle;
     drawable->angle = previous - axe->trailSpinRate;
-    if ((s32)previous < ((struct RotatingDrawable *)actor->drawable)->angle)
+    current = actor->drawable;
+    if ((s32)previous < current->angle)
         Sound_PlaySong(0x169);
     if (elapsed > 29) {
-        s32 magnitude = angle;
-        if (magnitude < 0)
-            magnitude = -magnitude;
+        s32 magnitude = angle < 0 ? -angle : angle;
         if (magnitude <= 12) {
             drawable->angle = 0;
             actor->stepDone = 1;
