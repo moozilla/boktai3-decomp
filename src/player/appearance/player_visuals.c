@@ -1438,7 +1438,7 @@ void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *en
     p->statModifierContext.statBOverrideEnabled = 0;
     p->statModifierContext.actionDuration = descriptor.duration;
     p->statModifierContext.actionPhase =
-        Player_GetEquipmentValue((const struct SceneInputItemDescriptor *)&descriptor);
+        Player_GetEquipmentValue(&descriptor);
     Player_BuildActionModifiers(p, &p->statModifierContext, &descriptor);
     if (p->statModifierContext.actionKind == 0x30)
         p->actionCallback = Player_UpdateAttachedAttackCharge;
