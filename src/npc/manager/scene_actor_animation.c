@@ -527,16 +527,16 @@ int Actor_BeginScriptControl(void)
     struct SceneActor *actor;
     if (!gSceneActorListManager)
         return -1;
-    actor = Actor_FindById(gSceneActorListManager, Script_GetKeywordValue(0x6e, 0));
+    actor = Actor_FindById(gSceneActorListManager, Script_GetKeywordValue('n', 0));
     if (!actor)
         return -1;
-    if (Script_SeekToKeyword(0x64)) {
+    if (Script_SeekToKeyword('d')) {
         int value = Script_GetValue();
         actor->body.direction = value;
         actor->facing8 = SceneFacing_EightWay(value);
         actor->facing4 = SceneFacing_FourWay(value);
     }
-    if (Script_SeekToKeyword(0x72)) {
+    if (Script_SeekToKeyword('r')) {
         actor->routeId = Script_GetValue();
         actor->routeMode = Script_GetValue();
         actor->routePoint = Script_GetValue();
@@ -544,19 +544,19 @@ int Actor_BeginScriptControl(void)
                              (u8)actor->routePoint);
         Path_GetPointPosition(&actor->body.position, actor->route.point, actor->routePoint);
     }
-    if (Script_SeekToKeyword(0x62)) {
+    if (Script_SeekToKeyword('b')) {
         actor->modeA = Script_GetValue();
         actor->modeB = Script_GetValue();
         actor->modeValue = Script_GetValue();
     }
-    if (Script_SeekToKeyword(0x74))
+    if (Script_SeekToKeyword('t'))
         actor->script = Script_GetValue();
-    if (Script_SeekToKeyword(0x48)) {
+    if (Script_SeekToKeyword('H')) {
         actor->interaction.turning.firstDirection = Script_GetValue();
         actor->interaction.turning.secondDirection = Script_GetValue();
         actor->interaction.turning.turnState = 255;
     }
-    if (Script_SeekToKeyword(0x75))
+    if (Script_SeekToKeyword('u'))
         actor->enabled = Script_GetValue();
     if (actor->routeId >= 0)
         Actor_SetScriptState(actor, SceneCharacter_GetPathNodeState(actor));
