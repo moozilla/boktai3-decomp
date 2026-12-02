@@ -27,6 +27,7 @@ versioned projection and entry tracing.
 | b40 | 205651 | Scene 3931 advances from story 97 to 98. The run reaches story 99 and returns from 3949 to 3938. |
 | b44 | 212210 | The sliding-door route from White Forest scene 3949 reaches room 3955 with story 99 and life 55. |
 | Nidhoggr approach | 1863 | The 0045 smoke sequence followed by Up produces a contact hit in scene 4906. Player HP falls from 320 to 274. |
+| Nidhoggr duel exchange | 2398 | Checkpoint 0046 reaches the live duel in scene 4915. The first sword hit lowers boss HP from 1198 to 1071. The closing hit lowers player HP from 245 to 211. |
 | Nidhoggr gun selection | 2443 | Quick Change selects gun slot 8 from sword slot 0. Shots from the arena edge leave energy at 230, down from 250. |
 | Ratatosk arena opening | 5348 | Checkpoint 0064 leads through scene 5952 to the arena in scene 5965 at story 170. Ratatosk's opening hit lowers player HP from 410 to 372. |
 | Bronze Armor exchange | 3770 | Checkpoint 0004 leads through the north door into scene 2803 at story 23. Armor hits the player, and a sword hit lowers the same Armor actor's HP from 360 to 344 at poll 3752. |
@@ -53,6 +54,15 @@ arena edge at x 3871 while the targeted parts stay around x 2900. The melee
 approach stops at the edge and the tested gun route leaves total boss HP at
 6609. A shot or approach that reaches an active part is still needed to
 exercise its reaction.
+
+Checkpoint 0046 starts at the live Nidhoggr duel in scene 4915, after
+the preceding form in scene 4906. Up+Right approaches its damage
+collider. The selected sword hit reaches
+`NidhoggrDuel_OnDamageCollision` (08029870) at poll 2318.
+Both engines observe boss actor 53 drop from HP 1198 to 1071 at
+poll 2319. The replay closes at poll 2398 in 0.070 minutes with
+the boss at HP 817 and player HP 211. The other three ranked duel
+callbacks remain unwitnessed.
 
 The Ratatosk battle in scene 5965 gives a separate route from the dream
 appearance in t77. The ordinary checkpoint replay reaches
