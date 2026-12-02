@@ -84,9 +84,10 @@ the switch with one shot.
 The Sabata recipes sidestep the opening lunge and use the center column to
 draw later passes through the sunlit patch. The Nidhoggr recipe defeats the
 interior form by spacing each sword attack until its damage collider opens.
-The exterior recipes clear both waves of parts with cannon shots timed
-between sweeps. Clips start at the first action caption in the measured
-segment and play at normal speed for up to one minute.
+The exterior recipes clear both waves between sweeps, then cross the
+temporary bridge to finish the weak points and reach the interior.
+Clips start at the first action caption in the measured segment and
+play at normal speed for up to one minute.
 The ledger recipes and reviewed endpoints are listed in [Pilot coverage
 recipes](coverage.md).
 

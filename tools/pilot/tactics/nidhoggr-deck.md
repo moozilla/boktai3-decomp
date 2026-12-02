@@ -37,3 +37,16 @@ main deck. Two separate reload cycles are needed for the last two parts
 in the recorded route. When the last part's seeking shot blocks the
 middle cannon, wait up north near z2300 before returning to fire.
 The cannon's shell passes clear and disables the last part.
+
+After the second wave, leave the homing projectile on the main deck
+and wait near z3070. The bridge drops across row 11. Wait at about
+x4124, z2944 until after its impact, then walk west along the center.
+Its temporary cells take shape before Django reaches the gap.
+
+During the 600-poll vulnerability window, reach the gallery's north
+edge and face each weak point once. Ten separate Saber hits at each
+point are faster than using the full combo. Reusing the current facing
+also avoids spending a poll to turn between hits. Once both groups are
+empty, step south to z2890 before crossing east. The nominal row
+boundary at z2816 is too close to the edge to cross. Reach x3840 before
+retraction begins or the scripted defeat catches Django on the gallery.

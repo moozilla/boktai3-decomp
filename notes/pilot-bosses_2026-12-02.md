@@ -48,6 +48,15 @@ the middle shell in several trials. Drawing it north before returning
 to the middle let the next shell reach the part and advance to mode 5.
 The original-ROM projection agrees from boot through 4,221 polls.
 
+The final bank 0045 take steps south during the withdrawal, waits outside
+the bridge's landing area, and crosses into the gallery once the impact
+is past. Two separate 1,231-HP groups open for 600 polls. The original
+three-hit combo route connected but used too much time to get back.
+Repeated single strikes after one turn per target left enough time to
+cross the bridge again just before retraction. All twenty hits connected.
+Django reached the interior with all 320 life, no healing and no measured
+exposure. The original-ROM projection agrees across 5,879 polls.
+
 In the Hresvelgr arena, bank 0023 offers Dark Trance, and the Solar Trance
 slot is empty. Dark Trance did not reach the airborne target in the trial.
 From the central root, a short Spread shot at a low pass took 2 HP with

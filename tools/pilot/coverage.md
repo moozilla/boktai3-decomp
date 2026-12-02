@@ -161,3 +161,18 @@ scene 4906, story 143, saved and active life 320, position (4448, 256, 2704),
 no held keys and all three presence bits. The projection agrees across
 4,221 polls. The normal-speed clip is
 `build/pilot/video/nidhoggr-deck-second-phase.mp4`.
+
+## Nidhoggr deck defeat
+
+`pilot-nidhoggr-deck-defeat.json` loads bank 0045 and plays both cannon
+phases before the measured bridge take. Django crosses after the bridge
+lands, delivers ten Saber hits to each weak point, and returns to the
+deck before retraction. The take scores 20/20 strikes with zero damage,
+healing or exposure in 1,654 measured game frames.
+
+The measured start is poll 4219. At closing poll 5878, both engines show
+scene 4915, story 143, saved and active life 320, position (2944, 256, 3712),
+no held keys and all three presence bits. The projection matches across
+5,879 polls. Standalone witnesses also compare both body HP groups and
+the bridge and attack states. The normal-speed clip is
+`build/pilot/video/nidhoggr-deck-defeat.mp4`.
