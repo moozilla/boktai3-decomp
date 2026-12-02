@@ -63,5 +63,9 @@ In the Hresvelgr arena, bank 0023 offers Dark Trance, and the Solar Trance
 slot is empty. Dark Trance did not reach the airborne target in the trial.
 From the central root, a short Spread shot at a low pass took 2 HP with
 zero damage to Django or Trinity. A longer charge missed the same opening.
-The full fight still depends on finding a stronger repeatable source of
-boss damage while protecting Trinity through later gusts.
+At ten sun bars, standing on the far east rim puts the skylight beneath
+the west-side flight. Four passes remove 200 HP while Django and Trinity
+stay unharmed. The original ROM matches over 3,657 polls. Switching to
+the south rim after the gust produced another 50-HP hit on the port.
+The original ROM takes a boundary attack at frame 4692 and pushes
+Django north, so the fifth hit is outside the verified route.

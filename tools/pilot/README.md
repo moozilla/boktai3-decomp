@@ -71,7 +71,8 @@ actor's state machine to decide where to move and when to attack. Store useful
 repeatable timing or positioning in `tactics/`. To retry a fight, checkpoint
 before it, try an approach, and rewind before taking another line. Set the
 fight objective before playing and give the whole encounter its own window.
-The Hresvelgr recipes cover the first gust and an elevated sword opening.
+The Hresvelgr recipes cover the first gust, an elevated sword opening
+and four passes through the skylight.
 The Ancient Tree recipe
 crosses scene 3478 on the moving floors with the coffin, then exits through CD23.
 The White Forest recipe turns off the fire corridor and brings the Bomber

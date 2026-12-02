@@ -176,3 +176,19 @@ no held keys and all three presence bits. The projection matches across
 5,879 polls. Standalone witnesses also compare both body HP groups and
 the bridge and attack states. The normal-speed clip is
 `build/pilot/video/nidhoggr-deck-defeat.mp4`.
+
+## Hresvelgr skylight
+
+`pilot-hresvelgr-skylight.json` loads ordinary bank 0023 at story 82.
+After the first gust, Django goes around the far edge of the skylight
+with a full Sun Gauge. Four passes through the light take Hresvelgr from
+1,019 to 819 HP. Over 876 measured polls, Django stays at 145/220,
+Trinity takes no thorn hits, and attack-area exposure is zero. Django
+uses no weapon attacks or healing.
+
+The measured start is poll 2779, after allowing the sun sensor to settle.
+At closing poll 3656, both engines show scene 3588, story 82, saved and
+active life 145, position (4076, 512, 3698), neutral keys and all three
+presence bits. The ledger projection agrees across 3,657 polls. The
+standalone checks also include the Sun Gauge, Hresvelgr's HP and Trinity's
+position and thorn hits. The clip is `build/pilot/video/hresvelgr-skylight.mp4`.
