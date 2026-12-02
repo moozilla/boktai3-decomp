@@ -7796,12 +7796,12 @@ src/player/cutscene/player_script_stats.c	Script_ReadPositionOption	natural			3b
 src/player/effects/action_flash/ActionFlashBurst_Create.c	ActionFlashBurst_Create	natural			a96dc9c21714	98f22bff27
 src/player/effects/action_flash/ActionFlashBurst_RemoveGlowSprite.c	ActionFlashBurst_RemoveGlowSprite	natural			9eeb2144fd06	98f22bff27
 src/player/effects/action_flash/ActionFlashBurst_RemovePrimarySprites.c	ActionFlashBurst_RemovePrimarySprites	natural			48ef31c19a4e	98f22bff27
-src/player/effects/action_flash/ActionFlash_Destroy.c	ActionFlash_Destroy	minor	naming	Declared `u32 ActionFlash_Destroy` never returns a value and takes a placeholder `struct ParticleEffect` with `pad1C[0x94]`.	47a2432ab6ac	98f22bff27
+src/player/effects/action_flash/ActionFlash_Destroy.c	ActionFlash_Destroy	natural			ee3418764919	ce09ec843b
 src/player/effects/action_flash/ActionFlash_Initialize.c	ActionFlash_Initialize	natural			d9a950b5ec43	98f22bff27
-src/player/effects/action_flash/ActionFlash_Update.c	ActionFlash_Update	minor	naming	Declared `u32 ActionFlash_Update` falls off the end and relies on padded `active12C`/`activeB0`/`active13A` fields.	2ec2f470e710	98f22bff27
+src/player/effects/action_flash/ActionFlash_Update.c	ActionFlash_Update	natural			3f7d82cbdec3	ce09ec843b
 src/player/effects/action_flash/OrbitEffect_Initialize.c	OrbitEffect_Initialize	contrived	parked-constant,pointer-temp	`one = 1;` is a parked literal used in `g->a.flags |= one;` and `s2->flags |= one;`, and `s2 = &g->b;` is a one-use pointer temp.	65e82bde6abe	98f22bff27
 src/player/effects/action_flash/PlayerEffect_UpdatePhaseCallback.c	PlayerEffect_UpdatePhaseCallback	minor	control-flow,pointer-temp	`if (!effect->active) { ... if (!effect->active) return; }` re-tests the flag and `void **callback = &effect->callback;` wraps a single field in a block.	a0a6eaec0c02	98f22bff27
-src/player/effects/action_flash/TimedSprite_UpdateFrames.c	TimedSprite_UpdateFrames	minor	pointer-temp	`sprite = &effect->sprite; sprite->frame = frame;` then `effect->sprite.flags |= 1;` mixes both forms.	f25e6712e96b	98f22bff27
+src/player/effects/action_flash/TimedSprite_UpdateFrames.c	TimedSprite_UpdateFrames	natural			3f852a9bf586	ce09ec843b
 src/player/effects/action_flash/sub_082366A8.c	sub_082366A8	contrived	pointer-temp,parked-constant,decl-order	Locals `start`, `lo`, `c`, `flag`, `fill = 0x3DEF` feed a hand-rolled `do { *c = fill; c--; } while ((s32)c >= (s32)lo);` fill loop.	a1f3dd585fde	98f22bff27
 src/player/effects/action_flash/sub_08236790.c	sub_08236790	natural			72c1cc88650e	386e081d44
 src/player/effects/attack/PlayerAttackEffect_AllocateParticle.c	PlayerAttackEffect_AllocateParticle	minor	pointer-temp,control-flow	`slot->angle = angle + 64;` / `angle - 64;` then `slot->angle &= 255;` plus parallel `slot++`, `state++`, `i++` and `(effect->sprites + i)->flags` mix indexing styles.	8d8b0c01bf5e	98f22bff27
@@ -7809,10 +7809,10 @@ src/player/effects/attack/PlayerAttackEffect_Create.c	PlayerAttackEffect_Create	
 src/player/effects/attack/PlayerAttackEffect_Destroy.c	PlayerAttackEffect_Destroy	natural			5c8fad3b4b9e	98f22bff27
 src/player/effects/attack/PlayerAttackEffect_EmitPaletteBaseTrail.c	PlayerAttackEffect_EmitPaletteBaseTrail	contrived	control-flow,decl-order,odd-helper	`goto done;` jumps, duplicated `if (*p->side)` branches with `s32 k = -256;` / `k = 256;` parked constants, `a64 = temporary;` temps, and both `shift12` and `shift_distance` helpers doing the same thing.	03d54c0d10b4	98f22bff27
 src/player/effects/attack/PlayerAttackEffect_EmitPaletteFiveTrail.c	PlayerAttackEffect_EmitPaletteFiveTrail	minor	control-flow,odd-helper	`if (p->frame > 4) goto done;` and the duplicate `shift12`/`shift_distance`/unused-style `mask8` helpers.	925e8c68c0c8	98f22bff27
-src/player/effects/attack/PlayerAttackEffect_EmitPaletteFourTrail.c	PlayerAttackEffect_EmitPaletteFourTrail	minor	control-flow,odd-helper	Three separate `goto done;` exits and duplicate `shift12`/`shift_distance` helpers, with a comment about steering the compiler's reload.	8491841cca39	98f22bff27
-src/player/effects/attack/PlayerAttackEffect_EmitPaletteThreeTrail.c	PlayerAttackEffect_EmitPaletteThreeTrail	minor	control-flow,odd-helper	Three separate `goto done;` exits and duplicate `shift12`/`shift_distance` helpers, with a comment about steering the compiler's reload.	80e85ff08175	98f22bff27
-src/player/effects/attack/PlayerAttackEffect_EmitPaletteTwoTrail.c	PlayerAttackEffect_EmitPaletteTwoTrail	minor	control-flow,odd-helper	Three separate `goto done;` exits and duplicate `shift12`/`shift_distance` helpers, with a comment about steering the compiler's reload.	fefebe9c5bbc	98f22bff27
-src/player/effects/attack/PlayerAttackEffect_EmitPaletteZeroTrail.c	PlayerAttackEffect_EmitPaletteZeroTrail	minor	control-flow,odd-helper	Three separate `goto done;` exits and duplicate `shift12`/`shift_distance` helpers, with a comment about steering the compiler's reload.	71c453dcc4c4	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteFourTrail.c	PlayerAttackEffect_EmitPaletteFourTrail	contrived	odd-helper,cast-noise,magic-numbers	Duplicate sign-symmetric shifters plus a u16 wrapper (`static inline u16 mask8(s32 x)`, `shift12` and `shift_distance` doing the same thing) and a raw table address cast (`*(u16 *)((gRandomIndex << 1) + RANDOM_TABLE_ADDR)`) read as compiler steering.	d6a6e520380a	ce09ec843b
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteThreeTrail.c	PlayerAttackEffect_EmitPaletteThreeTrail	contrived	odd-helper,cast-noise,magic-numbers	Duplicate sign-symmetric shifters plus a u16 wrapper (`static inline u16 mask8(s32 x)`, `shift12` and `shift_distance` doing the same thing) and a raw table address cast (`*(u16 *)((gRandomIndex << 1) + RANDOM_TABLE_ADDR)`) read as compiler steering.	732ff9b297e5	ce09ec843b
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteTwoTrail.c	PlayerAttackEffect_EmitPaletteTwoTrail	contrived	odd-helper,cast-noise,magic-numbers	Duplicate sign-symmetric shifters plus a u16 wrapper (`static inline u16 mask8(s32 x)`, `shift12` and `shift_distance` doing the same thing) and a raw table address cast (`*(u16 *)((gRandomIndex << 1) + RANDOM_TABLE_ADDR)`) read as compiler steering.	85aa8d9b0f87	ce09ec843b
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteZeroTrail.c	PlayerAttackEffect_EmitPaletteZeroTrail	contrived	odd-helper,cast-noise,magic-numbers	Duplicate sign-symmetric shifters plus a u16 wrapper (`static inline u16 mask8(s32 x)`, `shift12` and `shift_distance` doing the same thing) and a raw table address cast (`*(u16 *)((gRandomIndex << 1) + RANDOM_TABLE_ADDR)`) read as compiler steering.	07fae5bd3ec8	ce09ec843b
 src/player/effects/attack/PlayerAttackEffect_Initialize.c	PlayerAttackEffect_Initialize	natural			e7a7f350035e	98f22bff27
 src/player/effects/attack/PlayerAttackEffect_SetDefaultPaletteSource.c	PlayerAttackEffect_SetDefaultPaletteSource	natural			3555727e55a1	386e081d44
 src/player/effects/attack/PlayerAttackEffect_SetElementMode.c	PlayerAttackEffect_SetElementMode	natural			2f98f6688e3b	386e081d44
@@ -7858,14 +7858,14 @@ src/player/effects/particle_cloud/sub_081D36D4.c	sub_081D36D4	natural			c955acb7
 src/player/effects/particle_cloud/sub_081D3704.c	sub_081D3704	contrived	control-flow	Contains an empty loop `for (i = 0; i < 40; i++) ;` that does nothing.	2083be1e85e3	98f22bff27
 src/player/effects/recoil_puffs/RecoilPuffPool_ClearInstance.c	RecoilPuffPool_ClearInstance	natural			ab20171b3d91	98f22bff27
 src/player/effects/recoil_puffs/RecoilPuffPool_DestroyTask.c	RecoilPuffPool_DestroyTask	natural			372bfd2c45b9	98f22bff27
-src/player/effects/recoil_puffs/RecoilPuffPool_GetOrCreate.c	RecoilPuffPool_GetOrCreate	minor	cast-noise	`Task_SetCallbacks(p, (void (*)(void))RecoilPuffPool_UpdateTask,` casts function pointers to fit an untyped prototype.	41fce5924c85	386e081d44
+src/player/effects/recoil_puffs/RecoilPuffPool_GetOrCreate.c	RecoilPuffPool_GetOrCreate	natural			b89978d025b2	ce09ec843b
 src/player/effects/recoil_puffs/RecoilPuffPool_Init.c	RecoilPuffPool_Init	natural			31d38ea9d2e1	386e081d44
 src/player/effects/recoil_puffs/RecoilPuffPool_UpdateTask.c	RecoilPuffPool_UpdateTask	natural			e0635bf54463	98f22bff27
 src/player/effects/recoil_puffs/RecoilPuff_Spawn.c	RecoilPuff_Spawn	natural			458990be27ef	98f22bff27
 src/player/effects/recoil_puffs/RecoilPuff_Update.c	RecoilPuff_Update	natural			a8555447317f	98f22bff27
 src/player/effects/recoil_puffs/sub_08237280.c	sub_08237280	natural			95b16f23697d	98f22bff27
 src/player/effects/spiral_trail/ActorAttachment_Create.c	ActorAttachment_Create	natural			aa80e559b42d	98f22bff27
-src/player/effects/spiral_trail/ActorAttachment_Initialize.c	ActorAttachment_Initialize	minor	cast-noise	Passes `(const struct ContactPosition *)&p->parent->position` through a cast to reach a differently typed position.	ea97f6438156	98f22bff27
+src/player/effects/spiral_trail/ActorAttachment_Initialize.c	ActorAttachment_Initialize	minor	naming	Parameters are named `u32 a, u32 b` (`p->emissionLimit = a; p->fadeLimit = b;`) instead of what they are.	3ab25f39d1ab	ce09ec843b
 src/player/effects/spiral_trail/AttachmentSprite_Setup.c	AttachmentSprite_Setup	minor	parked-constant,cast-noise	Parks `fill = 0x3DEF;` in a local and switches on `u16 kind` with `(u8)kind == 0` casts.	cb976c491d43	98f22bff27
 src/player/effects/spiral_trail/RadialBurstEffect_BlendPaletteTowardWhite.c	RadialBurstEffect_BlendPaletteTowardWhite	minor	parked-constant,cast-noise	Parks `u32 mask = 31;` and extracts channels with `((color << 16) >> 21) & mask`.	f597ab67e9d4	98f22bff27
 src/player/effects/spiral_trail/SpiralTrail_AdvanceFrame.c	SpiralTrail_AdvanceFrame	natural	magic-numbers		9fe13e1641cf	98f22bff27
@@ -7889,7 +7889,7 @@ src/player/effects/spiral_trail/moving_glyph.c	MovingSprite_Initialize	minor	dec
 src/player/effects/spiral_trail/moving_glyph.c	MovingSprite_UpdateDelay	natural			92044b5abddf	98f22bff27
 src/player/effects/spiral_trail/moving_glyph.c	MovingSprite_UpdateMotion	natural			f254ad9313b9	98f22bff27
 src/player/effects/spiral_trail/sub_08236DC4.c	sub_08236DC4	natural			f371ec6f86dd	98f22bff27
-src/player/effects/spiral_trail/sub_08236F48.c	sub_08236F48	minor	cast-noise	Casts `*(const struct ContactPosition *)&p->parent->position` to copy the parent position.	a8f99a19598e	98f22bff27
+src/player/effects/spiral_trail/sub_08236F48.c	sub_08236F48	natural			8dd6a54818c1	ce09ec843b
 src/player/gun/Player_ConfigureActionSelectionDisplay.c	Player_ConfigureActionSelectionDisplay	contrived	control-flow,magic-numbers,value-reuse	Discards the result of `Player_GetSpecialAttackDescriptor(...)`, tests `if (!p)` after already dereferencing p, and branches on `statBOverrideEnabled` twice with repeated `SetVariant` calls.	8acdeb7e217a	98f22bff27
 src/player/gun/Player_IsStatBBelow.c	Player_IsStatBBelow	minor	control-flow	Has the duplicated branch `else if (... == 7) value = gGameState->unk77C; else value = p->currentStatB;` that repeats the first arm.	33d560895efc	98f22bff27
 src/player/gun/Player_OnChargedAttackExit.c	Player_OnChargedAttackExit	natural			384cc7f294a5	98f22bff27
@@ -7908,7 +7908,7 @@ src/player/interaction/Player_CanRecoverResourceWhileUnflagged.c	Player_CanRecov
 src/player/interaction/Player_ConstrainTetherTarget.c	Player_ConstrainTetherTarget	contrived	cast-noise,union-or-alias,control-flow	Uses a bitfield `struct PackedVec candidate` cast back with `(struct SceneVec *)&candidate`, and repeats `if (!TetherActor_GetStatusFlags()) candidate.y = heightAt(...)` in both branches.	ebe2486d6faa	98f22bff27
 src/player/interaction/Player_InvokeStoredCallback.c	Player_InvokeStoredCallback	natural			da18457508d2	98f22bff27
 src/player/interaction/Player_SetActionOrigin.c	Player_SetActionOrigin	natural			fa742a99ee37	98f22bff27
-src/player/interaction/Player_TestTetherTarget.c	Player_TestTetherTarget	minor	cast-noise,control-flow	Computes `properties(candidate)` twice and reads flags via `*(u16 *)(p + 2)` with a local `struct Map`.	55754cf36f79	98f22bff27
+src/player/interaction/Player_TestTetherTarget.c	Player_TestTetherTarget	minor	magic-numbers,value-reuse	Looks the cell up twice (`cell = properties(candidate);` repeated after the flag checks) and uses bare masks like `flags & 0x800`.	fc81f234cfe5	ce09ec843b
 src/player/interaction/Player_UpdateFlaggedResourceRecovery.c	Player_UpdateFlaggedResourceRecovery	natural	magic-numbers		cb36eb511f50	98f22bff27
 src/player/interaction/Player_UpdateHeldEnergyBurst.c	Player_UpdateHeldEnergyBurst	natural	magic-numbers		b92ad7c37035	98f22bff27
 src/player/interaction/Player_UpdateHeldInteraction.c	Player_UpdateHeldInteraction	natural	magic-numbers		e9d56c54197a	98f22bff27
@@ -7930,7 +7930,7 @@ src/player/motions/Player_UpdateAlternateFormCue.c	Player_UpdateAlternateFormCue
 src/player/motions/Player_UpdateAttachmentCue.c	Player_UpdateAttachmentCue	minor	parked-constant	`s32 facing = 7; facing &= direction;` parks a mask in a local.	1b398ab7d9cf	98f22bff27
 src/player/motions/Player_UpdateBriefAction.c	Player_UpdateBriefAction	natural			782d6f67107f	98f22bff27
 src/player/motions/Player_UpdateChargeMotion.c	Player_UpdateChargeMotion	natural			451957bde79a	386e081d44
-src/player/motions/Player_UpdateChargedBurst.c	Player_UpdateChargedBurst	minor	cast-noise,union-or-alias	`pos = *(struct BurstPosition *)&p->position;` copies the position through a bitfield view.	f814e1903a51	98f22bff27
+src/player/motions/Player_UpdateChargedBurst.c	Player_UpdateChargedBurst	minor	magic-numbers	Bare numbers throughout, e.g. `p->actionEighteenParameter = 0x171;` and `Sound_PlaySong(0x306);`.	f47fbad22ed6	ce09ec843b
 src/player/motions/Player_UpdateContactKnockdown.c	Player_UpdateContactKnockdown	minor	value-reuse	`p->terrainRecoveryCounter = 0;` stored inside a branch already testing `p->terrainRecoveryCounter == 0`.	1e848b439b2d	98f22bff27
 src/player/motions/Player_UpdateCountdownAnimation.c	Player_UpdateCountdownAnimation	natural			f82a8b06093e	98f22bff27
 src/player/motions/Player_UpdateDeathSequence.c	Player_UpdateDeathSequence	natural			fd44cec9a392	98f22bff27
@@ -7949,12 +7949,12 @@ src/player/motions/Player_UpdateOddDirectionPose.c	Player_UpdateOddDirectionPose
 src/player/motions/Player_UpdatePoseRecovery.c	Player_UpdatePoseRecovery	natural			5a6a4c9399d9	98f22bff27
 src/player/motions/Player_UpdateRearSpiralCue.c	Player_UpdateRearSpiralCue	natural			a2cb7df3cd89	98f22bff27
 src/player/motions/Player_UpdateRecoilMotion.c	Player_UpdateRecoilMotion	natural			d702a33a2acd	98f22bff27
-src/player/motions/Player_UpdateScaleTransition.c	Player_UpdateScaleTransition	minor	pointer-temp	`struct AnimSprite *animation; ... animation = &p->animation; animation->flags |= 2;` mixed with direct `p->animation.scaleY` use.	1c2a40f2f103	98f22bff27
+src/player/motions/Player_UpdateScaleTransition.c	Player_UpdateScaleTransition	contrived	flag-accessor,magic-numbers	Several mask-taking accessors beside a direct write to the same field: `Player_AddStatusFlags(p, 0x40000); p->statusFlags |= 0x1100; Player_AddControlFlags(p, 28);`.	78d869fd1319	ce09ec843b
 src/player/motions/Player_UpdateSpiralAfterglow.c	Player_UpdateSpiralAfterglow	natural			61957207aedf	98f22bff27
-src/player/motions/Player_UpdateSpiralBurst.c	Player_UpdateSpiralBurst	minor	cast-noise,union-or-alias	`pos = *(struct BurstPosition *)&p->position;` copies the position through a bitfield view.	41393c71e3a2	98f22bff27
-src/player/motions/Player_UpdateSpiralDisorientation.c	Player_UpdateSpiralDisorientation	minor	cast-noise	`p->animation.position = *(struct ContactPosition *)&p->position;` cast to copy position.	faf3630dce2e	98f22bff27
+src/player/motions/Player_UpdateSpiralBurst.c	Player_UpdateSpiralBurst	minor	magic-numbers	Bare numbers throughout, e.g. `ActorSequence_Begin(p, 0x11, 3);` and `p->actionEighteenParameter = 0x173;`.	2523f3638d4b	ce09ec843b
+src/player/motions/Player_UpdateSpiralDisorientation.c	Player_UpdateSpiralDisorientation	contrived	flag-accessor,magic-numbers,cast-noise	Mask accessors plus a hand-computed palette pointer: `Player_AddStatusFlags(p, 0x100000);` and `p->animation.palette = (u16 *)(gPaletteBankData + (p->animation.paletteBank << 5));`.	5ae4da3961ff	ce09ec843b
 src/player/motions/Player_UpdateSpiralRelease.c	Player_UpdateSpiralRelease	natural			065658db7568	98f22bff27
-src/player/motions/Player_UpdateSpiralTrailAction.c	Player_UpdateSpiralTrailAction	minor	cast-noise	`p->animation.position = *(struct ContactPosition *)&p->position;` cast to copy position.	d80104079f5c	98f22bff27
+src/player/motions/Player_UpdateSpiralTrailAction.c	Player_UpdateSpiralTrailAction	minor	flag-accessor,magic-numbers	Flag setter taking a mask on a field address: `Player_SetStatusBits(&p->statusFlags, 0x100000);`.	37e8482f6200	ce09ec843b
 src/player/motions/Player_UpdateStatARestoreAction.c	Player_UpdateStatARestoreAction	natural			c53126b9598a	98f22bff27
 src/player/motions/Player_UpdateStatBAction.c	Player_UpdateStatBAction	natural			37fbcd4880e4	98f22bff27
 src/player/motions/Player_UpdateStatBEffectAction.c	Player_UpdateStatBEffectAction	natural			88119ff345d8	98f22bff27
@@ -7964,22 +7964,25 @@ src/player/motions/Player_UpdateTimedMovementRecovery.c	Player_UpdateTimedMoveme
 src/player/motions/Player_UpdateTimedScreenTransition.c	Player_UpdateTimedScreenTransition	natural			9ae47c299990	98f22bff27
 src/player/motions/Player_UpdateWalkFootsteps.c	Player_UpdateWalkFootsteps	natural			ad0a1c44e02f	98f22bff27
 src/player/motions/Player_UpdateWaveringMovement.c	Player_UpdateWaveringMovement	contrived	pointer-temp,decl-order,cast-noise	`u32 randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR; ... sampleOrigin = randomOrigin;` and `u8 *timer = &p->directionHold` mixed with `p->directionHold = 9`.	4d2ee8e727d0	98f22bff27
+src/player/motions/sub_08144F40.c	PlayerCue_UpdateCameraDeparture	minor	magic-numbers,flag-accessor	Bare sequence and sound numbers and a mask accessor: `Player_AddControlFlags(p, 4);` and `ActorSequence_Begin(p, 0x1B, 2);`.	964c8220b2be	ce09ec843b
 src/player/motions/sub_08144F40.c	sub_08144F40	minor	naming	Function is still named `sub_08144F40` though the body is a readable departure cue.	cf958b8ea958	98f22bff27
+src/player/motions/sub_081481E4.c	PlayerCue_UpdateSetupSequence	natural			a0a944793cb8	ce09ec843b
 src/player/motions/sub_081481E4.c	sub_081481E4	minor	naming	Function is still named `sub_081481E4`; body is plain.	1479cff94ee4	98f22bff27
+src/player/motions/sub_08148E4C.c	PlayerCue_UpdateSideSequence	natural			43a36c5f8b71	ce09ec843b
 src/player/motions/sub_08148E4C.c	sub_08148E4C	minor	naming	Function is still named `sub_08148E4C`; body is plain.	78539589c2e0	98f22bff27
 src/player/movement/ActorVariant_GetTableValue.c	ActorVariant_GetTableValue	natural			a6d7e3216997	98f22bff27
 src/player/movement/Player_AccumulateAction.c	Player_AccumulateAction	minor	odd-helper,control-flow	`if (p && Player_IsInModeSeven(p))` checks p for null after dereferencing it, via a helper with `u32 result = 0; if (...) result = 1;`.	49984f687132	98f22bff27
 src/player/movement/Player_ApplyDirectionalForce.c	Player_ApplyDirectionalForce	minor	odd-helper	`if (p && Player_ReadStatusBits(...))` and `Player_IsActiveInSceneFive(p)` null-check p after `p->tetherMode` was already read.	f3f138533c14	98f22bff27
 src/player/movement/Player_BeginDirectionalCameraOffset.c	Player_BeginDirectionalCameraOffset	natural			84b17c8db8d7	98f22bff27
-src/player/movement/Player_BeginTerrainCellRecovery.c	Player_BeginTerrainCellRecovery	minor	parked-constant,cast-noise	`direction = 3; direction &= angle;` and repeated `((struct TerrainGrid *)gTerrainMap->cells)->width` casts.	d16b43e5ac73	98f22bff27
+src/player/movement/Player_BeginTerrainCellRecovery.c	Player_BeginTerrainCellRecovery	contrived	parked-constant,decl-order	A constant parked in a local then masked, and arithmetic split across statements: `direction = 3; direction &= angle;` and `tx = p->terrainTarget->x; tx -= 128;`.	11bef2819e2d	ce09ec843b
 src/player/movement/Player_BeginTerrainFacingAction.c	Player_BeginTerrainFacingAction	minor	parked-constant	`u32 mask; mask = 3; mask &= direction;` parks a constant in a local.	d2ff8445e979	98f22bff27
 src/player/movement/Player_BeginTerrainRecovery.c	Player_BeginTerrainRecovery	minor	parked-constant	`mask = 3; mask &= direction;` parks a constant in a local.	43916c6ee675	98f22bff27
 src/player/movement/Player_BeginVariantAction.c	Player_BeginVariantAction	natural			1d4fb3f2edef	98f22bff27
 src/player/movement/Player_BlendCameraTarget.c	Player_BlendCameraTarget	natural			610355c5637f	98f22bff27
 src/player/movement/Player_CanUseSceneFeature.c	Player_CanUseSceneFeature	natural			b68748228edd	98f22bff27
-src/player/movement/Player_ClampAlternateTerrainPosition.c	Player_ClampAlternateTerrainPosition	minor	cast-noise	`(struct TerrainCell *)TerrainModifiers_FindCellOverride(cell, 1)` and repeated `((struct TerrainGrid *)gTerrainMap->cells)->width` casts.	afc98844d3a6	98f22bff27
+src/player/movement/Player_ClampAlternateTerrainPosition.c	Player_ClampAlternateTerrainPosition	contrived	cast-noise,decl-order	Casts and split statements to reach fields: `properties = &((struct TerrainGrid *)gTerrainMap->cells)->cells[cell];`, `p->animation.position = *(struct ContactPosition *)&p->position;`, `cellX <<= 8;` as its own statement.	6f6b54480f17	ce09ec843b
 src/player/movement/Player_ClampCameraOffsets.c	Player_ClampCameraOffsets	natural			a9a5a80f0c65	98f22bff27
-src/player/movement/Player_ClampPositionToStoredTerrainCell.c	Player_ClampPositionToStoredTerrainCell	minor	cast-noise	`(struct TerrainCell *)TerrainModifiers_FindCellOverride(cell, 1)` and repeated `((struct TerrainGrid *)gTerrainMap->cells)->width` casts.	159bd40959e5	98f22bff27
+src/player/movement/Player_ClampPositionToStoredTerrainCell.c	Player_ClampPositionToStoredTerrainCell	contrived	cast-noise,decl-order	Casts and split statements to reach fields: `properties = &((struct TerrainGrid *)gTerrainMap->cells)->cells[cell];`, `p->animation.position = *(struct ContactPosition *)&p->position;`, `cellX <<= 8;` as its own statement.	72c4b7121001	ce09ec843b
 src/player/movement/Player_EmitMovementEffects.c	Player_EmitMovementEffects	contrived	odd-helper,control-flow	`PlayerRef_TestMovementFlag(PlayerRef_FromPlayer(p))` wraps the player in a one-field struct just to test one flag, beside a hand-rolled `IsMode` helper.	92d01634314f	98f22bff27
 src/player/movement/Player_EmitPeriodicEffect.c	Player_EmitPeriodicEffect	natural			cba86763e35a	98f22bff27
 src/player/movement/Player_GetForceDirection.c	Player_GetForceDirection	contrived	control-flow,cast-noise	`goto fail;` with `do { do { d = (d + 1) << 5; return d; } while (0); } while (0);` and raw `gTerrainMap->cells + 12 + i * 4` offsets.	ecb9354b47d2	98f22bff27
@@ -7987,14 +7990,14 @@ src/player/movement/Player_GetMovementRateScale.c	Player_GetMovementRateScale	na
 src/player/movement/Player_GetMovementSpeed.c	Player_GetMovementSpeed	contrived	control-flow	`HasFastMovement` uses `goto done;` with `result = 1;` and `result = 0;` around a null check, and the caller re-tests `(p && Player_ReadStatusBits(&p->actionFlags, 0x40))` after `IsFastMovement(p)`.	102e09bf52d0	386e081d44
 src/player/movement/Player_GetSmoothedDirection.c	Player_GetSmoothedDirection	natural			5d309790aa62	98f22bff27
 src/player/movement/Player_IsActionAllowed.c	Player_IsActionAllowed	natural			196446dd8da2	98f22bff27
-src/player/movement/Player_IsTurnTerrainBlocked.c	Player_IsTurnTerrainBlocked	minor	cast-noise	`cell = SceneActorTerrain_GetCellIndex(position);` recomputed a second time and `((const struct SceneCell *)SceneActorTerrain_GetCell(cell))->flags` cast.	d8b62928f268	98f22bff27
+src/player/movement/Player_IsTurnTerrainBlocked.c	Player_IsTurnTerrainBlocked	minor	value-reuse	Recomputes the same value for no reason: `cell = SceneActorTerrain_GetCellIndex(position);` appears twice.	0ef9a1753f96	ce09ec843b
 src/player/movement/Player_IsWithinCoordinateBand.c	Player_IsWithinCoordinateBand	minor	parked-constant	`low = 0xFF; low &= coordinate;` parks a mask in a local.	88df1f04a9a2	98f22bff27
 src/player/movement/Player_NotifyActionCategories.c	Player_NotifyActionCategories	natural			3cc0848587d7	98f22bff27
 src/player/movement/Player_PlayPositionEffect.c	Player_PlayPositionEffect	natural			06b2172d46bb	386e081d44
-src/player/movement/Player_RequestNearbyEffectTarget.c	Player_RequestNearbyEffectTarget	minor	cast-noise	`((struct TerrainGrid *)gTerrainMap->cells)->width` cast repeated for the terrain width.	7a6e6ebc9ba7	98f22bff27
+src/player/movement/Player_RequestNearbyEffectTarget.c	Player_RequestNearbyEffectTarget	natural			1d613587731d	ce09ec843b
 src/player/movement/Player_RestoreCameraFollow.c	Player_RestoreCameraFollow	natural			91ed76a39ac4	98f22bff27
-src/player/movement/Player_SelectHistoryDirection.c	Player_SelectHistoryDirection	minor	odd-helper	`return Player_ReadHistoryDirection(player);` is a pure forwarding wrapper.	9700ff9f7754	98f22bff27
-src/player/movement/Player_SelectLockedTurnDirection.c	Player_SelectLockedTurnDirection	minor	union-or-alias	`union TerrainProbePosition { struct SceneVec position; struct ContactPosition contact; }` used only to pass one position under another type.	00750dc28484	98f22bff27
+src/player/movement/Player_SelectHistoryDirection.c	Player_SelectHistoryDirection	natural			53881169b979	ce09ec843b
+src/player/movement/Player_SelectLockedTurnDirection.c	Player_SelectLockedTurnDirection	minor	magic-numbers	Offsets applied in split steps (`probe.x -= 30; probe.z -= 30; probe.x -= 100;`) with bare direction numbers returned.	7528dbb602cb	ce09ec843b
 src/player/movement/Player_TickModeParticles.c	Player_TickModeParticles	natural			86a972d81c50	98f22bff27
 src/player/movement/Player_UpdateCameraInput.c	Player_UpdateCameraInput	natural			2c588ddca6a8	98f22bff27
 src/player/movement/Player_UpdateCameraOffset.c	Player_UpdateCameraOffset	natural			01214bcab2ef	98f22bff27
@@ -8011,18 +8014,18 @@ src/player/pile_trap/PileTrap_IsActive.c	PileTrap_IsActive	natural			0fca466320d
 src/player/pile_trap/PileTrap_OnCollision.c	PileTrap_OnCollision	natural			1fcb9befb99b	98f22bff27
 src/player/pile_trap/PileTrap_TryActivate.c	PileTrap_TryActivate	natural			46d84d8394b0	98f22bff27
 src/player/pile_trap/PileTrap_TryPlace.c	PileTrap_TryPlace	minor	pointer-temp	`position = &drawPosition;` is a pointer temp to a local struct, and x/z are computed then adjusted with `x += 0x16;` in separate statements.	28e08265ab41	b261cbfeaf
-src/player/pile_trap/PileTrap_Update.c	PileTrap_Update	contrived	parked-constant,cast-noise	Uses `u32 off = 0x14C;` and `*(u32 *)((u8 *)b + off)` to reach a counter instead of a struct field.	822901a77b24	98f22bff27
+src/player/pile_trap/PileTrap_Update.c	PileTrap_Update	minor	magic-numbers,cast-noise	Bare palette bank numbers and a cast to reach a position: `AnimData_SelectPaletteBank(&b->primaryData, 0x21F);`, `cellIndexAt((struct Pos16 *)&b->collider.position)`.	8655b5ed1267	ce09ec843b
 src/player/pile_trap/SceneMarker_InitSprites.c	SceneMarker_InitSprites	natural			ca12073a3a4c	98f22bff27
 src/player/state/Player_AdvanceTetherPhase.c	Player_AdvanceTetherPhase	natural			a1f303103f6f	98f22bff27
 src/player/state/Player_ApplyForcedFacing.c	Player_ApplyForcedFacing	minor	flag-accessor	`Player_SetStatusBits(&p->statusFlags, 0x40000);` is a mask-taking accessor where `p->statusFlags |= 0x40000` would do.	7da1e3ae890d	98f22bff27
 src/player/state/Player_ApplyInterpolatedMovement.c	Player_ApplyInterpolatedMovement	natural			8a5814ba0697	98f22bff27
 src/player/state/Player_ApplyPositionRequest.c	Player_ApplyPositionRequest	natural			2d44bfb8e788	98f22bff27
 src/player/state/Player_BeginInterpolatedMovement.c	Player_BeginInterpolatedMovement	minor	flag-accessor	`Player_ReadStatusBits(&p->statusFlags, 0x40000)` is a mask-taking accessor for one field.	f8cf95ba7d23	98f22bff27
-src/player/state/Player_BeginPositionRequest.c	Player_BeginPositionRequest	minor	flag-accessor,cast-noise	`Player_ReadStatusBits(&p->statusFlags, 0x40000)` and `*(struct ContactPosition *)&p->position`.	5b06f87135c6	98f22bff27
+src/player/state/Player_BeginPositionRequest.c	Player_BeginPositionRequest	minor	flag-accessor,magic-numbers	Mask-taking reader on a field address: `Player_ReadStatusBits(&p->statusFlags, 0x40000)`.	689076189848	ce09ec843b
 src/player/state/Player_ClearScriptToggle.c	Player_ClearScriptToggle	natural			bb617b64b139	98f22bff27
 src/player/state/Player_EndState25.c	Player_EndState25	natural			797b9640e916	98f22bff27
 src/player/state/Player_GetCandidateAttribute.c	Player_GetCandidateAttribute	natural			65cf80a3ba33	386e081d44
-src/player/state/Player_GetCollisionData.c	Player_GetCollisionData	minor	cast-noise	`return (u32)(gPaletteBankData + 0x540);` casts a pointer to u32 with a raw offset.	5e4f6cf2d95e	98f22bff27
+src/player/state/Player_GetCollisionData.c	Player_GetCollisionData	minor	naming	Name says collision data but it returns a palette: `return gPlayers[0]->animation.palette;`.	bf99f421797c	ce09ec843b
 src/player/state/Player_GetCurrentAttribute.c	Player_GetCurrentAttribute	natural			ac807ed10248	386e081d44
 src/player/state/Player_InitState25.c	Player_InitState25	minor	flag-accessor	`Player_SetStatusBits(&p->statusFlags, 0x1000);` mask-taking accessor for one field.	1a571c966672	98f22bff27
 src/player/state/Player_RequestTimedReset.c	Player_RequestTimedReset	natural			06c835315134	98f22bff27
@@ -8092,7 +8095,7 @@ src/scene/actor/actor_ability.c	ModifierAction_InitializeSecondary	natural			290
 src/scene/actor/actor_ability.c	ModifierAction_SpawnBurst	natural			64d232009d5d	386e081d44
 src/scene/actor/actor_ability.c	Modifier_EvaluateThirdSourceModeOne	natural			9c1f64a2bbf8	98f22bff27
 src/scene/actor/actor_ability.c	Modifier_EvaluateThirdSourceModeTwo	natural			4538563369d3	98f22bff27
-src/scene/actor/actor_ability.c	Modifier_InitFourthSourceEffect	minor	cast-noise	`ability->owner = (void *)owner;` takes the owner as a u32 and casts it to a pointer.	b9a7e2c72ce6	386e081d44
+src/scene/actor/actor_ability.c	Modifier_InitFourthSourceEffect	natural			c7adfcc37d07	ce09ec843b
 src/scene/actor/actor_ability.c	Modifier_InitSourceInfo	natural			89dcbeab4f5f	386e081d44
 src/scene/actor/actor_ability.c	Modifier_IsFourthSourceReady	natural			e5fcf002c646	98f22bff27
 src/scene/actor/actor_emitter.c	ActorAction_InitializeMode	natural			14ccd5d6f93f	386e081d44
@@ -8201,6 +8204,7 @@ src/scene/actor/actor_utilities.c	SceneActorTerrain_CanTraverseCell	minor	decl-o
 src/scene/actor/actor_utilities.c	SceneActorTerrain_CheckNeighborHeight	natural			bae92db74f36	6f936168a8
 src/scene/actor/actor_utilities.c	SceneActorTerrain_FindReachableCell	minor	control-flow	The same loop is written out four times, once per direction, e.g. `for (i = 0; i < maxCells; i++) { if (startHeight - ((*SceneActorTerrain_GetCell(cell) & 15) << 8) < 0)`.	988fc443ecad	6f936168a8
 src/scene/actor/actor_utilities.c	SceneActorTerrain_IsBelowForwardFloor	minor	control-flow	Nested `if (body->motion.x < 0) { offset.x = -32; offset.z = 0; } else { offset.x = 32; offset.z = 0; }` repeats stores in each branch.	97616863ca82	98f22bff27
+src/scene/actor/actor_utilities.c	SceneActor_FacePositionXZ	minor	cast-noise,decl-order	Narrowing casts and interleaved temporaries: `u16 actorX = actor->x; s32 dx = (s16)x - actorX;` then `Math_Atan2((s16)dx, (s16)dz)`.	84e17b6fa8c2	ce09ec843b
 src/scene/actor/actor_utilities.c	SceneActor_SetPositionXZ	minor	odd-helper,naming	`FacingDelta(x, actor->x)` wraps one subtraction, and the function named SetPositionXZ actually sets `actor->facing`.	52cdb24fb09e	98f22bff27
 src/scene/actor/actor_utilities.c	SceneTerrain_IsPathBlocked	natural			38022daa1298	98f22bff27
 src/scene/actor/animation/SceneActorAnimation_SelectDirectionFlagsVariant.c	SceneActorAnimation_SelectDirectionFlagsVariant	natural			985f1b7e7bf4	386e081d44
@@ -8269,7 +8273,7 @@ src/scene/actor/attachment/ActorAttachment_UpdateFollowingOffset.c	ActorAttachme
 src/scene/actor/attachment/ActorAttachment_UpdateFromDescriptor.c	ActorAttachment_UpdateFromDescriptor	minor	control-flow	Unsupported kinds fall off the end of a non-void function (`switch (kind) { ... }` then `}`) relying on a leftover r0 value.	90546fe8f7f7	98f22bff27
 src/scene/actor/attachment/ActorAttachment_UpdateValueFrame.c	ActorAttachment_UpdateValueFrame	contrived	parked-constant,decl-order,flag-accessor	Bare block with parked mask plus accessor: `{ s32 keep = ~5; slot->status[0] &= keep; }` and `ActorAttachment_TestByteFlags(4, &slot->status[0])`.	c33d29acd043	6f936168a8
 src/scene/actor/attachment/SceneActorAttachment_BeginReturnResponse.c	SceneActorAttachment_BeginReturnResponse	contrived	odd-helper,pointer-temp,flag-accessor	Several one-use wrappers and aliases: `struct ChaseActor *owner = actor;`, helper `MoveToSource(owner, actor, group, group->contactNode)`, and accessors `SceneActorChase_SetBehaviorFlags(actor, 0x10);` and `SceneActorChase_SetMotionFlags(actor, 0x1000);`.	84dac19b82d1	6f936168a8
-src/scene/actor/attachment/SceneActorAttachment_FindReachableNeighbor.c	SceneActorAttachment_FindReachableNeighbor	minor	cast-noise	Cast to reach a field: `((struct NeighborTerrainCell *)SceneActorTerrain_GetCell(cell))->flags`, written twice.	81347d330e8d	b261cbfeaf
+src/scene/actor/attachment/SceneActorAttachment_FindReachableNeighbor.c	SceneActorAttachment_FindReachableNeighbor	minor	magic-numbers,decl-order	Shadowed `flags` redeclared inside the loop (`u16 flags = cellProps(candidates[i].value)->flags;`) and a bare mask `flags &= 0xC3;`.	d27805f2096a	ce09ec843b
 src/scene/actor/attachment/SceneActorAttachment_ReplaceResponseSlot.c	SceneActorAttachment_ReplaceResponseSlot	contrived	pointer-temp,cast-noise,decl-order	Parameter alias and cast views: `struct ChaseActor *owner = actor;`, `struct ActorAttachmentFollowView *follow = (void *)&actor->base.body;`, `value = (s16 *)(&actor->base.attachmentTimer);` and a bare block in case 3.	b09f2d388809	6f936168a8
 src/scene/actor/attachment/SceneActorAttachment_RetargetNearestPlayer.c	SceneActorAttachment_RetargetNearestPlayer	minor	parked-constant,cast-noise	A parked mask and a cast: `u32 mask = ROOM_ACTOR_MOTION_HOLDS_CONTACT;` and `(struct ContactPosition *)&player->position`.	5833b4777709	6f936168a8
 src/scene/actor/attachment/SceneActorAttachment_SelectAlternateCategory21Offsets.c	SceneActorAttachment_SelectAlternateCategory21Offsets	natural			c6204976c81b	98f22bff27
@@ -8402,7 +8406,7 @@ src/scene/actor/control/SceneActorControl_TickHiddenResponse.c	SceneActorControl
 src/scene/actor/control/SceneActorControl_TickJitter.c	SceneActorControl_TickJitter	contrived	union-or-alias,pointer-temp,decl-order	A union to build the table address and helper chain: `source.halves[0] = (u16)RANDOM_TABLE_ADDR;`, `seed = &gRandomIndex;`, `ParticleRandom_SampleAddress(table, *seed)`.	4e11f5540c92	6f936168a8
 src/scene/actor/control/SceneActorControl_TickRandomMotion.c	SceneActorControl_TickRandomMotion	contrived	value-reuse,odd-helper	A zero passed by address to a helper: `ClearMotionVector(&zero, &control->vectors[2]);` where the helper does `*zero = 0; CpuSet(zero, out, 0x05000002);`.	8768ce99df02	6f936168a8
 src/scene/actor/control/SceneActorControl_TickSway.c	SceneActorControl_TickSway	natural			35ebd352e117	98f22bff27
-src/scene/actor/control/SceneActorControl_TryActivateNearby.c	SceneActorControl_TryActivateNearby	minor	cast-noise	Pointer to the player array taken as a wrong-typed view: `struct SceneActorControlNearbyPlayer **location = gPlayers;`.	ba973d5774bd	6f936168a8
+src/scene/actor/control/SceneActorControl_TryActivateNearby.c	SceneActorControl_TryActivateNearby	contrived	decl-order,pointer-temp,control-flow	The helper copies its arguments into locals, nests a bare block and ends in dead code: `struct SceneActorControlSlot *slot = input;`, `{ s32 value = slot->index; *index = value; }`, trailing `return 0;`.	a7d250b9ad3e	ce09ec843b
 src/scene/actor/control/SceneActorControl_TryActivateProximityResponse.c	SceneActorControl_TryActivateProximityResponse	contrived	parked-constant,decl-order	Each flag update spread over a mask local in a bare block: `s32 mask = ~2; mask &= tracking->flags; tracking->flags = mask;` and `u32 mask = 0x80; mask |= *flags; *flags = mask;`.	8b59eec71cb9	6f936168a8
 src/scene/actor/control/SceneActorControl_Update.c	SceneActorControl_Update	minor	cast-noise	`struct SceneActorControlSlot *s = (void *)(i * sizeof(*slots) + (u32)slots);` does manual pointer arithmetic instead of `&slots[i]`.	24d0621b8506	98f22bff27
 src/scene/actor/control/SceneActorControl_UpdateDirectionalAnimation.c	SceneActorControl_UpdateDirectionalAnimation	contrived	value-reuse,control-flow	Two branches with the same body and a known-zero stored: `else if (control->savedDirection != actor->base.body.direction) {` repeats the first branch, and `actor->base.restart = changed;` stores zero via the flag.	4fbbec396c4d	6f936168a8
@@ -8762,7 +8766,7 @@ src/scene/camera/Camera_UpdatePositionMode.c	Camera_UpdatePositionMode	natural		
 src/scene/camera/Camera_UpdateShake.c	Camera_UpdateShake	minor	control-flow	`u32 Camera_UpdateShake(struct SceneCameraController *camera)` is declared to return a value but never returns one.	58575a97074e	386e081d44
 src/scene/camera/Engine_ClearControlFlags.c	Engine_ClearControlFlags	natural			62122284df4e	98f22bff27
 src/scene/camera/PlayerName_GetBuffer.c	PlayerName_GetBuffer	natural			9af1a7775683	98f22bff27
-src/scene/camera/PlayerName_SetFromScript.c	PlayerName_SetFromScript	minor	magic-numbers	Default name written as eight bare bytes `name[0] = 0x80; name[1] = 0xA2; ...`.	545cf808c2a5	98f22bff27
+src/scene/camera/PlayerName_SetFromScript.c	PlayerName_SetFromScript	natural			66c726f234d2	ce09ec843b
 src/scene/camera/sub_08225F40.c	sub_08225F40	natural			88d3c2183beb	386e081d44
 src/scene/camera/sub_082260D8.c	sub_082260D8	minor	cast-noise	`SceneCamera_Project((void *)&gCameraOrigin, &gCamera.position);` casts the origin array.	e9194d0b8ac4	386e081d44
 src/scene/camera/sub_0822624C.c	sub_0822624C	natural			f950b846c8f2	386e081d44
@@ -8774,7 +8778,7 @@ src/scene/camera/sub_08226528.c	sub_08226528	natural			9b48b020cb24	386e081d44
 src/scene/camera/sub_082265D8.c	sub_082265D8	natural			e1287e3f0aa6	386e081d44
 src/scene/camera/sub_08226748.c	sub_08226748	natural			53f2bb96a29b	98f22bff27
 src/scene/camera/sub_082267D0.c	sub_082267D0	natural			b94297497a14	98f22bff27
-src/scene/camera/sub_08226CF8.c	sub_08226CF8	minor	control-flow	`if (link && (index = link->localPlayer) >= 0) {` assigns inside the condition into a separately declared `s16 index;`.	75d83514820a	386e081d44
+src/scene/camera/sub_08226CF8.c	sub_08226CF8	minor	union-or-alias,naming	A private packed bitfield view of a vector: `struct PackedVec { s32 x : 16, y : 16, z : 16, pad : 16; };`.	aca4d9846690	ce09ec843b
 src/scene/collision/body/Obj_StepPosition.c	Obj_StepPosition	natural			be67e7445b93	6f936168a8
 src/scene/collision/body/SceneActorRegistry_ClearObjectContext.c	SceneActorRegistry_ClearObjectContext	natural			dbde7db493be	98f22bff27
 src/scene/collision/body/SceneBody_AppendToRegistry.c	SceneBody_AppendToRegistry	natural			f439b2a3ffda	98f22bff27
@@ -8848,7 +8852,7 @@ src/scene/collision/collision_manager.c	GameState_SetPickupRewardCount	contrived
 src/scene/collision/collision_manager.c	GameState_SetResultIndex	contrived	cast-noise,value-reuse	`(*(s16 *)(u32)&gGameState->unk890) = value; clamped = (*(s16 *)(u32)&gGameState->unk890);` casts the field to its own width and reads back what it just wrote.	daefef5cd9b5	98f22bff27
 src/scene/collision/collision_manager.c	GameState_SetResultTimer	contrived	cast-noise,value-reuse	`(*(s32 *)(u32)&gGameState->unk88C) = value;` then reads it back through the same cast chain.	334aa040da53	98f22bff27
 src/scene/collision/collision_manager.c	ScriptObjectPool_ClearFlags	minor	flag-accessor,odd-helper	`*flags &= ~bits;` is a helper wrapping one operator on a bare u32 pointer.	407489c6af1d	98f22bff27
-src/scene/collision/collision_manager.c	ScriptObjectPool_CreateFromScript	minor	union-or-alias	`union RegistryE7BCPosition position; ... position.packed.x = ...; &position.coordinates` uses a union to get a second view of one object.	e8baba9c4ee5	98f22bff27
+src/scene/collision/collision_manager.c	ScriptObjectPool_CreateFromScript	natural			f108f4e58ccf	ce09ec843b
 src/scene/collision/collision_manager.c	ScriptObjectPool_CreateManager	natural			64ae946188eb	98f22bff27
 src/scene/collision/collision_manager.c	ScriptObjectPool_FindFreeObject	natural			9d86b5e4fa7b	98f22bff27
 src/scene/collision/collision_manager.c	ScriptObjectPool_InitManager	natural			a85742881322	98f22bff27
@@ -8885,15 +8889,18 @@ src/scene/collision/stimulus/SceneStimulus_RemoveExclusionRegionsFromScript.c	Sc
 src/scene/collision/stimulus/SceneStimulus_Reset.c	SceneStimulus_Reset	natural			27e2405a5327	98f22bff27
 src/scene/collision/stimulus/SceneStimulus_TestSquareOverlap.c	SceneStimulus_TestSquareOverlap	natural			0482767caac5	98f22bff27
 src/scene/collision/stimulus/SceneStimulus_UpdateTask.c	SceneStimulus_UpdateTask	natural			69589cd51a19	98f22bff27
+src/scene/collision/stimulus/sub_0822B5FC.c	SceneStimulus_IsSuppressedAt	natural			fb9f0b8611aa	ce09ec843b
 src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	minor	naming	The function keeps a placeholder name (`u8 sub_0822B5FC(void *point)`); the body is plain.	7c95b066ce8d	6f936168a8
+src/scene/collision/stimulus/sub_0822B640.c	SceneStimulus_AgeSlots	natural			b60e7d44280a	ce09ec843b
 src/scene/collision/stimulus/sub_0822B640.c	sub_0822B640	minor	naming	The function keeps a placeholder name (`void sub_0822B640(void)`); the body is plain.	b5b94f911a80	6f936168a8
 src/scene/collision/stimulus/sub_0822B6C8.c	sub_0822B6C8	natural			2f18a1d9eff1	98f22bff27
 src/scene/collision/stimulus/sub_0822B760.c	sub_0822B760	natural			c86e86e87055	98f22bff27
+src/scene/collision/stimulus/sub_0822B7E4.c	SceneStimulus_FindMatchingSlot	natural			390b0b00be97	ce09ec843b
 src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	minor	naming	The function keeps a placeholder name and parameters (`s8 sub_0822B7E4(s32 a, s32 b, s32 c, u8 mask, u16 value, s32 start)`); the body is plain.	66407ea6b12e	6f936168a8
 src/scene/lifecycle/SceneLifecycle_DestroyTask.c	SceneLifecycle_DestroyTask	natural			989bddf9cb4e	98f22bff27
 src/scene/lifecycle/SceneLifecycle_DisablePlayTimeCounter.c	SceneLifecycle_DisablePlayTimeCounter	natural			27d79f436c3f	98f22bff27
 src/scene/lifecycle/SceneLifecycle_EnablePlayTimeCounter.c	SceneLifecycle_EnablePlayTimeCounter	natural			26dd0fa9c021	98f22bff27
-src/scene/lifecycle/SceneLifecycle_InitFrameCounterPointer.c	SceneLifecycle_InitFrameCounterPointer	minor	cast-noise,magic-numbers	Raw address cast: `gSessionState = (struct SessionSave *)0x030025C0;` (chose harsher verdict).	a1324c770711	b261cbfeaf
+src/scene/lifecycle/SceneLifecycle_InitFrameCounterPointer.c	SceneLifecycle_InitFrameCounterPointer	minor	naming	Name says frame counter but it stores the session pointer: `gSessionState = &gSessionSaveStorage;`.	a005f098e94e	ce09ec843b
 src/scene/lifecycle/SceneLifecycle_InitManager.c	SceneLifecycle_InitManager	minor	parked-constant,decl-order	`{ u32 value = 2; gGameState->unk12 = value; }` parks a literal in a bare block, and gSceneTransitionFlags is zeroed twice.	6a6b70dcff14	98f22bff27
 src/scene/lifecycle/SceneLifecycle_InitSceneState.c	SceneLifecycle_InitSceneState	minor	parked-constant	A literal is parked in a local only to be OR-ed in: `m = 0x100; gDispCntShadow |= m;`.	013041100c47	6f936168a8
 src/scene/lifecycle/SceneLifecycle_IsTransitionBlocked.c	SceneLifecycle_IsTransitionBlocked	natural			0224ebda68fc	98f22bff27
@@ -8913,7 +8920,7 @@ src/scene/lifecycle/WirelessPacketQueue_Pop.c	WirelessPacketQueue_Pop	natural			
 src/scene/lifecycle/sub_08224EFC.c	sub_08224EFC	natural			a2a3617ebed9	98f22bff27
 src/scene/lifecycle/sub_08224F14.c	sub_08224F14	natural			a9da894e9d75	98f22bff27
 src/scene/lifecycle/sub_082250AC.c	sub_082250AC	natural			daae6296d2bf	98f22bff27
-src/scene/range_watch.c	SceneRangeWatch_CheckRange	minor	value-reuse	`watch->inside = inside;` stores the local (known 0 here) where the other branch writes `watch->inside = 1;`.	d22dc55774ba	386e081d44
+src/scene/range_watch.c	SceneRangeWatch_CheckRange	natural			c5367433346a	ce09ec843b
 src/scene/range_watch.c	SceneRangeWatch_CreateFromScript	minor	cast-noise	`(void (*)(void *))SceneRangeWatch_Tick` casts both callbacks to a different signature.	4fdae599f760	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_Destroy	natural			87bd16da2f87	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_Initialize	minor	odd-helper	Two tiny helpers `SceneRangeWatch_ReadOptionalValue(0)` and `for (i = 0; i < 2; i++) watch->arguments[i] = 0;` in the else branch; chose harsher.	9e0c8f6a4361	98f22bff27
@@ -8922,6 +8929,7 @@ src/scene/room_queries/SceneActorQuery_FindInRectangle.c	SceneActorQuery_FindInR
 src/scene/room_queries/SceneActorQuery_FindPlayerInBounds.c	SceneActorQuery_FindPlayerInBounds	natural			054d634f73be	98f22bff27
 src/scene/room_queries/sub_0806F06C.c	sub_0806F06C	contrived	control-flow,naming	A label inside a do-while body is jumped to from within it (`repeat: {` ... `goto repeat;`) with the counter bumped by hand (`if (++i > 19) return 0;`) in a function with a placeholder name.	6f6413cac0be	6f936168a8
 src/scene/terrain/SceneObjects_ClearManager.c	SceneObjects_ClearManager	natural			bb75d3dee8b4	98f22bff27
+src/scene/terrain/TerrainModifiers_ResetState.c	ChoiceMenu_ResetSingleton	natural			1dd3f5df4775	ce09ec843b
 src/scene/terrain/TerrainModifiers_ResetState.c	TerrainModifiers_ResetState	minor	naming	`gChoiceMenu = 0;` in a function named TerrainModifiers_ResetState; the name does not match what it clears.	58a7d8e22844	98f22bff27
 src/scene/terrain/edge_marker/TerrainEdgeMarker_Add.c	TerrainEdgeMarker_Add	natural			cb2f679e2447	98f22bff27
 src/scene/terrain/edge_marker/TerrainEdgeMarker_AddFromScript.c	TerrainEdgeMarker_AddFromScript	natural			531f0f078362	98f22bff27
@@ -8950,11 +8958,11 @@ src/scene/terrain/nav_mesh.c	NavMesh_SteerOctant	natural			4f52f68c101b	386e081d
 src/scene/terrain/nav_mesh.c	NavMesh_StepTowardTarget	natural			cbf5fb84261a	98f22bff27
 src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	minor	control-flow	`if (link->regions[j] == 0xff) j = 6;` ends the loop by assigning the counter instead of break.	fe365f0e059b	98f22bff27
 src/scene/terrain/nav_mesh.c	NavMesh_UpdateProbe	natural			c820d21175d6	98f22bff27
-src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	minor	cast-noise	`u8 *props = SceneActorTerrain_GetCell(...); u32 flags = ((struct TerrainCell *)props)->flags;` casts a byte pointer to the cell struct.	24a90c6004fb	98f22bff27
+src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	minor	pointer-temp	Called helper builds an address in needless steps (`u32 byteOffset = idx << 2; u32 *offset = res->offsets; offset = (u32 *)((u8 *)offset + byteOffset);`) and the function takes an unused `void *unused`.	4c933251fd0c	ce09ec843b
 src/scene/terrain/nav_mesh.c	Navigation_FindContainingRegion	natural			47aea9b9c7fe	98f22bff27
 src/scene/terrain/nav_mesh.c	PairTable_Lookup	natural			7ce572b69543	98f22bff27
 src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	minor	naming	Declared u32 with no return statement and named ProximityVolume_TranslateBounds though it fills a NavMeshRoute from `gTerrainMap->navigation`.	15294fb8dfbe	98f22bff27
-src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	minor	cast-noise	`u8 *props = ...; ((struct TerrainCell *)props)->flags` casts a byte pointer to the cell struct.	2f7dc36fb218	98f22bff27
+src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	natural			1d59385cce87	ce09ec843b
 src/scene/terrain/nav_mesh.c	Terrain_SetNavMeshes	natural			0ec5ebab1df4	98f22bff27
 src/scene/terrain/path/Route_AdvancePoint.c	Route_AdvancePoint	natural			91f1fe0e0a41	98f22bff27
 src/scene/terrain/path/Route_Start.c	Route_Start	contrived	union-or-alias,pointer-temp	`union { ... definition; u32 pointCount; ... points; } record;` reuses one local as pointer, count and points, alongside a second `definition` pointer.	252d443994d1	98f22bff27
@@ -9054,57 +9062,57 @@ src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueCommand	natural			d3dc8c
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueRemoveActor	natural			791ae40acce0	98f22bff27
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_RemoveActor	natural			fc9cda832fb4	98f22bff27
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_Update	minor	flag-accessor,control-flow	`if (SceneBody_TestFlags(actor, 1))` is a flag-test helper, and `if (quadrant == 1 && heights[0] >= heights[2]) continue; if (quadrant == 2 && heights[0] >= heights[2]) continue;` are split duplicate conditions.	6cbc058348a8	66909f941e
-src/script/demo_manager.c	SceneMessages_ConsumeSignal	minor	cast-noise	`(struct SceneMessages *)gSceneEventDispatchState` cast to reach the controller.	ebc7c98d3ab8	98f22bff27
+src/script/demo_manager.c	SceneMessages_ConsumeSignal	natural			cd503b4c7c66	ce09ec843b
 src/script/demo_manager.c	SceneMessages_Create	natural			d4fd6e21c366	98f22bff27
 src/script/demo_manager.c	SceneMessages_Destroy	natural			1d3bfdbfa358	98f22bff27
 src/script/demo_manager.c	SceneMessages_Dispatch	contrived	control-flow,pointer-temp	`index = 0; if (index < entry->count[...]) { do { ... } while (...); }` is a hand-unrolled loop and `dispatchState = gSceneEventDispatchState` is a temp used once.	3953d6d8b4bc	98f22bff27
 src/script/demo_manager.c	SceneMessages_Enqueue	minor	control-flow	The function is declared `int` and falls off the end with no return value after the `if (entry && ...)` block.	a1186908db52	98f22bff27
 src/script/demo_manager.c	SceneMessages_FindReceiver	natural			1958d6d18dea	98f22bff27
-src/script/demo_manager.c	SceneMessages_FindScript	minor	cast-noise	`(struct SceneMessages *)gSceneEventDispatchState` cast to reach the controller.	2e42ebb0d861	98f22bff27
-src/script/demo_manager.c	SceneMessages_Initialize	minor	cast-noise	`gSceneEventDispatchState = (struct SceneEventDispatchState *)controller;` casts between two unrelated struct types.	7a2e8b1d3750	98f22bff27
-src/script/demo_manager.c	SceneMessages_IsActive	minor	cast-noise	`(struct SceneMessages *)gSceneEventDispatchState` cast, then `result` set in an if/else instead of returning the comparison.	a9cf5a225091	98f22bff27
+src/script/demo_manager.c	SceneMessages_FindScript	natural			32c0903ccb6c	ce09ec843b
+src/script/demo_manager.c	SceneMessages_Initialize	natural			2a7fbccd7145	ce09ec843b
+src/script/demo_manager.c	SceneMessages_IsActive	natural			9d65d8e74fb5	ce09ec843b
 src/script/demo_manager.c	SceneMessages_LinkReceiver	natural			4478dc7b4389	98f22bff27
-src/script/demo_manager.c	SceneMessages_RegisterReceiver	minor	cast-noise	`SceneMessages_LinkReceiver((struct SceneMessages *)gSceneEventDispatchState, receiver)` casts the global to another struct.	c285c77bd55c	98f22bff27
-src/script/demo_manager.c	SceneMessages_RequestAdvance	minor	cast-noise	`(struct SceneMessages *)gSceneEventDispatchState` cast to reach the controller.	8d9906ad03da	98f22bff27
+src/script/demo_manager.c	SceneMessages_RegisterReceiver	natural			465557590aa6	ce09ec843b
+src/script/demo_manager.c	SceneMessages_RequestAdvance	natural			2682f0472dc0	ce09ec843b
 src/script/demo_manager.c	SceneMessages_RunScript	contrived	control-flow,cast-noise	`do { do { *(out++) = *(in++); } while (0); remaining--; } while (remaining);` is a nested do-while with an empty-purpose inner `while (0)`, plus `(u16)SceneMessages_FindScript((u16)message->value)`.	988559f10ea1	98f22bff27
 src/script/demo_manager.c	SceneMessages_ScriptStart	contrived	pointer-temp,decl-order	`u8 *scriptCount = &controller->scriptCount; ... *scriptCount = idCount;` and `self = &controller->self` are pointer locals assigned mid-function with separate `idCount`/`procedureCount` counters.	c841703593fb	98f22bff27
-src/script/demo_manager.c	SceneMessages_Send	minor	cast-noise	`SceneMessages_Enqueue((struct SceneMessages *)gSceneEventDispatchState, message)` casts the global.	4350247a6bec	98f22bff27
+src/script/demo_manager.c	SceneMessages_Send	natural			5d43fb39eb7e	ce09ec843b
 src/script/demo_manager.c	SceneMessages_SetDelay	natural			5a3557c23614	12eb1b1db6
 src/script/demo_manager.c	SceneMessages_SetPendingTrigger	natural			e545301abedb	98f22bff27
 src/script/demo_manager.c	SceneMessages_SetSignal	natural			474fe64b0575	12eb1b1db6
-src/script/demo_manager.c	SceneMessages_Stop	minor	cast-noise	`(struct SceneMessages *)gSceneEventDispatchState` cast to reach the controller.	bcfe6321c54f	98f22bff27
+src/script/demo_manager.c	SceneMessages_Stop	natural			3b69cd596d12	ce09ec843b
 src/script/demo_manager.c	SceneMessages_SwapBuffers	natural			b09bd2e26178	98f22bff27
 src/script/demo_manager.c	SceneMessages_UnlinkReceiver	natural			639d921d919d	98f22bff27
-src/script/demo_manager.c	SceneMessages_UnregisterReceiver	minor	cast-noise	`SceneMessages_UnlinkReceiver((struct SceneMessages *)gSceneEventDispatchState, receiver)` casts the global.	8e8bb7d64612	98f22bff27
-src/script/demo_manager.c	SceneMessages_Update	minor	pointer-temp,control-flow	`int active = controller->active; if (active == 1)` copies a field to a local and `while (message = SceneMessages_GetEventMessage(...))` assigns in the condition.	e224687edfd6	98f22bff27
+src/script/demo_manager.c	SceneMessages_UnregisterReceiver	natural			3adf27da33dc	ce09ec843b
+src/script/demo_manager.c	SceneMessages_Update	natural			4e32b66387b7	ce09ec843b
 src/script/demo_manager.c	Trigger_ConsumePending	natural			6b2c7a0c6401	98f22bff27
 src/script/key_trigger/KeyTrigger_Create.c	KeyTrigger_Create	natural			67a45037488e	98f22bff27
 src/script/key_trigger/KeyTrigger_Destroy.c	KeyTrigger_Destroy	natural			274e6c1c293e	98f22bff27
-src/script/key_trigger/KeyTrigger_Init.c	KeyTrigger_Init	minor	magic-numbers	`Script_SeekToKeyword(0x70)` and `t->flags |= 2` use hex keyword codes and bare flag masks.	13fa7f87bcb3	98f22bff27
-src/script/key_trigger/KeyTrigger_Update.c	KeyTrigger_Update	minor	naming,magic-numbers	`t->flags &= ~1;` and `gEnginePauseFlags & 7` use bare masks, and the task struct is redeclared locally as `Task08197EC4`.	3b244ff8a566	98f22bff27
+src/script/key_trigger/KeyTrigger_Init.c	KeyTrigger_Init	natural			36a8c9f63937	ce09ec843b
+src/script/key_trigger/KeyTrigger_Update.c	KeyTrigger_Update	natural			75fb57619fe1	ce09ec843b
 src/script/runtime/GameState_ClearSessionFlags.c	GameState_ClearSessionFlags	natural			6b004b1ed784	b261cbfeaf
 src/script/runtime/GameState_LoadSessionOrInitDefaults.c	GameState_LoadSessionOrInitDefaults	contrived	parked-constant,value-reuse,cast-noise	`u32 value = 5; *(u16 *)(gGameState + 0x12) = value;` and `gSessionState->selectedSlot = result;` storing a known zero.	f4ed8b54c8a3	b261cbfeaf
 src/script/runtime/GameState_ResetSessionCounters.c	GameState_ResetSessionCounters	natural			248182a2f725	b261cbfeaf
-src/script/runtime/SceneLifecycle_LoadFromScript.c	SceneLifecycle_LoadFromScript	minor	magic-numbers	`Script_SeekToKeyword(0x6e)` and `gSceneTransitionFlags |= 0x10` use bare codes and `Script_SetEntryProcedure((s16)s)` casts a u16.	438013ac5df8	98f22bff27
+src/script/runtime/SceneLifecycle_LoadFromScript.c	SceneLifecycle_LoadFromScript	natural			e80998b49dde	ce09ec843b
 src/script/runtime/Script_ClearActorRegistry.c	Script_ClearActorRegistry	natural			26425333d038	98f22bff27
 src/script/runtime/Script_CreateActorFromRegistry.c	Script_CreateActorFromRegistry	natural			b7056ca6e141	98f22bff27
-src/script/runtime/Script_GetActorFactory.c	Script_GetActorFactory	minor	cast-noise	`*(u16 *)0x030025F4` reads a raw address through a cast and the table is passed as `(u32)gUnk_08603300`.	45764f9bca99	98f22bff27
+src/script/runtime/Script_GetActorFactory.c	Script_GetActorFactory	minor	cast-noise,naming	Table pointer passed as an integer and the parameter is just `u32 a`: `Script_SearchActorRegistry(a, (u32)gUnk_08603300, 0, gScriptActorRegistryCount)`.	2ca523bc631f	ce09ec843b
 src/script/runtime/Script_GetSavedVariable.c	Script_GetSavedVariable	natural			5ee04c0b08bb	98f22bff27
 src/script/runtime/Script_HandleMapCommand.c	Script_HandleMapCommand	natural			b78a2b68c1dc	98f22bff27
-src/script/runtime/Script_InitActorRegistry.c	Script_InitActorRegistry	minor	cast-noise	`vu16 *count = (vu16 *)0x030025F4;` uses a raw RAM address cast instead of a declared global.	535d166e8d4b	98f22bff27
+src/script/runtime/Script_InitActorRegistry.c	Script_InitActorRegistry	natural			127fa49a6ade	ce09ec843b
 src/script/runtime/Script_InitEngineCommandHook.c	Script_InitEngineCommandHook	natural			8d1d40d166e6	98f22bff27
 src/script/runtime/Script_InvokeRegistryCommand.c	Script_InvokeRegistryCommand	natural			3fbf15fdd1b8	98f22bff27
 src/script/runtime/Script_RegisterEngineCommands.c	Script_RegisterEngineCommands	natural			cba7bdf2fdd7	98f22bff27
-src/script/runtime/Script_RestartScene.c	Script_RestartScene	minor	magic-numbers	`gSceneTransitionFlags = 0x40;` and `|= 0x100` are bare flag masks.	b063f64acd80	98f22bff27
+src/script/runtime/Script_RestartScene.c	Script_RestartScene	natural			df9d5549a260	ce09ec843b
 src/script/runtime/Script_SaveVariables.c	Script_SaveVariables	natural			7b78f19e8dad	98f22bff27
 src/script/runtime/Script_SearchActorRegistry.c	Script_SearchActorRegistry	minor	odd-helper	`s32 middle = Div(start + end, 2);` calls a divide helper where `/ 2` or a shift would be written.	cf2ef9514511	98f22bff27
 src/script/runtime/Script_SendMessage.c	Script_SendMessage	contrived	cast-noise	`count = ((u32)count << 16) + 0x10000u >> 16;` spells a u16 increment as shift arithmetic.	41d2d347f271	98f22bff27
 src/script/runtime/Script_ShutdownActorRegistryStub.c	Script_ShutdownActorRegistryStub	natural			273e1d379793	98f22bff27
 src/script/runtime/Trap_CreateFromScript.c	Trap_CreateFromScript	contrived	control-flow,magic-numbers	`trap.flags |= 0; /* reproduces the original's reload and store */` right after `trap.flags = 0;`, plus magic `0x14C9`/`0x1516`/`0xDD2` constants.	beb003260d17	98f22bff27
-src/script/runtime/sub_082254C8.c	sub_082254C8	minor	control-flow,cast-noise	`if ((id = gScriptEntryProcedure) != 0) ...; if (id == 0)` splits an if/else and `*(u32 *)(scene + 0x1c) = 0;` is a raw offset.	2e1ee37b9e3f	98f22bff27
+src/script/runtime/sub_082254C8.c	sub_082254C8	minor	control-flow	Assignment in a condition followed by a mirrored test instead of else: `if ((id = gScriptEntryProcedure) != 0)` then `if (id == 0)`.	6babe4a7b526	ce09ec843b
 src/script/runtime/sub_08225504.c	sub_08225504	natural			2cc7ae205b3b	98f22bff27
 src/script/script_keyframe_pool.c	ScriptKeyframe_AddFromScript	contrived	value-reuse,decl-order,control-flow	`u32 present = Script_SeekToKeyword('p'); ... entry->position.x = present;` stores the known-zero flag as the coordinate, `position` is assigned in both branches, and bare blocks scope `id`, `mirror`, `present`.	0aded8a47941	98f22bff27
-src/script/script_keyframe_pool.c	ScriptKeyframe_CreateManagerFromScript	minor	decl-order	A bare block `{ struct ScriptKeyframeManager *manager; u32 capacity; ... }` follows the early return only to declare locals.	cff35edd7f88	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_CreateManagerFromScript	minor	naming	Placeholder parameter names: `(u32 arg1, u32 arg2)` passed straight through.	8a52ff6c43d7	ce09ec843b
 src/script/script_keyframe_pool.c	ScriptKeyframe_DestroyManager	natural			058074390c6b	98f22bff27
 src/script/script_keyframe_pool.c	ScriptKeyframe_FindFromScript	contrived	control-flow,pointer-temp	The search is written with `goto missing; goto search; found: {...}` labels and parallel `tagCursor`/`entryOffset` cursors instead of a plain indexed loop.	b28b460e8a90	98f22bff27
 src/script/script_keyframe_pool.c	ScriptKeyframe_HideFromScript	natural			5eae1ac0be23	98f22bff27
@@ -9169,10 +9177,10 @@ src/script/script_record.c	ScriptRecord_FindExtendedModifier	minor	pointer-temp,
 src/script/script_record.c	ScriptRecord_FindModifier	minor	pointer-temp,cast-noise	`cursor = table;` duplicates the table pointer and `(s8)cursor->targets[entryIndex].kind == id` casts the field.	99f0a5a00c82	98f22bff27
 src/script/script_record.c	ScriptRecord_FindModifierRecord	minor	pointer-temp,cast-noise	`struct ScriptOptions *cursor; ... cursor = table;` is a redundant second pointer to the same table and `(s8)cursor->entries[entryIndex].kind == id` casts the field.	2ebb5ae34861	98f22bff27
 src/script/script_record.c	ScriptRecord_GetByteOption	natural			61b0adaebca7	98f22bff27
-src/script/script_record.c	ScriptRecord_GetEntryOption	minor	cast-noise	`((struct ScriptOptions *)gScriptRecordTable)->option` casts the global on both the test and the read.	ec987318342f	98f22bff27
-src/script/script_record.c	ScriptRecord_GetShortOption	minor	cast-noise	`((struct ScriptOptions *)gScriptRecordTable)->shortOption` casts the global.	61c4e500872f	98f22bff27
-src/script/script_record.c	ScriptRecord_GetTargetOption	minor	cast-noise	`((struct ScriptOptions *)gScriptRecordTable)->targetOption` casts the global.	a6c6cc95deec	98f22bff27
-src/script/script_record.c	ScriptRecord_GetWideOption	minor	cast-noise	`((struct ScriptOptions *)gScriptRecordTable)->wideOption` casts the global.	d46cf891dd0c	98f22bff27
+src/script/script_record.c	ScriptRecord_GetEntryOption	natural			f5e74f02df8a	ce09ec843b
+src/script/script_record.c	ScriptRecord_GetShortOption	natural			6cdcda7e602b	ce09ec843b
+src/script/script_record.c	ScriptRecord_GetTargetOption	natural			f5b7dec64e7e	ce09ec843b
+src/script/script_record.c	ScriptRecord_GetWideOption	natural			36e86d930aee	ce09ec843b
 src/script/script_record.c	StatModifier_AddForGlobalMode	natural	magic-numbers		c90c30cc00df	98f22bff27
 src/script/script_record.c	StatModifier_AddForOwnerMode	natural	magic-numbers		1a8294b6983e	98f22bff27
 src/script/script_record.c	StatModifier_InitializeCallbacks	contrived	cast-noise,decl-order	`struct SceneActorStyle *sources = (void *)&p->bodyAnimation;` reinterprets an animation field as a different struct, and the slot-clearing loop sits in a bare block `{ s32 slot; ... }`.	3dd59e0944ab	98f22bff27
@@ -9186,15 +9194,15 @@ src/script/script_selector.c	ScriptSelector_InitializeTask	natural	magic-numbers
 src/script/script_selector.c	ScriptSelector_MoveSelection	natural			c5e437412e99	98f22bff27
 src/script/script_selector.c	ScriptSelector_UpdateTask	natural	magic-numbers		5c610cdaeab7	98f22bff27
 src/script/script_utility.c	ScriptUtility_CallRepeatedFromScript	natural			499a2189b712	98f22bff27
-src/script/script_utility.c	ScriptUtility_ClearControlFlag	minor	magic-numbers	`gEngineFlags &= ~0x200;` and `gEnginePauseFlags & 8` use bare masks.	bdbba2ab9618	98f22bff27
+src/script/script_utility.c	ScriptUtility_ClearControlFlag	natural			6357f65369c3	ce09ec843b
 src/script/script_utility.c	ScriptUtility_ClearControlFlagFromScript	natural			6008d13ddb1e	98f22bff27
 src/script/script_utility.c	ScriptUtility_GetKeys	natural			e72965bdf32e	98f22bff27
 src/script/script_utility.c	ScriptUtility_GetRandom	natural			9519b9ac643a	98f22bff27
 src/script/script_utility.c	ScriptUtility_IsControlFlagSet	minor	magic-numbers	`if (gEngineFlags & 0x200) return TRUE; return FALSE;` uses a bare mask and a redundant if/return.	1064581dfcc0	98f22bff27
 src/script/script_utility.c	ScriptUtility_ReadIndexed	minor	cast-noise	`((s16 *)base)[size != 1 ? index * 2 : index]` indexes a u8 buffer through an s16 cast with a doubled index.	117ba39fe4fb	98f22bff27
-src/script/script_utility.c	ScriptUtility_SetControlFlag	minor	magic-numbers	`gEngineFlags |= 0x200;` and `gEnginePauseFlags & 8` use bare masks (harsher of natural/minor).	4bb4412ef255	98f22bff27
+src/script/script_utility.c	ScriptUtility_SetControlFlag	natural			e9dac72e7f18	ce09ec843b
 src/script/script_utility.c	ScriptUtility_SetControlFlagFromScript	natural			a8fc5c9fe925	98f22bff27
-src/script/script_utility.c	ScriptUtility_SetPauseLatch	minor	magic-numbers	`gEngineFlags |= 0x800;` bare mask, with the UBFIX return.	aae89a4743bb	98f22bff27
+src/script/script_utility.c	ScriptUtility_SetPauseLatch	natural			e6ba0fba5934	ce09ec843b
 src/script/script_utility.c	ScriptUtility_WritePauseLatchToReference	minor	control-flow,magic-numbers	`if (gEngineFlags & 0x800) ...(&reference, 0, 1); else ...(&reference, 0, 0);` duplicates the call instead of writing the boolean.	1e8a1f8c1c33	98f22bff27
 src/script/script_utility.c	ScriptUtility_WriteValuesToReference	natural			4f248ba0a711	98f22bff27
 src/script/script_virtual_machine.c	GameState_BackupActiveRegions	natural			b3bf98dec323	98f22bff27
@@ -9207,36 +9215,36 @@ src/script/script_virtual_machine.c	GameState_ResetActiveRegions	natural			9a90e
 src/script/script_virtual_machine.c	GameState_RestoreActiveRegions	natural			aab3aff02cae	98f22bff27
 src/script/script_virtual_machine.c	GameState_SelectRamBase	minor	magic-numbers	`(u32)gGameStateStorage & ~(timer >> 16)` and `(timer & 127) * 8` are bare magic with casts.	38ba5898f24d	98f22bff27
 src/script/script_virtual_machine.c	ScriptProc_Start	minor	decl-order,magic-numbers	`u32 third = saved_context;` is a one-use temp and `special` is a numeric flag compared `== 1`.	9539fbfaceee	98f22bff27
-src/script/script_virtual_machine.c	Script_ApplyOperator	minor	control-flow	`left <<= right; return left;` assigns to the parameter then returns it in several cases instead of returning the expression.	3a25a27f819d	98f22bff27
-src/script/script_virtual_machine.c	Script_AssignVariableOperand	minor	magic-numbers	`(descriptor & 0xF00000) == 0x800000` bare masks duplicated from the decode function.	94954b885f8b	98f22bff27
+src/script/script_virtual_machine.c	Script_ApplyOperator	natural			d3c283a03fa8	ce09ec843b
+src/script/script_virtual_machine.c	Script_AssignVariableOperand	natural			17e1cd3e1de6	ce09ec843b
 src/script/script_virtual_machine.c	Script_BackupVariableOperand	contrived	cast-noise,value-reuse	`u8 *bytes = (u8 *)&ref; ... index += *(u16 *)(bytes + 6);` reads ref.index through a raw byte offset and adds to a zeroed `index = 0`.	1c5bdbf8095b	98f22bff27
 src/script/script_virtual_machine.c	Script_Call	natural			2ee189e3031b	98f22bff27
 src/script/script_virtual_machine.c	Script_CallFromOperands	natural			cd41fecad866	98f22bff27
 src/script/script_virtual_machine.c	Script_CallInlineProcedure	minor	decl-order	`s32 high = p[1] << 8; s32 id = (s16)(p[0] | high);` splits a halfword read into a temp.	4d3bd973ab2a	98f22bff27
 src/script/script_virtual_machine.c	Script_ClearCommandTables	natural			3ca051b289b6	98f22bff27
 src/script/script_virtual_machine.c	Script_ClearLocalVariables	natural			f721dcd6ea18	98f22bff27
-src/script/script_virtual_machine.c	Script_ConvertTextToShiftJis	minor	magic-numbers	`row = Div(row - 0x21, 2) + 0x81;` and `src[0] == 13 && src[1] == 10` use bare constants and an unused `p` style aliasing (harsher).	d8621df1d4d6	98f22bff27
+src/script/script_virtual_machine.c	Script_ConvertTextToShiftJis	natural			d17781b63efd	ce09ec843b
 src/script/script_virtual_machine.c	Script_DecodeCommandOffset	natural			3896639bfcb4	98f22bff27
 src/script/script_virtual_machine.c	Script_DecodeOperand	contrived	decl-order,magic-numbers	`s32 high = cursor[1] << 8; *value = cursor[0] | high;` repeated temporaries in several cases plus `*cursor++` and bare opcode numbers (harsher).	c91fb9d4856c	98f22bff27
-src/script/script_virtual_machine.c	Script_DecodePacket	minor	decl-order,cast-noise	`u8 *q = p + 1; ... (q[2] << 16) | (q[1] << 8) | p[1]` mixes an alias with the base pointer, plus `u32 high` temp.	ab314230441d	98f22bff27
+src/script/script_virtual_machine.c	Script_DecodePacket	minor	decl-order	Temporaries that only order evaluation: `u32 high = p[2] << 8; *length = p[1] | high;` and `u8 *payload = p + 1;`.	e44f1af9844d	ce09ec843b
 src/script/script_virtual_machine.c	Script_DecodeVariableReference	natural			eb6bfe72a270	98f22bff27
-src/script/script_virtual_machine.c	Script_DecodeVariableValue	minor	magic-numbers	`(descriptor & 0xF00000) == 0x800000` and `ignored, first` locals use bare masks and dummy outputs.	07450f7faaae	98f22bff27
+src/script/script_virtual_machine.c	Script_DecodeVariableValue	natural			69c381a5c589	ce09ec843b
 src/script/script_virtual_machine.c	Script_DiscardValueIfZero	natural			eb10ee02fe92	98f22bff27
 src/script/script_virtual_machine.c	Script_EvalExpression	contrived	decl-order,pointer-temp	`struct Slot *target = slot;` aliases `slot` and `frame.type`/`frame.value` live in the stack struct only to order storage.	d68721cc9216	98f22bff27
 src/script/script_virtual_machine.c	Script_ExecuteBlock	minor	control-flow,cast-noise	`p = (u8 *)1; goto done;` and `goto stop;` use goto and a pointer holding a flag (harsher).	b482c7be6717	98f22bff27
 src/script/script_virtual_machine.c	Script_ExecuteIf	natural			9ee503e94787	98f22bff27
 src/script/script_virtual_machine.c	Script_ExecuteNativeCommand	natural			8fc9d9f1c35e	98f22bff27
 src/script/script_virtual_machine.c	Script_ExecutePrint	minor	control-flow	`while (*q) q++;` is a dead scan and `buffer` is converted but never used.	3ae91ba233a7	98f22bff27
-src/script/script_virtual_machine.c	Script_ExecuteReturn	minor	value-reuse	`gScriptVm.result = (u32)p;` stores the known-null pointer instead of 0.	61230a23efe4	98f22bff27
+src/script/script_virtual_machine.c	Script_ExecuteReturn	natural			9e3fd049dd85	ce09ec843b
 src/script/script_virtual_machine.c	Script_ExecuteSwitch	natural			5d6154061c9a	98f22bff27
 src/script/script_virtual_machine.c	Script_FindCommand	natural			7b090769381a	98f22bff27
 src/script/script_virtual_machine.c	Script_FindResourceKey	natural			3115af3e684d	98f22bff27
-src/script/script_virtual_machine.c	Script_GetCallArgument	minor	cast-noise	`u32 *e = (u32 *)gScriptVm.argSp[-1]; return ((u32 *)e[1])[n - 1];` casts words to pointers.	2997ce2828cc	98f22bff27
-src/script/script_virtual_machine.c	Script_GetKeywordValue	minor	cast-noise	`u8 k = keyword;` narrowing local before the call.	b89fcc736271	98f22bff27
+src/script/script_virtual_machine.c	Script_GetCallArgument	natural			63fa019015f5	ce09ec843b
+src/script/script_virtual_machine.c	Script_GetKeywordValue	natural			52a3eb0066c6	ce09ec843b
 src/script/script_virtual_machine.c	Script_GetPc	natural			cb0ecb1bfa9c	98f22bff27
-src/script/script_virtual_machine.c	Script_GetProcedure	minor	cast-noise	`*out = ((u8 *)e)[3];` and `e[0] & 0xFFFFFF` read byte and low 24 bits of the same word through a cast.	3045a73987e8	98f22bff27
+src/script/script_virtual_machine.c	Script_GetProcedure	natural			bc89d5aa0c9d	ce09ec843b
 src/script/script_virtual_machine.c	Script_GetSectionThreeData	natural			87ef5efc288b	98f22bff27
-src/script/script_virtual_machine.c	Script_GetStackArgument	minor	cast-noise	`*(u32 *)((u8 *)gScriptVm.argSp - (n * 4 + 4))` byte arithmetic where `argSp[-1 - n]` would do.	1d8f8f65e32f	98f22bff27
+src/script/script_virtual_machine.c	Script_GetStackArgument	natural			7dfc9ba2becc	ce09ec843b
 src/script/script_virtual_machine.c	Script_GetStringRef	natural			a6644c06d8f8	98f22bff27
 src/script/script_virtual_machine.c	Script_GetValue	natural			00dcc1b1cd66	98f22bff27
 src/script/script_virtual_machine.c	Script_GetValueSafe	natural			710163c5e2c9	98f22bff27
@@ -9244,7 +9252,7 @@ src/script/script_virtual_machine.c	Script_GetVector	natural			07f74842ae2e	98f2
 src/script/script_virtual_machine.c	Script_GetVector32	natural			225da9e00eff	98f22bff27
 src/script/script_virtual_machine.c	Script_InitRuntime	natural			39c87beaffbd	98f22bff27
 src/script/script_virtual_machine.c	Script_LoadScript	natural			dc07f3709238	98f22bff27
-src/script/script_virtual_machine.c	Script_LookupArchive	minor	cast-noise	`e = (struct ScriptArchiveEntry *)((lo << 3) + (u32)tbl);` is a raw offset where `&tbl[lo]` would do.	7bf7f12c19de	98f22bff27
+src/script/script_virtual_machine.c	Script_LookupArchive	natural			bb8c255f9bff	ce09ec843b
 src/script/script_virtual_machine.c	Script_LookupResource	minor	cast-noise	`header.keys += (u32)base;` and `((u32 *)header.records)[index] + (u32)base` keep pointers as u32 with casts.	d5a44b291949	98f22bff27
 src/script/script_virtual_machine.c	Script_ParseStringRef	natural			d2ca4b950379	98f22bff27
 src/script/script_virtual_machine.c	Script_PopCtrlNextKeyword	natural			c4e2a28be9ca	98f22bff27
@@ -9254,13 +9262,13 @@ src/script/script_virtual_machine.c	Script_ReadBackupVariableOperand	contrived	c
 src/script/script_virtual_machine.c	Script_ReadNextKeyword	natural			40357b069644	98f22bff27
 src/script/script_virtual_machine.c	Script_ReadProcTable	natural			e6494fb6bdc0	98f22bff27
 src/script/script_virtual_machine.c	Script_ReadReference	natural			f17a017436e2	98f22bff27
-src/script/script_virtual_machine.c	Script_ReadReferenceValue	minor	magic-numbers	`(descriptor & 0xF00000) == 0x800000` bare masks and region selection copied again.	933242bd8c9a	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadReferenceValue	natural			e36206344059	ce09ec843b
 src/script/script_virtual_machine.c	Script_ReadString	natural			436a1298a9c8	98f22bff27
 src/script/script_virtual_machine.c	Script_ReadTypedVariable	minor	union-or-alias,magic-numbers	`((struct ScriptShortArrayView *)p)->elements[index]` uses a one-element struct view to read s16, plus bare type numbers.	a231728fe66d	98f22bff27
 src/script/script_virtual_machine.c	Script_ReadValue	natural			66036a22fd2d	98f22bff27
 src/script/script_virtual_machine.c	Script_ReadValueSafe	natural			0cbf9e1f50df	98f22bff27
-src/script/script_virtual_machine.c	Script_ReadVector16	minor	pointer-temp	`vector = destination;` copies the parameter to a local alias for no reason.	4734655c8440	98f22bff27
-src/script/script_virtual_machine.c	Script_ReadVector32	minor	pointer-temp	`vector = destination;` copies the parameter to a local alias for no reason.	aad59af6fc01	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadVector16	natural			a8e419b72ba3	ce09ec843b
+src/script/script_virtual_machine.c	Script_ReadVector32	natural			8d1c7e36b7cd	ce09ec843b
 src/script/script_virtual_machine.c	Script_RegisterBuiltinCommands	contrived	magic-numbers	`gScriptCommandTable.count = Div(0x30, 8);` calls a divide helper on two constants to get 6.	285bd0cb4e86	98f22bff27
 src/script/script_virtual_machine.c	Script_RegisterCommandTable	natural			f21fff0b28a0	98f22bff27
 src/script/script_virtual_machine.c	Script_ResetArgumentStack	natural			db9b6ed5e351	98f22bff27
@@ -9270,16 +9278,16 @@ src/script/script_virtual_machine.c	Script_ResetStacks	natural			c7518d34f24d	98
 src/script/script_virtual_machine.c	Script_RestoreArgumentStack	natural			069fd335c523	98f22bff27
 src/script/script_virtual_machine.c	Script_RestoreContext	contrived	union-or-alias,cast-noise	`*(struct Block0821AF04 *)gScriptSectionBases = src[1];` and `*(struct ScriptProcedureTable *)&src[0]` reinterpret raw blocks through casts.	2006cd29bd56	98f22bff27
 src/script/script_virtual_machine.c	Script_RunBlock	natural			b538bbb5d7e0	98f22bff27
-src/script/script_virtual_machine.c	Script_RunMainBlock	minor	cast-noise	`(struct ScriptUtilityArguments *)gUnk_08614184` casts a const byte table to an argument struct.	3547a4b41eb1	98f22bff27
+src/script/script_virtual_machine.c	Script_RunMainBlock	minor	cast-noise	Pointer passed as an integer: `Script_RunBlock((u32)Script_DecodePacket(gScriptProcedureTable.mainBlock, &x), &gUnk_08614184);`.	55a5f1c5fe5a	ce09ec843b
 src/script/script_virtual_machine.c	Script_RunProcedureBlock	natural			f25d01a1e8f5	98f22bff27
-src/script/script_virtual_machine.c	Script_SaveContext	minor	union-or-alias,cast-noise	`dst[0] = *(struct Block0821AEDC *)&gScriptProcedureTable;` copies via an ad hoc 16-byte struct view.	5c9b8b87d10c	98f22bff27
+src/script/script_virtual_machine.c	Script_SaveContext	natural			f3f8f7324897	ce09ec843b
 src/script/script_virtual_machine.c	Script_SeekToKeyword	minor	cast-noise	`u8 k = keyword;` narrowing local exists only so the body matches.	fd8890982cb8	98f22bff27
 src/script/script_virtual_machine.c	Script_SelectConditionalBlock	contrived	control-flow	`goto condition_next;` / `goto block_next;` with `condition = 1` and `p = (u8 *)condition` hand-roll a loop out of labels.	f7a15c75b16c	98f22bff27
 src/script/script_virtual_machine.c	Script_SetEntryProcedure	natural			d668dd290a98	98f22bff27
 src/script/script_virtual_machine.c	Script_SetPc	natural			8df53ce5491a	98f22bff27
 src/script/script_virtual_machine.c	Script_SetResultFromOperand	natural			bff2569d1748	98f22bff27
-src/script/script_virtual_machine.c	Script_SetStackArgument	minor	cast-noise	`*(u32 *)((u8 *)gScriptVm.argSp - (n * 4 + 4)) = v;` byte arithmetic through casts.	9368afad334a	98f22bff27
-src/script/script_virtual_machine.c	Script_WriteReferenceValue	minor	magic-numbers	`(descriptor & 0xF00000) == 0x800000` bare masks and region selection copied again.	fe992410274f	98f22bff27
+src/script/script_virtual_machine.c	Script_SetStackArgument	natural			04d3a108ddd9	ce09ec843b
+src/script/script_virtual_machine.c	Script_WriteReferenceValue	natural			b69a5a271d68	ce09ec843b
 src/script/script_virtual_machine.c	Script_WriteTypedVariable	minor	union-or-alias,magic-numbers	`((struct ScriptWordArrayView *)p)->elements[index] = value;` uses one-element struct views for array access.	8920b9b43fb2	98f22bff27
 src/script/script_virtual_machine.c	Text_LookupString	natural			f121f4dd1ce4	98f22bff27
 src/script/script_virtual_machine.c	sub_0821AAF4	contrived	pointer-temp,control-flow	`pc = &gScriptVm.pc;` assigned inside the loop and `*pc = (u8 *)type;` stores the known-zero type to clear the PC.	af98a871d34a	98f22bff27
@@ -9331,7 +9339,7 @@ src/system/clock/Time_CalculateModifiedJulianDate.c	Time_CalculateModifiedJulian
 src/system/clock/Time_CalculateMoonAge.c	Time_CalculateMoonAge	natural			c65943123a66	98f22bff27
 src/system/clock/Time_CalculateSolarLatitude.c	Time_CalculateSolarLatitude	natural			87a9a1d5336b	98f22bff27
 src/system/clock/Time_CalculateSolarLongitude.c	Time_CalculateSolarLongitude	natural			37b2d7fd96ca	98f22bff27
-src/system/clock/Time_CalculateSolarRiseTransitSet.c	Time_CalculateSolarRiseTransitSet	minor	decl-order,naming	`{ double transit; double value; double offset; ... }` bare block holding temporaries mid-function and raw `s->d[3]`/`s->n[1]` array slots.	4fbe79c677bf	98f22bff27
+src/system/clock/Time_CalculateSolarRiseTransitSet.c	Time_CalculateSolarRiseTransitSet	minor	decl-order,magic-numbers	A bare block holds temporaries and the radian constants repeat inline: `{ double transit; double value; double offset;` and `/ 6.28318530717958`.	98f7187f411b	ce09ec843b
 src/system/clock/Time_CalculateSunriseSunset.c	Time_CalculateSunriseSunset	natural			d64915fd8176	98f22bff27
 src/system/clock/Time_CalculateSunriseSunsetCore.c	Time_CalculateSunriseSunsetCore	contrived	decl-order,cast-noise,control-flow	`Time_CalculateModifiedJulianDate((s32)&c, ...)` passes a pointer as an unused arg, nested bare blocks shadow `old`/`fraction`, and the rise and set conversion code is duplicated.	fc953246c9c6	98f22bff27
 src/system/clock/clock_events.c	ClockEvents_Create	minor	cast-noise	`Task_SetCallbacks(clock, (void (*)(void *))ClockEvents_Update, (void (*)(void *))ClockEvents_Destroy);` casts both callbacks.	dba1ff3571ca	98f22bff27
@@ -9362,7 +9370,7 @@ src/system/game_state/GameState_AddListEntryFromScript.c	GameState_AddListEntryF
 src/system/game_state/GameState_AddUnlock.c	GameState_AddUnlock	minor	cast-noise	`*(i + gGameState->table4C0) == 0` index-first form.	9094332baf86	98f22bff27
 src/system/game_state/GameState_AddUnlockFromScript.c	GameState_AddUnlockFromScript	natural			9252349668c4	98f22bff27
 src/system/game_state/GameState_ClearEquipmentSlot.c	GameState_ClearEquipmentSlot	minor	cast-noise	`*(i + gGameState->slots88) = -1;` index-first form.	54a3e11c8359	98f22bff27
-src/system/game_state/GameState_CountCollectedConsumableTypes.c	GameState_CountCollectedConsumableTypes	minor	magic-numbers	`i != 0x21 && i != 0x1a && i != 0x23 && i != 0x24` bare ids.	1ed88c746cea	98f22bff27
+src/system/game_state/GameState_CountCollectedConsumableTypes.c	GameState_CountCollectedConsumableTypes	natural			efe7df0c7f3d	ce09ec843b
 src/system/game_state/GameState_EquipConsumableSlot.c	GameState_EquipConsumableSlot	contrived	cast-noise,magic-numbers	`*(GameState_GetConsumableDescriptor(*(slot + gGameState->table160))[0xc] + gGameState->party) = slot;` nested index-first expression with raw byte offset.	706037998e21	98f22bff27
 src/system/game_state/GameState_GetChallengeBestRank.c	GameState_GetChallengeBestRank	minor	cast-noise	`result = *(i + gGameState->unk800);` index-first form.	9b3e81a86114	98f22bff27
 src/system/game_state/GameState_GetChallengeBestScore.c	GameState_GetChallengeBestScore	minor	cast-noise	`result = *(i + gGameState->unk7C8);` index-first form.	bcb0fbffd01e	98f22bff27
@@ -9428,7 +9436,7 @@ src/system/inventory/Inventory_GetConsumableId.c	Inventory_GetConsumableId	minor
 src/system/inventory/Inventory_GetConsumableObtainedFlag.c	Inventory_GetConsumableObtainedFlag	natural			64f0420203e9	98f22bff27
 src/system/inventory/Inventory_GetEquipmentCondition.c	Inventory_GetEquipmentCondition	natural			bf807004d21d	98f22bff27
 src/system/inventory/Inventory_GetEquipmentDescriptor.c	Inventory_GetEquipmentDescriptor	natural			538edb4ae0f4	98f22bff27
-src/system/inventory/Inventory_GetEquipmentEntry.c	Inventory_GetEquipmentEntry	minor	cast-noise	`struct G { u8 pad[0x1c0]; struct E e[1]; }` locally invented padded struct to reach `gGameState->e[i]`.	3c0431698bfb	98f22bff27
+src/system/inventory/Inventory_GetEquipmentEntry.c	Inventory_GetEquipmentEntry	natural			ad7dba4a5569	ce09ec843b
 src/system/inventory/Inventory_GetEquipmentId.c	Inventory_GetEquipmentId	natural			17518270acbe	98f22bff27
 src/system/inventory/Inventory_GetEquipmentValueStub.c	Inventory_GetEquipmentValueStub	natural			63dae1213fef	98f22bff27
 src/system/inventory/Inventory_GetEquippedDescriptor.c	Inventory_GetEquippedDescriptor	minor	cast-noise	`*(i + gGameState->inventory) < 0` index-first form repeated twice.	2e873426e488	98f22bff27
@@ -9525,7 +9533,7 @@ src/system/save/Region_FindContaining.c	Region_FindContaining	natural			969c6314
 src/system/save/Region_InitFromScript.c	Region_InitFromScript	natural			409484765e66	98f22bff27
 src/system/save/Region_OnDestroy.c	Region_OnDestroy	natural			fd6cf46abbce	98f22bff27
 src/system/save/Region_OnListUpdate.c	Region_OnListUpdate	natural			4d2120675a14	98f22bff27
-src/system/save/Region_SetCurrentFromScript.c	Region_SetCurrentFromScript	minor	decl-order	A bare block `{ s32 region = Script_GetValue(); gGameState->region = region; }` wraps a single temporary.	4dbf1ecf20bb	98f22bff27
+src/system/save/Region_SetCurrentFromScript.c	Region_SetCurrentFromScript	natural			6144eab7fc34	ce09ec843b
 src/system/save/ResourceLookup_FindValue.c	ResourceLookup_FindValue	natural			9c6b378d4c2c	98f22bff27
 src/system/save/SaveData_GetCounterA.c	SaveData_GetCounterA	natural			4e931777d9dc	b261cbfeaf
 src/system/save/SaveData_GetCounterB.c	SaveData_GetCounterB	natural			a11e5251a6ad	b261cbfeaf
@@ -9539,7 +9547,7 @@ src/system/save/SaveData_WritePlayFramesToScript.c	SaveData_WritePlayFramesToScr
 src/system/save/SaveData_WritePlayTimeToScript.c	SaveData_WritePlayTimeToScript	minor		A call whose result is discarded: `Mod(q, 60);` and a literal write `Script_WriteReferenceValue(context, 0, 0);`.	21b7041c299f	b261cbfeaf
 src/system/save/Save_AlignSizeToEightBytes.c	Save_AlignSizeToEightBytes	natural			96edf6f72af7	98f22bff27
 src/system/save/Save_CopySelectedStateToAlternateSlot.c	Save_CopySelectedStateToAlternateSlot	natural			6deb4bede389	b261cbfeaf
-src/system/save/Save_GetContinuationData.c	Save_GetContinuationData	minor	cast-noise,magic-numbers	Returns `(u8 *)gGameState + 0x778`, a raw offset instead of a struct field.	72b735d4328d	98f22bff27
+src/system/save/Save_GetContinuationData.c	Save_GetContinuationData	natural			27fb691c0f8b	ce09ec843b
 src/system/save/Save_GetContinuationDataEnd.c	Save_GetContinuationDataEnd	natural			e292b60ff858	98f22bff27
 src/system/save/Save_GetContinuationRegionBlock.c	Save_GetContinuationRegionBlock	natural			ae3fac357004	98f22bff27
 src/system/save/Save_GetContinuationSize.c	Save_GetContinuationSize	minor	decl-order	`u8 *a = Save_GetContinuationData();` is a temporary used once before the subtraction.	6e77bf5e6912	98f22bff27
@@ -9553,9 +9561,9 @@ src/system/save/Save_ReadBlock.c	Save_ReadBlock	minor	value-reuse	`if (err || ch
 src/system/save/Save_ReadBlockWithRetries.c	Save_ReadBlockWithRetries	natural			9b023e090d6b	98f22bff27
 src/system/save/Save_ReadContinuation.c	Save_ReadContinuation	natural			f0a2162a7e8a	98f22bff27
 src/system/save/Save_ReadHeader.c	Save_ReadHeader	natural			a743c3269300	98f22bff27
-src/system/save/Save_ReadMainState.c	Save_ReadMainState	minor	cast-noise,control-flow	Redeclares `extern u32 *gGameState;` and ends with `return gSleepResumePending = 1;`, a store hidden in a return.	0f4fd0912ed9	98f22bff27
+src/system/save/Save_ReadMainState.c	Save_ReadMainState	natural			461200e5ed43	ce09ec843b
 src/system/save/Save_ResumeRuntimeAfterTransfer.c	Save_ResumeRuntimeAfterTransfer	minor	pointer-temp	`struct Snapshot *snap = &gSnapshot;` is a pointer local to a global that could be used directly.	e144ee7cb42c	98f22bff27
-src/system/save/Save_SnapshotContinuation.c	Save_SnapshotContinuation	minor	decl-order	`u8 *a = Save_GetContinuationData();` is a single-use temporary.	13fdbfc67ddd	98f22bff27
+src/system/save/Save_SnapshotContinuation.c	Save_SnapshotContinuation	natural			50b2ec908c02	ce09ec843b
 src/system/save/Save_SuspendRuntimeForTransfer.c	Save_SuspendRuntimeForTransfer	natural			f8d7ec360973	98f22bff27
 src/system/save/Save_ToggleSelectedSlot.c	Save_ToggleSelectedSlot	natural			0e4bf048b106	b261cbfeaf
 src/system/save/Save_VerifyBlock.c	Save_VerifyBlock	natural			9142ec90a4d5	05933d0cce
@@ -9599,7 +9607,7 @@ src/system/solar/Solar_Disable.c	Solar_Disable	natural			033164715794	98f22bff27
 src/system/solar/Solar_DisableControlFlag.c	Solar_DisableControlFlag	natural			a5bff8dbe638	98f22bff27
 src/system/solar/Solar_Enable.c	Solar_Enable	natural			2dca92797bde	98f22bff27
 src/system/solar/Solar_EnableControlFlag.c	Solar_EnableControlFlag	natural			51139416a235	98f22bff27
-src/system/solar/Solar_GetIntensity.c	Solar_GetIntensity	minor	control-flow	Assignment hidden inside a condition: `if (now < 0 || now > (limit = gSessionState->solarBaseline))`.	8c87df340908	b261cbfeaf
+src/system/solar/Solar_GetIntensity.c	Solar_GetIntensity	minor	magic-numbers	Clamp written off by one: `if (now > 139) return 140;`.	fdb64adf3bc2	ce09ec843b
 src/system/solar/Solar_GetInterruptCounter.c	Solar_GetInterruptCounter	natural			60800d4502af	98f22bff27
 src/system/solar/Solar_GetLevel.c	Solar_GetLevel	natural			e4590de4bc23	98f22bff27
 src/system/solar/Solar_GetLevelForIntensity.c	Solar_GetLevelForIntensity	natural			12a918dbbe79	98f22bff27
@@ -9618,7 +9626,7 @@ src/system/solar/Solar_PauseMeasurement.c	Solar_PauseMeasurement	natural			9bfb5
 src/system/solar/Solar_ResetState.c	Solar_ResetState	minor	cast-noise	`*(u16 *)&gGameState->unk874 = 0;` casts a field to u16 for the store.	c1216843a438	98f22bff27
 src/system/solar/Solar_ResumeMeasurement.c	Solar_ResumeMeasurement	natural			c72a5a9f9da5	b261cbfeaf
 src/system/solar/Solar_SaveExposureTimestamp.c	Solar_SaveExposureTimestamp	natural			04bd09b1f770	98f22bff27
-src/system/solar/Solar_ShutdownTimer.c	Solar_ShutdownTimer	minor	cast-noise,magic-numbers	`*(vu16 *)0x080000C8 = 0;` pokes a raw cartridge address.	290d0d1288cd	98f22bff27
+src/system/solar/Solar_ShutdownTimer.c	Solar_ShutdownTimer	natural			4864859e2bff	ce09ec843b
 src/system/solar/Solar_StartMeasurement.c	Solar_StartMeasurement	natural			ee0c5f8b09a1	98f22bff27
 src/system/solar/Solar_StopMeasurement.c	Solar_StopMeasurement	natural			9a5ea6374ba2	98f22bff27
 src/system/solar/Solar_UpdateMeasurement.c	Solar_UpdateMeasurement	minor	cast-noise	`*(u16 *)&gGameState->unk874 = Solar_ApplyIntensityModifiers(obj->a);` casts a field for the store while the next line writes unk876 directly.	a5ed17ddd5da	98f22bff27
@@ -9630,7 +9638,7 @@ src/system/solar/solar_calibration_menu.c	Menu_SetBackgroundMap	natural			efa9ab
 src/system/solar/solar_calibration_menu.c	Menu_SetTextRect	natural			bf056ea5fb8c	98f22bff27
 src/system/solar/solar_calibration_menu.c	Menu_StartFadeIn	natural			1bb189367202	98f22bff27
 src/system/solar/solar_calibration_menu.c	Menu_StartFadeOut	natural			33f84f156530	98f22bff27
-src/system/solar/solar_calibration_menu.c	SolarCalibration_Create	minor	cast-noise	`(void (*)(void *))SolarCalibration_Update` casts both task callbacks.	8efa8b43aba1	98f22bff27
+src/system/solar/solar_calibration_menu.c	SolarCalibration_Create	natural			4d2621593ef7	ce09ec843b
 src/system/solar/solar_calibration_menu.c	SolarCalibration_Destroy	contrived	parked-constant,pointer-temp	`u16 *r = &gDispCntShadow; u32 m = ~3; *r = m & *r;` parks a mask and a pointer for one read-modify-write.	7a540c12ffcc	98f22bff27
 src/system/solar/solar_calibration_menu.c	SolarCalibration_Initialize	contrived	pointer-temp,control-flow,magic-numbers	`return s->fadeSpeed = 0;` hides a store in the return, `s32 maps[1]` holds one literal and `global = &gMessageMenuParameters` is a pointer temp; chose harsher.	28fd4ce9c6fa	98f22bff27
 src/system/solar/solar_calibration_menu.c	SolarCalibration_SetParametersFromScript	natural			190b0c2b8eb0	05933d0cce
@@ -9743,7 +9751,7 @@ src/ui/books/monster_book/PaletteTransition_BlendBankColors.c	PaletteTransition_
 src/ui/books/monster_book/PaletteTransition_BlendSelectedBanks.c	PaletteTransition_BlendSelectedBanks	natural			cf3e2efa258d	98f22bff27
 src/ui/books/monster_book/PaletteTransition_CopyBanks.c	PaletteTransition_CopyBanks	minor	pointer-temp	Four unrolled `from = ...; to = ...; Palette_CopyBank(to, from);` triples reuse two temps instead of calling with the expressions.	6493ea93491e	98f22bff27
 src/ui/books/monster_book/PaletteTransition_InitDisplays.c	PaletteTransition_InitDisplays	minor	pointer-temp,magic-numbers	`s32 x = e->offsetX; ... u16 *origin = p->origin; x += 0x40; y += 0x54; origin[0] = x;` splits one store into temps.	3523a49c80dd	98f22bff27
-src/ui/books/monster_book/PaletteTransition_InitializeChainDisplays.c	PaletteTransition_InitializeChainDisplays	contrived	pointer-temp,decl-order	In the loop `struct Position *position = &positionValue; s32 x = p->x; s32 offsetX = gUnk_086126CC[i * 2]; ... x += offsetX;` stages every coordinate in a temp.	2db4e03ab8c2	98f22bff27
+src/ui/books/monster_book/PaletteTransition_InitializeChainDisplays.c	PaletteTransition_InitializeChainDisplays	minor	odd-helper	Tiny helper that only stores three fields of a local struct: `static inline void Position_Set(struct Position *p, s32 x, s32 y, s32 z)`.	ed0d56791763	ce09ec843b
 src/ui/books/monster_book/PaletteTransition_LoadSource.c	PaletteTransition_LoadSource	contrived	cast-noise,pointer-temp	`src = (u16 *)((u8 *)ScriptProc_Start(0x92B3, resource) + 0x14);` plus locals `bank`, `extra`, `color` and the `object`/`banks` pointer temps (harsher of minor/contrived).	f71400b6ce7d	98f22bff27
 src/ui/books/monster_book/PaletteTransition_ResetBuffers.c	PaletteTransition_ResetBuffers	natural			244c7010182b	66909f941e
 src/ui/books/monster_book/PaletteTransition_Restart.c	PaletteTransition_Restart	minor	pointer-temp,magic-numbers	`s32 x = config->x; ... u16 *origin = p->origin; x += 0x40; y += 0x54; origin[0] = x;` splits one store into temps.	fc921f8cb3cd	98f22bff27
@@ -9797,7 +9805,7 @@ src/ui/books/monster_book/monster_book.c	MonsterBook_InitWidgets	natural			216f4
 src/ui/books/monster_book/monster_book.c	MonsterBook_RefreshPage	natural			771d5c2d2845	98f22bff27
 src/ui/books/monster_book/monster_book.c	MonsterBook_RemoveActiveAnimation	natural			934fbbc9df6d	98f22bff27
 src/ui/books/monster_book/monster_book.c	MonsterBook_SetPage	natural			7f4bc90670b1	98f22bff27
-src/ui/books/monster_book/monster_book.c	MonsterBook_SetupPageBackgrounds	minor	cast-noise	`book->paletteSource = ((struct MonsterBookPalette *)ScriptProc_Start(0x92B3, 0x204))->colors;` casts the script result inline.	5734c3288e2a	05933d0cce
+src/ui/books/monster_book/monster_book.c	MonsterBook_SetupPageBackgrounds	minor	decl-order,magic-numbers	Split read-modify-write of a register shadow: `u32 dispcnt = ...; dispcnt |= gDispCntShadow; gDispCntShadow = dispcnt;` and bare ids like `ScriptProc_Start(0xC091, 0x3536)`.	14ba4eb09cc4	ce09ec843b
 src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateDescription	minor	control-flow	`book->transitionFlags = (book->transitionFlags & ~8) | 2; book->transitionFlags &= ~4;` clears bit 4 again right after an earlier clear in the same branch.	9cec85f7fe01	98f22bff27
 src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateHighlightPulse	natural	magic-numbers		7cf3046532f8	98f22bff27
 src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateNavigation	minor	control-flow	`switch (book->pendingExit) { default:` puts the real action in `default` ahead of a single `case 0:` where an if/else would do.	242175e26368	05933d0cce
@@ -9812,7 +9820,7 @@ src/ui/dialogue/choice_menu.c	ChoiceMenu_Destroy	natural			6ad37bd014a3	98f22bff
 src/ui/dialogue/choice_menu.c	ChoiceMenu_DispatchSelection	natural			4b377fd6fe5f	98f22bff27
 src/ui/dialogue/choice_menu.c	ChoiceMenu_FindSelectableRow	natural			22fa339ab265	98f22bff27
 src/ui/dialogue/choice_menu.c	ChoiceMenu_HandleInput	contrived	control-flow,magic-numbers	The UP and DOWN branches duplicate a ten line block and the dispatch is inverted: `} else if (!(gPadState[0] & DPAD_DOWN)) { return 0; } else {` (harsher of minor/contrived).	b7b40fa2163a	66909f941e
-src/ui/dialogue/choice_menu.c	ChoiceMenu_Initialize	minor	control-flow	`initial = options->initial;` is written in both arms of `if (options->startUnselected) {` instead of once before it.	d2687b26576d	66909f941e
+src/ui/dialogue/choice_menu.c	ChoiceMenu_Initialize	natural			4e7471a24af6	ce09ec843b
 src/ui/dialogue/choice_menu.c	ChoiceMenu_LayoutText	contrived	control-flow	Uses `goto doubleCharacter;` jumping into a label at the loop tail, with `continue` and `break` interleaved, instead of a plain branch.	1da0cfd8069a	98f22bff27
 src/ui/dialogue/choice_menu.c	ChoiceMenu_ParseTag	contrived	control-flow,decl-order,magic-numbers	The same scan loop is pasted three times inside bare blocks such as `{ s32 found = 0, length = 0; while (*cursor != '>') {` with `text = Text_FindChar(text, '>'); return text;` duplicated at the exits.	dbe2fcb4d84a	66909f941e
 src/ui/dialogue/choice_menu.c	ChoiceMenu_PrintText	natural			799c9b4c0df0	05933d0cce
@@ -9858,7 +9866,7 @@ src/ui/dialogue/message_window/message_window.c	MessageWindow_OpenFromScript	nat
 src/ui/dialogue/message_window/message_window.c	MessageWindow_SetArgumentFromScript	natural			37fb561eb111	98f22bff27
 src/ui/dialogue/message_window/message_window.c	MessageWindow_SetAutoAdvance	natural			6e4b806dcbe5	98f22bff27
 src/ui/dialogue/message_window/message_window.c	MessageWindow_SetAutoAdvanceFromScript	natural			a922f6f12a86	98f22bff27
-src/ui/dialogue/message_window/message_window.c	MessageWindow_SetBounds	minor	cast-noise	`return ((s32(*)(struct MessagePlaybackState *, int, int, int, int))TextState_SetBounds)(` calls a function through a cast of its own pointer.	20c8f116b7d6	66909f941e
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetBounds	minor	control-flow	Returns int but falls off the end after `TextState_SetBounds(&window->state, window->x, window->y, window->width, window->height);`.	f2b227641b7d	ce09ec843b
 src/ui/dialogue/message_window/message_window.c	MessageWindow_SetBoundsFromScript	natural			63db89e706a3	98f22bff27
 src/ui/dialogue/message_window/message_window.c	MessageWindow_SetChoicesFromScript	natural			533fe71993a6	98f22bff27
 src/ui/dialogue/message_window/message_window.c	MessageWindow_SetDisplayMode	contrived	decl-order,cast-noise	A bare block `{ struct MessagePlaybackState *state; window->state.complete = 0; state = &window->state; state->speaker = -1; }` exists only to order a temporary, plus `if (!(u8)mode)` (harsher pick).	12c4ea32af67	98f22bff27
@@ -9889,11 +9897,11 @@ src/ui/dialogue/message_window/message_window.c	MessageWindow_UpdateSpeakerPortr
 src/ui/dialogue/message_window/sub_0803198C.c	sub_0803198C	contrived	control-flow,union-or-alias,cast-noise,pointer-temp	`switch (window->displayMode) { case 0: resource = ScriptProc_Start(0xCB05, 0x530D); ... default: <same call> }` plus `field = &window->queuedMessage; ((struct QueuedMessageView *)field)->value = 0xFFFF; field = MessageWindow_ClearTextCompletion;` reuse a void* temp through a second struct view.	a7b4aa1a5f9b	98f22bff27
 src/ui/dialogue/screen_message.c	ScreenMessage_Create	natural			679126e921a3	98f22bff27
 src/ui/dialogue/screen_message.c	ScreenMessage_Destroy	natural			d6f5e9e1dded	98f22bff27
-src/ui/dialogue/screen_message.c	ScreenMessage_Initialize	minor	cast-noise	`CpuSet(((struct ScreenMessagePalette *)ScriptProc_Start(0x92B3, 0x81B))->colors,` casts a resource pointer inline.	c0847b715684	66909f941e
+src/ui/dialogue/screen_message.c	ScreenMessage_Initialize	natural			9da01054d5f4	ce09ec843b
 src/ui/dialogue/screen_message.c	ScreenMessage_SetParametersFromScript	natural			3c8f0d7f9e42	98f22bff27
 src/ui/dialogue/screen_message.c	ScreenMessage_Update	minor	control-flow,magic-numbers	The confirm and alternate cases duplicate the whole block (`Sound_PlaySong(0xDD)` vs `0xDE`, `TextWindow_Destroy`, flag sets) in both branches of the A-button handling.	0fb1e1e03725	98f22bff27
 src/ui/dialogue/screen_message.c	ScreenMessage_UpdateChoiceHighlight	natural			1f239343e87e	98f22bff27
-src/ui/dialogue/script_option_menu.c	OptionMenu_Create	minor	cast-noise	`Task_SetCallbacks(p, (void (*)(void *))OptionMenu_Update, (void (*)(void *))OptionMenu_OnDestroy);` uses function pointer casts.	74fd6e55d88f	98f22bff27
+src/ui/dialogue/script_option_menu.c	OptionMenu_Create	natural			44edacee6249	ce09ec843b
 src/ui/dialogue/script_option_menu.c	OptionMenu_Initialize	natural			0cf97deb3902	98f22bff27
 src/ui/dialogue/script_option_menu.c	OptionMenu_OnDestroy	natural			8fc5f1c36f46	98f22bff27
 src/ui/dialogue/script_option_menu.c	OptionMenu_SetScriptsFromScript	natural			9046faaabf7b	98f22bff27
@@ -9901,7 +9909,7 @@ src/ui/dialogue/script_option_menu.c	OptionMenu_Update	natural			097610718d66	98
 src/ui/dialogue/script_prompt.c	ScriptPrompt_Create	natural			c7077abedc47	98f22bff27
 src/ui/dialogue/script_prompt.c	ScriptPrompt_Destroy	natural			8d319c8097aa	98f22bff27
 src/ui/dialogue/script_prompt.c	ScriptPrompt_DrawFooterText	natural			1ab67b3b9acf	98f22bff27
-src/ui/dialogue/script_prompt.c	ScriptPrompt_Initialize	minor	pointer-temp,cast-noise	`frameGraphics = &s->widgets[0].resource;` and the matching accept and cancel pointers only forward one field each, plus `((struct ScriptPromptPalette *)ScriptProc_Start(0x92B3, 0x204))->colors`.	47b515f81bf9	66909f941e
+src/ui/dialogue/script_prompt.c	ScriptPrompt_Initialize	natural			89852ce2594e	ce09ec843b
 src/ui/dialogue/script_prompt.c	ScriptPrompt_ResetDisplay	natural			7e59e83a5f94	98f22bff27
 src/ui/dialogue/script_prompt.c	ScriptPrompt_SetFromScript	natural			56fde804a5bc	98f22bff27
 src/ui/dialogue/script_prompt.c	ScriptPrompt_Update	natural			1f0ea6fab8de	98f22bff27
@@ -10062,7 +10070,7 @@ src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Initialize
 src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_RemoveGroup	natural			7eae82100dd8	98f22bff27
 src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_RenderDigits	contrived	control-flow,magic-numbers	Digits are extracted by counting loops such as `for (digit = 0; amount != 0; amount--) digit++;` and `for (; amount > 9999; amount -= 10000) ;` instead of divide and modulo, and the function declares u32 but never returns.	3348f7ab4ecb	66909f941e
 src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_SetActiveBit	natural			e7f90b510c7b	98f22bff27
-src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_SetGroup	minor	magic-numbers	`!kind ? 32 : 42` and `!kind ? 52 : 62` bare glyph bases.	0d75b6f76bfa	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_SetGroup	minor	control-flow,cast-noise	Duplicated call split on a ternary (`!kind ? DAMAGE_NUMBER_DAMAGE_GLYPHS : DAMAGE_NUMBER_RECOVERY_GLYPHS` vs the ALT pair) and `group->position.x += (u16)offset->x;`.	37d7fd2d51da	ce09ec843b
 src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Show	minor	cast-noise	`key = ((u32)source << 16) | source->id;` and `return (s32)DamageNumberDisplay_SetGroup(...)` cast pointers to integers.	e00fdbd64bbc	98f22bff27
 src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Update	natural			cfa988d568c4	05933d0cce
 src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_UpdateBouncing	natural			7fa52709a58c	98f22bff27
@@ -10188,7 +10196,7 @@ src/ui/hud/field_hud.c	Palette_InitColorTransition	natural			da925c0d41dd	98f22b
 src/ui/hud/field_hud.c	ViewportGauge_ComputeFill	natural			30f765232237	98f22bff27
 src/ui/hud/hud_tilemaps.c	SceneHud_DrawCenteredMeter	contrived	parked-constant,cast-noise,control-flow	`u32 offset = 0; ... *cell++ = *(const u16 *)(offset + (u32)selected); empty++;` indexes by hand-advanced byte offset, and both branches do `empty++`, inside a `do { } while (i <= 7)`.	491f1135160c	98f22bff27
 src/ui/hud/hud_tilemaps.c	SceneHud_DrawClock	natural			e5bfaabdba95	66909f941e
-src/ui/hud/hud_tilemaps.c	SceneHud_DrawDecimal	minor	pointer-temp	`u16 *cell = SceneHud_GetMapCell(0, x, y); DrawDecimalDigits(cell, ...)` splits a trivial wrapper around a forced static inline.	efd540c29416	98f22bff27
+src/ui/hud/hud_tilemaps.c	SceneHud_DrawDecimal	natural			cb35ab7e6d01	ce09ec843b
 src/ui/hud/hud_tilemaps.c	SceneHud_DrawNumericStatus	natural			46ac350ca67f	66909f941e
 src/ui/hud/hud_tilemaps.c	SceneHud_FillDigitBacking	natural			c79376e88adc	98f22bff27
 src/ui/hud/hud_tilemaps.c	SceneHud_FillEmptyDigitRow	natural			099d4bdb0e31	98f22bff27
@@ -10252,7 +10260,7 @@ src/ui/modifier_menu/ModifierMenu_CreateTextWindows.c	ModifierMenu_CreateTextWin
 src/ui/modifier_menu/ModifierMenu_DecodeItemCursor.c	ModifierMenu_DecodeItemCursor	natural			e689bfe838b7	98f22bff27
 src/ui/modifier_menu/ModifierMenu_DestroyDisplayObjects.c	ModifierMenu_DestroyDisplayObjects	natural			5ee8733207ef	98f22bff27
 src/ui/modifier_menu/ModifierMenu_DestroyTask.c	ModifierMenu_DestroyTask	natural			a938c7c0e6ce	98f22bff27
-src/ui/modifier_menu/ModifierMenu_DestroyTextWindows.c	ModifierMenu_DestroyTextWindows	minor	cast-noise	`(&menu->mainWindow)[i]` indexes past a single field as if it were an array.	701b0b192b3c	98f22bff27
+src/ui/modifier_menu/ModifierMenu_DestroyTextWindows.c	ModifierMenu_DestroyTextWindows	natural			7e6348fe681f	ce09ec843b
 src/ui/modifier_menu/ModifierMenu_DrawAvailableLabels.c	ModifierMenu_DrawAvailableLabels	contrived	control-flow,pointer-temp,decl-order	`ModifierMenu_DrawLabelRows` is a do-while with `row = 2; ... u32 bit = row - 2; ... available & (1 << bit)` and `selectedSource = &sources[sourceIndex]` pointer temps instead of a plain for loop.	ed0b22b30db1	98f22bff27
 src/ui/modifier_menu/ModifierMenu_DrawOverview.c	ModifierMenu_DrawOverview	contrived	pointer-temp	`object = &menu->displays[8]; object->flags |= 1; object = &menu->displays[13]; object->flags &= ~1;` repeats a pointer temp for each single flag write.	e65553c14d62	98f22bff27
 src/ui/modifier_menu/ModifierMenu_DrawPendingChoice.c	ModifierMenu_DrawPendingChoice	minor	pointer-temp	`object = &menu->displays[5]; object->flags &= ~1; object = &menu->displays[6]; ...` reuses one pointer for single-field writes, and `current` aliases `&menu->current`.	5124c9659e61	98f22bff27
@@ -10327,7 +10335,7 @@ src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_LoadThirdSo
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ReadPackedValue	minor	parked-constant,control-flow	`u32 m = 0x3f;` is parked in a local and every case repeats `v = ...; r = (v >> sh) & m; break;`.	730e317ecdfb	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_RemoveSelection	natural			48f6f9fdd9dd	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_TestSelection	natural			cb494ae05024	98f22bff27
-src/ui/pause/display/GameState_ToggleUnlockEquipSlot.c	GameState_ToggleUnlockEquipSlot	minor	cast-noise,magic-numbers	The object is a raw byte pointer: `s32 GameState_ToggleUnlockEquipSlot(u8 *p)` with `slot = p[2] * 3 - 2;` (chose harsher verdict).	68ba8ed12f2d	b261cbfeaf
+src/ui/pause/display/GameState_ToggleUnlockEquipSlot.c	GameState_ToggleUnlockEquipSlot	contrived	cast-noise,magic-numbers	Raw-offset macro reaching into the game state: `#define UNLOCK_SLOT(i) (*(s16 *)((u8 *)gGameState + (i) * 2 + 0x78))`.	3fd544311cc8	ce09ec843b
 src/ui/pause/display/Hud_InitInventoryMenu.c	Hud_InitInventoryMenu	natural	magic-numbers		b2674d013fe3	98f22bff27
 src/ui/pause/display/Hud_UpdateInventoryDiscardAnimation.c	Hud_UpdateInventoryDiscardAnimation	natural	magic-numbers		b0af170befd8	98f22bff27
 src/ui/pause/display/Hud_UpdateInventoryMenuInput.c	Hud_UpdateInventoryMenuInput	natural	magic-numbers		9eba9c258bbe	98f22bff27
@@ -10362,7 +10370,7 @@ src/ui/pause/display/SceneHud_RefreshEquippedActionIcons.c	SceneHud_RefreshEquip
 src/ui/pause/display/SceneHud_ResolveActionConfirmation.c	SceneHud_ResolveActionConfirmation	natural	magic-numbers		05523e047761	98f22bff27
 src/ui/pause/display/SceneHud_SetActionCursorPosition.c	SceneHud_SetActionCursorPosition	natural			5e5d1baf6212	66909f941e
 src/ui/pause/display/SceneHud_ShowActionResultText.c	SceneHud_ShowActionResultText	natural	magic-numbers		97dd651e0575	98f22bff27
-src/ui/pause/display/SceneHud_ShowSelectionDescription.c	SceneHud_ShowSelectionDescription	minor	magic-numbers	`text = Script_ParseStringRef(p->actionDescriptionScript); text += 9; text += entry;` builds the index in separate += steps with bare constants.	3b1869b7fefc	05933d0cce
+src/ui/pause/display/SceneHud_ShowSelectionDescription.c	SceneHud_ShowSelectionDescription	minor	decl-order,magic-numbers	Arithmetic split into statements and bare offsets: `text = Script_ParseStringRef(p->unlockTextScript); text += 12; text += entry;`.	327bb54f28e2	ce09ec843b
 src/ui/pause/display/SceneHud_TickActionResult.c	SceneHud_TickActionResult	natural			05ace2d019d8	05933d0cce
 src/ui/pause/display/SceneHud_TickEquipmentFeedback.c	SceneHud_TickEquipmentFeedback	natural			327f81518cea	66909f941e
 src/ui/pause/display/SceneHud_TickEquipmentSwap.c	SceneHud_TickEquipmentSwap	minor	naming	Declares an unused `#define SceneHud_GetEquipmentSlotPosition SceneHud_GetActionIconPosition` alias.	33835dc0a507	98f22bff27
@@ -10371,7 +10379,7 @@ src/ui/pause/display/SceneHud_UpdateActionFeedback.c	SceneHud_UpdateActionFeedba
 src/ui/pause/display/SceneHud_UpdateActionSelection.c	SceneHud_UpdateActionSelection	natural	magic-numbers		912f7dd7cf79	98f22bff27
 src/ui/pause/display/SceneHud_UpdateActionSwap.c	SceneHud_UpdateActionSwap	natural	magic-numbers		1e82a76b1113	98f22bff27
 src/ui/pause/display/SceneHud_UpdateTimedMessage.c	SceneHud_UpdateTimedMessage	minor		Reversed index: `*(gGameState->inventory + gGameState->itemSlot)` instead of `inventory[itemSlot]`.	d7650430c3e6	b261cbfeaf
-src/ui/pause/display/SceneMenuPanel_AdvanceAfterMotion.c	SceneMenuPanel_AdvanceAfterMotion	minor	naming	`#define SceneMenuPanel_SetCallback Hud_SetInteractionCallback` renames a callee through a macro so the call reads as another object's helper.	27d3a7ab69be	66909f941e
+src/ui/pause/display/SceneMenuPanel_AdvanceAfterMotion.c	SceneMenuPanel_AdvanceAfterMotion	natural			b0155bec42a2	ce09ec843b
 src/ui/pause/display/SolarFruit_ToggleEquipSlot.c	SolarFruit_ToggleEquipSlot	contrived	cast-noise,pointer-temp,magic-numbers	Raw `u8 *p` argument (`p[2] * 2 + p[1]`), a `FRUIT_SLOT(i)` macro of `*(s16 *)((u8 *)gGameState + (i) * 2 + 0x90)` and an `s16 *cur = &gGameState->actionAuxiliarySlot` temp.	35c4263d09d0	98f22bff27
 src/ui/pause/display/scene_hud.c	PauseDisplay_GetItemConditionFrame	natural	magic-numbers		9c5ee0e8bc96	98f22bff27
 src/ui/pause/display/scene_hud.c	PauseMenu_CanUseSelectedItem	natural			17de312f1d92	98f22bff27
@@ -10382,7 +10390,7 @@ src/ui/pause/display/scene_hud.c	SceneHud_FinishRandomActionReturn	natural			0b2
 src/ui/pause/display/scene_hud.c	SceneHud_GetActionIconPosition	natural	magic-numbers		6f59fa7a2a51	98f22bff27
 src/ui/pause/display/scene_hud.c	SceneHud_RefreshActionIcons	contrived	cast-noise,control-flow,pointer-temp	`for (; i < 16; base += sizeof(*w), w++, flags += sizeof(*w) / sizeof(*flags), i++)` walks parallel pointers and ends with a dead `owner = NULL;`.	85882583a7a2	05933d0cce
 src/ui/pause/display/scene_hud.c	SceneHud_ReturnToActionGrid	contrived	flag-accessor,magic-numbers	Three flag helper calls in a row: `PauseMenu_ClearSpriteFlags(s, 4, 1); PauseMenu_AddSpriteFlags(s, 6, 1); PauseMenu_AddSpriteFlags(s, 5, 1);`.	10670b750038	66909f941e
-src/ui/pause/display/scene_hud.c	SceneHud_ShowActionPreview	minor	magic-numbers	`text = Script_ParseStringRef(s->actionTextScript); text += 55; text += action;` splits one sum into bare-constant steps.	19176e26b9d9	05933d0cce
+src/ui/pause/display/scene_hud.c	SceneHud_ShowActionPreview	minor	magic-numbers	Bare numbers: `keyframe = 394;` and `Script_ParseStringRef(s->actionTextScript) + (55 + action)`.	b18be102f778	ce09ec843b
 src/ui/pause/display/scene_hud_animation.c	MotionSequence_ConfirmReset	natural	magic-numbers		e9daf9834dce	98f22bff27
 src/ui/pause/display/scene_hud_animation.c	SceneHud_FinishActionTransfer	natural	magic-numbers		243788783582	98f22bff27
 src/ui/pause/display/scene_hud_animation.c	SceneHud_LoadActionMotion	natural			74947d2fc8c4	05933d0cce
@@ -10469,13 +10477,13 @@ src/ui/pause/map/GameState_SetReturnFloorFromScript.c	GameState_SetReturnFloorFr
 src/ui/pause/map/GameState_SetWorldMapFlagFromScript.c	GameState_SetWorldMapFlagFromScript	natural			9195681f9664	98f22bff27
 src/ui/pause/map/MapMenu_ClampScrollAndUpdateArrows.c	MapMenu_ClampScrollAndUpdateArrows	natural			a7ef64e8337c	98f22bff27
 src/ui/pause/map/MapMenu_DrawActiveMarkers.c	MapMenu_DrawActiveMarkers	contrived	odd-helper,parked-constant,cast-noise	A helper `MapMenu_MarkerAttributes(s32 flip, s32 normal, s32 flipped)` only picks between two values, fed by parked locals `s32 normal = (s16)0xE000;` and `s32 flipped = (s16)0xE400;`.	2f3e3272619f	66909f941e
-src/ui/pause/map/MapMenu_DrawLocationIcons.c	MapMenu_DrawLocationIcons	minor	decl-order	A bare block exists only to declare a temporary: `{ s32 t = k + 17; if (k <= 1) t = k + 3;` and `s32 i = 0, j;` is initialised then reset by the for loop.	37cf455963c7	66909f941e
+src/ui/pause/map/MapMenu_DrawLocationIcons.c	MapMenu_DrawLocationIcons	minor	magic-numbers,control-flow	Bare numbers and a declared-outside loop counter: `s32 i = 0, j;`, `for (; i <= 9; i++)`, `*Hud_GetTilemapCell(1, j + 43, i + 15) = tile | 0xE000;`.	e4ea878a611e	ce09ec843b
 src/ui/pause/map/MapMenu_InitializeDisplay.c	MapMenu_InitializeDisplay	minor	parked-constant,cast-noise	A local holds a literal only to pass its address, `fill = 0;` then `Bg_SetupLayers(6, 2, p->mapLayerMap, 0, 0, 1, &fill);`, and `p->mapLayerMap = (void *)p->resource1C;` is a cast.	61469ff911e7	66909f941e
 src/ui/pause/map/MapMenu_InitializePageBounds.c	MapMenu_InitializePageBounds	natural	magic-numbers		053068f78580	98f22bff27
 src/ui/pause/map/MapMenu_PositionMarkers.c	MapMenu_PositionMarkers	natural			0e6fcf4328d6	98f22bff27
-src/ui/pause/map/MapMenu_RefreshMarkers.c	MapMenu_RefreshMarkers	minor	cast-noise	`if (*(s32 *)p->navigationDestinations != -1) {` reads a byte array as a word through a cast.	411d1f8a1d66	05933d0cce
+src/ui/pause/map/MapMenu_RefreshMarkers.c	MapMenu_RefreshMarkers	natural			a85d73396403	ce09ec843b
 src/ui/pause/map/MapMenu_RefreshNavigationArrows.c	MapMenu_RefreshNavigationArrows	contrived	control-flow	Spells the same block out four times for index 0, 1, 2 and 3 (`if (page->neighbors[0] != -1) {...} if (page->neighbors[1] != -1) {...}`), plus an `else if` chain on `page->alternate[0..3]`, instead of a loop.	bab45578380c	98f22bff27
-src/ui/pause/map/MapMenu_ResetMarkers.c	MapMenu_ResetMarkers	minor	cast-noise	`if (*(s32 *)p->navigationDestinations != -1) {` reads a byte array as a word through a cast.	c7983169fbb2	05933d0cce
+src/ui/pause/map/MapMenu_ResetMarkers.c	MapMenu_ResetMarkers	natural			38425c3b148b	ce09ec843b
 src/ui/pause/map/MapMenu_SelectDirection.c	MapMenu_SelectDirection	minor	control-flow	Four copies of the same block, e.g. `if (GameState_GetMapRevealFlag(pages[page].map)) p->showAllMapLinks = 1; else p->showAllMapLinks = 0;`, differ only in the pad bit and index.	e5fa5baecdac	66909f941e
 src/ui/pause/map/MapMenu_UpdateInput.c	MapMenu_UpdateInput	natural	magic-numbers		261dcce7f47e	98f22bff27
 src/ui/pause/map/MapScreen_ClearMapLayer.c	MapScreen_ClearMapLayer	natural	magic-numbers		3b85b7e72836	98f22bff27
@@ -10641,8 +10649,8 @@ src/ui/pause/menu_transition/PauseMenu_BeginCharacterItemUse.c	PauseMenu_BeginCh
 src/ui/pause/menu_transition/PauseMenu_BeginVitalRatioExchange.c	PauseMenu_BeginVitalRatioExchange	natural			4e255f8671fd	98f22bff27
 src/ui/pause/menu_transition/PauseMenu_OnCharacterSelectionUpdate.c	PauseMenu_OnCharacterSelectionUpdate	natural			58603d2ffc93	98f22bff27
 src/ui/pause/menu_transition/PauseMenu_OnItemUseDelayUpdate.c	PauseMenu_OnItemUseDelayUpdate	natural			5a44ae0e90cc	98f22bff27
-src/ui/pause/menu_transition/SceneMenuPanel_FinishMotionDelay.c	SceneMenuPanel_FinishMotionDelay	minor	naming,odd-helper	Existing functions are renamed through macros, `#define SceneMenuPanel_UpdateMotion PauseMenu_UpdateSpriteMotion` and `#define SceneMenuPanel_SetCallback Hud_SetInteractionCallback`.	08966bd65cf8	66909f941e
-src/ui/pause/menu_transition/SceneMenuPanel_FinishResultMotion.c	SceneMenuPanel_FinishResultMotion	minor	naming,odd-helper	Existing functions are renamed through macros, `#define SceneMenuPanel_UpdateMotion PauseMenu_UpdateSpriteMotion` and `#define SceneMenuPanel_SetCallback Hud_SetInteractionCallback`.	a7b24bb0917e	66909f941e
+src/ui/pause/menu_transition/SceneMenuPanel_FinishMotionDelay.c	SceneMenuPanel_FinishMotionDelay	natural			312aa1d28919	ce09ec843b
+src/ui/pause/menu_transition/SceneMenuPanel_FinishResultMotion.c	SceneMenuPanel_FinishResultMotion	natural			62e196936eac	ce09ec843b
 src/ui/pause/menu_transition/SceneMenuPanel_ShowTimedResult.c	SceneMenuPanel_ShowTimedResult	natural	magic-numbers		0539d6ac0329	66909f941e
 src/ui/pause/menu_transition/sub_0816E570.c	sub_0816E570	contrived	union-or-alias,decl-order,pointer-temp,cast-noise	Builds the random table pointer via `union RandomTableAddress address; address.bits.odd = 0; address.bits.halfword = RANDOM_TABLE_ADDR >> 1;` in a bare block, plus `kind = &ui->actionSelection` and `s16 *spin = (s16 *)&ui->widgetMotions[0].timer`.	6dbe13556b46	98f22bff27
 src/ui/pause/menu_transition/sub_0816E6F0.c	sub_0816E6F0	contrived	cast-noise,value-reuse,decl-order,magic-numbers	Takes `u8 *m` and reaches fields through `HUD_OFFSET(widgetMotions[0].from)` offsets, with `zero = 0` locals and many bare blocks like `{ u16 t = pos[0] - 8; *((u16 *)(m + HUD_OFFSET(...))) = t; }`.	b9d14a4b5974	98f22bff27
@@ -10711,7 +10719,7 @@ src/ui/pause/status/status_options.c	StatusOptions_SaveOptions	contrived	decl-or
 src/ui/pause/status/status_options.c	StatusOptions_SelectDescription	natural			855108ad5ec0	98f22bff27
 src/ui/pause/status/status_options.c	StatusOptions_SetDescription	natural			8094d399a204	98f22bff27
 src/ui/pause/status/status_options.c	StatusOptions_SetSelection	natural			4b1ad1b9e4da	98f22bff27
-src/ui/pause/status/sub_0816A0D0.c	sub_0816A0D0	minor	union-or-alias	Writes `p->categoryWidgets[i + 62]` and loads `&p->motionWidgets[i + 2]` for the same sprite, as its own comment admits.	dc05d1e3c81c	98f22bff27
+src/ui/pause/status/sub_0816A0D0.c	sub_0816A0D0	natural			ab31104915dd	ce09ec843b
 src/ui/pause/status/sub_0816A578.c	sub_0816A578	natural			e3d0b2f545d0	98f22bff27
 src/ui/results/challenge_menu.c	ChallengeMenu_ConsumeStateEntry	natural			95eb5e495196	98f22bff27
 src/ui/results/challenge_menu.c	ChallengeMenu_CreateFromScript	natural			38813111dd0b	98f22bff27
@@ -10889,7 +10897,7 @@ src/ui/title/game_start.c	GameStart_Update	minor	value-reuse	`p->pulseTimer = st
 src/ui/title/game_start.c	GameStart_UpdateSelectionPalette	contrived	parked-constant,value-reuse,control-flow	`s32 base = 10;` is a parked constant and `if (p->pulseTimer < base) *color = 31; else if (p->pulseTimer < base + 10) *color = 31;` repeats the same value through duplicated branches, with `first`/`second` locals behind a `color` pointer.	27b0438047a9	98f22bff27
 src/ui/title/mode_menu.c	ModeMenu_Create	natural			5ad25eb9f346	98f22bff27
 src/ui/title/mode_menu.c	ModeMenu_Destroy	natural			a3b3591d6806	98f22bff27
-src/ui/title/mode_menu.c	ModeMenu_Initialize	minor	cast-noise	Cast to reach a field: `CpuSet(((struct ModeMenuPalette *)ScriptProc_Start(0x92B3, 0x81B))->colors, gBgPaletteBuffer,` (chose harsher verdict).	d3e736f233b2	b261cbfeaf
+src/ui/title/mode_menu.c	ModeMenu_Initialize	minor	decl-order,magic-numbers	A bare block with temporaries and sixteen unrolled stores: `{ const void *e = gScreenTextParameters.text; s32 base = p->selection;` and `p->unlockKeys[0] = L_BUTTON;`.	c010e629b26e	ce09ec843b
 src/ui/title/mode_menu.c	ModeMenu_LoadAvailableSave	natural			8570f38bf189	05933d0cce
 src/ui/title/mode_menu.c	ModeMenu_SetParametersFromScript	natural			2dbe1c36f27f	98f22bff27
 src/ui/title/mode_menu.c	ModeMenu_ShowDescription	contrived	union-or-alias	`union { struct ModeMenu *menu; s32 index; } value; value.menu = menu; ... value.index = value.menu->selection;` aliases the pointer and index in one union.	96e2cce7a139	98f22bff27
@@ -10915,7 +10923,7 @@ src/ui/title/name_entry.c	NameEntry_Update	contrived	pointer-temp,value-reuse,co
 src/ui/title/name_entry.c	NameEntry_UpdateCursor	natural			491b5ee999bc	98f22bff27
 src/ui/title/name_entry.c	TextEntry_CopyInitialName	natural			2e7478de2e62	98f22bff27
 src/ui/title/name_entry.c	TextEntry_DrawName	natural			ef993fbcb217	66909f941e
-src/ui/title/options.c	Options_Create	minor	cast-noise	`Task_SetCallbacks(r, (void (*)(void *))Options_UpdateScreen, (void (*)(void *))Options_Destroy)` casts both callbacks instead of typing them.	afcbf3491093	98f22bff27
+src/ui/title/options.c	Options_Create	natural			e0e3aeeaeb56	ce09ec843b
 src/ui/title/options.c	Options_Destroy	natural			4b7b8777d508	98f22bff27
 src/ui/title/options.c	Options_GetSecondaryChoice	natural			e0e02b58b586	98f22bff27
 src/ui/title/options.c	Options_InitScreen	natural			348ed55487f0	98f22bff27
@@ -10978,9 +10986,9 @@ src/ui/title/tutorial_otenko.c	TimeDisplay_RemoveAnimatedObjects	natural			6c610
 src/ui/title/tutorial_otenko.c	TimeDisplay_SetSelectionKeyframe	natural			0c3caae619ca	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_BeginFade	natural			31a00c693607	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_BeginReverseFade	natural			47b7872c2f01	98f22bff27
-src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateFade	minor	decl-order	`c.r = Div(...) + a.r; c.g = a.g + Div(...); c.b = Div(...) + a.b;` flips operand order for one channel and uses a local bitfield struct of s32:8 members.	7f7d8bb534c7	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateFade	contrived	union-or-alias,magic-numbers	Function-local bitfield struct to truncate channels: `struct RGB { s32 r : 8, g : 8, b : 8; } a, b, c;` with hand-unpacked 5-bit fields.	e9fa245839f6	ce09ec843b
 src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateFadeAndNotify	contrived	cast-noise,decl-order	Colors are unpacked into a function-local bitfield struct, `struct RGB { s32 r : 8, g : 8, b : 8; } a, b, c;`, with the green channel written in a different operand order, `c.g = a.g + Div((b.g - a.g) * p->step, p->duration);`.	a68c79bab186	66909f941e
-src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateReverseFade	minor	decl-order	`c.g = a.g + Div(...)` flips operand order for one channel with a local bitfield struct, and the interpolation loop is a third copy.	05f0a252b929	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateReverseFade	contrived	union-or-alias,magic-numbers	Function-local bitfield struct to truncate channels: `struct RGB { s32 r : 8, g : 8, b : 8; } a, b, c;` with hand-unpacked 5-bit fields.	4f51c27b20fc	ce09ec843b
 src/ui/title/tutorial_otenko.c	TutorialOtenko_ArmRestIdleTransition	natural	magic-numbers		107dc038d595	66909f941e
 src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseEight	minor	parked-constant,magic-numbers	The call `TutorialOtenko_SetState(g, 3, 8);` goes through a helper that parks a literal in a bare block, `u8 one = 1; g->flags |= one;`.	ed88a8c4b24b	66909f941e
 src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseEleven	minor	parked-constant,magic-numbers	The call `TutorialOtenko_SetState(g, 3, 11);` goes through a helper that parks a literal in a bare block, `u8 one = 1; g->flags |= one;`.	60345990e000	66909f941e
@@ -11052,7 +11060,7 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdatePairedSpriteAnimation	natura
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateProjectedEntryAnimation	minor	parked-constant	A bare block parks a literal, `{ u8 one = 1; p->flags |= one; }`, after `TutorialOtenko_SetPhase(p, 8);`.	6bc007b3310f	66909f941e
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRegionChildren	contrived	pointer-temp,control-flow	Inside the loop it declares `struct ActorRegionChild *children = p->children; s32 visible = 0; if (visible < p->children[i].regionCount)` and mixes `children[i]` with `p->children[i]`, plus a one-use `ActorChild_IsCurrentRegion` helper.	69675a991620	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateReverseFadeAnimation	natural			4a071e231a47	98f22bff27
-src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation	minor	odd-helper,cast-noise	A helper wraps one call with a cast, `TutorialOtenko_ApplyBob(p, (void *)&p->obj);`, reached via `rotate(p);`.	1195afd9ee24	66909f941e
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation	minor	odd-helper,naming	An unexplained leading helper call: `take(p);` before `TutorialOtenko_ApplyBob(p, &p->obj);`.	85bcbdeba64a	ce09ec843b
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation2	natural			0c408fdbb1f8	05933d0cce
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation3	natural			3667c5d298e3	05933d0cce
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation4	natural			7ba2c35ce61a	05933d0cce
@@ -11114,7 +11122,7 @@ src/ui/town/shop/SceneInputPanel_InitBackground.c	SceneInputPanel_InitBackground
 src/ui/town/shop/SceneInputPanel_InitHighlight.c	SceneInputPanel_InitHighlight	natural			07e98c49498a	98f22bff27
 src/ui/town/shop/SceneInputPanel_InitWidgets.c	SceneInputPanel_InitWidgets	contrived	value-reuse,parked-constant,pointer-temp	It aliases `struct SceneInputPanel *panel = owner;` and does `playback.priority = 0; ... priority = playback.priority;` then passes `priority, priority` while `playback.mode` is set and never used.	33e1f6ef25d0	98f22bff27
 src/ui/town/shop/SceneInputPanel_PositionModeCursor.c	SceneInputPanel_PositionModeCursor	minor	pointer-temp	It aliases `struct SceneInputPanel *base = panel;` yet the default case uses `panel->modeCursor`, and the cases repeat `position.x = 216` with the same Show call.	08100a801ba3	98f22bff27
-src/ui/town/shop/SceneInputPanel_RequestAction.c	SceneInputPanel_RequestAction	minor	union-or-alias	It takes a one-off `struct SceneInputPanelActionView` with `u8 unknown0[0x1AEE]` padding just to reach two fields of the panel.	55b2fef43036	98f22bff27
+src/ui/town/shop/SceneInputPanel_RequestAction.c	SceneInputPanel_RequestAction	natural			c929faa1c751	ce09ec843b
 src/ui/town/shop/SceneInputPanel_ResetHighlights.c	SceneInputPanel_ResetHighlights	natural			4955050da1e9	98f22bff27
 src/ui/town/shop/SceneInputPanel_SetMeterGlyph.c	SceneInputPanel_SetMeterGlyph	natural			826df263ae23	98f22bff27
 src/ui/town/shop/SceneInputPanel_ShowAttributeComparison.c	SceneInputPanel_ShowAttributeComparison	minor	control-flow	The same `comparison = 1; if (current >= target) {...}` block and digit loop is pasted three times with `current0..2`/`target0..2` locals instead of a loop.	43aaf56dab4e	98f22bff27
@@ -11258,7 +11266,7 @@ src/ui/town/storage/Storage_BeginCategoryBrowse.c	Storage_BeginCategoryBrowse	na
 src/ui/town/storage/Storage_BeginCategoryMode.c	Storage_BeginCategoryMode	contrived	parked-constant,cast-noise	`none = -1;` local passed as `MenuPanel_ShowDescription(p, 4, p->description, none)`, `modeIndex = mode - 1; if (modeIndex <= 1)` unsigned trick, and a local overlay struct of `unknown` arrays.	6c1e0823bdb2	98f22bff27
 src/ui/town/storage/Storage_BeginEquipmentSpecialMove.c	Storage_BeginEquipmentSpecialMove	minor	value-reuse	The second entry is zeroed field by field with `starts[1].x = 0; starts[1].y = 0; starts[1].z = 0;` and `targets[1].x = 0;` and its siblings, beside parallel `enabled[0] = 1;` arrays.	228a3e33cb79	66909f941e
 src/ui/town/storage/Storage_BeginItemSpecialMove.c	Storage_BeginItemSpecialMove	minor	value-reuse	The second entry is zeroed field by field with `starts[1].x = 0; starts[1].y = 0; starts[1].z = 0;` and `targets[1].x = 0;` and its siblings, beside parallel `enabled[0] = 1;` arrays.	3dc781b75fe4	66909f941e
-src/ui/town/storage/Storage_BeginModeSelection.c	Storage_BeginModeSelection	minor	cast-noise	File-local overlay `struct StorageCategoryMenu` made of `u8 unknown1738[0x15]` padding to reach fields.	fd12f9cb7219	98f22bff27
+src/ui/town/storage/Storage_BeginModeSelection.c	Storage_BeginModeSelection	natural			aaa846bc5088	ce09ec843b
 src/ui/town/storage/Storage_BeginSelectedItemTransition.c	Storage_BeginSelectedItemTransition	natural			5809e2b45fbf	98f22bff27
 src/ui/town/storage/Storage_BeginSwapTransition.c	Storage_BeginSwapTransition	contrived	pointer-temp,decl-order,control-flow	Aliases of the local arrays are carried through a multi-init for header, `for (i = 0, enabledBase = enabled, frameBase = frames, attributeBase = attributes, targetBase = targets;`, and a cursor is stepped by `flags += sizeof(struct AnimSprite) / sizeof(*flags);`.	324d636830c2	66909f941e
 src/ui/town/storage/Storage_CompleteCategoryRemoval.c	Storage_CompleteCategoryRemoval	natural			19c222e584fb	66909f941e
@@ -11268,11 +11276,11 @@ src/ui/town/storage/Storage_FindEquippedItemSlot.c	Storage_FindEquippedItemSlot	
 src/ui/town/storage/Storage_GetSlotPosition.c	Storage_GetSlotPosition	natural			8457ca99438c	98f22bff27
 src/ui/town/storage/Storage_HideItemDetails.c	Storage_HideItemDetails	natural			b983510e587c	98f22bff27
 src/ui/town/storage/Storage_Init.c	Storage_Init	natural			1ed90d033b02	98f22bff27
-src/ui/town/storage/Storage_InitBackground.c	Storage_InitBackground	minor	parked-constant,cast-noise	A local holds a literal only to pass its address, `fill = 0;` then `Bg_SetupLayers(0, 0, background, 0, 0, 1, &fill);`, and `background` is also kept in a separate local.	a713cbde4a43	66909f941e
+src/ui/town/storage/Storage_InitBackground.c	Storage_InitBackground	minor	cast-noise	Local stub struct padded to a raw offset: `u8 pad0[0x172c]; void *background;`.	ec1d3e00e6fe	ce09ec843b
 src/ui/town/storage/Storage_InitEntries.c	Storage_InitEntries	natural			4e86c73e1dde	66909f941e
 src/ui/town/storage/Storage_InitSelectionGrid.c	Storage_InitSelectionGrid	natural			a022f8021745	05933d0cce
 src/ui/town/storage/Storage_InitSlotMapping.c	Storage_InitSlotMapping	natural			2cc4b88f6ec4	98f22bff27
-src/ui/town/storage/Storage_InitTextOptions.c	Storage_InitTextOptions	minor	naming	Unused `#define Script_GetArgumentPc ...` aliases and fields `optionI, optionW, optionA, optionS` named after script keywords.	6d744b6bdf86	98f22bff27
+src/ui/town/storage/Storage_InitTextOptions.c	Storage_InitTextOptions	minor	cast-noise	Local stub struct padded to a raw offset: `u8 pad0[0x1734];`.	3efb3a553717	ce09ec843b
 src/ui/town/storage/Storage_InitWidgetPalette.c	Storage_InitWidgetPalette	natural			b38ee105a158	66909f941e
 src/ui/town/storage/Storage_InitWidgets.c	Storage_InitWidgets	contrived	parked-constant,value-reuse,odd-helper	A struct is filled only to copy zeros back out, `labelPlayback.priority = 0; ... labelPriority = labelPlayback.priority;`, and `ZeroFill8(&pos);` replaces plain assignments.	df38d901d268	66909f941e
 src/ui/town/storage/Storage_LoadDisplayResources.c	Storage_LoadDisplayResources	minor	cast-noise	`((struct StorageTextView *)screen)->paletteResource = resource + 0x1b4;` second struct view for one field.	ae68deb9106d	98f22bff27
