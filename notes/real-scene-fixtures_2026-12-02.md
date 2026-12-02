@@ -195,3 +195,22 @@ The v3 projection identifies the composite boss by destroy callback 081ADD9C.
 Both replays complete through the zero-life sample, which is the reviewed
 end of the interval. The recipe targets the boss's incoming damage sequence
 and player defeat.
+
+## Nidhoggr duel approach
+
+[Recipe](../tools/portcov/recipes/nidhoggr-duel-approach.json) starts from
+ordinary checkpoint 0046 at scene 4915, story 144, and entrance 57. GCL
+4912 loads map `9695`, tileset `455D`, and HP geometry `B97A`. The
+scene’s entrance script schedules GCL 4918, which creates `917F` with
+the room’s own difficulty-scaled attacks and grid setup. The recorded
+approach moves toward the boss and takes damage from the encounter.
+
+| Poll | Scene | Player life | Nidhoggr duel HP |
+| ---: | ---: | ---: | ---: |
+| 1688 | 4915 | 305 | 1198 |
+| 1740 | 4915 | 290 | 1198 |
+| 1998 | 4915 | 256 | 1198 |
+
+Both engines match through poll 1998. The closing sample has the player
+at world (2944, 256, 2871) and one live duel actor identified by destroy
+callback 0802BF88.
