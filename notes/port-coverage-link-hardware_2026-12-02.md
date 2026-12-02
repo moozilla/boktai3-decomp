@@ -13,6 +13,8 @@ incomplete run.
 | --- | --- |
 | `lane9-link-local.json` | In the title's LINK menu, move down twice and confirm Crossover Battle 2. Scene 1486 shows the local explanation. The title and menu choices are both 2, and the wireless controller is absent at closing poll 2028. |
 | `lane9-rfu-no-adapter.json` | Continue through the explanation and confirm the entry. The peer panel shows the local player and an empty remote slot. In scene 1652 the controller enters adapter setup at poll 2384, then wait-for-reset at 2385 with no adapter ID. The closing poll is 2540. |
+| `lane9-bike-local.json` | Confirm Bike Battle from the LINK menu. At poll 1735, scene 6339 has a cable session in setup state 2 with no participants and no active record panel. |
+| `lane9-data-cancel.json` | Select Data Distribution and wait for scene 1451. B at poll 1876 cancels the waiting prompt. Both engines return to scene 6595 with the Data Distribution selection retained at poll 2088. |
 | `lane9-rtc-fixed-date.json` | At poll 37 the game clock and hardware BCD data both represent February 28, 2008 at 23:59:59 UTC. The fixed timestamp is set before power-on. |
 
 The base ledger replay of the link recipes includes the original
@@ -46,6 +48,31 @@ and `link save` testbench fixtures create a session owner directly. Their
 script entries 6347 and 6342 derive from the separate session setup at
 6339. The linked mGBA Bike Battle control is documented in
 [the unit identification notes](unit-identities_2026-11-25.md#connected-bike-battle-control).
+
+## Wired serial boundary
+
+The Bike Battle prefix pairs `LinkSession_Create` (0810B914) and
+`ScriptPanel_PollSelection` (08109DF8). Data Distribution reaches
+paired `Serial_CheckMultiplayerReady` (08223128) and
+`Serial_StopCommunication` (08223270).
+
+`lane9-bike-no-peer.diagnostic` adds one poll to the Bike Battle prefix.
+At poll 1736, the ROM has state 3, `SIOCNT=0x600F`, and
+`gSerialTransferStatus=0`. The port has state 2, `SIOCNT=0x2003`,
+and status -1. The idle multiplayer SI/SD bits let the ROM enable its
+serial IRQ and proceed to `ScriptPanel_WaitForSelectionData` (08109E98).
+The next gate requires a non-FFFF multiplayer packet word for the
+active slot. Without that word the ROM retries setup. The standalone
+trace contains no accepted participant.
+
+The [pending disconnected-SIO patch](../tools/portcov/pending_src_fixes/lane9-disconnected-sio.patch)
+sets the idle line bits only in multiplayer mode with GPIO disabled.
+A separate wasm with the candidate passes the one-poll Bike Battle
+diagnostic and retains the local Bike Battle and RFU outcomes. The
+added native checks fail on stock and pass under ASan/UBSan with the
+candidate. Data Distribution needs a new recording with that candidate:
+its cancel press shifts from polls 1876–1877 to poll 1879 at the same video
+frames. The tested patched movie still reaches the same title selection.
 
 ## Hardware differences
 
@@ -89,10 +116,13 @@ named checks alongside the normal ledger replay.
 build/venv/bin/python tools/assets/saves.py bank --make
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-local.json build/lane9/link
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-no-adapter.json build/lane9/rfu
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-bike-local.json build/lane9/bike
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-data-cancel.json build/lane9/data
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-bike-no-peer.diagnostic build/lane9/bike-no-peer
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-fixed-date.json build/lane9/rtc
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-bright-edge.diagnostic build/lane9/solar
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-february-edge.diagnostic build/lane9/rtc-carry
 ```
 
-The observer exits nonzero for the two diagnostic differences. Pass
+The observer exits nonzero for the diagnostic differences on stock. Pass
 `--rom-only` to verify the original ROM outcome independently.

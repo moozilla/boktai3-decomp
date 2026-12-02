@@ -13,6 +13,7 @@ setFlagsFromString('--wasm-enforce-bounds-checks');
 const input = 0x08219b24;
 const game = 0x02000710;
 const controller = 0x02000484;
+const linkSession = 0x020004b4;
 const scene = [game, 4, 0x5a4];
 const menuFields = [
   scene,
@@ -23,12 +24,20 @@ const menuFields = [
   [0x03006a9a, 2], // gRfuSIO32Id.lastId
 ];
 const rtcFields = [[0x03005430, 4], [0x03005434, 4], [0x03005460, 4], [0x03005464, 2], [0x03005466, 1]];
+const bikeFields = [scene, [0x020005dc, 4], [linkSession, 4], [linkSession, 1, 0x1c],
+  [linkSession, 2, 0x1a], [0x020001d0, 4]];
+const bikeWaiting = { sceneId: 6339, selection: 0, session: true, participants: 0, record: false };
 const fixedFebruaryRtc = { date: 0x20080228, time: 0x3b3b17, rtcDate: 0x04280208,
   rtcHourMinute: 0x5923, rtcSecond: 0x59 };
 
 function clockAtEnd(rows) {
   const [date, time, rtcDate, rtcHourMinute, rtcSecond] = rows.at(-1);
   return { date, time: time & 0xffffff, rtcDate, rtcHourMinute, rtcSecond };
+}
+
+function bikeAtEnd(rows) {
+  const [sceneId, selection, session, state, participants, record] = rows.at(-1);
+  return { sceneId, selection, session: Boolean(session), state, participants, record: Boolean(record) };
 }
 
 const cases = {
@@ -54,6 +63,31 @@ const cases = {
     },
     expected: { sceneId: 1652, title: 2, selection: 2, wireless: true, setup: 2384, reset: 2385,
       operation: 27, adapterId: 0 },
+  },
+  'lane9-bike-local': {
+    fields: bikeFields,
+    polls: 1736,
+    outcome: bikeAtEnd,
+    expected: { ...bikeWaiting, state: 2 },
+  },
+  'lane9-bike-no-peer': {
+    fields: [...bikeFields, [0x04000128, 2], [0x03005324, 4]], // SIOCNT, gSerialTransferStatus
+    polls: 1737,
+    outcome(rows) {
+      const [, , , , , , serialControl, status] = rows.at(-1);
+      return { ...bikeAtEnd(rows), serialControl, status: status | 0 };
+    },
+    expected: { ...bikeWaiting, state: 3, serialControl: 0x600f, status: 0 },
+  },
+  'lane9-data-cancel': {
+    fields: [scene, [0x020005dc, 4]],
+    polls: 2089,
+    outcome(rows) {
+      const [sceneId, selection] = rows.at(-1);
+      const [waitingScene, waitingSelection] = rows[1876];
+      return { waitingScene, waitingSelection, sceneId, selection };
+    },
+    expected: { waitingScene: 1451, waitingSelection: 1, sceneId: 6595, selection: 1 },
   },
   'lane9-rtc-fixed-date': {
     fields: rtcFields,
