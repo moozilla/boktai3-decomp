@@ -44,7 +44,7 @@ struct ArmorTarget {
 };
 
 // confidence=low: switches timed armor attack modes and selects aligned attacks.
-void sub_0818911C(void *arg0)
+void Armor_UpdateTimedAttackMode(void *arg0)
 {
     struct ArmorTimedActor *a = arg0;
     s32 targetX, targetZ, actorX, actorZ;
