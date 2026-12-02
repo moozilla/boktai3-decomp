@@ -258,3 +258,13 @@ the Octopuses. The helm event advances story from 139 to 140 at poll
 in 4868 at poll 3559. Both engines close there at poll 4493 with the
 player at (2688, 768, 634) and 309 life. This route also enters
 `Octopus_WaitThenResetPhase` and `DeckCannon_DestroyCannon`.
+
+[Nidhoggr deck arrival](../tools/portcov/recipes/bank0044-nidhoggr-deck.json)
+continues the passage by walking to the far side of the bow trigger in
+4868. The event takes the player to 4906 at poll 7283. At poll 8889 the
+cutscene instance 203 has 4,000 HP. Story advances from 142 to 143 on
+the next poll. A live instance, 243, appears after the scene reset with
+6,609 HP and damages the player at poll 9429. The same Nidhoggr is present
+at closing poll 10755 with the player alive at 79 life. The paired trace
+includes `Nidhoggr_CreateCutscene`, `Nidhoggr_UpdateArrival`, and
+`MessageActor_WaitForState3E`.
