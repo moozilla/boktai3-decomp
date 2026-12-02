@@ -34,6 +34,7 @@ function clockAtEnd(rows) {
 const cases = {
   'lane9-link-local': {
     fields: menuFields,
+    polls: 2029,
     outcome(rows) {
       const [sceneId, title, selection, wireless] = rows.at(-1);
       return { sceneId, title, selection, wireless: Boolean(wireless) };
@@ -42,6 +43,7 @@ const cases = {
   },
   'lane9-rfu-no-adapter': {
     fields: menuFields,
+    polls: 2541,
     outcome(rows) {
       const [sceneId, title, selection, wireless, operation, adapterId] = rows.at(-1);
       const setup = rows.findIndex(([sceneId, , , wireless, op]) =>
@@ -55,17 +57,19 @@ const cases = {
   },
   'lane9-rtc-fixed-date': {
     fields: rtcFields,
+    polls: 38,
     outcome: clockAtEnd,
     expected: fixedFebruaryRtc,
   },
   'lane9-rtc-february-edge': {
     fields: rtcFields,
+    polls: 173,
     outcome(rows) {
       // Ignore the subsecond counter in the high byte. The carry must
       // occur after a sampled 23:59:59, and precede another RTC sync.
       const before = rows.findIndex(([date, time]) => date === 0x20080228 && (time & 0xffffff) === 0x3b3b17);
       const carry = rows.findIndex(([date, time], tick) =>
-        tick > before && date === 0x20080301 && (time & 0xffffff) === 0);
+        before >= 0 && tick > before && date === 0x20080301 && (time & 0xffffff) === 0);
       const resync = rows.findIndex(([date], tick) => tick > carry && date === 0x20080228);
       return { carry, resync, ...clockAtEnd(rows) };
     },
@@ -73,6 +77,7 @@ const cases = {
   },
   'lane9-solar-bright-edge': {
     fields: [scene, [0x03006a38, 4], [0x03006a48, 4], [0x030035b0, 4]],
+    polls: 1969,
     outcome(rows, changes) {
       const bright = rows.slice(changes[0], changes[1]).some(([, active, value]) => active === 1 && value <= 2);
       const [sceneId, active, measurement, phase] = rows.at(-1);
@@ -85,13 +90,14 @@ const cases = {
 const [file, out, mode] = process.argv.slice(2);
 assert(file && out && (!mode || mode === '--rom-only'),
   'Usage: node tools/portcov/lane9_observe.mjs RECIPE OUT [--rom-only]');
-const { fields, outcome, expected } = cases[path.basename(file, path.extname(file))];
+const { fields, outcome, expected, polls } = cases[path.basename(file, path.extname(file))];
 const recipe = JSON.parse(fs.readFileSync(file));
 const keys = recipe.keyRuns.flatMap(([key, count]) => Array(count).fill(key));
 const skipped = new Set(recipe.skipPollFrames);
 const frames = Array.from(keys.keys()).filter(frame => !skipped.has(frame));
 const expectedKeys = frames.map(frame => keys[frame]);
-assert(recipe.skipPollFrames && expectedKeys.length > 1, 'Recipe needs a recorded poll schedule');
+assert(recipe.skipPollFrames && frames.at(-1) === keys.length - 1, 'Recipe needs a closing poll');
+assert.equal(expectedKeys.length, polls, 'Recipe does not reach the reviewed closing poll');
 const changes = (recipe.solar ?? []).map(([frame, value]) => {
   const tick = frames.findIndex(pollFrame => pollFrame >= frame);
   assert(tick >= 0, 'Sensor change is after the closing poll');
@@ -118,9 +124,13 @@ function readPort(memory, [address, size, offset]) {
 let port;
 if (mode !== '--rom-only') {
   const samples = [], observedFrames = [], observedKeys = [];
+  let fault;
   const session = await openSession({
     save, movie: keys, time: recipe.time, solar: recipe.initialSolar, solarLog: recipe.solar,
     wasm: process.env.BOKTAI3_WASM,
+    print(line) {
+      if (line.startsWith('[fatal]')) fault ??= line;
+    },
     onBoot(g, s) {
       const memory = new DataView(s.memory.buffer);
       g.on(input, () => {
@@ -131,6 +141,7 @@ if (mode !== '--rom-only') {
     },
   });
   session.run(function* () {});
+  assert(!fault, fault);
   assert.equal(session.frame, keys.length, 'Incomplete port movie');
   assert.deepEqual(observedFrames, frames, 'Port poll frames differ from the recipe');
   assert.deepEqual(observedKeys, expectedKeys, 'Port poll keys differ from the recipe');

@@ -27,8 +27,14 @@ Credit for the combined revision comes from the coordinator's replay.
 `Wireless_CheckAdapterReady` (08224D78) advances only when
 `rfu_REQBN_softReset_and_checkID` (08245890) returns the adapter identity
 0x8001. The independent solo replays stop at the wait-for-reset outcome.
-The later search needs an eligible peer from the adapter's RFU discovery
-response. The frontier classifies 131 RFU SDK, 31 RFU manager, and 89
+The matched source identifies the first peer event after successful adapter
+configuration. `Wireless_StartChildSearch` (08034C28) enters handshake
+after starting discovery. `RfuManager_UpdateChildAdmissions` (082245A8)
+emits 0x10 when a new connected slot appears. The controller starts using
+that slot after event 0x11, when the child's NI name and allowed serial ID
+have been accepted. The solo traces end before either event.
+
+The frontier classifies 131 RFU SDK, 31 RFU manager, and 89
 wireless controller targets as needing a peer or hardware, for 251 distinct
 potential targets across these three units. This bounds the targets to
 investigate after providing adapter negotiation and peer discovery. Some
@@ -59,6 +65,19 @@ hardware observation agrees.
   and 1829. Both engines register a bright reading. They reach final
   poll 1968 with measurements 255 on mGBA and 256 on the port.
   The base play projection alone misses both hardware differences.
+
+The solar GPIO oracle isolates an additional discrepancy at
+`080000C4`. At threshold 0, writing reset with clock low gives bit 3
+high immediately in mGBA and low on the port. A reset write with clock
+high also counts one pulse in mGBA. The
+[pending patch](../tools/portcov/pending_src_fixes/lane9-solar-reset.patch)
+changes those two behaviors and adds both reset writes to the existing
+seven-threshold oracle. The focused oracle passes 3,654 comparisons
+with the candidate, and the native hardware tests pass under ASan/UBSan.
+A full-game wasm replay with the candidate still diverges. The port
+stays in solar phase 0 after the bright switch and retains 232 at the
+closing poll. Phase and sensor reset alignment in that replay remain open.
+The candidate is for review and has not been applied to the port.
 
 ## Replay
 

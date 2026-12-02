@@ -1,0 +1,41 @@
+--- a/port/hw/cartridge.c
++++ b/port/hw/cartridge.c
+@@ -229,9 +229,14 @@
+     hw->gpio_data = value & 15;
+     if (!(value & 4)) {
+         hw->rtc_active = 0;
+-        if (value & 2) { hw->solar_clocks = 0; hw->solar_sample = hw->solar_threshold; }
+-        else if ((value & 1) && !(old & 1) && hw->solar_clocks < 0xffff) ++hw->solar_clocks;
+-        hw->solar_output = !(value & 2) && hw->solar_clocks >= hw->solar_sample;
++        if (value & 2) {
++            /* Reset starts a new sample. A high clock on that write counts once. */
++            hw->solar_clocks = value & 1;
++            hw->solar_sample = hw->solar_threshold;
++        } else if ((value & 1) && !(old & 1) && hw->solar_clocks < 0xffff) {
++            ++hw->solar_clocks;
++        }
++        hw->solar_output = hw->solar_clocks >= hw->solar_sample;
+         return;
+     }
+     if (!(old & 4)) {
+--- a/port/tests/hw_mgba.c
++++ b/port/tests/hw_mgba.c
+@@ -506,6 +506,18 @@
+     for (setting = 0; setting < sizeof(thresholds); ++setting) {
+         solar_oracle_threshold = thresholds[setting];
+         hw_set_solar(&hw, thresholds[setting]);
++        for (edge = 2; edge <= 3; ++edge) {
++            unsigned original, portable;
++            core->busWrite16(core, 0x080000c4, (uint16_t)edge);
++            hw_write16(&hw, 0x080000c4, (uint16_t)edge);
++            original = core->busRead16(core, 0x080000c4) & 8;
++            portable = hw_read16(&hw, 0x080000c4) & 8;
++            if (original != portable) {
++                fprintf(stderr, "Solar threshold %u reset pins %u: mGBA %u / port %u\n", thresholds[setting], edge, original, portable);
++                return 1;
++            }
++            ++cases;
++        }
+         core->busWrite16(core, 0x080000c4, 2); hw_write16(&hw, 0x080000c4, 2);
+         for (pulse = 0; pulse < 260; ++pulse) for (edge = 0; edge < 2; ++edge) {
+             unsigned original, portable;
