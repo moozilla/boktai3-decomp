@@ -285,3 +285,15 @@ Nidhoggr instance 52 at poll 1808. The second tracked part falls from
 player keeps 320 life through the neutral closing poll 1936. The
 paired trace enters `DeckCannon_OnProjectileCollision`,
 `Nidhoggr_ReceivePartContact`, and `Nidhoggr_HidePartWithExplosion`.
+
+## Flame Armor defeat
+
+[Flame Armor victory](../tools/portcov/recipes/bank0039-flame-victory.json)
+starts outside the arena at story 127. After entering 4579, instance 94
+appears at poll 1894 with 1,482 HP. Sword attacks lower it to 900 HP.
+Use a healing item and switch the Gun Del Sol to Frost during the
+fight. The boss crosses zero HP at poll 7365 and leaves the registry
+at poll 7434. Both engines advance to story 128 at poll 7494 and finish
+at poll 7703 with the player at (2529, 512, 2567) and 280 life. The
+paired trace enters `Armor_UpdateDefeatSequence`, `Armor_FinalizeDefeat`,
+and `Armor_DestroySpriteColliders`.
