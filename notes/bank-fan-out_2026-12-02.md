@@ -201,3 +201,16 @@ identical projected bytes with the full and late traces. The late trace
 was a proper subset and took 20.15 seconds versus 27.61 seconds in the
 full diagnostic. The coordinator can use the standard full trace for
 the committed Axe recipe.
+
+## Sabata's dream and the Sealed Prison
+
+[Dream transition](../tools/portcov/recipes/bank0001-dream-transition.json)
+continues after the dream fight from checkpoint 0001. In scene 6554,
+the dialogue advances story from 1 to 2 at poll 3711. The player slot
+is released at poll 3712 and recreated at (1088, 256, 1472) by poll 3716.
+The teardown runs `Vanargand_DestroyAnimatedPart`,
+`Vanargand_DestroyPartController`, and `VanargandProjectilePool_Destroy`.
+The movie then reaches 6559 at poll 7591 and the Sealed Prison in 2698
+at poll 8002. The field player returns with 50 life at poll 8007 and
+holds that state through poll 8866. Both engines reproduce all eight
+assertions in the recipe.
