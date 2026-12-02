@@ -70,10 +70,6 @@ struct ArmorControlState {
     u32 unknown0, flags;
 };
 
-struct ArmorMotionVector {
-    s16 x, y, z;
-};
-
 struct ArmorWalkController {
     u8 pad000[0x48];
     u8 axisX; // 0x48, 0x80-centered
@@ -328,33 +324,34 @@ void Armor_UpdateRunWithTrailEffect(struct ArmorWalkController *p)
 
 extern const struct ArmorAnimationRequest gUnk_0824EBB4[];
 
-void Armor_UpdateStrafeMotion(struct ArmorWalkController *p, s32 speed, u32 duration)
+void Armor_UpdateStrafeMotion(struct SceneCombatActor *p, s32 speed, u32 duration)
 {
-    if (p->walkState == 0) {
-        u32 direction = ((p->facing + 0x60) >> 6) & 3;
-        s32 turn = p->moveAngle - p->facing;
+    if (p->actionPhase == 0) {
+        u32 direction = ((p->heading + 0x60) >> 6) & 3;
+        s32 turn = p->motionHeading - p->heading;
+        struct ArmorActor *animationActor = (void *)p;
         u32 mode = 0;
         if ((turn & 0xFF) > 0x40 && (turn & 0xFF) < 0xC0)
             mode = 2;
-        ActorController_SetAnimation((struct ArmorActor *)p, &gUnk_0824EBB4[direction], mode);
-        p->walkState++;
-        p->walkComplete = 1;
+        ActorController_SetAnimation(animationActor, &gUnk_0824EBB4[direction], mode);
+        p->actionPhase++;
+        p->actionReady = 1;
         p->animationDuration = duration;
-        SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)p);
-        p->flagsB32 |= 0x20;
+        SceneCombatActor_SelectFirstCollider(p);
+        p->flags |= 0x20;
     }
-    SetMotion((void *)&p->motionX, p->moveAngle, speed);
-    if ((p->surfaceType & 3) == 1) {
-        p->motionX >>= 2;
-        p->motionZ >>= 2;
+    SetMotion(&p->velocity, p->motionHeading, speed);
+    if ((p->animationEvent & 3) == 1) {
+        p->velocity.x >>= 2;
+        p->velocity.z >>= 2;
     }
-    switch (p->surfaceType) {
+    switch (p->animationEvent) {
         case 2:
-            if (p->stepSoundLock == 0)
+            if (p->animationFrame == 0)
                 Sound_PlaySongChecked(0xC2);
             break;
         case 5:
-            if (p->stepSoundLock == 0)
+            if (p->animationFrame == 0)
                 Sound_PlaySongChecked(0xC3);
             break;
     }
@@ -362,22 +359,22 @@ void Armor_UpdateStrafeMotion(struct ArmorWalkController *p, s32 speed, u32 dura
 
 void Armor_UpdateStrafeNormal(struct ArmorWalkController *p)
 {
-    Armor_UpdateStrafeMotion(p, 0x7, 0x40);
+    Armor_UpdateStrafeMotion((void *)p, 0x7, 0x40);
 }
 
 void Armor_UpdateStrafeFast(struct ArmorWalkController *p)
 {
-    Armor_UpdateStrafeMotion(p, 0xA, 0x2A);
+    Armor_UpdateStrafeMotion((void *)p, 0xA, 0x2A);
 }
 
 void Armor_UpdateStrafeFaster(struct ArmorWalkController *p)
 {
-    Armor_UpdateStrafeMotion(p, 0xD, 0x23);
+    Armor_UpdateStrafeMotion((void *)p, 0xD, 0x23);
 }
 
 void Armor_UpdateStrafeNormalWithScatterEffect(struct ArmorWalkController *p)
 {
-    Armor_UpdateStrafeMotion(p, 7, 0x40);
+    Armor_UpdateStrafeMotion((void *)p, 7, 0x40);
     if ((p->ticks & 0x1f) == 0)
         Armor_SpawnScatterEffect(p);
 }
