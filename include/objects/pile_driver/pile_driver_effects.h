@@ -3,25 +3,8 @@
 #include "engine/engine.h"
 #include "engine/math/scene_vec.h"
 #include "engine/video/render.h"
-struct PileDriver;
-/* Additional view of PileDriver's particle and time-phase palette consumers. */
-union PileDriverPosition {
-    struct SceneVec world;
-    u32 words[2];
-};
-struct PileDriverParticle {
-    u32 flags;
-    u8 unknown4[11], renderMode, unknown10[8];
-    union PileDriverPosition position;
-    u8 unknown20[8];
-    union PileDriverPosition velocity;
-    u8 active, age, lifetime, unknown33;
-};
-struct PileDriverParticles {
-    void *resource;
-    struct PileDriverParticle entries[32];
-    u8 active, cursor;
-};
+#include "objects/pile_driver/pile_driver.h"
+/* Additional view used by the time-phase palette consumers. */
 struct PileDriverGraphics {
     u8 unknown0[12];
     u16 *paletteOverride;
