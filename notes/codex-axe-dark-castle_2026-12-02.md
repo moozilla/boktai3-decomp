@@ -34,4 +34,8 @@ updates to the initialized Axe. It links its hits to Django's contact
 response through the attacking collider. It compares controller polls,
 positions, life, story, and the completion bit through poll 34039.
 
+Releasing B at video frames 32502 and 32503 delays the first body
+contact to poll 32664 on both engines. The orbit, latch, and defeat
+never occur by the same cutoff, so the expected outcome fails.
+
 Run `node tools/portcov/conformance/verify.mjs '^axe-3998-'`.
