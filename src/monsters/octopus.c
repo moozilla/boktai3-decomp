@@ -1222,12 +1222,13 @@ void Octopus_UpdateCaptureMotion(struct ChaseActor *actor)
     context->targetMissFrames = 0;
     actor->base.body.position.x += 0x20;
     actor->base.body.position.z += 0x20;
-    if (!actor->base.drawableKind)
-        ((struct DisplaySequenceSprite *)actor->base.drawable)->position =
-            actor->base.body.position;
-    else
-        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
-            actor->base.body.position;
+    if (!actor->base.drawableKind) {
+        struct DisplaySequenceSprite *sprite = actor->base.drawable;
+        sprite->position = actor->base.body.position;
+    } else {
+        struct SceneActorRegistryTileDrawable *sprite = actor->base.drawable;
+        sprite->position = actor->base.body.position;
+    }
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
     {
         struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
