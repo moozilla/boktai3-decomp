@@ -31,8 +31,7 @@ s32 sub_0811AD2C(s16 *position)
     s32 index;
     if (row > 7)
         row = 7;
-    index = row * 4;
-    index += 0x30;
+    index = row * COFFIN_BIKE_TERRAIN_CELLS_PER_ROW + COFFIN_BIKE_TERRAIN_PLAYFIELD_OFFSET;
     index += cell;
     return cells[index] & 0xf000;
 }
