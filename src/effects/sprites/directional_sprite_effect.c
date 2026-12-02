@@ -45,10 +45,10 @@ void DirectionalSpriteEffect_PlaceOppositeAngle(struct Player *player, s32 angle
     angle = (angle + 128) & 255;
     player->directionalEffect[0].sprite.position = *position;
     player->directionalEffect[0].sprite.position.axis.x +=
-        scale(170 * gUnk_086149C4[(angle + 64) & 255]);
-    player->directionalEffect[0].sprite.position.axis.height += 230;
+        scale(DIRECTIONAL_SPRITE_OPPOSITE_RADIUS * gUnk_086149C4[(angle + 64) & 255]);
+    player->directionalEffect[0].sprite.position.axis.height += DIRECTIONAL_SPRITE_OPPOSITE_HEIGHT;
     player->directionalEffect[0].sprite.position.axis.depth +=
-        scale(170 * gUnk_086149C4[angle & 255]);
+        scale(DIRECTIONAL_SPRITE_OPPOSITE_RADIUS * gUnk_086149C4[angle & 255]);
     player->directionalEffect[0].sprite.angle = -96 - angle;
     player->directionalEffect[0].active = 1;
 }

@@ -11,6 +11,11 @@ enum {
     DIRECTIONAL_SPRITE_LAUNCH_SPEED = 10,
 };
 
+enum {
+    DIRECTIONAL_SPRITE_OPPOSITE_HEIGHT = 230,
+    DIRECTIONAL_SPRITE_OPPOSITE_RADIUS = 170,
+};
+
 void DirectionalSpriteEffect_LaunchFromFacing(struct Player *, u32,
                                               union DirectionalSpritePosition *);
 void DirectionalSpriteEffect_PlaceOppositeAngle(struct Player *, s32,
