@@ -436,6 +436,16 @@ instance at 4,572 HP and the player alive at 102 life. The paired trace
 includes `SceneAnimation_UpdateSlotSequenceSixReveal`,
 `SceneAnimation_UpdateSlotSequenceSixHide`, and `Nidhoggr_UpdateSecondPartPhase`.
 
+## Bronze Armor defeat
+
+[Bronze Armor victory](../tools/portcov/recipes/bank0004-bronze-victory.json)
+follows the live approach into 2803 at story 23. Instance 94 starts with
+360 HP. Sword attacks reduce it to 36 HP at poll 4027, then zero at poll
+4219. Both engines remove the armor from the registry at poll 4289 and
+advance to story 24 at poll 4349. The player closes at poll 4945 with
+95 life. The paired trace includes `Armor_UpdateAction15` and
+`Armor_FinalizeDefeat`.
+
 ## Flame Armor defeat
 
 [Flame Armor victory](../tools/portcov/recipes/bank0039-flame-victory.json)
