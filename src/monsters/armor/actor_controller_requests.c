@@ -17,18 +17,14 @@ s32 DirectionalActor_TryBeginState(struct SceneCombatActor *actor, u32 state)
 
 s32 Armor_TryStartAction(struct SceneCombatActor *actor, s32 action)
 {
-    s32 started;
-    if (actor->actionReady) {
-        actor->action = action;
-        actor->actionPhase = 0;
-        actor->actionCounter = 0;
-        actor->colliderGroup.colliders[0].flags |= 4;
-        actor->flags &= ~2;
-        started = 1;
-    } else {
-        started = 0;
-    }
-    return started;
+    if (!actor->actionReady)
+        return 0;
+    actor->action = action;
+    actor->actionPhase = 0;
+    actor->actionCounter = 0;
+    actor->colliderGroup.colliders[0].flags |= 4;
+    actor->flags &= ~2;
+    return 1;
 }
 
 s32 ActorController_ForceAction(struct SceneCombatActor *actor, u8 action)
