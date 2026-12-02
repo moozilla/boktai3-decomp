@@ -24,7 +24,7 @@ cache go in `build/portcov/`.
 | `ledger.tsv` | One row per symbol address, plus progress addresses without symbol rows. Lists port recipes, ROM agreement cutoffs and block counts. |
 | `SUMMARY.md` | Baseline and strict counts against both inventories, progress categories and per-recipe outcomes. |
 | `trace.tsv` | Compiled trace ID to source body and ROM address. Replacement rows show the recipes that ran them. |
-| `frontier.tsv` | Every unentered function, its nearest reached caller and evidence path, a creator or script when known, and a recipe or verified save candidate. |
+| `frontier.tsv` | Every unentered function, original-body availability, its nearest reached caller, a creator when known, and a recipe or verified save candidate. |
 | `FRONTIER.md` | Ranked candidates with entry points, scene routes and suggestions for the next recipe. |
 
 ## What the counts mean
@@ -141,6 +141,11 @@ took 12 minutes 51 seconds, including report generation and a cached wasm
 build. Updating the Floor Switch fixture reran the 212 testbench recipes
 in 69 seconds while reusing all 108 movie measurements. A fully cached
 rebuild took 6.5 seconds and reproduced the four reports byte for byte.
+
+The 320-recipe strict v3 sweep took 43 minutes 35 seconds with one worker.
+It reused three checkpoint measurements from an 11.5-second probe and
+shared replays for ten duplicate recipe labels. Rebuilding all five
+strict reports from cache took 6.4 seconds.
 
 ```sh
 build/venv/bin/python -m unittest discover -s tools/portcov

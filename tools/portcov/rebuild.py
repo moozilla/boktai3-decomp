@@ -497,7 +497,9 @@ def main():
                                trace_entries, replacements)
         if not args.only:
             from frontier import write_frontier
-            write_frontier(staging, funcs, measurements, entered, bank, [recipe for recipe, _ in all_recipes])
+            original_bodies = {entry['rom'] for entry in trace_entries if entry['original']}
+            write_frontier(staging, funcs, measurements, entered, bank,
+                           [recipe for recipe, _ in all_recipes], original_bodies)
         out.mkdir(parents=True, exist_ok=True)
         for report in staging.iterdir():
             report.replace(out / report.name)

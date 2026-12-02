@@ -211,7 +211,7 @@ def nearest_scenes(doors, seeds):
     return routes
 
 
-def write_frontier(out, functions, measurements, entered, bank, recipes):
+def write_frontier(out, functions, measurements, entered, bank, recipes, original_bodies):
     sys.path.insert(0, str(Path('tools/assets').resolve()))
     import stages
 
@@ -248,6 +248,8 @@ def write_frontier(out, functions, measurements, entered, bank, recipes):
         return '; '.join(reversed(steps))
 
     groups = defaultdict(list)
+    counts = Counter()
+    unavailable = 0
     table = []
     for address, fn in functions.items():
         if address in entered:
@@ -274,14 +276,20 @@ def write_frontier(out, functions, measurements, entered, bank, recipes):
             category = 'needs real play'
         label = origin.name if origin else fn.unit or fn.category
         trigger = origin.key if origin else f'{recipe} at {source:08X}' if source else 'unattributed'
-        key = f'{category} / {fn.unit or fn.category} / {trigger}'
+        available = address in original_bodies
+        key = f'{category} / {fn.unit or fn.category} / {trigger}' if available else ''
+        counts[category] += 1
         creator = f'{origin.name} [{origin.key}]' if origin else ''
         table.append([f'{address:08X}', fn.name, fn.category, fn.unit,
                       f'{source:08X} {functions[source].name}' if source and source in functions else '',
                       nearest[0] if nearest else '', path_to(address), origin.kind if origin else '', creator,
                       ','.join(map(str, origin.procedures)) if origin else '', ','.join(map(str, scenes)),
-                      recipe, ' → '.join(map(str, route)), origin.stage if origin else '', category, key])
-        groups[key].append((address, fn, label, origin, recipe, route, category, source))
+                      recipe, ' → '.join(map(str, route)), origin.stage if origin else '', category,
+                      'available' if available else 'unavailable', key])
+        if available:
+            groups[key].append((address, fn, label, origin, recipe, route, category, source))
+        else:
+            unavailable += 1
 
     ranked = sorted(groups.items(), key=lambda item: (
         item[1][0][6] == 'never called', -len(item[1]), item[0]))
@@ -290,15 +298,14 @@ def write_frontier(out, functions, measurements, entered, bank, recipes):
     writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
     writer.writerow(['address', 'function', 'category', 'unit', 'nearest_reached_caller', 'hops',
                      'evidence_path', 'creator_kind', 'creator', 'procedures', 'target_scenes',
-                     'closest_recipe', 'door_route', 'existing_stage_recipe', 'class', 'group', 'group_rank'])
-    writer.writerows([*row, ranks[row[-1]]] for row in table)
+                     'closest_recipe', 'door_route', 'existing_stage_recipe', 'class', 'original_body',
+                     'group', 'group_rank'])
+    writer.writerows([*row, ranks.get(row[-1], '—')] for row in table)
     atomic_write(out / 'frontier.tsv', stream.getvalue().encode())
 
-    counts = Counter()
-    for group in groups.values():
-        counts[group[0][6]] += len(group)
     lines = ['# Source port coverage frontier', '', 'Tags: #port #coverage #tooling #scripts #actors', '',
              f'{sum(counts.values()):,} functions have no port entry in the ledger.',
+             f'{unavailable:,} need an original body in the port build before a recipe can earn coverage.',
              'Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.',
              'A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.',
              '“Never called” means the scan found no inbound branch, recorded pointer, or known creator.',
@@ -306,7 +313,8 @@ def write_frontier(out, functions, measurements, entered, bank, recipes):
              '| Class | Functions |', '|---|---:|',
              *[f'| {category} | {count:,} |' for category, count in counts.most_common()],
              '', '## Highest-yield groups', '',
-             'Sort [frontier.tsv](frontier.tsv) by group rank for the complete queue and per-function paths.']
+             'Filter [frontier.tsv](frontier.tsv) to available original bodies and sort by group rank '
+             'for the complete recipe queue.']
     for index, (key, group) in enumerate(ranked[:40], 1):
         address, fn, label, origin, recipe, route, category, source = group[0]
         lines += ['', f'### {index}. {label} · {len(group)} candidates', '',
