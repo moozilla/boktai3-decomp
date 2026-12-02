@@ -1,7 +1,7 @@
 #include "monsters/axe_armor/axe_armor.h"
 #include "engine/engine.h"
 s32 AxeArmor_Update(struct AxeArmor *);
-s32 AxeArmor_Destroy(u8 *);
+s32 AxeArmor_Destroy(void *);
 s32 AxeArmor_InitializeFromScript(struct AxeArmor *, void *);
 void *AxeArmor_Create(void *p)
 {
