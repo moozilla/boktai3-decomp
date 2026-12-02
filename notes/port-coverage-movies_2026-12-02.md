@@ -40,6 +40,7 @@ versioned projection and entry tracing.
 | Trinity before the Ancient Tree Count | 5180 | Checkpoint 0026 reaches Trinity’s dialogue from the north exit of scene 6211. The dialogue advances story from 86 to 87 and loads scene 6231 with player HP 200. |
 | Lost Paradise story dialogue | 3508 | Checkpoint 0069 reaches the story dialogue in scene 6138 at story 184 and closes after the dialogue advances to story 185. |
 | Vanargand at Lost Paradise | 9751 | Checkpoint 0069 leads to scene 6165 at story 187. A sword hit reduces Vanargand's HP from 8004 to 7762, and a later attack reduces player HP from 460 to 436. |
+| b40 Dark Trance in sunlight | 5907 | A White Forest fork changes the solar reading at frame 5720 and enters Dark Trance. The native sunlight effect lowers player HP from 220 to 212 in scene 3865. |
 | b40 Frost and Axe exchange | 86597 | The b40 fork collects Frost, advances story to 101, and enters scene 3998. Its first sword hit lowers Axe HP from 900 to 833, and the closing hit lowers player HP from 52 to 39. |
 
 The b40 and b44 battery is derived from checkpoint 0029 by replacing its
@@ -151,6 +152,15 @@ scene 6165 after the dialogue in scene 6160. Both engines enter
 278 at poll 9632. The recorded exchange closes at poll 9751 after the
 player takes damage. The strict replay took 0.255 minutes. The part
 trigger, mode 13 and paired selection script remain unwitnessed.
+
+The White Forest Dark Trance recipe keeps b40 through video frame 5719
+and changes the solar reading to 64 at frame 5720. It activates the
+native Dark Trance ability with a full gauge. Both engines enter
+`Player_AccumulateAction` (081412C0) at poll 5840 and
+`Player_EmitPeriodicEffect` (081412A4) at poll 5848. The sunlight damage
+agrees through poll 5907 in 0.150 minutes. The recipe inherits b40's
+staged battery and keeps the sensor change in its movie. The other two
+ranked resource predicates remain unwitnessed.
 
 The Axe movie forks b40 after the two enemy defeats in scene 3984.
 It collects the Frost lens in that room and equips it through the pause
