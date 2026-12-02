@@ -5,12 +5,12 @@ import { fileURLToPath } from 'node:url';
 import { root } from './support.mjs';
 
 export async function runIsolated(modulePath, out, options = {}) {
-  const { timeout = 60000, frameLimit = 12000, rom = true, romTimeout = 30000, parameters } = options;
+  const { timeout = 60000, frameLimit = 12000, rom = true, romTimeout = 30000, parameters, portcov } = options;
   fs.mkdirSync(out, { recursive: true });
   for (const name of ['result.json', 'progress.json']) fs.rmSync(path.join(out, name), { force: true });
   const file = name => path.join(out, name);
   const proc = spawn(process.execPath, [fileURLToPath(new URL('worker.mjs', import.meta.url)), path.resolve(modulePath),
-    path.resolve(out), JSON.stringify({ frameLimit, rom, romTimeout, parameters })], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+    path.resolve(out), JSON.stringify({ frameLimit, rom, romTimeout, parameters, portcov })], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
   const log = fs.createWriteStream(file('worker.log'));
   proc.stdout.pipe(log, { end: false });
   proc.stderr.pipe(log, { end: false });
