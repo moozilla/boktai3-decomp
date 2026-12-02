@@ -1720,7 +1720,8 @@ u8 Mummy_TryDirectPursuit(struct ChaseActor *actor)
 {
     struct Mummy *body = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
-    s32 goal = ((struct SceneActorContactTarget *)actor->base.tracking.target)->cell->index;
+    const struct SceneActorContactTarget *target = (const void *)actor->base.tracking.target;
+    s32 goal = target->cell->index;
     if (group->common.control.targetId != gTrackedPlayerId[0])
         return 0;
     if (goal == actor->base.terrainCell)
