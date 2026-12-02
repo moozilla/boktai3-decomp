@@ -299,7 +299,7 @@ s32 SceneMessages_Send(struct SceneEventCommand *message)
 {
     s32 result;
     if (gSceneEventDispatchState)
-        result = SceneMessages_Enqueue((struct SceneEventDispatchState *)gSceneEventDispatchState, message);
+        result = SceneMessages_Enqueue(gSceneEventDispatchState, message);
     else
         result = -1;
     return result;
