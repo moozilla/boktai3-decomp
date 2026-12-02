@@ -267,14 +267,14 @@ void WirelessPeerMenu_UpdatePeerUnavailable(struct WirelessPeerMenu *menu)
     menu->timer++;
 }
 
-void WirelessPeerMenu_UpdateStatusElevenNotice(struct WirelessPeerMenu *menu)
+void WirelessPeerMenu_UpdateSearchRestartNotice(struct WirelessPeerMenu *menu)
 {
     if (menu->entered != 0) {
         menu->entered = 0;
-        TextWindow_Refresh(menu->windows[2], 0);
-        Sound_PlaySong(0x192);
+        TextWindow_Refresh(menu->windows[WIRELESS_PEER_NOTICE_WINDOW], WIRELESS_PEER_SEARCH_RESTART_TEXT);
+        Sound_PlaySong(WIRELESS_PEER_NOTICE_SOUND);
     }
-    menu->timer += 1;
+    menu->timer++;
 }
 
 void WirelessPeerMenu_UpdateStatusTwentyEightNotice(struct WirelessPeerMenu *menu)
