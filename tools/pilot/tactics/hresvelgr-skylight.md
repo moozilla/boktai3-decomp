@@ -21,5 +21,9 @@ Django or Trinity.
 
 The ground slam that follows releases a projectile that turns and
 accelerates as it ages. Moving only a few tiles before stopping
-can leave it time to catch Django. A longer northwest retreat avoided
-the first slam in a trial and was followed by a second aimed slam.
+leaves it time to catch Django. After the fifth daylight hit, retreat
+northwest past x3104, z3165 to x2872, z1841. Wait for the second slam
+to aim north. Move south and then east via x3184, z3053 and
+x3964, z3221. The new flight crosses the skylight while Django waits
+at x4044, z3757. That daylight hit leaves Hresvelgr at 719 HP. Step
+north before the following volley reaches the same lane.

@@ -62,6 +62,15 @@ The measured take uses no attacks or items and leaves Django and
 Trinity safe across 1,156 polls. The repaired build's boot-to-end
 projection matches across 4,813 polls.
 
+The ground shots that follow the barrage turn and accelerate.
+Several short sidesteps took 40 life. The selected retake runs
+northwest from the fifth daylight hit, then loops south and east
+once the second slam aims north. The next pass through daylight
+leaves Hresvelgr at 719 HP. A north step avoids the volley that
+cost 20 life when Django stayed on the east rim. Django and Trinity
+take zero damage in the 1,130-poll take, and the repaired port
+agrees with the original ROM from boot through all 5,924 polls.
+
 The full Nidhoggr interior duel starts from ordinary bank 0046 at scene
 4915. Walking straight to the south edge of Saber range gives enough time
 to attack before the grid is armed. One 127-damage hit closes the damage

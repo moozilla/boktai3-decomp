@@ -8,7 +8,7 @@ export default {
     ...opening.witnesses,
     { name: 'Hresvelgr projectile pool', address: 0x02000244, size: 4 },
   ],
-  *play(p) {
+  *play(p, settle = 20) {
     if (!(yield* opening.play(p))) return false;
     const hres = () => p.observe().enemies.find(enemy => enemy.kind === 'Hresvelgr');
     const safe = () => p.life === 145 && hres()?.trinityHits === 0;
@@ -28,7 +28,7 @@ export default {
     p.caption('Hold the south rim for the next pass through sunlight');
     if (!(yield* p.until(() => hres()?.life === 769, 450)) || !safe()) return false;
     p.caption('The fifth daylight hit leaves Hresvelgr at 769 HP');
-    yield* p.wait(20);
+    yield* p.wait(settle);
     const complete = safe() && hres()?.life === 769;
     p.endFight(complete);
     return complete && p.frame - start <= 1200 && p.summary().strikes === 0;

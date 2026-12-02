@@ -267,3 +267,19 @@ polls on the [repaired port build](README.md#run-a-segment). The
 standalone proof includes the pool pointer, Hresvelgr's HP and
 Trinity's position and thorn hits. The five-second clip is
 `build/pilot/video/hresvelgr-boundary-pass.mp4`.
+
+## Hresvelgr ground slams
+
+`pilot-hresvelgr-slam-loop.json` continues from the fifth daylight hit.
+Django retreats northwest before the first ground wave reaches the rim.
+The second slam aims north. Django loops south and east, drawing the
+next flight across the light to leave Hresvelgr with 719 HP. He steps
+north to clear the return volley. The 1,130 measured polls include
+zero strikes, damage, healing or attack-area exposure. Trinity takes
+zero thorn hits.
+
+The measured start is poll 4792. Closing poll 5923 shows scene 3588,
+story 82, saved and active life 145, position (4028, 512, 3513), neutral
+keys and all three presence bits. The projection agrees across
+5,924 polls on the [repaired port build](README.md#run-a-segment).
+The 18.83-second clip is `build/pilot/video/hresvelgr-slam-loop.mp4`.
