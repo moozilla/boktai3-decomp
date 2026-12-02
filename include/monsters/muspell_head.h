@@ -4,10 +4,17 @@
 #include "engine/math/scene_vec.h"
 #include "scene/collision/contact_swarm.h"
 
+enum {
+    MUSPELL_HEAD_GRAPHICS_ID = 0x7E7D,
+    MUSPELL_HEAD_PALETTE_BANK = 0x1B7,
+    MUSPELL_HEAD_SEQUENCE_RESOURCE = 0x5184,
+    MUSPELL_HEAD_TERRAIN_FLAGS = 0x803,
+};
+
 struct MuspellHead {
     struct Task task;
     s32 age;
-    struct SceneVec origin;
+    struct ContactPosition origin;
     struct ContactSwarmSprite sprite;
     struct ContactSwarmGraphics graphics;
     struct ContactCollider passiveCollider, bodyCollider;
