@@ -18,6 +18,7 @@ const ramSizes = new Map([
   [GAME_STATE, 0x858], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
 ]);
 const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
+const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' };
 const fields = {
   'solar-bank-v1': [
     scene,
@@ -61,8 +62,13 @@ const fields = {
   ],
   'lifeless-town-trinity-v1': [
     scene,
-    { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' },
+    cutsceneStep,
     { name: 'talkFlag', base: SCRIPT_LOCALS, offset: 0xf0, bytes: 1, read: 'readUInt8' },
+  ],
+  'lost-paradise-carmilla-v1': [
+    scene,
+    cutsceneStep,
+    { name: 'story', base: GAME_VARIABLES, offset: 0x3c, bytes: 2, read: 'readUInt16LE' },
   ],
   'san-miguel-weapon-shop-v1': [
     scene,

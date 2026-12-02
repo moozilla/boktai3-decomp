@@ -455,12 +455,27 @@ five outcomes. The cinematic opening checks the head while the
 player is absent. The other samples require a live player with
 460 life and identify the head by destroy callback 081F1BF8.
 
+## Carmilla in Lost Paradise
+
+[Recipe](../tools/portcov/recipes/lost-paradise-carmilla-meeting.json)
+boots checkpoint 0069 at story 184 in scene 6138. GCL 6140 places
+Carmilla as kind 9, instance `24F3`. The player takes the eastern
+staircase and turns back from the lower landing. Entering trap
+`CCBB` at height 1792 invokes GCL 6071 and starts GCL 6048.
+
+The recording advances the entire dialogue. The paired entries include
+StoryCharacter_StartKind9Or10Animation4,
+StoryCharacter_StartKind9Or10Animation2, and
+StoryCharacter_StartKind9Animation6Then5. The two engines agree on
+the cutscene steps, return to step zero, and the story advance from
+184 to 185 through the closing poll 4751.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
-Trinity, the Weapon Shop, and both forge recipes, run
+Trinity, the Weapon Shop, both forge recipes, and Carmilla, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 seven boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
