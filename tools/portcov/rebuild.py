@@ -394,6 +394,9 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
             details = ', '.join(f'{field} (port `{values["port"]}`, expected `{values.get("rom", values.get("expected"))}`)'
                                 for field, values in changes.items())
             lines.append(f'- `{name}` first differs at tick {rom["tick"]}, port frame {rom["frame"]}, in {details}.')
+        elif rom.get('status') == 'outcome-failed':
+            lines.append(f'- `{name}` outcome failed on {rom["engine"]} at poll {rom["tick"]}. '
+                         f'`{rom["field"]}` was `{rom["observed"]}`, expected `{rom["expected"]}`.')
     lines += ['', '| Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick |',
               '|---|---|---|---:|---|---:|']
     for name, data in sorted(measurements.items()):

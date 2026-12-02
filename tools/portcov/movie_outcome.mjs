@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const game = 0x02000710, variables = 0x02000708, player = 0x02000580, hud = 0x02000214;
+const DUMP = 'movie-outcome';
 const fields = {
   scene: [game, 0x5a4, 4],
   story: [variables, 0x3c, 2, true],
@@ -81,7 +82,10 @@ export function movieOutcome(spec, polls) {
   }
 
   return {
-    command: `tickdump movie-outcome ${start}:${polls} ${regions.join(',')}`,
+    command: `tickdump ${DUMP} ${start}:${polls} ${regions.join(',')}`,
+    clearRom(out) {
+      fs.rmSync(path.join(out, `${DUMP}.bin`), { force: true });
+    },
     capture(memory, tick) {
       const check = checks.get(tick);
       if (!check) return;
@@ -100,7 +104,7 @@ export function movieOutcome(spec, polls) {
     verify(out) {
       const onPort = result('port', (tick, field) => port.get(tick)?.get(field));
       if (onPort.status) return onPort;
-      const rom = fs.readFileSync(path.join(out, 'movie-outcome.bin'));
+      const rom = fs.readFileSync(path.join(out, `${DUMP}.bin`));
       if (rom.length !== (polls - start) * rowBytes)
         throw new Error('Missing ROM movie-outcome observations');
       return result('ROM', (tick, field) => {

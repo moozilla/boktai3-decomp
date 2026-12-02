@@ -124,6 +124,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
   const script = path.join(out, 'harness.txt');
   const dump = path.join(out, `${PROJECTION}.bin`);
   fs.rmSync(dump, { force: true });
+  if (mode === 'trace') replay.outcome?.clearRom(out);
   fs.writeFileSync(path.join(out, 'portcov-expected.bin'), observations.samples);
   fs.writeFileSync(script, scriptFor(replay, commands, observations.input, keys, mode));
   try {

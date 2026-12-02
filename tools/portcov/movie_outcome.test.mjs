@@ -45,4 +45,6 @@ test('each engine must independently reach the expected outcome', t => {
   assert.equal(outcome.verify(dir).observed, null);
   fs.writeFileSync(dump, rom.subarray(0, 4));
   assert.throws(() => outcome.verify(dir), /Missing ROM movie-outcome/);
+  outcome.clearRom(dir);
+  assert.equal(fs.existsSync(dump), false);
 });
