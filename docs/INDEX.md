@@ -245,7 +245,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/history/2026-11-26.md](../docs/history/2026-11-26.md) | Work log, 2026-11-26 | #actors #autopilot #bosses #camera #compiler #effects #engine #link #matching #menu #minigames #monster #monsters #phase3 #player #port #scene #script #scripts #system #terrain #tooling #tools #types #ui #verification | 25 |
 | [docs/history/2026-11-27.md](../docs/history/2026-11-27.md) | Work log, 2026-11-27 | #compiler #phase3 #tooling | 1 |
 | [docs/history/2026-12-01.md](../docs/history/2026-12-01.md) | Work log, 2026-12-01 | #actors #coverage #port #scripts #tooling | 1 |
-| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | 2026-12-02 | #actors #armor #coverage #dialogue #hresvelgr #inventory #menus #nidhoggr #otenko #port #ratatosk #skeleton #tether #vanargand #verification | 4 |
+| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | 2026-12-02 | #actors #armor #coverage #dialogue #hresvelgr #inventory #menus #nidhoggr #otenko #piletrap #player #port #ratatosk #skeleton #tether #vanargand #verification | 4 |
 | [docs/history/HANDOFF_2026-10-23.md](../docs/history/HANDOFF_2026-10-23.md) | Handoff: current state and how to continue | #process | 14 |
 | [docs/history/MANAGER_HANDOFF_2026-10-19.md](../docs/history/MANAGER_HANDOFF_2026-10-19.md) | Manager handoff (2026-10-19) | #process #tooling | 6 |
 | [docs/history/README.md](../docs/history/README.md) | Handoff history |  | 17 |
@@ -308,6 +308,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/codex-nidhoggr-cannon-conformance_2026-12-02.md](../notes/codex-nidhoggr-cannon-conformance_2026-12-02.md) | Nidhoggr cannon conformance in scene 4906 | #port #coverage #nidhoggr #verification | 2 |
 | [notes/codex-nidhoggr-duel-grid_2026-12-02.md](../notes/codex-nidhoggr-duel-grid_2026-12-02.md) | Nidhoggr duel grid patterns | #port #coverage #nidhoggr #verification | 1 |
 | [notes/codex-object-type-sweep_2026-11-26.md](../notes/codex-object-type-sweep_2026-11-26.md) | Object type recovery across the six object directories | #matching #types #tooling #phase3 | 4 |
+| [notes/codex-pile-trap-activation_2026-12-02.md](../notes/codex-pile-trap-activation_2026-12-02.md) | Pirate Island Pile Trap activation | #port #coverage #player #piletrap #verification | 1 |
 | [notes/codex-platform-and-otenko-recovery_2026-11-26.md](../notes/codex-platform-and-otenko-recovery_2026-11-26.md) | Moving platform and Otenko source recovery | #actors #types #matching #phase3 | 3 |
 | [notes/codex-player-minigame-recovery_2026-11-26.md](../notes/codex-player-minigame-recovery_2026-11-26.md) | Player and minigame source recovery | #player #minigames #types #matching #phase3 #tooling | 7 |
 | [notes/codex-projectile-task-recovery_2026-11-26.md](../notes/codex-projectile-task-recovery_2026-11-26.md) | Timed projectile and trail source recovery | #effects #types #matching #phase3 | 2 |

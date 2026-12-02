@@ -10,6 +10,7 @@ const observers = {
   hresvelgrShotV1: 'hresvelgr-shot',
   nidhoggrCannonV1: 'nidhoggr-cannon',
   nidhoggrDuelGridV1: 'nidhoggr-duel',
+  pileTrapActivationV1: 'pile-trap',
   ratatoskDamageV1: 'ratatosk-damage',
   shopEquipmentTradeV1: 'shop-equipment',
   skeletonRevivalV1: 'skeleton-revival',
