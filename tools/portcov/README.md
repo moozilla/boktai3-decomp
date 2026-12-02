@@ -85,7 +85,7 @@ Named battery derivations require their documented checkpoint, a pinned
 derived digest, and a paired stage witness. The paired procedure notes
 describe `dark-loans-overdue` (0032), `hresvelgr-return` (0023),
 `octopus-slime-branch` (0038), `count-purification` (0016), and
-`nidhoggr-rematch` (0045).
+`nidhoggr-rematch` (0045) and `ratatosk-rematch` (0065).
 `skipPollFrames` lists the zero-based video frames with no input poll.
 `solar` lists `[videoFrame, rawSensorValue]` changes. These fields
 use the same definitions as the archived movies.
@@ -122,7 +122,9 @@ when its singleton slot is empty. `pileDriverSprite` checks the active,
 enabled outdoor Pile Driver sprite as `[frame, x, y, z]` in world
 coordinates, or `null` when that sprite is unavailable. `fadeLevels` checks
 the live background and object color fade levels as `[background, object]`
-on each poll in the same range. Give the original
+on each poll in the same range. `stageIcon` checks the displayed rematch
+icon as `[revealFrame, revealedIndicators]`, or `null` when the icon
+is unavailable. Give the original
 caller and argument provenance in a linked worker note. The replay requires matching
 loaded procedure context, argument words, single entry and synchronous
 return on both engines. It boots both again with the same battery and inputs

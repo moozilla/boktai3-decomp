@@ -26,8 +26,8 @@ def _witness(movie, commands):
     # These are the presence-aware scalar fields of portcov-v1.
     limits = {'scene': (1, 0xffffffff), 'story': (-32768, 32767),
               'life': (-32768, 32767), 'playerLife': (0, 65535)}
-    supplemental = {'position', 'storedEnergy', 'fadeLevels', 'sceneBody', 'warpCircleLift', 'resultMenu', 'headForeground',
-                    'pileDriverSprite'}
+    supplemental = {'position', 'storedEnergy', 'fadeLevels', 'sceneBody', 'warpCircleLift',
+                    'resultMenu', 'headForeground', 'pileDriverSprite', 'stageIcon'}
     body_selectors = []
     for phase in ('before', 'after', 'without'):
         fields = witness[phase]
@@ -43,6 +43,10 @@ def _witness(movie, commands):
             raise ValueError('storedEnergy must be a signed 32-bit current and maximum pair')
         if 'fadeLevels' in fields and not _signed_pair(fields['fadeLevels']):
             raise ValueError('fadeLevels must be a signed 32-bit background and object pair')
+        icon = fields.get('stageIcon')
+        if icon is not None and (not isinstance(icon, list) or len(icon) != 2
+                or any(type(v) is not int or not 0 <= v <= limit for v, limit in zip(icon, (65535, 3)))):
+            raise ValueError('stageIcon must be null or a reveal frame and indicator count')
         lift = fields.get('warpCircleLift')
         if lift is not None and (type(lift) is not int or not 0 <= lift <= 24):
             raise ValueError('warpCircleLift must be null or an integer from 0 to 24')

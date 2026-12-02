@@ -554,3 +554,20 @@ presentation in progress. By poll 2806 both engines advance story 59
 to 63 via the Count branch of 6192. At the closing poll 2818 the scene
 remains 6195 and both fade levels reach 59. Both omitted controls stay
 at story 59 with fade levels 64 until that close.
+
+## Ratatosk rematch stage icon
+
+[The stage icon replay](../tools/portcov/recipes/ratatosk-rematch-stage-icon.json)
+derives checkpoint 0065 by selecting the original rematch room 6431.
+Story 170 and entrance 47 match the stock checkpoint. The rematch's
+entrance procedure 6432 registers zero-argument callback 6433, which
+uses 6366 to start the native stage icon timer.
+
+With Ratatosk live and the gauge at 4040/4040, stage 6433 once after
+poll 1400. The original timer opens the icon after poll 1416, and
+both engines observe its reveal frame advancing to 11 by the close
+at 1428. The game's ordinary entrance callback still runs at 1413
+in all runs and schedules its display for after 1429. Both fresh
+omitted controls keep the icon absent through the close. The observer
+compares the initialized and enabled sprite, reveal progress, and the
+native update and destruction callbacks.

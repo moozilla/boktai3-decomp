@@ -19,6 +19,10 @@ const HEAD_SLOT = 0x020000d4, HEAD_UPDATE = 0x081f1b15, HEAD_DESTROY = 0x081f1bf
 const HEAD_FOREGROUND = 0x2c0, HEAD_FOREGROUND_BYTES = 8;
 const PILE_DRIVER = 0x020004a4, PILE_UPDATE = 0x0805c8d9, PILE_DESTROY = 0x0805ca21;
 const PILE_SPRITE = 0x254, PILE_SPRITE_BYTES = 10;
+const STAGE_ICON = 0x0200011c, STAGE_ICON_UPDATE = 0x08055d75, STAGE_ICON_DESTROY = 0x08055da1;
+// Registration, display flags, reveal frame, revealed indicators and native callbacks.
+const STAGE_ICON_REGIONS = [[0x3c, 1], [0x40, 1], [0x1ba, 2], [0x1c0, 4], [8, 8]];
+const STAGE_ICON_BYTES = 16;
 const inEwram = (addr, size) => addr >= 0x02000000 && addr + size <= 0x02040000;
 
 function observes(review, field) {
@@ -27,6 +31,25 @@ function observes(review, field) {
 
 function signedPairAt(bytes, offset) {
   return [bytes.readInt32LE(offset), bytes.readInt32LE(offset + 4)];
+}
+
+function stageIconAt(bytes, offset) {
+  if (!bytes[offset] || (bytes[offset + 1] & 1)) return null;
+  return [bytes.readUInt16LE(offset + 2), bytes.readInt32LE(offset + 4)];
+}
+
+function projectStageIcon(memory) {
+  const icon = memory.getUint32(STAGE_ICON, true);
+  const sample = Buffer.alloc(STAGE_ICON_BYTES);
+  if (!icon) return sample;
+  if (!inEwram(icon, 0x1c4) || memory.getUint32(icon + 8, true) !== STAGE_ICON_UPDATE ||
+      memory.getUint32(icon + 12, true) !== STAGE_ICON_DESTROY) return null;
+  let at = 0;
+  for (const [offset, size] of STAGE_ICON_REGIONS) {
+    sample.set(new Uint8Array(memory.buffer, icon + offset, size), at);
+    at += size;
+  }
+  return sample;
 }
 
 function sceneBodyAt(bytes, offset) {
@@ -188,6 +211,7 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
   const staged = [];
   const gauge = observes(review, 'storedEnergy') ? [] : undefined;
   const fade = observes(review, 'fadeLevels') ? [] : undefined;
+  const icons = observes(review, 'stageIcon') ? [] : undefined;
   const bodies = review?.before.sceneBody ? [] : undefined;
   const warp = observes(review, 'warpCircleLift') ? [] : undefined;
   const resultMenu = observes(review, 'resultMenu') ? [] : undefined;
@@ -235,6 +259,11 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
         levels.writeInt32LE(memory.getInt32(OBJ_FADE_LEVEL, true), 4);
         fade.push(levels);
       }
+      if (icons) {
+        const icon = projectStageIcon(memory);
+        if (icon) icons.push(icon);
+        else error ??= `Invalid stage icon projection at input poll ${frames.length}`;
+      }
       if (bodies) {
         const body = projectSceneBody(memory, review.before.sceneBody);
         if (body) bodies.push(body);
@@ -270,7 +299,7 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
     observations() {
       return { input, frames, samples: samples.subarray(0, frames.length * SAMPLE_BYTES),
         applied, staged, error, gauge: gauge && Buffer.concat(gauge), fade: fade && Buffer.concat(fade),
-        bodies: bodies && Buffer.concat(bodies),
+        bodies: bodies && Buffer.concat(bodies), icons: icons && Buffer.concat(icons),
         warp: warp && Buffer.from(warp), resultMenu: resultMenu && Buffer.concat(resultMenu),
         head: head && Buffer.concat(head), pileSprite: pileSprite && Buffer.concat(pileSprite) };
     },
@@ -329,7 +358,8 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
 
 const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4, position: 4 };
 
-function checkOutcome({ samples, frames, gauge, fade, bodies, warp, resultMenu, head, pileSprite }, { beforeTick, closeTick, before, after }) {
+function checkOutcome(observations, { beforeTick, closeTick, before, after }) {
+  const { samples, frames, gauge, fade, icons, bodies, warp, resultMenu, head, pileSprite } = observations;
   const outcome = {};
   if (closeTick !== frames.length - 1) throw new Error(`Expected closing poll ${closeTick}, got ${frames.length - 1}`);
   for (const [phase, tick, expected] of [['before', beforeTick, before], ['after', closeTick, after]]) {
@@ -341,6 +371,7 @@ function checkOutcome({ samples, frames, gauge, fade, bodies, warp, resultMenu, 
       let actual;
       if (key === 'storedEnergy') actual = signedPairAt(gauge, (tick - beforeTick) * STORED_ENERGY_BYTES);
       else if (key === 'fadeLevels') actual = signedPairAt(fade, (tick - beforeTick) * FADE_LEVEL_BYTES);
+      else if (key === 'stageIcon') actual = stageIconAt(icons, (tick - beforeTick) * STAGE_ICON_BYTES);
       else if (key === 'warpCircleLift') actual = warpCircleLiftAt(warp, tick - beforeTick);
       else if (key === 'resultMenu') actual = resultMenuAt(resultMenu, (tick - beforeTick) * RESULT_MENU_BYTES);
       else if (key === 'headForeground') actual = headForegroundAt(head, (tick - beforeTick) * HEAD_FOREGROUND_BYTES);
@@ -366,6 +397,9 @@ function scriptFor({ ticks, time, solar, solarLog, review }, commands, input, ke
     regions.push(`${GAME_STATE_PTR.toString(16)}+${STORED_ENERGY_OFFSET.toString(16)}:${STORED_ENERGY_BYTES}`);
   if (observes(review, 'fadeLevels'))
     regions.push(`${BG_FADE_LEVEL.toString(16)}:4`, `${OBJ_FADE_LEVEL.toString(16)}:4`);
+  if (observes(review, 'stageIcon'))
+    regions.push(...STAGE_ICON_REGIONS.map(([offset, size]) =>
+      `${STAGE_ICON.toString(16)}+${offset.toString(16)}:${size}`));
   if (regions.length)
     lines.push(`tickdump values ${review.beforeTick}:${review.closeTick + 1} ${regions.join(',')}`);
   if (review?.before.sceneBody) {
@@ -407,13 +441,14 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
     const result = validateRom(observations, samples, footer, keys.length, commands.length);
     if (result.status !== 'match') return result;
     const values = [
-      [observations.gauge, 'storedEnergy', STORED_ENERGY_BYTES],
-      [observations.fade, 'fadeLevels', FADE_LEVEL_BYTES],
+      [observations.gauge, 'storedEnergy', STORED_ENERGY_BYTES, signedPairAt],
+      [observations.fade, 'fadeLevels', FADE_LEVEL_BYTES, signedPairAt],
+      [observations.icons, 'stageIcon', STAGE_ICON_BYTES, stageIconAt],
     ].filter(([bytes]) => bytes);
     const stride = values.reduce((size, [, , bytes]) => size + bytes, 0);
     let column = 0;
-    const supplemental = values.map(([bytes, field, size]) => {
-      const measurement = [bytes, 'values.bin', field, size, signedPairAt, stride, column];
+    const supplemental = values.map(([bytes, field, size, describe]) => {
+      const measurement = [bytes, 'values.bin', field, size, describe, stride, column];
       column += size;
       return measurement;
     });

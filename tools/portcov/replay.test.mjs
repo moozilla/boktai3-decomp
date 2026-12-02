@@ -29,6 +29,13 @@ function movieRunner(out, save) {
   };
 }
 
+function deriveBattery(spec, out) {
+  const save = path.join(out, 'battery.sav');
+  execFileSync(process.env.PYTHON || 'python3', ['tools/assets/saves.py', 'derive',
+    spec.derivation, path.join(bank, `${spec.checkpoint}.sav`), save], { cwd: root });
+  return save;
+}
+
 test('dual staging passes, then input, HP and closing-observation edits fail', { skip: !haveRuntime || !fs.existsSync(save) }, () => {
   const movie = JSON.parse(fs.readFileSync(fixture)).movies.smoke;
   movie.commands = [{ afterTick: 1710, op: 'callproc', procedure: 1 }];
@@ -216,10 +223,7 @@ test('the Count purification callback dims the display while the gauge stays emp
   const file = path.join(root, 'tools/portcov/recipes/count-purification-fade.json');
   const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
   const out = fs.mkdtempSync(path.join(root, 'build/portcov/purification-test-'));
-  const save = path.join(out, 'battery.sav');
-  execFileSync(process.env.PYTHON || 'python3', ['tools/assets/saves.py', 'derive',
-    spec.derivation, path.join(bank, `${spec.checkpoint}.sav`), save], { cwd: root });
-  const { rom } = movieRunner(out, save)(movie);
+  const { rom } = movieRunner(out, deriveBattery(spec, out))(movie);
   assert.equal(rom.status, 'match');
   assert.deepEqual(rom.outcome.before.fadeLevels, [64, 64]);
   assert.deepEqual(rom.outcome.after.fadeLevels, [47, 47]);
@@ -227,4 +231,19 @@ test('the Count purification callback dims the display while the gauge stays emp
   const rows = fs.readFileSync(path.join(out, 'rom', 'values.bin'));
   assert.equal(rows.length, (2510 - 2474 + 1) * 16);
   assert.deepEqual([0, 4, 8, 12].map(n => rows.readInt32LE(rows.length - 16 + n)), [0, 2000, 47, 47]);
+});
+
+test('the Ratatosk rematch reveals the stage icon ahead of the natural timer', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0065.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/ratatosk-rematch-stage-icon.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/stage-icon-test-'));
+  const { rom } = movieRunner(out, deriveBattery(spec, out))(movie);
+  assert.equal(rom.status, 'match');
+  assert.equal(rom.outcome.before.stageIcon, null);
+  assert.deepEqual(rom.outcome.after.stageIcon, [11, 0]);
+  assert.equal(rom.control.after.stageIcon, null);
+  assert.ok(rom.entries.includes(0x08056020), 'both engines entered the native stage icon creator');
+  assert.ok(rom.entries.includes(0x08055c04), 'both engines advanced the stage icon reveal');
 });

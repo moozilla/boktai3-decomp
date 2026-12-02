@@ -95,6 +95,10 @@ DERIVATIONS = {
     "nidhoggr-rematch": ((4906, 143), (
         ("vars", 0x70, "H", (47,)), ("game", 0x5A4, "I", (6421,)),
     )),
+    # Use entrance 47 registered by procedure 6432 in the Ratatosk rematch.
+    "ratatosk-rematch": ((5965, 170), (
+        ("vars", 0x70, "H", (47,)), ("game", 0x5A4, "I", (6431,)),
+    )),
 }
 
 
