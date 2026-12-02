@@ -452,3 +452,40 @@ actor at **817 HP** and the player at **146 HP**, scene **4915**,
 story **144**, position **(2961, 256, 2875)**, zero keys and all three
 presence bits set. The body collider and separately registered
 damage-reaction callback remain open.
+
+## Frontier follow-up — Weapon Shop equipment transactions
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-weapon-shop-transactions.json).
+Continue 0017, open the San Miguel map, and tap L four times to
+select the Weapon Shop. From the floor in scene 1928, approach the
+counter and choose Buy. Purchase two copies of the first catalog
+sword, sell the first copy, swap inventory slots 0 and 1 in the
+reposition mode, and discard the remaining spare copy. Back out to
+the shop floor.
+
+| Port first poll | Function |
+|---:|---|
+| 2268 | `Shop_BeginEquipmentCatalogMove` (080607B0) |
+| 2593 | `Shop_BeginEquipmentSpecialMove` (08060660) |
+| 2741 | `Shop_BeginEquipmentSwapPair` (0806055C) |
+| 2961 | `Shop_BeginEquipmentRemoveMove` (08060708) |
+
+The ROM executes all four original bodies. The `portcov-v3` replay
+agrees through poll **3117** in scene **1928**, story **64**, at player
+position **(896, 256, 1152)**, with **49** life, zero keys and all
+three presence bits set.
+
+A separate read-only input-poll comparison of all 16 equipment
+records and the currency field agrees at every poll from 1700
+through 3117. The ROM harness regions are `02000710+1c0:100`
+and `02000710+7b0:2` in hexadecimal. The port reads the same fields
+at entry to `Input_UpdatePadStates`.
+
+| First poll with outcome | Equipment kinds in slots 0–4 | Currency |
+|---:|---|---:|
+| 1700 | 0, 1, 2, empty, empty | 5,974 |
+| 2280 | 0, 1, 2, 0, empty | 5,874 |
+| 2344 | 0, 1, 2, 0, 0 | 5,774 |
+| 2605 | 0, 1, 2, empty, 0 | 5,854 |
+| 2753 | 1, 0, 2, empty, 0 | 5,854 |
+| 2973 | 1, 0, 2, empty, empty | 5,854 |
