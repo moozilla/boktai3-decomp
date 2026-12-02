@@ -407,3 +407,23 @@ Carmilla dialogue in procedure 6056. Both staged engines finish this
 dialogue and enter scene 6172 with the player at (2328, 256, 1447).
 At the declared close of 3240, both omitted-command runs are still
 in scene 6165 with their original position and story.
+
+## First ship Octopus placement
+
+[The first ship replay](../tools/portcov/recipes/first-ship-octopus-placement.json)
+uses the room, entrance, and story from a controller route from 0038
+through scenes 4359, 4366, 4370, 4376 and 4381 to 4387. The route
+equipped the Cloud Lens and used it to clear 4381's CD23 puzzle block.
+At scene 4387, story 119, entrance 7, stock setup places all three
+Octopuses while initializing the actor manager.
+
+The derived battery starts at that same room entry and selects parent
+4385's native Slime branch by setting enemy-count slot 0
+(`vars+0x6E` bit 2). Both checksummed copies derive from 0038 through
+`octopus-slime-branch`. The native scene sets up the registry and
+places three Slimes before staging. Both engines dispatch original
+`1584(23448, 0, 0, 2)` once after poll 1400. That procedure creates
+the original three Octopuses through its bounded repeat. Each has
+308 HP in this branch and the first mode-4 body stays at
+(2464, 512, 3232) through poll 1412. The omitted-command runs retain
+the three Slimes and keep the Octopus bodies absent.

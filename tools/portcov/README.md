@@ -83,7 +83,8 @@ Key masks use the low ten GBA key bits, with A at bit 0. Set `save` to
 battery reference is the header adjustment made by Autopilot.
 Named battery derivations require their documented checkpoint, a pinned
 derived digest, and a paired stage witness. The paired procedure notes
-describe `dark-loans-overdue` (0032) and `hresvelgr-return` (0023).
+describe `dark-loans-overdue` (0032), `hresvelgr-return` (0023), and
+`octopus-slime-branch` (0038).
 `skipPollFrames` lists the zero-based video frames with no input poll.
 `solar` lists `[videoFrame, rawSensorValue]` changes. These fields
 use the same definitions as the archived movies.

@@ -81,6 +81,11 @@ DERIVATIONS = {
     "hresvelgr-return": ((3588, 82), (
         ("vars", 0x70, "H", (58,)), ("game", 0x5A4, "I", (3583,)),
     )),
+    # Use the observed room entry and select its ordinary Slime branch.
+    "octopus-slime-branch": ((4359, 118), (
+        ("vars", 0x3C, "h", (119,)), ("vars", 0x6E, "B", (0x86,)),
+        ("vars", 0x70, "H", (7,)), ("game", 0x5A4, "I", (4387,)),
+    )),
 }
 
 

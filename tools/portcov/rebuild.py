@@ -32,7 +32,9 @@ FIXTURES = Path('port/tests/verify-movies.json')
 STOP = Path('build/STOP')
 PROJECTION = 'portcov-v1'
 BASELINE = (('Function symbols', 11384, 6756, 4705), ('C progress', 11810, 6847, 4753))
-DERIVATION_CHECKPOINTS = {'dark-loans-overdue': '0032', 'hresvelgr-return': '0023'}
+DERIVATION_CHECKPOINTS = {
+    'dark-loans-overdue': '0032', 'hresvelgr-return': '0023', 'octopus-slime-branch': '0038',
+}
 
 
 @dataclass(frozen=True)
