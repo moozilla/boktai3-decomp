@@ -697,3 +697,18 @@ and no Trinity. Stage the zero-argument entrance callback after 1418.
 Both engines call the original story-character creator and register
 Trinity as body 61889 in mode 7 at (1878, 512, 2512), through poll 1436.
 Both fresh omitted runs keep that body absent.
+
+## Sabata White Forest arena exit
+
+[The arena exit replay](../tools/portcov/recipes/sabata-white-forest-arena-exit.json)
+uses stock 0033 in scene 4233, story 113. The native setup calls 4235
+and registers 4236 and 4237 for Sabata. Procedure 4237 supplies 4238
+as the original continuation to 1152. The tested sword approach left
+the gauge full, so the staged replay uses the registered zero-argument
+exit directly in that initialized arena.
+
+Both engines have gauge 1612/1612 and player position (2432, 256, 3456)
+at the boundary after poll 1440. The exit enters scene 4227 through
+entrance 58 and reaches (2432, 256, 3570) through 1482. Both fresh
+omitted controls stay in the arena at the original position. This
+witnesses the script-driven return ahead of combat completion.
