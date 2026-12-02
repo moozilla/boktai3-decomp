@@ -31,7 +31,7 @@ s32 Popbud_UpdateDamageAnimation(struct PinkSpineState *popbud)
         Sound_PlaySong(0x13E);
         if (popbud->f136 <= 0) {
             popbud->f134 = 1;
-            Anim_RestartSequence(&popbud->sequence, popbud->f15C, 0xD, 0, 0);
+            Anim_RestartSequence(&popbud->sequence, popbud->animationResource, 0xD, 0, 0);
             AnimData_SelectPaletteBank(&popbud->graphics, 0x1BD);
             popbud->f12C = 0;
             popbud->update = ProjectileEmitter_EmitAttackFrame;

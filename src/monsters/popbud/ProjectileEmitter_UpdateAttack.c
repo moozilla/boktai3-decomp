@@ -24,7 +24,7 @@ u32 ProjectileEmitter_UpdateAttack(struct PinkSpineState *popbud)
     else
         Anim_SetDurationScale(&popbud->sequence, 0x40);
     if (distance > popbud->nearRadiusSquared) {
-        Anim_RestartSequence(&popbud->sequence, popbud->f15C, 11, 0, 0);
+        Anim_RestartSequence(&popbud->sequence, popbud->animationResource, 11, 0, 0);
         popbud->update = ProjectileEmitter_WaitForPlayerApproach;
     }
     return 0;

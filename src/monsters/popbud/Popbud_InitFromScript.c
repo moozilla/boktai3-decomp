@@ -58,14 +58,14 @@ s32 Popbud_InitFromScript(struct PinkSpineState *popbud, void *resource)
     popbud->sprite.position = popbud->initialPosition;
     AnimData_SelectPaletteBank(&popbud->graphics, 0x1BD);
     sequences = ScriptProc_Start(0x922E, 0x5184);
-    popbud->f15C = sequences;
+    popbud->animationResource = sequences;
     if (!popbud->f13A) {
         popbud->update = ProjectileEmitter_WaitForPlayerApproach;
         Anim_SetSequence(&popbud->sequence, sequences, 0xB, 0, 0);
     } else {
         popbud->update = ProjectileEmitter_EmitAttackFrame;
         popbud->f134 = 1;
-        Anim_SetSequence(&popbud->sequence, popbud->f15C, 0xD, 0, 0);
+        Anim_SetSequence(&popbud->sequence, popbud->animationResource, 0xD, 0, 0);
     }
     PlayerCue_StepSequence(&popbud->sprite, &popbud->sequence);
     if (!popbud->f13A)

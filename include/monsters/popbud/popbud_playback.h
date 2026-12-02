@@ -20,7 +20,7 @@ struct PinkSpineState {
     s16 projectilePower;
     s16 projectileKnockback;
     s16 projectileImmunity;
-    s16 f12A;
+    s16 attackEntryDelay;
     s16 f12C;
     s16 projectileSpeed;
     s16 pendingDamage;
@@ -38,7 +38,7 @@ struct PinkSpineState {
     u32 f150;
     u32 f154;
     u32 f158;
-    void *f15C;
+    void *animationResource;
 };
 typedef char PinkSpineStateSizeCheck[sizeof(struct PinkSpineState) == 0x160 ? 1 : -1];
 
