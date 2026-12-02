@@ -108,7 +108,7 @@ Wireless_RequestDisconnectMode	changed	Use the wireless controller typedef for t
 WirelessPeerMenu_UpdatePeerUnavailable	left	Direct digit indexing changes the address and induction-register order around the text refresh
 WirelessPeerMenu_UpdateStatusElevenNotice	changed	Name the search restart notice from its operation and identify its text and sound
 WirelessPeerMenu_UpdateStatusTwentyEightNotice	changed	Name the reset after error notice from its operation and identify its text and sound
-WirelessExchange_SendPacket	left	The indexed copy adds an index and loop condition absent from the ROM’s pointer walk
+WirelessExchange_SendPacket	changed	Use the trade menu packet layout and copy the provided payload words to its two-word payload
 WirelessExchange_CaptureLocalResult	left	Separate outcome variables change the branch sequence and which register carries the fallback flag
 WirelessGameMenu_ConsumeSelectedItem	left	Array index syntax changes the order of the inventory base and item-slot additions
 WirelessTradeMenu_UpdateResultsPanel	left	Direct window access changes the handle address setup around window creation
@@ -139,7 +139,7 @@ TetherActor_AdjustSlopeMovement	left	A shared terrain comparison removes separat
 TetherActor_ClearExternalStatus	left	The direct field store changes how agbcc materializes the saved-kind address and -1
 TetherActor_StartInteractionEffect	left	A shared attachment call eliminates a branch-local call kept in the ROM
 TetherActor_BeginDisplayPositionState	changed	Describe the display position as world coordinates and copy them directly to the auxiliary sprite
-TetherActor_SetTransformFromScript	left	Typed display coordinates match, but removing the quoted terrain-position pointer changes the saved-vector address and register allocation
+TetherActor_SetTransformFromScript	changed	Write the saved position through the display world field. Removing the terrain pointer changes address formation in the height query
 TetherActor_InitDisplayFromScript	left	Hoisting the common display address changes where it is formed and which registers survive both initialization paths
 TetherActor_InitBodyFromScript	changed	Write the typed display coordinates and pass the body configuration directly
 TetherActor_HandleFlaggedCell	changed	Read flags on the typed terrain cell returned by the shared lookup
@@ -436,7 +436,7 @@ Player_FindNearestVisibleTarget	left	Direct typed coordinate reads change regist
 Player_UpdateStatThreshold	left	The ROM separately materializes the threshold result before branching to update the flag
 Player_UpdateAttackColliderMotion	left	Using one attack context and direct heading reads changes register lifetimes across the animation switch
 Player_SelectActionCue	changed	Select animations from the typed combo phase shared with the weapon cue state machine
-Player_HasWeaponComboEntry	left	Reading the next typed phase changes where the original stride and offset are added
+Player_HasWeaponComboEntry	changed	Derive the combo record prefix and phase stride from the existing layout and read the next phase kind byte
 Player_UpdateWeaponCueCombo	left	Direct previous-animation clearing changes base-address allocation and branches in the combo table
 Player_IsStatBBelow	left	The shared fallback moves a branch and changes the default stat load in the ROM
 Player_SubtractStatB	left	Factoring the default case collapses duplicate reads and writes present across the ROM branches
@@ -570,7 +570,7 @@ StoryCharacter_OnUnregisterReceiver	changed	Unregister the story actor receiver 
 StoryCharacter_SpawnRaisedEffect	left	Removing the target pointer changes position and effect storage register allocation
 sub_081C8FB0	changed	Take the absolute value of each signed distance directly
 Actor_UpdateAcceleratingBlink	left	A direct flag write changes how the original mask and flags address are formed
-StoryCharacter_UpdateRiseToTerrain	left	Reusing the computed height changes the repeated sine calculation and store sequence
+StoryCharacter_UpdateRiseToTerrain	changed	Write the sine-offset height through the display position world field
 sub_081CB5B0	left	A direct display bit changes the immediate load order before installing the callback
 SceneCharacter_UpdatePalettePulse	changed	Identify the pulse palettes by bank while retaining their original interpolation order
 SceneCharacter_UpdateAlternatePalettePulse	changed	Identify the pulse palettes by bank while retaining their original interpolation order

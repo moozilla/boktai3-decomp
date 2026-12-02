@@ -178,3 +178,21 @@ matching holdouts. All 785 rows have an outcome, with 214 changed and
   player header check reported 1266 of 1266 dependents match.
   Declaring the initialization callback void changed the tail registers.
   Returning the canonical byte-sized registration result added two shifts.
+
+## Packet, display, and weapon cue follow-up
+
+The next pass raised the count from 214 to 218 rewrites. All 785 queue
+rows have outcomes, with 567 left after the matching attempts.
+
+- Wireless exchange uses the 12-byte NI packet in its owning trade menu
+  structure. The payload copy and the send retry path match, including the
+  supporting update and all 29 header dependents.
+- The tether and story actor write through the existing display world
+  position. Removing the tether's height-query pointer changed address
+  generation. Combining the story actor's two height calculations changed
+  the sine and store sequence.
+- The weapon combo test derives the next phase byte offset from the
+  common record prefix and phase sizes. Direct phase indexing moved the
+  table base and the phase offset into different Thumb instructions.
+
+All four translation units passed the stock ROM and concessions checks.
