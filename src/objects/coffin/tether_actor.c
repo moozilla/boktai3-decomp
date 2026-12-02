@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "scene/terrain/terrain_cell_probe.h"
 #include "system/game_state/game_state_flags.h"
 #include "objects/coffin/tether_actor.h"
@@ -2024,10 +2025,10 @@ void TetherActor_BlockPlayerAcrossTerrain(struct TetherActor *actor)
     s32 difference;
     const struct ContactPosition *playerPosition;
     struct ContactPosition *position;
-    attributes = ((u16 *)SceneActorTerrain_GetCell(
-        SceneActorTerrain_GetCellIndex((struct ContactPosition *)&gPlayers[0]->position)))[1];
+    attributes = cellProps(
+        SceneActorTerrain_GetCellIndex(&PlayerCue_Coordinates(gPlayers[0])->position))->flags;
     if (!(attributes & 1)) {
-        playerPosition = (const struct ContactPosition *)&gPlayers[0]->position;
+        playerPosition = &PlayerCue_Coordinates(gPlayers[0])->position;
         playerHeight = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(playerPosition),
                                                    playerPosition);
         position = &actor->position;
@@ -2038,7 +2039,7 @@ void TetherActor_BlockPlayerAcrossTerrain(struct TetherActor *actor)
         if (difference <= 255)
             return;
     }
-    playerCell = SceneActorTerrain_GetCellIndex((struct ContactPosition *)&gPlayers[0]->position);
+    playerCell = SceneActorTerrain_GetCellIndex(&PlayerCue_Coordinates(gPlayers[0])->position);
     actorCell = SceneActorTerrain_GetCellIndex(&actor->position);
     if (actorCell == playerCell + 1) {
         gPlayers[0]->position.x = ((actor->position.x >> 8) << 8) + 2;
