@@ -1,6 +1,6 @@
 #include "monsters/garmr_statue.h"
 s32 GarmrStatue_UpdateCombat(struct GarmrStatue *);
-s32 GarmrStatue_OnTaskDestroy(u8 *);
+s32 GarmrStatue_OnTaskDestroy(void *);
 s32 GarmrStatue_InitializeFromScript(void *, void *);
 void *GarmrStatue_Create(void *p)
 {
