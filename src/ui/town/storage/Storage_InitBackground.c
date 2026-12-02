@@ -9,12 +9,10 @@ void *ScriptProc_Start(u16, u16);
 void BgGfx_LoadTilemapAtPosition(u32, u32, u32);
 void Storage_InitBackground(struct Storage *p)
 {
-    void *background;
     s32 fill;
-    background = ScriptProc_Start(0xc091, 0xa597);
-    p->background = background;
+    p->background = ScriptProc_Start(0xc091, 0xa597);
     fill = 0;
-    Bg_SetupLayers(0, 0, background, 0, 0, 1, &fill);
+    Bg_SetupLayers(0, 0, p->background, 0, 0, 1, &fill);
     Bg_SetLayerMap(0, p->background, 0x10);
     BgGfx_LoadTilemapAtPosition(0, 0, 0);
 }

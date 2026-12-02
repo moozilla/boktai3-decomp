@@ -61,9 +61,7 @@ void SceneHud_ShowActionPreview(struct SceneHudState *s)
         MessageWindow_SetBounds(2, 16, 28, 2);
         MessageWindow_ShowMessage(action);
         ScrollingDialogue_RequestShow();
-        text = Script_ParseStringRef(s->actionTextScript);
-        text += 55;
-        text += action;
+        text = Script_ParseStringRef(s->actionTextScript) + (55 + action);
         ScrollingDialogue_SetScript(Text_LookupString(text));
     }
 }

@@ -240,17 +240,15 @@ int MessageWindow_SetBounds(int x, int y, int width, int height)
 {
     struct MessageWindow *window = (void *)gMessageWindow;
 
-    if (window) {
-        TextWindow_BlankRect(window->x, window->y, window->width, window->height);
-        window->x = x;
-        window->y = y;
-        window->width = width;
-        window->height = height;
-        /* This caller forwards the callee's r0; engine.h currently declares void. */
-        return ((s32(*)(struct MessagePlaybackState *, int, int, int, int))TextState_SetBounds)(
-            &window->state, window->x, window->y, window->width, window->height);
-    }
-    return 0;
+    if (!window)
+        return 0;
+
+    TextWindow_BlankRect(window->x, window->y, window->width, window->height);
+    window->x = x;
+    window->y = y;
+    window->width = width;
+    window->height = height;
+    TextState_SetBounds(&window->state, window->x, window->y, window->width, window->height);
 }
 
 int MessageWindow_SetBoundsFromScript(void)

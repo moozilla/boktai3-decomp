@@ -1,26 +1,19 @@
 #include "scene/actor/scene_actor_control.h"
 #include "player/player.h"
 #include "scene/motion/scene_actor_chase.h"
-struct SceneActorControlNearbyPlayer {
-    u8 unknown0[0x30];
-    struct ContactPosition position;
-    u8 unknown38[0x4F3 - 0x38];
-    s8 controlIndex;
-    u8 counter;
-};
 u32 TetherActor_CopyPosition(struct ContactPosition *);
 u32 TetherActor_IsStateOne(void);
 s32 TetherActor_GetParameter(void);
 void TetherActor_SetParameter(s32);
 void SceneActorRegistry_SendToCategoryPaletteOffset(u32, u32, u16 *);
 static inline u8 TryPlayer(struct SceneActorControlSlot *input,
-                           struct SceneActorControlNearbyPlayer *player,
-                           struct SceneActorControlNearbyPlayer **locationInput)
+                           struct Player *player,
+                           struct Player **locationInput)
 {
     struct SceneActorControlSlot *slot = input;
-    struct SceneActorControlNearbyPlayer **location = locationInput;
+    struct Player **location = locationInput;
     u16 args;
-    s8 *index = &player->controlIndex;
+    s8 *index = &player->controlSlot;
     if (*index >= 0)
         return 0;
     else {
@@ -30,7 +23,7 @@ static inline u8 TryPlayer(struct SceneActorControlSlot *input,
         }
         slot->flags |= 0x10;
         slot->collider.flags |= 4;
-        slot->parameter = (*location)->counter;
+        slot->parameter = (*location)->facingChangeEffects;
         args = 6;
         SceneActorRegistry_SendToCategoryPaletteOffset(2, 1, &args);
         Sound_PlaySong(0x115);
@@ -40,11 +33,11 @@ static inline u8 TryPlayer(struct SceneActorControlSlot *input,
 }
 void SceneActorControl_TryActivateNearby(struct SceneActorControlSlot *slot)
 {
-    struct SceneActorControlNearbyPlayer **location = gPlayers;
-    struct SceneActorControlNearbyPlayer *player = *location;
+    struct Player **location = gPlayers;
+    struct Player *player = *location;
     struct ContactPosition delta;
     if (player) {
-        Chase_Delta(&delta, &slot->savedPosition, &player->position);
+        Chase_Delta(&delta, &slot->savedPosition, (const struct ContactPosition *)&player->position);
         if (abs(delta.y) <= 31 && (u16)(delta.x + 64) <= 224 && delta.z <= 160 && delta.z >= -58 &&
             TryPlayer(slot, player, location))
             return;

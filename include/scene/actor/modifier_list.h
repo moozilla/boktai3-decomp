@@ -100,6 +100,13 @@ union ModifierCursorWord {
 struct CharacterPaletteCycle {
     u16 colors[16], timer;
 };
+enum {
+    MODIFIER_WINDOW_MAIN,
+    MODIFIER_WINDOW_DETAIL,
+    MODIFIER_WINDOW_LIST_FIRST,
+    MODIFIER_WINDOW_COUNT = MODIFIER_WINDOW_LIST_FIRST + 6
+};
+
 /* Observed layout through 0x1088, the size allocated by 08042158.
  * Preview drawing storage remains opaque within previewResources. */
 struct ModifierMenu {
@@ -116,8 +123,7 @@ struct ModifierMenu {
     struct ModifierSelection current, pending;
     void *script;
     const u8 *textSources[13];
-    s32 mainWindow, detailWindow;
-    s32 listWindows[6];
+    s32 windowIds[MODIFIER_WINDOW_COUNT];
     u8 inputDelay;
     u8 specialHeader;
     u8 unknown112[2];

@@ -1,3 +1,4 @@
+#include "scene/terrain/terrain_cell_probe.h"
 #include "global.h"
 #include "engine/engine.h"
 #include "scene/terrain/nav_mesh.h"
@@ -57,8 +58,8 @@ static inline struct NavMeshGraph *GetMesh(struct NavMeshResource *res, u32 idx)
 u32 Nav_IsPositionInMesh(struct NavMeshQuery *q, void *unused, struct ContactPosition *pos)
 {
     struct NavMeshResource *resource = gTerrainMap->navigation;
-    u8 *props = SceneActorTerrain_GetCell(Terrain_GetCellIndex(pos));
-    u32 flags = ((struct TerrainCell *)props)->flags;
+    struct TerrainCell *props = cellProps(Terrain_GetCellIndex(pos));
+    u32 flags = props->flags;
     s32 meshIndex;
     if (flags & 2)
         return 0;
@@ -273,8 +274,8 @@ u32 NavMesh_FindRoute(struct NavMeshRoute *route, const struct ContactPosition *
 
 int Terrain_ApplyBlocked(struct NavMeshRoute *route, void *origin, struct ContactPosition *pos)
 {
-    u8 *props = SceneActorTerrain_GetCell(Terrain_GetCellIndex(pos));
-    u32 flags = ((struct TerrainCell *)props)->flags;
+    struct TerrainCell *props = cellProps(Terrain_GetCellIndex(pos));
+    u32 flags = props->flags;
     if (flags & 2) {
         route->status = 0;
         return 0;

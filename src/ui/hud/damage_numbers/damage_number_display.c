@@ -150,9 +150,11 @@ struct DamageNumberDisplay *DamageNumberDisplay_SetGroup(struct DamageNumberDisp
     group->position.z += (u16)offset->z;
     DamageNumber_ProjectPosition(&screen, &group->position);
     if (priority == 0 || priority == 2)
-        DamageNumberDisplay_RenderDigits(display, group, amount, !kind ? 32 : 42, &screen);
+        DamageNumberDisplay_RenderDigits(display, group, amount,
+                                         !kind ? DAMAGE_NUMBER_DAMAGE_GLYPHS : DAMAGE_NUMBER_RECOVERY_GLYPHS, &screen);
     else
-        DamageNumberDisplay_RenderDigits(display, group, amount, !kind ? 52 : 62, &screen);
+        DamageNumberDisplay_RenderDigits(display, group, amount,
+                                         !kind ? DAMAGE_NUMBER_ALT_DAMAGE_GLYPHS : DAMAGE_NUMBER_ALT_RECOVERY_GLYPHS, &screen);
     return DamageNumberDisplay_SetActiveBit(display, index);
 }
 

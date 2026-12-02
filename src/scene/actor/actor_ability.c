@@ -194,13 +194,13 @@ s32 ActorAction_TrySpawn(struct ActorAbility *ability)
     return 0;
 }
 
-void Modifier_InitFourthSourceEffect(struct ActorStats *stats, u32 owner)
+void Modifier_InitFourthSourceEffect(struct ActorStats *stats, void *owner)
 {
     u8 *selection = stats->state48;
     struct ActorAbility *ability = &stats->ability;
     ability->callback = NULL;
     ability->enabled = 0;
-    ability->owner = (void *)owner;
+    ability->owner = owner;
     Memory_Clear(&ability->id, 0xc);
     if (ScriptRecord_FindAttributeModifier(&ability->id,
                                            (s8)selection[ACTOR_ABILITY_FOURTH_SOURCE]) < 0) {

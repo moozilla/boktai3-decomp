@@ -390,13 +390,11 @@ s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase,
     ResourceHeader_Relocate(&p->resource, resource);
     p->window = window;
     p->stringBase = stringBase;
-    if (options->startUnselected) {
+    if (options->startUnselected)
         p->selected = -1;
-        initial = options->initial;
-    } else {
-        initial = options->initial;
-        p->selected = initial;
-    }
+    else
+        p->selected = options->initial;
+    initial = options->initial;
     if (initial < 0)
         initial = 0;
     p->initial = initial;

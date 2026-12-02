@@ -1306,7 +1306,7 @@ void Dog_ResumeAfterReaction(struct ChaseActor *actor)
     if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
         struct SceneActorBody *body = &actor->base.body;
         const struct ChaseRouteProbe *route = group->route;
-        SceneActor_SetPositionXZ(body, route->destination.x, route->destination.z);
+        SceneActor_FacePositionXZ(body, route->destination.x, route->destination.z);
         SceneActorAnimation_SelectDirectionalEntry(actor, 0);
         SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
         SceneActorChase_SetBehavior(actor, 12);

@@ -1,7 +1,7 @@
 #include "global.h"
-#include "engine/runtime.h"
+#include "link/session/session_save.h"
 
 void SceneLifecycle_InitFrameCounterPointer(void)
 {
-    gSessionState = (struct SessionSave *)0x030025C0;
+    gSessionState = &gSessionSaveStorage;
 }

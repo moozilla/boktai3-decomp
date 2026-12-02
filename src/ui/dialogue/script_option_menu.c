@@ -1,7 +1,8 @@
 #include "ui/dialogue/script_option_menu.h"
 
-void OptionMenu_Update(struct OptionMenu *p)
+void OptionMenu_Update(void *task)
 {
+    struct OptionMenu *p = task;
     s32 value = 0;
     struct ScriptUtilityArguments args;
 
@@ -34,8 +35,9 @@ void OptionMenu_Update(struct OptionMenu *p)
     }
 }
 
-void OptionMenu_OnDestroy(struct OptionMenu *menu)
+void OptionMenu_OnDestroy(void *task)
 {
+    struct OptionMenu *menu = task;
 }
 
 s32 OptionMenu_Initialize(struct OptionMenu *menu)
@@ -68,8 +70,8 @@ struct OptionMenu *OptionMenu_Create(void)
     struct OptionMenu *p;
     p = Task_Create(11, sizeof(*p));
     if (p != 0) {
-        Task_SetCallbacks(p, (void (*)(void *))OptionMenu_Update,
-                          (void (*)(void *))OptionMenu_OnDestroy);
+        Task_SetCallbacks(p, OptionMenu_Update,
+                          OptionMenu_OnDestroy);
         if (OptionMenu_Initialize(p) < 0) {
             Task_Kill(p);
             return 0;

@@ -8268,7 +8268,6 @@ def cmd_serve():
     import traceback
     code_files = [os.path.abspath(__file__), os.path.join(HERE, "fast.py"), INSTR]  # INSTR: a rebuilt compiler
     stamp = [os.stat(f).st_mtime_ns for f in code_files]
-    elf_syms(), inventory(), rom_bytes()  # warm: these are what every command loads first
     if os.path.exists(SOCK):
         probe_sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         try:
@@ -8281,7 +8280,13 @@ def cmd_serve():
             probe_sock.close()
     srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     srv.bind(SOCK)
-    srv.listen(16)
+    try:
+        srv.listen(16)
+        elf_syms(), inventory(), rom_bytes()  # warm only after this process owns the listener
+    except BaseException:
+        srv.close()
+        os.remove(SOCK)
+        raise
     srv.settimeout(int(os.environ.get("SCOPE_SERVE_IDLE", "1800")))
     signal.signal(signal.SIGCHLD, signal.SIG_IGN)  # children are never waited for
     print(f"scope server {os.getpid()} on {SOCK}", flush=True)

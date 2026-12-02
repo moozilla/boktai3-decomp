@@ -8,7 +8,10 @@ u32 MapScreen_GetPositionMarkerKeyframe(struct SceneHudState *);
 void MapMenu_RefreshMarkers(struct SceneHudState *p)
 {
     MapMenu_RefreshNavigationArrows(p);
-    if (*(s32 *)p->navigationDestinations != -1) {
+    if (p->navigationDestinations[0] != -1 ||
+        p->navigationDestinations[1] != -1 ||
+        p->navigationDestinations[2] != -1 ||
+        p->navigationDestinations[3] != -1) {
         Anim_LoadKeyframe(&p->motionWidgets[2], p->widgetResource, 0x72, 1);
         p->motionWidgets[2].flags &= ~1;
         p->motionWidgets[2].position.x = 0;

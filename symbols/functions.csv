@@ -151,7 +151,7 @@ addr,name,mode,confidence,source,notes
 080061B4,TerrainModifiers_ActivateFromScript,thumb,low,src-alias,Script command wrapper reading an id keyword and calling TerrainModifiers_Activate
 080061CC,TerrainModifiers_ChangeFromScript,thumb,low,src-alias,
 080062C4,TerrainModifiers_CreateFromScript,thumb,low,src-alias,"Script command wrapper reading id/tile/cell/height and an optional vector, then calling TerrainModifiers_Create"
-08006368,TerrainModifiers_ResetState,thumb,low,src-alias,
+08006368,ChoiceMenu_ResetSingleton,thumb,low,src-alias,Clears the choice menu singleton at module startup
 08006374,ChoiceMenu_DispatchSelection,thumb,low,src-alias,
 080063D0,ChoiceMenu_Select,thumb,low,src-alias,
 08006478,ChoiceMenu_FindSelectableRow,thumb,low,src-alias,"scans rows from a in direction d clamped to [0,rows] for the next row with a nonzero rowCount (used by ChoiceMenu_HandleInput for cursor movement)"
@@ -5466,7 +5466,7 @@ addr,name,mode,confidence,source,notes
 0812DEB0,SceneActorMotion_AimTowardTarget,thumb,low,cleanup,Sets horizontal velocity and heading and tests rectangular target range
 0812DF40,Math_GetVectorLength,thumb,low,src-alias,
 0812DF94,SceneActorRoute_ClampTargetToAnchor,thumb,low,cleanup,Clamps target distance to current route point and applies navigation constraints
-0812E058,SceneActor_SetPositionXZ,thumb,low,src-alias,
+0812E058,SceneActor_FacePositionXZ,thumb,low,src-alias,Turns a scene actor to face the given X and Z coordinates
 0812E084,SceneActorReaction_ResetResponseState,thumb,low,src-alias,Clears embedded response state bytes and control words used by actor restoration callers
 0812E094,SceneActorRoute_SelectRandomNextPoint,thumb,low,src-alias,Selects a route point avoiding the two recent indices with four random attempts and an increment-and-wrap fallback.
 0812E118,SceneActorTerrain_CanTraverseCell,thumb,low,src-alias,"Tests route-cell flags, slope compatibility, adjacency and height; preserves slope sampling before the position is filled."
@@ -10536,9 +10536,12 @@ addr,name,mode,confidence,source,notes
 0822B560,Sound_RestartPlayer30Song,thumb,low,src-alias,Starts the remembered song in slot 30 when the script control flag is cleared
 0822B590,Sound_IsSongPlaying,thumb,low,src-alias,Tests that the song matches its tracked player slot and the player's status is nonnegative
 0822B5D0,SceneStimulus_TestSquareOverlap,thumb,low,src-alias,Tests whether X and Z separations are both smaller than the combined radii
+0822B5FC,SceneStimulus_IsSuppressedAt,thumb,low,src-alias,Tests whether the position lies inside a stimulus suppression box
+0822B640,SceneStimulus_AgeSlots,thumb,low,src-alias,Clears the freshness flag or expires each stimulus slot
 0822B694,SceneStimulus_GetTaggedPosition,thumb,low,src-alias,Copies an indexed stimulus position as X zero Y and Z and returns its tag
 0822B788,SceneStimulus_AddUntagged,thumb,low,src-alias,Registers a spatial stimulus with supplied flags and a zero tag
 0822B7B4,SceneStimulus_AddTagged,thumb,low,src-alias,Registers a spatial stimulus with supplied flags and an identifying tag
+0822B7E4,SceneStimulus_FindMatchingSlot,thumb,low,src-alias,Finds a nonfresh stimulus slot by exclusion tag and overlap
 0822B88C,SceneStimulus_FindOverlap,thumb,low,src-alias,Finds the first eligible overlapping stimulus starting at slot zero
 0822B8B0,SceneStimulus_FindOverlapFromIndex,thumb,low,src-alias,Finds an eligible overlapping stimulus starting at the supplied slot
 0822B8D4,SceneStimulus_UpdateTask,thumb,low,src-alias,Task update callback that ages or clears the active stimulus slots

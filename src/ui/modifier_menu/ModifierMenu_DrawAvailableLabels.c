@@ -13,7 +13,7 @@ static inline void ModifierMenu_DrawLabelRows(struct ModifierMenu *menu, u32 ava
     row = 2;
     sources = menu->textSources;
     selectedSource = &sources[sourceIndex];
-    window = menu->listWindows;
+    window = &menu->windowIds[MODIFIER_WINDOW_LIST_FIRST];
     y = 5;
     do {
         u32 bit = row - 2;

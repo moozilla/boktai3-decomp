@@ -1,9 +1,9 @@
 // COMPILER: old_agbcc
 #include "global.h"
 #include "ui/dialogue/choice_menu.h"
-/* TerrainModifiers_ResetState: Clears an auxiliary global (gChoiceMenu) associated with the terrain modifier subsystem; exact role unclear, best guess */
+/* Clear the active choice menu pointer during initialization. */
 
-void TerrainModifiers_ResetState(void)
+void ChoiceMenu_ResetSingleton(void)
 {
     gChoiceMenu = 0;
 }

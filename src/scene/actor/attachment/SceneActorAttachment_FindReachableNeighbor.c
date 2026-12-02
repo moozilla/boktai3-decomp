@@ -1,12 +1,7 @@
 #include "scene/motion/scene_actor_position_search.h"
 #include "scene/actor/scene_actor_attachment.h"
 #include "scene/motion/scene_actor_terrain.h"
-
-struct NeighborTerrainCell {
-    u8 heightAndShape;
-    u8 unknown1;
-    u16 flags;
-};
+#include "scene/terrain/terrain_cell_probe.h"
 
 static inline void Neighbor_GetCenter(struct ContactPosition *position, s32 cell)
 {
@@ -36,7 +31,7 @@ void SceneActorAttachment_FindReachableNeighbor(const struct SceneActorBody *sou
     struct ContactPosition difference;
     s32 i;
     u16 flags;
-    flags = ((struct NeighborTerrainCell *)SceneActorTerrain_GetCell(cell))->flags;
+    flags = cellProps(cell)->flags;
     flags &= 0xC3;
     if (!flags && Nav_IsPositionInMesh(context, &source->position, input)) {
         *output = *input;
@@ -60,8 +55,7 @@ void SceneActorAttachment_FindReachableNeighbor(const struct SceneActorBody *sou
     candidates[3].value = cell - SceneActorTerrain_Width();
     SceneActorEffect_SortCandidates(candidates, 4);
     for (i = 0; i <= 3; i++) {
-        u16 flags =
-            ((struct NeighborTerrainCell *)SceneActorTerrain_GetCell(candidates[i].value))->flags;
+        u16 flags = cellProps(candidates[i].value)->flags;
         flags &= 0xC3;
         if (!flags) {
             Neighbor_GetCenter(&center, candidates[i].value);

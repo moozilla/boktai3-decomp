@@ -1,3 +1,4 @@
+#include "ui/widgets/scene_input_navigation.h"
 #include "global.h"
 #include "system/game_state/game_state.h"
 
@@ -9,13 +10,13 @@ void Sound_PlaySong(u32);
 
 #define UNLOCK_SLOT(i) (*(s16 *)((u8 *)gGameState + (i) * 2 + 0x78))
 
-s32 GameState_ToggleUnlockEquipSlot(u8 *p)
+s32 GameState_ToggleUnlockEquipSlot(struct SceneInputGridView *grid)
 {
     s32 buf[8];
     s32 slot, i, n, sel;
 
-    slot = p[2] * 3 - 2;
-    slot += p[1];
+    slot = grid->cursorY * 3 - 2;
+    slot += grid->cursorX;
     if (!GameState_GetUnlockEntry(slot)) {
         Sound_PlaySong(0x192);
         return 0;

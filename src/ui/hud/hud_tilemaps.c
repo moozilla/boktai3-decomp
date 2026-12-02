@@ -42,8 +42,7 @@ static inline void DrawDecimalDigits(u16 *cell, s32 value, s32 divisor, s32 styl
 
 void SceneHud_DrawDecimal(s32 value, s32 divisor, u32 x, u32 y, s32 style)
 {
-    u16 *cell = SceneHud_GetMapCell(0, x, y);
-    DrawDecimalDigits(cell, value, divisor, style);
+    DrawDecimalDigits(SceneHud_GetMapCell(0, x, y), value, divisor, style);
 }
 
 void SceneHud_DrawCenteredMeter(s32 count)

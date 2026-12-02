@@ -937,3 +937,506 @@ RadialBurstEffect_EmitOrbitParticle	left	using one emitter base changes both the
 RadialBurstEffect_BlendSpritePalette	left	straight component extraction changes the green and blue shifts and register scheduling
 ActorGlyphTrail_UpdateAnchor	left	calling the truncation operation directly changes the branch layout and scaled terms
 DirectionalEffect_Init	left	direct position components change the packed store and omitted padding in the ROM copy
+ChoiceMenu_Select	left	Sharing the position updates changes reload’s cursor-offset materialization.
+ChoiceMenu_Initialize	changed	Separate selected cursor from its initial index
+NumericDisplay_DrawPair	left	One display loop changes the ROM’s separate comparison and division paths and their draw bodies.
+sub_0800E974	left	Direct width access changes the tilemap fill loop’s load or allocation.
+StatusScreen_WaitForStart	left	Direct post-decrement changes the Thumb comparison.
+StatusScreen_FadeOutPalette	left	Direct blue-channel extraction changes Thumb mask materialization or register order.
+StatusScreen_UpdateScanlineNoise	left	Typed random indexing changes offset extension or RNG table register allocation.
+ResultPrompt_Init	left	The ROM keeps the initial result live across the calls for the failure return.
+MessageMenu_CreateTextWindows	left	Direct array access and cached handles differ in the ROM’s reloads across calls.
+Text_CopyWithoutTags	left	Using the byte directly changes the ROM’s narrowed comparison or register lifetimes.
+Password_EncodeSymbols	left	Direct glyph strides change induction-variable allocation.
+Password_DecodeWordList	left	Explicit keyword guards and counted loop alter branch threading or loop control.
+SelectionMenu_SetActorIcon	left	The stock caller emits its own flag clear after the callee, so the repeated store is in the ROM.
+SelectionMenu_PositionInventoryMarkers	left	The loop shape or inventory load changes when the redundant bound check is removed.
+SelectionMenu_InitIconGrid	left	The heading address must be materialized before the position stores.
+SelectionMenu_DrawStatistics	left	The direct level column constant changes argument or reload placement.
+SelectionMenu_ItemAvailability	left	Combining the checks changes branch layout or the placement of availability mask loads.
+SelectionMenu_Hide	left	Direct field access and panel iteration change mask or sprite-address allocation.
+MessageWindow_SetBounds	changed	Call the text bounds setter directly
+MessageWindow_ClearTextCompletion	left	Direct access changes the store address or zero materialization.
+MessageWindow_Update	left	Sharing coordinate stores changes their order around the branch or the bases allocated.
+Text_CopyStringPair	left	An explicit terminator no longer reuses the zero register established by the copy loop.
+Text_FormatDecimal	left	The ROM explicitly counts the units digit down, and direct use or an extractor call changes those instructions.
+TextState_GetPairSpeakerLabel	left	The explicit cases affect branch lowering even though they return the default.
+TextState_StepPlayback	left	Indexed nested playback removes machine-code case bodies and changes the switch dispatch.
+TextState_ResetPlaybackMode	left	The one-store form changes how the signed mode field is loaded.
+TextState_SetNumber	left	The ROM preserves the playback pointer in r0 and callers declare two different playback views; explicit return alone leaves the quoted conversion.
+TextState_SetString	left	The ROM preserves the playback pointer in r0 and callers declare two different playback views; explicit return alone leaves the quoted conversion.
+TextState_GetNumberWidth	left	The single magnitude variable changes the sign test and negation register allocation.
+ScrollingDialogue_UpdatePlayback	left	Explicit tag and playback loops change the ROM’s control flow.
+ScrollingDialogue_OnTaskDestroy	left	The ROM tests active before clearing it.
+TextWindow_SetBounds	left	The early text-state address in the ROM survives the blank-rectangle call.
+TextWindow_OnIdle	left	Direct access changes the store offset calculation.
+TextWindowManager_OnDestroy	left	The quoted function has no cast; the evidence refers to other functions.
+Modifier_ReadPackedValue	left	One extraction changes the switch join, and per-case extraction changes mask placement.
+Modifier_CollectSources	left	Typing the source IDs changes code generation in a consumer. Unit check failed in modifier_selection_and_stat_previews.c.
+Modifier_ApplyKindSix	left	The ROM contains a second clamp after the call.
+Modifier_ApplyKindZero	left	The ROM contains a second clamp after the call.
+Modifier_ApplyKindSeven	left	The ROM contains a second clamp after the call.
+Modifier_ApplyPositiveKindThree	left	The ROM contains a second clamp after the call.
+Modifier_ApplyKindEight	left	The ROM contains a second clamp after the call.
+Modifier_ApplyKindNine	left	The ROM contains a second clamp after the call.
+Modifier_ApplyKindTen	left	The ROM contains a second clamp after the call.
+Modifier_ApplyKindTwelve	left	The ROM contains a second clamp after the call.
+Modifier_LoadSecondSource	left	The original callers set up a second argument. Unit check failed in modifier_selection_and_stat_previews.c.
+ModifierMenu_ReconcileSelection	left	The shared signed-array conversion failed, leaving no typed field for a direct store.
+ModifierMenu_CommitSelection	left	Declaring the commit void changes reuse of the incoming menu pointer in r0.
+ModifierMenu_DrawStatComparison	left	Coalescing equal cases changes the range and negative-value branches.
+ModifierMenu_DrawSecondSourceStats	left	Sharing the draw paths changes the ROM’s control flow and call argument setup.
+ModifierMenu_DrawBackground	left	Changing the visibility cases changes switch lowering or the call ordering.
+ModifierMenu_InitializeGraphics	left	Direct display indexing changes the allocation of addresses reused after animation calls.
+ModifierMenu_DrawPendingChoice	left	Direct access changes pointer allocation around the later marker callbacks.
+ModifierMenu_DestroyTextWindows	changed	Represent the contiguous text window IDs as an array
+ModifierMenu_InitializePreview	left	The helper already takes the link session type, and inlining the check changes allocation.
+ModifierMenu_LoadSavedSelection	left	The shared signed-array conversion failed, leaving no typed field for name lookup.
+ModifierMenu_UpdateTask	left	The ROM reloads the dirty bit after the clear call and branches on the new value.
+DamageNumberDisplay_SetGroup	changed	Name the damage and recovery digit frames
+DamageNumberDisplay_Show	left	The ROM packs a source address into the key and forwards the display pointer on success.
+Countdown_Tick	left	Direct field access changes the address retained through the countdown update.
+StageIconDisplay_SelectUpdate	left	The redundant reveal condition changes the ROM’s branch structure.
+SceneHud_DrawDecimal	changed	Pass the tilemap cell to the digit renderer directly
+SceneInput_RebuildGrid	left	The ROM performs separate last-row clears and reads flags at different points in those branches.
+SceneInput_TestGridFlags	left	The flag query is a standalone ROM entry called by several units.
+SceneInputPanel_PositionModeCursor	left	The direct parameter and a common show path change the mode dispatch’s code.
+SceneInputPanel_ShowAttributeComparison	left	The ROM contains three distinct comparison and glyph-render paths.
+SceneInputPanel_RequestAction	changed	Use the shared shop controller and action type
+sub_0805F904	left	The ROM copies a full equipment definition inline into a presentation record.
+Shop_PopulateItemGrid	left	The typed sprite fields produce a different history of address and mask use.
+Shop_RefreshEquipmentValue	left	Initializing the no-value result up front changes where the ROM merges rejection paths.
+Shop_BeginEquipmentCatalogMove	left	The catalog and the transition pair overlap; the current view has no typed pair member.
+Shop_BeginConsumableCatalogMove	left	The catalog and the transition pair overlap; the current view has no typed pair member.
+Shop_BeginItemCatalogMove	left	The catalog and the transition pair overlap; the current view has no typed pair member.
+Shop_ClassifyConsumableMove	left	Direct subscripting changes the index-first address formation.
+Shop_ClassifyItemAction	left	The catalog extends into controller storage; a common phase layout is needed to remove the cast.
+Shop_ClassifyConsumableAction	left	The catalog extends into controller storage; a common phase layout is needed to remove the cast.
+Shop_BeginPurchaseConfirmation	left	The catalog extends into controller storage; a common phase layout is needed to remove the cast.
+Shop_BeginExitConfirmation	left	Grouping the equal cases removes separate ROM branch paths.
+Shop_BeginRemovalConfirmation	left	Grouping the equal cases removes separate ROM branch paths.
+Shop_BeginCatalogTransition	left	The transitions take a different shop layout; naming the repaint bit alone leaves the cited casts.
+Shop_BeginSpecialTransition	left	The transitions take a different shop layout; naming the repaint bit alone leaves the cited casts.
+Shop_BeginSwapTransition	left	The transitions take a different shop layout; naming the repaint bit alone leaves the cited casts.
+Shop_BeginRemovalTransition	left	The transitions take a different shop layout; naming the repaint bit alone leaves the cited casts.
+Shop_UpdateMixedCatalogCategory	left	The void return changes the ROM function or a header dependent. Unit check failed in Shop_UpdateMixedCatalogCategory.c.
+Shop_TickModeMenu	left	The quoted palette overlay still needs a common controller layout.
+Shop_RefreshCatalogDisplay	left	The quoted shop display overlay remains after direct page access.
+Shop_UpdateDisplay	left	The draw routines still take distinct catalog and action views; the direct prefix access is only one of the cited casts.
+Shop_BuildConsumableCatalog	left	Direct catalog copies change index strength reduction or load order.
+Shop_InitializeController	left	The ROM stores the page count on the built-in case paths before their join.
+SelectionPanel_ClearTextWindows	left	One loop changes the split between the first clear call and the countdown loop.
+SelectionPanel_PositionWidgets	left	Folding the equal cases changes the switch jump table or branch bodies.
+SelectionPanel_CommitSelection	left	The symbolic random table address changes the inlined sample code.
+SelectionPanel_UpdateInput	left	The callback setter changes the register used to hold the entry callback address.
+TilemapPanel_DrawRegion	left	The ROM caches the screen map before the copy calls and uses its original row-index update.
+SceneTilemap_LoadLayoutFromScript	left	The ROM uses a remainder check and adjustment instead of masking a rounded-up sum.
+SceneTilemap_GetLayoutLength	left	The shared camera global also carries a tilemap task. The ROM loads its mapSize through that shared slot.
+SceneTilemap_GetScrollDelta	left	The shared camera global also carries a tilemap task. The ROM loads its scroll through that shared slot.
+SceneTilemap_SetScrollSource	left	The shared camera global also carries a tilemap task. The ROM loads its scrollSource through that shared slot.
+SceneTilemap_CopyScrollSourceState	left	The shared camera global also carries a tilemap task. The ROM loads its scrollSource through that shared slot.
+SceneTilemap_GetScrollLimit	left	The shared camera global also carries a tilemap task. The ROM loads its scroll through that shared slot.
+StageResults_InitAnimationIds	left	The ROM emits the store for sprite six before sprites four and five.
+GameOver_UpdateLetterTransforms	left	Removing the spacing helper changes the order of the extent load and the spacing arithmetic.
+GameOver_StopPresentation	left	The direct flag clear changes mask materialization relative to the engine flag load.
+GameOver_UpdateExit	left	The direct flag clear changes mask materialization relative to the engine flag load.
+ParticlePool_EmitTriple	left	The alias influences the pool pointer register across repeated spawn calls.
+Hud_DrawSelectedCounter	left	The ROM caps the counters before calling the draw routines that cap them again.
+Hud_DrawSelectedClock	left	A contiguous range changes the ROM’s mode tests.
+PauseMenu_UpdateBinaryChoice	left	Combining direction checks changes the branch and pad-register lifetimes.
+PauseMenu_HideAllSprites	left	Direct fields change the reuse of the nearby widget offsets.
+PauseMenu_GetPlayerStatusValue	left	Direct counter indexing and the ternary change the address and branch code.
+PauseMenu_CloseTextWindows	left	The ROM uses one contiguous eight-window loop spanning separately named members.
+MenuDisplay_BeginActionTransfer	left	An indexed transfer loop replaces the ROM’s separate call and store paths for each mode.
+InventoryPanel_CreateEntry	left	The direct inventory subscript changes the address construction.
+SelectionPanel_UpdateBlink	left	Recovering the signed count changes code generation in a consumer. Unit check failed in presentation.c.
+sub_08167FC0	left	The ROM stores the first config value before resolving the next palette resource.
+SceneHud_UpdateTertiaryWidgets	left	The row layout is an out-of-line ROM call with its existing argument setup.
+SceneHud_ApplySecondarySelection	left	The cast affects halfword store or address formation.
+PauseMenu_FinishEquipmentSelection	left	Direct clearing changes mask materialization relative to the pause flag load.
+SceneHud_CanOpenSecondarySelection	left	The ROM reads the player action mode before it checks for a null player.
+SceneHud_TickWidgetSlides	left	The three sliding lists call the out-of-line ROM row routine.
+SceneHud_RefreshSecondaryOptions	left	Direct flag updates change how mask values and repeated sprite offsets are allocated.
+PauseMenu_UpdateEquipmentSelection	left	Removing the block and pointer changes store register allocation.
+SceneHud_CyclePrimarySecondaryOptions	left	The cast affects halfword store or address formation.
+PauseMenu_RefreshStatusPanel	left	Reusing the cached index changes the widget load in the blinking branch.
+StatusPanel_BeginRefresh	left	Direct flag access changes address or mask allocation.
+sub_0816A0D0	changed	Access each balance sprite through its category-widget slot
+MenuPrompt_UpdateDetail	left	The direct balance access changes which operands are live across the multiplication.
+Script_GetSelectedStateSlot	left	Subscripts change the base/index address order; the saved field’s broader meaning remains unresolved.
+GameState_SetAreaFlagFromScript	left	An array subscript changes the order of address formation.
+GameState_ClearAreaFlagFromScript	left	An array subscript changes the order of address formation.
+MapMenu_SelectDirection	left	Sharing the visibility update changes the ROM’s per-direction branches and local lifetimes.
+MapMenu_RefreshMarkers	changed	Check whether any directional destination is present
+MapMenu_ResetMarkers	changed	Check whether any directional destination is present
+MapMenu_InitializeDisplay	left	The layer setup takes the address of a word, and an earlier initialization changes the emitted store.
+MapMenu_DrawLocationIcons	changed	Initialize the map iterator once and compute the stamp tile in scope
+sub_0816CB50	left	Caching signed scroll and tile coordinates changes what the ROM reloads after the map copy.
+PauseMenu_ClearEquippedItemState	left	Indexing changes the ROM’s address formation for the equipped slot.
+SceneHud_ShowActionPreview	changed	Compute the full description string index in one expression
+SceneHud_BeginRandomActionReturn	left	The ROM makes two distinct random draws before choosing the animation frame.
+SceneMenuPanel_FinishMotionDelay	changed	Use the existing function names directly
+SceneMenuPanel_FinishResultMotion	changed	Use the existing function names directly
+PauseDisplay_BeginRandomTransition	left	Sharing the bonus assignment changes how the ROM joins the two successful branches.
+SceneMenuPanel_AdvanceAfterMotion	changed	Use the existing function names directly
+MotionSequence_AdvanceAfterDelay	changed	Use the existing function names directly
+SceneHud_UpdateTimedMessage	left	Indexing changes the ROM’s address formation before the descriptor call.
+SceneHud_DispatchSelectedAction	left	The ROM enters the common body from the special sound path through a separate jump.
+PauseMenu_UpdateItemActions	left	Inlining the item-action transitions changes the ROM’s setup and callback order.
+PauseMenu_OnItemUseSelectionUpdate	left	The ROM calls the separately linked sprite flag routine.
+sub_08170F54	left	The typed action-animation field changes the emitted address and mask loads.
+PauseInventory_RefreshConsumableDescription	left	Combining the empty paths changes the position of the description-clear call.
+MotionSequence_ResolveSelection	left	The quoted local aliases are already absent.
+GameState_ToggleUnlockEquipSlot	changed	Read the unlock grid cursor through its shared type
+SceneHud_ShowSelectionDescription	changed	Compute the full description string index in one expression
+SceneHud_RefreshEquippedActionIcons	left	Combining the description test changes the branches around the frame and palette calls.
+SceneHud_UpdateActionChoice	left	Eliminating the temporary changes cursor extension or the prompt argument register.
+SceneHud_UpdateActionTransferSelection	left	Eliminating the temporary changes cursor extension or the prompt argument register.
+PauseInventory_InitEquipmentSelectionPage	left	The direct predicate changes the ROM’s prompt argument preparation.
+sub_08173450	left	The typed action-animation field changes the emitted address and mask loads.
+SceneHud_LayoutEquipmentGrid	left	The direct position stores change constant and stack allocation.
+SceneHud_TickEquipmentSwap	left	The quoted local aliases are already absent.
+MotionSequence_ResolveAlternateSelection	left	The quoted local aliases are already absent.
+Presentation_ApplyGraphicSettings	left	The explicit modifier slot constants change the integer live across the next string lookup.
+SceneHud_RefreshEquipmentAvailability	left	The ROM sets the default palette before the level check and sets it again for available equipment.
+InventoryGrid_LayoutStatMarkers	left	The two index forms cause different base addresses to stay live in the ROM.
+Presentation_CommitListValues	left	Typing the shared presentation count failed the presentation unit check at the earlier blink row.
+Presentation_InitListValues	left	Typing the shared presentation count failed the presentation unit check at the earlier blink row.
+StatusOptions_GetLevelScaledValue	left	A single subscript changes sign extension or operand ordering.
+PauseMenu_SaveDisplayState	left	Combining display flags changes the mask and register lifetime across the setup calls.
+PauseMenu_RestoreDisplayState	left	Combining display flags changes the mask and register lifetime across the setup calls.
+Hud_SetMode	left	Mode seven uses the sprite-view flag word; the control animation type places flags at a different offset.
+SceneHud_RefreshControls	left	The direct expression changes when the two globals load.
+SceneHud_DrawSlotMarkers	left	Combining the null and availability checks changes the branch and address sequence.
+SceneHud_RefreshGameplayDisplay	left	The redundant mode-seven test is present in the original ROM.
+SceneHud_InitializeOwner	left	Direct indexing changes the register lifetime of the player array index.
+SceneHud_DestroyOwner	left	Direct masking changes when the mask loads relative to the game state.
+SceneHud_InitFromScript	left	The player field assignment changes evaluation or allocation around initialization.
+Hud_InitAlternateLayout	left	Both callbacks are independent ROM calls separated by initialization work.
+Hud_Create	left	The inline passes the flag mask before the field load; a direct test reverses that order.
+NumericDisplay_InitializeWidgets	left	The ROM encodes the position assignments in the digit dispatch; a new table would change its data layout.
+WorldMap_UpdateIndicators	left	The direct cursor mask and sprite addresses change the ROM’s register allocation.
+WorldMap_ApplyPalettePhase	left	The typed destination changes palette interpolation code. Unit check failed in world_map.c.
+WorldMap_BlendTimedPalettes	left	The shared palette renderer’s typed destination failed its earlier stock check.
+WorldMap_ProcessConfirm	left	The ROM loads the mask before fetching cursor flags.
+WorldMap_Destroy	left	The ROM tests the cursor before clearing it.
+WorldMap_SetVisibleFromScript	left	The selection-panel singleton also stores a world-map task; its declared type represents another UI mode.
+TownMap_UpdateAnimations	left	The direct flag test and animation fields change load ordering.
+TownMap_ConfirmSelection	left	The direct mask changes the order of loading the cursor and the mask.
+MenuCursor_SelectNearestEnabledEntry	left	The direct cursor mask changes mask materialization relative to the flag load.
+MenuCursor_FindEntryAtPosition	left	The direct cursor mask changes mask materialization relative to the flag load.
+MenuCursor_OnHidden	left	The direct cursor mask changes mask materialization relative to the flag load.
+MenuCursor_UpdateInput	left	The direct cursor mask changes mask materialization relative to the flag load.
+SolarBank_RefreshAmountDigits	left	A shared loop removes the ROM’s repeated divide and digit draw paths.
+SpriteMenu_HideAll	left	Separate named sprites change the ROM’s single contiguous 16-sprite loop.
+SolarBank_OnDestroy	left	Separate named sprites change the ROM’s single contiguous 16-sprite loop.
+SpriteMenu_InitBackground	left	The ROM passes the address of a stack word to the background setup routine.
+DarkLoan_DrawPreview	left	The display sign-extends saved energy, whereas the adjustment path reads and writes it as unsigned.
+DarkLoan_UpdateAdjustment	left	The ROM applies the balance update in unsigned arithmetic and reads the saved limit as a halfword.
+MenuPanel_IsEntryAvailable	left	Removing the empty case changes how the switch reaches its default result.
+MenuPanel_IsEntryEmpty	left	The direct element spelling changes the address arithmetic.
+sub_081BE730	left	The ROM emits three halfword zero stores per unused position in a specific order.
+Storage_BeginItemSpecialMove	left	The ROM emits three halfword zero stores per unused position in a specific order.
+Storage_BeginEquipmentSpecialMove	left	The ROM emits three halfword zero stores per unused position in a specific order.
+Storage_ShowItemDescription	left	The ROM calls the script reference parser twice.
+Storage_ShowEquipmentDescription	left	Removing the data and banner temporaries changes the earlier exit or the presentation operands.
+Storage_ShowConsumableDescription	left	The combined string index changes when the ROM adds the text-table base.
+sub_081BEBE0	left	The item text pointer overlaps the glyph pair in StorageScreen.
+Storage_InitBackground	changed	Pass the stored background directly to layer setup
+Storage_LoadDisplayResources	left	The palette pointer occupies the end of the glyph pair and has no direct StorageScreen member.
+Storage_InitTextOptions	changed	Name the stored script text tables and remove unused aliases
+Storage_RefreshCategoryWidgets	left	Removing the position pointer changes the base retained for the halfword stores.
+Storage_BeginModeSelection	changed	Use the shared storage screen layout for mode selection
+Storage_Destroy	left	Separate array loops change the ROM’s one contiguous 56-animation loop.
+ChallengeMenu_HideWidgets	left	The final two widgets have distinct stores or calls in the ROM.
+ChallengeMenu_UpdateWidgets	left	Direct position stores change the ROM’s register allocation. Unit check failed in challenge_menu.c.
+ChallengeMenu_Destroy	left	The ROM keeps separate remove calls for the final two widgets.
+ChallengeMenu_SetGroupIcon	left	Direct reads remove the ROM’s stack copies of the two tables.
+ChallengeMenu_ResetStoredRanks	left	The packed-rank views change address formation in a rank function. Unit check failed in challenge_menu.c.
+TimeResult_ShowLabel	left	Removing the label pointer changes the ROM’s flag store. Unit check failed in time_result.c.
+TimeResult_SetElapsedDigits	left	The saturated-time path in the ROM writes digit two twice.
+Dir_Decompose	left	The range and side expressions change the ROM’s order of value normalization and stores.
+PaletteTransition_UpdateWobble	left	Signed division changes the ROM’s sign-dependent shift sequences.
+SceneDisplay_UpdateHopAnimation	left	Post-increment changes the lifetime of the first-frame condition.
+PaletteTransition_CopyBanks	left	The ROM loads each source before its destination; direct call arguments change that order.
+PaletteTransition_InitDisplays	left	Direct origin coordinates change the order of offset loads and halfword writes.
+BestiaryDisplay_CreateEntryAnimations	left	The ROM uses different address expressions around the animation initialization calls.
+PaletteTransition_StartDisplay	left	Direct origin coordinates change the order of offset loads and halfword writes.
+PaletteTransition_Restart	left	Direct origin coordinates change the order of offset loads and halfword writes.
+MonsterBook_DrawEntryDetails	left	Reward rows combine different script operations and state checks; the cited draw paths remain separate.
+MonsterBook_UpdateDescription	left	The ROM clears the transition bit in a separate operation after setting the new state.
+MonsterBook_SetupPageBackgrounds	changed	Access the palette resource through its type
+MonsterBook_UpdateNavigation	left	An if/else lowers the exit and confirmation paths differently.
+MonsterBook_Create	left	The update and destroy handlers return values and do not have the task callback signature.
+TextSequence_UpdateFadeIn	left	Direct storage changes the fade global address materialization.
+TextSequence_Update	left	The ROM makes a stack copy of the phase table before looking up the callback.
+TextSequence_CreateFromScript	left	The sequence callbacks retain non-void ABIs, and the script initializer takes an integer context.
+OptionMenu_Create	changed	Bind the existing handlers with the task callback signatures
+Options_Create	changed	Bind the existing handlers with the task callback signatures
+ScreenMessage_Update	left	The ROM uses separate sound, window and script paths for the confirmed choices.
+ScreenMessage_Initialize	changed	Access the palette resource through its type
+NameEntry_Initialize	left	Background setup consumes the address of the initialized stack fill value.
+DateMenu_HideAnimations	left	The ROM encodes separate descending widget operations.
+DateMenu_Destroy	left	The ROM encodes separate descending widget operations.
+PasswordMenu_Update	left	Direct reads change which values remain live across the player-name and decode calls.
+PasswordDisplay_Initialize	left	Accessing the three window slots directly changes handle address lifetimes.
+ScriptPrompt_Initialize	changed	Use the embedded widget graphics and typed prompt palette
+GameStart_LoadAvailableSave	left	The ROM sign-extends the saved flag once and retains it for the backup call.
+GameStart_Update	left	Using zero directly changes the switch state register used for the store.
+SoundTest_MoveCategoryCursor	left	Writing the position directly changes the cursor address and selection load.
+SoundTest_UpdatePlaybackIndicators	left	An indexed song mapping would change the ROM’s inline switch dispatch and table address loads.
+TutorialOtenkoPalette_UpdateFade	changed	Use the same operand order for all three color channels
+TutorialOtenkoPalette_UpdateReverseFade	changed	Use the same operand order for all three color channels
+TutorialOtenko_UpdateScaleGrowth	left	The shared sprite uses those bytes for either palette selection or scale depending on its rendering mode.
+TutorialOtenko_UpdateIdlePhaseRestoration	left	The ROM reads both input halfwords as one 32-bit word.
+TutorialOtenko_UpdateInteractionSoundDelay	left	The ROM calls the hour getter on the other branch and discards its result.
+TutorialOtenko_BeginAnimationPhaseOne	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginAnimationPhaseTwo	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginAnimationPhaseThree	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginAnimationPhaseFour	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginAnimationPhaseFive	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginAnimationPhaseSix	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginAnimationPhaseSeven	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginAnimationPhaseEight	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginScriptedAnimationPhaseNine	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_SetAnimationPhase	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginAnimationPhaseTen	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginAnimationPhaseEleven	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginCompletionAnimation	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginCurveToPosition	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginCurveToRest	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginScriptedCurve	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_SetFacingAndIdle	left	The direct direction calculations and flag store change the ROM’s branch and register sequence.
+TutorialOtenko_BeginFadeAnimation	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginReverseFadeAnimation	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginHide	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_BeginPositionedEffect	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_OnInteractionChildUpdate	left	Removing the controller alias changes register allocation across the child flag test.
+TutorialOtenko_UpdateRotatingAnimation	changed	Call the existing bob update directly
+TutorialOtenko_UpdateAppearanceAnimation	left	Direct flag assignment changes the mask order in the entry path.
+TutorialOtenko_UpdateCompactEntryAnimation	left	Setting the entry flag directly changes the operand or flag-load order in the inlined transition.
+TutorialOtenko_UpdateProjectedEntryAnimation	left	Direct flag assignment changes the mask order in the entry path.
+TutorialOtenko_UpdateSilentProjectedEntryAnimation	left	Direct flag assignment changes the mask order in the entry path.
+TutorialOtenko_UpdateShadowedRestAnimation	left	Direct flag assignment changes the mask order in the entry path.
+TutorialOtenko_UpdateLargeRestAnimation	left	Direct flag assignment changes the mask order in the entry path.
+TutorialOtenko_UpdateNotifyingAnimation	left	The ROM reloads done after running the completion script, which can change it.
+TutorialOtenko_UpdateRotatingAnimation6	left	The rotate helper already uses the typed position field; the quoted cast is absent.
+TutorialOtenko_UpdateRotatingGrowth	left	Palette and signed scale share bytes in the sprite, depending on its rendering mode.
+TutorialOtenko_UpdateRotatingShrink	left	Palette and signed scale share bytes in the sprite, depending on its rendering mode.
+TutorialOtenko_ConfigureFromScript	left	Computing the phase changes the ROM’s six-way dispatch and immediate stores.
+TutorialOtenko_HideAuxiliarySprites	left	The direct field form has been probed; the function and its callers still need a consistent show name.
+ModeMenu_Initialize	changed	Read palette colors through the resource type
+Collection_UpdateSelectedEntryText	left	The ROM loads the selected message and description at different points in two separate draw paths.
+Collection_LoadPageBackground	left	The ROM reinitializes the layer inside the cell loop and passes an addressed stack word to layer setup.
+CollectionMenu_InitGraphics	left	The ROM resolves the sequence inside the loop and uses a different command-step code shape.
+CollectionMenu_Update	left	Sharing the movement sound changes the four ROM movement paths.
+CollectionMenu_Init	left	The separate tests change the branch sequence for mandatory scripts.
+ForgingBook_GetCategoryEntryOffset	left	The ROM makes a separate zero-category check before the loop setup.
+ForgingBook_SetAnimation	left	Direct preview arguments change when the sprite and resource addresses are formed.
+ForgingBook_RefreshSelectedEntryText	left	Sharing the name-window calls changes the ROM’s independent item and weapon paths.
+ForgingBook_InitBackgrounds	left	Writing only the used stack size changes the ROM’s stack initialization.
+ForgingBook_InitSprites	left	The sprite pointer lifetime changes register allocation around its initialization.
+sub_0821290C	left	The ROM keeps distinct movement and sound paths, along with the copied frame table.
+Lookup_FindValueIndex	left	The tracked-entry caller explicitly passes the book as the first argument. Unit check failed in Lookup_FindValueIndex.c.
+CollectionBook_RefreshCompletionDigits	left	The ROM calls both division and remainder for the constant total.
+ForgingBook_RefreshEntryDescription	left	Sharing the name-window and description calls changes the two ROM branch bodies.
+StatGauge_Draw	left	The comparison and conditional store are present in the ROM.
+TerrainOverlay_Update	left	The direct flags and shared quadrant condition change the order of reloads and branches.
+TerrainModifiers_ResetState	changed	Name the choice menu singleton reset
+SceneActors_SetHealthLimits	left	Direct access changes the address and value load order.
+ActorPool_RefreshTargets	left	The target pool expects a SceneActorBody view of part of Player; no typed embedded member covers it.
+ActorPool_UpdateCallback	left	The direct mask changes the order of flag materialization and loading.
+Actor_InitHitSensor	left	The ROM materializes the mask before the field load.
+Actor_InitBodyCollider	left	The ROM materializes the mask before the field load.
+Actor_UpdateSelectedTarget	left	The boolean staging changes branch direction or condition allocation.
+Actor_InitializeKeyframeDrawable	left	The keyframe API accepts a distinct packed position type from the scene actor field.
+Actor_UpdateDrawable	left	The display API requires the other position view even with a direct flag test.
+Actor_SetMirroredAnimationEntry	left	Computing the flip once changes the original branch and facing loads.
+Actor_ClearStateChanged	left	The original tests the byte before the zero store.
+Actor_OnTrackingAction	left	The ROM loads a random byte and reads the target identity through the player body view.
+Actor_CreateControllerFromScript	left	Removing the alias changes where the actor is saved across initialization.
+MotionPool_Create	left	An exact task callback signature needs the return contracts of the original handlers.
+MotionPool_AdjustHeading	left	The signed turn step or direct flag mask changes the Thumb instruction order.
+MotionPool_UpdateUntilDeadline	left	The stock compiler places the flag mask after its load.
+AreaEffect_TestPlayerCoverage	left	Comparing the global directly changes the original halfword promotion or allocation.
+AreaEffect_InitializeEntry	left	The direct priority field changes the address retained across Sprite_Init.
+AreaEffect_UpdateResourceFromPlayerFlags	left	The literal status mask changes materialization or test order.
+AreaEffect_ShowEnabledSprites	left	The literal status mask changes materialization or test order.
+AreaEffect_UpdateActionParticles	left	The literal status mask changes materialization or test order.
+AreaEffect_Tick	left	Comparing the global directly changes the original halfword promotion or allocation.
+AreaEffect_UpdateLinkPlayerResources	left	The mode calculation requires the original mask order at this call site.
+TerrainEdgeMarker_FindTerrainDirection	left	Combining the ramp checks changes the switch path or reload order.
+TerrainEdgeMarker_UpdateVisibility	left	The ROM reuses the visibility flag’s zero register.
+TerrainEdgeMarker_CreateManager	left	An exact task callback signature needs the return contracts of the original handlers.
+ActorAttachment_NotifySourceState	left	The direct comparison changes owner-region load order.
+ActorAttachment_TickRemoval	left	Direct visibility masks and a typed owner change register use in the removal path.
+ActorAttachment_GetAction4Offset	left	The switch and range checks require different branch targets when combined.
+ActorAttachment_BeginPartJitter	left	Removing the helper changes the status comparison setup.
+ActorAttachment_TickDetachedParts	left	Direct table indexing and grouped cases change the orbit update code.
+ActorAttachment_TickRisingPart	left	The duplicate kind branches are preserved as separate ROM control flow.
+ActorAttachment_TickDescendingSprite	left	Sharing the position expression changes when its operands load around the frame branch.
+ActorAttachment_TickAscendingSprite	left	Sharing the position expression changes when its operands load around the frame branch.
+ActorAttachment_TickValueFrame	left	Direct masking changes the mask-first Thumb sequence.
+ActorAttachment_AllocateSlot	left	Direct masking changes the loop’s mask and address registers.
+ActorAttachment_AllocateSlotHeader	left	The explicit null test is still present in the original wrapper.
+ActorAttachment_ReleaseResource	left	Direct sprite and part expressions change the address lifetimes.
+ActorAttachment_DestroyManager	left	Writing the occupancy test at the site changes the indexed loop.
+ActorAttachment_CreateManager	left	The existing callbacks have typed parameter or return signatures that differ from the task API.
+ActorAttachment_ReleaseAll	left	The direct fields change the occupied-slot and sprite register allocations.
+ActorAttachment_UpdateFromDescriptor	left	A defined null return replaces the original inherited r0 on unmatched kinds.
+SceneActorControl_TickDeparture	left	Mask-first code changes when the direct departure flag expression is expanded.
+SceneActorControl_TryActivateNearby	changed	Read control and facing fields through the actual player type
+SceneActorControl_Update	left	The element subscript changes address formation.
+SceneActorControl_CreateFromScript	left	The alias changes the original slot address registers.
+SceneSteeringActor_Allocate	left	Direct masking changes the slot search’s registers.
+SceneSteeringActor_Appear	left	The steering actor stores the drawable fields flat and has no typed embedded sprite for the sequence step.
+SceneSteeringActor_AppearIdle	left	The steering actor stores the drawable fields flat and has no typed embedded sprite for the sequence step.
+sub_0806C3A0	left	The steering actor stores the drawable fields flat and has no typed embedded sprite for the sequence step.
+sub_0806CCC8	left	Computing the slot base after the null check changes the pool address register.
+SceneSteeringActor_RequestRemovalAll	left	Computing the slot base after the null check changes the pool address register.
+SceneSteeringActor_DestroyPool	left	Direct occupancy tests change the mask and field-load order.
+SceneSteeringActor_EnsurePool	left	The existing callbacks have typed parameter or return signatures that differ from the task API.
+SceneSteeringActor_CreateFixedTravelActor	left	The player position is a distinct SceneVec type from the two called ContactPosition APIs.
+RouteSpriteActor_PlanWanderPath	left	The curve expansion retains the zero-tangent temporaries and their addressing in Thumb.
+RouteSpriteActor_TickWandering	left	The symbolic table address changes the random sample expansion.
+RouteSpriteActor_TickEmitting	left	The typed position and implicit promotions change the emitted effect’s register use.
+RouteSpritePool_AllocateSlot	left	The inline bit test and direct expression have different address ordering.
+RouteSpritePool_TryAllocateSlot	left	The explicit null test is still present in the original wrapper.
+RouteSpritePool_Tick	left	The original mask comes before the global read.
+RouteSpritePool_Destroy	left	The pointer reset changes when the zero register is materialized.
+SceneGrid_TryRandomNearbyPosition	left	The two draws depend on the original table address lifetime.
+SceneGrid_ScanRows	left	Direct sentinel returns and simpler indexing change the ROM branch join or address sequence.
+SceneGrid_ScanColumns	left	Direct sentinel returns and simpler indexing change the ROM branch join or address sequence.
+SceneRangeWatch_CheckRange	changed	Clear the range state when the player leaves
+SceneRangeWatch_Tick	left	Sharing the two call paths changes the interval check and call layout.
+SceneRangeWatch_Initialize	left	Direct optional values and two stores change the byte and halfword argument setup.
+SceneRangeWatch_CreateFromScript	left	The existing callbacks have typed parameter or return signatures that differ from the task API.
+SceneActorRecord_Tick	left	The direct global access reverses the original mask and flag loads.
+SceneActorRegistry_LinkActor	left	Removing staged masks changes the registry link’s instruction order.
+SceneActorRegistry_SendToCategoryPaletteOffset	left	The shared advance changes the branch dependency around the callback.
+SceneActorRegistry_AdvanceCursor	left	The direct flag assignment changes the byte mask load order.
+SceneActorRegistry_CountAvailable	left	A common advance changes the order of count and node loads.
+SceneActorRegistry_CountLiving	left	The ROM retains the manager lookup call before reading the registry list.
+SceneActorRegistry_CountLivingByCategory	left	The ROM retains the manager lookup call before reading the registry list.
+SceneActorRegistry_FindLiving	left	The ROM retains the manager lookup call before reading the registry list.
+SceneActorRegistry_SetScriptActorMovementMode	left	The direct halfword test changes mask placement in the ROM.
+SceneActorRegistry_TestNearestPlayerBounds	left	The direct mask changes whether the ROM loads it before or after the field.
+SceneActorRegistry_FindNearestCategoryActor	left	Moving the eligibility masks changes their lifetimes across the registry scan.
+SceneActorRegistry_FindAvailableFilteredAfterId	left	The direct mask changes whether the ROM loads it before or after the field.
+SceneActorRegistry_TestScriptActorLiving	left	The comparison expression changes the ROM’s result materialization.
+SceneActorRegistry_AdvanceInactiveActors	left	The direct mask changes whether the ROM loads it before or after the field.
+SceneActorRegistry_UpdateBackgroundFlag	left	The flag word’s address or immediate mask moves in the direct expression.
+SceneActorRegistry_TickManager	left	The ROM constructs the clear mask before loading registry flags.
+SceneActorRegistry_InitializeManager	left	The ROM returns the subsystem address retained by the clear routine, and the caller interprets it as status.
+SceneActorPalette_BeginTransition	left	The ROM calls the actor search and discards its result.
+SceneActorPalette_ApplyTransition	left	A shared flag removes the ROM’s second dispatch and changes the flag operation ordering.
+SceneActorScript_SetControlBytesFromScript	left	The two bytes are in a script-control tail view with no corresponding named ChaseActor fields yet.
+SceneActorScript_SetPositionFromScript	left	The direct actor fields change the address held across script and terrain queries.
+SceneActorScript_SetFlagFromScript	left	A direct clear changes the operand order around the individual status word.
+SceneActorRegistry_ApplyTerrainReactions	left	A common iterator advance and direct reaction masks alter the ROM branches.
+SceneActorScript_DispatchKindPayload	left	The ROM selects each mode in its own switch case.
+SceneActorMovement_UpdateHeight	left	The direct mask changes whether the ROM loads it before or after the field.
+SceneActorCollision_InitAttack	left	The ROM puts the flags argument in a register before loading the actor identifier.
+SceneActorCollision_InitExternalAttack	left	The ROM puts the flags argument in a register before loading the actor identifier.
+SceneActorCollision_InitExternalAttackWithField34	left	The ROM puts the flags argument in a register before loading the actor identifier.
+SceneActorTerrain_CheckHeightTransition	left	Separating height differences changes compiler lifetimes, and the transition heights retain distinct thresholds.
+SceneActorTerrain_ClearCollisionTimers	left	The direct member changes halfword store address allocation.
+SceneActorPlacement_PlayVariantEventSound	left	The ROM keeps the wider test operands and its mask-first form.
+SceneActorPlacement_PlayCategoryEventSound	left	Direct testing changes the relative loads of the sound mask and flags.
+SceneActorBehavior_IsNearParticipant	left	Keeping the typed contact object changes its load and register reuse.
+SceneActorBehavior_CallTerrainScript	left	The direct mask changes whether the ROM loads it before or after the field.
+SceneActorBehavior_PlayReactionSound	left	The direct mask changes whether the ROM loads it before or after the field.
+SceneActorBehavior_AccelerateTowardDescriptor	left	Signed negation changes the ROM’s fixed-point truncation instructions.
+SceneActorAttachment_ApplySlotCommand	left	The attachment API treats the numeric actor identifier as an opaque handle and uses a separate follow layout.
+SceneActor_UpdateStatus	left	The original argument alias affects register reuse across status calls.
+SceneActorAttachment_FindReachableNeighbor	changed	Read reachability flags through the typed terrain cell
+SceneActorAttachment_RetargetNearestPlayer	left	The stored player location is SceneVec and the retargeting call expects ContactPosition.
+SceneActorEffects_EmitRandomOffsets	left	The two array readings use different registers without the union binding.
+SceneActorEffects_InitAtActorPosition	left	The common ChaseActor type lacks the extended effect object that this call initializes.
+SceneActorReaction_BeginHiddenDefeat	left	Direct testing and common sound cases change the branch and register layout.
+SceneActorReaction_ResumeAfterAnimation	left	Normal flag assignments change the ROM’s mask placement around the resume calls.
+SceneActorReaction_TryResumeRoute	left	The behavior mask is materialized earlier in the ROM.
+SceneActorControl_ApplyContactPowerFloor	left	The direct tests and clear change the contact mask register allocation.
+SceneActorControl_UpdateTimedFacing	left	Direct collider access changes the store address registers.
+SceneActorControl_CompleteScriptedResponse	left	The direct halfword motion mask or collider field changes allocation around responses.
+SceneActorControl_UpdateShadowReturnPhase	left	Direct clearing changes address and mask materialization before the status store.
+SceneActorControl_GetTravelProfile	left	The ROM uses the explicit mask before loading the motion flags.
+SceneActorControl_RestartPositionCurve	left	The direct OR moves the tracking mask materialization.
+SceneActorControl_StartStoredCurve	left	The random cursor advance is an observable ROM state change.
+SceneActorControl_UpdateWanderTarget	left	The ROM reloads actor context after entering the state.
+ScriptObjectPool_SetFlags	left	This bit operation is a separately linked ROM entry with callers.
+ScriptObjectPool_ClearFlags	left	This bit operation is a separately linked ROM entry with callers.
+ScriptObjectPool_CreateFromScript	changed	Use contact positions for all script coordinates
+ActorParticles_SpawnSideBurst	left	Passing the actor layer directly changes its load order among particle call arguments.
+ChargeMarker_TickHold	left	The ROM branches to two separate sound calls.
+ActorEmitter_TryEmit	left	CallbackList_SubtractClampedValue already has a prototype with these exact argument types in the same unit.
+ActorEmitter_TryEmitLow	left	CallbackList_SubtractClampedValue already has a prototype with these exact argument types in the same unit.
+ActorEmitter_UpdateAnimation	left	Modifier_IsFirstSourceReady already has a prototype with these exact argument types in the same unit.
+ActorEmitter_TryEmitPair	left	CallbackList_SubtractClampedValue already has a prototype with these exact argument types in the same unit.
+ActorEmitter_TryEmitAnimatedPair	left	CallbackList_SubtractClampedValue already has a prototype with these exact argument types in the same unit.
+ActorEffect_EmitOffsetPair	left	The immediate offsets change the packed halfword stores.
+ActorAbility_SpawnProjectile	left	Removing the unused aggregate changes the stack frame and launch argument allocation.
+ActorAbility_SpawnAlternateProjectile	left	Removing the unused aggregate changes the stack frame and launch argument allocation.
+ActorAction_TrySpawn	left	The unused aggregate affects the frame and the high-bit comparison changes the success branch.
+Modifier_InitFourthSourceEffect	changed	Take the fourth-source owner as a pointer
+ActorAction_TickRecovery	left	The ROM forms the clear mask before loading the damage byte.
+SceneActorTerrain_FindReachableCell	left	The ROM emits four separate loops with different stride operations.
+SceneActor_SetPositionXZ	changed	Name the facing operation and subtract each axis directly
+SceneActorRoute_SelectRandomNextPoint	left	Plain table indexing changes the order of the random sample offset and table loads.
+SceneActorTerrain_CanTraverseCell	left	The order of the two calls is observable in ROM and changes which center the height lookup reads.
+SceneActorTerrain_IsBelowForwardFloor	left	Shared stores move the zeroing out of the original direction branches.
+SceneActor_UpdateActiveCallbacks	left	Direct member use changes the order of region and callback loads.
+SceneActor_UpdateBehaviorCallbacks	left	Direct member use changes the order of region and callback loads.
+SceneActorControl_EnterTimedState	left	The direct mask changes whether the flag or the mask is loaded first.
+SceneActorControl_AdvancePhaseIfFlagged	left	The direct mask changes whether the flag or the mask is loaded first.
+SceneActorControl_UpdateCallbackTrigger	left	The direct reaction mask changes the order of the flag and mask loads.
+SceneActorRoute_UpdateTimedPhase	left	The direct behavior flag test changes when the mask is loaded.
+SceneActorRoute_UpdateTriggeredWaitPhase	left	The wait counter at route byte 3 has no corresponding member in the registry view.
+SceneActorRoute_UpdateReturnEntry	left	The direct motion flag test changes when the mask is loaded.
+SceneActorBehavior_InstallCallbackTables	left	Six callback slots still share state indices whose distinct roles are unresolved in the dispatchers.
+SceneActorBehavior_DispatchFlaggedCategory	left	The direct actor mask changes its load order and leaves the callback hit-attribute mask unresolved.
+SceneActorPlacement_BeginDestinationJump	left	The direct flag test changes the ordering of the mask and motion flag loads.
+SceneActor_ClearReactionFlags	left	A direct clear reverses the flag and mask load order.
+SceneActorPlacement_ResetStateThree	left	Direct updates move the motion and reaction masks relative to the flag loads.
+sub_08136A9C	left	Direct motion-bit assignment reverses the flag and mask loads.
+SceneActorPlacement_HideActor	left	The direct flags change mask reuse across the drawable and collider updates.
+SceneActorPlacement_ResumeResetControl	left	The direct flags change the mask construction and field load order.
+OrbitMotion_BeginDistanceWave	left	The stored base address keeps a different live range in the original copy and orbit calculation.
+OrbitMotion_BeginArc	left	The stored base address keeps a different live range in the original copy and orbit calculation.
+OrbitMotion_BeginVerticalDistanceWave	left	The stored base address keeps a different live range in the original copy and orbit calculation.
+Terrain_SetNeighborOffsets	left	The shared EngineMap cells field still supports byte-offset access in other subsystems.
+Terrain_BuildRowOffsets	left	The shared EngineMap cells field still supports byte-offset access in other subsystems.
+Terrain_UpdateSize	left	The shared EngineMap cells field still supports byte-offset access in other subsystems.
+Terrain_GetCardinalDirectionToCell	left	The ROM executes the two-bit neighbor index mask on every iteration.
+Terrain_HasHigherCorner	left	The ROM keeps the shared 255 mask live for both branches.
+sub_0821DE0C	left	The ROM calls the trap search for every serial but ignores the returned pointer.
+Trap_DispatchEvent	left	Array indexing changes the cursor register allocation in the two argument-copy loops.
+Route_GetMovementTowardCurrentPoint	left	The direct signed fields change coordinate load ordering and sign extension.
+Path_SnapToNearestPoint	left	The ROM emits distinct output-clearing branches for a missing definition and missing point data.
+Path_SnapToFarthestPoint	left	The ROM emits distinct output-clearing branches for a missing definition and missing point data.
+Path_SelectPoint	left	Squaring at declaration changes register allocation around the dispatch.
+NavMesh_LoadResource	left	The ROM keeps a branch and emits two navigation pointer stores.
+Nav_IsPositionInMesh	changed	Read navigation flags through the typed terrain cell
+Terrain_ApplyBlocked	changed	Read navigation flags through the typed terrain cell
+NavMesh_UpdateContainingRegion	left	The explicit break bypasses the original counter update and loop test.
+ProximityVolume_TranslateBounds	left	The new name or signature breaks a unit match. Unit check failed in nav_mesh.c.
+Collider_SetBodyProperties	left	Callers still declare separate collider layouts and incompatible argument types for this shared entry point.
+SceneLifecycle_InitFrameCounterPointer	changed	Name the persistent session RAM storage
+SceneLifecycle_InitSceneState	left	The direct display mask changes whether the bit or display shadow is loaded first.
+SceneLifecycle_InitManager	left	Both transition-flag stores survive in the ROM and the direct state assignment moves its immediate.
+SceneBody_GetRegistry	left	The ROM carries a separate null branch, and floor switches read distinct list views.
+SceneBody_SetPositionOffset	left	A direct mask changes the operand order before copying the position offset.
+Camera_SetPosition	left	The ROM reloads the active camera after the bounds call. Unit check failed in Camera_SetPosition.c.
+sub_082260D8	left	The direct origin parameter changes the projection code. Unit check failed in sub_082260D8.c.
+Camera_SnapTo	left	The ROM reloads the active camera after writing the projection. Unit check failed in Camera_SnapTo.c.
+Camera_SetSway	left	The ROM rereads the camera global after the first state store.
+Camera_DispatchCommands	left	The ROM checks the loop count in a separate branch and reloads the dispatch state.
+Camera_RunCompletionScript	left	The ROM clears the pending script separately in each dispatch branch.
+sub_08226CF8	changed	Read the local player index after checking the link
+Camera_UpdateShake	left	The void signature changes the emitted return sequence.
+Camera_Initialize	left	Both inlined projection sequences are present in ROM.
+PlayerName_SetFromScript	changed	Write the encoded glyphs of the default player name
+sub_0822B5FC	changed	Name the stimulus suppression test
+sub_0822B640	changed	Name the per-frame stimulus aging pass
+sub_0822B7E4	changed	Name the stimulus slot search and its inputs
+SceneStimulus_AddFromScript	left	The direct zero arguments change the order of register and stack argument setup.
