@@ -13,6 +13,8 @@ const SCENE_BODY_REGISTRY = 0x030025f8, SCENE_BODY_BYTES = 8;
 const WARP_CIRCLE_PTR = 0x02000118, WARP_CIRCLE_LIFT = 0x368, WARP_CIRCLE_ABSENT = 255;
 const RESULT_TASK_LIST = 0x03005280 + 11 * 8, RESULT_MENU_BYTES = 8;
 const RESULT_UPDATE = 0x0801cf31, RESULT_DESTROY = 0x0801cf61;
+const HEAD_SLOT = 0x020000d4, HEAD_UPDATE = 0x081f1b15, HEAD_DESTROY = 0x081f1bf9;
+const HEAD_FOREGROUND = 0x2c0, HEAD_FOREGROUND_BYTES = 8;
 const inEwram = (addr, size) => addr >= 0x02000000 && addr + size <= 0x02040000;
 
 function observes(review, field) {
@@ -34,6 +36,24 @@ function warpCircleLiftAt(bytes, offset) {
 
 function resultMenuAt(bytes, offset) {
   return bytes[offset] ? [bytes[offset + 1], bytes[offset + 2], bytes.readUInt32LE(offset + 4)] : null;
+}
+
+function headForegroundAt(bytes, offset) {
+  if (!bytes[offset]) return null;
+  return [Boolean(bytes[offset + 1]), bytes.readInt16LE(offset + 2), bytes.readInt16LE(offset + 4)];
+}
+
+function projectHeadForeground(memory) {
+  const head = memory.getUint32(HEAD_SLOT, true);
+  const sample = Buffer.alloc(HEAD_FOREGROUND_BYTES);
+  if (!head) return sample;
+  if (!inEwram(head, HEAD_FOREGROUND + 0x20) || memory.getUint32(head + 8, true) !== HEAD_UPDATE ||
+      memory.getUint32(head + 12, true) !== HEAD_DESTROY) return null;
+  sample[0] = 1;
+  sample[1] = Number(!(memory.getUint32(head + HEAD_FOREGROUND, true) & 1));
+  for (let i = 0; i < 2; i++)
+    sample.writeInt16LE(memory.getInt16(head + HEAD_FOREGROUND + 0x1c + i * 2, true), 2 + i * 2);
+  return sample;
 }
 
 // Follow priority list 11 in scheduler order. Both engines store the original
@@ -145,6 +165,7 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
   const bodies = review?.before.sceneBody ? [] : undefined;
   const warp = observes(review, 'warpCircleLift') ? [] : undefined;
   const resultMenu = observes(review, 'resultMenu') ? [] : undefined;
+  const head = observes(review, 'headForeground') ? [] : undefined;
   if (commands.length) session.g.on('TaskSystem_RunFrame', () => {
     while (!error && applied < commands.length && commands[applied].afterTick < frames.length) {
       const { afterTick, procedure } = commands[applied];
@@ -198,6 +219,11 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
         if (menu) resultMenu.push(menu);
         else error ??= `Invalid or ambiguous Result Menu projection at input poll ${frames.length}`;
       }
+      if (head) {
+        const foreground = projectHeadForeground(memory);
+        if (foreground) head.push(foreground);
+        else error ??= `Invalid Vanargand Head projection at input poll ${frames.length}`;
+      }
     }
     frames.push(session.frame);
     session.setCoverageTick(frames.length);
@@ -206,7 +232,8 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
     observations() {
       return { input, frames, samples: samples.subarray(0, frames.length * SAMPLE_BYTES),
         applied, staged, error, gauge: gauge && Buffer.concat(gauge), bodies: bodies && Buffer.concat(bodies),
-        warp: warp && Buffer.from(warp), resultMenu: resultMenu && Buffer.concat(resultMenu) };
+        warp: warp && Buffer.from(warp), resultMenu: resultMenu && Buffer.concat(resultMenu),
+        head: head && Buffer.concat(head) };
     },
     coverage() {
       const hits = session.coverageTicks();
@@ -263,7 +290,7 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
 
 const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4, position: 4 };
 
-function checkOutcome({ samples, frames, gauge, bodies, warp, resultMenu }, { beforeTick, closeTick, before, after }) {
+function checkOutcome({ samples, frames, gauge, bodies, warp, resultMenu, head }, { beforeTick, closeTick, before, after }) {
   const outcome = {};
   if (closeTick !== frames.length - 1) throw new Error(`Expected closing poll ${closeTick}, got ${frames.length - 1}`);
   for (const [phase, tick, expected] of [['before', beforeTick, before], ['after', closeTick, after]]) {
@@ -276,6 +303,7 @@ function checkOutcome({ samples, frames, gauge, bodies, warp, resultMenu }, { be
       if (key === 'storedEnergy') actual = storedEnergyAt(gauge, (tick - beforeTick) * STORED_ENERGY_BYTES);
       else if (key === 'warpCircleLift') actual = warpCircleLiftAt(warp, tick - beforeTick);
       else if (key === 'resultMenu') actual = resultMenuAt(resultMenu, (tick - beforeTick) * RESULT_MENU_BYTES);
+      else if (key === 'headForeground') actual = headForegroundAt(head, (tick - beforeTick) * HEAD_FOREGROUND_BYTES);
       else if (key === 'sceneBody') {
         const [id, mode] = before.sceneBody;
         actual = [id, mode, sceneBodyAt(bodies, (tick - beforeTick) * SCENE_BODY_BYTES)];
@@ -303,6 +331,8 @@ function scriptFor({ ticks, time, solar, solarLog, review }, commands, input, ke
     lines.push(`covwarp ${review.beforeTick} ${review.closeTick}`);
   if (observes(review, 'resultMenu'))
     lines.push(`covresult ${review.beforeTick} ${review.closeTick}`);
+  if (observes(review, 'headForeground'))
+    lines.push(`covhead ${review.beforeTick} ${review.closeTick}`);
   let start = 0;
   for (const [frame, value] of solarLog) {
     let stop = start;
@@ -334,6 +364,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
       [observations.bodies, 'scene-body.bin', 'sceneBody', SCENE_BODY_BYTES, sceneBodyAt],
       [observations.warp, 'warp-circle-lift.bin', 'warpCircleLift', 1, warpCircleLiftAt],
       [observations.resultMenu, 'result-menu.bin', 'resultMenu', RESULT_MENU_BYTES, resultMenuAt],
+      [observations.head, 'head-foreground.bin', 'headForeground', HEAD_FOREGROUND_BYTES, headForegroundAt],
     ];
     for (const [bytes, filename, field, size, describe] of supplemental) {
       if (!bytes) continue;

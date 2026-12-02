@@ -53,6 +53,7 @@
 //   covbody FIRST LAST ID MODE  observe one scene body on each inclusive poll
 //   covwarp FIRST LAST observe the active Warp Circle's sprite lift
 //   covresult FIRST LAST observe the active forge Result Menu
+//   covhead FIRST LAST observe the Vanargand Head foreground sprite
 
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
@@ -204,6 +205,10 @@ enum CovStatus { COV_RUNNING, COV_COMPLETE, COV_DIFFERENT, COV_ERROR };
 #define COV_RESULT_LIST (0x03005280 + 11 * 8)
 #define COV_RESULT_UPDATE 0x0801CF31
 #define COV_RESULT_DESTROY 0x0801CF61
+#define COV_HEAD_SLOT 0x020000D4
+#define COV_HEAD_UPDATE 0x081F1B15
+#define COV_HEAD_DESTROY 0x081F1BF9
+#define COV_HEAD_FOREGROUND 0x2C0
 static struct {
 	FILE* expected;
 	FILE* observed;
@@ -214,6 +219,8 @@ static struct {
 	long warp_first, warp_last;
 	FILE* result;
 	long result_first, result_last;
+	FILE* head;
+	long head_first, head_last;
 	long polls;
 	enum CovStatus status;
 	struct CovCall {
@@ -455,13 +462,29 @@ static bool cov_result_menu(void) {
 	return fwrite(sample, 1, sizeof(sample), cov.result) == sizeof(sample);
 }
 
+static bool cov_head_foreground(void) {
+	if (!cov.head || tick_total < cov.head_first || tick_total > cov.head_last) return true;
+	uint8_t sample[8] = {0};
+	uint32_t head = cov_word(COV_HEAD_SLOT);
+	if (head) {
+		if (!cov_ram(head, COV_HEAD_FOREGROUND + 0x20) ||
+		    cov_word(head + 8) != COV_HEAD_UPDATE || cov_word(head + 12) != COV_HEAD_DESTROY) return false;
+		uint32_t sprite = head + COV_HEAD_FOREGROUND;
+		sample[0] = 1;
+		sample[1] = !(cov_word(sprite) & 1);
+		for (unsigned i = 0; i < 2; ++i)
+			cov_write(sample + 2 + i * 2, core->rawRead16(core, sprite + 0x1C + i * 2, -1), 2);
+	}
+	return fwrite(sample, 1, sizeof(sample), cov.head) == sizeof(sample);
+}
+
 static void count_tick(void) {
 	if (cov.expected) {
 		if (cov.status) return;
 		uint8_t sample[PORTCOV_SAMPLE], expected[PORTCOV_SAMPLE];
 		if (!cov_project(core, sample) ||
 		    fread(expected, 1, sizeof(expected), cov.expected) != sizeof(expected) ||
-		    !cov_body() || !cov_warp() || !cov_result_menu() ||
+		    !cov_body() || !cov_warp() || !cov_result_menu() || !cov_head_foreground() ||
 		    fwrite(sample, 1, sizeof(sample), cov.observed) != sizeof(sample)) {
 			cov.status = COV_ERROR;
 			return;
@@ -872,6 +895,17 @@ int main(int argc, char** argv) {
 			cov.result = fopen(path, "wb");
 			if (!cov.result) { perror("covresult"); return 1; }
 		}
+		else if (!strcmp(cmd, "covhead")) {
+			int end;
+			char path[1024];
+			if (!cov.expected || cov.head || tick_total ||
+			    sscanf(line, "%*s %ld %ld%n", &cov.head_first, &cov.head_last, &end) != 2 ||
+			    line[end + strspn(line + end, " \r\n\t")] || cov.head_first < 0 ||
+			    cov.head_last < cov.head_first || cov.head_last >= cov.polls) return 1;
+			snprintf(path, sizeof(path), "%s/head-foreground.bin", outdir);
+			cov.head = fopen(path, "wb");
+			if (!cov.head) { perror("covhead"); return 1; }
+		}
 		else if (!strcmp(cmd, "tickdump")) {
 			// Ticks are decimal. Addresses, offsets and lengths are hex.
 			char path[1024], *rest = line;
@@ -1008,6 +1042,7 @@ int main(int argc, char** argv) {
 		if (cov.bodies && fclose(cov.bodies)) return 1;
 		if (cov.warp && fclose(cov.warp)) return 1;
 		if (cov.result && fclose(cov.result)) return 1;
+		if (cov.head && fclose(cov.head)) return 1;
 		printf("portcov-v1 %s %ld %u\n",
 		       cov.status == COV_COMPLETE ? "complete" : cov.status == COV_DIFFERENT ? "different" : "error",
 		       tick_total, cov.applied);

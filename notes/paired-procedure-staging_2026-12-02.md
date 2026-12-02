@@ -446,3 +446,25 @@ and the former actor word becomes 0x260359 at poll 8376 on the port.
 The projection now follows the node only when the manager is live. The
 layout stays the same, and malformed node data under a live manager
 still fails.
+
+## Vanargand Head foreground
+
+[The Head replay](../tools/portcov/recipes/vanargand-head-foreground.json)
+uses stock 0071 in the initialized scene 6322. Parent 6326 installs
+6313 as a proper callback when it starts cutscene 148. The native
+port probe reached the callback after poll 2475 with idle input.
+The recipe calls it early, once after poll 1400.
+
+Both engines enter `VanargandHead_Create` (081F2034). The renderer's
+foreground sprite starts disabled at poll 1401, then enables at
+screen position (-58, 74) at 1402. Those values agree through poll 1412.
+Both controls keep singleton slot 7 empty. The comparison checks the
+original task callbacks, enabled bit, and sprite position at every
+reviewed poll. Changing only the ROM enabled bit at 1402 rejects
+that poll.
+
+A separate `sceneBody` probe found different raw position words in
+the initial registration at 1401. The port returned (31830, 0, 0)
+and the ROM returned (-15820, 512, 1584). The original constructor
+passes a local vector to `SceneActors_Initialize` before initializing
+it. The paired observation covers the initialized foreground display.

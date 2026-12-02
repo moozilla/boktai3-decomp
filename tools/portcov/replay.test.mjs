@@ -173,3 +173,21 @@ test('the forge menu opens with the selected slots before the native timer', {
   assert.ok(rom.entries.includes(0x0801d0bc), 'both engines opened the original Result Menu');
   assert.ok(rom.entries.includes(0x0801c5e4), 'both engines advanced the menu intro');
 });
+
+test('the original Vanargand Head enables its foreground sprite', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0071.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/vanargand-head-foreground.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/head-test-'));
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.equal(rom.outcome.before.headForeground, null);
+  assert.deepEqual(rom.outcome.after.headForeground, [true, -58, 74]);
+  assert.equal(rom.control.after.headForeground, null);
+  const rows = fs.readFileSync(path.join(out, 'rom', 'head-foreground.bin'));
+  assert.equal(rows[8 + 1], 0, 'the foreground starts disabled');
+  assert.equal(rows[16 + 1], 1, 'the next native update enables it');
+  assert.ok(rom.entries.includes(0x081f2034), 'both engines entered the native head creator');
+});

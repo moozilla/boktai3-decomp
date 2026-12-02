@@ -1,0 +1,29 @@
+{
+  "save": {
+    "checkpoint": "0071",
+    "sha256": "7c2fcc1ac6b31554170e267c287bd591e005a49254f514246583ae767486698e"
+  },
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 24]],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 24]],
+  "commands": [{"afterTick": 1400, "op": "callproc", "procedure": 6313}],
+  "stageWitness": {
+    "closeTick": 1412,
+    "before": {
+      "scene": 6322,
+      "story": 189,
+      "headForeground": null
+    },
+    "after": {
+      "scene": 6322,
+      "story": 189,
+      "headForeground": [true, -58, 74]
+    },
+    "without": {
+      "scene": 6322,
+      "story": 189,
+      "headForeground": null
+    }
+  }
+}

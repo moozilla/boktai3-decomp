@@ -21,7 +21,7 @@ def _witness(movie, commands):
     # These are the presence-aware scalar fields of portcov-v1.
     limits = {'scene': (1, 0xffffffff), 'story': (-32768, 32767),
               'life': (-32768, 32767), 'playerLife': (0, 65535)}
-    supplemental = {'position', 'storedEnergy', 'sceneBody', 'warpCircleLift', 'resultMenu'}
+    supplemental = {'position', 'storedEnergy', 'sceneBody', 'warpCircleLift', 'resultMenu', 'headForeground'}
     body_selectors = []
     for phase in ('before', 'after', 'without'):
         fields = witness[phase]
@@ -45,6 +45,10 @@ def _witness(movie, commands):
         if menu is not None and (not isinstance(menu, list) or len(menu) != 3
                 or any(type(v) is not int or not 0 <= v <= bound for v, bound in zip(menu, (15, 15, 0xffffffff)))):
             raise ValueError('resultMenu must be null or an equipment slot, consumable slot and phase frame')
+        head = fields.get('headForeground')
+        if head is not None and (not isinstance(head, list) or len(head) != 3 or type(head[0]) is not bool
+                or any(type(v) is not int or not -32768 <= v <= 32767 for v in head[1:])):
+            raise ValueError('headForeground must be null or an enabled flag and two signed coordinates')
         if 'sceneBody' in fields:
             body = fields['sceneBody']
             if (not isinstance(body, list) or len(body) != 3
