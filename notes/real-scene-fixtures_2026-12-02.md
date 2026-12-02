@@ -593,15 +593,41 @@ flags at that offset.
 The full strict comparison and all three reviewed observations agree
 through poll 4087.
 
+## Dual Armor's charge exchange
+
+[Recipe](../tools/portcov/recipes/dual-armor-charge-exchange.json) starts
+at checkpoint 0062 in scene 5931, story 168. The player goes around the
+entrance door and reaches CD23 at the southwest edge. Its story branch
+enters scene 5846 at entrance 97. GCL 5843 calls 1638, which creates
+Armor type 12 through registry key `E043`.
+
+The controller advances the introduction, follows Dual Armor, and
+repeats close-range attacks. Both engines reach `Armor_UpdateRunMotion`,
+`Armor_UpdateFacingAction25`, `Armor_UpdatePrimaryBehaviorByFlag`, and
+`Armor_UpdateContactBoost` during the exchange.
+
+| Poll | Player life | Dual Armor HP |
+| ---: | ---: | ---: |
+| 2348 | 334 | 2256 |
+| 3115 | 307 | 2137 |
+| 3819 | 235 | 1484 |
+| 4063 | 217 | 1306 |
+| 4171 | 208 | 1306 |
+
+Both engines match all polls through 4171. The recording ends in the
+later charge cycle. Continued pursuit and a Solar Gun interception
+trial left the boss at 1306 HP. A defeat witness needs an attack that
+lands during that cycle.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
 Otenko's ending, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
-eleven boss recipes, Octopus, and Skeleton, run
+twelve boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
 `build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes
 are stored in the recipe JSON.
