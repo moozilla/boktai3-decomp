@@ -84,10 +84,10 @@ from the game's difficulty and sends its first battle message.
 The recording keeps the player at the entrance and lets the boss start its
 attack cycles. The two engines agreed through poll 2408. The v3 projection
 identified the same boss and part HP values at the first hit and closing poll.
-The named contact observer checked the player's saved life at the following
-polls on fresh runs.
+The outcome checker verifies the player's life and the boss's 6609 HP at
+the following polls in both capture files.
 
-| Poll | Scene | Saved life |
+| Poll | Scene | Player life |
 | ---: | ---: | ---: |
 | 1932 | 4906 | 320 |
 | 1933 | 4906 | 274 |
@@ -96,7 +96,37 @@ polls on fresh runs.
 | 2408 | 4906 | 218 |
 
 The paired trace includes Nidhoggr_CreateFallingAttackTrail,
-Nidhoggr_CreateFallingAttackEffect, and Nidhoggr_OnEffectCollision (0818F620).
+Nidhoggr_CreateFallingAttackEffect, and Nidhoggr_OnEffectCollision (0818F66C).
 Use this recording for incoming damage and keep outgoing damage and later
 phases as separate outcomes. The observer rejected a changed Solar Bank
 final amount and a copy of that recipe with its closing poll removed.
+
+## Ratatosk's first hit
+
+[Recipe](../tools/portcov/recipes/ratatosk-first-hit.json) boots ordinary
+checkpoint 0065 in scene 5965 at story 170. GCL 5951 loads the arena resources
+`8306`, `5424`, and `1365`. GCL 5968 creates Ratatosk through registry key
+`1E93` (081FB788), with difficulty-derived combat parameters. The checkpoint
+label says “After Ratatosk” and its loaded scene begins with a live encounter.
+
+The player holds Up for 65 polls from (2048, 512, 2816), then presses B.
+The `portcov-v3` capture records the boss associated with destroy callback
+081FAD74. The controller replay reached a 119-point hit and the player
+survived with 312 life.
+
+| Poll | Scene | Player life | Ratatosk HP |
+| ---: | ---: | ---: | ---: |
+| 1688 | 5965 | 372 | 4040 |
+| 1753 | 5965 | 342 | 4040 |
+| 1779 | 5965 | 312 | 3921 |
+
+The v3 comparator matched all polls through 1779. The boss outcome checker
+requires one actor of the named type in each reviewed sample and rejects an
+altered final HP. Use the same checker for both boss recipes after the v3
+ledger rerun.
+
+```sh
+build/venv/bin/python tools/portcov/rebuild.py -j2 --only '^auto/(nidhoggr-contact|ratatosk-first-hit)$'
+node tools/portcov/check-projection-outcome.mjs tools/portcov/recipes/nidhoggr-contact.json build/portcov/runs/auto/nidhoggr-contact/rom
+node tools/portcov/check-projection-outcome.mjs tools/portcov/recipes/ratatosk-first-hit.json build/portcov/runs/auto/ratatosk-first-hit/rom
+```
