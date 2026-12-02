@@ -29,7 +29,8 @@ export function project(memory, sample) {
     sample[18] |= 4;
   }
   sample.writeUInt16LE(~u16(0x04000130) & 0x3ff, KEYS_OFFSET);
-  let node = u32(0x020004ac);
+  // The manager destructor frees the list and only clears the manager global.
+  let node = u32(0x020004a8) ? u32(0x020004ac) : 0;
   let count = 0;
   while (node) {
     if (!inRam(node, 8)) return false;

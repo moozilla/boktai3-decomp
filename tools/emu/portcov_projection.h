@@ -43,7 +43,9 @@ static bool cov_project(struct mCore* c, uint8_t* sample) {
 	cov_write(sample + 16, (uint16_t)~c->busRead16(c, 0x04000130) & 0x3FF, 2);
 	uint32_t actors[PORTCOV_ACTORS];
 	unsigned count = 0;
-	for (uint32_t node = c->rawRead32(c, 0x020004AC, -1); node; node = c->rawRead32(c, node, -1)) {
+	/* The manager destructor frees the list and only clears the manager global. */
+	uint32_t head = c->rawRead32(c, 0x020004A8, -1) ? c->rawRead32(c, 0x020004AC, -1) : 0;
+	for (uint32_t node = head; node; node = c->rawRead32(c, node, -1)) {
 		if (!cov_ram(node, 8)) return false;
 		uint32_t actor = c->rawRead32(c, node + 4, -1);
 		if (!actor && !c->rawRead32(c, node, -1)) break; /* registry sentinel */

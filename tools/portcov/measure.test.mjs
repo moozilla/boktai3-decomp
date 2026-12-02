@@ -51,6 +51,7 @@ test('registry actors retain type, position and HP in spawn order', () => {
   const older = 0x02001000, newer = 0x02001400;
   const tail = 0x02002000, head = tail + 8;
   const memory = new Map([
+    [0x020004a8, 0x02002100],
     [0x020004ac, head], [head, tail], [head + 4, newer], [tail + 4, older],
     [older + 0x98, 4], [older + 0x9c, 17], [older + 0x5c, 150],
     [newer + 0x98, 5], [newer + 0x9c, 29], [newer + 0x5e, 121],
@@ -62,4 +63,16 @@ test('registry actors retain type, position and HP in spawn order', () => {
     { type: 4, hp: 17, id: 0, position: [150, 0, 0] },
     { type: 5, hp: 29, id: 0, position: [0, 121, 0] },
   ]);
+});
+
+test('the actor list belongs to the live registry manager', () => {
+  const head = 0x02002000;
+  const memory = new Map([[0x020004ac, head], [head + 4, 0x00260359]]);
+  const read = addr => memory.get(addr) ?? 0;
+  const view = { getUint8: read, getUint16: read, getUint32: read };
+  const sample = Buffer.alloc(SAMPLE_BYTES);
+  assert.ok(project(view, sample));
+  assert.deepEqual(describeSample(sample).actors, []);
+  memory.set(0x020004a8, 0x02002100);
+  assert.equal(project(view, sample), false);
 });

@@ -427,3 +427,22 @@ the original three Octopuses through its bounded repeat. Each has
 308 HP in this branch and the first mode-4 body stays at
 (2464, 512, 3232) through poll 1412. The omitted-command runs retain
 the three Slimes and keep the Octopus bodies absent.
+
+## Ending arrival after Vanargand's exit
+
+[The ending arrival replay](../tools/portcov/recipes/vanargand-exit-ending-arrival.json)
+starts with the same single stage 6171 and advances the native dialogue
+using A. After the first return and the scene 6172 dialogue, the movie
+returns to scene 6160, finishes the next dialogue sequence and opens
+scene 6322 at story 189. Both staged engines complete through poll 8390.
+Both controls stay in the original scene 6165 at story 187.
+
+At the transition the native actor manager is destroyed. Its destructor
+frees the node and clears the manager global, leaving the old list head
+behind. Independent reads from the stock 0071 battery showed both engines
+clearing the manager at poll 1395 and retaining that old head. In the
+long staged movie the presentation scene reuses the old allocation,
+and the former actor word becomes 0x260359 at poll 8376 on the port.
+The projection now follows the node only when the manager is live. The
+layout stays the same, and malformed node data under a live manager
+still fails.
