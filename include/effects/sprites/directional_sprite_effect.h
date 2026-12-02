@@ -5,6 +5,12 @@
 #include "engine/video/display_sequence.h"
 
 void DirectionalSpriteEffect_Activate(struct Player *);
+enum {
+    DIRECTIONAL_SPRITE_LAUNCH_HEIGHT = 190,
+    DIRECTIONAL_SPRITE_LAUNCH_RADIUS = 240,
+    DIRECTIONAL_SPRITE_LAUNCH_SPEED = 10,
+};
+
 void DirectionalSpriteEffect_LaunchFromFacing(struct Player *, u32,
                                               union DirectionalSpritePosition *);
 void DirectionalSpriteEffect_PlaceOppositeAngle(struct Player *, s32,
