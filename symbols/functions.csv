@@ -7120,6 +7120,7 @@ addr,name,mode,confidence,source,notes
 08187230,Armor_UpdateAxisAttackDecision,thumb,low,src-alias,
 081875EC,Armor_UpdateAlignedAttackDecision,thumb,low,src-alias,
 081885BC,Armor_UpdateAlignedChargeWithRecovery,thumb,low,src-alias,Selects aligned attacks and charge phases with a timed incomplete-part-sequence recovery
+08188B7C,Armor_UpdateAlignedChargeWithDistantStrike,thumb,low,src-alias,Selects aligned strikes and charge phases and can request a distant strike
 0818911C,Armor_UpdateTimedAttackMode,thumb,low,src-alias,Selects timed close and aligned attacks under alternate attack mode
 081896D0,Armor_UpdateFacingDecision,thumb,low,src-alias,
 08189C54,Armor_UpdatePrimaryBehaviorByFlag,thumb,low,src-alias,Selects the primary behavior updater using flag 0x200; its gameplay meaning remains tentative
