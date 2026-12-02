@@ -38,7 +38,7 @@ s32 PlayerAttackEffect_EmitPaletteFourTrail(struct AttackParticleEffect *p)
         angle = ((*p->facing + 5) & 7) * 32;
         step = Div(768, p->owner->durationScale);
         if (p->owner->frameIndex > 2)
-            goto done;
+            return 0;
         if (*p->side)
             angle = angle - p->frame * step + 288;
         else
@@ -53,9 +53,9 @@ s32 PlayerAttackEffect_EmitPaletteFourTrail(struct AttackParticleEffect *p)
         if (p->frame == 0)
             p->radius = 290;
         if (p->owner->frameIndex <= 1)
-            goto done;
+            return 0;
         if (p->frame > 9)
-            goto done;
+            return 0;
         if (!(p->frame & 1)) {
             s32 angle, pitch, distance;
             angle = ((*p->facing + 5) & 7) * 32;
@@ -85,6 +85,5 @@ s32 PlayerAttackEffect_EmitPaletteFourTrail(struct AttackParticleEffect *p)
         p->frame++;
     } else
         p->frame = 0;
-done:
     return 0;
 }
