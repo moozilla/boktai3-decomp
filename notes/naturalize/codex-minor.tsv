@@ -423,9 +423,9 @@ Player_UpdateContactKnockdown	left	Removing the zero assignment drops the origin
 Player_UpdateAttachmentCue	left	Direct facing mask changes the order of the direction result and immediate
 sub_081481E4	changed	Advance the cue sequence with its setup resource and current heading
 Player_UpdateDirectionRecovery	left	Direct facing reads change where the address and signed heading arithmetic are formed
-Player_UpdateSpiralDisorientation	left	Scalar assignments change the two-word animation position copy and its register allocation
+Player_UpdateSpiralDisorientation	changed	Copy the aligned player position through the shared cue coordinates discovered later in the pass
 sub_08148E4C	changed	Advance the cue sequence with the side resource and current heading
-Player_UpdateSpiralTrailAction	left	Scalar position assignments change the paired load and store sequence
+Player_UpdateSpiralTrailAction	changed	Copy the trail origin through the existing aligned cue coordinates instead of reinterpreting the member address
 Player_CalculateActionStat	left	Removing the selector bias changes the original range check and jump table
 Player_CalculateTotalAttackPower	left	A direct modifier test removes the ROM null branch and changes mask loading
 ActorFlags_GetResponseBits	left	Indexing the callback array from a bounded loop changes pointer induction and the return branch
@@ -466,8 +466,8 @@ Player_EmitPeriodicParticles	changed	Use the player scene-vector type for each p
 Player_CheckFacingTerrainClearance	changed	Probe the terrain using the player position type without reinterpreting a packed vector
 Player_ApplyControlPresentation	changed	Use typed coordinates and pass the animation palette through the palette pointer interface
 Player_TestMovementPosition	left	Reading cell flags from the terrain record changes when the grid address and field load are formed
-Player_UpdateInteractionCallbacks	left	Individual velocity stores replace the original two-word vector copy
-Player_UpdateAlternateInteractionCallbacks	left	Individual velocity stores replace the original two-word vector copy
+Player_UpdateInteractionCallbacks	changed	Restore the locked velocity through the aligned velocity vector exposed by the later link player rewrite
+Player_UpdateAlternateInteractionCallbacks	changed	Restore the locked velocity directly through the shared aligned movement vector
 Player_EvaluateItemStatA	left	Moving the optional-reference test before the read adds a null fallback absent from the ROM
 sub_0815910C	left	Returning half the level directly changes the parked zero and level-read instructions
 Player_RestoreLifeWithModifier	left	A direct modifier test reverses the immediate and flag loads
@@ -758,3 +758,29 @@ sub_08239D38	left	Combining the two song conditions removes a second call path p
 sub_0823A060	left	Combining the draw flag branches removes duplicated stores and calls encoded separately in the ROM
 sub_0823A2E4	left	Direct member access changes address scheduling and the order of the callback arguments
 ActorEffect_TestStatusFlags	left	Combining masks or expressing one short-circuit condition eliminates the original separate tests
+LinkPlayer_GetSessionPlayerData	changed	Use the four-slot link player configuration view and retain the overlapping link menu fields
+Player_InitializeInputHistory	changed	Use the existing runtime pad record instead of an array reinterpretation
+sub_0823ADB4	left	The plain signed game-state stores change constant and address allocation across the reset sequence
+KeyframeActor_InitBodyFromScript	left	Changing the callback to void changes its exit registers and the tracked ID still has a distinct word representation
+Player_InitConfiguredAction	changed	Use the prepared action field in the typed link player configuration
+Actor_ProbeDiagonalTurnDir	changed	Name the diagonal offset and step test distance. Combining the additions changes the original write and probe layout
+sub_0823C6BC	left	The original contains the discarded animation-rate call and removing the null test changes the scale guard
+sub_0823D750	left	Folding the division removes the original Div call and changes the attack formula branch allocation
+Terrain_ClassifyOffsetHeight	changed	Use the existing terrain position and index query plus typed pointers for the base grid and override
+Player_UpdateSlashAction	left	Using the named animation speed directly changes the jump table and animation-call argument allocation
+Player_UpdateThrowArc	left	Removing the radius local changes the original multiply scheduling, even without changing the collider access
+Player_UpdateChargedTetherStrike	left	Reusing the original magnitude for Z changes the signed shift and velocity calculation allocation
+Player_UpdateChargedSpinAttack	changed	Use the typed contact position for the spin attack position copy and query
+Player_UpdateKnockback	left	Removing the write of the known-zero recovery counter changes the original sound and phase transition sequence
+Player_UpdateRecoil	changed	Copy current player coordinates through the existing aligned contact position view
+Player_UpdateFlinch	changed	Copy current player coordinates through the existing aligned contact position view
+Player_UpdateChargeSpin	changed	Expose the embedded secondary cue sprite at its existing offset. The original secondary action flag call remains
+Player_RestartAnimation	changed	Pass the embedded cue sprite directly to sequence playback
+Player_BeginWalk	changed	Pass the embedded cue sprite directly to sequence playback
+PlayerCue_UpdateOffsetBurst	changed	Use the typed cue sprite and contact position for the cue animation
+PlayerCue_UpdatePoseRecovery	changed	Pass the embedded cue sprite directly to sequence playback
+PlayerCue_UpdateTerrainSlide	changed	Pass the embedded cue sprite directly to sequence playback
+PlayerCue_UpdateSpiralPose	changed	Use the typed cue sprite and contact position for the cue animation
+sub_082424D0	changed	Copy the body position through the existing aligned contact position view
+Player_UpdateActionPhase	changed	Expose the word-aligned movement velocity record and assign locked velocity through that member
+Solar_ShutdownTimer	changed	Use the Game Pak GPIO read-enable register name for the existing hardware write

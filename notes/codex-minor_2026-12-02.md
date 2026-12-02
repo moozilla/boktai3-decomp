@@ -133,3 +133,30 @@ concessions checks.
   fields. Their registration ignores return values, but void signatures
   change the callback instructions. The layout keeps the existing return
   types and the destructor's combined halfword read.
+
+## Completed queue
+
+The pass reached 08243CDC with 785 of 785 rows attempted
+(100.0% of the queue), 210 changed, and 575 left.
+The stock ROM checks passed for each changed unit. Before and after
+concessions checks found no new sites.
+
+- Linked player setup uses configuration records over the existing menu
+  data region. The support edits and all 1,268 header dependents matched.
+  The menu and player views describe the different uses of the same bytes.
+- The actor registry count uses an ordinary IWRAM halfword. Both access
+  functions and the two registry header dependents matched after removing
+  the inherited volatile qualifier.
+- The shared cue view exposes the secondary drawable and aligned movement
+  velocity. The affected cue playback functions retain their original
+  sequence timing. The existing terrain marker type supplied the grid
+  index query without introducing a function-local union.
+- The later cue layouts made four previously held rows match on retry.
+  The two spiral effects use the aligned position and the two interaction
+  callbacks restore the typed movement vector.
+- The final solar timer function uses the Game Pak GPIO read-enable
+  register name at the same hardware address.
+
+The checker regression for current function names and stale ELF symbols
+also passed. This worker verification used unit and header-dependent
+ROM checks.
