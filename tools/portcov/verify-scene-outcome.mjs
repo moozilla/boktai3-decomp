@@ -21,6 +21,7 @@ const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
 const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' };
 const entrance = { name: 'entrance', base: GAME_VARIABLES, offset: 0x70, bytes: 1, read: 'readUInt8' };
 const story = { name: 'story', base: GAME_VARIABLES, offset: 0x3c, bytes: 2, read: 'readUInt16LE' };
+const endingFlags = { name: 'endingFlags', offset: 0x75e, bytes: 1, read: 'readUInt8', mask: 0x0f };
 const fields = {
   'solar-bank-v1': [
     scene,
@@ -77,9 +78,10 @@ const fields = {
     { name: 'warningActive', base: SCRIPT_LOCALS, offset: 0x221, bytes: 1, read: 'readUInt8', mask: 0x40 },
   ],
   'lost-paradise-carmilla-v1': [scene, cutsceneStep, story],
-  'best-ending-otenko-v1': [
-    scene, entrance, story,
-    { name: 'endingFlags', offset: 0x75e, bytes: 1, read: 'readUInt8', mask: 0x0f },
+  'best-ending-otenko-v1': [scene, entrance, story, endingFlags],
+  'credits-new-cycle-v1': [
+    scene, entrance, story, endingFlags,
+    { name: 'clearCount', offset: 0x59e, bytes: 2, read: 'readUInt16LE' },
   ],
   'san-miguel-weapon-shop-v1': [
     scene,
