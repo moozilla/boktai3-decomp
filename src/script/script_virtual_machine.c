@@ -476,8 +476,7 @@ s32 Script_GetStringRef(void)
 
 s32 Script_GetKeywordValue(s32 keyword, s32 defaultValue)
 {
-    u8 k = keyword;
-    if (Script_SeekToKeyword(k) != 0)
+    if (Script_SeekToKeyword((u8)keyword) != 0)
         return Script_ReadValue(Script_GetPc());
     return defaultValue;
 }
