@@ -3,7 +3,7 @@
 // current skill and goal along the bottom, the planned route as dots.
 //
 //   node tools/autopilot/video.mjs RUN_DIR/movie.json OUT.mp4 [--logs DIR,DIR...] [--seconds 60]
-//        [--clips A-B:S,C-D:T,...] [--normal-speed] [--label TEXT] [--trail] [--audio]
+//        [--clips A-B:S,C-D:T,...] [--normal-speed] [--label TEXT] [--trail] [--audio] [--caption-bar]
 //
 // The movie is replayed on the port with the PPU on; every Nth frame (N chosen so
 // the run fits --seconds at 30 fps) is piped as raw RGB into ffmpeg, so no frame
@@ -23,6 +23,8 @@ const opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1
 const moviePath = args[0], outPath = args[1];
 const run = JSON.parse(fs.readFileSync(moviePath, 'utf8'));
 const label = opt('--label', ''), showTrail = args.includes('--trail');
+const captionBar = args.includes('--caption-bar');
+const height = captionBar ? 178 : 160;
 const logDirs = opt('--logs', path.dirname(moviePath)).split(',');
 const events = logDirs.flatMap((d) => { try { return JSON.parse(fs.readFileSync(path.join(d, 'log.json'), 'utf8')); } catch { return []; } })
   .sort((a, b) => a.frame - b.frame);
@@ -63,7 +65,7 @@ function text(px, x0, y0, s, color) {
   }
 }
 function dot(px, x, y, [r, g, b]) {
-  if (x < 0 || y < 0 || x >= 240 || y >= 160) return;
+  if (x < 0 || y < 0 || x >= 240 || y >= height) return;
   const o = (y * 240 + x) * 3;
   px[o] = r; px[o + 1] = g; px[o + 2] = b;
 }
@@ -123,8 +125,8 @@ const describe = (e) => {
   }
 };
 
-const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-filter_threads', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '240x160', '-r', String(fps), '-i', '-',
-  '-vf', 'scale=720:480:flags=neighbor', '-c:v', 'libx264', '-preset', 'veryfast', '-threads', '1', '-pix_fmt', 'yuv420p', '-crf', '20', videoPath], { stdio: ['pipe', 'inherit', 'inherit'] });
+const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-filter_threads', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `240x${height}`, '-r', String(fps), '-i', '-',
+  '-vf', `scale=720:${height * 3}:flags=neighbor`, '-c:v', 'libx264', '-preset', 'veryfast', '-threads', '1', '-pix_fmt', 'yuv420p', '-crf', '20', videoPath], { stdio: ['pipe', 'inherit', 'inherit'] });
 const encoded = new Promise((resolve, reject) => {
   ff.once('error', reject);
   ff.once('close', (code) => code === 0 ? resolve() : reject(new Error(`ffmpeg exited with status ${code}`)));
@@ -156,7 +158,7 @@ s.run(function* (g) {
     const c = clipAt(n);
     if (!c || (n - c.a) % c.step) continue;
     written++;
-    const src = s.pixels(), px = Buffer.alloc(240 * 160 * 3);
+    const src = s.pixels(), px = Buffer.alloc(240 * height * 3);
     for (let i = 0; i < src.length; i++) {
       const c = src[i], r = c & 31, gg = (c >> 5) & 31, b = (c >> 10) & 31;
       px[3 * i] = (r << 3) | (r >> 2); px[3 * i + 1] = (gg << 3) | (gg >> 2); px[3 * i + 2] = (b << 3) | (b >> 2);
@@ -178,14 +180,20 @@ s.run(function* (g) {
         for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) dot(px, q.x + dx, q.y + dy, [255, 230, 40]);
       }
     }
-    for (let y = 151; y < 160; y++) for (let x = 0; x < 240; x++) dot(px, x, y, [0, 0, 0]);
-    text(px, 2, 153, caption.slice(0, 58), [255, 255, 255]);
-    if (label) {
-      text(px, 3, 3, label.slice(0, 45), [0, 0, 0]);
-      text(px, 2, 2, label.slice(0, 45), [255, 255, 160]);
+    if (captionBar) {
+      text(px, 2, 162, label.slice(0, 45), [255, 255, 160]);
+      text(px, 200, 162, `F${n}`, [255, 255, 160]);
+      text(px, 2, 170, caption.slice(0, 58), [255, 255, 255]);
+    } else {
+      for (let y = 151; y < 160; y++) for (let x = 0; x < 240; x++) dot(px, x, y, [0, 0, 0]);
+      text(px, 2, 153, caption.slice(0, 58), [255, 255, 255]);
+      if (label) {
+        text(px, 3, 3, label.slice(0, 45), [0, 0, 0]);
+        text(px, 2, 2, label.slice(0, 45), [255, 255, 160]);
+      }
+      text(px, 201, 3, `F${n}`, [0, 0, 0]);
+      text(px, 200, 2, `F${n}`, [255, 255, 160]);
     }
-    text(px, 201, 3, `F${n}`, [0, 0, 0]);
-    text(px, 200, 2, `F${n}`, [255, 255, 160]);
     pending.push(px);
     if (pending.length >= 16) { ff.stdin.write(Buffer.concat(pending)); pending.length = 0; }
   }

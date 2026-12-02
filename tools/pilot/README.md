@@ -163,7 +163,8 @@ Coverage is taken on a fresh port replay from power-on through the final
 recorded frame, including title and Continue. This excludes all rewound play.
 The output directory contains `movie.json`, `harness.txt`, `coverage.json`
 and `report.json`. The renderer writes kept videos in `build/pilot/video/`
-with port audio when the clip runs at normal speed.
+with port audio when the clip runs at normal speed. The title, frame number
+and current action appear below the full game image.
 Each trial starts under `build/pilot/attempts/`. A failed play gate saves the
 trial for inspection. The last kept movie and clip stay available. Run
 `replay` on a trial movie to inspect its ROM behavior independently.

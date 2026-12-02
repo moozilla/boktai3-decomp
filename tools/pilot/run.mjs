@@ -48,7 +48,8 @@ if (command === 'replay') {
     const start = run.captions.find(c => c.frame >= run.start)?.frame ?? run.start;
     const end = Math.min(run.frames, start + 3600);
     const clip = spawnSync(process.execPath, ['tools/autopilot/video.mjs', movie, tmp,
-      '--clips', `${start}-${end}`, '--normal-speed', '--label', recipe.title, '--audio'], { stdio: 'inherit' });
+      '--clips', `${start}-${end}`, '--normal-speed', '--label', recipe.title, '--audio', '--caption-bar'],
+      { stdio: 'inherit' });
     if (clip.error || clip.status !== 0) {
       report.kept = false;
       report.videoError = clip.error?.message ?? `renderer exited ${clip.status}`;
