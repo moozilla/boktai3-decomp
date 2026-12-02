@@ -25,6 +25,7 @@ node tools/pilot/run.mjs play tools/pilot/segments/white-forest-trinity-wall.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ice-plate.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-frost-lens.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-fireball.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/sabata-sunlit-lunge.mjs
 node tools/pilot/run.mjs replay build/pilot/hresvelgr-first-gust/movie.json
 ```
 
@@ -75,6 +76,7 @@ grenade. The ice plate recipe waits out the Centipede and reaches scene
 the north branch, defeats the Hot Dog and Vorn, and collects the lens.
 The final White Forest recipe takes that lens back to 3955 and clears
 the switch with one shot.
+The Sabata recipe sidesteps his opening lunge as it enters the sunlit patch.
 Clips start at the first action caption in the measured segment.
 
 ## Keep a take
