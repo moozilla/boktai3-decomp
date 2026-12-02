@@ -264,8 +264,7 @@ void Ghost_UpdateDirectionalPose(struct RoomActor *actor)
 {
     struct SceneActorProfileEntry *entry;
     u32 variant, flags;
-    if (actor->field2B2)
-        actor->field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->field2B2);
     entry = SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
     Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
