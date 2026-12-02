@@ -1067,3 +1067,24 @@ Both engines agree through poll **8205** in scene **2126**, story
 zero keys. The supplementary comparison uses the Sol recipe fields
 with the equipment region `02000710+200:10` for slot 4. All fields
 agree from poll **7000** through closing.
+
+## Frontier follow-up — Solarsmith Flame weapon modifier
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-solarsmith-flame-modifier.json).
+Continue checkpoint 0066 and forge equipment slot 2, kind 11, with
+material slot 10, kind 7. Both engines record **159 precise marks** and
+**1,000 condition**. At poll **7148** the forge consumes the material
+and replaces the equipment with kind **14**, with modifiers **5** and
+**20**.
+
+Clear the result dialogue and assign the forged sword on Pause Menu
+page 4. The equip operation adds slot 2 at **7993**, and the callback
+is installed when the menu closes at **8035**. The first swing invokes
+`Player_OnWeaponHitApplyFlame` (0813E3E4) at **8131** and sets variant
+**3**. The attack collider reaction field becomes **4** at **8142**.
+
+Both engines agree through poll **8221**, on the workshop floor in
+scene **2126**, story **175**, player life **440** and position
+**(1152, 256, 1520)**. The raw checks use the Sol recipe fields with
+equipment region `02000710+1e0:10`. All these fields agree at every
+input poll from **7000** through closing.
