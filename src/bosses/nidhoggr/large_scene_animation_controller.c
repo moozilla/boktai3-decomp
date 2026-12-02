@@ -7,6 +7,7 @@
 #include "engine/video/render.h"
 #include "engine/ram.h"
 #include "engine/engine_pause.h"
+#include "engine/message_queue.h"
 
 void SceneAnimation_UpdateSlotAnimation10(struct Nidhoggr *boss, s32 i)
 {
@@ -3138,19 +3139,12 @@ void Nidhoggr_ApproachCameraTarget(struct Nidhoggr *t)
     t->cameraPos.z += Approach(t->cameraTarget.z - t->cameraPos.z);
 }
 
-struct E {
-    u32 a;
-    u16 *b;
-};
-
-s32 MessageQueue_GetMessagesById(u32, struct E **);
-
 void Nidhoggr_CheckActivationTriggers(struct Nidhoggr *p)
 {
-    struct E *e;
-    s32 n = MessageQueue_GetMessagesById(p->actorId, &e);
-    for (; n > 0; n--, e++) {
-        if (*e->b == 0 && p->mode == 0)
+    struct QueueMessage *message;
+    s32 remaining = MessageQueue_GetMessagesById(p->actorId, &message);
+    for (; remaining > 0; remaining--, message++) {
+        if (*(const u16 *)message->values == 0 && p->mode == 0)
             Nidhoggr_SetBehavior(p, 1);
     }
 }
