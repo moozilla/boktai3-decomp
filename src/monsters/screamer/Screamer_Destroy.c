@@ -1,8 +1,8 @@
-#include "global.h"
+#include "monsters/screamer/screamer_state.h"
+#include "engine/engine.h"
 
-s32 Sprite_Remove(u8 *);
-
-s32 Screamer_Destroy(u8 *p)
+s32 Screamer_Destroy(void *object)
 {
-    return Sprite_Remove(p + 0x24);
+    struct ScreamerState *actor = object;
+    Sprite_Remove(&actor->sprite);
 }
