@@ -26,6 +26,7 @@ versioned projection and entry tracing.
 | b40 | 205651 | Scene 3931 advances from story 97 to 98. The run reaches story 99 and returns from 3949 to 3938. |
 | b44 | 212210 | The sliding-door route from White Forest scene 3949 reaches room 3955 with story 99 and life 55. |
 | Nidhoggr approach | 1863 | The 0045 smoke sequence followed by Up produces a contact hit in scene 4906. Player HP falls from 320 to 274. |
+| Nidhoggr gun selection | 2443 | Quick Change selects gun slot 8 from sword slot 0. Shots from the arena edge leave energy at 230, down from 250. |
 
 The b40 and b44 battery is derived from checkpoint 0029 by replacing its
 invalid solar calibration word with 230 before boot. The altered bytes are
@@ -35,7 +36,13 @@ checkpoint recipes and Nidhoggr approach use ordinary checkpoint batteries.
 The Nidhoggr interval enters `Player_ApplyContactResponse` (0813B1EC),
 `Player_UpdateContactKnockdown` (08145828) and `DamageNumberDisplay_Show`
 (080472A4) after the original smoke interval. The four ranked Nidhoggr
-sequence targets remain unobserved in this extension.
+sequence targets remain unobserved. The gun interval enters
+`PauseMenu_ApplySelectedEquipment` (08168CC4) and
+`Player_SpawnSelectedAttackProjectile` (0814DFDC). The player reaches the
+arena edge at x 3871 while the targeted parts stay around x 2900. The melee
+approach stops at the edge and the tested gun route leaves total boss HP at
+6609. A shot or approach that reaches an active part is still needed to
+exercise its reaction.
 
 ## t77 boot fixture
 
@@ -64,7 +71,8 @@ zero-based input poll 16,320.
 The 13 checkpoint recipes passed independent `portcov-v3` replays in
 0.059–0.115 minutes each. The erased t77 intro passed in 0.056 minutes and
 the implicit control diverged in 0.052 minutes. The Sealed Prison prefix took
-1.269 minutes and the Nidhoggr approach took 0.089 minutes. The complete b40
+1.269 minutes. The Nidhoggr approach and gun selection took 0.089 and 0.071
+minutes. The complete b40
 and b44 v3 outcome replays passed in 11.372 and 13.778 minutes.
 
 The observer tests reject an omitted closing check, a wrong ROM value, an

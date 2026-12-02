@@ -94,7 +94,8 @@ with a recorded input-poll schedule. The last check must be at the final poll.
 Both engines must reach the stated values, in addition to passing the
 continuous projection. Use the earlier checks to establish the initial state
 and the transitions that distinguish the outcome. Supported state fields are
-`scene`, `story`, `life`, `playerLife`, `playerX`, `playerY`, `playerZ`,
+`scene`, `story`, `life`, `itemSlot`, `playerLife`, `playerEnergy`,
+`playerX`, `playerY`, `playerZ`,
 `hudUpdate`, `hudPageInput`, `hudPage`, `hudCursor` and `hudSelection`.
 Callback values are original Thumb code words. An absent owner or missing
 sample fails the check. When a prefix diagnostic clips the closing poll, it
