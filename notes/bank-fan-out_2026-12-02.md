@@ -250,3 +250,11 @@ tick that changes life is poll 4914, from 320 to 313. The player drops to
 after the throw. At closing poll 5193 the same live Octopus has 142 HP.
 Both engines agree on the nine checked observations and enter the
 native capture, hold, throw, release, and defeat callbacks.
+
+[Third ship passage](../tools/portcov/recipes/bank0044-third-ship-passage.json)
+starts over from the same checkpoint and takes the western route past
+the Octopuses. The helm event advances story from 139 to 140 at poll
+2550. The route crosses the deck cannon scene 4859 and enters the bow
+in 4868 at poll 3559. Both engines close there at poll 4493 with the
+player at (2688, 768, 634) and 309 life. This route also enters
+`Octopus_WaitThenResetPhase` and `DeckCannon_DestroyCannon`.
