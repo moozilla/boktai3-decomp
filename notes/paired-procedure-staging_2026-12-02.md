@@ -118,3 +118,27 @@ engines resolve packet 08E3954B, return 0 and enter the original
 `NidhoggrDuel_Create` (0802C620). At poll 1426 both gauges show
 1198/1198, up from 0/1198. Both omitted-command controls stay at
 0/1198 through the close. The run repeated from fresh processes.
+
+## Pirate helm Skeleton placement
+
+[The helm recipe](../tools/portcov/recipes/pirate-helm-skeleton.json)
+uses checkpoint 0044 in scene 4855, entrance 7, story 139. Procedure
+4854 places three Octopuses and, in enemy-count slot 1, calls
+`1509(4952, 5, 2, 0, -3)` for a Skeleton. The checkpoint has the three
+Octopuses and a live actor manager. The original conditional Skeleton
+is absent at the staging poll.
+
+Both engines dispatched those five words once after poll 1415, including
+the signed value -3. The loaded packet was 08DEB71F and the return was 0.
+Both entered `Skeleton_Create` (080C44AC). Body 4952 mode 4 appeared at
+(2176, 512, 2944) at poll 1416 and stayed there through the close at 1426.
+The per-poll actor projection also recorded the Skeleton at 332 HP after
+the three ambient Octopuses. Both command-omitted controls kept the
+Skeleton absent. The paired run and its control repeated from fresh
+processes.
+
+The high-ranked Sealed Prison start was tested first. In checkpoint
+0003, scene 2744, after poll 1400, the original call to 1519 passes
+`enemy_may_spawn` but `SceneActorRegistry_LinkActor` returns 0 and
+`Skeleton_Init` returns -1. The room lacks the enemy registry manager
+at that boundary. The helm keeps the genuine prerequisite in place.
