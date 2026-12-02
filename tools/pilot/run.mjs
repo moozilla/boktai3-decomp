@@ -35,7 +35,7 @@ if (command === 'replay') {
     fs.mkdirSync(directory, { recursive: true });
     const video = path.join(directory, recipe.id + '.mp4');
     const tmp = path.join(directory, recipe.id + '.tmp.mp4');
-    const start = Math.max(run.start, run.captions[0]?.frame ?? run.start);
+    const start = run.captions.find(c => c.frame >= run.start)?.frame ?? run.start;
     const seconds = Math.min(60, Math.max(2, (run.frames - start) / 60));
     const clip = spawnSync(process.execPath, ['tools/autopilot/video.mjs', movie, tmp,
       '--clips', `${start}-${run.frames}:${seconds}`, '--label', recipe.title, '--audio'], { stdio: 'inherit' });

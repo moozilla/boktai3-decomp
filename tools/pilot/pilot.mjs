@@ -117,6 +117,33 @@ class Pilot {
       }
       this.#shotPlayer = 0;
     }, { exit: true });
+    const projectileCollider = address => g.at(address, 'struct Task4E01Projectile').colliders[0].$addr;
+    const explosionCollider = address => g.at(address, 'struct Explosion').collider.$addr;
+    g.on('TimedEffect_RemoveFromManager', ([, projectile]) => {
+      this.#strikes.shots.delete(projectileCollider(projectile));
+    });
+    g.on('Boss_FinalExplosions', ([projectile]) => {
+      this.#strikes.explosion = this.#strikes.shots.get(projectileCollider(projectile));
+    });
+    g.on('Boss_FinalExplosions', () => {
+      this.#strikes.explosion = undefined;
+    }, { exit: true });
+    g.on('Explosion_CreateWithCollisionFlags', ([address]) => {
+      if (address && this.#strikes.explosion !== undefined)
+        this.#strikes.shots.set(explosionCollider(address), this.#strikes.explosion);
+    }, { exit: true });
+    g.on('Explosion_Destroy', ([address]) => {
+      this.#strikes.shots.delete(explosionCollider(address));
+    });
+    g.on('QuestBarrier_RequestBreakOnContact', ([attack, , address]) => {
+      if (this.#attackFrom(attack) && !g.at(address, 'struct BreakableProp').destroyRequested)
+        this.#strikes.barrier = { attack, address };
+    });
+    g.on('QuestBarrier_RequestBreakOnContact', () => {
+      const hit = this.#strikes.barrier;
+      if (hit && g.at(hit.address, 'struct BreakableProp').destroyRequested) this.#hit(hit.attack);
+      this.#strikes.barrier = null;
+    }, { exit: true });
 
     for (const fn of ['Collision_CalculateDamageResponse', 'Collision_CalculateElementalResponse']) {
       g.on(fn, ([attack, target]) => {

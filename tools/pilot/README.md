@@ -20,6 +20,7 @@ node --test tools/pilot/test.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-first-gust.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/ancient-tree-coffin.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-bomber.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/white-forest-trinity-wall.mjs
 node tools/pilot/run.mjs replay build/pilot/hresvelgr-first-gust/movie.json
 ```
 
@@ -62,7 +63,8 @@ fight objective before playing and give the whole encounter its own window.
 The Hresvelgr recipe covers the first gust phase. The Ancient Tree recipe
 crosses scene 3478 on the moving floors with the coffin, then exits through CD23.
 The White Forest recipe turns off the fire corridor and brings the Bomber
-back through the entrance. Its clip starts at the first action caption.
+back through the entrance. The follow-up opens Trinity's wall with one
+grenade. Clips start at the first action caption in the measured segment.
 
 ## Keep a take
 
@@ -77,9 +79,11 @@ objective to finish.
 
 The monitor counts sword combo entries and gun releases from native attack
 routines, so pressing B during recovery does not count as a new swing. A
-connection is a positive collision response to a tracked attack or a measured
-change in boulder health or solar-root hit count in its own callback. Contact credit and HP loss
-are different measurements because armor can absorb contacts. The attack-area
+connection is a positive collision response to a tracked attack or a change
+in a boulder, solar root, or quest barrier observed in its callback. Grenade
+explosions inherit credit from the gun release that produced them. Contact
+credit and HP loss are measured separately so an absorbed hit counts.
+The attack-area
 estimate uses native active collision boxes in three axes at the scheduler's
 contact pass. It includes powered attacks and the Lun status contact.
 Scripted wind, terrain drains, and specialized
