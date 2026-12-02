@@ -152,24 +152,30 @@ exports.equipBestFrame = function* () {
   return { ...details, done, frames: g.frameNo - start, method: 'pause menu' };
 };
 
-exports.equipEnergyFreeGun = function* () {
-  // Player_SpawnSelectedAttackProjectile waives the frame cost for Luna.
-  if (!exports.bags().lenses.includes(1)) return null;
+exports.equipLens = function* (id) {
+  if (!exports.bags().lenses.includes(id)) return { done: false, ...exports.weapon() };
   const session = exports.session, root = session.snapshot();
-  const lens = yield* exports.quickChange({ gun: true, lens: 1 });
+  const lens = yield* exports.quickChange({ gun: true, lens: id });
   let done = lens.done;
   if (!done) {
     session.restore(root);
     const gun = yield* exports.quickChange({ gun: true });
-    done = gun.done && (yield* setGunLens(1));
+    done = gun.done && (yield* setGunLens(id));
   }
-  if (done) {
-    const rankedFrame = yield* exports.equipBestFrame();
-    return { done: true, ...exports.weapon(), rankedFrame };
+  if (!done) {
+    session.restore(root);
+    yield g.press(0, 1);
   }
-  session.restore(root);
-  yield g.press(0, 1);
-  return { done: false, ...exports.weapon() };
+  return { done, ...exports.weapon() };
+};
+
+exports.equipEnergyFreeGun = function* () {
+  // Player_SpawnSelectedAttackProjectile waives the frame cost for Luna.
+  if (!exports.bags().lenses.includes(1)) return null;
+  const lens = yield* exports.equipLens(1);
+  if (!lens.done) return lens;
+  const rankedFrame = yield* exports.equipBestFrame();
+  return { done: true, ...exports.weapon(), rankedFrame };
 };
 
 // Frames whose shot explodes: action 10 is projectile type 9 (Player_ConfigureActionSelectionDisplay

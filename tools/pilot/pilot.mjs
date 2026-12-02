@@ -4,7 +4,7 @@ import { openSession, png } from '../../port/agent/session.mjs';
 import { clock, lux, root } from '../autopilot/lib/rom.mjs';
 import { libraries, prepareBattery } from './record.mjs';
 import { activeColliders, collider, dialogue, enemies, overlaps, player, sceneProps } from './observe.mjs';
-import { assess, newMetrics, sampleLife, summarize } from './standards.mjs';
+import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
 
 const directions = [
   ['down+right', 1, 0], ['down', 1, 1], ['down+left', 0, 1], ['left', -1, 1],
@@ -137,6 +137,19 @@ class Pilot {
       if (ice && g.at(ice.actor, 'struct RegionActor').health < ice.health) this.#hit(ice.attack);
       this.#strikes.ice = null;
     }, { exit: true });
+    g.on('SolarRoot_ApplyAnimationEvent', ([attack, , address]) => {
+      if (!this.#attackFrom(attack)) return;
+      const root = g.at(address, 'struct SolarRootEntry');
+      this.#strikes.root = { attack, address, hits: root.hitCount, life: root.health };
+    });
+    g.on('SolarRoot_ApplyAnimationEvent', () => {
+      const hit = this.#strikes.root;
+      if (hit) {
+        const root = g.at(hit.address, 'struct SolarRootEntry');
+        if (root.hitCount > hit.hits || root.health < hit.life) this.#hit(hit.attack);
+      }
+      this.#strikes.root = null;
+    }, { exit: true });
 
     g.on('HealthBurstEffect_Create', ([addr]) => {
       if (this.metrics && own(addr)) this.metrics.healingItems++;
@@ -210,10 +223,8 @@ class Pilot {
 
   sample(frame) {
     const p = this.#g.$.gPlayers[0];
-    if (this.metrics && p) {
-      if (this.#inDanger && this.metrics.activeFight !== null) this.metrics.attackAreaFrames++;
-      sampleLife(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA });
-    }
+    if (this.metrics && p)
+      sampleFrame(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA }, this.#inDanger);
     this.#inDanger = false;
     this.#lastHazards = this.#hazards;
     this.#hazards = [];
@@ -224,12 +235,12 @@ class Pilot {
     if (!p) return;
     const body = collider(g, g.at(p.collider.$addr, 'struct ContactCollider'));
     const attacks = activeColliders(g, attackHead);
-    // A source collider can hurt through its own callback, e.g. ice boulders.
     const hazards = attacks.filter(c => c.owner !== p.$addr && !(c.contactFlags & body.contactFlags) &&
-      (!body.collisionId || c.collisionId !== body.collisionId) && c.power > 0);
+      (!body.collisionId || c.collisionId !== body.collisionId) &&
+      (c.power > 0 || c.callback === 'Lun_HandlePlayerContact'));
     const impacts = activeColliders(g, targetHead).filter(c => /IceBoulder|Hazard|DamageController/.test(c.callback));
     this.#hazards.push(...hazards, ...impacts);
-    if (this.metrics?.activeFight != null && hazards.some(c => overlaps(c, body))) this.#inDanger = true;
+    if (this.metrics && hazards.some(c => overlaps(c, body))) this.#inDanger = true;
   }
 
   #strike(kind) {
@@ -263,7 +274,8 @@ class Pilot {
   beginFight(name) {
     if (!this.metrics || this.metrics.activeFight !== null) throw new Error('Begin one fight inside a segment');
     this.metrics.activeFight = this.metrics.fights.length;
-    this.metrics.fights.push({ name, maxLife: player(this.#g).maxLife, frames: 0, damage: 0, completed: false });
+    this.metrics.fights.push({ name, maxLife: player(this.#g).maxLife, frames: 0, damage: 0,
+      attackAreaFrames: 0, completed: false });
   }
 
   endFight(completed) {
@@ -392,6 +404,10 @@ class Pilot {
   }
 
   *quickChange(loadout) { return yield* this.#g.lib.quickChange(loadout); }
+
+  *equipFrame(id) { return yield* this.#g.lib.equipFrame(id); }
+
+  *equipLens(id) { return yield* this.#g.lib.equipLens(id); }
 
   *selectAbility(id) {
     const selected = () => this.#g.$.gPlayers[0]?.actionRequest.kind;

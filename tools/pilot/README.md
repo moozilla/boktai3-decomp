@@ -19,6 +19,7 @@ make -f tools/emu/Makefile build/emu/harness
 node --test tools/pilot/test.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-first-gust.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/ancient-tree-coffin.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/white-forest-bomber.mjs
 node tools/pilot/run.mjs replay build/pilot/hresvelgr-first-gust/movie.json
 ```
 
@@ -40,14 +41,14 @@ behind the tether pointer. Specify `{ name, address, size }` for a scalar or
 | Interface | Purpose |
 |---|---|
 | `yield* p.continueSave()`, `p.status()` | Boot the original Continue menu and read player state. |
-| `p.observe()` | Position, facing, life, energy, sun gauge, equipment IDs, enemy health and phase, active hazard and projectile colliders, door boxes, floor and hit switches, chests, tethered actor, dialog and HUD state. |
+| `p.observe()` | Position, facing, life, energy, sun gauge, equipment IDs, enemy health and phase, active hazard and projectile colliders, solar roots, door boxes, floor and hit switches, chests, tethered actor, dialog and HUD state. |
 | `p.tasks()`, `p.grid()`, `p.platforms()`, `p.read(symbolOrAddress, 'struct Type')`, `p.u16()`, `p.u32()` | Inspect tasks, terrain, moving-floor stops and passengers, and typed RAM. |
 | `yield* p.screenshot('frame.png')` | Render and save one PNG. This advances a neutral frame. |
 | `yield* p.walkTo(x, z, options)`, `yield* p.navigate('CD23')`, `yield* p.face(target)` | Walk locally, navigate the terrain to a chosen door, or turn toward an `{x,z}` target. |
 | `yield* p.strike(target, { combo: 1 })`, `yield* p.chargeAndShoot(target, holdFrames)` | Sword attack with up to three entries of the weapon's combo, or charge and release the currently equipped gun. |
 | `yield* p.guard(target, frames)`, `yield* p.dodge(direction, frames)` | Face and hold R to stand in place, or step out of a hit's path. The R action holds facing in place, with no assumed damage reduction. |
 | `yield* p.interact(target)`, `yield* p.drag(direction, frames)`, `yield* p.dragTo('CD23')` | Press A toward a target, or hold A while moving a tether. |
-| `yield* p.menuChoice(['start','r','a'])`, `yield* p.useItem(id)`, `yield* p.quickChange({gun:true})`, `yield* p.selectAbility(id)` | Menu inputs, a consumable inventory item, or the field's Select shortcuts. |
+| `yield* p.menuChoice(['start','r','a'])`, `yield* p.useItem(id)`, `yield* p.quickChange({gun:true})`, `yield* p.equipFrame(id)`, `yield* p.equipLens(id)`, `yield* p.selectAbility(id)` | Menu inputs, a consumable inventory item, an owned gun part, or the field's Select shortcuts. |
 | `yield* p.hold(keys, frames)`, `yield* p.wait(frames)`, `yield* p.until(test, limit)`, `p.setSun(raw)` | Lower-level pad, wait, sensor and inspection controls. |
 | `p.checkpoint(label)`, `p.rewind(label)` | Snap and restore the port at a frame boundary inside the recipe. Rewinding restores the movie, poll indices, captions and play measurements too. |
 | `p.beginSegment()`, `p.beginFight(name)`, `p.endFight(completed)`, `p.summary()` | Measure after Continue and bracket each named fight or fight phase. |
@@ -60,6 +61,8 @@ before it, try an approach, and rewind before taking another line. Set the
 fight objective before playing and give the whole encounter its own window.
 The Hresvelgr recipe covers the first gust phase. The Ancient Tree recipe
 crosses scene 3478 on the moving floors with the coffin, then exits through CD23.
+The White Forest recipe turns off the fire corridor and brings the Bomber
+back through the entrance. Its clip starts at the first action caption.
 
 ## Keep a take
 
@@ -67,17 +70,19 @@ A room and a named fight can each cost at most 12% of maximum life rounded
 down, roughly one mistake at typical bank-save life. A later heal does not
 offset a loss. At least 75% of thrown attacks must connect when the segment
 contains attacks. An evasive or escort segment can have zero attacks. Attack
-volumes may overlap Django on at most 8% of measured fight frames. The default
+volumes may overlap Django on at most 8% of frames in each room and each
+named fight. The default
 permits zero healing items and requires Django to survive and every named
 objective to finish.
 
 The monitor counts sword combo entries and gun releases from native attack
 routines, so pressing B during recovery does not count as a new swing. A
-connection is a positive collision response to a tracked attack, or a measured
-boulder health reduction in its dedicated callback. Contact credit and HP loss
+connection is a positive collision response to a tracked attack or a measured
+change in boulder health or solar-root hit count in its own callback. Contact credit and HP loss
 are different measurements because armor can absorb contacts. The attack-area
-estimate uses native active, powered collision box overlap in three axes at
-the scheduler's contact pass. Scripted wind, terrain drains, and specialized
+estimate uses native active collision boxes in three axes at the scheduler's
+contact pass. It includes powered attacks and the Lun status contact.
+Scripted wind, terrain drains, and specialized
 effects outside that pass can still cost life. Health-burst item effects are
 counted through their native creation path.
 

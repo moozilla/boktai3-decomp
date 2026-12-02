@@ -13,16 +13,18 @@ export function assess(metrics, policy = limits) {
   for (const room of metrics.rooms) {
     if (room.damage > Math.floor(room.maxLife * policy.roomDamageFraction))
       failures.push(`scene ${room.scene}: room damage ${room.damage}`);
+    if (room.frames && room.attackAreaFrames / room.frames > policy.attackAreaFraction)
+      failures.push(`scene ${room.scene}: attack area ${room.attackAreaFrames}/${room.frames} frames`);
   }
   for (const fight of metrics.fights) {
     if (fight.damage > Math.floor(fight.maxLife * policy.fightDamageFraction))
       failures.push(`${fight.name}: fight damage ${fight.damage}`);
     if (fight.completed !== true) failures.push(`${fight.name}: objective unfinished`);
+    if (fight.frames && fight.attackAreaFrames / fight.frames > policy.attackAreaFraction)
+      failures.push(`${fight.name}: attack area ${fight.attackAreaFrames}/${fight.frames} frames`);
   }
   if (metrics.strikes && metrics.connected / metrics.strikes < policy.hitFraction)
     failures.push(`connected ${metrics.connected}/${metrics.strikes} strikes`);
-  if (metrics.combatFrames && metrics.attackAreaFrames / metrics.combatFrames > policy.attackAreaFraction)
-    failures.push(`attack area ${metrics.attackAreaFrames}/${metrics.combatFrames} frames`);
   if (metrics.healingItems > policy.healingItems) failures.push(`${metrics.healingItems} healing items used`);
   if (!metrics.frames) failures.push('empty segment');
   if (metrics.died) failures.push('Django fell');
@@ -34,23 +36,28 @@ export function newMetrics(frame, scene, player) {
     strikes: [], attackAreaFrames: 0, combatFrames: 0, healingItems: 0, died: false };
 }
 
-export function sampleLife(metrics, frame, scene, player) {
+export function sampleFrame(metrics, frame, scene, player, inDanger = false) {
   if (!metrics || !player?.maxLife || frame <= metrics.start) return;
   const { life, maxLife } = player;
   let room = metrics.rooms.at(-1);
   if (!room || room.scene !== scene) {
-    room = { scene, maxLife, damage: 0, frames: 0 };
+    room = { scene, maxLife, damage: 0, frames: 0, attackAreaFrames: 0 };
     metrics.rooms.push(room);
   }
   const damage = scene === metrics.scene ? Math.max(0, metrics.previousLife - life) : 0;
   const fight = metrics.fights[metrics.activeFight];
   room.damage += damage;
   room.frames++;
+  if (inDanger) room.attackAreaFrames++;
   metrics.frames++;
   if (fight) {
     fight.damage += damage;
     fight.frames++;
     metrics.combatFrames++;
+    if (inDanger) {
+      fight.attackAreaFrames++;
+      metrics.attackAreaFrames++;
+    }
   }
   metrics.died ||= !life;
   metrics.scene = scene;

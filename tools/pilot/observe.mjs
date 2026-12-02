@@ -51,6 +51,13 @@ export function enemies(g) {
         mode: a.state, phase: a.phase, phaseFrame: a.timer, animation: a.animationIndex, facing: a.facing8,
         flags: a.flags, tell: name(g, a.stateCallback) });
     }
+    if (task.update === 'MuspellHead_UpdateState') {
+      const a = g.at(id, 'struct MuspellHead');
+      if (a.health <= 0 || a.dead) continue;
+      out.set(id, { id, kind: 'MuspellHead', ...point(a.origin), life: a.health,
+        active: Boolean(a.active), enabled: Boolean(a.enabled), phase: a.phase,
+        phaseFrame: a.timer, tell: name(g, a.action) });
+    }
   }
   for (const a of [...g.lib.vampireTargets(), ...g.lib.axeArmorTargets()]) {
     const axe = a.category === 'AxeArmor' && g.at(a.addr, 'struct AxeArmor');
@@ -118,6 +125,13 @@ export function sceneProps(g, doors) {
     solarAreas.push({ id: a.tag, enabled: Boolean(a.enabled), kind: a.kind,
       x0: a.xMin, x1: a.xMax, z0: a.zMin, z1: a.zMax });
   }
+  const roots = [];
+  const growth = view(g, 'gGrowthHazardManager', 'SolarRootManager');
+  if (growth) for (let i = 0; i < Math.min(growth.count, 4); i++) {
+    const entry = growth.entries[i];
+    roots.push({ index: i, ...point(entry.position), state: entry.state, life: entry.health,
+      hits: entry.hitCount, required: entry.hitsRequired, occupiesCell: Boolean(entry.occupiesCell) });
+  }
   const boulders = [];
   const pool = view(g, 'gRegionActorPool', 'RegionSpriteManager');
   if (pool && g.name(pool.task.update) === 'IceBoulderPool_UpdateActors') {
@@ -128,7 +142,7 @@ export function sceneProps(g, doors) {
         mode: b.mode, flags: b.behaviorFlags, frame: b.frames });
     }
   }
-  return { chests, switches, coffin, solarAreas, boulders, doors: g.lib.boxes().filter(b => doors.some(d => d.box === b.name))
+  return { chests, switches, coffin, solarAreas, roots, boulders, doors: g.lib.boxes().filter(b => doors.some(d => d.box === b.name))
     .map(box => ({ ...box, links: doors.filter(d => d.box === box.name) })) };
 }
 

@@ -6,7 +6,7 @@ import { openSession } from '../../port/agent/session.mjs';
 import { openPilot, toward } from './pilot.mjs';
 import { overlaps } from './observe.mjs';
 import { romScript } from './record.mjs';
-import { assess, newMetrics, sampleLife, summarize } from './standards.mjs';
+import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
 
 test('world axes map to isometric pad directions', () => {
   const origin = { x: 0, z: 0 };
@@ -27,19 +27,19 @@ test('attack overlap accounts for world height, offset and both collider bounds'
 test('healing cannot erase damage and incomplete fights fail their own gate', () => {
   const state = newMetrics(12, 3588, { life: 200 });
   state.activeFight = 0;
-  state.fights.push({ name: 'wind', maxLife: 200, frames: 0, damage: 0, completed: false });
+  state.fights.push({ name: 'wind', maxLife: 200, frames: 0, damage: 0, attackAreaFrames: 0, completed: false });
   for (const [frame, life] of [[13, 185], [14, 200], [15, 185]]) {
-    sampleLife(state, frame, 3588, { life, maxLife: 200 });
+    sampleFrame(state, frame, 3588, { life, maxLife: 200 }, frame === 13);
   }
   state.strikes.push({ hit: true }, { hit: false });
-  state.attackAreaFrames = 1;
   state.healingItems = 1;
   const report = summarize(state);
   assert.equal(report.rooms[0].damage, 30);
   assert.equal(report.fights[0].damage, 30);
   assert.deepEqual(assess(report).failures, [
-    'scene 3588: room damage 30', 'wind: fight damage 30', 'wind: objective unfinished',
-    'connected 1/2 strikes', 'attack area 1/3 frames', '1 healing items used',
+    'scene 3588: room damage 30', 'scene 3588: attack area 1/3 frames',
+    'wind: fight damage 30', 'wind: objective unfinished', 'wind: attack area 1/3 frames',
+    'connected 1/2 strikes', '1 healing items used',
   ]);
 });
 
