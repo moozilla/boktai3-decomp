@@ -207,6 +207,14 @@ function exposureAtEnd(rows, [brighten, dim]) {
     finalExposure: last[1], finalIntensity: last[3], finalLevel: last[4] };
 }
 
+function exposureClockAge(row) {
+  const [, , , , , date, hour, minute, second, clockDate, clockTime] = row;
+  assert.equal(date, clockDate, 'Cooldown replay crossed the timestamp date');
+  const secondsOfDay = (h, m, s) => (h * 60 + m) * 60 + s;
+  return secondsOfDay(clockTime & 0xff, (clockTime >>> 8) & 0xff, (clockTime >>> 16) & 0xff) -
+    secondsOfDay(hour, minute, second);
+}
+
 const cases = {
   'lane9-clock-year-bounds': {
     fields: [[0x03005430, 4], [0x03005460, 1], [0x03005462, 1],
@@ -350,6 +358,24 @@ const cases = {
     expected: { sceneId: 4025, previousExposure: 29990, limit: 30000, brightIntensity: 140, brightLevel: 10,
       timestampMatchesClock: true, startedDarkAtLimit: 30000, darkLevel: 0, keptDarkTimestamp: true,
       particlesDecayed: true, finalExposure: 30000, finalIntensity: 0, finalLevel: 0 },
+  },
+  'lane9-solar-cooldown-rtc-advance': {
+    fields: exposureFields,
+    polls: 202281,
+    pairedProjection: 'check',
+    rtcOverride: { frame: 198560, time: '2025-11-13T12:03:10Z' },
+    outcome(rows) {
+      const dark = rows.slice(198541);
+      const beforeExpiry = dark.find(row => exposureClockAge(row) === 179);
+      const expired = dark.find(row => row[1] === 0);
+      assert(beforeExpiry && expired, 'The advancing RTC did not bracket cooldown expiry');
+      const last = dark.at(-1);
+      return { sceneId: last[0], exposureAt179: beforeExpiry[1], expiryAge: exposureClockAge(expired),
+        exposureAtExpiry: expired[1], particlesAtExpiry: expired[2], finalExposure: last[1],
+        darkLevel: last[4], timestampRetained: last.slice(5, 9).every((v, i) => v === dark[0][5 + i]) };
+    },
+    expected: { sceneId: 4025, exposureAt179: 30000, expiryAge: 180, exposureAtExpiry: 0,
+      particlesAtExpiry: 0, finalExposure: 0, darkLevel: 0, timestampRetained: true },
   },
   'lane9-rfu-no-adapter': {
     fields: menuFields,
@@ -588,7 +614,7 @@ const cases = {
 const [file, out, mode] = process.argv.slice(2);
 assert(file && out && (!mode || mode === '--rom-only'),
   'Usage: node tools/portcov/lane9_observe.mjs RECIPE OUT [--rom-only]');
-const { fields, outcome, expected, polls, savedSlot, readSetting, pairedProjection } =
+const { fields, outcome, expected, polls, savedSlot, readSetting, pairedProjection, rtcOverride } =
   cases[path.basename(file, path.extname(file))];
 const recipe = JSON.parse(fs.readFileSync(file));
 const commands = recipe.commands ?? [];
@@ -612,6 +638,16 @@ const changes = (recipe.solar ?? []).map(([frame, value]) => {
   assert(tick >= 0, 'Sensor change is after the closing poll');
   return [tick, value];
 });
+const projectionMode = pairedProjection === 'check' ? 'check' : 'trace';
+const inputChanges = changes.map(([tick, value]) => [tick, `lux ${value}`]);
+let rtcSeconds;
+if (rtcOverride) {
+  const tick = frames.indexOf(rtcOverride.frame);
+  assert(tick >= 0, 'RTC override must be at a recorded pad frame');
+  rtcSeconds = Date.parse(rtcOverride.time) / 1000;
+  inputChanges.push([tick, `rtc ${rtcSeconds}`]);
+  inputChanges.sort(([left], [right]) => left - right);
+}
 fs.mkdirSync(out, { recursive: true });
 const blank = recipe.save === null || recipe.save.erased === true;
 const save = blank ? path.join(out, 'blank.sav') : path.join('build/saves', recipe.save.checkpoint + '.sav');
@@ -656,6 +692,9 @@ if (mode !== '--rom-only') {
   const session = await openSession({
     save, movie: keys, time: recipe.time, solar: recipe.initialSolar, solarLog: recipe.solar,
     wasm: process.env.BOKTAI3_WASM,
+    onFrame: rtcOverride && (frame => {
+      if (frame === rtcOverride.frame) session.exports.port_game_set_time(rtcSeconds);
+    }),
     print(line) {
       if (line.startsWith('[fatal]') || line.startsWith('[hook ')) fault ??= line;
     },
@@ -701,18 +740,18 @@ if (comparator) {
   assert.equal(comparator.validatePort(observations, expectedKeys, commands, true), null,
     'Incomplete port projection');
   fs.writeFileSync(path.join(out, 'portcov-expected.bin'), observations.samples);
-  lines.push(`${projection} ${frames.length} trace`,
+  lines.push(`${projection} ${frames.length} ${projectionMode}`,
     ...commands.map(({ afterTick, procedure }) => `covcall ${afterTick} ${procedure}`));
 }
 lines.push(`tickdump outcome 0:${frames.length + 1} keyinput ${spec.join(' ')}`);
 let from = 0;
-for (const [tick, value] of changes) {
-  lines.push(...holdTicks(expectedKeys.slice(from, tick)), `lux ${value}`);
+for (const [tick, command] of inputChanges) {
+  lines.push(...holdTicks(expectedKeys.slice(from, tick)), command);
   from = tick;
 }
 lines.push(...holdTicks(expectedKeys.slice(from)));
 fs.writeFileSync(script, lines.join('\n') + '\n');
-runRom(script, out, { save, render: false, coverage: comparator ? 'exec' : false,
+runRom(script, out, { save, render: false, coverage: comparator && projectionMode === 'trace' ? 'exec' : false,
   timeout: Math.max(90_000, frames.length * 10) });
 if (comparator) {
   const log = fs.readFileSync(path.join(out, 'harness.log'), 'utf8');

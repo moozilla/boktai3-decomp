@@ -20,6 +20,7 @@ incomplete run.
 | `lane9-flame-shutter.json` | Continue checkpoint 0009, collect and equip the Flame lens, and open the Lifeless Town shutter. Both engines enter scene 3011 at story 38 with Flame active. |
 | `lane9-solar-minimum-staged.json` | Stage the second floor-switch callback in scene 3043 and the item reward in scene 3056. Use Mr. Rainnot from the item menu. The minimum flag becomes 1, and the live solar reading reaches intensity 6 and level 2 in both engines. |
 | `lane9-solar-exposure-timestamp.json` | Calibrate in Options, continue checkpoint 0034, and expose the stationary player to bright light. Both engines stamp the 30,000 threshold and retain the stamp when the light dims and particles begin to decay. |
+| `lane9-solar-cooldown-rtc-advance.diagnostic` | Extend the dark interval and advance the hardware RTC. Both engines retain 30,000 exposure at 179 elapsed seconds and clear it at 180. |
 | `lane9-rfu-no-adapter.json` | Continue through the explanation and confirm the entry. The peer panel shows the local player and an empty remote slot. In scene 1652 the controller enters adapter setup at poll 2384, then wait-for-reset at 2385 with no adapter ID. The closing poll is 2540. |
 | `lane9-rfu-cancel.json` | Press B from that no-adapter state. The controller is destroyed and scene 1486 returns by closing poll 2569, with the Crossover selection retained. |
 | `lane9-bike-local.json` | Confirm Bike Battle from the LINK menu. At poll 1735, scene 6339 has a cable session in setup state 2 with no participants and no active record panel. |
@@ -153,8 +154,18 @@ passes all 198,541 polls, and the ROM enters
 `Solar_HasExposureCooldownElapsed` (0822C404).
 
 The fixed RTC causes the in-game clock to return to its starting
-minute on each resync. The 180-second expiry needs an advancing RTC
-input on both engines.
+minute on each resync. The cooldown diagnostic extends the same
+movie and sets the hardware clock to 12:03:10 UTC before poll
+198541, corresponding to port video frame 198560. The game picks
+up that reading on its next RTC sync. Both engines retain 30,000
+exposure at an age of 179 seconds. The first cleared samples are
+at poll 200978 on port and 200999 on ROM. Both are exactly 180
+seconds after their stored stamp. The timestamp survives the reset
+and the particle rate and solar level are zero. The v3 projection
+passes all 202,281 polls in the same run as the named check. The
+named observer applies the mid-replay RTC input. The ordinary ledger
+format currently declares RTC time at power-on, so the `.diagnostic`
+suffix keeps this movie out of automatic coverage totals.
 
 ## Adapter and peer boundary
 
@@ -449,6 +460,7 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-gun-equipment-s
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-flame-shutter.json build/lane9/flame-shutter
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-minimum-staged.json build/lane9/solar-minimum-staged
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-exposure-timestamp.json build/lane9/solar-exposure-timestamp
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-cooldown-rtc-advance.diagnostic build/lane9/solar-cooldown
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-unlock-input.json build/lane9/link-unlock-input
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-no-adapter.json build/lane9/rfu
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-cancel.json build/lane9/rfu-cancel-check
@@ -481,9 +493,10 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-write-readb
 ```
 
 The observer exits nonzero for the diagnostic differences on stock. Pass
-`--rom-only` to verify the original ROM outcome independently.
+`--rom-only` to verify the original ROM outcome independently for those cases.
 The staged solar minimum and long exposure observers run the paired
-projection and the named check in one trace. Set `BOKTAI3_PORTCOV_MEASURE`
+projection and the named check in one trace. The cooldown diagnostic
+uses the same paired projection in check mode. Set `BOKTAI3_PORTCOV_MEASURE`
 and `BOKTAI3_HARNESS` to matching v3 tools when using an isolated build.
 To run the retimed Data Distribution movie, set `BOKTAI3_WASM` to the
 wasm built with the disconnected-SIO patch and pass the movie from the
