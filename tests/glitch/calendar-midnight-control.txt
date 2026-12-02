@@ -1,0 +1,24 @@
+# Save: 0007.sav (San Miguel - First Visit, story 30, scene 2553).
+# Clock samples index the zero-based Input_UpdatePadStates tick.
+# At tick 1916, expect January 29 23:59:59, then January 30
+# 00:00:00 at tick 1917, then January 30 00:00:00 at tick 1918.
+trace off
+tick 08219B24
+rtc 1738195186
+lux 232
+tickdump clock 1700:2100 03005430:9,0300546C:4
+holdt NONE 950
+holdt A 6
+holdt NONE 144
+holdt START 6
+holdt NONE 144
+holdt A 6
+holdt NONE 144
+holdt A 6
+holdt NONE 300
+shot normal
+holdt NONE 211
+# Advance the cartridge RTC to the real next date before the clock refresh.
+rtc 1738195200
+holdt NONE 243
+shot after
