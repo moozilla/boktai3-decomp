@@ -273,16 +273,17 @@ void SceneActorSequence_BeginFadeIn(struct SceneActorSequence *);
 
 s32 SceneActorSequence_InitFromScript(struct SceneActorSequence *p, void *scriptContext)
 {
-    u32 e;
+    u32 script;
     SceneActorSequence_InitDisplayResources(p);
     p->actor = PopInSprite_CreateHidden(2, 0);
     ZeroFill8(&p->layer3X);
     ZeroFill8(&p->layer1X);
     p->layer1X = 0xE0;
     p->layer3X = 0x140;
-    if ((e = Script_SeekToKeyword('e')))
-        e = Script_GetValue();
-    p->completionScript = e;
+    script = Script_SeekToKeyword('e');
+    if (script)
+        script = Script_GetValue();
+    p->completionScript = script;
     p->secondWaypointSpeed = 0x70;
     p->firstWaypointSpeed = 0x68;
     p->finalWaypointSpeed = 0x64;
