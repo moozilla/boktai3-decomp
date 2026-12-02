@@ -96,6 +96,20 @@ export function enemies(g) {
           phase: a.state, phaseFrame: a.stateFrame, animation: a.sequence.index, hitLock: a.cooldown });
       }
     }
+    if (task.update === 'SceneDistance_UpdateActor' &&
+        id === g.u32(g.addr('gSceneActorRegistry') + 4 * 4)) {
+      const a = g.at(id, 'struct Ratatosk');
+      if (a.health <= 0 || (a.flags & 2)) continue;
+      const phaseTable = g.addr('gUnk_08613F04');
+      const callback = a.actionState === 18 || a.actionPhase >= 17 ? a.actionCallback :
+        g.u32(phaseTable + a.actionPhase * 4);
+      out.set(id, { id, kind: 'Ratatosk', ...point(a.hurtCollider.position), life: a.health,
+        maxLife: a.maxHealth, facing: a.facing8, mode: a.actionState, phase: a.actionPhase,
+        phaseFrame: a.callbackFrame, sequence: a.sequence, healthPhase: a.healthPhase,
+        vulnerable: !(a.hurtCollider.flags & 4) && !(a.flags & 0x80000),
+        interruptible: Boolean(a.flags & 16) || a.interruptLock > 0, flags: a.flags,
+        tell: name(g, callback) });
+    }
     if (task.update === 'MuspellHead_UpdateState') {
       const a = g.at(id, 'struct MuspellHead');
       if (a.health <= 0 || a.dead) continue;

@@ -389,3 +389,20 @@ and Django's banked 145/220 life. The full projection agrees across
 There are 1,342 observed port functions. The 43.07-second video shows
 the rescues, low flights, charges and defeat in eleven full-speed
 excerpts. See `build/pilot/video/hresvelgr-full-battle.mp4`.
+
+## Ratatosk first volley
+
+`pilot-ratatosk-first-volley.json` starts from ordinary bank 0065 in
+scene 5965 at story 170. The west flank reaches the open collider once
+Ratatosk starts the volley. Two combos lower his life from 4,040 to
+3,296. Django lures the falling blast south, crosses east, and keeps
+his banked 372/410 life. The 521-poll fight has six contacts from six
+attempts, zero damage, zero attack-area exposure and zero healing.
+
+The native witness includes the damage-collider position, HP and attack
+phase for all 545 measured polls. The independent projection agrees
+from boot through closing poll 2287, with Django at (1948, 512, 2888)
+in the same scene and story. The port records 1,293 function entries.
+The 9.1-second captioned clip is
+`build/pilot/video/ratatosk-first-volley.mp4`. See the [fight
+tactic](tactics/ratatosk.md).

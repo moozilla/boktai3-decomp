@@ -7,6 +7,7 @@ import { openPilot, toward } from './pilot.mjs';
 import { overlaps } from './observe.mjs';
 import { romScript } from './record.mjs';
 import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
+import ratatoskVolley from './segments/ratatosk-first-volley.mjs';
 import sabataSunlight from './segments/sabata-return-to-sun.mjs';
 import { firstGust } from './tactics/hresvelgr.mjs';
 
@@ -311,6 +312,29 @@ test('the Nidhoggr grid minions coincide with a closed damage collider', {
       p.rewind('before the grid');
       assert.equal(boss().vulnerable, true);
       assert.ok(!p.observe().enemies.some(enemy => enemy.kind === 'Nidhoggr grid minion'));
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+test('Ratatosk exposes the first volley opening and all six hits connect', {
+  skip: ![ratatoskVolley.save, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: ratatoskVolley.save, out });
+    host.run(function* (p) {
+      assert.ok(yield* ratatoskVolley.play(p));
+      const boss = p.observe().enemies.find(enemy => enemy.kind === 'Ratatosk');
+      assert.equal(boss.maxLife, 4040);
+      assert.equal(boss.life, 3296);
+      assert.equal(boss.phase, 2);
+      assert.equal(boss.tell, 'Ratatosk_UpdateDirectionalTrigger');
+      assert.equal(p.summary().connected, 6);
+      assert.equal(p.summary().attackAreaFrames, 0);
+      assert.equal(p.life, 372);
     });
   } finally {
     fs.rmSync(path.join(out, 'battery.sav'), { force: true });
