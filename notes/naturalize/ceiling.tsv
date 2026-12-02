@@ -20,3 +20,4 @@ PileTrap_Update	changed	0.6	The existing SceneMarker.state field is the placemen
 SceneHud_RefreshEquipmentIcons	left	1.4	The existing equipped-slot and category-widget fields describe the data, but typed traversal merges widget addresses that the ROM advances separately in r5, sb and a stack slot.
 Armor_SpawnPairedProjectiles	changed	2.5	The two projectiles add facing-table offsets to a contact position and aim at the first player’s position, matching the effect constructor’s position-pointer interface.
 Hresvelgr_EmitFacingMotionBurst	left	1.6	The ROM saves the first random-table address at sp+0x18 but rebuilds the same address for the next two draws, and direct table or bank sampling shares the calculation or changes its lifetime.
+Vanargand_UpdateLeapTrack	left	1.3	The shared phase transition reproduces phase and timer stores, but both flag masks must precede the field addresses and the exact setter calls introduce two literal-argument warnings.
