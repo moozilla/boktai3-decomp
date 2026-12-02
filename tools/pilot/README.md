@@ -33,6 +33,7 @@ node tools/pilot/run.mjs play tools/pilot/segments/sabata-full-battle.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/nidhoggr-deck-cannons.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/nidhoggr-duel.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/ratatosk-first-volley.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/ratatosk-orbit-counter.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-side-door.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ghoul.mjs
 node tools/pilot/run.mjs replay build/pilot/hresvelgr-first-gust/movie.json
@@ -124,6 +125,8 @@ part or weak point's position, HP and collider state.
 The Ratatosk observation shows the hurt-collider position, health phase,
 attack sequence and damage opening. The bank 0065 volley take lands two
 combos from the flank, then draws the reply south and leaves to the east.
+The next take counters both approaches in the orbit attack and retreats
+before each set of shots can connect.
 Clips play at normal speed. Most start at the first action caption in the
 measured segment and run for up to a minute. Full-battle clips use excerpts
 from across the encounter.

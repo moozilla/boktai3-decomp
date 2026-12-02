@@ -10,6 +10,7 @@ import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
 import ratatoskVolley from './segments/ratatosk-first-volley.mjs';
 import sabataSunlight from './segments/sabata-return-to-sun.mjs';
 import { firstGust } from './tactics/hresvelgr.mjs';
+import { counterOrbit } from './tactics/ratatosk.mjs';
 
 test('world axes map to isometric pad directions', () => {
   const origin = { x: 0, z: 0 };
@@ -319,7 +320,7 @@ test('the Nidhoggr grid minions coincide with a closed damage collider', {
   }
 });
 
-test('Ratatosk exposes the first volley opening and all six hits connect', {
+test('Ratatosk exposes both openings through the first health threshold', {
   skip: ![ratatoskVolley.save, ...fixture.slice(1)].every(file => fs.existsSync(file)),
 }, async () => {
   const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
@@ -327,12 +328,19 @@ test('Ratatosk exposes the first volley opening and all six hits connect', {
     const host = await openPilot({ save: ratatoskVolley.save, out });
     host.run(function* (p) {
       assert.ok(yield* ratatoskVolley.play(p));
-      const boss = p.observe().enemies.find(enemy => enemy.kind === 'Ratatosk');
-      assert.equal(boss.maxLife, 4040);
-      assert.equal(boss.life, 3296);
-      assert.equal(boss.phase, 2);
-      assert.equal(boss.tell, 'Ratatosk_UpdateDirectionalTrigger');
+      const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Ratatosk');
+      assert.equal(boss().maxLife, 4040);
+      assert.equal(boss().life, 3296);
+      assert.equal(boss().phase, 2);
+      assert.equal(boss().tell, 'Ratatosk_UpdateDirectionalTrigger');
       assert.equal(p.summary().connected, 6);
+      assert.equal(p.summary().attackAreaFrames, 0);
+      assert.equal(p.life, 372);
+      p.beginSegment();
+      assert.ok(yield* counterOrbit(p));
+      assert.equal(boss().life, 2681);
+      assert.equal(boss().healthPhase, 1);
+      assert.equal(p.summary().connected, 5);
       assert.equal(p.summary().attackAreaFrames, 0);
       assert.equal(p.life, 372);
     });

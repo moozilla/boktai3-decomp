@@ -1,4 +1,4 @@
-# Ratatosk's first volley
+# Ratatosk's first two attack sequences
 
 Tags: #port #coverage #ratatosk #play
 
@@ -21,3 +21,16 @@ without damage or exposure.
 120 frames. `Ratatosk_UpdateAttackSelection` enables the corresponding
 interrupt branches after a health-phase change. Reassess the new
 attack phase before repeating the first-volley pattern.
+
+After the first volley, Ratatosk walks around the south side to
+(3219, 2916). The stationary center path crosses his body. Go north
+to (3080, 2700) and start a combo while he is still moving as the
+range drops below 315 units. Attacking after the orbit animation starts
+left Django in the 30-damage volley. With the early start he finishes
+just as the shots spawn and can retreat west along z2520.
+
+`Ratatosk_UpdatePlayerOrbitAttack` enters the capture sequence if a shot
+sets the hit timer. When the first volley misses, he instead moves again
+and animates another volley. Approach the west side of the next path
+from (1948, 2310). Two hits from there pass the first health threshold.
+Leave south before the next volley spawns.

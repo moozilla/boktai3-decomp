@@ -406,3 +406,22 @@ in the same scene and story. The port records 1,293 function entries.
 The 9.1-second captioned clip is
 `build/pilot/video/ratatosk-first-volley.mp4`. See the [fight
 tactic](tactics/ratatosk.md).
+
+## Ratatosk orbit counter
+
+`pilot-ratatosk-orbit-counter.json` continues from the first-volley
+take on bank 0065. One three-hit combo meets Ratatosk at the end of his
+eastbound approach. Django backs west before the orbit volley, meets the
+second approach with two strikes, then retreats south. Ratatosk falls
+from 3,296 to 2,681 HP and enters health phase 1. All five strikes
+connect over 422 fight polls with zero damage, healing or attack-area
+exposure. Django keeps 372/410 life.
+
+The measured interval begins at poll 2286 and compares 442 native
+polls, including Ratatosk's HP, collider position, attack and health
+phases. The full projection agrees across 2,730 polls. The closing
+observation is scene 5965, story 170, position
+(2140, 512, 2840), neutral keys, and all three presence bits. The
+port records 1,308 function entries. See
+`build/pilot/video/ratatosk-orbit-counter.mp4` for the 7.37-second
+normal-speed clip.

@@ -32,3 +32,30 @@ export function* clearFirstVolley(p) {
   p.caption('Six hits land. Ratatosk moves on and Django stays unharmed');
   return boss()?.life === 3296;
 }
+
+export function* counterOrbit(p) {
+  const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Ratatosk');
+  const life = p.life;
+  const walk = function* (x, z) {
+    return (yield* p.walkTo(x, z, { frames: 140, tolerance: 20 })) && p.life === life;
+  };
+  const inReach = (phase, mode) => {
+    const enemy = boss(), player = p.position;
+    return enemy?.phase === phase && enemy.mode === mode && enemy.vulnerable &&
+      Math.hypot(enemy.x - player.x, enemy.z - player.z) < 315;
+  };
+  p.caption('Go north of Ratatosk while he crosses the south lane');
+  if (!(yield* walk(2350, 2530)) || !(yield* walk(3080, 2700)) ||
+      !(yield* p.until(() => inReach(2, 4), 100))) return false;
+  p.caption('Start the combo before his orbit volley fires');
+  yield* p.strike(boss(), { combo: 3 });
+  if (p.life !== life || boss()?.life !== 2924) return false;
+  p.caption('Cross west before the shots can pull Django into the orbit');
+  if (!(yield* walk(2250, 2520)) || !(yield* walk(1948, 2310)) ||
+      !(yield* p.until(() => inReach(5, 4), 100))) return false;
+  p.caption('Counter his second approach with two strikes');
+  yield* p.strike(boss(), { combo: 2 });
+  if (p.life !== life || boss()?.life !== 2681) return false;
+  p.caption('Retreat south as Ratatosk reaches his next health phase');
+  return (yield* walk(2140, 2830)) && boss()?.healthPhase === 1;
+}
