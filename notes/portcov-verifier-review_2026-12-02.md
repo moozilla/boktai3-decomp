@@ -1,0 +1,36 @@
+# An edited battery receives ordinary coverage credit
+
+Tags: #port #coverage #tooling
+
+Reviewed ledger revision `6d02d5d629` with `portcov-v3`. The shortest interval the verifier accepts is two input polls. Run the first two polls of `auto/b26` with its committed battery derivation. Both engines complete the interval. The ledger labels it `play` and credits 328 distinct C progress addresses. The recipe also lacks a reviewed closing outcome. Equality alone accepts this boot prefix.
+
+The bank digest for checkpoint 0025 is verified before `save_for` changes its four-byte header from `fffffffe` to `000000e6`. The derived digest matches the recipe. Both engines load these edited bytes. The movie loader retains the checkpoint and derived file path, then `runMovie` assigns the evidence kind from the scheduler command count alone. An empty command list therefore loses the battery staging. The full `auto/b26` row in the baseline also says `play`.
+
+Run from a built ledger checkout with this review's control installed and bank 0025 available:
+
+```sh
+build/venv/bin/python -B tools/portcov/tests/edited_battery.py
+```
+
+The final assertion fails on the reviewed revision. The control uses the production loader, prefix cutter, both executors and report aggregation. Repeating its measurement under a second ID adds **0** entered and **0** paired addresses. The 328 addresses describe this witness. Other ordinary recipes can independently witness the same addresses, so the net ordinary coverage change requires a corpus rerun.
+
+## Other controls
+
+Run from the same ledger revision with the block build, private ROM, mGBA harness and bank 0044 installed. Check that the live replay test ran.
+
+```sh
+node --test tools/portcov/measure.test.mjs tools/portcov/replay.test.mjs
+PYTHONPATH=tools/portcov:. build/venv/bin/python -B -m unittest \
+  test_portcov.LedgerTests.test_strict_union_and_shortest_witness \
+  test_portcov.BlockTests.test_original_and_replacement_at_same_debugger_address_have_distinct_ids
+```
+
+| Control | Observed result |
+|---|---|
+| Positive dual-staged replay | Both engines completed 1,842 polls with one procedure call. The intersection includes 0821AD08. |
+| Delete the last poll | ROM ended after 1,841 of 1,842 polls. The interval failed. |
+| Wrong sampled keys | Changing the first hold from released to A failed at poll 0. |
+| One-sided HP change | Flipping one bit in the first live room actor's expected HP failed at that poll. The isolated comparison also distinguished HP 8 from 7. |
+| Body identity and interval end | A shim sharing an original's debugger address received a separate trace ID. The aggregation control excluded the shim and an original first reached after closure. In the traced ROM loop the final observation returns before the next instruction is marked executed. |
+
+The ledger owner should carry verified battery derivation into classification and enforce the reviewed closing outcome before publishing the ordinary/staged split. A shorter staged witness can also supersede an ordinary witness in the single shortest-witness map. Compute the ordinary union independently before subtracting it from the staged union.
