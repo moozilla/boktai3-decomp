@@ -1305,7 +1305,7 @@ void SceneActorControl_InitializeHoverState(struct ChaseActor *actor)
     context->hoverEnabled = 1;
     context->curve = 0;
     context->flagsE4C = actor->base.saved.privateFlags;
-    context->target.collision = *(struct ContactPosition *)&gPlayers[0]->position;
+    context->target.world = gPlayers[0]->position;
     MonsterInit_ClearPosition(&zero, &context->curveStart);
     MonsterInit_ClearPosition(&zero, &context->curveEnd);
     MonsterInit_ClearPosition(&zero, context->clearF14);
