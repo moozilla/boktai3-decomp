@@ -12,6 +12,8 @@ incomplete run.
 | Recipe | Reviewed outcome |
 | --- | --- |
 | `lane9-link-local.json` | In the title's LINK menu, move down twice and confirm Crossover Battle 2. Scene 1486 shows the local explanation. The title and menu choices are both 2, and the wireless controller is absent at closing poll 2028. |
+| `lane9-link-no-save.json` | Enter LINK after first boot on an erased EEPROM. The menu rejects both save slots and enters state 3. B returns to the title before a wireless controller is created. |
+| `lane9-link-unlock-input.json` | On bank 0086, enter the 16-button sequence in LINK. The menu accepts the last Start press and wraps its history index to zero. This bank already exposes all three choices. |
 | `lane9-rfu-no-adapter.json` | Continue through the explanation and confirm the entry. The peer panel shows the local player and an empty remote slot. In scene 1652 the controller enters adapter setup at poll 2384, then wait-for-reset at 2385 with no adapter ID. The closing poll is 2540. |
 | `lane9-rfu-cancel.json` | Press B from that no-adapter state. The controller is destroyed and scene 1486 returns by closing poll 2569, with the Crossover selection retained. |
 | `lane9-bike-local.json` | Confirm Bike Battle from the LINK menu. At poll 1735, scene 6339 has a cable session in setup state 2 with no participants and no active record panel. |
@@ -41,6 +43,19 @@ The cancel recipe also pairs `WirelessPeerMenu_UpdateExit` (08037A0C).
 It closes on the first restored scene observation. The next pad poll
 triggered an invalid live actor projection in the base ledger during
 the menu transition, so the longer explorer movie is outside this witness.
+
+The no-save route checks the unavailable-save branch in
+`ModeMenu_LoadAvailableSave` (081EB864). At poll 3131, the state is 3,
+the save flag is clear, and the slot result is -1. B sets fade state 1
+on the next poll. The original menu task has been replaced by the
+title task at poll 3142, and the EEPROM still contains only the
+first-boot header.
+
+The unlock input uses L five times, R five times, then L, R, L, R,
+Select, Start. Bank 0086 already shows Crossover Battle 2. The menu
+records 15 buttons before the last press, then accepts the sequence
+and wraps the history index at poll 1870. Replacing the final Start
+with Select leaves the acceptance flag clear on both engines.
 
 ## Adapter and peer boundary
 
@@ -312,6 +327,8 @@ named checks alongside the normal ledger replay.
 ```sh
 build/venv/bin/python tools/assets/saves.py bank --make
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-local.json build/lane9/link
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-no-save.json build/lane9/link-no-save
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-unlock-input.json build/lane9/link-unlock-input
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-no-adapter.json build/lane9/rfu
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-cancel.json build/lane9/rfu-cancel-check
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-bike-local.json build/lane9/bike

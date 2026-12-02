@@ -32,6 +32,9 @@ const weekdayFields = [scene, [0x02000700, 2, 0x28c], [0x03005438, 1], ...messag
 const moonFields = [scene, [0x02000708, 1, 0x171], [0x0300543e, 1], [0x03005446, 1], ...messageFields];
 const calibrationFields = [[0x030053f8, 4, 4], [0x03006a48, 4], ...messageFields];
 const regionMenu = 0x030052d8; // gTaskLists[11].head
+const linkMenuFields = [scene, [game, 2, 0x870], [game, 2, 0x86e], [regionMenu, 4],
+  [regionMenu, 4, 0x24], [regionMenu, 4, 0x108], [regionMenu, 4, 0x148],
+  [regionMenu, 4, 0x144], [regionMenu, 4, 0x20c], [controller, 4]];
 const firstBootFields = [scene, [0x030053f8, 4, 4], [0x030053f8, 4, 0x18],
   [0x03005430, 4], [0x03005434, 2], [regionMenu, 4], [regionMenu, 4, 0x1c],
   [regionMenu, 1, 0x26], [regionMenu, 4, 0x6d8], [regionMenu, 4, 0x6fc], ...messageFields];
@@ -156,6 +159,34 @@ const cases = {
     polls: 2029,
     outcome: titleAtEnd,
     expected: { sceneId: 1486, title: 2, selection: 2, wireless: false },
+  },
+  'lane9-link-no-save': {
+    fields: linkMenuFields,
+    polls: 3143,
+    outcome(rows) {
+      const [, , saveAvailable, menu, choices, waitingState, saveIndex] = rows[3131];
+      const [, , , , , cancelState] = rows[3132];
+      const [sceneId, title, , lastTask] = rows.at(-1);
+      return { sceneId, title, saveAvailable, choices, waitingState, saveIndex: saveIndex | 0,
+        cancelState, menuReplaced: Boolean(lastTask && lastTask !== menu),
+        wireless: rows.some(row => row[9] !== 0) };
+    },
+    expected: { sceneId: 1447, title: 2, saveAvailable: 0, choices: 2, waitingState: 3,
+      saveIndex: -1, cancelState: 1, menuReplaced: true, wireless: false,
+      batteryBaseline: 230, batteryRegion: 6, headerValid: true, dataAreaErased: true, batteryChanged: true },
+    readSetting: readFirstBootBattery,
+  },
+  'lane9-link-unlock-input': {
+    fields: linkMenuFields,
+    polls: 1872,
+    outcome(rows) {
+      const [, , , , initialChoices, , , pendingKeys, initialAccepted] = rows[1869];
+      const [sceneId, title, saveAvailable, , choices, state, , history, accepted, wireless] = rows.at(-1);
+      return { sceneId, title, saveAvailable, initialChoices, pendingKeys, initialAccepted,
+        choices, state, history, accepted, wireless: Boolean(wireless) };
+    },
+    expected: { sceneId: 6595, title: 2, saveAvailable: 1, initialChoices: 3, pendingKeys: 15,
+      initialAccepted: 0, choices: 3, state: 0, history: 0, accepted: 1, wireless: false },
   },
   'lane9-rfu-no-adapter': {
     fields: menuFields,
