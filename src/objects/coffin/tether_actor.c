@@ -1557,7 +1557,6 @@ void TetherActor_InitBodyFromScript(struct TetherActor *actor)
 {
     s32 found = Script_SeekToKeyword('p');
     struct ContactPosition *position;
-    struct TetherBodyConfig *config;
     u32 displayKind;
     if (found) {
         actor->savedPosition.x = Script_GetValue();
@@ -1572,33 +1571,32 @@ void TetherActor_InitBodyFromScript(struct TetherActor *actor)
     actor->savedPosition.y =
         SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position);
 
-    *(struct ContactPosition *)actor->display.animation.position = actor->savedPosition;
+    actor->display.animation.position->world = actor->savedPosition;
     actor->origin = actor->savedPosition;
     actor->targetPosition = actor->savedPosition;
     SceneBody_Init(&actor->bodyConfig, actor->entry, &actor->savedPosition, 0, 6, actor);
     displayKind = actor->display.animation.kind;
-    config = &actor->bodyConfig;
     if (displayKind != 0) {
         if (displayKind == 1)
-            SceneBody_SetSprite(config, &actor->display.animation.resource.sequence.sprite);
+            SceneBody_SetSprite(&actor->bodyConfig, &actor->display.animation.resource.sequence.sprite);
         else if (displayKind == 2)
-            SceneBody_SetKeyframeDisplay(config,
+            SceneBody_SetKeyframeDisplay(&actor->bodyConfig,
                                          &actor->display.animation.resource.keyframes.sprite);
     }
     actor->bodyConfig.angle = ((actor->heading + 5) & 7) << 5;
     actor->interactionProbe.bodyId = actor->bodyConfig.id;
     if (actor->kind != 3) {
         if (!actor->kindValue)
-            SceneActorContacts_RegisterNode(actor->auxiliaryRegistration, config, 1);
+            SceneActorContacts_RegisterNode(actor->auxiliaryRegistration, &actor->bodyConfig, 1);
         else
-            SceneActorContacts_RegisterNode(actor->auxiliaryRegistration, config, 4);
+            SceneActorContacts_RegisterNode(actor->auxiliaryRegistration, &actor->bodyConfig, 4);
         actor->auxiliaryRegistered = 1;
     }
     if (actor->kind == 9) {
         CellObject_Init(&actor->movementProbeStorage, &actor->position);
         actor->movementProbe = &actor->movementProbeStorage;
     }
-    TerrainOverlay_QueueAddActor(config);
+    TerrainOverlay_QueueAddActor(&actor->bodyConfig);
 }
 
 struct ContactCollider;
