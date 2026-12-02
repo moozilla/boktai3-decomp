@@ -420,3 +420,18 @@ The four palette examples in the frontier use animation phases 11 and
 reverse fade. The script registry index found no procedures issuing
 either command, and the nine tested Options tutorial choices did not
 call the palette callbacks during the sampled playback.
+
+## Frontier follow-up — Otenko's epilogue animation
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-otenko-epilogue.json).
+Continue the Best Ending checkpoint 0085 in scene 6612 and advance
+the text with A. The entrance starts director 145. At step 40 Otenko
+receives command 18, selects state 0x18, and reaches
+`Otenko_UpdateAnimation21` (081CEB58). The port first enters the
+callback at poll **5005**, with scene actor 40190 at
+**(1529, 1024, 2859)**. The ROM execution map includes its original body.
+
+The `portcov-v3` replay matches through poll **5292** in scene **6616**
+after story advances from **192** to **193**. At closing the saved life
+is **460**, input is A, and presence **3** reflects the absent player
+slot. Director tables 107 and 144 also send command 18 to Otenko.
