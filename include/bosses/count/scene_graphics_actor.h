@@ -17,6 +17,12 @@ struct Player;
  * `groundEffect`'s contents as far as this unit's evidence goes; its full
  * extent is still unknown past 0x9E0. Field names are provisional
  * (confidence=low). */
+/* Provisional names from the Count action playback and recovery handlers. */
+enum CountActionState {
+    COUNT_ACTION_REPEAT_PLAYBACK = 3,
+    COUNT_ACTION_SELECT_RECOVERY_VARIANT = 17,
+};
+
 struct SceneActorGraphics {
     s16 scale, scaleMin, scaleMax, scaleStep; /* 0x344: SceneActorGraphics_OscillateScale. */
     u16 paletteFlashFrames;                   /* 0x34C: set when a hit is blocked. */
