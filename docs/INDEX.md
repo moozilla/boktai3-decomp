@@ -245,7 +245,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/history/2026-11-26.md](../docs/history/2026-11-26.md) | Work log, 2026-11-26 | #actors #autopilot #bosses #camera #compiler #effects #engine #link #matching #menu #minigames #monster #monsters #phase3 #player #port #scene #script #scripts #system #terrain #tooling #tools #types #ui #verification | 25 |
 | [docs/history/2026-11-27.md](../docs/history/2026-11-27.md) | Work log, 2026-11-27 | #compiler #phase3 #tooling | 1 |
 | [docs/history/2026-12-01.md](../docs/history/2026-12-01.md) | Work log, 2026-12-01 | #actors #coverage #port #scripts #tooling | 1 |
-| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | 2026-12-02 | #armor #coverage #nidhoggr #port #ratatosk #tether #verification | 1 |
+| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | 2026-12-02 | #armor #coverage #hresvelgr #nidhoggr #port #ratatosk #tether #verification | 2 |
 | [docs/history/HANDOFF_2026-10-23.md](../docs/history/HANDOFF_2026-10-23.md) | Handoff: current state and how to continue | #process | 14 |
 | [docs/history/MANAGER_HANDOFF_2026-10-19.md](../docs/history/MANAGER_HANDOFF_2026-10-19.md) | Manager handoff (2026-10-19) | #process #tooling | 6 |
 | [docs/history/README.md](../docs/history/README.md) | Handoff history |  | 17 |
@@ -299,6 +299,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/codex-centipede-armor-cleanup_2026-11-26.md](../notes/codex-centipede-armor-cleanup_2026-11-26.md) | Centipede and Armor actor cleanup | #monsters #types #phase3 #matching | 3 |
 | [notes/codex-earth-armor-approach_2026-12-02.md](../notes/codex-earth-armor-approach_2026-12-02.md) | Earth Armor approach conformance in scene 3466 | #port #coverage #armor #verification | 2 |
 | [notes/codex-high.md](../notes/codex-high.md) | Codex high: task 0808AF38 | #matching #ghoul #slime #register-pinning | 244 |
+| [notes/codex-hresvelgr-shot-conformance_2026-12-02.md](../notes/codex-hresvelgr-shot-conformance_2026-12-02.md) | Hresvelgr shot conformance in scene 3588 | #port #coverage #hresvelgr #verification | 2 |
 | [notes/codex-link-system-engine-script_2026-11-26.md](../notes/codex-link-system-engine-script_2026-11-26.md) | Link play and shared runtime recovery | #link #system #engine #script #types #matching #phase3 | 5 |
 | [notes/codex-low.md](../notes/codex-low.md) | Task 080D812C — 2026-10-20 | #matching #dog | 376 |
 | [notes/codex-medium.md](../notes/codex-medium.md) | Codex medium worker: task 080D6FDC | #matching #scene-actor #terrain #mummy #dog | 476 |
