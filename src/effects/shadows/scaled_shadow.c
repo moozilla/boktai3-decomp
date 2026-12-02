@@ -60,12 +60,12 @@ void ScaledShadow_Update(struct ScaledShadow *shadow)
     else {
         struct SceneVec *source = shadow->source;
         struct ShadowTerrainCell *terrain = ShadowTerrain_Cell(index);
-        int slope = terrain->height >> 4, y = (terrain->height & 15) << 8;
+        int slope = terrain->height >> SHADOW_TERRAIN_SLOPE_SHIFT, y = (terrain->height & SHADOW_TERRAIN_HEIGHT_MASK) << SHADOW_TERRAIN_HEIGHT_SHIFT;
         switch (slope) {
-            case 1:
+            case SHADOW_TERRAIN_SLOPE_Z:
                 y -= (u8)source->z;
                 break;
-            case 2:
+            case SHADOW_TERRAIN_SLOPE_X:
                 y -= (u8)source->x;
                 break;
         }
