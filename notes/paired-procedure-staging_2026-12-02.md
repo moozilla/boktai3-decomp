@@ -360,3 +360,16 @@ After the alternate entrance has initialized, both engines invoke
 `Hresvelgr_Create` (081A3270). The new body is 49271, mode 5, at
 (2944, 512, 1762) through poll 1412. Both omitted-command controls
 keep that body absent.
+
+## Vanargand arena exit
+
+[The arena exit replay](../tools/portcov/recipes/vanargand-arena-exit.json)
+uses stock checkpoint 0070 in scene 6165. Parent 13052 installs 6171
+as the exit callback. The door routine requires the arrival flag at
+`vars+0x6E` bit 1 to be clear. The port probe observed its release at
+poll 1414, after ordinary scene setup. The staged call after 1415
+uses the original callback early with the full 8004/8004 boss gauge.
+
+Both engines load scene 6160 and the same arrival path. The player
+reaches (1344, 256, 1152) and remains there at poll 1460. Both fresh
+controls stay at (1280, 256, 1280) in the original arena.
