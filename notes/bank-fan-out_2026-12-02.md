@@ -214,3 +214,15 @@ The movie then reaches 6559 at poll 7591 and the Sealed Prison in 2698
 at poll 8002. The field player returns with 50 life at poll 8007 and
 holds that state through poll 8866. Both engines reproduce all eight
 assertions in the recipe.
+
+## Iron Armor contact and damage
+
+[Iron Armor combat](../tools/portcov/recipes/bank0010-iron-fight.json)
+starts in the Lifeless Town corridor at story 43, then heads north into
+3095 at poll 1864. Iron Armor, instance 90, is present with 544 HP at
+poll 1869. The player takes two 21-point hits before closing in and
+landing three sword hits. Iron Armor has 475 HP and the player has
+93 life at the neutral closing poll 4008. Both engines reproduced the
+same actor, HP and positions. The paired trace includes
+`Armor_SelectTimedAttack`, `Armor_SetPlanarVelocity`, and
+`Armor_ReceiveColliderContact`.
