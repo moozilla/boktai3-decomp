@@ -862,3 +862,25 @@ named confirmation and transition bodies. Supplemental observations
 also agree from poll **1700** through the end for all sixteen slots
 and currency. The accessory samples read `02000710+160:20`, the item
 samples read `02000710+a0:20`, and both read `02000710+7b0:2`.
+
+## Frontier follow-up — Vanargand Head sprite trail
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-vanargand-head-sprite-trail.json).
+Continue bike checkpoint 0071 and advance the dialogue with A until
+Vanargand Head takes its periodic attack state. The port first enters
+the periodic sequence (081EE130) at poll **7075** and the offset
+emitter (081ECBC0) at **7135**. At **7135**, the first motion trail
+occupies slot 0. The impact callback (081F2534) runs at **7181**,
+the trail releases at **7182**, and the separate impact sprite
+destructor (081F2BFC) runs at **7205**. Both engines execute all
+rank-55 trail bodies.
+
+The `portcov-v3` replay agrees through poll **7403** in scene
+**6322**, story **189**, with Vanargand Head at **1,000 HP**,
+saved player life **460**, no on-foot player actor, and zero keys.
+Read-only samples of head health, trail occupancy, state, fixed-point
+position, and age agree at each poll from **7050** through closing.
+The first trail releases slot 0 before the second spawns at **7195**,
+and all four completed trails free the same slot. A fifth trail is
+active at closing. The sampled memory regions are
+`0200ccf8:2,0200d2bc:4,0200d2c4:10,0200d348:4`.
