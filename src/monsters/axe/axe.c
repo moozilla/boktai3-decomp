@@ -3360,7 +3360,7 @@ void SceneActor_UpdateBehaviorCallbacks(struct ChaseActor *);
 
 s32 Axe_OnRender(struct ChaseActor *actor)
 {
-    actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
+    SceneActorChase_TrackPlayer(actor);
     SceneActor_UpdateBehaviorCallbacks(actor);
     return 0;
 }
