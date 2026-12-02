@@ -209,3 +209,22 @@ test('the outdoor Pile Driver displays its active sprite at the room anchor', {
   assert.equal(rows[10], 1, 'the panel enables its sprite by the next poll');
   assert.ok(rom.entries.includes(0x0805bcec), 'both engines entered the original sprite initializer');
 });
+
+test('the Count purification callback dims the display while the gauge stays empty', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0016.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/count-purification-fade.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/purification-test-'));
+  const save = path.join(out, 'battery.sav');
+  execFileSync(process.env.PYTHON || 'python3', ['tools/assets/saves.py', 'derive',
+    spec.derivation, path.join(bank, `${spec.checkpoint}.sav`), save], { cwd: root });
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.deepEqual(rom.outcome.before.fadeLevels, [64, 64]);
+  assert.deepEqual(rom.outcome.after.fadeLevels, [47, 47]);
+  assert.deepEqual(rom.control.after.fadeLevels, [64, 64]);
+  const rows = fs.readFileSync(path.join(out, 'rom', 'values.bin'));
+  assert.equal(rows.length, (2510 - 2474 + 1) * 16);
+  assert.deepEqual([0, 4, 8, 12].map(n => rows.readInt32LE(rows.length - 16 + n)), [0, 2000, 47, 47]);
+});

@@ -9,6 +9,8 @@ const SCRIPT_TABLE = 0x02000438, SCRIPT_VM = 0x02000610;
 const ARGUMENTS = 0x02880000; // Testbench argument scratch, outside GBA game RAM.
 const GAME_STATE_PTR = 0x02000710;
 const STORED_ENERGY_OFFSET = 0x618, STORED_ENERGY_BYTES = 8;
+const BG_FADE_LEVEL = 0x03004da0, OBJ_FADE_LEVEL = 0x030051d4;
+const FADE_LEVEL_BYTES = 8;
 const SCENE_BODY_REGISTRY = 0x030025f8, SCENE_BODY_BYTES = 8;
 const WARP_CIRCLE_PTR = 0x02000118, WARP_CIRCLE_LIFT = 0x368, WARP_CIRCLE_ABSENT = 255;
 const RESULT_TASK_LIST = 0x03005280 + 11 * 8, RESULT_MENU_BYTES = 8;
@@ -23,7 +25,7 @@ function observes(review, field) {
   return review && (Object.hasOwn(review.before, field) || Object.hasOwn(review.after, field));
 }
 
-function storedEnergyAt(bytes, offset) {
+function signedPairAt(bytes, offset) {
   return [bytes.readInt32LE(offset), bytes.readInt32LE(offset + 4)];
 }
 
@@ -185,6 +187,7 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
   let applied = 0, executing = false, error;
   const staged = [];
   const gauge = observes(review, 'storedEnergy') ? [] : undefined;
+  const fade = observes(review, 'fadeLevels') ? [] : undefined;
   const bodies = review?.before.sceneBody ? [] : undefined;
   const warp = observes(review, 'warpCircleLift') ? [] : undefined;
   const resultMenu = observes(review, 'resultMenu') ? [] : undefined;
@@ -226,6 +229,12 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
           error ??= `Missing stored energy gauge at input poll ${frames.length}`;
         else gauge.push(Buffer.from(new Uint8Array(memory.buffer, state + STORED_ENERGY_OFFSET, STORED_ENERGY_BYTES)));
       }
+      if (fade) {
+        const levels = Buffer.alloc(FADE_LEVEL_BYTES);
+        levels.writeInt32LE(memory.getInt32(BG_FADE_LEVEL, true), 0);
+        levels.writeInt32LE(memory.getInt32(OBJ_FADE_LEVEL, true), 4);
+        fade.push(levels);
+      }
       if (bodies) {
         const body = projectSceneBody(memory, review.before.sceneBody);
         if (body) bodies.push(body);
@@ -260,7 +269,8 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
   return {
     observations() {
       return { input, frames, samples: samples.subarray(0, frames.length * SAMPLE_BYTES),
-        applied, staged, error, gauge: gauge && Buffer.concat(gauge), bodies: bodies && Buffer.concat(bodies),
+        applied, staged, error, gauge: gauge && Buffer.concat(gauge), fade: fade && Buffer.concat(fade),
+        bodies: bodies && Buffer.concat(bodies),
         warp: warp && Buffer.from(warp), resultMenu: resultMenu && Buffer.concat(resultMenu),
         head: head && Buffer.concat(head), pileSprite: pileSprite && Buffer.concat(pileSprite) };
     },
@@ -319,7 +329,7 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
 
 const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4, position: 4 };
 
-function checkOutcome({ samples, frames, gauge, bodies, warp, resultMenu, head, pileSprite }, { beforeTick, closeTick, before, after }) {
+function checkOutcome({ samples, frames, gauge, fade, bodies, warp, resultMenu, head, pileSprite }, { beforeTick, closeTick, before, after }) {
   const outcome = {};
   if (closeTick !== frames.length - 1) throw new Error(`Expected closing poll ${closeTick}, got ${frames.length - 1}`);
   for (const [phase, tick, expected] of [['before', beforeTick, before], ['after', closeTick, after]]) {
@@ -329,7 +339,8 @@ function checkOutcome({ samples, frames, gauge, bodies, warp, resultMenu, head, 
     outcome[phase] = { tick };
     for (const [key, value] of Object.entries(expected)) {
       let actual;
-      if (key === 'storedEnergy') actual = storedEnergyAt(gauge, (tick - beforeTick) * STORED_ENERGY_BYTES);
+      if (key === 'storedEnergy') actual = signedPairAt(gauge, (tick - beforeTick) * STORED_ENERGY_BYTES);
+      else if (key === 'fadeLevels') actual = signedPairAt(fade, (tick - beforeTick) * FADE_LEVEL_BYTES);
       else if (key === 'warpCircleLift') actual = warpCircleLiftAt(warp, tick - beforeTick);
       else if (key === 'resultMenu') actual = resultMenuAt(resultMenu, (tick - beforeTick) * RESULT_MENU_BYTES);
       else if (key === 'headForeground') actual = headForegroundAt(head, (tick - beforeTick) * HEAD_FOREGROUND_BYTES);
@@ -350,9 +361,13 @@ function scriptFor({ ticks, time, solar, solarLog, review }, commands, input, ke
   const lines = ['trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
     `fasttick ${input.toString(16)}`, `${PROJECTION} ${keys.length} ${mode}`,
     ...commands.map(({ afterTick, procedure, args = [] }) => ['covcall', afterTick, procedure, ...args].join(' '))];
+  const regions = [];
   if (observes(review, 'storedEnergy'))
-    lines.push(`tickdump stored-energy ${review.beforeTick}:${review.closeTick + 1} ` +
-      `${GAME_STATE_PTR.toString(16)}+${STORED_ENERGY_OFFSET.toString(16)}:${STORED_ENERGY_BYTES}`);
+    regions.push(`${GAME_STATE_PTR.toString(16)}+${STORED_ENERGY_OFFSET.toString(16)}:${STORED_ENERGY_BYTES}`);
+  if (observes(review, 'fadeLevels'))
+    regions.push(`${BG_FADE_LEVEL.toString(16)}:4`, `${OBJ_FADE_LEVEL.toString(16)}:4`);
+  if (regions.length)
+    lines.push(`tickdump values ${review.beforeTick}:${review.closeTick + 1} ${regions.join(',')}`);
   if (review?.before.sceneBody) {
     const [id, mode] = review.before.sceneBody;
     lines.push(`covbody ${review.beforeTick} ${review.closeTick} ${id} ${mode}`);
@@ -391,23 +406,35 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
     const samples = fs.readFileSync(dump);
     const result = validateRom(observations, samples, footer, keys.length, commands.length);
     if (result.status !== 'match') return result;
-    const supplemental = [
-      [observations.gauge, 'stored-energy.bin', 'storedEnergy', STORED_ENERGY_BYTES, storedEnergyAt],
+    const values = [
+      [observations.gauge, 'storedEnergy', STORED_ENERGY_BYTES],
+      [observations.fade, 'fadeLevels', FADE_LEVEL_BYTES],
+    ].filter(([bytes]) => bytes);
+    const stride = values.reduce((size, [, , bytes]) => size + bytes, 0);
+    let column = 0;
+    const supplemental = values.map(([bytes, field, size]) => {
+      const measurement = [bytes, 'values.bin', field, size, signedPairAt, stride, column];
+      column += size;
+      return measurement;
+    });
+    supplemental.push(
       [observations.bodies, 'scene-body.bin', 'sceneBody', SCENE_BODY_BYTES, sceneBodyAt],
       [observations.warp, 'warp-circle-lift.bin', 'warpCircleLift', 1, warpCircleLiftAt],
       [observations.resultMenu, 'result-menu.bin', 'resultMenu', RESULT_MENU_BYTES, resultMenuAt],
       [observations.head, 'head-foreground.bin', 'headForeground', HEAD_FOREGROUND_BYTES, headForegroundAt],
       [observations.pileSprite, 'pile-driver-sprite.bin', 'pileDriverSprite', PILE_SPRITE_BYTES, pileDriverSpriteAt],
-    ];
-    for (const [bytes, filename, field, size, describe] of supplemental) {
+    );
+    for (const [bytes, filename, field, size, describe, rowSize = size, rowOffset = 0] of supplemental) {
       if (!bytes) continue;
       const observed = fs.readFileSync(path.join(out, filename));
-      if (observed.length !== bytes.length) return reject('incomplete', `Missing ${field} observations`);
-      for (let offset = 0; offset < observed.length; offset += size) {
-        if (bytes.subarray(offset, offset + size).equals(observed.subarray(offset, offset + size))) continue;
-        const tick = replay.review.beforeTick + offset / size;
+      const rows = bytes.length / size;
+      if (observed.length !== rows * rowSize) return reject('incomplete', `Missing ${field} observations`);
+      for (let row = 0; row < rows; row++) {
+        const offset = row * size, romOffset = row * rowSize + rowOffset;
+        if (bytes.subarray(offset, offset + size).equals(observed.subarray(romOffset, romOffset + size))) continue;
+        const tick = replay.review.beforeTick + row;
         return reject('different', `${field} differs`, { tick, frame: observations.frames[tick],
-          changes: { [field]: { port: describe(bytes, offset), rom: describe(observed, offset) } } });
+          changes: { [field]: { port: describe(bytes, offset), rom: describe(observed, romOffset) } } });
       }
     }
     if (!commands.length) return result;

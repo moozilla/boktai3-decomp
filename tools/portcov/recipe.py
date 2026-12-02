@@ -6,6 +6,11 @@ def _position(value):
             and all(type(coord) is int and -32768 <= coord <= 32767 for coord in value))
 
 
+def _signed_pair(value):
+    return (isinstance(value, list) and len(value) == 2
+            and all(type(word) is int and -(1 << 31) <= word < (1 << 31) for word in value))
+
+
 def _witness(movie, commands):
     witness = movie.get('stageWitness')
     if witness is None:
@@ -21,7 +26,7 @@ def _witness(movie, commands):
     # These are the presence-aware scalar fields of portcov-v1.
     limits = {'scene': (1, 0xffffffff), 'story': (-32768, 32767),
               'life': (-32768, 32767), 'playerLife': (0, 65535)}
-    supplemental = {'position', 'storedEnergy', 'sceneBody', 'warpCircleLift', 'resultMenu', 'headForeground',
+    supplemental = {'position', 'storedEnergy', 'fadeLevels', 'sceneBody', 'warpCircleLift', 'resultMenu', 'headForeground',
                     'pileDriverSprite'}
     body_selectors = []
     for phase in ('before', 'after', 'without'):
@@ -34,11 +39,10 @@ def _witness(movie, commands):
             raise ValueError('invalid stageWitness observation value')
         if 'position' in fields and not _position(fields['position']):
             raise ValueError('position must be three signed 16-bit coordinates')
-        if 'storedEnergy' in fields:
-            gauge = fields['storedEnergy']
-            if (not isinstance(gauge, list) or len(gauge) != 2
-                    or any(type(word) is not int or not -(1 << 31) <= word < (1 << 31) for word in gauge)):
-                raise ValueError('storedEnergy must be a signed 32-bit current and maximum pair')
+        if 'storedEnergy' in fields and not _signed_pair(fields['storedEnergy']):
+            raise ValueError('storedEnergy must be a signed 32-bit current and maximum pair')
+        if 'fadeLevels' in fields and not _signed_pair(fields['fadeLevels']):
+            raise ValueError('fadeLevels must be a signed 32-bit background and object pair')
         lift = fields.get('warpCircleLift')
         if lift is not None and (type(lift) is not int or not 0 <= lift <= 24):
             raise ValueError('warpCircleLift must be null or an integer from 0 to 24')

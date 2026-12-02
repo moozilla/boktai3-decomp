@@ -500,3 +500,26 @@ keep the sprite absent. The paired observer checks the native task
 callbacks and samples only the active, enabled sprite in outdoor mode.
 The later arena interaction begins with a different original procedure,
 6183, and needs the native purification setup.
+
+## Count purification closing fade
+
+[The closing fade recipe](../tools/portcov/recipes/count-purification-fade.json)
+derives bank 0016 to scene 6195, entrance 102, story 59, the indoor
+arena documented in the [Pile Driver identification](unit-identities_2026-11-25.md#pile-driver).
+Only those three save fields change. During room setup, procedure 6199
+calls 6183, creating the indoor Pile Driver with the Count tethered and
+the original purification scripts registered.
+
+The normal input prefix advances the room's dialogue with A. The
+attached actor stays live while the empty 0/2000 gauge advances the
+device through its completion. In the unstaged probe, the Pile Driver
+calls 6185(8) from its lifecycle at poll 2435 and then 6185(9) from
+its background effect at poll 2530. The recipe stages only 6185(9)
+after poll 2474. The previous fade has finished at level 64, and the
+scene and tethered subject are already initialized.
+
+On both engines the original callback starts the closing fade.
+The background and object levels agree on every sampled poll and reach
+47 at poll 2510. Both fresh omitted controls stay at 64 through that
+poll, 20 polls before the natural callback. The gauge remains at
+0/2000 in all runs.

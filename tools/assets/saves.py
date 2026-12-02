@@ -86,6 +86,11 @@ DERIVATIONS = {
         ("vars", 0x3C, "h", (119,)), ("vars", 0x6E, "B", (0x86,)),
         ("vars", 0x70, "H", (7,)), ("game", 0x5A4, "I", (4387,)),
     )),
+    # Reproduce the Count's purification entrance from the Pile Driver identification.
+    "count-purification": ((6201, 58), (
+        ("vars", 0x3C, "h", (59,)), ("vars", 0x70, "H", (102,)),
+        ("game", 0x5A4, "I", (6195,)),
+    )),
 }
 
 
