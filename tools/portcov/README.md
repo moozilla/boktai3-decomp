@@ -95,6 +95,8 @@ Key masks use the low ten GBA key bits, with A at bit 0. Set `save` to
 `{"checkpoint":"0002","sha256":"…"}`. The optional `solarBaseline` in a
 battery reference is the header adjustment made by Autopilot.
 `skipPollFrames` lists the zero-based video frames with no input poll.
+`tickKeyRuns` can supply the recorded poll inputs directly as pairs of
+`[keyMask, inputPollCount]`, as in the checkpoint recordings.
 `solar` lists `[videoFrame, rawSensorValue]` changes. These fields
 use the same definitions as the archived movies.
 
@@ -106,6 +108,10 @@ at the same boundary run in list order. Use a procedure that returns within
 the scheduler boundary, and leave at least one later input poll in the movie.
 A movie with no commands is play evidence. Testbench operations that execute
 only on the port are port-only evidence.
+
+[Tutorial Otenko](recipes/tutorial-otenko-controller.json) is a staged-on-both
+example. It loads bank 0086, invokes procedure 1482 to create and configure the
+controller, then lets the scheduler run the controller and its motion callbacks.
 
 - Add a runnable testbench module under `tools/testbench/examples/` or extend
   the committed testbench catalog. Existing menu and actor fixtures are picked
