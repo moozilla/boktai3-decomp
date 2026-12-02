@@ -5,7 +5,7 @@ export default {
   title: 'Sabata - Sol Flare breaks the first phase',
   save: sunlight.save,
   witnesses: sunlight.witnesses,
-  *play(p) {
+  *play(p, { continuous = false } = {}) {
     if (!(yield* sunlight.play(p))) return false;
     const boss = () => p.observe().enemies.find(actor => actor.kind === 'Sabata');
     const player = () => p.status().player;
@@ -23,7 +23,8 @@ export default {
       return (yield* p.until(rested, 145)) && boss()?.life === remaining && p.life === 280;
     };
 
-    p.beginSegment();
+    if (!continuous) p.beginSegment();
+    const before = p.summary();
     p.beginFight('Sabata Solar Trance opening');
     p.caption('Enter Solar Trance while Sabata retreats');
     if (!(yield* p.selectAbility(1))) return false;
@@ -47,6 +48,8 @@ export default {
     yield* p.wait(45);
     const complete = boss()?.life === 805 && p.life === 280;
     p.endFight(complete);
-    return complete && p.frame - start <= 450 && p.summary().strikes === 2 && p.summary().connected === 2;
+    const score = p.summary();
+    return complete && p.frame - start <= 450 &&
+      score.strikes - before.strikes === 2 && score.connected - before.connected === 2;
   },
 };

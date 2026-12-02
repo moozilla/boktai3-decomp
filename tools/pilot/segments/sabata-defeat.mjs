@@ -6,8 +6,8 @@ export default {
   title: 'Sabata - the last lunge',
   save: opening.save,
   witnesses: opening.witnesses,
-  *play(p) {
-    if (!(yield* opening.play(p))) return false;
+  *play(p, { continuous = false } = {}) {
+    if (!(yield* opening.play(p, { continuous }))) return false;
     const start = p.frame;
     const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Sabata');
     const walk = function* (x, z) {
@@ -19,7 +19,8 @@ export default {
       return enemy && !(enemy.flags & 4) && Math.hypot(enemy.x - q.x, enemy.z - q.z) < distance &&
         p.status().player?.mode <= 1;
     };
-    p.beginSegment();
+    if (!continuous) p.beginSegment();
+    const before = p.summary();
     p.beginFight('Sabata final phase');
     if (!(yield* evadeFirstOrbRing(p, boss, start)) ||
         !(yield* p.until(() => openingAt(235), 200))) return false;
@@ -48,6 +49,6 @@ export default {
     yield* p.wait(32);
     const score = p.summary();
     return p.scene === 4227 && p.story === 113 && p.life === 280 &&
-      score.strikes === 6 && score.connected === 6;
+      score.strikes - before.strikes === 6 && score.connected - before.connected === 6;
   },
 };

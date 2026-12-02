@@ -46,6 +46,12 @@ a third swing after the kill. The final fight has 6/6 contacts with
 zero exposure and damage across 1,040 measured polls. The original
 ROM agrees for 7,312 polls, ending in scene 4227 at story 113.
 
+The full-battle scorecard covers the same bank 0033 controller stream
+from the first lunge. It includes the deliberate guard touch in its
+11 contacts and measures zero exposure or damage across all phases.
+The footage covers the sunlight lures, Solar Trance, ice traps and
+last sword counters. The existing ledger recipe drives both takes.
+
 The Hresvelgr barrage divergence had an earlier cause. At poll 3500 the
 original ROM has a live projectile pool at 0x0200F424. The stock port
 has a null pointer. The initializer falls through with the positive

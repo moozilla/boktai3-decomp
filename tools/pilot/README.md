@@ -29,6 +29,7 @@ node tools/pilot/run.mjs play tools/pilot/segments/sabata-sunlit-lunge.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/sabata-return-to-sun.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/sabata-orb-volleys.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/sabata-defeat.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/sabata-full-battle.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/nidhoggr-deck-cannons.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/nidhoggr-duel.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-side-door.mjs
@@ -106,6 +107,8 @@ the switch with one shot.
 The Sabata recipes sidestep the opening lunge, draw later passes through
 the sunlit patch, cross the ice lanes and defeat him at full life. An
 alternate recording shows how to evade a second summoned orb volley.
+The full-battle take keeps one score across all of Sabata's phases and
+includes the dialogue and return to the previous room.
 The Nidhoggr recipe defeats the interior form by spacing each sword attack
 until its damage collider opens.
 The exterior recipes clear both waves between sweeps, then cross the
@@ -115,8 +118,9 @@ dialogue and duel. It records and scores the entire encounter in one movie.
 The typed Nidhoggr observation distinguishes the deck and interior forms.
 On deck it includes the current behavior, bridge phase, and each living
 part or weak point's position, HP and collider state.
-Clips start at the first action caption in the measured segment and
-play at normal speed for up to one minute.
+Clips play at normal speed. Most start at the first action caption in the
+measured segment and run for up to a minute. Full-battle clips use excerpts
+from across the encounter.
 The ledger recipes and reviewed endpoints are listed in [Pilot coverage
 recipes](coverage.md).
 

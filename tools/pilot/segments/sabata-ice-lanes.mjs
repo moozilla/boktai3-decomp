@@ -5,15 +5,16 @@ export default {
   title: 'Sabata - around the ice lanes',
   save: opening.save,
   witnesses: opening.witnesses,
-  *play(p) {
-    if (!(yield* opening.play(p))) return false;
+  *play(p, { continuous = false } = {}) {
+    if (!(yield* opening.play(p, { continuous }))) return false;
     const start = p.frame;
     const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Sabata');
     const walk = function* (x, z) {
       return (yield* p.act('walk', { x, z, frames: 100, tolerance: 19 })).ok && p.life === 280;
     };
     const landing = () => boss()?.tell === 'Sabata_UpdateDelayedFinish' && !(boss().flags & 4);
-    p.beginSegment();
+    if (!continuous) p.beginSegment();
+    const before = p.summary();
     p.beginFight('Sabata ice lanes');
     p.caption('Wait for Sabata to raise the ice traps');
     yield* p.wait(27);
@@ -56,6 +57,7 @@ export default {
     const complete = boss()?.life === 402 && p.life === 280;
     p.endFight(complete);
     const score = p.summary();
-    return complete && p.frame - start <= 1225 && score.strikes === 3 && score.connected === 3;
+    return complete && p.frame - start <= 1225 &&
+      score.strikes - before.strikes === 3 && score.connected - before.connected === 3;
   },
 };

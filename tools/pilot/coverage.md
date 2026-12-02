@@ -270,6 +270,23 @@ saved and active life 280, position (2432, 256, 3570), neutral keys and
 all three presence bits. The projection agrees across 7,312 polls.
 The 11.83-second clip is `build/pilot/video/sabata-defeat.mp4`.
 
+## Sabata full battle
+
+`tools/pilot/segments/sabata-full-battle.mjs` keeps the score from
+the opening lunge to the return to scene 4227. It records six sunlight
+hits, two Sol Flares, Sol Prominence, and the timed sword sequence.
+Django closes at 280/280 with 11/11 attack contacts, including the
+deliberate guard touch. Across 5,545 player-present frames he takes
+zero damage, spends zero frames in measured attack areas, and uses
+no healing.
+
+The native comparison includes Sabata's HP at each of 5,549 measured
+polls. The full-battle measurement begins at poll 1761. Both takes use
+the same `pilot-sabata-defeat.json` ledger recipe because the input,
+sensor settings, and closing poll 7311 are identical. The 33.9-second
+video uses six excerpts at full speed. See
+`build/pilot/video/sabata-full-battle.mp4`.
+
 ## Hresvelgr boundary pass
 
 `pilot-hresvelgr-boundary-pass.json` starts from bank 0023 and follows
