@@ -65,7 +65,7 @@ void Otenko_UpdateProjectedMove(void *ctx, struct OtenkoActor *npc, s32 tick)
                     projectTarget(npc);
                     npc->animationPhase++;
                 } else {
-                    struct PackedContactVector position;
+                    struct ContactPosition position;
                     position.x = interpolate(npc->savedPosition.x, npc->target.x,
                                              effect->dashDuration, tick);
                     position.y = interpolate(npc->savedPosition.y, npc->target.y,
@@ -74,7 +74,7 @@ void Otenko_UpdateProjectedMove(void *ctx, struct OtenkoActor *npc, s32 tick)
                                              effect->dashDuration, tick);
                     facing(npc, npc->targetAngle);
                     Actor_PlayAnimationEntry(npc, 3, 1, 0, 4);
-                    project(npc, (struct ContactPosition *)&position);
+                    project(npc, &position);
                 }
                 break;
             case 1:
