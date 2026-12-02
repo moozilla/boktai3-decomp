@@ -44,6 +44,9 @@ for (let tick = 0; tick < keys.length; tick++) {
       actor.family === family && actor.type === target.type && (boss || actor.id === target.id));
     assert.equal(actors.length, 1, `Missing or ambiguous ${family} actor at poll ${tick}`);
     assert.equal(actors[0].hp, target.hp, `Wrong ${family} actor life at poll ${tick}`);
+    if (target.partHp) {
+      assert.deepEqual(actors[0].partHp, target.partHp, `Wrong ${family} part life at poll ${tick}`);
+    }
     sampleIndex++;
   }
   offset += size;
