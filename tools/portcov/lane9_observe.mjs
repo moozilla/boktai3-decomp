@@ -27,8 +27,9 @@ const rtcFields = [[0x03005430, 4], [0x03005434, 4], [0x03005460, 4], [0x0300546
 const bikeFields = [scene, [0x020005dc, 4], [linkSession, 4], [linkSession, 1, 0x1c],
   [linkSession, 2, 0x1a], [0x020001d0, 4]];
 const bikeWaiting = { sceneId: 6339, selection: 0, session: true, participants: 0, record: false };
-const weekdayFields = [scene, [0x02000700, 2, 0x28c], [0x03005438, 1],
-  [0x020000dc, 4, 0x1a4], [0x020000dc, 2, 0x180]]; // GCL weekday result and message table/index
+const messageFields = [[0x020000dc, 4, 0x1a4], [0x020000dc, 2, 0x180]]; // MessageWindow table and index
+const weekdayFields = [scene, [0x02000700, 2, 0x28c], [0x03005438, 1], ...messageFields];
+const moonFields = [scene, [0x02000708, 1, 0x171], [0x0300543e, 1], [0x03005446, 1], ...messageFields];
 const fixedFebruaryRtc = { date: 0x20080228, time: 0x3b3b17, rtcDate: 0x04280208,
   rtcHourMinute: 0x5923, rtcSecond: 0x59 };
 
@@ -47,12 +48,21 @@ function titleAtEnd(rows) {
   return { sceneId, title, selection, wireless: Boolean(wireless) };
 }
 
-function weekdayDollAtEnd(rows) {
-  const [sceneId, scriptWeekday, clockWeekday, table, index] = rows.at(-1);
+function messageId(table, index) {
   const rom = fs.readFileSync('baserom.gba');
   const offset = table - 0x08000000;
   assert(offset >= 0 && offset + 3 <= rom.length, 'Expected a live ROM message table');
-  return { sceneId, scriptWeekday, clockWeekday, textId: rom.readUInt16LE(offset + 1) + index };
+  return rom.readUInt16LE(offset + 1) + index;
+}
+
+function weekdayDollAtEnd(rows) {
+  const [sceneId, scriptWeekday, clockWeekday, table, index] = rows.at(-1);
+  return { sceneId, scriptWeekday, clockWeekday, textId: messageId(table, index) };
+}
+
+function moonDollAtEnd(rows) {
+  const [sceneId, doll, lightPhase, moonPhase, table, index] = rows.at(-1);
+  return { sceneId, doll, lightPhase, moonPhase, textId: messageId(table, index) };
 }
 
 const cases = {
@@ -129,6 +139,18 @@ const cases = {
     polls: 2215,
     outcome: weekdayDollAtEnd,
     expected: { sceneId: 2537, scriptWeekday: 1, clockWeekday: 1, textId: 4946 },
+  },
+  'lane9-clock-doll-full-moon': {
+    fields: moonFields,
+    polls: 2781,
+    outcome: moonDollAtEnd,
+    expected: { sceneId: 2537, doll: 2, lightPhase: 5, moonPhase: 4, textId: 4999 },
+  },
+  'lane9-clock-doll-other-moon': {
+    fields: moonFields,
+    polls: 2781,
+    outcome: moonDollAtEnd,
+    expected: { sceneId: 2537, doll: 2, lightPhase: 5, moonPhase: 5, textId: 4996 },
   },
   'lane9-eeprom-save': {
     fields: [scene, [0x030053f8, 1, 8], [game, 2, 0x86e]], // selectedSlot, save result flag

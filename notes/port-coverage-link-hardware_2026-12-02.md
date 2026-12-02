@@ -19,6 +19,8 @@ incomplete run.
 | `lane9-rtc-fixed-date.json` | At poll 37 the game clock and hardware BCD data both represent February 28, 2008 at 23:59:59 UTC. The fixed timestamp is set before power-on. |
 | `lane9-clock-doll-sunday.json` | Inspect the tracked Otenko doll in San Miguel's Home at Sunday noon. The script writes weekday 0 and leaves message 4952 active at poll 2214. |
 | `lane9-clock-doll-monday.json` | Play the same controller movie at Monday noon. The script writes weekday 1 and leaves message 4946 active at the same poll. |
+| `lane9-clock-doll-full-moon.json` | Choose Kagenko in the Dolls book, return to Home, and inspect it at midnight. Night phase 5 and moon phase 4 select message 4999 at poll 2780. |
+| `lane9-clock-doll-other-moon.json` | Play the same Kagenko movie at midnight one day later. Moon phase 5 selects message 4996 at the same poll. |
 | `lane9-eeprom-save.json` | Continue checkpoint 0034 in White Forest and complete both save confirmations. The success flag is set and the slot changes from 0 to 1 at closing poll 2266. Both output batteries retain slot 1. |
 | `lane9-stop-return.json` | Accept the Sleep prompt in scene 4025. Both headless engines report the resume flag at poll 2115. At closing poll 2157 the display is active and keypad control has been cleared. |
 
@@ -137,6 +139,14 @@ side, and presses A. Procedure 2512 uses the light phase and
 in the fixed UTC date. Each closing observation checks the GCL result
 against the clock weekday and resolves the live message-table reference.
 
+Checkpoint 0049 already owns Kagenko. Enter Home, speak to the attendant,
+open Dolls, set Kagenko as the tracked entry, and leave the book with B.
+Inspect the displayed doll. Procedure 2516 calls
+`SunClock_GetMoonPhaseIndex` (082290E8) at night. Fixed November 5 and 6
+clocks exercise both outcomes while the recorded controller inputs remain
+the same. The observer checks the tracked entry, light and moon phases,
+and the message ID at closing.
+
 ## Headless BIOS Stop return
 
 The Sleep witness pairs `SelectionPanel_WaitThenSleep` (0817610C) and
@@ -164,6 +174,8 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-bike-no-peer.di
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-fixed-date.json build/lane9/rtc
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-doll-sunday.json build/lane9/doll-sunday
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-doll-monday.json build/lane9/doll-monday
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-doll-full-moon.json build/lane9/doll-full-moon
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-doll-other-moon.json build/lane9/doll-other-moon
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-eeprom-save.json build/lane9/eeprom-check
 build/venv/bin/python tools/assets/saves.py info build/lane9/eeprom-check/port.sav build/lane9/eeprom-check/battery.sav
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-stop-return.json build/lane9/stop-check
