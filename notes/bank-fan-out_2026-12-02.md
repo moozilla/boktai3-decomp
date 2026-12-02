@@ -91,6 +91,17 @@ Vanargand sword hit. A fresh replay and outcome check for all lane movies
 can select `^auto/bank[0-9]{4}-`. The checker also rejected a deleted final
 ROM sample and a one-sided life change in a previously completed run.
 
+## Vanargand's drain and release
+
+[Vanargand drain](../tools/portcov/recipes/bank0070-vanargand-drain.json)
+continues the live arena fight from checkpoint 0070. Sword and gun
+attacks lower Vanargand to 6,431 HP at poll 2634. The boss lifts the
+player to y 781 and drains 280 life in five pulses while regaining
+280 HP. The player returns to y 256 and damages the same boss again.
+Both engines finish at poll 3154 with 56 player life and 6,529 boss HP.
+The paired trace runs `Vanargand_UpdateTimedMode13`,
+`VanargandCombat_UpdatePlayerCapture`, and `Vanargand_UpdatePlayerDrain`.
+
 ## Ratatosk fight and the White Forest branch
 
 [Live Ratatosk](../tools/portcov/recipes/bank0064-ratatosk-live.json)
