@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { setFlagsFromString } from 'node:v8';
 import { openSession } from '../../port/agent/session.mjs';
 import { holdTicks, runRom } from '../autopilot/lib/rom.mjs';
@@ -276,6 +277,26 @@ const cases = {
     expected: { sceneId: 3011, story: 38, activeLens: 2, hadFlameOnEntry: false,
       collectedFlameAtStory: 36, flameActiveAtShutter: 2 },
   },
+  'lane9-solar-minimum-staged': {
+    fields: [scene, [0x02000708, 1, 0x35], [0x02000700, 1, 0xf0], [0x02000700, 1, 0x2ad],
+      [game, 2, 0xb4], [game, 2, 0x610], [game, 2, 0x874], [game, 2, 0x876],
+      [0x03005436, 1], ...messageFields],
+    polls: 32906,
+    outcome(rows) {
+      const [doorScene, oldGate, firstPlate, secondPlate] = rows[30494];
+      const [, openGate, , dispatchedPlate] = rows[30495];
+      const [awardScene, , , , emptySlot, , initialIntensity, initialLevel, awardSecond] = rows[31580];
+      const [, , , , receivedItem, , , , , table, index] = rows[31581];
+      const [sceneId, gate, , , finalSlot, minimum, intensity, level] = rows.at(-1);
+      return { doorScene, oldGate: oldGate & 4, firstPlate, secondPlate, openGate: openGate & 4, dispatchedPlate,
+        awardScene, emptySlot, initialIntensity, initialLevel, awardParity: awardSecond & 1, receivedItem,
+        awardText: messageId(table, index), sceneId, gate: gate & 4, finalSlot, minimum, intensity, level };
+    },
+    expected: { doorScene: 3043, oldGate: 0, firstPlate: 1, secondPlate: 0, openGate: 4, dispatchedPlate: 1,
+      awardScene: 3056, emptySlot: 65535, initialIntensity: 0, initialLevel: 0, awardParity: 0,
+      receivedItem: 27, awardText: 181, sceneId: 3056, gate: 4, finalSlot: 65535,
+      minimum: 1, intensity: 6, level: 2 },
+  },
   'lane9-rfu-no-adapter': {
     fields: menuFields,
     polls: 2541,
@@ -516,6 +537,16 @@ assert(file && out && (!mode || mode === '--rom-only'),
 const { fields, outcome, expected, polls, savedSlot, readSetting } =
   cases[path.basename(file, path.extname(file))];
 const recipe = JSON.parse(fs.readFileSync(file));
+const commands = recipe.commands ?? [];
+// Staged ROM replay needs matching port samples to enable the harness scheduler hook.
+let staging, projection;
+if (commands.length) {
+  assert(mode !== '--rom-only', 'Staged recipes need the paired play projection');
+  const override = process.env.BOKTAI3_PORTCOV_MEASURE;
+  const measureUrl = override ? pathToFileURL(path.resolve(override)) : new URL('./measure.mjs', import.meta.url);
+  staging = await import(measureUrl);
+  ({ PROJECTION: projection } = await import(new URL('./projection.mjs', measureUrl)));
+}
 const keys = recipe.keyRuns.flatMap(([key, count]) => Array(count).fill(key));
 const skipped = new Set(recipe.skipPollFrames);
 const frames = Array.from(keys.keys()).filter(frame => !skipped.has(frame));
@@ -564,6 +595,7 @@ function readPort(memory, [address, size, offset]) {
 }
 
 let port;
+let stagedMonitor;
 if (mode !== '--rom-only') {
   const samples = [], observedFrames = [], observedKeys = [];
   let fault;
@@ -574,6 +606,7 @@ if (mode !== '--rom-only') {
       if (line.startsWith('[fatal]') || line.startsWith('[hook ')) fault ??= line;
     },
     onBoot(g, s) {
+      if (staging) stagedMonitor = staging.monitor(s, [], keys.length, undefined, commands);
       const memory = new DataView(s.memory.buffer);
       g.on(input, () => {
         observedFrames.push(s.frame);
@@ -608,8 +641,16 @@ const spec = fields.map(([address, size, offset]) =>
   hex(address) + (offset === undefined ? '' : '+' + hex(offset)) + ':' + hex(size));
 const script = path.join(out, 'harness.txt');
 const lines = ['trace off', `rtc ${Date.parse(recipe.time) / 1000}`,
-  `lux ${recipe.initialSolar}`, `fasttick ${hex(input)}`,
-  `tickdump outcome 0:${frames.length + 1} keyinput ${spec.join(' ')}`];
+  `lux ${recipe.initialSolar}`, `fasttick ${hex(input)}`];
+if (staging) {
+  const observations = stagedMonitor.observations();
+  assert.equal(staging.validatePort(observations, expectedKeys, commands, true), null,
+    'Incomplete staged port projection');
+  fs.writeFileSync(path.join(out, 'portcov-expected.bin'), observations.samples);
+  lines.push(`${projection} ${frames.length} trace`,
+    ...commands.map(({ afterTick, procedure }) => `covcall ${afterTick} ${procedure}`));
+}
+lines.push(`tickdump outcome 0:${frames.length + 1} keyinput ${spec.join(' ')}`);
 let from = 0;
 for (const [tick, value] of changes) {
   lines.push(...holdTicks(expectedKeys.slice(from, tick)), `lux ${value}`);
@@ -617,7 +658,12 @@ for (const [tick, value] of changes) {
 }
 lines.push(...holdTicks(expectedKeys.slice(from)));
 fs.writeFileSync(script, lines.join('\n') + '\n');
-runRom(script, out, { save, render: false });
+runRom(script, out, { save, render: false, coverage: staging ? 'exec' : false });
+if (staging) {
+  const log = fs.readFileSync(path.join(out, 'harness.log'), 'utf8');
+  assert(log.split('\n').includes(`${projection} complete ${frames.length} ${commands.length}`),
+    'Staged ROM projection did not complete');
+}
 
 const raw = fs.readFileSync(path.join(out, 'outcome.bin'));
 const recordBytes = fields.reduce((size, field) => size + field[1], 2);

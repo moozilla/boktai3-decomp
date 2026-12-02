@@ -18,6 +18,7 @@ incomplete run.
 | `lane9-record-book-sealed.json` | Continue checkpoint 0017, enter the guild through the San Miguel map, and inspect the Record Book. Both engines select the sealed message because the clear count is zero. |
 | `lane9-gun-equipment-sort.json` | Continue checkpoint 0034, move an equipped gun frame to an empty slot, then confirm Sort. Both engines compact and order the frames and lenses while retaining the equipped items and the active lens. |
 | `lane9-flame-shutter.json` | Continue checkpoint 0009, collect and equip the Flame lens, and open the Lifeless Town shutter. Both engines enter scene 3011 at story 38 with Flame active. |
+| `lane9-solar-minimum-staged.json` | Stage the second floor-switch callback in scene 3043 and the item reward in scene 3056. Use Mr. Rainnot from the item menu. The minimum flag becomes 1, and the live solar reading reaches intensity 6 and level 2 in both engines. |
 | `lane9-rfu-no-adapter.json` | Continue through the explanation and confirm the entry. The peer panel shows the local player and an empty remote slot. In scene 1652 the controller enters adapter setup at poll 2384, then wait-for-reset at 2385 with no adapter ID. The closing poll is 2540. |
 | `lane9-rfu-cancel.json` | Press B from that no-adapter state. The controller is destroyed and scene 1486 returns by closing poll 2569, with the Crossover selection retained. |
 | `lane9-bike-local.json` | Confirm Bike Battle from the LINK menu. At poll 1735, scene 6339 has a cable session in setup state 2 with no participants and no active record panel. |
@@ -103,6 +104,33 @@ A Flame shot activates B88C and advances story from 36 to 38.
 Both engines have Flame active at that transition and at closing
 poll 13301 in scene 3011. This is a prerequisite for reaching the
 solar item reward, which remains beyond this movie.
+
+## Solar minimum intensity
+
+The staged movie extends the Flame route through scene 3028's
+skeleton encounter and into 3043. At poll 30494 the player stands
+on the first plate. The first plate flag is set, the second is
+clear, and the door is closed. The declared scheduler call to
+procedure 3047 activates the second plate's callback. At the
+next poll the door flag is set. Controller input then takes
+the route through scene 3051 into 3056.
+
+The second scheduler call invokes reward procedure 3066 after
+poll 31580, with an open bag slot and both clocks on even seconds.
+Both engines award item 27 with text 181. The recording uses the
+item from the normal pause menu. At closing poll 32905 the item
+slot is empty, the minimum-intensity flag is 1, and solar intensity 6
+selects level 2. The two declared calls are the staged operations.
+The doll quest's earlier rewards and the simultaneous plate puzzle
+are outside this evidence.
+
+The earlier boundary at poll 31552 gave RTC second 31 on the ROM
+and 24 on the port. The ROM awarded item 28 and kept intensity at
+zero. The ordinary play projection still agreed. Adding 28 neutral
+polls before the reward gives RTC seconds 32 and 24, so the named
+observer checks the parity used by the script and the resulting item.
+The final version passes all 32,906 polls in portcov-v3 and the ROM
+executes `Solar_GetLevelLowerBound` (0822C2A0).
 
 ## Adapter and peer boundary
 
@@ -395,6 +423,7 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-unlock-fre
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-record-book-sealed.json build/lane9/record-book-sealed
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-gun-equipment-sort.json build/lane9/gun-equipment-sort
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-flame-shutter.json build/lane9/flame-shutter
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-minimum-staged.json build/lane9/solar-minimum-staged
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-unlock-input.json build/lane9/link-unlock-input
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-no-adapter.json build/lane9/rfu
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-cancel.json build/lane9/rfu-cancel-check
