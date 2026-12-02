@@ -7,6 +7,7 @@
 #include "scene/motion/scene_actor_turn.h"
 #include "engine/word_flags.h"
 #include "engine/engine_pause.h"
+#include "scene/terrain/terrain_collision.h"
 
 /* Resolve contact flags, animation, and pursuit routing. The normal chase
  * continuation returns zero even after installing its control. */
@@ -548,26 +549,39 @@ s32 SceneActorTerrain_CompareNeighborHeight(s32 cell, s32 height, s32 direction)
     return 0;
 }
 
-void Skeleton_StepPosition(struct ContactPosition *position, s32 n)
+void Skeleton_StepPosition(struct ContactPosition *position, s32 direction)
 {
-    u32 val;
+    u16 axisPosition;
+    u32 coordinate;
 
-    switch (n) {
+    switch (direction) {
         case 0:
-            val = (((u16)position->x + 0xFF) & 0xFFFFFF00) + 0x80;
-            position->x = val;
+            axisPosition = position->x;
+            coordinate = axisPosition;
+            coordinate = ((coordinate + TERRAIN_CELL_OFFSET_MASK) & ~(u32)TERRAIN_CELL_OFFSET_MASK) +
+                         TERRAIN_CELL_CENTER_OFFSET;
+            position->x = coordinate;
             break;
         case 1:
-            val = (((u16)position->z + 0xFF) & 0xFFFFFF00) + 0x80;
-            position->z = val;
+            axisPosition = position->z;
+            coordinate = axisPosition;
+            coordinate = ((coordinate + TERRAIN_CELL_OFFSET_MASK) & ~(u32)TERRAIN_CELL_OFFSET_MASK) +
+                         TERRAIN_CELL_CENTER_OFFSET;
+            position->z = coordinate;
             break;
         case 2:
-            val = (((u16)position->x - 0xFF) & 0xFFFFFF00) + 0x80;
-            position->x = val;
+            axisPosition = position->x;
+            coordinate = axisPosition;
+            coordinate = ((coordinate - TERRAIN_CELL_OFFSET_MASK) & ~(u32)TERRAIN_CELL_OFFSET_MASK) +
+                         TERRAIN_CELL_CENTER_OFFSET;
+            position->x = coordinate;
             break;
         case 3:
-            val = (((u16)position->z - 0xFF) & 0xFFFFFF00) + 0x80;
-            position->z = val;
+            axisPosition = position->z;
+            coordinate = axisPosition;
+            coordinate = ((coordinate - TERRAIN_CELL_OFFSET_MASK) & ~(u32)TERRAIN_CELL_OFFSET_MASK) +
+                         TERRAIN_CELL_CENTER_OFFSET;
+            position->z = coordinate;
             break;
     }
 }
