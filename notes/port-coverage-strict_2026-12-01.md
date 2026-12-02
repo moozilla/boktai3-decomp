@@ -145,4 +145,26 @@ Procedure 6344 also passed. Its new entries are a subset of those
 from the retained 6357 recipe. Replaying the six committed recipes
 took 20.3 seconds, and the cached 330-recipe refresh took 6.3 seconds.
 
+## Axe room and ship wheel
+
+Nine additional staged recordings add 18 original C port entries and
+151 C strict witnesses. They qualify all 40 previous Axe gaps, all 29
+Ship wheel gaps and all 13 Sound-test menu gaps. The Sword encounter
+qualifies 14 of the 18 previous Ivy gaps.
+
+For Axe, the native room setup calls 3996 and 3997. Later White Forest
+checkpoints enter the script without spawning the actor. A world map
+probe disagrees on the spawned Axe's height. The intro and early White
+Forest checkpoints both pass and exercise different paths. The intro
+recipe adds procedure 1440 after poll 1,644. The original scene load
+then runs the four remaining Axe teardown functions before the closing
+observation at poll 1,647.
+
+The Pirate Island departure setup calls 4922 to start the ship wheel.
+The scene message sprite uses procedure 4334 and closes the unit's
+remaining six gaps. The other passing recipes stage the Sword,
+Lost Paradise movement, Sabata Rider, Sound Test and link lobby from
+their declared checkpoints. The committed replays took 27.6 seconds,
+and the cached 339-recipe refresh took 5.7 seconds.
+
 [Coverage summary](../coverage/SUMMARY.md) · [Recipe documentation](../tools/portcov/README.md)

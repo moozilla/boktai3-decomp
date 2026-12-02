@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-4,973 functions have no port entry in the ledger.
+4,955 functions have no port entry in the ledger.
 30 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.
@@ -11,31 +11,31 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 2,305 |
-| near a save | 1,143 |
+| needs real play | 2,298 |
+| near a save | 1,132 |
 | never called | 750 |
 | needs a peer or hardware | 401 |
 | stageable | 374 |
 
 ## Port entries awaiting ROM agreement
 
-754 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+621 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
 |---|---|---:|---|
-| Monsters | Axe | 40 | `actor/2D30` (40) |
-| Field objects and hazards | Ship wheel | 29 | `actor/C281` (19) |
 | Field objects and hazards | Roaming objects (tentative) | 20 | `actor/80E2` (10) |
-| Monsters | Ivy | 18 | `actor/DB8D` (18) |
 | Link and wireless | Link record panel | 16 | `actor/30AC` (16) |
 | Link and wireless | Link score panel | 15 | `actor/3960` (15) |
 | Menus, HUD and dialogue | Control panel | 15 | `actor/B3D1` (15) |
 | Scene actors and NPCs | Scene actor 14 | 15 | `actor/3F99` (15) |
-| Scene actors and NPCs | Registry A8CB | 14 | `actor/A8CB` (14) |
 | Field objects and hazards | Tether actor | 13 | `actor/E00D` (13) |
-| Menus, HUD and dialogue | Record menu | 13 | `actor/33FF` (13) |
-| Menus, HUD and dialogue | Sound-test menu | 13 | `actor/5CBB` (13) |
+| Link and wireless | Link panel | 12 | `actor/1745` (12) |
+| Monsters | Octopus | 12 | `actor/3F99` (12) |
+| Effects and presentation | Five-slot burst emitter | 11 | `actor/1488` (11) |
+| Field objects and hazards | Native effect | 11 | `actor/E881` (11) |
+| Menus, HUD and dialogue | Dark loan | 11 | `actor/E9D3` (11) |
+| Menus, HUD and dialogue | Message panel | 11 | `actor/287D` (8) |
 
 ## Highest-yield groups
 
@@ -101,16 +101,7 @@ Exercise the missing send, receive, disconnect, or hardware state with a peer or
 Entries to check include `STWI_send_ResetREQ` (0824419C), `STWI_send_LinkStatusREQ` (082441C0), `STWI_send_SlotStatusREQ` (0824422C), `STWI_send_GameConfigREQ` (08244274).
 TSV group `needs a peer or hardware / RFU SDK 1024 / bank/0000 at 080369BC`.
 
-### 8. Axe · 57 candidates
-
-Monsters / Axe. Near a save.
-Start with `auto/b40` and reach scene 3998. Route `3972 → 3992 → 3998`.
-Trigger `Axe` through its native encounter and record inputs for the missing state or reaction.
-Recorded GCL procedures `1626`, `1627`.
-Entries to check include `Axe_OnSecondaryColliderContact` (080F757C), `Axe_LatchColliderContact` (080F7580), `Axe_OnBodyContact` (080F75C0), `SceneActor_AdvanceOffsetApproach` (080F7714).
-TSV group `near a save / Axe / 2D30`.
-
-### 9. Scripted message actor 08612344 (tentative) · 54 candidates
+### 8. Scripted message actor 08612344 (tentative) · 54 candidates
 
 Scene actors and NPCs / Scripted message actor 08612344 (tentative). Needs real play.
 Closest recorded recipe is `bank/0000`.
@@ -118,13 +109,22 @@ Replay the nearest reached call site `SceneCharacter_OnStateChange` and vary the
 Entries to check include `SceneCharacter_SetWalkTargetToCurrentPosition` (081CC6CC), `SceneCharacter_StartTimedState14` (081CC700), `SceneCharacter_WaitForTimedState15` (081CC72C), `SceneCharacter_WaitForTimedState16` (081CC760).
 TSV group `needs real play / Scripted message actor 08612344 (tentative) / bank/0000 at 081CC610`.
 
-### 10. State actor kind 086121C4 (tentative) · 53 candidates
+### 9. State actor kind 086121C4 (tentative) · 53 candidates
 
 Scene actors and NPCs / State actor kind 086121C4 (tentative). Needs real play.
 Closest recorded recipe is `bank/0000`.
 Replay the nearest reached call site `SceneCharacter_OnStateChange` and vary the input or state guarding the missing path.
 Entries to check include `StoryCharacter_UpdateAnimation13State` (081C73D0), `StoryCharacter_UpdateAnimation15State` (081C785C), `StoryCharacter_StartAnimation23State` (081C81A4), `StoryCharacter_UpdateAnimation24State` (081C8254).
 TSV group `needs real play / State actor kind 086121C4 (tentative) / bank/0000 at 081CC610`.
+
+### 10. Axe · 51 candidates
+
+Monsters / Axe. Near a save.
+Start with `auto/b40` and reach scene 3998. Route `3972 → 3992 → 3998`.
+Trigger `Axe` through its native encounter and record inputs for the missing state or reaction.
+Recorded GCL procedures `1626`, `1627`.
+Entries to check include `Axe_OnSecondaryColliderContact` (080F757C), `Axe_LatchColliderContact` (080F7580), `Axe_OnBodyContact` (080F75C0), `SceneActor_AdvanceOffsetApproach` (080F7714).
+TSV group `near a save / Axe / 2D30`.
 
 ### 11. Wireless connection controller · 51 candidates
 

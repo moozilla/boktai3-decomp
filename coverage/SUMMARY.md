@@ -2,10 +2,10 @@
 
 Tags: #port #coverage #tooling
 
-- **Entered on the port:** 59.31% (6,752 / 11,384) of the function symbol inventory.
-- **Entered with ROM agreement:** 52.82% (6,013 / 11,384) of the function symbol inventory.
+- **Entered on the port:** 59.47% (6,770 / 11,384) of the function symbol inventory.
+- **Entered with ROM agreement:** 54.15% (6,164 / 11,384) of the function symbol inventory.
 
-The C progress inventory is 58.10% (6,862 / 11,810) entered and 51.72% (6,108 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
+The C progress inventory is 58.26% (6,880 / 11,810) entered and 53.00% (6,259 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
 
 48 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
 
@@ -13,22 +13,22 @@ Strict agreement requires a completed `portcov-v3` interval, equality at every i
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |
 |---|---:|---:|---:|---:|
-| Function symbols | 59.35% (6,756 / 11,384) | 59.31% (6,752 / 11,384) | 41.33% (4,705 / 11,384) | 52.82% (6,013 / 11,384) |
-| C progress | 57.98% (6,847 / 11,810) | 58.10% (6,862 / 11,810) | 40.25% (4,753 / 11,810) | 51.72% (6,108 / 11,810) |
+| Function symbols | 59.35% (6,756 / 11,384) | 59.47% (6,770 / 11,384) | 41.33% (4,705 / 11,384) | 54.15% (6,164 / 11,384) |
+| C progress | 57.98% (6,847 / 11,810) | 58.26% (6,880 / 11,810) | 40.25% (4,753 / 11,810) | 53.00% (6,259 / 11,810) |
 
-**Under half their blocks run:** 318 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
+**Under half their blocks run:** 315 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
 
 | Category | Functions | Entered | With ROM agreement |
 |---|---:|---:|---:|
 | Intentional assembly | 25 | 0.00% (0 / 25) | 0.00% (0 / 25) |
-| Engine core | 968 | 74.48% (721 / 968) | 73.04% (707 / 968) |
-| Effects and presentation | 1,558 | 54.62% (851 / 1,558) | 48.59% (757 / 1,558) |
-| Field objects and hazards | 1,046 | 68.45% (716 / 1,046) | 58.70% (614 / 1,046) |
-| Menus, HUD and dialogue | 2,016 | 70.39% (1,419 / 2,016) | 61.66% (1,243 / 2,016) |
+| Engine core | 968 | 74.59% (722 / 968) | 73.14% (708 / 968) |
+| Effects and presentation | 1,558 | 54.69% (852 / 1,558) | 48.65% (758 / 1,558) |
+| Field objects and hazards | 1,046 | 68.55% (717 / 1,046) | 61.57% (644 / 1,046) |
+| Menus, HUD and dialogue | 2,016 | 70.54% (1,422 / 2,016) | 62.60% (1,262 / 2,016) |
 | Minigames | 122 | 27.05% (33 / 122) | 27.05% (33 / 122) |
-| Scene actors and NPCs | 1,982 | 52.07% (1,032 / 1,982) | 48.03% (952 / 1,982) |
+| Scene actors and NPCs | 1,982 | 52.22% (1,035 / 1,982) | 49.45% (980 / 1,982) |
 | Link and wireless | 622 | 28.78% (179 / 622) | 6.43% (40 / 622) |
-| Monsters | 1,501 | 65.36% (981 / 1,501) | 56.70% (851 / 1,501) |
+| Monsters | 1,501 | 65.96% (990 / 1,501) | 61.49% (923 / 1,501) |
 | Player | 736 | 46.60% (343 / 736) | 45.24% (333 / 736) |
 | Bosses | 717 | 46.30% (332 / 717) | 45.47% (326 / 717) |
 | Hardware, time and save | 244 | 71.31% (174 / 244) | 70.49% (172 / 244) |
@@ -42,9 +42,9 @@ Counts are cumulative on the C progress inventory.
 |---|---:|---:|---:|---:|
 | Testbench | 40.07% (4,732 / 11,810) | +40.07 pp | 10.97% (1,296 / 11,810) | +10.97 pp |
 | Also checkpoint and bank movies | 43.88% (5,182 / 11,810) | +3.81 pp | 25.01% (2,954 / 11,810) | +14.04 pp |
-| Also archived Autopilot | 58.10% (6,862 / 11,810) | +14.23 pp | 51.72% (6,108 / 11,810) | +26.71 pp |
+| Also archived Autopilot | 58.26% (6,880 / 11,810) | +14.38 pp | 53.00% (6,259 / 11,810) | +27.98 pp |
 
-330 replays. ROM evidence: 132 match, 198 port-only.
+339 replays. ROM evidence: 141 match, 198 port-only.
 
 
 | Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick |
@@ -237,6 +237,8 @@ Counts are cumulative on the C progress inventory.
 | `actor/FEBB` | port-only | pass | 1093 | port-only | — |
 | `actor/native:scene-particle` | port-only | pass | 1097 | port-only | — |
 | `actor/native:scene-projectile` | port-only | pass | 1103 | port-only | — |
+| `auto/axe-room-intro-transition` | staged-on-both | pass | 1292 | match | 1647 |
+| `auto/axe-room-white-forest` | staged-on-both | pass | 1154 | match | 1836 |
 | `auto/b26` | play | pass | 2466 | match | 38406 |
 | `auto/b29` | play | pass | 2836 | match | 95704 |
 | `auto/b29s` | play | pass | 2915 | match | 132486 |
@@ -249,9 +251,16 @@ Counts are cumulative on the C progress inventory.
 | `auto/collection-book-navigation` | staged-on-both | pass | 829 | match | 1458 |
 | `auto/course-selection-panel` | staged-on-both | pass | 878 | match | 1746 |
 | `auto/forging-book-navigation` | staged-on-both | pass | 773 | match | 1414 |
+| `auto/link-lobby-screen` | staged-on-both | pass | 770 | match | 1403 |
+| `auto/lost-paradise-move-sequence` | staged-on-both | pass | 1307 | match | 1806 |
 | `auto/password-menu-navigation` | staged-on-both | pass | 807 | match | 1713 |
 | `auto/pirate-island-actor-sequence` | staged-on-both | pass | 1123 | match | 1718 |
 | `auto/pirate-island-cannon-departure` | staged-on-both | pass | 1061 | match | 1695 |
+| `auto/pirate-island-scene-message` | staged-on-both | pass | 1077 | match | 1403 |
+| `auto/pirate-island-ship-wheel` | staged-on-both | pass | 1024 | match | 1403 |
+| `auto/pirate-island-sword` | staged-on-both | pass | 1096 | match | 1734 |
+| `auto/sabata-rider-command` | staged-on-both | pass | 1082 | match | 1403 |
+| `auto/sound-test-menu` | staged-on-both | pass | 796 | match | 1722 |
 | `auto/stage-result-panel` | staged-on-both | pass | 858 | match | 1745 |
 | `auto/t77` | play | pass | 5155 | match | 732877 |
 | `auto/t77-erased-opening` | play | pass | 1684 | match | 17766 |
