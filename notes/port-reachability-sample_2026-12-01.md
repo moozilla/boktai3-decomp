@@ -517,3 +517,32 @@ the original body in the same agreed interval that closes at story 193.
 Directors 48, 57, 58, 107 and 147 also send command 39. Player command
 16, 25 and 26, which can select the recoil or aim updates, did not
 appear in the director table scan.
+
+## Frontier follow-up — Dash at two sensor levels
+
+Both movies start from checkpoint 0070 and select the ordinary Dash
+with L. Both engines execute `Player_CanSpendSharedResource`
+(0813F8B4) and `Player_UpdateResourceDash` (08141FA0).
+
+- [Rejected Dash](../tools/portcov/recipes/reachability-player-resource-dash-rejected.json)
+  continues at the stored calibration and sensor value 232. The two
+  functions enter at port poll **1690**. With solar level **0**, the
+  action selects mode **2**, phase **1**, and returns to idle at
+  **1697**. The strict replay closes at poll **1713** at
+  **(1280, 256, 1280)**, the starting position.
+- [Bright-light Dash](../tools/portcov/recipes/reachability-player-resource-dash-bright.json)
+  opens Solar Sensor Setting from title Options and captures baseline
+  **231** through the native menu. After selecting Continue, the
+  sensor input changes from **232** to **64** at video frame **2333**.
+  Both functions enter at port poll **2466**. With solar level **10**,
+  the action selects mode **2**, phase **0**, speed **32**, and duration
+  **16**. The Dash advances both horizontal coordinates from **1296**
+  to **1626**, returns to idle at **2481**, and closes at poll **2492**
+  at **(1626, 256, 1626)**.
+
+Both closing polls have scene **6165**, story **187**, **460** life,
+zero keys, all three presence bits and Vanargand at **8,004 HP**.
+A supplemental read-only comparison agrees at every poll from
+1680 and 2450 respectively through closing, using regions
+`02000580+457:2,02000580+4f0:2,02000710+876:2` in the ROM harness
+and the same offsets at `Input_UpdatePadStates` on the port.
