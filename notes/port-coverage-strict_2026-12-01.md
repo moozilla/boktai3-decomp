@@ -239,4 +239,45 @@ The five committed replays took 17.6 seconds and the cached 353-recipe
 rebuild took 6.5 seconds. The audit confirmed each new entry and shortest
 witness against the captured probes.
 
+## Creator witnesses and native effects
+
+The frontier lists the shortest strict replay for an attributed creator
+when the creator has a witness in the ledger. A replay of that interval
+reproduces the creator entry on both engines. The frontier still shows
+the static save route for exploring the missing paths. On the 353-recipe
+baseline, this field links 1,114 unentered functions to creator replays,
+including the Nidhoggr and Ratatosk groups. The ledger, summary, and trace
+reports reproduced byte for byte with the new frontier code.
+
+Ten staged recipes add 19 C port entries and 102 C strict witnesses.
+The Dark Generator control panel enters all 15 of its previous gaps
+from Lifeless Town, bank 0010. That checkpoint gives the original
+procedure a starting state with equal player height. The earlier
+credits probe differed as the panel opened.
+
+| Replay | Bank | Procedure | Closing poll |
+|---|---:|---:|---:|
+| Dark Generator control panel | 0010 | 1003 | 1,838 |
+| Five-slot spark burst | 0086 | 1043 | 1,445 |
+| Native projectile effect | 0086 | 1277 | 1,805 |
+| Encoded record message menu | 0086 | 6624 | 1,739 |
+| Wireless result panel | 0086 | 1657 | 1,403 |
+| Cannon battery configuration | 0086 | 1486 | 1,731 |
+| Link text sequence | 0086 | 1434 | 1,403 |
+| Options menu navigation | 0086 | 1443 | 1,722 |
+| Pirate Island scheduled effect teardown | 0038 | 4504 | 1,819 |
+| Pirate Island scheduled effect setup | 0042 | 4752 | 1,403 |
+
+The shorter Pirate Island setup is the first witness for the 15 shared
+entries. The longer recipe reaches the animated body pool and scheduled
+effect teardown. The cannon battery configuration recipe passes 66 polls
+earlier than the wireless probe with the same new entries. When called
+without arguments, the spark and projectile procedures exercise their
+native initialization and update paths in the credits checkpoint.
+
+The 363-recipe frontier contains 1,126 rows with strict creator witnesses. The ten
+committed replays took 31.6 seconds, and the cached rebuild took 6.5
+seconds. The audit compared each new entry and witness against the
+original probes and checked the creator address for every frontier row.
+
 [Coverage summary](../coverage/SUMMARY.md) · [Recipe documentation](../tools/portcov/README.md)

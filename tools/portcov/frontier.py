@@ -317,8 +317,8 @@ def write_frontier(out, functions, measurements, entered, agreed, bank, recipes,
     writer.writerow(['address', 'function', 'category', 'unit', 'nearest_reached_caller', 'hops',
                      'evidence_path', 'creator_kind', 'creator', 'procedures', 'target_scenes',
                      'closest_recipe', 'door_route', 'existing_stage_recipe', 'class', 'original_body',
-                     'group', 'group_rank', 'creator_witness'])
-    writer.writerows([*row, key, ranks.get(key, '—'), witness] for row, key, witness in table)
+                     'creator_witness', 'group', 'group_rank'])
+    writer.writerows([*row, witness, key, ranks.get(key, '—')] for row, key, witness in table)
     atomic_write(out / 'frontier.tsv', stream.getvalue().encode())
 
     lines = ['# Source port coverage frontier', '', 'Tags: #port #coverage #tooling #scripts #actors', '',

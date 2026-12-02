@@ -2,40 +2,41 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-4,885 functions have no port entry in the ledger.
+4,866 functions have no port entry in the ledger.
 30 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
+A creator witness is the shortest strict replay that entered the attributed creator on both engines.
 A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.
 “Never called” means the scan found no inbound branch, recorded pointer, or known creator.
 An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 2,284 |
-| near a save | 1,126 |
+| needs real play | 2,276 |
+| near a save | 1,118 |
 | never called | 750 |
-| stageable | 372 |
-| needs a peer or hardware | 353 |
+| stageable | 370 |
+| needs a peer or hardware | 352 |
 
 ## Port entries awaiting ROM agreement
 
-402 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+319 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
 |---|---|---:|---|
 | Field objects and hazards | Roaming objects (tentative) | 20 | `actor/80E2` (10) |
-| Menus, HUD and dialogue | Control panel | 15 | `actor/B3D1` (15) |
 | Scene actors and NPCs | Scene actor 14 | 15 | `actor/3F99` (15) |
 | Field objects and hazards | Tether actor | 13 | `actor/E00D` (13) |
-| Effects and presentation | Five-slot burst emitter | 11 | `actor/1488` (11) |
-| Field objects and hazards | Native effect | 11 | `actor/E881` (11) |
 | Monsters | Octopus | 11 | `actor/3F99` (11) |
 | Scene actors and NPCs | State actor kind 086121C4 (tentative) | 9 | `actor/BD3D` (9) |
 | Effects and presentation | Scene particle | 8 | `actor/native:scene-particle` (8) |
 | Effects and presentation | Shadow registry | 8 | `actor/73FE` (8) |
 | Monsters | Mimic | 8 | `actor/BEF5` (8) |
-| Effects and presentation | Burst spark | 7 | `actor/1488` (7) |
+| Effects and presentation | Health restore effect | 7 | `actor/4CD8` (7) |
+| Effects and presentation | Scanline presentation (tentative) | 7 | `actor/B426` (7) |
+| Menus, HUD and dialogue | Script prompt | 7 | `actor/A67B` (7) |
+| Monsters | Ooze | 7 | `actor/DA0E` (7) |
 
 ## Highest-yield groups
 
@@ -44,6 +45,7 @@ Filter [frontier.tsv](frontier.tsv) to available original bodies and sort by gro
 ### 1. Nidhoggr · 95 candidates
 
 Effects and presentation / Large scene animation controller (tentative). Near a save.
+`auto/nidhoggr-form-two-effects` entered `Nidhoggr_Create` on both engines with agreement through poll 1,656.
 Start with `bank/0045` and reach scene 4906. Route `4906`.
 Trigger `Nidhoggr` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `4909`, `6421`.
@@ -53,6 +55,7 @@ TSV group `near a save / Large scene animation controller (tentative) / B06E`.
 ### 2. Ratatosk · 88 candidates
 
 Bosses / Ratatosk. Near a save.
+`auto/ratatosk-arena-movement` entered `Ratatosk_Create` on both engines with agreement through poll 1,718.
 Start with `bank/0001` and reach scene 6554 (Sabata's dream: Vanargand). Route `6554`.
 Trigger `Ratatosk` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1687`, `5968`, `6431`.
@@ -69,6 +72,7 @@ TSV group `needs real play / Player / unattributed`.
 ### 4. Armor · 80 candidates
 
 Monsters / Armor. Near a save.
+`bank/0021` entered `Armor_Create` on both engines with agreement through poll 1,841.
 Start with `bank/0005` and reach scene 2803 (Last corridor before the seal). Route `2803`.
 Trigger `Armor` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1628`, `1629`, `1630`, `1631`, `1632`, `1633`, `1634`, `1635`.
@@ -78,6 +82,7 @@ TSV group `near a save / Armor / E043`.
 ### 5. Hresvelgr · 65 candidates
 
 Bosses / Hresvelgr. Near a save.
+`bank/0023` entered `Hresvelgr_Create` on both engines with agreement through poll 1,841.
 Start with `bank/0023` and reach scene 3588. Route `3588`.
 Trigger `Hresvelgr` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1681`, `6409`, `12942`.
@@ -87,6 +92,7 @@ TSV group `near a save / Hresvelgr / C077`.
 ### 6. Vanargand · 62 candidates
 
 Bosses / Vanargand. Near a save.
+`auto/sabata-rider-command` entered `Vanargand_Create` on both engines with agreement through poll 1,403.
 Start with `bank/0001` and reach scene 6554 (Sabata's dream: Vanargand). Route `6554`.
 Trigger `Vanargand` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `6160`, `6437`, `6557`, `13052`.
@@ -112,6 +118,7 @@ TSV group `needs real play / State actor kind 086121C4 (tentative) / bank/0000 a
 ### 9. Axe · 51 candidates
 
 Monsters / Axe. Near a save.
+`auto/axe-room-intro-transition` entered `Axe_Create` on both engines with agreement through poll 1,647.
 Start with `auto/b40` and reach scene 3998. Route `3972 → 3992 → 3998`.
 Trigger `Axe` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1626`, `1627`.
@@ -137,6 +144,7 @@ TSV group `needs a peer or hardware / Wireless connection controller / bank/0086
 ### 12. Actor Ensure Controller · 41 candidates
 
 Scene actors and NPCs / Actor animation controller (tentative). Near a save.
+`auto/tutorial-otenko-controller` entered `TutorialOtenko_EnsureController` on both engines with agreement through poll 1,313.
 Start with `bank/0086` and reach scene 6595. Route `6595`.
 Use the native menu or story trigger for registry key `8AAB` and record the inputs that select the missing path.
 Recorded GCL procedures `1482`.
@@ -153,6 +161,7 @@ TSV group `needs real play / Link player / unattributed`.
 ### 14. Scene Npc · 37 candidates
 
 Scene actors and NPCs / Scene NPC. Near a save.
+`auto/pirate-island-scene-message` entered `Otenko_CreateFromScript` on both engines with agreement through poll 1,403.
 Start with `bank/0000` and reach scene 2201. Route `2201`.
 Trigger `Scene Npc` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1035`, `1676`, `6317`, `6587`, `6615`, `8796`, `8804`.
@@ -170,6 +179,7 @@ TSV group `needs real play / Player / actor/2FA5 at 08158F04`.
 ### 16. Grid Attack Actor · 34 candidates
 
 Scene actors and NPCs / Grid attack actor (tentative). Near a save.
+`bank/0046` entered `NidhoggrDuel_Create` on both engines with agreement through poll 1,841.
 Start with `bank/0046` and reach scene 4915. Route `4915`.
 Trigger `Grid Attack Actor` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `4339`, `4862`, `4918`, `6425`.
@@ -187,6 +197,7 @@ TSV group `needs real play / Inventory action transitions / menu/accessory shop 
 ### 18. Singleton Slot7 · 32 candidates
 
 Bosses / Vanargand head. Near a save.
+`bank/0072` entered `VanargandHead_Create` on both engines with agreement through poll 1,841.
 Start with `bank/0070` and reach scene 6165. Route `6165`.
 Trigger `Singleton Slot7` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `6313`, `6314`, `6587`.
@@ -221,6 +232,7 @@ TSV group `needs real play / Player / actor/1488 at 08231EF8`.
 ### 22. Skeleton · 28 candidates
 
 Monsters / Skeleton. Near a save.
+`auto/b29` entered `Skeleton_Create` on both engines with agreement through poll 95,704.
 Start with `bank/0003` and reach scene 2744 (Level-up lesson). Route `2744`.
 Trigger `Skeleton` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1510`, `1511`, `1512`, `1513`, `1514`, `1515`, `1516`, `1517`.
@@ -255,6 +267,7 @@ TSV group `needs real play / Actor graphics and basic states (tentative) / auto/
 ### 26. Wireless Trade Menu · 22 candidates
 
 Link and wireless / Wireless trade and selection menu (tentative). Needs a peer or hardware.
+`auto/wireless-startup-and-exit` entered `WirelessTradeMenu_Create` on both engines with agreement through poll 1,711.
 Start with `bank/0086` and reach scene 6595. Route `6595`.
 Exercise the missing send, receive, disconnect, or hardware state with a peer or device fixture.
 Recorded GCL procedures `1658`.
@@ -287,6 +300,7 @@ TSV group `stageable / Pooled actor controllers (tentative) / 2D87`.
 ### 30. Storage · 21 candidates
 
 Menus, HUD and dialogue / Storage. Near a save.
+`auto/b29` entered `Storage_Create` on both engines with agreement through poll 95,704.
 Start with `auto/b29` and reach scene 2538. Route `2538`.
 Use the native menu or story trigger for registry key `E02E` and record the inputs that select the missing path.
 Recorded GCL procedures `2538`.
@@ -328,6 +342,7 @@ TSV group `near a save / Control panel / A864`.
 ### 35. Tagged Scene Npc · 18 candidates
 
 Scene actors and NPCs / Tagged scene NPC. Near a save.
+`auto/b29` entered `Kuro_CreateTagZeroFromScript` on both engines with agreement through poll 95,704.
 Start with `bank/0007` and reach scene 2553. Route `2553`.
 Use the native menu or story trigger for registry key `D774` and record the inputs that select the missing path.
 Recorded GCL procedures `1790`.
@@ -345,6 +360,7 @@ TSV group `needs real play / Health burst effect / 08235D68`.
 ### 37. Octopus · 17 candidates
 
 Monsters / Octopus. Near a save.
+`auto/pirate-island-octopus-despawn` entered `Octopus_Create` on both engines with agreement through poll 1,819.
 Start with `bank/0044` and reach scene 4855 (Third ship helm room). Route `4855`.
 Trigger `Octopus` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1585`.
