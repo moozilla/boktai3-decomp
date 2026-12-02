@@ -17,7 +17,6 @@ enum ImpactBurstSpriteType {
 #define IMPACT_BURST_ALTERNATE_SPRITE_PALETTE 0x29F
 #define IMPACT_BURST_ALTERNATE_SPRITE_RECOLOR_PALETTE 0x2A7
 #define IMPACT_BURST_ALTERNATE_SEQUENCE_PALETTE 0x2A6
-#define IMPACT_BURST_OFFSET_SCALE 40
 
 struct AnimatedParticleConfig {
     u16 type, flags, unused, speed;
