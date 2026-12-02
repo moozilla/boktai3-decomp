@@ -134,7 +134,7 @@ void FloorTrap_ApplyContactEffects(struct TileTrigger *self)
     actorFound = 0;
     tetherInRange = 0;
     for (i = 0; i < 4; i++) {
-        players[i] = SceneActorQuery_FindPlayerInBounds(&self->position,
+        players[i] = SceneActorQuery_FindPlayerInBounds((const void *)&self->position,
                                                         (const struct SceneVec *)&radius, i);
         if (players[i]) {
             inRange[i] = 1;
@@ -145,7 +145,7 @@ void FloorTrap_ApplyContactEffects(struct TileTrigger *self)
         tetherInRange = 1;
         self->triggerFlags |= 0x100;
     }
-    while ((actor = (void *)sub_0806F06C((const struct ContactPosition *)&self->position,
+    while ((actor = (void *)sub_0806F06C(&self->position,
                                          (const struct ContactPosition *)&radius, &cursor)) !=
            NULL) {
         if ((u8)(actor->base.controlKind - 0x16) <= 1)
@@ -243,7 +243,7 @@ u8 FloorTrap_IsTetherNearby(struct TileTrigger *trigger)
     target = TetherActor_GetPosition();
     if (!target)
         return 0;
-    SceneActorTerrain_Subtract(&difference, target, (struct ContactPosition *)&trigger->position);
+    SceneActorTerrain_Subtract(&difference, target, &trigger->position);
     x = difference.x;
     if (x < 0)
         x = -x;
@@ -273,7 +273,7 @@ void FloorTrap_TickIdle(struct TileTrigger *trigger)
     radius.x = 128;
     radius.y = 16;
     for (i = 0; i <= 3; i++) {
-        if (SceneActorQuery_FindPlayerInBounds(&trigger->position, &radius, i)) {
+        if (SceneActorQuery_FindPlayerInBounds((const void *)&trigger->position, &radius, i)) {
             trigger->state = 2;
             trigger->frame = 0;
             return;
@@ -285,7 +285,7 @@ void FloorTrap_TickIdle(struct TileTrigger *trigger)
         return;
     }
     found = 0;
-    if (sub_0806F06C((const struct ContactPosition *)&trigger->position,
+    if (sub_0806F06C(&trigger->position,
                      (const struct ContactPosition *)&radius, &found)) {
         trigger->state = 2;
         trigger->frame = 0;
@@ -304,7 +304,7 @@ static inline u32 NextRandom(void)
 
 void FloorTrap_EmitParticles(struct TileTrigger *trigger)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     u32 one;
     if (gEngineFlags & 0x800)
         return;
@@ -509,7 +509,7 @@ void FloorTrapPool_EnterStateThree(struct TileTriggerManager *unused, struct Til
     trigger->triggerFlags &= 0xFFBD;
 }
 
-void SceneStatusIndicator_Create(struct SceneVec *);
+void SceneStatusIndicator_Create(const void *);
 
 void SceneBody_Init(void *, s32, void *, u32, u32, void *);
 
@@ -521,7 +521,7 @@ void FloorTrap_CreateFromScript(void)
 {
     struct TileTriggerManager *manager = gTileTriggerManager;
     struct TileTrigger *trigger;
-    struct SceneVec pos;
+    struct ContactPosition pos;
     struct ContactSwarmSprite *sprite;
     if (!manager) {
         manager = FloorTrapPool_Create();
@@ -553,8 +553,8 @@ void FloorTrap_CreateFromScript(void)
     trigger->sequence = Script_GetKeywordValue('T', 0);
     trigger->sequence = trigger->sequence > 4 ? 4 : trigger->sequence;
     sprite = &trigger->sprite;
-    trigger->sprite.position = *(struct ContactPosition *)&trigger->position;
-    trigger->sprite.position.x -= 0x100;
+    sprite->position = trigger->position;
+    sprite->position.x -= 0x100;
     switch (trigger->sequence) {
         case 0:
             AnimData_SelectPaletteBank(&manager->graphics, 0x2EA);

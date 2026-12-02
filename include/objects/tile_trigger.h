@@ -8,7 +8,7 @@ struct TileTrigger {
     struct ContactSwarmSprite sprite;
     struct SceneActorBody body;
     struct DisplaySequenceState animation;
-    struct SceneVec position;
+    struct ContactPosition position;
     s32 key;
     u32 pendingScript;
     u16 oneShotScript, unknown96;
