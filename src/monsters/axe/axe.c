@@ -214,14 +214,17 @@ void Axe_UpdateFadeOut(struct ChaseActor *actor, s32 frame)
     u8 entered = SceneActorReaction_TakePrepared(actor);
     struct AxeFadeSprite *sprite = actor->base.drawable;
     s32 previous;
+    const struct AxeFadeSprite *updated;
     if (entered)
         sprite->flags |= 2;
     previous = sprite->field6;
     sprite->field6 = previous - 6;
-    if (previous < ((struct AxeFadeSprite *)actor->base.drawable)->field6)
+    updated = actor->base.drawable;
+    if (previous < updated->field6)
         Sound_PlaySong(0x169);
     if (frame > 0x2B) {
-        ((struct AxeFadeSprite *)actor->base.drawable)->field6 = 0;
+        struct AxeFadeSprite *ending = actor->base.drawable;
+        ending->field6 = 0;
         actor->base.stepDone = 1;
     }
 }
