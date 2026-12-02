@@ -676,3 +676,44 @@ sampled from poll 11040 through the closing poll. The periodic
 request's code takes an idle emitter directly from state 0 to 3.
 The linked-entry and projectile-burst examples still need a native
 transition to state 1.
+
+## Frontier follow-up — Dark Generator RTC write
+
+The [controller recording](evidence/reachability-dark-generator-overdue-loan.json)
+starts from checkpoint 0000 on the checkpoint's saved bank date, August 6,
+2007. Use the Dark Card in Valuables, choose Dark Loans, and borrow the
+maximum. Exit to San Miguel, buy ten 100-Soll swords, and go to the clock
+shop. After talking to Ennio, move the date forward four days in the date
+menu and press Start. Checkpoint 0032 also permits the loan. Its nearly full
+energy bar allows only a small balance, so 0000 supplies the complete route.
+
+The date change collects all the available funds and leaves **106** Soll
+unpaid at poll **8231**. Exit the clock shop, select Sealed Prison on the
+World Map, and explore the dungeon. Its arrival event runs before the debt
+check. Walk through CD23 from scene 2823 into scene 2814, where the overdue
+check dispatches GCL 1001 and then 1003. Advance the dialogue and tap Left
+at the work prompt. After paying the debt, advance the closing dialogue.
+
+The port first enters `DarkGenerator_BeginInteraction` (081C1E00) at poll
+**13801**, then `DarkGenerator_ClearPlayerInputHistory` (081C17EC),
+`DarkGenerator_ResetPlayerForInteractionPrompt` (081C1820),
+`DarkGenerator_UpdateGaugeIndicator` (081C1918), and
+`DarkGenerator_ShowValueDisplay` (081C1A58) at poll **14042**.
+The ordinary verifier rejects the movie at poll **12312**, when the port
+enters the debt sequence and the original ROM resumes dungeon play. The
+read-only debt status first disagrees at poll **8359**. It returns from 64
+to 2 on the ROM after reading the cartridge clock, while the port retains
+the advanced date. The local mGBA `src/gba/cart/gpio.c` ignores the payload
+for RTC date and time writes in `_rtcProcessByte`.
+
+For diagnosis, use the original verifier-generated ROM harness script and
+insert `rtc 1186747200` immediately after the final `holdt START 2`, after
+**8216** pad polls. This mirrors the in-game date write. With the inserted
+command, all **15,593** projected input samples are byte-identical and the
+ROM trace includes the named original bodies. Both engines observe debt
+**1,449 → 106 → 0**, multiplier **5**, and return to scene **2814** at
+story **64**, position **(896, 390, 634)**, life **160** and zero keys.
+These read-only regions agree from poll 1680 through 15592:
+`02000710+50c:4,02000710+7b0:2,02000710+77c:4,02000710+534:2,02000708+99:1,02000260+590:2,02000260+59c:4,02000580+522:2`.
+The work-limit callback 081C1DCC needs a longer shift. The recording stays
+outside the replay ledger until its RTC policy supports cartridge date writes.
