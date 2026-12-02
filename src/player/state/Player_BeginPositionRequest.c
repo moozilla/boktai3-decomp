@@ -1,3 +1,4 @@
+#include "player/cues/player_cue.h"
 #include "global.h"
 #include "player/player.h"
 #include "player/player_slot_status.h"
@@ -15,7 +16,7 @@ s32 Player_BeginPositionRequest(struct Player *p, struct SceneVec *position,
     if (p->tetherMode != 0x18)
         PlayerAction_BeginMode24(p);
     p->position = *position;
-    p->animation.position = *(struct ContactPosition *)&p->position;
+    p->animation.position = PlayerCue_Coordinates(p)->position;
     if (immediate) {
         p->animation.flags |= 1;
         p->movementRequestAnimated = 0;

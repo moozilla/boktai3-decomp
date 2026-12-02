@@ -9,13 +9,20 @@ struct SceneCharacterEffects {
     u32 particleHandle;
     u16 orbId;
     s16 tag;
-    u8 unknown8[8];
+    struct ContactPosition orbOrigin;
     s16 fadeMode, fadeCounter;
     u32 bankB, bankA;
 };
 
 /* The story-script view of the actor allocated by Actor_Allocate. Some
  * character kinds use the navigation scratch area for their working palette. */
+enum {
+    SCENE_NPC_SHORT_MOTION_OFFSET = 200,
+    SCENE_NPC_MEDIUM_MOTION_OFFSET = 240,
+    SCENE_NPC_DEFAULT_MOTION_OFFSET = 400,
+    SCENE_NPC_EXTENDED_MOTION_OFFSET = 528
+};
+
 struct SceneNpc {
     u8 active, kind, stage, stageEntered, state, nextState, prevState, done;
     u8 commandEntered, animationEntered;

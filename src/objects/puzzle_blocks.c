@@ -1,3 +1,4 @@
+#include "scene/terrain/terrain_cell_probe.h"
 #include "global.h"
 #include "effects/particles/scene_particle_burst_api.h"
 #include "objects/scene_object.h"
@@ -46,7 +47,7 @@ u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
 u8 PuzzleBlock_CanEnterNeighborCell(struct SceneObject *object, s32 index, s32 direction)
 {
-    u8 *reference = &object->cellRef.cell.height;
+    const struct SceneCell *current = &object->cellRef.cell;
     s32 delta = 0, neighbor;
     struct SceneCell *cell;
     switch (direction) {
@@ -68,13 +69,13 @@ u8 PuzzleBlock_CanEnterNeighborCell(struct SceneObject *object, s32 index, s32 d
     if (!cell)
         return 0;
     if (!(cell->height >> 4)) {
-        if ((cell->height & 15) < (*reference & 15))
+        if ((cell->height & 15) < (current->height & 15))
             return 0;
         if (cell->flags & 8)
             return 0;
         return 1;
     }
-    if ((cell->height & 15) >= (*reference & 15))
+    if ((cell->height & 15) >= (current->height & 15))
         return 1;
     return 0;
 }
@@ -91,7 +92,7 @@ void PuzzleBlock_PlayNeighborStepSound(u32 type)
 
 u8 PuzzleBlock_CheckNeighborHeight(struct SceneObject *object, s32 index, s32 direction)
 {
-    u8 *reference = &object->cellRef.cell.height;
+    const struct SceneCell *current = &object->cellRef.cell;
     s32 delta = 0, neighbor;
     struct SceneCell *cell;
     switch (direction) {
@@ -111,7 +112,7 @@ u8 PuzzleBlock_CheckNeighborHeight(struct SceneObject *object, s32 index, s32 di
     neighbor = index + delta;
     cell = (struct SceneCell *)SceneActorTerrain_GetCell(neighbor);
     if (cell) {
-        if ((cell->height & 15) >= (*reference & 15))
+        if ((cell->height & 15) >= (current->height & 15))
             return 1;
         if (object->type == 5)
             PuzzleBlock_PlayNeighborStepSound(object->type);
@@ -756,7 +757,7 @@ static inline struct SceneCell *getCell(s32 index)
     return cell;
 }
 
-s32 PuzzleBlock_TryPushNeighbor(struct SceneVec *position, s32 direction)
+s32 PuzzleBlock_TryPushNeighbor(const struct ContactPosition *position, s32 direction)
 {
     s32 delta, index;
     struct SceneCell *origin;
@@ -765,8 +766,8 @@ s32 PuzzleBlock_TryPushNeighbor(struct SceneVec *position, s32 direction)
     s32 i;
     if (!manager)
         return -1;
-    origin = getCell(SceneActorTerrain_GetCellIndex((const struct ContactPosition *)position));
-    index = SceneActorTerrain_GetCellIndex((const struct ContactPosition *)position);
+    origin = getCell(SceneActorTerrain_GetCellIndex(position));
+    index = SceneActorTerrain_GetCellIndex(position);
     delta = 0;
     switch (direction) {
         case 0:
@@ -795,7 +796,7 @@ s32 PuzzleBlock_TryPushNeighbor(struct SceneVec *position, s32 direction)
             continue;
         if ((origin->height & 15) + 1 != (reference->height & 15))
             continue;
-        neighborHeight = ((struct SceneCell *)SceneActorTerrain_GetCell(neighbor))->height & 15;
+        neighborHeight = cellProps(neighbor)->shapeAndHeight & 15;
         if (neighborHeight != (reference->height & 15))
             continue;
         if (p->pushLimited && !p->pushesLeft)
@@ -817,7 +818,7 @@ extern const u8 gUnk_086049AC[];
 
 /* Try pushing the neighbor in the direction named by table entry `index`. */
 
-s32 PuzzleBlock_TryPushNeighborByIndex(struct SceneVec *position, u32 index)
+s32 PuzzleBlock_TryPushNeighborByIndex(const struct ContactPosition *position, u32 index)
 {
     return PuzzleBlock_TryPushNeighbor(position, gUnk_086049AC[index]);
 }

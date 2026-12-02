@@ -1,5 +1,6 @@
 #include "global.h"
 #include "player/player.h"
+#include "player/attack/weapon_cue.h"
 
 // confidence=low: table-driven weapon cue and combo phases drive the attack collider.
 struct PlayerActionCueInfo {
@@ -7,16 +8,6 @@ struct PlayerActionCueInfo {
     u8 cueIndex;
     u8 unknown16[0xA];
 };
-struct WeaponCuePhase {
-    u8 kind, forced;
-    u16 unknown2;
-    u16 delay, speed, unknown8, releaseDuration;
-};
-struct WeaponCueRecord {
-    u16 speed, unknown2;
-    struct WeaponCuePhase phases[5];
-};
-extern const struct WeaponCueRecord gUnk_08E5FA6C[];
 void ActionRecord_CopyFromEntry(void *, void *);
 void Player_AddControlFlags(void *, u32);
 void Player_SelectActionVariant(void *);

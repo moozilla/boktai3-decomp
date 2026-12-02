@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "global.h"
 #include "player/player_status_flags.h"
 #include "system/game_state/game_state.h"
@@ -35,7 +36,7 @@ void Player_UpdateInteractionCallbacks(struct Player *p)
             Player_UpdateCameraInput(p, mode);
             Callback_InvokeActor(p, gUnk_08610CA8[mode]);
             if (p->movementVelocityLocked)
-                *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
+                PlayerCue_Coordinates(p)->velocity = p->lockedVelocity;
             Player_ApplyDirectionalForce(p);
             Player_UpdateInteractionHoverDisplay(p);
             if (p->cameraOffsetActive)

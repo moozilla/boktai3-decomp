@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "player/cues/player_cue.h"
 #include "player/player_status_flags.h"
 #include "engine/video/render.h"
@@ -37,7 +38,7 @@ void Player_UpdateSpiralDisorientation(struct Player *p)
         }
     } else {
         Player_AddControlFlags(p, 0x41);
-        p->animation.position = *(struct ContactPosition *)&p->position;
+        p->animation.position = PlayerCue_Coordinates(p)->position;
         if (p->facing > 4) {
             p->heading = 8 - p->facing;
             p->side = 1;

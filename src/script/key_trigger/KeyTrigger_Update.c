@@ -1,42 +1,34 @@
+#include "script/key_trigger.h"
 #include "global.h"
 #include "engine/engine.h"
 #include "engine/input.h"
 
-struct Msg08197EC4 {
-    u32 a;
-    u16 *b;
+struct KeyTriggerMessage {
+    u32 header;
+    u16 *command;
 };
-struct Task08197EC4 {
-    u8 pad0[0x18];
-    u32 channel;
-    void *script1;
-    void *script2;
-    u16 keys;
-    u16 flags;
-    u8 args[8];
-};
-s32 MessageQueue_GetMessagesById(u32, struct Msg08197EC4 **);
+s32 MessageQueue_GetMessagesById(u32, struct KeyTriggerMessage **);
 void Script_RunBlock(void *, void *);
 
-void KeyTrigger_Update(struct Task08197EC4 *t)
+void KeyTrigger_Update(struct KeyTrigger *t)
 {
-    struct Msg08197EC4 *m;
+    struct KeyTriggerMessage *m;
     s32 n = MessageQueue_GetMessagesById(t->channel, &m);
     for (; n > 0; n--, m++) {
-        switch (*m->b) {
+        switch (*m->command) {
             case 0:
-                t->flags &= ~1;
+                t->flags &= ~KEY_TRIGGER_ENABLED;
                 break;
             case 1:
-                t->flags |= 1;
+                t->flags |= KEY_TRIGGER_ENABLED;
                 break;
         }
     }
-    if (((t->flags & 2) || !(gEnginePauseFlags & 7)) && (t->flags & 1) &&
+    if (((t->flags & KEY_TRIGGER_IGNORE_PAUSE) || !(gEnginePauseFlags & KEY_TRIGGER_PAUSE_MASK)) && (t->flags & KEY_TRIGGER_ENABLED) &&
         (gPadState[1] & t->keys)) {
         if (t->script1)
-            Script_RunBlock(t->script1, t->args);
+            Script_RunBlock(t->script1, &t->args);
         if (t->script2)
-            Script_Call(t->script2, t->args);
+            Script_Call(t->script2, &t->args);
     }
 }

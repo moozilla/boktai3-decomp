@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "global.h"
 #include "player/player.h"
 #include "player/cutscene/player_cue_sequence.h"
@@ -28,7 +29,7 @@ void Player_UpdateSpiralTrailAction(struct Player *p)
     Player_SetStatusBits(&p->statusFlags, 0x100000);
     if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 2)) {
         Player_AddControlFlags(p, 0x41);
-        p->animation.position = *(struct ContactPosition *)&p->position;
+        p->animation.position = PlayerCue_Coordinates(p)->position;
     }
     Player_SetAnimation(p, 0x9A, 64, 1);
     p->animation.paletteBank = 0x16F;

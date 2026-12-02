@@ -3,12 +3,9 @@
 #include "player/cutscene/player_cue_commands.h"
 #include "script/demo_manager.h"
 
-struct PlayerCuePacket {
-    u16 id;
-    u8 receiverKind, trigger;
-    u16 unknown4;
-    u8 kind, argumentCount;
-    u16 arguments[16]; /* occupies the actor's complete 0x28-byte message buffer */
+enum {
+    PLAYER_CUE_COLLIDER_FLAGS = 0x2001,
+    PLAYER_CUE_KNOCKBACK_POWER = 40
 };
 
 void PlayerCue_BeginAcknowledgement(struct Player *);

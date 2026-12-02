@@ -43,14 +43,10 @@ s32 sub_081C8FB0(struct StateActorTargetContext *ctx, struct StateActor *p, s32 
             diff1 = facing - ((s8)Math_Atan2(a->x - target->x, a->z - target->z));
             behind = p->angle + 0x80;
             diff2 = facing - behind;
-            d1 = (s8)diff1;
-            if (d1 < 0)
-                d1 = -d1;
+            d1 = __builtin_abs((s8)diff1);
             if (d1 > 0x3f)
                 return 0;
-            d2 = (s8)diff2;
-            if (d2 < 0)
-                d2 = -d2;
+            d2 = __builtin_abs((s8)diff2);
             if (d2 > 0x1f)
                 return 0;
         }

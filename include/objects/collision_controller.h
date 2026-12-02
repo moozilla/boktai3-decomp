@@ -7,6 +7,7 @@
 #include "engine/task.h"
 #include "engine/video/display_sequence.h"
 #include "engine/video/sprite_drawable_api.h"
+#include "effects/particles/scene_particle_pool.h"
 
 // Tentative: a pool of 16 small hit-detecting props (idle sprite, hit animation, then spawns an
 // effect burst) owned by a task, created from script. Each slot embeds a collider
@@ -26,16 +27,23 @@ struct CollisionSlot {
     u16 timer, delay;
     u16 attack, range, script; // effect parameters from the script
     struct SceneCollider collider;
-    struct SpriteDrawable sprite;
+    union {
+        struct SpriteDrawable draw;
+        struct SceneParticleEffect playback;
+    } sprite;
     struct DisplaySequenceState anim;
+};
+
+union StrikeTrapGraphics {
+    struct SpriteEffectTileResource *draw;
+    const u16 *frameData;
 };
 
 struct CollisionManager {
     struct Task task;
     u8 paused;
     u8 pad19[3];
-    struct SpriteEffectTileResource *graphics;          // hit sprite graphics
-    struct SpriteEffectTileResource *animationGraphics; // idle sprite graphics
+    union StrikeTrapGraphics graphics, animationGraphics; /* hit and idle graphics */
     void *hitResource;
     void *idleResource;
     struct CollisionSlot slots[16];

@@ -8,6 +8,8 @@
 #include "scene/collision/contact_position.h"
 #include "scene/scene_animation.h"
 
+enum { SOLAR_BOMB_BLAST_FLAGS = 0x241004 };
+
 struct SolarBombParticle {
     u32 flags;
     u8 unknown4[11];

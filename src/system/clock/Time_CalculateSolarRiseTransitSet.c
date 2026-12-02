@@ -29,44 +29,44 @@ void Time_CalculateSolarRiseTransitSet(struct SolarTimeContext *s, s32 mode, dou
     lat = latitude * 0.017453292519943278;
     hour = acos(-tan(lat) * tan(decl) + cos(1.5856316254368468) / (cos(lat) * cos(decl)));
     rise = (alpha - hour) / 6.28318530717958;
-    s->d[3] = rise;
+    s->sunriseFraction = rise;
     {
         double transit;
         double value;
         double offset;
         transit = alpha / 6.28318530717958;
-        s->d[4] = transit;
-        s->d[5] = (alpha + hour) / 6.28318530717958;
+        s->transitFraction = transit;
+        s->sunsetFraction = (alpha + hour) / 6.28318530717958;
         date = day;
         if (mode == 1) {
-            if (date + rise < s->d[9] && s->n[1] == 0) {
+            if (date + rise < s->siderealDayStart && s->sunriseDayRewound == 0) {
                 date += 1.0;
-                s->n[0]++;
-            } else if (date + s->d[3] > s->d[10] && s->n[0] == 0) {
+                s->sunriseDayAdvanced++;
+            } else if (date + s->sunriseFraction > s->siderealDayEnd && s->sunriseDayAdvanced == 0) {
                 date -= 1.0;
-                s->n[1]++;
+                s->sunriseDayRewound++;
             }
         } else if (mode == 2) {
             double t = date + transit;
-            if (t < s->d[9])
+            if (t < s->siderealDayStart)
                 date += 1.0;
-            else if (t > s->d[10])
+            else if (t > s->siderealDayEnd)
                 date -= 1.0;
         } else if (mode == 3) {
-            if (s->d[5] > 1.0)
-                s->d[5] -= 1.0;
-            if (date + s->d[5] < s->d[9] && s->n[3] == 0) {
+            if (s->sunsetFraction > 1.0)
+                s->sunsetFraction -= 1.0;
+            if (date + s->sunsetFraction < s->siderealDayStart && s->sunsetDayRewound == 0) {
                 date += 1.0;
-                s->n[2]++;
-            } else if (date + s->d[5] > s->d[10] && s->n[2] == 0) {
+                s->sunsetDayAdvanced++;
+            } else if (date + s->sunsetFraction > s->siderealDayEnd && s->sunsetDayAdvanced == 0) {
                 date -= 1.0;
-                s->n[3]++;
+                s->sunsetDayRewound++;
             }
         }
-        value = (date + s->d[3]) - 0.671262;
+        value = (date + s->sunriseFraction) - 0.671262;
         offset = longitude / 360.0;
-        s->d[0] = (value - offset) / 1.002737909 + 40000.0;
-        s->d[1] = ((date + s->d[4] - 0.671262) - offset) / 1.002737909 + 40000.0;
-        s->d[2] = ((date + s->d[5] - 0.671262) - offset) / 1.002737909 + 40000.0;
+        s->sunriseDate = (value - offset) / 1.002737909 + 40000.0;
+        s->transitDate = ((date + s->transitFraction - 0.671262) - offset) / 1.002737909 + 40000.0;
+        s->sunsetDate = ((date + s->sunsetFraction - 0.671262) - offset) / 1.002737909 + 40000.0;
     }
 }

@@ -13,7 +13,7 @@ struct HresvelgrAnimationPresets {
 };
 extern const struct HresvelgrAnimationPresets gUnk_0824F700;
 void Hresvelgr_SetAnimation(struct Hresvelgr *, void *, void *, u32, u32, u32);
-u32 Player_GetCollisionData(void);
+const void *Player_GetCollisionData(void);
 void Hresvelgr_SelectPlayerAnimation(struct Hresvelgr *actor, u32 variant)
 {
     struct HresvelgrAnimationPresets presets = gUnk_0824F700;
@@ -22,17 +22,17 @@ void Hresvelgr_SelectPlayerAnimation(struct Hresvelgr *actor, u32 variant)
             case 0:
                 Hresvelgr_SetAnimation(actor, actor->animation, actor->animationData,
                                        presets.sequence[0][variant], 2, 0);
-                CpuSet((void *)Player_GetCollisionData(), actor->palette0, 0x04000008);
+                CpuSet(Player_GetCollisionData(), actor->palette0, 0x04000008);
                 break;
             case 1:
                 Hresvelgr_SetAnimation(actor, actor->animation, actor->animationData,
                                        presets.sequence[1][variant], 2, 0);
-                CpuSet((void *)Player_GetCollisionData(), actor->palette1, 0x04000008);
+                CpuSet(Player_GetCollisionData(), actor->palette1, 0x04000008);
                 break;
             case 2:
                 Hresvelgr_SetAnimation(actor, actor->animation, actor->animationData,
                                        presets.sequence[2][variant], 2, 0);
-                CpuSet((void *)Player_GetCollisionData(), actor->palette2, 0x04000008);
+                CpuSet(Player_GetCollisionData(), actor->palette2, 0x04000008);
                 break;
         }
     }

@@ -11,8 +11,8 @@ s32 PositionEffectDisplay_Destroy(struct PlayerSlotDisplay *display)
 {
     s32 i;
     for (i = 0; i < 4; i++) {
-        if (display->slots[i].sprite.active)
-            Sprite_Remove(&display->slots[i].sprite);
+        if (display->slots[i].sprite.render.active)
+            Sprite_Remove(&display->slots[i].sprite.render);
     }
     gSpriteSlots = 0;
     return 0;

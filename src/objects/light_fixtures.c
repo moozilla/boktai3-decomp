@@ -49,23 +49,23 @@ s32 LightFixture_InitSlot(struct PooledInteractableManager *manager,
 {
     struct SceneExtent dimensions, scale, offset;
     void *resource;
-    void *collider;
+    struct SceneCollider *contact;
     slot->resource = manager->resources;
     resource = slot->resource;
     ZeroFill8(&dimensions);
     AnimSprite_InitCleared(&slot->drawable, resource, 0, 1, 2, 0, 60, &dimensions);
     Anim_SetKeyframes(&slot->drawable, slot->resource, 0, 1, 0);
-    collider = &slot->collider;
+    contact = &slot->collider;
     scale.x = 128;
     scale.y = 128;
     scale.z = 128;
     offset.x = 0;
     offset.y = 128;
     offset.z = 0;
-    Collider_Init(collider, slot->id, 0x4001, 0, 0, &scale, &offset);
-    Collider_SetCallback(collider, LightFixture_OnHit, slot);
-    Collider_SetPosition(collider, &slot->drawable.position, 0);
-    Collider_Refresh(collider);
+    Collider_Init(contact, slot->id, 0x4001, 0, 0, &scale, &offset);
+    Collider_SetCallback(contact, LightFixture_OnHit, slot);
+    Collider_SetPosition(contact, &slot->drawable.position, 0);
+    Collider_Refresh(contact);
     return 0;
 }
 
@@ -173,19 +173,17 @@ void LightFixture_UpdateRouteMotion(struct PooledInteractable *slot)
         slot->delay--;
     } else {
         struct ContactPosition *position = &slot->drawable.position;
-        struct SceneExtent *step;
-        struct {
-            u32 distance;
-            struct SceneExtent step;
-        } movement;
-        step = &movement.step;
-        if ((u8)Route_GetMovementTowardCurrentPoint(route, position, step, &movement.distance,
-                                                    slot->range, slot->range, slot->speed)) {
+        u8 facing;
+        struct ContactPosition step;
+        u8 arrived;
+        arrived = Route_GetMovementTowardCurrentPoint(route, position, &step, &facing,
+                                                      slot->range, slot->range, slot->speed);
+        if (arrived) {
             Route_AdvancePoint(route);
             slot->delay = Route_GetCurrentPointNodeId(route);
         }
-        position->x += step->x;
-        slot->drawable.position.z += step->z;
+        position->x += step.x;
+        slot->drawable.position.z += step.z;
     }
 }
 

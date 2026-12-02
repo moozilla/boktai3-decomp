@@ -1,10 +1,11 @@
+#include "player/cues/player_cue.h"
 #include "player/cutscene/player_cue_dispatch.h"
 
 /* The embedded queue is followed by the receiver bookkeeping in Player. */
 void Player_RegisterSceneMessageReceiver(struct Player *player)
 {
-    SceneMessages_RegisterReceiver((struct SceneMessageReceiver *)&player->cueReceiver,
-                                   (*(u32 *)&player->positionalEffectGroup), 2);
+    SceneMessages_RegisterReceiver(&player->cueReceiver,
+                                   PlayerCue_Messages(player)->receiverIdentifier, 2);
 }
 
 void Player_UnregisterSceneMessageReceiver(struct Player *player)
@@ -309,9 +310,9 @@ void PlayerCue_Dispatch(struct Player *player)
 
 void Player_SendSceneMessage(struct Player *player, u8 command, s32 count, u16 *arguments)
 {
-    struct PlayerCuePacket *packet = (struct PlayerCuePacket *)player->unkB0C;
+    struct PlayerCuePacket *packet = &player->cuePacket;
     s32 index;
-    packet->id = (*(u32 *)&player->positionalEffectGroup);
+    packet->id = PlayerCue_Messages(player)->receiverIdentifier;
     packet->receiverKind = 2;
     packet->trigger = 0;
     packet->unknown4 = 0;
@@ -334,9 +335,9 @@ void PlayerCue_InitCollider(struct Player *player)
     offset.x = 0;
     offset.y = 120;
     offset.z = 0;
-    Collider_Init(collider, 0, 0x2001, 0, (0x10000u << player->movementRequestBlocked) >> 16, &size,
+    Collider_Init(collider, 0, PLAYER_CUE_COLLIDER_FLAGS, 0, (u16)(1U << player->movementRequestBlocked), &size,
                   &offset);
-    Collider_SetAttackProperties(collider, Div(player->particleEmissionCount, 10), 40, 0, 0x40000,
+    Collider_SetAttackProperties(collider, Div(player->particleEmissionCount, 10), PLAYER_CUE_KNOCKBACK_POWER, 0, 0x40000,
                                  10);
     Collider_SetCallback(collider, 0, player);
     Collider_SetPosition(collider, &player->position, 0);

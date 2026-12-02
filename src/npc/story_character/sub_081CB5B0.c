@@ -46,7 +46,7 @@ void sub_081CB5B0(void *ctx, struct StateActor *npc, s32 tick)
                 {
                     void (*callback)(void) = Actor_OnHiddenIdleUpdate;
                     npc->prevState = 1;
-                    npc->stateCallback = callback;
+                    npc->stateCallback.raw = callback;
                 }
                 npc->stateFrame = 0;
                 npc->enter = 1;

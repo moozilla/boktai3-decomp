@@ -39,7 +39,8 @@ struct SceneObjSlot {
     union SceneObjArgs args;
     s32 raisedScript, loweredScript;
     union SceneObjPos pos, q0, r0; /* position, display and base positions */
-    u16 lift, timer;
+    u16 lift;
+    s16 timer;
     u32 loweredPose;
     u16 maxLift;
     u8 pad8A[2];

@@ -8,7 +8,7 @@ s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
 void Sound_PlaySong(u32);
 void ActorSequence_Begin(void *, s32, s32);
-void sub_08144F40(struct Player *p)
+void PlayerCue_UpdateCameraDeparture(struct Player *p)
 {
     Player_AddControlFlags(p, 4);
     switch (p->tetherPhase) {

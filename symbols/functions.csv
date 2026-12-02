@@ -1467,8 +1467,8 @@ addr,name,mode,confidence,source,notes
 08037788,WirelessPeerMenu_UpdatePeerConfirmation,thumb,low,src-alias,Displays connected peer details and handles confirmation or disconnection input.
 08037934,WirelessPeerMenu_UpdateStatusNotice,thumb,low,src-alias,Shows message 9 on entry to the state associated with wireless status 7.
 08037960,WirelessPeerMenu_UpdatePeerUnavailable,thumb,low,src-alias,Shows message 6 and hides peer detail drawables for wireless status 9.
-080379A4,WirelessPeerMenu_UpdateStatusElevenNotice,thumb,low,src-alias,Shows message 0 and plays a notification sound for wireless status 11.
-080379D8,WirelessPeerMenu_UpdateStatusTwentyEightNotice,thumb,low,src-alias,Shows message 1 and plays a notification sound for wireless status 28.
+080379A4,WirelessPeerMenu_UpdateSearchRestartNotice,thumb,low,src-alias,Shows the peer menu notice during the search restart operation
+080379D8,WirelessPeerMenu_UpdateResetAfterErrorNotice,thumb,low,src-alias,Shows the peer menu notice during the reset after error operation
 08037A0C,WirelessPeerMenu_UpdateExit,thumb,low,src-alias,Signals wireless shutdown then starts a screen transition and calls the exit script.
 08037A6C,WirelessPeerMenu_UpdateConnectionState,thumb,low,src-alias,Maps changes in wireless controller status to menu states and resets entry timing.
 08037BB8,WirelessPeerPanel_Initialize,thumb,low,src-alias,Loads resources and initializes both peer displays plus text windows and link indicator
@@ -4909,7 +4909,7 @@ addr,name,mode,confidence,source,notes
 08115FE0,ActorParticles_InitCompactPool,thumb,low,src-alias,
 0811606C,SpriteDrop_CreateManager,thumb,low,src-alias,Returns or creates the singleton task managing 16 sprite drop entries
 081160B8,SpriteDrop_OnExpire,thumb,low,src-alias,Expiration callback schedules sprite removal and marks the cleanup state for initialization
-08116280,CoffinBike_ReturnZero,thumb,low,src-alias,
+08116280,CoffinBike_ResetCompactParticlePool,thumb,low,src-alias,Clear the compact particle pool singleton before it is created
 0811628C,ScenePool_CanAcceptControl,thumb,low,src-alias,
 081162D8,CoffinBike_ReceiveBodyContact,thumb,low,src-alias,
 08116538,CoffinBike_ApplyDirectionalImpulse,thumb,low,src-alias,
@@ -5767,6 +5767,7 @@ addr,name,mode,confidence,source,notes
 0813FBE4,Player_ClearDirectionHistory,thumb,low,src-alias,Sets all ten direction history entries to the invalid value 0xFFFF
 0813FC08,Player_InitEventProcedureFromScript,thumb,low,src-alias,Reads script option R into the procedure field used by Script_Call and defaults to zero
 0813FC38,Player_InitActionMode,thumb,low,src-alias,
+0813FE30,Player_InitDualAnimations,thumb,low,src-alias,Initialize both linked animation channels and the scripted facing
 0813FFE4,Player_InitBodyFromScript,thumb,low,src-alias,
 081401A0,Player_RefreshActionEquipment,thumb,low,src-alias,
 08140328,Player_IsNormalActionAllowed,thumb,low,src-alias,Requires input flag 0x80 and no global status bits in mask 0x2018; normal action interpretation tentative
@@ -5832,6 +5833,7 @@ addr,name,mode,confidence,source,notes
 08144AAC,PileTrap_UpdateSolarPileRecovery,thumb,low,src-alias,
 08144D60,Player_OnChargeMotionExit,thumb,low,src-alias,Empty exit callback for the attachment charge motion; charge interpretation is tentative
 08144D64,Player_UpdateChargeMotion,thumb,low,src-alias,Counts down the charge motion while advancing three animation phases.
+08144F40,PlayerCue_UpdateCameraDeparture,thumb,low,src-alias,Run the camera lift and descent variant of the departure cue
 08145130,Player_UpdateCountdownAnimation,thumb,low,src-alias,
 08145220,Player_UpdateFallPose,thumb,low,src-alias,Selects motion 28 or 29 from the fall variant and sets movement flags; fall interpretation is tentative
 08145254,Player_UpdateInterpolatedMotion,thumb,low,src-alias,
@@ -5854,11 +5856,13 @@ addr,name,mode,confidence,source,notes
 08147768,Player_UpdateFormChangeCue,thumb,low,src-alias,
 08147CF0,Player_UpdateSpiralRelease,thumb,low,src-alias,
 08147FB8,Player_UpdateSpiralAfterglow,thumb,low,src-alias,
+081481E4,PlayerCue_UpdateSetupSequence,thumb,low,src-alias,Advance the cue sequence with its setup resource and current heading
 08148318,Player_UpdateWaveringMovement,thumb,low,src-alias,
 08148608,Player_UpdateDirectionRecovery,thumb,low,src-alias,
 081487B4,Player_UpdateTimedMovementRecovery,thumb,low,src-alias,
 08148914,Player_UpdateDecayingRecoil,thumb,low,src-alias,
 08148B64,Player_UpdateSpiralDisorientation,thumb,low,src-alias,
+08148E4C,PlayerCue_UpdateSideSequence,thumb,low,src-alias,Advance the cue sequence with the side resource and current heading
 08148F80,Player_GetWalkSpeed,thumb,low,src-alias,Calculates the walking speed from status and slowdown fields with a minimum of two
 08148FC0,Player_UpdateWalkFootsteps,thumb,low,src-alias,
 081491E4,Player_UpdateRearSpiralCue,thumb,low,src-alias,
@@ -9457,9 +9461,11 @@ addr,name,mode,confidence,source,notes
 081FEB84,SlotController_SetSlotFlag2,thumb,low,src-alias,
 081FEBCC,SunOrb_GetSlotState,thumb,low,src-alias,Returns the state word of the indexed orb slot
 081FEBF8,SunOrb_IsFadingOut,thumb,low,src-alias,Tests whether the indexed orb uses the callback that decreases its visual intensity
+081FEC38,OrbitEffect_ContractSlot,thumb,low,src-alias,Disable collision and begin contraction for one active orbit effect slot
 081FEC80,SunOrb_FadeOutAll,thumb,low,src-alias,Requests the fade-out behavior for all four orb slots
 081FEC9C,SunOrb_CreatePlayerTargeted,thumb,low,src-alias,Creates a stationary orb configured to use the player position source
 081FECD8,SunOrb_CreateSceneTargeted,thumb,low,src-alias,Creates a stationary orb configured to use the scene position source
+081FED40,SunOrb_BeginSlotContraction,thumb,low,src-alias,Contract an active slot in the global sun orb controller and stop its loop sound
 081FED9C,VanargandParticle_OnDefaultUpdate,thumb,low,src-alias,Default particle behavior callback that returns zero without changing the particle
 081FEDA0,SpritePool_InitEntry,thumb,low,src-alias,
 081FEE0C,VanargandParticle_UpdateManager,thumb,low,src-alias,

@@ -54,13 +54,13 @@ s32 Player_CheckFacingTerrainClearance(struct Player *p)
         u32 rightOfAxis = (axis + 9) & 7;
         s32 heading = (s16)p->directionHistory[0];
         if (heading == axis || heading == leftOfAxis || heading == rightOfAxis) {
-            struct ContactPackedVector probe;
+            struct SceneVec probe;
             u32 angle = ((p->coordinateAxis + 1) & 7) << 5;
             u32 height;
-            probe = *(struct ContactPackedVector *)&p->position;
+            probe = p->position;
             probe.x -= Scale(gUnk_086149C4[(angle + 0x40) & 0xff] * 0x32);
             probe.z -= Scale(gUnk_086149C4[angle] * 0x32);
-            height = groundHeight((struct SceneVec *)&probe);
+            height = groundHeight(&probe);
             if (height >= (u32)(p->position.y + 0xc8))
                 return 1;
             p->facing = (p->coordinateAxis + 4) & 7;

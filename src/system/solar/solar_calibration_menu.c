@@ -1,7 +1,8 @@
 #include "system/solar/solar_calibration_menu.h"
 
-void SolarCalibration_Update(struct SolarCalibrationMenu *s)
+void SolarCalibration_Update(void *context)
 {
+    struct SolarCalibrationMenu *s = context;
     u32 result;
     struct ScriptUtilityArguments args;
 
@@ -108,8 +109,9 @@ void SolarCalibration_Update(struct SolarCalibrationMenu *s)
     s->timer++;
 }
 
-void SolarCalibration_Destroy(struct SolarCalibrationMenu *p)
+void SolarCalibration_Destroy(void *context)
 {
+    struct SolarCalibrationMenu *p = context;
     u16 *r = &gDispCntShadow;
     u32 m = ~3;
     *r = m & *r;
@@ -179,8 +181,8 @@ struct SolarCalibrationMenu *SolarCalibration_Create(void)
 {
     struct SolarCalibrationMenu *r = Task_Create(0xb, sizeof(*r));
     if (r != 0) {
-        Task_SetCallbacks(r, (void (*)(void *))SolarCalibration_Update,
-                          (void (*)(void *))SolarCalibration_Destroy);
+        Task_SetCallbacks(r, SolarCalibration_Update,
+                          SolarCalibration_Destroy);
         if (SolarCalibration_Initialize(r) < 0) {
             Task_Kill(r);
             return 0;

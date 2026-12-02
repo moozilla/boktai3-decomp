@@ -743,7 +743,7 @@ void Player_UpdateOrbitingEffect(struct Player *player)
         player->visualEffects7D0[0].sprite.position.coordinates.x =
             player->position.x + scale12(56 * gUnk_086149C4[(angle + 64) & 255]);
         player->visualEffects7D0[0].sprite.position.unsignedCoordinates.y =
-            scale12(70 * gUnk_086149C4[angle]) + 350 + *(u16 *)&player->position.y;
+            scale12(70 * gUnk_086149C4[angle]) + 350 + (u16)player->position.y;
         player->visualEffects7D0[0].sprite.position.coordinates.z =
             player->position.z - scale12(56 * gUnk_086149C4[(angle + 64) & 255]);
         player->visualEffects7D0[0].ticks++;

@@ -70,7 +70,7 @@ void StoryCharacter_ProcessDirectionMessages(struct StateActor *actor)
         {
             void (*update)(void) = Actor_UpdateWalkToPosition;
             actor->prevState = 3;
-            actor->stateCallback = update;
+            actor->stateCallback.raw = update;
         }
         actor->stateFrame = 0;
         actor->enter = 1;

@@ -49,7 +49,11 @@ struct SceneRigSprite {
     u16 randomPhase, phase;
 };
 struct PileDriverRig {
-    struct SceneRigSprite main, primary[8], secondary[6];
+    union {
+        struct SceneRigSprite render;
+        struct ContactSwarmSprite playback;
+    } main;
+    struct SceneRigSprite primary[8], secondary[6];
     struct ContactPosition position;
     struct ContactCollider collider;
     struct ContactPosition origin;
@@ -109,6 +113,27 @@ struct PileDriverReceiver {
     u8 unknown4[2], count[2];
     struct PileDriverCommand *commands[2][4];
 };
+enum {
+    PILE_DRIVER_MODE_PRESENTATION = 0x30
+};
+
+union PileDriverPosition {
+    struct SceneVec world;
+    u32 words[2];
+};
+struct PileDriverParticle {
+    u32 flags;
+    u8 unknown4[11], renderMode, unknown10[8];
+    union PileDriverPosition position;
+    u8 unknown20[8];
+    union PileDriverPosition velocity;
+    u8 active, age, lifetime, unknown33;
+};
+struct PileDriverParticles {
+    void *resource;
+    struct PileDriverParticle entries[32];
+    u8 active, cursor;
+};
 /* Shared parent layout from presentation, interaction, configuration and lifecycle consumers.
  * Presentation mode and effect state retain the original public field names. */
 struct PileDriver {
@@ -117,7 +142,9 @@ struct PileDriver {
     u8 unknown1C[2];
     u8 subjectCount;
     u8 activeCount;
-    u8 unknown20[0x20E];
+    u16 paletteColors[16][16];
+    const u16 *paletteSources[3];
+    u8 previousPalette, targetPalette;
     u16 stateFrame, channels[8];
     u8 unknown240[0x10];
     void (*state)(struct PileDriver *);
@@ -136,10 +163,11 @@ struct PileDriver {
     /* Signed vector and packed presentation arithmetic share these eight bytes. */
     struct ContactPosition center;
     struct PileDriverAuxSprite auxiliary;
-    u8 unknown560[0x688];
+    struct PileDriverParticles particles;
     struct PileDriverSubject *subjects[4];
     u16 resourceScale;
-    u8 unknownBFA[0x15];
+    u8 unknownBFA[0x11];
+    u8 timePhase, unknownC0C[3];
     u8 skipMainSprite;
     u8 paletteMode, savedMode, gateC12;
     u8 unknownC13[3];
@@ -158,18 +186,22 @@ struct PileDriver {
     u8 unknown133B[7];
     u8 activated, warningStage;
     u16 warningSounds[4];
-    u8 unknown134C[6];
+    u16 scheduledFrame, scheduledInterval, scheduledStep;
     u16 resourceId;
-    u8 unknown1354[0x24];
+    u16 unknown1354, scheduledAngle;
+    u8 unknown1358[8];
+    void (*scheduledAction)(struct PileDriver *);
+    void *scheduledEffect;
+    u8 unknown1368[0x10];
     u16 effectPhase;
     u8 unknown137A[0x4A];
     u16 parameter;
     u8 unknown13C6[0x62];
     u32 transitionComplete;
-    u8 unknown142C[4];
+    u16 paletteBlendFrame, paletteBlendActive;
     u16 channelsDirty;
     u8 unknown1432[0x37A];
-    s32 property;
+    s32 property; /* event script ID from the 'P' keyword */
     struct PileDriverReceiver receiver;
     u8 unknown17D8[0xC];
 };
@@ -202,7 +234,6 @@ void PileDriver_TickPulseTwo(struct PileDriver *);
 /* 0x020004A4 */
 extern struct PileDriver *gPileDriver;
 void PileDriver_CallPendingScript(struct PileDriver *, u32);
-union PileDriverPosition;
 void PileDriver_AddParticle(struct PileDriver *, union PileDriverPosition *,
                             union PileDriverPosition *, u32, u32);
 void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);

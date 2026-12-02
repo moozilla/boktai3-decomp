@@ -19,7 +19,7 @@ void TimedSprite_UpdateFrames(struct TimedSprite *effect)
     sprite = &effect->sprite;
     sprite->frame = frame;
     if (++effect->ticks > 23) {
-        effect->sprite.flags |= 1;
+        sprite->flags |= 1;
         effect->active = 0;
     }
 }

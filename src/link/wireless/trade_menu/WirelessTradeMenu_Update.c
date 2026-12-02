@@ -11,7 +11,7 @@ int WirelessTradeMenu_Update(struct WirelessGameExchange *menu)
     if (!busy) {
         gUnk_086057A0[menu->state](menu);
         if (menu->pendingPacket) {
-            if (Wireless_QueueNiPacket(menu->sendPacket) >= 0)
+            if (Wireless_QueueNiPacket((u8 *)&menu->sendPacket) >= 0)
                 menu->pendingPacket = 0;
         }
     }

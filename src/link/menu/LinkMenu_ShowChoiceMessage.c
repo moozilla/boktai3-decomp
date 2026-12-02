@@ -30,11 +30,11 @@ s32 LinkMenu_ShowChoiceMessage(struct AreaEffectLinkState *p)
     if (LinkSession_ConsumeStateEntry(p)) {
         Hud_RefreshSpriteFromScript();
         Hud_SetMode(5);
-        SlotText_CopySelectedString(p->incomingChoices, session);
+        SlotText_CopySelectedString(p->configuration.menu.incomingChoices, session);
         p->menuTextWindow = TextWindow_Create(1, 6, 28, 6);
-        TextWindow_SetScript(p->menuTextWindow, p->choiceMessageScript);
+        TextWindow_SetScript(p->menuTextWindow, p->configuration.menu.choiceMessageScript);
         TextWindow_Refresh(p->menuTextWindow, 0);
-        TextWindow_SetString(p->menuTextWindow, 1, p->incomingChoices);
+        TextWindow_SetString(p->menuTextWindow, 1, p->configuration.menu.incomingChoices);
         TextWindow_StartPlayback(p->menuTextWindow);
     }
     if (LinkSession_CheckSessionReady(p) < 0) {

@@ -33,7 +33,7 @@ s32 LinkMenu_ExchangePayload(struct AreaEffectLinkState *p)
     if (LinkSession_ConsumeStateEntry(p)) {
         LinkSession_ClearParticipantCounters(p);
         SceneActorStyle_InitializeFromGameState(p->outgoingPayload);
-        p->outgoingChecksum = Crc_ComputeCcitt16(p->outgoingPayload, 0, 0x20);
+        p->configuration.menu.outgoingChecksum = Crc_ComputeCcitt16(p->outgoingPayload, 0, 0x20);
     }
     if (LinkSession_CheckSessionReady(p) < 0) {
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);

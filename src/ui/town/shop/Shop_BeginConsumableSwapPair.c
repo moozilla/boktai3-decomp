@@ -17,7 +17,7 @@ void Shop_BeginConsumableSwapPair(struct ShopActionView *panel)
         assigned = Shop_FindConsumableAssignment(slot);
         if (assigned >= 0)
             ((struct ShopActionFlagsView *)panel)->widgets[assigned + 41].flags |= 1;
-        id = *(slot + gGameState->table160);
+        id = *(slot + gGameState->itemStorage.table160);
         if (id >= 0) {
             enabled[i] = 1;
             frames[i] = id + 0x121;

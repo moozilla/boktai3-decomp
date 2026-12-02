@@ -42,7 +42,7 @@ extern s32 gSerialConnectionRole;
 /* 0x03005324 */
 extern s32 gSerialTransferStatus;
 /* 0x02000208 */
-extern u8 *gScriptRecordTable;
+extern struct ScriptOptions *gScriptRecordTable;
 /* 0x02000214 */
 extern struct SceneHudState *gFieldHud;
 /* 0x020005EC */
@@ -110,13 +110,13 @@ extern u16 gSceneSelectionDisplaySlots[];
 /* 0x02000184 */
 extern struct Pool *gPursuingActorManager;
 /* 0x020004C0 */
-extern u32 gSpriteSlots;
+extern struct PlayerSlotDisplay *gSpriteSlots;
 /* 0x02000190 */
 extern u32 gScriptedColliderManager;
 /* 0x02000594 */
 extern u16 gPlayerNotificationPending;
 /* 0x02000260 */
-extern u32 gSegmentDisplay;
+extern struct ControlPanel *gSegmentDisplay;
 /* 0x020001D0 */
 extern struct RecordMenu *gActiveRecordMenu;
 /* 0x03001734 */
@@ -380,7 +380,7 @@ extern u16
 extern struct ActorAnimController
     *gScriptedActorController; /* provisional: singleton scripted actor animation controller */
 /* 0x02000448 */
-extern u8 *gScriptSectionBases[4]; /* four resolved section bases from the loaded script header */
+extern struct ScriptSectionBases gScriptSectionBases; /* four resolved section bases from the loaded script header */
 /* 0x02000458 */
 extern struct ScriptCommandTable *
     gScriptCommandTables; /* registered native command-table list head; separate from section bases */

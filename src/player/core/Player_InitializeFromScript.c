@@ -1,3 +1,4 @@
+#include "player/cues/player_cue.h"
 #include "global.h"
 #include "player/player.h"
 #include "scene/collision/contact_swarm.h"
@@ -33,7 +34,7 @@ s32 Player_InitializeFromScript(struct Player *p, s32 slot)
     data = p->auxiliarySprite[0].unknown2C;
     AnimData_Load(data, 0x97D3);
     p->auxiliaryResource = ScriptProc_Start(0x922E, 0xC6A0);
-    sprite = (struct ContactSwarmSprite *)p->auxiliarySprite;
+    sprite = &PlayerCue_Auxiliary(p)->sprite;
     Sprite_Init(sprite, data, 1);
     state = &p->auxiliarySequence;
     Anim_SetSequence(state, p->auxiliaryResource, 1, 0, 0);

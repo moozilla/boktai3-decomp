@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "scene/collision/contact_swarm.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "player/player.h"
@@ -23,7 +24,7 @@ void PlayerCue_UpdatePoseRecovery(struct Player *p)
             }
             Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.sideResource, 2, p->heading,
                              p->side);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Coordinates(p)->secondarySprite,
                                    &p->cueCollider.sequence);
             if (p->actionCountdown <= 30) {
                 p->actionCountdown = 0;
@@ -35,7 +36,7 @@ void PlayerCue_UpdatePoseRecovery(struct Player *p)
         case 1:
             Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.sideResource, 3, p->heading,
                              p->side);
-            if (PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)&p->secondaryDrawFlags,
+            if (PlayerCue_StepSequenceEnded(&PlayerCue_Coordinates(p)->secondarySprite,
                                             &p->cueCollider.sequence)) {
                 Player_UpdateActionFacingSide(p);
                 Player_SetTetherMode(p, 0, 0);

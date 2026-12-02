@@ -12,7 +12,7 @@ void sub_081BE730(struct StorageScreen *screen)
     u32 attributes[2];
     enabled[0] = 1;
     screen->controls[screen->savedSelection + 8].flags |= 1;
-    frames[0] = *(screen->slots[screen->savedSelection] + gGameState->table160) + 0x121;
+    frames[0] = *(screen->slots[screen->savedSelection] + gGameState->itemStorage.table160) + 0x121;
     attributes[0] = 0x373;
     Storage_GetSlotPosition(&starts[0], screen->savedSelection);
     Storage_GetSlotPosition(&targets[0], 32);

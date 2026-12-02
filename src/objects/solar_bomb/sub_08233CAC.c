@@ -1,9 +1,11 @@
+#include "scene/terrain/terrain_cell_probe.h"
 #include "objects/solar_bomb.h"
 #include "link/session/link_session_state.h"
 #include "scene/motion/scene_actor_terrain.h"
 
 s32 Div(s32, s32);
-void ExplosionEffect_CreateConfigured(void *, u32, s32, u32, u32, u32, u32, u32);
+struct ExplosionEffect *ExplosionEffect_CreateConfigured(struct ContactPosition *, u32, s32,
+                                                         s32, s32, s32, s32, u32);
 void SceneStimulus_AddTagged(s32, s32, s32, s32, s32, u32);
 
 static inline u8 LinkLevel(s32 player)
@@ -31,9 +33,8 @@ void sub_08233CAC(struct SolarBomb *bomb)
                 bomb->linger--;
         }
     }
-    cellFlags =
-        ((u16 *)SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(&bomb->source)))[1];
-    if (cellFlags & 0x40) {
+    cellFlags = cellProps(SceneActorTerrain_GetCellIndex(&bomb->source))->flags;
+    if (cellFlags & TERRAIN_CELL_BLOCKS_MOVEMENT) {
         SolarBomb_SetState(bomb, MovingEffect_AdvanceLifetime);
     } else {
         struct ContactPosition *source = &bomb->source;
@@ -81,7 +82,7 @@ void sub_08233CAC(struct SolarBomb *bomb)
                     position.x -= 0x60;
                     break;
             }
-            ExplosionEffect_CreateConfigured(&position, 0, damage, 0x32, 0x241004, 0x1E, 0, i * 4);
+            ExplosionEffect_CreateConfigured(&position, 0, damage, 0x32, SOLAR_BOMB_BLAST_FLAGS, 0x1E, 0, i * 4);
         }
         SceneStimulus_AddTagged(bomb->source.x, bomb->source.z, 0x400, 0, 1, 0xB546);
         bomb->owner->unk4EF--;

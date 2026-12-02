@@ -102,28 +102,28 @@ void ActorMotion_SetKnockback(struct RegistryActor *actor, struct RegistryCollis
 
 void ActorCollision_InitBounds(struct RegistryActor *actor)
 {
-    union RegistryCollisionVector position;
-    union RegistryCollisionVector size, offset;
-    position.packed.x = actor->model.view.parts[0].x;
-    position.packed.y = actor->model.view.parts[0].y - 96;
-    position.packed.z = actor->model.view.parts[0].y - 96;
-    size.packed.x = 24;
-    size.packed.y = 32;
-    size.packed.z = 2;
-    offset.packed.x = 0;
-    offset.packed.y = -size.packed.y;
-    offset.packed.z = -size.packed.z;
+    struct ContactPosition position;
+    struct ContactPosition size, offset;
+    position.x = actor->model.view.parts[0].x;
+    position.y = actor->model.view.parts[0].y - 96;
+    position.z = actor->model.view.parts[0].y - 96;
+    size.x = 24;
+    size.y = 32;
+    size.z = 2;
+    offset.x = 0;
+    offset.y = -size.y;
+    offset.z = -size.z;
     SpatialIndex_InitEntry(actor->stats.contactHeader, &position, &size, &offset, 20, 5, 1, 0, 12,
                            Actor_ApplyKnockback, actor);
-    position.packed.x = actor->model.view.parts[0].x;
-    position.packed.y = actor->model.view.parts[0].y - 96;
-    position.packed.z = actor->model.view.parts[0].y - 96;
-    size.packed.x = 24;
-    size.packed.y = 32;
-    size.packed.z = 2;
-    offset.packed.x = 0;
-    offset.packed.y = -size.packed.y;
-    offset.packed.z = -size.packed.z;
+    position.x = actor->model.view.parts[0].x;
+    position.y = actor->model.view.parts[0].y - 96;
+    position.z = actor->model.view.parts[0].y - 96;
+    size.x = 24;
+    size.y = 32;
+    size.z = 2;
+    offset.x = 0;
+    offset.y = -size.y;
+    offset.z = -size.z;
     SpatialIndex_InitEntry(actor->stats.collisionBody, &position, &size, &offset, 12, 5, 1, 0, 12,
                            ActorMotion_SetKnockback, actor);
     SpatialIndex_InsertEntry(actor->stats.contactHeader);

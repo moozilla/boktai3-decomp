@@ -8,7 +8,7 @@ void Vanargand_SetPendingCue(void *, u16);
 s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct SceneVec *, s32, s32,
                                 s32, s32, s32, u32);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
-u32 Player_GetCollisionData(void);
+const void *Player_GetCollisionData(void);
 void SceneActors_SetHealth(void *, s32);
 void DamageNumberDisplay_ShowWithDefaultScale(void *, s32, s32, void *, s32);
 void PositionedEffect_EmitParticles(void *);
@@ -66,17 +66,17 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
             switch (p->player->actionMode) {
                 case 0:
                     SceneActors_StartUnmirroredAnimation(p, animation, drawable, 12, 1, 0);
-                    CpuSet((const void *)Player_GetCollisionData(), p->palettes[5], 0x4000008);
+                    CpuSet(Player_GetCollisionData(), p->palettes[5], 0x4000008);
                     break;
 
                 case 1:
                     SceneActors_StartUnmirroredAnimation(p, animation, drawable, 13, 1, 0);
-                    CpuSet((const void *)Player_GetCollisionData(), p->palettes[6], 0x4000008);
+                    CpuSet(Player_GetCollisionData(), p->palettes[6], 0x4000008);
                     break;
 
                 case 2:
                     SceneActors_StartUnmirroredAnimation(p, animation, drawable, 14, 1, 0);
-                    CpuSet((const void *)Player_GetCollisionData(), p->palettes[7], 0x4000008);
+                    CpuSet(Player_GetCollisionData(), p->palettes[7], 0x4000008);
                     break;
             }
 

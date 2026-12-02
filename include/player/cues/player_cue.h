@@ -2,6 +2,7 @@
 #define GUARD_PLAYER_CUE_H
 
 #include "player/player.h"
+#include "player/cues/player_cue_coordinates.h"
 #include "scene/collision/contact_swarm.h"
 #include "engine/video/display_sequence.h"
 #include "script/script_utility.h"
@@ -69,32 +70,16 @@ struct PlayerCueMessages {
     u32 completionScript;
 };
 
-/* Word-aligned coordinate records used by cue effects and bulk copies. */
-struct PlayerCueCoordinates {
-    u8 unknown0[0x30];
-    struct ContactPosition position;
-    u8 unknown38[0x74];
-    struct ContactPosition previousPosition;
-    u8 unknownB4[0x58];
-    struct ContactPosition alternatePosition;
-    u8 unknown114[0x47C];
-    struct ContactPosition destination;
-    u8 unknown598[0x4F4];
-    struct ContactPosition movementStart, movementDestination;
-};
-
 #define PlayerCue_Graphics(player)    ((struct PlayerCueGraphics *)(player))
 #define PlayerCue_Auxiliary(player)   ((struct PlayerCueAuxiliary *)(player))
 #define PlayerCue_Motion(player)      ((struct PlayerCueMotion *)(player))
 #define PlayerCue_Timers(player)      ((struct PlayerCueTimers *)(player))
 #define PlayerCue_Messages(player)    ((struct PlayerCueMessages *)(player))
-#define PlayerCue_Coordinates(player) ((struct PlayerCueCoordinates *)(player))
 
 typedef char PlayerCueGraphicsSizeCheck[(sizeof(struct PlayerCueGraphics) == 0x4EC) ? 1 : -1];
 typedef char PlayerCueAuxiliarySizeCheck[(sizeof(struct PlayerCueAuxiliary) == 0x230) ? 1 : -1];
 typedef char PlayerCueMotionSizeCheck[(sizeof(struct PlayerCueMotion) == 0xAE8) ? 1 : -1];
 typedef char PlayerCueTimersSizeCheck[(sizeof(struct PlayerCueTimers) == 0x530) ? 1 : -1];
 typedef char PlayerCueMessagesSizeCheck[(sizeof(struct PlayerCueMessages) == 0x5A8) ? 1 : -1];
-typedef char PlayerCueCoordinatesSizeCheck[(sizeof(struct PlayerCueCoordinates) == 0xA9C) ? 1 : -1];
 
 #endif

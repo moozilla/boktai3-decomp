@@ -72,7 +72,7 @@ void Storage_UpdateCategoryBrowse(struct StorageBrowse *p)
                         goto allow;
                     goto error;
                 case 2:
-                    if (*(slot + gGameState->table160) < 0)
+                    if (*(slot + gGameState->itemStorage.table160) < 0)
                         goto error;
                     if (GameState_IsConsumableSlotEquipped(slot)) {
                         allowed = 0;

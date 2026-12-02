@@ -48,7 +48,7 @@ enum WirelessExchangeFlag {
     WIRELESS_EXCHANGE_OUTCOME = 0x300,
 };
 
-/* First argument of WirelessExchange_SendPacket. */
+/* Packet kinds passed to WirelessExchange_SendPacket. */
 enum WirelessExchangePacket {
     WIRELESS_PACKET_ROUND_STATUS = 0,
     WIRELESS_PACKET_HANDSHAKE = 1,
@@ -57,6 +57,14 @@ enum WirelessExchangePacket {
     WIRELESS_PACKET_ROUND_RESULT = 4,
     WIRELESS_PACKET_OUTCOME = 5,
 };
+
+struct WirelessGameNiPacket {
+    u8 sequence, type;
+    u8 reserved[2];
+    u32 payload[2];
+};
+
+typedef char WirelessGameNiPacketSizeCheck[sizeof(struct WirelessGameNiPacket) == 12 ? 1 : -1];
 
 struct WirelessGamePeerStats {
     u8 counts[4];
@@ -78,7 +86,7 @@ struct WirelessGameExchange {
     u8 resultPanelClosed, saveRetries, saveResult, roundActive;
     u8 queuedCounts[4];
     struct WirelessGamePeerStats local, remote;
-    u8 sendPacket[12];
+    struct WirelessGameNiPacket sendPacket;
     struct WirelessGameDisplay *display;
     u32 itemCount, unk68, extraItemCount;
     u32 itemMask, equipmentMask, extraItemMask;

@@ -83,7 +83,7 @@ s32 Mod(s32, s32);
 
 void ActorDebris_Show(u32);
 
-void PlayerEffect_SetPaletteSource(u32, u32, u32);
+void PlayerEffect_SetPaletteSource(u32, u32, void *);
 
 void SlotMotion_Initialize(u8 *);
 

@@ -1,7 +1,7 @@
 #include "objects/pile_driver/pile_driver_rig_setup.h"
 void PileDriverRig_InitMainSprite(struct PileDriverRig *rig)
 {
-    struct SceneRigSprite *sprite = &rig->main;
+    struct SceneRigSprite *sprite = &rig->main.render;
     void *resource;
     AnimData_Load(sprite->graphics, (u16)String_Hash(gUnk_0824DEAC));
     Sprite_Init(sprite, sprite->graphics, 0);

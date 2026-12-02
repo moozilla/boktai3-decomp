@@ -13,11 +13,11 @@ int PositionEffectDisplay_UpdateSources(struct PlayerSlotDisplay *m)
     s32 i;
     for (i = 0; i < 4; i++) {
         if (m->slots[i].active) {
-            struct ContactPosition *position = &m->slots[i].sprite.position;
+            struct ContactPosition *position = &m->slots[i].sprite.render.position;
             *position = *m->slots[i].source;
-            if (PlayerCue_StepSequenceEnded((void *)&m->slots[i].sprite, &m->slots[i].sequence) &&
+            if (PlayerCue_StepSequenceEnded(&m->slots[i].sprite.playback, &m->slots[i].sequence) &&
                 m->slots[i].stopOnEnd) {
-                m->slots[i].sprite.flags |= 1;
+                m->slots[i].sprite.render.flags |= 1;
                 m->slots[i].stopOnEnd = 0;
                 m->slots[i].active = 0;
             }

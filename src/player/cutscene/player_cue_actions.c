@@ -1,3 +1,4 @@
+#include "player/cues/player_cue.h"
 #include "player/cutscene/player_cue_actions.h"
 
 #include "global.h"
@@ -1275,7 +1276,7 @@ void Player_RestartAnimationFromSetup(struct Player *player)
 {
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
 }
 
@@ -1339,7 +1340,7 @@ void PlayerCue_UpdateMotionFade(struct Player *player)
         case 0:
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                              player->heading, player->side);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             if (++player->tetherFrame > 27)
                 ActorSequence_Begin(player, 7, 1);
@@ -1348,7 +1349,7 @@ void PlayerCue_UpdateMotionFade(struct Player *player)
         case 1:
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                              player->heading, player->side);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             player->secondaryDrawFlags |= 2;
             player->secondaryScaleX = 64 - (player->tetherFrame << 2);
@@ -1365,7 +1366,7 @@ void PlayerCue_UpdateMotionFade(struct Player *player)
             Player_AddControlFlags(player, 4);
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                              player->heading, player->side);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             player->terrainRecoveryCounter = player->tetherFrame * 200 + 160;
             if (++player->tetherFrame > 7) {
@@ -1379,7 +1380,7 @@ void PlayerCue_UpdateMotionFade(struct Player *player)
         case 3:
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                              player->heading, player->side);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             Player_AddControlFlags(player, 4);
             player->secondaryDrawFlags |= 2;
@@ -1393,7 +1394,7 @@ void PlayerCue_UpdateMotionFade(struct Player *player)
         case 4:
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                              player->heading, player->side);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             player->secondaryDrawFlags |= 2;
             player->secondaryScaleX = 64 - ((15 - player->tetherFrame) << 2);
@@ -1413,7 +1414,7 @@ void PlayerCue_UpdateMotionFade(struct Player *player)
             player->secondaryDrawFlags &= ~2;
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                              player->heading, player->side);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             if (++player->tetherFrame > 3) {
                 PlayerCue_EnterStandUpdate(player);
@@ -1438,7 +1439,7 @@ void PlayerCue_UpdateRecoilSlide(struct Player *player)
     }
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 1,
                      player->heading, player->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
     if (player->recoilSpeed) {
         angle = ((player->facing + 5) & 7) << 5;
@@ -1725,7 +1726,7 @@ void PlayerCue_UpdateSpiralMotion(struct Player *player)
         }
     } else {
         Player_AddControlFlags(player, 0x41);
-        player->animation.position = *(struct ContactPosition *)&player->position;
+        player->animation.position = PlayerCue_Coordinates(player)->position;
         if (player->facing > 4) {
             player->heading = 8 - player->facing;
             player->side = 1;
@@ -1739,7 +1740,7 @@ void PlayerCue_UpdateSpiralMotion(struct Player *player)
     player->animation.palette = (u16 *)(gPaletteBankData + (player->animation.paletteBank << 5));
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
     player->actionEighteenParameter = 0x2DD;
     if ((player->actionEighteenDuration += 3) > 32)
@@ -1757,7 +1758,7 @@ void Player_RestartAnimationFromResource(struct Player *player)
 {
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
 }
 
@@ -1879,7 +1880,7 @@ void PlayerCue_UpdateSideDeparture(struct Player *player)
             }
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 2,
                              player->heading, player->side);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             Sound_PlaySong(0x1AD);
             ActorSequence_Begin(player, 0x1B, 1);
@@ -1962,7 +1963,7 @@ void PlayerCue_UpdateSideFade(struct Player *player)
             }
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 0,
                              player->heading, player->side);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             if (++player->tetherFrame > 27)
                 ActorSequence_Begin(player, 7, 1);
@@ -1998,7 +1999,7 @@ void PlayerCue_UpdateSideFade(struct Player *player)
             }
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 0,
                              player->heading, player->side);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             Player_AddControlFlags(player, 4);
             player->secondaryDrawFlags |= 2;
@@ -2012,7 +2013,7 @@ void PlayerCue_UpdateSideFade(struct Player *player)
         case 4:
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 0,
                              player->heading, player->side);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             player->secondaryDrawFlags |= 2;
             player->secondaryScaleX = 64 - ((15 - player->tetherFrame) << 2);
@@ -2032,7 +2033,7 @@ void PlayerCue_UpdateSideFade(struct Player *player)
             player->secondaryDrawFlags &= ~2;
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 0,
                              player->heading, player->side);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             if (++player->tetherFrame > 3) {
                 Player_UpdateFacingSide(player);
@@ -2056,7 +2057,7 @@ void PlayerCue_UpdateSideRecoil(struct Player *player)
     }
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 2,
                      player->heading, player->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
     if (player->recoilSpeed) {
         u32 angle = ((player->facing + 5) & 7) << 5;
@@ -2087,14 +2088,14 @@ void PlayerCue_UpdateSpiralRecovery(struct Player *player)
     }
     if ((player->tetherFrame & 7) >= 7 - (player->tetherFrame >> 2)) {
         Player_AddControlFlags(player, 0x41);
-        player->animation.position = *(struct ContactPosition *)&player->position;
+        player->animation.position = PlayerCue_Coordinates(player)->position;
     }
     Player_SetAnimation(player, 0x9A, 0x40, 1);
     player->animation.paletteBank = 0x16F;
     player->animation.palette = (u16 *)(gPaletteBankData + player->animation.paletteBank * 32);
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
     player->actionEighteenParameter = 0x16F;
     if ((player->actionEighteenDuration += 3) > 32)
@@ -2111,7 +2112,7 @@ void PlayerCue_RestartAlternateAnimation(struct Player *player)
 {
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.alternateResource,
                      player->movementMode46B, 0, 0);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
 }
 
@@ -2129,7 +2130,7 @@ void PlayerCue_UpdateAlternateFade(struct Player *player)
         case 0:
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.alternateResource,
                              player->movementMode46B, 0, 0);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             if (++player->tetherFrame > 27)
                 ActorSequence_Begin(player, 7, 1);
@@ -2165,7 +2166,7 @@ void PlayerCue_UpdateAlternateFade(struct Player *player)
             }
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.alternateResource,
                              player->movementMode46B, 0, 0);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             Player_AddControlFlags(player, 4);
             player->secondaryDrawFlags |= 2;
@@ -2179,7 +2180,7 @@ void PlayerCue_UpdateAlternateFade(struct Player *player)
         case 4:
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.alternateResource,
                              player->movementMode46B, 0, 0);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             player->secondaryDrawFlags |= 2;
             player->secondaryScaleX = 64 - ((15 - player->tetherFrame) << 2);
@@ -2199,7 +2200,7 @@ void PlayerCue_UpdateAlternateFade(struct Player *player)
             player->secondaryDrawFlags &= ~2;
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.alternateResource,
                              player->movementMode46B, 0, 0);
-            PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+            PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             if (++player->tetherFrame > 3) {
                 Player_UpdateFacingSide(player);

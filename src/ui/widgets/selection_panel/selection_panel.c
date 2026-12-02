@@ -351,11 +351,11 @@ void SelectionPanel_CommitSelection(struct SelectionPanel *panel)
 {
     struct AreaEffectLinkState *context = gLinkSession;
     if (context && context->unavailable == 1) {
-        if (context->exchangeValue) {
+        if (context->configuration.menu.exchangeValue) {
             if (panel->column > 4)
                 panel->column = Mod(ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR), 5);
             /* This protocol writes only the low byte of the shared exchange word. */
-            context->exchangeValue[0] = SelectionPanel_GetSelection(panel);
+            context->configuration.menu.exchangeValue[0] = SelectionPanel_GetSelection(panel);
         }
     }
 }

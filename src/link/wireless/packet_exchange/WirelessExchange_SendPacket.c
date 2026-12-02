@@ -1,30 +1,24 @@
-#include "global.h"
-struct Packet {
-    u8 pad, type;
-    u8 pad2[2];
-    u32 words[1];
-};
-struct P {
-    u8 pad[0x2a];
-    u8 busy;
-    u8 pad1[0x29];
-    struct Packet packet;
-};
-int Wireless_QueueNiPacket(struct Packet *);
-int WirelessExchange_SendPacket(struct P *p, int type, const u32 *src, int count)
+#include "link/wireless/wireless_trade_menu.h"
+
+int Wireless_QueueNiPacket(u8 *);
+
+int WirelessExchange_SendPacket(struct WirelessGameExchange *exchange, int type, const u32 *words,
+                                int wordCount)
 {
-    struct Packet *q = &p->packet;
+    struct WirelessGameNiPacket *packet = &exchange->sendPacket;
     u32 *dst;
     int r;
-    if (p->busy && q->type)
+    if (exchange->pendingPacket && packet->type)
         return -1;
-    q->type = type;
-    if (count > 0) {
-        for (dst = q->words; count; count--)
-            *dst++ = *src++;
+    packet->type = type;
+    if (wordCount > 0) {
+        dst = packet->payload;
+        do {
+            *dst++ = *words++;
+        } while (--wordCount);
     }
-    r = Wireless_QueueNiPacket(q);
-    if (r < 0 && q->type)
-        p->busy = 1;
+    r = Wireless_QueueNiPacket((u8 *)packet);
+    if (r < 0 && packet->type)
+        exchange->pendingPacket = 1;
     return r;
 }

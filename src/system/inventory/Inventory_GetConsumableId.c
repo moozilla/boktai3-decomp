@@ -2,5 +2,5 @@
 
 s32 Inventory_GetConsumableId(u32 i)
 {
-    return *(i + gGameState->table160);
+    return *(i + gGameState->itemStorage.table160);
 }

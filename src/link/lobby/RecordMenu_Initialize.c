@@ -18,7 +18,7 @@ static inline u8 *GetChoices(void)
 {
     if (!gLinkSession || gLinkSession->unavailable != 1)
         return NULL;
-    return gLinkSession->outgoingChoices;
+    return gLinkSession->configuration.menu.outgoingChoices;
 }
 
 static inline u8 LimitSelection(u8 value, s32 min, s32 max)

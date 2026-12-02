@@ -9,7 +9,7 @@ s32 Kuro_EnterRequestedState(struct StateActor *p)
     if (p->nextState >= 1 && p->nextState <= 24) {
         void (*callback)(void) = gUnk_0861265C[p->nextState];
         p->prevState = p->nextState;
-        p->stateCallback = callback;
+        p->stateCallback.raw = callback;
         p->stateFrame = 0;
         p->enter = 1;
         p->phase = 0;

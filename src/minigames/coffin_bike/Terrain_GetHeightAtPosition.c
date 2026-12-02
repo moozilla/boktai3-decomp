@@ -1,18 +1,15 @@
 /* Provisional family and semantic names; inferred from static accesses and callers. */
 #include "global.h"
+#include "minigames/coffin_bike/coffin_bike.h"
 #include "link/wireless/scene_pool.h"
 #include "engine/ram.h"
+#include "scene/collision/contact_position.h"
 struct TerrainColumn {
     u16 cells[80];
 };
-struct TerrainCoordinate {
-    s32 x : 16;
-    s32 y : 16;
-    s32 z : 16;
-};
 s32 Terrain_GetHeightAtPosition(struct ScenePoolVec32 *position)
 {
-    struct TerrainCoordinate point;
+    struct ContactPosition point;
     s32 x, z, column, cell, row, index;
     u16 *cells;
     point.x = position->x >> 12;
@@ -25,8 +22,7 @@ s32 Terrain_GetHeightAtPosition(struct ScenePoolVec32 *position)
     row = z >> 3;
     if (row > 7)
         row = 7;
-    index = row * 4;
-    index += 0x30;
+    index = row * COFFIN_BIKE_TERRAIN_CELLS_PER_ROW + COFFIN_BIKE_TERRAIN_PLAYFIELD_OFFSET;
     index += cell;
     return (u8)cells[index];
 }

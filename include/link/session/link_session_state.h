@@ -1,6 +1,7 @@
 #ifndef GUARD_LINK_SESSION_STATE_H
 #define GUARD_LINK_SESSION_STATE_H
 #include "global.h"
+#include "link/session/link_player_configuration.h"
 /* Observed link-session cache, identity of byte values remains provisional. */
 /* Resource selector 0811C67C reads two 0x40-byte views starting at 0x120.
  * These overlap the session data and later exchange fields. */
@@ -15,6 +16,8 @@ struct LinkSessionData {
     s8 playerKinds[5];
 };
 /* One exchanged record. The session data starts with ours, then one per participant. */
+enum { LINK_EXCHANGE_SUN_PHASE_OFFSET = 0x3D };
+
 struct LinkExchangeRecord {
     u8 name[0x20];
     u16 time;
@@ -24,6 +27,8 @@ struct LinkExchangeRecord {
     u8 sunPhase; /* 0x3D */
     u16 crc;
 };
+
+enum { LINK_CONFIRMATION_TIMEOUT_FRAMES = 180 };
 
 struct AreaEffectLinkState {
     u8 unknown0[0x10]; /* RuntimeTask header */
@@ -104,25 +109,30 @@ struct AreaEffectLinkState {
     u16 alternateCounters[1]; /* 0x174; indexed extent unknown */
     u8 unknown176[0x1A0 - 0x176];
     u8 outgoingPayload[0x20]; /* 0x1A0 */
-    u32 outgoingChecksum;     /* 0x1C0 */
-    u8 incomingPayload[0x48]; /* 0x1C4; observed stride 0x24 */
-    u8 exchangeValue[2];      /* 0x20C: [0] is the chosen selection */
-    u16 exchangeText;         /* 0x20E */
-    u8 outgoingChoices[4];    /* 0x210 */
-    u8 incomingChoices[4];    /* 0x214 */
-    u8 unknown218[0x234 - 0x218];
-    u16 unknown234[2];
-    u16 unknown238[2];
-    u32 emptySelectionScript; /* 0x23C */
-    u32 selectionScript;      /* 0x240 */
-    u32 menuEventScript;      /* 0x244 */
-    u8 unknown248[4];
-    u32 recordTicks[2];            /* 0x24C: each player's time, in frames; confidence=low */
-    const u8 *choiceMessageScript; /* 0x254 */
-    u8 *unknown258; /* script */
-    const u8 *menuMessageScript; /* 0x25C */
-    u32 unknown260[0x20]; /* [0] and [1] are cleared when the timed message starts */
-    u32 positionScript; /* 0x2E0 */
+    union {
+        struct {
+            u32 outgoingChecksum;     /* 0x1C0 */
+            u8 incomingPayload[0x48]; /* 0x1C4; observed stride 0x24 */
+            u8 exchangeValue[2];      /* 0x20C: [0] is the chosen selection */
+            u16 exchangeText;         /* 0x20E */
+            u8 outgoingChoices[4];    /* 0x210 */
+            u8 incomingChoices[4];    /* 0x214 */
+            u8 unknown218[0x234 - 0x218];
+            u16 unknown234[2];
+            u16 unknown238[2];
+            u32 emptySelectionScript; /* 0x23C */
+            u32 selectionScript;      /* 0x240 */
+            u32 menuEventScript;      /* 0x244 */
+            u8 unknown248[4];
+            u32 recordTicks[2];            /* 0x24C: each player's time, in frames; confidence=low */
+            const u8 *choiceMessageScript; /* 0x254 */
+            u8 *unknown258; /* script */
+            const u8 *menuMessageScript; /* 0x25C */
+            u32 unknown260[0x20]; /* [0] and [1] are cleared when the timed message starts */
+            u32 positionScript; /* 0x2E0 */
+        } menu;
+        struct LinkPlayerConfiguration players[4];
+    } configuration;
 };
 /* 0x020004B4 */
 extern struct AreaEffectLinkState *gLinkSession;

@@ -4,9 +4,8 @@ void Camera_RequestShake(int);
 
 void SlidingDoors_UpdateLowered(struct SceneObjSlot *slot)
 {
-    s16 timer = slot->timer;
-    if (timer) {
-        Camera_RequestShake((s16)slot->timer);
+    if (slot->timer) {
+        Camera_RequestShake(slot->timer);
         slot->timer--;
     } else if (slot->loweredScript) {
         Script_Call(slot->loweredScript, NULL);

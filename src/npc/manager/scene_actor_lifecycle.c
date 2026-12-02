@@ -12,11 +12,12 @@ void *Actor_FindResourceData(int type, int variant)
 
 const struct SceneActorResourceEntry *Actor_FindResourceEntry(int type, int variant)
 {
-    int i = 0;
-    const struct SceneActorResourceEntry *entry = gUnk_086054D4;
-    for (; i < 32; entry++, i++)
+    int i;
+    for (i = 0; i < 32; i++) {
+        const struct SceneActorResourceEntry *entry = &gUnk_086054D4[i];
         if (entry->type == type && entry->variant == variant)
-            return &gUnk_086054D4[i];
+            return entry;
+    }
     return 0;
 }
 
@@ -124,9 +125,11 @@ int Actor_InitShadow(struct SceneActor *actor, int resourceId, int shadowKind, i
         Shadow_Initialize(&actor->shadow, resourceId, 1, size);
         ActorShadow_Enable(&actor->shadow);
     } else if (actor->shadowKind == 2) {
-        ScaledShadow_Initialize(&actor->shadow, resourceId, size, size, size, size, 2000, 400, 2, 4,
-                                1);
-        ScaledShadow_SetGraphic(&actor->shadow, 0x1c1b, graphicId);
+        ScaledShadow_Initialize(&actor->shadow, resourceId, size, size, size, size,
+                                SCENE_ACTOR_SHADOW_MAX_HEIGHT, SCENE_ACTOR_SHADOW_MIN_HEIGHT,
+                                SCENE_ACTOR_SHADOW_HEIGHT_SHIFT, SCENE_ACTOR_SHADOW_NEAR_SHIFT,
+                                SCENE_ACTOR_SHADOW_CALLER_CONTROLLED);
+        ScaledShadow_SetGraphic(&actor->shadow, SCENE_ACTOR_SHADOW_GRAPHICS, graphicId);
         ScaledShadow_Enable(&actor->shadow);
     }
     return 0;

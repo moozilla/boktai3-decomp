@@ -85,12 +85,12 @@ void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 void ScaledShadow_Initialize(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32);
 
 s32 FallingObject_Create(u16 id, s32 type, u32 flags, u32 parameter, u32 speed, u32 health,
-                         u32 power, u32 force, struct FallingVec *position)
+                         u32 power, u32 force, struct ContactPosition *position)
 {
     struct FallingPackedVec size, offset;
     struct FallingObject *p;
     s32 variant;
-    struct ContactPosition *ground;
+    struct ContactPosition *positionInScene;
     if (!gFallingObjectManager && !FallingObjectManager_Create((void *)0xc0db, 0))
         return -1;
     p = Heap_Alloc(sizeof(*p));
@@ -115,8 +115,9 @@ s32 FallingObject_Create(u16 id, s32 type, u32 flags, u32 parameter, u32 speed, 
     else
         p->animated = 0;
     p->speed = speed;
-    ground = (struct ContactPosition *)&p->position;
-    p->ground = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(ground), ground);
+    positionInScene = &p->position;
+    p->ground = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(positionInScene),
+                                            positionInScene);
     p->health = health;
     if (p->flags & 1) {
         p->collider = Heap_Alloc(sizeof(struct ContactCollider));
@@ -167,7 +168,7 @@ s32 FallingObject_Create(u16 id, s32 type, u32 flags, u32 parameter, u32 speed, 
         }
         attackFlags = 0;
         if (!p->type)
-            attackFlags = 0x200004;
+            attackFlags = FALLING_BREAKABLE_ATTACK_FLAGS;
         Collider_Init(p->attack, p->id, 0x2001, 0, 32, &size, &offset);
         Collider_SetAttackProperties(p->attack, power, force, 65536, attackFlags, 60);
         Collider_SetCallback(p->attack, FallingObject_ReceiveAttackHit, p);
@@ -202,7 +203,7 @@ s32 FallingObject_Create(u16 id, s32 type, u32 flags, u32 parameter, u32 speed, 
 
 s32 FallingObject_CreateFromScript(void)
 {
-    struct FallingPackedVec position;
+    struct ContactPosition position;
     u16 id;
     s32 type;
     u32 flags, parameter, speed, health, power, force;
@@ -224,7 +225,7 @@ s32 FallingObject_CreateFromScript(void)
         position.z = 0;
     }
     return FallingObject_Create(id, type, flags, parameter, speed, health, power, force,
-                                (struct FallingVec *)&position);
+                                &position);
 }
 
 void FallingObject_UpdateFalling(struct FallingObject *object)

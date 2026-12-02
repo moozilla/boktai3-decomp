@@ -14,7 +14,7 @@ struct OrbitEffectParams {
     s16 kind;
     s8 angle;
     u8 unk_07;
-    struct OrbitEffectPosition *targetSource;
+    struct ContactPosition *targetSource;
     u8 unk_0C, unk_0D;
     s16 collisionX, collisionY, collisionZ;
     s16 homing;

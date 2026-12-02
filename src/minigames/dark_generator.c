@@ -262,8 +262,9 @@ void DarkGenerator_HideInteractionDisplay(struct ControlPanel *panel)
     DarkGenerator_HideInputGauge(panel);
 }
 
-void DarkGenerator_OnStartPromptComplete(struct ControlPanel *panel)
+void DarkGenerator_OnStartPromptComplete(void *context)
 {
+    struct ControlPanel *panel = context;
     DarkGenerator_ResetPlayerForInteractionPrompt(panel);
     DarkGenerator_ShowInteractionDisplay(panel);
     panel->cooldown = 0x20;
@@ -296,9 +297,9 @@ void DarkGenerator_CallLimitScript(struct ControlPanel *panel)
 
 void DarkGenerator_BeginInteraction(void)
 {
-    struct ControlPanel *panel = (void *)gSegmentDisplay;
+    struct ControlPanel *panel = gSegmentDisplay;
     if (panel != 0) {
-        StageIconDisplay_Create(0, 0, (void (*)(void *))DarkGenerator_OnStartPromptComplete, panel);
+        StageIconDisplay_Create(0, 0, DarkGenerator_OnStartPromptComplete, panel);
         PlayerCue_Stand(gPlayers[0], 7);
         gPlayers[0]->position.x = 0x380;
         gPlayers[0]->position.y = 0x100;
@@ -451,13 +452,13 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
 
 void DarkGenerator_UpdateScreenBrightness(struct ControlPanel *unused)
 {
-    u16 *count = &gPlayers[0]->displaySegmentCount;
-    if (*count <= 3) {
-        REG_BLDCNT = 0xee;
-        REG_BLDY = (4 - *count) * 2;
+    struct Player *player = gPlayers[0];
+    if (player->displaySegmentCount <= 3) {
+        REG_BLDCNT = BLDCNT_EFFECT_DARKEN | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_BD;
+        REG_BLDY = (4 - player->displaySegmentCount) * 2;
     } else {
-        REG_BLDCNT = 0xae;
-        REG_BLDY = *count - 4;
+        REG_BLDCNT = BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_BD;
+        REG_BLDY = player->displaySegmentCount - 4;
     }
     REG_BLDALPHA = 0;
 }
@@ -630,7 +631,7 @@ s32 DarkGenerator_InitializeFromScript(struct ControlPanel *panel)
     Sound_PlaySong(0x23E);
     panel->selection = 0;
     panel->ticks = 0;
-    gSegmentDisplay = (u32)panel;
+    gSegmentDisplay = panel;
     return 0;
 }
 
@@ -638,7 +639,7 @@ struct ControlPanel *DarkGenerator_CreateFromScript(void)
 {
     struct ControlPanel *panel;
     if (gSegmentDisplay != 0)
-        return (void *)gSegmentDisplay;
+        return gSegmentDisplay;
     panel = Task_Create(8, sizeof(*panel));
     if (panel != 0) {
         Task_SetCallbacks(panel, (void (*)(void *))DarkGenerator_OnTaskUpdate,

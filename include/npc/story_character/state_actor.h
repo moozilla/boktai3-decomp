@@ -56,6 +56,12 @@ struct StateActorOverlay {
     u8 unknown60[0x94 - 0x60];
 };
 
+enum {
+    SCENE_CHARACTER_PULSE_BASE_BANK = 0x34,
+    SCENE_CHARACTER_PULSE_BANK = 0x174,
+    SCENE_CHARACTER_PULSE_ALTERNATE_BANK = 0x16F
+};
+
 struct StateActor {
     u8 unk0;
     u8 kind; /* 0x01: selects animation variants (cases 4-29) */
@@ -156,7 +162,10 @@ struct StateActor {
     u8 unk28C[0x2B8 - 0x28C];
     const u8 *animationTable; /* The leading byte enables facing updates. */
     u8 unk2BC[0x2CC - 0x2BC];
-    void (*stateCallback)(void); /* 0x2CC */
+    union {
+        void (*raw)(void);
+        void (*frameUpdate)(void *, struct StateActor *, s32);
+    } stateCallback; /* 0x2CC */
     u8 unk2D0[0x2E4 - 0x2D0];
     s32 (*animationCallback)(struct StateActor *); /* 0x2E4 */
     u8 unk2E8[0x300 - 0x2E8];

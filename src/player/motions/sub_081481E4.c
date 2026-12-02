@@ -4,7 +4,7 @@
 
 s32 Player_ConsumeStateEntry(struct Player *);
 
-void sub_081481E4(struct Player *p)
+void PlayerCue_UpdateSetupSequence(struct Player *p)
 {
     Player_ConsumeStateEntry(p);
     p->statusFlags &= ~1;

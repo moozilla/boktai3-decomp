@@ -20,14 +20,14 @@ static inline u8 IsExchangeChoicesMode(u16 value)
 static inline u8 IsWaitForPeersMode(u16 value)
 {
     value &= LINK_SELECTION_MODE_MASK;
-    if (value == 0x400)
+    if (value == LINK_SELECTION_WAIT_FOR_PEERS)
         return 1;
     return 0;
 }
 s32 LinkMenu_UpdateSelection(struct AreaEffectLinkState *p)
 {
     if (LinkSession_ConsumeStateEntry(p))
-        Script_Call(p->selectionScript, NULL);
+        Script_Call(p->configuration.menu.selectionScript, NULL);
     if (LinkSession_CheckSessionReady(p) < 0) {
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
         return -1;
@@ -43,7 +43,7 @@ s32 LinkMenu_UpdateSelection(struct AreaEffectLinkState *p)
             if (p->menuEvent == 1) {
                 p->requestedMode = LINK_SELECTION_READY;
             } else if (p->menuEvent == 2) {
-                p->requestedMode = 0x400;
+                p->requestedMode = LINK_SELECTION_WAIT_FOR_PEERS;
                 Script_Call(p->confirmScript, NULL);
             }
             p->menuEvent = 0;

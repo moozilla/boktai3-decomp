@@ -66,7 +66,7 @@ void Storage_BeginSwapTransition(struct StorageScreen *screen)
                     }
                 }
 
-                item = *(gGameState->table160 + screen->slots[selected]);
+                item = *(gGameState->itemStorage.table160 + screen->slots[selected]);
                 enabledBase[i] = item >= 0;
                 frameBase[i] = item + 0x121;
                 break;

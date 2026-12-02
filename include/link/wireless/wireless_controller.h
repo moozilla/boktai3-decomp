@@ -22,6 +22,13 @@ struct WirelessChildInputPacket {
     u16 input;
 };
 
+/* One input packet dequeued into the controller. */
+struct WirelessInputExchange {
+    u32 key;
+    u16 inputs[5];
+    u8 padding[2];
+};
+
 enum WirelessInputFlags {
     WIRELESS_INPUT_VALID = 0x2000,
 };
@@ -61,9 +68,8 @@ typedef struct Engine {
     u8 inputUpdated, unknownFB, unknownFC[4];
     u16 inputChanges[5];
     u8 unknown10A[2];
-    u32 exchangeKey;
-    u16 exchangeInput[5];
-    u8 unknown11A[2], rfuConfig[24];
+    struct WirelessInputExchange exchange;
+    u8 rfuConfig[24];
     struct WirelessPeerRoster roster;
     struct WirelessPacketQueue packetQueue;
     void *onSend, *onReceive, *onSendFailure, *onReceiveFailure;

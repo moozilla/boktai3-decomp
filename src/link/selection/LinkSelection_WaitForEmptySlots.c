@@ -28,20 +28,17 @@ s32 LinkSelection_WaitForEmptySlots(struct AreaEffectLinkState *p)
     s32 length;
     if (LinkSession_ConsumeStateEntry(p)) {
         LinkSession_SetMenuRequest(0);
-        Script_Call(p->emptySelectionScript, 0);
+        Script_Call(p->configuration.menu.emptySelectionScript, 0);
     }
     if (LinkSession_CheckSessionReady(p) < 0) {
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
         return -1;
     }
     count = 0;
-    i = 0;
-    length = p->participantCount;
-    while (i < length) {
+    for (i = 0, length = p->participantCount; i < length; i++) {
         u16 slot = GetSlot(p, i);
-        if (LinkSelection_IsReady(slot, LINK_SELECTION_MODE_MASK) && (slot & 0xff) == 0x23)
+        if (LinkSelection_IsReady(slot, LINK_SELECTION_MODE_MASK) && (slot & 0xff) == LINK_SELECTION_ACK_EMPTY_SLOTS)
             count++;
-        i++;
     }
     if (count == length) {
         Bg_ClearTilemap(0);
@@ -51,6 +48,6 @@ s32 LinkSelection_WaitForEmptySlots(struct AreaEffectLinkState *p)
             gSceneSelectionDisplaySlots[i] = KEYS_MASK;
         LinkSession_SetState(p, 15, SceneSelection_WaitForSlotTransition);
     } else if (p->menuEvent == 1)
-        p->requestedMode = 0x1023;
+        p->requestedMode = LINK_SELECTION_READY | LINK_SELECTION_ACK_EMPTY_SLOTS;
     return 0;
 }

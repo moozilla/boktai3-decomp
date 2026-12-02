@@ -1,10 +1,9 @@
 #include "objects/pile_driver/pile_driver_effects.h"
-void PileDriver_UpdatePaletteState(struct PileDriver *input)
+void PileDriver_UpdatePaletteState(struct PileDriver *panel)
 {
-    struct PileDriverEffectsView *panel = (void *)input;
     if (panel->state)
-        panel->state(input);
-    PileDriver_UpdateTimePalette(panel);
+        panel->state(panel);
+    PileDriver_UpdateTimePalette((struct PileDriverEffectsView *)panel);
     if (panel->channelsDirty) {
         s32 i;
         for (i = 0; i < 3; i++)
