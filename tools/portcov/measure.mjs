@@ -5,6 +5,64 @@ import { holdTicks, runRom } from '../autopilot/lib/rom.mjs';
 import { describeSample, KEYS_OFFSET, project, PROJECTION, SAMPLE_BYTES } from './projection.mjs';
 
 const ROM = 0x08000000;
+const SCRIPT_TABLE = 0x02000438, SCRIPT_VM = 0x02000610;
+const ARGUMENTS = 0x02880000; // Testbench argument scratch, outside GBA game RAM.
+
+function dispatchProcedure(session, memory, { afterTick, procedure, args = [] }) {
+  const word = address => memory.getUint32(address, true);
+  const table = word(SCRIPT_TABLE), count = word(SCRIPT_TABLE + 4), body = word(SCRIPT_TABLE + 8);
+  const game = word(0x02000710);
+  const inRom = (addr, size) => addr >= ROM && addr + size <= ROM + 0x1000000;
+  if (!Number.isInteger(procedure) || procedure < 1 || procedure > count || count > 65535 ||
+      (table & 3) || !inRom(table, count * 4) || !inRom(body, 1) ||
+      game < 0x02000000 || game + 0x5a8 > 0x02040000)
+    throw new Error(`Procedure ${procedure} unavailable at scheduler entry`);
+  const packet = body + (word(table + (procedure - 1) * 4) & 0xffffff);
+  if (!inRom(packet, 1)) throw new Error(`Procedure ${procedure} has an invalid packet`);
+  const scene = word(game + 0x5a4);
+  const cursor = word(SCRIPT_VM), previousResult = word(SCRIPT_VM + 4);
+  const keywordSp = word(SCRIPT_VM + 8), argSp = word(SCRIPT_VM + 0x6c);
+  const scratch = new Uint8Array(memory.buffer, ARGUMENTS, (2 + args.length) * 4);
+  const saved = scratch.slice();
+  const argumentPointer = args.length ? ARGUMENTS : 0;
+  const write = (address, value) => memory.setUint32(address, value, true);
+  if (argumentPointer) {
+    write(ARGUMENTS, args.length);
+    write(ARGUMENTS + 4, ARGUMENTS + 8);
+    args.forEach((value, i) => write(ARGUMENTS + 8 + 4 * i, value));
+  }
+  const calls = [];
+  let entries = 0, returns = 0, result, observedArgs;
+  const g = session.g;
+  const enter = g.on('Script_Call', ([id, pointer]) => {
+    calls.push(id);
+    if (id !== procedure) return;
+    entries++;
+    if (pointer === argumentPointer && (!pointer ||
+        (word(pointer) === args.length && word(pointer + 4) === pointer + 8)))
+      observedArgs = args.map((_, i) => memory.getInt32(pointer + 8 + 4 * i, true));
+  });
+  const exit = g.on('Script_Call', ([value]) => {
+    if (calls.pop() === procedure) {
+      returns++;
+      result = value | 0;
+    }
+  }, { exit: true });
+  try {
+    const returned = g.fn.Script_Call(procedure, argumentPointer);
+    if (entries !== 1 || returns !== 1 || returned !== result || calls.length ||
+        !observedArgs || observedArgs.some((word, i) => word !== args[i]) ||
+        word(SCRIPT_VM + 8) !== keywordSp || word(SCRIPT_VM + 0x6c) !== argSp)
+      throw new Error(`Procedure ${procedure} failed to return with the staged arguments and VM stacks intact`);
+    return { afterTick, procedure, scene, table, count, body, packet, scheduler: 1, entries, result, args: observedArgs };
+  } finally {
+    g.off(exit);
+    g.off(enter);
+    write(SCRIPT_VM, cursor);
+    write(SCRIPT_VM + 4, previousResult);
+    scratch.set(saved);
+  }
+}
 
 export function monitor(session, functions, maxPolls, blocks, commands = []) {
   session.setCoverage(true, { firstTicks: true });
@@ -13,16 +71,17 @@ export function monitor(session, functions, maxPolls, blocks, commands = []) {
   const memory = new DataView(session.memory.buffer);
   const input = session.g.addr('Input_UpdatePadStates') & ~1;
   let applied = 0, executing = false, error;
+  const staged = [];
   if (commands.length) session.g.on('TaskSystem_RunFrame', () => {
     while (!error && applied < commands.length && commands[applied].afterTick < frames.length) {
       const { afterTick, procedure } = commands[applied];
-      if (afterTick + 1 !== frames.length) {
+      if (executing || afterTick + 1 !== frames.length) {
         error = `Missed scheduler boundary after poll ${afterTick}`;
         break;
       }
       executing = true;
       try {
-        session.g.fn.Script_Call(procedure, 0);
+        staged.push(dispatchProcedure(session, memory, commands[applied]));
         applied++;
       } catch (failure) {
         error = failure.message;
@@ -47,7 +106,7 @@ export function monitor(session, functions, maxPolls, blocks, commands = []) {
   });
   return {
     observations() {
-      return { input, frames, samples: samples.subarray(0, frames.length * SAMPLE_BYTES), applied, error };
+      return { input, frames, samples: samples.subarray(0, frames.length * SAMPLE_BYTES), applied, staged, error };
     },
     coverage() {
       const hits = session.coverageTicks();
@@ -102,10 +161,29 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
   return { projection: PROJECTION, status: 'match', through: polls - 1 };
 }
 
+const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4 };
+
+function checkOutcome({ samples, frames }, { beforeTick, closeTick, before, after }) {
+  const outcome = {};
+  if (closeTick !== frames.length - 1) throw new Error(`Expected closing poll ${closeTick}, got ${frames.length - 1}`);
+  for (const [phase, tick, expected] of [['before', beforeTick, before], ['after', closeTick, after]]) {
+    if (tick < 0 || tick >= frames.length) throw new Error(`Missing ${phase} outcome poll ${tick}`);
+    const start = tick * SAMPLE_BYTES;
+    const sample = describeSample(samples.subarray(start, start + SAMPLE_BYTES));
+    outcome[phase] = { tick };
+    for (const [key, value] of Object.entries(expected)) {
+      const actual = sample.presence & observationPresence[key] ? sample[key] : 'absent';
+      if (actual !== value) throw new Error(`${phase} outcome at poll ${tick}: expected ${key}=${value}, got ${actual}`);
+      outcome[phase][key] = actual;
+    }
+  }
+  return outcome;
+}
+
 function scriptFor({ ticks, time, solar, solarLog }, commands, input, keys, mode) {
   const lines = ['trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
     `fasttick ${input.toString(16)}`, `${PROJECTION} ${keys.length} ${mode}`,
-    ...commands.map(({ afterTick, procedure }) => `covcall ${afterTick} ${procedure}`)];
+    ...commands.map(({ afterTick, procedure, args = [] }) => ['covcall', afterTick, procedure, ...args].join(' '))];
   let start = 0;
   for (const [frame, value] of solarLog) {
     let stop = start;
@@ -130,7 +208,16 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
     const match = /^portcov-v1 (\w+) (\d+) (\d+)$/m.exec(log);
     const footer = match && { status: match[1], polls: Number(match[2]), commands: Number(match[3]) };
     const samples = fs.readFileSync(dump);
-    return validateRom(observations, samples, footer, keys.length, commands.length);
+    const result = validateRom(observations, samples, footer, keys.length, commands.length);
+    if (result.status !== 'match' || !commands.length) return result;
+    const staged = [...log.matchAll(/^covcall-return ([\d -]+)$/gm)].map(([, row]) => {
+      const [afterTick, procedure, scene, table, count, body, packet, scheduler, entries, result, ...args] =
+        row.split(' ').map(Number);
+      return { afterTick, procedure, scene, table, count, body, packet, scheduler, entries, result, args };
+    });
+    if (JSON.stringify(staged) !== JSON.stringify(observations.staged))
+      return reject('different', 'Scheduler dispatch proof differs', { port: observations.staged, rom: staged });
+    return { ...result, staged };
   } catch (failure) {
     return reject('error', failure.message);
   }
@@ -141,6 +228,16 @@ export function verifyStrict(observations, replay, entries, coverage, completed,
   const expected = replay.expected ?? replay.ticks.map(f => replay.movie[f] ?? 0);
   const invalid = validatePort(observations, expected, commands, completed);
   if (invalid) return invalid;
+  let outcome;
+  if (replay.review) {
+    try {
+      outcome = checkOutcome(observations, replay.review);
+      if (commands.length && observations.staged[0]?.scene !== replay.review.before.scene)
+        throw new Error('Scheduler scene differs from the declared home scene');
+    } catch (failure) {
+      return reject('different', failure.message);
+    }
+  }
   // Screen out divergent runs with the same projection in mGBA's fast frame
   // loop. Only a second, traced comparison may produce agreement evidence.
   const check = romProjection(observations, replay, commands, expected, path.join(out, 'rom-check'), timeout, 'check');
@@ -163,7 +260,7 @@ export function verifyStrict(observations, replay, entries, coverage, completed,
           relocated && iwram[(entry.rom - 0x08000350) >>> 1] & mode)
         strict.push(entry.rom);
     }
-    return { ...result, entries: strict };
+    return { ...result, entries: strict, outcome };
   } catch (failure) {
     return reject('error', failure.message);
   }

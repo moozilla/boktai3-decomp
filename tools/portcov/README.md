@@ -91,6 +91,20 @@ The runner invokes that GCL procedure with no arguments at the next entry
 to `TaskSystem_RunFrame` after the indicated zero-based input poll. Commands
 at the same boundary run in list order. Use a procedure that returns within
 the scheduler boundary, and leave at least one later input poll in the movie.
+
+A scalar call adds `"args": [4]`, with up to 16 signed 32-bit values. It
+requires a `stageWitness` with a single command, a zero-based `closeTick`
+and three expected projections. For example, the Sealed Prison witness uses
+`"before": {"scene": 2698, "story": 2}` at the command's input poll,
+`"after": {"scene": 2698, "story": 4}` at the close, and
+`"without": {"scene": 2698, "story": 2}` at the same close in the
+command-omitted control. Each projection needs `scene` and can also assert
+`story`, `life` (saved life) or `playerLife`. Give the original caller and
+argument provenance in a linked worker note. The replay requires matching
+loaded procedure context, argument words, single entry and synchronous
+return on both engines. It boots both again with the same battery and inputs
+for the command-omitted control.
+
 A movie with no commands is play evidence. Testbench operations that execute
 only on the port are port-only evidence.
 

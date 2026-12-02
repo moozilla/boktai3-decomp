@@ -221,6 +221,8 @@ def movie_prefix(recipe, tick):
     }
     if 'commands' in movie:
         prefix['commands'] = [cmd for cmd in movie['commands'] if cmd['afterTick'] < tick]
+        if not prefix['commands']:
+            prefix.pop('stageWitness', None)
     return {**recipe, 'id': f'{recipe["id"]}/through-{tick}', 'movie': prefix}
 
 

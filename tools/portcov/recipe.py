@@ -1,6 +1,32 @@
 """Stable input and declarative staging schema for the coverage ledger."""
 
 
+def _witness(movie, commands):
+    witness = movie.get('stageWitness')
+    if witness is None:
+        if any(command.get('args') for command in commands):
+            raise ValueError('scalar staging needs a stageWitness and command-omitted outcome')
+        return
+    if (len(commands) != 1 or not isinstance(witness, dict)
+            or set(witness) != {'closeTick', 'before', 'after', 'without'}):
+        raise ValueError('stageWitness needs one command, a closeTick and before, after and without observations')
+    close_tick = witness['closeTick']
+    if type(close_tick) is not int or not commands[0]['afterTick'] < close_tick <= 0x7ffffffe:
+        raise ValueError('stageWitness closeTick must follow the staged command')
+    # These are the presence-aware scalar fields of portcov-v1.
+    limits = {'scene': (1, 0xffffffff), 'story': (-32768, 32767),
+              'life': (-32768, 32767), 'playerLife': (0, 65535)}
+    for phase in ('before', 'after', 'without'):
+        fields = witness[phase]
+        if not isinstance(fields, dict) or 'scene' not in fields or not fields.keys() <= limits.keys():
+            raise ValueError('stageWitness observations need scene and may include story, life or playerLife')
+        if any(type(value) is not int or not limits[key][0] <= value <= limits[key][1]
+               for key, value in fields.items()):
+            raise ValueError('invalid stageWitness observation value')
+    if witness['after'].keys() != witness['without'].keys() or witness['after'] == witness['without']:
+        raise ValueError('stageWitness after and without must compare the same fields and differ')
+
+
 def stage_commands(movie):
     """Stage procedure calls after recorded input polls, preserving list order."""
     commands = movie.get('commands', [])
@@ -8,12 +34,18 @@ def stage_commands(movie):
         raise ValueError('commands must be a list')
     previous = -1
     for command in commands:
-        if not isinstance(command, dict) or set(command) != {'afterTick', 'op', 'procedure'}:
-            raise ValueError('a stage command needs afterTick, op and procedure')
+        required = {'afterTick', 'op', 'procedure'}
+        if not isinstance(command, dict) or not required <= command.keys() <= required | {'args'}:
+            raise ValueError('a stage command needs afterTick, op and procedure, with optional args')
         tick, proc = command['afterTick'], command['procedure']
         if command['op'] != 'callproc' or type(proc) is not int or not 1 <= proc <= 65535:
             raise ValueError('callproc needs a nonzero 16-bit procedure ID')
         if type(tick) is not int or not 0 <= tick <= 0x7ffffffe or tick < previous:
             raise ValueError('commands must have nondecreasing nonnegative afterTick values')
+        args = command.get('args', [])
+        if (not isinstance(args, list) or len(args) > 16
+                or any(type(arg) is not int or not -(1 << 31) <= arg < (1 << 31) for arg in args)):
+            raise ValueError('callproc args must be up to 16 signed 32-bit scalar values')
         previous = tick
+    _witness(movie, commands)
     return commands

@@ -88,6 +88,21 @@ class LedgerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'procedure ID'):
             stage_commands({'commands': [{**call, 'procedure': 0}]})
 
+    def test_scalar_staging_needs_a_different_command_omitted_outcome(self):
+        call = {'afterTick': 3, 'op': 'callproc', 'procedure': 875, 'args': [-1, 4]}
+        expected = {'closeTick': 4, 'before': {'scene': 2698, 'story': 2},
+                    'after': {'scene': 2698, 'story': 4}, 'without': {'scene': 2698, 'story': 2}}
+        movie = {'commands': [call], 'stageWitness': expected}
+        self.assertEqual(stage_commands(movie), [call])
+        with self.assertRaisesRegex(ValueError, 'needs a stageWitness'):
+            stage_commands({'commands': [call]})
+        with self.assertRaisesRegex(ValueError, 'scalar values'):
+            stage_commands({**movie, 'commands': [{**call, 'args': [True]}]})
+        with self.assertRaisesRegex(ValueError, 'must follow'):
+            stage_commands({**movie, 'stageWitness': {**expected, 'closeTick': 3}})
+        with self.assertRaisesRegex(ValueError, 'and differ'):
+            stage_commands({**movie, 'stageWitness': {**expected, 'without': expected['after']}})
+
 
 class FrontierTests(unittest.TestCase):
     def test_nearest_reached_caller_and_edge_preference(self):

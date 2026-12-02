@@ -48,8 +48,8 @@
 //                       written to OUTDIR/cov-NAME.* in addition to the totals
 //   portcov-v1 N MODE   compare N input polls to OUTDIR/portcov-expected.bin
 //                       MODE is check or trace. Trace ends at the final observation.
-//   covcall TICK PROC   run Script_Call(PROC, NULL) on the first scheduler entry
-//                       after the zero-based input poll TICK
+//   covcall TICK PROC [ARG...]   call a loaded GCL procedure on the first
+//                       scheduler entry after the zero-based input poll TICK
 
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
@@ -191,12 +191,20 @@ static int tick_hits;
 static long tick_total;
 
 enum CovStatus { COV_RUNNING, COV_COMPLETE, COV_DIFFERENT, COV_ERROR };
+#define COV_SCALAR_ARGS 16
+#define COV_SCRIPT_TABLE 0x02000438
+#define COV_SCRIPT_VM 0x02000610
+#define COV_SCRIPT_CALL 0x0821AD08
 static struct {
 	FILE* expected;
 	FILE* observed;
 	long polls;
 	enum CovStatus status;
-	struct CovCall { long tick; unsigned procedure; }* calls;
+	struct CovCall {
+		long tick;
+		unsigned procedure, argc;
+		int32_t args[COV_SCALAR_ARGS];
+	}* calls;
 	unsigned count, applied;
 } cov;
 static void (*orig_illegal)(struct ARMCore*, uint32_t);
@@ -393,25 +401,80 @@ static uint32_t next_pc(void) {
 	return cpu->gprs[ARM_PC] - (cpu->executionMode == MODE_THUMB ? 2 : 4);
 }
 
-/* Run the original Thumb procedure dispatcher with the scheduler's live
- * stack, and restore the caller's registers once the call returns. */
-static bool cov_call(unsigned procedure, uint32_t scheduler) {
+static uint32_t cov_word(uint32_t address) {
+	return core->rawRead32(core, address, -1);
+}
+
+static bool cov_rom(uint32_t address, unsigned size) {
+	return address >= 0x08000000 && address < 0x08000000 + ROM_SIZE &&
+	       size <= 0x08000000 + ROM_SIZE - address;
+}
+
+/* Insert a synchronous Thumb call below the scheduler's stack pointer.
+ * The two engines preserve the interpreter cursor and result of the caller. */
+static bool cov_call(const struct CovCall* call, uint32_t scheduler) {
+	uint32_t table = cov_word(COV_SCRIPT_TABLE);
+	uint32_t count = cov_word(COV_SCRIPT_TABLE + 4);
+	uint32_t body = cov_word(COV_SCRIPT_TABLE + 8);
+	uint32_t game = cov_word(0x02000710);
+	if (!cov_ram(game, 0x5A8) || !count || count > 65535 || call->procedure > count ||
+	    (table & 3) || !cov_rom(table, count * 4) || !cov_rom(body, 1)) return false;
+	uint32_t slot = cov_word(table + (call->procedure - 1) * 4);
+	uint32_t packet = body + (slot & 0xFFFFFF);
+	if (!cov_rom(packet, 1)) return false;
+	uint32_t scene = cov_word(game + 0x5A4);
+	uint32_t cursor = cov_word(COV_SCRIPT_VM);
+	uint32_t previous_result = cov_word(COV_SCRIPT_VM + 4);
+	uint32_t keyword_sp = cov_word(COV_SCRIPT_VM + 8);
+	uint32_t arg_sp = cov_word(COV_SCRIPT_VM + 0x6C);
 	struct ARMRegisterFile saved = cpu->regs;
-	cpu->gprs[0] = procedure;
-	cpu->gprs[1] = 0;
+	enum PrivilegeMode mode = cpu->privilegeMode;
+	uint32_t sp = saved.gprs[ARM_SP], argp = 0;
+	if (mode != MODE_SYSTEM || (sp & 3) || sp < 0x03000100 || sp > 0x03008000) return false;
+	if (call->argc) {
+		argp = (sp - (2 + call->argc) * 4) & ~7u;
+		poke(argp, 4, call->argc);
+		poke(argp + 4, 4, argp + 8);
+		for (unsigned i = 0; i < call->argc; ++i) poke(argp + 8 + i * 4, 4, call->args[i]);
+		cpu->gprs[ARM_SP] = argp;
+	}
+	cpu->gprs[0] = call->procedure;
+	cpu->gprs[1] = argp;
 	cpu->gprs[ARM_LR] = scheduler | 1;
-	cpu->gprs[ARM_PC] = 0x0821AD08; /* Script_Call */
+	cpu->gprs[ARM_PC] = COV_SCRIPT_CALL;
 	ThumbWritePC(cpu);
+	unsigned entries = 0;
+	int32_t seen_args[COV_SCALAR_ARGS];
 	for (unsigned budget = 0; budget < 2000000; ++budget) {
 		while (cpu->cycles >= cpu->nextEvent) cpu->irqh.processEvents(cpu);
 		uint32_t pc = next_pc();
-		if (pc == scheduler && cpu->executionMode == MODE_THUMB && cpu->gprs[ARM_SP] == saved.gprs[ARM_SP]) {
+		if (cov.status || pc == tick_pc) return false;
+		if (pc == COV_SCRIPT_CALL && cpu->executionMode == MODE_THUMB &&
+		    (uint32_t)cpu->gprs[0] == call->procedure) {
+			if (++entries != 1 || (uint32_t)cpu->gprs[1] != argp) return false;
+			if (argp && (cov_word(argp) != call->argc || cov_word(argp + 4) != argp + 8)) return false;
+			for (unsigned i = 0; i < call->argc; ++i) {
+				seen_args[i] = (int32_t)cov_word(argp + 8 + i * 4);
+				if (seen_args[i] != call->args[i]) return false;
+			}
+		}
+		if (pc == scheduler && cpu->executionMode == MODE_THUMB) {
+			if (entries != 1 || cpu->privilegeMode != mode ||
+			    (uint32_t)cpu->gprs[ARM_SP] != (argp ? argp : sp) ||
+			    cov_word(COV_SCRIPT_VM + 8) != keyword_sp || cov_word(COV_SCRIPT_VM + 0x6C) != arg_sp)
+				return false;
+			int32_t result = cpu->gprs[0];
 			cpu->regs = saved;
 			cpu->gprs[ARM_PC] = scheduler;
 			ThumbWritePC(cpu);
+			poke(COV_SCRIPT_VM, 4, cursor);
+			poke(COV_SCRIPT_VM + 4, 4, previous_result);
+			printf("covcall-return %ld %u %u %u %u %u %u %u %u %d",
+			       call->tick, call->procedure, scene, table, count, body, packet, 1u, entries, result);
+			for (unsigned i = 0; i < call->argc; ++i) printf(" %d", seen_args[i]);
+			putchar('\n');
 			return true;
 		}
-		if (pc == tick_pc) return false;
 		if (tracing) note_exec(pc);
 		ARMRun(cpu);
 	}
@@ -421,8 +484,10 @@ static bool cov_call(unsigned procedure, uint32_t scheduler) {
 static void cov_scheduler(uint32_t pc) {
 	if (!cov.expected || pc != 0x0821A054 || cpu->executionMode != MODE_THUMB) return;
 	while (cov.applied < cov.count && cov.calls[cov.applied].tick < tick_total) {
-		struct CovCall call = cov.calls[cov.applied];
-		if (call.tick + 1 != tick_total || !cov_call(call.procedure, pc)) {
+		const struct CovCall* call = &cov.calls[cov.applied];
+		if (call->tick + 1 != tick_total || !cov_call(call, pc)) {
+			fprintf(stderr, "covcall: procedure %u did not complete at the scheduler after poll %ld\n",
+			        call->procedure, call->tick);
 			cov.status = COV_ERROR;
 			break;
 		}
@@ -680,10 +745,22 @@ int main(int argc, char** argv) {
 			    (cov.count && tick < cov.calls[cov.count - 1].tick)) return 1;
 			unsigned long procedure = strtoul(a2, &end, 10);
 			if (*end || !procedure || procedure > 65535) return 1;
+			struct CovCall call = { .tick = tick, .procedure = procedure };
+			int prefix = 0;
+			sscanf(line, "%*s %*s %*s%n", &prefix);
+			const char* rest = line + prefix;
+			while (*rest) {
+				if (isspace((unsigned char)*rest)) { ++rest; continue; }
+				long long value = strtoll(rest, &end, 10);
+				if (end == rest || (*end && !isspace((unsigned char)*end)) ||
+				    value < INT32_MIN || value > INT32_MAX || call.argc == COV_SCALAR_ARGS) return 1;
+				call.args[call.argc++] = (int32_t)value;
+				rest = end;
+			}
 			struct CovCall* calls = realloc(cov.calls, (cov.count + 1) * sizeof(*calls));
 			if (!calls) return 1;
 			cov.calls = calls;
-			cov.calls[cov.count++] = (struct CovCall){ tick, procedure };
+			cov.calls[cov.count++] = call;
 		}
 		else if (!strcmp(cmd, "tickdump")) {
 			// Ticks are decimal. Addresses, offsets and lengths are hex.

@@ -7,14 +7,16 @@ import { root } from '../testbench/support.mjs';
 import { SAMPLE_BYTES } from './projection.mjs';
 
 const game = path.join(root, 'build/port/game');
-const wasm = path.join(game, 'game-blocks.wasm');
-const trace = path.join(game, 'trace-blocks.json');
-const save = path.join(root, 'build/portcov/bank/0044.sav');
+const blocks = fs.existsSync(path.join(game, 'game-blocks.wasm'));
+const wasm = path.join(game, blocks ? 'game-blocks.wasm' : 'game.wasm');
+const trace = path.join(game, blocks ? 'trace-blocks.json' : 'trace.json');
+const bank = fs.existsSync(path.join(root, 'build/portcov/bank/0002.sav')) ? 'build/portcov/bank' : 'build/saves';
+const save = path.join(root, bank, '0044.sav');
 const harness = path.join(root, 'build/emu/harness');
 const fixture = path.join(root, 'port/tests/verify-movies.json');
-const haveRuntime = [wasm, trace, save, harness].every(file => fs.existsSync(file));
+const haveRuntime = [wasm, trace, harness, path.join(root, 'build/port/agent/types.json')].every(file => fs.existsSync(file));
 
-test('dual staging passes, then input, HP and closing-observation edits fail', { skip: !haveRuntime }, () => {
+test('dual staging passes, then input, HP and closing-observation edits fail', { skip: !haveRuntime || !fs.existsSync(save) }, () => {
   const movie = JSON.parse(fs.readFileSync(fixture)).movies.smoke;
   movie.commands = [{ afterTick: 1710, op: 'callproc', procedure: 1 }];
   const out = fs.mkdtempSync(path.join(root, 'build/portcov/staged-test-'));
@@ -57,4 +59,34 @@ test('dual staging passes, then input, HP and closing-observation edits fail', {
   hp[actorPoll * SAMPLE_BYTES + 22] ^= 1;
   const stageCount = Number(actorPoll > movie.commands[0].afterTick);
   check('different-hp', script, hp, new RegExp(`^portcov-v1 different ${actorPoll + 1} ${stageCount}$`, 'm'));
+});
+
+test('the scalar story call and command-omitted control are both required', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0002.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/sealed-prison-advance-story.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/scalar-test-'));
+  const functions = path.join(out, 'functions.json');
+  fs.writeFileSync(functions, JSON.stringify(JSON.parse(fs.readFileSync(trace)).entries.map(e => e.trace)));
+  function replay(name, fixture) {
+    const dir = path.join(out, name);
+    execFileSync(process.execPath, ['tools/portcov/run.mjs', 'run', dir], {
+      cwd: root, env: { ...process.env, BOKTAI3_HARNESS: harness },
+      input: JSON.stringify({ kind: 'movie', movie: fixture, save, portcov: { wasm, trace, functions } }),
+      timeout: 45_000,
+    });
+    return JSON.parse(fs.readFileSync(path.join(dir, 'measurement.json'))).rom;
+  }
+  const result = replay('passing', movie);
+  assert.equal(result.status, 'match');
+  assert.deepEqual(result.staged.map(s => [s.afterTick, s.scene, s.procedure, s.args, s.scheduler, s.entries]),
+    [[1710, 2698, 875, [4], 1, 1]]);
+  assert.equal(result.outcome.after.story, 4);
+  assert.equal(result.control.after.story, 2);
+  const bad = replay('bad-control', { ...movie, stageWitness: { ...movie.stageWitness, without: { scene: 2698, story: 3 } } });
+  assert.equal(bad.status, 'incomplete');
+  assert.equal(bad.reason, 'The command-omitted control failed');
+  assert.match(bad.control.reason, /expected story=3, got 2/);
 });
