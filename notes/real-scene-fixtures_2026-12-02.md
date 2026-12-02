@@ -130,3 +130,24 @@ build/venv/bin/python tools/portcov/rebuild.py -j2 --only '^auto/(nidhoggr-conta
 node tools/portcov/check-projection-outcome.mjs tools/portcov/recipes/nidhoggr-contact.json build/portcov/runs/auto/nidhoggr-contact/rom
 node tools/portcov/check-projection-outcome.mjs tools/portcov/recipes/ratatosk-first-hit.json build/portcov/runs/auto/ratatosk-first-hit/rom
 ```
+
+## Hresvelgr's first exchange
+
+[Recipe](../tools/portcov/recipes/hresvelgr-first-exchange.json) boots ordinary
+checkpoint 0023 at story 82, scene 3588 and entrance 47. Scene 3588 loads arena
+resources `74F4`, `3343`, and `2488`. GCL 12942 creates key `C077` with
+difficulty-scaled HP and attack parameters. The recording walks toward the
+boss and fires the checkpoint's equipped Solar Gun. Two shots each lower
+Hresvelgr's HP by two. The player then takes a 20-point hit.
+
+| Poll | Scene | Player life | Hresvelgr HP |
+| ---: | ---: | ---: | ---: |
+| 1716 | 3588 | 145 | 1019 |
+| 1748 | 3588 | 145 | 1017 |
+| 1780 | 3588 | 145 | 1015 |
+| 1852 | 3588 | 125 | 1015 |
+
+The v3 comparator and outcome checker passed through poll 1852. The
+projection identifies Hresvelgr by destroy callback 081A2C3C. The paired
+trace includes Hresvelgr_OnShotCollision (081A349C) and
+Hresvelgr_ApplyContactDamage (081A1EFC).
