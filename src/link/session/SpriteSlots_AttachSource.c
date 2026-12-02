@@ -16,7 +16,7 @@ s32 SpriteSlots_AttachSource(const struct ContactPosition *source)
         if (!display)
             return -1;
     } else {
-        display = (void *)gSpriteSlots;
+        display = gSpriteSlots;
     }
     for (i = 0; i < 4; i++) {
         if (!display->slots[i].active) {

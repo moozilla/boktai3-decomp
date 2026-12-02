@@ -110,7 +110,7 @@ extern u16 gSceneSelectionDisplaySlots[];
 /* 0x02000184 */
 extern struct Pool *gPursuingActorManager;
 /* 0x020004C0 */
-extern u32 gSpriteSlots;
+extern struct PlayerSlotDisplay *gSpriteSlots;
 /* 0x02000190 */
 extern u32 gScriptedColliderManager;
 /* 0x02000594 */

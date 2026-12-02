@@ -21,6 +21,6 @@ s32 PlayerSlotDisplay_Initialize(struct PlayerSlotDisplay *display)
         display->slots[i].sprite.flags |= 0x11;
         display->slots[i].sprite.priority = 1;
     }
-    gSpriteSlots = (u32)display;
+    gSpriteSlots = display;
     return 0;
 }
