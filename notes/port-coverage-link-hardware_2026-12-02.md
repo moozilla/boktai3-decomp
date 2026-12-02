@@ -14,7 +14,7 @@ incomplete run.
 | `lane9-link-local.json` | In the title's LINK menu, move down twice and confirm Crossover Battle 2. Scene 1486 shows the local explanation. The title and menu choices are both 2, and the wireless controller is absent at closing poll 2028. |
 | `lane9-link-no-save.json` | Enter LINK after first boot on an erased EEPROM. The menu rejects both save slots and enters state 3. B returns to the title before a wireless controller is created. |
 | `lane9-link-unlock-input.json` | On bank 0086, enter the 16-button sequence in LINK. The menu accepts the last Start press and wraps its history index to zero. This bank already exposes all three choices. |
-| `lane9-link-unlock-fresh-save.json` | From erased EEPROM, play through the opening and write the first save. Soft-reset, open LINK, and enter the same sequence. Both engines add the third choice and set the unlock value in RAM. |
+| `lane9-link-unlock-fresh-save.json` | From erased EEPROM, write the first save, then use the sequence to add Crossover Battle 2. Continue and save again. The third choice survives the next soft reset on both engines. |
 | `lane9-rfu-no-adapter.json` | Continue through the explanation and confirm the entry. The peer panel shows the local player and an empty remote slot. In scene 1652 the controller enters adapter setup at poll 2384, then wait-for-reset at 2385 with no adapter ID. The closing poll is 2540. |
 | `lane9-rfu-cancel.json` | Press B from that no-adapter state. The controller is destroyed and scene 1486 returns by closing poll 2569, with the Crossover selection retained. |
 | `lane9-bike-local.json` | Confirm Bike Battle from the LINK menu. At poll 1735, scene 6339 has a cable session in setup state 2 with no participants and no active record panel. |
@@ -63,12 +63,17 @@ and the save page in scene 2724. A single confirmation writes slot 1
 by poll 31984. The soft reset preserves the selected slot. The LINK
 menu starts with two choices and magic 0. At poll 33442, the last
 Start press adds Crossover Battle 2, sets magic 0x369F in RAM, and
-wraps the menu's input history to zero. Poll 33443 verifies the
-outcome. The checksummed EEPROM header still contains magic 0,
-all three slot 1 regions validate, and slot 0 remains erased.
-Both the worktree's portcov-v1 and an isolated copy of the ledger
-worker's portcov-v3 comparator at `d47e3af03d` agree through the
-33,444th pad read.
+wraps the menu's input history to zero. A prefix closed at poll 33443
+verified magic 0 in the EEPROM header, all three slot 1 checksums, and
+erased slot 0 in both engines.
+
+The recorded extension cancels LINK, continues the save, and uses the
+save page again in scene 2724. At poll 34423 both engines select slot 0.
+The second reset reloads magic 0x369F from the checksummed EEPROM header.
+At closing poll 35690 LINK shows three choices with an empty key history
+and no sequence accepted since reset. Both slots' checksums validate.
+The entire 35,691-poll replay passed the named observer and the ledger
+worker's portcov-v3 comparator at `d47e3af03d`.
 
 ## Adapter and peer boundary
 
