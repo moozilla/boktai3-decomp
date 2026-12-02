@@ -59,6 +59,11 @@
   "A4FC": {
     "requires": [{"global": "gNamedActorManager", "creator": "A16F"}]
   },
+  "AB8E": {
+    "stageFixture": {"scene": 3431, "entrance": 7, "story": 85, "coverageFrom": "FloorSwitch_Create"},
+    "stageUpdate": "SpriteSlots_UpdateActive",
+    "note": "Scene 3431 loads the native floor switch with its terrain-selected sprite and callbacks"
+  },
   "BB34": {
     "requires": [{"global": "gSceneActorListManager", "creator": "286F"}]
   },

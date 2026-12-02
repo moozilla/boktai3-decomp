@@ -358,6 +358,7 @@ export function createGame(env) {
 
   // ---- calls --------------------------------------------------------------
   function call(fn, ...args) {
+    env.onCall?.(fn);
     const a = addr(fn);
     if (!ex.port_code_known(a)) throw new Error('no code at ' + hex(a));
     const words = args.map((x) => (x && x[VIEW] ? x[VIEW].addr : x === true ? 1 : x || 0) >>> 0);

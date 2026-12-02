@@ -367,7 +367,7 @@ function equip(s, equipment) {
     }
     const assigned = Array.from(gs.inventory).slice(0, 8).indexOf(index);
     if (assigned < 0) gs.inventory[0] = index;
-    gs.unk50 = Math.max(0, assigned);
+    gs.itemSlot = Math.max(0, assigned);
   }
   if (equipment.lens !== undefined) {
     const id = typeof equipment.lens === 'number' ? equipment.lens : LENSES[equipment.lens.toLowerCase().replace(/ lens$/, '')];
@@ -376,14 +376,14 @@ function equip(s, equipment) {
     if (index < 0) index = Array.from(gs.unk828).indexOf(-1);
     if (index < 0) throw new Error('Lens inventory is full');
     gs.unk828[index] = id;
-    gs.slots88[4] = index;
+    gs.auxiliarySlots[0] = index;
     gs.actionAuxiliarySlot = 0;
   }
   s.call('Player_RefreshActionEquipment', s.player.view);
 }
 
 export async function execute(definition, { out = path.join(root, 'build/testbench/run'), print = () => {}, frameLimit = 12000,
-  onProgress = () => {} } = {}) {
+  onProgress = () => {}, observe, wasm } = {}) {
   out = path.resolve(out);
   fs.mkdirSync(out, { recursive: true });
   const settings = prepare(definition.options, out);
@@ -392,9 +392,9 @@ export async function execute(definition, { out = path.join(root, 'build/testben
   const progress = { get phase() { return phase; }, set phase(value) { phase = value; onProgress({ phase, frame: session?.frame ?? 0 }); } };
   const logs = [];
   const ticks = [];
-  let session, s, value, failure, start, lastTick, startedCoverage = false;
+  let session, s, value, failure, start, lastTick, startedCoverage = false, observer;
   try {
-    session = await openSession({ ...settings, name: 'testbench', print: line => {
+    session = await openSession({ ...settings, wasm, name: 'testbench', print: line => {
       logs.push(line);
       if (logs.length > 100) logs.shift();
       print(line);
@@ -403,10 +403,13 @@ export async function execute(definition, { out = path.join(root, 'build/testben
     }, onWrite(address) {
       if (address >= 0x02000000 && address < 0x02040000 || address >= 0x03000000 && address < 0x08000000)
         mutations.add('typed or raw RAM write');
+    }, onCall(name) {
+      if (observe) mutations.add(`host call ${name}`);
     }, onBoot(g) {
+      observer = observe?.(session, frameLimit);
       const read = stateReader(g.types);
       const memory = new DataView(session.memory.buffer);
-      if (settings.coverageFrom) g.on(settings.coverageFrom, (_args, info) => {
+      if (!observer && settings.coverageFrom) g.on(settings.coverageFrom, (_args, info) => {
         session.setCoverage(true, { clear: true });
         session.coverageMap()[(info.addr - 0x08000000) >> 1] = 1;
         startedCoverage = true;
@@ -446,7 +449,7 @@ export async function execute(definition, { out = path.join(root, 'build/testben
         for (let i = 0; i < count; i++) if (!s.call('Inventory_AddItem', id, 0)) throw new Error(`Could not add ${name}`);
       }
       start = s.where();
-      if (!startedCoverage) host.setCoverage(true, { clear: true });
+      if (!observer && !startedCoverage) host.setCoverage(true, { clear: true });
       progress.phase = 'scenario';
       const result = definition.body(s);
       if (!result || typeof result.next !== 'function') throw new Error('Scenario body must be a synchronous generator (function*)');
@@ -465,7 +468,7 @@ export async function execute(definition, { out = path.join(root, 'build/testben
   const coverage = [...new Set(Object.values(addresses).map(a => a & ~1))]
     .filter(a => a >= 0x08000000 && bitmap[(a - 0x08000000) >> 1]).sort((a, b) => a - b);
   return { status: failure?.kind ?? 'pass', failure, phase: progress.phase, frame: session?.frame ?? 0,
-    start, end, value, coverage, artifacts: s?.artifacts ?? [], logs, mutations: [...mutations],
+    start, end, value, coverage, observer, artifacts: s?.artifacts ?? [], logs, mutations: [...mutations],
     replay: { save: settings.save, time: settings.time, solar: settings.solar, solarLog: session?.solarLog ?? [],
       movie: session?.movie ?? [], ticks, state: lastTick } };
 }
