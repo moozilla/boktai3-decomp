@@ -62,6 +62,8 @@ class Pilot {
   #strikes;
   #hazards = [];
   #lastHazards = [];
+  #projectiles = new Map();
+  #lastProjectiles = [];
   #inDanger = false;
   #shotPlayer = 0;
   #shotColliders = [];
@@ -187,7 +189,8 @@ class Pilot {
     session.snapshot = () => ({
       game: snapshot(), reads: this.readFrames.slice(), captions: this.captions.slice(),
       observers: structuredClone({ metrics: this.metrics, strikes: this.#strikes,
-        hazards: this.#hazards, lastHazards: this.#lastHazards, inDanger: this.#inDanger, message: this.#message }),
+        hazards: this.#hazards, lastHazards: this.#lastHazards, projectiles: this.#projectiles,
+        lastProjectiles: this.#lastProjectiles, inDanger: this.#inDanger, message: this.#message }),
     });
     session.restore = saved => {
       restore(saved.game);
@@ -198,6 +201,8 @@ class Pilot {
       this.#strikes = observers.strikes;
       this.#hazards = observers.hazards;
       this.#lastHazards = observers.lastHazards;
+      this.#projectiles = observers.projectiles;
+      this.#lastProjectiles = observers.lastProjectiles;
       this.#inDanger = observers.inDanger;
       this.#message = observers.message;
     };
@@ -219,7 +224,7 @@ class Pilot {
     const stage = this.#stages.get(this.scene) ?? {};
     const doors = (stage.doors ?? []).map(d => ({ ...d, allowed: !d.cond?.length || g.lib.conditionsAllow(d.cond) }));
     return { ...this.status(), enemies: enemies(g), ...sceneProps(g, doors), boxes: g.lib.boxes(),
-      hazards: this.#lastHazards, projectiles: this.#lastHazards.filter(c => /Projectile|Shot|Missile|Bullet/i.test(c.callback)),
+      hazards: this.#lastHazards, projectiles: this.#lastProjectiles,
       dialogue: dialogue(g, this.#message), menu: g.lib.menuState(), bags: g.$.gGameState && g.lib.bags() };
   }
 
@@ -259,6 +264,8 @@ class Pilot {
     this.#inDanger = false;
     this.#lastHazards = this.#hazards;
     this.#hazards = [];
+    this.#lastProjectiles = [...this.#projectiles.values()];
+    this.#projectiles.clear();
   }
 
   #contactAreas(attackHead, targetHead) {
@@ -266,6 +273,12 @@ class Pilot {
     if (!p) return;
     const body = collider(g, g.at(p.collider.$addr, 'struct ContactCollider'));
     const attacks = activeColliders(g, attackHead);
+    for (const c of attacks) {
+      if (/Projectile|Shot|Missile|Bullet|TimedEffect_OnContact/.test(c.callback)) {
+        this.#projectiles.set(c.id, { ...c, fromPlayer: this.#strikes.shots.has(c.id),
+          friendly: Boolean(c.contactFlags & body.contactFlags) });
+      }
+    }
     const hazards = attacks.filter(c => c.owner !== p.$addr && !(c.contactFlags & body.contactFlags) &&
       (!body.collisionId || c.collisionId !== body.collisionId) &&
       (c.power > 0 || c.callback === 'Lun_HandlePlayerContact'));

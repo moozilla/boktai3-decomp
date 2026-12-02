@@ -86,10 +86,17 @@ test('repeating a shot after rewind credits one input timeline with one contact'
       p.caption('First opening');
       p.checkpoint('opening');
       const fire = function* () {
-        yield* p.chargeAndShoot(p.observe().enemies[0], 2, 40);
-        return { summary: p.summary(), target: p.observe().enemies[0] };
+        yield* p.face(p.observe().enemies[0]);
+        yield* p.hold('b', 2);
+        let sawProjectile = false;
+        for (let i = 0; i < 40; i++) {
+          yield* p.wait(1);
+          sawProjectile ||= p.observe().projectiles.some(shot => shot.fromPlayer);
+        }
+        return { summary: p.summary(), target: p.observe().enemies[0], sawProjectile };
       };
       const first = yield* fire();
+      assert.equal(first.sawProjectile, true);
       assert.equal(first.summary.strikes, 1);
       assert.equal(first.summary.connected, 1);
       assert.ok(first.target.life < start.enemies[0].life);
