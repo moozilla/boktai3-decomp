@@ -710,9 +710,7 @@ src/bosses/ratatosk/ActorResource_GetFixedId.c	ActorResource_GetFixedId	contrive
 src/bosses/ratatosk/AnimationActor_ProcessKeys.c	AnimationActor_ProcessKeys	minor	pointer-temp,magic-numbers	`struct Ratatosk *q = p;` is used interchangeably with `p`, plus the odd `*(Mod(RANDOM_NEXT(), 9) + q->points)` and bare masks `0x100`/`0x200`.	5fb733a99728	84de5e7e15
 src/bosses/ratatosk/AnimationActor_UpdateProjectileSequence.c	AnimationActor_UpdateProjectileSequence	contrived	pointer-temp	`q = p;` is used for most reads, and `sequence = &p->sequence; switch (*sequence)` plus `p->sequence = 1` and `*sequence = 2` mix both spellings.	e8395531d602	6f936168a8
 src/bosses/ratatosk/AnimationActor_UpdateRepeatedAttack.c	AnimationActor_UpdateRepeatedAttack	minor	pointer-temp,magic-numbers	`struct Ratatosk *q = p;` alias used for some accesses while others use `p`, and bare `Sound_PlaySong(0x55d)`.	73adba558ff9	84de5e7e15
-src/bosses/ratatosk/OverlaySlot_Initialize.c	OverlaySlot_Initialize	minor	odd-helper,naming	`clearPosition(&e->velocity, &zero, 0x05000002)` is a helper that stores 0 through a pointer then CpuSet; name `OverlaySlot_Initialize` belongs to another mechanism than a particle.	db3bc3030419	84de5e7e15
 src/bosses/ratatosk/OverlaySlot_Initialize.c	Ratatosk_InitSmallParticle	natural			f36b846b2ecc	ce09ec843b
-src/bosses/ratatosk/OverlaySlot_InitializeExtended.c	OverlaySlot_InitializeExtended	minor	odd-helper,naming	`clearPosition(&slot->velocity, &zero, 0x05000002)` wraps a zero store plus CpuSet, and the `OverlaySlot_` name does not describe a Ratatosk particle.	32d0f172e6b5	84de5e7e15
 src/bosses/ratatosk/OverlaySlot_InitializeExtended.c	Ratatosk_InitAnimatedParticle	natural			7d5d886a0338	ce09ec843b
 src/bosses/ratatosk/PaletteEffect_RefreshPalette.c	PaletteEffect_RefreshPalette	natural			a8e9394c74b5	84de5e7e15
 src/bosses/ratatosk/PreviewActor_ReplaceProjectileTowardPlayer.c	PreviewActor_ReplaceProjectileTowardPlayer	minor	pointer-temp	`originPtr = &origin; *originPtr = *source;` and `targetPtr = &target; *targetPtr = *source;` are pointer temps to locals that could be used directly.	76bbb5c0273a	84de5e7e15
@@ -1325,7 +1323,6 @@ src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartSidestep	contrived	va
 src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartSweepingStrike	contrived	pointer-temp,parked-constant	`motion = &p->motion; angle = (Vanargand_GetModeShifted(7, p) + 96) & 255;` and `u32 flip = 4;` in a bare block, with `v = (struct ContactPosition *)&p->motion.target;`.	9fcba9a56461	6f936168a8
 src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartTracking	natural			1db507fcff47	98f22bff27
 src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartVerticalOscillation	contrived	value-reuse,pointer-temp	`void *motion; ... motion = &p->motion;` per case, `u32 zero = 0; Vanargand_SetVector(&lowerTarget, 0, -256, zero);`.	227dddec72a7	6f936168a8
-src/bosses/vanargand/vanargand_projectiles.c	PooledController_ActivateIdleSlots	minor	naming	The name `PooledController_ActivateIdleSlots` does not match the Vanargand projectile object it operates on.	608f54eb9fc0	98f22bff27
 src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_ActivateSlot	natural			d0f1eb460b13	98f22bff27
 src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Create	natural			045434ceee79	98f22bff27
 src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Destroy	natural			d0806f38379e	98f22bff27
@@ -1856,7 +1853,6 @@ src/effects/particles/enemy_attacks/EnemyAttackParticle_SetVerticalMotion.c	Enem
 src/effects/particles/enemy_attacks/EnemyAttackParticle_UpdateLifetime.c	EnemyAttackParticle_UpdateLifetime	minor	parked-constant	Parks a literal in `u32 m = 2; p->flags |= m;` instead of writing `p->flags |= 2;`.	919f6c562788	98f22bff27
 src/effects/particles/enemy_attacks/EnemyAttackParticle_UpdatePool.c	EnemyAttackParticle_UpdatePool	contrived	union-or-alias,control-flow,cast-noise,decl-order,parked-constant	Uses a union to hold an offset (`animOffset.half[0] = (u32) & ((struct EnemyParticle *)0)->animation;`), `goto release;` jumping into an if body, and bare blocks like `u32 busy = 4;` and `u32 bit, first; ... bit = 1;`.	72e5a5149369	b261cbfeaf
 src/effects/particles/enemy_attacks/SceneOverlayEntry_Init.c	EnemyAttackParticle_InitSlot	minor	pointer-temp	`graphics = particle->graphics; AnimData_Load(graphics, params->resource);` uses a pointer local for a single field.	904e963d3d25	ce09ec843b
-src/effects/particles/enemy_attacks/SceneOverlayEntry_Init.c	SceneOverlayEntry_Init	minor	naming	Is named for a scene overlay but initializes an enemy attack particle: `EnemyAttackParticle_InitParameters(params); ... Sprite_InitUnlinked(&particle->sprite, graphics, 1);`.	583796c9da24	98f22bff27
 src/effects/particles/hit_effects/SceneParticleBurst_AllocateSlot.c	SceneParticleBurst_AllocateSlot	minor	odd-helper	A helper `IsUsed(u32 *used, s32 index)` wraps one bit test on a pointer to the field, where the test would be written inline.	320fe4e69cfd	98f22bff27
 src/effects/particles/hit_effects/SceneParticleBurst_CreateWhilePaused.c	SceneParticleBurst_CreateWhilePaused	natural			f7cf063d53aa	98f22bff27
 src/effects/particles/hit_effects/SceneParticleBurst_CreateWithPause.c	SceneParticleBurst_CreateWithPause	natural			d27e18fb497a	98f22bff27
@@ -3973,9 +3969,7 @@ src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdatePeerConfirmation	contrived
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdatePeerUnavailable	minor	pointer-temp	`remote = &menu->panels[1];` then `(remote->digits + i)->flags |= 1;` uses a pointer local and pointer arithmetic instead of `digits[i]`.	fd01f3caa515	98f22bff27
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateResetAfterErrorNotice	natural			dcc2f62507f3	ce09ec843b
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateSearchRestartNotice	natural			6f041209c247	ce09ec843b
-src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusElevenNotice	minor	naming	"Named for the mechanism (""StatusEleven"") and uses `menu->timer += 1` with `0x192`."	fe6ebb8df2f8	98f22bff27
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusNotice	natural			4f4d5d3379da	98f22bff27
-src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusTwentyEightNotice	minor	naming	"Named for the mechanism (""StatusTwentyEight"") with bare `TextWindow_Refresh(menu->windows[2], 1)`."	de5250210922	98f22bff27
 src/link/wireless/peer_panel.c	WirelessPeerPanel_ClearName	natural			336fb9722647	98f22bff27
 src/link/wireless/peer_panel.c	WirelessPeerPanel_Destroy	natural			67c2300b7977	98f22bff27
 src/link/wireless/peer_panel.c	WirelessPeerPanel_Init	natural			a8088507bc34	b261cbfeaf
@@ -4129,7 +4123,6 @@ src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ApplyDirectionalImpulse	mino
 src/minigames/coffin_bike/actor_recoil.c	CoffinBike_InitCollisionVolumes	natural			633dc70506ce	ce09ec843b
 src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ReceiveBodyContact	minor	control-flow,pointer-temp	`if (msg->mask == 7) { obj->damageTimer = 0; }` is tested again after the early return already handled `msg->mask == 7`, and `struct SpatialEntry *msg = other;` aliases a parameter (harsher choice: could be contrived).	57cdc0a832c7	386e081d44
 src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ResetCompactParticlePool	natural			56257f142d77	ce09ec843b
-src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ReturnZero	minor	naming	Named `CoffinBike_ReturnZero` but the body is `gCompactParticlePool = 0;` and returns void.	2cfe097cd62a	98f22bff27
 src/minigames/coffin_bike/actor_recoil.c	CoffinBike_UpdateMotion	natural			ca5eb9b81cbe	98f22bff27
 src/minigames/coffin_bike/actor_recoil.c	ScenePool_CanAcceptControl	contrived	flag-accessor,odd-helper	`ScenePool_TestPlayerFlags(actor->linkedPlayer->flags, 4)` and `ScenePool_HasControlRestriction(actor, 4)` are helpers that each only apply `&` with a mask.	14f71ad33ee5	98f22bff27
 src/minigames/coffin_bike/sub_08116E44.c	sub_08116E44	contrived	pointer-temp,parked-constant,decl-order,odd-helper	`s32 *bias, *forward, *vertical, *offset, *impulseY, *impulseZ; s32 *previousX, *previousZ, *lateral;` assigned in bare blocks with `s32 limit = 0xF000`, plus `u32 bit = 1; *flags = bit | *flags;` and `mask &= *flags; zero = 0;`.	52ec99f87a38	98f22bff27
@@ -4716,7 +4709,6 @@ src/monsters/cannons/wind/WindCannon_Update.c	WindCannon_Update	contrived	pointe
 src/monsters/cannons/wind/WindCannon_UpdateActive.c	WindCannon_UpdateActive	contrived	pointer-temp,value-reuse,decl-order	One `const void *source` is reused for `RANDOM_TABLE_ADDR`, `&offset` and `gRandomTable` (`source = &offset; WindCannon_AddPosition(&position, &position, source);`), plus `struct SceneVec *out = &offset;`.	6c4da80b133b	6f936168a8
 src/monsters/cannons/wind/WindCannon_UpdateInactive.c	WindCannon_UpdateInactive	natural			108f956d8427	6f936168a8
 src/monsters/cannons/wind/sub_082093F8.c	WindCannon_InitBodyCollider	natural			45ecbcaecf49	ce09ec843b
-src/monsters/cannons/wind/sub_082093F8.c	sub_082093F8	minor	naming,pointer-temp	"The function is still named ""sub_082093F8"" and uses ""struct ContactCollider *q = &p->collider;"" as a pointer temp."	2de574db9a11	98f22bff27
 src/monsters/centipede/ActorTrail_ApplyAngularOffsets.c	ActorTrail_ApplyAngularOffsets	minor	magic-numbers	"The one-flag helpers isActive/isHidden are written as ""u32 value = segment->flags; if (2 & value) return 1;"" and the body repeats ""trail->segments[i]"" on every line."	67ac4d7a67fc	98f22bff27
 src/monsters/centipede/ActorTrail_RemoveAllSegments.c	ActorTrail_RemoveAllSegments	minor	odd-helper	The `isRemoved` helper copies the status with `u32 value = segment->animation.status;` and returns 1 or 0 instead of a plain flag test.	b77e11991002	ce09ec843b
 src/monsters/centipede/ActorTrail_RemoveLastSegment.c	ActorTrail_RemoveLastSegment	minor	flag-accessor,magic-numbers	"""setFlag(segment, 1)"" is a mask-argument accessor next to isUnavailable's ""if (5 & value)""."	74cf738b0224	98f22bff27
@@ -4789,8 +4781,6 @@ src/monsters/centipede/Tentacle_FireSecondaryAttack.c	Tentacle_FireSecondaryAtta
 src/monsters/centipede/sub_080A9BD8.c	sub_080A9BD8	contrived	value-reuse,parked-constant,naming	"""zero = 0;"" is passed twice to MovementCurve_InterpolatePosition and ""range = 1024; before = first - 1;"" are parked locals in a function still named sub_080A9BD8."	55be02f8e780	98f22bff27
 src/monsters/centipede/sub_080AA240.c	Centipede_ClearAlternateTrailFollowers	minor	odd-helper,cast-noise	It wraps a single mask test in `Tentacle_TestWaveFlags(&trail->segments[i].flags, TENTACLE_SEGMENT_REMOVED)` and writes `(s8)trail->segments[i].flags & ~TENTACLE_SEGMENT_FOLLOWS_TRAIL`.	7c2812ed4393	ce09ec843b
 src/monsters/centipede/sub_080AA240.c	Centipede_UpdateSegmentWave	contrived	decl-order,pointer-temp	Two separate bare blocks each redeclare `struct TentacleWaveDrawable *drawable = actor->base.drawable;` for one field update.	067e822972c2	ce09ec843b
-src/monsters/centipede/sub_080AA240.c	sub_080AA240	minor	naming,decl-order	"""xHost = actor->base.drawable; ... zHost = actor->base.drawable;"" are two locals for one drawable, in a function still named sub_080AA240."	130dc8faf315	98f22bff27
-src/monsters/centipede/sub_080AA240.c	sub_080AA4B8	minor	flag-accessor,naming	"""Tentacle_MaskWaveFlags(&trail->segments[i].flags, ~2)"" wraps one &= on a u8 pointer, and the name is a placeholder."	5bff7d2a424a	98f22bff27
 src/monsters/centipede/sub_080AA744.c	sub_080AA744	contrived	parked-constant,flag-accessor	`u32 activeMask = 2; u32 hiddenMask = 1;` passed to `Tentacle_TestSegmentFlags(...)`, plus `Tentacle_MaskTrailFlags(trail, ~4);`.	6ca8774d3ed9	6f936168a8
 src/monsters/centipede/tentacle_body.c	ActorTrail_RestoreSavedState	contrived	parked-constant,odd-helper	`u16 one; ... one = 1; actor->base.health = one;`, `u32 mask = ~1; *q = mask & *q;` and the `CentipedeBody_IsAnimationReady` accessor.	3ea334a2ab18	6f936168a8
 src/monsters/centipede/tentacle_body.c	CentipedeBody_BeginDirectedAttack	contrived	parked-constant,pointer-temp,decl-order	`mask = ~0x100000; *attackFlags &= mask;` and `u16 *bodyFlags = &body->attackFlags; s32 mask = ~2; mask &= *bodyFlags; mask |= 4;` park masks in locals (one shadowing the outer `u32 mask`) and write plain fields through pointer locals in bare blocks.	6e7e6bdbbb90	386e081d44
@@ -5217,10 +5207,8 @@ src/monsters/ivy/ivy_child.c	Ivy_UpdateActions	natural			ec5c7ded1046	98f22bff27
 src/monsters/ivy/ivy_child.c	Ivy_UpdateChildBobbing	natural			48fd3eda5d54	98f22bff27
 src/monsters/ivy/ivy_child.c	Ivy_UpdateDefeatBurst	contrived	odd-helper,flag-accessor,parked-constant	`Ivy_TakeBurstStart` holds `u8 mask = 1;` and calls `Ivy_ClearStart(&actor->control, 1);`, with `Sword_SetPhase(Sword_ChildPhase(actor, i), 1, 5);` and `Sword_ChildIsActive` single-field helpers.	d81d29f260eb	6f936168a8
 src/monsters/ivy/sub_080F2BE4.c	PhaseObject_GrowCountdown	natural			9ecc747ce482	ce09ec843b
-src/monsters/ivy/sub_080F2BE4.c	sub_080F2BE4	minor	naming	Function keeps the placeholder name `sub_080F2BE4` though the body is a plain countdown-growth update.	a2fba439b672	98f22bff27
 src/monsters/ivy/sub_080F2D00.c	sub_080F2D00	natural			d778b05ee49d	6f936168a8
 src/monsters/ivy/sub_080F2F24.c	PhaseObject_QueueScatterAfterActions	natural			858cc4c71a36	ce09ec843b
-src/monsters/ivy/sub_080F2F24.c	sub_080F2F24	minor	naming	Function keeps the placeholder name `sub_080F2F24`; body is otherwise plain.	601bfe257f1b	98f22bff27
 src/monsters/lun.c	ActorBehavior_TickParticipantProgress	contrived	value-reuse,cast-noise,odd-helper	A zero test is reused as an argument (`PlayerContact_ApplySyntheticContact((*(u8 **)gPlayers), first, second, 0, value, last);`), the player is cast as `(*(u8 **)gPlayers)`, and `WrapCounter(start)` is just `n - 256`.	f4c8671eb9ad	6f936168a8
 src/monsters/lun.c	ActorContact_InitializeBodyAndSecondary	minor	parked-constant	A literal is parked in a bare block: `u32 flags = 0x2003;` before `Collider_Init(`.	d5ee1e86a87d	6f936168a8
 src/monsters/lun.c	Lun_ApproachMovementTarget	contrived	decl-order,cast-noise,parked-constant	Bare blocks declare unused `struct ContactCollider *c;` before `(&actor->base.colliderB)->flags |= 4;`, flags use `SetFlag(32, (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);`, and `u16 liftFlag = 8;` is parked.	81f6b841a6a8	6f936168a8
@@ -5471,7 +5459,6 @@ src/monsters/popbud/Popbud_UpdateDamageAnimation.c	Popbud_UpdateDamageAnimation	
 src/monsters/popbud/ProjectileEmitter_EmitAttackFrame.c	ProjectileEmitter_EmitAttackFrame	contrived	cast-noise,control-flow	`sample = (u32)gRandomTable;` cast back to a pointer and a repeated `if ((s32)popbud->age <= 8)` check (harsher of minor/contrived).	d41efe5869ce	6f936168a8
 src/monsters/popbud/ProjectileEmitter_UpdateAttack.c	ProjectileEmitter_UpdateAttack	natural			cd35e923e011	ce09ec843b
 src/monsters/popbud/ProjectileEmitter_WaitForPlayerApproach.c	ProjectileEmitter_WaitForPlayerApproach	natural			09929a3577a8	ce09ec843b
-src/monsters/screamer/SceneDrawablePair_SetFlags.c	SceneDrawablePair_SetFlags	minor	naming	Named for a drawable pair but takes `struct ScreamerState *screamer` and sets `bodyCollider.flags |= 4`.	b9a54310ea4c	98f22bff27
 src/monsters/screamer/SceneDrawablePair_SetFlags.c	Screamer_HideAndDisableColliders	natural			158622e7eecd	ce09ec843b
 src/monsters/screamer/Screamer_ApplyHitReaction.c	Screamer_ApplyHitReaction	contrived	parked-constant,pointer-temp,value-reuse	Parked `u32 limit = 0x3ff;` and `u32 mask = 0x7f;` with `value = 0;` passed as an argument.	0033d051404d	6f936168a8
 src/monsters/screamer/Screamer_Create.c	Screamer_Create	minor	cast-noise	Casts callbacks `(void (*)(void *))Screamer_UpdateDamageParticles` and falls off the end.	5fe4d1435ee2	98f22bff27
@@ -7257,10 +7244,8 @@ src/objects/sun_orb/sub_081FE9B0.c	sub_081FE9B0	natural			de81482b00d9	6f936168a
 src/objects/sun_orb/sub_081FEA04.c	sub_081FEA04	natural			c6146631fb04	6f936168a8
 src/objects/sun_orb/sub_081FEA28.c	sub_081FEA28	natural			6e43982c9a71	05933d0cce
 src/objects/sun_orb/sub_081FEC38.c	OrbitEffect_ContractSlot	natural			9d72cf631160	ce09ec843b
-src/objects/sun_orb/sub_081FEC38.c	sub_081FEC38	minor	naming	Placeholder function name `sub_081FEC38` for a clear fade-out-one-slot routine.	a716e8748089	98f22bff27
 src/objects/sun_orb/sub_081FED14.c	sub_081FED14	natural			ec1465478e58	6f936168a8
 src/objects/sun_orb/sub_081FED40.c	SunOrb_BeginSlotContraction	natural			acae9310d112	ce09ec843b
-src/objects/sun_orb/sub_081FED40.c	sub_081FED40	minor	naming	Placeholder name `sub_081FED40` and bare `Sound_StopSong(0x564)`.	8923acf62927	98f22bff27
 src/objects/warp_circle/WarpCircle_Appear.c	WarpCircle_Appear	natural			6e47e5f11805	6f936168a8
 src/objects/warp_circle/WarpCircle_BeginPlayerInteraction.c	WarpCircle_BeginPlayerInteraction	natural			1adb6a4f152e	6f936168a8
 src/objects/warp_circle/WarpCircle_ConsumeTriggers.c	WarpCircle_ConsumeTriggers	minor	control-flow	Loop written as a guarded do-while: `i = 0; if (i < receiver->count[gSceneEventDispatchState->phase]) do {`, with the condition duplicated at the bottom.	9e7a37d369a0	6f936168a8
@@ -7596,7 +7581,6 @@ src/player/core/player_core.c	Player_UpdateTimedEffect	natural			f2a09901ac4e	98
 src/player/core/player_core.c	SceneActor_SpawnModeParticles	natural			0ccc11f5d630	98f22bff27
 src/player/core/player_core.c	ScreenMote_ResetManager	natural			6c8a42c03181	98f22bff27
 src/player/core/sub_0813FE30.c	Player_InitDualAnimations	minor	cast-noise	It takes the address of a member only to dereference it again in `(&p->animation)->flags |= 4;` and casts in `*((struct AnimationHeader *)p->animationData) = *source;`.	0c72dc52494e	ce09ec843b
-src/player/core/sub_0813FE30.c	sub_0813FE30	minor	control-flow,naming	`(&p->animation)->flags |= 4;` pointless address-of and duplicated heading/side branches.	ece5e4be8f25	98f22bff27
 src/player/core/sub_08140244.c	sub_08140244	natural			bd4ec779c700	98f22bff27
 src/player/core/sub_08140250.c	sub_08140250	minor	control-flow	`case 0: case 2:` and `default:` have identical bodies in the switch on `p->actionMode`.	1e1695037db7	98f22bff27
 src/player/core/sub_0815F588.c	sub_0815F588	natural			1498211f52f6	98f22bff27
@@ -7981,11 +7965,8 @@ src/player/motions/Player_UpdateTimedScreenTransition.c	Player_UpdateTimedScreen
 src/player/motions/Player_UpdateWalkFootsteps.c	Player_UpdateWalkFootsteps	natural			ad0a1c44e02f	98f22bff27
 src/player/motions/Player_UpdateWaveringMovement.c	Player_UpdateWaveringMovement	contrived	pointer-temp,decl-order,cast-noise	`u32 randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR; ... sampleOrigin = randomOrigin;` and `u8 *timer = &p->directionHold` mixed with `p->directionHold = 9`.	4d2ee8e727d0	98f22bff27
 src/player/motions/sub_08144F40.c	PlayerCue_UpdateCameraDeparture	minor	magic-numbers,flag-accessor	Bare sequence and sound numbers and a mask accessor: `Player_AddControlFlags(p, 4);` and `ActorSequence_Begin(p, 0x1B, 2);`.	964c8220b2be	ce09ec843b
-src/player/motions/sub_08144F40.c	sub_08144F40	minor	naming	Function is still named `sub_08144F40` though the body is a readable departure cue.	cf958b8ea958	98f22bff27
 src/player/motions/sub_081481E4.c	PlayerCue_UpdateSetupSequence	natural			a0a944793cb8	ce09ec843b
-src/player/motions/sub_081481E4.c	sub_081481E4	minor	naming	Function is still named `sub_081481E4`; body is plain.	1479cff94ee4	98f22bff27
 src/player/motions/sub_08148E4C.c	PlayerCue_UpdateSideSequence	natural			43a36c5f8b71	ce09ec843b
-src/player/motions/sub_08148E4C.c	sub_08148E4C	minor	naming	Function is still named `sub_08148E4C`; body is plain.	78539589c2e0	98f22bff27
 src/player/movement/ActorVariant_GetTableValue.c	ActorVariant_GetTableValue	natural			a6d7e3216997	98f22bff27
 src/player/movement/Player_AccumulateAction.c	Player_AccumulateAction	minor	odd-helper,control-flow	`if (p && Player_IsInModeSeven(p))` checks p for null after dereferencing it, via a helper with `u32 result = 0; if (...) result = 1;`.	49984f687132	98f22bff27
 src/player/movement/Player_ApplyDirectionalForce.c	Player_ApplyDirectionalForce	minor	odd-helper	`if (p && Player_ReadStatusBits(...))` and `Player_IsActiveInSceneFive(p)` null-check p after `p->tetherMode` was already read.	f3f138533c14	98f22bff27
@@ -8221,7 +8202,6 @@ src/scene/actor/actor_utilities.c	SceneActorTerrain_CheckNeighborHeight	natural	
 src/scene/actor/actor_utilities.c	SceneActorTerrain_FindReachableCell	minor	control-flow	The same loop is written out four times, once per direction, e.g. `for (i = 0; i < maxCells; i++) { if (startHeight - ((*SceneActorTerrain_GetCell(cell) & 15) << 8) < 0)`.	988fc443ecad	6f936168a8
 src/scene/actor/actor_utilities.c	SceneActorTerrain_IsBelowForwardFloor	minor	control-flow	Nested `if (body->motion.x < 0) { offset.x = -32; offset.z = 0; } else { offset.x = 32; offset.z = 0; }` repeats stores in each branch.	97616863ca82	98f22bff27
 src/scene/actor/actor_utilities.c	SceneActor_FacePositionXZ	minor	cast-noise,decl-order	Narrowing casts and interleaved temporaries: `u16 actorX = actor->x; s32 dx = (s16)x - actorX;` then `Math_Atan2((s16)dx, (s16)dz)`.	84e17b6fa8c2	ce09ec843b
-src/scene/actor/actor_utilities.c	SceneActor_SetPositionXZ	minor	odd-helper,naming	`FacingDelta(x, actor->x)` wraps one subtraction, and the function named SetPositionXZ actually sets `actor->facing`.	52cdb24fb09e	98f22bff27
 src/scene/actor/actor_utilities.c	SceneTerrain_IsPathBlocked	natural			38022daa1298	98f22bff27
 src/scene/actor/animation/SceneActorAnimation_SelectDirectionFlagsVariant.c	SceneActorAnimation_SelectDirectionFlagsVariant	natural			985f1b7e7bf4	386e081d44
 src/scene/actor/animation/SceneActorAnimation_SelectDirectionalEntry.c	SceneActorAnimation_SelectDirectionalEntry	natural			76815c9c15bf	386e081d44
@@ -8906,13 +8886,10 @@ src/scene/collision/stimulus/SceneStimulus_Reset.c	SceneStimulus_Reset	natural		
 src/scene/collision/stimulus/SceneStimulus_TestSquareOverlap.c	SceneStimulus_TestSquareOverlap	natural			0482767caac5	98f22bff27
 src/scene/collision/stimulus/SceneStimulus_UpdateTask.c	SceneStimulus_UpdateTask	natural			69589cd51a19	98f22bff27
 src/scene/collision/stimulus/sub_0822B5FC.c	SceneStimulus_IsSuppressedAt	natural			fb9f0b8611aa	ce09ec843b
-src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	minor	naming	The function keeps a placeholder name (`u8 sub_0822B5FC(void *point)`); the body is plain.	7c95b066ce8d	6f936168a8
 src/scene/collision/stimulus/sub_0822B640.c	SceneStimulus_AgeSlots	natural			b60e7d44280a	ce09ec843b
-src/scene/collision/stimulus/sub_0822B640.c	sub_0822B640	minor	naming	The function keeps a placeholder name (`void sub_0822B640(void)`); the body is plain.	b5b94f911a80	6f936168a8
 src/scene/collision/stimulus/sub_0822B6C8.c	sub_0822B6C8	natural			2f18a1d9eff1	98f22bff27
 src/scene/collision/stimulus/sub_0822B760.c	sub_0822B760	natural			c86e86e87055	98f22bff27
 src/scene/collision/stimulus/sub_0822B7E4.c	SceneStimulus_FindMatchingSlot	natural			390b0b00be97	ce09ec843b
-src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	minor	naming	The function keeps a placeholder name and parameters (`s8 sub_0822B7E4(s32 a, s32 b, s32 c, u8 mask, u16 value, s32 start)`); the body is plain.	66407ea6b12e	6f936168a8
 src/scene/lifecycle/SceneLifecycle_DestroyTask.c	SceneLifecycle_DestroyTask	natural			989bddf9cb4e	98f22bff27
 src/scene/lifecycle/SceneLifecycle_DisablePlayTimeCounter.c	SceneLifecycle_DisablePlayTimeCounter	natural			27d79f436c3f	98f22bff27
 src/scene/lifecycle/SceneLifecycle_EnablePlayTimeCounter.c	SceneLifecycle_EnablePlayTimeCounter	natural			26dd0fa9c021	98f22bff27
@@ -8946,7 +8923,6 @@ src/scene/room_queries/SceneActorQuery_FindPlayerInBounds.c	SceneActorQuery_Find
 src/scene/room_queries/sub_0806F06C.c	sub_0806F06C	contrived	control-flow,naming	A label inside a do-while body is jumped to from within it (`repeat: {` ... `goto repeat;`) with the counter bumped by hand (`if (++i > 19) return 0;`) in a function with a placeholder name.	6f6413cac0be	6f936168a8
 src/scene/terrain/SceneObjects_ClearManager.c	SceneObjects_ClearManager	natural			bb75d3dee8b4	98f22bff27
 src/scene/terrain/TerrainModifiers_ResetState.c	ChoiceMenu_ResetSingleton	natural			1dd3f5df4775	ce09ec843b
-src/scene/terrain/TerrainModifiers_ResetState.c	TerrainModifiers_ResetState	minor	naming	`gChoiceMenu = 0;` in a function named TerrainModifiers_ResetState; the name does not match what it clears.	58a7d8e22844	98f22bff27
 src/scene/terrain/edge_marker/TerrainEdgeMarker_Add.c	TerrainEdgeMarker_Add	natural			cb2f679e2447	98f22bff27
 src/scene/terrain/edge_marker/TerrainEdgeMarker_AddFromScript.c	TerrainEdgeMarker_AddFromScript	natural			531f0f078362	98f22bff27
 src/scene/terrain/edge_marker/TerrainEdgeMarker_AddRegionFromScript.c	TerrainEdgeMarker_AddRegionFromScript	natural			460bc1ddcd4a	98f22bff27
