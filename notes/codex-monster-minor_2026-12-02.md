@@ -3,8 +3,8 @@
 Tags: #actors #animation #matching #process
 
 Reviewed 343 of 343 minor rows under `src/monsters` in ROM order. Changed
-114 (33.2%) and left 229 with per-row reasons. The retry revisited
-187 rows using the original ROM listing and scoped candidate comparisons.
+117 (34.1%) and left 226 with per-row reasons. The retry revisited
+192 rows using the original ROM listing and scoped candidate comparisons.
 The row log is [notes/naturalize/codex-minor.tsv](naturalize/codex-minor.tsv).
 The exact ROM matching progress for these functions stays at 100%.
 
@@ -48,6 +48,11 @@ The exact ROM matching progress for these functions stays at 100%.
   080A9688 use the existing removed status name. Each status check still has
   its original literal-parameter warning. All 55 header dependents verified
   after checking Centipede_Create at the address in the symbol inventory.
+- Ivy's part colliders at 080F2260 and Sword's follow correction at 080F5B68
+  now use `ContactPosition` in place of local bitfield layouts. Ivy computes
+  the net height difference before the halfword store. At 080FC998, the
+  trail collider update uses `ZeroFill8` and computes the Z coordinate in one
+  expression. The previous clear operation initialized its own fill word.
 - Direct flag edits often move mask setup across a field read or change the
   address register used for the update. At 080B12AC the existing halfword clear
   matched but added a literal-parameter diagnostic, even with a named mask.
@@ -59,4 +64,4 @@ stock check at its symbol inventory address 080ACBA8 verifies that dependent.
 For `game_state.h`, the raw header checker reported 3581 of 3582 matching units
 and the corrected address check verified the last unit.
 
-109 of 109 changed translation units match.
+110 of 110 changed translation units match.
