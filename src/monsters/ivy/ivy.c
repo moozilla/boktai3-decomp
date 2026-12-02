@@ -499,9 +499,12 @@ void SceneActorControl_UpdateAnimationTransition(struct ChaseActor *actor, s32 f
         HalfwordFlags_Set(0x20, &actor->base.motionFlags);
     }
     HalfwordFlags_Set(0x10, &actor->base.reactionFlags);
-    if (frame <= 17 && animation->index == 0 && animation->elapsed == (animation->duration != 0) &&
-        animation->duration != 1)
-        animation->elapsed = 0;
+    if (frame <= 17 && animation->index == 0) {
+        u16 elapsed = animation->elapsed;
+        u16 firstTick = animation->duration ? 1 : 0;
+        if (elapsed == firstTick && animation->duration != 1)
+            animation->elapsed = 0;
+    }
     if (actor->base.restart) {
         actor->base.stepDone = 0;
         SceneActorChase_ClearMotionFlagComponent(actor, 0x20);
