@@ -273,7 +273,7 @@ int NidhoggrDuel_SelectAttackAnimation(struct GridAttackActor *p)
     int i, index;
     int value;
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    value = *(u16 *)((u8 *)gRandomTable + (gRandomIndex * 2));
+    value = *(gRandomTable + gRandomIndex);
     value &= 3;
     for (i = value; i < value + 4; i++) {
         index = i & 3;
