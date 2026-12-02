@@ -56,6 +56,12 @@ struct StateActorOverlay {
     u8 unknown60[0x94 - 0x60];
 };
 
+enum {
+    SCENE_CHARACTER_PULSE_BASE_BANK = 0x34,
+    SCENE_CHARACTER_PULSE_BANK = 0x174,
+    SCENE_CHARACTER_PULSE_ALTERNATE_BANK = 0x16F
+};
+
 struct StateActor {
     u8 unk0;
     u8 kind; /* 0x01: selects animation variants (cases 4-29) */
