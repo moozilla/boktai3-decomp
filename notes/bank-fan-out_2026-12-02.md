@@ -90,3 +90,23 @@ Use the v3 ledger for the typed boss assertions in Bronze Armor contact and
 Vanargand sword hit. A fresh replay and outcome check for all lane movies
 can select `^auto/bank[0-9]{4}-`. The checker also rejected a deleted final
 ROM sample and a one-sided life change in a previously completed run.
+
+## Ratatosk fight and the White Forest branch
+
+[Live Ratatosk](../tools/portcov/recipes/bank0064-ratatosk-live.json)
+continues the Dark Castle approach through the dialogue and into scene
+5965 at poll 4953, advancing story from 169 to 170. The arena creates a new
+Ratatosk instance with 4,040 HP at poll 4958. The player takes damage
+starting at poll 5432 and reaches the closing poll 7068 alive with 143 life.
+The replay enters `Ratatosk_UpdateTimedAttack`,
+`Ratatosk_UpdateProjectileVolley` and `Ratatosk_OnBodyCollision`.
+
+[White Forest route](../tools/portcov/recipes/bank0030-axe-door.json)
+backtracks from scene 4006 and passes 3960, 3967, 3972 and 3992 into scene
+3998. On the way the player takes four damage beside the Slime in 3992
+at poll 2651. The last poll, 3124, shows the player at the destination
+with life 236 and an empty live actor registry. The pinned battery has
+bit 5 of `r708[0x148]` set, which the room's own script uses to suppress
+its Living Sword spawn. Checkpoint 0029 has the flag clear, but is eight
+doors away on the shortest static route. The first controller attempt
+from that start stayed in scene 3865 during its entrance event.
