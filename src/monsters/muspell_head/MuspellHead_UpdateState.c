@@ -54,7 +54,7 @@ u32 MuspellHead_UpdateState(struct MuspellHead *head)
             head->graphics.paletteData = gPaletteBankData + 0x36e0;
             head->flash = 0;
             head->age = 0;
-            head->action = (void (*)(void))MuspellHead_UpdateDefeatEffect;
+            head->action = MuspellHead_UpdateDefeatEffect;
             Sound_PlaySong(0x529);
         }
         head->flash = 8;

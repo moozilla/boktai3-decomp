@@ -12,7 +12,7 @@ struct MuspellHead {
     struct ContactSwarmGraphics graphics;
     struct ContactCollider passiveCollider, bodyCollider;
     u8 body[0x48];
-    void (*action)(void);
+    u32 (*action)(struct MuspellHead *);
     struct DisplaySequenceState playback;
     s32 attackDistance;
     s16 attackA, attackB, attackC;

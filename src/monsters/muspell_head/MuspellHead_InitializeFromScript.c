@@ -6,8 +6,8 @@
 s32 Script_SeekToKeyword(s32);
 s32 Script_GetValue(void);
 void MuspellHead_InitializeColliders(struct MuspellHead *);
-u32 MuspellHead_TryProjectileAttack(u8 *);
-void MuspellHead_UpdateDefeatEffect(void);
+u32 MuspellHead_TryProjectileAttack(struct MuspellHead *);
+u32 MuspellHead_UpdateDefeatEffect(struct MuspellHead *);
 void TerrainModifiers_RegisterCell(void *, s32, s32, s32, s32, s32);
 void SceneBody_Init(void *, void *, void *, u32, u32, void *);
 void SceneBody_SetSprite(void *, void *);
@@ -92,7 +92,7 @@ s32 MuspellHead_InitializeFromScript(struct MuspellHead *head, void *parent)
     AnimData_SelectPaletteBank(&head->graphics, 0x1b7);
     head->sequence = ScriptProc_Start(0x922e, 0x5184);
     if (head->initialDead == 0) {
-        head->action = (void (*)(void))MuspellHead_TryProjectileAttack;
+        head->action = MuspellHead_TryProjectileAttack;
         Anim_SetSequence(&head->playback, head->sequence, 0, 0, 0);
     } else {
         head->action = MuspellHead_UpdateDefeatEffect;
