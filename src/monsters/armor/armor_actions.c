@@ -138,35 +138,37 @@ void Armor_UpdateAction8(struct ArmorActionController *p)
 
 struct ArmorProjectileActor {
     u8 pad0[0xd4];
-    u16 position[3];
-    u8 padDA[0xb26 - 0xda];
+    struct ContactPosition position;
+    u8 padDC[0xb26 - 0xdc];
     s16 projectileParam;
     u8 padB28[0xb39 - 0xb28];
     u8 direction;
 };
 
-struct ArmorProjectileActorProjectileOffset {
-    u16 x, y, z, pad;
-};
+extern const struct ContactPosition gUnk_0824EFDC[];
 
-extern const struct ArmorProjectileActorProjectileOffset gUnk_0824EFDC[];
+void ActorEffect_Spawn(struct ContactPosition *, struct ContactPosition *, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void ActorEffect_Spawn(u16 *, void *, s32, s32, s32, s32, s32, s32, s32, s32);
+static inline void Armor_OffsetProjectilePosition(struct ContactPosition *out,
+                                                   const struct ContactPosition *base,
+                                                   const struct ContactPosition *offset)
+{
+    out->x = base->x + offset->x;
+    out->y = base->y + offset->y;
+    out->z = base->z + offset->z;
+}
 
 void Armor_SpawnPairedProjectiles(struct ArmorProjectileActor *p)
 {
-    u8 *owner = (*(u8 **)gPlayers);
+    struct Player *player = gPlayers[0];
     s32 direction = p->direction >> 6;
-    s32 i = 0;
-    u16 pos[3];
-    u16 *out = pos;
-    u16 *base = p->position;
-    for (; i < 2; i++) {
-        out[0] = base[0] + (&(gUnk_0824EFDC)[direction + i])->x;
-        out[1] = base[1] + (&(gUnk_0824EFDC)[direction + i])->y;
-        out[2] = base[2] + (&(gUnk_0824EFDC)[direction + i])->z;
-        ActorEffect_Spawn(pos, owner + 0x30, p->projectileParam, 20, 0x40000, 30, 20, 120, 240,
-                          ((i << 6) + p->direction - 32) & 255);
+    s32 i;
+    struct ContactPosition position;
+    for (i = 0; i < 2; i++) {
+        const struct ContactPosition *offset = &gUnk_0824EFDC[direction + i];
+        Armor_OffsetProjectilePosition(&position, &p->position, offset);
+        ActorEffect_Spawn(&position, (struct ContactPosition *)&player->position, p->projectileParam,
+                          20, 0x40000, 30, 20, 120, 240, ((i << 6) + p->direction - 32) & 255);
     }
 }
 

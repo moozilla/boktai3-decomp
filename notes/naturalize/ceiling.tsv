@@ -18,3 +18,4 @@ SunDiscPool_SpawnDisc	left	1.1	The ROM keeps the tested suspension word in r6 ac
 Player_UpdateAlternateVisualPalette	changed	8.7	Two branches use the same palette-bank operation, also found in the normal and link player paths, which preserves three base colors for the animated sprite and copies all sixteen for the alternate object.
 PileTrap_Update	changed	0.6	The existing SceneMarker.state field is the placement frame counter, and incrementing it in the first threshold test reproduces each palette and frame transition.
 SceneHud_RefreshEquipmentIcons	left	1.4	The existing equipped-slot and category-widget fields describe the data, but typed traversal merges widget addresses that the ROM advances separately in r5, sb and a stack slot.
+Armor_SpawnPairedProjectiles	changed	2.5	The two projectiles add facing-table offsets to a contact position and aim at the first player’s position, matching the effect constructor’s position-pointer interface.
