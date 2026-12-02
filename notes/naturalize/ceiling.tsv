@@ -12,3 +12,4 @@ SceneActor_SelectDistantRoutePoint	left	5.6	The ROM updates the low half of two 
 Golem_UpdateSlideImpact	left	1.8	Direct field writes and grouped slide-state helpers emit the flag masks after three field loads, while the ROM loads each mask first and retains 0x20 for the particle spread.
 Dog_ChasePlayer	left	6.6	The typed route snap matches, but the direct chase test loads 0x80 after the motion flags and the exact predicate substitution trades the parked literal for a new literal-argument warning.
 Axe_UpdateTurnAnimation	left	2.0	A signed octant difference and typed body reproduce the turn comparison, but direct bit updates lose the ROM mask ordering and both exact shared flag setters introduce literal-argument warnings.
+IceBoulderPool_UpdateActors	left	2.5	The destructor’s slot predicate and signed cursor work, but a direct region-bound test loses the ROM’s early 0x80 load and the pool loop hoists the callback table and actor cursor in a different order.
