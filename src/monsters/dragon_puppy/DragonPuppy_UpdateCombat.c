@@ -67,8 +67,8 @@ s32 DragonPuppy_UpdateCombat(struct DragonPuppy *p)
             ImpactParticleGroup_SpawnBouncing(
                 ((ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 4), 0x16, &position,
                 &velocity, &size, 15, 15);
-            Anim_RestartSequence(&p->animation, p->deathAnimation, 5, p->deathVariant, 0);
-            AnimData_SelectPaletteBank(p->palette, 0x1b9);
+            Anim_RestartSequence(&p->animation, p->animationResource, 5, p->facing, 0);
+            AnimData_SelectPaletteBank(&p->graphics, 0x1b9);
             p->flashTimer = 0;
             p->update = DragonPuppy_UpdateAttackWindup;
             p->ticks = 0;
@@ -78,10 +78,10 @@ s32 DragonPuppy_UpdateCombat(struct DragonPuppy *p)
         p->damage = 0;
     }
     if (p->flashTimer > 0) {
-        AnimData_SelectPaletteBank(p->palette, 0x192);
+        AnimData_SelectPaletteBank(&p->graphics, 0x192);
         p->flashTimer--;
     } else
-        AnimData_SelectPaletteBank(p->palette, 0x1b9);
+        AnimData_SelectPaletteBank(&p->graphics, 0x1b9);
     if (p->collider.responseValue) {
         p->collider.responseValue--;
         if ((p->collider.responseValue >> 2) & 1)

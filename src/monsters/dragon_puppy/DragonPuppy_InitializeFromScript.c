@@ -58,12 +58,12 @@ s32 DragonPuppy_InitializeFromScript(struct DragonPuppy *p, void *parent)
     else
         p->attackInterval = 60;
     if (Script_SeekToKeyword('h')) {
-        p->deathVariant = Script_GetValue();
-        p->deathVariant = ((s8)p->deathVariant - 1) / 2;
-        if (p->deathVariant > 3)
-            p->deathVariant = 1;
+        p->facing = Script_GetValue();
+        p->facing = ((s8)p->facing - 1) / 2;
+        if (p->facing > 3)
+            p->facing = 1;
     } else
-        p->deathVariant = 1;
+        p->facing = 1;
     if (Script_SeekToKeyword('r'))
         p->attackSchedule = Script_GetValueSafe();
     if (Script_SeekToKeyword('f'))
@@ -100,18 +100,18 @@ s32 DragonPuppy_InitializeFromScript(struct DragonPuppy *p, void *parent)
     } else
         p->hudValue148 = 0;
     p->context = parent;
-    AnimData_Load(p->palette, 0x7e7d);
-    Sprite_Init(&p->sprite, p->palette, 1);
+    AnimData_Load(&p->graphics, 0x7e7d);
+    Sprite_Init(&p->sprite, &p->graphics, 1);
     p->sprite.position = p->initialPosition;
-    AnimData_SelectPaletteBank(p->palette, 0x1b9);
+    AnimData_SelectPaletteBank(&p->graphics, 0x1b9);
     resource = ScriptProc_Start(0x922e, 0x5184);
-    p->deathAnimation = resource;
+    p->animationResource = resource;
     if (!p->initialDead) {
         p->update = DragonPuppy_UpdateAttackTiming;
-        Anim_SetSequence(&p->animation, resource, 3, p->deathVariant, 0);
+        Anim_SetSequence(&p->animation, resource, 3, p->facing, 0);
     } else {
         p->update = DragonPuppy_UpdateAttackWindup;
-        Anim_SetSequence(&p->animation, resource, 5, p->deathVariant, 0);
+        Anim_SetSequence(&p->animation, resource, 5, p->facing, 0);
     }
     PlayerCue_StepSequence((&p->sprite), (&p->animation));
     if (!p->initialDead)

@@ -26,7 +26,7 @@ u32 DragonPuppy_UpdateAttackWindup(struct DragonPuppy *p)
             p->sprite.position.z = (NextRandom() & 7) + p->initialPosition.z - 4;
             if ((s32)p->ticks > p->unknown13A && p->unknown13A > 0) {
                 p->sprite.position = p->initialPosition;
-                Anim_SetSequence(&p->animation, p->deathAnimation, 3, p->deathVariant, 0);
+                Anim_SetSequence(&p->animation, p->animationResource, 3, p->facing, 0);
                 p->update = DragonPuppy_UpdateAttackTiming;
                 p->ticks = 0;
                 p->health = p->maxHealth;
