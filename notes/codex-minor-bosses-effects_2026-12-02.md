@@ -2,12 +2,13 @@
 
 Tags: #matching #process #bosses #effects #particles #animation
 
-The review covered 595 rows in ROM order, starting with the 338 boss rows and then the 257 effect rows. It produced 49 exact rewrites, including 19 in bosses and 30 in effects. The [row log](naturalize/codex-minor.tsv) records the candidate results and the reason each of the other 546 rows stayed as it was. The changed rows are ready for independent review.
+The review covered 595 rows in ROM order, starting with the 338 boss rows and then the 257 effect rows. It produced 50 exact rewrites, including 19 in bosses and 31 in effects. The [row log](naturalize/codex-minor.tsv) records the candidate results and the reason each of the other 545 rows stayed as it was. The changed rows are ready for independent review.
 
-The stock ROM check matched each changed translation unit and the affected callers of renamed functions. Every changed header passed its dependent-unit checks. Lint across the 40 primary units went from 127 warnings to 120, with zero errors throughout and no added warning sites.
+The stock ROM check matched each changed translation unit and the affected callers of renamed functions. Every changed header passed its dependent-unit checks. Lint across the 41 primary units went from 127 warnings to 120, with zero errors throughout and no added warning sites.
 
 ## Changes
 
+- The shadow registry at 08013E88 tests the stored mode byte directly. The scope log had a byte-identical candidate that the first pass marked left. The full unit and linter checks passed on follow-up.
 - Count's variant playback now reads the typed action-state byte at 08023EC0 and in the related recovery routines. The Count recovery state labels reflect the observed handler behavior.
 - The Ratatosk particle initializers at 081FB82C and 081FBEB8, the sprite pool initializer at 081FEDA0, and three later projectile and orbit initializers use the existing eight-byte fill for their vectors. Their private CpuSet wrappers accounted for most of the removed warnings.
 - The rising linked effect at 0812AA0C reads its random sample through the typed table. The scatter effects at 08138B18 and 081395E0 share their graphics, sequence, palette, and lifetime names.

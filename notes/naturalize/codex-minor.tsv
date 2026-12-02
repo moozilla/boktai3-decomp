@@ -366,7 +366,7 @@ ScaledShadow_Initialize	left	using one sprite base changes the ROM priority stor
 ScaledShadow_SetGraphic	left	direct sprite access changes the saved base register and the frame store
 ShadowRegistry_CreateTask	left	removing callback casts leaves incompatible function types and the registry still needs a pointer conversion
 ShadowRegistry_Create	left	direct position address changes the ROM struct-copy destination and register lifetime
-ShadowRegistry_SetEntryMode	left	reading the stored mode introduces a reload where the ROM narrows the original argument
+ShadowRegistry_SetEntryMode	changed	Use the entry mode byte for the enable and disable tests after assigning it. The byte field already applies the mode truncation.
 ImpactBurstManager_Update	left	one particle pointer and timer tail change the preserved bases and timing stores
 ImpactBurstManager_Initialize	left	direct zero stores remove the ROM stack position record and whole-object copy
 ImpactBurst_Create	changed	Name the alternate sprite resource, the recolor, and the different sequence in the impact-burst configuration header.
