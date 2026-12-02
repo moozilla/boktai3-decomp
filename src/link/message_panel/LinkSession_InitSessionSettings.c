@@ -8,5 +8,5 @@ void LinkSession_InitSessionSettings(struct AreaEffectLinkState *p)
 {
     ClockPanel_CaptureSnapshot(p);
     p->exchangeValue[0] = 0;
-    ((struct LinkExchangeRecord *)p->sessionData)->sunPhase = SunClock_GetPhase();
+    p->sessionData[LINK_EXCHANGE_SUN_PHASE_OFFSET] = SunClock_GetPhase();
 }

@@ -15,6 +15,8 @@ struct LinkSessionData {
     s8 playerKinds[5];
 };
 /* One exchanged record. The session data starts with ours, then one per participant. */
+enum { LINK_EXCHANGE_SUN_PHASE_OFFSET = 0x3D };
+
 struct LinkExchangeRecord {
     u8 name[0x20];
     u16 time;
