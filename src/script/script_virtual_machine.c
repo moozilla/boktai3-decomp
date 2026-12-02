@@ -984,14 +984,14 @@ void Script_WriteReferenceValue(struct ScriptUtilityReference *ref, s32 index, s
     u32 descriptor = (ref->descriptor[0] << 24) | (ref->descriptor[1] << 16) |
                      (ref->descriptor[2] << 8) | ref->descriptor[3];
     u8 *base;
-    if ((descriptor & 0xF00000) == 0x800000)
+    if ((descriptor & SCRIPT_VAR_REGION_MASK) == SCRIPT_VAR_REGION_GAME_STATE)
         base = (u8 *)gGameState;
-    else if ((descriptor & 0xF00000) == 0x100000)
+    else if ((descriptor & SCRIPT_VAR_REGION_MASK) == SCRIPT_VAR_REGION_LOCAL)
         base = gScriptLocalVariables;
     else
         base = gGameVariables;
-    base += descriptor & 0xFFFF;
-    if (((descriptor >> 24) & 0xF0) == 0x20)
+    base += descriptor & SCRIPT_VAR_REGION_OFFSET_MASK;
+    if (((descriptor >> 24) & SCRIPT_VAR_ADDRESSING_MASK) == SCRIPT_VAR_INDEXED)
         index += ref->index;
     Script_WriteTypedVariable(base, descriptor, index, value);
 }
