@@ -493,3 +493,21 @@ projection agrees across 1,996 polls. Both engines close in scene
 6165, story 187, at (1600, 256, 1312) with neutral keys and all three
 presence bits. The port records 1,188 function entries. See the
 4.23-second clip at `build/pilot/video/vanargand-first-break.mp4`.
+
+## Vanargand left claw
+
+`pilot-vanargand-left-claw.json` continues from the first break on
+bank 0070. Three two-hit combos reduce the left claw from 598 to 82
+HP. Django waits for the right claw to commit to a grab and leaves
+its target square. A single hit disables the left claw once it lowers
+again. The seven strikes all connect across 293 fight polls. Django
+keeps 460/460 life with zero damage, attack-area exposure or healing.
+
+The native comparison starts at poll 1994 and agrees across all 313
+measured polls, including the claw health values and right claw
+action and phase. The full projection agrees for 2,309 polls. At
+closing poll 2308 Django stands at (760, 256, 1792) in scene 6165,
+story 187, with neutral keys and all three presence bits. The right
+claw remains at 598 HP and the central target at 7,316 HP. The port
+records 1,211 function entries. See the 5.23-second clip at
+`build/pilot/video/vanargand-left-claw.mp4`.
