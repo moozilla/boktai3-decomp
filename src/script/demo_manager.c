@@ -352,7 +352,7 @@ int SceneMessages_ScriptStart(void)
 
 int SceneMessages_Stop(void)
 {
-    struct SceneEventDispatchState *controller = (struct SceneEventDispatchState *)gSceneEventDispatchState;
+    struct SceneEventDispatchState *controller = gSceneEventDispatchState;
     int result;
     if (controller) {
         controller->active = 0;
