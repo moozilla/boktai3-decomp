@@ -1,4 +1,4 @@
-#include "global.h"
+#include "ui/town/scene_consumable_definition.h"
 u32 Inventory_GetConsumableObtainedFlag(u32);
 u32 GameState_CountCollectedConsumableTypes(void)
 {
@@ -6,7 +6,8 @@ u32 GameState_CountCollectedConsumableTypes(void)
     s32 i;
 
     for (i = 0; i < 48; i++) {
-        if (i != 0x21 && i != 0x1a && i != 0x23 && i != 0x24 &&
+        if (i != CONSUMABLE_TAROT_EMPRESS && i != CONSUMABLE_WARP_LEAF &&
+            i != CONSUMABLE_TAROT_WHEEL_OF_FORTUNE && i != CONSUMABLE_TAROT_MOON &&
             Inventory_GetConsumableObtainedFlag(i))
             count++;
     }

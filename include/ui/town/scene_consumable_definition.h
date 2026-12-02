@@ -3,6 +3,13 @@
 
 #include "global.h"
 
+enum ConsumableId {
+    CONSUMABLE_WARP_LEAF = 0x1A,
+    CONSUMABLE_TAROT_EMPRESS = 0x21,
+    CONSUMABLE_TAROT_WHEEL_OF_FORTUNE = 0x23,
+    CONSUMABLE_TAROT_MOON = 0x24
+};
+
 struct SceneConsumableEffect {
     u8 kind, amount;
 } __attribute__((packed));
