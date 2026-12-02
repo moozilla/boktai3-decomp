@@ -9,7 +9,7 @@ struct SceneCharacterEffects {
     u32 particleHandle;
     u16 orbId;
     s16 tag;
-    u8 unknown8[8];
+    struct ContactPosition orbOrigin;
     s16 fadeMode, fadeCounter;
     u32 bankB, bankA;
 };

@@ -14,7 +14,7 @@ void SceneCharacter_UpdateParticleDissolve(void *context, struct SceneNpc *actor
     if (actor->animationEntered) {
         actor->animationEntered = 0;
         actor->done = 0;
-        *(struct ContactPosition *)effects->unknown8 = *SunOrb_GetPosition((s16)effects->orbId);
+        effects->orbOrigin = *SunOrb_GetPosition((s16)effects->orbId);
         sub_081FED40((s16)effects->orbId);
         Sound_PlaySong(0x5ca);
         actor->animationPhase = 0;
