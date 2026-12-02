@@ -325,3 +325,19 @@ and player life **384**, keys **64**, and all three presence bits.
 Vanargand remains at **7,832 HP** at **(640, 768, 640)**. The damage
 part is installed by variant 1. The dream checkpoint 0001 starts
 variant 0, whose initializer only sets the part's position.
+
+### Vanargand Dark Trance grab
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-vanargand-dark-grab.json).
+Use the same initial strike and cycle to Dark Trance with Select+L,
+then activate it with L. Wait for normal movement control before
+approaching and pressing B. `Player_UpdateGrabMotion` enters at poll
+**1923** and `Vanargand_OnPartTrigger` (081A6EBC) at **1932**. Both
+original bodies appear in the ROM map. The port observes an initial
+target notification with message 0 and amount 0.
+
+Both projections match through poll **2048** in scene **6165**,
+story **187**, player position **(1055, 256, 863)**, both life values
+**384**, keys **0**, and all three presence bits. Task 50 is at
+**(768, 512, 768)** with **7,832 HP**. Its HP holds through the grab
+interval after the earlier ordinary hit.
