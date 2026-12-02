@@ -170,3 +170,9 @@ poll 9000. A second instance, ID 80, has 1,000 HP and the initial fixed-point
 position at poll 11115. This interval exercises
 `VanargandHead_RemoveSprites`, `VanargandHead_OnDestroy`, and
 `VanargandHead_DestroyEffectPool` on both engines.
+
+[Ending transition](../tools/portcov/recipes/bank0072-ending-transition.json)
+starts from the following checkpoint in 6323. Advance the dialogue to
+story 191 at poll 4107. The next poll enters scene 6587. At poll 4113
+the field player is live at (1856, 256, 1431) with life 460. The two
+engines reached the neutral closing poll 6427 with that state.
