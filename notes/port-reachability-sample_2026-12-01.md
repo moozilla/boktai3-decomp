@@ -371,3 +371,23 @@ advanced from **184** to **185** in scene **6138**. Saved and player
 life are **460**, player position is **(2955, 1792, 2428)**, the keys
 are **0**, and all three presence bits are set. Carmilla (scene actor
 ID 9459) is at **(2944, 1792, 2176)**.
+
+## Frontier follow-up — Trinity at the Piledriver
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-trinity-piledriver.json).
+Continue checkpoint 0026 in scene 6211. Advance Trinity's dialogue,
+approach the north exit around the center of the arena, and cross
+trigger CD22. GCL procedure 3342 starts scene-message director 38.
+Advance the text to reach Trinity's command 76, which selects command
+slot 61 and calls `StoryCharacter_UpdateAnimation15State` (081C785C).
+The port first enters it at poll **6273** and the ROM executes the
+original body within the agreed interval.
+
+The `portcov-v3` replay matches through poll **7753**, closes at story
+**87** in scene **6231**, and has player position **(1920, 512, 1920)**
+with **200** life, zero keys and all three presence bits set. The
+same command appears in director 36. The other native lead is director
+81 in room 4704 below story 136, where Trinity receives commands 85
+and 86. The tested approach from 0043 reached CD23 in room 4787
+without a transition. The director scan found no kind-5 entry with
+Trinity's command 74.
