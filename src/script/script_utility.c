@@ -128,7 +128,7 @@ u32 ScriptUtility_IsControlFlagSet(void)
 
 u32 ScriptUtility_SetPauseLatch(void)
 {
-    gEngineFlags |= 0x800;
+    gEngineFlags |= SCRIPT_ENGINE_PAUSE_LATCH;
 #ifdef UBFIX
     // falls off the end: the result is whatever the caller left in r0
     return 0;
