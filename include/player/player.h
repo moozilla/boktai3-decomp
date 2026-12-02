@@ -14,6 +14,11 @@
 #include "engine/video/anim_sprite.h"
 #include "scene/collision/contact_collider.h"
 
+enum {
+    PLAYER_DIAGONAL_PROBE_OFFSET = 30,
+    PLAYER_TURN_PROBE_DISTANCE = 100
+};
+
 /* Body colliders use a fixed defense in both setup and hit resolution. */
 #define PLAYER_BODY_DEFENSE 0
 
