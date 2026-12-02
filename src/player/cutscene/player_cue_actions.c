@@ -2112,7 +2112,7 @@ void PlayerCue_RestartAlternateAnimation(struct Player *player)
 {
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.alternateResource,
                      player->movementMode46B, 0, 0);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
 }
 
