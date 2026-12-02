@@ -80,3 +80,62 @@ export function* counterClones(p) {
   yield* p.strike(boss(), { combo: 3 });
   return p.life === life && boss()?.life === 1937 && (yield* walk(1760, 2480));
 }
+
+export function* counterSunOrb(p) {
+  const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Ratatosk');
+  const life = p.life;
+  const walk = function* (x, z) {
+    return (yield* p.walkTo(x, z, { frames: 125, tolerance: 20 })) && p.life === life;
+  };
+  p.caption('Go around the clones and wait for Ratatosk to reappear');
+  if (!(yield* walk(2270, 2475)) || !(yield* walk(2120, 1710)) ||
+      !(yield* p.until(() => {
+        const enemy = boss(), player = p.position;
+        return enemy?.interruptible && enemy.vulnerable &&
+          Math.hypot(enemy.x - player.x, enemy.z - player.z) < 315;
+      }, 130))) return false;
+  p.caption('One strike interrupts the clone attack');
+  yield* p.strike(boss());
+  if (p.life !== life || boss()?.life !== 1580 || boss().vulnerable) return false;
+  p.caption('Wait for Ratatosk to choose the next orb position');
+  if (!(yield* p.until(() => boss()?.phase === 6 && boss().mode === 11 && boss().x >= 2800, 225)))
+    return false;
+  p.caption('Close from the flank while he raises it');
+  if (!(yield* walk(2650, 1580)) || !boss()?.vulnerable) return false;
+  yield* p.strike(boss(), { combo: 3 });
+  if (p.life !== life || boss()?.life !== 1208 || boss().healthPhase !== 2) return false;
+  p.caption('Three more hits force the last health phase');
+  yield* p.wait(30);
+  return p.life === life && boss()?.life === 1208;
+}
+
+export function* finishOrbPhase(p) {
+  const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Ratatosk');
+  const life = p.life;
+  const orbOpening = enemy => enemy?.phase === 6 && enemy.mode === 11 && enemy.vulnerable;
+
+  for (let opening = 0; opening < 11; opening++) {
+    const enemy = boss(), from = p.position;
+    if (!orbOpening(enemy)) return false;
+    const distance = Math.hypot(enemy.x - from.x, enemy.z - from.z);
+    if (distance <= 265) return false;
+    const x = Math.round(enemy.x + (from.x - enemy.x) * 265 / distance);
+    const z = Math.round(enemy.z + (from.z - enemy.z) * 265 / distance);
+    if (!(yield* p.walkTo(x, z, { frames: 125, tolerance: 20 })) || p.life !== life) return false;
+    const current = boss(), now = p.position;
+    if (!orbOpening(current) || current.phaseFrame > 90 ||
+        Math.hypot(current.x - now.x, current.z - now.z) > 325) return false;
+    if (opening === 0) p.caption('One hit while the orb rises. Save the next swing');
+    if (opening === 1) p.caption('Let him relocate before closing from the other side');
+    if (opening === 8) p.caption('Keep the spacing and take the last three openings');
+    yield* p.strike(current);
+    const after = boss();
+    if (p.life !== life || (after && after.life >= current.life)) return false;
+    if (!after) return opening === 10;
+    if (!(yield* p.until(() => {
+      const next = boss();
+      return orbOpening(next) && Math.hypot(current.x - next.x, current.z - next.z) > 250;
+    }, 165))) return false;
+  }
+  return false;
+}

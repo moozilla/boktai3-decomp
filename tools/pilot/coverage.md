@@ -441,3 +441,38 @@ the full 3,193-poll projection agree. At closing poll 3192 Django is in
 5965, story 170, at (1760, 512, 2496), with neutral keys and all three
 presence bits. The port records 1,326 function entries. See the
 7.73-second clip at `build/pilot/video/ratatosk-clone-counter.mp4`.
+
+## Ratatosk sun orb
+
+`pilot-ratatosk-sun-orb.json` goes around the clones and waits for
+Ratatosk's relocation. One hit in the interrupt window takes 357 HP
+and clears the clones. Wait for his next location to become visible,
+then close east of the arena center and land three more hits during
+orb placement. Ratatosk reaches 1,208 HP and health phase 2. Django
+stays at 372/410 with four contacts in four attempts and zero damage,
+exposure, or healing in all 441 measured polls.
+
+The measured interval begins at poll 3191 and the projection agrees
+through closing poll 3633. Django stands at (2652, 512, 1568) in
+5965 at story 170 with neutral keys and all three presence bits.
+The port records 1,353 function entries. The 7.37-second clip is
+`build/pilot/video/ratatosk-sun-orb.mp4`.
+
+## Ratatosk full battle
+
+`pilot-ratatosk-full-battle.json` plays the full fight from ordinary
+bank 0065. The first four phases use the same controller stream as
+the standalone takes. In the last phase, Django reaches the edge of
+sword range after each orb placement and waits for the relocation
+between strikes. All eleven final-phase attacks land over 976 fight
+polls. The fight ends in scene 5965, and the dialogue that follows
+brings Django to scene 6195 at story 172.
+
+The continuous score covers 4,343 player-present frames in scenes
+5965, 5952 and 6195. Django keeps 372/410 life, with all 32 attacks
+connecting, zero damage, zero exposure and zero healing. The 4,351
+native samples begin at poll 1741. The independent projection agrees
+across 6,094 polls. At closing poll 6093, Django stands at
+(1730, 256, 3782) with neutral keys and all three presence bits.
+The port records 1,717 function entries. The 33.1-second clip shows
+nine full-speed excerpts. See `build/pilot/video/ratatosk-full-battle.mp4`.

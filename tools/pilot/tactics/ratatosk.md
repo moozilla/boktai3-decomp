@@ -43,3 +43,21 @@ collider during its windup. A combo lands before it closes, and a
 second lands when sequence 2 begins and the collider reopens. Retreat
 east before the clones cover the flank. Several closer approaches
 took 25 life as the clone animation advanced.
+
+Walk east to (2270, 2475), then north to (2120, 1710) to go around
+the active clones. In sequence 3, the interrupt flag appears one poll
+before Ratatosk's new hurt-collider position reaches (2098, 1444).
+Wait until he is within sword reach. `Ratatosk_ApplyQueuedDamage`
+triples the 119-damage strike to 357 and enters knockback, closing the
+collider while the clones disperse. Extra combo swings miss.
+
+`Ratatosk_UpdateSunOrbPlacement` chooses a position based on Django
+when it starts. Approach after Ratatosk appears at that position.
+Moving before he chose it put the opening on the opposite side of
+Django and left him in a 63-damage attack in two trials. On the verified
+route, a combo at the first orb takes him below the final health
+threshold. Later arrivals leave time for one swing before relocation.
+Stop roughly 265 units away, confirm mode 11 and the open collider,
+strike once, and wait for him to move. Eleven such strikes finish
+the boss with every swing landing and no exposure. Advance the
+post-fight dialogue to regain control in 6195 at story 172.
