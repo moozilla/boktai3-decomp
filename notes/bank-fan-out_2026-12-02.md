@@ -151,3 +151,14 @@ floor list. The 0030 route crosses that approach at story 101. Script
 procedure 3976 sets the platform route and advances to story 101 on the
 transit from scene 3955. After two blocked approaches, this remains the
 next prerequisite to probe for the uncleared Axe encounter.
+
+## Vanargand's head in the ending scene
+
+[Vanargand head motion](../tools/portcov/recipes/bank0071-vanargand-head.json)
+starts from checkpoint 0071 in the playerless scene 6322 at story 189.
+The native script creates the head by poll 2500. Its raw fixed-point
+position stays at (-409600, 0, 114688) through poll 6100. Continue the
+dialogue until its motion is under way. At closing poll 8246 the same
+actor is at (85329824, 0, 248628) with 1,000 HP. The paired trace enters
+`SceneMover_InterpolateScreenX` (081EEE34) and
+`VanargandHead_UpdateHitSensitiveDeparture`.
