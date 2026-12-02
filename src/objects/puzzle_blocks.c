@@ -46,7 +46,7 @@ u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
 u8 PuzzleBlock_CanEnterNeighborCell(struct SceneObject *object, s32 index, s32 direction)
 {
-    u8 *reference = &object->cellRef.cell.height;
+    const struct SceneCell *current = &object->cellRef.cell;
     s32 delta = 0, neighbor;
     struct SceneCell *cell;
     switch (direction) {
@@ -68,13 +68,13 @@ u8 PuzzleBlock_CanEnterNeighborCell(struct SceneObject *object, s32 index, s32 d
     if (!cell)
         return 0;
     if (!(cell->height >> 4)) {
-        if ((cell->height & 15) < (*reference & 15))
+        if ((cell->height & 15) < (current->height & 15))
             return 0;
         if (cell->flags & 8)
             return 0;
         return 1;
     }
-    if ((cell->height & 15) >= (*reference & 15))
+    if ((cell->height & 15) >= (current->height & 15))
         return 1;
     return 0;
 }
