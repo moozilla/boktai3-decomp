@@ -46,9 +46,8 @@ static inline u8 Tentacle_ApproachReactionEnd(struct ChaseActor *actor)
 
 static inline void Tentacle_PrepareRecoil(struct ChaseActor *actor, u16 bits)
 {
-    struct SceneActorChaseFlags16 *flags = (void *)&actor->base.motionFlags;
-    SceneActorChase_SetFlagComponent(flags, bits);
-    SceneActorChase_ClearFlagComponent(flags, 1);
+    SceneActorChase_SetMotionFlags(actor, bits);
+    SceneActorChase_ClearMotionFlags(actor, 1);
 }
 
 void CentipedeBody_ConvergeReactionMotion(struct ChaseActor *actor)
