@@ -135,14 +135,15 @@ the encounter. The normal-speed clip is `build/pilot/video/nidhoggr-duel.mp4`.
 
 `pilot-nidhoggr-deck-cannons.json` loads ordinary bank 0045 in scene 4906
 at story 143. Django waits for the cannon cooldown and fires the middle,
-north, and south cannons by striking them once each. The scripted shell
-impacts bring Nidhoggr from 6,609 to 5,445 HP and reduce four 291-HP parts
-to zero. One active part remains. Django has 3/3 accepted activations, zero
-damage, zero healing, and zero attack-area exposure over 496 measured polls.
+north, and south cannons, then returns to the middle cannon and leads
+the last moving part with a fourth shot. The shells bring Nidhoggr from
+6,609 to 5,154 HP and destroy all five opening parts. The boss enters
+retreat mode 3. Django has 4/4 accepted activations, zero damage,
+zero healing, and zero attack-area exposure over 706 measured frames.
 
-The measured start is poll 1761. At closing poll 2258, both engines show
-scene 4906, story 143, saved and active life 320, position (4196, 256, 3200),
+The measured start is poll 1761. At closing poll 2468, both engines show
+scene 4906, story 143, saved and active life 320, position (4220, 256, 2696),
 no held keys and all three presence bits. The projection agreed across all
-2,259 polls. The standalone witnesses independently compare the boss's
-part health and each cannon's timer, phase, and shell pool. The clip is
+2,469 polls. The standalone witnesses independently compare the boss's
+part health and mode and each cannon's timer, phase, and shell pool. The clip is
 `build/pilot/video/nidhoggr-deck-cannons.mp4`.

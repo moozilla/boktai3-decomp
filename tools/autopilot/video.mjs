@@ -3,7 +3,7 @@
 // current skill and goal along the bottom, the planned route as dots.
 //
 //   node tools/autopilot/video.mjs RUN_DIR/movie.json OUT.mp4 [--logs DIR,DIR...] [--seconds 60]
-//        [--clips A-B:S,C-D:T,...] [--label TEXT] [--trail] [--audio]
+//        [--clips A-B:S,C-D:T,...] [--normal-speed] [--label TEXT] [--trail] [--audio]
 //
 // The movie is replayed on the port with the PPU on; every Nth frame (N chosen so
 // the run fits --seconds at 30 fps) is piped as raw RGB into ffmpeg, so no frame
@@ -11,6 +11,7 @@
 // the run directories whose logs cover the movie; default: the movie's own).
 // --clips: only frames A..B (S seconds of video each, the step chosen per clip), so a
 // long run can show its highlights; the PPU only renders inside the clips.
+// --normal-speed: sample every second game frame for 30 fps playback.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
@@ -26,8 +27,15 @@ const logDirs = opt('--logs', path.dirname(moviePath)).split(',');
 const events = logDirs.flatMap((d) => { try { return JSON.parse(fs.readFileSync(path.join(d, 'log.json'), 'utf8')); } catch { return []; } })
   .sort((a, b) => a.frame - b.frame);
 const seconds = +opt('--seconds', 60), fps = 30;
-const clips = opt('--clips') ? opt('--clips').split(',').map((c) => { const [r, secs] = c.split(':'); const [a, b] = r.split('-').map(Number); return { a, b, step: Math.max(1, Math.ceil((b - a) / (+secs * fps))) }; })
-  : [{ a: 0, b: run.movie.length, step: Math.max(1, Math.ceil(run.movie.length / (seconds * fps))) }];
+const normalSpeed = args.includes('--normal-speed');
+const clip = (a, b, duration) => ({
+  a, b, step: normalSpeed ? 2 : Math.max(1, Math.ceil((b - a) / (duration * fps))),
+});
+const clips = opt('--clips') ? opt('--clips').split(',').map((c) => {
+  const [range, duration] = c.split(':');
+  const [a, b] = range.split('-').map(Number);
+  return clip(a, b, +duration);
+}) : [clip(0, run.movie.length, seconds)];
 const clipAt = (n) => clips.find((c) => n >= c.a && n < c.b);
 const audio = args.includes('--audio') && clips.every(c => c.step === 2);
 const videoPath = audio ? outPath + '.silent.mp4' : outPath;

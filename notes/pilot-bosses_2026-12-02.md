@@ -30,8 +30,14 @@ cannon cooldown in the starting lane. Fire from middle, north, then south,
 reaching each rail before the boss's moving attack crosses it. The three
 shells take 1,164 HP off the exterior form, and four attack parts fall.
 A trial moving straight back north after the third shot crossed an active
-sweep and lost 46 life. The clean segment stays at the south rail, with one
-part left and all 320 life. The full projection agrees through 2,259 polls.
+sweep and lost 46 life. Waiting twelve additional polls before crossing
+via z2910 leaves the sweep behind Django. As the last part turns north
+toward the middle lane, fire the reloaded middle cannon to intercept it.
+This clears all five opening parts and starts the retreat with no damage
+or exposure over 706 measured frames. The full projection agrees over
+2,469 polls. A stationary retreat scout lost 46 to an attack aimed at
+Django's earlier position. Moving east after the opening avoided it and
+reached mode 4 at full life.
 
 In the Hresvelgr arena, bank 0023 offers Dark Trance, and the Solar Trance
 slot is empty. Dark Trance did not reach the airborne target in the trial.
