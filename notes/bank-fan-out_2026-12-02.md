@@ -102,6 +102,18 @@ Both engines finish at poll 3154 with 56 player life and 6,529 boss HP.
 The paired trace runs `Vanargand_UpdateTimedMode13`,
 `VanargandCombat_UpdatePlayerCapture`, and `Vanargand_UpdatePlayerDrain`.
 
+[Lost Paradise arrival](../tools/portcov/recipes/bank0069-vanargand-arrival.json)
+starts before the warning scene at story 184. The approach event
+advances story to 185 at poll 3425. Cross the wind corridor in 6142
+and take the platform exit from 6147 into 6160. The scripted Vanargand
+instance 222 has 1,000 HP during the dialogue. At poll 11995 the scene
+changes to 6165 and story advances to 187. The live instance 274
+appears with 8,004 HP at poll 12000 and lands its first hit at poll
+12335. Both engines finish with the player at 384 life through poll
+12390. The warning sequence enters `SceneCharacter_StartTimedState14`,
+`SceneCharacter_WaitForTimedState15`, and
+`SceneCharacter_WaitForTimedState16`.
+
 ## Ratatosk fight and the White Forest branch
 
 [Live Ratatosk](../tools/portcov/recipes/bank0064-ratatosk-live.json)
