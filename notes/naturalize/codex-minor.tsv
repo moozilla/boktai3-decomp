@@ -33,7 +33,7 @@ Ghost_UpdateWaitingAnimation	changed	consume the waiting animation entry flag
 Ghost_DecelerateMovement	left	retaining a computed flags value improves register assignment but the mask still follows the ROM halfword load site
 SceneActor_BeginLinkedIdleReaction	left	early guard fixes context load timing but jump optimization still removes the byte predicate and reallocates the flag address
 SceneActor_EasePlayerHeight	left	direct offset choices remove the ROM Boolean and local-alloc reassigns the gPlayers address
-Ghost_SelectRandomRouteEntry	left	local allocation coalesces the saved writeback cursor, and caching the definition removes the ROM second load
+Ghost_SelectRandomRouteEntry	left	typed waypoints preserve the lookup and field offsets, but CSE drops the callee-saved writeback cursor
 SceneActor_InitLinkedReactionColliders	left	distinct packed and full vectors make separate frame slots, so reload and late stack addressing differ from the shared storage in the ROM
 Ghost_ResetMovementState	changed	store the previous player position as SceneVec
 ActorVisibility_TickRevealDelay	left	ROM emits a global flag load, AND, and branch even though the debug body compiles out; removing the condition deletes seven instructions
@@ -42,7 +42,7 @@ Lun_UpdateDirectionalPoseNoSelect	changed	consume the animation entry flag
 Lun_UpdateDirectionalPose	changed	consume the animation entry flag
 Lun_UpdateWaitingAnimation	left	the entry consumer matches but RTL materializes the reaction bit after the field in the direct write
 Lun_BeginLinkedIdleReaction	left	guard form preserves availability before context read but jump optimization folds the Boolean and changes the saved address
-Lun_SelectRandomRouteEntry	left	global allocation absorbs the second cursor pseudo and no callee-saved register remains for point writeback
+Lun_SelectRandomRouteEntry	left	typed waypoint data and a typed output slot both coalesce the second cursor and drop a callee-saved register
 ActorContact_InitializeBodyAndSecondary	left	call expansion puts the inline flag mask after the body ID load even with individually typed body and collider pointers
 Lun_EnterIdleOrCopyCell	left	direct typed values still shift the motion mask and tracking mask loads and change read-modify-write register allocation
 Lun_FollowParticipantDisplacement	changed	type both curve start positions
@@ -70,7 +70,7 @@ CentipedeBody_UpdateAttackWindup	left	hoisting the common calls eliminates a ful
 CentipedeBody_ResetDirectionalPose	changed	consume the animation entry flag
 CentipedeBody_UpdateHiddenTransition	changed	use the shared visibility operation
 CentipedeBody_UpdateAttackRecovery	changed	consume the recovery entry flag
-CentipedeBody_ConvergeReactionMotion	left	direct recoil writes change mask width and const-first set and clear operand ordering
+CentipedeBody_ConvergeReactionMotion	changed	prepare recoil through the chase actor motion flags
 CentipedeBody_UpdateDefeat	changed	use typed collider and random data
 CentipedeBody_UpdateSpiral	left	jump optimization folds the byte predicate on the angle; hoisting the common amplitude separately changes branch allocation
 SceneActorPlacement_UpdateFlaggedResponse	left	the stock direct status clear loads status before the signed complement literal
@@ -84,9 +84,9 @@ Centipede_ShiftSegmentTrail	left	both combined and separate scalar tests lose th
 ActorTrail_ApplyAngularOffsets	changed	name the removed and following segment bits
 sub_080AA240	changed	Centipede_UpdateSegmentWave; scope the drawable reads to each axis
 sub_080AA4B8	changed	Centipede_ClearAlternateTrailFollowers; write the named segment flag directly
-ActorTrail_RemoveLastSegment	left	the direct removed-or-marked test eliminates the ROM Boolean and local allocation no longer preserves the same segment and index registers
+ActorTrail_RemoveLastSegment	left	a named removed bit and typed eligibility check match the loop, but direct OR schedules the removed bit after the status load
 ActorTrail_RemoveAllSegments	changed	name the removed segment bit
-Centipede_RemoveSegmentColliders	left	even the named direct bit test folds the ROM two-level predicate before loop allocation
+Centipede_RemoveSegmentColliders	left	a single typed test changes allocation of the segment base and reuses the spread-stage address that the ROM rebuilds
 Centipede_UpdateSegmentImpulses	left	combining the two predicates removes the ROM Boolean gates and changes counter and offset register lifetimes
 ActorTrail_UpdateTimedScale	changed	name recovery timing and sound
 Centipede_UpdateComponents	changed	type the component update input

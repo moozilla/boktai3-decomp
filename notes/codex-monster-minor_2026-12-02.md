@@ -3,7 +3,7 @@
 Tags: #actors #animation #matching #process
 
 Reviewed 343 of 343 minor rows under `src/monsters` in ROM order. Changed
-113 (32.9%) and left 230 with per-row reasons. The retry revisited
+114 (33.2%) and left 229 with per-row reasons. The retry revisited
 187 rows using the original ROM listing and scoped candidate comparisons.
 The row log is [notes/naturalize/codex-minor.tsv](naturalize/codex-minor.tsv).
 The exact ROM matching progress for these functions stays at 100%.
@@ -40,6 +40,8 @@ The exact ROM matching progress for these functions stays at 100%.
   declared registry route. The path point layout also supplies the stride and
   coordinate members. At 080B551C, Skeleton's reroute uses the actor's
   tracking record and handles the fallback with structured control flow.
+- Recoil preparation at 080A71A0 uses the existing actor motion operations.
+  It keeps the original set and clear order and the warning at the flag clear.
 - Three Centipede routines now test typed segment or animation records. The
   phase assignment at 080A8EBC names the marked final segment separately from
   the removed segments. The motion and heading updates at 080A9374 and
@@ -57,4 +59,4 @@ stock check at its symbol inventory address 080ACBA8 verifies that dependent.
 For `game_state.h`, the raw header checker reported 3581 of 3582 matching units
 and the corrected address check verified the last unit.
 
-108 of 108 changed translation units match.
+109 of 109 changed translation units match.
