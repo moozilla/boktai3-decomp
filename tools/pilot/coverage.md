@@ -603,3 +603,20 @@ The port records 1,415 function entries. The `portcov-v3` movie agrees
 across 3,289 polls and closes in scene 4579, story 127, at
 (1497, 512, 1403). The 17-second video is
 `build/pilot/video/pirate-flame-armor.mp4`.
+
+## Dark Castle Dual Armor
+
+Bank 0062 starts in 5931 at story 168. Django takes the lower passage
+to 5846 and meets the Armor from the east edge. He moves west after
+the first hit and south after the second, leaving the fire bursts
+outside his path. The third hit reduces the Armor to 1,899 of 2,256 HP
+and brings it into its guard stance. Django keeps his banked 351 of
+410 life.
+
+The 615-frame fight opening has three contacts from three swings,
+zero damage, zero healing and zero measured attack-area exposure.
+The 1,601-poll native witness checks boss HP, flags, behavior, action
+and the damage collider position. The port records 1,308 function
+entries. The `portcov-v3` recipe agrees over 3,360 input polls and
+closes at (1128, 256, 2777) in scene 5846. The 14.5-second clip is
+`build/pilot/video/dark-castle-dual-armor.mp4`.
