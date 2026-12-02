@@ -76,3 +76,17 @@ All six recipes above completed both local replay and the ledger branch's
 `portcov-v3` replay, which also compares supported boss and scene actors.
 The outcome checker passed on each pair. The coordinator's combined rerun
 determines coverage.
+
+## Combat follow-ups
+
+| Recipe | Reviewed outcome |
+| --- | --- |
+| [Bronze Armor contact](../tools/portcov/recipes/bank0004-armor-contact.json) | After entering 2803, approach the live Bronze Armor. It has 360 HP at poll 2511. The player first loses life at poll 3187 and ends the approach with life 50 at poll 4151. The boss is still live and in pursuit. |
+| [Nidhoggr falling attack](../tools/portcov/recipes/bank0045-nidhoggr-challenge.json) | Change the approach and reach (4577, 256, 2816) in scene 4906. The player takes damage at poll 1951 and settles at 274 life. The replay through poll 2184 enters `Nidhoggr_CreateFallingAttackEffect` (0818FA54) and `Nidhoggr_UpdateFallingAttackEffect` (0818F6A4). |
+| [Nidhoggr duel approach](../tools/portcov/recipes/bank0046-duel-strike.json) | Advance and swing in scene 4915. The player reaches (2961, 256, 2886) at poll 2074 with all 305 life. The paired trace enters `NidhoggrDuelBurst_OnContact` (08047F68). |
+| [Vanargand sword hit](../tools/portcov/recipes/bank0070-vanargand-advance.json) | Advance toward Vanargand and swing. The same live actor loses 172 HP at poll 1730. The player then loses 76 life at poll 1733. At closing poll 2009 both actors are still present and Vanargand remains at 7,832 HP. |
+
+Use the v3 ledger for the typed boss assertions in Bronze Armor contact and
+Vanargand sword hit. A fresh replay and outcome check for all lane movies
+can select `^auto/bank[0-9]{4}-`. The checker also rejected a deleted final
+ROM sample and a one-sided life change in a previously completed run.
