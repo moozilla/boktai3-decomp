@@ -7,6 +7,7 @@ import path from 'node:path';
 const directory = 'tools/portcov/recipes';
 const observers = {
   armorApproachV1: 'armor-approach',
+  bestiaryMotionV1: 'bestiary-motion',
   hresvelgrShotV1: 'hresvelgr-shot',
   nidhoggrCannonV1: 'nidhoggr-cannon',
   nidhoggrDuelGridV1: 'nidhoggr-duel',
