@@ -301,7 +301,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/codex-link-system-engine-script_2026-11-26.md](../notes/codex-link-system-engine-script_2026-11-26.md) | Link play and shared runtime recovery | #link #system #engine #script #types #matching #phase3 | 5 |
 | [notes/codex-low.md](../notes/codex-low.md) | Task 080D812C — 2026-10-20 | #matching #dog | 376 |
 | [notes/codex-medium.md](../notes/codex-medium.md) | Codex medium worker: task 080D6FDC | #matching #scene-actor #terrain #mummy #dog | 476 |
-| [notes/codex-minor_2026-12-02.md](../notes/codex-minor_2026-12-02.md) | Codex minor-review pass, 2026-12-02 | #phase3 #naturalize #matching | 10 |
+| [notes/codex-minor_2026-12-02.md](../notes/codex-minor_2026-12-02.md) | Codex minor-review pass, 2026-12-02 | #phase3 #naturalize #matching | 11 |
 | [notes/codex-monster-continuation_2026-11-26.md](../notes/codex-monster-continuation_2026-11-26.md) | Monster route, control, and sprite follow-up | #monsters #types #phase3 #matching | 7 |
 | [notes/codex-monster-layout-cleanup_2026-11-26.md](../notes/codex-monster-layout-cleanup_2026-11-26.md) | Golem, Dog, Axe and Axe Armor layouts | #monsters #types #phase3 #matching | 3 |
 | [notes/codex-object-type-sweep_2026-11-26.md](../notes/codex-object-type-sweep_2026-11-26.md) | Object type recovery across the six object directories | #matching #types #tooling #phase3 | 4 |

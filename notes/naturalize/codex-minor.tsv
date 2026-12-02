@@ -3,7 +3,7 @@ PuzzleBlock_CanEnterNeighborCell	changed	Read the height through the current ter
 PuzzleBlock_CheckNeighborHeight	changed	Read the height through the current terrain cell
 PuzzleBlock_PlayPushSound	left	The ROM has separate default and known-type sound calls, which the combined branch removes
 PuzzleBlock_StopSelectedObject	left	Shared loop increments move the index from r5 to r3 and change the pointer and index update order
-PuzzleBlock_TryPushNeighbor	left	Caching the cell index removes the ROM’s second coordinate lookup after the terrain override call
+PuzzleBlock_TryPushNeighbor	changed	Pass the aligned contact coordinate from both push actions and read the neighbor height from the typed cell. The original does both index queries
 PuzzleBlock_UpdateObjectIdle	left	A direct callback store computes the slot address before loading the callback and drops the saved register
 PuzzleBlock_UpdateFallingObject	left	Direct callback stores no longer load the handler before forming the update-slot address
 PuzzleBlock_UpdateObjectDisappearance	left	Direct mode stores and a single blink toggle change the ROM’s field address and branch layout
@@ -144,7 +144,7 @@ TetherActor_InitDisplayFromScript	left	Hoisting the common display address chang
 TetherActor_InitBodyFromScript	changed	Write the typed display coordinates and pass the body configuration directly
 TetherActor_HandleFlaggedCell	changed	Read flags on the typed terrain cell returned by the shared lookup
 TetherActor_UpdateLockedShake	left	Plain table capture changes the address setup and random cursor update order
-TetherActor_BlockPlayerAcrossTerrain	left	The typed cell lookup and reused player position change repeated coordinate and cell address loads
+TetherActor_BlockPlayerAcrossTerrain	changed	Use the aligned player position and read the occupancy flags through the terrain cell layout
 TetherActor_LimitPlayerDistance	left	A separate radial X value changes which offset registers the loop carries across the angle calculation
 TetherActor_UpdateRoamingState	left	The direct octant mask changes address and instruction ordering in the movement path
 TetherActor_UpdateDisplayReturn	left	Direct animation flag operations change field address formation and palette transition register allocation
@@ -155,7 +155,7 @@ ResourceStation_UpdateAnimation	left	Direct access through the station player vi
 ResourceStation_UpdateDigits	left	The direct projected sum changes the register reuse between Y and depth in the inlined projection
 ResourceStation_InitializeSprite	left	Separating the script result from the final mirror mask changes the branch and flag-store register order
 ResourceStation_Initialize	left	The player type matches this unit but requires migrating other station consumers of the private resource and state fields
-PassageBarrier_TestPlayerCell	left	The typed position query introduces an external call absent from the ROM
+PassageBarrier_TestPlayerCell	changed	Use the aligned player contact position in the inline terrain query
 PassageBarrier_UpdateForcedDirection	left	Combining the action-mode guards changes the distinct branches before the direction callback
 QuestBarrier_RequestBreakOnContact	left	A direct reaction mask changes its load order relative to the contact word
 QuestBarrier_EmitBreakParticles	left	Replacing the union with the table pointer changes the register lifetimes across all three samples
@@ -360,7 +360,7 @@ SabataRider_DisableCommandsFromScript	left	The direct flag clear uses a differen
 SabataRider_UpdateAnimation	left	The ROM includes the null test, and direct update flag access changes mask and load order
 SabataRider_ResetFromScript	left	A separate actor lookup and one pointer change the loop address and branch layout
 sub_08137AFC	left	Using the global player array directly reverses the operands of the scaled slot address add
-SceneActorTarget_FindNearestEligiblePlayer	left	A typed point introduces copies and changing to the saved player removes a global reload in the ROM
+SceneActorTarget_FindNearestEligiblePlayer	changed	Use the aligned player position and typed terrain flags. The ROM reloads the player for the distance calculation
 SceneActorTarget_TrySelectNearestParticipant	left	Separating success and fallback returns changes the setter and boolean return sequence
 LinkSession_HasParticipantCount	left	Direct selection indexing removes the negative-index arm present in the ROM loop
 LinkSession_ReceiveSelectionByte	left	Every direct ring-mask expression moves the mask immediate through the sequence shift
@@ -402,7 +402,7 @@ Player_ClampAlternateTerrainPosition	changed	Read the selected override cell fro
 Player_BeginTerrainFacingAction	left	A direct mask or modulo expression changes the register and instruction order for facing
 Player_RequestNearbyEffectTarget	changed	Read the map width through the existing terrain API
 Player_BeginTerrainCellRecovery	changed	Use the canonical terrain width query for the recovery cell coordinates
-Player_IsTurnTerrainBlocked	left	The second terrain cell lookup survives in the ROM before testing the cell flags
+Player_IsTurnTerrainBlocked	changed	Read the typed occupancy flags after the original height test and second terrain index query
 Player_SelectLockedTurnDirection	changed	Use the existing aligned player coordinates and the same contact position for every turn probe
 Player_ApplyDirectionalForce	left	The direct active-mode and status tests remove repeated branches and a materialized mode result
 Player_AccumulateAction	left	The ROM has a null check and materializes the active mode before changing the accumulator

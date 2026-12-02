@@ -196,3 +196,20 @@ rows have outcomes, with 567 left after the matching attempts.
   table base and the phase offset into different Thumb instructions.
 
 All four translation units passed the stock ROM and concessions checks.
+
+## Typed terrain query follow-up
+
+The pass raised the rewrite count from 218 to 223. All 785 queue rows
+have an outcome, with 562 left after the matching attempts.
+
+- Neighbor pushes receive a read-only contact position from the two
+  player push actions. The neighbor height comes from the typed cell.
+  Both player units and all 225 scene-object header dependents matched.
+- Tether collision, passage barriers, and eligible-player targeting
+  use the existing aligned player position. The tether and targeting
+  queries also access the typed terrain flags.
+- Turning reads typed occupancy flags. The puzzle and turn queries
+  still perform the two index lookups found in the ROM. The targeting
+  function reloads the player pointer before measuring distance.
+
+The stock unit and concessions checks passed for all five rewrites.
