@@ -151,7 +151,7 @@ addr,name,mode,confidence,source,notes
 080061B4,TerrainModifiers_ActivateFromScript,thumb,low,src-alias,Script command wrapper reading an id keyword and calling TerrainModifiers_Activate
 080061CC,TerrainModifiers_ChangeFromScript,thumb,low,src-alias,
 080062C4,TerrainModifiers_CreateFromScript,thumb,low,src-alias,"Script command wrapper reading id/tile/cell/height and an optional vector, then calling TerrainModifiers_Create"
-08006368,TerrainModifiers_ResetState,thumb,low,src-alias,
+08006368,ChoiceMenu_ResetSingleton,thumb,low,src-alias,Clears the choice menu singleton at module startup
 08006374,ChoiceMenu_DispatchSelection,thumb,low,src-alias,
 080063D0,ChoiceMenu_Select,thumb,low,src-alias,
 08006478,ChoiceMenu_FindSelectableRow,thumb,low,src-alias,"scans rows from a in direction d clamped to [0,rows] for the next row with a nonzero rowCount (used by ChoiceMenu_HandleInput for cursor movement)"
