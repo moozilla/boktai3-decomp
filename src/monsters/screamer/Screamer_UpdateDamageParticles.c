@@ -72,7 +72,7 @@ s32 Screamer_UpdateDamageParticles(struct ScreamerState *screamer)
                     if (ParticleRandom_ReadBankSample((const u16 *)dataOwner) & 1)
                         EnemyAttackParticle_AddFlags(&parameters, 8);
                     Screamer_CopyPosition(&position, &screamer->sprite.position);
-                    if (!screamer->f1D8)
+                    if (!screamer->facing)
                         position.x += 16;
                     else
                         position.z += 16;

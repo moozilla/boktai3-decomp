@@ -15,7 +15,7 @@ s32 Screamer_UpdateScream(struct ScreamerState *screamer)
         case 0:
             Screamer_StepAnimation(screamer);
             if (screamer->f1CA > screamer->f1D4) {
-                Anim_RestartSequence(&screamer->sequence, screamer->f218, 0x1B, (u8)screamer->f1D8,
+                Anim_RestartSequence(&screamer->sequence, screamer->f218, 0x1B, (u8)screamer->facing,
                                      0);
                 Anim_SetDurationScale(&screamer->sequence, 0x20);
                 screamer->f1D6 = 1;
@@ -30,7 +30,7 @@ s32 Screamer_UpdateScream(struct ScreamerState *screamer)
                                                              screamer->f1D6)) {
                 if (++screamer->f1D2 >= screamer->f1D0) {
                     Anim_RestartSequence(&screamer->sequence, screamer->f218, 0x1D,
-                                         (u8)screamer->f1D8, 0);
+                                         (u8)screamer->facing, 0);
                     screamer->f1D6 = 2;
                 }
             }
@@ -42,7 +42,7 @@ s32 Screamer_UpdateScream(struct ScreamerState *screamer)
         case 2:
             Screamer_StepAnimation(screamer);
             if (screamer->f1CA > screamer->f1CC) {
-                Anim_RestartSequence(&screamer->sequence, screamer->f218, 0x1A, (u8)screamer->f1D8,
+                Anim_RestartSequence(&screamer->sequence, screamer->f218, 0x1A, (u8)screamer->facing,
                                      0);
                 screamer->update = Screamer_WaitForPlayerApproach;
                 screamer->f1D6 = 0;

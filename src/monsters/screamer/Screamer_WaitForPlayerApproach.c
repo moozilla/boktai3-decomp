@@ -13,7 +13,7 @@ s32 Screamer_WaitForPlayerApproach(struct ScreamerState *screamer)
     dx = player->x - position->x;
     dz = player->z - position->z;
     if (dx * dx + dz * dz < (s32)screamer->f1FC) {
-        Anim_RestartSequence(&screamer->sequence, screamer->f218, 0x1D, (u8)screamer->f1D8, 0);
+        Anim_RestartSequence(&screamer->sequence, screamer->f218, 0x1D, (u8)screamer->facing, 0);
         screamer->update = Screamer_UpdateScream;
         screamer->age = 0;
         screamer->f1D6 = 0;

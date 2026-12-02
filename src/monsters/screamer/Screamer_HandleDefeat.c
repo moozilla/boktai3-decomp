@@ -45,7 +45,7 @@ void Screamer_HandleDefeat(struct ScreamerState *screamer)
         Player_AddExperience(screamer->f1F0);
         IncrementCounter(&gGameState->counter87C);
         IncrementCounter(&gGameState->counter538);
-        flags = screamer->f1E8;
+        flags = screamer->bodyReactionFlags;
         IncrementCounter(&gGameState->counter56A);
         if (flags & 0x80) {
             gGameState->targetFlagBonuses[0] = clamp(gGameState->targetFlagBonuses[0] + 1);
