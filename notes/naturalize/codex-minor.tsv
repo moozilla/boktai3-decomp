@@ -188,8 +188,8 @@ PileDriver_DrawOverlay	left	Plain truncation and typed resource offsets change a
 PileDriver_DrawBackgroundLayers	changed	Interpret the camera origin coordinates as signed values at their scalar reads
 PileDriver_RunScheduledAction	changed	Read and invoke the scheduled action on the canonical parent type
 PileDriver_TickHazardSpawner	changed	Use the canonical scheduled interval, frame and step fields
-PileDriver_TickAngleBurst	left	The typed schedule matches, but a direct angle store changes the address and mask load order
-PileDriver_TickHandlePosition	left	The typed schedule matches, while deleting the unused angle calculation removes a ROM call
+PileDriver_TickAngleBurst	changed	Use the named frame, interval, angle, and step fields of the shared pile driver layout
+PileDriver_TickHandlePosition	changed	Use the shared pile driver schedule fields for the seeking effect and its timer
 PileDriver_TickHandleActionA	changed	Read and update scheduled action fields on the canonical parent
 PileDriver_TickHandleActionB	changed	Read and update scheduled action fields on the canonical parent
 PileDriver_InitScheduledAction	changed	Read and update scheduled action fields on the canonical parent
@@ -199,7 +199,7 @@ PileDriverRig_TickPrimarySprites	left	A single sprite base shifts address and te
 PileDriverRig_TickSprites	changed	Use the typed cue sprite inside the main rig sprite storage while preserving the renderer layout
 PileDriverRig_InitSecondarySprites	left	One sprite pointer changes register allocation around animation selection and coordinate initialization
 PileDriver_InitRig	left	The ROM calls Mod even though only the sample cursor side effect is used afterward
-PileDriver_AdvanceTetherAcquisition	left	Removing the cast alone matches, but computing X directly and reusing frame changes the interpolation load and register order
+PileDriver_AdvanceTetherAcquisition	changed	Name the acquisition timeline and the effect and tether states selected by its transition branches
 PileDriver_WaitTetherReturn	left	The ROM duplicates the angle calculation, and the direct coordinate expression reverses the first base load
 PileDriver_InitPaletteSprite	left	Both a single sprite base and a direct embedded position store change register allocation around setup calls
 PileDriver_InitResourceConfiguration	left	Direct stores share the computed state address differently, even as a chained assignment
@@ -739,7 +739,7 @@ TimedHazard_OnDamageContact	left	Removing the stored mask moves its literal load
 TimedHazard_UpdateActivationDelay	left	Direct true values move the constant and alter register use in state and flag stores
 sub_08233B78	left	The ROM calls the state setter on every particle iteration and moving it after the loop changes the loop instructions
 sub_08233CAC	changed	Read the terrain flags through the existing cell type and name the blocked-cell and explosion flags. Expanding the source position alias changes height query allocation
-TimedSprite_UpdateFrames	left	Direct frame and flag member access changes the embedded sprite address formation
+TimedSprite_UpdateFrames	changed	Use the same embedded sprite pointer for the current frame and completion visibility flag
 PlayerEffect_UpdatePhaseCallback	left	Direct callback access and the simplified repeat guard change register allocation and branch structure
 ActionFlash_Update	changed	Share the orbit activation, fade and radial emitter layout. A void return changes the original callback instructions
 ActionFlash_Destroy	changed	Use the action flash state and packed two-byte stop gate. Declaring the callback void changes register allocation

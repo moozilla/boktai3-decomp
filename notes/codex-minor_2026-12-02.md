@@ -268,3 +268,21 @@ have outcomes, with 547 left after matching attempts.
   stack. Using a negative subscript changes agbcc's address formation.
 
 All six rewrites passed the stock unit and concessions checks.
+
+## Scheduled effects and acquisition follow-up
+
+This pass raised the rewrite count from 238 to 242. All 785 queue rows
+have outcomes, with 543 left after matching attempts.
+
+- The angle-burst and seeking-effect handlers use the shared pile-driver
+  schedule fields. Replacing the angle destination pointer changed the
+  address and mask instructions. Removing the seeking effect's angle
+  calculation removed a call present in the ROM.
+- Tether acquisition names its placement, cue, and ending frames.
+  The effect-state names follow the dispatch table at 08605ABC, and
+  the tether-state names follow the passive and special entry handlers.
+  All 25 dependents of the two updated headers matched.
+- The timed sprite uses one embedded sprite pointer for the frame and
+  completion flag updates.
+
+All four rewrites passed the stock unit and concessions checks.
