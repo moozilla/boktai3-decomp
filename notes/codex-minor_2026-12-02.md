@@ -1,0 +1,41 @@
+# Codex minor-review pass, 2026-12-02
+
+Tags: #phase3 #naturalize #matching
+
+The review queue is the 785 blind-minor rows under npc, objects, player, link,
+system, script, and minigames, in ROM order. The [row log](naturalize/codex-minor.tsv)
+records the outcome and the source or compiler reason for each attempt. Its
+changed rows await a blind re-judge.
+
+## First checkpoint
+
+The pass reached 08036C0C after attempting 106 rows (13.5% of the queue).
+It landed 35 per-function commits and left 71 source bodies in place. All
+changed units passed the stock per-unit ROM check and a before/after
+concessions check. The affected headers passed their dependent checks,
+including 174 units for the dispatch layout and 43 for the signed lift timer.
+
+Several of the changes recovered types that explain the original code.
+
+- 080042AC and 08004380 address the current terrain cell once before looking
+  up the neighbor. A typed cell pointer preserves that address calculation.
+- 08008F00 keeps a facing byte and a position step as separate route outputs.
+  The route routine returns an arrival status and writes the facing to its
+  fourth argument.
+- 0800CC98 shares the contact-position type between the falling object,
+  its script caller and the terrain query.
+- 0801C874 reads paired tracking bounds as two columns in a difficulty
+  table. Folding the second-column step into the linear index changes
+  address formation in agbcc.
+- 08020C40 recovers the complete scene dispatch task at 0200047C. The
+  buffer index remains at offset 0x24, so the other dispatch consumers
+  keep the same field access and code.
+- 080341E0 receives the exchange key and five inputs together as one
+  queue packet. 080359E4 and 08035B98 use the shared controller and its
+  parent and child input packet types.
+
+Several apparently redundant branches still have separate writes or calls
+in the ROM. At 080045B0 the default and known-type cases each call the push
+sound even though the sound IDs coincide. At 0801F3CC both terrain flag
+writes survive. A direct callback field store at 080050AC forms its address
+before loading the handler, while the ROM loads the handler first.

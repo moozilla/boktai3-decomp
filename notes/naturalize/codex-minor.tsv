@@ -1,0 +1,107 @@
+function	status	reason
+PuzzleBlock_CanEnterNeighborCell	changed	Read the height through the current terrain cell
+PuzzleBlock_CheckNeighborHeight	changed	Read the height through the current terrain cell
+PuzzleBlock_PlayPushSound	left	The ROM has separate default and known-type sound calls, which the combined branch removes
+PuzzleBlock_StopSelectedObject	left	Shared loop increments move the index from r5 to r3 and change the pointer and index update order
+PuzzleBlock_TryPushNeighbor	left	Caching the cell index removes the ROM’s second coordinate lookup after the terrain override call
+PuzzleBlock_UpdateObjectIdle	left	A direct callback store computes the slot address before loading the callback and drops the saved register
+PuzzleBlock_UpdateFallingObject	left	Direct callback stores no longer load the handler before forming the update-slot address
+PuzzleBlock_UpdateObjectDisappearance	left	Direct mode stores and a single blink toggle change the ROM’s field address and branch layout
+PuzzleBlock_UpdateObjectFlash	left	Branch and store rewrites cannot preserve the callback literal load before computing its slot
+PuzzleBlock_Update	left	The ROM tests stopFade after resetting the fade state and conditionally clears it
+PuzzleBlock_InitPool	left	The ROM reads two copy source addresses from palette storage, so using the named input banks changes both copies
+PuzzleBlock_CreateFromScript	left	Inlined default animation changes the registers and spills around the final script keyword read
+Trigger_RunScript	left	Sharing the X and Z stores changes their order relative to the trigger-type test and Y load
+LightFixture_InitSlot	changed	Use the typed scene collider for initialization and registration
+LightFixture_Activate	left	Either dropping the coordinate stores or dropping the aggregate copy removes writes present in the ROM
+LightFixture_UpdateRouteMotion	changed	Use separate route step and facing outputs and test a byte-sized arrival result
+InteractionPrompt_ScriptCreate	changed	Operate on the marker drawable through its type instead of taking a pointer to its flags word
+StrikeTrap_ReceiveHit	left	Direct flag expressions load both masks after their fields while the ROM loads the masks first
+StrikeTrap_UpdateIdleAnimation	left	Sharing the animation reset removes the ROM’s separate re-arm calls and changes the first-frame sequence path
+StrikeTrap_UpdateHitAnimation	left	Typed sprite and tile-resource operations change the inlined flip and sequence advancement instructions
+StrikeTrap_DestroyManager	left	The ROM materializes separate zero values for the global store and return, which a direct clear combines
+StrikeCrystal_ReceiveHit	left	The direct mask expression loads the reaction flags before the mask while the ROM loads the mask first
+StrikeCrystal_Update	left	A direct comparison and frame store change the visibility branch and frame address order
+FallingObject_Destroy	left	The void signature changes the epilogue from r1 to r0, replacing the leftover value from the last heap call
+FallingObject_Create	changed	Share ContactPosition with the terrain query and the script caller, and name the reaction mask for breakable falling objects
+AnimatedHazard_Initialize	left	Direct sprite and collider uses change address formation across initialization calls
+BreakableBarrier_SetPosition	left	An explicit pointer return or a void signature changes CSE and moves the return register
+BreakableBarrier_Hide	left	The direct flag store forms the flags address instead of using an offset from the collider base
+BreakableBarrier_Update	left	Direct enable and disable operations change mask load and branch layout
+BreakableBarrier_UpdateBroken	left	The direct flag store forms the flags address instead of using an offset from the collider base
+BatCurtain_Create	left	Uncast callbacks match the bytes but produce incompatible function-pointer diagnostics from agbcc
+ClockEvents_Create	left	Uncast callbacks match the bytes but produce incompatible function-pointer diagnostics from agbcc
+ResultMenu_ConfigureLayers	left	Returning the normalized input changes the branch and saved-register lifetimes across the palette copy
+Transformation_Charge	left	Using the actor and spark position directly changes preserved registers and the stack address passed to the burst
+Transformation_Reveal	left	Direct position arguments change the spawn and origin address lifetimes across effect calls
+ResultGame_InitializeDisplay	changed	Name the widget slots, keyframes and target widths, and read the width table through its own ROM label
+ResultGame_ScoreAlignment	left	A shared clamp removes the ROM’s separate score stores and alters the timing-grade branches
+ResultGame_TrackTarget	changed	Declare the tracking limits as two-column difficulty rows and index both columns directly
+ResultGame_ScorePress	left	A shared clamp removes separate score stores and changes the grade-specific control flow
+ResultMenu_ReadScript	left	Taking the camera address only at the call changes the address and register order around the struct copy
+ResultTutorial_BlinkPlayer	left	The range test changes the visibility branch layout and register use
+ResultTutorial_BlinkTarget	left	The range test changes the visibility branch layout and register use
+ResultTutorial_BlinkPressMarker	left	The range test changes the visibility branch layout and register use
+ResultTutorial_BlinkScore	left	Typing the score marker preserves its address, but a range test changes the visibility branches
+ResultTutorial_BlinkTimer	left	The range test changes the visibility branch layout and register use
+ResultTutorial_BlinkLevel	left	The range test changes the visibility branch layout and register use
+SlidingDoors_Append	left	Palette cases use separate assignments and placement calls in the ROM
+SlidingDoors_ScriptLower	left	Direct callback assignment changes the handler address lifetime across the slot loop
+SlidingDoors_InitPlacement	left	Merging identical placement cases removes branches kept in the ROM
+SlidingDoors_AnimateInactive	left	The ROM stores both flag writes separately
+SlidingDoors_AnimateActive	left	One cell-state expression drops the intermediate flag store present in the ROM
+SlidingDoors_BeginRaising	left	A direct state constant changes the variant-store register, even at the destination’s byte width
+SlidingDoors_BeginLowering	left	Both flag writes survive in the ROM as separate stores
+SlidingDoors_UpdateRaising	left	One cell-state expression drops the intermediate flag store present in the ROM
+SlidingDoors_UpdateLowering	left	The ROM has a separate particle call on each jitter-axis path
+SlidingDoors_UpdateRaised	changed	Use the signed countdown directly when requesting camera shake
+SlidingDoors_UpdateLowered	changed	Use the signed countdown directly when requesting camera shake
+SlidingDoors_Destroy	left	The ROM calls Heap_Free seven times and the loop emits one call inside a back edge
+SlidingDoors_Init	left	Palette allocation and loading loops change the ROM’s separate call sites
+SceneMessages_Enqueue	left	The ROM leaves the receiver lookup in r0, while an explicit receiver return changes allocation and queue addressing
+SceneMessages_Update	changed	Test the active field directly and fetch one message per queue iteration
+SceneMessages_Initialize	changed	Use the full dispatch task layout at the shared global and remove the initializer cast
+SceneMessages_RegisterReceiver	changed	Register the receiver through the typed dispatch task
+SceneMessages_UnregisterReceiver	changed	Unlink the receiver through the typed dispatch task
+SceneMessages_RequestAdvance	changed	Read the advance latch through its typed dispatch task
+SceneMessages_FindScript	changed	Read the script IDs and handles through their typed dispatch task
+SceneMessages_Send	changed	Pass the typed dispatch task to the message queue
+SceneMessages_Stop	changed	Reset the scene through its typed dispatch task
+SceneMessages_ConsumeSignal	changed	Clear the signal through its typed dispatch task
+SceneMessages_IsActive	changed	Read the typed dispatch task and return the active status directly
+Actor_FindResourceEntry	changed	Index the resource table once per iteration and return the matching entry
+Actor_InitDrawable	left	Direct component access folds the sequence-resource base into the common drawable address, removing the ROM’s separate base calculation
+Actor_InitShadow	changed	Name the scaled-shadow height limits, shifts, update mode and graphics bank
+Actor_SetPaletteBank	left	Direct member access puts the palette store before forming the drawable address
+Actor_UpdateMovementAnimationAndEffects	left	Direct flag access changes the ROM’s mask-load order and does not resolve the display position type
+Actor_SetMirroredFourWayAnimation	changed	Use the display animation object directly and name the mode and sequence arguments from the callee
+Actor_SetAttachmentEffect	left	Sharing the sprite cue setup removes separate descriptor calls and sound branches kept in the ROM
+Actor_EmitTowardNearbyActors	left	Direct flag and coordinate accesses change the mask setup and which position addresses survive calls
+Packet_QueueFromScript	changed	Name the packet and argument bounds and identify the message trigger byte
+Actor_BeginScriptControl	changed	Write GCL keywords as characters consistently with neighboring handlers
+Actor_InitBehaviorFromScript	left	Direct defaults and a shared turn-rate assignment change stores present on both ROM paths
+Actor_OnHiddenIdleUpdate	left	Direct drawable-hide flags change the load order around the actor flag store
+Actor_OnIdleUpdate	left	Direct navigation flags change the load order around the actor flag store
+Actor_UpdateTurnToAngle	left	Direct navigation flags change the load order and allocation before the turn calculation
+Actor_OnConfiguredAnimationUpdate	left	Direct navigation flags change the load order and registers across the animation update
+Actor_OnTimedIdleUpdate	left	Direct navigation flags change the load order before the timed query
+Actor_SelectPathNodeAction	left	The ROM keeps one mask live across both eight-way facing calculations, unlike direct masks and the shared facing helper
+SceneActorManager_Update	left	Using the typed position query adds a ROM call, and the emitted effect still needs a shared player-body layout
+WirelessController_ResetSession	left	Deleting the repeated reset stores changes both the ROM’s stores and the zero register used by adjacent fields
+WirelessController_PollInputExchange	changed	Receive the key and inputs as one typed exchange packet
+WirelessController_RebuildAvailablePeerList	left	Dropping the debug-only loops removes three loop regions retained in the ROM
+WirelessController_StartConfiguredLink	changed	Use the wireless controller type and name the idle operation from its dispatch entry
+Wireless_SelectParentFromInput	left	An explicit status or void return changes the ROM’s register lifetimes and parent-selection branch layout
+Wireless_WaitForParentTransfer	left	Normalizing the callback return changes the ROM’s allocation around the transfer-start call
+Wireless_UpdateDisconnectTimeout	left	The explicit status or void signature changes operation-entry register allocation and the epilogue
+Wireless_UpdateSearchRestartDelay	left	A normal callback return changes allocation and the two search restart paths
+Wireless_UpdateParentSearchDelay	left	A normal callback return changes the short operation transition branch and epilogue
+sub_080359E4	changed	Use the shared wireless controller, parent input packet and named input publication operation
+sub_08035B98	changed	Use the shared wireless controller, child input packet and named input publication operation
+Wireless_PollParentNiSend	changed	Use the wireless controller typedef for the parent NI sender
+Wireless_EnterParentNiTransferWait	changed	Clear the operation entry field directly and let the named transition set it
+Wireless_PollParentNiReceive	changed	Use the wireless controller typedef for the parent NI receiver
+Wireless_EnterChildTransferWait	changed	Clear the operation entry field directly and use the shared receive operation for this transfer path
+Wireless_UpdateControllerTask	changed	Use the controller typedef and express the dialog activity interval with named operation bounds
+Wireless_InitControllerFromScript	left	A typed script handle and separate assignment change the failure branch and handle-store order
+Wireless_RequestDisconnectMode	changed	Use the wireless controller typedef for the disconnect request
