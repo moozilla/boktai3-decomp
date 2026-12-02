@@ -609,8 +609,7 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
             SceneActorTerrain_EnterState(actor, 0, 0, 1);
             return;
         }
-        Chase_Delta(&delta, &actor->base.body.position,
-                    &((struct SceneActorChasePlayer *)gPlayers[0])->target.position);
+        Chase_Delta(&delta, &actor->base.body.position, (void *)&gPlayers[0]->position);
         if (Crow_HeadingMagnitude(Crow_NormalizeHeading(Math_Atan2(delta.x, delta.z) -
                                                         actor->base.body.direction)) > 0x40) {
             SceneActorTerrain_EnterState(actor, 0, 0, 1);
