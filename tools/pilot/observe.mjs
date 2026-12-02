@@ -31,7 +31,8 @@ export function enemies(g) {
     out.set(a.addr, { id: a.addr, kind: update?.split('_')[0] ?? 'RoomActor', category: a.category,
       x: a.x, y: a.y, z: a.z, life: a.health, hitLock: a.hitLock, facing: v.body.direction,
       mode: a.state, phase: v.phase2A9, behavior: v.behavior2AA, animation: v.animationIndex,
-      update, tell: name(g, behavior || phase || v.target) });
+      control: v.controlKind, stateFrame: v.counter2AC,
+      update, tell: name(g, v.target || behavior || phase) });
   }
   for (const task of g.lib.tasks()) {
     if (task.dead) continue;
@@ -108,6 +109,13 @@ export function sceneProps(g, doors) {
       complete: Boolean(s.completed), update: name(g, s.update) });
   }
   for (const s of g.lib.floorSwitches()) switches.push({ ...s, kind: 'floor', id: hex(s.name) });
+  const crates = view(g, 'gWoodenCrateManager', 'WoodenCrateManager');
+  if (crates) for (let i = 0; i < 12; i++) {
+    if (!(crates.used & (1 << i))) continue;
+    const c = crates.slots[i];
+    if (c.releaseScript) switches.push({ kind: 'crate', id: hex(c.name), ...point(c.origin),
+      active: Boolean(c.crateFlags & 16), cooldown: c.collider.responseValue });
+  }
   const chests = [];
   const manager = view(g, 'gTriggerManager', 'TriggerManager');
   for (let c = manager?.head, n = 0; c && n < 128; c = c.next, n++) {

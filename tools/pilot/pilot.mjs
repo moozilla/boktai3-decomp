@@ -224,6 +224,10 @@ class Pilot {
   }
 
   tasks() { return this.#g.lib.tasks(); }
+  blocks() {
+    return this.#g.lib.blocks().map(({ slot, name, type, kind, x, z, top, health, pushes }) =>
+      ({ slot, name, type, kind, x, z, top, health, pushes }));
+  }
   platforms() {
     const g = this.#g, routeBase = g.$.gTerrainMap?.routes?.$addr ?? g.$.gTerrainMap?.routes;
     if (!routeBase) return [];
@@ -416,6 +420,18 @@ class Pilot {
   *interact(target) {
     if (target) yield* this.face(target);
     yield* this.tap('a');
+  }
+
+  *pushBlock(name, direction) {
+    const dir = ['north', 'east', 'south', 'west'].indexOf(direction);
+    if (dir < 0) throw new RangeError('Expected a cardinal block push');
+    const block = this.blocks().find(b => b.name === name && b.kind === 0);
+    if (!block) return false;
+    const { x, z } = block;
+    const from = [[x, z + 1], [x - 1, z], [x, z - 1], [x + 1, z]][dir];
+    const avoid = this.observe().doors.map(d => d.name);
+    const result = yield* this.#g.lib.push({ x, z, dir, from }, { avoid, noBreak: true });
+    return result.done;
   }
 
   *menuChoice(keys, rest = 24) {

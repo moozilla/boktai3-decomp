@@ -22,6 +22,7 @@ node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-central-root.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/ancient-tree-coffin.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-bomber.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-trinity-wall.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ice-plate.mjs
 node tools/pilot/run.mjs replay build/pilot/hresvelgr-first-gust/movie.json
 ```
 
@@ -45,6 +46,7 @@ behind the tether pointer. Specify `{ name, address, size }` for a scalar or
 | `yield* p.continueSave()`, `p.status()` | Boot the original Continue menu and read player state. |
 | `p.observe()` | Position, facing, life, energy, sun gauge, equipment IDs, enemy health and phase, active hazard and projectile colliders, solar roots, door boxes, floor and hit switches, chests, tethered actor, dialog and HUD state. |
 | `p.tasks()`, `p.grid()`, `p.platforms()`, `p.read(symbolOrAddress, 'struct Type')`, `p.u16()`, `p.u32()` | Inspect tasks, terrain, moving-floor stops and passengers, and typed RAM. |
+| `p.blocks()`, `yield* p.pushBlock(name, 'west')` | Read movable blocks and push a chosen block from the opposite side. |
 | `yield* p.screenshot('frame.png')` | Render and save one PNG. This advances a neutral frame. |
 | `yield* p.walkTo(x, z, options)`, `yield* p.navigate('CD23')`, `yield* p.face(target)` | Walk locally, navigate the terrain to a chosen door, or turn toward an `{x,z}` target. |
 | `yield* p.strike(target, { combo: 1 })`, `yield* p.chargeAndShoot(target, holdFrames)` | Sword attack with up to three entries of the weapon's combo, or charge and release the currently equipped gun. |
@@ -66,7 +68,9 @@ The Ancient Tree recipe
 crosses scene 3478 on the moving floors with the coffin, then exits through CD23.
 The White Forest recipe turns off the fire corridor and brings the Bomber
 back through the entrance. The follow-up opens Trinity's wall with one
-grenade. Clips start at the first action caption in the measured segment.
+grenade. The ice plate recipe waits out the Centipede and reaches scene
+3955 after three deliberate pushes. Clips start at the first action caption
+in the measured segment.
 
 ## Keep a take
 

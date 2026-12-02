@@ -38,11 +38,12 @@ exports.grid = () => {
 // cell one level below its top; type 1 movable block, 5 limited pushes.
 exports.blocks = () => {
   const mgr = $.gSceneObjectManager;
-  if (!mgr) return [];
+  const cells = $.gTerrainMap?.cells;
+  if (!mgr || !cells) return [];
   const T = g.types.types, sz = T['struct SceneObject'].size;
   const base = g.u32(mgr.$addr + T['struct SceneObjectManager'].fields.find((f) => f.name === 'objects').off);
   const bodyOff = T['struct SceneObject'].fields.find((f) => f.name === 'body').off;
-  const w = exports.grid().w, out = [];
+  const w = g.u16(Number(cells.$addr ?? cells) + 4), out = [];
   for (let i = 0; i < mgr.count; i++) {
     const o = g.at(base + i * sz, 'struct SceneObject');
     if (!o.active || o.mode === 2 || o.mode === 3) continue;
