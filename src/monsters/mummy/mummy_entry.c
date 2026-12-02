@@ -1792,18 +1792,15 @@ u8 SceneActorPath_FaceAndCheckStraightPath(struct ChaseActor *actor)
     s32 goal = target->cell->index;
     u8 saved = actor->base.body.direction;
     struct ContactPosition delta;
-    u8 result;
 
     Chase_Delta(&delta, &actor->base.body.position, &target->target.position);
     actor->base.body.direction = Math_Atan2(delta.x, delta.z);
     if (goal == actor->base.terrainCell)
-        result = 1;
-    else if (!FindPath_FaceAndCheckStraightPath(actor, goal)) {
-        actor->base.body.direction = saved;
-        result = 0;
-    } else
-        result = 1;
-    return result;
+        return TRUE;
+    if (FindPath_FaceAndCheckStraightPath(actor, goal))
+        return TRUE;
+    actor->base.body.direction = saved;
+    return FALSE;
 }
 
 bool32 Mummy_IsPlayerFlag8Set(void)
