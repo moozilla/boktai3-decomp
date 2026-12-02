@@ -14,6 +14,7 @@ const observers = {
   shopEquipmentTradeV1: 'shop-equipment',
   storyActorDialogueV1: 'story-actor-dialogue',
   tetherRingV1: 'tether-ring',
+  vanargandHeadDepartureV1: 'vanargand-head',
   vanargandSweepV1: 'vanargand-sweep',
 };
 const [pattern = '.*'] = process.argv.slice(2);

@@ -317,6 +317,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/codex-story-character-recovery_2026-11-26.md](../notes/codex-story-character-recovery_2026-11-26.md) | Story character layouts and state resets | #actors #types #matching #phase3 | 3 |
 | [notes/codex-targeted-conformance_2026-12-02.md](../notes/codex-targeted-conformance_2026-12-02.md) | Tether ring conformance in scene 3107 | #port #coverage #tether #verification #tooling | 4 |
 | [notes/codex-ui-playback-and-layout_2026-11-26.md](../notes/codex-ui-playback-and-layout_2026-11-26.md) | UI layouts and playback recovery | #ui #types #matching #phase3 #tooling | 4 |
+| [notes/codex-vanargand-head-departure_2026-12-02.md](../notes/codex-vanargand-head-departure_2026-12-02.md) | Vanargand head shaking departure | #port #coverage #vanargand #verification | 1 |
 | [notes/codex-vanargand-sweep-conformance_2026-12-02.md](../notes/codex-vanargand-sweep-conformance_2026-12-02.md) | Vanargand sweep conformance in scene 6165 | #port #coverage #vanargand #verification | 2 |
 | [notes/codex-weapon-shop-trade_2026-12-02.md](../notes/codex-weapon-shop-trade_2026-12-02.md) | San Miguel weapon shop purchase and sale | #port #coverage #menus #inventory #verification | 1 |
 | [notes/collision-process-pairs-round9.md](../notes/collision-process-pairs-round9.md) | Collision_ProcessPairs |  | 0 |
