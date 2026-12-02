@@ -1088,15 +1088,15 @@ void Script_ConvertTextToShiftJis(u8 *output, u8 *input)
                     adjusted++;
             } else
                 adjusted = column - 2;
-            row = Div(row - 0x21, 2) + 0x81;
-            if (row > 0x9F)
-                row += 0x40;
+            row = Div(row - SCRIPT_JIS_FIRST_ROW, 2) + SCRIPT_SJIS_FIRST_LEAD_BYTE;
+            if (row > SCRIPT_SJIS_LAST_LOW_LEAD_BYTE)
+                row += SCRIPT_SJIS_LEAD_BYTE_GAP;
             dest[0] = row;
             dest[1] = adjusted;
             dest++;
         } else
             *dest = *src;
-        if (src[0] == 13 && src[1] == 10)
+        if (src[0] == '\r' && src[1] == '\n')
             src++;
         src++;
         dest++;

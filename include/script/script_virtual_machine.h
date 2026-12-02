@@ -171,6 +171,13 @@ s32 Script_ReadBackupVariableOperand(u8 *p);
 
 /* ---- Control flow commands -------------------------------------------------- */
 
+enum {
+    SCRIPT_JIS_FIRST_ROW = 0x21,
+    SCRIPT_SJIS_FIRST_LEAD_BYTE = 0x81,
+    SCRIPT_SJIS_LAST_LOW_LEAD_BYTE = 0x9F,
+    SCRIPT_SJIS_LEAD_BYTE_GAP = 0x40
+};
+
 void Script_ConvertTextToShiftJis(u8 *output, u8 *input);
 u8 *Script_SelectConditionalBlock(u8 *p);
 u32 Script_ExecuteIf(u8 *p);
