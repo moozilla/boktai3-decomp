@@ -38,7 +38,6 @@ u8 *Script_LookupResource(u8 *base, u32 unused, u16 key, u16 context)
 u32 Script_LookupArchive(u32 key, struct ScriptArchiveEntry *tbl, s32 lo, s32 hi)
 {
     s32 mid;
-    struct ScriptArchiveEntry *e;
     while (lo < hi) {
         mid = (lo + hi) >> 1;
         if (tbl[mid].key < key)
@@ -46,9 +45,8 @@ u32 Script_LookupArchive(u32 key, struct ScriptArchiveEntry *tbl, s32 lo, s32 hi
         else
             hi = mid;
     }
-    e = (struct ScriptArchiveEntry *)((lo << 3) + (u32)tbl);
-    if (e->key == key)
-        return e->value;
+    if (tbl[lo].key == key)
+        return tbl[lo].value;
     return 0;
 }
 
