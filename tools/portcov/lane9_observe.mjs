@@ -49,6 +49,9 @@ const emptySlotFields = [scene, [game, 2, 0x86e], [regionMenu, 4, 0x4dc], [regio
 const calendarFields = [[0x03005430, 4], [0x03005434, 2], [0x03005462, 1],
   [regionMenu, 4, 0x6d8], [regionMenu, 4, 0x6f4], [regionMenu, 4, 0x1c], [regionMenu, 1, 0x26]];
 const calendarTransition = { cursor: 2, beforeDay: 28, beforeBcd: 0x28, time: 12, regionPage: 2, regionChoice: 6 };
+const exposureFields = [scene, [game, 4, 0x504], [game, 2, 0x502], [game, 2, 0x874], [game, 2, 0x876],
+  [game, 4, 0x4f0], [game, 4, 0x4f4], [game, 4, 0x4f8], [game, 4, 0x4fc],
+  [0x03005430, 4], [0x03005434, 4]];
 const saveReloadFields = [scene, [0x030053f8, 1, 8], [game, 2, 0x86e], [0x02000708, 2, 0x3c],
   [game, 4, 0x614], [0x02000580, 4]]; // Slot, save flag, story, play time and player
 const regionFields = [[0x030053f8, 4, 0x18], [0x0300543a, 2], [0x0300543c, 2],
@@ -181,6 +184,29 @@ function gunEquipment(row) {
     activeLens: lenses[quickLenses[row[1]]] };
 }
 
+function exposureTimestampMatchesClock(stamp, clock) {
+  const [, , , , , date, hour, minute, second] = stamp;
+  return date === clock[9] && (hour | (minute << 8) | (second << 16)) === (clock[10] & 0xffffff);
+}
+
+function exposureAtEnd(rows, [brighten, dim]) {
+  const reachedLimit = rows.findIndex((row, tick) => tick >= brighten && row[1] === 30000);
+  const firstDark = rows.findIndex((row, tick) => tick >= dim && row[4] === 0);
+  assert(reachedLimit > brighten && reachedLimit < dim, 'Bright interval did not reach the exposure limit');
+  assert(firstDark >= dim && firstDark < rows.length - 1, 'Dark interval did not reach the closing poll');
+  const firstLimit = rows[reachedLimit];
+  const previous = rows[reachedLimit - 1];
+  const dark = rows[firstDark];
+  const last = rows.at(-1);
+  return { sceneId: last[0], previousExposure: previous[1], limit: firstLimit[1],
+    brightIntensity: firstLimit[3], brightLevel: firstLimit[4],
+    timestampMatchesClock: [previous, firstLimit].some(clock => exposureTimestampMatchesClock(firstLimit, clock)),
+    startedDarkAtLimit: dark[1], darkLevel: dark[4],
+    keptDarkTimestamp: last.slice(5, 9).every((value, i) => value === dark[5 + i]),
+    particlesDecayed: last[2] < dark[2],
+    finalExposure: last[1], finalIntensity: last[3], finalLevel: last[4] };
+}
+
 const cases = {
   'lane9-link-local': {
     fields: menuFields,
@@ -296,6 +322,15 @@ const cases = {
       awardScene: 3056, emptySlot: 65535, initialIntensity: 0, initialLevel: 0, awardParity: 0,
       receivedItem: 27, awardText: 181, sceneId: 3056, gate: 4, finalSlot: 65535,
       minimum: 1, intensity: 6, level: 2 },
+  },
+  'lane9-solar-exposure-timestamp': {
+    fields: exposureFields,
+    polls: 198541,
+    pairedProjection: true,
+    outcome: exposureAtEnd,
+    expected: { sceneId: 4025, previousExposure: 29990, limit: 30000, brightIntensity: 140, brightLevel: 10,
+      timestampMatchesClock: true, startedDarkAtLimit: 30000, darkLevel: 0, keptDarkTimestamp: true,
+      particlesDecayed: true, finalExposure: 30000, finalIntensity: 0, finalLevel: 0 },
   },
   'lane9-rfu-no-adapter': {
     fields: menuFields,
@@ -534,17 +569,17 @@ const cases = {
 const [file, out, mode] = process.argv.slice(2);
 assert(file && out && (!mode || mode === '--rom-only'),
   'Usage: node tools/portcov/lane9_observe.mjs RECIPE OUT [--rom-only]');
-const { fields, outcome, expected, polls, savedSlot, readSetting } =
+const { fields, outcome, expected, polls, savedSlot, readSetting, pairedProjection } =
   cases[path.basename(file, path.extname(file))];
 const recipe = JSON.parse(fs.readFileSync(file));
 const commands = recipe.commands ?? [];
-// Staged ROM replay needs matching port samples to enable the harness scheduler hook.
-let staging, projection;
-if (commands.length) {
-  assert(mode !== '--rom-only', 'Staged recipes need the paired play projection');
+// Staged calls need the paired projection. Long hardware recipes can use it to avoid a second ROM replay.
+let comparator, projection;
+if (commands.length || pairedProjection) {
+  assert(mode !== '--rom-only', 'This observer needs the paired play projection');
   const override = process.env.BOKTAI3_PORTCOV_MEASURE;
   const measureUrl = override ? pathToFileURL(path.resolve(override)) : new URL('./measure.mjs', import.meta.url);
-  staging = await import(measureUrl);
+  comparator = await import(measureUrl);
   ({ PROJECTION: projection } = await import(new URL('./projection.mjs', measureUrl)));
 }
 const keys = recipe.keyRuns.flatMap(([key, count]) => Array(count).fill(key));
@@ -595,7 +630,7 @@ function readPort(memory, [address, size, offset]) {
 }
 
 let port;
-let stagedMonitor;
+let projectionMonitor;
 if (mode !== '--rom-only') {
   const samples = [], observedFrames = [], observedKeys = [];
   let fault;
@@ -606,7 +641,7 @@ if (mode !== '--rom-only') {
       if (line.startsWith('[fatal]') || line.startsWith('[hook ')) fault ??= line;
     },
     onBoot(g, s) {
-      if (staging) stagedMonitor = staging.monitor(s, [], keys.length, undefined, commands);
+      if (comparator) projectionMonitor = comparator.monitor(s, [], keys.length, undefined, commands);
       const memory = new DataView(s.memory.buffer);
       g.on(input, () => {
         observedFrames.push(s.frame);
@@ -642,10 +677,10 @@ const spec = fields.map(([address, size, offset]) =>
 const script = path.join(out, 'harness.txt');
 const lines = ['trace off', `rtc ${Date.parse(recipe.time) / 1000}`,
   `lux ${recipe.initialSolar}`, `fasttick ${hex(input)}`];
-if (staging) {
-  const observations = stagedMonitor.observations();
-  assert.equal(staging.validatePort(observations, expectedKeys, commands, true), null,
-    'Incomplete staged port projection');
+if (comparator) {
+  const observations = projectionMonitor.observations();
+  assert.equal(comparator.validatePort(observations, expectedKeys, commands, true), null,
+    'Incomplete port projection');
   fs.writeFileSync(path.join(out, 'portcov-expected.bin'), observations.samples);
   lines.push(`${projection} ${frames.length} trace`,
     ...commands.map(({ afterTick, procedure }) => `covcall ${afterTick} ${procedure}`));
@@ -658,11 +693,12 @@ for (const [tick, value] of changes) {
 }
 lines.push(...holdTicks(expectedKeys.slice(from)));
 fs.writeFileSync(script, lines.join('\n') + '\n');
-runRom(script, out, { save, render: false, coverage: staging ? 'exec' : false });
-if (staging) {
+runRom(script, out, { save, render: false, coverage: comparator ? 'exec' : false,
+  timeout: Math.max(90_000, frames.length * 10) });
+if (comparator) {
   const log = fs.readFileSync(path.join(out, 'harness.log'), 'utf8');
   assert(log.split('\n').includes(`${projection} complete ${frames.length} ${commands.length}`),
-    'Staged ROM projection did not complete');
+    'ROM projection did not complete');
 }
 
 const raw = fs.readFileSync(path.join(out, 'outcome.bin'));

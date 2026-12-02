@@ -19,6 +19,7 @@ incomplete run.
 | `lane9-gun-equipment-sort.json` | Continue checkpoint 0034, move an equipped gun frame to an empty slot, then confirm Sort. Both engines compact and order the frames and lenses while retaining the equipped items and the active lens. |
 | `lane9-flame-shutter.json` | Continue checkpoint 0009, collect and equip the Flame lens, and open the Lifeless Town shutter. Both engines enter scene 3011 at story 38 with Flame active. |
 | `lane9-solar-minimum-staged.json` | Stage the second floor-switch callback in scene 3043 and the item reward in scene 3056. Use Mr. Rainnot from the item menu. The minimum flag becomes 1, and the live solar reading reaches intensity 6 and level 2 in both engines. |
+| `lane9-solar-exposure-timestamp.json` | Calibrate in Options, continue checkpoint 0034, and expose the stationary player to bright light. Both engines stamp the 30,000 threshold and retain the stamp when the light dims and particles begin to decay. |
 | `lane9-rfu-no-adapter.json` | Continue through the explanation and confirm the entry. The peer panel shows the local player and an empty remote slot. In scene 1652 the controller enters adapter setup at poll 2384, then wait-for-reset at 2385 with no adapter ID. The closing poll is 2540. |
 | `lane9-rfu-cancel.json` | Press B from that no-adapter state. The controller is destroyed and scene 1486 returns by closing poll 2569, with the Crossover selection retained. |
 | `lane9-bike-local.json` | Confirm Bike Battle from the LINK menu. At poll 1735, scene 6339 has a cable session in setup state 2 with no participants and no active record panel. |
@@ -131,6 +132,28 @@ polls before the reward gives RTC seconds 32 and 24, so the named
 observer checks the parity used by the script and the resulting item.
 The final version passes all 32,906 polls in portcov-v3 and the ROM
 executes `Solar_GetLevelLowerBound` (0822C2A0).
+
+## Solar exposure timestamp
+
+This ordinary replay calibrates against raw sensor 232, then sets
+raw 40 in White Forest. Both engines saturate at intensity 140 and
+accumulate ten exposure per active 64-frame interval. The port
+reaches 30,000 at poll 197737 and the ROM at poll 197801. The
+timestamp equals the live clock at one of the two pad samples
+bracketing each threshold write. On the port the seconds advance
+between those samples.
+
+The movie changes the sensor to raw 255 before the overexposure
+return. Both engines retain 30,000 and the saved timestamp during
+the closing dark interval, while the particle rate falls. The v3
+trace and named outcome use one ROM replay. The final comparison
+passes all 198,541 polls, and the ROM enters
+`Solar_SaveExposureTimestamp` (0822C3B8) and
+`Solar_HasExposureCooldownElapsed` (0822C404).
+
+The fixed RTC causes the in-game clock to return to its starting
+minute on each resync. The 180-second expiry needs an advancing RTC
+input on both engines.
 
 ## Adapter and peer boundary
 
@@ -424,6 +447,7 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-record-book-sea
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-gun-equipment-sort.json build/lane9/gun-equipment-sort
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-flame-shutter.json build/lane9/flame-shutter
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-minimum-staged.json build/lane9/solar-minimum-staged
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-exposure-timestamp.json build/lane9/solar-exposure-timestamp
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-unlock-input.json build/lane9/link-unlock-input
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-no-adapter.json build/lane9/rfu
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-cancel.json build/lane9/rfu-cancel-check
