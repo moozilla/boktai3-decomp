@@ -22,96 +22,97 @@ void RfuManager_DropFailingTargets(void);
    then services link recovery and the child slots. */
 void sub_08223BC0(u32 arg)
 {
-    if (gRfuLinkManager.eventCallback == NULL && gRfuLinkManager.state != 0) {
-        gRfuLinkManager.state = 0;
+    if (gRfuLinkManager.eventCallback == NULL && gRfuLinkManager.state != LMAN_STATE_READY) {
+        gRfuLinkManager.state = LMAN_STATE_READY;
         return;
     }
     if (gRfuLinkManager.pcswitch_flag)
         RfuManager_StepSlotTimer(arg);
     do {
-        if (gRfuLinkManager.state) {
+        if (gRfuLinkManager.state != LMAN_STATE_READY) {
             rfu_waitREQComplete();
             gRfuLinkManager.active = 1;
             switch (gRfuLinkManager.state) {
-                case 23: {
+                case LMAN_STATE_FORCED_STOP: {
                     u32 result = RfuManager_ResetAndCheckAdapter();
-                    u8 event = result == 0x8001 ? 0x44 : 0xFF;
-                    gRfuLinkManager.next_state = 0;
-                    gRfuLinkManager.state = 0;
+                    u8 event = result == RFU_ID ? LMAN_MSG_MANAGER_FORCED_STOPPED_AND_RFU_RESET : LMAN_MSG_RFU_FATAL_ERROR;
+                    gRfuLinkManager.next_state = LMAN_STATE_READY;
+                    gRfuLinkManager.state = LMAN_STATE_READY;
                     RfuManager_NotifyEvent(event, 0);
                     break;
                 }
-                case 1:
-                    if (RfuManager_ResetAndCheckAdapter() == 0x8001) {
+                case LMAN_STATE_CHECK_ADAPTER_ID:
+                    if (RfuManager_ResetAndCheckAdapter() == RFU_ID) {
                         gRfuLinkManager.state = gRfuLinkManager.next_state;
-                        gRfuLinkManager.next_state = 3;
+                        gRfuLinkManager.next_state = LMAN_STATE_CONFIG_SYSTEM;
                     } else {
-                        gRfuLinkManager.next_state = 0;
-                        gRfuLinkManager.state = 0;
-                        RfuManager_NotifyEvent(0xFF, 0);
+                        gRfuLinkManager.next_state = LMAN_STATE_READY;
+                        gRfuLinkManager.state = LMAN_STATE_READY;
+                        RfuManager_NotifyEvent(LMAN_MSG_RFU_FATAL_ERROR, 0);
                     }
                     break;
-                case 2:
+                case LMAN_STATE_RESET_ADAPTER:
                     rfu_REQ_reset();
                     break;
-                case 3:
+                case LMAN_STATE_CONFIG_SYSTEM:
                     rfu_REQ_configSystem(gRfuLinkManager.config->availSlotFlag,
                                          gRfuLinkManager.config->maxMFrame,
                                          gRfuLinkManager.config->mcTimer);
                     break;
-                case 4:
+                case LMAN_STATE_CONFIG_GAME_DATA:
                     rfu_REQ_configGameData(
                         gRfuLinkManager.config->mbootFlag, gRfuLinkManager.config->serialNo,
                         gRfuLinkManager.config->gname, gRfuLinkManager.config->uname);
                     break;
-                case 5:
+                case LMAN_STATE_START_SEARCH_CHILD:
                     rfu_REQ_startSearchChild();
                     break;
-                case 6:
+                case LMAN_STATE_POLL_SEARCH_CHILD:
                     rfu_REQ_pollSearchChild();
                     break;
-                case 7:
+                case LMAN_STATE_END_SEARCH_CHILD:
                     rfu_REQ_endSearchChild();
                     break;
-                case 9:
+                case LMAN_STATE_START_SEARCH_PARENT:
                     rfu_REQ_startSearchParent();
                     break;
-                case 10:
+                case LMAN_STATE_POLL_SEARCH_PARENT:
                     rfu_REQ_pollSearchParent();
                     break;
-                case 11:
+                case LMAN_STATE_END_SEARCH_PARENT:
                     rfu_REQ_endSearchParent();
                     break;
-                case 12:
+                case LMAN_STATE_START_CONNECT_PARENT:
                     rfu_REQ_startConnectParent(gRfuLinkManager.work);
                     break;
-                case 13:
+                case LMAN_STATE_POLL_CONNECT_PARENT:
                     rfu_REQ_pollConnectParent();
                     break;
-                case 14:
+                case LMAN_STATE_END_CONNECT_PARENT:
                     rfu_REQ_endConnectParent();
                     break;
-                case 16:
+                case LMAN_STATE_START_LINK_RECOVERY:
                     rfu_REQ_CHILD_startConnectRecovery(gRfuLinkStatus->linkLossSlotFlag);
                     break;
-                case 17:
+                case LMAN_STATE_POLL_LINK_RECOVERY:
                     rfu_REQ_CHILD_pollConnectRecovery();
                     break;
-                case 18:
+                case LMAN_STATE_END_LINK_RECOVERY:
                     rfu_REQ_CHILD_endConnectRecovery();
                     break;
-                case 19:
+                case LMAN_STATE_MS_CHANGE:
                     rfu_REQ_changeMasterSlave();
                     break;
-                case 21:
+                case LMAN_STATE_STOP_MODE:
                     rfu_REQ_stopMode();
                     break;
             }
             rfu_waitREQComplete();
             gRfuLinkManager.active = 0;
         }
-    } while ((u8)(gRfuLinkManager.state - 0x12) <= 1);
-    if (gRfuLinkStatus->parentChild == 1 && RfuManager_UpdateLinkRecovery(0))
+    } while ((u8)(gRfuLinkManager.state - LMAN_STATE_END_LINK_RECOVERY) <=
+             LMAN_STATE_MS_CHANGE - LMAN_STATE_END_LINK_RECOVERY);
+    if (gRfuLinkStatus->parentChild == MODE_PARENT && RfuManager_UpdateLinkRecovery(0))
         return;
     RfuManager_UpdateChildAdmissions();
     sub_082247CC();
