@@ -1,5 +1,6 @@
 #include "global.h"
 #include "engine/engine.h"
+#include "ui/title/name_entry.h"
 u8 *PlayerName_GetBuffer(void);
 const u8 *Script_ReadString(const u8 *pc);
 /* Registry routine 0272: clears the 16-byte name buffer from PlayerName_GetBuffer and
@@ -17,13 +18,13 @@ void PlayerName_SetFromScript(void)
                 name[i] = text[i];
         }
     } else {
-        name[0] = 0x80;
-        name[1] = 0xA2;
-        name[2] = 0x80;
-        name[3] = 0x98;
-        name[4] = 0x80;
-        name[5] = 0x91;
-        name[6] = 0x80;
-        name[7] = 0x9F;
+        name[0] = PLAYER_NAME_JANGO_JI >> 8;
+        name[1] = PLAYER_NAME_JANGO_JI & 0xFF;
+        name[2] = PLAYER_NAME_JANGO_SMALL_YA >> 8;
+        name[3] = PLAYER_NAME_JANGO_SMALL_YA & 0xFF;
+        name[4] = PLAYER_NAME_JANGO_N >> 8;
+        name[5] = PLAYER_NAME_JANGO_N & 0xFF;
+        name[6] = PLAYER_NAME_JANGO_GO >> 8;
+        name[7] = PLAYER_NAME_JANGO_GO & 0xFF;
     }
 }
