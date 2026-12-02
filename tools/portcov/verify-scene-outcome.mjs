@@ -71,6 +71,13 @@ const fields = {
     { name: 'equipmentSlot6', offset: 0x220, bytes: 1, read: 'readUInt8' },
     { name: 'shopBalance', offset: 0x7b0, bytes: 2, read: 'readUInt16LE' },
   ],
+  'san-miguel-forge-v1': [
+    scene,
+    { name: 'forgeCount', offset: 0x664, bytes: 2, read: 'readUInt16LE' },
+    { name: 'equipmentCondition', offset: 0x1c2, bytes: 2, read: 'readUInt16LE' },
+    { name: 'closePresses', base: GAME_VARIABLES, offset: 0x2b4, bytes: 2, read: 'readUInt16LE' },
+    { name: 'missedPresses', base: GAME_VARIABLES, offset: 0x2b6, bytes: 2, read: 'readUInt16LE' },
+  ],
 };
 
 function expand(runs) {

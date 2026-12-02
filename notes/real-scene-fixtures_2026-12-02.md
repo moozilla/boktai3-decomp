@@ -406,12 +406,28 @@ include Shop_BeginEquipmentSwapPair, Shop_BeginEquipmentCatalogMove,
 and the swap and purchase transition ticks. Both engines verify the
 three slots and balance through the closing poll 3571 in scene 1928.
 
+## San Miguel forge result
+
+[Recipe](../tools/portcov/recipes/san-miguel-forge-result.json) starts
+with checkpoint 0066 and selects the smith from the town map. The
+smith's prompt enters scene 2127. GCL 2118 and 2120 carry the two
+selections through to scene 2128. GCL 2123 passes equipment slot 0
+and consumable slot 4 to native result task key `F024`.
+
+The recording plays the tracking and timed-press stages, lets the
+timer expire, and dismisses the smith's result dialogue. GCL 2124
+reports 21 close presses and 138 misses and increments the saved
+forge count from 16 to 17. The first equipment slot's condition
+changes from 1000 to 250. The result persists on return to scene
+2126 through poll 7621. Both engines agree on the full interval
+and the six reviewed observations.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
-Trinity, and the Weapon Shop, run
+Trinity, the Weapon Shop, and the forge, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 six boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
