@@ -940,19 +940,19 @@ void Script_WriteTypedVariable(u8 *p, s32 descriptor, s32 index, s32 value)
 
 u8 *Script_AssignVariableOperand(u8 *p, s32 value)
 {
-    s32 ignored, first, index;
+    s32 operandType, elementCount, index;
     u32 descriptor = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
     u8 *base, *end;
-    if ((descriptor & 0xF00000) == 0x800000)
+    if ((descriptor & SCRIPT_VAR_REGION_MASK) == SCRIPT_VAR_REGION_GAME_STATE)
         base = (u8 *)gGameState;
-    else if ((descriptor & 0xF00000) == 0x100000)
+    else if ((descriptor & SCRIPT_VAR_REGION_MASK) == SCRIPT_VAR_REGION_LOCAL)
         base = gScriptLocalVariables;
     else
         base = gGameVariables;
-    base += descriptor & 0xFFFF;
-    if (((descriptor >> 24) & 0xF0) == 0x20) {
-        end = Script_DecodeOperand(p + 4, &ignored, &first);
-        end = Script_DecodeOperand(end, &ignored, &index);
+    base += descriptor & SCRIPT_VAR_REGION_OFFSET_MASK;
+    if (((descriptor >> 24) & SCRIPT_VAR_ADDRESSING_MASK) == SCRIPT_VAR_INDEXED) {
+        end = Script_DecodeOperand(p + 4, &operandType, &elementCount);
+        end = Script_DecodeOperand(end, &operandType, &index);
     } else {
         index = 0;
         end = p + 4;
