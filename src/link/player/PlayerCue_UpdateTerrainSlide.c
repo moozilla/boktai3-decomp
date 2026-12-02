@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "player/player.h"
 #include "scene/collision/contact_swarm.h"
 #include "engine/math/scene_vec.h"
@@ -10,11 +11,6 @@ void Camera_RequestShake(u32);
 void RecoilPuff_Spawn(void *);
 void Player_UpdateActionFacingSide(struct Player *);
 extern const s16 gUnk_086149C4[];
-struct PackedVec {
-    u32 x : 16;
-    s32 y : 16;
-    u32 z : 16, pad : 16;
-};
 // confidence=low: a landing cue that slides toward a terrain target, then returns to idle
 static inline s32 Scale3(s32 v)
 {
@@ -39,7 +35,7 @@ void PlayerCue_UpdateTerrainSlide(struct Player *p)
         Player_SetTetherMode(p, 0x1d, 0);
     }
     Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.sideResource, 2, p->heading, p->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Coordinates(p)->secondarySprite,
                            &p->cueCollider.sequence);
     if (p->directionFrame != 0) {
         if (p->terrainClampBlocked) {
