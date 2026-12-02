@@ -1370,7 +1370,7 @@ struct ChaseActor *SceneActorRegistry_FindNearestCategoryActor(const struct Cont
 
 static inline struct SceneActorBody *Keep(struct ChaseActor *actor, struct SceneActorBody *target)
 {
-    actor->base.tracking.target = (u32)target;
+    actor->base.tracking.target = (void *)target;
     return target;
 }
 
