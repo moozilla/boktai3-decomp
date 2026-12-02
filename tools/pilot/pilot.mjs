@@ -360,10 +360,13 @@ class Pilot {
   *walkTo(x, z, { tolerance = 24, frames = 180, held = 0 } = {}) {
     const scene = this.scene, end = this.frame + frames;
     const modifier = this.#g.keyMask(held);
-    while (this.position && scene === this.scene && this.frame < end) {
-      if (Math.hypot(x - this.position.x, z - this.position.z) <= tolerance) return true;
+    while (this.position && scene === this.scene) {
+      const distance = Math.hypot(x - this.position.x, z - this.position.z);
+      if (distance <= tolerance) return true;
+      if (this.frame >= end) break;
       const keys = this.#g.keyMask(toward(this.position, { x, z })) | modifier;
-      yield* this.hold(keys, Math.min(3, end - this.frame));
+      // A three-frame step can jump across a tight target in both directions.
+      yield* this.hold(keys, Math.min(distance <= 24 ? 1 : 3, end - this.frame));
     }
     return false;
   }

@@ -77,6 +77,11 @@ test('repeating a shot after rewind credits one input timeline with one contact'
       const start = p.observe();
       assert.equal(start.scene, 3588);
       assert.equal(start.enemies[0].kind, 'Hresvelgr');
+      p.checkpoint('field position');
+      const target = { x: start.player.x - 24, z: start.player.z };
+      assert.ok(yield* p.walkTo(target.x, target.z, { tolerance: 3, frames: 5 }));
+      assert.equal(p.position.x, target.x);
+      p.rewind('field position');
       p.beginSegment();
       p.caption('First opening');
       p.checkpoint('opening');
