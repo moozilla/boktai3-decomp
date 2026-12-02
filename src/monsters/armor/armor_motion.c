@@ -145,14 +145,14 @@ extern const struct ArmorAnimationRequest gUnk_0824EB84[];
 
 void Armor_SetAnimationFromStart(void *, const struct ArmorAnimationRequest *);
 
-void Armor_EnterFacingAnimation(struct ArmorWalkController *p)
+void Armor_EnterFacingAnimation(struct SceneCombatActor *p)
 {
-    if (p->walkState == 0) {
-        Armor_SetAnimationFromStart(p, &gUnk_0824EB84[((p->facing + 0x60) >> 6) & 3]);
-        p->walkState = 0xff;
-        p->walkComplete = 1;
-        SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)p);
-        p->flagsB32 &= ~0x20;
+    if (p->actionPhase == 0) {
+        Armor_SetAnimationFromStart(p, &gUnk_0824EB84[((p->heading + 0x60) >> 6) & 3]);
+        p->actionPhase = 0xff;
+        p->actionReady = 1;
+        SceneCombatActor_SelectFirstCollider(p);
+        p->flags &= ~0x20;
     }
 }
 
