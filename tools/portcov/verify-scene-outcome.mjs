@@ -82,6 +82,10 @@ const fields = {
     cutsceneStep,
     { name: 'talkFlag', base: SCRIPT_LOCALS, offset: 0xf0, bytes: 1, read: 'readUInt8' },
   ],
+  'white-forest-trinity-wall-v1': [
+    scene, entrance, story,
+    { name: 'frameSlot4', offset: 0x4c8, bytes: 2, read: 'readUInt16LE' },
+  ],
   'hresvelgr-lift-arrival-v1': [scene, entrance, story],
   'hresvelgr-solar-roots-v1': [
     scene,

@@ -834,15 +834,40 @@ through poll 4979. Shared entries include
 `AnimatedMarker_RegisterOccupiedCell`, and
 `SolarRoot_BeginCooldown`.
 
+## White Forest releases Trinity
+
+[Recipe](../tools/portcov/recipes/white-forest-trinity-wall.json)
+takes checkpoint 0029 through the White Forest side rooms. The
+player pauses the corridor hazard with a crate strike, uses the item
+menu to heal, and collects the Bomber in scene 3923. A second heal
+allows the player to leave with the frame. The pause menu equips the
+Bomber and the energy-free Luna lens in scene 3931. The explosion
+breaks Trinity's wall, advancing story to 98 and opening scene 3938.
+
+| Poll | Scene | Entrance | Story | Frame slot 4 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1683 | 3865 | 2 | 95 | 0 |
+| 6664 | 3923 | 7 | 96 | 0 |
+| 8584 | 3923 | 7 | 96 | 10 |
+| 11174 | 3931 | 7 | 96 | 10 |
+| 14056 | 3931 | 7 | 98 | 10 |
+| 14252 | 3938 | 7 | 98 | 10 |
+
+Frame slot 4 stores the frame ID plus one. Both engines match the
+full v3 projection and all six observations through poll 14252. The
+paired entries include `Player_SpawnSelectedAttackProjectile`,
+`Boss_FinalExplosions`, `QuestBarrier_RequestBreakOnContact`, and
+`QuestBarrier_EmitBreakParticles`.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|hresvelgr-lift-arrival|hresvelgr-solar-roots|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|hresvelgr-lift-arrival|hresvelgr-solar-roots|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|white-forest-trinity-wall|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
 Otenko's ending, Trinity's Hresvelgr warning, the Pile Parts return, and
 the credits save, Kuro's first visit, the Storage equipment move, and
-Hresvelgr's lift and Solar Roots, run
+Hresvelgr's lift and Solar Roots, and Trinity's White Forest wall, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 fourteen boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
