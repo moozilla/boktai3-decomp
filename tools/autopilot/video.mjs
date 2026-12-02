@@ -3,7 +3,8 @@
 // current skill and goal along the bottom, the planned route as dots.
 //
 //   node tools/autopilot/video.mjs RUN_DIR/movie.json OUT.mp4 [--logs DIR,DIR...] [--seconds 60]
-//        [--clips A-B:S,C-D:T,...] [--label TEXT] [--trail]
+//        [--clips A-B:S,C-D:T,...] [--normal-speed] [--label TEXT] [--trail] [--audio]
+//        [--caption-bar] [--wasm GAME.wasm]
 //
 // The movie is replayed on the port with the PPU on; every Nth frame (N chosen so
 // the run fits --seconds at 30 fps) is piped as raw RGB into ffmpeg, so no frame
@@ -11,9 +12,10 @@
 // the run directories whose logs cover the movie; default: the movie's own).
 // --clips: only frames A..B (S seconds of video each, the step chosen per clip), so a
 // long run can show its highlights; the PPU only renders inside the clips.
+// --normal-speed: sample every second game frame for 30 fps playback.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { openSession } from '../../port/agent/session.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -22,13 +24,26 @@ const opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1
 const moviePath = args[0], outPath = args[1];
 const run = JSON.parse(fs.readFileSync(moviePath, 'utf8'));
 const label = opt('--label', ''), showTrail = args.includes('--trail');
+const captionBar = args.includes('--caption-bar');
+const height = captionBar ? 178 : 160;
 const logDirs = opt('--logs', path.dirname(moviePath)).split(',');
 const events = logDirs.flatMap((d) => { try { return JSON.parse(fs.readFileSync(path.join(d, 'log.json'), 'utf8')); } catch { return []; } })
   .sort((a, b) => a.frame - b.frame);
 const seconds = +opt('--seconds', 60), fps = 30;
-const clips = opt('--clips') ? opt('--clips').split(',').map((c) => { const [r, secs] = c.split(':'); const [a, b] = r.split('-').map(Number); return { a, b, step: Math.max(1, Math.ceil((b - a) / (+secs * fps))) }; })
-  : [{ a: 0, b: run.movie.length, step: Math.max(1, Math.ceil(run.movie.length / (seconds * fps))) }];
+const normalSpeed = args.includes('--normal-speed');
+const clip = (a, b, duration) => ({
+  a, b, step: normalSpeed ? 2 : Math.max(1, Math.ceil((b - a) / (duration * fps))),
+});
+const clips = opt('--clips') ? opt('--clips').split(',').map((c) => {
+  const [range, duration] = c.split(':');
+  const [a, b] = range.split('-').map(Number);
+  return clip(a, b, +duration);
+}) : [clip(0, run.movie.length, seconds)];
 const clipAt = (n) => clips.find((c) => n >= c.a && n < c.b);
+const audio = args.includes('--audio') && clips.every(c => c.step === 2);
+const videoPath = audio ? outPath + '.silent.mp4' : outPath;
+const sound = [];
+let sampleRate;
 let written = 0;
 
 // 3x5 font: each glyph is 5 rows of 3 bits.
@@ -51,13 +66,14 @@ function text(px, x0, y0, s, color) {
   }
 }
 function dot(px, x, y, [r, g, b]) {
-  if (x < 0 || y < 0 || x >= 240 || y >= 160) return;
+  if (x < 0 || y < 0 || x >= 240 || y >= height) return;
   const o = (y * 240 + x) * 3;
   px[o] = r; px[o + 1] = g; px[o + 2] = b;
 }
 
 const describe = (e) => {
   switch (e.skill) {
+    case 'caption': return e.text;
     case 'menu': if (e.goal) return `pause menu search: ${e.goal} ${e.done ? `found ${e.keys}` : 'not found'}`;
       return `menu ${e.menu.replace(/_Update|_Handle\w*/, '')} ${e.keys.map((k) => k.key || k).join(' ')}`;
     case 'narration': case 'dialogue': return `reading text ${e.string ?? ''}`;
@@ -110,13 +126,22 @@ const describe = (e) => {
   }
 };
 
-const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-filter_threads', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '240x160', '-r', String(fps), '-i', '-',
-  '-vf', 'scale=720:480:flags=neighbor', '-c:v', 'libx264', '-preset', 'veryfast', '-threads', '1', '-pix_fmt', 'yuv420p', '-crf', '20', outPath], { stdio: ['pipe', 'inherit', 'inherit'] });
+const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-filter_threads', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `240x${height}`, '-r', String(fps), '-i', '-',
+  '-vf', `scale=720:${height * 3}:flags=neighbor`, '-c:v', 'libx264', '-preset', 'veryfast', '-threads', '1', '-pix_fmt', 'yuv420p', '-crf', '20', videoPath], { stdio: ['pipe', 'inherit', 'inherit'] });
 const encoded = new Promise((resolve, reject) => {
   ff.once('error', reject);
   ff.once('close', (code) => code === 0 ? resolve() : reject(new Error(`ffmpeg exited with status ${code}`)));
 });
-const s = await openSession({ save: run.save || undefined, solarLog: run.solar, render: true, print: () => {}, lib: [path.join(ROOT, 'port/agent/lib')] });
+const s = await openSession({ save: run.save || undefined, solarLog: run.solar, render: true, print: () => {},
+  wasm: opt('--wasm'),
+  lib: [path.join(ROOT, 'port/agent/lib')],
+  onAudio: audio ? (samples, rate, frame) => {
+    if (!clipAt(frame - 1)) return;
+    sampleRate ??= rate;
+    if (rate !== sampleRate) throw new Error('Sound sample rate changed within the selected clips');
+    sound.push(Buffer.from(samples.buffer));
+  } : undefined,
+});
 const end = Math.min(run.movie.length, Math.max(...clips.map((c) => c.b)));
 let ei = 0, caption = 'power on', route = null, routeScene = null;
 let trail = [], trailScene;
@@ -135,7 +160,7 @@ s.run(function* (g) {
     const c = clipAt(n);
     if (!c || (n - c.a) % c.step) continue;
     written++;
-    const src = s.pixels(), px = Buffer.alloc(240 * 160 * 3);
+    const src = s.pixels(), px = Buffer.alloc(240 * height * 3);
     for (let i = 0; i < src.length; i++) {
       const c = src[i], r = c & 31, gg = (c >> 5) & 31, b = (c >> 10) & 31;
       px[3 * i] = (r << 3) | (r >> 2); px[3 * i + 1] = (gg << 3) | (gg >> 2); px[3 * i + 2] = (b << 3) | (b >> 2);
@@ -157,14 +182,20 @@ s.run(function* (g) {
         for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) dot(px, q.x + dx, q.y + dy, [255, 230, 40]);
       }
     }
-    for (let y = 151; y < 160; y++) for (let x = 0; x < 240; x++) dot(px, x, y, [0, 0, 0]);
-    text(px, 2, 153, caption.slice(0, 58), [255, 255, 255]);
-    if (label) {
-      text(px, 3, 3, label.slice(0, 45), [0, 0, 0]);
-      text(px, 2, 2, label.slice(0, 45), [255, 255, 160]);
+    if (captionBar) {
+      text(px, 2, 162, label.slice(0, 45), [255, 255, 160]);
+      text(px, 200, 162, `F${n}`, [255, 255, 160]);
+      text(px, 2, 170, caption.slice(0, 58), [255, 255, 255]);
+    } else {
+      for (let y = 151; y < 160; y++) for (let x = 0; x < 240; x++) dot(px, x, y, [0, 0, 0]);
+      text(px, 2, 153, caption.slice(0, 58), [255, 255, 255]);
+      if (label) {
+        text(px, 3, 3, label.slice(0, 45), [0, 0, 0]);
+        text(px, 2, 2, label.slice(0, 45), [255, 255, 160]);
+      }
+      text(px, 201, 3, `F${n}`, [0, 0, 0]);
+      text(px, 200, 2, `F${n}`, [255, 255, 160]);
     }
-    text(px, 201, 3, `F${n}`, [0, 0, 0]);
-    text(px, 200, 2, `F${n}`, [255, 255, 160]);
     pending.push(px);
     if (pending.length >= 16) { ff.stdin.write(Buffer.concat(pending)); pending.length = 0; }
   }
@@ -172,4 +203,16 @@ s.run(function* (g) {
 });
 ff.stdin.end();
 await encoded;
+if (audio && sound.length) {
+  // The source runs at the GBA's VBlank rate. Advance audio at the same
+  // 60-frame pace used by the two-frame video sampler.
+  const rate = Math.round(sampleRate * 60 * 280896 / 16777216);
+  const mux = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', videoPath,
+    '-f', 's16le', '-ar', String(rate), '-ac', '2', '-i', '-', '-c:v', 'copy',
+    '-c:a', 'aac', '-af', 'apad', '-shortest', outPath], { input: Buffer.concat(sound), stdio: ['pipe', 'inherit', 'inherit'] });
+  if (mux.error || mux.status !== 0) throw mux.error ?? new Error(`ffmpeg audio mux exited with status ${mux.status}`);
+  fs.unlinkSync(videoPath);
+} else if (audio) {
+  fs.renameSync(videoPath, outPath);
+}
 console.log(`${outPath}: ${Math.round(written / fps)} s, ${clips.map((c) => `${c.a}-${c.b} every ${c.step}`).join(', ')}`);

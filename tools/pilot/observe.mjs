@@ -1,0 +1,237 @@
+const point = (p) => p && { x: p.x, y: p.y, z: p.z };
+const name = (g, p) => p ? g.name(p) : null;
+const ptr = (g, symbol) => g.types.globals[symbol] ? g.u32(g.addr(symbol)) : 0;
+const view = (g, symbol, type) => ptr(g, symbol) && g.at(ptr(g, symbol), 'struct ' + type);
+const hex = (n) => n.toString(16).toUpperCase().padStart(4, '0');
+
+export function player(g) {
+  const p = g.$.gPlayers[0];
+  if (!p) return null;
+  const weapon = g.lib.weapon();
+  const game = g.$.gGameState;
+  const slot = weapon.slot >= 0 && weapon.slot < 8 ? game.inventory[weapon.slot] : -1;
+  return { ...point(p.position), life: p.currentStatA, maxLife: p.maximumStatA, energy: p.currentStatB,
+    maxEnergy: p.maximumStatB, facing: p.facing, heading: p.heading, mode: p.tetherMode, phase: p.tetherPhase,
+    phaseFrame: p.tetherFrame, animation: p.animationIndex, actionMode: p.actionMode, flags: p.statusFlags,
+    comboIndex: p.actionResetCounter, element: p.statModifierContext.statBOverrideMode,
+    tranceGauge: p.statHundredths, ability: p.actionRequest.kind,
+    weapon: { kind: weapon.gun ? 'gun' : 'sword', slot: weapon.slot,
+      sword: slot >= 0 && slot < 8 ? g.u8(game.$addr + 0x1c0 + 16 * slot) : null,
+      frame: weapon.frame, lens: weapon.lens }, sun: game.unk876 };
+}
+
+function deckNidhoggr(g, a) {
+  // The damage callback maps separate sprite rows to the nine HP slots
+  // during each cannon phase. The suspended body uses rows zero and one.
+  const opening = [2, 3, 8].includes(a.mode);
+  const second = [4, 5, 9].includes(a.mode);
+  const rows = opening ? [6, 7, 8, 9, 14, 15, 16, 17, 19] :
+    second ? [2, 3, 4, 5, 10, 11, 12, 13, 18] : a.mode === 6 ? [0, 1] : [];
+  const health = a.mode === 6 ? a.groupHp : a.hp;
+  const targets = rows.flatMap((row, slot) => {
+    const life = health[slot];
+    if (life <= 0) return [];
+    const body = a.colliders[row];
+    const origin = body.position, offset = body.offset;
+    return [{ id: body.$addr, slot, kind: a.mode === 6 ? 'weak point' : 'attack part',
+      x: origin.x + offset.x, y: origin.y + offset.y, z: origin.z + offset.z, life,
+      phase: a.partState[row], phaseFrame: a.rowCounter[row], vulnerable: !(body.flags & 4) }];
+  });
+  return { id: a.$addr, kind: 'Nidhoggr', form: 'deck', ...point(a.pos),
+    life: a.life, maxLife: a.maxLife, mode: a.mode, phase: a.state, phaseFrame: a.timer,
+    tell: a.mode < 19 ? name(g, g.u32(0x0824f5c0 + 4 * a.mode)) : null,
+    bridgePhase: a.suspendedState,
+    attackActive: Boolean(a.attackActive), targets };
+}
+
+export function enemies(g) {
+  const out = new Map();
+  for (const a of g.lib.enemies()) {
+    if (!a.alive || g.lib.skeletonDefeated(a.view)) continue;
+    const v = a.view;
+    const update = name(g, v.onUpdate || v.update);
+    const behavior = v.behaviorCallbacks?.[v.behavior2AA];
+    const phase = v.phaseCallbacks?.[v.phase2A9];
+    out.set(a.addr, { id: a.addr, kind: update?.split('_')[0] ?? 'RoomActor', category: a.category,
+      x: a.x, y: a.y, z: a.z, life: a.health, hitLock: a.hitLock, facing: v.body.direction,
+      mode: a.state, phase: v.phase2A9, behavior: v.behavior2AA, animation: v.animationIndex,
+      control: v.controlKind, stateFrame: v.counter2AC,
+      update, tell: name(g, v.target || behavior || phase) });
+  }
+  for (const task of g.lib.tasks()) {
+    if (task.dead) continue;
+    const id = Number(task.task);
+    if (task.update === 'sub_0818A820') {
+      const combatant = g.lib.armorCombatant(id);
+      if (!combatant.alive) continue;
+      const a = g.at(id, 'struct SceneCombatActor');
+      out.set(id, { id, kind: 'Armor', ...point(a.navigation.position), life: combatant.health,
+        hitLock: combatant.hitLock, guard: combatant.guard, mode: a.behavior, phase: a.behaviorPhase,
+        animation: a.animationFrame, facing: a.heading, type: a.kind });
+    }
+    if (task.update === 'SceneActor_UpdateUnlessPaused') {
+      const a = g.at(id, 'struct SabataActorState');
+      if (a.vitality <= 0 || (a.flags & 2)) continue;
+      out.set(id, { id, kind: 'Sabata', ...point(a.body.position), life: a.vitality, hitLock: a.contactHoldoff,
+        mode: a.state, phase: a.phase, phaseFrame: a.timer, animation: a.animationIndex, facing: a.facing8,
+        flags: a.flags, tell: name(g, a.stateCallback) });
+    }
+    if (task.update === 'Nidhoggr_Update') {
+      const a = g.at(id, 'struct Nidhoggr');
+      if (a.life > 0) out.set(id, deckNidhoggr(g, a));
+    }
+    if (task.update === 'NidhoggrDuel_Update') {
+      const a = g.at(id, 'struct GridAttackActor');
+      if (a.locked || a.health <= 0) continue;
+      out.set(id, { id, kind: 'Nidhoggr', form: 'interior', ...point(a.transform.position), life: a.health, maxLife: a.maxHealth,
+        facing: a.facing8, mode: a.action, phase: a.state, phaseFrame: a.timer, stage: a.stage,
+        hitLock: a.stun, vulnerable: !(a.damageCollider.flags & 4), flags: a.flags, tell: name(g, a.callback) });
+    }
+    if (task.update === 'NidhoggrDuelMinionPool_Update') {
+      const pool = g.at(id, 'struct ContactSequenceOwner');
+      for (let slot = 0; slot < 8; slot++) {
+        const a = pool.actors[slot];
+        if (!a.active || a.health <= 0) continue;
+        out.set(a.$addr, { id: a.$addr, kind: 'Nidhoggr grid minion', ...point(a.position), life: a.health,
+          phase: a.state, phaseFrame: a.stateFrame, animation: a.sequence.index, hitLock: a.cooldown });
+      }
+    }
+    if (task.update === 'SceneDistance_UpdateActor' &&
+        id === g.u32(g.addr('gSceneActorRegistry') + 4 * 4)) {
+      const a = g.at(id, 'struct Ratatosk');
+      if (a.health <= 0 || (a.flags & 2)) continue;
+      const phaseTable = g.addr('gUnk_08613F04');
+      const callback = a.actionState === 18 || a.actionPhase >= 17 ? a.actionCallback :
+        g.u32(phaseTable + a.actionPhase * 4);
+      out.set(id, { id, kind: 'Ratatosk', ...point(a.hurtCollider.position), life: a.health,
+        maxLife: a.maxHealth, facing: a.facing8, mode: a.actionState, phase: a.actionPhase,
+        phaseFrame: a.callbackFrame, sequence: a.sequence, healthPhase: a.healthPhase,
+        vulnerable: !(a.hurtCollider.flags & 4) && !(a.flags & 0x80000),
+        interruptible: Boolean(a.flags & 16) || a.interruptLock > 0, flags: a.flags,
+        tell: name(g, callback) });
+    }
+    if (task.update === 'Vanargand_Update') {
+      const a = g.at(id, 'struct VanargandPairAttack');
+      if (a.health <= 0 || (a.flags & 2)) continue;
+      const part = a.part, center = part.collider;
+      const targets = [];
+      if (a.pair) for (let side = 0; side < 2; side++) {
+        const half = a.pair.halves[side], c = half.damageCollider;
+        if (half.health > 0) targets.push({ id: c.$addr, side, ...point(c.position),
+          life: half.health, maxLife: half.maxHealth, active: Boolean(half.active),
+          vulnerable: !(c.flags & 4), state: half.requestedState, stateFrame: half.stateTimer,
+          phase: half.actionCounters[0], phaseFrame: half.actionCounters[1] });
+      }
+      out.set(id, { id, kind: 'Vanargand', ...point(center.position), life: a.health,
+        mode: a.mode, phase: a.actionPhase, phaseFrame: a.actionTimer, state: a.state, stateFrame: a.callbackFrame,
+        flags: a.flags, vulnerable: !(center.flags & 4), hitLock: part.contactCooldown,
+        breaks: part.breaks, targets,
+        tell: name(g, a.stateCallback) });
+    }
+    if (task.update === 'MuspellHead_UpdateState') {
+      const a = g.at(id, 'struct MuspellHead');
+      if (a.health <= 0 || a.dead) continue;
+      out.set(id, { id, kind: 'MuspellHead', ...point(a.origin), life: a.health,
+        active: Boolean(a.active), enabled: Boolean(a.enabled), phase: a.phase,
+        phaseFrame: a.timer, tell: name(g, a.action) });
+    }
+  }
+  for (const a of [...g.lib.vampireTargets(), ...g.lib.axeArmorTargets()]) {
+    const axe = a.category === 'AxeArmor' && g.at(a.addr, 'struct AxeArmor');
+    out.set(a.addr, { id: a.addr, kind: a.boss ?? a.category, x: a.x, y: a.y, z: a.z, life: a.health,
+      hitLock: a.hitLock, tell: axe ? name(g, axe.update) : null });
+  }
+  const h = view(g, 'gHresvelgr', 'HresvelgrTravelActor');
+  if (h && h.health > 0 && !(h.flags & 2)) {
+    out.set(h.$addr, { id: h.$addr, kind: 'Hresvelgr', ...point(h.position), life: h.health,
+      facing: h.facing8, mode: h.currentAnimation, phase: h.action.state, phaseFrame: h.action.frame,
+      behavior: h.behavior.state, tell: name(g, h.actionCallback), flags: h.flags, hitLock: h.invulnerabilityTimer,
+      trinityHits: g.lib.hresvelgrTrinityHits() });
+  }
+  return [...out.values()];
+}
+
+export function collider(g, c) {
+  return { id: c.$addr, owner: Number(c.owner), callback: name(g, c.callback), flags: c.flags,
+    collisionId: c.collisionId, contactFlags: c.contactFlags, element: c.reactionFlags,
+    power: c.unknown3C, bounds: point(c.bounds), pos: point(c.position), offset: point(c.offset) };
+}
+
+// Pending colliders are flushed at the end of a scheduler pass. This reader
+// runs at Collision_ProcessPairs entry to see the same list the game will use.
+export function activeColliders(g, head) {
+  const out = [];
+  for (let c = g.at(head, 'struct ContactCollider').next, i = 0; c && i < 512; c = c.next, i++) {
+    if (!(c.flags & 4)) out.push(collider(g, c));
+  }
+  return out;
+}
+
+export function overlaps(attack, body) {
+  const axes = ['x', 'y', 'z'];
+  const low = (c, axis) => (c.flags & 0x200)
+    ? Math.min(c.pos[axis], c.offset[axis]) : c.pos[axis] + c.offset[axis] - c.bounds[axis];
+  const high = (c, axis) => (c.flags & 0x200)
+    ? Math.max(c.pos[axis], c.offset[axis]) : c.pos[axis] + c.offset[axis] + c.bounds[axis];
+  return axes.every(axis => low(attack, axis) <= high(body, axis) && low(body, axis) <= high(attack, axis));
+}
+
+export function sceneProps(g, doors) {
+  const switches = [];
+  const hit = view(g, 'gHitSwitchManager', 'HitSwitchManager');
+  if (hit) for (let i = 0; i < Math.min(hit.count, 8); i++) {
+    const s = hit.entries[i];
+    switches.push({ kind: 'hit', id: s.$addr, ...point(s.world), hits: s.hitCount, required: s.requiredHits,
+      complete: Boolean(s.completed), update: name(g, s.update) });
+  }
+  for (const s of g.lib.floorSwitches()) switches.push({ ...s, kind: 'floor', id: hex(s.name) });
+  const crates = view(g, 'gWoodenCrateManager', 'WoodenCrateManager');
+  if (crates) for (let i = 0; i < 12; i++) {
+    if (!(crates.used & (1 << i))) continue;
+    const c = crates.slots[i];
+    if (c.releaseScript) switches.push({ kind: 'crate', id: hex(c.name), ...point(c.origin),
+      active: Boolean(c.crateFlags & 16), cooldown: c.collider.responseValue });
+  }
+  const chests = [];
+  const manager = view(g, 'gTriggerManager', 'TriggerManager');
+  for (let c = manager?.head, n = 0; c && n < 128; c = c.next, n++) {
+    if (c.type === 1 && !(c.flags & 1)) chests.push({ id: c.id, kind: c.kind, ...point(c.position),
+      visible: Boolean(c.visible), state: name(g, c.update) });
+  }
+  const t = view(g, 'gTetherActor', 'TetherActor');
+  const coffin = t ? { ...point(t.position), mode: t.state, phase: t.statePhase, script: t.interactionScriptId,
+    grip: t.secondaryValue, gripMax: t.secondaryMaximum, locked: Boolean(t.interactionLock),
+    life: t.currentValue, maxLife: t.maximumValue, attached: g.$.gPlayers[0]?.tetherMode === 6 } : null;
+  const solarAreas = [];
+  const areas = view(g, 'gAreaEffectManager', 'AreaEffectManager');
+  if (areas) for (let i = 0; i < Math.min(areas.count, 16); i++) {
+    const a = areas.entries[i];
+    solarAreas.push({ id: a.tag, enabled: Boolean(a.enabled), kind: a.kind,
+      x0: a.xMin, x1: a.xMax, z0: a.zMin, z1: a.zMax });
+  }
+  const roots = [];
+  const growth = view(g, 'gGrowthHazardManager', 'SolarRootManager');
+  if (growth) for (let i = 0; i < Math.min(growth.count, 4); i++) {
+    const entry = growth.entries[i];
+    roots.push({ index: i, ...point(entry.position), state: entry.state, life: entry.health,
+      hits: entry.hitCount, required: entry.hitsRequired, occupiesCell: Boolean(entry.occupiesCell) });
+  }
+  const boulders = [];
+  const pool = view(g, 'gRegionActorPool', 'RegionSpriteManager');
+  if (pool && g.name(pool.task.update) === 'IceBoulderPool_UpdateActors') {
+    for (let i = 0; i < 32; i++) {
+      if (!(pool.used & (1 << i))) continue;
+      const b = pool.actors[i];
+      boulders.push({ id: b.$addr, ...point(b.origin), life: b.health, variant: b.variant,
+        mode: b.mode, flags: b.behaviorFlags, frame: b.frames });
+    }
+  }
+  return { chests, switches, coffin, solarAreas, roots, boulders, doors: g.lib.boxes().filter(b => doors.some(d => d.box === b.name))
+    .map(box => ({ ...box, links: doors.filter(d => d.box === box.name) })) };
+}
+
+export function dialogue(g, message) {
+  const w = view(g, 'gMessageWindow', 'MessageWindow');
+  return { ...message, index: w?.messageIndex, choices: w?.state?.choiceCount,
+    selected: w?.state?.selectedChoices?.[0], callback: name(g, w?.callback) };
+}

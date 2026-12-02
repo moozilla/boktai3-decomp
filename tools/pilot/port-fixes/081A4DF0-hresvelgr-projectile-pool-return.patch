@@ -1,0 +1,21 @@
+081A4DF0 Hresvelgr projectile pool initialization
+
+At 081A4E9C the Thumb call to Anim_SetKeyframes leaves its positive
+return address in r0. The success path preserves r0 through 081A4ED0.
+The caller only tests for a negative result at 081A4F20. State the
+equivalent success status in the generated port source. Applying this
+change directly to the ROM source gave 36 differing bytes. The
+checked-in ROM source matches all 232 bytes.
+
+--- a/src/bosses/hresvelgr/Hresvelgr_InitializeProjectilePool.c
++++ b/src/bosses/hresvelgr/Hresvelgr_InitializeProjectilePool.c
+@@ -29,8 +29,6 @@
+         projectile->delay = 0;
+         projectile->state = NULL;
+     }
+     pool->count = 0;
+-    /* Success falls through without a defined C value. The stock Anim_SetKeyframes
+-     * returns through r0, leaving its positive Thumb return address for the caller
+-     * that checks only whether initialization returned a negative value. */
++    return 0;
+ }
