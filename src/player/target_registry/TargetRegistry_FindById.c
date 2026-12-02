@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_components.h"
 #include "player/target_registry/target_registry.h"
 #include "objects/scene_object.h"
 #include "scene/collision/contact_collider.h"

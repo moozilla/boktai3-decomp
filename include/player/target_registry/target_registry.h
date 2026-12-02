@@ -4,10 +4,10 @@
 #include "engine/task.h"
 
 struct ContactCollider;
-struct SceneBody;
+struct SceneActorBody;
 
 union MotionTargetObject {
-    struct SceneBody *actor;
+    struct SceneActorBody *actor;
     struct ContactCollider *collider;
 };
 

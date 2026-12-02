@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_components.h"
 #include "global.h"
 #include "player/player.h"
 #include "engine/engine.h"
