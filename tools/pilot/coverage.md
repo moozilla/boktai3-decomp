@@ -30,3 +30,21 @@ The complete projection agreed over all 20,742 input polls. The native
 fireball HP and lens inventory were checked by the pilot replay separately.
 The clip is `build/pilot/video/white-forest-fireball.mp4` at normal speed.
 This take predates the lane 6 prospective first-attempt rules.
+
+## White Forest side door
+
+`pilot-white-forest-side-door.json` starts from bank 0032 at scene 4217,
+story 110. It returns through CD22 to scene 4192. The first attempt in this
+room used a turn onto the flat shelf, then CD24. The locked 540-poll
+objective was to arrive in scene 4205 with the bank equipment, sword 10
+and lens 3, without attacks or items. It succeeded in 185 measured polls
+with zero damage, attacks, healing or attack-area exposure. A direct walk
+toward the door stayed against the initial shelf wall for all 540 polls.
+The earlier eligible-door search in bank 0031 ended without a route or
+combat when the player stayed under scripted movement lock.
+
+The measured start is zero-based poll 1827. At closing poll 2017 both
+engines show scene 4205, story 110, life 231/280, player position
+(2182, 256, 1408), no held keys, and all three presence bits. The full
+20-second-plus boot prefix is in the 2,018-poll recipe alongside the
+normal-speed first-attempt clip at `build/pilot/video/white-forest-side-door.mp4`.
