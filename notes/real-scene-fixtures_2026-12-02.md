@@ -937,17 +937,42 @@ paired entries include `PileDriver_InitScheduledAction`,
 `PileDriverRig_TickResourceDrain`. The scene observer replays the
 recorded sensor change at the first input poll for its frame.
 
+## Nidhoggr's first body-part defeat
+
+[Recipe](../tools/portcov/recipes/nidhoggr-body-part-defeat.json)
+continues the 0045 Solar Gun approach across the gap. The player
+follows the moving target with directional input, uses healing items,
+and lands shots on the tail and two body parts. The health entry
+for collider 8 reaches zero and stays there while the boss remains
+in the first phase. The first four part slots and the tail start
+at 291 HP each. The two body-group counters stay at 1231.
+
+| Poll | Player life | Boss HP | Collider 7 HP | Collider 8 HP | Tail HP |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1688 | 320 | 6609 | 291 | 291 | 291 |
+| 2109 | 274 | 6547 | 291 | 291 | 229 |
+| 7314 | 106 | 6175 | 105 | 167 | 167 |
+| 9534 | 228 | 6113 | 43 | 167 | 167 |
+| 9684 | 182 | 5989 | 43 | 43 | 167 |
+| 9927 | 136 | 5946 | 43 | 0 | 167 |
+| 10087 | 90 | 5946 | 43 | 0 | 167 |
+
+Both engines match the full v3 interval and verify all seven outcomes.
+The paired entries include `Nidhoggr_ChangeCompletedPartState`,
+`Nidhoggr_HidePartWithExplosion`, and
+`SceneAnimation_UpdateSlotSequenceEightHide`.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|ratatosk-defeat|ratatosk-pile-driver|hresvelgr-first-exchange|hresvelgr-lift-arrival|hresvelgr-solar-roots|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|white-forest-trinity-wall|white-forest-axe-defeat|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|nidhoggr-body-part-defeat|ratatosk-first-hit|ratatosk-defeat|ratatosk-pile-driver|hresvelgr-first-exchange|hresvelgr-lift-arrival|hresvelgr-solar-roots|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|white-forest-trinity-wall|white-forest-axe-defeat|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
 Otenko's ending, Trinity's Hresvelgr warning, the Pile Parts return, and
 the credits save, Kuro's first visit, the Storage equipment move, and
 Hresvelgr's lift and Solar Roots, Trinity's White Forest wall, and Ratatosk's final Pile Driver, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
-sixteen boss recipes, Octopus, and Skeleton, run
+seventeen boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
 `build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes
 are stored in the recipe JSON.
