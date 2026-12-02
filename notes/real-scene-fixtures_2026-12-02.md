@@ -793,14 +793,34 @@ Both engines match all polls and all five outcomes through 3192. The
 paired entries include `Storage_FindEquippedItemSlot`,
 `MenuPanel_IsEntryAvailable`, and `Storage_BeginSwapTransition`.
 
+## Hresvelgr's lift and arena arrival
+
+[Recipe](../tools/portcov/recipes/hresvelgr-lift-arrival.json) starts from
+checkpoint 0022 in scene 3569 at entrance 10. The checkpoint has already
+raised the switch ramp. The player approaches the ramp from its east
+side, walks onto the level-two island, and rides CD42 to scene 3583.
+The arrival cutscene opens the arena and advances story to 82.
+
+| Poll | Scene | Entrance | Story |
+| ---: | ---: | ---: | ---: |
+| 1688 | 3569 | 10 | 80 |
+| 3210 | 3583 | 57 | 80 |
+| 4510 | 3588 | 47 | 82 |
+
+Both engines match the full v3 projection through poll 4510 and verify
+the three observations. The paired entries include
+`PlayerCue_BeginAcknowledgement`, `PlayerCue_WalkTo`, and
+`Hresvelgr_Create`.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|hresvelgr-lift-arrival|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
 Otenko's ending, Trinity's Hresvelgr warning, the Pile Parts return, and
-the credits save, Kuro's first visit, and the Storage equipment move, run
+the credits save, Kuro's first visit, the Storage equipment move, and
+Hresvelgr's lift arrival, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 fourteen boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its

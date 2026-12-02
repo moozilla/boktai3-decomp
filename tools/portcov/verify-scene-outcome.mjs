@@ -80,6 +80,7 @@ const fields = {
     cutsceneStep,
     { name: 'talkFlag', base: SCRIPT_LOCALS, offset: 0xf0, bytes: 1, read: 'readUInt8' },
   ],
+  'hresvelgr-lift-arrival-v1': [scene, entrance, story],
   'hresvelgr-trinity-warning-v1': [
     scene,
     { name: 'trinityHits', base: SCRIPT_LOCALS, offset: 0x89, bytes: 1, read: 'readUInt8' },
