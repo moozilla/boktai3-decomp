@@ -85,7 +85,7 @@ void WirelessPeerMenu_UpdatePeerConfirmation(struct WirelessPeerMenu *p);
 void WirelessPeerMenu_UpdateStatusNotice(struct WirelessPeerMenu *p);
 void WirelessPeerMenu_UpdatePeerUnavailable(struct WirelessPeerMenu *p);
 void WirelessPeerMenu_UpdateSearchRestartNotice(struct WirelessPeerMenu *p);
-void WirelessPeerMenu_UpdateStatusTwentyEightNotice(struct WirelessPeerMenu *p);
+void WirelessPeerMenu_UpdateResetAfterErrorNotice(struct WirelessPeerMenu *p);
 void WirelessPeerMenu_UpdateExit(struct WirelessPeerMenu *p);
 void WirelessPeerMenu_UpdateConnectionState(struct WirelessPeerMenu *p);
 
