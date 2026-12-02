@@ -110,3 +110,12 @@ bit 5 of `r708[0x148]` set, which the room's own script uses to suppress
 its Living Sword spawn. Checkpoint 0029 has the flag clear, but is eight
 doors away on the shortest static route. The first controller attempt
 from that start stayed in scene 3865 during its entrance event.
+
+## Intro NPC fan-out
+
+[Intro dialogue to the modifier menu](../tools/portcov/recipes/bank0000-intro-npc.json)
+starts in scene 2201 at entrance 49. Advance the local dialogue to enter
+scene 2202 at poll 1801. The field player is released at poll 1802 and the
+playerless menu remains open through poll 3807 at story 64. The paired
+trace runs `ModifierMenu_ApplyPendingSource`,
+`ModifierMenu_DrawPendingChoice` and `ModifierMenu_HandleSelectionInput`.
