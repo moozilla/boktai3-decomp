@@ -682,3 +682,18 @@ and place Otenko body 47924 in mode 7. It moves from the callback's
 initial coordinates to the display anchor (-20, 120, 0) by poll 2434.
 Both engines agree through poll 2456. The two omitted runs keep Otenko
 absent through that close, before the normal cutscene placement.
+
+## Ancient Tree Trinity arrival
+
+[The Ancient Tree arrival replay](../tools/portcov/recipes/ancient-tree-trinity-arrival.json)
+uses stock 0025 in scene 6211, story 84, entrance 7. Procedure 6213
+binds 3349 to entrance 62 in the same room. A separate entrance-62
+probe at story 91 observed 3349 initializing the actor manager and
+calling the original Otenko and Trinity placements. Trinity uses
+`1677(27, 1878, 2512, 1, 0)`.
+
+The stock entrance-7 start has an initialized player and body registry
+and no Trinity. Stage the zero-argument entrance callback after 1418.
+Both engines call the original story-character creator and register
+Trinity as body 61889 in mode 7 at (1878, 512, 2512), through poll 1436.
+Both fresh omitted runs keep that body absent.
