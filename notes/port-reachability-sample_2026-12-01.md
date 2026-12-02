@@ -91,9 +91,10 @@ The required closing observation at poll **2700** is scene **4579**,
 story **127**, position **(2495, 512, 2622)** and controller mask **0**.
 Game state, variables and player are present, with saved and player
 life **256**. Both life samples dropped from **268** to **256** at poll
-**2695** after the sampled entry. The fixed projection matched at all
-2,701 polls. This closing check uses the player's life, since the
-Armor is outside the projection's room actor list in this encounter.
+**2695** after the sampled entry. The expanded `portcov-v2` projection
+also matched at all 2,701 polls. The single Armor combat task (ID 94)
+fell from **1,482 HP** at poll **2682** to **1,335 HP** at **2683** on
+both engines, and retained **1,335 HP** at the closing poll.
 
 ## Monster Book palette transition (081D427C)
 
