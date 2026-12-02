@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "scene/collision/contact_swarm.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "player/player.h"
@@ -19,7 +20,7 @@ void Player_BeginWalk(struct Player *p)
     LinkPlayer_SetScaledDirectionalVelocity(p, Player_GetAdjustedMovementInterval(p));
     Player_UpdateActionFacingSide(p);
     Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.sideResource, 1, p->heading, p->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Coordinates(p)->secondarySprite,
                            &p->cueCollider.sequence);
     if (p->cueCollider.sequence.index == 2 && p->cueCollider.sequence.elapsed == 0) {
         if (p->footstepSide) {
