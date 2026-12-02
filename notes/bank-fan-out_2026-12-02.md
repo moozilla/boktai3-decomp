@@ -135,3 +135,19 @@ and the player remains alive at the closing poll 17352. The complete
 paired trace took 27.61 seconds in the local run. It covers the wall
 event in 17,369 port video frames. The archived b40 movie uses
 205,671 frames to continue into the following room.
+
+[Modifier menu exit](../tools/portcov/recipes/bank0000-modifier-exit.json)
+extends the intro recording with a selection and Back presses. It enters
+`ModifierMenu_SelectPendingSource` and `ModifierMenu_DrawUnavailableStat`.
+Scene 2201 returns at poll 4041, the field player reappears at poll 4046,
+and both engines close with the player at (1280, 256, 1024) through poll 5024.
+
+The uncleared White Forest diagnostic continued from 3931 into 3938,
+defeated the room opponent after Continue, then used safe cells around
+the lava to reach 3960 and 3972. At story 99 both engines held Up at
+(2591, 512, 1055) without crossing toward CD24. The port terrain and
+moving-floor readers showed a missing cell at (9, 4) and an empty active
+floor list. The 0030 route crosses that approach at story 101. Script
+procedure 3976 sets the platform route and advances to story 101 on the
+transit from scene 3955. After two blocked approaches, this remains the
+next prerequisite to probe for the uncleared Axe encounter.
