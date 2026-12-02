@@ -728,3 +728,18 @@ entrance 59 and its mode-2 scene setup. At poll 2195 both staged runs
 show a 1000/1000 gauge and player pose (1280, 256, 1280) with 170 life.
 Both omitted controls retain the fight's 30000/30000 gauge at
 (1880, 256, 1280) with 158 life from the ordinary fight.
+
+## Earth Armor combat release
+
+[The combat release replay](../tools/portcov/recipes/earth-armor-release.json)
+uses stock 0021 at entrance 97 in scene 3466, story 75. Ordinary
+movement and dialogue reach the native 3464 camera cue and then
+3465 at poll 1953. Procedure 3465 takes no arguments and sends the
+original message 0 to Earth Armor body 44573.
+
+At poll 1900 the original body is already live in mode 4 at
+(2176, 512, 2176). Staging 3465 then starts its approach earlier.
+The ordinary 3465 callback still fires in both scenarios. At poll
+2280 the staged Armor is at (2176, 512, 3887) and its contact has
+taken the player from 200 to 184 life. Both omitted controls still
+have 200 life with the Armor at (2176, 512, 3810).
