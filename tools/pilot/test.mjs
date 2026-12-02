@@ -9,6 +9,7 @@ import { romScript } from './record.mjs';
 import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
 import ratatoskVolley from './segments/ratatosk-first-volley.mjs';
 import sabataSunlight from './segments/sabata-return-to-sun.mjs';
+import vanargandBreak from './segments/vanargand-first-break.mjs';
 import { firstGust } from './tactics/hresvelgr.mjs';
 import { counterOrbit } from './tactics/ratatosk.mjs';
 
@@ -343,6 +344,28 @@ test('Ratatosk exposes both openings through the first health threshold', {
       assert.equal(p.summary().connected, 5);
       assert.equal(p.summary().attackAreaFrames, 0);
       assert.equal(p.life, 372);
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+test('Vanargand exposes two claws when the central collider closes', {
+  skip: ![vanargandBreak.save, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: vanargandBreak.save, out });
+    host.run(function* (p) {
+      assert.ok(yield* vanargandBreak.play(p));
+      const boss = p.observe().enemies.find(enemy => enemy.kind === 'Vanargand');
+      assert.equal(boss.life, 7316);
+      assert.equal(boss.vulnerable, false);
+      assert.deepEqual(boss.targets.map(({ side, life, active }) => [side, life, active]),
+        [[0, 598, true], [1, 598, true]]);
+      assert.equal(p.summary().connected, 4);
+      assert.equal(p.life, 460);
     });
   } finally {
     fs.rmSync(path.join(out, 'battery.sav'), { force: true });

@@ -476,3 +476,20 @@ across 6,094 polls. At closing poll 6093, Django stands at
 (1730, 256, 3782) with neutral keys and all three presence bits.
 The port records 1,717 function entries. The 33.1-second clip shows
 nine full-speed excerpts. See `build/pilot/video/ratatosk-full-battle.mp4`.
+
+## Vanargand first break
+
+`pilot-vanargand-first-break.json` starts from ordinary bank 0070 in
+scene 6165 at story 187. Django enters sword range while the claws
+are high. Two pairs of hits cut the central target from 8,004 to
+7,316 HP and force its first break. Django moves east as Vanargand
+goes up for the descent. The 237-poll fight has four contacts from
+four attempts, zero damage, zero exposure and zero healing. Django
+keeps 460/460 life. Both claws are active at the opening of mode 1.
+
+The measured interval begins at poll 1741. All 253 native samples
+agree on the state, mode, HP and break counter. The independent
+projection agrees across 1,996 polls. Both engines close in scene
+6165, story 187, at (1600, 256, 1312) with neutral keys and all three
+presence bits. The port records 1,188 function entries. See the
+4.23-second clip at `build/pilot/video/vanargand-first-break.mp4`.

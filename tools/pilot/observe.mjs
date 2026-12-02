@@ -110,6 +110,24 @@ export function enemies(g) {
         interruptible: Boolean(a.flags & 16) || a.interruptLock > 0, flags: a.flags,
         tell: name(g, callback) });
     }
+    if (task.update === 'Vanargand_Update') {
+      const a = g.at(id, 'struct VanargandPairAttack');
+      if (a.health <= 0 || (a.flags & 2)) continue;
+      const part = a.part, center = part.collider;
+      const targets = [];
+      if (a.pair) for (let side = 0; side < 2; side++) {
+        const half = a.pair.halves[side], c = half.damageCollider;
+        if (half.health > 0) targets.push({ id: c.$addr, side, ...point(c.position),
+          life: half.health, maxLife: half.maxHealth, active: Boolean(half.active),
+          vulnerable: !(c.flags & 4), state: half.requestedState, stateFrame: half.stateTimer,
+          phase: half.actionCounters[0], phaseFrame: half.actionCounters[1] });
+      }
+      out.set(id, { id, kind: 'Vanargand', ...point(center.position), life: a.health,
+        mode: a.mode, phase: a.actionPhase, phaseFrame: a.actionTimer, state: a.state, stateFrame: a.callbackFrame,
+        flags: a.flags, vulnerable: !(center.flags & 4), hitLock: part.contactCooldown,
+        breaks: part.breaks, targets,
+        tell: name(g, a.stateCallback) });
+    }
     if (task.update === 'MuspellHead_UpdateState') {
       const a = g.at(id, 'struct MuspellHead');
       if (a.health <= 0 || a.dead) continue;

@@ -37,6 +37,7 @@ node tools/pilot/run.mjs play tools/pilot/segments/ratatosk-orbit-counter.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/ratatosk-clone-counter.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/ratatosk-sun-orb.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/ratatosk-full-battle.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/vanargand-first-break.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-side-door.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ghoul.mjs
 node tools/pilot/run.mjs replay build/pilot/hresvelgr-first-gust/movie.json
@@ -135,6 +136,9 @@ then withdraws before the clones approach.
 The full battle interrupts the clone relocation, then waits for each
 orb placement and lands one strike while the collider is open. It
 keeps one score through the dialogue and arrival at story 172.
+The Vanargand observation reports the central collider and both claws,
+including their health, position and attack phase. The first-break take
+forces the descent and steps outside its landing before it hits.
 Clips play at normal speed. Most start at the first action caption in the
 measured segment and run for up to a minute. Full-battle clips use excerpts
 from across the encounter.
