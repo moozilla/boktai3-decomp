@@ -46,6 +46,25 @@ build/venv/bin/python tools/portcov/rebuild.py -j2 --only '^auto/solar-bank-depo
 node tools/portcov/verify-scene-outcome.mjs tools/portcov/recipes/solar-bank-deposit.json build/port/game/game-blocks.wasm
 ```
 
+### Cancellation and withdrawal
+
+[Recipe](../tools/portcov/recipes/solar-bank-withdrawal.json) opens the
+same native booth, holds Left through all three repeat stages, and
+cancels the preview with B. It reopens amount entry and confirms a
+282-unit withdrawal. A 149-poll hold exercises the per-frame ten-unit
+increments after the first two repeat stages.
+
+| Poll | Scene | Wallet | Bank |
+| ---: | ---: | ---: | ---: |
+| 2198 | 2147 | 960 | 4137 |
+| 2391 | 2147 | 960 | 4137 |
+| 2435 | 2147 | 960 | 4137 |
+| 2641 | 2147 | 1242 | 3855 |
+| 2931 | 2146 | 1242 | 3855 |
+
+Both engines agree through poll 2931 and verify all five observations.
+The combined wallet and bank balance stays at 5097.
+
 ## Dark Loan
 
 [Recipe](../tools/portcov/recipes/dark-loan-borrow.json) uses the same checkpoint
@@ -777,7 +796,7 @@ paired entries include `Storage_FindEquippedItemSlot`,
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
 Otenko's ending, Trinity's Hresvelgr warning, the Pile Parts return, and
