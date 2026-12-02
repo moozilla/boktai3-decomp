@@ -26,6 +26,7 @@ incomplete run.
 | `lane9-solar-calibration-timeout.json` | Open Options and start sensor calibration at raw solar 0. Both engines show timeout text 9742 at poll 1925 and preserve the original EEPROM baseline of -2. |
 | `lane9-clock-region-confirm.json` | In Region Settings, press R and confirm Niigata. Region 9 reaches EEPROM and the clock uses sunrise 05:39 and sunset 17:28. |
 | `lane9-clock-region-cancel.json` | Press B after the same page change. The region task exits and retains Tokyo's region 6, sunrise 05:36, and sunset 17:25. The EEPROM matches the supplied bank checkpoint. |
+| `lane9-first-boot-settings.json` | On an empty cartridge, complete the calibration timeout, edit the clock from 12:00 to 12:01, and accept Tokyo. Both engines write the first checksummed header with baseline 230 and region 6. |
 
 The base ledger replay of the link recipes includes the original
 `TitleDisplay_Update` (081EAB64), `ModeMenu_Update` (081EB8E0),
@@ -201,6 +202,23 @@ selected slot in each engine's changed 8 KiB EEPROM image. The existing
 engines. The saved scene is 4025, entrance 8, story 114, with life 280.
 The port's EEPROM SDK replacements keep their replacement attribution.
 
+## First boot without a save
+
+Power on with no battery checkpoint at fixed UTC noon. Raw solar 0
+leaves the default baseline at 230 after timeout text 9742. In the date
+menu, move Right four times, press Up to change the minute to 1, and
+press Start. The region menu opens with Tokyo (region 6) selected.
+Confirm to reach scene 1470. The game clock reads November 18, 2005
+at 12:01 at closing poll 1540.
+
+The ordinary replay uses `save: null`. For header inspection the
+observer attaches a backing file filled with 8 KiB of FF bytes to
+both engines. The ROM's live observations match its replay without
+that backing file. The observer validates the header checksum, and
+both engines produce identical EEPROM files with the save slots
+still erased. Paired entries include `GameState_LoadSessionOrInitDefaults`
+(08225448), `DateMenu_Update` (081DEC2C), and `Save_WriteHeader` (0822BB7C).
+
 ## RTC-driven doll dialogue
 
 Checkpoint 0017 starts with the Otenko doll already tracked. The movie
@@ -266,6 +284,7 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-calibrati
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-calibration-offset.diagnostic build/lane9/calibration-offset-verify
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-region-confirm.json build/lane9/region-confirm-verify
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-region-cancel.json build/lane9/region-cancel-verify
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-first-boot-settings.json build/lane9/first-boot
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-bright-edge.diagnostic build/lane9/solar
 build/venv/bin/python tools/portcov/diagnostics/lane9_solar_timing.py
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-february-edge.diagnostic build/lane9/rtc-carry

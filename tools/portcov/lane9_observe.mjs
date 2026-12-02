@@ -32,6 +32,9 @@ const weekdayFields = [scene, [0x02000700, 2, 0x28c], [0x03005438, 1], ...messag
 const moonFields = [scene, [0x02000708, 1, 0x171], [0x0300543e, 1], [0x03005446, 1], ...messageFields];
 const calibrationFields = [[0x030053f8, 4, 4], [0x03006a48, 4], ...messageFields];
 const regionMenu = 0x030052d8; // gTaskLists[11].head
+const firstBootFields = [scene, [0x030053f8, 4, 4], [0x030053f8, 4, 0x18],
+  [0x03005430, 4], [0x03005434, 2], [regionMenu, 4], [regionMenu, 4, 0x1c],
+  [regionMenu, 1, 0x26], [regionMenu, 4, 0x6d8], [regionMenu, 4, 0x6fc], ...messageFields];
 const regionFields = [[0x030053f8, 4, 0x18], [0x0300543a, 2], [0x0300543c, 2],
   [0x03005448, 4], [0x0300544c, 4], [0x03005450, 4], [regionMenu, 4, 0x1c], [regionMenu, 1, 0x26], [regionMenu, 4]];
 const regionNavigation = { startPage: 2, startSelection: 6, nextPage: 3, nextSelection: 9, exited: true };
@@ -87,9 +90,36 @@ function regionAtEnd(rows) {
     region, sunrise: [rise & 0xff, rise >> 8], sunset: [set & 0xff, set >> 8], latitude, longitude, zone };
 }
 
+function firstBootAtEnd(rows) {
+  const [, baselineBefore, regionBefore] = rows[100];
+  const [table, index] = rows[1113].slice(-2);
+  const oldTime = rows[1363][4];
+  const [minuteCursor, initialMinute] = rows[1363].slice(8);
+  const editedMinute = rows[1413][9];
+  const [page, selected] = rows[1528].slice(6);
+  const [sceneId, baseline, region, date, time, menu] = rows.at(-1);
+  return { baselineBefore, regionBefore, timeoutText: messageId(table, index), oldTime,
+    minuteCursor, initialMinute, editedMinute, page, selected, menuClosed: menu === 0,
+    sceneId, baseline, region, date, time };
+}
+
 // The emulator reverses bytes in each 8-byte EEPROM block.
 const readCalibrationBattery = battery => ({ batteryBaseline: battery.readInt32BE(0) }); // header +4
 const readRegionBattery = battery => ({ batteryRegion: battery.readUInt32BE(28) }); // header +0x18
+
+function readFirstBootBattery(battery) {
+  const headerBytes = 0x28;
+  let xor = 0, sum = 0;
+  for (let offset = 0; offset < headerBytes; offset += 2) {
+    const word = battery.readUInt16BE(offset);
+    xor ^= word;
+    sum += word;
+  }
+  const headerValid = battery.readUInt16BE(46) === xor && battery.readUInt16BE(44) === (sum & 0xffff) &&
+    battery.readUInt16BE(42) === headerBytes && battery.readUInt16BE(40) === 0xffff;
+  return { ...readCalibrationBattery(battery), ...readRegionBattery(battery), headerValid,
+    dataAreaErased: battery.subarray(headerBytes + 8).every(byte => byte === 0xff) };
+}
 
 const cases = {
   'lane9-link-local': {
@@ -231,6 +261,16 @@ const cases = {
       latitude: 2336358, longitude: 9158656, zone: 0, batteryRegion: 6, batteryChanged: false },
     readSetting: readRegionBattery,
   },
+  'lane9-first-boot-settings': {
+    fields: firstBootFields,
+    polls: 1541,
+    outcome: firstBootAtEnd,
+    expected: { baselineBefore: 230, regionBefore: 0, timeoutText: 9742, oldTime: 12,
+      minuteCursor: 4, initialMinute: 0, editedMinute: 1, page: 2, selected: 6, menuClosed: true,
+      sceneId: 1470, baseline: 230, region: 6, date: 0x20051118, time: 0x010c,
+      batteryBaseline: 230, batteryRegion: 6, headerValid: true, dataAreaErased: true, batteryChanged: true },
+    readSetting: readFirstBootBattery,
+  },
   'lane9-rtc-february-edge': {
     fields: rtcFields,
     polls: 173,
@@ -280,10 +320,13 @@ const changes = (recipe.solar ?? []).map(([frame, value]) => {
   assert(tick >= 0, 'Sensor change is after the closing poll');
   return [tick, value];
 });
-const save = path.join('build/saves', recipe.save.checkpoint + '.sav');
-const originalBattery = fs.readFileSync(save);
-assert.equal(createHash('sha256').update(originalBattery).digest('hex'), recipe.save.sha256);
 fs.mkdirSync(out, { recursive: true });
+const blank = recipe.save === null;
+const save = blank ? path.join(out, 'blank.sav') : path.join('build/saves', recipe.save.checkpoint + '.sav');
+const originalBattery = blank ? Buffer.alloc(8192, 0xff) : fs.readFileSync(save);
+// Attach a fresh blank backing file so mGBA flushes the first written header for inspection.
+if (blank) fs.writeFileSync(save, originalBattery);
+else assert.equal(createHash('sha256').update(originalBattery).digest('hex'), recipe.save.sha256);
 
 function checkBattery(battery) {
   assert.equal(battery.length, 8192, 'Incorrect EEPROM size');
