@@ -290,7 +290,8 @@ paired trace enters `DeckCannon_OnProjectileCollision`,
 
 [Flame Armor victory](../tools/portcov/recipes/bank0039-flame-victory.json)
 starts outside the arena at story 127. After entering 4579, instance 94
-appears at poll 1894 with 1,482 HP. Sword attacks lower it to 900 HP.
+appears at poll 1894 with 1,482 HP. Open with sword attacks and bring
+it down to 900 HP.
 Use a healing item and switch the Gun Del Sol to Frost during the
 fight. The boss crosses zero HP at poll 7365 and leaves the registry
 at poll 7434. Both engines advance to story 128 at poll 7494 and finish
@@ -307,3 +308,16 @@ rope lifts the player to y 1192 as the scene changes to 4716 at poll
 Both engines reach the neutral closing poll 3384 at (1152, 512, 1146)
 with 280 life and story 131. This route also enters `Screamer_Create`
 and `Screamer_Destroy` on both engines.
+
+## Cloud Armor defeat
+
+[Cloud Armor finish](../tools/portcov/recipes/bank0042-cloud-finish.json)
+starts on the eastern side of scene 4729. Cross the eastern ramp and
+the saved block arrangement, then follow the western ramp to the
+southern exit. In 4787, instance 89 appears with 1,520 HP at poll
+2821. Use the Earth lens and a healing item during the fight. The
+boss crosses zero HP at poll 5756 and leaves the actor registry by
+poll 5825. Story advances to 132 at poll 5885. Both engines finish at
+(1761, 512, 1951) with 280 life at poll 6564. The trace witnesses
+`Armor_UpdateStrafeFaster`, `Armor_UpdateDelayedTrackingModeThree`,
+and `Armor_UpdateRandomFlankAction42`.
