@@ -1,3 +1,4 @@
+#include "scene/terrain/terrain_collision.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "global.h"
 #include "scene/actor/scene_actor_reset.h"
@@ -123,7 +124,7 @@ s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct Scene
 
 void SceneActorReaction_ApplyHitResponse(void *, u32, struct ContactPosition *, u32, u32, u32);
 
-s32 Ivy_FindAdjacentTarget(struct ChaseActor *, s32);
+struct SceneActorBody *Ivy_FindAdjacentTarget(struct ChaseActor *, s32);
 
 void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame);
 
@@ -1228,13 +1229,9 @@ void *SceneActor_FindNearbyPlayerTarget(struct ChaseActor *actor);
 
 struct ChaseActor *SceneActorRegistry_FindNearestCategoryActor(const struct ContactPosition *);
 
-/* Row stride of the current terrain map, in cells. */
-
-#define MAP_WIDTH (*(s16 *)(gTerrainMap->cells + 4))
-
-static inline struct SceneActorBody *Keep(struct ChaseActor *actor, struct SceneActorBody *target)
+static inline struct SceneActorBody *Ivy_BindAdjacentTarget(struct ChaseActor *actor, struct SceneActorBody *target)
 {
-    actor->base.tracking.target = (u32)target;
+    actor->base.tracking.target = (void *)target;
     return target;
 }
 
@@ -1251,7 +1248,7 @@ static inline u32 CellIndex(const struct ContactPosition *position)
  * cell next to the actor (mode 1: any side, turning to face it; otherwise the side it faces).
  * Stores the result at +0xDC. */
 
-s32 Ivy_FindAdjacentTarget(struct ChaseActor *actor, s32 mode)
+struct SceneActorBody *Ivy_FindAdjacentTarget(struct ChaseActor *actor, s32 mode)
 {
     s32 best = actor->base.tracking.limit;
     struct ChaseActor *other;
@@ -1282,37 +1279,37 @@ s32 Ivy_FindAdjacentTarget(struct ChaseActor *actor, s32 mode)
     if (mode == 1) {
         if (actor->base.terrainCell + 1 == cell) {
             actor->base.body.direction = 0;
-            return Keep(actor, target);
+            return Ivy_BindAdjacentTarget(actor, target);
         }
         if (actor->base.terrainCell - 1 == cell) {
             actor->base.body.direction = 0x80;
-            return Keep(actor, target);
+            return Ivy_BindAdjacentTarget(actor, target);
         }
-        if (actor->base.terrainCell + MAP_WIDTH == cell) {
+        if (actor->base.terrainCell + ((const struct TerrainGrid *)gTerrainMap->cells)->width == cell) {
             actor->base.body.direction = 0x40;
-            return Keep(actor, target);
+            return Ivy_BindAdjacentTarget(actor, target);
         }
-        if (actor->base.terrainCell - MAP_WIDTH == cell) {
+        if (actor->base.terrainCell - ((const struct TerrainGrid *)gTerrainMap->cells)->width == cell) {
             actor->base.body.direction = 0xC0;
-            return Keep(actor, target);
+            return Ivy_BindAdjacentTarget(actor, target);
         }
     } else {
         switch (((actor->base.body.direction + 0x20) >> 6) & 3) {
             case 0:
                 if (actor->base.terrainCell + 1 == cell)
-                    return Keep(actor, target);
+                    return Ivy_BindAdjacentTarget(actor, target);
                 break;
             case 1:
-                if (actor->base.terrainCell + MAP_WIDTH == cell)
-                    return Keep(actor, target);
+                if (actor->base.terrainCell + ((const struct TerrainGrid *)gTerrainMap->cells)->width == cell)
+                    return Ivy_BindAdjacentTarget(actor, target);
                 break;
             case 2:
                 if (actor->base.terrainCell - 1 == cell)
-                    return Keep(actor, target);
+                    return Ivy_BindAdjacentTarget(actor, target);
                 break;
             case 3:
-                if (actor->base.terrainCell - MAP_WIDTH == cell)
-                    return Keep(actor, target);
+                if (actor->base.terrainCell - ((const struct TerrainGrid *)gTerrainMap->cells)->width == cell)
+                    return Ivy_BindAdjacentTarget(actor, target);
                 break;
         }
     }
