@@ -102,6 +102,9 @@ The Nidhoggr recipe defeats the interior form by spacing each sword attack
 until its damage collider opens.
 The exterior recipes clear both waves between sweeps, then cross the
 temporary bridge to finish the weak points and reach the interior.
+The typed Nidhoggr observation distinguishes the deck and interior forms.
+On deck it includes the current behavior, bridge phase, and each living
+part or weak point's position, HP and collider state.
 Clips start at the first action caption in the measured segment and
 play at normal speed for up to one minute.
 The ledger recipes and reviewed endpoints are listed in [Pilot coverage

@@ -20,6 +20,30 @@ export function player(g) {
       frame: weapon.frame, lens: weapon.lens }, sun: game.unk876 };
 }
 
+function deckNidhoggr(g, a) {
+  // The damage callback maps separate sprite rows to the nine HP slots
+  // during each cannon phase. The suspended body uses rows zero and one.
+  const opening = [2, 3, 8].includes(a.mode);
+  const second = [4, 5, 9].includes(a.mode);
+  const rows = opening ? [6, 7, 8, 9, 14, 15, 16, 17, 19] :
+    second ? [2, 3, 4, 5, 10, 11, 12, 13, 18] : a.mode === 6 ? [0, 1] : [];
+  const health = a.mode === 6 ? a.groupHp : a.hp;
+  const targets = rows.flatMap((row, slot) => {
+    const life = health[slot];
+    if (life <= 0) return [];
+    const body = a.colliders[row];
+    const origin = body.position, offset = body.offset;
+    return [{ id: body.$addr, slot, kind: a.mode === 6 ? 'weak point' : 'attack part',
+      x: origin.x + offset.x, y: origin.y + offset.y, z: origin.z + offset.z, life,
+      phase: a.partState[row], phaseFrame: a.rowCounter[row], vulnerable: !(body.flags & 4) }];
+  });
+  return { id: a.$addr, kind: 'Nidhoggr', form: 'deck', ...point(a.pos),
+    life: a.life, maxLife: a.maxLife, mode: a.mode, phase: a.state, phaseFrame: a.timer,
+    tell: a.mode < 19 ? name(g, g.u32(0x0824f5c0 + 4 * a.mode)) : null,
+    bridgePhase: a.suspendedState,
+    attackActive: Boolean(a.attackActive), targets };
+}
+
 export function enemies(g) {
   const out = new Map();
   for (const a of g.lib.enemies()) {
@@ -52,10 +76,14 @@ export function enemies(g) {
         mode: a.state, phase: a.phase, phaseFrame: a.timer, animation: a.animationIndex, facing: a.facing8,
         flags: a.flags, tell: name(g, a.stateCallback) });
     }
+    if (task.update === 'Nidhoggr_Update') {
+      const a = g.at(id, 'struct Nidhoggr');
+      if (a.life > 0) out.set(id, deckNidhoggr(g, a));
+    }
     if (task.update === 'NidhoggrDuel_Update') {
       const a = g.at(id, 'struct GridAttackActor');
       if (a.locked || a.health <= 0) continue;
-      out.set(id, { id, kind: 'Nidhoggr', ...point(a.transform.position), life: a.health, maxLife: a.maxHealth,
+      out.set(id, { id, kind: 'Nidhoggr', form: 'interior', ...point(a.transform.position), life: a.health, maxLife: a.maxHealth,
         facing: a.facing8, mode: a.action, phase: a.state, phaseFrame: a.timer, stage: a.stage,
         hitLock: a.stun, vulnerable: !(a.damageCollider.flags & 4), flags: a.flags, tell: name(g, a.callback) });
     }

@@ -268,6 +268,10 @@ test('a deck cannon credits the swing only when its cooldown allows it to fire',
     host.run(function* (p) {
       yield* p.continueSave();
       yield* p.wait(20);
+      const boss = () => p.observe().enemies.find(e => e.kind === 'Nidhoggr' && e.form === 'deck');
+      assert.equal(boss().life, 6609);
+      assert.equal(boss().tell, 'Nidhoggr_UpdateEntrance');
+      assert.deepEqual(boss().targets, []);
       p.beginSegment();
       p.checkpoint('entry');
       const swing = function* () {
@@ -280,9 +284,16 @@ test('a deck cannon credits the swing only when its cooldown allows it to fire',
       assert.equal(reloading.connected, 0);
       p.rewind('entry');
       yield* p.wait(214);
+      const opened = boss();
+      assert.equal(opened.tell, 'Nidhoggr_UpdateFirstPartPhase');
+      assert.deepEqual(opened.targets.map(part => [part.slot, part.life]),
+        [[0, 291], [1, 291], [2, 291], [3, 291], [8, 291]]);
+      assert.ok(opened.targets.every(part => Number.isInteger(part.z) && Number.isInteger(part.phase)));
       const ready = yield* swing();
       assert.equal(ready.strikes, 1);
       assert.equal(ready.connected, 1);
+      assert.ok(yield* p.until(() => boss().life < opened.life, 100));
+      assert.ok(boss().targets.length < opened.targets.length);
     });
   } finally {
     fs.rmSync(path.join(out, 'battery.sav'), { force: true });
