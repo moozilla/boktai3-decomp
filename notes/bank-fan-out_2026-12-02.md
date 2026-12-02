@@ -162,3 +162,11 @@ dialogue until its motion is under way. At closing poll 8246 the same
 actor is at (85329824, 0, 248628) with 1,000 HP. The paired trace enters
 `SceneMover_InterpolateScreenX` (081EEE34) and
 `VanargandHead_UpdateHitSensitiveDeparture`.
+
+[Vanargand head teardown and return](../tools/portcov/recipes/bank0071-vanargand-departure.json)
+extends that movie through script-driven teardown and recreation in 6322.
+The shared registry has the moving instance at poll 8246 and is empty at
+poll 9000. A second instance, ID 80, has 1,000 HP and the initial fixed-point
+position at poll 11115. This interval exercises
+`VanargandHead_RemoveSprites`, `VanargandHead_OnDestroy`, and
+`VanargandHead_DestroyEffectPool` on both engines.
