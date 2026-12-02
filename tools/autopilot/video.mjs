@@ -3,7 +3,7 @@
 // current skill and goal along the bottom, the planned route as dots.
 //
 //   node tools/autopilot/video.mjs RUN_DIR/movie.json OUT.mp4 [--logs DIR,DIR...] [--seconds 60]
-//        [--clips A-B:S,C-D:T,...] [--label TEXT] [--trail]
+//        [--clips A-B:S,C-D:T,...] [--label TEXT] [--trail] [--audio]
 //
 // The movie is replayed on the port with the PPU on; every Nth frame (N chosen so
 // the run fits --seconds at 30 fps) is piped as raw RGB into ffmpeg, so no frame
@@ -13,7 +13,7 @@
 // long run can show its highlights; the PPU only renders inside the clips.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { openSession } from '../../port/agent/session.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -29,6 +29,10 @@ const seconds = +opt('--seconds', 60), fps = 30;
 const clips = opt('--clips') ? opt('--clips').split(',').map((c) => { const [r, secs] = c.split(':'); const [a, b] = r.split('-').map(Number); return { a, b, step: Math.max(1, Math.ceil((b - a) / (+secs * fps))) }; })
   : [{ a: 0, b: run.movie.length, step: Math.max(1, Math.ceil(run.movie.length / (seconds * fps))) }];
 const clipAt = (n) => clips.find((c) => n >= c.a && n < c.b);
+const audio = args.includes('--audio') && clips.every(c => c.step === 2);
+const videoPath = audio ? outPath + '.silent.mp4' : outPath;
+const sound = [];
+let sampleRate;
 let written = 0;
 
 // 3x5 font: each glyph is 5 rows of 3 bits.
@@ -112,12 +116,20 @@ const describe = (e) => {
 };
 
 const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-filter_threads', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '240x160', '-r', String(fps), '-i', '-',
-  '-vf', 'scale=720:480:flags=neighbor', '-c:v', 'libx264', '-preset', 'veryfast', '-threads', '1', '-pix_fmt', 'yuv420p', '-crf', '20', outPath], { stdio: ['pipe', 'inherit', 'inherit'] });
+  '-vf', 'scale=720:480:flags=neighbor', '-c:v', 'libx264', '-preset', 'veryfast', '-threads', '1', '-pix_fmt', 'yuv420p', '-crf', '20', videoPath], { stdio: ['pipe', 'inherit', 'inherit'] });
 const encoded = new Promise((resolve, reject) => {
   ff.once('error', reject);
   ff.once('close', (code) => code === 0 ? resolve() : reject(new Error(`ffmpeg exited with status ${code}`)));
 });
-const s = await openSession({ save: run.save || undefined, solarLog: run.solar, render: true, print: () => {}, lib: [path.join(ROOT, 'port/agent/lib')] });
+const s = await openSession({ save: run.save || undefined, solarLog: run.solar, render: true, print: () => {},
+  lib: [path.join(ROOT, 'port/agent/lib')],
+  onAudio: audio ? (samples, rate, frame) => {
+    if (!clipAt(frame - 1)) return;
+    sampleRate ??= rate;
+    if (rate !== sampleRate) throw new Error('Sound sample rate changed within the selected clips');
+    sound.push(Buffer.from(samples.buffer));
+  } : undefined,
+});
 const end = Math.min(run.movie.length, Math.max(...clips.map((c) => c.b)));
 let ei = 0, caption = 'power on', route = null, routeScene = null;
 let trail = [], trailScene;
@@ -173,4 +185,16 @@ s.run(function* (g) {
 });
 ff.stdin.end();
 await encoded;
+if (audio && sound.length) {
+  // The source runs at the GBA's VBlank rate. Advance audio at the same
+  // 60-frame pace used by the two-frame video sampler.
+  const rate = Math.round(sampleRate * 60 * 280896 / 16777216);
+  const mux = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', videoPath,
+    '-f', 's16le', '-ar', String(rate), '-ac', '2', '-i', '-', '-c:v', 'copy',
+    '-c:a', 'aac', '-af', 'apad', '-shortest', outPath], { input: Buffer.concat(sound), stdio: ['pipe', 'inherit', 'inherit'] });
+  if (mux.error || mux.status !== 0) throw mux.error ?? new Error(`ffmpeg audio mux exited with status ${mux.status}`);
+  fs.unlinkSync(videoPath);
+} else if (audio) {
+  fs.renameSync(videoPath, outPath);
+}
 console.log(`${outPath}: ${Math.round(written / fps)} s, ${clips.map((c) => `${c.a}-${c.b} every ${c.step}`).join(', ')}`);

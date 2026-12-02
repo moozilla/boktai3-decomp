@@ -88,5 +88,6 @@ facing, motion, sun and the recipe's extra witnesses at each poll.
 Coverage is taken on a fresh port replay from power-on through the final
 recorded frame, including title and Continue. This excludes all rewound play.
 The output directory contains `movie.json`, `harness.txt`, `coverage.json`
-and `report.json`. The renderer writes kept videos in `build/pilot/video/`.
+and `report.json`. The renderer writes kept videos in `build/pilot/video/`
+with port audio when the clip runs at normal speed.
 Only code, tactics, and recipes belong in Git.

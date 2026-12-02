@@ -102,6 +102,9 @@ export async function replay(run, out, { wasm, verify = true } = {}) {
   const raw = fs.readFileSync(path.join(romOut, 'ticks.bin'));
   const size = regions.reduce((n, field) => n + field.size, 0);
   const recordSize = size + 2;
+  if (raw.length % recordSize !== 0) {
+    return { match: false, difference: 'ROM capture ends with a partial input sample', coverage: coverage.length, readFrames };
+  }
   const bytes = Buffer.alloc(Math.floor(raw.length / recordSize) * size);
   const memory = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
   const romKeys = [];

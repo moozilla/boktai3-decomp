@@ -53,7 +53,7 @@ export async function openSession(opts = {}) {
   let render = !!opts.render;
   const out = opts.print || ((s) => process.stderr.write(s + '\n'));
 
-  let ex = null, memory = null, g = null, frameNo = 0, lastPixels = 0;
+  let ex = null, memory = null, g = null, frameNo = 0, lastPixels = 0, sound = null;
   let script = null, replay = null, stopped = null, pending = null, stepping = false;
   const movie = (opts.movie || []).slice();  // movie[n] = keys returned for frame n; opts.movie replays first
   const session = {};
@@ -63,6 +63,7 @@ export async function openSession(opts = {}) {
       frameNo = n;
       g.syncFrame(n);
       lastPixels = ptr;
+      if (sound) { opts.onAudio(sound.samples, sound.rate, n); sound = null; }
       if (opts.onFrame) opts.onFrame(n);
       if (solarAt.has(n) && solarAt.get(n) !== solar) { solar = solarAt.get(n); ex.port_game_set_solar(solar); }
       let keys;
@@ -94,7 +95,9 @@ export async function openSession(opts = {}) {
       movie[frameNo] = keys;
       return keys;
     },
-    audio() {},
+    audio(ptr, frames, rate) {
+      if (opts.onAudio) sound = { samples: new Int16Array(memory.buffer, ptr, frames * 2).slice(), rate };
+    },
     hook(kind, address) { if (g) g.dispatch(kind, address); },
     log(msg, value) { out(`[game] ${cstr(msg)} 0x${(value >>> 0).toString(16)}`); },
     fatal(msg, value) { out(`[fatal] ${cstr(msg)} 0x${(value >>> 0).toString(16)}`); },
@@ -109,6 +112,7 @@ export async function openSession(opts = {}) {
 
   function boot() {
     frameNo = 0;
+    sound = null;
     const instance = new WebAssembly.Instance(module, imports);
     ex = instance.exports;
     memory = ex.memory;
