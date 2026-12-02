@@ -59,6 +59,11 @@ const fields = {
     { name: 'chapter', base: GAME_VARIABLES, offset: 0x29f, bytes: 1, read: 'readUInt8' },
     { name: 'controllerPresent', pointer: SCRIPTED_ACTOR_CONTROLLER, bytes: 4, read: 'readUInt32LE' },
   ],
+  'lifeless-town-trinity-v1': [
+    scene,
+    { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' },
+    { name: 'talkFlag', base: SCRIPT_LOCALS, offset: 0xf0, bytes: 1, read: 'readUInt8' },
+  ],
 };
 
 function expand(runs) {

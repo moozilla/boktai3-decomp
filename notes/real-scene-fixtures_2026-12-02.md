@@ -375,11 +375,28 @@ entries include initialization, animation dispatch, resource lifetime
 checks, and destruction. The outcome records controller presence so
 allocated memory addresses can differ.
 
+## Trinity after the Count
+
+[Recipe](../tools/portcov/recipes/lifeless-town-trinity-after-count.json)
+uses checkpoint 0014, story 55, in scene 3254. GCL 3257 places
+Trinity as kind 27, instance `F1C1`, with initial behavior 8 through
+registry key `8EA3`. The paired replay reaches
+MessageActor_WaitForState4A and StoryCharacter_StartAndMaybeFinishAnim
+in the two story character dispatch tables.
+
+The player advances the opening dialogue and approaches Trinity. GCL
+3259 toggles its conversation flag on the first and second prompts.
+The second prompt advances to GCL 3260. Both engines agree on the
+opening sequence step and return to idle, then on the conversation
+flag setting at poll 3596 and clearing at poll 3826. The final
+dismissal and closing state match through poll 4018.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko)$'`.
-For finance, switches, the coach, Storage, Kuro, and the Options tutorial, run
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count)$'`.
+For finance, switches, the coach, Storage, Kuro, the Options tutorial,
+and Trinity, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 six boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
