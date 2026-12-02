@@ -206,6 +206,13 @@ story 191 at poll 4107. The next poll enters scene 6587. At poll 4113
 the field player is live at (1856, 256, 1431) with life 460. The two
 engines reached the neutral closing poll 6427 with that state.
 
+[Credits to epilogue](../tools/portcov/recipes/bank0086-credits-watch.json)
+starts at the credits in 6595. Keep the controls neutral after Continue.
+The credits finish at poll 8450 and the game enters 6612. The field
+player returns at poll 8455. Both engines close at poll 8987 with story
+192, 460 player life, and Otenko at (1273, 1024, 2859). The paired
+trace includes `TextSequence_ReturnZero` and `PaletteTransition_CopyBanks`.
+
 [Best ending results](../tools/portcov/recipes/bank0085-results-confirm.json)
 starts at story 192 in 6612 with Otenko present. The epilogue advances
 to story 193 at poll 4483 and releases the field player at poll 4484.
