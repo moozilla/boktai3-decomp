@@ -24,3 +24,17 @@ north lane while he is south and equip the sword when Solar Trance
 ends. Start two single swings as soon as the landing animation begins.
 Starting thirty polls later let the frost catch Django for 34 life.
 The earlier pair connects and triggers the last phase at 402 HP.
+
+When the last dialogue releases movement, step south from the northeast
+landing to z1752. Waiting at the landing exposes Django to the nearest
+orb. Stepping as far as z1788 puts him in the blast after the orb is
+thrown. Return north as the ring breaks. A touch during the timed guard
+draws the lunge. Strike as it becomes `Sabata_UpdatePursuitSpin`.
+The active spin halves sword damage and reaches beyond the blade.
+
+Follow the east lane to z3460 while Sabata sets up the second ring in
+the south. Run north just as the spin throws an orb. Once clear, turn
+back toward the next landing from the north. The same guard touch and
+lunge counter bring Sabata from 233 HP to 148 HP. Standing on the east
+lane through the thrown orb costs 40 life. The selected take clips the
+first pursuit spin once for 20 life and clears both volleys.

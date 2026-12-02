@@ -28,6 +28,15 @@ Two hits on the next landing bring Sabata below 403 HP and trigger
 the final phase without damage or exposure to Django. The 1,176-poll
 segment agrees with the ROM from boot through all 5,952 polls.
 
+The final-phase take clears the first orb ring by stepping south
+immediately after dialogue. A guard touch and three sword contacts
+force Sabata away with 233 HP. Django crosses the first pursuit spin
+once for 20 life. The second ring is in the south. Django leaves its
+east side as the boss throws, then approaches again from the north.
+Another guard touch and one counter bring Sabata to 148 HP. The
+1,232-poll segment scores six contacts, 11 attack-area frames, and
+zero healing. The original ROM agrees from boot through 7,184 polls.
+
 The full Nidhoggr interior duel starts from ordinary bank 0046 at scene
 4915. Walking straight to the south edge of Saber range gives enough time
 to attack before the grid is armed. One 127-damage hit closes the damage

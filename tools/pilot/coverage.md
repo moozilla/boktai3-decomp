@@ -217,3 +217,20 @@ active life 145, position (4076, 512, 3698), neutral keys and all three
 presence bits. The ledger projection agrees across 3,657 polls. The
 standalone checks also include the Sun Gauge, Hresvelgr's HP and Trinity's
 position and thorn hits. The clip is `build/pilot/video/hresvelgr-skylight.mp4`.
+
+## Sabata orb volleys
+
+`pilot-sabata-orb-volleys.json` loads bank 0033. The measured take starts
+after the ice-lane sequence, when Sabata has 402 HP. Django waits beyond
+the first ring, counters the lunge, and leaves the next thrown orb behind
+by sprinting north along the east lane. Sabata has 148 HP at the closing
+counter. Two of the six sword contacts draw a lunge without HP damage.
+The first pursuit spin costs 20 of Django's 280 life. The take uses no
+healing and records 11 attack-area frames in 1,232 measured polls.
+
+The measured start is poll 5950. At closing poll 7183, both engines show
+scene 4233, story 113, saved and active life 260, position (3145, 256, 3296),
+neutral keys and all three presence bits. The projection matches
+across 7,184 polls. The standalone proof also compares Sabata's HP at
+each measured poll. The 20.53-second clip is
+`build/pilot/video/sabata-orb-volleys.mp4`.
