@@ -14,10 +14,11 @@ const GAME_VARIABLES = 0x02000708;
 const FLOOR_SWITCH_MANAGER = 0x020001a8;
 const SCRIPTED_ACTOR_CONTROLLER = 0x020003c8;
 const SOLAR_ROOT_MANAGER = 0x02000258;
+const PILE_DRIVER = 0x020004a4;
 const INPUT = 0x08219b24;
 const ramSizes = new Map([
-  [GAME_STATE, 0x858], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
-  [SOLAR_ROOT_MANAGER, 0x4c0],
+  [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
+  [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4],
 ]);
 const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
 const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' };
@@ -100,6 +101,14 @@ const fields = {
     { name: 'trinityHits', base: SCRIPT_LOCALS, offset: 0x89, bytes: 1, read: 'readUInt8' },
     { name: 'warningActive', base: SCRIPT_LOCALS, offset: 0x221, bytes: 1, read: 'readUInt8', mask: 0x40 },
   ],
+  'ratatosk-pile-driver-v1': [
+    scene, story,
+    { name: 'resourceIndex', base: PILE_DRIVER, offset: 0x133a, bytes: 1, read: 'readUInt8' },
+    { name: 'phase', base: PILE_DRIVER, offset: 0x4fc, bytes: 2, read: 'readUInt16LE' },
+    { name: 'activeGenerators', base: PILE_DRIVER, offset: 0x1f, bytes: 1, read: 'readUInt8' },
+    { name: 'darkness', offset: 0x618, bytes: 4, read: 'readInt32LE' },
+    { name: 'sunLevel', offset: 0x876, bytes: 2, read: 'readInt16LE' },
+  ],
   'lost-paradise-carmilla-v1': [scene, cutsceneStep, story],
   'best-ending-otenko-v1': [scene, entrance, story, endingFlags],
   'credits-new-cycle-v1': [
@@ -136,10 +145,10 @@ function expand(runs) {
 const [recipePath, wasm] = process.argv.slice(2);
 assert(recipePath, 'Usage: verify-scene-outcome.mjs RECIPE [WASM]');
 const recipe = JSON.parse(fs.readFileSync(recipePath));
-const { save: spec, outcome, time, initialSolar: solar } = recipe;
+const { save: spec, outcome, time, initialSolar: solar, solar: solarLog = [] } = recipe;
 const layout = fields[outcome?.observer];
 assert(Array.isArray(layout), 'The recipe needs a known scene observer');
-assert(!recipe.commands?.length && !recipe.solar?.length, 'This observer expects controller input and a fixed sensor');
+assert(!recipe.commands?.length, 'This observer expects controller input without script commands');
 assert(/^\d{4}$/.test(spec?.checkpoint ?? ''), 'Expected a bank checkpoint');
 assert(Number.isFinite(Date.parse(time)) && Number.isInteger(solar) && solar >= 0 && solar <= 255,
   'The recipe must fix the clock and initial raw sensor');
@@ -150,7 +159,17 @@ assert.equal(createHash('sha256').update(fs.readFileSync(save)).digest('hex'), s
 const movie = expand(recipe.keyRuns);
 const keys = expand(recipe.tickKeyRuns);
 const skipped = new Set(recipe.skipPollFrames);
-assert.deepEqual(movie.filter((_, frame) => !skipped.has(frame)), keys, 'Recorded frame and poll inputs disagree');
+const pollFrames = movie.flatMap((_, frame) => skipped.has(frame) ? [] : [frame]);
+assert.deepEqual(pollFrames.map(frame => movie[frame]), keys, 'Recorded frame and poll inputs disagree');
+assert(Array.isArray(solarLog), 'Expected an array of solar sensor changes');
+for (let i = 0; i < solarLog.length; i++) {
+  const change = solarLog[i];
+  assert(Array.isArray(change) && change.length === 2, 'Expected a solar frame and reading');
+  const [frame, reading] = change;
+  assert(Number.isInteger(frame) && frame > (solarLog[i - 1]?.[0] ?? -1) && frame < movie.length,
+    'Solar changes must be ordered within the recorded frames');
+  assert(Number.isInteger(reading) && reading >= 0 && reading <= 255, 'Invalid raw sensor reading');
+}
 
 const samples = outcome.samples;
 assert(Array.isArray(samples) && samples.length >= 2, 'The outcome needs an initial and final state');
@@ -199,7 +218,7 @@ function check(engine, records) {
 setFlagsFromString('--wasm-enforce-bounds-checks');
 const port = Buffer.alloc((end - first) * width);
 let polls = 0;
-const session = await openSession({ wasm, save, time, solar, movie,
+const session = await openSession({ wasm, save, time, solar, solarLog, movie,
   print(line) {
     assert(!line.startsWith('[fatal]'), line);
   },
@@ -242,11 +261,19 @@ const regions = [
     pointer ? `${pointer.toString(16)}:${bytes.toString(16)}` :
       `${base.toString(16)}+${offset.toString(16)}:${bytes.toString(16)}`),
 ];
-const script = [
+const lines = [
   'trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
   `fasttick ${INPUT.toString(16)}`, `tickdump outcome ${first}:${end} ${regions.join(',')}`,
-  ...holdTicks(keys), '',
-].join('\n');
+];
+let start = 0;
+for (const [frame, reading] of solarLog) {
+  let stop = start;
+  while (stop < keys.length && pollFrames[stop] < frame) stop++;
+  if (stop === keys.length) break;
+  lines.push(...holdTicks(keys.slice(start, stop)), `lux ${reading}`);
+  start = stop;
+}
+const script = [...lines, ...holdTicks(keys.slice(start)), ''].join('\n');
 const scriptPath = path.join(out, 'harness.txt');
 fs.writeFileSync(scriptPath, script);
 runRom(scriptPath, out, { save, render: false, timeout: Math.max(45_000, movie.length * 20) });

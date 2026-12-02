@@ -910,15 +910,42 @@ The paired entries include `Ratatosk_FindPointNearestPlayer`,
 `Ratatosk_FindPointFarthestFromPosition`, `Ratatosk_ProcessDefeatState`,
 `Ratatosk_UpdateDefeatSequence`, and `Ratatosk_Destroy`.
 
+## Ratatosk's final Pile Driver
+
+[Recipe](../tools/portcov/recipes/ratatosk-pile-driver.json) uses
+checkpoint 0065 and the title Options menu. The player selects Solar
+Sensor Setting and captures a shade baseline of 231 at raw 232, then
+continues, defeats Ratatosk, and tells Otenko the sun is out. GCL 6183
+starts the resource-index-4 panel in scene 6195 at story 172.
+The raw sensor changes from 232 to 64 at frame 12805 as live play
+begins in the panel. The player heals and fires at the rig and a
+disabled generator while the active generators drain the coffin.
+
+| Poll | Scene | Story | Resource index | Phase | Active generators | Darkness | Sun |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 12785 | 6195 | 172 | 4 | 8 | 4 | 4000 | 0 |
+| 13081 | 6195 | 172 | 4 | 10 | 4 | 3772 | 10 |
+| 14109 | 6195 | 172 | 4 | 10 | 3 | 3175 | 10 |
+| 18327 | 6195 | 172 | 4 | 10 | 3 | 936 | 10 |
+| 20481 | 6195 | 172 | 4 | 10 | 2 | 149 | 10 |
+| 21551 | 6195 | 172 | 4 | 14 | 2 | 0 | 10 |
+
+Both engines match every v3 poll and all six named observations. The
+paired entries include `PileDriver_InitScheduledAction`,
+`PileDriver_TickHandleActionA`, `SceneEffect_CreateEntryTask`,
+`LinkEffect_UpdateEndpoints`, `LinkEffect_UpdateSecondOrb`, and
+`PileDriverRig_TickResourceDrain`. The scene observer replays the
+recorded sensor change at the first input poll for its frame.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|ratatosk-defeat|hresvelgr-first-exchange|hresvelgr-lift-arrival|hresvelgr-solar-roots|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|white-forest-trinity-wall|white-forest-axe-defeat|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|ratatosk-defeat|ratatosk-pile-driver|hresvelgr-first-exchange|hresvelgr-lift-arrival|hresvelgr-solar-roots|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|white-forest-trinity-wall|white-forest-axe-defeat|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
 Otenko's ending, Trinity's Hresvelgr warning, the Pile Parts return, and
 the credits save, Kuro's first visit, the Storage equipment move, and
-Hresvelgr's lift and Solar Roots, and Trinity's White Forest wall, run
+Hresvelgr's lift and Solar Roots, Trinity's White Forest wall, and Ratatosk's final Pile Driver, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 sixteen boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
