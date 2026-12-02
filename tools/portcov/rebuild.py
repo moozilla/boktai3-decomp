@@ -297,8 +297,14 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
                      f'{pct(len(rom_union), len(progress))} | +{100 * rom_gain / len(progress):.2f} pp |')
     statuses = Counter(data.get('rom', {}).get('status', 'unavailable') for data in measurements.values())
     lines += ['', f'{len(measurements)} replays. ROM evidence: ' +
-              ', '.join(f'{n} {status}' for status, n in sorted(statuses.items())) + '.', '',
-              '| Recipe | Port result | Entries | ROM result | Agrees through tick |',
+              ', '.join(f'{n} {status}' for status, n in sorted(statuses.items())) + '.', '']
+    for name, data in sorted(measurements.items()):
+        rom = data.get('rom', {})
+        if changes := rom.get('changes'):
+            details = ', '.join(f'{field} (port `{values["port"]}`, ROM `{values["rom"]}`)'
+                                for field, values in changes.items())
+            lines.append(f'- `{name}` first differs at tick {rom["tick"]}, port frame {rom["frame"]}, in {details}.')
+    lines += ['', '| Recipe | Port result | Entries | ROM result | Agrees through tick |',
               '|---|---|---:|---|---:|']
     for name, data in sorted(measurements.items()):
         rom = data.get('rom', {})
@@ -324,6 +330,8 @@ def main():
     node = shutil.which('node')
     if not node:
         parser.error('node is required to run the source port')
+    if not args.only and not all(Path(name).is_file() for name in ('gen/code.s', 'gen/pointers.txt')):
+        parser.error('the frontier needs the matching disassembly from make disasm')
     start = time.monotonic()
     funcs = inventory()
     bank = load_bank()
@@ -372,10 +380,16 @@ def main():
         return 0
     entered, agreed, blocks = calculate(funcs, measurements, read_json(block_map) if block_map else None)
     out = WORK / 'partial' if args.only else args.out
-    counts = write_reports(out, funcs, measurements, entered, agreed, blocks, bool(block_map))
-    if not args.only:
-        from frontier import write_frontier
-        write_frontier(out, funcs, measurements, entered, bank, [recipe for recipe, _ in all_recipes])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out.parent) as folder:
+        staging = Path(folder)
+        counts = write_reports(staging, funcs, measurements, entered, agreed, blocks, bool(block_map))
+        if not args.only:
+            from frontier import write_frontier
+            write_frontier(staging, funcs, measurements, entered, bank, [recipe for recipe, _ in all_recipes])
+        out.mkdir(parents=True, exist_ok=True)
+        for report in staging.iterdir():
+            report.replace(out / report.name)
     print(f'{len(measurements)} recipes, {cached} cached. {counts[0]:,} symbol functions entered, '
           f'{counts[1]:,} with ROM agreement. Replay {time.monotonic() - replay_start:.1f}s, '
           f'total {time.monotonic() - start:.1f}s.')

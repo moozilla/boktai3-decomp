@@ -18,7 +18,7 @@ LABEL = re.compile(r'^(\w+): @ 0x([0-9A-F]{8})')
 BRANCH = re.compile(r'^\s*(blx?|b(?:eq|ne|cs|cc|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
 LITERAL = re.compile(r'@ =(0x[0-9A-Fa-f]+|\w+)')
 ADDRESS = re.compile(r'(?:^|_)([0-9A-F]{8})(?:__addr)?$')
-HARDWARE = re.compile(r'^(?:Rfu|RFU|Wireless|Sio|SIO|Serial|MultiSio|LinkCable|RtcGpio|EEPROM|Eeprom|SIIRTC)')
+HARDWARE = re.compile(r'^(?:Rfu|RFU|STWI|Wireless|Sio|SIO|Serial|MultiSio|LinkCable|RtcGpio|EEPROM|Eeprom|SIIRTC)')
 CREATE = re.compile(r'_(?:Create(?:FromScript)?|ScriptCreate|Open(?:FromScript)?|StartFromScript|InitializeFromScript)$')
 
 
@@ -265,7 +265,7 @@ def write_frontier(out, functions, measurements, entered, bank, recipes):
             recipe = origin.stage
         if not recipe and source:
             recipe = min(entered[source], key=lambda r: (r.startswith('auto/'), r.startswith('actor/'), r))
-        if HARDWARE.match(fn.name) or fn.category == 'Link and wireless' and re.search(
+        if HARDWARE.match(fn.name) or fn.unit.startswith('RFU SDK') or fn.category == 'Link and wireless' and re.search(
                 r'(?:Handshake|Peer|Exchange|SendPacket|RecvPacket|Disconnect)', fn.name):
             category = 'needs a peer or hardware'
         elif route and len(route) <= 3:
