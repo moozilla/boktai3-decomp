@@ -342,13 +342,29 @@ The v3 replays match through poll 2186. The observer uses positions
 sampled at input poll entry. An altered closing actor ID failed the
 observer. The existing Ratatosk outcome passed with the same checker.
 
+## Lifeless Town Skeleton contact
+
+[Recipe](../tools/portcov/recipes/lifeless-town-skeleton-contact.json)
+starts from checkpoint 0009. It advances the entrance lesson in scene
+2961 and walks through scene 2969 to 2973. GCL 2972 loads map
+`37E4`, tileset `2F72`, and HP geometry `6927`. GCL 2976 spawns two
+Skeletons through 1509 and 1510 with distinct patrol routes.
+
+After dismissing the scene's tutorial, the player takes the southern
+passage and approaches Skeleton `114E`. The paired replay enters
+Skeleton_OnAttackCollision. Player life drops from 118 at poll 5067
+to 109 at the closing poll 5394. The named room actor retains 123 HP.
+Both engines agree from boot and match all three reviewed outcomes.
+The direct scene 2744 checkpoint was past the story-gated spawn for
+the solo lesson, so the encounter uses the ordinary Lifeless Town route.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact)$'`.
 For finance, switches, the coach, Storage, and Kuro, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
-six boss recipes and Octopus, run
+six boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
 `build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes
 are stored in the recipe JSON.
