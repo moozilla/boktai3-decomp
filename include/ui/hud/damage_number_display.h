@@ -3,6 +3,14 @@
 #include "scene/collision/contact_actor.h"
 #include "engine/video/render.h"
 #include "ui/hud/damage_number_source.h"
+/* Starting frames for the damage and recovery digit sets. */
+enum DamageNumberGlyphBase {
+    DAMAGE_NUMBER_DAMAGE_GLYPHS = 32,
+    DAMAGE_NUMBER_RECOVERY_GLYPHS = 42,
+    DAMAGE_NUMBER_ALT_DAMAGE_GLYPHS = 52,
+    DAMAGE_NUMBER_ALT_RECOVERY_GLYPHS = 62,
+};
+
 /* Tentative floating-number family: four groups, each with four 0x28 glyphs. */
 struct DamageNumberGlyph {
     u32 unknown0;
