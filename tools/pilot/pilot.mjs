@@ -475,6 +475,11 @@ class Pilot {
         ok = outcome !== null;
         if (!ok) reason = 'player absent';
         break;
+      case 'dodge':
+        ok = yield* this.dodge(options.direction, options.frames, { dash: options.dash });
+        outcome = this.position ?? null;
+        if (!ok) reason = from.player ? 'dash unavailable' : 'player absent';
+        break;
       case 'attack': {
         if (!from.player) { ok = false; reason = 'player absent'; break; }
         const start = this.metrics?.strikes.length;
@@ -567,7 +572,19 @@ class Pilot {
     yield* this.hold('r', frames);
   }
 
-  *dodge(direction, frames = 12) { yield* this.hold(direction, frames); }
+  *dodge(direction, frames = 12, { dash = false } = {}) {
+    const before = this.status().player;
+    if (!before) return false;
+    if (dash) {
+      if (before.ability !== 0 || before.mode > 1 || (before.flags & 0x40000)) return false;
+      const move = this.#g.keyMask(direction);
+      yield* this.hold(move | this.#g.keyMask('l'), 2);
+      const after = this.status().player;
+      if (after?.mode !== 2 || after.phase !== 0) return false;
+    }
+    yield* this.hold(direction, frames);
+    return true;
+  }
 
   *chargeAndShoot(target, frames = 2, rest = 20) {
     if (target) yield* this.face(target);

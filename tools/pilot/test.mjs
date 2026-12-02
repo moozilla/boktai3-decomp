@@ -8,6 +8,7 @@ import { overlaps } from './observe.mjs';
 import { romScript } from './record.mjs';
 import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
 import sabataSunlight from './segments/sabata-return-to-sun.mjs';
+import { firstGust } from './tactics/hresvelgr.mjs';
 
 test('world axes map to isometric pad directions', () => {
   const origin = { x: 0, z: 0 };
@@ -51,6 +52,32 @@ test('ROM harness holds keys by input poll and splits a hold for a sensor change
 });
 
 const fixture = ['build/saves/0023.sav', 'build/port/game/game.wasm', 'build/port/agent/types.json'];
+
+test('a dash reports the L chord and the resulting movement', {
+  skip: !fixture.every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: fixture[0], out });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      assert.ok(yield* firstGust(p));
+      p.setSun(64);
+      yield* p.wait(48);
+      p.checkpoint('before dash');
+      const step = yield* p.act('dodge', { direction: 'up+left', frames: 14 });
+      p.rewind('before dash');
+      const dash = yield* p.act('dodge', { direction: 'up+left', frames: 14, dash: true });
+      assert.ok(dash.ok);
+      assert.deepEqual(dash.samples.map(s => s.keys), [608, 608, ...Array(14).fill(96)]);
+      assert.ok(dash.outcome.x < step.outcome.x);
+      assert.equal(dash.outcome.z, step.outcome.z);
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
 
 test('Sol Flare counts both an empty seek and a damaging contact', {
   skip: ![sabataSunlight.save, ...fixture.slice(1)].every(file => fs.existsSync(file)),

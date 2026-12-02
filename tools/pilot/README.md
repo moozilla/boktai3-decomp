@@ -71,7 +71,7 @@ behind the tether pointer. Specify `{ name, address, size }` for a scalar or
 | `yield* p.screenshot('frame.png')` | Save a PNG. Headless play previews the next neutral frame, then restores play, inputs, and metrics to the same spot. |
 | `yield* p.walkTo(x, z, options)`, `yield* p.navigate('CD23')`, `yield* p.face(target)` | Walk locally, navigate the terrain to a chosen door, or turn toward an `{x,z}` target. |
 | `yield* p.strike(target, { combo: 1 })`, `yield* p.chargeAndShoot(target, holdFrames)` | Sword attack with up to three entries of the weapon's combo, or charge and release the currently equipped gun. |
-| `yield* p.guard(target, frames)`, `yield* p.dodge(direction, frames)` | Face and hold R to stand in place, or step out of a hit's path. The R action holds facing in place, with no assumed damage reduction. |
+| `yield* p.guard(target, frames)`, `yield* p.dodge(direction, frames, { dash: true })` | Face and hold R to stand in place, or leave a hit's path. Dodge walks by default. The optional dash uses L with the dash ability selected. |
 | `yield* p.interact(target)`, `yield* p.drag(direction, frames)`, `yield* p.dragTo('CD23')` | Press A toward a target, or hold A while moving a tether. |
 | `yield* p.menuChoice(['start','r','a'])`, `yield* p.useItem(id)`, `yield* p.quickChange({gun:true})`, `yield* p.equipFrame(id)`, `yield* p.equipLens(id)`, `yield* p.selectAbility(id)` | Menu inputs, a consumable inventory item, an owned gun part, or the field's Select shortcuts. |
 | `yield* p.hold(keys, frames)`, `yield* p.wait(frames)`, `yield* p.until(test, limit)`, `p.setSun(raw)` | Lower-level pad, wait, sensor and inspection controls. |
@@ -139,7 +139,8 @@ input polls, outcome, stop reason, and gross damage when measuring. Keypad
 samples can be fewer than elapsed video frames. The walk stops at a dialogue,
 scripted movement lock, scene change, deadline or 15 frames without position
 change. Choose `hold` with `{ keys, frames }`, `release` with `{ frames }`,
-`face`, `attack` or `interact` with `{ target }`, or `wait` with
+`face`, `attack` or `interact` with `{ target }`, `dodge` with
+`{ direction, frames, dash }`, or `wait` with
 `{ event: p => condition, frames }`. A measured single attack reports hit,
 miss, or pending for a shot still in flight. The result reports unknown attack
 credit outside a measured window.
