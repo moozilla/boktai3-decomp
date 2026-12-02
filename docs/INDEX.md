@@ -688,7 +688,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/subsystem-run_2026-10-25.md](../notes/subsystem-run_2026-10-25.md) | Subsystem scope run, 2026-10-25/26 | #process #tooling #matching | 4 |
 | [notes/subsystem-run_2026-10-27.md](../notes/subsystem-run_2026-10-27.md) | Subsystem scope run, 2026-10-27 | #process #tooling #matching #ram | 1 |
 | [notes/sword-script-kind.md](../notes/sword-script-kind.md) | Sword script kind | #monsters #matching | 0 |
-| [notes/t77-first-difference_2026-12-02.md](../notes/t77-first-difference_2026-12-02.md) | t77 first difference comes from the implicit EEPROM | #port #coverage #hardware #tooling | 5 |
+| [notes/t77-first-difference_2026-12-02.md](../notes/t77-first-difference_2026-12-02.md) | t77 first difference comes from the implicit EEPROM | #port #coverage #hardware #tooling | 6 |
 | [notes/tentacle-body-cleanup_2026-11-13.md](../notes/tentacle-body-cleanup_2026-11-13.md) | Tentacle body unit cleanup |  | 2 |
 | [notes/terrain-footprint-round9.md](../notes/terrain-footprint-round9.md) | Terrain_MoveFootprint |  | 1 |
 | [notes/testbench_2026-11-26.md](../notes/testbench_2026-11-26.md) | Source-port testbench and fixture findings | #tooling #scripts #actors #menu | 3 |

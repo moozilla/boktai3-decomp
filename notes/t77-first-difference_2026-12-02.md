@@ -65,3 +65,34 @@ rg -n 'hw_save_configure|0xff' port/hw/cartridge.c port/game/game.c
 | libmgba.0.11.dylib | `c32d94b85a9a69f3b6bcbb68646dee03b5bf1b1add407aeb2ba8bab12af88e4c` |
 | erased battery | `7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f` |
 | marker battery | `0b6441c2a1f18d570c09d29fafed14399e93b141bc4f1fe77e762df7a9d91c5d` |
+
+## Full erased-battery replay
+
+The movie lane's completed v3 run took 20.517 minutes for all 732,906 frames.
+The ROM and port projection files match byte-for-byte across 71,650,176 bytes.
+They contain 732,878 complete input polls. The last one (732,877) records
+scene 3588, story 82, the declared Hresvelgr room outcome. The explicit battery
+therefore resolves the original split through the end of this movie.
+
+To check the retained movie-lane evidence from the worker root:
+
+```sh
+run=../cx-n-cov3/build/lane3/v3/replay/t77-erased-full-outcome
+cmp "$run/rom/portcov-expected.bin" "$run/rom/portcov-v3.bin"
+rg '^portcov-v3 complete' "$run/rom/harness.log"
+build/venv/bin/python - "$run/rom/portcov-v3.bin" <<'PY'
+import struct, sys
+from pathlib import Path
+samples = Path(sys.argv[1]).read_bytes()
+offset = polls = 0
+while offset < len(samples):
+    assert offset + 24 <= len(samples)
+    last = offset
+    rooms, actors, bosses = samples[offset + 19:offset + 22]
+    assert rooms <= 20 and actors <= 64 and bosses <= 16
+    offset += 24 + 48 * (rooms + actors + bosses)
+    polls += 1
+assert offset == len(samples) == 71650176 and polls == 732878
+assert struct.unpack_from('<Ih', samples, last) == (3588, 82)
+PY
+```
