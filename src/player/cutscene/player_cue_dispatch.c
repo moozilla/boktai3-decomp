@@ -310,9 +310,9 @@ void PlayerCue_Dispatch(struct Player *player)
 
 void Player_SendSceneMessage(struct Player *player, u8 command, s32 count, u16 *arguments)
 {
-    struct PlayerCuePacket *packet = (struct PlayerCuePacket *)player->unkB0C;
+    struct PlayerCuePacket *packet = &player->cuePacket;
     s32 index;
-    packet->id = (*(u32 *)&player->positionalEffectGroup);
+    packet->id = PlayerCue_Messages(player)->receiverIdentifier;
     packet->receiverKind = 2;
     packet->trigger = 0;
     packet->unknown4 = 0;

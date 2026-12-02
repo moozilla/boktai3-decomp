@@ -125,6 +125,14 @@ struct PlayerCueCollider {
     const void *setupResource, *sideResource, *alternateResource;
 };
 
+struct PlayerCuePacket {
+    u16 id;
+    u8 receiverKind, trigger;
+    u16 unknown4;
+    u8 kind, argumentCount;
+    u16 arguments[16]; /* occupies the actor's complete 0x28-byte message buffer */
+};
+
 struct PlayerVisualObject {
     u8 unknown0[6];
     u16 resource;
@@ -461,7 +469,7 @@ struct Player {
     u8 kindTwoAttachmentDescriptor; /* 0xB08 */
     u8 unkB09;
     u16 kindTwoAttachmentCounter; /* 0xB0A */
-    u8 unkB0C[0x28];
+    struct PlayerCuePacket cuePacket;
     u16 eventFlags; /* +0xB34 */
     u8 unkB36[2];
     u32 completionProcedure;                              /* +0xB38 */
