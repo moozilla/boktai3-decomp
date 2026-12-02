@@ -1,9 +1,8 @@
 #include "objects/pile_driver/pile_driver_effects.h"
-void PileDriver_AddParticle(struct PileDriver *input, union PileDriverPosition *position,
+void PileDriver_AddParticle(struct PileDriver *panel, union PileDriverPosition *position,
                             union PileDriverPosition *velocity, u32 lifetime, u32 renderMode)
 {
-    struct PileDriverEffectsView *panel = (void *)input;
-    struct PileDriverParticles *particles = (void *)&panel->particleResource;
+    struct PileDriverParticles *particles = &panel->particles;
     struct PileDriverParticle *particle = &particles->entries[particles->cursor];
     particle->flags &= ~1;
     particle->position = *position;
