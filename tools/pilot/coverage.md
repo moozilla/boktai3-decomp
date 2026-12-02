@@ -68,8 +68,35 @@ The first attempt made three separate swings. The last one connected, but
 the disc also hit Django. The second attempt used one deliberate combo at the
 same opening. The ROM projection identifies the Ghoul by registry type 4
 and actor ID 58725, after the Ghost with type 23. It was observed at 175, 109,
-40 and −32 HP. Both engines reached RPG story 96 and scene 3917 with defeated
+40 and −32 HP. Both engines reached story 96 and scene 3917 with defeated
 Ghoul HP −32, Django HP 220/220, position (1141, 256, 1481), no held keys
 and all presence bits at closing poll 6315. The pilot's separate raw
 witnesses also agree that the Ghoul entered its defeat state. The caption
 identifies attempt 2 in `build/pilot/video/white-forest-ghoul.mp4`.
+
+## Earlier bank takes
+
+These eight takes and the fireball took place before the lane 6
+prospective-lock rules. Each was played on an ordinary bank battery. The
+standalone native witnesses in `tools/pilot/segments/` and the full fixed
+`portcov-v1` projection both passed locally. Each closing row has saved
+life equal to the active life shown, all three presence bits, and no held
+keys. Boot through closing poll is the ledger interval. The measured start
+column locates the objective inside that interval. A short neutral tail
+keeps the ending inside the replay after the objective.
+
+| Recipe suffix | Measured start poll | Closing poll | Scene / story | Life | Player position | Reviewed objective |
+|---|---:|---:|---|---:|---|---|
+| `hresvelgr-first-gust` | 1741 | 2732 | 3588 / 82 | 145 | (2948, 512, 2030) | Django and Trinity are unhurt through the first gust |
+| `hresvelgr-central-root` | 2731 | 3717 | 3588 / 82 | 145 | (2443, 629, 2426) | Three Earth hits raise the central root and one elevated swing takes 3 HP |
+| `ancient-tree-coffin` | 1761 | 4855 | 3641 / 84 | 204 | (1914, 512, 1920) | CD23 leads to 3641 with Django still attached and the coffin at 1,200/1,200 HP |
+| `white-forest-bomber` | 1741 | 8043 | 3917 / 96 | 200 | (2438, 256, 896) | The fire corridor is toggled and gun frame 9 is owned on return |
+| `white-forest-trinity-wall` | 10492 | 12272 | 3938 / 98 | 184 | (2438, 512, 2944) | The Luna Bomber shot opens the breakable wall and story advances to 98 |
+| `white-forest-ice-plate` | 12261 | 14654 | 3955 / 98 | 184 | (640, 512, 1670) | Block 0x1895 holds D8E5, CD23 opens and the hazard in 3955 starts at 20 HP |
+| `white-forest-frost-lens` | 14459 | 16289 | 3984 / 99 | 144 | (1407, 256, 1399) | Both guardians are defeated in 3984 and Frost is in the inventory |
+| `sabata-sunlit-lunge` | 1761 | 2338 | 4233 / 113 | 280 | (2224, 256, 1544) | Sunlight takes 50 HP off Sabata while Django sidesteps at full life |
+
+Local checks used the `origin/main` projection and mGBA harness against the
+pilot worktree's port. The coordinator should use the combined revision's
+entry instrumentation to calculate the address intersection and final
+coverage credit. The per-take numbers in the pilot score are port entries.
