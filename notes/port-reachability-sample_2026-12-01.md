@@ -884,3 +884,24 @@ The first trail releases slot 0 before the second spawns at **7195**,
 and all four completed trails free the same slot. A fifth trail is
 active at closing. The sampled memory regions are
 `0200ccf8:2,0200d2bc:4,0200d2c4:10,0200d348:4`.
+
+## Frontier follow-up — Sabata health thresholds and summon
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-sabata-summon-sequence.json).
+Continue stock checkpoint 0033 and quick-change to the gun. Align at
+range, fire during Sabata's vulnerable windows, and restore life and
+energy through the ordinary Pause Menu. The first clean shot reduces
+Sabata from **1,612** to **1,481 HP** at poll **2137**. Both engines
+observe **805 HP** at **6858**, then **402 HP** at **9603**.
+
+The port enters the timed effect (0817DF74) at poll **8800**,
+the state-15 and state-16 transitions (0817B504 and 0817B554)
+at **9977** and **10289**, the summon spin (0817EBB4) at **10309**,
+and the bobbing formation (0817AD7C) at **10319**. The original ROM
+trace confirms these bodies, the native advance-step dispatcher
+(081803D8), and the subtype dispatcher and its idle effect
+(0817B5A4 and 0817B3EC) before closing.
+
+The `portcov-v3` projection agrees through poll **10478** in scene
+**4233**, story **113**, at **(2716, 256, 1921)** with player life
+**115**, zero keys, all three presence bits, and Sabata at **402 HP**.
