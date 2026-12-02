@@ -619,13 +619,35 @@ later charge cycle. Continued pursuit and a Solar Gun interception
 trial left the boss at 1306 HP. A defeat witness needs an attack that
 lands during that cycle.
 
+## Trinity's warning during the Hresvelgr fight
+
+[Recipe](../tools/portcov/recipes/hresvelgr-trinity-warning.json)
+continues checkpoint 0023 into scene 3588. GCL 3588 creates the native
+escort target at (3000, 512, 2700) with instance `7351`. The player
+waits for the first attack on Trinity and holds B to advance her warning.
+GCL 3596 counts damage events, 3597 interrupts combat for the first one,
+and 3599 clears the warning so combat can resume. The second hit
+increments the count without reopening the cutscene.
+
+| Poll | Trinity hits | Warning active |
+| ---: | ---: | ---: |
+| 2248 | 0 | 0 |
+| 2528 | 1 | 64 |
+| 2668 | 1 | 0 |
+| 4208 | 2 | 0 |
+
+The strict replay agrees through poll 4208 and the named observer
+matches all four observations. The paired entries include
+`Hresvelgr_UpdateRecoilBurstPhase`, `Hresvelgr_UpdateRecoveryPhase`,
+and `Hresvelgr_PlayNearestPointTravel`.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
-Otenko's ending, run
+Otenko's ending, and Trinity's Hresvelgr warning, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 twelve boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its

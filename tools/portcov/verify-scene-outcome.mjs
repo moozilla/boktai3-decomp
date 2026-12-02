@@ -67,6 +67,11 @@ const fields = {
     cutsceneStep,
     { name: 'talkFlag', base: SCRIPT_LOCALS, offset: 0xf0, bytes: 1, read: 'readUInt8' },
   ],
+  'hresvelgr-trinity-warning-v1': [
+    scene,
+    { name: 'trinityHits', base: SCRIPT_LOCALS, offset: 0x89, bytes: 1, read: 'readUInt8' },
+    { name: 'warningActive', base: SCRIPT_LOCALS, offset: 0x221, bytes: 1, read: 'readUInt8', mask: 0x40 },
+  ],
   'lost-paradise-carmilla-v1': [scene, cutsceneStep, story],
   'best-ending-otenko-v1': [
     scene, entrance, story,
