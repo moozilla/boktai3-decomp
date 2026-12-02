@@ -42,7 +42,7 @@ struct ScreamerState {
     s16 f1F4;
     s16 f1F6;
     void *f1F8;
-    u32 f1FC;
+    s32 triggerRadiusSquared;
     u32 f200;
     u32 f204;
     u32 f208;

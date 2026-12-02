@@ -124,9 +124,9 @@ s32 Screamer_InitFromScript(struct ScreamerState *screamer, void *resource)
         TerrainOverlay_QueueAddActor(screamer->body);
     }
     if (screamer->f1DA > 0)
-        screamer->f1FC = screamer->f1DA * screamer->f1DA;
+        screamer->triggerRadiusSquared = screamer->f1DA * screamer->f1DA;
     else
-        screamer->f1FC = screamer->f1DA;
+        screamer->triggerRadiusSquared = screamer->f1DA;
 #ifdef UBFIX
     // falls off the end with r0 left over from its last statement; the creator only tests
     // < 0, and this initializer has no failure path here
