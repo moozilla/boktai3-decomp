@@ -247,3 +247,19 @@ creator. Both observe one mode-7 scene body 20962 at (1408, 512, 640)
 from poll 2553 through the closing poll 2568. The separately booted
 controls keep that body absent. The existing scene-body observer
 supplies the per-poll comparison for this NPC as well as enemies.
+
+## Options tutorial Otenko
+
+[The tutorial recipe](../tools/portcov/recipes/options-tutorial-otenko-placement.json)
+boots checkpoint 0017, opens Options from the title, and selects the
+first tutorial topic using ordinary controller input. Scene 1480's
+parent 1474 normally invokes 1482 for eligible topics. A separate
+controller probe with the fourth topic called 1482 during the parent
+callback. The first topic builds the same tutorial playback context
+and leaves actor 35499 absent.
+
+Both engines dispatch original 1482 once after poll 1410. The recipe
+observes the native controller's mode-7 body at display anchor
+(60, 140, 0) from poll 1412 through 1800. The interval also enters the
+native update and scripted-curve routines. The independent controls
+retain the same tutorial scene with no such controller body.
