@@ -373,6 +373,19 @@ sell the sword in slot 3. Both function traces include
 The paired outcome checks observe the town map, shop, and field return.
 The player closes at poll 5127 with 100 life, at (896, 256, 1152) in 1928.
 
+## Options tutorial actor
+
+[Otenko tutorial return](../tools/portcov/recipes/bank0000-otenko-tutorial-return.json)
+uses the title menu to open Options before Continue. The selected tutorial
+choices are 3, 4, 5, 6, and 8, counting from zero. Procedure 1480 enters
+the tutorial scene at poll 1492. Both traces run the native Otenko controller,
+its scripted curve, animation phases, and teardown. Leave Options after the
+last chapter and Continue to 2201. Both engines restore the field player
+with 160 life at poll 9399. The closing poll 9480 observes the same player
+position and three scene actors. The paired traces cover the motion and
+animation branches selected by those chapters. The ranked palette fade
+handlers require a separate witness.
+
 ## Octopus capture and release at the helm
 
 [Octopus hold](../tools/portcov/recipes/bank0044-octopus-hold.json)
