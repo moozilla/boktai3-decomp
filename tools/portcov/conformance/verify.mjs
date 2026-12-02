@@ -15,6 +15,7 @@ const observers = {
   ratatoskDamageV1: 'ratatosk-damage',
   shopEquipmentTradeV1: 'shop-equipment',
   skeletonRevivalV1: 'skeleton-revival',
+  storageEquipmentV1: 'storage-equipment',
   storyActorDialogueV1: 'story-actor-dialogue',
   tetherRingV1: 'tether-ring',
   tutorialOtenkoCurveV1: 'tutorial-otenko',

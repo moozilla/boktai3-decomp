@@ -245,7 +245,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/history/2026-11-26.md](../docs/history/2026-11-26.md) | Work log, 2026-11-26 | #actors #autopilot #bosses #camera #compiler #effects #engine #link #matching #menu #minigames #monster #monsters #phase3 #player #port #scene #script #scripts #system #terrain #tooling #tools #types #ui #verification | 25 |
 | [docs/history/2026-11-27.md](../docs/history/2026-11-27.md) | Work log, 2026-11-27 | #compiler #phase3 #tooling | 1 |
 | [docs/history/2026-12-01.md](../docs/history/2026-12-01.md) | Work log, 2026-12-01 | #actors #coverage #port #scripts #tooling | 1 |
-| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | 2026-12-02 | #actors #armor #bestiary #coverage #dialogue #hresvelgr #inventory #menus #nidhoggr #otenko #palette #piletrap #player #port #ratatosk #skeleton #tether #vanargand #verification | 5 |
+| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | 2026-12-02 | #actors #armor #bestiary #coverage #dialogue #hresvelgr #inventory #menus #nidhoggr #otenko #palette #piletrap #player #port #ratatosk #skeleton #storage #tether #vanargand #verification | 5 |
 | [docs/history/HANDOFF_2026-10-23.md](../docs/history/HANDOFF_2026-10-23.md) | Handoff: current state and how to continue | #process | 14 |
 | [docs/history/MANAGER_HANDOFF_2026-10-19.md](../docs/history/MANAGER_HANDOFF_2026-10-19.md) | Manager handoff (2026-10-19) | #process #tooling | 6 |
 | [docs/history/README.md](../docs/history/README.md) | Handoff history |  | 17 |
@@ -316,6 +316,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/codex-ratatosk-damage-conformance_2026-12-02.md](../notes/codex-ratatosk-damage-conformance_2026-12-02.md) | Ratatosk sword contact conformance in scene 5965 | #port #coverage #ratatosk #verification | 2 |
 | [notes/codex-remaining-monsters_2026-11-26.md](../notes/codex-remaining-monsters_2026-11-26.md) | Remaining monster state and type recovery | #monster #types #matching #phase3 | 13 |
 | [notes/codex-skeleton-revival_2026-12-02.md](../notes/codex-skeleton-revival_2026-12-02.md) | Skeleton defeat and revival in Lifeless Town | #port #coverage #skeleton #verification | 1 |
+| [notes/codex-storage-equipped-guard_2026-12-02.md](../notes/codex-storage-equipped-guard_2026-12-02.md) | San Miguel warehouse equipped-slot guard | #port #coverage #storage #inventory #verification | 1 |
 | [notes/codex-story-actor-dialogue_2026-12-02.md](../notes/codex-story-actor-dialogue_2026-12-02.md) | Story actor dialogue conformance in scene 3254 | #port #coverage #actors #scripts #dialogue #verification | 2 |
 | [notes/codex-story-character-recovery_2026-11-26.md](../notes/codex-story-character-recovery_2026-11-26.md) | Story character layouts and state resets | #actors #types #matching #phase3 | 3 |
 | [notes/codex-targeted-conformance_2026-12-02.md](../notes/codex-targeted-conformance_2026-12-02.md) | Tether ring conformance in scene 3107 | #port #coverage #tether #verification #tooling | 4 |
