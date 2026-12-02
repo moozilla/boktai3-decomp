@@ -173,8 +173,8 @@ void StrikeTrap_UpdateHitAnimation(struct CollisionManager *manager, struct Coll
         else
             Sound_PlaySongChecked(285);
     }
-    done = EffectPart_StepSequence((struct SceneParticleEffect *)&slot->sprite.draw,
-                                   (const u16 *)manager->graphics.draw, &slot->anim);
+    done = EffectPart_StepSequence(&slot->sprite.playback,
+                                   manager->graphics.frameData, &slot->anim);
     slot->done = done;
     if (done) {
         slot->finished = 1;
