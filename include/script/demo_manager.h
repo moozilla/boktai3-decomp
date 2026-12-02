@@ -4,36 +4,22 @@
 #include "engine/engine.h"
 #include "scene/actor/scene_event_dispatch.h"
 
-struct SceneMessages {
-    struct Task task;                       /* 0x00 */
-    s16 scene, step;                        /* 0x18 */
-    u16 queued;                             /* 0x1C */
-    u8 advance, changed;                    /* 0x1E */
-    u16 onFinish;                           /* 0x20 */
-    u8 scriptCount, active;                 /* 0x22 */
-    u8 buffer, unused25[3];                 /* 0x24 */
-    u16 ids[16], scripts[16];               /* 0x28 */
-    s32 delay, unknown6C, signal;           /* 0x68 */
-    struct SceneMessageReceiver *receivers; /* 0x74 */
-    struct SceneMessageReceiver self;       /* 0x78 */
-};
-
-struct SceneMessageReceiver *SceneMessages_FindReceiver(struct SceneMessages *, u32 id, u32 kind);
-u32 SceneMessages_LinkReceiver(struct SceneMessages *, struct SceneMessageReceiver *);
-u32 SceneMessages_UnlinkReceiver(struct SceneMessages *, struct SceneMessageReceiver *);
-s32 SceneMessages_Enqueue(struct SceneMessages *, struct SceneEventCommand *);
-void SceneMessages_SwapBuffers(struct SceneMessages *);
-void SceneMessages_RunScript(struct SceneMessages *, struct SceneEventReceiver *,
+struct SceneMessageReceiver *SceneMessages_FindReceiver(struct SceneEventDispatchState *, u32 id, u32 kind);
+u32 SceneMessages_LinkReceiver(struct SceneEventDispatchState *, struct SceneMessageReceiver *);
+u32 SceneMessages_UnlinkReceiver(struct SceneEventDispatchState *, struct SceneMessageReceiver *);
+s32 SceneMessages_Enqueue(struct SceneEventDispatchState *, struct SceneEventCommand *);
+void SceneMessages_SwapBuffers(struct SceneEventDispatchState *);
+void SceneMessages_RunScript(struct SceneEventDispatchState *, struct SceneEventReceiver *,
                              struct SceneEventCommand *);
-void SceneMessages_SetDelay(struct SceneMessages *, struct SceneEventReceiver *,
+void SceneMessages_SetDelay(struct SceneEventDispatchState *, struct SceneEventReceiver *,
                             struct SceneEventCommand *);
-void SceneMessages_SetSignal(struct SceneMessages *, struct SceneEventReceiver *,
+void SceneMessages_SetSignal(struct SceneEventDispatchState *, struct SceneEventReceiver *,
                              struct SceneEventCommand *);
-s32 SceneMessages_Dispatch(struct SceneMessages *);
-s32 SceneMessages_Update(struct SceneMessages *);
-u32 SceneMessages_Destroy(struct SceneMessages *);
-s32 SceneMessages_Initialize(struct SceneMessages *, s32 id);
-struct SceneMessages *SceneMessages_Create(s32 id);
+s32 SceneMessages_Dispatch(struct SceneEventDispatchState *);
+s32 SceneMessages_Update(struct SceneEventDispatchState *);
+u32 SceneMessages_Destroy(struct SceneEventDispatchState *);
+s32 SceneMessages_Initialize(struct SceneEventDispatchState *, s32 id);
+struct SceneEventDispatchState *SceneMessages_Create(s32 id);
 s32 SceneMessages_RegisterReceiver(struct SceneMessageReceiver *, s32 id, s32 kind);
 s32 SceneMessages_UnregisterReceiver(struct SceneMessageReceiver *);
 s32 SceneMessages_RequestAdvance(void);
