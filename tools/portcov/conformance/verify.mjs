@@ -1,0 +1,38 @@
+// Run the committed movie outcome observers in separate processes.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const directory = 'tools/portcov/recipes';
+const observers = {
+  armorApproachV1: 'armor-approach',
+  hresvelgrShotV1: 'hresvelgr-shot',
+  nidhoggrCannonV1: 'nidhoggr-cannon',
+  ratatoskDamageV1: 'ratatosk-damage',
+  storyActorDialogueV1: 'story-actor-dialogue',
+  tetherRingV1: 'tether-ring',
+  vanargandSweepV1: 'vanargand-sweep',
+};
+const [pattern = '.*'] = process.argv.slice(2);
+const select = new RegExp(pattern);
+
+let completed = 0;
+for (const filename of fs.readdirSync(directory).sort()) {
+  if (!filename.endsWith('.json')) continue;
+  const name = path.basename(filename, '.json');
+  if (!select.test(name)) continue;
+  const file = path.join(directory, filename);
+  const recipe = JSON.parse(fs.readFileSync(file));
+  const matches = Object.keys(observers).filter(key => Object.hasOwn(recipe, key));
+  if (!matches.length) continue;
+  assert.equal(matches.length, 1, `Expected one outcome observer for ${filename}`);
+  assert(!fs.existsSync('build/STOP'), `Stopped after ${completed} completed outcomes`);
+  execFileSync(process.execPath, [
+    path.join('tools/portcov/conformance', observers[matches[0]] + '.mjs'),
+    file, path.join('build/portcov/conformance', name),
+  ], { stdio: 'inherit' });
+  completed++;
+}
+assert(completed > 0, `No outcome recipes matched ${pattern}`);
+console.log(`Verified ${completed} targeted movie outcomes`);
