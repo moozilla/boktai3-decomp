@@ -89,7 +89,10 @@ static unsigned cov_project(struct mCore* c, uint8_t* sample) {
 	uint8_t* row = sample + PORTCOV_HEADER;
 	uint32_t actors[PORTCOV_SCENE_ACTORS];
 	unsigned count = 0;
-	for (uint32_t node = c->rawRead32(c, 0x020004AC, -1); node; node = c->rawRead32(c, node, -1)) {
+	/* DestroyManager clears the manager but leaves the freed list head. */
+	uint32_t registry = c->rawRead32(c, 0x020004A8, -1);
+	uint32_t head = registry ? c->rawRead32(c, 0x020004AC, -1) : 0;
+	for (uint32_t node = head; node; node = c->rawRead32(c, node, -1)) {
 		if (!cov_ram(node, 8)) return 0;
 		uint32_t actor = c->rawRead32(c, node + 4, -1);
 		if (!actor && !c->rawRead32(c, node, -1)) break; /* registry sentinel */

@@ -59,7 +59,7 @@ test('room, scene and boss actors retain type, position and HP in spawn order', 
   const manager = 0x02002500, npc = 0x02003000, inactiveNpc = 0x02003400, resource = 0x086054d4;
   const count = 0x02004000, nidhoggr = 0x02008000;
   const memory = new Map([
-    [0x020004ac, head], [head, tail], [head + 4, newer], [tail + 4, older],
+    [0x020004a8, 0x02002300], [0x020004ac, head], [head, tail], [head + 4, newer], [tail + 4, older],
     [older + 0x98, 4], [older + 0x9c, 17], [older + 0x5c, 150],
     [newer + 0x98, 5], [newer + 0x9c, 29], [newer + 0x5e, 121],
     [0x02000480, manager], [manager + 0x1c, inactiveNpc], [inactiveNpc + 0x2ec, npc],
@@ -81,4 +81,12 @@ test('room, scene and boss actors retain type, position and HP in spawn order', 
       partHp: [0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0] },
     { family: 'boss', type: 0x08028f48, hp: 200, id: 2, position: [110, 0, 0] },
   ]);
+});
+
+test('the room registry head can point to freed storage after teardown', () => {
+  const read = addr => addr === 0x020004ac ? 0xffffffff : 0;
+  const sample = Buffer.alloc(MAX_SAMPLE_BYTES);
+  const size = project({ getUint8: read, getUint16: read, getUint32: read }, sample);
+  assert.equal(size, HEADER_BYTES);
+  assert.deepEqual(describeSample(sample.subarray(0, size)).actors, []);
 });

@@ -64,7 +64,9 @@ export function project(memory, sample) {
     row += ACTOR_BYTES;
   }
   const rooms = [];
-  for (let node = u32(0x020004ac); node; node = u32(node)) {
+  // DestroyManager clears the manager but leaves the freed list head.
+  const head = u32(0x020004a8) ? u32(0x020004ac) : 0;
+  for (let node = head; node; node = u32(node)) {
     if (!inRam(node, 8)) return 0;
     const p = u32(node + 4);
     if (!p && !u32(node)) break; // registry sentinel
