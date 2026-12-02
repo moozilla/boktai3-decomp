@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import frontier
 import rebuild
@@ -55,6 +56,18 @@ class LedgerTests(unittest.TestCase):
         changed = {**one, 'movie': {'keyRuns': [[1, 3]]}}
         self.assertEqual(rebuild.cache_path(one, [], 'runtime'), rebuild.cache_path(duplicate, [], 'runtime'))
         self.assertNotEqual(rebuild.cache_path(one, [], 'runtime'), rebuild.cache_path(changed, [], 'runtime'))
+
+    def test_erased_eeprom_is_reproducible_and_checks_its_digest(self):
+        digest = '7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f'
+        erased = {'erased': True, 'sha256': digest}
+        with tempfile.TemporaryDirectory() as folder, patch.object(rebuild, 'WORK', Path(folder)):
+            battery = rebuild.save_for(erased, {})
+            self.assertEqual(battery.read_bytes(), b'\xff' * 8192)
+            self.assertEqual(rebuild.save_for(erased, {}), battery)
+            with self.assertRaisesRegex(ValueError, 'committed digest'):
+                rebuild.save_for({**erased, 'sha256': '0' * 64}, {})
+            with self.assertRaisesRegex(ValueError, 'erased EEPROM battery'):
+                rebuild.save_for({**erased, 'checkpoint': '0000'}, {})
 
     def test_archive_run_encoding(self):
         self.assertEqual(key_runs([0, 0, 3, 0, 0, 0]), [[0, 2], [3, 1], [0, 3]])

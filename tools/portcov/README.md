@@ -94,6 +94,9 @@ Key masks use the low ten GBA key bits, with A at bit 0. Set `save` to
 `null` for power-on without a battery or use a bank battery reference
 `{"checkpoint":"0002","sha256":"…"}`. The optional `solarBaseline` in a
 battery reference is the header adjustment made by Autopilot.
+Use `{"erased":true,"sha256":"…"}` to supply both engines with the same
+explicit EEPROM contents. This generates 8 KiB of `FF` bytes and checks
+the committed digest before replay.
 `skipPollFrames` lists the zero-based video frames with no input poll.
 `tickKeyRuns` can supply the recorded poll inputs directly as pairs of
 `[keyMask, inputPollCount]`, as in the checkpoint recordings.

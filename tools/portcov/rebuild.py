@@ -137,15 +137,21 @@ def load_bank():
 
 
 def save_for(spec, bank):
-    checkpoint = spec['checkpoint']
-    data = (BANK / f'{checkpoint}.sav').read_bytes()
-    if hashlib.sha256(data).hexdigest() != bank[checkpoint]['sha256']:
-        raise ValueError(f'Generated bank save {checkpoint} differs from the committed digest')
-    if 'solarBaseline' in spec:
-        data = spec['solarBaseline'].to_bytes(4, 'big') + data[4:]
+    if 'erased' in spec:
+        if spec['erased'] is not True or set(spec) != {'erased', 'sha256'}:
+            raise ValueError('An erased EEPROM battery needs erased: true and its SHA-256')
+        label = 'erased EEPROM'
+        data = b'\xff' * 8192
+    else:
+        label = checkpoint = spec['checkpoint']
+        data = (BANK / f'{checkpoint}.sav').read_bytes()
+        if hashlib.sha256(data).hexdigest() != bank[checkpoint]['sha256']:
+            raise ValueError(f'Generated bank save {checkpoint} differs from the committed digest')
+        if 'solarBaseline' in spec:
+            data = spec['solarBaseline'].to_bytes(4, 'big') + data[4:]
     digest = hashlib.sha256(data).hexdigest()
     if digest != spec.get('sha256', digest):
-        raise ValueError(f'Generated movie battery for {checkpoint} differs from the committed digest')
+        raise ValueError(f'Generated movie battery for {label} differs from the committed digest')
     out = WORK / 'batteries' / f'{digest}.sav'
     if not out.exists() or out.read_bytes() != data:
         atomic_write(out, data)
@@ -178,7 +184,7 @@ def recipes(bank):
         stage_commands(source)
         save = save_for(spec, bank) if spec else None
         yield {'id': f'auto/{path.stem}', 'kind': 'movie', 'movie': source,
-               'save': str(save) if save else None, 'checkpoint': spec['checkpoint'] if spec else None}, [path, *([save] if save else [])]
+               'save': str(save) if save else None, 'checkpoint': spec.get('checkpoint') if spec else None}, [path, *([save] if save else [])]
     recordings = read_json(FIXTURES)
     for name, case in recordings['cases'].items():
         checkpoint = case['checkpoint']
