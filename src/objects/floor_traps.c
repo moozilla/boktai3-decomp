@@ -455,11 +455,10 @@ void FloorTrap_StepActivation(struct TileTrigger *trigger)
 
 void FloorTrap_StepRelease(struct TileTrigger *trigger)
 {
-    struct TileTrigger *self;
+    struct ContactSwarmSprite *sprite = &trigger->sprite;
     struct TileTriggerManager *manager;
-    self = trigger;
     manager = gTileTriggerManager;
-    trigger->sprite.flags &= ~1;
+    sprite->flags &= ~1;
     if (trigger->triggerFlags & 0x40) {
         if (trigger->forced) {
             Anim_RestartSequence(&trigger->animation, manager->animationData, 0,
@@ -472,8 +471,8 @@ void FloorTrap_StepRelease(struct TileTrigger *trigger)
                     break;
             }
         }
-        if (PlayerCue_StepSequenceEnded(&self->sprite, &trigger->animation)) {
-            self->sprite.flags |= 1;
+        if (PlayerCue_StepSequenceEnded(sprite, &trigger->animation)) {
+            sprite->flags |= 1;
             trigger->state = 3;
             trigger->timer = 0;
             trigger->triggerFlags &= ~0x42;
