@@ -108,7 +108,7 @@ struct TerrainShadowManager *ShadowTask_Create(void *argument, s32 unused)
 {
     struct TerrainShadowManager *manager = Task_Create(9, sizeof(*manager));
     if (manager != 0) {
-        Task_SetCallbacks(manager, (void *)ShadowTask_Update, (void *)ShadowTask_Destroy);
+        Task_SetCallbacks(manager, (void (*)(void *))ShadowTask_Update, (void (*)(void *))ShadowTask_Destroy);
         if (ShadowTask_Init(manager, argument) < 0) {
             Task_Kill(manager);
             return 0;
