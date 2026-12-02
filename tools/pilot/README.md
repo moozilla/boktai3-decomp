@@ -20,6 +20,7 @@ node --test tools/pilot/test.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-first-gust.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-central-root.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/ancient-tree-coffin.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/pirate-island-coffin.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-bomber.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-trinity-wall.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ice-plate.mjs
@@ -106,6 +107,8 @@ unharmed. The full-battle score starts at Continue, with the Sun Gauge
 adjusted during the opening wait so both engines witness its transition.
 The Ancient Tree recipe
 crosses scene 3478 on the moving floors with the coffin, then exits through CD23.
+On Pirate Island, clear the Slimes while the coffin is safely parked.
+Use the east lane around the corner before turning west onto the exit ramp.
 The White Forest recipe turns off the fire corridor and brings the Bomber
 back through the entrance. The follow-up opens Trinity's wall with one
 grenade. The ice plate recipe waits out the Centipede and reaches scene

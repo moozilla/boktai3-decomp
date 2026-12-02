@@ -511,3 +511,26 @@ story 187, with neutral keys and all three presence bits. The right
 claw remains at 598 HP and the central target at 7,316 HP. The port
 records 1,211 function entries. See the 5.23-second clip at
 `build/pilot/video/vanargand-left-claw.mp4`.
+
+## Pirate Island coffin
+
+`pilot-pirate-island-coffin.json` starts from ordinary bank 0047
+in scene 4587 at story 146. Django approaches three Slimes during their
+wait animations and lands three two-hit combos. The northern Slime
+splits off a 5-HP Slime. Django keeps his distance from its roll during
+`Slime_ResetAnimation` and takes it with a single timed strike.
+A closer approach in the trial lost 8 life.
+
+After clearing the room, grip the coffin from the east. Pull around
+the blocked corner through (1440, 2100), (1450, 2615) and (1150, 2720).
+The last waypoint lines up the narrow ramp to CD22. The 271-poll
+fight has seven contacts from seven attempts. Django takes zero
+damage, exposure or healing across both rooms. The coffin keeps
+1,200/1,200 HP at every resident poll and arrives still attached.
+
+The native comparison starts at poll 1761 and agrees over all 575
+measured polls. The `portcov-v3` projection and the recipe's named
+arrival checks agree over 2,338 polls. Both engines close at poll
+2337 in 4579, story 146, with Django at (1664, 512, 1146) and
+340/340 life. The port records 1,435 function entries. The 9.6-second
+captioned clip is `build/pilot/video/pirate-island-coffin.mp4`.
