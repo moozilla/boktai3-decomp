@@ -1,6 +1,6 @@
 #include "monsters/pollen_flower.h"
 s32 PollenFlower_UpdateAnimation(struct PollenFlower *);
-s32 PollenFlower_Destroy(u8 *);
+s32 PollenFlower_Destroy(void *);
 s32 PollenFlower_InitializeFromScript(void *, void *);
 void *PollenFlower_CreateFromScript(void *p)
 {

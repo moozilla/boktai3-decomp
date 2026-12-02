@@ -1,8 +1,8 @@
-#include "global.h"
+#include "monsters/pollen_flower.h"
+#include "engine/engine.h"
 
-s32 Sprite_Remove(u8 *);
-
-s32 PollenFlower_Destroy(u8 *p)
+s32 PollenFlower_Destroy(void *object)
 {
-    return Sprite_Remove(p + 0x20);
+    struct PollenFlower *actor = object;
+    Sprite_Remove(&actor->sprite);
 }
