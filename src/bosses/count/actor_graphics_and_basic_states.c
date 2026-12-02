@@ -1437,7 +1437,7 @@ void SceneActorState_UpdateAction20Recovery(struct SceneGraphicsActor *actor)
     if (StateActor_ConsumeActionEntry(p))
         SceneActorState_SetValueClampedWhenActive(actor, 20);
     if (p->actionFinished) {
-        if (((struct StateActor *)actor)->actionState == 3) {
+        if (actor->actionState == COUNT_ACTION_REPEAT_PLAYBACK) {
             SceneActorState_SetAnimation((struct StateActor *)actor, 20);
         } else {
             SceneActorState_StartRecovery(actor, 90);
