@@ -10,6 +10,7 @@ const observers = {
   armorLocomotionV1: 'armor-locomotion',
   axeEncounterV1: 'axe-encounter',
   bestiaryMotionV1: 'bestiary-motion',
+  countCurtainsV1: 'count-curtains',
   darkLoanCollectionV1: 'dark-loan',
   forgingTutorialV1: 'forging-tutorial',
   hresvelgrShotV1: 'hresvelgr-shot',
