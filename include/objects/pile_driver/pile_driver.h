@@ -49,7 +49,11 @@ struct SceneRigSprite {
     u16 randomPhase, phase;
 };
 struct PileDriverRig {
-    struct SceneRigSprite main, primary[8], secondary[6];
+    union {
+        struct SceneRigSprite render;
+        struct ContactSwarmSprite playback;
+    } main;
+    struct SceneRigSprite primary[8], secondary[6];
     struct ContactPosition position;
     struct ContactCollider collider;
     struct ContactPosition origin;
