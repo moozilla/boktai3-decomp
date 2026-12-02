@@ -94,3 +94,23 @@ life **256**. Both life samples dropped from **268** to **256** at poll
 **2695** after the sampled entry. The fixed projection matched at all
 2,701 polls. This closing check uses the player's life, since the
 Armor is outside the projection's room actor list in this encounter.
+
+## Monster Book palette transition (081D427C)
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-monster-book-palette.json).
+Continue checkpoint 0066 from the translation bank's San Miguel visit after
+Dark Castle. It already has zero-based Monster Book entry 62 unlocked. On
+the town map, enter the library and approach the Monster Book counter to
+open scene 2294. In the book, tap L five times, then Up to wrap from the
+first row to entry 62. Open details and let the display animate. Press B
+twice to return to the library floor.
+
+The display's config for entry 62 selects `PaletteTransition_UpdateFade`.
+The port first entered the sampled blend body at zero-based poll **2307**
+and then entered `SceneDisplay_SwitchToAlternateDescriptor` at **2370**.
+The independent ROM execution map contains both original entries. The
+required closing observation at poll **2687** is scene **2293**,
+story **175**, player position **(640, 256, 2176)** and controller mask
+**0**, with game state, variables and player present and both life
+samples **440**. The projection matched through that return to the
+library floor.
