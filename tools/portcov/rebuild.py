@@ -30,7 +30,7 @@ BANK = WORK / 'bank'
 HARNESS = Path('build/emu/harness')
 FIXTURES = Path('port/tests/verify-movies.json')
 STOP = Path('build/STOP')
-PROJECTION = 'portcov-v1'
+PROJECTION = 'portcov-v3'
 BASELINE = (('Function symbols', 11384, 6756, 4705), ('C progress', 11810, 6847, 4753))
 
 
@@ -97,7 +97,24 @@ def content_hash(paths, *values):
     return digest.hexdigest()
 
 
+def build_input_key(inputs, commands):
+    tools = []
+    for command in commands:
+        executable = shutil.which(command)
+        if executable is None:
+            raise ValueError(f'Prepared port build tool is unavailable: {command}')
+        path = Path(executable)
+        # Clang and LLD can use the invocation name to select a driver.
+        tools.append((path.name, path.resolve()))
+    return content_hash([*inputs, *(path for _, path in tools)],
+                        [(name, str(path)) for name, path in tools])
+
+
 def ensure_build(blocks, jobs, cached_only=False):
+    sys.path.insert(0, str(ROOT))
+    from port.build_game import find_linker
+    from port.agent.gametypes import CC, DWARFDUMP
+
     run('make', '-f', 'tools/emu/Makefile', str(HARNESS))
     elf = Path('build/boktai3.elf')
     if not elf.is_file():
@@ -107,11 +124,11 @@ def ensure_build(blocks, jobs, cached_only=False):
     required = [wasm, trace, Path('build/port/agent/types.json')]
     if blocks:
         required.append(GAME / 'blocks.json')
-    inputs = [elf, Path('PROGRESS.json')]
+    inputs = [elf, Path('PROGRESS.json'), Path('tools/source_layout.py')]
     for folder in ('src', 'include', 'port', 'symbols'):
         inputs.extend(p for p in Path(folder).rglob('*') if p.suffix in {'.c', '.h', '.py', '.csv', '.ld'})
-    toolchain = [os.environ.get('WASM_LD'), os.environ.get('PORT_CC'), os.environ.get('PATH')]
-    key = content_hash(inputs, toolchain)
+    key = build_input_key(inputs, [CC, DWARFDUMP, find_linker(), 'arm-none-eabi-nm',
+                                   'arm-none-eabi-readelf', sys.executable])
     stamp = WORK / ('build-blocks.json' if blocks else 'build.json')
     if stamp.exists() and all(p.is_file() for p in required):
         try:
@@ -137,15 +154,21 @@ def load_bank():
 
 
 def save_for(spec, bank):
-    checkpoint = spec['checkpoint']
-    data = (BANK / f'{checkpoint}.sav').read_bytes()
-    if hashlib.sha256(data).hexdigest() != bank[checkpoint]['sha256']:
-        raise ValueError(f'Generated bank save {checkpoint} differs from the committed digest')
-    if 'solarBaseline' in spec:
-        data = spec['solarBaseline'].to_bytes(4, 'big') + data[4:]
+    if 'erased' in spec:
+        if spec['erased'] is not True or set(spec) != {'erased', 'sha256'}:
+            raise ValueError('An erased EEPROM battery needs erased: true and its SHA-256')
+        label = 'erased EEPROM'
+        data = b'\xff' * 8192
+    else:
+        label = checkpoint = spec['checkpoint']
+        data = (BANK / f'{checkpoint}.sav').read_bytes()
+        if hashlib.sha256(data).hexdigest() != bank[checkpoint]['sha256']:
+            raise ValueError(f'Generated bank save {checkpoint} differs from the committed digest')
+        if 'solarBaseline' in spec:
+            data = spec['solarBaseline'].to_bytes(4, 'big') + data[4:]
     digest = hashlib.sha256(data).hexdigest()
     if digest != spec.get('sha256', digest):
-        raise ValueError(f'Generated movie battery for {checkpoint} differs from the committed digest')
+        raise ValueError(f'Generated movie battery for {label} differs from the committed digest')
     out = WORK / 'batteries' / f'{digest}.sav'
     if not out.exists() or out.read_bytes() != data:
         atomic_write(out, data)
@@ -178,7 +201,7 @@ def recipes(bank):
         stage_commands(source)
         save = save_for(spec, bank) if spec else None
         yield {'id': f'auto/{path.stem}', 'kind': 'movie', 'movie': source,
-               'save': str(save) if save else None, 'checkpoint': spec['checkpoint'] if spec else None}, [path, *([save] if save else [])]
+               'save': str(save) if save else None, 'checkpoint': spec.get('checkpoint') if spec else None}, [path, *([save] if save else [])]
     recordings = read_json(FIXTURES)
     for name, case in recordings['cases'].items():
         checkpoint = case['checkpoint']
@@ -337,7 +360,7 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
              f'The ledger includes all {len(functions):,} unique addresses from the two inventories.',
              '', f'{len(replacements):,} shim or replacement trace IDs ran. Their evidence is listed in '
              '[trace.tsv](trace.tsv).',
-             '', 'Strict agreement requires a completed `portcov-v1` interval, equality at every input poll, '
+             '', 'Strict agreement requires a completed `portcov-v3` interval, equality at every input poll, '
              'and entry of the original body on each executor before the closing observation. '
              'The ledger retains the shortest passing witness per function, measured in input polls.', '']
     lines += ['| Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |',
@@ -497,7 +520,9 @@ def main():
                                trace_entries, replacements)
         if not args.only:
             from frontier import write_frontier
-            write_frontier(staging, funcs, measurements, entered, bank, [recipe for recipe, _ in all_recipes])
+            original_bodies = {entry['rom'] for entry in trace_entries if entry['original']}
+            write_frontier(staging, funcs, measurements, entered, agreed, bank,
+                           [recipe for recipe, _ in all_recipes], original_bodies)
         out.mkdir(parents=True, exist_ok=True)
         for report in staging.iterdir():
             report.replace(out / report.name)

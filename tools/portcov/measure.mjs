@@ -2,13 +2,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { holdTicks, runRom } from '../autopilot/lib/rom.mjs';
-import { describeSample, KEYS_OFFSET, project, PROJECTION, SAMPLE_BYTES } from './projection.mjs';
+import { describeSample, HEADER_BYTES, KEYS_OFFSET, MAX_SAMPLE_BYTES, project, PROJECTION, sampleSize } from './projection.mjs';
 
 const ROM = 0x08000000;
 
 export function monitor(session, functions, maxPolls, blocks, commands = []) {
   session.setCoverage(true, { firstTicks: true });
-  let samples = Buffer.alloc(Math.min(maxPolls, 2048) * SAMPLE_BYTES);
+  let samples = Buffer.alloc(Math.min(maxPolls, 2048) * HEADER_BYTES), used = 0;
   const frames = [], scenes = new Map();
   const memory = new DataView(session.memory.buffer);
   const input = session.g.addr('Input_UpdatePadStates') & ~1;
@@ -33,21 +33,26 @@ export function monitor(session, functions, maxPolls, blocks, commands = []) {
   });
   session.g.on(input, () => {
     if (executing) error = 'A staged procedure crossed an input boundary';
-    if (frames.length * SAMPLE_BYTES >= samples.length) {
-      const larger = Buffer.alloc(Math.max(1, frames.length * 2) * SAMPLE_BYTES);
-      samples.copy(larger);
+    if (used + MAX_SAMPLE_BYTES > samples.length) {
+      const larger = Buffer.alloc(Math.max(used + MAX_SAMPLE_BYTES, samples.length * 2));
+      samples.copy(larger, 0, 0, used);
       samples = larger;
     }
-    const sample = samples.subarray(frames.length * SAMPLE_BYTES, (frames.length + 1) * SAMPLE_BYTES);
-    if (!project(memory, sample)) error ??= `Invalid live projection at input poll ${frames.length}`;
-    const scene = sample.readUInt32LE();
-    if (scene && !scenes.has(scene)) scenes.set(scene, frames.length);
+    const sample = samples.subarray(used, used + MAX_SAMPLE_BYTES);
+    const size = project(memory, sample);
+    if (size) {
+      used += size;
+      const scene = sample.readUInt32LE();
+      if (scene && !scenes.has(scene)) scenes.set(scene, frames.length);
+    } else {
+      error ??= `Invalid live projection at input poll ${frames.length}`;
+    }
     frames.push(session.frame);
     session.setCoverageTick(frames.length);
   });
   return {
     observations() {
-      return { input, frames, samples: samples.subarray(0, frames.length * SAMPLE_BYTES), applied, error };
+      return { input, frames, samples: samples.subarray(0, used), applied, error };
     },
     coverage() {
       const hits = session.coverageTicks();
@@ -71,27 +76,41 @@ function reject(status, reason, details = {}) {
 export function validatePort(observations, keys, commands, completed) {
   const { samples, frames, error, applied } = observations;
   if (!completed || error) return reject('incomplete', error ?? 'Port playback did not complete');
-  if (keys.length < 2 || frames.length !== keys.length || samples.length !== keys.length * SAMPLE_BYTES)
+  if (keys.length < 2 || frames.length !== keys.length)
     return reject('incomplete', `Expected ${keys.length} complete polls, observed ${frames.length}`);
   if (applied !== commands.length) return reject('incomplete', 'A staged command did not run');
+  let offset = 0;
   for (let tick = 0; tick < keys.length; tick++) {
-    const actual = samples.readUInt16LE(tick * SAMPLE_BYTES + KEYS_OFFSET);
+    const size = sampleSize(samples, offset);
+    if (!size) return reject('incomplete', `Missing port observation at input poll ${tick}`);
+    const actual = samples.readUInt16LE(offset + KEYS_OFFSET);
     if (actual !== keys[tick])
       return reject('different', 'Port input disagreed with the recipe',
         { tick, frame: frames[tick], changes: { keys: { port: actual, expected: keys[tick] } } });
+    offset += size;
   }
+  if (offset !== samples.length) return reject('incomplete', 'Extra bytes after the final port observation');
   return null;
 }
 
 export function validateRom(observations, romSamples, footer, polls, stageCount) {
   const { frames, samples } = observations;
-  if (!footer || footer.polls * SAMPLE_BYTES !== romSamples.length || footer.polls > polls)
+  if (!footer || footer.polls > polls)
     return reject('incomplete', 'Missing ROM observations or staged commands');
   if (footer.status === 'different' && footer.polls > 0) {
     const tick = footer.polls - 1;
-    const start = tick * SAMPLE_BYTES;
-    const port = describeSample(samples.subarray(start, start + SAMPLE_BYTES));
-    const rom = describeSample(romSamples.subarray(start, start + SAMPLE_BYTES));
+    let start = 0;
+    for (let earlier = 0; earlier < tick; earlier++) {
+      const size = sampleSize(samples, start);
+      if (!size) return reject('incomplete', 'Missing observations before the divergent poll');
+      start += size;
+    }
+    const portSize = sampleSize(samples, start), romSize = sampleSize(romSamples, start);
+    if (!portSize || !romSize || start + romSize !== romSamples.length ||
+        !samples.subarray(0, start).equals(romSamples.subarray(0, start)))
+      return reject('incomplete', 'Missing or inconsistent ROM observations');
+    const port = describeSample(samples.subarray(start, start + portSize));
+    const rom = describeSample(romSamples.subarray(start, start + romSize));
     const changes = Object.fromEntries(Object.keys(port).filter(key => JSON.stringify(port[key]) !== JSON.stringify(rom[key]))
       .map(key => [key, { port: port[key], rom: rom[key] }]));
     return reject('different', 'Projection differs', { tick, frame: frames[tick], changes });
@@ -127,7 +146,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
   try {
     runRom(script, out, { save: replay.save, render: false, timeout, coverage: mode === 'trace' ? 'exec' : false });
     const log = fs.readFileSync(path.join(out, 'harness.log'), 'utf8');
-    const match = /^portcov-v1 (\w+) (\d+) (\d+)$/m.exec(log);
+    const match = new RegExp(`^${PROJECTION} (\\w+) (\\d+) (\\d+)$`, 'm').exec(log);
     const footer = match && { status: match[1], polls: Number(match[2]), commands: Number(match[3]) };
     const samples = fs.readFileSync(dump);
     return validateRom(observations, samples, footer, keys.length, commands.length);
@@ -141,10 +160,8 @@ export function verifyStrict(observations, replay, entries, coverage, completed,
   const expected = replay.expected ?? replay.ticks.map(f => replay.movie[f] ?? 0);
   const invalid = validatePort(observations, expected, commands, completed);
   if (invalid) return invalid;
-  // Screen out divergent runs with the same projection in mGBA's fast frame
-  // loop. Only a second, traced comparison may produce agreement evidence.
-  const check = romProjection(observations, replay, commands, expected, path.join(out, 'rom-check'), timeout, 'check');
-  if (check.status !== 'match') return check;
+  // The trace checks the projection online, so a divergent movie stops at
+  // its first bad poll and a passing movie needs only one ROM run.
   const romOut = path.join(out, 'rom');
   const result = romProjection(observations, replay, commands, expected, romOut, timeout, 'trace');
   if (result.status !== 'match') return result;

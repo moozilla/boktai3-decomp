@@ -146,6 +146,7 @@ class Origin:
     key: str
     name: str
     kind: str
+    address: int
     scenes: tuple = ()
     procedures: tuple = ()
     stage: str = ''
@@ -166,7 +167,7 @@ def origins(functions, edges, case_ids):
         scenes = set(entry['scenes'])
         if (entry.get('stageFixture') or {}).get('scene'):
             scenes.add(entry['stageFixture']['scene'])
-        origin = Origin(entry['key'], entry['name'], kind, tuple(sorted(scenes)),
+        origin = Origin(entry['key'], entry['name'], kind, address, tuple(sorted(scenes)),
                         tuple(sorted(entry['procedures'])), case if case in case_ids else '')
         for entry_point in {address, names.get(entry.get('init'))}:
             if entry_point is None or functions[entry_point].unit != fn.unit:
@@ -190,7 +191,7 @@ def origins(functions, edges, case_ids):
     for address, fn in functions.items():
         if address not in registered and CREATE.search(fn.name):
             kind = 'menu' if fn.category == 'Menus, HUD and dialogue' else 'scene' if fn.category == 'Scene actors and NPCs' else 'initializer'
-            inferred[address] = Origin(f'{address:08X}', fn.name, kind)
+            inferred[address] = Origin(f'{address:08X}', fn.name, kind, address)
     return nearby(inferred) | registered
 
 
@@ -211,7 +212,22 @@ def nearest_scenes(doors, seeds):
     return routes
 
 
-def write_frontier(out, functions, measurements, entered, bank, recipes):
+def agreement_gaps(functions, entered, agreed):
+    """Rank units missing strict witnesses and find their strongest port case."""
+    units = defaultdict(list)
+    for address, recipes in entered.items():
+        if address not in agreed:
+            fn = functions[address]
+            units[fn.category, fn.unit].append(recipes)
+    result = []
+    for (category, unit), cases in sorted(units.items(), key=lambda item: (-len(item[1]), item[0])):
+        reached = Counter(recipe for recipes in cases for recipe in set(recipes))
+        recipe = min(reached, key=lambda name: (-reached[name], name))
+        result.append((category, unit, len(cases), recipe, reached[recipe]))
+    return result
+
+
+def write_frontier(out, functions, measurements, entered, agreed, bank, recipes, original_bodies):
     sys.path.insert(0, str(Path('tools/assets').resolve()))
     import stages
 
@@ -248,6 +264,8 @@ def write_frontier(out, functions, measurements, entered, bank, recipes):
         return '; '.join(reversed(steps))
 
     groups = defaultdict(list)
+    counts = Counter()
+    unavailable = 0
     table = []
     for address, fn in functions.items():
         if address in entered:
@@ -274,14 +292,22 @@ def write_frontier(out, functions, measurements, entered, bank, recipes):
             category = 'needs real play'
         label = origin.name if origin else fn.unit or fn.category
         trigger = origin.key if origin else f'{recipe} at {source:08X}' if source else 'unattributed'
-        key = f'{category} / {fn.unit or fn.category} / {trigger}'
+        available = address in original_bodies
+        key = f'{category} / {fn.unit or fn.category} / {trigger}' if available else ''
+        counts[category] += 1
         creator = f'{origin.name} [{origin.key}]' if origin else ''
-        table.append([f'{address:08X}', fn.name, fn.category, fn.unit,
-                      f'{source:08X} {functions[source].name}' if source and source in functions else '',
-                      nearest[0] if nearest else '', path_to(address), origin.kind if origin else '', creator,
-                      ','.join(map(str, origin.procedures)) if origin else '', ','.join(map(str, scenes)),
-                      recipe, ' → '.join(map(str, route)), origin.stage if origin else '', category, key])
-        groups[key].append((address, fn, label, origin, recipe, route, category, source))
+        creator_witness = agreed.get(origin.address, '') if origin else ''
+        row = [f'{address:08X}', fn.name, fn.category, fn.unit,
+               f'{source:08X} {functions[source].name}' if source and source in functions else '',
+               nearest[0] if nearest else '', path_to(address), origin.kind if origin else '', creator,
+               ','.join(map(str, origin.procedures)) if origin else '', ','.join(map(str, scenes)),
+               recipe, ' → '.join(map(str, route)), origin.stage if origin else '', category,
+               'available' if available else 'unavailable']
+        table.append((row, key, creator_witness))
+        if available:
+            groups[key].append((address, fn, label, origin, recipe, route, category, source, creator_witness))
+        else:
+            unavailable += 1
 
     ranked = sorted(groups.items(), key=lambda item: (
         item[1][0][6] == 'never called', -len(item[1]), item[0]))
@@ -290,27 +316,43 @@ def write_frontier(out, functions, measurements, entered, bank, recipes):
     writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
     writer.writerow(['address', 'function', 'category', 'unit', 'nearest_reached_caller', 'hops',
                      'evidence_path', 'creator_kind', 'creator', 'procedures', 'target_scenes',
-                     'closest_recipe', 'door_route', 'existing_stage_recipe', 'class', 'group', 'group_rank'])
-    writer.writerows([*row, ranks[row[-1]]] for row in table)
+                     'closest_recipe', 'door_route', 'existing_stage_recipe', 'class', 'original_body',
+                     'creator_witness', 'group', 'group_rank'])
+    writer.writerows([*row, witness, key, ranks.get(key, '—')] for row, key, witness in table)
     atomic_write(out / 'frontier.tsv', stream.getvalue().encode())
 
-    counts = Counter()
-    for group in groups.values():
-        counts[group[0][6]] += len(group)
     lines = ['# Source port coverage frontier', '', 'Tags: #port #coverage #tooling #scripts #actors', '',
              f'{sum(counts.values()):,} functions have no port entry in the ledger.',
+             f'{unavailable:,} need an original body in the port build before a recipe can earn coverage.',
              'Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.',
+             'A creator witness is the shortest strict replay that entered the attributed creator on both engines.',
              'A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.',
              '“Never called” means the scan found no inbound branch, recorded pointer, or known creator.',
              'An empty caller or creator indicates missing static evidence.', '',
              '| Class | Functions |', '|---|---:|',
-             *[f'| {category} | {count:,} |' for category, count in counts.most_common()],
-             '', '## Highest-yield groups', '',
-             'Sort [frontier.tsv](frontier.tsv) by group rank for the complete queue and per-function paths.']
+             *[f'| {category} | {count:,} |' for category, count in counts.most_common()]]
+    gaps = agreement_gaps(functions, entered, agreed)
+    if gaps:
+        lines += ['', '## Port entries awaiting ROM agreement', '',
+                  f'{sum(count for _, _, count, _, _ in gaps):,} entered originals still need a strict witness. '
+                  'Each listed recipe reaches the most gaps on the port for its unit.',
+                  'Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with '
+                  'a port recipe and an empty ROM agreement cutoff.', '',
+                  '| Category | Unit | Functions awaiting agreement | Port recipe and its entries |',
+                  '|---|---|---:|---|',
+                  *[f'| {category} | {unit or category} | {count:,} | `{recipe}` ({hits:,}) |'
+                    for category, unit, count, recipe, hits in gaps[:12]]]
+    lines += ['', '## Highest-yield groups', '',
+              'Filter [frontier.tsv](frontier.tsv) to available original bodies and sort by group rank '
+              'for the complete recipe queue.']
     for index, (key, group) in enumerate(ranked[:40], 1):
-        address, fn, label, origin, recipe, route, category, source = group[0]
+        address, fn, label, origin, recipe, route, category, source, creator_witness = group[0]
         lines += ['', f'### {index}. {label} · {len(group)} candidates', '',
                   f'{fn.category} / {fn.unit}. {category.capitalize()}.']
+        if creator_witness:
+            witness, poll = creator_witness.rsplit('@', 1)
+            lines += [f'`{witness}` entered `{functions[origin.address].name}` on both engines '
+                      f'with agreement through poll {int(poll):,}.']
         if route:
             scene = route[-1]
             room = f' ({places[scene]})' if scene in places else ''

@@ -1,0 +1,6 @@
+{
+  "save": {"checkpoint":"0000","sha256":"f7f0aa20505d851605e9082575815ed1c76fb7357747133a2c66617ca35f6cfc"},
+  "keyRuns": [[0,949],[1,6],[0,144],[8,6],[0,144],[1,6],[0,144],[1,6],[0,259]],
+  "tickKeyRuns": [[0,942],[1,6],[0,144],[8,6],[0,144],[1,6],[0,135],[1,6],[0,259]],
+  "commands": [{"afterTick":1400,"op":"callproc","procedure":3996},{"afterTick":1400,"op":"callproc","procedure":3997},{"afterTick":1644,"op":"callproc","procedure":1440}]
+}

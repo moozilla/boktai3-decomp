@@ -1,9 +1,13 @@
 """Small, deterministic checks for the ledger and frontier."""
 import base64
+import csv
+import os
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import frontier
 import rebuild
@@ -49,12 +53,37 @@ class LedgerTests(unittest.TestCase):
             self.assertEqual(other, rebuild.content_hash([two], 'runtime'))
             self.assertNotEqual(other, rebuild.content_hash([two], 'runtime changed'))
 
+    def test_build_key_tracks_selected_tools_instead_of_search_path(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            tool = root / 'compiler'
+            tool.write_text('tool revision one')
+            tool.chmod(0o755)
+            with patch.dict(os.environ, {'PATH': folder}):
+                key = rebuild.build_input_key([], ['compiler'])
+            with patch.dict(os.environ, {'PATH': f'{root / "extra"}{os.pathsep}{folder}'}):
+                self.assertEqual(rebuild.build_input_key([], ['compiler']), key)
+                tool.write_text('tool revision two')
+                self.assertNotEqual(rebuild.build_input_key([], ['compiler']), key)
+
     def test_identical_movies_share_a_replay(self):
         one = {'id': 'auto/one', 'kind': 'movie', 'save': None, 'movie': {'keyRuns': [[0, 3]]}}
         duplicate = {**one, 'id': 'auto/two', 'label': 'duplicate'}
         changed = {**one, 'movie': {'keyRuns': [[1, 3]]}}
         self.assertEqual(rebuild.cache_path(one, [], 'runtime'), rebuild.cache_path(duplicate, [], 'runtime'))
         self.assertNotEqual(rebuild.cache_path(one, [], 'runtime'), rebuild.cache_path(changed, [], 'runtime'))
+
+    def test_erased_eeprom_is_reproducible_and_checks_its_digest(self):
+        digest = '7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f'
+        erased = {'erased': True, 'sha256': digest}
+        with tempfile.TemporaryDirectory() as folder, patch.object(rebuild, 'WORK', Path(folder)):
+            battery = rebuild.save_for(erased, {})
+            self.assertEqual(battery.read_bytes(), b'\xff' * 8192)
+            self.assertEqual(rebuild.save_for(erased, {}), battery)
+            with self.assertRaisesRegex(ValueError, 'committed digest'):
+                rebuild.save_for({**erased, 'sha256': '0' * 64}, {})
+            with self.assertRaisesRegex(ValueError, 'erased EEPROM battery'):
+                rebuild.save_for({**erased, 'checkpoint': '0000'}, {})
 
     def test_archive_run_encoding(self):
         self.assertEqual(key_runs([0, 0, 3, 0, 0, 0]), [[0, 2], [3, 1], [0, 3]])
@@ -90,6 +119,48 @@ class LedgerTests(unittest.TestCase):
 
 
 class FrontierTests(unittest.TestCase):
+    def test_creator_witness_requires_strict_entry(self):
+        functions = {address: rebuild.Function(name, 'Actors', 'Example', True, True)
+                     for address, name in [(1, 'Actor_Create'), (2, 'Actor_Update'),
+                                           (3, 'Actor_CreateOther'), (4, 'Actor_DestroyOther')]}
+        catalog = {'entries': [
+            {'key': '0001', 'name': 'First actor', 'address': '1', 'role': 'spawn',
+             'scenes': [], 'procedures': [10]},
+            {'key': '0003', 'name': 'Second actor', 'address': '3', 'role': 'spawn',
+             'scenes': [], 'procedures': [20]},
+        ]}
+        edges = {1: {2: (0, 'call')}, 3: {4: (0, 'call')}}
+        stages = SimpleNamespace(build=lambda: [])
+        with tempfile.TemporaryDirectory() as folder, patch.dict(sys.modules, {'stages': stages}), \
+                patch.object(frontier, 'graph', return_value=(edges, set())), \
+                patch.object(frontier, 'read_json', return_value=catalog), \
+                patch.object(frontier, 'rows', return_value=[]):
+            out = Path(folder)
+            frontier.write_frontier(out, functions, {}, {1: ['play'], 3: ['only-port']},
+                                    {1: 'play@10'}, {}, [], {1, 2, 3, 4})
+            with (out / 'frontier.tsv').open() as source:
+                rows = {r['function']: r for r in csv.DictReader(source, delimiter='\t')}
+            self.assertEqual(rows['Actor_Update']['creator_witness'], 'play@10')
+            self.assertEqual(rows['Actor_DestroyOther']['creator_witness'], '')
+            self.assertIn('`play` entered `Actor_Create` on both engines with agreement through poll 10.',
+                          (out / 'FRONTIER.md').read_text())
+
+    def test_agreement_gap_ranking_uses_distinct_port_entries(self):
+        def function(name, category, unit):
+            return rebuild.Function(name, category, unit, True, True)
+        functions = {
+            1: function('A', 'Menu', 'Shared'),
+            2: function('B', 'Menu', 'Shared'),
+            3: function('C', 'Actor', 'Shared'),
+            4: function('D', 'Menu', 'Shared'),
+            5: function('E', 'Menu', 'Shared'),
+        }
+        entered = {1: ['movie', 'scenario'], 2: ['scenario'], 3: ['movie', 'movie', 'earlier'], 4: ['movie']}
+        self.assertEqual(frontier.agreement_gaps(functions, entered, {4: 'movie@10'}), [
+            ('Menu', 'Shared', 2, 'scenario', 2),
+            ('Actor', 'Shared', 1, 'earlier', 1),
+        ])
+
     def test_nearest_reached_caller_and_edge_preference(self):
         edges = {1: {3: (2, 'callback')}, 2: {3: (0, 'call')}, 3: {4: (0, 'call')}, 4: {3: (0, 'call')}}
         distances, parents = frontier.nearest_paths(edges, {1, 2})
