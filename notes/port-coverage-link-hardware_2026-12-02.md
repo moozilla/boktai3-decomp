@@ -84,9 +84,13 @@ sets the idle line bits only in multiplayer mode with GPIO disabled.
 A separate wasm with the candidate passes the one-poll Bike Battle
 diagnostic and retains the local Bike Battle and RFU outcomes. The
 added native checks fail on stock and pass under ASan/UBSan with the
-candidate. Data Distribution needs a new recording with that candidate:
-its cancel press shifts from polls 1876–1877 to poll 1879 at the same video
-frames. The tested patched movie still reaches the same title selection.
+candidate. The candidate moves the stock movie's B press to poll 1879.
+The [retimed Data Distribution movie](../tools/portcov/pending_src_fixes/lane9-disconnected-sio/lane9-data-cancel.json)
+starts B three video frames earlier and keeps the original keys at all
+2,089 logical polls, including B at 1876–1877. The candidate passes both
+the base ledger projection and the independent cancel outcome with this
+movie. Its location keeps it available for validation of the pending
+patch.
 
 ## Hardware differences
 
@@ -244,3 +248,6 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-february-ed
 
 The observer exits nonzero for the diagnostic differences on stock. Pass
 `--rom-only` to verify the original ROM outcome independently.
+To run the retimed Data Distribution movie, set `BOKTAI3_WASM` to the
+wasm built with the disconnected-SIO patch and pass the movie from the
+patch's companion directory to the same observer.
