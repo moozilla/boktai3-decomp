@@ -7906,7 +7906,7 @@ addr,name,mode,confidence,source,notes
 081B7064,VanargandProjectilePool_Create,thumb,low,src-alias,Allocates the eight-slot sprite and collider pool used by Vanargand; projectile identity is tentative
 081B70A8,VanargandProjectile_Create,thumb,low,src-alias,
 081B71D4,VanargandProjectile_CreateWithSource,thumb,low,src-alias,Creates a projectile with an optional approach source
-081B7304,PooledController_ActivateIdleSlots,thumb,low,src-alias,
+081B7304,VanargandProjectilePool_BeginIdleExpiry,thumb,low,src-alias,Starts expiry for occupied projectiles still in homing flight
 081B7340,VanargandAfterimagePool_FindFreeSlot,thumb,low,src-alias,Finds an afterimage with no remaining lifetime
 081B7378,VanargandAfterimagePool_ActivateSlot,thumb,low,src-alias,Starts an eight-tick sprite effect at the supplied position and clears visibility and flip flags
 081B7394,VanargandAfterimagePool_InitializeSlot,thumb,low,src-alias,Loads the afterimage sprite resource and clears its position
