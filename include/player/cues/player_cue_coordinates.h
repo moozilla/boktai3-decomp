@@ -1,0 +1,24 @@
+#ifndef GUARD_PLAYER_CUE_COORDINATES_H
+#define GUARD_PLAYER_CUE_COORDINATES_H
+
+#include "scene/collision/contact_position.h"
+
+/* Word-aligned coordinate records used by cue effects and bulk copies. */
+struct PlayerCueCoordinates {
+    u8 unknown0[0x30];
+    struct ContactPosition position;
+    u8 unknown38[0x74];
+    struct ContactPosition previousPosition;
+    u8 unknownB4[0x58];
+    struct ContactPosition alternatePosition;
+    u8 unknown114[0x47C];
+    struct ContactPosition destination;
+    u8 unknown598[0x4F4];
+    struct ContactPosition movementStart, movementDestination;
+};
+
+#define PlayerCue_Coordinates(player) ((struct PlayerCueCoordinates *)(player))
+
+typedef char PlayerCueCoordinatesSizeCheck[(sizeof(struct PlayerCueCoordinates) == 0xA9C) ? 1 : -1];
+
+#endif

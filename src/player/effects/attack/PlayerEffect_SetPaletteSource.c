@@ -9,13 +9,13 @@ struct PaletteSourceEffect {
 };
 
 void PlayerEffect_SetPaletteSource(struct PaletteSourceEffect *effect, u32 paletteIndex,
-                                   u32 palette)
+                                   void *palette)
 {
     if (effect != NULL) {
         effect->graphics.paletteIndex = paletteIndex;
         if (palette == 0)
             effect->graphics.palette = gPaletteBankData + 0x540;
         else
-            effect->graphics.palette = (void *)palette;
+            effect->graphics.palette = palette;
     }
 }
