@@ -1,30 +1,28 @@
 #include "effects/sprites/sprite_effect_controller.h"
-static inline u8 IsUsed(struct SpriteEffectControllerPool *p, u32 index)
+
+static inline u8 SpriteEffectController_IsUsed(const struct SpriteEffectControllerPool *pool, s32 index)
 {
-    u32 mask = 1U << index;
-    struct SpriteEffectControllerPool *q;
-    q = p;
-    if (q->used & mask)
+    if (pool->used & (1U << index))
         return 1;
     return 0;
 }
-s32 SpriteEffectController_DestroyPool(struct SpriteEffectControllerPool *input)
+
+s32 SpriteEffectController_DestroyPool(struct SpriteEffectControllerPool *pool)
 {
-    struct SpriteEffectControllerPool *p = input;
     s32 i;
     for (i = 0; i < 24; i++) {
-        if (IsUsed(p, i)) {
-            struct SpriteEffectController *slot = &p->slots[i];
+        if (SpriteEffectController_IsUsed(pool, i)) {
+            struct SpriteEffectController *slot = &pool->slots[i];
             if (slot->flags & 8) {
-                struct SpriteEffectDrawablePrefix *d = slot->drawable;
-                if (d->active) {
-                    Sprite_Remove(d);
+                struct SpriteEffectSequenceDrawable *sprite = slot->drawable;
+                if (sprite->active) {
+                    Sprite_Remove(sprite);
                     Heap_Free(slot->drawable);
                 }
             } else {
-                struct SpriteEffectDrawablePrefix *d = slot->drawable;
-                if (d->active) {
-                    Effect_Remove(d);
+                struct SpriteEffectTileDrawable *tile = slot->drawable;
+                if (tile->active) {
+                    Effect_Remove(tile);
                     Heap_Free(slot->drawable);
                 }
             }

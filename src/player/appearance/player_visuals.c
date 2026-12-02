@@ -211,6 +211,27 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
 
 // confidence=low: alternate overlay ramp, pulse and fade modes.
 
+/* The animated sprite keeps three colors from its base palette. */
+#define PLAYER_APPLY_PALETTE_BANK(player, bank)                                             \
+    ({                                                                                      \
+        const u16 *colors = (const u16 *)(gPaletteBankData + (bank) * 32);                  \
+        s32 i;                                                                              \
+        if (!(player)->unk419) {                                                            \
+            for (i = 0; i < 16; i++) {                                                      \
+                if (i == 5 || i == 6 || i == 13)                                            \
+                    (player)->workPalette[i] = (player)->basePalette[i];                    \
+                else                                                                        \
+                    (player)->workPalette[i] = *colors;                                     \
+                colors++;                                                                   \
+            }                                                                               \
+            (player)->animation.palette = (player)->workPalette;                            \
+        } else {                                                                            \
+            for (i = 0; i < 16; i++)                                                        \
+                (player)->workPalette[i] = *colors++;                                       \
+            (player)->visualObject->parameters = (u32)(player)->workPalette;                \
+        }                                                                                   \
+    })
+
 void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
 {
     s32 intensity;
@@ -228,22 +249,7 @@ void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
     if (p->visualEffectMode == 1) {
         p->actionRequestTimer = 0;
         if (p->actionEighteenDuration > 31) {
-            const u16 *source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
-            s32 i;
-            if (!p->unk419) {
-                for (i = 0; i < 16; i++) {
-                    if (i == 5 || i == 6 || i == 13)
-                        p->workPalette[i] = p->basePalette[i];
-                    else
-                        p->workPalette[i] = *source;
-                    source++;
-                }
-                p->animation.palette = p->workPalette;
-            } else {
-                for (i = 0; i < 16; i++)
-                    p->workPalette[i] = *source++;
-                p->visualObject->parameters = (u32)p->workPalette;
-            }
+            PLAYER_APPLY_PALETTE_BANK(p, p->actionEighteenParameter);
         } else {
             const u16 *source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
             weight = p->actionEighteenDuration;
@@ -261,22 +267,7 @@ void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
     } else if (p->actionEighteenDuration) {
         p->actionRequestTimer = 0;
         if (p->actionEighteenDuration > 31) {
-            const u16 *source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
-            s32 i;
-            if (!p->unk419) {
-                for (i = 0; i < 16; i++) {
-                    if (i == 5 || i == 6 || i == 13)
-                        p->workPalette[i] = p->basePalette[i];
-                    else
-                        p->workPalette[i] = *source;
-                    source++;
-                }
-                p->animation.palette = p->workPalette;
-            } else {
-                for (i = 0; i < 16; i++)
-                    p->workPalette[i] = *source++;
-                p->visualObject->parameters = (u32)p->workPalette;
-            }
+            PLAYER_APPLY_PALETTE_BANK(p, p->actionEighteenParameter);
         } else {
             const u16 *source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
             weight = p->actionEighteenDuration;

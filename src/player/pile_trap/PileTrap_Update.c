@@ -28,37 +28,35 @@ s32 PileTrap_Update(struct SceneMarker *b)
             b->colliderState = 2;
         b->state++;
     } else if (b->colliderState == 1) {
-        u32 off = 0x14C;
-        u32 c = ++*(u32 *)((u8 *)b + off);
-        if (c <= 29) {
+        if (++b->state <= 29) {
             AnimData_SelectPaletteBank(&b->primaryData, 0x222);
             SceneMarkerSprite_SetFrame(&b->primary, 0);
-        } else if (c <= 59) {
+        } else if (b->state <= 59) {
             AnimData_SelectPaletteBank(&b->primaryData, 0x222);
             SceneMarkerSprite_SetFrame(&b->primary, 1);
-        } else if (c <= 65) {
+        } else if (b->state <= 65) {
             AnimData_SelectPaletteBank(&b->primaryData, 0x221);
             SceneMarkerSprite_SetFrame(&b->primary, 1);
-        } else if (c <= 71) {
+        } else if (b->state <= 71) {
             AnimData_SelectPaletteBank(&b->primaryData, 0x220);
             SceneMarkerSprite_SetFrame(&b->primary, 1);
-        } else if (c <= 91) {
+        } else if (b->state <= 91) {
             AnimData_SelectPaletteBank(&b->primaryData, 0x21F);
             SceneMarkerSprite_SetFrame(&b->primary, 1);
-        } else if (c <= 97) {
+        } else if (b->state <= 97) {
             AnimData_SelectPaletteBank(&b->primaryData, 0x21F);
             SceneMarkerSprite_SetFrame(&b->primary, 2);
-        } else if (c <= 103) {
+        } else if (b->state <= 103) {
             AnimData_SelectPaletteBank(&b->primaryData, 0x21F);
             SceneMarkerSprite_SetFrame(&b->primary, 3);
-        } else if (c <= 109) {
+        } else if (b->state <= 109) {
             AnimData_SelectPaletteBank(&b->primaryData, 0x21F);
             SceneMarkerSprite_SetFrame(&b->primary, 4);
-        } else if (c <= 129) {
+        } else if (b->state <= 129) {
             AnimData_SelectPaletteBank(&b->primaryData, 0x21F);
             SceneMarkerSprite_SetFrame(&b->primary, 5);
         } else {
-            *(u32 *)((u8 *)b + off) = 0;
+            b->state = 0;
             b->colliderState = 2;
         }
         b->secondary.flags |= 1;
