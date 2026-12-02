@@ -251,7 +251,7 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
         rows.writerow([f'{address:08X}', fn.name, fn.category, fn.unit, ','.join(entered.get(address, ())),
                        ','.join(agreed.get(address, ())), observed, total,
                        ('yes' if observed * 2 < total else 'no') if total else '',
-                       'yes' if fn.symbol else '', 'yes' if fn.progress else ''])
+                       'yes' if fn.symbol else 'no', 'yes' if fn.progress else 'no'])
     atomic_write(out / 'ledger.tsv', stream.getvalue().encode())
     symbols = {addr for addr, f in functions.items() if f.symbol}
     progress = {addr for addr, f in functions.items() if f.progress}
