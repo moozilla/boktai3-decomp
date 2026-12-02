@@ -996,3 +996,25 @@ zero keys, and all three presence bits. The coffin's kind, position,
 state, animation offset and charge also agree at every poll from
 **9220** through closing. The raw samples read
 `02000488:4,02000488+1a:1,02000488+50:6,02000488+255:3,02000488+380:8,02000708+6e:1`.
+
+## Frontier follow-up — Vorn hidden recovery
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-vorn-hidden-recovery.json).
+Continue checkpoint 0032 at the recorded midnight clock. Backtrack from
+4217 through 4192, 4158 and 4136, then take exit CD23 into
+4095. The scene's dark-phase condition enables the hidden-start Vorn
+named `E04A`.
+
+Both engines enter `Vorn_UpdateHiddenRecovery` (080AD1C0) at poll
+**4099**, then `Vorn_RestoreSavedState` (080AD270) at **4127**. While it
+restores, the actor temporarily has **1 HP** and control kind **13**.
+At **4166**, `SceneActor_ResetContextAnimation` (080B1E60) runs, and
+the actor returns to its initial control and **248 HP**. It resumes
+movement with no player attack.
+
+The strict movie agrees through poll **4287**, with scene **4095**,
+story **110**, player life **231** and position **(634, 256, 1664)**,
+and Vorn at **(1506, 256, 2133)** with **248 HP**. Position, HP, state,
+control, callback, and reaction flags also agree from **4100** through
+closing. The sample uses actor address `020106E4` and offsets `5C`,
+`9C`, `21C`, `2A8`, `2B3`, `2CC`, and `6D4`.
