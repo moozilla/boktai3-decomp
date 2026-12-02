@@ -280,4 +280,39 @@ committed replays took 31.6 seconds, and the cached rebuild took 6.5
 seconds. The audit compared each new entry and witness against the
 original probes and checked the creator address for every frontier row.
 
+## Native encounters and result minigame
+
+Seven staged recipes add 47 C port entries and 81 C strict witnesses.
+The Octopus recipe stages the original pre-Nidhoggr room setup from bank
+0044 and approaches the actors with controller inputs. It qualifies six
+prior Octopus gaps and all 15 Scene actor 14 gaps. The alternate approach
+entered a subset of the same bodies. The eastern room setup agrees, and
+its trial movement adds no strict entries.
+
+| Replay | Bank | Procedure | Closing poll |
+|---|---:|---:|---:|
+| Pirate Island Octopus encounter | 0044 | 4853, 4854 | 1,723 |
+| Nidhoggr form two movement effects | 0045 | 4909 | 1,902 |
+| Result minigame opening | 0086 | 2123 | 1,717 |
+| Result minigame transformation | 0086 | 2123 | 5,417 |
+| Dark Castle Armor combat palette | 0065 | 6500 | 1,676 |
+| Pirate Island Screamer setup | 0042 | 4713, 4714 | 1,403 |
+| Pirate Island Poison Hand setup | 0040 | 4621, 4623 | 1,403 |
+
+The longer result minigame recipe uses one A press at video frame 2,986,
+which reaches `ResultGame_ShowPressMarker`. The neutral trial reaches
+37 of its 38 new witnesses. The full recipe continues through the charge
+and transformation reveal. The opening recipe keeps the shorter cutoff
+for the first 24 witnesses. The Dark Castle Armor replay adds palette
+blending, a layered actor update, and two Armor combat decisions. The
+Nidhoggr movement replay adds three effect setup and cleanup entries.
+
+Three Mimic setup probes and the Ratatosk movement probe pass without
+adding witnesses. The Screamer and Poison Hand recipes use the original
+room resource setup alongside the spawn procedure.
+
+The scoped seven-recipe rebuild took 30.0 seconds and the cached
+370-recipe rebuild took 7.1 seconds. The audit confirmed every new
+address and its shortest witness.
+
 [Coverage summary](../coverage/SUMMARY.md) · [Recipe documentation](../tools/portcov/README.md)

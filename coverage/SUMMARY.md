@@ -2,10 +2,10 @@
 
 Tags: #port #coverage #tooling
 
-- **Entered on the port:** 60.22% (6,855 / 11,384) of the function symbol inventory.
-- **Entered with ROM agreement:** 57.48% (6,543 / 11,384) of the function symbol inventory.
+- **Entered on the port:** 60.60% (6,899 / 11,384) of the function symbol inventory.
+- **Entered with ROM agreement:** 58.16% (6,621 / 11,384) of the function symbol inventory.
 
-The C progress inventory is 59.01% (6,969 / 11,810) entered and 56.31% (6,650 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
+The C progress inventory is 59.41% (7,016 / 11,810) entered and 56.99% (6,731 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
 
 48 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
 
@@ -13,8 +13,8 @@ Strict agreement requires a completed `portcov-v3` interval, equality at every i
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |
 |---|---:|---:|---:|---:|
-| Function symbols | 59.35% (6,756 / 11,384) | 60.22% (6,855 / 11,384) | 41.33% (4,705 / 11,384) | 57.48% (6,543 / 11,384) |
-| C progress | 57.98% (6,847 / 11,810) | 59.01% (6,969 / 11,810) | 40.25% (4,753 / 11,810) | 56.31% (6,650 / 11,810) |
+| Function symbols | 59.35% (6,756 / 11,384) | 60.60% (6,899 / 11,384) | 41.33% (4,705 / 11,384) | 58.16% (6,621 / 11,384) |
+| C progress | 57.98% (6,847 / 11,810) | 59.41% (7,016 / 11,810) | 40.25% (4,753 / 11,810) | 56.99% (6,731 / 11,810) |
 
 **Under half their blocks run:** 319 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
 
@@ -22,15 +22,15 @@ Strict agreement requires a completed `portcov-v3` interval, equality at every i
 |---|---:|---:|---:|
 | Intentional assembly | 25 | 0.00% (0 / 25) | 0.00% (0 / 25) |
 | Engine core | 968 | 74.69% (723 / 968) | 73.86% (715 / 968) |
-| Effects and presentation | 1,558 | 55.58% (866 / 1,558) | 51.28% (799 / 1,558) |
+| Effects and presentation | 1,558 | 55.65% (867 / 1,558) | 51.35% (800 / 1,558) |
 | Field objects and hazards | 1,046 | 68.55% (717 / 1,046) | 62.62% (655 / 1,046) |
 | Menus, HUD and dialogue | 2,016 | 70.98% (1,431 / 2,016) | 68.95% (1,390 / 2,016) |
-| Minigames | 122 | 27.05% (33 / 122) | 27.05% (33 / 122) |
-| Scene actors and NPCs | 1,982 | 52.32% (1,037 / 1,982) | 49.70% (985 / 1,982) |
+| Minigames | 122 | 56.56% (69 / 122) | 56.56% (69 / 122) |
+| Scene actors and NPCs | 1,982 | 52.52% (1,041 / 1,982) | 50.81% (1,007 / 1,982) |
 | Link and wireless | 622 | 35.53% (221 / 622) | 33.76% (210 / 622) |
-| Monsters | 1,501 | 66.02% (991 / 1,501) | 61.89% (929 / 1,501) |
-| Player | 736 | 46.60% (343 / 736) | 45.24% (333 / 736) |
-| Bosses | 717 | 47.42% (340 / 717) | 46.72% (335 / 717) |
+| Monsters | 1,501 | 66.16% (993 / 1,501) | 63.09% (947 / 1,501) |
+| Player | 736 | 46.74% (344 / 736) | 45.38% (334 / 736) |
+| Bosses | 717 | 47.84% (343 / 717) | 47.14% (338 / 717) |
 | Hardware, time and save | 244 | 71.72% (175 / 244) | 71.72% (175 / 244) |
 | Libraries | 298 | 30.87% (92 / 298) | 30.54% (91 / 298) |
 
@@ -42,9 +42,9 @@ Counts are cumulative on the C progress inventory.
 |---|---:|---:|---:|---:|
 | Testbench | 40.07% (4,732 / 11,810) | +40.07 pp | 10.97% (1,296 / 11,810) | +10.97 pp |
 | Also checkpoint and bank movies | 43.88% (5,182 / 11,810) | +3.81 pp | 25.01% (2,954 / 11,810) | +14.04 pp |
-| Also archived Autopilot | 59.01% (6,969 / 11,810) | +15.13 pp | 56.31% (6,650 / 11,810) | +31.30 pp |
+| Also archived Autopilot | 59.41% (7,016 / 11,810) | +15.53 pp | 56.99% (6,731 / 11,810) | +31.98 pp |
 
-363 replays. ROM evidence: 165 match, 198 port-only.
+370 replays. ROM evidence: 172 match, 198 port-only.
 
 
 | Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick |
@@ -252,6 +252,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/catalog-collection-menu` | staged-on-both | pass | 837 | match | 1729 |
 | `auto/collection-book-navigation` | staged-on-both | pass | 829 | match | 1458 |
 | `auto/course-selection-panel` | staged-on-both | pass | 878 | match | 1746 |
+| `auto/dark-castle-armor-combat-palette` | staged-on-both | pass | 1243 | match | 1676 |
 | `auto/dark-generator-control-panel` | staged-on-both | pass | 1184 | match | 1838 |
 | `auto/dark-loan-confirmation` | staged-on-both | pass | 795 | match | 1712 |
 | `auto/encoded-record-message-menu` | staged-on-both | pass | 842 | match | 1739 |
@@ -268,18 +269,24 @@ Counts are cumulative on the C progress inventory.
 | `auto/monster-book-bestiary` | staged-on-both | pass | 839 | match | 1713 |
 | `auto/native-projectile-effect` | staged-on-both | pass | 919 | match | 1805 |
 | `auto/nidhoggr-form-two-effects` | staged-on-both | pass | 1092 | match | 1656 |
+| `auto/nidhoggr-form-two-movement-effects` | staged-on-both | pass | 1177 | match | 1902 |
 | `auto/options-menu-navigation` | staged-on-both | pass | 790 | match | 1722 |
 | `auto/password-menu-navigation` | staged-on-both | pass | 807 | match | 1713 |
 | `auto/pirate-island-actor-sequence` | staged-on-both | pass | 1123 | match | 1718 |
 | `auto/pirate-island-cannon-departure` | staged-on-both | pass | 1061 | match | 1695 |
 | `auto/pirate-island-octopus-despawn` | staged-on-both | pass | 881 | match | 1819 |
+| `auto/pirate-island-octopus-encounter` | staged-on-both | pass | 1249 | match | 1723 |
+| `auto/pirate-island-poison-hand-setup` | staged-on-both | pass | 1105 | match | 1403 |
 | `auto/pirate-island-scene-message` | staged-on-both | pass | 1077 | match | 1403 |
 | `auto/pirate-island-scheduled-effect-setup` | staged-on-both | pass | 1026 | match | 1403 |
 | `auto/pirate-island-scheduled-effect-teardown` | staged-on-both | pass | 824 | match | 1819 |
+| `auto/pirate-island-screamer-setup` | staged-on-both | pass | 999 | match | 1403 |
 | `auto/pirate-island-ship-wheel` | staged-on-both | pass | 1024 | match | 1403 |
 | `auto/pirate-island-sword` | staged-on-both | pass | 1096 | match | 1734 |
 | `auto/play-statistics-results` | staged-on-both | pass | 794 | match | 1709 |
 | `auto/ratatosk-arena-movement` | staged-on-both | pass | 1185 | match | 1718 |
+| `auto/result-minigame-opening` | staged-on-both | pass | 823 | match | 1717 |
+| `auto/result-minigame-transformation` | staged-on-both | pass | 849 | match | 5417 |
 | `auto/sabata-rider-command` | staged-on-both | pass | 1082 | match | 1403 |
 | `auto/serial-link-handshake-panel` | staged-on-both | pass | 816 | match | 1805 |
 | `auto/sound-test-menu` | staged-on-both | pass | 796 | match | 1722 |
