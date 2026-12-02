@@ -35,6 +35,7 @@ const regionMenu = 0x030052d8; // gTaskLists[11].head
 const linkMenuFields = [scene, [game, 2, 0x870], [game, 2, 0x86e], [regionMenu, 4],
   [regionMenu, 4, 0x24], [regionMenu, 4, 0x108], [regionMenu, 4, 0x148],
   [regionMenu, 4, 0x144], [regionMenu, 4, 0x20c], [controller, 4]];
+const freshLinkFields = [...linkMenuFields, [0x030053f8, 4, 0x10], [0x030053f8, 1, 8]];
 const firstBootFields = [scene, [0x030053f8, 4, 4], [0x030053f8, 4, 0x18],
   [0x03005430, 4], [0x03005434, 2], [regionMenu, 4], [regionMenu, 4, 0x1c],
   [regionMenu, 1, 0x26], [regionMenu, 4, 0x6d8], [regionMenu, 4, 0x6fc], ...messageFields];
@@ -153,6 +154,16 @@ function readReloadBattery(battery) {
       regionChecksumValid(battery, mainB, mainBytes) };
 }
 
+function readFreshLinkBattery(battery) {
+  const slot0 = [[0x11, 0x400], [0x113, 0x778], [0x395, 0xe0]];
+  const slot1 = [[0x92, 0x400], [0x254, 0x778], [0x3b6, 0xe0]];
+  return { batterySlot: battery[15], batteryMagic: battery.readUInt32BE(20),
+    headerValid: regionChecksumValid(battery, 0, 0x28),
+    slot0Erased: slot0.every(([block, size]) =>
+      battery.subarray(block * 8, block * 8 + size + 8).every(byte => byte === 0xff)),
+    slot1Valid: slot1.every(([block, size]) => regionChecksumValid(battery, block * 8, size)) };
+}
+
 const cases = {
   'lane9-link-local': {
     fields: menuFields,
@@ -187,6 +198,22 @@ const cases = {
     },
     expected: { sceneId: 6595, title: 2, saveAvailable: 1, initialChoices: 3, pendingKeys: 15,
       initialAccepted: 0, choices: 3, state: 0, history: 0, accepted: 1, wireless: false },
+  },
+  'lane9-link-unlock-fresh-save': {
+    fields: freshLinkFields,
+    polls: 33444,
+    outcome(rows) {
+      const firstSavePoll = rows.findIndex(row => row[2] === 1 && row[11] === 1);
+      const [, , , , initialChoices, , , pendingKeys, initialAccepted, , initialMagic] = rows.at(-3);
+      const [sceneId, title, saveAvailable, , choices, state, , history, accepted, wireless, magic] = rows.at(-1);
+      return { firstSavePoll, sceneId, title, saveAvailable, initialChoices, pendingKeys, initialAccepted,
+        initialMagic, choices, state, history, accepted, wireless: Boolean(wireless), magic };
+    },
+    expected: { firstSavePoll: 31984, sceneId: 2724, title: 2, saveAvailable: 1, initialChoices: 2,
+      pendingKeys: 15, initialAccepted: 0, initialMagic: 0, choices: 3, state: 0, history: 0,
+      accepted: 1, wireless: false, magic: 0x369f, batterySlot: 1, batteryMagic: 0,
+      headerValid: true, slot0Erased: true, slot1Valid: true, batteryChanged: true },
+    readSetting: readFreshLinkBattery,
   },
   'lane9-rfu-no-adapter': {
     fields: menuFields,
