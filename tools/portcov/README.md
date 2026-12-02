@@ -87,7 +87,7 @@ describe `dark-loans-overdue` (0032), `hresvelgr-return` (0023),
 `octopus-slime-branch` (0038), `count-purification` (0016),
 `nidhoggr-rematch` (0045), `ratatosk-rematch` (0065),
 `ancient-tree-south-entry` (0021), `white-forest-dog-branch` (0031), and
-`trinity-release` (0030).
+`trinity-release` (0030), and `vanargand-dream-arena` (0001).
 `skipPollFrames` lists the zero-based video frames with no input poll.
 `solar` lists `[videoFrame, rawSensorValue]` changes. These fields
 use the same definitions as the archived movies.

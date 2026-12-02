@@ -712,3 +712,19 @@ at the boundary after poll 1440. The exit enters scene 4227 through
 entrance 58 and reaches (2432, 256, 3570) through 1482. Both fresh
 omitted controls stay in the arena at the original position. This
 witnesses the script-driven return ahead of combat completion.
+
+## Vanargand dream timed transition
+
+[The dream transition replay](../tools/portcov/recipes/vanargand-dream-timed-transition.json)
+changes the entrance of stock 0001 from 59 to the native battle
+entrance 47. Scene 6554 and story 1 stay at their saved values.
+The mode-0 Vanargand setup in 6557 creates the live boss and registers
+the 1800-frame timer for 6546. The unmodified timer fired after poll
+3197 in the port observation.
+
+Stage that zero-argument callback after 1700 and advance the original
+cutscene with A. The native continuation 6556 moves the staged pair to
+entrance 59 and its mode-2 scene setup. At poll 2195 both staged runs
+show a 1000/1000 gauge and player pose (1280, 256, 1280) with 170 life.
+Both omitted controls retain the fight's 30000/30000 gauge at
+(1880, 256, 1280) with 158 life from the ordinary fight.

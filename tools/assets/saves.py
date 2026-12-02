@@ -112,6 +112,10 @@ DERIVATIONS = {
         ("vars", 0x3C, "h", (97,)), ("vars", 0x70, "H", (7,)),
         ("game", 0x5A4, "I", (3931,)),
     )),
+    # Use the native middle entrance of the opening Vanargand dream.
+    "vanargand-dream-arena": ((6554, 1), (
+        ("vars", 0x70, "H", (47,)),
+    )),
 }
 
 
