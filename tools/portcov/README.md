@@ -79,14 +79,17 @@ Save new movies as JSON under `tools/portcov/recipes/`. Existing archive
 files keep this format. Every `keyRuns` entry is `[keyMask, videoFrameCount]`.
 Key masks use the low ten GBA key bits, with A at bit 0. Set `save` to
 `null` for power-on without a battery or use a bank battery reference
-`{"checkpoint":"0002","sha256":"…"}`. Use
-`{"blank":"erased-eeprom-8k","sha256":"…"}` for a deterministic new game from
-8,192 erased bytes. Both engines load the digest-checked bytes before boot.
-The optional `solarBaseline` in a checkpoint reference applies Autopilot's
-synthetic header edit. Movies using it are staged on both engines.
+`{"checkpoint":"0002","sha256":"…"}`. The optional `solarBaseline` in a
+battery reference is the header adjustment made by Autopilot.
+Use `{"erased":true,"sha256":"…"}` to supply both engines with the same
+explicit EEPROM contents. This generates 8 KiB of `FF` bytes and checks
+the committed digest before replay.
 `skipPollFrames` lists the zero-based video frames with no input poll.
 `solar` lists `[videoFrame, rawSensorValue]` changes. These fields
 use the same definitions as the archived movies.
+
+Movies with Autopilot's synthetic `solarBaseline` header edit are staged
+on both engines.
 
 A reviewed movie outcome records named state at specific input polls. Supply
 `"outcome":{"name":"Room entered","checks":[{"tick":2100,"state":{"scene":3955}}]}`

@@ -1,6 +1,5 @@
 """Small, deterministic checks for the ledger and frontier."""
 import base64
-import hashlib
 from pathlib import Path
 import sys
 import tempfile
@@ -58,19 +57,21 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(rebuild.cache_path(one, [], 'runtime'), rebuild.cache_path(duplicate, [], 'runtime'))
         self.assertNotEqual(rebuild.cache_path(one, [], 'runtime'), rebuild.cache_path(changed, [], 'runtime'))
 
+    def test_erased_eeprom_is_reproducible_and_checks_its_digest(self):
+        digest = '7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f'
+        erased = {'erased': True, 'sha256': digest}
+        with tempfile.TemporaryDirectory() as folder, patch.object(rebuild, 'WORK', Path(folder)):
+            battery = rebuild.save_for(erased, {})
+            self.assertEqual(battery.read_bytes(), b'\xff' * 8192)
+            self.assertEqual(rebuild.save_for(erased, {}), battery)
+            with self.assertRaisesRegex(ValueError, 'committed digest'):
+                rebuild.save_for({**erased, 'sha256': '0' * 64}, {})
+            with self.assertRaisesRegex(ValueError, 'erased EEPROM battery'):
+                rebuild.save_for({**erased, 'checkpoint': '0000'}, {})
+
     def test_archive_run_encoding(self):
         self.assertEqual(key_runs([0, 0, 3, 0, 0, 0]), [[0, 2], [3, 1], [0, 3]])
         self.assertEqual(key_runs([]), [])
-
-    def test_erased_eeprom_is_exact_and_digest_checked(self):
-        data = b'\xff' * 8192
-        spec = {'blank': 'erased-eeprom-8k', 'sha256': hashlib.sha256(data).hexdigest()}
-        with tempfile.TemporaryDirectory() as folder, patch.object(rebuild, 'WORK', Path(folder)):
-            self.assertEqual(rebuild.save_for(spec, {}).read_bytes(), data)
-            with self.assertRaisesRegex(ValueError, 'differs from the committed digest'):
-                rebuild.save_for({**spec, 'sha256': '0' * 64}, {})
-            with self.assertRaisesRegex(ValueError, 'needs the erased-eeprom'):
-                rebuild.save_for({**spec, 'checkpoint': '0002'}, {})
 
     def test_movie_prefix_keeps_the_inputs_through_the_requested_poll(self):
         recipe = {

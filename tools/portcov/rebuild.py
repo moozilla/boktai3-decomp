@@ -137,16 +137,16 @@ def load_bank():
 
 
 def save_for(spec, bank):
-    if 'blank' in spec:
-        if set(spec) != {'blank', 'sha256'} or spec['blank'] != 'erased-eeprom-8k':
-            raise ValueError('A blank battery needs the erased-eeprom-8k policy and its SHA-256')
-        label = spec['blank']
+    if 'erased' in spec:
+        if spec['erased'] is not True or set(spec) != {'erased', 'sha256'}:
+            raise ValueError('An erased EEPROM battery needs erased: true and its SHA-256')
+        label = 'erased EEPROM'
         data = b'\xff' * 8192
     else:
-        label = spec['checkpoint']
-        data = (BANK / f'{label}.sav').read_bytes()
-        if hashlib.sha256(data).hexdigest() != bank[label]['sha256']:
-            raise ValueError(f'Generated bank save {label} differs from the committed digest')
+        label = checkpoint = spec['checkpoint']
+        data = (BANK / f'{checkpoint}.sav').read_bytes()
+        if hashlib.sha256(data).hexdigest() != bank[checkpoint]['sha256']:
+            raise ValueError(f'Generated bank save {checkpoint} differs from the committed digest')
         if 'solarBaseline' in spec:
             data = spec['solarBaseline'].to_bytes(4, 'big') + data[4:]
     digest = hashlib.sha256(data).hexdigest()
@@ -184,8 +184,8 @@ def recipes(bank):
         stage_commands(source)
         save = save_for(spec, bank) if spec else None
         yield {'id': f'auto/{path.stem}', 'kind': 'movie', 'movie': source,
-               'save': str(save) if save else None, 'checkpoint': spec.get('checkpoint') if spec else None,
-               'batteryStaged': bool(spec and 'solarBaseline' in spec)}, [path, *([save] if save else [])]
+               'batteryStaged': bool(spec and 'solarBaseline' in spec),
+               'save': str(save) if save else None, 'checkpoint': spec.get('checkpoint') if spec else None}, [path, *([save] if save else [])]
     recordings = read_json(FIXTURES)
     for name, case in recordings['cases'].items():
         checkpoint = case['checkpoint']
