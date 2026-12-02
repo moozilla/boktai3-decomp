@@ -37,10 +37,21 @@ observed entries before a scenario assertion, trap or movie fault.
 
 Each recipe supplies one strict interval from boot through its closing input
 poll. Both executors must complete the interval and agree at every poll under
-`portcov-v1`. The projection includes scene, story, saved life, player-slot-0
-life and position, controller bits, and the live room actor registry. It records
-each linked actor's category, ID, position and HP, oldest surviving spawn first.
+`portcov-v2`. The projection includes scene, story, saved life, player-slot-0
+life and position, and controller bits. It records three families of live
+actors in oldest surviving spawn order within each family.
+
+| Source | Actor record |
+|---|---|
+| Room enemy registry | Monster category, actor ID, position and HP |
+| Scene actor manager | Resource type and variant (or the actor's destroy callback), actor ID and position. This family has no HP field. |
+| Combat tasks | Type, task ID, position and HP for Count, Sabata, Hresvelgr, Ratatosk, Vanargand, Nidhoggr and Armor. The large Nidhoggr record includes total life, all nine part HP fields and both group HP fields. |
+
 Presence bits distinguish an absent game state, variable bank or player.
+The combat task type uses the original destroy callback, with a separate
+range for Armor subtypes. Actor pools outside these three sources are outside
+the v2 projection. Projection records and cache keys are versioned
+independently of the movie recipe format.
 
 The ROM harness captures execution through the closing observation. The ledger
 intersects those executions at original function entry addresses with port

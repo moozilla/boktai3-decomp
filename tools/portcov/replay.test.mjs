@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { root } from '../testbench/support.mjs';
-import { SAMPLE_BYTES } from './projection.mjs';
+import { ACTOR_HP_OFFSET, HEADER_BYTES, sampleSize } from './projection.mjs';
 
 const game = path.join(root, 'build/port/game');
 const wasm = path.join(game, 'game-blocks.wasm');
@@ -31,7 +31,7 @@ test('dual staging passes, then input, HP and closing-observation edits fail', {
   assert.equal(result.rom.status, 'match');
   assert.equal(result.rom.through, movie.ticks - 1);
   assert.ok(result.rom.entries.includes(0x0821AD08));
-  assert.match(log, /^portcov-v1 complete 1842 1$/m);
+  assert.match(log, /^portcov-v2 complete 1842 1$/m);
 
   const expected = fs.readFileSync(path.join(out, 'rom/portcov-expected.bin'));
   const script = fs.readFileSync(path.join(out, 'rom/harness.txt'), 'utf8').replace(' trace\n', ' check\n');
@@ -49,12 +49,18 @@ test('dual staging passes, then input, HP and closing-observation edits fail', {
     assert.match(output, want);
   }
   check('missing-close', script.replace(/(holdt \S+ )(\d+)\n$/, (_, hold, count) => `${hold}${Number(count) - 1}\n`),
-    expected, /^portcov-v1 error 1841 1$/m);
-  check('different-keys', script.replace('holdt NONE 942', 'holdt A 942'), expected, /^portcov-v1 different 1 0$/m);
+    expected, /^portcov-v2 error 1841 1$/m);
+  check('different-keys', script.replace('holdt NONE 942', 'holdt A 942'), expected, /^portcov-v2 different 1 0$/m);
   const hp = Buffer.from(expected);
-  const actorPoll = Array.from({ length: movie.ticks }, (_, i) => i).find(i => hp[i * SAMPLE_BYTES + 19]);
-  assert.notEqual(actorPoll, undefined, 'fixture must contain a live actor');
-  hp[actorPoll * SAMPLE_BYTES + 22] ^= 1;
+  let offset = 0, actorPoll = 0;
+  while (offset < hp.length && !hp[offset + 19]) {
+    const size = sampleSize(hp, offset);
+    assert.ok(size);
+    offset += size;
+    actorPoll++;
+  }
+  assert.ok(offset < hp.length, 'fixture must contain a live room actor');
+  hp[offset + HEADER_BYTES + ACTOR_HP_OFFSET] ^= 1;
   const stageCount = Number(actorPoll > movie.commands[0].afterTick);
-  check('different-hp', script, hp, new RegExp(`^portcov-v1 different ${actorPoll + 1} ${stageCount}$`, 'm'));
+  check('different-hp', script, hp, new RegExp(`^portcov-v2 different ${actorPoll + 1} ${stageCount}$`, 'm'));
 });
