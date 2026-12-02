@@ -54,6 +54,8 @@ const exposureFields = [scene, [game, 4, 0x504], [game, 2, 0x502], [game, 2, 0x8
   [0x03005430, 4], [0x03005434, 4]];
 const saveReloadFields = [scene, [0x030053f8, 1, 8], [game, 2, 0x86e], [0x02000708, 2, 0x3c],
   [game, 4, 0x614], [0x02000580, 4]]; // Slot, save flag, story, play time and player
+const clearSaveFields = [scene, [game, 2, 0x59e], [0x030053f8, 1, 8], [0x02000708, 2, 0x3c],
+  [regionMenu, 4, 8], [regionMenu, 4, 0x24]]; // Clear count, slot, story, task callback and save result
 const regionFields = [[0x030053f8, 4, 0x18], [0x0300543a, 2], [0x0300543c, 2],
   [0x03005448, 4], [0x0300544c, 4], [0x03005450, 4], [regionMenu, 4, 0x1c], [regionMenu, 1, 0x26], [regionMenu, 4]];
 const regionNavigation = { startPage: 2, startSelection: 6, nextPage: 3, nextSelection: 9, exited: true };
@@ -162,13 +164,22 @@ function readReloadBattery(battery) {
       regionChecksumValid(battery, mainB, mainBytes) };
 }
 
-function readFreshLinkBattery(battery) {
+function readBatterySlots(battery) {
   const slot0 = [[0x11, 0x400], [0x113, 0x778], [0x395, 0xe0]];
   const slot1 = [[0x92, 0x400], [0x254, 0x778], [0x3b6, 0xe0]];
   const valid = areas => areas.every(([block, size]) => regionChecksumValid(battery, block * 8, size));
-  return { batterySlot: battery[15], batteryMagic: battery.readUInt32BE(20),
-    headerValid: regionChecksumValid(battery, 0, 0x28),
+  return { batterySlot: battery[15], headerValid: regionChecksumValid(battery, 0, 0x28),
     slot0Valid: valid(slot0), slot1Valid: valid(slot1) };
+}
+
+function readFreshLinkBattery(battery) {
+  return { ...readBatterySlots(battery), batteryMagic: battery.readUInt32BE(20) };
+}
+
+function readClearSaveBattery(battery) {
+  const mainA = 0x113 * 8, mainB = 0x254 * 8;
+  return { ...readBatterySlots(battery), slot0Clears: battery.readUInt16BE(mainA + 0x598),
+    slot1Clears: battery.readUInt16BE(mainB + 0x598), slot1Scene: battery.readUInt32BE(mainB + 0x5a0) };
 }
 
 function gunEquipment(row) {
@@ -216,6 +227,28 @@ function exposureClockAge(row) {
 }
 
 const cases = {
+  'lane9-eeprom-game-clear': {
+    fields: clearSaveFields,
+    polls: 8769,
+    readSetting: readClearSaveBattery,
+    outcome(rows) {
+      const before = rows.find(([sceneId]) => sceneId === 6612);
+      const resultPrompt = 0x0800f851;
+      const pending = rows.findIndex(([, , , , callback, result]) => callback === resultPrompt && result === 0xffffffff);
+      const written = rows.findIndex(([, , , , callback, result]) => callback === resultPrompt && result === 1);
+      assert(before && pending >= 0 && written > pending, 'Expected the ending and both completion-save states');
+      const [, pendingClears, pendingSlot] = rows[pending];
+      const [, , writtenSlot] = rows[written];
+      const [sceneId, clearCount, slot, story] = rows.at(-1);
+      return { beforeClears: before[1], beforeSlot: before[2], pendingClears, pendingSlot, writtenSlot,
+        titleReturned: rows.slice(written + 1).some(([, , , , callback]) => callback === 0x081eab65),
+        sceneId, clearCount, slot, story };
+    },
+    expected: { beforeClears: 0, beforeSlot: 0, pendingClears: 1, pendingSlot: 0, writtenSlot: 1,
+      titleReturned: true, sceneId: 6551, clearCount: 1, slot: 1, story: 1,
+      batterySlot: 1, headerValid: true, slot0Valid: true, slot1Valid: true, slot0Clears: 0, slot1Clears: 1,
+      slot1Scene: 6551, batteryChanged: true },
+  },
   'lane9-clock-year-bounds': {
     fields: [[0x03005430, 4], [0x03005460, 1], [0x03005462, 1],
       [regionMenu, 4, 0x6d8], [regionMenu, 4, 0x6ec], [regionMenu, 4, 0x6f4]],

@@ -32,6 +32,7 @@ incomplete run.
 | `lane9-clock-doll-other-moon.json` | Play the same Kagenko movie at midnight one day later. Moon phase 5 selects message 4996 at the same poll. |
 | `lane9-eeprom-save.json` | Continue checkpoint 0034 in White Forest and complete both save confirmations. The success flag is set and the slot changes from 0 to 1 at closing poll 2266. Both output batteries retain slot 1. |
 | `lane9-eeprom-reload.json` | Soft-reset after that save, return to Game Start, and continue. The settings select slot 1, its distinct play time returns to RAM, and the player reappears in White Forest. |
+| `lane9-eeprom-game-clear.json` | Finish bank 0073's ending, advance the statistics and password screens, and let the result prompt save. Both engines reload clear count 1 from slot 1 at the start of the next game. |
 | `lane9-stop-return.json` | Accept the Sleep prompt in scene 4025. Both headless engines report the resume flag at poll 2115. At closing poll 2157 the display is active and keypad control has been cleared. |
 | `lane9-solar-calibration-timeout.json` | Open Options and start sensor calibration at raw solar 0. Both engines show timeout text 9742 at poll 1925 and preserve the original EEPROM baseline of -2. |
 | `lane9-clock-region-confirm.json` | In Region Settings, press R and confirm Niigata. Region 9 reaches EEPROM and the clock uses sunrise 05:39 and sunset 17:28. |
@@ -86,9 +87,20 @@ The guild route starts with the unmodified checkpoint 0017 battery at
 story 64. San Miguel's map entry 8 leads to scene 2293. Inspecting the
 Record Book at the top right calls procedure 2282, which selects text
 5084 when the saved clear count is zero. The named observer and
-portcov-v3 agree through closing poll 3391. Every bank checkpoint has
-clear count zero. The Game Data and Crossover counter routes need a
-completed-game save.
+portcov-v3 agree through closing poll 3391. Every supplied bank checkpoint
+has clear count zero. The completion-save replay generates a valid clear
+on both engines from the same bank battery.
+
+Checkpoint 0073 enters the worst ending. Start advances the statistics
+and password screens. The ending sets clear count 1 in RAM. The result prompt
+writes the alternate slot at poll 7730. A dismisses the success
+prompt. The movie returns to the title and selects Continue, which
+loads count 1 and story 1 in scene 6551. The independent observer checks
+the write-state transition, the header and both slots' checksums, and
+that the former slot still contains clear count zero. The v3 movie
+passes all 8,769 polls and pairs `EncodedRecord_EncodeFields` (08044E6C),
+`ResultPrompt_Update` (0800F850) and `Save_WriteAlternateSlotAndSelect`
+(0822BE20). The generated battery stays in scratch.
 
 Checkpoint 0034 already holds lenses in order 0, 1, 2, 5, 3.
 In the equipment page's rearrange grid, move frame record 3 from slot 1
@@ -474,6 +486,7 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-doll-full
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-doll-other-moon.json build/lane9/doll-other-moon
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-eeprom-save.json build/lane9/eeprom-check
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-eeprom-reload.json build/lane9/eeprom-reload
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-eeprom-game-clear.json build/lane9/eeprom-game-clear
 build/venv/bin/python tools/assets/saves.py info build/lane9/eeprom-check/port.sav build/lane9/eeprom-check/battery.sav
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-stop-return.json build/lane9/stop-check
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-calibration-timeout.json build/lane9/calibration-timeout-verify
