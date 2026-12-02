@@ -5,7 +5,7 @@ void Centipede_SpawnSparkBurst(struct ContactPosition *);
 static inline u8 isRemoved(struct TentacleAnimationSegment *segment)
 {
     u32 value = segment->animation.status;
-    if (1 & value)
+    if (TENTACLE_SEGMENT_REMOVED & value)
         return 1;
     return 0;
 }
@@ -19,7 +19,7 @@ void ActorTrail_RemoveAllSegments(struct ChaseActor *actor)
             if (!isRemoved(&segments[i])) {
                 struct TentacleAnimationSegment *segment = &segments[i];
                 Collider_Remove(&segment->bodyCollider);
-                segment->animation.status |= 1;
+                segment->animation.status |= TENTACLE_SEGMENT_REMOVED;
                 trail->spreadStage--;
                 Centipede_SpawnSparkBurst(&segment->position);
             }

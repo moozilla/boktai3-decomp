@@ -4,6 +4,10 @@
 #include "engine/video/display_sequence.h"
 #include "scene/collision/contact_collider.h"
 
+enum TentacleSegmentStatus {
+    TENTACLE_SEGMENT_REMOVED = 1, /* body collider removed */
+};
+
 struct TentacleSegmentAnimation {
     struct DisplaySequenceState sequence;
     void *script;
