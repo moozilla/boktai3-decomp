@@ -58,5 +58,5 @@ by the 24 renamed functions' old rows; the tree row itself counts each of the 11
 `blind.py report` also lists 180 functions whose source changed since they were last judged but
 which are in neither list (other edits in PRs 1103-1106, and three armor functions renamed from
 `sub_081885BC`, `sub_08188B7C` and `sub_0818911C`). They keep their previous verdict in the counts
-above until a later re-judge. About 1% of evidence quotes did not match the source exactly. One
+above (the three armor functions under their old names) until a later re-judge. About 1% of evidence quotes did not match the source exactly. One
 reviewer ran a row-count command against its brief; it read nothing outside its list.
