@@ -523,14 +523,43 @@ closes before those events.
 The full v3 interval and all five observations agree through the
 player's defeat at poll 3499.
 
+## Sabata's dream and the timed Vanargand fight
+
+[Recipe](../tools/portcov/recipes/sabata-dream-vanargand-timeout.json) uses
+the New Game title option with bank 0001. It declines the password prompt,
+accepts the default name, and holds B to advance the opening dialogue.
+This enters scene 6554 through entrance 58. Continuing the existing
+battery enters at 59 after the fight. The cutscene selects entrance 47
+through GCL 6556, and GCL 6557 creates the active Vanargand with 30000 HP.
+
+The player approaches and attacks, takes return damage, and survives
+until the scripted timeout. Both engines reach
+`Vanargand_UpdateChargeSequence`, `Vanargand_UpdateSweepingProjectileAttack`,
+`VanargandPair_UpdateTimedExit`, and `VanargandPair_ApplyPairTransition`.
+The post-fight entrance 59 resets the player's life to 170 and starts
+Ratatosk's scripted mode at 2000 HP. Both engines reach
+`Ratatosk_UpdateScriptedMode`, `Ratatosk_InitWideBodyCollider`, and
+`Ratatosk_UpdateSunOrbPlayerTransfer`.
+
+| Poll | Actor | Actor HP | Player life |
+| ---: | --- | ---: | ---: |
+| 6560 | Cinematic Vanargand | 1000 | 170 |
+| 8060 | Fighting Vanargand | 30000 | 170 |
+| 8267 | Fighting Vanargand | 30000 | 168 |
+| 9862 | Fighting Vanargand | 30000 | 150 |
+| 10312 | Scripted Ratatosk | 2000 | 170 |
+
+The full strict comparison and all five observations agree through
+poll 10312.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, and the Monster Book, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
-nine boss recipes, Octopus, and Skeleton, run
+ten boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
 `build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes
 are stored in the recipe JSON.
