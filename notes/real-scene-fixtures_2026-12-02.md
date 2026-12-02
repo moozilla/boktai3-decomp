@@ -812,15 +812,37 @@ the three observations. The paired entries include
 `PlayerCue_BeginAcknowledgement`, `PlayerCue_WalkTo`, and
 `Hresvelgr_Create`.
 
+## Hresvelgr's Solar Roots
+
+[Recipe](../tools/portcov/recipes/hresvelgr-solar-roots.json) equips the
+Earth lens before taking the 0022 lift route. In the arena, the player
+shoots the center root at (2432, 2432) and then the west root at
+(2176, 3200). Three Earth hits reveal each root before its cooldown.
+
+| Poll | West hits | West state | Center hits | Center state |
+| ---: | ---: | ---: | ---: | ---: |
+| 4546 | 0 | 0 | 0 | 0 |
+| 4700 | 0 | 0 | 1 | 0 |
+| 4738 | 0 | 0 | 3 | 1 |
+| 4785 | 0 | 0 | 3 | 2 |
+| 4955 | 3 | 1 | 3 | 2 |
+| 4979 | 3 | 2 | 3 | 2 |
+
+Both engines match the full v3 projection and all six observations
+through poll 4979. Shared entries include
+`SolarRoot_ApplyAnimationEvent`, `AnimatedMarker_BeginActive`,
+`AnimatedMarker_RegisterOccupiedCell`, and
+`SolarRoot_BeginCooldown`.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|hresvelgr-lift-arrival|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|hresvelgr-lift-arrival|hresvelgr-solar-roots|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
 Otenko's ending, Trinity's Hresvelgr warning, the Pile Parts return, and
 the credits save, Kuro's first visit, the Storage equipment move, and
-Hresvelgr's lift arrival, run
+Hresvelgr's lift and Solar Roots, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 fourteen boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its

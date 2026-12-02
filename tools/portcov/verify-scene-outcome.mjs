@@ -13,9 +13,11 @@ const SCRIPT_LOCALS = 0x02000700;
 const GAME_VARIABLES = 0x02000708;
 const FLOOR_SWITCH_MANAGER = 0x020001a8;
 const SCRIPTED_ACTOR_CONTROLLER = 0x020003c8;
+const SOLAR_ROOT_MANAGER = 0x02000258;
 const INPUT = 0x08219b24;
 const ramSizes = new Map([
   [GAME_STATE, 0x858], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
+  [SOLAR_ROOT_MANAGER, 0x4c0],
 ]);
 const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
 const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' };
@@ -81,6 +83,14 @@ const fields = {
     { name: 'talkFlag', base: SCRIPT_LOCALS, offset: 0xf0, bytes: 1, read: 'readUInt8' },
   ],
   'hresvelgr-lift-arrival-v1': [scene, entrance, story],
+  'hresvelgr-solar-roots-v1': [
+    scene,
+    // SolarRootManager entries start at 0x5c and use a 0x118-byte stride.
+    { name: 'westHits', base: SOLAR_ROOT_MANAGER, offset: 0x26c, bytes: 2, read: 'readUInt16LE' },
+    { name: 'westState', base: SOLAR_ROOT_MANAGER, offset: 0x276, bytes: 1, read: 'readUInt8' },
+    { name: 'centerHits', base: SOLAR_ROOT_MANAGER, offset: 0x384, bytes: 2, read: 'readUInt16LE' },
+    { name: 'centerState', base: SOLAR_ROOT_MANAGER, offset: 0x38e, bytes: 1, read: 'readUInt8' },
+  ],
   'hresvelgr-trinity-warning-v1': [
     scene,
     { name: 'trinityHits', base: SCRIPT_LOCALS, offset: 0x89, bytes: 1, read: 'readUInt8' },
