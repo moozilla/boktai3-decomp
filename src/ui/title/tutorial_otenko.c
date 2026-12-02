@@ -166,7 +166,7 @@ void TutorialOtenkoPalette_UpdateReverseFade(struct ActorAnimController *p)
         b.g = (p->alternate[i] >> 5) & 31;
         b.b = (p->alternate[i] >> 10) & 31;
         c.r = Div((b.r - a.r) * p->step, p->duration) + a.r;
-        c.g = a.g + Div((b.g - a.g) * p->step, p->duration);
+        c.g = Div((b.g - a.g) * p->step, p->duration) + a.g;
         c.b = Div((b.b - a.b) * p->step, p->duration) + a.b;
         p->output[i] = (c.b << 10) | (c.g << 5) | c.r;
     }
