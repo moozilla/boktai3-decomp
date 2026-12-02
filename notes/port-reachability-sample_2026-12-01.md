@@ -786,3 +786,22 @@ retraction wait at poll **2487** and the interaction finish at **2503**.
 The original ROM also executes both bodies. The replay matches through
 poll **2524** with story **84**, player life **220**, position
 **(1408, 1024, 3200)**, zero keys and all three presence bits.
+
+## Frontier follow-up — Sabata's alternate projectile
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-sabata-projectile-alternate.json).
+Continue 0033 in the live Sabata fight. Approach along the center, then
+move through the west and east approaches as Sabata pursues the player.
+The port first enters `Sabata_UpdatePursuitSpin` (0817DA1C) at poll
+**3027**, `ActorEffect_SpawnAtAngle` (0817ACD0) at **3048**,
+`Sabata_UpdateRepeatedShot` (0817D7AC) at **3406**, and the projectile
+setup `ActorEffect_InitializeOffset` (0817D67C) at **3422**.
+
+The projectile manager selects type 1. The port first enters
+`ProjectileTask_StartAlternateTimedAnimation` (081D85BC) at poll
+**3437** and `ProjectileTask_OnAlternateTimedAnimation` (081D85DC) at
+**3438**. The original ROM trace contains all six original bodies.
+Both engines observe life **141** at poll **3453** after the first
+projectile and agree through poll **3648** in scene **4233**, story
+**113**, at **(3499, 256, 2511)** with player life **102**, zero keys
+and all three presence bits. Sabata remains at **1,612 HP**.
