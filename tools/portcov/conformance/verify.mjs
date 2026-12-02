@@ -9,6 +9,7 @@ const observers = {
   armorApproachV1: 'armor-approach',
   armorLocomotionV1: 'armor-locomotion',
   bestiaryMotionV1: 'bestiary-motion',
+  darkLoanCollectionV1: 'dark-loan',
   forgingTutorialV1: 'forging-tutorial',
   hresvelgrShotV1: 'hresvelgr-shot',
   nidhoggrCannonV1: 'nidhoggr-cannon',
