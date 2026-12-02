@@ -7,7 +7,9 @@ The frozen population is every row of the baseline coverage ledger with
 inventory addresses. The exact input revision, ledger SHA-256, and draw seed
 are pinned in [reachability_sample.py](../tools/portcov/reachability_sample.py).
 The tool can regenerate either the draw or the full address list after the
-ledger is refreshed. The baseline frontier at the same revision has SHA-256
+ledger is refreshed. The baseline frontier includes six unentered
+assembly-only addresses outside this population. Its SHA-256 at the same
+revision is
 `820b6ed57bf84849be5e17f501ff60c6228869c0f75ff912392400393fdcca87`.
 
 ```sh
@@ -18,17 +20,16 @@ build/venv/bin/python tools/portcov/reachability_sample.py --frame
 The ledger's subsystem categories are the strata. Draw one address in each
 stratum by taking the minimum SHA-256 of the UTF-8 seed, category and
 uppercase eight-digit address separated by NUL bytes. Search in ROM order.
-The small draw gives every stratum representation within one shift. A single
-observation per stratum gives a noisy discovery estimate.
+The small draw gives every stratum representation within one shift.
 
 Each address gets up to **five minutes of elapsed search time** from the
 first targeted source or runtime probe, including targeted replay. Prepare
 shared tools, generate the frozen draw and collect its existing frontier rows
 before opening the searches. End a search on a reproducible witness, a
 demonstrated missing prerequisite, or at the deadline. Record the concrete
-trigger, first blocking prerequisite or last tested lead. An address with
-only static leads stays unresolved. Keep replacements and unfinished searches
-out of the numerator and keep the original draw in the denominator.
+trigger, first blocking prerequisite or last tested lead. A static route with
+no verified trigger or prerequisite stays unresolved. The original draw stays
+in the denominator.
 
 Count a witness when a committed recipe reproduces the target body entry and
 a reviewed closing outcome on both engines. Record any port-only entry or
@@ -36,20 +37,50 @@ observed split as a diagnostic. The weighted discovery fraction is
 `sum(stratum_size * witnessed / drawn) / 4963`. It describes discovery under
 this search budget, and the coordinator's rerun determines agreement credit.
 
-| Stratum | Uncovered | Address | Function |
-|---|---:|---|---|
-| Minigames | 89 | 0801D9F4 | `ResultTutorial_BlinkScore` |
-| Link and wireless | 443 | 08036568 | `Wireless_UpdateParentUniSession` |
-| Menus, HUD and dialogue | 602 | 08062190 | `Shop_TickMoveSelection` |
-| Monsters | 520 | 0818AFEC | `Armor_UpdateContactBoost` |
-| Bosses | 385 | 0819E078 | `Hresvelgr_UpdateActionTwentyEightRequest` |
-| Effects and presentation | 708 | 081D427C | `PaletteTransition_BlendSelectedBanks` |
-| Field objects and hazards | 331 | 081FE9B0 | `sub_081FE9B0` |
-| Engine core | 249 | 0821AF04 | `Script_RestoreContext` |
-| Hardware, time and save | 70 | 082281CC | `SaveData_IsHeaderValid` |
-| Scene actors and NPCs | 961 | 08237BAC | `ActorGlyphTrail_HideParticles` |
-| Player | 393 | 0823F56C | `Player_UpdateChargedDashAttack` |
-| Libraries | 212 | 0824A5D0 | `__subsf3` |
+| Stratum | Uncovered | Address | Function | Result |
+|---|---:|---|---|---|
+| Minigames | 89 | 0801D9F4 | `ResultTutorial_BlinkScore` | Unresolved |
+| Link and wireless | 443 | 08036568 | `Wireless_UpdateParentUniSession` | Known dependency |
+| Menus, HUD and dialogue | 602 | 08062190 | `Shop_TickMoveSelection` | Witnessed |
+| Monsters | 520 | 0818AFEC | `Armor_UpdateContactBoost` | Witnessed |
+| Bosses | 385 | 0819E078 | `Hresvelgr_UpdateActionTwentyEightRequest` | Known dependency |
+| Effects and presentation | 708 | 081D427C | `PaletteTransition_BlendSelectedBanks` | Witnessed |
+| Field objects and hazards | 331 | 081FE9B0 | `sub_081FE9B0` | Unresolved |
+| Engine core | 249 | 0821AF04 | `Script_RestoreContext` | Unresolved |
+| Hardware, time and save | 70 | 082281CC | `SaveData_IsHeaderValid` | Known dependency |
+| Scene actors and NPCs | 961 | 08237BAC | `ActorGlyphTrail_HideParticles` | Known dependency |
+| Player | 393 | 0823F56C | `Player_UpdateChargedDashAttack` | Known dependency |
+| Libraries | 212 | 0824A5D0 | `__subsf3` | Unresolved |
+
+**3 witnessed, 5 known dependencies, and 4 unresolved** among the
+12 draws. Subsystem-weighted discovery was **36.87%**
+(1,830 / 4,963 in the weighted calculation). Each stratum
+had one draw, so the per-stratum estimate is either zero or one and the
+sample cannot estimate within-stratum variability. The weighted fraction
+describes this search exercise. The coordinator's combined replay determines
+the change in game coverage.
+
+## Search evidence
+
+The original listings, scripts and independent local probes supplied the
+following dispositions. See the individual recipes below for the three witnesses. Each matched
+in a local replay with the ledger worker's expanded `portcov-v2` observer
+from ab2c265829.
+
+| Address | Status at cutoff | Evidence and next lead |
+|---|---|---|
+| 0801D9F4 | Unresolved | Scene 2129 runs procedure 2129, which schedules EF6F. The native tutorial table at 0824DBC0 selects the sampled function at step index 14. Both separate boots of the edited bank 0017 entered it 98 times, at frames 3944–4041, before the deadline. The port also observed return to scene 2126 at poll 5037. Full projection replay began three seconds after the deadline and matched through poll 5288, including both original entries. This staged replay remains outside the budgeted numerator. |
+| 08036568 | Known dependency | Scheduler path 080369BC → 080367B4 enters it only for parent mode with `sessionMode=1`. Candidate setup 080359E4 sets mode 1 only after UNI send setup succeeds. The RFU SDK rejects its send mask when there are no connected child slots. The setup has no inbound ROM branch or literal pointer in the baseline scan. A connected RFU child is necessary for this candidate path, and the registration path to that setup remains open. |
+| 08062190 | Witnessed | Ordinary checkpoint 0017 selects the Accessory Shop through the San Miguel town map. Down, A, A selects repositioning. Right, A enters the swap transition. B returns to shop floor 2052. The committed movie matched projections through closing poll 2399, where both players were at (896, 256, 1152). Paired entries include 08062190 and 08062324. |
+| 0818AFEC | Witnessed | Ordinary checkpoint 0039 reaches scene 4579 through its native door, where GCL 4575 → 4576 → 1634 → 1635 spawns variant 7. A B attack that leaves the guard intact enters the sampled body. |
+| 0819E078 | Known dependency | Actual trigger table begins at 08611DF4. Phase 0 needs initializer keyword D=1 or a cutscene command 0 to Hresvelgr's C077 receiver. Scene 3583 calls 1681 with the fourth argument 0, and its edited-battery probe reached phase-1 sibling 0819E0BC. Bank 0023 starts the fight's primary behavior. All original C077 creators omit D or forward the one observed 0, and director tables 34 and 35 send C077 commands 19, 1 and 26. No observed stock input supplied the phase-0 prerequisite. |
+| 081D427C | Witnessed | Ordinary bank 0066 already has Monster Book entry 62 unlocked. Its display config selects the fade callback. Open the book in scene 2294, navigate to entry 62 and wait through the descriptor swap. The fade switches descriptors before the player exits the book. |
+| 081FE9B0 | Unresolved | The body reads a configured sun-orb slot's kind and has no direct inbound branch, literal pointer, or GCL registry entry in the scanned baseline. A native run from 0064 through scenes 5948 → 5952 → 5965 created the Ratatosk-side manager and matched through 8,554 input polls including the opening battle. Directional approaches, repeated B inputs and idle combat produced no entry to the sampled getter. |
+| 0821AF04 | Unresolved | The paired saver at 0821AEDC and restore body have no inbound branch, literal address or GCL registry entry in the scanned baseline. The ordinary 0010 reset movie reached Script_InitRuntime and Script_LoadScript both before and after soft reset. Script_RestoreContext stayed absent through 3,374 paired polls. The observed load path resolves the startup script banks directly. |
+| 082281CC | Known dependency | Registry key ED2E resolves to this body. A port-only testbench command at TaskSystem_RunFrame entered it once and returned 1 on the unmodified 0002 header with magic 369F. The startup script's main block and procedure body have no ED2E literal, and the original EEPROM load never uses that entry. The missing prerequisite for a paired witness is a native ED2E caller or a reviewed dual-engine registry-command boundary. |
+| 08237BAC | Known dependency | Player cue 25 creates the glyph during its aim-hold sequence. Cue 26 must leave its owner in motion 3, phase 5 when the glyph task runs. Across all 240 director tables, no player receiver gets cue 25 or 26. A port-only call to AimEnd at scheduler entry skipped phase 5 before the glyph update. Calling it once on exit from PlayerCue_UpdateAim, while the glyph was live, let its next update enter the sampled hide callback. A paired cue injection or an original producer for both cues is missing. |
+| 0823F56C | Known dependency | 0823AA28 installs the sampled handler only for action kind 0x30. The link actor's ordinary setup gets the action record from an available `gLinkSession` slot. Linked reset passes a default with kind 0, and the separate script slot setter 0824372C has no inbound branch or literal pointer in the baseline. A live linked player with the right action record and the route that selects it are needed. |
+| 0824A5D0 | Unresolved | The wasm trace manifest identifies this as the original libgcc body. The raw ROM had no even or Thumb-tagged pointer, and a direct Thumb long-branch and ARM branch scan returned no caller. The matched single-precision unit kept the complete compiler library object. The game's explicit single-precision uses found in source convert a wireless score flag and supply no subtraction trigger. |
 
 ## Accessory Shop move selection (08062190)
 
@@ -68,8 +99,7 @@ story **64**, saved and player life **49**, player position **(896, 256,
 player present. The port first entered move selection at poll **2124** and
 the swap transition at poll **2160**. The independent ROM execution map
 contains both original entries and the projections matched through the
-closing poll. The closing outcome is the return to the shop floor. The movie
-did not observe an equipment swap.
+closing poll. The closing outcome is the return to the shop floor.
 
 ## Flame Armor contact (0818AFEC)
 
