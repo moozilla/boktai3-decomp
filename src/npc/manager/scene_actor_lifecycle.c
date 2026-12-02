@@ -12,11 +12,12 @@ void *Actor_FindResourceData(int type, int variant)
 
 const struct SceneActorResourceEntry *Actor_FindResourceEntry(int type, int variant)
 {
-    int i = 0;
-    const struct SceneActorResourceEntry *entry = gUnk_086054D4;
-    for (; i < 32; entry++, i++)
+    int i;
+    for (i = 0; i < 32; i++) {
+        const struct SceneActorResourceEntry *entry = &gUnk_086054D4[i];
         if (entry->type == type && entry->variant == variant)
-            return &gUnk_086054D4[i];
+            return entry;
+    }
     return 0;
 }
 
