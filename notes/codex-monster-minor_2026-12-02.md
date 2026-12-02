@@ -3,8 +3,8 @@
 Tags: #actors #animation #matching #process
 
 Reviewed 343 of 343 minor rows under `src/monsters` in ROM order. Changed
-101 (29.4%) and left 242 with per-row reasons. The retry revisited
-170 rows using the original ROM listing and scoped candidate comparisons.
+104 (30.3%) and left 239 with per-row reasons. The retry revisited
+179 rows using the original ROM listing and scoped candidate comparisons.
 The row log is [notes/naturalize/codex-minor.tsv](naturalize/codex-minor.tsv).
 The exact ROM matching progress for these functions stays at 100%.
 
@@ -25,6 +25,13 @@ The exact ROM matching progress for these functions stays at 100%.
   argument. At 080B7350, the direction profile names its categories' sequence
   slots and playback flags. At 080CF3E4, the route operation exits directly
   after a successful reroute and has a void return type.
+- A further pass recovered three rows. At 080C7E18, recovery compares the
+  elapsed time with the first tick derived from the sequence duration. At
+  08186B34, the visibility branches use the declared display member. At
+  080FAA5C, the movement curve writes to the origin of the shared route probe.
+  Four users of the probe slot now use its declared pointer type. The header
+  check verified 628 of 629 dependents at their recorded address, and the
+  corrected-address check verified the remaining Centipede unit.
 - Direct flag edits often move mask setup across a field read or change the
   address register used for the update. At 080B12AC the existing halfword clear
   matched but added a literal-parameter diagnostic, even with a named mask.
@@ -36,4 +43,4 @@ stock check at its symbol inventory address 080ACBA8 verifies that dependent.
 For `game_state.h`, the raw header checker reported 3581 of 3582 matching units
 and the corrected address check verified the last unit.
 
-100 of 100 changed translation units match.
+103 of 103 changed translation units match.

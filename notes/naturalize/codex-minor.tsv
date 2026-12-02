@@ -147,7 +147,7 @@ Golem_UpdateDeath	left	direct writes move the reaction setter mask and change th
 Golem_BeginChargeBuildup	left	direct OR changes the literal load order and fourth reload choice for control setup
 Golem_UpdateRouteMotion	left	direct OR changes mask setup and extends its live range through route motion
 Golem_UpdateChargeStop	left	direct halfword AND changes literal pool placement and the ROM order of the flag read and mask
-Golem_UpdateReactionRecovery	left	explicit duration cases change the Boolean playback branch and the local allocation of its predicate
+Golem_UpdateReactionRecovery	changed	compare the elapsed time with the sequence's first tick
 Golem_ResumeBehaviorAfterDisplacement	left	direct gate and motion updates change halfword mask encoding and the reload choices across the route callback
 Golem_ResumeDelayedRoute	left	typed callback results match but direct restoration members move the saved controller address and change stack allocation along both delay paths
 Golem_TickFacingQuadrant	left	direct AND and commuted form tie the read operand to the result while the ROM ties the constant to the result
@@ -209,13 +209,13 @@ Ivy_FindAdjacentTarget	changed	return a typed target and read the terrain width 
 ColorPulse_FinishRedFade	left	one final color assignment removes the separate ROM packing bodies and changes the branch targets
 ColorPulse_UnpackColor	left	void and explicit pointer returns change allocation of the input and low registers while the ROM preserves the incoming r0
 Ivy_UpdatePartColliders	left	a halfword position and explicit base-height conversion change the ROM multiply input and scratch allocation
-ColorPulse_ApplyContact	left	direct signed multiplies eliminate the zero-extended halfword loads used by the ROM
+ColorPulse_ApplyContact	left	direct unsigned reads lose the shared offset and drift address, while hoisting the value reads the halfword before the mode test
 ColorPulse_AlignTargetHeading	left	dropping the equal-angle store changes the shared branch layout and theme update register allocation
 PhaseObject_TickEntryReset	left	separate loop counters and early return change the ROM shared loop core and exit branch
 sub_080F2BE4	changed	PhaseObject_GrowCountdown; name the growing countdown transition
 sub_080F2F24	changed	PhaseObject_QueueScatterAfterActions; name the scatter action gate
 PhaseObject_UpdateEntryScatter	left	hoisting the copied origin and offset negation removes repeated ROM loads and changes the entry loop allocation
-ChildGroup_WaitForInactiveMembers	left	direct group mode fields change the low register loads and the order of entry flag setup
+ChildGroup_WaitForInactiveMembers	left	direct mode writes combine the byte addresses and load the entry bit after the ROM position
 ChildGroup_UpdateLandingState	left	hoisting the height query removes the ROM per-member call and changes the loop register allocation
 Ivy_DispatchState	left	direct mask expression reads control flags before constructing the ROM bit
 Ivy_BeginChildRandomDelay	changed	index the typed random table
@@ -232,7 +232,7 @@ Axe_UpdateTargetWindup	changed	copy the player's position in its declared type
 SceneActorControl_ResetRotation	left	direct timer field updates lose the address kept across both ROM division paths and change saved-register allocation
 Axe_UpdateWaitingAnimation	left	direct halfword OR changes reaction-mask setup and the low registers used by the animation callback
 Axe_UpdateHealthPacedMotion	left	sharing the timed transitions removes three ROM dispatch bodies and changes the speed allocation along health branches
-Axe_StepCurveMotion	left	loading a route pointer in C changes global allocation and moves its address before the endpoint position copies
+Axe_StepCurveMotion	changed	write the curve position through the chase route probe
 SceneActorControl_InitializeHoverState	changed	copy the hover target as a world position
 Axe_UpdateScreenShake	left	direct test changes the motion halfword address reload and the order of mask materialization
 Axe_InitAttackTrail	left	direct arguments change the order of attack parameter loads and the saved current collider register through the loop
@@ -244,7 +244,7 @@ ActorMarker_InitBouncingParticles	left	direct frame store selects a different fr
 SceneCombatActor_SpawnBouncingEffect	left	removing the overwritten velocity field changes the bitfield combine and the subsequent switch layout
 SceneCombatActor_SpawnBouncingParticle	left	removing the overwritten velocity field changes bitfield read-modify-write scheduling and the switch branches
 ActorMarker_InitOffsetPosition	left	joining the two cases folds away ROM comparisons and emits a different switch dispatch
-ActorMarker_EmitIndexedEffect	left	typed array indexing changes the live range of the incoming index across the facing switch and moves the ROM literal load
+ActorMarker_EmitIndexedEffect	left	typed indexing associates the row stride with the base before adding the index stride and allocates a different register to the facing switch
 ArmorPalette_CopyKindBanks	left	direct typed bank subscripts change the order of the source and destination argument loads before the copy calls
 Armor_BindPaletteBanks	changed	read palette banks from the typed script resource
 Armor_StartPaletteTransition	left	direct callback stores load and write one address at a time while the ROM loads both before storing
@@ -261,12 +261,12 @@ ArmorActor_UpdateFixedSpeedMotion	left	direct typed flag access shares the addre
 ActorController_UpdateChargeAttackTransition	left	direct OR folds the motion-group address and changes the source registers used for the update
 ActorController_UpdateRetreatMotion	left	direct AND loads the motion group word before the ROM mask and changes its address calculation
 ActorController_UpdateTimedMotion	left	direct OR folds the motion-group address and changes the operand registers for the update
-ActorController_UpdateAnimation	left	typed playback fields match alone but direct player-slot test loads the bit after the ROM global word read
+ActorController_UpdateAnimation	left	typed playback and the existing player-slot read match, but the slot read adds a literal-parameter warning
 Armor_TryStartAction	changed	return directly from the readiness check
 Armor_UpdateFacingAction6	changed	use the combat actor's behavior phase and heading
 Armor_UpdateFacingAction	changed	read target coordinates from the shared GameState
 Armor_UpdateAxisChase	left	separate setup and dispatch removes the ROM redispatch loop and changes the jump-table branch offsets
-DirectionalActor_UpdateVisibilityDelay	left	direct display flags fold away the ROM animation-base address and the typed local changes branch allocation
+DirectionalActor_UpdateVisibilityDelay	changed	change visibility through the embedded display
 Armor_UpdatePrimaryBehaviorByFlag	changed	name the dispatched armor behavior
 Armor_UpdateSecondaryBehaviorByFlag	changed	name the dispatched armor behavior
 Armor_UpdatePrimaryBehaviorByInverseFlag	changed	uses the named aligned-charge and timed-mode routines from the primary dispatch rename
@@ -287,17 +287,17 @@ SpriteColliderGroup_ActivateParts	left	typed full part indexing changes the base
 SpriteColliderGroup_ResetActiveParts	left	typed part indexing changes the stride allocation and moves the flag offset past the active test
 MuspellHead_TryProjectileAttack	changed	type the projectile action and terrain sample
 MuspellHead_UpdateDefeatEffect	left	direct height update packs the position into a register and replaces the ROM stack halfword increment
-MuspellHead_UpdateState	left	direct collider flag fields change the ROM address calculation and scratch allocation
+MuspellHead_UpdateState	left	a single shared collider changes address liveness, while an exact existing set-flags call adds a literal-parameter warning
 MuspellHead_Destroy	changed	remove the typed actor sprite
 MuspellHead_InitializeFromScript	changed	type the sprite origin and name its assets
 MuspellHead_CreateFromScript	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
 PollenFlower_UpdateAnimation	left	direct slot test delays the literal load and a void callback changes the return and playback register allocation
 PollenFlower_Destroy	changed	remove the typed actor sprite
 PollenFlower_CreateFromScript	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
-Statue_UpdateDeath	left	direct height assignment folds the stack halfword into a packed register and changes the load and store sequence
+Statue_UpdateDeath	left	initializer and direct height update pack the halfword in a word register instead of the ROM stack halfword load and store
 Statue_UpdateDamageState	left	direct height assignment moves the local to another stack slot and combines the height word operations
 Statue_Destroy	changed	remove the typed actor sprite
-Statue_Create	left	explicit null handling changes jump2 return sharing and the branch around the callback literals
+Statue_Create	left	returning the task after the allocation guard moves the null branch target from the epilogue to the success return copy
 AxeArmor_FireProjectile	left	reusing a single heading and updating height directly changes playback argument lifetimes and the ROM stack halfword update
 AxeArmor_UpdateDeath	left	direct adjustment combines the local position into a word register instead of updating the second stack halfword
 AxeArmor_Destroy	changed	remove the typed actor sprite
