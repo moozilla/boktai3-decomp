@@ -285,7 +285,7 @@ u32 Trigger_ConsumePending(void *latch, u32 trigger)
 
 int SceneMessages_FindScript(int id)
 {
-    struct SceneEventDispatchState *controller = (struct SceneEventDispatchState *)gSceneEventDispatchState;
+    struct SceneEventDispatchState *controller = gSceneEventDispatchState;
     int index;
     if (!controller)
         return 0;
