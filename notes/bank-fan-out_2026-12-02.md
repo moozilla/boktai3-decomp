@@ -315,6 +315,17 @@ Use the western passage around the blocked center lane. Three shots
 defeat the Bok at poll 13012. Both engines reach scene 2712 at poll
 13887 and finish at poll 15227 with the player alive at 32 life.
 
+[Skylight lessons in shade](../tools/portcov/recipes/bank0002-skylight-shade.json)
+continues into the two tutorial triggers in 2712 at the checkpoint's
+default solar threshold. Otenko appears at the first trigger, and the
+lesson advances to story 6 at poll 14998. The next trigger moves
+Otenko and advances the story to 7 at poll 16352. Both engines close at
+poll 16520 with 32 player life and Otenko at (1676, 256, 1070). The
+paired trace enters `AreaEffect_EnableEntryFromScript` and
+`AreaEffect_DisableEntryFromScript`. The saved calibration baseline is
+-2. Two lower thresholds registered measurements at solar level zero.
+The brighter branch needs a calibrated start.
+
 ## Octopus capture and release at the helm
 
 [Octopus hold](../tools/portcov/recipes/bank0044-octopus-hold.json)
