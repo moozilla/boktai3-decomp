@@ -72,7 +72,7 @@ from ab2c265829.
 | 0801D9F4 | Unresolved | Scene 2129 runs procedure 2129, which schedules EF6F. The native tutorial table at 0824DBC0 selects the sampled function at step index 14. Both separate boots of the edited bank 0017 entered it 98 times, at frames 3944–4041, before the deadline. The port also observed return to scene 2126 at poll 5037. Full projection replay began three seconds after the deadline and matched through poll 5288, including both original entries. This staged replay remains outside the budgeted numerator. |
 | 08036568 | Known dependency | Scheduler path 080369BC → 080367B4 enters it only for parent mode with `sessionMode=1`. Candidate setup 080359E4 sets mode 1 only after UNI send setup succeeds. The RFU SDK rejects its send mask when there are no connected child slots. The setup has no inbound ROM branch or literal pointer in the baseline scan. A connected RFU child is necessary for this candidate path, and the registration path to that setup remains open. |
 | 08062190 | Witnessed | Ordinary checkpoint 0017 selects the Accessory Shop through the San Miguel town map. Down, A, A selects repositioning. Right, A enters the swap transition. B returns to shop floor 2052. The committed movie matched projections through closing poll 2399, where both players were at (896, 256, 1152). Paired entries include 08062190 and 08062324. |
-| 0818AFEC | Witnessed | Ordinary checkpoint 0039 reaches scene 4579 through its native door, where GCL 4575 → 4576 → 1634 → 1635 spawns variant 7. A B attack that leaves the guard intact enters the sampled body. |
+| 0818AFEC | Witnessed | Ordinary checkpoint 0039 reaches scene 4579 through its native door, where GCL 4575 → 4576 → 1634 spawns variant 6. A B attack that leaves the guard intact enters the sampled body. |
 | 0819E078 | Known dependency | Actual trigger table begins at 08611DF4. Phase 0 needs initializer keyword D=1 or a cutscene command 0 to Hresvelgr's C077 receiver. Scene 3583 calls 1681 with the fourth argument 0, and its edited-battery probe reached phase-1 sibling 0819E0BC. Bank 0023 starts the fight's primary behavior. All original C077 creators omit D or forward the one observed 0, and director tables 34 and 35 send C077 commands 19, 1 and 26. No observed stock input supplied the phase-0 prerequisite. |
 | 081D427C | Witnessed | Ordinary bank 0066 already has Monster Book entry 62 unlocked. Its display config selects the fade callback. Open the book in scene 2294, navigate to entry 62 and wait through the descriptor swap. The fade switches descriptors before the player exits the book. |
 | 081FE9B0 | Unresolved | The body reads a configured sun-orb slot's kind and has no direct inbound branch, literal pointer, or GCL registry entry in the scanned baseline. A native run from 0064 through scenes 5948 → 5952 → 5965 created the Ratatosk-side manager and matched through 8,554 input polls including the opening battle. Directional approaches, repeated B inputs and idle combat produced no entry to the sampled getter. |
@@ -110,9 +110,10 @@ Pirate Island checkpoint. Walk through scene 4572's north door to scene
 using Up+Right. Attack twice with B.
 
 Procedure 4575 calls 4576 while story is below 128. Procedure 4576
-calls 1634, which in turn invokes 1635 to spawn Armor variant 7. If
-the Armor survives contact without its guard breaking, the variant-7
-case in `Armor_UpdateBehaviorAfterContact` calls the sampled function.
+calls 1634, whose ordinary branch for this checkpoint spawns Armor
+variant 6. Both engines observe actor type `0x80000006`. If the Armor
+survives contact without its guard breaking, the variant-6 and variant-7
+cases in `Armor_UpdateBehaviorAfterContact` share the sampled function.
 All three bodies, starting with `Armor_ReceiveColliderContact`,
 entered in the port at zero-based poll **2683** and appear in the
 independent ROM execution trace.
@@ -245,3 +246,23 @@ and player life **2**, player position **(1055, 512, 2243)** and mask
 **96**, with all three presence bits. Combat task 138 has **177 HP**
 and is at **(543, 512, 2425)**. The `portcov-v2` replay matched
 through this poll.
+
+## Frontier follow-up — Player dependencies
+
+The three frontier bonus examples require the linked-player equipment
+initializer at 0823AA28. Its helper 0823A5EC installs
+`Player_RollModifierBonus` (0813E324) for modifier kind 35,
+`Player_GetTargetFlag7Bonus` (0813E35C) for kind 37, and
+`Player_GetTargetFlag8Bonus` (0813E374) for kind 38. A native linked
+player with those slot records and a contact that evaluates its cost
+callbacks is needed.
+
+`Player_AddEventFlags` (0813B3AC) has a direct caller in
+`ScriptActor_SetActionFlagsFromScript` (0815A8A0), which requires a
+player and keyword `f`. The caller has no direct incoming branch in
+the matching listing, and neither pointer form appears in the ROM.
+The same scan found the wavering and spiral motion callbacks in table
+08610CA8. Its reader `Player_UpdateInteractionCallbacks` (0815849C)
+has neither a direct incoming branch nor a stored pointer in the scan.
+These paths need a dispatch route before an ordinary recipe can select
+them.
