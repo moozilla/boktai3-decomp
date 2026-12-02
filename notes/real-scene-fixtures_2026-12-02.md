@@ -889,17 +889,38 @@ entries include `IceBoulder_ApplyContactDamage`,
 `IceBoulder_UnregisterTerrain`, `Axe_Create`,
 `Axe_OnBodyContact`, and `Axe_UpdateDefeat`.
 
+## Ratatosk's defeat and arena exit
+
+[Recipe](../tools/portcov/recipes/ratatosk-defeat.json) starts from
+checkpoint 0065. The player follows Ratatosk with timed attacks, eats
+a healing item after lowering the boss to 1692 HP, and wins with 57
+life remaining. Ratatosk's defeat advances story to 171 and returns
+the player to scene 5952 at entrance 58.
+
+| Poll | Scene | Player life | Ratatosk HP |
+| ---: | ---: | ---: | ---: |
+| 1688 | 5965 | 372 | 4040 |
+| 6308 | 5965 | 152 | 1692 |
+| 6624 | 5965 | 213 | 1692 |
+| 9915 | 5965 | 57 | 0 |
+| 10815 | 5952 | 57 | Absent |
+
+Both engines match the full v3 projection and five reviewed outcomes.
+The paired entries include `Ratatosk_FindPointNearestPlayer`,
+`Ratatosk_FindPointFarthestFromPosition`, `Ratatosk_ProcessDefeatState`,
+`Ratatosk_UpdateDefeatSequence`, and `Ratatosk_Destroy`.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|hresvelgr-lift-arrival|hresvelgr-solar-roots|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|white-forest-trinity-wall|white-forest-axe-defeat|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|solar-bank-withdrawal|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|ratatosk-defeat|hresvelgr-first-exchange|hresvelgr-lift-arrival|hresvelgr-solar-roots|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|white-forest-trinity-wall|white-forest-axe-defeat|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit|san-miguel-storage-equipment)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
 Otenko's ending, Trinity's Hresvelgr warning, the Pile Parts return, and
 the credits save, Kuro's first visit, the Storage equipment move, and
 Hresvelgr's lift and Solar Roots, and Trinity's White Forest wall, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
-fifteen boss recipes, Octopus, and Skeleton, run
+sixteen boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
 `build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes
 are stored in the recipe JSON.
