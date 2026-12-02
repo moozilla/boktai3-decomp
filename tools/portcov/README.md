@@ -137,7 +137,7 @@ recorded, zero-based input poll. The diagnostic keeps the earlier frame
 inputs and solar changes and writes a separate partial report.
 
 ```sh
-build/venv/bin/python tools/portcov/rebuild.py -j2 --only '^auto/t77$' --through-tick 1632
+build/venv/bin/python tools/portcov/rebuild.py -j2 --only '^auto/t77-implicit-intro-control$' --through-tick 1632
 ```
 
 On the measurement machine with four workers, the 320-recipe baseline sweep

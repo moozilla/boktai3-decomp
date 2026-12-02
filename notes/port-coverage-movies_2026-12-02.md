@@ -23,6 +23,7 @@ versioned projection and entry tracing.
 | Lifeless Town soft reset | 3373 | Title scene 1430 is observed after the reset chord. Continue restores scene 3091, story 43, life 140 and the pre-reset position. |
 | t77 erased intro | 1735 | A new game starts and reaches scene 6551 with story 1. |
 | t77 Sealed Prison | 16320 | The dream in scene 6554 advances story from 1 to 2. Sealed Prison then loads with live player HP 50. |
+| t77 full | 732877 | The uncut controller and sensor stream reaches Hresvelgr's room, scene 3588, at story 82 and player HP 75. |
 | b40 | 205651 | Scene 3931 advances from story 97 to 98. The run reaches story 99 and returns from 3949 to 3938. |
 | b44 | 212210 | The sliding-door route from White Forest scene 3949 reaches room 3955 with story 99 and life 55. |
 | Nidhoggr approach | 1863 | The 0045 smoke sequence followed by Up produces a contact hit in scene 4906. Player HP falls from 320 to 274. |
@@ -58,13 +59,16 @@ The two engines from an explicit 8 KiB erased battery
 both report story -1 at poll 1632 and reach scene 6551, story 1, at the
 reviewed closing poll 1735. The input runs and clock are identical.
 
-`auto/t77` preserves the implicit-battery control. Use `--only '^auto/t77$'
---through-tick 1632` to reproduce it. Use
+`auto/t77-implicit-intro-control` preserves the original no-battery input
+through the first differing poll. Use `--only '^auto/t77-implicit-intro-control$'`
+to reproduce it. Use
 `--only '^auto/t77-erased-intro-outcome$'` to replay the erased-EEPROM control
 with the reviewed endpoint. The explicit erased battery is generated from
 its policy and digest without any private battery file.
 The independently complete `auto/t77-sealed-prison-outcome` checks through
-zero-based input poll 16,320.
+zero-based input poll 16,320. The complete `auto/t77` now uses the same
+erased battery. Its archived controller, skipped-poll and solar runs are
+unchanged.
 
 ## Verification
 
@@ -72,8 +76,9 @@ The 13 checkpoint recipes passed independent `portcov-v3` replays in
 0.059–0.115 minutes each. The erased t77 intro passed in 0.056 minutes and
 the implicit control diverged in 0.052 minutes. The Sealed Prison prefix took
 1.269 minutes. The Nidhoggr approach and gun selection took 0.089 and 0.071
-minutes. The complete b40
-and b44 v3 outcome replays passed in 11.372 and 13.778 minutes.
+minutes. Complete v3 outcome replays passed in 11.372 minutes for b40,
+13.778 minutes for b44 and 20.517 minutes for t77. The short implicit
+t77 control reproduced the startup split in 0.046 minutes.
 
 The observer tests reject an omitted closing check, a wrong ROM value, an
 absent state owner and an incomplete ROM dump. An end-to-end negative control
