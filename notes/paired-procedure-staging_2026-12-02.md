@@ -330,3 +330,16 @@ poll 1820 and remains absent in both omitted-command replays. The
 ordinary fade completion runs 1003 after poll 1824, beyond the close.
 This case witnesses the arrival and generator creation. The later
 interaction prompt and treadmill work have separate native callbacks.
+
+## Hresvelgr arena exit
+
+[The arena exit replay](../tools/portcov/recipes/hresvelgr-arena-exit.json)
+uses stock checkpoint 0023 and the full-gauge scene 3588. Procedure
+12944 passes 3591 as the continuation to 1151. The recipe invokes the
+original continuation early, once after poll 1710. It exercises the
+exit and return path while the gauge is 1019/1019.
+
+Both engines reach room 3583 through entrance 58 and place the player
+at (2944, 512, 2694) by poll 1732. At the closing poll 1748 the player
+is still there at story 82. The fresh omitted-command runs stay in 3588
+at (2816, 512, 2816).
