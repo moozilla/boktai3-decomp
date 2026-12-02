@@ -184,6 +184,22 @@ class Pilot {
   }
 
   tasks() { return this.#g.lib.tasks(); }
+  platforms() {
+    const g = this.#g, routeBase = g.$.gTerrainMap?.routes?.$addr ?? g.$.gTerrainMap?.routes;
+    if (!routeBase) return [];
+    const manager = g.$.gNamedActorManager;
+    return g.lib.movingFloors().map(floor => {
+      const route = routeBase + 4 + floor.routeId * 4;
+      const offset = g.u16(route + 2);
+      const points = Array.from({ length: g.u8(route) }, (_, i) => {
+        const address = routeBase + offset + 8 * i;
+        return { x: g.s16(address), z: g.s16(address + 2), wait: g.u8(address + 4) };
+      });
+      const { x, y, z } = floor.body.position;
+      return { id: floor.name, x, y, z, state: floor.state, docked: floor.state === 3 && Boolean(floor.flags & 1),
+        timer: floor.route.unknown3, points, player: manager.followName === floor.name, coffin: manager.tetherName === floor.name };
+    });
+  }
   read(addressOrSymbol, type) { return this.#g.at(addressOrSymbol, type).$get(); }
   u16(addressOrSymbol) { return this.#g.u16(this.#g.addr(addressOrSymbol)); }
   u32(addressOrSymbol) { return this.#g.u32(this.#g.addr(addressOrSymbol)); }
@@ -376,6 +392,16 @@ class Pilot {
   }
 
   *quickChange(loadout) { return yield* this.#g.lib.quickChange(loadout); }
+
+  *selectAbility(id) {
+    const selected = () => this.#g.$.gPlayers[0]?.actionRequest.kind;
+    for (let i = 0; i < 4 && selected() !== id; i++) {
+      yield* this.hold('select', 6);
+      yield* this.hold('select+l', 4);
+      yield* this.wait(20);
+    }
+    return selected() === id;
+  }
 
   *drag(keys, frames) { yield* this.hold(this.#g.keyMask(keys) | 1, frames); }
 

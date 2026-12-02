@@ -55,6 +55,7 @@ the README badges. Use `python3 tools/progress.py` for the current figures and
 | Data | fully relocatable; `make shifttest` compares 35 emulator screenshots after moving data. decomp.dev's data measure is ROM data that round-trips through an editable form (`tools/data_roundtrip.py`), by kind ([DATA_TRACKING.md](DATA_TRACKING.md)); RAM is tracked in PROGRESS.md |
 | Report | every function in one of ~490 subsystem units under 11 categories plus Libraries ([REPORT_SUBSYSTEMS.md](REPORT_SUBSYSTEMS.md)); main-only CI publishes to decomp.dev |
 | Source port | 249 randomized checkpoint movies match the ROM after the wasm ABI repair and with the pending source return patches applied together. Run `make port-verify` for the short recorded suite. [Conformance evidence and pending source repairs](../notes/autopilot-port-conformance_2026-11-26.md). |
+| Pilot | Play bank saves with [the pad-only pilot](../tools/pilot/README.md). The Hresvelgr opening and Ancient Tree coffin crossing have input movies, port coverage, and captioned clips checked by ROM replay. [Pilot sessions and remaining encounters](../notes/pilot_2026-12-01.md). |
 
 The [plain literal probe](../notes/plainprobe_2026-11-27.md) records independent stock-compiler
 verdicts and typed ROM flag order by field. Its load-first single-use controls show

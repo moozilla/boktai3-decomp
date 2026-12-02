@@ -18,6 +18,7 @@ build/venv/bin/python tools/assets/stages.py json
 make -f tools/emu/Makefile build/emu/harness
 node --test tools/pilot/test.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-first-gust.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/ancient-tree-coffin.mjs
 node tools/pilot/run.mjs replay build/pilot/hresvelgr-first-gust/movie.json
 ```
 
@@ -40,13 +41,13 @@ behind the tether pointer. Specify `{ name, address, size }` for a scalar or
 |---|---|
 | `yield* p.continueSave()`, `p.status()` | Boot the original Continue menu and read player state. |
 | `p.observe()` | Position, facing, life, energy, sun gauge, equipment IDs, enemy health and phase, active hazard and projectile colliders, door boxes, floor and hit switches, chests, tethered actor, dialog and HUD state. |
-| `p.tasks()`, `p.grid()`, `p.read(symbolOrAddress, 'struct Type')`, `p.u16()`, `p.u32()` | Inspect the game's task, terrain and typed RAM state without mutating it. |
+| `p.tasks()`, `p.grid()`, `p.platforms()`, `p.read(symbolOrAddress, 'struct Type')`, `p.u16()`, `p.u32()` | Inspect tasks, terrain, moving-floor stops and passengers, and typed RAM. |
 | `yield* p.screenshot('frame.png')` | Render and save one PNG. This advances a neutral frame. |
 | `yield* p.walkTo(x, z, options)`, `yield* p.navigate('CD23')`, `yield* p.face(target)` | Walk locally, navigate the terrain to a chosen door, or turn toward an `{x,z}` target. |
 | `yield* p.strike(target, { combo: 1 })`, `yield* p.chargeAndShoot(target, holdFrames)` | Sword attack with up to three entries of the weapon's combo, or charge and release the currently equipped gun. |
 | `yield* p.guard(target, frames)`, `yield* p.dodge(direction, frames)` | Face and hold R to stand in place, or step out of a hit's path. The R action holds facing in place, with no assumed damage reduction. |
 | `yield* p.interact(target)`, `yield* p.drag(direction, frames)`, `yield* p.dragTo('CD23')` | Press A toward a target, or hold A while moving a tether. |
-| `yield* p.menuChoice(['start','r','a'])`, `yield* p.useItem(id)`, `yield* p.quickChange({gun:true})` | Menu inputs, a consumable inventory item, or the field's Select shortcuts. |
+| `yield* p.menuChoice(['start','r','a'])`, `yield* p.useItem(id)`, `yield* p.quickChange({gun:true})`, `yield* p.selectAbility(id)` | Menu inputs, a consumable inventory item, or the field's Select shortcuts. |
 | `yield* p.hold(keys, frames)`, `yield* p.wait(frames)`, `yield* p.until(test, limit)`, `p.setSun(raw)` | Lower-level pad, wait, sensor and inspection controls. |
 | `p.checkpoint(label)`, `p.rewind(label)` | Snap and restore the port at a frame boundary inside the recipe. Rewinding restores the movie, poll indices, captions and play measurements too. |
 | `p.beginSegment()`, `p.beginFight(name)`, `p.endFight(completed)`, `p.summary()` | Measure after Continue and bracket each named fight or fight phase. |
@@ -57,7 +58,8 @@ actor's state machine to decide where to move and when to attack. Store useful
 repeatable timing or positioning in `tactics/`. To retry a fight, checkpoint
 before it, try an approach, and rewind before taking another line. Set the
 fight objective before playing and give the whole encounter its own window.
-The included Hresvelgr recipe covers the first gust phase.
+The Hresvelgr recipe covers the first gust phase. The Ancient Tree recipe
+crosses scene 3478 on the moving floors with the coffin, then exits through CD23.
 
 ## Keep a take
 

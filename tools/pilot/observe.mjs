@@ -14,6 +14,7 @@ export function player(g) {
     maxEnergy: p.maximumStatB, facing: p.facing, heading: p.heading, mode: p.tetherMode, phase: p.tetherPhase,
     phaseFrame: p.tetherFrame, animation: p.animationIndex, actionMode: p.actionMode, flags: p.statusFlags,
     comboIndex: p.actionResetCounter, element: p.statModifierContext.statBOverrideMode,
+    tranceGauge: p.statHundredths, ability: p.actionRequest.kind,
     weapon: { kind: weapon.gun ? 'gun' : 'sword', slot: weapon.slot,
       sword: slot >= 0 && slot < 8 ? g.u8(game.$addr + 0x1c0 + 16 * slot) : null,
       frame: weapon.frame, lens: weapon.lens }, sun: game.unk876 };
@@ -28,14 +29,28 @@ export function enemies(g) {
     const behavior = v.behaviorCallbacks?.[v.behavior2AA];
     const phase = v.phaseCallbacks?.[v.phase2A9];
     out.set(a.addr, { id: a.addr, kind: update?.split('_')[0] ?? 'RoomActor', category: a.category,
-      x: a.x, y: a.y, z: a.z, life: a.health, hitLock: a.hitLock, facing: v.facing,
+      x: a.x, y: a.y, z: a.z, life: a.health, hitLock: a.hitLock, facing: v.body.direction,
       mode: a.state, phase: v.phase2A9, behavior: v.behavior2AA, animation: v.animationIndex,
       update, tell: name(g, behavior || phase || v.target) });
   }
-  for (const a of g.lib.targets()) {
-    if (a.boss !== 'Armor' || !a.alive || out.has(a.addr)) continue;
-    out.set(a.addr, { id: a.addr, kind: 'Armor', x: a.x, y: a.y, z: a.z, life: a.health,
-      hitLock: a.hitLock, guard: a.guard, update: a.callback, enabled: a.enabled });
+  for (const task of g.lib.tasks()) {
+    if (task.dead) continue;
+    const id = Number(task.task);
+    if (task.update === 'sub_0818A820') {
+      const combatant = g.lib.armorCombatant(id);
+      if (!combatant.alive) continue;
+      const a = g.at(id, 'struct SceneCombatActor');
+      out.set(id, { id, kind: 'Armor', ...point(a.navigation.position), life: combatant.health,
+        hitLock: combatant.hitLock, guard: combatant.guard, mode: a.behavior, phase: a.behaviorPhase,
+        animation: a.animationFrame, facing: a.heading, type: a.kind });
+    }
+    if (task.update === 'SceneActor_UpdateUnlessPaused') {
+      const a = g.at(id, 'struct SabataActorState');
+      if (a.vitality <= 0 || (a.flags & 2)) continue;
+      out.set(id, { id, kind: 'Sabata', ...point(a.body.position), life: a.vitality, hitLock: a.contactHoldoff,
+        mode: a.state, phase: a.phase, phaseFrame: a.timer, animation: a.animationIndex, facing: a.facing8,
+        flags: a.flags, tell: name(g, a.stateCallback) });
+    }
   }
   for (const a of [...g.lib.vampireTargets(), ...g.lib.axeArmorTargets()]) {
     const axe = a.category === 'AxeArmor' && g.at(a.addr, 'struct AxeArmor');
@@ -96,7 +111,24 @@ export function sceneProps(g, doors) {
   const coffin = t ? { ...point(t.position), mode: t.state, phase: t.statePhase, script: t.interactionScriptId,
     grip: t.secondaryValue, gripMax: t.secondaryMaximum, locked: Boolean(t.interactionLock),
     life: t.currentValue, maxLife: t.maximumValue, attached: g.$.gPlayers[0]?.tetherMode === 6 } : null;
-  return { chests, switches, coffin, doors: g.lib.boxes().filter(b => doors.some(d => d.box === b.name))
+  const solarAreas = [];
+  const areas = view(g, 'gAreaEffectManager', 'AreaEffectManager');
+  if (areas) for (let i = 0; i < Math.min(areas.count, 16); i++) {
+    const a = areas.entries[i];
+    solarAreas.push({ id: a.tag, enabled: Boolean(a.enabled), kind: a.kind,
+      x0: a.xMin, x1: a.xMax, z0: a.zMin, z1: a.zMax });
+  }
+  const boulders = [];
+  const pool = view(g, 'gRegionActorPool', 'RegionSpriteManager');
+  if (pool && g.name(pool.task.update) === 'IceBoulderPool_UpdateActors') {
+    for (let i = 0; i < 32; i++) {
+      if (!(pool.used & (1 << i))) continue;
+      const b = pool.actors[i];
+      boulders.push({ id: b.$addr, ...point(b.origin), life: b.health, variant: b.variant,
+        mode: b.mode, flags: b.behaviorFlags, frame: b.frames });
+    }
+  }
+  return { chests, switches, coffin, solarAreas, boulders, doors: g.lib.boxes().filter(b => doors.some(d => d.box === b.name))
     .map(box => ({ ...box, links: doors.filter(d => d.box === box.name) })) };
 }
 

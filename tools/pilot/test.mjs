@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
+import { openSession } from '../../port/agent/session.mjs';
 import { openPilot, toward } from './pilot.mjs';
 import { overlaps } from './observe.mjs';
 import { romScript } from './record.mjs';
@@ -49,6 +50,22 @@ test('ROM harness holds keys by input poll and splits a hold for a sensor change
 });
 
 const fixture = ['build/saves/0023.sav', 'build/port/game/game.wasm', 'build/port/agent/types.json'];
+test('a resumed generator and a restored checkpoint see the host frame immediately', {
+  skip: !fixture.every(file => fs.existsSync(file)),
+}, async () => {
+  const session = await openSession({ save: fixture[0], print: () => {} });
+  session.run(function* (g) { yield g.press(0, 100); });
+  const resumedAt = session.movie.length;
+  session.run(function* (g) {
+    assert.equal(g.frameNo, resumedAt);
+    const snapshot = session.snapshot();
+    yield g.press(0, 15);
+    assert.ok(g.frameNo > resumedAt);
+    session.restore(snapshot);
+    assert.equal(g.frameNo, resumedAt);
+  });
+});
+
 test('repeating a shot after rewind credits one input timeline with one contact', {
   skip: !fixture.every(file => fs.existsSync(file)),
 }, async () => {
