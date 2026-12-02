@@ -145,3 +145,23 @@ story **175**, player position **(640, 256, 2176)** and controller mask
 **0**, with game state, variables and player present and both life
 samples **440**. The projection matched through that return to the
 library floor.
+
+## Frontier follow-up — Nidhoggr deck cannon
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-nidhoggr-cannon-contact.json).
+Continue bank checkpoint 0045 from the translation bank's Nidhoggr
+Form 2 checkpoint. The GCL scene setup places a deck cannon at
+(3968, 256, 2688) in scene 4906. Approach it from the east and use B to
+strike it. The cannon fires at zero-based poll **1734**.
+
+One hit entered `Nidhoggr_ReceivePartContact` (**08193874**) at poll
+**1766**. Nidhoggr combat task 52 lost **291 HP** and the second slot in
+the versioned part order went from **291** to **0**. At **1767** the port
+entered `Nidhoggr_HidePartWithExplosion` (**08191508**). The ROM
+execution map contains both original entries.
+
+The `portcov-v2` replay matched through closing poll **1795**, where
+task 52 had **6,318 HP** and the second slot remained at **0 HP**. Scene
+**4906**, story **143**, saved and player life **320**, player position
+**(4127, 256, 2688)**, and sampled keys **0** matched. This follow-up is
+outside the frozen draw.
