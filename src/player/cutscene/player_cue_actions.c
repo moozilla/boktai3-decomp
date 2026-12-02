@@ -1726,7 +1726,7 @@ void PlayerCue_UpdateSpiralMotion(struct Player *player)
         }
     } else {
         Player_AddControlFlags(player, 0x41);
-        player->animation.position = *(struct ContactPosition *)&player->position;
+        player->animation.position = PlayerCue_Coordinates(player)->position;
         if (player->facing > 4) {
             player->heading = 8 - player->facing;
             player->side = 1;
@@ -1740,7 +1740,7 @@ void PlayerCue_UpdateSpiralMotion(struct Player *player)
     player->animation.palette = (u16 *)(gPaletteBankData + (player->animation.paletteBank << 5));
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
     player->actionEighteenParameter = 0x2DD;
     if ((player->actionEighteenDuration += 3) > 32)
