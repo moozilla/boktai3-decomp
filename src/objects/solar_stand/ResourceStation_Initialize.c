@@ -2,7 +2,7 @@
 #include "player/player.h"
 s32 ResourceStation_Initialize(struct ResourceStation *station, u32 scriptHandle, u32 unused)
 {
-    struct ResourceStationPlayer *player = (struct ResourceStationPlayer *)gPlayers[0];
+    struct Player *player = gPlayers[0];
 
     station->player = player;
     if (!player)

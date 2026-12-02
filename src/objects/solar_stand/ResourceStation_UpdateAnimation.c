@@ -2,7 +2,7 @@
 #include "player/player.h"
 void ResourceStation_UpdateAnimation(struct ResourceStation *station)
 {
-    struct Player *player = (void *)station->player;
+    struct Player *player = station->player;
     u32 mask = 64;
     if (player->statusFlags & mask) {
         switch ((station->animationFrame >> 1) & 3) {
