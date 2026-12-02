@@ -137,8 +137,7 @@ int SceneMessages_Dispatch(struct SceneMessages *controller)
 int SceneMessages_Update(struct SceneMessages *controller)
 {
     int dispatch = 0;
-    int active = controller->active;
-    if (active == 1) {
+    if (controller->active == 1) {
         controller->changed = 0;
         if (controller->advance) {
             ++controller->step;
@@ -147,12 +146,14 @@ int SceneMessages_Update(struct SceneMessages *controller)
             controller->changed = TRUE;
         }
         if (controller->changed) {
-            struct SceneEventCommand *message;
             controller->queued = 0;
-            while (message = SceneMessages_GetEventMessage(controller->scene, controller->step,
-                                                           controller->queued)) {
+            for (;;) {
+                struct SceneEventCommand *message = SceneMessages_GetEventMessage(
+                    controller->scene, controller->step, controller->queued);
+                if (!message)
+                    break;
                 SceneMessages_Enqueue(controller, message);
-                (controller->queued)++;
+                controller->queued++;
             }
 
             if (!(controller->queued)) {
