@@ -15,11 +15,24 @@ entry addresses and execution modes before that observation. The report picks
 the shortest passing witness by poll count for each contribution. Identical
 movie inputs and batteries share one replay.
 
-The versioned projection covers scene, story, saved life, player-slot-0 life
-and position, controller bits and the live room actor registry. Linked room
-actors are serialized oldest surviving spawn first, with category, ID,
-position and HP. Task-only actors outside that registry do not have a
-projected row in this version.
+The `portcov-v3` projection covers scene, story, saved life, player-slot-0
+life and position, and controller bits. It records live room enemies,
+linked script NPCs and reviewed boss and Armor tasks in oldest surviving
+spawn order within each family. The records include type, ID, position
+and HP where the actor layout has HP. Large Nidhoggr records include total,
+part and group HP. Task classes and pools outside those three sources
+remain outside this projection.
+
+The room registry's destroy callback frees the linked list and clears the
+manager. It leaves the old list head in RAM. The projection treats the
+list as absent once the manager is gone. The long story movie exposed
+the stale head during the transition into scene 6274.
+
+Bank checkpoints 0072, 0076 and 0084 expose a different actor layout.
+`VanargandHead_InitFromScript` gives the generic scene body an uninitialized
+vector. Movement and collision use the three 32-bit fixed-point coordinates
+at task offset 0x268. The verifier now compares those coordinates in full.
+All three checkpoint replays complete with that correction.
 
 The movie recipe format preserves the existing input, save and solar fields.
 The optional declarative command invokes an original GCL procedure at the
@@ -29,17 +42,25 @@ port-only state changes provide original-entry evidence.
 
 ## Verification
 
-Short play and staged probes compared equal through poll 1,841. Bank 0044
-produced samples containing three live actors. The harness rejected a
-missing closing poll, a changed key mask at the first poll, and an HP change
-at poll 1,399. Unit tests also exercise these failure modes, duplicate movie
-and witness handling, and the shared debugger address. The staged smoke probe
-fell from 5.83 to 3.57 seconds after moving the comparison into the traced ROM
-pass. The updated hook compiles as an individual wasm unit.
+Short play and staged probes compared equal through poll 1,841 with three
+live room actors in bank 0044, a scene actor in 0013, Vanargand and Ratatosk
+tasks in 0001 and the large Nidhoggr task in 0045. The integration test
+runs staged play with the provenance wasm and rejects an absent closing
+poll, a changed key mask and an HP change. Unit tests also exercise
+duplicate movie and witness handling and the shared debugger address.
+The staged smoke probe fell from 5.83 to 3.54 seconds after moving the
+comparison into the traced ROM pass. The final packed samples take
+108,000 bytes for that replay, down from the original 552,600-byte file.
 
-The 320-recipe baseline reports remain the published measurement while the
-strict corpus run is pending. The workspace denied both the requested
-`nice` priority and the macOS background policy. The full rebuild and replay
-require a permitted low-priority runner or explicit approval for a serial run.
+The block-instrumented wasm manifest contains 11,805 original trace IDs
+and 61 replacement IDs. The rebuild verifies the manifest's SHA-256
+against the measured wasm. Thirty ledger addresses lack an original
+body in the current port. The frontier keeps their static evidence
+and leaves them out of the recipe ranking.
 
-[Recipe documentation](../tools/portcov/README.md)
+The v3 sweep completed all 320 recipes: 121 matched, 198 provided
+port-only evidence, and `auto/t77` differed at poll 1,632. On one
+worker it took 43 minutes 35 seconds, including report generation.
+A cached rebuild took 6.4 seconds.
+
+[Coverage summary](../coverage/SUMMARY.md) · [Recipe documentation](../tools/portcov/README.md)

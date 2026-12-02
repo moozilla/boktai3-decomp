@@ -2,7 +2,8 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-4,969 functions have no port entry in the ledger.
+4,993 functions have no port entry in the ledger.
+30 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.
 “Never called” means the scan found no inbound branch, recorded pointer, or known creator.
@@ -10,15 +11,15 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 2,287 |
+| needs real play | 2,306 |
 | near a save | 1,156 |
 | never called | 750 |
-| needs a peer or hardware | 396 |
+| needs a peer or hardware | 401 |
 | stageable | 380 |
 
 ## Highest-yield groups
 
-Sort [frontier.tsv](frontier.tsv) by group rank for the complete queue and per-function paths.
+Filter [frontier.tsv](frontier.tsv) to available original bodies and sort by group rank for the complete recipe queue.
 
 ### 1. Nidhoggr · 99 candidates
 
