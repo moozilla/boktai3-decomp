@@ -292,7 +292,7 @@ void Vorn_RestoreSavedState(struct ChaseActor *actor)
     SceneActorPalette_ClearCompletedTransitions();
 }
 
-void SceneActor_SetPositionXZ(void *, s32, s32);
+void SceneActor_FacePositionXZ(void *, s32, s32);
 
 void SceneActorReaction_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
 {
@@ -312,7 +312,7 @@ void SceneActorReaction_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         actor->base.stepDone = 1;
         blocked = SceneActorContact_MotionFlags(actor, 128);
         if (!blocked) {
-            SceneActor_SetPositionXZ(&actor->base.body.id,
+            SceneActor_FacePositionXZ(&actor->base.body.id,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);

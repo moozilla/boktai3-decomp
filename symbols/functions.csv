@@ -5462,7 +5462,7 @@ addr,name,mode,confidence,source,notes
 0812DEB0,SceneActorMotion_AimTowardTarget,thumb,low,cleanup,Sets horizontal velocity and heading and tests rectangular target range
 0812DF40,Math_GetVectorLength,thumb,low,src-alias,
 0812DF94,SceneActorRoute_ClampTargetToAnchor,thumb,low,cleanup,Clamps target distance to current route point and applies navigation constraints
-0812E058,SceneActor_SetPositionXZ,thumb,low,src-alias,
+0812E058,SceneActor_FacePositionXZ,thumb,low,src-alias,Turns a scene actor to face the given X and Z coordinates
 0812E084,SceneActorReaction_ResetResponseState,thumb,low,src-alias,Clears embedded response state bytes and control words used by actor restoration callers
 0812E094,SceneActorRoute_SelectRandomNextPoint,thumb,low,src-alias,Selects a route point avoiding the two recent indices with four random attempts and an increment-and-wrap fallback.
 0812E118,SceneActorTerrain_CanTraverseCell,thumb,low,src-alias,"Tests route-cell flags, slope compatibility, adjacency and height; preserves slope sampling before the position is filled."

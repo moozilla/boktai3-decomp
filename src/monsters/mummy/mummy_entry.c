@@ -61,7 +61,7 @@ void SceneActorAnimation_UpdateDirectionalEntry(struct ChaseActor *actor, s32 fr
     }
 }
 
-void SceneActor_SetPositionXZ(void *, s32, s32);
+void SceneActor_FacePositionXZ(void *, s32, s32);
 
 void Mummy_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
 {
@@ -78,7 +78,7 @@ void Mummy_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
             return;
         }
         actor->base.stepDone = 1;
-        SceneActor_SetPositionXZ(&actor->base.body.id,
+        SceneActor_FacePositionXZ(&actor->base.body.id,
                                  ((struct ChaseRouteProbe *)group->route)->destination.x,
                                  ((struct ChaseRouteProbe *)group->route)->destination.z);
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);

@@ -174,16 +174,13 @@ void SceneActorRoute_ClampTargetToAnchor(struct ChaseActor *actor, struct Contac
     SceneActorChase_TryRoute(actor, actor->group.route, &actor->base.body.position, target);
 }
 
-static inline s32 FacingDelta(s16 target, u16 current)
+void SceneActor_FacePositionXZ(struct SceneActorFacingBody *actor, s32 x, s32 z)
 {
-    return target - current;
-}
-
-void SceneActor_SetPositionXZ(struct SceneActorFacingBody *actor, s32 x, s32 y)
-{
-    s32 dx = FacingDelta(x, actor->x);
-    s32 dy = FacingDelta(y, actor->z);
-    actor->facing = Math_Atan2((s16)dx, (s16)dy);
+    u16 actorX = actor->x;
+    s32 dx = (s16)x - actorX;
+    u16 actorZ = actor->z;
+    s32 dz = (s16)z - actorZ;
+    actor->facing = Math_Atan2((s16)dx, (s16)dz);
 }
 
 void SceneActorReaction_ResetResponseState(struct SceneActorResponseState *state, const void *table,

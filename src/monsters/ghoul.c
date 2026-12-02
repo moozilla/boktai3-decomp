@@ -902,7 +902,7 @@ u8 Ghoul_ReactToContact(struct ChaseActor *actor)
 
 /* Tentative: the context pending flag requests a delayed restart from the route origin. */
 
-void SceneActor_SetPositionXZ(void *, s32, s32);
+void SceneActor_FacePositionXZ(void *, s32, s32);
 
 static inline u8 Ghoul_TestPendingRoute(struct Ghoul *context, u32 mask, u16 **pending)
 {
@@ -937,7 +937,7 @@ s32 Ghoul_ResumePendingRoute(struct ChaseActor *actor)
         body = &actor->base.body.id;
         routeSlot = &group->route;
         route = *routeSlot;
-        SceneActor_SetPositionXZ(body, route->destination.x, route->destination.z);
+        SceneActor_FacePositionXZ(body, route->destination.x, route->destination.z);
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
         SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);

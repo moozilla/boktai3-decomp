@@ -100,7 +100,7 @@ void Bat_UpdateAnimationRequest(struct ChaseActor *actor)
  * resumes either the saved route target (kind 1) or, when flag 0x80 is set, group +0x48
  * (kind 0x1A); before that it rewinds a mode-2 animation. */
 
-void SceneActor_SetPositionXZ(void *, s32, s32);
+void SceneActor_FacePositionXZ(void *, s32, s32);
 
 void Bat_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
 {
@@ -115,7 +115,7 @@ void Bat_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         actor->base.stepDone = 1;
         if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
             void *target;
-            SceneActor_SetPositionXZ(&actor->base.body,
+            SceneActor_FacePositionXZ(&actor->base.body,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
@@ -125,7 +125,7 @@ void Bat_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
                 (struct SceneActorChaseFlags16 *)&group->common.gate.flags, 4);
         } else {
             void *target;
-            SceneActor_SetPositionXZ(&actor->base.body,
+            SceneActor_FacePositionXZ(&actor->base.body,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
