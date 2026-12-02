@@ -49,19 +49,18 @@ u8 Skeleton_RerouteToTarget(void *obj)
     struct ContactPosition target;
     struct ChaseActor *actor = obj;
     struct SceneActorChaseGroup *group = &actor->group;
-    struct SceneActorChaseTarget **slot = &actor->base.tracking.target;
+    struct SceneActorChaseTracking *tracking = &actor->base.tracking;
     s32 cell;
     SceneActorChase_SnapToRoute(actor->group.destination, &actor->group.homeRoute);
-    cell = Chase_CellIndex((*slot)->position.x >> 8, (*slot)->position.z >> 8);
+    cell = Chase_CellIndex(tracking->target->position.x >> 8, tracking->target->position.z >> 8);
     if (cell == actor->base.terrainCell || Chase_Bits32(&gPlayers[0]->statusFlags, 0x20000)) {
         SceneActor_DispatchContextAction(actor->base.context, 0);
-        goto done;
+    } else {
+        SceneActorTerrain_GetCenter(cell, &target);
+        if (Chase_TryRoute(obj, group->route, &actor->base.body.position, &target))
+            return 1;
+        Callback_InvokeActor(actor, group->fallback);
     }
-    SceneActorTerrain_GetCenter(cell, &target);
-    if (Chase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        return 1;
-    Callback_InvokeActor(actor, group->fallback);
-done:
     return 0;
 }
 
