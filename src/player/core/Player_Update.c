@@ -68,7 +68,7 @@ s32 Player_Update(struct Player *p)
         Player_SaveStateSnapshot(p);
     if (p->kind != 4) {
         p->trackedPosition = &p->position;
-        Trap_UpdateProbeContacts(p->positionTracker);
+        Trap_UpdateProbeContacts(&p->trapProbeKind);
     }
     return 0;
 }

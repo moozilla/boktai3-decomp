@@ -82,7 +82,7 @@ u32 Player_InitBodyFromScript(struct Player *p, s32 entry)
     offset.z = 0;
     SceneBody_SetPositionOffset(body, &offset);
     id = *(u32 *)&p->positionalEffectGroup;
-    *(u16 *)p->positionTracker = id;
+    p->trapProbeKind = id;
     result = SceneActorContacts_RegisterNode(p->contactListNode, body, 2);
     gTrackedPlayerId[p->movementRequestBlocked] = *(u32 *)&p->positionalEffectGroup;
     return result;

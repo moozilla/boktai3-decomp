@@ -254,7 +254,8 @@ struct Player {
     u8 velocityScaleAxis; /* 0x28F: asymmetric X/Z velocity scaling */
     u16 unk290;
     u16 movementStatus;               /* 0x292: tested before updating tether movement. */
-    u8 positionTracker[4];            /* 0x294: refreshed after player update */
+    u16 trapProbeKind; /* 0x294: terrain probe event kind from the actor body ID */
+    u8 trapProbeUnknown2, trapProbeCount;
     struct SceneVec *trackedPosition; /* 0x298 */
     u8 unk29C[0x4C];
     u8 contactListNode
