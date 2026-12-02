@@ -2,8 +2,11 @@
 #define GUARD_ACTOR_PALETTE_H
 #include "monsters/armor/armor_palette.h"
 #include "engine/video/render.h"
+enum { ARMOR_KIND_PALETTE_SCRIPT = 0x92B3 };
+
 struct ActorPaletteSource {
-    u8 unknown0[0x74];
+    u8 header[0x14];
+    u16 kindBanks[3][16];
     u16 banks[3][16];
 };
 void Palette_CopyBank(void *, const void *);
