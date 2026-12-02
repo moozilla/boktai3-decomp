@@ -1,6 +1,6 @@
 #include "minigames/result_game/result_tutorial.h"
 
-extern u8 gUnk_0824DB8A[], gUnk_0824DB7A[];
+extern u8 gUnk_0824DB8A[], gUnk_0824DB7A[][2];
 void ResultGame_HidePressMarker(void *);
 void ResultGame_ShowTargetMarker(void *);
 void ResultGame_SetTrackingVisibility(void *);
@@ -20,8 +20,8 @@ void ResultGame_TrackTarget(struct ResultMenu *p)
             p->playerVelocity = 0;
             p->accelerationDelay = 0;
             p->targetPosition = 0;
-            p->targetMinimum = gUnk_0824DB7A[p->difficulty * 2] << 5;
-            p->targetMaximum = (gUnk_0824DB7A + 1)[p->difficulty * 2] << 5;
+            p->targetMinimum = gUnk_0824DB7A[p->difficulty][0] << 5;
+            p->targetMaximum = gUnk_0824DB7A[p->difficulty][1] << 5;
             ++p->phase;
             p->timer = 0;
             p->elapsed = 0;
