@@ -953,7 +953,7 @@ void Spider_BeginPlayerPursuit(struct ChaseActor *actor)
     struct Spider *ctx;
     struct SceneActorChaseGroup *group;
     u8 ready;
-    void **mesh;
+    struct ChaseRouteProbe **mesh;
     struct ContactPosition **point;
     void *terrain;
     void *dest;

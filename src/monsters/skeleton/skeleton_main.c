@@ -1386,7 +1386,7 @@ static inline u32 SelectRetreat(struct ChaseActor *actor, u32 priorDirection, s3
     s32 tries = 0;
     u32 cell, height, shape;
     s32 chosen, next, i;
-    void **route;
+    struct ChaseRouteProbe **route;
 
     do {
         cell = actor->base.terrainCell;

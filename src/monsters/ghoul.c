@@ -918,7 +918,7 @@ s32 Ghoul_ResumePendingRoute(struct ChaseActor *actor)
 {
     struct Ghoul *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
-    void **routeSlot;
+    struct ChaseRouteProbe **routeSlot;
     u16 *pending;
     struct ChaseRouteProbe *route;
     void *body;

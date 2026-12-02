@@ -1261,11 +1261,6 @@ void Axe_SetMovementEndpoints(struct ChaseActor *actor, struct ContactPosition *
     context->curveTime = 0;
 }
 
-struct AxeMoveNode {
-    u8 unknown0[12];
-    struct ContactPosition position;
-};
-
 u8 Axe_StepCurveMotion(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
@@ -1274,8 +1269,8 @@ u8 Axe_StepCurveMotion(struct ChaseActor *actor)
     start.y = 0;
     end = context->curveEnd;
     end.y = 0;
-    MovementCurve_InterpolatePosition(&((struct AxeMoveNode *)actor->group.route)->position, &start,
-                                      &end, 1, context->curveTime, 0, context->curve);
+    MovementCurve_InterpolatePosition(&actor->group.route->origin, &start, &end, 1,
+                                      context->curveTime, 0, context->curve);
     if (context->curveTime > 1023)
         return 1;
     context->curveTime += 128;

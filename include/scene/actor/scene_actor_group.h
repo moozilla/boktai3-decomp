@@ -76,6 +76,8 @@ struct SceneActorChaseTurnState {
     u8 unknown3;
 };
 
+struct ChaseRouteProbe;
+
 /* Extended pursuit group. Other species keep their distinct private tails. */
 struct SceneActorChaseGroup {
     struct SceneActorRegistryControlGroup common;
@@ -100,7 +102,7 @@ struct SceneActorChaseGroup {
     u8 hitReactionLatch, unknown5CB;
     u16 effect;
     u16 hitBurstInterval; /* one third of the contact lock time */
-    void *route;
+    struct ChaseRouteProbe *route;
     struct ContactPosition *destination;
     struct SceneActorChaseTurnState turn;
     void *contactControl;
