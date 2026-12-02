@@ -104,6 +104,18 @@ hardware observation agrees.
   poll 1968 with measurements 255 on mGBA and 256 on the port.
   The base play projection alone misses both hardware differences.
 
+Entry probes on `Input_UpdatePadStates` (08219B24),
+`SunClock_TickFrame` (08228848), and `Clock_SyncFromRtc` (08229380)
+localize the February difference. mGBA has already called the clock frame
+function 73 times at its first pad poll, with another RTC sync after its
+80th clock call. The port has called it four times at its first pad poll
+and reaches the first carry after 60 calls. During the ROM's startup
+`Time_CalculateSunriseSunset` (0822AE00), 67 clock calls occur before
+`Script_InitRuntime` (0821B048). Both function entries occur in the same
+port frame before the first clock call. This accounts for most of the
+startup difference. After the first observed sync, both engines carry
+every 60 clock calls.
+
 The solar GPIO oracle isolates an additional discrepancy at
 `080000C4`. At threshold 0, writing reset with clock low gives bit 3
 high immediately in mGBA and low on the port. A reset write with clock
