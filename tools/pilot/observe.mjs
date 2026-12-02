@@ -52,6 +52,22 @@ export function enemies(g) {
         mode: a.state, phase: a.phase, phaseFrame: a.timer, animation: a.animationIndex, facing: a.facing8,
         flags: a.flags, tell: name(g, a.stateCallback) });
     }
+    if (task.update === 'NidhoggrDuel_Update') {
+      const a = g.at(id, 'struct GridAttackActor');
+      if (a.locked || a.health <= 0) continue;
+      out.set(id, { id, kind: 'Nidhoggr', ...point(a.transform.position), life: a.health, maxLife: a.maxHealth,
+        facing: a.facing8, mode: a.action, phase: a.state, phaseFrame: a.timer, stage: a.stage,
+        hitLock: a.stun, vulnerable: !(a.damageCollider.flags & 4), flags: a.flags, tell: name(g, a.callback) });
+    }
+    if (task.update === 'NidhoggrDuelMinionPool_Update') {
+      const pool = g.at(id, 'struct ContactSequenceOwner');
+      for (let slot = 0; slot < 8; slot++) {
+        const a = pool.actors[slot];
+        if (!a.active || a.health <= 0) continue;
+        out.set(a.$addr, { id: a.$addr, kind: 'Nidhoggr grid minion', ...point(a.position), life: a.health,
+          phase: a.state, phaseFrame: a.stateFrame, animation: a.sequence.index, hitLock: a.cooldown });
+      }
+    }
     if (task.update === 'MuspellHead_UpdateState') {
       const a = g.at(id, 'struct MuspellHead');
       if (a.health <= 0 || a.dead) continue;

@@ -113,3 +113,20 @@ sunlit end of the column makes the next approaches cost the boss another
 saved and active life 280, position (2440, 256, 1652), neutral keys and all
 presence bits. All 3,061 polls matched the original ROM. This is an extended
 opening to the boss fight. The clip is `build/pilot/video/sabata-return-to-sun.mp4`.
+
+## Nidhoggr interior duel
+
+`pilot-nidhoggr-duel.json` loads ordinary bank 0046 in scene 4915 at story
+144 with sword 19 and 320/320 life. The opening walk ends just inside
+Saber reach. Each swing waits for the damage collider to recover, and
+the accumulated hits stagger Nidhoggr before the grid takes over.
+Ten contacts remove all 1,198 HP and trigger death state 8. The script
+then returns Django to scene 4859 at story 145.
+
+The measured start is poll 1771. Django takes no damage, uses no healing,
+and overlaps no live attack volume in 279 fight frames. All ten attacks
+connect. At closing poll 2174, both engines show scene 4859, story 145,
+saved and active life 320, position (1152, 768, 2688), no held keys and
+all three presence bits. The ledger projection agrees over 2,175 polls.
+The standalone replay also checks Nidhoggr's exact HP and phase across
+the encounter. The normal-speed clip is `build/pilot/video/nidhoggr-duel.mp4`.

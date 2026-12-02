@@ -185,3 +185,32 @@ test('operator observations line up with the same rendered frame and actual pad 
     fs.rmdirSync(out);
   }
 });
+
+const nidhoggrSave = 'build/saves/0046.sav';
+test('the Nidhoggr grid minions coincide with a closed damage collider', {
+  skip: ![nidhoggrSave, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: nidhoggrSave, out });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      yield* p.wait(30);
+      const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Nidhoggr');
+      assert.equal(boss().life, 1198);
+      assert.equal(boss().vulnerable, true);
+      assert.equal(boss().tell, 'NidhoggrDuel_UpdateIdle');
+      p.checkpoint('before the grid');
+      const sawMinions = yield* p.until(() => p.observe().enemies.some(enemy => enemy.kind === 'Nidhoggr grid minion'), 200);
+      assert.ok(sawMinions);
+      assert.ok(yield* p.until(() => !boss().vulnerable, 50));
+      assert.ok(p.observe().enemies.filter(enemy => enemy.kind === 'Nidhoggr grid minion').length > 2);
+      p.rewind('before the grid');
+      assert.equal(boss().vulnerable, true);
+      assert.ok(!p.observe().enemies.some(enemy => enemy.kind === 'Nidhoggr grid minion'));
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});

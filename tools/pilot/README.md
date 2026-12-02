@@ -26,6 +26,8 @@ node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ice-plate.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-frost-lens.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-fireball.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/sabata-sunlit-lunge.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/sabata-return-to-sun.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/nidhoggr-duel.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-side-door.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ghoul.mjs
 node tools/pilot/run.mjs replay build/pilot/hresvelgr-first-gust/movie.json
@@ -78,7 +80,9 @@ grenade. The ice plate recipe waits out the Centipede and reaches scene
 the north branch, defeats the Hot Dog and Vorn, and collects the lens.
 The final White Forest recipe takes that lens back to 3955 and clears
 the switch with one shot.
-The Sabata recipe sidesteps his opening lunge as it enters the sunlit patch.
+The Sabata recipes sidestep the opening lunge and use the center column to
+draw later passes through the sunlit patch. The Nidhoggr recipe defeats the
+interior form by spacing each sword attack until its damage collider opens.
 Clips start at the first action caption in the measured segment.
 The ledger recipes and reviewed endpoints are listed in [Pilot coverage
 recipes](coverage.md).
