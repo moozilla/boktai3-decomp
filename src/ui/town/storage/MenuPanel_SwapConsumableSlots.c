@@ -2,10 +2,10 @@
 #include "system/game_state/game_state.h"
 void MenuPanel_SwapConsumableSlots(u32 source, u32 destination)
 {
-    s32 old = *(source + gGameState->table160);
+    s32 old = *(source + gGameState->itemStorage.table160);
     s32 i;
-    *(source + gGameState->table160) = *(destination + gGameState->table160);
-    *(destination + gGameState->table160) = old;
+    *(source + gGameState->itemStorage.table160) = *(destination + gGameState->itemStorage.table160);
+    *(destination + gGameState->itemStorage.table160) = old;
     for (i = 0; i <= 3; i++) {
         u32 address = i;
         struct GameState *current = gGameState;

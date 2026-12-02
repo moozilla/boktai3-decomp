@@ -229,7 +229,7 @@ u32 MenuDisplay_IsCategoryEntryEmpty(struct MenuDisplay *menu, u32 entry, u32 ca
                 return 1;
             break;
         case 1:
-            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->table160[424] == 0)
+            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->itemStorage.table160[424] == 0)
                 return 1;
             break;
         case 2:
@@ -237,7 +237,7 @@ u32 MenuDisplay_IsCategoryEntryEmpty(struct MenuDisplay *menu, u32 entry, u32 ca
                 return 1;
             break;
         case 3:
-            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->table160[0] < 0)
+            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->itemStorage.table160[0] < 0)
                 return 1;
             break;
         case 4:

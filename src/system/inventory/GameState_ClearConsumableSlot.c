@@ -2,5 +2,5 @@
 
 void GameState_ClearConsumableSlot(u32 i)
 {
-    *(i + gGameState->table160) = -1;
+    *(i + gGameState->itemStorage.table160) = -1;
 }

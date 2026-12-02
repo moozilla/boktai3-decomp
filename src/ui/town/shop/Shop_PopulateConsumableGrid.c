@@ -19,7 +19,7 @@ void Shop_PopulateConsumableGrid(struct ShopPanel *panel)
             s32 flagIndex;
             slot = rowSlot + column;
             flagIndex = slot + 5;
-            kind = ((struct GameState *)((u8 *)gGameState + slot * 2))->table160[0];
+            kind = ((struct GameState *)((u8 *)gGameState + slot * 2))->itemStorage.table160[0];
             animSprite = &panel->display.primary[slot];
             if ((s16)kind >= 0) {
                 flagsBase[flagIndex].flags &= ~1;

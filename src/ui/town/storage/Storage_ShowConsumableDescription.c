@@ -19,7 +19,7 @@ void Storage_ShowConsumableDescription(struct StoragePanel *panel)
     s32 item;
     s32 text;
     if (panel->selection <= 7) {
-        item = *(panel->items[panel->savedSelection] + gGameState->table160);
+        item = *(panel->items[panel->savedSelection] + gGameState->itemStorage.table160);
     } else
         item = -1;
     if (item < 0) {
