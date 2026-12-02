@@ -97,7 +97,24 @@ def content_hash(paths, *values):
     return digest.hexdigest()
 
 
+def build_input_key(inputs, commands):
+    tools = []
+    for command in commands:
+        executable = shutil.which(command)
+        if executable is None:
+            raise ValueError(f'Prepared port build tool is unavailable: {command}')
+        path = Path(executable)
+        # Clang and LLD can use the invocation name to select a driver.
+        tools.append((path.name, path.resolve()))
+    return content_hash([*inputs, *(path for _, path in tools)],
+                        [(name, str(path)) for name, path in tools])
+
+
 def ensure_build(blocks, jobs, cached_only=False):
+    sys.path.insert(0, str(ROOT))
+    from port.build_game import find_linker
+    from port.agent.gametypes import CC, DWARFDUMP
+
     run('make', '-f', 'tools/emu/Makefile', str(HARNESS))
     elf = Path('build/boktai3.elf')
     if not elf.is_file():
@@ -107,11 +124,11 @@ def ensure_build(blocks, jobs, cached_only=False):
     required = [wasm, trace, Path('build/port/agent/types.json')]
     if blocks:
         required.append(GAME / 'blocks.json')
-    inputs = [elf, Path('PROGRESS.json')]
+    inputs = [elf, Path('PROGRESS.json'), Path('tools/source_layout.py')]
     for folder in ('src', 'include', 'port', 'symbols'):
         inputs.extend(p for p in Path(folder).rglob('*') if p.suffix in {'.c', '.h', '.py', '.csv', '.ld'})
-    toolchain = [os.environ.get('WASM_LD'), os.environ.get('PORT_CC'), os.environ.get('PATH')]
-    key = content_hash(inputs, toolchain)
+    key = build_input_key(inputs, [CC, DWARFDUMP, find_linker(), 'arm-none-eabi-nm',
+                                   'arm-none-eabi-readelf', sys.executable])
     stamp = WORK / ('build-blocks.json' if blocks else 'build.json')
     if stamp.exists() and all(p.is_file() for p in required):
         try:

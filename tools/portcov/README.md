@@ -131,6 +131,8 @@ The recipe key covers its inputs and the exact runtime binaries and replay code.
 Rerunning an unchanged tree reuses completed measurements. A changed movie or
 example reruns that recipe. Shared scenario code invalidates all scenarios.
 Changing the wasm, ROM, runner or harness invalidates dependent replays.
+Prepared build keys use the selected tools and their contents. Extra
+search path entries that select the same tools keep the build reusable.
 Movies with identical normalized inputs and batteries share one replay.
 `--only REGEX` runs a diagnostic subset under `build/portcov/partial`.
 `--fresh` reruns the selection. A `build/STOP` marker skips queued runs and keeps

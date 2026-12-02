@@ -1,5 +1,6 @@
 """Small, deterministic checks for the ledger and frontier."""
 import base64
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -49,6 +50,19 @@ class LedgerTests(unittest.TestCase):
             self.assertNotEqual(original, rebuild.content_hash([one], 'runtime'))
             self.assertEqual(other, rebuild.content_hash([two], 'runtime'))
             self.assertNotEqual(other, rebuild.content_hash([two], 'runtime changed'))
+
+    def test_build_key_tracks_selected_tools_instead_of_search_path(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            tool = root / 'compiler'
+            tool.write_text('tool revision one')
+            tool.chmod(0o755)
+            with patch.dict(os.environ, {'PATH': folder}):
+                key = rebuild.build_input_key([], ['compiler'])
+            with patch.dict(os.environ, {'PATH': f'{root / "extra"}{os.pathsep}{folder}'}):
+                self.assertEqual(rebuild.build_input_key([], ['compiler']), key)
+                tool.write_text('tool revision two')
+                self.assertNotEqual(rebuild.build_input_key([], ['compiler']), key)
 
     def test_identical_movies_share_a_replay(self):
         one = {'id': 'auto/one', 'kind': 'movie', 'save': None, 'movie': {'keyRuns': [[0, 3]]}}
