@@ -7,6 +7,7 @@ import { openPilot, toward } from './pilot.mjs';
 import { overlaps } from './observe.mjs';
 import { romScript } from './record.mjs';
 import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
+import sabataSunlight from './segments/sabata-return-to-sun.mjs';
 
 test('world axes map to isometric pad directions', () => {
   const origin = { x: 0, z: 0 };
@@ -50,6 +51,48 @@ test('ROM harness holds keys by input poll and splits a hold for a sensor change
 });
 
 const fixture = ['build/saves/0023.sav', 'build/port/game/game.wasm', 'build/port/agent/types.json'];
+
+test('Sol Flare counts both an empty seek and a damaging contact', {
+  skip: ![sabataSunlight.save, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: sabataSunlight.save, out });
+    host.run(function* (p) {
+      const boss = () => p.observe().enemies.find(e => e.kind === 'Sabata');
+      assert.ok(yield* sabataSunlight.play(p));
+      p.beginSegment();
+      assert.ok(yield* p.selectAbility(1));
+      yield* p.hold('l', 2);
+      assert.ok(yield* p.until(() => p.status().player.actionMode === 2 &&
+        p.status().player.mode <= 1, 145));
+      p.checkpoint('solar form');
+
+      yield* p.hold('b', 2);
+      yield* p.wait(42);
+      assert.equal(boss().life, 1312);
+      assert.equal(p.summary().strikes, 1);
+      assert.equal(p.summary().connected, 0);
+
+      p.rewind('solar form');
+      for (const [x, z] of [[2440, 2430], [2050, 2430]]) {
+        const walked = yield* p.act('walk', { x, z, frames: 100, tolerance: 19 });
+        assert.ok(walked.ok);
+      }
+      assert.ok(yield* p.until(() => !(boss().flags & 4), 90));
+      yield* p.face(boss());
+      yield* p.hold('b', 2);
+      yield* p.wait(40);
+      assert.equal(boss().life, 1071);
+      assert.equal(p.summary().strikes, 1);
+      assert.equal(p.summary().connected, 1);
+      assert.equal(p.summary().attacks[0].kind, 'solar trance');
+    });
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+});
+
 test('a resumed generator and a restored checkpoint see the host frame immediately', {
   skip: !fixture.every(file => fs.existsSync(file)),
 }, async () => {

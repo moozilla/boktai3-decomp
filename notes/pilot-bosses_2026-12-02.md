@@ -12,6 +12,14 @@ spin lost 80 life. One charged Bomber shot made contact and displaced
 Sabata during his repeated shot, with no loss to his HP. The extended
 sunlight take covers the opening and leaves the later phases unresolved.
 
+At the end of that take, bank 0033 has a full Solar Trance gauge.
+A Sol Flare from the west landed for 241 HP at the end of Sabata's
+lunge. After Django returns, a second Flare from the same spot misses.
+Move east to put Sabata back in view. The second successful Flare
+leaves him at 805 HP and starts the next phase. The two contacts took
+413 measured polls without damage or exposure. The original ROM
+matches for 4,776 polls from boot.
+
 The full Nidhoggr interior duel starts from ordinary bank 0046 at scene
 4915. Walking straight to the south edge of Saber range gives enough time
 to attack before the grid is armed. One 127-damage hit closes the damage

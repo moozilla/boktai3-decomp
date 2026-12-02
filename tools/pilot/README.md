@@ -137,8 +137,9 @@ named fight. The default
 permits zero healing items and requires Django to survive and every named
 objective to finish.
 
-The monitor counts sword combo entries and gun releases from native attack
-routines, so pressing B during recovery does not count as a new swing. A
+The monitor counts sword combo entries, gun releases, and Solar Trance
+strikes from native attack routines. A buffered Sol Flare counts when it
+starts another seek. A
 connection is a positive collision response to a tracked attack or a change
 in a boulder, solar root, or quest barrier observed in its callback. Grenade
 explosions inherit credit from the gun release that produced them. Contact

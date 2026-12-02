@@ -109,6 +109,18 @@ class Pilot {
       this.#strikes.combo = p.actionResetCounter;
       this.#strikes.swing = this.#strike('sword');
     });
+    g.on('ActorSequence_Begin', ([addr, mode]) => {
+      if (this.metrics && own(addr) && mode === 38 && g.$.gPlayers[0].actionMode === 2)
+        this.#strikes.flare = this.#strike('solar trance');
+    });
+    g.on('Player_SetActionPhase', ([addr, phase]) => {
+      if (!this.metrics || !own(addr)) return;
+      const p = g.$.gPlayers[0];
+      // A buffered Sol Flare becomes another attack when it leaves the
+      // impact phase to seek a target again.
+      if (p.actionMode === 2 && p.tetherMode === 38 && p.tetherPhase === 2 && phase === 1)
+        this.#strikes.flare = this.#strike('solar trance');
+    });
 
     g.on('Player_SpawnSelectedAttackProjectile', ([addr]) => {
       if (this.metrics && own(addr)) { this.#shotPlayer = addr; this.#shotColliders.length = 0; }
@@ -339,16 +351,19 @@ class Pilot {
   }
 
   #attackFrom(address) {
-    if (!this.metrics) return false;
+    return Number.isInteger(this.#attackIndex(address));
+  }
+
+  #attackIndex(address) {
+    if (!this.metrics) return undefined;
     const p = this.#g.$.gPlayers[0];
-    if (address === p?.statModifierContext.attackCollider.$addr) return this.#strikes.swing !== null;
-    return this.#strikes.shots.has(address);
+    if (address === p?.statModifierContext.attackCollider.$addr) return this.#strikes.swing;
+    if (address === p?.cueCollider.$addr) return this.#strikes.flare;
+    return this.#strikes.shots.get(address);
   }
 
   #hit(address) {
-    const p = this.#g.$.gPlayers[0];
-    const index = address === p?.statModifierContext.attackCollider.$addr ?
-      this.#strikes.swing : this.#strikes.shots.get(address);
+    const index = this.#attackIndex(address);
     const strike = this.metrics.strikes[index];
     if (strike && !strike.hit) { strike.hit = true; strike.hitFrame = this.frame; }
   }

@@ -114,6 +114,18 @@ saved and active life 280, position (2440, 256, 1688), neutral keys and all
 presence bits. All 4,363 polls matched the original ROM. This is an extended
 opening to the boss fight. The clip is `build/pilot/video/sabata-return-to-sun.mp4`.
 
+## Sabata Solar Trance
+
+`pilot-sabata-solar-flare.json` loads bank 0033 and plays the six sunlight
+passes before the measured Solar Trance take. Two Sol Flares bring Sabata
+from 1,312 to 805 HP. Both attacks connect, with no damage, healing or
+exposure in 413 measured polls.
+
+The measured start is poll 4361. At closing poll 4775, both engines show
+scene 4233, story 113, saved and active life 280, position (2468, 256, 2440),
+neutral keys and all three presence bits. All 4,776 polls agree. The
+normal-speed clip is `build/pilot/video/sabata-solar-flare.mp4`.
+
 ## Nidhoggr interior duel
 
 `pilot-nidhoggr-duel.json` loads ordinary bank 0046 in scene 4915 at story
