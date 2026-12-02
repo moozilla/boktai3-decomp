@@ -86,7 +86,7 @@ Actor_UpdateTurnToAngle	left	Direct navigation flags change the load order and a
 Actor_OnConfiguredAnimationUpdate	left	Direct navigation flags change the load order and registers across the animation update
 Actor_OnTimedIdleUpdate	left	Direct navigation flags change the load order before the timed query
 Actor_SelectPathNodeAction	left	The ROM keeps one mask live across both eight-way facing calculations, unlike direct masks and the shared facing helper
-SceneActorManager_Update	left	Using the typed position query adds a ROM call, and the emitted effect still needs a shared player-body layout
+SceneActorManager_Update	changed	Use the shared scene body and take its embedded contact position
 WirelessController_ResetSession	left	Deleting the repeated reset stores changes both the ROM’s stores and the zero register used by adjacent fields
 WirelessController_PollInputExchange	changed	Receive the key and inputs as one typed exchange packet
 WirelessController_RebuildAvailablePeerList	left	Dropping the debug-only loops removes three loop regions retained in the ROM
@@ -154,7 +154,7 @@ ResourceStation_CheckInteraction	left	Combined action modes and distance guards 
 ResourceStation_UpdateAnimation	left	Direct access through the station player view puts the mask and flags load in the opposite order
 ResourceStation_UpdateDigits	left	The direct projected sum changes the register reuse between Y and depth in the inlined projection
 ResourceStation_InitializeSprite	left	Separating the script result from the final mirror mask changes the branch and flag-store register order
-ResourceStation_Initialize	left	The player type matches this unit but requires migrating other station consumers of the private resource and state fields
+ResourceStation_Initialize	changed	Bind the station to the common player structure and migrate consumers to the actual player fields
 PassageBarrier_TestPlayerCell	changed	Use the aligned player contact position in the inline terrain query
 PassageBarrier_UpdateForcedDirection	left	Combining the action-mode guards changes the distinct branches before the direction callback
 QuestBarrier_RequestBreakOnContact	left	A direct reaction mask changes its load order relative to the contact word
@@ -361,10 +361,10 @@ SabataRider_UpdateAnimation	left	The ROM includes the null test, and direct upda
 SabataRider_ResetFromScript	left	A separate actor lookup and one pointer change the loop address and branch layout
 sub_08137AFC	left	Using the global player array directly reverses the operands of the scaled slot address add
 SceneActorTarget_FindNearestEligiblePlayer	changed	Use the aligned player position and typed terrain flags. The ROM reloads the player for the distance calculation
-SceneActorTarget_TrySelectNearestParticipant	left	Separating success and fallback returns changes the setter and boolean return sequence
+SceneActorTarget_TrySelectNearestParticipant	changed	Set the participant target from the typed chase data in the shared player scene body
 LinkSession_HasParticipantCount	left	Direct selection indexing removes the negative-index arm present in the ROM loop
 LinkSession_ReceiveSelectionByte	left	Every direct ring-mask expression moves the mask immediate through the sequence shift
-PositionEffectDisplay_UpdateSources	left	Direct placement and a shared slot pointer change register allocation across playback
+PositionEffectDisplay_UpdateSources	changed	Pass the typed playback sprite and preserve the renderer view in the shared slot
 SpriteSlots_AttachSource	changed	Declare the active slot display as a pointer and use the same type for initialization and attachment
 Player_ResetStatus	left	Direct status masks and removing the null test change the branch and flag update sequence
 ActorDirection_ComputeRelativeCardinal	left	The ROM contains separate angle reductions on the immediate heading paths
@@ -430,9 +430,9 @@ Player_CalculateActionStat	left	Removing the selector bias changes the original 
 Player_CalculateTotalAttackPower	left	A direct modifier test removes the ROM null branch and changes mask loading
 ActorFlags_GetResponseBits	left	Indexing the callback array from a bounded loop changes pointer induction and the return branch
 Player_AccumulateContactCost	left	Direct flag and counter access change register allocation around the contact checks
-Player_SelectNearestMotionTarget	left	Reading one typed position expands the original component and projection load sequences
+Player_SelectNearestMotionTarget	changed	Use the scene actor body in the target registry so projection accepts the native contact position for both target kinds
 Player_OnTargetMotionExit	changed	Copy the world position via the existing aligned cue coordinates
-Player_FindNearestVisibleTarget	left	Direct typed coordinate reads change register allocation and projection scheduling
+Player_FindNearestVisibleTarget	changed	Read either target kind through its declared contact position before projection
 Player_UpdateStatThreshold	left	The ROM separately materializes the threshold result before branching to update the flag
 Player_UpdateAttackColliderMotion	left	Using one attack context and direct heading reads changes register lifetimes across the animation switch
 Player_SelectActionCue	changed	Select animations from the typed combo phase shared with the weapon cue state machine

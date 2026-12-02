@@ -213,3 +213,22 @@ have an outcome, with 562 left after the matching attempts.
   function reloads the player pointer before measuring distance.
 
 The stock unit and concessions checks passed for all five rewrites.
+
+## Scene body, station, and playback follow-up
+
+This pass raised the rewrite count from 223 to 229. All 785 queue
+rows have an outcome, with 556 left after matching attempts.
+
+- Scene management and participant targeting share the player scene-body
+  view. The body at 0x24 supplies its contact position and the chase
+  record used by targeting.
+- The resource station uses the common player type for interaction,
+  resource transfer, and display. Its three supporting units and all 13
+  station header dependents matched.
+- Display slots expose both the renderer sprite and the sequence playback
+  sprite at the same offset. All four dependent units matched.
+- The target registry exposes the actor contact position at its existing
+  body offset. All 143 registry header dependents matched. Directly
+  merging the two target-kind branches changes the distance instructions.
+
+All 6 changed functions passed the stock unit and concessions checks.
