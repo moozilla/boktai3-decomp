@@ -1,3 +1,4 @@
+#include "player/cues/player_cue.h"
 #include "player/cutscene/player_cue_actions.h"
 
 #include "global.h"
@@ -1275,7 +1276,7 @@ void Player_RestartAnimationFromSetup(struct Player *player)
 {
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                            &player->cueCollider.sequence);
 }
 
