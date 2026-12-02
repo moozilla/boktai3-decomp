@@ -37,8 +37,10 @@ export async function playPort({ battery, movie, frames }, wasm, fields, observe
       g.on(INPUT, () => {
         const state = g.u32(GAME_STATE);
         const sample = [~g.u16(0x04000130) & 1023, state ? g.u32(state + 0x5a4) : 0];
-        for (const [offset, width] of fields)
-          sample.push(state ? (width === 2 ? g.s16(state + offset) : g.u32(state + offset) | 0) : 0);
+        for (const [offset, width, source = GAME_STATE] of fields) {
+          const base = source === GAME_STATE ? state : g.u32(source);
+          sample.push(base ? (width === 2 ? g.s16(base + offset) : g.u32(base + offset) | 0) : 0);
+        }
         samples.push(sample);
       });
       observe(g, () => samples.length - 1);
@@ -53,7 +55,8 @@ export async function playPort({ battery, movie, frames }, wasm, fields, observe
 export function playRom({ battery, movie, keys }, out, fields, probes) {
   const script = path.join(out, 'harness.txt');
   const poll = ['poll', INPUT];
-  const mem = fields.map(([offset, width]) => `,02000710+${offset.toString(16)}:${width}`).join('');
+  const mem = fields.map(([offset, width, source = GAME_STATE]) =>
+    `,${source.toString(16)}+${offset.toString(16)}:${width}`).join('');
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(script, [
     'trace off', `rtc ${Math.floor(Date.parse(movie.time) / 1000)}`, `lux ${movie.initialSolar}`,
