@@ -140,7 +140,7 @@ export async function openSession(opts = {}) {
   Object.defineProperties(session, {
     g: { get: () => g }, frame: { get: () => frameNo }, movie: { get: () => movie },
     exports: { get: () => ex }, memory: { get: () => memory },
-    solar: { get: () => solar },
+    solar: { get: () => solar }, render: { get: () => render },
     solarLog: { get: () => [...solarAt].sort((a, b) => a[0] - b[0]).filter(([f]) => f < movie.length) },
   });
   Object.assign(session, {

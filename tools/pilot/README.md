@@ -50,7 +50,7 @@ behind the tether pointer. Specify `{ name, address, size }` for a scalar or
 | `p.observe()` | Position, facing, life, energy, sun gauge, equipment IDs, enemy health and phase, active hazard and projectile colliders, solar roots, door boxes, floor and hit switches, chests, tethered actor, dialog and HUD state. |
 | `p.tasks()`, `p.grid()`, `p.platforms()`, `p.read(symbolOrAddress, 'struct Type')`, `p.u16()`, `p.u32()` | Inspect tasks, terrain, moving-floor stops and passengers, and typed RAM. |
 | `p.blocks()`, `yield* p.pushBlock(name, 'west')` | Read movable blocks and push a chosen block from the opposite side. |
-| `yield* p.screenshot('frame.png')` | Render and save one PNG. This advances a neutral frame. |
+| `yield* p.screenshot('frame.png')` | Save a PNG. Headless play previews the next neutral frame, then restores play, inputs, and metrics to the same spot. |
 | `yield* p.walkTo(x, z, options)`, `yield* p.navigate('CD23')`, `yield* p.face(target)` | Walk locally, navigate the terrain to a chosen door, or turn toward an `{x,z}` target. |
 | `yield* p.strike(target, { combo: 1 })`, `yield* p.chargeAndShoot(target, holdFrames)` | Sword attack with up to three entries of the weapon's combo, or charge and release the currently equipped gun. |
 | `yield* p.guard(target, frames)`, `yield* p.dodge(direction, frames)` | Face and hold R to stand in place, or step out of a hit's path. The R action holds facing in place, with no assumed damage reduction. |

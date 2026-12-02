@@ -339,13 +339,21 @@ class Pilot {
   caption(text) { this.captions.push({ frame: this.frame, text }); }
 
   *screenshot(filename = 'shot.png') {
-    this.#s.setRender(true);
-    try {
-      yield* this.wait(1);
-      const dest = path.join(this.#out, path.basename(filename));
+    const dest = path.join(this.#out, path.basename(filename));
+    if (this.#s.render) {
       fs.writeFileSync(dest, png(this.#s.pixels()));
       return dest;
-    } finally { this.#s.setRender(false); }
+    }
+    const view = this.#s.snapshot();
+    try {
+      this.#s.setRender(true);
+      yield* this.wait(1);
+      fs.writeFileSync(dest, png(this.#s.pixels()));
+      return dest;
+    } finally {
+      this.#s.restore(view);
+      this.#s.setRender(false);
+    }
   }
 
   *hold(keys, frames = 1) {

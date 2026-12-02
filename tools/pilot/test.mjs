@@ -103,6 +103,13 @@ test('repeating a shot after rewind credits one input timeline with one contact'
       p.caption('Discarded take');
       p.rewind('opening');
       assert.equal(p.summary().strikes, 0);
+      const beforeScreenshot = p.observe();
+      const beforeMetrics = structuredClone(p.summary());
+      const image = yield* p.screenshot();
+      assert.deepEqual(fs.readFileSync(image).subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+      assert.ok(fs.statSync(image).size > 500);
+      assert.deepEqual(p.observe(), beforeScreenshot);
+      assert.deepEqual(p.summary(), beforeMetrics);
       assert.deepEqual(yield* fire(), first);
     });
     const run = host.recording({ id: 'test', result: true });
@@ -112,6 +119,7 @@ test('repeating a shot after rewind credits one input timeline with one contact'
   } finally {
     // No settings or game data belong in fixtures checked into the repository.
     fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmSync(path.join(out, 'shot.png'), { force: true });
     fs.rmdirSync(out);
   }
 });
