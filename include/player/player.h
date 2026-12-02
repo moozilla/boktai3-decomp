@@ -129,7 +129,7 @@ struct PlayerVisualObject {
     u8 unknown0[6];
     u16 resource;
     u8 unknown8[4];
-    u32 parameters;
+    const u16 *palette;
 };
 
 struct PlayerEffectCoordinates {

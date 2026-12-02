@@ -76,7 +76,7 @@ void sub_0813C9B4(struct Player *p, const u16 *input, s32 sourceWeight, s32 base
         if (!p->unk419)
             p->animation.palette = p->basePalette;
         else
-            p->visualObject->parameters = (u32)p->basePalette;
+            p->visualObject->palette = p->basePalette;
         return;
     }
     source = input;
@@ -108,7 +108,7 @@ void sub_0813C9B4(struct Player *p, const u16 *input, s32 sourceWeight, s32 base
             if (++i > 15)
                 break;
         }
-        p->visualObject->parameters = (u32)p->workPalette;
+        p->visualObject->palette = p->workPalette;
     }
 }
 
@@ -179,7 +179,7 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
             if (!p->unk419)
                 p->animation.palette = p->basePalette;
             else
-                p->visualObject->parameters = (u32)p->basePalette;
+                p->visualObject->palette = p->basePalette;
         }
     } else {
         const u16 *source;
@@ -198,7 +198,7 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
             } else {
                 for (i = 0; i < 16; i++)
                     p->workPalette[i] = *source++;
-                p->visualObject->parameters = (u32)p->workPalette;
+                p->visualObject->palette = p->workPalette;
             }
         } else {
             source = (u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
@@ -242,7 +242,7 @@ void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
             } else {
                 for (i = 0; i < 16; i++)
                     p->workPalette[i] = *source++;
-                p->visualObject->parameters = (u32)p->workPalette;
+                p->visualObject->palette = p->workPalette;
             }
         } else {
             const u16 *source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
@@ -275,7 +275,7 @@ void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
             } else {
                 for (i = 0; i < 16; i++)
                     p->workPalette[i] = *source++;
-                p->visualObject->parameters = (u32)p->workPalette;
+                p->visualObject->palette = p->workPalette;
             }
         } else {
             const u16 *source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
@@ -301,7 +301,7 @@ void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
         if (!p->unk419)
             p->animation.palette = p->basePalette;
         else
-            p->visualObject->parameters = (u32)p->basePalette;
+            p->visualObject->palette = p->basePalette;
     }
 }
 
@@ -398,7 +398,7 @@ void Player_InitVisualState(struct Player *p)
     p->animation.paletteBank = p->baseSpriteResource;
     p->animation.palette = p->basePalette;
     p->visualObject->resource = p->baseSpriteResource;
-    p->visualObject->parameters = (u32)p->basePalette;
+    p->visualObject->palette = p->basePalette;
     Player_UpdateVisualPalette(p, 0);
 }
 
