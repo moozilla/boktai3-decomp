@@ -426,6 +426,16 @@ player keeps 320 life through the neutral closing poll 1936. The
 paired trace enters `DeckCannon_OnProjectileCollision`,
 `Nidhoggr_ReceivePartContact`, and `Nidhoggr_HidePartWithExplosion`.
 
+[Second-phase cannon hit](../tools/portcov/recipes/bank0045-nidhoggr-phase-two-hit.json)
+uses the center cannon for three parts, then the cannon at z = 3200 and
+the center cannon for the last two. All nine part HP values are zero at
+poll 2861, with total boss life at 5,154. The second phase restores all nine
+parts to 291 HP at poll 3339. A shot from the cannon at z = 3200 takes out
+two of those parts at poll 3531. Both engines close at poll 3558 with the same
+instance at 4,572 HP and the player alive at 102 life. The paired trace
+includes `SceneAnimation_UpdateSlotSequenceSixReveal`,
+`SceneAnimation_UpdateSlotSequenceSixHide`, and `Nidhoggr_UpdateSecondPartPhase`.
+
 ## Flame Armor defeat
 
 [Flame Armor victory](../tools/portcov/recipes/bank0039-flame-victory.json)
