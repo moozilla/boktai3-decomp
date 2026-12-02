@@ -29,6 +29,7 @@ versioned projection and entry tracing.
 | Nidhoggr approach | 1863 | The 0045 smoke sequence followed by Up produces a contact hit in scene 4906. Player HP falls from 320 to 274. |
 | Nidhoggr gun selection | 2443 | Quick Change selects gun slot 8 from sword slot 0. Shots from the arena edge leave energy at 230, down from 250. |
 | Ratatosk arena opening | 5348 | Checkpoint 0064 leads through scene 5952 to the arena in scene 5965 at story 170. Ratatosk's opening hit lowers player HP from 410 to 372. |
+| Bronze Armor exchange | 3770 | Checkpoint 0004 leads through the north door into scene 2803 at story 23. Armor hits the player, and a sword hit lowers the same Armor actor's HP from 360 to 344 at poll 3752. |
 
 The b40 and b44 battery is derived from checkpoint 0029 by replacing its
 invalid solar calibration word with 230 before boot. The altered bytes are
@@ -52,6 +53,14 @@ appearance in t77. The ordinary checkpoint replay reaches
 (081F3C68) ahead of the reviewed hit. Its paired replay took 0.156 minutes.
 The four ranked point-selection callbacks remain unwitnessed. The observed
 opening stays in the first health phase with boss HP 4040.
+
+The Bronze Armor battle uses checkpoint 0004, before the arena. The
+frontier's checkpoint 0005 starts after the fight. Both v3 streams observe
+Armor actor 94 losing HP on the same poll. The interval reaches
+`Armor_UpdateFacingAction6` (081854DC), `Armor_ReceiveColliderContact`
+(0818B7AC) and `Armor_UpdateBehaviorAfterContact` (0818B2A0). The paired
+replay took 0.104 minutes. The four ranked Armor attack callbacks remain
+unwitnessed.
 
 ## t77 boot fixture
 
