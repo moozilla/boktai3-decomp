@@ -1581,20 +1581,19 @@ void Skeleton_SelectDistanceReaction(struct Skeleton *actor)
 
 /* Skeleton_SelectRandomBehavior: Selects a different random eight-byte behavior entry and resets its cursor; behavior interpretation is tentative */
 
-u8 *Path_GetPointData(u8 *);
+struct SceneActorRoutePoint *Path_GetPointData(struct SceneActorRouteDefinition *);
 
 void Skeleton_SelectRandomBehavior(struct ChaseActor *actor)
 {
-    struct SceneActorRouteCursor *p = (void *)&actor->group.homeRoute;
+    struct SceneActorRegistryRoute *route = &actor->group.homeRoute;
 
     u8 n;
-    n = Mod(FallingObject_Random(), p->definition->pointCount);
-    if (n == p->pointIndex)
-        n = Mod(n + 1, p->definition->pointCount);
-    p->pointIndex = n;
-    p->unknown3 = 0;
-    p->point =
-        (struct SceneActorRoutePoint *)Path_GetPointData((void *)p->definition) + p->pointIndex;
+    n = Mod(FallingObject_Random(), route->definition->pointCount);
+    if (n == route->pointIndex)
+        n = Mod(n + 1, route->definition->pointCount);
+    route->pointIndex = n;
+    route->pointPhase = 0;
+    route->point = (void *)(Path_GetPointData(route->definition) + route->pointIndex);
 }
 
 void SceneActorScript_ReadCallScriptConfig(struct ChaseActor *actor)

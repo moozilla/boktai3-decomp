@@ -7,8 +7,11 @@ struct SceneActorChaseRoutePoint {
     s16 x, z;
 };
 
+struct SceneActorRouteDefinition;
+
 struct SceneActorRegistryRoute {
-    u32 unknown0, unknown4;
+    u8 unknown0[2], pointIndex, pointPhase;
+    struct SceneActorRouteDefinition *definition;
     struct SceneActorChaseRoutePoint *point;
     u8 currentPoint, branches[2], activeBranch;
     u8 routeId, parameterB, pointId, unknown13;
