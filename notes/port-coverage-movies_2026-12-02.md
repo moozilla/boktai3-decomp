@@ -28,6 +28,7 @@ versioned projection and entry tracing.
 | b44 | 212210 | The sliding-door route from White Forest scene 3949 reaches room 3955 with story 99 and life 55. |
 | Nidhoggr approach | 1863 | The 0045 smoke sequence followed by Up produces a contact hit in scene 4906. Player HP falls from 320 to 274. |
 | Nidhoggr gun selection | 2443 | Quick Change selects gun slot 8 from sword slot 0. Shots from the arena edge leave energy at 230, down from 250. |
+| Ratatosk arena opening | 5348 | Checkpoint 0064 leads through scene 5952 to the arena in scene 5965 at story 170. Ratatosk's opening hit lowers player HP from 410 to 372. |
 
 The b40 and b44 battery is derived from checkpoint 0029 by replacing its
 invalid solar calibration word with 230 before boot. The altered bytes are
@@ -44,6 +45,13 @@ arena edge at x 3871 while the targeted parts stay around x 2900. The melee
 approach stops at the edge and the tested gun route leaves total boss HP at
 6609. A shot or approach that reaches an active part is still needed to
 exercise its reaction.
+
+The Ratatosk battle in scene 5965 gives a separate route from the dream
+appearance in t77. The ordinary checkpoint replay reaches
+`Ratatosk_UpdateCombatMode` (081F9B54) and `Ratatosk_UpdateRadialSummonAttack`
+(081F3C68) ahead of the reviewed hit. Its paired replay took 0.156 minutes.
+The four ranked point-selection callbacks remain unwitnessed. The observed
+opening stays in the first health phase with boss HP 4040.
 
 ## t77 boot fixture
 
