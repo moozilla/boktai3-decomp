@@ -142,3 +142,23 @@ The high-ranked Sealed Prison start was tested first. In checkpoint
 `enemy_may_spawn` but `SceneActorRegistry_LinkActor` returns 0 and
 `Skeleton_Init` returns -1. The room lacks the enemy registry manager
 at that boundary. The helm keeps the genuine prerequisite in place.
+
+## Lifeless Town Warp Circle
+
+[The Warp Circle recipe](../tools/portcov/recipes/lifeless-town-warp-circle.json)
+uses checkpoint 0014 in scene 3254, entrance 47, story 55. The native
+parent 3262 uses `961(54799, 37572, 92, 2, 1216)` for the circle beside
+the player. The dispatch resolves packet 08DDCE06 and returns 0 once
+per engine after poll 1400. The original delayed script enters
+`WarpCircle_CreateFromScript` (0805376C) on each engine. The circle's
+rendered sprite is lifted by `WarpCircle_TickIdle` (08052A40). Its
+lift is 2 at poll 1402, then reaches 24 at poll 1413 and holds through
+the close at 1414, while the fresh controls have no active circle.
+
+The same procedure and arguments also exist in parent 2703 in scene
+2698. The Sealed Prison start placed the circle beyond the stationary
+player's proximity radius. Lifeless Town starts the player over the
+circle and witnesses the original lift update using only idle input.
+
+Changing only the ROM-side lift from 2 to 0 in the first present sample
+caused the supplemental comparison to reject poll 1402.

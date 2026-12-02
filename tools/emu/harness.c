@@ -51,6 +51,7 @@
 //   covcall TICK PROC [ARG...]   call a loaded GCL procedure on the first
 //                       scheduler entry after the zero-based input poll TICK
 //   covbody FIRST LAST ID MODE  observe one scene body on each inclusive poll
+//   covwarp FIRST LAST observe the active Warp Circle's sprite lift
 
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
@@ -197,12 +198,16 @@ enum CovStatus { COV_RUNNING, COV_COMPLETE, COV_DIFFERENT, COV_ERROR };
 #define COV_SCRIPT_VM 0x02000610
 #define COV_SCRIPT_CALL 0x0821AD08
 #define COV_BODY_REGISTRY 0x030025F8
+#define COV_WARP_CIRCLE 0x02000118
+#define COV_WARP_LIFT 0x368
 static struct {
 	FILE* expected;
 	FILE* observed;
 	FILE* bodies;
 	long body_first, body_last;
 	unsigned body_id, body_mode;
+	FILE* warp;
+	long warp_first, warp_last;
 	long polls;
 	enum CovStatus status;
 	struct CovCall {
@@ -410,13 +415,25 @@ static bool cov_body(void) {
 	       fwrite(sample, 1, sizeof(sample), cov.bodies) == sizeof(sample);
 }
 
+static bool cov_warp(void) {
+	if (!cov.warp || tick_total < cov.warp_first || tick_total > cov.warp_last) return true;
+	uint32_t circle = cov_word(COV_WARP_CIRCLE);
+	int lift = 255; /* Absent. */
+	if (circle) {
+		if (!cov_ram(circle, COV_WARP_LIFT + 1)) return false;
+		lift = core->rawRead8(core, circle + COV_WARP_LIFT, -1);
+		if (lift > 24) return false;
+	}
+	return fputc(lift, cov.warp) != EOF;
+}
+
 static void count_tick(void) {
 	if (cov.expected) {
 		if (cov.status) return;
 		uint8_t sample[PORTCOV_SAMPLE], expected[PORTCOV_SAMPLE];
 		if (!cov_project(core, sample) ||
 		    fread(expected, 1, sizeof(expected), cov.expected) != sizeof(expected) ||
-		    !cov_body() ||
+		    !cov_body() || !cov_warp() ||
 		    fwrite(sample, 1, sizeof(sample), cov.observed) != sizeof(sample)) {
 			cov.status = COV_ERROR;
 			return;
@@ -805,6 +822,17 @@ int main(int argc, char** argv) {
 			cov.bodies = fopen(path, "wb");
 			if (!cov.bodies) { perror("covbody"); return 1; }
 		}
+		else if (!strcmp(cmd, "covwarp")) {
+			int end;
+			char path[1024];
+			if (!cov.expected || cov.warp || tick_total ||
+			    sscanf(line, "%*s %ld %ld%n", &cov.warp_first, &cov.warp_last, &end) != 2 ||
+			    line[end + strspn(line + end, " \r\n\t")] || cov.warp_first < 0 ||
+			    cov.warp_last < cov.warp_first || cov.warp_last >= cov.polls) return 1;
+			snprintf(path, sizeof(path), "%s/warp-circle-lift.bin", outdir);
+			cov.warp = fopen(path, "wb");
+			if (!cov.warp) { perror("covwarp"); return 1; }
+		}
 		else if (!strcmp(cmd, "tickdump")) {
 			// Ticks are decimal. Addresses, offsets and lengths are hex.
 			char path[1024], *rest = line;
@@ -939,6 +967,7 @@ int main(int argc, char** argv) {
 	if (cov.expected) {
 		if (fclose(cov.expected) || fclose(cov.observed)) return 1;
 		if (cov.bodies && fclose(cov.bodies)) return 1;
+		if (cov.warp && fclose(cov.warp)) return 1;
 		printf("portcov-v1 %s %ld %u\n",
 		       cov.status == COV_COMPLETE ? "complete" : cov.status == COV_DIFFERENT ? "different" : "error",
 		       tick_total, cov.applied);

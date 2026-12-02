@@ -20,7 +20,7 @@ def _witness(movie, commands):
     for phase in ('before', 'after', 'without'):
         fields = witness[phase]
         if (not isinstance(fields, dict) or 'scene' not in fields
-                or not fields.keys() <= limits.keys() | {'storedEnergy', 'sceneBody'}):
+                or not fields.keys() <= limits.keys() | {'storedEnergy', 'sceneBody', 'warpCircleLift'}):
             raise ValueError('stageWitness observations need scene and use documented projection fields')
         if any(type(value) is not int or not limits[key][0] <= value <= limits[key][1]
                for key, value in fields.items() if key in limits):
@@ -30,6 +30,9 @@ def _witness(movie, commands):
             if (not isinstance(gauge, list) or len(gauge) != 2
                     or any(type(word) is not int or not -(1 << 31) <= word < (1 << 31) for word in gauge)):
                 raise ValueError('storedEnergy must be a signed 32-bit current and maximum pair')
+        lift = fields.get('warpCircleLift')
+        if lift is not None and (type(lift) is not int or not 0 <= lift <= 24):
+            raise ValueError('warpCircleLift must be null or an integer from 0 to 24')
         if 'sceneBody' in fields:
             body = fields['sceneBody']
             if (not isinstance(body, list) or len(body) != 3

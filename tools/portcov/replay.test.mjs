@@ -125,3 +125,19 @@ test('Bronze Armor is witnessed by body identity and position', {
   assert.deepEqual(rom.control.after.sceneBody, [49027, 4, null]);
   assert.ok(rom.entries.includes(0x0818c674), 'the original Armor creator ran on both engines');
 });
+
+test('the Warp Circle reaches full lift while the control stays absent', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0014.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/lifeless-town-warp-circle.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/warp-test-'));
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.equal(rom.outcome.before.warpCircleLift, null);
+  assert.equal(rom.outcome.after.warpCircleLift, 24);
+  assert.equal(rom.control.after.warpCircleLift, null);
+  assert.ok(rom.entries.includes(0x0805376c), 'both engines entered the original Warp Circle creator');
+  assert.ok(rom.entries.includes(0x08052a40), 'both engines ran the sprite lift update');
+});

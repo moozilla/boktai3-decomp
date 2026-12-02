@@ -10,10 +10,11 @@ const ARGUMENTS = 0x02880000; // Testbench argument scratch, outside GBA game RA
 const GAME_STATE_PTR = 0x02000710;
 const STORED_ENERGY_OFFSET = 0x618, STORED_ENERGY_BYTES = 8;
 const SCENE_BODY_REGISTRY = 0x030025f8, SCENE_BODY_BYTES = 8;
+const WARP_CIRCLE_PTR = 0x02000118, WARP_CIRCLE_LIFT = 0x368, WARP_CIRCLE_ABSENT = 255;
 const inEwram = (addr, size) => addr >= 0x02000000 && addr + size <= 0x02040000;
 
-function observesStoredEnergy(review) {
-  return review && (Object.hasOwn(review.before, 'storedEnergy') || Object.hasOwn(review.after, 'storedEnergy'));
+function observes(review, field) {
+  return review && (Object.hasOwn(review.before, field) || Object.hasOwn(review.after, field));
 }
 
 function storedEnergyAt(bytes, offset) {
@@ -22,6 +23,11 @@ function storedEnergyAt(bytes, offset) {
 
 function sceneBodyAt(bytes, offset) {
   return bytes[offset] ? [2, 4, 6].map(n => bytes.readInt16LE(offset + n)) : null;
+}
+
+function warpCircleLiftAt(bytes, offset) {
+  const lift = bytes.readUInt8(offset);
+  return lift === WARP_CIRCLE_ABSENT ? null : lift;
 }
 
 // Mirrors cov_body in the ROM harness. The selected body can be absent
@@ -108,8 +114,9 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
   const input = session.g.addr('Input_UpdatePadStates') & ~1;
   let applied = 0, executing = false, error;
   const staged = [];
-  const gauge = observesStoredEnergy(review) ? [] : undefined;
+  const gauge = observes(review, 'storedEnergy') ? [] : undefined;
   const bodies = review?.before.sceneBody ? [] : undefined;
+  const warp = observes(review, 'warpCircleLift') ? [] : undefined;
   if (commands.length) session.g.on('TaskSystem_RunFrame', () => {
     while (!error && applied < commands.length && commands[applied].afterTick < frames.length) {
       const { afterTick, procedure } = commands[applied];
@@ -151,6 +158,13 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
         if (body) bodies.push(body);
         else error ??= `Invalid or ambiguous scene body projection at input poll ${frames.length}`;
       }
+      if (warp) {
+        const circle = memory.getUint32(WARP_CIRCLE_PTR, true);
+        if (!circle) warp.push(WARP_CIRCLE_ABSENT);
+        else if (inEwram(circle, WARP_CIRCLE_LIFT + 1) && memory.getUint8(circle + WARP_CIRCLE_LIFT) <= 24)
+          warp.push(memory.getUint8(circle + WARP_CIRCLE_LIFT));
+        else error ??= `Invalid Warp Circle lift at input poll ${frames.length}`;
+      }
     }
     frames.push(session.frame);
     session.setCoverageTick(frames.length);
@@ -158,7 +172,8 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
   return {
     observations() {
       return { input, frames, samples: samples.subarray(0, frames.length * SAMPLE_BYTES),
-        applied, staged, error, gauge: gauge && Buffer.concat(gauge), bodies: bodies && Buffer.concat(bodies) };
+        applied, staged, error, gauge: gauge && Buffer.concat(gauge), bodies: bodies && Buffer.concat(bodies),
+        warp: warp && Buffer.from(warp) };
     },
     coverage() {
       const hits = session.coverageTicks();
@@ -215,7 +230,7 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
 
 const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4 };
 
-function checkOutcome({ samples, frames, gauge, bodies }, { beforeTick, closeTick, before, after }) {
+function checkOutcome({ samples, frames, gauge, bodies, warp }, { beforeTick, closeTick, before, after }) {
   const outcome = {};
   if (closeTick !== frames.length - 1) throw new Error(`Expected closing poll ${closeTick}, got ${frames.length - 1}`);
   for (const [phase, tick, expected] of [['before', beforeTick, before], ['after', closeTick, after]]) {
@@ -226,6 +241,7 @@ function checkOutcome({ samples, frames, gauge, bodies }, { beforeTick, closeTic
     for (const [key, value] of Object.entries(expected)) {
       let actual;
       if (key === 'storedEnergy') actual = storedEnergyAt(gauge, (tick - beforeTick) * STORED_ENERGY_BYTES);
+      else if (key === 'warpCircleLift') actual = warpCircleLiftAt(warp, tick - beforeTick);
       else if (key === 'sceneBody') {
         const [id, mode] = before.sceneBody;
         actual = [id, mode, sceneBodyAt(bodies, (tick - beforeTick) * SCENE_BODY_BYTES)];
@@ -242,13 +258,15 @@ function scriptFor({ ticks, time, solar, solarLog, review }, commands, input, ke
   const lines = ['trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
     `fasttick ${input.toString(16)}`, `${PROJECTION} ${keys.length} ${mode}`,
     ...commands.map(({ afterTick, procedure, args = [] }) => ['covcall', afterTick, procedure, ...args].join(' '))];
-  if (observesStoredEnergy(review))
+  if (observes(review, 'storedEnergy'))
     lines.push(`tickdump stored-energy ${review.beforeTick}:${review.closeTick + 1} ` +
       `${GAME_STATE_PTR.toString(16)}+${STORED_ENERGY_OFFSET.toString(16)}:${STORED_ENERGY_BYTES}`);
   if (review?.before.sceneBody) {
     const [id, mode] = review.before.sceneBody;
     lines.push(`covbody ${review.beforeTick} ${review.closeTick} ${id} ${mode}`);
   }
+  if (observes(review, 'warpCircleLift'))
+    lines.push(`covwarp ${review.beforeTick} ${review.closeTick}`);
   let start = 0;
   for (const [frame, value] of solarLog) {
     let stop = start;
@@ -278,6 +296,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
     const supplemental = [
       [observations.gauge, 'stored-energy.bin', 'storedEnergy', STORED_ENERGY_BYTES, storedEnergyAt],
       [observations.bodies, 'scene-body.bin', 'sceneBody', SCENE_BODY_BYTES, sceneBodyAt],
+      [observations.warp, 'warp-circle-lift.bin', 'warpCircleLift', 1, warpCircleLiftAt],
     ];
     for (const [bytes, filename, field, size, describe] of supplemental) {
       if (!bytes) continue;
