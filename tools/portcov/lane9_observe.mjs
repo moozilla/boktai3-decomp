@@ -37,6 +37,8 @@ const firstBootFields = [scene, [0x030053f8, 4, 4], [0x030053f8, 4, 0x18],
   [regionMenu, 1, 0x26], [regionMenu, 4, 0x6d8], [regionMenu, 4, 0x6fc], ...messageFields];
 const emptySlotFields = [scene, [game, 2, 0x86e], [regionMenu, 4, 0x4dc], [regionMenu, 4, 0x4cc],
   [regionMenu, 4, 0x4e4], [0x02000708, 2, 0x3c]];
+const saveReloadFields = [scene, [0x030053f8, 1, 8], [game, 2, 0x86e], [0x02000708, 2, 0x3c],
+  [game, 4, 0x614], [0x02000580, 4]]; // Slot, save flag, story, play time and player
 const regionFields = [[0x030053f8, 4, 0x18], [0x0300543a, 2], [0x0300543c, 2],
   [0x03005448, 4], [0x0300544c, 4], [0x03005450, 4], [regionMenu, 4, 0x1c], [regionMenu, 1, 0x26], [regionMenu, 4]];
 const regionNavigation = { startPage: 2, startSelection: 6, nextPage: 3, nextSelection: 9, exited: true };
@@ -109,18 +111,33 @@ function firstBootAtEnd(rows) {
 const readCalibrationBattery = battery => ({ batteryBaseline: battery.readInt32BE(0) }); // header +4
 const readRegionBattery = battery => ({ batteryRegion: battery.readUInt32BE(28) }); // header +0x18
 
-function readFirstBootBattery(battery) {
-  const headerBytes = 0x28;
+function regionChecksumValid(battery, base, size) {
   let xor = 0, sum = 0;
-  for (let offset = 0; offset < headerBytes; offset += 2) {
+  const footer = base + size;
+  for (let offset = base; offset < footer; offset += 2) {
     const word = battery.readUInt16BE(offset);
     xor ^= word;
     sum += word;
   }
-  const headerValid = battery.readUInt16BE(46) === xor && battery.readUInt16BE(44) === (sum & 0xffff) &&
-    battery.readUInt16BE(42) === headerBytes && battery.readUInt16BE(40) === 0xffff;
-  return { ...readCalibrationBattery(battery), ...readRegionBattery(battery), headerValid,
+  return battery.readUInt16BE(footer + 6) === xor && battery.readUInt16BE(footer + 4) === (sum & 0xffff) &&
+    battery.readUInt16BE(footer + 2) === size && battery.readUInt16BE(footer) === 0xffff;
+}
+
+function readFirstBootBattery(battery) {
+  const headerBytes = 0x28;
+  return { ...readCalibrationBattery(battery), ...readRegionBattery(battery),
+    headerValid: regionChecksumValid(battery, 0, headerBytes),
     dataAreaErased: battery.subarray(headerBytes + 8).every(byte => byte === 0xff) };
+}
+
+function readReloadBattery(battery) {
+  const mainA = 0x113 * 8, mainB = 0x254 * 8; // Main-state EEPROM blocks
+  const mainBytes = 0x778;
+  return { batterySlot: battery[15],
+    slot0PlayTime: battery.readUInt32BE(mainA + 0x610), // GameState+0x614 on the wire
+    slot1PlayTime: battery.readUInt32BE(mainB + 0x610),
+    mainChecksumsValid: regionChecksumValid(battery, mainA, mainBytes) &&
+      regionChecksumValid(battery, mainB, mainBytes) };
 }
 
 const cases = {
@@ -220,6 +237,25 @@ const cases = {
     },
     expected: { sceneId: 4025, before: true, slot: 1, valid: 1 },
     savedSlot: 1,
+  },
+  'lane9-eeprom-reload': {
+    fields: saveReloadFields,
+    polls: 3673,
+    outcome(rows) {
+      const [, oldSlot, , , oldPlayTime] = rows[1309];
+      const [, writtenSlot] = rows[2266];
+      const [resetScene, , resetValid, , , resetPlayer] = rows[2268];
+      const [, loadedSlot, loadedValid, , loadedPlayTime] = rows[3570];
+      const [sceneId, slot, valid, story, , player] = rows.at(-1);
+      return { oldSlot, oldPlayTime, writtenSlot,
+        reset: resetScene === 0 && resetValid === 0 && resetPlayer === 0,
+        loadedSlot, loadedValid, loadedPlayTime, sceneId, slot, valid, story, player: Boolean(player) };
+    },
+    expected: { oldSlot: 0, oldPlayTime: 1345308, writtenSlot: 1, reset: true,
+      loadedSlot: 1, loadedValid: 1, loadedPlayTime: 1345311, sceneId: 4025, slot: 1, valid: 1,
+      story: 114, player: true, batterySlot: 1, slot0PlayTime: 1345308, slot1PlayTime: 1345311,
+      mainChecksumsValid: true, batteryChanged: true },
+    readSetting: readReloadBattery,
   },
   'lane9-stop-return': {
     fields: [scene, [0x03005404, 4], [0x04000132, 2], [0x04000000, 2]],

@@ -22,6 +22,7 @@ incomplete run.
 | `lane9-clock-doll-full-moon.json` | Choose Kagenko in the Dolls book, return to Home, and inspect it at midnight. Night phase 5 and moon phase 4 select message 4999 at poll 2780. |
 | `lane9-clock-doll-other-moon.json` | Play the same Kagenko movie at midnight one day later. Moon phase 5 selects message 4996 at the same poll. |
 | `lane9-eeprom-save.json` | Continue checkpoint 0034 in White Forest and complete both save confirmations. The success flag is set and the slot changes from 0 to 1 at closing poll 2266. Both output batteries retain slot 1. |
+| `lane9-eeprom-reload.json` | Soft-reset after that save, return to Game Start, and continue. The settings select slot 1, its distinct play time returns to RAM, and the player reappears in White Forest. |
 | `lane9-stop-return.json` | Accept the Sleep prompt in scene 4025. Both headless engines report the resume flag at poll 2115. At closing poll 2157 the display is active and keypad control has been cleared. |
 | `lane9-solar-calibration-timeout.json` | Open Options and start sensor calibration at raw solar 0. Both engines show timeout text 9742 at poll 1925 and preserve the original EEPROM baseline of -2. |
 | `lane9-clock-region-confirm.json` | In Region Settings, press R and confirm Niigata. Region 9 reaches EEPROM and the clock uses sunrise 05:39 and sunset 17:28. |
@@ -203,6 +204,14 @@ selected slot in each engine's changed 8 KiB EEPROM image. The existing
 engines. The saved scene is 4025, entrance 8, story 114, with life 280.
 The port's EEPROM SDK replacements keep their replacement attribution.
 
+The reload movie presses A+B+Select+Start at poll 2267. The next
+poll shows cleared scene and player state. Game Start loads slot 1
+with play time 1,345,311 at poll 3570. Slot 0 still contains the bank's
+1,345,308. Both engines return to scene 4025 with story 114 and a live
+player by poll 3672. The observer reads both play times and validates
+both main-state checksums in the EEPROM. The existing save decoder
+also verifies both complete copies on both engines.
+
 ## First boot without a save
 
 Power on with no battery checkpoint at fixed UTC noon. Raw solar 0
@@ -297,6 +306,7 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-doll-mond
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-doll-full-moon.json build/lane9/doll-full-moon
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-doll-other-moon.json build/lane9/doll-other-moon
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-eeprom-save.json build/lane9/eeprom-check
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-eeprom-reload.json build/lane9/eeprom-reload
 build/venv/bin/python tools/assets/saves.py info build/lane9/eeprom-check/port.sav build/lane9/eeprom-check/battery.sav
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-stop-return.json build/lane9/stop-check
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-calibration-timeout.json build/lane9/calibration-timeout-verify
