@@ -2,7 +2,7 @@ import first from './sabata-sunlit-lunge.mjs';
 
 export default {
   id: 'sabata-return-to-sun',
-  title: 'Sabata - draw three lunges into sunlight',
+  title: 'Sabata - six passes through sunlight',
   save: first.save,
   witnesses: first.witnesses,
   *play(p) {
@@ -36,7 +36,32 @@ export default {
     if (!(yield* p.until(() => boss()?.life <= life - 100, 380))) return false;
     p.caption('The next approach crosses the light again');
     yield* p.wait(38);
-    const completed = boss()?.life === life - 100 && p.life === 280;
+    if (boss()?.life !== life - 100 || p.life !== 280) return false;
+    const center = function* (z) {
+      return (yield* p.act('walk', { x: 2440, z, frames: 95, tolerance: 19 })).ok && p.life === 280;
+    };
+    const closeAttack = (distance, tells) => {
+      const a = boss(), q = p.position;
+      return a && a.z >= q.z && Math.hypot(a.x - q.x, a.z - q.z) < distance &&
+        tells.includes(a.tell);
+    };
+    const pursuit = ['Sabata_UpdateLungeApproach', 'Sabata_UpdatePursuitSpin'];
+
+    yield* p.wait(120);
+    p.caption('Step out toward the center to restart the pursuit');
+    if (!(yield* center(2350)) || !(yield* p.until(() => closeAttack(450, pursuit), 300))) return false;
+    if (!(yield* center(1690)) || !(yield* p.until(() => boss()?.life <= life - 150, 400))) return false;
+    p.caption('Hold the edge of the patch for the return from the east');
+    if (!(yield* p.until(() => boss()?.life <= life - 200, 340)) || p.life !== 280) return false;
+
+    yield* p.wait(169);
+    p.caption('Close the gap while he waits south of the light');
+    if (!(yield* center(2260)) ||
+        !(yield* p.until(() => closeAttack(490, [...pursuit, 'Sabata_UpdateRepeatedShot']), 200))) return false;
+    p.caption('Back into the light when he starts the approach');
+    if (!(yield* center(1688)) || !(yield* p.until(() => boss()?.life <= life - 250, 160))) return false;
+    yield* p.wait(24);
+    const completed = boss()?.life === life - 250 && p.life === 280;
     p.endFight(completed);
     return completed;
   },

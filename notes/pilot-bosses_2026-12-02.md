@@ -2,10 +2,12 @@
 
 Tags: #port #coverage #nidhoggr #sabata #play
 
-The Sabata extension from bank 0033 uses the central column to draw two
-more approaches through sunlight. Django gives the pursuit spin a clear
-lane and backs out before the ground attack reaches him. All three passes
-cost Sabata 150 HP and Django stays at 280/280. Earlier trials rushing the
+The Sabata extension from bank 0033 uses the central column to draw five
+more approaches through sunlight. Django gives the pursuit spin room
+and backs out before the ground attack reaches him. The pursuit can stall
+when Django stays in the light, so step south to renew it after Sabata
+retreats. All six passes cost Sabata 300 HP and Django stays at 280/280.
+Earlier trials rushing the
 spin lost 80 life. One charged Bomber shot made contact and displaced
 Sabata during his repeated shot, with no loss to his HP. The extended
 sunlight take covers the opening and leaves the later phases unresolved.
@@ -21,7 +23,7 @@ the grid populate and lost 15 life. Both the boss and its active minions
 are now in the typed pilot view.
 
 Independent input playback from boot agreed on the original ROM for
-3,061 polls in the Sabata extension and 2,175 in the Nidhoggr victory.
+4,363 polls in the Sabata extension and 2,175 in the Nidhoggr victory.
 The [recipe index](../tools/pilot/coverage.md) records exact closing
 states and the local video filenames.
 
