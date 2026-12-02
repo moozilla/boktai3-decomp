@@ -59,7 +59,9 @@ async function playPort(battery, movie, frames, watch, wasm) {
       g.on(INPUT, () => {
         log.poll();
         const state = u32(GAME_STATE);
-        samples.push([~g.u16(0x04000130) & 1023, state ? u32(state + 0x5a4) : 0]);
+        const sample = [~g.u16(0x04000130) & 1023, state ? u32(state + 0x5a4) : 0];
+        if (watch.equipment) sample.push(...[0x50, 0x68].map(offset => state ? g.s16(state + offset) : 0));
+        samples.push(sample);
       });
       g.on(ACTIVE, ([ring]) => { if (log.watching()) active = ring; });
       g.on(ACTIVE, () => { active = null; }, { exit: true });
@@ -129,17 +131,24 @@ function playRom(battery, movie, keys, watch, out) {
     ['axes', QUERY + 0x3e], ['return', QUERY + 0x5e],
     ['paletteEnter', ACTIVE + 0x3c], ['paletteLeave', ACTIVE + 0x9c],
   ];
+  const equipment = watch.equipment ? ',02000710+50:2,02000710+68:2' : '';
   fs.writeFileSync(script, [
     'trace off', `rtc ${Date.parse(movie.time) / 1000}`, `lux ${movie.initialSolar}`,
     `fasttick ${INPUT.toString(16)}`,
-    `tickdump samples 0:${keys.length} keyinput,02000710+5a4:4`,
+    `tickdump samples 0:${keys.length} keyinput,02000710+5a4:4${equipment}`,
     ...probes.map(([name, address]) => `probe ${name} ${address.toString(16)}`),
     ...holdTicks(keys), '',
   ].join('\n'));
   runRom(script, out, { save: battery, render: false, timeout: 240_000 });
   const bytes = fs.readFileSync(path.join(out, 'samples.bin'));
-  assert.equal(bytes.length, keys.length * 6, 'Incomplete ROM samples');
-  const samples = keys.map((_, i) => [~bytes.readUInt16LE(i * 6) & 1023, bytes.readUInt32LE(i * 6 + 2)]);
+  const stride = watch.equipment ? 10 : 6;
+  assert.equal(bytes.length, keys.length * stride, 'Incomplete ROM samples');
+  const samples = keys.map((_, i) => {
+    const start = i * stride;
+    const sample = [~bytes.readUInt16LE(start) & 1023, bytes.readUInt32LE(start + 2)];
+    if (watch.equipment) sample.push(bytes.readInt16LE(start + 6), bytes.readInt16LE(start + 8));
+    return sample;
+  });
   const events = readRomEvents(fs.readFileSync(path.join(out, 'probes.tsv'), 'utf8'), watch, keys.length);
   return { events, samples };
 }
@@ -178,8 +187,13 @@ async function main() {
   fs.writeFileSync(path.join(out, 'rom.json'), JSON.stringify(rom) + '\n');
   assert.deepEqual(port.samples.map(row => row[0]), keys, 'Port sampled an unexpected controller mask');
   assert.deepEqual(rom.samples.map(row => row[0]), keys, 'ROM sampled an unexpected controller mask');
-  compare(port.samples, rom.samples, 'Input or scene differs at poll');
+  compare(port.samples, rom.samples, 'Input, scene or equipment differs at poll');
   assert.equal(port.samples[watch.through][1], watch.scene, 'Wrong scene at the closing observation');
+  for (const { tick, selectedSlot, swordIndex } of watch.equipment ?? []) {
+    const [, scene, slot, index] = port.samples[tick] ?? [];
+    assert.deepEqual([scene, slot, index], [watch.scene, selectedSlot, swordIndex],
+      `Unexpected equipment at poll ${tick}`);
+  }
   compare(port.events, rom.events, 'Tether ring outcome differs');
   for (const event of watch.outcomes)
     assert(port.events.some(row => isDeepStrictEqual(row, event)),

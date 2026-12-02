@@ -36,6 +36,26 @@ also passed the branch's `portcov-v1` gameplay comparison through poll
 needs the targeted observer result alongside the ledger result for this
 witness.
 
+## Re-entry after an equipment change
+
+The [Gradius re-entry recipe](../tools/portcov/recipes/tether-ring-3107-gradius-reentry.json)
+starts at the same battery. The pause menu changes active sword slot zero
+from Estoc (inventory index 1) to Gradius (index 0) at poll 1581. The
+observer checks the old slot assignment, the new assignment and the closing
+assignment in both engines.
+
+Seed 2 selected a Right drag of 46 frames before a Left turn with A still
+held. The exploration selected a starting approach of 83 Down+Left frames
+after the menu. The seed search used the first 32-bit word from
+`1664525 * seed + 1013904223`. Bits 8–9 select an offset to 43 frames and
+the low three bits index Right, Left, Up, Down, Up+Right, Down+Right,
+Up+Left, Down+Left. The recipe stores the resulting controller sequence.
+
+After leaving the box and clearing the latch, both engines returned the
+live tether position while re-entering at offsets (98, 123) on poll 1857.
+Both requested palette blend 1 on that poll, and both were latched on the
+next query. The last input sample at poll 1859 closes the interval.
+
 ## Replay
 
 ```sh
@@ -44,6 +64,8 @@ build/venv/bin/python port/build_game.py -j2
 make -f tools/emu/Makefile build/emu/harness
 node tools/portcov/conformance/tether-ring.mjs \
   tools/portcov/recipes/tether-ring-3107-box-edge.json build/lane7/box-edge
+node tools/portcov/conformance/tether-ring.mjs \
+  tools/portcov/recipes/tether-ring-3107-gradius-reentry.json build/lane7/gradius-reentry
 ```
 
 To reproduce the control, build the generated wasm from the
