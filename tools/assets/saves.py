@@ -107,6 +107,11 @@ DERIVATIONS = {
     "white-forest-dog-branch": ((4017, 103), (
         ("vars", 0x6E, "B", (0x8A,)),
     )),
+    # Restore the White Forest barrier encounter with the stock Bomber still owned.
+    "trinity-release": ((4006, 101), (
+        ("vars", 0x3C, "h", (97,)), ("vars", 0x70, "H", (7,)),
+        ("game", 0x5A4, "I", (3931,)),
+    )),
 }
 
 

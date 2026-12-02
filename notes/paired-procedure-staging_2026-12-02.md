@@ -631,3 +631,22 @@ at (896, 384, 1408). Both engines run the native result movement and
 reach (960, 320, 1408) by poll 3985. Both fresh controls retain the start
 position through the closing poll 3998, before the native result timer.
 The movie stores one controller sequence plus the recorded no-poll frames.
+
+## White Forest Trinity release
+
+[The Trinity recipe](../tools/portcov/recipes/white-forest-trinity-release.json)
+derives bank 0030 to scene 3931, entrance 7, story 97. The stock
+equipment already includes Bomber frame 9. The original White Forest
+route acquires that frame before this encounter. The recipe changes the
+room, entrance, and story fields and uses ordinary controls to equip
+the existing Bomber.
+
+The live grenade contact breaks prop E912 on both engines. Its original
+callback 3845 runs after poll 2030, releases Trinity, starts the sparkle
+and opens cutscene 55 in 3791. The A inputs advance the natural
+dialogue and let the last message close. The unstaged probe reached
+the registered completion 3770 after poll 3012.
+
+Stage 3770 once after 2990, with the release and dialogue finished.
+Both engines advance story 97 to 98 by the closing poll 3000 and remain
+in scene 3931. Both fresh omitted controls retain story 97 at that poll.

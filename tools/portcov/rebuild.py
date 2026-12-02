@@ -35,7 +35,7 @@ BASELINE = (('Function symbols', 11384, 6756, 4705), ('C progress', 11810, 6847,
 DERIVATION_CHECKPOINTS = {
     'dark-loans-overdue': '0032', 'hresvelgr-return': '0023', 'octopus-slime-branch': '0038',
     'count-purification': '0016', 'nidhoggr-rematch': '0045', 'ratatosk-rematch': '0065',
-    'ancient-tree-south-entry': '0021', 'white-forest-dog-branch': '0031',
+    'ancient-tree-south-entry': '0021', 'white-forest-dog-branch': '0031', 'trinity-release': '0030',
 }
 
 
