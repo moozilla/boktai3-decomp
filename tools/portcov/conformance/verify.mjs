@@ -12,6 +12,7 @@ const observers = {
   darkLoanCollectionV1: 'dark-loan',
   forgingTutorialV1: 'forging-tutorial',
   hresvelgrShotV1: 'hresvelgr-shot',
+  kuroLibraryV1: 'kuro-library',
   nidhoggrCannonV1: 'nidhoggr-cannon',
   nidhoggrDuelGridV1: 'nidhoggr-duel',
   pileTrapActivationV1: 'pile-trap',
