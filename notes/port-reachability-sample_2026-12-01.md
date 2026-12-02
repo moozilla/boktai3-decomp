@@ -166,6 +166,27 @@ task 52 had **6,318 HP** and the second slot remained at **0 HP**. Scene
 **(4127, 256, 2688)**, and sampled keys **0** matched. This follow-up is
 outside the frozen draw.
 
+### Nidhoggr second phase
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-nidhoggr-phase-two.json).
+Continue checkpoint 0045 and start with the middle cannon hit above.
+Move between the three deck cannons and use timed B strikes. At polls
+**1766**, **2087**, **2525**, **2862**, and **3030**, hits destroy each of
+the five first-phase targets in turn. Combat task 52 falls from **6,609**
+to **5,154 HP**. At poll **3491** the second-phase reset restores all
+nine part slots to **291 HP** each while total HP stays at **5,154**.
+
+The original execution map contains all four functions listed for this
+group in the frontier. Their first port polls are **3583** for
+`SceneAnimation_UpdateSlotSequenceSixReveal` (08190FA8), **3633** for
+`SceneAnimation_UpdateSlotSequenceSevenEffect` (0819117C), **3669** for
+`SceneAnimation_SetSlotFrameTwenty` (0819111C), and **3719** for
+`SceneAnimation_UpdateSlotSequenceSixHide` (0819105C). The replay matched
+under `portcov-v2` through poll **3773** in scene **4906**, story **143**,
+saved and player life **274**, position **(4195, 256, 3200)**, keys **0**,
+and all three presence bits set. The nine parts still have **291 HP**
+each and both grouped-health pools have **1,231 HP** each.
+
 ## Extended search — Solarsmith tutorial (0801D9F4)
 
 [Ordinary controller movie](../tools/portcov/recipes/reachability-solarsmith-tutorial.json).
