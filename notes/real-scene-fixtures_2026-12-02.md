@@ -358,11 +358,28 @@ Both engines agree from boot and match all three reviewed outcomes.
 The direct scene 2744 checkpoint was past the story-gated spawn for
 the solo lesson, so the encounter uses the ordinary Lifeless Town route.
 
+## Otenko's tutorial from Options
+
+[Recipe](../tools/portcov/recipes/options-tutorial-otenko.json) opens the
+ordinary title menu with checkpoint 0000 installed. It chooses Options,
+selects the tutorial row, and advances four choices to reach chapter 6.
+GCL 1480 establishes the Options demo source and GCL 1474 invokes 1482,
+which creates `8AAB` and configures controller actor `9D13` through
+key `5B01`. GCL 1484 and 1485 start two animation phases. A cancels
+the chapter and GCL 1478 returns to Options. B then returns to the title.
+
+The v3 replays match through poll 2546. The named outcome checks that
+the controller is absent before selection, present at the three
+chapter samples, and absent again at polls 2304 and 2546. The paired
+entries include initialization, animation dispatch, resource lifetime
+checks, and destruction. The outcome records controller presence so
+allocated memory addresses can differ.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact)$'`.
-For finance, switches, the coach, Storage, and Kuro, run
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko)$'`.
+For finance, switches, the coach, Storage, Kuro, and the Options tutorial, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 six boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its

@@ -12,6 +12,7 @@ const GAME_STATE = 0x02000710;
 const SCRIPT_LOCALS = 0x02000700;
 const GAME_VARIABLES = 0x02000708;
 const FLOOR_SWITCH_MANAGER = 0x020001a8;
+const SCRIPTED_ACTOR_CONTROLLER = 0x020003c8;
 const INPUT = 0x08219b24;
 const ramSizes = new Map([
   [GAME_STATE, 0x858], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
@@ -52,6 +53,12 @@ const fields = {
     { name: 'houseMode', base: GAME_VARIABLES, offset: 0x178, bytes: 1, read: 'readUInt8' },
     { name: 'hasSpoken', base: SCRIPT_LOCALS, offset: 0xff, bytes: 1, read: 'readUInt8', mask: 0x20 },
   ],
+  'options-tutorial-otenko-v1': [
+    scene,
+    { name: 'demoSource', base: GAME_VARIABLES, offset: 0x29e, bytes: 1, read: 'readUInt8' },
+    { name: 'chapter', base: GAME_VARIABLES, offset: 0x29f, bytes: 1, read: 'readUInt8' },
+    { name: 'controllerPresent', pointer: SCRIPTED_ACTOR_CONTROLLER, bytes: 4, read: 'readUInt32LE' },
+  ],
 };
 
 function expand(runs) {
@@ -84,7 +91,7 @@ assert.deepEqual(movie.filter((_, frame) => !skipped.has(frame)), keys, 'Recorde
 
 const samples = outcome.samples;
 assert(Array.isArray(samples) && samples.length >= 2, 'The outcome needs an initial and final state');
-const bases = [...new Set(layout.map(({ base = GAME_STATE }) => base))];
+const bases = [...new Set(layout.filter(field => !field.pointer).map(({ base = GAME_STATE }) => base))];
 const width = bases.length * 4 + layout.reduce((size, field) => size + field.bytes, 0);
 for (let i = 0; i < samples.length; i++) {
   const { tick, ...values } = samples[i];
@@ -111,9 +118,15 @@ function check(engine, records) {
       off += 4;
     }
     const actual = { tick };
-    for (const { name, bytes, read, mask } of layout) {
+    for (const { name, bytes, read, mask, pointer } of layout) {
       const value = records[read](off);
-      actual[name] = mask === undefined ? value : value & mask;
+      if (pointer) {
+        assert(value === 0 || (value >= 0x02000000 && value <= 0x0203ffe8 && value % 4 === 0),
+          `${engine} invalid task pointer at poll ${tick}`);
+        actual[name] = Number(value !== 0);
+      } else {
+        actual[name] = mask === undefined ? value : value & mask;
+      }
       off += bytes;
     }
     assert.deepEqual(actual, expected, `${engine} differs from ${outcome.observer} at poll ${tick}`);
@@ -141,10 +154,13 @@ const session = await openSession({ wasm, save, time, solar, movie,
         port.writeUInt32LE(pointer, off);
         off += 4;
       }
-      for (const { base = GAME_STATE, offset, bytes } of layout) {
-        const pointer = pointers.get(base);
-        if (inRam(pointer, base))
-          memory.copy(port, off, pointer + offset, pointer + offset + bytes);
+      for (const { base = GAME_STATE, offset, bytes, pointer } of layout) {
+        if (pointer) {
+          memory.copy(port, off, pointer, pointer + bytes);
+        } else {
+          const root = pointers.get(base);
+          if (inRam(root, base)) memory.copy(port, off, root + offset, root + offset + bytes);
+        }
         off += bytes;
       }
     });
@@ -159,8 +175,9 @@ const out = path.join('build/portcov/scene-outcomes', path.basename(recipePath, 
 fs.mkdirSync(out, { recursive: true });
 const regions = [
   ...bases.map(base => `${base.toString(16)}:4`),
-  ...layout.map(({ base = GAME_STATE, offset, bytes }) =>
-    `${base.toString(16)}+${offset.toString(16)}:${bytes.toString(16)}`),
+  ...layout.map(({ base = GAME_STATE, offset, bytes, pointer }) =>
+    pointer ? `${pointer.toString(16)}:${bytes.toString(16)}` :
+      `${base.toString(16)}+${offset.toString(16)}:${bytes.toString(16)}`),
 ];
 const script = [
   'trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
