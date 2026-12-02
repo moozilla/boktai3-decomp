@@ -225,6 +225,7 @@ void ModeMenu_Destroy(struct ModeMenu *p)
 
 s32 ModeMenu_Initialize(struct ModeMenu *p)
 {
+    struct ModeMenuPalette *palette;
     s32 i;
     s32 opt;
     void *gfx;
@@ -284,7 +285,8 @@ s32 ModeMenu_Initialize(struct ModeMenu *p)
         opt = 0xF;
     Bg_SetupLayers(2, 0, gfx, 0, 0, 1, &opt);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
-    CpuSet(((struct ModeMenuPalette *)ScriptProc_Start(0x92B3, 0x81B))->colors, gBgPaletteBuffer,
+    palette = ScriptProc_Start(0x92B3, 0x81B);
+    CpuSet(palette->colors, gBgPaletteBuffer,
            0x100);
     ResourceHeader_Relocate(&p->resource, ScriptProc_Start(0xCB05, 0x530D));
     if (gScreenTextParameters.mode)

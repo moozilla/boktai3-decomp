@@ -54,15 +54,18 @@ export async function openSession(opts = {}) {
   let render = !!opts.render;
   const out = opts.print || ((s) => process.stderr.write(s + '\n'));
 
-  let ex = null, memory = null, g = null, frameNo = 0, lastPixels = 0;
+  let ex = null, memory = null, g = null, frameNo = 0, lastPixels = 0, sound = null;
   let script = null, replay = null, stopped = null, pending = null, stepping = false;
+  let resumeAtBoundary = false;
   const movie = (opts.movie || []).slice();  // movie[n] = keys returned for frame n; opts.movie replays first
   const session = {};
 
   const imports = { env: {
     frame(ptr, n) {
       frameNo = n;
+      g.syncFrame(n);
       lastPixels = ptr;
+      if (sound) { opts.onAudio(sound.samples, sound.rate, n); sound = null; }
       if (opts.onFrame) opts.onFrame(n);
       if (solarAt.has(n) && solarAt.get(n) !== solar) { solar = solarAt.get(n); ex.port_game_set_solar(solar); }
       let keys;
@@ -81,8 +84,11 @@ export async function openSession(opts = {}) {
             const gen = pending;
             pending = null;
             script = g.spawn(() => gen(g, session), { name: opts.name || 'autopilot' });
+            // The new script yielded before this poll. Its first hold needs
+            // this frame before the scheduler consumes a frame of the wait.
+            if (resumeAtBoundary) keys = g.currentKeys();
           }
-          if (!script.done) keys = g.frame(frameNo);
+          if (!script.done && keys === undefined) keys = g.frame(frameNo);
           if (script.done) { stopped = script; throw new Stop(); }
         } finally {
           stepping = false;
@@ -94,7 +100,9 @@ export async function openSession(opts = {}) {
       movie[frameNo] = keys;
       return keys;
     },
-    audio() {},
+    audio(ptr, frames, rate) {
+      if (opts.onAudio) sound = { samples: new Int16Array(memory.buffer, ptr, frames * 2).slice(), rate };
+    },
     hook(kind, address) { if (g) g.dispatch(kind, address); },
     log(msg, value) { out(`[game] ${cstr(msg)} 0x${(value >>> 0).toString(16)}`); },
     fatal(msg, value) { out(`[fatal] ${cstr(msg)} 0x${(value >>> 0).toString(16)}`); },
@@ -108,6 +116,8 @@ export async function openSession(opts = {}) {
   }
 
   function boot() {
+    frameNo = 0;
+    sound = null;
     const instance = new WebAssembly.Instance(module, imports);
     ex = instance.exports;
     memory = ex.memory;
@@ -135,7 +145,7 @@ export async function openSession(opts = {}) {
   Object.defineProperties(session, {
     g: { get: () => g }, frame: { get: () => frameNo }, movie: { get: () => movie },
     exports: { get: () => ex }, memory: { get: () => memory },
-    solar: { get: () => solar },
+    solar: { get: () => solar }, render: { get: () => render },
     solarLog: { get: () => [...solarAt].sort((a, b) => a[0] - b[0]).filter(([f]) => f < movie.length) },
   });
   Object.assign(session, {
@@ -143,8 +153,9 @@ export async function openSession(opts = {}) {
     // Run gen(g, session) as a script from where the last run stopped. The first run
     // boots; a later one boots again and replays the movie up to the same frame (the
     // previous run's native stack was unwound), so the script starts where it left off.
-    run(gen) {
+    run(gen, { atBoundary = false } = {}) {
       stopped = null;
+      resumeAtBoundary = atBoundary;
       const saveSize = boot();
       replay = movie.slice();
       movie.length = 0;
@@ -173,6 +184,7 @@ export async function openSession(opts = {}) {
       movie.length = 0;
       for (let i = 0; i < snap.movie; i++) movie.push(snap.keys[i]);
       frameNo = snap.frame;
+      g.syncFrame(frameNo);
       solar = snap.solar;
       solarAt.clear();
       for (const [f, v] of snap.solarAt) solarAt.set(f, v);

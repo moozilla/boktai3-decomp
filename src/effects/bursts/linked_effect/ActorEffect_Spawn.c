@@ -1,7 +1,7 @@
 #include "effects/bursts/linked_effect.h"
 
 struct LinkedEffectPool *FragmentProjectilePool_GetOrCreate(void);
-struct LinkedEffect *FragmentProjectilePool_AllocSprite(struct LinkedEffectPool *);
+struct FragmentEffectSprite *FragmentProjectilePool_AllocSprite(struct LinkedEffectPool *);
 void ActorEffect_InitColliders(struct LinkedEffect *, s32, s32, s32, s32);
 
 /* Tentative family name; visual identity is not yet established. */
@@ -17,7 +17,7 @@ void ActorEffect_Spawn(struct ContactPosition *position, struct ContactPosition 
         if (!pool)
             return;
     }
-    effect = FragmentProjectilePool_AllocSprite(pool);
+    effect = (struct LinkedEffect *)FragmentProjectilePool_AllocSprite(pool);
     if (!effect)
         return;
     effect->state = 1;

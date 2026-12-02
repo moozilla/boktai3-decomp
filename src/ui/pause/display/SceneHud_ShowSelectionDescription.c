@@ -25,9 +25,7 @@ void SceneHud_ShowSelectionDescription(struct SceneHudState *p)
         MessageWindow_SetBounds(2, 16, 28, 2);
         MessageWindow_ShowMessage(entry);
         ScrollingDialogue_RequestShow();
-        text = Script_ParseStringRef(p->actionDescriptionScript);
-        text += 9;
-        text += entry;
+        text = Script_ParseStringRef(p->actionDescriptionScript) + (9 + entry);
         ScrollingDialogue_SetScript(Text_LookupString(text));
     } else if (p->actionCursor <= 0x13) {
         entry = GameState_GetUnlockEntry(p->actionCursor - 8);

@@ -1,0 +1,18 @@
+{
+  "save": {"checkpoint": "0011", "sha256": "4a9319ff054288c97a5eea3291b7e30bb41afa19fecbec28d13baa812b1377ff"},
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "solar": [],
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 300], [8, 2], [0, 150], [8, 2], [0, 60], [256, 2], [0, 40], [256, 2], [0, 40], [256, 2], [0, 40], [16, 2], [0, 28], [1, 2], [0, 35], [16, 2], [0, 28], [2, 2], [0, 35], [2, 2], [0, 37]],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 300], [8, 2], [0, 150], [8, 2], [0, 60], [256, 2], [0, 40], [256, 2], [0, 40], [256, 2], [0, 40], [16, 2], [0, 28], [1, 2], [0, 35], [16, 2], [0, 28], [2, 2], [0, 35], [2, 2], [0, 37]],
+  "outcome": {
+    "name": "After-Armor equipment selection and return to the field HUD",
+    "checks": [
+      {"tick": 1689, "state": {"scene": 3095, "story": 45, "life": 160, "hudUpdate": 135691397}},
+      {"tick": 1992, "state": {"hudPage": 4, "hudUpdate": 135752053, "hudPageInput": 135740197}},
+      {"tick": 2061, "state": {"hudPageInput": 135740429, "hudCursor": 0, "hudSelection": 0}},
+      {"tick": 2102, "state": {"hudPageInput": 135740429, "hudCursor": 1, "hudSelection": 1}},
+      {"tick": 2201, "state": {"scene": 3095, "story": 45, "playerLife": 160, "hudUpdate": 135691397}}
+    ]
+  }
+}

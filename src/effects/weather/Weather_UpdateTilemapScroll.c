@@ -13,8 +13,8 @@ void Weather_UpdateTilemapScroll(struct WeatherState *p)
     s32 y;
     s32 pixelX, pixelY, tileX, tileY;
     p->scroll += SceneTilemap_GetScrollDelta();
-    x = ((s16 *)gCameraOrigin)[0] + gCamera.offsetX + p->scroll;
-    y = ((s16 *)gCameraOrigin)[1] + gCamera.offsetY;
+    x = (s16)gCameraOrigin[0] + gCamera.offsetX + p->scroll;
+    y = (s16)gCameraOrigin[1] + gCamera.offsetY;
     if (!p->driftTimer) {
         p->driftTimer = (ParticleRandom_ReadDirectSample(gRandomTable) & 127) + 128;
         if (p->alternateScroll)

@@ -25,9 +25,9 @@ void sub_08226CF8(struct SceneCameraController *camera)
         case 0:
             if (gEngineFlags & 0x800) {
                 struct AreaEffectLinkState *link = gLinkSession;
-                s16 index;
-                if (link && (index = link->localPlayer) >= 0) {
-                    if (gPlayers[index]) {
+                if (link) {
+                    s16 index = link->localPlayer;
+                    if (index >= 0 && gPlayers[index]) {
                         camera->saved.x = gPlayers[index]->position.x;
                         camera->saved.y = gPlayers[index]->position.y + 150;
                         camera->saved.z = gPlayers[index]->position.z;

@@ -2889,7 +2889,7 @@ void Actor_RestoreSnapshot(struct ChaseActor *actor)
 
 /* After 60 frames, return to the group route point and hand control to the entry target. */
 
-void SceneActor_SetPositionXZ(void *, s32, s32);
+void SceneActor_FacePositionXZ(void *, s32, s32);
 
 static inline u8 IsActive(u32 value)
 {
@@ -2926,7 +2926,7 @@ void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame)
         actor->base.stepDone = 1;
         blocked = SceneActorContact_MotionFlags(actor, 128);
         if (blocked) {
-            SceneActor_SetPositionXZ(&actor->base.body.id,
+            SceneActor_FacePositionXZ(&actor->base.body.id,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
@@ -2939,7 +2939,7 @@ void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame)
             }
             actor->base.field2C2 = 32;
         } else {
-            SceneActor_SetPositionXZ(&actor->base.body.id,
+            SceneActor_FacePositionXZ(&actor->base.body.id,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);

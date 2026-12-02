@@ -400,6 +400,7 @@ u32 MonsterBook_InitWidgets(struct MonsterBook *book)
 
 u32 MonsterBook_SetupPageBackgrounds(struct MonsterBook *book, u32 value)
 {
+    struct MonsterBookPalette *palette;
     struct BackgroundLayer *layer;
     s32 i;
     u32 dispcnt = DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON;
@@ -410,7 +411,8 @@ u32 MonsterBook_SetupPageBackgrounds(struct MonsterBook *book, u32 value)
     Bg_SetupLayers(1, 0, book->backgroundResource, 0, 0, 1, &value);
     Bg_SetPriority(2, 0);
     BgGfx_LoadTilemapAtPosition(2, 0, 0);
-    book->paletteSource = ((struct MonsterBookPalette *)ScriptProc_Start(0x92B3, 0x204))->colors;
+    palette = ScriptProc_Start(0x92B3, 0x204);
+    book->paletteSource = palette->colors;
     CpuSet(book->paletteSource, gBgPaletteBuffer, 0x30);
     for (i = 0; i < 16; i++)
         gBgPaletteBuffer[0x40 + i] = 0x73FF;

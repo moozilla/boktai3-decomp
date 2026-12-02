@@ -2,7 +2,7 @@
 #include "scene/collision/scene_stimulus.h"
 /* Per-frame stimulus aging: a slot posted this frame (flag 4) loses the flag;
    one that was not re-posted is cleared (id 0xFFFF, flags 0). */
-void sub_0822B640(void)
+void SceneStimulus_AgeSlots(void)
 {
     struct SceneStimulusState *ctx = gSceneStimulusState;
     s32 i;

@@ -1,11 +1,6 @@
 #include "effects/projectiles/homing_projectile.h"
 #include "scene/collision/packed_contact_vector.h"
 
-static inline void ClearPosition(void *position)
-{
-    u32 zero = 0;
-    CpuSet(&zero, position, 0x05000002);
-}
 void Sprite_InitUnlinked(void *, void *, s32);
 void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
 void Collider_SetCallback(void *, void *, void *);
@@ -22,7 +17,7 @@ void HomingProjectile_InitializeSlot(void *manager, struct HomingSlot *p, u32 sl
     struct HomingCollider *collider;
     HomingProjectile_InitParams(params);
     p->lifetime = 0;
-    ClearPosition(&p->velocity);
+    ZeroFill8(&p->velocity);
     Sprite_InitUnlinked(&p->sprite, &p->graphics, 1);
     p->slotIndex = slotIndex;
     collider = &p->primaryCollider;

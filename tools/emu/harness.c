@@ -32,10 +32,10 @@
 //   tick ADDR           the function holdt counts (hex), e.g. the game's input read
 //   fasttick ADDR       count at a Thumb literal load at entry or immediately after PUSH.
 //                       Samples can differ from tick in the stack written by PUSH.
-//   tickdump NAME FROM:TO ADDR:LEN[,ADDR+OFFSET:LEN,...]  append the regions to OUTDIR/NAME.bin at the
-//                       entry to each selected tick. ADDR+OFFSET follows a RAM pointer.
+//   tickdump NAME TICKS ADDR:LEN[,ADDR+OFFSET:LEN,...]  append the regions to OUTDIR/NAME.bin at the
+//                       entry to each selected tick (decimal FROM:TO, end exclusive, or a comma-separated list).
+//                       ADDR+OFFSET follows a RAM pointer.
 //                       "keyinput" reads the current KEYINPUT halfword through the bus.
-//                       entry of each tick FROM..TO-1 (counted from "tick"; decimal)
 //   (env BOKTAI3_KEY_TICK_PC=hex enables keypad-load counting during untraced frames)
 //   holdt KEYS N        hold keys (NONE for none) until ADDR has run N more times:
 //                       inputs keyed to game ticks, so lag frames do not shift them
@@ -46,7 +46,7 @@
 //   (env BOKTAI3_EXEC_ONLY=1 records executed addresses without ROM data reads)
 //   mark NAME           start a new coverage segment: subsequent coverage is
 //                       written to OUTDIR/cov-NAME.* in addition to the totals
-//   portcov-v1 N MODE   compare N input polls to OUTDIR/portcov-expected.bin
+//   portcov-v3 N MODE   compare N input polls to OUTDIR/portcov-expected.bin
 //                       MODE is check or trace. Trace ends at the final observation.
 //   covcall TICK PROC   run Script_Call(PROC, NULL) on the first scheduler entry
 //                       after the zero-based input poll TICK
@@ -75,6 +75,7 @@ typedef mColor color_t;
 #include <fcntl.h>
 #include <stdint.h>
 #include <ctype.h>
+#include <errno.h>
 
 #include "../studio/experiments/observe.h"
 #include "../studio/experiments/draw_trace.h"
@@ -335,9 +336,10 @@ static void poke(uint32_t addr, uint32_t size, uint32_t val) {
 static uint32_t until_pc;
 static int32_t until_lo, until_hi;
 static int until_hit;
-// tickdump: absolute tick count since "tick", and regions dumped at the entry of
-// ticks [tickdump_from, tickdump_to) (appended to OUTDIR/NAME.bin, one record per tick)
+// tickdump: one record per selected tick since "tick", in ascending tick order.
 static long tickdump_from = -1, tickdump_to = -1;
+static long tickdump_ticks[256]; // at most 256 decimal tokens can fit on a script line
+static size_t tickdump_count, tickdump_index;
 static struct { uint32_t addr, offset, len; int indirect, keyinput; } tickdump_r[32];
 static int tickdump_n;
 static FILE* tickdump_f;
@@ -347,8 +349,37 @@ static int tickdump_ram(uint32_t addr, uint32_t len) {
 	       (addr >= 0x03000000 && addr < 0x03008000 && len <= 0x03008000 - addr);
 }
 
+static int tickdump_schedule(const char* spec) {
+	tickdump_index = tickdump_count = 0;
+	if (!spec) return 0;
+	if (strchr(spec, ':')) {
+		int end = 0;
+		return sscanf(spec, "%ld:%ld%n", &tickdump_from, &tickdump_to, &end) == 2 &&
+		       !spec[end] && tickdump_from >= 0 && tickdump_to > tickdump_from;
+	}
+	long previous = -1;
+	for (const char* p = spec;;) {
+		char* end;
+		errno = 0;
+		long tick = strtol(p, &end, 10);
+		if (errno || end == p || tick <= previous ||
+		    tickdump_count == sizeof(tickdump_ticks) / sizeof(*tickdump_ticks))
+			return 0;
+		tickdump_ticks[tickdump_count++] = previous = tick;
+		if (!*end) return 1;
+		if (*end != ',') return 0;
+		p = end + 1;
+	}
+}
+
 static void tickdump_hit(void) {
-	if (!tickdump_f || tick_total < tickdump_from || tick_total >= tickdump_to) return;
+	if (!tickdump_f) return;
+	if (tickdump_count) {
+		while (tickdump_index < tickdump_count && tickdump_ticks[tickdump_index] < tick_total)
+			tickdump_index++;
+		if (tickdump_index == tickdump_count || tickdump_ticks[tickdump_index] != tick_total) return;
+		tickdump_index++;
+	} else if (tick_total < tickdump_from || tick_total >= tickdump_to) return;
 	for (int r = 0; r < tickdump_n; ++r) {
 		if (tickdump_r[r].keyinput) {
 			// The raw I/O image is updated by a keypad read and may hold the previous keys.
@@ -373,13 +404,15 @@ static void count_tick(void) {
 	if (cov.expected) {
 		if (cov.status) return;
 		uint8_t sample[PORTCOV_SAMPLE], expected[PORTCOV_SAMPLE];
-		if (!cov_project(core, sample) ||
-		    fread(expected, 1, sizeof(expected), cov.expected) != sizeof(expected) ||
-		    fwrite(sample, 1, sizeof(sample), cov.observed) != sizeof(sample)) {
+		unsigned size = cov_project(core, sample), expected_size;
+		if (!size || fread(expected, 1, PORTCOV_HEADER, cov.expected) != PORTCOV_HEADER ||
+		    !(expected_size = cov_sample_size(expected)) ||
+		    fread(expected + PORTCOV_HEADER, 1, expected_size - PORTCOV_HEADER, cov.expected) != expected_size - PORTCOV_HEADER ||
+		    fwrite(sample, 1, size, cov.observed) != size) {
 			cov.status = COV_ERROR;
 			return;
 		}
-		if (memcmp(sample, expected, sizeof(sample))) cov.status = COV_DIFFERENT;
+		if (size != expected_size || memcmp(sample, expected, size)) cov.status = COV_DIFFERENT;
 		else if (tick_total + 1 == cov.polls)
 			cov.status = cov.applied == cov.count && fgetc(cov.expected) == EOF && !ferror(cov.expected)
 			             ? COV_COMPLETE : COV_ERROR;
@@ -655,12 +688,13 @@ int main(int argc, char** argv) {
 			fast_tick_pc = 0;
 			tick_hits = 0;
 			tick_total = 0;
+			tickdump_index = 0;
 			if (cmd[0] == 'f' && !set_fast_tick(tick_pc)) {
 				fprintf(stderr, "fasttick needs a Thumb literal load at entry or after PUSH\n");
 				return 1;
 			}
 		}
-		else if (!strcmp(cmd, "portcov-v1")) {
+		else if (!strcmp(cmd, "portcov-v3")) {
 			char* end;
 			char path[1024];
 			cov.polls = strtol(a1, &end, 10);
@@ -669,9 +703,9 @@ int main(int argc, char** argv) {
 			tracing = !strcmp(a2, "trace");
 			snprintf(path, sizeof(path), "%s/portcov-expected.bin", outdir);
 			cov.expected = fopen(path, "rb");
-			snprintf(path, sizeof(path), "%s/portcov-v1.bin", outdir);
+			snprintf(path, sizeof(path), "%s/portcov-v3.bin", outdir);
 			cov.observed = fopen(path, "wb");
-			if (!cov.expected || !cov.observed) { perror("portcov-v1"); return 1; }
+			if (!cov.expected || !cov.observed) { perror("portcov-v3"); return 1; }
 		}
 		else if (!strcmp(cmd, "covcall")) {
 			char* end;
@@ -692,14 +726,13 @@ int main(int argc, char** argv) {
 			if (tickdump_f) fclose(tickdump_f);
 			tickdump_f = fopen(path, "wb");
 			if (!tickdump_f) { perror(path); return 1; }
-			if (sscanf(a2, "%ld:%ld", &tickdump_from, &tickdump_to) != 2 ||
-			    tickdump_from < 0 || tickdump_to <= tickdump_from) {
-				fprintf(stderr, "invalid tickdump range: %s\n", a2);
-				return 1;
-			}
 			strtok(rest, " \t\r\n");
 			strtok(NULL, " \t\r\n");
-			strtok(NULL, " \t\r\n");
+			const char* schedule = strtok(NULL, " \t\r\n");
+			if (!tickdump_schedule(schedule)) {
+				fprintf(stderr, "invalid tickdump schedule: %s\n", schedule ? schedule : "");
+				return 1;
+			}
 			tickdump_n = 0;
 			for (char* t = strtok(NULL, ", \t\r\n"); t; t = strtok(NULL, ", \t\r\n")) {
 				unsigned addr = 0, offset = 0, len = 2;
@@ -818,7 +851,7 @@ int main(int argc, char** argv) {
 	}
 	if (cov.expected) {
 		if (fclose(cov.expected) || fclose(cov.observed)) return 1;
-		printf("portcov-v1 %s %ld %u\n",
+		printf("portcov-v3 %s %ld %u\n",
 		       cov.status == COV_COMPLETE ? "complete" : cov.status == COV_DIFFERENT ? "different" : "error",
 		       tick_total, cov.applied);
 		free(cov.calls);
@@ -831,7 +864,7 @@ int main(int argc, char** argv) {
 #endif
 	if (probe_file && fclose(probe_file)) { perror("probes.tsv"); return 1; }
 	if (tickdump_f && fclose(tickdump_f)) { perror("tickdump"); return 1; }
-	if (getenv("BOKTAI3_NO_COVERAGE")) {
+	if (getenv("BOKTAI3_NO_COVERAGE") || (cov.expected && cov.status != COV_COMPLETE)) {
 		core->deinit(core);
 		return 0;
 	}

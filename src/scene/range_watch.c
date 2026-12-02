@@ -30,7 +30,7 @@ void SceneRangeWatch_CheckRange(struct SceneRangeWatch *watch)
     } else {
         if (watch->leaveScript != 0) {
             Script_Call(watch->leaveScript, &args);
-            watch->inside = inside;
+            watch->inside = 0;
         }
     }
 }

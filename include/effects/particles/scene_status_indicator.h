@@ -5,6 +5,10 @@
 #include "engine/math/scene_vec.h"
 #include "engine/task.h"
 
+struct SceneStatusIndicatorPosition {
+    u32 words[2];
+};
+
 struct SceneStatusIndicator {
     u32 flags;
     u8 unknown04[11];
@@ -12,6 +16,7 @@ struct SceneStatusIndicator {
     u8 unknown10[8];
     union {
         struct SceneVec vector;
+        struct SceneStatusIndicatorPosition packed;
         u32 words[2];
     } position;
     u8 unknown20[8];
@@ -20,10 +25,6 @@ struct SceneStatusIndicator {
     s8 slotIndex;
     u16 reset;
     u16 blinkTimer;
-};
-
-struct SceneStatusIndicatorPosition {
-    u32 words[2];
 };
 
 struct SceneStatusIndicatorManager {

@@ -84,19 +84,19 @@ int ImpactBurst_Create(int count, struct ContactPosition *position,
             particle->velocity.x = scale12(particle->direction.x, particle->horizontalScale);
             particle->velocity.y = scale12(particle->direction.y, particle->verticalScale);
             particle->velocity.z = scale12(particle->direction.z, particle->horizontalScale);
-            if (particle->type == 5) {
-                AnimData_Load(&particle->resource, 0x61f9);
-                AnimData_SelectPaletteBank(&particle->resource, 0x29f);
+            if (particle->type == IMPACT_BURST_ALTERNATE_SPRITE) {
+                AnimData_Load(&particle->resource, IMPACT_BURST_ALTERNATE_SPRITE_RESOURCE);
+                AnimData_SelectPaletteBank(&particle->resource, IMPACT_BURST_ALTERNATE_SPRITE_PALETTE);
                 IndicatorSprite_SetFrame(&particle->sprite, 32);
                 Anim_SetSequence(&particle->anim, gAnimatedParticleManager->resources[1], 6, 0, 0);
-            } else if (particle->type == 6) {
-                AnimData_Load(&particle->resource, 0x61f9);
-                AnimData_SelectPaletteBank(&particle->resource, 0x2a7);
+            } else if (particle->type == IMPACT_BURST_ALTERNATE_SPRITE_RECOLORED) {
+                AnimData_Load(&particle->resource, IMPACT_BURST_ALTERNATE_SPRITE_RESOURCE);
+                AnimData_SelectPaletteBank(&particle->resource, IMPACT_BURST_ALTERNATE_SPRITE_RECOLOR_PALETTE);
                 IndicatorSprite_SetFrame(&particle->sprite, 32);
                 Anim_SetSequence(&particle->anim, gAnimatedParticleManager->resources[1], 6, 0, 0);
-            } else if (particle->type == 7) {
-                AnimData_Load(&particle->resource, 0x61f9);
-                AnimData_SelectPaletteBank(&particle->resource, 0x2a6);
+            } else if (particle->type == IMPACT_BURST_ALTERNATE_SPRITE_DIFFERENT_SEQUENCE) {
+                AnimData_Load(&particle->resource, IMPACT_BURST_ALTERNATE_SPRITE_RESOURCE);
+                AnimData_SelectPaletteBank(&particle->resource, IMPACT_BURST_ALTERNATE_SEQUENCE_PALETTE);
                 IndicatorSprite_SetFrame(&particle->sprite, 45);
                 Anim_SetSequence(&particle->anim, gAnimatedParticleManager->resources[1], 8, 0, 0);
             } else {

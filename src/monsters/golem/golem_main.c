@@ -1479,7 +1479,7 @@ void SceneActorReaction_SlideBack(struct ChaseActor *actor)
  * +0x48 (kind 0x1A, flag 0x80 set) or goes idle (kind 0x10) and routes to group +0x58;
  * before that it rewinds a mode-2 animation. */
 
-void SceneActor_SetPositionXZ(void *, s32, s32);
+void SceneActor_FacePositionXZ(void *, s32, s32);
 
 void SceneActorRoute_SetReachableDestination(struct ChaseActor *actor,
                                              struct ContactPosition *destination);
@@ -1498,7 +1498,7 @@ void Golem_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
             return;
         actor->base.stepDone = 1;
         if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
-            SceneActor_SetPositionXZ(&actor->base.body.id,
+            SceneActor_FacePositionXZ(&actor->base.body.id,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
@@ -1508,7 +1508,7 @@ void Golem_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
             SceneActorChase_GroupSetFlags(group, 4);
             actor->base.field2C2 = 0x20;
         } else {
-            SceneActor_SetPositionXZ(&actor->base.body.id,
+            SceneActor_FacePositionXZ(&actor->base.body.id,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);

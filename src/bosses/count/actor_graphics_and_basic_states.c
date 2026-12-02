@@ -1108,12 +1108,12 @@ void SceneActorState_UpdateVariantActionPlayback(struct SceneGraphicsActor *acto
     if (StateActor_ConsumeActionEntry(p))
         SceneActorState_SetValueClampedWhenInactive(actor, 4);
     if (p->actionFinished) {
-        if (((struct StateActor *)actor)->actionState != 3) {
+        if (actor->actionState != 3) {
             SceneActorState_SelectReactionPhase(actor);
             actor->graphics.recoveryTimer = 60;
             return;
-        } else
-            SceneActorState_SetAnimation((struct StateActor *)actor, 4);
+        }
+        SceneActorState_SetAnimation((struct StateActor *)actor, 4);
     }
     p->actionTimer++;
 }
@@ -1349,7 +1349,7 @@ void SceneActorState_PlayVariantAnimation13ThenRecover(struct SceneGraphicsActor
     if (StateActor_ConsumeActionEntry(p))
         SceneActorState_SetValueClampedWhenActive(actor, 13);
     if (p->actionFinished) {
-        if (((struct StateActor *)actor)->actionState == 3) {
+        if (actor->actionState == 3) {
             SceneActorState_SetAnimation((struct StateActor *)actor, 13);
         } else {
             SceneActorState_StartRecovery(actor, 150);
@@ -1412,12 +1412,12 @@ void SceneActorState_UpdateVariantRecovery(struct SceneGraphicsActor *actor)
             SceneActorState_SetValueClampedWhenActive(actor, 17);
     }
     if (p->actionFinished) {
-        if (((struct StateActor *)actor)->actionState == 3) {
+        if (actor->actionState == COUNT_ACTION_REPEAT_PLAYBACK) {
             if (actor->graphics.stepTableKind == 3 && actor->graphics.flashPhase)
                 SceneActorState_SetAnimation((struct StateActor *)actor, 38);
             else
                 SceneActorState_SetAnimation((struct StateActor *)actor, 17);
-        } else if (p->actionState == 17) {
+        } else if (p->actionState == COUNT_ACTION_SELECT_RECOVERY_VARIANT) {
             if (actor->graphics.animationFlags & 4)
                 SceneActorState_SetAnimation(p, 19);
             else
@@ -1437,7 +1437,7 @@ void SceneActorState_UpdateAction20Recovery(struct SceneGraphicsActor *actor)
     if (StateActor_ConsumeActionEntry(p))
         SceneActorState_SetValueClampedWhenActive(actor, 20);
     if (p->actionFinished) {
-        if (((struct StateActor *)actor)->actionState == 3) {
+        if (actor->actionState == COUNT_ACTION_REPEAT_PLAYBACK) {
             SceneActorState_SetAnimation((struct StateActor *)actor, 20);
         } else {
             SceneActorState_StartRecovery(actor, 90);
@@ -1453,7 +1453,7 @@ void SceneActorState_UpdateAction21Recovery(struct SceneGraphicsActor *actor)
     if (StateActor_ConsumeActionEntry(p))
         SceneActorState_SetValueClampedWhenActive(actor, 21);
     if (p->actionFinished) {
-        if (((struct StateActor *)actor)->actionState == 3) {
+        if (actor->actionState == COUNT_ACTION_REPEAT_PLAYBACK) {
             SceneActorState_SetAnimation((struct StateActor *)actor, 21);
         } else {
             SceneActorState_StartRecovery(actor, 90);

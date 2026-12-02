@@ -13,7 +13,7 @@ void SceneActors_Destroy(void *);
 void Vanargand_DestroyAnimatedPart(void *);
 void Vanargand_DestroyPartSprites(void *);
 void Vanargand_RemovePartSprites(void *);
-void PooledController_ActivateIdleSlots(void *);
+void VanargandProjectilePool_BeginIdleExpiry(void *);
 void Task_Kill(void *);
 void SceneComposite_Destroy(struct SceneComposite *p)
 {
@@ -21,7 +21,7 @@ void SceneComposite_Destroy(struct SceneComposite *p)
     Vanargand_DestroyAnimatedPart(p->animatedSprite);
     Vanargand_DestroyPartSprites(p->sprites);
     Vanargand_RemovePartSprites(p->spritePair);
-    PooledController_ActivateIdleSlots(p->resource);
+    VanargandProjectilePool_BeginIdleExpiry(p->resource);
     Task_Kill(p->task);
     gSceneComposite = 0;
 }

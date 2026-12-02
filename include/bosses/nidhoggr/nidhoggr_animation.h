@@ -19,6 +19,29 @@
  * (confidence=low); several short byte/word fields, and most of the suspended-object
  * and terrain-cell sub-regions, are still guesses. */
 
+/* Part animation state indexes into the dispatcher table at 0824F364. */
+enum NidhoggrPartAnimation {
+    NIDHOGGR_PART_ANIM_NONE = 0,
+    NIDHOGGR_PART_ANIM_REVEAL_FOUR = 1,
+    NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTEEN = 2,
+    NIDHOGGR_PART_ANIM_EFFECT_FIVE = 3,
+    NIDHOGGR_PART_ANIM_HIDE_FOUR = 4,
+    NIDHOGGR_PART_ANIM_REVEAL_SIX = 6,
+    NIDHOGGR_PART_ANIM_HOLD_FRAME_TWENTY = 7,
+    NIDHOGGR_PART_ANIM_EFFECT_SEVEN = 8,
+    NIDHOGGR_PART_ANIM_HIDE_SIX = 9,
+    NIDHOGGR_PART_ANIM_REVEAL_EIGHT = 11,
+    NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTY_ONE = 12,
+    NIDHOGGR_PART_ANIM_EFFECT_NINE = 13,
+    NIDHOGGR_PART_ANIM_HIDE_EIGHT = 14,
+};
+
+enum NidhoggrPartSequenceDelay {
+    NIDHOGGR_PART_SEQUENCE_FOUR_DELAY = 40,
+    NIDHOGGR_PART_SEQUENCE_SIX_DELAY = 50,
+    NIDHOGGR_PART_SEQUENCE_EIGHT_DELAY = 20,
+};
+
 struct NidhoggrTerrainCell {
     u8 unknown0[6];
     u16 flags;

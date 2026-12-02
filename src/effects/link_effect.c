@@ -204,17 +204,16 @@ u32 SceneBurstEmitter_OnDestroy(void)
     return 0;
 }
 
-u32 SceneProjectile_CreatePool(void *);
+void *SceneProjectile_CreatePool(void);
 
-u32 SunOrb_GetOrCreateManager(u32);
+u8 *SunOrb_GetOrCreateManager(void);
 
 s32 SceneBurstEmitter_Init(struct LinkEffect *effect)
 {
-    effect->projectileManager = (void *)SceneProjectile_CreatePool(effect);
+    effect->projectileManager = SceneProjectile_CreatePool();
     if (effect->projectileManager == 0)
         return -1;
-    effect->manager = (struct OrbitEffectManager *)SunOrb_GetOrCreateManager(
-        (u32)effect->projectileManager);
+    effect->manager = (struct OrbitEffectManager *)SunOrb_GetOrCreateManager();
     if (effect->manager == 0)
         return -1;
     return 0;

@@ -94,6 +94,7 @@ void ScreenMessage_Destroy(struct ScreenMessage *p)
 
 s32 ScreenMessage_Initialize(struct ScreenMessage *s)
 {
+    struct ScreenMessagePalette *palette;
     u32 fill;
     void *resource;
 
@@ -106,7 +107,8 @@ s32 ScreenMessage_Initialize(struct ScreenMessage *s)
     fill = 3;
     Bg_SetupLayers(2, 0, resource, 0, 0, 1, &fill);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
-    CpuSet(((struct ScreenMessagePalette *)ScriptProc_Start(0x92B3, 0x81B))->colors,
+    palette = ScriptProc_Start(0x92B3, 0x81B);
+    CpuSet(palette->colors,
            gBgPaletteBuffer, 0x100);
     if (gScreenParams.showChoices == 1) {
         void *choiceResource = ScriptProc_Start(0xCB05, 0x530D);

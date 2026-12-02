@@ -26,17 +26,20 @@ void SpriteEffect_HideWithScatterBurst(struct BurstEntry *actor)
         pos = actor->position;
         pos.x += ((RAND() & 15) - 7) << 12;
         pos.z += ((RAND() & 15) - 7) << 12;
-        SpriteEffect_CreateAtPosition(&pos, 0, 0, 0x8639, 0x75f6, 0, 0, 0, 0, 0x153, 30, 0, 0, 1,
+        SpriteEffect_CreateAtPosition(&pos, 0, 0, SCATTER_TRAIL_GRAPHICS, SCATTER_TRAIL_SEQUENCE, 0, 0, 0, 0,
+                                      SCATTER_TRAIL_PALETTE_BANK, SCATTER_TRAIL_LIFETIME, 0, 0, 1,
                                       0);
         pos = actor->position;
         pos.x += ((RAND() & 15) - 7) << 12;
         pos.z += ((RAND() & 15) - 7) << 12;
-        SpriteEffect_CreateAtPosition(&pos, 0, 0, 0x8639, 0x75f6, 0, 0, 0, 0, 0x153, 30, 0, 0, 1,
+        SpriteEffect_CreateAtPosition(&pos, 0, 0, SCATTER_TRAIL_GRAPHICS, SCATTER_TRAIL_SEQUENCE, 0, 0, 0, 0,
+                                      SCATTER_TRAIL_PALETTE_BANK, SCATTER_TRAIL_LIFETIME, 0, 0, 1,
                                       0);
         pos = actor->position;
         pos.x += ((RAND() & 15) - 7) << 12;
         pos.z += ((RAND() & 15) - 7) << 12;
-        SpriteEffect_CreateAtPosition(&pos, 0, 0, 0x8639, 0x75f6, 0, 0, 0, 0, 0x153, 30, 0, 0, 1,
+        SpriteEffect_CreateAtPosition(&pos, 0, 0, SCATTER_TRAIL_GRAPHICS, SCATTER_TRAIL_SEQUENCE, 0, 0, 0, 0,
+                                      SCATTER_TRAIL_PALETTE_BANK, SCATTER_TRAIL_LIFETIME, 0, 0, 1,
                                       0);
         Sound_PlaySong(0x195);
     }

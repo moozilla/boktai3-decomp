@@ -1,0 +1,417 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { openSession } from '../../port/agent/session.mjs';
+import { openPilot, toward } from './pilot.mjs';
+import { overlaps } from './observe.mjs';
+import { romScript } from './record.mjs';
+import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
+import ratatoskVolley from './segments/ratatosk-first-volley.mjs';
+import sabataSunlight from './segments/sabata-return-to-sun.mjs';
+import vanargandBreak from './segments/vanargand-first-break.mjs';
+import { firstGust } from './tactics/hresvelgr.mjs';
+import { counterOrbit } from './tactics/ratatosk.mjs';
+
+test('world axes map to isometric pad directions', () => {
+  const origin = { x: 0, z: 0 };
+  assert.equal(toward(origin, { x: 0, z: -50 }), 'up+right');
+  assert.equal(toward(origin, { x: -40, z: 50 }), 'left');
+  assert.equal(toward(origin, { x: 12, z: 1 }), 'down+right');
+  assert.equal(toward(origin, origin), 0);
+});
+
+test('attack overlap accounts for world height, offset and both collider bounds', () => {
+  const make = (x, y, offset = 0) => ({ flags: 1, pos: { x, y, z: 0 },
+    offset: { x: offset, y: 0, z: 0 }, bounds: { x: 24, y: 45, z: 24 } });
+  assert.ok(overlaps(make(0, 0), make(71, 90, -23)));
+  assert.ok(!overlaps(make(0, 0), make(71, 91, -23)));
+  assert.ok(!overlaps(make(0, 0), make(71, 90, -22)));
+});
+
+test('healing cannot erase damage and incomplete fights fail their own gate', () => {
+  const state = newMetrics(12, 3588, { life: 200 });
+  state.activeFight = 0;
+  state.fights.push({ name: 'wind', maxLife: 200, frames: 0, damage: 0, attackAreaFrames: 0, completed: false });
+  for (const [frame, life] of [[13, 185], [14, 200], [15, 185]]) {
+    sampleFrame(state, frame, 3588, { life, maxLife: 200 }, frame === 13);
+  }
+  state.strikes.push({ hit: true }, { hit: false });
+  state.healingItems = 1;
+  const report = summarize(state);
+  assert.equal(report.rooms[0].damage, 30);
+  assert.equal(report.fights[0].damage, 30);
+  assert.deepEqual(assess(report).failures, [
+    'scene 3588: room damage 30', 'scene 3588: attack area 1/3 frames',
+    'wind: fight damage 30', 'wind: objective unfinished', 'wind: attack area 1/3 frames',
+    'connected 1/2 strikes', '1 healing items used',
+  ]);
+});
+
+test('ROM harness holds keys by input poll and splits a hold for a sensor change', () => {
+  const run = { movie: [1, 4, 4, 2, 4, 0], readFrames: [1, 2, 4, 5], solar: [[3, 64]] };
+  assert.match(romScript(run, 0x08219b24, [{ address: 0x02000710, offset: 0x5a4, size: 4 }], 1),
+    /fasttick 8219b24\ntickdump ticks 1:4 2000710\+5a4:4,keyinput\nholdt SELECT 2\nlux 64\nholdt SELECT 1\nholdt NONE 1\n$/);
+});
+
+const fixture = ['build/saves/0023.sav', 'build/port/game/game.wasm', 'build/port/agent/types.json'];
+
+test('gust observations report the applied push to Django and Trinity and rewind with the movie', {
+  skip: !fixture.every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: fixture[0], out });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      const force = () => p.observe().directionalForce;
+      assert.equal(force().magnitude, 0);
+      assert.equal(force().player, null);
+      assert.equal(force().coffin, null);
+      p.checkpoint('before wind');
+      assert.ok(yield* p.until(() => force().player !== null, 1100));
+      const observed = force();
+      assert.equal(observed.magnitude, 8);
+      assert.equal(observed.angle, 64);
+      assert.equal(observed.threshold, 1);
+      assert.deepEqual(observed.player, { x: 0, z: 8 });
+      assert.deepEqual(observed.coffin, { x: 0, z: 8 });
+      p.rewind('before wind');
+      assert.equal(force().magnitude, 0);
+      assert.equal(force().player, null);
+      assert.equal(force().coffin, null);
+      assert.ok(yield* p.until(() => force().player !== null, 1100));
+      assert.deepEqual(force(), observed);
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+test('a dash reports the L chord and the resulting movement', {
+  skip: !fixture.every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: fixture[0], out });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      assert.ok(yield* firstGust(p));
+      p.setSun(64);
+      yield* p.wait(48);
+      p.checkpoint('before dash');
+      const step = yield* p.act('dodge', { direction: 'up+left', frames: 14 });
+      p.rewind('before dash');
+      const dash = yield* p.act('dodge', { direction: 'up+left', frames: 14, dash: true });
+      assert.ok(dash.ok);
+      assert.deepEqual(dash.samples.map(s => s.keys), [608, 608, ...Array(14).fill(96)]);
+      assert.ok(dash.outcome.x < step.outcome.x);
+      assert.equal(dash.outcome.z, step.outcome.z);
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+test('Sol Flare counts both an empty seek and a damaging contact', {
+  skip: ![sabataSunlight.save, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: sabataSunlight.save, out });
+    host.run(function* (p) {
+      const boss = () => p.observe().enemies.find(e => e.kind === 'Sabata');
+      assert.ok(yield* sabataSunlight.play(p));
+      p.beginSegment();
+      assert.ok(yield* p.selectAbility(1));
+      yield* p.hold('l', 2);
+      assert.ok(yield* p.until(() => p.status().player.actionMode === 2 &&
+        p.status().player.mode <= 1, 145));
+      p.checkpoint('solar form');
+
+      yield* p.hold('b', 2);
+      yield* p.wait(42);
+      assert.equal(boss().life, 1312);
+      assert.equal(p.summary().strikes, 1);
+      assert.equal(p.summary().connected, 0);
+
+      p.rewind('solar form');
+      for (const [x, z] of [[2440, 2430], [2050, 2430]]) {
+        const walked = yield* p.act('walk', { x, z, frames: 100, tolerance: 19 });
+        assert.ok(walked.ok);
+      }
+      assert.ok(yield* p.until(() => !(boss().flags & 4), 90));
+      yield* p.face(boss());
+      yield* p.hold('b', 2);
+      yield* p.wait(40);
+      assert.equal(boss().life, 1071);
+      assert.equal(p.summary().strikes, 1);
+      assert.equal(p.summary().connected, 1);
+      assert.equal(p.summary().attacks[0].kind, 'solar trance');
+    });
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('a resumed generator and a restored checkpoint see the host frame immediately', {
+  skip: !fixture.every(file => fs.existsSync(file)),
+}, async () => {
+  const session = await openSession({ save: fixture[0], print: () => {} });
+  session.run(function* (g) { yield g.press(0, 100); });
+  const resumedAt = session.movie.length;
+  session.run(function* (g) {
+    assert.equal(g.frameNo, resumedAt);
+    const snapshot = session.snapshot();
+    yield g.press(0, 15);
+    assert.ok(g.frameNo > resumedAt);
+    session.restore(snapshot);
+    assert.equal(g.frameNo, resumedAt);
+  });
+});
+
+test('repeating a shot after rewind credits one input timeline with one contact', {
+  skip: !fixture.every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: fixture[0], out });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      const start = p.observe();
+      assert.equal(start.scene, 3588);
+      assert.equal(start.enemies[0].kind, 'Hresvelgr');
+      p.checkpoint('field position');
+      const target = { x: start.player.x - 24, z: start.player.z };
+      assert.ok(yield* p.walkTo(target.x, target.z, { tolerance: 3, frames: 5 }));
+      assert.equal(p.position.x, target.x);
+      p.rewind('field position');
+      p.beginSegment();
+      p.caption('First opening');
+      p.checkpoint('opening');
+      const fire = function* () {
+        yield* p.face(p.observe().enemies[0]);
+        yield* p.hold('b', 2);
+        let sawProjectile = false;
+        for (let i = 0; i < 40; i++) {
+          yield* p.wait(1);
+          sawProjectile ||= p.observe().projectiles.some(shot => shot.fromPlayer);
+        }
+        return { summary: p.summary(), target: p.observe().enemies[0], sawProjectile };
+      };
+      const first = yield* fire();
+      assert.equal(first.sawProjectile, true);
+      assert.equal(first.summary.strikes, 1);
+      assert.equal(first.summary.connected, 1);
+      assert.ok(first.target.life < start.enemies[0].life);
+      p.caption('Discarded take');
+      p.rewind('opening');
+      assert.equal(p.summary().strikes, 0);
+      const shot = yield* p.act('attack', { target: start.enemies[0] });
+      assert.equal(shot.outcome[0].result, 'hit');
+      assert.ok(shot.samples.some(s => s.keys === 2));
+      assert.equal(shot.elapsedTicks, shot.to.tick - shot.from.tick);
+      p.rewind('opening');
+      const beforeScreenshot = p.observe();
+      const beforeMetrics = structuredClone(p.summary());
+      const image = yield* p.screenshot();
+      assert.deepEqual(fs.readFileSync(image).subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+      assert.ok(fs.statSync(image).size > 500);
+      assert.deepEqual(p.observe(), beforeScreenshot);
+      assert.deepEqual(p.summary(), beforeMetrics);
+      assert.deepEqual(yield* fire(), first);
+    });
+    const run = host.recording({ id: 'test', result: true });
+    assert.deepEqual(run.captions.map(c => c.text), ['First opening']);
+    assert.equal(run.readFrames.filter(f => f >= run.start).length, run.metrics.frames);
+    assert.equal(run.movie.length, run.start + run.metrics.frames);
+  } finally {
+    // No settings or game data belong in fixtures checked into the repository.
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmSync(path.join(out, 'shot.png'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+const lockedSave = 'build/saves/0031.sav';
+test('operator observations line up with the same rendered frame and actual pad polls', {
+  skip: ![lockedSave, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: lockedSave, out, render: true });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      yield* p.wait(25);
+      const observed = yield* p.inspect({ filename: 'operator.png' });
+      assert.equal(observed.screenshot.frame, observed.frame);
+      assert.equal(observed.screenshot.tick, observed.tick);
+      assert.ok(fs.statSync(observed.screenshot.file).size > 500);
+      assert.equal(p.frame, observed.frame);
+      assert.equal(p.tick, observed.tick);
+      assert.ok(observed.terrain.cells.length > 0);
+      const walk = yield* p.act('walk', { x: 1664, z: 2500, frames: 80 });
+      assert.equal(walk.reason, 'movement locked');
+      assert.equal(walk.elapsedTicks, 0);
+      const hold = yield* p.act('hold', { keys: 'r', frames: 3 });
+      assert.deepEqual(hold.samples.map(sample => sample.keys), [256, 256, 256]);
+      assert.equal(hold.elapsedTicks, 3);
+      const release = yield* p.act('release');
+      assert.deepEqual(release.samples.map(sample => sample.keys), [0]);
+      const event = yield* p.act('wait', { event: () => false, frames: 2 });
+      assert.equal(event.reason, 'deadline');
+      assert.equal(event.elapsedTicks, 2);
+      p.beginSegment();
+      p.caption('Measured checkpoint');
+      p.checkpoint('operator');
+      const move = yield* p.act('hold', { keys: 'up', frames: 3 });
+      assert.equal(move.damage, 0);
+      return p.status();
+    });
+    host.run(function* (p) {
+      assert.equal(p.summary().frames, 3);
+      const attempt = yield* p.act('release', { frames: 2 });
+      assert.equal(attempt.to.frame - attempt.from.frame, 2);
+      assert.deepEqual(attempt.samples.map(sample => sample.keys), [0, 0]);
+      assert.equal(attempt.elapsedTicks, 2);
+      assert.equal(p.summary().frames, 5);
+      p.rewind('operator');
+      assert.equal(p.summary().frames, 0);
+      const chosen = yield* p.act('release');
+      assert.equal(chosen.elapsedTicks, 1);
+    });
+    const kept = host.recording({ id: 'operator', result: true });
+    assert.equal(kept.metrics.frames, 1);
+    assert.deepEqual(kept.captions.map(caption => caption.text), ['Measured checkpoint']);
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmSync(path.join(out, 'operator.png'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+const nidhoggrSave = 'build/saves/0046.sav';
+test('the Nidhoggr grid minions coincide with a closed damage collider', {
+  skip: ![nidhoggrSave, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: nidhoggrSave, out });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      yield* p.wait(30);
+      const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Nidhoggr');
+      assert.equal(boss().life, 1198);
+      assert.equal(boss().vulnerable, true);
+      assert.equal(boss().tell, 'NidhoggrDuel_UpdateIdle');
+      p.checkpoint('before the grid');
+      const sawMinions = yield* p.until(() => p.observe().enemies.some(enemy => enemy.kind === 'Nidhoggr grid minion'), 200);
+      assert.ok(sawMinions);
+      assert.ok(yield* p.until(() => !boss().vulnerable, 50));
+      assert.ok(p.observe().enemies.filter(enemy => enemy.kind === 'Nidhoggr grid minion').length > 2);
+      p.rewind('before the grid');
+      assert.equal(boss().vulnerable, true);
+      assert.ok(!p.observe().enemies.some(enemy => enemy.kind === 'Nidhoggr grid minion'));
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+test('Ratatosk exposes both openings through the first health threshold', {
+  skip: ![ratatoskVolley.save, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: ratatoskVolley.save, out });
+    host.run(function* (p) {
+      assert.ok(yield* ratatoskVolley.play(p));
+      const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Ratatosk');
+      assert.equal(boss().maxLife, 4040);
+      assert.equal(boss().life, 3296);
+      assert.equal(boss().phase, 2);
+      assert.equal(boss().tell, 'Ratatosk_UpdateDirectionalTrigger');
+      assert.equal(p.summary().connected, 6);
+      assert.equal(p.summary().attackAreaFrames, 0);
+      assert.equal(p.life, 372);
+      p.beginSegment();
+      assert.ok(yield* counterOrbit(p));
+      assert.equal(boss().life, 2681);
+      assert.equal(boss().healthPhase, 1);
+      assert.equal(p.summary().connected, 5);
+      assert.equal(p.summary().attackAreaFrames, 0);
+      assert.equal(p.life, 372);
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+test('Vanargand exposes two claws when the central collider closes', {
+  skip: ![vanargandBreak.save, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: vanargandBreak.save, out });
+    host.run(function* (p) {
+      assert.ok(yield* vanargandBreak.play(p));
+      const boss = p.observe().enemies.find(enemy => enemy.kind === 'Vanargand');
+      assert.equal(boss.life, 7316);
+      assert.equal(boss.vulnerable, false);
+      assert.deepEqual(boss.targets.map(({ side, life, active }) => [side, life, active]),
+        [[0, 598, true], [1, 598, true]]);
+      assert.equal(p.summary().connected, 4);
+      assert.equal(p.life, 460);
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+const deckSave = 'build/saves/0045.sav';
+test('a deck cannon credits the swing only when its cooldown allows it to fire', {
+  skip: ![deckSave, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: deckSave, out });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      yield* p.wait(20);
+      const boss = () => p.observe().enemies.find(e => e.kind === 'Nidhoggr' && e.form === 'deck');
+      assert.equal(boss().life, 6609);
+      assert.equal(boss().tell, 'Nidhoggr_UpdateEntrance');
+      assert.deepEqual(boss().targets, []);
+      p.beginSegment();
+      p.checkpoint('entry');
+      const swing = function* () {
+        assert.ok(yield* p.walkTo(4224, 2688, { frames: 55, tolerance: 17 }));
+        yield* p.strike({ x: 3968, z: 2688 });
+        return p.summary();
+      };
+      const reloading = yield* swing();
+      assert.equal(reloading.strikes, 1);
+      assert.equal(reloading.connected, 0);
+      p.rewind('entry');
+      yield* p.wait(214);
+      const opened = boss();
+      assert.equal(opened.tell, 'Nidhoggr_UpdateFirstPartPhase');
+      assert.deepEqual(opened.targets.map(part => [part.slot, part.life]),
+        [[0, 291], [1, 291], [2, 291], [3, 291], [8, 291]]);
+      assert.ok(opened.targets.every(part => Number.isInteger(part.z) && Number.isInteger(part.phase)));
+      const ready = yield* swing();
+      assert.equal(ready.strikes, 1);
+      assert.equal(ready.connected, 1);
+      assert.ok(yield* p.until(() => boss().life < opened.life, 100));
+      assert.ok(boss().targets.length < opened.targets.length);
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});

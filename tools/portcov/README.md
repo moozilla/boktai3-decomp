@@ -24,8 +24,8 @@ cache go in `build/portcov/`.
 | `ledger.tsv` | One row per symbol address, plus progress addresses without symbol rows. Lists port recipes, ROM agreement cutoffs and block counts. |
 | `SUMMARY.md` | Baseline and strict counts against both inventories, progress categories and per-recipe outcomes. |
 | `trace.tsv` | Compiled trace ID to source body and ROM address. Replacement rows show the recipes that ran them. |
-| `frontier.tsv` | Every unentered function, its nearest reached caller and evidence path, a creator or script when known, and a recipe or verified save candidate. |
-| `FRONTIER.md` | Ranked candidates with entry points, scene routes and suggestions for the next recipe. |
+| `frontier.tsv` | Every unentered function, original-body availability, its nearest reached caller, a creator when known, and a recipe or save candidate. The `creator_witness` column gives a strict replay and closing poll when the creator has one. |
+| `FRONTIER.md` | Ranked unentered groups, plus units where an existing port recipe can guide a strict witness. |
 
 ## What the counts mean
 
@@ -37,17 +37,30 @@ observed entries before a scenario assertion, trap or movie fault.
 
 Each recipe supplies one strict interval from boot through its closing input
 poll. Both executors must complete the interval and agree at every poll under
-`portcov-v1`. The projection includes scene, story, saved life, player-slot-0
-life and position, controller bits, and the live room actor registry. It records
-each linked actor's category, ID, position and HP, oldest surviving spawn first.
+`portcov-v3`. The projection includes scene, story, saved life, player-slot-0
+life and position, and controller bits. It records three families of live
+actors in oldest surviving spawn order within each family.
+
+| Source | Actor record |
+|---|---|
+| Room enemy registry | Monster category, actor ID, position and HP |
+| Scene actor manager | Resource type and variant (or the actor's destroy callback), actor ID and position. This family has no HP field. |
+| Combat tasks | Type, task ID, position and HP for Count, Sabata, Hresvelgr, Ratatosk, Vanargand, Nidhoggr and Armor. The large Nidhoggr record includes total life, all nine part HP fields and both group HP fields. |
+
 Presence bits distinguish an absent game state, variable bank or player.
+The combat task type uses the original destroy callback, with a separate
+range for Armor subtypes. Vanargand's head records the full 32-bit position
+read by its movement and collider logic. The v3 projection covers the
+three sources listed above. Its wire records are versioned independently
+of the movie recipe format.
 
 The ROM harness captures execution through the closing observation. The ledger
 intersects those executions at original function entry addresses with port
 entries in the same interval. A trap, unrun command, input mismatch or missing
 sample rejects the interval. The ledger keeps the shortest passing witness
 for each function in input polls, with recipe ID breaking ties. Port-only
-staging can contribute original-body entries. Testbench authors should declare
+staging can contribute original-body entries. Use `tickdiff` to diagnose
+additional state after a failed comparison. Testbench authors should declare
 `replay: false` when using raw agent operations. Use declarative movie commands
 for staged-on-both evidence.
 
@@ -70,6 +83,8 @@ doors suggest starting points. Story and resource conditions can make a static
 door route infeasible. “Never called” indicates no recognized incoming
 reference or known creator. Treat it as a static lead when deciding whether a
 function can run.
+When a creator has a strict witness, the frontier lists that replay alongside
+any static save route. Start from the replay to reproduce the creator entry.
 
 ## Add or rerun a recipe
 
@@ -81,9 +96,32 @@ Key masks use the low ten GBA key bits, with A at bit 0. Set `save` to
 `null` for power-on without a battery or use a bank battery reference
 `{"checkpoint":"0002","sha256":"…"}`. The optional `solarBaseline` in a
 battery reference is the header adjustment made by Autopilot.
+Use `{"erased":true,"sha256":"…"}` to supply both engines with the same
+explicit EEPROM contents. This generates 8 KiB of `FF` bytes and checks
+the committed digest before replay.
 `skipPollFrames` lists the zero-based video frames with no input poll.
+`tickKeyRuns` can supply the recorded poll inputs directly as pairs of
+`[keyMask, inputPollCount]`, as in the checkpoint recordings.
 `solar` lists `[videoFrame, rawSensorValue]` changes. These fields
 use the same definitions as the archived movies.
+
+Movies with Autopilot's synthetic `solarBaseline` header edit are staged
+on both engines.
+
+A reviewed movie outcome records named state at specific input polls. Supply
+`"outcome":{"name":"Room entered","checks":[{"tick":2100,"state":{"scene":3955}}]}`
+with a recorded input-poll schedule. The last check must be at the final poll.
+Both engines must reach the stated values, in addition to passing the
+continuous projection. Use the earlier checks to establish the initial state
+and the transitions that distinguish the outcome. Supported state fields are
+`scene`, `story`, `life`, `itemSlot`, `playerLife`, `playerEnergy`,
+`playerX`, `playerY`, `playerZ`,
+`hudUpdate`, `hudPageInput`, `hudPage`, `hudCursor` and `hudSelection`.
+Callback values are original Thumb code words. An absent owner or missing
+sample fails the check. When a prefix diagnostic clips the closing poll, it
+omits the outcome checks from that diagnostic.
+The ROM harness records the listed outcome polls. Unusually large lists use
+a range dump so the command fits the harness's script line.
 
 An optional `commands` list adds staged-on-both operations. In the first
 version a command is `{"afterTick":1790,"op":"callproc","procedure":1}`.
@@ -91,8 +129,17 @@ The runner invokes that GCL procedure with no arguments at the next entry
 to `TaskSystem_RunFrame` after the indicated zero-based input poll. Commands
 at the same boundary run in list order. Use a procedure that returns within
 the scheduler boundary, and leave at least one later input poll in the movie.
-A movie with no commands is play evidence. Testbench operations that execute
-only on the port are port-only evidence.
+A movie with controller and sensor inputs from an ordinary battery or erased
+EEPROM supplies ordinary play evidence. Testbench operations that execute only
+on the port are port-only evidence.
+
+[Tutorial Otenko](recipes/tutorial-otenko-controller.json) is a staged-on-both
+example. It loads bank 0086, invokes procedure 1482 to create and configure the
+controller, then lets the scheduler run the controller and its motion callbacks.
+[Wireless startup](recipes/wireless-startup-and-exit.json) illustrates a movie
+whose staged call changes when input is polled. Record `tickKeyRuns` with the
+whole command list active. Keep `keyRuns` as the video-frame inputs and end the
+recording on a poll that follows the last entry you want to credit.
 
 - Add a runnable testbench module under `tools/testbench/examples/` or extend
   the committed testbench catalog. Existing menu and actor fixtures are picked
@@ -109,6 +156,8 @@ The recipe key covers its inputs and the exact runtime binaries and replay code.
 Rerunning an unchanged tree reuses completed measurements. A changed movie or
 example reruns that recipe. Shared scenario code invalidates all scenarios.
 Changing the wasm, ROM, runner or harness invalidates dependent replays.
+Prepared build keys use the selected tools and their contents. Extra
+search path entries that select the same tools keep the build reusable.
 Movies with identical normalized inputs and batteries share one replay.
 `--only REGEX` runs a diagnostic subset under `build/portcov/partial`.
 `--fresh` reruns the selection. A `build/STOP` marker skips queued runs and keeps
@@ -120,7 +169,7 @@ recorded, zero-based input poll. The diagnostic keeps the earlier frame
 inputs and solar changes and writes a separate partial report.
 
 ```sh
-build/venv/bin/python tools/portcov/rebuild.py -j2 --only '^auto/t77$' --through-tick 1632
+build/venv/bin/python tools/portcov/rebuild.py -j2 --only '^auto/t77-implicit-intro-control$' --through-tick 1632
 ```
 
 On the measurement machine with four workers, the 320-recipe baseline sweep
@@ -128,6 +177,11 @@ took 12 minutes 51 seconds, including report generation and a cached wasm
 build. Updating the Floor Switch fixture reran the 212 testbench recipes
 in 69 seconds while reusing all 108 movie measurements. A fully cached
 rebuild took 6.5 seconds and reproduced the four reports byte for byte.
+
+The 320-recipe strict v3 sweep took 43 minutes 35 seconds with one worker.
+It reused three checkpoint measurements from an 11.5-second probe and
+shared replays for ten duplicate recipe labels. Rebuilding all five
+strict reports from cache took 6.4 seconds.
 
 ```sh
 build/venv/bin/python -m unittest discover -s tools/portcov

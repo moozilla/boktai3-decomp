@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effects/screen/circle_window.h"
 #include "engine/ram.h"
 u32 Script_GetKeywordValue(u32, u32);
 void *Task_Create(u32, u32);
@@ -10,13 +11,13 @@ void CircleWindow_Destroy(void);
 void *CircleWindow_Create(u32 a)
 {
     void *p;
-    u32 r = Script_GetKeywordValue(0x61, 0);
+    u32 alternateList = Script_GetKeywordValue('a', 0);
     if (gCircleWindow != 0)
         return (void *)gCircleWindow;
-    if (r != 0) {
-        p = Task_Create(0xb, 0x2b0);
+    if (alternateList) {
+        p = Task_Create(CIRCLE_WINDOW_ALTERNATE_TASK_LIST, CIRCLE_WINDOW_TASK_SIZE);
     } else {
-        p = Task_Create(9, 0x2b0);
+        p = Task_Create(CIRCLE_WINDOW_DEFAULT_TASK_LIST, CIRCLE_WINDOW_TASK_SIZE);
     }
     if (p != 0) {
         Task_SetCallbacks(p, CircleWindow_Update, CircleWindow_Destroy);

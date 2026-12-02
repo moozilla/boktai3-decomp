@@ -166,9 +166,9 @@ s32 ShadowRegistry_SetEntryMode(u32 id, u32 mode)
     if (entry == 0)
         return -1;
     entry->mode = mode;
-    if ((u8)mode == 1)
+    if (entry->mode == 1)
         ActorShadow_Enable(&entry->shadow);
-    else if ((u8)mode == 2)
+    else if (entry->mode == 2)
         ActorShadow_Disable(&entry->shadow);
     return 0;
 }

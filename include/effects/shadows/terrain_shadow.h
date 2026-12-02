@@ -54,6 +54,17 @@ void ScaledShadowTask_Destroy(void);
 void ParticleSprite_Initialize(void *, void *, s32);
 void Effect_SetOrigin(void *, s32, s32);
 
+enum ShadowTerrainHeight {
+    SHADOW_TERRAIN_HEIGHT_MASK = 0xF,
+    SHADOW_TERRAIN_SLOPE_SHIFT = 4,
+    SHADOW_TERRAIN_HEIGHT_SHIFT = 8,
+};
+
+enum ShadowTerrainSlope {
+    SHADOW_TERRAIN_SLOPE_Z = 1,
+    SHADOW_TERRAIN_SLOPE_X = 2,
+};
+
 struct ShadowTerrainCell {
     u8 height, tile;
     u16 flags;

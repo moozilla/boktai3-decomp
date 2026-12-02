@@ -27,7 +27,7 @@ struct PaletteTransition {
 struct Position {
     s16 x, y, z;
 };
-extern const s8 gUnk_086126CC[];
+extern const s8 gUnk_086126CC[][2];
 extern const u16 gUnk_086126D6[];
 s32 DisplayAnimation_InitializeSequence(void *, u32, u32, u32, void *);
 void DisplayAnimation_ClearFlags(void *, u32);
@@ -37,28 +37,25 @@ void Dir_Decompose(u8, u8 *, u8 *, u32);
 void DisplayAnimation_SetEntry(void *, u32, u32, u32, u32, u32, u32);
 void DisplayAnimation_UpdatePlayback(void *);
 
+static inline void Position_Set(struct Position *p, s32 x, s32 y, s32 z)
+{
+    p->x = x;
+    p->y = y;
+    p->z = z;
+}
+
 void PaletteTransition_InitializeChainDisplays(struct PaletteTransition *p)
 {
     const struct PaletteDisplayEntry *entry;
     struct DisplayAnimation *animation;
     s32 i;
-    struct Position positionValue;
+    struct Position position;
     p->timer = 0;
     entry = p->entry;
     animation = p->animations;
     for (i = 0; i < 5; i++) {
-        struct Position *position = &positionValue;
-        s32 x = p->x;
-        s32 offsetX = gUnk_086126CC[i * 2];
-        s32 y = p->y;
-        s32 offsetY = gUnk_086126CC[i * 2 + 1];
-        s32 z = p->z;
-        x += offsetX;
-        y += offsetY;
-        position->x = x;
-        position->y = y;
-        position->z = z;
-        if (DisplayAnimation_InitializeSequence(animation, entry->id, entry->frames, 16, position) <
+        Position_Set(&position, p->x + gUnk_086126CC[i][0], p->y + gUnk_086126CC[i][1], p->z);
+        if (DisplayAnimation_InitializeSequence(animation, entry->id, entry->frames, 16, &position) <
             0)
             return;
         DisplayAnimation_ClearFlags(animation, 1);

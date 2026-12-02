@@ -33,7 +33,7 @@ void NidhoggrEffect_InitPool(struct NidhoggrEffectPool *pool)
     struct NidhoggrCollisionEffect *collision;
     pool->script = ScriptProc_Start(0x922E, 0xBB30);
     pool->resource = 0;
-    for (i = 0; (u32)i < 2; i++)
+    for (i = 0; i < sizeof(pool->position) / sizeof(pool->position[0]); i++)
         pool->position[i] = 0;
     effect = pool->effects;
     for (i = 24; i > 0; i--, effect++) {

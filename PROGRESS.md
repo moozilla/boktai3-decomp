@@ -11,7 +11,7 @@ Without concessions: **99.992%**. With concessions (register pins, asm barriers 
 | `single-use-macro` | 1 |
 | `volatile` | 2 (+17 excused) |
 | `cflags` | 0 (+50 excused) |
-| `goto` (tracked, not scored) | 841 |
+| `goto` (tracked, not scored) | 840 |
 
 | Warnings (`python3 tools/concessions.py`; not scored) | |
 |---|---:|
@@ -19,24 +19,24 @@ Without concessions: **99.992%**. With concessions (register pins, asm barriers 
 | `proved-zero` | 14 |
 | `once-loop` | 51 (+1 excused) |
 | `stmt-expr` | 1 |
-| `const-local` | 379 (+12 excused) |
-| `literal-local` | 1,698 (+33 excused) |
+| `const-local` | 372 (+12 excused) |
+| `literal-local` | 1,696 (+33 excused) |
 | `addr-deref` | 9 |
 | `subtract-negative` | 1 |
 | `duplicate-branches` | 18 (+6 excused) |
 | `local-union` | 54 (+2 excused) |
 | `literal-param` | 2,876 (+204 excused) |
-| total | 5,112 |
+| total | 5,103 |
 
-Steering debt (parked constant uses and unresolved inline constant arguments): **4,953**.
+Steering debt (parked constant uses and unresolved inline constant arguments): **4,944**.
 
-Source files with no warning: **4,842** of 6,041.
+Source files with no warning: **4,849** of 6,041.
 
 Nonmatching drafts (`#ifdef NONMATCHING`, not counted above): **0 functions**, 0.000% of code, mean fuzzy match 0.0%.
 
 Intentional assembly (GBA header, crt0, SDK assembly; not counted above): 4,916 bytes.
 
-RAM objects with one shared declaration (`symbols/ram.csv`, tracked here only): **99.3%** (29,280 / 29,473 bytes); no other declaration left: 88.2%.
+RAM objects with one shared declaration (`symbols/ram.csv`, tracked here only): **99.3%** (29,320 / 29,513 bytes); no other declaration left: 88.3%.
 
 ```
 ██████████████████████████████████████████████████ 100.00%

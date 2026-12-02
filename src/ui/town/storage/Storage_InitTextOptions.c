@@ -1,9 +1,7 @@
 #include "global.h"
-#define Script_GetArgumentPc Script_GetTextSourcePc
-#define TextWindow_SetMode   MessageWindow_SetDisplayMode
 struct Storage {
     u8 pad0[0x1734];
-    u32 optionI, optionW, optionA, optionS;
+    u32 itemText, equipmentText, consumableText, menuText;
 };
 s32 Script_SeekToKeyword(u32);
 u32 Script_GetTextSourcePc(void);
@@ -14,13 +12,13 @@ void MessageWindow_SetPalette(int);
 void Storage_InitTextOptions(struct Storage *p)
 {
     if (Script_SeekToKeyword('i'))
-        p->optionI = Script_GetTextSourcePc();
+        p->itemText = Script_GetTextSourcePc();
     if (Script_SeekToKeyword('w'))
-        p->optionW = Script_GetTextSourcePc();
+        p->equipmentText = Script_GetTextSourcePc();
     if (Script_SeekToKeyword('a'))
-        p->optionA = Script_GetTextSourcePc();
+        p->consumableText = Script_GetTextSourcePc();
     if (Script_SeekToKeyword('s'))
-        p->optionS = Script_GetTextSourcePc();
+        p->menuText = Script_GetTextSourcePc();
     ScrollingDialogue_RequestShow();
     MessageWindow_SetBounds(0, 16, 30, 2);
     MessageWindow_SetDisplayMode(1);

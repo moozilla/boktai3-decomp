@@ -1,7 +1,7 @@
 #include "global.h"
 #include "scene/collision/scene_stimulus.h"
 u8 Terrain_IsPositionInBox(u16, void *);
-u8 sub_0822B5FC(void *point)
+u8 SceneStimulus_IsSuppressedAt(struct ContactPosition *point)
 {
     struct SceneStimulusState *state = gSceneStimulusState;
     s32 i;

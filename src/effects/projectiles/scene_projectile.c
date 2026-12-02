@@ -156,12 +156,6 @@ void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 
 void Collider_SetBodyProperties(void *, s32, s32, s32);
 
-static inline void ClearProjectileScratch(void *dest)
-{
-    u32 zero = 0;
-    CpuSet(&zero, dest, 0x05000002);
-}
-
 void SceneProjectile_InitSlot(void *pool, struct SceneProjectile *projectile, s32 index)
 {
     struct SceneProjectileColliderVector size, offset;
@@ -169,7 +163,7 @@ void SceneProjectile_InitSlot(void *pool, struct SceneProjectile *projectile, s3
     struct ContactCollider *collider;
     Projectile_InitParameters(config);
     projectile->age = 0;
-    ClearProjectileScratch(&projectile->velocity);
+    ZeroFill8(&projectile->velocity);
     AnimData_Load(&projectile->graphics, config->graphicsId);
     Sprite_InitUnlinked(&projectile->sprite, &projectile->graphics, 1);
     collider = &projectile->attack;

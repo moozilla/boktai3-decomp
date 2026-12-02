@@ -775,30 +775,25 @@ void *Bee_SubVector(void *unused, struct BeeDisplacement *a, struct BeeDisplacem
 
 void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 
+static inline void SceneActorCollision_ApplyAttackSlot(struct ChaseActor *actor, s32 slot)
+{
+    struct ContactCollider *collider = &actor->base.colliderB;
+    u16 power = actor->base.attacks.first[slot];
+    u16 knockbackPower = actor->base.attacks.second[slot];
+    u32 attributes = actor->base.attacks.flags[slot];
+    u16 invincibilityFrames = actor->base.attacks.parameter[slot];
+
+    Collider_SetAttackProperties(collider, power, knockbackPower, 0, attributes, invincibilityFrames);
+}
+
 void SceneActorCollision_FireSecondaryAttack(struct ChaseActor *actor)
 {
-    struct ContactCollider *collider;
-    u16 field3C;
-    u16 field40;
-    u32 reactionFlags;
-    u16 field44;
     if (SceneActor_ActionsBlocked(actor))
         return;
-    if (SceneActorChase_QueryMotionFlagComponent(actor, 0x100)) {
-        struct ContactCollider *collider = &actor->base.colliderB;
-        u16 field3C = actor->base.attacks.first[1];
-        u16 field40 = actor->base.attacks.second[1];
-        u32 reactionFlags = actor->base.attacks.flags[1];
-        u16 field44 = actor->base.attacks.parameter[1];
-        Collider_SetAttackProperties(collider, field3C, field40, 0, reactionFlags, field44);
-        return;
-    }
-    collider = &actor->base.colliderB;
-    field3C = actor->base.attacks.first[0];
-    field40 = actor->base.attacks.second[0];
-    reactionFlags = actor->base.attacks.flags[0];
-    field44 = actor->base.attacks.parameter[0];
-    Collider_SetAttackProperties(collider, field3C, field40, 0, reactionFlags, field44);
+    if (SceneActorChase_QueryMotionFlagComponent(actor, 0x100))
+        SceneActorCollision_ApplyAttackSlot(actor, 1);
+    else
+        SceneActorCollision_ApplyAttackSlot(actor, 0);
 }
 
 u32 Bee_OnDetectionCheck(struct ChaseActor *actor)

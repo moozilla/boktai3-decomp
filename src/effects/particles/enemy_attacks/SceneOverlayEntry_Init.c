@@ -4,7 +4,7 @@
 void EnemyAttackParticle_InitParameters(struct EnemyParticleParams *);
 void Sprite_InitUnlinked(void *, void *, s32);
 
-void SceneOverlayEntry_Init(struct EnemyParticlePool *pool, struct EnemyParticle *particle,
+void EnemyAttackParticle_InitSlot(struct EnemyParticlePool *pool, struct EnemyParticle *particle,
                             s32 slot)
 {
     struct EnemyParticleParams *params = &particle->params;

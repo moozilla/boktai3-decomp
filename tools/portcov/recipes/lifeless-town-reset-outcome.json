@@ -1,0 +1,16 @@
+{
+  "save": {"checkpoint": "0010", "sha256": "09832cb019cc48cfcd265ee719643f092374b9024a32f06d76bc9d8721fefd95"},
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "solar": [],
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 300], [15, 2], [0, 950], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 302]],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 300], [15, 1], [0, 935], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 302]],
+  "outcome": {
+    "name": "Soft reset and continue back to the same Lifeless Town state",
+    "checks": [
+      {"tick": 1688, "state": {"scene": 3091, "story": 43, "life": 140, "playerLife": 140, "playerX": 1152, "playerY": 256, "playerZ": 2182, "hudUpdate": 135691397}},
+      {"tick": 1691, "state": {"scene": 1430, "story": 1}},
+      {"tick": 3373, "state": {"scene": 3091, "story": 43, "life": 140, "playerLife": 140, "playerX": 1152, "playerY": 256, "playerZ": 2182, "hudUpdate": 135691397}}
+    ]
+  }
+}

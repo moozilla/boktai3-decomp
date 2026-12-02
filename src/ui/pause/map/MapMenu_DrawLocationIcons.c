@@ -12,7 +12,7 @@ void MapMenu_DrawLocationIcons(void *menu, s32 left, s32 top)
     s32 base;
     s32 right = left + 32;
     s32 bottom = top + 32;
-    for (i = 0; i <= 9; i++) {
+    for (; i <= 9; i++) {
         if (GameState_GetWorldMapFlag(gUnk_08611B80[i].flag)) {
             s32 x = gUnk_08611B80[i].x;
             s32 y = gUnk_08611B80[i].y;
@@ -42,21 +42,20 @@ void MapMenu_DrawLocationIcons(void *menu, s32 left, s32 top)
         s32 k = 0;
         for (i = 0; i <= 5; i++) {
             for (j = 0; j <= 5; j++) {
+                s32 tile;
                 if (i + j <= 1)
                     continue;
                 if (i + j > 8)
                     continue;
                 if (i - j > 3)
                     continue;
-                {
-                    s32 t = k + 17;
-                    if (k <= 1)
-                        t = k + 3;
-                    *Hud_GetTilemapCell(1, j + 43, i + 15) = t | 0xE000;
-                    k++;
-                    if (k > 3)
-                        k = 0;
-                }
+                tile = k + 17;
+                if (k <= 1)
+                    tile = k + 3;
+                *Hud_GetTilemapCell(1, j + 43, i + 15) = tile | 0xE000;
+                k++;
+                if (k > 3)
+                    k = 0;
             }
         }
     }

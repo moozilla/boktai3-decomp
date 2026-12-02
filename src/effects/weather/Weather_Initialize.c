@@ -1,7 +1,7 @@
 #include "global.h"
 #include "effects/weather/weather_state.h"
 #include "effects/screen/background_controller.h"
-#include "system/game_state/game_state.h"
+#include "system/solar/solar_level.h"
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
 #include "engine/math/monster_particle_random.h"
@@ -19,9 +19,11 @@ s32 Weather_Initialize(struct WeatherState *weather)
     u8 *tilemap;
     void *map;
     s32 phase;
+    s32 light;
+    s32 *cooldown;
 
     gWeatherState = weather;
-    if ((weather->alternateScroll = Script_GetKeywordValue(0x73, 0)) != 0)
+    if ((weather->alternateScroll = Script_GetKeywordValue('s', 0)) != 0)
         tilemap = sub_08216E54(0xB7D3);
     else
         tilemap = sub_08216E54(0xEA77);
@@ -40,14 +42,14 @@ s32 Weather_Initialize(struct WeatherState *weather)
     } else {
         Bg_SetupLayer(1, 1, tilemap, 0, 0, 0, 1, map);
     }
-    if (Script_SeekToKeyword(0x72)) {
+    if (Script_SeekToKeyword('r')) {
         weather->stormVolumeScale = Script_GetValue();
         weather->stormVolume = Script_GetValue();
     } else {
         weather->stormVolumeScale = 0x40;
         weather->stormVolume = 0x40;
     }
-    if (Script_SeekToKeyword(0x69)) {
+    if (Script_SeekToKeyword('i')) {
         weather->stormDuration = Script_GetValue();
         weather->stormDurationRange = Script_GetValue();
     } else {
@@ -61,9 +63,9 @@ s32 Weather_Initialize(struct WeatherState *weather)
             gStormTimer += Mod(*(gRandomIndex + gRandomTable), weather->stormDurationRange);
         }
     }
-    if (Script_SeekToKeyword(0x63))
+    if (Script_SeekToKeyword('c'))
         gGameState->counters628[2] = Script_GetValue();
-    if (Script_SeekToKeyword(0x74)) {
+    if (Script_SeekToKeyword('t')) {
         weather->thunderInterval = Script_GetValue();
         weather->thunderIntervalRange = Script_GetValue();
     } else {
@@ -71,22 +73,17 @@ s32 Weather_Initialize(struct WeatherState *weather)
         weather->thunderIntervalRange = 300;
     }
     Weather_SetRandomDuration(weather);
-    weather->enabled = Script_GetKeywordValue(0x61, 1);
-    {
-        // One offset variable walks unk876 then counters628[2]: reassigned, it holds no
-        // constant cse could hand to the later unk876 read, which reloads 0x876 as in the ROM.
-        u8 *base = (u8 *)gGameState;
-        u32 offset = 0x876;
-        s32 storm = *(s16 *)(base + offset);
-        offset = 0x630;
-        *(s32 *)(base + offset) += storm >> 2;
-    }
-    if (gGameState->counters628[2] >= gWeatherCooldownBase)
-        gGameState->counters628[2] = gWeatherCooldownBase;
+    weather->enabled = Script_GetKeywordValue('a', 1);
+    light = Solar_ReadLevel();
+    cooldown = &gGameState->counters628[2];
+    *cooldown += light >> 2;
+    cooldown = &gGameState->counters628[2];
+    if (*cooldown >= gWeatherCooldownBase)
+        *cooldown = gWeatherCooldownBase;
     phase = 0;
-    if (gGameState->unk876 == 0) {
+    if (Solar_ReadLevel() == 0) {
         if (gStormTimer > 0) {
-            if (gStormTimer <= 99)
+            if (gStormTimer < 100)
                 gStormTimer = 100;
             phase = 3;
         } else if (gGameState->counters628[2] == 0) {
@@ -97,20 +94,20 @@ s32 Weather_Initialize(struct WeatherState *weather)
                 phase = 3;
         }
     }
-    Weather_EnterPhase(weather, Script_GetKeywordValue(0x6D, phase));
+    Weather_EnterPhase(weather, Script_GetKeywordValue('m', phase));
     weather->flags = 0;
-    if (Script_GetKeywordValue(0x4E, 0))
+    if (Script_GetKeywordValue('N', 0))
         weather->flags |= 1;
-    if (Script_GetKeywordValue(0x4C, 0))
+    if (Script_GetKeywordValue('L', 0))
         weather->flags |= 2;
-    if (Script_GetKeywordValue(0x52, 0))
+    if (Script_GetKeywordValue('R', 0))
         weather->flags |= 4;
-    if (Script_GetKeywordValue(0x54, 0))
+    if (Script_GetKeywordValue('T', 0))
         weather->flags |= 8;
     if (weather->alternateScroll)
         weather->flags |= 0xC;
-    weather->onStormStart = (void *)Script_GetKeywordValue(0x43, 0);
-    weather->onStormEnd = (void *)Script_GetKeywordValue(0x4F, 0);
+    weather->onStormStart = (void *)Script_GetKeywordValue('C', 0);
+    weather->onStormEnd = (void *)Script_GetKeywordValue('O', 0);
     weather->driftTimer = (ParticleRandom_ReadDirectSample(gRandomTable) & 127) + 128;
     weather->drift = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) - 2;
     weather->targetDrift = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) - 2;

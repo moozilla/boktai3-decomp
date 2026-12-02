@@ -4,6 +4,14 @@
 #include "ui/title/text_entry_widget.h"
 #include "engine/task.h"
 
+/* Wide glyphs for the default player name, Jango, in display order. */
+enum {
+    PLAYER_NAME_JANGO_JI = 0x80A2,
+    PLAYER_NAME_JANGO_SMALL_YA = 0x8098,
+    PLAYER_NAME_JANGO_N = 0x8091,
+    PLAYER_NAME_JANGO_GO = 0x809F
+};
+
 /* The blank glyph's offset from a keyboard page's first string. */
 #define NAME_ENTRY_BLANK_STRING 0x54
 

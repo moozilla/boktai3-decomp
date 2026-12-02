@@ -27,11 +27,11 @@ void DirectionalSpriteEffect_LaunchFromFacing(struct Player *player, u32 mode,
     u32 a, b;
     angle = ((player->facing + 5) & 7) << 5;
     sprite->position = *position;
-    sprite->position.axis.height += 190;
-    sprite->position.axis.x += scale(240 * gUnk_086149C4[(angle + 64) & 255]);
-    sprite->position.axis.depth += scale(240 * gUnk_086149C4[angle & 255]);
-    player->directionalEffect[0].velocityX = scale(10 * gUnk_086149C4[(angle + 64) & 255]);
-    player->directionalEffect[0].velocityY = scale(10 * gUnk_086149C4[angle & 255]);
+    sprite->position.axis.height += DIRECTIONAL_SPRITE_LAUNCH_HEIGHT;
+    sprite->position.axis.x += scale(DIRECTIONAL_SPRITE_LAUNCH_RADIUS * gUnk_086149C4[(angle + 64) & 255]);
+    sprite->position.axis.depth += scale(DIRECTIONAL_SPRITE_LAUNCH_RADIUS * gUnk_086149C4[angle & 255]);
+    player->directionalEffect[0].velocityX = scale(DIRECTIONAL_SPRITE_LAUNCH_SPEED * gUnk_086149C4[(angle + 64) & 255]);
+    player->directionalEffect[0].velocityY = scale(DIRECTIONAL_SPRITE_LAUNCH_SPEED * gUnk_086149C4[angle & 255]);
     DirectionalEffect_GetAnimationParams(mode, &a, &b);
     Anim_SetSequence(&player->directionalEffect[0].animation,
                      player->directionalEffect[0].sequenceResource, 0, (u8)a, (u8)b);
@@ -45,10 +45,10 @@ void DirectionalSpriteEffect_PlaceOppositeAngle(struct Player *player, s32 angle
     angle = (angle + 128) & 255;
     player->directionalEffect[0].sprite.position = *position;
     player->directionalEffect[0].sprite.position.axis.x +=
-        scale(170 * gUnk_086149C4[(angle + 64) & 255]);
-    player->directionalEffect[0].sprite.position.axis.height += 230;
+        scale(DIRECTIONAL_SPRITE_OPPOSITE_RADIUS * gUnk_086149C4[(angle + 64) & 255]);
+    player->directionalEffect[0].sprite.position.axis.height += DIRECTIONAL_SPRITE_OPPOSITE_HEIGHT;
     player->directionalEffect[0].sprite.position.axis.depth +=
-        scale(170 * gUnk_086149C4[angle & 255]);
+        scale(DIRECTIONAL_SPRITE_OPPOSITE_RADIUS * gUnk_086149C4[angle & 255]);
     player->directionalEffect[0].sprite.angle = -96 - angle;
     player->directionalEffect[0].active = 1;
 }

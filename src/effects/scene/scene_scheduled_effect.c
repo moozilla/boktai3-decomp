@@ -34,7 +34,7 @@ void SceneScheduledEffect_FinalizeEntry(void)
 
 void Anim_Remove(void *);
 
-u32 TerrainOverlay_QueueRemoveActor(u32 *);
+u32 TerrainOverlay_QueueRemoveActor(void *);
 
 void SceneBody_Unregister(void *);
 
@@ -53,7 +53,7 @@ s32 AnimatedBodyPool_Destroy(struct SceneScheduledEffectPool *pool)
             struct SceneScheduledEffect *slot = &pool->slots[i];
             Anim_Remove(slot);
             if (slot->flags & 1)
-                TerrainOverlay_QueueRemoveActor((u32 *)&slot->body);
+                TerrainOverlay_QueueRemoveActor(&slot->body);
             SceneBody_Unregister(&slot->body);
         }
     }

@@ -592,6 +592,7 @@ export function createGame(env) {
     on, off, hooks: hookList, dispatch, armFlags, refresh, hasHooks: () => hooks.size > 0 || tasks.some((t) => t.wait && t.wait.call !== undefined),
     press, tap, until, untilCall, spawn, frame, currentKeys, tasks,
     get keys() { return heldKeys; }, set keys(k) { heldKeys = keyMask(k); },
+    syncFrame(n) { frameNo = n; },
     get frameNo() { return frameNo; },
     lib, loadLib, compile, format, print, keyMask, hex,
     env,

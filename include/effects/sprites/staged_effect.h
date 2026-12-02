@@ -16,6 +16,7 @@ struct StagedEffect {
     u32 frame;
     u32 pendingScriptId;
     union {
+        struct ContactPosition point;
         u32 words[2];
         struct {
             u16 x, y, z, pad;

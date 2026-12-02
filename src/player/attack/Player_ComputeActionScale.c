@@ -1,7 +1,7 @@
 #include "global.h"
 #include "player/player.h"
 #include "objects/scene_object.h"
-#include "system/game_state/game_state.h"
+#include "system/solar/solar_level.h"
 s32 Div(s32, s32);
 u32 SunClock_GetPhase(void);
 static inline u32 Test(u32 *p, u32 mask)
@@ -20,10 +20,6 @@ static inline u32 FlagAt(void *object, u32 offset, u32 mask)
     field = (u32 *)(p + fieldOffset);
     bits = mask;
     return *field & bits;
-}
-static inline s32 ReadBonus(void)
-{
-    return gGameState->unk876;
 }
 static inline s32 SignedActionFlags(struct Player *p)
 {
@@ -47,7 +43,7 @@ s32 Player_ComputeActionScale(struct Player *p, struct SceneCollider *contact)
             scale += 13;
     }
     if (StateFlag(p, 2)) {
-        s32 bonus = ReadBonus();
+        s32 bonus = Solar_ReadLevel();
         if (bonus > 0)
             scale += bonus;
     }

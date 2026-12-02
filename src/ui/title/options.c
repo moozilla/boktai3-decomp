@@ -2,8 +2,9 @@
 #include "gba/io_reg.h"
 #include "engine/video/palette_pulse.h"
 
-void Options_UpdateScreen(struct OptionsScreen *p)
+void Options_UpdateScreen(void *task)
 {
+    struct OptionsScreen *p = task;
     s32 value;
     struct ScriptUtilityArguments message;
     struct SceneInputPackedPosition rect;
@@ -111,8 +112,9 @@ void Options_UpdateScreen(struct OptionsScreen *p)
     }
 }
 
-void Options_Destroy(struct OptionsScreen *p)
+void Options_Destroy(void *task)
 {
+    struct OptionsScreen *p = task;
     Anim_Remove(&p->rightArrow.sprite);
     Anim_Remove(&p->leftArrow.sprite);
     Anim_Remove(&p->cursor.sprite);
@@ -222,8 +224,8 @@ struct OptionsScreen *Options_Create(void)
 {
     struct OptionsScreen *r = Task_Create(0xb, sizeof(*r));
     if (r != 0) {
-        Task_SetCallbacks(r, (void (*)(void *))Options_UpdateScreen,
-                          (void (*)(void *))Options_Destroy);
+        Task_SetCallbacks(r, Options_UpdateScreen,
+                          Options_Destroy);
         if (Options_InitScreen(r) < 0) {
             Task_Kill(r);
             return 0;

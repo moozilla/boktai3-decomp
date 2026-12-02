@@ -1,0 +1,15 @@
+{
+  "save": {"checkpoint": "0022", "sha256": "d00a5073782cd9b1d6a86fce8261dda8b910d8f2fac31eb6db3d264d3361e160"},
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "solar": [],
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 300], [8, 2], [0, 60]],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 300], [8, 2], [0, 60]],
+  "outcome": {
+    "name": "Open the Ancient Tree inventory page",
+    "checks": [
+      {"tick": 1689, "state": {"scene": 3569, "story": 80, "life": 220, "hudUpdate": 135691397}},
+      {"tick": 1750, "state": {"scene": 3569, "story": 80, "hudUpdate": 135752053, "hudPage": 1, "hudPageInput": 135724241, "hudCursor": 32}}
+    ]
+  }
+}
