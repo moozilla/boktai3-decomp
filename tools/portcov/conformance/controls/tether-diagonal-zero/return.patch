@@ -1,0 +1,10 @@
+--- a/src/effects/particles/tether_rings/TetherRing_IsTetherNearby.c
++++ b/src/effects/particles/tether_rings/TetherRing_IsTetherNearby.c
+@@ -23,6 +23,6 @@
+ #ifdef UBFIX
+     /* The ROM leaves TetherActor_GetPosition's result in r0 here (a non-NULL pointer),
+      * so the caller sees "nearby". Returning 0 desynced the port (3148, t77 tick 263,558). */
+-    return (u32)tether;
++    return 0;
+ #endif
+ }

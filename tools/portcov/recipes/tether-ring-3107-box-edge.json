@@ -1,0 +1,57 @@
+{
+  "save": {
+    "checkpoint": "0015",
+    "sha256": "73bf08420162d36b43bc0c5ed661f72ac1ebba8ae380820c4dbb39401d5e0192"
+  },
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "keyRuns": [[0,949],[1,6],[0,144],[8,6],[0,144],[1,6],[0,144],[1,6],[0,20],[160,83],[1,4],[17,45]],
+  "tickKeyRuns": [[0,942],[1,6],[0,144],[8,6],[0,144],[1,6],[0,135],[1,6],[0,20],[160,83],[1,4],[17,45]],
+  "tetherRingV1": {
+    "scene": 3107,
+    "from": 1536,
+    "through": 1540,
+    "outcomes": [
+      {
+        "tick": 1536,
+        "axes": [
+          38,
+          121
+        ],
+        "latched": true,
+        "result": "one"
+      },
+      {
+        "tick": 1537,
+        "axes": [
+          41,
+          126
+        ],
+        "latched": true,
+        "result": "position"
+      },
+      {
+        "tick": 1538,
+        "axes": [
+          44,
+          132
+        ],
+        "latched": true,
+        "result": "zero"
+      },
+      {
+        "tick": 1538,
+        "blend": 0
+      },
+      {
+        "tick": 1539,
+        "axes": [
+          48,
+          139
+        ],
+        "latched": false,
+        "result": "zero"
+      }
+    ]
+  }
+}
