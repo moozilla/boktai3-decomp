@@ -36,6 +36,10 @@ const linkMenuFields = [scene, [game, 2, 0x870], [game, 2, 0x86e], [regionMenu, 
   [regionMenu, 4, 0x24], [regionMenu, 4, 0x108], [regionMenu, 4, 0x148],
   [regionMenu, 4, 0x144], [regionMenu, 4, 0x20c], [controller, 4]];
 const freshLinkFields = [...linkMenuFields, [0x030053f8, 4, 0x10], [0x030053f8, 1, 8]];
+// Read each pair of equipment slots as one word to fit the harness's 32 regions.
+const equipmentWords = (offset, count) => Array.from({ length: count }, (_, i) => [game, 4, offset + 4 * i]);
+const gunEquipmentFields = [scene, [game, 2, 0x54], ...equipmentWords(0x4c0, 6),
+  ...equipmentWords(0x828, 4), ...equipmentWords(0x78, 4), ...equipmentWords(0x90, 4)];
 const firstBootFields = [scene, [0x030053f8, 4, 4], [0x030053f8, 4, 0x18],
   [0x03005430, 4], [0x03005434, 2], [regionMenu, 4], [regionMenu, 4, 0x1c],
   [regionMenu, 1, 0x26], [regionMenu, 4, 0x6d8], [regionMenu, 4, 0x6fc], ...messageFields];
@@ -163,6 +167,19 @@ function readFreshLinkBattery(battery) {
     slot0Valid: valid(slot0), slot1Valid: valid(slot1) };
 }
 
+function gunEquipment(row) {
+  const signed = value => (value << 16) >> 16;
+  const slots = (start, end) => row.slice(start, end).flatMap(word => [word & 0xffff, word >>> 16]);
+  const frames = slots(2, 8);
+  const lenses = slots(8, 12).map(signed);
+  const quickFrames = slots(12, 16).map(signed);
+  const quickLenses = slots(16, 20).map(signed);
+  return { frames, lenses,
+    equippedFrames: quickFrames.filter(slot => slot >= 0).map(slot => frames[slot]),
+    equippedLenses: quickLenses.filter(slot => slot >= 0).map(slot => lenses[slot]),
+    activeLens: lenses[quickLenses[row[1]]] };
+}
+
 const cases = {
   'lane9-link-local': {
     fields: menuFields,
@@ -227,6 +244,21 @@ const cases = {
       return { sceneId, clears, textId: messageId(table, index) };
     },
     expected: { sceneId: 2293, clears: 0, textId: 5084 },
+  },
+  'lane9-gun-equipment-sort': {
+    fields: gunEquipmentFields,
+    polls: 2124,
+    outcome(rows) {
+      return { sceneId: rows.at(-1)[0], moved: gunEquipment(rows[2000]),
+        sorted: gunEquipment(rows.at(-1)) };
+    },
+    expected: {
+      sceneId: 4025,
+      moved: { frames: [1, 0, 5, 8, 10, 12, 3, 0, 0, 0, 0, 0], lenses: [0, 1, 2, 5, 3, -1, -1, -1],
+        equippedFrames: [1, 8, 10, 3], equippedLenses: [0, 2, 5, 3], activeLens: 3 },
+      sorted: { frames: [1, 3, 5, 8, 10, 12, 0, 0, 0, 0, 0, 0], lenses: [0, 1, 2, 3, 5, -1, -1, -1],
+        equippedFrames: [1, 3, 8, 10], equippedLenses: [0, 2, 3, 5], activeLens: 3 },
+    },
   },
   'lane9-rfu-no-adapter': {
     fields: menuFields,

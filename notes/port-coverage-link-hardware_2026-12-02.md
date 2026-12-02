@@ -16,6 +16,7 @@ incomplete run.
 | `lane9-link-unlock-input.json` | On bank 0086, enter the 16-button sequence in LINK. The menu accepts the last Start press and wraps its history index to zero. This bank already exposes all three choices. |
 | `lane9-link-unlock-fresh-save.json` | From erased EEPROM, write the first save, then use the sequence to add Crossover Battle 2. Continue and save again. The third choice survives the next soft reset on both engines. |
 | `lane9-record-book-sealed.json` | Continue checkpoint 0017, enter the guild through the San Miguel map, and inspect the Record Book. Both engines select the sealed message because the clear count is zero. |
+| `lane9-gun-equipment-sort.json` | Continue checkpoint 0034, move an equipped gun frame to an empty slot, then confirm Sort. Both engines compact and order the frames and lenses while retaining the equipped items and the active lens. |
 | `lane9-rfu-no-adapter.json` | Continue through the explanation and confirm the entry. The peer panel shows the local player and an empty remote slot. In scene 1652 the controller enters adapter setup at poll 2384, then wait-for-reset at 2385 with no adapter ID. The closing poll is 2540. |
 | `lane9-rfu-cancel.json` | Press B from that no-adapter state. The controller is destroyed and scene 1486 returns by closing poll 2569, with the Crossover selection retained. |
 | `lane9-bike-local.json` | Confirm Bike Battle from the LINK menu. At poll 1735, scene 6339 has a cable session in setup state 2 with no participants and no active record panel. |
@@ -83,6 +84,15 @@ Record Book at the top right calls procedure 2282, which selects text
 portcov-v3 agree through closing poll 3391. Every bank checkpoint has
 clear count zero. The Game Data and Crossover counter routes need a
 completed-game save.
+
+Checkpoint 0034 already holds lenses in order 0, 1, 2, 5, 3.
+In the equipment page's rearrange grid, move frame record 3 from slot 1
+to slot 6 (zero-based). Both engines report the gap and the moved frame
+at poll 2000. Confirming Sort orders the frames and lenses by poll 2122,
+and poll 2123 verifies the result and active lens 3. The v3 replay pairs
+`sub_0822E764`, `sub_0822E86C`, `sub_0822EB14`, and
+`SolarFruit_SortInventorySlots`. Replacing the final A with B
+preserves the gap and fails the outcome observer.
 
 ## Adapter and peer boundary
 
@@ -373,6 +383,7 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-local.json
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-no-save.json build/lane9/link-no-save
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-unlock-fresh-save.json build/lane9/link-unlock-fresh-save
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-record-book-sealed.json build/lane9/record-book-sealed
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-gun-equipment-sort.json build/lane9/gun-equipment-sort
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-unlock-input.json build/lane9/link-unlock-input
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-no-adapter.json build/lane9/rfu
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-cancel.json build/lane9/rfu-cancel-check
