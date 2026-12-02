@@ -145,6 +145,11 @@ including their health, position and attack phase. The first-break take
 forces the descent and steps outside its landing before it hits.
 The left-claw take waits for the right claw to commit to its grab,
 steps south, and strikes the left claw as it lowers again.
+The Pile Driver observation includes active generator count, remaining
+darkness, and the purification shadow's position, current state, target
+generator, and collider cooldown. A shadow shot counts when it imparts
+knockback.
+
 Clips play at normal speed. Most start at the first action caption in the
 measured segment and run for up to a minute. Full-battle clips use excerpts
 from across the encounter.

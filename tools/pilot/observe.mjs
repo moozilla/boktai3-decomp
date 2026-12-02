@@ -51,9 +51,12 @@ export function pileDriver(g) {
     id: subject.$addr, home: point(subject.home), state: subject.state,
     progress: subject.contactProgress, limit: subject.contactLimit, cooldown: subject.contactCooldown,
   }));
+  const r = panel.rig;
+  const rig = panel.initialMode === 1 ? { ...point(r.position), origin: point(r.origin), state: r.state,
+    phaseFrame: r.stateFrame, cooldown: r.colliderHold, target: r.selectedSubject } : null;
   return { id: panel.$addr, mode: panel.initialMode, phase: panel.effectState, phaseFrame: panel.effectFrame,
     center: point(panel.center), approach: point(panel.approachPosition), active: panel.activeCount,
-    subjects, darkness: g.$.gGameState?.unk618 };
+    subjects, darkness: g.$.gGameState?.unk618, rig };
 }
 
 export function enemies(g) {

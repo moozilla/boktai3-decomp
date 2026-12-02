@@ -620,3 +620,21 @@ and the damage collider position. The port records 1,308 function
 entries. The `portcov-v3` recipe agrees over 3,360 input polls and
 closes at (1128, 256, 2777) in scene 5846. The 14.5-second clip is
 `build/pilot/video/dark-castle-dual-armor.mp4`.
+
+## Pirate Island Pile Driver shadow
+
+Bank 0048 starts at the same story-146 setup as the generator
+take. Django recharges the gun to 250 before entering the arena
+in 6195. He circles southwest as the shadow moves to the south
+generator, then uses one shot to push it back over Trinity. He
+withdraws west while all four generators drain the darkness
+four times faster. The take closes with 1,580 of the starting
+3,500 darkness remaining and the shadow still over the coffin.
+
+Across the 645-frame opening, one shot connects. Django keeps all
+340 life, Trinity retains 1,200 HP, and the score records zero heals
+and zero measured exposure. The native witness checks the panel,
+shadow position and state, active generators, coffin HP and
+darkness for all 645 measured polls. The port records 1,515 entries.
+The complete `portcov-v3` movie agrees through 4,114 input polls.
+The 8.8-second clip is `build/pilot/video/pirate-pile-driver-shadow.mp4`.

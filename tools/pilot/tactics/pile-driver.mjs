@@ -47,3 +47,44 @@ export function* armPirateGenerators(p) {
     return panel?.active === 4 && panel.subjects.every(s => s.state === 4 && s.progress === s.limit);
   }, 100);
 }
+
+export function* enterPiratePurification(p) {
+  p.setSun(64);
+  if (!(yield* p.until(() => p.status().player?.sun > 0, 180))) return false;
+  p.caption('Refill the gun under the sunlight');
+  yield* p.hold('a', 48);
+  yield* p.wait(22);
+  const player = p.status().player;
+  if (player.energy !== player.maxEnergy) return false;
+  const approach = p.observe().pileDriver?.approach;
+  if (!approach || !(yield* p.walkTo(approach.x, approach.z, { frames: 95, tolerance: 22 }))) return false;
+  p.caption('Use the sunlight to start the purification');
+  yield* p.hold('a', 8);
+  for (let i = 0; i < 160; i++) {
+    const room = p.observe();
+    if (p.scene === 6195 && room.pileDriver?.mode === 1 && room.pileDriver.phase === 10 &&
+        room.player && !(room.player.flags & 0x40000)) return true;
+    if (room.dialogue.open) yield* p.tap('a', 16);
+    else yield* p.wait(16);
+  }
+  return false;
+}
+
+// The settled shadow drains four times faster over the coffin. Strike once
+// from southwest as it reaches the south generator, then withdraw west.
+export function* returnPirateShadow(p) {
+  const panel = () => p.observe().pileDriver;
+  if (!(yield* p.until(() => panel()?.rig?.state === 3 && panel().darkness <= 2198, 600))) return false;
+  p.caption('Circle south while the shadow is turning');
+  if (!(yield* p.walkTo(1725, 4020, { frames: 85, tolerance: 20 })) ||
+      !(yield* p.walkTo(990, 4010, { frames: 140, tolerance: 20 }))) return false;
+  if (!(yield* p.until(() => {
+    const driver = panel(), shadow = driver?.rig;
+    return shadow?.state === 4 && shadow.target === 3 && !shadow.cooldown && driver.darkness <= 2106;
+  }, 60))) return false;
+  p.caption('One shot sends the shadow back over Trinity');
+  yield* p.chargeAndShoot(panel().rig, 2, 10);
+  p.caption('Leave the line and let the four generators work');
+  yield* p.hold('up+left', 72);
+  return yield* p.until(() => panel()?.rig?.state === 2 && panel().darkness <= 1580, 100);
+}

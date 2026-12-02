@@ -9,6 +9,7 @@ import { romScript } from './record.mjs';
 import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
 import cloudArmorTake from './segments/dark-castle-cloud-armor.mjs';
 import pirateGenerators from './segments/pirate-pile-driver-generators.mjs';
+import pirateShadow from './segments/pirate-pile-driver-shadow.mjs';
 import ratatoskVolley from './segments/ratatosk-first-volley.mjs';
 import sabataSunlight from './segments/sabata-return-to-sun.mjs';
 import vanargandBreak from './segments/vanargand-first-break.mjs';
@@ -414,6 +415,26 @@ test('Pile Driver shots count only when a generator accepts the contact', {
       assert.equal(p.summary().strikes, 5);
       assert.equal(p.summary().connected, 4);
       assert.equal(p.observe().pileDriver.subjects[1].progress, 1);
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+test('Pile Driver shadow knockback counts as a contact and boosts the drain', {
+  skip: ![pirateShadow.save, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: pirateShadow.save, out });
+    host.run(function* (p) {
+      assert.ok(yield* pirateShadow.play(p));
+      const panel = p.observe().pileDriver;
+      assert.equal(panel.rig.state, 2);
+      assert.equal(panel.active, 4);
+      assert.equal(panel.darkness, 1580);
+      assert.equal(p.summary().connected, 1);
     });
   } finally {
     fs.rmSync(path.join(out, 'battery.sav'), { force: true });

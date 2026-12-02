@@ -260,6 +260,15 @@ class Pilot {
       }
       this.#strikes.generator = null;
     }, { exit: true });
+    g.on('PileDriverRig_ApplyContact', ([attack, , address]) => {
+      if (this.#attackFrom(attack) && !g.at(address, 'struct PileDriverRig').contactForce)
+        this.#strikes.rig = { attack, address };
+    });
+    g.on('PileDriverRig_ApplyContact', () => {
+      const hit = this.#strikes.rig;
+      if (hit && g.at(hit.address, 'struct PileDriverRig').contactForce) this.#hit(hit.attack);
+      this.#strikes.rig = null;
+    }, { exit: true });
 
     g.on('HealthBurstEffect_Create', ([addr]) => {
       if (this.metrics && own(addr)) this.metrics.healingItems++;
