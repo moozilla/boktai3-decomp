@@ -7,11 +7,11 @@ u8 *Script_GetPc(void);
 void Script_SetEntryProcedure(s32);
 s32 SceneLifecycle_LoadFromScript(void)
 {
-    u16 s = Script_GetValue();
-    gSceneTransitionFlags = 1;
-    if (Script_SeekToKeyword(0x6e) == 0 || (Script_GetPc() != 0 && Script_GetValue() == 0))
-        gSceneTransitionFlags |= 0x10;
-    Script_SetEntryProcedure((s16)s);
-    gGameState->unk5A4 = s;
+    u16 procedure = Script_GetValue();
+    gSceneTransitionFlags = SCENE_TRANSITION_LOAD_SCRIPT;
+    if (Script_SeekToKeyword('n') == 0 || (Script_GetPc() != 0 && Script_GetValue() == 0))
+        gSceneTransitionFlags |= SCENE_TRANSITION_BACKUP_REGIONS;
+    Script_SetEntryProcedure((s16)procedure);
+    gGameState->unk5A4 = procedure;
     return 0;
 }
