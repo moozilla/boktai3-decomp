@@ -72,6 +72,8 @@ class Pilot {
   #lastHazards = [];
   #projectiles = new Map();
   #lastProjectiles = [];
+  #forces = {};
+  #lastForces = {};
   #inDanger = false;
   #shotPlayer = 0;
   #shotColliders = [];
@@ -97,6 +99,34 @@ class Pilot {
       this.#readKeys.push(readPressedKeys(ram));
     });
     g.on('Collision_ProcessPairs', ([attackHead, targetHead]) => this.#contactAreas(attackHead, targetHead));
+
+    // Record the force that the game actually added. For example, the
+    // coffin can ignore a gust when the next terrain cell is uphill.
+    const windStrength = g.addr('gPlayerBackgroundState');
+    const trackForce = (routine, key, bodyDelta) => {
+      let before;
+      g.on(routine, ([address]) => {
+        before = g.u16(windStrength) ? bodyDelta(address) : null;
+      });
+      g.on(routine, () => {
+        if (!before) return;
+        const after = bodyDelta(before.address);
+        if (!after) return;
+        const x = after.x - before.x, z = after.z - before.z;
+        if (x || z) {
+          const previous = this.#forces[key] ?? { x: 0, z: 0 };
+          this.#forces[key] = { x: previous.x + x, z: previous.z + z };
+        }
+      }, { exit: true });
+    };
+    trackForce('Player_ApplyDirectionalForce', 'player', address => {
+      const p = g.$.gPlayers[0];
+      return p?.$addr === address ? { address, x: p.velocityX, z: p.velocityZ } : null;
+    });
+    trackForce('TetherActor_AdjustSlopeMovement', 'coffin', address => {
+      const t = g.$.gTetherActor;
+      return t?.$addr === address ? { address, x: t.movementDelta.x, z: t.movementDelta.z } : null;
+    });
 
     const own = addr => g.$.gPlayers[0]?.$addr === addr;
     g.on('Player_InitializeActionContact', ([addr]) => {
@@ -236,6 +266,7 @@ class Pilot {
     const state = structuredClone({
       metrics: this.metrics, strikes: this.#strikes, hazards: this.#hazards, lastHazards: this.#lastHazards,
       projectiles: this.#projectiles, lastProjectiles: this.#lastProjectiles,
+      forces: this.#forces, lastForces: this.#lastForces,
       inDanger: this.#inDanger, message: this.#message });
     return { reads: this.readFrames.slice(), keys: this.#readKeys.slice(), captions: this.captions.slice(), state };
   }
@@ -251,6 +282,8 @@ class Pilot {
     this.#lastHazards = state.lastHazards;
     this.#projectiles = state.projectiles;
     this.#lastProjectiles = state.lastProjectiles;
+    this.#forces = state.forces;
+    this.#lastForces = state.lastForces;
     this.#inDanger = state.inDanger;
     this.#message = state.message;
   }
@@ -280,8 +313,13 @@ class Pilot {
     const g = this.#g;
     const stage = this.#stages.get(this.scene) ?? {};
     const doors = (stage.doors ?? []).map(d => ({ ...d, allowed: !d.cond?.length || g.lib.conditionsAllow(d.cond) }));
+    const directionalForce = {
+      magnitude: this.u16('gPlayerBackgroundState'), angle: this.u16('gPlayerBackgroundMode'),
+      threshold: this.u16('gPlayerDirectionLatch'),
+      player: this.#lastForces.player ?? null, coffin: this.#lastForces.coffin ?? null,
+    };
     return { ...this.status(), enemies: enemies(g), ...sceneProps(g, doors), boxes: g.lib.boxes(),
-      hazards: this.#lastHazards, projectiles: this.#lastProjectiles,
+      hazards: this.#lastHazards, projectiles: this.#lastProjectiles, directionalForce,
       dialogue: dialogue(g, this.#message), menu: g.lib.menuState(), bags: g.$.gGameState && g.lib.bags() };
   }
 
@@ -323,6 +361,8 @@ class Pilot {
     this.#hazards = [];
     this.#lastProjectiles = [...this.#projectiles.values()];
     this.#projectiles.clear();
+    this.#lastForces = this.#forces;
+    this.#forces = {};
   }
 
   #contactAreas(attackHead, targetHead) {

@@ -53,6 +53,39 @@ test('ROM harness holds keys by input poll and splits a hold for a sensor change
 
 const fixture = ['build/saves/0023.sav', 'build/port/game/game.wasm', 'build/port/agent/types.json'];
 
+test('gust observations report the applied push to Django and Trinity and rewind with the movie', {
+  skip: !fixture.every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: fixture[0], out });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      const force = () => p.observe().directionalForce;
+      assert.equal(force().magnitude, 0);
+      assert.equal(force().player, null);
+      assert.equal(force().coffin, null);
+      p.checkpoint('before wind');
+      assert.ok(yield* p.until(() => force().player !== null, 1100));
+      const observed = force();
+      assert.equal(observed.magnitude, 8);
+      assert.equal(observed.angle, 64);
+      assert.equal(observed.threshold, 1);
+      assert.deepEqual(observed.player, { x: 0, z: 8 });
+      assert.deepEqual(observed.coffin, { x: 0, z: 8 });
+      p.rewind('before wind');
+      assert.equal(force().magnitude, 0);
+      assert.equal(force().player, null);
+      assert.equal(force().coffin, null);
+      assert.ok(yield* p.until(() => force().player !== null, 1100));
+      assert.deepEqual(force(), observed);
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
 test('a dash reports the L chord and the resulting movement', {
   skip: !fixture.every(file => fs.existsSync(file)),
 }, async () => {

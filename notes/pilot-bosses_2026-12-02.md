@@ -96,6 +96,15 @@ route draws 21 daylight hits. Neither ally takes damage. The
 12,431-poll projection agrees on the repaired port, and the extended
 native comparison agrees for all 9,650 polls after the gauge settles.
 
+The pilot can read the wind while choosing a route. In the first
+gust, the native magnitude is eight at angle 64. The game adds
+(0, +8) to the X/Z movement of both Django and Trinity. The observation
+tracks the movement added by the actual player and tether routines,
+including their terrain and eligibility checks. Rewinding to before
+the gust clears both contributions and the next replay reproduces
+them. The new replay witnesses also compare the published magnitude
+and angle against the original ROM.
+
 The full Nidhoggr interior duel starts from ordinary bank 0046 at scene
 4915. Walking straight to the south edge of Saber range gives enough time
 to attack before the grid is armed. One 127-damage hit closes the damage

@@ -66,7 +66,7 @@ behind the tether pointer. Specify `{ name, address, size }` for a scalar or
 | Interface | Purpose |
 |---|---|
 | `yield* p.continueSave()`, `p.status()` | Boot the original Continue menu and read player state. |
-| `p.observe()` | Position, facing, life, energy, sun gauge, equipment IDs, enemy health and phase, active hazard and projectile colliders, solar roots, door boxes, floor and hit switches, chests, tethered actor, dialog and HUD state. |
+| `p.observe()` | Position, facing, life, energy, sun gauge, equipment IDs, enemy health and phase, active hazard and projectile colliders, directional force, solar roots, door boxes, floor and hit switches, chests, tethered actor, dialog and HUD state. |
 | `p.tasks()`, `p.grid()`, `p.platforms()`, `p.read(symbolOrAddress, 'struct Type')`, `p.u16()`, `p.u32()` | Inspect tasks, terrain, moving-floor stops and passengers, and typed RAM. |
 | `p.blocks()`, `yield* p.pushBlock(name, 'west')` | Read movable blocks and push a chosen block from the opposite side. |
 | `yield* p.screenshot('frame.png')` | Save a PNG. Headless play previews the next neutral frame, then restores play, inputs, and metrics to the same spot. |
@@ -136,6 +136,11 @@ poll at that frame boundary. A headless session reports that a same-tick
 image is unavailable. Absent player or terrain values are null, and
 unmapped actor or dialog fields may be empty. The separate `screenshot`
 helper can still preview a headless frame.
+
+`directionalForce` reports the current native magnitude, angle and
+application threshold. Its `player` and `coffin` fields show the signed
+X/Z movement contributions the game applied during the latest completed
+frame. A null contribution means no push was applied to that actor.
 
 `act` returns the before and after state, observed keypad samples, elapsed
 input polls, outcome, stop reason, and gross damage when measuring. Keypad
