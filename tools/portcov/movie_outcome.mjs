@@ -69,22 +69,28 @@ export function movieOutcome(spec, polls) {
     offsets.set(name, rowBytes);
     rowBytes += bytes;
   }
+  const regionList = regions.join(',');
+  const sparseCommand = `tickdump ${DUMP} ${[...checks.keys()].join(',')} ${regionList}`;
+  // The harness consumes one line at a time in a 512-byte buffer.
+  const sparse = sparseCommand.length < 511;
 
   const port = new Map();
   function result(engine, read) {
+    let index = 0;
     for (const [tick, check] of checks) {
       for (const [field, expected] of check) {
-        const observed = read(tick, field);
+        const observed = read(tick, field, index);
         if (observed !== expected)
           return { status: 'outcome-failed', through: -1, outcome: spec.name,
             engine, tick, field, expected, observed: observed ?? null };
       }
+      index++;
     }
     return { outcome: spec.name };
   }
 
   return {
-    command: `tickdump ${DUMP} ${start}:${polls} ${regions.join(',')}`,
+    command: sparse ? sparseCommand : `tickdump ${DUMP} ${start}:${polls} ${regionList}`,
     clearRom(out) {
       fs.rmSync(path.join(out, `${DUMP}.bin`), { force: true });
     },
@@ -107,10 +113,10 @@ export function movieOutcome(spec, polls) {
       const onPort = result('port', (tick, field) => port.get(tick)?.get(field));
       if (onPort.status) return onPort;
       const rom = fs.readFileSync(path.join(out, `${DUMP}.bin`));
-      if (rom.length !== (polls - start) * rowBytes)
+      if (rom.length !== (sparse ? checks.size : polls - start) * rowBytes)
         throw new Error('Missing ROM movie-outcome observations');
-      return result('ROM', (tick, field) => {
-        const row = (tick - start) * rowBytes;
+      return result('ROM', (tick, field, index) => {
+        const row = (sparse ? index : tick - start) * rowBytes;
         const [owner, offset, bytes, signed] = fields[field];
         const pointer = rom.readUInt32LE(row + owners.get(owner));
         if (!readable(pointer, offset, bytes)) return;

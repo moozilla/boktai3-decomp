@@ -103,6 +103,8 @@ and the transitions that distinguish the outcome. Supported state fields are
 Callback values are original Thumb code words. An absent owner or missing
 sample fails the check. When a prefix diagnostic clips the closing poll, it
 omits the outcome checks from that diagnostic.
+The ROM harness records the listed outcome polls. Unusually large lists use
+a range dump so the command fits the harness's script line.
 
 An optional `commands` list adds staged-on-both operations. In the first
 version a command is `{"afterTick":1790,"op":"callproc","procedure":1}`.

@@ -32,10 +32,10 @@
 //   tick ADDR           the function holdt counts (hex), e.g. the game's input read
 //   fasttick ADDR       count at a Thumb literal load at entry or immediately after PUSH.
 //                       Samples can differ from tick in the stack written by PUSH.
-//   tickdump NAME FROM:TO ADDR:LEN[,ADDR+OFFSET:LEN,...]  append the regions to OUTDIR/NAME.bin at the
-//                       entry to each selected tick. ADDR+OFFSET follows a RAM pointer.
+//   tickdump NAME TICKS ADDR:LEN[,ADDR+OFFSET:LEN,...]  append the regions to OUTDIR/NAME.bin at the
+//                       entry to each selected tick (decimal FROM:TO, end exclusive, or a comma-separated list).
+//                       ADDR+OFFSET follows a RAM pointer.
 //                       "keyinput" reads the current KEYINPUT halfword through the bus.
-//                       entry of each tick FROM..TO-1 (counted from "tick"; decimal)
 //   (env BOKTAI3_KEY_TICK_PC=hex enables keypad-load counting during untraced frames)
 //   holdt KEYS N        hold keys (NONE for none) until ADDR has run N more times:
 //                       inputs keyed to game ticks, so lag frames do not shift them
@@ -75,6 +75,7 @@ typedef mColor color_t;
 #include <fcntl.h>
 #include <stdint.h>
 #include <ctype.h>
+#include <errno.h>
 
 #include "../studio/experiments/observe.h"
 #include "../studio/experiments/draw_trace.h"
@@ -335,9 +336,10 @@ static void poke(uint32_t addr, uint32_t size, uint32_t val) {
 static uint32_t until_pc;
 static int32_t until_lo, until_hi;
 static int until_hit;
-// tickdump: absolute tick count since "tick", and regions dumped at the entry of
-// ticks [tickdump_from, tickdump_to) (appended to OUTDIR/NAME.bin, one record per tick)
+// tickdump: one record per selected tick since "tick", in ascending tick order.
 static long tickdump_from = -1, tickdump_to = -1;
+static long tickdump_ticks[256]; // at most 256 decimal tokens can fit on a script line
+static size_t tickdump_count, tickdump_index;
 static struct { uint32_t addr, offset, len; int indirect, keyinput; } tickdump_r[32];
 static int tickdump_n;
 static FILE* tickdump_f;
@@ -347,8 +349,37 @@ static int tickdump_ram(uint32_t addr, uint32_t len) {
 	       (addr >= 0x03000000 && addr < 0x03008000 && len <= 0x03008000 - addr);
 }
 
+static int tickdump_schedule(const char* spec) {
+	tickdump_index = tickdump_count = 0;
+	if (!spec) return 0;
+	if (strchr(spec, ':')) {
+		int end = 0;
+		return sscanf(spec, "%ld:%ld%n", &tickdump_from, &tickdump_to, &end) == 2 &&
+		       !spec[end] && tickdump_from >= 0 && tickdump_to > tickdump_from;
+	}
+	long previous = -1;
+	for (const char* p = spec;;) {
+		char* end;
+		errno = 0;
+		long tick = strtol(p, &end, 10);
+		if (errno || end == p || tick <= previous ||
+		    tickdump_count == sizeof(tickdump_ticks) / sizeof(*tickdump_ticks))
+			return 0;
+		tickdump_ticks[tickdump_count++] = previous = tick;
+		if (!*end) return 1;
+		if (*end != ',') return 0;
+		p = end + 1;
+	}
+}
+
 static void tickdump_hit(void) {
-	if (!tickdump_f || tick_total < tickdump_from || tick_total >= tickdump_to) return;
+	if (!tickdump_f) return;
+	if (tickdump_count) {
+		while (tickdump_index < tickdump_count && tickdump_ticks[tickdump_index] < tick_total)
+			tickdump_index++;
+		if (tickdump_index == tickdump_count || tickdump_ticks[tickdump_index] != tick_total) return;
+		tickdump_index++;
+	} else if (tick_total < tickdump_from || tick_total >= tickdump_to) return;
 	for (int r = 0; r < tickdump_n; ++r) {
 		if (tickdump_r[r].keyinput) {
 			// The raw I/O image is updated by a keypad read and may hold the previous keys.
@@ -655,6 +686,7 @@ int main(int argc, char** argv) {
 			fast_tick_pc = 0;
 			tick_hits = 0;
 			tick_total = 0;
+			tickdump_index = 0;
 			if (cmd[0] == 'f' && !set_fast_tick(tick_pc)) {
 				fprintf(stderr, "fasttick needs a Thumb literal load at entry or after PUSH\n");
 				return 1;
@@ -692,14 +724,13 @@ int main(int argc, char** argv) {
 			if (tickdump_f) fclose(tickdump_f);
 			tickdump_f = fopen(path, "wb");
 			if (!tickdump_f) { perror(path); return 1; }
-			if (sscanf(a2, "%ld:%ld", &tickdump_from, &tickdump_to) != 2 ||
-			    tickdump_from < 0 || tickdump_to <= tickdump_from) {
-				fprintf(stderr, "invalid tickdump range: %s\n", a2);
-				return 1;
-			}
 			strtok(rest, " \t\r\n");
 			strtok(NULL, " \t\r\n");
-			strtok(NULL, " \t\r\n");
+			const char* schedule = strtok(NULL, " \t\r\n");
+			if (!tickdump_schedule(schedule)) {
+				fprintf(stderr, "invalid tickdump schedule: %s\n", schedule ? schedule : "");
+				return 1;
+			}
 			tickdump_n = 0;
 			for (char* t = strtok(NULL, ", \t\r\n"); t; t = strtok(NULL, ", \t\r\n")) {
 				unsigned addr = 0, offset = 0, len = 2;

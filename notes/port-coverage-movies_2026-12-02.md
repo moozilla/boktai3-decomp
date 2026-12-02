@@ -104,4 +104,10 @@ projection agreed through the closing poll and the outcome check rejected
 the interval. Paired-address totals and overlap with lane 1 belong to the
 combined ledger rerun.
 
+Sparse outcome sampling records the reviewed polls alone. The Bronze Armor
+outcome dump fell from 50,180 to 78 bytes and the t77 Sealed Prison dump fell
+from 408,408 to 112 bytes. Both before-and-after runs produced byte-identical
+continuous projection and execution maps. The ROM harness also verified that
+three selected input polls matched the corresponding rows from a range dump.
+
 [Recipes](../tools/portcov/recipes) · [Verifier](../tools/portcov/README.md)

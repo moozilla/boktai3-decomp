@@ -48,3 +48,33 @@ test('each engine must independently reach the expected outcome', t => {
   outcome.clearRom(dir);
   assert.equal(fs.existsSync(dump), false);
 });
+
+test('sparse outcomes decode one ordered row per selected poll', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'portcov-outcome-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const dump = path.join(dir, 'movie-outcome.bin');
+  const port = new DataView(new ArrayBuffer(game + 0x5a8));
+  port.setUint32(gameSlot, game, true);
+  const selected = [1, 400, 10000].map((tick, i) => ({ tick, state: { scene: 3949 + i } }));
+  const outcome = movieOutcome({ name: 'Area traversal', checks: selected }, 10001);
+  assert.match(outcome.command, /^tickdump movie-outcome 1,400,10000 /);
+
+  const rom = Buffer.alloc(8 * selected.length);
+  for (const [i, { tick, state }] of selected.entries()) {
+    port.setUint32(game + 0x5a4, state.scene, true);
+    outcome.capture(port, tick);
+    rom.writeUInt32LE(game, 8 * i);
+    rom.writeUInt32LE(state.scene, 8 * i + 4);
+  }
+  fs.writeFileSync(dump, rom);
+  assert.deepEqual(outcome.verify(dir), { outcome: 'Area traversal' });
+  rom.writeUInt32LE(3949, 12);
+  fs.writeFileSync(dump, rom);
+  assert.equal(outcome.verify(dir).tick, 400);
+});
+
+test('large schedules retain the range command', () => {
+  const checks = Array.from({ length: 300 }, (_, tick) => ({ tick, state: { scene: 3955 } }));
+  const outcome = movieOutcome({ name: 'Area traversal', checks }, checks.length);
+  assert.match(outcome.command, /^tickdump movie-outcome 0:300 /);
+});
