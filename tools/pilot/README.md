@@ -63,6 +63,11 @@ fields to the replay, such as health behind a boss singleton or the position
 behind the tether pointer. Specify `{ name, address, size }` for a scalar or
 `{ name, address, offset, size }` to follow a RAM pointer first.
 
+An optional `clipRanges` array selects excerpts for the captioned video.
+Each pair is a start frame and an exclusive end frame. A single start frame
+plays through the end of the take. The excerpts play at normal speed in
+movie order. The controller movie contains the full run.
+
 | Interface | Purpose |
 |---|---|
 | `yield* p.continueSave()`, `p.status()` | Boot the original Continue menu and read player state. |
@@ -105,6 +110,8 @@ The Nidhoggr recipe defeats the interior form by spacing each sword attack
 until its damage collider opens.
 The exterior recipes clear both waves between sweeps, then cross the
 temporary bridge to finish the weak points and reach the interior.
+The full-battle recipe continues from bank 0045 through the interior
+dialogue and duel. It records and scores the entire encounter in one movie.
 The typed Nidhoggr observation distinguishes the deck and interior forms.
 On deck it includes the current behavior, bridge phase, and each living
 part or weak point's position, HP and collider state.

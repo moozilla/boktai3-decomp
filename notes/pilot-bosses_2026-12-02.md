@@ -115,6 +115,14 @@ keeps all 320 life over the 279-frame fight. The neutral comparison let
 the grid populate and lost 15 life. Both the boss and its active minions
 are now in the typed pilot view.
 
+The deck victory can continue through the interior from bank 0045.
+The dialogue advances story 143 to 144 and returns control at the
+same position and Saber loadout as the later checkpoint. Django
+uses the same timed strikes. The whole run has 41 contacts in 41
+attempts and zero damage, exposure or healing through story 145.
+The original ROM agrees across 8,897 polls. Four captioned excerpts
+cover the deck cannons, weak points and interior duel.
+
 Independent input playback from boot agreed on the original ROM for
 4,363 polls in the Sabata extension and 2,175 in the Nidhoggr victory.
 The [recipe index](../tools/pilot/coverage.md) records exact closing

@@ -17,3 +17,9 @@ the damage collider. The selected approach and staggers kept the grid clear
 and removed all 1,198 HP in ten attacks. `NidhoggrDuel_UpdateDeathState`
 ran the completion scripts and returned Django to scene 4859 at story 145.
 The recipe preserves this authored approach and timing.
+
+From the bank 0045 deck victory, the landing at story 143 starts a
+dialogue sequence. Advance it with A and wait for story 144, control
+to return, and the boss to appear at 1,198 HP. The same center route
+works from that start. Enter promptly while the damage collider is
+open and before the first grid attack.

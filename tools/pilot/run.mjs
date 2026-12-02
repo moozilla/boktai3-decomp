@@ -49,8 +49,13 @@ if (command === 'replay') {
     const tmp = path.join(attempt, recipe.id + '.tmp.mp4');
     const start = run.captions.find(c => c.frame >= run.start)?.frame ?? run.start;
     const end = Math.min(run.frames, start + 3600);
+    const ranges = (recipe.clipRanges ?? [[start, end]]).map(([a, b = run.frames]) => [a, b]);
+    if (!ranges.length || ranges.some(([a, b], i) => !Number.isInteger(a) || !Number.isInteger(b) ||
+        a < 0 || a >= b || b > run.frames || (i > 0 && a < ranges[i - 1][1])))
+      throw new Error('Clip ranges must be ordered, non-overlapping frame intervals in the movie');
     const clip = spawnSync(process.execPath, ['tools/autopilot/video.mjs', movie, tmp,
-      '--clips', `${start}-${end}`, '--normal-speed', '--label', recipe.title, '--audio', '--caption-bar',
+      '--clips', ranges.map(([a, b]) => `${a}-${b}`).join(','), '--normal-speed',
+      '--label', recipe.title, '--audio', '--caption-bar',
       ...options],
       { stdio: 'inherit' });
     if (clip.error || clip.status !== 0) {

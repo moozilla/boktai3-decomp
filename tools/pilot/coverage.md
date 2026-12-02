@@ -156,6 +156,25 @@ all three presence bits. The ledger projection agrees over 2,175 polls.
 The standalone replay also checks Nidhoggr's exact HP and phase across
 the encounter. The normal-speed clip is `build/pilot/video/nidhoggr-duel.mp4`.
 
+## Nidhoggr full battle
+
+`pilot-nidhoggr-full-battle.json` starts from bank 0045 in scene 4906 at
+story 143. Django clears the deck waves, strikes both weak points, and
+goes inside. The interior duel starts when the dialogue releases movement
+and Nidhoggr has 1,198 HP. The same center-column approach and ten paced
+Saber strikes finish him.
+
+All 41 attacks connect across the four phases. Django takes zero damage
+in all three scenes, uses no healing, and overlaps no active attack
+volume in 7,122 player-present frames. The measured start is poll 1761.
+At closing poll 8896 both engines show scene 4859, story 145, saved and
+active life 320, position (1152, 768, 2688), neutral keys and all presence
+bits. The full projection agrees over 8,897 polls. The standalone proof
+also checks the cannon controls, both exterior HP groups and interior HP.
+
+The video is a 45.27-second selection of four full-speed excerpts from
+the uncut input movie. It is `build/pilot/video/nidhoggr-full-battle.mp4`.
+
 ## Nidhoggr deck cannons
 
 `pilot-nidhoggr-deck-cannons.json` loads ordinary bank 0045 in scene 4906

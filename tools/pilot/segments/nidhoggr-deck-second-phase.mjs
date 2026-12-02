@@ -9,7 +9,7 @@ export default {
   title: 'Nidhoggr - the second cannon phase',
   save: opening.save,
   witnesses: opening.witnesses,
-  *play(p) {
+  *play(p, { continuous = false } = {}) {
     if (!(yield* opening.play(p))) return false;
     const start = p.frame;
     const boss = () => p.read(bossAddress, 'struct Nidhoggr');
@@ -31,7 +31,8 @@ export default {
       return p.life === 320 && cannon().state === 3;
     };
 
-    p.beginSegment();
+    if (!continuous) p.beginSegment();
+    const before = p.summary();
     p.beginFight('Nidhoggr second cannon phase');
     p.caption('Step off the rail. A falling shot is aimed here');
     if (!(yield* walk(4450, 2700)) || !(yield* waitUntil(303))) return false;
@@ -65,6 +66,7 @@ export default {
     yield* p.wait(32);
     p.endFight(complete);
     const score = p.summary();
-    return complete && p.life === 320 && score.strikes === 7 && score.connected === 7;
+    return complete && p.life === 320 && score.strikes - before.strikes === 7 &&
+      score.connected - before.connected === 7;
   },
 };

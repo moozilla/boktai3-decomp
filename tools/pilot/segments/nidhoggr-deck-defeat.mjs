@@ -11,8 +11,8 @@ export default {
     { name: 'deck Nidhoggr bridge and vulnerability', address: bossAddress + 0x71bc, size: 3 },
     { name: 'deck Nidhoggr body group HP', address: bossAddress + 0x728a, size: 4 },
   ],
-  *play(p) {
-    if (!(yield* secondPhase.play(p))) return false;
+  *play(p, { continuous = false } = {}) {
+    if (!(yield* secondPhase.play(p, { continuous }))) return false;
     const start = p.frame;
     const boss = () => p.read(bossAddress, 'struct Nidhoggr');
     if (boss().mode !== 5 || boss().life !== 2535 || p.status().player?.weapon.sword !== 19) return false;
@@ -26,7 +26,8 @@ export default {
       return p.life === 320;
     };
 
-    p.beginSegment();
+    if (!continuous) p.beginSegment();
+    const before = p.summary();
     p.beginFight('Nidhoggr body and bridge');
     if (!(yield* walk(4420, 3070)) || !(yield* waitUntil(562))) return false;
     p.caption('Wait outside the bridge landing area');
@@ -58,6 +59,7 @@ export default {
     const complete = p.scene === 4915 && p.life === 320 && p.position?.x === 2944;
     p.endFight(complete);
     const score = p.summary();
-    return complete && p.frame - start <= 1700 && score.strikes === 20 && score.connected === 20;
+    return complete && p.frame - start <= 1700 && score.strikes - before.strikes === 20 &&
+      score.connected - before.connected === 20;
   },
 };
