@@ -38,6 +38,7 @@ incomplete run.
 | `lane9-first-boot-settings.json` | On an empty cartridge, complete the calibration timeout, edit the clock from 12:00 to 12:01, and accept Tokyo. Both engines write the first checksummed header with baseline 230 and region 6. |
 | `lane9-first-boot-empty-slots.json` | From an explicitly erased EEPROM, finish first boot and open Game Start. Both slot reads fail validation, and Up and Down leave New Game selected. The settings header remains the sole EEPROM write. |
 | `lane9-clock-february-common.json`, `lane9-clock-february-leap.json` | Increase the day from February 28 in the first-boot date editor. The 2007 clock wraps to February 1, and the 2008 clock accepts February 29. |
+| `lane9-clock-year-bounds.json` | Change the year on February 29, 2008. The editor clamps the day to 28, stops at 2099 and 2000 under held input, and writes February 28, 2000 to the game clock and outgoing RTC record. |
 
 The base ledger replay of the link recipes includes the original
 `TitleDisplay_Update` (081EAB64), `ModeMenu_Update` (081EB8E0),
@@ -471,6 +472,7 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-first-boot-sett
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-first-boot-empty-slots.json build/lane9/first-boot-empty-slots
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-february-common.json build/lane9/february-common
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-february-leap.json build/lane9/february-leap
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-year-bounds.json build/lane9/clock-year-bounds
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-bright-edge.diagnostic build/lane9/solar
 build/venv/bin/python tools/portcov/diagnostics/lane9_solar_timing.py
 build/venv/bin/python tools/portcov/diagnostics/lane9_vcount_compare.py
@@ -480,6 +482,9 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-write-readb
 
 The observer exits nonzero for the diagnostic differences on stock. Pass
 `--rom-only` to verify the original ROM outcome independently.
+The staged solar minimum and long exposure observers run the paired
+projection and the named check in one trace. Set `BOKTAI3_PORTCOV_MEASURE`
+and `BOKTAI3_HARNESS` to matching v3 tools when using an isolated build.
 To run the retimed Data Distribution movie, set `BOKTAI3_WASM` to the
 wasm built with the disconnected-SIO patch and pass the movie from the
 patch's companion directory to the same observer.

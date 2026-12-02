@@ -208,6 +208,25 @@ function exposureAtEnd(rows, [brighten, dim]) {
 }
 
 const cases = {
+  'lane9-clock-year-bounds': {
+    fields: [[0x03005430, 4], [0x03005460, 1], [0x03005462, 1],
+      [regionMenu, 4, 0x6d8], [regionMenu, 4, 0x6ec], [regionMenu, 4, 0x6f4]],
+    polls: 2449,
+    outcome(rows) {
+      const [startedDate, , , cursor, startedYear, startedDay] = rows[1303];
+      const [, , , , nonLeapYear, clampedDay] = rows[1304];
+      const [, , , , maxYear, maxDay] = rows[1780];
+      const [, , , , upperAfterHold] = rows[1810];
+      const [, , , , minYear, minDay] = rows[2345];
+      const [, , , , lowerAfterHold] = rows[2397];
+      const [date, rtcYear, rtcDay] = rows.at(-1);
+      return { startedDate, cursor, startedYear, startedDay, nonLeapYear, clampedDay, maxYear, maxDay,
+        upperAfterHold, minYear, minDay, lowerAfterHold, date, rtcYear, rtcDay };
+    },
+    expected: { startedDate: 0x20080229, cursor: 0, startedYear: 2008, startedDay: 29, nonLeapYear: 2009,
+      clampedDay: 28, maxYear: 2099, maxDay: 28, upperAfterHold: 2099, minYear: 2000, minDay: 28,
+      lowerAfterHold: 2000, date: 0x20000228, rtcYear: 0, rtcDay: 0x28 },
+  },
   'lane9-link-local': {
     fields: menuFields,
     polls: 2029,
