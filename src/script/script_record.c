@@ -113,7 +113,7 @@ s32 ScriptRecord_GetShortOption(void)
 {
     if (!gScriptRecordTable)
         return 0;
-    return ((struct ScriptOptions *)gScriptRecordTable)->shortOption;
+    return gScriptRecordTable->shortOption;
 }
 
 s32 ScriptRecord_FindByteModifier(struct ScriptByteEntry *out, s32 id)
