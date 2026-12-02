@@ -1,5 +1,6 @@
 #include "global.h"
 #include "monsters/armor/armor_action.h"
+#include "monsters/armor/scene_combat_actor.h"
 #include "player/player.h"
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
@@ -36,21 +37,21 @@ struct ArmorFacingAction6Actor {
 
 s32 Math_Atan2(s32, s32);
 
-void Armor_UpdateFacingAction6(struct ArmorFacingAction6Actor *p)
+void Armor_UpdateFacingAction6(struct SceneCombatActor *p)
 {
-    switch (p->b3d) {
+    switch (p->behaviorPhase) {
         case 0: {
-            s32 a = Math_Atan2(gGameState->positionX - p->a48, gGameState->positionZ - p->a4c);
-            a = (a + 0x20) & 0xc0;
-            if (p->b39 != a)
-                ActorController_StartTurn(p, a);
+            s32 angle = Math_Atan2(gGameState->positionX - p->navigation.referencePosition.x, gGameState->positionZ - p->navigation.referencePosition.z);
+            angle = (angle + 0x20) & 0xc0;
+            if (p->heading != angle)
+                ActorController_StartTurn(p, angle);
             else if (Armor_TryStartAction(p, 6))
-                p->b3d = 1;
+                p->behaviorPhase = 1;
             break;
         }
         case 1:
-            if (p->b40 == 0xff)
-                p->b3d = 0xff;
+            if (p->actionPhase == 0xff)
+                p->behaviorPhase = 0xff;
             break;
     }
 }
