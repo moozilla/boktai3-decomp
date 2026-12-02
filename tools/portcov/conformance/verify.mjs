@@ -12,6 +12,7 @@ const observers = {
   nidhoggrDuelGridV1: 'nidhoggr-duel',
   ratatoskDamageV1: 'ratatosk-damage',
   shopEquipmentTradeV1: 'shop-equipment',
+  skeletonRevivalV1: 'skeleton-revival',
   storyActorDialogueV1: 'story-actor-dialogue',
   tetherRingV1: 'tether-ring',
   tutorialOtenkoCurveV1: 'tutorial-otenko',
