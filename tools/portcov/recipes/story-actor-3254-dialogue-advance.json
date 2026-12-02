@@ -1,0 +1,56 @@
+{
+  "save": {
+    "checkpoint": "0014",
+    "sha256": "6bb26b6b83a2c693db65ed4bdcd9a3e6be09d80abe959d65a6f5e70c19dd7563"
+  },
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "keyRuns": [[0,949],[1,6],[0,144],[8,6],[0,144],[1,6],[0,144],[1,6],[0,199],[1,2]],
+  "tickKeyRuns": [[0,942],[1,6],[0,144],[8,6],[0,144],[1,6],[0,135],[1,6],[0,199],[1,2]],
+  "storyActorDialogueV1": {
+    "scene": 3254,
+    "from": 1398,
+    "through": 1589,
+    "outcomes": [
+      {
+        "tick": 1398,
+        "name": "wait"
+      },
+      {
+        "tick": 1398,
+        "name": "animation",
+        "animation": 14,
+        "mode": 2
+      },
+      {
+        "tick": 1400,
+        "name": "animation",
+        "animation": 14,
+        "mode": 0
+      },
+      {
+        "tick": 1401,
+        "name": "ack"
+      },
+      {
+        "tick": 1437,
+        "name": "text",
+        "id": 6028
+      },
+      {
+        "tick": 1437,
+        "name": "window"
+      },
+      {
+        "tick": 1437,
+        "name": "text",
+        "id": 6028
+      },
+      {
+        "tick": 1588,
+        "name": "text",
+        "id": 6029
+      }
+    ]
+  }
+}
