@@ -313,7 +313,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/codex-nidhoggr-cannon-conformance_2026-12-02.md](../notes/codex-nidhoggr-cannon-conformance_2026-12-02.md) | Nidhoggr cannon conformance in scene 4906 | #port #coverage #nidhoggr #verification | 2 |
 | [notes/codex-nidhoggr-duel-grid_2026-12-02.md](../notes/codex-nidhoggr-duel-grid_2026-12-02.md) | Nidhoggr duel grid patterns | #port #coverage #nidhoggr #verification | 1 |
 | [notes/codex-object-type-sweep_2026-11-26.md](../notes/codex-object-type-sweep_2026-11-26.md) | Object type recovery across the six object directories | #matching #types #tooling #phase3 | 4 |
-| [notes/codex-octopus-capture_2026-12-02.md](../notes/codex-octopus-capture_2026-12-02.md) | Octopus capture and throw | #port #coverage #octopus #verification | 1 |
+| [notes/codex-octopus-capture_2026-12-02.md](../notes/codex-octopus-capture_2026-12-02.md) | Octopus capture and throw | #port #coverage #octopus #verification | 2 |
 | [notes/codex-pile-trap-activation_2026-12-02.md](../notes/codex-pile-trap-activation_2026-12-02.md) | Pirate Island Pile Trap activation | #port #coverage #player #piletrap #verification | 1 |
 | [notes/codex-platform-and-otenko-recovery_2026-11-26.md](../notes/codex-platform-and-otenko-recovery_2026-11-26.md) | Moving platform and Otenko source recovery | #actors #types #matching #phase3 | 3 |
 | [notes/codex-player-minigame-recovery_2026-11-26.md](../notes/codex-player-minigame-recovery_2026-11-26.md) | Player and minigame source recovery | #player #minigames #types #matching #phase3 #tooling | 7 |
