@@ -52,7 +52,7 @@ void DarkGenerator_ShowInputGauge(struct ControlPanel *panel);
 void DarkGenerator_HideInputGauge(struct ControlPanel *panel);
 void DarkGenerator_ShowInteractionDisplay(struct ControlPanel *panel);
 void DarkGenerator_HideInteractionDisplay(struct ControlPanel *panel);
-void DarkGenerator_OnStartPromptComplete(struct ControlPanel *panel);
+void DarkGenerator_OnStartPromptComplete(void *context);
 void DarkGenerator_CallEndScript(struct ControlPanel *panel);
 void DarkGenerator_CallLimitScript(struct ControlPanel *panel);
 void DarkGenerator_BeginInteraction(void);

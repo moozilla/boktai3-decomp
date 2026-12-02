@@ -116,7 +116,7 @@ extern u32 gScriptedColliderManager;
 /* 0x02000594 */
 extern u16 gPlayerNotificationPending;
 /* 0x02000260 */
-extern u32 gSegmentDisplay;
+extern struct ControlPanel *gSegmentDisplay;
 /* 0x020001D0 */
 extern struct RecordMenu *gActiveRecordMenu;
 /* 0x03001734 */
