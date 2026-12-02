@@ -6,6 +6,11 @@
 #include "engine/video/display_sequence.h"
 #include "monsters/chase_actor.h"
 
+enum GhoulProbeApproachStep {
+    GHOUL_STEP_UNIT = 0x40,
+    GHOUL_PROBE_APPROACH_STEP_DIVISOR = 6,
+};
+
 enum GhoulDiscFlag {
     GHOUL_DISC_RETREAT_READY = 2, /* Set once the approach probe completes. */
 };
