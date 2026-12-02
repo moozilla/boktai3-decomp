@@ -452,13 +452,13 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
 
 void DarkGenerator_UpdateScreenBrightness(struct ControlPanel *unused)
 {
-    u16 *count = &gPlayers[0]->displaySegmentCount;
-    if (*count <= 3) {
-        REG_BLDCNT = 0xee;
-        REG_BLDY = (4 - *count) * 2;
+    struct Player *player = gPlayers[0];
+    if (player->displaySegmentCount <= 3) {
+        REG_BLDCNT = BLDCNT_EFFECT_DARKEN | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_BD;
+        REG_BLDY = (4 - player->displaySegmentCount) * 2;
     } else {
-        REG_BLDCNT = 0xae;
-        REG_BLDY = *count - 4;
+        REG_BLDCNT = BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_BD;
+        REG_BLDY = player->displaySegmentCount - 4;
     }
     REG_BLDALPHA = 0;
 }
