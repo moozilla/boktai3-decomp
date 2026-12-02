@@ -24,7 +24,7 @@ cache go in `build/portcov/`.
 | `ledger.tsv` | One row per symbol address, plus progress addresses without symbol rows. Lists port recipes, ROM agreement cutoffs and block counts. |
 | `SUMMARY.md` | Baseline and strict counts against both inventories, progress categories and per-recipe outcomes. |
 | `trace.tsv` | Compiled trace ID to source body and ROM address. Replacement rows show the recipes that ran them. |
-| `frontier.tsv` | Every unentered function, original-body availability, its nearest reached caller, a creator when known, and a recipe or verified save candidate. |
+| `frontier.tsv` | Every unentered function, original-body availability, its nearest reached caller, a creator when known, and a recipe or save candidate. The `creator_witness` column gives a strict replay and closing poll when the creator has one. |
 | `FRONTIER.md` | Ranked unentered groups, plus units where an existing port recipe can guide a strict witness. |
 
 ## What the counts mean
@@ -83,6 +83,8 @@ doors suggest starting points. Story and resource conditions can make a static
 door route infeasible. “Never called” indicates no recognized incoming
 reference or known creator. Treat it as a static lead when deciding whether a
 function can run.
+When a creator has a strict witness, the frontier lists that replay alongside
+any static save route. Start from the replay to reproduce the creator entry.
 
 ## Add or rerun a recipe
 

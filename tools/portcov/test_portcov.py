@@ -1,9 +1,11 @@
 """Small, deterministic checks for the ledger and frontier."""
 import base64
+import csv
 import os
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -117,6 +119,32 @@ class LedgerTests(unittest.TestCase):
 
 
 class FrontierTests(unittest.TestCase):
+    def test_creator_witness_requires_strict_entry(self):
+        functions = {address: rebuild.Function(name, 'Actors', 'Example', True, True)
+                     for address, name in [(1, 'Actor_Create'), (2, 'Actor_Update'),
+                                           (3, 'Actor_CreateOther'), (4, 'Actor_DestroyOther')]}
+        catalog = {'entries': [
+            {'key': '0001', 'name': 'First actor', 'address': '1', 'role': 'spawn',
+             'scenes': [], 'procedures': [10]},
+            {'key': '0003', 'name': 'Second actor', 'address': '3', 'role': 'spawn',
+             'scenes': [], 'procedures': [20]},
+        ]}
+        edges = {1: {2: (0, 'call')}, 3: {4: (0, 'call')}}
+        stages = SimpleNamespace(build=lambda: [])
+        with tempfile.TemporaryDirectory() as folder, patch.dict(sys.modules, {'stages': stages}), \
+                patch.object(frontier, 'graph', return_value=(edges, set())), \
+                patch.object(frontier, 'read_json', return_value=catalog), \
+                patch.object(frontier, 'rows', return_value=[]):
+            out = Path(folder)
+            frontier.write_frontier(out, functions, {}, {1: ['play'], 3: ['only-port']},
+                                    {1: 'play@10'}, {}, [], {1, 2, 3, 4})
+            with (out / 'frontier.tsv').open() as source:
+                rows = {r['function']: r for r in csv.DictReader(source, delimiter='\t')}
+            self.assertEqual(rows['Actor_Update']['creator_witness'], 'play@10')
+            self.assertEqual(rows['Actor_DestroyOther']['creator_witness'], '')
+            self.assertIn('`play` entered `Actor_Create` on both engines with agreement through poll 10.',
+                          (out / 'FRONTIER.md').read_text())
+
     def test_agreement_gap_ranking_uses_distinct_port_entries(self):
         def function(name, category, unit):
             return rebuild.Function(name, category, unit, True, True)
