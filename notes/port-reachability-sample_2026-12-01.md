@@ -973,3 +973,26 @@ life **384**, zero keys, and all three presence bits. Vanargand remains
 at **8,004 HP**. A separate sample matches all sixteen accessory slots
 and currency at each poll from **1700** through closing. The sample
 reads `02000710+160:20,02000710+7b0:2`.
+
+## Frontier follow-up — Coffin return after a floor trap
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-coffin-trap-bounce.json).
+Continue 0015 with the live coffin. Clear both Mummies in 3112, then
+return to 3107 for the coffin. Pull it forward through 3112, 3124,
+3141, 3148 and 3154. Release and regain the grip after the coffin
+struggles in the longer rooms. In scene 3161 pull it toward the
+floor trap at **(1152, 512, 896)**.
+
+The trap sends the player back to scene **3154**. The coffin
+disappears during transition at poll **9364** and returns at **9368**
+in state 8 at **(1152, 256, 896)** with display height offset
+**1,470**. Both engines enter the bounce update (0804CB4C) and
+ring emitter (08048BA8). The ring is emitted at **9418**. The
+coffin returns to state 0 at **9446** with the charge flag set.
+
+The `portcov-v3` replay agrees through poll **9595** at story
+**58**, player life **85**, player position **(1152, 256, 896)**,
+zero keys, and all three presence bits. The coffin's kind, position,
+state, animation offset and charge also agree at every poll from
+**9220** through closing. The raw samples read
+`02000488:4,02000488+1a:1,02000488+50:6,02000488+255:3,02000488+380:8,02000708+6e:1`.
