@@ -1,4 +1,4 @@
-# Ratatosk's first two attack sequences
+# Ratatosk's volleys and clones
 
 Tags: #port #coverage #ratatosk #play
 
@@ -34,3 +34,12 @@ sets the hit timer. When the first volley misses, he instead moves again
 and animates another volley. Approach the west side of the next path
 from (1948, 2310). Two hits from there pass the first health threshold.
 Leave south before the next volley spawns.
+
+The third orbit volley misses if Django crosses to (1940, 2490)
+before Ratatosk turns back east. Wait for him to finish that attack
+and begin his westbound move. Stop at (1350, 2495) rather than
+closing straight in. `Ratatosk_UpdateCloneAttack` closes the hurt
+collider during its windup. A combo lands before it closes, and a
+second lands when sequence 2 begins and the collider reopens. Retreat
+east before the clones cover the flank. Several closer approaches
+took 25 life as the clone animation advanced.

@@ -425,3 +425,19 @@ observation is scene 5965, story 170, position
 port records 1,308 function entries. See
 `build/pilot/video/ratatosk-orbit-counter.mp4` for the 7.37-second
 normal-speed clip.
+
+## Ratatosk clone counter
+
+`pilot-ratatosk-clone-counter.json` continues from the orbit take on
+bank 0065. Django stays northwest of the last orbit volley. From the
+north side of Ratatosk's west landing, he lands one combo before the
+clone windup, waits for the hurt collider to reopen, lands a second
+combo, and retreats east. Ratatosk loses 744 HP and ends at 1,937.
+All six strikes connect, with zero damage, exposure, or healing over
+451 fight polls. Django keeps his banked 372/410 life.
+
+The measured interval begins at poll 2728. All 463 native samples and
+the full 3,193-poll projection agree. At closing poll 3192 Django is in
+5965, story 170, at (1760, 512, 2496), with neutral keys and all three
+presence bits. The port records 1,326 function entries. See the
+7.73-second clip at `build/pilot/video/ratatosk-clone-counter.mp4`.

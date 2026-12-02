@@ -59,3 +59,24 @@ export function* counterOrbit(p) {
   p.caption('Retreat south as Ratatosk reaches his next health phase');
   return (yield* walk(2140, 2830)) && boss()?.healthPhase === 1;
 }
+
+export function* counterClones(p) {
+  const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Ratatosk');
+  const life = p.life;
+  const walk = function* (x, z) {
+    return (yield* p.walkTo(x, z, { frames: 125, tolerance: 20 })) && p.life === life;
+  };
+  p.caption('Stay northwest of the last orbit volley');
+  if (!(yield* walk(1940, 2490)) || !(yield* p.until(() => boss()?.phase === 2, 200))) return false;
+  p.caption('Follow his westward move from the north side');
+  if (!(yield* walk(1350, 2495)) ||
+      !(yield* p.until(() => boss()?.phase === 4 && boss().vulnerable, 85))) return false;
+  p.caption('Strike from the flank before the clone windup');
+  yield* p.strike(boss(), { combo: 3 });
+  if (p.life !== life || boss()?.life !== 2309 || boss().vulnerable) return false;
+  p.caption('Wait through the closed collider before swinging again');
+  if (!(yield* p.until(() => boss()?.phase === 4 && boss().vulnerable, 80))) return false;
+  p.caption('Land the second combo, then step away from the clones');
+  yield* p.strike(boss(), { combo: 3 });
+  return p.life === life && boss()?.life === 1937 && (yield* walk(1760, 2480));
+}
