@@ -14,8 +14,8 @@ export default scenario({
   s.expect(s.$.gSceneActorRegistryManager.field32, 'ambient registry actors').equals(0);
   s.expect(s.g.fn.SunClock_GetBaseHour(), 'RTC hour').equals(14);
   s.expect(s.g.fn.Solar_GetLevel(), 'initial solar gauge').equals(6);
-  s.expect(s.g.fn.Inventory_GetEquipmentId(s.$.gGameState.inventory[s.$.gGameState.unk50]), 'equipped sword').equals(0);
-  s.expect(s.$.gGameState.unk828[s.$.gGameState.slots88[4]], 'equipped Flame lens').equals(2);
+  s.expect(s.g.fn.Inventory_GetEquipmentId(s.$.gGameState.inventory[s.$.gGameState.itemSlot]), 'equipped sword').equals(0);
+  s.expect(s.$.gGameState.unk828[s.$.gGameState.auxiliarySlots[0]], 'equipped Flame lens').equals(2);
   s.expect(Array.from({ length: 16 }, (_, i) => s.g.fn.Inventory_GetItemId(i)).filter(id => id === 13).length,
     'Solar Fruit count').equals(3);
   const { x, y, z } = s.player.position;

@@ -1,0 +1,518 @@
+#!/usr/bin/env python3
+"""Replay committed coverage recipes, then write the ledger and frontier."""
+import argparse
+import base64
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import csv
+from dataclasses import dataclass
+import fcntl
+import gzip
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from recipe import stage_commands
+
+ROOT = Path(__file__).resolve().parents[2]
+TOOL = Path('tools/portcov')
+WORK = Path('build/portcov')
+GAME = Path('build/port/game')
+ARCHIVE = TOOL / 'recipes'
+BANK = WORK / 'bank'
+HARNESS = Path('build/emu/harness')
+FIXTURES = Path('port/tests/verify-movies.json')
+STOP = Path('build/STOP')
+PROJECTION = 'portcov-v1'
+BASELINE = (('Function symbols', 11384, 6756, 4705), ('C progress', 11810, 6847, 4753))
+
+
+@dataclass(frozen=True)
+class Function:
+    name: str
+    category: str
+    unit: str
+    progress: bool
+    symbol: bool
+
+
+def read_json(path):
+    return json.loads(path.read_bytes())
+
+
+def run(*args, **kwargs):
+    return subprocess.run(args, check=True, **kwargs)
+
+
+def atomic_write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temp = Path(stream.name)
+        stream.write(data)
+    temp.replace(path)
+
+
+def commit_paths(*paths):
+    dirty = run('git', 'diff', '--name-only', 'HEAD', '--', *paths, capture_output=True, text=True).stdout.splitlines()
+    if dirty:
+        raise ValueError('Commit recipe changes before measuring them: ' + ', '.join(dirty))
+    committed = [Path(p) for p in run('git', 'ls-tree', '-r', '--name-only', 'HEAD', '--', *paths,
+                                     capture_output=True, text=True).stdout.splitlines()]
+    for path in paths:
+        if path.is_file() and path not in committed:
+            raise ValueError(f'{path} is not committed')
+    return committed
+
+
+def inventory():
+    with Path('symbols/functions.csv').open(newline='') as source:
+        symbols = {int(r['addr'], 16): r['name'] for r in csv.DictReader(source)}
+    functions = {}
+    for category in read_json(Path('PROGRESS.json'))['categories']:
+        for unit in category['units']:
+            for name, addr, *_ in unit['functions']:
+                address = int(addr, 16)
+                functions[address] = Function(symbols.get(address, name), category['name'], unit['name'],
+                                              True, address in symbols)
+    with Path('symbols/progress_asm.csv').open(newline='') as source:
+        asm = [(int(r['start'], 16), int(r['end'], 16), r['name']) for r in csv.DictReader(source)]
+    for address in symbols.keys() - functions.keys():
+        unit = next((name for start, end, name in asm if start <= address < end), None)
+        functions[address] = Function(symbols[address], 'Intentional assembly' if unit else 'Unclassified',
+                                      unit or '', False, True)
+    return dict(sorted(functions.items()))
+
+
+def content_hash(paths, *values):
+    digest = hashlib.sha256(json.dumps(values, sort_keys=True, separators=(',', ':')).encode())
+    for p in sorted(set(paths)):
+        digest.update(os.fsencode(p) + b'\0' + hashlib.sha256(p.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def ensure_build(blocks, jobs, cached_only=False):
+    run('make', '-f', 'tools/emu/Makefile', str(HARNESS))
+    elf = Path('build/boktai3.elf')
+    if not elf.is_file():
+        raise ValueError('Supply build/boktai3.elf from the matching build or tools/worktree.sh --here')
+    wasm = GAME / ('game-blocks.wasm' if blocks else 'game.wasm')
+    trace = GAME / ('trace-blocks.json' if blocks else 'trace.json')
+    required = [wasm, trace, Path('build/port/agent/types.json')]
+    if blocks:
+        required.append(GAME / 'blocks.json')
+    inputs = [elf, Path('PROGRESS.json')]
+    for folder in ('src', 'include', 'port', 'symbols'):
+        inputs.extend(p for p in Path(folder).rglob('*') if p.suffix in {'.c', '.h', '.py', '.csv', '.ld'})
+    toolchain = [os.environ.get('WASM_LD'), os.environ.get('PORT_CC'), os.environ.get('PATH')]
+    key = content_hash(inputs, toolchain)
+    stamp = WORK / ('build-blocks.json' if blocks else 'build.json')
+    if stamp.exists() and all(p.is_file() for p in required):
+        try:
+            if read_json(stamp) == [key, content_hash(required)]:
+                return wasm, trace
+        except ValueError:
+            pass
+    if cached_only:
+        raise ValueError('Cached-only rebuild needs matching prepared binaries')
+    # Agent types use the default prepared headers even for a block build.
+    cmd = [sys.executable, 'port/build_game.py', '-j', str(jobs)]
+    run(*cmd, *(['--blocks'] if blocks else []))
+    run(sys.executable, 'port/agent/gametypes.py', '-j', str(jobs))
+    atomic_write(stamp, json.dumps([key, content_hash(required)]).encode())
+    return wasm, trace
+
+
+def load_bank():
+    path = TOOL / 'bank.json'
+    commit_paths(path)
+    run(sys.executable, 'tools/assets/saves.py', 'bank', '--make', str(BANK))
+    return {r['checkpoint']: r for r in read_json(path)}
+
+
+def save_for(spec, bank):
+    checkpoint = spec['checkpoint']
+    data = (BANK / f'{checkpoint}.sav').read_bytes()
+    if hashlib.sha256(data).hexdigest() != bank[checkpoint]['sha256']:
+        raise ValueError(f'Generated bank save {checkpoint} differs from the committed digest')
+    if 'solarBaseline' in spec:
+        data = spec['solarBaseline'].to_bytes(4, 'big') + data[4:]
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != spec.get('sha256', digest):
+        raise ValueError(f'Generated movie battery for {checkpoint} differs from the committed digest')
+    out = WORK / 'batteries' / f'{digest}.sav'
+    if not out.exists() or out.read_bytes() != data:
+        atomic_write(out, data)
+    return out
+
+
+def recipes(bank):
+    testbench = Path('tools/testbench')
+    dependencies = commit_paths(testbench, Path('tools/assets/saves.py'), Path('tests/saves/ShinBok2.sav'),
+                                Path('data/items.csv'))
+    movies = commit_paths(ARCHIVE)
+    commit_paths(FIXTURES)
+    cases = json.loads(run('node', TOOL / 'run.mjs', 'list', capture_output=True, text=True).stdout)
+    tracked = set(dependencies)
+    for module in dependencies:
+        if module.parent == testbench / 'examples' and module.suffix == '.mjs':
+            cases.append({'id': f'example/{module.stem}', 'module': str(module), 'label': module.stem})
+    common = [p for p in dependencies if p.parent != testbench / 'examples'
+              and p.suffix in {'.mjs', '.js', '.py', '.json', '.sav', '.csv'}]
+    for case in cases:
+        module = Path(case['module'])
+        if module not in tracked:
+            raise ValueError(f'{module} is not a committed scenario')
+        yield {**case, 'kind': 'scenario'}, [*common, module]
+    for path in movies:
+        if path.suffix != '.json':
+            continue
+        source = read_json(path)
+        spec = source.pop('save')
+        stage_commands(source)
+        save = save_for(spec, bank) if spec else None
+        yield {'id': f'auto/{path.stem}', 'kind': 'movie', 'movie': source,
+               'save': str(save) if save else None, 'checkpoint': spec['checkpoint'] if spec else None}, [path, *([save] if save else [])]
+    recordings = read_json(FIXTURES)
+    for name, case in recordings['cases'].items():
+        checkpoint = case['checkpoint']
+        save = save_for(bank[checkpoint], bank)
+        yield {'id': f'checkpoint/{name}', 'kind': 'movie', 'movie': recordings['movies'][case['movie']],
+               'save': str(save), 'checkpoint': checkpoint}, [save]
+    for checkpoint, spec in bank.items():
+        save = save_for(spec, bank)
+        yield {'id': f'bank/{checkpoint}', 'kind': 'movie',
+               'movie': recordings['movies']['smoke'],
+               'save': str(save), 'checkpoint': checkpoint, 'label': spec['label']}, [save]
+
+
+def movie_prefix(recipe, tick):
+    """Retain the frame inputs through the specified recorded input poll."""
+    movie = recipe.get('movie', {})
+    if 'skipPollFrames' not in movie or 'tickKeyRuns' in movie:
+        raise ValueError(f'{recipe["id"]} needs a movie with recorded poll frames for --through-tick')
+    frame_count = tick + 1
+    skipped = movie['skipPollFrames']
+    for frame in skipped:
+        if frame >= frame_count:
+            break
+        frame_count += 1
+    remaining = frame_count
+    keys = []
+    for key, length in movie['keyRuns']:
+        take = min(length, remaining)
+        keys.append([key, take])
+        remaining -= take
+        if not remaining:
+            break
+    if remaining:
+        raise ValueError(f'{recipe["id"]} ends before tick {tick}')
+    prefix = {
+        **movie,
+        'keyRuns': keys,
+        'skipPollFrames': [frame for frame in skipped if frame < frame_count],
+        'solar': [[frame, value] for frame, value in movie.get('solar', ()) if frame < frame_count],
+    }
+    if 'commands' in movie:
+        prefix['commands'] = [cmd for cmd in movie['commands'] if cmd['afterTick'] < tick]
+    return {**recipe, 'id': f'{recipe["id"]}/through-{tick}', 'movie': prefix}
+
+
+def cache_path(recipe, paths, runtime):
+    if recipe['kind'] == 'movie':
+        # The manifest already decoded and validated the committed movie.
+        # Recipe IDs and labels have no effect on a replay.
+        paths = [Path(recipe['save'])] if recipe['save'] else []
+        recipe = {key: recipe[key] for key in ('kind', 'movie', 'save')}
+    key = content_hash(paths, runtime, recipe)
+    return WORK / 'cache' / f'{key}.json.gz'
+
+
+def measure(recipe, cache, options, fresh, cached_only=False):
+    if cache.exists() and not fresh:
+        try:
+            return json.loads(gzip.decompress(cache.read_bytes())), True
+        except (OSError, ValueError):
+            pass
+    if cached_only:
+        raise ValueError(f'Missing or invalid cache record for {recipe["id"]}')
+    out = WORK / 'runs' / recipe['id']
+    result_path = out / 'measurement.json'
+    result_path.unlink(missing_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
+    start = time.monotonic()
+    timeout = 2400 if recipe['kind'] == 'movie' else 90
+    with (out / 'run.log').open('w') as log:
+        try:
+            run('node', TOOL / 'run.mjs', 'run', out, input=json.dumps({**recipe, 'portcov': options}),
+                text=True, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
+            data = read_json(result_path)
+        except (subprocess.SubprocessError, OSError, ValueError) as error:
+            return {'status': 'runner error', 'rom': {'status': 'error'}, 'error': str(error)}, False
+    data = {k: data[k] for k in ('status', 'kind', 'rom', 'firstTicks', 'blockHits', 'scenes', 'failure',
+                               'start', 'end', 'fault', 'frames', 'polls') if k in data}
+    data['elapsed'] = time.monotonic() - start
+    if 'firstTicks' in data and data.get('rom', {}).get('status') != 'error':
+        atomic_write(cache, gzip.compress(json.dumps(data, separators=(',', ':')).encode(), mtime=0))
+    return data, False
+
+
+def calculate(functions, measurements, block_map, trace_entries):
+    by_trace = {entry['trace']: entry for entry in trace_entries}
+    entered, replacements = defaultdict(list), defaultdict(list)
+    shortest = {}
+    union = 0
+    for name, data in sorted(measurements.items()):
+        rom = data.get('rom', {})
+        through = rom.get('through', -1)
+        credit = (data['status'] == 'pass' and data.get('kind') in {'play', 'staged-on-both'}
+                  and rom.get('status') == 'match' and rom.get('projection') == PROJECTION
+                  and through >= 1 and through + 1 == data.get('polls'))
+        shared = set(rom.get('entries', ())) if credit else set()
+        for trace, first in data.get('firstTicks', []):
+            entry = by_trace[trace]
+            address = entry['rom']
+            if not entry['original']:
+                replacements[trace].append(name)
+            elif address in functions:
+                entered[address].append(name)
+                if address in shared and first <= through:
+                    candidate = (through, name)
+                    if address not in shortest or candidate < shortest[address]:
+                        shortest[address] = candidate
+        if block_map and (hits := data.get('blockHits')):
+            union |= int.from_bytes(base64.b64decode(hits), 'little')
+    blocks = defaultdict(lambda: [0, 0])
+    if block_map:
+        for address, start, count in block_map['ranges']:
+            if address in entered:
+                blocks[address][0] += ((union >> start) & ((1 << count) - 1)).bit_count()
+                blocks[address][1] += count
+    agreed = {address: f'{name}@{through}' for address, (through, name) in shortest.items()}
+    return entered, agreed, blocks, replacements
+
+
+def pct(count, total):
+    return f'{100 * count / total:.2f}% ({count:,} / {total:,})' if total else '0.00% (0 / 0)'
+
+
+def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_enabled,
+                  trace_entries, replacements):
+    stream = io.StringIO(newline='')
+    rows = csv.writer(stream, delimiter='\t', lineterminator='\n')
+    rows.writerow(['address', 'function', 'category', 'unit', 'port_recipes',
+                   'rom_agreement_through_tick', 'blocks_run', 'blocks_total', 'under_half_blocks',
+                   'in_function_symbols', 'in_progress', 'evidence_kinds', 'rom_agreement_kind'])
+    for address, fn in functions.items():
+        observed, total = blocks.get(address, ('', ''))
+        witness = agreed.get(address, '')
+        kinds = {measurements[r].get('kind', 'port-only') for r in entered.get(address, ())}
+        rows.writerow([f'{address:08X}', fn.name, fn.category, fn.unit, ','.join(entered.get(address, ())),
+                       witness, observed, total,
+                       ('yes' if observed * 2 < total else 'no') if total else '',
+                       'yes' if fn.symbol else 'no', 'yes' if fn.progress else 'no',
+                       ','.join(sorted(kinds)), measurements[witness.rsplit('@', 1)[0]]['kind'] if witness else 'none'])
+    atomic_write(out / 'ledger.tsv', stream.getvalue().encode())
+    stream = io.StringIO(newline='')
+    rows = csv.writer(stream, delimiter='\t', lineterminator='\n')
+    rows.writerow(['trace_id', 'rom_address', 'body_kind', 'source', 'symbol', 'replacement_recipes'])
+    rows.writerows([f'{e["trace"]:08X}', f'{e["rom"]:08X}', 'original' if e['original'] else 'replacement',
+                    e['source'], e['symbol'], ','.join(replacements.get(e['trace'], ())) or 'none']
+                   for e in trace_entries)
+    atomic_write(out / 'trace.tsv', stream.getvalue().encode())
+    symbols = {addr for addr, f in functions.items() if f.symbol}
+    progress = {addr for addr, f in functions.items() if f.progress}
+    low = sum(hit * 2 < count for hit, count in blocks.values())
+    lines = ['# Source port coverage', '', 'Tags: #port #coverage #tooling', '',
+             f'- **Entered on the port:** {pct(len(symbols & entered.keys()), len(symbols))} of the function symbol inventory.',
+             f'- **Entered with ROM agreement:** {pct(len(symbols & agreed.keys()), len(symbols))} of the function symbol inventory.',
+             '', f'The C progress inventory is {pct(len(progress & entered.keys()), len(progress))} entered and '
+             f'{pct(len(progress & agreed.keys()), len(progress))} entered with agreement. '
+             f'The ledger includes all {len(functions):,} unique addresses from the two inventories.',
+             '', f'{len(replacements):,} shim or replacement trace IDs ran. Their evidence is listed in '
+             '[trace.tsv](trace.tsv).',
+             '', 'Strict agreement requires a completed `portcov-v1` interval, equality at every input poll, '
+             'and entry of the original body on each executor before the closing observation. '
+             'The ledger retains the shortest passing witness per function, measured in input polls.', '']
+    lines += ['| Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |',
+              '|---|---:|---:|---:|---:|']
+    for (label, old_total, old_port, old_agreed), addresses in zip(BASELINE, (symbols, progress)):
+        lines.append(f'| {label} | {pct(old_port, old_total)} | {pct(len(addresses & entered.keys()), len(addresses))} | '
+                     f'{pct(old_agreed, old_total)} | {pct(len(addresses & agreed.keys()), len(addresses))} |')
+    lines.append('')
+    if blocks_enabled:
+        lines += [f'**Under half their blocks run:** {low:,} entered functions. '
+                  'This counts pre-optimization LLVM IR blocks across the whole port run union.', '']
+    lines += ['| Category | Functions | Entered | With ROM agreement |',
+              '|---|---:|---:|---:|']
+    for category in dict.fromkeys(f.category for f in functions.values()):
+        addresses = {a for a, fn in functions.items() if fn.category == category}
+        lines.append(f'| {category} | {len(addresses):,} | {pct(len(addresses & entered.keys()), len(addresses))} | '
+                     f'{pct(len(addresses & agreed.keys()), len(addresses))} |')
+    corpus = [
+        ('Testbench', {'actor', 'menu', 'example'}),
+        ('Also checkpoint and bank movies', {'checkpoint', 'bank'}),
+        ('Also archived Autopilot', {'auto'}),
+    ]
+    port_union, rom_union = set(), set()
+    lines += ['', '## Coverage by recipe set', '',
+              'Counts are cumulative on the C progress inventory.', '',
+              '| Recipe set | Entered | Gain | With ROM agreement | Gain |',
+              '|---|---:|---:|---:|---:|']
+    for label, kinds in corpus:
+        selected = {key: value for key, value in measurements.items() if key.split('/', 1)[0] in kinds}
+        if not selected:
+            continue
+        port, rom, _, _ = calculate(functions, selected, None, trace_entries)
+        port_gain, rom_gain = len((port.keys() & progress) - port_union), len((rom.keys() & progress) - rom_union)
+        port_union.update(port.keys() & progress)
+        rom_union.update(rom.keys() & progress)
+        lines.append(f'| {label} | {pct(len(port_union), len(progress))} | +{100 * port_gain / len(progress):.2f} pp | '
+                     f'{pct(len(rom_union), len(progress))} | +{100 * rom_gain / len(progress):.2f} pp |')
+    statuses = Counter(data.get('rom', {}).get('status', 'unavailable') for data in measurements.values())
+    lines += ['', f'{len(measurements)} replays. ROM evidence: ' +
+              ', '.join(f'{n} {status}' for status, n in sorted(statuses.items())) + '.', '']
+    for name, data in sorted(measurements.items()):
+        rom = data.get('rom', {})
+        if changes := rom.get('changes'):
+            details = ', '.join(f'{field} (port `{values["port"]}`, expected `{values.get("rom", values.get("expected"))}`)'
+                                for field, values in changes.items())
+            lines.append(f'- `{name}` first differs at tick {rom["tick"]}, port frame {rom["frame"]}, in {details}.')
+    lines += ['', '| Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick |',
+              '|---|---|---|---:|---|---:|']
+    for name, data in sorted(measurements.items()):
+        rom = data.get('rom', {})
+        through = rom.get('through', -1)
+        lines.append(f"| `{name}` | {data.get('kind', 'port-only')} | {data['status']} | {len(data.get('firstTicks', []))} | "
+                     f"{rom.get('status', 'unavailable')} | {through if through >= 0 else '—'} |")
+    atomic_write(out / 'SUMMARY.md', ('\n'.join([*lines, ''])).encode())
+    return len(symbols & entered.keys()), len(symbols & agreed.keys())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('-j', '--jobs', type=int, default=4)
+    parser.add_argument('--entry-only', action='store_true', help='skip the optional block-instrumented build')
+    parser.add_argument('--fresh', action='store_true', help='rerun regardless of the recipe cache')
+    parser.add_argument('--cached-only', action='store_true', help='read the existing cache without starting replays')
+    parser.add_argument('--only', metavar='REGEX', help='diagnostic subset, written under build/portcov/partial')
+    parser.add_argument('--through-tick', type=int, metavar='TICK',
+                        help='with --only, stop archived movies after this zero-based recorded poll')
+    parser.add_argument('--out', type=Path, default=Path('coverage'))
+    args = parser.parse_args()
+    if not args.jobs > 0:
+        parser.error('--jobs must be positive')
+    if args.fresh and args.cached_only:
+        parser.error('--fresh and --cached-only are mutually exclusive')
+    if args.through_tick is not None and (args.through_tick < 0 or not args.only):
+        parser.error('--through-tick requires a nonnegative tick and --only')
+    if STOP.exists():
+        return 0
+    node = shutil.which('node')
+    if not node:
+        parser.error('node is required to run the source port')
+    if not args.only and not all(Path(name).is_file() for name in ('gen/code.s', 'gen/pointers.txt')):
+        parser.error('the frontier needs the matching disassembly from make disasm')
+    start = time.monotonic()
+    funcs = inventory()
+    bank = load_bank()
+    all_recipes = list(recipes(bank))
+    if args.only:
+        all_recipes = [(r, d) for r, d in all_recipes if re.search(args.only, r['id'])]
+        if not all_recipes:
+            parser.error('--only matched no recipes')
+    if args.through_tick is not None:
+        try:
+            all_recipes = [(movie_prefix(r, args.through_tick), d) for r, d in all_recipes]
+        except ValueError as error:
+            parser.error(str(error))
+    try:
+        wasm, trace = ensure_build(not args.entry_only, args.jobs, args.cached_only)
+    except ValueError as error:
+        parser.error(str(error))
+    manifest = read_json(trace)
+    if manifest['wasm_sha256'] != hashlib.sha256(wasm.read_bytes()).hexdigest():
+        raise ValueError('Trace provenance does not describe the selected wasm')
+    trace_entries = manifest['entries']
+    block_map = None if args.entry_only else GAME / 'blocks.json'
+    addresses = WORK / 'functions.json'
+    atomic_write(addresses, json.dumps([entry['trace'] for entry in trace_entries]).encode())
+    options = {'wasm': str(wasm), 'functions': str(addresses), 'trace': str(trace),
+               'blocks': str(block_map) if block_map else None}
+    os.environ['BOKTAI3_HARNESS'] = str(HARNESS.resolve())
+    dependencies = [wasm, addresses, HARNESS, Path('baserom.gba'), Path('build/port/agent/types.json'),
+                    Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs',
+                    Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'), Path('port/web/run-game.mjs'),
+                    Path('tools/autopilot/lib/rom.mjs')]
+    dependencies += [trace, TOOL / 'projection.mjs', *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
+    runtime = content_hash(dependencies, os.environ.get('NODE_OPTIONS'), os.environ.get('NODE_PATH'))
+    measurements = {}
+    cached = 0
+    replay_start = time.monotonic()
+
+    def replay(cache, group):
+        if STOP.exists():
+            return group, None, False
+        data, cache_hit = measure(group[0], cache, options, args.fresh, args.cached_only)
+        return group, data, cache_hit
+
+    # Start independent movies with the longest first to overlap ROM and port work.
+    all_recipes.sort(key=lambda item: -sum(n for _, n in item[0].get('movie', {}).get('keyRuns', [])))
+    groups = {}
+    for recipe, paths in all_recipes:
+        groups.setdefault(cache_path(recipe, paths, runtime), []).append(recipe)
+    try:
+        with ThreadPoolExecutor(args.jobs) as workers:
+            for future in as_completed([workers.submit(replay, key, group) for key, group in groups.items()]):
+                group, data, seen = future.result()
+                if data is None:
+                    continue
+                for recipe in group:
+                    measurements[recipe['id']] = data
+                cached += len(group) if seen else len(group) - 1
+                if not seen:
+                    ids = ', '.join(recipe['id'] for recipe in group)
+                    print(f"{ids} {data['status']}, ROM {data.get('rom', {}).get('status', 'unavailable')}, "
+                          f"{len(data.get('firstTicks', []))} entries", flush=True)
+    except ValueError as error:
+        if args.cached_only:
+            parser.error(str(error))
+        raise
+    if len(measurements) != len(all_recipes) or STOP.exists():
+        print(f'Stopped after {len(measurements)} / {len(all_recipes)} recipes. Completed cache entries remain.')
+        return 0
+    entered, agreed, blocks, replacements = calculate(
+        funcs, measurements, read_json(block_map) if block_map else None, trace_entries)
+    out = WORK / 'partial' if args.only else args.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out.parent) as folder:
+        staging = Path(folder)
+        counts = write_reports(staging, funcs, measurements, entered, agreed, blocks, bool(block_map),
+                               trace_entries, replacements)
+        if not args.only:
+            from frontier import write_frontier
+            write_frontier(staging, funcs, measurements, entered, bank, [recipe for recipe, _ in all_recipes])
+        out.mkdir(parents=True, exist_ok=True)
+        for report in staging.iterdir():
+            report.replace(out / report.name)
+    print(f'{len(measurements)} recipes, {cached} cached. {counts[0]:,} symbol functions entered, '
+          f'{counts[1]:,} with ROM agreement. Replay {time.monotonic() - replay_start:.1f}s, '
+          f'total {time.monotonic() - start:.1f}s.')
+    return int(any(data.get('rom', {}).get('status') == 'error' for data in measurements.values()))
+
+
+if __name__ == '__main__':
+    os.chdir(ROOT)
+    WORK.mkdir(parents=True, exist_ok=True)
+    with (WORK / 'rebuild.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit('A coverage rebuild is already running in this worktree')
+        sys.exit(main())

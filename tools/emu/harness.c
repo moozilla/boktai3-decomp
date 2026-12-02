@@ -46,6 +46,10 @@
 //   (env BOKTAI3_EXEC_ONLY=1 records executed addresses without ROM data reads)
 //   mark NAME           start a new coverage segment: subsequent coverage is
 //                       written to OUTDIR/cov-NAME.* in addition to the totals
+//   portcov-v1 N MODE   compare N input polls to OUTDIR/portcov-expected.bin
+//                       MODE is check or trace. Trace ends at the final observation.
+//   covcall TICK PROC   run Script_Call(PROC, NULL) on the first scheduler entry
+//                       after the zero-based input poll TICK
 
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
@@ -53,6 +57,7 @@
 #include <mgba/core/serialize.h>
 #include <mgba/gba/interface.h>
 #include <mgba/internal/arm/arm.h>
+#include <mgba/internal/arm/isa-inlines.h>
 #include <mgba-util/vfs.h>
 #if __has_include(<mgba-util/image.h>)  // mGBA 0.11 (tools/mgba/build_mgba.sh): savestates match Centaur's
 #include <mgba-util/image.h>
@@ -73,6 +78,7 @@ typedef mColor color_t;
 
 #include "../studio/experiments/observe.h"
 #include "../studio/experiments/draw_trace.h"
+#include "portcov_projection.h"
 
 #define ROM_SIZE 0x1000000
 
@@ -183,6 +189,22 @@ static uint32_t tick_pc, key_tick_pc;
 static bool count_key_ticks;
 static int tick_hits;
 static long tick_total;
+
+enum CovStatus { COV_RUNNING, COV_COMPLETE, COV_DIFFERENT, COV_ERROR };
+static struct {
+	FILE* expected;
+	FILE* observed;
+	long polls;
+	enum CovStatus status;
+	struct CovCall { long tick; unsigned procedure; }* calls;
+	unsigned count, applied;
+} cov;
+static void (*orig_illegal)(struct ARMCore*, uint32_t);
+
+static void h_illegal(struct ARMCore* c, uint32_t opcode) {
+	if (cov.expected) cov.status = COV_ERROR;
+	orig_illegal(c, opcode);
+}
 
 static inline void note_read(uint32_t addr, int width) {
 	if (!tracing || !rom_reader) return;
@@ -348,9 +370,64 @@ static void tickdump_hit(void) {
 }
 
 static void count_tick(void) {
+	if (cov.expected) {
+		if (cov.status) return;
+		uint8_t sample[PORTCOV_SAMPLE], expected[PORTCOV_SAMPLE];
+		if (!cov_project(core, sample) ||
+		    fread(expected, 1, sizeof(expected), cov.expected) != sizeof(expected) ||
+		    fwrite(sample, 1, sizeof(sample), cov.observed) != sizeof(sample)) {
+			cov.status = COV_ERROR;
+			return;
+		}
+		if (memcmp(sample, expected, sizeof(sample))) cov.status = COV_DIFFERENT;
+		else if (tick_total + 1 == cov.polls)
+			cov.status = cov.applied == cov.count && fgetc(cov.expected) == EOF && !ferror(cov.expected)
+			             ? COV_COMPLETE : COV_ERROR;
+	}
 	tickdump_hit();
 	tick_hits++;
 	tick_total++;
+}
+
+static uint32_t next_pc(void) {
+	return cpu->gprs[ARM_PC] - (cpu->executionMode == MODE_THUMB ? 2 : 4);
+}
+
+/* Run the original Thumb procedure dispatcher with the scheduler's live
+ * stack, and restore the caller's registers once the call returns. */
+static bool cov_call(unsigned procedure, uint32_t scheduler) {
+	struct ARMRegisterFile saved = cpu->regs;
+	cpu->gprs[0] = procedure;
+	cpu->gprs[1] = 0;
+	cpu->gprs[ARM_LR] = scheduler | 1;
+	cpu->gprs[ARM_PC] = 0x0821AD08; /* Script_Call */
+	ThumbWritePC(cpu);
+	for (unsigned budget = 0; budget < 2000000; ++budget) {
+		while (cpu->cycles >= cpu->nextEvent) cpu->irqh.processEvents(cpu);
+		uint32_t pc = next_pc();
+		if (pc == scheduler && cpu->executionMode == MODE_THUMB && cpu->gprs[ARM_SP] == saved.gprs[ARM_SP]) {
+			cpu->regs = saved;
+			cpu->gprs[ARM_PC] = scheduler;
+			ThumbWritePC(cpu);
+			return true;
+		}
+		if (pc == tick_pc) return false;
+		if (tracing) note_exec(pc);
+		ARMRun(cpu);
+	}
+	return false;
+}
+
+static void cov_scheduler(uint32_t pc) {
+	if (!cov.expected || pc != 0x0821A054 || cpu->executionMode != MODE_THUMB) return;
+	while (cov.applied < cov.count && cov.calls[cov.applied].tick < tick_total) {
+		struct CovCall call = cov.calls[cov.applied];
+		if (call.tick + 1 != tick_total || !cov_call(call.procedure, pc)) {
+			cov.status = COV_ERROR;
+			break;
+		}
+		cov.applied++;
+	}
 }
 
 static int set_fast_tick(uint32_t entry) {
@@ -369,7 +446,7 @@ static int set_fast_tick(uint32_t entry) {
 static void run_frames(int n) {
 	for (int f = 0; f < n; ++f) {
 		for (int i = 0; i < nfreeze; ++i) poke(freezes[i].addr, freezes[i].size, freezes[i].val);
-		if (!tracing && !nprobes && !until_pc && !draw_trace_active() &&
+		if (!tracing && !nprobes && !until_pc && !draw_trace_active() && cov.applied == cov.count &&
 		    (!tick_pc || fast_tick_pc ||
 		     (!tickdump_f && key_tick_pc && key_tick_pc == tick_pc + 6))) {
 			fast_tick_running = fast_tick_pc != 0;
@@ -377,6 +454,7 @@ static void run_frames(int n) {
 			core->runFrame(core);
 			fast_tick_running = 0;
 			count_key_ticks = false;
+			if (cov.status) return;
 			continue;
 		}
 		uint32_t frame = core->frameCounter(core);
@@ -387,7 +465,13 @@ static void run_frames(int n) {
 			while (cpu->cycles >= cpu->nextEvent) cpu->irqh.processEvents(cpu);
 			// Between steps PC points one instruction beyond the next one;
 			// cur_pc() is instead for in-instruction memory hooks.
-			uint32_t pc = cpu->gprs[15] - (cpu->executionMode == MODE_THUMB ? 2 : 4);
+			uint32_t pc = next_pc();
+			cov_scheduler(pc);
+			if (cov.status) return;
+			if (cov.expected && pc == tick_pc) {
+				count_tick();
+				if (cov.status) return;
+			}
 			if (tracing) note_exec(pc);
 			if (draw_trace_active())
 				draw_trace_step(pc, cpu->gprs[ARM_SP], cpu->gprs[ARM_LR], cpu->gprs[0], cpu->privilegeMode);
@@ -397,8 +481,9 @@ static void run_frames(int n) {
 			}
 			if (until_pc && pc == until_pc && (int32_t)cpu->gprs[0] >= until_lo && (int32_t)cpu->gprs[0] <= until_hi)
 				until_hit++;
-			if (tick_pc && pc == tick_pc) count_tick();
-			core->step(core);
+			if (!cov.expected && tick_pc && pc == tick_pc) count_tick();
+			if (cov.expected) ARMRun(cpu);
+			else core->step(core);
 		}
 	}
 }
@@ -528,6 +613,8 @@ int main(int argc, char** argv) {
 	const char* key_tick_env = getenv("BOKTAI3_KEY_TICK_PC");
 	if (key_tick_env) key_tick_pc = (uint32_t)strtoul(key_tick_env, NULL, 16);
 	orig = cpu->memory;
+	orig_illegal = cpu->irqh.hitIllegal;
+	cpu->irqh.hitIllegal = h_illegal;
 	cpu->memory.load32 = h_load32;
 	cpu->memory.load16 = h_load16;
 	cpu->memory.load8 = h_load8;
@@ -573,6 +660,31 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 		}
+		else if (!strcmp(cmd, "portcov-v1")) {
+			char* end;
+			char path[1024];
+			cov.polls = strtol(a1, &end, 10);
+			if (cov.expected || *end || cov.polls < 2 || !fast_tick_pc ||
+			    (strcmp(a2, "check") && strcmp(a2, "trace"))) return 1;
+			tracing = !strcmp(a2, "trace");
+			snprintf(path, sizeof(path), "%s/portcov-expected.bin", outdir);
+			cov.expected = fopen(path, "rb");
+			snprintf(path, sizeof(path), "%s/portcov-v1.bin", outdir);
+			cov.observed = fopen(path, "wb");
+			if (!cov.expected || !cov.observed) { perror("portcov-v1"); return 1; }
+		}
+		else if (!strcmp(cmd, "covcall")) {
+			char* end;
+			long tick = strtol(a1, &end, 10);
+			if (!cov.expected || *end || tick < 0 || tick >= cov.polls - 1 || tick_total ||
+			    (cov.count && tick < cov.calls[cov.count - 1].tick)) return 1;
+			unsigned long procedure = strtoul(a2, &end, 10);
+			if (*end || !procedure || procedure > 65535) return 1;
+			struct CovCall* calls = realloc(cov.calls, (cov.count + 1) * sizeof(*calls));
+			if (!calls) return 1;
+			cov.calls = calls;
+			cov.calls[cov.count++] = (struct CovCall){ tick, procedure };
+		}
 		else if (!strcmp(cmd, "tickdump")) {
 			// Ticks are decimal. Addresses, offsets and lengths are hex.
 			char path[1024], *rest = line;
@@ -616,8 +728,11 @@ int main(int argc, char** argv) {
 			int want = atoi(a2), f = 0;
 			core->setKeys(core, strcmp(a1, "NONE") ? parse_keys(a1) : 0);
 			tick_hits = 0;
-			while (tick_pc && tick_hits < want && f < want * 60 + 600) { run_frames(1); ++f; }
-			if (tick_hits < want) fprintf(stderr, "holdt: %d of %d ticks\n", tick_hits, want);
+			while (tick_pc && !cov.status && tick_hits < want && f < want * 60 + 600) { run_frames(1); ++f; }
+			if (tick_hits < want && cov.status != COV_DIFFERENT) {
+				fprintf(stderr, "holdt: %d of %d ticks\n", tick_hits, want);
+				if (cov.expected) cov.status = COV_ERROR;
+			}
 		}
 		else if (!strcmp(cmd, "tap")) { core->setKeys(core, parse_keys(a1)); run_frames(2); core->setKeys(core, 0); run_frames(8); }
 		else if (!strcmp(cmd, "shot")) {
@@ -699,6 +814,14 @@ int main(int argc, char** argv) {
 		}
 		else if (!observe_command(line) && !draw_trace_command(core, outdir, line)) { fprintf(stderr, "unknown command %s\n", cmd); return 1; }
 		fprintf(stderr, "[frame %u] %s %s %s\n", core->frameCounter(core), cmd, a1, a2);
+		if (cov.status) break;
+	}
+	if (cov.expected) {
+		if (fclose(cov.expected) || fclose(cov.observed)) return 1;
+		printf("portcov-v1 %s %ld %u\n",
+		       cov.status == COV_COMPLETE ? "complete" : cov.status == COV_DIFFERENT ? "different" : "error",
+		       tick_total, cov.applied);
+		free(cov.calls);
 	}
 	end_segment();
 	observe_close();

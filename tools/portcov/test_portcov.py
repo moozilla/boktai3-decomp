@@ -1,0 +1,141 @@
+"""Small, deterministic checks for the ledger and frontier."""
+import base64
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+import frontier
+import rebuild
+from import_movies import key_runs
+
+sys.path.insert(0, str(Path('port/core').resolve()))
+import block_coverage
+from recipe import stage_commands
+from port.build_game import add_hooks
+
+
+class LedgerTests(unittest.TestCase):
+    def test_strict_union_and_shortest_witness(self):
+        trace = [{'trace': k, 'rom': k, 'original': True} for k in (1, 2, 3)]
+        trace.append({'trace': 100, 'rom': 2, 'original': False})
+        long = {'status': 'pass', 'kind': 'play', 'polls': 4, 'firstTicks': [[1, 2], [2, 4], [100, 0]],
+                'rom': {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 3, 'entries': [1, 2]},
+                'blockHits': base64.b64encode(b'\x03').decode()}
+        short = {'status': 'pass', 'kind': 'staged-on-both', 'polls': 2, 'firstTicks': [[1, 0], [3, 0]],
+                 'rom': {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1]}}
+        unverified = {**short, 'status': 'fault'}
+        cases = {'long': long, 'short': short, 'unverified': unverified}
+        report = rebuild.calculate({1, 2, 3}, cases, {'ranges': [[1, 0, 5], [2, 5, 3]]}, trace)
+        entered, agreed, blocks, replacements = report
+        self.assertEqual(dict(entered), {1: ['long', 'short', 'unverified'], 2: ['long'], 3: ['short', 'unverified']})
+        self.assertEqual(agreed, {1: 'short@1'})
+        self.assertEqual(dict(blocks), {1: [2, 5], 2: [0, 3]})
+        self.assertEqual(dict(replacements), {100: ['long']})
+        repeated = rebuild.calculate({1, 2, 3}, {**cases, 'zz-duplicate': short}, None, trace)
+        self.assertEqual(repeated[0].keys(), entered.keys())
+        self.assertEqual(repeated[1], agreed)
+        self.assertEqual(rebuild.calculate({1, 2, 3}, {'unverified': unverified}, None, trace)[1], {})
+
+    def test_content_hash_changes_per_recipe(self):
+        with tempfile.TemporaryDirectory() as folder:
+            one, two = (Path(folder) / name for name in ('one', 'two'))
+            one.write_text('left')
+            two.write_text('right')
+            original = rebuild.content_hash([one], 'runtime')
+            other = rebuild.content_hash([two], 'runtime')
+            one.write_text('up')
+            self.assertNotEqual(original, rebuild.content_hash([one], 'runtime'))
+            self.assertEqual(other, rebuild.content_hash([two], 'runtime'))
+            self.assertNotEqual(other, rebuild.content_hash([two], 'runtime changed'))
+
+    def test_identical_movies_share_a_replay(self):
+        one = {'id': 'auto/one', 'kind': 'movie', 'save': None, 'movie': {'keyRuns': [[0, 3]]}}
+        duplicate = {**one, 'id': 'auto/two', 'label': 'duplicate'}
+        changed = {**one, 'movie': {'keyRuns': [[1, 3]]}}
+        self.assertEqual(rebuild.cache_path(one, [], 'runtime'), rebuild.cache_path(duplicate, [], 'runtime'))
+        self.assertNotEqual(rebuild.cache_path(one, [], 'runtime'), rebuild.cache_path(changed, [], 'runtime'))
+
+    def test_archive_run_encoding(self):
+        self.assertEqual(key_runs([0, 0, 3, 0, 0, 0]), [[0, 2], [3, 1], [0, 3]])
+        self.assertEqual(key_runs([]), [])
+
+    def test_movie_prefix_keeps_the_inputs_through_the_requested_poll(self):
+        recipe = {
+            'id': 'auto/fixture',
+            'save': 'fixture.sav',
+            'movie': {'keyRuns': [[0, 4], [1, 5]], 'skipPollFrames': [0, 2, 5],
+                      'solar': [[0, 12], [4, 32], [7, 50]]},
+        }
+        prefix = rebuild.movie_prefix(recipe, 3)  # observed frames 1, 3, 4 and 6
+        self.assertEqual(prefix, {
+            'id': 'auto/fixture/through-3',
+            'save': 'fixture.sav',
+            'movie': {'keyRuns': [[0, 4], [1, 3]], 'skipPollFrames': [0, 2, 5],
+                      'solar': [[0, 12], [4, 32]]},
+        })
+        self.assertEqual(recipe['movie']['keyRuns'], [[0, 4], [1, 5]])
+        with self.assertRaisesRegex(ValueError, 'ends before tick 6'):
+            rebuild.movie_prefix(recipe, 6)
+
+    def test_stage_commands_use_the_documented_order_and_shape(self):
+        call = {'afterTick': 3, 'op': 'callproc', 'procedure': 1}
+        self.assertEqual(stage_commands({}), [])
+        self.assertEqual(stage_commands({'commands': [call, {**call, 'procedure': 2}]}),
+                         [call, {**call, 'procedure': 2}])
+        with self.assertRaisesRegex(ValueError, 'nondecreasing'):
+            stage_commands({'commands': [call, {**call, 'afterTick': 2}]})
+        with self.assertRaisesRegex(ValueError, 'procedure ID'):
+            stage_commands({'commands': [{**call, 'procedure': 0}]})
+
+
+class FrontierTests(unittest.TestCase):
+    def test_nearest_reached_caller_and_edge_preference(self):
+        edges = {1: {3: (2, 'callback')}, 2: {3: (0, 'call')}, 3: {4: (0, 'call')}, 4: {3: (0, 'call')}}
+        distances, parents = frontier.nearest_paths(edges, {1, 2})
+        self.assertEqual(distances[4], (2, 0, 2))
+        self.assertEqual(parents[3], (2, 'call'))
+        self.assertNotIn(5, distances)
+
+    def test_routes_obey_door_direction(self):
+        routes = frontier.nearest_scenes({10: {20}, 20: {30}, 30: {40}, 50: {30}}, {30})
+        self.assertEqual(routes, {10: (10, 20, 30), 20: (20, 30), 30: (30,), 50: (50, 30)})
+
+
+class BlockTests(unittest.TestCase):
+    def test_sites_after_phis_and_once_per_block(self):
+        ir = """define i32 @example(i32 %x) {
+entry:
+  br label %merge
+merge:
+  %r = phi i32 [ %x, %entry ]
+  ret i32 %r
+}
+define i32 @helper() {
+  ret i32 0
+}
+"""
+        out, ranges, end = block_coverage.instrument(ir, {'example': 0x08001001}, {'example': 'unit'}, 'unit', 6)
+        self.assertEqual(ranges, [(0x08001000, 6, 2)])
+        self.assertEqual(end, 8)
+        self.assertIn('entry:\n  store i8 1', out)
+        self.assertIn('%r = phi i32 [ %x, %entry ]\n  store i8 1', out)
+        self.assertEqual(out.count('store i8 1'), 2)
+
+    def test_original_and_replacement_at_same_debugger_address_have_distinct_ids(self):
+        address = 0x08248930
+        addresses = {'Original': address | 1, 'AliasShim': address | 1}
+        owner = {'Original': 'src/lib.c', 'AliasShim': 'port/shim.c'}
+        original_units, trace = {address: 'src/lib.c'}, {}
+        for name, unit in reversed(list(owner.items())):
+            ir = f'define void @{name}() {{\n  ret void\n}}\n'
+            out = add_hooks(ir, addresses, owner, unit, original_units, trace, False)
+            self.assertIn('port_hook_enter_replacement' if name == 'AliasShim' else 'port_hook_enter(i32', out)
+        self.assertEqual({entry['rom'] for entry in trace.values()}, {address})
+        self.assertEqual(trace[address]['symbol'], 'Original')
+        self.assertTrue(trace[address]['original'])
+        self.assertFalse(trace[0x083F0000]['original'])
+
+
+if __name__ == '__main__':
+    unittest.main()
