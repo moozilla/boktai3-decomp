@@ -614,3 +614,20 @@ manager already live and Otenko absent. Both engines create mode-7
 body 40190 at (896, 288, 1980), then settle it to (896, 256, 1980).
 Both fresh omitted controls keep it absent through poll 1903, before
 the natural cutscene runs.
+
+## Dark Loans work result
+
+[The work result replay](../tools/portcov/recipes/dark-loans-generator-result.json)
+uses the same documented overdue 0032 battery as the generator arrival.
+It lets every arrival and prompt callback run naturally. The alternating
+A and Left inputs drive the live treadmill and exhaust the work balance.
+The original task leaves work after poll 3916 and opens its ending
+presentation. The natural port observation calls `1006(0)` from
+`DarkGenerator_CallEndScript` at poll 4006.
+
+The recipe dispatches that same scalar callback once after poll 3977,
+while the ending presentation is already in progress and the player is
+at (896, 384, 1408). Both engines run the native result movement and
+reach (960, 320, 1408) by poll 3985. Both fresh controls retain the start
+position through the closing poll 3998, before the native result timer.
+The movie stores one controller sequence plus the recorded no-poll frames.
