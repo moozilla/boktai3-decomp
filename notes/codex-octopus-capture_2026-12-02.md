@@ -18,4 +18,12 @@ life to 143 at poll 1876. The movie closes at 1877.
 Waiting at the entrance in place of the approach leaves Django
 untouched. The observer rejects that control because no Octopus attacks.
 
-Run `node tools/portcov/conformance/verify.mjs '^octopus-4855-capture'`.
+The [retreat movie](../tools/portcov/recipes/octopus-4855-missed-grab.json)
+uses the same approach and holds Up+Right for 55 polls starting at 1590,
+just after windup. The same Octopus runs the missed-grab recovery for
+19 updates beginning at 1626. Django keeps all 320 HP and reaches z 2564.
+The two approaches first diverge in capture at 1622, when the stationary
+player receives a position request and the retreating player continues
+under controller input. Omitting this retreat fails the recovery outcome.
+
+Run `node tools/portcov/conformance/verify.mjs '^octopus-4855-'`.

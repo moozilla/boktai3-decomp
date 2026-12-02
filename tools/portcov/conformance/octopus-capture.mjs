@@ -1,4 +1,4 @@
-// Link a native Octopus's capture, hold and throw to Django's displacement and damage.
+// Compare a native Octopus's grab or miss and the resulting player state.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,6 +13,7 @@ const PHASES = [
   ['hold', 0x080ea064], // Octopus_UpdateHold
   ['throw', 0x080ea410], // Octopus_ThrowCapturedTarget
   ['release', 0x080ea65c], // Octopus_ReleaseCapturedTarget
+  ['recovery', 0x080e9f88], // SceneActorReaction_PlayEntry17
 ];
 const RETURN_PHASES = new Map([
   [0x080e9e25, 'attack'],
@@ -27,7 +28,6 @@ function phaseTimeline(events, watch) {
   assert(octopus, 'The Octopus never attacked');
   assert(events.some(event => event.name === 'init' && event.owner === octopus), 'The attacking Octopus was never initialized');
   const player = active.find(event => event.name === 'request')?.owner;
-  assert(player, 'No player position request during capture');
   return active.map(({ tick, name, owner, phase, animation }) => {
     if (name === 'request') {
       assert.equal(owner, player, 'Capture requests used different players');
@@ -39,15 +39,13 @@ function phaseTimeline(events, watch) {
 }
 
 function summarize(timeline, samples, watch) {
-  const phases = PHASES.map(([name]) => {
+  const phases = PHASES.flatMap(([name]) => {
     const rows = timeline.filter(row => row[1] === name);
-    assert(rows.length, `Missing Octopus ${name}`);
-    return [name, rows[0][0], rows.at(-1)[0], rows.length];
+    return rows.length ? [[name, rows[0][0], rows.at(-1)[0], rows.length]] : [];
   });
-  const requests = PHASES.map(([name]) => {
+  const requests = PHASES.flatMap(([name]) => {
     const rows = timeline.filter(row => row[1] === 'request' && row[2] === name);
-    assert(rows.length, `Missing player position request during ${name}`);
-    return [name, rows[0][0], rows.at(-1)[0], rows.length];
+    return rows.length ? [[name, rows[0][0], rows.at(-1)[0], rows.length]] : [];
   });
   const position = watch.positions.map(tick => {
     const [, , , x, y, z, modeWord] = samples[tick];
@@ -94,7 +92,7 @@ async function main() {
   const outcome = summarize(timeline, samples, watch);
   fs.writeFileSync(path.join(out, 'outcome.json'), JSON.stringify(outcome) + '\n');
   assert.deepEqual(outcome, watch.outcome, 'Wrong Octopus capture, throw or damage sequence');
-  console.log(`${file}: matched the Octopus capture, throw and Django's damage through poll ${watch.through}`);
+  console.log(`${file}: matched the Octopus attack and Django's response through poll ${watch.through}`);
 }
 
 await main();
