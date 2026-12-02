@@ -458,6 +458,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/nav-mesh-route-round9.md](../notes/nav-mesh-route-round9.md) | NavMesh_FindRoute |  | 1 |
 | [notes/nidhoggr-init-parts-match.md](../notes/nidhoggr-init-parts-match.md) | Nidhoggr_InitParts (081940F8) | #matching #nidhoggr #cse #reload | 1 |
 | [notes/nidhoggr-restored-collider-ranges.md](../notes/nidhoggr-restored-collider-ranges.md) | Nidhoggr restored collider ranges | #matching #nidhoggr #register-allocation | 1 |
+| [notes/night-run_2026-12-02.md](../notes/night-run_2026-12-02.md) | Night run, 2026-12-01 to 12-02: port coverage, the pilot, naturalize | #process #coverage #port #naturalize #review | 5 |
 | [notes/object-cleanup_2026-11-15.md](../notes/object-cleanup_2026-11-15.md) | Object-model cleanup, items 1 to 5 (2026-11-15/16) | #cleanup #structs #engine #actors #tooling #object-model | 18 |
 | [notes/opus-actor-marker-fragments_2026-10-31.md](../notes/opus-actor-marker-fragments_2026-10-31.md) | ActorMarker_LaunchFragments (08181514): holdout | #matching #actor-marker #compiler #reload #local-alloc #combine #scope-gap | 8 |
 | [notes/opus-armor-part-damage_2026-11-01.md](../notes/opus-armor-part-damage_2026-11-01.md) | Armor_OnPartDamageCollision (0818C6F8): matched in ordinary C | #matching #armor #twin #random-table #cross-jump | 2 |
