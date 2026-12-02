@@ -926,3 +926,33 @@ player actor, and zero keys. Both sampled slots are inactive after
 slot activity, handler, sprite hide bit, position and duration
 agree at each poll from **2600** through closing. The sampled regions
 are `02000710+7a6:2,020004d0:4,020004d0+18:4,020004d0+78:4,020004d0+b8:c,020004d0+e0:6,020004d0+1b8:6`.
+
+## Frontier follow-up — Coffin Bike Sidewinder and Fairy Tail
+
+Both controller movies use the regular B attack and enter the native
+projectile profile creator (08114928). The garage movie selects a
+rotating profile. The final approach checkpoint already carries
+the accelerating profile.
+
+- Continue 0037, equip Sidewinder in the garage, then enter the Pirate
+  Island approach. At poll **4243**, both engines start two rotating
+  shots. Each enters the directional sprite initializer (0811473C)
+  and rotating flight (08113BBC). Both slots release at **4313** after
+  their first lifetime. The replay matches through **4898** in scene
+  **6288** at story **117**, with saved player life **280**.
+  [Sidewinder controller movie](../tools/portcov/recipes/reachability-coffin-bike-sidewinder.json)
+- Continue 0071 with Fairy Tail equipped. Advance the dialogue and fire
+  in the live approach to Vanargand Head. At **6976**, both effects enter
+  the unsequenced sprite initializer (081147BC) and accelerating trail
+  (08113920). The first collision enters 0811454C and removes one slot
+  with a burst at **6991**. The other slot expires at **7056**. The
+  replay matches through **7525** in scene **6322** at story **189**,
+  with Vanargand Head at **1,000 HP** and saved player life **460**.
+  [Fairy Tail controller movie](../tools/portcov/recipes/reachability-coffin-bike-fairy-tail.json)
+
+The original ROM maps confirm the named bodies. Read-only observations
+of the selected weapon, pool pointer, both slots' handlers, occupancy and
+lifetimes, and the first slot's position also agree from poll **4200**
+for Sidewinder and **6950** for Fairy Tail through their closing polls.
+The sampled regions are
+`02000710+7a0:2,020004c8:4,020004c8+18:4,020004c8+b8:c,020004c8+e0:8,020004c8+f0:4,020004c8+1b8:8`.
