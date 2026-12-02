@@ -96,3 +96,13 @@ in the corridor. The player remains near the entrance during the replay.
 A diagnostic changed only the ROM-side X coordinate from 1408 to 1409
 at poll 1401. The supplemental comparison rejected the interval at that
 poll while the ordinary projection still agreed.
+
+## Replay time
+
+A staged replay checks observations and records entry addresses in the
+same traced ROM run. The independently booted control compares all
+observations in check mode. In two interleaved Sealed Prison measurements
+with the same wasm, harness and battery, there were four ROM processes
+before and two afterward. The earlier runs took 14.14 and 17.29 seconds.
+The revised runs took 5.16 and 7.94 seconds. The serialized ROM result,
+including the entry list and outcome, was identical in all four runs.

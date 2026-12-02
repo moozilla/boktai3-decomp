@@ -39,7 +39,7 @@ function expand(runs) {
   return runs.flatMap(([key, count]) => Array(count).fill(key));
 }
 
-async function runMovie(recipe, runOut = out, review) {
+async function runMovie(recipe, runOut = out, controlReview) {
   const source = recipe.movie;
   const movie = expand(source.keyRuns);
   const skip = source.skipPollFrames && new Set(source.skipPollFrames);
@@ -56,8 +56,8 @@ async function runMovie(recipe, runOut = out, review) {
   const witness = source.stageWitness;
   if (!witness && commands.some(command => command.args?.length))
     throw new Error('Scalar staging requires a stageWitness');
-  if (witness) review = { beforeTick: commands[0].afterTick, closeTick: witness.closeTick,
-    before: witness.before, after: witness.after };
+  const review = witness ? { beforeTick: commands[0].afterTick, closeTick: witness.closeTick,
+    before: witness.before, after: witness.after } : controlReview;
   let observer, fault;
   const session = await openSession({
     wasm: recipe.portcov.wasm, save, time, solar, solarLog, movie, print: line => {
@@ -76,12 +76,15 @@ async function runMovie(recipe, runOut = out, review) {
   const observations = observer.observations();
   const romTicks = ticks ?? observations.frames;
   const complete = !fault && session.frame === movie.length;
-  let rom = verifyStrict(observations, { movie, ticks: romTicks, save, time, solar, solarLog, expected, commands, review },
+  let rom = verifyStrict(observations, {
+    movie, ticks: romTicks, save, time, solar, solarLog, expected, commands, review,
+    controlOnly: controlReview !== undefined,
+  },
     entries, coverage, complete, runOut, Math.max(45_000, movie.length * 10));
   if (witness && rom.status === 'match') {
-    const controlReview = { ...review, after: witness.without };
     const controlMovie = { ...source, commands: [], stageWitness: undefined };
-    const control = await runMovie({ ...recipe, movie: controlMovie }, path.join(runOut, 'without-command'), controlReview);
+    const control = await runMovie({ ...recipe, movie: controlMovie }, path.join(runOut, 'without-command'),
+      { ...review, after: witness.without });
     if (control.rom.status === 'match') rom.control = control.rom.outcome;
     else rom = { projection: rom.projection, status: 'incomplete', through: -1,
       reason: 'The command-omitted control failed', control: control.rom };

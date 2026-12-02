@@ -319,10 +319,14 @@ export function verifyStrict(observations, replay, entries, coverage, completed,
       return reject('different', failure.message);
     }
   }
-  // Screen out divergent runs with the same projection in mGBA's fast frame
-  // loop. Only a second, traced comparison may produce agreement evidence.
-  const check = romProjection(observations, replay, commands, expected, path.join(out, 'rom-check'), timeout, 'check');
-  if (check.status !== 'match') return check;
+  // Ordinary movies first use the fast frame loop. A pending staged command
+  // already needs the instruction loop, so its traced run checks and records
+  // agreement at once. The command-omitted control only witnesses an outcome.
+  if (!commands.length) {
+    const check = romProjection(observations, replay, commands, expected, path.join(out, 'rom-check'), timeout, 'check');
+    if (check.status !== 'match') return check;
+    if (replay.controlOnly) return { ...check, outcome };
+  }
   const romOut = path.join(out, 'rom');
   const result = romProjection(observations, replay, commands, expected, romOut, timeout, 'trace');
   if (result.status !== 'match') return result;

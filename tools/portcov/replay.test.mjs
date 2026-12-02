@@ -75,12 +75,19 @@ test('the scalar story call and command-omitted control are both required', {
   const save = path.join(root, bank, `${spec.checkpoint}.sav`);
   const out = fs.mkdtempSync(path.join(root, 'build/portcov/scalar-test-'));
   const replay = movieRunner(out, save);
-  const result = replay(movie, path.join(out, 'passing')).rom;
+  const passing = path.join(out, 'passing');
+  const result = replay(movie, passing).rom;
   assert.equal(result.status, 'match');
   assert.deepEqual(result.staged.map(s => [s.afterTick, s.scene, s.procedure, s.args, s.scheduler, s.entries]),
     [[1710, 2698, 875, [4], 1, 1]]);
   assert.equal(result.outcome.after.story, 4);
   assert.equal(result.control.after.story, 2);
+  assert.match(fs.readFileSync(path.join(passing, 'rom/harness.log'), 'utf8'),
+    /^portcov-v1 complete 1731 1$/m);
+  assert.match(fs.readFileSync(path.join(passing, 'without-command/rom-check/harness.log'), 'utf8'),
+    /^portcov-v1 complete 1731 0$/m);
+  assert.ok(!fs.existsSync(path.join(passing, 'rom-check')));
+  assert.ok(!fs.existsSync(path.join(passing, 'without-command/rom')));
   const bad = replay({ ...movie, stageWitness: { ...movie.stageWitness, without: { scene: 2698, story: 3 } } },
     path.join(out, 'bad-control')).rom;
   assert.equal(bad.status, 'incomplete');
