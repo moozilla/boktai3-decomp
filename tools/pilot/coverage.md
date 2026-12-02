@@ -100,3 +100,16 @@ Local checks used the `origin/main` projection and mGBA harness against the
 pilot worktree's port. The coordinator should use the combined revision's
 entry instrumentation to calculate the address intersection and final
 coverage credit. The per-take numbers in the pilot score are port entries.
+
+## Sabata returns to the light
+
+`pilot-sabata-return-to-sun.json` extends the clean opening from bank 0033.
+From the north lane, Django re-enters the center column as Sabata retreats
+east, then pulls back north when Sabata commits to pursuit. Holding the
+sunlit end of the column makes the next approaches cost the boss another
+100 HP. Sabata drops from 1,612 to 1,462 across the take. Django stays at
+280/280 with zero weapon attacks, healing or attack-volume exposure across
+1,298 measured polls. The close at poll 3060 has scene 4233, story 113,
+saved and active life 280, position (2440, 256, 1652), neutral keys and all
+presence bits. All 3,061 polls matched the original ROM. This is an extended
+opening to the boss fight. The clip is `build/pilot/video/sabata-return-to-sun.mp4`.
