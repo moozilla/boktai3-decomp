@@ -64,7 +64,7 @@ s32 Popbud_InitFromScript(struct PinkSpineState *popbud, void *resource)
         Anim_SetSequence(&popbud->sequence, sequences, 0xB, 0, 0);
     } else {
         popbud->update = ProjectileEmitter_EmitAttackFrame;
-        popbud->f134 = 1;
+        popbud->defeated = 1;
         Anim_SetSequence(&popbud->sequence, popbud->animationResource, 0xD, 0, 0);
     }
     PlayerCue_StepSequence(&popbud->sprite, &popbud->sequence);

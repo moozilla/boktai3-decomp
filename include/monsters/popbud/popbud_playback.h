@@ -21,11 +21,11 @@ struct PinkSpineState {
     s16 projectileKnockback;
     s16 projectileImmunity;
     s16 attackEntryDelay;
-    s16 f12C;
+    s16 flashTimer;
     s16 projectileSpeed;
     s16 pendingDamage;
     s16 f132;
-    s16 f134;
+    s16 defeated;
     s16 f136;
     s16 f138;
     s16 f13A;

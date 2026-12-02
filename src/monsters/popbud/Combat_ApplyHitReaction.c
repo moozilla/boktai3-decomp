@@ -19,7 +19,7 @@ void Combat_ApplyHitReaction(struct ContactCollider *source, struct ContactColli
         popbud->collider.responseValue = source->responseValue;
         if (source->reactionFlags & 0x40) {
             popbud->collider.responseValue = 0x26;
-            popbud->f12C = 8;
+            popbud->flashTimer = 8;
             Sound_PlaySong(0x211);
             DamageNumberDisplay_Show(&popbud->collider, popbud->pendingDamage, 0, &popbud->collider.position,
                                      &popbud->collider.offset, 1);
