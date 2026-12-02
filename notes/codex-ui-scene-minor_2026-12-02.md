@@ -1,0 +1,36 @@
+# UI and scene minor review pass
+
+Tags: #scene #menu #actors #matching #process
+
+The worker checked all 503 `minor` rows in `src/ui` and `src/scene`. It accepted
+27 of 304 UI rows and 13 of 199 scene rows. Each accepted function has its own
+commit. The [row log](naturalize/codex-minor.tsv) records the original names and
+the reason each candidate changed or stayed. The final combined check matched
+all 42 edited C units and all 117 header dependents. The concession audit found
+zero errors and 61 existing warnings across the 47 edited C and header files.
+The independent re-review is pending.
+
+Shared layouts removed byte offsets and casts in the shop, storage, palette,
+and nearby actor code. `ScriptObjectPool_CreateFromScript` (0811B848) now writes
+the same script coordinates through `ContactPosition` fields. Both navigation
+flag checks use the existing typed cell lookup, including its override path.
+The address 030025C0 now has a named, sized session-save object. The three
+stimulus names at 0822B5FC, 0822B640, and 0822B7E4 identify exclusion-box
+testing, slot aging, and matching-slot selection.
+
+Applying flag masks or consolidating loops often changed immediate load order,
+branch targets, or register lifetimes with the stock compiler. Searches for a
+more direct terrain-grid layout also found callers that still do byte-offset
+arithmetic on the shared field. Five emitter rows quoted calls that already
+have matching prototypes in their own unit.
+
+`MessageWindow_SetBounds` calls the text setter through its actual prototype.
+Its successful path falls through the non-void function, matching the ROM's
+return sequence. The check measures ROM bytes. Two UI rows,
+`SceneInputPanel_ShowAttributeComparison` and `sub_0805F904`, were checked
+after their places in the running queue. Their records are in ROM order.
+
+The sandbox rejects resident Scope socket binding. Moving cache warmup after
+socket acquisition reduced the median rejected startup from 260 ms to 161 ms
+over three runs per version. Two focused tests cover a denied bind and cleanup
+after a cache startup failure.
