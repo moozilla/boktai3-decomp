@@ -12,4 +12,6 @@ struct PlayerModifierTarget {
     u8 unknown0[0x38];
     u32 flags;
 };
+enum { PLAYER_CAPTURE_FALLBACK_PALETTE_BANK = 0x2A };
+
 #endif

@@ -4,7 +4,7 @@
 /* Copy the selected player palette and complete the capture position request. */
 void Vanargand_SetPendingCue(void *, u16);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
-u32 Player_GetCollisionData(void);
+const void *Player_GetCollisionData(void);
 void CpuSet(const void *, void *, u32);
 s32 Player_ApplyPositionRequest(struct Player *, struct SceneVec *, s32, u32, s32, s32, s32, u32);
 static inline s32 SetPositionAndGetHeight(struct SceneVec *out, s32 x, s32 y, s32 z)
@@ -47,17 +47,17 @@ void Vanargand_UpdateCaptureSetup(struct VanargandPairAttack *p)
         switch (p->player->actionMode) {
             case 0:
                 SceneActors_StartUnmirroredAnimation(p, animation, drawable, 12, 2, animationFlags);
-                CpuSet((const void *)Player_GetCollisionData(), p->palettes[5], 0x4000008);
+                CpuSet(Player_GetCollisionData(), p->palettes[5], 0x4000008);
                 break;
 
             case 1:
                 SceneActors_StartUnmirroredAnimation(p, animation, drawable, 13, 2, animationFlags);
-                CpuSet((const void *)Player_GetCollisionData(), p->palettes[6], 0x4000008);
+                CpuSet(Player_GetCollisionData(), p->palettes[6], 0x4000008);
                 break;
 
             case 2:
                 SceneActors_StartUnmirroredAnimation(p, animation, drawable, 14, two, 0);
-                CpuSet((const void *)Player_GetCollisionData(), p->palettes[7], 0x4000008);
+                CpuSet(Player_GetCollisionData(), p->palettes[7], 0x4000008);
                 break;
         }
     }
