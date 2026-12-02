@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "scene/collision/contact_swarm.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "player/player.h"
@@ -35,7 +36,7 @@ void Player_UpdateChargeSpin(struct Player *p)
     if (p->actionEighteenDuration > 0x20)
         p->actionEighteenDuration = 0x20;
     Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.sideResource, 0, p->heading, p->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Coordinates(p)->secondarySprite,
                            &p->cueCollider.sequence);
     AnimData_SelectPaletteBank(p->visualObject, 0x16F);
     if (++p->tetherFrame > 31) {

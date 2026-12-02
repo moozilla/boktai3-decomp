@@ -3,6 +3,7 @@
 
 #include "scene/collision/contact_position.h"
 #include "engine/math/scene_vec.h"
+#include "effects/projectiles/contact_swarm_sprite.h"
 
 /* Word-aligned coordinate records used by cue effects and bulk copies. */
 struct PlayerCueCoordinates {
@@ -12,7 +13,9 @@ struct PlayerCueCoordinates {
     struct ContactPosition previousPosition;
     u8 unknownB4[0x58];
     struct SceneVec alternatePosition;
-    u8 unknown114[0x47C];
+    u8 unknown114[0x38];
+    struct ContactSwarmSprite secondarySprite;
+    u8 unknown178[0x418];
     struct ContactPosition destination;
     u8 unknown598[0x4F4];
     struct ContactPosition movementStart, movementDestination;
