@@ -146,7 +146,18 @@ u8 *GameState_GetBackupVariableBase(void);
 
 void Script_ClearLocalVariables(void);
 
-/* ---- Script variables ------------------------------------------------------ */
+/* Descriptor bits used to select variable storage and array addressing. */
+enum {
+    SCRIPT_VAR_REGION_MASK = 0xF00000,
+    SCRIPT_VAR_REGION_GAME_STATE = 0x800000,
+    SCRIPT_VAR_REGION_LOCAL = 0x100000,
+    SCRIPT_VAR_REGION_OFFSET_MASK = 0xFFFF,
+    SCRIPT_VAR_ADDRESSING_MASK = 0xF0,
+    SCRIPT_VAR_INDEXED = 0x20,
+    SCRIPT_VAR_TYPE_MASK = 0xF
+};
+
+ /* ---- Script variables ------------------------------------------------------ */
 
 void Script_ReadTypedVariable(u8 *base, s32 descriptor, s32 index, s32 *value);
 void Script_WriteTypedVariable(u8 *base, s32 descriptor, s32 index, s32 value);
