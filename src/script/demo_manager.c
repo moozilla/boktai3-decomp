@@ -228,8 +228,7 @@ int SceneMessages_RegisterReceiver(struct SceneMessageReceiver *receiver, int id
         receiver->queue.count[0] = 0;
         receiver->queue.count[1] = 0;
         receiver->queue.trigger = 0;
-        result =
-            SceneMessages_LinkReceiver((struct SceneEventDispatchState *)gSceneEventDispatchState, receiver);
+        result = SceneMessages_LinkReceiver(gSceneEventDispatchState, receiver);
     } else
         result = -1;
     return result;
