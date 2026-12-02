@@ -671,7 +671,7 @@ static inline void Golem_SnapToRoute(struct ContactPosition *position,
 
 void Skeleton_ClearDirectionalEntryFlag(void);
 
-static inline u8 Golem_ArriveAndRestoreRoute(void *obj)
+static inline void Golem_RouteAfterArrival(void *obj)
 {
     struct ContactPosition target;
     struct ChaseActor *actor = obj;
@@ -701,7 +701,7 @@ static inline u8 Golem_ArriveAndRestoreRoute(void *obj)
         !SceneActorChase_Bits32(&gPlayers[player]->statusFlags, 0x20000))
         goto reroute;
     if (SceneActorChase_MotionFlags(actor, 0x400))
-        return 0;
+        return;
     SceneActorChase_ClearFlagComponent((void *)&group->common.gate.flags, 4);
     if (SceneActorChase_MotionFlags(actor, 0x80)) {
         SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
@@ -720,18 +720,14 @@ static inline u8 Golem_ArriveAndRestoreRoute(void *obj)
     }
     SceneActorTerrain_RequestRetreatRoute(obj);
     actor->base.field2C2 = 0x20;
-    return 0;
-reroute: {
+    return;
+reroute:
     SceneActorTerrain_GetCenter(cell, &target);
     if (SceneActorChase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        goto success;
-}
+        return;
     callback = &group->fallback;
 invoke:
     Callback_InvokeActor(actor, *callback);
-    return 0;
-success:
-    return 1;
 }
 
 /* Resume the saved response, then select the arrival or reroute operation. */
@@ -754,7 +750,7 @@ void Golem_ArriveAndRestore(struct ChaseActor *actor)
     SceneActorChase_SetActorFlags(actor, 0x10);
     actor->base.field2C2 = 0x20;
     SceneActorChase_SetState(actor, 3, 1, 0);
-    Golem_ArriveAndRestoreRoute(actor);
+    Golem_RouteAfterArrival(actor);
 }
 
 extern const u8 gUnk_0860613C[];
