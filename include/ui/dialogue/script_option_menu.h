@@ -9,8 +9,8 @@ struct OptionMenu {
     s32 selection, timer;
 };
 s32 sub_08249350(s32, s32);
-void OptionMenu_Update(struct OptionMenu *p);
-void OptionMenu_OnDestroy(struct OptionMenu *menu);
+void OptionMenu_Update(void *task);
+void OptionMenu_OnDestroy(void *task);
 s32 OptionMenu_Initialize(struct OptionMenu *menu);
 void OptionMenu_SetScriptsFromScript(void);
 struct OptionMenu *OptionMenu_Create(void);
