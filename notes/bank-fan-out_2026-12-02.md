@@ -352,6 +352,17 @@ Both engines run `Skeleton_UpdateDefeat`, move the Skeleton below the room,
 and spawn scene actor 40190. The dialogue advances the story to 14, and the
 player still has 51 life at the closing poll 37636.
 
+## San Miguel shop transactions
+
+[Accessory shop purchase](../tools/portcov/recipes/bank0007-accessory-purchase.json)
+continues at the town map in 2553. Press R twice and confirm to enter 2052.
+Approach Kid across the counter, finish his first conversation, then choose
+Buy. Both engines enter the shop scene 2053 at story 30 and run the consumable
+catalog move and purchase transition. In the source-port authoring probe the
+first catalog item adds accessory 0 and takes the balance from 2977 to 2877.
+Both engines close the shop and return the field player to (896, 256, 1152)
+with 100 life. The closing poll is 3992.
+
 ## Octopus capture and release at the helm
 
 [Octopus hold](../tools/portcov/recipes/bank0044-octopus-hold.json)
