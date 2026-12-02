@@ -202,4 +202,41 @@ rebuild took 6.2 seconds. The audit confirmed that the earlier port and
 agreement unions are subsets of the new ones and that each new function
 uses the shortest passing committed witness.
 
+## Wireless startup and boss effects
+
+Five staged recipes add 65 C port entries and 157 C strict witnesses
+relative to the 348-recipe ledger. The wireless startup and exit replay
+adds 51 port entries and 95 strict witnesses, including RFU SDK
+initialization, RFU manager setup, wireless menus, and local teardown.
+It runs on one local engine at a time. Paired wireless transfer remains
+a separate coverage gap.
+
+| Replay | Bank | Procedure | Closing poll | New C witnesses |
+|---|---:|---:|---:|---:|
+| Wireless startup and exit | 0086 | 1652 | 1,711 | 95 |
+| Link session record menu | 0086 | 6339, 6347 | 1,799 | 25 |
+| Serial link handshake panel | 0086 | 1451 | 1,805 | 20 |
+| Nidhoggr form two effects | 0045 | 4909 | 1,656 | 13 |
+| Ratatosk arena movement | 0065 | 6431 | 1,718 | 4 |
+
+The three link procedures change the input-poll schedule. We captured
+poll frames and masks during a port rehearsal with the commands active,
+then replayed each prefix on both engines against the recorded schedule.
+The mode menu's standalone probes contributed subsets of the retained
+link record menu recipe. A second Nidhoggr setup also contributed the
+same entries. The retained recipe covers the falling attack trail and
+its sprite effect lifecycle. The Ratatosk arena adds one movement
+selection function and three stage icon display functions.
+
+The direct Control Panel probe from the credits save diverged on player
+height at poll 1,743, when its new panel entries first appeared.
+The Hresvelgr arena probe trapped at the port scheduler's indirect
+call. The native Octopus helper from bank 0047 differed at the first
+post-staging poll on the Octopus actors' coordinates. Those intervals
+failed strict verification.
+
+The five committed replays took 17.6 seconds and the cached 353-recipe
+rebuild took 6.5 seconds. The audit confirmed each new entry and shortest
+witness against the captured probes.
+
 [Coverage summary](../coverage/SUMMARY.md) · [Recipe documentation](../tools/portcov/README.md)

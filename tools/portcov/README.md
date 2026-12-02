@@ -115,6 +115,10 @@ only on the port are port-only evidence.
 [Tutorial Otenko](recipes/tutorial-otenko-controller.json) is a staged-on-both
 example. It loads bank 0086, invokes procedure 1482 to create and configure the
 controller, then lets the scheduler run the controller and its motion callbacks.
+[Wireless startup](recipes/wireless-startup-and-exit.json) illustrates a movie
+whose staged call changes when input is polled. Record `tickKeyRuns` with the
+whole command list active. Keep `keyRuns` as the video-frame inputs and end the
+recording on a poll that follows the last entry you want to credit.
 
 - Add a runnable testbench module under `tools/testbench/examples/` or extend
   the committed testbench catalog. Existing menu and actor fixtures are picked
