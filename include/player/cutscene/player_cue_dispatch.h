@@ -3,6 +3,11 @@
 #include "player/cutscene/player_cue_commands.h"
 #include "script/demo_manager.h"
 
+enum {
+    PLAYER_CUE_COLLIDER_FLAGS = 0x2001,
+    PLAYER_CUE_KNOCKBACK_POWER = 40
+};
+
 void PlayerCue_BeginAcknowledgement(struct Player *);
 void PlayerCue_AcknowledgePendingTrigger(struct Player *);
 s32 Div(s32, s32);

@@ -335,9 +335,9 @@ void PlayerCue_InitCollider(struct Player *player)
     offset.x = 0;
     offset.y = 120;
     offset.z = 0;
-    Collider_Init(collider, 0, 0x2001, 0, (0x10000u << player->movementRequestBlocked) >> 16, &size,
+    Collider_Init(collider, 0, PLAYER_CUE_COLLIDER_FLAGS, 0, (u16)(1U << player->movementRequestBlocked), &size,
                   &offset);
-    Collider_SetAttackProperties(collider, Div(player->particleEmissionCount, 10), 40, 0, 0x40000,
+    Collider_SetAttackProperties(collider, Div(player->particleEmissionCount, 10), PLAYER_CUE_KNOCKBACK_POWER, 0, 0x40000,
                                  10);
     Collider_SetCallback(collider, 0, player);
     Collider_SetPosition(collider, &player->position, 0);
