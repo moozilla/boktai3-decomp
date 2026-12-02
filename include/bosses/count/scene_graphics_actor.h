@@ -92,7 +92,9 @@ struct SceneGraphicsActor {
     struct SceneActorBody body; /* 0x48 */
     u8 unk90[0x94 - 0x90];
     s16 health; /* 0x94 */
-    u8 unk96[0xBC - 0x96];
+    u8 unk96[0xAB - 0x96];
+    u8 actionState; /* 0xAB: action playback state shared with StateActor. */
+    u8 unkAC[0xBC - 0xAC];
     u32 hitStatRewardFlags; /* 0xBC: copied from the collider that last hit the actor. */
     u32 hitReactionFlags;   /* 0xC0 */
     u8 unkC4[0xC8 - 0xC4];
