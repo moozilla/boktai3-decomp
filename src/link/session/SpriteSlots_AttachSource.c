@@ -21,7 +21,7 @@ s32 SpriteSlots_AttachSource(const struct ContactPosition *source)
     for (i = 0; i < 4; i++) {
         if (!display->slots[i].active) {
             display->slots[i].source = source;
-            display->slots[i].sprite.flags &= ~1;
+            display->slots[i].sprite.render.flags &= ~1;
             display->slots[i].active = 1;
             return i;
         }
