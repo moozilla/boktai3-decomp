@@ -2,6 +2,7 @@
 
 #define GUARD_GHOST_H
 
+#include "engine/math/scene_vec.h"
 #include "scene/actor/scene_actor_reset.h"
 
 #include "npc/manager/scene_actor_animation.h"
@@ -88,7 +89,8 @@ struct Ghost {
     u32 triggerRange;
     struct SceneActorMotionSubject curveSubject;
     u8 unknown5DC[0x10];
-    struct ContactPosition start, end, motion, previousPlayer;
+    struct ContactPosition start, end, motion;
+    struct SceneVec previousPlayer __attribute__((aligned(4)));
     struct GhostRouteCursor route;
     u8 unknown620[2];
     u16 delayDuration, delay;

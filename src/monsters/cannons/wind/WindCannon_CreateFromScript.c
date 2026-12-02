@@ -11,7 +11,7 @@ void Sprite_Init(void *, void *, s32);
 void AnimData_SelectPaletteBank(void *, s32);
 void WindCannon_UpdateInactive(void);
 void CombatActor_UpdateDefeatEffect(void);
-void sub_082093F8(void *);
+void WindCannon_InitBodyCollider(void *);
 void TerrainModifiers_RegisterCell(void *, s32, s32, s32, s32, s32);
 void SceneBody_Init(void *, s32, void *, u32, s32, void *);
 void SceneBody_SetSprite(void *, void *);
@@ -136,7 +136,7 @@ s32 WindCannon_CreateFromScript(void)
     }
     PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->sprite.flags, &p->sequence);
     if (!p->initialDead)
-        sub_082093F8(p);
+        WindCannon_InitBodyCollider(p);
     if (p->terrain && !p->initialDead) {
         TerrainModifiers_RegisterCell(p->terrainCell, (Fan_Cell(&p->sprite.position)), 0,
                                       p->sprite.position.y >> 8, 0, 0x803);

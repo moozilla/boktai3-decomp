@@ -1,10 +1,10 @@
 #include "monsters/armor/scene_combat_actor.h"
-void sub_081885BC(void *);
-void sub_0818911C(void *);
+void Armor_UpdateAlignedChargeWithRecovery(void *);
+void Armor_UpdateTimedAttackMode(void *);
 void Armor_UpdatePrimaryBehaviorByFlag(struct SceneCombatActor *actor)
 {
     if ((actor->flags & 0x200) == 0)
-        sub_081885BC(actor);
+        Armor_UpdateAlignedChargeWithRecovery(actor);
     else
-        sub_0818911C(actor);
+        Armor_UpdateTimedAttackMode(actor);
 }

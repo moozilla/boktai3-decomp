@@ -70,7 +70,7 @@ static inline u32 Random4(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 1023;
     {
-        u32 value = *(const u16 *)((gRandomIndex << 1) + (u32)gRandomTable);
+        u32 value = *(gRandomTable + gRandomIndex);
         return (3 & value) + 1;
     }
 }
@@ -81,6 +81,7 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     struct ContactPackedVector range;
     struct ScriptUtilityArguments arguments;
     u16 script;
+    struct ContactCollider *collider;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         struct SceneActorProfileEntry *entry =
             SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
@@ -89,9 +90,8 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         CentipedeBody_ResetDirectionalAnimations(actor->base.context, 18);
         actor->base.restart = 0;
         SceneActorPlacement_PlayCategoryEventSound(actor);
-        {
-            (&actor->base.colliderA)->flags |= 4;
-        }
+        collider = &actor->base.colliderA;
+        collider->flags |= CONTACT_COLLIDER_DISABLED;
     }
     if (Mod(frame, 10) == 0) {
         range.x = 60;

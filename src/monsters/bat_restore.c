@@ -12,7 +12,7 @@
 #include "script/script_utility.h"
 #include "engine/engine.h"
 #include "scene/actor/scene_actor_part_burst.h"
-#include "monsters/ghoul.h"
+#include "monsters/ghoul_disc.h"
 #include "ui/books/bestiary.h"
 #include "scene/actor/scene_actor_init_actor.h"
 
@@ -546,28 +546,16 @@ void Bat_UpdateRecoilRecovery(struct ChaseActor *actor, s32 frame)
 
 // confidence=low: reacts to the context probe flag and enters behavior 15 after clearing it.
 
-static inline u8 Bat_TestProbeFlags(struct Ghoul *context, u32 mask,
-                                    struct SceneActorChaseFlags16 **out)
-{
-    struct SceneActorChaseFlags16 *p = (void *)&context->discFlags;
-    u32 value = p->value & mask;
-    *out = p;
-    if (value)
-        return 1;
-    return 0;
-}
-
 void Bat_UpdateProbeReaction(struct ChaseActor *actor)
 {
-    struct Ghoul *context = actor->base.context;
-    struct SceneActorChaseFlags16 *flags;
+    struct Ghoul *ghoul = actor->base.context;
     if (SceneActorReaction_TakePrepared(actor))
         return;
-    if (Bat_TestProbeFlags(context, 2, &flags)) {
+    if (Ghoul_TestDiscFlags(ghoul, GHOUL_DISC_RETREAT_READY)) {
         if (actor->base.tracking.distance > 0xFFFF)
             SceneActorAnimation_SelectDirectionalEntry(actor, 0);
         Ghoul_SelectRetreatRoutePoint(actor);
-        SceneActorChase_ClearFlagComponent(flags, 2);
+        Ghoul_ClearDiscFlags(ghoul, GHOUL_DISC_RETREAT_READY);
         Chase_SetBehavior(actor, 15);
     } else
         SceneActorAnimation_SelectDirectionalEntry(actor, 1);

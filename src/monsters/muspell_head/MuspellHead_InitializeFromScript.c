@@ -1,3 +1,4 @@
+#include "scene/terrain/terrain_sampling.h"
 #include "monsters/muspell_head.h"
 #include "engine/math/scene_vec.h"
 #include "engine/engine_globals.h"
@@ -6,8 +7,8 @@
 s32 Script_SeekToKeyword(s32);
 s32 Script_GetValue(void);
 void MuspellHead_InitializeColliders(struct MuspellHead *);
-u32 MuspellHead_TryProjectileAttack(u8 *);
-void MuspellHead_UpdateDefeatEffect(void);
+u32 MuspellHead_TryProjectileAttack(struct MuspellHead *);
+u32 MuspellHead_UpdateDefeatEffect(struct MuspellHead *);
 void TerrainModifiers_RegisterCell(void *, s32, s32, s32, s32, s32);
 void SceneBody_Init(void *, void *, void *, u32, u32, void *);
 void SceneBody_SetSprite(void *, void *);
@@ -86,13 +87,13 @@ s32 MuspellHead_InitializeFromScript(struct MuspellHead *head, void *parent)
     } else
         head->hudValue = 0;
     head->parent = parent;
-    AnimData_Load(&head->graphics, 0x7e7d);
+    AnimData_Load(&head->graphics, MUSPELL_HEAD_GRAPHICS_ID);
     Sprite_Init(&head->sprite, &head->graphics, 1);
-    head->sprite.position = *(struct ContactPosition *)&head->origin;
-    AnimData_SelectPaletteBank(&head->graphics, 0x1b7);
-    head->sequence = ScriptProc_Start(0x922e, 0x5184);
+    head->sprite.position = head->origin;
+    AnimData_SelectPaletteBank(&head->graphics, MUSPELL_HEAD_PALETTE_BANK);
+    head->sequence = ScriptProc_Start(0x922e, MUSPELL_HEAD_SEQUENCE_RESOURCE);
     if (head->initialDead == 0) {
-        head->action = (void (*)(void))MuspellHead_TryProjectileAttack;
+        head->action = MuspellHead_TryProjectileAttack;
         Anim_SetSequence(&head->playback, head->sequence, 0, 0, 0);
     } else {
         head->action = MuspellHead_UpdateDefeatEffect;
@@ -104,8 +105,8 @@ s32 MuspellHead_InitializeFromScript(struct MuspellHead *head, void *parent)
         MuspellHead_InitializeColliders(head);
     if (head->terrain && head->initialDead == 0) {
         TerrainModifiers_RegisterCell(head->cell,
-                                      cellIndexAt((struct Pos16 *)&head->sprite.position), 0,
-                                      head->sprite.position.y >> 8, 0, 0x803);
+                                      Terrain_GetCellIndex(&head->sprite.position), 0,
+                                      head->sprite.position.y >> 8, 0, MUSPELL_HEAD_TERRAIN_FLAGS);
     }
     if (head->overlay) {
         SceneBody_Init(head->body, head->parent, &head->sprite.position, 0, 4, head);

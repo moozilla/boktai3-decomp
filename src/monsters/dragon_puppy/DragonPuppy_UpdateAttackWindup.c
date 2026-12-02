@@ -3,34 +3,10 @@
 #include "engine/ram.h"
 #include "scene/collision/contact_position.h"
 
-struct DragonPuppy {
-    u8 unk_00[0x18];
-    s32 timer;
-    struct ContactPosition position;
-    u8 unk_24[0x1c];
-    struct ContactPosition displayPosition;
-    u8 unk_48[0xc0];
-    void (*update)(void);
-    u8 animation[0x1a];
-    s16 recoveryDelay;
-    u8 unk_128[6];
-    s16 delay;
-    u8 unk_130[2];
-    u8 animationRow;
-    u8 unk_133[5];
-    s16 attackDelay;
-    s16 attackTime;
-    u8 unk_13c[0xe];
-    s16 disabled;
-    u8 unk_14c[0x24];
-    void *animationData;
-    u8 unk_174[0x12];
-    s16 attackIndex;
-};
+#include "monsters/dragon_puppy.h"
 
 void DragonPuppy_HandleDefeat(struct DragonPuppy *);
-void DragonPuppy_UpdateAttackTiming(void);
-void Anim_SetSequence(void *, void *, u32, u32, u32);
+u32 DragonPuppy_UpdateAttackTiming(struct DragonPuppy *);
 
 static inline u32 NextRandom(void)
 {
@@ -41,21 +17,21 @@ static inline u32 NextRandom(void)
 
 u32 DragonPuppy_UpdateAttackWindup(struct DragonPuppy *p)
 {
-    if (p->disabled == 0) {
-        if (p->attackTime < 0 && p->timer == 1)
+    if (p->initialDead == 0) {
+        if (p->unknown13A < 0 && p->ticks == 1)
             DragonPuppy_HandleDefeat(p);
-        if (p->timer > p->attackTime - 60 && p->attackTime > 0) {
-            p->displayPosition.x = (NextRandom() & 7) + p->position.x - 4;
-            p->displayPosition.y = (NextRandom() & 7) + p->position.y - 4;
-            p->displayPosition.z = (NextRandom() & 7) + p->position.z - 4;
-            if (p->timer > p->attackTime && p->attackTime > 0) {
-                p->displayPosition = p->position;
-                Anim_SetSequence(p->animation, p->animationData, 3, p->animationRow, 0);
+        if ((s32)p->ticks > p->unknown13A - 60 && p->unknown13A > 0) {
+            p->sprite.position.x = (NextRandom() & 7) + p->initialPosition.x - 4;
+            p->sprite.position.y = (NextRandom() & 7) + p->initialPosition.y - 4;
+            p->sprite.position.z = (NextRandom() & 7) + p->initialPosition.z - 4;
+            if ((s32)p->ticks > p->unknown13A && p->unknown13A > 0) {
+                p->sprite.position = p->initialPosition;
+                Anim_SetSequence(&p->animation, p->animationResource, 3, p->facing, 0);
                 p->update = DragonPuppy_UpdateAttackTiming;
-                p->timer = 0;
-                p->recoveryDelay = p->attackDelay;
+                p->ticks = 0;
+                p->health = p->maxHealth;
                 p->attackIndex = 0;
-                p->delay = 0;
+                p->defeated = 0;
             }
         }
     }

@@ -442,7 +442,7 @@ void ChildGroup_UpdateOrbitingMembers(struct PhaseObject *p)
 
 s32 Terrain_GetHeightAt(void *);
 
-void sub_080F2F24(struct PhaseObject *);
+void PhaseObject_QueueScatterAfterActions(struct PhaseObject *);
 
 void ChildGroup_UpdateLandingState(struct PhaseObject *p)
 {
@@ -465,7 +465,7 @@ void ChildGroup_UpdateLandingState(struct PhaseObject *p)
         p->offsetZ = 0;
         p->scatterStepX = -7;
         p->scatterStepZ = -7;
-        p->scatterTransition = sub_080F2F24;
+        p->scatterTransition = PhaseObject_QueueScatterAfterActions;
         p->phaseUpdate = Ivy_InitColorTransition;
         p->actionCompletions = 0;
         Sound_PlaySong(0x16F);

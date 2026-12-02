@@ -57,16 +57,16 @@ void Axe_UpdateTrailFadeIn(struct ChaseActor *actor, s32 frame)
 {
     struct AxeTrailSprite *sprite;
     if (SceneActorReaction_TakePrepared(actor)) {
-        struct AxeTrailSprite *sprite = actor->base.drawable;
-        sprite->flags |= 2;
+        struct AxeTrailSprite *enteredSprite = actor->base.drawable;
+        enteredSprite->flags |= 2;
     }
     Axe_EmitMotionTrail(actor);
     sprite = actor->base.drawable;
     if (sprite->field6 <= 0x13)
         sprite->field6++;
     if (frame > 0x3C) {
-        struct AxeTrailSprite *sprite = actor->base.drawable;
-        sprite->field6 = 0x14;
+        struct AxeTrailSprite *endingSprite = actor->base.drawable;
+        endingSprite->field6 = 0x14;
         Chase_SetCtl(actor, Axe_UpdateReturningTrail, 0x28);
     }
 }
@@ -181,6 +181,7 @@ void SceneActorControl_SettleRotation(struct RoomActor *actor, s32 elapsed)
     struct RotatingDrawable *drawable = actor->drawable;
     s32 angle;
     u32 previous;
+    const struct RotatingDrawable *current;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         drawable->flags |= 2;
         axe->trailSpinRate = 12;
@@ -190,12 +191,11 @@ void SceneActorControl_SettleRotation(struct RoomActor *actor, s32 elapsed)
     Axe_EmitMotionTrail(actor);
     previous = drawable->angle;
     drawable->angle = previous - axe->trailSpinRate;
-    if ((s32)previous < ((struct RotatingDrawable *)actor->drawable)->angle)
+    current = actor->drawable;
+    if ((s32)previous < current->angle)
         Sound_PlaySong(0x169);
     if (elapsed > 29) {
-        s32 magnitude = angle;
-        if (magnitude < 0)
-            magnitude = -magnitude;
+        s32 magnitude = angle < 0 ? -angle : angle;
         if (magnitude <= 12) {
             drawable->angle = 0;
             actor->stepDone = 1;
@@ -214,14 +214,17 @@ void Axe_UpdateFadeOut(struct ChaseActor *actor, s32 frame)
     u8 entered = SceneActorReaction_TakePrepared(actor);
     struct AxeFadeSprite *sprite = actor->base.drawable;
     s32 previous;
+    const struct AxeFadeSprite *updated;
     if (entered)
         sprite->flags |= 2;
     previous = sprite->field6;
     sprite->field6 = previous - 6;
-    if (previous < ((struct AxeFadeSprite *)actor->base.drawable)->field6)
+    updated = actor->base.drawable;
+    if (previous < updated->field6)
         Sound_PlaySong(0x169);
     if (frame > 0x2B) {
-        ((struct AxeFadeSprite *)actor->base.drawable)->field6 = 0;
+        struct AxeFadeSprite *ending = actor->base.drawable;
+        ending->field6 = 0;
         actor->base.stepDone = 1;
     }
 }
@@ -338,7 +341,7 @@ void Axe_UpdateTargetWindup(struct ChaseActor *actor, s32 elapsed)
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         drawable->flags |= 2;
         state->savedAngle = actor->base.tracking.heading;
-        state->target = *(struct ContactPosition *)&gPlayers[0]->position;
+        state->target.world = gPlayers[0]->position;
         state->active = 1;
         Sound_PlaySong(0x16F);
     }
@@ -1258,11 +1261,6 @@ void Axe_SetMovementEndpoints(struct ChaseActor *actor, struct ContactPosition *
     context->curveTime = 0;
 }
 
-struct AxeMoveNode {
-    u8 unknown0[12];
-    struct ContactPosition position;
-};
-
 u8 Axe_StepCurveMotion(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
@@ -1271,8 +1269,8 @@ u8 Axe_StepCurveMotion(struct ChaseActor *actor)
     start.y = 0;
     end = context->curveEnd;
     end.y = 0;
-    MovementCurve_InterpolatePosition(&((struct AxeMoveNode *)actor->group.route)->position, &start,
-                                      &end, 1, context->curveTime, 0, context->curve);
+    MovementCurve_InterpolatePosition(&actor->group.route->origin, &start, &end, 1,
+                                      context->curveTime, 0, context->curve);
     if (context->curveTime > 1023)
         return 1;
     context->curveTime += 128;
@@ -1302,7 +1300,7 @@ void SceneActorControl_InitializeHoverState(struct ChaseActor *actor)
     context->hoverEnabled = 1;
     context->curve = 0;
     context->flagsE4C = actor->base.saved.privateFlags;
-    context->target = *(struct ContactPosition *)&gPlayers[0]->position;
+    context->target.world = gPlayers[0]->position;
     MonsterInit_ClearPosition(&zero, &context->curveStart);
     MonsterInit_ClearPosition(&zero, &context->curveEnd);
     MonsterInit_ClearPosition(&zero, context->clearF14);
@@ -1591,7 +1589,7 @@ s32 SceneActorControl_CanAdvanceHover(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor)) {
         struct Axe *context = actor->base.context;
-        context->target = *(struct ContactPosition *)&gPlayers[0]->position;
+        context->target.collision = *(struct ContactPosition *)&gPlayers[0]->position;
         if (!(SceneActorChase_QueryMotionFlags(actor, 0x100)) &&
             actor->base.tracking.distance < actor->base.tracking.limit)
             goto one;
@@ -2593,17 +2591,15 @@ void Axe_UpdateTrailColliders(struct ChaseActor *actor)
     struct AxeTrailSlot *entry;
     u32 idx;
     s32 i;
-    u32 fill;
     struct ContactPosition offset;
     struct ContactPosition position;
-    s32 x;
     if (context->nextTrail == 0)
         idx = 3;
     else
         idx = context->nextTrail - 1;
     entry = &context->trail[idx];
     for (i = 0; i < 3; i++) {
-        MonsterInit_ClearPosition(&fill, &offset);
+        ZeroFill8(&offset);
         position = context->trailPosition;
         switch (i) {
             case 0:
@@ -2624,11 +2620,11 @@ void Axe_UpdateTrailColliders(struct ChaseActor *actor)
                                         gUnk_086149C4[(entry->sprite.attribute + 64) & 255])) +
             (Scale_UpdateTrailColliders(offset.z * gUnk_086149C4[entry->sprite.attribute])) +
             position.x;
-        x = Scale_UpdateTrailColliders(-(offset.x * gUnk_086149C4[entry->sprite.attribute]));
-        position.z = x +
-                     (Scale_UpdateTrailColliders(
-                         offset.z * gUnk_086149C4[(entry->sprite.attribute + 64) & 255])) +
-                     position.z;
+        position.z =
+            Scale_UpdateTrailColliders(-(offset.x * gUnk_086149C4[entry->sprite.attribute])) +
+            Scale_UpdateTrailColliders(offset.z *
+                                       gUnk_086149C4[(entry->sprite.attribute + 64) & 255]) +
+            position.z;
         Collider_SetPosition(&context->auxiliaryAttack[i], &position, 0);
         Collider_Refresh(&context->auxiliaryAttack[i]);
     }
@@ -3357,7 +3353,7 @@ void SceneActor_UpdateBehaviorCallbacks(struct ChaseActor *);
 
 s32 Axe_OnRender(struct ChaseActor *actor)
 {
-    actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
+    SceneActorChase_TrackPlayer(actor);
     SceneActor_UpdateBehaviorCallbacks(actor);
     return 0;
 }
@@ -3584,7 +3580,7 @@ s32 Axe_Init(void *object)
     }
     arg0->routeId = Script_GetKeywordValue('w', -1);
     ActorGroup_ReadScriptOptions(actor);
-    arg0->target = *(const struct ContactPosition *)&gPlayers[0]->position;
+    arg0->target.collision = *(const struct ContactPosition *)&gPlayers[0]->position;
     MonsterInit_ReadPalette(actor, 0x2BD, 0x192);
     AxeInit_InitializePaletteRange(actor, 0, 2);
     Axe_InitEffectPalettes(actor);

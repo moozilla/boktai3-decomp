@@ -1720,7 +1720,8 @@ u8 Mummy_TryDirectPursuit(struct ChaseActor *actor)
 {
     struct Mummy *body = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
-    s32 goal = ((struct SceneActorContactTarget *)actor->base.tracking.target)->cell->index;
+    const struct SceneActorContactTarget *target = (const void *)actor->base.tracking.target;
+    s32 goal = target->cell->index;
     if (group->common.control.targetId != gTrackedPlayerId[0])
         return 0;
     if (goal == actor->base.terrainCell)
@@ -1791,18 +1792,15 @@ u8 SceneActorPath_FaceAndCheckStraightPath(struct ChaseActor *actor)
     s32 goal = target->cell->index;
     u8 saved = actor->base.body.direction;
     struct ContactPosition delta;
-    u8 result;
 
     Chase_Delta(&delta, &actor->base.body.position, &target->target.position);
     actor->base.body.direction = Math_Atan2(delta.x, delta.z);
     if (goal == actor->base.terrainCell)
-        result = 1;
-    else if (!FindPath_FaceAndCheckStraightPath(actor, goal)) {
-        actor->base.body.direction = saved;
-        result = 0;
-    } else
-        result = 1;
-    return result;
+        return TRUE;
+    if (FindPath_FaceAndCheckStraightPath(actor, goal))
+        return TRUE;
+    actor->base.body.direction = saved;
+    return FALSE;
 }
 
 bool32 Mummy_IsPlayerFlag8Set(void)
@@ -2851,20 +2849,20 @@ void SceneEffect_EmitPositionPattern(struct ChaseActor *emitter)
             for (i = 0; i < 2; i++) {
                 position = emitter->base.body.position;
                 position.y += 0x40;
-                position.x += gUnk_086061D4[i];
-                position.z += gUnk_086061D8[i];
+                position.x += gSceneEffectTwoOffsetsX[i];
+                position.z += gSceneEffectTwoOffsetsZ[i];
                 ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
-                                              emitter->base.attacks.second[2], 0, gUnk_086061C0[i]);
+                                              emitter->base.attacks.second[2], 0, gSceneEffectPatternArguments[i]);
             }
             break;
         case 2:
             for (i = 0; i < 4; i++) {
                 position = emitter->base.body.position;
                 position.y += 0x40;
-                position.x += gUnk_086061C4[i];
-                position.z += gUnk_086061CC[i];
+                position.x += gSceneEffectFourOffsetsX[i];
+                position.z += gSceneEffectFourOffsetsZ[i];
                 ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
-                                              emitter->base.attacks.second[2], 0, gUnk_086061C0[i]);
+                                              emitter->base.attacks.second[2], 0, gSceneEffectPatternArguments[i]);
             }
             break;
     }

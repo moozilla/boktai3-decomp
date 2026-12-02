@@ -44,7 +44,7 @@ void Popbud_RecordDefeat(struct PinkSpineState *popbud)
         Player_AddExperience(popbud->f13C);
         IncrementCounter(&gGameState->counter87C);
         IncrementCounter(&gGameState->counter538);
-        IncrementCounter((u16 *)gGameState->unk56E);
+        IncrementCounter(&gGameState->popbudDefeatCount);
         gGameState->targetFlagBonuses[0] = clamp(gGameState->targetFlagBonuses[0] + 1);
     }
 }

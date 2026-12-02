@@ -40,7 +40,7 @@ void Screamer_ApplyHitReaction(struct ContactCollider *source, struct ContactCol
         }
         if (!(source->reactionFlags & 0x40))
             PlayerStats_AddContactHundredths(source, hit, 0);
-        if (source->reactionFlags & (u16)screamer->f1EA) {
+        if (source->reactionFlags & screamer->bodyRewardFlags) {
             s32 i;
             struct Vec *vel = &frame.velocity;
             struct Vec *pos = &frame.position;

@@ -1,8 +1,8 @@
-#include "global.h"
+#include "monsters/cannons/plasma_cannon.h"
+#include "engine/engine.h"
 
-s32 Sprite_Remove(u8 *);
-
-s32 PlasmaCannon_OnTaskDestroy(u8 *p)
+s32 PlasmaCannon_OnTaskDestroy(void *object)
 {
-    return Sprite_Remove(p + 0x24);
+    struct OrangeSpineActor *actor = object;
+    Sprite_Remove(&actor->sprite.display);
 }

@@ -1,6 +1,6 @@
 #include "monsters/cannons/plasma_cannon.h"
 s32 PlasmaCannon_UpdateDamageState(struct OrangeSpineActor *);
-s32 PlasmaCannon_OnTaskDestroy(u8 *);
+s32 PlasmaCannon_OnTaskDestroy(void *);
 s32 PlasmaCannon_InitializeFromScript(struct OrangeSpineActor *, void *);
 void *PlasmaCannon_Create(void *p)
 {

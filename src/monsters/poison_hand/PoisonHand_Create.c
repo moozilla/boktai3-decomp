@@ -1,6 +1,6 @@
 #include "monsters/poison_hand.h"
 s32 PoisonHand_Update(struct PoisonHand *);
-s32 PoisonHand_Destroy(u8 *);
+s32 PoisonHand_Destroy(void *);
 s32 PoisonHand_InitializeFromScript(void *, void *);
 void *PoisonHand_Create(void *p)
 {

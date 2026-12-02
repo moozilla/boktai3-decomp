@@ -60,9 +60,12 @@ the README badges. Use `python3 tools/progress.py` for the current figures and
 | Report | every function in one of ~490 subsystem units under 11 categories plus Libraries ([REPORT_SUBSYSTEMS.md](REPORT_SUBSYSTEMS.md)); main-only CI publishes to decomp.dev |
 | Source port | 249 randomized checkpoint movies match the ROM after the wasm ABI repair and with the pending source return patches applied together. Run `make port-verify` for the short recorded suite. The [coverage plan](../notes/coverage-plan_2026-12-01.md) defines ordinary and staged replay evidence for the next run. [Conformance evidence and pending source repairs](../notes/autopilot-port-conformance_2026-11-26.md). |
 
-The [plain literal probe](../notes/plainprobe_2026-11-27.md) records independent stock-compiler
-verdicts and typed ROM flag order by field. Its load-first single-use controls show
-why a direct-expression mismatch alone needs a ROM check before an accessor is recovered.
+The plain literal probe records independent stock-compiler verdicts and typed ROM flag
+order. Its load-first single-use controls show why a direct-expression mismatch alone
+needs a ROM check before an accessor is recovered. [Plain literal probe](../notes/plainprobe_2026-11-27.md)
+
+The monster minor-review queue records the matched actor layouts and script fields,
+with the compiler decisions behind the remaining rows. [Monster review notes](../notes/codex-monster-minor_2026-12-02.md)
 
 Recent (details in [docs/history/](history/README.md) and the notes they link):
 

@@ -12,6 +12,11 @@ enum RoomActorStatusFlag {
     ROOM_ACTOR_STATUS_INTERACTING = 0x1000000,    /* in an interaction with the player */
 };
 
+/* Bits of RoomActor.placementFlags. */
+enum RoomActorPlacementFlag {
+    ROOM_ACTOR_PLACEMENT_HIDDEN = 0x800, /* Set during hidden placement and cleared on entry. */
+};
+
 /* Bits of RoomActor.motionFlags. */
 enum RoomActorMotionFlag {
     ROOM_ACTOR_MOTION_HOLDS_CONTACT = 0x1000, /* group.contactNode is held and must be released */

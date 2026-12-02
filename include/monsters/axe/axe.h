@@ -2,6 +2,7 @@
 #define GUARD_AXE_H
 
 #include "monsters/chase_actor.h"
+#include "engine/math/scene_vec.h"
 #include "engine/video/sprite.h"
 #include "engine/video/display_sequence.h"
 #include "scene/collision/contact_swarm.h"
@@ -15,6 +16,8 @@ struct AxeTrailSlot {
     u16 lifetime, unknown5E;
 };
 typedef char AxeTrailSlotSize[(sizeof(struct AxeTrailSlot) == 0x60) ? 1 : -1];
+
+#define AXE_BLACK_TRAIL_PALETTE 0x13C
 
 #define AXE_NO_ROUTE_POINT 0xFF /* empty slot in Axe.recentRoutePoints */
 
@@ -94,7 +97,10 @@ struct Axe {
     struct ContactPosition destination;
     struct ContactPosition curveStart, curveEnd; /* the movement curve's endpoints */
     u32 clearF14[2];
-    struct ContactPosition target;
+    union {
+        struct ContactPosition collision;
+        struct SceneVec world;
+    } target;
 };
 typedef char AxeSize[(sizeof(struct Axe) == 0xF24) ? 1 : -1];
 

@@ -98,16 +98,8 @@ void Axe_OnBodyContact(struct SceneActorBehaviorContactView *source,
 
 #define SceneActor_ConfigureTrailSegments Axe_SetAuxiliarySpriteRenderState
 
-struct SceneActorApproachContext {
-    u8 unknown0[0x888], trail[0x19C];
-    struct ContactPosition current;
-    u8 unknownA2C[8], motionMode, unknownA35[0x253];
-    struct ContactPosition destination;
-    u8 unknownC90[0x1B], flagsCAB, unknownCAC[0x195], duration;
-    u8 unknownE42[0x6D], remaining, unknownEB0[0x22], stateED2;
-};
 
-void Axe_SetAuxiliarySpriteRenderState(struct ChaseActor *, void *, u32);
+void Axe_SetAuxiliarySpriteRenderState(struct ChaseActor *, const void *, u32);
 
 void ActorPhase_EmitTrailSprite(struct ChaseActor *, struct ContactPosition *, u32);
 
@@ -119,26 +111,26 @@ s32 Div(s32, s32);
 
 void SceneActor_AdvanceOffsetApproach(struct ChaseActor *actor)
 {
-    struct SceneActorApproachContext *context = actor->base.context;
+    struct Axe *context = actor->base.context;
     struct ContactPosition difference;
     struct ContactPosition *current;
     if (SceneActorReaction_TakePrepared(actor)) {
-        context->stateED2 = 0;
-        context->destination = actor->base.body.position;
-        context->destination.x -= 256;
-        context->current = actor->base.body.position;
-        context->motionMode = 0;
-        context->remaining = context->duration;
+        context->sparkStep = 0;
+        context->origin = actor->base.body.position;
+        context->origin.x -= 256;
+        context->trailPosition = actor->base.body.position;
+        context->trailAngle = 0;
+        context->unknownEAF = context->unknownE41[0];
         context->flagsCAB = 0;
-        Axe_SetAuxiliarySpriteRenderState(actor, context->trail, 316);
+        Axe_SetAuxiliarySpriteRenderState(actor, context->blackPalette, AXE_BLACK_TRAIL_PALETTE);
     }
-    current = &context->current;
-    ActorPhase_EmitTrailSprite(actor, current, context->motionMode);
+    current = &context->trailPosition;
+    ActorPhase_EmitTrailSprite(actor, current, context->trailAngle);
     Axe_UpdateTrailColliders(actor);
-    Vanargand_Difference(&difference, &context->destination, current);
-    current->x += Div(difference.x, context->remaining);
-    context->remaining--;
-    if (!context->remaining) {
+    Vanargand_Difference(&difference, &context->origin, current);
+    current->x += Div(difference.x, context->unknownEAF);
+    context->unknownEAF--;
+    if (!context->unknownEAF) {
         SceneActorChase_SetControl(actor, ActorPhase_UpdateTimedFlicker, 43);
     }
 }

@@ -31,7 +31,7 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     SceneActorTurn_ApplyActorDuration(actor);
     {
-        void **descriptor = &group->route;
+        struct ChaseRouteProbe **descriptor = &group->route;
         event = NavMesh_ConsumeProbeEvent(*descriptor);
         if (event) {
             if (SceneActorBehavior_RequestDescriptorTurn(actor, *descriptor, 32, 32, speed)) {

@@ -41,16 +41,15 @@ s32 Armor_ReceiveTargetEvent(struct ArmorTarget *target, s32 event, s32 amount)
         if (damage > 0)
             DamageNumberDisplay_Show(p->damageDisplay, damage, 0, &p->damagePosition[0],
                                      &p->damagePosition[2], 1);
-    } else if (event == 1) {
+        return 1;
+    }
+    if (event == 1) {
         Armor_SetPlanarVelocity(p, (p->direction + 0xa0) & 0xc0, 30);
         if (!(p->flags & 0x80)) {
             p->behaviorPhase = 255;
             ActorController_SetBehavior(p, 15);
         }
-    } else {
-        goto unrecognized;
+        return 1;
     }
-    return 1;
-unrecognized:
     return 0;
 }

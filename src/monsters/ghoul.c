@@ -302,7 +302,7 @@ void Ghoul_UpdateProbeApproach(struct ChaseActor *actor)
         }
     }
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
-    actor->base.field2C2 = Div(0x40, 6);
+    actor->base.field2C2 = Div(GHOUL_STEP_UNIT, GHOUL_PROBE_APPROACH_STEP_DIVISOR);
     scale = SceneActorChase_PrepareAnimationScale(actor, 0xA02F);
     if (actor->base.drawableKind == 0)
         Anim_SetDurationScale(
@@ -317,7 +317,7 @@ void Ghoul_UpdateProbeApproach(struct ChaseActor *actor)
     } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 0x20, 0x20,
                                                              speed)) {
         SceneActorChase_SetState(actor, 3, 0, 0);
-        Ghoul_SetDiscFlags(control, 2);
+        Ghoul_SetDiscFlags(control, GHOUL_DISC_RETREAT_READY);
         return;
     }
     actor->base.counter2AC++;
@@ -918,7 +918,7 @@ s32 Ghoul_ResumePendingRoute(struct ChaseActor *actor)
 {
     struct Ghoul *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
-    void **routeSlot;
+    struct ChaseRouteProbe **routeSlot;
     u16 *pending;
     struct ChaseRouteProbe *route;
     void *body;

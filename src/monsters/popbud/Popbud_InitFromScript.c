@@ -24,9 +24,9 @@ s32 Popbud_InitFromScript(struct PinkSpineState *popbud, void *resource)
         popbud->farRadiusSquared = 0x10000;
     }
     if (Script_SeekToKeyword('l')) {
-        popbud->f136 = Script_GetValue();
-        if (popbud->f136 < 0)
-            popbud->f13A = 1;
+        popbud->health = Script_GetValue();
+        if (popbud->health < 0)
+            popbud->initiallyDefeated = 1;
     }
     if (Script_SeekToKeyword('a')) {
         popbud->projectilePower = Script_GetValue();
@@ -58,24 +58,24 @@ s32 Popbud_InitFromScript(struct PinkSpineState *popbud, void *resource)
     popbud->sprite.position = popbud->initialPosition;
     AnimData_SelectPaletteBank(&popbud->graphics, 0x1BD);
     sequences = ScriptProc_Start(0x922E, 0x5184);
-    popbud->f15C = sequences;
-    if (!popbud->f13A) {
+    popbud->animationResource = sequences;
+    if (!popbud->initiallyDefeated) {
         popbud->update = ProjectileEmitter_WaitForPlayerApproach;
         Anim_SetSequence(&popbud->sequence, sequences, 0xB, 0, 0);
     } else {
         popbud->update = ProjectileEmitter_EmitAttackFrame;
-        popbud->f134 = 1;
-        Anim_SetSequence(&popbud->sequence, popbud->f15C, 0xD, 0, 0);
+        popbud->defeated = 1;
+        Anim_SetSequence(&popbud->sequence, popbud->animationResource, 0xD, 0, 0);
     }
     PlayerCue_StepSequence(&popbud->sprite, &popbud->sequence);
-    if (!popbud->f13A)
+    if (!popbud->initiallyDefeated)
         Popbud_InitCollider(popbud);
     if (popbud->f138) {
         SceneBody_Init(popbud->body, popbud->f140, &popbud->sprite.position, 0, 4, popbud);
         SceneBody_SetSprite(popbud->body, &popbud->sprite);
         TerrainOverlay_QueueAddActor(popbud->body);
     }
-    popbud->f136 = 1;
+    popbud->health = 1;
     /* This initializer has no explicit return-value assignment in the ROM. */
 #ifdef UBFIX
     // falls off the end with r0 left over from its last statement; the creator only tests

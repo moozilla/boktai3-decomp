@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_drawable_flags.h"
 #include "monsters/centipede/centipede_body.h"
 #include "monsters/scene_route_sample.h"
 
@@ -49,8 +50,7 @@ void CentipedeBody_ResetDirectionalPose(struct ChaseActor *actor)
     struct SceneActorProfileEntry *entry =
         SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
     u32 variant, flags;
-    if (actor->base.field2B2)
-        actor->base.field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->base.field2B2);
     CentipedeBody_GetDirectionFrame(actor->base.body.direction, &variant, &flags);
     CentipedeBody_SelectAnimation(&actor->base, entry[17].value, variant, flags);
     CentipedeBody_ResetDirectionalAnimations(actor->base.context, 18);
@@ -83,16 +83,7 @@ void CentipedeBody_UpdateTimedAction(struct ChaseActor *actor, s32 frame)
 void CentipedeBody_UpdateHiddenTransition(struct ChaseActor *actor, s32 frame, u32 unused)
 {
     if (CentipedeSpread_Take(&actor->base.field2B2)) {
-        u32 mask = 1;
-        if (actor->base.drawableKind == 0) {
-            struct ActorSprite *drawable = actor->base.drawable;
-            drawable->flags |= mask;
-        } else {
-            struct ActorSprite *drawable;
-            struct AnimSprite *tile =
-                &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile;
-            tile->flags |= mask;
-        }
+        ActorStatus_SetBodyBit(actor, 1);
         ActorShadow_Disable(actor->base.shadow);
     } else if (frame > 0x1A) {
         SceneActorAnimation_SelectDirectionalEntry(actor, 9);
@@ -468,8 +459,7 @@ void CentipedeBody_UpdateAttackRecovery(struct ChaseActor *actor, s32 frame)
     struct SceneActorProfileEntry *entry =
         SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
     u32 variant, flags;
-    if (actor->base.field2B2)
-        actor->base.field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->base.field2B2);
     CentipedeBody_GetDirectionFrame(actor->base.body.direction, &variant, &flags);
     CentipedeBody_SelectAnimation(&actor->base, entry[17].value, variant, flags);
     CentipedeBody_ResetDirectionalAnimations(actor->base.context, 18);

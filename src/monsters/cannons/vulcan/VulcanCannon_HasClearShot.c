@@ -2,7 +2,7 @@
 #include "objects/hazards/animated_hazard.h"
 #include "scene/collision/contact_sample_vector_layout.h"
 s32 Div(s32, s32);
-static inline void subtract(struct SceneVec *v, struct SceneVec *a, struct SceneVec *b)
+static inline void subtract(struct SceneVec *v, struct SceneVec *a, const struct ContactPosition *b)
 {
     v->x = a->x - b->x;
     v->y = a->y - b->y;
@@ -25,15 +25,15 @@ static inline u8 *cellData(s32 index)
 s32 VulcanCannon_HasClearShot(struct VulcanCannon *p)
 {
     struct SceneVec delta;
-    struct ContactSampleVector sample;
+    struct SceneVec sample;
     s32 count = Div(p->range, 256);
     s32 i;
-    subtract(&delta, Player_GetEffectivePosition(0), (struct SceneVec *)&p->display.position);
+    subtract(&delta, Player_GetEffectivePosition(0), &p->display.position);
     for (i = 1; i < count; i++) {
         sample.x = p->display.position.x + Div(delta.x * i, count);
         sample.y = p->display.position.y + 128;
         sample.z = p->display.position.z + Div(delta.z * i, count);
-        if ((((cellData(cellIndex((struct SceneVec *)&sample)))[0] & 15u) << 8) >
+        if ((((cellData(cellIndex(&sample)))[0] & 15u) << 8) >
             p->display.position.y + 128)
             return 0;
     }

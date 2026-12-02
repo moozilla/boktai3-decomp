@@ -1,8 +1,8 @@
-#include "global.h"
+#include "monsters/muspell_head.h"
+#include "engine/engine.h"
 
-s32 Sprite_Remove(u8 *);
-
-s32 MuspellHead_Destroy(u8 *p)
+s32 MuspellHead_Destroy(void *object)
 {
-    return Sprite_Remove(p + 0x24);
+    struct MuspellHead *actor = object;
+    Sprite_Remove(&actor->sprite);
 }

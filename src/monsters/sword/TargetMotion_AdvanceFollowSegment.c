@@ -1,16 +1,10 @@
 #include "monsters/sword/sword_task.h"
 
-struct TargetMotionCorrection {
-    u32 x : 16;
-    s32 y : 16;
-    u32 z : 16;
-    u32 pad : 16;
-};
 s32 Div(s32, s32);
 void IvyChild_UpdateAfterBob(struct SwordComponent *);
 void TargetMotion_AdvanceFollowSegment(struct SwordComponent *component)
 {
-    struct TargetMotionCorrection correction;
+    struct ContactPosition correction;
     correction.x = component->target->x - component->targetSnapshot.x;
     correction.y = component->target->y - component->targetSnapshot.y;
     correction.z = component->target->z - component->targetSnapshot.z;

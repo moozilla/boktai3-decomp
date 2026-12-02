@@ -6,8 +6,10 @@ void Sword_UpdateComponentPaletteRestore(struct SwordComponent *component)
     if (--component->field128 == 0) {
         struct SwordTask *parent = component->parent;
 
-        AnimData_SelectPaletteBank((void *)component->sprite.resource, parent->paletteBank);
-        ((struct ContactSwarmGraphics *)component->sprite.resource)->paletteData = parent->palette;
+        struct ContactSwarmGraphics *graphics;
+        AnimData_SelectPaletteBank(component->sprite.resource, parent->paletteBank);
+        graphics = (void *)component->sprite.resource;
+        graphics->paletteData = parent->palette;
         component->field168 = 0;
     }
 }

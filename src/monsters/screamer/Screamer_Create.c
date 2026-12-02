@@ -1,6 +1,6 @@
 #include "monsters/screamer/screamer_state.h"
 s32 Screamer_UpdateDamageParticles(struct ScreamerState *);
-s32 Screamer_Destroy(u8 *);
+s32 Screamer_Destroy(void *);
 s32 Screamer_InitFromScript(void *, void *);
 void *Screamer_Create(void *p)
 {

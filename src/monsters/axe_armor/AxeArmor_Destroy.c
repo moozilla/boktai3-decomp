@@ -1,8 +1,8 @@
-#include "global.h"
+#include "monsters/axe_armor/axe_armor.h"
+#include "engine/engine.h"
 
-s32 Sprite_Remove(u8 *);
-
-s32 AxeArmor_Destroy(u8 *p)
+s32 AxeArmor_Destroy(void *object)
 {
-    return Sprite_Remove(p + 0x24);
+    struct AxeArmor *actor = object;
+    Sprite_Remove(&actor->sprite);
 }

@@ -1627,9 +1627,12 @@ void Golem_UpdateReactionRecovery(struct ChaseActor *actor, s32 frame)
     if (SceneActorReaction_TakePrepared(actor))
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
     SceneActorChase_SetReactionFlags(actor, 0x10);
-    if (frame <= 19 && !DisplaySequence_GetIndex(sequence) &&
-        sequence->elapsed == (sequence->duration != 0) && sequence->duration != 1)
-        sequence->elapsed = 0;
+    if (frame <= 19 && !DisplaySequence_GetIndex(sequence)) {
+        u16 elapsed = sequence->elapsed;
+        u16 firstTick = sequence->duration ? 1 : 0;
+        if (elapsed == firstTick && sequence->duration != 1)
+            sequence->elapsed = 0;
+    }
     if (!actor->base.restart)
         return;
     actor->base.stepDone = 1;

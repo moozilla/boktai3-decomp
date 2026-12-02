@@ -16,6 +16,12 @@ struct CentipedeRoute {
     struct ContactPosition waypoint;
 };
 
+enum CentipedeRecoveryTiming {
+    CENTIPEDE_RECOVERY_FINAL_PHASE_FRAMES = 59,
+    CENTIPEDE_RECOVERY_PULSE_PERIOD = 24,
+    CENTIPEDE_RECOVERY_PULSE_SOUND = 984,
+};
+
 struct TentacleBody {
     struct RoomActor base;
     struct TentacleAnimationSegment segments[4];

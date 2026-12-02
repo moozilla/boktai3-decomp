@@ -135,20 +135,22 @@ void Bee_UpdateTurnAnimation(struct RoomActor *actor)
 {
     struct Bee *body = actor->context;
     u32 variant, flags;
-    struct DisplaySequenceState *sequence;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         struct SceneActorProfileEntry *entry =
             SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+        struct SceneActorAnimationSequenceDrawable *drawable;
+        struct DisplaySequenceState *sequence;
         Bee_GetDirectionalFrameAndFlip(actor->body.direction, &variant, &flags);
-        sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
+        drawable = actor->drawable;
+        sequence = &drawable->sequence;
         sequence->frameCount = 0;
         Bee_SelectAnimation(actor, entry->value, variant, flags);
         body->savedFacing = actor->body.direction;
     } else if (body->savedFacing != actor->body.direction) {
         struct SceneActorProfileEntry *entry =
             SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
-        struct DisplaySequenceState *sequence =
-            &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
+        struct SceneActorAnimationSequenceDrawable *drawable = actor->drawable;
+        struct DisplaySequenceState *sequence = &drawable->sequence;
         u32 frame = sequence->index, time = sequence->elapsed;
         Bee_GetDirectionalFrameAndFlip(actor->body.direction, &variant, &flags);
         Bee_SelectAnimation(actor, entry->value, variant, flags);
@@ -204,8 +206,8 @@ void Bee_UpdateFacingAnimation(struct RoomActor *actor)
     } else if (body->savedFacing != actor->tracking.heading) {
         struct SceneActorProfileEntry *entry =
             SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
-        struct DisplaySequenceState *sequence =
-            &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
+        struct SceneActorAnimationSequenceDrawable *drawable = actor->drawable;
+        struct DisplaySequenceState *sequence = &drawable->sequence;
         u32 frame = sequence->index, time = sequence->elapsed;
         Bee_GetDirectionalFrameAndFlip(actor->tracking.heading, &variant, &flags);
         Bee_SelectAnimation(actor, entry->value, variant, flags);
@@ -372,10 +374,11 @@ void Bee_ReturnToPlayerWhenStopped(struct ChaseActor *actor)
     }
     motion = &actor->base.secondaryMotion;
     if (!(motion->x * motion->x + motion->z * motion->z)) {
+        struct Player *player;
         Bee_DisableMovement(actor);
         ZeroFill8(motion);
-        Bee_BeginMoveToPosition(actor,
-                                &((struct SceneActorChasePlayer *)gPlayers[0])->target.position);
+        player = gPlayers[0];
+        Bee_BeginMoveToPosition(actor, (void *)&player->position);
         SceneActorTerrain_EnterState(actor, 0, 2, 0);
     }
     actor->base.counter2AC++;
@@ -1184,7 +1187,7 @@ void SceneActor_UpdateActiveCallbacks(u8 *);
 
 u32 Bee_OnPlayerInteraction(struct ChaseActor *actor)
 {
-    actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
+    SceneActorChase_TrackPlayer(actor);
     SceneActor_UpdateActiveCallbacks((void *)actor);
     return 0;
 }

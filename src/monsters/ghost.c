@@ -264,8 +264,7 @@ void Ghost_UpdateDirectionalPose(struct RoomActor *actor)
 {
     struct SceneActorProfileEntry *entry;
     u32 variant, flags;
-    if (actor->field2B2)
-        actor->field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->field2B2);
     entry = SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
     Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
@@ -276,7 +275,7 @@ void Ghost_UpdateDirectionalPoseB(struct RoomActor *actor)
     struct SceneActorProfileEntry *entry;
     u32 variant, flags;
     if (SceneActorControl_TakeFlag(&actor->field2B2))
-        ((struct ChaseActor *)actor)->base.field2C2 = 0x40;
+        actor->field2C2 = 0x40;
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
     entry = SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
@@ -355,8 +354,7 @@ void Ghost_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame)
 {
     struct SceneActorProfileEntry *entry;
     u32 variant, flags;
-    if (actor->field2B2)
-        actor->field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->field2B2);
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
     entry = SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
     Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
@@ -1147,7 +1145,7 @@ void Ghost_ResetMovementState(struct ChaseActor *actor)
     context->drainElapsed = 0;
     context->drainStart = 0;
     context->flags = actor->base.saved.privateFlags;
-    context->previousPlayer = *(struct ContactPosition *)&gPlayers[0]->position;
+    context->previousPlayer = gPlayers[0]->position;
     ZeroFill8(&context->start);
     ZeroFill8(&context->end);
     ZeroFill8(&context->motion);
@@ -1315,9 +1313,9 @@ void Ghost_ReactToPlayerMovement(struct ChaseActor *actor)
     {
         u8 **slots;
         slots = &(*(u8 **)gPlayers);
-        Chase_Delta(&delta, &state->previousPlayer, (void *)&gPlayers[0]->position);
+        Chase_Delta(&delta, (const void *)&state->previousPlayer, (const void *)&gPlayers[0]->position);
     }
-    state->previousPlayer = *(struct ContactPosition *)&gPlayers[0]->position;
+    state->previousPlayer = gPlayers[0]->position;
     if (state->reactionDelay) {
         state->reactionDelay--;
         return;
@@ -2544,7 +2542,7 @@ s32 Ghost_Init(void *object)
     } else
         arg0->baseHeight = a->base.groundHeight;
     arg0->delayDuration = MonsterInit_ReadKeywordHalfword('l', 0);
-    arg0->previousPlayer = *(struct ContactPosition *)&gPlayers[0]->position;
+    arg0->previousPlayer = gPlayers[0]->position;
     if (Script_SeekToKeyword('P')) {
         arg0->drainInterval = MonsterInit_ReadByte(0);
         arg0->drainDuration = MonsterInit_ReadByte(0);
