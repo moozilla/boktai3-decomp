@@ -1,0 +1,30 @@
+{
+  "save": {
+    "checkpoint": "0038",
+    "derivation": "octopus-slime-branch",
+    "sha256": "fe3d20b297de2462f8d1a260d9ca9d25632c0464a6c4a35b7e53091040bf9408"
+  },
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 24]],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 24]],
+  "commands": [{"afterTick": 1400, "op": "callproc", "procedure": 1584, "args": [23448, 0, 0, 2]}],
+  "stageWitness": {
+    "closeTick": 1412,
+    "before": {
+      "scene": 4387,
+      "story": 119,
+      "sceneBody": [23448, 4, null]
+    },
+    "after": {
+      "scene": 4387,
+      "story": 119,
+      "sceneBody": [23448, 4, [2464, 512, 3232]]
+    },
+    "without": {
+      "scene": 4387,
+      "story": 119,
+      "sceneBody": [23448, 4, null]
+    }
+  }
+}

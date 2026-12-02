@@ -40,7 +40,7 @@ function expand(runs) {
   return runs.flatMap(([key, count]) => Array(count).fill(key));
 }
 
-async function runMovie(recipe) {
+async function runMovie(recipe, runOut = out, controlReview) {
   const source = recipe.movie;
   const movie = expand(source.keyRuns);
   const skip = source.skipPollFrames && new Set(source.skipPollFrames);
@@ -55,13 +55,18 @@ async function runMovie(recipe) {
   const entries = JSON.parse(fs.readFileSync(recipe.portcov.trace)).entries;
   const blocks = recipe.portcov.blocks && JSON.parse(fs.readFileSync(recipe.portcov.blocks));
   const commands = source.commands ?? [];
+  const witness = source.stageWitness;
+  if (!witness && commands.some(command => command.args?.length))
+    throw new Error('Scalar staging requires a stageWitness');
+  const review = witness ? { beforeTick: commands[0].afterTick, closeTick: witness.closeTick,
+    before: witness.before, after: witness.after } : controlReview;
   let observer, fault;
   const session = await openSession({
     wasm: recipe.portcov.wasm, save, time, solar, solarLog, movie, print: line => {
       if (line.startsWith('[fatal]')) fault ??= line;
       console.error(line);
     },
-    onBoot: () => { observer = monitor(session, functions, movie.length, blocks, commands, outcome); },
+    onBoot: () => { observer = monitor(session, functions, movie.length, blocks, commands, outcome, review); },
   });
   try {
     session.run(function* () {});
@@ -73,8 +78,19 @@ async function runMovie(recipe) {
   const observations = observer.observations();
   const romTicks = ticks ?? observations.frames;
   const complete = !fault && session.frame === movie.length;
-  const rom = verifyStrict(observations, { movie, ticks: romTicks, save, time, solar, solarLog, expected, commands, outcome },
-    entries, coverage, complete, out, Math.max(45_000, movie.length * 10));
+  let rom = verifyStrict(observations, {
+    movie, ticks: romTicks, save, time, solar, solarLog, expected, commands, outcome, review,
+    controlOnly: controlReview !== undefined,
+  },
+    entries, coverage, complete, runOut, Math.max(45_000, movie.length * 10));
+  if (witness && rom.status === 'match') {
+    const controlMovie = { ...source, commands: [], stageWitness: undefined, outcome: undefined };
+    const control = await runMovie({ ...recipe, movie: controlMovie }, path.join(runOut, 'without-command'),
+      { ...review, after: witness.without });
+    if (control.rom.status === 'match') rom.control = control.rom.witness;
+    else rom = { projection: rom.projection, status: 'incomplete', through: -1,
+      reason: 'The command-omitted control failed', control: control.rom };
+  }
   return { status: complete ? 'pass' : 'fault', fault,
     kind: commands.length || recipe.batteryStaged ? 'staged-on-both' : 'play',
     ...coverage, rom, frames: session.frame, polls: observations.frames.length };

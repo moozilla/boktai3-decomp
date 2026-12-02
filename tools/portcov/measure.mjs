@@ -5,24 +5,228 @@ import { holdTicks, runRom } from '../autopilot/lib/rom.mjs';
 import { describeSample, HEADER_BYTES, KEYS_OFFSET, MAX_SAMPLE_BYTES, project, PROJECTION, sampleSize } from './projection.mjs';
 
 const ROM = 0x08000000;
+const SCRIPT_TABLE = 0x02000438, SCRIPT_VM = 0x02000610;
+const ARGUMENTS = 0x02880000; // Testbench argument scratch, outside GBA game RAM.
+const GAME_STATE_PTR = 0x02000710;
+const STORED_ENERGY_OFFSET = 0x618, STORED_ENERGY_BYTES = 8;
+const BG_FADE_LEVEL = 0x03004da0, OBJ_FADE_LEVEL = 0x030051d4;
+const FADE_LEVEL_BYTES = 8;
+const SCENE_BODY_REGISTRY = 0x030025f8, SCENE_BODY_BYTES = 8;
+const WARP_CIRCLE_PTR = 0x02000118, WARP_CIRCLE_LIFT = 0x368, WARP_CIRCLE_ABSENT = 255;
+const RESULT_TASK_LIST = 0x03005280 + 11 * 8, RESULT_MENU_BYTES = 8;
+const RESULT_UPDATE = 0x0801cf31, RESULT_DESTROY = 0x0801cf61;
+const HEAD_SLOT = 0x020000d4, HEAD_UPDATE = 0x081f1b15, HEAD_DESTROY = 0x081f1bf9;
+const HEAD_FOREGROUND = 0x2c0, HEAD_FOREGROUND_BYTES = 8;
+const PILE_DRIVER = 0x020004a4, PILE_UPDATE = 0x0805c8d9, PILE_DESTROY = 0x0805ca21;
+const PILE_SPRITE = 0x254, PILE_SPRITE_BYTES = 10;
+const STAGE_ICON = 0x0200011c, STAGE_ICON_UPDATE = 0x08055d75, STAGE_ICON_DESTROY = 0x08055da1;
+// Registration, display flags, reveal frame, revealed indicators and native callbacks.
+const STAGE_ICON_REGIONS = [[0x3c, 1], [0x40, 1], [0x1ba, 2], [0x1c0, 4], [8, 8]];
+const STAGE_ICON_BYTES = 16;
+const inEwram = (addr, size) => addr >= 0x02000000 && addr + size <= 0x02040000;
 
-export function monitor(session, functions, maxPolls, blocks, commands = [], outcome) {
+function observes(review, field) {
+  return review && (Object.hasOwn(review.before, field) || Object.hasOwn(review.after, field));
+}
+
+function signedPairAt(bytes, offset) {
+  return [bytes.readInt32LE(offset), bytes.readInt32LE(offset + 4)];
+}
+
+function stageIconAt(bytes, offset) {
+  if (!bytes[offset] || (bytes[offset + 1] & 1)) return null;
+  return [bytes.readUInt16LE(offset + 2), bytes.readInt32LE(offset + 4)];
+}
+
+function projectStageIcon(memory) {
+  const icon = memory.getUint32(STAGE_ICON, true);
+  const sample = Buffer.alloc(STAGE_ICON_BYTES);
+  if (!icon) return sample;
+  if (!inEwram(icon, 0x1c4) || memory.getUint32(icon + 8, true) !== STAGE_ICON_UPDATE ||
+      memory.getUint32(icon + 12, true) !== STAGE_ICON_DESTROY) return null;
+  let at = 0;
+  for (const [offset, size] of STAGE_ICON_REGIONS) {
+    sample.set(new Uint8Array(memory.buffer, icon + offset, size), at);
+    at += size;
+  }
+  return sample;
+}
+
+function sceneBodyAt(bytes, offset) {
+  return bytes[offset] ? [2, 4, 6].map(n => bytes.readInt16LE(offset + n)) : null;
+}
+
+function warpCircleLiftAt(bytes, offset) {
+  const lift = bytes.readUInt8(offset);
+  return lift === WARP_CIRCLE_ABSENT ? null : lift;
+}
+
+function resultMenuAt(bytes, offset) {
+  return bytes[offset] ? [bytes[offset + 1], bytes[offset + 2], bytes.readUInt32LE(offset + 4)] : null;
+}
+
+function headForegroundAt(bytes, offset) {
+  if (!bytes[offset]) return null;
+  return [Boolean(bytes[offset + 1]), bytes.readInt16LE(offset + 2), bytes.readInt16LE(offset + 4)];
+}
+
+function projectHeadForeground(memory) {
+  const head = memory.getUint32(HEAD_SLOT, true);
+  const sample = Buffer.alloc(HEAD_FOREGROUND_BYTES);
+  if (!head) return sample;
+  if (!inEwram(head, HEAD_FOREGROUND + 0x20) || memory.getUint32(head + 8, true) !== HEAD_UPDATE ||
+      memory.getUint32(head + 12, true) !== HEAD_DESTROY) return null;
+  sample[0] = 1;
+  sample[1] = Number(!(memory.getUint32(head + HEAD_FOREGROUND, true) & 1));
+  for (let i = 0; i < 2; i++)
+    sample.writeInt16LE(memory.getInt16(head + HEAD_FOREGROUND + 0x1c + i * 2, true), 2 + i * 2);
+  return sample;
+}
+
+function pileDriverSpriteAt(bytes, offset) {
+  return bytes[offset] ? [bytes.readUInt16LE(offset + 2),
+    ...[4, 6, 8].map(n => bytes.readInt16LE(offset + n))] : null;
+}
+
+function projectPileDriverSprite(memory) {
+  const panel = memory.getUint32(PILE_DRIVER, true);
+  const sample = Buffer.alloc(PILE_SPRITE_BYTES);
+  if (!panel) return sample;
+  if (!inEwram(panel, PILE_SPRITE + 0x6a) || memory.getUint32(panel + 8, true) !== PILE_UPDATE ||
+      memory.getUint32(panel + 12, true) !== PILE_DESTROY) return null;
+  const sprite = panel + PILE_SPRITE;
+  if (memory.getUint16(panel + 0x1a, true) || !memory.getUint16(sprite + 0x68, true) ||
+      (memory.getUint32(sprite, true) & 1)) return sample;
+  sample[0] = 1;
+  sample.writeUInt16LE(memory.getUint16(sprite + 0x10, true), 2);
+  for (let i = 0; i < 3; i++)
+    sample.writeInt16LE(memory.getInt16(sprite + 0x1c + i * 2, true), 4 + i * 2);
+  return sample;
+}
+
+// Follow priority list 11 in scheduler order. Both engines store the original
+// Thumb callbacks in the task header. Exact callback identity selects this menu.
+function projectResultMenu(memory) {
+  const word = a => memory.getUint32(a, true);
+  const sample = Buffer.alloc(RESULT_MENU_BYTES);
+  let previous = 0, length = 0;
+  for (let task = word(RESULT_TASK_LIST); task; task = word(task + 4)) {
+    if (++length > 512 || !inEwram(task, 0x18) || word(task) !== previous) return null;
+    if (word(task + 8) === RESULT_UPDATE && word(task + 12) === RESULT_DESTROY &&
+        !(memory.getUint16(task + 0x12, true) & 1)) {
+      if (sample[0] || !inEwram(task, 0xbc)) return null;
+      sample[0] = 1;
+      sample[1] = memory.getUint8(task + 0xba);
+      sample[2] = memory.getUint8(task + 0xbb);
+      sample.writeUInt32LE(word(task + 0x3c), 4);
+    }
+    previous = task;
+  }
+  return sample;
+}
+
+// Mirrors cov_body in the ROM harness. The selected body can be absent
+// when the registry is present and intact.
+function projectSceneBody(memory, [id, mode]) {
+  const word = a => memory.getUint32(a, true);
+  const registry = word(SCENE_BODY_REGISTRY);
+  if (!inEwram(registry, 0x20)) return null;
+  const sample = Buffer.alloc(SCENE_BODY_BYTES);
+  let previous = 0, length = 0;
+  for (let body = word(registry + 0x18); body; body = word(body + 0x44)) {
+    if (++length > 256 || !inEwram(body, 0x48) || word(body + 0x40) !== previous) return null;
+    if (word(body) === id && memory.getUint8(body + 8) === mode) {
+      if (sample[0]) return null;
+      sample[0] = 1;
+      for (let i = 0; i < 3; i++) sample.writeInt16LE(memory.getInt16(body + 0xc + i * 2, true), 2 + i * 2);
+    }
+    previous = body;
+  }
+  return previous === word(registry + 0x1c) ? sample : null;
+}
+
+function dispatchProcedure(session, memory, { afterTick, procedure, args = [] }) {
+  const word = address => memory.getUint32(address, true);
+  const table = word(SCRIPT_TABLE), count = word(SCRIPT_TABLE + 4), body = word(SCRIPT_TABLE + 8);
+  const game = word(GAME_STATE_PTR);
+  const inRom = (addr, size) => addr >= ROM && addr + size <= ROM + 0x1000000;
+  if (!Number.isInteger(procedure) || procedure < 1 || procedure > count || count > 65535 ||
+      (table & 3) || !inRom(table, count * 4) || !inRom(body, 1) ||
+      !inEwram(game, 0x5a8))
+    throw new Error(`Procedure ${procedure} unavailable at scheduler entry`);
+  const packet = body + (word(table + (procedure - 1) * 4) & 0xffffff);
+  if (!inRom(packet, 1)) throw new Error(`Procedure ${procedure} has an invalid packet`);
+  const scene = word(game + 0x5a4);
+  const cursor = word(SCRIPT_VM), previousResult = word(SCRIPT_VM + 4);
+  const keywordSp = word(SCRIPT_VM + 8), argSp = word(SCRIPT_VM + 0x6c);
+  const scratch = new Uint8Array(memory.buffer, ARGUMENTS, (2 + args.length) * 4);
+  const saved = scratch.slice();
+  const argumentPointer = args.length ? ARGUMENTS : 0;
+  const write = (address, value) => memory.setUint32(address, value, true);
+  if (argumentPointer) {
+    write(ARGUMENTS, args.length);
+    write(ARGUMENTS + 4, ARGUMENTS + 8);
+    args.forEach((value, i) => write(ARGUMENTS + 8 + 4 * i, value));
+  }
+  const calls = [];
+  let entries = 0, returns = 0, result, observedArgs;
+  const g = session.g;
+  const enter = g.on('Script_Call', ([id, pointer]) => {
+    calls.push(id);
+    if (id !== procedure) return;
+    entries++;
+    if (pointer === argumentPointer && (!pointer ||
+        (word(pointer) === args.length && word(pointer + 4) === pointer + 8)))
+      observedArgs = args.map((_, i) => memory.getInt32(pointer + 8 + 4 * i, true));
+  });
+  const exit = g.on('Script_Call', ([value]) => {
+    if (calls.pop() === procedure) {
+      returns++;
+      result = value | 0;
+    }
+  }, { exit: true });
+  try {
+    const returned = g.fn.Script_Call(procedure, argumentPointer);
+    if (entries !== 1 || returns !== 1 || returned !== result || calls.length ||
+        !observedArgs || observedArgs.some((word, i) => word !== args[i]) ||
+        word(SCRIPT_VM + 8) !== keywordSp || word(SCRIPT_VM + 0x6c) !== argSp)
+      throw new Error(`Procedure ${procedure} failed to return with the staged arguments and VM stacks intact`);
+    return { afterTick, procedure, scene, table, count, body, packet, scheduler: 1, entries, result, args: observedArgs };
+  } finally {
+    g.off(exit);
+    g.off(enter);
+    write(SCRIPT_VM, cursor);
+    write(SCRIPT_VM + 4, previousResult);
+    scratch.set(saved);
+  }
+}
+
+export function monitor(session, functions, maxPolls, blocks, commands = [], outcome, review) {
   session.setCoverage(true, { firstTicks: true });
   let samples = Buffer.alloc(Math.min(maxPolls, 2048) * HEADER_BYTES), used = 0;
   const frames = [], scenes = new Map();
   const memory = new DataView(session.memory.buffer);
   const input = session.g.addr('Input_UpdatePadStates') & ~1;
   let applied = 0, executing = false, error;
+  const staged = [];
+  const gauge = observes(review, 'storedEnergy') ? [] : undefined;
+  const fade = observes(review, 'fadeLevels') ? [] : undefined;
+  const icons = observes(review, 'stageIcon') ? [] : undefined;
+  const bodies = review?.before.sceneBody ? [] : undefined;
+  const warp = observes(review, 'warpCircleLift') ? [] : undefined;
+  const resultMenu = observes(review, 'resultMenu') ? [] : undefined;
+  const head = observes(review, 'headForeground') ? [] : undefined;
+  const pileSprite = observes(review, 'pileDriverSprite') ? [] : undefined;
   if (commands.length) session.g.on('TaskSystem_RunFrame', () => {
     while (!error && applied < commands.length && commands[applied].afterTick < frames.length) {
       const { afterTick, procedure } = commands[applied];
-      if (afterTick + 1 !== frames.length) {
+      if (executing || afterTick + 1 !== frames.length) {
         error = `Missed scheduler boundary after poll ${afterTick}`;
         break;
       }
       executing = true;
       try {
-        session.g.fn.Script_Call(procedure, 0);
+        staged.push(dispatchProcedure(session, memory, commands[applied]));
         applied++;
       } catch (failure) {
         error = failure.message;
@@ -48,12 +252,62 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], out
     } else {
       error ??= `Invalid live projection at input poll ${frames.length}`;
     }
+    if (review && frames.length >= review.beforeTick && frames.length <= review.closeTick) {
+      if (gauge) {
+        const state = memory.getUint32(GAME_STATE_PTR, true);
+        if (!(sample[18] & 1) || !inEwram(state, STORED_ENERGY_OFFSET + STORED_ENERGY_BYTES))
+          error ??= `Missing stored energy gauge at input poll ${frames.length}`;
+        else gauge.push(Buffer.from(new Uint8Array(memory.buffer, state + STORED_ENERGY_OFFSET, STORED_ENERGY_BYTES)));
+      }
+      if (fade) {
+        const levels = Buffer.alloc(FADE_LEVEL_BYTES);
+        levels.writeInt32LE(memory.getInt32(BG_FADE_LEVEL, true), 0);
+        levels.writeInt32LE(memory.getInt32(OBJ_FADE_LEVEL, true), 4);
+        fade.push(levels);
+      }
+      if (icons) {
+        const icon = projectStageIcon(memory);
+        if (icon) icons.push(icon);
+        else error ??= `Invalid stage icon projection at input poll ${frames.length}`;
+      }
+      if (bodies) {
+        const body = projectSceneBody(memory, review.before.sceneBody);
+        if (body) bodies.push(body);
+        else error ??= `Invalid or ambiguous scene body projection at input poll ${frames.length}`;
+      }
+      if (warp) {
+        const circle = memory.getUint32(WARP_CIRCLE_PTR, true);
+        if (!circle) warp.push(WARP_CIRCLE_ABSENT);
+        else if (inEwram(circle, WARP_CIRCLE_LIFT + 1) && memory.getUint8(circle + WARP_CIRCLE_LIFT) <= 24)
+          warp.push(memory.getUint8(circle + WARP_CIRCLE_LIFT));
+        else error ??= `Invalid Warp Circle lift at input poll ${frames.length}`;
+      }
+      if (resultMenu) {
+        const menu = projectResultMenu(memory);
+        if (menu) resultMenu.push(menu);
+        else error ??= `Invalid or ambiguous Result Menu projection at input poll ${frames.length}`;
+      }
+      if (head) {
+        const foreground = projectHeadForeground(memory);
+        if (foreground) head.push(foreground);
+        else error ??= `Invalid Vanargand Head projection at input poll ${frames.length}`;
+      }
+      if (pileSprite) {
+        const sprite = projectPileDriverSprite(memory);
+        if (sprite) pileSprite.push(sprite);
+        else error ??= `Invalid Pile Driver projection at input poll ${frames.length}`;
+      }
+    }
     frames.push(session.frame);
     session.setCoverageTick(frames.length);
   });
   return {
     observations() {
-      return { input, frames, samples: samples.subarray(0, used), applied, error };
+      return { input, frames, samples: samples.subarray(0, used),
+        applied, staged, error, gauge: gauge && Buffer.concat(gauge), fade: fade && Buffer.concat(fade),
+        bodies: bodies && Buffer.concat(bodies), icons: icons && Buffer.concat(icons),
+        warp: warp && Buffer.from(warp), resultMenu: resultMenu && Buffer.concat(resultMenu),
+        head: head && Buffer.concat(head), pileSprite: pileSprite && Buffer.concat(pileSprite) };
     },
     coverage() {
       const hits = session.coverageTicks();
@@ -122,11 +376,66 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
   return { projection: PROJECTION, status: 'match', through: polls - 1 };
 }
 
-function scriptFor({ ticks, time, solar, solarLog, outcome }, commands, input, keys, mode) {
+const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4, position: 4 };
+
+function checkWitness(observations, { beforeTick, closeTick, before, after }) {
+  const { samples, frames, gauge, fade, icons, bodies, warp, resultMenu, head, pileSprite } = observations;
+  const outcome = {};
+  if (closeTick !== frames.length - 1) throw new Error(`Expected closing poll ${closeTick}, got ${frames.length - 1}`);
+  for (const [phase, tick, expected] of [['before', beforeTick, before], ['after', closeTick, after]]) {
+    if (tick < 0 || tick >= frames.length) throw new Error(`Missing ${phase} outcome poll ${tick}`);
+    let start = 0;
+    for (let earlier = 0; earlier < tick; earlier++) start += sampleSize(samples, start);
+    const sample = describeSample(samples.subarray(start, start + sampleSize(samples, start)));
+    outcome[phase] = { tick };
+    for (const [key, value] of Object.entries(expected)) {
+      let actual;
+      if (key === 'storedEnergy') actual = signedPairAt(gauge, (tick - beforeTick) * STORED_ENERGY_BYTES);
+      else if (key === 'fadeLevels') actual = signedPairAt(fade, (tick - beforeTick) * FADE_LEVEL_BYTES);
+      else if (key === 'stageIcon') actual = stageIconAt(icons, (tick - beforeTick) * STAGE_ICON_BYTES);
+      else if (key === 'warpCircleLift') actual = warpCircleLiftAt(warp, tick - beforeTick);
+      else if (key === 'resultMenu') actual = resultMenuAt(resultMenu, (tick - beforeTick) * RESULT_MENU_BYTES);
+      else if (key === 'headForeground') actual = headForegroundAt(head, (tick - beforeTick) * HEAD_FOREGROUND_BYTES);
+      else if (key === 'pileDriverSprite') actual = pileDriverSpriteAt(pileSprite, (tick - beforeTick) * PILE_SPRITE_BYTES);
+      else if (key === 'sceneBody') {
+        const [id, mode] = before.sceneBody;
+        actual = [id, mode, sceneBodyAt(bodies, (tick - beforeTick) * SCENE_BODY_BYTES)];
+      } else actual = sample.presence & observationPresence[key] ? sample[key] : 'absent';
+      if (JSON.stringify(actual) !== JSON.stringify(value))
+        throw new Error(`${phase} outcome at poll ${tick}: expected ${key}=${value}, got ${actual}`);
+      outcome[phase][key] = actual;
+    }
+  }
+  return outcome;
+}
+
+function scriptFor({ ticks, time, solar, solarLog, outcome, review }, commands, input, keys, mode) {
   const lines = ['trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
     `fasttick ${input.toString(16)}`, `${PROJECTION} ${keys.length} ${mode}`,
-    ...commands.map(({ afterTick, procedure }) => `covcall ${afterTick} ${procedure}`)];
+    ...commands.map(({ afterTick, procedure, args = [] }) => ['covcall', afterTick, procedure, ...args].join(' '))];
   if (outcome && mode === 'trace') lines.push(outcome.command);
+  const regions = [];
+  if (observes(review, 'storedEnergy'))
+    regions.push(`${GAME_STATE_PTR.toString(16)}+${STORED_ENERGY_OFFSET.toString(16)}:${STORED_ENERGY_BYTES}`);
+  if (observes(review, 'fadeLevels'))
+    regions.push(`${BG_FADE_LEVEL.toString(16)}:4`, `${OBJ_FADE_LEVEL.toString(16)}:4`);
+  if (observes(review, 'stageIcon'))
+    regions.push(...STAGE_ICON_REGIONS.map(([offset, size]) =>
+      `${STAGE_ICON.toString(16)}+${offset.toString(16)}:${size}`));
+  if (regions.length)
+    lines.push(`tickdump values ${review.beforeTick}:${review.closeTick + 1} ${regions.join(',')}`);
+  if (review?.before.sceneBody) {
+    const [id, mode] = review.before.sceneBody;
+    lines.push(`covbody ${review.beforeTick} ${review.closeTick} ${id} ${mode}`);
+  }
+  if (observes(review, 'warpCircleLift'))
+    lines.push(`covwarp ${review.beforeTick} ${review.closeTick}`);
+  if (observes(review, 'resultMenu'))
+    lines.push(`covresult ${review.beforeTick} ${review.closeTick}`);
+  if (observes(review, 'headForeground'))
+    lines.push(`covhead ${review.beforeTick} ${review.closeTick}`);
+  if (observes(review, 'pileDriverSprite'))
+    lines.push(`covpile ${review.beforeTick} ${review.closeTick}`);
   let start = 0;
   for (const [frame, value] of solarLog) {
     let stop = start;
@@ -152,7 +461,49 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
     const match = new RegExp(`^${PROJECTION} (\\w+) (\\d+) (\\d+)$`, 'm').exec(log);
     const footer = match && { status: match[1], polls: Number(match[2]), commands: Number(match[3]) };
     const samples = fs.readFileSync(dump);
-    return validateRom(observations, samples, footer, keys.length, commands.length);
+    const result = validateRom(observations, samples, footer, keys.length, commands.length);
+    if (result.status !== 'match') return result;
+    const values = [
+      [observations.gauge, 'storedEnergy', STORED_ENERGY_BYTES, signedPairAt],
+      [observations.fade, 'fadeLevels', FADE_LEVEL_BYTES, signedPairAt],
+      [observations.icons, 'stageIcon', STAGE_ICON_BYTES, stageIconAt],
+    ].filter(([bytes]) => bytes);
+    const stride = values.reduce((size, [, , bytes]) => size + bytes, 0);
+    let column = 0;
+    const supplemental = values.map(([bytes, field, size, describe]) => {
+      const measurement = [bytes, 'values.bin', field, size, describe, stride, column];
+      column += size;
+      return measurement;
+    });
+    supplemental.push(
+      [observations.bodies, 'scene-body.bin', 'sceneBody', SCENE_BODY_BYTES, sceneBodyAt],
+      [observations.warp, 'warp-circle-lift.bin', 'warpCircleLift', 1, warpCircleLiftAt],
+      [observations.resultMenu, 'result-menu.bin', 'resultMenu', RESULT_MENU_BYTES, resultMenuAt],
+      [observations.head, 'head-foreground.bin', 'headForeground', HEAD_FOREGROUND_BYTES, headForegroundAt],
+      [observations.pileSprite, 'pile-driver-sprite.bin', 'pileDriverSprite', PILE_SPRITE_BYTES, pileDriverSpriteAt],
+    );
+    for (const [bytes, filename, field, size, describe, rowSize = size, rowOffset = 0] of supplemental) {
+      if (!bytes) continue;
+      const observed = fs.readFileSync(path.join(out, filename));
+      const rows = bytes.length / size;
+      if (observed.length !== rows * rowSize) return reject('incomplete', `Missing ${field} observations`);
+      for (let row = 0; row < rows; row++) {
+        const offset = row * size, romOffset = row * rowSize + rowOffset;
+        if (bytes.subarray(offset, offset + size).equals(observed.subarray(romOffset, romOffset + size))) continue;
+        const tick = replay.review.beforeTick + row;
+        return reject('different', `${field} differs`, { tick, frame: observations.frames[tick],
+          changes: { [field]: { port: describe(bytes, offset), rom: describe(observed, romOffset) } } });
+      }
+    }
+    if (!commands.length) return result;
+    const staged = [...log.matchAll(/^covcall-return ([\d -]+)$/gm)].map(([, row]) => {
+      const [afterTick, procedure, scene, table, count, body, packet, scheduler, entries, result, ...args] =
+        row.split(' ').map(Number);
+      return { afterTick, procedure, scene, table, count, body, packet, scheduler, entries, result, args };
+    });
+    if (JSON.stringify(staged) !== JSON.stringify(observations.staged))
+      return reject('different', 'Scheduler dispatch proof differs', { port: observations.staged, rom: staged });
+    return { ...result, staged };
   } catch (failure) {
     return reject('error', failure.message);
   }
@@ -163,6 +514,25 @@ export function verifyStrict(observations, replay, entries, coverage, completed,
   const expected = replay.expected ?? replay.ticks.map(f => replay.movie[f] ?? 0);
   const invalid = validatePort(observations, expected, commands, completed);
   if (invalid) return invalid;
+  let witness;
+  if (replay.review) {
+    // The harness keeps one tick dump, which the movie outcome already uses.
+    if (replay.outcome && ['storedEnergy', 'fadeLevels', 'stageIcon'].some(field => observes(replay.review, field)))
+      return reject('error', 'A movie outcome cannot be combined with a stage witness memory field');
+    try {
+      witness = checkWitness(observations, replay.review);
+      if (commands.length && observations.staged[0]?.scene !== replay.review.before.scene)
+        throw new Error('Scheduler scene differs from the declared home scene');
+    } catch (failure) {
+      return reject('different', failure.message);
+    }
+  }
+  // The command-omitted control only witnesses an outcome. It takes the fast
+  // frame loop and contributes no coverage.
+  if (replay.controlOnly) {
+    const check = romProjection(observations, replay, commands, expected, path.join(out, 'rom-check'), timeout, 'check');
+    return check.status === 'match' ? { ...check, witness } : check;
+  }
   // The trace checks the projection online, so a divergent movie stops at
   // its first bad poll and a passing movie needs only one ROM run.
   const romOut = path.join(out, 'rom');
@@ -185,7 +555,7 @@ export function verifyStrict(observations, replay, entries, coverage, completed,
           relocated && iwram[(entry.rom - 0x08000350) >>> 1] & mode)
         strict.push(entry.rom);
     }
-    return { ...result, ...outcome, entries: strict };
+    return { ...result, ...outcome, entries: strict, ...(witness && { witness }) };
   } catch (failure) {
     return reject('error', failure.message);
   }

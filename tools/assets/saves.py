@@ -8,6 +8,7 @@
                                      --bank DIR selects the input for either command
   saves.py make STATE OUT.sav        a battery save holding a savestate's game
   saves.py set SAVE OUT.sav story=N [scene=N entrance=N]
+  saves.py derive PRESET SAVE OUT.sav
 
 A save is 8 KB of EEPROM (docs/ENGINE.md, section 14). mGBA and VBA store it
 as the EEPROM's 64-bit blocks, each byte-reversed; reversed back, block i is
@@ -68,6 +69,54 @@ REGIONS = {"vars": (0x400, 0x3DA00), "game": (0x778, 0x3C400), "game2": (0xE0, 0
 COPIES = {"A": {"vars": 0x11, "game": 0x113, "game2": 0x395}, "B": {"vars": 0x92, "game": 0x254, "game2": 0x3B6}}
 HEADER = (0, 0x28)
 STAMP = 0x42A05217  # *0x0200060C: the script image's timestamp (gcx.py prints it)
+DERIVATIONS = {
+    # Keep a door restart and let procedure 982 recalculate overdue status.
+    "dark-loans-overdue": ((4217, 110), (
+        ("vars", 0x6E, "B", (2,)), ("vars", 0x70, "H", (7,)),
+        ("vars", 0x99, "B", (0,)), ("vars", 0xBC, "3H", (4, 1, 1)),
+        ("vars", 0xC8, "B", (4,)), ("game", 0x50C, "I", (35000,)),
+        ("game2", 4, "I", (0,)),
+    )),
+    # Reproduce the return room and entrance chosen by procedure 3591.
+    "hresvelgr-return": ((3588, 82), (
+        ("vars", 0x70, "H", (58,)), ("game", 0x5A4, "I", (3583,)),
+    )),
+    # Use the observed room entry and select its ordinary Slime branch.
+    "octopus-slime-branch": ((4359, 118), (
+        ("vars", 0x3C, "h", (119,)), ("vars", 0x6E, "B", (0x86,)),
+        ("vars", 0x70, "H", (7,)), ("game", 0x5A4, "I", (4387,)),
+    )),
+    # Reproduce the Count's purification entrance from the Pile Driver identification.
+    "count-purification": ((6201, 58), (
+        ("vars", 0x3C, "h", (59,)), ("vars", 0x70, "H", (102,)),
+        ("game", 0x5A4, "I", (6195,)),
+    )),
+    # Use entrance 47 registered by procedure 6422 in the deck rematch.
+    "nidhoggr-rematch": ((4906, 143), (
+        ("vars", 0x70, "H", (47,)), ("game", 0x5A4, "I", (6421,)),
+    )),
+    # Use entrance 47 registered by procedure 6432 in the Ratatosk rematch.
+    "ratatosk-rematch": ((5965, 170), (
+        ("vars", 0x70, "H", (47,)), ("game", 0x5A4, "I", (6431,)),
+    )),
+    # Select the ordinary south entrance instead of the Earth Armor event entrance.
+    "ancient-tree-south-entry": ((3466, 75), (
+        ("vars", 0x70, "H", (7,)),
+    )),
+    # Select the native Dog branch in the Frost Armor room.
+    "white-forest-dog-branch": ((4017, 103), (
+        ("vars", 0x6E, "B", (0x8A,)),
+    )),
+    # Restore the White Forest barrier encounter with the stock Bomber still owned.
+    "trinity-release": ((4006, 101), (
+        ("vars", 0x3C, "h", (97,)), ("vars", 0x70, "H", (7,)),
+        ("game", 0x5A4, "I", (3931,)),
+    )),
+    # Use the native middle entrance of the opening Vanargand dream.
+    "vanargand-dream-arena": ((6554, 1), (
+        ("vars", 0x70, "H", (47,)),
+    )),
+}
 
 
 def unblock(raw):
@@ -94,7 +143,7 @@ def region_at(d, block, n):
 
 
 def read_sav(path):
-    d = unblock(open(path, "rb").read())
+    d = unblock(Path(path).read_bytes())
     out = {"kind": "save", "header": d[:HEADER[1]], "copies": {}}
     for name, blocks in COPIES.items():
         regs, ok = {}, True
@@ -136,7 +185,7 @@ def current(s):
 
 def write_sav(regs, out, header=None, template=TEMPLATE):
     """A save with both copies set to regs (vars, game, game2)."""
-    d = bytearray(unblock(open(template, "rb").read()))
+    d = bytearray(unblock(Path(template).read_bytes()))
     if header is not None:
         d[:len(header)] = header
     v = bytearray(regs["vars"])
@@ -149,7 +198,23 @@ def write_sav(regs, out, header=None, template=TEMPLATE):
             d[st:st + len(body)] = body
             end = st + (len(body) + 7) // 8 * 8
             d[end:end + 8] = footer(body)
-    open(out, "wb").write(reblock(bytes(d)))
+    Path(out).write_bytes(reblock(bytes(d)))
+
+
+def derive_save(preset, source, output):
+    """Recheck both save copies after applying a documented fixture."""
+    save = read_sav(source)
+    copy = current(save)
+    if copy is None:
+        raise ValueError("Fixture requires a checksummed source battery")
+    expected, writes = DERIVATIONS[preset]
+    source_fields = fields(copy)
+    if (source_fields["scene"], source_fields["story"]) != expected:
+        raise ValueError(f"{preset} requires source scene {expected[0]} and story {expected[1]}")
+    regions = {name: bytearray(copy[name]) for name in REGIONS}
+    for region, offset, format_, values in writes:
+        struct.pack_into("<" + format_, regions[region], offset, *values)
+    write_sav(regions, output, header=save["header"], template=source)
 
 
 def bank(directory=BANK):
@@ -203,6 +268,8 @@ def main():
                 print(f"{os.path.basename(p)} {name}: {'ok' if c['ok'] else 'bad checksum'} {json.dumps(fields(c))}")
     elif cmd == "bank":
         run_bank(a[1:])
+    elif cmd == "derive" and len(a) == 4 and a[1] in DERIVATIONS:
+        derive_save(a[1], a[2], a[3])
     elif cmd == "make":
         c = current(load(a[1]))
         write_sav(c, a[2])
