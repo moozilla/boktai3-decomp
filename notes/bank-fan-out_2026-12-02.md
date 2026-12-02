@@ -344,6 +344,14 @@ lower the same Skeleton to 18 HP by poll 34889. Both engines finish
 at poll 35376 with the player alive at 11 life. The paired trace
 includes `Skeleton_ReactToContact` and `SceneActorReaction_TryStartContact`.
 
+[Skeleton defeat](../tools/portcov/recipes/bank0002-skeleton-finish.json)
+continues the same encounter. A healing potion restores the player from 11
+to 51 life at poll 35547. Refill the gun with a consumable and land two more
+hits, bringing the Skeleton from 18 to 4 HP and then to -10 at poll 36175.
+Both engines run `Skeleton_UpdateDefeat`, move the Skeleton below the room,
+and spawn scene actor 40190. The dialogue advances the story to 14, and the
+player still has 51 life at the closing poll 37636.
+
 ## Octopus capture and release at the helm
 
 [Octopus hold](../tools/portcov/recipes/bank0044-octopus-hold.json)
