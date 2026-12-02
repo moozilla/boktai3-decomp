@@ -20,7 +20,7 @@ struct DisplayAnimationResource {
     void *sequence;
 };
 struct DisplayPosition {
-    u32 words[2]; /* observed word-aligned copy; packed coordinates remain untyped */
+    struct ContactPosition world;
 };
 /* Both modes begin at wrapper offset 0xC and occupy the same 0x80-byte storage. */
 struct DisplayAnimationSequence {

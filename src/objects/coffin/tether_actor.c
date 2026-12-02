@@ -1217,7 +1217,7 @@ void TetherActor_BeginDisplayPositionState(void)
     if (g != 0) {
         TetherActor_SetState(g, 8);
         TetherActor_CreateAuxiliarySprite(g);
-        g->auxiliarySprite.position = *(struct ContactPosition *)g->display.animation.position;
+        g->auxiliarySprite.position = g->display.animation.position->world;
         g->displayOffsetY = 0x5dc;
         TetherActor_UpdatePendingEffect(g);
     }
