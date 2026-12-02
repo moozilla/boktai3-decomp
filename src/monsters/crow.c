@@ -1077,14 +1077,16 @@ u32 Crow_UpdatePostAction(struct ChaseActor *actor)
 void Crow_UpdateKnockback(struct ChaseActor *actor)
 {
     struct Crow *state = actor->base.context;
-    u32 mask = 0x42;
+    const struct SceneActorChaseTerrainCell *cell;
+    u16 flags;
     if (Chase_TakeArrived(actor)) {
         SceneActorChase_SetControl(actor, Crow_OnSpecialAnimation, 0x26);
         state->vectors[2].y = 30;
     }
-    if (((struct SceneActorChaseTerrainCell *)SceneActorTerrain_GetCell(actor->base.terrainCell))
-            ->flags &
-        mask) {
+    cell = SceneActorChase_CellProperties(actor->base.terrainCell);
+    flags = cell->flags;
+    flags &= 0x42;
+    if (flags) {
         if ((s32)actor->base.counter2AC > 20) {
             SceneActorTerrain_EnterState(actor, 0, 0, 4);
             return;
