@@ -19,13 +19,18 @@ After re-judging: **natural 296 (65.9%), minor 130 (29.0%), contrived 23 (5.1%)*
 |---|---|---|---|
 | minor | 296 | 130 | 23 |
 
-## Ceiling set (9 re-judged)
+## Ceiling set (11 re-judged)
 
-After re-judging: **natural 3, minor 5, contrived 1**.
+Of the 30 functions sampled in `notes/naturalize/ceiling.tsv`, 11 are marked `changed`. The first 9
+were judged on 2026-12-02; the second pass (PR 1109) added `Vanargand_UpdateLeapTrack` and
+`Terrain_AdjustBlockedMovement`, judged afterwards by a fresh blind reviewer. The second pass changed
+no other ceiling function.
+
+After re-judging: **natural 3, minor 5, contrived 3**.
 
 | before \ after | natural | minor | contrived |
 |---|---|---|---|
-| contrived | 3 | 5 | 1 |
+| contrived | 3 | 5 | 3 |
 
 ## Whole tree after the re-judge
 
@@ -48,7 +53,8 @@ After re-judging: **natural 3, minor 5, contrived 1**.
 | system | 355 | 236 (+8) | 82 (-8) | 37 | 66.5% |
 | ui | 1870 | 1361 (+15) | 287 (-17) | 222 (+2) | 72.8% |
 
-**Tree: natural 7,521, minor 1,992, contrived 1,999; queue (not natural) 3,991.**
+**Tree: natural 7,521, minor 1,992, contrived 1,999; queue (not natural) 3,991.** The two later
+ceiling functions were contrived before and after, so the totals are unchanged on main at 4be42654a4.
 
 The deltas in brackets are against the table on main before this batch, whose row count was inflated
 by the 24 renamed functions' old rows; the tree row itself counts each of the 11,512 functions once.
