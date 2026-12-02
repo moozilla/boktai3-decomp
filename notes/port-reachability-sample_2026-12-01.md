@@ -70,3 +70,27 @@ the swap transition at poll **2160**. The independent ROM execution map
 contains both original entries and the projections matched through the
 closing poll. The closing outcome is the return to the shop floor. The movie
 did not observe an equipment swap.
+
+## Flame Armor contact (0818AFEC)
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-flame-armor-contact.json).
+Continue checkpoint 0039 reproduced from the translation bank's pre-fight
+Pirate Island checkpoint. Walk through scene 4572's north door to scene
+4579, advance the introduction with A, and approach the Flame Armor
+using Up+Right. Attack twice with B.
+
+Procedure 4575 calls 4576 while story is below 128. Procedure 4576
+calls 1634, which in turn invokes 1635 to spawn Armor variant 7. If
+the Armor survives contact without its guard breaking, the variant-7
+case in `Armor_UpdateBehaviorAfterContact` calls the sampled function.
+All three bodies, starting with `Armor_ReceiveColliderContact`,
+entered in the port at zero-based poll **2683** and appear in the
+independent ROM execution trace.
+
+The required closing observation at poll **2700** is scene **4579**,
+story **127**, position **(2495, 512, 2622)** and controller mask **0**.
+Game state, variables and player are present, with saved and player
+life **256**. Both life samples dropped from **268** to **256** at poll
+**2695** after the sampled entry. The fixed projection matched at all
+2,701 polls. This closing check uses the player's life, since the
+Armor is outside the projection's room actor list in this encounter.
