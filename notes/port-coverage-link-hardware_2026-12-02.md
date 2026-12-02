@@ -27,6 +27,7 @@ incomplete run.
 | `lane9-clock-region-confirm.json` | In Region Settings, press R and confirm Niigata. Region 9 reaches EEPROM and the clock uses sunrise 05:39 and sunset 17:28. |
 | `lane9-clock-region-cancel.json` | Press B after the same page change. The region task exits and retains Tokyo's region 6, sunrise 05:36, and sunset 17:25. The EEPROM matches the supplied bank checkpoint. |
 | `lane9-first-boot-settings.json` | On an empty cartridge, complete the calibration timeout, edit the clock from 12:00 to 12:01, and accept Tokyo. Both engines write the first checksummed header with baseline 230 and region 6. |
+| `lane9-first-boot-empty-slots.json` | From an explicitly erased EEPROM, finish first boot and open Game Start. Both slot reads fail validation, and Up and Down leave New Game selected. The settings header remains the sole EEPROM write. |
 
 The base ledger replay of the link recipes includes the original
 `TitleDisplay_Update` (081EAB64), `ModeMenu_Update` (081EB8E0),
@@ -219,6 +220,24 @@ both engines produce identical EEPROM files with the save slots
 still erased. Paired entries include `GameState_LoadSessionOrInitDefaults`
 (08225448), `DateMenu_Update` (081DEC2C), and `Save_WriteHeader` (0822BB7C).
 
+The empty-slots movie continues from those settings through the splash
+screens, then presses Start and A on Game Start. At poll 2967 both
+engines have tried the selected and alternate slots. Up and Down keep
+selection 1, New Game, and the save-available flag stays clear at
+closing poll 3066. The output EEPROM matches the earlier settings
+replay byte for byte. The body entries include
+`GameStart_LoadAvailableSave` (081E0D58),
+`Save_LoadSelectedSlot` (0822BDB8), and
+`Save_LoadAlternateSlot` (0822BDE8).
+
+The movie declares the ledger's `erased` battery form so each engine
+starts with the same FF payload. With `save: null`, the stock ledger
+reports its first difference at poll 2967: story 0 on mGBA and -1 on
+the port after the failed slot read. Attaching the explicit erased
+battery produces story -1 on both and the complete projection matches.
+The worktree replay supplied the generated battery directly to its
+runner. The combined ledger resolves the declared erased form.
+
 ## RTC-driven doll dialogue
 
 Checkpoint 0017 starts with the Otenko doll already tracked. The movie
@@ -285,6 +304,7 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-calibrati
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-region-confirm.json build/lane9/region-confirm-verify
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-region-cancel.json build/lane9/region-cancel-verify
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-first-boot-settings.json build/lane9/first-boot
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-first-boot-empty-slots.json build/lane9/first-boot-empty-slots
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-bright-edge.diagnostic build/lane9/solar
 build/venv/bin/python tools/portcov/diagnostics/lane9_solar_timing.py
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-february-edge.diagnostic build/lane9/rtc-carry

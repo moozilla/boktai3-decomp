@@ -35,6 +35,8 @@ const regionMenu = 0x030052d8; // gTaskLists[11].head
 const firstBootFields = [scene, [0x030053f8, 4, 4], [0x030053f8, 4, 0x18],
   [0x03005430, 4], [0x03005434, 2], [regionMenu, 4], [regionMenu, 4, 0x1c],
   [regionMenu, 1, 0x26], [regionMenu, 4, 0x6d8], [regionMenu, 4, 0x6fc], ...messageFields];
+const emptySlotFields = [scene, [game, 2, 0x86e], [regionMenu, 4, 0x4dc], [regionMenu, 4, 0x4cc],
+  [regionMenu, 4, 0x4e4], [0x02000708, 2, 0x3c]];
 const regionFields = [[0x030053f8, 4, 0x18], [0x0300543a, 2], [0x0300543c, 2],
   [0x03005448, 4], [0x0300544c, 4], [0x03005450, 4], [regionMenu, 4, 0x1c], [regionMenu, 1, 0x26], [regionMenu, 4]];
 const regionNavigation = { startPage: 2, startSelection: 6, nextPage: 3, nextSelection: 9, exited: true };
@@ -271,6 +273,21 @@ const cases = {
       batteryBaseline: 230, batteryRegion: 6, headerValid: true, dataAreaErased: true, batteryChanged: true },
     readSetting: readFirstBootBattery,
   },
+  'lane9-first-boot-empty-slots': {
+    fields: emptySlotFields,
+    polls: 3067,
+    outcome(rows) {
+      const selectionOnUp = rows[3024][3];
+      const selectionOnDown = rows[3064][3];
+      const [sceneId, saveAvailable, state, selection, saveIndex, story] = rows.at(-1);
+      return { sceneId, saveAvailable, state, selection, selectionOnUp, selectionOnDown,
+        saveIndex: saveIndex | 0, story: (story << 16) >> 16 };
+    },
+    expected: { sceneId: 1470, saveAvailable: 0, state: 0, selection: 1, selectionOnUp: 1,
+      selectionOnDown: 1, saveIndex: -1, story: -1, batteryBaseline: 230, batteryRegion: 6,
+      headerValid: true, dataAreaErased: true, batteryChanged: true },
+    readSetting: readFirstBootBattery,
+  },
   'lane9-rtc-february-edge': {
     fields: rtcFields,
     polls: 173,
@@ -321,12 +338,12 @@ const changes = (recipe.solar ?? []).map(([frame, value]) => {
   return [tick, value];
 });
 fs.mkdirSync(out, { recursive: true });
-const blank = recipe.save === null;
+const blank = recipe.save === null || recipe.save.erased === true;
 const save = blank ? path.join(out, 'blank.sav') : path.join('build/saves', recipe.save.checkpoint + '.sav');
 const originalBattery = blank ? Buffer.alloc(8192, 0xff) : fs.readFileSync(save);
 // Attach a fresh blank backing file so mGBA flushes the first written header for inspection.
+if (recipe.save) assert.equal(createHash('sha256').update(originalBattery).digest('hex'), recipe.save.sha256);
 if (blank) fs.writeFileSync(save, originalBattery);
-else assert.equal(createHash('sha256').update(originalBattery).digest('hex'), recipe.save.sha256);
 
 function checkBattery(battery) {
   assert.equal(battery.length, 8192, 'Incorrect EEPROM size');
