@@ -41,3 +41,25 @@ the measured ticks, permitting the RTC refresh. The dump contains one 13-byte
 record per tick, starting at tick 1700. Its first four bytes are the little-endian
 packed BCD date. Hours, minutes and seconds are binary bytes.
 [Clock struct layout](../include/system/clock/sun_clock_state.h#L18-L23).
+
+### Confirming an empty item slot reads one record before the item table
+
+Open the item bag from **San Miguel - First Visit** (checkpoint `0007.sav`),
+select Use, and move down three rows in the first column. Down from the
+bottom row wraps to the top. Up returns the cursor to the empty bottom slot.
+Pressing A at emulator frame 2099 calls the item condition lookup with the
+empty item ID, `-1`. The load at `0816CEA6` reads the halfword `282F` from
+ROM address `08E61270`, 16 bytes before the item table. The lookup extracts
+condition 2, which tests whether life is below maximum. At full life the
+test returns zero. The confirm handler also checks the empty ID explicitly
+before opening the prompt, so passing the health test would still reject it.
+[Cursor wrapping](../src/ui/pause/menu_sequences/Hud_MoveGridDown.c#L7-L22),
+[item condition lookup](../src/system/inventory/inventory.c#L69-L79),
+[health check](../src/ui/pause/menu/pause_menu_actions.c#L119-L123),
+[confirmation guard](../src/ui/pause/display/SceneHud_UpdateActionSelection.c#L29-L44).
+
+The replay saw the rejection branch and zero calls to open a confirmation or
+apply or clear an item. The 51 keypad samples of the 16 consumable IDs at
+`0203C4A0`, their packed states at `0203C500`, and the player's life pair at
+`0200B648` were identical. The before and after screenshots were pixel-identical.
+[Empty item replay](../tests/glitch/empty-item-use.txt).
