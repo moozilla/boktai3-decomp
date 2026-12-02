@@ -269,12 +269,41 @@ Both engines matched the full v3 interval and all four reviewed samples.
 The case exercises the native NPC, Custom menu loading, input handling,
 and the return script.
 
+## San Miguel Storage transfer
+
+[Recipe](../tools/portcov/recipes/san-miguel-storage-transfer.json) starts
+from ordinary checkpoint 0066 with a fixed 21:00 UTC clock and raw sensor
+232. The evening branch of GCL 1783 selects house mode 4 in GCL 2488.
+The same room at noon offered the cat interaction. The controller selects
+the house on the town map and approaches the counter at (1536, 768).
+Its native GCL 2499 selection invokes 2493, which sets the local storage
+choice to 1. GCL 2549 routes it to scene 2538.
+
+Scene 2538 creates key `E02E` through Storage_Create (081BFF88). The
+panel loads background `C091:A597`, display data `92B3:081B`, and
+widget resources `CB05:5D04` and `CB05:530D`. A enters transfer mode
+and selects the first carried item. A second press on that selection
+uses the first empty opposing slot. Two B presses return to the house
+through GCL 2532.
+
+| Poll | Scene | Carried slot 0 | Stored slot 23 |
+| ---: | ---: | ---: | ---: |
+| 2122 | 2537 | 4 | Empty |
+| 2478 | 2538 | 4 | Empty |
+| 2565 | 2538 | Empty | 4 |
+| 2829 | 2537 | Empty | 4 |
+
+The observer reads signed item IDs at game-state offsets `0xA0` and
+`0xCE`. Both engines passed the full v3 interval and matched the four
+reviewed samples. This case exercises the panel's original inputs, item
+swap, and return script.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer)$'`.
 A fresh run makes the captured projection files available to the boss
-checker. For finance, switches, and the coach, run `verify-scene-outcome.mjs`
+checker. For finance, switches, the coach, and Storage, run `verify-scene-outcome.mjs`
 on each recipe with the ledger's wasm. For the six boss recipes, run
 `check-projection-outcome.mjs` with the recipe and its
 `build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes

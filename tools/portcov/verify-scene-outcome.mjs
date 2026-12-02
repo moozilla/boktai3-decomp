@@ -39,6 +39,11 @@ const fields = {
     scene,
     { name: 'pendingChoice', base: SCRIPT_LOCALS, offset: 0x1d4, bytes: 2, read: 'readUInt16LE' },
   ],
+  'san-miguel-storage-v1': [
+    scene,
+    { name: 'carriedSlot0', offset: 0xa0, bytes: 2, read: 'readInt16LE' },
+    { name: 'storedSlot23', offset: 0xce, bytes: 2, read: 'readInt16LE' },
+  ],
 };
 
 function expand(runs) {
