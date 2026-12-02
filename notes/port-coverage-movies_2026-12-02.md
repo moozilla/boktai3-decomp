@@ -30,6 +30,7 @@ versioned projection and entry tracing.
 | Nidhoggr gun selection | 2443 | Quick Change selects gun slot 8 from sword slot 0. Shots from the arena edge leave energy at 230, down from 250. |
 | Ratatosk arena opening | 5348 | Checkpoint 0064 leads through scene 5952 to the arena in scene 5965 at story 170. Ratatosk's opening hit lowers player HP from 410 to 372. |
 | Bronze Armor exchange | 3770 | Checkpoint 0004 leads through the north door into scene 2803 at story 23. Armor hits the player, and a sword hit lowers the same Armor actor's HP from 360 to 344 at poll 3752. |
+| Hresvelgr lift and opening | 4167 | Checkpoint 0022 leads up the ramp and through the Ancient Tree lift into scene 3583, then to scene 3588 at story 82. The opening hit lowers player HP from 220 to 200. |
 
 The b40 and b44 battery is derived from checkpoint 0029 by replacing its
 invalid solar calibration word with 230 before boot. The altered bytes are
@@ -61,6 +62,14 @@ Armor actor 94 losing HP on the same poll. The interval reaches
 (0818B7AC) and `Armor_UpdateBehaviorAfterContact` (0818B2A0). The paired
 replay took 0.104 minutes. The four ranked Armor attack callbacks remain
 unwitnessed.
+
+The Hresvelgr recipe starts before the lift. From the east end of the ramp,
+Up+Left walks toward the lift and raises player Y from 256 to 512. This
+crosses a step the map planner treated as disconnected. The paired recipe
+reaches `Hresvelgr_Create` (081A3270) and
+`Hresvelgr_ApplyContactDamage` (081A1EFC) in 0.120 minutes. It supplies a
+short witness for the native route also taken by t77. The four ranked
+Hresvelgr callbacks remain unwitnessed.
 
 ## t77 boot fixture
 
