@@ -117,6 +117,22 @@ class LedgerTests(unittest.TestCase):
 
 
 class FrontierTests(unittest.TestCase):
+    def test_agreement_gap_ranking_uses_distinct_port_entries(self):
+        def function(name, category, unit):
+            return rebuild.Function(name, category, unit, True, True)
+        functions = {
+            1: function('A', 'Menu', 'Shared'),
+            2: function('B', 'Menu', 'Shared'),
+            3: function('C', 'Actor', 'Shared'),
+            4: function('D', 'Menu', 'Shared'),
+            5: function('E', 'Menu', 'Shared'),
+        }
+        entered = {1: ['movie', 'scenario'], 2: ['scenario'], 3: ['movie', 'movie', 'earlier'], 4: ['movie']}
+        self.assertEqual(frontier.agreement_gaps(functions, entered, {4: 'movie@10'}), [
+            ('Menu', 'Shared', 2, 'scenario', 2),
+            ('Actor', 'Shared', 1, 'earlier', 1),
+        ])
+
     def test_nearest_reached_caller_and_edge_preference(self):
         edges = {1: {3: (2, 'callback')}, 2: {3: (0, 'call')}, 3: {4: (0, 'call')}, 4: {3: (0, 'call')}}
         distances, parents = frontier.nearest_paths(edges, {1, 2})

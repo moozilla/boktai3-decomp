@@ -521,7 +521,7 @@ def main():
         if not args.only:
             from frontier import write_frontier
             original_bodies = {entry['rom'] for entry in trace_entries if entry['original']}
-            write_frontier(staging, funcs, measurements, entered, bank,
+            write_frontier(staging, funcs, measurements, entered, agreed, bank,
                            [recipe for recipe, _ in all_recipes], original_bodies)
         out.mkdir(parents=True, exist_ok=True)
         for report in staging.iterdir():

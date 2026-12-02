@@ -25,7 +25,7 @@ cache go in `build/portcov/`.
 | `SUMMARY.md` | Baseline and strict counts against both inventories, progress categories and per-recipe outcomes. |
 | `trace.tsv` | Compiled trace ID to source body and ROM address. Replacement rows show the recipes that ran them. |
 | `frontier.tsv` | Every unentered function, original-body availability, its nearest reached caller, a creator when known, and a recipe or verified save candidate. |
-| `FRONTIER.md` | Ranked candidates with entry points, scene routes and suggestions for the next recipe. |
+| `FRONTIER.md` | Ranked unentered groups, plus units where an existing port recipe can guide a strict witness. |
 
 ## What the counts mean
 

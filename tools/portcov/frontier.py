@@ -211,7 +211,22 @@ def nearest_scenes(doors, seeds):
     return routes
 
 
-def write_frontier(out, functions, measurements, entered, bank, recipes, original_bodies):
+def agreement_gaps(functions, entered, agreed):
+    """Rank units missing strict witnesses and find their strongest port case."""
+    units = defaultdict(list)
+    for address, recipes in entered.items():
+        if address not in agreed:
+            fn = functions[address]
+            units[fn.category, fn.unit].append(recipes)
+    result = []
+    for (category, unit), cases in sorted(units.items(), key=lambda item: (-len(item[1]), item[0])):
+        reached = Counter(recipe for recipes in cases for recipe in set(recipes))
+        recipe = min(reached, key=lambda name: (-reached[name], name))
+        result.append((category, unit, len(cases), recipe, reached[recipe]))
+    return result
+
+
+def write_frontier(out, functions, measurements, entered, agreed, bank, recipes, original_bodies):
     sys.path.insert(0, str(Path('tools/assets').resolve()))
     import stages
 
@@ -311,10 +326,21 @@ def write_frontier(out, functions, measurements, entered, bank, recipes, origina
              '“Never called” means the scan found no inbound branch, recorded pointer, or known creator.',
              'An empty caller or creator indicates missing static evidence.', '',
              '| Class | Functions |', '|---|---:|',
-             *[f'| {category} | {count:,} |' for category, count in counts.most_common()],
-             '', '## Highest-yield groups', '',
-             'Filter [frontier.tsv](frontier.tsv) to available original bodies and sort by group rank '
-             'for the complete recipe queue.']
+             *[f'| {category} | {count:,} |' for category, count in counts.most_common()]]
+    gaps = agreement_gaps(functions, entered, agreed)
+    if gaps:
+        lines += ['', '## Port entries awaiting ROM agreement', '',
+                  f'{sum(count for _, _, count, _, _ in gaps):,} entered originals still need a strict witness. '
+                  'Each listed recipe reaches the most gaps on the port for its unit.',
+                  'Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with '
+                  'a port recipe and an empty ROM agreement cutoff.', '',
+                  '| Category | Unit | Functions awaiting agreement | Port recipe and its entries |',
+                  '|---|---|---:|---|',
+                  *[f'| {category} | {unit or category} | {count:,} | `{recipe}` ({hits:,}) |'
+                    for category, unit, count, recipe, hits in gaps[:12]]]
+    lines += ['', '## Highest-yield groups', '',
+              'Filter [frontier.tsv](frontier.tsv) to available original bodies and sort by group rank '
+              'for the complete recipe queue.']
     for index, (key, group) in enumerate(ranked[:40], 1):
         address, fn, label, origin, recipe, route, category, source = group[0]
         lines += ['', f'### {index}. {label} · {len(group)} candidates', '',

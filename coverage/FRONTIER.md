@@ -17,6 +17,26 @@ An empty caller or creator indicates missing static evidence.
 | needs a peer or hardware | 401 |
 | stageable | 375 |
 
+## Port entries awaiting ROM agreement
+
+892 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
+
+| Category | Unit | Functions awaiting agreement | Port recipe and its entries |
+|---|---|---:|---|
+| Monsters | Axe | 40 | `actor/2D30` (40) |
+| Field objects and hazards | Ship wheel | 29 | `actor/C281` (19) |
+| Effects and presentation | Registry 6A37 | 21 | `actor/6A37` (21) |
+| Menus, HUD and dialogue | Stage results | 21 | `actor/D017` (21) |
+| Menus, HUD and dialogue | Time result | 21 | `actor/0F87` (19) |
+| Field objects and hazards | Roaming objects (tentative) | 20 | `actor/80E2` (10) |
+| Scene actors and NPCs | Scene actor sequence | 20 | `actor/70B6` (20) |
+| Menus, HUD and dialogue | Selection panel | 19 | `actor/3C9F` (19) |
+| Monsters | Ivy | 18 | `actor/DB8D` (18) |
+| Link and wireless | Link record panel | 16 | `actor/30AC` (16) |
+| Menus, HUD and dialogue | Password menu | 16 | `actor/648F` (13) |
+| Scene actors and NPCs | Contact impact effect | 16 | `actor/70B6` (13) |
+
 ## Highest-yield groups
 
 Filter [frontier.tsv](frontier.tsv) to available original bodies and sort by group rank for the complete recipe queue.
