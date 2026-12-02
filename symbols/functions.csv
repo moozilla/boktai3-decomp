@@ -10533,6 +10533,7 @@ addr,name,mode,confidence,source,notes
 0822B694,SceneStimulus_GetTaggedPosition,thumb,low,src-alias,Copies an indexed stimulus position as X zero Y and Z and returns its tag
 0822B788,SceneStimulus_AddUntagged,thumb,low,src-alias,Registers a spatial stimulus with supplied flags and a zero tag
 0822B7B4,SceneStimulus_AddTagged,thumb,low,src-alias,Registers a spatial stimulus with supplied flags and an identifying tag
+0822B7E4,SceneStimulus_FindMatchingSlot,thumb,low,src-alias,Finds a nonfresh stimulus slot by exclusion tag and overlap
 0822B88C,SceneStimulus_FindOverlap,thumb,low,src-alias,Finds the first eligible overlapping stimulus starting at slot zero
 0822B8B0,SceneStimulus_FindOverlapFromIndex,thumb,low,src-alias,Finds an eligible overlapping stimulus starting at the supplied slot
 0822B8D4,SceneStimulus_UpdateTask,thumb,low,src-alias,Task update callback that ages or clears the active stimulus slots
