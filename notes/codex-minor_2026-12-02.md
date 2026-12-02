@@ -105,3 +105,31 @@ concessions checks.
   views, including the typed destination field.
 - The fallback capture palette is named by its bank and returned as a
   pointer. The boss callers remain exact and use the pointer directly.
+
+## Fifth checkpoint
+
+The pass reached 0823A550 with 759 rows attempted (96.7% of the queue),
+188 changed and 571 left. Each changed unit passed the stock ROM and
+concessions checks.
+
+- The script VM uses typed argument frames and named variable descriptors.
+  Byte and word assembly order still matters for packed operands. The
+  script actor registry now declares and inventories its IWRAM count at
+  030025F4.
+- The RFU loop uses the manager's request states and SDK notification codes.
+  All 35 dependents of the wireless manager header matched. All 334
+  dependents of the runtime transition header matched.
+- Solar time calculation uses named sunrise, transit, sunset, and day
+  boundary fields. The core calculation and its caller both matched.
+- The game-state layout names the continuation range start and main save
+  signature. Using the typed signature field in the save writer changes
+  its load and store order, so its source remains unchanged.
+- The equipment records use the existing 16-byte equipment type. The
+  pause display shares part of the same region through its halfword view.
+  The mechanical source updates and all 3,577 game-state header
+  dependents matched. Direct array indexing in the inventory routines
+  almost always changes agbcc's selection or order of address operands.
+- Action flash update and destruction share the orbit, fade, and emitter
+  fields. Their registration ignores return values, but void signatures
+  change the callback instructions. The layout keeps the existing return
+  types and the destructor's combined halfword read.

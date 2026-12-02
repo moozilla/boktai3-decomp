@@ -497,3 +497,264 @@ PlayerCue_Motion7Turn	left	Direct facing access changes address formation and re
 PlayerCue_Motion7Variant7	left	An early return drops the original post-turn setup sequence
 PlayerCue_Motion7Variant3	left	A shared sequence call removes the separate original calls for each facing mode
 PlayerCue_RunTo	changed	Assign the destination through its existing contact position field
+PlayerCue_ShakeEffect	left	The ROM has separate sound calls for both movement modifier kinds
+Player_ConfigureAttachmentEffect	left	An attachment profile table combines the separate argument and sound sequences present in all nine ROM cases
+PlayerCue_ReleaseControl	left	The ROM separately tests the entered flag before clearing it
+Player_RegisterSceneMessageReceiver	changed	Read the existing receiver and its identifier through their typed records
+PlayerCue_Dispatch	left	A bounded for loop changes the counted dispatch branches and the command jump table
+Player_SendSceneMessage	changed	Declare the complete message packet on the player and access its identifier through the receiver record
+PlayerCue_InitCollider	changed	Use the halfword contact mask directly and name the cue collider flags and knockback power
+PlayerCue_InitAttackCollider	left	Separate damage and heading locals change the bonus addition sequence and register reuse
+PlayerContact_ComputeCost	left	Indexing the defense then sharing the tail removes the original six response blocks and both call sequences
+PlayerContact_ApplySyntheticContact	left	Direct target and timer reads change caller-saved register allocation across the setup calls
+Player_UpdateResetBlink	left	Removing the duplicate player pointer changes which register survives the blink callback
+Player_RecordInputTicks	left	Array indexing changes the address order and the shared override field has other confirmed uses
+PlayerContact_UpdateThresholdEvent	left	The direct random table and the existing typed sampler both change the address and cursor load order
+Player_Update	left	Testing the reset field directly reverses the signed comparison operands
+Player_InitializeFromScript	changed	Use the existing auxiliary cue sprite layout from the player object
+Player_GetEffectivePosition	changed	Read the alternate channel position through the same vector type as the primary position
+TargetRegistry_RegisterActor	left	Direct flag clear and removing the volatile list declaration change the list loads and register allocation
+TargetRegistry_RegisterSceneActor	left	Direct flag set and plain list access remove distinct list reloads in the ROM
+PlayerBurst_UpdateShutdown	left	An embedded flag clear reverses the flag and mask loads
+PlayerStatEffect_Initialize	left	The cited alias macro is already absent from the current source
+FrameDisplay_GetCompactFrameIndex	left	Consolidating the ranges removes the series of individual original comparison branches
+FrameDisplay_UpdateSprite	left	Storing the frame directly changes the address base used at the sprite store
+ActorDebris_Show	left	Writing both flag clears directly changes how the original shared mask is materialized
+PlayerAttackEffect_AllocateParticle	left	Using a single slot index and angle assignment removes original writes and changes loop induction
+PlayerAttackEffect_EmitPaletteZeroTrail	changed	Use ordinary returns for the frame and owner guards
+PlayerAttackEffect_EmitPaletteFiveTrail	left	Early returns change the branch to the shared trail epilogue
+PlayerAttackEffect_EmitPaletteTwoTrail	changed	Use ordinary returns for the frame and owner guards
+PlayerAttackEffect_EmitPaletteThreeTrail	changed	Use ordinary returns for the frame and owner guards
+PlayerAttackEffect_EmitPaletteFourTrail	changed	Use ordinary returns for the frame and owner guards
+PileTrap_TryPlace	left	Direct draw position assignments change register and stack allocation through the three position copies
+Inventory_InitializeSelectionGrid	left	A table-driven row changes the original branch-per-item selection and writes
+SceneHud_ApplyStatBPercent	left	The ROM calls Div twice and has separate duration effect calls for the two storage cases
+PlayerStatusPanel_ResetScriptCounters	left	Array indexing changes the scaled counter address instruction order
+SceneHud_IncreaseStatBonus	left	Eliminating the field reload and using array indexing change the amount and address calculation
+KeyTrigger_Update	changed	Use the task layout shared with creation and initialization, and name its enable and pause flags
+KeyTrigger_Init	changed	Use script keyword characters and the named key trigger flags
+CallbackSlot_BeginPaletteTransition	left	A direct state store moves the state immediate across the slot address calculation
+sub_08199BD8	left	An inline state value moves the immediate load through the callback slot address
+DeckCannon_InitCannon	left	Direct callback assignments change loading both callback addresses before the stores
+AnimatedMarker_BeginReveal	left	A direct flag store collapses the collider base and offset differently
+AnimatedMarker_BeginActive	left	Direct nested stores change the collider and flags base address allocation
+SolarRoot_UpdateIdle	left	Direct flag clearing changes both the mask order and address base in the idle branch
+SolarRoot_UpdateCooldown	left	Direct flag clearing changes register and flag-field address allocation
+SolarRoot_RevealWhenCellVacant	left	The direct flag store uses a different folded collider offset
+DungeonScenery_ApplyHitFlash	left	Deleting the dead local removes the original stack adjustment instructions
+DungeonScenery_Initialize	left	Removing the duplicate palette lookup eliminates the ROM branches that recompute the copy bank
+SceneryMotion_SteerXZ	left	Consistent position and target pointers change loads after the angle call and register allocation
+SceneryMotion_SteerXY	left	One position base changes the original pointer reload and the register choices around the angle call
+SceneryMotion_UpdateCrossedSines	left	Direct projected coordinates change the sign extension and storage scheduling
+TetherActor_IsNearRequestTerrain	left	Direct coordinate stores change stack and register allocation across the radius loop
+SceneActorSequence_UpdateActorAnimation	left	Reading the animation phase directly changes the sign-extension and branch layout
+SceneActorSequence_InitFromScript	changed	Read the completion keyword before testing it and name the script value
+DarkGenerator_UpdateAmbientIndicator	left	A direct frame store changes which base and offset carry the widget frame
+DarkGenerator_ApplyMultiplierMode	left	A direct shared marker expression changes the branched address and frame values
+DarkGenerator_UpdatePlayerSegments	left	Direct indexed frame writes change register allocation in the segment loop
+DarkGenerator_BeginInteraction	changed	Use the typed panel singleton and make the prompt completion callback match its API signature
+DarkGenerator_AccumulateInput	left	Direct segment counts and splitting the accumulator update change arithmetic register lifetimes
+DarkGenerator_UpdateInteraction	left	Reusing the saved player and removing the end flag change load and branch scheduling
+DarkGenerator_UpdateScreenBrightness	changed	Use the player field directly and spell the blend target and brightness modes with the GBA constants
+DarkGenerator_InitializeValueWidgets	left	Separate zero assignments move the original immediate across the position store
+DarkGenerator_InitializeSegments	left	The direct frame write changes the per-segment base and register lifetimes
+DarkGenerator_InitializeFromScript	left	Direct frame stores change base allocation and deleting the duplicate tick reset changes the writes
+SceneMessageSprite_EnterHiddenState	left	The direct callback store reverses handler materialization and the sprite base address
+SceneMessageSprite_StartVisibilityFlicker	left	Direct callback assignment changes the order and base for the callback and timer stores
+SceneMessageSprite_StartLandingAnimation	left	Direct callback assignment changes allocation after the animation command
+SceneMessageSprite_StartFalling	left	Direct callback assignment changes the load and store schedule after the keyframe call
+SceneMessageSprite_UpdateHiddenState	left	The ROM loads the callback address before the shared callback and timer destination
+FallingSceneSprite_ProcessMessages	left	Direct phase access changes the second global load and the register used to index its queue
+StoryCharacter_ProcessDirectionMessages	left	A direct command-entry literal changes reload allocation around the dispatch cases
+StoryCharacter_OnUnregisterReceiver	changed	Unregister the story actor receiver using its existing typed layout
+StoryCharacter_SpawnRaisedEffect	left	Removing the target pointer changes position and effect storage register allocation
+sub_081C8FB0	changed	Take the absolute value of each signed distance directly
+Actor_UpdateAcceleratingBlink	left	A direct flag write changes how the original mask and flags address are formed
+StoryCharacter_UpdateRiseToTerrain	left	Reusing the computed height changes the repeated sine calculation and store sequence
+sub_081CB5B0	left	A direct display bit changes the immediate load order before installing the callback
+SceneCharacter_UpdatePalettePulse	changed	Identify the pulse palettes by bank while retaining their original interpolation order
+SceneCharacter_UpdateAlternatePalettePulse	changed	Identify the pulse palettes by bank while retaining their original interpolation order
+SceneCharacter_UpdateParticleDissolve	changed	Store the captured orb origin in a typed effect position field
+StoryCharacter_SimpleStep	left	Direct actor flag writes change address and mask order on both navigation paths
+SceneCharacter_UpdateSlowingBlink	left	A direct flag store changes the original conditional and field-load scheduling
+SceneCharacter_UpdateAcceleratingBlink	left	Direct flags change the mask and register order around the blink test
+SceneCharacter_UpdateContinuousBlink	left	The direct flag write changes address reuse around the timer reads and branches
+SceneCharacter_WaitForState0EAndResume	left	A direct entry write changes the order of the state, timer and command stores
+SceneCharacter_WaitForState22AndResume	left	A literal command restart body changes the register and address order of the state and timer stores
+SceneCharacter_WaitForState24AndResume	left	A literal command restart body changes the register and address order of the state and timer stores
+MessageActor_OnState27ReturnToIdle	left	A literal command restart body changes the register and address order of the state and timer stores
+MessageActor_OnState2CReturnToIdle	left	A literal command restart body changes the register and address order of the state and timer stores
+MessageActor_RestoreIdleAfterState49	left	Direct assignment moves handler materialization across the intervening state stores
+SceneCharacter_RegisterMessageReceiver	left	Removing the unused buffer removes the ROM stack frame adjustment
+SceneCharacter_UpdatePaletteFade	left	Direct banks and the zero store change palette calculation and branch register allocation
+SceneCharacter_GetModelId	left	The original copies the complete forty-entry table with memcpy before the indexed lookup
+SceneCharacter_GetPaletteIndex	left	The original copies the complete forty-entry table with memcpy before the indexed lookup
+SceneCharacter_GetResourceVariant	left	The original copies the complete forty-entry table with memcpy before the indexed lookup
+SceneNpc_SetKindMotionVector	changed	Name the motion offsets and make the special kind select its height explicitly
+Otenko_UpdateAnimation14	left	Writing the restart body directly changes the ROM order of the state and entry stores
+Otenko_UpdateAnimation18	left	Writing the restart body directly changes the ROM order of the state and entry stores
+Otenko_ApplyDeceleratingBlink	left	The direct flag expression changes the order or base register of the embedded display flag store
+Otenko_UpdateBlinkPhase	left	The direct flag expression changes the order or base register of the embedded display flag store
+Otenko_UpdateBlinkOut	left	The direct flag expression changes the order or base register of the embedded display flag store
+Otenko_UpdateBlinkWithCallback	left	The direct flag expression changes the order or base register of the embedded display flag store
+Otenko_UpdateDescendingDash	left	Direct flags and the body position writes change address scheduling around the terrain calls
+Otenko_PlayAnimation12	left	The direct flags expression changes the mask load relative to the actor field read
+Otenko_UpdateRisingToTerrain	left	Direct flags change the mask and destination address allocation
+Otenko_UpdateProjectedVisible	left	Direct flags change register allocation before the projection update
+Otenko_UpdateProjectedMove	changed	Interpolate and project a typed contact position without the packed view
+Otenko_RequestRigAction	left	Direct projected-flag assignment folds the shared effect address differently
+Kuro_UpdateMode16	left	Removing the parked entry mask from the restart body changes store order
+Kuro_UpdateMode22	left	Removing the parked entry mask from the restart body changes store order
+Kuro_UpdateMode25	left	Removing the parked entry mask from the restart body changes store order
+Kuro_TurnTowardAngle	left	Removing the entry animation call loses a distinct ROM call and its input setup
+Kuro_TickStateAndPalette	left	Splitting the stores matches but the callback uses the shared heterogeneous state dispatch type
+sub_081D31EC	left	A direct flags test reverses the original mask and field-load order
+SolarCalibration_Create	changed	Use the task callback signatures for the calibration update and destruction routines
+Time_ShowRegionMenu	left	Changing the first-active-row flag into a condition changes the skip loop branches and stores
+RisingActorConfig_Initialize	left	The ROM calls the shared callback setter as a separate function
+SunOrb_SetTargetSource	changed	Use the common contact position type for the player and Ratatosk target sources
+RisingActorManager_BeginRaise	left	The ROM calls the callback setter after selecting the active slot
+SlotController_RequestReset	left	The ROM uses a distinct callback setter call before continuing the reset
+SlotController_SetSlotFlag2	left	The direct store changes the order of the flag and immediate loads
+sub_081FEC38	changed	Disable collision and begin contraction for one active orbit effect slot
+sub_081FED40	changed	Contract an active slot in the global sun orb controller and stop its loop sound
+Script_LookupResource	left	Typing key and record offsets changes pointer adjustment and live registers across the lookup
+Script_LookupArchive	changed	Index the archive entries using the declared entry struct
+ScriptProc_Start	left	Direct status forwarding and removing the saved-context temporary change argument and condition scheduling
+Script_DecodePacket	changed	Read all three payload bytes through one pointer to the payload
+Script_GetCallArgument	changed	Read the active argument frame through its declared structure
+Script_GetStackArgument	left	Direct indexing changes how agbcc forms the negative stack offset and schedules the base load
+Script_SetStackArgument	left	Direct indexing forms a different negative offset and reverses the address and source load order
+Script_SeekToKeyword	left	Narrowing only at the comparison changes register allocation throughout the decode loop
+Script_ReadVector32	changed	Store the three components directly through the destination parameter
+Script_ReadVector16	changed	Store the three components directly through the destination parameter
+Script_GetKeywordValue	changed	Narrow the keyword directly at the call
+Script_GetProcedure	left	The packed-entry and explicit metadata-word variants both change the original load and sign-extension sequence
+Script_CallInlineProcedure	left	The direct signed halfword expression changes which byte loads first and how its shift is scheduled
+Script_SaveContext	left	Typed field writes lose the ROM bulk block transfers
+Script_ExecuteBlock	left	An explicit result and simpler exit path change argument stack restoration branches and register allocation
+Script_RunMainBlock	changed	Declare the default arguments as a structure and pass its address to the main block
+GameState_SelectRamBase	left	The ROM masks the storage pointer with the timer high bits even though the register read is 16 bits
+Script_ReadTypedVariable	left	A native halfword array changes indexed-address addition operands
+Script_DecodeVariableValue	changed	Name the encoded variable regions, addressing and type fields and identify decoded operand outputs
+Script_WriteTypedVariable	left	The built-in signed arrays change indexed-address addition and value scheduling
+Script_AssignVariableOperand	changed	Use the variable descriptor constants in region, addressing and type selection
+Script_WriteReferenceValue	changed	Use the variable descriptor constants in region, addressing and type selection
+Script_ReadReferenceValue	changed	Use the variable descriptor constants in region, addressing and type selection
+Script_ConvertTextToShiftJis	changed	Name JIS and Shift-JIS encoding boundaries and use character literals for CR and LF
+Script_ExecuteReturn	changed	Store an explicit zero when the return has no operand
+Script_ExecutePrint	left	The ROM still scans the string and calls the converter, with the removed loop changing emitted code
+Script_ApplyOperator	changed	Return the result of each binary operator directly
+sub_082222BC	left	The direct member copy changes the destination register and scheduling around the vector copy
+sub_08222A04	left	The signed comparison changes the probe-result guard and splitting the initializations changes literal and store order
+Serial_DetectRoleAndEnableInterrupt	left	One interrupt call merges the role branches that are separate in the original
+SerialLink_StartTransferIfIdle	left	The ROM separately tests out-of-range errors before checking for the idle status
+sub_082238F0	changed	Use the same shared RFU manager object in the initial clear and every state branch
+sub_08223BC0	changed	Use the RFU manager state names and SDK adapter ID and notification codes
+RfuManager_UpdateChildAdmissions	changed	Access the RFU manager directly and use the existing search state, receive state and callback event names
+sub_082254C8	changed	Use the shared scene task layout for the reset of its transition counter. An if-else variant changes the branch layout
+SceneLifecycle_LoadFromScript	changed	Name scene transition requests and use the script keyword character and a descriptive procedure name
+Script_RestartScene	changed	Use named restart, backup and restore flags from the scene runtime header
+Script_InitActorRegistry	changed	Declare and inventory the actor registry count at its matched IWRAM address
+Script_SearchActorRegistry	left	Both midpoint expressions remove the original Div call and change the binary search loop
+Script_GetActorFactory	changed	Read the actor registry count through its named IWRAM declaration
+sub_08227E2C	left	A signed counter array changes the test and indexed-store registers in the saturation path
+SaveData_WritePlayTimeToScript	left	Returning the calculated seconds changes the script output and removing the discarded modulo call changes the ROM
+SaveData_RequestSave	left	A direct store loads the session pointer before materializing TRUE, opposite the ROM order
+GameStats_SelectLeadingCounter	left	Array indexing changes live registers and addition operands in the counter loop
+Scene_CanOpenMenu	left	Direct tether mode tests remove the separate boolean materialization
+Script_CreateDeferredTaskFromScript	left	The ROM writes the flags before testing repeat and writes them a second time on repeat
+Clock_WaitCycles	left	The while loop tests a decrement with a different instruction and condition code
+SunClock_TickFrame	left	One common clock pointer changes the allocation around the date calls and moon-age stores
+SunClock_GetLightPhaseFromScript	left	The ROM reloads the phase after reading the script reference
+Clock_CheckRtcDate	left	The merged fallback removes one complete copy of the date setter and flag stores in the ROM
+Time_CalculateSolarRiseTransitSet	changed	Give each solar calculation result, day boundary and day adjustment a distinct field. Moving the local block changes register allocation
+Save_GetContinuationData	changed	Name the first bytes of the continuation range without shifting the game state layout
+Save_GetContinuationSize	left	Inlining the start pointer call in the subtraction reverses the two getter calls
+Save_SnapshotContinuation	changed	Pass the continuation start and size directly to region backup
+Save_ReadMainState	changed	Read the main save signature through the game state type and return success after setting the resume flag
+Region_SetCurrentFromScript	changed	Assign the script region directly to its game-state field
+Solar_ResetState	left	Using the signed game-state fields directly changes zero-load scheduling and base register allocation
+Solar_ApplyIntensityModifiers	left	Removing the mode predicate changes both boolean tests and their branch layout
+Solar_GetIntensity	changed	Check for a negative measurement before reading and comparing the baseline
+Solar_UpdateMeasurement	left	The plain signed halfword store changes the address and measured-value load order
+sub_0822C970	left	The plain signed halfword stores use different base and value registers across the two calls
+sub_0822CAA0	left	The explicit predicate changes the sunrise comparison branches and changing to void changes register allocation
+Inventory_GetItemPackedState	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_SetItemPackedState	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_GetItemStateValue	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_SetItemStateValue	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_SetItemOverrideFlag	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_ClearItemOverrideFlag	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_GetItemOverrideFlag	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_GetItemId	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_GetKeyItemId	left	Reading a signed array element directly changes address formation before the sign-extending load
+Inventory_SetItemId	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_SetKeyItemId	left	Both direct array indexing and a separate array base change the original address operands or index registers
+sub_0822D080	left	Both direct array indexing and a separate array base change the original address operands or index registers
+sub_0822D2E0	left	Breaking at the first occupied slot and computing the previous slot separately change loop and aging branches
+Inventory_GetEquipmentEntry	changed	Use the save-state equipment records at their actual offset and preserve the pause-menu halfword view
+Inventory_GetEquippedDescriptor	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_RemoveEquipmentEntry	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_SwapEquipmentEntries	left	Both direct array indexing and a separate array base change the original address operands or index registers
+RecordEntry_AddFromScript	left	Using the actual array length and a constant or copying both lists changed the loop instructions
+GameState_ApplySelectedItem	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_AddAssignedSlot	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_RemoveAssignedSlot	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_ContainsFromScript	left	Kicking off the scan from one default limit changes the original branches and register lifetimes around the keyword
+GameState_ResetEntriesFromScript	left	The inventory index changes the initialization and script assignment loops
+Inventory_ResetEquipmentAssignments	left	The direct assignment changes where the game-state pointer and slot offset load
+Inventory_GetConsumableCategory	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_SetConsumableEntry	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_GetConsumableId	left	Both direct array indexing and a separate array base change the original address operands or index registers
+GameState_ClearConsumableSlot	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_SwapSlots	left	Direct indexing changes the effective address addition operands and register lifetimes in the slot updates
+GameState_HasEquippedConsumable	left	Both direct array indexing and a separate array base change the original address operands or index registers
+GameState_UnequipConsumableSlot	left	Both direct array indexing and a separate array base change the original address operands or index registers
+GameState_ResetListsFromScript	left	Two direct flag stores remove the loop, and direct party indexing changes the other loops
+GameState_CountCollectedConsumableTypes	changed	Use the item catalog names for the four consumables excluded from the collection count
+sub_0822E43C	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Equipment_AssignUniqueSlot	left	Direct indexing changes the effective address addition operands and register lifetimes in the slot updates
+GameState_AddEquipment	left	Both direct array indexing and a separate array base change the original address operands or index registers
+GameState_ClearEquipmentSlot	left	Both direct array indexing and a separate array base change the original address operands or index registers
+GameState_ResetSlotsFromScript	left	Both direct array indexing and a separate array base change the original address operands or index registers
+GameState_GetUnlockDescriptor	left	Both direct array indexing and a separate array base change the original address operands or index registers
+GameState_GetUnlockEntry	left	Both direct array indexing and a separate array base change the original address operands or index registers
+GameState_SetUnlockSlot	left	Both direct array indexing and a separate array base change the original address operands or index registers
+GameState_AddUnlock	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Inventory_AssignUniqueSecondarySlot	left	Using the secondary subarray changes index addition and register allocation in the assignment loop
+GameState_HasUnlockedInventoryEntry	left	A named secondary array still changes the register operands in the indexed load
+sub_0822E764	left	Direct indexing and a typed secondary array both change slot address and list loop allocation
+GameState_ResetUnlocksFromScript	left	The named secondary subarray changes base and index handling in the reset loop
+SolarFruit_SetInventorySlot	left	Both direct array indexing and a separate array base change the original address operands or index registers
+GameState_InsertUniqueListEntry	left	Both direct array indexing and a separate array base change the original address operands or index registers
+SolarFruit_GetInventorySlot	left	Both direct array indexing and a separate array base change the original address operands or index registers
+GameState_MoveSlotEntry	left	Direct indexing changes the effective address addition operands and register lifetimes in the slot updates
+SolarFruit_ClearEquippedSlot	left	With both direct indexing and a local array the original index addition order changes
+sub_0822EB14	left	Direct indexing changes the effective address addition operands and register lifetimes in the slot updates
+SolarFruit_Command	left	Both direct array indexing and a separate array base change the original address operands or index registers
+Save_ResumeRuntimeAfterTransfer	left	Direct snapshot field access moves the snapshot base load after the two video calls
+Save_ReadBlock	left	Removing the zero-status test changes the verification branches and register allocation
+TimedHazard_OnDamageContact	left	Removing the stored mask moves its literal load after the attack flags load
+TimedHazard_UpdateActivationDelay	left	Direct true values move the constant and alter register use in state and flag stores
+sub_08233B78	left	The ROM calls the state setter on every particle iteration and moving it after the loop changes the loop instructions
+sub_08233CAC	changed	Read the terrain flags through the existing cell type and name the blocked-cell and explosion flags. Expanding the source position alias changes height query allocation
+TimedSprite_UpdateFrames	left	Direct frame and flag member access changes the embedded sprite address formation
+PlayerEffect_UpdatePhaseCallback	left	Direct callback access and the simplified repeat guard change register allocation and branch structure
+ActionFlash_Update	changed	Share the orbit activation, fade and radial emitter layout. A void return changes the original callback instructions
+ActionFlash_Destroy	changed	Use the action flash state and packed two-byte stop gate. Declaring the callback void changes register allocation
+RadialBurstEffect_BlendPaletteTowardWhite	left	The direct RGB555 extraction and named mask both change the original shift and channel allocation
+sub_08236F48	changed	Copy the parent position through the existing aligned cue coordinates type
+AttachmentSprite_Setup	left	Using the named gray constant changes the fill loop registers and a switch changes the palette selection branches
+ActorAttachment_Initialize	changed	Pass the existing typed contact position directly from the parent cue coordinates
+RecoilPuffPool_GetOrCreate	changed	Declare the task registration arguments using the update and destruction callback signatures
+MovingSprite_Initialize	left	Assigning the frame directly changes the ID and frame store registers and their scheduling
+Player_SetSecondaryActionFlags	left	The original is a dedicated externally called OR-mask routine, so removing its boundary changes the ROM call sites
+Player_GetSecondaryActionFlags	left	The original returns the masked result through a distinct externally called entry point
+ContactCollider_GetImpactDirection	left	Returning the direction once merges exits that have separate instructions in the ROM
+Player_ApplyLinkedContactResponse	left	Direct member tests move both flag word loads relative to mask setup
+ActorEffect_SelectModeFlag	left	Checking status once with a named predicate removes the distinct early flag branches
+sub_08239D38	left	Combining the two song conditions removes a second call path present in the ROM
+sub_0823A060	left	Combining the draw flag branches removes duplicated stores and calls encoded separately in the ROM
+sub_0823A2E4	left	Direct member access changes address scheduling and the order of the callback arguments
+ActorEffect_TestStatusFlags	left	Combining masks or expressing one short-circuit condition eliminates the original separate tests
