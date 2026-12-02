@@ -31,6 +31,21 @@ struct ScriptProcedureTable {
 /* 0x02000438 */
 extern struct ScriptProcedureTable gScriptProcedureTable;
 
+struct ScriptSectionBases {
+    u8 *base;
+    u8 *stringOffsets;
+    u8 *stringData;
+    u8 *sectionThree;
+};
+
+struct ScriptSavedContext {
+    struct ScriptProcedureTable procedures;
+    struct ScriptSectionBases sections;
+};
+
+void Script_SaveContext(struct ScriptSavedContext *context);
+void Script_RestoreContext(const struct ScriptSavedContext *context);
+
 /* A registered table of native script commands (gScriptCommandTables is the head of
  * the list). Script_ExecuteNativeCommand looks a command id up by key and
  * invokes its callback. */

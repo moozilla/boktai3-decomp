@@ -380,7 +380,7 @@ extern u16
 extern struct ActorAnimController
     *gScriptedActorController; /* provisional: singleton scripted actor animation controller */
 /* 0x02000448 */
-extern u8 *gScriptSectionBases[4]; /* four resolved section bases from the loaded script header */
+extern struct ScriptSectionBases gScriptSectionBases; /* four resolved section bases from the loaded script header */
 /* 0x02000458 */
 extern struct ScriptCommandTable *
     gScriptCommandTables; /* registered native command-table list head; separate from section bases */

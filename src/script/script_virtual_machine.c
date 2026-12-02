@@ -624,8 +624,8 @@ static inline u32 read_word(u8 *p)
 
 u8 *Text_LookupString(s32 id)
 {
-    u32 offset = read_word(gScriptSectionBases[1] + id * 4);
-    return gScriptSectionBases[2] + (offset & 0x7FFFFFFF);
+    u32 offset = read_word(gScriptSectionBases.stringOffsets + id * 4);
+    return gScriptSectionBases.stringData + (offset & 0x7FFFFFFF);
 }
 
 s32 Script_LoadScript(u8 *p)
@@ -638,10 +638,10 @@ s32 Script_LoadScript(u8 *p)
     base = (u8 *)Script_ReadProcTable((u32 *)p, &count);
     ctx->entries = (u32 *)p;
     ctx->count = count;
-    gScriptSectionBases[0] = base;
-    gScriptSectionBases[1] = base + read_word(base + 4);
-    gScriptSectionBases[2] = base + read_word(base + 8);
-    gScriptSectionBases[3] = base + read_word(base + 12);
+    gScriptSectionBases.base = base;
+    gScriptSectionBases.stringOffsets = base + read_word(base + 4);
+    gScriptSectionBases.stringData = base + read_word(base + 8);
+    gScriptSectionBases.sectionThree = base + read_word(base + 12);
     base += read_word(base);
     ctx->body = base + 4;
     ctx->mainBlock = (u8 *)(read_word(base) + (u32)base) + 8;
@@ -652,31 +652,19 @@ s32 Script_LoadScript(u8 *p)
 
 u8 *Script_GetSectionThreeData(void)
 {
-    return gScriptSectionBases[3] + 4;
+    return gScriptSectionBases.sectionThree + 4;
 }
 
-/* Script_SaveContext: Copies the loaded script context and section pointers into caller storage */
-
-struct Block0821AEDC {
-    u32 w[4];
-};
-
-void Script_SaveContext(struct Block0821AEDC *dst)
+void Script_SaveContext(struct ScriptSavedContext *context)
 {
-    dst[0] = *(struct Block0821AEDC *)&gScriptProcedureTable;
-    dst[1] = *(struct Block0821AEDC *)&gScriptSectionBases;
+    context->procedures = gScriptProcedureTable;
+    context->sections = gScriptSectionBases;
 }
 
-/* Script_RestoreContext: Restores the loaded script context and section pointers from caller storage */
-
-struct Block0821AF04 {
-    u32 w[4];
-};
-
-void Script_RestoreContext(struct Block0821AF04 *src)
+void Script_RestoreContext(const struct ScriptSavedContext *context)
 {
-    gScriptProcedureTable = *(struct ScriptProcedureTable *)&src[0];
-    *(struct Block0821AF04 *)gScriptSectionBases = src[1];
+    gScriptProcedureTable = context->procedures;
+    gScriptSectionBases = context->sections;
 }
 
 u32 Script_ExecuteBlock(u8 *p, u32 a, u32 b)
