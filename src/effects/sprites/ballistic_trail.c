@@ -67,15 +67,18 @@ void BallisticTrail_UpdateScatterTrail(struct ParticleEmitter *actor)
     if (Mod(actor->timer, 5) == 0) {
         pos = actor->position;
         pos.z += ((RAND() & 31) - 15) << 12;
-        SpriteEffect_CreateAtPosition(&pos, 0, 0, 0x8639, 0x75f6, 0, 0, 0, 0, 0x153, 30, 0, 0, 1,
+        SpriteEffect_CreateAtPosition(&pos, 0, 0, SCATTER_TRAIL_GRAPHICS, SCATTER_TRAIL_SEQUENCE, 0, 0, 0, 0,
+                                      SCATTER_TRAIL_PALETTE_BANK, SCATTER_TRAIL_LIFETIME, 0, 0, 1,
                                       0);
         pos = actor->position;
         pos.z += ((RAND() & 31) - 15) << 12;
-        SpriteEffect_CreateAtPosition(&pos, 0, 0, 0x8639, 0x75f6, 0, 0, 0, 0, 0x153, 30, 0, 0, 1,
+        SpriteEffect_CreateAtPosition(&pos, 0, 0, SCATTER_TRAIL_GRAPHICS, SCATTER_TRAIL_SEQUENCE, 0, 0, 0, 0,
+                                      SCATTER_TRAIL_PALETTE_BANK, SCATTER_TRAIL_LIFETIME, 0, 0, 1,
                                       0);
         pos = actor->position;
         pos.z += ((RAND() & 63) - 31) << 12;
-        SpriteEffect_CreateAtPosition(&pos, 0, 0, 0x8639, 0x75f6, 0, 0, 0, 0, 0x153, 30, 0, 0, 1,
+        SpriteEffect_CreateAtPosition(&pos, 0, 0, SCATTER_TRAIL_GRAPHICS, SCATTER_TRAIL_SEQUENCE, 0, 0, 0, 0,
+                                      SCATTER_TRAIL_PALETTE_BANK, SCATTER_TRAIL_LIFETIME, 0, 0, 1,
                                       0);
         Sound_PlaySong(0x16e);
     }

@@ -25,6 +25,13 @@ struct SceneGroundEffect {
     void (*update)(struct SceneGroundEffect *);
     struct SceneGroundEffect *prev, *next;
 };
+enum ScatterTrailParameters {
+    SCATTER_TRAIL_GRAPHICS = 0x8639,
+    SCATTER_TRAIL_SEQUENCE = 0x75F6,
+    SCATTER_TRAIL_PALETTE_BANK = 0x153,
+    SCATTER_TRAIL_LIFETIME = 30,
+};
+
 struct SceneArcSlot {
     u32 frame, flightDuration, endFrame, releaseFrame;
     s32 height;
