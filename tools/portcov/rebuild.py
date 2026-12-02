@@ -138,9 +138,17 @@ def load_bank():
 
 def save_for(spec, bank):
     checkpoint = spec['checkpoint']
-    data = (BANK / f'{checkpoint}.sav').read_bytes()
+    original = BANK / f'{checkpoint}.sav'
+    data = original.read_bytes()
     if hashlib.sha256(data).hexdigest() != bank[checkpoint]['sha256']:
         raise ValueError(f'Generated bank save {checkpoint} differs from the committed digest')
+    if 'derivation' in spec:
+        if spec['derivation'] != 'dark-loans-overdue' or checkpoint != '0032' or 'sha256' not in spec:
+            raise ValueError('An overdue Dark Loans fixture requires checkpoint 0032 and a pinned digest')
+        with tempfile.TemporaryDirectory(dir=WORK) as scratch:
+            output = Path(scratch) / 'battery.sav'
+            run(sys.executable, 'tools/assets/saves.py', 'derive', spec['derivation'], str(original), str(output))
+            data = output.read_bytes()
     if 'solarBaseline' in spec:
         data = spec['solarBaseline'].to_bytes(4, 'big') + data[4:]
     digest = hashlib.sha256(data).hexdigest()
@@ -175,7 +183,9 @@ def recipes(bank):
             continue
         source = read_json(path)
         spec = source.pop('save')
-        stage_commands(source)
+        commands = stage_commands(source)
+        if spec and 'derivation' in spec and (len(commands) != 1 or 'stageWitness' not in source):
+            raise ValueError('A derived battery requires a paired stage witness')
         save = save_for(spec, bank) if spec else None
         yield {'id': f'auto/{path.stem}', 'kind': 'movie', 'movie': source,
                'save': str(save) if save else None, 'checkpoint': spec['checkpoint'] if spec else None}, [path, *([save] if save else [])]

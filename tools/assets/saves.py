@@ -8,6 +8,7 @@
                                      --bank DIR selects the input for either command
   saves.py make STATE OUT.sav        a battery save holding a savestate's game
   saves.py set SAVE OUT.sav story=N [scene=N entrance=N]
+  saves.py derive dark-loans-overdue SAVE OUT.sav
 
 A save is 8 KB of EEPROM (docs/ENGINE.md, section 14). mGBA and VBA store it
 as the EEPROM's 64-bit blocks, each byte-reversed; reversed back, block i is
@@ -94,7 +95,7 @@ def region_at(d, block, n):
 
 
 def read_sav(path):
-    d = unblock(open(path, "rb").read())
+    d = unblock(Path(path).read_bytes())
     out = {"kind": "save", "header": d[:HEADER[1]], "copies": {}}
     for name, blocks in COPIES.items():
         regs, ok = {}, True
@@ -136,7 +137,7 @@ def current(s):
 
 def write_sav(regs, out, header=None, template=TEMPLATE):
     """A save with both copies set to regs (vars, game, game2)."""
-    d = bytearray(unblock(open(template, "rb").read()))
+    d = bytearray(unblock(Path(template).read_bytes()))
     if header is not None:
         d[:len(header)] = header
     v = bytearray(regs["vars"])
@@ -149,7 +150,29 @@ def write_sav(regs, out, header=None, template=TEMPLATE):
             d[st:st + len(body)] = body
             end = st + (len(body) + 7) // 8 * 8
             d[end:end + 8] = footer(body)
-    open(out, "wb").write(reblock(bytes(d)))
+    Path(out).write_bytes(reblock(bytes(d)))
+
+
+def derive_dark_loans_overdue(source, output):
+    """Build the documented overdue Dark Loans setup from White Forest 0032."""
+    save = read_sav(source)
+    copy = current(save)
+    if copy is None:
+        raise ValueError("Dark Loans fixture requires a checksummed source battery")
+    source_fields = fields(copy)
+    if (source_fields["scene"], source_fields["story"]) != (4217, 110):
+        raise ValueError("Dark Loans fixture requires the White Forest checkpoint 0032")
+    regions = {name: bytearray(copy[name]) for name in REGIONS}
+    variables = regions["vars"]
+    # Preserve the door restart and let procedure 982 recalculate the status.
+    variables[0x6E] = 2
+    variables[0x99] = 0
+    variables[0xC8] = 4
+    struct.pack_into("<H", variables, 0x70, 7)
+    struct.pack_into("<3H", variables, 0xBC, 4, 1, 1)
+    struct.pack_into("<I", regions["game"], 0x50C, 35000)
+    struct.pack_into("<I", regions["game2"], 4, 0)
+    write_sav(regions, output, header=save["header"], template=source)
 
 
 def bank(directory=BANK):
@@ -203,6 +226,8 @@ def main():
                 print(f"{os.path.basename(p)} {name}: {'ok' if c['ok'] else 'bad checksum'} {json.dumps(fields(c))}")
     elif cmd == "bank":
         run_bank(a[1:])
+    elif cmd == "derive" and len(a) == 4 and a[1] == "dark-loans-overdue":
+        derive_dark_loans_overdue(a[2], a[3])
     elif cmd == "make":
         c = current(load(a[1]))
         write_sav(c, a[2])

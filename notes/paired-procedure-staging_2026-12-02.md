@@ -311,3 +311,22 @@ could open a second task.
 
 Changing only the ROM menu's phase frame from 1 to 0 at poll 3134
 caused the comparison to reject that poll.
+
+## Dark Loans generator arrival
+
+[The Dark Loans replay](../tools/portcov/recipes/dark-loans-generator-arrival.json)
+derives both checksummed copies from checkpoint 0032. It applies the
+documented overdue setting from
+[the Dark Generator investigation](unit-identities_2026-11-25.md#magic-cannon-dark-generator-and-muspell-head).
+At the fixed RTC, the native overdue check in 871 selects 1001,
+which calls 1002 and opens the loan dialogue through 1003.
+
+The recorded A presses advance to the fade that separates phases 1
+and 2. At poll 1795 both engines have the event loaded and the work-floor
+player body absent. Stage 1003 once during this fade. Both engines call
+`DarkGenerator_CreateFromScript` (081C27EC) and place body 62955,
+mode 0, at (2176, 256, 1152) by poll 1796. The body stays there through
+poll 1820 and remains absent in both omitted-command replays. The
+ordinary fade completion runs 1003 after poll 1824, beyond the close.
+This case witnesses the arrival and generator creation. The later
+interaction prompt and treadmill work have separate native callbacks.

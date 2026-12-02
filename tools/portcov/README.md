@@ -81,6 +81,9 @@ Key masks use the low ten GBA key bits, with A at bit 0. Set `save` to
 `null` for power-on without a battery or use a bank battery reference
 `{"checkpoint":"0002","sha256":"…"}`. The optional `solarBaseline` in a
 battery reference is the header adjustment made by Autopilot.
+The `dark-loans-overdue` derivation of checkpoint `0032` uses the
+checksummed fixture documented in the paired procedure notes. It requires
+a pinned derived digest and a paired stage witness.
 `skipPollFrames` lists the zero-based video frames with no input poll.
 `solar` lists `[videoFrame, rawSensorValue]` changes. These fields
 use the same definitions as the archived movies.

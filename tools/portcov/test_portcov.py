@@ -1,6 +1,7 @@
 """Small, deterministic checks for the ledger and frontier."""
 import base64
 from pathlib import Path
+import struct
 import sys
 import tempfile
 import unittest
@@ -13,9 +14,31 @@ sys.path.insert(0, str(Path('port/core').resolve()))
 import block_coverage
 from recipe import stage_commands
 from port.build_game import add_hooks
+from tools.assets import saves
 
 
 class LedgerTests(unittest.TestCase):
+    def test_dark_loans_derivation_regenerates_both_copies(self):
+        template = saves.read_sav(saves.TEMPLATE)
+        original = {name: bytearray(saves.current(template)[name]) for name in saves.REGIONS}
+        struct.pack_into('<h', original['vars'], 0x3c, 110)
+        struct.pack_into('<I', original['game'], 0x5a4, 4217)
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'source.sav'
+            target = Path(folder) / 'derived.sav'
+            saves.write_sav(original, source, header=template['header'])
+            base = source.read_bytes()
+            saves.derive_dark_loans_overdue(source, target)
+            self.assertEqual(source.read_bytes(), base)
+            derived = saves.read_sav(target)
+        self.assertEqual(derived['header'], template['header'])
+        self.assertEqual(derived['copies']['A'], derived['copies']['B'])
+        self.assertTrue(derived['copies']['A']['ok'])
+        current = saves.current(derived)
+        self.assertEqual(saves.fields(current)['entrance'], 7)
+        self.assertEqual(struct.unpack_from('<3H', current['vars'], 0xbc), (4, 1, 1))
+        self.assertEqual(struct.unpack_from('<I', current['game'], 0x50c), (35000,))
+
     def test_strict_union_and_shortest_witness(self):
         trace = [{'trace': k, 'rom': k, 'original': True} for k in (1, 2, 3)]
         trace.append({'trace': 100, 'rom': 2, 'original': False})
