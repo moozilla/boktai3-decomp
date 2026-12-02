@@ -226,3 +226,15 @@ landing three sword hits. Iron Armor has 475 HP and the player has
 same actor, HP and positions. The paired trace includes
 `Armor_SelectTimedAttack`, `Armor_SetPlanarVelocity`, and
 `Armor_ReceiveColliderContact`.
+
+## Otenko's chest lesson
+
+[Chest lesson](../tools/portcov/recipes/bank0002-otenko-lesson.json)
+boots directly into the Sealed Prison at story 2. Advance the entrance
+dialogue and approach the northern ramp to trigger the chest lesson in
+scene 2698. The scene registry starts empty and instance 40190 appears
+by poll 5476. Continue Otenko's dialogue as the actor moves from
+(896, 258, 1980) to (880, 258, 638). The script returns the player south
+of the ramp at (896, 256, 1086). At the neutral closing poll 6480 the
+actor is still present and player life remains 50. Both engines match
+these observations, and the paired trace runs `Hud_ShowPanelFromScript`.
