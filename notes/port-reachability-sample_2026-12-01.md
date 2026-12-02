@@ -222,3 +222,26 @@ in the independent ROM execution map. At closing poll **8397** the
 life values **61**, player position **(2146, 512, 1585)**, keys **96**,
 and all three presence bits. Ratatosk still has **2,731 HP** and has
 moved to **(1632, 512, 1955)**.
+
+### Ratatosk retreat and sun-orb selection
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-ratatosk-sun-orb.json).
+Use the same checkpoint and castle route with tighter B timing during
+the fight. Hit the boss below the second health threshold without
+ending the encounter. The original execution map and port trace both
+contain all four frontier examples.
+
+| Port first poll | Function |
+|---:|---|
+| 7439 | `Ratatosk_FindPointFarthestFromPosition` (081F3084) |
+| 7504 | `Ratatosk_GetPlayerOffsetFarthestFromSelf` (081F3130) |
+| 9734 | `Ratatosk_FindPointNearestReference` (081F2F64) |
+| 9977 | `Ratatosk_FindPointNearestPlayer` (081F2F38) |
+
+Both engines enter the orb creation and rise bodies (081FE760 and
+081FEA80) at the reference selection sequence. The required closing
+observation at poll **10015** is scene **5965**, story **170**, saved
+and player life **2**, player position **(1055, 512, 2243)** and mask
+**96**, with all three presence bits. Combat task 138 has **177 HP**
+and is at **(543, 512, 2425)**. The `portcov-v2` replay matched
+through this poll.
