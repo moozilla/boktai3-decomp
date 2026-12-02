@@ -650,3 +650,17 @@ the registered completion 3770 after poll 3012.
 Stage 3770 once after 2990, with the release and dialogue finished.
 Both engines advance story 97 to 98 by the closing poll 3000 and remain
 in scene 3931. Both fresh omitted controls retain story 97 at that poll.
+
+## Vanargand Coffin Bike start prompt
+
+[The start prompt recipe](../tools/portcov/recipes/vanargand-coffin-bike-start-prompt.json)
+uses stock 0071 in ending scene 6322. Parent 6326 registers callback
+6308 for the end of cutscene 148. The ordinary A inputs advance
+the dialogue while the original head and rider initialize.
+
+The native closing step runs after poll 6526 and calls 6308 on the
+following poll. Stage the same zero-argument callback after 6526
+and close at 6527. Both engines create the registered and enabled
+Coffin Bike stage icon at reveal frame 0 with no indicators revealed.
+Both fresh controls still have no icon at that poll. The interval
+closes before the ordinary dispatcher creates it.

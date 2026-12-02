@@ -124,7 +124,7 @@ when its singleton slot is empty. `pileDriverSprite` checks the active,
 enabled outdoor Pile Driver sprite as `[frame, x, y, z]` in world
 coordinates, or `null` when that sprite is unavailable. `fadeLevels` checks
 the live background and object color fade levels as `[background, object]`
-on each poll in the same range. `stageIcon` checks the displayed rematch
+on each poll in the same range. `stageIcon` checks the displayed stage
 icon as `[revealFrame, revealedIndicators]`, or `null` when the icon
 is unavailable. Give the original
 caller and argument provenance in a linked worker note. The replay requires matching
