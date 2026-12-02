@@ -298,3 +298,18 @@ story 82, saved and active life 145, position (3570, 512, 4057), neutral
 keys and all three presence bits. The projection agrees across
 7,432 polls on the [repaired port build](README.md#run-a-segment).
 The 25.13-second clip is `build/pilot/video/hresvelgr-south-rim.mp4`.
+
+## Hresvelgr north gust
+
+`pilot-hresvelgr-north-gust.json` steps north through a gap in the
+volley. This draws Hresvelgr across one edge of the skylight before
+Django pulls Trinity against the third gust. He returns to the east
+rim and draws two more hits, leaving Hresvelgr at 419 HP. The
+1,273 measured polls include zero damage to Django or Trinity,
+zero attacks, zero healing, and zero attack-area exposure.
+
+The measured start is poll 7430. Closing poll 8704 shows scene 3588,
+story 82, saved and active life 145, position (4074, 512, 3443), neutral
+keys and all three presence bits. The projection agrees across
+8,705 polls on the [repaired port build](README.md#run-a-segment).
+The 21.23-second clip is `build/pilot/video/hresvelgr-north-gust.mp4`.

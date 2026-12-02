@@ -34,3 +34,10 @@ through the next wind. The south rim at x3570, z4057 keeps the next
 low flights in skylight range. There are three hits at this position.
 Leave it promptly after the third. A stationary trial there lost 20
 life to the subsequent volley.
+
+From the south rim, take the gap toward x3674, z3713. The northbound
+flight can then cross daylight once more. Grip Trinity on the south
+side and pull north during the third gust. Drop the tether when
+`Hresvelgr_PlayTargetedTravel` begins and return to the east rim.
+Two low passes bring Hresvelgr to 419 HP. Start a north move during
+the volley windup, before the earlier straight shot reaches Django.

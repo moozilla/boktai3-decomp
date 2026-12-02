@@ -77,6 +77,13 @@ The south rim at x3570, z4057 draws three daylight hits, from 719
 to 569 HP. Over 1,508 measured polls Django and Trinity take zero
 damage. The repaired port projection agrees for 7,432 polls.
 
+The next volley has a gap toward x3674, z3713. Crossing it adds a
+daylight hit before the third gust. Django tows Trinity north and
+returns to the east rim for two more hits. Taking the north step
+while the follow-up volley winds up keeps Django outside it. This
+brings Hresvelgr from 569 to 419 HP with zero damage to Django
+or Trinity. The full repaired projection agrees for 8,705 polls.
+
 The full Nidhoggr interior duel starts from ordinary bank 0046 at scene
 4915. Walking straight to the south edge of Saber range gives enough time
 to attack before the grid is armed. One 127-damage hit closes the damage
