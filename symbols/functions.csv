@@ -9607,6 +9607,7 @@ addr,name,mode,confidence,source,notes
 08208FD8,GarmrStatue_Create,thumb,low,src-alias,Allocates and initializes the actor registered as key 4CD8; turret name is tentative
 0820901C,CombatActor_RecordDefeat,thumb,low,src-alias,
 08209254,WindCannon_ApplyHitReaction,thumb,low,src-alias,
+082093F8,WindCannon_InitBodyCollider,thumb,low,src-alias,Build the wind cannon body collider from its facing and script settings.
 082094D0,WindCannonManager_InitSlot,thumb,low,src-alias,Empty initialization hook called for each of the eight manager slots
 082094D4,WindCannonManager_DestroySlot,thumb,low,src-alias,Removes a slot sprite and clears its occupied bit
 082094F8,WindCannon_ReadToggleSchedule,thumb,low,src-alias,Reads up to eight script timing values used to toggle cannon activity

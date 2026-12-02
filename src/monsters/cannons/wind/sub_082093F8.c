@@ -4,7 +4,7 @@ void WindCannon_ApplyHitReaction(void);
 void Collider_SetBodyProperties(void *, u32, u32, u32);
 // confidence=low: VulcanCannon_InitCollider's setup for the fan cannon; the signed flag at 0x11A
 // swaps which extent is 128 wide.
-void sub_082093F8(struct FanCannon *p)
+void WindCannon_InitBodyCollider(struct FanCannon *p)
 {
     struct ContactPackedVector a, b;
     struct ContactCollider *q = &p->collider;
