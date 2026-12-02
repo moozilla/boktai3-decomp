@@ -830,3 +830,35 @@ read-only sample agrees at each poll from **2600** through closing
 for the equipped special, pool pointer, slot state, sprite hide bit,
 position, and duration. The sampled memory regions are
 `02000710+7a6:2,020004d4:4,020004d4+18:4,020004d4+78:4,020004d4+bc:c,020004d4+e4:6,020004d4+1c0:6`.
+
+## Frontier follow-up — Accessory Shop and Item Shop transactions
+
+Both controller movies start from stock checkpoint 0017 and use the San
+Miguel map. The different counters select the accessory and item branches
+of the shared transaction controller. Together with the Weapon Shop and
+Accessory Shop move movies, they enter every callback listed in rank 51.
+
+- At the Accessory Shop, buy catalog slot 0, sell it from bag slot 7,
+  discard the original accessory in slot 0, and sort the bag. The
+  accessory confirmation body 08062040 first runs at poll **2152**.
+  Both engines record a type-0 accessory in slot 7 and **5,874** currency
+  at **2236**, then clear the slot and restore currency to **5,924** at
+  **2430**. The discard clears slot 0 at **2771**. The sort writes
+  **[1, 12, 12, 12, 28, 28]** into slots 0 through 5 at **2973**.
+  Both engines close in scene **2052** at poll **3237**.
+  [Accessory Shop controller movie](../tools/portcov/recipes/reachability-accessory-shop-transactions.json)
+- At the Item Shop, sell the first item in the full bag, then buy the
+  second stock item into the empty slot. The item confirmation body
+  08061FAC first runs at poll **2226**. Both engines record slot 0
+  changing from item **1** to empty at **2288**, then to item **13**
+  at **2530**. Currency changes from **5,974** to **5,999** and then
+  **5,899**. Both engines close in scene **1995** at poll **2823**.
+  [Item Shop controller movie](../tools/portcov/recipes/reachability-item-shop-transactions.json)
+
+The `portcov-v3` projection agrees through both closing polls with
+story **64**, player life **49**, position **(896, 256, 1152)**, zero
+keys, and all three presence bits. The original ROM maps confirm the
+named confirmation and transition bodies. Supplemental observations
+also agree from poll **1700** through the end for all sixteen slots
+and currency. The accessory samples read `02000710+160:20`, the item
+samples read `02000710+a0:20`, and both read `02000710+7b0:2`.
