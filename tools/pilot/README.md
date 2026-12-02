@@ -28,6 +28,7 @@ node tools/pilot/run.mjs play tools/pilot/segments/white-forest-fireball.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/sabata-sunlit-lunge.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/sabata-return-to-sun.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/sabata-orb-volleys.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/sabata-defeat.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/nidhoggr-deck-cannons.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/nidhoggr-duel.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-side-door.mjs
@@ -84,9 +85,10 @@ the north branch, defeats the Hot Dog and Vorn, and collects the lens.
 The final White Forest recipe takes that lens back to 3955 and clears
 the switch with one shot.
 The Sabata recipes sidestep the opening lunge, draw later passes through
-the sunlit patch, cross the ice lanes and evade two summoned orb volleys.
-The Nidhoggr recipe defeats the
-interior form by spacing each sword attack until its damage collider opens.
+the sunlit patch, cross the ice lanes and defeat him at full life. An
+alternate recording shows how to evade a second summoned orb volley.
+The Nidhoggr recipe defeats the interior form by spacing each sword attack
+until its damage collider opens.
 The exterior recipes clear both waves between sweeps, then cross the
 temporary bridge to finish the weak points and reach the interior.
 Clips start at the first action caption in the measured segment and

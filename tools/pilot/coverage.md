@@ -234,3 +234,19 @@ neutral keys and all three presence bits. The projection matches
 across 7,184 polls. The standalone proof also compares Sabata's HP at
 each measured poll. The 20.53-second clip is
 `build/pilot/video/sabata-orb-volleys.mp4`.
+
+## Sabata defeat
+
+`pilot-sabata-defeat.json` plays the first three phases from bank 0033.
+After the first orb ring, Django touches Sabata's guard and starts a
+three-hit combo early enough to interrupt the pursuit spin. Retreating
+across the north lane draws him through sunlight. Django counters the
+last lunge with two strikes, then returns to scene 4227 at full life.
+
+All six attacks connect, two of them in the closing counter. The final
+fight scores 1,040 polls with zero damage, exposure or healing. The
+recorded interval including the exit is 1,356 polls. It starts at
+poll 5950. At closing poll 7311 both engines show scene 4227, story 113,
+saved and active life 280, position (2432, 256, 3570), neutral keys and
+all three presence bits. The projection agrees across 7,312 polls.
+The 11.83-second clip is `build/pilot/video/sabata-defeat.mp4`.

@@ -38,3 +38,11 @@ back toward the next landing from the north. The same guard touch and
 lunge counter bring Sabata from 233 HP to 148 HP. Standing on the east
 lane through the thrown orb costs 40 life. The selected take clips the
 first pursuit spin once for 20 life and clears both volleys.
+
+For the clean finish, start a three-hit combo six polls after the guard
+touch recovers. Each entry reaches Sabata before the spin hits. The
+third hit pushes him back at 171 HP. Cross the north lane toward x2200
+while he retreats. His next approach takes 50 from sunlight and lunges
+from the south. At 121 HP, two sword hits in the opening finish him.
+A third buffered swing after those two was a miss. Wait through the
+defeat animation and the exit reaches 4227 with Django at full life.

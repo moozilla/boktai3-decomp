@@ -1,4 +1,5 @@
 import opening from './sabata-ice-lanes.mjs';
+import { evadeFirstOrbRing } from '../tactics/sabata-orb-ring.mjs';
 
 export default {
   id: 'sabata-orb-volleys',
@@ -12,26 +13,10 @@ export default {
     const ready = (x, z, tolerance, frames) =>
       p.act('walk', { x, z, tolerance, frames });
     const clock = ticks => p.wait(start + ticks - p.frame);
-    const summon = 'Sabata_UpdateSummonSpinSequence';
     p.beginSegment();
     p.beginFight('Sabata final-phase orb volleys');
     p.caption('Sabata calls up a ring of dark orbs');
-    for (let page = 0; page < 130 && p.frame < start + 680; page++) {
-      if (p.observe().dialogue.open) {
-        yield* p.tap('a', 8);
-        yield* p.wait(18);
-      } else {
-        yield* p.wait(6);
-      }
-      if (boss()?.tell === summon && !(p.status().player.flags & 0x40000)) break;
-    }
-    if (boss()?.tell !== summon || p.frame !== start + 650 || p.life !== 280) return false;
-
-    p.caption('Step south outside the ring and wait for the blast');
-    if (!(yield* ready(3252, 1750, 16, 54)).ok) return false;
-    yield* clock(775);
-    p.caption('Move back in as the first orb flies past');
-    if (!(yield* ready(3252, 1540, 16, 54)).ok || p.life !== 280) return false;
+    if (!(yield* evadeFirstOrbRing(p, boss, start))) return false;
     const nearOpening = () => {
       const enemy = boss(), q = p.position;
       return enemy && !(enemy.flags & 4) && Math.hypot(enemy.x - q.x, enemy.z - q.z) < 235 &&

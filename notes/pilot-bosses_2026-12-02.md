@@ -37,6 +37,15 @@ Another guard touch and one counter bring Sabata to 148 HP. The
 1,232-poll segment scores six contacts, 11 attack-area frames, and
 zero healing. The original ROM agrees from boot through 7,184 polls.
 
+A clean full-fight replay starts the first three-hit combo during the
+lunge before the active pursuit spin. It ends at 171 HP and leaves
+Django at 280/280. Django crosses north toward the west at z1912 so
+that Sabata's next route crosses the sunlight for 50 damage. Two
+buffered hits on the last lunge defeat him. The trimmed combo removes
+a third swing after the kill. The final fight has 6/6 contacts with
+zero exposure and damage across 1,040 measured polls. The original
+ROM agrees for 7,312 polls, ending in scene 4227 at story 113.
+
 The full Nidhoggr interior duel starts from ordinary bank 0046 at scene
 4915. Walking straight to the south edge of Saber range gives enough time
 to attack before the grid is armed. One 127-damage hit closes the damage
