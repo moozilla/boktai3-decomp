@@ -37,6 +37,9 @@ const firstBootFields = [scene, [0x030053f8, 4, 4], [0x030053f8, 4, 0x18],
   [regionMenu, 1, 0x26], [regionMenu, 4, 0x6d8], [regionMenu, 4, 0x6fc], ...messageFields];
 const emptySlotFields = [scene, [game, 2, 0x86e], [regionMenu, 4, 0x4dc], [regionMenu, 4, 0x4cc],
   [regionMenu, 4, 0x4e4], [0x02000708, 2, 0x3c]];
+const calendarFields = [[0x03005430, 4], [0x03005434, 2], [0x03005462, 1],
+  [regionMenu, 4, 0x6d8], [regionMenu, 4, 0x6f4], [regionMenu, 4, 0x1c], [regionMenu, 1, 0x26]];
+const calendarTransition = { cursor: 2, beforeDay: 28, beforeBcd: 0x28, time: 12, regionPage: 2, regionChoice: 6 };
 const saveReloadFields = [scene, [0x030053f8, 1, 8], [game, 2, 0x86e], [0x02000708, 2, 0x3c],
   [game, 4, 0x614], [0x02000580, 4]]; // Slot, save flag, story, play time and player
 const regionFields = [[0x030053f8, 4, 0x18], [0x0300543a, 2], [0x0300543c, 2],
@@ -105,6 +108,13 @@ function firstBootAtEnd(rows) {
   return { baselineBefore, regionBefore, timeoutText: messageId(table, index), oldTime,
     minuteCursor, initialMinute, editedMinute, page, selected, menuClosed: menu === 0,
     sceneId, baseline, region, date, time };
+}
+
+function calendarAtEnd(rows) {
+  const [beforeDate, , beforeBcd, cursor, beforeDay] = rows[1303];
+  const [, , , , editedDay] = rows[1353];
+  const [date, time, rtcDay, , , regionPage, regionChoice] = rows.at(-1);
+  return { beforeDate, beforeBcd, cursor, beforeDay, editedDay, date, time, rtcDay, regionPage, regionChoice };
 }
 
 // The emulator reverses bytes in each 8-byte EEPROM block.
@@ -298,6 +308,18 @@ const cases = {
     expected: { ...regionNavigation, region: 6, sunrise: [5, 36], sunset: [17, 25],
       latitude: 2336358, longitude: 9158656, zone: 0, batteryRegion: 6, batteryChanged: false },
     readSetting: readRegionBattery,
+  },
+  'lane9-clock-february-common': {
+    fields: calendarFields,
+    polls: 1371,
+    outcome: calendarAtEnd,
+    expected: { ...calendarTransition, beforeDate: 0x20070228, editedDay: 1, date: 0x20070201, rtcDay: 1 },
+  },
+  'lane9-clock-february-leap': {
+    fields: calendarFields,
+    polls: 1371,
+    outcome: calendarAtEnd,
+    expected: { ...calendarTransition, beforeDate: 0x20080228, editedDay: 29, date: 0x20080229, rtcDay: 0x29 },
   },
   'lane9-first-boot-settings': {
     fields: firstBootFields,

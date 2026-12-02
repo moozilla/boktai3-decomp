@@ -29,6 +29,7 @@ incomplete run.
 | `lane9-clock-region-cancel.json` | Press B after the same page change. The region task exits and retains Tokyo's region 6, sunrise 05:36, and sunset 17:25. The EEPROM matches the supplied bank checkpoint. |
 | `lane9-first-boot-settings.json` | On an empty cartridge, complete the calibration timeout, edit the clock from 12:00 to 12:01, and accept Tokyo. Both engines write the first checksummed header with baseline 230 and region 6. |
 | `lane9-first-boot-empty-slots.json` | From an explicitly erased EEPROM, finish first boot and open Game Start. Both slot reads fail validation, and Up and Down leave New Game selected. The settings header remains the sole EEPROM write. |
+| `lane9-clock-february-common.json`, `lane9-clock-february-leap.json` | Increase the day from February 28 in the first-boot date editor. The 2007 clock wraps to February 1, and the 2008 clock accepts February 29. |
 
 The base ledger replay of the link recipes includes the original
 `TitleDisplay_Update` (081EAB64), `ModeMenu_Update` (081EB8E0),
@@ -247,6 +248,14 @@ battery produces story -1 on both and the complete projection matches.
 The worktree replay supplied the generated battery directly to its
 runner. The combined ledger resolves the declared erased form.
 
+For the paired February movies, move Right twice from the year field,
+press Up once, and confirm with Start. The edit starts at day 28 in
+both movies. At closing poll 1370 the software date and outgoing RTC
+day agree on each engine, and both show the Region Settings menu.
+The BCD day byte is 0x01 for 2007 and 0x29 for 2008.
+These movies end at the menu transition after the game requests an
+RTC write. Readback requires another RTC access.
+
 ## RTC-driven doll dialogue
 
 Checkpoint 0017 starts with the Otenko doll already tracked. The movie
@@ -315,6 +324,8 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-region-co
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-region-cancel.json build/lane9/region-cancel-verify
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-first-boot-settings.json build/lane9/first-boot
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-first-boot-empty-slots.json build/lane9/first-boot-empty-slots
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-february-common.json build/lane9/february-common
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-february-leap.json build/lane9/february-leap
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-bright-edge.diagnostic build/lane9/solar
 build/venv/bin/python tools/portcov/diagnostics/lane9_solar_timing.py
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-february-edge.diagnostic build/lane9/rtc-carry
