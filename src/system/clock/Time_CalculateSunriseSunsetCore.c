@@ -25,31 +25,31 @@ u32 Time_CalculateSunriseSunsetCore(u32 year, s32 month, s32 day, double latitud
     double offset2;
     double fraction;
     offset = longitude / 360.0;
-    c.d[6] = Time_CalculateModifiedJulianDate((s32)&c, year, month, day) - 0.375;
-    c.d[9] = transform(c.d[6], offset);
-    c.d[7] = Time_CalculateModifiedJulianDate((s32)&c, year, month, day + 1) - 0.375;
-    c.d[10] = transform(c.d[7], offset);
-    midpoint = c.d[6] + 0.5;
-    c.d[8] = midpoint;
-    c.d[11] = transform(midpoint, offset);
-    c.n[0] = 0;
-    c.n[1] = 0;
-    c.n[2] = 0;
-    c.n[3] = 0;
-    Time_CalculateSolarRiseTransitSet(&c, 1, midpoint, (s32)c.d[11], longitude, latitude);
-    transit = c.d[1];
+    c.localDayStart = Time_CalculateModifiedJulianDate((s32)&c, year, month, day) - 0.375;
+    c.siderealDayStart = transform(c.localDayStart, offset);
+    c.nextLocalDayStart = Time_CalculateModifiedJulianDate((s32)&c, year, month, day + 1) - 0.375;
+    c.siderealDayEnd = transform(c.nextLocalDayStart, offset);
+    midpoint = c.localDayStart + 0.5;
+    c.localMidpoint = midpoint;
+    c.siderealMidpoint = transform(midpoint, offset);
+    c.sunriseDayAdvanced = 0;
+    c.sunriseDayRewound = 0;
+    c.sunsetDayAdvanced = 0;
+    c.sunsetDayRewound = 0;
+    Time_CalculateSolarRiseTransitSet(&c, 1, midpoint, (s32)c.siderealMidpoint, longitude, latitude);
+    transit = c.transitDate;
     Time_CalculateSolarRiseTransitSet(&c, 0, transit, (s32)transform(transit, offset), longitude,
                                       latitude);
     {
-        double old = c.d[0], current;
-        middle = c.d[2];
+        double old = c.sunriseDate, current;
+        middle = c.sunsetDate;
         Time_CalculateSolarRiseTransitSet(&c, 1, old, (s32)transform(old, offset), longitude,
                                           latitude);
-        current = c.d[0];
+        current = c.sunriseDate;
         Time_CalculateSolarRiseTransitSet(&c, 1, current, (s32)transform(current, offset),
                                           longitude, latitude);
         {
-            double result = c.d[0], difference;
+            double result = c.sunriseDate, difference;
             if (current > result)
                 difference = current - result;
             else
@@ -64,11 +64,11 @@ u32 Time_CalculateSunriseSunsetCore(u32 year, s32 month, s32 day, double latitud
     offset2 = longitude / 360.0;
     Time_CalculateSolarRiseTransitSet(&c, 3, middle, (s32)(intermediate + offset2), longitude,
                                       latitude);
-    old = c.d[2];
+    old = c.sunsetDate;
     Time_CalculateSolarRiseTransitSet(&c, 3, old, (s32)transform(old, offset2), longitude,
                                       latitude);
     {
-        double result = c.d[2], difference;
+        double result = c.sunsetDate, difference;
         if (old > result)
             difference = old - result;
         else
@@ -81,7 +81,7 @@ u32 Time_CalculateSunriseSunsetCore(u32 year, s32 month, s32 day, double latitud
     fraction = rise - (double)(s32)rise + 0.375;
     if (fraction >= 1.0)
         fraction -= 1.0;
-    if (rise >= c.d[6] && rise < c.d[6] + 1.0) {
+    if (rise >= c.localDayStart && rise < c.localDayStart + 1.0) {
         double hours = fraction * 24.0;
         s32 hour = (s32)hours;
         double minutes = (hours - (double)hour) * 60.0;
@@ -109,7 +109,7 @@ u32 Time_CalculateSunriseSunsetCore(u32 year, s32 month, s32 day, double latitud
         double fraction = set - (double)(s32)set + 0.375;
         if (fraction >= 1.0)
             fraction -= 1.0;
-        if (set >= c.d[6] && set < c.d[6] + 1.0) {
+        if (set >= c.localDayStart && set < c.localDayStart + 1.0) {
             double hours = fraction * 24.0;
             s32 hour = (s32)hours;
             double minutes = (hours - (double)hour) * 60.0;
