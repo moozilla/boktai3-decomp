@@ -29,6 +29,8 @@
 #define EVENT_WORDS 6u /* kind|address, frame, r0..r3 (exit: r0 = result) */
 #define EVENT_EXIT 1u  /* low bit of word 0: addresses are halfword aligned */
 #define EVENT_FRAME 0xfffffffeu
+/* The headless ledger records first-entry input ticks in unused wasm RAM. */
+#define COVERAGE_TICKS_BASE 0x03800000u
 
 struct HookState {
     uint32_t active;   /* tracing || armed breakpoints: the fast-path test */
@@ -45,6 +47,7 @@ struct HookState {
     uint32_t depth;
     uint32_t frame;
     uint32_t coverage;  /* collect function entries in the port_trace_map bitmap */
+    uint32_t coverage_tick; /* input polls already sampled, in first-entry mode */
 };
 
 static struct HookState state = {0, 0, 0, 0, 0, 0, RING_BYTES / (4 * EVENT_WORDS)};
@@ -98,8 +101,15 @@ void port_hook_frame(uint32_t frame)
 void port_hook_enter(uint32_t address, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
 {
     uint32_t i;
-    if (state.coverage && !state.suspend)
+    if (state.coverage && !state.suspend) {
         port_trace(address - IWRAM_CODE < IWRAM_CODE_SIZE ? address - IWRAM_CODE + IWRAM_CODE_ROM : address);
+        if (state.coverage == 2) {
+            uint32_t index = index_of(address);
+            uint32_t *ticks = (uint32_t *)(uintptr_t)COVERAGE_TICKS_BASE;
+            if (index < ROM_CODE_SPAN / 2 && !ticks[index])
+                ticks[index] = state.coverage_tick + 1;
+        }
+    }
     if (!state.active || state.suspend)
         return;
     state.depth++;

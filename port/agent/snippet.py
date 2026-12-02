@@ -44,7 +44,9 @@ def symbols():
     """{'code': name -> code word, 'data': name -> address}, cached per ELF."""
     elf = ROOT / 'build/boktai3.elf'
     cache = OUT / 'symbols.json'
-    stamp = f'{elf.stat().st_mtime_ns}:{(ROOT / "symbols/ram.csv").stat().st_mtime_ns}'
+    inputs = (elf, ROOT / 'symbols/ram.csv', ROOT / 'symbols/functions.csv',
+              ROOT / 'PROGRESS.json', ROOT / 'port/build_game.py')
+    stamp = ':'.join(str(p.stat().st_mtime_ns) for p in inputs)
     if cache.exists():
         data = json.loads(cache.read_text())
         if data.get('stamp') == stamp:

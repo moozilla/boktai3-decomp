@@ -34,6 +34,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const REGIONS = [[0x02000000, 0x40000], [0x03000000, 0x8000], [0x04000000, 0x400], [0x05000000, 0x400],
   [0x06000000, 0x18000], [0x07000000, 0x400]];
 const STACK_TOP = 4194304; // -z stack-size, --stack-first (port/build_game.py)
+const COVERAGE_TICKS_BASE = 0x03800000; // port/game/hooks.c
 
 class Stop extends Error {}
 
@@ -178,12 +179,17 @@ export async function openSession(opts = {}) {
       g.refresh();  // hooks set since the snapshot
     },
     setRender(on) { render = !!on; if (ex && ex.port_video_set_enabled) ex.port_video_set_enabled(render ? 1 : 0); },
-    setCoverage(on, { clear = false } = {}) {
-      if (clear) session.coverageMap().fill(0);
-      // coverage is word 16 of struct HookState in port/game/hooks.c.
-      new DataView(memory.buffer).setUint32(ex.port_hook_state() + 16 * 4, Number(on), true);
+    setCoverage(on, { clear = false, firstTicks = false } = {}) {
+      if (clear) {
+        session.coverageMap().fill(0);
+        if (firstTicks) session.coverageTicks().fill(0);
+      }
+      // coverage and coverage_tick are words 16 and 17 of struct HookState.
+      new DataView(memory.buffer).setUint32(ex.port_hook_state() + 16 * 4, on ? (firstTicks ? 2 : 1) : 0, true);
     },
     coverageMap() { return new Uint8Array(memory.buffer, ex.port_trace_map(), 0x800000); },
+    coverageTicks() { return new Uint32Array(memory.buffer, COVERAGE_TICKS_BASE, 0x200000); },
+    setCoverageTick(tick) { new DataView(memory.buffer).setUint32(ex.port_hook_state() + 17 * 4, tick, true); },
     setSolar(v) {
       if (!Number.isInteger(v) || v < 0 || v > 255) throw new RangeError('solar threshold must be an integer from 0 to 255');
       if (v === solar) return;

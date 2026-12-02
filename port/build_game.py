@@ -10,6 +10,7 @@ Stages (cached by content hash under build/port/game/):
 """
 import argparse
 import concurrent.futures
+import csv
 import hashlib
 import json
 import os
@@ -29,6 +30,7 @@ from addresses import read_addresses, bind_ir  # noqa: E402
 from mmio import instrument_mmio  # noqa: E402
 from link_slice import find_linker  # noqa: E402
 import abi  # noqa: E402
+import block_coverage  # noqa: E402
 
 OUT = ROOT / 'build/port/game'
 # Port runtime. "game" marks units whose indirect calls take GBA code addresses.
@@ -106,6 +108,23 @@ def code_addresses():
         if result.get(name, value) != value:
             sys.exit(f'PORT_CODE {name} disagrees with the ELF')
         result[name] = value
+    # Worktrees can start from an ELF compiled before the latest naming pass.
+    # Current names are authoritative for source definitions and ROM callbacks.
+    with (ROOT / 'symbols/functions.csv').open(newline='') as source:
+        for row in csv.DictReader(source):
+            address = int(row['addr'], 16)
+            result[row['name']] = address | int(row['mode'] == 'thumb')
+    with (ROOT / 'PROGRESS.json').open() as source:
+        progress = json.load(source)
+    modes = {value & ~1: value & 1 for value in result.values()}
+    for category in progress['categories']:
+        for unit in category['units']:
+            for name, addr, *details in unit['functions']:
+                address = int(addr, 16)
+                code_word = address | modes.get(address, 1)
+                result.setdefault(name, code_word)
+                if len(details) > 4:
+                    result.setdefault(details[4], code_word)
     return result
 
 
@@ -118,13 +137,16 @@ def main():
     ap.add_argument('-j', '--jobs', type=int, default=os.cpu_count() or 4)
     ap.add_argument('--cc', default=str(LLVM / 'clang') if (LLVM / 'clang').exists() else 'clang')
     ap.add_argument('--force', action='store_true')
-    ap.add_argument('--trace', action='store_true',
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--trace', action='store_true',
                     help='record each GBA function\'s first call (build/port/game-trace/)')
-    ap.add_argument('--record', action='store_true',
+    mode.add_argument('--record', action='store_true',
                     help='flight recorder build: -g, every memory access and block instrumented '
                          '(tools/recorder/, build/port/game-rec/)')
-    ap.add_argument('--watch', metavar='FUNC[,FUNC]',
+    mode.add_argument('--watch', metavar='FUNC[,FUNC]',
                     help='log these functions\' first three arguments at every entry (build/port/game-watch/)')
+    mode.add_argument('--blocks', action='store_true',
+                      help='record addressable LLVM blocks (build/port/game/game-blocks.wasm)')
     ap.add_argument('--source-patches', type=Path, metavar='DIR',
                     help='apply temporary unified diffs to generated game sources only')
     args = ap.parse_args()
@@ -258,6 +280,8 @@ def main():
     rewritten = {}
     adapter_failures = []
     padded_report = []
+    block_ranges = []
+    block_count = 0
     for index, (name, game) in enumerate(units):
         text = texts[name]
         if aliases:
@@ -295,8 +319,11 @@ def main():
                 table.append((synthetic[key], symbol))
         if args.trace and name.startswith('src/'):
             text = add_trace(text, addresses)
-        if name.startswith('src/'):
+        if name.startswith(('src/', 'port/')) and name not in {'port/game/hooks.c', 'port/game/icall.c'}:
             text = add_hooks(text, addresses, owner, name)
+            if args.blocks:
+                text, ranges, block_count = block_coverage.instrument(text, addresses, owner, name, block_count)
+                block_ranges.extend(ranges)
         if args.watch and name.startswith('src/'):
             text = add_watch(text, set(args.watch.split(',')), addresses)
         text = text + ''.join(extra)
@@ -329,13 +356,14 @@ def main():
         (OUT / 'rec' / 'units.json').write_text(json.dumps(order))
         record_key = (ROOT / 'tools/recorder/instrument.py').read_bytes()
 
+    abi_dir = OUT / ('abi-blocks' if args.blocks else 'abi')
     def stage3(name):
         text = rewritten[name]
         if args.record:
             text = record_unit(name, text)
             if text is None:
                 return name, 'instrumentation failed (see ' + str(OUT / 'rec') + ')'
-        ll = OUT / 'abi' / (name + '.ll')
+        ll = abi_dir / (name + '.ll')
         obj = ll.with_suffix('.o')
         key = hashlib.sha256(text.encode()).hexdigest()
         stamp = ll.with_suffix('.key')
@@ -388,27 +416,33 @@ def main():
         sys.exit(f'{len(failures)} rewritten units failed to compile')
     print(f'stage 3 (IR -> wasm objects): {time.monotonic() - t0:.0f}s', flush=True)
 
-    objects = [str(OUT / 'abi' / (n + '.o')) for n in rewritten]
+    objects = [str(abi_dir / (n + '.o')) for n in rewritten]
+    wasm = OUT / ('game-blocks.wasm' if args.blocks else 'game.wasm')
     cmd = ['--no-entry', '--gc-sections', '--export-memory',
            '--initial-memory=167772160', '--max-memory=167772160',
            '-z', 'stack-size=4194304', '--stack-first', '--error-limit=0',
-           *[f'--export={e}' for e in EXPORTS], *objects, '-o', str(OUT / 'game.wasm')]
-    rsp = OUT / 'link.rsp'
+           *[f'--export={e}' for e in EXPORTS], *objects, '-o', str(wasm)]
+    rsp = abi_dir / 'link.rsp'
     rsp.write_text('\n'.join(cmd) + '\n')
     r = run([find_linker(), '@' + str(rsp)])
-    (OUT / 'link.log').write_text(r.stdout + r.stderr)
+    link_log = OUT / ('link-blocks.log' if args.blocks else 'link.log')
+    link_log.write_text(r.stdout + r.stderr)
     undefined = sorted(set(re.findall(r'undefined symbol: (\S+)', r.stderr)))
     mismatches = sorted(set(re.findall(r'function signature mismatch: (\S+)', r.stderr)))
     print(f'link: {"OK" if r.returncode == 0 else "FAILED"}; {len(undefined)} undefined, '
-          f'{len(mismatches)} signature mismatches (see {OUT / "link.log"})')
+          f'{len(mismatches)} signature mismatches (see {link_log})')
     if undefined:
         print('  undefined:', ' '.join(undefined[:40]))
     if mismatches:
         print('  mismatched:', ' '.join(mismatches[:40]))
     if r.returncode == 0:
-        imports = check_imports(OUT / 'game.wasm')
+        if args.blocks:
+            (OUT / 'blocks.json').write_text(json.dumps({
+                'base': block_coverage.BASE, 'count': block_count, 'ranges': block_ranges,
+            }) + '\n')
+        imports = check_imports(wasm)
         print('imports:', ', '.join(imports))
-        print(f'{OUT / "game.wasm"}: {(OUT / "game.wasm").stat().st_size // 1024} KiB')
+        print(f'{wasm}: {wasm.stat().st_size // 1024} KiB')
     return r.returncode
 
 
