@@ -3,12 +3,10 @@
 void Memory_Clear(void *, int);
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
-int Wireless_EnterChildTransferWait(struct Engine *p)
+int Wireless_EnterChildTransferWait(WirelessController *p)
 {
-    u8 *pending = &p->operationEntered;
-    if (*pending)
-        *pending = 0;
-    WirelessController_SetOperation(p, WIRELESS_OP_PARENT_NI_RECEIVE);
-    *pending = 1;
+    if (p->operationEntered)
+        p->operationEntered = 0;
+    WirelessController_SetOperation(p, WIRELESS_OP_NI_RECEIVE);
     return 0;
 }
