@@ -90,6 +90,15 @@ struct SceneActorPacket {
     u16 args[8];
     u8 unknown18[0x28];
 };
+enum SceneActorShadowConfig {
+    SCENE_ACTOR_SHADOW_MAX_HEIGHT = 2000,
+    SCENE_ACTOR_SHADOW_MIN_HEIGHT = 400,
+    SCENE_ACTOR_SHADOW_HEIGHT_SHIFT = 2,
+    SCENE_ACTOR_SHADOW_NEAR_SHIFT = 4,
+    SCENE_ACTOR_SHADOW_CALLER_CONTROLLED = 1,
+    SCENE_ACTOR_SHADOW_GRAPHICS = 0x1C1B
+};
+
 struct SceneActor {
     u8 active, variant, stage, phase, state, action, unknown6, finished;
     u8 commandEntered, animationEntered, flashing, enabled;
