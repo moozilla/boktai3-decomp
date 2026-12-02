@@ -214,6 +214,15 @@ Both engines finish at poll 16933 with 29,904 boss HP and 161 player
 life. The paired trace includes `Inventory_ResetEquipmentAssignments`,
 `Vanargand_UpdatePartEmergence`, and `Vanargand_UpdateMode26`.
 
+[Dream fight timeout](../tools/portcov/recipes/bank0085-dream-timeout.json)
+continues the same fight into its timed exit. The live instance 287
+is still at 29,904 HP at poll 17546. The player and actor registry clear
+the next poll. The player returns with 170 life by poll 17551 alongside
+the new 1,000 HP Vanargand instance 333. Ratatosk instance 339 appears
+with 2,000 HP at poll 17617. Both engines agree through poll 18094.
+The paired trace enters `VanargandPair_UpdateTimedExit` and
+`Vanargand_UpdatePaletteTransition`.
+
 ## Live Axe from the uncleared checkpoint
 
 [Live Axe contact](../tools/portcov/recipes/bank0029-axe-contact.json)
