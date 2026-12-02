@@ -386,3 +386,14 @@ The recipe dispatches it once after poll 1418 while the gauge is
 Both engines open scene 4915 through entrance 57. The player reaches
 (2944, 256, 3712) at poll 1425 and remains there through 1445. The
 omitted-command runs stay in scene 4906 at (4352, 256, 2816).
+
+## Ratatosk Dark Castle exit
+
+[The Dark Castle exit replay](../tools/portcov/recipes/ratatosk-dark-castle-exit.json)
+boots stock 0065. Procedure 5968 creates Ratatosk while room 5965 loads
+and installs 5971, which passes exit 5967 to 1151. The witness dispatches
+that original exit early after poll 1450 with the gauge at 4040/4040.
+
+Both engines load the return room 5952 through entrance 58 and put the
+player at (2176, 512, 2432) through poll 1494. The separate controls
+remain in the original room at (2048, 512, 2816).
