@@ -373,3 +373,16 @@ uses the original callback early with the full 8004/8004 boss gauge.
 Both engines load scene 6160 and the same arrival path. The player
 reaches (1344, 256, 1152) and remains there at poll 1460. Both fresh
 controls stay at (1280, 256, 1280) in the original arena.
+
+## Nidhoggr deck exit
+
+[The deck exit replay](../tools/portcov/recipes/nidhoggr-deck-exit.json)
+uses checkpoint 0045, starts the boss through the ordinary entrance
+timer after poll 1413, and waits for the arrival flag to clear.
+Procedure 4909 installs 4911 as the exterior fight's exit callback.
+The recipe dispatches it once after poll 1418 while the gauge is
+6609/6609, exercising the native exit early.
+
+Both engines open scene 4915 through entrance 57. The player reaches
+(2944, 256, 3712) at poll 1425 and remains there through 1445. The
+omitted-command runs stay in scene 4906 at (4352, 256, 2816).
