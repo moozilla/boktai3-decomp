@@ -128,7 +128,7 @@ s32 ScriptPrompt_Initialize(struct ScriptPromptScreen *s)
     u32 fill;
     void *background;
     void *resource;
-    struct AnimSpriteResource *frameGraphics, *acceptGraphics, *cancelGraphics;
+    struct ScriptPromptPalette *palette;
 
     Bg_ClearTilemap(0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
@@ -139,19 +139,17 @@ s32 ScriptPrompt_Initialize(struct ScriptPromptScreen *s)
     fill = 5;
     Bg_SetupLayers(2, 0, background, 0, 0, 1, &fill);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
-    CpuSet(((struct ScriptPromptPalette *)ScriptProc_Start(0x92B3, 0x204))->colors,
+    palette = ScriptProc_Start(0x92B3, 0x204);
+    CpuSet(palette->colors,
            gBgPaletteBuffer, 0x100);
     resource = ScriptProc_Start(0xCB05, 0xE2AB);
-    frameGraphics = &s->widgets[0].resource;
-    ResourceHeader_Relocate(frameGraphics, resource);
-    AnimSprite_InitLinked(&s->widgets[0], frameGraphics, 0x37, 0x10, 0, 0, 0, 0);
+    ResourceHeader_Relocate(&s->widgets[0].resource, resource);
+    AnimSprite_InitLinked(&s->widgets[0], &s->widgets[0].resource, 0x37, 0x10, 0, 0, 0, 0);
     resource = ScriptProc_Start(0xCB05, 0x530D);
-    acceptGraphics = &s->widgets[1].resource;
-    ResourceHeader_Relocate(acceptGraphics, resource);
-    AnimSprite_InitLinked(&s->widgets[1], acceptGraphics, 0x4B, 0x10, 0, 0, 0, 0);
-    cancelGraphics = &s->widgets[2].resource;
-    ResourceHeader_Relocate(cancelGraphics, resource);
-    AnimSprite_InitLinked(&s->widgets[2], cancelGraphics, 0x4C, 0x10, 0, 0, 0, 0);
+    ResourceHeader_Relocate(&s->widgets[1].resource, resource);
+    AnimSprite_InitLinked(&s->widgets[1], &s->widgets[1].resource, 0x4B, 0x10, 0, 0, 0, 0);
+    ResourceHeader_Relocate(&s->widgets[2].resource, resource);
+    AnimSprite_InitLinked(&s->widgets[2], &s->widgets[2].resource, 0x4C, 0x10, 0, 0, 0, 0);
     s->savedPalette = s->widgets[1].sprite.palette;
     CpuSet(s->savedPalette, s->colors, 0x10);
     s->widgets[1].sprite.palette = s->colors;
