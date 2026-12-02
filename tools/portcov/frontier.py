@@ -4,12 +4,13 @@ import csv
 from dataclasses import dataclass
 from functools import lru_cache
 import heapq
+import io
 from pathlib import Path
 import re
 import struct
 import sys
 
-from rebuild import HOME, read_json, atomic_write
+from rebuild import atomic_write, read_json
 
 ROM = 0x08000000
 START = re.compile(r'^\s*(?:thumb|arm|non_word_aligned_thumb)_func_start\s+\w+')
@@ -152,7 +153,8 @@ class Origin:
 
 def origins(functions, edges, case_ids):
     """Attribute nearby functions to a catalog creator or a same-unit initializer."""
-    entries = read_json(HOME.parent / 'testbench/catalog.json')['entries']
+    entries = read_json(Path('tools/testbench/catalog.json'))['entries']
+    names = {fn.name: address for address, fn in functions.items()}
     initial = {}
     for entry in entries:
         address = int(entry['address'], 16)
@@ -161,10 +163,17 @@ def origins(functions, edges, case_ids):
             continue
         case = f'actor/{entry["key"]}'
         kind = 'menu' if fn.category == 'Menus, HUD and dialogue' else 'actor' if entry['role'] == 'spawn' else 'script'
-        origin = Origin(entry['key'], entry['name'], kind, tuple(sorted(entry['scenes'])),
+        scenes = set(entry['scenes'])
+        if (entry.get('stageFixture') or {}).get('scene'):
+            scenes.add(entry['stageFixture']['scene'])
+        origin = Origin(entry['key'], entry['name'], kind, tuple(sorted(scenes)),
                         tuple(sorted(entry['procedures'])), case if case in case_ids else '')
-        if address not in initial or (not origin.stage, origin.key) < (not initial[address].stage, initial[address].key):
-            initial[address] = origin
+        for entry_point in {address, names.get(entry.get('init'))}:
+            if entry_point is None or functions[entry_point].unit != fn.unit:
+                continue
+            known = initial.get(entry_point)
+            if known is None or (not origin.stage, origin.key) < (not known.stage, known.key):
+                initial[entry_point] = origin
 
     for address, fn in functions.items():
         if address not in initial and CREATE.search(fn.name):
@@ -243,43 +252,51 @@ def write_frontier(out, functions, measurements, entered, bank, recipes):
         return '; '.join(reversed(steps))
 
     groups = defaultdict(list)
-    with (out / 'frontier.tsv').open('w', newline='') as stream:
-        writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
-        writer.writerow(['address', 'function', 'category', 'unit', 'nearest_reached_caller', 'hops',
-                         'evidence_path', 'creator_kind', 'creator', 'procedures', 'target_scenes',
-                         'closest_recipe', 'door_route', 'existing_stage_recipe', 'class', 'group'])
-        for address, fn in functions.items():
-            if address in entered:
-                continue
-            origin = owner.get(address)
-            scenes = origin.scenes if origin else ()
-            recipe, route = nearest_start(scenes)
-            nearest = distances.get(address)
-            source = nearest[2] if nearest else None
-            if not recipe and origin and origin.stage:
-                recipe = origin.stage
-            if not recipe and source:
-                recipe = min(entered[source], key=lambda r: (r.startswith('auto/'), r.startswith('actor/'), r))
-            if HARDWARE.match(fn.name) or fn.category == 'Link and wireless' and re.search(
-                    r'(?:Handshake|Peer|Exchange|SendPacket|RecvPacket|Disconnect)', fn.name):
-                category = 'needs a peer or hardware'
-            elif route and len(route) <= 3:
-                category = 'near a save'
-            elif origin and (origin.stage or origin.kind in {'actor', 'menu', 'script'}):
-                category = 'stageable'
-            elif address not in incoming and address not in held and not origin and fn.category != 'Intentional assembly':
-                category = 'never called'
-            else:
-                category = 'needs real play'
-            label = origin.name if origin else fn.unit or fn.category
-            key = f'{category} / {fn.unit or fn.category} / {origin.key if origin else "unattributed"}'
-            creator = f'{origin.name} [{origin.key}]' if origin else ''
-            writer.writerow([f'{address:08X}', fn.name, fn.category, fn.unit,
-                             f'{source:08X} {functions[source].name}' if source and source in functions else '',
-                             nearest[0] if nearest else '', path_to(address), origin.kind if origin else '', creator,
-                             ','.join(map(str, origin.procedures)) if origin else '', ','.join(map(str, scenes)),
-                             recipe, ' → '.join(map(str, route)), origin.stage if origin else '', category, key])
-            groups[key].append((address, fn, label, origin, recipe, route, category, source))
+    table = []
+    for address, fn in functions.items():
+        if address in entered:
+            continue
+        origin = owner.get(address)
+        scenes = origin.scenes if origin else ()
+        recipe, route = nearest_start(scenes)
+        nearest = distances.get(address)
+        source = nearest[2] if nearest else None
+        if not recipe and origin and origin.stage:
+            recipe = origin.stage
+        if not recipe and source:
+            recipe = min(entered[source], key=lambda r: (r.startswith('auto/'), r.startswith('actor/'), r))
+        if HARDWARE.match(fn.name) or fn.category == 'Link and wireless' and re.search(
+                r'(?:Handshake|Peer|Exchange|SendPacket|RecvPacket|Disconnect)', fn.name):
+            category = 'needs a peer or hardware'
+        elif route and len(route) <= 3:
+            category = 'near a save'
+        elif origin and (origin.stage or origin.kind in {'actor', 'menu', 'script'}):
+            category = 'stageable'
+        elif address not in incoming and address not in held and not origin and fn.category != 'Intentional assembly':
+            category = 'never called'
+        else:
+            category = 'needs real play'
+        label = origin.name if origin else fn.unit or fn.category
+        trigger = origin.key if origin else f'{recipe} at {source:08X}' if source else 'unattributed'
+        key = f'{category} / {fn.unit or fn.category} / {trigger}'
+        creator = f'{origin.name} [{origin.key}]' if origin else ''
+        table.append([f'{address:08X}', fn.name, fn.category, fn.unit,
+                      f'{source:08X} {functions[source].name}' if source and source in functions else '',
+                      nearest[0] if nearest else '', path_to(address), origin.kind if origin else '', creator,
+                      ','.join(map(str, origin.procedures)) if origin else '', ','.join(map(str, scenes)),
+                      recipe, ' → '.join(map(str, route)), origin.stage if origin else '', category, key])
+        groups[key].append((address, fn, label, origin, recipe, route, category, source))
+
+    ranked = sorted(groups.items(), key=lambda item: (
+        item[1][0][6] == 'never called', -len(item[1]), item[0]))
+    ranks = {key: index for index, (key, _) in enumerate(ranked, 1)}
+    stream = io.StringIO(newline='')
+    writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
+    writer.writerow(['address', 'function', 'category', 'unit', 'nearest_reached_caller', 'hops',
+                     'evidence_path', 'creator_kind', 'creator', 'procedures', 'target_scenes',
+                     'closest_recipe', 'door_route', 'existing_stage_recipe', 'class', 'group', 'group_rank'])
+    writer.writerows([*row, ranks[row[-1]]] for row in table)
+    atomic_write(out / 'frontier.tsv', stream.getvalue().encode())
 
     counts = Counter()
     for group in groups.values():
@@ -293,8 +310,7 @@ def write_frontier(out, functions, measurements, entered, bank, recipes):
              '| Class | Functions |', '|---|---:|',
              *[f'| {category} | {count:,} |' for category, count in counts.most_common()],
              '', '## Highest-yield groups', '',
-             'The complete queue and per-function paths are in [frontier.tsv](frontier.tsv).']
-    ranked = sorted(groups.items(), key=lambda item: (-len(item[1]), item[0]))
+             'Sort [frontier.tsv](frontier.tsv) by group rank for the complete queue and per-function paths.']
     for index, (key, group) in enumerate(ranked[:40], 1):
         address, fn, label, origin, recipe, route, category, source = group[0]
         lines += ['', f'### {index}. {label} · {len(group)} candidates', '',
@@ -310,6 +326,10 @@ def write_frontier(out, functions, measurements, entered, bank, recipes):
             lines += ['Exercise the missing send, receive, disconnect, or hardware state with a peer or device fixture.']
         elif category == 'never called':
             lines += ['Check the listed addresses for computed or external callbacks before planning a play recipe.']
+        elif route and origin and origin.kind == 'actor':
+            lines += [f'Trigger `{origin.name}` through its native encounter and record inputs for the missing state or reaction.']
+        elif route and origin and origin.kind in {'menu', 'script'}:
+            lines += [f'Use the native menu or story trigger for registry key `{origin.key}` and record the inputs that select the missing path.']
         elif origin and origin.stage:
             lines += [f'Extend `{origin.stage}` and assert a missing update, reaction, or teardown entry.']
         elif category == 'stageable' and origin:

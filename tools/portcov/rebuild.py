@@ -6,8 +6,10 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 from dataclasses import dataclass
+import fcntl
 import gzip
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -19,10 +21,10 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-HOME = Path('tools/portcov')
+TOOL = Path('tools/portcov')
 WORK = Path('build/portcov')
 GAME = Path('build/port/game')
-ARCHIVE = HOME / 'recipes'
+ARCHIVE = TOOL / 'recipes'
 BANK = WORK / 'bank'
 HARNESS = Path('build/emu/harness')
 FIXTURES = Path('port/tests/verify-movies.json')
@@ -58,8 +60,12 @@ def commit_paths(*paths):
     dirty = run('git', 'diff', '--name-only', 'HEAD', '--', *paths, capture_output=True, text=True).stdout.splitlines()
     if dirty:
         raise ValueError('Commit recipe changes before measuring them: ' + ', '.join(dirty))
-    return [Path(p) for p in run('git', 'ls-tree', '-r', '--name-only', 'HEAD', '--', *paths,
-                                 capture_output=True, text=True).stdout.splitlines()]
+    committed = [Path(p) for p in run('git', 'ls-tree', '-r', '--name-only', 'HEAD', '--', *paths,
+                                     capture_output=True, text=True).stdout.splitlines()]
+    for path in paths:
+        if path.is_file() and path not in committed:
+            raise ValueError(f'{path} is not committed')
+    return committed
 
 
 def inventory():
@@ -104,8 +110,11 @@ def ensure_build(blocks, jobs):
     key = content_hash(inputs, toolchain)
     stamp = WORK / ('build-blocks.json' if blocks else 'build.json')
     if stamp.exists() and all(p.is_file() for p in required):
-        if read_json(stamp) == [key, content_hash(required)]:
-            return wasm
+        try:
+            if read_json(stamp) == [key, content_hash(required)]:
+                return wasm
+        except ValueError:
+            pass
     # Agent types use the default prepared headers even for a block build.
     cmd = [sys.executable, 'port/build_game.py', '-j', str(jobs)]
     run(*cmd, *(['--blocks'] if blocks else []))
@@ -115,7 +124,7 @@ def ensure_build(blocks, jobs):
 
 
 def load_bank():
-    path = HOME / 'bank.json'
+    path = TOOL / 'bank.json'
     commit_paths(path)
     run(sys.executable, 'tools/assets/saves.py', 'bank', '--make', str(BANK))
     return {r['checkpoint']: r for r in read_json(path)}
@@ -143,7 +152,7 @@ def recipes(bank):
                                 Path('data/items.csv'))
     movies = commit_paths(ARCHIVE)
     commit_paths(FIXTURES)
-    cases = json.loads(run('node', HOME / 'run.mjs', 'list', capture_output=True, text=True).stdout)
+    cases = json.loads(run('node', TOOL / 'run.mjs', 'list', capture_output=True, text=True).stdout)
     tracked = set(dependencies)
     for module in dependencies:
         if module.parent == testbench / 'examples' and module.suffix == '.mjs':
@@ -193,7 +202,7 @@ def measure(recipe, paths, runtime, options, fresh):
     timeout = 2400 if recipe['kind'] == 'movie' else 90
     with (out / 'run.log').open('w') as log:
         try:
-            run('node', HOME / 'run.mjs', 'run', out, input=json.dumps({**recipe, 'portcov': options}),
+            run('node', TOOL / 'run.mjs', 'run', out, input=json.dumps({**recipe, 'portcov': options}),
                 text=True, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
             data = read_json(result_path)
         except (subprocess.SubprocessError, OSError, ValueError) as error:
@@ -232,16 +241,18 @@ def pct(count, total):
 
 
 def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_enabled):
-    out.mkdir(parents=True, exist_ok=True)
-    with (out / 'ledger.tsv').open('w', newline='') as stream:
-        rows = csv.writer(stream, delimiter='\t', lineterminator='\n')
-        rows.writerow(['address', 'function', 'category', 'unit', 'port_recipes',
-                       'rom_agreement_through_tick', 'blocks_run', 'blocks_total', 'under_half_blocks'])
-        for address, fn in functions.items():
-            observed, total = blocks.get(address, ('', ''))
-            rows.writerow([f'{address:08X}', fn.name, fn.category, fn.unit, ','.join(entered.get(address, ())),
-                           ','.join(agreed.get(address, ())), observed, total,
-                           ('yes' if observed * 2 < total else 'no') if total else ''])
+    stream = io.StringIO(newline='')
+    rows = csv.writer(stream, delimiter='\t', lineterminator='\n')
+    rows.writerow(['address', 'function', 'category', 'unit', 'port_recipes',
+                   'rom_agreement_through_tick', 'blocks_run', 'blocks_total', 'under_half_blocks',
+                   'in_function_symbols', 'in_progress'])
+    for address, fn in functions.items():
+        observed, total = blocks.get(address, ('', ''))
+        rows.writerow([f'{address:08X}', fn.name, fn.category, fn.unit, ','.join(entered.get(address, ())),
+                       ','.join(agreed.get(address, ())), observed, total,
+                       ('yes' if observed * 2 < total else 'no') if total else '',
+                       'yes' if fn.symbol else '', 'yes' if fn.progress else ''])
+    atomic_write(out / 'ledger.tsv', stream.getvalue().encode())
     symbols = {addr for addr, f in functions.items() if f.symbol}
     progress = {addr for addr, f in functions.items() if f.progress}
     low = sum(hit * 2 < count for hit, count in blocks.values())
@@ -264,6 +275,26 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
         addresses = {a for a, fn in functions.items() if fn.category == category}
         lines.append(f'| {category} | {len(addresses):,} | {pct(len(addresses & entered.keys()), len(addresses))} | '
                      f'{pct(len(addresses & agreed.keys()), len(addresses))} |')
+    corpus = [
+        ('Testbench', {'actor', 'menu', 'example'}),
+        ('Also checkpoint and bank movies', {'checkpoint', 'bank'}),
+        ('Also archived Autopilot', {'auto'}),
+    ]
+    port_union, rom_union = set(), set()
+    lines += ['', '## Coverage by recipe set', '',
+              'Counts are cumulative on the C progress inventory.', '',
+              '| Recipe set | Entered | Gain | With ROM agreement | Gain |',
+              '|---|---:|---:|---:|---:|']
+    for label, kinds in corpus:
+        selected = {key: value for key, value in measurements.items() if key.split('/', 1)[0] in kinds}
+        if not selected:
+            continue
+        port, rom, _ = calculate(functions, selected, None)
+        port_gain, rom_gain = len((port.keys() & progress) - port_union), len((rom.keys() & progress) - rom_union)
+        port_union.update(port.keys() & progress)
+        rom_union.update(rom.keys() & progress)
+        lines.append(f'| {label} | {pct(len(port_union), len(progress))} | +{100 * port_gain / len(progress):.2f} pp | '
+                     f'{pct(len(rom_union), len(progress))} | +{100 * rom_gain / len(progress):.2f} pp |')
     statuses = Counter(data.get('rom', {}).get('status', 'unavailable') for data in measurements.values())
     lines += ['', f'{len(measurements)} replays. ROM evidence: ' +
               ', '.join(f'{n} {status}' for status, n in sorted(statuses.items())) + '.', '',
@@ -288,9 +319,11 @@ def main():
     args = parser.parse_args()
     if not args.jobs > 0:
         parser.error('--jobs must be positive')
-    os.chdir(ROOT)
     if STOP.exists():
         return 0
+    node = shutil.which('node')
+    if not node:
+        parser.error('node is required to run the source port')
     start = time.monotonic()
     funcs = inventory()
     bank = load_bank()
@@ -306,7 +339,7 @@ def main():
     options = {'wasm': str(wasm), 'functions': str(addresses), 'blocks': str(block_map) if block_map else None}
     os.environ['BOKTAI3_HARNESS'] = str(HARNESS.resolve())
     dependencies = [wasm, addresses, HARNESS, Path('baserom.gba'), Path('build/port/agent/types.json'),
-                    Path(shutil.which('node')), HOME / 'run.mjs', HOME / 'measure.mjs',
+                    Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs',
                     Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'), Path('port/web/run-game.mjs'),
                     Path('tools/autopilot/lib/rom.mjs')]
     dependencies += [*Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
@@ -350,4 +383,11 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    os.chdir(ROOT)
+    WORK.mkdir(parents=True, exist_ok=True)
+    with (WORK / 'rebuild.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit('A coverage rebuild is already running in this worktree')
+        sys.exit(main())
