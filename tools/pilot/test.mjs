@@ -7,6 +7,7 @@ import { openPilot, toward } from './pilot.mjs';
 import { overlaps } from './observe.mjs';
 import { romScript } from './record.mjs';
 import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
+import pirateGenerators from './segments/pirate-pile-driver-generators.mjs';
 import ratatoskVolley from './segments/ratatosk-first-volley.mjs';
 import sabataSunlight from './segments/sabata-return-to-sun.mjs';
 import vanargandBreak from './segments/vanargand-first-break.mjs';
@@ -366,6 +367,29 @@ test('Vanargand exposes two claws when the central collider closes', {
         [[0, 598, true], [1, 598, true]]);
       assert.equal(p.summary().connected, 4);
       assert.equal(p.life, 460);
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+test('Pile Driver shots count only when a generator accepts the contact', {
+  skip: ![pirateGenerators.save, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: pirateGenerators.save, out });
+    host.run(function* (p) {
+      assert.ok(yield* pirateGenerators.play(p));
+      const panel = p.observe().pileDriver;
+      assert.equal(panel.active, 4);
+      assert.deepEqual(panel.subjects.map(s => [s.state, s.progress, s.limit]),
+        Array.from({ length: 4 }, () => [4, 1, 1]));
+      yield* p.chargeAndShoot(panel.subjects[1].home, 2, 28);
+      assert.equal(p.summary().strikes, 5);
+      assert.equal(p.summary().connected, 4);
+      assert.equal(p.observe().pileDriver.subjects[1].progress, 1);
     });
   } finally {
     fs.rmSync(path.join(out, 'battery.sav'), { force: true });

@@ -534,3 +534,21 @@ arrival checks agree over 2,338 polls. Both engines close at poll
 2337 in 4579, story 146, with Django at (1664, 512, 1146) and
 340/340 life. The port records 1,435 function entries. The 9.6-second
 captioned clip is `build/pilot/video/pirate-island-coffin.mp4`.
+
+## Pirate Island Pile Driver generators
+
+Bank 0048 enters scene 6248 at story 146. The outer ring triggers the
+intro and releases the coffin. Django picks it back up and tows it into
+the inner ring. Trinity's life decreases from 1,176 to 1,168 during the
+entry sequence. The script restores it to 1,200 before the generator
+shots. Django activates the south, west, north and east generators with
+one shot each from inside the ring. The fourth generator settles with
+Django still at 340 life and Trinity at 1,200 HP.
+
+Django takes zero damage, zero healing and zero measured exposure in
+1,073 player-present frames. The pilot credits 4 of 4 shots and measures
+1,404 port function entries. The native replay compares the panel phase,
+active generator count and coffin HP over 1,077 polls. The `portcov-v3`
+recipe agrees over 2,844 polls and closes at story 147, scene 6248,
+position (2212, 512, 1830). The 18-second captioned clip is
+`build/pilot/video/pirate-pile-driver-generators.mp4`.

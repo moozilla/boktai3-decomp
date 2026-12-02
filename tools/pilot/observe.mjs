@@ -44,6 +44,18 @@ function deckNidhoggr(g, a) {
     attackActive: Boolean(a.attackActive), targets };
 }
 
+export function pileDriver(g) {
+  const panel = g.$.gPileDriver;
+  if (!panel) return null;
+  const subjects = Array.from(panel.subjects).slice(0, panel.subjectCount).filter(Boolean).map(subject => ({
+    id: subject.$addr, home: point(subject.home), state: subject.state,
+    progress: subject.contactProgress, limit: subject.contactLimit, cooldown: subject.contactCooldown,
+  }));
+  return { id: panel.$addr, mode: panel.initialMode, phase: panel.effectState, phaseFrame: panel.effectFrame,
+    center: point(panel.center), approach: point(panel.approachPosition), active: panel.activeCount,
+    subjects, darkness: g.$.gGameState?.unk618 };
+}
+
 export function enemies(g) {
   const out = new Map();
   for (const a of g.lib.enemies()) {

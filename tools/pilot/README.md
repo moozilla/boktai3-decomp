@@ -81,7 +81,7 @@ movie order. The controller movie contains the full run.
 | Interface | Purpose |
 |---|---|
 | `yield* p.continueSave()`, `p.status()` | Boot the original Continue menu and read player state. |
-| `p.observe()` | Position, facing, life, energy, sun gauge, equipment IDs, enemy health and phase, active hazard and projectile colliders, directional force, solar roots, door boxes, floor and hit switches, chests, tethered actor, dialog and HUD state. |
+| `p.observe()` | Player and equipment state, enemies, hazard and projectile colliders, directional force, solar roots, doors, switches, chests, coffin, Pile Driver phase and generator progress, dialogue and HUD state. |
 | `p.tasks()`, `p.grid()`, `p.platforms()`, `p.read(symbolOrAddress, 'struct Type')`, `p.u16()`, `p.u32()` | Inspect tasks, terrain, moving-floor stops and passengers, and typed RAM. |
 | `p.blocks()`, `yield* p.pushBlock(name, 'west')` | Read movable blocks and push a chosen block from the opposite side. |
 | `yield* p.screenshot('frame.png')` | Save a PNG. Headless play previews the next neutral frame, then restores play, inputs, and metrics to the same spot. |
