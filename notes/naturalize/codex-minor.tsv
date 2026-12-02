@@ -196,7 +196,7 @@ PileDriver_InitScheduledAction	changed	Read and update scheduled action fields o
 PileDriverRig_TickResourceDrain	changed	Read the resource scale on the canonical parent and test the warning stage directly
 PileDriverRig_CheckContactTransition	left	Calculating each complete offset up front changes the load order and carry-through register for X
 PileDriverRig_TickPrimarySprites	left	A single sprite base shifts address and temporary register allocation across the position and sequence updates
-PileDriverRig_TickSprites	left	The typed rig step masks the delay with 255 where the ROM shifts the stored delay into the zero test
+PileDriverRig_TickSprites	changed	Use the typed cue sprite inside the main rig sprite storage while preserving the renderer layout
 PileDriverRig_InitSecondarySprites	left	One sprite pointer changes register allocation around animation selection and coordinate initialization
 PileDriver_InitRig	left	The ROM calls Mod even though only the sample cursor side effect is used afterward
 PileDriver_AdvanceTetherAcquisition	left	Removing the cast alone matches, but computing X directly and reusing frame changes the interpolation load and register order
@@ -607,7 +607,7 @@ Kuro_UpdateMode16	left	Removing the parked entry mask from the restart body chan
 Kuro_UpdateMode22	left	Removing the parked entry mask from the restart body changes store order
 Kuro_UpdateMode25	left	Removing the parked entry mask from the restart body changes store order
 Kuro_TurnTowardAngle	left	Removing the entry animation call loses a distinct ROM call and its input setup
-Kuro_TickStateAndPalette	left	Splitting the stores matches but the callback uses the shared heterogeneous state dispatch type
+Kuro_TickStateAndPalette	changed	Use the frame callback type in the shared state dispatch storage and clear the display and completion flags separately
 sub_081D31EC	left	A direct flags test reverses the original mask and field-load order
 SolarCalibration_Create	changed	Use the task callback signatures for the calibration update and destruction routines
 Time_ShowRegionMenu	left	Changing the first-active-row flag into a condition changes the skip loop branches and stores
@@ -631,7 +631,7 @@ Script_ReadVector16	changed	Store the three components directly through the dest
 Script_GetKeywordValue	changed	Narrow the keyword directly at the call
 Script_GetProcedure	left	The packed-entry and explicit metadata-word variants both change the original load and sign-extension sequence
 Script_CallInlineProcedure	left	The direct signed halfword expression changes which byte loads first and how its shift is scheduled
-Script_SaveContext	left	Typed field writes lose the ROM bulk block transfers
+Script_SaveContext	changed	Copy the procedure table and four named section pointers as their actual structures in both save and restore
 Script_ExecuteBlock	left	An explicit result and simpler exit path change argument stack restoration branches and register allocation
 Script_RunMainBlock	changed	Declare the default arguments as a structure and pass its address to the main block
 GameState_SelectRamBase	left	The ROM masks the storage pointer with the timer high bits even though the register read is 16 bits

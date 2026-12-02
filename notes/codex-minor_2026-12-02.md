@@ -232,3 +232,21 @@ rows have an outcome, with 556 left after matching attempts.
   merging the two target-kind branches changes the distance instructions.
 
 All 6 changed functions passed the stock unit and concessions checks.
+
+## Rig playback and script context follow-up
+
+This pass raised the rewrite count from 229 to 232. All 785 queue
+rows have an outcome, with 553 left after matching attempts.
+
+- The main pile-driver sprite exposes its renderer and sequence playback
+  layouts at the same address. The four supporting units and all 125
+  rig header dependents matched.
+- The saved script context contains the procedure table and the resolved
+  section pointers. Struct copies preserve both bulk transfers on save
+  and restore. The dependent check reported 3788 of 3788 dependents match.
+- Kuro uses the frame callback type from the shared state actor storage
+  and clears the display and completion flags in separate statements.
+  The supporting units matched, and the header check reported
+  216 of 216 dependents match.
+
+All 3 rewrites passed the stock unit and concessions checks.
