@@ -363,12 +363,10 @@ s32 Script_ReadValue(const void *p)
 s32 Script_ReadVector32(u8 *p, s32 *destination)
 {
     s32 type, value;
-    s32 *vector;
     s32 count;
-    vector = destination;
     for (count = 0; count < 3; count++) {
         p = Script_DecodeOperand(p, &type, &value);
-        vector[count] = value;
+        destination[count] = value;
     }
     gScriptVm.pc = p;
     return 0;
