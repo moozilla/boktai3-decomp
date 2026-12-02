@@ -1,10 +1,11 @@
+#include "player/cues/player_cue.h"
 #include "player/cutscene/player_cue_dispatch.h"
 
 /* The embedded queue is followed by the receiver bookkeeping in Player. */
 void Player_RegisterSceneMessageReceiver(struct Player *player)
 {
-    SceneMessages_RegisterReceiver((struct SceneMessageReceiver *)&player->cueReceiver,
-                                   (*(u32 *)&player->positionalEffectGroup), 2);
+    SceneMessages_RegisterReceiver(&player->cueReceiver,
+                                   PlayerCue_Messages(player)->receiverIdentifier, 2);
 }
 
 void Player_UnregisterSceneMessageReceiver(struct Player *player)
