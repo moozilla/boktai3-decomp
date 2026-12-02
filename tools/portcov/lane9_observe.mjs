@@ -260,6 +260,22 @@ const cases = {
         equippedFrames: [1, 3, 8, 10], equippedLenses: [0, 2, 3, 5], activeLens: 3 },
     },
   },
+  'lane9-flame-shutter': {
+    fields: [...gunEquipmentFields, [0x02000708, 2, 0x3c]], // story
+    polls: 13302,
+    outcome(rows) {
+      const enteredLesson = rows.find(row => row[0] === 2999);
+      const gainedFlame = rows.find(row => row[0] === 2999 && gunEquipment(row).lenses.includes(2));
+      const openedShutter = rows.find(row => row[0] === 2984 && row[20] === 38);
+      const last = rows.at(-1);
+      return { sceneId: last[0], story: last[20], activeLens: gunEquipment(last).activeLens,
+        hadFlameOnEntry: gunEquipment(enteredLesson).lenses.includes(2),
+        collectedFlameAtStory: gainedFlame?.[20],
+        flameActiveAtShutter: openedShutter && gunEquipment(openedShutter).activeLens };
+    },
+    expected: { sceneId: 3011, story: 38, activeLens: 2, hadFlameOnEntry: false,
+      collectedFlameAtStory: 36, flameActiveAtShutter: 2 },
+  },
   'lane9-rfu-no-adapter': {
     fields: menuFields,
     polls: 2541,
