@@ -32,6 +32,7 @@ versioned projection and entry tracing.
 | Bronze Armor exchange | 3770 | Checkpoint 0004 leads through the north door into scene 2803 at story 23. Armor hits the player, and a sword hit lowers the same Armor actor's HP from 360 to 344 at poll 3752. |
 | Hresvelgr lift and opening | 4167 | Checkpoint 0022 leads up the ramp and through the Ancient Tree lift into scene 3583, then to scene 3588 at story 82. The opening hit lowers player HP from 220 to 200. |
 | Vanargand at Lost Paradise | 9751 | Checkpoint 0069 leads to scene 6165 at story 187. A sword hit reduces Vanargand's HP from 8004 to 7762, and a later attack reduces player HP from 460 to 436. |
+| b40 Frost and Axe exchange | 86597 | The b40 fork collects Frost, advances story to 101, and enters scene 3998. Its first sword hit lowers Axe HP from 900 to 833, and the closing hit lowers player HP from 52 to 39. |
 
 The b40 and b44 battery is derived from checkpoint 0029 by replacing its
 invalid solar calibration word with 230 before boot. The altered bytes are
@@ -80,6 +81,17 @@ scene 6165 after the dialogue in scene 6160. Both engines enter
 278 at poll 9632. The recorded exchange closes at poll 9751 after the
 player takes damage. The strict replay took 0.255 minutes. The part
 trigger, mode 13 and paired selection script remain unwitnessed.
+
+The Axe movie forks b40 after the two enemy defeats in scene 3984.
+It collects the Frost lens in that room and equips it through the pause
+menu. One shot destroys the fireball over the switch in scene 3955 and
+the ensuing track cutscene advances story to 101. Scene 3972 then opens
+its north corridor while the Axe room-clear flag remains unset. The
+checkpoint 0030 approach reaches the same corridor with that flag already
+set. In the b40 fork both engines enter `Axe_OnBodyContact` (080F75C0)
+at the first sword hit. Both see actor 52478 lose 67 HP at poll 86558.
+The paired replay took 2.146 minutes. The two other ranked contact
+callbacks and the offset approach remain unwitnessed.
 
 ## t77 boot fixture
 
