@@ -16,6 +16,7 @@ throw or selects a forward-cell fallback if the bearing has moved too far.
 `Ghoul_UpdateDyingState` begins the defeat sequence. The initial sort of
 turning in the verified run is shown as `SceneActorReaction_PlayAnimationBUntilComplete`
 in the observation and changes to the aimed throw during the first hit.
-The fixed combination in the segment replays one authored attempt. The
-timing still needs a second eligible independent replay before it becomes
-a reusable local combat tactic.
+The fixed combination in the segment replays one authored attempt. A
+second route approached from the east and won without damage in an
+independent ROM replay. Its baseline also had three hits and zero damage,
+so that comparison does not justify promoting a local combat tactic.
