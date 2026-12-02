@@ -3,6 +3,6 @@
 
 #include "global.h"
 
-extern vu16 gScriptActorRegistryCount;
+extern u16 gScriptActorRegistryCount;
 
 #endif
