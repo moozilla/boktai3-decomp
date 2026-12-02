@@ -5,7 +5,7 @@ void Memory_Clear(void *, int);
 #include "engine/ram.h"
 void Callback_InvokeActor(void *, void *);
 void sub_08249238(void *);
-void Wireless_PollParentNiSend(struct Engine *p)
+void Wireless_PollParentNiSend(WirelessController *p)
 {
     int lost = 0;
     if (p->niFlags & WIRELESS_NI_SENDING) {
