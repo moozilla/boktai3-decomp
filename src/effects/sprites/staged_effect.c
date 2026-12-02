@@ -230,7 +230,7 @@ s32 StagedEffect_Tick(struct StagedEffect *effect)
         for (i = 0; i < 5; i++) {
             struct DisplaySequenceSprite *sprite = &effect->sprites[i];
             s32 spread;
-            sprite->position = *(struct ContactPosition *)&effect->position;
+            sprite->position = effect->position.point;
             spread = effect->spread;
             switch (i) {
                 case 0:
