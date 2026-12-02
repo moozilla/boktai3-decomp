@@ -3,8 +3,9 @@
 
 #include "scene/collision/contact_position.h"
 
-/* ContactCollider.flags bit that takes the collider out of contact tests. */
-#define CONTACT_COLLIDER_DISABLED 4
+/* ContactCollider.flags. */
+#define CONTACT_COLLIDER_DISABLED 4 /* Takes the collider out of contact tests. */
+#define CONTACT_COLLIDER_HIDDEN 8   /* Hides its contact. */
 
 struct ContactCollider {
     struct ContactCollider *next; /* intrusive collider-manager list link */

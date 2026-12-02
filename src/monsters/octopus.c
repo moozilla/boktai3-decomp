@@ -53,8 +53,8 @@ void SceneActorAnimation_SelectDirectionalFlags(struct RoomActor *, s32);
 void Octopus_UpdateActiveCollider(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        actor->base.colliderA.flags = (actor->base.colliderA.flags & 0xFFFB) | 8;
-        HalfwordFlags_Clear(&actor->base.placementFlags, 0x800);
+        actor->base.colliderA.flags = (actor->base.colliderA.flags & ~CONTACT_COLLIDER_DISABLED) | CONTACT_COLLIDER_HIDDEN;
+        HalfwordFlags_Clear(&actor->base.placementFlags, ROOM_ACTOR_PLACEMENT_HIDDEN);
     }
     SceneActorAnimation_SelectDirectionalFlags(actor, 0xE);
 }
