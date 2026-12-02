@@ -48,3 +48,28 @@ engines show scene 4205, story 110, life 231/280, player position
 (2182, 256, 1408), no held keys, and all three presence bits. The full
 20-second-plus boot prefix is in the 2,018-poll recipe alongside the
 normal-speed first-attempt clip at `build/pilot/video/white-forest-side-door.mp4`.
+
+## White Forest Ghoul
+
+`pilot-white-forest-ghoul.json` starts from ordinary bank 0029 and reaches
+scene 3917 at story 96. The held-back fight starts at poll 6062, with Django
+at 220/220 and the Ghoul at 175 HP. The 900-poll budget, sword 10, lens 0,
+banked armor, zero items and fixed sensor/clock applied to all three runs.
+The baseline used the same approach prefix, a single swing per press, and
+27 neutral frames before it reassessed range. All three defeated the Ghoul.
+
+| Run | Fight polls | Gross damage | Attacks without contact | Healing | Result |
+|---|---:|---:|---:|---:|---|
+| Held-back first attempt | 250 | 14 | 0 / 3 | 0 | Tied both baseline metrics |
+| Matched baseline | 301 | 14 | 0 / 3 | 0 | Took the disc during its slower swing sequence |
+| Selected attempt 2 | 252 | 0 | 0 / 3 | 0 | Cut damage by 14 with the same hit fraction |
+
+The first attempt made three separate swings. The last one connected, but
+the disc also hit Django. The second attempt used one deliberate combo at the
+same opening. The ROM projection identifies the Ghoul by registry type 4
+and actor ID 58725, after the Ghost with type 23. It was observed at 175, 109,
+40 and −32 HP. Both engines reached RPG story 96 and scene 3917 with defeated
+Ghoul HP −32, Django HP 220/220, position (1141, 256, 1481), no held keys
+and all presence bits at closing poll 6315. The pilot's separate raw
+witnesses also agree that the Ghoul entered its defeat state. The caption
+identifies attempt 2 in `build/pilot/video/white-forest-ghoul.mp4`.
