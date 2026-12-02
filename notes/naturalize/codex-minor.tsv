@@ -443,7 +443,7 @@ ActorAction_TrySpawn	left	The unused aggregate affects the frame and the high-bi
 Modifier_InitFourthSourceEffect	changed	Take the fourth-source owner as a pointer
 ActorAction_TickRecovery	left	The ROM forms the clear mask before loading the damage byte.
 SceneActorTerrain_FindReachableCell	left	The ROM emits four separate loops with different stride operations.
-SceneActor_SetPositionXZ	left	Direct coordinate subtraction changes how the ROM narrows and loads the halfwords.
+SceneActor_SetPositionXZ	changed	Name the facing operation and subtract each axis directly
 SceneActorRoute_SelectRandomNextPoint	left	Plain table indexing changes the order of the random sample offset and table loads.
 SceneActorTerrain_CanTraverseCell	left	The order of the two calls is observable in ROM and changes which center the height lookup reads.
 SceneActorTerrain_IsBelowForwardFloor	left	Shared stores move the zeroing out of the original direction branches.

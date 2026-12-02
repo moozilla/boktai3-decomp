@@ -3,11 +3,11 @@
 Tags: #scene #menu #actors #matching #process
 
 The worker checked all 503 `minor` rows in `src/ui` and `src/scene`. It accepted
-27 of 304 UI rows and 13 of 199 scene rows. Each accepted function has its own
+27 of 304 UI rows and 14 of 199 scene rows. Each accepted function has its own
 commit. The [row log](naturalize/codex-minor.tsv) records the original names and
 the reason each candidate changed or stayed. The final combined check matched
-all 42 edited C units and all 117 header dependents. The concession audit found
-zero errors and 61 existing warnings across the 47 edited C and header files.
+all 50 edited C units and all 117 header dependents. The concession audit found
+zero errors and no new warnings across the edited C and header files.
 The independent re-review is pending.
 
 Shared layouts removed byte offsets and casts in the shop, storage, palette,
@@ -17,6 +17,11 @@ flag checks use the existing typed cell lookup, including its override path.
 The address 030025C0 now has a named, sized session-save object. The three
 stimulus names at 0822B5FC, 0822B640, and 0822B7E4 identify exclusion-box
 testing, slot aging, and matching-slot selection.
+
+The facing rewrite at 0812E058 reads the actor's current X halfword and
+subtracts it from the narrowed target X before doing the same for Z. Keeping
+that order matched the ROM without the subtraction helper. The new name,
+`SceneActor_FacePositionXZ`, describes the write to the facing byte.
 
 Applying flag masks or consolidating loops often changed immediate load order,
 branch targets, or register lifetimes with the stock compiler. Searches for a
