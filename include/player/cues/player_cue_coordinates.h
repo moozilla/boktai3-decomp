@@ -9,7 +9,8 @@
 struct PlayerCueCoordinates {
     u8 unknown0[0x30];
     struct ContactPosition position;
-    u8 unknown38[0x74];
+    struct SceneVec velocity;
+    u8 unknown40[0x6C];
     struct ContactPosition previousPosition;
     u8 unknownB4[0x58];
     struct SceneVec alternatePosition;
