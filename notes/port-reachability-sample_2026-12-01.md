@@ -489,3 +489,31 @@ at entry to `Input_UpdatePadStates`.
 | 2605 | 0, 1, 2, empty, 0 | 5,854 |
 | 2753 | 1, 0, 2, empty, 0 | 5,854 |
 | 2973 | 1, 0, 2, empty, empty | 5,854 |
+
+## Frontier follow-up — Vanargand head departure
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-vanargand-head-departure.json).
+Continue checkpoint 0072 at Worst Ending Part 3 and advance the
+dialogue with A. The port first enters `SceneMover_InterpolateScreenX`
+(081EEE34) at poll **1990** in scene 6323. In scene 6587 it enters
+`VanargandHead_UpdateShakingDeparture` (081EEECC) at poll **6670**.
+The original ROM bodies both execute in the agreed interval.
+
+The `portcov-v3` replay agrees through poll **7978**, where both
+engines have reached scene **6587**, story **191**, with **460** player
+life, player position **(1911, 256, 1447)**, zero keys and all three
+presence bits. The departing head task 83 is gone. The linked
+combat projection then contains head task 141 at **2,000 HP**.
+Checkpoints 0076 and 0084 reached both departure callbacks on the port
+as well. The no-op callbacks at 081EEE30 and 081EEEBC were absent from
+the tested original traces.
+
+## Frontier follow-up — Player diagonal standing cue
+
+The [Best Ending epilogue movie](../tools/portcov/recipes/reachability-otenko-epilogue.json)
+also witnesses `PlayerCue_UpdateStandDiagonal` (0814FC24) at poll
+**4686**. Director 145 step 36 sends player command 39. The ROM executes
+the original body in the same agreed interval that closes at story 193.
+Directors 48, 57, 58, 107 and 147 also send command 39. Player command
+16, 25 and 26, which can select the recoil or aim updates, did not
+appear in the director table scan.
