@@ -119,3 +119,19 @@ scene 2202 at poll 1801. The field player is released at poll 1802 and the
 playerless menu remains open through poll 3807 at story 64. The paired
 trace runs `ModifierMenu_ApplyPendingSource`,
 `ModifierMenu_DrawPendingChoice` and `ModifierMenu_HandleSelectionInput`.
+
+## White Forest wall from an uncleared battery
+
+[Trinity's wall](../tools/portcov/recipes/bank0029-open-trinity-wall.json)
+starts at checkpoint 0029 with the Axe quest flag clear. Take the west
+branch from scene 3874 through 3905, 3911 and 3917 to the Bomber chest
+in 3923. The successful crossing uses marked terrain cells through
+the spike passage. Two normal item uses restore life from 82 to 170
+and then 220 at polls 11038 and 11428.
+
+Return to 3931 at poll 13507. Equip frame 9 through the pause menu
+and hit the wall with two grenades. Story advances to 98 at poll 16638
+and the player remains alive at the closing poll 17352. The complete
+paired trace took 27.61 seconds in the local run. It covers the wall
+event in 17,369 port video frames. The archived b40 movie uses
+205,671 frames to continue into the following room.
