@@ -263,3 +263,15 @@ observes the native controller's mode-7 body at display anchor
 (60, 140, 0) from poll 1412 through 1800. The interval also enters the
 native update and scripted-curve routines. The independent controls
 retain the same tutorial scene with no such controller body.
+
+## Dream Otenko placement
+
+[The dream Otenko recipe](../tools/portcov/recipes/dream-otenko-placement.json)
+uses checkpoint 0001 and the same opening input prefix as the Ratatosk
+recipe. Parent 6549 in scene 6554 calls `1676(960, 1472, 1, 0)` in its
+ordinary placement sequence. At this checkpoint the scene actor manager
+first appears at poll 1463, with Otenko absent. Stage those exact four
+words once at the following scheduler boundary. Both engines observe
+the actor's mode-7 body 40190 at (960, 288, 1472) on poll 1464, then at
+(960, 256, 1472) as it settles. The body remains at this position at
+poll 1484 and stays absent throughout the omitted-command controls.
