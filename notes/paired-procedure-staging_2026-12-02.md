@@ -275,3 +275,18 @@ words once at the following scheduler boundary. Both engines observe
 the actor's mode-7 body 40190 at (960, 288, 1472) on poll 1464, then at
 (960, 256, 1472) as it settles. The body remains at this position at
 poll 1484 and stays absent throughout the omitted-command controls.
+
+## Violet's Warehouse choice
+
+[The Warehouse recipe](../tools/portcov/recipes/san-miguel-violet-warehouse.json)
+takes the same bank route to shop 2537 by day. Parent 2488 places Violet
+and binds procedure 2490 as her interaction. At poll 2552 the player
+is at (1926, 256, 1152) and Violet's body 26483 is live at
+(1664, 256, 640). Stage 2490 once and let the native movement cue bring
+the player to (1664, 256, 768). The same A press at poll 2634 selects
+the first choice, Warehouse, in both staged runs.
+
+A separate single-poll ROM body read at 2552 confirmed Violet's
+mode, identity and position. Both runs enter scene 2538 and call
+the native `Storage_Create`. At the closing poll 2700 the staged runs are still in the Warehouse.
+Both fresh controls remain in scene 2537 on the same inputs.
