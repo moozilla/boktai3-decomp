@@ -214,14 +214,20 @@ const cases = {
     expected: { carry: 51, resync: 52, ...fixedFebruaryRtc },
   },
   'lane9-solar-bright-edge': {
-    fields: [scene, [0x03006a38, 4], [0x03006a48, 4], [0x030035b0, 4]],
+    fields: [scene, [0x03006a38, 4], [0x03006a48, 4], [0x030035b0, 4],
+      [0x030035b4, 4], [0x030035bc, 4], [0x03006a3c, 4]],
     polls: 1969,
     outcome(rows, changes) {
-      const bright = rows.slice(changes[0], changes[1]).some(([, active, value]) => active === 1 && value <= 2);
+      const [brightStart, darkStart] = changes;
+      const firstBrightPoll = rows.findIndex(([, active, value], poll) =>
+        poll >= brightStart && poll < darkStart && active === 1 && value <= 2);
+      const [, , , brightPhase, brightInterrupts, shadow, light] = rows[brightStart + 24];
       const [sceneId, active, measurement, phase] = rows.at(-1);
-      return { sceneId, active, bright, measurement, phase };
+      return { sceneId, active, firstBrightPoll, brightPhase, brightInterrupts,
+        brightClock: shadow & 1, brightLightBit: light & 8, measurement, phase };
     },
-    expected: { sceneId: 3865, active: 1, bright: true, measurement: 255, phase: 1 },
+    expected: { sceneId: 3865, active: 1, firstBrightPoll: 1697, brightPhase: 2, brightInterrupts: 341,
+      brightClock: 0, brightLightBit: 8, measurement: 255, phase: 1 },
   },
 };
 

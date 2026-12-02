@@ -101,8 +101,9 @@ hardware observation agrees.
 - `lane9-solar-bright-edge.diagnostic` continues checkpoint 0029 into
   White Forest, scene 3865, at raw sensor 232. It switches to 1 at
   port video frame 1705 and 255 at 1845, before aligned polls 1689
-  and 1829. Both engines register a bright reading. They reach final
-  poll 1968 with measurements 255 on mGBA and 256 on the port.
+  and 1829. mGBA first registers a bright reading at poll 1697 and
+  the stock port at 1692. They reach final poll 1968 with measurements
+  255 on mGBA and 256 on the port.
   The base play projection alone misses both hardware differences.
 - `lane9-solar-calibration-offset.diagnostic` starts calibration at raw
   solar 100. Both engines show success text 9741 at poll 1866. The
@@ -133,9 +134,17 @@ with the candidate, and the native hardware tests pass under ASan/UBSan.
 The isolated candidate wasm agrees with both calibration outcomes,
 including the EEPROM write of 98 at raw solar 100. The dynamic
 bright-edge replay still diverges. The candidate stays in solar phase 0
-after the bright switch and retains 232 at the closing poll. Phase and
-sensor reset alignment in that replay remain open. The candidate is
-pending review.
+after the bright switch and retains 232 at the closing poll. The port
+reaches phase 0 at poll 1691 with the GPIO clock shadow high and the
+light bit high, which prevents phase 1 from starting. The ROM reaches
+phase 0 at 1696 with the shadow and light bit both low. At poll 1713
+the ROM is in phase 2 and the candidate remains in phase 0. Between
+phase resets in this window, the ROM counter advances about 20 or 21
+times per pad poll while the port counter advances 22 or 23 times.
+An exploratory replay changing only the first solar edge from 1 to 2
+clears phase 0 on the candidate and both engines reach measurement 255.
+The raw 1 outcome depends on the GPIO clock level when the phase resets.
+The candidate is pending review.
 
 ## Solar calibration timeout
 
