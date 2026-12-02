@@ -438,14 +438,31 @@ ResultTutorial_BlinkTarget, and ResultTutorial_MovePlayer. The
 observer verifies scene 2129 with entrance 47 during the lesson and
 the return to scene 2126 with entrance 48 at closing poll 6133.
 
+## Vanargand Head's departure
+
+[Recipe](../tools/portcov/recipes/vanargand-head-departure.json) uses
+ordinary checkpoint 0072, part three of the ending. In scene 6323,
+GCL 6325 calls 6314 and creates the native head through `5856`.
+Advancing the dialogue dispatches GCL 6336 and loads scene 6587
+through entrance 58. That scene creates a new head and begins
+the attack prompt through GCL 6590.
+
+The player uses B to hit the head ten times. Its 1000 HP reaches zero
+at the reviewed poll 7055. GCL 6591 then schedules the shaking
+departure, reaching VanargandHead_UpdateShakingDeparture before
+the closing poll 7803. Both engines match the full interval and all
+five outcomes. The cinematic opening checks the head while the
+player is absent. The other samples require a live player with
+460 life and identify the head by destroy callback 081F1BF8.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, and both forge recipes, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
-six boss recipes, Octopus, and Skeleton, run
+seven boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
 `build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes
 are stored in the recipe JSON.

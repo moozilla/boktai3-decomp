@@ -31,9 +31,10 @@ for (let tick = 0; tick < keys.length; tick++) {
   if (expected?.tick === tick) {
     const sample = projection.describeSample(rom.subarray(offset, offset + size));
     const { scene, playerLife, position, boss, roomActor } = expected;
-    assert.equal(sample.presence & 5, 5, `Missing game state or player at poll ${tick}`);
+    assert.equal(sample.presence & 1, 1, `Missing game state at poll ${tick}`);
+    const hasPlayer = (sample.presence & 4) !== 0;
+    assert.equal(hasPlayer ? sample.playerLife : null, playerLife, `Wrong player life at poll ${tick}`);
     assert.equal(sample.scene, scene, `Wrong scene at poll ${tick}`);
-    assert.equal(sample.playerLife, playerLife, `Wrong player life at poll ${tick}`);
     if (position) assert.deepEqual(sample.position, position, `Wrong player position at poll ${tick}`);
     assert(Boolean(boss) !== Boolean(roomActor), 'Outcome must identify one boss or room actor');
     const target = boss ?? roomActor;
