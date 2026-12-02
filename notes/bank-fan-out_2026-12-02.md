@@ -203,6 +203,17 @@ at poll 7691 and is still active at closing poll 7803. Both engines
 reproduce the scene transitions and enter `PlayStats_UpdateResults`,
 `EncodedRecord_EncodeFields`, and `Password_Create`.
 
+[Dream fight after the clear](../tools/portcov/recipes/bank0085-dream-strike.json)
+continues from the same ending checkpoint through the password display
+and the game's save prompt. Confirm the cleared-game save and Continue
+from the title screen. Story returns to 1 and the opening narration
+leads into scene 6554. The cutscene actor has 1,000 HP at poll 12830.
+The scene resets at poll 15281 and creates the live Vanargand instance
+287 with 30,000 HP by poll 15285. The first hit lands at poll 15929.
+Both engines finish at poll 16933 with 29,904 boss HP and 161 player
+life. The paired trace includes `Inventory_ResetEquipmentAssignments`,
+`Vanargand_UpdatePartEmergence`, and `Vanargand_UpdateMode26`.
+
 ## Live Axe from the uncleared checkpoint
 
 [Live Axe contact](../tools/portcov/recipes/bank0029-axe-contact.json)
