@@ -6,6 +6,10 @@
 #include "engine/video/display_sequence.h"
 #include "monsters/chase_actor.h"
 
+enum GhoulDiscFlag {
+    GHOUL_DISC_RETREAT_READY = 2, /* Set once the approach probe completes. */
+};
+
 /* Ghoul's allocation shares the actor prefix through the pursuit group.
  * The species parameters and flag meanings are tentative. */
 struct Ghoul {
