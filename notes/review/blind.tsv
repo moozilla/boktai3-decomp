@@ -1218,7 +1218,7 @@ src/bosses/vanargand/Vanargand_UpdateDescendTrack.c	Vanargand_UpdateDescendTrack
 src/bosses/vanargand/Vanargand_UpdateEntryTransition.c	Vanargand_UpdateEntryTransition	natural			2129c1842b7e	98f22bff27
 src/bosses/vanargand/Vanargand_UpdateFacingPairAttack.c	Vanargand_UpdateFacingPairAttack	contrived	value-reuse,parked-constant	`p->pending = result; p->phase = result; p->timer = result;` reuse the callback result as zero, `p->timer = phase;`, and `next = 2; p->phase = next;`.	04bdd2e0a48f	6f936168a8
 src/bosses/vanargand/Vanargand_UpdateIdleTransition.c	Vanargand_UpdateIdleTransition	natural			247ee71bfc75	98f22bff27
-src/bosses/vanargand/Vanargand_UpdateLeapTrack.c	Vanargand_UpdateLeapTrack	contrived	parked-constant,decl-order	`u32 mask = 12; p->flags |= mask;`, `next = 2; p->phase = next;`, and a trailing bare block `{ u32 mask = 1; p->flags |= mask; }`.	b5f1c693f8d8	6f936168a8
+src/bosses/vanargand/Vanargand_UpdateLeapTrack.c	Vanargand_UpdateLeapTrack	contrived	pointer-temp,flag-accessor,odd-helper,magic-numbers	The helper `s16 *q = &origin->x; *q = x;` goes through a pointer temp, and `Vanargand_UpdateAttackStatus(p, 12)` / `Vanargand_UpdateAttackStatus(p, 0)` use a flag-or-finish helper whose argument selects between two unrelated operations.	c882850c7ca9	4be42654a4
 src/bosses/vanargand/Vanargand_UpdateMode13.c	Vanargand_UpdateMode13	natural	magic-numbers		c6182377b1c9	98f22bff27
 src/bosses/vanargand/Vanargand_UpdateMode16.c	Vanargand_UpdateMode16	natural	magic-numbers		a7ac5de8f644	98f22bff27
 src/bosses/vanargand/Vanargand_UpdateMode2.c	Vanargand_UpdateMode2	minor	pointer-temp	`struct VanargandPairAttack *owner = boss;` is used once for `owner->pair` beside `boss`.	e8458b308318	98f22bff27
@@ -9005,7 +9005,7 @@ src/scene/terrain/terrain.c	TerrainModifiers_FindCellOverride	natural			00229c88
 src/scene/terrain/terrain.c	TerrainModifiers_InitCell	natural			cddeda372163	98f22bff27
 src/scene/terrain/terrain.c	TerrainModifiers_RegisterCell	natural			c0f02a2e7ba8	98f22bff27
 src/scene/terrain/terrain.c	TerrainModifiers_UnregisterCell	natural			4d721affe20e	98f22bff27
-src/scene/terrain/terrain.c	Terrain_AdjustBlockedMovement	contrived	control-flow,odd-helper	Each of the eight cases repeats the same candidate-try sequence with swapped order, wraps a copy in a helper (`return AcceptPosition(to, &candidate);`) in all but `case 7`, which spells it out as `*to = candidate; break;`.	32312c63eee5	6f936168a8
+src/scene/terrain/terrain.c	Terrain_AdjustBlockedMovement	contrived	decl-order,cast-noise,control-flow	Unsure between minor and contrived so harsher chosen: `s32 delta = diff + 1; diff = delta + grid->width;` is a split expression, with `switch ((u32)diff)` and the opaque CLIP_DIAGONAL macro invocations repeated per case.	9e21b139d678	4be42654a4
 src/scene/terrain/terrain.c	Terrain_AreCellsConnected	contrived	control-flow	Jumps into the middle of an else branch: `goto lookupNeighbor;` to `lookupNeighbor:` inside `if ((to->z & 0xFF) <= 0x7F)`, and `goto blocked;` / `goto success;` to trailing labels.	b308006e7b30	b261cbfeaf
 src/scene/terrain/terrain.c	Terrain_BuildRowOffsets	minor	cast-noise	`((struct TerrainGrid *)gTerrainMap->cells)->width` and `->height` cast the cells pointer twice.	16fbb5208a89	98f22bff27
 src/scene/terrain/terrain.c	Terrain_GetCardinalDirectionToCell	minor	magic-numbers	`gTerrainMap->neighborOffsets[i & 3]` masks an index already below 4, and `(192 + i * 64) & 0xff` uses bare angles.	c8677796ccbf	98f22bff27
