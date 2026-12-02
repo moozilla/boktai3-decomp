@@ -2,7 +2,7 @@
 #include "engine/engine.h"
 #include "script/key_trigger.h"
 
-s32 KeyTrigger_Init(struct Task08197F68 *t)
+s32 KeyTrigger_Init(struct KeyTrigger *t)
 {
     s32 i;
     t->script1 = NULL;
