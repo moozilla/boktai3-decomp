@@ -308,3 +308,20 @@ Both engines match through poll **6313** in scene **3588**, story
 **82**, with player position **(2591, 512, 2393)**, saved and player
 life **215**, keys **96**, and all three presence bits. Combat task
 147 has **1,011 HP** at **(2319, 831, 2485)**.
+
+## Frontier follow-up — Vanargand part contact
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-vanargand-part-contact.json).
+Continue checkpoint 0070, which starts the variant-1 encounter in
+scene 6165 at entrance 47. Approach the registered damage part
+and strike it with B. The original `Vanargand_OnPartContact`
+body (081A6EF8) entered in the port at poll **1731** and appears
+in the independent ROM execution map.
+
+The next poll drops combat task 50 from **8,004** to **7,832 HP**.
+The `portcov-v3` replay matches through poll **1790** in scene
+**6165**, story **187**, player position **(1091, 256, 943)**, saved
+and player life **384**, keys **64**, and all three presence bits.
+Vanargand remains at **7,832 HP** at **(640, 768, 640)**. The damage
+part is installed by variant 1. The dream checkpoint 0001 starts
+variant 0, whose initializer only sets the part's position.
