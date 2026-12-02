@@ -11,7 +11,7 @@ import { monitor, verifyPolls } from './measure.mjs';
 
 setFlagsFromString('--wasm-enforce-bounds-checks');
 
-const [method, json, out] = process.argv.slice(2);
+const [method, out] = process.argv.slice(2);
 if (method === 'list') {
   const suite = 'tools/testbench/smoke.mjs';
   const cases = [
@@ -22,7 +22,7 @@ if (method === 'list') {
   ];
   console.log(JSON.stringify(cases));
 } else if (method === 'run') {
-  const recipe = JSON.parse(json);
+  const recipe = JSON.parse(fs.readFileSync(0, 'utf8'));
   fs.mkdirSync(out, { recursive: true });
   const result = recipe.kind === 'scenario'
     ? await runIsolated(path.join(root, recipe.module), out, {
