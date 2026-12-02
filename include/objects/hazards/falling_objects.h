@@ -7,10 +7,6 @@
 // Tentative: a manager task owning a linked list of objects that drop from above (type 0 and 1
 // props, type 2+ variants with cycling frames), land, then get destroyed or bounce away.
 
-struct FallingVec {
-    s16 x, y, z, pad;
-};
-
 struct FallingSprite {
     u32 flags; // bit 0: hidden, bit 1: scaled, bit 2/3: flip (from the animation)
     u8 pad4[3], priority;
@@ -18,7 +14,7 @@ struct FallingSprite {
     u8 padA[6];
     u16 frame;
     u8 pad12[10];
-    struct FallingVec position;
+    struct ContactPosition position;
     u8 tail[8];
 };
 
@@ -29,7 +25,7 @@ struct FallingObject {
     u8 animationDone, effectActive, animated, remove, frameTimer, frame;
     s16 health;
     u16 speed, ground, pad16;
-    struct FallingVec position;
+    struct ContactPosition position;
     struct ContactCollider *collider, *attack;
     u8 resource[28];
     struct FallingSprite sprite;
@@ -87,13 +83,15 @@ static inline void FallingObject_SetState(struct FallingObject *object, u32 stat
     object->entered = 1;
 }
 
+enum { FALLING_BREAKABLE_ATTACK_FLAGS = 0x200004 };
+
 typedef void (*FallingObjectState)(struct FallingObject *);
 extern FallingObjectState gUnk_08604ACC[][4]; // [type][state]
 
 void FallingObject_ClearEffect(void *object); // release the attached effect
 u32 FallingObject_Destroy(struct FallingObject *object);
 s32 FallingObject_Create(u16 id, s32 type, u32 flags, u32 parameter, u32 speed, u32 health,
-                         u32 power, u32 force, struct FallingVec *position);
+                         u32 power, u32 force, struct ContactPosition *position);
 s32 FallingObject_CreateFromScript(void);
 s32 FallingObject_SpawnFinishParticles(struct FallingObject *object);
 void FallingObject_ReceiveHit(struct FallingHit *hit, u32 unused, void *);
