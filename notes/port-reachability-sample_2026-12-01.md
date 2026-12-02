@@ -341,3 +341,33 @@ story **187**, player position **(1055, 256, 863)**, both life values
 **384**, keys **0**, and all three presence bits. Task 50 is at
 **(768, 512, 768)** with **7,832 HP**. Its HP holds through the grab
 interval after the earlier ordinary hit.
+
+## Frontier follow-up — Axe route prerequisite
+
+Ordinary checkpoint 0030 reaches scene 3998 from 4006 via 3960,
+3967, 3972 and 3992. Its Axe defeat flag `r708[0x148.5]` is already
+set, so the encounter does not spawn. The earlier `b40` recording
+reaches 3972 with that flag clear on story 99. Its terrain at that
+point lacks the crossing to CD24, including the bridge cells in rows
+4 and 5 present in the later 0030 route. The remaining lead is to
+reach the crossing with the encounter's defeat flag clear.
+
+## Frontier follow-up — Carmilla's Paradise scene
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-carmilla-paradise-scene.json).
+Continue 0069 and approach Carmilla from the lower platform in scene
+6138. Crossing trap CCBB calls 6071 and starts director table 128.
+Advance the text with A to run Carmilla's commands 26, 27 and 30.
+The three corresponding bodies appear in the original execution map.
+
+| Port first poll | Function |
+|---:|---|
+| 2304 | `SceneCharacter_StartTimedState14` (081CC700) |
+| 2821 | `SceneCharacter_WaitForTimedState15` (081CC72C) |
+| 3041 | `SceneCharacter_WaitForTimedState16` (081CC760) |
+
+The `portcov-v3` comparison matches through poll **4804** with story
+advanced from **184** to **185** in scene **6138**. Saved and player
+life are **460**, player position is **(2955, 1792, 2428)**, the keys
+are **0**, and all three presence bits are set. Carmilla (scene actor
+ID 9459) is at **(2944, 1792, 2176)**.
