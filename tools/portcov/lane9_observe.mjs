@@ -27,6 +27,8 @@ const rtcFields = [[0x03005430, 4], [0x03005434, 4], [0x03005460, 4], [0x0300546
 const bikeFields = [scene, [0x020005dc, 4], [linkSession, 4], [linkSession, 1, 0x1c],
   [linkSession, 2, 0x1a], [0x020001d0, 4]];
 const bikeWaiting = { sceneId: 6339, selection: 0, session: true, participants: 0, record: false };
+const weekdayFields = [scene, [0x02000700, 2, 0x28c], [0x03005438, 1],
+  [0x020000dc, 4, 0x1a4], [0x020000dc, 2, 0x180]]; // GCL weekday result and message table/index
 const fixedFebruaryRtc = { date: 0x20080228, time: 0x3b3b17, rtcDate: 0x04280208,
   rtcHourMinute: 0x5923, rtcSecond: 0x59 };
 
@@ -43,6 +45,14 @@ function bikeAtEnd(rows) {
 function titleAtEnd(rows) {
   const [sceneId, title, selection, wireless] = rows.at(-1);
   return { sceneId, title, selection, wireless: Boolean(wireless) };
+}
+
+function weekdayDollAtEnd(rows) {
+  const [sceneId, scriptWeekday, clockWeekday, table, index] = rows.at(-1);
+  const rom = fs.readFileSync('baserom.gba');
+  const offset = table - 0x08000000;
+  assert(offset >= 0 && offset + 3 <= rom.length, 'Expected a live ROM message table');
+  return { sceneId, scriptWeekday, clockWeekday, textId: rom.readUInt16LE(offset + 1) + index };
 }
 
 const cases = {
@@ -107,6 +117,18 @@ const cases = {
     polls: 38,
     outcome: clockAtEnd,
     expected: fixedFebruaryRtc,
+  },
+  'lane9-clock-doll-sunday': {
+    fields: weekdayFields,
+    polls: 2215,
+    outcome: weekdayDollAtEnd,
+    expected: { sceneId: 2537, scriptWeekday: 0, clockWeekday: 0, textId: 4952 },
+  },
+  'lane9-clock-doll-monday': {
+    fields: weekdayFields,
+    polls: 2215,
+    outcome: weekdayDollAtEnd,
+    expected: { sceneId: 2537, scriptWeekday: 1, clockWeekday: 1, textId: 4946 },
   },
   'lane9-eeprom-save': {
     fields: [scene, [0x030053f8, 1, 8], [game, 2, 0x86e]], // selectedSlot, save result flag

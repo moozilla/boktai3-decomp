@@ -17,6 +17,8 @@ incomplete run.
 | `lane9-bike-local.json` | Confirm Bike Battle from the LINK menu. At poll 1735, scene 6339 has a cable session in setup state 2 with no participants and no active record panel. |
 | `lane9-data-cancel.json` | Select Data Distribution and wait for scene 1451. B at poll 1876 cancels the waiting prompt. Both engines return to scene 6595 with the Data Distribution selection retained at poll 2088. |
 | `lane9-rtc-fixed-date.json` | At poll 37 the game clock and hardware BCD data both represent February 28, 2008 at 23:59:59 UTC. The fixed timestamp is set before power-on. |
+| `lane9-clock-doll-sunday.json` | Inspect the tracked Otenko doll in San Miguel's Home at Sunday noon. The script writes weekday 0 and leaves message 4952 active at poll 2214. |
+| `lane9-clock-doll-monday.json` | Play the same controller movie at Monday noon. The script writes weekday 1 and leaves message 4946 active at the same poll. |
 | `lane9-eeprom-save.json` | Continue checkpoint 0034 in White Forest and complete both save confirmations. The success flag is set and the slot changes from 0 to 1 at closing poll 2266. Both output batteries retain slot 1. |
 | `lane9-stop-return.json` | Accept the Sleep prompt in scene 4025. Both headless engines report the resume flag at poll 2115. At closing poll 2157 the display is active and keypad control has been cleared. |
 
@@ -126,6 +128,15 @@ selected slot in each engine's changed 8 KiB EEPROM image. The existing
 engines. The saved scene is 4025, entrance 8, story 114, with life 280.
 The port's EEPROM SDK replacements keep their replacement attribution.
 
+## RTC-driven doll dialogue
+
+Checkpoint 0017 starts with the Otenko doll already tracked. The movie
+enters Home from the San Miguel map, approaches the doll from the usable
+side, and presses A. Procedure 2512 uses the light phase and
+`Clock_GetWeekdayFromScript` (08228F20). The paired recipes differ only
+in the fixed UTC date. Each closing observation checks the GCL result
+against the clock weekday and resolves the live message-table reference.
+
 ## Headless BIOS Stop return
 
 The Sleep witness pairs `SelectionPanel_WaitThenSleep` (0817610C) and
@@ -151,6 +162,8 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-bike-local.json
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-data-cancel.json build/lane9/data
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-bike-no-peer.diagnostic build/lane9/bike-no-peer
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-fixed-date.json build/lane9/rtc
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-doll-sunday.json build/lane9/doll-sunday
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-doll-monday.json build/lane9/doll-monday
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-eeprom-save.json build/lane9/eeprom-check
 build/venv/bin/python tools/assets/saves.py info build/lane9/eeprom-check/port.sav build/lane9/eeprom-check/battery.sav
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-stop-return.json build/lane9/stop-check
