@@ -805,3 +805,28 @@ Both engines observe life **141** at poll **3453** after the first
 projectile and agree through poll **3648** in scene **4233**, story
 **113**, at **(3499, 256, 2511)** with player life **102**, zero keys
 and all three presence bits. Sabata remains at **1,612 HP**.
+
+## Frontier follow-up — Coffin Bike Spread
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-coffin-bike-spread.json).
+Continue stock checkpoint 0037 and open the garage from San Miguel.
+Talk to the Coach, choose Custom, and equip Spread in the special
+slot. Return to the world map through the town exit, select Pirate
+Island, and press A during the Coffin Bike approach. The special
+slot changes from **0** (Repair) to **3** (Spread) at poll **2725**.
+
+The port enters `ActorAction_TrySpawn` (0811F7EC), the following
+effect initializer (0813A24C), and the following state (08139FE0) at
+poll **4150**. The first activation occupies slot 0 for 300 ticks
+and hides it at **4450**. The second activation reuses slot 0 at
+**4940**, reaches the animation completion callback (0813A418)
+at **4961**, and hides the slot at **5240**. The original ROM trace
+contains the same bodies, including 08139FB8 for expiry.
+
+The `portcov-v3` projection agrees through poll **5483** in scene
+**6288**, story **117**, with saved player life **280**, no on-foot
+player actor, zero keys, and scene and game-state presence. A separate
+read-only sample agrees at each poll from **2600** through closing
+for the equipped special, pool pointer, slot state, sprite hide bit,
+position, and duration. The sampled memory regions are
+`02000710+7a6:2,020004d4:4,020004d4+18:4,020004d4+78:4,020004d4+bc:c,020004d4+e4:6,020004d4+1c0:6`.
