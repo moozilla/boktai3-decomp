@@ -285,9 +285,9 @@ u32 Script_GetCallArgument(s32 n)
     }
 }
 
-u32 Script_GetStackArgument(s32 n)
+u32 Script_GetStackArgument(s32 depth)
 {
-    return *(u32 *)((u8 *)gScriptVm.argSp - (n * 4 + 4));
+    return *(gScriptVm.argSp - (depth + 1));
 }
 
 void Script_SetStackArgument(s32 n, u32 v)
