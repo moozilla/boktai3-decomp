@@ -79,6 +79,12 @@ The next gate requires a non-FFFF multiplayer packet word for the
 active slot. Without that word the ROM retries setup. The standalone
 trace contains no accepted participant.
 
+The Serial unit has 15 frontier entries classified as needing a peer or
+hardware. They include interrupt service, transfer, and packet handling.
+The single-poll diagnostic isolates the disconnected-line change before
+the packet gate. A connected replay would determine which of those
+operations the Bike Battle handshake uses.
+
 The [pending disconnected-SIO patch](../tools/portcov/pending_src_fixes/lane9-disconnected-sio.patch)
 sets the idle line bits only in multiplayer mode with GPIO disabled.
 A separate wasm with the candidate passes the one-poll Bike Battle
