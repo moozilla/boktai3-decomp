@@ -272,7 +272,7 @@ FloorTrap_EmitParticles	left	Replacing the parked particle arguments with litera
 FloorTrap_StepHold	changed	Use a pointer to the sprite for animation and flag updates
 FloorTrap_StepActivation	changed	Use the sprite pointer for the animation step and visibility flag
 FloorTrap_StepRelease	changed	Use the sprite pointer for the animation step and visibility flag
-FloorTrap_CreateFromScript	left	Scalar position copies change the two-word copy before the sprite setup call
+FloorTrap_CreateFromScript	changed	Copy the contact position directly and use one sprite pointer from the initial position through display setup
 FloorTrap_TickManager	left	A direct mask puts the global load before the immediate in the check
 AnimatedTile_CreateFromScript	left	Assigning directly to tile changes which register is tested before graphics initialization
 LinkSession_SetSelectionResponse	left	The direct idle check removes a materialized boolean from the ROM
@@ -403,7 +403,7 @@ Player_BeginTerrainFacingAction	left	A direct mask or modulo expression changes 
 Player_RequestNearbyEffectTarget	changed	Read the map width through the existing terrain API
 Player_BeginTerrainCellRecovery	changed	Use the canonical terrain width query for the recovery cell coordinates
 Player_IsTurnTerrainBlocked	left	The second terrain cell lookup survives in the ROM before testing the cell flags
-Player_SelectLockedTurnDirection	left	Typed scalar copies expand the original position loads across all four turn branches
+Player_SelectLockedTurnDirection	changed	Use the existing aligned player coordinates and the same contact position for every turn probe
 Player_ApplyDirectionalForce	left	The direct active-mode and status tests remove repeated branches and a materialized mode result
 Player_AccumulateAction	left	The ROM has a null check and materializes the active mode before changing the accumulator
 Player_SelectHistoryDirection	changed	Select the direction from the stored samples in a direct bounded loop
@@ -465,7 +465,7 @@ PlayerCue_UpdateTimedChargePulse	left	Direct status stores shift mask loads and 
 Player_EmitPeriodicParticles	changed	Use the player scene-vector type for each particle source position
 Player_CheckFacingTerrainClearance	changed	Probe the terrain using the player position type without reinterpreting a packed vector
 Player_ApplyControlPresentation	changed	Use typed coordinates and pass the animation palette through the palette pointer interface
-Player_TestMovementPosition	left	Reading cell flags from the terrain record changes when the grid address and field load are formed
+Player_TestMovementPosition	changed	Use the existing terrain cell query and named movement-block flag
 Player_UpdateInteractionCallbacks	changed	Restore the locked velocity through the aligned velocity vector exposed by the later link player rewrite
 Player_UpdateAlternateInteractionCallbacks	changed	Restore the locked velocity directly through the shared aligned movement vector
 Player_EvaluateItemStatA	left	Moving the optional-reference test before the read adds a null fallback absent from the ROM
@@ -761,7 +761,7 @@ ActorEffect_TestStatusFlags	left	Combining masks or expressing one short-circuit
 LinkPlayer_GetSessionPlayerData	changed	Use the four-slot link player configuration view and retain the overlapping link menu fields
 Player_InitializeInputHistory	changed	Use the existing runtime pad record instead of an array reinterpretation
 sub_0823ADB4	left	The plain signed game-state stores change constant and address allocation across the reset sequence
-KeyframeActor_InitBodyFromScript	left	Changing the callback to void changes its exit registers and the tracked ID still has a distinct word representation
+KeyframeActor_InitBodyFromScript	changed	Read the scene body ID and write the terrain probe kind through their declared fields and use the shared contact registration prototype
 Player_InitConfiguredAction	changed	Use the prepared action field in the typed link player configuration
 Actor_ProbeDiagonalTurnDir	changed	Name the diagonal offset and step test distance. Combining the additions changes the original write and probe layout
 sub_0823C6BC	left	The original contains the discarded animation-rate call and removing the null test changes the scale guard

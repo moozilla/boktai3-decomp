@@ -160,3 +160,21 @@ concessions checks found no new sites.
 The checker regression for current function names and stale ELF symbols
 also passed. This worker verification used unit and header-dependent
 ROM checks.
+
+## Additional typed terrain and probe rewrites
+
+The resumed pass checked the completed queue and revisited several
+matching holdouts. All 785 rows have an outcome, with 214 changed and
+571 left. The changed units passed their full ROM and concessions checks.
+
+- The locked turn probe copies the existing aligned contact position for
+  all four headings. The movement test reads the typed cell flags through
+  the existing grid and override query.
+- Floor trap creation copies its native contact position and uses one
+  sprite address throughout display setup. Its header dependent matched
+  with the supporting position type updates.
+- Link-player setup reads the body ID as a word and writes the terrain
+  probe kind as a halfword. The three supporting units matched, and the
+  player header check reported 1266 of 1266 dependents match.
+  Declaring the initialization callback void changed the tail registers.
+  Returning the canonical byte-sized registration result added two shifts.
