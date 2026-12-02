@@ -607,7 +607,7 @@ void Ivy_BeginChildRandomDelay(struct IvyChildPulse *p)
 {
     u32 v;
     gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-    v = *(u16 *)(((u8 *)gRandomTable) + gRandomIndex * 2);
+    v = *(gRandomTable + gRandomIndex);
     p->orbitDelay = (v & 0x40) + 0x1e;
     p->orbitUpdate = ActorPhase_OrbitParent;
 }
