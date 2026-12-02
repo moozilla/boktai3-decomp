@@ -28,7 +28,7 @@ class LedgerTests(unittest.TestCase):
             target = Path(folder) / 'derived.sav'
             saves.write_sav(original, source, header=template['header'])
             base = source.read_bytes()
-            saves.derive_dark_loans_overdue(source, target)
+            saves.derive_save('dark-loans-overdue', source, target)
             self.assertEqual(source.read_bytes(), base)
             derived = saves.read_sav(target)
         self.assertEqual(derived['header'], template['header'])

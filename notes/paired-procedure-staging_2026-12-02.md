@@ -343,3 +343,20 @@ Both engines reach room 3583 through entrance 58 and place the player
 at (2944, 512, 2694) by poll 1732. At the closing poll 1748 the player
 is still there at story 82. The fresh omitted-command runs stay in 3588
 at (2816, 512, 2816).
+
+## Hresvelgr Ancient Tree placement
+
+[The placement replay](../tools/portcov/recipes/hresvelgr-ancient-tree-placement.json)
+derives a separate battery from 0023 with scene 3583
+(`game+0x5A4`) and entrance 58 (`vars+0x70`). The arena exit recipe
+observes the same return room, entrance, story, and player spawn.
+The derivation preserves checkpoint 0023's story and rebuilds both
+checksums. Native parent 3592 initializes the actor manager and places
+Trinity in the entrance-58 branch. Its entrance-57 and entrance-59
+branches also place Hresvelgr during room setup.
+
+After the alternate entrance has initialized, both engines invoke
+`1681(2944, 1762, 5, 0)` once after poll 1400 and run the native
+`Hresvelgr_Create` (081A3270). The new body is 49271, mode 5, at
+(2944, 512, 1762) through poll 1412. Both omitted-command controls
+keep that body absent.

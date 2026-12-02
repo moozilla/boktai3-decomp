@@ -1,0 +1,30 @@
+{
+  "save": {
+    "checkpoint": "0023",
+    "derivation": "hresvelgr-return",
+    "sha256": "d8ac001b406b2330b1362fd972d8f453e64494a92d4b0fb8ff47b37ab255d33f"
+  },
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 24]],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 24]],
+  "commands": [{"afterTick": 1400, "op": "callproc", "procedure": 1681, "args": [2944, 1762, 5, 0]}],
+  "stageWitness": {
+    "closeTick": 1412,
+    "before": {
+      "scene": 3583,
+      "story": 82,
+      "sceneBody": [49271, 5, null]
+    },
+    "after": {
+      "scene": 3583,
+      "story": 82,
+      "sceneBody": [49271, 5, [2944, 512, 1762]]
+    },
+    "without": {
+      "scene": 3583,
+      "story": 82,
+      "sceneBody": [49271, 5, null]
+    }
+  }
+}

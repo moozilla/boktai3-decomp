@@ -32,6 +32,7 @@ FIXTURES = Path('port/tests/verify-movies.json')
 STOP = Path('build/STOP')
 PROJECTION = 'portcov-v1'
 BASELINE = (('Function symbols', 11384, 6756, 4705), ('C progress', 11810, 6847, 4753))
+DERIVATION_CHECKPOINTS = {'dark-loans-overdue': '0032', 'hresvelgr-return': '0023'}
 
 
 @dataclass(frozen=True)
@@ -143,11 +144,12 @@ def save_for(spec, bank):
     if hashlib.sha256(data).hexdigest() != bank[checkpoint]['sha256']:
         raise ValueError(f'Generated bank save {checkpoint} differs from the committed digest')
     if 'derivation' in spec:
-        if spec['derivation'] != 'dark-loans-overdue' or checkpoint != '0032' or 'sha256' not in spec:
-            raise ValueError('An overdue Dark Loans fixture requires checkpoint 0032 and a pinned digest')
+        derivation = spec['derivation']
+        if not isinstance(derivation, str) or DERIVATION_CHECKPOINTS.get(derivation) != checkpoint or 'sha256' not in spec:
+            raise ValueError('A battery derivation requires its documented checkpoint and a pinned digest')
         with tempfile.TemporaryDirectory(dir=WORK) as scratch:
             output = Path(scratch) / 'battery.sav'
-            run(sys.executable, 'tools/assets/saves.py', 'derive', spec['derivation'], str(original), str(output))
+            run(sys.executable, 'tools/assets/saves.py', 'derive', derivation, str(original), str(output))
             data = output.read_bytes()
     if 'solarBaseline' in spec:
         data = spec['solarBaseline'].to_bytes(4, 'big') + data[4:]
