@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "global.h"
 #include "engine/engine.h"
 #include "system/game_state/game_state.h"
@@ -43,7 +44,7 @@ void Player_UpdateRecoil(struct Player *p)
             p->velocityX = Truncate12(gUnk_086149C4[(angle + 0x40) & 0xFF] * p->directionFrame);
             p->velocityZ = Truncate12(gUnk_086149C4[angle] * p->directionFrame);
             p->directionFrame = p->directionFrame * 3 >> 2;
-            pos = *(struct ContactPosition *)&p->position;
+            pos = PlayerCue_Coordinates(p)->position;
             pos.x += p->velocityX;
             pos.z += p->velocityZ;
             cell = Terrain_GetCellIndex(&pos);
