@@ -60,3 +60,28 @@ concessions checks.
 - The wooden-crate shake reads the random table through one pointer and
   advances the cursor before each lookup. A direct global table lookup
   changed when the compiler loaded the table address.
+
+## Third checkpoint
+
+The pass reached 0811D334 with 334 rows attempted (42.5% of the queue),
+83 changed and 251 left. The stock ROM and concessions checks passed for
+every landed function.
+
+- The floor-trap hold, activation and release handlers address their
+  embedded sprites directly. Replacing the whole-object alias preserves
+  the ROM when the sprite address is formed at the same point.
+- The link session settings write the sun phase at the named byte of the
+  exchanged record. The selection state machine names the peer-wait and
+  acknowledgement values. The session layout header checks covered 208
+  source units each time it changed.
+- The coffin-bike collision setup uses typed contact positions. The callback
+  cast remains because the matching body changes parameter-copy order
+  when given the spatial index signature directly.
+- The participant layout recovers the signed motion height at offset 0x8E8.
+  This value is also used as drift by scrolling scene actors, so the
+  existing horizontal-velocity getter name remains. All 209 source
+  dependents of the participant header matched.
+- The terrain lookups share the playfield offset and row width, and use
+  contact positions for truncated fixed-point coordinates. The clearance
+  lookup also names its vertical origin. Both terrain-header changes passed
+  their dependent checks.

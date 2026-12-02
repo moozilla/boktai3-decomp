@@ -224,3 +224,112 @@ BouncingBomb_SpawnFromScript	left	Direct fill changes control-word scheduling, w
 SceneState_IncrementCounters	left	The fourth counter saturates at both ends of a signed range and a single clamp expression changes its branch order
 SlotPool_UpdateActiveSlots	left	Direct dispatch reverses the operands of the indexed slot address add
 WoodenCrate_UpdateShake	changed	Advance the sample index separately and use one table pointer for both shake offsets
+WoodenCrate_Create	left	Direct state tests lose the original WoodenCrate_HasFlags and WoodenCrate_SetFlags calls
+WoodenCrate_ClearTriggerFlagFromScript	left	The ROM calls the shared clear routine rather than storing the flag field here
+FloorSwitch_AllocateSlot	left	The direct mask test changes register allocation and drops the materialized slot boolean
+FloorSwitch_UpdateRegionVisibility	left	Direct comparison changes the region load order and removes the comparison result branches
+FloorSwitch_RunStateScript	left	The ROM contains both ten-argument setup sequences and the separate calls
+FloorSwitch_UpdateOccupancy	left	The position flag is loaded and tested in the ROM before the zero write
+SpriteSlots_UpdateActive	left	The direct bit test omits a materialized boolean diamond and relocates the callback table literal
+FloorSwitch_OnManagerDestroy	left	The direct bit test omits the original TRUE and FALSE materialization
+MovingPlatformActor_PlayMovementSound	left	The ROM retains separate switch cases and separate calls for the repeated song
+MovingPlatform_FindNearPosition	left	The ROM materializes a slot boolean before testing it, which direct mask tests remove
+MovingPlatform_AllocateSlot	left	An inline direct bit test changes the allocation loop, including its boolean preparation
+MovingPlatform_EmitMovementTrail	left	The ROM contains all four position calculations and distinct particle calls
+sub_0810103C	left	Direct player access removes the ROM loop counter and back edge
+MovingPlatform_UpdateMovementSound	left	Selecting the sound source first removes the duplicated sequences of sound calls found in the ROM
+MovingPlatform_IsPlayerWithinContactBounds	left	The component subtractions without the inline helper change base register allocation throughout the bounds tests
+MovingPlatform_IsMapCellOccupied	left	The direct flag test changes register lifetimes and drops the explicit flag boolean branch
+MovingPlatform_ClearAttachmentFlag	left	Direct slot indexing changes the loop and removes the original occupancy boolean
+MovingPlatform_UpdatePlayerAttachment	left	Direct flag stores change the immediate and load order at both update sites
+MovingPlatform_MoveAttachedPlayer	left	Direct flag tests and clears change boolean materialization and address allocation
+MovingPlatform_MoveAttachedTether	left	The supposedly unused delta still has a terrain subtract call in the ROM
+MovingPlatform_SnapTetherToPlatform	left	The direct flag set changes loads and registers around the mask operation
+MovingPlatform_UpdatePool	left	Removing the mask pointer moves bit construction across the mask address formation
+MovingPlatform_Destroy	left	Direct slot and flag tests drop the boolean preparation in both checks and change the loop
+MovingPlatformActor_SetFlag20FromScript	left	Direct flag assignment changes which register is checked after the lookup and the mask load order
+MovingPlatform_GetSelectedMemberId	left	Direct flag masks remove the materialized booleans and change the loop allocation
+MovingPlatform_RemoveFromScript	left	Direct flag access changes the address and mask load order around the terrain call
+MovingPlatformActor_SetRouteFromScript	left	Direct optional reads and literal route point change the branches and argument allocation
+MovingPlatformActor_ClearScriptLatch	left	Direct flag clear changes the address and mask register allocation
+MovingPlatform_PlayAdjacentExitSound	left	The ROM repeats the sound call at each neighbor instead of sharing a final call
+LootDepositPool_AddStatusFlags	left	A distinct ROM entry called by the pool must keep its single flag update
+LootDepositPool_RemoveStatusFlags	left	A distinct ROM entry called by the pool must keep its single flag update
+LootDepositPool_TestStatusFlags	left	The ROM has a dedicated routine and the direct boolean expression changes its branch sequence
+sub_08104748	left	One entry pointer changes the address base used for the hit timer around the palette calls
+LootDeposit_UpdateMemberProximity	left	Direct fill or coordinate stores change scheduling, and factoring the passage test changes its branches
+LootDeposit_UpdateMemberFall	left	GNU C direct fill and direct position reads change the fill and terrain load order
+LootDeposit_UpdateMemberRemoval	left	Removing the slot temporary changes the mask calculation order and allocation
+LootDepositCallbackPool_UpdateEntries	changed	Use the same typed callback entry for its index read and for dispatch
+LootDepositCallbackPool_ApplyDamage	left	Direct vector clearing changes the fill control and address loads
+LootDepositCallbackPool_SpawnHitParticles	left	The canonical particle API removes both pointer casts, but the direct vector clear changes fill scheduling
+LootDepositFeedback_SetState	left	A typed table pointer changes address construction and register allocation through the three samples
+IceBoulderPool_Allocate	left	A direct slot mask omits the observed boolean materialization and changes the loop
+IceBoulder_UpdateDamageAnimation	changed	Name the ice boulder behaviors and simplify the branches that return early
+IceBoulder_UpdateBehaviorAnimation	left	Consistent sprite access changes the register and branch allocation across the inline animation steps
+FloorTrap_TickIdle	left	Factoring the transition merges state and frame writes present at all three ROM exits
+FloorTrap_EmitParticles	left	Replacing the parked particle arguments with literals changes register allocation in each burst call
+FloorTrap_StepHold	changed	Use a pointer to the sprite for animation and flag updates
+FloorTrap_StepActivation	changed	Use the sprite pointer for the animation step and visibility flag
+FloorTrap_StepRelease	changed	Use the sprite pointer for the animation step and visibility flag
+FloorTrap_CreateFromScript	left	Scalar position copies change the two-word copy before the sprite setup call
+FloorTrap_TickManager	left	A direct mask puts the global load before the immediate in the check
+AnimatedTile_CreateFromScript	left	Assigning directly to tile changes which register is tested before graphics initialization
+LinkSession_SetSelectionResponse	left	The direct idle check removes a materialized boolean from the ROM
+LinkSession_CallPositionScript	left	The current source already reads unavailable directly at the credited site
+MessagePanel_ShowOutcome	left	The ROM has distinct clear, script, playback and state-transition calls for both outcomes
+LinkSession_InitSessionSettings	changed	Write the record sun phase at its named byte offset in the session packet
+LinkMenu_UpdateSelection	changed	Give the wait-for-peers mode the same protocol name at its test and assignment
+LinkMenu_ExchangeChoices	left	Direct session fields change byte and seed access compared with the original aggregate view
+LinkMenu_ShowChoiceMessage	left	Direct comparisons change the ROM boolean sequence and passing the mask inline adds a concessions warning
+LinkMenu_ShowReadyMessage	left	Direct comparisons change the ROM boolean sequence and the shared predicate with a named mask adds a concessions warning
+LinkMenu_ExchangePayload	left	Direct packet fields and the direct mode test change base address and comparison sequences
+LinkSelection_WaitForEmptySlots	changed	Use a counted participant loop and name the empty-slot acknowledgement word
+LinkSelection_WaitForInputCompletion	left	Reading the existing counter field and replacing the mode helpers changes address scheduling and removes boolean preparation
+LinkSelection_WaitForParticipantChoices	left	Packing the request directly or with one named value changes the bit-clearing sequence
+SceneMenu_UpdateRecords	left	A direct mode test and explicit success return change the callback and final value left in r0
+LinkSession_WaitForReadyFlag	left	A void return and explicit return both change the saved register and epilogue sequence
+SceneMenu_WaitForConfirmation	changed	Name the confirmation acknowledgement byte and 180-frame timeout
+sub_0810BB4C	left	A direct cap changes the two halfword stores and saturating branches emitted by the ROM
+sub_0810BB90	left	The direct cap changes truncation and store scheduling in the negative counter update
+SlotText_CopySelectedString	left	The bounded for loop adds an initial bound test and changes the loop branch
+LinkPanelSlots_InitBackgroundResources	left	The ROM passes a stack word to the map-list API, while a direct array argument changes the setup sequence
+LinkPanel_SelectActiveAnimation	left	The ROM separately clears the animation flag in both branches before selecting the frame
+LinkPanel_UpdateConnection	left	The redraw block has real intervening calls and separate status and message writes in the ROM
+LinkRecordPanel_InitializePreviews	left	The ROM includes the nominally unreachable null branch and default preview reset
+LinkRecordPanel_InitializeFromScript	left	Combining the selection assignment removes the ROM store and reload for the clamp
+PanelText_DrawDecimal	left	The compound subtraction changes the arithmetic instruction and register order after the digit store
+sub_0810D760	left	Removing the owner alias changes the window address bases in the playback paths
+RecordPanel_RefreshEntryLabels	left	The ROM has separate window clear calls for the skipped and labeled entries
+RecordMenu_InitializeSprites	left	Explicit slot 8 accesses change address calculations after the initialization loop
+RecordMenu_PositionSprites	left	The ROM keeps the switch distinction and separate zero stores for the two cases
+RecordMenu_Initialize	left	Combining the assignments and removing the clamp changes byte load and store scheduling
+LinkScorePanel_LoadBackground	left	The ROM passes a stack map word, while a compound-literal argument changes its storage and setup
+sub_0810FA0C	changed	Remove the unused alias of the text windows array
+sub_0810FADC	left	The ROM contains a jump table and per-widget stores, while a coordinate table replaces the switch with loads
+Collectible_IsNearPlayer	left	A shared participant loop merges arithmetic and return paths that exist separately in the ROM
+Collectible_OnPickup	left	Direct flags and entry stores change the immediate and field-load order
+Collectible_OnContact	left	Both direct bit-test operand orders load the flags before the ROM immediate
+sub_08115AC8	left	A typed slot pointer changes address allocation, and consolidating the similar cases loses their unique setup sequences
+SpriteDrop_IsNearPlayer	left	A shared participant loop merges the ROM single-player path and participant search
+CoffinBike_ReturnZero	changed	Clear the compact particle pool singleton before it is created
+CoffinBike_ReceiveBodyContact	left	The ROM reloads and rechecks the contact mask after testing damage flags, and one pointer changes register allocation
+CoffinBike_ApplyDirectionalImpulse	left	The direct category test removes the materialized boolean and changes recoil register allocation
+CoffinBike_InitCollisionVolumes	changed	Initialize both collision volumes with the spatial index position type
+MotionActor_ParsePosition	left	The ROM writes the zero motion value before reading the scripted speed, and an inline zero changes scheduling
+Player_SaveCurrentHealth	left	Direct stores change the source load and saved-state address order
+Player_GetHorizontalVelocity	changed	Read the signed motion-height field directly from the participant actor layout
+CoffinBike_GetHorizontalBounds	left	Consolidating invalid-output branches changes the conditional and duplicated writes
+Terrain_GetCellHighByte	changed	Name the playfield cell offset and index the selected row by column
+sub_0811ACCC	changed	Use the shared playfield cell layout for the low nibble lookup
+sub_0811AD2C	changed	Use the shared playfield cell layout for the high nibble lookup
+Terrain_GetCellClearance	changed	Use the shared playfield cell layout and name the clearance origin
+Terrain_GetHeightAtPosition	changed	Use a typed point for the truncated coordinates and the shared playfield cell layout
+Terrain_GetHeightAtFixedPosition	changed	Store truncated coordinates in a contact position and pass its first component to the terrain query
+ActorResource_SelectElementResource	left	The ROM tests the computed slot address before the element lookup
+CharacterPreview_InitializePalette	left	A combined out-of-range test loses the separate ROM bounds and reset sequence
+ActorSprite_InitPartDrawings	left	Direct screen-component access changes stack and register allocation around sprite updates
+ScenePool_ApplyMotionInput	left	Explicit zero returns change which accumulator reaches the return path
+SceneMotion_PlayKindSound	left	Replacing the kind helper with direct comparisons removes the ROM comparison result sequence
+GameState_SetNameFromScript	left	A counted for loop changes the string-copy bounds and which register reaches the terminating store
+ModifierMenu_CountAppearanceModifiers	left	Using one result counter changes the ROM branch and increment order
