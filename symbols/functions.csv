@@ -3597,6 +3597,7 @@ addr,name,mode,confidence,source,notes
 080AA078,Centipede_InitCollision,thumb,low,src-alias,Initializes the actor body and attack colliders with their respective callbacks
 080AA10C,ActorTrail_ResetAtSavedPosition,thumb,low,src-alias,
 080AA240,Centipede_UpdateSegmentWave,thumb,low,src-alias,Tentative: offset the head and alternating segments and interpolate the segments between them.
+080AA4B8,Centipede_ClearAlternateTrailFollowers,thumb,low,src-alias,Tentative: clear trail following for every other non-removed segment.
 080AA524,ActorTrail_RemoveLastSegment,thumb,low,src-alias,
 080AA5D8,ActorTrail_RemoveAllSegments,thumb,low,src-alias,
 080AA688,Centipede_RemoveSegmentColliders,thumb,low,src-alias,
