@@ -292,8 +292,8 @@ void Octopus_UpdateCaptureAttack(struct ChaseActor *actor)
 void SceneActorReaction_PlayEntry17(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        actor->base.colliderA.flags = (actor->base.colliderA.flags & 0xFFFB) | 8;
-        SceneActorChase_ClearFlagComponent((void *)&actor->base.placementFlags, 0x800);
+        actor->base.colliderA.flags = (actor->base.colliderA.flags & ~CONTACT_COLLIDER_DISABLED) | CONTACT_COLLIDER_HIDDEN;
+        HalfwordFlags_Clear(&actor->base.placementFlags, ROOM_ACTOR_PLACEMENT_HIDDEN);
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 17);
     }
     if (actor->base.restart) {
