@@ -9454,6 +9454,7 @@ addr,name,mode,confidence,source,notes
 081FEB84,SlotController_SetSlotFlag2,thumb,low,src-alias,
 081FEBCC,SunOrb_GetSlotState,thumb,low,src-alias,Returns the state word of the indexed orb slot
 081FEBF8,SunOrb_IsFadingOut,thumb,low,src-alias,Tests whether the indexed orb uses the callback that decreases its visual intensity
+081FEC38,OrbitEffect_ContractSlot,thumb,low,src-alias,Disable collision and begin contraction for one active orbit effect slot
 081FEC80,SunOrb_FadeOutAll,thumb,low,src-alias,Requests the fade-out behavior for all four orb slots
 081FEC9C,SunOrb_CreatePlayerTargeted,thumb,low,src-alias,Creates a stationary orb configured to use the player position source
 081FECD8,SunOrb_CreateSceneTargeted,thumb,low,src-alias,Creates a stationary orb configured to use the scene position source
