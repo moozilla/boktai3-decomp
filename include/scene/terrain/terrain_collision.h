@@ -3,6 +3,8 @@
 #include "engine/engine.h"
 #include "scene/collision/contact_position.h"
 #include "scene/terrain/terrain_probe.h"
+enum { TERRAIN_CELL_BLOCKS_MOVEMENT = 0x40 };
+
 struct TerrainCell {
     u8 shapeAndHeight, attribute;
     u16 flags;
