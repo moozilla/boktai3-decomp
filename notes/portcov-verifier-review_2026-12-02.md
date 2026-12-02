@@ -12,7 +12,7 @@ Run from a built ledger checkout with this review's control installed and bank 0
 build/venv/bin/python -B tools/portcov/tests/edited_battery.py
 ```
 
-The final assertion fails on the reviewed revision. The control uses the production loader, prefix cutter, both executors and report aggregation. Repeating its measurement under a second ID adds **0** entered and **0** paired addresses. The 328 addresses describe this witness. Other ordinary recipes can independently witness the same addresses, so the net ordinary coverage change requires a corpus rerun.
+The final assertion fails on the reviewed revision. The control uses the production loader, prefix cutter, both executors and report aggregation. Independently replaying the movie under a second ID adds **0** entered and **0** paired addresses. The 328 addresses describe this witness. Other ordinary recipes can independently witness the same addresses, so the net ordinary coverage change requires a corpus rerun.
 
 ## Other controls
 
@@ -34,3 +34,17 @@ PYTHONPATH=tools/portcov:. build/venv/bin/python -B -m unittest \
 | Body identity and interval end | A shim sharing an original's debugger address received a separate trace ID. The aggregation control excluded the shim and an original first reached after closure. In the traced ROM loop the final observation returns before the next instruction is marked executed. |
 
 The ledger owner should carry verified battery derivation into classification and enforce the reviewed closing outcome before publishing the ordinary/staged split. A shorter staged witness can also supersede an ordinary witness in the single shortest-witness map. Compute the ordinary union independently before subtracting it from the staged union.
+
+## The Otenko outcome is invisible to the fixed observer
+
+On the same revision, procedure 1482 creates the Tutorial Otenko controller on bank 0086. The staged port and ROM both completed 1,842 polls. A second ROM process omitted the procedure and compared against the **original staged port observations**. All 1,842 still matched. The harness correctly reported zero calls on that control and one on the positive run. The footer can catch a missing call when one is required. The projected state cannot establish that the controller was created.
+
+An independent ROM tick dump of `gScriptedActorController` (020003C8) isolates the first missing effect. The pointer was absent at poll 1710 on both runs. At polls 1711 and 1712 it was present only in the staged run. The positive run's 768 paired bodies also reproduced from the manifest, port first-entry ticks and ROM execution maps, including three executed only at their IWRAM locations on the ROM. The intersection excluded 36 replacement traces.
+
+Run with the same runtime and bank 0086:
+
+```sh
+build/venv/bin/python -B tools/portcov/tests/otenko_outcome.py
+```
+
+The final assertion fails because the ROM without the controller matches the staged port's observation stream. Controller presence after poll 1710 is a candidate outcome predicate. The test compares presence across executions without assuming identical heap addresses.

@@ -39,14 +39,21 @@ def main():
         functions = out / 'functions.json'
         functions.write_text(json.dumps([e['trace'] for e in entries]))
         recipe['portcov'] = dict(wasm=str(wasm), trace=str(trace), functions=str(functions))
-        subprocess.run(['node', root / 'tools/portcov/run.mjs', 'run', out],
-                       input=json.dumps(recipe), text=True, check=True, timeout=45)
-        run = rebuild.read_json(out / 'measurement.json')
-        assert run['rom']['status'] == 'match' and run['polls'] == 2
+        cases = {}
+        for name in ('movie', 'repeat'):
+            folder = out / name
+            replay = {**recipe, 'id': name}
+            subprocess.run(['node', root / 'tools/portcov/run.mjs', 'run', folder],
+                           input=json.dumps(replay), text=True, check=True, timeout=45)
+            cases[name] = rebuild.read_json(folder / 'measurement.json')
+        run = cases['movie']
+        for measurement in cases.values():
+            assert measurement['rom']['status'] == 'match' and measurement['polls'] == 2
+        assert run['firstTicks'] == cases['repeat']['firstTicks']
+        assert set(run['rom']['entries']) == set(cases['repeat']['rom']['entries'])
         inventory = rebuild.inventory()
-        cases = {'movie': run}
-        single = rebuild.calculate(inventory, cases, None, entries)
-        double = rebuild.calculate(inventory, {**cases, 'repeat': run}, None, entries)
+        single = rebuild.calculate(inventory, {'movie': run}, None, entries)
+        double = rebuild.calculate(inventory, cases, None, entries)
         assert single[0].keys() == double[0].keys() and single[1] == double[1]
         count = sum(inventory[a].progress for a in single[1])
         print(f"{run['polls']} polls, {count} paired C addresses, duplicate gain 0, kind {run['kind']}")

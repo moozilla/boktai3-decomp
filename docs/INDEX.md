@@ -465,7 +465,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |
 | [notes/player_3.md](../notes/player_3.md) | Player 3 unit consolidation | #player #matching #types | 7 |
 | [notes/port-coverage_2026-12-01.md](../notes/port-coverage_2026-12-01.md) | Source port coverage baseline | #port #coverage #tooling #scripts #actors | 5 |
-| [notes/portcov-verifier-review_2026-12-02.md](../notes/portcov-verifier-review_2026-12-02.md) | An edited battery receives ordinary coverage credit | #port #coverage #tooling | 3 |
+| [notes/portcov-verifier-review_2026-12-02.md](../notes/portcov-verifier-review_2026-12-02.md) | An edited battery receives ordinary coverage credit | #port #coverage #tooling | 4 |
 | [notes/projected-display_2026-10-14.md](../notes/projected-display_2026-10-14.md) | Five-entry projected display, 08045A20–08045D18 | *#animation #assets* | 4 |
 | [notes/proximity-emitter_2026-10-14.md](../notes/proximity-emitter_2026-10-14.md) | Proximity emitter, 08051A3C–08052130 | *#particles* | 3 |
 | [notes/proximity-icon_2026-10-14.md](../notes/proximity-icon_2026-10-14.md) | Player-proximity keyframe icon |  | 2 |
