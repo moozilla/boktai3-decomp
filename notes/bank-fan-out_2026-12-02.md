@@ -335,6 +335,15 @@ close at poll 22902 with the two Slimes alive, Otenko present, and the
 player at (1920, 256, 2438) with 30 life. The paired trace includes
 `PuzzleBlock_SpawnDirectionalDust` and `Spider_InitColliders`.
 
+[Live Skeleton lesson](../tools/portcov/recipes/bank0002-skeleton-encounter.json)
+continues through the northwestern exit of 2731 to 2738. The next
+tutorial advances to story 11 at poll 31565. Enter 2744 before the
+defeat event, and the room spawns Skeleton instance 4440 with 78 HP
+at story 12. Clear the combat prompt and move into range. Five hits
+lower the same Skeleton to 18 HP by poll 34889. Both engines finish
+at poll 35376 with the player alive at 11 life. The paired trace
+includes `Skeleton_ReactToContact` and `SceneActorReaction_TryStartContact`.
+
 ## Octopus capture and release at the helm
 
 [Octopus hold](../tools/portcov/recipes/bank0044-octopus-hold.json)
