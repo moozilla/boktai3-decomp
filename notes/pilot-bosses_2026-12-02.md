@@ -24,3 +24,18 @@ Independent input playback from boot agreed on the original ROM for
 3,061 polls in the Sabata extension and 2,175 in the Nidhoggr victory.
 The [recipe index](../tools/pilot/coverage.md) records exact closing
 states and the local video filenames.
+
+The earlier bank 0045 ship fight begins at story 143. Wait for the 250-frame
+cannon cooldown in the starting lane. Fire from middle, north, then south,
+reaching each rail before the boss's moving attack crosses it. The three
+shells take 1,164 HP off the exterior form, and four attack parts fall.
+A trial moving straight back north after the third shot crossed an active
+sweep and lost 46 life. The clean segment stays at the south rail, with one
+part left and all 320 life. The full projection agrees through 2,259 polls.
+
+In the Hresvelgr arena, bank 0023 offers Dark Trance, and the Solar Trance
+slot is empty. Dark Trance did not reach the airborne target in the trial.
+From the central root, a short Spread shot at a low pass took 2 HP with
+zero damage to Django or Trinity. A longer charge missed the same opening.
+The full fight still depends on finding a stronger repeatable source of
+boss damage while protecting Trinity through later gusts.

@@ -245,7 +245,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/history/2026-11-26.md](../docs/history/2026-11-26.md) | Work log, 2026-11-26 | #actors #autopilot #bosses #camera #compiler #effects #engine #link #matching #menu #minigames #monster #monsters #phase3 #player #port #scene #script #scripts #system #terrain #tooling #tools #types #ui #verification | 25 |
 | [docs/history/2026-11-27.md](../docs/history/2026-11-27.md) | Work log, 2026-11-27 | #compiler #phase3 #tooling | 1 |
 | [docs/history/2026-12-01.md](../docs/history/2026-12-01.md) | 2026-12-01 | #coffin #coverage #hresvelgr #port #tooling #white-forest | 1 |
-| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | 2026-12-02 | #coverage #ghoul #nidhoggr #play #port #sabata #tooling #white-forest | 1 |
+| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | 2026-12-02 | #coverage #ghoul #nidhoggr #play #port #sabata #tooling #white-forest | 2 |
 | [docs/history/HANDOFF_2026-10-23.md](../docs/history/HANDOFF_2026-10-23.md) | Handoff: current state and how to continue | #process | 14 |
 | [docs/history/MANAGER_HANDOFF_2026-10-19.md](../docs/history/MANAGER_HANDOFF_2026-10-19.md) | Manager handoff (2026-10-19) | #process #tooling | 6 |
 | [docs/history/README.md](../docs/history/README.md) | Handoff history |  | 17 |
@@ -457,7 +457,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/phase3-dp-bosses_2026-11-13.md](../notes/phase3-dp-bosses_2026-11-13.md) | Bosses, Player and Engine core phase 3 results | #matching #phase3 #bosses #player #tooling | 4 |
 | [notes/phase3-dp-field-b_2026-11-13.md](../notes/phase3-dp-field-b_2026-11-13.md) | Field objects and hazards: dp-field-b run | #phase3 #actors #particles #animation #tools | 4 |
 | [notes/phase3-holdouts.md](../notes/phase3-holdouts.md) | Phase 3 holdouts | #matching #phase3 #holdouts | 369 |
-| [notes/pilot-bosses_2026-12-02.md](../notes/pilot-bosses_2026-12-02.md) | Sabata's repeated sun lure and Nidhoggr's defeat | #port #coverage #nidhoggr #sabata #play | 1 |
+| [notes/pilot-bosses_2026-12-02.md](../notes/pilot-bosses_2026-12-02.md) | Sabata's repeated sun lure and Nidhoggr's defeat | #port #coverage #nidhoggr #sabata #play | 2 |
 | [notes/pilot-coverage_2026-12-02.md](../notes/pilot-coverage_2026-12-02.md) | Lane 6 pilot coverage and first attempts | #tooling #port #coverage #play #ghoul #white-forest | 2 |
 | [notes/pilot-haiku.md](../notes/pilot-haiku.md) | pilot-haiku notes |  | 1 |
 | [notes/pilot-sabata_2026-12-02.md](../notes/pilot-sabata_2026-12-02.md) | Sabata's sunlit lunge | #tooling #port #coverage #sabata | 1 |

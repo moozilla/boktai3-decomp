@@ -159,6 +159,15 @@ class Pilot {
       if (hit && g.at(hit.address, 'struct BreakableProp').destroyRequested) this.#hit(hit.attack);
       this.#strikes.barrier = null;
     }, { exit: true });
+    g.on('CallbackSlot_StartWhenTimerReady', ([attack, , address]) => {
+      if (this.#attackFrom(attack) && g.at(address, 'struct CallbackSlot').state === 0)
+        this.#strikes.cannon = { attack, address };
+    });
+    g.on('CallbackSlot_StartWhenTimerReady', () => {
+      const shot = this.#strikes.cannon;
+      if (shot && g.at(shot.address, 'struct CallbackSlot').state === 1) this.#hit(shot.attack);
+      this.#strikes.cannon = null;
+    }, { exit: true });
 
     for (const fn of ['Collision_CalculateDamageResponse', 'Collision_CalculateElementalResponse']) {
       g.on(fn, ([attack, target]) => {
@@ -166,7 +175,11 @@ class Pilot {
       });
       g.on(fn, () => {
         const c = this.#strikes.contact;
-        if (c && g.at(c.target, 'struct ContactCollider').cost > 0) this.#hit(c.attack);
+        if (c) {
+          const target = g.at(c.target, 'struct ContactCollider');
+          // Cannon activation is gated by its cooldown after contact response.
+          if (target.cost > 0 && g.name(target.callback) !== 'CallbackSlot_StartWhenTimerReady') this.#hit(c.attack);
+        }
         this.#strikes.contact = null;
       }, { exit: true });
     }

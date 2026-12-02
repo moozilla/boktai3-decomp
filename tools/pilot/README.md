@@ -27,6 +27,7 @@ node tools/pilot/run.mjs play tools/pilot/segments/white-forest-frost-lens.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-fireball.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/sabata-sunlit-lunge.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/sabata-return-to-sun.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/nidhoggr-deck-cannons.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/nidhoggr-duel.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-side-door.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ghoul.mjs
@@ -83,6 +84,7 @@ the switch with one shot.
 The Sabata recipes sidestep the opening lunge and use the center column to
 draw later passes through the sunlit patch. The Nidhoggr recipe defeats the
 interior form by spacing each sword attack until its damage collider opens.
+The exterior recipe fires three deck cannons from safe positions between sweeps.
 Clips start at the first action caption in the measured segment.
 The ledger recipes and reviewed endpoints are listed in [Pilot coverage
 recipes](coverage.md).

@@ -214,3 +214,35 @@ test('the Nidhoggr grid minions coincide with a closed damage collider', {
     fs.rmdirSync(out);
   }
 });
+
+const deckSave = 'build/saves/0045.sav';
+test('a deck cannon credits the swing only when its cooldown allows it to fire', {
+  skip: ![deckSave, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: deckSave, out });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      yield* p.wait(20);
+      p.beginSegment();
+      p.checkpoint('entry');
+      const swing = function* () {
+        assert.ok(yield* p.walkTo(4224, 2688, { frames: 55, tolerance: 17 }));
+        yield* p.strike({ x: 3968, z: 2688 });
+        return p.summary();
+      };
+      const reloading = yield* swing();
+      assert.equal(reloading.strikes, 1);
+      assert.equal(reloading.connected, 0);
+      p.rewind('entry');
+      yield* p.wait(214);
+      const ready = yield* swing();
+      assert.equal(ready.strikes, 1);
+      assert.equal(ready.connected, 1);
+    });
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
