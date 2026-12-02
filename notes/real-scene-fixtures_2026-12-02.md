@@ -151,3 +151,26 @@ The v3 comparator and outcome checker passed through poll 1852. The
 projection identifies Hresvelgr by destroy callback 081A2C3C. The paired
 trace includes Hresvelgr_OnShotCollision (081A349C) and
 Hresvelgr_ApplyContactDamage (081A1EFC).
+
+## Bronze Armor contact
+
+[Recipe](../tools/portcov/recipes/bronze-armor-contact.json) starts from
+checkpoint 0004 in scene 2799 at story 23. It uses a fixed bright sensor
+reading of 0 during the Sun Stand tutorial. After advancing the tutorial
+dialogue, the recording walks through CD23 to scene 2803, entrance 57.
+GCL 2802 loads arena map `5E57`, tileset `61D9`, and HP geometry `8A1B`.
+At this story value, GCL 2806 calls 1628 to create Armor through registry
+key `E043` (0818C674), instance `BF83`. The room event activates it through
+GCL 2808. The existing checkpoint in scene 2803 starts at story 24, after
+that activation path.
+
+| Poll | Scene | Player life | Bronze Armor HP |
+| ---: | ---: | ---: | ---: |
+| 4255 | 2803 | 98 | 360 |
+| 4441 | 2803 | 83 | 360 |
+| 4705 | 2803 | 69 | 360 |
+
+The v3 comparator and outcome checker agreed through poll 4705. The
+observer identifies the one live Bronze Armor task by the v3 type
+`0x80000000`. The recording witnesses native activation and incoming
+damage. Armor retains its starting HP through the closing poll.
