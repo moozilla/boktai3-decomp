@@ -23,6 +23,8 @@ node tools/pilot/run.mjs play tools/pilot/segments/ancient-tree-coffin.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-bomber.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-trinity-wall.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ice-plate.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/white-forest-frost-lens.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/white-forest-fireball.mjs
 node tools/pilot/run.mjs replay build/pilot/hresvelgr-first-gust/movie.json
 ```
 
@@ -69,8 +71,11 @@ crosses scene 3478 on the moving floors with the coffin, then exits through CD23
 The White Forest recipe turns off the fire corridor and brings the Bomber
 back through the entrance. The follow-up opens Trinity's wall with one
 grenade. The ice plate recipe waits out the Centipede and reaches scene
-3955 after three deliberate pushes. Clips start at the first action caption
-in the measured segment.
+3955 after three deliberate pushes. The Frost Lens recipe goes through
+the north branch, defeats the Hot Dog and Vorn, and collects the lens.
+The final White Forest recipe takes that lens back to 3955 and clears
+the switch with one shot.
+Clips start at the first action caption in the measured segment.
 
 ## Keep a take
 

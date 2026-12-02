@@ -5,8 +5,7 @@
 export function* clearSwitchFireball(p) {
   const target = () => p.observe().boulders.find(b => b.variant === 1 && b.life > 0 && b.x === 896 && b.z === 896);
   if (p.scene !== 3955 || !target()) return false;
-  const equipped = yield* p.quickChange({ gun: true, lens: 3 });
-  if (!equipped.done || equipped.lens !== 3) return false;
+  if (!(yield* p.equipFrame(0)).done || !(yield* p.equipLens(3)).done) return false;
   p.caption('Line up one Frost shot from the west');
   const b = target();
   if (!(yield* p.walkTo(b.x - 256, b.z, { tolerance: 24, frames: 160 })) || p.position.y !== b.y) return false;
