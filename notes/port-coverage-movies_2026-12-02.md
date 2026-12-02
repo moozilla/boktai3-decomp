@@ -31,6 +31,7 @@ versioned projection and entry tracing.
 | Ratatosk arena opening | 5348 | Checkpoint 0064 leads through scene 5952 to the arena in scene 5965 at story 170. Ratatosk's opening hit lowers player HP from 410 to 372. |
 | Bronze Armor exchange | 3770 | Checkpoint 0004 leads through the north door into scene 2803 at story 23. Armor hits the player, and a sword hit lowers the same Armor actor's HP from 360 to 344 at poll 3752. |
 | Hresvelgr lift and opening | 4167 | Checkpoint 0022 leads up the ramp and through the Ancient Tree lift into scene 3583, then to scene 3588 at story 82. The opening hit lowers player HP from 220 to 200. |
+| Title Otenko tutorial | 2320 | Checkpoint 0000 opens Direction and Tilt from Options, plays the tutorial in scene 1480, returns to Options, and continues to the garage in scene 2201 at story 64. |
 | Trinity before the Ancient Tree Count | 5180 | Checkpoint 0026 reaches Trinity’s dialogue from the north exit of scene 6211. The dialogue advances story from 86 to 87 and loads scene 6231 with player HP 200. |
 | Lost Paradise story dialogue | 3508 | Checkpoint 0069 reaches the story dialogue in scene 6138 at story 184 and closes after the dialogue advances to story 185. |
 | Vanargand at Lost Paradise | 9751 | Checkpoint 0069 leads to scene 6165 at story 187. A sword hit reduces Vanargand's HP from 8004 to 7762, and a later attack reduces player HP from 460 to 436. |
@@ -74,6 +75,16 @@ reaches `Hresvelgr_Create` (081A3270) and
 `Hresvelgr_ApplyContactDamage` (081A1EFC) in 0.120 minutes. It supplies a
 short witness for the native route also taken by t77. The four ranked
 Hresvelgr callbacks remain unwitnessed.
+
+The title tutorial branches from the checkpoint movie before title
+selection. It enters Options, chooses Direction and Tilt, lets the
+tutorial finish, and returns to the title. The normal Continue path
+then closes in the garage. Both engines reach
+`TutorialOtenko_EnsureController` (081EA730),
+`TutorialOtenko_BeginAnimationPhaseOne` (081E4560), and
+`TutorialOtenko_BeginAnimationPhaseThree` (081E46A0). The paired replay
+took 0.064 minutes. The four ranked palette-fade callbacks remain
+unwitnessed in the tested tutorial choices.
 
 The Ancient Tree Count approach extends the checkpoint smoke movie from
 0026. The north exit of scene 6211 starts cutscene 38 at story 86. Its
