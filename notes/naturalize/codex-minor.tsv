@@ -1,0 +1,596 @@
+function	result	reason
+SceneActorGraphics_SelectResource	left	ROM calls the resource getter twice
+SceneActorGraphics_UpdateVariant	left	ROM loads the mask first and keeps the collider address across both cases
+sub_08022878	left	separating the table and position changes loop-invariant motion and frame allocation
+sub_08022B18	left	both ROM flag operations load the mask before the field
+SceneActorState_SnapReactionPosition	left	ROM jump table has separate call sites for all seven cases
+SceneActorState_UpdateVariantActionPlayback	changed	read the typed graphics actor playback state and use a recovery guard
+sub_080243CC	left	removing the discarded return changes the common actionFinished reload and leaf register allocation
+SceneActorState_PlayVariantAnimation12ThenRecover	left	direct field store moves the animation constant after the address calculation. using p changes the actor register
+SceneActorState_PlayVariantAnimation13ThenRecover	changed	Use the typed Count action-state field for the repeat test.
+SceneActorState_UpdateVariantRecovery	changed	Read the typed playback field and name the two Count action states from their recovery behavior.
+SceneActorState_UpdateAction20Recovery	changed	Use the typed Count action field and the named state for repeated playback.
+SceneActorState_UpdateAction21Recovery	changed	Use the typed Count action field and the named state for repeated playback.
+SceneActorState_WaitForFlagRelease	left	direct flag test moves the ROM's mask load after address calculation
+SceneActorAnimation_UpdateDirectionalCallback	left	shared sequence and call remove separate ROM call sites and change flag-load order
+SceneActorAnimation_UpdateEightDirectionCallback	left	shared sequence and call remove separate ROM call sites and change flag-load order
+SceneActorAnimation_TransitionVariant	left	shared directional-animation call and direct sequence selection change branching and tail merging
+SceneActorAnimation_UpdateChargeApproach	left	hoisting sequence selection eliminates the ROM's separate reads for entry and continuation
+SceneActorAnimation_UpdateLungeAttack	left	shared selection and direct coordinate access change load order and allocation
+SceneActorAnimation_UpdateFlashAlternatingRepeat	left	a literal zero changes liveness across the flash-start calls
+SceneActors_UpdateRouteProjectileAttack	left	typed coordinate additions match but the shared animation API still takes the resource address as int
+SceneActors_UpdateTravelProjectileAttack	changed	Add the actor target coordinates directly to the spawn point and remove the one-use vector helper.
+SceneActors_UpdateAnchoredReaction	left	direct flag write changes mask load and address reuse. animation API accepts the resource address as int
+SceneActors_UpdateSwarmAttack	left	typed pointer addition matches the random lookup but rotates the later tick reload from r3 to r1
+NidhoggrDuel_SelectAttackAnimation	changed	Use typed pointer addition to select the next sample from the random table.
+NidhoggrDuel_UpdateIdle	left	direct operator loads the field before the ROM mask, even with reversed operands
+NidhoggrDuel_UpdateGridAttack	left	direct operator loads the field before the ROM mask, even with reversed operands
+NidhoggrDuel_UpdateElevatedGridAttack	left	direct write and alias removal change flag-load order and stage allocation
+NidhoggrDuel_UpdateDamageHold	left	direct operator loads the field before the ROM mask, even with reversed operands
+NidhoggrDuel_UpdateDamageRecovery	left	direct operator loads the field before the ROM mask, even with reversed operands
+NidhoggrDuel_UpdateStaggerState	left	direct operator loads the field before the ROM mask, even with reversed operands
+NidhoggrDuel_UpdateDeathState	left	direct flag write and single actor pointer change the retained stage base and mask order
+NidhoggrDuel_UpdateHiddenState	left	direct operator loads the field before the ROM mask, even with reversed operands
+NidhoggrDuel_UpdateIdleState	left	direct operator loads the field before the ROM mask, even with reversed operands
+NidhoggrDuel_UpdateAnimationNineState	left	direct position assignment changes transform-base lifetime and direct flag write moves the mask
+NidhoggrDuel_UpdateAnimationElevenState	left	direct operator loads the field before the ROM mask, even with reversed operands
+NidhoggrDuel_UpdateAlternateIdleState	left	direct operator loads the field before the ROM mask, even with reversed operands
+NidhoggrDuel_UpdateRandomAnimationState	left	direct operator loads the field before the ROM mask, even with reversed operands
+NidhoggrDuel_UpdateAnimationThreeState	left	direct operator loads the field before the ROM mask, even with reversed operands
+NidhoggrDuel_UpdateFastAnimationThreeState	left	direct operator loads the field before the ROM mask, even with reversed operands
+NidhoggrDuel_SelectNextAction	left	both direct and guard versions merge action tails that have distinct ROM addresses
+NidhoggrDuel_TryStartDamageReaction	left	direct flag write changes mask and field address reuse across the death branch
+NidhoggrDuel_UpdateWaitAction	left	single pointer eliminates the ROM copy used by the next-animation and timer fields
+NidhoggrDuel_UpdateActionTwo	left	single pointer shortens the ROM entry and wait transition sequence by two instructions
+NidhoggrDuel_UpdateDeathAction	left	single pointer shortens the ROM entry and wait transition sequence by two instructions
+NidhoggrDuel_UpdateAttackAction	left	single pointer and guard change the delay and timer register bindings
+NidhoggrDuel_UpdateRecoveryAction	left	single pointer changes which pointer feeds the wait state and timer update
+NidhoggrDuel_UpdateDamageAction	left	single pointer and guard eliminate the second ROM actor base
+ContactActor_HideSlot	left	direct field spelling folds the collider-relative halfword address into the slot offset
+ContactActor_UpdateRoaming	left	one random helper plus direct flags changes the order of sample reads and the mask load
+ContactActor_UpdateAwaitHide	left	direct flag store moves the mask after the collider load
+ContactActor_UpdateInactive	left	direct flag store moves the mask after the collider load
+CountBats_ApplyHealthContact	left	direct mask and state stores change order and register assignments
+CountBats_InitializeSlot	left	direct palette call loads the constant before setting its graphics argument
+CountBats_HideSlot	left	direct flag store differs and the return type is also declared in two caller units
+CountBats_UpdateAdvance	left	direct fields eliminate the common ROM position and velocity bases
+CountBats_Update	left	inlining the palette bank pointers changes evaluation order before interpolation
+NidhoggrDuelMinion_SetFlags	left	out-of-line ROM function with its own eight-byte body
+NidhoggrDuelMinion_ClearFlags	left	out-of-line ROM function with its own eight-byte body
+NidhoggrDuelMinion_GetFlags	left	out-of-line ROM function with its own eight-byte body
+NidhoggrDuelMinion_ApplyHealthContact	left	removing saved loses the high register holding the actor across calls. a typed position pointer changes its meaning
+NidhoggrDuelMinion_Deactivate	left	direct field spelling flattens the ROM collider-relative halfword address
+NidhoggrDuelMinion_UpdateAppearing	left	direct flags removes a branch-and-link to the separate ROM setter
+NidhoggrDuelMinionPool_Update	left	inlining palette arguments moves the destination address calculation before the bank addresses
+NidhoggrDuelOrb_BeginExpansion	left	direct and chained stores move the reset zero earlier than the expansion state value
+CollisionReaction_RecordImpact	left	direct flag test and field transfer change mask order and register bindings
+ActorExtension_ResetState	left	void return changes the prologue and body allocation. ROM leaves the actor in r0
+ActorResource_IsBelowSelectedLimit	left	indexed input collapses the separate ROM load-and-compare paths
+ActorResource_ClampDecrease	left	indexed limit collapses separate subtraction and comparison paths in the ROM
+ActorMovement_CanReachTarget	left	using one position pointer changes its allocation across the second cell lookup
+SabataPosition_SaveSelectedPoint	left	direct and guard copies calculate the destination before loading the source pointer
+SceneActors_UpdateConvergingParticles	left	single particle pointer changes the loop-held base and saves fewer registers
+SceneActors_SpawnConvergingParticle	left	single particle pointer and common random reads change the particle and random registers
+SceneActors_EmitRandomBursts	left	ordinary pointer or direct table use moves random loads and changes loop allocation
+sub_0817A918	left	using the parameter directly collapses the second navigation position base
+Sabata_ConfigureAttackCollider	left	direct mask load follows the field load and moves the ROM branch padding
+SceneActors_UpdateTransitionToState14	left	direct state write loads the constant after computing the field address
+SceneActors_UpdateTransitionToState15	left	direct state write loads the constant after computing the field address
+SceneActors_UpdateTransitionToState16	left	direct state write loads the constant after computing the field address
+ActorEffect_StepTurn	left	direct direction access and state assignment change register lifetimes across turns
+SabataState_UpdateDepletedState	left	one actor view and direct state store eliminate a ROM base copy
+SabataState_UpdateRandomAnimation	left	sharing the turn call removes a distinct ROM call site and changes the entry store
+SabataState_UpdateSelectedAnimation	left	sharing the turn call removes a distinct ROM call site and changes the entry store
+SabataState_BeginReverseAnimation	left	joining restart arms removes a separate ROM call and changes allocation
+Sabata_WaitBeforeRestart	left	direct state store and one actor pointer move the reset and timeout values
+Sabata_WaitForAttackActivity	left	direct state store and one actor pointer change the two ROM address bases
+SceneActorState_UpdateAnimationRequest	left	direct state write loads the value after address calculation
+Sabata_WaitForPendingAttackEvent	left	direct state store and one actor pointer eliminate the ROM base copy
+SabataState_UpdateTrigger	left	direct state store and one actor pointer eliminate the ROM base copy
+SabataState_UpdateConditionalTrigger	left	direct state write loads the value after address calculation
+Sabata_UpdateHitJitter	left	both direct masks load after the flag word, opposite the ROM
+Sabata_UpdateRemovalSequence	left	direct mask store changes flags register allocation and instruction order
+Sabata_UpdateTimedAnimation	left	direct operations change mask load and callback-state register allocation
+Sabata_UpdateTimedResponse	left	direct operations change mask load and callback-state register allocation
+Sabata_UpdateChargePaletteSequence	left	direct flags write changes mask load and actor address reuse
+Sabata_UpdateSongStopTransition	left	direct mask and removing the no-op case change mask order and switch generation
+sub_0817F330	left	direct direction field and merged playback call remove separate ROM argument setup
+Sabata_AdvanceStepFromScript	left	direct mode and lock writes change source order and register allocation after transitions
+NidhoggrEffect_InitPool	changed	Derive the loop bound from the position array, which removes the cast on the loop counter.
+Nidhoggr_CreateFallingAttackTrail	left	direct callbacks interleave address loads and stores. the ROM loads both callbacks first
+Nidhoggr_CreateFallingAttackGroundBurst	left	direct callbacks interleave address loads and stores. the ROM loads both callbacks first
+Nidhoggr_CreateThreePointBurst	left	recovered coordinate fields and direct local access change stack stores and induction code
+Nidhoggr_CreateLowerSweepBurst	left	recovered coordinate fields and direct local access change stack stores and induction code
+Nidhoggr_CreateUpperSweepBurst	left	recovered coordinate fields and direct local access change stack stores and induction code
+Nidhoggr_CreateBurstEffects	left	direct sprite position and callback writes change field address reuse and load order
+EffectPool_CreateTimedEffect	left	direct callbacks interleave address loads and stores. the ROM loads both callbacks first
+SceneEffectPool_AllocateSlot	left	direct bitmap indexing changes the occupied-word base and loop allocation
+Nidhoggr_UpdateDetachedAttackEffect	left	direct collider write folds the field offset and loads the mask later
+Nidhoggr_CreateAttachedAttackEffect	left	direct callbacks and position fields change callback load order and position store encodings
+SceneAnimation_UpdateSlotSequenceFourHide	left	subscript folds the flags offset into the array base, opposite the ROM
+SceneAnimation_UpdateSlotSequenceSixHide	left	subscript folds the flags offset into the array base, opposite the ROM
+SceneAnimation_UpdateSlotSequenceEightHide	left	subscript folds the flags offset into the array base, opposite the ROM
+Nidhoggr_HidePartWithExplosion	left	direct flag and coordinate operations alter array addressing and stack layout
+Nidhoggr_InitSuspendedObject	left	direct zero moves the registers used for the later collider call
+Nidhoggr_SelectRandomPart22Animation	left	direct indexed field changes offset folding and sample register allocation
+Nidhoggr_SelectRandomPart23Animation	left	direct indexed field changes offset folding and sample register allocation
+Nidhoggr_SelectRandomPart22AlternateAnimation	left	direct indexed field changes offset folding and sample register allocation
+Nidhoggr_SelectRandomPart23AlternateAnimation	left	direct indexed field changes offset folding and sample register allocation
+Nidhoggr_UpdatePartSequences	changed	Name the animation states from the ROM dispatcher and express each wait as the first frame that allows the transition.
+Nidhoggr_ShufflePartOrder	left	direct table lookup moves the base load past the initialization loop
+Nidhoggr_ActivateRandomPart	left	break and counted loop versions change the loop exit and back-edge layout
+Nidhoggr_InitFirstPhaseParts	left	explicit final index changes the post-loop load and the second induction variable
+Nidhoggr_UpdateSlowReturn	left	collapsed velocity conditions and removed stores change separate ROM paths
+Nidhoggr_UpdateFastReturn	left	removing the assignment and repeat test removes ROM operations
+Nidhoggr_UpdateTimedAttackSequence	left	direct test moves the mask load after the global flag load
+Nidhoggr_UpdateDepartureTransition	left	removing the overwritten depth store changes the ROM store sequence
+Nidhoggr_CheckActivationTriggers	changed	Use QueueMessage and its values field. Read the command halfword unsigned as the ROM does.
+Nidhoggr_UpdateCutscene	left	direct phase reads and count expression change compiler reloads in the cutscene loop
+Nidhoggr_Init	left	shared zero-fill and direct maximum store change stack allocation and call setup
+Nidhoggr_CreateCutscene	left	ROM stores the X halfword three times and shortening the stores changes the bytes
+DamageNumberDisplay_ShowDefaultSize	left	direct stores and aggregate initialization change the stack vector and parameter setup
+Math_ClampAroundCenter	left	plain bounds or separate returns change the shared assignment and epilogue
+Math_ClampAngleAroundReference	left	plain bounds change the shared assignment after angle unwrapping
+Math_ApproachAngleByHalf	left	quoted unsigned shortcut is already a signed bounds check in current matching source
+Math_ApproachAngleByQuarter	left	quoted unsigned shortcut is already a signed bounds check in current matching source
+Math_ApproachAngleByEighth	left	quoted unsigned shortcut is already a signed bounds check in current matching source
+Math_ApproachAngleBySixteenth	left	quoted unsigned shortcut is already a signed bounds check in current matching source
+Math_ApproachAngleByFrameCount	changed	Use the shared angle unwrap and name the fractional precision, minimum step and snap threshold.
+Math_ApproachShortArrayByQuarter	left	quoted unsigned shortcut is already a signed bounds check in current matching source
+Math_ApproachShortArrayByEighth	left	quoted unsigned shortcut is already a signed bounds check in current matching source
+Math_ApproachShortArrayBySixteenth	left	quoted unsigned shortcut is already a signed bounds check in current matching source
+ScalarApproach_ApplyProfileArray	left	using parameters directly changes pointer liveness and the zero-count branch layout
+Math_ApproachAngleArrayByHalf	left	quoted unsigned shortcut is already a signed bounds check in current matching source
+Math_ApproachAngleArrayByQuarter	left	quoted unsigned shortcut is already a signed bounds check in current matching source
+Math_ApproachAngleArrayByEighth	left	quoted unsigned shortcut is already a signed bounds check in current matching source
+Math_ApproachAngleArrayBySixteenth	left	quoted unsigned shortcut is already a signed bounds check in current matching source
+sub_0819B69C	left	using parameters directly changes which pointers stay live across Div and the loop latch
+Hresvelgr_ApproachArrayHalf	left	direct signed division changes arithmetic and direct sign-aware shifts change parameter allocation
+Hresvelgr_ApproachArrayQuarter	left	direct signed division changes arithmetic and direct sign-aware shifts change parameter allocation
+Hresvelgr_ApproachArrayEighth	left	direct signed division changes arithmetic and direct sign-aware shifts change parameter allocation
+Hresvelgr_ApproachArraySixteenth	left	direct signed division changes arithmetic and direct sign-aware shifts change parameter allocation
+ScalarApproach_ApplyAngleProfileArray	left	using parameters directly changes pointer liveness and the zero-count branch layout
+Hresvelgr_SetPartApproachMotion	left	direct call evaluates the stack address before the target load and direct coordinates change the vector stores
+Hresvelgr_SelectPlayerAnimation	left	indexed ROM presets remove the stack table and separate animation and palette paths
+ColliderActor_InitBodyCollider	left	direct rotation stores flatten offsets used by the ROM
+Hresvelgr_GetTravelTarget	left	single actor pointer moves the incoming actor copy before the output pointer copy
+SceneMover_SetSideTarget	left	single anchor pointer changes register binding and a shared setter collapses separate coordinate paths
+Hresvelgr_TryStartReaction	left	single actor pointer changes live bases between damage and saved-state branches
+OffsetActor_UpdateRepeatedAnimation	left	removing the actor alias changes the ROM base copy and register allocation
+OffsetActor_UpdateAnimationSequence	left	removing the actor alias changes the ROM base copy and register allocation
+OffsetActor_UpdateExtendedAnimationSequence	left	removing the actor alias changes the ROM base copy and register allocation
+Hresvelgr_UpdateTerrainManeuver	left	removing the actor alias changes the ROM base copy and register allocation
+OffsetActor_UpdateFacingWait	left	single actor pointer changes the shared tail and switch branch offsets
+Hresvelgr_UpdateActionTwoRequest	left	removing the actor alias changes the ROM base copy and register allocation
+ActorAction_PlayDescentSequence	left	ROM calls both entry reset functions and keeps a second actor base
+ActorAction_PlayTetherSequence	left	ROM calls both entry reset functions and keeps a second actor base
+Hresvelgr_UpdateRepeatedCharge	left	removing the actor alias changes the ROM base copy and register allocation
+Hresvelgr_UpdateOpeningAttackCycle	left	removing the actor alias changes the ROM base copy and register allocation
+Hresvelgr_UpdateAttackCycle	left	removing the actor alias changes the ROM base copy and register allocation
+Hresvelgr_UpdateActionTwentySevenRequest	left	removing the actor alias changes the ROM base copy and register allocation
+HresvelgrState_Hold37	left	removing the actor alias changes the ROM base copy and register allocation
+ActorAction_FinishRecoveryAnimation	left	removing the actor alias changes the ROM base copy and register allocation
+HresvelgrState_Hold35	left	removing the actor alias changes the ROM base copy and register allocation
+Hresvelgr_BeginLinkedAnimation	left	single actor pointer removes the preserved base for the reward call and the linked field has a second unit user
+ActorAnimation_ResetSequence	left	constant table index removes the ROM field read, index scaling and addition
+Hresvelgr_UpdateHazardVisit	left	direct flags and one actor base change early mask load and repeated phase address calculations
+ActorAction_UpdateDirectionalAnimation	left	direct flags load after the field address and reuse a different base
+sub_0819F4D8	left	direct axes remove the shared coordinate address and change the second loop induction
+DirectionBurst_EmitOffset	left	direct coordinates and one emission change branch and parameter setup
+DirectionBurst_EmitStaggeredLine	left	direct coordinates and one emission change loop shape and call sites
+Hresvelgr_UpdateRandomVolleyPhase	left	direct masks and unsigned sample arithmetic change allocation and modulo instructions
+Hresvelgr_UpdateRecoveryPhase	left	typed completion alone preserves truncation but the plain flag write changes order
+Hresvelgr_UpdateFacingActionPhase	left	direct flag write loads the field before the ROM mask
+OffsetActor_PlayTargetSequence	left	direct flag and one actor base change saved registers and addressing
+OffsetActor_PlayBoundarySequence	left	direct boundary test and mask store change flags address reuse
+Hresvelgr_UpdateTargetMotion	left	direct flag write changes reload and instruction order even with typed completion
+Hresvelgr_PlayAscentSequence	left	direct argument moves the speed load after address setup and direct fields split the ROM vector stores
+Hresvelgr_UpdateAlternatingOrbit	left	direct flag write loads the field before the ROM mask
+Hresvelgr_PlayNearestPointTravel	left	one actor pointer changes call argument liveness before the final travel test
+Hresvelgr_EmitRandomMotionBurst	left	plain random table changes indexing order and burst-loop allocation
+Hresvelgr_UpdateOscillatingMotionBurst	left	typed random pointer and single actor change the burst loop and saved actor binding
+Hresvelgr_BeginRestAnimation	left	direct flag write loads the field before the ROM mask
+Hresvelgr_UpdateTimedPose	left	single actor pointer and direct flags change the post-switch store base
+ActorReaction_BeginCollisionPhase	left	direct flag write loads the field before the ROM mask
+Hresvelgr_UpdateFlaggedMotionBurst	left	typed random pointer and single actor change the burst loop and saved actor binding
+HresvelgrEffectPool_UpdateActiveEntries	left	ROM actually calls CpuSet on the local before entering the traversal
+HresvelgrMotion_Create	left	typed lookup preserves address shape but changes later reloads. typed choice moves value truncation before its call
+Hresvelgr_UpdateMotionEntry	left	embedded sprite and sequence match in scope but migrating their shared fields requires other translation units
+HresvelgrMotion_SetEnabled	left	direct vector copy changes source and destination setup around the motion call
+Hresvelgr_EmitImpactExplosions	left	direct fields and jitter subtraction change the burst stack stores and register allocation
+Hresvelgr_UpdateFallingProjectile	left	direct position updates flatten offsets and change height lookup allocation
+Hresvelgr_ResetMotionState	left	direct collider and position updates flatten offsets and change register use
+Hresvelgr_UpdateFallingMotion	left	direct collider and position updates flatten offsets and change register use
+TimedEffect_UpdateShutdown	left	direct collider write changes mask timing and the field address
+Hresvelgr_UpdateMovingProjectile	left	direct ROM table lookup removes the compiled stack copy and indirect-addressing path
+Hresvelgr_InitializeFallingActor	left	direct frame store changes the frame immediate load and sprite address reuse
+DamageNumberDisplay_ShowWithDefaultScale	left	direct field writes change stack layout and call parameter setup
+Vanargand_UpdatePaletteTransition	left	shared fade path collapses separate ROM cases, register lifetimes and palette moves
+PositionedEffect_InitContactCollider	left	both direct field forms move the immediate direction after address calculation
+PositionedEffect_InitRadialAttackColliders	changed	Use ContactPosition for both the initial height and radial offset, then remove the unused union.
+ScreenPalette_UpdateTransition	changed	Use the preceding bank as the blend target in both phases and preserve the palette reload for the final copy.
+Vanargand_TestProjectedHorizontalRange	left	direct destination access moves the result address before the destination field address
+Vanargand_GetTargetLateralDistance	left	direct destination access moves the result address before the destination field address
+Camera_UpdatePlayerBlendOffset	left	direct vector fields change the stack layout and width of intermediate stores
+Vanargand_SetPendingCue	left	direct OR reverses the ROM load order for mask and flags
+Vanargand_InitPartCollider	left	direct direction store moves the immediate load past collider address setup
+Vanargand_UpdateMode2	left	one actor pointer removes a ROM base copy and changes field register allocation
+VanargandPair_RunSelectionScript	left	direct animation and a single actor change the state store order and preserved base
+VanargandPair_DispatchTransitionCommands	left	plain for loop changes loop entry and compiler jump table layout. trigger is a shared byte view
+VanargandPair_ApplyPairTransition	left	normal switch and one actor alter the dispatch table and shared action tails
+VanargandPair_RequestPairReaction	left	direct mask changes the first flag test and the allocation used by later tests
+Vanargand_UpdatePairEntry	left	one actor pointer removes a ROM base copy and changes field register allocation
+VanargandPair_UpdateDelayedPairState	left	one actor pointer removes a ROM base copy and changes field register allocation
+Vanargand_UpdateTimedMode4	left	one actor pointer removes a ROM base copy and changes field register allocation
+Vanargand_UpdateTimedMode5	left	one actor pointer removes a ROM base copy and changes field register allocation
+Vanargand_UpdateTimedMode6	left	one actor pointer removes a ROM base copy and changes field register allocation
+Vanargand_UpdateModeCycle	left	one actor pointer removes a ROM base copy and changes field register allocation
+Vanargand_UpdateTimedMode10	left	one actor pointer removes a ROM base copy and changes field register allocation
+VanargandPair_UpdateActivePairState	left	one actor pointer removes a ROM base copy and changes field register allocation
+Vanargand_UpdateVariantEntry	left	one actor pointer removes a ROM base copy and changes field register allocation
+Vanargand_UpdateTargetFlagTransition	left	direct status test changes mask-first load and case branch order
+Vanargand_UpdateProximityTransition	left	single actor cast view and guard change the variant field base and register lifetime
+Vanargand_UpdateTimedMode13	left	one actor pointer removes a ROM base copy and changes field register allocation
+VanargandPair_ResetPairMode	left	one actor pointer removes a ROM base copy and changes field register allocation
+ActorSoundPhase_UpdateStop	left	one actor pointer removes a ROM base copy and changes field register allocation
+Vanargand_UpdateTimedAlternateTransition	left	using p changes the variant-address register and shared action stores
+Vanargand_UpdateQueuedActionTransition	left	one actor pointer removes a ROM base copy and changes field register allocation
+Vanargand_UpdateMode25Transition	left	one actor pointer removes a ROM base copy and changes field register allocation
+ActorSoundPhase_EnterPhase21	left	one actor pointer removes a ROM base copy and changes field register allocation
+ActorSoundPhase_StartFlaggedAnimation	left	direct flag store changes field address and mask order
+Vanargand_UpdateSequencedPairAttack	left	one actor pointer removes a ROM base copy and changes field register allocation
+Vanargand_UpdateSynchronizedPairAttack	left	one actor pointer removes a ROM base copy and changes field register allocation
+Vanargand_UpdateChargedPairAttack	left	one actor pointer removes a ROM base copy and changes field register allocation
+sub_081AA330	left	direct flag store changes field address and mask order
+ActorSoundPhase_StartTimedAnimation	left	combined mask removes distinct ROM mask materialization
+Vanargand_UpdateDelayedPartAnimation	left	direct flag and phase writes change store order and allocation
+Vanargand_UpdateStateCallback	left	direct pause mask moves the literal after the global flag load
+Vanargand_UpdateAnimationAndTargets	left	one actor base and direct flags change vector addressing, mask order and loop allocation
+HresvelgrChild_Init	left	typed animation and parent palette recover the offsets but extend the zero value across earlier calls and change the stack frame
+Vanargand_InitSpriteGroup	changed	Use SpriteRenderResource and the parent palette bank directly. Clear each sprite position with ZeroFill8.
+SceneAnimation_SelectSequence	left	direct store changes immediate order and addressing for active state
+Vanargand_InitTransientEffect	left	direct sprite position splits the ROM vector stores and changes sprite register allocation
+VanargandCombat_InitializeContact	left	direct test moves the mask after the flags read
+VanargandCombat_Deactivate	left	direct test and finished field remove a preserved pointer and reorder stores
+VanargandCombat_BeginPlayerRelease	left	direct OR changes the mask load order
+SceneBurstActor_UpdateTimedBurst	left	direct coordinates and mask change stack and position base allocation
+Vanargand_UpdatePartLunge	left	direct actionEntered reads change the kept byte address and jump table code
+Vanargand_UpdatePartFlashFade	left	direct mask changes the initial flags load order
+Vanargand_UpdatePartRecovery	left	direct masks change two independent flag load orders
+Vanargand_UpdatePartLeap	left	ROM initializes the local speed vector and falls through into completion
+Vanargand_UpdatePartRevealFade	left	direct animation resource argument moves resource load relative to sequence address setup
+Vanargand_UpdatePartFadeOut	left	direct mask changes the initial flags load order
+PairedSceneActor_UpdateHalves	left	direct mask changes which values are moved out of the update loop
+Vanargand_CreatePartController	left	direct global store eliminates the ROM address held across three calls
+PairedSceneActor_ApplyToHalf	left	direct mask changes branch-local address setup and code generation
+Vanargand_IsEitherComponentFlag40Set	left	direct masks change the ROM test ordering and flag registers
+PairedSceneActor_ApplyToActiveHalf	left	closed switch cases change branch targets and keep a different shared return stub
+Vanargand_GetComponentWithFlag10	left	direct masks change the ROM test ordering and flag registers
+VanargandProjectile_OnContact	left	direct mask moves the literal after the stat reward flags load
+VanargandProjectile_UpdatePositionTrail	left	ordinary subscripts change reload register selection for the store
+VanargandProjectile_UpdateRadialTrail	left	direct vector add changes which address is retained across stores
+PooledController_ActivateIdleSlots	changed	Rename to VanargandProjectilePool_BeginIdleExpiry after checking the state 3 dispatcher.
+VanargandAfterimagePool_Update	left	one slot cursor removes the ROM address calculation for the callback argument
+ActorEffect_SpawnRandomizedBurst	left	shared debris creation removes the separately compiled variant call and argument setup
+ActorEffect_SpawnBurstAtAnchor	left	shared debris creation removes the separately compiled variant call and argument setup
+ScreenLayers_ShowPair	left	direct display mode bits change the branch and global load sequence
+ScreenLayers_HidePair	left	direct display mode bits change the branch and global load sequence
+ActorDisplay_RefreshScreenLayer	left	one layer call removes separately compiled offset calculations and setup
+ActorEffect_SpawnOffsetEffect	left	shared zeroing and void result change branch setup and the ROM epilogue
+ActorMotion_AdvanceTowardScreenTarget	left	direct fields change the retained position and screen addressing bases
+SceneMover_ApproachScreenX	left	direct fields change the retained position and screen addressing bases
+SceneMover_StepPastScreenX	left	one actor pointer changes the two live copies used around the screen coordinate calculation
+VanargandHead_UpdateIdleDisplay	left	single actor and direct sample change register lifetimes and reloads through display calls
+VanargandHead_UpdatePlayerFollowingDisplay	left	direct position and screen fields change address reuse across display calls
+VanargandHead_UpdateMovingDisplay	left	single actor and direct sample change register lifetimes and reloads through display calls
+VanargandHead_UpdateDelayedMovement	left	single actor and direct sample change register lifetimes and reloads through display calls
+VanargandHead_UpdateLeftDeparture	left	single actor and callback assignment change saved pointer and callback load order
+VanargandHead_UpdatePastEdgeDeparture	left	single actor and callback assignment change saved pointer and callback load order
+VanargandHead_UpdatePeriodicEffectAction	left	single actor changes the saved update pointer and subsequent reload decisions
+VanargandHead_UpdateHitSensitiveDeparture	left	single actor changes register allocation across the distinct update and hit paths
+VanargandHead_UpdatePaletteDispersal	left	single actor changes field bases, stack allocation and preload order during palette dispersal
+SceneMover_InterpolateScreenX	left	one actor pointer changes the captured limit and comparison registers
+VanargandHead_UpdateEndingScene	left	constant flip mask and direct foreground writes change embedded animation allocation
+VanargandHead_UpdateTransitionDisplay	left	constant flip mask changes sequence state and callback register allocation
+VanargandHead_InitCollider	left	direct category argument changes the timing of the packed collider parameter loads
+VanargandHead_InitSecondaryCollider	left	consolidating X and naming the collider type matches but the callback signature and shared collider layout still need recovery
+VanargandHead_OnTargetContact	left	joining the positive-amount tests changes the sound branch shared by duration outcomes
+VanargandHead_OnEffectMotionComplete	left	direct value changes the order of the zero and one materialization
+SpriteGroup_RemoveSlot	left	direct bit expression changes the active-mask and collider load order
+sub_081F25A4	left	direct flags expression moves the ROM mask after the field address
+SpriteGroup_UpdateExpiringSlot	left	direct flags expression moves the ROM one after the field load
+SpriteTrail_InitCollider	left	direct category argument changes the packed position and callback setup
+SpriteTrail_InitRenderCollider	left	direct category and common X change the position store width and argument order
+Ratatosk_FindPointFarthestFromPosition	changed	Use a while loop after initializing the search index and return the selected movement point without a result pointer.
+sub_081F348C	left	direct struct copy reverses the two input registers of the ROM address add
+SceneActorAnimation_UpdateSwoopMotion	left	removing the second actor pointer changes the preserved actor and scale registers
+Ratatosk_UpdateTimedAttack	left	direct flags store moves the ROM mask load past the field address
+Ratatosk_UpdatePointEffectAnimation	left	direct flags store moves the ROM mask load past the field address
+Ratatosk_UpdateShrinkingAnimation	left	direct member access needs to migrate the shared byte array consumed by animation callers
+Ratatosk_UpdateFadeIn	left	direct member access needs to migrate the shared byte array consumed by animation callers
+Ratatosk_BeginDirectionalReaction	left	one actor pointer changes the register kept across animation calls
+Ratatosk_UpdateOrbitingParticlePose	left	direct flags store and buffer type change the offset setup for the orbiting particle
+Ratatosk_UpdateTimedPose	left	removing the actor alias changes the preserved register at the timer comparison
+Ratatosk_UpdateTimedPoseVariant	left	removing the actor alias changes the preserved register at the timer comparison
+SceneActor_BeginTimedAnimation	left	one actor pointer and a direct flag store change the animation operand setup
+Ratatosk_UpdateReactionAnimation	left	one actor pointer changes which register survives the animation call
+Ratatosk_UpdateDecayingShake	left	using subtraction to express the complementary quadrant changes the angle instruction order
+sub_081F62A8	left	direct actor and facing accesses change the branches and registers for the distance update
+SceneActor_UpdateDirectionalTrigger	left	one actor pointer changes the register lifetimes across the directional checks
+SceneActor_UpdateState24AndConditionalReturnCommand	left	typed state access removes the address and mask setup in the ROM
+AnimationActor_ProcessKeys	left	array subscript and single actor pointer change table-address and key operand order
+PreviewActor_UpdateHeading	left	one actor pointer changes the preserved register for the second heading read
+Ratatosk_UpdateDirectionalTrigger	left	one actor pointer changes the register lifetimes across the directional checks
+Ratatosk_UpdateArenaCheckedSequence	left	one actor pointer changes the register kept across arena and animation calls
+Ratatosk_UpdateSunOrbPlacement	left	direct actor access and a separate orb parameter remove ROM field reloads
+AnimationActor_UpdateRepeatedAttack	left	one actor pointer changes the register kept across the repeated attack call
+SceneSong_EnterAndWait	left	one actor pointer changes the register kept across the song call
+Ratatosk_UpdateFlagWaitState18	left	typed state access drops the ROM mask setup and changes the leaf epilogue
+PreviewActor_ReplaceProjectileTowardPlayer	left	direct struct targets change the stack layout and copy instruction order
+Ratatosk_InitFrontCollider	left	direct coordinate additions change the live base register across all three adds
+Ratatosk_UpdateAnimatedPosition	left	one actor pointer changes the register kept across the two animation calls
+sub_081FB7D8	left	direct wrapped subtraction changes the branch shape and reused offset register
+sub_081FB80C	left	direct flag set moves the ROM bit load after the member load
+OverlaySlot_Initialize	changed	Rename to Ratatosk_InitSmallParticle and use ZeroFill8 for velocity.
+Ratatosk_UpdateParticleFallAndWander	left	direct flag operation moves the ROM bit load and changes where the config base is retained
+OverlaySlot_InitializeExtended	changed	Rename to Ratatosk_InitAnimatedParticle and use ZeroFill8 for velocity.
+SpritePool_InitEntry	changed	Use the shared eight-byte fill for the heading vector and remove the private CpuSet wrapper.
+VanargandParticle_UpdateManager	left	one slot cursor changes the registers retained for the update callback and sprite
+VanargandParticle_Emit	left	removing the tests also removes two ROM Mod calls and the conditional branches
+Background_Update	left	sharing the layer-mask calculation hoists it before the frame test and removes one ROM copy
+Background_Initialize	left	removing the overwritten stores or direct map-mode test changes the initialization schedule
+Background_CreateFromScript	left	the typed fallback reader emits a separate zero assignment where the ROM reuses the null result
+Background_LoadMapsFromScript	left	the map record holds relative integer fields and the loader is registered with a nonvoid signature
+Background_LoadMapFromScript	left	chaining the keyword cases removes the ROM found flag and its branch
+ScrollingBackground_CreateFromScript	left	the typed fallback reader adds zero stores at each missing operand
+Palette_SetPendingFlags	left	the ROM palette update calls this separate flag setter
+Palette_ClearPendingFlags	left	the ROM palette update calls this separate flag clearer
+Palette_TestPendingFlags	left	the ROM palette update calls this separate flag predicate
+Palette_ApplyOverlayBlend	left	the ROM palette update calls this separate forwarding function
+Palette_InitializeFromScript	left	direct flag tests merge mask and field reads that the ROM keeps separate
+Palette_SetBrightnessMode	left	direct member access combines the transition offset with the mode offset
+Palette_GetBrightness	left	direct member access combines the transition offset with the brightness offset
+ScanlinePresentation_UpdateNoise	left	direct amplitude read changes the signed load and loop-address register
+ScanlinePresentation_Destroy	left	a single loop removes four distinct ROM removal call sites
+PaletteSet_Create	changed	Convert the update and destroy callbacks to the function-pointer type accepted by Task_SetCallbacks.
+BatFlockBat_Initialize	left	direct zero initialization eliminates the ROM halfword reload from the stack
+BatFlockBat_UpdateAnimation	left	direct sprite access changes the frame command address setup and the position store base
+BatFlockBat_ApproachTarget	left	one position and table view changes address calculations across the heading calls
+BatFlockBat_ConvergeOnTarget	left	one position and table view changes address calculations across the heading calls
+BatFlockBat_HomeToTarget	left	one position and table view changes address calculations across the heading calls
+Shadow_UpdateTerrain	left	direct field access changes the position and flag bases kept across terrain lookup
+ShadowTask_Create	changed	Convert the terrain shadow callbacks to the function-pointer type accepted by Task_SetCallbacks.
+ScaledShadow_Update	changed	Name the low height nibble, its fixed-point shift, and the two slope directions in the terrain owner header.
+ScaledShadowManager_Create	changed	Convert the scaled shadow callbacks to the function-pointer type accepted by Task_SetCallbacks.
+ScaledShadow_Initialize	left	using one sprite base changes the ROM priority store from the object base to the sprite base
+ScaledShadow_SetGraphic	left	direct sprite access changes the saved base register and the frame store
+ShadowRegistry_CreateTask	left	removing callback casts leaves incompatible function types and the registry still needs a pointer conversion
+ShadowRegistry_Create	left	direct position address changes the ROM struct-copy destination and register lifetime
+ShadowRegistry_SetEntryMode	left	reading the stored mode introduces a reload where the ROM narrows the original argument
+ImpactBurstManager_Update	left	one particle pointer and timer tail change the preserved bases and timing stores
+ImpactBurstManager_Initialize	left	direct zero stores remove the ROM stack position record and whole-object copy
+ImpactBurst_Create	changed	Name the alternate sprite resource, the recolor, and the different sequence in the impact-burst configuration header.
+ImpactBurst_EmitOffset	left	typed random-table arithmetic changes the ROM base register before the byte load
+PaletteLevels_Update	left	void dispatch changes the callback and object registers and an explicit result adds a return path
+PaletteLevels_Create	left	the exported creator takes the registry arguments and its callbacks have different signatures
+FloatingItemEffect_UpdateFlight	left	direct argument and index access change the target load order and signed interpolation
+LinkedWidgetSet_Init	left	initializing the origin with C stores removes the ROM stack fill call
+Weather_TestFlags	left	the ROM weather state routines call the separate predicate
+Weather_UpdateTilemapScroll	changed	Convert the two camera halfwords to signed coordinates where they are read.
+sub_08017684	left	direct calls recompute the sprite pointer address at different instructions
+Weather_ClearEffects	left	direct sprite removal moves the address calculation inside the active branch
+WeatherParticles_Update	left	consistent sprite access changes when the ROM computes the sprite address
+Weather_SpawnTerrainParticles	left	direct table and sprite expressions change ray endpoint load and update order
+Weather_StormEnd	left	direct storm flag clear reverses the ROM mask and destination order
+Weather_Update	left	direct timer access changes the ROM split state displacement and member store
+Weather_GetTypeFromScript	changed	Declare the no-argument query correctly and drop the unused forwarded script parameter.
+PaletteCycle_UpdateEntry	left	selecting palettes after stepping the cycle removes the ROM branch-specific field reads
+PaletteBlend_AddFromScript	left	flat palette indexing and a defined return change the address operand and epilogue
+CircleWindow_Create	changed	Name the normal and alternate scheduler lists and the verified size of the circle window object.
+PaletteFrames_Create	changed	Convert the palette frame callbacks to the function-pointer type accepted by Task_SetCallbacks.
+SceneCommands_Fade	left	direct mode selection moves the constant load after the script argument read
+SceneCommands_FadePalette	left	direct mode selection and mask initialization change the argument load order
+SceneCommands_BlendPalette	left	direct mode selection changes the preserved pending palette-command registers
+SceneArc_UpdateSlot	left	sharing the position and height reads changes their placement across the terrain and sound calls
+SceneArc_Create	left	direct projection expression changes the operand loads and destination register pairing
+ProjectedDisplay_Initialize	left	removing the second position copy deletes a distinct ROM store after relocation
+BackgroundFlash_UpdateDisappearing	left	direct display flags statements add a reload and change the ROM branch sequence
+TemporaryAnimationPool_CreateEntry	left	combining the boolean argument removes one of the two ROM animation-link call sites
+StagedEffect_MarkOuterSprites	left	the ROM retains both independent entry points and their callers
+StagedEffect_MarkOuterSpritesAlternate	left	the ROM retains both independent entry points and their callers
+StagedEffect_CheckScriptCompletion	left	direct dispatch access changes the RAM base register used for pending commands
+StagedEffect_Tick	changed	Give the position union a ContactPosition member for copying into the effect sprites.
+RepeatedEffect_TickNeutral	left	hoisting the balance change before the flag test folds the ROM branch-specific balance stores
+OrbitBackground_UpdatePosition	left	sharing the camera and player interpolation removes independent ROM division paths
+OrbitBackground_Tick	left	canceling the scroll bias changes the signed shift and the argument calculation order
+OrbitBackground_Create	left	removing the callback casts leaves incompatible scheduler function-pointer types
+TetherRing_InitializeParticles	left	using one particle base changes the preserved sprite and object bases in the loop
+TetherRing_InitializeFromScript	left	removing the first proximity test deletes a ROM call and changes the sprite bases kept live
+DisplayTrack_SetScaleTrackFromScript	left	split stores match but the signed scale bytes use a shared sprite layout with 2423 dependent units
+DisplayTrack_CreateManagerFromScript	left	the scheduler prototype requires a function-pointer conversion for the display-track callbacks
+SceneParticleBurst_UpdateSlot	left	direct script sequence and graphics arguments change the read order across the previous sprite writes
+SceneParticleBurst_AllocateSlot	left	direct flag test changes the slot loop and removes the ROM predicate normalization
+SceneParticle_UpdateSlot	left	direct sequence addressing moves the graphics resource load across the index calculation
+SceneParticle_AllocateSlot	left	direct bit test removes the ROM predicate branch and changes the slot base
+SceneParticlePool_Destroy	left	direct bit test removes the normalization instructions and changes the loop branch
+SparkExplosion_EmitFrame	left	direct origin and random-table accesses change the register lifetimes in the switch arms
+SpriteEffectController_AllocateSlot	left	direct occupancy test folds the normalized predicate into the loop branch
+ScanlineScroll_AdvancePhases	left	direct speed access changes the loads used to advance the scanline phases
+PaletteFade_SetupBackground	left	passing the layer address directly changes its stack slot and the outgoing argument layout
+PaletteFade_CreateFromScript	left	the scheduler prototype requires a function-pointer conversion for these callbacks
+SceneDebris_Create	left	removing the zero case deletes a distinct path that chooses the animation handler
+ActorEffect_SpawnAtActorPos	left	direct projected-coordinate writes change the stack base and address setup for the forwarding call
+ActorParticles_CreateAtOffset	left	direct projected-coordinate writes change the stack base and address setup for the forwarding call
+SpriteEffect_CreateAtPosition	left	direct projected-coordinate writes change the stack base and address setup for the forwarding call
+SceneGroundEffect_IsBelowGround	left	inlining the height and world coordinate expressions changes reload register assignment
+ProjectileEffect_UpdateLinearFlight	left	direct coordinate stores replace the ROM packed position copy and change the frame
+ProjectileEffect_UpdateRotatingFlight	left	one velocity tail and direct coordinates remove the three ROM velocity copies and packed position store
+EffectPool_CheckCapacity	left	narrow group IDs change signed index comparisons and the mask placement before the loop
+ProjectileMote_CreateBatch	left	direct test moves the mask load and changes the flag-dependent argument registers
+SceneEffect_UpdateBlink	left	one object pointer changes the saved flags register across the modulo result
+sub_08121848	left	direct occupancy test changes both the normalized predicate and loop shape
+SceneColliderEffect_AllocateSprite	left	returning the allocator result removes the ROM null-check branch
+SpriteGroup_RemoveEntry	left	direct slot masking changes the halfword extraction and mask schedule
+SpriteParticle_ClaimEffectSlot	left	direct occupancy test changes the normalized predicate and loop setup
+SpriteParticle_SpawnBatch	left	the reviewed alias macros are already absent at this checkpoint
+SpriteGroup_RemoveSprites	left	direct occupancy test removes the ROM normalization and test branch
+SpriteEffect_InitCollider	changed	Initialize the collider size and offset as ContactPosition vectors.
+SpriteEffectPool_AllocateSlot	left	direct occupancy test changes how the ROM normalizes and branches on the occupancy mask
+SpriteEffect_UpdateBlinkAndExpire	left	one object pointer changes which base remains live across sprite removal
+SpriteEffectPool_Update	left	typed pointer addition changes the destination register in the indexed slot address
+SpriteEffectSet_UpdateAnimState	left	direct slot indexing changes the load order and the animation and sound values still need context
+AnimatedBodyPool_Destroy	changed	Use the opaque actor parameter expected by terrain-overlay callers and pass the scene body address directly.
+StateSprite_InitCollider	left	using one dimension switch removes the ROM axis-specific size setup
+SceneScheduledEffect_Create	left	choosing an offset axis before the switch removes the ROM axis-specific reads and additions
+SequencedSprite_StepAnimation	left	direct graphics argument moves the graphics read across sequence field loads
+SpriteNotice_Create	left	passing sequence zeros directly moves one ROM argument assignment
+SpreadShot_Create	left	direct collider calls change split base setup and parameter evaluation
+EffectSlot_Release	left	unconditionally clearing reset removes the ROM conditional store and changes mask setup
+DriftingSprite_Update	left	direct sprite address changes sequence argument and geometry register lifetimes
+SpriteParticle_ForwardCreate	left	the allocator has a distinct ROM forwarding entry point with its own callers
+EffectPool_ReleaseSlot	left	clearing reset unconditionally deletes the ROM branch and moves the store
+SceneStatusIndicator_Create	changed	Use SceneStatusIndicatorPosition directly in the existing position union.
+BlinkingEffect_DestroyPool	left	direct allocation-mask expression drops the predicate normalization and changes the loop branch
+SpriteProjectilePool_AllocateSlot	left	direct bit testing changes slot indexing and the normalized predicate
+SpriteProjectile_UpdateExpiry	left	one projectile pointer changes the saved owner and sprite registers across the update
+sub_081274F4	changed	Use the parameter meanings in Collider_SetAttackProperties for power, knockback, attributes, and invincibility frames.
+SpriteProjectile_DestroyPool	left	direct flag masking removes the ROM normalized predicate
+TimedSprite_BlinkAndRemove	left	using a single sprite base changes the saved base across frame updates
+DirectionalProjectile_AllocateSlot	left	direct testing changes the loop branch and predicate normalization
+MovingSprite_Create	left	direct direction selection changes how the row and flip are derived from the byte field
+TimedSpritePool_UpdateActive	left	direct testing drops the ROM branch that normalizes the allocation mask
+DirectionalProjectile_DestroyPool	left	direct testing drops the ROM branch that normalizes the allocation mask
+FragmentBurst_UpdateImpactAnimation	left	the typed display sequence step changes frame flag updates and register lifetimes
+FragmentBurst_Create	left	inlining the sample assignment changes random table addressing and the animation register order
+SunDiscSprite_Update	left	the disc sprite type has a flattened layout and the typed sequencer uses a different interface
+SunDiscEffect_Update	left	the effect has a flattened sprite prefix that requires a shared layout change to remove the cast
+SunDiscPool_UpdateFallingDisc	left	one disc base changes the saved sprite register and terrain-call operands
+SunDiscPool_AllocSprite	left	returning the slot directly drops the allocator null test in the ROM
+LinkedEffect_UpdateColliders	left	direct bit clearing changes the order of the mask and collider base
+LinkedEffect_BeginRisingTravel	changed	Use typed table arithmetic for the rising-travel distance sample.
+FragmentProjectilePool_AllocSprite	left	returning the slot directly removes the ROM null branch
+ActorEffect_Spawn	changed	Declare the FragmentEffectSprite result and make the conversion to its containing LinkedEffect explicit.
+TwinSpriteEffect_EmitTrail	left	using one trail record drops ROM reloads after the animation calls and changes staging
+SwooshProjectile_OnPrimaryColliderContact	left	direct flag updates change the collider offsets and mask-load order
+SlashEffect_OnSecondaryColliderContact	left	direct flag updates change the collider offsets and mask-load order
+SlashEffect_AllocateSlot	left	direct occupancy testing changes normalized predicate and indexed actor lifetimes
+PursuingActor_AdvanceChase	left	using the already computed destination changes how the ROM writes the vector after terrain testing
+PursuingActor_UpdateRetirement	left	direct collider fields change the mask setup and retirement register allocation
+PursuingActor_CreateHomingSlash	left	the actor exposes a flattened sprite and changing its position base changes the sequence setup
+PursuingActor_UpdateManager	left	direct occupancy test removes normalization from the dispatch loop
+PursuingActors_ReleaseAll	left	one actor base changes the live trail pointer across sprite-removal calls
+SlashEffect_GetOrCreateManager	left	the two scheduler callbacks have different parameter and result types from Task_SetCallbacks
+PursuingActor_CreateHomingSlashFromScript	left	using the optional reader changes the null-path branches and argument assembly
+FragmentEffect_UpdateOrbit	left	typed random-table access changes the base register used for the byte sample
+FragmentEffect_ShrinkAndRemove	left	removing the repeated timer reset changes the entrance register schedule and offset sequence
+LargeFragmentEffect_IsActive	left	the alternate manager symbol is a different singleton and a typed view needs to follow the original pool layout
+LargeFragmentEffect_StopAll	left	the alternate manager symbol is a different singleton and a typed view needs to follow the original pool layout
+LargeFragmentEffect_UpdateAnimation	left	the common actor view places the sequence index at a different offset and changes animation setup
+ScriptedColliderActor_Create	left	passing the slot directly leaves an incompatible actor pointer across the allocator boundary
+FragmentSpritePool_UpdateTask	left	direct flag test removes the normalized branch in the ROM update loop
+FragmentSpritePool_DestroyTask	left	direct flag test removes the normalized branch in the ROM removal loop
+FragmentSpritePool_GetOrCreate	left	the scheduler prototype requires a function-pointer conversion for these callbacks
+BallisticTrail_UpdateScatterTrail	changed	Name the graphics, sequence resource, palette bank, and lifetime at each scatter trail spawn.
+SpriteEffect_HideWithScatterBurst	changed	Use the shared scatter trail graphics, sequence resource, palette bank, and lifetime at each spawn.
+AbilityScatter_UpdateFalling	left	direct projection replaces the address bases held across the collider and sprite updates
+SpritePool_StartEntry	left	retaining the first key removes the ROM key update after populating the slot
+FollowingSpriteEffect_UpdateFollowing	left	using the field throughout changes which position and coordinate registers survive division
+SpritePairPool_StartEntry	left	retaining the first key removes the ROM key update after populating the slot
+DirectionalSpriteEffect_LaunchFromFacing	changed	Use named launch height, radius, and speeds for the directional sprite.
+DirectionalSpriteEffect_PlaceOppositeAngle	changed	Use the named height and radius for positioning the directional sprite opposite the given angle.
+DirectionalSpriteEffect_InitSprite	left	direct coordinates change the whole-object packed position copy and address register
+ConvergingEffects_UpdateParticles	left	using a single particle pointer changes the bases kept across animation and pool updates
+ConvergingEffects_EmitNearParticle	left	using one particle base and the typed random table changes the spawn register allocation
+ConvergingEffects_EmitFarParticle	left	using one particle base changes which registers survive the table and projection operations
+PaletteEffect_Create	left	the target word stores both the pointer and its discriminator and is used by every later palette operation
+PaletteEffect_ApplyBufferedPalette	left	branching on the discriminator directly changes the ROM target decoding and palette write schedule
+PaletteEffect_Destroy	left	branching on the discriminator directly removes the ROM separate animation and sprite null tests
+PaletteEffect_UpdateSharedOverride	left	using the named palette offset with direct field access changes animation-resource loads and branch registers
+PaletteEffect_UpdateRedPulse	left	one blend loop replaces the independent ROM level and phase paths
+SceneEffect_UpdateRingSpawn	left	one projection path removes an entire branch of ROM projection arithmetic and the second create call
+SceneEffect_AllocateActor	left	a direct bit test removes the ROM one-slot search and the separate allocation branch
+SceneEffectQueue_UpdateEffects	left	handling the single actor directly removes its ROM loop and changes the ring loop register allocation
+SceneEffectQueue_QueueTypeZeroEffect	changed	Fill a ContactPosition directly from the game-state coordinates before projection.
+SceneEffectQueue_QueueTypeOneEffect	changed	Fill a ContactPosition directly from the game-state coordinates before projection.
+SceneEffectQueue_QueueTypeTwoEffect	changed	Fill a ContactPosition directly from the game-state coordinates before projection.
+LinkEffect_UpdateProjectileBurst	left	copying directly into the position changes the ROM packed store schedule and stack base
+SceneBurstEmitter_Init	changed	Use the actual no-argument pointer-returning declarations and pass the manager pointers directly.
+SceneEffect_CreateEntryTask	left	the entry task callbacks need typed function-pointer conversions at the scheduler boundary
+SceneEffect_CreateMovingTask	left	the moving task callbacks need typed function-pointer conversions at the scheduler boundary
+CutsceneSparkle_UpdateParticles	left	direct decrement changes the load order and registers across particle removal
+CutsceneSparkle_EmitParticle	left	direct angle access changes the saved random and emitter field operands
+CutsceneSparkle_ProcessMessages	left	direct callback assignment changes the base offset and register for the update store
+CutsceneSparkle_Initialize	left	direct sprite flag and callback fields change the renderer base and the order of initialization
+CutsceneSparkle_StopEmitting	left	direct callback assignment changes the update member displacement and store register
+ContactImpactEffect_UpdateBlinkFrame	left	direct sprite frame assignment changes the frame address and preserved timer register
+SpriteController_AnimateGrowing	left	using the duration literal directly changes the compare and scale interpolation register order
+SpriteController_AnimateShrinking	left	using the duration literal directly changes the compare and scale interpolation register order
+ContactImpactEffect_UpdateShakingPosition	left	using the sample helper and direct fields changes the random table address and offset stores
+ContactImpactEffect_ProcessMessages	left	a for loop removes the ROM initial count guard and shifts switch branches
+PopInSprite_CreateHidden	left	direct motion fields combine the address offsets. The null dereference needs a behavioral change
+PopInSprite_Create	left	direct motion and registry fields change the motion address base and write schedule
+SceneTransition_SpawnFlyingParticle	left	direct position writes and one attribute expression change the stack base and argument order
+MagicCannonDeparture_UpdateSecondScrollTransition	left	direct state comparison removes the ROM boolean-result branch
+MagicCannonDeparture_UpdateFirstScrollTransition	left	direct state comparison removes the ROM boolean-result branch
+SceneTransition_UpdateShakingBackground	left	using the sample helper changes index handling and the second random load registers
+SceneNpc_SetSpecialModeFromScript	left	direct mode store changes the placement of the mode constant relative to the zero stores
+SabataFrost_StartEmission	left	direct callback assignment changes which address is retained across the emitter stores
+ProjectileTask_OnDefaultDirectionalAnimation	left	forming the facing expression directly moves the ROM mask and sprite base setup
+ProjectileTask_StartDefaultTimedAnimation	left	direct frame assignment folds the sprite and frame offsets together
+ProjectileTask_OnDefaultTimedAnimation	left	direct flag assignment moves the ROM flag read across the constant load
+ProjectileTask_StartAlternateTimedAnimation	left	direct frame assignment folds the sprite and frame offsets together
+ProjectileTask_OnAlternateTimedAnimation	left	direct flag assignment moves the ROM flag read across the constant load
+ProjectileTask_StepTimedSequence	left	direct flag assignment changes compare and expiry register lifetimes
+ProjectileTask_OnType8DirectionalAnimation	left	forming the facing expression directly moves the ROM mask and sprite base setup
+SpriteSequence_BeginStageAnimation	left	direct frame assignment folds the sprite and frame offsets together
+ProjectileTask_UpdateTimedSprite	left	direct flag assignment moves the mask load and the lifetime read
+ProjectileTask_OnType7DirectionalAnimation	left	forming the facing expression directly moves the ROM mask and sprite base setup
+ProjectileTask_StartTimedImpact	left	direct bounds copy folds the ROM collider base and field displacement
+ProjectileTask_UpdateGrowingImpact	left	direct bounds and flag writes change both the collider copy and drawing-result register
+ProjectileTask_StartType4TimedAnimation	left	direct frame assignment folds the sprite and frame offsets together
+Projectile_UpdateTimedRemoval	left	direct flag assignment moves the ROM flag load relative to the mask
+Projectile_InitAlternatingExpiry	left	direct frame assignment folds the sprite base and frame offset
+TimedEffect_TestDuration	left	direct flag assignment moves the mask load across the flag read
+TimedEffect_BeginPhase26	left	direct frame and target stores change the constant load order
+Projectile_InitSecondaryExpiry	left	direct frame assignment folds the sprite base and frame offset
+Projectile_UpdateSecondaryExpiry	left	direct flag assignment moves the flag load relative to the mask
+Projectile_InitArcFlight	left	direct frame and flags stores change the base registers and mask setup
+Boss_FinalExplosions	left	direct explosion position writes change the stack base kept across each spawn
+Projectile_UpdateAnimation	left	consistent config access changes when the ROM computes the parameter and sprite bases
+Projectile_UpdateResetDelay	left	direct flag assignment changes the compare and reset-event register order
+Projectile_InitFromType	changed	Let the switch handle out-of-range types after installing the default sprite parameters.
+SceneEntry_SetPosition	left	direct slot field access changes the packed copy address and indexing sequence
+Explosion_CreateAt	left	returning on null adds a path absent from the ROM and changes the relative placement of the final store
+TimedPresentation_Destroy	left	direct display control access changes the mask and global address load order
+SceneProjectile_UpdateSpriteRotation	left	setting the bit once removes the ROM explicit clear and changes the emitted operation
+SceneProjectile_UpdatePulse	left	direct flag assignment moves the mask past the ROM projectile flag read
+SceneProjectile_EmitPeriodicParticle	left	direct flag assignment moves the mask and uses a different preserved projectile register
+SceneProjectile_UpdateHomingRotation	left	direct flag assignment moves the mask across the flag load
+SceneProjectile_RespondToContact	left	using one parameter view changes the mode-load base held across the contact branches
+SceneProjectile_InitSlot	changed	Use the shared eight-byte fill for velocity and remove the private CpuSet wrapper.
+Projectile_AdjustHeading	left	direct flag assignment moves the mask relative to the flag load
+OrbitEffect_SpawnInwardParticle	left	direct position copies change the stack base and sine lookup register allocation
+OrbitEffect_InitTrailSprites	left	selecting the frame before shared calls removes separate ROM palette call sites
+OrbitEffect_InitSlot	changed	Use the shared eight-byte fill and remove the private velocity-clear wrapper.
+HomingProjectile_UpdateDefaultBehavior	left	the ROM has a separate forwarding entry point used by a behavior table
+HomingProjectile_InitializeSlot	changed	Use the shared eight-byte fill and remove the private velocity-clear wrapper.
+TimedSpriteEffect_UpdateDefault	left	direct flag assignment moves the load of bit 1 across the entry flag read
+Projectile_SpawnFromConfig	left	one sprite base and typed step change the inline sequence update and the saved graphics registers
+sub_08202F48	left	direct flag and angle math change the branch layout and load order
+ProximitySequence_EmitBurst	left	the random helper already reads the typed table. Direct position copy rotates the frame and saved registers
+EnemyAttackParticle_UpdateLifetime	left	direct flag assignment moves the mask across the particle flag read
+SceneOverlayEntry_Init	changed	Rename to EnemyAttackParticle_InitSlot after checking particle initialization and the pool caller.
+EnemyAttackParticle_Emit	left	merging equal mode branches removes a separate ROM path and changes the sprite base calculations
+EnemyAttackParticle_AddFlags	left	the ROM has a distinct flag update entry point and its own caller
+sub_08232264	left	using the real priority field and one manager base changes the global reloads around the sprite calls
+TransientSprite_Spawn	left	a boolean list argument removes one of the two ROM sprite-link call sites
+sub_082359CC	changed	Name the recovery and attack icon offsets and the common atlas base in the healing header.
+HealthBurstEffect_InitSprites	left	direct components replace the ROM two-word position copy and alter loop register allocation
+sub_08235B34	left	one literal argument changes the attack-argument load placement in the ROM calling sequence
+sub_08235C30	left	direct components replace a whole-position ROM copy and change the saved register and stack base
+HealthBurstEffect_Create	left	the current definition and shared declaration already use u32 mode
+CallbackGroup_EmitAtPosition	left	using one emitter and sprite base changes when their addresses are kept across frame and random calls
+RadialBurstEffect_EmitOrbitParticle	left	using one emitter base changes both the graphics load and the particle-active store
+RadialBurstEffect_BlendSpritePalette	left	straight component extraction changes the green and blue shifts and register scheduling
+ActorGlyphTrail_UpdateAnchor	left	calling the truncation operation directly changes the branch layout and scaled terms
+DirectionalEffect_Init	left	direct position components change the packed store and omitted padding in the ROM copy
