@@ -280,8 +280,8 @@ u32 Script_GetCallArgument(s32 n)
     if (!n)
         return gScriptVm.result;
     else {
-        u32 *e = (u32 *)gScriptVm.argSp[-1];
-        return ((u32 *)e[1])[n - 1];
+        const struct ScriptUtilityArguments *args = (const void *)gScriptVm.argSp[-1];
+        return args->values[n - 1];
     }
 }
 
