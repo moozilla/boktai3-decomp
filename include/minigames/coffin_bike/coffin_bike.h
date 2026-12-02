@@ -173,7 +173,8 @@ typedef char CoffinBikeSizeCheck[sizeof(struct CoffinBike) == 0x968 ? 1 : -1];
 
 enum {
     COFFIN_BIKE_TERRAIN_CELLS_PER_ROW = 4,
-    COFFIN_BIKE_TERRAIN_PLAYFIELD_OFFSET = 0x30
+    COFFIN_BIKE_TERRAIN_PLAYFIELD_OFFSET = 0x30,
+    COFFIN_BIKE_TERRAIN_CLEARANCE_ORIGIN = 0x60
 };
 
 #endif
