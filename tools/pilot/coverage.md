@@ -283,3 +283,18 @@ story 82, saved and active life 145, position (4028, 512, 3513), neutral
 keys and all three presence bits. The projection agrees across
 5,924 polls on the [repaired port build](README.md#run-a-segment).
 The 18.83-second clip is `build/pilot/video/hresvelgr-slam-loop.mp4`.
+
+## Hresvelgr south rim
+
+`pilot-hresvelgr-south-rim.json` follows the ground slams on bank 0023.
+Django waits out the residual shot and returns to Trinity from the
+east. He pulls west during the gust, then holds the south rim at
+x3570, z4057 for three low flights. Hresvelgr ends the take at 569 HP.
+The take scores 1,508 polls and zero damage to Django or Trinity,
+healing, attacks or exposure.
+
+The measured start is poll 5922. Closing poll 7431 shows scene 3588,
+story 82, saved and active life 145, position (3570, 512, 4057), neutral
+keys and all three presence bits. The projection agrees across
+7,432 polls on the [repaired port build](README.md#run-a-segment).
+The 25.13-second clip is `build/pilot/video/hresvelgr-south-rim.mp4`.

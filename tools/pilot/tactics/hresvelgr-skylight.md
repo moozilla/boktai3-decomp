@@ -27,3 +27,10 @@ to aim north. Move south and then east via x3184, z3053 and
 x3964, z3221. The new flight crosses the skylight while Django waits
 at x4044, z3757. That daylight hit leaves Hresvelgr at 719 HP. Step
 north before the following volley reaches the same lane.
+
+Keep the north sidestep for another 39 polls while the trailing shot
+passes the approach to Trinity. Grip from her east side and pull west
+through the next wind. The south rim at x3570, z4057 keeps the next
+low flights in skylight range. There are three hits at this position.
+Leave it promptly after the third. A stationary trial there lost 20
+life to the subsequent volley.

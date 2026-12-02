@@ -71,6 +71,12 @@ cost 20 life when Django stayed on the east rim. Django and Trinity
 take zero damage in the 1,130-poll take, and the repaired port
 agrees with the original ROM from boot through all 5,924 polls.
 
+Waiting out the trailing shot before approaching Trinity saves 20
+life. Grip on the east side and pull west during the next gust.
+The south rim at x3570, z4057 draws three daylight hits, from 719
+to 569 HP. Over 1,508 measured polls Django and Trinity take zero
+damage. The repaired port projection agrees for 7,432 polls.
+
 The full Nidhoggr interior duel starts from ordinary bank 0046 at scene
 4915. Walking straight to the south edge of Saber range gives enough time
 to attack before the grid is armed. One 127-damage hit closes the damage
