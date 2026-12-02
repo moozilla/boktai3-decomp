@@ -20,6 +20,14 @@ leaves him at 805 HP and starts the next phase. The two contacts took
 413 measured polls without damage or exposure. The original ROM
 matches for 4,776 polls from boot.
 
+Sabata raises ice traps along the center row after the dialogue.
+Django takes the north lane and lands Sol Prominence when Sabata
+stops on the west side. He crosses to the northeast while Sabata
+retreats south, waits for Solar Trance to expire, and draws the sword.
+Two hits on the next landing bring Sabata below 403 HP and trigger
+the final phase without damage or exposure to Django. The 1,176-poll
+segment agrees with the ROM from boot through all 5,952 polls.
+
 The full Nidhoggr interior duel starts from ordinary bank 0046 at scene
 4915. Walking straight to the south edge of Saber range gives enough time
 to attack before the grid is armed. One 127-damage hit closes the damage

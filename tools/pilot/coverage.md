@@ -126,6 +126,19 @@ scene 4233, story 113, saved and active life 280, position (2468, 256, 2440),
 neutral keys and all three presence bits. All 4,776 polls agree. The
 normal-speed clip is `build/pilot/video/sabata-solar-flare.mp4`.
 
+## Sabata ice lanes
+
+`pilot-sabata-ice-lanes.json` continues from the Solar Trance take on bank
+0033. Django stays north of the traps, uses Sol Prominence on the western
+landing, then moves to the northeast and draws the sword after Solar Trance
+expires. Three contacts bring Sabata from 805 to 402 HP, with no damage,
+healing or exposure across 1,176 measured polls.
+
+The measured start is poll 4774. At closing poll 5951, both engines show
+scene 4233, story 113, saved and active life 280, position (3252, 256, 1536),
+neutral keys and all three presence bits. All 5,952 polls agree. The clip
+is `build/pilot/video/sabata-ice-lanes.mp4`.
+
 ## Nidhoggr interior duel
 
 `pilot-nidhoggr-duel.json` loads ordinary bank 0046 in scene 4915 at story
