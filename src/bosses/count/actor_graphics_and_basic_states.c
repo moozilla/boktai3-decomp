@@ -1349,7 +1349,7 @@ void SceneActorState_PlayVariantAnimation13ThenRecover(struct SceneGraphicsActor
     if (StateActor_ConsumeActionEntry(p))
         SceneActorState_SetValueClampedWhenActive(actor, 13);
     if (p->actionFinished) {
-        if (((struct StateActor *)actor)->actionState == 3) {
+        if (actor->actionState == 3) {
             SceneActorState_SetAnimation((struct StateActor *)actor, 13);
         } else {
             SceneActorState_StartRecovery(actor, 150);
