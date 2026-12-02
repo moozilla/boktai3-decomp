@@ -199,6 +199,12 @@ static struct {
 	struct CovCall { long tick; unsigned procedure; }* calls;
 	unsigned count, applied;
 } cov;
+static void (*orig_illegal)(struct ARMCore*, uint32_t);
+
+static void h_illegal(struct ARMCore* c, uint32_t opcode) {
+	if (cov.expected) cov.status = COV_ERROR;
+	orig_illegal(c, opcode);
+}
 
 static inline void note_read(uint32_t addr, int width) {
 	if (!tracing || !rom_reader) return;
@@ -401,6 +407,7 @@ static bool cov_call(unsigned procedure, uint32_t scheduler) {
 		uint32_t pc = next_pc();
 		if (pc == scheduler && cpu->executionMode == MODE_THUMB && cpu->gprs[ARM_SP] == saved.gprs[ARM_SP]) {
 			cpu->regs = saved;
+			cpu->gprs[ARM_PC] = scheduler;
 			ThumbWritePC(cpu);
 			return true;
 		}
@@ -606,6 +613,8 @@ int main(int argc, char** argv) {
 	const char* key_tick_env = getenv("BOKTAI3_KEY_TICK_PC");
 	if (key_tick_env) key_tick_pc = (uint32_t)strtoul(key_tick_env, NULL, 16);
 	orig = cpu->memory;
+	orig_illegal = cpu->irqh.hitIllegal;
+	cpu->irqh.hitIllegal = h_illegal;
 	cpu->memory.load32 = h_load32;
 	cpu->memory.load16 = h_load16;
 	cpu->memory.load8 = h_load8;

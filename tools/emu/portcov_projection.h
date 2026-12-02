@@ -44,9 +44,10 @@ static bool cov_project(struct mCore* c, uint8_t* sample) {
 	uint32_t actors[PORTCOV_ACTORS];
 	unsigned count = 0;
 	for (uint32_t node = c->rawRead32(c, 0x020004AC, -1); node; node = c->rawRead32(c, node, -1)) {
-		if (count == PORTCOV_ACTORS || !cov_ram(node, 8)) return false;
+		if (!cov_ram(node, 8)) return false;
 		uint32_t actor = c->rawRead32(c, node + 4, -1);
-		if (!cov_ram(actor, 0x9E)) return false;
+		if (!actor && !c->rawRead32(c, node, -1)) break; /* registry sentinel */
+		if (count == PORTCOV_ACTORS || !cov_ram(actor, 0x9E)) return false;
 		actors[count++] = actor;
 	}
 	sample[19] = count;

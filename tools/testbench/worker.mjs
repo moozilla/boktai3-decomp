@@ -15,10 +15,11 @@ const write = (name, object) => {
 try {
   const mod = await import(pathToFileURL(modulePath));
   const definition = typeof mod.default === 'function' ? mod.default(parameters) : mod.default;
-  let measure, observe;
+  let measure, observe, entries;
   if (portcov) {
     measure = await import('../portcov/measure.mjs');
     const functions = JSON.parse(fs.readFileSync(portcov.functions));
+    entries = JSON.parse(fs.readFileSync(portcov.trace)).entries;
     const blocks = portcov.blocks && JSON.parse(fs.readFileSync(portcov.blocks));
     observe = (session, limit) => measure.monitor(session, functions, limit, blocks);
   }
@@ -29,8 +30,15 @@ try {
   if (observer) Object.assign(summary, observer.coverage());
   write('result.json', summary);
   if (!portcov) summary.rom = rom ? verifyRom(result, out, { timeout: romTimeout }) : { status: 'disabled' };
-  else if (result.mutations.length) summary.rom = { status: 'unreproducible', through: -1, reasons: result.mutations };
-  else if (observer) summary.rom = measure.verifyPolls(observer.observations(), replay, out, romTimeout);
+  else {
+    summary.kind = result.mutations.length ? 'port-only' : 'play';
+    if (result.mutations.length) summary.rom = { status: 'port-only', through: -1, reasons: result.mutations };
+    else if (observer) {
+      const observations = observer.observations();
+      summary.polls = observations.frames.length;
+      summary.rom = measure.verifyStrict(observations, replay, entries, summary, result.status === 'pass', out, romTimeout);
+    }
+  }
   write('result.json', summary);
 } catch (error) {
   write('result.json', { status: 'error', failure: { kind: 'error', message: error.message, stack: error.stack }, coverage: [] });

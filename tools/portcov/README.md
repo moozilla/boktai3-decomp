@@ -22,26 +22,34 @@ cache go in `build/portcov/`.
 | Report | Contents |
 |---|---|
 | `ledger.tsv` | One row per symbol address, plus progress addresses without symbol rows. Lists port recipes, ROM agreement cutoffs and block counts. |
-| `SUMMARY.md` | Function counts and percentages against both inventories, progress categories and per-recipe outcomes. |
+| `SUMMARY.md` | Baseline and strict counts against both inventories, progress categories and per-recipe outcomes. |
+| `trace.tsv` | Compiled trace ID to source body and ROM address. Replacement rows show the recipes that ran them. |
 | `frontier.tsv` | Every unentered function, its nearest reached caller and evidence path, a creator or script when known, and a recipe or verified save candidate. |
 | `FRONTIER.md` | Ranked candidates with entry points, scene routes and suggestions for the next recipe. |
 
 ## What the counts mean
 
-The ledger measures actual function entry in the source port. It includes boot
-and staging for scenarios, and includes entries that were observed before a
-scenario assertion, trap or movie fault. A wall timeout or crash can lose the
-subprocess's in-memory observations. Per-recipe outcomes distinguish failures,
-port-only setups and ROM divergences.
+Function entries come from hooks emitted on the compiled source bodies. The
+build writes a trace manifest bound to the wasm's SHA-256. A replacement has a
+separate trace ID even if its debugger address is shared with an original body.
+Original-body entry coverage includes boot and staging, and can include
+observed entries before a scenario assertion, trap or movie fault.
 
-The cutoff is the last agreeing zero-based input poll in an uninterrupted prefix
-from boot. Both builds sample the scene, story, saved life, player position and
-the ten controller bits at each poll. An entry belongs to the first poll after
-it executes, so a function entered after the cutoff receives entry credit only.
-The sampled state is the scope of the comparison. Recipes with port-only
-mutations such as actor injection, RAM writes or forced damage receive no ROM
-credit. Testbench authors should use the scenario API's tracked mutations or
-declare `replay: false` when using raw agent operations.
+Each recipe supplies one strict interval from boot through its closing input
+poll. Both executors must complete the interval and agree at every poll under
+`portcov-v1`. The projection includes scene, story, saved life, player-slot-0
+life and position, controller bits, and the live room actor registry. It records
+each linked actor's category, ID, position and HP, oldest surviving spawn first.
+Presence bits distinguish an absent game state, variable bank or player.
+
+The ROM harness captures execution through the closing observation. The ledger
+intersects those executions at original function entry addresses with port
+entries in the same interval. A trap, unrun command, input mismatch or missing
+sample rejects the interval. The ledger keeps the shortest passing witness
+for each function in input polls, with recipe ID breaking ties. Port-only
+staging can contribute original-body entries. Testbench authors should declare
+`replay: false` when using raw agent operations. Use declarative movie commands
+for staged-on-both evidence.
 
 The block build records byte flags for LLVM IR basic blocks before optimization.
 It preserves source function attribution through inlining. The percentage uses
@@ -103,18 +111,18 @@ example reruns that recipe. Shared scenario code invalidates all scenarios.
 Changing the wasm, ROM, runner or harness invalidates dependent replays.
 `--only REGEX` runs a diagnostic subset under `build/portcov/partial`.
 `--fresh` reruns the selection. A `build/STOP` marker skips queued runs and keeps
-already completed cache entries.
+already completed cache entries. `--cached-only` fails on a missing build or
+recipe cache record before it starts any replay.
 
 Use `--through-tick` with `--only` to diagnose an archived movie through one
 recorded, zero-based input poll. The diagnostic keeps the earlier frame
-inputs and solar changes and writes a separate partial report. For example,
-the `t77` divergence reproduced in a 1.9-second replay.
+inputs and solar changes and writes a separate partial report.
 
 ```sh
 build/venv/bin/python tools/portcov/rebuild.py -j2 --only '^auto/t77$' --through-tick 1632
 ```
 
-On the measurement machine with four workers, the first 320-recipe sweep
+On the measurement machine with four workers, the 320-recipe baseline sweep
 took 12 minutes 51 seconds, including report generation and a cached wasm
 build. Updating the Floor Switch fixture reran the 212 testbench recipes
 in 69 seconds while reusing all 108 movie measurements. A fully cached

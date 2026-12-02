@@ -14,17 +14,26 @@ import block_coverage
 
 
 class LedgerTests(unittest.TestCase):
-    def test_union_and_per_recipe_cutoff(self):
-        entries = {
-            'matching': {'firstTicks': [[1, 2], [2, 3], [4, 0]], 'rom': {'through': 2},
-                         'blockHits': base64.b64encode(b'\x03').decode()},
-            'staged': {'firstTicks': [[1, 0], [3, 0]], 'rom': {'status': 'unreproducible'},
-                       'blockHits': base64.b64encode(b'\x06').decode()},
-        }
-        entered, agreed, blocks = rebuild.calculate({1, 2, 3}, entries, {'ranges': [[1, 0, 5], [2, 5, 3]]})
-        self.assertEqual(dict(entered), {1: ['matching', 'staged'], 2: ['matching'], 3: ['staged']})
-        self.assertEqual(dict(agreed), {1: ['matching@2']})
-        self.assertEqual(dict(blocks), {1: [3, 5], 2: [0, 3]})
+    def test_strict_union_and_shortest_witness(self):
+        trace = [{'trace': k, 'rom': k, 'original': True} for k in (1, 2, 3)]
+        trace.append({'trace': 100, 'rom': 2, 'original': False})
+        long = {'status': 'pass', 'kind': 'play', 'polls': 4, 'firstTicks': [[1, 2], [2, 4], [100, 0]],
+                'rom': {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 3, 'entries': [1, 2]},
+                'blockHits': base64.b64encode(b'\x03').decode()}
+        short = {'status': 'pass', 'kind': 'staged-on-both', 'polls': 2, 'firstTicks': [[1, 0], [3, 0]],
+                 'rom': {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1]}}
+        unverified = {**short, 'status': 'fault'}
+        cases = {'long': long, 'short': short, 'unverified': unverified}
+        report = rebuild.calculate({1, 2, 3}, cases, {'ranges': [[1, 0, 5], [2, 5, 3]]}, trace)
+        entered, agreed, blocks, replacements = report
+        self.assertEqual(dict(entered), {1: ['long', 'short', 'unverified'], 2: ['long'], 3: ['short', 'unverified']})
+        self.assertEqual(agreed, {1: 'short@1'})
+        self.assertEqual(dict(blocks), {1: [2, 5], 2: [0, 3]})
+        self.assertEqual(dict(replacements), {100: ['long']})
+        repeated = rebuild.calculate({1, 2, 3}, {**cases, 'zz-duplicate': short}, None, trace)
+        self.assertEqual(repeated[0].keys(), entered.keys())
+        self.assertEqual(repeated[1], agreed)
+        self.assertEqual(rebuild.calculate({1, 2, 3}, {'unverified': unverified}, None, trace)[1], {})
 
     def test_content_hash_changes_per_recipe(self):
         with tempfile.TemporaryDirectory() as folder:

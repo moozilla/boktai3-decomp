@@ -7,7 +7,7 @@ import { menuFixtures } from '../testbench/menus.mjs';
 import { catalog, root } from '../testbench/support.mjs';
 import { openSession } from '../../port/agent/session.mjs';
 import { clock, lux } from '../autopilot/lib/rom.mjs';
-import { monitor, verifyPolls } from './measure.mjs';
+import { monitor, verifyStrict } from './measure.mjs';
 
 setFlagsFromString('--wasm-enforce-bounds-checks');
 
@@ -50,11 +50,16 @@ async function runMovie(recipe) {
   const solar = source.initialSolar ?? lux;
   const solarLog = source.solar ?? [];
   const functions = JSON.parse(fs.readFileSync(recipe.portcov.functions));
+  const entries = JSON.parse(fs.readFileSync(recipe.portcov.trace)).entries;
   const blocks = recipe.portcov.blocks && JSON.parse(fs.readFileSync(recipe.portcov.blocks));
+  const commands = source.commands ?? [];
   let observer, fault;
   const session = await openSession({
-    wasm: recipe.portcov.wasm, save, time, solar, solarLog, movie, print: console.error,
-    onBoot: () => { observer = monitor(session, functions, movie.length, blocks); },
+    wasm: recipe.portcov.wasm, save, time, solar, solarLog, movie, print: line => {
+      if (line.startsWith('[fatal]')) fault ??= line;
+      console.error(line);
+    },
+    onBoot: () => { observer = monitor(session, functions, movie.length, blocks, commands); },
   });
   try {
     session.run(function* () {});
@@ -65,7 +70,9 @@ async function runMovie(recipe) {
   const coverage = observer.coverage();
   const observations = observer.observations();
   const romTicks = ticks ?? observations.frames;
-  const rom = verifyPolls(observations, { movie, ticks: romTicks, save, time, solar, solarLog, expected },
-    out, Math.max(45_000, movie.length * 2));
-  return { status: fault ? 'fault' : 'pass', fault, ...coverage, rom, frames: session.frame, polls: observations.frames.length };
+  const complete = !fault && session.frame === movie.length;
+  const rom = verifyStrict(observations, { movie, ticks: romTicks, save, time, solar, solarLog, expected, commands },
+    entries, coverage, complete, out, Math.max(45_000, movie.length * 10));
+  return { status: complete ? 'pass' : 'fault', fault, kind: commands.length ? 'staged-on-both' : 'play',
+    ...coverage, rom, frames: session.frame, polls: observations.frames.length };
 }

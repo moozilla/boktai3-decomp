@@ -32,15 +32,17 @@ export function project(memory, sample) {
   let node = u32(0x020004ac);
   let count = 0;
   while (node) {
-    if (count === MAX_ACTORS || !inRam(node, 8)) return false;
+    if (!inRam(node, 8)) return false;
     const actor = u32(node + 4);
-    if (!inRam(actor, 0x9e)) return false;
+    const next = u32(node);
+    if (!actor && !next) break; // registry sentinel
+    if (count === MAX_ACTORS || !inRam(actor, 0x9e)) return false;
     const row = HEADER + (MAX_ACTORS - ++count) * ACTOR_BYTES;
     sample[row] = memory.getUint8(actor + 0x98);
     sample.writeUInt16LE(u16(actor + 0x9c), row + 2);
     for (let n = 0; n < 3; n++) sample.writeUInt16LE(u16(actor + 0x5c + n * 2), row + 4 + n * 2);
     sample.writeUInt32LE(u32(actor + 0x50), row + 10);
-    node = u32(node);
+    node = next;
   }
   const start = HEADER + (MAX_ACTORS - count) * ACTOR_BYTES;
   sample.copyWithin(HEADER, start);

@@ -403,6 +403,8 @@ export async function execute(definition, { out = path.join(root, 'build/testben
     }, onWrite(address) {
       if (address >= 0x02000000 && address < 0x02040000 || address >= 0x03000000 && address < 0x08000000)
         mutations.add('typed or raw RAM write');
+    }, onCall(name) {
+      if (observe) mutations.add(`host call ${name}`);
     }, onBoot(g) {
       observer = observe?.(session, frameLimit);
       const read = stateReader(g.types);

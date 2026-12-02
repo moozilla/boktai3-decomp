@@ -1,69 +1,54 @@
-// Compare the same observable state at each input poll on wasm and the ROM.
+// One strict interval runs from boot through the final observed input poll.
 import fs from 'node:fs';
 import path from 'node:path';
 import { holdTicks, runRom } from '../autopilot/lib/rom.mjs';
+import { describeSample, KEYS_OFFSET, project, PROJECTION, SAMPLE_BYTES } from './projection.mjs';
 
 const ROM = 0x08000000;
-const EWRAM = 0x02000000;
-const EWRAM_END = EWRAM + 0x40000;
-const KEYINPUT = 0x04000130;
 
-function fieldsFrom(types) {
-  const global = name => {
-    if (!(name in types.globals)) throw new Error(`Missing typed global ${name}`);
-    return types.globals[name].addr;
-  };
-  const offset = (type, name) => {
-    const field = types.types[`struct ${type}`]?.fields.find(f => f.name === name);
-    if (!field) throw new Error(`Missing field ${type}.${name}`);
-    return field.off;
-  };
-  return [
-    { name: 'scene', address: global('gGameState'), offset: offset('GameState', 'unk5A4'), size: 4 },
-    { name: 'story', address: global('gGameVariables'), offset: 0x3c, size: 2 },
-    { name: 'life', address: global('gGameState'), offset: offset('GameState', 'life'), size: 2 },
-    { name: 'position', address: global('gPlayers'), offset: offset('Player', 'position'), size: 6 },
-    { name: 'keys', address: KEYINPUT, offset: 0, size: 2 },
-  ];
-}
-
-export function monitor(session, functions, maxPolls, blocks) {
+export function monitor(session, functions, maxPolls, blocks, commands = []) {
   session.setCoverage(true, { firstTicks: true });
-  const fields = fieldsFrom(session.types);
-  const size = fields.reduce((n, f) => n + f.size, 0);
-  let samples = Buffer.alloc(maxPolls * size);
-  const frames = [];
+  let samples = Buffer.alloc(Math.min(maxPolls, 2048) * SAMPLE_BYTES);
+  const frames = [], scenes = new Map();
   const memory = new DataView(session.memory.buffer);
-  const bytes = new Uint8Array(session.memory.buffer);
-  const scenes = new Map();
   const input = session.g.addr('Input_UpdatePadStates') & ~1;
-  const hex = n => n.toString(16);
-  const spec = fields.map(f => f.address === KEYINPUT ? 'keyinput' : `${hex(f.address)}+${hex(f.offset)}:${hex(f.size)}`).join(',');
+  let applied = 0, executing = false, error;
+  if (commands.length) session.g.on('TaskSystem_RunFrame', () => {
+    while (!error && applied < commands.length && commands[applied].afterTick < frames.length) {
+      const { afterTick, procedure } = commands[applied];
+      if (afterTick + 1 !== frames.length) {
+        error = `Missed scheduler boundary after poll ${afterTick}`;
+        break;
+      }
+      executing = true;
+      try {
+        session.g.fn.Script_Call(procedure, 0);
+        applied++;
+      } catch (failure) {
+        error = failure.message;
+      } finally {
+        executing = false;
+      }
+    }
+  });
   session.g.on(input, () => {
-    if (frames.length * size >= samples.length) {
-      const larger = Buffer.alloc(Math.max(1, frames.length * 2) * size);
+    if (executing) error = 'A staged procedure crossed an input boundary';
+    if (frames.length * SAMPLE_BYTES >= samples.length) {
+      const larger = Buffer.alloc(Math.max(1, frames.length * 2) * SAMPLE_BYTES);
       samples.copy(larger);
       samples = larger;
     }
-    let out = frames.length * size;
-    for (const f of fields) {
-      if (f.address === KEYINPUT) {
-        samples.writeUInt16LE(memory.getUint16(KEYINPUT, true) & 0x3ff, out);
-      } else {
-        const pointer = memory.getUint32(f.address, true);
-        const start = pointer + f.offset;
-        if (pointer >= EWRAM && start + f.size <= EWRAM_END)
-          samples.set(bytes.subarray(start, start + f.size), out);
-      }
-      out += f.size;
-    }
-    const scene = samples.readUInt32LE(frames.length * size);
+    const sample = samples.subarray(frames.length * SAMPLE_BYTES, (frames.length + 1) * SAMPLE_BYTES);
+    if (!project(memory, sample)) error ??= `Invalid live projection at input poll ${frames.length}`;
+    const scene = sample.readUInt32LE();
     if (scene && !scenes.has(scene)) scenes.set(scene, frames.length);
     frames.push(session.frame);
     session.setCoverageTick(frames.length);
   });
   return {
-    observations() { return { fields, size, input, spec, frames, samples: samples.subarray(0, frames.length * size) }; },
+    observations() {
+      return { input, frames, samples: samples.subarray(0, frames.length * SAMPLE_BYTES), applied, error };
+    },
     coverage() {
       const hits = session.coverageTicks();
       const firstTicks = functions.flatMap(a => hits[(a - ROM) >>> 1] ? [[a, hits[(a - ROM) >>> 1] - 1]] : []);
@@ -79,54 +64,107 @@ export function monitor(session, functions, maxPolls, blocks) {
   };
 }
 
-export function comparePolls(port, rom, { size, fields, frames }) {
-  const count = Math.min(Math.floor(rom.length / size), frames.length);
-  for (let tick = 0; tick < count; tick++) {
-    let offset = tick * size;
-    if (port.subarray(offset, offset + size).equals(rom.subarray(offset, offset + size))) continue;
-    const changes = {};
-    for (const { name, size: length } of fields) {
-      const read = bytes => bytes.toString('hex', offset, offset + length);
-      if (read(port) !== read(rom)) changes[name] = { port: read(port), rom: read(rom) };
-      offset += length;
-    }
-    return { status: 'different', through: tick - 1, tick, frame: frames[tick], changes };
-  }
-  return { status: count ? 'match' : 'unavailable', through: count - 1 };
+function reject(status, reason, details = {}) {
+  return { projection: PROJECTION, status, through: -1, reason, ...details };
 }
 
-export function verifyPolls(observations, { movie, ticks, save, time, solar, solarLog, expected }, out, timeout) {
-  const { spec, input, size, frames, samples } = observations;
-  const keys = expected ?? ticks.map(f => movie[f] ?? 0);
-  if (!keys.length || !frames.length) return { status: 'unavailable', through: -1, reason: 'No input polls' };
-  const romOut = path.join(out, 'rom');
-  fs.mkdirSync(romOut, { recursive: true });
-  const script = path.join(out, 'harness.txt');
-  const dump = path.join(romOut, 'polls.bin');
-  fs.rmSync(dump, { force: true });
-  const scriptLines = ['trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
-    `fasttick ${input.toString(16)}`, `tickdump polls 0:${keys.length} ${spec}`];
+export function validatePort(observations, keys, commands, completed) {
+  const { samples, frames, error, applied } = observations;
+  if (!completed || error) return reject('incomplete', error ?? 'Port playback did not complete');
+  if (keys.length < 2 || frames.length !== keys.length || samples.length !== keys.length * SAMPLE_BYTES)
+    return reject('incomplete', `Expected ${keys.length} complete polls, observed ${frames.length}`);
+  if (applied !== commands.length) return reject('incomplete', 'A staged command did not run');
+  for (let tick = 0; tick < keys.length; tick++) {
+    const actual = samples.readUInt16LE(tick * SAMPLE_BYTES + KEYS_OFFSET);
+    if (actual !== keys[tick])
+      return reject('different', 'Port input disagreed with the recipe',
+        { tick, frame: frames[tick], changes: { keys: { port: actual, expected: keys[tick] } } });
+  }
+  return null;
+}
+
+export function validateRom(observations, romSamples, footer, polls, stageCount) {
+  const { frames, samples } = observations;
+  if (!footer || footer.polls * SAMPLE_BYTES !== romSamples.length || footer.polls > polls)
+    return reject('incomplete', 'Missing ROM observations or staged commands');
+  if (footer.status === 'different' && footer.polls > 0) {
+    const tick = footer.polls - 1;
+    const start = tick * SAMPLE_BYTES;
+    const port = describeSample(samples.subarray(start, start + SAMPLE_BYTES));
+    const rom = describeSample(romSamples.subarray(start, start + SAMPLE_BYTES));
+    const changes = Object.fromEntries(Object.keys(port).filter(key => JSON.stringify(port[key]) !== JSON.stringify(rom[key]))
+      .map(key => [key, { port: port[key], rom: rom[key] }]));
+    return reject('different', 'Projection differs', { tick, frame: frames[tick], changes });
+  }
+  if (footer.status !== 'complete' || footer.polls !== polls || footer.commands !== stageCount ||
+      samples.length !== romSamples.length || !samples.equals(romSamples))
+    return reject('incomplete', 'ROM interval did not complete with every observation equal');
+  return { projection: PROJECTION, status: 'match', through: polls - 1 };
+}
+
+function scriptFor({ ticks, time, solar, solarLog }, commands, input, keys, mode) {
+  const lines = ['trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
+    `fasttick ${input.toString(16)}`, `${PROJECTION} ${keys.length} ${mode}`,
+    ...commands.map(({ afterTick, procedure }) => `covcall ${afterTick} ${procedure}`)];
   let start = 0;
   for (const [frame, value] of solarLog) {
     let stop = start;
     while (stop < keys.length && ticks[stop] < frame) stop++;
-    scriptLines.push(...holdTicks(keys.slice(start, stop)), `lux ${value}`);
+    if (stop === keys.length) break;
+    lines.push(...holdTicks(keys.slice(start, stop)), `lux ${value}`);
     start = stop;
   }
-  scriptLines.push(...holdTicks(keys.slice(start)));
-  fs.writeFileSync(script, scriptLines.join('\n') + '\n');
+  return [...lines, ...holdTicks(keys.slice(start)), ''].join('\n');
+}
+
+function romProjection(observations, replay, commands, keys, out, timeout, mode) {
+  fs.mkdirSync(out, { recursive: true });
+  const script = path.join(out, 'harness.txt');
+  const dump = path.join(out, `${PROJECTION}.bin`);
+  fs.rmSync(dump, { force: true });
+  fs.writeFileSync(path.join(out, 'portcov-expected.bin'), observations.samples);
+  fs.writeFileSync(script, scriptFor(replay, commands, observations.input, keys, mode));
   try {
-    runRom(script, romOut, { save, render: false, timeout });
-  } catch (error) {
-    return { status: 'error', through: -1, reason: error.message };
+    runRom(script, out, { save: replay.save, render: false, timeout, coverage: mode === 'trace' ? 'exec' : false });
+    const log = fs.readFileSync(path.join(out, 'harness.log'), 'utf8');
+    const match = /^portcov-v1 (\w+) (\d+) (\d+)$/m.exec(log);
+    const footer = match && { status: match[1], polls: Number(match[2]), commands: Number(match[3]) };
+    const samples = fs.readFileSync(dump);
+    return validateRom(observations, samples, footer, keys.length, commands.length);
+  } catch (failure) {
+    return reject('error', failure.message);
   }
-  const bytes = fs.readFileSync(dump);
-  if (bytes.length !== keys.length * size)
-    return { status: 'error', through: -1, reason: `Expected ${keys.length} ROM polls, found ${bytes.length / size}` };
-  // The game observes ten active-low key bits. mGBA may set the reserved bits.
-  for (let i = size - 1; i < bytes.length; i += size) bytes[i] &= 3;
-  const comparison = comparePolls(samples, bytes, observations);
-  if (comparison.status === 'match' && frames.length !== keys.length)
-    return { ...comparison, status: 'different', portPolls: frames.length, romPolls: keys.length };
-  return comparison;
+}
+
+export function verifyStrict(observations, replay, entries, coverage, completed, out, timeout) {
+  const commands = replay.commands ?? [];
+  const expected = replay.expected ?? replay.ticks.map(f => replay.movie[f] ?? 0);
+  const invalid = validatePort(observations, expected, commands, completed);
+  if (invalid) return invalid;
+  // Screen out divergent runs with the same projection in mGBA's fast frame
+  // loop. Only a second, traced comparison may produce agreement evidence.
+  const check = romProjection(observations, replay, commands, expected, path.join(out, 'rom-check'), timeout, 'check');
+  if (check.status !== 'match') return check;
+  const romOut = path.join(out, 'rom');
+  const result = romProjection(observations, replay, commands, expected, romOut, timeout, 'trace');
+  if (result.status !== 'match') return result;
+  try {
+    const rom = fs.readFileSync(path.join(romOut, 'total.exec'));
+    const iwram = fs.readFileSync(path.join(romOut, 'total.iwram_exec'));
+    if (rom.length !== 0x800000 || iwram.length !== 0x4000) throw new Error('Incomplete ROM execution map');
+    const byTrace = new Map(entries.filter(e => e.original).map(e => [e.trace, e]));
+    const strict = [];
+    for (const [trace, first] of coverage.firstTicks) {
+      const entry = byTrace.get(trace);
+      if (!entry || first > result.through) continue;
+      const mode = entry.thumb ? 1 : 2;
+      const relocated = entry.rom >= 0x08000350 && entry.rom < 0x0800145c;
+      if (rom[(entry.rom - ROM) >>> 1] & mode ||
+          relocated && iwram[(entry.rom - 0x08000350) >>> 1] & mode)
+        strict.push(entry.rom);
+    }
+    return { ...result, entries: strict };
+  } catch (failure) {
+    return reject('error', failure.message);
+  }
 }

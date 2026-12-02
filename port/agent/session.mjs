@@ -118,7 +118,7 @@ export async function openSession(opts = {}) {
     solar = solarAt.has(0) ? solarAt.get(0) : solar0;
     ex.port_game_set_solar(solar);
     if (ex.port_video_set_enabled) ex.port_video_set_enabled(render ? 1 : 0);
-    g = createGame({ memory, exports: ex, types, print: out, onWrite: opts.onWrite });
+    g = createGame({ memory, exports: ex, types, print: out, onWrite: opts.onWrite, onCall: opts.onCall });
     g.loadLib(libSources);
     if (opts.coverage) session.setCoverage(true);
     if (save) new Uint8Array(memory.buffer, ex.port_game_save_stage(), save.length).set(save);
