@@ -26,10 +26,10 @@ s32 Popbud_UpdateDamageAnimation(struct PinkSpineState *popbud)
         collider->flags |= 4;
     }
     if ((popbud->pendingDamage > 0) && (!popbud->defeated)) {
-        popbud->f136 -= popbud->pendingDamage;
+        popbud->health -= popbud->pendingDamage;
         popbud->f144 = popbud->hitContactFlags;
         Sound_PlaySong(0x13E);
-        if (popbud->f136 <= 0) {
+        if (popbud->health <= 0) {
             popbud->defeated = 1;
             Anim_RestartSequence(&popbud->sequence, popbud->animationResource, 0xD, 0, 0);
             AnimData_SelectPaletteBank(&popbud->graphics, 0x1BD);

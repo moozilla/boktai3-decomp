@@ -26,9 +26,9 @@ struct PinkSpineState {
     s16 pendingDamage;
     s16 f132;
     s16 defeated;
-    s16 f136;
+    s16 health;
     s16 f138;
-    s16 f13A;
+    s16 initiallyDefeated;
     s16 f13C;
     s16 f13E;
     void *f140;
