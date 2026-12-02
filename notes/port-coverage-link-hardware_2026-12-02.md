@@ -13,6 +13,7 @@ incomplete run.
 | --- | --- |
 | `lane9-link-local.json` | In the title's LINK menu, move down twice and confirm Crossover Battle 2. Scene 1486 shows the local explanation. The title and menu choices are both 2, and the wireless controller is absent at closing poll 2028. |
 | `lane9-rfu-no-adapter.json` | Continue through the explanation and confirm the entry. The peer panel shows the local player and an empty remote slot. In scene 1652 the controller enters adapter setup at poll 2384, then wait-for-reset at 2385 with no adapter ID. The closing poll is 2540. |
+| `lane9-rfu-cancel.json` | Press B from that no-adapter state. The controller is destroyed and scene 1486 returns by closing poll 2569, with the Crossover selection retained. |
 | `lane9-bike-local.json` | Confirm Bike Battle from the LINK menu. At poll 1735, scene 6339 has a cable session in setup state 2 with no participants and no active record panel. |
 | `lane9-data-cancel.json` | Select Data Distribution and wait for scene 1451. B at poll 1876 cancels the waiting prompt. Both engines return to scene 6595 with the Data Distribution selection retained at poll 2088. |
 | `lane9-rtc-fixed-date.json` | At poll 37 the game clock and hardware BCD data both represent February 28, 2008 at 23:59:59 UTC. The fixed timestamp is set before power-on. |
@@ -24,6 +25,10 @@ and `ModeMenu_ShowDescription` (081EB81C). The no-adapter trace also pairs
 `WirelessPeerPanel_Create` (08037D80), `WirelessController_UpdateAdapterSetup`
 (08034A80), `Wireless_WaitForReset` (0803521C) and `AgbRFU_checkID` (08248284).
 Credit for the combined revision comes from the coordinator's replay.
+The cancel recipe also pairs `WirelessPeerMenu_UpdateExit` (08037A0C).
+It closes on the first restored scene observation. The next pad poll
+triggered an invalid live actor projection in the base ledger during
+the menu transition, so the longer explorer movie is outside this witness.
 
 ## Adapter and peer boundary
 
@@ -130,6 +135,7 @@ named checks alongside the normal ledger replay.
 build/venv/bin/python tools/assets/saves.py bank --make
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-local.json build/lane9/link
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-no-adapter.json build/lane9/rfu
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-cancel.json build/lane9/rfu-cancel-check
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-bike-local.json build/lane9/bike
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-data-cancel.json build/lane9/data
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-bike-no-peer.diagnostic build/lane9/bike-no-peer

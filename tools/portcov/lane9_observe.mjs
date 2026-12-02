@@ -40,14 +40,16 @@ function bikeAtEnd(rows) {
   return { sceneId, selection, session: Boolean(session), state, participants, record: Boolean(record) };
 }
 
+function titleAtEnd(rows) {
+  const [sceneId, title, selection, wireless] = rows.at(-1);
+  return { sceneId, title, selection, wireless: Boolean(wireless) };
+}
+
 const cases = {
   'lane9-link-local': {
     fields: menuFields,
     polls: 2029,
-    outcome(rows) {
-      const [sceneId, title, selection, wireless] = rows.at(-1);
-      return { sceneId, title, selection, wireless: Boolean(wireless) };
-    },
+    outcome: titleAtEnd,
     expected: { sceneId: 1486, title: 2, selection: 2, wireless: false },
   },
   'lane9-rfu-no-adapter': {
@@ -63,6 +65,17 @@ const cases = {
     },
     expected: { sceneId: 1652, title: 2, selection: 2, wireless: true, setup: 2384, reset: 2385,
       operation: 27, adapterId: 0 },
+  },
+  'lane9-rfu-cancel': {
+    fields: menuFields,
+    polls: 2570,
+    outcome(rows) {
+      const [sceneId, , , controller, operation, adapterId] = rows[2540];
+      return { beforeScene: sceneId, beforeController: Boolean(controller), operation, adapterId,
+        ...titleAtEnd(rows) };
+    },
+    expected: { beforeScene: 1652, beforeController: true, operation: 27, adapterId: 0,
+      sceneId: 1486, title: 2, selection: 2, wireless: false },
   },
   'lane9-bike-local': {
     fields: bikeFields,
@@ -105,6 +118,16 @@ const cases = {
     },
     expected: { sceneId: 4025, before: true, slot: 1, valid: 1 },
     savedSlot: 1,
+  },
+  'lane9-stop-return': {
+    fields: [scene, [0x03005404, 4], [0x04000132, 2], [0x04000000, 2]],
+    polls: 2158,
+    outcome(rows) {
+      const resumed = rows.findIndex(([, pending], poll) => poll > 1994 && pending === 1);
+      const [sceneId, pending, keyControl, display] = rows.at(-1);
+      return { sceneId, resumed, pending, keyControl, blanked: Boolean(display & 0x80) };
+    },
+    expected: { sceneId: 4025, resumed: 2115, pending: 0, keyControl: 0, blanked: false },
   },
   'lane9-rtc-february-edge': {
     fields: rtcFields,
