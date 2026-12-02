@@ -397,3 +397,13 @@ that original exit early after poll 1450 with the gauge at 4040/4040.
 Both engines load the return room 5952 through entrance 58 and put the
 player at (2176, 512, 2432) through poll 1494. The separate controls
 remain in the original room at (2048, 512, 2816).
+
+## Carmilla dialogue after Vanargand's exit
+
+[The dialogue replay](../tools/portcov/recipes/vanargand-exit-carmilla-dialogue.json)
+starts with the same stage 6171 as the shorter arena exit recipe.
+After the native arrival in 6160, ordinary A presses advance the
+Carmilla dialogue in procedure 6056. Both staged engines finish this
+dialogue and enter scene 6172 with the player at (2328, 256, 1447).
+At the declared close of 3240, both omitted-command runs are still
+in scene 6165 with their original position and story.
