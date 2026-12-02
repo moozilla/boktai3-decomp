@@ -298,12 +298,30 @@ The observer reads signed item IDs at game-state offsets `0xA0` and
 reviewed samples. This case exercises the panel's original inputs, item
 swap, and return script.
 
+## San Miguel daytime conversation with Kuro
+
+[Recipe](../tools/portcov/recipes/san-miguel-kuro-conversation.json) uses
+checkpoint 0066 at 12:00 UTC. In scene 2537, GCL 2488 selects house mode 2
+and calls 1790, which creates Kuro through key `D774`
+(Kuro_CreateTagZeroFromScript, 081D2D1C). The player approaches the
+talk point from the counter and opens GCL 2509. Its first conversation
+runs the 60-frame delay before setting local flag `0xFF.5` and returning
+Kuro to town mode through GCL 1816. The second conversation takes the
+shorter delay and keeps the local flag set. B dismisses both prompts.
+
+The two engines matched the full v3 interval through poll 2536. The
+paired entries include Kuro's creation, mode 20 and 21 handlers, and
+the state and palette tick. The `san-miguel-kuro-v1` observer checks house
+mode 2 and the transition from a clear flag at poll 2000 to a set flag
+at 2146. It checks that the flag persists through both dismissals and
+the second prompt.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation)$'`.
 A fresh run makes the captured projection files available to the boss
-checker. For finance, switches, the coach, and Storage, run `verify-scene-outcome.mjs`
+checker. For finance, switches, the coach, Storage, and Kuro, run `verify-scene-outcome.mjs`
 on each recipe with the ledger's wasm. For the six boss recipes, run
 `check-projection-outcome.mjs` with the recipe and its
 `build/portcov/runs/auto/RECIPE/rom` directory. The reviewed outcomes

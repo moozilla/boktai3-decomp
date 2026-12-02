@@ -10,9 +10,12 @@ import { holdTicks, runRom } from '../autopilot/lib/rom.mjs';
 
 const GAME_STATE = 0x02000710;
 const SCRIPT_LOCALS = 0x02000700;
+const GAME_VARIABLES = 0x02000708;
 const FLOOR_SWITCH_MANAGER = 0x020001a8;
 const INPUT = 0x08219b24;
-const ramSizes = new Map([[GAME_STATE, 0x858], [SCRIPT_LOCALS, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c]]);
+const ramSizes = new Map([
+  [GAME_STATE, 0x858], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
+]);
 const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
 const fields = {
   'solar-bank-v1': [
@@ -43,6 +46,11 @@ const fields = {
     scene,
     { name: 'carriedSlot0', offset: 0xa0, bytes: 2, read: 'readInt16LE' },
     { name: 'storedSlot23', offset: 0xce, bytes: 2, read: 'readInt16LE' },
+  ],
+  'san-miguel-kuro-v1': [
+    scene,
+    { name: 'houseMode', base: GAME_VARIABLES, offset: 0x178, bytes: 1, read: 'readUInt8' },
+    { name: 'hasSpoken', base: SCRIPT_LOCALS, offset: 0xff, bytes: 1, read: 'readUInt8', mask: 0x20 },
   ],
 };
 
@@ -103,8 +111,9 @@ function check(engine, records) {
       off += 4;
     }
     const actual = { tick };
-    for (const { name, bytes, read } of layout) {
-      actual[name] = records[read](off);
+    for (const { name, bytes, read, mask } of layout) {
+      const value = records[read](off);
+      actual[name] = mask === undefined ? value : value & mask;
       off += bytes;
     }
     assert.deepEqual(actual, expected, `${engine} differs from ${outcome.observer} at poll ${tick}`);
