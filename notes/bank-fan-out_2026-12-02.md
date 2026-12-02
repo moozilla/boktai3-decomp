@@ -306,6 +306,15 @@ of the ramp at (896, 256, 1086). At the neutral closing poll 6480 the
 actor is still present and player life remains 50. Both engines match
 these observations, and the paired trace runs `Hud_ShowPanelFromScript`.
 
+[First Bok and exit](../tools/portcov/recipes/bank0002-first-bok-exit.json)
+continues the same checkpoint by walking east to the chest approach.
+Open the chest and advance the item lesson to story 4 at poll 6982.
+Return west and climb the northern ramp to 2705. The next lesson
+advances story to 5 at poll 9412 while Bok instance 1378 has 43 HP.
+Use the western passage around the blocked center lane. Three shots
+defeat the Bok at poll 13012. Both engines reach scene 2712 at poll
+13887 and finish at poll 15227 with the player alive at 32 life.
+
 ## Octopus capture and release at the helm
 
 [Octopus hold](../tools/portcov/recipes/bank0044-octopus-hold.json)
