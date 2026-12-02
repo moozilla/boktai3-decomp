@@ -468,3 +468,17 @@ the initial registration at 1401. The port returned (31830, 0, 0)
 and the ROM returned (-15820, 512, 1584). The original constructor
 passes a local vector to `SceneActors_Initialize` before initializing
 it. The paired observation covers the initialized foreground display.
+
+## Otenko at the Lifeless Town Pile Driver
+
+[The Lifeless Town replay](../tools/portcov/recipes/lifeless-town-piledriver-otenko.json)
+starts stock 0016 in scene 6201. Parent 6202 registers 2944 as the
+native entrance-57 callback. The recipe uses initialized entrance 7,
+where Otenko is absent, and invokes 2944 after poll 1418. The callback
+initializes the ambient actor manager and places Otenko by the
+Pile Driver's usual anchor.
+
+Both engines register body 40190, mode 7, at (1920, 544, 1920) on
+poll 1419. It settles at (1920, 512, 1920) on the next poll and stays
+through the declared close at 1430. Both fresh controls leave it
+absent. This witnesses the native entrance callback and NPC placement.
