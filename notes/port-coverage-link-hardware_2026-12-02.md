@@ -16,6 +16,7 @@ incomplete run.
 | `lane9-bike-local.json` | Confirm Bike Battle from the LINK menu. At poll 1735, scene 6339 has a cable session in setup state 2 with no participants and no active record panel. |
 | `lane9-data-cancel.json` | Select Data Distribution and wait for scene 1451. B at poll 1876 cancels the waiting prompt. Both engines return to scene 6595 with the Data Distribution selection retained at poll 2088. |
 | `lane9-rtc-fixed-date.json` | At poll 37 the game clock and hardware BCD data both represent February 28, 2008 at 23:59:59 UTC. The fixed timestamp is set before power-on. |
+| `lane9-eeprom-save.json` | Continue checkpoint 0034 in White Forest and complete both save confirmations. The success flag is set and the slot changes from 0 to 1 at closing poll 2266. Both output batteries retain slot 1. |
 
 The base ledger replay of the link recipes includes the original
 `TitleDisplay_Update` (081EAB64), `ModeMenu_Update` (081EB8E0),
@@ -106,6 +107,19 @@ stays in solar phase 0 after the bright switch and retains 232 at the
 closing poll. Phase and sensor reset alignment in that replay remain open.
 The candidate is for review and has not been applied to the port.
 
+## EEPROM save
+
+The ordinary save starts on the Items tab. Two L presses reach Save.
+Confirm the first prompt and move Left to accept the overwrite prompt.
+The base ledger pairs `SceneDialog_SelectResultPhase` (081763D4),
+`Save_WriteAlternateSlotAndSelect` (0822BE20), `Save_WriteMainState`
+(0822BBD8), `Save_WriteContinuation` (0822BCE4), and `Save_WriteHeader`
+(0822BB7C). The companion observer checks the completed RAM outcome and
+selected slot in each engine's changed 8 KiB EEPROM image. The existing
+`saves.py info` decoder verifies the checksums in both slots on both
+engines. The saved scene is 4025, entrance 8, story 114, with life 280.
+The port's EEPROM SDK replacements keep their replacement attribution.
+
 ## Replay
 
 From the repo root, generate the bank and build the port and worktree-local
@@ -120,6 +134,8 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-bike-local.json
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-data-cancel.json build/lane9/data
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-bike-no-peer.diagnostic build/lane9/bike-no-peer
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-fixed-date.json build/lane9/rtc
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-eeprom-save.json build/lane9/eeprom-check
+build/venv/bin/python tools/assets/saves.py info build/lane9/eeprom-check/port.sav build/lane9/eeprom-check/battery.sav
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-bright-edge.diagnostic build/lane9/solar
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-february-edge.diagnostic build/lane9/rtc-carry
 ```

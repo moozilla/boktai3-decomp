@@ -95,6 +95,17 @@ const cases = {
     outcome: clockAtEnd,
     expected: fixedFebruaryRtc,
   },
+  'lane9-eeprom-save': {
+    fields: [scene, [0x030053f8, 1, 8], [game, 2, 0x86e]], // selectedSlot, save result flag
+    polls: 2267,
+    outcome(rows) {
+      const [sceneId, slot, valid] = rows.at(-1);
+      const before = rows.slice(0, -1).some(([id, priorSlot]) => id === 4025 && priorSlot === 0);
+      return { sceneId, before, slot, valid };
+    },
+    expected: { sceneId: 4025, before: true, slot: 1, valid: 1 },
+    savedSlot: 1,
+  },
   'lane9-rtc-february-edge': {
     fields: rtcFields,
     polls: 173,
@@ -124,7 +135,7 @@ const cases = {
 const [file, out, mode] = process.argv.slice(2);
 assert(file && out && (!mode || mode === '--rom-only'),
   'Usage: node tools/portcov/lane9_observe.mjs RECIPE OUT [--rom-only]');
-const { fields, outcome, expected, polls } = cases[path.basename(file, path.extname(file))];
+const { fields, outcome, expected, polls, savedSlot } = cases[path.basename(file, path.extname(file))];
 const recipe = JSON.parse(fs.readFileSync(file));
 const keys = recipe.keyRuns.flatMap(([key, count]) => Array(count).fill(key));
 const skipped = new Set(recipe.skipPollFrames);
@@ -138,8 +149,16 @@ const changes = (recipe.solar ?? []).map(([frame, value]) => {
   return [tick, value];
 });
 const save = path.join('build/saves', recipe.save.checkpoint + '.sav');
-assert.equal(createHash('sha256').update(fs.readFileSync(save)).digest('hex'), recipe.save.sha256);
+const originalBattery = fs.readFileSync(save);
+assert.equal(createHash('sha256').update(originalBattery).digest('hex'), recipe.save.sha256);
 fs.mkdirSync(out, { recursive: true });
+
+function checkBattery(battery) {
+  assert.equal(battery.length, 8192, 'Incorrect EEPROM size');
+  assert(!battery.equals(originalBattery), 'EEPROM contents did not change');
+  // The emulator file reverses each 8-byte block. Header offset 8 is wire byte 15.
+  assert.equal(battery[15], savedSlot, 'EEPROM header still selects the original slot');
+}
 
 function get(memory, address, size) {
   if (size === 1) return memory.getUint8(address);
@@ -151,7 +170,9 @@ function readPort(memory, [address, size, offset]) {
   if (offset === undefined) return get(memory, address, size);
   const ptr = get(memory, address, 4);
   if (ptr === 0) return 0;
-  assert(ptr >= 0x02000000 && ptr + offset + size <= 0x02040000, 'Invalid game RAM pointer');
+  const end = ptr + offset + size;
+  assert((ptr >= 0x02000000 && end <= 0x02040000) ||
+    (ptr >= 0x03000000 && end <= 0x03008000), 'Invalid game RAM pointer');
   return get(memory, ptr + offset, size);
 }
 
@@ -163,7 +184,7 @@ if (mode !== '--rom-only') {
     save, movie: keys, time: recipe.time, solar: recipe.initialSolar, solarLog: recipe.solar,
     wasm: process.env.BOKTAI3_WASM,
     print(line) {
-      if (line.startsWith('[fatal]')) fault ??= line;
+      if (line.startsWith('[fatal]') || line.startsWith('[hook ')) fault ??= line;
     },
     onBoot(g, s) {
       const memory = new DataView(s.memory.buffer);
@@ -180,6 +201,13 @@ if (mode !== '--rom-only') {
   assert.deepEqual(observedFrames, frames, 'Port poll frames differ from the recipe');
   assert.deepEqual(observedKeys, expectedKeys, 'Port poll keys differ from the recipe');
   port = outcome(samples, changes.map(([tick]) => tick));
+  if (savedSlot !== undefined) {
+    assert(session.exports.port_game_save_dirty(), 'Port did not write EEPROM');
+    const pointer = session.exports.port_game_save_data();
+    const battery = Buffer.from(new Uint8Array(session.memory.buffer, pointer, session.exports.port_game_save_size()));
+    checkBattery(battery);
+    fs.writeFileSync(path.join(out, 'port.sav'), battery);
+  }
 }
 
 const hex = n => n.toString(16);
@@ -213,6 +241,8 @@ const samples = frames.map((_, tick) => {
   });
 });
 const rom = outcome(samples, changes.map(([tick]) => tick));
+// mGBA can append RTC metadata after the 8 KiB EEPROM image.
+if (savedSlot !== undefined) checkBattery(fs.readFileSync(path.join(out, 'battery.sav')).subarray(0, 8192));
 console.log(JSON.stringify({ polls: frames.length, rom, port }, null, 2));
 assert.deepEqual(rom, expected, 'Unexpected ROM outcome');
 if (port) assert.deepEqual(port, rom, 'Outcome differs between engines');
