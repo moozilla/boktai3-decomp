@@ -2,7 +2,7 @@
 #include "monsters/screamer/screamer_playback.h"
 #include "engine/video/display_sequence_inline.h"
 s32 Screamer_WaitForPlayerApproach(struct ScreamerState *);
-void SceneDrawablePair_SetFlags(void);
+void Screamer_HideAndDisableColliders(void);
 s32 Screamer_InitColliders(struct ScreamerState *);
 void SceneBody_Init(void *, void *, void *, u32, u32, void *);
 void SceneBody_SetSprite(void *, void *);
@@ -100,7 +100,7 @@ s32 Screamer_InitFromScript(struct ScreamerState *screamer, void *resource)
         screamer->update = Screamer_WaitForPlayerApproach;
         Anim_SetSequence(&screamer->sequence, sequences, 0x1A, (u8)screamer->facing, 8);
     } else {
-        screamer->update = SceneDrawablePair_SetFlags;
+        screamer->update = Screamer_HideAndDisableColliders;
         screamer->f1E0 = 1;
         Anim_SetSequence(&screamer->sequence, screamer->f218, 0x1A, (u8)screamer->facing, 8);
     }

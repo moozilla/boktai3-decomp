@@ -9645,7 +9645,7 @@ addr,name,mode,confidence,source,notes
 0820C120,Screamer_InitColliders,thumb,low,src-alias,
 0820C334,Screamer_WaitForPlayerApproach,thumb,low,src-alias,
 0820C4D4,Screamer_UpdateScream,thumb,low,src-alias,
-0820C984,SceneDrawablePair_SetFlags,thumb,low,src-alias,
+0820C984,Screamer_HideAndDisableColliders,thumb,low,src-alias,Set the hidden sprite bit and disable both of Screamer's body colliders.
 0820C9AC,Screamer_UpdateDamageParticles,thumb,low,src-alias,
 0820CCF4,Screamer_Destroy,thumb,low,src-alias,Destruction callback that removes the Screamer sprite
 0820CD00,Screamer_InitFromScript,thumb,low,src-alias,

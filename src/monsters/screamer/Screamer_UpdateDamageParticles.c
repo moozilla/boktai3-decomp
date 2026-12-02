@@ -8,7 +8,7 @@
 #include "engine/word_flags.h"
 #include "player/player.h"
 extern u8 gUnk_0203B000[];
-void SceneDrawablePair_SetFlags(void);
+void Screamer_HideAndDisableColliders(void);
 void Screamer_HandleDefeat(void *);
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
 void SceneHud_SetTimedState(void *, s32, s32, s32, u32, s32);
@@ -80,7 +80,7 @@ s32 Screamer_UpdateDamageParticles(struct ScreamerState *screamer)
                 }
             }
             screamer->f1DE = 0;
-            screamer->update = SceneDrawablePair_SetFlags;
+            screamer->update = Screamer_HideAndDisableColliders;
             screamer->age = 0;
             Screamer_HandleDefeat(screamer);
             Sound_PlaySong(0x52E);
