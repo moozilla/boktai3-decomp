@@ -103,6 +103,10 @@ DERIVATIONS = {
     "ancient-tree-south-entry": ((3466, 75), (
         ("vars", 0x70, "H", (7,)),
     )),
+    # Select the native Dog branch in the Frost Armor room.
+    "white-forest-dog-branch": ((4017, 103), (
+        ("vars", 0x6E, "B", (0x8A,)),
+    )),
 }
 
 

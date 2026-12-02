@@ -585,3 +585,17 @@ branch. The body registry is live and the Armor body is absent.
 Invoke the six original scalars after poll 1400. Both engines register
 body 44573 in mode 4 at (2176, 512, 2176) and agree on its placement
 through poll 1412. Both fresh omitted controls keep the body absent.
+
+## White Forest Mummy placement
+
+[The Mummy recipe](../tools/portcov/recipes/white-forest-mummy-placement.json)
+uses stock 0031's room 4017, story 103 and entrance 97. Parent 4014
+selects the native enemy-count branches. A slot-0 probe recorded
+`1501(313, 1, 1, 0, 1, 0)` in room setup and the original Mummy
+present at (1920, 256, 1664). The recipe's named battery derivation sets
+slot 1, which creates the native Dog while leaving the Mummy absent.
+
+The intact registry contains the Dog before dispatch after poll 1400.
+The original 1501 call selects 1503 and adds Mummy body 313 in mode 4.
+Both engines agree on its position from poll 1401 through 1412.
+Both fresh controls retain the Dog and keep the Mummy absent.
