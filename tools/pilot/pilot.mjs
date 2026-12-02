@@ -1,0 +1,393 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { openSession, png } from '../../port/agent/session.mjs';
+import { clock, lux, root } from '../autopilot/lib/rom.mjs';
+import { libraries, prepareBattery } from './record.mjs';
+import { activeColliders, collider, dialogue, enemies, overlaps, player, sceneProps } from './observe.mjs';
+import { assess, newMetrics, sampleLife, summarize } from './standards.mjs';
+
+const directions = [
+  ['down+right', 1, 0], ['down', 1, 1], ['down+left', 0, 1], ['left', -1, 1],
+  ['up+left', -1, 0], ['up', -1, -1], ['up+right', 0, -1], ['right', 1, -1],
+];
+
+export function toward(from, to) {
+  const dx = to.x - from.x, dz = to.z - from.z;
+  if (!dx && !dz) return 0;
+  const octant = Math.round(Math.atan2(dz, dx) / (Math.PI / 4));
+  return directions[(octant + 8) % 8][0];
+}
+
+export async function openPilot({ save, out, wasm, stages, render = false, from = null }) {
+  if (!out) throw new Error('Pilot requires a private output directory');
+  fs.mkdirSync(out, { recursive: true });
+  const battery = prepareBattery(save, out);
+  const stageFile = path.join(root, 'build/assets/stages.json');
+  const stageIndex = new Map((stages ?? (fs.existsSync(stageFile) ?
+    JSON.parse(fs.readFileSync(stageFile, 'utf8')) : [])).map(s => [s.scene, s]));
+  let take, hookError;
+  const session = await openSession({ save: battery, wasm, render, time: clock, solar: lux,
+    movie: from?.movie, solarLog: from?.solar, lib: libraries,
+    onWrite: (address) => { throw new Error('A pilot may only use pad inputs, attempted RAM write at ' + address.toString(16)); },
+    print: text => { if (text.startsWith('[hook ')) hookError = text; },
+    onBoot(g, s) {
+      s.snapshot = snapshot;
+      s.restore = restore;
+      take = new Pilot(g, s, stageIndex, out);
+    },
+    onFrame(frame) { take?.sample(frame); },
+  });
+  const { snapshot, restore } = session;
+  return {
+    run(generator) {
+      hookError = null;
+      const outcome = session.run(function* () { return yield* generator(take); });
+      if (hookError) throw new Error(hookError);
+      return outcome;
+    },
+    recording({ id, title, result, witnesses }) {
+      return { goal: id, title, save: battery, movie: session.movie.slice(), solar: session.solarLog,
+        frames: session.movie.length, readFrames: take.readFrames.filter(f => f < session.movie.length),
+        start: take.metrics?.start ?? 0, end: take.status(), captions: take.captions, witnesses,
+        objective: result === true, ...(take.metrics ? { metrics: take.summary(), quality: assess(take.summary()) } : {}) };
+    },
+  };
+}
+
+class Pilot {
+  #g;
+  #s;
+  #stages;
+  #out;
+  #strikes;
+  #hazards = [];
+  #lastHazards = [];
+  #inDanger = false;
+  #shotPlayer = 0;
+  #shotColliders = [];
+  #message = { open: false, id: null };
+  #checkpoints = new Map();
+  readFrames = [];
+  captions = [];
+  metrics = null;
+
+  constructor(g, session, stages, out) {
+    this.#g = g;
+    this.#s = session;
+    this.#stages = stages;
+    this.#out = out;
+    this.#strikes = { combo: -1, swing: null, shots: new Map(), contact: null };
+    g.on('MessageWindow_ShowMessage', () => { this.#message = { open: true, id: null }; });
+    g.on('Text_LookupString', ([id]) => { if (this.#message.open) this.#message.id = id; });
+    g.on('MessageWindow_Clear', () => { this.#message = { open: false, id: null }; });
+    g.on('Input_UpdatePadStates', () => this.readFrames.push(this.frame));
+    g.on('Collision_ProcessPairs', ([attackHead, targetHead]) => this.#contactAreas(attackHead, targetHead));
+
+    const own = addr => g.$.gPlayers[0]?.$addr === addr;
+    g.on('Player_InitializeActionContact', ([addr]) => {
+      if (own(addr)) this.#strikes.combo = -1;
+    });
+    g.on('Player_UpdateAttackColliderMotion', ([addr]) => {
+      if (!this.metrics || !own(addr)) return;
+      const p = g.$.gPlayers[0];
+      if (p.actionResetCounter === this.#strikes.combo) return;
+      this.#strikes.combo = p.actionResetCounter;
+      this.#strikes.swing = this.#strike('sword');
+    });
+
+    g.on('Player_SpawnSelectedAttackProjectile', ([addr]) => {
+      if (this.metrics && own(addr)) { this.#shotPlayer = addr; this.#shotColliders.length = 0; }
+    });
+    let shotManager;
+    g.on('TimedEffect_SpawnProjectile', ([manager]) => {
+      shotManager = this.#shotPlayer ? manager : 0;
+    });
+    g.on('TimedEffect_SpawnProjectile', ([result]) => {
+      if (!shotManager || (result | 0) < 0) return;
+      const base = g.at(shotManager, 'struct TimedEffectManager').entries.$addr;
+      const size = g.types.types['struct Task4E01Projectile'].size;
+      const projectile = g.at(base + result * size, 'struct Task4E01Projectile');
+      this.#shotColliders.push(projectile.colliders[0].$addr);
+    }, { exit: true });
+    g.on('Player_SpawnSelectedAttackProjectile', ([result]) => {
+      if (!this.#shotPlayer) return;
+      if (result && this.#shotColliders.length) {
+        const strike = this.#strike('gun');
+        for (const id of this.#shotColliders) this.#strikes.shots.set(id, strike);
+      }
+      this.#shotPlayer = 0;
+    }, { exit: true });
+
+    for (const fn of ['Collision_CalculateDamageResponse', 'Collision_CalculateElementalResponse']) {
+      g.on(fn, ([attack, target]) => {
+        this.#strikes.contact = this.#attackFrom(attack) && { attack, target };
+      });
+      g.on(fn, () => {
+        const c = this.#strikes.contact;
+        if (c && g.at(c.target, 'struct ContactCollider').cost > 0) this.#hit(c.attack);
+        this.#strikes.contact = null;
+      }, { exit: true });
+    }
+    g.on('IceBoulder_ApplyContactDamage', ([attack, , actor]) => {
+      if (!this.#attackFrom(attack)) return;
+      this.#strikes.ice = { attack, actor, health: g.at(actor, 'struct RegionActor').health };
+    });
+    g.on('IceBoulder_ApplyContactDamage', () => {
+      const ice = this.#strikes.ice;
+      if (ice && g.at(ice.actor, 'struct RegionActor').health < ice.health) this.#hit(ice.attack);
+      this.#strikes.ice = null;
+    }, { exit: true });
+
+    g.on('HealthBurstEffect_Create', ([addr]) => {
+      if (this.metrics && own(addr)) this.metrics.healingItems++;
+    });
+
+    // Keep the host's rewind and every JS observer on the same timeline.
+    const snapshot = session.snapshot, restore = session.restore;
+    session.snapshot = () => ({
+      game: snapshot(), reads: this.readFrames.slice(), captions: this.captions.slice(),
+      observers: structuredClone({ metrics: this.metrics, strikes: this.#strikes,
+        hazards: this.#hazards, lastHazards: this.#lastHazards, inDanger: this.#inDanger, message: this.#message }),
+    });
+    session.restore = saved => {
+      restore(saved.game);
+      this.readFrames = saved.reads.slice();
+      this.captions = saved.captions.slice();
+      const observers = structuredClone(saved.observers);
+      this.metrics = observers.metrics;
+      this.#strikes = observers.strikes;
+      this.#hazards = observers.hazards;
+      this.#lastHazards = observers.lastHazards;
+      this.#inDanger = observers.inDanger;
+      this.#message = observers.message;
+    };
+    g.lib.session = session;
+  }
+
+  get frame() { return this.#s.frame; }
+  get scene() { return this.#g.$.gGameState?.unk5A4 ?? 0; }
+  get story() { return this.#g.lib.story(); }
+  get position() {
+    const p = this.#g.$.gPlayers[0]?.position;
+    return p && { x: p.x, y: p.y, z: p.z };
+  }
+  get life() { return this.#g.$.gPlayers[0]?.currentStatA; }
+
+  status() { return { frame: this.frame, scene: this.scene, story: this.story, player: player(this.#g) }; }
+  observe() {
+    const g = this.#g;
+    const stage = this.#stages.get(this.scene) ?? {};
+    const doors = (stage.doors ?? []).map(d => ({ ...d, allowed: !d.cond?.length || g.lib.conditionsAllow(d.cond) }));
+    return { ...this.status(), enemies: enemies(g), ...sceneProps(g, doors), boxes: g.lib.boxes(),
+      hazards: this.#lastHazards, projectiles: this.#lastHazards.filter(c => /Projectile|Shot|Missile|Bullet/i.test(c.callback)),
+      dialogue: dialogue(g, this.#message), menu: g.lib.menuState(), bags: g.$.gGameState && g.lib.bags() };
+  }
+
+  tasks() { return this.#g.lib.tasks(); }
+  read(addressOrSymbol, type) { return this.#g.at(addressOrSymbol, type).$get(); }
+  u16(addressOrSymbol) { return this.#g.u16(this.#g.addr(addressOrSymbol)); }
+  u32(addressOrSymbol) { return this.#g.u32(this.#g.addr(addressOrSymbol)); }
+  grid() {
+    const grid = this.#g.lib.grid();
+    return grid && { w: grid.w, h: grid.h, cells: grid.cells };
+  }
+
+  sample(frame) {
+    const p = this.#g.$.gPlayers[0];
+    if (this.metrics && p) {
+      if (this.#inDanger && this.metrics.activeFight !== null) this.metrics.attackAreaFrames++;
+      sampleLife(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA });
+    }
+    this.#inDanger = false;
+    this.#lastHazards = this.#hazards;
+    this.#hazards = [];
+  }
+
+  #contactAreas(attackHead, targetHead) {
+    const g = this.#g, p = g.$.gPlayers[0];
+    if (!p) return;
+    const body = collider(g, g.at(p.collider.$addr, 'struct ContactCollider'));
+    const attacks = activeColliders(g, attackHead);
+    // A source collider can hurt through its own callback, e.g. ice boulders.
+    const hazards = attacks.filter(c => c.owner !== p.$addr && !(c.contactFlags & body.contactFlags) &&
+      (!body.collisionId || c.collisionId !== body.collisionId) && c.power > 0);
+    const impacts = activeColliders(g, targetHead).filter(c => /IceBoulder|Hazard|DamageController/.test(c.callback));
+    this.#hazards.push(...hazards, ...impacts);
+    if (this.metrics?.activeFight != null && hazards.some(c => overlaps(c, body))) this.#inDanger = true;
+  }
+
+  #strike(kind) {
+    const index = this.metrics.strikes.length;
+    this.metrics.strikes.push({ kind, frame: this.frame, hit: false });
+    return index;
+  }
+
+  #attackFrom(address) {
+    if (!this.metrics) return false;
+    const p = this.#g.$.gPlayers[0];
+    if (address === p?.statModifierContext.attackCollider.$addr) return this.#strikes.swing !== null;
+    return this.#strikes.shots.has(address);
+  }
+
+  #hit(address) {
+    const p = this.#g.$.gPlayers[0];
+    const index = address === p?.statModifierContext.attackCollider.$addr ?
+      this.#strikes.swing : this.#strikes.shots.get(address);
+    const strike = this.metrics.strikes[index];
+    if (strike && !strike.hit) { strike.hit = true; strike.hitFrame = this.frame; }
+  }
+
+  beginSegment() {
+    const p = player(this.#g);
+    if (!p?.maxLife) throw new Error('Wait for the field before starting a segment');
+    this.metrics = newMetrics(this.frame, this.scene, p);
+    this.#strikes = { combo: -1, swing: null, shots: new Map(), contact: null };
+  }
+
+  beginFight(name) {
+    if (!this.metrics || this.metrics.activeFight !== null) throw new Error('Begin one fight inside a segment');
+    this.metrics.activeFight = this.metrics.fights.length;
+    this.metrics.fights.push({ name, maxLife: player(this.#g).maxLife, frames: 0, damage: 0, completed: false });
+  }
+
+  endFight(completed) {
+    if (this.metrics?.activeFight == null) throw new Error('No active fight');
+    this.metrics.fights[this.metrics.activeFight].completed = completed;
+    this.metrics.activeFight = null;
+  }
+
+  summary() { return summarize(this.metrics); }
+  checkpoint(label) { this.#checkpoints.set(label, this.#s.snapshot()); }
+  rewind(label) {
+    const saved = this.#checkpoints.get(label);
+    if (!saved) throw new Error('Unknown checkpoint ' + label);
+    this.#s.restore(saved);
+  }
+
+  caption(text) { this.captions.push({ frame: this.frame, text }); }
+
+  *screenshot(filename = 'shot.png') {
+    this.#s.setRender(true);
+    try {
+      yield* this.wait(1);
+      const dest = path.join(this.#out, path.basename(filename));
+      fs.writeFileSync(dest, png(this.#s.pixels()));
+      return dest;
+    } finally { this.#s.setRender(false); }
+  }
+
+  *hold(keys, frames = 1) {
+    if (!Number.isInteger(frames) || frames < 0) throw new RangeError('Expected a nonnegative number of frames');
+    const mask = this.#g.keyMask(keys);
+    if (mask > 0x3ff) throw new RangeError('Expected a GBA keypad mask');
+    yield this.#g.press(mask, frames);
+  }
+
+  *wait(frames) { yield* this.hold(0, frames); }
+  *tap(keys, rest = 6) { yield* this.hold(keys, 2); yield* this.wait(rest); }
+
+  *until(test, frames = 120) {
+    return yield this.#g.until(() => test(this), frames);
+  }
+
+  *continueSave(frames = 3600) {
+    const end = this.frame + frames;
+    while (!this.position && this.frame < end) {
+      // Dispatch the actual title, calibration and Continue menus. A bank
+      // save can have additional setup screens on a fresh session.
+      yield* this.#g.lib.menuStep({ gameStart: 'continue' }, Math.min(250, end - this.frame));
+      if (!this.position) yield* this.wait(24);
+    }
+    if (!this.position) throw new Error('Continue did not reach the field');
+    return this.status();
+  }
+
+  *walkTo(x, z, { tolerance = 24, frames = 180, held = 0 } = {}) {
+    const scene = this.scene, end = this.frame + frames;
+    const modifier = this.#g.keyMask(held);
+    while (this.position && scene === this.scene && this.frame < end) {
+      if (Math.hypot(x - this.position.x, z - this.position.z) <= tolerance) return true;
+      const keys = this.#g.keyMask(toward(this.position, { x, z })) | modifier;
+      yield* this.hold(keys, Math.min(3, end - this.frame));
+    }
+    return false;
+  }
+
+  // Walk a known door box or route on the terrain. The pilot chooses the
+  // destination and avoids all other known scene exits.
+  *navigate(target, options = {}) {
+    const avoid = this.observe().doors.map(d => d.name);
+    return yield* this.#g.lib.navigate(target, { avoid, avoidEnemies: true, ...options, noPush: true, noBreak: true });
+  }
+
+  *face(target) {
+    const key = typeof target === 'string' ? target : toward(this.position, target);
+    if (key) yield* this.hold(key, 1);
+  }
+
+  *strike(target, { combo = 1, rest = true } = {}) {
+    if (![1, 2, 3].includes(combo)) throw new RangeError('Expected a one- to three-strike combo');
+    if (target) yield* this.face(target);
+    yield* this.hold('b', 2);
+    yield* this.wait(1);
+    for (let i = 1; i < combo; i++) {
+      const ready = yield* this.until(() => {
+        const p = this.#g.$.gPlayers[0];
+        return p?.tetherMode === 3 && p?.actionResetCounter === i - 1 && p?.tetherPhase === 2;
+      }, 60);
+      if (!ready) break;
+      yield* this.hold('b', 2);
+      yield* this.wait(1);
+    }
+    if (rest) yield* this.until(() => (this.#g.$.gPlayers[0]?.tetherMode ?? 255) <= 1, 120);
+  }
+
+  *guard(target, frames = 12) {
+    if (target) yield* this.face(target);
+    yield* this.hold('r', frames);
+  }
+
+  *dodge(direction, frames = 12) { yield* this.hold(direction, frames); }
+
+  *chargeAndShoot(target, frames = 2, rest = 20) {
+    if (target) yield* this.face(target);
+    yield* this.hold('b', frames);
+    yield* this.wait(rest);
+  }
+
+  *interact(target) {
+    if (target) yield* this.face(target);
+    yield* this.tap('a');
+  }
+
+  *menuChoice(keys, rest = 24) {
+    for (const key of keys) yield* this.tap(key, rest);
+    return this.#g.lib.menuState();
+  }
+
+  *useItem(id) {
+    const g = this.#g;
+    const count = () => g.lib.bags().items.filter(item => item === id).length;
+    const before = count();
+    if (!before) return false;
+    const result = yield* g.lib.menuSearch(() => count() < before, { max: 100, page: 1,
+      keys: ['down', 'right', 'up', 'left', 'a', 'b'], settle: 16 });
+    return result.done;
+  }
+
+  *quickChange(loadout) { return yield* this.#g.lib.quickChange(loadout); }
+
+  *drag(keys, frames) { yield* this.hold(this.#g.keyMask(keys) | 1, frames); }
+
+  *dragTo(target, options = {}) {
+    const g = this.#g, previous = g.keys;
+    g.keys = previous | 1;
+    try {
+      return yield* this.navigate(target, options);
+    } finally {
+      g.keys = previous;
+    }
+  }
+
+  setSun(threshold) { this.#s.setSolar(threshold); }
+}

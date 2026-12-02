@@ -1,0 +1,107 @@
+const point = (p) => p && { x: p.x, y: p.y, z: p.z };
+const name = (g, p) => p ? g.name(p) : null;
+const ptr = (g, symbol) => g.types.globals[symbol] ? g.u32(g.addr(symbol)) : 0;
+const view = (g, symbol, type) => ptr(g, symbol) && g.at(ptr(g, symbol), 'struct ' + type);
+const hex = (n) => n.toString(16).toUpperCase().padStart(4, '0');
+
+export function player(g) {
+  const p = g.$.gPlayers[0];
+  if (!p) return null;
+  const weapon = g.lib.weapon();
+  const game = g.$.gGameState;
+  const slot = weapon.slot >= 0 && weapon.slot < 8 ? game.inventory[weapon.slot] : -1;
+  return { ...point(p.position), life: p.currentStatA, maxLife: p.maximumStatA, energy: p.currentStatB,
+    maxEnergy: p.maximumStatB, facing: p.facing, heading: p.heading, mode: p.tetherMode, phase: p.tetherPhase,
+    phaseFrame: p.tetherFrame, animation: p.animationIndex, actionMode: p.actionMode, flags: p.statusFlags,
+    comboIndex: p.actionResetCounter, element: p.statModifierContext.statBOverrideMode,
+    weapon: { kind: weapon.gun ? 'gun' : 'sword', slot: weapon.slot,
+      sword: slot >= 0 && slot < 8 ? g.u8(game.$addr + 0x1c0 + 16 * slot) : null,
+      frame: weapon.frame, lens: weapon.lens }, sun: game.unk876 };
+}
+
+export function enemies(g) {
+  const out = new Map();
+  for (const a of g.lib.enemies()) {
+    if (!a.alive || g.lib.skeletonDefeated(a.view)) continue;
+    const v = a.view;
+    const update = name(g, v.onUpdate || v.update);
+    const behavior = v.behaviorCallbacks?.[v.behavior2AA];
+    const phase = v.phaseCallbacks?.[v.phase2A9];
+    out.set(a.addr, { id: a.addr, kind: update?.split('_')[0] ?? 'RoomActor', category: a.category,
+      x: a.x, y: a.y, z: a.z, life: a.health, hitLock: a.hitLock, facing: v.facing,
+      mode: a.state, phase: v.phase2A9, behavior: v.behavior2AA, animation: v.animationIndex,
+      update, tell: name(g, behavior || phase || v.target) });
+  }
+  for (const a of g.lib.targets()) {
+    if (a.boss !== 'Armor' || !a.alive || out.has(a.addr)) continue;
+    out.set(a.addr, { id: a.addr, kind: 'Armor', x: a.x, y: a.y, z: a.z, life: a.health,
+      hitLock: a.hitLock, guard: a.guard, update: a.callback, enabled: a.enabled });
+  }
+  for (const a of [...g.lib.vampireTargets(), ...g.lib.axeArmorTargets()]) {
+    const axe = a.category === 'AxeArmor' && g.at(a.addr, 'struct AxeArmor');
+    out.set(a.addr, { id: a.addr, kind: a.boss ?? a.category, x: a.x, y: a.y, z: a.z, life: a.health,
+      hitLock: a.hitLock, tell: axe ? name(g, axe.update) : null });
+  }
+  const h = view(g, 'gHresvelgr', 'HresvelgrTravelActor');
+  if (h && h.health > 0 && !(h.flags & 2)) {
+    out.set(h.$addr, { id: h.$addr, kind: 'Hresvelgr', ...point(h.position), life: h.health,
+      facing: h.facing8, mode: h.currentAnimation, phase: h.action.state, phaseFrame: h.action.frame,
+      behavior: h.behavior.state, tell: name(g, h.actionCallback), flags: h.flags, hitLock: h.invulnerabilityTimer,
+      trinityHits: g.lib.hresvelgrTrinityHits() });
+  }
+  return [...out.values()];
+}
+
+export function collider(g, c) {
+  return { id: c.$addr, owner: Number(c.owner), callback: name(g, c.callback), flags: c.flags,
+    collisionId: c.collisionId, contactFlags: c.contactFlags, element: c.reactionFlags,
+    power: c.unknown3C, bounds: point(c.bounds), pos: point(c.position), offset: point(c.offset) };
+}
+
+// Pending colliders are flushed at the end of a scheduler pass. This reader
+// runs at Collision_ProcessPairs entry to see the same list the game will use.
+export function activeColliders(g, head) {
+  const out = [];
+  for (let c = g.at(head, 'struct ContactCollider').next, i = 0; c && i < 512; c = c.next, i++) {
+    if (!(c.flags & 4)) out.push(collider(g, c));
+  }
+  return out;
+}
+
+export function overlaps(attack, body) {
+  const axes = ['x', 'y', 'z'];
+  const low = (c, axis) => (c.flags & 0x200)
+    ? Math.min(c.pos[axis], c.offset[axis]) : c.pos[axis] + c.offset[axis] - c.bounds[axis];
+  const high = (c, axis) => (c.flags & 0x200)
+    ? Math.max(c.pos[axis], c.offset[axis]) : c.pos[axis] + c.offset[axis] + c.bounds[axis];
+  return axes.every(axis => low(attack, axis) <= high(body, axis) && low(body, axis) <= high(attack, axis));
+}
+
+export function sceneProps(g, doors) {
+  const switches = [];
+  const hit = view(g, 'gHitSwitchManager', 'HitSwitchManager');
+  if (hit) for (let i = 0; i < Math.min(hit.count, 8); i++) {
+    const s = hit.entries[i];
+    switches.push({ kind: 'hit', id: s.$addr, ...point(s.world), hits: s.hitCount, required: s.requiredHits,
+      complete: Boolean(s.completed), update: name(g, s.update) });
+  }
+  for (const s of g.lib.floorSwitches()) switches.push({ ...s, kind: 'floor', id: hex(s.name) });
+  const chests = [];
+  const manager = view(g, 'gTriggerManager', 'TriggerManager');
+  for (let c = manager?.head, n = 0; c && n < 128; c = c.next, n++) {
+    if (c.type === 1 && !(c.flags & 1)) chests.push({ id: c.id, kind: c.kind, ...point(c.position),
+      visible: Boolean(c.visible), state: name(g, c.update) });
+  }
+  const t = view(g, 'gTetherActor', 'TetherActor');
+  const coffin = t ? { ...point(t.position), mode: t.state, phase: t.statePhase, script: t.interactionScriptId,
+    grip: t.secondaryValue, gripMax: t.secondaryMaximum, locked: Boolean(t.interactionLock),
+    life: t.currentValue, maxLife: t.maximumValue, attached: g.$.gPlayers[0]?.tetherMode === 6 } : null;
+  return { chests, switches, coffin, doors: g.lib.boxes().filter(b => doors.some(d => d.box === b.name))
+    .map(box => ({ ...box, links: doors.filter(d => d.box === box.name) })) };
+}
+
+export function dialogue(g, message) {
+  const w = view(g, 'gMessageWindow', 'MessageWindow');
+  return { ...message, index: w?.messageIndex, choices: w?.state?.choiceCount,
+    selected: w?.state?.selectedChoices?.[0], callback: name(g, w?.callback) };
+}

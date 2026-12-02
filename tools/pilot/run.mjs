@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { openPilot } from './pilot.mjs';
+import { replay } from './record.mjs';
+
+const [, , command, target] = process.argv;
+if (!target || !['play', 'replay'].includes(command))
+  throw new Error('Usage: node tools/pilot/run.mjs play RECIPE.mjs | replay MOVIE.json');
+
+const write = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+if (command === 'replay') {
+  const movie = JSON.parse(fs.readFileSync(target, 'utf8'));
+  const result = await replay(movie, path.dirname(target));
+  console.log(JSON.stringify(result, (key, value) => key === 'readFrames' ? undefined : value));
+  process.exitCode = result.match ? 0 : 1;
+} else {
+  const { default: recipe } = await import(pathToFileURL(path.resolve(target)));
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(recipe.id)) throw new Error('Invalid recipe ID');
+  const out = path.join('build/pilot', recipe.id);
+  const pilot = await openPilot({ save: recipe.save, out });
+  const result = pilot.run(recipe.play);
+  const run = pilot.recording({ ...recipe, result });
+  const movie = path.join(out, 'movie.json');
+  write(movie, run);
+  write(path.join(out, 'log.json'), run.captions.map(c => ({ ...c, skill: 'caption' })));
+  const evidence = await replay(run, out);
+  delete evidence.readFrames;
+  const kept = result === true && run.quality?.pass === true && evidence.match;
+  const report = { kept, objective: run.objective, quality: run.quality, metrics: run.metrics, replay: evidence, end: run.end };
+  if (kept) {
+    const directory = 'build/pilot/video';
+    fs.mkdirSync(directory, { recursive: true });
+    const video = path.join(directory, recipe.id + '.mp4');
+    const tmp = path.join(directory, recipe.id + '.tmp.mp4');
+    const seconds = Math.min(60, Math.max(2, (run.frames - run.start) / 60));
+    const clip = spawnSync(process.execPath, ['tools/autopilot/video.mjs', movie, tmp,
+      '--clips', `${run.start}-${run.frames}:${seconds}`, '--label', recipe.title], { stdio: 'inherit' });
+    if (clip.error || clip.status !== 0) {
+      report.kept = false;
+      report.videoError = clip.error?.message ?? `renderer exited ${clip.status}`;
+    } else {
+      fs.renameSync(tmp, video);
+      report.video = video;
+    }
+  }
+  write(path.join(out, 'report.json'), report);
+  console.log(JSON.stringify(report, null, 2));
+  process.exitCode = report.kept ? 0 : 1;
+}

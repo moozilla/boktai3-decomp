@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { openPilot, toward } from './pilot.mjs';
+import { overlaps } from './observe.mjs';
+import { romScript } from './record.mjs';
+import { assess, newMetrics, sampleLife, summarize } from './standards.mjs';
+
+test('world axes map to isometric pad directions', () => {
+  const origin = { x: 0, z: 0 };
+  assert.equal(toward(origin, { x: 0, z: -50 }), 'up+right');
+  assert.equal(toward(origin, { x: -40, z: 50 }), 'left');
+  assert.equal(toward(origin, { x: 12, z: 1 }), 'down+right');
+  assert.equal(toward(origin, origin), 0);
+});
+
+test('attack overlap accounts for world height, offset and both collider bounds', () => {
+  const make = (x, y, offset = 0) => ({ flags: 1, pos: { x, y, z: 0 },
+    offset: { x: offset, y: 0, z: 0 }, bounds: { x: 24, y: 45, z: 24 } });
+  assert.ok(overlaps(make(0, 0), make(71, 90, -23)));
+  assert.ok(!overlaps(make(0, 0), make(71, 91, -23)));
+  assert.ok(!overlaps(make(0, 0), make(71, 90, -22)));
+});
+
+test('healing cannot erase damage and incomplete fights fail their own gate', () => {
+  const state = newMetrics(12, 3588, { life: 200 });
+  state.activeFight = 0;
+  state.fights.push({ name: 'wind', maxLife: 200, frames: 0, damage: 0, completed: false });
+  for (const [frame, life] of [[13, 185], [14, 200], [15, 185]]) {
+    sampleLife(state, frame, 3588, { life, maxLife: 200 });
+  }
+  state.strikes.push({ hit: true }, { hit: false });
+  state.attackAreaFrames = 1;
+  state.healingItems = 1;
+  const report = summarize(state);
+  assert.equal(report.rooms[0].damage, 30);
+  assert.equal(report.fights[0].damage, 30);
+  assert.deepEqual(assess(report).failures, [
+    'scene 3588: room damage 30', 'wind: fight damage 30', 'wind: objective unfinished',
+    'connected 1/2 strikes', 'attack area 1/3 frames', '1 healing items used',
+  ]);
+});
+
+test('ROM harness holds keys by input poll and splits a hold for a sensor change', () => {
+  const run = { movie: [1, 4, 4, 2, 4, 0], readFrames: [1, 2, 4, 5], solar: [[3, 64]] };
+  assert.match(romScript(run, 0x08219b24, [{ address: 0x02000710, offset: 0x5a4, size: 4 }], 1),
+    /fasttick 8219b24\ntickdump ticks 1:4 2000710\+5a4:4,keyinput\nholdt SELECT 2\nlux 64\nholdt SELECT 1\nholdt NONE 1\n$/);
+});
+
+const fixture = ['build/saves/0023.sav', 'build/port/game/game.wasm', 'build/port/agent/types.json'];
+test('repeating a shot after rewind credits one input timeline with one contact', {
+  skip: !fixture.every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: fixture[0], out });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      const start = p.observe();
+      assert.equal(start.scene, 3588);
+      assert.equal(start.enemies[0].kind, 'Hresvelgr');
+      p.beginSegment();
+      p.caption('First opening');
+      p.checkpoint('opening');
+      const fire = function* () {
+        yield* p.chargeAndShoot(p.observe().enemies[0], 2, 40);
+        return { summary: p.summary(), target: p.observe().enemies[0] };
+      };
+      const first = yield* fire();
+      assert.equal(first.summary.strikes, 1);
+      assert.equal(first.summary.connected, 1);
+      assert.ok(first.target.life < start.enemies[0].life);
+      p.caption('Discarded take');
+      p.rewind('opening');
+      assert.equal(p.summary().strikes, 0);
+      assert.deepEqual(yield* fire(), first);
+    });
+    const run = host.recording({ id: 'test', result: true });
+    assert.deepEqual(run.captions.map(c => c.text), ['First opening']);
+    assert.equal(run.readFrames.filter(f => f >= run.start).length, run.metrics.frames);
+    assert.equal(run.movie.length, run.start + run.metrics.frames);
+  } finally {
+    // No settings or game data belong in fixtures checked into the repository.
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmdirSync(out);
+  }
+});

@@ -1,0 +1,90 @@
+# Boktai 3 pilot
+
+Tags: #tooling #port #play #coverage
+
+Play a bank checkpoint with one JS generator driving ordinary GBA controls. A
+take carries its starting battery, controller movie, active input-poll indices,
+measured play, original ROM comparison, port coverage and captioned video.
+
+## Run a segment
+
+From the repository root with the matching build tools and original ROM in place:
+
+```sh
+build/venv/bin/python port/build_game.py -j2
+build/venv/bin/python port/agent/gametypes.py -j2
+build/venv/bin/python tools/assets/saves.py bank --make
+build/venv/bin/python tools/assets/stages.py json
+make -f tools/emu/Makefile build/emu/harness
+node --test tools/pilot/test.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-first-gust.mjs
+node tools/pilot/run.mjs replay build/pilot/hresvelgr-first-gust/movie.json
+```
+
+The stage index supplies named doors, destinations and script conditions.
+`ffmpeg` encodes the video. Use `BOKTAI3_HARNESS` to select a different current
+harness. The bank uses an unset sensor baseline. The runner copies that battery
+to the output directory with the game's default of 230 and continues it through
+the same boot menus on both engines. The RTC is fixed and sensor changes are
+recorded alongside the pad.
+
+## Pilot a new scene
+
+A recipe exports `{ id, title, save, witnesses, *play(pilot) {...} }`.
+`play` returns true when its declared objective is complete. `witnesses` adds
+fields to the replay, such as health behind a boss singleton or the position
+behind the tether pointer. Specify `{ name, address, size }` for a scalar or
+`{ name, address, offset, size }` to follow a RAM pointer first.
+
+| Interface | Purpose |
+|---|---|
+| `yield* p.continueSave()`, `p.status()` | Boot the original Continue menu and read player state. |
+| `p.observe()` | Position, facing, life, energy, sun gauge, equipment IDs, enemy health and phase, active hazard and projectile colliders, door boxes, floor and hit switches, chests, tethered actor, dialog and HUD state. |
+| `p.tasks()`, `p.grid()`, `p.read(symbolOrAddress, 'struct Type')`, `p.u16()`, `p.u32()` | Inspect the game's task, terrain and typed RAM state without mutating it. |
+| `yield* p.screenshot('frame.png')` | Render and save one PNG. This advances a neutral frame. |
+| `yield* p.walkTo(x, z, options)`, `yield* p.navigate('CD23')`, `yield* p.face(target)` | Walk locally, navigate the terrain to a chosen door, or turn toward an `{x,z}` target. |
+| `yield* p.strike(target, { combo: 1 })`, `yield* p.chargeAndShoot(target, holdFrames)` | Sword attack with up to three entries of the weapon's combo, or charge and release the currently equipped gun. |
+| `yield* p.guard(target, frames)`, `yield* p.dodge(direction, frames)` | Face and hold R to stand in place, or step out of a hit's path. The R action holds facing in place, with no assumed damage reduction. |
+| `yield* p.interact(target)`, `yield* p.drag(direction, frames)`, `yield* p.dragTo('CD23')` | Press A toward a target, or hold A while moving a tether. |
+| `yield* p.menuChoice(['start','r','a'])`, `yield* p.useItem(id)`, `yield* p.quickChange({gun:true})` | Menu inputs, a consumable inventory item, or the field's Select shortcuts. |
+| `yield* p.hold(keys, frames)`, `yield* p.wait(frames)`, `yield* p.until(test, limit)`, `p.setSun(raw)` | Lower-level pad, wait, sensor and inspection controls. |
+| `p.checkpoint(label)`, `p.rewind(label)` | Snap and restore the port at a frame boundary inside the recipe. Rewinding restores the movie, poll indices, captions and play measurements too. |
+| `p.beginSegment()`, `p.beginFight(name)`, `p.endFight(completed)`, `p.summary()` | Measure after Continue and bracket each named fight or fight phase. |
+| `p.caption(text)` | Place a short English caption on the current movie frame. |
+
+Player actions are generators. Call them with `yield*`. Use the decompiled
+actor's state machine to decide where to move and when to attack. Store useful
+repeatable timing or positioning in `tactics/`. To retry a fight, checkpoint
+before it, try an approach, and rewind before taking another line. Set the
+fight objective before playing and give the whole encounter its own window.
+The included Hresvelgr recipe covers the first gust phase.
+
+## Keep a take
+
+A room and a named fight can each cost at most 12% of maximum life rounded
+down, roughly one mistake at typical bank-save life. A later heal does not
+offset a loss. At least 75% of thrown attacks must connect when the segment
+contains attacks. An evasive or escort segment can have zero attacks. Attack
+volumes may overlap Django on at most 8% of measured fight frames. The default
+permits zero healing items and requires Django to survive and every named
+objective to finish.
+
+The monitor counts sword combo entries and gun releases from native attack
+routines, so pressing B during recovery does not count as a new swing. A
+connection is a positive collision response to a tracked attack, or a measured
+boulder health reduction in its dedicated callback. Contact credit and HP loss
+are different measurements because armor can absorb contacts. The attack-area
+estimate uses native active, powered collision box overlap in three axes at
+the scheduler's contact pass. Scripted wind, terrain drains, and specialized
+effects outside that pass can still cost life. Health-burst item effects are
+counted through their native creation path.
+
+For a passing take the harness replays every input poll in mGBA. During the
+segment it checks pad state, scene, story, player position, life, energy,
+facing, motion, sun and the recipe's extra witnesses at each poll.
+`tools/autopilot/tickdiff.mjs` can examine RAM around a discrepancy.
+Coverage is taken on a fresh port replay from power-on through the final
+recorded frame, including title and Continue. This excludes all rewound play.
+The output directory contains `movie.json`, `harness.txt`, `coverage.json`
+and `report.json`. The renderer writes kept videos in `build/pilot/video/`.
+Only code, tactics, and recipes belong in Git.

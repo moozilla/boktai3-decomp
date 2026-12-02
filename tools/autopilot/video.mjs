@@ -58,6 +58,7 @@ function dot(px, x, y, [r, g, b]) {
 
 const describe = (e) => {
   switch (e.skill) {
+    case 'caption': return e.text;
     case 'menu': if (e.goal) return `pause menu search: ${e.goal} ${e.done ? `found ${e.keys}` : 'not found'}`;
       return `menu ${e.menu.replace(/_Update|_Handle\w*/, '')} ${e.keys.map((k) => k.key || k).join(' ')}`;
     case 'narration': case 'dialogue': return `reading text ${e.string ?? ''}`;
