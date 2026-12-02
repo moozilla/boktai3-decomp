@@ -40,7 +40,11 @@ new files belong and how to find a function.
 The [runtime layout audit](../notes/unit-identities_2026-11-25.md) ties the
 revised names to checkpoint replays and the Monster Book.
 
-Numbers live only in [PROGRESS.md](../PROGRESS.md) (regenerated at batch integration) and
+The source port's [coverage ledger](../coverage/SUMMARY.md) records entries
+and ROM agreement from committed replay recipes. The [frontier](../coverage/FRONTIER.md)
+links unreached functions to callers and starting scenes.
+
+Matching figures live only in [PROGRESS.md](../PROGRESS.md) (regenerated at batch integration) and
 the README badges. Use `python3 tools/progress.py` for the current figures and
 `python3 tools/concessions.py --summary` for the phase-3 list.
 
