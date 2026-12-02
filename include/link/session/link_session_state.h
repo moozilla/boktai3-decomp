@@ -27,6 +27,8 @@ struct LinkExchangeRecord {
     u16 crc;
 };
 
+enum { LINK_CONFIRMATION_TIMEOUT_FRAMES = 180 };
+
 struct AreaEffectLinkState {
     u8 unknown0[0x10]; /* RuntimeTask header */
     u16 taskId;
