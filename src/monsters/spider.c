@@ -776,7 +776,7 @@ void SceneActorControl_UpdateRouteResponse(struct ChaseActor *actor)
 
 // confidence=low: spider action tick; restores entry state, picks a route or delayed recovery each frame.
 
-void Spider_SelectRandomEntry(struct SceneActorRouteCursor *p);
+void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *p);
 
 s32 SceneActorPlacement_TriggerTetherAction(struct ChaseActor *a);
 
@@ -800,7 +800,7 @@ void Spider_UpdateIdleWander(struct ChaseActor *actor)
         if (SceneActorChase_Test(context->flags62C, four)) {
             if ((u8)SceneActor_IsWithinTetherRange(actor, 0x40, 0x40)) {
                 actor->base.field2C2 = 0x40;
-                Spider_SelectRandomEntry((struct SceneActorRouteCursor *)&group->homeRoute);
+                Spider_SelectRandomEntry(&group->homeRoute);
                 SceneActorMovement_ResolveRoutePosition(actor);
                 context->recoveryDelay = 0;
                 Chase_SetState(actor, 0, 0, 15);
@@ -809,7 +809,7 @@ void Spider_UpdateIdleWander(struct ChaseActor *actor)
                 SceneActorPlacement_TriggerTetherAction(actor);
             }
         } else if ((s32)actor->base.counter2AC > 60) {
-            Spider_SelectRandomEntry((struct SceneActorRouteCursor *)&group->homeRoute);
+            Spider_SelectRandomEntry(&group->homeRoute);
             SceneActorMovement_ResolveRoutePosition(actor);
             if (actor->base.paletteOffset == 0) {
                 if ((ParticleRandom_ReadDirectSample(gRandomTable) & 3) != 0) {
@@ -1478,15 +1478,7 @@ u8 SceneActorPlacement_BeginNearbyPlayerContact(struct ChaseActor *actor)
     return 1;
 }
 
-u8 *Path_GetPointData(u8 *);
-
-struct RouteCursor {
-    u8 pad0[2];
-    u8 index;
-    u8 unk3;
-    u8 *data;
-    u16 *entry;
-};
+struct SceneActorRoutePoint *Path_GetPointData(struct SceneActorRouteDefinition *);
 
 static inline s32 Dot(struct ContactPosition *a, struct ContactPosition *b)
 {
@@ -1500,12 +1492,12 @@ static inline s32 Dot(struct ContactPosition *a, struct ContactPosition *b)
 void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    struct RouteCursor *route = (struct RouteCursor *)&group->homeRoute;
+    struct SceneActorRegistryRoute *route = &group->homeRoute;
     u8 selected = 0;
     struct ContactPosition dir;
     struct ContactPosition delta;
     u8 angle;
-    u16 *entry;
+    struct SceneActorRoutePoint *entry;
     s32 i;
     u8 found;
 
@@ -1525,11 +1517,11 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
                            actor->base.tracking.target->position.z - actor->base.body.position.z);
     dir.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
     dir.z = (gUnk_086149C4[angle] * 10) >> 12;
-    entry = (u16 *)Path_GetPointData(route->data);
+    entry = Path_GetPointData(route->definition);
     found = 0;
-    for (i = 0; i < (*route->data); i++) {
-        delta.x = entry[0] - actor->base.body.position.x;
-        delta.z = entry[1] - actor->base.body.position.z;
+    for (i = 0; i < route->definition->pointCount; i++) {
+        delta.x = (u16)entry->x - actor->base.body.position.x;
+        delta.z = (u16)entry->z - actor->base.body.position.z;
         if (Dot(&dir, &delta) < 0) {
             u32 w = *((u32 *)entry);
             if (w == *(u32 *)group->homeRoute.point)
@@ -1538,31 +1530,32 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
             found = 1;
             break;
         }
-        entry += 4;
+        entry++;
     }
 
     if (!found) {
-        Spider_SelectRandomEntry((struct SceneActorRouteCursor *)&group->homeRoute);
+        Spider_SelectRandomEntry(&group->homeRoute);
     } else {
-        route->index = selected;
-        route->unk3 = 0;
-        route->entry = entry;
+        route->pointIndex = selected;
+        route->pointPhase = 0;
+        route->point = (void *)entry;
     }
 }
 
 s32 Mod(s32, s32);
 
-void Spider_SelectRandomEntry(struct SceneActorRouteCursor *p)
+void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *p)
 {
-    struct SceneActorRouteCursor *q = p;
+    struct SceneActorRegistryRoute *q = p;
+    struct SceneActorRoutePoint *points;
     u8 n;
     n = Mod(Random(), p->definition->pointCount);
     if (n == p->pointIndex)
         n = Mod(n + 1, p->definition->pointCount);
     q->pointIndex = n;
-    q->unknown3 = 0;
-    q->point =
-        (void *)(Path_GetPointData((void *)q->definition) + q->pointIndex * sizeof(*q->point));
+    q->pointPhase = 0;
+    points = Path_GetPointData(q->definition);
+    q->point = (void *)(points + q->pointIndex);
 }
 
 extern const u16 gUnk_08605F30[];
