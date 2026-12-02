@@ -1,7 +1,7 @@
 #include "monsters/ivy/phase_object.h"
 
 void ChildGroup_UpdateTrailingMembers(struct PhaseObject *);
-void sub_080F2BE4(struct PhaseObject *);
+void PhaseObject_GrowCountdown(struct PhaseObject *);
 void PhaseObject_TickCountdown(struct PhaseObject *p)
 {
     s32 i;
@@ -16,7 +16,7 @@ void PhaseObject_TickCountdown(struct PhaseObject *p)
             for (i = 0; i < 4; i++) {
                 p->entries[i].flags |= 1;
                 /* assigned inside the loop: the ROM loads it between the loop invariants */
-                next = sub_080F2BE4;
+                next = PhaseObject_GrowCountdown;
                 p->memberCollidersA[i].flags |= 4;
                 p->memberCollidersB[i].flags |= 4;
             }

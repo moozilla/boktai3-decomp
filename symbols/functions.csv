@@ -4186,6 +4186,7 @@ addr,name,mode,confidence,source,notes
 080F29C4,Ivy_UpdatePositionTransition,thumb,low,src-alias,Interpolates three position coordinates then snaps to the destination and enables four elements
 080F2AAC,PhaseObject_TickEntryReset,thumb,low,src-alias,
 080F2B94,Ivy_WaitForSecondaryActionCompletion,thumb,low,src-alias,Advances after the secondary action callback reports completion twice
+080F2BE4,PhaseObject_GrowCountdown,thumb,low,src-alias,Grow the countdown every fourth tick until its limit; then queue PhaseObject_TickCountdown.
 080F2C34,PhaseObject_TickCountdown,thumb,low,src-alias,
 080F2D50,PhaseObject_ApproachTarget,thumb,low,src-alias,
 080F2E6C,PhaseObject_EndApproachPause,thumb,low,src-alias,
