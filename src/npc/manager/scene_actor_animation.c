@@ -490,19 +490,19 @@ s32 Packet_QueueFromScript(void)
 {
     struct SceneActorManager *queue = gSceneActorListManager;
     struct SceneActorPacket *packet;
-    if (!queue || queue->count[queue->count[queue->buffer]] > 7)
+    if (!queue || queue->count[queue->count[queue->buffer]] >= SCENE_ACTOR_PACKETS_PER_BUFFER)
         return -1;
     packet = &queue->packets[queue->buffer][queue->count[queue->buffer]];
     packet->id = Script_GetKeywordValue('n', 0);
     packet->kind = Script_GetKeywordValue('k', 0);
-    packet->zero = 0;
+    packet->trigger = 0;
     packet->reserved = Script_GetKeywordValue('f', 0);
     packet->command = Script_GetKeywordValue('a', 0);
     packet->count = 0;
     if (Script_SeekToKeyword('p')) {
         while (Script_GetPc()) {
             packet->args[packet->count++] = Script_GetValue();
-            if (packet->count > 7)
+            if (packet->count >= SCENE_ACTOR_PACKET_ARGUMENTS)
                 break;
         }
     }
