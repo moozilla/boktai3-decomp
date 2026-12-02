@@ -2852,20 +2852,20 @@ void SceneEffect_EmitPositionPattern(struct ChaseActor *emitter)
             for (i = 0; i < 2; i++) {
                 position = emitter->base.body.position;
                 position.y += 0x40;
-                position.x += gUnk_086061D4[i];
-                position.z += gUnk_086061D8[i];
+                position.x += gSceneEffectTwoOffsetsX[i];
+                position.z += gSceneEffectTwoOffsetsZ[i];
                 ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
-                                              emitter->base.attacks.second[2], 0, gUnk_086061C0[i]);
+                                              emitter->base.attacks.second[2], 0, gSceneEffectPatternArguments[i]);
             }
             break;
         case 2:
             for (i = 0; i < 4; i++) {
                 position = emitter->base.body.position;
                 position.y += 0x40;
-                position.x += gUnk_086061C4[i];
-                position.z += gUnk_086061CC[i];
+                position.x += gSceneEffectFourOffsetsX[i];
+                position.z += gSceneEffectFourOffsetsZ[i];
                 ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
-                                              emitter->base.attacks.second[2], 0, gUnk_086061C0[i]);
+                                              emitter->base.attacks.second[2], 0, gSceneEffectPatternArguments[i]);
             }
             break;
     }
