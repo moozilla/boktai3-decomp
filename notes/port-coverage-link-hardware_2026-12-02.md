@@ -15,6 +15,7 @@ incomplete run.
 | `lane9-link-no-save.json` | Enter LINK after first boot on an erased EEPROM. The menu rejects both save slots and enters state 3. B returns to the title before a wireless controller is created. |
 | `lane9-link-unlock-input.json` | On bank 0086, enter the 16-button sequence in LINK. The menu accepts the last Start press and wraps its history index to zero. This bank already exposes all three choices. |
 | `lane9-link-unlock-fresh-save.json` | From erased EEPROM, write the first save, then use the sequence to add Crossover Battle 2. Continue and save again. The third choice survives the next soft reset on both engines. |
+| `lane9-record-book-sealed.json` | Continue checkpoint 0017, enter the guild through the San Miguel map, and inspect the Record Book. Both engines select the sealed message because the clear count is zero. |
 | `lane9-rfu-no-adapter.json` | Continue through the explanation and confirm the entry. The peer panel shows the local player and an empty remote slot. In scene 1652 the controller enters adapter setup at poll 2384, then wait-for-reset at 2385 with no adapter ID. The closing poll is 2540. |
 | `lane9-rfu-cancel.json` | Press B from that no-adapter state. The controller is destroyed and scene 1486 returns by closing poll 2569, with the Crossover selection retained. |
 | `lane9-bike-local.json` | Confirm Bike Battle from the LINK menu. At poll 1735, scene 6339 has a cable session in setup state 2 with no participants and no active record panel. |
@@ -74,6 +75,14 @@ At closing poll 35690 LINK shows three choices with an empty key history
 and no sequence accepted since reset. Both slots' checksums validate.
 The entire 35,691-poll replay passed the named observer and the ledger
 worker's portcov-v3 comparator at `d47e3af03d`.
+
+The guild route starts with the unmodified checkpoint 0017 battery at
+story 64. San Miguel's map entry 8 leads to scene 2293. Inspecting the
+Record Book at the top right calls procedure 2282, which selects text
+5084 when the saved clear count is zero. The named observer and
+portcov-v3 agree through closing poll 3391. Every bank checkpoint has
+clear count zero. The Game Data and Crossover counter routes need a
+completed-game save.
 
 ## Adapter and peer boundary
 
@@ -363,6 +372,7 @@ build/venv/bin/python tools/assets/saves.py bank --make
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-local.json build/lane9/link
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-no-save.json build/lane9/link-no-save
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-unlock-fresh-save.json build/lane9/link-unlock-fresh-save
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-record-book-sealed.json build/lane9/record-book-sealed
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-link-unlock-input.json build/lane9/link-unlock-input
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-no-adapter.json build/lane9/rfu
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rfu-cancel.json build/lane9/rfu-cancel-check

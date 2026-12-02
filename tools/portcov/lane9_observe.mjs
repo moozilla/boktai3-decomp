@@ -219,6 +219,15 @@ const cases = {
       batteryChanged: true },
     readSetting: readFreshLinkBattery,
   },
+  'lane9-record-book-sealed': {
+    fields: [scene, [game, 2, 0x59e], ...messageFields],
+    polls: 3392,
+    outcome(rows) {
+      const [sceneId, clears, table, index] = rows.at(-1);
+      return { sceneId, clears, textId: messageId(table, index) };
+    },
+    expected: { sceneId: 2293, clears: 0, textId: 5084 },
+  },
   'lane9-rfu-no-adapter': {
     fields: menuFields,
     polls: 2541,
