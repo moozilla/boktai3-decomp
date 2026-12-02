@@ -326,6 +326,15 @@ paired trace enters `AreaEffect_EnableEntryFromScript` and
 -2. Two lower thresholds registered measurements at solar level zero.
 The brighter branch needs a calibrated start.
 
+[Crate and wall-cling lesson](../tools/portcov/recipes/bank0002-prison-crate.json)
+continues north into 2719 with two living Spiders and then enters
+2724. Push the corridor crate one cell east and follow the tutorial
+across the ledge. Story reaches 8 at poll 21057. The next room, 2731,
+creates two Slimes and advances to story 9 at poll 22088. Both engines
+close at poll 22902 with the two Slimes alive, Otenko present, and the
+player at (1920, 256, 2438) with 30 life. The paired trace includes
+`PuzzleBlock_SpawnDirectionalDust` and `Spider_InitColliders`.
+
 ## Octopus capture and release at the helm
 
 [Octopus hold](../tools/portcov/recipes/bank0044-octopus-hold.json)
