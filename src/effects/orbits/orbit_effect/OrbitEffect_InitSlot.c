@@ -11,13 +11,6 @@ void Collider_SetBodyProperties(void *, s32, s32, s32);
 s32 Collider_Refresh(void *);
 void OrbitEffect_FireProjectileOnContact(struct ContactCollider *);
 
-static inline void ClearOrbitPosition(void *destination)
-{
-    u32 zero = 0;
-
-    CpuSet(&zero, destination, 0x05000002);
-}
-
 void OrbitEffect_InitSlot(struct OrbitEffectManager *manager, struct OrbitEffect *effect, s32 index)
 {
     struct PackedContactVector size, offset;
@@ -25,7 +18,7 @@ void OrbitEffect_InitSlot(struct OrbitEffectManager *manager, struct OrbitEffect
 
     RisingActorConfig_Initialize(&effect->params);
     effect->frame = 0;
-    ClearOrbitPosition(&effect->velocity);
+    ZeroFill8(&effect->velocity);
     Sprite_InitUnlinked(&effect->sprite, manager->animation, 3);
     AnimData_SelectPaletteBank(effect->sprite.animation, 0x51);
     Sprite_InitUnlinked(&effect->secondarySprite, manager->animation, 0x403);

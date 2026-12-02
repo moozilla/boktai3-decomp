@@ -534,7 +534,7 @@ initialize_trail: {
     return 0;
 }
 
-s32 PooledController_ActivateIdleSlots(struct VanargandProjectilePool *pool)
+s32 VanargandProjectilePool_BeginIdleExpiry(struct VanargandProjectilePool *pool)
 {
     struct VanargandProjectile *slot = pool->slots;
     s32 i;

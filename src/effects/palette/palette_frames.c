@@ -35,7 +35,7 @@ struct PaletteFrames *PaletteFrames_Create(void)
 {
     struct PaletteFrames *cycle = Task_Create(12, sizeof(*cycle));
     if (cycle) {
-        Task_SetCallbacks(cycle, (void *)PaletteFrames_Update, (void *)PaletteFrames_Destroy);
+        Task_SetCallbacks(cycle, (void (*)(void *))PaletteFrames_Update, (void (*)(void *))PaletteFrames_Destroy);
         if (PaletteFrames_Initialize(cycle) < 0) {
             Task_Kill(cycle);
             return 0;

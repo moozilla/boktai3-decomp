@@ -245,7 +245,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/history/2026-11-26.md](../docs/history/2026-11-26.md) | Work log, 2026-11-26 | #actors #autopilot #bosses #camera #compiler #effects #engine #link #matching #menu #minigames #monster #monsters #phase3 #player #port #scene #script #scripts #system #terrain #tooling #tools #types #ui #verification | 25 |
 | [docs/history/2026-11-27.md](../docs/history/2026-11-27.md) | Work log, 2026-11-27 | #compiler #phase3 #tooling | 1 |
 | [docs/history/2026-12-01.md](../docs/history/2026-12-01.md) | Work log, 2026-12-01 | #actors #coffin #coverage #hresvelgr #port #scripts #tooling #white-forest | 2 |
-| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | December 2 | #actors #animation #bosses #coverage #effects #ghoul #hardware #hresvelgr #matching #menu #minigames #nidhoggr #play #port #process #ratatosk #sabata #scripts #tooling #vanargand #white-forest #wireless | 15 |
+| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | December 2 | #actors #animation #bosses #coverage #effects #ghoul #hardware #hresvelgr #matching #menu #minigames #nidhoggr #particles #play #port #process #ratatosk #sabata #scripts #tooling #vanargand #white-forest #wireless | 15 |
 | [docs/history/HANDOFF_2026-10-23.md](../docs/history/HANDOFF_2026-10-23.md) | Handoff: current state and how to continue | #process | 14 |
 | [docs/history/MANAGER_HANDOFF_2026-10-19.md](../docs/history/MANAGER_HANDOFF_2026-10-19.md) | Manager handoff (2026-10-19) | #process #tooling | 6 |
 | [docs/history/README.md](../docs/history/README.md) | Handoff history |  | 17 |
@@ -301,6 +301,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/codex-link-system-engine-script_2026-11-26.md](../notes/codex-link-system-engine-script_2026-11-26.md) | Link play and shared runtime recovery | #link #system #engine #script #types #matching #phase3 | 5 |
 | [notes/codex-low.md](../notes/codex-low.md) | Task 080D812C — 2026-10-20 | #matching #dog | 376 |
 | [notes/codex-medium.md](../notes/codex-medium.md) | Codex medium worker: task 080D6FDC | #matching #scene-actor #terrain #mummy #dog | 476 |
+| [notes/codex-minor-bosses-effects_2026-12-02.md](../notes/codex-minor-bosses-effects_2026-12-02.md) | Boss and effect minor review pass | #matching #process #bosses #effects #particles #animation | 3 |
 | [notes/codex-monster-continuation_2026-11-26.md](../notes/codex-monster-continuation_2026-11-26.md) | Monster route, control, and sprite follow-up | #monsters #types #phase3 #matching | 7 |
 | [notes/codex-monster-layout-cleanup_2026-11-26.md](../notes/codex-monster-layout-cleanup_2026-11-26.md) | Golem, Dog, Axe and Axe Armor layouts | #monsters #types #phase3 #matching | 3 |
 | [notes/codex-monster-minor_2026-12-02.md](../notes/codex-monster-minor_2026-12-02.md) | Monster minor-review queue | #actors #animation #matching #process | 4 |

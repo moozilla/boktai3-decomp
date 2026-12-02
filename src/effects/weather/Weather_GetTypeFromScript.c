@@ -1,6 +1,6 @@
 #include "global.h"
-u32 Weather_GetType(u8 *);
-u32 Weather_GetTypeFromScript(u8 *p)
+u32 Weather_GetType(void);
+u32 Weather_GetTypeFromScript(void)
 {
-    return Weather_GetType(p);
+    return Weather_GetType();
 }

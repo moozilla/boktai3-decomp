@@ -180,7 +180,7 @@ SceneStatusIndicator_Create(struct SceneStatusIndicatorPosition *position)
     entry->state = 0;
     entry->blinkTimer = 0;
     entry->reset = 1;
-    *(struct SceneStatusIndicatorPosition *)&entry->position = *position;
+    entry->position.packed = *position;
     entry->position.vector.y += 30;
     ParticleSprite_Initialize(entry, manager->resource, 0);
     Effect_SetOrigin(entry, -8, -8);

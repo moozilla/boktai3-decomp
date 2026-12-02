@@ -155,11 +155,8 @@ s32 Projectile_SpawnImpactPair(struct Task4E01Projectile *entry)
 
 void Projectile_InitFromType(struct Task4E01Params *params)
 {
-    if (params->type != 11) {
+    if (params->type != 11)
         Projectile_SetSpriteParams(params, 0x2112, 0, params->element + 0x116);
-        if (params->type > 11)
-            return;
-    }
     switch (params->type) {
         case 1:
             if (params->variant == 1)

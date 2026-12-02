@@ -7913,7 +7913,7 @@ addr,name,mode,confidence,source,notes
 081B7064,VanargandProjectilePool_Create,thumb,low,src-alias,Allocates the eight-slot sprite and collider pool used by Vanargand; projectile identity is tentative
 081B70A8,VanargandProjectile_Create,thumb,low,src-alias,
 081B71D4,VanargandProjectile_CreateWithSource,thumb,low,src-alias,Creates a projectile with an optional approach source
-081B7304,PooledController_ActivateIdleSlots,thumb,low,src-alias,
+081B7304,VanargandProjectilePool_BeginIdleExpiry,thumb,low,src-alias,Starts expiry for occupied projectiles still in homing flight
 081B7340,VanargandAfterimagePool_FindFreeSlot,thumb,low,src-alias,Finds an afterimage with no remaining lifetime
 081B7378,VanargandAfterimagePool_ActivateSlot,thumb,low,src-alias,Starts an eight-tick sprite effect at the supplied position and clears visibility and flip flags
 081B7394,VanargandAfterimagePool_InitializeSlot,thumb,low,src-alias,Loads the afterimage sprite resource and clears its position
@@ -9366,7 +9366,7 @@ addr,name,mode,confidence,source,notes
 081FAD74,Ratatosk_Destroy,thumb,low,src-alias,
 081FAE0C,Ratatosk_InitializeFromScript,thumb,low,src-alias,
 081FB788,Ratatosk_Create,thumb,medium,gcl-name,name from GCL key 1E93 ラタトスク (Ratatosk); registry callback
-081FB82C,OverlaySlot_Initialize,thumb,low,src-alias,
+081FB82C,Ratatosk_InitSmallParticle,thumb,low,src-alias,Initializes one Ratatosk particle pool entry
 081FB86C,RatatoskParticle_Remove,thumb,low,src-alias,Removes one pooled sprite and clears its active bit while decrementing the count; particle ownership tentative
 081FB8A0,Ratatosk_UpdateParticlePool,thumb,low,src-alias,
 081FBAA8,RatatoskParticle_Destroy,thumb,low,src-alias,Task destruction callback that removes all active pooled sprites and clears the singleton pointer; particle interpretation tentative
@@ -9379,7 +9379,7 @@ addr,name,mode,confidence,source,notes
 081FBE14,Ratatosk_ConfigureParticle,thumb,low,src-alias,Sets particle lifetime speed direction behavior type and scale parameters
 081FBE2C,Ratatosk_OnAnimatedParticleUpdate,thumb,low,src-alias,Default animated particle behavior callback that returns zero to keep the particle active
 081FBE30,Ratatosk_UpdateParticleFallAndWander,thumb,low,src-alias,
-081FBEB8,OverlaySlot_InitializeExtended,thumb,low,src-alias,
+081FBEB8,Ratatosk_InitAnimatedParticle,thumb,low,src-alias,Initializes one Ratatosk particle pool entry
 081FBEF8,Ratatosk_ReleaseAnimatedParticle,thumb,low,src-alias,Removes the particle sprite and clears its occupied bit while decrementing the active count
 081FBF2C,Ratatosk_UpdateAnimatedParticlePool,thumb,low,src-alias,
 081FC16C,Ratatosk_OnAnimatedParticlePoolDestroy,thumb,low,src-alias,Task destruction callback that releases all active animated particles and clears the singleton
@@ -9651,7 +9651,7 @@ addr,name,mode,confidence,source,notes
 0820CD00,Screamer_InitFromScript,thumb,low,src-alias,
 0820D1F8,Screamer_Create,thumb,medium,gcl-name,name from GCL key 84CF スクリーマー (Screamer); registry callback
 0820D23C,EnemyAttackParticle_UpdateLifetime,thumb,low,src-alias,Marks the particle for motion refresh and reports expiration past its configured lifetime
-0820D258,SceneOverlayEntry_Init,thumb,low,src-alias,
+0820D258,EnemyAttackParticle_InitSlot,thumb,low,src-alias,Initializes one enemy-attack particle pool entry
 0820D2A0,EnemyAttackParticle_ReleaseSlot,thumb,low,src-alias,Removes a particle sprite and clears its occupied slot bit
 0820D2C4,EnemyAttackParticle_UpdatePool,thumb,low,src-alias,
 0820D5AC,EnemyAttackParticle_DestroyPool,thumb,low,src-alias,Destruction callback that releases active particles and clears the global pool pointer

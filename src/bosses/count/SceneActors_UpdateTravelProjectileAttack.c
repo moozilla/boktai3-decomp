@@ -5,13 +5,6 @@
 void SceneSteeringActor_CreateTravelActor(void *, void *, int, int, int, int, int, int, int, int,
                                           int, int, int);
 
-static inline void add(struct ContactPosition *a, struct ContactPosition *b)
-{
-    a->x += b->x;
-    a->y += b->y;
-    a->z += b->z;
-}
-
 void SceneActors_UpdateTravelProjectileAttack(struct StateActor *p, int tick)
 {
     struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
@@ -33,8 +26,14 @@ void SceneActors_UpdateTravelProjectileAttack(struct StateActor *p, int tick)
             if (tick == 16)
                 Sound_PlaySongChecked(849);
             if (tick > 15 && (tick & 15) == 8) {
+                struct ContactPosition *origin;
+                const struct StateActorPos *target;
                 SceneActor_SetChargeOffset(p->bodyDirection, &spawn, 128);
-                add(&spawn, (struct ContactPosition *)&p->target);
+                origin = &spawn;
+                target = &p->target;
+                origin->x += target->x;
+                origin->y += target->y;
+                origin->z += target->z;
                 spawn.y += 300;
                 SceneSteeringActor_CreateTravelActor(
                     &spawn, p->playerPositions[0], 2, p->requestedAngle, 90, 4, 20, 3, 25,

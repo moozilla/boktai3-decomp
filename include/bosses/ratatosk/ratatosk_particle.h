@@ -50,7 +50,7 @@ void Ratatosk_SetAnimatedParticleUpdateCallback(struct RatatoskParticleConfig *,
                                                 RatatoskParticleUpdate);
 s32 Ratatosk_OnAnimatedParticleUpdate(struct RatatoskParticle *, s32 slot);
 s32 Ratatosk_UpdateParticleFallAndWander(struct RatatoskParticle *, s32 slot);
-void OverlaySlot_InitializeExtended(struct RatatoskParticlePool *, struct RatatoskParticle *,
+void Ratatosk_InitAnimatedParticle(struct RatatoskParticlePool *, struct RatatoskParticle *,
                                     s32 slot);
 void Ratatosk_ReleaseAnimatedParticle(struct RatatoskParticlePool *, struct RatatoskParticle *,
                                       u32 slot);

@@ -40,6 +40,10 @@ new files belong and how to find a function.
 The [runtime layout audit](../notes/unit-identities_2026-11-25.md) ties the
 revised names to checkpoint replays and the Monster Book.
 
+The [boss and effect minor review run](../notes/codex-minor-bosses-effects_2026-12-02.md)
+completed its queue with exact rewrites and recorded the remaining compiler differences.
+The changed rows are pending independent review.
+
 The source port's [coverage ledger](../coverage/SUMMARY.md) records entries
 and ROM agreement from committed replay recipes. The [frontier](../coverage/FRONTIER.md)
 links unreached functions to callers and starting scenes.

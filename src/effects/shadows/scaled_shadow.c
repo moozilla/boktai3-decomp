@@ -60,12 +60,12 @@ void ScaledShadow_Update(struct ScaledShadow *shadow)
     else {
         struct SceneVec *source = shadow->source;
         struct ShadowTerrainCell *terrain = ShadowTerrain_Cell(index);
-        int slope = terrain->height >> 4, y = (terrain->height & 15) << 8;
+        int slope = terrain->height >> SHADOW_TERRAIN_SLOPE_SHIFT, y = (terrain->height & SHADOW_TERRAIN_HEIGHT_MASK) << SHADOW_TERRAIN_HEIGHT_SHIFT;
         switch (slope) {
-            case 1:
+            case SHADOW_TERRAIN_SLOPE_Z:
                 y -= (u8)source->z;
                 break;
-            case 2:
+            case SHADOW_TERRAIN_SLOPE_X:
                 y -= (u8)source->x;
                 break;
         }
@@ -116,8 +116,8 @@ struct ScaledShadowManager *ScaledShadowManager_Create(void *argument, s32 unuse
 {
     struct ScaledShadowManager *manager = Task_Create(9, sizeof(*manager));
     if (manager != 0) {
-        Task_SetCallbacks(manager, (void *)ScaledShadowManager_UpdateAll,
-                          (void *)ScaledShadowManager_OnTaskDestroy);
+        Task_SetCallbacks(manager, (void (*)(void *))ScaledShadowManager_UpdateAll,
+                          (void (*)(void *))ScaledShadowManager_OnTaskDestroy);
         if (ScaledShadowManager_Init(manager, argument) < 0) {
             Task_Kill(manager);
             return 0;

@@ -11,13 +11,13 @@ void SpriteEffectSet_OnColliderContact(void)
 void SpriteEffect_InitCollider(struct SpriteEffect *effect, s32 damage, s32 knockback, s32 element,
                                s32 extra)
 {
-    union SpriteEffectVector size, offset;
-    size.packed.x = 16;
-    size.packed.y = 16;
-    size.packed.z = 16;
-    offset.packed.x = 0;
-    offset.packed.y = 0;
-    offset.packed.z = 0;
+    struct ContactPosition size, offset;
+    size.x = 16;
+    size.y = 16;
+    size.z = 16;
+    offset.x = 0;
+    offset.y = 0;
+    offset.z = 0;
     Collider_Init(&effect->collider, 0, 0x2001, 0, 16, &size, &offset);
     Collider_SetAttackProperties(&effect->collider, damage, knockback, 0, element, extra);
     Collider_SetPosition(&effect->collider, &effect->position, 0);
