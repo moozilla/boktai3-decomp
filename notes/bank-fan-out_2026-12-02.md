@@ -238,3 +238,15 @@ by poll 5476. Continue Otenko's dialogue as the actor moves from
 of the ramp at (896, 256, 1086). At the neutral closing poll 6480 the
 actor is still present and player life remains 50. Both engines match
 these observations, and the paired trace runs `Hud_ShowPanelFromScript`.
+
+## Octopus capture and release at the helm
+
+[Octopus hold](../tools/portcov/recipes/bank0044-octopus-hold.json)
+starts among three Octopuses in the third ship's helm room at story 139.
+Sword hits defeat instances 56472 and 56482, then lower instance 56492
+from 266 to 142 HP. The last Octopus grabs the player. The first held
+tick that changes life is poll 4914, from 320 to 313. The player drops to
+159 life during the hold and lands at (2176, 512, 1920) with 143 life
+after the throw. At closing poll 5193 the same live Octopus has 142 HP.
+Both engines agree on the nine checked observations and enter the
+native capture, hold, throw, release, and defeat callbacks.
