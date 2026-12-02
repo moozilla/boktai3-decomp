@@ -5829,6 +5829,7 @@ addr,name,mode,confidence,source,notes
 08144AAC,PileTrap_UpdateSolarPileRecovery,thumb,low,src-alias,
 08144D60,Player_OnChargeMotionExit,thumb,low,src-alias,Empty exit callback for the attachment charge motion; charge interpretation is tentative
 08144D64,Player_UpdateChargeMotion,thumb,low,src-alias,Counts down the charge motion while advancing three animation phases.
+08144F40,PlayerCue_UpdateCameraDeparture,thumb,low,src-alias,Run the camera lift and descent variant of the departure cue
 08145130,Player_UpdateCountdownAnimation,thumb,low,src-alias,
 08145220,Player_UpdateFallPose,thumb,low,src-alias,Selects motion 28 or 29 from the fall variant and sets movement flags; fall interpretation is tentative
 08145254,Player_UpdateInterpolatedMotion,thumb,low,src-alias,
