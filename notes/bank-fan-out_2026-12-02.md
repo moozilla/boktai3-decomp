@@ -297,3 +297,13 @@ at poll 7434. Both engines advance to story 128 at poll 7494 and finish
 at poll 7703 with the player at (2529, 512, 2567) and 280 life. The
 paired trace enters `Armor_UpdateDefeatSequence`, `Armor_FinalizeDefeat`,
 and `Armor_DestroySpriteColliders`.
+
+## Pirate Island rope transit
+
+[Rope transit](../tools/portcov/recipes/bank0042-rope-transit.json)
+leaves the Cloud Armor approach through 4771 and enters 4767. The first
+rope lifts the player to y 1192 as the scene changes to 4716 at poll
+2853. The second rope repeats the lift and enters 4711 at poll 3283.
+Both engines reach the neutral closing poll 3384 at (1152, 512, 1146)
+with 280 life and story 131. This route also enters `Screamer_Create`
+and `Screamer_Destroy` on both engines.
