@@ -382,11 +382,8 @@ int SceneMessages_ConsumeSignal(void)
 
 int SceneMessages_IsActive(void)
 {
-    struct SceneEventDispatchState *controller = (struct SceneEventDispatchState *)gSceneEventDispatchState;
-    int result;
+    struct SceneEventDispatchState *controller = gSceneEventDispatchState;
     if (!controller || controller->active != 1)
-        result = 0;
-    else
-        result = 1;
-    return result;
+        return 0;
+    return 1;
 }
