@@ -9,10 +9,6 @@ struct PositionedPackedVector {
 struct PositionedParticleOffset {
     u32 x : 16, y : 16, z : 16, pad : 16;
 };
-union PositionedColliderOffset {
-    struct PositionedPackedVector bits;
-    struct ContactPosition vector;
-};
 struct PositionedEffectAnimation {
     struct ContactSwarmSprite sprite;
     u8 unknown2C[0x50];
