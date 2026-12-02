@@ -11,7 +11,8 @@
  * bounded by the next known field, not proven.
  */
 struct GameState {
-    u8 unk0[0x8];
+    u32 saveSignature;
+    u8 unk4[4];
     u16 values08[5]; /* (guess) */
     u16 unk12;
     s16 unk14;
