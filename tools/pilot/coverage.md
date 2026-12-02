@@ -586,3 +586,20 @@ phase across 3,529 polls. The port records 1,438 function entries.
 The `portcov-v3` recipe agrees across 5,288 input polls and closes at
 (1920, 256, 1670). The 14.9-second excerpted clip is
 `build/pilot/video/lost-paradise-approach.mp4`.
+
+## Pirate Island Flame Armor
+
+Bank 0039 starts at story 127 in scene 4572, under the Lun patrol.
+Django takes CD23 to 4579. He moves across the charge's line before
+striking. Each of his three single swings removes 119 HP. The short
+cardinal retreats reached by the fire burst in trial are replaced by
+a northeast, northwest, and west retreat. Flame Armor resumes pursuit
+with 1,125 of 1,482 HP and Django keeps all 280 life.
+
+The 756-frame fight and both rooms show zero damage, healing and
+measured attack-area exposure. The native witness compares HP,
+behavior, action and the damage collider's position over 1,530 polls.
+The port records 1,415 function entries. The `portcov-v3` movie agrees
+across 3,289 polls and closes in scene 4579, story 127, at
+(1497, 512, 1403). The 17-second video is
+`build/pilot/video/pirate-flame-armor.mp4`.
