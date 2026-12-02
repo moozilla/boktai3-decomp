@@ -28,3 +28,4 @@ SpriteTrail_CreateMotionEffect	left	1.3	Sharing the projection or strip initiali
 VulcanCannon_UpdateTargeting	left	1.7	Combining the two firing lanes or factoring the visibility checks merges repeated failure stores that the ROM branches to separately, and clearing the turn timer directly changes its zero register.
 Terrain_AdjustBlockedMovement	left	1.8	Uniform slide probes and corner helpers merge repeated copy-and-exit tails that the ROM keeps separate, including a last diagonal that falls through the common success epilogue.
 sub_0822E6E4	left	0.6	The ROM loads one signed slot once and tests that same register eight times, while the equivalent single-slot clear eliminates the count loop and a real eight-slot scan reads different addresses.
+Player_ApplyContact	changed	3.0	A null-safe active-mode predicate and an ordinary reward branch match all three mode checks while assigning the response tag directly and sharing the final contact bookkeeping.

@@ -22,19 +22,15 @@ struct Player *Player_FindMaskedSlot(const struct PlayerSelection *);
 void sub_08242FAC(struct Player *, u32);
 void sub_08243020(struct Player *, u32);
 
-static inline u32 InMode(struct Player *p, u32 mode)
+static inline u32 Player_IsInSceneMode(const struct Player *p, u32 mode)
 {
-    u32 r;
-    u16 a;
     if (!p)
-        return 0;
-    a = p->active;
-    r = 0;
-    if (a != 0) {
+        return FALSE;
+    if (p->active) {
         if (p->sceneMode == mode)
-            r = 1;
+            return TRUE;
     }
-    return r;
+    return FALSE;
 }
 
 u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
@@ -51,14 +47,14 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
     target->responseValue = source->responseValue;
     shift = 0;
     if (source->responseParameter == 0) {
-        p->contactActionTag = shift;
+        p->contactActionTag = 0;
     } else {
         p->contactActionTag = 0xE6;
         if (p->actionMode == 4 && p->tetherMode == 0xE) {
             p->actionLatch464 = 1;
             p->actionLatch465 = 1;
         }
-        if (InMode(p, 6)) {
+        if (Player_IsInSceneMode(p, 6)) {
             p->sceneMode = 0;
             p->active = 0;
             p->secondaryDrawFlags &= ~0x400;
@@ -67,55 +63,54 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
     }
     if (Player_ReadStatusBits(&source->reactionFlags, 0x10))
         LinkSession_ClearFirstPlayerKind(&p->position, p->slot);
-    if (InMode(p, 3)) {
+    if (Player_IsInSceneMode(p, 3)) {
         target->cost = 0;
         amount = 0;
         if (Player_ReadStatusBits(&source->reactionFlags, 0x40000))
             LinkPlayer_FlushPendingEffects(p);
-        goto done;
-    }
-    if ((InMode(p, 5)) || p->tetherMode == 2 || p->actionMode == 4)
-        shift++;
-    if (Player_ReadStatusBits(&source->reactionFlags, 4)) {
-        if (!(target->costFlags & 2)) {
-            if (p->contactSpecial == 0)
-                p->contactActionTag = 0x191;
-            Player_QueueStatusEffect(p, 1);
+    } else {
+        if ((Player_IsInSceneMode(p, 5)) || p->tetherMode == 2 || p->actionMode == 4)
+            shift++;
+        if (Player_ReadStatusBits(&source->reactionFlags, 4)) {
+            if (!(target->costFlags & 2)) {
+                if (p->contactSpecial == 0)
+                    p->contactActionTag = 0x191;
+                Player_QueueStatusEffect(p, 1);
+            }
+        } else if (source->reactionFlags & 8) {
+            if (!(target->costFlags & 2)) {
+                if (p->contactSpecial == 0)
+                    p->contactActionTag = 0x133;
+                Player_QueueStatusEffect(p, 2);
+            }
+        } else if (source->reactionFlags & 0x40000)
+            LinkPlayer_FlushPendingEffects(p);
+        if (Player_ReadStatusBits(&source->reactionFlags, 0x8000))
+            sub_0813D834(p, 0, 0x708);
+        if (Player_ReadStatusBits(&source->reactionFlags, 0x100000))
+            sub_0813D834(p, 1, 0x384);
+        if (Player_ReadStatusBits(&source->reactionFlags, 0x20000)) {
+            struct ContactPosition a, b;
+            s32 angle = ((p->facing + 5) & 7) << 5;
+            s32 v;
+            v = gUnk_086149C4[(angle + 64) & 255] * 80;
+            a.x = SceneVec_TruncateComponent(v);
+            a.y = 200;
+            v = gUnk_086149C4[angle] * 80;
+            a.z = SceneVec_TruncateComponent(v);
+            SceneParticle_CreateDefaultPriority((struct ContactPosition *)&p->position, &a, 0, 0, 1);
         }
-    } else if (source->reactionFlags & 8) {
-        if (!(target->costFlags & 2)) {
-            if (p->contactSpecial == 0)
-                p->contactActionTag = 0x133;
-            Player_QueueStatusEffect(p, 2);
+        amount = target->cost;
+        amount <<= shift;
+        target->cost = 0;
+        if (!(source->statRewardFlags & 0x10) && ContactCollider_TestContactFlags(source, 0xF)) {
+            if (Player_ReadStatusBits(&source->reactionFlags, 0x20))
+                sub_08242FAC(Player_FindMaskedSlot((const struct PlayerSelection *)source), amount);
+            if (Player_ReadStatusBits(&source->reactionFlags, 2))
+                sub_08243020(Player_FindMaskedSlot((const struct PlayerSelection *)source), amount);
         }
-    } else if (source->reactionFlags & 0x40000)
-        LinkPlayer_FlushPendingEffects(p);
-    if (Player_ReadStatusBits(&source->reactionFlags, 0x8000))
-        sub_0813D834(p, 0, 0x708);
-    if (Player_ReadStatusBits(&source->reactionFlags, 0x100000))
-        sub_0813D834(p, 1, 0x384);
-    if (Player_ReadStatusBits(&source->reactionFlags, 0x20000)) {
-        struct ContactPosition a, b;
-        s32 angle = ((p->facing + 5) & 7) << 5;
-        s32 v;
-        v = gUnk_086149C4[(angle + 64) & 255] * 80;
-        a.x = SceneVec_TruncateComponent(v);
-        a.y = 200;
-        v = gUnk_086149C4[angle] * 80;
-        a.z = SceneVec_TruncateComponent(v);
-        SceneParticle_CreateDefaultPriority((struct ContactPosition *)&p->position, &a, 0, 0, 1);
+        p->particleEmissionCount += amount;
     }
-    amount = target->cost;
-    amount <<= shift;
-    target->cost = 0;
-    if (!(source->statRewardFlags & 0x10) && ContactCollider_TestContactFlags(source, 0xF)) {
-        if (Player_ReadStatusBits(&source->reactionFlags, 0x20))
-            sub_08242FAC(Player_FindMaskedSlot((const struct PlayerSelection *)source), amount);
-        if (Player_ReadStatusBits(&source->reactionFlags, 2))
-            sub_08243020(Player_FindMaskedSlot((const struct PlayerSelection *)source), amount);
-    }
-    p->particleEmissionCount += amount;
-done:
     p->lastContactFlags = source->contactFlags;
     p->lastContactRewardFlags = source->statRewardFlags;
     return amount;
