@@ -206,6 +206,14 @@ saved and player life **49**, position **(640, 256, 1408)** and keys
 **0**, with game state, variables and player present. The search and
 replay for this controller movie took place after the registered cutoff.
 
+The same committed movie also witnesses the four named tutorial
+frontier callbacks. A fresh `portcov-v3` replay entered
+`ResultTutorial_SlideMarkerIn` (0801D208) at poll **2340**,
+`ResultTutorial_BlinkPlayer` (0801D264) at **2362**,
+`ResultTutorial_BlinkTarget` (0801D2E4) at **2520**, and
+`ResultTutorial_MovePlayer` (0801D354) at **2701**. The ROM execution
+map contains all four, and the comparison agrees through poll 5653.
+
 ## Frontier follow-up — Ratatosk's first health threshold
 
 [Ordinary controller movie](../tools/portcov/recipes/reachability-ratatosk-first-threshold.json).
@@ -641,3 +649,28 @@ The `portcov-v3` replay agrees through poll **3111** on the
 coffin shop floor, scene **2537**, story **64**, player position
 **(1664, 256, 768)**, life **49**, zero keys, and all three
 presence bits.
+
+## Frontier follow-up — Dark Castle purification orb
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-dark-castle-purification-orb.json).
+Start checkpoint 0065, calibrate the sensor in title Options, then
+Continue and set the sensor input to 64 at video frame 2633. Defeat
+Ratatosk using sword strikes and healing items selected through the
+pause menu. Advancing the dialogue returns to scene 5952. Confirm
+that the sun is out to enter the Pile Driver in scene 6195. This
+Dark Castle route configures resource index **4**.
+
+Both engines create the entry task at poll **11041**, and reach
+`LinkEffect_UpdateEndpoints` (0819A698) and
+`LinkEffect_UpdateSecondOrb` (0819A954) at poll **11684**.
+The paired movie finishes at poll **12871** in scene **6195**,
+story **172**, at **(1680, 256, 3732)** with **321** player life,
+zero keys and all three presence bits. The panel remains in effect
+state **10** with **1,888** resource and solar level **10**. The
+same read-only poll comparison observes the resource of **4,000**
+at creation and **2,514** at the orb callback. Its regions are
+`02000710+618:4,02000710+876:2,020004a4+4fc:2,020004a4+133a:1`,
+sampled from poll 11040 through the closing poll. The verified
+periodic request takes the new emitter directly from state 0 to 3.
+The linked-entry and projectile-burst examples still need a native
+transition to state 1.
