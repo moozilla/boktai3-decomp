@@ -369,10 +369,13 @@ void DirectionalActor_UpdateVisibilityDelay(struct DirectionalActor *p)
             if (p->delay) {
                 p->delay--;
             } else {
-                if (p->pendingVisibility)
-                    ((struct DirectionalActorDisplay *)((u8 *)p + 0xB4))->flags |= 1;
-                else
-                    ((struct DirectionalActorDisplay *)((u8 *)p + 0xB4))->flags &= ~1;
+                if (p->pendingVisibility) {
+                    struct DirectionalActorDisplay *display = &p->display;
+                    display->flags |= 1;
+                } else {
+                    struct DirectionalActorDisplay *display = &p->display;
+                    display->flags &= ~1;
+                }
                 p->flagsB32 &= 0xfbff;
                 p->pendingVisibility = 0xff;
                 Trigger_ConsumePending(p->trigger, 1);
