@@ -363,6 +363,16 @@ first catalog item adds accessory 0 and takes the balance from 2977 to 2877.
 Both engines close the shop and return the field player to (896, 256, 1152)
 with 100 life. The closing poll is 3992.
 
+[Weapon shop transactions](../tools/portcov/recipes/bank0007-weapon-transactions.json)
+uses L twice at the town map to visit Cheyenne in 1928. Finish his first
+conversation and choose Buy to enter 1929. Purchase the first two swords,
+move the second from slot 2 to slot 3, discard the duplicate in slot 1, and
+sell the sword in slot 3. Both function traces include
+`Shop_BeginEquipmentCatalogMove`, `Shop_BeginEquipmentSwapPair`,
+`Shop_BeginEquipmentRemoveMove`, and `Shop_BeginEquipmentSpecialMove`.
+The paired outcome checks observe the town map, shop, and field return.
+The player closes at poll 5127 with 100 life, at (896, 256, 1152) in 1928.
+
 ## Octopus capture and release at the helm
 
 [Octopus hold](../tools/portcov/recipes/bank0044-octopus-hold.json)
