@@ -1,3 +1,4 @@
+#include "scene/terrain/terrain_cell_probe.h"
 #include "system/game_state/game_state_flags.h"
 #include "objects/coffin/tether_actor.h"
 #include "scene/motion/scene_actor_terrain.h"
@@ -1795,8 +1796,7 @@ void TetherActor_UpdateSampledPosition(struct TetherActor *p)
 void TetherActor_HandleFlaggedCell(struct TetherActor *actor)
 {
     u32 attributes;
-    attributes =
-        ((u16 *)SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(&actor->position)))[1];
+    attributes = cellProps(SceneActorTerrain_GetCellIndex(&actor->position))->flags;
     if (!(attributes & 128))
         return;
     if (!GameState_TestWorldFlags(0x2000))
