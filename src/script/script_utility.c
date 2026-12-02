@@ -105,10 +105,10 @@ void Sound_RestartPlayer30Song(void);
 
 void ScriptUtility_ClearControlFlag(void)
 {
-    gEngineFlags &= ~0x200;
-    if (gEnginePauseFlags & 8) {
+    gEngineFlags &= ~SCRIPT_ENGINE_CONTROL_LOCK;
+    if (gEnginePauseFlags & SCRIPT_CONTROL_SONG_PAUSE) {
         Sound_RestartPlayer30Song();
-        Engine_ClearPauseFlags(8);
+        Engine_ClearPauseFlags(SCRIPT_CONTROL_SONG_PAUSE);
     }
 }
 
