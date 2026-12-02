@@ -194,6 +194,15 @@ story 191 at poll 4107. The next poll enters scene 6587. At poll 4113
 the field player is live at (1856, 256, 1431) with life 460. The two
 engines reached the neutral closing poll 6427 with that state.
 
+[Best ending results](../tools/portcov/recipes/bank0085-results-confirm.json)
+starts at story 192 in 6612 with Otenko present. The epilogue advances
+to story 193 at poll 4483 and releases the field player at poll 4484.
+Continue the ending text to open the results in scene 6619. Press
+Start after the display settles. The password display opens in 6623
+at poll 7691 and is still active at closing poll 7803. Both engines
+reproduce the scene transitions and enter `PlayStats_UpdateResults`,
+`EncodedRecord_EncodeFields`, and `Password_Create`.
+
 ## Live Axe from the uncleared checkpoint
 
 [Live Axe contact](../tools/portcov/recipes/bank0029-axe-contact.json)

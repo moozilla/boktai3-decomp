@@ -274,7 +274,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/autopilot-port-stress_2026-11-25.md](../notes/autopilot-port-stress_2026-11-25.md) | Autopilot port stress run, 2026-11-25 | #hardware #tooling #menu #scene | 2 |
 | [notes/axe-trail-playback.md](../notes/axe-trail-playback.md) | Axe trail playback | #monsters #matching | 0 |
 | [notes/background-palette-fade_2026-11-01.md](../notes/background-palette-fade_2026-11-01.md) | Background palette fade | *#assets* | 0 |
-| [notes/bank-fan-out_2026-12-02.md](../notes/bank-fan-out_2026-12-02.md) | Bank fan-out | #port #coverage #tooling #scripts | 19 |
+| [notes/bank-fan-out_2026-12-02.md](../notes/bank-fan-out_2026-12-02.md) | Bank fan-out | #port #coverage #tooling #scripts | 20 |
 | [notes/bee-cleanup_2026-11-13.md](../notes/bee-cleanup_2026-11-13.md) | Bee cleanup draft | #monsters #cleanup #bee #volatile | 2 |
 | [notes/bk.md](../notes/bk.md) | bk notes (backlog retry, 45 matches) |  | 5 |
 | [notes/bouncing-object-active-round9.md](../notes/bouncing-object-active-round9.md) | BouncingBomb_TickActive | #matching #round9b #bouncing-object | 1 |
