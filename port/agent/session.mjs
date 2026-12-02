@@ -61,6 +61,7 @@ export async function openSession(opts = {}) {
   const imports = { env: {
     frame(ptr, n) {
       frameNo = n;
+      g.syncFrame(n);
       lastPixels = ptr;
       if (opts.onFrame) opts.onFrame(n);
       if (solarAt.has(n) && solarAt.get(n) !== solar) { solar = solarAt.get(n); ex.port_game_set_solar(solar); }
@@ -107,6 +108,7 @@ export async function openSession(opts = {}) {
   }
 
   function boot() {
+    frameNo = 0;
     const instance = new WebAssembly.Instance(module, imports);
     ex = instance.exports;
     memory = ex.memory;
@@ -172,6 +174,7 @@ export async function openSession(opts = {}) {
       movie.length = 0;
       for (let i = 0; i < snap.movie; i++) movie.push(snap.keys[i]);
       frameNo = snap.frame;
+      g.syncFrame(frameNo);
       solar = snap.solar;
       solarAt.clear();
       for (const [f, v] of snap.solarAt) solarAt.set(f, v);
