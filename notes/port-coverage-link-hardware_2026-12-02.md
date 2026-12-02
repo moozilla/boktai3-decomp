@@ -174,8 +174,8 @@ first solar rising edge and read bit 3 low while mGBA reads it high.
 At the 4,096th pulse of an uninterrupted reading, mGBA wraps and reads
 bit 3 low while the previous candidate still reads it high.
 The extended solar oracle passes all 11,854 comparisons, and the
-native hardware tests pass under ASan/UBSan. The full mGBA oracle
-still stops at its existing VCOUNT compare failure.
+native hardware tests pass under ASan/UBSan. The full mGBA 0.11
+oracle reaches the separate VCOUNT comparison described below.
 The isolated candidate wasm agrees with both calibration outcomes,
 including the EEPROM write of 98 at raw solar 100. The fixed RTC read
 and White Forest save also agree with the candidate. The dynamic
@@ -202,6 +202,22 @@ dispatch without advancing device time. Reproducing that masked
 interval is the remaining timing dependency for the raw 1 transition.
 The focused probe reports the overflow and handler counts together
 and builds its private harness beneath `build/`.
+
+## VCOUNT oracle versions
+
+The focused VCOUNT probe writes `DISPSTAT` five times on scanline 160
+without advancing the display. It checks the match bit and pending
+interrupt after each write. The installed mGBA 0.10.5 and source
+build of 0.11.0 give distinct results. The port and 0.10.5 leave both
+bits clear until a scanline transition. The 0.11.0 build updates the
+match bit immediately and raises VCOUNT on each write that changes a
+mismatch to a match. Repeating a matching write keeps the match bit
+set and raises no second interrupt.
+
+The broader oracle assumes the deferred behavior. The focused probe
+reproduces why it fails at write 1 under 0.11.0. The two emulator
+results establish the version split. A hardware trace can resolve
+which behavior the port should use.
 
 ## Solar calibration timeout
 
@@ -353,6 +369,7 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-february-
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-february-leap.json build/lane9/february-leap
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-bright-edge.diagnostic build/lane9/solar
 build/venv/bin/python tools/portcov/diagnostics/lane9_solar_timing.py
+build/venv/bin/python tools/portcov/diagnostics/lane9_vcount_compare.py
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-february-edge.diagnostic build/lane9/rtc-carry
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-write-readback.diagnostic build/lane9/rtc-write-readback
 ```
