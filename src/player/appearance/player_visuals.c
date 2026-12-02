@@ -228,7 +228,7 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
         } else {                                                                            \
             for (i = 0; i < 16; i++)                                                        \
                 (player)->workPalette[i] = *colors++;                                       \
-            (player)->visualObject->parameters = (u32)(player)->workPalette;                \
+            (player)->visualObject->palette = (player)->workPalette;                        \
         }                                                                                   \
     })
 
