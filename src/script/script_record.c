@@ -53,7 +53,7 @@ s32 ScriptRecord_GetTargetOption(void)
 {
     if (!gScriptRecordTable)
         return 0;
-    return ((struct ScriptOptions *)gScriptRecordTable)->targetOption;
+    return gScriptRecordTable->targetOption;
 }
 
 s32 ScriptRecord_FindExtendedModifier(struct ScriptWideEntry *out, s32 id)
