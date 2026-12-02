@@ -1084,7 +1084,7 @@ u32 Lun_GetRouteProgressRate(void *actor)
 void Lun_SetMovementEndpoints(struct ChaseActor *actor, struct ContactPosition *target)
 {
     struct Lun *context = actor->base.context;
-    context->curveStart = actor->base.body.position;
+    context->curveStart.route = actor->base.body.position;
     context->curveEnd = *target;
     context->curveTime = 0;
 }
@@ -1093,7 +1093,7 @@ u8 Lun_StepCurveMotion(struct ChaseActor *actor)
 {
     struct Lun *ctx = actor->base.context;
     struct ContactPosition start, end;
-    start = ctx->curveStart;
+    start = ctx->curveStart.route;
     start.y = 0;
     end = ctx->curveEnd;
     end.y = 0;
@@ -1436,13 +1436,13 @@ void Lun_FollowParticipantDisplacement(struct ChaseActor *actor)
     struct ContactPosition delta;
     if (TakeFlag(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, ActorBehavior_TickParticipantProgress, 0x23);
-        context->curveStart = *(struct ContactPosition *)&gPlayers[0]->position;
+        context->curveStart.participant = gPlayers[0]->position;
         SceneActorControl_ResetTargetFlags(actor);
     }
-    Chase_Delta(&delta, &context->curveStart, (void *)&gPlayers[0]->position);
+    Chase_Delta(&delta, &context->curveStart.route, (void *)&gPlayers[0]->position);
     actor->base.body.motion.x += delta.x;
     actor->base.body.motion.z += delta.z;
-    context->curveStart = *(struct ContactPosition *)&gPlayers[0]->position;
+    context->curveStart.participant = gPlayers[0]->position;
     if (actor->base.stepDone) {
         SceneActorChase_SetBehavior(actor, 3);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
