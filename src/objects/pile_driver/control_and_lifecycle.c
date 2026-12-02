@@ -73,18 +73,18 @@ void PileDriver_WaitInitialTether(struct PileDriver *panel)
 
 void PileDriver_AdvanceTetherAcquisition(struct PileDriver *panel)
 {
-    u32 frame = (u16)++panel->effectFrame;
-    if (frame <= 5) {
+    u32 frame = ++panel->effectFrame;
+    if (frame < PILE_DRIVER_TETHER_PLACE_FRAME) {
         struct PileDriverInteractionPackedPosition position;
         s32 divisor;
-        s32 previousWeight;
+        s32 tetherWeight;
         s32 sourceX;
         u32 direction;
-        divisor = 6 - panel->effectFrame;
+        divisor = PILE_DRIVER_TETHER_PLACE_FRAME - panel->effectFrame;
         sourceX = gTetherActor->position.x;
-        previousWeight = divisor - 1;
-        position.x = Div(sourceX * previousWeight + panel->center.x, divisor);
-        position.z = Div(gTetherActor->position.z * previousWeight + panel->center.z, divisor);
+        tetherWeight = divisor - 1;
+        position.x = Div(sourceX * tetherWeight + panel->center.x, divisor);
+        position.z = Div(gTetherActor->position.z * tetherWeight + panel->center.z, divisor);
         direction = gTetherActor->heading;
         if (panel->effectFrame & 1) {
             if ((u8)direction) {
@@ -96,25 +96,25 @@ void PileDriver_AdvanceTetherAcquisition(struct PileDriver *panel)
             }
         }
         TetherActor_SetInteractionTarget(&position, direction);
-    } else if (frame == 6) {
-        gTetherActor->state = 12;
+    } else if (frame == PILE_DRIVER_TETHER_PLACE_FRAME) {
+        gTetherActor->state = TETHER_ACTOR_PASSIVE;
         gTetherActor->position = panel->center;
         gTetherActor->heading = 0;
         panel->paletteSprite.flags |= 1;
         Sound_PlaySong(249);
-    } else if (frame <= 69) {
-        if (panel->variant != 2 && frame == 20) {
+    } else if (frame < PILE_DRIVER_TETHER_ACQUISITION_END_FRAME) {
+        if (panel->variant != 2 && frame == PILE_DRIVER_TETHER_ACQUISITION_CUE_FRAME) {
             PileDriver_SetState(panel, PileDriver_BeginLongSequence);
             Sound_PlaySong(294);
         }
-        Camera_RequestShake((70 - panel->effectFrame) >> 1);
+        Camera_RequestShake((PILE_DRIVER_TETHER_ACQUISITION_END_FRAME - panel->effectFrame) >> 1);
     } else if (panel->variant == 0) {
         s32 i;
         for (i = 0; i < panel->subjectCount; i++)
             PileDriverSubject_SetState(panel->subjects[i], 1);
         PlayerCue_Stand(PILE_DRIVER_PLAYER, -1);
         Sound_PlaySong(250);
-        PileDriver_SetEffectState(panel, 2);
+        PileDriver_SetEffectState(panel, PILE_DRIVER_WAIT_SETTLED_SUBJECTS);
     } else if (panel->variant == 1) {
         s32 anyActive;
         PlayerCue_Stand(PILE_DRIVER_PLAYER, -1);
@@ -128,16 +128,16 @@ void PileDriver_AdvanceTetherAcquisition(struct PileDriver *panel)
             }
         }
         if (anyActive)
-            PileDriver_SetEffectState(panel, 4);
+            PileDriver_SetEffectState(panel, PILE_DRIVER_UPDATE_ACTIVE_SUBJECTS);
         else
-            PileDriver_SetEffectState(panel, 3);
+            PileDriver_SetEffectState(panel, PILE_DRIVER_WAIT_TETHER_OR_SUBJECT);
     } else {
         PlayerCue_Stand(PILE_DRIVER_PLAYER, -1);
         PlayerCue_ReleaseControl(PILE_DRIVER_PLAYER);
         Sound_PlaySong(490);
-        gTetherActor->state = 14;
+        gTetherActor->state = TETHER_ACTOR_SPECIAL_ENTRY_TRANSITION;
         PileDriverRig_SetState(&panel->rig, 1);
-        PileDriver_SetEffectState(panel, 10);
+        PileDriver_SetEffectState(panel, PILE_DRIVER_WAIT_RIG_RELEASE);
     }
 }
 

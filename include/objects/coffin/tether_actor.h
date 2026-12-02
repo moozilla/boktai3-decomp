@@ -5,6 +5,11 @@
 #include "player/player.h"
 #include "engine/video/sprite_oam.h"
 #include "scene/terrain/terrain_collision.h"
+enum TetherActorState {
+    TETHER_ACTOR_PASSIVE = 12,
+    TETHER_ACTOR_SPECIAL_ENTRY_TRANSITION = 14,
+};
+
 /* Tentative identity: world actor with seven visible player-tether segments. */
 struct TetherPaletteView {
     u8 unknown0[0x18];
