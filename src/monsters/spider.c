@@ -1011,26 +1011,18 @@ void Spider_ClearGroupFlag(struct ChaseActor *actor)
 s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRange)
 {
     struct ContactPosition *target = TetherActor_GetPosition();
-    s16 delta[4];
-    s16 *p;
-    struct ContactPosition *pos;
-    s16 value;
+    struct ContactPosition delta;
     s32 dx;
     s32 dz;
     if (!target)
         return 0;
-    p = delta;
-    pos = &actor->base.body.position;
-    value = target->x - pos->x;
-    *delta = value;
-    p[1] = target->y - pos->y;
-    p[2] = target->z - pos->z;
-    dx = delta[0];
+    SceneActorTerrain_Subtract(&delta, target, &actor->base.body.position);
+    dx = delta.x;
     if (dx < 0)
         dx = -dx;
     if (dx > xRange)
         return 0;
-    dz = p[2];
+    dz = delta.z;
     if (dz < 0)
         dz = -dz;
     if (dz > zRange)
