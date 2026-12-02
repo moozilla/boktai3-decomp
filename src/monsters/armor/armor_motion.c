@@ -181,46 +181,46 @@ static inline s32 RoundMotion(s32 x)
     return -((-x) >> 12);
 }
 
-static inline void SetMotion(struct ArmorMotionVector *v, s32 angle, s32 speed)
+static inline void SetMotion(struct ActorControllerVelocity *v, s32 angle, s32 speed)
 {
     v->x = RoundMotion(gSineTable[(angle + 64) & 255] * speed);
     v->y = 0;
     v->z = RoundMotion(gSineTable[angle] * speed);
 }
 
-void Armor_UpdateWalk(struct ArmorWalkController *p, s32 speed, s32 duration)
+void Armor_UpdateWalk(struct SceneCombatActor *p, s32 speed, s32 duration)
 {
-    if (p->walkState == 0) {
-        Armor_SetAnimationFromStart(p, &gArmorWalkAnimations[((p->facing + 0x60) >> 6) & 3]);
-        p->walkState++;
-        p->walkComplete = 1;
+    if (p->actionPhase == 0) {
+        Armor_SetAnimationFromStart(p, &gArmorWalkAnimations[((p->heading + 0x60) >> 6) & 3]);
+        p->actionPhase++;
+        p->actionReady = 1;
         p->animationDuration = duration;
-        SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)p);
-        p->flagsB32 &= ~0x20;
+        SceneCombatActor_SelectFirstCollider(p);
+        p->flags &= ~0x20;
     }
-    SetMotion((struct ArmorMotionVector *)&p->motionX, p->facing, speed);
-    if (p->motionX == 0) {
-        if ((0x80 - p->axisX) > 0x10)
-            p->motionX = 3;
-        else if ((0x80 - p->axisX) < -0x10)
-            p->motionX = -3;
-    } else if (p->motionZ == 0) {
-        if ((0x80 - p->axisZ) > 0x10)
-            p->motionZ = 3;
-        else if ((0x80 - p->axisZ) < -0x10)
-            p->motionZ = -3;
+    SetMotion(&p->velocity, p->heading, speed);
+    if (p->velocity.x == 0) {
+        if ((0x80 - (u8)p->navigation.referencePosition.x) > 0x10)
+            p->velocity.x = 3;
+        else if ((0x80 - (u8)p->navigation.referencePosition.x) < -0x10)
+            p->velocity.x = -3;
+    } else if (p->velocity.z == 0) {
+        if ((0x80 - (u8)p->navigation.referencePosition.z) > 0x10)
+            p->velocity.z = 3;
+        else if ((0x80 - (u8)p->navigation.referencePosition.z) < -0x10)
+            p->velocity.z = -3;
     }
-    if ((p->surfaceType & 3) == 1) {
-        p->motionX >>= 2;
-        p->motionZ >>= 2;
+    if ((p->animationEvent & 3) == 1) {
+        p->velocity.x >>= 2;
+        p->velocity.z >>= 2;
     }
-    switch (p->surfaceType) {
+    switch (p->animationEvent) {
         case 2:
-            if (p->stepSoundLock == 0)
+            if (p->animationFrame == 0)
                 Sound_PlaySongChecked(0xC2);
             break;
         case 5:
-            if (p->stepSoundLock == 0)
+            if (p->animationFrame == 0)
                 Sound_PlaySongChecked(0xC3);
             break;
     }
@@ -235,7 +235,7 @@ void Camera_RequestShake(s32);
 
 void Armor_UpdateWalkHeavy(u32 p)
 {
-    Armor_UpdateWalk(p, 7, 0x5b);
+    Armor_UpdateWalk((void *)p, 7, 0x5b);
     Camera_RequestShake(3);
 }
 
@@ -251,14 +251,14 @@ void Armor_UpdateWalkFaster(u32 a)
 
 void Armor_UpdateWalkNormalWithScatterEffect(struct ArmorWalkController *p)
 {
-    Armor_UpdateWalk(p, 10, 0x40);
+    Armor_UpdateWalk((void *)p, 10, 0x40);
     if ((p->ticks & 0x1f) == 0)
         Armor_SpawnScatterEffect(p);
 }
 
 void Armor_UpdateWalkFastWithTrailEffect(struct ArmorWalkController *p)
 {
-    Armor_UpdateWalk(p, 15, 0x2A);
+    Armor_UpdateWalk((void *)p, 15, 0x2A);
     if ((p->ticks & 0xF) == 0)
         SceneActor_SpawnSpriteEffect(p);
 }
@@ -279,7 +279,7 @@ void Armor_UpdateRunMotion(struct ArmorWalkController *p, s32 speed, u32 duratio
         SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)p);
         p->flagsB32 |= 0x20;
     }
-    SetMotion((struct ArmorMotionVector *)&p->motionX, p->facing, speed);
+    SetMotion((void *)&p->motionX, p->facing, speed);
     if (p->motionX == 0) {
         if ((0x80 - p->axisX) > 16)
             p->motionX = 3;
@@ -343,7 +343,7 @@ void Armor_UpdateStrafeMotion(struct ArmorWalkController *p, s32 speed, u32 dura
         SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)p);
         p->flagsB32 |= 0x20;
     }
-    SetMotion((struct ArmorMotionVector *)&p->motionX, p->moveAngle, speed);
+    SetMotion((void *)&p->motionX, p->moveAngle, speed);
     if ((p->surfaceType & 3) == 1) {
         p->motionX >>= 2;
         p->motionZ >>= 2;
