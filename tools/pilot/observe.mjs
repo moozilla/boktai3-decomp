@@ -44,6 +44,21 @@ function deckNidhoggr(g, a) {
     attackActive: Boolean(a.attackActive), targets };
 }
 
+export function pileDriver(g) {
+  const panel = g.$.gPileDriver;
+  if (!panel) return null;
+  const subjects = Array.from(panel.subjects).slice(0, panel.subjectCount).filter(Boolean).map(subject => ({
+    id: subject.$addr, home: point(subject.home), state: subject.state,
+    progress: subject.contactProgress, limit: subject.contactLimit, cooldown: subject.contactCooldown,
+  }));
+  const r = panel.rig;
+  const rig = panel.initialMode === 1 ? { ...point(r.position), origin: point(r.origin), state: r.state,
+    phaseFrame: r.stateFrame, cooldown: r.colliderHold, target: r.selectedSubject } : null;
+  return { id: panel.$addr, mode: panel.initialMode, phase: panel.effectState, phaseFrame: panel.effectFrame,
+    center: point(panel.center), approach: point(panel.approachPosition), active: panel.activeCount,
+    subjects, darkness: g.$.gGameState?.unk618, rig };
+}
+
 export function enemies(g) {
   const out = new Map();
   for (const a of g.lib.enemies()) {
@@ -65,8 +80,11 @@ export function enemies(g) {
       const combatant = g.lib.armorCombatant(id);
       if (!combatant.alive) continue;
       const a = g.at(id, 'struct SceneCombatActor');
-      out.set(id, { id, kind: 'Armor', ...point(a.navigation.position), life: combatant.health,
+      const body = a.colliderGroup.colliders[2];
+      out.set(id, { id, kind: 'Armor', ...point(body.position), life: combatant.health,
         hitLock: combatant.hitLock, guard: combatant.guard, mode: a.behavior, phase: a.behaviorPhase,
+        phaseFrame: a.behaviorCounter, action: a.action, actionPhase: a.actionPhase,
+        vulnerable: !(body.flags & 4) && !combatant.hitLock,
         animation: a.animationFrame, facing: a.heading, type: a.kind });
     }
     if (task.update === 'SceneActor_UpdateUnlessPaused') {
