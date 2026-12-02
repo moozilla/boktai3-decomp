@@ -2591,17 +2591,15 @@ void Axe_UpdateTrailColliders(struct ChaseActor *actor)
     struct AxeTrailSlot *entry;
     u32 idx;
     s32 i;
-    u32 fill;
     struct ContactPosition offset;
     struct ContactPosition position;
-    s32 x;
     if (context->nextTrail == 0)
         idx = 3;
     else
         idx = context->nextTrail - 1;
     entry = &context->trail[idx];
     for (i = 0; i < 3; i++) {
-        MonsterInit_ClearPosition(&fill, &offset);
+        ZeroFill8(&offset);
         position = context->trailPosition;
         switch (i) {
             case 0:
@@ -2622,11 +2620,11 @@ void Axe_UpdateTrailColliders(struct ChaseActor *actor)
                                         gUnk_086149C4[(entry->sprite.attribute + 64) & 255])) +
             (Scale_UpdateTrailColliders(offset.z * gUnk_086149C4[entry->sprite.attribute])) +
             position.x;
-        x = Scale_UpdateTrailColliders(-(offset.x * gUnk_086149C4[entry->sprite.attribute]));
-        position.z = x +
-                     (Scale_UpdateTrailColliders(
-                         offset.z * gUnk_086149C4[(entry->sprite.attribute + 64) & 255])) +
-                     position.z;
+        position.z =
+            Scale_UpdateTrailColliders(-(offset.x * gUnk_086149C4[entry->sprite.attribute])) +
+            Scale_UpdateTrailColliders(offset.z *
+                                       gUnk_086149C4[(entry->sprite.attribute + 64) & 255]) +
+            position.z;
         Collider_SetPosition(&context->auxiliaryAttack[i], &position, 0);
         Collider_Refresh(&context->auxiliaryAttack[i]);
     }
