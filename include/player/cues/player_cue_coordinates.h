@@ -2,6 +2,7 @@
 #define GUARD_PLAYER_CUE_COORDINATES_H
 
 #include "scene/collision/contact_position.h"
+#include "engine/math/scene_vec.h"
 
 /* Word-aligned coordinate records used by cue effects and bulk copies. */
 struct PlayerCueCoordinates {
@@ -10,7 +11,7 @@ struct PlayerCueCoordinates {
     u8 unknown38[0x74];
     struct ContactPosition previousPosition;
     u8 unknownB4[0x58];
-    struct ContactPosition alternatePosition;
+    struct SceneVec alternatePosition;
     u8 unknown114[0x47C];
     struct ContactPosition destination;
     u8 unknown598[0x4F4];
