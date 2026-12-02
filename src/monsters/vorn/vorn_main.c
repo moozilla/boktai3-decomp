@@ -1899,14 +1899,7 @@ void Vorn_ReadHiddenStartOptions(struct Vorn *ctx)
         if ((u8)val1 == 1) {
             ctx->field688 = 0;
         } else {
-            u32 *p = &ctx->field688;
-            s32 val2;
-
-            if (Script_GetPc())
-                val2 = Script_GetValue();
-            else
-                val2 = 0;
-            *p = val2;
+            ctx->field688 = Script_GetPc() ? Script_GetValue() : 0;
         }
     }
 }
