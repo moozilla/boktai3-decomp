@@ -78,4 +78,20 @@ An incremental replay verified the shortened recording through poll
 1,313 with the same eleven contributions. The scoped rebuild took
 7.6 seconds. A fully cached refresh took 9.2 seconds.
 
+## Explicit EEPROM opening replay
+
+The implicit-battery `t77` archive differs in story at poll 1,632.
+An explicit erased 8 KiB EEPROM gives both engines the same initial
+bytes. The opening replay passes through poll 17,766 and qualifies
+125 previously unverified C bodies. A longer prefix through poll
+20,000 added the same witnesses. The continuous archive remains a
+separate recipe.
+
+The new recipe took 28.7 seconds to replay. The subsequent cache-only
+rebuild took 6.3 seconds. The prepared build cache now fingerprints
+the selected tools. Recreating the old build took 14.1 seconds and
+reproduced its artifacts byte for byte. Adding an unrelated search
+path entry then reused the complete earlier 321-recipe cache in
+5.8 seconds.
+
 [Coverage summary](../coverage/SUMMARY.md) · [Recipe documentation](../tools/portcov/README.md)

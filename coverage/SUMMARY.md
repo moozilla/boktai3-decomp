@@ -3,9 +3,9 @@
 Tags: #port #coverage #tooling
 
 - **Entered on the port:** 59.23% (6,743 / 11,384) of the function symbol inventory.
-- **Entered with ROM agreement:** 41.17% (4,687 / 11,384) of the function symbol inventory.
+- **Entered with ROM agreement:** 42.25% (4,810 / 11,384) of the function symbol inventory.
 
-The C progress inventory is 58.03% (6,853 / 11,810) entered and 40.25% (4,754 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
+The C progress inventory is 58.03% (6,853 / 11,810) entered and 41.31% (4,879 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
 
 48 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
 
@@ -13,25 +13,25 @@ Strict agreement requires a completed `portcov-v3` interval, equality at every i
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |
 |---|---:|---:|---:|---:|
-| Function symbols | 59.35% (6,756 / 11,384) | 59.23% (6,743 / 11,384) | 41.33% (4,705 / 11,384) | 41.17% (4,687 / 11,384) |
-| C progress | 57.98% (6,847 / 11,810) | 58.03% (6,853 / 11,810) | 40.25% (4,753 / 11,810) | 40.25% (4,754 / 11,810) |
+| Function symbols | 59.35% (6,756 / 11,384) | 59.23% (6,743 / 11,384) | 41.33% (4,705 / 11,384) | 42.25% (4,810 / 11,384) |
+| C progress | 57.98% (6,847 / 11,810) | 58.03% (6,853 / 11,810) | 40.25% (4,753 / 11,810) | 41.31% (4,879 / 11,810) |
 
 **Under half their blocks run:** 322 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
 
 | Category | Functions | Entered | With ROM agreement |
 |---|---:|---:|---:|
 | Intentional assembly | 25 | 0.00% (0 / 25) | 0.00% (0 / 25) |
-| Engine core | 968 | 74.28% (719 / 968) | 65.81% (637 / 968) |
-| Effects and presentation | 1,558 | 54.56% (850 / 1,558) | 38.45% (599 / 1,558) |
-| Field objects and hazards | 1,046 | 68.36% (715 / 1,046) | 41.11% (430 / 1,046) |
-| Menus, HUD and dialogue | 2,016 | 70.14% (1,414 / 2,016) | 51.69% (1,042 / 2,016) |
+| Engine core | 968 | 74.28% (719 / 968) | 66.32% (642 / 968) |
+| Effects and presentation | 1,558 | 54.56% (850 / 1,558) | 38.64% (602 / 1,558) |
+| Field objects and hazards | 1,046 | 68.36% (715 / 1,046) | 41.20% (431 / 1,046) |
+| Menus, HUD and dialogue | 2,016 | 70.14% (1,414 / 2,016) | 52.58% (1,060 / 2,016) |
 | Minigames | 122 | 27.05% (33 / 122) | 17.21% (21 / 122) |
-| Scene actors and NPCs | 1,982 | 52.07% (1,032 / 1,982) | 31.84% (631 / 1,982) |
+| Scene actors and NPCs | 1,982 | 52.07% (1,032 / 1,982) | 32.64% (647 / 1,982) |
 | Link and wireless | 622 | 28.78% (179 / 622) | 1.77% (11 / 622) |
 | Monsters | 1,501 | 65.36% (981 / 1,501) | 42.04% (631 / 1,501) |
-| Player | 736 | 46.60% (343 / 736) | 39.67% (292 / 736) |
-| Bosses | 717 | 46.30% (332 / 717) | 30.40% (218 / 717) |
-| Hardware, time and save | 244 | 71.31% (174 / 244) | 66.80% (163 / 244) |
+| Player | 736 | 46.60% (343 / 736) | 40.76% (300 / 736) |
+| Bosses | 717 | 46.30% (332 / 717) | 40.45% (290 / 717) |
+| Hardware, time and save | 244 | 71.31% (174 / 244) | 67.62% (165 / 244) |
 | Libraries | 298 | 27.18% (81 / 298) | 26.51% (79 / 298) |
 
 ## Coverage by recipe set
@@ -42,9 +42,9 @@ Counts are cumulative on the C progress inventory.
 |---|---:|---:|---:|---:|
 | Testbench | 40.07% (4,732 / 11,810) | +40.07 pp | 10.97% (1,296 / 11,810) | +10.97 pp |
 | Also checkpoint and bank movies | 43.88% (5,182 / 11,810) | +3.81 pp | 25.01% (2,954 / 11,810) | +14.04 pp |
-| Also archived Autopilot | 58.03% (6,853 / 11,810) | +14.15 pp | 40.25% (4,754 / 11,810) | +15.24 pp |
+| Also archived Autopilot | 58.03% (6,853 / 11,810) | +14.15 pp | 41.31% (4,879 / 11,810) | +16.30 pp |
 
-321 replays. ROM evidence: 1 different, 122 match, 198 port-only.
+322 replays. ROM evidence: 1 different, 123 match, 198 port-only.
 
 - `auto/t77` first differs at tick 1632, port frame 1648, in story (port `-1`, expected `0`).
 
@@ -248,6 +248,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/b40` | play | pass | 3233 | match | 205651 |
 | `auto/b44` | play | pass | 3248 | match | 212210 |
 | `auto/t77` | play | pass | 5155 | different | — |
+| `auto/t77-erased-opening` | play | pass | 1684 | match | 17766 |
 | `auto/tutorial-otenko-controller` | staged-on-both | pass | 614 | match | 1313 |
 | `auto/v26` | play | pass | 2466 | match | 38436 |
 | `auto/v29` | play | pass | 2836 | match | 95734 |
