@@ -50,3 +50,25 @@ build/venv/bin/python -B tools/portcov/tests/otenko_outcome.py
 The final assertion fails because the ROM without the controller matches the staged port's observation stream. Controller presence after poll 1710 is a candidate outcome predicate. The test compares presence across executions without assuming identical heap addresses.
 
 Ledger revision `5f0f270f80` shortened this recipe to 1,314 polls. The same command above reads the dispatch poll from the recipe. At poll 1309 both ROM runs lacked the controller. At polls 1310 and 1311 only the staged ROM had it. The omitted run still matched all 1,314 staged port observations. The positive intersection was 578 paired bodies, including three witnessed in IWRAM alone. It excluded 35 replacement traces. This revision changed only the recipe, so the other audit results above still apply.
+
+## Erased-battery opening publication
+
+On `dddc21cfd6`, the new opening recipe pins the correct SHA-256 for 8 KiB of erased EEPROM and supplies 17,767 input polls. Comparing the two published C address sets gives 125 additions (+1.06 percentage points) and zero removals. All additions cite `auto/t77-erased-opening@17766`. The recipe supplies no reviewed gameplay outcome, and this revision retains the same equality-only comparator. The address-set check verifies the reported gain under that comparator. Strict acceptance under the coverage plan still needs a reviewed closing observation.
+
+Run in the ledger checkout to reproduce the report comparison:
+
+```sh
+build/venv/bin/python - <<'PY'
+import csv, io, subprocess
+
+def witnesses(rev):
+    data = subprocess.check_output(['git', 'show', rev + ':coverage/ledger.tsv'], text=True)
+    rows = csv.DictReader(io.StringIO(data), delimiter='\t')
+    return {r['address']: r['rom_agreement_through_tick'] for r in rows
+            if r['in_progress'] == 'yes' and r['rom_agreement_through_tick']}
+
+old, new = map(witnesses, ('af3c3748a4', 'dddc21cfd6'))
+added = new.keys() - old.keys()
+print(len(added), len(old.keys() - new.keys()), {new[a] for a in added})
+PY
+```
