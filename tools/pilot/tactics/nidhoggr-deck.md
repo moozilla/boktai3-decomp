@@ -24,3 +24,16 @@ During the retreat, a new attack drops onto the position Django held
 when it was aimed. Moving about 200 units east after the opening
 kept Django clear in a trial. Staying behind the middle cannon or
 moving one tile diagonally cost 46 life.
+
+In the second wave, the first north, middle and south shots pick off
+the first four parts. One blast can catch two targets across adjacent
+lanes. The descending attacks fix their ground target at the top
+of their arc. Leave the first target east and the next target north.
+Returning to the first spot before impact costs 46 life.
+
+Fire north and then middle again on the second pass. The open lane
+near z2380 is a safe place to reload while sweeps oscillate around the
+main deck. Two separate reload cycles are needed for the last two parts
+in the recorded route. When the last part's seeking shot blocks the
+middle cannon, wait up north near z2300 before returning to fire.
+The cannon's shell passes clear and disables the last part.

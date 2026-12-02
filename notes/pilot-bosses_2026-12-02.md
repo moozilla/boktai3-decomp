@@ -39,6 +39,15 @@ or exposure over 706 measured frames. The full projection agrees over
 Django's earlier position. Moving east after the opening avoided it and
 reached mode 4 at full life.
 
+In the second wave, a single cannon blast can destroy two parts near the
+same line. The measured second-wave route uses seven shots for nine parts.
+It keeps Django at 320/320 with zero exposure or healing. The falling
+shots lock their ground targets separately. A return to the first target
+before it landed lost 46 life. The last part's homing shot intercepted
+the middle shell in several trials. Drawing it north before returning
+to the middle let the next shell reach the part and advance to mode 5.
+The original-ROM projection agrees from boot through 4,221 polls.
+
 In the Hresvelgr arena, bank 0023 offers Dark Trance, and the Solar Trance
 slot is empty. Dark Trance did not reach the airborne target in the trial.
 From the central root, a short Spread shot at a low pass took 2 HP with

@@ -147,3 +147,17 @@ no held keys and all three presence bits. The projection agreed across all
 2,469 polls. The standalone witnesses independently compare the boss's
 part health and mode and each cannon's timer, phase, and shell pool. The clip is
 `build/pilot/video/nidhoggr-deck-cannons.mp4`.
+
+## Nidhoggr deck second phase
+
+`pilot-nidhoggr-deck-second-phase.json` starts from the same bank 0045.
+The opening cannon movie leads into this measured take. Django clears
+all nine second-wave parts with seven cannon shots, keeping 320/320 life.
+The take scores 7/7 activations, no healing, and zero exposure across
+1,752 measured polls. Nidhoggr has 2,535 HP and enters mode 5.
+
+The measured start is poll 2467. At closing poll 4220, both engines show
+scene 4906, story 143, saved and active life 320, position (4448, 256, 2704),
+no held keys and all three presence bits. The projection agrees across
+4,221 polls. The normal-speed clip is
+`build/pilot/video/nidhoggr-deck-second-phase.mp4`.
