@@ -1,8 +1,8 @@
-#include "global.h"
+#include "monsters/dragon_puppy.h"
+#include "engine/engine.h"
 
-s32 Sprite_Remove(u8 *);
-
-s32 DragonPuppy_OnTaskDestroy(u8 *p)
+s32 DragonPuppy_OnTaskDestroy(void *object)
 {
-    return Sprite_Remove(p + 0x24);
+    struct DragonPuppy *actor = object;
+    Sprite_Remove(&actor->sprite);
 }

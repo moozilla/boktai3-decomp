@@ -1,6 +1,6 @@
 #include "monsters/dragon_puppy.h"
 s32 DragonPuppy_UpdateCombat(struct DragonPuppy *);
-s32 DragonPuppy_OnTaskDestroy(u8 *);
+s32 DragonPuppy_OnTaskDestroy(void *);
 s32 DragonPuppy_InitializeFromScript(void *, void *);
 void *DragonPuppy_Create(void *p)
 {
