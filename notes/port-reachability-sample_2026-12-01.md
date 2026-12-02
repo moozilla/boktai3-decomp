@@ -1088,3 +1088,22 @@ scene **2126**, story **175**, player life **440** and position
 **(1152, 256, 1520)**. The raw checks use the Sol recipe fields with
 equipment region `02000710+1e0:10`. All these fields agree at every
 input poll from **7000** through closing.
+
+## Frontier follow-up — Solarsmith first weapon status roll
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-solarsmith-first-status.json).
+Continue checkpoint 0066 and forge equipment slot 3, kind 9, with
+material slot 10, kind 7. The forge consumes the material and gives
+kind **9** modifiers **9** and **22**, grade 1, and **1,000 condition**.
+Both engines record **159 precise marks**.
+
+Clear the result dialogue, equip slot 3 from Pause Menu page 4, and
+make sixteen normal swings on the workshop floor. The first swing
+enters `Player_RollFirstWeaponHitStatusLow` (0813E45C) at **8115** and
+sets attack variant **12**. The attack collider first carries reaction
+bit `0x40000` at **8122**. The bit clears and recurs on later polls.
+
+The strict movie agrees through poll **8785** in scene **2126**,
+story **175**, with player life **440** and position **(1152, 256, 1520)**.
+The raw checks use the Sol recipe fields with equipment region
+`02000710+1f0:10`. Both engines agree from poll **7000** through closing.
