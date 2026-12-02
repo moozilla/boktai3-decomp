@@ -746,3 +746,26 @@ All three Octopus actors retain **266 HP** at both closing observations.
 `Octopus_OnAttackContact` (080E98B0) is still open. Its initializer
 registers an attack collider with zero bounds, and the observed hold
 begins through the separate adjacent-target check.
+
+## Frontier follow-up — Screamer defeat and particle-pool teardown
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-screamer-defeat.json).
+Continue checkpoint 0042 in scene 4729. Exit through CD27, then CD22
+in 4771, then CD24 in 4767. Scene 4776 holds three live Screamers.
+Switch to the Gun Del Sol with Select and R, approach the first
+Screamer at **(496, 632, 1408)**, and fire toward the wall from
+**(784, 512, 1406)**. Four shots deal **58** damage each. The port
+emits particles at poll **3188** and destroys the pool at poll **3397**
+when the player returns through CD22. The original ROM trace executes
+all rank-42 enemy-attack particle pool bodies, including its lifetime
+callback, release, update, and teardown.
+
+The `portcov-v3` projection agrees through poll **3574** in scene
+**4767**, story **131**, at **(896, 512, 1926)** with player life **280**,
+zero keys and all three presence bits. A separate read-only sample of
+Screamer position, defeat state, HP, pool mask, and singleton pointer
+agrees at every poll from **2560** through closing. The Screamer goes
+from **190 HP** to **132**, **74**, **16**, and finally **−42** with its
+defeat flag set. The active pool mask changes from 127 to 38 to 0.
+The singleton is cleared on room exit. The sampled memory regions are
+`0200e614:6,0200e7b4:6,02000604+18:4,02000604:4`.
