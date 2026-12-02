@@ -119,12 +119,12 @@ int Actor_UpdateVisibilityAndShadow(void *unused, struct SceneActor *actor)
     return result;
 }
 
-int Actor_SetMirroredFourWayAnimation(struct SceneActor *actor, int a, int b, int stride, int c,
-                                      int d)
+int Actor_SetMirroredFourWayAnimation(struct SceneActor *actor, int animation, int mode, int stride,
+                                      int sequenceFlags, int keyframeFlags)
 {
-    void *draw = &actor->drawable.common.kind;
+    struct DisplayAnimation *display = &actor->drawable.common;
     int direction, flip;
-    if (actor->drawable.common.kind == 1) {
+    if (display->kind == 1) {
         if (actor->facing4 > 1) {
             direction = 3 - actor->facing4;
             flip = 1;
@@ -136,7 +136,7 @@ int Actor_SetMirroredFourWayAnimation(struct SceneActor *actor, int a, int b, in
         direction = actor->facing4 == 1 || actor->facing4 == 2 ? stride : 0;
         flip = actor->facing4 > 1;
     }
-    return DisplayAnimation_SetEntry(draw, a, direction, flip, b, c, d);
+    return DisplayAnimation_SetEntry(display, animation, direction, flip, mode, sequenceFlags, keyframeFlags);
 }
 
 int Actor_SetFourWayAnimation(struct SceneActor *actor, int a, int b, int c, int d, int e)
