@@ -84,6 +84,15 @@ Changing the wasm, ROM, runner or harness invalidates dependent replays.
 `--fresh` reruns the selection. A `build/STOP` marker skips queued runs and keeps
 already completed cache entries.
 
+Use `--through-tick` with `--only` to diagnose an archived movie through one
+recorded, zero-based input poll. The diagnostic keeps the earlier frame
+inputs and solar changes and writes a separate partial report. For example,
+the `t77` divergence reproduced in a 1.9-second replay.
+
+```sh
+build/venv/bin/python tools/portcov/rebuild.py -j2 --only '^auto/t77$' --through-tick 1632
+```
+
 On the measurement machine with four workers, the first 320-recipe sweep
 took 12 minutes 51 seconds, including report generation and a cached wasm
 build. Updating the Floor Switch fixture reran the 212 testbench recipes

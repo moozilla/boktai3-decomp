@@ -462,7 +462,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |
 | [notes/player_3.md](../notes/player_3.md) | Player 3 unit consolidation | #player #matching #types | 7 |
-| [notes/port-coverage_2026-12-01.md](../notes/port-coverage_2026-12-01.md) | Source port coverage baseline | #port #coverage #tooling #scripts #actors | 4 |
+| [notes/port-coverage_2026-12-01.md](../notes/port-coverage_2026-12-01.md) | Source port coverage baseline | #port #coverage #tooling #scripts #actors | 5 |
 | [notes/projected-display_2026-10-14.md](../notes/projected-display_2026-10-14.md) | Five-entry projected display, 08045A20–08045D18 | *#animation #assets* | 4 |
 | [notes/proximity-emitter_2026-10-14.md](../notes/proximity-emitter_2026-10-14.md) | Proximity emitter, 08051A3C–08052130 | *#particles* | 3 |
 | [notes/proximity-icon_2026-10-14.md](../notes/proximity-icon_2026-10-14.md) | Player-proximity keyframe icon |  | 2 |

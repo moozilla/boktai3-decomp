@@ -185,6 +185,36 @@ def recipes(bank):
                'save': str(save), 'checkpoint': checkpoint, 'label': spec['label']}, [save]
 
 
+def movie_prefix(recipe, tick):
+    """Retain the frame inputs through the specified recorded input poll."""
+    movie = recipe.get('movie', {})
+    if 'skipPollFrames' not in movie or 'tickKeyRuns' in movie:
+        raise ValueError(f'{recipe["id"]} needs a movie with recorded poll frames for --through-tick')
+    frame_count = tick + 1
+    skipped = movie['skipPollFrames']
+    for frame in skipped:
+        if frame >= frame_count:
+            break
+        frame_count += 1
+    remaining = frame_count
+    keys = []
+    for key, length in movie['keyRuns']:
+        take = min(length, remaining)
+        keys.append([key, take])
+        remaining -= take
+        if not remaining:
+            break
+    if remaining:
+        raise ValueError(f'{recipe["id"]} ends before tick {tick}')
+    prefix = {
+        **movie,
+        'keyRuns': keys,
+        'skipPollFrames': [frame for frame in skipped if frame < frame_count],
+        'solar': [[frame, value] for frame, value in movie.get('solar', ()) if frame < frame_count],
+    }
+    return {**recipe, 'id': f'{recipe["id"]}/through-{tick}', 'movie': prefix}
+
+
 def measure(recipe, paths, runtime, options, fresh):
     # The exit status and cutoff are from observations produced by the runner.
     key = content_hash(paths, runtime, recipe)
@@ -321,10 +351,14 @@ def main():
     parser.add_argument('--entry-only', action='store_true', help='skip the optional block-instrumented build')
     parser.add_argument('--fresh', action='store_true', help='rerun regardless of the recipe cache')
     parser.add_argument('--only', metavar='REGEX', help='diagnostic subset, written under build/portcov/partial')
+    parser.add_argument('--through-tick', type=int, metavar='TICK',
+                        help='with --only, stop archived movies after this zero-based recorded poll')
     parser.add_argument('--out', type=Path, default=Path('coverage'))
     args = parser.parse_args()
     if not args.jobs > 0:
         parser.error('--jobs must be positive')
+    if args.through_tick is not None and (args.through_tick < 0 or not args.only):
+        parser.error('--through-tick requires a nonnegative tick and --only')
     if STOP.exists():
         return 0
     node = shutil.which('node')
@@ -340,6 +374,11 @@ def main():
         all_recipes = [(r, d) for r, d in all_recipes if re.search(args.only, r['id'])]
         if not all_recipes:
             parser.error('--only matched no recipes')
+    if args.through_tick is not None:
+        try:
+            all_recipes = [(movie_prefix(r, args.through_tick), d) for r, d in all_recipes]
+        except ValueError as error:
+            parser.error(str(error))
     wasm = ensure_build(not args.entry_only, args.jobs)
     block_map = None if args.entry_only else GAME / 'blocks.json'
     addresses = WORK / 'functions.json'

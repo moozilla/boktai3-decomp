@@ -39,6 +39,16 @@ the sampled story was -1 on the port and 0 on the ROM. The result credits the
 agreeing prefix through poll 1,631. The `auto/b44` movie matches through
 poll 212,210.
 
+The short `--through-tick 1632` diagnostic reproduces the difference in 1.9
+seconds of replay. A probe through frame 1,750 shows the story values converge
+at poll 1,719. Before the split, the port reads battery blocks 17 and 146 into
+the active script variable bank at frames 1,641 and 1,644. The port initializes
+its empty battery to `FF` bytes. Two scratch comparisons supplied the same
+explicit 8 KiB battery to both executors. The all-`FF` and all-zero batteries
+each matched through poll 1,733. This isolates the observed intro difference
+to the executors' implicit battery setup. Qualifying the later entries requires
+a committed explicit battery recipe and a replay beyond the sampled prefix.
+
 The bank supplies the same battery to both executors. The testbench's staged
 actor injection, forced damage and raw state mutations get port-entry credit.
 The input-only cases, including the native Floor Switch scene fixture, get ROM

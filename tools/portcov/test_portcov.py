@@ -42,6 +42,24 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(key_runs([0, 0, 3, 0, 0, 0]), [[0, 2], [3, 1], [0, 3]])
         self.assertEqual(key_runs([]), [])
 
+    def test_movie_prefix_keeps_the_inputs_through_the_requested_poll(self):
+        recipe = {
+            'id': 'auto/fixture',
+            'save': 'fixture.sav',
+            'movie': {'keyRuns': [[0, 4], [1, 5]], 'skipPollFrames': [0, 2, 5],
+                      'solar': [[0, 12], [4, 32], [7, 50]]},
+        }
+        prefix = rebuild.movie_prefix(recipe, 3)  # observed frames 1, 3, 4 and 6
+        self.assertEqual(prefix, {
+            'id': 'auto/fixture/through-3',
+            'save': 'fixture.sav',
+            'movie': {'keyRuns': [[0, 4], [1, 3]], 'skipPollFrames': [0, 2, 5],
+                      'solar': [[0, 12], [4, 32]]},
+        })
+        self.assertEqual(recipe['movie']['keyRuns'], [[0, 4], [1, 5]])
+        with self.assertRaisesRegex(ValueError, 'ends before tick 6'):
+            rebuild.movie_prefix(recipe, 6)
+
 
 class FrontierTests(unittest.TestCase):
     def test_nearest_reached_caller_and_edge_preference(self):
