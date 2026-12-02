@@ -266,3 +266,21 @@ The same scan found the wavering and spiral motion callbacks in table
 has neither a direct incoming branch nor a stored pointer in the scan.
 These paths need a dispatch route before an ordinary recipe can select
 them.
+
+## Frontier follow-up — Bronze Armor facing action
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-bronze-armor-facing-action.json).
+Continue checkpoint 0004. Advance the Solar Station introduction in
+scene 2799 and walk north into scene 2803 before story advances to 24.
+Procedure 2806 calls 1628 to spawn Bronze Armor (variant 0). Approach
+along its axis and use repeated B strikes until its guard breaks. Stay
+on that axis through its counterattack so that its variant-0 decision
+selects behavior 22.
+
+`Armor_UpdateFacingAction29` (0818561C) first entered in the port at
+poll **4547** and appears in the independent ROM execution map. At
+closing poll **4608** both engines agree on scene **2803**, story
+**23**, player position **(1408, 256, 2705)**, saved and player life
+**88**, keys **0**, and all three presence bits. Task 94 remains at
+**224 HP** after starting at **360**, and has advanced toward the
+player from **(1408, 256, 2420)** at entry to **(1408, 256, 2745)**.
