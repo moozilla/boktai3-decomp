@@ -2020,156 +2020,165 @@ void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
  * confidence=low. */
 void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
 {
-    s32 a = 0, b = 0, c = 0;
-    s32 i, p;
+    s32 firstGroup = 0, secondGroup = 0, singlePart = 0;
+    s32 i, partSlot;
     switch (t->mode) {
         case 2:
         case 3:
         case 8:
-            a = 6;
-            b = 14;
-            c = 0x13;
+            firstGroup = 6;
+            secondGroup = 14;
+            singlePart = 0x13;
             break;
         case 4:
         case 5:
         case 9:
-            a = 2;
-            b = 10;
-            c = 0x12;
+            firstGroup = 2;
+            secondGroup = 10;
+            singlePart = 0x12;
             break;
     }
-    p = 0;
-    for (i = 0; i < 4; i++, p++) {
-        switch (t->dead[p]) {
+    partSlot = 0;
+    for (i = 0; i < 4; i++, partSlot++) {
+        switch (t->dead[partSlot]) {
             case 0:
                 break;
             case 1:
-                Nidhoggr_ChangeCompletedPartState(t, (a + i), 1);
-                t->dead[p]++;
+                Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_REVEAL_FOUR);
+                t->dead[partSlot]++;
                 break;
             case 2:
-                if (t->rowDoneFlag[(a + i)]) {
-                    Nidhoggr_ChangeCompletedPartState(t, (a + i), 3);
-                    t->dead[p]++;
+                if (t->rowDoneFlag[firstGroup + i]) {
+                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_EFFECT_FIVE);
+                    t->dead[partSlot]++;
                 }
                 break;
             case 4:
             case 6:
-                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)]) {
-                    Nidhoggr_ChangeCompletedPartState(t, (a + i), 3);
-                    t->dead[p]++;
+                if (t->rowCounter[firstGroup + i] >= NIDHOGGR_PART_SEQUENCE_FOUR_DELAY &&
+                    t->rowDoneFlag[firstGroup + i]) {
+                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_EFFECT_FIVE);
+                    t->dead[partSlot]++;
                 }
                 break;
             case 3:
             case 7:
-                if (t->rowDoneFlag[(a + i)]) {
-                    Nidhoggr_ChangeCompletedPartState(t, (a + i), 2);
-                    t->dead[p]++;
+                if (t->rowDoneFlag[firstGroup + i]) {
+                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i,
+                                                      NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTEEN);
+                    t->dead[partSlot]++;
                 }
                 break;
             case 5:
-                if (t->rowDoneFlag[(a + i)]) {
-                    Nidhoggr_ChangeCompletedPartState(t, (a + i), 2);
+                if (t->rowDoneFlag[firstGroup + i]) {
+                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i,
+                                                      NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTEEN);
                     if (t->mode == 4)
-                        t->dead[p]++;
+                        t->dead[partSlot]++;
                     else
-                        t->dead[p] = 8;
+                        t->dead[partSlot] = 8;
                 }
                 break;
             case 8:
-                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)]) {
-                    Nidhoggr_ChangeCompletedPartState(t, (a + i), 4);
-                    t->dead[p]++;
+                if (t->rowCounter[firstGroup + i] >= NIDHOGGR_PART_SEQUENCE_FOUR_DELAY &&
+                    t->rowDoneFlag[firstGroup + i]) {
+                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_HIDE_FOUR);
+                    t->dead[partSlot]++;
                 }
                 break;
             case 9:
-                if (t->rowDoneFlag[(a + i)]) {
-                    Nidhoggr_ChangeCompletedPartState(t, (a + i), 0);
-                    t->dead[p] = 0;
+                if (t->rowDoneFlag[firstGroup + i]) {
+                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_NONE);
+                    t->dead[partSlot] = 0;
                 }
                 break;
         }
     }
-    for (i = 0; i < 4; i++, p++) {
-        switch (t->dead[p]) {
+    for (i = 0; i < 4; i++, partSlot++) {
+        switch (t->dead[partSlot]) {
             case 0:
                 break;
             case 1:
-                Nidhoggr_ChangeCompletedPartState(t, (b + i), 6);
-                t->dead[p]++;
+                Nidhoggr_ChangeCompletedPartState(t, secondGroup + i, NIDHOGGR_PART_ANIM_REVEAL_SIX);
+                t->dead[partSlot]++;
                 break;
             case 2:
-                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)]) {
-                    Nidhoggr_ChangeCompletedPartState(t, (b + i), 8);
-                    t->dead[p]++;
+                if (t->rowCounter[secondGroup + i] >= NIDHOGGR_PART_SEQUENCE_SIX_DELAY &&
+                    t->rowDoneFlag[secondGroup + i]) {
+                    Nidhoggr_ChangeCompletedPartState(t, secondGroup + i, NIDHOGGR_PART_ANIM_EFFECT_SEVEN);
+                    t->dead[partSlot]++;
                 }
                 break;
             case 3:
-                if (t->rowDoneFlag[(b + i)]) {
-                    Nidhoggr_ChangeCompletedPartState(t, (b + i), 7);
-                    t->dead[p]++;
+                if (t->rowDoneFlag[secondGroup + i]) {
+                    Nidhoggr_ChangeCompletedPartState(t, secondGroup + i,
+                                                      NIDHOGGR_PART_ANIM_HOLD_FRAME_TWENTY);
+                    t->dead[partSlot]++;
                 }
                 break;
             case 4:
-                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)]) {
-                    Nidhoggr_ChangeCompletedPartState(t, (b + i), 9);
-                    t->dead[p]++;
+                if (t->rowCounter[secondGroup + i] >= NIDHOGGR_PART_SEQUENCE_SIX_DELAY &&
+                    t->rowDoneFlag[secondGroup + i]) {
+                    Nidhoggr_ChangeCompletedPartState(t, secondGroup + i, NIDHOGGR_PART_ANIM_HIDE_SIX);
+                    t->dead[partSlot]++;
                 }
                 break;
             case 5:
-                if (t->rowDoneFlag[(b + i)] != 0) {
-                    Nidhoggr_ChangeCompletedPartState(t, (b + i), 0);
-                    t->dead[p] = 0;
+                if (t->rowDoneFlag[secondGroup + i] != 0) {
+                    Nidhoggr_ChangeCompletedPartState(t, secondGroup + i, NIDHOGGR_PART_ANIM_NONE);
+                    t->dead[partSlot] = 0;
                 }
                 break;
         }
     }
-    switch (t->dead[p]) {
+    switch (t->dead[partSlot]) {
         case 0:
             break;
         case 1:
-            Nidhoggr_ChangeCompletedPartState(t, c, 0xb);
-            t->dead[p]++;
+            Nidhoggr_ChangeCompletedPartState(t, singlePart, NIDHOGGR_PART_ANIM_REVEAL_EIGHT);
+            t->dead[partSlot]++;
             break;
         case 2:
-            if (t->rowDoneFlag[c] != 0) {
-                Nidhoggr_ChangeCompletedPartState(t, c, 0xd);
-                t->dead[p]++;
+            if (t->rowDoneFlag[singlePart] != 0) {
+                Nidhoggr_ChangeCompletedPartState(t, singlePart, NIDHOGGR_PART_ANIM_EFFECT_NINE);
+                t->dead[partSlot]++;
             }
             break;
         case 4:
         case 6:
-            if (t->rowCounter[c] > 0x13 && t->rowDoneFlag[c] != 0) {
-                Nidhoggr_ChangeCompletedPartState(t, c, 0xd);
-                t->dead[p]++;
+            if (t->rowCounter[singlePart] >= NIDHOGGR_PART_SEQUENCE_EIGHT_DELAY &&
+                t->rowDoneFlag[singlePart] != 0) {
+                Nidhoggr_ChangeCompletedPartState(t, singlePart, NIDHOGGR_PART_ANIM_EFFECT_NINE);
+                t->dead[partSlot]++;
             }
             break;
         case 3:
         case 7:
-            if (t->rowDoneFlag[c] != 0) {
-                Nidhoggr_ChangeCompletedPartState(t, c, 0xc);
-                t->dead[p]++;
+            if (t->rowDoneFlag[singlePart] != 0) {
+                Nidhoggr_ChangeCompletedPartState(t, singlePart, NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTY_ONE);
+                t->dead[partSlot]++;
             }
             break;
         case 5:
-            if (t->rowDoneFlag[c] != 0) {
-                Nidhoggr_ChangeCompletedPartState(t, c, 0xc);
+            if (t->rowDoneFlag[singlePart] != 0) {
+                Nidhoggr_ChangeCompletedPartState(t, singlePart, NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTY_ONE);
                 if (t->mode == 4)
-                    t->dead[p]++;
+                    t->dead[partSlot]++;
                 else
-                    t->dead[p] = 8;
+                    t->dead[partSlot] = 8;
             }
             break;
         case 8:
-            if (t->rowCounter[c] > 0x13 && t->rowDoneFlag[c] != 0) {
-                Nidhoggr_ChangeCompletedPartState(t, c, 0xe);
-                t->dead[p]++;
+            if (t->rowCounter[singlePart] >= NIDHOGGR_PART_SEQUENCE_EIGHT_DELAY &&
+                t->rowDoneFlag[singlePart] != 0) {
+                Nidhoggr_ChangeCompletedPartState(t, singlePart, NIDHOGGR_PART_ANIM_HIDE_EIGHT);
+                t->dead[partSlot]++;
             }
             break;
         case 9:
-            if (t->rowDoneFlag[c] != 0) {
-                Nidhoggr_ChangeCompletedPartState(t, c, 0);
-                t->dead[p] = 0;
+            if (t->rowDoneFlag[singlePart] != 0) {
+                Nidhoggr_ChangeCompletedPartState(t, singlePart, NIDHOGGR_PART_ANIM_NONE);
+                t->dead[partSlot] = 0;
             }
             break;
     }
