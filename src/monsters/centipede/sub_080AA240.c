@@ -40,16 +40,19 @@ static inline void Tentacle_MaskWaveFlags(u8 *flags, u32 mask)
     *flags = mask & *flags;
 }
 
-void sub_080AA240(struct ChaseActor *actor)
+void Centipede_UpdateSegmentWave(struct ChaseActor *actor)
 {
     struct TentacleWaveTrail *trail = actor->base.context;
     struct ContactPosition output, previous;
-    struct TentacleWaveDrawable *xHost, *zHost;
     s32 sign, i;
-    xHost = actor->base.drawable;
-    xHost->position.x += Tentacle_TruncateFixed12(gUnk_086149C4[(trail->phase + 64) & 255] * 2);
-    zHost = actor->base.drawable;
-    zHost->position.z += Tentacle_TruncateFixed12(gUnk_086149C4[trail->phase] * 16);
+    {
+        struct TentacleWaveDrawable *drawable = actor->base.drawable;
+        drawable->position.x += Tentacle_TruncateFixed12(gUnk_086149C4[(trail->phase + 64) & 255] * 2);
+    }
+    {
+        struct TentacleWaveDrawable *drawable = actor->base.drawable;
+        drawable->position.z += Tentacle_TruncateFixed12(gUnk_086149C4[trail->phase] * 16);
+    }
     trail->phase += 8;
     sign = 1;
     for (i = 1; i < trail->count - 1; i += 2) {
