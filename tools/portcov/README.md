@@ -99,7 +99,9 @@ and three expected projections. For example, the Sealed Prison witness uses
 `"after": {"scene": 2698, "story": 4}` at the close, and
 `"without": {"scene": 2698, "story": 2}` at the same close in the
 command-omitted control. Each projection needs `scene` and can also assert
-`story`, `life` (saved life) or `playerLife`. Give the original caller and
+`story`, `life` (saved life), `playerLife`, or the `storedEnergy` HUD gauge
+as `[current, maximum]`. When requested, the two engines compare that gauge
+from the staging poll through the closing poll. Give the original caller and
 argument provenance in a linked worker note. The replay requires matching
 loaded procedure context, argument words, single entry and synchronous
 return on both engines. It boots both again with the same battery and inputs

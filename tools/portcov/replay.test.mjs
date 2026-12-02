@@ -16,18 +16,24 @@ const harness = path.join(root, 'build/emu/harness');
 const fixture = path.join(root, 'port/tests/verify-movies.json');
 const haveRuntime = [wasm, trace, harness, path.join(root, 'build/port/agent/types.json')].every(file => fs.existsSync(file));
 
+function movieRunner(out, save) {
+  const functions = path.join(out, 'functions.json');
+  fs.writeFileSync(functions, JSON.stringify(JSON.parse(fs.readFileSync(trace)).entries.map(e => e.trace)));
+  return (movie, dir = out) => {
+    execFileSync(process.execPath, ['tools/portcov/run.mjs', 'run', dir], {
+      cwd: root, env: { ...process.env, BOKTAI3_HARNESS: harness },
+      input: JSON.stringify({ kind: 'movie', movie, save, portcov: { wasm, trace, functions } }),
+      timeout: 45_000,
+    });
+    return JSON.parse(fs.readFileSync(path.join(dir, 'measurement.json')));
+  };
+}
+
 test('dual staging passes, then input, HP and closing-observation edits fail', { skip: !haveRuntime || !fs.existsSync(save) }, () => {
   const movie = JSON.parse(fs.readFileSync(fixture)).movies.smoke;
   movie.commands = [{ afterTick: 1710, op: 'callproc', procedure: 1 }];
   const out = fs.mkdtempSync(path.join(root, 'build/portcov/staged-test-'));
-  const functions = path.join(out, 'functions.json');
-  fs.writeFileSync(functions, JSON.stringify(JSON.parse(fs.readFileSync(trace)).entries.map(e => e.trace)));
-  execFileSync(process.execPath, ['tools/portcov/run.mjs', 'run', out], {
-    cwd: root, env: { ...process.env, BOKTAI3_HARNESS: harness },
-    input: JSON.stringify({ kind: 'movie', movie, save, portcov: { wasm, trace, functions } }),
-    timeout: 45_000,
-  });
-  const result = JSON.parse(fs.readFileSync(path.join(out, 'measurement.json')));
+  const result = movieRunner(out, save)(movie);
   const log = fs.readFileSync(path.join(out, 'rom/harness.log'), 'utf8');
   assert.equal(result.kind, 'staged-on-both');
   assert.equal(result.rom.status, 'match');
@@ -68,25 +74,32 @@ test('the scalar story call and command-omitted control are both required', {
   const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
   const save = path.join(root, bank, `${spec.checkpoint}.sav`);
   const out = fs.mkdtempSync(path.join(root, 'build/portcov/scalar-test-'));
-  const functions = path.join(out, 'functions.json');
-  fs.writeFileSync(functions, JSON.stringify(JSON.parse(fs.readFileSync(trace)).entries.map(e => e.trace)));
-  function replay(name, fixture) {
-    const dir = path.join(out, name);
-    execFileSync(process.execPath, ['tools/portcov/run.mjs', 'run', dir], {
-      cwd: root, env: { ...process.env, BOKTAI3_HARNESS: harness },
-      input: JSON.stringify({ kind: 'movie', movie: fixture, save, portcov: { wasm, trace, functions } }),
-      timeout: 45_000,
-    });
-    return JSON.parse(fs.readFileSync(path.join(dir, 'measurement.json'))).rom;
-  }
-  const result = replay('passing', movie);
+  const replay = movieRunner(out, save);
+  const result = replay(movie, path.join(out, 'passing')).rom;
   assert.equal(result.status, 'match');
   assert.deepEqual(result.staged.map(s => [s.afterTick, s.scene, s.procedure, s.args, s.scheduler, s.entries]),
     [[1710, 2698, 875, [4], 1, 1]]);
   assert.equal(result.outcome.after.story, 4);
   assert.equal(result.control.after.story, 2);
-  const bad = replay('bad-control', { ...movie, stageWitness: { ...movie.stageWitness, without: { scene: 2698, story: 3 } } });
+  const bad = replay({ ...movie, stageWitness: { ...movie.stageWitness, without: { scene: 2698, story: 3 } } },
+    path.join(out, 'bad-control')).rom;
   assert.equal(bad.status, 'incomplete');
   assert.equal(bad.reason, 'The command-omitted control failed');
   assert.match(bad.control.reason, /expected story=3, got 2/);
+});
+
+test('Nidhoggr arrival fills the HUD gauge with one staged creation', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0045.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/nidhoggr-ship-arrival.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/nidhoggr-test-'));
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.equal(rom.through, 1412);
+  assert.deepEqual(rom.outcome.before.storedEnergy, [73, 6609]);
+  assert.deepEqual(rom.outcome.after.storedEnergy, [6609, 6609]);
+  assert.deepEqual(rom.control.after.storedEnergy, [73, 6609]);
+  assert.ok(rom.entries.includes(0x0819783c), 'the original Nidhoggr creator ran on both engines');
 });

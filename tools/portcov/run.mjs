@@ -54,6 +54,8 @@ async function runMovie(recipe, runOut = out, review) {
   const blocks = recipe.portcov.blocks && JSON.parse(fs.readFileSync(recipe.portcov.blocks));
   const commands = source.commands ?? [];
   const witness = source.stageWitness;
+  if (!witness && commands.some(command => command.args?.length))
+    throw new Error('Scalar staging requires a stageWitness');
   if (witness) review = { beforeTick: commands[0].afterTick, closeTick: witness.closeTick,
     before: witness.before, after: witness.after };
   let observer, fault;
@@ -62,7 +64,7 @@ async function runMovie(recipe, runOut = out, review) {
       if (line.startsWith('[fatal]')) fault ??= line;
       console.error(line);
     },
-    onBoot: () => { observer = monitor(session, functions, movie.length, blocks, commands); },
+    onBoot: () => { observer = monitor(session, functions, movie.length, blocks, commands, review); },
   });
   try {
     session.run(function* () {});

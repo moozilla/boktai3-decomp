@@ -18,11 +18,16 @@ def _witness(movie, commands):
               'life': (-32768, 32767), 'playerLife': (0, 65535)}
     for phase in ('before', 'after', 'without'):
         fields = witness[phase]
-        if not isinstance(fields, dict) or 'scene' not in fields or not fields.keys() <= limits.keys():
-            raise ValueError('stageWitness observations need scene and may include story, life or playerLife')
+        if not isinstance(fields, dict) or 'scene' not in fields or not fields.keys() <= limits.keys() | {'storedEnergy'}:
+            raise ValueError('stageWitness observations need scene and may include story, life, playerLife or storedEnergy')
         if any(type(value) is not int or not limits[key][0] <= value <= limits[key][1]
-               for key, value in fields.items()):
+               for key, value in fields.items() if key != 'storedEnergy'):
             raise ValueError('invalid stageWitness observation value')
+        if 'storedEnergy' in fields:
+            gauge = fields['storedEnergy']
+            if (not isinstance(gauge, list) or len(gauge) != 2
+                    or any(type(word) is not int or not -(1 << 31) <= word < (1 << 31) for word in gauge)):
+                raise ValueError('storedEnergy must be a signed 32-bit current and maximum pair')
     if witness['after'].keys() != witness['without'].keys() or witness['after'] == witness['without']:
         raise ValueError('stageWitness after and without must compare the same fields and differ')
 
