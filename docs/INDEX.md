@@ -245,7 +245,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/history/2026-11-26.md](../docs/history/2026-11-26.md) | Work log, 2026-11-26 | #actors #autopilot #bosses #camera #compiler #effects #engine #link #matching #menu #minigames #monster #monsters #phase3 #player #port #scene #script #scripts #system #terrain #tooling #tools #types #ui #verification | 25 |
 | [docs/history/2026-11-27.md](../docs/history/2026-11-27.md) | Work log, 2026-11-27 | #compiler #phase3 #tooling | 1 |
 | [docs/history/2026-12-01.md](../docs/history/2026-12-01.md) | Work log, 2026-12-01 | #actors #coverage #port #scripts #tooling | 1 |
-| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | 2026-12-02 | #actors #armor #bestiary #coverage #dark-castle #darkgenerator #dialogue #forging #hresvelgr #inventory #kuro #menus #nidhoggr #octopus #otenko #palette #piletrap #player #port #ratatosk #rtc #skeleton #storage #tether #tutorial #vanargand #verification | 7 |
+| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | 2026-12-02 | #actors #armor #axe #bestiary #coverage #dark-castle #darkgenerator #dialogue #forging #hresvelgr #inventory #kuro #menus #nidhoggr #octopus #otenko #palette #piletrap #player #port #ratatosk #rtc #skeleton #storage #tether #tutorial #vanargand #verification | 8 |
 | [docs/history/HANDOFF_2026-10-23.md](../docs/history/HANDOFF_2026-10-23.md) | Handoff: current state and how to continue | #process | 14 |
 | [docs/history/MANAGER_HANDOFF_2026-10-19.md](../docs/history/MANAGER_HANDOFF_2026-10-19.md) | Manager handoff (2026-10-19) | #process #tooling | 6 |
 | [docs/history/README.md](../docs/history/README.md) | Handoff history |  | 17 |
@@ -296,6 +296,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/cloud-08228DB8.md](../notes/cloud-08228DB8.md) | Cloud task 08228DB8: SunClock_GetPhase (and Camera_SetPosition) |  | 3 |
 | [notes/cloud-08231A0C.md](../notes/cloud-08231A0C.md) | Cloud task 08231A0C | *#animation #assets* | 1 |
 | [notes/codex-armor-fast-locomotion_2026-12-02.md](../notes/codex-armor-fast-locomotion_2026-12-02.md) | Cloud Armor fast locomotion | #port #coverage #armor #verification | 1 |
+| [notes/codex-axe-dark-castle_2026-12-02.md](../notes/codex-axe-dark-castle_2026-12-02.md) | The native Axe encounter in Dark Castle | #port #coverage #axe #dark-castle #verification #080F7580 #080F75C0 #080F79A8 | 2 |
 | [notes/codex-bestiary-motion_2026-12-02.md](../notes/codex-bestiary-motion_2026-12-02.md) | Monster Book chain and wobble displays | #port #coverage #bestiary #palette #verification | 1 |
 | [notes/codex-bosses_2026-11-26.md](../notes/codex-bosses_2026-11-26.md) | Boss actor layouts and state transitions | #bosses #types #matching #phase3 | 3 |
 | [notes/codex-centipede-armor-cleanup_2026-11-26.md](../notes/codex-centipede-armor-cleanup_2026-11-26.md) | Centipede and Armor actor cleanup | #monsters #types #phase3 #matching | 3 |
