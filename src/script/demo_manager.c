@@ -372,7 +372,7 @@ int SceneMessages_Stop(void)
 
 int SceneMessages_ConsumeSignal(void)
 {
-    struct SceneEventDispatchState *controller = (struct SceneEventDispatchState *)gSceneEventDispatchState;
+    struct SceneEventDispatchState *controller = gSceneEventDispatchState;
     if (!controller || !controller->signal)
         return -1;
     controller->signal = 0;
