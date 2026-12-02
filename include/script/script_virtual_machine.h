@@ -22,8 +22,18 @@
  * one packed word per procedure: low 24 bits an offset from `body`, high byte
  * metadata (returned by Script_GetProcedure). `mainBlock` is the bytecode run
  * when no entry procedure is selected (Script_RunMainBlock). */
+union ScriptProcedureEntry {
+    u32 packed;
+    struct {
+        u8 offsetBytes[3];
+        u8 metadata;
+    } bytes;
+};
+
+enum { SCRIPT_PROCEDURE_OFFSET_MASK = 0xFFFFFF };
+
 struct ScriptProcedureTable {
-    u32 *entries;
+    const union ScriptProcedureEntry *entries;
     u32 count;
     u8 *body;
     u8 *mainBlock;

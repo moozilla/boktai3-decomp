@@ -566,9 +566,9 @@ u8 *Script_GetProcedure(u32 id, u32 *out)
 {
     u32 idx = (id & 0x7FFFFFFF) - 1;
     struct ScriptProcedureTable *t = &gScriptProcedureTable;
-    u32 *e = t->entries + idx;
-    *out = ((u8 *)e)[3];
-    return t->body + (e[0] & 0xFFFFFF);
+    const union ScriptProcedureEntry *entry = t->entries + idx;
+    *out = entry->bytes.metadata;
+    return t->body + (entry->packed & SCRIPT_PROCEDURE_OFFSET_MASK);
 }
 
 s32 Script_Call(u32 id, void *b)
@@ -636,7 +636,7 @@ s32 Script_LoadScript(u8 *p)
     gSaveStateSignature = read_word(p);
     p += 4;
     base = (u8 *)Script_ReadProcTable((u32 *)p, &count);
-    ctx->entries = (u32 *)p;
+    ctx->entries = (const void *)p;
     ctx->count = count;
     gScriptSectionBases.base = base;
     gScriptSectionBases.stringOffsets = base + read_word(base + 4);
