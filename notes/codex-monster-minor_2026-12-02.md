@@ -3,7 +3,7 @@
 Tags: #actors #animation #matching #process
 
 Reviewed 343 of 343 minor rows under `src/monsters` in ROM order. Changed
-97 (28.3%) and left 246 with per-row reasons. The retry revisited
+101 (29.4%) and left 242 with per-row reasons. The retry revisited
 170 rows using the original ROM listing and scoped candidate comparisons.
 The row log is [notes/naturalize/codex-minor.tsv](naturalize/codex-minor.tsv).
 The exact ROM matching progress for these functions stays at 100%.
@@ -20,6 +20,11 @@ The exact ROM matching progress for these functions stays at 100%.
 - The typed task destruction entries, including 08202120, pass the embedded
   sprite to the declared sprite removal API. The original scalar entry point
   preserves the Thumb return sequence. The task scheduler discards its result.
+- The continuation recovered four more rows. At 0809DCC8 and 080E56E8, the
+  callback signatures now describe the actor recovered from each scheduler
+  argument. At 080B7350, the direction profile names its categories' sequence
+  slots and playback flags. At 080CF3E4, the route operation exits directly
+  after a successful reroute and has a void return type.
 - Direct flag edits often move mask setup across a field read or change the
   address register used for the update. At 080B12AC the existing halfword clear
   matched but added a literal-parameter diagnostic, even with a named mask.

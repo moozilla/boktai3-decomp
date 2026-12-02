@@ -47,7 +47,7 @@ ActorContact_InitializeBodyAndSecondary	left	call expansion puts the inline flag
 Lun_EnterIdleOrCopyCell	left	direct typed values still shift the motion mask and tracking mask loads and change read-modify-write register allocation
 Lun_FollowParticipantDisplacement	changed	type both curve start positions
 RouteActor_UpdatePlayerDestinationPhase	left	scope reload probe ties the difference to which low register holds the field offset; commuting the direct OR keeps the late mask
-Lun_OnPlayerTargetInit	left	generic room-actor tracking matches Lun but changes code generation in Mummy and Skeleton dependents
+Lun_OnPlayerTargetInit	changed	type the target initialization callback
 Lun_Destroy	left	plain predicates alter both mask-to-address reload choices and remove the ROM motion Boolean
 Crow_OnAttackContact	left	plain status read-modify-write loads the status word before the ROM complementary mask
 Crow_OnBodyContact	left	plain collider test loads the halfword before constructing the mask even with the typed actor callback
@@ -124,7 +124,7 @@ Skeleton_UpdateFacingColliders	left	directly typed bounds remain live longer and
 SceneActorControl_TryBeginNearbyBehavior16	left	direct flag test folds the ROM byte predicate and changes the first two offset reloads
 Skeleton_TryBeginGuardedAttack	left	shared attack setup eliminates the ROM dispatch copies and folds the guard predicate
 SceneActorReaction_SelectTileParameter	left	dropping the tile alias changes regmove and allocates the variant to r4 instead of the tile
-Skeleton_InitializeCategoryProfile	left	table iteration replaces the ROM unrolled byte stores and the animation resource meanings are only partly resolved
+Skeleton_InitializeCategoryProfile	changed	name the animation profile slots and sequences
 SceneActorReaction_SetProfileEntries	left	direct tests alter regmove ties and CSE puts the shared 0x280 value in r5 rather than r6
 SceneActorReaction_IsRangeReady	left	direct context mask folds the ROM Boolean and changes the reload choice for actionFlags
 Skeleton_SelectRandomBehavior	changed	recover the home route cursor fields
@@ -152,7 +152,7 @@ Golem_ResumeBehaviorAfterDisplacement	left	direct gate and motion updates change
 Golem_ResumeDelayedRoute	left	typed callback results match but direct restoration members move the saved controller address and change stack allocation along both delay paths
 Golem_TickFacingQuadrant	left	direct AND and commuted form tie the read operand to the result while the ROM ties the constant to the result
 Golem_ChargeOrApproach	changed	read the typed golem context
-Golem_ArriveAndRestore	left	void return matches but structured recovery moves the ROM reroute block and changes the stack allocations under both route consumers
+Golem_ArriveAndRestore	changed	handle route arrival without an unused result
 Golem_OnUpdate	left	direct motion test loads the bit below the field address and changes which low register holds that address
 SceneActor_UpdateAnimationCheckpoint	left	merged checkpoint conditions omit the ROM first comparison and direct OR changes its register assignments
 Mummy_UpdateRevival	left	direct restart test and independent clamp extend the saved actor address and change the health field allocation
@@ -184,7 +184,7 @@ SceneActorMotion_TestTargetTransition	left	direct AND reads the field before con
 SceneActorMotion_UpdateTargetTransition	left	direct context test folds the ROM byte predicate and changes saved-register allocation
 Dog_UpdateScriptedAction	left	direct motion OR delays the mask load
 Dog_BeginDelayedRouteRecovery	left	straightened guard matches but direct gate clear loads the halfword before the ROM mask and the shared clear changes address reloads
-Dog_Update	left	one actor pointer loses the separate saved register used by the final update call
+Dog_Update	changed	type the update callback boundary
 Dog_UpdateLeapControl	left	direct behavior OR changes the reload for the flags address and the placement of the literal
 SceneActor_EnterFlaggedEntryPhase	left	direct flags addressing folds the collider base and the typed API changes the mask load sequence
 SceneActor_LeapTowardTarget	left	flat random speed expression changes the two position scratch registers and delays the motion test mask
