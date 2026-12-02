@@ -31,7 +31,7 @@ s32 sub_0822D490(u32 category, s32 item)
             if (gGameState->form == 6)
                 break;
             for (i = 0; i <= 15; i++)
-                if (gGameState->table160[i] < 0)
+                if (gGameState->itemStorage.table160[i] < 0)
                     return 1;
             break;
         case 4:

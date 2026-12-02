@@ -84,10 +84,10 @@ void Sound_SuspendPlayer30Song(void);
 
 void ScriptUtility_SetControlFlag(s32 stopSong)
 {
-    gEngineFlags |= 0x200;
-    if (stopSong && !(gEnginePauseFlags & 8)) {
+    gEngineFlags |= SCRIPT_ENGINE_CONTROL_LOCK;
+    if (stopSong && !(gEnginePauseFlags & SCRIPT_CONTROL_SONG_PAUSE)) {
         Sound_SuspendPlayer30Song();
-        Engine_SetPauseFlags(8);
+        Engine_SetPauseFlags(SCRIPT_CONTROL_SONG_PAUSE);
     }
 }
 
@@ -105,10 +105,10 @@ void Sound_RestartPlayer30Song(void);
 
 void ScriptUtility_ClearControlFlag(void)
 {
-    gEngineFlags &= ~0x200;
-    if (gEnginePauseFlags & 8) {
+    gEngineFlags &= ~SCRIPT_ENGINE_CONTROL_LOCK;
+    if (gEnginePauseFlags & SCRIPT_CONTROL_SONG_PAUSE) {
         Sound_RestartPlayer30Song();
-        Engine_ClearPauseFlags(8);
+        Engine_ClearPauseFlags(SCRIPT_CONTROL_SONG_PAUSE);
     }
 }
 
@@ -128,7 +128,7 @@ u32 ScriptUtility_IsControlFlagSet(void)
 
 u32 ScriptUtility_SetPauseLatch(void)
 {
-    gEngineFlags |= 0x800;
+    gEngineFlags |= SCRIPT_ENGINE_PAUSE_LATCH;
 #ifdef UBFIX
     // falls off the end: the result is whatever the caller left in r0
     return 0;

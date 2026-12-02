@@ -82,14 +82,28 @@ union SceneActorInteraction {
         u8 firstDirection, secondDirection, turnRate, turnState;
     } turning;
 };
+enum {
+    SCENE_ACTOR_PACKETS_PER_BUFFER = 8,
+    SCENE_ACTOR_PACKET_ARGUMENTS = 8
+};
+
 struct SceneActorPacket {
     u16 id;
-    u8 kind, zero;
+    u8 kind, trigger;
     u16 reserved;
     u8 command, count;
-    u16 args[8];
+    u16 args[SCENE_ACTOR_PACKET_ARGUMENTS];
     u8 unknown18[0x28];
 };
+enum SceneActorShadowConfig {
+    SCENE_ACTOR_SHADOW_MAX_HEIGHT = 2000,
+    SCENE_ACTOR_SHADOW_MIN_HEIGHT = 400,
+    SCENE_ACTOR_SHADOW_HEIGHT_SHIFT = 2,
+    SCENE_ACTOR_SHADOW_NEAR_SHIFT = 4,
+    SCENE_ACTOR_SHADOW_CALLER_CONTROLLED = 1,
+    SCENE_ACTOR_SHADOW_GRAPHICS = 0x1C1B
+};
+
 struct SceneActor {
     u8 active, variant, stage, phase, state, action, unknown6, finished;
     u8 commandEntered, animationEntered, flashing, enabled;
@@ -161,7 +175,7 @@ struct SceneActorManager {
     u8 minuteChanged, previousMinute, hour, minute, weather;
     u8 unknown25[3];
     u32 buffer, count[2];
-    struct SceneActorPacket packets[2][8];
+    struct SceneActorPacket packets[2][SCENE_ACTOR_PACKETS_PER_BUFFER];
     struct ContactPosition *target;
     struct Player *player;
 };

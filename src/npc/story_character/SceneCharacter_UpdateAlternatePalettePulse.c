@@ -9,17 +9,17 @@ void SceneCharacter_UpdateAlternatePalettePulse(void *context, struct StateActor
     if (actor->enter) {
         actor->enter = 0;
         actor->done = 0;
-        CpuSet(gPaletteBankData + 0x680, actor->overlayDrawable[0].palette, 0x04000008);
+        CpuSet(gPaletteBankData + SCENE_CHARACTER_PULSE_BASE_BANK * 32, actor->overlayDrawable[0].palette, 0x04000008);
         actor->phase = 0;
         actor->stateFrame = 0;
         actor->done = 1;
     }
     t = Mod(actor->stateFrame, 128);
     if (t <= 64) {
-        u8 *from = gPaletteBankData + 0x680, *to = gPaletteBankData + 0x2de0;
+        u8 *from = gPaletteBankData + SCENE_CHARACTER_PULSE_BASE_BANK * 32, *to = gPaletteBankData + SCENE_CHARACTER_PULSE_ALTERNATE_BANK * 32;
         Palette_InterpolateBanks(actor->overlayDrawable[0].palette, from, to, t, 6);
     } else {
-        u8 *from = gPaletteBankData + 0x2de0, *to = gPaletteBankData + 0x680;
+        u8 *from = gPaletteBankData + SCENE_CHARACTER_PULSE_ALTERNATE_BANK * 32, *to = gPaletteBankData + SCENE_CHARACTER_PULSE_BASE_BANK * 32;
         Palette_InterpolateBanks(actor->overlayDrawable[0].palette, from, to, t - 64, 6);
     }
 }

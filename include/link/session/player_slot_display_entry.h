@@ -4,11 +4,15 @@
 #include "global.h"
 #include "engine/video/display_sequence.h"
 #include "engine/video/sprite.h"
+#include "effects/projectiles/contact_swarm_sprite.h"
 #include "scene/collision/contact_position.h"
 
 struct PlayerSlotDisplaySlot {
     u8 resource[0x1C];
-    struct DisplaySequenceSprite sprite; /* confidence=low */
+    union {
+        struct DisplaySequenceSprite render;
+        struct ContactSwarmSprite playback;
+    } sprite;
     struct DisplaySequenceState sequence; /* confidence=low */
     const struct ContactPosition *source; /* confidence=low */
     u16 stopOnEnd; /* confidence=low */

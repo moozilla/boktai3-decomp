@@ -241,7 +241,7 @@ def elf_syms():
             syms.setdefault(name, (address, "OBJECT"))
         return syms
 
-    return cached("elf_symbols", [elf, ram, functions, __file__], resolve)
+    return cached("elf_symbols", [elf, ram, functions, check.__file__, __file__], resolve)
 
 
 def inventory():

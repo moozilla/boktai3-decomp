@@ -1,3 +1,5 @@
+#include "scene/collision/scene_actor_contact_list.h"
+#include "scene/actor/scene_actor_components.h"
 #include "global.h"
 #include "player/player.h"
 #include "scene/terrain/terrain_sampling.h"
@@ -96,11 +98,9 @@ void SceneBody_SetMovementProbe(void *, void *, s32, s32);
 
 void SceneBody_SetPositionOffset(void *, struct SceneVec *);
 
-void SceneActorContacts_RegisterNode(void *, void *, u32);
-
 u32 KeyframeActor_InitBodyFromScript(struct Player *p, u32 entry)
 {
-    void *body;
+    struct SceneActorBody *body;
     struct SceneVec offset;
     u32 id;
 
@@ -114,7 +114,7 @@ u32 KeyframeActor_InitBodyFromScript(struct Player *p, u32 entry)
         p->savedLinkPosition.z = 0;
     }
     p->savedLinkPosition.y = Terrain_SampleHeight((struct ContactPosition *)&p->savedLinkPosition);
-    body = &p->positionalEffectGroup;
+    body = (void *)&p->positionalEffectGroup;
     SceneBody_Init(body, entry, &p->savedLinkPosition, 0, (u8)p->slot, p);
     KeyframeActor_InitKeyframeDisplay(p);
     KeyframeActor_InitAuxiliarySprite(p);
@@ -126,8 +126,8 @@ u32 KeyframeActor_InitBodyFromScript(struct Player *p, u32 entry)
     offset.y = 0x12c;
     offset.z = 0;
     SceneBody_SetPositionOffset(body, &offset);
-    id = *(u32 *)&p->positionalEffectGroup;
-    *(u16 *)p->positionTracker = id;
-    SceneActorContacts_RegisterNode(p->contactListNode, body, 2);
-    gTrackedPlayerId[p->slot] = *(u32 *)&p->positionalEffectGroup;
+    id = body->id;
+    p->trapProbeKind = id;
+    SceneActorContacts_RegisterNode((void *)p->contactListNode, body, 2);
+    gTrackedPlayerId[p->slot] = body->id;
 }

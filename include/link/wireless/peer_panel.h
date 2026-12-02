@@ -11,6 +11,16 @@
 #define WIRELESS_PEER_PALETTE_BASE 503
 #define WIRELESS_PEER_SPRITE_FLAGS 48
 
+enum WirelessPeerNoticeText {
+    WIRELESS_PEER_SEARCH_RESTART_TEXT = 0,
+    WIRELESS_PEER_RESET_AFTER_ERROR_TEXT = 1
+};
+
+enum {
+    WIRELESS_PEER_NOTICE_WINDOW = 2,
+    WIRELESS_PEER_NOTICE_SOUND = 0x192
+};
+
 struct WirelessPeerStyle {
     s32 resource;
     u8 paletteBank, animation, priority, x, y;
@@ -74,8 +84,8 @@ void WirelessPeerMenu_UpdateDismissibleNotice(struct WirelessPeerMenu *p);
 void WirelessPeerMenu_UpdatePeerConfirmation(struct WirelessPeerMenu *p);
 void WirelessPeerMenu_UpdateStatusNotice(struct WirelessPeerMenu *p);
 void WirelessPeerMenu_UpdatePeerUnavailable(struct WirelessPeerMenu *p);
-void WirelessPeerMenu_UpdateStatusElevenNotice(struct WirelessPeerMenu *p);
-void WirelessPeerMenu_UpdateStatusTwentyEightNotice(struct WirelessPeerMenu *p);
+void WirelessPeerMenu_UpdateSearchRestartNotice(struct WirelessPeerMenu *p);
+void WirelessPeerMenu_UpdateResetAfterErrorNotice(struct WirelessPeerMenu *p);
 void WirelessPeerMenu_UpdateExit(struct WirelessPeerMenu *p);
 void WirelessPeerMenu_UpdateConnectionState(struct WirelessPeerMenu *p);
 

@@ -18,7 +18,7 @@ void Storage_CompleteCategoryRemoval(struct StorageScreen *p)
                 Inventory_RemoveEquipmentEntry(p->slots[p->savedSelection]);
                 break;
             case 2:
-                *(p->slots[p->savedSelection] + gGameState->table160) = -1;
+                *(p->slots[p->savedSelection] + gGameState->itemStorage.table160) = -1;
                 break;
         }
         Sound_PlaySong(0x10E);

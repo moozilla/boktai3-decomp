@@ -1,0 +1,50 @@
+--- a/tools/emu/harness.c
++++ b/tools/emu/harness.c
+@@ -58,4 +58,6 @@
+ #include <mgba/gba/interface.h>
+ #include <mgba/internal/arm/arm.h>
++#include <mgba/internal/gba/gba.h>
++#include <mgba/internal/gba/io.h>
+ #include <mgba/internal/arm/isa-inlines.h>
+ #include <mgba-util/vfs.h>
+@@ -144,4 +146,28 @@
+ 	if (pc < probe_lo) probe_lo = pc;
+ 	if (pc > probe_hi) probe_hi = pc;
++}
++
++static FILE* timer_events;
++static void (*timer_callback)(struct mTiming*, void*, uint32_t);
++
++static void trace_timer_event(struct mTiming* timing, void* context, uint32_t late) {
++    struct GBA* gba = context;
++    uint16_t* io = gba->memory.io;
++    fprintf(timer_events, "%u\t%llu\t%u\t%02X\t%04X\t%04X\t%u\t%08X\n", core->frameCounter(core),
++            (unsigned long long)mTimingGlobalTime(timing), io[GBA_REG_IME >> 1], cpu->privilegeMode,
++            io[GBA_REG_IE >> 1], io[GBA_REG_IF >> 1], cpu->cpsr.i,
++            cpu->gprs[ARM_PC] - (cpu->executionMode == MODE_THUMB ? 2 : 4));
++    timer_callback(timing, context, late);
++}
++
++static void trace_timer_start(void) {
++    char filename[1024];
++    struct GBA* gba = core->board;
++    snprintf(filename, sizeof(filename), "%s/timer.tsv", outdir);
++    timer_events = fopen(filename, "w");
++    if (!timer_events) exit(1);
++    fprintf(timer_events, "frame\tcycles\time\tmode\tie\tif\ti\tpc\n");
++    timer_callback = gba->timers[3].event.callback;
++    gba->timers[3].event.callback = trace_timer_event;
+ }
+
+@@ -790,4 +816,5 @@
+ 		else if (!strcmp(cmd, "rtc")) core->rtc.value = (int64_t) strtoll(a1, NULL, 10) * 1000;
+ 		else if (!strcmp(cmd, "trace")) tracing = !strcmp(a1, "on");
++		else if (!strcmp(cmd, "timertrace") && !timer_events) trace_timer_start();
+ 		else if (!strcmp(cmd, "probe")) add_probe(a1, a2);
+ 		else if (!strcmp(cmd, "watchpc")) {
+@@ -830,4 +857,5 @@
+ 	stop_recording();
+ #endif
++	if (timer_events && fclose(timer_events)) return 1;
+ 	if (probe_file && fclose(probe_file)) { perror("probes.tsv"); return 1; }
+ 	if (tickdump_f && fclose(tickdump_f)) { perror("tickdump"); return 1; }

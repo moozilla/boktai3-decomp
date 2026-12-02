@@ -4,6 +4,19 @@
 #include "objects/pile_driver/pile_driver_rig.h"
 #include "objects/coffin/tether_actor.h"
 
+enum PileDriverTetherAcquisitionFrame {
+    PILE_DRIVER_TETHER_PLACE_FRAME = 6,
+    PILE_DRIVER_TETHER_ACQUISITION_CUE_FRAME = 20,
+    PILE_DRIVER_TETHER_ACQUISITION_END_FRAME = 70,
+};
+
+enum PileDriverAcquisitionState {
+    PILE_DRIVER_WAIT_SETTLED_SUBJECTS = 2,
+    PILE_DRIVER_WAIT_TETHER_OR_SUBJECT = 3,
+    PILE_DRIVER_UPDATE_ACTIVE_SUBJECTS = 4,
+    PILE_DRIVER_WAIT_RIG_RELEASE = 10,
+};
+
 /* Tentative views for the adjoining player/subject interaction state machine. */
 struct PileDriverInteractionPlayer {
     u8 unknown0[0x1C];

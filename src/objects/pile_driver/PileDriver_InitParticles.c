@@ -1,8 +1,7 @@
 #include "objects/pile_driver/pile_driver_effects.h"
-void PileDriver_InitParticles(struct PileDriver *input)
+void PileDriver_InitParticles(struct PileDriver *panel)
 {
-    struct PileDriverEffectsView *panel = (void *)input;
-    struct PileDriverParticles *particles = (void *)&panel->particleResource;
+    struct PileDriverParticles *particles = &panel->particles;
     s32 i;
     particles->resource = AnimData_FindEntry(0x1C1E);
     particles->active = 0;

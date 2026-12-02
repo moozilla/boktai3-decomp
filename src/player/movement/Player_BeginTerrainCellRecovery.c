@@ -2,6 +2,7 @@
 #include "player/player.h"
 #include "engine/engine.h"
 #include "scene/terrain/terrain_collision.h"
+#include "scene/motion/scene_actor_terrain.h"
 s32 Mod(s32, s32);
 s32 Div(s32, s32);
 s32 Math_Atan2(s32, s32);
@@ -13,8 +14,8 @@ s32 Player_BeginTerrainCellRecovery(struct Player *p)
     p->directionFrame = 50;
     p->contactSpecial = 0;
     p->terrainRecoveryCounter = 0;
-    x = Mod(p->recoveryTerrainCell, ((struct TerrainGrid *)gTerrainMap->cells)->width);
-    z = Div(p->recoveryTerrainCell, ((struct TerrainGrid *)gTerrainMap->cells)->width);
+    x = Mod(p->recoveryTerrainCell, SceneActorTerrain_Width());
+    z = Div(p->recoveryTerrainCell, SceneActorTerrain_Width());
     x <<= 8;
     tx = p->terrainTarget->x;
     tx -= 128;

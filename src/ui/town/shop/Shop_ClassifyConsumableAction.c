@@ -14,7 +14,7 @@ s32 Shop_ClassifyConsumableAction(struct ShopControlView *panel)
         else if (panel->destination < 0)
             result = 0;
     } else {
-        item = *(panel->grid.selection + gGameState->table160);
+        item = *(panel->grid.selection + gGameState->itemStorage.table160);
         if (GameState_IsConsumableSlotEquipped(panel->grid.selection))
             result = 0;
         else if (item < 0)

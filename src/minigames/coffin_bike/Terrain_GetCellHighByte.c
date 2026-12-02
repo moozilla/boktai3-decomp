@@ -1,4 +1,5 @@
 #include "global.h"
+#include "minigames/coffin_bike/coffin_bike.h"
 #include "engine/ram.h"
 struct TerrainColumn {
     u16 cells[80];
@@ -14,8 +15,6 @@ s32 Terrain_GetCellHighByte(s16 *position)
     s32 index;
     if (row > 7)
         row = 7;
-    index = row * 4;
-    index += 0x30;
-    index += cell;
-    return cells[index] & 0xff00;
+    index = row * COFFIN_BIKE_TERRAIN_CELLS_PER_ROW + COFFIN_BIKE_TERRAIN_PLAYFIELD_OFFSET;
+    return cells[index + cell] & 0xff00;
 }

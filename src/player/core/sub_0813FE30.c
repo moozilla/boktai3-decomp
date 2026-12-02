@@ -6,7 +6,7 @@ struct AnimationHeader {
     u32 words[8];
 };
 
-void sub_0813FE30(struct Player *p)
+void Player_InitDualAnimations(struct Player *p)
 {
     struct AnimationHeader *source = ScriptProc_Start(0xCB05, 0xDE23);
     if (source) {

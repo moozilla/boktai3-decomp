@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 void Wireless_RequestDisconnectMode(void)
 {
-    struct Engine *p = gWirelessController;
+    WirelessController *p = gWirelessController;
     if (p) {
         p->disconnectMode = 1;
         WirelessController_SetOperation(p, WIRELESS_OP_REQUEST_DISCONNECT);

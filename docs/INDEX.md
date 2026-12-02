@@ -245,7 +245,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/history/2026-11-26.md](../docs/history/2026-11-26.md) | Work log, 2026-11-26 | #actors #autopilot #bosses #camera #compiler #effects #engine #link #matching #menu #minigames #monster #monsters #phase3 #player #port #scene #script #scripts #system #terrain #tooling #tools #types #ui #verification | 25 |
 | [docs/history/2026-11-27.md](../docs/history/2026-11-27.md) | Work log, 2026-11-27 | #compiler #phase3 #tooling | 1 |
 | [docs/history/2026-12-01.md](../docs/history/2026-12-01.md) | Work log, 2026-12-01 | #actors #coffin #coverage #hresvelgr #port #scripts #tooling #white-forest | 2 |
-| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | December 2 | #actors #animation #bosses #coverage #effects #ghoul #hardware #hresvelgr #matching #menu #minigames #nidhoggr #particles #play #port #process #ratatosk #sabata #scene #scripts #tooling #vanargand #white-forest #wireless | 15 |
+| [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | December 2 | #actors #animation #armor #axe #bestiary #bosses #count #coverage #credits #dark-castle #darkgenerator #dialogue #effects #finance #forging #ghoul #hardware #hresvelgr #inventory #kuro #link #matching #menu #menus #minigames #monsters #naturalize #nidhoggr #npc #octopus #otenko #palette #particles #phase3 #piletrap #play #player #player-cues #port #process #ratatosk #rtc #sabata #save #scene #scripts #skeleton #storage #tether #tooling #tutorial #vanargand #verification #white-forest #wireless | 70 |
 | [docs/history/HANDOFF_2026-10-23.md](../docs/history/HANDOFF_2026-10-23.md) | Handoff: current state and how to continue | #process | 14 |
 | [docs/history/MANAGER_HANDOFF_2026-10-19.md](../docs/history/MANAGER_HANDOFF_2026-10-19.md) | Manager handoff (2026-10-19) | #process #tooling | 6 |
 | [docs/history/README.md](../docs/history/README.md) | Handoff history |  | 17 |
@@ -274,6 +274,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/autopilot-port-stress_2026-11-25.md](../notes/autopilot-port-stress_2026-11-25.md) | Autopilot port stress run, 2026-11-25 | #hardware #tooling #menu #scene | 2 |
 | [notes/axe-trail-playback.md](../notes/axe-trail-playback.md) | Axe trail playback | #monsters #matching | 0 |
 | [notes/background-palette-fade_2026-11-01.md](../notes/background-palette-fade_2026-11-01.md) | Background palette fade | *#assets* | 0 |
+| [notes/bank-fan-out_2026-12-02.md](../notes/bank-fan-out_2026-12-02.md) | Bank fan-out | #port #coverage #tooling #scripts | 29 |
 | [notes/bee-cleanup_2026-11-13.md](../notes/bee-cleanup_2026-11-13.md) | Bee cleanup draft | #monsters #cleanup #bee #volatile | 2 |
 | [notes/bk.md](../notes/bk.md) | bk notes (backlog retry, 45 matches) |  | 5 |
 | [notes/bouncing-object-active-round9.md](../notes/bouncing-object-active-round9.md) | BouncingBomb_TickActive | #matching #round9b #bouncing-object | 1 |
@@ -295,24 +296,48 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/cloud-081AA438.md](../notes/cloud-081AA438.md) | Cloud task 081AA438 (Vanargand phase scripts) | *#scripts* | 3 |
 | [notes/cloud-08228DB8.md](../notes/cloud-08228DB8.md) | Cloud task 08228DB8: SunClock_GetPhase (and Camera_SetPosition) |  | 3 |
 | [notes/cloud-08231A0C.md](../notes/cloud-08231A0C.md) | Cloud task 08231A0C | *#animation #assets* | 1 |
+| [notes/codex-armor-fast-locomotion_2026-12-02.md](../notes/codex-armor-fast-locomotion_2026-12-02.md) | Cloud Armor fast locomotion | #port #coverage #armor #verification | 1 |
+| [notes/codex-axe-dark-castle_2026-12-02.md](../notes/codex-axe-dark-castle_2026-12-02.md) | The native Axe encounter in Dark Castle | #port #coverage #axe #dark-castle #verification #080F7580 #080F75C0 #080F79A8 | 2 |
+| [notes/codex-bestiary-motion_2026-12-02.md](../notes/codex-bestiary-motion_2026-12-02.md) | Monster Book chain and wobble displays | #port #coverage #bestiary #palette #verification | 1 |
 | [notes/codex-bosses_2026-11-26.md](../notes/codex-bosses_2026-11-26.md) | Boss actor layouts and state transitions | #bosses #types #matching #phase3 | 3 |
 | [notes/codex-centipede-armor-cleanup_2026-11-26.md](../notes/codex-centipede-armor-cleanup_2026-11-26.md) | Centipede and Armor actor cleanup | #monsters #types #phase3 #matching | 3 |
+| [notes/codex-count-bat-curtains_2026-12-02.md](../notes/codex-count-bat-curtains_2026-12-02.md) | The Count's four bat curtains | #port #coverage #count #palette #verification #08012D78 #0801310C | 1 |
+| [notes/codex-dark-generator-payoff_2026-12-02.md](../notes/codex-dark-generator-payoff_2026-12-02.md) | Dark Loans collection and Dark Generator RTC replay | #port #coverage #darkgenerator #rtc #verification | 3 |
+| [notes/codex-earth-armor-approach_2026-12-02.md](../notes/codex-earth-armor-approach_2026-12-02.md) | Earth Armor approach conformance in scene 3466 | #port #coverage #armor #verification | 2 |
+| [notes/codex-forging-timing-tutorial_2026-12-02.md](../notes/codex-forging-timing-tutorial_2026-12-02.md) | Solar Smith forging timing tutorial | #port #coverage #forging #tutorial #verification | 1 |
 | [notes/codex-high.md](../notes/codex-high.md) | Codex high: task 0808AF38 | #matching #ghoul #slime #register-pinning | 244 |
+| [notes/codex-hresvelgr-shot-conformance_2026-12-02.md](../notes/codex-hresvelgr-shot-conformance_2026-12-02.md) | Hresvelgr shot conformance in scene 3588 | #port #coverage #hresvelgr #verification | 2 |
+| [notes/codex-kuro-library-departure_2026-12-02.md](../notes/codex-kuro-library-departure_2026-12-02.md) | Kuro's library departure | #port #coverage #kuro #verification | 1 |
 | [notes/codex-link-system-engine-script_2026-11-26.md](../notes/codex-link-system-engine-script_2026-11-26.md) | Link play and shared runtime recovery | #link #system #engine #script #types #matching #phase3 | 5 |
 | [notes/codex-low.md](../notes/codex-low.md) | Task 080D812C — 2026-10-20 | #matching #dog | 376 |
 | [notes/codex-medium.md](../notes/codex-medium.md) | Codex medium worker: task 080D6FDC | #matching #scene-actor #terrain #mummy #dog | 476 |
 | [notes/codex-minor-bosses-effects_2026-12-02.md](../notes/codex-minor-bosses-effects_2026-12-02.md) | Boss and effect minor review pass | #matching #process #bosses #effects #particles #animation | 3 |
+| [notes/codex-minor_2026-12-02.md](../notes/codex-minor_2026-12-02.md) | Codex minor-review pass, 2026-12-02 | #phase3 #naturalize #matching | 15 |
 | [notes/codex-monster-continuation_2026-11-26.md](../notes/codex-monster-continuation_2026-11-26.md) | Monster route, control, and sprite follow-up | #monsters #types #phase3 #matching | 7 |
 | [notes/codex-monster-layout-cleanup_2026-11-26.md](../notes/codex-monster-layout-cleanup_2026-11-26.md) | Golem, Dog, Axe and Axe Armor layouts | #monsters #types #phase3 #matching | 3 |
 | [notes/codex-monster-minor_2026-12-02.md](../notes/codex-monster-minor_2026-12-02.md) | Monster minor-review queue | #actors #animation #matching #process | 4 |
+| [notes/codex-nidhoggr-cannon-conformance_2026-12-02.md](../notes/codex-nidhoggr-cannon-conformance_2026-12-02.md) | Nidhoggr cannon conformance in scene 4906 | #port #coverage #nidhoggr #verification | 2 |
+| [notes/codex-nidhoggr-duel-grid_2026-12-02.md](../notes/codex-nidhoggr-duel-grid_2026-12-02.md) | Nidhoggr duel grid patterns | #port #coverage #nidhoggr #verification | 1 |
 | [notes/codex-object-type-sweep_2026-11-26.md](../notes/codex-object-type-sweep_2026-11-26.md) | Object type recovery across the six object directories | #matching #types #tooling #phase3 | 4 |
+| [notes/codex-octopus-capture_2026-12-02.md](../notes/codex-octopus-capture_2026-12-02.md) | Octopus capture and throw | #port #coverage #octopus #verification | 2 |
+| [notes/codex-pile-trap-activation_2026-12-02.md](../notes/codex-pile-trap-activation_2026-12-02.md) | Pirate Island Pile Trap activation | #port #coverage #player #piletrap #verification | 1 |
 | [notes/codex-platform-and-otenko-recovery_2026-11-26.md](../notes/codex-platform-and-otenko-recovery_2026-11-26.md) | Moving platform and Otenko source recovery | #actors #types #matching #phase3 | 3 |
 | [notes/codex-player-minigame-recovery_2026-11-26.md](../notes/codex-player-minigame-recovery_2026-11-26.md) | Player and minigame source recovery | #player #minigames #types #matching #phase3 #tooling | 7 |
 | [notes/codex-projectile-task-recovery_2026-11-26.md](../notes/codex-projectile-task-recovery_2026-11-26.md) | Timed projectile and trail source recovery | #effects #types #matching #phase3 | 2 |
+| [notes/codex-ratatosk-damage-conformance_2026-12-02.md](../notes/codex-ratatosk-damage-conformance_2026-12-02.md) | Ratatosk sword contact conformance in scene 5965 | #port #coverage #ratatosk #verification | 2 |
 | [notes/codex-remaining-monsters_2026-11-26.md](../notes/codex-remaining-monsters_2026-11-26.md) | Remaining monster state and type recovery | #monster #types #matching #phase3 | 13 |
+| [notes/codex-skeleton-revival_2026-12-02.md](../notes/codex-skeleton-revival_2026-12-02.md) | Skeleton defeat and revival in Lifeless Town | #port #coverage #skeleton #verification | 1 |
+| [notes/codex-storage-equipped-guard_2026-12-02.md](../notes/codex-storage-equipped-guard_2026-12-02.md) | San Miguel warehouse equipped-slot guard | #port #coverage #storage #inventory #verification | 1 |
+| [notes/codex-story-actor-dialogue_2026-12-02.md](../notes/codex-story-actor-dialogue_2026-12-02.md) | Story actor dialogue conformance in scene 3254 | #port #coverage #actors #scripts #dialogue #verification | 2 |
 | [notes/codex-story-character-recovery_2026-11-26.md](../notes/codex-story-character-recovery_2026-11-26.md) | Story character layouts and state resets | #actors #types #matching #phase3 | 3 |
+| [notes/codex-targeted-conformance_2026-12-02.md](../notes/codex-targeted-conformance_2026-12-02.md) | Tether ring conformance in scene 3107 | #port #coverage #tether #verification #tooling | 4 |
+| [notes/codex-trinity-bomber-wall_2026-12-02.md](../notes/codex-trinity-bomber-wall_2026-12-02.md) | Trinity's Bomber wall | #port #coverage #dark-castle #verification #080515C0 | 1 |
+| [notes/codex-tutorial-otenko-curve_2026-12-02.md](../notes/codex-tutorial-otenko-curve_2026-12-02.md) | Tutorial Otenko's scripted curve | #port #coverage #otenko #verification | 1 |
 | [notes/codex-ui-playback-and-layout_2026-11-26.md](../notes/codex-ui-playback-and-layout_2026-11-26.md) | UI layouts and playback recovery | #ui #types #matching #phase3 #tooling | 4 |
 | [notes/codex-ui-scene-minor_2026-12-02.md](../notes/codex-ui-scene-minor_2026-12-02.md) | UI and scene minor review pass | #scene #menu #actors #matching #process | 3 |
+| [notes/codex-vanargand-head-departure_2026-12-02.md](../notes/codex-vanargand-head-departure_2026-12-02.md) | Vanargand head shaking departure | #port #coverage #vanargand #verification | 1 |
+| [notes/codex-vanargand-sweep-conformance_2026-12-02.md](../notes/codex-vanargand-sweep-conformance_2026-12-02.md) | Vanargand sweep conformance in scene 6165 | #port #coverage #vanargand #verification | 2 |
+| [notes/codex-weapon-shop-trade_2026-12-02.md](../notes/codex-weapon-shop-trade_2026-12-02.md) | San Miguel weapon shop purchase and sale | #port #coverage #menus #inventory #verification | 1 |
 | [notes/collision-process-pairs-round9.md](../notes/collision-process-pairs-round9.md) | Collision_ProcessPairs |  | 0 |
 | [notes/compiler-debugger-2026-10-23.md](../notes/compiler-debugger-2026-10-23.md) | Compiler debugger: first session (2026-10-23) | #matching #tooling #regalloc | 12 |
 | [notes/contact-actor-pool_2026-10-14.md](../notes/contact-actor-pool_2026-10-14.md) | Contact actor pool setup and display (tentative) | *#actors* | 7 |
@@ -456,6 +481,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/orbit-background_2026-10-14.md](../notes/orbit-background_2026-10-14.md) | Orbit-positioned background controller |  | 4 |
 | [notes/orbit-number-display_2026-10-14.md](../notes/orbit-number-display_2026-10-14.md) | Rotating contact actor and floating numbers, October 14 | *#actors* | 7 |
 | [notes/orbiting_particles_2026-10-18.md](../notes/orbiting_particles_2026-10-18.md) | Orbiting particles unit consolidation (2026-10-18) | #particles #types #matching | 3 |
+| [notes/paired-procedure-staging_2026-12-02.md](../notes/paired-procedure-staging_2026-12-02.md) | Paired GCL procedure staging | #port #coverage #tooling #scripts | 38 |
 | [notes/palette-level-transitions_2026-10-18.md](../notes/palette-level-transitions_2026-10-18.md) | Palette level transitions unit (2026-10-18) | #palette #mosaic #unit-consolidation | 3 |
 | [notes/parameterized-motion-pool_2026-10-14.md](../notes/parameterized-motion-pool_2026-10-14.md) | Parameterized motion pool, 080454C0–08045A20 |  | 5 |
 | [notes/phase3-dp-bosses_2026-11-13.md](../notes/phase3-dp-bosses_2026-11-13.md) | Bosses, Player and Engine core phase 3 results | #matching #phase3 #bosses #player #tooling | 4 |
@@ -471,9 +497,11 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |
 | [notes/player_3.md](../notes/player_3.md) | Player 3 unit consolidation | #player #matching #types | 7 |
+| [notes/port-coverage-link-hardware_2026-12-02.md](../notes/port-coverage-link-hardware_2026-12-02.md) | Link menus, adapter setup, and cartridge inputs | #port #coverage #link #wireless #hardware #tooling | 34 |
 | [notes/port-coverage-movies_2026-12-02.md](../notes/port-coverage-movies_2026-12-02.md) | Reviewed outcomes for the recorded port movies | #port #coverage #tooling #menu #hardware | 16 |
 | [notes/port-coverage-strict_2026-12-01.md](../notes/port-coverage-strict_2026-12-01.md) | Strict source port coverage | #port #coverage #tooling #scripts #actors | 16 |
 | [notes/port-coverage_2026-12-01.md](../notes/port-coverage_2026-12-01.md) | Source port coverage baseline | #port #coverage #tooling #scripts #actors | 5 |
+| [notes/port-reachability-sample_2026-12-01.md](../notes/port-reachability-sample_2026-12-01.md) | December 1 port reachability sample | #port #coverage #tooling #scripts | 64 |
 | [notes/portcov-verifier-review_2026-12-02.md](../notes/portcov-verifier-review_2026-12-02.md) | An edited battery receives ordinary coverage credit | #port #coverage #tooling | 6 |
 | [notes/projected-display_2026-10-14.md](../notes/projected-display_2026-10-14.md) | Five-entry projected display, 08045A20–08045D18 | *#animation #assets* | 4 |
 | [notes/proximity-emitter_2026-10-14.md](../notes/proximity-emitter_2026-10-14.md) | Proximity emitter, 08051A3C–08052130 | *#particles* | 3 |
@@ -484,6 +512,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/push20-low.md](../notes/push20-low.md) | Push20 low range |  | 14 |
 | [notes/push20-mid.md](../notes/push20-mid.md) | Push20 mid-range worker | *#text* | 10 |
 | [notes/push20-root.md](../notes/push20-root.md) | Push toward 20%: parent matches |  | 8 |
+| [notes/real-scene-fixtures_2026-12-02.md](../notes/real-scene-fixtures_2026-12-02.md) | Real-scene port coverage fixtures | #port #coverage #scripts #actors #menu | 44 |
 | [notes/region-actor-behavior-round9.md](../notes/region-actor-behavior-round9.md) | IceBoulder_UpdateBehaviorAnimation | *#animation #assets* | 0 |
 | [notes/registry-callback-updater_2026-11-01.md](../notes/registry-callback-updater_2026-11-01.md) | SceneActorRegistry_UpdateActors | *#particles* | 2 |
 | [notes/registry-particle-burst.md](../notes/registry-particle-burst.md) | Registry update and contact particles | #scene-actors #matching | 0 |

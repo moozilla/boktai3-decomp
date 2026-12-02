@@ -156,7 +156,7 @@ addr,name,size,kind,decl,header,confidence,notes
 02000420,gScreenDelayParameters,8,object,extern struct ScreenDelayParameters gScreenDelayParameters;,include/engine/ram.h,low,
 02000428,gScriptCommandTable,C,object,extern struct ScriptCommandTable gScriptCommandTable;,include/engine/ram.h,low,
 02000438,gScriptProcedureTable,10,object,extern struct ScriptProcedureTable gScriptProcedureTable;,include/script/script_virtual_machine.h,low,
-02000448,gScriptSectionBases,10,object,extern u8 *gScriptSectionBases[4];,include/engine/ram.h,low,four resolved section bases from the loaded script header
+02000448,gScriptSectionBases,10,object,extern struct ScriptSectionBases gScriptSectionBases;,include/engine/ram.h,low,four resolved section bases from the loaded script header
 02000458,gScriptCommandTables,4,object,extern struct ScriptCommandTable *gScriptCommandTables;,include/engine/ram.h,low,registered native command-table list head; separate from section bases
 02000468,gPaletteController,4,object,extern struct PaletteController *gPaletteController;,include/effects/palette/palette_controller.h,low,
 0200046C,gFallingObjectManager,4,object,extern struct FallingObjectManager *gFallingObjectManager;,include/objects/hazards/falling_objects.h,low,
@@ -280,6 +280,7 @@ addr,name,size,kind,decl,header,confidence,notes
 030025A0,gSceneLifecycleTask,20,object,extern struct SceneRuntimeTask gSceneLifecycleTask;,include/engine/runtime.h,high callback identity,Static scene lifecycle task; common scheduler header followed by state and counter words
 030025C0,gSessionSaveStorage,28,object,extern struct SessionSave gSessionSaveStorage;,include/link/session/session_save.h,high initialized pointer,Persistent session save header storage
 030025E8,gCommandSet,E,object,extern struct CommandSet gCommandSet;,include/engine/ram.h,low,
+030025F4,gScriptActorRegistryCount,2,object,extern u16 gScriptActorRegistryCount;,include/script/actor_registry.h,high,Actor factory table entry count
 030025F8,gSceneBodyRegistry,4,object,extern struct SceneBodyRegistry *gSceneBodyRegistry;,include/scene/collision/scene_body_registry.h,high field offsets and subsystem,Scene body registry task pointer; linked-list first/last pointers at +18/+1C
 030025FC,gSceneStimulusState,4,object,extern struct SceneStimulusState *gSceneStimulusState;,include/scene/collision/scene_stimulus.h,high physical layout; provisional field semantics,Scene stimulus task pointer: eight 16-byte stimuli at +18 and sixteen exclusion-region ids at +98
 03002600,gRegionList,4,object,extern struct RegionList *gRegionList;,include/engine/ram.h,low,

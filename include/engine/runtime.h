@@ -23,6 +23,13 @@ extern struct RuntimeTask gGraphicsUpdateTask;
 /* 0x03001668 */
 extern struct RuntimeTask gRootTask;
 
+enum SceneTransitionFlags {
+    SCENE_TRANSITION_LOAD_SCRIPT = 0x01,
+    SCENE_TRANSITION_BACKUP_REGIONS = 0x10,
+    SCENE_TRANSITION_RESTART = 0x40,
+    SCENE_TRANSITION_RESTORE_REGIONS = 0x100
+};
+
 struct SceneRuntimeTask {
     struct RuntimeTask task;
     s32 state, counter;

@@ -2,6 +2,7 @@
 #define GUARD_PLAYER_H
 
 #include "global.h"
+#include "link/session/link_player_configuration.h"
 #include "engine/math/scene_vec.h"
 #include "scene/collision/contact_position.h"
 #include "engine/video/display_sequence.h"
@@ -12,6 +13,11 @@
 #include "engine/task.h"
 #include "engine/video/anim_sprite.h"
 #include "scene/collision/contact_collider.h"
+
+enum {
+    PLAYER_DIAGONAL_PROBE_OFFSET = 30,
+    PLAYER_TURN_PROBE_DISTANCE = 100
+};
 
 /* Body colliders use a fixed defense in both setup and hit resolution. */
 #define PLAYER_BODY_DEFENSE 0
@@ -49,14 +55,6 @@ struct PlayerActionDescriptor {
     u8 unknown14;
     u8 comboRecord; /* 0x15: record of the weapon combo table (tentative) */
     u8 unknown16[0xA];
-};
-
-struct PlayerActionConfig {
-    u8 kind, unknown1, unknown2, duration;
-    u8 unknown4[0x10];
-    u16 catalogOption;
-    u8 unknown16[0x3D - 0x16];
-    u8 statSlot; /* 0x3D: passed to LinkSession_GetSlotValues */
 };
 
 struct PlayerActionEntry {
@@ -125,11 +123,19 @@ struct PlayerCueCollider {
     const void *setupResource, *sideResource, *alternateResource;
 };
 
+struct PlayerCuePacket {
+    u16 id;
+    u8 receiverKind, trigger;
+    u16 unknown4;
+    u8 kind, argumentCount;
+    u16 arguments[16]; /* occupies the actor's complete 0x28-byte message buffer */
+};
+
 struct PlayerVisualObject {
     u8 unknown0[6];
     u16 resource;
     u8 unknown8[4];
-    u32 parameters;
+    const u16 *palette;
 };
 
 struct PlayerEffectCoordinates {
@@ -248,7 +254,8 @@ struct Player {
     u8 velocityScaleAxis; /* 0x28F: asymmetric X/Z velocity scaling */
     u16 unk290;
     u16 movementStatus;               /* 0x292: tested before updating tether movement. */
-    u8 positionTracker[4];            /* 0x294: refreshed after player update */
+    u16 trapProbeKind; /* 0x294: terrain probe event kind from the actor body ID */
+    u8 trapProbeUnknown2, trapProbeCount;
     struct SceneVec *trackedPosition; /* 0x298 */
     u8 unk29C[0x4C];
     u8 contactListNode
@@ -256,7 +263,7 @@ struct Player {
     struct SceneMessageReceiver cueReceiver; /* 0x2F8 */
     struct EquipmentFlagState equipmentState; /* 0x32C */
     struct PlayerActionRequest actionRequest; /* 0x33C: kinds 6 through 11 qualify for the stat threshold */
-    const struct PlayerActionConfig *actionConfig; /* 0x344 */
+    const struct LinkPlayerConfiguration *actionConfig; /* 0x344 */
     const u16 *inputKeys;     /* 0x348: directional key bits consumed by Player_GetInputDirection */
     u16 directionHistory[10]; /* 0x34C: signed samples; 0xFFFF means absent (read through s16) */
     u16 basePalette[16];      /* 0x360: actor palette before blending */
@@ -461,7 +468,7 @@ struct Player {
     u8 kindTwoAttachmentDescriptor; /* 0xB08 */
     u8 unkB09;
     u16 kindTwoAttachmentCounter; /* 0xB0A */
-    u8 unkB0C[0x28];
+    struct PlayerCuePacket cuePacket;
     u16 eventFlags; /* +0xB34 */
     u8 unkB36[2];
     u32 completionProcedure;                              /* +0xB38 */

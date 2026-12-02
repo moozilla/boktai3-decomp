@@ -13,7 +13,7 @@ struct SceneInputEquipmentView {
 };
 void Inventory_GetEquippedDescriptor(u32, struct SceneInputItemDescriptor *);
 void *GameState_GetUnlockDescriptor(u32);
-s32 Player_GetEquipmentValue(const struct SceneInputItemDescriptor *);
+s32 Player_GetEquipmentValue(const void *);
 s32 Player_GetEquipmentLevelBonus(const void *);
 void Inventory_InitEquipmentEntryFromDescriptor(const void *, void *);
 s32 Player_EvaluateItemStatA(const void *, const void *);

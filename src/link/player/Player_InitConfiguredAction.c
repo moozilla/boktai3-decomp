@@ -6,5 +6,5 @@ void Player_InitializeActionState(struct Player *, const struct PlayerActionConf
 void Player_InitConfiguredAction(struct Player *p)
 {
     Player_InitializeActionState(
-        p, (const struct PlayerActionConfig *)((const u8 *)p->actionConfig + 0x1C));
+        p, &p->actionConfig->preparedAction);
 }

@@ -3,7 +3,7 @@ void Shop_ShowConsumableDescription(struct ShopPanel *panel)
 {
     s32 item;
     if (panel->selection <= 15) {
-        item = *(panel->selection + gGameState->table160);
+        item = *(panel->selection + gGameState->itemStorage.table160);
     } else if (panel->selection <= 23) {
         item = panel->catalog[panel->selection - 16 + panel->page * 8];
     } else

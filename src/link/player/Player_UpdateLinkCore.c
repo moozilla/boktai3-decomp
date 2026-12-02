@@ -38,7 +38,7 @@ s32 Player_UpdateLinkCore(struct Player *p)
     p->lastContactRewardFlags = 0;
     if (p->kind != 8) {
         p->trackedPosition = &p->position;
-        Trap_UpdateProbeContacts(p->positionTracker);
+        Trap_UpdateProbeContacts(&p->trapProbeKind);
     }
     return 0;
 }

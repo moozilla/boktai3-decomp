@@ -1,0 +1,36 @@
+{
+  "save": {
+    "checkpoint": "0045",
+    "derivation": "nidhoggr-rematch",
+    "sha256": "cf28372532126dc23286b19db0bc5bce7b7df224156dfed4a2719a77357b73d1"
+  },
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 260], [80, 44]],
+  "commands": [{"afterTick": 1425, "op": "callproc", "procedure": 6424}],
+  "stageWitness": {
+    "closeTick": 1692,
+    "before": {
+      "scene": 6421,
+      "story": 143,
+      "position": [4352, 256, 2816],
+      "storedEnergy": [6609, 6609],
+      "playerLife": 320
+    },
+    "after": {
+      "scene": 6425,
+      "story": 143,
+      "position": [2944, 256, 3177],
+      "storedEnergy": [1198, 1198],
+      "playerLife": 290
+    },
+    "without": {
+      "scene": 6421,
+      "story": 143,
+      "position": [4352, 256, 2552],
+      "storedEnergy": [6609, 6609],
+      "playerLife": 320
+    }
+  },
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324]
+}

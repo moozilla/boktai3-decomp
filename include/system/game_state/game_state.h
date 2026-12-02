@@ -2,6 +2,7 @@
 #define GUARD_GAME_STATE_H
 
 #include "global.h"
+#include "scene/scene_value_equipment.h"
 
 /*
  * The main game-state block behind gGameState (guess: save data plus world state; clearing
@@ -11,7 +12,8 @@
  * bounded by the next known field, not proven.
  */
 struct GameState {
-    u8 unk0[0x8];
+    u32 saveSignature;
+    u8 unk4[4];
     u16 values08[5]; /* (guess) */
     u16 unk12;
     s16 unk14;
@@ -48,7 +50,13 @@ struct GameState {
 #define ITEM_STATE_VALUE_MASK 0x7fff
 #define ITEM_STATE_LIMIT_UNIT 32 /* ItemDefinition limits count in these steps */
     s16 table100[48];  /* (guess) per-slot state: ITEM_STATE_* */
-    s16 table160[432]; /* (guess) -1 is empty */
+    union {
+        s16 table160[432]; /* legacy halfword view used by the pause menu */
+        struct {
+            s16 consumableIds[48]; /* -1 is empty */
+            struct SceneValueEquipment equipmentEntries[48];
+        } itemRecords;
+    } itemStorage;
     s16 table4C0[16];  /* (guess) indexes gUnk_08E60F48 */
     u32 unk4E0;
     s32 unk4E4;
@@ -136,7 +144,8 @@ struct GameState {
     s16 unk75A;
     u8 unk75C[2];
     u8 unk75E, unk75F;
-    u8 unk760[0x1C];
+    u8 unk760[0x18];
+    u8 continuationStart[4];
     s32 unk77C;
     u8 playerName[32]; /* (guess) */
     u16 unk7A0[4];

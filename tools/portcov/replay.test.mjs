@@ -7,25 +7,40 @@ import { root } from '../testbench/support.mjs';
 import { ACTOR_HP_OFFSET, HEADER_BYTES, sampleSize } from './projection.mjs';
 
 const game = path.join(root, 'build/port/game');
-const wasm = path.join(game, 'game-blocks.wasm');
-const trace = path.join(game, 'trace-blocks.json');
-const save = path.join(root, 'build/portcov/bank/0044.sav');
+const blocks = fs.existsSync(path.join(game, 'game-blocks.wasm'));
+const wasm = path.join(game, blocks ? 'game-blocks.wasm' : 'game.wasm');
+const trace = path.join(game, blocks ? 'trace-blocks.json' : 'trace.json');
+const bank = fs.existsSync(path.join(root, 'build/portcov/bank/0002.sav')) ? 'build/portcov/bank' : 'build/saves';
+const save = path.join(root, bank, '0044.sav');
 const harness = path.join(root, 'build/emu/harness');
 const fixture = path.join(root, 'port/tests/verify-movies.json');
-const haveRuntime = [wasm, trace, save, harness].every(file => fs.existsSync(file));
+const haveRuntime = [wasm, trace, harness, path.join(root, 'build/port/agent/types.json')].every(file => fs.existsSync(file));
 
-test('dual staging passes, then input, HP and closing-observation edits fail', { skip: !haveRuntime }, () => {
+function movieRunner(out, save) {
+  const functions = path.join(out, 'functions.json');
+  fs.writeFileSync(functions, JSON.stringify(JSON.parse(fs.readFileSync(trace)).entries.map(e => e.trace)));
+  return (movie, dir = out) => {
+    execFileSync(process.execPath, ['tools/portcov/run.mjs', 'run', dir], {
+      cwd: root, env: { ...process.env, BOKTAI3_HARNESS: harness },
+      input: JSON.stringify({ kind: 'movie', movie, save, portcov: { wasm, trace, functions } }),
+      timeout: 45_000,
+    });
+    return JSON.parse(fs.readFileSync(path.join(dir, 'measurement.json')));
+  };
+}
+
+function deriveBattery(spec, out) {
+  const save = path.join(out, 'battery.sav');
+  execFileSync(process.env.PYTHON || 'python3', ['tools/assets/saves.py', 'derive',
+    spec.derivation, path.join(bank, `${spec.checkpoint}.sav`), save], { cwd: root });
+  return save;
+}
+
+test('dual staging passes, then input, HP and closing-observation edits fail', { skip: !haveRuntime || !fs.existsSync(save) }, () => {
   const movie = JSON.parse(fs.readFileSync(fixture)).movies.smoke;
   movie.commands = [{ afterTick: 1710, op: 'callproc', procedure: 1 }];
   const out = fs.mkdtempSync(path.join(root, 'build/portcov/staged-test-'));
-  const functions = path.join(out, 'functions.json');
-  fs.writeFileSync(functions, JSON.stringify(JSON.parse(fs.readFileSync(trace)).entries.map(e => e.trace)));
-  execFileSync(process.execPath, ['tools/portcov/run.mjs', 'run', out], {
-    cwd: root, env: { ...process.env, BOKTAI3_HARNESS: harness },
-    input: JSON.stringify({ kind: 'movie', movie, save, portcov: { wasm, trace, functions } }),
-    timeout: 45_000,
-  });
-  const result = JSON.parse(fs.readFileSync(path.join(out, 'measurement.json')));
+  const result = movieRunner(out, save)(movie);
   const log = fs.readFileSync(path.join(out, 'rom/harness.log'), 'utf8');
   assert.equal(result.kind, 'staged-on-both');
   assert.equal(result.rom.status, 'match');
@@ -63,4 +78,178 @@ test('dual staging passes, then input, HP and closing-observation edits fail', {
   hp[offset + HEADER_BYTES + ACTOR_HP_OFFSET] ^= 1;
   const stageCount = Number(actorPoll > movie.commands[0].afterTick);
   check('different-hp', script, hp, new RegExp(`^portcov-v3 different ${actorPoll + 1} ${stageCount}$`, 'm'));
+});
+
+test('the scalar story call and command-omitted control are both required', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0002.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/sealed-prison-advance-story.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/scalar-test-'));
+  const replay = movieRunner(out, save);
+  const passing = path.join(out, 'passing');
+  const result = replay(movie, passing).rom;
+  assert.equal(result.status, 'match');
+  assert.deepEqual(result.staged.map(s => [s.afterTick, s.scene, s.procedure, s.args, s.scheduler, s.entries]),
+    [[1710, 2698, 875, [4], 1, 1]]);
+  assert.equal(result.witness.after.story, 4);
+  assert.equal(result.control.after.story, 2);
+  assert.match(fs.readFileSync(path.join(passing, 'rom/harness.log'), 'utf8'),
+    /^portcov-v3 complete 1731 1$/m);
+  assert.match(fs.readFileSync(path.join(passing, 'without-command/rom-check/harness.log'), 'utf8'),
+    /^portcov-v3 complete 1731 0$/m);
+  assert.ok(!fs.existsSync(path.join(passing, 'rom-check')));
+  assert.ok(!fs.existsSync(path.join(passing, 'without-command/rom')));
+  const bad = replay({ ...movie, stageWitness: { ...movie.stageWitness, without: { scene: 2698, story: 3 } } },
+    path.join(out, 'bad-control')).rom;
+  assert.equal(bad.status, 'incomplete');
+  assert.equal(bad.reason, 'The command-omitted control failed');
+  assert.match(bad.control.reason, /expected story=3, got 2/);
+});
+
+test('Nidhoggr arrival fills the HUD gauge with one staged creation', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0045.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/nidhoggr-ship-arrival.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/nidhoggr-test-'));
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.equal(rom.through, 1412);
+  assert.deepEqual(rom.witness.before.storedEnergy, [73, 6609]);
+  assert.deepEqual(rom.witness.after.storedEnergy, [6609, 6609]);
+  assert.deepEqual(rom.control.after.storedEnergy, [73, 6609]);
+  assert.ok(rom.entries.includes(0x0819783c), 'the original Nidhoggr creator ran on both engines');
+});
+
+test('Bronze Armor is witnessed by body identity and position', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0005.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/bronze-armor-placement.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/armor-test-'));
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.deepEqual(rom.witness.before.sceneBody, [49027, 4, null]);
+  assert.deepEqual(rom.witness.after.sceneBody, [49027, 4, [1408, 256, 1024]]);
+  assert.deepEqual(rom.control.after.sceneBody, [49027, 4, null]);
+  assert.ok(rom.entries.includes(0x0818c674), 'the original Armor creator ran on both engines');
+});
+
+test('the Warp Circle reaches full lift while the control stays absent', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0014.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/lifeless-town-warp-circle.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/warp-test-'));
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.equal(rom.witness.before.warpCircleLift, null);
+  assert.equal(rom.witness.after.warpCircleLift, 24);
+  assert.equal(rom.control.after.warpCircleLift, null);
+  assert.ok(rom.entries.includes(0x0805376c), 'both engines entered the original Warp Circle creator');
+  assert.ok(rom.entries.includes(0x08052a40), 'both engines ran the sprite lift update');
+});
+
+test('Hresvelgr event locks movement on both engines', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0023.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/hresvelgr-event-input-lock.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/hresvelgr-test-'));
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.deepEqual(rom.witness.after.position, [2816, 512, 2816]);
+  assert.deepEqual(rom.control.after.position, [2816, 512, 2672]);
+});
+
+test('the forge menu opens with the selected slots before the native timer', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0017.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/smith-forge-result-menu.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/forge-test-'));
+  const battery = fs.readFileSync(path.join(root, bank, `${spec.checkpoint}.sav`));
+  battery.writeUInt32BE(spec.solarBaseline);
+  const save = path.join(out, 'battery.sav');
+  fs.writeFileSync(save, battery);
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.equal(rom.witness.before.resultMenu, null);
+  assert.deepEqual(rom.witness.after.resultMenu, [2, 2, 9]);
+  assert.equal(rom.control.after.resultMenu, null);
+  assert.ok(rom.entries.includes(0x0801d0bc), 'both engines opened the original Result Menu');
+  assert.ok(rom.entries.includes(0x0801c5e4), 'both engines advanced the menu intro');
+});
+
+test('the original Vanargand Head enables its foreground sprite', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0071.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/vanargand-head-foreground.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/head-test-'));
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.equal(rom.witness.before.headForeground, null);
+  assert.deepEqual(rom.witness.after.headForeground, [true, -58, 74]);
+  assert.equal(rom.control.after.headForeground, null);
+  const rows = fs.readFileSync(path.join(out, 'rom', 'head-foreground.bin'));
+  assert.equal(rows[8 + 1], 0, 'the foreground starts disabled');
+  assert.equal(rows[16 + 1], 1, 'the next native update enables it');
+  assert.ok(rom.entries.includes(0x081f2034), 'both engines entered the native head creator');
+});
+
+test('the outdoor Pile Driver displays its active sprite at the room anchor', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0016.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/lifeless-town-piledriver-sprite.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/pile-driver-test-'));
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.equal(rom.witness.before.pileDriverSprite, null);
+  assert.deepEqual(rom.witness.after.pileDriverSprite, [0, 1920, 512, 1920]);
+  assert.equal(rom.control.after.pileDriverSprite, null);
+  const rows = fs.readFileSync(path.join(out, 'rom', 'pile-driver-sprite.bin'));
+  assert.equal(rows[0], 0, 'the panel is absent before staging');
+  assert.equal(rows[10], 1, 'the panel enables its sprite by the next poll');
+  assert.ok(rom.entries.includes(0x0805bcec), 'both engines entered the original sprite initializer');
+});
+
+test('the Count purification callback dims the display while the gauge stays empty', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0016.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/count-purification-fade.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/purification-test-'));
+  const { rom } = movieRunner(out, deriveBattery(spec, out))(movie);
+  assert.equal(rom.status, 'match');
+  assert.deepEqual(rom.witness.before.fadeLevels, [64, 64]);
+  assert.deepEqual(rom.witness.after.fadeLevels, [47, 47]);
+  assert.deepEqual(rom.control.after.fadeLevels, [64, 64]);
+  const rows = fs.readFileSync(path.join(out, 'rom', 'values.bin'));
+  assert.equal(rows.length, (2510 - 2474 + 1) * 16);
+  assert.deepEqual([0, 4, 8, 12].map(n => rows.readInt32LE(rows.length - 16 + n)), [0, 2000, 47, 47]);
+});
+
+test('the Ratatosk rematch reveals the stage icon ahead of the natural timer', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0065.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/ratatosk-rematch-stage-icon.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/stage-icon-test-'));
+  const { rom } = movieRunner(out, deriveBattery(spec, out))(movie);
+  assert.equal(rom.status, 'match');
+  assert.equal(rom.witness.before.stageIcon, null);
+  assert.deepEqual(rom.witness.after.stageIcon, [11, 0]);
+  assert.equal(rom.control.after.stageIcon, null);
+  assert.ok(rom.entries.includes(0x08056020), 'both engines entered the native stage icon creator');
+  assert.ok(rom.entries.includes(0x08055c04), 'both engines advanced the stage icon reveal');
 });

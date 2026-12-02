@@ -125,7 +125,7 @@ s32 MessageWindow_SetBounds(s32, s32, s32, s32);
 
 void Inventory_GetEquippedDescriptor(u32, struct SceneInputItemDescriptor *);
 
-s32 Player_GetEquipmentValue(const struct SceneInputItemDescriptor *);
+s32 Player_GetEquipmentValue(const void *);
 
 u16 *Hud_GetTilemapCell(s32, s32, s32);
 

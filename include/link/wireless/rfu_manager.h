@@ -36,6 +36,9 @@
 
 /* Link manager states (RfuLinkManager.state); 0x17 and 0x18 are guesses. */
 #define LMAN_STATE_READY                 0x00
+#define LMAN_STATE_CHECK_ADAPTER_ID       0x01
+#define LMAN_STATE_RESET_ADAPTER          0x02
+#define LMAN_STATE_CONFIG_SYSTEM          0x03
 #define LMAN_STATE_CONFIG_GAME_DATA      0x04
 #define LMAN_STATE_START_SEARCH_CHILD    0x05
 #define LMAN_STATE_POLL_SEARCH_CHILD     0x06
@@ -52,6 +55,7 @@
 #define LMAN_STATE_POLL_LINK_RECOVERY    0x11
 #define LMAN_STATE_END_LINK_RECOVERY     0x12
 #define LMAN_STATE_MS_CHANGE             0x13
+#define LMAN_STATE_STOP_MODE             0x15
 #define LMAN_STATE_BACK_STATE            0x16
 #define LMAN_STATE_FORCED_STOP           0x17
 #define LMAN_STATE_WAIT_CHILD_DISCONNECT 0x18

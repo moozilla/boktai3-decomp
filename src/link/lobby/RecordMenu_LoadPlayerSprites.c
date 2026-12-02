@@ -34,7 +34,7 @@ void RecordMenu_LoadPlayerSprites(struct RecordMenu *menu)
 
         if (!link || link->unavailable != 1 || !validSelection(i))
             return;
-        payload = &((struct LinkRecordIncomingStyle *)link->incomingPayload)[i];
+        payload = &((struct LinkRecordIncomingStyle *)link->configuration.menu.incomingPayload)[i];
         if (!payload)
             return;
         preview = &menu->previews[i];

@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "player/effects/spiral_trail.h"
 #include "player/player.h"
 
@@ -18,7 +19,7 @@ s32 ActorAttachment_Initialize(struct SpiralTrailTask *p, struct Player *parent,
     p->emissionLimit = a;
     p->fadeLimit = b;
     p->mode = mode;
-    AttachmentSprite_Setup(p, (const struct ContactPosition *)&p->parent->position);
+    AttachmentSprite_Setup(p, &PlayerCue_Coordinates(p->parent)->position);
     if (p->mode == 1)
         sub_08236DC4(p);
     return 0;

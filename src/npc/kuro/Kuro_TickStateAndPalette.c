@@ -5,13 +5,14 @@ s32 Kuro_TickStateAndPalette(void *ctx, struct StateActor *p)
 {
     struct StateActorTag *tag = &p->tag;
     u32 frame;
-    p->done = p->displayFlags = 0;
+    p->displayFlags = 0;
+    p->done = 0;
     frame = p->stateFrame++;
     if (!tag->field6)
         tag->state.word++;
     p->animationCallback(p);
-    if (p->stateCallback) {
-        ((void (*)(void *, struct StateActor *, s32))p->stateCallback)(ctx, p, frame);
+    if (p->stateCallback.frameUpdate) {
+        p->stateCallback.frameUpdate(ctx, p, frame);
         if (tag->paletteBlendFrames > 0) {
             tag->paletteBlendFrames--;
             Kuro_BlendPalette(p, tag->paletteBlendFrames, 60);

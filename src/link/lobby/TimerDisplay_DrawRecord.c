@@ -26,7 +26,7 @@ void TimerDisplay_DrawRecord(struct AreaEffectLinkState *records, s32 x, u32 y, 
         index = 0;
     if (index > 1)
         index = 1;
-    ticks = records->recordTicks[index];
+    ticks = records->configuration.menu.recordTicks[index];
     if (!ticks) {
         Video_DrawBackgroundRowMarkers(x, y);
     } else {
@@ -76,7 +76,7 @@ void RecordMenu_DrawRecords(struct RecordMenu *menu)
     cell = Video_GetWrappedBackgroundMapEntry(3, 0, 16);
     for (i = 0; i < 30; i++)
         *cell++ = 1;
-    if (records->recordTicks[0] == records->recordTicks[1]) {
+    if (records->configuration.menu.recordTicks[0] == records->configuration.menu.recordTicks[1]) {
         gGameState->linkScoreOtherRows[1]++;
         menu->spriteIds[4] = 0x37;
         menu->spriteIds[5] = 0x37;
@@ -84,7 +84,7 @@ void RecordMenu_DrawRecords(struct RecordMenu *menu)
             AnimSprite_SelectGlyph(&menu->sprites[i], menu->rowResource, menu->spriteIds[i]);
         menu->sprites[4].x = 0;
         menu->sprites[5].x = 0x90;
-    } else if (records->recordTicks[0] < records->recordTicks[1]) {
+    } else if (records->configuration.menu.recordTicks[0] < records->configuration.menu.recordTicks[1]) {
         if (gLinkSession && gLinkSession->localPlayer == 0)
             gGameState->linkScoreFirstRow++;
         else

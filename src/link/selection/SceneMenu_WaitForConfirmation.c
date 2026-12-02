@@ -19,14 +19,14 @@ s32 SceneMenu_WaitForConfirmation(struct AreaEffectLinkState *p)
     completed = 0;
     for (i = 0; i < p->participantCount; i++) {
         u16 v = ReadInput(p, i);
-        if (LinkSelection_IsReady(v, LINK_SELECTION_MODE_MASK) && (v & 0x3F) == 2)
+        if (LinkSelection_IsReady(v, LINK_SELECTION_MODE_MASK) && (v & 0x3F) == LINK_SELECTION_ACK_CONFIRMATION)
             completed++;
     }
     if (completed == p->participantCount)
         LinkSession_SetState(p, 0x1B, LinkSession_WaitForCompletionFlag);
-    else if (p->playerSlot == -2 || p->playerSlot == -1 || p->menuElapsed > 179) {
+    else if (p->playerSlot == -2 || p->playerSlot == -1 || p->menuElapsed >= LINK_CONFIRMATION_TIMEOUT_FRAMES) {
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
         return -1;
     }
-    p->requestedMode = 0x1002;
+    p->requestedMode = LINK_SELECTION_READY | LINK_SELECTION_ACK_CONFIRMATION;
 }

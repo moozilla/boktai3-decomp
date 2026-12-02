@@ -3,19 +3,25 @@
 
 #include "global.h"
 
-struct Args08197F68 {
+enum {
+    KEY_TRIGGER_ENABLED = 1,
+    KEY_TRIGGER_IGNORE_PAUSE = 2,
+    KEY_TRIGGER_PAUSE_MASK = 7
+};
+
+struct KeyTriggerArguments {
     u16 count;
     s32 *values;
     s32 buf[8];
 };
-struct Task08197F68 {
+struct KeyTrigger {
     u8 pad0[0x18];
     u32 channel;
     void *script1;
     void *script2;
     u16 keys;
     u16 flags;
-    struct Args08197F68 args;
+    struct KeyTriggerArguments args;
 };
 
 #endif

@@ -9,6 +9,7 @@ enum {
     TERRAIN_CELL_OFFSET_MASK = TERRAIN_CELL_SIZE - 1,
     TERRAIN_CELL_CENTER_OFFSET = TERRAIN_CELL_SIZE / 2,
 };
+enum { TERRAIN_CELL_BLOCKS_MOVEMENT = 0x40 };
 
 struct TerrainCell {
     u8 shapeAndHeight, attribute;

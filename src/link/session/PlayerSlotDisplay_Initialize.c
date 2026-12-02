@@ -13,14 +13,14 @@ s32 PlayerSlotDisplay_Initialize(struct PlayerSlotDisplay *display)
     for (i = 0; i < 4; i++) {
         if (!AnimData_Load(display->slots[i].resource, 0x409C))
             return -1;
-        Sprite_Init(&display->slots[i].sprite, display->slots[i].resource, 0);
+        Sprite_Init(&display->slots[i].sprite.render, display->slots[i].resource, 0);
         display->sequenceResource = ScriptProc_Start(0x922E, 0x1C22);
         Anim_SetSequence(&display->slots[i].sequence, display->sequenceResource, 1, 0, 0);
-        Memory_Clear(&display->slots[i].sprite.position, 8);
+        Memory_Clear(&display->slots[i].sprite.render.position, 8);
         display->slots[i].active = 0;
-        display->slots[i].sprite.flags |= 0x11;
-        display->slots[i].sprite.priority = 1;
+        display->slots[i].sprite.render.flags |= 0x11;
+        display->slots[i].sprite.render.priority = 1;
     }
-    gSpriteSlots = (u32)display;
+    gSpriteSlots = display;
     return 0;
 }

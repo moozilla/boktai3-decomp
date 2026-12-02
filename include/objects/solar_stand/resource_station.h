@@ -22,24 +22,7 @@ struct ResourceStationDigit {
     struct ResourceStationPosition position;
     u8 unknown28[0x38];
 };
-struct ResourceStationPlayer {
-    u8 unknown0[0x1C];
-    u32 stateTag, flags; /* stateTag interpretation is tentative; active value is1 */
-    u8 unknown24[12];
-    struct ResourceStationPosition position;
-    u8 unknown38[0x310];
-    const u16 *inputKeys; /* 0x348, same input view as Player.inputKeys. */
-    u8 unknown34C[0xCC];
-    u8 actionMode;
-    u8 unknown419[0xF];
-    u16 resource, resourceMaximum;
-    u8 unknown42C[0x2B];
-    u8 action, actionPhase;
-    u8 unknown459[0xB];
-    u8 busy;
-    u8 unknown465[0x87];
-    const u16 *input;
-};
+struct Player;
 struct ResourceStation {
     u8 task[0x18];
     struct ResourceStationSprite sprite;
@@ -48,7 +31,7 @@ struct ResourceStation {
     struct ResourceStationDigit digits[4];
     u8 collider[0x54];
     struct ResourceStationPosition triggerPosition;
-    struct ResourceStationPlayer *player;
+    struct Player *player;
     u16 scriptHandle;
     u8 state, animationFrame, nearby, digitsVisible;
     u16 interactionVariant;

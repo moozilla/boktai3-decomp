@@ -1,3 +1,5 @@
+#include "player/cues/player_cue_coordinates.h"
+#include "scene/terrain/terrain_cell_probe.h"
 #include "system/game_state/game_state_flags.h"
 #include "objects/coffin/tether_actor.h"
 #include "scene/motion/scene_actor_terrain.h"
@@ -1217,7 +1219,7 @@ void TetherActor_BeginDisplayPositionState(void)
     if (g != 0) {
         TetherActor_SetState(g, 8);
         TetherActor_CreateAuxiliarySprite(g);
-        g->auxiliarySprite.position = *(struct ContactPosition *)g->display.animation.position;
+        g->auxiliarySprite.position = g->display.animation.position->world;
         g->displayOffsetY = 0x5dc;
         TetherActor_UpdatePendingEffect(g);
     }
@@ -1405,7 +1407,7 @@ void TetherActor_SetTransformFromScript(void)
                 SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position);
 
             actor->position = actor->savedPosition;
-            *(struct ContactPosition *)actor->display.animation.position = actor->savedPosition;
+            actor->display.animation.position->world = actor->savedPosition;
             actor->origin = actor->savedPosition;
         }
         if (Script_SeekToKeyword('d'))
@@ -1557,7 +1559,6 @@ void TetherActor_InitBodyFromScript(struct TetherActor *actor)
 {
     s32 found = Script_SeekToKeyword('p');
     struct ContactPosition *position;
-    struct TetherBodyConfig *config;
     u32 displayKind;
     if (found) {
         actor->savedPosition.x = Script_GetValue();
@@ -1572,33 +1573,32 @@ void TetherActor_InitBodyFromScript(struct TetherActor *actor)
     actor->savedPosition.y =
         SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position);
 
-    *(struct ContactPosition *)actor->display.animation.position = actor->savedPosition;
+    actor->display.animation.position->world = actor->savedPosition;
     actor->origin = actor->savedPosition;
     actor->targetPosition = actor->savedPosition;
     SceneBody_Init(&actor->bodyConfig, actor->entry, &actor->savedPosition, 0, 6, actor);
     displayKind = actor->display.animation.kind;
-    config = &actor->bodyConfig;
     if (displayKind != 0) {
         if (displayKind == 1)
-            SceneBody_SetSprite(config, &actor->display.animation.resource.sequence.sprite);
+            SceneBody_SetSprite(&actor->bodyConfig, &actor->display.animation.resource.sequence.sprite);
         else if (displayKind == 2)
-            SceneBody_SetKeyframeDisplay(config,
+            SceneBody_SetKeyframeDisplay(&actor->bodyConfig,
                                          &actor->display.animation.resource.keyframes.sprite);
     }
     actor->bodyConfig.angle = ((actor->heading + 5) & 7) << 5;
     actor->interactionProbe.bodyId = actor->bodyConfig.id;
     if (actor->kind != 3) {
         if (!actor->kindValue)
-            SceneActorContacts_RegisterNode(actor->auxiliaryRegistration, config, 1);
+            SceneActorContacts_RegisterNode(actor->auxiliaryRegistration, &actor->bodyConfig, 1);
         else
-            SceneActorContacts_RegisterNode(actor->auxiliaryRegistration, config, 4);
+            SceneActorContacts_RegisterNode(actor->auxiliaryRegistration, &actor->bodyConfig, 4);
         actor->auxiliaryRegistered = 1;
     }
     if (actor->kind == 9) {
         CellObject_Init(&actor->movementProbeStorage, &actor->position);
         actor->movementProbe = &actor->movementProbeStorage;
     }
-    TerrainOverlay_QueueAddActor(config);
+    TerrainOverlay_QueueAddActor(&actor->bodyConfig);
 }
 
 struct ContactCollider;
@@ -1797,8 +1797,7 @@ void TetherActor_UpdateSampledPosition(struct TetherActor *p)
 void TetherActor_HandleFlaggedCell(struct TetherActor *actor)
 {
     u32 attributes;
-    attributes =
-        ((u16 *)SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(&actor->position)))[1];
+    attributes = cellProps(SceneActorTerrain_GetCellIndex(&actor->position))->flags;
     if (!(attributes & 128))
         return;
     if (!GameState_TestWorldFlags(0x2000))
@@ -2026,10 +2025,10 @@ void TetherActor_BlockPlayerAcrossTerrain(struct TetherActor *actor)
     s32 difference;
     const struct ContactPosition *playerPosition;
     struct ContactPosition *position;
-    attributes = ((u16 *)SceneActorTerrain_GetCell(
-        SceneActorTerrain_GetCellIndex((struct ContactPosition *)&gPlayers[0]->position)))[1];
+    attributes = cellProps(
+        SceneActorTerrain_GetCellIndex(&PlayerCue_Coordinates(gPlayers[0])->position))->flags;
     if (!(attributes & 1)) {
-        playerPosition = (const struct ContactPosition *)&gPlayers[0]->position;
+        playerPosition = &PlayerCue_Coordinates(gPlayers[0])->position;
         playerHeight = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(playerPosition),
                                                    playerPosition);
         position = &actor->position;
@@ -2040,7 +2039,7 @@ void TetherActor_BlockPlayerAcrossTerrain(struct TetherActor *actor)
         if (difference <= 255)
             return;
     }
-    playerCell = SceneActorTerrain_GetCellIndex((struct ContactPosition *)&gPlayers[0]->position);
+    playerCell = SceneActorTerrain_GetCellIndex(&PlayerCue_Coordinates(gPlayers[0])->position);
     actorCell = SceneActorTerrain_GetCellIndex(&actor->position);
     if (actorCell == playerCell + 1) {
         gPlayers[0]->position.x = ((actor->position.x >> 8) << 8) + 2;

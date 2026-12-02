@@ -8,7 +8,7 @@ s32 SunOrb_IsFadingOut(s32);
 s32 SlotController_SetSlotFlag2(s32);
 s32 SunOrb_GetSlotState(s32);
 s32 SlotController_IsSlotIdle(s32);
-s32 sub_081FEC38(struct OrbitEffectManager *, s32);
+s32 OrbitEffect_ContractSlot(struct OrbitEffectManager *, s32);
 void Ratatosk_GetPlayerOffsetNearestSelf(void *, void *);
 void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
 {
@@ -94,7 +94,7 @@ void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
         case 3:
             SlotController_SetSlotFlag2(Ratatosk_GetSelectedPointIndex());
             if (q->actionFinished) {
-                sub_081FEC38(p->sunOrbs, p->previousOrb);
+                OrbitEffect_ContractSlot(p->sunOrbs, p->previousOrb);
                 p->body.position = *(struct ContactPosition *)SunOrb_GetPositionFromManager(
                     p->sunOrbs, p->selectedPoint);
                 Ratatosk_SetAnimation(q, 14);

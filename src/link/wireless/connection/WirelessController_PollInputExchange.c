@@ -4,15 +4,14 @@
 int WirelessController_PollInputExchange(WirelessController *p)
 {
     int result;
-    u32 *key = &p->exchangeKey;
+    struct WirelessInputExchange *exchange = &p->exchange;
 
-    if (WirelessPacketQueue_Pop(&p->packetQueue, key)) {
+    if (WirelessPacketQueue_Pop(&p->packetQueue, exchange)) {
         int i;
-        u16 *input = p->exchangeInput;
 
         for (i = 0; i < 5; i++) {
-            p->inputHistory[i] = input[i];
-            p->inputChanges[i] ^= input[i];
+            p->inputHistory[i] = exchange->inputs[i];
+            p->inputChanges[i] ^= exchange->inputs[i];
         }
         result = 0;
     } else {

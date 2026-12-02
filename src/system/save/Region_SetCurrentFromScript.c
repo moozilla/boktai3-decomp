@@ -3,10 +3,6 @@
 s32 Script_GetValue(void);
 void Region_SetCurrentFromScript(void)
 {
-    {
-        s32 region = Script_GetValue();
-
-        gGameState->region = region;
-    }
+    gGameState->region = Script_GetValue();
     gRegionOverride = 1;
 }

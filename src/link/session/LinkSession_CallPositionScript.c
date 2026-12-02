@@ -28,6 +28,6 @@ void LinkSession_CallPositionScript(struct SceneVec *position, s32 value)
         values[5] = 0;
         args.count = 6;
         args.values = values;
-        Script_Call(p->positionScript, &args);
+        Script_Call(p->configuration.menu.positionScript, &args);
     }
 }

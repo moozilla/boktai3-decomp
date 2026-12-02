@@ -13,8 +13,10 @@ s32 LootDepositCallbackPool_UpdateEntries(struct CallbackPool *pool)
     if (!pool->activeMask)
         return 0;
     for (i = 0; i < 4; i++) {
-        if (LootDepositCallbackPool_IsActive(&pool->activeMask, i))
-            sub_08249240(pool, &start[i], gUnk_086064E8[pool->entries[i].callbackIndex]);
+        if (LootDepositCallbackPool_IsActive(&pool->activeMask, i)) {
+            struct CallbackPoolEntry *entry = &start[i];
+            sub_08249240(pool, entry, gUnk_086064E8[entry->callbackIndex]);
+        }
     }
     return 0;
 }

@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_components.h"
 #include "global.h"
 #include "engine/ram.h"
 #include "player/target_registry/target_registry.h"

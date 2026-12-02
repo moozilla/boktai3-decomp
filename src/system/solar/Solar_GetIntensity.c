@@ -6,7 +6,10 @@ s32 Solar_GetIntensity(void)
 {
     s32 now = Solar_GetMeasurement();
     s32 limit;
-    if (now < 0 || now > (limit = gSessionState->solarBaseline))
+    if (now < 0)
+        return 0;
+    limit = gSessionState->solarBaseline;
+    if (now > limit)
         return 0;
     now = limit - now;
     if (now > 139)

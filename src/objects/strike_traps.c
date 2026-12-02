@@ -55,15 +55,15 @@ s32 StrikeTrap_InitSlot(struct CollisionManager *manager, struct CollisionSlot *
     Collider_Init(&slot->collider, 0, 0x4020, 0, 16, &scale, &offset);
     Collider_SetCallback(&slot->collider, StrikeTrap_ReceiveHit, slot);
     Collider_Refresh(&slot->collider);
-    ParticleSprite_Initialize(&slot->sprite, manager->graphics, 1);
-    SpriteDrawable_SelectTileFrame(&slot->sprite, manager->graphics, 12);
-    Effect_SetOrigin(&slot->sprite, -8, -8);
+    ParticleSprite_Initialize(&slot->sprite.draw, manager->graphics.draw, 1);
+    SpriteDrawable_SelectTileFrame(&slot->sprite.draw, manager->graphics.draw, 12);
+    Effect_SetOrigin(&slot->sprite.draw, -8, -8);
     slot->active = 1;
 }
 
 u32 StrikeTrap_RemoveSlot(struct CollisionManager *manager, struct CollisionSlot *slot)
 {
-    Effect_Remove(&slot->sprite);
+    Effect_Remove(&slot->sprite.draw);
     Collider_Remove(&slot->collider);
     return slot->active = 0;
 }
@@ -72,7 +72,7 @@ void StrikeTrap_UpdateIdleAnimationPaused(u32 x, struct CollisionSlot *slot)
 {
     if (slot->entered != 0) {
         slot->entered = 0;
-        slot->sprite.flags |= 1;
+        slot->sprite.draw.flags |= 1;
     }
 }
 
@@ -113,27 +113,27 @@ void StrikeTrap_UpdateIdleAnimation(struct CollisionManager *manager, struct Col
     u32 done;
     if (slot->entered) {
         slot->entered = 0;
-        Effect_SetOrigin(&slot->sprite, -4, -4);
-        SpriteDrawable_SelectTileFrame(&slot->sprite, manager->animationGraphics, 0);
+        Effect_SetOrigin(&slot->sprite.draw, -4, -4);
+        SpriteDrawable_SelectTileFrame(&slot->sprite.draw, manager->animationGraphics.draw, 0);
         Anim_SetSequence(&slot->anim, manager->idleResource, 8, 0, 0);
-        slot->sprite.flags &= ~1;
+        slot->sprite.draw.flags &= ~1;
         slot->delay = randomDelay();
     }
-    if (slot->sprite.flags & 1) {
+    if (slot->sprite.draw.flags & 1) {
         if (slot->timer++ > slot->delay) {
             slot->timer = 0;
             slot->delay = randomDelay();
-            Effect_SetOrigin(&slot->sprite, -4, -4);
-            SpriteDrawable_SelectTileFrame(&slot->sprite, manager->animationGraphics, 0);
+            Effect_SetOrigin(&slot->sprite.draw, -4, -4);
+            SpriteDrawable_SelectTileFrame(&slot->sprite.draw, manager->animationGraphics.draw, 0);
             Anim_SetSequence(&slot->anim, manager->idleResource, 8, 0, 0);
-            slot->sprite.flags &= ~1;
+            slot->sprite.draw.flags &= ~1;
         }
     } else {
-        done = EffectPart_StepSequence((struct SceneParticleEffect *)&slot->sprite,
-                                       (const u16 *)manager->animationGraphics, &slot->anim);
+        done = EffectPart_StepSequence(&slot->sprite.playback,
+                                       manager->animationGraphics.frameData, &slot->anim);
         slot->done = done;
         if (done)
-            slot->sprite.flags |= 1;
+            slot->sprite.draw.flags |= 1;
     }
 }
 
@@ -152,33 +152,33 @@ void StrikeTrap_UpdateHitAnimation(struct CollisionManager *manager, struct Coll
     struct SceneExtent effect;
     if (slot->entered) {
         slot->entered = 0;
-        slot->sprite.flags &= ~1;
-        Effect_SetOrigin(&slot->sprite, -8, -8);
-        SpriteDrawable_SelectTileFrame(&slot->sprite, manager->graphics, 0);
+        slot->sprite.draw.flags &= ~1;
+        Effect_SetOrigin(&slot->sprite.draw, -8, -8);
+        SpriteDrawable_SelectTileFrame(&slot->sprite.draw, manager->graphics.draw, 0);
         Anim_SetSequence(&slot->anim, manager->hitResource, 0, 0, 0);
         Sound_PlaySongChecked(290);
     }
     if (slot->anim.index == 1 && slot->anim.elapsed == 0)
-        slot->sprite.position.y += 16;
+        slot->sprite.draw.position.y += 16;
     if (slot->anim.index == 2 && slot->anim.elapsed == 0)
-        slot->sprite.position.y -= 16;
+        slot->sprite.draw.position.y -= 16;
     if (slot->anim.index == 4 && slot->anim.elapsed == 0) {
         effect.x = 10;
         effect.y = 10;
         effect.z = 10;
         EffectManager_SpawnParticles(slot->kind, slot->type | 16, slot->attack,
-                                     &slot->sprite.position, &effect, slot->range, slot->script);
+                                     &slot->sprite.draw.position, &effect, slot->range, slot->script);
         if (slot->type == 2)
             Sound_PlaySongChecked(696);
         else
             Sound_PlaySongChecked(285);
     }
-    done = EffectPart_StepSequence((struct SceneParticleEffect *)&slot->sprite,
-                                   (const u16 *)manager->graphics, &slot->anim);
+    done = EffectPart_StepSequence(&slot->sprite.playback,
+                                   manager->graphics.frameData, &slot->anim);
     slot->done = done;
     if (done) {
         slot->finished = 1;
-        slot->sprite.flags |= 1;
+        slot->sprite.draw.flags |= 1;
     }
 }
 
@@ -250,8 +250,8 @@ s32 StrikeTrap_InitManager(struct CollisionManager *manager, void *owner)
         manager->paused = 1;
     else
         manager->paused = 0;
-    manager->graphics = AnimData_FindEntry(0x1c1a);
-    manager->animationGraphics = AnimData_FindEntry(0x1c1c);
+    manager->graphics.draw = AnimData_FindEntry(0x1c1a);
+    manager->animationGraphics.draw = AnimData_FindEntry(0x1c1c);
     manager->hitResource = ScriptProc_Start(0x922e, 0xd1b8);
     manager->idleResource = ScriptProc_Start(0x922e, 0xd41f);
     return 0;
@@ -304,8 +304,8 @@ s32 StrikeTrap_ScriptCreate(void)
         position.z = 0;
     }
     Collider_SetPosition(&slot->collider, &position, 0);
-    slot->sprite.position = position;
-    slot->sprite.position.y += 230;
+    slot->sprite.draw.position = position;
+    slot->sprite.draw.position.y += 230;
     if (Script_SeekToKeyword('s')) {
         slot->attack = Script_GetValue();
         slot->range = Script_GetValue();

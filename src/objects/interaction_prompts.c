@@ -371,7 +371,7 @@ s32 InteractionPrompt_ScriptCreate(void)
     p = manager->slots;
     for (i = 0; i < manager->count; i++, p++) {
         if (!(manager->enabled & (1 << i))) {
-            u32 *drawable = &p->drawable.flags;
+            struct DisplaySequenceSprite *marker = &p->drawable;
             p->id = id;
             p->orientation = Script_GetKeywordValue('d', 0);
             p->flags = 0;
@@ -411,14 +411,14 @@ s32 InteractionPrompt_ScriptCreate(void)
             }
             InteractionPrompt_SetMarkerFadeLevel(p, 2);
             if (p->disabled == 1) {
-                *drawable |= 1;
+                marker->flags |= 1;
             } else {
-                *drawable &= ~1;
+                marker->flags &= ~1;
             }
             if (p->orientation == 0) {
-                *drawable &= ~4;
+                marker->flags &= ~4;
             } else {
-                *drawable |= 4;
+                marker->flags |= 4;
             }
             manager->enabled |= 1 << i;
             break;

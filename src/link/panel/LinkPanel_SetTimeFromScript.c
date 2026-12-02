@@ -17,5 +17,5 @@ void LinkPanel_SetTimeFromScript(void)
     if (time > 60000)
         time = 60000;
     if (gLinkSession && gLinkSession->unavailable == 1)
-        gLinkSession->recordTicks[slot] = time;
+        gLinkSession->configuration.menu.recordTicks[slot] = time;
 }

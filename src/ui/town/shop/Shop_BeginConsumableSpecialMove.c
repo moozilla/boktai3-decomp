@@ -6,7 +6,7 @@ void Shop_BeginConsumableSpecialMove(struct ShopActionView *panel)
     u32 enabled[2], frames[2], attributes[2];
     enabled[0] = 1;
     ((struct ShopActionFlagsView *)panel)->widgets[panel->savedSelection + 5].flags |= 1;
-    frames[0] = *(panel->savedSelection + gGameState->table160) + 0x121;
+    frames[0] = *(panel->savedSelection + gGameState->itemStorage.table160) + 0x121;
     attributes[0] = 0x373;
     SceneInput_GetGridPosition(&starts[0], panel->savedSelection);
     SceneInput_GetGridPosition(&targets[0], 26);

@@ -1,7 +1,7 @@
 #include "script/demo_manager.h"
 #include "script/script_utility.h"
 
-struct SceneMessageReceiver *SceneMessages_FindReceiver(struct SceneMessages *controller, u32 id,
+struct SceneMessageReceiver *SceneMessages_FindReceiver(struct SceneEventDispatchState *controller, u32 id,
                                                         u32 kind)
 {
     struct SceneMessageReceiver *receiver = controller->receivers;
@@ -14,7 +14,7 @@ struct SceneMessageReceiver *SceneMessages_FindReceiver(struct SceneMessages *co
     return 0;
 }
 
-u32 SceneMessages_LinkReceiver(struct SceneMessages *controller,
+u32 SceneMessages_LinkReceiver(struct SceneEventDispatchState *controller,
                                struct SceneMessageReceiver *receiver)
 {
     if (controller->receivers)
@@ -25,7 +25,7 @@ u32 SceneMessages_LinkReceiver(struct SceneMessages *controller,
     return 0;
 }
 
-u32 SceneMessages_UnlinkReceiver(struct SceneMessages *controller,
+u32 SceneMessages_UnlinkReceiver(struct SceneEventDispatchState *controller,
                                  struct SceneMessageReceiver *receiver)
 {
     struct SceneMessageReceiver *adjacent = receiver->prev;
@@ -39,32 +39,32 @@ u32 SceneMessages_UnlinkReceiver(struct SceneMessages *controller,
     return 0;
 }
 
-int SceneMessages_Enqueue(struct SceneMessages *controller, struct SceneEventCommand *message)
+int SceneMessages_Enqueue(struct SceneEventDispatchState *controller, struct SceneEventCommand *message)
 {
     struct SceneMessageReceiver *entry =
         SceneMessages_FindReceiver(controller, message->id, message->receiverKind);
-    int buffer = 1 - controller->buffer;
+    int buffer = 1 - controller->phase;
     if (entry && entry->queue.count[buffer] < 4) {
         entry->queue.pending[buffer][entry->queue.count[buffer]] = message;
         entry->queue.count[buffer]++;
     }
 }
 
-void SceneMessages_SwapBuffers(struct SceneMessages *controller)
+void SceneMessages_SwapBuffers(struct SceneEventDispatchState *controller)
 {
     struct SceneMessageReceiver *entry = controller->receivers;
     while (entry) {
         struct SceneMessageReceiver *next = entry->next;
         int index;
-        entry->queue.count[controller->buffer] = 0;
+        entry->queue.count[controller->phase] = 0;
         for (index = 0; index < 4; index++)
-            entry->queue.pending[controller->buffer][index] = 0;
+            entry->queue.pending[controller->phase][index] = 0;
         entry = next;
     }
-    controller->buffer = 1 - controller->buffer;
+    controller->phase = 1 - controller->phase;
 }
 
-void SceneMessages_RunScript(struct SceneMessages *controller, struct SceneEventReceiver *entry,
+void SceneMessages_RunScript(struct SceneEventDispatchState *controller, struct SceneEventReceiver *entry,
                              struct SceneEventCommand *message)
 {
     int args[8];
@@ -90,7 +90,7 @@ void SceneMessages_RunScript(struct SceneMessages *controller, struct SceneEvent
     Trigger_ConsumePending(entry, 1);
 }
 
-void SceneMessages_SetDelay(struct SceneMessages *controller, struct SceneEventReceiver *receiver,
+void SceneMessages_SetDelay(struct SceneEventDispatchState *controller, struct SceneEventReceiver *receiver,
                             struct SceneEventCommand *message)
 {
     s32 delay = message->value;
@@ -99,14 +99,14 @@ void SceneMessages_SetDelay(struct SceneMessages *controller, struct SceneEventR
         Trigger_ConsumePending(receiver, 1);
 }
 
-void SceneMessages_SetSignal(struct SceneMessages *controller, struct SceneEventReceiver *receiver,
+void SceneMessages_SetSignal(struct SceneEventDispatchState *controller, struct SceneEventReceiver *receiver,
                              struct SceneEventCommand *message)
 {
     controller->signal = 1;
     Trigger_ConsumePending(receiver, 1);
 }
 
-int SceneMessages_Dispatch(struct SceneMessages *controller)
+int SceneMessages_Dispatch(struct SceneEventDispatchState *controller)
 {
     struct SceneEventReceiver *entry = &controller->self.queue;
     int index;
@@ -134,11 +134,10 @@ int SceneMessages_Dispatch(struct SceneMessages *controller)
     return 0;
 }
 
-int SceneMessages_Update(struct SceneMessages *controller)
+int SceneMessages_Update(struct SceneEventDispatchState *controller)
 {
     int dispatch = 0;
-    int active = controller->active;
-    if (active == 1) {
+    if (controller->active == 1) {
         controller->changed = 0;
         if (controller->advance) {
             ++controller->step;
@@ -147,12 +146,14 @@ int SceneMessages_Update(struct SceneMessages *controller)
             controller->changed = TRUE;
         }
         if (controller->changed) {
-            struct SceneEventCommand *message;
             controller->queued = 0;
-            while (message = SceneMessages_GetEventMessage(controller->scene, controller->step,
-                                                           controller->queued)) {
+            for (;;) {
+                struct SceneEventCommand *message = SceneMessages_GetEventMessage(
+                    controller->scene, controller->step, controller->queued);
+                if (!message)
+                    break;
                 SceneMessages_Enqueue(controller, message);
-                (controller->queued)++;
+                controller->queued++;
             }
 
             if (!(controller->queued)) {
@@ -177,16 +178,16 @@ int SceneMessages_Update(struct SceneMessages *controller)
     return 0;
 }
 
-u32 SceneMessages_Destroy(struct SceneMessages *controller)
+u32 SceneMessages_Destroy(struct SceneEventDispatchState *controller)
 {
     SceneMessages_UnregisterReceiver(&controller->self);
     gSceneEventDispatchState = 0;
     return 0;
 }
 
-int SceneMessages_Initialize(struct SceneMessages *controller, int id)
+int SceneMessages_Initialize(struct SceneEventDispatchState *controller, int id)
 {
-    gSceneEventDispatchState = (struct SceneEventDispatchState *)controller;
+    gSceneEventDispatchState = controller;
     controller->active = 0;
     controller->scene = 0xffff;
     controller->step = -1;
@@ -201,12 +202,12 @@ int SceneMessages_Initialize(struct SceneMessages *controller, int id)
     return 0;
 }
 
-struct SceneMessages *SceneMessages_Create(int id)
+struct SceneEventDispatchState *SceneMessages_Create(int id)
 {
-    struct SceneMessages *controller;
+    struct SceneEventDispatchState *controller;
     if (gSceneEventDispatchState)
         return 0;
-    controller = Task_Create(2, sizeof(struct SceneMessages));
+    controller = Task_Create(2, sizeof(struct SceneEventDispatchState));
     if (controller) {
         Task_SetCallbacks(controller, (void (*)(void *))SceneMessages_Update,
                           (void (*)(void *))SceneMessages_Destroy);
@@ -227,8 +228,7 @@ int SceneMessages_RegisterReceiver(struct SceneMessageReceiver *receiver, int id
         receiver->queue.count[0] = 0;
         receiver->queue.count[1] = 0;
         receiver->queue.trigger = 0;
-        result =
-            SceneMessages_LinkReceiver((struct SceneMessages *)gSceneEventDispatchState, receiver);
+        result = SceneMessages_LinkReceiver(gSceneEventDispatchState, receiver);
     } else
         result = -1;
     return result;
@@ -238,8 +238,7 @@ s32 SceneMessages_UnregisterReceiver(struct SceneMessageReceiver *receiver)
 {
     s32 result;
     if (gSceneEventDispatchState)
-        result = SceneMessages_UnlinkReceiver((struct SceneMessages *)gSceneEventDispatchState,
-                                              receiver);
+        result = SceneMessages_UnlinkReceiver(gSceneEventDispatchState, receiver);
     else
         result = -1;
     return result;
@@ -247,7 +246,7 @@ s32 SceneMessages_UnregisterReceiver(struct SceneMessageReceiver *receiver)
 
 s32 SceneMessages_RequestAdvance(void)
 {
-    struct SceneMessages *controller = (struct SceneMessages *)gSceneEventDispatchState;
+    struct SceneEventDispatchState *controller = gSceneEventDispatchState;
     if (controller == 0)
         return -1;
     if (controller->advance != 0)
@@ -286,7 +285,7 @@ u32 Trigger_ConsumePending(void *latch, u32 trigger)
 
 int SceneMessages_FindScript(int id)
 {
-    struct SceneMessages *controller = (struct SceneMessages *)gSceneEventDispatchState;
+    struct SceneEventDispatchState *controller = gSceneEventDispatchState;
     int index;
     if (!controller)
         return 0;
@@ -300,7 +299,7 @@ s32 SceneMessages_Send(struct SceneEventCommand *message)
 {
     s32 result;
     if (gSceneEventDispatchState)
-        result = SceneMessages_Enqueue((struct SceneMessages *)gSceneEventDispatchState, message);
+        result = SceneMessages_Enqueue(gSceneEventDispatchState, message);
     else
         result = -1;
     return result;
@@ -308,7 +307,7 @@ s32 SceneMessages_Send(struct SceneEventCommand *message)
 
 int SceneMessages_ScriptStart(void)
 {
-    struct SceneMessages *controller = (struct SceneMessages *)gSceneEventDispatchState;
+    struct SceneEventDispatchState *controller = (struct SceneEventDispatchState *)gSceneEventDispatchState;
     struct SceneMessageReceiver *self;
     u8 *scriptCount;
     int idCount;
@@ -353,7 +352,7 @@ int SceneMessages_ScriptStart(void)
 
 int SceneMessages_Stop(void)
 {
-    struct SceneMessages *controller = (struct SceneMessages *)gSceneEventDispatchState;
+    struct SceneEventDispatchState *controller = gSceneEventDispatchState;
     int result;
     if (controller) {
         controller->active = 0;
@@ -373,7 +372,7 @@ int SceneMessages_Stop(void)
 
 int SceneMessages_ConsumeSignal(void)
 {
-    struct SceneMessages *controller = (struct SceneMessages *)gSceneEventDispatchState;
+    struct SceneEventDispatchState *controller = gSceneEventDispatchState;
     if (!controller || !controller->signal)
         return -1;
     controller->signal = 0;
@@ -383,11 +382,8 @@ int SceneMessages_ConsumeSignal(void)
 
 int SceneMessages_IsActive(void)
 {
-    struct SceneMessages *controller = (struct SceneMessages *)gSceneEventDispatchState;
-    int result;
+    struct SceneEventDispatchState *controller = gSceneEventDispatchState;
     if (!controller || controller->active != 1)
-        result = 0;
-    else
-        result = 1;
-    return result;
+        return 0;
+    return 1;
 }

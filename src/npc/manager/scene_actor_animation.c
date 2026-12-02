@@ -119,12 +119,12 @@ int Actor_UpdateVisibilityAndShadow(void *unused, struct SceneActor *actor)
     return result;
 }
 
-int Actor_SetMirroredFourWayAnimation(struct SceneActor *actor, int a, int b, int stride, int c,
-                                      int d)
+int Actor_SetMirroredFourWayAnimation(struct SceneActor *actor, int animation, int mode, int stride,
+                                      int sequenceFlags, int keyframeFlags)
 {
-    void *draw = &actor->drawable.common.kind;
+    struct DisplayAnimation *display = &actor->drawable.common;
     int direction, flip;
-    if (actor->drawable.common.kind == 1) {
+    if (display->kind == 1) {
         if (actor->facing4 > 1) {
             direction = 3 - actor->facing4;
             flip = 1;
@@ -136,7 +136,7 @@ int Actor_SetMirroredFourWayAnimation(struct SceneActor *actor, int a, int b, in
         direction = actor->facing4 == 1 || actor->facing4 == 2 ? stride : 0;
         flip = actor->facing4 > 1;
     }
-    return DisplayAnimation_SetEntry(draw, a, direction, flip, b, c, d);
+    return DisplayAnimation_SetEntry(display, animation, direction, flip, mode, sequenceFlags, keyframeFlags);
 }
 
 int Actor_SetFourWayAnimation(struct SceneActor *actor, int a, int b, int c, int d, int e)
@@ -490,19 +490,19 @@ s32 Packet_QueueFromScript(void)
 {
     struct SceneActorManager *queue = gSceneActorListManager;
     struct SceneActorPacket *packet;
-    if (!queue || queue->count[queue->count[queue->buffer]] > 7)
+    if (!queue || queue->count[queue->count[queue->buffer]] >= SCENE_ACTOR_PACKETS_PER_BUFFER)
         return -1;
     packet = &queue->packets[queue->buffer][queue->count[queue->buffer]];
     packet->id = Script_GetKeywordValue('n', 0);
     packet->kind = Script_GetKeywordValue('k', 0);
-    packet->zero = 0;
+    packet->trigger = 0;
     packet->reserved = Script_GetKeywordValue('f', 0);
     packet->command = Script_GetKeywordValue('a', 0);
     packet->count = 0;
     if (Script_SeekToKeyword('p')) {
         while (Script_GetPc()) {
             packet->args[packet->count++] = Script_GetValue();
-            if (packet->count > 7)
+            if (packet->count >= SCENE_ACTOR_PACKET_ARGUMENTS)
                 break;
         }
     }
@@ -527,16 +527,16 @@ int Actor_BeginScriptControl(void)
     struct SceneActor *actor;
     if (!gSceneActorListManager)
         return -1;
-    actor = Actor_FindById(gSceneActorListManager, Script_GetKeywordValue(0x6e, 0));
+    actor = Actor_FindById(gSceneActorListManager, Script_GetKeywordValue('n', 0));
     if (!actor)
         return -1;
-    if (Script_SeekToKeyword(0x64)) {
+    if (Script_SeekToKeyword('d')) {
         int value = Script_GetValue();
         actor->body.direction = value;
         actor->facing8 = SceneFacing_EightWay(value);
         actor->facing4 = SceneFacing_FourWay(value);
     }
-    if (Script_SeekToKeyword(0x72)) {
+    if (Script_SeekToKeyword('r')) {
         actor->routeId = Script_GetValue();
         actor->routeMode = Script_GetValue();
         actor->routePoint = Script_GetValue();
@@ -544,19 +544,19 @@ int Actor_BeginScriptControl(void)
                              (u8)actor->routePoint);
         Path_GetPointPosition(&actor->body.position, actor->route.point, actor->routePoint);
     }
-    if (Script_SeekToKeyword(0x62)) {
+    if (Script_SeekToKeyword('b')) {
         actor->modeA = Script_GetValue();
         actor->modeB = Script_GetValue();
         actor->modeValue = Script_GetValue();
     }
-    if (Script_SeekToKeyword(0x74))
+    if (Script_SeekToKeyword('t'))
         actor->script = Script_GetValue();
-    if (Script_SeekToKeyword(0x48)) {
+    if (Script_SeekToKeyword('H')) {
         actor->interaction.turning.firstDirection = Script_GetValue();
         actor->interaction.turning.secondDirection = Script_GetValue();
         actor->interaction.turning.turnState = 255;
     }
-    if (Script_SeekToKeyword(0x75))
+    if (Script_SeekToKeyword('u'))
         actor->enabled = Script_GetValue();
     if (actor->routeId >= 0)
         Actor_SetScriptState(actor, SceneCharacter_GetPathNodeState(actor));

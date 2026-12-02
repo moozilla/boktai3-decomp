@@ -1,8 +1,5 @@
 #include "global.h"
 #include "player/player.h"
-struct BurstPosition {
-    u32 x : 16, y : 16, z : 16, pad : 16;
-};
 u32 Player_ConsumeStateEntry(struct Player *);
 s32 Player_CanSpendSharedResource(struct Player *, s32);
 void *SpiralBurst_Create(struct Player *, void *);
@@ -22,9 +19,9 @@ void Player_UpdateSpiralBurst(struct Player *p)
 {
     if (p->tetherMode != 0x11) {
         if (Player_CanSpendSharedResource(p, 2)) {
-            struct BurstPosition pos;
+            struct SceneVec pos;
             s32 angle;
-            pos = *(struct BurstPosition *)&p->position;
+            pos = p->position;
             angle = ((p->facing + 5) & 7) << 5;
             pos.x += scale(gUnk_086149C4[(angle + 64) & 255] * 150);
             pos.z += scale(gUnk_086149C4[angle] * 150);

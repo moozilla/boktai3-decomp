@@ -1,8 +1,8 @@
-#include "global.h"
+#include "npc/story_character/scene_character.h"
 
-u32 SceneMessages_UnregisterReceiver(u8 *);
+u32 SceneMessages_UnregisterReceiver(void *);
 
-u32 StoryCharacter_OnUnregisterReceiver(u32 a, u8 *b)
+u32 StoryCharacter_OnUnregisterReceiver(u32 a, struct SceneNpc *actor)
 {
-    return SceneMessages_UnregisterReceiver(b + 0x168);
+    return SceneMessages_UnregisterReceiver(&actor->receiver);
 }

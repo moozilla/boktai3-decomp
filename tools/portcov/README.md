@@ -99,6 +99,13 @@ battery reference is the header adjustment made by Autopilot.
 Use `{"erased":true,"sha256":"…"}` to supply both engines with the same
 explicit EEPROM contents. This generates 8 KiB of `FF` bytes and checks
 the committed digest before replay.
+Named battery derivations require their documented checkpoint, a pinned
+derived digest, and a paired stage witness. The paired procedure notes
+describe `dark-loans-overdue` (0032), `hresvelgr-return` (0023),
+`octopus-slime-branch` (0038), `count-purification` (0016),
+`nidhoggr-rematch` (0045), `ratatosk-rematch` (0065),
+`ancient-tree-south-entry` (0021), `white-forest-dog-branch` (0031), and
+`trinity-release` (0030), and `vanargand-dream-arena` (0001).
 `skipPollFrames` lists the zero-based video frames with no input poll.
 `tickKeyRuns` can supply the recorded poll inputs directly as pairs of
 `[keyMask, inputPollCount]`, as in the checkpoint recordings.
@@ -129,6 +136,40 @@ The runner invokes that GCL procedure with no arguments at the next entry
 to `TaskSystem_RunFrame` after the indicated zero-based input poll. Commands
 at the same boundary run in list order. Use a procedure that returns within
 the scheduler boundary, and leave at least one later input poll in the movie.
+
+A scalar call adds `"args": [4]`, with up to 16 signed 32-bit values. It
+requires a `stageWitness` with a single command, a zero-based `closeTick`
+and three expected projections. For example, the Sealed Prison witness uses
+`"before": {"scene": 2698, "story": 2}` at the command's input poll,
+`"after": {"scene": 2698, "story": 4}` at the close, and
+`"without": {"scene": 2698, "story": 2}` at the same close in the
+command-omitted control. Each projection needs `scene` and can also assert
+`story`, `life` (saved life), `playerLife`, `position` as player
+`[x, y, z]`, or the `storedEnergy` HUD gauge
+as `[current, maximum]`. When requested, the two engines compare that gauge
+from the staging poll through the closing poll. `sceneBody` selects a
+registered body as `[id, mode, [x, y, z]]`. Use `null` as the third
+element to require absence. All three projections must select the same
+body. Each engine walks its own registry, requires a valid list and rejects
+duplicate matches. The optional body observation covers the same poll range
+as the gauge. `warpCircleLift` checks the active circle's sprite lift in
+world units (0–24), or `null` when the circle is absent. `resultMenu`
+checks the forge Result Menu's `[equipmentSlot, consumableSlot, phaseFrame]`
+through the same range. It uses `null` when the task is absent and rejects
+duplicate live tasks. `headForeground` checks the Vanargand Head's native
+foreground sprite as `[enabled, x, y]` in screen coordinates, or `null`
+when its singleton slot is empty. `pileDriverSprite` checks the active,
+enabled outdoor Pile Driver sprite as `[frame, x, y, z]` in world
+coordinates, or `null` when that sprite is unavailable. `fadeLevels` checks
+the live background and object color fade levels as `[background, object]`
+on each poll in the same range. `stageIcon` checks the displayed stage
+icon as `[revealFrame, revealedIndicators]`, or `null` when the icon
+is unavailable. Give the original
+caller and argument provenance in a linked worker note. The replay requires matching
+loaded procedure context, argument words, single entry and synchronous
+return on both engines. It boots both again with the same battery and inputs
+for the command-omitted control.
+
 A movie with controller and sensor inputs from an ordinary battery or erased
 EEPROM supplies ordinary play evidence. Testbench operations that execute only
 on the port are port-only evidence.

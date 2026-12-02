@@ -1,0 +1,10 @@
+{
+  "save": {"checkpoint": "0010", "sha256": "09832cb019cc48cfcd265ee719643f092374b9024a32f06d76bc9d8721fefd95"},
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "solar": [],
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 300], [160, 45], [0, 85], [128, 24], [144, 24], [128, 24], [144, 24], [80, 16], [144, 12], [128, 96], [32, 16], [128, 12], [144, 36], [0, 80], [144, 24], [0, 36], [144, 31], [0, 36], [80, 23], [0, 45]],
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 300], [160, 45], [0, 85], [128, 24], [144, 24], [128, 24], [144, 24], [80, 16], [144, 12], [128, 96], [32, 16], [128, 12], [144, 36], [0, 80], [144, 24], [0, 36], [144, 31], [0, 36], [80, 23], [0, 45]],
+  "outcome": {"observer": "lifeless-town-switch-v1", "samples": [{"tick": 2182, "scene": 3043, "firstPlate": 0, "secondPlate": 0, "firstPlateId": 65469, "secondPlateId": 65470, "firstPlateFlags": 1, "secondPlateFlags": 1}, {"tick": 2242, "scene": 3043, "firstPlate": 1, "secondPlate": 0, "firstPlateId": 65469, "secondPlateId": 65470, "firstPlateFlags": 2, "secondPlateFlags": 1}, {"tick": 2309, "scene": 3043, "firstPlate": 0, "secondPlate": 1, "firstPlateId": 65469, "secondPlateId": 65470, "firstPlateFlags": 1, "secondPlateFlags": 2}, {"tick": 2377, "scene": 3043, "firstPlate": 0, "secondPlate": 0, "firstPlateId": 65469, "secondPlateId": 65470, "firstPlateFlags": 1, "secondPlateFlags": 1}]}
+}

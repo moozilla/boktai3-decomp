@@ -1,4 +1,5 @@
 #include "player/player.h"
+#include "scene/terrain/terrain_collision.h"
 #include "engine/engine.h"
 #include "scene/collision/contact_position.h"
 
@@ -16,7 +17,7 @@ u32 Player_IsStatusBit4ActionActive(u32);
 struct ContactPosition *TetherActor_GetPosition(void);
 void Sound_PlaySong(u32);
 void ActorSequence_Begin(void *, s32, s32);
-static inline u8 *properties(struct ContactPosition *position)
+static inline const struct TerrainCell *properties(struct ContactPosition *position)
 {
     s32 x = position->x >> 8, z = position->z >> 8;
     s32 cell;
@@ -30,7 +31,7 @@ static inline u8 *properties(struct ContactPosition *position)
         p += 4;
     else
         p = gTerrainMap->cells + 12 + cell * 4;
-    return p;
+    return (const void *)p;
 }
 static inline s32 absolute(s32 v)
 {
@@ -40,8 +41,8 @@ static inline s32 absolute(s32 v)
 }
 u32 Player_TestTetherTarget(struct Player *actor, struct ContactPosition *candidate)
 {
-    u8 *p = properties(candidate);
-    u32 flags = *(u16 *)(p + 2);
+    const struct TerrainCell *cell = properties(candidate);
+    u32 flags = cell->flags;
     s32 height, surface;
     struct ContactPosition *target;
     if (flags & 1)
@@ -52,9 +53,9 @@ u32 Player_TestTetherTarget(struct Player *actor, struct ContactPosition *candid
         if (flags & 0x40)
             return 0;
     }
-    p = properties(candidate);
-    surface = *p >> 4;
-    height = (*p & 15) << 8;
+    cell = properties(candidate);
+    surface = cell->shapeAndHeight >> 4;
+    height = (cell->shapeAndHeight & 15) << 8;
     switch (surface) {
         case 1:
             height -= (u8)candidate->z;

@@ -10,7 +10,7 @@ void LinkMenu_ShowReadyMessage(void);
 s32 SessionMenu_RunEventScript(struct AreaEffectLinkState *p)
 {
     if (LinkSession_ConsumeStateEntry(p))
-        Script_Call(p->menuEventScript, 0);
+        Script_Call(p->configuration.menu.menuEventScript, 0);
     if (LinkSession_CheckSessionReady(p) < 0) {
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
         return -1;

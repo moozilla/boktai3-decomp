@@ -32,6 +32,12 @@ FIXTURES = Path('port/tests/verify-movies.json')
 STOP = Path('build/STOP')
 PROJECTION = 'portcov-v3'
 BASELINE = (('Function symbols', 11384, 6756, 4705), ('C progress', 11810, 6847, 4753))
+DERIVATION_CHECKPOINTS = {
+    'dark-loans-overdue': '0032', 'hresvelgr-return': '0023', 'octopus-slime-branch': '0038',
+    'count-purification': '0016', 'nidhoggr-rematch': '0045', 'ratatosk-rematch': '0065',
+    'ancient-tree-south-entry': '0021', 'white-forest-dog-branch': '0031', 'trinity-release': '0030',
+    'vanargand-dream-arena': '0001',
+}
 
 
 @dataclass(frozen=True)
@@ -161,9 +167,18 @@ def save_for(spec, bank):
         data = b'\xff' * 8192
     else:
         label = checkpoint = spec['checkpoint']
-        data = (BANK / f'{checkpoint}.sav').read_bytes()
+        original = BANK / f'{checkpoint}.sav'
+        data = original.read_bytes()
         if hashlib.sha256(data).hexdigest() != bank[checkpoint]['sha256']:
             raise ValueError(f'Generated bank save {checkpoint} differs from the committed digest')
+        if 'derivation' in spec:
+            derivation = spec['derivation']
+            if not isinstance(derivation, str) or DERIVATION_CHECKPOINTS.get(derivation) != checkpoint or 'sha256' not in spec:
+                raise ValueError('A battery derivation requires its documented checkpoint and a pinned digest')
+            with tempfile.TemporaryDirectory(dir=WORK) as scratch:
+                output = Path(scratch) / 'battery.sav'
+                run(sys.executable, 'tools/assets/saves.py', 'derive', derivation, str(original), str(output))
+                data = output.read_bytes()
         if 'solarBaseline' in spec:
             data = spec['solarBaseline'].to_bytes(4, 'big') + data[4:]
     digest = hashlib.sha256(data).hexdigest()
@@ -198,10 +213,12 @@ def recipes(bank):
             continue
         source = read_json(path)
         spec = source.pop('save')
-        stage_commands(source)
+        commands = stage_commands(source)
+        if spec and 'derivation' in spec and (len(commands) != 1 or 'stageWitness' not in source):
+            raise ValueError('A derived battery requires a paired stage witness')
         save = save_for(spec, bank) if spec else None
         yield {'id': f'auto/{path.stem}', 'kind': 'movie', 'movie': source,
-               'batteryStaged': bool(spec and 'solarBaseline' in spec),
+               'batteryStaged': bool(spec and ('solarBaseline' in spec or 'derivation' in spec)),
                'save': str(save) if save else None, 'checkpoint': spec.get('checkpoint') if spec else None}, [path, *([save] if save else [])]
     recordings = read_json(FIXTURES)
     for name, case in recordings['cases'].items():
@@ -245,6 +262,8 @@ def movie_prefix(recipe, tick):
     }
     if 'commands' in movie:
         prefix['commands'] = [cmd for cmd in movie['commands'] if cmd['afterTick'] < tick]
+        if not prefix['commands']:
+            prefix.pop('stageWitness', None)
     if frame_count != sum(n for _, n in movie['keyRuns']):
         prefix.pop('outcome', None)
     return {**recipe, 'id': f'{recipe["id"]}/through-{tick}', 'movie': prefix}

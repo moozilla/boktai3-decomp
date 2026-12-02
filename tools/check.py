@@ -48,11 +48,11 @@ def elf_symbols():
         p = ln.split()
         if len(p) == 8 and p[0][:-1].isdigit() and p[6] != "UND":
             syms[p[7]] = (int(p[1], 16), p[3])
-    # functions named since that build (a worktree's ELF is a clone of the base's)
+    # The worktree ELF can predate a rename or a name reused at another address.
+    # The current function inventory owns those bindings.
     with open(os.path.join(ROOT, "symbols", "functions.csv"), newline="") as f:
         for r in csv.DictReader(f):
-            if r["name"] not in syms:
-                syms[r["name"]] = (int(r["addr"], 16) | (r["mode"] == "thumb"), "FUNC")
+            syms[r["name"]] = (int(r["addr"], 16) | (r["mode"] == "thumb"), "FUNC")
     return syms
 
 

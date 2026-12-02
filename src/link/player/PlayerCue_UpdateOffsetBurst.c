@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "scene/collision/contact_swarm.h"
 #include "engine/math/scene_vec.h"
 #include "player/cutscene/player_cue_sequence.h"
@@ -13,7 +14,7 @@ void PlayerCue_UpdateOffsetBurst(struct Player *p)
     if (p->tetherMode != 4) {
         struct ContactPosition pt;
         u32 ang;
-        pt = *(struct ContactPosition *)&p->position;
+        pt = PlayerCue_Coordinates(p)->position;
         ang = ((p->facing + 5) & 7) << 5;
         pt.x += VanargandProjectile_Scale(gUnk_086149C4[(ang + 0x40) & 0xff] * 64);
         pt.y += 0x40;
@@ -22,7 +23,7 @@ void PlayerCue_UpdateOffsetBurst(struct Player *p)
         Player_EmitPositionEffect(p, &p->position, 1, 1, &pt, 0, 0x3A1);
     }
     Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.sideResource, 0, p->heading, p->side);
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&p->secondaryDrawFlags,
+    PlayerCue_StepSequence(&PlayerCue_Coordinates(p)->secondarySprite,
                            &p->cueCollider.sequence);
     p->tetherFrame++;
     if (p->tetherFrame > 0xf)

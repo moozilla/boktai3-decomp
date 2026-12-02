@@ -3,7 +3,7 @@
 #include "objects/pile_driver/pile_driver_rig.h"
 void PileDriverRig_TickResourceDrain(struct PileDriverRig *rig)
 {
-    struct SceneRigParentView *parent = (void *)rig->parent;
+    struct PileDriver *parent = rig->parent;
     s32 count = PileDriverRig_GetActiveCount(rig), mode = PileDriverRig_GetParentMode(rig);
     if (count > 0 && mode > 0) {
         s32 rate = 0, drain = 0;
@@ -33,15 +33,12 @@ void PileDriverRig_TickResourceDrain(struct PileDriverRig *rig)
             gGameState->unk618 = 0;
         else
             gGameState->unk618 -= drain;
-        {
-            u32 stage = gPileDriver->warningStage;
-            if (stage == 0 && gGameState->unk618 <= gGameState->unk61C >> 2) {
-                gPileDriver->warningStage = 1;
-                if (gPileDriver->warningSounds[gPileDriver->warningStage])
-                    Sound_PlaySong(gPileDriver->warningSounds[gPileDriver->warningStage]);
-                ScreenTransition_SendCommand(0, 4, 31, 31, 31, 8191, 0);
-                PileDriver_CallPendingScript(gPileDriver, 4);
-            }
+        if (gPileDriver->warningStage == 0 && gGameState->unk618 <= gGameState->unk61C >> 2) {
+            gPileDriver->warningStage = 1;
+            if (gPileDriver->warningSounds[gPileDriver->warningStage])
+                Sound_PlaySong(gPileDriver->warningSounds[gPileDriver->warningStage]);
+            ScreenTransition_SendCommand(0, 4, 31, 31, 31, 8191, 0);
+            PileDriver_CallPendingScript(gPileDriver, 4);
         }
     }
 }

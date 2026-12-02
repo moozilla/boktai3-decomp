@@ -1,0 +1,30 @@
+{
+  "save": {
+    "checkpoint": "0031",
+    "derivation": "white-forest-dog-branch",
+    "sha256": "2a63b77a0cc4d7cbe942b53a9ffac47497fe0af3a7a9705b9ba73859a399a7f6"
+  },
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 24]],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 24]],
+  "commands": [{"afterTick": 1400, "op": "callproc", "procedure": 1501, "args": [313, 1, 1, 0, 1, 0]}],
+  "stageWitness": {
+    "closeTick": 1412,
+    "before": {
+      "scene": 4017,
+      "story": 103,
+      "sceneBody": [313, 4, null]
+    },
+    "after": {
+      "scene": 4017,
+      "story": 103,
+      "sceneBody": [313, 4, [1920, 256, 1664]]
+    },
+    "without": {
+      "scene": 4017,
+      "story": 103,
+      "sceneBody": [313, 4, null]
+    }
+  }
+}

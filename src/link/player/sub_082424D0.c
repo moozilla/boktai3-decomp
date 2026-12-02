@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "global.h"
 #include "player/player.h"
 u32 Player_GetSecondaryActionFlags(struct Player *, u16);
@@ -41,6 +42,6 @@ void sub_082424D0(struct Player *p)
     else
         ActorShadow_Enable(p->shadow);
     p->position.y += p->actionCountdown;
-    p->animation.position = *(struct ContactPosition *)&p->position;
+    p->animation.position = PlayerCue_Coordinates(p)->position;
     p->animation.position.y += p->terrainRecoveryCounter;
 }

@@ -4,7 +4,7 @@ void DisplayAnimation_ClearFlags(void *, u32);
 s32 DisplayAnimation_SetPalette(void *, u32, u32, u32);
 void Sound_PlaySong(u32);
 s32 __divsi3(s32, s32);
-void sub_081FED40(s32);
+void SunOrb_BeginSlotContraction(s32);
 static inline s32 Interpolate(s32 start, s32 end, s32 tick, s32 duration)
 {
     s32 delta;
@@ -75,7 +75,7 @@ void StoryCharacter_RunPaletteFlashSequence(u32 a, struct SceneActor *p, s32 a2)
             } else {
                 DisplayAnimation_SetPalette(&p->drawable.common, 0x40, 0x40, 0);
                 DisplayAnimation_ClearFlags(&p->drawable.common, 2);
-                sub_081FED40(effects[1]);
+                SunOrb_BeginSlotContraction(effects[1]);
                 p->animationPhase++;
                 SceneActor_SetFlags(p, 0x100);
             }

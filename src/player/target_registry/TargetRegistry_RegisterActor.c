@@ -7,7 +7,7 @@ static inline void andm(u32 *a, u32 m)
     *a &= m;
 }
 
-s32 TargetRegistry_RegisterActor(struct MotionTarget *entry, struct SceneBody *target,
+s32 TargetRegistry_RegisterActor(struct MotionTarget *entry, struct SceneActorBody *target,
                                  s32 (*onTarget)(void *, s32, s32))
 {
     struct MotionTargets *list = gSceneLinkList;

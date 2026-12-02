@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "global.h"
 #include "player/player.h"
 #include "engine/engine_globals.h"
@@ -12,7 +13,7 @@ void ActorShadow_Disable(void *);
 void ActorShadow_Enable(void *);
 void ActorDebris_Show(void *);
 void ActorDebris_Hide(void *);
-void PlayerEffect_SetPaletteSource(void *, u32, u32);
+void PlayerEffect_SetPaletteSource(void *, u32, void *);
 
 void Player_ApplyControlPresentation(struct Player *p)
 {
@@ -51,11 +52,11 @@ void Player_ApplyControlPresentation(struct Player *p)
     if (Player_GetControlFlags(p, 256) && !Player_GetControlFlags(p, 1)) {
         ActorDebris_Show(p->actionDisplay);
         PlayerEffect_SetPaletteSource(p->actionDisplay, p->animation.paletteBank,
-                                      (u32)p->animation.palette);
+                                      p->animation.palette);
     } else
         ActorDebris_Hide(p->actionDisplay);
     p->position.y += p->actionCountdown;
-    p->animation.position = *(struct ContactPosition *)&p->position;
+    p->animation.position = PlayerCue_Coordinates(p)->position;
     p->animation.position.x += p->formCueParameterA;
     p->animation.position.y += p->terrainRecoveryCounter;
     p->animation.position.z += p->formCueParameterB;

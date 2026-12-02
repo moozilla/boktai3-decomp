@@ -15,6 +15,12 @@
 #define LINK_SELECTION_SELECTED 0x1800
 #define LINK_SELECTION_CHOICE   0x2C00
 
+#define LINK_SELECTION_WAIT_FOR_PEERS         0x0400
+
+#define LINK_SELECTION_ACK_EMPTY_SLOTS        0x23
+
+#define LINK_SELECTION_ACK_CONFIRMATION       2
+
 static inline u8 LinkSelection_IsReady(u32 value, u32 mask)
 {
     if ((value & mask) == LINK_SELECTION_READY)

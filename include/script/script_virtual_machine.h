@@ -22,14 +22,39 @@
  * one packed word per procedure: low 24 bits an offset from `body`, high byte
  * metadata (returned by Script_GetProcedure). `mainBlock` is the bytecode run
  * when no entry procedure is selected (Script_RunMainBlock). */
+union ScriptProcedureEntry {
+    u32 packed;
+    struct {
+        u8 offsetBytes[3];
+        u8 metadata;
+    } bytes;
+};
+
+enum { SCRIPT_PROCEDURE_OFFSET_MASK = 0xFFFFFF };
+
 struct ScriptProcedureTable {
-    u32 *entries;
+    const union ScriptProcedureEntry *entries;
     u32 count;
     u8 *body;
     u8 *mainBlock;
 };
 /* 0x02000438 */
 extern struct ScriptProcedureTable gScriptProcedureTable;
+
+struct ScriptSectionBases {
+    u8 *base;
+    u8 *stringOffsets;
+    u8 *stringData;
+    u8 *sectionThree;
+};
+
+struct ScriptSavedContext {
+    struct ScriptProcedureTable procedures;
+    struct ScriptSectionBases sections;
+};
+
+void Script_SaveContext(struct ScriptSavedContext *context);
+void Script_RestoreContext(const struct ScriptSavedContext *context);
 
 /* A registered table of native script commands (gScriptCommandTables is the head of
  * the list). Script_ExecuteNativeCommand looks a command id up by key and
@@ -146,7 +171,18 @@ u8 *GameState_GetBackupVariableBase(void);
 
 void Script_ClearLocalVariables(void);
 
-/* ---- Script variables ------------------------------------------------------ */
+/* Descriptor bits used to select variable storage and array addressing. */
+enum {
+    SCRIPT_VAR_REGION_MASK = 0xF00000,
+    SCRIPT_VAR_REGION_GAME_STATE = 0x800000,
+    SCRIPT_VAR_REGION_LOCAL = 0x100000,
+    SCRIPT_VAR_REGION_OFFSET_MASK = 0xFFFF,
+    SCRIPT_VAR_ADDRESSING_MASK = 0xF0,
+    SCRIPT_VAR_INDEXED = 0x20,
+    SCRIPT_VAR_TYPE_MASK = 0xF
+};
+
+ /* ---- Script variables ------------------------------------------------------ */
 
 void Script_ReadTypedVariable(u8 *base, s32 descriptor, s32 index, s32 *value);
 void Script_WriteTypedVariable(u8 *base, s32 descriptor, s32 index, s32 value);
@@ -159,6 +195,13 @@ u8 *Script_BackupVariableOperand(u8 *p);
 s32 Script_ReadBackupVariableOperand(u8 *p);
 
 /* ---- Control flow commands -------------------------------------------------- */
+
+enum {
+    SCRIPT_JIS_FIRST_ROW = 0x21,
+    SCRIPT_SJIS_FIRST_LEAD_BYTE = 0x81,
+    SCRIPT_SJIS_LAST_LOW_LEAD_BYTE = 0x9F,
+    SCRIPT_SJIS_LEAD_BYTE_GAP = 0x40
+};
 
 void Script_ConvertTextToShiftJis(u8 *output, u8 *input);
 u8 *Script_SelectConditionalBlock(u8 *p);

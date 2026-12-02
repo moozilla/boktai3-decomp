@@ -38,7 +38,6 @@ u8 *Script_LookupResource(u8 *base, u32 unused, u16 key, u16 context)
 u32 Script_LookupArchive(u32 key, struct ScriptArchiveEntry *tbl, s32 lo, s32 hi)
 {
     s32 mid;
-    struct ScriptArchiveEntry *e;
     while (lo < hi) {
         mid = (lo + hi) >> 1;
         if (tbl[mid].key < key)
@@ -46,9 +45,8 @@ u32 Script_LookupArchive(u32 key, struct ScriptArchiveEntry *tbl, s32 lo, s32 hi
         else
             hi = mid;
     }
-    e = (struct ScriptArchiveEntry *)((lo << 3) + (u32)tbl);
-    if (e->key == key)
-        return e->value;
+    if (tbl[lo].key == key)
+        return tbl[lo].value;
     return 0;
 }
 
@@ -134,8 +132,8 @@ u8 *Script_DecodePacket(u8 *p, u32 *length)
             return p + 3;
         }
         case 15: {
-            u8 *q = p + 1;
-            *length = (q[2] << 16) | (q[1] << 8) | p[1];
+            u8 *payload = p + 1;
+            *length = (payload[2] << 16) | (payload[1] << 8) | payload[0];
             return p + 4;
         }
         default:
@@ -282,19 +280,19 @@ u32 Script_GetCallArgument(s32 n)
     if (!n)
         return gScriptVm.result;
     else {
-        u32 *e = (u32 *)gScriptVm.argSp[-1];
-        return ((u32 *)e[1])[n - 1];
+        const struct ScriptUtilityArguments *args = (const void *)gScriptVm.argSp[-1];
+        return args->values[n - 1];
     }
 }
 
-u32 Script_GetStackArgument(s32 n)
+u32 Script_GetStackArgument(s32 depth)
 {
-    return *(u32 *)((u8 *)gScriptVm.argSp - (n * 4 + 4));
+    return *(gScriptVm.argSp - (depth + 1));
 }
 
-void Script_SetStackArgument(s32 n, u32 v)
+void Script_SetStackArgument(s32 depth, u32 value)
 {
-    *(u32 *)((u8 *)gScriptVm.argSp - (n * 4 + 4)) = v;
+    *(gScriptVm.argSp - (depth + 1)) = value;
 }
 
 void Script_ResetKeywordStack(void)
@@ -365,12 +363,10 @@ s32 Script_ReadValue(const void *p)
 s32 Script_ReadVector32(u8 *p, s32 *destination)
 {
     s32 type, value;
-    s32 *vector;
     s32 count;
-    vector = destination;
     for (count = 0; count < 3; count++) {
         p = Script_DecodeOperand(p, &type, &value);
-        vector[count] = value;
+        destination[count] = value;
     }
     gScriptVm.pc = p;
     return 0;
@@ -379,12 +375,10 @@ s32 Script_ReadVector32(u8 *p, s32 *destination)
 s32 Script_ReadVector16(u8 *p, s16 *destination)
 {
     s32 type, value;
-    s16 *vector;
     s32 count;
-    vector = destination;
     for (count = 0; count < 3; count++) {
         p = Script_DecodeOperand(p, &type, &value);
-        vector[count] = value;
+        destination[count] = value;
     }
     gScriptVm.pc = p;
     return 0;
@@ -482,8 +476,7 @@ s32 Script_GetStringRef(void)
 
 s32 Script_GetKeywordValue(s32 keyword, s32 defaultValue)
 {
-    u8 k = keyword;
-    if (Script_SeekToKeyword(k) != 0)
+    if (Script_SeekToKeyword((u8)keyword) != 0)
         return Script_ReadValue(Script_GetPc());
     return defaultValue;
 }
@@ -573,9 +566,9 @@ u8 *Script_GetProcedure(u32 id, u32 *out)
 {
     u32 idx = (id & 0x7FFFFFFF) - 1;
     struct ScriptProcedureTable *t = &gScriptProcedureTable;
-    u32 *e = t->entries + idx;
-    *out = ((u8 *)e)[3];
-    return t->body + (e[0] & 0xFFFFFF);
+    const union ScriptProcedureEntry *entry = t->entries + idx;
+    *out = entry->bytes.metadata;
+    return t->body + (entry->packed & SCRIPT_PROCEDURE_OFFSET_MASK);
 }
 
 s32 Script_Call(u32 id, void *b)
@@ -631,8 +624,8 @@ static inline u32 read_word(u8 *p)
 
 u8 *Text_LookupString(s32 id)
 {
-    u32 offset = read_word(gScriptSectionBases[1] + id * 4);
-    return gScriptSectionBases[2] + (offset & 0x7FFFFFFF);
+    u32 offset = read_word(gScriptSectionBases.stringOffsets + id * 4);
+    return gScriptSectionBases.stringData + (offset & 0x7FFFFFFF);
 }
 
 s32 Script_LoadScript(u8 *p)
@@ -643,12 +636,12 @@ s32 Script_LoadScript(u8 *p)
     gSaveStateSignature = read_word(p);
     p += 4;
     base = (u8 *)Script_ReadProcTable((u32 *)p, &count);
-    ctx->entries = (u32 *)p;
+    ctx->entries = (const void *)p;
     ctx->count = count;
-    gScriptSectionBases[0] = base;
-    gScriptSectionBases[1] = base + read_word(base + 4);
-    gScriptSectionBases[2] = base + read_word(base + 8);
-    gScriptSectionBases[3] = base + read_word(base + 12);
+    gScriptSectionBases.base = base;
+    gScriptSectionBases.stringOffsets = base + read_word(base + 4);
+    gScriptSectionBases.stringData = base + read_word(base + 8);
+    gScriptSectionBases.sectionThree = base + read_word(base + 12);
     base += read_word(base);
     ctx->body = base + 4;
     ctx->mainBlock = (u8 *)(read_word(base) + (u32)base) + 8;
@@ -659,31 +652,19 @@ s32 Script_LoadScript(u8 *p)
 
 u8 *Script_GetSectionThreeData(void)
 {
-    return gScriptSectionBases[3] + 4;
+    return gScriptSectionBases.sectionThree + 4;
 }
 
-/* Script_SaveContext: Copies the loaded script context and section pointers into caller storage */
-
-struct Block0821AEDC {
-    u32 w[4];
-};
-
-void Script_SaveContext(struct Block0821AEDC *dst)
+void Script_SaveContext(struct ScriptSavedContext *context)
 {
-    dst[0] = *(struct Block0821AEDC *)&gScriptProcedureTable;
-    dst[1] = *(struct Block0821AEDC *)&gScriptSectionBases;
+    context->procedures = gScriptProcedureTable;
+    context->sections = gScriptSectionBases;
 }
 
-/* Script_RestoreContext: Restores the loaded script context and section pointers from caller storage */
-
-struct Block0821AF04 {
-    u32 w[4];
-};
-
-void Script_RestoreContext(struct Block0821AF04 *src)
+void Script_RestoreContext(const struct ScriptSavedContext *context)
 {
-    gScriptProcedureTable = *(struct ScriptProcedureTable *)&src[0];
-    *(struct Block0821AF04 *)gScriptSectionBases = src[1];
+    gScriptProcedureTable = context->procedures;
+    gScriptSectionBases = context->sections;
 }
 
 u32 Script_ExecuteBlock(u8 *p, u32 a, u32 b)
@@ -729,12 +710,12 @@ u32 Script_RunBlock(u32 a, struct ScriptUtilityArguments *b)
     return gScriptVm.result = 0;
 }
 
-extern const u8 gUnk_08614184[];
+extern struct ScriptUtilityArguments gUnk_08614184;
 
 u32 Script_RunProcedureBlock(u32 a, const u8 *b, u32 c)
 {
     if (b == 0)
-        b = gUnk_08614184;
+        b = (const void *)&gUnk_08614184;
     if (Script_ExecuteBlock((u8 *)a, (u32)b, c) == 1)
         return gScriptVm.result;
     return gScriptVm.result = 0;
@@ -744,7 +725,7 @@ void Script_RunMainBlock(void)
 {
     u32 x;
     Script_RunBlock((u32)Script_DecodePacket(gScriptProcedureTable.mainBlock, &x),
-                    (struct ScriptUtilityArguments *)gUnk_08614184);
+                    &gUnk_08614184);
 }
 
 s32 Script_DiscardValueIfZero(void)
@@ -884,20 +865,20 @@ void Script_ReadTypedVariable(u8 *p, s32 descriptor, s32 index, s32 *value)
 
 u8 *Script_DecodeVariableValue(u8 *p, s32 *type, s32 *value)
 {
-    s32 ignored, first, index;
+    s32 operandType, elementCount, index;
     u32 descriptor = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
     u8 *base, *end;
-    *type = (descriptor >> 24) & 15;
-    if ((descriptor & 0xF00000) == 0x800000)
+    *type = (descriptor >> 24) & SCRIPT_VAR_TYPE_MASK;
+    if ((descriptor & SCRIPT_VAR_REGION_MASK) == SCRIPT_VAR_REGION_GAME_STATE)
         base = (u8 *)gGameState;
-    else if ((descriptor & 0xF00000) == 0x100000)
+    else if ((descriptor & SCRIPT_VAR_REGION_MASK) == SCRIPT_VAR_REGION_LOCAL)
         base = gScriptLocalVariables;
     else
         base = gGameVariables;
-    base += descriptor & 0xFFFF;
-    if (((descriptor >> 24) & 0xF0) == 0x20) {
-        end = Script_DecodeOperand(p + 4, &ignored, &first);
-        end = Script_DecodeOperand(end, &ignored, &index);
+    base += descriptor & SCRIPT_VAR_REGION_OFFSET_MASK;
+    if (((descriptor >> 24) & SCRIPT_VAR_ADDRESSING_MASK) == SCRIPT_VAR_INDEXED) {
+        end = Script_DecodeOperand(p + 4, &operandType, &elementCount);
+        end = Script_DecodeOperand(end, &operandType, &index);
     } else {
         index = 0;
         end = p + 4;
@@ -947,19 +928,19 @@ void Script_WriteTypedVariable(u8 *p, s32 descriptor, s32 index, s32 value)
 
 u8 *Script_AssignVariableOperand(u8 *p, s32 value)
 {
-    s32 ignored, first, index;
+    s32 operandType, elementCount, index;
     u32 descriptor = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
     u8 *base, *end;
-    if ((descriptor & 0xF00000) == 0x800000)
+    if ((descriptor & SCRIPT_VAR_REGION_MASK) == SCRIPT_VAR_REGION_GAME_STATE)
         base = (u8 *)gGameState;
-    else if ((descriptor & 0xF00000) == 0x100000)
+    else if ((descriptor & SCRIPT_VAR_REGION_MASK) == SCRIPT_VAR_REGION_LOCAL)
         base = gScriptLocalVariables;
     else
         base = gGameVariables;
-    base += descriptor & 0xFFFF;
-    if (((descriptor >> 24) & 0xF0) == 0x20) {
-        end = Script_DecodeOperand(p + 4, &ignored, &first);
-        end = Script_DecodeOperand(end, &ignored, &index);
+    base += descriptor & SCRIPT_VAR_REGION_OFFSET_MASK;
+    if (((descriptor >> 24) & SCRIPT_VAR_ADDRESSING_MASK) == SCRIPT_VAR_INDEXED) {
+        end = Script_DecodeOperand(p + 4, &operandType, &elementCount);
+        end = Script_DecodeOperand(end, &operandType, &index);
     } else {
         index = 0;
         end = p + 4;
@@ -991,14 +972,14 @@ void Script_WriteReferenceValue(struct ScriptUtilityReference *ref, s32 index, s
     u32 descriptor = (ref->descriptor[0] << 24) | (ref->descriptor[1] << 16) |
                      (ref->descriptor[2] << 8) | ref->descriptor[3];
     u8 *base;
-    if ((descriptor & 0xF00000) == 0x800000)
+    if ((descriptor & SCRIPT_VAR_REGION_MASK) == SCRIPT_VAR_REGION_GAME_STATE)
         base = (u8 *)gGameState;
-    else if ((descriptor & 0xF00000) == 0x100000)
+    else if ((descriptor & SCRIPT_VAR_REGION_MASK) == SCRIPT_VAR_REGION_LOCAL)
         base = gScriptLocalVariables;
     else
         base = gGameVariables;
-    base += descriptor & 0xFFFF;
-    if (((descriptor >> 24) & 0xF0) == 0x20)
+    base += descriptor & SCRIPT_VAR_REGION_OFFSET_MASK;
+    if (((descriptor >> 24) & SCRIPT_VAR_ADDRESSING_MASK) == SCRIPT_VAR_INDEXED)
         index += ref->index;
     Script_WriteTypedVariable(base, descriptor, index, value);
 }
@@ -1009,14 +990,14 @@ s32 Script_ReadReferenceValue(struct ScriptUtilityReference *ref, s32 index)
     u32 descriptor = (ref->descriptor[0] << 24) | (ref->descriptor[1] << 16) |
                      (ref->descriptor[2] << 8) | ref->descriptor[3];
     u8 *base;
-    if ((descriptor & 0xF00000) == 0x800000)
+    if ((descriptor & SCRIPT_VAR_REGION_MASK) == SCRIPT_VAR_REGION_GAME_STATE)
         base = (u8 *)gGameState;
-    else if ((descriptor & 0xF00000) == 0x100000)
+    else if ((descriptor & SCRIPT_VAR_REGION_MASK) == SCRIPT_VAR_REGION_LOCAL)
         base = gScriptLocalVariables;
     else
         base = gGameVariables;
-    base += descriptor & 0xFFFF;
-    if (((descriptor >> 24) & 0xF0) == 0x20)
+    base += descriptor & SCRIPT_VAR_REGION_OFFSET_MASK;
+    if (((descriptor >> 24) & SCRIPT_VAR_ADDRESSING_MASK) == SCRIPT_VAR_INDEXED)
         index += ref->index;
     Script_ReadTypedVariable(base, descriptor, index, &value);
     return value;
@@ -1095,15 +1076,15 @@ void Script_ConvertTextToShiftJis(u8 *output, u8 *input)
                     adjusted++;
             } else
                 adjusted = column - 2;
-            row = Div(row - 0x21, 2) + 0x81;
-            if (row > 0x9F)
-                row += 0x40;
+            row = Div(row - SCRIPT_JIS_FIRST_ROW, 2) + SCRIPT_SJIS_FIRST_LEAD_BYTE;
+            if (row > SCRIPT_SJIS_LAST_LOW_LEAD_BYTE)
+                row += SCRIPT_SJIS_LEAD_BYTE_GAP;
             dest[0] = row;
             dest[1] = adjusted;
             dest++;
         } else
             *dest = *src;
-        if (src[0] == 13 && src[1] == 10)
+        if (src[0] == '\r' && src[1] == '\n')
             src++;
         src++;
         dest++;
@@ -1178,7 +1159,7 @@ s32 Script_ExecuteReturn(void)
     if (p)
         gScriptVm.result = Script_GetValue();
     else
-        gScriptVm.result = (u32)p;
+        gScriptVm.result = 0;
     return 1;
 }
 
@@ -1251,11 +1232,9 @@ s32 Script_ApplyOperator(u32 operation, s32 left, s32 right)
         case 8:
             return Mod(left, right);
         case 9:
-            left <<= right;
-            return left;
+            return left << right;
         case 10:
-            left = (u32)left >> right;
-            return left;
+            return (u32)left >> right;
         case 11:
             return left == right;
         case 12:
@@ -1269,14 +1248,11 @@ s32 Script_ApplyOperator(u32 operation, s32 left, s32 right)
         case 16:
             return left >= right;
         case 17:
-            left |= right;
-            return left;
+            return left | right;
         case 18:
-            left &= right;
-            return left;
+            return left & right;
         case 19:
-            left ^= right;
-            return left;
+            return left ^ right;
         case 20:
             return left || right;
         case 21:

@@ -54,7 +54,7 @@ void CoffinBike_InitializeStyleModifiers(struct CoffinBike *p)
         link = CoffinBike_ReadStyleSession(p, &player);
         if (!link || !ValidParticipant(player))
             return;
-        payload = (struct LinkStylePayload *)(link->incomingPayload +
+        payload = (struct LinkStylePayload *)(link->configuration.menu.incomingPayload +
                                               player * sizeof(struct LinkStylePayload));
         if (!payload)
             return;

@@ -13,12 +13,12 @@ void TextWindow_StartPlayback(s32);
 s32 SceneMenu_BeginTimedMessage(struct AreaEffectLinkState *p)
 {
     if (LinkSession_ConsumeStateEntry(p)) {
-        p->unknown260[0] = 0;
-        p->unknown260[1] = 0;
+        p->configuration.menu.unknown260[0] = 0;
+        p->configuration.menu.unknown260[1] = 0;
         if (gLinkSession)
             gLinkSession->unknown52 = 1;
         p->menuTextWindow = TextWindow_Create(1, 6, 28, 6);
-        TextWindow_SetScript(p->menuTextWindow, p->menuMessageScript);
+        TextWindow_SetScript(p->menuTextWindow, p->configuration.menu.menuMessageScript);
         TextWindow_Refresh(p->menuTextWindow, 8);
         TextWindow_StartPlayback(p->menuTextWindow);
     }

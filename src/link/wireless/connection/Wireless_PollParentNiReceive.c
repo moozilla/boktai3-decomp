@@ -5,7 +5,7 @@ void Memory_Clear(void *, int);
 #include "engine/ram.h"
 void Callback_InvokeActor(void *, void *);
 void sub_08249238(void *);
-int Wireless_PollParentNiReceive(struct Engine *p)
+int Wireless_PollParentNiReceive(WirelessController *p)
 {
     int state;
     if (p->operationEntered)

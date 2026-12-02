@@ -5,18 +5,18 @@ void PileDriverRig_TickPrimarySprites(struct PileDriverRig *, u32);
 void PileDriverRig_TickSecondarySprites(struct PileDriverRig *, u32);
 void PileDriverRig_TickSprites(struct PileDriverRig *rig, u32 palette)
 {
-    rig->main.position = rig->position;
-    rig->main.position.x += 44;
-    rig->main.position.y += 64;
-    rig->main.position.z += 44;
+    rig->main.render.position = rig->position;
+    rig->main.render.position.x += 44;
+    rig->main.render.position.y += 64;
+    rig->main.render.position.z += 44;
     if (rig->state == 8) {
         s32 offset;
         offset = (ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 15) - 8;
-        rig->main.position.x += offset;
-        rig->main.position.z -= offset;
+        rig->main.render.position.x += offset;
+        rig->main.render.position.z -= offset;
     }
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)&rig->main, &rig->main.sequence);
-    AnimData_SelectPaletteBank(rig->main.graphics, palette);
+    PlayerCue_StepSequence(&rig->main.playback, &rig->main.render.sequence);
+    AnimData_SelectPaletteBank(rig->main.render.graphics, palette);
     PileDriverRig_TickPrimarySprites(rig, palette);
     PileDriverRig_TickSecondarySprites(rig, palette);
 }

@@ -7,7 +7,7 @@
 
 /* Clear the singleton sprite drop manager pointer. */
 
-void CoffinBike_ReturnZero(void)
+void CoffinBike_ResetCompactParticlePool(void)
 {
     gCompactParticlePool = 0;
 }
@@ -200,7 +200,7 @@ struct RecoilCollisionActor {
 
 void CoffinBike_InitCollisionVolumes(struct RecoilCollisionActor *p)
 {
-    struct ContactPackedVector position, extents, relativeOffset;
+    struct ContactPosition position, extents, relativeOffset;
     void *owner = p->owner;
     s32 group = p->group + 1;
     position.x = p->width;
@@ -212,9 +212,9 @@ void CoffinBike_InitCollisionVolumes(struct RecoilCollisionActor *p)
     relativeOffset.x = 0;
     relativeOffset.y = -extents.y;
     relativeOffset.z = 2;
-    SpatialIndex_InitEntry(&p->bodyVolume, (struct ContactPosition *)&position,
-                           (struct ContactPosition *)&extents,
-                           (struct ContactPosition *)&relativeOffset, 20, group, 0, 0, 12,
+    SpatialIndex_InitEntry(&p->bodyVolume, &position,
+                           &extents,
+                           &relativeOffset, 20, group, 0, 0, 12,
                            CoffinBike_ReceiveBodyContact, owner);
     position.x = p->width;
     position.y = p->height - 96;
@@ -225,9 +225,9 @@ void CoffinBike_InitCollisionVolumes(struct RecoilCollisionActor *p)
     relativeOffset.x = 0;
     relativeOffset.y = -extents.y;
     relativeOffset.z = 4;
-    SpatialIndex_InitEntry(&p->hitVolume, (struct ContactPosition *)&position,
-                           (struct ContactPosition *)&extents,
-                           (struct ContactPosition *)&relativeOffset, 44, group, 0, 15, 12,
+    SpatialIndex_InitEntry(&p->hitVolume, &position,
+                           &extents,
+                           &relativeOffset, 44, group, 0, 15, 12,
                            (SpatialContactCallback)CoffinBike_ApplyDirectionalImpulse, owner);
     SpatialIndex_InsertEntry(&p->bodyVolume);
 }

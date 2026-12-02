@@ -1,0 +1,33 @@
+{
+  "save": {
+    "checkpoint": "0065",
+    "derivation": "ratatosk-rematch",
+    "sha256": "598891f3d82a7f93be709ea4c2c9c22e1a18184e2dcdd8b60218e26dc70bccf0"
+  },
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 12], [80, 12], [0, 16]],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 12], [80, 12], [0, 16]],
+  "commands": [{"afterTick": 1400, "op": "callproc", "procedure": 6433}],
+  "stageWitness": {
+    "closeTick": 1428,
+    "before": {
+      "scene": 6431,
+      "story": 170,
+      "storedEnergy": [4040, 4040],
+      "stageIcon": null
+    },
+    "after": {
+      "scene": 6431,
+      "story": 170,
+      "storedEnergy": [4040, 4040],
+      "stageIcon": [11, 0]
+    },
+    "without": {
+      "scene": 6431,
+      "story": 170,
+      "storedEnergy": [4040, 4040],
+      "stageIcon": null
+    }
+  }
+}

@@ -7,22 +7,20 @@ void SceneNpc_SetKindMotionVector(struct SceneNpc *p, s32 kind)
         case 19:
         case 20:
         case 21:
-            height = 240;
+            height = SCENE_NPC_MEDIUM_MOTION_OFFSET;
             break;
         case 28:
         case 43:
-            height = 200;
+            height = SCENE_NPC_SHORT_MOTION_OFFSET;
             break;
         case 29:
-            if (p->effects.tag != 1) {
-                height = 400;
-                break;
-            }
+            height = p->effects.tag == 1 ? SCENE_NPC_EXTENDED_MOTION_OFFSET : SCENE_NPC_DEFAULT_MOTION_OFFSET;
+            break;
         case 9:
-            height = 528;
+            height = SCENE_NPC_EXTENDED_MOTION_OFFSET;
             break;
         default:
-            height = 400;
+            height = SCENE_NPC_DEFAULT_MOTION_OFFSET;
             break;
     }
     body = &p->body;

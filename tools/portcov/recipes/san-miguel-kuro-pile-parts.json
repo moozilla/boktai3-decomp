@@ -1,0 +1,10 @@
+{
+  "save": {"checkpoint": "0036", "sha256": "30ac6ccd1a2e3cf13ea7e69c22ad08e061e2a3ad0bee8f10046e0932f9ab39b2"},
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "solar": [],
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 300], [512, 2], [0, 16], [1, 2], [0, 240], [2, 1680]],
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 300], [512, 2], [0, 16], [1, 2], [0, 240], [2, 1680]],
+  "outcome": {"observer": "san-miguel-kuro-return-v1", "samples": [{"tick": 1688, "scene": 2553, "cutsceneStep": 0, "valuableSlot2": 48}, {"tick": 1948, "scene": 2537, "cutsceneStep": 1, "valuableSlot2": -1}, {"tick": 2368, "scene": 2537, "cutsceneStep": 4, "valuableSlot2": -1}, {"tick": 2508, "scene": 2537, "cutsceneStep": 7, "valuableSlot2": -1}, {"tick": 3628, "scene": 2537, "cutsceneStep": 0, "valuableSlot2": -1}]}
+}

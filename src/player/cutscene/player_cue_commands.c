@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "player/cutscene/player_cue_commands.h"
 #include "player/player_status_flags.h"
 #include "effects/bat_flock.h"
@@ -84,7 +85,7 @@ void PlayerCue_OverlayOff(struct Player *player)
 
 void PlayerCue_SetPosition(struct Player *player, const struct ContactPosition *position)
 {
-    *(struct ContactPosition *)&player->position = *position;
+    PlayerCue_Coordinates(player)->position = *position;
 }
 
 void PlayerCue_Hide(struct Player *player)
@@ -195,10 +196,10 @@ void PlayerCue_MoveTo(struct Player *player, const struct ContactPosition *posit
                       s32 animated, u32 parameter)
 {
     if (position == 0)
-        *(struct ContactPosition *)&player->cueDestination =
-            *(struct ContactPosition *)&player->position;
+        player->cueDestination =
+            PlayerCue_Coordinates(player)->position;
     else
-        *(struct ContactPosition *)&player->cueDestination = *position;
+        player->cueDestination = *position;
     player->cueParameter = parameter;
     player->animationBranchRequested = animated;
     player->targetFacing = facing;
@@ -641,7 +642,7 @@ void PlayerCue_BeginModeSeven(struct Player *player, s32 mode)
 void PlayerCue_RunTo(struct Player *player, const struct ContactPosition *destination,
                      u32 targetFacing, u32 parameter)
 {
-    *(struct ContactPosition *)&player->cueDestination = *destination;
+    player->cueDestination = *destination;
     player->cueParameter = parameter;
     player->targetFacing = targetFacing;
     Player_EnterKindTwo(player);

@@ -106,3 +106,16 @@ test('Vanargand head supplies its live 32-bit collision position', () => {
     { family: 'boss', type: 0x081f1bf8, id: 7, position: [-409599, 73730, 114691], hp: 1000 },
   ]);
 });
+
+test('the actor list belongs to the live registry manager', () => {
+  const head = 0x02002000;
+  const memory = new Map([[0x020004ac, head], [head + 4, 0x00260359]]);
+  const read = addr => memory.get(addr) ?? 0;
+  const view = { getUint8: read, getUint16: read, getUint32: read };
+  const sample = Buffer.alloc(MAX_SAMPLE_BYTES);
+  const size = project(view, sample);
+  assert.equal(size, HEADER_BYTES);
+  assert.deepEqual(describeSample(sample.subarray(0, size)).actors, []);
+  memory.set(0x020004a8, 0x02002100);
+  assert.equal(project(view, sample), 0);
+});

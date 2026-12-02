@@ -15,7 +15,7 @@ void Wireless_UpdateParentUniSession(struct Engine *);
 void Wireless_UpdateChildUniSession(struct Engine *);
 void Wireless_UpdateParentNiSession(struct Engine *);
 void Wireless_UpdateChildNiSession(struct Engine *);
-int Wireless_UpdateControllerTask(struct Engine *p)
+int Wireless_UpdateControllerTask(WirelessController *p)
 {
     Solar_PauseMeasurement();
     gWirelessLastStatus = p->status;
@@ -51,7 +51,8 @@ int Wireless_UpdateControllerTask(struct Engine *p)
         Heap_Free(p);
         Solar_ResumeMeasurement();
     } else {
-        if ((u16)(p->operation - 9) <= 17)
+        if (p->operation >= WIRELESS_OP_WAIT_PARENT_TRANSFER &&
+            p->operation < WIRELESS_OP_WAIT_FOR_RESET)
             gSceneDialogActive = 1;
         p->operationFrame++;
         p->frameCounter++;

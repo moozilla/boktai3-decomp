@@ -13,7 +13,7 @@ s32 SessionMenu_ShowTimedMessage(struct AreaEffectLinkState *p)
 {
     if (LinkSession_ConsumeStateEntry(p)) {
         p->menuTextWindow = TextWindow_Create(1, 6, 28, 6);
-        TextWindow_SetScript(p->menuTextWindow, p->menuMessageScript);
+        TextWindow_SetScript(p->menuTextWindow, p->configuration.menu.menuMessageScript);
         TextWindow_Refresh(p->menuTextWindow, 10);
         TextWindow_StartPlayback(p->menuTextWindow);
     }

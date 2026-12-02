@@ -1,3 +1,4 @@
+#include "player/cues/player_cue_coordinates.h"
 #include "player/player_status_flags.h"
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
@@ -35,7 +36,7 @@ void Player_UpdateActionPhase(struct Player *p)
             sub_0823B728(p, r);
             Callback_InvokeActor(p, gUnk_08E87B0C[r]);
             if (p->movementVelocityLocked != 0) {
-                *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
+                PlayerCue_Coordinates(p)->velocity = p->lockedVelocity;
             }
             Player_SynchronizeColliderState(p);
             if (p->cameraOffsetActive != 0)

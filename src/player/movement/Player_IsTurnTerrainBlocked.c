@@ -1,3 +1,4 @@
+#include "scene/terrain/terrain_cell_probe.h"
 #include "player/player.h"
 #include "objects/scene_object.h"
 #include "scene/motion/scene_actor_terrain.h"
@@ -9,7 +10,7 @@ s32 Player_IsTurnTerrainBlocked(struct Player *player, const struct ContactPosit
     if (SceneActorTerrain_GetHeight(cell, position) != player->position.y)
         return 1;
     cell = SceneActorTerrain_GetCellIndex(position);
-    flags = ((const struct SceneCell *)SceneActorTerrain_GetCell(cell))->flags;
+    flags = cellProps(cell)->flags;
     if (flags & 1)
         return 1;
     return 0;

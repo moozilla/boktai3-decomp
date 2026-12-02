@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 void Sound_StopSong(u32);
-s32 sub_081FED40(s32 index)
+s32 SunOrb_BeginSlotContraction(s32 index)
 {
     struct OrbitEffectManager *manager = (struct OrbitEffectManager *)gSlotController;
     if (!manager || !(manager->activeSlots & (1 << index)))

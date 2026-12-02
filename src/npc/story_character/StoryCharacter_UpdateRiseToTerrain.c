@@ -21,7 +21,7 @@ void StoryCharacter_UpdateRiseToTerrain(void *context, struct SceneActor *actor,
         actor->finished = 0;
         pos->y = height + 0x80 +
                  Math_ShiftTowardZero(gUnk_086149C4[(actor->stateFrame << 2) & 0xFF] << 4, 12);
-        ((struct ContactPosition *)actor->drawable.sequence.position)->y =
+        actor->drawable.sequence.position->world.y =
             height + 0x80 +
             Math_ShiftTowardZero(gUnk_086149C4[(actor->stateFrame << 2) & 0xFF] << 4, 12);
         actor->animationPhase = 0;
