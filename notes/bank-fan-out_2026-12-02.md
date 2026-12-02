@@ -241,13 +241,14 @@ it to 834 HP at poll 41576. At closing poll 41780 the same actor has
 `Axe_OnAttackColliderContact` (080F75BC), `Axe_OnBodyContact`
 (080F75C0), and `Axe_FireAttack` (080FCDEC).
 
-The local portcov-v3 check compares every poll from boot through 41780.
-ROM tracing starts at poll 39000 for this diagnostic so it fits the
-sub-minute resource cap. A control using the Trinity wall recipe produced
-identical projected bytes with the full and late traces. The late trace
-was a proper subset and took 20.15 seconds versus 27.61 seconds in the
-full diagnostic. The coordinator can use the standard full trace for
-the committed Axe recipe.
+The full portcov-v3 replay compares every poll from boot through 41780
+with ROM function tracing enabled from boot. It passed all 11 outcome
+assertions in 63.93 seconds. The earlier diagnostic started ROM function
+tracing at poll 39000 and took 44.01 seconds. Its projected poll log is
+byte-identical to the full run, and its ROM entries form a proper
+subset. The shorter Trinity wall control showed the same relationship
+and took 20.15 seconds with the late trace versus 27.61 seconds with
+the full trace.
 
 ## Sabata's dream and the Sealed Prison
 
