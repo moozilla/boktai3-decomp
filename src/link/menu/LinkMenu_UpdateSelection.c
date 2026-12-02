@@ -27,7 +27,7 @@ static inline u8 IsWaitForPeersMode(u16 value)
 s32 LinkMenu_UpdateSelection(struct AreaEffectLinkState *p)
 {
     if (LinkSession_ConsumeStateEntry(p))
-        Script_Call(p->selectionScript, NULL);
+        Script_Call(p->configuration.menu.selectionScript, NULL);
     if (LinkSession_CheckSessionReady(p) < 0) {
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
         return -1;

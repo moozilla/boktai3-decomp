@@ -2,6 +2,7 @@
 #define GUARD_PLAYER_H
 
 #include "global.h"
+#include "link/session/link_player_configuration.h"
 #include "engine/math/scene_vec.h"
 #include "scene/collision/contact_position.h"
 #include "engine/video/display_sequence.h"
@@ -49,14 +50,6 @@ struct PlayerActionDescriptor {
     u8 unknown14;
     u8 comboRecord; /* 0x15: record of the weapon combo table (tentative) */
     u8 unknown16[0xA];
-};
-
-struct PlayerActionConfig {
-    u8 kind, unknown1, unknown2, duration;
-    u8 unknown4[0x10];
-    u16 catalogOption;
-    u8 unknown16[0x3D - 0x16];
-    u8 statSlot; /* 0x3D: passed to LinkSession_GetSlotValues */
 };
 
 struct PlayerActionEntry {
@@ -264,7 +257,7 @@ struct Player {
     struct SceneMessageReceiver cueReceiver; /* 0x2F8 */
     struct EquipmentFlagState equipmentState; /* 0x32C */
     struct PlayerActionRequest actionRequest; /* 0x33C: kinds 6 through 11 qualify for the stat threshold */
-    const struct PlayerActionConfig *actionConfig; /* 0x344 */
+    const struct LinkPlayerConfiguration *actionConfig; /* 0x344 */
     const u16 *inputKeys;     /* 0x348: directional key bits consumed by Player_GetInputDirection */
     u16 directionHistory[10]; /* 0x34C: signed samples; 0xFFFF means absent (read through s16) */
     u16 basePalette[16];      /* 0x360: actor palette before blending */

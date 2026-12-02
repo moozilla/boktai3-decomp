@@ -134,7 +134,7 @@ s32 CoffinBike_InitFromScript(struct CoffinBike *p)
             void *optional;
             if (ref) {
                 u32 kind = ref->unavailable;
-                optional = ref->unknown260;
+                optional = ref->configuration.menu.unknown260;
                 if (kind != 1)
                     optional = 0;
             } else

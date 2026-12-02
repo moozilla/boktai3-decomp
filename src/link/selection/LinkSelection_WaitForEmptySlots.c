@@ -28,7 +28,7 @@ s32 LinkSelection_WaitForEmptySlots(struct AreaEffectLinkState *p)
     s32 length;
     if (LinkSession_ConsumeStateEntry(p)) {
         LinkSession_SetMenuRequest(0);
-        Script_Call(p->emptySelectionScript, 0);
+        Script_Call(p->configuration.menu.emptySelectionScript, 0);
     }
     if (LinkSession_CheckSessionReady(p) < 0) {
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);

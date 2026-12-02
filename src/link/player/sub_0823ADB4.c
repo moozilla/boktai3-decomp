@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "system/game_state/game_state.h"
 
-u8 *LinkPlayer_GetSessionPlayerData(struct Player *);
+const struct LinkPlayerConfiguration *LinkPlayer_GetSessionPlayerData(struct Player *);
 void LinkPlayer_InitOptionalPlayerState(struct Player *);
 void LinkPlayer_LoadBaseStats(struct Player *);
 void LinkPlayer_InitHealth(struct Player *);
@@ -13,7 +13,7 @@ void Player_InitializeInputHistory(struct Player *);
 // confidence=low: resets a link player: session data, stats, tether and input state.
 s32 sub_0823ADB4(struct Player *p)
 {
-    p->actionConfig = (const struct PlayerActionConfig *)LinkPlayer_GetSessionPlayerData(p);
+    p->actionConfig = LinkPlayer_GetSessionPlayerData(p);
     p->kind = 1;
     *(u32 *)&gGameState->counters628[0] = 0;
     gGameState->counters628[1] = 0;

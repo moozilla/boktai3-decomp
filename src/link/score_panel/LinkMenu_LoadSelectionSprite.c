@@ -27,7 +27,7 @@ void LinkMenu_LoadSelectionSprite(struct SaveMenu *menu)
     struct AreaEffectLinkState *link = gLinkSession;
     if (link && link->unavailable == 1 && validSelection(i)) {
         struct LinkRecordIncomingStyle *payload =
-            &((struct LinkRecordIncomingStyle *)link->incomingPayload)[i];
+            &((struct LinkRecordIncomingStyle *)link->configuration.menu.incomingPayload)[i];
         if (payload) {
             struct CharacterPreviewActor *preview = &menu->preview;
             struct LinkMenuPosition pos;

@@ -9,8 +9,8 @@ void ClockPanel_CaptureTime(struct AreaEffectLinkState *p)
 
     for (i = 0; i < 2; i++) {
         p->actorValues[i] = 0;
-        p->unknown234[i] = 0;
-        p->unknown238[i] = 0;
+        p->configuration.menu.unknown234[i] = 0;
+        p->configuration.menu.unknown238[i] = 0;
     }
     if (gLinkSession && gLinkSession->localPlayer == 0)
         record->time = gSunClock.extra6 * 15 + gSunClock.extra7;

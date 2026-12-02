@@ -68,7 +68,7 @@ static inline u8 *GetSelectionCount(void)
 {
     if (!gLinkSession || gLinkSession->unavailable != 1)
         return NULL;
-    return gLinkSession->outgoingChoices;
+    return gLinkSession->configuration.menu.outgoingChoices;
 }
 
 static inline void PanelSequence_SetUpdate(struct LinkRecordPanel *panel,
@@ -235,7 +235,7 @@ void LinkRecordPanel_InitializePreviews(struct LinkRecordPanel *panel)
         s32 k;
         if (!link || link->unavailable != 1 || !validSelection(i))
             return;
-        payload = &((struct LinkRecordIncomingStyle *)link->incomingPayload)[i];
+        payload = &((struct LinkRecordIncomingStyle *)link->configuration.menu.incomingPayload)[i];
         if (!payload)
             return;
         preview = &panel->previews[i];

@@ -33,7 +33,7 @@ s32 LinkMenu_ShowReadyMessage(struct AreaEffectLinkState *p)
         Hud_RefreshSpriteFromScript();
         Hud_SetMode(5);
         p->menuTextWindow = TextWindow_Create(1, 6, 28, 6);
-        TextWindow_SetScript(p->menuTextWindow, p->menuMessageScript);
+        TextWindow_SetScript(p->menuTextWindow, p->configuration.menu.menuMessageScript);
         TextWindow_Refresh(p->menuTextWindow, 8);
         TextWindow_StartPlayback(p->menuTextWindow);
     }

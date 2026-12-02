@@ -4,7 +4,7 @@ static inline u32 PlayerLink_GetActionMode(void)
 {
     if (gLinkSession == 0 || gLinkSession->unavailable)
         return 0;
-    return gLinkSession->incomingPayload[0x3c];
+    return gLinkSession->configuration.menu.incomingPayload[0x3c];
 }
 s32 PlayerLink_IsActionModeAllowed(void)
 {
