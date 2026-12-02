@@ -1,9 +1,6 @@
 #include "global.h"
 #include "player/player.h"
 #include "system/game_state/game_state.h"
-struct BurstPosition {
-    u32 x : 16, y : 16, z : 16, pad : 16;
-};
 u32 Player_ConsumeStateEntry(struct Player *);
 s32 Player_CanSpendSharedResource(struct Player *, s32);
 void *ChargedBurst_Create(void *, u32, u32, u32, u32);
@@ -23,9 +20,9 @@ void Player_UpdateChargedBurst(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {
         if (Player_CanSpendSharedResource(p, 0)) {
-            struct BurstPosition pos;
+            struct SceneVec pos;
             s32 angle, power;
-            pos = *(struct BurstPosition *)&p->position;
+            pos = p->position;
             angle = ((p->facing + 5) & 7) << 5;
             pos.x += scale(gUnk_086149C4[(angle + 64) & 255] * 150);
             pos.z += scale(gUnk_086149C4[angle] * 150);
