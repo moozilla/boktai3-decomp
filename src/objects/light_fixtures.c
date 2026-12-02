@@ -173,19 +173,17 @@ void LightFixture_UpdateRouteMotion(struct PooledInteractable *slot)
         slot->delay--;
     } else {
         struct ContactPosition *position = &slot->drawable.position;
-        struct SceneExtent *step;
-        struct {
-            u32 distance;
-            struct SceneExtent step;
-        } movement;
-        step = &movement.step;
-        if ((u8)Route_GetMovementTowardCurrentPoint(route, position, step, &movement.distance,
-                                                    slot->range, slot->range, slot->speed)) {
+        u8 facing;
+        struct ContactPosition step;
+        u8 arrived;
+        arrived = Route_GetMovementTowardCurrentPoint(route, position, &step, &facing,
+                                                      slot->range, slot->range, slot->speed);
+        if (arrived) {
             Route_AdvancePoint(route);
             slot->delay = Route_GetCurrentPointNodeId(route);
         }
-        position->x += step->x;
-        slot->drawable.position.z += step->z;
+        position->x += step.x;
+        slot->drawable.position.z += step.z;
     }
 }
 
