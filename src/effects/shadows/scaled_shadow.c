@@ -116,8 +116,8 @@ struct ScaledShadowManager *ScaledShadowManager_Create(void *argument, s32 unuse
 {
     struct ScaledShadowManager *manager = Task_Create(9, sizeof(*manager));
     if (manager != 0) {
-        Task_SetCallbacks(manager, (void *)ScaledShadowManager_UpdateAll,
-                          (void *)ScaledShadowManager_OnTaskDestroy);
+        Task_SetCallbacks(manager, (void (*)(void *))ScaledShadowManager_UpdateAll,
+                          (void (*)(void *))ScaledShadowManager_OnTaskDestroy);
         if (ScaledShadowManager_Init(manager, argument) < 0) {
             Task_Kill(manager);
             return 0;
