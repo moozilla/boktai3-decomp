@@ -132,7 +132,7 @@ MapMenu_SelectDirection	left	Sharing the visibility update changes the ROM’s p
 MapMenu_RefreshMarkers	changed	Check whether any directional destination is present
 MapMenu_ResetMarkers	changed	Check whether any directional destination is present
 MapMenu_InitializeDisplay	left	The layer setup takes the address of a word, and an earlier initialization changes the emitted store.
-MapMenu_DrawLocationIcons	left	Removing the staged scope or initialization changes register allocation in the icon loops.
+MapMenu_DrawLocationIcons	changed	Initialize the map iterator once and compute the stamp tile in scope
 sub_0816CB50	left	Caching signed scroll and tile coordinates changes what the ROM reloads after the map copy.
 PauseMenu_ClearEquippedItemState	left	Indexing changes the ROM’s address formation for the equipped slot.
 SceneHud_ShowActionPreview	changed	Compute the full description string index in one expression

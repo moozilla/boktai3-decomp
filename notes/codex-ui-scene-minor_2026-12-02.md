@@ -3,10 +3,10 @@
 Tags: #scene #menu #actors #matching #process
 
 The worker checked all 503 `minor` rows in `src/ui` and `src/scene`. It accepted
-27 of 304 UI rows and 14 of 199 scene rows. Each accepted function has its own
+28 of 304 UI rows and 14 of 199 scene rows. Each accepted function has its own
 commit. The [row log](naturalize/codex-minor.tsv) records the original names and
 the reason each candidate changed or stayed. The final combined check matched
-all 50 edited C units and all 117 header dependents. The concession audit found
+all 51 edited C units and all 117 header dependents. The concession audit found
 zero errors and no new warnings across the edited C and header files.
 The independent re-review is pending.
 
@@ -22,6 +22,10 @@ The facing rewrite at 0812E058 reads the actor's current X halfword and
 subtracts it from the narrowed target X before doing the same for Z. Keeping
 that order matched the ROM without the subtraction helper. The new name,
 `SceneActor_FacePositionXZ`, describes the write to the facing byte.
+
+At 0816C9F8, `MapMenu_DrawLocationIcons` now initializes the first iterator
+once and computes the stamp tile in the loop's scope. Initializing the
+iterator before the bounds arithmetic preserved the ROM's instruction order.
 
 Applying flag masks or consolidating loops often changed immediate load order,
 branch targets, or register lifetimes with the stock compiler. Searches for a
