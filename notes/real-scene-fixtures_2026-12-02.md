@@ -731,14 +731,35 @@ checksums. The scene observer checks the ending and new-cycle fields.
 The shorter clock probe and candidate regression check are recorded in
 [the pending bank-rate case](../tools/portcov/pending_src_fixes/credits-solar-bank-rate.md).
 
+## First visit to Kuro's house
+
+[Recipe](../tools/portcov/recipes/san-miguel-first-house-visit.json)
+continues checkpoint 0006 at story 30. The player holds B through
+Kuro's introduction in GCL 2443. Scene 2542 opens the second name slot
+through GCL 1775 and registry key `2687`. Start selects the End key,
+and A confirms the default. GCL 2552 returns to the house through
+entrance 62, where GCL 2445 advances and clears the remaining dialogue.
+
+| Poll | Scene | Entrance | Cutscene step |
+| ---: | ---: | ---: | ---: |
+| 1688 | 2537 | 7 | 0 |
+| 3218 | 2537 | 7 | 15 |
+| 3958 | 2542 | 50 | 0 |
+| 4264 | 2537 | 62 | 1 |
+| 4564 | 2537 | 62 | 0 |
+
+Both engines match all polls through 4564 and verify the five
+observations. The paired entries include `Kuro_UpdateMode21`,
+`SceneCharacter_StartTimedState18`, and the name-entry lifecycle.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure|dual-armor-charge-exchange|hresvelgr-trinity-warning|nidhoggr-duel-opening-shots|san-miguel-kuro-pile-parts|cloud-armor-defeat|credits-new-cycle|san-miguel-first-house-visit)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
 Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
 Otenko's ending, Trinity's Hresvelgr warning, the Pile Parts return, and
-the credits save, run
+the credits save, and Kuro's first visit, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 fourteen boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its

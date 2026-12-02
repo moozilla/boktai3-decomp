@@ -61,6 +61,7 @@ const fields = {
     scene, cutsceneStep,
     { name: 'valuableSlot2', offset: 0x83c, bytes: 2, read: 'readInt16LE' },
   ],
+  'san-miguel-first-house-visit-v1': [scene, entrance, cutsceneStep],
   'options-tutorial-otenko-v1': [
     scene,
     { name: 'demoSource', base: GAME_VARIABLES, offset: 0x29e, bytes: 1, read: 'readUInt8' },

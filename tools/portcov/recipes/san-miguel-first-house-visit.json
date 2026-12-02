@@ -1,0 +1,10 @@
+{
+  "save": {"checkpoint": "0006", "sha256": "a2378ea829f228854759d12f569309a75d39bf53a572d2d920f94de66b6927e1"},
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "solar": [],
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 300], [2, 2210], [0, 60], [8, 2], [0, 22], [1, 2], [0, 280], [2, 300]],
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 300], [2, 2210], [0, 60], [8, 2], [0, 22], [1, 2], [0, 280], [2, 300]],
+  "outcome": {"observer": "san-miguel-first-house-visit-v1", "samples": [{"tick": 1688, "scene": 2537, "entrance": 7, "cutsceneStep": 0}, {"tick": 3218, "scene": 2537, "entrance": 7, "cutsceneStep": 15}, {"tick": 3958, "scene": 2542, "entrance": 50, "cutsceneStep": 0}, {"tick": 4264, "scene": 2537, "entrance": 62, "cutsceneStep": 1}, {"tick": 4564, "scene": 2537, "entrance": 62, "cutsceneStep": 0}]}
+}
