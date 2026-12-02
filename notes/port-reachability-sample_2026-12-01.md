@@ -769,3 +769,20 @@ from **190 HP** to **132**, **74**, **16**, and finally **−42** with its
 defeat flag set. The active pool mask changes from 127 to 38 to 0.
 The singleton is cleared on room exit. The sampled memory regions are
 `0200e614:6,0200e7b4:6,02000604+18:4,02000604:4`.
+
+## Frontier follow-up — Ancient Tree Warp Circle
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-warp-circle-ancient-tree.json).
+Continue checkpoint 0024 in scene 3472. Walk north from the doorway,
+turn west to climb the ramp, and approach the Warp Circle at
+**(2176, 512, 1920)**. Press A at full lift. The port enters the player
+interaction at poll **2243**, the tether proximity test at **2254**,
+and script-particle emission at **2310**. The original ROM trace
+contains those bodies, the extension at 08052CE4, and the particle
+wait at 08052D34.
+
+The warp takes the player to scene **3363**. The port enters the
+retraction wait at poll **2487** and the interaction finish at **2503**.
+The original ROM also executes both bodies. The replay matches through
+poll **2524** with story **84**, player life **220**, position
+**(1408, 1024, 3200)**, zero keys and all three presence bits.
