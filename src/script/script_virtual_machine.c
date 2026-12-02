@@ -1244,11 +1244,9 @@ s32 Script_ApplyOperator(u32 operation, s32 left, s32 right)
         case 8:
             return Mod(left, right);
         case 9:
-            left <<= right;
-            return left;
+            return left << right;
         case 10:
-            left = (u32)left >> right;
-            return left;
+            return (u32)left >> right;
         case 11:
             return left == right;
         case 12:
@@ -1262,14 +1260,11 @@ s32 Script_ApplyOperator(u32 operation, s32 left, s32 right)
         case 16:
             return left >= right;
         case 17:
-            left |= right;
-            return left;
+            return left | right;
         case 18:
-            left &= right;
-            return left;
+            return left & right;
         case 19:
-            left ^= right;
-            return left;
+            return left ^ right;
         case 20:
             return left || right;
         case 21:
