@@ -5,8 +5,8 @@ export default {
   title: 'Hresvelgr - rescue Trinity and draw three low flights',
   save: opening.save,
   witnesses: opening.witnesses,
-  *play(p) {
-    if (!(yield* opening.play(p))) return false;
+  *play(p, { continuous = false } = {}) {
+    if (!(yield* opening.play(p, { continuous }))) return false;
     const start = p.frame;
     const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Hresvelgr');
     const coffin = () => p.observe().coffin;
@@ -15,7 +15,7 @@ export default {
       const receipt = yield* p.act('walk', { x, z, frames, tolerance: 22 });
       return receipt.ok && safe();
     };
-    p.beginSegment();
+    if (!continuous) p.beginSegment();
     p.beginFight('Hresvelgr - second gust and south rim');
     p.caption('Let the last shot pass, then return for Trinity');
     yield* p.wait(39);

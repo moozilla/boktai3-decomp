@@ -369,3 +369,23 @@ polls from boot. A separate comparison checks boss HP, the projectile
 pool, Trinity and the player across 9,650 polls from the settled Sun
 Gauge to the ending. The 59.83-second clip is
 `build/pilot/video/hresvelgr-defeat.mp4`.
+
+## Hresvelgr full battle
+
+`pilot-hresvelgr-full-battle.json` uses the same bank 0023 and
+controller stream as the defeat take. It raises the sensor at Continue
+during the opening wait. The port and original ROM both reach ten
+bars at zero-based poll 1812. Raising it after the first gust, as in
+the defeat take, let the port reach ten bars five polls earlier.
+
+The measured window starts at poll 1741, before the first gust, and
+includes all 10,688 polls through story 83. Django takes no damage,
+makes no attacks, uses no healing, and spends zero measured frames in
+attack areas. The native comparison verifies zero thorn hits on Trinity
+at every measured poll. The closing state at poll 12430 is unchanged,
+with both engines at scene 3588, story 83, position (3710, 512, 4065)
+and Django's banked 145/220 life. The full projection agrees across
+12,431 polls with the [repaired port build](README.md#run-a-segment).
+There are 1,342 observed port functions. The 43.07-second video shows
+the rescues, low flights, charges and defeat in eleven full-speed
+excerpts. See `build/pilot/video/hresvelgr-full-battle.mp4`.

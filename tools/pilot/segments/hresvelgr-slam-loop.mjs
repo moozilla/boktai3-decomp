@@ -5,8 +5,8 @@ export default {
   title: 'Hresvelgr - around the ground slams',
   save: opening.save,
   witnesses: opening.witnesses,
-  *play(p) {
-    if (!(yield* opening.play(p, 1))) return false;
+  *play(p, { continuous = false } = {}) {
+    if (!(yield* opening.play(p, 1, { continuous }))) return false;
     const start = p.frame;
     const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Hresvelgr');
     const safe = () => p.life === 145 && boss()?.trinityHits === 0;
@@ -14,7 +14,7 @@ export default {
       const receipt = yield* p.act('walk', { x, z, frames: 130, tolerance: 22 });
       return receipt.ok && safe();
     };
-    p.beginSegment();
+    if (!continuous) p.beginSegment();
     p.beginFight('Hresvelgr - ground slams and return flight');
     p.caption('Retreat northwest before the ground wave can reach you');
     if (!(yield* walk(3110, 3160)) || !(yield* walk(2860, 1840))) return false;

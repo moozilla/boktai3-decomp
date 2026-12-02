@@ -8,13 +8,13 @@ export default {
     ...opening.witnesses,
     { name: 'Hresvelgr projectile pool', address: 0x02000244, size: 4 },
   ],
-  *play(p, settle = 20) {
-    if (!(yield* opening.play(p))) return false;
+  *play(p, settle = 20, { continuous = false } = {}) {
+    if (!(yield* opening.play(p, { continuous }))) return false;
     const hres = () => p.observe().enemies.find(enemy => enemy.kind === 'Hresvelgr');
     const safe = () => p.life === 145 && hres()?.trinityHits === 0;
     if (!p.u32('gHresvelgrProjectilePool') || !safe()) return false;
     const start = p.frame;
-    p.beginSegment();
+    if (!continuous) p.beginSegment();
     p.beginFight('Hresvelgr boundary barrage and fifth sunlight pass');
 
     const fallingShots = () => {

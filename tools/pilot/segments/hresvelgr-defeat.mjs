@@ -5,8 +5,8 @@ export default {
   title: 'Hresvelgr - dash clear of the charges',
   save: opening.save,
   witnesses: opening.witnesses,
-  *play(p) {
-    if (!(yield* opening.play(p))) return false;
+  *play(p, { continuous = false } = {}) {
+    if (!(yield* opening.play(p, { continuous }))) return false;
     const start = p.frame;
     const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Hresvelgr');
     const coffin = () => p.observe().coffin;
@@ -22,7 +22,7 @@ export default {
         current[axis] >= edge && current[axis] <= edge + 48;
     };
 
-    p.beginSegment();
+    if (!continuous) p.beginSegment();
     p.beginFight('Hresvelgr - final charge loop');
     yield* waitUntil(10);
     if (!coffin() || !(yield* walk(coffin().x - 55, coffin().z + 64))) return false;

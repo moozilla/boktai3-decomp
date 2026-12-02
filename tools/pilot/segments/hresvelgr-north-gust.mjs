@@ -5,8 +5,8 @@ export default {
   title: 'Hresvelgr - north of the volley',
   save: opening.save,
   witnesses: opening.witnesses,
-  *play(p) {
-    if (!(yield* opening.play(p))) return false;
+  *play(p, { continuous = false } = {}) {
+    if (!(yield* opening.play(p, { continuous }))) return false;
     const start = p.frame;
     const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Hresvelgr');
     const coffin = () => p.observe().coffin;
@@ -16,7 +16,7 @@ export default {
       const receipt = yield* p.act('walk', { x, z, frames, tolerance: 22 });
       return receipt.ok && safe();
     };
-    p.beginSegment();
+    if (!continuous) p.beginSegment();
     p.beginFight('Hresvelgr - third gust and east rim');
     p.caption('Step north across the gap in the volley');
     if (!(yield* walk(3670, 3720)) ||

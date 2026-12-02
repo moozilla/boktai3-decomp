@@ -5,21 +5,21 @@ export default {
   title: 'Hresvelgr - draw four passes into the skylight',
   save: firstGust.save,
   witnesses: firstGust.witnesses,
-  *play(p) {
-    if (!(yield* firstGust.play(p))) return false;
+  *play(p, { continuous = false } = {}) {
+    if (!(yield* firstGust.play(p, { continuous }))) return false;
     const actor = () => p.observe().enemies.find(enemy => enemy.kind === 'Hresvelgr');
     if (actor()?.life !== 1019 || p.life !== 145) return false;
     const safe = () => p.life === 145 && actor()?.trinityHits === 0;
     const walk = function* (x, z) {
       return (yield* p.act('walk', { x, z, frames: 255, tolerance: 22 })).ok && safe();
     };
-    // The cartridge and the port sample the sensor on different frames.
-    // Finish the adjustment before starting the measured fight.
-    p.setSun(64);
+    // The separate skylight take raises the sensor after the rescue.
+    // Keep the same wait when the sensor was already raised at Continue.
+    if (!continuous) p.setSun(64);
     yield* p.wait(48);
     if (!safe() || p.status().player?.sun !== 10) return false;
     const start = p.frame;
-    p.beginSegment();
+    if (!continuous) p.beginSegment();
     p.beginFight('Hresvelgr skylight pass');
     p.caption('Use the outside rim to draw the flight over sunlight');
     if (!(yield* walk(4090, 3710))) return false;

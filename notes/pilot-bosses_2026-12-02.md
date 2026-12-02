@@ -102,6 +102,14 @@ route draws 21 daylight hits. Neither ally takes damage. The
 12,431-poll projection agrees on the repaired port, and the extended
 native comparison agrees for all 9,650 polls after the gauge settles.
 
+The full-battle take uses the opening wait at Continue to raise
+the Sun Gauge. Both engines reach ten bars on poll 1812. Frequent
+adjustment near the first gust's ending moved the mismatch between
+polls. Raising the sensor at power-on left the displayed gauge at
+zero. The Continue timing retains the entire controller stream and
+adds the first gust to the native witness. Trinity's thorn-hit counter
+stays at zero for all 10,688 measured polls.
+
 The pilot can read the wind while choosing a route. In the first
 gust, the native magnitude is eight at angle 64. The game adds
 (0, +8) to the X/Z movement of both Django and Trinity. The observation
