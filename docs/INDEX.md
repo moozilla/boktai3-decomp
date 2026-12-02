@@ -474,7 +474,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/push20-low.md](../notes/push20-low.md) | Push20 low range |  | 14 |
 | [notes/push20-mid.md](../notes/push20-mid.md) | Push20 mid-range worker | *#text* | 10 |
 | [notes/push20-root.md](../notes/push20-root.md) | Push toward 20%: parent matches |  | 8 |
-| [notes/real-scene-fixtures_2026-12-02.md](../notes/real-scene-fixtures_2026-12-02.md) | Real-scene port coverage fixtures | #port #coverage #scripts #actors #menu | 21 |
+| [notes/real-scene-fixtures_2026-12-02.md](../notes/real-scene-fixtures_2026-12-02.md) | Real-scene port coverage fixtures | #port #coverage #scripts #actors #menu | 22 |
 | [notes/region-actor-behavior-round9.md](../notes/region-actor-behavior-round9.md) | IceBoulder_UpdateBehaviorAnimation | *#animation #assets* | 0 |
 | [notes/registry-callback-updater_2026-11-01.md](../notes/registry-callback-updater_2026-11-01.md) | SceneActorRegistry_UpdateActors | *#particles* | 2 |
 | [notes/registry-particle-burst.md](../notes/registry-particle-burst.md) | Registry update and contact particles | #scene-actors #matching | 0 |

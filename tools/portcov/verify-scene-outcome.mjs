@@ -78,6 +78,10 @@ const fields = {
     { name: 'closePresses', base: GAME_VARIABLES, offset: 0x2b4, bytes: 2, read: 'readUInt16LE' },
     { name: 'missedPresses', base: GAME_VARIABLES, offset: 0x2b6, bytes: 2, read: 'readUInt16LE' },
   ],
+  'san-miguel-forge-tutorial-v1': [
+    scene,
+    { name: 'entrance', base: GAME_VARIABLES, offset: 0x70, bytes: 1, read: 'readUInt8' },
+  ],
 };
 
 function expand(runs) {
