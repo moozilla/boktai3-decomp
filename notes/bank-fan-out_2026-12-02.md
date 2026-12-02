@@ -149,8 +149,7 @@ the lava to reach 3960 and 3972. At story 99 both engines held Up at
 moving-floor readers showed a missing cell at (9, 4) and an empty active
 floor list. The 0030 route crosses that approach at story 101. Script
 procedure 3976 sets the platform route and advances to story 101 on the
-transit from scene 3955. After two blocked approaches, this remains the
-next prerequisite to probe for the uncleared Axe encounter.
+transit from scene 3955. The two blocked approaches led to the 3955 route documented below.
 
 ## Vanargand's head in the ending scene
 
