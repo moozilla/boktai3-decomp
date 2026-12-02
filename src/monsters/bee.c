@@ -206,8 +206,8 @@ void Bee_UpdateFacingAnimation(struct RoomActor *actor)
     } else if (body->savedFacing != actor->tracking.heading) {
         struct SceneActorProfileEntry *entry =
             SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
-        struct DisplaySequenceState *sequence =
-            &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
+        struct SceneActorAnimationSequenceDrawable *drawable = actor->drawable;
+        struct DisplaySequenceState *sequence = &drawable->sequence;
         u32 frame = sequence->index, time = sequence->elapsed;
         Bee_GetDirectionalFrameAndFlip(actor->tracking.heading, &variant, &flags);
         Bee_SelectAnimation(actor, entry->value, variant, flags);
