@@ -290,3 +290,24 @@ A separate single-poll ROM body read at 2552 confirmed Violet's
 mode, identity and position. Both runs enter scene 2538 and call
 the native `Storage_Create`. At the closing poll 2700 the staged runs are still in the Warehouse.
 Both fresh controls remain in scene 2537 on the same inputs.
+
+## Smith's forge Result Menu
+
+[The forge recipe](../tools/portcov/recipes/smith-forge-result-menu.json)
+runs the controller route from bank 0017 through the San Miguel map
+to Smith's room 2126. It opens his forge through dialogue and selects
+equipment and consumable slots 2 and 2 in scene 2127. Both engines
+enter result scene 2128 with Smith's task initialized. The native
+arrival callback in parent 2131 opens the Result Menu after poll 3142.
+
+The recipe invokes that same zero-argument procedure 2123 once after
+poll 3132, ten polls before the ordinary scheduler call. The dedicated
+observer follows priority list 11 on each engine, selects the original
+Result Menu update and destroy callbacks, and checks both selected slots
+and the intro phase frame at every poll. At poll 3142 each staged menu has
+slots 2 and 2 and reaches frame 9. The freshly booted controls still
+have no Result Menu task. The interval closes before the natural call
+could open a second task.
+
+Changing only the ROM menu's phase frame from 1 to 0 at poll 3134
+caused the comparison to reject that poll.

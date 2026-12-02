@@ -21,11 +21,12 @@ def _witness(movie, commands):
     # These are the presence-aware scalar fields of portcov-v1.
     limits = {'scene': (1, 0xffffffff), 'story': (-32768, 32767),
               'life': (-32768, 32767), 'playerLife': (0, 65535)}
+    supplemental = {'position', 'storedEnergy', 'sceneBody', 'warpCircleLift', 'resultMenu'}
     body_selectors = []
     for phase in ('before', 'after', 'without'):
         fields = witness[phase]
         if (not isinstance(fields, dict) or 'scene' not in fields
-                or not fields.keys() <= limits.keys() | {'position', 'storedEnergy', 'sceneBody', 'warpCircleLift'}):
+                or not fields.keys() <= limits.keys() | supplemental):
             raise ValueError('stageWitness observations need scene and use documented projection fields')
         if any(type(value) is not int or not limits[key][0] <= value <= limits[key][1]
                for key, value in fields.items() if key in limits):
@@ -40,6 +41,10 @@ def _witness(movie, commands):
         lift = fields.get('warpCircleLift')
         if lift is not None and (type(lift) is not int or not 0 <= lift <= 24):
             raise ValueError('warpCircleLift must be null or an integer from 0 to 24')
+        menu = fields.get('resultMenu')
+        if menu is not None and (not isinstance(menu, list) or len(menu) != 3
+                or any(type(v) is not int or not 0 <= v <= bound for v, bound in zip(menu, (15, 15, 0xffffffff)))):
+            raise ValueError('resultMenu must be null or an equipment slot, consumable slot and phase frame')
         if 'sceneBody' in fields:
             body = fields['sceneBody']
             if (not isinstance(body, list) or len(body) != 3

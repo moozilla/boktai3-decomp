@@ -11,6 +11,8 @@ const GAME_STATE_PTR = 0x02000710;
 const STORED_ENERGY_OFFSET = 0x618, STORED_ENERGY_BYTES = 8;
 const SCENE_BODY_REGISTRY = 0x030025f8, SCENE_BODY_BYTES = 8;
 const WARP_CIRCLE_PTR = 0x02000118, WARP_CIRCLE_LIFT = 0x368, WARP_CIRCLE_ABSENT = 255;
+const RESULT_TASK_LIST = 0x03005280 + 11 * 8, RESULT_MENU_BYTES = 8;
+const RESULT_UPDATE = 0x0801cf31, RESULT_DESTROY = 0x0801cf61;
 const inEwram = (addr, size) => addr >= 0x02000000 && addr + size <= 0x02040000;
 
 function observes(review, field) {
@@ -28,6 +30,31 @@ function sceneBodyAt(bytes, offset) {
 function warpCircleLiftAt(bytes, offset) {
   const lift = bytes.readUInt8(offset);
   return lift === WARP_CIRCLE_ABSENT ? null : lift;
+}
+
+function resultMenuAt(bytes, offset) {
+  return bytes[offset] ? [bytes[offset + 1], bytes[offset + 2], bytes.readUInt32LE(offset + 4)] : null;
+}
+
+// Follow priority list 11 in scheduler order. Both engines store the original
+// Thumb callbacks in the task header. Exact callback identity selects this menu.
+function projectResultMenu(memory) {
+  const word = a => memory.getUint32(a, true);
+  const sample = Buffer.alloc(RESULT_MENU_BYTES);
+  let previous = 0, length = 0;
+  for (let task = word(RESULT_TASK_LIST); task; task = word(task + 4)) {
+    if (++length > 512 || !inEwram(task, 0x18) || word(task) !== previous) return null;
+    if (word(task + 8) === RESULT_UPDATE && word(task + 12) === RESULT_DESTROY &&
+        !(memory.getUint16(task + 0x12, true) & 1)) {
+      if (sample[0] || !inEwram(task, 0xbc)) return null;
+      sample[0] = 1;
+      sample[1] = memory.getUint8(task + 0xba);
+      sample[2] = memory.getUint8(task + 0xbb);
+      sample.writeUInt32LE(word(task + 0x3c), 4);
+    }
+    previous = task;
+  }
+  return sample;
 }
 
 // Mirrors cov_body in the ROM harness. The selected body can be absent
@@ -117,6 +144,7 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
   const gauge = observes(review, 'storedEnergy') ? [] : undefined;
   const bodies = review?.before.sceneBody ? [] : undefined;
   const warp = observes(review, 'warpCircleLift') ? [] : undefined;
+  const resultMenu = observes(review, 'resultMenu') ? [] : undefined;
   if (commands.length) session.g.on('TaskSystem_RunFrame', () => {
     while (!error && applied < commands.length && commands[applied].afterTick < frames.length) {
       const { afterTick, procedure } = commands[applied];
@@ -165,6 +193,11 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
           warp.push(memory.getUint8(circle + WARP_CIRCLE_LIFT));
         else error ??= `Invalid Warp Circle lift at input poll ${frames.length}`;
       }
+      if (resultMenu) {
+        const menu = projectResultMenu(memory);
+        if (menu) resultMenu.push(menu);
+        else error ??= `Invalid or ambiguous Result Menu projection at input poll ${frames.length}`;
+      }
     }
     frames.push(session.frame);
     session.setCoverageTick(frames.length);
@@ -173,7 +206,7 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
     observations() {
       return { input, frames, samples: samples.subarray(0, frames.length * SAMPLE_BYTES),
         applied, staged, error, gauge: gauge && Buffer.concat(gauge), bodies: bodies && Buffer.concat(bodies),
-        warp: warp && Buffer.from(warp) };
+        warp: warp && Buffer.from(warp), resultMenu: resultMenu && Buffer.concat(resultMenu) };
     },
     coverage() {
       const hits = session.coverageTicks();
@@ -230,7 +263,7 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
 
 const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4, position: 4 };
 
-function checkOutcome({ samples, frames, gauge, bodies, warp }, { beforeTick, closeTick, before, after }) {
+function checkOutcome({ samples, frames, gauge, bodies, warp, resultMenu }, { beforeTick, closeTick, before, after }) {
   const outcome = {};
   if (closeTick !== frames.length - 1) throw new Error(`Expected closing poll ${closeTick}, got ${frames.length - 1}`);
   for (const [phase, tick, expected] of [['before', beforeTick, before], ['after', closeTick, after]]) {
@@ -242,6 +275,7 @@ function checkOutcome({ samples, frames, gauge, bodies, warp }, { beforeTick, cl
       let actual;
       if (key === 'storedEnergy') actual = storedEnergyAt(gauge, (tick - beforeTick) * STORED_ENERGY_BYTES);
       else if (key === 'warpCircleLift') actual = warpCircleLiftAt(warp, tick - beforeTick);
+      else if (key === 'resultMenu') actual = resultMenuAt(resultMenu, (tick - beforeTick) * RESULT_MENU_BYTES);
       else if (key === 'sceneBody') {
         const [id, mode] = before.sceneBody;
         actual = [id, mode, sceneBodyAt(bodies, (tick - beforeTick) * SCENE_BODY_BYTES)];
@@ -267,6 +301,8 @@ function scriptFor({ ticks, time, solar, solarLog, review }, commands, input, ke
   }
   if (observes(review, 'warpCircleLift'))
     lines.push(`covwarp ${review.beforeTick} ${review.closeTick}`);
+  if (observes(review, 'resultMenu'))
+    lines.push(`covresult ${review.beforeTick} ${review.closeTick}`);
   let start = 0;
   for (const [frame, value] of solarLog) {
     let stop = start;
@@ -297,6 +333,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
       [observations.gauge, 'stored-energy.bin', 'storedEnergy', STORED_ENERGY_BYTES, storedEnergyAt],
       [observations.bodies, 'scene-body.bin', 'sceneBody', SCENE_BODY_BYTES, sceneBodyAt],
       [observations.warp, 'warp-circle-lift.bin', 'warpCircleLift', 1, warpCircleLiftAt],
+      [observations.resultMenu, 'result-menu.bin', 'resultMenu', RESULT_MENU_BYTES, resultMenuAt],
     ];
     for (const [bytes, filename, field, size, describe] of supplemental) {
       if (!bytes) continue;

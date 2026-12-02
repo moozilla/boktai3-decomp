@@ -154,3 +154,22 @@ test('Hresvelgr event locks movement on both engines', {
   assert.deepEqual(rom.outcome.after.position, [2816, 512, 2816]);
   assert.deepEqual(rom.control.after.position, [2816, 512, 2672]);
 });
+
+test('the forge menu opens with the selected slots before the native timer', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0017.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/smith-forge-result-menu.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/forge-test-'));
+  const battery = fs.readFileSync(path.join(root, bank, `${spec.checkpoint}.sav`));
+  battery.writeUInt32BE(spec.solarBaseline);
+  const save = path.join(out, 'battery.sav');
+  fs.writeFileSync(save, battery);
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.equal(rom.outcome.before.resultMenu, null);
+  assert.deepEqual(rom.outcome.after.resultMenu, [2, 2, 9]);
+  assert.equal(rom.control.after.resultMenu, null);
+  assert.ok(rom.entries.includes(0x0801d0bc), 'both engines opened the original Result Menu');
+  assert.ok(rom.entries.includes(0x0801c5e4), 'both engines advanced the menu intro');
+});
