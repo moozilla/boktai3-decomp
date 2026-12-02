@@ -98,13 +98,14 @@ void port_hook_frame(uint32_t frame)
         record(EVENT_FRAME, frame, 0, 0, 0);
 }
 
-void port_hook_enter(uint32_t address, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
+static inline void enter(uint32_t address, uint32_t trace, uint32_t a0, uint32_t a1,
+                         uint32_t a2, uint32_t a3)
 {
     uint32_t i;
     if (state.coverage && !state.suspend) {
-        port_trace(address - IWRAM_CODE < IWRAM_CODE_SIZE ? address - IWRAM_CODE + IWRAM_CODE_ROM : address);
+        port_trace(trace - IWRAM_CODE < IWRAM_CODE_SIZE ? trace - IWRAM_CODE + IWRAM_CODE_ROM : trace);
         if (state.coverage == 2) {
-            uint32_t index = index_of(address);
+            uint32_t index = index_of(trace);
             uint32_t *ticks = (uint32_t *)(uintptr_t)COVERAGE_TICKS_BASE;
             if (index < ROM_CODE_SPAN / 2 && !ticks[index])
                 ticks[index] = state.coverage_tick + 1;
@@ -129,6 +130,17 @@ void port_hook_enter(uint32_t address, uint32_t a0, uint32_t a1, uint32_t a2, ui
         state.args[3] = a3;
         port_host_hook(1, address & ~1u);
     }
+}
+
+void port_hook_enter(uint32_t address, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
+{
+    enter(address, address, a0, a1, a2, a3);
+}
+
+void port_hook_enter_replacement(uint32_t address, uint32_t trace, uint32_t a0, uint32_t a1,
+                                 uint32_t a2, uint32_t a3)
+{
+    enter(address, trace, a0, a1, a2, a3);
 }
 
 void port_hook_exit(uint32_t address, uint32_t result)

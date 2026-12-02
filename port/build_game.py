@@ -282,6 +282,13 @@ def main():
     padded_report = []
     block_ranges = []
     block_count = 0
+    trace_entries = {}
+    progress = json.loads((ROOT / 'PROGRESS.json').read_text())
+    original_units = {
+        int(row[1], 16): progress['files'][row[5]]
+        for category in progress['categories'] for unit in category['units']
+        for row in unit['functions'] if row[5] >= 0
+    }
     for index, (name, game) in enumerate(units):
         text = texts[name]
         if aliases:
@@ -320,8 +327,8 @@ def main():
         if args.trace and name.startswith('src/'):
             text = add_trace(text, addresses)
         if name.startswith(('src/', 'port/')) and name not in {'port/game/hooks.c', 'port/game/icall.c'}:
-            text = add_hooks(text, addresses, owner, name)
-            if args.blocks:
+            text = add_hooks(text, addresses, owner, name, original_units, trace_entries, name in overlays)
+            if args.blocks and name.startswith('src/') and name not in overlays:
                 text, ranges, block_count = block_coverage.instrument(text, addresses, owner, name, block_count)
                 block_ranges.extend(ranges)
         if args.watch and name.startswith('src/'):
@@ -436,6 +443,11 @@ def main():
     if mismatches:
         print('  mismatched:', ' '.join(mismatches[:40]))
     if r.returncode == 0:
+        trace_file = OUT / ('trace-blocks.json' if args.blocks else 'trace.json')
+        trace_file.write_text(json.dumps({
+            'wasm_sha256': hashlib.sha256(wasm.read_bytes()).hexdigest(),
+            'entries': [trace_entries[k] for k in sorted(trace_entries)],
+        }) + '\n')
         if args.blocks:
             (OUT / 'blocks.json').write_text(json.dumps({
                 'base': block_coverage.BASE, 'count': block_count, 'ranges': block_ranges,
@@ -451,12 +463,13 @@ _HOOK_ARG = {'ptr': 'ptrtoint ptr {v} to i32', 'i8': 'zext i8 {v} to i32', 'i16'
              'double': 'fptosi double {v} to i32'}
 
 
-def add_hooks(text, addresses, owner, unit):
+def add_hooks(text, addresses, owner, unit, original_units, trace_entries, patched):
     """port_hook_enter(address, r0..r3) at entry, port_hook_exit(address, r0)
     before every return, in each function with a GBA address (port/game/hooks.c)."""
     out = []
     current = None
     n = 0
+    has_replacements = False
 
     def as_i32(kind, value):
         nonlocal n
@@ -474,14 +487,28 @@ def add_hooks(text, addresses, owner, unit):
             m = re.match(r'define [^@]*@([-\w.$]+)\((.*)\)[^(]*\{$', line)
             current = None
             if m and m[1] in addresses and owner.get(m[1]) == unit and ' internal ' not in line.split('@')[0] + ' ':
-                current = addresses[m[1]] & ~1
+                symbol = m[1]
+                word = addresses[symbol]
+                current = word & ~1
+                original = original_units.get(current) == unit and not patched
+                # Coverage IDs are distinct from the addresses used for the debugger.
+                # Some shims and original C definitions share a debugger address.
+                trace = current if original else 0x083F0000 + 2 * len(trace_entries)
+                if trace in trace_entries or trace >= 0x08400000:
+                    raise ValueError(f'duplicate or out-of-range trace ID: {symbol} in {unit}')
+                trace_entries[trace] = dict(trace=trace, rom=current, thumb=bool(word & 1),
+                                            source=unit, symbol=symbol, original=original)
                 values = []
                 for param in (abi.split_top(m[2]) if m[2].strip() else []):
                     words = param.split()
                     if words and words[-1].startswith('%'):
                         values.append(as_i32(words[0], words[-1]))
                 values = (values + ['0'] * 4)[:4]
-                out.append(f'  call void @port_hook_enter(i32 {current}, ' +
+                target, extra = 'port_hook_enter', ''
+                if not original:
+                    has_replacements = True
+                    target, extra = 'port_hook_enter_replacement', f'i32 {trace}, '
+                out.append(f'  call void @{target}(i32 {current}, {extra}' +
                            ', '.join(f'i32 {v}' for v in values) + ')')
             continue
         if line == '}':
@@ -493,6 +520,8 @@ def add_hooks(text, addresses, owner, unit):
                 value = '0' if m[1] == 'void' else as_i32(m[1], re.sub(r',\s*!.*$', '', m[2]).strip())
                 out.append(f'  call void @port_hook_exit(i32 {current}, i32 {value})')
         out.append(line)
+    if has_replacements:
+        out.append('declare void @port_hook_enter_replacement(i32, i32, i32, i32, i32, i32)')
     return ('\n'.join(out) + '\ndeclare void @port_hook_enter(i32, i32, i32, i32, i32)\n'
             'declare void @port_hook_exit(i32, i32)\n')
 
