@@ -427,7 +427,7 @@ static inline s32 CanCharge(void *ctx)
 
 void Golem_ChargeOrApproach(struct ChaseActor *actor)
 {
-    u8 *body = actor->base.context;
+    struct Golem *body = actor->base.context;
     if (Chase_TakeArrived(actor))
         actor->base.stepDone = 0;
     if (Golem_InvokeEnabledBehavior(actor))
