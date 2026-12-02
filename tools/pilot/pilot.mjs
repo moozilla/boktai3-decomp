@@ -4,7 +4,7 @@ import { openSession, png } from '../../port/agent/session.mjs';
 import { clock, lux, root } from '../autopilot/lib/rom.mjs';
 import { readPressedKeys } from '../autopilot/lib/tick-samples.mjs';
 import { libraries, prepareBattery } from './record.mjs';
-import { activeColliders, collider, dialogue, enemies, overlaps, player, sceneProps } from './observe.mjs';
+import { activeColliders, collider, dialogue, enemies, overlaps, pileDriver, player, sceneProps } from './observe.mjs';
 import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
 
 const directions = [
@@ -247,6 +247,28 @@ class Pilot {
       }
       this.#strikes.root = null;
     }, { exit: true });
+    g.on('PileDriverSubject_ApplyContact', ([attack, , address]) => {
+      if (!this.#attackFrom(attack)) return;
+      const subject = g.at(address, 'struct PileDriverSubject');
+      this.#strikes.generator = { attack, address, state: subject.state, progress: subject.contactProgress };
+    });
+    g.on('PileDriverSubject_ApplyContact', () => {
+      const hit = this.#strikes.generator;
+      if (hit) {
+        const subject = g.at(hit.address, 'struct PileDriverSubject');
+        if (subject.contactProgress > hit.progress || (hit.state === 2 && subject.state === 3)) this.#hit(hit.attack);
+      }
+      this.#strikes.generator = null;
+    }, { exit: true });
+    g.on('PileDriverRig_ApplyContact', ([attack, , address]) => {
+      if (this.#attackFrom(attack) && !g.at(address, 'struct PileDriverRig').contactForce)
+        this.#strikes.rig = { attack, address };
+    });
+    g.on('PileDriverRig_ApplyContact', () => {
+      const hit = this.#strikes.rig;
+      if (hit && g.at(hit.address, 'struct PileDriverRig').contactForce) this.#hit(hit.attack);
+      this.#strikes.rig = null;
+    }, { exit: true });
 
     g.on('HealthBurstEffect_Create', ([addr]) => {
       if (this.metrics && own(addr)) this.metrics.healingItems++;
@@ -319,7 +341,7 @@ class Pilot {
       player: this.#lastForces.player ?? null, coffin: this.#lastForces.coffin ?? null,
     };
     return { ...this.status(), enemies: enemies(g), ...sceneProps(g, doors), boxes: g.lib.boxes(),
-      hazards: this.#lastHazards, projectiles: this.#lastProjectiles, directionalForce,
+      hazards: this.#lastHazards, projectiles: this.#lastProjectiles, directionalForce, pileDriver: pileDriver(g),
       dialogue: dialogue(g, this.#message), menu: g.lib.menuState(), bags: g.$.gGameState && g.lib.bags() };
   }
 

@@ -511,3 +511,130 @@ story 187, with neutral keys and all three presence bits. The right
 claw remains at 598 HP and the central target at 7,316 HP. The port
 records 1,211 function entries. See the 5.23-second clip at
 `build/pilot/video/vanargand-left-claw.mp4`.
+
+## Pirate Island coffin
+
+`pilot-pirate-island-coffin.json` starts from ordinary bank 0047
+in scene 4587 at story 146. Django approaches three Slimes during their
+wait animations and lands three two-hit combos. The northern Slime
+splits off a 5-HP Slime. Django keeps his distance from its roll during
+`Slime_ResetAnimation` and takes it with a single timed strike.
+A closer approach in the trial lost 8 life.
+
+After clearing the room, grip the coffin from the east. Pull around
+the blocked corner through (1440, 2100), (1450, 2615) and (1150, 2720).
+The last waypoint lines up the narrow ramp to CD22. The 271-poll
+fight has seven contacts from seven attempts. Django takes zero
+damage, exposure or healing across both rooms. The coffin keeps
+1,200/1,200 HP at every resident poll and arrives still attached.
+
+The native comparison starts at poll 1761 and agrees over all 575
+measured polls. The `portcov-v3` projection and the recipe's named
+arrival checks agree over 2,338 polls. Both engines close at poll
+2337 in 4579, story 146, with Django at (1664, 512, 1146) and
+340/340 life. The port records 1,435 function entries. The 9.6-second
+captioned clip is `build/pilot/video/pirate-island-coffin.mp4`.
+
+## Pirate Island Pile Driver generators
+
+Bank 0048 enters scene 6248 at story 146. The outer ring triggers the
+intro and releases the coffin. Django picks it back up and tows it into
+the inner ring. Trinity's life decreases from 1,176 to 1,168 during the
+entry sequence. The script restores it to 1,200 before the generator
+shots. Django activates the south, west, north and east generators with
+one shot each from inside the ring. The fourth generator settles with
+Django still at 340 life and Trinity at 1,200 HP.
+
+Django takes zero damage, zero healing and zero measured exposure in
+1,073 player-present frames. The pilot credits 4 of 4 shots and measures
+1,404 port function entries. The native replay compares the panel phase,
+active generator count and coffin HP over 1,077 polls. The `portcov-v3`
+recipe agrees over 2,844 polls and closes at story 147, scene 6248,
+position (2212, 512, 1830). The 18-second captioned clip is
+`build/pilot/video/pirate-pile-driver-generators.mp4`.
+
+## Dark Castle Cloud Armor
+
+Bank 0059 enters scene 5378 at story 164. The pilot takes CD23 into
+5524 and waits for control. The east side gives room to approach during
+the Armor's turn. One swing per opening keeps each strike outside the
+Armor's contact cooldown. Stepping east and then west clears the wind
+lanes. After five hits, Cloud Armor has 1,325 of 1,920 HP. Django moves
+northwest and waits out the last gust at his banked 410 life.
+
+The score covers both rooms and the 759-frame fight opening. All five
+attacks connect. Django takes zero damage, zero healing and zero
+measured attack-area exposure. The native witness checks boss HP,
+behavior, action and damage collider position across 1,590 polls.
+The port records 1,316 function entries. The `portcov-v3` recipe agrees
+across 3,363 polls and closes in scene 5524, story 164, at
+(1673, 512, 1967). The 17.5-second clip is
+`build/pilot/video/dark-castle-cloud-armor.mp4`.
+
+## Lost Paradise approach
+
+Bank 0069 starts in scene 6138 at story 184. Django takes the outer
+ramp to the scripted gate, crosses the center of the long bridge in
+6142, and walks around the red hall in 6147 to its portal. The route
+ends on the floor of the scripted Vanargand entrance in 6160 at
+story 185. The later Vanargand battle begins in a separate scene.
+
+Django keeps all 460 life. Across 3,517 player-present frames he uses
+zero attacks and zero healing and has zero measured attack-area
+exposure. The native witness checks the entrance actor's life and
+phase across 3,529 polls. The port records 1,438 function entries.
+The `portcov-v3` recipe agrees across 5,288 input polls and closes at
+(1920, 256, 1670). The 14.9-second excerpted clip is
+`build/pilot/video/lost-paradise-approach.mp4`.
+
+## Pirate Island Flame Armor
+
+Bank 0039 starts at story 127 in scene 4572, under the Lun patrol.
+Django takes CD23 to 4579. He moves across the charge's line before
+striking. Each of his three single swings removes 119 HP. The short
+cardinal retreats reached by the fire burst in trial are replaced by
+a northeast, northwest, and west retreat. Flame Armor resumes pursuit
+with 1,125 of 1,482 HP and Django keeps all 280 life.
+
+The 756-frame fight and both rooms show zero damage, healing and
+measured attack-area exposure. The native witness compares HP,
+behavior, action and the damage collider's position over 1,530 polls.
+The port records 1,415 function entries. The `portcov-v3` movie agrees
+across 3,289 polls and closes in scene 4579, story 127, at
+(1497, 512, 1403). The 17-second video is
+`build/pilot/video/pirate-flame-armor.mp4`.
+
+## Dark Castle Dual Armor
+
+Bank 0062 starts in 5931 at story 168. Django takes the lower passage
+to 5846 and meets the Armor from the east edge. He moves west after
+the first hit and south after the second, leaving the fire bursts
+outside his path. The third hit reduces the Armor to 1,899 of 2,256 HP
+and brings it into its guard stance. Django keeps his banked 351 of
+410 life.
+
+The 615-frame fight opening has three contacts from three swings,
+zero damage, zero healing and zero measured attack-area exposure.
+The 1,601-poll native witness checks boss HP, flags, behavior, action
+and the damage collider position. The port records 1,308 function
+entries. The `portcov-v3` recipe agrees over 3,360 input polls and
+closes at (1128, 256, 2777) in scene 5846. The 14.5-second clip is
+`build/pilot/video/dark-castle-dual-armor.mp4`.
+
+## Pirate Island Pile Driver shadow
+
+Bank 0048 starts at the same story-146 setup as the generator
+take. Django recharges the gun to 250 before entering the arena
+in 6195. He circles southwest as the shadow moves to the south
+generator, then uses one shot to push it back over Trinity. He
+withdraws west while all four generators drain the darkness
+four times faster. The take closes with 1,580 of the starting
+3,500 darkness remaining and the shadow still over the coffin.
+
+Across the 645-frame opening, one shot connects. Django keeps all
+340 life, Trinity retains 1,200 HP, and the score records zero heals
+and zero measured exposure. The native witness checks the panel,
+shadow position and state, active generators, coffin HP and
+darkness for all 645 measured polls. The port records 1,515 entries.
+The complete `portcov-v3` movie agrees through 4,114 input polls.
+The 8.8-second clip is `build/pilot/video/pirate-pile-driver-shadow.mp4`.

@@ -20,6 +20,7 @@ node --test tools/pilot/test.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-first-gust.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-central-root.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/ancient-tree-coffin.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/pirate-island-coffin.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-bomber.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-trinity-wall.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ice-plate.mjs
@@ -80,7 +81,7 @@ movie order. The controller movie contains the full run.
 | Interface | Purpose |
 |---|---|
 | `yield* p.continueSave()`, `p.status()` | Boot the original Continue menu and read player state. |
-| `p.observe()` | Position, facing, life, energy, sun gauge, equipment IDs, enemy health and phase, active hazard and projectile colliders, directional force, solar roots, door boxes, floor and hit switches, chests, tethered actor, dialog and HUD state. |
+| `p.observe()` | Player and equipment state, enemies, hazard and projectile colliders, directional force, solar roots, doors, switches, chests, coffin, Pile Driver phase and generator progress, dialogue and HUD state. |
 | `p.tasks()`, `p.grid()`, `p.platforms()`, `p.read(symbolOrAddress, 'struct Type')`, `p.u16()`, `p.u32()` | Inspect tasks, terrain, moving-floor stops and passengers, and typed RAM. |
 | `p.blocks()`, `yield* p.pushBlock(name, 'west')` | Read movable blocks and push a chosen block from the opposite side. |
 | `yield* p.screenshot('frame.png')` | Save a PNG. Headless play previews the next neutral frame, then restores play, inputs, and metrics to the same spot. |
@@ -106,6 +107,8 @@ unharmed. The full-battle score starts at Continue, with the Sun Gauge
 adjusted during the opening wait so both engines witness its transition.
 The Ancient Tree recipe
 crosses scene 3478 on the moving floors with the coffin, then exits through CD23.
+On Pirate Island, clear the Slimes while the coffin is safely parked.
+Use the east lane around the corner before turning west onto the exit ramp.
 The White Forest recipe turns off the fire corridor and brings the Bomber
 back through the entrance. The follow-up opens Trinity's wall with one
 grenade. The ice plate recipe waits out the Centipede and reaches scene
@@ -142,6 +145,11 @@ including their health, position and attack phase. The first-break take
 forces the descent and steps outside its landing before it hits.
 The left-claw take waits for the right claw to commit to its grab,
 steps south, and strikes the left claw as it lowers again.
+The Pile Driver observation includes active generator count, remaining
+darkness, and the purification shadow's position, current state, target
+generator, and collider cooldown. A shadow shot counts when it imparts
+knockback.
+
 Clips play at normal speed. Most start at the first action caption in the
 measured segment and run for up to a minute. Full-battle clips use excerpts
 from across the encounter.
