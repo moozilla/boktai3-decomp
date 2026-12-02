@@ -201,6 +201,7 @@ def recipes(bank):
         stage_commands(source)
         save = save_for(spec, bank) if spec else None
         yield {'id': f'auto/{path.stem}', 'kind': 'movie', 'movie': source,
+               'batteryStaged': bool(spec and 'solarBaseline' in spec),
                'save': str(save) if save else None, 'checkpoint': spec.get('checkpoint') if spec else None}, [path, *([save] if save else [])]
     recordings = read_json(FIXTURES)
     for name, case in recordings['cases'].items():
@@ -244,6 +245,8 @@ def movie_prefix(recipe, tick):
     }
     if 'commands' in movie:
         prefix['commands'] = [cmd for cmd in movie['commands'] if cmd['afterTick'] < tick]
+    if frame_count != sum(n for _, n in movie['keyRuns']):
+        prefix.pop('outcome', None)
     return {**recipe, 'id': f'{recipe["id"]}/through-{tick}', 'movie': prefix}
 
 
@@ -252,7 +255,8 @@ def cache_path(recipe, paths, runtime):
         # The manifest already decoded and validated the committed movie.
         # Recipe IDs and labels have no effect on a replay.
         paths = [Path(recipe['save'])] if recipe['save'] else []
-        recipe = {key: recipe[key] for key in ('kind', 'movie', 'save')}
+        recipe = {key: recipe[key] for key in ('kind', 'movie', 'save')} | {
+            'batteryStaged': recipe.get('batteryStaged', False)}
     key = content_hash(paths, runtime, recipe)
     return WORK / 'cache' / f'{key}.json.gz'
 
@@ -407,6 +411,9 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
             details = ', '.join(f'{field} (port `{values["port"]}`, expected `{values.get("rom", values.get("expected"))}`)'
                                 for field, values in changes.items())
             lines.append(f'- `{name}` first differs at tick {rom["tick"]}, port frame {rom["frame"]}, in {details}.')
+        elif rom.get('status') == 'outcome-failed':
+            lines.append(f'- `{name}` outcome failed on {rom["engine"]} at poll {rom["tick"]}. '
+                         f'`{rom["field"]}` was `{rom["observed"]}`, expected `{rom["expected"]}`.')
     lines += ['', '| Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick |',
               '|---|---|---|---:|---|---:|']
     for name, data in sorted(measurements.items()):
@@ -470,7 +477,7 @@ def main():
                'blocks': str(block_map) if block_map else None}
     os.environ['BOKTAI3_HARNESS'] = str(HARNESS.resolve())
     dependencies = [wasm, addresses, HARNESS, Path('baserom.gba'), Path('build/port/agent/types.json'),
-                    Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs',
+                    Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
                     Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'), Path('port/web/run-game.mjs'),
                     Path('tools/autopilot/lib/rom.mjs')]
     dependencies += [trace, TOOL / 'projection.mjs', *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]

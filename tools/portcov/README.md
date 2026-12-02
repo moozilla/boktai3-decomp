@@ -105,14 +105,33 @@ the committed digest before replay.
 `solar` lists `[videoFrame, rawSensorValue]` changes. These fields
 use the same definitions as the archived movies.
 
+Movies with Autopilot's synthetic `solarBaseline` header edit are staged
+on both engines.
+
+A reviewed movie outcome records named state at specific input polls. Supply
+`"outcome":{"name":"Room entered","checks":[{"tick":2100,"state":{"scene":3955}}]}`
+with a recorded input-poll schedule. The last check must be at the final poll.
+Both engines must reach the stated values, in addition to passing the
+continuous projection. Use the earlier checks to establish the initial state
+and the transitions that distinguish the outcome. Supported state fields are
+`scene`, `story`, `life`, `itemSlot`, `playerLife`, `playerEnergy`,
+`playerX`, `playerY`, `playerZ`,
+`hudUpdate`, `hudPageInput`, `hudPage`, `hudCursor` and `hudSelection`.
+Callback values are original Thumb code words. An absent owner or missing
+sample fails the check. When a prefix diagnostic clips the closing poll, it
+omits the outcome checks from that diagnostic.
+The ROM harness records the listed outcome polls. Unusually large lists use
+a range dump so the command fits the harness's script line.
+
 An optional `commands` list adds staged-on-both operations. In the first
 version a command is `{"afterTick":1790,"op":"callproc","procedure":1}`.
 The runner invokes that GCL procedure with no arguments at the next entry
 to `TaskSystem_RunFrame` after the indicated zero-based input poll. Commands
 at the same boundary run in list order. Use a procedure that returns within
 the scheduler boundary, and leave at least one later input poll in the movie.
-A movie with no commands is play evidence. Testbench operations that execute
-only on the port are port-only evidence.
+A movie with controller and sensor inputs from an ordinary battery or erased
+EEPROM supplies ordinary play evidence. Testbench operations that execute only
+on the port are port-only evidence.
 
 [Tutorial Otenko](recipes/tutorial-otenko-controller.json) is a staged-on-both
 example. It loads bank 0086, invokes procedure 1482 to create and configure the
@@ -150,7 +169,7 @@ recorded, zero-based input poll. The diagnostic keeps the earlier frame
 inputs and solar changes and writes a separate partial report.
 
 ```sh
-build/venv/bin/python tools/portcov/rebuild.py -j2 --only '^auto/t77$' --through-tick 1632
+build/venv/bin/python tools/portcov/rebuild.py -j2 --only '^auto/t77-implicit-intro-control$' --through-tick 1632
 ```
 
 On the measurement machine with four workers, the 320-recipe baseline sweep

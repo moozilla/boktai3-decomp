@@ -6,7 +6,7 @@ import { describeSample, HEADER_BYTES, KEYS_OFFSET, MAX_SAMPLE_BYTES, project, P
 
 const ROM = 0x08000000;
 
-export function monitor(session, functions, maxPolls, blocks, commands = []) {
+export function monitor(session, functions, maxPolls, blocks, commands = [], outcome) {
   session.setCoverage(true, { firstTicks: true });
   let samples = Buffer.alloc(Math.min(maxPolls, 2048) * HEADER_BYTES), used = 0;
   const frames = [], scenes = new Map();
@@ -32,6 +32,7 @@ export function monitor(session, functions, maxPolls, blocks, commands = []) {
     }
   });
   session.g.on(input, () => {
+    outcome?.capture(memory, frames.length);
     if (executing) error = 'A staged procedure crossed an input boundary';
     if (used + MAX_SAMPLE_BYTES > samples.length) {
       const larger = Buffer.alloc(Math.max(used + MAX_SAMPLE_BYTES, samples.length * 2));
@@ -121,10 +122,11 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
   return { projection: PROJECTION, status: 'match', through: polls - 1 };
 }
 
-function scriptFor({ ticks, time, solar, solarLog }, commands, input, keys, mode) {
+function scriptFor({ ticks, time, solar, solarLog, outcome }, commands, input, keys, mode) {
   const lines = ['trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
     `fasttick ${input.toString(16)}`, `${PROJECTION} ${keys.length} ${mode}`,
     ...commands.map(({ afterTick, procedure }) => `covcall ${afterTick} ${procedure}`)];
+  if (outcome && mode === 'trace') lines.push(outcome.command);
   let start = 0;
   for (const [frame, value] of solarLog) {
     let stop = start;
@@ -141,6 +143,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
   const script = path.join(out, 'harness.txt');
   const dump = path.join(out, `${PROJECTION}.bin`);
   fs.rmSync(dump, { force: true });
+  if (mode === 'trace') replay.outcome?.clearRom(out);
   fs.writeFileSync(path.join(out, 'portcov-expected.bin'), observations.samples);
   fs.writeFileSync(script, scriptFor(replay, commands, observations.input, keys, mode));
   try {
@@ -166,6 +169,8 @@ export function verifyStrict(observations, replay, entries, coverage, completed,
   const result = romProjection(observations, replay, commands, expected, romOut, timeout, 'trace');
   if (result.status !== 'match') return result;
   try {
+    const outcome = replay.outcome?.verify(romOut);
+    if (outcome?.status) return { projection: PROJECTION, ...outcome };
     const rom = fs.readFileSync(path.join(romOut, 'total.exec'));
     const iwram = fs.readFileSync(path.join(romOut, 'total.iwram_exec'));
     if (rom.length !== 0x800000 || iwram.length !== 0x4000) throw new Error('Incomplete ROM execution map');
@@ -180,7 +185,7 @@ export function verifyStrict(observations, replay, entries, coverage, completed,
           relocated && iwram[(entry.rom - 0x08000350) >>> 1] & mode)
         strict.push(entry.rom);
     }
-    return { ...result, entries: strict };
+    return { ...result, ...outcome, entries: strict };
   } catch (failure) {
     return reject('error', failure.message);
   }

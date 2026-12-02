@@ -8,6 +8,7 @@ import { catalog, root } from '../testbench/support.mjs';
 import { openSession } from '../../port/agent/session.mjs';
 import { clock, lux } from '../autopilot/lib/rom.mjs';
 import { monitor, verifyStrict } from './measure.mjs';
+import { movieOutcome } from './movie_outcome.mjs';
 
 setFlagsFromString('--wasm-enforce-bounds-checks');
 
@@ -45,6 +46,7 @@ async function runMovie(recipe) {
   const skip = source.skipPollFrames && new Set(source.skipPollFrames);
   const ticks = skip && Array.from(movie.keys()).filter(frame => !skip.has(frame));
   const expected = source.tickKeyRuns ? expand(source.tickKeyRuns) : ticks?.map(frame => movie[frame]);
+  const outcome = movieOutcome(source.outcome, expected?.length);
   const { save } = recipe;
   const time = source.time ?? clock;
   const solar = source.initialSolar ?? lux;
@@ -59,7 +61,7 @@ async function runMovie(recipe) {
       if (line.startsWith('[fatal]')) fault ??= line;
       console.error(line);
     },
-    onBoot: () => { observer = monitor(session, functions, movie.length, blocks, commands); },
+    onBoot: () => { observer = monitor(session, functions, movie.length, blocks, commands, outcome); },
   });
   try {
     session.run(function* () {});
@@ -71,8 +73,9 @@ async function runMovie(recipe) {
   const observations = observer.observations();
   const romTicks = ticks ?? observations.frames;
   const complete = !fault && session.frame === movie.length;
-  const rom = verifyStrict(observations, { movie, ticks: romTicks, save, time, solar, solarLog, expected, commands },
+  const rom = verifyStrict(observations, { movie, ticks: romTicks, save, time, solar, solarLog, expected, commands, outcome },
     entries, coverage, complete, out, Math.max(45_000, movie.length * 10));
-  return { status: complete ? 'pass' : 'fault', fault, kind: commands.length ? 'staged-on-both' : 'play',
+  return { status: complete ? 'pass' : 'fault', fault,
+    kind: commands.length || recipe.batteryStaged ? 'staged-on-both' : 'play',
     ...coverage, rom, frames: session.frame, polls: observations.frames.length };
 }
