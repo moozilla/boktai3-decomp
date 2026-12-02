@@ -268,3 +268,13 @@ the next poll. A live instance, 243, appears after the scene reset with
 at closing poll 10755 with the player alive at 79 life. The paired trace
 includes `Nidhoggr_CreateCutscene`, `Nidhoggr_UpdateArrival`, and
 `MessageActor_WaitForState3E`.
+
+## Nidhoggr deck cannon hit
+
+[Cannon hit](../tools/portcov/recipes/bank0045-cannon-hit.json) starts in
+the live arena and swings at the center deck cannon. Its shot hits
+Nidhoggr instance 52 at poll 1808. The second tracked part falls from
+291 HP to zero and the boss's total falls from 6,609 to 6,318. The
+player keeps 320 life through the neutral closing poll 1936. The
+paired trace enters `DeckCannon_OnProjectileCollision`,
+`Nidhoggr_ReceivePartContact`, and `Nidhoggr_HidePartWithExplosion`.
