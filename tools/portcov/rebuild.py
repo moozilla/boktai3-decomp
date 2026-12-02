@@ -188,7 +188,7 @@ def recipes(bank):
     for checkpoint, spec in bank.items():
         save = save_for(spec, bank)
         yield {'id': f'bank/{checkpoint}', 'kind': 'movie',
-               'movie': {'keyRuns': recordings['movies']['smoke']['keyRuns']},
+               'movie': recordings['movies']['smoke'],
                'save': str(save), 'checkpoint': checkpoint, 'label': spec['label']}, [save]
 
 
@@ -225,12 +225,16 @@ def movie_prefix(recipe, tick):
 
 
 def cache_path(recipe, paths, runtime):
+    if recipe['kind'] == 'movie':
+        # The manifest already decoded and validated the committed movie.
+        # Recipe IDs and labels have no effect on a replay.
+        paths = [Path(recipe['save'])] if recipe['save'] else []
+        recipe = {key: recipe[key] for key in ('kind', 'movie', 'save')}
     key = content_hash(paths, runtime, recipe)
     return WORK / 'cache' / f'{key}.json.gz'
 
 
-def measure(recipe, paths, runtime, options, fresh, cached_only=False):
-    cache = cache_path(recipe, paths, runtime)
+def measure(recipe, cache, options, fresh, cached_only=False):
     if cache.exists() and not fresh:
         try:
             return json.loads(gzip.decompress(cache.read_bytes())), True
@@ -428,7 +432,10 @@ def main():
             all_recipes = [(movie_prefix(r, args.through_tick), d) for r, d in all_recipes]
         except ValueError as error:
             parser.error(str(error))
-    wasm, trace = ensure_build(not args.entry_only, args.jobs, args.cached_only)
+    try:
+        wasm, trace = ensure_build(not args.entry_only, args.jobs, args.cached_only)
+    except ValueError as error:
+        parser.error(str(error))
     manifest = read_json(trace)
     if manifest['wasm_sha256'] != hashlib.sha256(wasm.read_bytes()).hexdigest():
         raise ValueError('Trace provenance does not describe the selected wasm')
@@ -449,25 +456,34 @@ def main():
     cached = 0
     replay_start = time.monotonic()
 
-    def replay(item):
-        recipe, paths = item
+    def replay(cache, group):
         if STOP.exists():
-            return recipe['id'], None, False
-        data, cache_hit = measure(recipe, paths, runtime, options, args.fresh, args.cached_only)
-        return recipe['id'], data, cache_hit
+            return group, None, False
+        data, cache_hit = measure(group[0], cache, options, args.fresh, args.cached_only)
+        return group, data, cache_hit
 
     # Start independent movies with the longest first to overlap ROM and port work.
     all_recipes.sort(key=lambda item: -sum(n for _, n in item[0].get('movie', {}).get('keyRuns', [])))
-    with ThreadPoolExecutor(args.jobs) as workers:
-        for future in as_completed([workers.submit(replay, item) for item in all_recipes]):
-            name, data, seen = future.result()
-            if data is None:
-                continue
-            measurements[name] = data
-            cached += seen
-            if not seen:
-                print(f"{name} {data['status']}, ROM {data.get('rom', {}).get('status', 'unavailable')}, "
-                      f"{len(data.get('firstTicks', []))} entries", flush=True)
+    groups = {}
+    for recipe, paths in all_recipes:
+        groups.setdefault(cache_path(recipe, paths, runtime), []).append(recipe)
+    try:
+        with ThreadPoolExecutor(args.jobs) as workers:
+            for future in as_completed([workers.submit(replay, key, group) for key, group in groups.items()]):
+                group, data, seen = future.result()
+                if data is None:
+                    continue
+                for recipe in group:
+                    measurements[recipe['id']] = data
+                cached += len(group) if seen else len(group) - 1
+                if not seen:
+                    ids = ', '.join(recipe['id'] for recipe in group)
+                    print(f"{ids} {data['status']}, ROM {data.get('rom', {}).get('status', 'unavailable')}, "
+                          f"{len(data.get('firstTicks', []))} entries", flush=True)
+    except ValueError as error:
+        if args.cached_only:
+            parser.error(str(error))
+        raise
     if len(measurements) != len(all_recipes) or STOP.exists():
         print(f'Stopped after {len(measurements)} / {len(all_recipes)} recipes. Completed cache entries remain.')
         return 0

@@ -11,6 +11,8 @@ from import_movies import key_runs
 
 sys.path.insert(0, str(Path('port/core').resolve()))
 import block_coverage
+from recipe import stage_commands
+from port.build_game import add_hooks
 
 
 class LedgerTests(unittest.TestCase):
@@ -47,6 +49,13 @@ class LedgerTests(unittest.TestCase):
             self.assertEqual(other, rebuild.content_hash([two], 'runtime'))
             self.assertNotEqual(other, rebuild.content_hash([two], 'runtime changed'))
 
+    def test_identical_movies_share_a_replay(self):
+        one = {'id': 'auto/one', 'kind': 'movie', 'save': None, 'movie': {'keyRuns': [[0, 3]]}}
+        duplicate = {**one, 'id': 'auto/two', 'label': 'duplicate'}
+        changed = {**one, 'movie': {'keyRuns': [[1, 3]]}}
+        self.assertEqual(rebuild.cache_path(one, [], 'runtime'), rebuild.cache_path(duplicate, [], 'runtime'))
+        self.assertNotEqual(rebuild.cache_path(one, [], 'runtime'), rebuild.cache_path(changed, [], 'runtime'))
+
     def test_archive_run_encoding(self):
         self.assertEqual(key_runs([0, 0, 3, 0, 0, 0]), [[0, 2], [3, 1], [0, 3]])
         self.assertEqual(key_runs([]), [])
@@ -68,6 +77,16 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(recipe['movie']['keyRuns'], [[0, 4], [1, 5]])
         with self.assertRaisesRegex(ValueError, 'ends before tick 6'):
             rebuild.movie_prefix(recipe, 6)
+
+    def test_stage_commands_use_the_documented_order_and_shape(self):
+        call = {'afterTick': 3, 'op': 'callproc', 'procedure': 1}
+        self.assertEqual(stage_commands({}), [])
+        self.assertEqual(stage_commands({'commands': [call, {**call, 'procedure': 2}]}),
+                         [call, {**call, 'procedure': 2}])
+        with self.assertRaisesRegex(ValueError, 'nondecreasing'):
+            stage_commands({'commands': [call, {**call, 'afterTick': 2}]})
+        with self.assertRaisesRegex(ValueError, 'procedure ID'):
+            stage_commands({'commands': [{**call, 'procedure': 0}]})
 
 
 class FrontierTests(unittest.TestCase):
@@ -102,6 +121,20 @@ define i32 @helper() {
         self.assertIn('entry:\n  store i8 1', out)
         self.assertIn('%r = phi i32 [ %x, %entry ]\n  store i8 1', out)
         self.assertEqual(out.count('store i8 1'), 2)
+
+    def test_original_and_replacement_at_same_debugger_address_have_distinct_ids(self):
+        address = 0x08248930
+        addresses = {'Original': address | 1, 'AliasShim': address | 1}
+        owner = {'Original': 'src/lib.c', 'AliasShim': 'port/shim.c'}
+        original_units, trace = {address: 'src/lib.c'}, {}
+        for name, unit in reversed(list(owner.items())):
+            ir = f'define void @{name}() {{\n  ret void\n}}\n'
+            out = add_hooks(ir, addresses, owner, unit, original_units, trace, False)
+            self.assertIn('port_hook_enter_replacement' if name == 'AliasShim' else 'port_hook_enter(i32', out)
+        self.assertEqual({entry['rom'] for entry in trace.values()}, {address})
+        self.assertEqual(trace[address]['symbol'], 'Original')
+        self.assertTrue(trace[address]['original'])
+        self.assertFalse(trace[0x083F0000]['original'])
 
 
 if __name__ == '__main__':

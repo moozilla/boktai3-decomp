@@ -86,7 +86,7 @@ battery reference is the header adjustment made by Autopilot.
 use the same definitions as the archived movies.
 
 An optional `commands` list adds staged-on-both operations. In the first
-version a command is `{"afterTick":1790,"op":"callproc","procedure":945}`.
+version a command is `{"afterTick":1790,"op":"callproc","procedure":1}`.
 The runner invokes that GCL procedure with no arguments at the next entry
 to `TaskSystem_RunFrame` after the indicated zero-based input poll. Commands
 at the same boundary run in list order. Use a procedure that returns within
@@ -103,12 +103,13 @@ only on the port are port-only evidence.
   the recipe before running the ledger.
 - The existing checkpoint movies come from `port/tests/verify-movies.json`.
   Each pinned bank save also gets the committed smoke input sequence, with
-  polls aligned to that checkpoint's observed input reads.
+  both video-frame inputs and the independent recorded input-poll schedule.
 
 The recipe key covers its inputs and the exact runtime binaries and replay code.
 Rerunning an unchanged tree reuses completed measurements. A changed movie or
 example reruns that recipe. Shared scenario code invalidates all scenarios.
 Changing the wasm, ROM, runner or harness invalidates dependent replays.
+Movies with identical normalized inputs and batteries share one replay.
 `--only REGEX` runs a diagnostic subset under `build/portcov/partial`.
 `--fresh` reruns the selection. A `build/STOP` marker skips queued runs and keeps
 already completed cache entries. `--cached-only` fails on a missing build or
@@ -130,5 +131,5 @@ rebuild took 6.5 seconds and reproduced the four reports byte for byte.
 
 ```sh
 build/venv/bin/python -m unittest discover -s tools/portcov
-node --test tools/portcov/measure.test.mjs
+node --test tools/portcov/measure.test.mjs tools/portcov/replay.test.mjs
 ```
