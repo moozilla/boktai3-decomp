@@ -191,7 +191,9 @@ struct ScenePoolPlayer {
     void (*gloveUpdate)(void);
     u8 unknown870[0x58];
     struct ScenePoolPlayerDraw gloveDraw; /* +0x8c8 */
-    u8 unknown8e0[0x14];
+    u8 unknown8e0[8];
+    s32 motionHeight; /* +0x8E8, also used as drift by scrolling actors */
+    u8 unknown8ec[8];
     u16 flags;
     u8 unknown8f6[3];
     u8 leading; /* +0x8f9: set on the participant furthest along (tentative) */
