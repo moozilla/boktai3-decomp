@@ -1304,9 +1304,9 @@ void Dog_ResumeAfterReaction(struct ChaseActor *actor)
     group = &actor->group;
     actor->base.stepDone = 1;
     if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
-        SceneActor_SetPositionXZ(&actor->base.body,
-                                 ((struct ChaseRouteProbe *)group->route)->destination.x,
-                                 ((struct ChaseRouteProbe *)group->route)->destination.z);
+        struct SceneActorBody *body = &actor->base.body;
+        const struct ChaseRouteProbe *route = group->route;
+        SceneActor_SetPositionXZ(body, route->destination.x, route->destination.z);
         SceneActorAnimation_SelectDirectionalEntry(actor, 0);
         SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
         SceneActorChase_SetBehavior(actor, 12);
@@ -2451,15 +2451,15 @@ void SceneActorControl_DispatchControl(void *);
 
 s32 Dog_FinishFrame(void *p);
 
-s32 Dog_Update(struct ChaseActor *actor)
+s32 Dog_Update(void *object)
 {
-    struct ChaseActor *self = actor;
+    struct ChaseActor *actor = object;
     Dog_PrepareFrame(actor);
     if (actor->base.hitLockTimer == 0) {
         Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state2A8]);
         SceneActorControl_DispatchControl(actor);
     }
-    Dog_FinishFrame(self);
+    Dog_FinishFrame(actor);
     return 1;
 }
 
@@ -2511,7 +2511,7 @@ u32 SceneActorReaction_OnEnemyDefault(void);
 
 void SceneActorReaction_ResolvePlacementDamage(void);
 
-s32 Dog_Update(struct ChaseActor *actor);
+s32 Dog_Update(void *object);
 
 u16 Dog_UpdateItemDrop(struct ChaseActor *actor);
 

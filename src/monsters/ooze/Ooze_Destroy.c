@@ -1,8 +1,8 @@
-#include "global.h"
+#include "monsters/ooze.h"
+#include "engine/engine.h"
 
-s32 Sprite_Remove(u8 *);
-
-s32 Ooze_Destroy(u8 *p)
+s32 Ooze_Destroy(void *object)
 {
-    return Sprite_Remove(p + 0x20);
+    struct Ooze *actor = object;
+    Sprite_Remove(&actor->sprite);
 }

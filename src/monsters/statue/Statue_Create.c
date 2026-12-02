@@ -1,6 +1,6 @@
 #include "monsters/statue.h"
 u32 Statue_UpdateDamageState(struct Statue *);
-s32 Statue_Destroy(u8 *);
+s32 Statue_Destroy(void *);
 s32 Statue_InitializeFromScript(void *, void *);
 void *Statue_Create(void *p)
 {

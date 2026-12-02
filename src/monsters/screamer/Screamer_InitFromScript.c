@@ -2,7 +2,7 @@
 #include "monsters/screamer/screamer_playback.h"
 #include "engine/video/display_sequence_inline.h"
 s32 Screamer_WaitForPlayerApproach(struct ScreamerState *);
-void SceneDrawablePair_SetFlags(void);
+void Screamer_HideAndDisableColliders(void);
 s32 Screamer_InitColliders(struct ScreamerState *);
 void SceneBody_Init(void *, void *, void *, u32, u32, void *);
 void SceneBody_SetSprite(void *, void *);
@@ -17,13 +17,13 @@ s32 Screamer_InitFromScript(struct ScreamerState *screamer, void *resource)
         screamer->initialPosition.z = Script_GetValue();
     }
     if (Script_SeekToKeyword('a')) {
-        screamer->f1C4 = Script_GetValue();
-        screamer->f1C6 = Script_GetValue();
-        screamer->f1C8 = Script_GetValue();
+        screamer->attackPower = Script_GetValue();
+        screamer->attackKnockback = Script_GetValue();
+        screamer->attackParameter = Script_GetValue();
     } else {
-        screamer->f1C4 = 30;
-        screamer->f1C6 = 10;
-        screamer->f1C8 = 30;
+        screamer->attackPower = 30;
+        screamer->attackKnockback = 10;
+        screamer->attackParameter = 30;
     }
     if (Script_SeekToKeyword('l')) {
         screamer->f1E4 = screamer->f1E6 = Script_GetValue();
@@ -49,21 +49,21 @@ s32 Screamer_InitFromScript(struct ScreamerState *screamer, void *resource)
         screamer->f1D0 = 3;
     }
     if (Script_SeekToKeyword('h')) {
-        screamer->f1D8 = Script_GetValue();
-        screamer->f1D8 = (screamer->f1D8 - 1) / 2;
-        if ((u16)screamer->f1D8 > 3)
-            screamer->f1D8 = 1;
-        else if ((u16)screamer->f1D8 <= 1)
-            screamer->f1D8 = 0;
+        screamer->facing = Script_GetValue();
+        screamer->facing = (screamer->facing - 1) / 2;
+        if ((u16)screamer->facing > 3)
+            screamer->facing = 1;
+        else if ((u16)screamer->facing <= 1)
+            screamer->facing = 0;
         else
-            screamer->f1D8 = 1;
+            screamer->facing = 1;
     } else
-        screamer->f1D8 = 0;
+        screamer->facing = 0;
     if (Script_SeekToKeyword('S'))
         screamer->f1EE = Script_GetValue();
     if (Script_SeekToKeyword('z')) {
-        screamer->f1E8 = Script_GetValue();
-        screamer->f1EA = Script_GetValue();
+        screamer->bodyReactionFlags = Script_GetValue();
+        screamer->bodyRewardFlags = Script_GetValue();
     }
     if (Script_SeekToKeyword('g'))
         screamer->f1EC = Script_GetValue();
@@ -98,16 +98,16 @@ s32 Screamer_InitFromScript(struct ScreamerState *screamer, void *resource)
     screamer->f218 = sequences;
     if (!screamer->f1F6) {
         screamer->update = Screamer_WaitForPlayerApproach;
-        Anim_SetSequence(&screamer->sequence, sequences, 0x1A, (u8)screamer->f1D8, 8);
+        Anim_SetSequence(&screamer->sequence, sequences, 0x1A, (u8)screamer->facing, 8);
     } else {
-        screamer->update = SceneDrawablePair_SetFlags;
+        screamer->update = Screamer_HideAndDisableColliders;
         screamer->f1E0 = 1;
-        Anim_SetSequence(&screamer->sequence, screamer->f218, 0x1A, (u8)screamer->f1D8, 8);
+        Anim_SetSequence(&screamer->sequence, screamer->f218, 0x1A, (u8)screamer->facing, 8);
     }
     PlayerCue_StepSequenceEnded(&screamer->sprite, &screamer->sequence);
     if (!screamer->f1F6)
         Screamer_InitColliders(screamer);
-    if (!screamer->f1D8)
+    if (!screamer->facing)
         screamer->sprite.position.x -= 16;
     else
         screamer->sprite.position.z -= 16;
@@ -115,7 +115,7 @@ s32 Screamer_InitFromScript(struct ScreamerState *screamer, void *resource)
         struct ContactPosition *offsetPosition;
         offsetPosition = &position;
         *offsetPosition = screamer->sprite.position;
-        if (!screamer->f1D8)
+        if (!screamer->facing)
             offsetPosition->x += 128;
         else
             offsetPosition->z += 128;
@@ -124,9 +124,9 @@ s32 Screamer_InitFromScript(struct ScreamerState *screamer, void *resource)
         TerrainOverlay_QueueAddActor(screamer->body);
     }
     if (screamer->f1DA > 0)
-        screamer->f1FC = screamer->f1DA * screamer->f1DA;
+        screamer->triggerRadiusSquared = screamer->f1DA * screamer->f1DA;
     else
-        screamer->f1FC = screamer->f1DA;
+        screamer->triggerRadiusSquared = screamer->f1DA;
 #ifdef UBFIX
     // falls off the end with r0 left over from its last statement; the creator only tests
     // < 0, and this initializer has no failure path here

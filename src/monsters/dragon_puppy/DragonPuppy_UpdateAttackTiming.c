@@ -10,7 +10,7 @@ u32 DragonPuppy_UpdateAttackTiming(struct DragonPuppy *puppy)
     if (puppy->attackSchedule) {
         if ((s32)puppy->ticks > puppy->attackTimes[puppy->attackIndex]) {
             sub_0820B034(puppy);
-            Anim_SetSequence(&puppy->animation, puppy->deathAnimation, 4, puppy->deathVariant, 0);
+            Anim_SetSequence(&puppy->animation, puppy->animationResource, 4, puppy->facing, 0);
             puppy->unknown12C = 30;
             puppy->update = DragonPuppy_UpdateAttackRecovery;
             puppy->ticks = 0;
@@ -21,7 +21,7 @@ u32 DragonPuppy_UpdateAttackTiming(struct DragonPuppy *puppy)
     } else {
         if (!Mod(puppy->ticks, puppy->attackInterval)) {
             sub_0820B034(puppy);
-            Anim_SetSequence(&puppy->animation, puppy->deathAnimation, 4, puppy->deathVariant, 0);
+            Anim_SetSequence(&puppy->animation, puppy->animationResource, 4, puppy->facing, 0);
             puppy->unknown12C = 30;
             puppy->ticks = 0;
             puppy->update = DragonPuppy_UpdateAttackRecovery;

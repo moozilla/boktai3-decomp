@@ -1,8 +1,8 @@
-#include "global.h"
+#include "monsters/garmr_statue.h"
+#include "engine/engine.h"
 
-s32 Sprite_Remove(u8 *);
-
-s32 GarmrStatue_OnTaskDestroy(u8 *p)
+s32 GarmrStatue_OnTaskDestroy(void *object)
 {
-    return Sprite_Remove(p + 0x24);
+    struct GarmrStatue *actor = object;
+    Sprite_Remove(&actor->sprite.display);
 }

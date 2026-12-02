@@ -3,7 +3,7 @@
 
 s32 DirectionalActor_TryBeginState(void *, s32);
 void ActorController_UpdateTargetMovement(void *, s32, s32);
-extern void *gGameState;
+#include "system/game_state/game_state.h"
 
 struct S {
     u8 f0[0x48];
@@ -61,11 +61,6 @@ void Armor_UpdateAction30(struct ArmorActionController *p)
     }
 }
 
-struct ArmorTrackingTarget {
-    u8 pad[0x30];
-    s16 x, y, z;
-};
-
 struct Armor {
     u8 pad0[0x48];
     s16 x, y, z;
@@ -85,8 +80,8 @@ void Armor_UpdateFacingAction(struct Armor *p, s32 alternate)
 {
     switch (p->state) {
         case 0: {
-            s32 direction = (Math_Atan2(((struct ArmorTrackingTarget *)gGameState)->x - p->x,
-                                        ((struct ArmorTrackingTarget *)gGameState)->z - p->z) +
+            s32 direction = (Math_Atan2(gGameState->positionX - p->x,
+                                        gGameState->positionZ - p->z) +
                              32) &
                             0xc0;
             if (p->direction != direction) {
@@ -161,8 +156,8 @@ void ActorController_StartModeThreeTurn(void *, u32);
 
 void Armor_UpdateOffsetTracking(struct ArmorTrackingActor *p, s32 mode, s32 alternate)
 {
-    s32 dx = ((struct ArmorTrackingTarget *)gGameState)->x - p->x;
-    s32 dz = ((struct ArmorTrackingTarget *)gGameState)->z - p->z;
+    s32 dx = gGameState->positionX - p->x;
+    s32 dz = gGameState->positionZ - p->z;
     s32 heading = Math_Atan2(dx, dz);
     if (p->flags & 0x10)
         p->delay = 120;
@@ -186,56 +181,56 @@ void Armor_UpdateOffsetTracking(struct ArmorTrackingActor *p, s32 mode, s32 alte
         if (p->phase == 1) {
             sector = (heading - 7) & 255;
             if (sector <= 31) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x + distance;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z;
+                goal.x = gGameState->positionX + distance;
+                goal.z = gGameState->positionZ;
             } else if (sector <= 63) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x + diagonal;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z + diagonal;
+                goal.x = gGameState->positionX + diagonal;
+                goal.z = gGameState->positionZ + diagonal;
             } else if (sector <= 95) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z + distance;
+                goal.x = gGameState->positionX;
+                goal.z = gGameState->positionZ + distance;
             } else if (sector <= 127) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x - diagonal;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z + diagonal;
+                goal.x = gGameState->positionX - diagonal;
+                goal.z = gGameState->positionZ + diagonal;
             } else if (sector <= 159) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x - distance;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z;
+                goal.x = gGameState->positionX - distance;
+                goal.z = gGameState->positionZ;
             } else if (sector <= 191) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x - diagonal;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z - diagonal;
+                goal.x = gGameState->positionX - diagonal;
+                goal.z = gGameState->positionZ - diagonal;
             } else if (sector <= 223) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z - distance;
+                goal.x = gGameState->positionX;
+                goal.z = gGameState->positionZ - distance;
             } else {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x + diagonal;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z - diagonal;
+                goal.x = gGameState->positionX + diagonal;
+                goal.z = gGameState->positionZ - diagonal;
             }
         } else {
             sector = (heading + 7) & 255;
             if (sector <= 31) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x + diagonal;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z + diagonal;
+                goal.x = gGameState->positionX + diagonal;
+                goal.z = gGameState->positionZ + diagonal;
             } else if (sector <= 63) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z + distance;
+                goal.x = gGameState->positionX;
+                goal.z = gGameState->positionZ + distance;
             } else if (sector <= 95) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x - diagonal;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z + diagonal;
+                goal.x = gGameState->positionX - diagonal;
+                goal.z = gGameState->positionZ + diagonal;
             } else if (sector <= 127) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x - distance;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z;
+                goal.x = gGameState->positionX - distance;
+                goal.z = gGameState->positionZ;
             } else if (sector <= 159) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x - diagonal;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z - diagonal;
+                goal.x = gGameState->positionX - diagonal;
+                goal.z = gGameState->positionZ - diagonal;
             } else if (sector <= 191) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z - distance;
+                goal.x = gGameState->positionX;
+                goal.z = gGameState->positionZ - distance;
             } else if (sector <= 223) {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x + diagonal;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z - diagonal;
+                goal.x = gGameState->positionX + diagonal;
+                goal.z = gGameState->positionZ - diagonal;
             } else {
-                goal.x = ((struct ArmorTrackingTarget *)gGameState)->x + distance;
-                goal.z = ((struct ArmorTrackingTarget *)gGameState)->z;
+                goal.x = gGameState->positionX + distance;
+                goal.z = gGameState->positionZ;
             }
         }
         dx = goal.x - p->x;

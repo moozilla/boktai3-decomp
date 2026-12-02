@@ -53,8 +53,8 @@ void SceneActorAnimation_SelectDirectionalFlags(struct RoomActor *, s32);
 void Octopus_UpdateActiveCollider(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        actor->base.colliderA.flags = (actor->base.colliderA.flags & 0xFFFB) | 8;
-        HalfwordFlags_Clear(&actor->base.placementFlags, 0x800);
+        actor->base.colliderA.flags = (actor->base.colliderA.flags & ~CONTACT_COLLIDER_DISABLED) | CONTACT_COLLIDER_HIDDEN;
+        HalfwordFlags_Clear(&actor->base.placementFlags, ROOM_ACTOR_PLACEMENT_HIDDEN);
     }
     SceneActorAnimation_SelectDirectionalFlags(actor, 0xE);
 }
@@ -292,8 +292,8 @@ void Octopus_UpdateCaptureAttack(struct ChaseActor *actor)
 void SceneActorReaction_PlayEntry17(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        actor->base.colliderA.flags = (actor->base.colliderA.flags & 0xFFFB) | 8;
-        SceneActorChase_ClearFlagComponent((void *)&actor->base.placementFlags, 0x800);
+        actor->base.colliderA.flags = (actor->base.colliderA.flags & ~CONTACT_COLLIDER_DISABLED) | CONTACT_COLLIDER_HIDDEN;
+        HalfwordFlags_Clear(&actor->base.placementFlags, ROOM_ACTOR_PLACEMENT_HIDDEN);
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 17);
     }
     if (actor->base.restart) {
@@ -1222,12 +1222,13 @@ void Octopus_UpdateCaptureMotion(struct ChaseActor *actor)
     context->targetMissFrames = 0;
     actor->base.body.position.x += 0x20;
     actor->base.body.position.z += 0x20;
-    if (!actor->base.drawableKind)
-        ((struct DisplaySequenceSprite *)actor->base.drawable)->position =
-            actor->base.body.position;
-    else
-        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
-            actor->base.body.position;
+    if (!actor->base.drawableKind) {
+        struct DisplaySequenceSprite *sprite = actor->base.drawable;
+        sprite->position = actor->base.body.position;
+    } else {
+        struct SceneActorRegistryTileDrawable *sprite = actor->base.drawable;
+        sprite->position = actor->base.body.position;
+    }
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
     {
         struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
@@ -1369,7 +1370,7 @@ struct ChaseActor *SceneActorRegistry_FindNearestCategoryActor(const struct Cont
 
 static inline struct SceneActorBody *Keep(struct ChaseActor *actor, struct SceneActorBody *target)
 {
-    actor->base.tracking.target = (u32)target;
+    actor->base.tracking.target = (void *)target;
     return target;
 }
 

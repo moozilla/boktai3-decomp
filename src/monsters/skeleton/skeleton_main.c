@@ -49,19 +49,18 @@ u8 Skeleton_RerouteToTarget(void *obj)
     struct ContactPosition target;
     struct ChaseActor *actor = obj;
     struct SceneActorChaseGroup *group = &actor->group;
-    struct SceneActorChaseTarget **slot = &actor->base.tracking.target;
+    struct SceneActorChaseTracking *tracking = &actor->base.tracking;
     s32 cell;
     SceneActorChase_SnapToRoute(actor->group.destination, &actor->group.homeRoute);
-    cell = Chase_CellIndex((*slot)->position.x >> 8, (*slot)->position.z >> 8);
+    cell = Chase_CellIndex(tracking->target->position.x >> 8, tracking->target->position.z >> 8);
     if (cell == actor->base.terrainCell || Chase_Bits32(&gPlayers[0]->statusFlags, 0x20000)) {
         SceneActor_DispatchContextAction(actor->base.context, 0);
-        goto done;
+    } else {
+        SceneActorTerrain_GetCenter(cell, &target);
+        if (Chase_TryRoute(obj, group->route, &actor->base.body.position, &target))
+            return 1;
+        Callback_InvokeActor(actor, group->fallback);
     }
-    SceneActorTerrain_GetCenter(cell, &target);
-    if (Chase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        return 1;
-    Callback_InvokeActor(actor, group->fallback);
-done:
     return 0;
 }
 
@@ -1096,73 +1095,131 @@ void Skeleton_InitializeCategoryProfile(struct ChaseActor *actor)
 {
     s32 category = actor->base.category;
     struct SceneActorProfileEntry *entry =
-        SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
+        SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, SKELETON_PROFILE_IDLE);
     if (!entry)
         return;
     switch (category) {
         case MONSTER_CATEGORY_SKELETON:
-            SetEntry(0x0, 0x0, entry + 0);
-            SetEntry(0x6, 0x0, entry + 1);
-            SetEntry(0xC, 0x0, entry + 5);
-            SetEntry(0x18, 0x0, entry + 2);
-            SetEntry(0x2D, 0x0, entry + 14);
-            SetEntry(0x2F, 0x0, entry + 15);
-            SetEntry(0x31, 0x0, entry + 16);
-            SetEntry(0x3F, 0x10, entry + 11);
-            SetEntry(0x45, 0x0, entry + 6);
-            SetEntry(0x3F, 0x0, entry + 12);
-            SetEntry(0x45, 0x4, entry + 7);
-            SetEntry(0x51, 0x0, entry + 3);
-            SetEntry(0x61, 0x0, entry + 10);
-            SetEntry(0x57, 0x0, entry + 17);
-            SetEntry(0x59, 0x0, entry + 18);
-            SetEntry(0x5B, 0x0, entry + 13);
+            SetEntry(SKELETON_ANIM_IDLE, 0,
+                     &entry[SKELETON_PROFILE_IDLE]);
+            SetEntry(SKELETON_ANIM_WALK, 0,
+                     &entry[SKELETON_PROFILE_WALK]);
+            SetEntry(SKELETON_ANIM_CONTACT_ATTACK, 0,
+                     &entry[SKELETON_PROFILE_CONTACT_ATTACK]);
+            SetEntry(SKELETON_ANIM_TURN, 0,
+                     &entry[SKELETON_PROFILE_TURN]);
+            SetEntry(SKELETON_ANIM_HOP, 0,
+                     &entry[SKELETON_PROFILE_HOP]);
+            SetEntry(SKELETON_ANIM_HOP_LAND, 0,
+                     &entry[SKELETON_PROFILE_HOP_LAND]);
+            SetEntry(SKELETON_ANIM_HOP_FOLLOWUP, 0,
+                     &entry[SKELETON_PROFILE_HOP_FOLLOWUP]);
+            SetEntry(SKELETON_ANIM_REACTION, SCENE_ACTOR_PROFILE_FORCE_RESTART,
+                     &entry[SKELETON_PROFILE_REACTION]);
+            SetEntry(SKELETON_ANIM_SETTLE_DISPLACEMENT, 0,
+                     &entry[SKELETON_PROFILE_SETTLE_DISPLACEMENT]);
+            SetEntry(SKELETON_ANIM_REACTION, 0,
+                     &entry[SKELETON_PROFILE_RETURN_TO_ROUTE]);
+            SetEntry(SKELETON_ANIM_SETTLE_DISPLACEMENT, SCENE_ACTOR_PROFILE_START_AT_LAST_FRAME,
+                     &entry[SKELETON_PROFILE_REVIVE]);
+            SetEntry(SKELETON_ANIM_STAGGER, 0,
+                     &entry[SKELETON_PROFILE_STAGGER]);
+            SetEntry(SKELETON_ANIM_FINAL_DEFEAT, 0,
+                     &entry[SKELETON_PROFILE_FINAL_DEFEAT]);
+            SetEntry(SKELETON_ANIM_KNOCKBACK, 0,
+                     &entry[SKELETON_PROFILE_KNOCKBACK]);
+            SetEntry(SKELETON_ANIM_HURT_TRANSITION, 0,
+                     &entry[SKELETON_PROFILE_HURT_TRANSITION]);
+            SetEntry(SKELETON_ANIM_RESTORE, 0,
+                     &entry[SKELETON_PROFILE_RESTORE]);
             break;
         case MONSTER_CATEGORY_SKELETON_GUARD:
-            SetEntry(0x2, 0x0, entry + 0);
-            SetEntry(0x8, 0x0, entry + 1);
-            SetEntry(0xE, 0x0, entry + 5);
-            SetEntry(0x1B, 0x0, entry + 2);
-            SetEntry(0x33, 0x0, entry + 14);
-            SetEntry(0x35, 0x0, entry + 15);
-            SetEntry(0x37, 0x0, entry + 16);
-            SetEntry(0x41, 0x10, entry + 11);
-            SetEntry(0x49, 0x0, entry + 6);
-            SetEntry(0x41, 0x0, entry + 12);
-            SetEntry(0x49, 0x4, entry + 7);
-            SetEntry(0x53, 0x0, entry + 3);
-            SetEntry(0x61, 0x0, entry + 10);
-            SetEntry(0x69, 0x0, entry + 19);
-            SetEntry(0x6B, 0x0, entry + 20);
-            SetEntry(0x6D, 0x0, entry + 21);
-            SetEntry(0x6F, 0x0, entry + 22);
-            SetEntry(0x71, 0x0, entry + 23);
-            SetEntry(0x57, 0x0, entry + 17);
-            SetEntry(0x59, 0x0, entry + 18);
-            SetEntry(0x5D, 0x0, entry + 13);
+            SetEntry(SKELETON_GUARD_ANIM_IDLE, 0,
+                     &entry[SKELETON_PROFILE_IDLE]);
+            SetEntry(SKELETON_GUARD_ANIM_WALK, 0,
+                     &entry[SKELETON_PROFILE_WALK]);
+            SetEntry(SKELETON_GUARD_ANIM_CONTACT_ATTACK, 0,
+                     &entry[SKELETON_PROFILE_CONTACT_ATTACK]);
+            SetEntry(SKELETON_GUARD_ANIM_TURN, 0,
+                     &entry[SKELETON_PROFILE_TURN]);
+            SetEntry(SKELETON_GUARD_ANIM_HOP, 0,
+                     &entry[SKELETON_PROFILE_HOP]);
+            SetEntry(SKELETON_GUARD_ANIM_HOP_LAND, 0,
+                     &entry[SKELETON_PROFILE_HOP_LAND]);
+            SetEntry(SKELETON_GUARD_ANIM_HOP_FOLLOWUP, 0,
+                     &entry[SKELETON_PROFILE_HOP_FOLLOWUP]);
+            SetEntry(SKELETON_GUARD_ANIM_REACTION, SCENE_ACTOR_PROFILE_FORCE_RESTART,
+                     &entry[SKELETON_PROFILE_REACTION]);
+            SetEntry(SKELETON_GUARD_ANIM_SETTLE_DISPLACEMENT, 0,
+                     &entry[SKELETON_PROFILE_SETTLE_DISPLACEMENT]);
+            SetEntry(SKELETON_GUARD_ANIM_REACTION, 0,
+                     &entry[SKELETON_PROFILE_RETURN_TO_ROUTE]);
+            SetEntry(SKELETON_GUARD_ANIM_SETTLE_DISPLACEMENT, SCENE_ACTOR_PROFILE_START_AT_LAST_FRAME,
+                     &entry[SKELETON_PROFILE_REVIVE]);
+            SetEntry(SKELETON_GUARD_ANIM_STAGGER, 0,
+                     &entry[SKELETON_PROFILE_STAGGER]);
+            SetEntry(SKELETON_ANIM_FINAL_DEFEAT, 0,
+                     &entry[SKELETON_PROFILE_FINAL_DEFEAT]);
+            SetEntry(SKELETON_GUARD_ANIM_ATTACK_WINDUP, 0,
+                     &entry[SKELETON_PROFILE_ATTACK_WINDUP]);
+            SetEntry(SKELETON_GUARD_ANIM_ATTACK_START, 0,
+                     &entry[SKELETON_PROFILE_ATTACK_START]);
+            SetEntry(SKELETON_GUARD_ANIM_ATTACK_FOLLOW_THROUGH, 0,
+                     &entry[SKELETON_PROFILE_ATTACK_FOLLOW_THROUGH]);
+            SetEntry(SKELETON_GUARD_ANIM_ATTACK_ALTERNATE_RECOVERY, 0,
+                     &entry[SKELETON_PROFILE_ATTACK_ALTERNATE_RECOVERY]);
+            SetEntry(SKELETON_GUARD_ANIM_ATTACK_RECOVERY, 0,
+                     &entry[SKELETON_PROFILE_ATTACK_RECOVERY]);
+            SetEntry(SKELETON_ANIM_KNOCKBACK, 0,
+                     &entry[SKELETON_PROFILE_KNOCKBACK]);
+            SetEntry(SKELETON_ANIM_HURT_TRANSITION, 0,
+                     &entry[SKELETON_PROFILE_HURT_TRANSITION]);
+            SetEntry(SKELETON_GUARD_ANIM_RESTORE, 0,
+                     &entry[SKELETON_PROFILE_RESTORE]);
             break;
         case MONSTER_CATEGORY_SKELETON_ARMED:
-            SetEntry(0x4, 0x0, entry + 0);
-            SetEntry(0xA, 0x0, entry + 1);
-            SetEntry(0x10, 0x0, entry + 5);
-            SetEntry(0x21, 0x0, entry + 2);
-            SetEntry(0x39, 0x0, entry + 14);
-            SetEntry(0x3B, 0x0, entry + 15);
-            SetEntry(0x3D, 0x0, entry + 16);
-            SetEntry(0x43, 0x10, entry + 11);
-            SetEntry(0x4D, 0x0, entry + 6);
-            SetEntry(0x4F, 0x4, entry + 7);
-            SetEntry(0x43, 0x0, entry + 12);
-            SetEntry(0x55, 0x0, entry + 3);
-            SetEntry(0x61, 0x0, entry + 10);
-            SetEntry(0x12, 0x0, entry + 19);
-            SetEntry(0x14, 0x0, entry + 20);
-            SetEntry(0x16, 0x0, entry + 21);
-            SetEntry(0x75, 0x0, entry + 22);
-            SetEntry(0x77, 0x0, entry + 23);
-            SetEntry(0x57, 0x0, entry + 17);
-            SetEntry(0x59, 0x0, entry + 18);
-            SetEntry(0x5F, 0x0, entry + 13);
+            SetEntry(SKELETON_ARMED_ANIM_IDLE, 0,
+                     &entry[SKELETON_PROFILE_IDLE]);
+            SetEntry(SKELETON_ARMED_ANIM_WALK, 0,
+                     &entry[SKELETON_PROFILE_WALK]);
+            SetEntry(SKELETON_ARMED_ANIM_CONTACT_ATTACK, 0,
+                     &entry[SKELETON_PROFILE_CONTACT_ATTACK]);
+            SetEntry(SKELETON_ARMED_ANIM_TURN, 0,
+                     &entry[SKELETON_PROFILE_TURN]);
+            SetEntry(SKELETON_ARMED_ANIM_HOP, 0,
+                     &entry[SKELETON_PROFILE_HOP]);
+            SetEntry(SKELETON_ARMED_ANIM_HOP_LAND, 0,
+                     &entry[SKELETON_PROFILE_HOP_LAND]);
+            SetEntry(SKELETON_ARMED_ANIM_HOP_FOLLOWUP, 0,
+                     &entry[SKELETON_PROFILE_HOP_FOLLOWUP]);
+            SetEntry(SKELETON_ARMED_ANIM_REACTION, SCENE_ACTOR_PROFILE_FORCE_RESTART,
+                     &entry[SKELETON_PROFILE_REACTION]);
+            SetEntry(SKELETON_ARMED_ANIM_SETTLE_DISPLACEMENT, 0,
+                     &entry[SKELETON_PROFILE_SETTLE_DISPLACEMENT]);
+            SetEntry(SKELETON_ARMED_ANIM_REVIVE, SCENE_ACTOR_PROFILE_START_AT_LAST_FRAME,
+                     &entry[SKELETON_PROFILE_REVIVE]);
+            SetEntry(SKELETON_ARMED_ANIM_REACTION, 0,
+                     &entry[SKELETON_PROFILE_RETURN_TO_ROUTE]);
+            SetEntry(SKELETON_ARMED_ANIM_STAGGER, 0,
+                     &entry[SKELETON_PROFILE_STAGGER]);
+            SetEntry(SKELETON_ANIM_FINAL_DEFEAT, 0,
+                     &entry[SKELETON_PROFILE_FINAL_DEFEAT]);
+            SetEntry(SKELETON_ARMED_ANIM_ATTACK_WINDUP, 0,
+                     &entry[SKELETON_PROFILE_ATTACK_WINDUP]);
+            SetEntry(SKELETON_ARMED_ANIM_ATTACK_START, 0,
+                     &entry[SKELETON_PROFILE_ATTACK_START]);
+            SetEntry(SKELETON_ARMED_ANIM_ATTACK_FOLLOW_THROUGH, 0,
+                     &entry[SKELETON_PROFILE_ATTACK_FOLLOW_THROUGH]);
+            SetEntry(SKELETON_ARMED_ANIM_ATTACK_ALTERNATE_RECOVERY, 0,
+                     &entry[SKELETON_PROFILE_ATTACK_ALTERNATE_RECOVERY]);
+            SetEntry(SKELETON_ARMED_ANIM_ATTACK_RECOVERY, 0,
+                     &entry[SKELETON_PROFILE_ATTACK_RECOVERY]);
+            SetEntry(SKELETON_ANIM_KNOCKBACK, 0,
+                     &entry[SKELETON_PROFILE_KNOCKBACK]);
+            SetEntry(SKELETON_ANIM_HURT_TRANSITION, 0,
+                     &entry[SKELETON_PROFILE_HURT_TRANSITION]);
+            SetEntry(SKELETON_ARMED_ANIM_RESTORE, 0,
+                     &entry[SKELETON_PROFILE_RESTORE]);
             break;
     }
 }
@@ -1328,7 +1385,7 @@ static inline u32 SelectRetreat(struct ChaseActor *actor, u32 priorDirection, s3
     s32 tries = 0;
     u32 cell, height, shape;
     s32 chosen, next, i;
-    void **route;
+    struct ChaseRouteProbe **route;
 
     do {
         cell = actor->base.terrainCell;
@@ -1581,20 +1638,19 @@ void Skeleton_SelectDistanceReaction(struct Skeleton *actor)
 
 /* Skeleton_SelectRandomBehavior: Selects a different random eight-byte behavior entry and resets its cursor; behavior interpretation is tentative */
 
-u8 *Path_GetPointData(u8 *);
+struct SceneActorRoutePoint *Path_GetPointData(struct SceneActorRouteDefinition *);
 
 void Skeleton_SelectRandomBehavior(struct ChaseActor *actor)
 {
-    struct SceneActorRouteCursor *p = (void *)&actor->group.homeRoute;
+    struct SceneActorRegistryRoute *route = &actor->group.homeRoute;
 
     u8 n;
-    n = Mod(FallingObject_Random(), p->definition->pointCount);
-    if (n == p->pointIndex)
-        n = Mod(n + 1, p->definition->pointCount);
-    p->pointIndex = n;
-    p->unknown3 = 0;
-    p->point =
-        (struct SceneActorRoutePoint *)Path_GetPointData((void *)p->definition) + p->pointIndex;
+    n = Mod(FallingObject_Random(), route->definition->pointCount);
+    if (n == route->pointIndex)
+        n = Mod(n + 1, route->definition->pointCount);
+    route->pointIndex = n;
+    route->pointPhase = 0;
+    route->point = (void *)(Path_GetPointData(route->definition) + route->pointIndex);
 }
 
 void SceneActorScript_ReadCallScriptConfig(struct ChaseActor *actor)

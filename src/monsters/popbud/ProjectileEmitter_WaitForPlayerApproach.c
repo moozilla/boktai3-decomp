@@ -11,9 +11,9 @@ u32 ProjectileEmitter_WaitForPlayerApproach(struct PinkSpineState *popbud)
     s32 x = pos->x - origin->x;
     s32 z = pos->z - origin->z;
     if (x * x + z * z < popbud->nearRadiusSquared) {
-        Anim_RestartSequence(&popbud->sequence, popbud->f15C, 12, 0, 0);
+        Anim_RestartSequence(&popbud->sequence, popbud->animationResource, 12, 0, 0);
         popbud->update = ProjectileEmitter_UpdateAttack;
-        popbud->f12A = 180;
+        popbud->attackEntryDelay = 180;
         Sound_PlaySong(0x521);
     }
     return 0;

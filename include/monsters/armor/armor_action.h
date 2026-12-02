@@ -3,6 +3,12 @@
 
 #include "global.h"
 
+enum {
+    ARMOR_CONTACT_CARDINAL_STEP = 0x40,
+    ARMOR_CONTACT_FULL_TURN = 0x100,
+    ARMOR_CONTACT_REVERSE_FACING_BIAS = 0xA0,
+};
+
 struct ArmorActionController {
     u8 unk0[0xB3D];
     u8 phase;

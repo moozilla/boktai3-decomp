@@ -3,6 +3,13 @@
 #include "engine/engine.h"
 #include "scene/collision/contact_position.h"
 #include "scene/terrain/terrain_probe.h"
+/* Coordinates within a terrain cell use eight fractional bits. */
+enum {
+    TERRAIN_CELL_SIZE = 1 << 8,
+    TERRAIN_CELL_OFFSET_MASK = TERRAIN_CELL_SIZE - 1,
+    TERRAIN_CELL_CENTER_OFFSET = TERRAIN_CELL_SIZE / 2,
+};
+
 struct TerrainCell {
     u8 shapeAndHeight, attribute;
     u16 flags;

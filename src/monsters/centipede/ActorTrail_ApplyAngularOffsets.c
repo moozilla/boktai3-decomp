@@ -1,5 +1,6 @@
 #include "monsters/chase_actor.h"
 #include "global.h"
+#include "monsters/centipede/centipede_segment_animation.h"
 #define gTrailSineTable gUnk_086149C4
 extern const s16 gUnk_086149C4[];
 struct TrailOscillator {
@@ -20,14 +21,14 @@ struct ActorTrail {
 static inline u8 isActive(struct TrailOscillator *segment)
 {
     u32 value = segment->flags;
-    if (2 & value)
+    if (TENTACLE_SEGMENT_FOLLOWS_TRAIL & value)
         return 1;
     return 0;
 }
 static inline u8 isHidden(struct TrailOscillator *segment)
 {
     u32 value = segment->flags;
-    if (1 & value)
+    if (TENTACLE_SEGMENT_REMOVED & value)
         return 1;
     return 0;
 }

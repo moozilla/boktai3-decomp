@@ -1,26 +1,26 @@
 #include "global.h"
 #include "monsters/centipede/centipede_body.h"
 
-void Centipede_UpdateSegmentColliders(u8 *);
-void Tentacle_FireSecondaryAttack(u8 *);
-void ActorTrail_UpdateTimedScale(u8 *);
-void SpritePool_FlagEntries(u8 *);
-void Centipede_ShiftSegmentTrail(u8 *);
-void Centipede_UpdateSegmentImpulses(u8 *);
-void Centipede_AlignSegmentsToTerrain(u8 *);
-void Centipede_ResolveBlockedMovement(u8 *);
+struct TentacleActor;
+void Centipede_UpdateSegmentColliders(struct TentacleActor *);
+void Tentacle_FireSecondaryAttack(struct ChaseActor *);
+void ActorTrail_UpdateTimedScale(struct ChaseActor *);
+void SpritePool_FlagEntries(struct TentacleBody *);
+void Centipede_ShiftSegmentTrail(struct ChaseActor *);
+void Centipede_UpdateSegmentImpulses(struct ChaseActor *);
+void Centipede_AlignSegmentsToTerrain(struct ChaseActor *);
+void Centipede_ResolveBlockedMovement(struct ChaseActor *);
 
-s32 Centipede_UpdateComponents(u8 *p)
+s32 Centipede_UpdateComponents(struct TentacleBody *body)
 {
-    struct TentacleBody *body = (void *)p;
-    Centipede_UpdateSegmentColliders(p);
-    Tentacle_FireSecondaryAttack(p);
-    ActorTrail_UpdateTimedScale(p);
-    SpritePool_FlagEntries(p);
-    Centipede_ShiftSegmentTrail(p);
-    Centipede_UpdateSegmentImpulses(p);
-    Centipede_AlignSegmentsToTerrain(p);
-    Centipede_ResolveBlockedMovement(p);
+    Centipede_UpdateSegmentColliders((void *)body);
+    Tentacle_FireSecondaryAttack((void *)body);
+    ActorTrail_UpdateTimedScale((void *)body);
+    SpritePool_FlagEntries(body);
+    Centipede_ShiftSegmentTrail((void *)body);
+    Centipede_UpdateSegmentImpulses((void *)body);
+    Centipede_AlignSegmentsToTerrain((void *)body);
+    Centipede_ResolveBlockedMovement((void *)body);
     if (body->hitReactionTimer > 0)
         body->hitReactionTimer--;
     return 1;

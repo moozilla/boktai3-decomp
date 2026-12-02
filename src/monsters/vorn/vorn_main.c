@@ -46,7 +46,7 @@ void SceneActorReaction_PlayAnimationBUntilComplete(void);
 
 void SceneActorBehavior_CallActionScript(struct RoomActor *actor);
 
-void Vorn_SelectRecoveryAction(u8 *, const u8 *, u32);
+void Vorn_SelectRecoveryAction(struct Vorn *, const u8 *, u32);
 
 void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
 {
@@ -488,7 +488,7 @@ void Vorn_UpdateActionCompletion(struct ChaseActor *actor)
         struct SceneActorChaseTracking *tracking = &actor->base.tracking;
         u8 m = 8;
         tracking->flags |= m;
-        Vorn_SelectRecoveryAction((u8 *)actor, gUnk_0824E224, 0x19b);
+        Vorn_SelectRecoveryAction((void *)actor, gUnk_0824E224, 0x19b);
     } else
         ++actor->base.counter2AC;
 }
@@ -1038,16 +1038,16 @@ void Vorn_BeginAction16(struct ChaseActor *actor);
 
 u8 Vorn_BeginPursuitRoute(struct Vorn *actor, u32 reset);
 
-void Vorn_SelectRecoveryAction(u8 *p, const u8 *unused, u32 unused2)
+void Vorn_SelectRecoveryAction(struct Vorn *actor, const u8 *unusedTable, u32 unusedCue)
 {
-    struct Vorn *context = ((struct ChaseActor *)p)->base.context;
+    struct Vorn *context = actor->chase.base.context;
     if (context->foreignPosition) {
-        if (SceneActor_IsFacingNearbyTarget(p))
-            Vorn_BeginAction16((struct ChaseActor *)p);
+        if (SceneActor_IsFacingNearbyTarget(actor))
+            Vorn_BeginAction16(&actor->chase);
         else
-            Vorn_SelectRetreatRoute(p, 1);
+            Vorn_SelectRetreatRoute(&actor->chase, 1);
     } else
-        Vorn_BeginPursuitRoute(p, 1);
+        Vorn_BeginPursuitRoute(actor, 1);
 }
 
 extern const u8 gUnk_0824E230[];
@@ -1899,14 +1899,7 @@ void Vorn_ReadHiddenStartOptions(struct Vorn *ctx)
         if ((u8)val1 == 1) {
             ctx->field688 = 0;
         } else {
-            u32 *p = &ctx->field688;
-            s32 val2;
-
-            if (Script_GetPc())
-                val2 = Script_GetValue();
-            else
-                val2 = 0;
-            *p = val2;
+            ctx->field688 = Script_GetPc() ? Script_GetValue() : 0;
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "monsters/armor/armor_action.h"
 #include "scene/collision/contact_collider.h"
 #include "script/script_call_arguments_layout.h"
 struct ArmorContactOwner {
@@ -32,7 +33,7 @@ void Sound_PlaySongChecked(u32);
 void Script_Call(u32, void *);
 
 void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct ContactCollider *contact,
-                                  struct ArmorContactOwner *input)
+                                  void *object)
 {
     struct ScriptCallArguments args;
     struct ArmorContactOwner *p;
@@ -44,9 +45,8 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
     s32 broken;
     s32 sound;
     u32 savedProperties, savedCategory;
-    s32 facing;
     broken = 0;
-    p = input;
+    p = object;
     if (p->flags & 0x80)
         return;
     if (p->contactCooldown > 0)
@@ -58,11 +58,13 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
     damage = originalDamage = contact->cost;
     knockback = 30;
     if (attack->flags & 0x100) {
+        s32 adjustedFacing;
         direction = attack->direction;
-        facing = direction + 0xA0;
-        p->direction = facing & -64;
+        adjustedFacing = direction + ARMOR_CONTACT_REVERSE_FACING_BIAS;
+        p->direction = adjustedFacing & -ARMOR_CONTACT_CARDINAL_STEP;
     } else {
-        direction = (p->direction + 0xA0) & 0xC0;
+        direction = (p->direction + ARMOR_CONTACT_REVERSE_FACING_BIAS) &
+                    (ARMOR_CONTACT_FULL_TURN - ARMOR_CONTACT_CARDINAL_STEP);
     }
     if (p->flags & 2) {
         if (contact->costFlags & 8) {

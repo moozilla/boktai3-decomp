@@ -1,6 +1,6 @@
 #include "monsters/cannons/vulcan_cannon_worker.h"
 s32 VulcanCannon_UpdateDamageState(struct VulcanCannon *);
-s32 VulcanCannon_Destroy(u8 *);
+s32 VulcanCannon_Destroy(void *);
 s32 VulcanCannon_InitializeFromScript(void *, void *);
 void *VulcanCannon_Create(void *p)
 {

@@ -51,7 +51,7 @@ static inline void Armor_AimAtPlayer(struct SceneCombatActor *p, s32 ax, s32 az,
 }
 
 // confidence=low: manages aligned strikes, recovery and charge preparation.
-void sub_081885BC(struct SceneCombatActor *p)
+void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
 {
     s32 dx, dz, ax, az;
     if ((s16)p->state.common.counter > 0)

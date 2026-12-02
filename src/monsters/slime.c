@@ -1418,12 +1418,12 @@ u32 Slime_ProcessPendingStateChange(struct ChaseActor *actor)
 
 s32 SceneActorMotion_RefreshGroundHeight(struct Slime *slime)
 {
-    struct SceneActorMotionView *actor = (void *)slime;
+    struct RoomActor *actor = &slime->base;
 
     if ((s32)slime->base.groundHeight - slime->previousGround > 0x1FF) {
         if (TerrainModifiers_FindCellOverride(
                 (SceneActorTerrain_GetCellIndex(&slime->base.body.position)), 1)) {
-            SceneActorMotion_ArmPrimaryCollider(actor);
+            SceneActorMotion_ArmPrimaryCollider((void *)actor);
             actor->groundHeight = slime->previousGround;
         }
     }

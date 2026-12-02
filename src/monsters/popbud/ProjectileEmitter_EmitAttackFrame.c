@@ -13,7 +13,7 @@ u32 ProjectileEmitter_EmitAttackFrame(struct PinkSpineState *popbud)
     struct ContactPosition position;
     struct ContactPosition offset;
     u32 sample;
-    if (!popbud->f13A) {
+    if (!popbud->initiallyDefeated) {
         if ((s32)popbud->age <= 8) {
             Popbud_ProjectileOrigin(&position, popbud);
             sample = (u32)gRandomTable;

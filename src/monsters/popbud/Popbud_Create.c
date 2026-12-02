@@ -1,6 +1,6 @@
 #include "monsters/popbud/popbud_playback.h"
 s32 Popbud_UpdateDamageAnimation(struct PinkSpineState *);
-s32 Popbud_OnTaskDestroy(u8 *);
+s32 Popbud_OnTaskDestroy(void *);
 s32 Popbud_InitFromScript(void *, void *);
 void *Popbud_Create(void *p)
 {

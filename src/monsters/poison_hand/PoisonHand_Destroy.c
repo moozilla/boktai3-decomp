@@ -1,8 +1,8 @@
-#include "global.h"
+#include "monsters/poison_hand.h"
+#include "engine/engine.h"
 
-s32 Sprite_Remove(u8 *);
-
-s32 PoisonHand_Destroy(u8 *p)
+s32 PoisonHand_Destroy(void *object)
 {
-    return Sprite_Remove(p + 0x24);
+    struct PoisonHand *actor = object;
+    Sprite_Remove(&actor->sprite);
 }

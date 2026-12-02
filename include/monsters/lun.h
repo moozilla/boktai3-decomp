@@ -2,6 +2,7 @@
 #define GUARD_LUN_H
 
 #include "link/session/room_actor.h"
+#include "engine/math/scene_vec.h"
 #include "scene/actor/scene_actor_group.h"
 #include "scene/motion/scene_actor_motion.h"
 #include "scene/motion/scene_actor_route.h"
@@ -22,7 +23,12 @@ struct Lun {
     u8 participantElapsed, participantStart;
     struct SceneActorMotionSubject curveSubject;
     u8 unknown3FC[0x18];
-    struct ContactPosition curveStart, curveEnd, routeMotion;
+    /* The curve starts at either a route position or a saved player position. */
+    union {
+        struct ContactPosition route;
+        struct SceneVec participant;
+    } curveStart;
+    struct ContactPosition curveEnd, routeMotion;
     /* Script placement and route playback share this cursor. */
     union {
         struct SceneActorRegistryRoute registry;

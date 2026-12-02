@@ -11,7 +11,7 @@ Without concessions: **99.992%**. With concessions (register pins, asm barriers 
 | `single-use-macro` | 1 |
 | `volatile` | 2 (+17 excused) |
 | `cflags` | 0 (+50 excused) |
-| `goto` (tracked, not scored) | 844 |
+| `goto` (tracked, not scored) | 841 |
 
 | Warnings (`python3 tools/concessions.py`; not scored) | |
 |---|---:|
@@ -20,15 +20,15 @@ Without concessions: **99.992%**. With concessions (register pins, asm barriers 
 | `once-loop` | 51 (+1 excused) |
 | `stmt-expr` | 1 |
 | `const-local` | 379 (+12 excused) |
-| `literal-local` | 1,701 (+33 excused) |
+| `literal-local` | 1,698 (+33 excused) |
 | `addr-deref` | 9 |
 | `subtract-negative` | 1 |
 | `duplicate-branches` | 18 (+6 excused) |
 | `local-union` | 54 (+2 excused) |
-| `literal-param` | 2,877 (+204 excused) |
-| total | 5,116 |
+| `literal-param` | 2,876 (+204 excused) |
+| total | 5,112 |
 
-Steering debt (parked constant uses and unresolved inline constant arguments): **4,957**.
+Steering debt (parked constant uses and unresolved inline constant arguments): **4,953**.
 
 Source files with no warning: **4,842** of 6,041.
 

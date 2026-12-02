@@ -1,12 +1,5 @@
 #include "monsters/centipede/centipede_body.h"
 
-static inline u8 TestMask(u8 *flags, u32 mask)
-{
-    if (*flags & mask)
-        return TRUE;
-    return FALSE;
-}
-
 static inline void VecSub(struct ContactPosition *d, struct ContactPosition *a,
                           struct ContactPosition *b)
 {
@@ -22,7 +15,7 @@ void Centipede_UpdateSegmentHeadings(struct RoomActor *actor)
     struct ContactPosition prev = actor->body.position;
     s32 i;
     for (i = 0; i < context->segmentCount; i++) {
-        if (!TestMask(&context->segments[i].animation.status, 1)) {
+        if (!TentacleSegment_HasStatus(&context->segments[i].animation, TENTACLE_SEGMENT_REMOVED)) {
             VecSub(&d, &prev, &context->segments[i].position);
             context->segments[i].animation.direction = Math_Atan2(d.x, d.z);
             prev = context->segments[i].position;

@@ -1,6 +1,6 @@
 #include "monsters/screamer/screamer_state.h"
 
-s32 SceneDrawablePair_SetFlags(struct ScreamerState *screamer)
+s32 Screamer_HideAndDisableColliders(struct ScreamerState *screamer)
 {
     screamer->bodyCollider.flags |= 4;
     screamer->frontCollider.flags |= 4;

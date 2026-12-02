@@ -62,7 +62,8 @@ void Armor_BindPaletteBanks(struct SceneCombatActor *actor)
     if (actor->flags & 0x200)
         index += 4;
     if (gUnk_0824E8A8[index] != 0) {
-        source = ScriptProc_Start(0x92b3, gUnk_0824E8A8[index]) + 0x14;
+        struct ActorPaletteSource *asset = ScriptProc_Start(ARMOR_KIND_PALETTE_SCRIPT, gUnk_0824E8A8[index]);
+        source = asset->kindBanks;
         tag = 0xf000 | gUnk_0824E8A8[index];
     } else {
         source = gPaletteBankData + 0x41e0;

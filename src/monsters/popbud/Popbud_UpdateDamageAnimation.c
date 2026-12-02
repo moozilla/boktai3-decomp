@@ -17,7 +17,7 @@ s32 Popbud_UpdateDamageAnimation(struct PinkSpineState *popbud)
         return 0;
     Callback_InvokeActor(popbud, popbud->update);
     popbud->sprite.flags &= ~1;
-    if (!popbud->f134) {
+    if (!popbud->defeated) {
         collider = &popbud->collider;
         collider->flags &= ~4;
         Collider_SetPosition(collider, &popbud->sprite.position, 0);
@@ -25,26 +25,26 @@ s32 Popbud_UpdateDamageAnimation(struct PinkSpineState *popbud)
         collider = &popbud->collider;
         collider->flags |= 4;
     }
-    if ((popbud->f130 > 0) && (!popbud->f134)) {
-        popbud->f136 -= popbud->f130;
-        popbud->f144 = popbud->f148;
+    if ((popbud->pendingDamage > 0) && (!popbud->defeated)) {
+        popbud->health -= popbud->pendingDamage;
+        popbud->f144 = popbud->hitContactFlags;
         Sound_PlaySong(0x13E);
-        if (popbud->f136 <= 0) {
-            popbud->f134 = 1;
-            Anim_RestartSequence(&popbud->sequence, popbud->f15C, 0xD, 0, 0);
+        if (popbud->health <= 0) {
+            popbud->defeated = 1;
+            Anim_RestartSequence(&popbud->sequence, popbud->animationResource, 0xD, 0, 0);
             AnimData_SelectPaletteBank(&popbud->graphics, 0x1BD);
-            popbud->f12C = 0;
+            popbud->flashTimer = 0;
             popbud->update = ProjectileEmitter_EmitAttackFrame;
             Sound_PlaySong(0x522);
             popbud->age = 0;
         }
-        popbud->f12C = 4;
+        popbud->flashTimer = 4;
         popbud->f132 = 1;
-        popbud->f130 = 0;
+        popbud->pendingDamage = 0;
     }
-    if (popbud->f12C > 0) {
+    if (popbud->flashTimer > 0) {
         AnimData_SelectPaletteBank(&popbud->graphics, 0x192);
-        popbud->f12C--;
+        popbud->flashTimer--;
     } else
         AnimData_SelectPaletteBank(&popbud->graphics, 0x1BD);
     if (Popbud_StepAnimation(popbud) && popbud->update == ProjectileEmitter_UpdateAttack)

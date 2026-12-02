@@ -11,7 +11,7 @@ void Screamer_InitColliders(struct ScreamerState *screamer)
     struct ContactCollider *collider = &screamer->attackCollider;
     struct ContactPosition bounds, offset;
 
-    if (!screamer->f1D8) {
+    if (!screamer->facing) {
         bounds.x = 160;
         bounds.y = 128;
         bounds.z = 128;
@@ -28,7 +28,7 @@ void Screamer_InitColliders(struct ScreamerState *screamer)
     }
     Collider_Init(collider, 0, 0x2001, 0, 0x10, &bounds, &offset);
     Collider_SetCallback(collider, Screamer_OnColliderContact, screamer);
-    Collider_SetAttackProperties(collider, screamer->f1C4, screamer->f1C6, 0, 0, screamer->f1C8);
+    Collider_SetAttackProperties(collider, screamer->attackPower, screamer->attackKnockback, 0, 0, screamer->attackParameter);
 
     collider = &screamer->bodyCollider;
     bounds.x = 32;
@@ -40,12 +40,12 @@ void Screamer_InitColliders(struct ScreamerState *screamer)
     Collider_Init(collider, 0, 0x5009, 0, 0x10, &bounds, &offset);
     Collider_SetPosition(collider, &screamer->sprite.position, 0);
     Collider_SetCallback(collider, Screamer_ApplyHitReaction, screamer);
-    Collider_SetBodyProperties(collider, 0, (u16)screamer->f1E8, (u16)screamer->f1EA);
+    Collider_SetBodyProperties(collider, 0, screamer->bodyReactionFlags, screamer->bodyRewardFlags);
     Collider_Refresh(collider);
     collider->flags |= 4;
 
     collider = &screamer->frontCollider;
-    if (!screamer->f1D8) {
+    if (!screamer->facing) {
         bounds.x = 150;
         bounds.y = 120;
         bounds.z = 120;
@@ -63,7 +63,7 @@ void Screamer_InitColliders(struct ScreamerState *screamer)
     Collider_Init(collider, 0, 0x4009, 0, 0x10, &bounds, &offset);
     Collider_SetPosition(collider, &screamer->sprite.position, 0);
     Collider_SetCallback(collider, Screamer_ApplyHitReaction, screamer);
-    Collider_SetBodyProperties(collider, 0, (u16)screamer->f1E8, (u16)screamer->f1EA);
+    Collider_SetBodyProperties(collider, 0, screamer->bodyReactionFlags, screamer->bodyRewardFlags);
     Collider_Refresh(collider);
     collider->flags |= 4;
 }

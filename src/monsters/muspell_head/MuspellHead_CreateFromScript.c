@@ -1,6 +1,6 @@
 #include "monsters/muspell_head.h"
 u32 MuspellHead_UpdateState(struct MuspellHead *);
-s32 MuspellHead_Destroy(u8 *);
+s32 MuspellHead_Destroy(void *);
 s32 MuspellHead_InitializeFromScript(void *, void *);
 void *MuspellHead_CreateFromScript(void *p)
 {

@@ -1,6 +1,6 @@
 #include "monsters/ivy/phase_object.h"
 u32 Callback_InvokeActor(void *, void *);
-void sub_080F2BE4(struct PhaseObject *);
+void PhaseObject_GrowCountdown(struct PhaseObject *);
 
 void Ivy_WaitForSecondaryActionCompletion(struct PhaseObject *p)
 {
@@ -8,6 +8,6 @@ void Ivy_WaitForSecondaryActionCompletion(struct PhaseObject *p)
         p->actionCompletions++;
     if (p->actionCompletions > 1) {
         p->actionCompletions = 0;
-        p->secondaryTransition = sub_080F2BE4;
+        p->secondaryTransition = PhaseObject_GrowCountdown;
     }
 }

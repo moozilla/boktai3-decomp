@@ -13,7 +13,7 @@ void ProjectileConfig_SetVerticalMotion(void *, u32, u32);
 void ProjectileConfig_SetAnimation(void *, u32, u32, u32);
 void Projectile_SpawnFromConfig(void *, void *);
 void Anim_RestartSequence(void *, void *, u32, u32, u32);
-u32 MuspellHead_TryProjectileAttack(void *);
+u32 MuspellHead_TryProjectileAttack(struct MuspellHead *);
 
 static inline s32 RandomValue(void)
 {
@@ -77,7 +77,7 @@ u32 MuspellHead_UpdateProjectileAttack(struct MuspellHead *head)
         head->timer--;
     else {
         Anim_RestartSequence(&head->playback, head->sequence, 0, 0, 0);
-        head->action = (void (*)(void))MuspellHead_TryProjectileAttack;
+        head->action = MuspellHead_TryProjectileAttack;
     }
     return 0;
 }

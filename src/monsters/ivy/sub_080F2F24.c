@@ -4,7 +4,7 @@ void Sound_PlaySong(u32);
 void PhaseObject_UpdateEntryScatter(struct PhaseObject *);
 
 /* The far-approach twin of ColorPulse_BeginNearApproach. */
-void sub_080F2F24(struct PhaseObject *p)
+void PhaseObject_QueueScatterAfterActions(struct PhaseObject *p)
 {
     if (p->phaseUpdate && Callback_InvokeActor(p, p->phaseUpdate))
         p->actionCompletions++;

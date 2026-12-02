@@ -1,8 +1,8 @@
-#include "global.h"
+#include "monsters/cannons/vulcan_cannon_worker.h"
+#include "engine/engine.h"
 
-s32 Sprite_Remove(u8 *);
-
-s32 VulcanCannon_Destroy(u8 *p)
+s32 VulcanCannon_Destroy(void *object)
 {
-    return Sprite_Remove(p + 0x6C);
+    struct VulcanCannon *actor = object;
+    Sprite_Remove(&actor->display);
 }

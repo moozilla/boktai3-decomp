@@ -1,6 +1,6 @@
 #include "monsters/ooze.h"
 s32 SceneTask_DispatchUnlessPaused(struct Ooze *);
-s32 Ooze_Destroy(u8 *);
+s32 Ooze_Destroy(void *);
 s32 Ooze_InitializeFromScript(void *, void *);
 void *Ooze_Create(void *p)
 {

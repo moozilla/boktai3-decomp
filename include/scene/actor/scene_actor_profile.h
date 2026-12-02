@@ -1,6 +1,11 @@
 #ifndef GUARD_SCENE_ACTOR_PROFILE_H
 #define GUARD_SCENE_ACTOR_PROFILE_H
 #include "scene/actor/scene_actor_registry.h"
+enum SceneActorProfileFlags {
+    SCENE_ACTOR_PROFILE_START_AT_LAST_FRAME = 0x4,
+    SCENE_ACTOR_PROFILE_FORCE_RESTART = 0x10,
+};
+
 /* Tentative profile records; entry meanings await their consumers. */
 struct SceneActorProfileEntry {
     u8 value, flags, state, unknown3;
