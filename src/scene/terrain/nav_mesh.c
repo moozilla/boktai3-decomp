@@ -274,8 +274,8 @@ u32 NavMesh_FindRoute(struct NavMeshRoute *route, const struct ContactPosition *
 
 int Terrain_ApplyBlocked(struct NavMeshRoute *route, void *origin, struct ContactPosition *pos)
 {
-    u8 *props = SceneActorTerrain_GetCell(Terrain_GetCellIndex(pos));
-    u32 flags = ((struct TerrainCell *)props)->flags;
+    struct TerrainCell *props = cellProps(Terrain_GetCellIndex(pos));
+    u32 flags = props->flags;
     if (flags & 2) {
         route->status = 0;
         return 0;
