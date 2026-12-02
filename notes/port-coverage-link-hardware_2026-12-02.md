@@ -140,11 +140,18 @@ The solar GPIO oracle isolates an additional discrepancy at
 high immediately in mGBA and low on the port. A reset write with clock
 high also counts one pulse in mGBA. The
 [pending patch](../tools/portcov/pending_src_fixes/lane9-solar-reset.patch)
-changes those two behaviors and adds both reset writes to the existing
-seven-threshold oracle. The focused oracle passes 3,654 comparisons
-with the candidate, and the native hardware tests pass under ASan/UBSan.
+changes those two behaviors. It also retains the solar clock edge
+across RTC chip select and wraps the pulse counter at twelve bits.
+In the previous candidate, writes `2, 5, 1` at threshold 1 lose the
+first solar rising edge and read bit 3 low while mGBA reads it high.
+At the 4,096th pulse of an uninterrupted reading, mGBA wraps and reads
+bit 3 low while the previous candidate still reads it high.
+The extended solar oracle passes all 11,854 comparisons, and the
+native hardware tests pass under ASan/UBSan. The full mGBA oracle
+still stops at its existing VCOUNT compare failure.
 The isolated candidate wasm agrees with both calibration outcomes,
-including the EEPROM write of 98 at raw solar 100. The dynamic
+including the EEPROM write of 98 at raw solar 100. The fixed RTC read
+and White Forest save also agree with the candidate. The dynamic
 bright-edge replay still diverges. The candidate stays in solar phase 0
 after the bright switch and retains 232 at the closing poll. The port
 reaches phase 0 at poll 1691 with the GPIO clock shadow high and the
