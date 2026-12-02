@@ -1,3 +1,4 @@
+#include "player/player_scene_body.h"
 #include "npc/manager/scene_actor_actions.h"
 #include "system/clock/sun_clock.h"
 
@@ -10,7 +11,7 @@ int SceneActorManager_Update(struct SceneActorManager *manager)
 
     manager->player = player;
     if (player)
-        manager->target = (struct ContactPosition *)&player->position;
+        manager->target = &((struct PlayerSceneBody *)player)->scene.body.position;
     else
         manager->target = 0;
     manager->weather = Weather_GetType();
@@ -32,7 +33,7 @@ int SceneActorManager_Update(struct SceneActorManager *manager)
     Actor_UpdateInteractionCue(manager);
     if (manager->player)
         Actor_EmitTowardNearbyActors(
-            (struct SceneActorBody *)&manager->player->positionalEffectGroup);
+            &((struct PlayerSceneBody *)manager->player)->scene.body);
     manager->ticks++;
     return 0;
 }
