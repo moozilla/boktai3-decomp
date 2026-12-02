@@ -23,6 +23,7 @@ const observers = {
   storageEquipmentV1: 'storage-equipment',
   storyActorDialogueV1: 'story-actor-dialogue',
   tetherRingV1: 'tether-ring',
+  trinityWallV1: 'trinity-wall',
   tutorialOtenkoCurveV1: 'tutorial-otenko',
   vanargandHeadDepartureV1: 'vanargand-head',
   vanargandSweepV1: 'vanargand-sweep',
