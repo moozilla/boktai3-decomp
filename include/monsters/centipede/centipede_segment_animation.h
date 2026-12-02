@@ -7,6 +7,7 @@
 enum TentacleSegmentStatus {
     TENTACLE_SEGMENT_REMOVED = 1, /* body collider removed */
     TENTACLE_SEGMENT_FOLLOWS_TRAIL = 2, /* position advances with the body */
+    TENTACLE_SEGMENT_MARKED = 4, /* referenced by the separate segment actor */
 };
 
 struct TentacleSegmentAnimation {
