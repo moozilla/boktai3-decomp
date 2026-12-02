@@ -74,12 +74,12 @@ CentipedeBody_ConvergeReactionMotion	left	direct recoil writes change mask width
 CentipedeBody_UpdateDefeat	changed	use typed collider and random data
 CentipedeBody_UpdateSpiral	left	jump optimization folds the byte predicate on the angle; hoisting the common amplitude separately changes branch allocation
 SceneActorPlacement_UpdateFlaggedResponse	left	the stock direct status clear loads status before the signed complement literal
-Centipede_AssignSegmentPhases	left	direct segment status tests thread the ROM Boolean and global allocation changes the phase counter through the loop
-CentipedeBody_UpdateSegmentMotion	left	the named mask is available but direct status testing still removes the byte Boolean and reallocates the loop cursor
-Centipede_UpdateSegmentHeadings	left	direct named status test omits the ROM materialized Boolean on each loop iteration
+Centipede_AssignSegmentPhases	changed	name the segments excluded from phase assignment
+CentipedeBody_UpdateSegmentMotion	changed	use the shared segment status test
+Centipede_UpdateSegmentHeadings	changed	use the typed segment animation status
 SpritePool_ConsumeStateFlag	left	direct test folds the branch through the byte Boolean and combine reduces the width of the subsequent clear mask
 Centipede_TargetMarkedSegment	left	removing the scan and attack flag predicates changes loop and store allocation as well as the Boolean branch
-Centipede_ActivateMarkedSegment	left	plain mask operations lose the ROM byte predicate and change the actor setup registers
+Centipede_ActivateMarkedSegment	left	the typed animation query changes the loop field base, and a direct activation OR materializes its bit after the field load
 Centipede_ShiftSegmentTrail	left	both combined and separate scalar tests lose the two materialized ROM predicates and change the saved carry copy
 ActorTrail_ApplyAngularOffsets	changed	name the removed and following segment bits
 sub_080AA240	changed	Centipede_UpdateSegmentWave; scope the drawable reads to each axis
@@ -194,7 +194,7 @@ SceneActor_GetDirectionFlags	left	arithmetic and complete switches both make agb
 Mimic_StartHitReaction	left	combining the guards removes the ROM's two separately allocated copies of the reaction update
 Octopus_UpdateActiveCollider	changed	name collider and placement flags
 SceneActorReaction_PlayEntry17	changed	use the typed placement flag operation
-SceneActorReaction_WaitHiddenForAdjacentTarget	left	direct collider flags address and compound expression change literal and register ordering
+SceneActorReaction_WaitHiddenForAdjacentTarget	left	keeping the collider base recovers the field access, but a single status expression either combines a different scratch register or emits the AND before the OR
 SceneActorReaction_WaitForAdjacentTarget	left	the body record and direct distances fold the position base into a different allocation and change the signed coordinate loads
 Octopus_UpdateCaptureMotion	changed	write through typed sprite pointers
 Octopus_BeginReturnToRoutePoint	left	direct callback assignment changes materialization timing and allocation through the delay setup
@@ -235,7 +235,7 @@ Axe_UpdateHealthPacedMotion	left	sharing the timed transitions removes three ROM
 Axe_StepCurveMotion	changed	write the curve position through the chase route probe
 SceneActorControl_InitializeHoverState	changed	copy the hover target as a world position
 Axe_UpdateScreenShake	left	direct test changes the motion halfword address reload and the order of mask materialization
-Axe_InitAttackTrail	left	direct arguments change the order of attack parameter loads and the saved current collider register through the loop
+Axe_InitAttackTrail	left	using the attack record and current collider directly changes argument load order and removes a saved collider address in the loop
 Axe_UpdateTrailColliders	left	explicit offset initialization removes the ROM fill call and changes the stack slots and local coefficient allocation
 Axe_UpdateRecoverTimer	left	direct AND changes the halfword mask encoding and the reload choice shared with the next state stores
 Axe_UpdateRecoverTimer2	left	direct AND changes the halfword mask encoding and the reload choice shared with the next state stores
@@ -247,9 +247,9 @@ ActorMarker_InitOffsetPosition	left	joining the two cases folds away ROM compari
 ActorMarker_EmitIndexedEffect	left	typed indexing associates the row stride with the base before adding the index stride and allocates a different register to the facing switch
 ArmorPalette_CopyKindBanks	left	direct typed bank subscripts change the order of the source and destination argument loads before the copy calls
 Armor_BindPaletteBanks	changed	read palette banks from the typed script resource
-Armor_StartPaletteTransition	left	direct callback stores load and write one address at a time while the ROM loads both before storing
+Armor_StartPaletteTransition	left	a callback record preserves both literal loads and both stores but assigns their destination and values to different registers
 Palette_UpdatePulseFade	left	factoring the scale calculation removes the ROM two rate branches and changes the palette load allocation
-Armor_InitPaletteBanks	left	direct callback stores no longer load both addresses before the ROM stores
+Armor_InitPaletteBanks	left	a callback record moves the function addresses into a static initializer or spills the pair across the bank binding call
 Armor_EnterFacingAnimation	changed	use the combat actor's facing and collider fields
 Armor_UpdateWalk	changed	use the combat actor's velocity and facing fields
 Armor_UpdateRunMotion	changed	use the combat actor's velocity and run state
