@@ -457,7 +457,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/phase3-dp-bosses_2026-11-13.md](../notes/phase3-dp-bosses_2026-11-13.md) | Bosses, Player and Engine core phase 3 results | #matching #phase3 #bosses #player #tooling | 4 |
 | [notes/phase3-dp-field-b_2026-11-13.md](../notes/phase3-dp-field-b_2026-11-13.md) | Field objects and hazards: dp-field-b run | #phase3 #actors #particles #animation #tools | 4 |
 | [notes/phase3-holdouts.md](../notes/phase3-holdouts.md) | Phase 3 holdouts | #matching #phase3 #holdouts | 369 |
-| [notes/pilot-bosses_2026-12-02.md](../notes/pilot-bosses_2026-12-02.md) | Sabata's repeated sun lure and Nidhoggr's defeat | #port #coverage #nidhoggr #sabata #play | 6 |
+| [notes/pilot-bosses_2026-12-02.md](../notes/pilot-bosses_2026-12-02.md) | Sabata's repeated sun lure and Nidhoggr's defeat | #port #coverage #nidhoggr #sabata #play | 7 |
 | [notes/pilot-coverage_2026-12-02.md](../notes/pilot-coverage_2026-12-02.md) | Lane 6 pilot coverage and first attempts | #tooling #port #coverage #play #ghoul #white-forest | 2 |
 | [notes/pilot-haiku.md](../notes/pilot-haiku.md) | pilot-haiku notes |  | 1 |
 | [notes/pilot-sabata_2026-12-02.md](../notes/pilot-sabata_2026-12-02.md) | Sabata's sunlit lunge | #tooling #port #coverage #sabata | 1 |

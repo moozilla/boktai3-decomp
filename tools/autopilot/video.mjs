@@ -3,7 +3,8 @@
 // current skill and goal along the bottom, the planned route as dots.
 //
 //   node tools/autopilot/video.mjs RUN_DIR/movie.json OUT.mp4 [--logs DIR,DIR...] [--seconds 60]
-//        [--clips A-B:S,C-D:T,...] [--normal-speed] [--label TEXT] [--trail] [--audio] [--caption-bar]
+//        [--clips A-B:S,C-D:T,...] [--normal-speed] [--label TEXT] [--trail] [--audio]
+//        [--caption-bar] [--wasm GAME.wasm]
 //
 // The movie is replayed on the port with the PPU on; every Nth frame (N chosen so
 // the run fits --seconds at 30 fps) is piped as raw RGB into ffmpeg, so no frame
@@ -132,6 +133,7 @@ const encoded = new Promise((resolve, reject) => {
   ff.once('close', (code) => code === 0 ? resolve() : reject(new Error(`ffmpeg exited with status ${code}`)));
 });
 const s = await openSession({ save: run.save || undefined, solarLog: run.solar, render: true, print: () => {},
+  wasm: opt('--wasm'),
   lib: [path.join(ROOT, 'port/agent/lib')],
   onAudio: audio ? (samples, rate, frame) => {
     if (!clipAt(frame - 1)) return;

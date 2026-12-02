@@ -46,6 +46,22 @@ a third swing after the kill. The final fight has 6/6 contacts with
 zero exposure and damage across 1,040 measured polls. The original
 ROM agrees for 7,312 polls, ending in scene 4227 at story 113.
 
+The Hresvelgr barrage divergence had an earlier cause. At poll 3500 the
+original ROM has a live projectile pool at 0x0200F424. The stock port
+has a null pointer. The initializer falls through with the positive
+Thumb return address from `Anim_SetKeyframes` in r0. Its caller tests
+only whether the result is negative. The generated-port patch returns
+success explicitly. The matching unit passes at all 232 bytes.
+
+The stock random cursor first differs at 4585 (0x265 versus 0x273).
+With the repair, the pool pointer, both random cursors, sampled
+random table and boss globals agree at every poll from 3500 to 4824.
+As the barrage passes z2784, move west on the south rim. Both engines
+then record the next sunlight hit from 819 to 769 HP on the same poll.
+The measured take uses no attacks or items and leaves Django and
+Trinity safe across 1,156 polls. The repaired build's boot-to-end
+projection matches across 4,813 polls.
+
 The full Nidhoggr interior duel starts from ordinary bank 0046 at scene
 4915. Walking straight to the south edge of Saber range gives enough time
 to attack before the grid is armed. One 127-damage hit closes the damage

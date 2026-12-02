@@ -250,3 +250,20 @@ poll 5950. At closing poll 7311 both engines show scene 4227, story 113,
 saved and active life 280, position (2432, 256, 3570), neutral keys and
 all three presence bits. The projection agrees across 7,312 polls.
 The 11.83-second clip is `build/pilot/video/sabata-defeat.mp4`.
+
+## Hresvelgr boundary pass
+
+`pilot-hresvelgr-boundary-pass.json` starts from bank 0023 and follows
+the initial four skylight passes. The measured take crosses the south
+rim as Hresvelgr's barrage moves down the east side. The next low flight
+enters daylight and takes 50 HP, leaving 769 HP. Django and Trinity
+take zero damage. There are zero attacks, healing items and exposed
+frames across 1,156 measured polls.
+
+The measured start is poll 3655. Closing poll 4812 shows scene 3588,
+story 82, saved and active life 145, position (3716, 512, 4065), neutral
+keys and all three presence bits. The projection agrees across 4,813
+polls on the [repaired port build](README.md#run-a-segment). The
+standalone proof includes the pool pointer, Hresvelgr's HP and
+Trinity's position and thorn hits. The five-second clip is
+`build/pilot/video/hresvelgr-boundary-pass.mp4`.

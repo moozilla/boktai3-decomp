@@ -36,6 +36,17 @@ node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ghoul.mjs
 node tools/pilot/run.mjs replay build/pilot/hresvelgr-first-gust/movie.json
 ```
 
+For the Hresvelgr boundary barrage, build with the projectile pool return
+repair until it is integrated into the port:
+
+```sh
+build/venv/bin/python port/build_game.py -j2 --source-patches tools/pilot/port-fixes
+node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-boundary-pass.mjs
+```
+
+Both pilot commands accept `--wasm GAME.wasm` to select a separate port
+image for play, verification and rendering.
+
 The stage index supplies named doors, destinations and script conditions.
 `ffmpeg` encodes the video. Use `BOKTAI3_HARNESS` to select a different current
 harness. The bank uses an unset sensor baseline. The runner copies that battery
@@ -73,8 +84,8 @@ actor's state machine to decide where to move and when to attack. Store useful
 repeatable timing or positioning in `tactics/`. To retry a fight, checkpoint
 before it, try an approach, and rewind before taking another line. Set the
 fight objective before playing and give the whole encounter its own window.
-The Hresvelgr recipes cover the first gust, an elevated sword opening
-and four passes through the skylight.
+The Hresvelgr recipes cover the first gust, an elevated sword opening,
+four east-side passes through the skylight and a fifth after the barrage.
 The Ancient Tree recipe
 crosses scene 3478 on the moving floors with the coffin, then exits through CD23.
 The White Forest recipe turns off the fire corridor and brings the Bomber

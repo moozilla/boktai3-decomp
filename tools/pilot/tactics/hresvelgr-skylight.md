@@ -11,8 +11,15 @@ the east rim at x4076, z3698. This leaves room for the boss's west-side
 flight to carry him over the rectangle four times. Standing inside the
 skylight gave the flight too little space to cross it.
 
-The gust that follows pushes Django toward the south thorns. Moving to
-the south edge during the gust cost life in trials. Waiting until the
-ascent and then moving south produced a fifth hit on the port. In the
-original ROM the later boundary attack pushed Django north before that
-hit, so the verified take ends after the four east-side passes.
+The gust that follows pushes Django toward the south thorns. Let it
+carry Django along the east side. Wait for the barrage to reach z2784
+and then move west along the south rim to x3716, z4065. The returning
+low flight takes the fifth daylight hit. Moving toward that point
+during the ascent left Django on the line of a falling shot for 40
+damage. The selected delay clears the barrage without damage to
+Django or Trinity.
+
+The ground slam that follows releases a projectile that turns and
+accelerates as it ages. Moving only a few tiles before stopping
+can leave it time to catch Django. A longer northwest retreat avoided
+the first slam in a trial and was followed by a second aimed slam.

@@ -6,14 +6,16 @@ import { pathToFileURL } from 'node:url';
 import { openPilot } from './pilot.mjs';
 import { replay } from './record.mjs';
 
-const [, , command, target] = process.argv;
-if (!target || !['play', 'replay'].includes(command))
-  throw new Error('Usage: node tools/pilot/run.mjs play RECIPE.mjs | replay MOVIE.json');
+const [, , command, target, ...options] = process.argv;
+const [option, wasm] = options;
+if (!target || !['play', 'replay'].includes(command) ||
+    (options.length && (options.length !== 2 || option !== '--wasm' || !wasm)))
+  throw new Error('Usage: node tools/pilot/run.mjs play RECIPE.mjs | replay MOVIE.json [--wasm GAME.wasm]');
 
 const write = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 if (command === 'replay') {
   const movie = JSON.parse(fs.readFileSync(target, 'utf8'));
-  const result = await replay(movie, path.dirname(target));
+  const result = await replay(movie, path.dirname(target), { wasm });
   console.log(JSON.stringify(result, (key, value) => key === 'readFrames' ? undefined : value));
   process.exitCode = result.match ? 0 : 1;
 } else {
@@ -23,7 +25,7 @@ if (command === 'replay') {
   const attempts = 'build/pilot/attempts';
   fs.mkdirSync(attempts, { recursive: true });
   const attempt = fs.mkdtempSync(path.join(attempts, recipe.id + '-'));
-  const pilot = await openPilot({ save: recipe.save, out: attempt });
+  const pilot = await openPilot({ save: recipe.save, out: attempt, wasm });
   const result = pilot.run(recipe.play);
   const run = pilot.recording({ ...recipe, result });
   const movie = path.join(attempt, 'movie.json');
@@ -32,7 +34,7 @@ if (command === 'replay') {
   let evidence = { match: null, skipped: 'play gate' };
   if (run.objective && run.quality?.pass === true) {
     try {
-      evidence = await replay(run, attempt);
+      evidence = await replay(run, attempt, { wasm });
     } catch (error) {
       evidence = { match: false, error: error.message };
     }
@@ -48,7 +50,8 @@ if (command === 'replay') {
     const start = run.captions.find(c => c.frame >= run.start)?.frame ?? run.start;
     const end = Math.min(run.frames, start + 3600);
     const clip = spawnSync(process.execPath, ['tools/autopilot/video.mjs', movie, tmp,
-      '--clips', `${start}-${end}`, '--normal-speed', '--label', recipe.title, '--audio', '--caption-bar'],
+      '--clips', `${start}-${end}`, '--normal-speed', '--label', recipe.title, '--audio', '--caption-bar',
+      ...options],
       { stdio: 'inherit' });
     if (clip.error || clip.status !== 0) {
       report.kept = false;
