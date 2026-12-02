@@ -9,6 +9,7 @@ const observers = {
   armorApproachV1: 'armor-approach',
   hresvelgrShotV1: 'hresvelgr-shot',
   nidhoggrCannonV1: 'nidhoggr-cannon',
+  nidhoggrDuelGridV1: 'nidhoggr-duel',
   ratatoskDamageV1: 'ratatosk-damage',
   storyActorDialogueV1: 'story-actor-dialogue',
   tetherRingV1: 'tether-ring',
