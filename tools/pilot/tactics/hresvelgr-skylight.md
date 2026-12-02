@@ -41,3 +41,16 @@ side and pull north during the third gust. Drop the tether when
 `Hresvelgr_PlayTargetedTravel` begins and return to the east rim.
 Two low passes bring Hresvelgr to 419 HP. Start a north move during
 the volley windup, before the earlier straight shot reaches Django.
+
+Pull north again for the fourth gust. The following charges run
+south and east in alternation. `Hresvelgr_UpdateTurningCharge` moves
+32 units per poll and tracks the other axis by up to ten. When it
+approaches the near edge of the skylight, dash west across a southbound
+charge or south across an eastbound one. A regular late sidestep loses
+to the tracking. Shorten the west dash along the south rim and step
+north before crossing east, where the thorns can catch the route.
+
+After the fourth charge, return to the east rim around x4070, z3705.
+Four low flights leave 19 HP. Move to the south rim at x3710, z4065
+before the last barrage begins. The returning flight takes the final
+daylight damage. Wait through the defeat sequence for story 83.

@@ -84,6 +84,18 @@ while the follow-up volley winds up keeps Django outside it. This
 brings Hresvelgr from 569 to 419 HP with zero damage to Django
 or Trinity. The full repaired projection agrees for 8,705 polls.
 
+Django pulls Trinity north through a fourth gust. A southbound charge
+tracks the player's x coordinate and an eastbound charge tracks z.
+A late walk was caught and lost 60 life on release. An L dash across
+the axis avoids the grab without moving the boss out of sunlight too
+soon. Four charges go through the light and reduce 419 HP to 219.
+Django moves to the east rim for four more hits, then waits out the
+last barrage from the south rim. The next flight takes the last
+19 HP, and the defeat sequence advances story 82 to 83. Together the
+route draws 21 daylight hits. Neither ally takes damage. The
+12,431-poll projection agrees on the repaired port, and the extended
+native comparison agrees for all 9,650 polls after the gauge settles.
+
 The full Nidhoggr interior duel starts from ordinary bank 0046 at scene
 4915. Walking straight to the south edge of Saber range gives enough time
 to attack before the grid is armed. One 127-damage hit closes the damage

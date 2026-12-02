@@ -313,3 +313,23 @@ story 82, saved and active life 145, position (4074, 512, 3443), neutral
 keys and all three presence bits. The projection agrees across
 8,705 polls on the [repaired port build](README.md#run-a-segment).
 The 21.23-second clip is `build/pilot/video/hresvelgr-north-gust.mp4`.
+
+## Hresvelgr defeat
+
+`pilot-hresvelgr-defeat.json` starts from bank 0023. After the prior
+daylight hits, Django pulls Trinity north through the fourth gust,
+then uses four perpendicular dashes to avoid the tracking charges.
+Both rims draw the final low flights into sunlight. Hresvelgr falls
+after 21 daylight hits across the whole route. Django keeps his
+starting 145/220 life and Trinity takes zero thorn hits.
+
+The final 3,242-poll fight uses zero attacks or healing and has zero
+damage or attack-area exposure. The measured interval through the
+end scene is 3,726 polls. It starts at poll 8703. At closing poll
+12430 both engines show scene 3588, story 83, saved and active life
+145, position (3710, 512, 4065), neutral keys and all presence bits.
+The [repaired port build](README.md#run-a-segment) agrees across 12,431
+polls from boot. A separate comparison checks boss HP, the projectile
+pool, Trinity and the player across 9,650 polls from the settled Sun
+Gauge to the ending. The 59.83-second clip is
+`build/pilot/video/hresvelgr-defeat.mp4`.

@@ -42,6 +42,7 @@ repair until it is integrated into the port:
 ```sh
 build/venv/bin/python port/build_game.py -j2 --source-patches tools/pilot/port-fixes
 node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-boundary-pass.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/hresvelgr-defeat.mjs
 ```
 
 Both pilot commands accept `--wasm GAME.wasm` to select a separate port
@@ -84,8 +85,10 @@ actor's state machine to decide where to move and when to attack. Store useful
 repeatable timing or positioning in `tactics/`. To retry a fight, checkpoint
 before it, try an approach, and rewind before taking another line. Set the
 fight objective before playing and give the whole encounter its own window.
-The Hresvelgr recipes cover the first gust, an elevated sword opening,
-four east-side passes through the skylight and a fifth after the barrage.
+The Hresvelgr recipes cover the gusts, an elevated sword opening, the
+skylight, the ground slams and the tracking charges. The full skylight
+route defeats Hresvelgr and advances to story 83 with Django and Trinity
+unharmed.
 The Ancient Tree recipe
 crosses scene 3478 on the moving floors with the coffin, then exits through CD23.
 The White Forest recipe turns off the fire corridor and brings the Bomber
