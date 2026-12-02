@@ -136,47 +136,45 @@ void IceBoulder_UpdateDamageAnimation(struct RegionActor *p)
     s32 frame;
     if (!ctx)
         return;
-    if ((p->collider.costFlags & 1) || RegionActor_HasBehavior(p, 4)) {
+    if ((p->collider.costFlags & 1) || RegionActor_HasBehavior(p, ICE_BOULDER_BEHAVIOR_FRACTURED)) {
         if (p->health <= 0) {
-            p->behaviorFlags = 0x28;
+            p->behaviorFlags = ICE_BOULDER_BEHAVIOR_BREAKING;
             Anim_SetSequence(&p->sequence, ctx->sequenceResource, 1, 0, 0);
             PlayerCue_StepSequence(&p->sprite, &p->sequence);
             p->kind = 3;
             p->entered = 1;
             p->collider.costFlags = 0;
             return;
-        } else {
-            if (RegionActor_HasBehavior(p, 1)) {
-                if (p->sequence.index != 3) {
-                    frame = p->sequence.index;
-                    if (frame > 3)
-                        frame = __builtin_abs(frame - 6);
-                    Anim_RestartSequence(&p->sequence, ctx->sequenceResource, 0, 0, 0);
-                    p->sequence.index = frame;
-                }
-                p->behaviorFlags = 0x22;
-                return;
-            } else {
-                p->behaviorFlags = 0x24;
-                frame = Div(p->health, p->threshold);
-                frame = 3 - frame;
-                Anim_SetSequence(&p->sequence, ctx->sequenceResource, 1, 0, 0);
-                if (p->sequence.index < frame)
-                    PlayerCue_StepSequence(&p->sprite, &p->sequence);
-            }
         }
+        if (RegionActor_HasBehavior(p, ICE_BOULDER_BEHAVIOR_IDLE)) {
+            if (p->sequence.index != 3) {
+                frame = p->sequence.index;
+                if (frame > 3)
+                    frame = __builtin_abs(frame - 6);
+                Anim_RestartSequence(&p->sequence, ctx->sequenceResource, 0, 0, 0);
+                p->sequence.index = frame;
+            }
+            p->behaviorFlags = ICE_BOULDER_BEHAVIOR_FLINCH;
+            return;
+        }
+        p->behaviorFlags = ICE_BOULDER_BEHAVIOR_DAMAGE_ANIMATION;
+        frame = Div(p->health, p->threshold);
+        frame = 3 - frame;
+        Anim_SetSequence(&p->sequence, ctx->sequenceResource, 1, 0, 0);
+        if (p->sequence.index < frame)
+            PlayerCue_StepSequence(&p->sprite, &p->sequence);
     }
     if (!(p->collider.costFlags & 1)) {
         if (p->health < p->maxHealth)
             p->health += 10;
-        else if (RegionActor_HasBehavior(p, 4)) {
+        else if (RegionActor_HasBehavior(p, ICE_BOULDER_BEHAVIOR_FRACTURED)) {
             Anim_SetSequence(&p->sequence, ctx->sequenceResource, 1, 0, 4);
-            if (RegionActor_HasBehavior(p, 4)) {
+            if (RegionActor_HasBehavior(p, ICE_BOULDER_BEHAVIOR_FRACTURED)) {
                 frame = Div(p->health, p->threshold);
                 p->sequence.index = 3 - frame;
             }
             p->health = p->maxHealth;
-            p->behaviorFlags = 0x30;
+            p->behaviorFlags = ICE_BOULDER_BEHAVIOR_RECOVERY_ANIMATION;
         }
         p->mode = 0;
     }

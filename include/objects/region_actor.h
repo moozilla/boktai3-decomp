@@ -7,6 +7,15 @@
 #include "scene/collision/contact_collider.h"
 #include "engine/video/display_sequence.h"
 #include "scene/terrain/terrain_cell_override.h"
+enum IceBoulderBehavior {
+    ICE_BOULDER_BEHAVIOR_IDLE = 1,
+    ICE_BOULDER_BEHAVIOR_FRACTURED = 4,
+    ICE_BOULDER_BEHAVIOR_FLINCH = 0x22,
+    ICE_BOULDER_BEHAVIOR_DAMAGE_ANIMATION = 0x24,
+    ICE_BOULDER_BEHAVIOR_BREAKING = 0x28,
+    ICE_BOULDER_BEHAVIOR_RECOVERY_ANIMATION = 0x30,
+};
+
 struct RegionActor {
     struct ContactSwarmSprite sprite;
     struct SceneAnimation graphics;
