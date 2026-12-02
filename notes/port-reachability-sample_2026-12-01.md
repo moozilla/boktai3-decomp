@@ -165,3 +165,21 @@ task 52 had **6,318 HP** and the second slot remained at **0 HP**. Scene
 **4906**, story **143**, saved and player life **320**, player position
 **(4127, 256, 2688)**, and sampled keys **0** matched. This follow-up is
 outside the frozen draw.
+
+## Extended search — Solarsmith tutorial (0801D9F4)
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-solarsmith-tutorial.json).
+Continue the unmodified bank checkpoint 0017. Tap L twice on the San
+Miguel town map to select the Solarsmith workshop, then press A. Walk up
+to the first notice and press A near it to open the workshop dialogue.
+Use the “About SOLARSMITH” options and select “Method” to start the native
+tutorial. Advance with A until it returns to the workshop floor.
+
+The port entered `ResultTutorial_CreateTask` (**0801DFB8**) at poll
+**2101**, `ResultTutorial_BlinkScore` (**0801D9F4**) at **4440**, and
+`ResultTutorial_Close` (**0801DBD8**) at **5515**. The independent ROM
+execution map contains all three original entries. The `portcov-v2` replay
+matched through closing poll **5653** in scene **2126**, story **64**,
+saved and player life **49**, position **(640, 256, 1408)** and keys
+**0**, with game state, variables and player present. The search and
+replay for this controller movie took place after the registered cutoff.
