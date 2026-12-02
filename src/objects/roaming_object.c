@@ -131,7 +131,7 @@ u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
 void RoamingObject_InitializePosition(struct RoamingObject *owner)
 {
-    struct ContactPackedVector position;
+    struct ContactPosition position;
     struct ContactPosition *at;
     if (Script_SeekToKeyword(0x70)) {
         position.x = Script_GetValue();
@@ -142,7 +142,7 @@ void RoamingObject_InitializePosition(struct RoamingObject *owner)
         position.y = 0;
         position.z = 0;
     }
-    at = (struct ContactPosition *)&position;
+    at = &position;
     position.y = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(at), at);
     SceneBody_Init(&owner->body, owner->id, &position, 0, 7, owner);
 }
