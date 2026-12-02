@@ -85,6 +85,18 @@ battery reference is the header adjustment made by Autopilot.
 `solar` lists `[videoFrame, rawSensorValue]` changes. These fields
 use the same definitions as the archived movies.
 
+A reviewed movie outcome records named state at specific input polls. Supply
+`"outcome":{"name":"Room entered","checks":[{"tick":2100,"state":{"scene":3955}}]}`
+with a recorded input-poll schedule. The last check must be at the final poll.
+Both engines must reach the stated values, in addition to passing the
+continuous projection. Use the earlier checks to establish the initial state
+and the transitions that distinguish the outcome. Supported state fields are
+`scene`, `story`, `life`, `playerLife`, `playerX`, `playerY`, `playerZ`,
+`hudUpdate`, `hudPageInput`, `hudPage`, `hudCursor` and `hudSelection`.
+Callback values are original Thumb code words. An absent owner or missing
+sample fails the check. When a prefix diagnostic clips the closing poll, it
+omits the outcome checks from that diagnostic.
+
 An optional `commands` list adds staged-on-both operations. In the first
 version a command is `{"afterTick":1790,"op":"callproc","procedure":1}`.
 The runner invokes that GCL procedure with no arguments at the next entry

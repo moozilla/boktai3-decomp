@@ -1,0 +1,18 @@
+{
+  "save": {"checkpoint": "0010", "sha256": "09832cb019cc48cfcd265ee719643f092374b9024a32f06d76bc9d8721fefd95"},
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "solar": [],
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 300], [8, 2], [0, 60], [256, 2], [0, 40], [256, 2], [0, 40], [256, 2], [0, 40], [16, 2], [0, 28], [1, 2], [0, 35], [16, 2], [0, 28], [2, 2], [0, 35], [2, 2], [0, 37]],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 300], [8, 2], [0, 60], [256, 2], [0, 40], [256, 2], [0, 40], [256, 2], [0, 40], [16, 2], [0, 28], [1, 2], [0, 35], [16, 2], [0, 28], [2, 2], [0, 35], [2, 2], [0, 37]],
+  "outcome": {
+    "name": "Lifeless Town equipment selection and return to the field HUD",
+    "checks": [
+      {"tick": 1689, "state": {"scene": 3091, "story": 43, "life": 140, "hudUpdate": 135691397}},
+      {"tick": 1840, "state": {"hudPage": 4, "hudUpdate": 135752053, "hudPageInput": 135740197}},
+      {"tick": 1909, "state": {"hudPageInput": 135740429, "hudCursor": 0, "hudSelection": 0}},
+      {"tick": 1950, "state": {"hudPageInput": 135740429, "hudCursor": 1, "hudSelection": 1}},
+      {"tick": 2049, "state": {"scene": 3091, "story": 43, "playerLife": 140, "hudUpdate": 135691397}}
+    ]
+  }
+}

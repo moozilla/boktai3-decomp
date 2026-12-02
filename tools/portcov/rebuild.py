@@ -221,6 +221,8 @@ def movie_prefix(recipe, tick):
     }
     if 'commands' in movie:
         prefix['commands'] = [cmd for cmd in movie['commands'] if cmd['afterTick'] < tick]
+    if frame_count != sum(n for _, n in movie['keyRuns']):
+        prefix.pop('outcome', None)
     return {**recipe, 'id': f'{recipe["id"]}/through-{tick}', 'movie': prefix}
 
 
@@ -447,7 +449,7 @@ def main():
                'blocks': str(block_map) if block_map else None}
     os.environ['BOKTAI3_HARNESS'] = str(HARNESS.resolve())
     dependencies = [wasm, addresses, HARNESS, Path('baserom.gba'), Path('build/port/agent/types.json'),
-                    Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs',
+                    Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
                     Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'), Path('port/web/run-game.mjs'),
                     Path('tools/autopilot/lib/rom.mjs')]
     dependencies += [trace, TOOL / 'projection.mjs', *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
