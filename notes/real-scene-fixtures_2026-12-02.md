@@ -174,3 +174,24 @@ The v3 comparator and outcome checker agreed through poll 4705. The
 observer identifies the one live Bronze Armor task by the v3 type
 `0x80000000`. The recording witnesses native activation and incoming
 damage. Armor retains its starting HP through the closing poll.
+
+## Vanargand's opening attacks and player defeat
+
+[Recipe](../tools/portcov/recipes/vanargand-player-defeat.json) boots ordinary
+checkpoint 0082 in scene 6165 at story 187. Scene 6165 calls GCL 13052, which
+creates `7C56` with combat mode 1, difficulty-scaled life and attacks, and
+its own stage callbacks. GCL 6158 loads the arena through resource
+`A96A` and palette `454B`. The recording remains at the starting position
+until Vanargand's attack cycle knocks the player back and exhausts their life.
+
+| Poll | Scene | Player life | Vanargand HP |
+| ---: | ---: | ---: | ---: |
+| 1688 | 6165 | 460 | 8004 |
+| 1808 | 6165 | 384 | 8004 |
+| 2168 | 6165 | 349 | 8004 |
+| 2648 | 6165 | 0 | 8004 |
+
+The v3 projection identifies the composite boss by destroy callback 081ADD9C.
+Both replays complete through the zero-life sample, which is the reviewed
+end of the interval. The recipe targets the boss's incoming damage sequence
+and player defeat.
