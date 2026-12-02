@@ -75,6 +75,7 @@ async function runMovie(recipe) {
   const complete = !fault && session.frame === movie.length;
   const rom = verifyStrict(observations, { movie, ticks: romTicks, save, time, solar, solarLog, expected, commands, outcome },
     entries, coverage, complete, out, Math.max(45_000, movie.length * 10));
-  return { status: complete ? 'pass' : 'fault', fault, kind: commands.length ? 'staged-on-both' : 'play',
+  return { status: complete ? 'pass' : 'fault', fault,
+    kind: commands.length || recipe.batteryStaged ? 'staged-on-both' : 'play',
     ...coverage, rom, frames: session.frame, polls: observations.frames.length };
 }

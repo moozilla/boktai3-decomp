@@ -1,0 +1,16 @@
+{
+  "save": {"blank": "erased-eeprom-8k", "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"},
+  "keyRuns": [[0, 618], [1, 1], [0, 67], [8, 1], [0, 5], [1, 1], [0, 703], [1, 1], [0, 50], [1, 1], [0, 127], [1, 1], [0, 74], [1, 1], [0, 5], [1, 1], [0, 3], [8, 1], [0, 3], [1, 1], [0, 87]],
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 693, 694, 695, 1642, 1643, 1644, 1645, 1646, 1647],
+  "solar": [],
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "outcome": {
+    "name": "Start a new game and reach the opening scene",
+    "checks": [
+      {"tick": 1631, "state": {"scene": 1470, "story": 1}},
+      {"tick": 1632, "state": {"scene": 1470, "story": -1}},
+      {"tick": 1735, "state": {"scene": 6551, "story": 1, "hudUpdate": 135691397}}
+    ]
+  }
+}

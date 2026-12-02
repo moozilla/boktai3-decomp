@@ -137,15 +137,21 @@ def load_bank():
 
 
 def save_for(spec, bank):
-    checkpoint = spec['checkpoint']
-    data = (BANK / f'{checkpoint}.sav').read_bytes()
-    if hashlib.sha256(data).hexdigest() != bank[checkpoint]['sha256']:
-        raise ValueError(f'Generated bank save {checkpoint} differs from the committed digest')
-    if 'solarBaseline' in spec:
-        data = spec['solarBaseline'].to_bytes(4, 'big') + data[4:]
+    if 'blank' in spec:
+        if set(spec) != {'blank', 'sha256'} or spec['blank'] != 'erased-eeprom-8k':
+            raise ValueError('A blank battery needs the erased-eeprom-8k policy and its SHA-256')
+        label = spec['blank']
+        data = b'\xff' * 8192
+    else:
+        label = spec['checkpoint']
+        data = (BANK / f'{label}.sav').read_bytes()
+        if hashlib.sha256(data).hexdigest() != bank[label]['sha256']:
+            raise ValueError(f'Generated bank save {label} differs from the committed digest')
+        if 'solarBaseline' in spec:
+            data = spec['solarBaseline'].to_bytes(4, 'big') + data[4:]
     digest = hashlib.sha256(data).hexdigest()
     if digest != spec.get('sha256', digest):
-        raise ValueError(f'Generated movie battery for {checkpoint} differs from the committed digest')
+        raise ValueError(f'Generated movie battery for {label} differs from the committed digest')
     out = WORK / 'batteries' / f'{digest}.sav'
     if not out.exists() or out.read_bytes() != data:
         atomic_write(out, data)
@@ -178,7 +184,8 @@ def recipes(bank):
         stage_commands(source)
         save = save_for(spec, bank) if spec else None
         yield {'id': f'auto/{path.stem}', 'kind': 'movie', 'movie': source,
-               'save': str(save) if save else None, 'checkpoint': spec['checkpoint'] if spec else None}, [path, *([save] if save else [])]
+               'save': str(save) if save else None, 'checkpoint': spec.get('checkpoint') if spec else None,
+               'batteryStaged': bool(spec and 'solarBaseline' in spec)}, [path, *([save] if save else [])]
     recordings = read_json(FIXTURES)
     for name, case in recordings['cases'].items():
         checkpoint = case['checkpoint']
@@ -231,7 +238,8 @@ def cache_path(recipe, paths, runtime):
         # The manifest already decoded and validated the committed movie.
         # Recipe IDs and labels have no effect on a replay.
         paths = [Path(recipe['save'])] if recipe['save'] else []
-        recipe = {key: recipe[key] for key in ('kind', 'movie', 'save')}
+        recipe = {key: recipe[key] for key in ('kind', 'movie', 'save')} | {
+            'batteryStaged': recipe.get('batteryStaged', False)}
     key = content_hash(paths, runtime, recipe)
     return WORK / 'cache' / f'{key}.json.gz'
 

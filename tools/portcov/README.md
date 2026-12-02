@@ -79,8 +79,11 @@ Save new movies as JSON under `tools/portcov/recipes/`. Existing archive
 files keep this format. Every `keyRuns` entry is `[keyMask, videoFrameCount]`.
 Key masks use the low ten GBA key bits, with A at bit 0. Set `save` to
 `null` for power-on without a battery or use a bank battery reference
-`{"checkpoint":"0002","sha256":"…"}`. The optional `solarBaseline` in a
-battery reference is the header adjustment made by Autopilot.
+`{"checkpoint":"0002","sha256":"…"}`. Use
+`{"blank":"erased-eeprom-8k","sha256":"…"}` for a deterministic new game from
+8,192 erased bytes. Both engines load the digest-checked bytes before boot.
+The optional `solarBaseline` in a checkpoint reference applies Autopilot's
+synthetic header edit. Movies using it are staged on both engines.
 `skipPollFrames` lists the zero-based video frames with no input poll.
 `solar` lists `[videoFrame, rawSensorValue]` changes. These fields
 use the same definitions as the archived movies.
@@ -103,8 +106,9 @@ The runner invokes that GCL procedure with no arguments at the next entry
 to `TaskSystem_RunFrame` after the indicated zero-based input poll. Commands
 at the same boundary run in list order. Use a procedure that returns within
 the scheduler boundary, and leave at least one later input poll in the movie.
-A movie with no commands is play evidence. Testbench operations that execute
-only on the port are port-only evidence.
+A movie with controller and sensor inputs from an ordinary battery or erased
+EEPROM supplies ordinary play evidence. Testbench operations that execute only
+on the port are port-only evidence.
 
 - Add a runnable testbench module under `tools/testbench/examples/` or extend
   the committed testbench catalog. Existing menu and actor fixtures are picked

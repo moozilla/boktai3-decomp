@@ -1,9 +1,11 @@
 """Small, deterministic checks for the ledger and frontier."""
 import base64
+import hashlib
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import frontier
 import rebuild
@@ -59,6 +61,16 @@ class LedgerTests(unittest.TestCase):
     def test_archive_run_encoding(self):
         self.assertEqual(key_runs([0, 0, 3, 0, 0, 0]), [[0, 2], [3, 1], [0, 3]])
         self.assertEqual(key_runs([]), [])
+
+    def test_erased_eeprom_is_exact_and_digest_checked(self):
+        data = b'\xff' * 8192
+        spec = {'blank': 'erased-eeprom-8k', 'sha256': hashlib.sha256(data).hexdigest()}
+        with tempfile.TemporaryDirectory() as folder, patch.object(rebuild, 'WORK', Path(folder)):
+            self.assertEqual(rebuild.save_for(spec, {}).read_bytes(), data)
+            with self.assertRaisesRegex(ValueError, 'differs from the committed digest'):
+                rebuild.save_for({**spec, 'sha256': '0' * 64}, {})
+            with self.assertRaisesRegex(ValueError, 'needs the erased-eeprom'):
+                rebuild.save_for({**spec, 'checkpoint': '0002'}, {})
 
     def test_movie_prefix_keeps_the_inputs_through_the_requested_poll(self):
         recipe = {
