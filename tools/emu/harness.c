@@ -50,6 +50,7 @@
 //                       MODE is check or trace. Trace ends at the final observation.
 //   covcall TICK PROC [ARG...]   call a loaded GCL procedure on the first
 //                       scheduler entry after the zero-based input poll TICK
+//   covbody FIRST LAST ID MODE  observe one scene body on each inclusive poll
 
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
@@ -195,9 +196,13 @@ enum CovStatus { COV_RUNNING, COV_COMPLETE, COV_DIFFERENT, COV_ERROR };
 #define COV_SCRIPT_TABLE 0x02000438
 #define COV_SCRIPT_VM 0x02000610
 #define COV_SCRIPT_CALL 0x0821AD08
+#define COV_BODY_REGISTRY 0x030025F8
 static struct {
 	FILE* expected;
 	FILE* observed;
+	FILE* bodies;
+	long body_first, body_last;
+	unsigned body_id, body_mode;
 	long polls;
 	enum CovStatus status;
 	struct CovCall {
@@ -377,12 +382,41 @@ static void tickdump_hit(void) {
 	}
 }
 
+static uint32_t cov_word(uint32_t address) {
+	return core->rawRead32(core, address, -1);
+}
+
+/* SceneBody_AppendToRegistry links bodies in creation order. This observer
+ * requires exactly one or zero bodies for the specified id and mode. */
+static bool cov_body(void) {
+	if (!cov.bodies || tick_total < cov.body_first || tick_total > cov.body_last) return true;
+	uint32_t registry = cov_word(COV_BODY_REGISTRY);
+	if (!cov_ram(registry, 0x20)) return false;
+	uint8_t sample[8] = {0};
+	uint32_t body = cov_word(registry + 0x18), previous = 0;
+	for (unsigned length = 0; body; ++length) {
+		if (length == 256 || !cov_ram(body, 0x48) || cov_word(body + 0x40) != previous)
+			return false;
+		if (cov_word(body) == cov.body_id && core->rawRead8(core, body + 8, -1) == cov.body_mode) {
+			if (sample[0]) return false;
+			sample[0] = 1;
+			for (unsigned i = 0; i < 3; ++i)
+				cov_write(sample + 2 + i * 2, core->rawRead16(core, body + 0xC + i * 2, -1), 2);
+		}
+		previous = body;
+		body = cov_word(body + 0x44);
+	}
+	return previous == cov_word(registry + 0x1C) &&
+	       fwrite(sample, 1, sizeof(sample), cov.bodies) == sizeof(sample);
+}
+
 static void count_tick(void) {
 	if (cov.expected) {
 		if (cov.status) return;
 		uint8_t sample[PORTCOV_SAMPLE], expected[PORTCOV_SAMPLE];
 		if (!cov_project(core, sample) ||
 		    fread(expected, 1, sizeof(expected), cov.expected) != sizeof(expected) ||
+		    !cov_body() ||
 		    fwrite(sample, 1, sizeof(sample), cov.observed) != sizeof(sample)) {
 			cov.status = COV_ERROR;
 			return;
@@ -399,10 +433,6 @@ static void count_tick(void) {
 
 static uint32_t next_pc(void) {
 	return cpu->gprs[ARM_PC] - (cpu->executionMode == MODE_THUMB ? 2 : 4);
-}
-
-static uint32_t cov_word(uint32_t address) {
-	return core->rawRead32(core, address, -1);
 }
 
 static bool cov_rom(uint32_t address, unsigned size) {
@@ -762,6 +792,19 @@ int main(int argc, char** argv) {
 			cov.calls = calls;
 			cov.calls[cov.count++] = call;
 		}
+		else if (!strcmp(cmd, "covbody")) {
+			int end;
+			char path[1024];
+			if (!cov.expected || cov.bodies || tick_total ||
+			    sscanf(line, "%*s %ld %ld %u %u%n", &cov.body_first, &cov.body_last,
+			           &cov.body_id, &cov.body_mode, &end) != 4 ||
+			    line[end + strspn(line + end, " \r\n\t")] || cov.body_first < 0 ||
+			    cov.body_last < cov.body_first || cov.body_last >= cov.polls ||
+			    !cov.body_id || cov.body_mode > 255) return 1;
+			snprintf(path, sizeof(path), "%s/scene-body.bin", outdir);
+			cov.bodies = fopen(path, "wb");
+			if (!cov.bodies) { perror("covbody"); return 1; }
+		}
 		else if (!strcmp(cmd, "tickdump")) {
 			// Ticks are decimal. Addresses, offsets and lengths are hex.
 			char path[1024], *rest = line;
@@ -895,6 +938,7 @@ int main(int argc, char** argv) {
 	}
 	if (cov.expected) {
 		if (fclose(cov.expected) || fclose(cov.observed)) return 1;
+		if (cov.bodies && fclose(cov.bodies)) return 1;
 		printf("portcov-v1 %s %ld %u\n",
 		       cov.status == COV_COMPLETE ? "complete" : cov.status == COV_DIFFERENT ? "different" : "error",
 		       tick_total, cov.applied);

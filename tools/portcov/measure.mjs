@@ -9,6 +9,8 @@ const SCRIPT_TABLE = 0x02000438, SCRIPT_VM = 0x02000610;
 const ARGUMENTS = 0x02880000; // Testbench argument scratch, outside GBA game RAM.
 const GAME_STATE_PTR = 0x02000710;
 const STORED_ENERGY_OFFSET = 0x618, STORED_ENERGY_BYTES = 8;
+const SCENE_BODY_REGISTRY = 0x030025f8, SCENE_BODY_BYTES = 8;
+const inEwram = (addr, size) => addr >= 0x02000000 && addr + size <= 0x02040000;
 
 function observesStoredEnergy(review) {
   return review && (Object.hasOwn(review.before, 'storedEnergy') || Object.hasOwn(review.after, 'storedEnergy'));
@@ -18,6 +20,30 @@ function storedEnergyAt(bytes, offset) {
   return [bytes.readInt32LE(offset), bytes.readInt32LE(offset + 4)];
 }
 
+function sceneBodyAt(bytes, offset) {
+  return bytes[offset] ? [2, 4, 6].map(n => bytes.readInt16LE(offset + n)) : null;
+}
+
+// Mirrors cov_body in the ROM harness. The selected body can be absent
+// when the registry is present and intact.
+function projectSceneBody(memory, [id, mode]) {
+  const word = a => memory.getUint32(a, true);
+  const registry = word(SCENE_BODY_REGISTRY);
+  if (!inEwram(registry, 0x20)) return null;
+  const sample = Buffer.alloc(SCENE_BODY_BYTES);
+  let previous = 0, length = 0;
+  for (let body = word(registry + 0x18); body; body = word(body + 0x44)) {
+    if (++length > 256 || !inEwram(body, 0x48) || word(body + 0x40) !== previous) return null;
+    if (word(body) === id && memory.getUint8(body + 8) === mode) {
+      if (sample[0]) return null;
+      sample[0] = 1;
+      for (let i = 0; i < 3; i++) sample.writeInt16LE(memory.getInt16(body + 0xc + i * 2, true), 2 + i * 2);
+    }
+    previous = body;
+  }
+  return previous === word(registry + 0x1c) ? sample : null;
+}
+
 function dispatchProcedure(session, memory, { afterTick, procedure, args = [] }) {
   const word = address => memory.getUint32(address, true);
   const table = word(SCRIPT_TABLE), count = word(SCRIPT_TABLE + 4), body = word(SCRIPT_TABLE + 8);
@@ -25,7 +51,7 @@ function dispatchProcedure(session, memory, { afterTick, procedure, args = [] })
   const inRom = (addr, size) => addr >= ROM && addr + size <= ROM + 0x1000000;
   if (!Number.isInteger(procedure) || procedure < 1 || procedure > count || count > 65535 ||
       (table & 3) || !inRom(table, count * 4) || !inRom(body, 1) ||
-      game < 0x02000000 || game + 0x5a8 > 0x02040000)
+      !inEwram(game, 0x5a8))
     throw new Error(`Procedure ${procedure} unavailable at scheduler entry`);
   const packet = body + (word(table + (procedure - 1) * 4) & 0xffffff);
   if (!inRom(packet, 1)) throw new Error(`Procedure ${procedure} has an invalid packet`);
@@ -83,6 +109,7 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
   let applied = 0, executing = false, error;
   const staged = [];
   const gauge = observesStoredEnergy(review) ? [] : undefined;
+  const bodies = review?.before.sceneBody ? [] : undefined;
   if (commands.length) session.g.on('TaskSystem_RunFrame', () => {
     while (!error && applied < commands.length && commands[applied].afterTick < frames.length) {
       const { afterTick, procedure } = commands[applied];
@@ -112,12 +139,18 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
     if (!project(memory, sample)) error ??= `Invalid live projection at input poll ${frames.length}`;
     const scene = sample.readUInt32LE();
     if (scene && !scenes.has(scene)) scenes.set(scene, frames.length);
-    if (gauge && frames.length >= review.beforeTick && frames.length <= review.closeTick) {
-      const state = memory.getUint32(GAME_STATE_PTR, true);
-      const end = state + STORED_ENERGY_OFFSET + STORED_ENERGY_BYTES;
-      if (!(sample[18] & 1) || state < 0x02000000 || end > 0x02040000)
-        error ??= `Missing stored energy gauge at input poll ${frames.length}`;
-      else gauge.push(Buffer.from(new Uint8Array(memory.buffer, state + STORED_ENERGY_OFFSET, STORED_ENERGY_BYTES)));
+    if (review && frames.length >= review.beforeTick && frames.length <= review.closeTick) {
+      if (gauge) {
+        const state = memory.getUint32(GAME_STATE_PTR, true);
+        if (!(sample[18] & 1) || !inEwram(state, STORED_ENERGY_OFFSET + STORED_ENERGY_BYTES))
+          error ??= `Missing stored energy gauge at input poll ${frames.length}`;
+        else gauge.push(Buffer.from(new Uint8Array(memory.buffer, state + STORED_ENERGY_OFFSET, STORED_ENERGY_BYTES)));
+      }
+      if (bodies) {
+        const body = projectSceneBody(memory, review.before.sceneBody);
+        if (body) bodies.push(body);
+        else error ??= `Invalid or ambiguous scene body projection at input poll ${frames.length}`;
+      }
     }
     frames.push(session.frame);
     session.setCoverageTick(frames.length);
@@ -125,7 +158,7 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], rev
   return {
     observations() {
       return { input, frames, samples: samples.subarray(0, frames.length * SAMPLE_BYTES),
-        applied, staged, error, gauge: gauge && Buffer.concat(gauge) };
+        applied, staged, error, gauge: gauge && Buffer.concat(gauge), bodies: bodies && Buffer.concat(bodies) };
     },
     coverage() {
       const hits = session.coverageTicks();
@@ -182,7 +215,7 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
 
 const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4 };
 
-function checkOutcome({ samples, frames, gauge }, { beforeTick, closeTick, before, after }) {
+function checkOutcome({ samples, frames, gauge, bodies }, { beforeTick, closeTick, before, after }) {
   const outcome = {};
   if (closeTick !== frames.length - 1) throw new Error(`Expected closing poll ${closeTick}, got ${frames.length - 1}`);
   for (const [phase, tick, expected] of [['before', beforeTick, before], ['after', closeTick, after]]) {
@@ -191,10 +224,12 @@ function checkOutcome({ samples, frames, gauge }, { beforeTick, closeTick, befor
     const sample = describeSample(samples.subarray(start, start + SAMPLE_BYTES));
     outcome[phase] = { tick };
     for (const [key, value] of Object.entries(expected)) {
-      const gaugeOffset = (tick - beforeTick) * STORED_ENERGY_BYTES;
-      const actual = key === 'storedEnergy'
-        ? storedEnergyAt(gauge, gaugeOffset)
-        : sample.presence & observationPresence[key] ? sample[key] : 'absent';
+      let actual;
+      if (key === 'storedEnergy') actual = storedEnergyAt(gauge, (tick - beforeTick) * STORED_ENERGY_BYTES);
+      else if (key === 'sceneBody') {
+        const [id, mode] = before.sceneBody;
+        actual = [id, mode, sceneBodyAt(bodies, (tick - beforeTick) * SCENE_BODY_BYTES)];
+      } else actual = sample.presence & observationPresence[key] ? sample[key] : 'absent';
       if (JSON.stringify(actual) !== JSON.stringify(value))
         throw new Error(`${phase} outcome at poll ${tick}: expected ${key}=${value}, got ${actual}`);
       outcome[phase][key] = actual;
@@ -210,6 +245,10 @@ function scriptFor({ ticks, time, solar, solarLog, review }, commands, input, ke
   if (observesStoredEnergy(review))
     lines.push(`tickdump stored-energy ${review.beforeTick}:${review.closeTick + 1} ` +
       `${GAME_STATE_PTR.toString(16)}+${STORED_ENERGY_OFFSET.toString(16)}:${STORED_ENERGY_BYTES}`);
+  if (review?.before.sceneBody) {
+    const [id, mode] = review.before.sceneBody;
+    lines.push(`covbody ${review.beforeTick} ${review.closeTick} ${id} ${mode}`);
+  }
   let start = 0;
   for (const [frame, value] of solarLog) {
     let stop = start;
@@ -236,17 +275,19 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
     const samples = fs.readFileSync(dump);
     const result = validateRom(observations, samples, footer, keys.length, commands.length);
     if (result.status !== 'match') return result;
-    if (observations.gauge) {
-      const romGauge = fs.readFileSync(path.join(out, 'stored-energy.bin'));
-      if (romGauge.length !== observations.gauge.length)
-        return reject('incomplete', 'Missing stored energy gauge observations');
-      for (let offset = 0; offset < romGauge.length; offset += STORED_ENERGY_BYTES) {
-        const port = storedEnergyAt(observations.gauge, offset), rom = storedEnergyAt(romGauge, offset);
-        if (port[0] !== rom[0] || port[1] !== rom[1]) {
-          const tick = replay.review.beforeTick + offset / STORED_ENERGY_BYTES;
-          return reject('different', 'Stored energy gauge differs',
-            { tick, frame: observations.frames[tick], changes: { storedEnergy: { port, rom } } });
-        }
+    const supplemental = [
+      [observations.gauge, 'stored-energy.bin', 'storedEnergy', STORED_ENERGY_BYTES, storedEnergyAt],
+      [observations.bodies, 'scene-body.bin', 'sceneBody', SCENE_BODY_BYTES, sceneBodyAt],
+    ];
+    for (const [bytes, filename, field, size, describe] of supplemental) {
+      if (!bytes) continue;
+      const observed = fs.readFileSync(path.join(out, filename));
+      if (observed.length !== bytes.length) return reject('incomplete', `Missing ${field} observations`);
+      for (let offset = 0; offset < observed.length; offset += size) {
+        if (bytes.subarray(offset, offset + size).equals(observed.subarray(offset, offset + size))) continue;
+        const tick = replay.review.beforeTick + offset / size;
+        return reject('different', `${field} differs`, { tick, frame: observations.frames[tick],
+          changes: { [field]: { port: describe(bytes, offset), rom: describe(observed, offset) } } });
       }
     }
     if (!commands.length) return result;

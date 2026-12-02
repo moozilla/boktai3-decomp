@@ -103,6 +103,16 @@ class LedgerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'and differ'):
             stage_commands({**movie, 'stageWitness': {**expected, 'without': expected['after']}})
 
+    def test_scene_body_witness_uses_one_identity_for_stage_and_control(self):
+        stage = {'afterTick': 3, 'op': 'callproc', 'procedure': 1628, 'args': [49027, 1408, 1024, 64, 860, 1148]}
+        absent = {'scene': 2803, 'sceneBody': [49027, 4, None]}
+        placed = {'scene': 2803, 'sceneBody': [49027, 4, [1408, 256, 1024]]}
+        witness = {'closeTick': 4, 'before': absent, 'after': placed, 'without': absent}
+        self.assertEqual(stage_commands({'commands': [stage], 'stageWitness': witness}), [stage])
+        wrong = {**witness, 'without': {'scene': 2803, 'sceneBody': [49027, 3, None]}}
+        with self.assertRaisesRegex(ValueError, 'same id and mode'):
+            stage_commands({'commands': [stage], 'stageWitness': wrong})
+
 
 class FrontierTests(unittest.TestCase):
     def test_nearest_reached_caller_and_edge_preference(self):

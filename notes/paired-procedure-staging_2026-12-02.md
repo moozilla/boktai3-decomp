@@ -71,3 +71,28 @@ repeated from fresh processes. Checkpoint 0065 was also tested as a
 possible start. Its scene 5965 creates Ratatosk in the room setup pass,
 so the dream offers a scheduler boundary with resources loaded before
 the natural placement.
+
+## Bronze Armor placement
+
+[The placement recipe](../tools/portcov/recipes/bronze-armor-placement.json)
+uses the post-fight checkpoint 0005 in scene 2803, entrance 57, story 24.
+The original enemy setup procedure 2806 installs the encounter's count
+state and calls procedure 1628 with
+`[49027, 1408, 1024, 64, 860, 1148]` when story is below 24. The final
+two values are GCL procedure IDs. Staging uses those words in the same
+room after the native setup has completed. Story 24 keeps the ordinary
+placement dormant in the omitted-command runs.
+
+The first scheduler entry after poll 1400 resolved packet 08DF17BD and
+dispatched 1628 once on each engine. Both returned 0 and entered
+`Armor_Create` (0818C674). `SceneBody_AppendToRegistry` (082258AC)
+publishes the body to the scene list. Both independent lists contained
+one body with ID 49027, mode 4, at (1408, 256, 1024) from poll 1401
+through the close at 1412. Both controls kept that body absent. The
+comparison follows each engine's creation-ordered list and rejects
+ambiguous identity or broken links. This interval witnesses placement
+in the corridor. The player remains near the entrance during the replay.
+
+A diagnostic changed only the ROM-side X coordinate from 1408 to 1409
+at poll 1401. The supplemental comparison rejected the interval at that
+poll while the ordinary projection still agreed.

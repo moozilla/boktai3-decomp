@@ -103,3 +103,18 @@ test('Nidhoggr arrival fills the HUD gauge with one staged creation', {
   assert.deepEqual(rom.control.after.storedEnergy, [73, 6609]);
   assert.ok(rom.entries.includes(0x0819783c), 'the original Nidhoggr creator ran on both engines');
 });
+
+test('Bronze Armor is witnessed by body identity and position', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0005.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/bronze-armor-placement.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/armor-test-'));
+  const { rom } = movieRunner(out, save)(movie);
+  assert.equal(rom.status, 'match');
+  assert.deepEqual(rom.outcome.before.sceneBody, [49027, 4, null]);
+  assert.deepEqual(rom.outcome.after.sceneBody, [49027, 4, [1408, 256, 1024]]);
+  assert.deepEqual(rom.control.after.sceneBody, [49027, 4, null]);
+  assert.ok(rom.entries.includes(0x0818c674), 'the original Armor creator ran on both engines');
+});

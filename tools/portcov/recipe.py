@@ -16,18 +16,33 @@ def _witness(movie, commands):
     # These are the presence-aware scalar fields of portcov-v1.
     limits = {'scene': (1, 0xffffffff), 'story': (-32768, 32767),
               'life': (-32768, 32767), 'playerLife': (0, 65535)}
+    body_selectors = []
     for phase in ('before', 'after', 'without'):
         fields = witness[phase]
-        if not isinstance(fields, dict) or 'scene' not in fields or not fields.keys() <= limits.keys() | {'storedEnergy'}:
-            raise ValueError('stageWitness observations need scene and may include story, life, playerLife or storedEnergy')
+        if (not isinstance(fields, dict) or 'scene' not in fields
+                or not fields.keys() <= limits.keys() | {'storedEnergy', 'sceneBody'}):
+            raise ValueError('stageWitness observations need scene and use documented projection fields')
         if any(type(value) is not int or not limits[key][0] <= value <= limits[key][1]
-               for key, value in fields.items() if key != 'storedEnergy'):
+               for key, value in fields.items() if key in limits):
             raise ValueError('invalid stageWitness observation value')
         if 'storedEnergy' in fields:
             gauge = fields['storedEnergy']
             if (not isinstance(gauge, list) or len(gauge) != 2
                     or any(type(word) is not int or not -(1 << 31) <= word < (1 << 31) for word in gauge)):
                 raise ValueError('storedEnergy must be a signed 32-bit current and maximum pair')
+        if 'sceneBody' in fields:
+            body = fields['sceneBody']
+            if (not isinstance(body, list) or len(body) != 3
+                    or type(body[0]) is not int or not 1 <= body[0] <= 0xffffffff
+                    or type(body[1]) is not int or not 0 <= body[1] <= 255):
+                raise ValueError('sceneBody needs an id, mode and position')
+            position = body[2]
+            if position is not None and (not isinstance(position, list) or len(position) != 3
+                    or any(type(coord) is not int or not -32768 <= coord <= 32767 for coord in position)):
+                raise ValueError('sceneBody position must be null or three signed 16-bit coordinates')
+            body_selectors.append(body[:2])
+    if body_selectors and body_selectors != [body_selectors[0]] * 3:
+        raise ValueError('sceneBody must select the same id and mode in before, after and without')
     if witness['after'].keys() != witness['without'].keys() or witness['after'] == witness['without']:
         raise ValueError('stageWitness after and without must compare the same fields and differ')
 

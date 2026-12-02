@@ -101,7 +101,12 @@ and three expected projections. For example, the Sealed Prison witness uses
 command-omitted control. Each projection needs `scene` and can also assert
 `story`, `life` (saved life), `playerLife`, or the `storedEnergy` HUD gauge
 as `[current, maximum]`. When requested, the two engines compare that gauge
-from the staging poll through the closing poll. Give the original caller and
+from the staging poll through the closing poll. `sceneBody` selects a
+registered body as `[id, mode, [x, y, z]]`. Use `null` as the third
+element to require absence. All three projections must select the same
+body. Each engine walks its own registry, requires a valid list and rejects
+duplicate matches. The optional body observation covers the same poll range
+as the gauge. Give the original caller and
 argument provenance in a linked worker note. The replay requires matching
 loaded procedure context, argument words, single entry and synchronous
 return on both engines. It boots both again with the same battery and inputs
