@@ -12,7 +12,7 @@ void ModifierMenu_DrawSelectedLabels(struct ModifierMenu *menu)
     switch (menu->mode) {
         case 0:
             if (menu->state == 2) {
-                window = &menu->detailWindow;
+                window = &menu->windowIds[MODIFIER_WINDOW_DETAIL];
                 TextWindow_SetBounds(*window, 1, 6, 28, 6);
                 TextWindow_SetScript(*window, menu->textSources[0]);
                 TextWindow_Refresh(*window, 7);
@@ -21,7 +21,7 @@ void ModifierMenu_DrawSelectedLabels(struct ModifierMenu *menu)
             break;
         case 1:
             count = 0;
-            for (id = 0, window = menu->listWindows, y = 4; id < 32; id++) {
+            for (id = 0, window = &menu->windowIds[MODIFIER_WINDOW_LIST_FIRST], y = 4; id < 32; id++) {
                 if (Modifier_TestSelection(current, id)) {
                     TextWindow_SetBounds(*window, 13, y, 16, 2);
                     TextWindow_SetScript(*window, menu->textSources[5]);
@@ -33,7 +33,7 @@ void ModifierMenu_DrawSelectedLabels(struct ModifierMenu *menu)
                 }
             }
             for (id = count; id < current->capacity; id++) {
-                window = &menu->listWindows[id];
+                window = &menu->windowIds[MODIFIER_WINDOW_LIST_FIRST + id];
                 TextWindow_SetBounds(*window, 13, id * 2 + 4, 16, 2);
                 TextWindow_SetScript(*window, menu->textSources[0]);
                 TextWindow_Refresh(*window, 5);
@@ -44,7 +44,7 @@ void ModifierMenu_DrawSelectedLabels(struct ModifierMenu *menu)
             for (id = 0; id < 1; id++) {
                 s32 item = current->secondaryId;
                 if (item >= 0) {
-                    window = menu->listWindows;
+                    window = &menu->windowIds[MODIFIER_WINDOW_LIST_FIRST];
                     TextWindow_SetBounds(*window, 13, 4, 16, 2);
                     TextWindow_SetScript(*window, menu->textSources[6]);
                     TextWindow_Refresh(*window, item);
