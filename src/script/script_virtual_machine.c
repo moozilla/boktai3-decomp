@@ -1171,7 +1171,7 @@ s32 Script_ExecuteReturn(void)
     if (p)
         gScriptVm.result = Script_GetValue();
     else
-        gScriptVm.result = (u32)p;
+        gScriptVm.result = 0;
     return 1;
 }
 
