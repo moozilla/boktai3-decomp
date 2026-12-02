@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { openSession, png } from '../../port/agent/session.mjs';
 import { clock, lux, root } from '../autopilot/lib/rom.mjs';
+import { readPressedKeys } from '../autopilot/lib/tick-samples.mjs';
 import { libraries, prepareBattery } from './record.mjs';
 import { activeColliders, collider, dialogue, enemies, overlaps, player, sceneProps } from './observe.mjs';
 import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
@@ -25,7 +26,7 @@ export async function openPilot({ save, out, wasm, stages, render = false, from 
   const stageFile = path.join(root, 'build/assets/stages.json');
   const stageIndex = new Map((stages ?? (fs.existsSync(stageFile) ?
     JSON.parse(fs.readFileSync(stageFile, 'utf8')) : [])).map(s => [s.scene, s]));
-  let take, hookError;
+  let take, hookError, driver;
   const session = await openSession({ save: battery, wasm, render, time: clock, solar: lux,
     movie: from?.movie, solarLog: from?.solar, lib: libraries,
     onWrite: (address) => { throw new Error('A pilot may only use pad inputs, attempted RAM write at ' + address.toString(16)); },
@@ -41,7 +42,14 @@ export async function openPilot({ save, out, wasm, stages, render = false, from 
   return {
     run(generator) {
       hookError = null;
-      const outcome = session.run(function* () { return yield* generator(take); });
+      const outcome = session.run(function* () {
+        if (driver) take.resumeDriver(driver);
+        try {
+          return yield* generator(take);
+        } finally {
+          driver = take.saveDriver();
+        }
+      }, { atBoundary: Boolean(driver || from) });
       if (hookError) throw new Error(hookError);
       return outcome;
     },
@@ -69,6 +77,7 @@ class Pilot {
   #shotColliders = [];
   #message = { open: false, id: null };
   #checkpoints = new Map();
+  #readKeys = [];
   readFrames = [];
   captions = [];
   metrics = null;
@@ -82,7 +91,11 @@ class Pilot {
     g.on('MessageWindow_ShowMessage', () => { this.#message = { open: true, id: null }; });
     g.on('Text_LookupString', ([id]) => { if (this.#message.open) this.#message.id = id; });
     g.on('MessageWindow_Clear', () => { this.#message = { open: false, id: null }; });
-    g.on('Input_UpdatePadStates', () => this.readFrames.push(this.frame));
+    const ram = new DataView(session.memory.buffer);
+    g.on('Input_UpdatePadStates', () => {
+      this.readFrames.push(this.frame);
+      this.#readKeys.push(readPressedKeys(ram));
+    });
     g.on('Collision_ProcessPairs', ([attackHead, targetHead]) => this.#contactAreas(attackHead, targetHead));
 
     const own = addr => g.$.gPlayers[0]?.$addr === addr;
@@ -186,30 +199,49 @@ class Pilot {
 
     // Keep the host's rewind and every JS observer on the same timeline.
     const snapshot = session.snapshot, restore = session.restore;
-    session.snapshot = () => ({
-      game: snapshot(), reads: this.readFrames.slice(), captions: this.captions.slice(),
-      observers: structuredClone({ metrics: this.metrics, strikes: this.#strikes,
-        hazards: this.#hazards, lastHazards: this.#lastHazards, projectiles: this.#projectiles,
-        lastProjectiles: this.#lastProjectiles, inDanger: this.#inDanger, message: this.#message }),
-    });
+    session.snapshot = () => ({ game: snapshot(), observations: this.#snapshotObservations() });
     session.restore = saved => {
       restore(saved.game);
-      this.readFrames = saved.reads.slice();
-      this.captions = saved.captions.slice();
-      const observers = structuredClone(saved.observers);
-      this.metrics = observers.metrics;
-      this.#strikes = observers.strikes;
-      this.#hazards = observers.hazards;
-      this.#lastHazards = observers.lastHazards;
-      this.#projectiles = observers.projectiles;
-      this.#lastProjectiles = observers.lastProjectiles;
-      this.#inDanger = observers.inDanger;
-      this.#message = observers.message;
+      this.#restoreObservations(saved.observations);
     };
     g.lib.session = session;
   }
 
+  #snapshotObservations() {
+    const state = structuredClone({
+      metrics: this.metrics, strikes: this.#strikes, hazards: this.#hazards, lastHazards: this.#lastHazards,
+      projectiles: this.#projectiles, lastProjectiles: this.#lastProjectiles,
+      inDanger: this.#inDanger, message: this.#message });
+    return { reads: this.readFrames.slice(), keys: this.#readKeys.slice(), captions: this.captions.slice(), state };
+  }
+
+  #restoreObservations(saved) {
+    const state = structuredClone(saved.state);
+    this.readFrames = saved.reads.slice();
+    this.#readKeys = saved.keys.slice();
+    this.captions = saved.captions.slice();
+    this.metrics = state.metrics;
+    this.#strikes = state.strikes;
+    this.#hazards = state.hazards;
+    this.#lastHazards = state.lastHazards;
+    this.#projectiles = state.projectiles;
+    this.#lastProjectiles = state.lastProjectiles;
+    this.#inDanger = state.inDanger;
+    this.#message = state.message;
+  }
+
+  saveDriver() {
+    return { frame: this.frame, observations: this.#snapshotObservations(), checkpoints: this.#checkpoints };
+  }
+
+  resumeDriver(driver) {
+    if (driver.frame !== this.frame) throw new Error('The replay ended at a different frame than the operator');
+    this.#restoreObservations(driver.observations);
+    this.#checkpoints = driver.checkpoints;
+  }
+
   get frame() { return this.#s.frame; }
+  get tick() { return this.readFrames.length - 1; }
   get scene() { return this.#g.$.gGameState?.unk5A4 ?? 0; }
   get story() { return this.#g.lib.story(); }
   get position() {
@@ -218,7 +250,7 @@ class Pilot {
   }
   get life() { return this.#g.$.gPlayers[0]?.currentStatA; }
 
-  status() { return { frame: this.frame, scene: this.scene, story: this.story, player: player(this.#g) }; }
+  status() { return { frame: this.frame, tick: this.tick, scene: this.scene, story: this.story, player: player(this.#g) }; }
   observe() {
     const g = this.#g;
     const stage = this.#stages.get(this.scene) ?? {};
@@ -338,6 +370,14 @@ class Pilot {
 
   caption(text) { this.captions.push({ frame: this.frame, text }); }
 
+  *inspect({ filename } = {}) {
+    const state = { ...this.observe(), terrain: this.grid() ?? null };
+    if (!filename) return state;
+    if (!this.#s.render) return { ...state, screenshot: null, screenshotReason: 'Current frame was not rendered' };
+    const file = yield* this.screenshot(filename);
+    return { ...state, screenshot: { file, frame: state.frame, tick: state.tick } };
+  }
+
   *screenshot(filename = 'shot.png') {
     const dest = path.join(this.#out, path.basename(filename));
     if (this.#s.render) {
@@ -370,6 +410,75 @@ class Pilot {
     return yield this.#g.until(() => test(this), frames);
   }
 
+  *act(kind, options = {}) {
+    const from = this.status();
+    const first = this.readFrames.length;
+    const grossDamage = () => this.metrics?.rooms.reduce((total, room) => total + room.damage, 0);
+    const damageBefore = grossDamage();
+    let ok = true, reason = 'completed', outcome = null;
+    switch (kind) {
+      case 'hold':
+        yield* this.hold(options.keys, options.frames);
+        break;
+      case 'release':
+        yield* this.wait(options.frames ?? 1);
+        break;
+      case 'walk': {
+        if (!from.player) { ok = false; reason = 'player absent'; break; }
+        let movedAt = this.frame, position = this.position;
+        const stop = () => {
+          const p = this.#g.$.gPlayers[0];
+          if (this.#message.open) reason = 'dialogue';
+          else if (p.statusFlags & 0x40000) reason = 'movement locked';
+          else if (p.position.x !== position.x || p.position.z !== position.z) {
+            movedAt = this.frame;
+            position = this.position;
+          } else if (this.frame - movedAt >= 15) reason = 'blocked';
+          return reason !== 'completed';
+        };
+        ok = yield* this.walkTo(options.x, options.z, { ...options, stop });
+        outcome = this.position ?? null;
+        if (!ok && reason === 'completed') reason = 'deadline';
+        break;
+      }
+      case 'face':
+        if (from.player) yield* this.face(options.target);
+        outcome = this.status().player?.facing ?? null;
+        ok = outcome !== null;
+        if (!ok) reason = 'player absent';
+        break;
+      case 'attack': {
+        if (!from.player) { ok = false; reason = 'player absent'; break; }
+        const start = this.metrics?.strikes.length;
+        if (from.player.weapon.kind === 'sword') yield* this.strike(options.target);
+        else yield* this.chargeAndShoot(options.target, 2, options.frames ?? 46);
+        const strikes = this.metrics?.strikes;
+        if (!strikes) { ok = false; reason = 'attack outcome unknown outside a measured segment'; break; }
+        const flying = new Set(this.#strikes.shots.values());
+        outcome = strikes.slice(start).map((attack, index) => ({ ...attack,
+          result: attack.hit ? 'hit' : flying.has(start + index) ? 'pending' : 'miss' }));
+        ok = outcome.length > 0;
+        if (!ok) reason = 'attack did not start';
+        break;
+      }
+      case 'interact':
+        yield* this.interact(options.target);
+        outcome = { dialogue: this.#message.open };
+        break;
+      case 'wait':
+        ok = yield* this.until(options.event, options.frames);
+        reason = ok ? 'event' : 'deadline';
+        break;
+      default: throw new RangeError('Unknown pilot action ' + kind);
+    }
+    const to = this.status();
+    if (to.scene !== from.scene) reason = 'scene changed';
+    const samples = this.readFrames.slice(first).map((frame, index) => ({ frame, tick: first + index,
+      keys: this.#readKeys[first + index] }));
+    return { kind, ok, reason, outcome, from, to, elapsedTicks: samples.length, samples,
+      damage: damageBefore === undefined ? null : grossDamage() - damageBefore };
+  }
+
   *continueSave(frames = 3600) {
     const end = this.frame + frames;
     while (!this.position && this.frame < end) {
@@ -382,13 +491,13 @@ class Pilot {
     return this.status();
   }
 
-  *walkTo(x, z, { tolerance = 24, frames = 180, held = 0 } = {}) {
+  *walkTo(x, z, { tolerance = 24, frames = 180, held = 0, stop } = {}) {
     const scene = this.scene, end = this.frame + frames;
     const modifier = this.#g.keyMask(held);
     while (this.position && scene === this.scene) {
       const distance = Math.hypot(x - this.position.x, z - this.position.z);
       if (distance <= tolerance) return true;
-      if (this.frame >= end) break;
+      if (this.frame >= end || stop?.()) break;
       const keys = this.#g.keyMask(toward(this.position, { x, z })) | modifier;
       // A three-frame step can jump across a tight target in both directions.
       yield* this.hold(keys, Math.min(distance <= 24 ? 1 : 3, end - this.frame));

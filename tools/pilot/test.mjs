@@ -103,6 +103,11 @@ test('repeating a shot after rewind credits one input timeline with one contact'
       p.caption('Discarded take');
       p.rewind('opening');
       assert.equal(p.summary().strikes, 0);
+      const shot = yield* p.act('attack', { target: start.enemies[0] });
+      assert.equal(shot.outcome[0].result, 'hit');
+      assert.ok(shot.samples.some(s => s.keys === 2));
+      assert.equal(shot.elapsedTicks, shot.to.tick - shot.from.tick);
+      p.rewind('opening');
       const beforeScreenshot = p.observe();
       const beforeMetrics = structuredClone(p.summary());
       const image = yield* p.screenshot();
@@ -120,6 +125,63 @@ test('repeating a shot after rewind credits one input timeline with one contact'
     // No settings or game data belong in fixtures checked into the repository.
     fs.rmSync(path.join(out, 'battery.sav'), { force: true });
     fs.rmSync(path.join(out, 'shot.png'), { force: true });
+    fs.rmdirSync(out);
+  }
+});
+
+const lockedSave = 'build/saves/0031.sav';
+test('operator observations line up with the same rendered frame and actual pad polls', {
+  skip: ![lockedSave, ...fixture.slice(1)].every(file => fs.existsSync(file)),
+}, async () => {
+  const out = fs.mkdtempSync(path.resolve('build/pilot-test-'));
+  try {
+    const host = await openPilot({ save: lockedSave, out, render: true });
+    host.run(function* (p) {
+      yield* p.continueSave();
+      yield* p.wait(25);
+      const observed = yield* p.inspect({ filename: 'operator.png' });
+      assert.equal(observed.screenshot.frame, observed.frame);
+      assert.equal(observed.screenshot.tick, observed.tick);
+      assert.ok(fs.statSync(observed.screenshot.file).size > 500);
+      assert.equal(p.frame, observed.frame);
+      assert.equal(p.tick, observed.tick);
+      assert.ok(observed.terrain.cells.length > 0);
+      const walk = yield* p.act('walk', { x: 1664, z: 2500, frames: 80 });
+      assert.equal(walk.reason, 'movement locked');
+      assert.equal(walk.elapsedTicks, 0);
+      const hold = yield* p.act('hold', { keys: 'r', frames: 3 });
+      assert.deepEqual(hold.samples.map(sample => sample.keys), [256, 256, 256]);
+      assert.equal(hold.elapsedTicks, 3);
+      const release = yield* p.act('release');
+      assert.deepEqual(release.samples.map(sample => sample.keys), [0]);
+      const event = yield* p.act('wait', { event: () => false, frames: 2 });
+      assert.equal(event.reason, 'deadline');
+      assert.equal(event.elapsedTicks, 2);
+      p.beginSegment();
+      p.caption('Measured checkpoint');
+      p.checkpoint('operator');
+      const move = yield* p.act('hold', { keys: 'up', frames: 3 });
+      assert.equal(move.damage, 0);
+      return p.status();
+    });
+    host.run(function* (p) {
+      assert.equal(p.summary().frames, 3);
+      const attempt = yield* p.act('release', { frames: 2 });
+      assert.equal(attempt.to.frame - attempt.from.frame, 2);
+      assert.deepEqual(attempt.samples.map(sample => sample.keys), [0, 0]);
+      assert.equal(attempt.elapsedTicks, 2);
+      assert.equal(p.summary().frames, 5);
+      p.rewind('operator');
+      assert.equal(p.summary().frames, 0);
+      const chosen = yield* p.act('release');
+      assert.equal(chosen.elapsedTicks, 1);
+    });
+    const kept = host.recording({ id: 'operator', result: true });
+    assert.equal(kept.metrics.frames, 1);
+    assert.deepEqual(kept.captions.map(caption => caption.text), ['Measured checkpoint']);
+  } finally {
+    fs.rmSync(path.join(out, 'battery.sav'), { force: true });
+    fs.rmSync(path.join(out, 'operator.png'), { force: true });
     fs.rmdirSync(out);
   }
 });

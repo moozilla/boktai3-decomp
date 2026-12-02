@@ -55,6 +55,7 @@ export async function openSession(opts = {}) {
 
   let ex = null, memory = null, g = null, frameNo = 0, lastPixels = 0, sound = null;
   let script = null, replay = null, stopped = null, pending = null, stepping = false;
+  let resumeAtBoundary = false;
   const movie = (opts.movie || []).slice();  // movie[n] = keys returned for frame n; opts.movie replays first
   const session = {};
 
@@ -82,8 +83,11 @@ export async function openSession(opts = {}) {
             const gen = pending;
             pending = null;
             script = g.spawn(() => gen(g, session), { name: opts.name || 'autopilot' });
+            // The new script yielded before this poll. Its first hold needs
+            // this frame before the scheduler consumes a frame of the wait.
+            if (resumeAtBoundary) keys = g.currentKeys();
           }
-          if (!script.done) keys = g.frame(frameNo);
+          if (!script.done && keys === undefined) keys = g.frame(frameNo);
           if (script.done) { stopped = script; throw new Stop(); }
         } finally {
           stepping = false;
@@ -148,8 +152,9 @@ export async function openSession(opts = {}) {
     // Run gen(g, session) as a script from where the last run stopped. The first run
     // boots; a later one boots again and replays the movie up to the same frame (the
     // previous run's native stack was unwound), so the script starts where it left off.
-    run(gen) {
+    run(gen, { atBoundary = false } = {}) {
       stopped = null;
+      resumeAtBoundary = atBoundary;
       const saveSize = boot();
       replay = movie.slice();
       movie.length = 0;

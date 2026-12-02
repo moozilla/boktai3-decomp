@@ -26,6 +26,8 @@ node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ice-plate.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-frost-lens.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/white-forest-fireball.mjs
 node tools/pilot/run.mjs play tools/pilot/segments/sabata-sunlit-lunge.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/white-forest-side-door.mjs
+node tools/pilot/run.mjs play tools/pilot/segments/white-forest-ghoul.mjs
 node tools/pilot/run.mjs replay build/pilot/hresvelgr-first-gust/movie.json
 ```
 
@@ -78,6 +80,42 @@ The final White Forest recipe takes that lens back to 3955 and clears
 the switch with one shot.
 The Sabata recipe sidesteps his opening lunge as it enters the sunlit patch.
 Clips start at the first action caption in the measured segment.
+The ledger recipes and reviewed endpoints are listed in [Pilot coverage
+recipes](coverage.md).
+
+## Take one action at a time
+
+Open the pilot with `render: true` to examine the current frame and typed
+state together. Each call to `run` starts from the battery, replays recorded
+inputs, and resumes the current checkpoints, captions and measurements.
+
+```js
+const host = await openPilot({ save, out, render: true });
+const room = host.run(function* (p) {
+  yield* p.continueSave();
+  p.beginSegment();
+  return yield* p.inspect({ filename: 'room.png' });
+});
+const step = host.run(function* (p) {
+  return yield* p.act('walk', { x: 1920, z: 896, frames: 60 });
+});
+```
+
+`inspect` returns terrain, typed observations and the latest zero-based pad
+poll at that frame boundary. A headless session reports that a same-tick
+image is unavailable. Absent player or terrain values are null, and
+unmapped actor or dialog fields may be empty. The separate `screenshot`
+helper can still preview a headless frame.
+
+`act` returns the before and after state, observed keypad samples, elapsed
+input polls, outcome, stop reason, and gross damage when measuring. Keypad
+samples can be fewer than elapsed video frames. The walk stops at a dialogue,
+scripted movement lock, scene change, deadline or 15 frames without position
+change. Choose `hold` with `{ keys, frames }`, `release` with `{ frames }`,
+`face`, `attack` or `interact` with `{ target }`, or `wait` with
+`{ event: p => condition, frames }`. A measured single attack reports hit,
+miss, or pending for a shot still in flight. The result reports unknown attack
+credit outside a measured window.
 
 ## Keep a take
 
