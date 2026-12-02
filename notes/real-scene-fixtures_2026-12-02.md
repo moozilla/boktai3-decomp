@@ -401,10 +401,12 @@ category-0 Weapon Shop through `744F`. The Accessory Shop in scene
 
 The player selects the organize mode, swaps equipment kinds 3 and 6
 between slots 0 and 5, then purchases catalog kind 0 into slot 6.
-The saved shop balance drops from 4137 to 4037. The paired entries
+The saved shop balance drops from 4137 to 4037. The player sells that
+purchase for 80 and then discards the item in slot 0. The paired entries
 include Shop_BeginEquipmentSwapPair, Shop_BeginEquipmentCatalogMove,
-and the swap and purchase transition ticks. Both engines verify the
-three slots and balance through the closing poll 3571 in scene 1928.
+Shop_BeginEquipmentSpecialMove, and Shop_BeginEquipmentRemoveMove.
+The engines verify all three slots and the final balance of 4117
+after the return to scene 1928 through closing poll 4234.
 
 ## San Miguel forge result
 
