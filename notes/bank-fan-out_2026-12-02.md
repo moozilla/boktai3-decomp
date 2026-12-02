@@ -101,6 +101,13 @@ starting at poll 5432 and reaches the closing poll 7068 alive with 143 life.
 The replay enters `Ratatosk_UpdateTimedAttack`,
 `Ratatosk_UpdateProjectileVolley` and `Ratatosk_OnBodyCollision`.
 
+[Ratatosk sword hit](../tools/portcov/recipes/bank0064-ratatosk-strike.json)
+changes the inputs immediately after the first player damage in scene
+5965. Face east and attack. Ratatosk instance 138 drops from 4,040 to
+3,921 HP at poll 5455 while the player stays at 372 life through poll
+5524. Both engines reproduce the hit and enter
+`Ratatosk_OnDamageCollision`.
+
 [White Forest route](../tools/portcov/recipes/bank0030-axe-door.json)
 backtracks from scene 4006 and passes 3960, 3967, 3972 and 3992 into scene
 3998. On the way the player takes four damage beside the Slime in 3992
