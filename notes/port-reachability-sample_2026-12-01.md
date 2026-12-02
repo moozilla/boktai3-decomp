@@ -905,3 +905,24 @@ trace confirms these bodies, the native advance-step dispatcher
 The `portcov-v3` projection agrees through poll **10478** in scene
 **4233**, story **113**, at **(2716, 256, 1921)** with player life
 **115**, zero keys, all three presence bits, and Sabata at **402 HP**.
+
+## Frontier follow-up — Coffin Bike Mine
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-coffin-bike-mine.json).
+Continue from 0037, select Mine in the coach's customization menu,
+and enter the Pirate Island approach. The saved special changes
+from **0** to **1** at poll **2725**. A at **4150** enters the
+alternate projectile callback (0811F75C), creates the six-slot
+manager, and starts the fall. The first mine starts its 300-tick
+active state at **4170**. A second mine occupies slot 1 while
+slot 0 is active at **4375**, when the original executable also
+runs the same-kind slot scan (08139CC0). The first mine hides and
+emits its scatter burst at **4470**.
+
+The `portcov-v3` replay agrees through poll **5483** in scene
+**6288**, story **117**, with saved player life **280**, no on-foot
+player actor, and zero keys. Both sampled slots are inactive after
+**5482**. Supplemental observations of the special, pool pointer,
+slot activity, handler, sprite hide bit, position and duration
+agree at each poll from **2600** through closing. The sampled regions
+are `02000710+7a6:2,020004d0:4,020004d0+18:4,020004d0+78:4,020004d0+b8:c,020004d0+e0:6,020004d0+1b8:6`.
