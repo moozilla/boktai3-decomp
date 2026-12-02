@@ -84,7 +84,8 @@ battery reference is the header adjustment made by Autopilot.
 Named battery derivations require their documented checkpoint, a pinned
 derived digest, and a paired stage witness. The paired procedure notes
 describe `dark-loans-overdue` (0032), `hresvelgr-return` (0023),
-`octopus-slime-branch` (0038), and `count-purification` (0016).
+`octopus-slime-branch` (0038), `count-purification` (0016), and
+`nidhoggr-rematch` (0045).
 `skipPollFrames` lists the zero-based video frames with no input poll.
 `solar` lists `[videoFrame, rawSensorValue]` changes. These fields
 use the same definitions as the archived movies.

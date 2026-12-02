@@ -1,0 +1,33 @@
+{
+  "save": {
+    "checkpoint": "0045",
+    "derivation": "nidhoggr-rematch",
+    "sha256": "cf28372532126dc23286b19db0bc5bce7b7df224156dfed4a2719a77357b73d1"
+  },
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 66]],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 66]],
+  "commands": [{"afterTick": 1425, "op": "callproc", "procedure": 6424}],
+  "stageWitness": {
+    "closeTick": 1454,
+    "before": {
+      "scene": 6421,
+      "story": 143,
+      "position": [4352, 256, 2816],
+      "storedEnergy": [6609, 6609]
+    },
+    "after": {
+      "scene": 6425,
+      "story": 143,
+      "position": [2944, 256, 3712],
+      "storedEnergy": [1198, 1198]
+    },
+    "without": {
+      "scene": 6421,
+      "story": 143,
+      "position": [4352, 256, 2816],
+      "storedEnergy": [6609, 6609]
+    }
+  }
+}

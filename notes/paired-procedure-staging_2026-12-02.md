@@ -523,3 +523,19 @@ The background and object levels agree on every sampled poll and reach
 47 at poll 2510. Both fresh omitted controls stay at 64 through that
 poll, 20 polls before the natural callback. The gauge remains at
 0/2000 in all runs.
+
+## Nidhoggr rematch deck exit
+
+[The rematch recipe](../tools/portcov/recipes/nidhoggr-rematch-deck-exit.json)
+derives checkpoint 0045 by selecting scene 6421 and the entrance 47
+registered by 6422. Story 143 and the battle equipment stay as saved.
+Scene 6421 creates the native exterior boss in its normal setup and
+supplies procedure 6424 as its exit. Native arrival callback 6423
+runs at poll 1413, and the full 6609/6609 gauge and player position
+(4352, 256, 2816) are stable at the staged boundary after 1425.
+
+The zero-argument exit runs once and enters the rematch interior 6425.
+Both engines run its native setup, reach (2944, 256, 3712) at entrance
+47, and report the interior gauge 1198/1198 through poll 1454. Both
+fresh omitted controls remain on the exterior with the original full
+gauge. This is an early exit witness from the initialized rematch.
