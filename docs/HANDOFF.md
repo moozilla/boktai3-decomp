@@ -43,6 +43,8 @@ revised names to checkpoint replays and the Monster Book.
 The source port's [coverage ledger](../coverage/SUMMARY.md) records entries
 and ROM agreement from committed replay recipes. The [frontier](../coverage/FRONTIER.md)
 links unreached functions to callers and starting scenes.
+The [reviewed movie outcomes](../notes/port-coverage-movies_2026-12-02.md)
+record checkpoint, archived route and erased-EEPROM replay evidence.
 
 Matching figures live only in [PROGRESS.md](../PROGRESS.md) (regenerated at batch integration) and
 the README badges. Use `python3 tools/progress.py` for the current figures and

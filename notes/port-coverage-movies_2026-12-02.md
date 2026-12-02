@@ -1,0 +1,72 @@
+# Reviewed outcomes for the recorded port movies
+
+Tags: #port #coverage #tooling #menu #hardware
+
+Start both engines with the recipe's battery, RTC and solar inputs. The
+checkpoint recipes reuse the video-frame and independent pad-poll recordings
+from `port/tests/verify-movies.json`. The bank builder generated all 83
+batteries. The archived b40, b44 and t77 retain their controller and sensor
+runs. A movie's reviewed outcome binds expected state to zero-based input
+polls. The last check is at the closing poll. The port observes the guard
+fields at `Input_UpdatePadStates` (08219B24), and the original ROM samples
+the same fields through the harness's `tickdump`. Both still run the full
+versioned projection and entry tracing.
+
+## Checkpoints and route outcomes
+
+| Movie | Closing poll | Observed outcome |
+|---|---:|---|
+| Sealed Prison, San Miguel, world map, Ancient Tree, White Forest, Pirate Island, Dark Castle, Lost Paradise and credits | 1841 each | Continue from title to the named destination with the reviewed story and saved life. Field checkpoints also confirm live player life and position. |
+| Ancient Tree inventory | 1750 | Inventory page 1 accepts input through callback 0816FCD0, with cursor at 32. |
+| Lifeless Town swords | 2049 | Page 4 opens, its equipment cursor moves from 0 to 1, and the field HUD resumes. |
+| Lifeless Town after Armor | 2201 | The distinct checkpoint reaches the same equipment selection and return sequence. |
+| Lifeless Town soft reset | 3373 | Title scene 1430 is observed after the reset chord. Continue restores scene 3091, story 43, life 140 and the pre-reset position. |
+| t77 erased intro | 1735 | A new game starts and reaches scene 6551 with story 1. |
+| t77 Sealed Prison | 16320 | The dream in scene 6554 advances story from 1 to 2. Sealed Prison then loads with live player HP 50. |
+| b40 | 205651 | Scene 3931 advances from story 97 to 98. The run reaches story 99 and returns from 3949 to 3938. |
+| b44 | 212210 | The sliding-door route from White Forest scene 3949 reaches room 3955 with story 99 and life 55. |
+| Nidhoggr approach | 1863 | The 0045 smoke sequence followed by Up produces a contact hit in scene 4906. Player HP falls from 320 to 274. |
+
+The b40 and b44 battery is derived from checkpoint 0029 by replacing its
+invalid solar calibration word with 230 before boot. The altered bytes are
+digest-pinned and both engines load them. These two replays and the archive
+recipes that use the same header edit are staged-on-both evidence. The
+checkpoint recipes and Nidhoggr approach use ordinary checkpoint batteries.
+The Nidhoggr interval enters `Player_ApplyContactResponse` (0813B1EC),
+`Player_UpdateContactKnockdown` (08145828) and `DamageNumberDisplay_Show`
+(080472A4) after the original smoke interval. The four ranked Nidhoggr
+sequence targets remain unobserved in this extension.
+
+## t77 boot fixture
+
+The original t77 recipe with implicit cartridge state first splits at poll
+1632, source port frame 1648, at scene 1470. Keys are neutral. The story
+word is -1 on the port and 0 in the ROM. This is a difference in the battery
+initialization policy. The anonymous EEPROM in this mGBA build initializes
+the first 512 bytes to FF and leaves the rest zero when changing to the
+larger EEPROM type without a backing file. The port initializes the entire
+EEPROM to FF. The earlier instrumentation observed a read from EEPROM block
+146 into the active script variable bank just before the differing poll.
+The two engines from an explicit 8 KiB erased battery
+both report story -1 at poll 1632 and reach scene 6551, story 1, at the
+reviewed closing poll 1735. The input runs and clock are identical.
+
+`auto/t77` preserves the implicit-battery control. Use `--only '^auto/t77$'
+--through-tick 1632` to reproduce it. Use
+`--only '^auto/t77-erased-intro-outcome$'` to replay the erased-EEPROM control
+with the reviewed endpoint. The explicit erased battery is generated from
+its policy and digest without any private battery file.
+The independently complete `auto/t77-sealed-prison-outcome` checks through
+zero-based input poll 16,320.
+
+## Verification
+
+The 13 checkpoint recipes passed independent `portcov-v3` replays in
+0.059–0.115 minutes each. The erased t77 intro passed in 0.056 minutes and
+the implicit control diverged in 0.052 minutes. The Sealed Prison prefix took
+1.269 minutes and the Nidhoggr approach took 0.089 minutes. The observer tests
+reject an omitted closing check, a wrong
+ROM value, an absent state owner and an incomplete ROM dump. Paired-address
+totals and overlap with lane 1 belong to the combined ledger rerun.
+
+[Recipes](../tools/portcov/recipes) · [Verifier](../tools/portcov/README.md)
