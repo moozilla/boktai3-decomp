@@ -62,7 +62,7 @@ Crow_UpdateKnockback	changed	read the typed terrain cell
 Crow_Destroy	left	plain tests reorder the motion and placement masks and change the reload choices around the former byte predicate
 SceneActor_IsWithinTetherRange	changed	use a typed position delta
 SceneActorPlacement_UpdateTetherTimer	left	combine narrows the negative constant and the ROM mask-before-field load becomes field-first
-Spider_SelectRouteEntryAwayFromTarget	left	both cursor types change local allocation around the selected index and the typed point variant also changes extension of coordinates
+Spider_SelectRouteEntryAwayFromTarget	changed	use the shared home route and its typed waypoints
 Spider_SelectRandomEntry	left	CSE substitutes the point index and global allocation coalesces the second cursor pseudo needed for ROM writeback
 Spider_Destroy	changed	read the scaled shadow activity field
 CentipedeBody_OnAttackCollision	left	RTL expands the plain status clear with a field load before the ROM mask
@@ -98,7 +98,7 @@ SceneActorReaction_UpdateFacingAttack	left	direct OR moves the mask after the fi
 Vorn_RestoreSavedState	left	direct restart test extends the actor field address across the reset and global allocation gives it r5
 Vorn_UpdateStaggerRecovery	left	flattened disjunction removes the ROM predicates and CSE merges group and actor values across recovery branches
 Vorn_UpdateApproachRange	left	direct halfword operations change the priorities of the actor and flag address, swapping saved registers
-Vorn_UpdateAnimationRetries	left	reusing the earlier context moves the callback-side reload and changes the register used for offset 0x6D4
+Vorn_UpdateAnimationRetries	left	reusing the earlier context drops the post-callback reload, while direct flag updates replace the ROM signed mask with a literal and move the halfword read
 Vorn_SelectPursuitAfterAction	left	shared pending-control assignment shortens the action callback lifetime and the context fields reload into low scratch registers
 Vorn_UpdateActionCompletion	left	commuted OR restores the mask load order but address folding still loses the tracking-subobject offset present in the ROM
 SceneActorPhase_TryBeginSpecialMotion	left	flat context tests lose the two ROM predicates and extend the live context argument into a saved register
@@ -116,7 +116,7 @@ SceneActor_IsFacingNearbyTarget	left	the direct test drops the ROM predicate and
 Vorn_UpdateActionTimers	left	direct status OR moves the mask below the flag address and allocates the base temporary to r0 rather than r1
 Vorn_OnUpdate	left	direct motion test changes the first reload choice and places the motion mask below its field address
 Vorn_HasActiveResponse	left	direct test folds the byte predicate and shifts the first reload for the context flag field
-Skeleton_RerouteToTarget	left	reconstructing the target as a local or using a separate return both change local allocation and the ROM target argument in r6
+Skeleton_RerouteToTarget	changed	read the tracking block and remove the exit jump
 SceneActorControl_RestartBehavior57	left	direct AND loads the behavior word before the ROM constructs the negative mask
 SceneActorControl_BeginTimedBehavior56	left	direct halfword clear swaps the ROM halfword read and mask materialization
 SceneActorControl_InitBehaviorColliders	left	direct flags argument uses a different local register for 0x410B and reorders the function's literal pool
@@ -195,7 +195,7 @@ Mimic_StartHitReaction	left	combining the guards removes the ROM's two separatel
 Octopus_UpdateActiveCollider	changed	name collider and placement flags
 SceneActorReaction_PlayEntry17	changed	use the typed placement flag operation
 SceneActorReaction_WaitHiddenForAdjacentTarget	left	direct collider flags address and compound expression change literal and register ordering
-SceneActorReaction_WaitForAdjacentTarget	left	direct position components change signed coordinate loads and target control allocation
+SceneActorReaction_WaitForAdjacentTarget	left	the body record and direct distances fold the position base into a different allocation and change the signed coordinate loads
 Octopus_UpdateCaptureMotion	changed	write through typed sprite pointers
 Octopus_BeginReturnToRoutePoint	left	direct callback assignment changes materialization timing and allocation through the delay setup
 SceneActorReaction_FindAdjacentTarget	changed	retain the adjacent target as a pointer
