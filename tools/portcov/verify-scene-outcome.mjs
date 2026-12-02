@@ -52,6 +52,13 @@ const fields = {
     { name: 'carriedSlot0', offset: 0xa0, bytes: 2, read: 'readInt16LE' },
     { name: 'storedSlot23', offset: 0xce, bytes: 2, read: 'readInt16LE' },
   ],
+  'san-miguel-storage-equipment-v1': [
+    scene,
+    { name: 'carriedSlot0', offset: 0x1c0, bytes: 1, read: 'readUInt8' },
+    { name: 'carriedSlot1', offset: 0x1d0, bytes: 1, read: 'readUInt8' },
+    { name: 'storedSlot0', offset: 0x2c0, bytes: 1, read: 'readUInt8' },
+    { name: 'equippedSlot', offset: 0x68, bytes: 2, read: 'readInt16LE' },
+  ],
   'san-miguel-kuro-v1': [
     scene,
     { name: 'houseMode', base: GAME_VARIABLES, offset: 0x178, bytes: 1, read: 'readUInt8' },
