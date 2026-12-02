@@ -114,6 +114,14 @@ hardware observation agrees.
   February 28. After an observed sync, the first carry and resync occur
   at polls 51/52 on mGBA and 53/54 on the port. The carry behavior itself
   is present in both engines.
+- `lane9-rtc-write-readback.diagnostic` extends the first-boot settings
+  movie by pressing A+B+Select+Start at poll 1641. Both engines show
+  12:01 before reset and retain the same EEPROM settings. The first
+  renewed RTC read, at poll 1642, returns 12:00 on mGBA and 12:01 on the
+  port. The mGBA cartridge model consumes the DATETIME write bytes
+  without updating the clock. The port applies the written value as an
+  offset from its fixed host clock. The base play projection agrees
+  through the reset, so the diagnostic checks the clock separately.
 - `lane9-solar-bright-edge.diagnostic` continues checkpoint 0029 into
   White Forest, scene 3865, at raw sensor 232. It switches to 1 at
   port video frame 1705 and 255 at 1845, before aligned polls 1689
@@ -329,6 +337,7 @@ node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-february-
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-bright-edge.diagnostic build/lane9/solar
 build/venv/bin/python tools/portcov/diagnostics/lane9_solar_timing.py
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-february-edge.diagnostic build/lane9/rtc-carry
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-write-readback.diagnostic build/lane9/rtc-write-readback
 ```
 
 The observer exits nonzero for the diagnostic differences on stock. Pass

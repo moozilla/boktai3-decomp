@@ -360,6 +360,19 @@ const cases = {
     },
     expected: { carry: 51, resync: 52, ...fixedFebruaryRtc },
   },
+  'lane9-rtc-write-readback': {
+    fields: [scene, [0x03005430, 4], [0x03005434, 2], [0x03005464, 2], [0x030053f8, 4, 0x18]],
+    polls: 1643,
+    outcome(rows) {
+      const [beforeScene, , editedTime, submittedRtcTime] = rows[1641];
+      const [sceneId, date, time, rtcTime, region] = rows.at(-1);
+      return { beforeScene, editedTime, submittedRtcTime, sceneId, date, time, rtcTime, region };
+    },
+    expected: { beforeScene: 1470, editedTime: 0x010c, submittedRtcTime: 0x0112,
+      sceneId: 0, date: 0x20051118, time: 12, rtcTime: 0x0012, region: 6,
+      batteryBaseline: 230, batteryRegion: 6, headerValid: true, dataAreaErased: true, batteryChanged: true },
+    readSetting: readFirstBootBattery,
+  },
   'lane9-solar-bright-edge': {
     fields: [scene, [0x03006a38, 4], [0x03006a48, 4], [0x030035b0, 4],
       [0x030035b4, 4], [0x030035bc, 4], [0x03006a3c, 4]],
