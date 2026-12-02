@@ -31,6 +31,10 @@ const messageFields = [[0x020000dc, 4, 0x1a4], [0x020000dc, 2, 0x180]]; // Messa
 const weekdayFields = [scene, [0x02000700, 2, 0x28c], [0x03005438, 1], ...messageFields];
 const moonFields = [scene, [0x02000708, 1, 0x171], [0x0300543e, 1], [0x03005446, 1], ...messageFields];
 const calibrationFields = [[0x030053f8, 4, 4], [0x03006a48, 4], ...messageFields];
+const regionMenu = 0x030052d8; // gTaskLists[11].head
+const regionFields = [[0x030053f8, 4, 0x18], [0x0300543a, 2], [0x0300543c, 2],
+  [0x03005448, 4], [0x0300544c, 4], [0x03005450, 4], [regionMenu, 4, 0x1c], [regionMenu, 1, 0x26], [regionMenu, 4]];
+const regionNavigation = { startPage: 2, startSelection: 6, nextPage: 3, nextSelection: 9, exited: true };
 const fixedFebruaryRtc = { date: 0x20080228, time: 0x3b3b17, rtcDate: 0x04280208,
   rtcHourMinute: 0x5923, rtcSecond: 0x59 };
 
@@ -74,6 +78,18 @@ function calibrationAtEnd(rows) {
   return { previousBaseline: previousBaseline | 0, capturedMeasurement: capturedMeasurement | 0,
     baseline: baseline | 0, textId: messageId(table, index), resultPoll };
 }
+
+function regionAtEnd(rows) {
+  const [, , , , , , startPage, startSelection] = rows[1868];
+  const [, , , , , , nextPage, nextSelection, menu] = rows[1923];
+  const [region, rise, set, latitude, longitude, zone, , , lastTask] = rows.at(-1);
+  return { startPage, startSelection, nextPage, nextSelection, exited: Boolean(menu && lastTask !== menu),
+    region, sunrise: [rise & 0xff, rise >> 8], sunset: [set & 0xff, set >> 8], latitude, longitude, zone };
+}
+
+// The emulator reverses bytes in each 8-byte EEPROM block.
+const readCalibrationBattery = battery => ({ batteryBaseline: battery.readInt32BE(0) }); // header +4
+const readRegionBattery = battery => ({ batteryRegion: battery.readUInt32BE(28) }); // header +0x18
 
 const cases = {
   'lane9-link-local': {
@@ -189,7 +205,7 @@ const cases = {
     outcome: calibrationAtEnd,
     expected: { previousBaseline: -2, capturedMeasurement: -1, baseline: -2,
       textId: 9742, resultPoll: 1925, batteryBaseline: -2, batteryChanged: false },
-    calibrationBattery: true,
+    readSetting: readCalibrationBattery,
   },
   'lane9-solar-calibration-offset': {
     fields: calibrationFields,
@@ -197,7 +213,23 @@ const cases = {
     outcome: calibrationAtEnd,
     expected: { previousBaseline: -2, capturedMeasurement: 100, baseline: 98,
       textId: 9741, resultPoll: 1866, batteryBaseline: 98, batteryChanged: true },
-    calibrationBattery: true,
+    readSetting: readCalibrationBattery,
+  },
+  'lane9-clock-region-confirm': {
+    fields: regionFields,
+    polls: 1971,
+    outcome: regionAtEnd,
+    expected: { ...regionNavigation, region: 9, sunrise: [5, 39], sunset: [17, 28],
+      latitude: 2460877, longitude: 9110815, zone: 0, batteryRegion: 9, batteryChanged: true },
+    readSetting: readRegionBattery,
+  },
+  'lane9-clock-region-cancel': {
+    fields: regionFields,
+    polls: 1974,
+    outcome: regionAtEnd,
+    expected: { ...regionNavigation, region: 6, sunrise: [5, 36], sunset: [17, 25],
+      latitude: 2336358, longitude: 9158656, zone: 0, batteryRegion: 6, batteryChanged: false },
+    readSetting: readRegionBattery,
   },
   'lane9-rtc-february-edge': {
     fields: rtcFields,
@@ -234,7 +266,7 @@ const cases = {
 const [file, out, mode] = process.argv.slice(2);
 assert(file && out && (!mode || mode === '--rom-only'),
   'Usage: node tools/portcov/lane9_observe.mjs RECIPE OUT [--rom-only]');
-const { fields, outcome, expected, polls, savedSlot, calibrationBattery } =
+const { fields, outcome, expected, polls, savedSlot, readSetting } =
   cases[path.basename(file, path.extname(file))];
 const recipe = JSON.parse(fs.readFileSync(file));
 const keys = recipe.keyRuns.flatMap(([key, count]) => Array(count).fill(key));
@@ -260,10 +292,9 @@ function checkBattery(battery) {
   assert.equal(battery[15], savedSlot, 'EEPROM header still selects the original slot');
 }
 
-function calibrationBatteryOutcome(battery) {
+function settingBatteryOutcome(battery) {
   assert.equal(battery.length, 8192, 'Incorrect EEPROM size');
-  // Header offset 4 is in the first 8-byte block, which the emulator file reverses.
-  return { batteryBaseline: battery.readInt32BE(0), batteryChanged: !battery.equals(originalBattery) };
+  return { ...readSetting(battery), batteryChanged: !battery.equals(originalBattery) };
 }
 
 function get(memory, address, size) {
@@ -307,13 +338,13 @@ if (mode !== '--rom-only') {
   assert.deepEqual(observedFrames, frames, 'Port poll frames differ from the recipe');
   assert.deepEqual(observedKeys, expectedKeys, 'Port poll keys differ from the recipe');
   port = outcome(samples, changes.map(([tick]) => tick));
-  if (savedSlot !== undefined || calibrationBattery) {
+  if (savedSlot !== undefined || readSetting) {
     const dirty = Boolean(session.exports.port_game_save_dirty());
     const pointer = session.exports.port_game_save_data();
     const battery = Buffer.from(new Uint8Array(session.memory.buffer, pointer, session.exports.port_game_save_size()));
-    if (calibrationBattery) {
-      Object.assign(port, calibrationBatteryOutcome(battery));
-      assert.equal(dirty, port.batteryChanged, 'EEPROM dirty flag disagrees with the calibration write');
+    if (readSetting) {
+      Object.assign(port, settingBatteryOutcome(battery));
+      assert.equal(dirty, port.batteryChanged, 'EEPROM dirty flag disagrees with the settings write');
     } else {
       assert(dirty, 'Port did not write EEPROM');
       checkBattery(battery);
@@ -353,10 +384,10 @@ const samples = frames.map((_, tick) => {
   });
 });
 const rom = outcome(samples, changes.map(([tick]) => tick));
-if (savedSlot !== undefined || calibrationBattery) {
+if (savedSlot !== undefined || readSetting) {
   // mGBA can append RTC metadata after the 8 KiB EEPROM image.
   const battery = fs.readFileSync(path.join(out, 'battery.sav')).subarray(0, 8192);
-  if (calibrationBattery) Object.assign(rom, calibrationBatteryOutcome(battery));
+  if (readSetting) Object.assign(rom, settingBatteryOutcome(battery));
   else checkBattery(battery);
 }
 console.log(JSON.stringify({ polls: frames.length, rom, port }, null, 2));

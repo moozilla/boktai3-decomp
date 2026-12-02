@@ -24,6 +24,8 @@ incomplete run.
 | `lane9-eeprom-save.json` | Continue checkpoint 0034 in White Forest and complete both save confirmations. The success flag is set and the slot changes from 0 to 1 at closing poll 2266. Both output batteries retain slot 1. |
 | `lane9-stop-return.json` | Accept the Sleep prompt in scene 4025. Both headless engines report the resume flag at poll 2115. At closing poll 2157 the display is active and keypad control has been cleared. |
 | `lane9-solar-calibration-timeout.json` | Open Options and start sensor calibration at raw solar 0. Both engines show timeout text 9742 at poll 1925 and preserve the original EEPROM baseline of -2. |
+| `lane9-clock-region-confirm.json` | In Region Settings, press R and confirm Niigata. Region 9 reaches EEPROM and the clock uses sunrise 05:39 and sunset 17:28. |
+| `lane9-clock-region-cancel.json` | Press B after the same page change. The region task exits and retains Tokyo's region 6, sunrise 05:36, and sunset 17:25. The EEPROM matches the supplied bank checkpoint. |
 
 The base ledger replay of the link recipes includes the original
 `TitleDisplay_Update` (081EAB64), `ModeMenu_Update` (081EB8E0),
@@ -188,6 +190,18 @@ clocks exercise both outcomes while the recorded controller inputs remain
 the same. The observer checks the tracked entry, light and moon phases,
 and the message ID at closing.
 
+## Clock region settings
+
+Checkpoint 0086 opens Region Settings on the Tokyo selection. R moves from
+page 2, Kanto 2, to page 3, Chubu 1. The observer checks both live selections
+before the confirm and cancel inputs. Both movies destroy the region
+task and return to Options. They pair
+`Time_ShowRegionMenu` (081DC6D0), `Time_HandleRegionKeypad` (081DC7A0),
+and `Time_DestroyRegionMenu` (081DCA6C). Confirm also pairs
+`Time_OnRegionListSelect` (081DC754) and `Save_WriteHeader` (0822BB7C).
+The closing observation checks the fixed-date sunrise and sunset, their
+coordinates, and the persisted EEPROM field.
+
 ## Headless BIOS Stop return
 
 The Sleep witness pairs `SelectionPanel_WaitThenSleep` (0817610C) and
@@ -222,6 +236,8 @@ build/venv/bin/python tools/assets/saves.py info build/lane9/eeprom-check/port.s
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-stop-return.json build/lane9/stop-check
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-calibration-timeout.json build/lane9/calibration-timeout-verify
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-calibration-offset.diagnostic build/lane9/calibration-offset-verify
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-region-confirm.json build/lane9/region-confirm-verify
+node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-clock-region-cancel.json build/lane9/region-cancel-verify
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-solar-bright-edge.diagnostic build/lane9/solar
 node tools/portcov/lane9_observe.mjs tools/portcov/recipes/lane9-rtc-february-edge.diagnostic build/lane9/rtc-carry
 ```
