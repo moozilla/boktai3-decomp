@@ -1145,7 +1145,7 @@ void Ghost_ResetMovementState(struct ChaseActor *actor)
     context->drainElapsed = 0;
     context->drainStart = 0;
     context->flags = actor->base.saved.privateFlags;
-    context->previousPlayer = *(struct ContactPosition *)&gPlayers[0]->position;
+    context->previousPlayer = gPlayers[0]->position;
     ZeroFill8(&context->start);
     ZeroFill8(&context->end);
     ZeroFill8(&context->motion);
@@ -1313,9 +1313,9 @@ void Ghost_ReactToPlayerMovement(struct ChaseActor *actor)
     {
         u8 **slots;
         slots = &(*(u8 **)gPlayers);
-        Chase_Delta(&delta, &state->previousPlayer, (void *)&gPlayers[0]->position);
+        Chase_Delta(&delta, (const void *)&state->previousPlayer, (const void *)&gPlayers[0]->position);
     }
-    state->previousPlayer = *(struct ContactPosition *)&gPlayers[0]->position;
+    state->previousPlayer = gPlayers[0]->position;
     if (state->reactionDelay) {
         state->reactionDelay--;
         return;
@@ -2542,7 +2542,7 @@ s32 Ghost_Init(void *object)
     } else
         arg0->baseHeight = a->base.groundHeight;
     arg0->delayDuration = MonsterInit_ReadKeywordHalfword('l', 0);
-    arg0->previousPlayer = *(struct ContactPosition *)&gPlayers[0]->position;
+    arg0->previousPlayer = gPlayers[0]->position;
     if (Script_SeekToKeyword('P')) {
         arg0->drainInterval = MonsterInit_ReadByte(0);
         arg0->drainDuration = MonsterInit_ReadByte(0);
