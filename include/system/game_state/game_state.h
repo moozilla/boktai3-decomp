@@ -135,7 +135,8 @@ struct GameState {
     s16 unk75A;
     u8 unk75C[2];
     u8 unk75E, unk75F;
-    u8 unk760[0x1C];
+    u8 unk760[0x18];
+    u8 continuationStart[4];
     s32 unk77C;
     u8 playerName[32]; /* (guess) */
     u16 unk7A0[4];
