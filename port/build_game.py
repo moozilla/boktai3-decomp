@@ -10,6 +10,7 @@ Stages (cached by content hash under build/port/game/):
 """
 import argparse
 import concurrent.futures
+import csv
 import hashlib
 import json
 import os
@@ -102,6 +103,12 @@ def code_addresses():
         if parts[3] == 'FUNC' or (parts[3] == 'NOTYPE' and parts[4] == 'GLOBAL' and
                                   value & 1 and 0x08000000 <= value < 0x0a000000):
             result.setdefault(parts[7], value)
+    # A worker checkout can inherit an exact ELF from before a source rename.
+    # Keep its local function labels, but take public names and modes from the
+    # current symbol manifest so callbacks resolve under both names.
+    with (ROOT / 'symbols/functions.csv').open() as stream:
+        for row in csv.DictReader(stream):
+            result[row['name']] = int(row['addr'], 16) | (row['mode'] == 'thumb')
     for name, value in PORT_CODE.items():
         if result.get(name, value) != value:
             sys.exit(f'PORT_CODE {name} disagrees with the ELF')
