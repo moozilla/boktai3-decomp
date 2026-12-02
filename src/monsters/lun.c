@@ -305,8 +305,7 @@ void Lun_UpdateDirectionalPose(struct RoomActor *actor)
     struct SceneActorProfileEntry *entry =
         SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
     u32 variant, flags;
-    if (actor->field2B2)
-        actor->field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->field2B2);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     Lun_GetDirectionalFrame(actor->body.direction, &variant, &flags);
     Lun_SelectDirectionalAnimation(actor, entry->value, variant, flags);
