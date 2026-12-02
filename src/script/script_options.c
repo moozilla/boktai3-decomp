@@ -159,7 +159,7 @@ struct ScriptOptions *Modifier_GetTableTask(void)
 {
     if (!gScriptRecordTable)
         return 0;
-    return (void *)gScriptRecordTable;
+    return gScriptRecordTable;
 }
 
 void Modifier_OnTableTaskUpdate(void)
@@ -291,7 +291,7 @@ void Modifier_LoadTablesFromScript(struct ScriptOptions *p)
 s32 Modifier_InitTableTask(struct ScriptOptions *options)
 {
     Modifier_LoadTablesFromScript(options);
-    gScriptRecordTable = (void *)options;
+    gScriptRecordTable = options;
     return 1;
 }
 
@@ -299,7 +299,7 @@ struct ScriptOptions *Modifier_CreateTableTask(void)
 {
     struct ScriptOptions *options;
     if (gScriptRecordTable != 0)
-        return (void *)gScriptRecordTable;
+        return gScriptRecordTable;
     options = Task_Create(8, sizeof(*options));
     if (options != 0) {
         Task_SetCallbacks(options, (void (*)(void *))Modifier_OnTableTaskUpdate,

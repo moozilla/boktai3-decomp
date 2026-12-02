@@ -23,9 +23,9 @@ s32 ScriptRecord_FindModifierRecord(struct ModifierRecord *out, s32 id)
 
 s32 ScriptRecord_GetEntryOption(void)
 {
-    if (!((struct ScriptOptions *)gScriptRecordTable))
+    if (!gScriptRecordTable)
         return 0;
-    return ((struct ScriptOptions *)gScriptRecordTable)->option;
+    return gScriptRecordTable->option;
 }
 
 s32 ScriptRecord_FindModifier(struct ScriptTargetEntry *out, s32 id)

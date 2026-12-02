@@ -42,7 +42,7 @@ extern s32 gSerialConnectionRole;
 /* 0x03005324 */
 extern s32 gSerialTransferStatus;
 /* 0x02000208 */
-extern u8 *gScriptRecordTable;
+extern struct ScriptOptions *gScriptRecordTable;
 /* 0x02000214 */
 extern struct SceneHudState *gFieldHud;
 /* 0x020005EC */
