@@ -572,3 +572,22 @@ the forge count from **0** to **1** at poll **7269**. The supplemental
 raw comparison agrees from poll 1700 through closing for the regions
 `02000710+160:20,02000710+1c0:10,02000710+664:2,02000708+2ac:c`
 at the input boundary.
+
+## Frontier follow-up — Count threshold transition
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-count-threshold-transition.json).
+Continue checkpoint 0026, pass the Piledriver scene and enter scene
+6231 as in the Trinity movie. Stay near the Count until incoming
+attacks bring the player to **39 HP** and the scripted sequence
+starts. The port first enters `SceneActorState_AdvanceToState02`
+(0802367C) at poll **8999**. The original ROM body also executes in
+the agreed interval.
+
+The `portcov-v3` replay matches through poll **9208** in scene
+**6231**, after story advances from **87** to **88**. The player is
+at **(2000, 512, 2000)** with **39** life, zero keys and all three
+presence bits. The combat Count task 96 has been replaced by the
+scripted Count task 144, at **(2000, 512, 1600)** with **1,000 HP**.
+The scene's opening dialogue was visible by the closing input.
+The grab particle callback still needs the Count to hold the player
+through the health-drain animation frame.
