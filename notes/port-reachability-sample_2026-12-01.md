@@ -1018,3 +1018,30 @@ and Vorn at **(1506, 256, 2133)** with **248 HP**. Position, HP, state,
 control, callback, and reaction flags also agree from **4100** through
 closing. The sample uses actor address `020106E4` and offsets `5C`,
 `9C`, `21C`, `2A8`, `2B3`, `2CC`, and `6D4`.
+
+## Frontier follow-up — Solarsmith Sol weapon modifier
+
+[Ordinary controller movie](../tools/portcov/recipes/reachability-solarsmith-sol-modifier.json).
+Continue checkpoint 0066 and open the Solarsmith workshop. In Forge,
+select equipment slot 0, kind 3, and material slot 10, kind 7. Follow
+the marker during the tracking phase and press A near the target during
+the timing phase. Both engines report **159 precise marks**, zero close
+marks, zero misses, and **1,000 condition**. The recipe consumes the
+material and replaces the equipment with kind **7** and modifiers
+**4** and **18**.
+
+Dismiss the result dialogue, return to the World Map, and enter White
+Forest through the challenge menu. The forge removes the transformed
+sword from the equipped list. In scene **3865**, open Pause Menu page 4,
+choose Equip, assign bag slot 0 again, and return to the field. The
+first subsequent swing invokes `Player_OnWeaponHitApplySol` (0813E3D4)
+at **9724** and sets the attack variant to **1**. The collider reaction
+field is **1** from **9734** through closing. The swing takes place in
+the entrance room with no target actor.
+
+The strict replay agrees through poll **9814** at story **175**, with
+player life **440**, position **(1664, 256, 2950)**, and zero keys.
+Material, equipment, equipped slots, forge score, callback pointer,
+action variant, motion, and reaction flags agree at each input poll
+from **7000** through closing. The supplementary sample reads
+`02000710+174:2,02000710+1c0:10,02000710+664:2,02000710+68:4,02000708+2b2:6,02000708+e4:8,02000580+c8c:4,02000580+ac9:1,02000580+457:1,02000580+bc4:4`.
