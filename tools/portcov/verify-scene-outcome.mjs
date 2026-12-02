@@ -20,6 +20,7 @@ const ramSizes = new Map([
 const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
 const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' };
 const entrance = { name: 'entrance', base: GAME_VARIABLES, offset: 0x70, bytes: 1, read: 'readUInt8' };
+const story = { name: 'story', base: GAME_VARIABLES, offset: 0x3c, bytes: 2, read: 'readUInt16LE' };
 const fields = {
   'solar-bank-v1': [
     scene,
@@ -66,10 +67,10 @@ const fields = {
     cutsceneStep,
     { name: 'talkFlag', base: SCRIPT_LOCALS, offset: 0xf0, bytes: 1, read: 'readUInt8' },
   ],
-  'lost-paradise-carmilla-v1': [
-    scene,
-    cutsceneStep,
-    { name: 'story', base: GAME_VARIABLES, offset: 0x3c, bytes: 2, read: 'readUInt16LE' },
+  'lost-paradise-carmilla-v1': [scene, cutsceneStep, story],
+  'best-ending-otenko-v1': [
+    scene, entrance, story,
+    { name: 'endingFlags', offset: 0x75e, bytes: 1, read: 'readUInt8', mask: 0x0f },
   ],
   'san-miguel-weapon-shop-v1': [
     scene,

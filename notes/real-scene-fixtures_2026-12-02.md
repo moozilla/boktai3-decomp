@@ -571,12 +571,35 @@ Ratatosk's scripted mode at 2000 HP. Both engines reach
 The full strict comparison and all five observations agree through
 poll 10312.
 
+## Otenko's Best Ending departure
+
+[Recipe](../tools/portcov/recipes/best-ending-otenko-departure.json) uses
+checkpoint 0085, labeled Best Ending Part 4. It continues to scene 6612
+at entrance 58. GCL 6615 creates Otenko instance `9CFE` through key
+`BB34`. Holding B advances the dialogue into Otenko's departure. The
+paired trace reaches `Otenko_CreateFromScript`, `Otenko_UpdateAnimation21`,
+`Otenko_UpdateAnimation27`, and `Otenko_UpdateDescendingDash`.
+
+GCL 6614 sets bit 1 of the field at game-state offset `0x75E` and
+transitions to scene 6616. The named observer reads the low four
+flags at that offset.
+
+| Poll | Scene | Entrance | Story | Ending flags |
+| ---: | ---: | ---: | ---: | ---: |
+| 1688 | 6612 | 58 | 192 | 0 |
+| 3928 | 6612 | 58 | 192 | 0 |
+| 4087 | 6616 | 57 | 193 | 2 |
+
+The full strict comparison and all three reviewed observations agree
+through poll 4087.
+
 ## Coordinator rerun
 
 Use the v3 ledger revision and generate the private bank. Replay the
-recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout)$'`.
+recipes with `tools/portcov/rebuild.py --only '^auto/(solar-bank-deposit|dark-loan-borrow|nidhoggr-contact|nidhoggr-solar-gun-tail-hit|ratatosk-first-hit|hresvelgr-first-exchange|bronze-armor-contact|vanargand-player-defeat|nidhoggr-duel-approach|lifeless-town-floor-switches|coffin-bike-coach-custom|san-miguel-storage-transfer|san-miguel-kuro-conversation|octopus-grab-release|lifeless-town-skeleton-contact|options-tutorial-otenko|lifeless-town-trinity-after-count|san-miguel-weapon-shop-transactions|san-miguel-forge-result|san-miguel-forge-tutorial|vanargand-head-departure|lost-paradise-carmilla-meeting|earth-armor-first-exchange|san-miguel-monster-book-transitions|ratatosk-moving-exchange|sabata-dream-vanargand-timeout|best-ending-otenko-departure)$'`.
 For finance, switches, the coach, Storage, Kuro, the Options tutorial,
-Trinity, the Weapon Shop, both forge recipes, Carmilla, and the Monster Book, run
+Trinity, the Weapon Shop, both forge recipes, Carmilla, the Monster Book, and
+Otenko's ending, run
 `verify-scene-outcome.mjs` on each recipe with the ledger's wasm. For the
 eleven boss recipes, Octopus, and Skeleton, run
 `check-projection-outcome.mjs` with the recipe and its
