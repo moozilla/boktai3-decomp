@@ -333,3 +333,167 @@ ScenePool_ApplyMotionInput	left	Explicit zero returns change which accumulator r
 SceneMotion_PlayKindSound	left	Replacing the kind helper with direct comparisons removes the ROM comparison result sequence
 GameState_SetNameFromScript	left	A counted for loop changes the string-copy bounds and which register reaches the terminating store
 ModifierMenu_CountAppearanceModifiers	left	Using one result counter changes the ROM branch and increment order
+GameState_ClearSlots7A8FromScript	left	A signed halfword array changes the loop address formation and final register even with a typed list pointer
+GameState_GetChallengeBestRank	left	Array syntax changes operand order and address registers in the indexed read
+GameState_ResetChallengeRecords	left	Array syntax and a shared save pointer change the address arithmetic in both stores
+GameState_GetChallengeBestScore	left	Array syntax and an early range return change order in the indexed read
+sub_0811D600	left	Factoring the rank store merges separate writes and conditional branches emitted by the ROM
+Modifier_OnTableTaskDestroy	left	Both an explicit return and a void signature change the value and registers left after the singleton store
+ScriptRecord_FindModifierRecord	left	Direct table access shifts address formation and an entry pointer changes the signed kind loading sequence
+ScriptRecord_GetEntryOption	changed	Declare the script record singleton with its actual table type and read the entry option directly
+ScriptRecord_FindModifier	left	A single table pointer or a typed row changes register allocation across the record copy
+ScriptRecord_GetTargetOption	changed	Read the target option directly from the typed script record table
+ScriptRecord_FindExtendedModifier	left	Direct table access shifts the loop address order and a typed row changes the copy sequence
+ScriptRecord_GetWideOption	changed	Read the wide option directly from the typed script record table
+ScriptRecord_FindAttributeModifier	left	The unaliased table changes load order and the typed entry changes the short-record stores
+ScriptRecord_GetShortOption	changed	Read the short option directly from the typed script record table
+ScriptRecord_FindByteModifier	left	The direct table changes indexed address order and the static entry pointer changes the field loads
+Modifier_StartDrainIfAboveThreshold	left	Direct field writes use different offsets, and the callback currently takes the complete scene actor
+CallbackList_ResetDispatch	left	Direct embedded field writes change which offsets and base registers the two stores use
+ActorMotion_SetKnockback	left	Reading the existing contact position and offset fields changes base address and addition scheduling
+ActorCollision_InitBounds	changed	Use contact positions for the two spatial bounds without a packed union view
+ActorScript_ParseParams	left	The canonical participant fields change the null branch and base address loads of the screen placement code
+SabataRider_RegisterMessageReceiver	left	A direct engine-flag test reverses flag loads and changes the mask operation order
+ActorMotion_UpdateDampedFall	left	Using one actor pointer changes which callee-saved register retains the motion base
+SabataRider_StartFallFromScript	left	Direct flag writes change register and address allocation across motion setup
+SabataRider_DisableCommandsFromScript	left	The direct flag clear uses a different base address and mask allocation
+SabataRider_UpdateAnimation	left	The ROM includes the null test, and direct update flag access changes mask and load order
+SabataRider_ResetFromScript	left	A separate actor lookup and one pointer change the loop address and branch layout
+sub_08137AFC	left	Using the global player array directly reverses the operands of the scaled slot address add
+SceneActorTarget_FindNearestEligiblePlayer	left	A typed point introduces copies and changing to the saved player removes a global reload in the ROM
+SceneActorTarget_TrySelectNearestParticipant	left	Separating success and fallback returns changes the setter and boolean return sequence
+LinkSession_HasParticipantCount	left	Direct selection indexing removes the negative-index arm present in the ROM loop
+LinkSession_ReceiveSelectionByte	left	Every direct ring-mask expression moves the mask immediate through the sequence shift
+PositionEffectDisplay_UpdateSources	left	Direct placement and a shared slot pointer change register allocation across playback
+SpriteSlots_AttachSource	changed	Declare the active slot display as a pointer and use the same type for initialization and attachment
+Player_ResetStatus	left	Direct status masks and removing the null test change the branch and flag update sequence
+ActorDirection_ComputeRelativeCardinal	left	The ROM contains separate angle reductions on the immediate heading paths
+Player_ApplyContactResponse	left	The ROM stores zero before replacing the response value, and direct flag tests change load scheduling
+ActorFlags_SelectResponse	left	The ROM tests the four response flags in order with separate branches
+Player_GetMaxLife	left	Direct bonus access moves the signed halfword and base-stat loads
+Player_GetMaxEnergy	left	Direct bonus access and reversing the sum change base registers around the clamp
+Player_UpdateDirectionalEffectPair	left	A layout table merges the direction-specific calls and offset assignments present in the ROM
+Player_InitDirectionalEffectPair	left	An ascending loop changes the loop test immediate of the original countdown
+Player_UpdateOrbitingEffect	changed	Convert the source height to unsigned explicitly without aliasing its address
+DirectionalEffect_GetAnimationParams	left	A shared variant expression merges branch-local stores in the original switch
+PaletteFade_ApplyBrightenedPalette	left	A unified channel loop changes separate copy and brighten loops present in the ROM
+Player_UpdateVisualPalette	changed	Store the visual palette in a pointer field and update the other callers of that field
+SceneActor_StartRandomizedEffect	left	Combining the sound branches merges distinct calls and direct coordinate reads change the base register
+Player_EmitQueuedEffects	left	Without the outer guard the compiler shapes the countdown entry and back edge differently
+Player_FlushQueuedEffects	left	Without the guard the loop entry and countdown branches change
+Player_QueueStatusEffect	left	A single random table base moves initial table loading and changes register allocation in the three branches
+SceneActor_UpdateVisualEffects	left	Direct callback arguments change callback and context address materialization order
+Player_GetStateModifierBonus	changed	Read the named timed-event counter array instead of computing a byte offset
+Player_GetScaledTargetFlagBonus	left	Removing the helper changes the load of the first flag mask relative to the target flags
+Player_GetTargetFlag7Bonus	left	The direct test reverses the mask and flag loads, and a conditional return changes the branch
+Player_GetTargetFlag8Bonus	left	The direct test reverses the mask and flag loads, and a conditional return changes the branch
+Player_GetTargetFlag9Bonus	left	The direct test reverses the mask and flag loads, and a conditional return changes the branch
+Player_GetTargetFlag10Bonus	left	The direct test reverses the mask and flag loads, and a conditional return changes the branch
+Player_GetTargetFlag11Bonus	left	The direct test reverses the mask and flag loads, and a conditional return changes the branch
+Player_BeginDescriptorAction	changed	Pass the action descriptor directly through the equipment evaluator shared with the menu descriptor
+Player_ConsumeActionCharge	left	Reusing the collider or storing directly changes the post-callback base and flag access order
+Player_GetEnchantmentEnergyCost	left	Direct discounted-cost branches remove the percentage comparison and null check present in the ROM
+Player_SelectRequestedActionMode	left	Sharing the fallback changes the original switch dispatch, restriction branches and return sites
+sub_0813FE30	changed	Initialize both linked animation channels and the scripted facing
+sub_08140250	left	The ROM keeps separate collider setup calls for known modes and the default branch
+Player_ClampPositionToStoredTerrainCell	changed	Read the selected override cell from its own layout and use the terrain width query
+Player_BeginTerrainRecovery	left	Putting the direction mask in the facing expression changes the shift and register sequence
+Player_ClampAlternateTerrainPosition	changed	Read the selected override cell from its own layout and use the terrain width query
+Player_BeginTerrainFacingAction	left	A direct mask or modulo expression changes the register and instruction order for facing
+Player_RequestNearbyEffectTarget	changed	Read the map width through the existing terrain API
+Player_BeginTerrainCellRecovery	changed	Use the canonical terrain width query for the recovery cell coordinates
+Player_IsTurnTerrainBlocked	left	The second terrain cell lookup survives in the ROM before testing the cell flags
+Player_SelectLockedTurnDirection	left	Typed scalar copies expand the original position loads across all four turn branches
+Player_ApplyDirectionalForce	left	The direct active-mode and status tests remove repeated branches and a materialized mode result
+Player_AccumulateAction	left	The ROM has a null check and materializes the active mode before changing the accumulator
+Player_SelectHistoryDirection	changed	Select the direction from the stored samples in a direct bounded loop
+Player_UpdateResourceDash	left	Direct action flags omit the pointer checks and change branches around the resource test
+Player_IsWithinCoordinateBand	left	A direct mask or byte conversion changes when the coordinate is truncated
+Player_UpdateObjectPushRecovery	left	The ROM keeps the redundant pointer branch and explicit mode result before changing push motion
+Player_CalculateMovementSpeed	left	The ROM retains the pointer check and full fixed-speed predicate before reading movement modifiers
+Player_TestTetherTarget	changed	Read the terrain flags and shape from their named fields while preserving the second lookup
+Player_UpdateChargedBurst	changed	Copy the player position directly into the burst origin
+Player_UpdateSpiralBurst	changed	Copy the player position directly into the burst origin
+PileTrap_UpdatePlacementAction	left	A boolean assignment changes the two disabled stores and short-circuit branches
+sub_08144F40	changed	Run the camera lift and descent variant of the departure cue
+Player_OnFadeMotionExit	left	The embedded member expression uses a different offset and base register
+Player_UpdateScaleTransition	changed	Use the same animation pointer for scaling and sprite flags
+Player_UpdateTerrainRecoil	left	Factoring the target motion replaces three separate velocity and particle branches found in the ROM
+Player_UpdateContactKnockdown	left	Removing the zero assignment drops the original store before the song call
+Player_UpdateAttachmentCue	left	Direct facing mask changes the order of the direction result and immediate
+sub_081481E4	changed	Advance the cue sequence with its setup resource and current heading
+Player_UpdateDirectionRecovery	left	Direct facing reads change where the address and signed heading arithmetic are formed
+Player_UpdateSpiralDisorientation	left	Scalar assignments change the two-word animation position copy and its register allocation
+sub_08148E4C	changed	Advance the cue sequence with the side resource and current heading
+Player_UpdateSpiralTrailAction	left	Scalar position assignments change the paired load and store sequence
+Player_CalculateActionStat	left	Removing the selector bias changes the original range check and jump table
+Player_CalculateTotalAttackPower	left	A direct modifier test removes the ROM null branch and changes mask loading
+ActorFlags_GetResponseBits	left	Indexing the callback array from a bounded loop changes pointer induction and the return branch
+Player_AccumulateContactCost	left	Direct flag and counter access change register allocation around the contact checks
+Player_SelectNearestMotionTarget	left	Reading one typed position expands the original component and projection load sequences
+Player_OnTargetMotionExit	changed	Copy the world position via the existing aligned cue coordinates
+Player_FindNearestVisibleTarget	left	Direct typed coordinate reads change register allocation and projection scheduling
+Player_UpdateStatThreshold	left	The ROM separately materializes the threshold result before branching to update the flag
+Player_UpdateAttackColliderMotion	left	Using one attack context and direct heading reads changes register lifetimes across the animation switch
+Player_SelectActionCue	changed	Select animations from the typed combo phase shared with the weapon cue state machine
+Player_HasWeaponComboEntry	left	Reading the next typed phase changes where the original stride and offset are added
+Player_UpdateWeaponCueCombo	left	Direct previous-animation clearing changes base-address allocation and branches in the combo table
+Player_IsStatBBelow	left	The shared fallback moves a branch and changes the default stat load in the ROM
+Player_SubtractStatB	left	Factoring the default case collapses duplicate reads and writes present across the ROM branches
+Player_SpawnSelectedAttackProjectile	left	Both ostensibly redundant null checks are present in the ROM threshold paths
+Player_UpdateSelectedAttackCharge	left	Reading contact magnitude directly shifts temporary allocation through the recoil motion and subsequent branches
+Player_UpdateAttachedChargeTiers	left	The direct magnitude read changes recoil register lifetimes and the subsequent state branches
+ScriptActor_CallCompletionScript	left	Direct field loads and clears use a different base and offset sequence
+PlayerCue_UpdateKnockdownRecovery	left	The zero write is present in the ROM before the transition call
+PlayerCue_UpdateRunTo	left	A direct sector mask changes the facing computation and branch layout
+PlayerCue_UpdateTurningPalette	left	Direct channel packing and constant red remove instructions present in the original color calculation
+Player_RestartAnimationFromSetup	changed	Use the existing cue graphics sprite for sequence playback
+PlayerCue_UpdateMotionFade	changed	Step the existing typed cue graphics sprite without casting a flag field
+PlayerCue_UpdateRecoilSlide	changed	Step the existing typed cue graphics sprite without casting a flag field
+PlayerCue_UpdateAlternateFormChange	left	The facing calls survive independently around the sequence update in the ROM
+PlayerCue_UpdateFormChange	left	The facing refreshes occur at distinct points around the ROM state updates
+PlayerCue_UpdateSpiralMotion	changed	Copy the world position from the existing typed cue coordinates
+Player_RestartAnimationFromResource	changed	Step the existing cue graphics sprite directly at every playback site
+PlayerCue_UpdateSideDeparture	changed	Step the existing cue graphics sprite directly at every playback site
+PlayerCue_UpdateSideFade	changed	Step the existing cue graphics sprite directly at every playback site
+PlayerCue_UpdateSideRecoil	changed	Step the existing cue graphics sprite directly at every playback site
+PlayerCue_UpdateSpiralRecovery	changed	Use the cue graphics sprite and typed coordinate view at the sequence and placement sites
+PlayerCue_RestartAlternateAnimation	changed	Step the existing cue graphics sprite directly at every playback site
+PlayerCue_UpdateAlternateFade	changed	Step the existing cue graphics sprite directly at every playback site
+Player_UpdateTimedChargeAction	left	Direct elapsed-rate and flag updates change address and call scheduling around the charge transitions
+PlayerCue_UpdateTimedChargePulse	left	Direct status stores shift mask loads and both script call sites are present in the ROM
+Player_EmitPeriodicParticles	changed	Use the player scene-vector type for each particle source position
+Player_CheckFacingTerrainClearance	changed	Probe the terrain using the player position type without reinterpreting a packed vector
+Player_ApplyControlPresentation	changed	Use typed coordinates and pass the animation palette through the palette pointer interface
+Player_TestMovementPosition	left	Reading cell flags from the terrain record changes when the grid address and field load are formed
+Player_UpdateInteractionCallbacks	left	Individual velocity stores replace the original two-word vector copy
+Player_UpdateAlternateInteractionCallbacks	left	Individual velocity stores replace the original two-word vector copy
+Player_EvaluateItemStatA	left	Moving the optional-reference test before the read adds a null fallback absent from the ROM
+sub_0815910C	left	Returning half the level directly changes the parked zero and level-read instructions
+Player_RestoreLifeWithModifier	left	A direct modifier test reverses the immediate and flag loads
+Player_RestoreEnergyWithModifier	left	A direct modifier test reverses the immediate and flag loads
+Player_ConsumeEnergyWithModifier	left	A direct modifier test reverses the immediate and flag loads
+PlayerAction_BeginMode24	left	A direct flag write reverses the mask and existing flags loads
+Player_BeginPositionRequest	changed	Use the existing aligned cue coordinates for the requested position
+Player_InitState25	left	A direct status set reverses the flags and immediate loads
+Player_BeginInterpolatedMovement	left	A direct flag test changes mask and address load order
+Player_ResetPositionState	left	The status accessor materializes the mask before the flag load in the ROM
+Player_ApplyForcedFacing	left	A direct flag set changes the order of the mask and field loads
+Player_GetCollisionData	changed	Return the player palette as a pointer and identify the fallback palette by bank
+ScriptActor_GetFacingFromScript	left	A single actor pointer changes loads and branches in the special facing modes
+ScriptActor_TestFlagFromScript	left	Removing the extra actor pointer changes the value retained over script keyword lookup
+ScriptActor_GetActiveSceneMode	left	A single player pointer changes which register is compared and reused across the active test
+ScriptActor_SetActionFlagsFromScript	left	One actor pointer changes the register that survives calls before the completion procedure store
+ScriptActor_TestTimedEventCounter	left	Array indexing reverses scaled-slot address operand order
+ScriptActor_ClearTimedEventCounter	left	Array indexing changes base and index address construction
+ScriptActor_PlayKindFourSequenceFromScript	left	Using one player pointer changes call argument and register order
+ScriptActor_TestFlagBit20FromScript	left	A direct flag test moves the mask load relative to the status field
+PlayerCue_SetPosition	changed	Copy the requested position through the existing typed cue coordinates
+PlayerCue_MoveTo	changed	Copy the typed destination directly and use the cue coordinates for the current position
+PlayerCue_Kneel	left	The ROM enters kind two twice with facing updates or a sound call between
+PlayerCue_KneelGasp	left	The ROM enters kind two twice with facing updates or a sound call between
+PlayerCue_KneelDown	left	The ROM enters kind two twice with facing updates or a sound call between
+PlayerCue_Motion7Turn	left	Direct facing access changes address formation and register allocation around the facing transition
+PlayerCue_Motion7Variant7	left	An early return drops the original post-turn setup sequence
+PlayerCue_Motion7Variant3	left	A shared sequence call removes the separate original calls for each facing mode
+PlayerCue_RunTo	changed	Assign the destination through its existing contact position field

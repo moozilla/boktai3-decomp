@@ -85,3 +85,23 @@ every landed function.
   contact positions for truncated fixed-point coordinates. The clearance
   lookup also names its vertical origin. Both terrain-header changes passed
   their dependent checks.
+
+## Fourth checkpoint
+
+The pass reached 0815BF18 with 498 rows attempted (63.4% of the queue),
+127 changed and 371 left. Each changed unit passed the ROM and
+concessions checks.
+
+- The script table and link display singletons now use their actual pointer
+  types. Each change passed all 3,784 source checks for the RAM header.
+- The visual palette is a pointer field. All 1,266 player header dependents
+  matched. The equipment evaluator and palette setter accept pointer
+  arguments for their existing descriptor and draw calls.
+- Terrain queries use the existing width query and override cell layout.
+  The tether target retains two terrain reads because both survive in the
+  ROM. The player now searches stored directions directly in a bounded loop.
+- The weapon cue selector reads a typed phase shared with the combo update.
+  Animation commands use the existing cue sprite and aligned coordinate
+  views, including the typed destination field.
+- The fallback capture palette is named by its bank and returned as a
+  pointer. The boss callers remain exact and use the pointer directly.
