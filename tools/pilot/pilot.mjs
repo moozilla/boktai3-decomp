@@ -19,10 +19,13 @@ export function toward(from, to) {
   return directions[(octant + 8) % 8][0];
 }
 
-export async function openPilot({ save, out, wasm, stages, render = false, from = null }) {
+// `rawBattery` loads the bank battery unchanged: the game's own boot screens
+// set the sensor baseline, so the ledger recipe needs no `solarBaseline` edit
+// and counts as ordinary play.
+export async function openPilot({ save, out, wasm, stages, render = false, from = null, rawBattery = false }) {
   if (!out) throw new Error('Pilot requires a private output directory');
   fs.mkdirSync(out, { recursive: true });
-  const battery = prepareBattery(save, out);
+  const battery = rawBattery ? path.relative(root, path.resolve(save)) : prepareBattery(save, out);
   const stageFile = path.join(root, 'build/assets/stages.json');
   const stageIndex = new Map((stages ?? (fs.existsSync(stageFile) ?
     JSON.parse(fs.readFileSync(stageFile, 'utf8')) : [])).map(s => [s.scene, s]));

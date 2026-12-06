@@ -25,7 +25,7 @@ if (command === 'replay') {
   const attempts = 'build/pilot/attempts';
   fs.mkdirSync(attempts, { recursive: true });
   const attempt = fs.mkdtempSync(path.join(attempts, recipe.id + '-'));
-  const pilot = await openPilot({ save: recipe.save, out: attempt, wasm });
+  const pilot = await openPilot({ save: recipe.save, out: attempt, wasm, rawBattery: recipe.rawBattery === true });
   const result = pilot.run(recipe.play);
   const run = pilot.recording({ ...recipe, result });
   const movie = path.join(attempt, 'movie.json');
