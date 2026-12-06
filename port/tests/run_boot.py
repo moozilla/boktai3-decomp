@@ -7,6 +7,9 @@ from pathlib import Path
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools/emu'))
+from harness_path import harness  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -34,7 +37,7 @@ def main():
         reference = out / 'reference'
         reference.mkdir(exist_ok=True)
         with (out / 'reference.log').open('w') as log:
-            subprocess.run(['tools/emu/harness', args.rom, 'port/tests/boot_reference.txt', str(reference)],
+            subprocess.run([harness(), args.rom, 'port/tests/boot_reference.txt', str(reference)],
                            stdout=log, stderr=subprocess.STDOUT, check=True)
         assert (reference / 'clock_frame1.bin').read_bytes() == wasm
         trace = (reference / 'probes.tsv').read_text()

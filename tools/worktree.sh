@@ -7,7 +7,8 @@
 # ../b3-base; tools/base.sh keeps it built at origin/main):
 #   gen/  build/res/  build/text/  build/boktai3.elf  build/src/  build/asm/  are APFS clones (cp -c: instant, no
 #       extra disk until a file changes), so a worker's own build never touches the base;
-#   baserom.gba  build/tools/  build/venv/  build/scope/agbcc/  tools/emu/harness  are symlinks (read-only).
+#   baserom.gba  build/tools/  build/venv/  build/scope/agbcc/  are symlinks (read-only), and so is
+#       tools/emu/harness (the base's build/emu/harness when built from this tree's harness.c).
 # Workers check with tools/check.py (one function or unit, seconds); the full ROM
 # build (tools/build.py, minutes) runs once per batch at integration.
 set -e
@@ -36,7 +37,24 @@ mkdir -p "$DIR/build"
 link "$MAIN/baserom.gba" "$DIR/baserom.gba"
 link "$MAIN/build/tools" "$DIR/build/tools"
 link "$MAIN/build/venv" "$DIR/build/venv"
-link "$MAIN/tools/emu/harness" "$DIR/tools/emu/harness"
+# the emulator harness: the base's build when it was built from this tree's harness.c
+# (tools/base.sh builds it), else the main checkout's binary, which may predate
+# harness.c. Scripts prefer a fresh build/emu/harness anyway (tools/emu/harness_path.py).
+same_harness() {
+  for f in tools/emu/harness.c tools/emu/portcov_projection.h; do
+    cmp -s "$SHARED/$f" "$DIR/$f" || return 1
+  done
+  [ ! "$SHARED/tools/emu/harness.c" -nt "$SHARED/build/emu/harness" ]
+}
+HARNESS="$MAIN/tools/emu/harness"
+if [ -x "$SHARED/build/emu/harness" ] && same_harness; then
+  HARNESS="$SHARED/build/emu/harness"
+else
+  echo "note: no base harness built from this harness.c; scripts build build/emu/harness on first use" >&2
+  echo "      (or now: make -f tools/emu/Makefile build/emu/harness)." >&2
+fi
+[ -L "$DIR/tools/emu/harness" ] && rm -f "$DIR/tools/emu/harness"   # re-point an old link
+link "$HARNESS" "$DIR/tools/emu/harness"
 mkdir -p "$DIR/build/scope"
 link "$MAIN/build/scope/agbcc" "$DIR/build/scope/agbcc"  # scope's compiler: tools/scope/build_agbcc.sh
 clone "$SHARED/gen" "$DIR/gen"
