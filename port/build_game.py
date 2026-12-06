@@ -28,6 +28,7 @@ from source_layout import source_paths
 from prepare import prepare_headers, prepare_source  # noqa: E402
 from addresses import read_addresses, bind_ir  # noqa: E402
 from mmio import instrument_mmio  # noqa: E402
+from align import gba_align  # noqa: E402
 from link_slice import find_linker  # noqa: E402
 import abi  # noqa: E402
 import block_coverage  # noqa: E402
@@ -300,6 +301,7 @@ def main():
     padded_report = []
     block_ranges = []
     block_count = 0
+    align_count = 0
     trace_entries = {}
     unit_digests = {}
     progress = json.loads((ROOT / 'PROGRESS.json').read_text())
@@ -343,6 +345,9 @@ def main():
                     continue
                 extra.append(code)
                 table.append((synthetic[key], symbol))
+        if name.startswith('src/'):
+            text, aligned = gba_align(text)
+            align_count += aligned
         unit_digests[name] = ir_digests(text + ''.join(extra))
         if args.trace and name.startswith('src/'):
             text = add_trace(text, addresses)
@@ -373,6 +378,7 @@ def main():
     rewritten['port/game/code_table'] = '\n'.join(lines) + '\n'
     print(f'stage 2 (ABI pass): {len(table)} code addresses, '
           f'{sum(len(v) for v in replaced.values())} game functions replaced by port code, '
+          f'{align_count} game accesses GBA-aligned, '
           f'{time.monotonic() - t0:.0f}s', flush=True)
 
     order = list(rewritten)
