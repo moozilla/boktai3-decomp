@@ -118,6 +118,13 @@ def prepare_headers(root, output, target):
                                 'struct __attribute__((aligned(4))) PlayerCueTimers {')
         if path.name == 'libm_compat.h':
             text = text.replace('msw, lsw;', 'lsw, msw;')
+        if target != 'host':
+            # agbcc aligns double and long long members to 4 (APCS), wasm32 to 8: the two
+            # records with such a member keep the ROM's offsets and size this way
+            # (port/tests/layout_check.py). gSoftDoubleNaN (03005xxx) is one in RAM.
+            for record in ('struct exception {', 'struct SoftDoubleNumber {'):
+                if path.name in ('libm_compat.h', 'libgcc_numbers.h'):
+                    text = text.replace(record, record.replace('struct ', 'struct __attribute__((packed, aligned(4))) '))
         if path.as_posix().endswith('gba/syscall.h'):
             text = text.replace('#define SystemCall(n) asm("swi " #n)',
                                 '#define SystemCall(n) port_system_call(n)')
