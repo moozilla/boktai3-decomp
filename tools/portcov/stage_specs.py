@@ -674,8 +674,6 @@ def npc_spec(checkpoint, messages, prefix=None, poll=None, spacing=90, settle=12
     return spec
 
 
-for _bank in ('0000', '0002', '0007', '0017'):
-    SPECS[f'npc-probe-{_bank}'] = npc_spec(_bank, [(OTENKO, 3, 2)])
 
 # Otenko (9CFE, following the player in bank 0000, scene 2201) through the command states no
 # shipped cutscene selects for it (cutscenes send it 0, 3, 4, 8, 9, 11, 12, 14, 18-21, 25, 36,
