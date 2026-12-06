@@ -8,7 +8,7 @@
 // field of that layout in each sample.
 import fs from 'node:fs';
 import path from 'node:path';
-import { GAME_STATE, sceneObservers } from './scene_observers.mjs';
+import { GAME_STATE, customRegion, isCustomField, readCustomField, sceneObservers } from './scene_observers.mjs';
 
 const game = 0x02000710, variables = 0x02000708, player = 0x02000580, hud = 0x02000214;
 const DUMP = 'movie-outcome';
@@ -32,7 +32,11 @@ const fields = {
 
 // A scene observer field either reads through a base pointer or, for
 // `pointer` fields, reports whether a singleton pointer is set.
-function observerField({ base = GAME_STATE, offset, bytes, read, mask, pointer }) {
+function observerField(spec) {
+  const { base = GAME_STATE, offset, bytes, read, mask, pointer } = spec;
+  // Chained-pointer and task fields: one region of their own, zeros when absent on both engines.
+  if (isCustomField(spec))
+    return { custom: spec, region: customRegion(spec), bytes, signed: /Int/.test(read) && !/UInt/.test(read), mask };
   if (pointer) return { owner: pointer, offset: 0, bytes, signed: false, direct: true };
   return { owner: base, offset, bytes, signed: /Int/.test(read) && !/UInt/.test(read), mask };
 }
@@ -97,15 +101,15 @@ export function movieOutcome(spec, polls) {
   const offsets = new Map();
   const regions = [];
   let rowBytes = 0;
-  for (const { owner, direct } of used.values()) {
-    if (direct || owners.has(owner)) continue;
+  for (const { owner, direct, custom } of used.values()) {
+    if (direct || custom || owners.has(owner)) continue;
     regions.push(`${owner.toString(16)}:4`);
     owners.set(owner, rowBytes);
     rowBytes += 4;
   }
-  for (const [key, { owner, offset, bytes, direct }] of used) {
-    regions.push(direct ? `${owner.toString(16)}:${bytes.toString(16)}`
-      : `${owner.toString(16)}+${offset.toString(16)}:${bytes.toString(16)}`);
+  for (const [key, { owner, offset, bytes, direct, region }] of used) {
+    regions.push(region ?? (direct ? `${owner.toString(16)}:${bytes.toString(16)}`
+      : `${owner.toString(16)}+${offset.toString(16)}:${bytes.toString(16)}`));
     offsets.set(key, rowBytes);
     rowBytes += bytes;
   }
@@ -115,8 +119,9 @@ export function movieOutcome(spec, polls) {
   const sparse = sparseCommand.length < 511;
 
   // Raw words as each engine stored them, then the reviewed interpretation.
-  function interpret({ direct, mask }, value) {
+  function interpret({ direct, mask, custom }, value) {
     if (value === undefined) return undefined;
+    if (custom) return mask === undefined ? value : value & mask;
     if (direct) return validTask(value >>> 0) ? Number(value !== 0) : undefined;
     return mask === undefined ? value : value & mask;
   }
@@ -147,7 +152,12 @@ export function movieOutcome(spec, polls) {
       if (!check) return;
       const state = new Map();
       for (const [key] of check) {
-        const { owner, offset, bytes, signed, direct } = used.get(key);
+        const { owner, offset, bytes, signed, direct, custom } = used.get(key);
+        if (custom) {
+          const raw = readCustomField(memory, custom);
+          state.set(key, signed ? (raw << (32 - 8 * bytes)) >> (32 - 8 * bytes) : raw);
+          continue;
+        }
         const pointer = direct ? owner : memory.getUint32(owner, true);
         if (!direct && !readable(pointer, offset, bytes)) continue;
         const a = pointer + offset;
@@ -165,8 +175,8 @@ export function movieOutcome(spec, polls) {
         throw new Error('Missing ROM movie-outcome observations');
       return result('ROM', (tick, key, index) => {
         const row = (sparse ? index : tick - start) * rowBytes;
-        const { owner, offset, bytes, signed, direct } = used.get(key);
-        if (!direct) {
+        const { owner, offset, bytes, signed, direct, custom } = used.get(key);
+        if (!direct && !custom) {
           const pointer = rom.readUInt32LE(row + owners.get(owner));
           if (!readable(pointer, offset, bytes)) return;
         }

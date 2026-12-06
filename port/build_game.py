@@ -117,9 +117,10 @@ def code_addresses():
     # Worktrees can start from an ELF compiled before the latest naming pass.
     # Current names are authoritative for source definitions and ROM callbacks.
     with (ROOT / 'symbols/functions.csv').open(newline='') as source:
-        for row in csv.DictReader(source):
-            address = int(row['addr'], 16)
-            result[row['name']] = address | int(row['mode'] == 'thumb')
+        canonical = list(csv.DictReader(source))
+    for row in canonical:
+        address = int(row['addr'], 16)
+        result[row['name']] = address | int(row['mode'] == 'thumb')
     with (ROOT / 'PROGRESS.json').open() as source:
         progress = json.load(source)
     modes = {value & ~1: value & 1 for value in result.values()}
@@ -131,6 +132,10 @@ def code_addresses():
                 result.setdefault(name, code_word)
                 if len(details) > 4:
                     result.setdefault(details[4], code_word)
+    # The agent's name() reports the last name listed at an address: keep the
+    # symbols/functions.csv name last, after ELF labels and subsystem aliases.
+    for row in canonical:
+        result[row['name']] = result.pop(row['name'])
     return result
 
 

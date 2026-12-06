@@ -32,9 +32,16 @@ export default function smoke({ actor: key, menu, staged = false }) {
   });
   return scenario({ empty: true, ...entry.smokeStage, ...(staged ? { staged } : { equip: { sword: 'Gradius' } }) }, function* (s) {
     const p = s.player.position;
+    let watched = null;
     const actor = yield* s.atTick(() => {
       if (['30AC', '33FF', '3960'].includes(key)) linkFixture(s);
-      return s.spawn(key, { x: p.x + 100, y: p.y, z: p.z });
+      const created = s.spawn(key, { x: p.x + 100, y: p.y, z: p.z });
+      // The task the block created (a registry actor's own task, if it has one).
+      // A registry actor is not a task; its task-kind allocations are helpers.
+      // An adopted task existed before the block (a singleton the creator reuses).
+      if (staged && created?.kind === 'task' && !created.adopted)
+        watched = { address: created.address, ...s.watchTask(created.address, created) };
+      return created;
     });
     s.expect(actor, `${entry.callback} did not yield an observed live allocation`).truthy();
     const callback = actor.kind === 'task' ? s.typed(actor.address, 'struct Task') : null;
@@ -64,7 +71,7 @@ export default function smoke({ actor: key, menu, staged = false }) {
       s.expect(forced, 'health after forced defeat').below(afterAttack);
       yield s.run(60);
     }
-    return { key, kind: actor.kind, type: actor.type, callback: callback && s.g.name(callback.update),
+    return { key, kind: actor.kind, type: actor.type, watched, callback: callback && s.g.name(callback.update),
       survived600: active, initialHealth, initialPlayerHealth, endPlayerHealth, beforeAttack, afterAttack, forced,
       playerHitActor: beforeAttack !== null && afterAttack !== null && afterAttack < beforeAttack,
       actorHitPlayer: endPlayerHealth !== null && endPlayerHealth < initialPlayerHealth };

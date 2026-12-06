@@ -35,7 +35,10 @@
 //                       Samples can differ from tick in the stack written by PUSH.
 //   tickdump NAME TICKS ADDR:LEN[,ADDR+OFFSET:LEN,...]  append the regions to OUTDIR/NAME.bin at the
 //                       entry to each selected tick (decimal FROM:TO, end exclusive, or a comma-separated list).
-//                       ADDR+OFFSET follows a RAM pointer.
+//                       ADDR+OFFSET follows a RAM pointer; ADDR+O1+O2[+O3]:LEN follows a chain
+//                       (each intermediate word read at pointer+Oi). task:L:D+O:LEN reads the first
+//                       live task in gTaskLists[L] whose destroy callback is D (Thumb bit ignored);
+//                       taskn:L:D:LEN writes the count of those tasks. Absent or broken: zeros.
 //                       "keyinput" reads the current KEYINPUT halfword through the bus.
 //   (env BOKTAI3_KEY_TICK_PC=hex enables keypad-load counting during untraced frames)
 //   holdt KEYS N        hold keys (NONE for none) until ADDR has run N more times:
@@ -60,6 +63,9 @@
 //   covresult FIRST LAST observe the active forge Result Menu
 //   covhead FIRST LAST observe the Vanargand Head foreground sprite
 //   covpile FIRST LAST observe the outdoor Pile Driver sprite
+//   covtask FIRST LAST ID POS WIDTH HP  observe the task with this ID in the 14 priority lists,
+//                       with its position (3 axes of WIDTH 2 or 4 bytes at hex offset POS) and
+//                       health (s16 at hex offset HP); offset 0 means none
 
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
@@ -238,6 +244,9 @@ static struct {
 	long head_first, head_last;
 	FILE* pile;
 	long pile_first, pile_last;
+	FILE* task;
+	long task_first, task_last;
+	unsigned task_id, task_pos, task_width, task_hp;
 	long polls;
 	enum CovStatus status;
 	struct CovCall {
@@ -402,7 +411,14 @@ static int until_hit;
 static long tickdump_from = -1, tickdump_to = -1;
 static long tickdump_ticks[256]; // at most 256 decimal tokens can fit on a script line
 static size_t tickdump_count, tickdump_index;
-static struct { uint32_t addr, offset, len; int indirect, keyinput; } tickdump_r[32];
+static struct {
+	uint32_t addr, offset, len;
+	int indirect, keyinput;
+	uint32_t chain[3]; // offsets before `offset` for a pointer chain
+	int depth;         // number of entries in chain
+	int task;          // 1: first matching task + offset, 2: matching task count
+	uint32_t list, destroy;
+} tickdump_r[32];
 static int tickdump_n;
 static FILE* tickdump_f;
 
@@ -452,10 +468,30 @@ static void tickdump_hit(void) {
 		}
 		uint32_t addr = tickdump_r[r].addr, len = tickdump_r[r].len;
 		int readable = 1;
-		if (tickdump_r[r].indirect) {
+		if (tickdump_r[r].task) {
+			uint32_t found = 0, count = 0, seen = 0;
+			for (uint32_t t = core->rawRead32(core, 0x03005280 + tickdump_r[r].list * 8, -1); t;
+			     t = core->rawRead32(core, t + 4, -1)) {
+				if (++seen > 1024 || !tickdump_ram(t, 0x14)) { found = 0; count = 0; break; }
+				if (core->rawRead16(core, t + 0x12, -1) & 1) continue;
+				if ((core->rawRead32(core, t + 0xc, -1) & ~1u) != tickdump_r[r].destroy) continue;
+				if (!count++) found = t;
+			}
+			if (tickdump_r[r].task == 2) {
+				for (uint32_t i = 0; i < len; ++i) fputc(i < 4 ? (count >> (8 * i)) & 0xff : 0, tickdump_f);
+				continue;
+			}
+			addr = found + tickdump_r[r].offset;
+			readable = found && tickdump_ram(addr, len);
+		} else if (tickdump_r[r].indirect) {
 			uint32_t ptr = core->rawRead32(core, addr, -1);
+			for (int d = 0; d < tickdump_r[r].depth && readable; ++d) {
+				uint32_t at = ptr + tickdump_r[r].chain[d];
+				readable = tickdump_ram(ptr, 1) && at >= ptr && tickdump_ram(at, 4) && !(at & 3);
+				if (readable) ptr = core->rawRead32(core, at, -1);
+			}
 			addr = ptr + tickdump_r[r].offset;
-			readable = tickdump_ram(ptr, 1) && addr >= ptr && tickdump_ram(addr, len);
+			readable = readable && tickdump_ram(ptr, 1) && addr >= ptr && tickdump_ram(addr, len);
 		}
 		for (uint32_t i = 0; i < len; ++i)
 			fputc(readable ? core->rawRead8(core, addr + i, -1) : 0, tickdump_f);
@@ -559,6 +595,46 @@ static bool cov_pile_sprite(void) {
 	return fwrite(sample, 1, sizeof(sample), cov.pile) == sizeof(sample);
 }
 
+/* One task by ID, wherever it is linked (tools/portcov/measure.mjs projectTask):
+ * present, priority list, flags, update, destroy and address; zeros when no
+ * list holds it. A second task with the ID or a broken list is invalid. */
+#define COV_TASK_LISTS 0x03005280
+static bool cov_task(void) {
+	if (!cov.task || tick_total < cov.task_first || tick_total > cov.task_last) return true;
+	uint8_t sample[32] = {0};
+	for (unsigned list = 0; list < 14; ++list) {
+		uint32_t task = cov_word(COV_TASK_LISTS + list * 8), previous = 0;
+		for (unsigned length = 0; task; ++length) {
+			/* Static tasks live in IWRAM; a relinked head can keep a stale prev. */
+			bool iwram = task >= 0x03000000 && task < 0x03008000 - 0x18;
+			if (length == 1024 || !(cov_ram(task, 0x18) || iwram) || (previous && cov_word(task) != previous))
+				return false;
+			if (core->rawRead16(core, task + 0x10, -1) == cov.task_id) {
+				if (sample[0]) return false;
+				sample[0] = 1;
+				sample[1] = list;
+				cov_write(sample + 2, core->rawRead16(core, task + 0x12, -1), 2);
+				cov_write(sample + 4, cov_word(task + 8), 4);
+				cov_write(sample + 8, cov_word(task + 12), 4);
+				cov_write(sample + 12, task, 4);
+				if (cov.task_pos) {
+					if (!cov_ram(task, cov.task_pos + 3 * cov.task_width) &&
+					    !(task >= 0x03000000 && task + cov.task_pos + 3 * cov.task_width <= 0x03008000)) return false;
+					for (unsigned i = 0; i < 3; ++i) {
+						uint32_t at = task + cov.task_pos + i * cov.task_width;
+						int32_t value = cov.task_width == 4 ? (int32_t) cov_word(at) : (int16_t) core->rawRead16(core, at, -1);
+						cov_write(sample + 16 + i * 4, (uint32_t) value, 4);
+					}
+				}
+				if (cov.task_hp) cov_write(sample + 28, core->rawRead16(core, task + cov.task_hp, -1), 2);
+			}
+			previous = task;
+			task = cov_word(task + 4);
+		}
+	}
+	return fwrite(sample, 1, sizeof(sample), cov.task) == sizeof(sample);
+}
+
 static void count_tick(void) {
 	if (cov.expected) {
 		if (cov.status) return;
@@ -567,7 +643,7 @@ static void count_tick(void) {
 		if (!size || fread(expected, 1, PORTCOV_HEADER, cov.expected) != PORTCOV_HEADER ||
 		    !(expected_size = cov_sample_size(expected)) ||
 		    fread(expected + PORTCOV_HEADER, 1, expected_size - PORTCOV_HEADER, cov.expected) != expected_size - PORTCOV_HEADER ||
-		    !cov_body() || !cov_warp() || !cov_result_menu() || !cov_head_foreground() || !cov_pile_sprite() ||
+		    !cov_body() || !cov_warp() || !cov_result_menu() || !cov_head_foreground() || !cov_pile_sprite() || !cov_task() ||
 		    fwrite(sample, 1, size, cov.observed) != size) {
 			cov.status = COV_ERROR;
 			return;
@@ -1088,6 +1164,20 @@ int main(int argc, char** argv) {
 			cov.pile = fopen(path, "wb");
 			if (!cov.pile) { perror("covpile"); return 1; }
 		}
+		else if (!strcmp(cmd, "covtask")) {
+			int end;
+			char path[1024];
+			if (!cov.expected || cov.task || tick_total ||
+			    sscanf(line, "%*s %ld %ld %u %x %u %x%n", &cov.task_first, &cov.task_last, &cov.task_id,
+			           &cov.task_pos, &cov.task_width, &cov.task_hp, &end) != 6 ||
+			    (cov.task_pos && cov.task_width != 2 && cov.task_width != 4) || cov.task_pos > 0x2000 || cov.task_hp > 0x2000 ||
+			    line[end + strspn(line + end, " \r\n\t")] || cov.task_first < 0 ||
+			    cov.task_last < cov.task_first || cov.task_last >= cov.polls ||
+			    !cov.task_id || cov.task_id > 0xFFFF) return 1;
+			snprintf(path, sizeof(path), "%s/staged-task.bin", outdir);
+			cov.task = fopen(path, "wb");
+			if (!cov.task) { perror("covtask"); return 1; }
+		}
 		else if (!strcmp(cmd, "tickdump")) {
 			// Ticks are decimal. Addresses, offsets and lengths are hex.
 			char path[1024], *rest = line;
@@ -1104,11 +1194,25 @@ int main(int argc, char** argv) {
 			}
 			tickdump_n = 0;
 			for (char* t = strtok(NULL, ", \t\r\n"); t; t = strtok(NULL, ", \t\r\n")) {
-				unsigned addr = 0, offset = 0, len = 2;
-				int indirect = 0, end = 0;
+				unsigned addr = 0, offset = 0, len = 2, o[4] = {0}, list = 0, destroy = 0;
+				int indirect = 0, end = 0, depth = 0, task = 0;
 				int keyinput = !strcmp(t, "keyinput");
 				if (keyinput) {
 					end = sizeof("keyinput") - 1;
+				} else if (!strncmp(t, "taskn:", 6)) {
+					task = 2;
+					if (sscanf(t, "taskn:%x:%x:%x%n", &list, &destroy, &len, &end) != 3 || list > 15 || len > 4)
+						end = 0;
+				} else if (!strncmp(t, "task:", 5)) {
+					task = 1;
+					if (sscanf(t, "task:%x:%x+%x:%x%n", &list, &destroy, &offset, &len, &end) != 4 || list > 15)
+						end = 0;
+				} else if (sscanf(t, "%x+%x+%x+%x+%x:%x%n", &addr, &o[0], &o[1], &o[2], &o[3], &len, &end) == 6) {
+					indirect = 1, depth = 3, offset = o[3];
+				} else if (sscanf(t, "%x+%x+%x+%x:%x%n", &addr, &o[0], &o[1], &o[2], &len, &end) == 5) {
+					indirect = 1, depth = 2, offset = o[2];
+				} else if (sscanf(t, "%x+%x+%x:%x%n", &addr, &o[0], &o[1], &len, &end) == 4) {
+					indirect = 1, depth = 1, offset = o[1];
 				} else {
 					indirect = sscanf(t, "%x+%x:%x%n", &addr, &offset, &len, &end) == 3;
 					if (!indirect && sscanf(t, "%x:%x%n", &addr, &len, &end) != 2) end = 0;
@@ -1122,6 +1226,11 @@ int main(int argc, char** argv) {
 				tickdump_r[tickdump_n].offset = offset;
 				tickdump_r[tickdump_n].len = len;
 				tickdump_r[tickdump_n].keyinput = keyinput;
+				tickdump_r[tickdump_n].depth = depth;
+				for (int d = 0; d < depth; ++d) tickdump_r[tickdump_n].chain[d] = o[d];
+				tickdump_r[tickdump_n].task = task;
+				tickdump_r[tickdump_n].list = list;
+				tickdump_r[tickdump_n].destroy = destroy & ~1u;
 				tickdump_r[tickdump_n++].indirect = indirect;
 			}
 			if (!tickdump_n) { fprintf(stderr, "tickdump needs at least one region\n"); return 1; }
@@ -1231,6 +1340,7 @@ int main(int argc, char** argv) {
 		if (cov.result && fclose(cov.result)) return 1;
 		if (cov.head && fclose(cov.head)) return 1;
 		if (cov.pile && fclose(cov.pile)) return 1;
+		if (cov.task && fclose(cov.task)) return 1;
 		printf("portcov-v3 %s %ld %u\n",
 		       cov.status == COV_COMPLETE ? "complete" : cov.status == COV_DIFFERENT ? "different" : "error",
 		       tick_total, cov.applied);

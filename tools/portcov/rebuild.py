@@ -358,7 +358,10 @@ def measure(recipe, cache, options, fresh, cached_only=False):
     data = {k: data[k] for k in ('status', 'kind', 'rom', 'firstTicks', 'blockHits', 'scenes', 'failure',
                                'start', 'end', 'fault', 'frames', 'polls') if k in data}
     data['elapsed'] = time.monotonic() - start
-    if 'firstTicks' in data and data.get('rom', {}).get('status') != 'error':
+    # A stall verdict names the frame the port stopped completing; the same
+    # inputs reach it again (tools/testbench/runner.mjs STALL_MS).
+    stalled = (data.get('failure') or {}).get('stallFrame') is not None
+    if stalled or 'firstTicks' in data and data.get('rom', {}).get('status') != 'error':
         atomic_write(cache, gzip.compress(json.dumps(data, separators=(',', ':')).encode(), mtime=0))
     # The ROM cache keeps compressed execution maps; the raw 8 MiB copies are scratch.
     for scratch in out.rglob('total.*exec'):
@@ -503,7 +506,8 @@ def uncredited(data):
     if targeted and targeted['status'] != 'pass':
         return f'targeted outcome {targeted["status"]}'
     if not reviewed_sources(data):
-        return 'no reviewed outcome'
+        rejected = data.get('rom', {}).get('outcomeRejected')
+        return f'control: {rejected}' if rejected else 'no reviewed outcome'
     controls = data.get('controls')
     if controls and controls['status'] != 'pass':
         return f'control: {controls["reason"]}'
@@ -546,7 +550,9 @@ def outcome_controls(recipe, data, cache, options, fresh, cached_only=False):
         return None
     if not ({'expectedOutcome', 'outcome:portcov-v3', 'stageWitness'} & sources or movie.get('outcome')):
         return None  # a targeted observer alone: no closing predicate to evaluate
-    key = content_hash([AUDIT, TOOL / 'projection.mjs', TOOL / 'measure.mjs'], cache.name)
+    # The audit imports the movie-outcome and observer layouts as well.
+    key = content_hash([AUDIT, TOOL / 'projection.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
+                        TOOL / 'scene_observers.mjs'], cache.name)
     path = WORK / 'cache' / f'controls-{key}.json'
     if path.exists() and not fresh:
         return read_json(path)
@@ -594,6 +600,10 @@ def calculate(functions, measurements, block_map, trace_entries):
     for name, data in sorted(measurements.items()):
         rom = data.get('rom', {})
         through = rom.get('through', -1)
+        # A staged scenario's reviewed outcome can close before its last poll
+        # (tools/testbench/staged_outcome.mjs); credit stops at the close.
+        if isinstance(rom.get('close'), int):
+            through = min(through, rom['close'])
         projected = strict_interval(data)
         credit = projected and uncredited(data) is None
         kind = 'ordinary' if data.get('kind') == 'play' else 'staged'
@@ -666,6 +676,32 @@ def evidence_table(progress, entered, evidence, previous):
     lines += ['', f'Equality alone, the rule before reviewed outcomes were required, would credit '
               f'{pct(len(projection), len(progress))}. The difference comes from strict intervals without a '
               'reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".', '']
+    return lines
+
+
+def distance_block(functions, entered, evidence, frontier_tsv):
+    """Distance to done: the C progress inventory partitioned by evidence and frontier class."""
+    progress = {addr for addr, f in functions.items() if f.progress}
+    with frontier_tsv.open(newline='') as f:
+        classes = {int(row['address'], 16): row['class'] for row in csv.DictReader(f, delimiter='\t')}
+    ordinary = evidence['ordinary'] & progress
+    staged = (evidence['staged'] & progress) - ordinary
+    port = (progress & entered.keys()) - ordinary - staged
+    missing = Counter(classes.get(addr, 'no frontier row') for addr in progress - entered.keys())
+    rows = [('Agreed in ordinary play', len(ordinary)),
+            ('Agreed, staged on both engines only', len(staged)),
+            ('Entered on the port, no agreement yet', len(port)),
+            *((f'Not entered: {name}', count) for name, count in missing.most_common())]
+    total = len(progress)
+    lines = ['## Distance to done', '',
+             f'The C progress inventory is a fixed total of {total:,} functions. Each is in exactly one row. '
+             f'Done means every function agreed; {total - len(ordinary) - len(staged):,} '
+             f'({100 * (total - len(ordinary) - len(staged)) / total:.2f}%) are not agreed yet, '
+             f'{total - len(progress & entered.keys()):,} of them never entered on the port. '
+             'Frontier classes are from [FRONTIER.md](FRONTIER.md).', '',
+             '| Status | Functions | Share |', '|---|---:|---:|']
+    lines += [f'| {label} | {count:,} | {100 * count / total:.2f}% |' for label, count in rows]
+    lines += [f'| **Total** | {sum(count for _, count in rows):,} | 100.00% |', '']
     return lines
 
 
@@ -942,6 +978,10 @@ def main():
             original_bodies = {entry['rom'] for entry in trace_entries if entry['original']}
             write_frontier(staging, funcs, measurements, entered, agreed, bank,
                            [recipe for recipe, _ in all_recipes], original_bodies)
+            summary = (staging / 'SUMMARY.md').read_text().split('\n')
+            at = summary.index('| Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |')
+            summary[at:at] = distance_block(funcs, entered, evidence, staging / 'frontier.tsv')
+            atomic_write(staging / 'SUMMARY.md', '\n'.join(summary).encode())
         out.mkdir(parents=True, exist_ok=True)
         for report in staging.iterdir():
             report.replace(out / report.name)

@@ -1,0 +1,253 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   812
+  ],
+  [
+   144,
+   1
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   0,
+   40
+  ],
+  [
+   0,
+   457
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 2199,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6d1006990606f8950620705266c15270c1006d1006990606e3ac0621705264fd5270c1006a06990606d3d9062270006d16069906062f380623705362cbc25372e9c65373fdcb006d150699060609190624705a7001800601c80101b20d006d15069906060eda0625705a7001f00401000101b20d006d210699060692fe0626705a7001100801000101b20d5264c15267c3557a010001c1006a069906065390062770006d1b06990606fe73062870526ec6526dc25a7001800601000101ea0c0000"
+  },
+  {
+   "afterTick": 2499,
+   "op": "runblock",
+   "address": 33799364,
+   "bytes": "643ce4000000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-tasks-b-v1",
+  "samples": [
+   {
+    "tick": 2199,
+    "scene": 5846,
+    "numericOverlay": 0,
+    "clockEvents": 0,
+    "paletteFrames": 0,
+    "effectQueue": 0,
+    "messageSprite": 0,
+    "ooze": 0,
+    "poisonHand": 0,
+    "scrollingBackground9": 0,
+    "scrollingBackground11": 0,
+    "shadowRegistry": 0
+   },
+   {
+    "tick": 2200,
+    "scene": 5846,
+    "numericOverlay": 0,
+    "clockEvents": 1,
+    "paletteFrames": 1,
+    "effectQueue": 1,
+    "messageSprite": 1,
+    "ooze": 1,
+    "poisonHand": 1,
+    "scrollingBackground9": 1,
+    "scrollingBackground11": 0,
+    "shadowRegistry": 1
+   },
+   {
+    "tick": 2229,
+    "scene": 5846,
+    "numericOverlay": 0,
+    "clockEvents": 1,
+    "paletteFrames": 1,
+    "effectQueue": 1,
+    "messageSprite": 1,
+    "ooze": 1,
+    "poisonHand": 1,
+    "scrollingBackground9": 1,
+    "scrollingBackground11": 0,
+    "shadowRegistry": 1
+   },
+   {
+    "tick": 2259,
+    "scene": 5846,
+    "numericOverlay": 0,
+    "clockEvents": 1,
+    "paletteFrames": 1,
+    "effectQueue": 1,
+    "messageSprite": 1,
+    "ooze": 1,
+    "poisonHand": 1,
+    "scrollingBackground9": 1,
+    "scrollingBackground11": 0,
+    "shadowRegistry": 1
+   },
+   {
+    "tick": 2289,
+    "scene": 5846,
+    "numericOverlay": 0,
+    "clockEvents": 1,
+    "paletteFrames": 1,
+    "effectQueue": 1,
+    "messageSprite": 1,
+    "ooze": 1,
+    "poisonHand": 1,
+    "scrollingBackground9": 1,
+    "scrollingBackground11": 0,
+    "shadowRegistry": 1
+   },
+   {
+    "tick": 2319,
+    "scene": 5846,
+    "numericOverlay": 0,
+    "clockEvents": 1,
+    "paletteFrames": 1,
+    "effectQueue": 1,
+    "messageSprite": 1,
+    "ooze": 1,
+    "poisonHand": 1,
+    "scrollingBackground9": 1,
+    "scrollingBackground11": 0,
+    "shadowRegistry": 1
+   },
+   {
+    "tick": 2349,
+    "scene": 5846,
+    "numericOverlay": 0,
+    "clockEvents": 1,
+    "paletteFrames": 1,
+    "effectQueue": 1,
+    "messageSprite": 1,
+    "ooze": 1,
+    "poisonHand": 1,
+    "scrollingBackground9": 1,
+    "scrollingBackground11": 0,
+    "shadowRegistry": 1
+   },
+   {
+    "tick": 2379,
+    "scene": 5846,
+    "numericOverlay": 0,
+    "clockEvents": 1,
+    "paletteFrames": 1,
+    "effectQueue": 1,
+    "messageSprite": 1,
+    "ooze": 1,
+    "poisonHand": 1,
+    "scrollingBackground9": 1,
+    "scrollingBackground11": 0,
+    "shadowRegistry": 1
+   },
+   {
+    "tick": 2409,
+    "scene": 5846,
+    "numericOverlay": 0,
+    "clockEvents": 1,
+    "paletteFrames": 1,
+    "effectQueue": 1,
+    "messageSprite": 1,
+    "ooze": 1,
+    "poisonHand": 1,
+    "scrollingBackground9": 1,
+    "scrollingBackground11": 0,
+    "shadowRegistry": 1
+   },
+   {
+    "tick": 2500,
+    "scene": 5846,
+    "numericOverlay": 0,
+    "clockEvents": 1,
+    "paletteFrames": 1,
+    "effectQueue": 1,
+    "messageSprite": 1,
+    "ooze": 1,
+    "poisonHand": 1,
+    "scrollingBackground9": 1,
+    "scrollingBackground11": 0,
+    "shadowRegistry": 1
+   },
+   {
+    "tick": 2700,
+    "scene": 5931,
+    "numericOverlay": 0,
+    "clockEvents": 0,
+    "paletteFrames": 0,
+    "effectQueue": 0,
+    "messageSprite": 0,
+    "ooze": 0,
+    "poisonHand": 0,
+    "scrollingBackground9": 0,
+    "scrollingBackground11": 0,
+    "shadowRegistry": 0
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

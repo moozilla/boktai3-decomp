@@ -165,6 +165,29 @@ function runtime(g, host, settings, out, mutations, progress, observer) {
     *waitFor(test, frames, description) {
       if (!(yield s.until(test, frames))) throw new FrameLimit(`Timed out waiting for ${description}`);
     },
+    // Staged on both: observe the task at this address on both engines from
+    // the poll before its block to the last poll (harness covtask).
+    // `actor` (from spawn) supplies its position and health fields, when they
+    // lie inside the task's own block.
+    watchTask(address, actor = null) {
+      if (!staging) return null;
+      const id = g.u16(address + 0x10);
+      const fields = {};
+      const position = actor?.position;
+      const axes = position?.$addr && g.resolve(position.$type)?.fields;
+      const [x, y, z] = ['x', 'y', 'z'].map(name => axes?.find(f => f.name === name && !f.bits));
+      const width = x && g.sizeof(x.type);
+      if (x && y && z && (width === 2 || width === 4) && y.off === x.off + width && z.off === y.off + width &&
+          position.$addr + x.off > address && position.$addr + x.off - address < 0x2000)
+        Object.assign(fields, { pos: position.$addr + x.off - address, width });
+      const r = actor?.base && g.resolve(actor.base.$type);
+      const health = r?.fields?.find(f => f.name === 'health' && !f.bits);
+      if (health && actor.base.$addr - address + health.off > 0 && actor.base.$addr - address + health.off < 0x2000 &&
+          [2].includes(g.sizeof(health.type)))
+        fields.hp = actor.base.$addr - address + health.off;
+      const refused = observer.watchTask(id, fields);
+      return refused ? { id, refused } : { id, ...fields };
+    },
     *atTick(fn, frames = 90) {
       let running = false, done = false, value, failure;
       const id = g.on('TaskSystem_RunFrame', () => {
@@ -395,7 +418,7 @@ function equip(s, equipment) {
 }
 
 export async function execute(definition, { out = path.join(root, 'build/testbench/run'), print = () => {}, frameLimit = 12000,
-  onProgress = () => {}, observe, wasm } = {}) {
+  onProgress = () => {}, onFrame = () => {}, observe, wasm } = {}) {
   out = path.resolve(out);
   fs.mkdirSync(out, { recursive: true });
   const settings = prepare(definition.options, out);
@@ -412,6 +435,7 @@ export async function execute(definition, { out = path.join(root, 'build/testben
       print(line);
     }, onFrame(frame) {
       if (frame > frameLimit) throw new FrameLimit(`Frame budget exceeded (${frame} > ${frameLimit})`);
+      onFrame(frame);
     }, onWrite(address) {
       if (address >= 0x02000000 && address < 0x02040000 || address >= 0x03000000 && address < 0x08000000)
         mutations.add('typed or raw RAM write');

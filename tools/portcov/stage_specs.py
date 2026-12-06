@@ -272,6 +272,14 @@ SPECS['otenko-interaction'] = {
     'tail': 60,
 }
 
+# The same child with input after the player takes input (settle 800): a one-frame tap of each
+# direction (the facing TutorialOtenko_TryInteraction compares with gGameState+0x85E), then A.
+SPECS['otenko-interaction-input'] = {
+    **SPECS['otenko-interaction'], 'settle': 800,
+    'steps': [{**SPECS['otenko-interaction']['steps'][0], 'observe': [1, 30, 100, 200, 300]}],
+    'input': [r for d in (64, 16, 128, 32, 80, 144, 96, 160) for r in ([d, 1], [0, 5], [1, 2], [0, 30])],
+}
+
 # Not staged: Engine_SoftResetFromScript (138E). On the port the block traps
 # ('unreachable') inside System_ShutdownAndSoftReset; see notes/staged-frontier_2026-12-06.md.
 
@@ -292,7 +300,282 @@ def _actor_spec(key, strikes=_STRIKES, **kw):
             'input': strikes, 'tail': 120}
 
 
-# Not yet a recipe: in bank 0063's room the player does not move on input (the position is
-# unchanged after the strikes), and a created Roaming Object (F41A) is in no projection
-# family. Actor-hit recipes need a save where the player is free and an actor the
-# projection lists (see notes/staged-frontier_2026-12-06.md).
+# Correction (2026-12-06, second pass): the player in bank 0063's room does move on input,
+# but only from about 700 polls after it appears (input before that is ignored; the earlier
+# strikes came at 120). Specs with input use 'settle': 800. Objects the projection does not
+# list are observed through task and pointer-chain observer fields (scene_observers.mjs).
+
+# Engine command E43C (Script_RestartScene): reloads the room, which kills every task.
+RESTART = 0xE43C
+
+
+# Pad masks: the pilot's direction table (tools/pilot/pilot.mjs): +x is down+right, -x up+left.
+DOWN_RIGHT, UP_LEFT, B = 128 | 16, 64 | 32, 2
+
+
+def sword_at(direction, count):
+    """Face `direction` for one frame, then B for two, then rest 40 frames; `count` times."""
+    return [[direction, 1], [B, 2], [0, 40]] * count
+
+
+def restart_spec(observer, create, strikes, restart_after, observe=(1, 30, 60, 90, 120, 150, 180, 210)):
+    """Blocks `create` beside the player, controller input `strikes` after them, then a
+    scene restart (Script_RestartScene) that kills every task (the objects' destroy
+    callbacks). The close is the restarted room (scene 5931) with the objects gone."""
+    return {
+        'checkpoint': QUIET, 'observer': observer, 'inputAfter': 0, 'settle': 800,
+        'steps': [
+            {'block': create, 'observe': list(observe)},
+            {'after': restart_after, 'block': [g.Cmd(RESTART)], 'observe': [1]},
+        ],
+        'input': strikes, 'tail': 200,
+    }
+
+
+_PX, _PY, _PZ = _PLAYER
+# The pooled actor controller (2D87, Actor_CreateControllerFromScript) 100 units east of the
+# player with 40 HP: it tracks the player and fires motion-pool shots; four sword strikes.
+SPECS['pooled-actor'] = restart_spec('staged-actor-pool-v1', [
+    cmd(0x2D87, n=0x7003, p=[_PX + 100, _PY, _PZ], l=1000)], sword_at(DOWN_RIGHT, 4), 300)
+
+# Field objects beside the player, then a scene restart that runs their destroy callbacks:
+# a bat flock (E534), interaction and saved-position markers at the player (an A press
+# starts their interaction), a ship wheel, a plasma cannon west of the player facing east
+# (it fires when the player is east of it within 128 in z), a damage controller where the
+# sword lands (f=1: killed when its health falls below 0), a Sword monster, a scene palette
+# fade and both Roaming Objects. Observed as live task counts (staged-tasks-v1).
+SPECS['field-object-destroys'] = restart_spec('staged-tasks-v1', [
+    chara(0xE534, 0x7010),
+    chara(0x7C62, 0x7011, p=[_PX, _PY, _PZ], s=0),
+    chara(0x4759, 0x7012, p=[_PX, _PY, _PZ], R=0),
+    chara(0x9066, 0x7013, p=[_PX, _PY, _PZ + 400]),
+    chara(0x01A2, 0x7014, p=[_PX - 400, _PY, _PZ], d=0, g=2, z=[256, 0]),
+    chara(0x55C2, 0x7015, p=[_PX + 100, _PY, _PZ], s=[32, 128, 32], l=50, f=1),
+    chara(0xDB8D, 0x7016, p=[_PX, _PY, _PZ - 500], K=6, M=512, P=[45, 2, 100, 1], t=0),
+    chara(0xE00D, 0x7017, f=0, s=0),
+    chara(0xF41A, 0x7018, p=[_PX - 200, _PY, _PZ + 200]),
+    chara(0x80E2, 0x7019, p=[_PX + 200, _PY, _PZ + 200]),
+], sword_at(DOWN_RIGHT, 2) + [[0, 30], [1, 2], [0, 120]], 360)
+
+# Effect and monster tasks, then a scene restart: numeric overlay, clock events (window 60,
+# no procedure), palette frames, a scene effect queue, a scene message sprite, an Ooze and a
+# Poison Hand away from the player, a scrolling background and the shadow registry.
+def catalog_options(key):
+    """The keyword options of the first shipped `chara` call of KEY in tools/testbench/catalog.json,
+    as gclasm operands (procedure, hash and text references kept)."""
+    import json
+    from pathlib import Path
+    entries = json.loads((Path(__file__).resolve().parent.parent / 'testbench/catalog.json').read_text())['entries']
+    entry = next(e for e in entries if e['key'] == f'{key:04X}')
+    options = (entry['recipes'] or [{}])[0].get('options') or {}
+
+    def operand(v):
+        if isinstance(v, dict):
+            kind, value = next(iter(v.items()))
+            return {'proc': g.Proc, 'hash': g.Hash, 'text': g.Text}[kind](value)
+        return v
+    return {k: [operand(v) for v in vs] for k, vs in options.items()}
+
+
+def monster_spec(key, strikes, at=(150, 0), restart_after=None, observe=(1, 60, 120, 180, 240, 300), **extra):
+    """A monster (room actor, listed with HP by the projection) created with its first shipped
+    options east of the player, then sword strikes; the close is the projection's actor list
+    (HP, position, removal). With restart_after, a scene restart ends the room after the fight."""
+    kw = {**catalog_options(key), **extra, 'p': [_PX + at[0], _PY, _PZ + at[1]]}
+    steps = [{'block': [chara(key, 0x7030, **kw)], 'observe': list(observe)}]
+    if restart_after:
+        steps.append({'after': restart_after, 'block': [g.Cmd(RESTART)], 'observe': [1]})
+    return {'checkpoint': QUIET, 'expect': 'actors', 'inputAfter': 0, 'settle': 800,
+            'steps': steps, 'input': strikes, 'tail': 120}
+
+
+SPECS['effect-object-destroys'] =restart_spec('staged-tasks-b-v1', [
+    chara(0x95F8, 0x7020, f=0, p=0),
+    chara(0xACE3, 0x7021, d=60, p=0),
+    chara(0xD9D3, 0x7022),
+    chara(0x382F, 0x7023, b=[10, 1], r=[40, 5], s=[60, 10]),
+    chara(0x1909, 0x7024, p=[_PX, _PY + 200, _PZ + 300]),
+    chara(0xDA0E, 0x7025, p=[_PX - 400, _PY, _PZ + 300]),
+    chara(0xFE92, 0x7026, p=[_PX + 400, _PY, _PZ + 300], d=0, g=2, z=[256, 0]),
+    chara(0x9053, 0x7027),
+    chara(0x73FE, 0x7028, n=5, m=1, p=[_PX, _PY, _PZ + 100]),
+], sword_at(DOWN_RIGHT, 1), 300)
+
+# Not recipes: Mummy, Ghoul and Skeleton created with their first shipped options 150 east of
+# the player stay idle (projection room:1/4/5, the player's life unchanged) through ten sword
+# strikes and enter no frontier function; monster fights need their room's route and scene
+# setup (the frontier lists them as "near a save").
+
+# Sound, palette, solar and camera commands, each checked 1 and 20 polls later through the
+# IWRAM state they change (staged-sound-camera-v1). The camera commands track and pan to a
+# Roaming Object (body id = its chara name) 300 east of the player.
+SPECS['sound-camera-commands'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-sound-camera-v1',
+    'steps': [
+        {'block': [cmd(0x4B57), cmd(0x6487, t=30)], 'observe': [1, 20]},      # Solar_EnableControlFlag, grayscale 30
+        {'after': 30, 'block': [cmd(0x4B39), cmd(0x686E)], 'observe': [1, 20]},  # Solar_DisableControlFlag, Palette_ClearGrayscale
+        {'after': 30, 'block': [cmd(0x3ED0, v=32)], 'observe': [1, 20]},      # Sound_SetPlayer10VolumeFromScript
+        {'after': 30, 'block': [cmd(0x4CBB, f=8)], 'observe': [1, 20]},       # Sound_PauseChannel12FromScript
+        {'after': 30, 'block': [cmd(0x4ED4, f=4), cmd(0x3EA2, f=4)], 'observe': [1, 20]},  # fade in channels 10, 12
+        {'after': 30, 'block': [cmd(0xE6CA)], 'observe': [1, 20]},            # Sound_ResumePersistentSongsFromScript
+        {'after': 30, 'block': [chara(0xF41A, 0x7040, p=[_PX + 300, _PY, _PZ]),
+                                cmd(0x619C, n=0x7040, o=[0, 0, 0])], 'observe': [1, 20]},  # track the object
+        {'after': 30, 'block': [cmd(0xC15E, f=30, n=0x7040, o=[0, 0, 0])], 'observe': [1, 20]},  # pan to it
+        {'after': 40, 'block': [cmd(0x75B7)], 'observe': [1, 20]},            # Camera_ClearSwayCounter
+    ],
+    'tail': 60,
+}
+
+# The debug script selector (8D5C, ScriptSelector_CreateTask): `-s` lists (value, procedure)
+# pairs; Down moves the selection, A calls the selected procedure and kills the task. The
+# block first sets the script-local flags r700[0xf0]:t2 and r700[0x2ad]:t2; entry 1 is
+# procedure 3047 (clears r700[0xf0]), entry 0 procedure 3048 (clears r700[0x2ad]). Down, then
+# A; a later block reads both flags back: result1 = 0x100 + flag 0xf0, result2 = 0x100 + flag 0x2ad.
+SPECS['script-selector'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-selector-v1',
+    'settle': 800,
+    'inputAfter': 0,
+    'steps': [
+        {'block': [g.Set(g.r700(0xF0), 1), g.Set(g.r700(0x2AD), 1), g.Set(slot(0), 0x55),
+                   cmd(0x8D5C, s=[0x11, g.Proc(3048), 0x22, g.Proc(3047)])], 'observe': [1, 20, 40]},
+        {'after': 90, 'block': [g.Set(slot(1), g.r700(0xF0), 0x100, '+'),
+                                g.Set(slot(2), g.r700(0x2AD), 0x100, '+')], 'observe': [1]},
+    ],
+    'input': [[0, 10], [128, 2], [0, 20], [1, 2], [0, 30]],
+    'tail': 60,
+}
+
+# Not a recipe: Password_DecodeWordList (C673) takes `-c` the glyph table and `-n` the name
+# table as text references (the shipped password menu passes text 9513 and 9514 to
+# PasswordMenu_SetParametersFromScript as -P/-N) and `-d` a first text; it decodes texts
+# d..d+7753 (0x1E49) and writes gGameState->playerName only for one that decodes. With d = 1
+# (port probe) no text passes the 24-glyph length check, so nothing observable changes and
+# only the wrapper is entered; a recipe needs a valid password text, which no shipped text is.
+
+
+# Scene actor registry messages (engine command 22FF `mesg`, Script_SendMessage): the registry
+# manager (EC2A, created by shipped scripts with name 0x3C77, its message id) delivers
+# [target, category, id, handler, args...] each tick (SceneActorRegistry_DispatchMessages);
+# target 3 calls the onMessage of the actor with that category and body id (its chara name),
+# which indexes the actor's command table (gUnk_086108B0; Skeleton gUnk_086060FC adds 6-8).
+REGISTRY = 0x3C77
+MESG = 0x22FF
+
+
+def actor_message(category, name, handler, *args):
+    """mesg 0x3C77 3 CATEGORY NAME HANDLER ARGS...: one command to one registry actor."""
+    return g.Cmd(MESG, [REGISTRY, 3, category, name, handler, *args])
+
+
+SCENE_ACTOR_RESET = 0x7659     # SceneActorRegistry_ResetCategoryControl (no shipped caller)
+SCENE_ACTOR_IDLE = 0x286B      # SceneActorRegistry_ResetEligibleCategoryState
+
+
+def actor_messages(actors, handler, *args):
+    return [actor_message(category, name, handler, *args) for category, name in actors]
+
+
+def registry_steps(actors, extra=(), restore=True, movement=True):
+    """Registry messages and commands on live room monsters [(category, body id)], each checked
+    1 and 30 polls later through staged-room-actors-v1: hide (1), resume reset control (3,
+    the actor's onHidden recovery), target reset modes 1 and 0 (5), show (2), restore inactive
+    defaults (0), ResetCategoryControl (7659: Ghoul/Mummy/Golem routePhaseCallback, the
+    family's dying state) and ResetEligibleCategoryState (286B), the id queries and movement
+    mode setters, then hide and DefeatActorsFromScript (C12A -k category): health to 0."""
+    a = actors[0][1]
+    b = actors[-1][1]
+    category = actors[0][0]
+    msg = lambda h, *x: actor_messages(actors, h, *x)
+    return [
+        {'block': msg(1, 0), 'observe': [1]},
+        {'after': 40, 'block': msg(3, 0), 'observe': [1, 30]},
+        {'after': 150, 'block': msg(5, 1), 'observe': [1, 30]},
+        {'after': 150, 'block': msg(1, 0), 'observe': [1]},
+        {'after': 20, 'block': msg(5, 0), 'observe': [1, 30]},
+        {'after': 150, 'block': msg(1, 0), 'observe': [1]},
+        {'after': 20, 'block': msg(2, 0), 'observe': [1]},
+        {'after': 40, 'block': msg(1, 0) + (msg(0) if restore else []), 'observe': [1]},
+        # The class's own command handlers (6 and up), each `extra` entry (handler, args...).
+        *({'after': 60, 'block': msg(*e), 'observe': [1, 30]} for e in extra),
+        {'after': 60, 'block': [cmd(SCENE_ACTOR_RESET)], 'observe': [1, 30, 60]},
+        {'after': 90, 'block': [cmd(SCENE_ACTOR_IDLE)], 'observe': [1, 30, 60]},
+        {'after': 90, 'block': [store(0, cmdp(0xE019, a)), store(1, cmdp(0x6790, b)),   # TestScriptActorLiving/Present
+                                *([cmd(0x60FB, n=a, d=1), cmd(0x4E22, d=1)] if movement else []),
+                                cmd(0xC1F2, n=b)],
+         'observe': [1, 30, 60]},
+        {'after': 90, 'block': msg(1, 0), 'observe': [1]},
+        {'after': 10, 'block': [cmd(0xC12A, k=category), store(2, cmdp(0xE019, a))], 'observe': [1, 30, 60, 120]},
+    ]
+
+
+# Two Mummies (category 1, ids 13220 and 13219, 120 HP) in Lifeless Town 3112, reached by the
+# ordinary play of reachability-coffin-trap-bounce from bank 0015 (cut at poll 1760).
+SPECS['registry-mummies'] = {
+    'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 1760},
+    'observer': 'staged-room-actors-v1', 'steps': registry_steps([(1, 13220), (1, 13219)]), 'tail': 300,
+}
+# The same play, later: a Ghoul (category 4, id 1387, 110 HP) in 3141 (cut at poll 5960) and two
+# Ghosts (category 0x17, ids 40675 and 40674, 56 HP) in 3148 (cut at 6440; the Ghost command
+# table gUnk_08605E14 adds 6 SceneActor_BeginLinkedIdleReaction and 7 Ghost_RequestVisibility).
+SPECS['registry-ghoul'] = {
+    'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 5960},
+    'observer': 'staged-room-actors-v1', 'steps': registry_steps([(4, 1387)]), 'tail': 300,
+}
+SPECS['registry-ghosts'] = {
+    'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 6440},
+    'observer': 'staged-room-actors-v1',
+    'steps': registry_steps([(0x17, 40675), (0x17, 40674)], extra=[(6, 0), (7, 0), (7, 1)], restore=False),
+    'tail': 300,
+}
+
+
+def registry_spec(checkpoint, actors, prefix=None, poll=None, extra=(), restore=True, settle=120, movement=True):
+    """registry_steps on the room monsters of a bank save (after `settle` polls in the saved
+    room) or of an existing recipe's ordinary play cut at `poll`."""
+    spec = {'checkpoint': checkpoint, 'observer': 'staged-room-actors-v1',
+            'steps': registry_steps(actors, extra, restore, movement), 'tail': 300}
+    if prefix:
+        spec['prefix'] = {'recipe': prefix, 'poll': poll}
+    else:
+        spec['settle'] = settle
+    return spec
+
+
+# Room monsters found by scanning committed ordinary play for registry actors (category, id):
+SPECS['registry-skeletons'] = registry_spec(       # Lifeless Town 3232, two Skeletons
+    '0013', [(5, 4685), (5, 4684)], 'skeleton-3232-revival', 2960, extra=[(6,), (7,), (8, 0), (8, 1)])
+SPECS['registry-slimes'] = registry_spec('0047', [(22, 29334), (22, 29333), (22, 29332)])  # saved room 4587
+SPECS['registry-luns'] = registry_spec('0039', [(17, 40676), (17, 40666), (17, 40656)], extra=[(6, 0)])
+SPECS['registry-octopuses'] = registry_spec('0044', [(14, 56492), (14, 56482), (14, 56472)])
+# The Bat without the movement-mode setters (60FB/4E22): with them the port stops in
+# SceneActorState_InvokePrimaryPhaseCallback -> SceneActorBehavior_DispatchPrimaryOrEnterState2
+# -> Callback_InvokeActor on a NULL callback (poll 2450), the NULL-call class.
+SPECS['registry-bat'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 0)], movement=False)
+# Not a recipe: the Crows of Pirate Island 4683 (category 19, ids 15497/15495/15494, prefix
+# pirate-island-guarded-skeleton-outcome at 3875) stop the port at the first target reset
+# (handler 5 mode 1, poll 4067): SceneActorTarget_ApplyResetCommand -> SceneActorRegistry_ResetRoute
+# -> ProximityVolume_TranslateBounds reads out of bounds (a NULL route, as for the Ghosts).
+_CROWS = [(19, 15497), (19, 15495), (19, 15494)]
+SPECS['registry-crows'] = {
+    'checkpoint': '0042', 'prefix': {'recipe': 'pirate-island-guarded-skeleton-outcome', 'poll': 3875},
+    'observer': 'staged-room-actors-v1', 'tail': 300, 'steps': [
+        {'block': actor_messages(_CROWS, 6, 0), 'observe': [1, 30, 60]},       # Crow_BeginScriptedAction
+        {'after': 120, 'block': actor_messages(_CROWS, 1, 0), 'observe': [1]},
+        {'after': 10, 'block': [cmd(0xC12A, k=19), store(2, cmdp(0xE019, 15497))], 'observe': [1, 30, 60]},
+    ]}
+SPECS['registry-skeleton-variants'] = registry_spec(  # Pirate Island 4695: armed (7) and guard (6)
+    '0042', [(7, 38642), (6, 43762)], 'pirate-island-guarded-skeleton-outcome', 4195, extra=[(6,), (7,), (8, 0), (8, 1)])
+SPECS['registry-vorn'] = registry_spec(           # White Forest 4095: Vorn and two Mummies
+    '0032', [(25, 57418), (1, 33086), (1, 33085)], 'reachability-vorn-hidden-recovery', 4105)
+SPECS['registry-tentacle'] = registry_spec('0024', [(9, 7761)], 'pilot-ancient-tree-coffin', 2020)
+SPECS['registry-mimic'] = registry_spec('0042', [(10, 26411)], 'reachability-screamer-defeat', 2560)
+
+# Not staged on the Ghosts: restore inactive defaults (handler 0). RestoreActorDefaults ->
+# ResetRouteAndColliders calls Path_GetPointPositionById with the Ghosts' route ids 248 and 104
+# (never set by their init) in a room with 5 routes: Path_GetDefinition returns NULL and
+# Path_GetPointData reads NULL->pointOffset. The ROM reads the BIOS there, the port 0, so the
+# port puts Ghost 40675 at its room's first route point (x 5 cells) and the ROM at 0: the
+# first difference, poll 7012 of the earlier draft (notes/staged-frontier-3_2026-12-06.md).
+

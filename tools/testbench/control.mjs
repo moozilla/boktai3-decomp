@@ -10,7 +10,10 @@ export async function commandOmittedControl(replay, portcov, functions, entries,
   const session = await openSession({
     wasm: portcov.wasm, save: replay.save, time: replay.time, solar: replay.solar, solarLog: replay.solarLog,
     movie: replay.movie, print: line => { if (line.startsWith('[fatal]')) fault ??= line; },
-    onBoot: () => { observer = monitor(session, functions, replay.movie.length); },
+    onBoot: () => {
+      observer = monitor(session, functions, replay.movie.length, undefined, [], undefined, undefined,
+        { watch: replay.taskWatch });
+    },
   });
   try {
     session.run(function* () {});
@@ -24,5 +27,5 @@ export async function commandOmittedControl(replay, portcov, functions, entries,
   const rom = verifyStrict(observations, { ...replay, ticks: observations.frames, commands: [], controlOnly: true },
     entries, null, complete, path.join(out, 'without-command'), timeout);
   return { status: rom.status, through: rom.through, reason: rom.reason, fault,
-    firstTicks: observer.coverage().firstTicks };
+    firstTicks: observer.coverage().firstTicks, task: observations.task };
 }
