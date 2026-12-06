@@ -26,6 +26,7 @@ const STAGE_ICON_REGIONS = [[0x3c, 1], [0x40, 1], [0x1ba, 2], [0x1c0, 4], [8, 8]
 const STAGE_ICON_BYTES = 16;
 const inEwram = (addr, size) => addr >= 0x02000000 && addr + size <= 0x02040000;
 const TASK_LISTS = 0x03005280, TASK_BYTES = 16;
+const taskRam = task => inEwram(task, 0x18) || task >= 0x03000000 && task + 0x18 <= 0x03008000;
 
 function observes(review, field) {
   return review && (Object.hasOwn(review.before, field) || Object.hasOwn(review.after, field));
@@ -117,7 +118,8 @@ function taskCensus(memory) {
   for (let list = 0; list < 14; list++) {
     let previous = 0;
     for (let task = word(TASK_LISTS + list * 8), length = 0; task; length++) {
-      if (length === 1024 || !inEwram(task, 0x18) || word(task) !== previous) return null;
+      // Static tasks live in IWRAM; a relinked head can keep a stale prev.
+      if (length === 1024 || !taskRam(task) || previous && word(task) !== previous) return null;
       const id = memory.getUint16(task + 0x10, true);
       const sample = Buffer.alloc(TASK_BYTES);
       sample[0] = 1;

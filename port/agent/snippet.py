@@ -87,13 +87,18 @@ def _runtime(linker):
     return obj
 
 
+def snippet_key(source):
+    """Cache key of a wrapped snippet: its source, compile flags and link memory."""
+    return hashlib.sha256((source + json.dumps(FLAGS) + json.dumps(LINK_MEMORY)).encode()).hexdigest()[:16]
+
+
 def compile_snippet(code, includes=()):
     if not (GAME / 'include').is_dir():
         raise SnippetError('build the game first: python3 port/build_game.py')
     syms = symbols()
     code_words = syms['code']
     source = wrap(code, includes)
-    key = hashlib.sha256((source + json.dumps(FLAGS) + json.dumps(LINK_MEMORY)).encode()).hexdigest()[:16]
+    key = snippet_key(source)
     work = OUT / 'snippets'
     work.mkdir(parents=True, exist_ok=True)
     wasm = work / (key + '.wasm')
@@ -179,6 +184,6 @@ if __name__ == '__main__':
         sys.exit(str(e))
     if a.path:
         source = wrap(code, a.include)
-        print(OUT / 'snippets' / (hashlib.sha256((source + json.dumps(FLAGS)).encode()).hexdigest()[:16] + '.wasm'))
+        print(OUT / 'snippets' / (snippet_key(source) + '.wasm'))
     else:
         print(len(data), 'bytes')

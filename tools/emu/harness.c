@@ -573,7 +573,10 @@ static bool cov_task(void) {
 	for (unsigned list = 0; list < 14; ++list) {
 		uint32_t task = cov_word(COV_TASK_LISTS + list * 8), previous = 0;
 		for (unsigned length = 0; task; ++length) {
-			if (length == 1024 || !cov_ram(task, 0x18) || cov_word(task) != previous) return false;
+			/* Static tasks live in IWRAM; a relinked head can keep a stale prev. */
+			bool iwram = task >= 0x03000000 && task < 0x03008000 - 0x18;
+			if (length == 1024 || !(cov_ram(task, 0x18) || iwram) || (previous && cov_word(task) != previous))
+				return false;
 			if (core->rawRead16(core, task + 0x10, -1) == cov.task_id) {
 				if (sample[0]) return false;
 				sample[0] = 1;
