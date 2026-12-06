@@ -71,9 +71,9 @@ outcome `staged-route-npc-v1` credited.
 `PairTable_Lookup` and `NavMesh_StepTowardTarget`, both already credited elsewhere. No "needs real
 play" clock or sun function is newly reached: `Clock_WaitCycles`, `Hud_DrawSunClockTimeA`,
 `Rtc_Reset`, `Rtc_WriteStatus` and the `TimeResult_*` functions sit behind the HUD clock panel,
-RTC error paths and the time result screen, none of which this route reaches. The route recipe
-itself credits 16 functions not in the committed ledger (14 marked "needs real play"); they come
-in with wk-ledger5's next table.
+RTC error paths and the time result screen, none of which this route reaches. The 16 route functions
+(14 then marked "needs real play") that the base route recipe adds came in with wk-ledger5's
+rebuild N (PR 1121).
 
 ## 2. `staged/F639` outcome (hp 0 at 1690)
 
