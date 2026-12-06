@@ -61,7 +61,7 @@ Each function classified by the best recipe that enters it (`SUMMARY.md` per-rec
 |---:|---|---|---|
 | 79 | strict ROM match, but the recipe has no reviewed outcome | write one | 70 (below) |
 | 44 | a credited `staged/*` scenario that closes on existence the poll after its block, before these functions run (TimeResult, NumericOverlay, LootDeposit, Statue, Vulcan Cannon, Screamer, ...) | a recipe that closes after they run | TimeResult, OptionMenu, ResultScreen via `staged-menu-destroys` and `time-result-panel` |
-| 37 | port-only evidence (testbench `actor/*`, `example/*`, `menu/link save`; Link record/score panels, Mimic contacts, scene particles, Health Restore effect, `SceneActorReaction_ApplyCategoryDamage`) | a staged-on-both recipe for the same creator | no |
+| 37 | port-only evidence (testbench `actor/*`, `example/*`, `menu/link save`; Link record/score panels, Mimic contacts, scene particles, Health Restore effect, `SceneActorReaction_ApplyCategoryDamage`) | a staged-on-both recipe for the same creator | Health Restore effect (7) via `staged-revive` |
 | 18 | `staged/*` registry actors and adopted tasks without a reviewed outcome (ledger lane item: projection room-actor outcomes) | ledger lane | no |
 | 12 | ROM differs: `staged/DB8D` (Sword) position port [92, 732, 76] vs ROM [94, 732, 73] at poll 1764 (Ivy, ColorPulse, PhaseObject, ChildGroup functions) | trace the Sword difference | no; `pirate-island-sword` credits 5 of the Sword's functions without reading its position |
 | 3 | outcome fails a control: `bank0000-otenko-tutorial-return`, `bike-shop-solar-city-loop` (outcome also holds after the load alone) | a closing observation the play causes | no |
@@ -91,6 +91,8 @@ health and callbacks), `staged-menu-destroys-v1` (seven script menus by destroy 
 | `staged-menu-script-prompt` (new) | script prompt (A67B, settings CC8D with text 9968, no description), restart | match, credited | 8 (8) |
 | `staged-effect-schedule-remove` (new) | schedule 778B, entry added with procedure 1240's options, removed by id (9700, no shipped caller), restart | match, credited | 14 (2) |
 
+| `staged-revive` (new) | bank 0063: item 0x26 (305A), life 1 (C3A7), plasma cannon and pooled actor controller (2D87); the controller's shots take life to 0 near poll 1990, the player consumes the item and the Health Restore effect refills life to 410; close at 2240 with the effect live (`staged-revive-v1`) | match, credited | 16 (9) |
+
 Per-recipe counts above come from runs of one to six recipes. **One combined run of all 16**
 (`--only '^auto/(pilot-hresvelgr-(defeat|full-battle|north-gust|slam-loop|south-rim|boundary-pass)|time-result-panel|link-connection-record-panel|link-text-sequence|pirate-island-scheduled-effect-setup|pirate-island-sword|forging-book-navigation-open|password-menu-navigation-open|staged-menu-destroys|staged-menu-script-prompt|staged-effect-schedule-remove)$'`):
 every recipe port pass, ROM match through the close, credited; **104 functions newly credited**
@@ -98,7 +100,9 @@ every recipe port pass, ROM match through the close, credited; **104 functions n
 without agreement. Attributed in that run: boundary-pass 15, slam-loop 13, link record panel
 13, effect setup 10, time result 9, menu-destroys 9 (7 new entries), script prompt 8 (8),
 defeat 8, sword 5, link text sequence 4, effect-schedule-remove 4 (2), north-gust 3, Forging
-Book 2, password menu 1.
+Book 2, password menu 1. `staged-revive`, verified alone afterwards (match, credited), adds 16
+more (9 unentered before; none overlaps the 104): **120 newly credited in all, 26 of them
+unentered before, 94 from the 195.**
 
 `forging-book-navigation` and `password-menu-navigation` themselves cannot take an observer
 outcome: they close after the menu is gone, which the stage-omitted control also shows. The
@@ -167,7 +171,7 @@ to done" as unreachable.
 
 1. The 37 port-only and 18 registry-actor functions of the 195: staged-on-both recipes for the
    link record and score panels (30AC, 3960, 33FF: they need a link session), Mimic contacts
-   (BEF5), the Health Restore effect (4CD8) and the scene particle pool; registry-actor
+   (BEF5) and the scene particle pool (the Health Restore effect is done); registry-actor
    outcomes are the ledger lane's.
 2. The Sword position difference (`staged/DB8D`, poll 1764), 12 functions.
 3. Mummy death and the Roaming Object Dark Fang (third pass): not attempted.
