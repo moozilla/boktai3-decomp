@@ -840,7 +840,32 @@ SPECS['armor-t7-flame'] = armor_spec('0040', 1635, (0xD407, 1664, 1920, 64, 0x35
                                      settle=800, input=swing_circle(128 | 32))
 SPECS['armor-t9-frost'] = armor_spec('0031', 1637, (0xCC5B, 1792, 1280, 64, 0x35C, 0x47C), tail=2600,
                                      settle=800, input=swing_circle(128 | 32))
-SPECS['armor-t13-dual'] = armor_spec('0063', 7698, (0x39E9, 1792, 1280, 64, 0x35C, 0x47C), tail=2600,
+def armor_message(name, command, *args):
+    """A scene message to an Armor (SceneMessages_RegisterReceiver kind 3), queued by DDD0."""
+    kw = {'n': name, 'k': 3, 'f': 0, 'a': command}
+    if args:
+        kw['p'] = list(args)
+    return cmd(0xDDD0, **kw)
+
+
+# The scripted Armor's scene commands (Armor_ApplySceneCommands, while flag 0x8000 holds, before
+# mesg NAME 0): the first-loop Frost Armor placed by its shipped call in bank 0031, intro pose
+# (mesg 2), then 1 (turn to a facing: behavior 0x2A Armor_UpdateTurnTriggerCompletion), 13
+# (behavior 0x2B DirectionalActor_UpdateVisibilityDelay, hidden for m[5] updates; m[4] 0 and 1),
+# 14 (0x2D), 12 (the 0x400 flag on and off), 3 (attachments 4, 8, 1, 2, 0) and 15 (offset). DDD0
+# needs the scene actor manager (286F), which room 4017 does not have.
+_FROST = (0x9A85, 1792, 1280, 64, 0x35C, 0x47C)
+SPECS['armor-scene-commands'] = {
+    'checkpoint': '0031', 'expect': 'actors', 'tail': 200,
+    'steps': [{'block': [chara(0x286F, 0x286F), g.Call(1636, *_FROST)], 'observe': [1]},
+              {'after': 30, 'block': [g.Cmd(MESG, [_FROST[0], 2])], 'observe': [1, 60]},
+              *[{'after': 90, 'observe': [1, 30, 60],
+                 'block': [store(n % 2, armor_message(_FROST[0], *m), offset=0x100 * (n + 1))]}
+                for n, m in enumerate([(1, 2), (13, 0, 40), (1, 6), (13, 1, 40), (14,), (12, 1), (12, 0),
+                                       (3, 4, 5, 0), (3, 8), (3, 1), (3, 8), (3, 2), (3, 8), (3, 0), (3, 8),
+                                       (15, 0, 16, 0)])]]}
+
+SPECS['armor-t13-dual'] = armor_spec('0063', 7698,(0x39E9, 1792, 1280, 64, 0x35C, 0x47C), tail=2600,
                                      settle=800, input=swing_circle(128 | 32))
 SPECS['armor-t11-knight'] = armor_spec('0063', 1639, (0xE5DC, 1792, 1280, 64, 0x35C, 0x47C), tail=4,
                                        settle=800, input=first_frames(swing_circle(128 | 32), 804))
