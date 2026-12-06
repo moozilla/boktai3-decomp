@@ -1,6 +1,6 @@
 import { toward } from '../pilot.mjs';
 import { lookaheadFight, setTwoLegContinuations } from './lookahead.mjs';
-import { fangOptions } from './dark-trance.mjs';
+import { fangOptions, transformWhenSafe } from './dark-trance.mjs';
 
 export function* breakOpening(p) {
   const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Vanargand');
@@ -159,12 +159,16 @@ export function* darkFight(p, { frames = 30000, stall = 2500, log = () => {} } =
   try {
     const danger = new Set([3, 6, 9, 11, 16, 19]);
     const end = p.frame + frames;
-    let dashSeen = false, lowest = health(), progress = p.frame;
+    let dashSeen = false, lowest = health(), seen = p.frame, idle = 0;
     while (p.frame < end && boss() && p.life > 0) {
       // Any HP lost by the center or a claw counts; claws regrow between phases.
-      if (health() < lowest) progress = p.frame;
+      // Only frames with an open target count toward a stall; the flying
+      // phases leave nothing to hit for a long time.
+      if (health() < lowest) idle = 0;
+      else if (target()) idle += p.frame - seen;
       lowest = health();
-      if (p.frame - progress > stall) { log('stall', lowest); return false; }
+      seen = p.frame;
+      if (idle > stall) { log('stall', lowest); return false; }
       if (grabbing()) {
         p.caption('A claw locked onto this spot. Leave it');
         yield* escape();
@@ -180,6 +184,12 @@ export function* darkFight(p, { frames = 30000, stall = 2500, log = () => {} } =
       if (!dashing()) dashSeen = false;
       const wary = boss()?.targets.some(t => t.state === 13) || danger.has(boss()?.state);
       // Black Django lasts only while the trance holds; after it the sword.
+      // Sword hits refill the gauge; transform again once it is full.
+      if (p.observe().player?.actionMode !== 1 && p.observe().player?.tranceGauge >= 1000 && !wary) {
+        p.caption('The gauge is full again. Transform');
+        const ok = yield* transformWhenSafe(p, { frames: 200, horizon: 90 });
+        log('retransform', ok);
+      }
       const dark = p.observe().player?.actionMode === 1;
       const attack = dark ? fangOptions : { attack: null, shotWait: 26, tolerance: 64, commit: true };
       yield* lookaheadFight(p, { ...attack, target, effect: health, frames: 100, horizon: wary ? 120 : 90,
