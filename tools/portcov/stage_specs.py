@@ -477,7 +477,7 @@ def actor_messages(actors, handler, *args):
     return [actor_message(category, name, handler, *args) for category, name in actors]
 
 
-def registry_steps(actors, first=None):
+def registry_steps(actors, extra=()):
     """Registry messages and commands on live room monsters [(category, body id)], each checked
     1 and 30 polls later through staged-room-actors-v1: hide (1), resume reset control (3,
     the actor's onHidden recovery), target reset modes 1 and 0 (5), show (2), restore inactive
@@ -497,6 +497,8 @@ def registry_steps(actors, first=None):
         {'after': 150, 'block': msg(1, 0), 'observe': [1]},
         {'after': 20, 'block': msg(2, 0), 'observe': [1]},
         {'after': 40, 'block': msg(1, 0) + msg(0), 'observe': [1]},
+        # The class's own command handlers (6 and up), each `extra` entry (handler, args...).
+        *({'after': 60, 'block': msg(*e), 'observe': [1, 30]} for e in extra),
         {'after': 60, 'block': [cmd(SCENE_ACTOR_RESET)], 'observe': [1, 30, 60]},
         {'after': 90, 'block': [cmd(SCENE_ACTOR_IDLE)], 'observe': [1, 30, 60]},
         {'after': 90, 'block': [store(0, cmdp(0xE019, a)), store(1, cmdp(0x6790, b)),   # TestScriptActorLiving/Present
@@ -512,5 +514,17 @@ def registry_steps(actors, first=None):
 SPECS['registry-mummies'] = {
     'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 1760},
     'observer': 'staged-room-actors-v1', 'steps': registry_steps([(1, 13220), (1, 13219)]), 'tail': 300,
+}
+# The same play, later: a Ghoul (category 4, id 1387, 110 HP) in 3141 (cut at poll 5960) and two
+# Ghosts (category 0x17, ids 40675 and 40674, 56 HP) in 3148 (cut at 6440; the Ghost command
+# table gUnk_08605E14 adds 6 SceneActor_BeginLinkedIdleReaction and 7 Ghost_RequestVisibility).
+SPECS['registry-ghoul'] = {
+    'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 5960},
+    'observer': 'staged-room-actors-v1', 'steps': registry_steps([(4, 1387)]), 'tail': 300,
+}
+SPECS['registry-ghosts'] = {
+    'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 6440},
+    'observer': 'staged-room-actors-v1',
+    'steps': registry_steps([(0x17, 40675), (0x17, 40674)], extra=[(6, 0), (7, 0), (7, 1)]), 'tail': 300,
 }
 
