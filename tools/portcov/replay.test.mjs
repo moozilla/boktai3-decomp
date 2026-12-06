@@ -14,6 +14,8 @@ const bank = fs.existsSync(path.join(root, 'build/portcov/bank/0002.sav')) ? 'bu
 const save = path.join(root, bank, '0044.sav');
 const harness = path.join(root, 'build/emu/harness');
 const fixture = path.join(root, 'port/tests/verify-movies.json');
+// the tests' scratch folders live here; a fresh worktree has no build/portcov yet
+fs.mkdirSync(path.join(root, 'build/portcov'), { recursive: true });
 const haveRuntime = [wasm, trace, harness, path.join(root, 'build/port/agent/types.json')].every(file => fs.existsSync(file));
 
 function movieRunner(out, save) {
