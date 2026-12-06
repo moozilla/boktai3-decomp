@@ -34,6 +34,24 @@ def cmd(key, **kw):
     return g.command(key, **kw)
 
 
+def cmdp(key, *args, **kw):
+    """`command KEY arg... -k v ...`: positional operands after the key (ids, coordinates,
+    or a variable reference such as `slot(n)` for commands that write through one)."""
+    return g.Cmd('command', [g.Hash(key), *args],
+                 [(k, v if isinstance(v, (list, tuple)) else [v]) for k, v in kw.items()])
+
+
+slot = _slot
+
+
+def bitmask(n, query, count=32):
+    """result{n} = OR of (query(k) != 0) << k for k < count: one query command per bit."""
+    stmts = [g.Set(_slot(n), 0)]
+    for k in range(count):
+        stmts.append(g.Set(_slot(n), _slot(n), g.Block([query(k)]), 0, '!=', k, '<<', '|'))
+    return stmts
+
+
 # Dark Castle after Dual Armor (scene 5846, story 169): no enemy or boss acts while the blocks run.
 QUIET = '0063'
 
@@ -107,4 +125,47 @@ SPECS['player-cues'] = {
         {'after': 20, 'observe': [1], 'block': [cmd(0xC3A7, l=200, e=150)]},
     ],
     'tail': 60,
+}
+
+# Scene and field queries with no object of their kind in the room: each returns its
+# "absent" answer (0 or -1), which the ROM and port must agree on.
+SPECS['scene-queries'] = {
+    'checkpoint': QUIET,
+    'steps': [
+        {'block': [store(0, cmd(0x3062)),                 # OrbitBackground_QueryEnabledFromScript
+                   store(1, cmd(0x7A75)),                 # MovingPlatform_GetSelectedMemberId
+                   store(2, cmdp(0xE019, 1)),             # SceneActorRegistry_TestScriptActorLiving
+                   store(3, cmdp(0x6790, 1)),             # SceneActorRegistry_TestScriptActorPresent
+                   store(4, cmd(0xDFAB, n=1)),            # WoodenCrate_GetFlagsFromScript
+                   store(5, cmd(0x3215, i=0)),            # FloorTrapPool_IsReadyFromScript
+                   store(6, cmd(0xC46E, i=0)),            # HitSwitch_GetCompletionFromScript
+                   store(7, cmd(0xB6CE, n=0))]},          # RepeatedEffect_GetStateFromScript
+    ],
+}
+
+# Commands that write through a variable reference, the play-time counter, and the
+# equipment inventory read back as a bitmask of held IDs 0-31.
+SPECS['reference-queries'] = {
+    'checkpoint': QUIET,
+    'steps': [
+        {'block': [store(0, cmdp(0x78EE, slot(0))),       # StrikeTrap_ScriptGetActiveCount
+                   store(1, cmd(0xA7CE, k=5)),            # Script_ConsumeOptionalKeywordValue
+                   store(2, cmdp(0x1722, slot(2))),       # PileDriver_WriteScriptStatus
+                   store(3, cmdp(0xA39F, 0, 0, slot(3))),  # Terrain_GetFloorKindFromScript
+                   store(4, cmdp(0x4B41, 0, 0, slot(4))),  # Terrain_GetCellWordFromScript
+                   cmdp(0x81C4, slot(5)),                 # SaveData_WritePlayFramesToScript
+                   cmd(0xEAAC),                           # SceneLifecycle_DisablePlayTimeCounter
+                   *bitmask(7, lambda k: cmd(0xF11C, w=k))]},  # Inventory_ContainsFromScript
+        # 30 polls later: result6 = 0x100 + the play frames counted since (the probe shows 30).
+        {'after': 30, 'block': [cmdp(0x81C4, slot(6)), g.Set(slot(6), slot(6), slot(5), '-', 0x100, '+')]},
+    ],
+}
+
+# A save request through the script, read back through the save-request query.
+SPECS['save-request'] = {
+    'checkpoint': QUIET,
+    'steps': [
+        {'block': [store(0, cmd(0x3C48)), cmd(0xAE4E), store(1, cmd(0x3C48))]},  # SaveData_RequestSave
+    ],
+    'tail': 300,
 }
