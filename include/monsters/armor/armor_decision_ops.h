@@ -14,10 +14,6 @@
             goto label;                                                                            \
     } while (0)
 
-#define ARMOR_ROUND_GRID_COMPONENT(value)                                                          \
-    do {                                                                                           \
-        (value) = ((value) + 128) >> 8;                                                            \
-    } while (0)
 #define ARMOR_BRANCH_FACING_AXIS(actor, delta, negative, positive, aligned, unaligned)             \
     do {                                                                                           \
         if ((delta) < 0) {                                                                         \

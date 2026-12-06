@@ -91,11 +91,11 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
         return;
     playerX = gGameState->positionX;
     actorX = p->body.position.x;
-    ARMOR_CAPTURE_COMPONENT_DELTA(dx, playerX, actorX);
+    dx = playerX - actorX;
     playerZ = gGameState->positionZ;
-    ARMOR_CAPTURE_COMPONENT_DELTA(dz, playerZ, p->body.position.z);
-    ARMOR_ROUND_GRID_COMPONENT(dx);
-    ARMOR_ROUND_GRID_COMPONENT(dz);
+    dz = playerZ - p->body.position.z;
+    dx = (dx + 128) >> 8;
+    dz = (dz + 128) >> 8;
     absX = dx;
     absZ = dz;
     ARMOR_ABSOLUTE_COMPONENT(absX, dx);
