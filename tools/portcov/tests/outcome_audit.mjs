@@ -20,7 +20,7 @@ import { openSession } from '../../../port/agent/session.mjs';
 import { holdTicks, runRom, clock, lux } from '../../autopilot/lib/rom.mjs';
 import { monitor, witnessValue } from '../measure.mjs';
 import { describeSample, sampleSize, PROJECTION } from '../projection.mjs';
-import { GAME_STATE, sceneObservers } from '../scene_observers.mjs';
+import { GAME_STATE, customRegion, isCustomField, readCustomField, sceneObservers } from '../scene_observers.mjs';
 
 setFlagsFromString('--wasm-enforce-bounds-checks');
 
@@ -37,7 +37,11 @@ const NAMED = {
 const BG_FADE_LEVEL = 0x03004da0, OBJ_FADE_LEVEL = 0x030051d4;
 const readable = (pointer, offset, bytes) => pointer >= 0x02000000 && pointer + offset + bytes <= 0x02040000;
 
-function observerDef({ base = GAME_STATE, offset, bytes, read, mask, pointer }) {
+function observerDef(spec) {
+  const { base = GAME_STATE, offset, bytes, read, mask, pointer } = spec;
+  // Chained-pointer and task fields (scene_observers.mjs): zeros when absent on both engines.
+  if (isCustomField(spec))
+    return { custom: spec, region: customRegion(spec), bytes, signed: /Int/.test(read) && !/UInt/.test(read), mask };
   if (pointer) return { owner: pointer, offset: 0, bytes, signed: false, direct: true };
   return { owner: base, offset, bytes, signed: /Int/.test(read) && !/UInt/.test(read), mask };
 }
@@ -142,7 +146,11 @@ function interpret({ direct, mask }, value) {
   return mask === undefined ? value : value & mask;
 }
 
-function readDef(memory, { owner, offset, bytes, signed, direct }) {
+function readDef(memory, { owner, offset, bytes, signed, direct, custom }) {
+  if (custom) {
+    const raw = readCustomField(memory, custom);
+    return signed ? (raw << (32 - 8 * bytes)) >> (32 - 8 * bytes) : raw;
+  }
   const pointer = direct ? owner : memory.getUint32(owner, true);
   if (!direct && !readable(pointer, offset, bytes)) return undefined;
   const a = pointer + offset;
@@ -233,12 +241,12 @@ function runRomCheck(job, variant, port, terms, close, out) {
   let row = 0;
   const owners = new Map();
   for (const def of defs) {
-    if (def.direct || owners.has(def.owner)) continue;
+    if (def.direct || def.custom || owners.has(def.owner)) continue;
     regions.push(`${def.owner.toString(16)}:4`); owners.set(def.owner, row); row += 4;
   }
   for (const def of defs) {
-    regions.push(def.direct ? `${def.owner.toString(16)}:${def.bytes.toString(16)}`
-      : `${def.owner.toString(16)}+${def.offset.toString(16)}:${def.bytes.toString(16)}`);
+    regions.push(def.region ?? (def.direct ? `${def.owner.toString(16)}:${def.bytes.toString(16)}`
+      : `${def.owner.toString(16)}+${def.offset.toString(16)}:${def.bytes.toString(16)}`));
     layout.push([def, row]); row += def.bytes;
   }
   if ('fadeLevels' in special) {
@@ -279,7 +287,7 @@ function runRomCheck(job, variant, port, terms, close, out) {
       const base = which * row;
       for (const [def, offset] of layout) {
         if (def === 'fadeLevels') { specialValues.fadeLevels = [dump.readInt32LE(base + offset), dump.readInt32LE(base + offset + 4)]; continue; }
-        if (!def.direct && !readable(dump.readUInt32LE(base + owners.get(def.owner)), def.offset, def.bytes)) continue;
+        if (!def.direct && !def.custom && !readable(dump.readUInt32LE(base + owners.get(def.owner)), def.offset, def.bytes)) continue;
         const raw = def.signed ? dump.readIntLE(base + offset, def.bytes) : dump.readUIntLE(base + offset, def.bytes);
         memory[def.name] = interpret(def, raw);
       }
