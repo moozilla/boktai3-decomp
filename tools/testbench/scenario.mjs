@@ -174,16 +174,19 @@ function runtime(g, host, settings, out, mutations, progress, observer) {
       const id = g.u16(address + 0x10);
       const fields = {};
       const position = actor?.position;
-      const width = position && position.$size / 3;
-      if (position && (width === 2 || width === 4) && position.$addr > address && position.$addr - address < 0x2000)
-        Object.assign(fields, { pos: position.$addr - address, width });
+      const axes = position?.$addr && g.resolve(position.$type)?.fields;
+      const [x, y, z] = ['x', 'y', 'z'].map(name => axes?.find(f => f.name === name && !f.bits));
+      const width = x && g.sizeof(x.type);
+      if (x && y && z && (width === 2 || width === 4) && y.off === x.off + width && z.off === y.off + width &&
+          position.$addr + x.off > address && position.$addr + x.off - address < 0x2000)
+        Object.assign(fields, { pos: position.$addr + x.off - address, width });
       const r = actor?.base && g.resolve(actor.base.$type);
       const health = r?.fields?.find(f => f.name === 'health' && !f.bits);
       if (health && actor.base.$addr - address + health.off > 0 && actor.base.$addr - address + health.off < 0x2000 &&
           [2].includes(g.sizeof(health.type)))
         fields.hp = actor.base.$addr - address + health.off;
-      observer.watchTask(id, fields);
-      return { id, ...fields };
+      const refused = observer.watchTask(id, fields);
+      return refused ? { id, refused } : { id, ...fields };
     },
     *atTick(fn, frames = 90) {
       let running = false, done = false, value, failure;

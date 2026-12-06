@@ -455,11 +455,14 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], out
     // `fields` names the position and health offsets within the task.
     watchTask(id, fields = {}) {
       if (taskWatch || !options.tasks || !frames.length) throw new Error('Task watch needs options.tasks, once');
-      // The block has not run at that poll: the ID must be free (its fields unread).
+      // The block has not run at that poll: the ID must be free (its fields
+      // unread). Otherwise nothing is watched; the interval itself stands.
       const before = lastCensus && censusSample(lastCensus, id);
-      if (!before) error ??= `Invalid task lists at input poll ${frames.length - 1}`;
-      else if (before[0]) error ??= `A task with ID ${id} exists before the block`;
-      taskWatch = { id, fields, first: frames.length - 1, samples: before ? [before] : [] };
+      const refused = !before ? `invalid task lists at input poll ${frames.length - 1}`
+        : before[0] ? `a task with ID ${id} exists before the block` : null;
+      if (refused) return refused;
+      taskWatch = { id, fields, first: frames.length - 1, samples: [before] };
+      return null;
     },
     // Stage a block now, from a hook on the first scheduler entry after a poll.
     // The command joins the list the ROM replays, with the observed poll.

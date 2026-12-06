@@ -38,7 +38,8 @@ export default function smoke({ actor: key, menu, staged = false }) {
       const created = s.spawn(key, { x: p.x + 100, y: p.y, z: p.z });
       // The task the block created (a registry actor's own task, if it has one).
       // A registry actor is not a task; its task-kind allocations are helpers.
-      if (staged && created?.kind === 'task')
+      // An adopted task existed before the block (a singleton the creator reuses).
+      if (staged && created?.kind === 'task' && !created.adopted)
         watched = { address: created.address, ...s.watchTask(created.address, created) };
       return created;
     });
