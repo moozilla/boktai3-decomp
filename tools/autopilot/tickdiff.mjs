@@ -19,6 +19,7 @@ import { setFlagsFromString } from 'node:v8';
 import { openSession } from '../../port/agent/session.mjs';
 import { clock, lux, runRom } from './lib/rom.mjs';
 import { readPressedKeys } from './lib/tick-samples.mjs';
+import { monitor } from '../portcov/measure.mjs';
 
 setFlagsFromString('--wasm-enforce-bounds-checks');
 
@@ -66,6 +67,10 @@ for (const line of lines) {
   if (!left) break;
 }
 fs.writeFileSync(path.join(out, 'harness.txt'), script.join('\n') + '\n');
+// A staged-on-both run (tools/testbench/stage_rundir.mjs) keeps its portcov-v3 check
+// and covblock/covcall lines; the harness needs the port's expected observations.
+if (fs.existsSync(path.join(dir, 'portcov-expected.bin')))
+  fs.copyFileSync(path.join(dir, 'portcov-expected.bin'), path.join(out, 'portcov-expected.bin'));
 runRom(path.join(out, 'harness.txt'), out, { save: run.save, render: false, timeout: Math.max(1_800_000, TO * 5) });
 
 // Port side: hooks installed at boot see the replayed movie
@@ -74,8 +79,9 @@ let fd;
 const portKeys = [], portFrames = [];
 s = await openSession({
   movie: run.movie.slice(0, run.readFrames[TO - 1] + 1), save: run.save || undefined,
-  wasm: opt('--wasm'), solarLog: run.solar, solar: lux, time: clock, print: () => {},
-  onBoot: (g) => g.on('Input_UpdatePadStates', () => {
+  wasm: opt('--wasm'), solarLog: run.solar, solar: run.initialSolar ?? lux, time: run.time ?? clock, print: () => {},
+  onBoot: (g) => (run.commands?.length && monitor(s, [], run.movie.length, null, run.commands.map(c => ({ ...c }))),
+    g.on('Input_UpdatePadStates', () => {
     if (SELECTED ? SELECTED.has(ticks) : ticks >= FROM && ticks < TO) {
       const memory = s.memory.buffer;
       portKeys.push(readPressedKeys(new DataView(memory)));
@@ -83,7 +89,7 @@ s = await openSession({
       for (const [a, n] of REG) fs.writeSync(fd, new Uint8Array(memory, a, n));
     }
     ticks++;
-  }),
+  })),
 });
 fd = fs.openSync(path.join(out, 'port.bin'), 'w');
 try {
