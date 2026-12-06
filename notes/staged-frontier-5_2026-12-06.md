@@ -49,11 +49,16 @@ name, variant, command state, animation state, done flag, animation callback; tw
 | `staged-otenko-motion-phases` | bank 0063 | scripted Otenko controller: 5B01 with -s 1-4 (phases 1, 2, 3, 5), then 7F44 left to finish (phase 13) | match, credited | 5 |
 | `staged-npc-story-states` | bank 0000, a story character (8EA3, kind 9) placed next to the player | 24 commands, one per 60 polls, each mapped by `SceneNpc_DispatchCutsceneCommands` to one command state whose handler or animation no recipe entered (6, 7, 29, 32, 33, 35, 38, 50, 51, 59, 61, 65, 85-91, 93-95, 102, 105) | match, credited | 50 |
 | `staged-npc-story-kinds` | bank 0000, story characters of kinds 28, 29, 5, 15, 27 placed in turn | the kind-dependent commands: 26, 83, 74 (kind 28), 27 (29), 31 (5), 40 (15), 74 (27) | match, credited | 14 |
+| `staged-npc-story-restarts` | the same, then F9D7 (`SceneCharacter_CommandFromScript`) on each | -i 5 (kind 28, SimpleStep), 6 (29, UpdateTargetTurn), 8 (5 and 27), 4 (15) | match, credited | 5 beyond story-kinds |
 
-**One combined run of all eight** (`--only '^auto/staged-(npc-|otenko-motion-phases$)'`): every
-recipe port pass, ROM match through the close, credited (`yes: outcome:...`); **112 functions
-newly credited, all in C progress and all unentered before** (46 in the frontier class "near a
-save", 66 in "needs real play"). By group: 28 Otenko scene-NPC functions of the frontier's BB34
+**One combined run of the first eight** (`--only '^auto/staged-(npc-|otenko-motion-phases$)'`
+before story-restarts existed): every recipe port pass, ROM match through the close, credited
+(`yes: outcome:...`); **112 functions newly credited, all in C progress and all unentered
+before** (46 in the frontier class "near a save", 66 in "needs real play"). The same run with
+`staged-npc-story-restarts` added (nine recipes, eight from the replay cache): all nine match and
+are credited, **117 newly credited, all unentered before** (restarts adds
+`StoryCharacter_UpdateTargetTurn`, `StoryCharacter_SimpleStep`, `MessageActor_WaitForState5E`,
+`MessageActor_StartState0F`, `SceneCharacter_CommandFromScript`). By group: 28 Otenko scene-NPC functions of the frontier's BB34
 group plus `PlayerParticleCloud_Destroy`/`RequestStop`; 14 Kuro (D774); 5 Tutorial Otenko
 (8AAB); the rest are the shared story-character tables (units "Scripted message actor 08612344",
 "State actor kind 086121C4" and the generic scene-character states:
