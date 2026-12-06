@@ -62,7 +62,7 @@ initializer among them). An explicit `return 0;` matched for none of them, so ev
 | Called only as a statement | 84 | harmless |
 | Switch defaults that cannot be reached (`SceneActor_GetDirectionFlags`) | few | harmless |
 | Wireless operation table (`gUnk_086056EC`, run by `Callback_InvokeActor`) and link session states (`void (*)(void)`) | ~25 | harmless: results discarded |
-| GCL registry procedures run by `Script_InvokeRegistryCommand`, which stores the result in `gScriptVm.result` | ~16 | open, see below |
+| GCL registry procedures run by `Script_InvokeRegistryCommand` (result in `gScriptVm.result`), and six unreferenced functions | 16 | harmless: no script reads these results, see below |
 
 Fixes in commit `d960d685a3`. The Muspell head and factory fixes are latent: no replay differed, because the port happened
 to fold those undefined values the hardware way. Replays after them: `auto/b29s`,
@@ -76,20 +76,28 @@ an implicit EEPROM partly unfilled (first 512 bytes FF), the port erases all 8 K
 recipe is the deliberate control; `t77`, `t77-erased-opening` and `t77-erased-intro-outcome`
 give both engines the same erased EEPROM and agree.
 
-### Open: registry procedures whose result reaches `gScriptVm.result`
+### Registry procedures whose result reaches `gScriptVm.result`: none is consumed
 
-`Script_InvokeRegistryCommand` stores the procedure's return in `gScriptVm.result`, which a
-script can test, so a procedure that falls off the end can make a script branch differently
-on the port. No replay has shown it. Each needs its hardware r0 read from the ROM epilogue
-(several paths each), then a UBFIX with that value: `PaletteBlend_AddFromScript`,
-`Background_LoadMapsFromScript` (r0 = `Bg_SetupLayers` result), `Weather_ConfigureCooldown`
-(`Mod` result), `Weather_Start`, `Weather_Stop`, `ScenePool_CreateEntryFromScript`,
-`ArmorEffect_Stop`, `Actor_EndScriptControl`, `InteractionPrompt_ScriptMove`
-(`Region_FindContaining` result), `PuzzleBlock_SwitchPaletteFromScript` (`Sound_PlaySong`
-result on one path), `SceneActorReaction_ResetFlaggedState` (1 on the last path),
-`MessageWindow_OpenFromScript`, `TextState_SetChoiceProcedures`, `sub_081F2B70`,
-`sub_08180850`, `sub_08109264`. Run `python3 tools/port_fallthrough.py` for the full list
-(213 findings left, most harmless as classified above).
+`Script_InvokeRegistryCommand` stores a registry procedure's r0 (through `_call_via_r0`) in
+`gScriptVm.result`. A script sees that value only when it uses the command as an operand,
+`{ command KEY ... }` inside `if`/`eval`/an assignment (`Script_DecodeOperand` type 0x80,
+`slot[1].value = gScriptVm.result`). Disassembling every procedure
+(`python3 tools/assets/gcx.py dis > build/gcx/all.txt`) gives 27 commands used that way
+(`Inventory_HasItemFromScript`, `Solar_GetLevel`, ...); none of them is among the 231
+fall-through functions. So the ten registry procedures that fall off the end
+(`PaletteBlend_AddFromScript`, `Background_LoadMapsFromScript`, `Weather_ConfigureCooldown`,
+`Weather_Start`, `Weather_Stop`, `ScenePool_CreateEntryFromScript`, `Actor_EndScriptControl`,
+`InteractionPrompt_ScriptMove`, `PuzzleBlock_SwitchPaletteFromScript`,
+`MessageWindow_OpenFromScript`) cannot change script behavior, and the other six
+(`sub_081F2B70`, `sub_08180850`, `sub_08109264`, `ArmorEffect_Stop`,
+`SceneActorReaction_ResetFlaggedState`, `TextState_SetChoiceProcedures`) have no reference in
+the ROM at all (no symbol use, no `address|1` word anywhere in the image). Measured hardware
+r0 for the record: `Weather_Start` the weather state (left by `Weather_EnterPhase`);
+`Weather_Stop` the same or, when no phase change, its own address from `_call_via_r0`;
+`Weather_ConfigureCooldown` its `result` local on every path (an explicit `return result;`
+does not match); `PaletteBlend_AddFromScript` the `'W'` keyword value. With this, all 213
+remaining `tools/port_fallthrough.py` findings are classified harmless; rerun the gcx check
+when a new script use of a command appears.
 
 ## 4. The 198 port-only recipes
 
