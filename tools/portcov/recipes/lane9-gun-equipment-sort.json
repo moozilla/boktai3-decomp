@@ -15,5 +15,11 @@
   "skipPollFrames": [
     0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320,
     1321, 1322, 1323, 1324
-  ]
+  ],
+  "outcome": {"name": "Open the Solar Gun equipment page, move a frame and confirm Sort", "checks": [
+    {"tick": 1399, "state": {"scene": 4025, "hudPage": 1}},
+    {"tick": 1924, "state": {"hudPage": 3, "hudSelection": 9}},
+    {"tick": 2048, "state": {"hudPage": 3, "hudCursor": 39, "hudSelection": 9}},
+    {"tick": 2123, "state": {"scene": 4025, "hudPage": 3, "hudCursor": 39, "hudSelection": 0}}
+  ]}
 }
