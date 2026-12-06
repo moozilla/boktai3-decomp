@@ -1,0 +1,47 @@
+# Save: 0007.sav (San Miguel - First Visit, story 30, scene 2553).
+# At emulator frame 2071, Down wraps from the empty bottom cell to the
+# occupied first cell. Up returns to the empty cell. At frame 2099,
+# pressing A checks item -1 and leaves the item bag open and unchanged.
+trace off
+tick 08219B24
+rtc 1738281586
+lux 232
+holdt NONE 950
+holdt A 6
+holdt NONE 144
+holdt START 6
+holdt NONE 144
+holdt A 6
+holdt NONE 144
+holdt A 6
+holdt NONE 300
+holdt START 6
+holdt NONE 85
+holdt A 6
+holdt NONE 40
+holdt DOWN 2
+holdt NONE 12
+holdt DOWN 2
+holdt NONE 12
+holdt DOWN 2
+holdt NONE 12
+shot bottom
+holdt DOWN 2
+holdt NONE 12
+shot wrapped
+holdt UP 2
+holdt NONE 12
+shot before
+probe item-definition-load 0816CEA6
+probe item-condition-result 0816CEAE
+probe use-eligibility 0816FFBA
+probe denied 08170018
+probe open-confirmation 08166054
+probe apply-item 0816D634
+probe clear-item 0822CE18
+dump player-slot 02000580:4
+dump game-state-slot 02000710:4
+tickdump inventory 1850:2200 02000710+0xA0:0x20,02000710+0x100:0x20,02000580+0x424:4
+holdt A 6
+holdt NONE 45
+shot after

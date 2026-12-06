@@ -358,3 +358,6 @@ header-dependent checks while sharing a machine.
   the coordinator folds the gaps into [tools/scope/README.md](../tools/scope/README.md) "Gaps".
 * Batch summaries go in `notes/TOPIC_YYYY-MM-DD.md` with a `Tags:` line, then
   `python3 tools/docindex.py`. HANDOFF.md says how to record a batch.
+* A bug of the original game (an `UBFIX` you add, a NULL read, an overflow, an unreachable
+  state) gets an entry in [BUGS.md](BUGS.md), in its format; `python3 tools/buglist.py` checks
+  the names. Port-only bugs go in your note instead.
