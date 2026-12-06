@@ -594,7 +594,10 @@ _MENUS = {
     'result-screen': [cmd(0x6A0F, e=g.Proc(0x598)), chara(0x1C82, 0x7042)],
     'text-sequence': [chara(0x4DDF, 0x7043, t=g.Text(9968), c=g.Text(9969))],
     'dark-generator': [chara(0xB3D1, 0x7044, r=100, a=[10800, 1000, g.Proc(0x3EC)], p=0, e=g.Proc(0x3EE))],
-    'script-prompt': [cmd(0xCC8D, m=g.Text(9968), t=g.Text(9969), p=1), chara(0xA67B, 0x7045)],
+    # p=0: with the description shown, ScriptPrompt_ResetDisplay copies the -t title into a
+    # 32-byte stack buffer without a bound; the long text 9969 overruns it and the ROM returns
+    # to 7802BE02 (the port's wasm stack survives it).
+    'script-prompt': [cmd(0xCC8D, m=g.Text(9968), t=g.Text(9969), p=0), chara(0xA67B, 0x7045)],
     'password-display': [cmd(0x6E11, c=g.Text(9968), d=g.Text(9969), e=0), chara(0x2C8A, 0x7046)],
 }
 
@@ -609,7 +612,6 @@ for _name in _MENUS:
     SPECS[f'menu-{_name}'] = menu_spec([_name])
 # TextSequence registers TextSequence_ReturnZero as its destroy callback; TextSequence_OnDestroy
 # is phase 4 of its phase table (gUnk_0824FCA4) and no code sets phase 4, so it cannot run.
-# The script prompt is left out: on the ROM its block (CC8D then A67B) jumps to 7802BE02 and
-# never returns to the scheduler, while the port runs it (see menu-script-prompt).
+# The script prompt has its own recipe (menu-script-prompt).
 SPECS['menu-destroys'] = menu_spec([n for n in _MENUS if n not in ('text-sequence', 'script-prompt')])
 
