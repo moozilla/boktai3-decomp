@@ -70,7 +70,7 @@
    "afterTick": 1549,
    "op": "runblock",
    "address": 33799232,
-   "bytes": "3d15191003e88a6845b70406a2fec60000010001a4b6a03d19191003ec8d0d6b45b70306af755370c2c30000010001a4b6a06845b704063e9bc10000"
+   "bytes": "6845b70406a2fec6003d19191003ec8d0d6b45b70306af755370c2c30000010001a4b6a06845b704063e9bc10000"
   }
  ],
  "outcome": {
@@ -143,7 +143,7 @@
     "palette": 20892,
     "result0": 256,
     "result1": 255,
-    "result2": 256,
+    "result2": 0,
     "result3": 256
    },
    {
@@ -157,7 +157,7 @@
     "palette": 20892,
     "result0": 256,
     "result1": 255,
-    "result2": 256,
+    "result2": 0,
     "result3": 256
    }
   ]

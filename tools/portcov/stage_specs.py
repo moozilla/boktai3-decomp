@@ -224,7 +224,7 @@ SPECS['message-window-setters'] = {
         {'block': [cmdp(0x930F, 1, 2, 20, 4)], 'observe': [1]},              # MessageWindow_SetBoundsFromScript
         {'after': 10, 'block': [store(0, cmdp(0x7974, 8))], 'observe': [1]},  # ..._SetPageAdvanceDelayFromScript
         {'after': 10, 'block': [store(1, cmdp(0x8F41, 3))], 'observe': [1]},  # MessageWindow_SetPaletteFromScript
-        {'after': 10, 'block': [store(2, cmdp(0xFEA2, 5)),                   # MessageWindow_SetArgumentFromScript
+        {"after": 10, "block": [cmdp(0xFEA2, 5),  # MessageWindow_SetArgumentFromScript: leftover result (UBFIX)
                                 store(3, cmd(0x75AF, p=[1, 2])),             # MessageWindow_SetChoicesFromScript
                                 cmdp(0x9B3E, 0)], 'observe': [1]},           # MessageWindow_SetStringFromPc
     ],
