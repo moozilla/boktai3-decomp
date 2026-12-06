@@ -733,3 +733,13 @@ SPECS['otenko-motion-phases'] = {
     ],
     'tail': 200,
 }
+
+# A story character (8EA3 SceneCharacter_PlaceFromScript, kind -k) next to the player in bank
+# 0000, then the kind-5 commands SceneNpc_DispatchCutsceneCommands maps to one command state each
+# whose handler or animation (tables 08612344 and 086121C4) no recipe enters. The manager's
+# newest actor (head*) is the character.
+STORY = 0x7111
+_STORY_COMMANDS = [6, 7, 29, 32, 33, 35, 38, 50, 51, 59, 61, 65, 85, 86, 87, 88, 89, 90, 91, 93, 94, 95,
+                   102, 105]
+SPECS['npc-story-states'] = npc_spec('0000', [(STORY, c) for c in _STORY_COMMANDS], spacing=60,
+                                     observe=(1, 30), create=[cmd(0x8EA3, n=STORY, k=9, p=[1376, 256, 1024], d=64, i=0)])
