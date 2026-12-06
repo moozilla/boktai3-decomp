@@ -8,15 +8,15 @@
 //
 //   existence  absent at the poll before the block, present after it with its
 //              update and destroy callbacks (its type); closes one poll later.
-//   state      as existence, then closes on the last poll at which the task's
-//              update callback (its state) or its kill flag changed.
-//   destroyed  as existence, then closes on the poll at which the task is gone.
+//   acts       as existence, then closes on the last poll at which the task's
+//              state changed: its update callback, kill flag, position or health
+//              (`changed` lists which); `destroyed` when it is gone by then.
 //
 // The ledger credits only functions first entered by the closing poll, and the
 // outcome must not hold in the stage-omitted control.
 import fs from 'node:fs';
 
-const TASK_BYTES = 16;
+const TASK_BYTES = 32;
 const table = JSON.parse(fs.readFileSync(new URL('staged_outcomes.json', import.meta.url))).outcomes;
 
 function row(task, tick) {
@@ -25,16 +25,17 @@ function row(task, tick) {
   const bytes = task.samples.subarray(offset, offset + TASK_BYTES);
   if (!bytes[0]) return { present: 0 };
   return { present: 1, update: bytes.readUInt32LE(4), destroy: bytes.readUInt32LE(8),
-    dead: bytes.readUInt16LE(2) & 1 };
+    dead: bytes.readUInt16LE(2) & 1, position: [16, 20, 24].map(n => bytes.readInt32LE(n)),
+    hp: bytes.readInt16LE(28) };
 }
 
 function mismatch(task, sample) {
   const seen = row(task, sample.tick);
   if (!seen) return ['present', sample.present, null];
-  for (const field of ['present', 'update', 'destroy', 'dead']) {
+  for (const field of ['present', 'update', 'destroy', 'dead', 'position', 'hp']) {
     if (sample[field] === undefined) continue;
     const expected = typeof sample[field] === 'string' ? parseInt(sample[field], 16) : sample[field];
-    if (seen[field] !== expected) return [field, sample[field], seen[field] ?? null];
+    if (JSON.stringify(seen[field]) !== JSON.stringify(expected)) return [field, sample[field], seen[field] ?? null];
   }
   return null;
 }

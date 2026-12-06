@@ -37,8 +37,9 @@ export default function smoke({ actor: key, menu, staged = false }) {
       if (['30AC', '33FF', '3960'].includes(key)) linkFixture(s);
       const created = s.spawn(key, { x: p.x + 100, y: p.y, z: p.z });
       // The task the block created (a registry actor's own task, if it has one).
-      const task = created?.kind === 'task' ? created : created?.created?.find(a => a.kind === 'task');
-      if (staged && task) watched = { address: task.address, id: s.watchTask(task.address) };
+      // A registry actor is not a task; its task-kind allocations are helpers.
+      if (staged && created?.kind === 'task')
+        watched = { address: created.address, ...s.watchTask(created.address, created) };
       return created;
     });
     s.expect(actor, `${entry.callback} did not yield an observed live allocation`).truthy();

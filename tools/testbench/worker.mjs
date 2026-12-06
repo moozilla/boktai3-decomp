@@ -56,7 +56,7 @@ try {
       summary.polls = observations.frames.length;
       if (observations.task) {
         // The staged task's life on the port, poll by poll, for tools/testbench/staged_outcomes.py.
-        replay.taskWatch = { id: observations.task.id, first: observations.task.first };
+        replay.taskWatch = { id: observations.task.id, first: observations.task.first, fields: observations.task.fields };
         summary.task = { ...replay.taskWatch, last: summary.polls - 1 };
         fs.writeFileSync(path.join(out, 'staged-task-port.bin'), observations.task.samples);
       }

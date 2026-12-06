@@ -60,7 +60,9 @@
 //   covresult FIRST LAST observe the active forge Result Menu
 //   covhead FIRST LAST observe the Vanargand Head foreground sprite
 //   covpile FIRST LAST observe the outdoor Pile Driver sprite
-//   covtask FIRST LAST ID  observe the task with this ID in the 14 priority lists
+//   covtask FIRST LAST ID POS WIDTH HP  observe the task with this ID in the 14 priority lists,
+//                       with its position (3 axes of WIDTH 2 or 4 bytes at hex offset POS) and
+//                       health (s16 at hex offset HP); offset 0 means none
 
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
@@ -241,7 +243,7 @@ static struct {
 	long pile_first, pile_last;
 	FILE* task;
 	long task_first, task_last;
-	unsigned task_id;
+	unsigned task_id, task_pos, task_width, task_hp;
 	long polls;
 	enum CovStatus status;
 	struct CovCall {
@@ -569,7 +571,7 @@ static bool cov_pile_sprite(void) {
 #define COV_TASK_LISTS 0x03005280
 static bool cov_task(void) {
 	if (!cov.task || tick_total < cov.task_first || tick_total > cov.task_last) return true;
-	uint8_t sample[16] = {0};
+	uint8_t sample[32] = {0};
 	for (unsigned list = 0; list < 14; ++list) {
 		uint32_t task = cov_word(COV_TASK_LISTS + list * 8), previous = 0;
 		for (unsigned length = 0; task; ++length) {
@@ -585,6 +587,16 @@ static bool cov_task(void) {
 				cov_write(sample + 4, cov_word(task + 8), 4);
 				cov_write(sample + 8, cov_word(task + 12), 4);
 				cov_write(sample + 12, task, 4);
+				if (cov.task_pos) {
+					if (!cov_ram(task, cov.task_pos + 3 * cov.task_width) &&
+					    !(task >= 0x03000000 && task + cov.task_pos + 3 * cov.task_width <= 0x03008000)) return false;
+					for (unsigned i = 0; i < 3; ++i) {
+						uint32_t at = task + cov.task_pos + i * cov.task_width;
+						int32_t value = cov.task_width == 4 ? (int32_t) cov_word(at) : (int16_t) core->rawRead16(core, at, -1);
+						cov_write(sample + 16 + i * 4, (uint32_t) value, 4);
+					}
+				}
+				if (cov.task_hp) cov_write(sample + 28, core->rawRead16(core, task + cov.task_hp, -1), 2);
 			}
 			previous = task;
 			task = cov_word(task + 4);
@@ -1126,7 +1138,9 @@ int main(int argc, char** argv) {
 			int end;
 			char path[1024];
 			if (!cov.expected || cov.task || tick_total ||
-			    sscanf(line, "%*s %ld %ld %u%n", &cov.task_first, &cov.task_last, &cov.task_id, &end) != 3 ||
+			    sscanf(line, "%*s %ld %ld %u %x %u %x%n", &cov.task_first, &cov.task_last, &cov.task_id,
+			           &cov.task_pos, &cov.task_width, &cov.task_hp, &end) != 6 ||
+			    (cov.task_pos && cov.task_width != 2 && cov.task_width != 4) || cov.task_pos > 0x2000 || cov.task_hp > 0x2000 ||
 			    line[end + strspn(line + end, " \r\n\t")] || cov.task_first < 0 ||
 			    cov.task_last < cov.task_first || cov.task_last >= cov.polls ||
 			    !cov.task_id || cov.task_id > 0xFFFF) return 1;

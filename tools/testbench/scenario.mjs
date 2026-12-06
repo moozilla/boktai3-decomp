@@ -167,11 +167,23 @@ function runtime(g, host, settings, out, mutations, progress, observer) {
     },
     // Staged on both: observe the task at this address on both engines from
     // the poll before its block to the last poll (harness covtask).
-    watchTask(address) {
+    // `actor` (from spawn) supplies its position and health fields, when they
+    // lie inside the task's own block.
+    watchTask(address, actor = null) {
       if (!staging) return null;
       const id = g.u16(address + 0x10);
-      observer.watchTask(id);
-      return id;
+      const fields = {};
+      const position = actor?.position;
+      const width = position && position.$size / 3;
+      if (position && (width === 2 || width === 4) && position.$addr > address && position.$addr - address < 0x2000)
+        Object.assign(fields, { pos: position.$addr - address, width });
+      const r = actor?.base && g.resolve(actor.base.$type);
+      const health = r?.fields?.find(f => f.name === 'health' && !f.bits);
+      if (health && actor.base.$addr - address + health.off > 0 && actor.base.$addr - address + health.off < 0x2000 &&
+          [2].includes(g.sizeof(health.type)))
+        fields.hp = actor.base.$addr - address + health.off;
+      observer.watchTask(id, fields);
+      return { id, ...fields };
     },
     *atTick(fn, frames = 90) {
       let running = false, done = false, value, failure;
