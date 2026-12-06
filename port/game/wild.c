@@ -27,7 +27,6 @@ struct WildSite { uint32_t count, first_frame, first_address, last_address, clas
 static struct WildSite sites[WILD_MAX_SITES];
 static uint32_t hits;
 extern unsigned char __heap_base;
-uint32_t port_frame_count(void);
 
 struct WildSite *port_wild_sites(void) { return sites; }
 uint32_t port_wild_hits(void) { return hits; }
@@ -59,7 +58,7 @@ void port_wild_access(const void *p, uint32_t site)
     if (!classes || index >= WILD_MAX_SITES) return;
     s = &sites[index];
     if (!s->count++) {
-        s->first_frame = port_frame_count();
+        s->first_frame = (uint32_t)port_frame_count();
         s->first_address = a;
     }
     s->last_address = a;

@@ -390,7 +390,7 @@ def main():
         (OUT / 'wild_sites.json').write_text(json.dumps(wild_sites))
     print(f'stage 2 (ABI pass): {len(table)} code addresses, '
           f'{sum(len(v) for v in replaced.values())} game functions replaced by port code, '
-          f'{align_count} game accesses GBA-aligned, '
+          f'{align_count} game accesses GBA-aligned or BIOS-store checked, '
           f'{time.monotonic() - t0:.0f}s', flush=True)
 
     order = list(rewritten)
