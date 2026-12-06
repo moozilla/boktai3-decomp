@@ -98,7 +98,7 @@ s32 SolarRoot_UpdateManager(struct SolarRootManager *);
 s32 GrowthManager_Destroy(struct SolarRootManager *);
 void GrowthEffect_InitCollider(struct SolarRootEntry *);
 void SolarRoot_InitEntryFromScript(struct SolarRootManager *);
-u8 sub_081B8104(void);
+u8 SolarRoot_GetEntryStateFromScript(void);
 void SolarRoot_AddFromScript(void);
 s32 SolarRoot_InitManager(struct SolarRootManager *);
 struct SolarRootManager *SolarRoot_CreateManager(void);

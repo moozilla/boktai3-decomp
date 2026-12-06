@@ -14,7 +14,7 @@ u32 SunClock_GetPhase(void);
 
 void Bg_ResetDisplay(void);
 
-u8 *sub_08216E54(u16);
+u8 *BgGfx_LoadMapCached(u16);
 
 void BgGfx_LoadTilemapAtPosition(s32, s32, s32);
 
@@ -154,7 +154,7 @@ void TownMap_InitBackground(struct RegistryChoiceMenu *menu)
         flags |= 0x100;
         gDispCntShadow = flags;
     }
-    menu->background = sub_08216E54(0xDC87);
+    menu->background = BgGfx_LoadMapCached(0xDC87);
     layers[0] = 1;
     layers[1] = 0;
     Bg_SetupLayers(1, 0, menu->background, 0, 0, 2, layers);

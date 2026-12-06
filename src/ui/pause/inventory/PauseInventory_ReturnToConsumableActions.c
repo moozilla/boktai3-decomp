@@ -14,7 +14,7 @@ void PauseInventory_UpdateConsumableActions(void);
 void Hud_SetInteractionCallback(void *, void (*)(void), int);
 void MessageWindow_Clear(void);
 void MenuDisplay_SetPaletteOverrides(void *, int, int, int, int);
-void sub_08170F54(void *);
+void PauseInventory_ClearDescription(void *);
 void MenuDisplay_UpdateActionPrompt(void *, int);
 void PauseInventory_ReturnToConsumableActions(struct SceneHudState *p)
 {
@@ -32,6 +32,6 @@ void PauseInventory_ReturnToConsumableActions(struct SceneHudState *p)
     Hud_SetInteractionCallback(p, PauseInventory_UpdateConsumableActions, 0);
     MessageWindow_Clear();
     MenuDisplay_SetPaletteOverrides(p, 0, 1, 0, 0);
-    sub_08170F54(p);
+    PauseInventory_ClearDescription(p);
     MenuDisplay_UpdateActionPrompt(p, 3);
 }

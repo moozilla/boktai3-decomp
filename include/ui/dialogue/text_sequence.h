@@ -25,7 +25,7 @@ void BestiaryDisplay_SetEntry(void *, s32);
 void BestiaryDisplay_SetPosition(void *, u32, u32);
 void *BestiaryDisplay_Create(u32, u32);
 void BestiaryDisplay_SetPresentationMode(void *, u16);
-u8 *sub_08227E9C(void);
+u8 *Script_GetStringReference(void);
 void TextSequence_SetState(struct TextSequence *p, u8 v);
 void TextSequence_UpdateFadeIn(struct TextSequence *p, struct TextSequenceStep *e);
 void TextSequence_UpdateHold(struct TextSequence *p, struct TextSequenceStep *step);

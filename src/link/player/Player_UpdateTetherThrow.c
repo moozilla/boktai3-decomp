@@ -5,7 +5,7 @@ void Player_SaveActionIndex(struct Player *p);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimationIndex(struct Player *, s32, s32);
 void Player_UpdateFacingFromInputHistory(struct Player *p);
-void sub_0823E704(struct Player *p);
+void Player_InitTetherThrowContact(struct Player *p);
 s32 Player_UpdateThrowArc(struct Player *p);
 void DirectionalEffect_Spawn(struct Player *p, u32 a, void *b);
 void Player_SetTetherMode(struct Player *, s32, s32);
@@ -23,7 +23,7 @@ void Player_UpdateTetherThrow(struct Player *p)
             Player_UpdateFacingFromInputHistory(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x1E), 0x40);
             if (!(p->inputKeys[0] & 2)) {
-                sub_0823E704(p);
+                Player_InitTetherThrowContact(p);
                 Player_SetTetherMode(p, 3, 4);
             } else {
                 p->tetherFrame++;

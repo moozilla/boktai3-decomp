@@ -1,7 +1,7 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 void PauseInventory_RefreshConsumableIcons(void *);
-void sub_08171D5C(void);
+void PauseInventory_UpdateConsumableDiscardSelection(void);
 void Hud_SetInteractionCallback(void *, void (*)(void), int);
 void Inventory_InitializeSelectionGrid(void *, int, int);
 void Hud_SetGridPosition(void *, int, int);
@@ -12,7 +12,7 @@ void MenuDisplay_UpdateActionPrompt(void *, int);
 void PauseInventory_BeginConsumableDiscardSelection(struct SceneHudState *p, int flag)
 {
     PauseInventory_RefreshConsumableIcons(p);
-    Hud_SetInteractionCallback(p, sub_08171D5C, 1);
+    Hud_SetInteractionCallback(p, PauseInventory_UpdateConsumableDiscardSelection, 1);
     Inventory_InitializeSelectionGrid(p->actionInput, 1, 0);
     if (flag)
         Hud_SetGridPosition(p->actionInput, 0, 0);

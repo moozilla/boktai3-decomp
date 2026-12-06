@@ -138,7 +138,7 @@ extern void *gUnk_086060B4[];
 s32 SceneActorReaction_TickHiddenResponse(struct ChaseActor *actor);
 void SceneActorControl_DispatchControl(void *);
 s32 Skeleton_UpdateActionFlags(struct Skeleton *p);
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 void SceneActorPlacement_ConsumeShakeFlags(struct ChaseActor *);
 void SceneActorTarget_OnBindingChanged(struct ChaseActor *);
 void SceneActorBehavior_ActivatePendingControl(struct ChaseActor *);

@@ -1,7 +1,7 @@
 #include "engine/engine_pause.h"
 #include "scene/motion/route_sprite_actor.h"
 #include "engine/ram.h"
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 static inline u8 Occupied(u32 *mask, s32 index)
 {
     if (*mask & (1 << index))
@@ -11,7 +11,7 @@ static inline u8 Occupied(u32 *mask, s32 index)
 static inline u32 Locked(void)
 {
     u32 mask = 4;
-    return gUnk_02000560 & mask;
+    return gPlayerSlotStatus[0] & mask;
 }
 s32 RouteSpritePool_Tick(struct RouteSpritePool *pool)
 {

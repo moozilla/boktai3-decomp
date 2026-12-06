@@ -13,7 +13,7 @@ static inline int CellIndex(struct ContactPosition *p)
 }
 struct ParticleGroupManager *ImpactParticleManager_Create(void *, u32);
 s32 Mod(s32, s32);
-void sub_08217E40(void *, s32);
+void Effect_EnsureLinked(void *, s32);
 static inline s32 Random(u16 *table, u32 mask, u32 *rng)
 {
     u32 r = (*rng + 1) & mask;
@@ -105,7 +105,7 @@ static inline s32 SpawnInline(s32 count, s32 options, const struct ContactPositi
                     particle->position = *position;
                     particle->tile = resource->tileBase + gUnk_08604B90[options];
                     particle->priority = group->priority;
-                    sub_08217E40(sprite, 0);
+                    Effect_EnsureLinked(sprite, 0);
                     particle++;
                     sprite += sizeof(*particle);
                 } while (--i);

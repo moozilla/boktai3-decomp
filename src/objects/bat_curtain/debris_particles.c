@@ -3,6 +3,7 @@
 #include "engine/heap.h"
 #include "engine/resource_registry.h"
 #include "engine/math/monster_particle_random.h"
+// Allocates a SpritePool slot and launches one debris fragment from a breakable barrier with random direction, speed and offset, running Debris_Update;
 
 static inline void add(struct SceneVec *d, struct SceneVec *v)
 {
@@ -38,7 +39,7 @@ static inline int Debris_Scale(int n)
 {
     return n >= 0 ? n >> 12 : -((-n) >> 12);
 }
-s32 sub_08012B34(void *arg0, struct BreakableBarrier *b)
+s32 Debris_Spawn(void *arg0, struct BreakableBarrier *b)
 {
     struct DebrisParticle *p = SpritePool_Allocate();
     struct SceneVec *velocity;

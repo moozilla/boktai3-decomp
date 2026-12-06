@@ -41,13 +41,13 @@ struct SolarBomb {
 typedef char SolarBombSizeCheck[sizeof(struct SolarBomb) == 0x1E0 ? 1 : -1];
 
 void SolarBomb_SetState(struct SolarBomb *, void (*)(struct SolarBomb *));
-void sub_08233B78(struct SolarBomb *);
-void sub_08233CAC(struct SolarBomb *);
+void SolarBomb_UpdateGather(struct SolarBomb *);
+void SolarBomb_UpdateCountdown(struct SolarBomb *);
 void MovingEffect_AdvanceLifetime(struct SolarBomb *);
 u32 SolarBomb_OnTaskUpdate(struct SolarBomb *);
 s32 SolarBomb_OnTaskDestroy(struct SolarBomb *);
 void SolarBomb_InitSprite(struct SolarBomb *);
-void sub_08234138(struct SolarBomb *);
+void SolarBomb_InitParticles(struct SolarBomb *);
 struct SolarBomb *SolarBomb_Create(struct Player *, struct ContactPosition *, s32);
 
 #endif

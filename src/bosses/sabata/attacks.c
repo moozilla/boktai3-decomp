@@ -275,7 +275,7 @@ void Sabata_UpdatePursuitSpin(struct SabataAttackActor *actor, s32 elapsed)
     Callback_InvokeActor(actor, actor->callback);
 }
 
-void sub_0817AEC8(void *, int);
+void Sabata_SpawnImpactDebris(void *, int);
 
 void Sabata_ConfigureAttackCollider(void *, int, int, int);
 
@@ -292,7 +292,7 @@ void Sabata_UpdateImpactSlide(struct SabataAttackActor *actor)
                                               0x114, 1, 1, 4);
         actor->phase = 0;
         actor->timer = 0;
-        sub_0817AEC8(actor, actor->impactDirection);
+        Sabata_SpawnImpactDebris(actor, actor->impactDirection);
         Sabata_ConfigureAttackCollider(actor, 128, ((u8)actor->target->unk2D + 128) & 255, 16);
         SceneActors_SetParticleControlMode(actor, 30);
         Sound_PlaySong(0x50D);

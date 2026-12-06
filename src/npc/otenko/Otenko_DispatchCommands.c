@@ -8,7 +8,7 @@ void SceneMessages_SetPendingTrigger(void *, void *);
 s32 Math_Atan2(s32, s32);
 void Otenko_PlayAttachmentEffect(struct OtenkoActor *, s32);
 void Actor_SetAttachmentEffect(struct OtenkoActor *, s32, s32, s32);
-void sub_081D010C(struct OtenkoActor *, s16 *);
+void Otenko_StartProjectedMove(struct OtenkoActor *, s16 *);
 void CpuSet(const void *, void *, u32);
 
 static inline void SetNpcState(struct OtenkoActor *npc, u32 sub)
@@ -290,7 +290,7 @@ void Otenko_DispatchCommands(struct OtenkoActor *npc)
                     break;
 
                 case 24:
-                    sub_081D010C(npc, m);
+                    Otenko_StartProjectedMove(npc, m);
                     break;
             }
 

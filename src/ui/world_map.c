@@ -7,7 +7,7 @@ void Bg_ResetDisplay(void);
 
 void Hud_SetMode(s32);
 
-u8 *sub_08216E54(u16);
+u8 *BgGfx_LoadMapCached(u16);
 
 void Bg_SetupLayers(int, int, void *, int, int, int, void *);
 
@@ -305,7 +305,7 @@ void WorldMap_InitializeBackground(struct WorldMapMenu *menu)
     Bg_ResetDisplay();
     Hud_SetMode(7);
     Bg_EnableDisplay(0xd00);
-    background = sub_08216E54(0xdcf7);
+    background = BgGfx_LoadMapCached(0xdcf7);
     config[0] = 1;
     config[1] = 0;
     Bg_SetupLayers(1, 0, background, 0, 0, 2, config);

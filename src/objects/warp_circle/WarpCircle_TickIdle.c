@@ -3,7 +3,7 @@
 #include "engine/engine_globals.h"
 #include "player/player.h"
 #include "engine/word_flags.h"
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 s32 WarpCircle_IsPlayerNearby(struct WarpCircle *);
 void Sound_PlaySong(u32);
 void AnimData_SelectPaletteBank(void *, u32);
@@ -14,7 +14,7 @@ void WarpCircle_TickIdle(struct WarpCircle *actor)
         actor->interactionDelay++;
     if (WarpCircle_IsPlayerNearby(actor)) {
         if (!actor->interactionEnabled) {
-            if (Flags_MaskedWord(1, &gUnk_02000560) && gPlayers[0]->tetherMode != 0x1D &&
+            if (Flags_MaskedWord(1, gPlayerSlotStatus) && gPlayers[0]->tetherMode != 0x1D &&
                 gPlayers[0]->tetherMode != 0x1E && (gPadState[1] & 1))
                 Sound_PlaySong(0x124);
         } else {
@@ -28,7 +28,7 @@ void WarpCircle_TickIdle(struct WarpCircle *actor)
                 actor->lift += 2;
             else
                 actor->lift = 24;
-            if (Flags_MaskedWord(1, &gUnk_02000560) && (gPadState[1] & 1)) {
+            if (Flags_MaskedWord(1, gPlayerSlotStatus) && (gPadState[1] & 1)) {
                 if (!WordFlags_Test(&gPlayers[0]->statusFlags, 0x100000) &&
                     actor->interactionDelay > 9) {
                     actor->animationPhase = 8;

@@ -7,7 +7,7 @@ extern const struct SceneValueItemDefinition gUnk_08E61280[];
 void Sound_PlaySong(u32);
 s32 Inventory_GetQuantityByStorage(u32, u32);
 void MenuTransition_BeginSelectedWidget(void *);
-void sub_0816E570(void *);
+void SceneHud_LaunchActionIcon(void *);
 void PauseMenu_BeginCharacterItemUse(void *, u32);
 void PauseMenu_BeginVitalRatioExchange(void *, u32);
 void PauseDisplay_BeginRandomTransition(void *);
@@ -48,7 +48,7 @@ void SceneHud_DispatchSelectedAction(struct SceneHudState *p)
             goto apply;
         case 8:
             if (gUnk_08E61280[index].effectValueA == 2)
-                sub_0816E570(p);
+                SceneHud_LaunchActionIcon(p);
             else
                 PauseMenu_BeginCharacterItemUse(p, gUnk_08E61280[index].effectValueA);
             break;

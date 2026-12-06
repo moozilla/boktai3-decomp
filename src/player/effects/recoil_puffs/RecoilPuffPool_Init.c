@@ -2,7 +2,7 @@
 #include "engine/ram.h"
 s32 RecoilPuffPool_Init(struct RecoilPuffPool *s)
 {
-    sub_08237280(s);
+    RecoilPuffPool_InitEntries(s);
     s->next = 0;
     gRisingSpritePool = s;
     return 0;

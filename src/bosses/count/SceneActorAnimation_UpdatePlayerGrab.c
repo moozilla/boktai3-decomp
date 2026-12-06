@@ -7,7 +7,7 @@
 s32 Player_BeginPositionRequest(void *, void *, u32, u32, u32, u32, u32, u32, u32);
 s32 Player_ApplyPositionRequest(void *, void *, u32, u32, u32, u32, u32, u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
-void sub_08022694(void *);
+void SceneActors_SpawnGrabParticles(void *);
 void Sound_PlaySongChecked(u32);
 u32 Player_GetInputDirection(void *);
 
@@ -167,7 +167,7 @@ void SceneActorAnimation_UpdatePlayerGrab(struct StateActor *p, int tick)
                 offset.z = 24;
                 DamageNumberDisplay_Show(contact, amount, 1, &actor->body.position, &offset, 1);
             }
-            sub_08022694(actor);
+            SceneActors_SpawnGrabParticles(actor);
             Sound_PlaySongChecked(844);
         }
 

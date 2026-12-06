@@ -19,7 +19,7 @@ s32 SceneActorTerrain_CheckHeightTransition(struct ChaseActor *, struct ContactP
 s32 Terrain_IsSegmentBelowHeightLimit(struct ContactPosition *, struct ContactPosition *, s32, s32);
 s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPosition *);
 void *memcpy(void *, const void *, unsigned long);
-extern u32 gUnk_02000560[];
+extern u32 gPlayerSlotStatus[4];
 static inline s32 HalfDistance(s32 a)
 {
     return Math_ShiftTowardZero(a, 1);
@@ -34,7 +34,7 @@ static inline s32 SquareDistance(struct ContactPosition *p)
 }
 static inline u32 PlayerMask(s32 index, u32 mask)
 {
-    return gUnk_02000560[index] & mask;
+    return gPlayerSlotStatus[index] & mask;
 }
 int abs(int);
 static inline s32 AngleSeparation(s32 angle)

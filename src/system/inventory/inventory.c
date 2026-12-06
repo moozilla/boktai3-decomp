@@ -111,7 +111,7 @@ void Inventory_RestoreLifePercent(struct SceneHudState *s, s32 percent)
     Hud_DrawDefaultHealthMeter(s, 1, 2, 12);
 }
 
-void sub_0813D834(struct Player *, s32, s32);
+void Player_StartStatusTimer(struct Player *, s32, s32);
 
 void Inventory_RestoreLifePercentTimed(struct SceneHudState *s, s32 percent, s32 duration)
 {
@@ -130,7 +130,7 @@ void Inventory_RestoreLifePercentTimed(struct SceneHudState *s, s32 percent, s32
     }
     Hud_DrawDefaultHealthMeter(s, 1, 2, 12);
     if (duration > 0)
-        sub_0813D834(p, 0, duration * 60);
+        Player_StartStatusTimer(p, 0, duration * 60);
 }
 
 void Hud_DrawDefaultEnergyMeter(struct SceneHudState *, s32, s32, s32, s32, s32);
@@ -156,9 +156,9 @@ void SceneHud_ApplyStatBPercent(struct SceneHudState *s, s32 percent, s32 durati
                                    s->actionOwner->maximumStatB);
         if (duration > 0) {
             if (Inventory_GetQuantityByStorage(s->actionCategory, s->actionSelection) == 14)
-                sub_0813D834(p, 1, duration * 60);
+                Player_StartStatusTimer(p, 1, duration * 60);
             else
-                sub_0813D834(p, 0, duration * 60);
+                Player_StartStatusTimer(p, 0, duration * 60);
         }
     }
 }

@@ -70,7 +70,7 @@ s32 DamageNumberDisplay_FindAvailableGroup(struct DamageNumberDisplay *display, 
 
 void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 
-void sub_08217E40(void *, u32);
+void Effect_EnsureLinked(void *, u32);
 
 extern const u32 gUnk_086059C0[];
 
@@ -128,7 +128,7 @@ u32 DamageNumberDisplay_RenderDigits(struct DamageNumberDisplay *display,
         else
             scaledSin = -((-value) >> 12);
         glyph->y = (u16)screen.y - scaledSin;
-        sub_08217E40(glyph, 0);
+        Effect_EnsureLinked(glyph, 0);
     }
 }
 

@@ -27,7 +27,7 @@ void Player_AddEventFlags(struct Player *, s32);
 u32 Player_GetEventFlags(struct Player *, u32);
 u8 Player_IsEnchantmentAvailable(struct Player *, s32);
 void Player_EmitQueuedEffects(struct Player *);
-void sub_0813D834(struct Player *, s32, s32);
+void Player_StartStatusTimer(struct Player *, s32, s32);
 void Player_ClearStateTimer(struct Player *, s32);
 void Player_EnterKindFour(struct Player *);
 void Player_UpdateFacingSide(struct Player *);

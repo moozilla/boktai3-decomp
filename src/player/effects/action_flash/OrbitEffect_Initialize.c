@@ -33,7 +33,7 @@ struct OrbitEffect {
 void AnimData_Load(void *, u32);
 void Sprite_Init(void *, void *, u32);
 void AnimData_SelectPaletteBank(void *, u32);
-void sub_08236790(void);
+void ActionFlashBurst_UpdateGlowRise(void);
 
 void OrbitEffect_Initialize(struct OrbitEffect *p, struct ContactPosition *position)
 {
@@ -77,5 +77,5 @@ void OrbitEffect_Initialize(struct OrbitEffect *p, struct ContactPosition *posit
     g->owner = p;
     g->f90 = 0;
     g->f91 = 0;
-    g->update = sub_08236790;
+    g->update = ActionFlashBurst_UpdateGlowRise;
 }

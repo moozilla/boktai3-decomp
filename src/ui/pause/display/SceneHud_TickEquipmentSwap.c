@@ -10,7 +10,7 @@ s32 Inventory_GetEquipmentId(u32);
 void SceneHud_InitEquipmentTransfer(void *, s32, s32, s32);
 void MenuDisplay_BeginActionTransfer(void *, int);
 void Hud_UpdateInventorySwapAnimation(void);
-void sub_08173D2C(void);
+void PauseInventory_UpdateItemSwapSelection(void);
 void Hud_SetInteractionCallback(void *, void (*)(void), int);
 void Hud_RestoreGridSelection(void *);
 void Hud_SetGridPosition(void *, int, int);
@@ -37,7 +37,7 @@ void SceneHud_TickEquipmentSwap(struct SceneHudState *p)
             Hud_SetInteractionCallback(p, Hud_UpdateInventorySwapAnimation, 1);
         }
     } else if (gPadState[1] & 2) {
-        Hud_SetInteractionCallback(p, sub_08173D2C, 1);
+        Hud_SetInteractionCallback(p, PauseInventory_UpdateItemSwapSelection, 1);
         p->categoryWidgets[6].flags |= 1;
         Hud_RestoreGridSelection(p->actionInput);
         Hud_SetGridPosition(p->actionInput, p->actionInput[1], p->actionInput[2]);

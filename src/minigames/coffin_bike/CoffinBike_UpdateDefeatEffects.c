@@ -38,8 +38,8 @@ void ActorMarkerPool_HideMarker(s32);
 void SpritePair_ReleaseSlot(s32, s32);
 void CharacterModel_LoadPrimaryPalette(void *);
 void CharacterModel_LoadSecondaryPalette(void *, s32);
-void sub_0810BB4C(void *, s32);
-void sub_0810BB90(void *, s32);
+void LinkSelection_AddKnockout(void *, s32);
+void LinkSelection_AddDefeat(void *, s32);
 s32 Mod(s32, s32);
 void ActorParticles_EmitOffsetBurst(struct CoffinBikeMotion *);
 void CoffinBike_UpdateRecoveryFlash(struct CoffinBike *);
@@ -151,8 +151,8 @@ void CoffinBike_UpdateDefeatEffects(struct CoffinBike *p)
                 }
                 if (peer) {
                     void *data = peer->sessionData;
-                    sub_0810BB4C(data, 1 - p->participant);
-                    sub_0810BB90(data, p->participant);
+                    LinkSelection_AddKnockout(data, 1 - p->participant);
+                    LinkSelection_AddDefeat(data, p->participant);
                 }
             }
         }

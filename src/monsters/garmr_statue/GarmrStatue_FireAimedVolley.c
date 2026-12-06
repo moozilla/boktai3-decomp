@@ -7,7 +7,7 @@ extern const s16 gUnk_086149C4[];
 s32 Mod(s32, s32);
 struct SceneVec *Player_GetEffectivePosition(s32);
 void Sound_PlaySong(u32);
-void sub_0820843C(void);
+void GarmrStatue_WaitForPlayerApproach(void);
 void SpriteEffectController_Create(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
                                    s32, s32, u32, s32, u32, u32);
 static inline void CopyPosition(struct SceneVec *out, struct SceneVec *in)
@@ -58,6 +58,6 @@ u32 GarmrStatue_FireAimedVolley(struct GarmrStatue *p)
     if (p->fireTimer > 0)
         p->fireTimer--;
     else
-        p->update = sub_0820843C;
+        p->update = GarmrStatue_WaitForPlayerApproach;
     return 0;
 }

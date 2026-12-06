@@ -33,7 +33,7 @@ struct Actor {
 s32 Div(s32, s32);
 void Centipede_TargetMarkedSegment(void *);
 void Centipede_UpdateSegmentHeadings(void *);
-void sub_080A9BD8(void *, void *, void *, s32, s32);
+void Centipede_InterpolateSegmentPositions(void *, void *, void *, s32, s32);
 static inline u8 test(struct Segment *p, u32 mask)
 {
     if (p->flags & mask)
@@ -95,7 +95,8 @@ void Centipede_UpdateSegmentPositions(struct Actor *p, s32 divisor, s32 threshol
         if (!test(seg, 1)) {
             if (test(seg, 2)) {
                 if (first != 255)
-                    sub_080A9BD8(p, &head, &g->segments[i].position, first, first + run);
+                    Centipede_InterpolateSegmentPositions(p, &head, &g->segments[i].position, first,
+                                                          first + run);
                 else {
                     difference(&firstDelta, (void *)(&head), &g->segments[i].position);
                     if (magnitude(&firstDelta) > 0x1a44) {

@@ -11,7 +11,7 @@ void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *manager, s32 
     } else if (manager->idleFrame <= 899) {
         manager->idleFrame++;
     }
-    if (((gEngineFlags & 0x300) == 0x200) || Flags_MaskedWord(4, &gUnk_02000560))
+    if (((gEngineFlags & 0x300) == 0x200) || Flags_MaskedWord(4, gPlayerSlotStatus))
         return;
     if (manager->player->actionMode == 6) {
         if (mode == 2) {

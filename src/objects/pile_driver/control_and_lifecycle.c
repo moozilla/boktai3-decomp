@@ -200,7 +200,7 @@ void PileDriver_AdvancePlayerArrival(struct PileDriver *panel)
         position.x = (u32)(panel->origin.x * 3 + player->position.x) >> 2;
         position.y = (u32)(panel->origin.y * 3 + player->position.y) >> 2;
         position.z = (u32)(panel->origin.z * 3 + player->position.z) >> 2;
-        sub_08226380(16, &position);
+        Camera_PanToWithoutCompletion(16, &position);
         if (panel->paletteMode) {
             PlayerCue_Motion7Front(PILE_DRIVER_PLAYER, 1, 0);
             Sound_PlaySong(5);
@@ -322,7 +322,7 @@ void PileDriver_WaitTetherReturn(struct PileDriver *input)
             PlayerCue_StateMotion(PILE_DRIVER_PLAYER, 0);
         }
         TetherActor_BeginAuxiliaryState(gTetherActor);
-        sub_08226380(16, &gTetherActor->position);
+        Camera_PanToWithoutCompletion(16, &gTetherActor->position);
         PileDriver_SetEffectState(input, 13);
         PileDriver_CallPendingScript(input, 6);
     }
@@ -346,7 +346,7 @@ void PileDriver_AdvanceTetherReturn(struct PileDriver *panel)
             Sound_PlaySong(453);
             break;
         case 300:
-            sub_08226380(16, &PILE_DRIVER_PLAYER->position);
+            Camera_PanToWithoutCompletion(16, &PILE_DRIVER_PLAYER->position);
             break;
         case 316:
             if (panel->warningSounds[3])

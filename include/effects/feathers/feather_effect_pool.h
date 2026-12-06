@@ -39,12 +39,12 @@ struct FeatherPool {
     struct Feather slots[20];
 };
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 /* The scene lock bits that hold feather effects back. */
 static inline u32 Feather_LockBits(u32 mask)
 {
-    return gUnk_02000560 & mask;
+    return gPlayerSlotStatus[0] & mask;
 }
 
 static inline u8 FeatherPool_IsUsed(const struct FeatherPool *pool, s32 slot)
@@ -72,7 +72,7 @@ typedef void (*FeatherStateCallback)(struct FeatherPool *, struct Feather *);
 extern FeatherStateCallback const gUnk_086107A0[4];
 extern struct FeatherPool *gFadingSpritePool;
 
-void sub_08128B48(struct FeatherPool *, struct Feather *);
+void FeatherEffectPool_NoOpState(struct FeatherPool *, struct Feather *);
 struct Feather *FeatherEffectPool_AllocEntry(struct FeatherPool *);
 void FeatherEffectPool_UpdateOpeningAnimation(struct FeatherPool *, struct Feather *);
 u8 FeatherEffectPool_ClipScatterPath(struct Feather *, struct ContactPosition *, s32, s32, s32);

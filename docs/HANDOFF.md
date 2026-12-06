@@ -121,7 +121,7 @@ Recent (details in [docs/history/](history/README.md) and the notes they link):
   them). `tools/unselect.py` replaces selector macros with a file's own copies of the
   inlines. `tools/fold_views.py`, `tools/struct_views.py`, `tools/merge_resolve.py` and
   `tools/header_dependents.py --since REV --check` support class folds and unit merges.
-* **ARM code**: `sub_08000430` (IWRAM, `src/engine/iwram_code.c`) matched without pinning
+* **ARM code**: `AnimSprite_QueuePiecesArm` (IWRAM, `src/engine/iwram_code.c`) matched without pinning
   through an instrumented ARM compiler (`agbcc_arm`; [notes/arm-08000430.md](../notes/arm-08000430.md)).
   scope compiles Thumb only.
 

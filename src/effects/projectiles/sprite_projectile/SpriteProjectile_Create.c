@@ -9,13 +9,13 @@
 // confidence=low: creates a pooled projectile with optional spin and collider.
 void *SpriteProjectile_EnsurePool(void);
 struct Projectile *SpriteProjectilePool_AllocateSlot(void *);
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 void AnimData_Load(void *, u32);
 void *ScriptProc_Start(u32, u16);
 void Sprite_Init(void *, void *, s32);
 void Anim_SetSequence(void *, void *, u16, u8, u8);
 void AnimData_SelectPaletteBank(const void *, s32);
-void sub_081274F4(void *, s32, s32, s32, s32);
+void SpriteProjectile_InitCollider(void *, s32, s32, s32, s32);
 static inline void SpriteProjectile_StepPlayback(struct Projectile *sprite,
                                                  struct DisplaySequenceState *state,
                                                  struct Projectile *base)
@@ -121,7 +121,7 @@ struct Projectile *SpriteProjectile_Create(struct ContactPosition *position,
     }
     if (Engine_PauseBits(0x400))
         return 0;
-    if (Flags_MaskedWord(4, &gUnk_02000560))
+    if (Flags_MaskedWord(4, gPlayerSlotStatus))
         return 0;
     p = SpriteProjectilePool_AllocateSlot(pool);
     if (!p)
@@ -170,7 +170,7 @@ struct Projectile *SpriteProjectile_Create(struct ContactPosition *position,
             (ParticleRandom_ReadRelativeSample(origin, (const u16 *)RANDOM_TABLE_ADDR) & 7) + 7;
     }
     if (colliderKind > 0) {
-        sub_081274F4(p, colliderKind, sizeX, sizeY, sizeZ);
+        SpriteProjectile_InitCollider(p, colliderKind, sizeX, sizeY, sizeZ);
         p->colliderFlags |= 1;
     }
     return p;

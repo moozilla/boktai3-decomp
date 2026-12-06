@@ -10,7 +10,7 @@ s32 Vanargand_GetTargetLateralDistance(void *);
 void Vanargand_SetPendingCue(void *, u16);
 s32 Callback_InvokeActor(void *, void *);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
-void Debug_NudgeWorldPositionWithA(void *);
+void Vanargand_NudgeWorldPositionWithA(void *);
 void MotionTrack_Update(void *);
 void VanargandAfterimagePool_Spawn(void *, void *);
 void Vanargand_StartActionSequence(void *);
@@ -208,7 +208,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
 
     switch (p->phase) {
         case 0:
-            Debug_NudgeWorldPositionWithA(&p->position);
+            Vanargand_NudgeWorldPositionWithA(&p->position);
             if ((gPadState[1] & 0x100) == 0)
                 return;
             if (gPadState[0] & 1)

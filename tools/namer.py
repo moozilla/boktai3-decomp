@@ -311,7 +311,8 @@ def cmd_apply(args):
         by_file.setdefault(defs[label], []).append((label, name, note))
     for path, items in by_file.items():
         text = open(path).read()
-        lines = "".join(f"#define {name} {label} /* {note[:150].replace('*/', '')} */\n" for label, name, note in items)
+        # a `//` note: tools/promote_names.py only recognizes aliases with a trailing line comment
+        lines = "".join(f"#define {name} {label} // {' '.join(note[:150].split())}\n" for label, name, note in items)
         m = re.search(r"^(#include[^\n]*\n)+", text, re.M)
         at = m.end() if m else 0
         text = text[:at] + lines + text[at:]

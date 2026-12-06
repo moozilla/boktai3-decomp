@@ -3,7 +3,7 @@
 void PauseMenu_HideAllSprites(void *);
 void BgGfx_LoadTilemapSimple(u32, u32, u32, u32, u32);
 s32 Anim_LoadKeyframe(void *, void *, u32, u32);
-void sub_0816A0D0(void *);
+void StatusPanel_DrawProjectedBalance(void *);
 void StatusPanel_UpdateGaugePosition(void *);
 void PauseMenu_RefreshPriceDigits(void *);
 s32 MessageWindow_ShowMessage(s32);
@@ -17,7 +17,7 @@ void StatusPanel_BeginDetail(struct SceneHudState *p)
     p->accountAnimation.flags &= ~1;
     Anim_SetKeyframes(&p->accountAnimation, &p->accountResource, 5, 1, 0);
     p->valueRate = 0;
-    sub_0816A0D0(p);
+    StatusPanel_DrawProjectedBalance(p);
     StatusPanel_UpdateGaugePosition(p);
     p->selectorFlags &= ~1;
     p->accountCursor.flags &= ~1;

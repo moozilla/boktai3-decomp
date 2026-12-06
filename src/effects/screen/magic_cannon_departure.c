@@ -338,7 +338,7 @@ void SceneTransition_LoadBackground(struct SceneTransition *screen)
             *control = mask | enabled;
         }
     }
-    resource = sub_08216E54(0xB65E);
+    resource = BgGfx_LoadMapCached(0xB65E);
     screen->background = resource;
     layer = 0;
     Bg_SetupLayers(2, 0, resource, 0, 0, 1, &layer);

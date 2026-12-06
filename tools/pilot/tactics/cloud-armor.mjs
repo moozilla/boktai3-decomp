@@ -13,7 +13,7 @@ export function* enterCloudArmorRoom(p) {
   return false;
 }
 
-// The kind-4 update in sub_081879A8 aligns the wind attack with a world
+// The kind-4 update in Armor_UpdateMeleeDecision aligns the wind attack with a world
 // axis. Cross on the east edge, then meet the Armor as it starts to turn.
 // Strike once at each opening and move off the line before the counter.
 export function* counterCloudArmor(p) {

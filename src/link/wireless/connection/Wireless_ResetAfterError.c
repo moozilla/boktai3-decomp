@@ -6,13 +6,13 @@ void Memory_Clear(void *, int);
 int WirelessController_ConsumeAdvanceRequest(struct Engine *);
 void WirelessController_ResetSession(struct Engine *);
 void Wireless_SetStatus(int);
-int sub_082238F0(int);
+int RfuManager_Stop(int);
 int Wireless_ResetAfterError(struct Engine *p)
 {
     if (p->operationEntered) {
         p->operationEntered = 0;
         Wireless_SetStatus(1);
-        sub_082238F0(1);
+        RfuManager_Stop(1);
         p->refreshRequested = 0;
         p->operationStage = 0;
     }

@@ -236,7 +236,7 @@ key,callback,name
 4EBF,081D10D9,Otenko_SetBehaviorTwoFromScript
 4EC9,081803D9,Sabata_AdvanceStepFromScript
 4ED4,0822AFD1,Sound_FadeInChannel10FromScript
-4FD1,08070911,sub_08070910
+4FD1,08070911,SceneActorRegistry_HaltPlacementFlaggedActors
 5153,08202609,MuspellHead_CreateFromScript
 515D,0816B735,GameState_SetFloorFromScript
 5234,0811D66D,GameState_RecordChallengeScoreFromScript
@@ -280,7 +280,7 @@ key,callback,name
 60FB,08070A41,SceneActorRegistry_SetScriptActorMovementMode
 60FD,0822ECA9,SolarFruit_AddFromScript
 612E,0801E8B9,SlidingDoors_ScriptRaise
-619C,08226749,sub_08226748
+619C,08226749,Camera_TrackActorFromScript
 61A0,081BB295,SolarBank_ApplyInterestFromScript
 6206,08056CA5,ScriptUtility_SetControlFlagFromScript
 6273,08033BD5,TextWindowManager_Create
@@ -464,7 +464,7 @@ A10A,081D7511,OptionMenu_SetScriptsFromScript
 A16F,08103A85,MovingPlatform_CreateManager
 A222,08225449,GameState_LoadSessionOrInitDefaults
 A225,0822548D,GameState_ResetSessionCounters
-A2DB,08213CCD,ForgingBook_CreateFromScript
+A2DB,08213CCD,CollectionBook_CreateFromScript
 A2E1,0815D11D,ScriptActor_TurnMotion7FromScript
 A2E4,0806FA15,SceneActorRecord_Tick
 A301,0804A225,TetherActor_WriteTransformToScript
@@ -546,7 +546,7 @@ C077,081A3271,Hresvelgr_Create
 C0B0,082275D9,Camera_Create
 C12A,080704ED,SceneActorRegistry_DefeatActorsFromScript
 C12D,0815CA89,ScriptActor_SetAnimationFromScript
-C15E,082267D1,sub_082267D0
+C15E,082267D1,Camera_PanToActorFromScript
 C1F2,080707ED,SceneActorRegistry_RestoreScriptActorFieldAA
 C233,0815D235,ScriptActor_StartAimHoldAVariant2FromScript
 C272,0811D63D,GameState_RecordChallengeRankFromScript

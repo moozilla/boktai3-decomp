@@ -719,7 +719,7 @@ void NidhoggrDuel_UpdateTimedHideState(struct GridAttackActor *p, int tick)
         p->finished = 1;
 }
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 void NidhoggrDuel_RunStateIfUnpaused(u32 a)
 {

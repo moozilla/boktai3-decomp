@@ -156,9 +156,9 @@ void BreakableBarrier_Update(struct BreakableBarrierManager *m, struct Breakable
             BreakableBarrier_SetState(p, 2);
             return;
         } else {
-            sub_08012B34(m, p);
-            sub_08012B34(m, p);
-            sub_08012B34(m, p);
+            Debris_Spawn(m, p);
+            Debris_Spawn(m, p);
+            Debris_Spawn(m, p);
             Sound_PlaySongChecked(232);
             AnimData_SelectPaletteBank(&p->resource, 402);
         }
@@ -192,7 +192,7 @@ void BreakableBarrier_UpdateBroken(struct BreakableBarrierManager *m, struct Bre
         count = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 2;
         speed = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 20;
         SparkParticle_Spawn(&p->sprite.position, 1, &size, angle, count, speed, 2, 2);
-        sub_08012B34(m, p);
+        Debris_Spawn(m, p);
         Sound_PlaySongChecked(0x339);
     }
     if (p->timer > 63) {

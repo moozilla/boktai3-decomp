@@ -70,7 +70,7 @@ void MovingPlatform_UpdateEntryTrigger(struct NamedObject *);
 void MovingPlatform_ClampTetherToPlatform(struct NamedObject *);
 void MovingPlatform_ConstrainPlayer(struct NamedObject *);
 void MovingPlatform_ConstrainTether(struct NamedObject *);
-u8 sub_08101094(struct NamedObject *);
+u8 MovingPlatform_IsMovementBlockedByTether(struct NamedObject *);
 s32 Route_GetCurrentPointNodeId(void *);
 u32 MovingPlatform_IsWithinRoutePointBounds(struct SceneActorRouteCursor *,
                                          const struct ContactPosition *, u32, u32);

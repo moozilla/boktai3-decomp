@@ -33,7 +33,7 @@ void MovingPlatform_UpdateRouteFollower(struct NamedObject *object)
         object->stage = 0;
     }
     managerSlot = &gNamedActorManager;
-    if (!sub_08101094(object)) {
+    if (!MovingPlatform_IsMovementBlockedByTether(object)) {
         route = &object->route;
         if (route->unknown3++ >= Route_GetCurrentPointNodeId(route)) {
             Route_AdvancePoint(route);

@@ -58,8 +58,8 @@ struct TileTrigger;
 struct Player *SceneActorQuery_FindPlayerInBounds(const struct SceneVec *, const struct SceneVec *,
                                                   s32);
 
-struct ChaseActor *sub_0806F06C(const struct ContactPosition *, const struct ContactPosition *,
-                                u32 *);
+struct ChaseActor *SceneActorQuery_FindNextInBox(const struct ContactPosition *,
+                                                 const struct ContactPosition *, u32 *);
 
 s32 Player_BeginDirectionalCue(struct Player *, s32);
 
@@ -145,7 +145,7 @@ void FloorTrap_ApplyContactEffects(struct TileTrigger *self)
         tetherInRange = 1;
         self->triggerFlags |= 0x100;
     }
-    while ((actor = (void *)sub_0806F06C(&self->position,
+    while ((actor = (void *)SceneActorQuery_FindNextInBox(&self->position,
                                          (const struct ContactPosition *)&radius, &cursor)) !=
            NULL) {
         if ((u8)(actor->base.controlKind - 0x16) <= 1)
@@ -285,7 +285,7 @@ void FloorTrap_TickIdle(struct TileTrigger *trigger)
         return;
     }
     found = 0;
-    if (sub_0806F06C(&trigger->position,
+    if (SceneActorQuery_FindNextInBox(&trigger->position,
                      (const struct ContactPosition *)&radius, &found)) {
         trigger->state = 2;
         trigger->frame = 0;
@@ -673,7 +673,7 @@ void FloorTrap_SetStateFromScript(void)
     }
 }
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 extern void *gUnk_08606510[];
 
@@ -694,7 +694,7 @@ s32 FloorTrap_TickManager(struct TileTriggerManager *manager)
         return 0;
     {
         u32 mask = 4;
-        if (gUnk_02000560 & mask)
+        if (gPlayerSlotStatus[0] & mask)
             return 0;
     }
     if (!manager->used)

@@ -18,7 +18,7 @@ struct Bits16 {
     u16 v : 16;
 };
 void Task_LinkToPriorityList(void *);
-void sub_08223180(void);
+void SerialLink_Open(void);
 void LinkSession_ResetTransferCounters(struct AreaEffectLinkState *);
 void LinkSession_InitSessionSettings(struct AreaEffectLinkState *);
 void LinkSession_SetState(struct AreaEffectLinkState *, s32, void (*)(void));
@@ -56,7 +56,7 @@ struct AreaEffectLinkState *LinkSession_Create(void)
     p->taskId = 0;
     Task_LinkToPriorityList(p);
     gClockSynced = 1;
-    sub_08223180();
+    SerialLink_Open();
     p->localPlayer = -1;
     p->finished = 0;
     p->selection = entry = p->receivedWords;

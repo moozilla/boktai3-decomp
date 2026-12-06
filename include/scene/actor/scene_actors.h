@@ -60,7 +60,7 @@ void *ActorAttachment_UpdateFromDescriptor(void *, void *, int, int, void *, int
 void Camera_RequestShake(int);
 void ImpactBurst_EmitBurst(void *, int, int, int, int, int, int, int);
 int Div(int, int);
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 /* Keep the older command-pipeline members flat: they share this body storage. */
 static inline struct SceneActorBody *SceneActors_Body(struct StateActor *actor)

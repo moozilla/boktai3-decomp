@@ -4,7 +4,8 @@ s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 #include "npc/story_character/state_actor.h"
 
 void *ActorAttachment_UpdateFromDescriptor(void *, void *, u32, u32, u32, u32, u32, u32);
-s32 sub_081C8FB0(struct StateActorTargetContext *, struct SceneActor *, s32);
+s32 StoryCharacter_IsTargetNearAndFacing(struct StateActorTargetContext *, struct SceneActor *,
+                                         s32);
 
 void StoryCharacter_StartKind5Animation9AndAttach(struct StateActorTargetContext *ctx,
                                                   struct SceneActor *p, u32 a2)
@@ -101,7 +102,7 @@ void StoryCharacter_StartKind5Animation9AndAttach(struct StateActorTargetContext
         Actor_PlayAnimationEntry(p, r, 1, 1, 4);
     }
 
-    if (sub_081C8FB0(ctx, p, 0))
+    if (StoryCharacter_IsTargetNearAndFacing(ctx, p, 0))
         SceneActor_SetFlags(p, 0x2800);
     SceneActor_SetFlags(p, 0x1000);
 

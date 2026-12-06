@@ -229,7 +229,7 @@ s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *actor)
     struct SceneActorRegistryControlGroup *block = &state->chase.group.common;
     if (Engine_PauseBits(0x400))
         return 0;
-    if (test(4, gUnk_02000560))
+    if (Flags_MaskedWord(4, gPlayerSlotStatus))
         return 0;
     if (!test(2, actor->base.behaviorFlags)) {
         if (!sameRegion(&actor->base.regionId)) {

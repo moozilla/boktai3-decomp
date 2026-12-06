@@ -1,5 +1,5 @@
 #include "bosses/sabata/sabata_attack_state.h"
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 struct EffectScriptArgs {
     u32 count;
     s32 *values;
@@ -26,7 +26,7 @@ void ActorEffect_UpdateIdleScript(struct SabataAttackActor *actor)
                 u32 argument = actor->direction;
                 s16 *position = actor->position;
                 u32 mask = 4;
-                if (!(gUnk_02000560 & mask)) {
+                if (!(gPlayerSlotStatus[0] & mask)) {
                     call.values[0] = position[0];
                     call.values[1] = position[1];
                     call.values[2] = position[2];

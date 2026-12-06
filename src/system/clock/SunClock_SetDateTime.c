@@ -1,9 +1,9 @@
 #include "system/clock/sun_clock.h"
 u32 Clock_PackDate(s32, s32, s32);
 u8 Clock_CalculateWeekday(s32, s32, s32);
-s32 sub_08229180(s32, s32, s32, u8, u8, u8);
+s32 Clock_WriteDateTime(s32, s32, s32, u8, u8, u8);
 /* Initialize the sun clock for a date (year, month, day) and base time; in mode 1 the
- * result comes from sub_08229180, otherwise 1. */
+ * result comes from Clock_WriteDateTime, otherwise 1. */
 s32 SunClock_SetDateTime(s32 year, s32 month, s32 day, s32 hour, s32 minute, s32 extra, s32 mode)
 {
     s32 result;
@@ -14,7 +14,7 @@ s32 SunClock_SetDateTime(s32 year, s32 month, s32 day, s32 hour, s32 minute, s32
     gSunClock.extra6 = extra;
     gSunClock.extra7 = 0;
     if (mode == 1)
-        result = sub_08229180(year, month, day, gSunClock.baseHour, gSunClock.baseMinute,
+        result = Clock_WriteDateTime(year, month, day, gSunClock.baseHour, gSunClock.baseMinute,
                               gSunClock.extra6);
     else
         result = 1;

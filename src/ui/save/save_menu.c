@@ -45,9 +45,9 @@ void RecordList_InitializeSprites(struct SaveMenu *);
 
 void LinkMenu_LoadSelectionSprite(struct SaveMenu *);
 
-void sub_0810FADC(struct SaveMenu *);
+void LinkScorePanel_PositionWidgets(struct SaveMenu *);
 
-void sub_0810FDDC(struct SaveMenu *, s32, s32);
+void LinkScorePanel_SetRowNumber(struct SaveMenu *, s32, s32);
 
 void ModifierMenu_InitSelectionSnapshot(void *, void *);
 
@@ -302,10 +302,10 @@ s32 SaveMenu_InitializeFromScript(struct SaveMenu *menu)
     LinkScorePanel_InitGlyphFrames(menu);
     RecordList_InitializeSprites(menu);
     LinkMenu_LoadSelectionSprite(menu);
-    sub_0810FADC(menu);
-    sub_0810FDDC(menu, 0, gGameState->linkScoreFirstRow);
-    sub_0810FDDC(menu, 1, gGameState->linkScoreOtherRows[0]);
-    sub_0810FDDC(menu, 2, gGameState->linkScoreOtherRows[1]);
+    LinkScorePanel_PositionWidgets(menu);
+    LinkScorePanel_SetRowNumber(menu, 0, gGameState->linkScoreFirstRow);
+    LinkScorePanel_SetRowNumber(menu, 1, gGameState->linkScoreOtherRows[0]);
+    LinkScorePanel_SetRowNumber(menu, 2, gGameState->linkScoreOtherRows[1]);
     ModifierMenu_InitSelectionSnapshot(&menu->paletteCycle, menu->paletteResource);
     LinkScorePanel_CreateTextWindows(menu);
     LinkScorePanel_RefreshPlayerName(menu);

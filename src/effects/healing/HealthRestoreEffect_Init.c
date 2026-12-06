@@ -33,7 +33,7 @@ s32 HealthRestoreEffect_Init(struct HealthRestoreEffect *effect, struct Player *
     screen->z = depth - gCameraOrigin[2];
     HealthRestoreEffect_InitAnimation(effect);
     HealthRestoreEffect_InitParticlePool(effect);
-    effect->state = sub_08234DC8;
+    effect->state = HealthRestoreEffect_UpdateIconArc;
     effect->timer = zero;
     gEngineFlags |= 1;
     return 0;

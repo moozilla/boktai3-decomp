@@ -437,7 +437,7 @@ sub_ADDR` alias (the define is dropped) across `src/` and `include/`. It
 refuses a name that is already in use. A hidden function can take a name:
 disasm.py and split.py read it from the csv.
 
-ARM functions (sub_08000430, `// COMPILER: agbcc_arm`) list with ARM decoding
+ARM functions (AnimSprite_QueuePiecesArm, `// COMPILER: agbcc_arm`) list with ARM decoding
 in `rom`, and `todo` marks them `[ARM: no scope compile]`; scope's compiler
 is Thumb only.
 
@@ -570,7 +570,7 @@ in the patch.
     first one alone; rebuild an older scope compiler with `tools/scope/build_agbcc.sh`. `pre` also
     says when a replacement moved a computation above a whole loop (fact 50).
   * `why all` scores each concrete what-if it suggests (`-> 312 ROM / 319 draft (no change: not
-    this decision, or not alone)`); sub_08176F70's suggested CSE_NOCANON knobs did nothing, which
+    this decision, or not alone)`); Hud_InitMenuGraphics's suggested CSE_NOCANON knobs did nothing, which
     the worker found by hand. Reload what-ifs are concrete now (below), so they are scored too.
   * Reload rotation (the most-hit gap): `why` on a reload register prints the spill set as the
     choice saw it and the concrete `AGBCC_SPILL=K:D` with the register the ROM's previous choice
@@ -587,7 +587,7 @@ in the patch.
   * `why all`'s summary lists causes first, then order differences of insns that occur once in the
     ROM listing, and counts (does not list) moves of insns that occur several times (`movs rN, #0`,
     stack stores), which can be paired with another copy; cse substitutions into one register are
-    one line (sub_08176F70: eleven copies replaced by pseudo 63). why-all.json is in that order,
+    one line (Hud_InitMenuGraphics: eleven copies replaced by pseudo 63). why-all.json is in that order,
     with `unique_insn` on order items.
 
 * Done: trace summarizer and pseudo names (`why`). On RepeatedPairAttack it
@@ -1026,7 +1026,7 @@ Each was read from the compiler source and confirmed on a live draft.
    `ands rConst, rValue` keeps the constant's. `u32 m = K; m &= v; x = m;` makes the
    constant's pseudo operand 1 and the tie follows it, with no barrier. It replaced empty
    `asm("" : "+r"(m))` barriers in Hresvelgr_RefreshTarget (the facing masks 3 and 7), and
-   pins in sub_0813727C (`s32 bits = ~0x20; bits &= *flagsp;`, a negated constant through
+   pins in SceneActorTarget_TryBeginRouteReaction (`s32 bits = ~0x20; bits &= *flagsp;`, a negated constant through
    `rsbs`), and a pin and two barriers each in SceneActorAnimation_UpdateDirectionalCallback
    and UpdateEightDirectionCallback (the same facing masks in their setFacing helper). scope's default diff
    now prints the lever on each aligned `ands` pair whose tied operand differs (a constant
@@ -1085,7 +1085,7 @@ Each was read from the compiler source and confirmed on a live draft.
    commutative swap). The draft that shifted a u32 (`packed = color << 16;
    g = (packed >> 21) & 31`) made g and b SImode. That merged them into the reds' constant, which
    then lived past every and, so regmove tied each and to a copy of the color. Reading each
-   channel through the u16 (`(*source >> 5) & 31`) matched it, and its twin sub_0813C9B4 lost 13
+   channel through the u16 (`(*source >> 5) & 31`) matched it, and its twin Player_BlendVisualPalette lost 13
    pins.
 
    Fact 33's constant-first lever needs a constant that dies at the and. When the draft's
@@ -1872,7 +1872,7 @@ Each was read from the compiler source and confirmed on a live draft.
    load into a register nothing reads. cse can't fold the use first when the value reaches it
    over a join (sets in both arms of an if). Each constant set also gets REG_EQUIV, and
    update_equiv_regs doubles the live length once per set (local-alloc.c), so such a pseudo has
-   a very low global priority. sub_08012B34's `ldr r3, =0x0403B714` in both arms comes back
+   a very low global priority. Debris_Spawn's `ldr r3, =0x0403B714` in both arms comes back
    with `setup` set in each arm and `| (setup & 3)` on the v->z line, but its priority is 93
    against angle's 3000 (`AGBCC_PRI=setup:+2908` matches).
 
@@ -2078,7 +2078,7 @@ Each was read from the compiler source and confirmed on a live draft.
    inline helper, loses the effect.
 
 192. **Repeat a real retry increment on one rejection edge to raise its counter's reference
-   density before jump2 merges the tail.** sub_0806F06C (0806F06C) needs its 20-attempt scan
+   density before jump2 merges the tail.** SceneActorQuery_FindNextInBox (0806F06C) needs its 20-attempt scan
    counter in r5. Replacing the rejected-X `continue` with `if (++i <= 19) goto repeat;
    return 0;`, retaining the loop's normal increment for its other rejection paths, adds
    counted references before the duplicate retry tail disappears. This removes DEBUG_NOP;
@@ -2087,7 +2087,7 @@ Each was read from the compiler source and confirmed on a live draft.
    counter-specific instance of fact 91, with no extra final instructions.
 
 193. **A real case body that exits a loop through a shared tail leaves a loop-end boundary
-   before the next case, blocking CSE's singleton-edge follow.** sub_0813D834 (0813D834)
+   before the next case, blocking CSE's singleton-edge follow.** Player_StartStatusTimer (0813D834)
    matched without its kind and scaled-offset pins with case zero written as
    `do { ...; goto store; } while (0);`, and `store:` naming the common timer store
    after the switch. cse_end_of_basic_block scans backward from case one's label;
@@ -2181,7 +2181,7 @@ file that reads `gUnk_0203B400`: of 207 matched files, 170 compile the same
 and 37 change, many of which already use a local `table = gUnk_0203B400`,
 so the original was not one universal spelling. Over the drafts: 27 better,
 51 worse, 38 the same, 1 match. Large wins left to look at: sub_080B2EEC
-18 -> 4, sub_081FF454 8 -> 4, sub_08137E28 69 -> 38,
+18 -> 4, sub_081FF454 8 -> 4, SceneActorTarget_FleeAlongRoute 69 -> 38,
 Sabata_SpawnBobbingFormation 10 -> 1. Matches that use the literal:
 #642, #643 (SceneHud_SelectUpgradeableStat), #644
 (SceneEffectSchedule_AddFromScript, with a `scaleUnlessFlagged` inline whose
@@ -2683,7 +2683,7 @@ which is exactly `10:1`. Not tested.
      that copy reaches the new register's last use, cse rewrote those last uses
      back to the old register, and the two then overlapped (an extra r7).
    * cse runs twice, and gcse copy propagation sits between the passes, so the head can
-     change and change back. In sub_0810FDDC (0810FDDC) the ROM's flag arms read a copy of
+     change and change back. In LinkScorePanel_SetRowNumber (0810FDDC) the ROM's flag arms read a copy of
      `base` (`mov r1, sb` before the compare) while the glyph call reuses the arms'
      `base << 1` through PRE. cse1 keeps the copy in the arms. gcse cprop rewrites the arms
      back to `base` (the copy is available at their start), so PRE sees one `(ashift base 1)`
@@ -2820,7 +2820,7 @@ which is exactly `10:1`. Not tested.
 
 
 237. **Branch-local symbolic constants can give a joined value the preference that priority cannot.**
-   In sub_08012B34 (08012B34), the shared dead RNG origin has three references over
+   In Debris_Spawn (08012B34), the shared dead RNG origin has three references over
    a long span and cannot naturally outrank angle. Each direction arm instead uses
    `u32 origin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;`, draws its angle,
    then sets `sampleOrigin = origin`. The distinct sources are local to their arms
@@ -2955,7 +2955,7 @@ which is exactly `10:1`. Not tested.
    to add a loop-weighted definition, raising requestedId from three references
    to five. Combine deletes the condition; a narrowed pointer identity adjusts
    its live length to 31 and priority to 3225, between competing flag priorities
-   3333 and 3125. sub_0817AEC8 similarly retains a read/set of its sine pointer
+   3333 and 3125. Sabata_SpawnImpactDebris similarly retains a read/set of its sine pointer
    under an impossible negative masked-radius test, raising references from six
    to ten. Its delayed symbolic base avoids early hoisting and REG_EQUIV doubling;
    a narrow zero extends the heading to the same priority 12000, so declaring
@@ -2973,7 +2973,7 @@ which is exactly `10:1`. Not tested.
 
 
 250. **A reused union can carry a hard-register preference between disjoint lifetimes.**
-   sub_0803198C needs the completion callback in r1 instead of r0. Use one union
+   MessageWindow_Initialize needs the completion callback in r1 instead of r0. Use one union
    for the earlier wait-field address and the later callback. A dead callback
    read beyond the mode switch makes the union canonical across the CSE block,
    preserving both definitions in one pseudo. Its first lifetime overlaps the
@@ -3020,7 +3020,7 @@ which is exactly `10:1`. Not tested.
    The guard, call, arithmetic, stores and word overlay are allocation-only forms.
 
 255. **A dead call argument can supply a copy preference without a live value across the call.**
-   sub_081A14FC needs sampleY in r3. An impossible negative-side-byte arm passes
+   Hresvelgr_PlayDefeatSequence needs sampleY in r3. An impossible negative-side-byte arm passes
    sampleY as argument four to HresvelgrMotion_CreateWithDelta, then jumps to the
    existing pulse join after the real call. The argument copy gives the needed
    preference; jump2 deletes the fallback. An explicit return changes PRE and
@@ -3084,7 +3084,7 @@ which is exactly `10:1`. Not tested.
    halves union are allocation-only phase 4 items.
 
 261. **A dead argument preference may require making the real induction cursor explicit.**
-   sub_08217430 needs the completed palette-bank pointer in r3 while its loaded
+   Palette_ApplyObjectFade needs the completed palette-bank pointer in r3 while its loaded
    base stays in r1. A negative guard over an unsigned halfword key shifted by
    five passes bank as argument four to an unreachable callback-setup call, then
    jumps past CpuFastSet. This gives bank r3 without keeping it live across the
@@ -3096,7 +3096,7 @@ which is exactly `10:1`. Not tested.
    a later fade loop is retained and explicitly marked for phase 4.
 
 262. **An aggregate hard-register conflict can be a wide pseudo's own upper word.**
-   The two-word palette-bank experiment in sub_08217430 allocated pseudo 43
+   The two-word palette-bank experiment in Palette_ApplyObjectFade allocated pseudo 43
    starting at r2, occupying r2/r3. Its low-word output needed r3, but the old
    holder lookup excluded the queried pseudo and reported an unknown blocker.
    Preserve SUBREG word offsets when recovering allocation bases and mapping

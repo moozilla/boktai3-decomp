@@ -272,7 +272,7 @@ s32 ScrollingDialogue_SetStringFromScript(void)
 s32 ScrollingDialogue_SetStringReferenceFromScript(void)
 {
     s32 i = Script_GetValue();
-    return ScrollingDialogue_SetStringArgument(i, sub_08227E9C());
+    return ScrollingDialogue_SetStringArgument(i, Script_GetStringReference());
 }
 
 s32 ScrollingDialogue_SetChoicesFromScript(void)

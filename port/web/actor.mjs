@@ -156,12 +156,12 @@ export function createActorTools(g, memory) {
 
   // ---- who drew what: OAM entries per task ----------------------------------
   // Tasks only queue their sprites; a render pass after them turns each sprite
-  // object into OAM entries (sub_08000430 for IWRAM objects,
+  // object into OAM entries (AnimSprite_QueuePiecesArm for IWRAM objects,
   // Sprite_QueueFramePieces for animated ones). Hooking those two and
   // comparing gOamCount / gPendingOamCount before and after gives every object
   // its entries; the task whose memory holds the object owns them.
   // (Projected SpriteDrawables are drawn in bulk; lib drawables() covers them.)
-  const EMITTERS = ['sub_08000430', 'Sprite_QueueFramePieces'];
+  const EMITTERS = ['AnimSprite_QueuePiecesArm', 'Sprite_QueueFramePieces'];
   const att = { ids: [], stack: [], frame: new Map(), last: new Map() };
   const G = (n) => g.types.globals[n] && g.types.globals[n].addr;
   const oam = { count: G('gOamCount'), buf: G('gOamBuffer'), pcount: G('gPendingOamCount'), pbuf: G('gPendingOamBuffer') };

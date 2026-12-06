@@ -32,6 +32,6 @@ s32 RecoilPuffPool_Init(struct RecoilPuffPool *);
 u32 RecoilPuffPool_UpdateTask(struct RecoilPuffPool *);
 u32 RecoilPuffPool_DestroyTask(struct RecoilPuffPool *);
 void RecoilPuff_Update(struct RecoilPuffSprite *);
-void sub_08237280(struct RecoilPuffPool *);
+void RecoilPuffPool_InitEntries(struct RecoilPuffPool *);
 
 #endif

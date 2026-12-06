@@ -12,7 +12,7 @@ later rejects. Narrow volatile loads provided three concrete counterexamples:
 
 | Source | Operation | Why the report was false |
 |---|---|---|
-| `src/link/serial/sub_082227D8.c:14` | Serial control register masked with `0x40` | The selected hardware bit can be set. |
+| `src/link/serial/Serial_OnReceiveInterrupt.c:14` | Serial control register masked with `0x40` | The selected hardware bit can be set. |
 | `src/lib/eeprom/Eeprom_WriteBlock.c:78,96` | EEPROM input masked with `1` | The sampled input bit can be either value. |
 | `src/lib/rtc/Rtc_ReadDataByte.c:17` | RTC input masked with `2`, then shifted right once | This extracts a real input bit. |
 
@@ -45,7 +45,7 @@ The removed sites are:
 - `src/link/wireless/connection/WirelessController_BuildPeerRosterPacket.c:47`
 - `src/objects/floor_switch/FloorSwitch_SetOccupant.c:32`
 - `src/bosses/hresvelgr/Hresvelgr_UpdateCollisionPresentation.c:137`
-- `src/link/serial/sub_082227D8.c:14`
+- `src/link/serial/Serial_OnReceiveInterrupt.c:14`
 - `src/lib/eeprom/Eeprom_WriteBlock.c:78,96`
 - `src/lib/rtc/Rtc_ReadDataByte.c:17`
 - `src/monsters/ivy/ivy.c:1197`

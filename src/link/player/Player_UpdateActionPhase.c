@@ -5,9 +5,9 @@
 
 extern void *gUnk_08E87B0C[];
 void Player_AccumulateActionCharge(struct Player *, s32);
-void sub_082420D4(struct Player *);
-s32 sub_08242D30(struct Player *);
-void sub_0823B728(struct Player *, s32);
+void Player_PushInputDirectionHistory(struct Player *);
+s32 Player_SelectInputTetherMode(struct Player *);
+void Player_ProcessCameraDriftInput(struct Player *, s32);
 void Callback_InvokeActor(struct Player *, void *);
 void Player_SynchronizeColliderState(struct Player *);
 void Player_SmoothCameraAnchor(struct Player *);
@@ -31,9 +31,9 @@ void Player_UpdateActionPhase(struct Player *p)
             if (p->statusFlags & 0x10) {
                 Player_AccumulateActionCharge(p, Charge(p->slot));
             }
-            sub_082420D4(p);
-            r = sub_08242D30(p);
-            sub_0823B728(p, r);
+            Player_PushInputDirectionHistory(p);
+            r = Player_SelectInputTetherMode(p);
+            Player_ProcessCameraDriftInput(p, r);
             Callback_InvokeActor(p, gUnk_08E87B0C[r]);
             if (p->movementVelocityLocked != 0) {
                 PlayerCue_Coordinates(p)->velocity = p->lockedVelocity;

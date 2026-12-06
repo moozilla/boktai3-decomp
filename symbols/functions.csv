@@ -2,6 +2,11 @@ addr,name,mode,confidence,source,notes
 080001B4,crt0_Init,arm,high,disasm,"Nintendo SDK crt0: set IRQ/SYS stacks, install IntrMain, call AgbMain"
 080001F0,IntrMain,arm,high,disasm,SDK interrupt dispatcher; copied to IWRAM 0x03003A60; table at 0x03003A10
 08000350,Palette_CacheObjectBankArm,arm,medium,disasm,ARM twin of Palette_CacheObjectBank (08217344); first of six ARM C functions (APCS frames) copied to IWRAM 0x03000000 by AgbMain; looks up a u16 key in a 16-entry table (0x030051F0) and otherwise appends a 32-byte palette to 0x03004DC0
+08000430,AnimSprite_QueuePiecesArm,arm,low,src-alias,
+08000E90,AnimSprite_RenderProjectedListArm,arm,low,src-alias,
+08001038,AnimSprite_RenderCameraRelativeListArm,arm,low,src-alias,
+08001120,AnimSprite_RenderFlaggedListArm,arm,low,src-alias,
+080012E0,AnimSprite_RenderOverlayListArm,arm,low,src-alias,
 0800145C,AgbMain,thumb,high,disasm,Game main entry (pointer at 0x08000344)
 08001590,Background_ClearSlots,thumb,low,src-alias,Clear the background task pointer table.
 080015AC,Background_ApplyQueuedCommands,thumb,low,src-alias,
@@ -264,6 +269,7 @@ addr,name,mode,confidence,source,notes
 0800AC00,EffectManager_Create,thumb,low,src-alias,"creates the manager's task, wires the update/destroy callbacks, and calls EffectManager_Init, tearing the task down on failure"
 0800AC44,EffectManager_SpawnParticles,thumb,low,src-alias,claims a free effect slot (of 6) and starts up to 4 particles at pos plus a random spread; with random timers; guess
 0800AFE8,EffectManager_SpawnParticlesAt,thumb,low,src-alias,like EffectManager_SpawnParticles; but each particle starts at positions[n] when that array is given (else at pos); with no random spread; guess
+0800B2F4,EffectManager_CountActiveParticles,thumb,low,src-alias,
 0800B330,EffectManager_ConvertHomingToDrift,thumb,low,src-alias,Switches active type-2 (drift-then-home) effects to type 0 and restarts their live particles; timers raised to 180
 0800B3DC,EffectParticle_UpdateNone,thumb,low,src-alias,Empty particle update; first entry of every row of the per-type particle update table gUnk_08604A78
 0800B3E0,EffectParticle_UpdateDriftAroundActor,thumb,low,src-alias,
@@ -307,7 +313,8 @@ addr,name,mode,confidence,source,notes
 0800D9FC,ScanlinePresentation_UpdateFadeOut,thumb,low,src-alias,decrements phase and on reaching zero calls the script callback and kills the task; assigned to p->fade during state 3 (fade-out)
 0800DA5C,ScanlinePresentation_Update,thumb,low,src-alias,
 0800DC38,ScanlinePresentation_Destroy,thumb,low,src-alias,
-0800E08C,ScanlinePresentation_Create,thumb,low,src-alias,"creates the task, wires its Update/Destroy callbacks, and runs setup via sub_0800DC90, killing the task on failure"
+0800DC90,ScanlinePresentation_Initialize,thumb,low,src-alias,
+0800E08C,ScanlinePresentation_Create,thumb,low,src-alias,"creates the task, wires its Update/Destroy callbacks, and runs setup via ScanlinePresentation_Initialize, killing the task on failure"
 0800E0CC,PaletteSet_BlendSourceColors,thumb,low,src-alias,Interpolates between two source palettes by the blend factor and copies the result into the entry's colors buffer; called from PaletteSet_Update/Initi
 0800E10C,PaletteSet_BlendOverlayColors,thumb,low,src-alias,Blends the current colors toward the overlay target by the overlay factor; called from PaletteSet_Update/Initialize.
 0800E130,PaletteSet_Update,thumb,low,src-alias,
@@ -318,11 +325,12 @@ addr,name,mode,confidence,source,notes
 0800E3E0,StatusScreen_GetTilePtr,thumb,low,src-alias,"computes the tilemap pointer for tile (x,y) on background bg (gUnk_03004C30); used by the digit-drawing helpers to locate tiles to write"
 0800E408,NumericDisplay_DrawPair,thumb,low,src-alias,
 0800E4DC,NumericDisplay_DrawStatusValues,thumb,low,src-alias,
-0800E5B8,StatusScreen_DrawClock,thumb,low,src-alias,match with 1 pin (values asm ip): natural alloc gives sb since values priority 625 < hours 1012 so pass 0 never sees ip; AGBCC_PRI=values:+600 / AGBCC_FORCE=values:12 -> MATCH. Not reproduced in C after tries (two pseudos; values[col]; stores via values). Same pin as sibling sub_0800F4EC
+0800E5B8,StatusScreen_DrawClock,thumb,low,src-alias,match with 1 pin (values asm ip): natural alloc gives sb since values priority 625 < hours 1012 so pass 0 never sees ip; AGBCC_PRI=values:+600 / AGBCC_FORCE=values:12 -> MATCH. Not reproduced in C after tries (two pseudos; values[col]; stores via values). Same pin as sibling NumericOverlay_DrawClock
 0800E77C,StatusScreen_RefreshDirtyDisplays,thumb,low,src-alias,called from StatusScreen_Update; redraws whichever numeric/overlay pieces s->dirty flags mark before clearing them
 0800E7D8,StatusScreen_CheckConfirm,thumb,low,src-alias,
 0800E838,StatusScreen_Close,thumb,low,src-alias,
 0800E8E0,StatusScreen_BeginClose,thumb,low,src-alias,
+0800E974,StatusScreen_PlayCloseEffect,thumb,low,src-alias,
 0800EA94,StatusScreen_WaitForClose,thumb,low,src-alias,
 0800EAF0,StatusScreen_Reveal,thumb,low,src-alias,
 0800EBB0,StatusScreen_WaitForReveal,thumb,low,src-alias,
@@ -338,10 +346,12 @@ addr,name,mode,confidence,source,notes
 0800F474,StatusScreen_Open,thumb,low,src-alias,"creates the status screen task, wires StatusScreen_Update/Destroy as its callbacks, and runs StatusScreen_Initialize with the given id"
 0800F4B8,NumericOverlay_ClearActive,thumb,low,src-alias,Clears the active numeric overlay pointer
 0800F4C4,NumericOverlay_GetTileMapPtr,thumb,low,src-alias,"Returns a pointer into gUnk_03004C30[bg]'s tilemap at column x/row y; identical helper to status_screen.c's StatusScreen_GetTilePtr, duplicated here for the over"
-0800F6B0,NumericOverlay_RefreshDisplay,thumb,low,src-alias,"Forces a full redraw by setting s->dirty to 0xf, calling the draw routine sub_0800F4EC, then clearing dirty; already referenced via the NumericOverlay"
+0800F4EC,NumericOverlay_DrawClock,thumb,low,src-alias,
+0800F6B0,NumericOverlay_RefreshDisplay,thumb,low,src-alias,"Forces a full redraw by setting s->dirty to 0xf, calling the draw routine NumericOverlay_DrawClock, then clearing dirty; already referenced via the NumericOverlay"
 0800F6E0,NumericOverlay_Update,thumb,low,src-alias,Task update callback wired via Task_SetCallbacks; just forwards to NumericOverlay_RefreshDisplay and returns its result.
 0800F6EC,NumericOverlay_Destroy,thumb,low,src-alias,"Task destroy callback wired via Task_SetCallbacks; clears gUnk_02000048, the pointer to the live overlay."
-0800F80C,NumericOverlay_Create,thumb,low,src-alias,"Allocates the 0x2C-byte task (list 9), sets its update/destroy callbacks, and runs sub_0800F6F8 to initialize with arg, killing the task and returning"
+0800F6F8,NumericOverlay_Initialize,thumb,low,src-alias,
+0800F80C,NumericOverlay_Create,thumb,low,src-alias,"Allocates the 0x2C-byte task (list 9), sets its update/destroy callbacks, and runs NumericOverlay_Initialize to initialize with arg, killing the task and returning"
 0800F850,ResultPrompt_Update,thumb,low,src-alias,
 0800F914,ResultPrompt_Destroy,thumb,low,src-alias,Task destroy callback paired with ResultPrompt_Update; closes the prompt's text window via TextWindow_Destroy.
 0800F924,ResultPrompt_Init,thumb,low,src-alias,"Sets up the result prompt's script/message/window from the active script keyword, called by ResultPrompt_Create."
@@ -418,6 +428,7 @@ addr,name,mode,confidence,source,notes
 08012858,AnimatedHazard_CreateProximity,thumb,low,src-alias,
 08012A88,AnimatedHazardManager_RetractAll,thumb,low,src-alias,Gets or creates the manager and forces every active hazard still in an attack state (<=2) into state 3 (retraction).
 08012AD0,Debris_Update,thumb,low,src-alias,
+08012B34,Debris_Spawn,thumb,low,src-alias,
 08012D08,BreakableBarrier_SetState,thumb,low,src-alias,Sets state/timer/entered flags; called from Initialize/Update/sub_0801310C as the state-transition helper
 08012D20,BreakableBarrier_ConsumeEntered,thumb,low,src-alias,"Tests and clears the one-shot entered flag, returning whether it had been set; used by Hide/Update"
 08012D3C,BreakableBarrier_SetPosition,thumb,low,src-alias,
@@ -494,6 +505,7 @@ addr,name,mode,confidence,source,notes
 08014634,ImpactParticleGroup_SpawnBouncing,thumb,low,src-alias,
 080148CC,ImpactParticleGroup_SpawnRadial,thumb,low,src-alias,
 08014C28,ImpactParticleManager_ClearActiveGroups,thumb,low,src-alias,
+08014C98,ImpactFragmentManager_ClearGlobal,thumb,low,src-alias,
 08014CA4,ImpactFragmentGroup_SpawnRadial,thumb,low,src-alias,
 08014F64,ImpactFragmentGroup_Update,thumb,low,src-alias,
 08015040,ImpactFragmentManager_Update,thumb,low,src-alias,"Task update callback for the FragmentManager: updates ImpactFragmentGroup_Update for each of 4 active entries, matching the ImpactParticleManager_Update/AnimatedP"
@@ -516,6 +528,7 @@ addr,name,mode,confidence,source,notes
 08015C90,ImpactBurst_EmitAngledBurst,thumb,low,src-alias,
 08015CF0,ImpactBurst_EmitOffset,thumb,low,src-alias,
 08015DE0,ImpactBurst_CreateFromScript,thumb,low,src-alias,
+08015F54,FadingParticleManager_ClearGlobal,thumb,low,src-alias,
 08015F60,FadingParticleGroup_Spawn,thumb,low,src-alias,draft 84%: table via gUnk_0203B400 symbol; rng pointer set at top of the i loop body (lets loop.c hoist it out of the i loop like the ROM); (u8) indices on the sine table (stops the pass-2 hoist). 35/35 insns; only the table-vs-rng priority remains (AGBCC_PRI=table:+2000 gives 8/8)
 08016118,FadingParticleGroup_Update,thumb,low,src-alias,
 08016334,FadingParticleManager_Update,thumb,low,src-alias,Task update callback (set via Task_SetCallbacks in FadingParticleManager_Create) that advances each of the 6 fading particle groups via FadingParticleGroup_Update and
@@ -552,12 +565,14 @@ addr,name,mode,confidence,source,notes
 080172D8,ScanlineWave_Destroy,thumb,low,src-alias,Destroy callback paired with ScanlineWave_Update in Task_SetCallbacks for ScanlineWave_Create; deregisters the scanline effect and clears the active-w
 080172EC,ScanlineWave_Initialize,thumb,low,src-alias,
 080173C0,ScanlineWave_Create,thumb,low,src-alias,
+08017428,Weather_Exists,thumb,low,src-alias,
 08017444,Weather_IsActive,thumb,low,src-alias,Checks weather task exists and its 0x26 flag is clear; gates Palette_ApplyFrame's weather-driven palette work
 08017468,Weather_TestFlags,thumb,low,src-alias,Trivial a&b bitmask test used by several storm-phase helpers to check flag combinations
 0801746C,Weather_SetRandomDuration,thumb,low,src-alias,"Sets s->a from s->b, optionally adding a table-driven random jitter mod s->c, clamped to a minimum of 10"
 080174B8,Weather_EnterPhase,thumb,low,src-alias,"Shared phase-transition helper: stores mode byte, resets the 0x18 timer, and sets the 0x1c active flag"
 080174C4,Weather_GetStormVolume,thumb,low,src-alias,"Computes storm ambient volume from p[0x18]/p[0x19], halved during certain game states via sub_08228DB8"
 08017510,Weather_UpdateTilemapScroll,thumb,low,src-alias,
+08017684,Weather_InitParticles,thumb,low,src-alias,
 08017700,Weather_ClearEffects,thumb,low,src-alias,"Iterates the 32-entry effect slot array and calls Effect_Remove on any active slot, clearing it"
 08017730,WeatherParticles_Update,thumb,low,src-alias,
 080177AC,Weather_SpawnTerrainParticles,thumb,low,src-alias,
@@ -634,7 +649,7 @@ addr,name,mode,confidence,source,notes
 08019BCC,SpritePool_SetFrame,thumb,low,src-alias,Sets the slot's frame field (u16 at +0x1c) when the pool is active; called by ImpactFragment_Spawn with the spawn frame
 08019BE4,SpritePool_SetPalette,thumb,low,src-alias,
 08019C00,SpritePool_SetPosition,thumb,low,src-alias,Copies a position struct into the slot (+0x28) when the pool is active; called by ImpactFragment_Spawn with the particle's spawn position
-08019C1C,SpritePool_StartAnimation,thumb,low,src-alias,Starts a script-driven animation on the slot via ScriptProc_Start and Anim_SetSequence; used by debris particle spawning (sub_08012B34)
+08019C1C,SpritePool_StartAnimation,thumb,low,src-alias,Starts a script-driven animation on the slot via ScriptProc_Start and Anim_SetSequence; used by debris particle spawning (Debris_Spawn)
 08019C64,SpritePool_SetAnimationFrame,thumb,low,src-alias,
 08019C9C,SpritePool_AdvanceAnimation,thumb,low,src-alias,
 08019DC0,SpritePool_Activate,thumb,low,src-alias,
@@ -696,6 +711,8 @@ addr,name,mode,confidence,source,notes
 0801B5B4,TransformMarker_SetTypeFromTable,thumb,low,src-alias,"Sets a marker's slot index and looks up its type/graphic byte from a table, clearing two trailing fields; used when SelectionMenu_AdvanceChoice sets u"
 0801B5C8,TransformMarker_ClearVector,thumb,low,src-alias,"Zeroes an 8-byte position/velocity field of a marker record, shared helper used while initializing it for SelectionMenu and Transformation_Reveal"
 0801B5DC,TransformMarker_CopyVector,thumb,low,src-alias,"Copies an 8-byte position/velocity field from a source marker record into another, paired with TransformMarker_ClearVector during marker setup"
+0801B600,Transformation_ComputeResultEquipment,thumb,low,src-alias,
+0801B700,Transformation_ApplyResult,thumb,low,src-alias,
 0801B960,Transformation_ReportResult,thumb,low,src-alias,
 0801BA0C,Transformation_Charge,thumb,low,src-alias,
 0801BAA8,Transformation_Reveal,thumb,low,src-alias,
@@ -711,6 +728,7 @@ addr,name,mode,confidence,source,notes
 0801C1A0,ResultGame_SetTrackingVisibility,thumb,low,src-alias,Shows the tracking cursor and hides the press-button icon (two paired flag fields) when entering ResultGame_TrackTarget's tracking phase
 0801C1C4,ResultGame_SetPressVisibility,thumb,low,src-alias,Hides the tracking cursor and shows the press-button icon when entering the timed-press phase (ResultGame_TimedPress / ResultTutorial_InitializePressD
 0801C1E8,ResultMenu_SendCommand,thumb,low,src-alias,
+0801C24C,ResultMenu_UpdateDisplay,thumb,low,src-alias,
 0801C5AC,ResultMenu_DestroyGraphics,thumb,low,src-alias,
 0801C5E4,ResultMenu_UpdateIntro,thumb,low,src-alias,Per-frame callback set as the initial ResultMenu phase; runs one-time setup via ResultMenu_IsPhaseStart then counts frames before scheduling ResultMen
 0801C650,ResultMenu_Countdown,thumb,low,src-alias,
@@ -882,8 +900,13 @@ addr,name,mode,confidence,source,notes
 08022590,SceneActors_RequestContactPoolClear,thumb,low,src-alias,requests a clear of the active actor's contact pool (p->contactPool) if one is set
 080225B4,SceneActors_AddHealthCost,thumb,low,src-alias,
 08022600,SceneActors_AddResourceCost,thumb,low,src-alias,
+08022624,SceneActors_FindPlayerInBox,thumb,low,src-alias,
+08022694,SceneActors_SpawnGrabParticles,thumb,low,src-alias,
+08022790,SceneActors_SpawnSparkBurst,thumb,low,src-alias,
+08022878,SceneActors_SpawnRadialBurst,thumb,low,src-alias,
 08022A48,SceneActors_SpawnAmbientParticlePair,thumb,low,src-alias,"spawns two ambient particles with angle/count/speed drawn from the shared RNG table, mirroring SceneActors_SpawnAmbientParticle"
 08022AF4,SceneActors_StopBackgroundFlash,thumb,low,src-alias,ends the actor's background flash effect (p->a) and clears its active flag (p->b); called from many actor command handlers
+08022B18,SceneActors_HandleDamageReaction,thumb,low,src-alias,
 08022D24,SceneActorState_StepTableByte,thumb,low,src-alias,
 08022D68,SceneActorState_StepTableByKind,thumb,low,src-alias,
 08022DBC,SceneActorState_SelectReactionPhase,thumb,low,src-alias,
@@ -917,8 +940,10 @@ addr,name,mode,confidence,source,notes
 08023EC0,SceneActorState_UpdateVariantActionPlayback,thumb,low,src-alias,Selects variant animation 3 or 4 and handles completion with a 60 tick delay
 08023F34,SceneActorState_PlayAnimation5ThenAdvance,thumb,low,src-alias,Plays animation 5 then resets the timer and enters phase 3
 08023F98,SceneActorState_EnterPhase6AndResetAnimation,thumb,low,src-alias,Enters phase 6 and invokes the actor callback with animation 9 before clearing animation and action flags
+08023FE8,SceneActorState_ScanForPlayerAhead,thumb,low,src-alias,
 0802429C,SceneActorState_PlayAnimation7ThenRecover,thumb,low,src-alias,Plays animation 7 while vulnerable then resets to idle with a conditional 90 tick delay
 08024334,SceneActorState_PlayAnimation8ThenRecover,thumb,low,src-alias,Plays animation 8 while vulnerable then resets to idle with a conditional 30 tick delay
+080243CC,SceneActorState_WaitThenCheckEscape,thumb,low,src-alias,
 08024440,SceneActorState_PlayAnimation10ThenRecover,thumb,low,src-alias,Plays animation 10 while vulnerable then resets to idle with a conditional 30 tick delay
 080244D8,SceneActorState_PlayAnimation11ThenRecover,thumb,low,src-alias,Plays animation 11 while vulnerable then resets to idle with a conditional 30 tick delay
 08024570,SceneActorState_PlayVariantAnimation12ThenRecover,thumb,low,src-alias,Selects animation 3 or 12 and either holds state 3 playback or returns to idle with a conditional 90 tick delay
@@ -964,6 +989,7 @@ addr,name,mode,confidence,source,notes
 08026DE0,SceneActors_UpdateShrinkingReaction,thumb,low,src-alias,Reaction callback that selects directional graphics and reduces both scale bounds toward zero
 08026EB4,SceneActors_UpdateKnockbackReaction,thumb,low,src-alias,Reaction callback that reduces scale bounds and applies brief directional movement before finishing
 08026FF0,Count_UpdateSwayReaction,thumb,low,src-alias,Tentative: applies a timed hit sway and restores the directional callback
+08027214,SceneActors_UpdateDeathReaction,thumb,low,src-alias,
 080277B8,SceneActors_UpdateStationaryReaction,thumb,low,src-alias,Reaction callback that clears movement fields and resets scale bounds and variant
 08027824,SceneActors_UpdateDirectionalTurn,thumb,low,src-alias,Turns toward the saved angle in eight-unit steps while maintaining a directional animation
 0802797C,SceneActors_UpdateEightDirectionTurn,thumb,low,src-alias,Turns toward the saved angle while maintaining an eight-direction animation
@@ -988,8 +1014,9 @@ addr,name,mode,confidence,source,notes
 08028E18,Count_TriggerBackgroundFlash,thumb,low,src-alias,Reads two script keywords to pick immediately between three BackgroundFlash_* effects on the vampire's handle
 08028E6C,Count_TryQueueCommand,thumb,low,src-alias,"Queues command 1 with a caller-supplied argument on the idle vampire task, gated by a frame-rate throttle; returns success"
 08028EC0,Count_QueueDefaultCommand,thumb,low,src-alias,Picks command 3/1/2 from the same two script keywords as Count_TriggerBackgroundFlash but defers it via the command/argument fields instead of actin
-08028F24,Count_Init,thumb,low,src-alias,Init callback wired up by Count_Create via Task_SetCallbacks; runs the vampire's sprite/anim/collider setup helpers
+08028F24,Count_Update,thumb,low,src-alias,Init callback wired up by Count_Create via Task_SetCallbacks; runs the vampire's sprite/anim/collider setup helpers
 08028F48,Count_Destroy,thumb,low,src-alias,"Destroy callback wired up by Count_Create via Task_SetCallbacks; tears down the vampire's collider, anim and scene-actor entry"
+08028F78,Count_InitFromScript,thumb,low,src-alias,
 08029798,Count_Create,thumb,medium,gcl-name,name from GCL key D972 ヴァンパイア (Vampire); registry callback
 080297E8,NidhoggrDuel_RemoveSprite,thumb,low,src-alias,Removes the actor sprite during destruction; actor identity is tentative
 080297FC,NidhoggrDuel_SetAnimation,thumb,low,src-alias,Sets the animation sequence and speed with optional playback restart
@@ -1232,6 +1259,7 @@ addr,name,mode,confidence,source,notes
 080317D8,MessageWindow_UpdateImmediatePlayback,thumb,low,src-alias,Immediate playback callback processes up to four text steps before selecting a completion callback
 08031840,MessageWindow_Update,thumb,low,src-alias,Runs text choice procedures and the active playback callback; updates portrait and window positions
 08031964,MessageWindow_OnDestroy,thumb,low,src-alias,Destruction callback removes animation and sprite resources and clears the singleton pointer
+0803198C,MessageWindow_Initialize,thumb,low,src-alias,
 08031D40,MessageWindow_Create,thumb,low,src-alias,Returns the existing singleton or creates and initializes its dialogue task with update and cleanup callbacks
 08031D90,MessageWindow_GetTextBounds,thumb,low,src-alias,Copies the text rectangle into four output values for choice menu placement
 08031DBC,MessageWindow_GetNumberWidth,thumb,low,src-alias,Returns the decimal character width of an indexed numeric substitution including its sign
@@ -1305,6 +1333,7 @@ addr,name,mode,confidence,source,notes
 0803381C,TextWindow_Clear,thumb,low,src-alias,Blanks the window rectangle and switches to the idle callback
 0803384C,TextWindow_StopPlayback,thumb,low,src-alias,Switches the window to the idle callback without clearing its rectangle
 0803386C,TextWindow_SetScript,thumb,low,src-alias,
+080338A8,TextWindow_SetScriptSequence,thumb,low,src-alias,
 08033924,TextWindow_Refresh,thumb,low,src-alias,
 0803398C,TextWindow_SetText,thumb,low,src-alias,
 080339B8,TextWindow_SetBounds,thumb,low,src-alias,
@@ -1349,6 +1378,7 @@ addr,name,mode,confidence,source,notes
 0803441C,WirelessController_UpdatePeerRosterSend,thumb,low,src-alias,Rebuilds a changed peer roster and starts its NI transmission when eligible
 0803451C,WirelessController_PollPeerRosterSend,thumb,low,src-alias,Handles NI send completion or failure and records affected peer slots
 080345D8,WirelessController_OnLinkEvent,thumb,low,src-alias,Registered link event callback that updates peer masks and controller operations
+080347D8,WirelessController_OnChildLinkEvent,thumb,low,src-alias,
 080349F0,WirelessController_OnReceiveRequest,thumb,low,src-alias,Registered communication callback that issues the RFU receive request
 080349FC,WirelessController_RequestReceiveIfCreated,thumb,low,src-alias,
 08034A14,WirelessController_ClearOperationEntryFlag,thumb,low,src-alias,Clears the pending operation entry byte at offset 0x32
@@ -1387,6 +1417,9 @@ addr,name,mode,confidence,source,notes
 08035864,Wireless_OnChildUniSessionEvent,thumb,low,src-alias,Child UNI event callback handling packet exchange and disconnect or error transitions
 08035958,Wireless_OnParentUniSendComplete,thumb,low,src-alias,Parent send callback collecting DRAC acknowledgements before requesting reception
 080359BC,Wireless_OnChildUniClockEvent,thumb,low,src-alias,Provisional child UNI callback restoring clock ownership for command 0x27 or requesting reception
+080359E4,Wireless_StartParentUniSession,thumb,low,src-alias,
+08035B98,Wireless_StartChildUniSession,thumb,low,src-alias,
+08035CD0,Wireless_ClearSlotsIfParent,thumb,low,src-alias,
 08035CE8,Wireless_PublishLocalInput,thumb,low,src-alias,Operation handler storing local input with validity bit 0x2000 and marking input ready
 08035D20,Wireless_PublishLocalInputAlternate,thumb,low,src-alias,Identical alternate operation handler storing valid local input and marking it ready
 08035D58,Wireless_OnParentNiSessionEvent,thumb,low,src-alias,Parent NI event callback handling peer loss and transfer synchronization and errors
@@ -1471,6 +1504,8 @@ addr,name,mode,confidence,source,notes
 080379D8,WirelessPeerMenu_UpdateResetAfterErrorNotice,thumb,low,src-alias,Shows the peer menu notice during the reset after error operation
 08037A0C,WirelessPeerMenu_UpdateExit,thumb,low,src-alias,Signals wireless shutdown then starts a screen transition and calls the exit script.
 08037A6C,WirelessPeerMenu_UpdateConnectionState,thumb,low,src-alias,Maps changes in wireless controller status to menu states and resets entry timing.
+08037B20,WirelessPeerMenu_Update,thumb,low,src-alias,
+08037B6C,WirelessPeerMenu_Destroy,thumb,low,src-alias,
 08037BB8,WirelessPeerPanel_Initialize,thumb,low,src-alias,Loads resources and initializes both peer displays plus text windows and link indicator
 08037D80,WirelessPeerPanel_Create,thumb,low,src-alias,Allocates the panel task and installs its update and cleanup callbacks before initialization
 08037DC0,WirelessExchange_Get,thumb,low,src-alias,Returns the global wireless exchange context
@@ -1587,6 +1622,7 @@ addr,name,mode,confidence,source,notes
 0803BAF4,ScenePool_ResetProximityContact,thumb,low,src-alias,Clears the contact timer and flag in the actor's proximity collider
 0803BB04,ScenePool_InitActorBounds,thumb,low,src-alias,Initializes actor bounds from the player with kind-specific padding or uses default bounds
 0803BBE4,ScenePool_InitActorAppearance,thumb,low,src-alias,Applies kind-specific actor configuration and initializes its bounds and drawable
+0803BC88,ScenePool_InitActorFromEntry,thumb,low,src-alias,
 0803C008,ScenePool_ReleaseActorSlot,thumb,low,src-alias,Clears the entry's active bit and releases actor resources before marking its slot free
 0803C070,ScenePool_UpdateProximityCooldown,thumb,low,src-alias,Counts down the cooldown while clearing contact state then reports whether contact is present
 0803C0A4,ScenePool_UpdateProximityCollider,thumb,low,src-alias,Updates the embedded proximity collider using the actor's integer world position
@@ -1597,9 +1633,11 @@ addr,name,mode,confidence,source,notes
 0803C90C,ScenePool_GetRegistryBucketIndex,thumb,low,src-alias,Registry hash callback that selects one of sixteen buckets from key bits 16 through 19
 0803C914,ScenePool_RegisterEntry,thumb,low,src-alias,Initializes the entry's registry node with its resolved resource key and inserts it into the manager registry
 0803C940,WirelessObj_ApplyKnockback,thumb,low,src-alias,
+0803CB40,WirelessObj_OnHitVolumeContact,thumb,low,src-alias,
 0803CC78,ScenePool_OnProximityContact,thumb,low,src-alias,Proximity collider callback that copies the contact halfword into the owning actor's contact timer
 0803CC90,WirelessObj_InitCollisionVolumes,thumb,low,src-alias,
 0803CDF0,ScenePool_ParseEntryParameters,thumb,low,src-alias,
+0803CEE8,ScenePool_InitializeActor,thumb,low,src-alias,
 0803D1AC,ScenePool_DestroyActorSlot,thumb,low,src-alias,Releases an inline actor slot's resources and resets its handle during manager destruction
 0803D1E8,ScenePool_ReadActorBounds,thumb,low,src-alias,
 0803D210,ScenePool_IsEntryInSpawnBand,thumb,low,src-alias,Tests whether the entry origin lies 100–200 units outside the selected side's actor bounds
@@ -2590,6 +2628,7 @@ addr,name,mode,confidence,source,notes
 0805F8D8,SceneItemValue_GetConsumableBaseValue,thumb,low,src-alias,
 0805F8E8,SceneItemValue_CalculateConsumable,thumb,low,src-alias,
 0805F900,Shop_PrepareEquipmentDescriptor,thumb,low,src-alias,Empty hook called with equipment descriptors during description display and purchase; preparation role is tentative
+0805F904,Shop_ShowEquipmentDescription,thumb,low,src-alias,
 0805FA6C,Shop_ShowItemDescription,thumb,low,src-alias,
 0805FBF0,Shop_ShowConsumableDescription,thumb,low,src-alias,
 0805FD20,Shop_PopulateEquipmentGrid,thumb,low,src-alias,
@@ -2886,9 +2925,11 @@ addr,name,mode,confidence,source,notes
 0806BE84,SceneSteeringActor_Appear,thumb,low,src-alias,
 0806C044,SceneSteeringActor_AppearIdle,thumb,low,src-alias,
 0806C204,SceneSteeringActor_BobInPlace,thumb,low,src-alias,
+0806C3A0,SceneSteeringActor_FlyTowardTarget,thumb,low,src-alias,
 0806C708,SceneSteeringActor_DestroySlot,thumb,low,src-alias,
 0806C7B0,SceneSteeringActor_CreateTravelActor,thumb,low,src-alias,
 0806CA3C,SceneSteeringActor_CreateBobbingActor,thumb,low,src-alias,
+0806CCC8,SceneSteeringActor_LaunchBobbingTowardTarget,thumb,low,src-alias,
 0806CD68,SceneSteeringActor_RequestRemovalAll,thumb,low,src-alias,
 0806CDC0,SceneSteeringActor_UpdatePool,thumb,low,src-alias,
 0806CE24,SceneSteeringActor_DestroyPool,thumb,low,src-alias,
@@ -2921,8 +2962,10 @@ addr,name,mode,confidence,source,notes
 0806E690,SceneGrid_ScanRows,thumb,low,src-alias,
 0806E7CC,SceneGrid_ScanColumns,thumb,low,src-alias,
 0806E900,SceneGrid_ScanTerrainDirection,thumb,low,src-alias,
+0806EB70,SceneGrid_FindPathStep,thumb,low,src-alias,
 0806EF04,SceneLifecycle_ResetSubsystems,thumb,low,src-alias,
 0806EFB8,SceneActorQuery_FindInRectangle,thumb,low,src-alias,advances the actor cursor through up to 20 candidates; returns a living actor inside an X/Z rectangle
+0806F06C,SceneActorQuery_FindNextInBox,thumb,low,src-alias,
 0806F140,SceneActorQuery_FindPlayerInBounds,thumb,low,src-alias,
 0806F1B0,SceneTilemap_GetWrappedCell,thumb,low,src-alias,
 0806F1D0,SceneTilemap_FillRectangle,thumb,low,src-alias,
@@ -2971,6 +3014,7 @@ addr,name,mode,confidence,source,notes
 080706DC,SceneActorRegistry_ResetCategoryControl,thumb,low,src-alias,
 080707EC,SceneActorRegistry_RestoreScriptActorFieldAA,thumb,low,src-alias,
 08070834,SceneActorRegistry_RequestScriptState,thumb,low,src-alias,
+08070910,SceneActorRegistry_HaltPlacementFlaggedActors,thumb,low,src-alias,
 08070A40,SceneActorRegistry_SetScriptActorMovementMode,thumb,low,src-alias,
 08070A90,SceneActorRegistry_SetMovementModesFromScript,thumb,low,src-alias,
 08070B1C,SceneActorRegistry_ResetEligibleCategoryState,thumb,low,src-alias,
@@ -3592,6 +3636,7 @@ addr,name,mode,confidence,source,notes
 080A9970,Centipede_InitSegmentUpdateState,thumb,low,src-alias,Sets the segment update control byte to one; interpretation is tentative
 080A9988,Centipede_ShiftSegmentTrail,thumb,low,src-alias,Every few ticks passes each active segment position to the next segment's previous-position slot starting from the owner object position
 080A9AA0,ActorTrail_ApplyAngularOffsets,thumb,low,src-alias,
+080A9BD8,Centipede_InterpolateSegmentPositions,thumb,low,src-alias,
 080A9DB0,Centipede_UpdateSegmentPositions,thumb,low,src-alias,
 080AA024,Centipede_ResetSegmentPositions,thumb,low,src-alias,Copies the supplied position into both position fields of every segment
 080AA078,Centipede_InitCollision,thumb,low,src-alias,Initializes the actor body and attack colliders with their respective callbacks
@@ -3602,6 +3647,7 @@ addr,name,mode,confidence,source,notes
 080AA5D8,ActorTrail_RemoveAllSegments,thumb,low,src-alias,
 080AA688,Centipede_RemoveSegmentColliders,thumb,low,src-alias,
 080AA724,Centipede_AdvanceMotionPhase,thumb,low,src-alias,Adds four to the motion phase when the supplied condition is true
+080AA744,Centipede_ScatterSegmentOffsets,thumb,low,src-alias,
 080AA8C4,Centipede_AlignSegmentsToTerrain,thumb,low,src-alias,
 080AAA90,Centipede_UpdateSegmentImpulses,thumb,low,src-alias,
 080AABEC,Centipede_EnterHitReaction,thumb,low,src-alias,Consumes a pending reaction flag and resets actor state with a 180-frame timer; interpretation is tentative
@@ -4188,6 +4234,7 @@ addr,name,mode,confidence,source,notes
 080F2B94,Ivy_WaitForSecondaryActionCompletion,thumb,low,src-alias,Advances after the secondary action callback reports completion twice
 080F2BE4,PhaseObject_GrowCountdown,thumb,low,src-alias,Grow the countdown every fourth tick until its limit; then queue PhaseObject_TickCountdown.
 080F2C34,PhaseObject_TickCountdown,thumb,low,src-alias,
+080F2D00,PhaseObject_WaitForActionCompletions,thumb,low,src-alias,
 080F2D50,PhaseObject_ApproachTarget,thumb,low,src-alias,
 080F2E6C,PhaseObject_EndApproachPause,thumb,low,src-alias,
 080F2F24,PhaseObject_QueueScatterAfterActions,thumb,low,src-alias,Count completed phase actions and queue the scatter transition after two completions.
@@ -4415,9 +4462,13 @@ addr,name,mode,confidence,source,notes
 08100C18,MovingPlatform_EmitMovementTrail,thumb,low,src-alias,
 08100F28,MovingPlatform_IsWithinRoutePointBounds,thumb,high,src-alias,Compares the current route point to a world position using separate unsigned X and Z distance limits
 08100F60,MovingPlatform_StepTowardTarget,thumb,low,src-alias,
+0810103C,MovingPlatform_UpdatePlayerFollowTarget,thumb,low,src-alias,
+08101094,MovingPlatform_IsMovementBlockedByTether,thumb,low,src-alias,
 081010DC,MovingPlatformActor_InitMovementHooks,thumb,low,src-alias,
 081010E0,MovingPlatform_UpdateVerticalTravel,thumb,low,src-alias,
+081012EC,MovingPlatform_UpdateTravelToTarget,thumb,low,src-alias,
 08101340,MovingPlatform_UpdateMovementSound,thumb,low,src-alias,
+08101500,MovingPlatform_NudgePlayerAndTether,thumb,low,src-alias,
 08101550,MovingPlatform_IsPlayerWithinContactBounds,thumb,low,src-alias,
 081015EC,MovingPlatform_UpdateContactTrigger,thumb,low,src-alias,
 08101810,MovingPlatform_ApplyVerticalImpulseAndJitter,thumb,low,src-alias,
@@ -4470,9 +4521,12 @@ addr,name,mode,confidence,source,notes
 081041F0,LootDepositPool_RemoveStatusFlags,thumb,low,src-alias,
 08104204,LootDepositPool_TestStatusFlags,thumb,low,src-alias,Tests whether any requested status bits are set on a pooled object
 08104220,LootDepositPool_Allocate,thumb,low,src-alias,Claims and clears one of four inline 0x184-byte slots and records its index
+08104280,LootDepositCallbackPool_FindByHealthDisplay,thumb,low,src-alias,
 081042DC,LootDeposit_CallMemberScript,thumb,low,src-alias,
 08104350,LootDeposit_CreateFromScript,thumb,low,src-alias,
+08104748,LootDepositCallbackPool_UpdateHitFlash,thumb,low,src-alias,
 081047B0,LootDepositPool_OnStateNoOp,thumb,low,src-alias,
+081047B4,LootDepositCallbackPool_UpdateIdleState,thumb,low,src-alias,
 0810480C,LootDeposit_UpdateMemberProximity,thumb,low,src-alias,
 081049F0,LootDeposit_UpdateMemberSway,thumb,low,src-alias,
 08104B64,LootDeposit_UpdateMemberFall,thumb,low,src-alias,
@@ -4552,23 +4606,31 @@ addr,name,mode,confidence,source,notes
 08108B90,CallbackTask_Finish,thumb,low,src-alias,
 08108BF0,LinkHandshake_UpdateRestartState,thumb,low,src-alias,State callback that resets serial communication once before returning to connection detection
 08108C20,SlotMonitor_PollResult,thumb,low,src-alias,
+08108C94,LinkHandshake_UpdateSearch,thumb,low,src-alias,
 08108E5C,CallbackTask_Update,thumb,low,src-alias,
 08108EA4,LinkHandshake_OnDestroy,thumb,low,src-alias,Task destruction callback that shuts down unfinished serial communication and clears the singleton
 08108EC0,LinkConnection_SetRetryOptions,thumb,low,src-alias,Sets option bit zero and selects a 30 or 120 frame interval; retry interpretation is tentative
 08108EF0,SlotMonitor_Initialize,thumb,low,src-alias,
+08108FB4,SlotMonitor_Create,thumb,low,src-alias,
 08109020,LinkConnection_SetCallbacks,thumb,low,src-alias,Stores callback context and two callbacks on the active connection task
 08109040,SelectionSlots_ClearValue,thumb,low,src-alias,
 08109090,LinkSession_ClearFirstPlayerKind,thumb,low,src-alias,
+081090E0,LinkSession_AddPlayerKind,thumb,low,src-alias,
 08109134,LinkSession_CountPlayerKind,thumb,low,src-alias,
+08109184,LinkSession_CountPlayerKindFromScript,thumb,low,src-alias,
+081091AC,LinkSession_GetLocalPlayerFromScript,thumb,low,src-alias,
 081091E4,LinkSession_IncrementCounter,thumb,low,src-alias,
 08109224,LinkSession_IncrementAlternateCounter,thumb,low,src-alias,
+08109264,LinkSession_ClearSlotValueFromScript,thumb,low,src-alias,
 081092F0,LinkSession_SetSelectionResponse,thumb,low,src-alias,Stores a response at offset 0x24 when session state is active and signals the link layer; response meaning is tentative
+08109324,LinkSession_SetFlag25,thumb,low,src-alias,
 08109340,LinkSession_SetCancelRequest,thumb,low,src-alias,Sets the session byte used when the caller begins cancellation; interpretation is tentative
 08109358,LinkSession_RequestHandshakeStart,thumb,low,src-alias,Sets the first handshake request flag as the caller waits for state 0x19; interpretation is tentative
 08109374,LinkSession_RequestHandshakeContinue,thumb,low,src-alias,Sets the next handshake request flag before waiting for state 0x1B; interpretation is tentative
 08109390,LinkSession_RequestHandshakeFinish,thumb,low,src-alias,Sets the final request flag after the caller completes its result display; interpretation is tentative
 081093AC,LinkSession_SetMenuRequest,thumb,low,src-alias,Stores the request byte shared by menu closing and session transitions; interpretation is tentative
 081093C4,LinkSession_NotifyMenuClosed,thumb,low,src-alias,Sets the completion flag after the caller clears graphics and closes its menu
+081093DC,LinkSession_IsFinished,thumb,low,src-alias,
 081093FC,LinkSession_CallPositionScript,thumb,low,src-alias,
 08109464,LinkSession_GetSessionState,thumb,low,src-alias,Returns the session state byte at offset 0x1C or zero when absent
 08109480,LinkSession_GetSlotValues,thumb,low,src-alias,
@@ -4601,6 +4663,7 @@ addr,name,mode,confidence,source,notes
 08109DF8,ScriptPanel_PollSelection,thumb,low,src-alias,
 08109E98,ScriptPanel_WaitForSelectionData,thumb,low,src-alias,
 08109F1C,LinkMenu_WaitForReadyPeers,thumb,low,src-alias,
+0810A304,LinkMenu_ExchangeSessionRecords,thumb,low,src-alias,
 0810A3E0,SessionMenu_WaitForSelection,thumb,low,src-alias,
 0810A448,LinkMenu_UpdateSelection,thumb,low,src-alias,
 0810A540,LinkMenu_WaitSelectionMode,thumb,low,src-alias,
@@ -4631,15 +4694,21 @@ addr,name,mode,confidence,source,notes
 0810B8A8,SessionMenu_Destroy,thumb,low,src-alias,
 0810B914,LinkSession_Create,thumb,low,src-alias,
 0810BB0C,SessionMenu_InvokeCallback,thumb,low,src-alias,
+0810BB4C,LinkSelection_AddKnockout,thumb,low,src-alias,
+0810BB90,LinkSelection_AddDefeat,thumb,low,src-alias,
 0810BBD4,LinkSelection_UpdateParticipantScores,thumb,low,src-alias,
+0810BD34,LinkSelection_ResetRoundState,thumb,low,src-alias,
 0810BD8C,SlotState_ResetInactiveMode,thumb,low,src-alias,
 0810BDB4,LinkPanel_SetTimeFromScript,thumb,low,src-alias,
 0810BE0C,SlotText_CopySelectedString,thumb,low,src-alias,
 0810BE58,LinkPanel_GetValueFromScript,thumb,low,src-alias,
 0810BE98,LinkPanelSlots_InitBackgroundResources,thumb,low,src-alias,Loads script resources and configures background layers and palette data
 0810BEF8,SlotMenu_CreateTextWindows,thumb,low,src-alias,
+0810BF60,SlotMenu_ClearTextWindows,thumb,low,src-alias,
 0810BF94,SlotMenu_InitializeEntryValues,thumb,low,src-alias,
 0810BFD8,SceneMenu_InitializeDisplay,thumb,low,src-alias,
+0810C0BC,LinkPanel_InitAnimationPositions,thumb,low,src-alias,
+0810C128,LinkPanel_StepAnimation,thumb,low,src-alias,
 0810C14C,LinkPanelSlots_HideAnimations,thumb,low,src-alias,Sets the hidden flag on all seven embedded animations
 0810C168,LinkPanelSlots_RemoveAnimations,thumb,low,src-alias,Removes all seven embedded animations during cleanup
 0810C184,LinkPanel_SelectActiveAnimation,thumb,low,src-alias,
@@ -4683,11 +4752,13 @@ addr,name,mode,confidence,source,notes
 0810D3A0,LinkRecordPanel_InitializeFromScript,thumb,low,src-alias,Two-player record panel with shared preview models and a delayed exit.
 0810D4FC,LinkRecordPanel_Create,thumb,low,src-alias,Two-player record panel with shared preview models and a delayed exit.
 0810D548,Registry30AC_ResetInstance,thumb,low,src-alias,
+0810D554,LinkRecordPanel_Close,thumb,low,src-alias,
 0810D590,RecordPanel_LoadBackground,thumb,low,src-alias,Loads the menu background resource and copies its palette into palette staging memory
 0810D5EC,Bg_GetWrappedTilemapEntry,thumb,low,src-alias,Returns a tilemap entry pointer with both coordinates wrapped to a 32 by 32 tile grid
 0810D60C,PanelText_DrawDecimal,thumb,low,src-alias,
 0810D654,RecordPanel_SetSelectedDisplayResource,thumb,low,src-alias,Looks up the selected entry value and assigns its offset resource ID to a display object
 0810D688,RecordPanel_DrawTime,thumb,low,src-alias,
+0810D760,SelectionPanel_CreateTextWindows,thumb,low,src-alias,
 0810D8F4,RecordPanel_RefreshEntryLabels,thumb,low,src-alias,
 0810D9B0,RecordPanel_ShowName,thumb,low,src-alias,
 0810DA38,SelectionPanel_ClearTextWindows,thumb,low,src-alias,Record selection menu with preview; two pages and confirm/cancel scripts.
@@ -4729,6 +4800,10 @@ addr,name,mode,confidence,source,notes
 0810F0A0,RecordMenu_LoadPlayerSprites,thumb,low,src-alias,
 0810F1FC,LinkLobbyPanel_HideSprites,thumb,low,src-alias,Sets the hide flag on nine panel sprites and both five-sprite groups
 0810F238,LinkLobbyPanel_RemoveSprites,thumb,low,src-alias,Removes the panel's nine primary animation objects
+0810F254,LinkLobbyPanel_ShowDialogue,thumb,low,src-alias,
+0810F264,LinkLobbyPanel_OnIdle,thumb,low,src-alias,
+0810F268,LinkLobbyPanel_RunExitScript,thumb,low,src-alias,
+0810F2B8,LinkLobbyPanel_RunCompletionScript,thumb,low,src-alias,
 0810F2DC,SceneTask_UpdateTextDelay,thumb,low,src-alias,
 0810F348,RecordMenu_UpdateSelection,thumb,low,src-alias,
 0810F544,RecordMenu_UpdateRecords,thumb,low,src-alias,
@@ -4741,16 +4816,21 @@ addr,name,mode,confidence,source,notes
 0810F868,LinkScorePanel_LoadBackground,thumb,low,src-alias,Loads script resources and configures background layers and palette data; score panel identity is tentative
 0810F8D8,LinkScorePanel_CreateTextWindows,thumb,low,src-alias,Creates eight text windows at fixed panel positions
 0810F990,LinkScorePanel_RefreshPlayerName,thumb,low,src-alias,Refreshes the name window from the selected link player's session record
+0810FA0C,LinkScorePanel_ClearTextWindows,thumb,low,src-alias,
 0810FA2C,LinkScorePanel_InitGlyphFrames,thumb,low,src-alias,Sets the initial label frame and eighteen digit frame IDs
 0810FA54,RecordList_InitializeSprites,thumb,low,src-alias,
+0810FADC,LinkScorePanel_PositionWidgets,thumb,low,src-alias,
 0810FC90,LinkMenu_LoadSelectionSprite,thumb,low,src-alias,
 0810FD90,LinkScorePanel_HideSprites,thumb,low,src-alias,Sets the hide flag on eighteen panel sprites and the five-sprite auxiliary group
 0810FDC0,LinkScorePanel_RemoveSprites,thumb,low,src-alias,Removes eighteen panel animation objects
+0810FDDC,LinkScorePanel_SetRowNumber,thumb,low,src-alias,
 0810FEDC,LinkScorePanel_SetNumber,thumb,low,src-alias,Converts a value into four decimal digit frames in the selected display row
 0810FF8C,LinkMenu_DrawRandomizedFourDigitNumber,thumb,low,src-alias,
 08110024,LinkScorePanel_UpdateRollingNumber,thumb,low,src-alias,Plays a sound on alternate timer ticks and updates the number while its countdown is active
 08110064,LinkScorePanel_UpdateNumberReveal,thumb,low,src-alias,Decrements the reveal countdown and displays the final value with a sound when it expires
 081100A0,LinkScorePanel_UpdateDisplayedScore,thumb,low,src-alias,
+08110128,LinkScorePanel_Exit,thumb,low,src-alias,
+08110164,LinkScorePanel_RunCompletionScript,thumb,low,src-alias,
 08110188,LinkScorePanel_OnWaitSessionReady,thumb,low,src-alias,State callback that initializes a waiting prompt and advances when the link session reaches state 0x19
 0811024C,SaveMenu_UpdateSaveDelay,thumb,low,src-alias,Shows the saving message and waits sixty frames before attempting the save; tentative menu identity
 081102EC,SaveMenu_WaitForSaveTransition,thumb,low,src-alias,Waits for the companion menu controller to reach state 27 before continuing
@@ -4817,6 +4897,7 @@ addr,name,mode,confidence,source,notes
 081123F0,StageResults_FinishDisplay,thumb,low,src-alias,Clears all background tilemaps and hides sprites before invoking the completion script with the stage index
 0811244C,ScriptDisplay_OnTransitionEnd,thumb,low,src-alias,Clears the display transition flag when the registered callback runs; provisional display identity
 08112464,MessagePanel_UpdateExitDelay,thumb,low,src-alias,
+08112508,StageResults_UpdateScoreSummary,thumb,low,src-alias,
 08112714,ScriptDisplay_Update,thumb,low,src-alias,Task update callback dispatches the current display state handler when present
 08112734,ScriptDisplay_Destroy,thumb,low,src-alias,Task destruction callback releases three resources and removes display animations and text
 08112758,MessagePanel_ConfigureFromScript,thumb,low,src-alias,
@@ -4900,6 +4981,7 @@ addr,name,mode,confidence,source,notes
 08115A20,Collectible_ApplyPickupReward,thumb,low,src-alias,Tentatively awards one or two units according to collectible type when the contacting actor qualifies
 08115A6C,Collectible_OnPickup,thumb,low,src-alias,Contact callback applies the reward and starts the collectible pickup animation
 08115A98,Collectible_OnContact,thumb,low,src-alias,Contact callback either disables the entry or applies its reward and copies the contact value
+08115AC8,Collectible_Spawn,thumb,low,src-alias,
 08115D4C,Collectible_ClearManager,thumb,low,src-alias,
 08115D58,SpriteDrop_IsNearPlayer,thumb,low,src-alias,Tests whether the drop is within 160 horizontal units of either enabled player
 08115DD0,SpriteDrop_OnDeactivate,thumb,low,src-alias,Cleanup callback removes an initialized sprite and clears the drop activation flags
@@ -4909,6 +4991,7 @@ addr,name,mode,confidence,source,notes
 08115FE0,ActorParticles_InitCompactPool,thumb,low,src-alias,
 0811606C,SpriteDrop_CreateManager,thumb,low,src-alias,Returns or creates the singleton task managing 16 sprite drop entries
 081160B8,SpriteDrop_OnExpire,thumb,low,src-alias,Expiration callback schedules sprite removal and marks the cleanup state for initialization
+081160CC,SpriteDrop_Spawn,thumb,low,src-alias,
 08116280,CoffinBike_ResetCompactParticlePool,thumb,low,src-alias,Clear the compact particle pool singleton before it is created
 0811628C,ScenePool_CanAcceptControl,thumb,low,src-alias,
 081162D8,CoffinBike_ReceiveBodyContact,thumb,low,src-alias,
@@ -4926,6 +5009,7 @@ addr,name,mode,confidence,source,notes
 08116CC8,CoffinBike_OnActionComplete,thumb,low,src-alias,Calls the configured script once then marks completion and advances the timer
 08116D14,MotionActor_RunPendingScript,thumb,low,src-alias,
 08116DA0,MotionActor_RunDelayedScript,thumb,low,src-alias,
+08116E44,CoffinBike_UpdateFinishDeparture,thumb,low,src-alias,
 08117294,CoffinBike_BeginStopping,thumb,low,src-alias,Activates the glove and installs its stopping update callback with a reset timer
 081172C4,CoffinBike_UpdateRisingCue,thumb,low,src-alias,
 081175F8,CoffinBike_UpdateLaunchSlowdown,thumb,low,src-alias,
@@ -4955,7 +5039,11 @@ addr,name,mode,confidence,source,notes
 0811AB78,CoffinBike_GetHorizontalBounds,thumb,low,src-alias,
 0811ABC0,Terrain_SetColumnDefinitions,thumb,low,src-alias,Sets the terrain definition table indexed through the column layout
 0811ABCC,Terrain_SetColumnLayout,thumb,low,src-alias,Sets the layout array mapping horizontal terrain columns to definitions
+0811ABD8,Terrain_GetOffsetCellFlags,thumb,low,src-alias,
+0811AC54,Terrain_GetColumnIndex,thumb,low,src-alias,
 0811AC6C,Terrain_GetCellHighByte,thumb,low,src-alias,
+0811ACCC,Terrain_GetCellShape,thumb,low,src-alias,
+0811AD2C,Terrain_GetCellFlags,thumb,low,src-alias,
 0811AD8C,Terrain_GetCellClearance,thumb,low,src-alias,
 0811ADF0,Terrain_GetHeightAtPosition,thumb,low,src-alias,
 0811AE68,Terrain_GetHeightAtFixedPosition,thumb,low,src-alias,Converts fixed point X and Z coordinates to a packed position for the terrain height query
@@ -5060,6 +5148,7 @@ addr,name,mode,confidence,source,notes
 0811D54C,GameState_ResetChallengeRecords,thumb,low,src-alias,Initializes all twelve paired score and rank records to -1
 0811D580,GameState_GetChallengeBestScore,thumb,low,src-alias,Returns the indexed maximum-value record or -1 for an invalid index; score interpretation tentative
 0811D5A8,GameRecords_UpdateMinimum,thumb,low,src-alias,
+0811D600,GameState_RecordChallengeBestRank,thumb,low,src-alias,
 0811D63C,GameState_RecordChallengeRankFromScript,thumb,low,src-alias,Reads challenge and rank options and records an improved lower rank
 0811D66C,GameState_RecordChallengeScoreFromScript,thumb,low,src-alias,Reads challenge and value options and records an improved higher value capped at 60000
 0811D6A0,GameState_SetChallengeValueFromScript,thumb,low,src-alias,Validates c and t options then invokes the setter for the clamped runtime value at offset 0x88C
@@ -5184,6 +5273,8 @@ addr,name,mode,confidence,source,notes
 08121454,SceneColliderEffect_ResetState,thumb,low,src-alias,
 08121458,SceneEffect_UpdateBlink,thumb,low,src-alias,
 081214E0,SceneColliderEffect_UpdateCollider,thumb,low,src-alias,Updates the effect then synchronizes and refreshes its collider position.
+08121504,SceneColliderEffect_UpdateFallingSprite,thumb,low,src-alias,
+08121848,SceneColliderEffect_AllocateSlot,thumb,low,src-alias,
 08121890,SceneColliderEffect_AllocateSprite,thumb,low,src-alias,Reserves an unused pool entry and returns its leading sprite field; effect identity is tentative.
 081218A0,Direction_IsMiddleQuadrants,thumb,low,src-alias,
 081218C0,SceneColliderEffect_SpawnAimedSprite,thumb,low,src-alias,Allocates a collider sprite at a source transform and sets target-directed horizontal velocity and a travel-time-based vertical component.
@@ -5309,12 +5400,14 @@ addr,name,mode,confidence,source,notes
 08127274,SpriteProjectile_UpdateExpiry,thumb,low,src-alias,
 08127478,PooledSprite_UpdateRemoval,thumb,low,src-alias,
 081274F0,SpriteProjectile_OnContact,thumb,low,src-alias,Empty collider callback for the pooled sprite projectile; ownership is tentative
+081274F4,SpriteProjectile_InitCollider,thumb,low,src-alias,
 08127590,SpriteProjectile_Create,thumb,low,src-alias,
 08127848,StateSlotPool_Update,thumb,low,src-alias,
 081278E0,SpriteProjectile_DestroyPool,thumb,low,src-alias,Task destruction callback removes sprites from ten occupied slots and clears the singleton
 08127924,SpriteProjectile_InitPool,thumb,low,src-alias,Clears the ten-slot allocation mask and registers the pool singleton
 0812793C,SpriteProjectile_EnsurePool,thumb,low,src-alias,Returns the existing pool or creates its task and installs update and destruction callbacks
 08127988,SpriteProjectile_ResetPool,thumb,low,src-alias,Clears the pool singleton during scene subsystem reset
+08127994,TimedSprite_OnContact,thumb,low,src-alias,
 08127998,TimedSprite_InitCollider,thumb,low,src-alias,
 08127A34,DirectionalProjectile_NoOpState,thumb,low,src-alias,
 08127A38,TimedSprite_BlinkAndRemove,thumb,low,src-alias,
@@ -5330,6 +5423,7 @@ addr,name,mode,confidence,source,notes
 081281A8,DirectionalProjectile_ResetPool,thumb,low,src-alias,Clears the directional projectile pool singleton during scene reset
 081281B4,FragmentBurst_RunCompletionScript,thumb,low,src-alias,Calls the optional script stored at offset 0x158 when burst cleanup runs
 081281CC,FragmentBurst_OnContact,thumb,low,src-alias,Empty collider callback installed on the four-sprite burst; effect identity is tentative
+081281D0,FragmentBurst_InitCollider,thumb,low,src-alias,
 08128264,FragmentBurst_NoOpState,thumb,low,src-alias,
 08128268,FragmentBurst_UpdateRadialAnimation,thumb,low,src-alias,Initializes four radial sprites; advances their animation sequences; refreshes the attack collider; and enters state 3 when the fourth sequence ends.
 081284E0,SpriteGroup_Release,thumb,low,src-alias,
@@ -5342,6 +5436,7 @@ addr,name,mode,confidence,source,notes
 08128AB8,FragmentBurst_InitPool,thumb,low,src-alias,Loads shared D45E graphics and animation resources then registers the empty burst pool
 08128AF0,FragmentBurst_EnsurePool,thumb,low,src-alias,Returns or creates the composite burst pool task and installs its callbacks
 08128B3C,FragmentBurst_ResetPool,thumb,low,src-alias,Clears the composite burst pool singleton during scene subsystem reset
+08128B48,FeatherEffectPool_NoOpState,thumb,low,src-alias,
 08128B4C,FeatherEffectPool_AllocEntry,thumb,low,src-alias,Claims one of twenty slots then clears its record and stores its index
 08128B9C,FeatherEffectPool_UpdateOpeningAnimation,thumb,low,src-alias,
 08128D24,FeatherEffectPool_ClipScatterPath,thumb,low,src-alias,
@@ -5355,6 +5450,7 @@ addr,name,mode,confidence,source,notes
 081297DC,FeatherEffectPool_GetOrCreate,thumb,low,src-alias,Returns the existing singleton or creates and initializes its task with lifecycle callbacks
 08129828,FeatherEffectPool_ResetSingleton,thumb,low,src-alias,Clears the pool singleton during scene subsystem reset
 08129834,SpriteActor_AdvanceContactState,thumb,low,src-alias,
+08129854,SunDiscPool_InitCollider,thumb,low,src-alias,
 081298F0,SunDiscPool_InitModule,thumb,low,src-alias,
 081298F4,SparkParticleSource_Emit,thumb,low,src-alias,
 0812993C,BlinkingSprite_UpdateExpiry,thumb,low,src-alias,
@@ -5414,6 +5510,7 @@ addr,name,mode,confidence,source,notes
 0812C310,FragmentEffect_OnColliderContact,thumb,low,src-alias,Empty contact callback installed on the fragment effect collider
 0812C314,FragmentEffect_InitCollider,thumb,low,src-alias,Initializes the collider with 24-unit horizontal extents and installs its contact callback
 0812C3B0,FragmentEffect_UpdateCollider,thumb,low,src-alias,Moves the collider to the effect position and refreshes it
+0812C3D0,FragmentEffectPool_AllocateSlot,thumb,low,src-alias,
 0812C41C,FragmentEffect_SpawnRandomParticle,thumb,low,src-alias,Spawns a particle with randomized horizontal direction and vertical velocity lasting 60 ticks
 0812C4E4,FragmentEffect_NoOp,thumb,low,src-alias,
 0812C4E8,FragmentEffect_GrowToFullSize,thumb,low,src-alias,
@@ -5539,6 +5636,7 @@ addr,name,mode,confidence,source,notes
 08135F70,SceneActorReaction_ResolveDamage,thumb,low,src-alias,
 081363F4,SceneActorReaction_ResolvePlacementDamage,thumb,low,src-alias,Tentative: applies pending placement damage; updates HUD and dispatches the resulting state
 081369C8,SceneActorPlacement_ResetStateThree,thumb,low,src-alias,
+08136A9C,SceneActorPlacement_PlaySoundAndReplaceResponse,thumb,low,src-alias,
 08136AF0,SceneActorPlacement_PlayResponseAndResetState,thumb,low,src-alias,
 08136C4C,SceneActorScript_ApplyRouteStartCommand,thumb,low,src-alias,Starts the actor route from three command arguments when its signed active field is positive
 08136C74,SceneActorScript_ApplyTargetResetCommand,thumb,low,src-alias,
@@ -5548,10 +5646,19 @@ addr,name,mode,confidence,source,notes
 08136EB0,SceneActorControl_RestoreInactiveDefaults,thumb,low,src-alias,
 08136F1C,SceneActorScript_OnCommand,thumb,low,src-alias,Shared enemy command callback dispatches through the actor command table using the first command halfword
 08136F44,SceneActorScript_ReturnCommandArgument,thumb,low,src-alias,
+08136F48,SceneActorTarget_ClearTrackingTarget,thumb,low,src-alias,
+08136F58,SceneActorTarget_UpdateWaitThenReturn,thumb,low,src-alias,
+08137180,SceneActorTarget_UpdateStandingWait,thumb,low,src-alias,
+08137240,SceneActorTarget_UpdateIdleCounter,thumb,low,src-alias,
+0813727C,SceneActorTarget_TryBeginRouteReaction,thumb,low,src-alias,
 0813760C,SceneActorTarget_CanReplaceByDistance,thumb,low,src-alias,
+081376B4,SceneActorTarget_ResolveStimulusPosition,thumb,low,src-alias,
 081376EC,SceneActorTarget_ApproachNearestStimulus,thumb,low,src-alias,
+08137ADC,SceneActorTarget_TickTargetHold,thumb,low,src-alias,
+08137AFC,SceneActorTarget_ChaseNearestPlayer,thumb,low,src-alias,
 08137CA8,SceneActorTarget_FindNearestEligiblePlayer,thumb,low,src-alias,
 08137DE8,SceneActorTarget_TrySelectNearestParticipant,thumb,low,src-alias,Sets the target pointer from the nearest eligible participant or invokes the fallback callback
+08137E28,SceneActorTarget_FleeAlongRoute,thumb,low,src-alias,
 08138154,LinkSession_SetState,thumb,low,src-alias,Sets the state and callback then resets the state timer and marks state entry pending
 08138168,LinkSession_ConsumeStateEntry,thumb,low,src-alias,Returns and clears the one-shot flag set when entering a state
 08138184,LinkSession_ClearParticipantCounters,thumb,low,src-alias,Clears one aggregate halfword and four adjacent per-participant halfwords; counter interpretation is tentative
@@ -5565,7 +5672,11 @@ addr,name,mode,confidence,source,notes
 081383A4,LinkSession_InitParticipantOrder,thumb,low,src-alias,Fills participant order entries with consecutive indices and pads the remaining entries with sentinel four
 081383E0,LinkSession_UpdateParticipantScores,thumb,low,src-alias,Updates bounded participant scores and totals; the actual 192-byte routine matches; but the listed 592-byte extent includes a separate routine at 081384A0.
 081384A0,LinkSession_UpdateRankingAwards,thumb,low,src-alias,
+08138630,LinkSession_CopyParticipantSlots,thumb,low,src-alias,
+08138664,LinkSession_InitRound,thumb,low,src-alias,
 081386F0,ScriptNotifier_CallWithValue,thumb,low,src-alias,
+08138724,LinkSession_WrapCounters,thumb,low,src-alias,
+08138750,LinkSession_HasAnyFlagSet,thumb,low,src-alias,
 08138778,PositionEffectDisplay_UpdateSources,thumb,low,src-alias,
 081388F4,PositionEffectDisplay_Destroy,thumb,low,src-alias,Task destructor removes four sprites and clears the singleton; position effect ownership is tentative
 08138924,PlayerSlotDisplay_Initialize,thumb,low,src-alias,
@@ -5693,6 +5804,7 @@ addr,name,mode,confidence,source,notes
 0813C798,PaletteFade_ApplyBrightenedPalette,thumb,low,src-alias,
 0813C8F0,Player_GetVisualEffectFlags,thumb,low,src-alias,Selects visual flags 4 or 8 from player status and global mode; returns zero in action mode 2
 0813C94C,Player_LoadVisualParameters,thumb,low,src-alias,Loads three halfword visual parameters from one of two tables using the cached visual index
+0813C9B4,Player_BlendVisualPalette,thumb,low,src-alias,
 0813CB8C,Player_UpdateVisualPalette,thumb,low,src-alias,
 0813CE20,Player_UpdateAlternateVisualPalette,thumb,low,src-alias,
 0813D150,Player_SelectSpriteResource,thumb,low,src-alias,Selects sprite resource 0x2A or 0x35 according to the player variant; resource interpretation tentative
@@ -5704,6 +5816,7 @@ addr,name,mode,confidence,source,notes
 0813D548,Player_QueueStatusEffect,thumb,low,src-alias,
 0813D734,Player_GetEffectTickDelta,thumb,low,src-alias,Returns the wrapping byte difference between the current and previous effect ticks
 0813D754,SceneActor_SelectEffectDisplayMode,thumb,low,src-alias,
+0813D834,Player_StartStatusTimer,thumb,low,src-alias,
 0813D8F4,Player_ClearStateTimer,thumb,low,src-alias,Clears an indexed halfword timer and refreshes the auxiliary byte for timer 1; timer role tentative
 0813D924,Player_SelectTimedVisualMode,thumb,low,src-alias,
 0813DB60,Player_SelectFlashingVisualMode,thumb,low,src-alias,
@@ -5770,6 +5883,8 @@ addr,name,mode,confidence,source,notes
 0813FE30,Player_InitDualAnimations,thumb,low,src-alias,Initialize both linked animation channels and the scripted facing
 0813FFE4,Player_InitBodyFromScript,thumb,low,src-alias,
 081401A0,Player_RefreshActionEquipment,thumb,low,src-alias,
+08140244,Player_InitEquipment,thumb,low,src-alias,
+08140250,Player_InitContactCollider,thumb,low,src-alias,
 08140328,Player_IsNormalActionAllowed,thumb,low,src-alias,Requires input flag 0x80 and no global status bits in mask 0x2018; normal action interpretation tentative
 08140364,Player_IsStatusBit4ActionActive,thumb,low,src-alias,Tests input flag 0x80 together with global status mask 0x10; status meaning unresolved
 0814039C,Player_IsStatusBit13ActionActive,thumb,low,src-alias,Tests input flag 0x80 together with global status mask 0x2000; status meaning unresolved
@@ -5875,22 +5990,26 @@ addr,name,mode,confidence,source,notes
 0814A128,Player_UpdateStatARestoreAction,thumb,low,src-alias,
 0814A360,Player_UpdateStatBEffectAction,thumb,low,src-alias,
 0814A4B0,Player_UpdateAttackFacing,thumb,low,src-alias,Updates facing from available directional input when permitted and refreshes sprite direction
+0814A4F8,Player_RestoreSavedActionVariant,thumb,low,src-alias,
 0814A530,Player_CalculateActionStat,thumb,low,src-alias,
 0814A698,Player_GetSpecialAttackPower,thumb,low,src-alias,Adds the indexed special attack power bonus to the global base stat; attack interpretation is tentative
 0814A6B8,Player_CalculatePreviewActionStat,thumb,low,src-alias,
 0814A76C,Player_CalculateBaseAttackPower,thumb,low,src-alias,Combines player stat modifiers and dispatches to weapon or special attack power calculation
+0814A7CC,Player_GetBaseAttackPower,thumb,low,src-alias,
 0814A7D8,Player_CalculateTotalAttackPower,thumb,low,src-alias,
 0814A848,Player_GetAttackPower,thumb,low,src-alias,Returns the fully modified attack power with no additional stat adjustment
 0814A854,ActorFlags_GetResponseBits,thumb,low,src-alias,
 0814A884,Player_AccumulateContactCost,thumb,low,src-alias,
 0814A9D4,Player_UpdateSelectedSpinAttack,thumb,low,src-alias,
 0814AFE4,Player_SetFacingFromAngle,thumb,low,src-alias,Converts an eight-bit angle into a directional animation index and mirror flag
+0814B02C,Player_SetHeadingFromAngle,thumb,low,src-alias,
 0814B078,Player_SelectNearestMotionTarget,thumb,low,src-alias,
 0814B1E0,Player_OnTargetMotionExit,thumb,low,src-alias,Restores the sprite position and hides the auxiliary sprite when the target interaction motion exits
 0814B1F8,Player_UpdateTargetMotion,thumb,low,src-alias,Tentative: updates target-relative player motion and animation phases
 0814C248,Player_FindNearestVisibleTarget,thumb,low,src-alias,
 0814C398,Player_OnGrabMotionExit,thumb,low,src-alias,Hides the auxiliary sprite when the apparent grab interaction motion exits; grab interpretation is tentative
 0814C3A4,Player_UpdateGrabMotion,thumb,low,src-alias,Tentative: updates grab-related player motion and paired animation
+0814CF2C,Player_UpdateTetherSequence,thumb,low,src-alias,
 0814CFC0,Player_UpdateStatThreshold,thumb,low,src-alias,
 0814D02C,Player_SelectActionVariant,thumb,low,src-alias,
 0814D104,Player_ComputeActionScale,thumb,low,src-alias,
@@ -5972,6 +6091,7 @@ addr,name,mode,confidence,source,notes
 08156BBC,Player_GetInputDirection,thumb,low,src-alias,
 08156C1C,Player_UpdateDirectionHistory,thumb,low,src-alias,Shifts ten direction samples and records the current input direction adjusted by the actor direction offset
 08156C68,Player_StopMovementEffects,thumb,low,src-alias,Stops form dependent movement sounds and clears an active auxiliary effect; movement ownership is tentative
+08156C8C,Player_RestoreCameraFollowIfOffset,thumb,low,src-alias,
 08156CAC,Player_EmitPeriodicParticles,thumb,low,src-alias,
 08156DAC,Player_CheckFacingTerrainClearance,thumb,low,src-alias,
 08156F54,Player_TestTetherActionInput,thumb,low,src-alias,
@@ -5992,6 +6112,7 @@ addr,name,mode,confidence,source,notes
 08158C14,Player_ResetLinkState,thumb,low,src-alias,
 08158CD8,Player_BeginTerrainInteraction,thumb,low,src-alias,
 08158DF0,Player_BeginDirectionSequence,thumb,low,src-alias,
+08158E68,Player_GetTerrainCellByIndex,thumb,low,src-alias,
 08158EC8,SceneActorControl_OnJitterPosition,thumb,low,src-alias,Empty hook called with the active slot position after jitter starts; intended position effect is unknown
 08158ECC,Player_BeginResourceStationInteraction,thumb,low,src-alias,Enters action 8 and stores the station trigger position and interaction variant
 08158F04,Player_BeginDirectionalCue,thumb,low,src-alias,
@@ -6002,6 +6123,7 @@ addr,name,mode,confidence,source,notes
 08159030,Player_EvaluateItemStatA,thumb,low,src-alias,
 081590E4,Player_GetEquipmentValue,thumb,low,src-alias,Builds a temporary equipment descriptor and evaluates it for the equipped-values panel
 081590FC,Player_GetEquipmentLevelBonus,thumb,low,src-alias,Returns the base value plus the table bonus indexed by the equipment identifier
+0815910C,Player_GetItemLevelBonus,thumb,low,src-alias,
 08159164,Player_AddExperience,thumb,low,src-alias,
 08159210,Player_RefreshLifeState,thumb,low,src-alias,Tentatively invokes the active player's life-state refresh helper when the player exists
 08159228,Player_ClearSlotTimer,thumb,low,src-alias,
@@ -6028,6 +6150,7 @@ addr,name,mode,confidence,source,notes
 08159714,Player_RestoreEnergyWithModifier,thumb,low,src-alias,Adds energy with the amount doubled when modifier flag 1000 is set
 08159748,Player_ConsumeEnergyWithModifier,thumb,low,src-alias,Subtracts energy with the amount doubled when modifier flag 1000 is set
 0815977C,PlayerStats_AddHundredths,thumb,low,src-alias,
+08159814,Player_SubtractStatHundredths,thumb,low,src-alias,
 08159844,Player_SubtractActionGauge,thumb,low,src-alias,Reduces the gauge at offset 430 with a floor of zero; gauge identity is tentative
 08159860,PlayerStats_AddContactHundredths,thumb,low,src-alias,
 081598F8,PlayerAction_BeginMode24,thumb,low,src-alias,
@@ -6042,6 +6165,7 @@ addr,name,mode,confidence,source,notes
 08159F20,Player_ApplyForcedFacing,thumb,low,src-alias,
 08159FF4,Player_RequestTimedReset,thumb,low,src-alias,
 0815A048,Player_TryStartStun,thumb,low,src-alias,
+0815A104,Player_StartStun,thumb,low,src-alias,
 0815A110,Player_StartForcedStun,thumb,low,src-alias,Invokes the timed reaction helper with forced setup enabled; stun interpretation is tentative
 0815A11C,Player_AdvanceTetherPhase,thumb,low,src-alias,
 0815A1AC,Player_SpawnMovementModifierEffects,thumb,low,src-alias,Spawns a batch into the player movement modifier group and applies the effect kind after a successful spawn.
@@ -6222,6 +6346,8 @@ addr,name,mode,confidence,source,notes
 0815F4F4,Player_Create,thumb,medium,gcl-name,name from GCL key F5EB プレイヤー (Player); registry callback
 0815F53C,Player_GetEffectivePosition,thumb,low,src-alias,Returns the player position or an alternate position during actions 0x26 and 0x0C
 0815F578,Player_GetBasePosition,thumb,low,src-alias,
+0815F588,Player_GetFacingByIndex,thumb,low,src-alias,
+0815F5A0,Player_GetAngleByIndex,thumb,low,src-alias,
 0815F5B4,TargetRegistry_FindById,thumb,low,src-alias,Returns the enabled registry head when its layout-dependent ID matches; repeats that entry indefinitely on ID mismatch.
 0815F5F8,TargetRegistry_FindNearestInCone,thumb,low,src-alias,Returns the nearest enabled registry entry strictly inside a distance limit and within a directional cone.
 0815F6A8,TargetRegistry_RegisterActor,thumb,low,src-alias,Registers an actor and callback in the shared target list with flag 0x10 cleared
@@ -6427,16 +6553,19 @@ addr,name,mode,confidence,source,notes
 08167E64,Hud_InitializePanelTransition,thumb,low,src-alias,
 08167EFC,PauseMenu_RemoveEquipmentSlotAnimations,thumb,low,src-alias,Removes the three consecutive slot animations beginning at offset 0xB08
 08167F1C,Hud_InitializeThreeIcons,thumb,low,src-alias,
+08167FC0,SceneHud_LoadPanelResources,thumb,low,src-alias,
 081680B8,PauseMenu_IsEquipmentSelectionEnabled,thumb,low,src-alias,Requires subject mode 1 or 2 and global inhibit bit 0x1000 to be clear; equipment interpretation is tentative
 081680F4,Hud_LoadConditionalPaletteRows,thumb,low,src-alias,
 08168198,PauseMenu_GetSelectedListEntryType,thumb,low,src-alias,Returns the byte at offset 2 of the currently selected eight-byte list entry; type interpretation is tentative
 081681B8,SelectionPanel_ClearTileColumns,thumb,low,src-alias,
+08168214,SceneHud_RefreshOptionIcons,thumb,low,src-alias,
 08168534,Hud_SetElementGroupFlags,thumb,low,src-alias,
 081685B4,SceneHud_RefreshWidgetVisibility,thumb,low,src-alias,
 081686E8,PauseMenu_GetEquipmentRowY,thumb,low,src-alias,Computes row position as 136 minus 24 per row and three times the adjustment
 081686FC,SceneHud_UpdateSecondaryWidgets,thumb,low,src-alias,
 08168784,PauseMenu_RefreshEquipmentSlotIcons,thumb,low,src-alias,Reloads three equipment slot icons and assigns their row positions
 081687D8,SceneHud_UpdateTertiaryWidgets,thumb,low,src-alias,
+08168850,SceneHud_RebuildSecondaryOptions,thumb,low,src-alias,
 08168A0C,SceneHud_RebuildPrimaryOptions,thumb,low,src-alias,Rebuilds primary ability choices; repairs an unavailable saved selection; and resets icon blinking.
 08168BEC,SceneHud_RebuildTertiaryOptions,thumb,low,src-alias,
 08168C90,PauseMenu_BeginEquipmentSelection,thumb,low,src-alias,Prepares selection displays and sets modal bit 4 before installing the selection update callback
@@ -6469,10 +6598,12 @@ addr,name,mode,confidence,source,notes
 08169E94,StatusPanel_BeginRefresh,thumb,low,src-alias,
 08169EDC,StatusPanel_ResetSelectionAnimations,thumb,low,src-alias,
 08169F44,PauseMenu_RefreshPriceDigits,thumb,low,src-alias,
+0816A0D0,StatusPanel_DrawProjectedBalance,thumb,low,src-alias,
 0816A1E0,StatusPanel_UpdateGaugePosition,thumb,low,src-alias,
 0816A25C,StatusPanel_GetDirectionAxis,thumb,low,src-alias,
 0816A280,PauseMenu_UpdateQuantityInput,thumb,low,src-alias,
 0816A4EC,StatusPanel_BeginSelection,thumb,low,src-alias,
+0816A578,StatusPanel_BeginAccountSelection,thumb,low,src-alias,
 0816A5A8,StatusPanel_BeginDetail,thumb,low,src-alias,
 0816A700,StatusPanel_BeginAnimatedTransition,thumb,low,src-alias,
 0816A770,MenuPrompt_BeginPulseDisplay,thumb,low,src-alias,
@@ -6546,6 +6677,7 @@ addr,name,mode,confidence,source,notes
 0816C9AC,GameState_SetWorldMapFlagFromScript,thumb,low,src-alias,Sets a script-selected flag controlling world map landmarks or overlays
 0816C9DC,GameState_GetWorldMapFlag,thumb,low,src-alias,Returns the selected world map overlay flag
 0816C9F8,MapMenu_DrawLocationIcons,thumb,low,src-alias,
+0816CB50,MapMenu_UpdateFreeScroll,thumb,low,src-alias,
 0816CC88,MapScreen_InitAreaView,thumb,low,src-alias,Loads area-specific map resources and initializes the map screen display
 0816CD6C,Inventory_SetUsePermissionFlagsFromScript,thumb,low,src-alias,Builds four item-use permission bits from script values; interpretation tentative
 0816CDA4,Inventory_GetUsePermissionFlag,thumb,low,src-alias,Returns a permission bit tested when deciding whether an item can be used
@@ -6593,6 +6725,8 @@ addr,name,mode,confidence,source,notes
 0816E408,PauseMenu_OnItemUseDelayUpdate,thumb,low,src-alias,Waits sixteen frames and then waits for readiness before advancing the item-use callback
 0816E440,MenuTransition_UpdateTimedMessage,thumb,low,src-alias,
 0816E540,PauseMenu_BeginCharacterItemUse,thumb,low,src-alias,Stores the target selector and resets presentation systems before installing the item-use callback; target identity is tentative
+0816E570,SceneHud_LaunchActionIcon,thumb,low,src-alias,
+0816E6F0,SceneHud_UpdateBouncingActionIcon,thumb,low,src-alias,
 0816E9F8,PauseMenu_OnCharacterSelectionUpdate,thumb,low,src-alias,Waits for a nonnegative selection result and stores it before advancing the callback; character identity is tentative
 0816EA24,SceneMenuPanel_ShowTimedResult,thumb,low,src-alias,
 0816EA98,MenuTransition_UpdateSelectionMessage,thumb,low,src-alias,
@@ -6629,14 +6763,18 @@ addr,name,mode,confidence,source,notes
 0817080C,SceneHud_InitializeActionInput,thumb,low,src-alias,
 081708CC,PauseMenu_ResetItemCursor,thumb,low,src-alias,Resets both item-grid cursor coordinates to zero and recomputes the selected index
 081708E4,PauseInventory_InitEquipmentPage,thumb,low,src-alias,Tentatively initializes the equipment page and installs its action callback
+08170A08,PauseInventory_InitItemPage,thumb,low,src-alias,
 08170B48,SceneInput_BuildActionGrid,thumb,low,src-alias,
 08170C08,PauseInventory_InitConsumableCursors,thumb,low,src-alias,Initializes the consumable grid and loads its selection cursor animations
 08170C90,SceneHud_LayoutAlternateActionGrid,thumb,low,src-alias,
 08170D78,PauseInventory_RefreshConsumableIcons,thumb,low,src-alias,
 08170EE8,PauseInventory_GetConsumableCursorPosition,thumb,low,src-alias,Maps a consumable grid entry or action button to screen coordinates
+08170F54,PauseInventory_ClearDescription,thumb,low,src-alias,
 08170F70,PauseInventory_RefreshConsumableDescription,thumb,low,src-alias,Displays the selected consumable description or hides it for an empty slot
 08171014,SceneHud_DrawComparisonBars,thumb,low,src-alias,
 08171154,PauseInventory_AccumulateConsumableEffects,thumb,low,src-alias,Adds both effect records of the selected consumable to three output totals
+081711D8,PauseInventory_ComputeConsumableStatDeltas,thumb,low,src-alias,
+08171258,PauseInventory_ClearConsumableEffects,thumb,low,src-alias,
 08171274,PauseInventory_BeginConsumableSortConfirmation,thumb,low,src-alias,Opens a confirmation prompt whose acceptance sorts the consumable slots
 081712D4,SceneHud_OpenStatComparison,thumb,low,src-alias,
 081713A4,PauseInventory_BeginConsumableSwapSelection,thumb,low,src-alias,Enters consumable swap selection and installs its input callback
@@ -6651,9 +6789,13 @@ addr,name,mode,confidence,source,notes
 08171AF8,SceneHud_UpdateActionSwapSelection,thumb,low,src-alias,
 08171C44,PauseInventory_UpdateConsumableSwapAnimation,thumb,low,src-alias,Animates two consumable cursors together then swaps their inventory slots
 08171D08,PauseInventory_UpdateConsumableSortConfirmation,thumb,low,src-alias,Handles the sort confirmation and resets selection after sorting
+08171D5C,PauseInventory_UpdateConsumableDiscardSelection,thumb,low,src-alias,
 08171E34,MotionSequence_ResolveSelection,thumb,low,src-alias,
 08171E98,PauseInventory_UpdateConsumableDiscardAnimation,thumb,low,src-alias,Moves the discarded consumable sprite toward its target before feedback
 08171EFC,PauseInventory_UpdateDiscardBounce,thumb,low,src-alias,
+08171F7C,PauseInventory_InitConsumablePage,thumb,low,src-alias,
+08172094,PauseMenu_IsGridSlotEmpty,thumb,low,src-alias,
+081720D4,PauseMenu_IsGridSlotEquipped,thumb,low,src-alias,
 08172100,SolarFruit_ToggleEquipSlot,thumb,low,src-alias,
 08172270,GameState_ToggleUnlockEquipSlot,thumb,low,src-alias,
 081723D8,SceneHud_ShowSelectionDescription,thumb,low,src-alias,
@@ -6672,6 +6814,7 @@ addr,name,mode,confidence,source,notes
 08173190,MotionSequence_ConfirmReset,thumb,low,src-alias,
 081731E8,SceneHud_UpdateSecondaryActionSelection,thumb,low,src-alias,
 08173390,PauseInventory_InitEquipmentSelectionPage,thumb,low,src-alias,Tentatively initializes the equipment selection page and installs its input callback
+08173450,SceneHud_HideEquipmentDescription,thumb,low,src-alias,
 08173470,SceneHud_ShowEquipmentDetails,thumb,low,src-alias,
 08173508,PauseInventory_InitializeActionCells,thumb,low,src-alias,
 081735C8,PauseInventory_InitItemCursors,thumb,low,src-alias,Initializes the item grid and loads its primary and secondary cursor animations
@@ -6685,10 +6828,12 @@ addr,name,mode,confidence,source,notes
 08173A7C,SceneHud_BeginEquipmentSelection,thumb,low,src-alias,
 08173B24,Hud_UpdateInventoryMenuInput,thumb,low,src-alias,Inventory-menu callback that handles selection movement and opens the selected action
 08173C0C,SceneHud_TickEquipmentToggle,thumb,low,src-alias,
+08173D2C,PauseInventory_UpdateItemSwapSelection,thumb,low,src-alias,
 08173DD4,SceneHud_InitEquipmentTransfer,thumb,low,src-alias,
 08173E68,SceneHud_TickEquipmentSwap,thumb,low,src-alias,
 08173FB4,Hud_UpdateInventorySwapAnimation,thumb,low,src-alias,Swap-animation callback that interpolates sprites for twelve frames then exchanges inventory records
 08174078,Hud_UpdateInventorySortConfirmation,thumb,low,src-alias,Confirmation callback that compacts inventory on acceptance and returns to selection
+081740CC,PauseInventory_UpdateItemDiscardSelection,thumb,low,src-alias,
 081741A8,MotionSequence_ResolveAlternateSelection,thumb,low,src-alias,
 0817420C,Hud_UpdateInventoryDiscardAnimation,thumb,low,src-alias,Tentative discard-animation callback that interpolates the selected sprite before advancing
 08174270,SceneHud_TickEquipmentFeedback,thumb,low,src-alias,
@@ -6765,12 +6910,14 @@ addr,name,mode,confidence,source,notes
 08176E20,SceneHud_CanOpenFromStart,thumb,low,src-alias,
 08176EA0,Hud_BeginSavedBlend,thumb,low,src-alias,
 08176F20,Hud_RemoveMenuGraphics,thumb,low,src-alias,
+08176F70,Hud_InitMenuGraphics,thumb,low,src-alias,
 081779E8,Hud_LoadLayoutResources,thumb,low,src-alias,
 08177C00,SceneHud_ReadScriptOptions,thumb,low,src-alias,
 08177C9C,SceneHud_ReadPageVisibility,thumb,low,src-alias,
 08177D24,Hud_ReadScriptQOption,thumb,low,src-alias,
 08177D54,Hud_ResetGlobals,thumb,low,src-alias,
 08177D7C,Hud_GetManager,thumb,low,src-alias,
+08177D88,Hud_GetInitializationState,thumb,low,src-alias,
 08177DAC,Hud_HideAuxiliaryElements,thumb,low,src-alias,
 08177DEC,Hud_SetMode,thumb,low,src-alias,
 08178008,Hud_RefreshSpriteFromScript,thumb,low,src-alias,
@@ -6786,10 +6933,13 @@ addr,name,mode,confidence,source,notes
 08178184,Hud_SetField13F1FromScript,thumb,low,src-alias,
 081781B4,SceneHud_SetTimedState,thumb,low,src-alias,
 08178238,Hud_UpdateCountdownDisplay,thumb,low,src-alias,
+081782AC,Hud_FlashStoredEnergy,thumb,low,src-alias,
 081782E0,SceneHud_RefreshControls,thumb,low,src-alias,
 08178370,Hud_BeginModeSixCue,thumb,low,src-alias,
 081783C0,Hud_RegisterTimer,thumb,low,src-alias,
 08178404,Hud_ClearTimer,thumb,low,src-alias,
+0817845C,Hud_RedrawStoredEnergyGauge,thumb,low,src-alias,
+08178474,Hud_ShowFullSecondaryGauge,thumb,low,src-alias,
 081784C0,Hud_SetPanelIndexFromScript,thumb,low,src-alias,Tentatively sets the panel index at offset 0x4864 from script keyword i
 081784EC,Hud_SetValueSource,thumb,low,src-alias,
 08178518,Hud_SetGaugeDisplayFlagFromScript,thumb,low,src-alias,Tentatively sets the flag controlling gauge rendering from script keyword f
@@ -6858,19 +7008,23 @@ addr,name,mode,confidence,source,notes
 0817A7C8,SabataPosition_BeginReaction,thumb,low,cleanup,Tentative: selects damage reaction action and facing from reaction kind
 0817A8C8,SabataPosition_TestPath,thumb,low,src-alias,
 0817A900,Sabata_TestPlayerInAttackArea,thumb,low,src-alias,
+0817A918,SabataPosition_TestRandomPointNearPlayer,thumb,low,src-alias,
 0817AA14,Sabata_FindNearbyAttackPosition,thumb,low,src-alias,
 0817AA5C,SceneActors_ConsumePendingSignal,thumb,low,src-alias,Tests and clears the pending byte at offset 0x476
 0817AA7C,Sabata_GetAttackActivity,thumb,low,src-alias,
+0817AAB8,Sabata_IsHealthDepleted,thumb,low,src-alias,
 0817AAD0,Sabata_ConfigureAttackCollider,thumb,low,src-alias,
 0817AB2C,ActorAttachment_PlayEffect,thumb,low,src-alias,
 0817ABEC,Sabata_SpawnDestructionParticles,thumb,low,src-alias,
 0817ACD0,ActorEffect_SpawnAtAngle,thumb,low,src-alias,
 0817AD7C,Sabata_SpawnBobbingFormation,thumb,low,src-alias,
+0817AEC8,Sabata_SpawnImpactDebris,thumb,low,src-alias,
 0817AFE8,SceneActors_SetParticleControlMode,thumb,low,src-alias,Stores the byte preceding the particle controller tentatively interpreted as its control mode
 0817AFF4,Sabata_CanStartAttack,thumb,low,src-alias,
 0817B058,Sabata_TakeReachedTarget,thumb,low,src-alias,
 0817B078,Sabata_ResetAttackSequence,thumb,low,src-alias,
 0817B0B4,Sabata_UpdateSequencePalette,thumb,low,src-alias,
+0817B2DC,Sabata_DispatchCommands,thumb,low,src-alias,
 0817B3EC,ActorEffect_UpdateIdleScript,thumb,low,src-alias,
 0817B4B4,SceneActors_UpdateTransitionToState14,thumb,low,src-alias,Consumes a transition request into state 14 and services the trigger and timer
 0817B504,SceneActors_UpdateTransitionToState15,thumb,low,src-alias,Consumes a transition request into state 15 and services the trigger and timer
@@ -6896,6 +7050,7 @@ addr,name,mode,confidence,source,notes
 0817C1B8,Sabata_WaitForVariantTrigger,thumb,low,cleanup,Waits in state twelve while flag one is present then queues variant fourteen; tentative.
 0817C21C,SabataState_UpdateTrigger,thumb,low,src-alias,
 0817C29C,SabataState_UpdateConditionalTrigger,thumb,low,src-alias,
+0817C318,SabataState_HoldAnimation13,thumb,low,src-alias,
 0817C358,Sabata_UpdateFlaggedRecovery,thumb,low,src-alias,Consumes a pending flag to enter state 11 and increments the state timer; recovery identity is tentative
 0817C390,SceneActorState_WaitForFlagClear,thumb,low,src-alias,
 0817C3F4,Sabata_SelectCombatAction,thumb,low,src-alias,
@@ -6921,6 +7076,7 @@ addr,name,mode,confidence,source,notes
 0817EF6C,Sabata_UpdateDelayedFinish,thumb,low,src-alias,
 0817F0AC,Sabata_UpdateChargePaletteSequence,thumb,low,src-alias,
 0817F21C,Sabata_UpdateSongStopTransition,thumb,low,src-alias,
+0817F330,Sabata_UpdateTurnToAlternateDirection,thumb,low,src-alias,
 0817F41C,Sabata_RunUnpausedStateCallback,thumb,low,src-alias,Clears a control field and runs the scene actor state callback when unpaused
 0817F444,Sabata_InitStateDispatch,thumb,low,src-alias,Validates states 1 through 17 and installs the corresponding dispatch entry while resetting state fields
 0817F49C,Sabata_ApplyPendingDamage,thumb,low,src-alias,
@@ -6928,6 +7084,7 @@ addr,name,mode,confidence,source,notes
 0817F9C0,Sabata_UpdatePresentation,thumb,low,src-alias,
 0817FD50,SceneActor_UpdateUnlessPaused,thumb,low,src-alias,
 0817FDA0,SceneActor_DestroyComponents,thumb,low,src-alias,
+0817FDE0,Sabata_InitFromScript,thumb,low,src-alias,
 08180380,Sabata_CreateFromScript,thumb,low,src-alias,Returns the existing singleton or creates and initializes its task from script arguments
 081803D8,Sabata_AdvanceStepFromScript,thumb,low,src-alias,
 08180488,SceneActorAttachment_MarkContact,thumb,low,src-alias,
@@ -6947,6 +7104,7 @@ addr,name,mode,confidence,source,notes
 08180810,ProximityVolume_IdleCallback,thumb,low,src-alias,
 08180814,ProximityVolume_InitializeCallbacks,thumb,low,src-alias,
 0818083C,ProximityVolume_DispatchUpdate,thumb,low,src-alias,
+08180850,ProximityVolume_SetActive,thumb,low,src-alias,
 08180858,ProximityVolume_ClearLatch,thumb,low,src-alias,
 08180860,ProximityVolume_SetPosition,thumb,low,src-alias,
 0818088C,ProximityVolume_SetParameter,thumb,low,src-alias,
@@ -7123,6 +7281,8 @@ addr,name,mode,confidence,source,notes
 08186EB4,Armor_SelectTimedAttack,thumb,low,src-alias,
 08187230,Armor_UpdateAxisAttackDecision,thumb,low,src-alias,
 081875EC,Armor_UpdateAlignedAttackDecision,thumb,low,src-alias,
+081879A8,Armor_UpdateMeleeDecision,thumb,low,src-alias,
+08187F44,Armor_UpdateCloseCombatDecision,thumb,low,src-alias,
 081885BC,Armor_UpdateAlignedChargeWithRecovery,thumb,low,src-alias,Selects aligned attacks and charge phases with a timed incomplete-part-sequence recovery
 08188B7C,Armor_UpdateAlignedChargeWithDistantStrike,thumb,low,src-alias,Selects aligned strikes and charge phases and can request a distant strike
 0818911C,Armor_UpdateTimedAttackMode,thumb,low,src-alias,Selects timed close and aligned attacks under alternate attack mode
@@ -7135,6 +7295,7 @@ addr,name,mode,confidence,source,notes
 08189FF8,Armor_UpdateModeAttackDecision,thumb,low,src-alias,
 0818A4C8,Armor_DispatchTypeUpdate,thumb,low,src-alias,Calls the update handler indexed by armor type unless flag 0x80 suppresses it
 0818A500,Armor_ApplySceneCommands,thumb,low,src-alias,
+0818A820,Armor_Update,thumb,low,src-alias,
 0818ADB4,Armor_Destroy,thumb,low,src-alias,
 0818AEC8,Armor_InitExtendedCollider,thumb,low,src-alias,Initializes an armor collider with a callback and additional spatial parameters
 0818AF30,Armor_InitCollider,thumb,low,src-alias,Initializes and positions an armor collider with an optional callback
@@ -7428,6 +7589,7 @@ addr,name,mode,confidence,source,notes
 08199AEC,DeckCannon_LoadAnimation,thumb,low,src-alias,Loads the shared animation resource used by cannon sprites and firing effects
 08199B04,SceneEffect_UpdatePulsePalette,thumb,low,src-alias,
 08199B84,CallbackSlot_BeginPaletteTransition,thumb,low,src-alias,
+08199BD8,CallbackSlot_UpdateRecoilKick,thumb,low,src-alias,
 08199C20,CallbackSlot_RestorePosition,thumb,low,src-alias,
 08199C74,CallbackSlot_StartWhenTimerReady,thumb,low,src-alias,
 08199CAC,DeckCannon_UpdateCannon,thumb,low,src-alias,Dispatches the pooled cannon state and updates its collider position
@@ -7444,6 +7606,7 @@ addr,name,mode,confidence,source,notes
 0819A110,DeckCannon_InitMuzzleFlash,thumb,low,src-alias,
 0819A1D8,DeckCannon_SpawnMuzzleFlash,thumb,low,src-alias,Claims a free shared effect slot and initializes a directional firing animation
 0819A23C,DeckCannon_Update,thumb,low,src-alias,
+0819A414,DeckCannon_Destroy,thumb,low,src-alias,
 0819A470,DeckCannon_ReadOptions,thumb,low,src-alias,Reads optional firing parameters and clears the cannon and effect pools
 0819A4D8,DeckCannon_Create,thumb,low,src-alias,Creates the task managing pooled cannons and their firing effects; tentative battery role
 0819A520,ScriptValues_LoadRotatedArray,thumb,low,src-alias,
@@ -7477,8 +7640,13 @@ addr,name,mode,confidence,source,notes
 0819AE54,ActionState_SetState,thumb,low,src-alias,Sets an action state index and clears its counters and scratch words
 0819AE64,ActionState_AdvanceState,thumb,low,src-alias,Increments the action state index and clears its counters and scratch words
 0819AE78,ActionState_ResetSubstate,thumb,low,src-alias,
+0819AE84,ActionState_SetSubstate,thumb,low,src-alias,
 0819AE90,ActionState_AdvanceSubstate,thumb,low,src-alias,Increments the action substate and clears the substate and step levels
+0819AEA0,ActionState_ResetStep,thumb,low,src-alias,
+0819AEA8,ActionState_SetStep,thumb,low,src-alias,
 0819AEB0,ActionState_AdvanceStep,thumb,low,src-alias,Increments the action step and clears its frame counter
+0819AEBC,Math_ApproachHalf,thumb,low,src-alias,
+0819AEE0,Math_ApproachQuarter,thumb,low,src-alias,
 0819AF14,Math_ApproachEighth,thumb,low,src-alias,Moves toward the target by one eighth of the difference with a minimum step of one
 0819AF48,Math_ApproachSixteenth,thumb,low,src-alias,
 0819AF7C,Math_UnwrapAngleNearReference,thumb,low,src-alias,
@@ -7498,12 +7666,15 @@ addr,name,mode,confidence,source,notes
 0819B330,Math_ApproachShortArrayByEighth,thumb,low,src-alias,
 0819B37C,Math_ApproachShortArrayBySixteenth,thumb,low,src-alias,
 0819B3C8,Math_WrapAngleArrayNearTargets,thumb,low,src-alias,
+0819B410,Math_ClampShortArrayAroundCenters,thumb,low,src-alias,
 0819B44C,Math_StepShortArrayTowardTargets,thumb,low,src-alias,
 0819B488,ScalarApproach_ApplyProfileArray,thumb,low,src-alias,
 0819B4E4,Math_ApproachAngleArrayByHalf,thumb,low,src-alias,
 0819B548,Math_ApproachAngleArrayByQuarter,thumb,low,src-alias,
 0819B5B8,Math_ApproachAngleArrayByEighth,thumb,low,src-alias,
 0819B628,Math_ApproachAngleArrayBySixteenth,thumb,low,src-alias,
+0819B69C,Math_ApproachAngleArrayByFrameCount,thumb,low,src-alias,
+0819B734,Math_StepAngleArrayTowardTargets,thumb,low,src-alias,
 0819B794,Hresvelgr_ApproachArrayHalf,thumb,low,src-alias,
 0819B7DC,Hresvelgr_ApproachArrayQuarter,thumb,low,src-alias,
 0819B824,Hresvelgr_ApproachArrayEighth,thumb,low,src-alias,
@@ -7538,6 +7709,7 @@ addr,name,mode,confidence,source,notes
 0819CCEC,OffsetActor_StepTowardTarget,thumb,low,src-alias,
 0819CD60,Hresvelgr_SteerTowardTarget,thumb,low,src-alias,
 0819CFEC,Hresvelgr_TryStartReaction,thumb,low,src-alias,
+0819D190,HresvelgrDebug_CycleAnimation,thumb,low,src-alias,
 0819D1D0,OffsetActor_UpdateRepeatedAnimation,thumb,low,src-alias,
 0819D2C0,OffsetActor_UpdateAnimationSequence,thumb,low,src-alias,
 0819D394,OffsetActor_UpdateExtendedAnimationSequence,thumb,low,src-alias,
@@ -7570,15 +7742,20 @@ addr,name,mode,confidence,source,notes
 0819E6E4,Hresvelgr_UpdateBehaviorMode,thumb,low,src-alias,Clears the per-frame flag and dispatches one of three behavior modes
 0819E708,ActorAnimation_ResetSequence,thumb,low,src-alias,
 0819E754,Actor_SetHeadingVelocity,thumb,low,src-alias,
+0819E7B0,Hresvelgr_ResetAnimationAndRunCallback,thumb,low,src-alias,
 0819E7F0,Hresvelgr_UpdateGroundSlam,thumb,low,src-alias,
 0819E978,Hresvelgr_UpdateHazardVisit,thumb,low,src-alias,
 0819EAE4,ActorAction_UpdateDirectionalAnimation,thumb,low,src-alias,
+0819EB84,DirectionBurst_EmitCenteredFan,thumb,low,src-alias,
+0819EBD0,DirectionBurst_EmitFan,thumb,low,src-alias,
 0819EC08,Hresvelgr_UpdateRecoilBurstPhase,thumb,low,src-alias,
 0819ED6C,Hresvelgr_UpdateBurstPhase,thumb,low,src-alias,
 0819EE68,Hresvelgr_UpdateAdjacentRecoilBurstPhase,thumb,low,src-alias,
 0819EFD0,Hresvelgr_UpdateAdjacentBurstPhase,thumb,low,src-alias,
 0819F0D4,Hresvelgr_UpdateRandomBurstPhase,thumb,low,src-alias,
 0819F2B4,Hresvelgr_UpdateAdjacentRandomBurstPhase,thumb,low,src-alias,
+0819F49C,DirectionBurst_EmitSpreadTriple,thumb,low,src-alias,
+0819F4D8,DirectionBurst_EmitAxisLine,thumb,low,src-alias,
 0819F55C,DirectionBurst_EmitOffset,thumb,low,src-alias,
 0819F5B4,DirectionBurst_EmitStaggeredLine,thumb,low,src-alias,Copies an origin and emits six shots along x or z; changing angle every two shots.
 0819F638,Hresvelgr_UpdateRandomVolleyPhase,thumb,low,src-alias,
@@ -7606,6 +7783,7 @@ addr,name,mode,confidence,source,notes
 081A117C,Hresvelgr_UpdateRandomAnimation,thumb,low,src-alias,
 081A1244,Hresvelgr_BeginRestAnimation,thumb,low,src-alias,
 081A12DC,Hresvelgr_UpdateRisingProjectile,thumb,low,src-alias,
+081A14FC,Hresvelgr_PlayDefeatSequence,thumb,low,src-alias,
 081A1BE0,Hresvelgr_UpdateTimedPose,thumb,low,src-alias,
 081A1CBC,ActorReaction_BeginCollisionPhase,thumb,low,src-alias,
 081A1D18,Hresvelgr_UpdateFlaggedMotionBurst,thumb,low,src-alias,
@@ -7619,6 +7797,7 @@ addr,name,mode,confidence,source,notes
 081A2BBC,Hresvelgr_CopyUpdateTable,thumb,low,src-alias,Copies a twelve-byte ROM table to a temporary; update helper has no observable effect
 081A2BD4,ActorReaction_Tick,thumb,low,src-alias,
 081A2C3C,Hresvelgr_Destroy,thumb,low,src-alias,Destruction callback removes actor resources and colliders and clears the singleton
+081A2C80,Hresvelgr_InitFromScript,thumb,low,src-alias,
 081A3270,Hresvelgr_Create,thumb,medium,gcl-name,name from GCL key C077 フレスベルグ (Hresvelgr); registry callback
 081A32CC,Hresvelgr_GetAnimationIdentifier,thumb,low,src-alias,Returns the halfword at animation offset 0x64; identifier interpretation is tentative
 081A32E0,Hresvelgr_SetLinkedActor,thumb,low,src-alias,Stores an actor pointer at offset 0x420; caller registers itself with Hresvelgr
@@ -7633,12 +7812,14 @@ addr,name,mode,confidence,source,notes
 081A3554,Hresvelgr_InitializeShots,thumb,low,src-alias,
 081A3600,Hresvelgr_InitShotPool,thumb,low,src-alias,Clears pool counters and stores three collider parameters before initializing entries
 081A3634,DirectionBurst_EmitConfigured,thumb,low,src-alias,
+081A36FC,Hresvelgr_KillShotPoolTask,thumb,low,src-alias,
 081A3710,Hresvelgr_CreateShotPool,thumb,low,src-alias,Creates or returns the singleton projectile pool and installs its task callbacks
 081A376C,DirectionBurst_Emit,thumb,low,src-alias,
 081A37BC,Hresvelgr_GetHomingShotTargetAngle,thumb,low,src-alias,Computes the horizontal angle from a homing projectile to a target position
 081A37E0,HresvelgrEffectPool_FindIdleActiveEntry,thumb,low,src-alias,
 081A3828,EffectEntry_Release,thumb,low,src-alias,
 081A388C,HresvelgrEffectPool_AllocateEntry,thumb,low,src-alias,
+081A398C,HresvelgrEffectPool_ReleaseTetherNearAnchor,thumb,low,src-alias,
 081A39E0,HresvelgrEffectPool_UpdateEntry,thumb,low,src-alias,
 081A3D00,HresvelgrEffectPool_UpdateActiveEntries,thumb,low,src-alias,
 081A3D50,Hresvelgr_DestroyHomingShotPool,thumb,low,src-alias,Task destruction callback removes sprites and shadows and colliders from three homing shots
@@ -7646,6 +7827,7 @@ addr,name,mode,confidence,source,notes
 081A3DA8,Hresvelgr_InitHomingShotCollider,thumb,low,src-alias,
 081A3E48,HresvelgrEffectPool_CreateEntries,thumb,low,src-alias,
 081A3F04,HresvelgrEffectPool_Initialize,thumb,low,src-alias,
+081A3F70,HresvelgrEffectPool_KillTask,thumb,low,src-alias,
 081A3F84,HresvelgrEffectPool_Create,thumb,low,src-alias,
 081A3FDC,HresvelgrEffectPool_CreateEntry,thumb,low,src-alias,
 081A4020,Hresvelgr_FindInactiveEffect,thumb,low,src-alias,Finds an unused entry in the thirty-two-slot sprite effect pool
@@ -7659,6 +7841,7 @@ addr,name,mode,confidence,source,notes
 081A46EC,Hresvelgr_DestroyEffectPool,thumb,low,src-alias,Task destruction callback removes effect sprites and clears the pool singleton
 081A4718,EffectSpritePool_InitializeEntries,thumb,low,src-alias,
 081A4760,EffectSpritePool_Initialize,thumb,low,src-alias,
+081A47D0,HresvelgrMotion_KillManagerTask,thumb,low,src-alias,
 081A47E4,Hresvelgr_CreateEffectPool,thumb,low,src-alias,Creates or returns the singleton sprite effect pool and installs its callbacks
 081A4834,HresvelgrMotion_SetEnabled,thumb,low,src-alias,
 081A488C,HresvelgrMotion_CreateConfigured,thumb,low,src-alias,
@@ -7674,6 +7857,7 @@ addr,name,mode,confidence,source,notes
 081A4D8C,Hresvelgr_UpdateProjectilePool,thumb,low,src-alias,Task update callback dispatches each active projectile entry to its current handler
 081A4DB4,Hresvelgr_DestroyProjectilePool,thumb,low,src-alias,Task destruction callback removes projectile animations and shadows and clears the singleton
 081A4DF0,Hresvelgr_InitializeProjectilePool,thumb,low,src-alias,
+081A4ED8,Hresvelgr_KillProjectilePoolTask,thumb,low,src-alias,
 081A4EEC,Hresvelgr_CreateProjectilePool,thumb,low,src-alias,Creates and initializes the singleton projectile manager with update and destruction callbacks
 081A4F48,Hresvelgr_SpawnProjectile,thumb,low,src-alias,Ensures the projectile pool exists and initializes a projectile entry
 081A4F78,Hresvelgr_ResetMotionState,thumb,low,src-alias,
@@ -7685,10 +7869,10 @@ addr,name,mode,confidence,source,notes
 081A522C,Hresvelgr_InitializeFallingActor,thumb,low,src-alias,
 081A5314,Hresvelgr_CreateMovingProjectile,thumb,low,src-alias,Creates a projectile task initialized with position movement data and a display flag
 081A5360,DamageNumberDisplay_ShowWithDefaultScale,thumb,low,src-alias,
-081A5394,HresvelgrDebug_NudgeScreenPositionWithA,thumb,low,src-alias,Moves a two-dimensional position by two units using the directional pad while A is held
-081A53E8,HresvelgrDebug_NudgeScreenPositionWithB,thumb,low,src-alias,Moves a two-dimensional position by two units using the directional pad while B is held
-081A543C,Debug_NudgeWorldPositionWithA,thumb,low,src-alias,Projects a world position to screen coordinates and applies the A-held directional adjustment
-081A54F0,Debug_NudgeWorldPositionWithB,thumb,low,src-alias,Projects a world position to screen coordinates and applies the B-held directional adjustment
+081A5394,Vanargand_NudgeScreenPositionWithA,thumb,low,src-alias,Moves a two-dimensional position by two units using the directional pad while A is held
+081A53E8,Vanargand_NudgeScreenPositionWithB,thumb,low,src-alias,Moves a two-dimensional position by two units using the directional pad while B is held
+081A543C,Vanargand_NudgeWorldPositionWithA,thumb,low,src-alias,Projects a world position to screen coordinates and applies the A-held directional adjustment
+081A54F0,Vanargand_NudgeWorldPositionWithB,thumb,low,src-alias,Projects a world position to screen coordinates and applies the B-held directional adjustment
 081A55A4,Vanargand_ResetPaletteTransition,thumb,low,src-alias,Tentatively resets an active palette transition and restores its default palette selector
 081A55D4,Vanargand_BlendPaletteBanks,thumb,low,src-alias,Blends consecutive sixteen-color palette banks while advancing all three buffers by thirty-two bytes
 081A5614,Vanargand_UpdatePaletteTransition,thumb,low,src-alias,
@@ -7792,6 +7976,7 @@ addr,name,mode,confidence,source,notes
 081A9DDC,Vanargand_UpdateAlternatingPairAttack,thumb,low,src-alias,
 081A9F88,Vanargand_UpdateChargedPairAttack,thumb,low,src-alias,
 081AA178,Vanargand_UpdateRepeatedPairAttack,thumb,low,src-alias,
+081AA330,Vanargand_UpdateSingleHalfAction,thumb,low,src-alias,
 081AA438,Vanargand_UpdateDescendTrack,thumb,low,src-alias,
 081AA5AC,Vanargand_UpdateMotionReturn,thumb,low,src-alias,
 081AA650,Vanargand_UpdateTimedAnimationAttack,thumb,low,src-alias,
@@ -7835,14 +8020,18 @@ addr,name,mode,confidence,source,notes
 081AF628,Vanargand_DestroyTransientEffect,thumb,low,src-alias,Effect destruction callback removes its sprite when allocated
 081AF640,Vanargand_InitTransientEffect,thumb,low,src-alias,
 081AF6F4,Vanargand_CreateTransientEffect,thumb,low,src-alias,Creates a short-lived sprite effect task with update and destruction callbacks
+081AF738,PairedSceneActor_ShowDamageNumber,thumb,low,src-alias,
 081AF76C,Vanargand_ResetState,thumb,low,src-alias,
+081AF7F4,PairedSceneActor_ApplyHalfDamage,thumb,low,src-alias,
 081AF9E8,Vanargand_EmitPartTrail,thumb,low,src-alias,Tentatively emits a sprite trail from an active part while execution is enabled
 081AFA28,VanargandCombat_BeginTimedState,thumb,low,src-alias,
+081AFABC,VanargandCombat_OnColliderEventNoOp,thumb,low,src-alias,
 081AFAC0,VanargandCombat_InitializeContact,thumb,low,src-alias,
 081AFB94,VanargandCombat_InitializeCollider,thumb,low,src-alias,
 081AFC50,VanargandCombat_InitializeBodyCollider,thumb,low,src-alias,
 081AFD04,Vanargand_ClearPartContact,thumb,low,src-alias,Clears the per-frame part contact word beside its collider
 081AFD10,PairedSceneActor_UpdateHalfPresentation,thumb,low,src-alias,
+081AFF98,PairedSceneActor_ReenterHalfState,thumb,low,src-alias,
 081B0018,PairedSceneActor_InitializeHalf,thumb,low,src-alias,
 081B019C,VanargandCombat_Deactivate,thumb,low,src-alias,
 081B0244,Vanargand_OnPartIdle,thumb,low,src-alias,
@@ -7950,6 +8139,7 @@ addr,name,mode,confidence,source,notes
 081B7E4C,SolarRoot_InitEntryFromScript,thumb,low,src-alias,
 081B8098,SolarRoot_InitManager,thumb,low,src-alias,Resets the entry count and binds the manager to the current scene context
 081B80BC,SolarRoot_CreateManager,thumb,low,src-alias,Creates the singleton task with entry-update and cleanup callbacks
+081B8104,SolarRoot_GetEntryStateFromScript,thumb,low,src-alias,
 081B8160,SolarRoot_AddFromScript,thumb,low,src-alias,Ensures the manager exists then initializes another growth entry from script parameters
 081B817C,DungeonScenery_RunPendingScript,thumb,low,src-alias,
 081B81D0,DungeonScenery_UpdateFade,thumb,low,src-alias,
@@ -8040,6 +8230,7 @@ addr,name,mode,confidence,source,notes
 081BB164,MenuCursor_SetSelectionFlag,thumb,low,src-alias,Installs the cursor callback that sets selection flag 2
 081BB178,MenuCursor_GetEntry,thumb,low,src-alias,Return a validated menu entry; including its display point and hit bounds.
 081BB1A0,MenuCursor_Create,thumb,low,src-alias,
+081BB248,MenuCursor_DebugNudgePosition,thumb,low,src-alias,
 081BB294,SolarBank_ApplyInterestFromScript,thumb,low,src-alias,
 081BB38C,SolarBank_GetBalance,thumb,low,src-alias,
 081BB3A0,SolarBank_SetBalanceFromScript,thumb,low,src-alias,Reads script option a and stores the bank balance capped at 9999
@@ -8110,6 +8301,7 @@ addr,name,mode,confidence,source,notes
 081BDB28,Storage_SetInteractionMode,thumb,low,src-alias,Stores the mode used by storage input and cursor display handling
 081BDB34,Storage_SetState,thumb,low,src-alias,
 081BDBE0,Storage_InitSlotMapping,thumb,low,src-alias,Initializes two groups of sixteen slot indices with an offset for the second group
+081BDC14,Storage_GetWrappedMapEntry,thumb,low,src-alias,
 081BDC34,MenuPanel_ShowDescription,thumb,low,src-alias,
 081BDC78,Storage_RebuildGrid,thumb,low,src-alias,
 081BDD74,Storage_SetGridFlags,thumb,low,src-alias,Sets grid flags and rebuilds the corresponding navigation links
@@ -8121,15 +8313,22 @@ addr,name,mode,confidence,source,notes
 081BDE94,Storage_BeginSwapTransition,thumb,low,src-alias,
 081BE0AC,Storage_SetCategoryPalette,thumb,low,src-alias,
 081BE0F0,Storage_ResetCategoryPalette,thumb,low,src-alias,
+081BE130,Storage_StrippedLoop48A,thumb,low,src-alias,
+081BE140,Storage_StrippedLoop48B,thumb,low,src-alias,
+081BE150,Storage_StrippedStub,thumb,low,src-alias,
+081BE154,Storage_StrippedLoop16Pair,thumb,low,src-alias,
 081BE16C,Storage_RefreshItemSlots,thumb,low,src-alias,
 081BE2E0,Storage_RefreshConsumableSlots,thumb,low,src-alias,
 081BE504,Storage_RefreshEquipmentSlots,thumb,low,src-alias,Refreshes carried and stored equipment icons; highlights assignment status; positions equipped markers; and records first empty slots.
+081BE730,Storage_BeginConsumableSpecialMove,thumb,low,src-alias,
 081BE7FC,Storage_BeginItemSpecialMove,thumb,low,src-alias,
 081BE8B0,Storage_BeginEquipmentSpecialMove,thumb,low,src-alias,
 081BE960,Storage_ShowItemDescription,thumb,low,src-alias,
 081BEA4C,Storage_ShowEquipmentDescription,thumb,low,src-alias,
 081BEB08,Storage_ShowConsumableDescription,thumb,low,src-alias,
+081BEBE0,Storage_WaitForCategoryConfirmInput,thumb,low,src-alias,
 081BECA4,Storage_RefreshSelectedItemDetails,thumb,low,src-alias,Dispatches the selected category's item detail refresh routine
+081BECF0,Storage_SwapSelectedSlots,thumb,low,src-alias,
 081BED9C,Storage_SortSelectedCategory,thumb,low,src-alias,
 081BEDFC,Storage_BeginSelectedItemTransition,thumb,low,src-alias,Starts a category-specific paired animation for the selected item
 081BEE48,Storage_BeginCategoryBrowse,thumb,low,src-alias,
@@ -8440,6 +8639,7 @@ addr,name,mode,confidence,source,notes
 081C8A60,StoryCharacter_RunApproachAndFinishSequence,thumb,low,src-alias,
 081C8C8C,StoryCharacter_UpdateDescendingDash,thumb,low,src-alias,
 081C8EC0,StoryCharacter_SpawnRadialEffect,thumb,low,src-alias,
+081C8FB0,StoryCharacter_IsTargetNearAndFacing,thumb,low,src-alias,
 081C909C,Actor_UpdateAcceleratingBlink,thumb,low,src-alias,Tentatively controls blinking through progressively shorter intervals and reports completion
 081C90E0,StoryCharacter_StartKind9Or10Animation4,thumb,low,src-alias,
 081C922C,StoryCharacter_StartKind9Or10Animation2,thumb,low,src-alias,
@@ -8475,10 +8675,12 @@ addr,name,mode,confidence,source,notes
 081CB174,StoryCharacter_UpdateHoverBob,thumb,low,src-alias,
 081CB294,StoryCharacter_UpdateRiseToTerrain,thumb,low,src-alias,
 081CB3F4,StoryCharacter_UpdateKind29AttackEffect,thumb,low,src-alias,
+081CB5B0,StoryCharacter_UpdateParticleDeparture,thumb,low,src-alias,
 081CB6AC,StoryCharacter_UpdateFacingAnimation,thumb,low,src-alias,
 081CB940,SceneCharacter_UpdateAnimationThirteen,thumb,low,src-alias,State callback plays kind 29 animation 13 and waits for completion
 081CBA04,SceneCharacter_UpdatePalettePulse,thumb,low,src-alias,State callback blends the actor palette between banks 0x680 and 0x2E80 over a repeating 128-frame cycle
 081CBA80,SceneCharacter_UpdateAlternatePalettePulse,thumb,low,src-alias,State callback initializes the actor palette then pulses between banks 0x680 and 0x2DE0
+081CBB1C,SceneCharacter_UpdateMoveToTarget,thumb,low,src-alias,
 081CBC44,SceneCharacter_UpdateParticleDissolve,thumb,low,src-alias,Tentative dissolve callback captures a linked position and emits diminishing particle bursts with sound over 31 frames
 081CBCBC,SceneCharacter_StartAnimationEleven,thumb,low,src-alias,State callback starts kind 29 animation 11 and immediately marks the command complete
 081CBD6C,SceneCharacter_UpdateAnimationSeven,thumb,low,src-alias,State callback plays kind 29 animation 7 and waits for completion
@@ -8584,6 +8786,7 @@ addr,name,mode,confidence,source,notes
 081CD46C,SceneCharacter_RegisterMessageReceiver,thumb,low,src-alias,Registers the character receiver under the supplied ID with scene-message receiver type 5
 081CD484,SceneNpc_DispatchCutsceneCommands,thumb,low,src-alias,
 081CDE14,SceneCharacter_UpdatePaletteFade,thumb,low,src-alias,
+081CDEF8,SceneCharacter_UpdateFloatBob,thumb,low,src-alias,
 081CDFFC,SceneNpc_UpdateCommands,thumb,low,src-alias,
 081CE014,SceneCharacter_UpdateDisplay,thumb,low,src-alias,Display callback that refreshes actor display flags and runs extra updates for kinds 9 and 29
 081CE040,SceneCharacter_OnDestroy,thumb,low,src-alias,Destruction callback that kills the kind 29 particle task and unregisters the message receiver
@@ -8618,9 +8821,11 @@ addr,name,mode,confidence,source,notes
 081CEDC8,Otenko_UpdateMode,thumb,low,src-alias,Forwards NPC processing to the mode handler dispatcher
 081CEDD4,Otenko_ApplyDeceleratingBlink,thumb,low,src-alias,Sets visibility flag 0x100 on alternating shrinking intervals and reports completion
 081CEE18,Otenko_UpdateAnimationEight,thumb,low,src-alias,Starts animation entry 8 on state entry then invokes the NPC animation callback
+081CEE50,Otenko_UpdateScriptedAnimation4,thumb,low,src-alias,
 081CEF3C,Otenko_UpdateStopped,thumb,low,src-alias,
 081CEFCC,Otenko_FollowSceneTarget,thumb,low,src-alias,Follows a scene target by snapping or walking toward it and tests nearby conversation-facing angles.
 081CF264,Otenko_UpdateTransitionFade,thumb,low,src-alias,
+081CF398,Otenko_UpdateAnimation7PaletteFade,thumb,low,src-alias,
 081CF490,Otenko_UpdateBlinkPhase,thumb,low,src-alias,
 081CF4F0,Otenko_UpdateBlinkOut,thumb,low,src-alias,Applies the sixteen-interval blink sequence then hides the NPC and marks completion
 081CF518,Otenko_UpdateBlinkWithCallback,thumb,low,src-alias,
@@ -8629,14 +8834,21 @@ addr,name,mode,confidence,source,notes
 081CF84C,Otenko_PlayAnimation12,thumb,low,src-alias,
 081CF8A4,Otenko_UpdateParticleDisappearance,thumb,low,src-alias,Blends the NPC palette; waits for animation completion; scatters a particle cloud; and enters hidden idle.
 081CF9E8,Otenko_UpdateRisingToTerrain,thumb,low,src-alias,
+081CFB04,Otenko_PlayAnimation14Once,thumb,low,src-alias,
 081CFB54,Otenko_UpdateTurnInPlace,thumb,low,src-alias,
 081CFC44,Otenko_UpdateProjectedVisible,thumb,low,src-alias,
 081CFCA4,Otenko_UpdateProjectedIdle,thumb,low,src-alias,
+081CFCF8,Otenko_GetScaledDistanceSquared,thumb,low,src-alias,
+081CFD3C,Otenko_GetPolarOffset,thumb,low,src-alias,
+081CFD6C,Otenko_GetAngleBetween,thumb,low,src-alias,
+081CFD84,Otenko_AddVec3,thumb,low,src-alias,
 081CFDA4,Otenko_UpdateProjectedMove,thumb,low,src-alias,
 081CFFAC,Otenko_OnStateChange,thumb,low,src-alias,State-change callback installs the requested state handler and resets its execution fields
 081CFFE8,Otenko_PlayAttachmentEffect,thumb,low,src-alias,Plays an NPC attachment effect with its sound; or releases all six attachment resource categories.
+081D010C,Otenko_StartProjectedMove,thumb,low,src-alias,
 081D01C8,Otenko_DispatchCommands,thumb,low,src-alias,"kind 5 (NPC) cutscene receiver: commands set state 0 with a sub-state, 4/5/36 walk to a point, 13-16 palette, 64 place"
 081D07D8,Otenko_EnterProjectedIdle,thumb,low,src-alias,
+081D0864,Otenko_OnUpdate,thumb,low,src-alias,
 081D0928,Otenko_OnStateEffectUpdate,thumb,low,src-alias,
 081D0B8C,Otenko_OnDestroy,thumb,low,src-alias,Destruction callback releases the message receiver and effects then clears the current NPC
 081D0BC4,Otenko_OnModeUpdate,thumb,low,src-alias,Registered NPC callback runs the mode dispatcher and returns zero
@@ -8672,7 +8884,9 @@ addr,name,mode,confidence,source,notes
 081D1908,Kuro_BlendPalette,thumb,low,src-alias,
 081D1A10,Kuro_PlayTaggedAnimation,thumb,low,src-alias,Offsets animation entries 0 through 9 by ten times the NPC tag before playback
 081D1A44,Kuro_EnterIdleFacing,thumb,low,src-alias,
+081D1A8C,Kuro_UpdateWalkToTarget,thumb,low,src-alias,
 081D1BA8,Kuro_TurnTowardAngle,thumb,low,src-alias,
+081D1C38,Kuro_UpdateRunToTarget,thumb,low,src-alias,
 081D1D44,Kuro_UpdateState15Animation,thumb,low,src-alias,State 15 handler that starts tagged animation 5 and marks completion when playback finishes
 081D1D80,Kuro_UpdateState16Animation,thumb,low,src-alias,State 16 handler that starts tagged animation 5 and marks completion when playback finishes
 081D1DBC,Kuro_UpdateState17Animation,thumb,low,src-alias,State 17 handler that starts tagged animation 6 and marks completion when playback finishes
@@ -8706,18 +8920,24 @@ addr,name,mode,confidence,source,notes
 081D31D8,SabataFrost_InitModule,thumb,low,src-alias,
 081D31DC,SabataFrost_ShutdownModule,thumb,low,src-alias,
 081D31E0,PlayerParticleCloud_InitModule,thumb,low,src-alias,
+081D31EC,PlayerParticleCloud_Update,thumb,low,src-alias,
 081D3374,PlayerParticleCloud_Destroy,thumb,low,src-alias,Task destruction callback that removes forty effects and clears the singleton
 081D33A0,PlayerParticleCloud_Initialize,thumb,low,src-alias,
 081D35CC,PlayerParticleCloud_Create,thumb,low,src-alias,Returns the existing singleton or creates a player-following particle cloud
 081D3620,PlayerParticleCloud_ScatterAnchors,thumb,low,src-alias,
+081D36A4,PlayerParticleCloud_SetOverheadMode,thumb,low,src-alias,
+081D36D4,PlayerParticleCloud_HideParticles,thumb,low,src-alias,
+081D3704,PlayerParticleCloud_SetFollowMode,thumb,low,src-alias,
 081D372C,PlayerParticleCloud_RequestStop,thumb,low,src-alias,Sets the singleton stop flag and reports failure when no cloud exists
 081D374C,PlayerParticleCloud_ShutdownModule,thumb,low,src-alias,
+081D3750,Particle_UpdateWeavingHoming,thumb,low,src-alias,
 081D3894,Particle_UpdateHoming,thumb,low,src-alias,
 081D396C,Dir_Decompose,thumb,low,src-alias,
 081D39E0,PaletteTransition_UpdateWobble,thumb,low,src-alias,
 081D3A94,SceneDisplay_Idle,thumb,low,src-alias,
 081D3A98,PaletteTransition_UpdateBlink,thumb,low,src-alias,
 081D3B58,PaletteTransition_InitializeChainDisplays,thumb,low,src-alias,Initializes five offset display animations from the selected entry; applies palette and direction settings; and starts playback.
+081D3C90,PaletteTransition_UpdateChainWave,thumb,low,src-alias,
 081D3D68,SceneDisplay_InitCurrentAnimation,thumb,low,src-alias,Initializes display animation using the current descriptor index
 081D3D74,SceneDisplay_UpdateHopAnimation,thumb,low,src-alias,Cycles three directional animations; moves the display vertically; restores its saved position; then pauses before repeating.
 081D3F24,SceneDisplay_GetAlternateDescriptor,thumb,low,src-alias,Maps descriptor pairs 100 through 103 to their alternate variants
@@ -8741,6 +8961,7 @@ addr,name,mode,confidence,source,notes
 081D4A34,PaletteTransition_Restart,thumb,low,src-alias,
 081D4AC0,BestiaryDisplay_UpdateEntry,thumb,low,src-alias,
 081D4CA4,BestiaryDisplay_OnTaskDestroy,thumb,low,src-alias,Task destruction callback that destroys six animations and removes the auxiliary sprite
+081D4CE0,BestiaryDisplay_Initialize,thumb,low,src-alias,
 081D4D9C,BestiaryDisplay_Create,thumb,low,src-alias,Creates and initializes the display task with update and destruction callbacks
 081D4DE0,BestiaryDisplay_SetPresentationMode,thumb,low,src-alias,Stores a halfword presentation setting at offset 0x26; interpretation is tentative
 081D4DE4,BestiaryDisplay_SetEntry,thumb,low,src-alias,Selects an entry and requests its animation state be reset
@@ -9096,6 +9317,7 @@ addr,name,mode,confidence,source,notes
 081E9574,TutorialOtenko_UpdateFinishingAnimation,thumb,low,src-alias,Plays sequence 10 then hides the actor and resets active child callbacks on completion
 081E97D4,TutorialOtenko_UpdateRotatingGrowth,thumb,low,src-alias,Rotates the sprite while increasing both scale components toward 127
 081E98E0,TutorialOtenko_UpdateRotatingShrink,thumb,low,src-alias,Rotates the sprite while decreasing both scale components toward 64
+081E99EC,TutorialOtenko_UpdateShadowlessFadeAnimation,thumb,low,src-alias,
 081E9BA0,TutorialOtenko_UpdateInactiveAnimation,thumb,low,src-alias,
 081E9BA4,TutorialOtenko_UpdateRegionChildren,thumb,low,src-alias,Refresh child visibility from the current player region; decrement active visible child timers; and invoke their callbacks.
 081E9C9C,TutorialOtenko_UpdateMotionPhase,thumb,low,src-alias,Saves the current position before dispatching the motion phase callback
@@ -9140,6 +9362,7 @@ addr,name,mode,confidence,source,notes
 081EC388,ActorEffect_SpawnRandomizedBurst,thumb,low,src-alias,
 081EC4AC,ActorEffect_SpawnBurstAtAnchor,thumb,low,src-alias,
 081EC5C8,VanargandHead_EmitPeriodicParticles,thumb,low,src-alias,Emits particle variants at phases zero and thirteen of a sixteen tick cycle
+081EC5F8,VanargandHead_EmitPeriodicBursts,thumb,low,src-alias,
 081EC628,ScreenLayers_ShowPair,thumb,low,src-alias,
 081EC670,ScreenLayers_HidePair,thumb,low,src-alias,
 081EC6BC,ActorDisplay_UpdateScreenAnchor,thumb,low,src-alias,
@@ -9158,13 +9381,18 @@ addr,name,mode,confidence,source,notes
 081ED8A0,VanargandHead_UpdateDelayedMovement,thumb,low,src-alias,
 081EDB74,VanargandHead_UpdateLeftDeparture,thumb,low,src-alias,
 081EDE4C,VanargandHead_UpdatePastEdgeDeparture,thumb,low,src-alias,
+081EE12C,VanargandHead_UpdateDepartureNoOp,thumb,low,src-alias,
 081EE130,VanargandHead_UpdatePeriodicEffectAction,thumb,low,src-alias,
 081EE518,VanargandHead_UpdateHitSensitiveDeparture,thumb,low,src-alias,
 081EEAC4,VanargandHead_DestroyTask,thumb,low,src-alias,Termination callback disables actor displays and clears occupancy before killing the task
 081EEAD8,VanargandHead_UpdatePaletteDispersal,thumb,low,src-alias,
 081EEDDC,VanargandHead_UpdateCoordinateAdvance,thumb,low,src-alias,
+081EEE30,VanargandHead_UpdateEndingIdle,thumb,low,src-alias,
 081EEE34,SceneMover_InterpolateScreenX,thumb,low,src-alias,
+081EEEBC,VanargandHead_UpdateFinalIdle,thumb,low,src-alias,
+081EEEC0,VanargandHead_RefreshScreenLayer,thumb,low,src-alias,
 081EEECC,VanargandHead_UpdateShakingDeparture,thumb,low,src-alias,Shakes the two drawable layers and emits particles during their departure
+081EF12C,VanargandHead_UpdateClearEntered,thumb,low,src-alias,
 081EF140,VanargandHead_TickStateCallback,thumb,low,src-alias,Actor update helper forwards execution to SceneActors_RunStateCallback
 081EF14C,VanargandHead_EnterIdleState,thumb,low,src-alias,State table callback installs the baseline animation handler and resets transition fields
 081EF1A0,VanargandHead_EnterMovementState,thumb,low,src-alias,State table callback installs the movement handler and resets transition fields
@@ -9199,6 +9427,7 @@ addr,name,mode,confidence,source,notes
 081F053C,VanargandHead_InitContactCollider,thumb,low,src-alias,
 081F05D0,VanargandHead_OnTargetContact,thumb,low,src-alias,
 081F065C,VanargandHead_RegisterRenderCallback,thumb,low,src-alias,Registers the embedded render node with its payload and object-specific callback; tentative rendering role
+081F0678,VanargandHead_IgnoreResponse,thumb,low,src-alias,
 081F067C,VanargandHead_SetMotionMode,thumb,low,src-alias,
 081F0734,VanargandHead_DispatchPendingCommands,thumb,low,src-alias,Dispatches pending scene commands to the slot-seven motion and palette controls
 081F0E24,VanargandHead_InitBackgroundAndMotion,thumb,low,src-alias,Configures background layers and copies script resources before initializing position and motion fields
@@ -9222,6 +9451,7 @@ addr,name,mode,confidence,source,notes
 081F23A0,SpriteGroup_RemoveSlot,thumb,low,src-alias,
 081F2404,SpriteTrail_UpdatePositions,thumb,low,src-alias,Projects the current and three historical trail positions; averages adjacent sprites; and advances the four-entry position history unless frozen.
 081F2534,SpriteTrail_BeginImpact,thumb,low,src-alias,
+081F25A4,SpriteTrail_UpdateLaunch,thumb,low,src-alias,
 081F2678,SpriteGroup_UpdateExpiringSlot,thumb,low,src-alias,
 081F26BC,SpriteGroup_UpdateSlots,thumb,low,src-alias,
 081F2700,VanargandHead_DestroyEffectPool,thumb,low,src-alias,Task destruction callback cleans active effects and releases all four embedded motion controllers
@@ -9231,6 +9461,8 @@ addr,name,mode,confidence,source,notes
 081F2838,SpriteTrail_InitRenderCollider,thumb,low,src-alias,
 081F28C4,SpriteTrail_CreateFixedEffect,thumb,low,src-alias,Motion-effect trail without velocity; stores the end point at 0x54 and links four head and three tail sprites
 081F2A08,SpriteTrail_CreateMotionEffect,thumb,low,src-alias,
+081F2B70,SpriteTrail_ExpireIdleEntries,thumb,low,src-alias,
+081F2BB0,VanargandHead_UpdateImpactSprite,thumb,low,src-alias,
 081F2BFC,VanargandHead_DestroyImpactSprite,thumb,low,src-alias,Impact sprite task destruction callback removes its sprite
 081F2C0C,VanargandHead_InitImpactSprite,thumb,low,src-alias,Loads resource 0x8639 and initializes a positioned sprite with the requested palette variant
 081F2C64,TimedSprite_Init,thumb,low,src-alias,
@@ -9245,6 +9477,10 @@ addr,name,mode,confidence,source,notes
 081F2EE0,SceneDistance_UpdateLinkedTargetDistances,thumb,low,src-alias,
 081F2F38,Ratatosk_FindPointNearestPlayer,thumb,low,src-alias,Selects the last of nine points with minimum cached squared distance to the player
 081F2F64,Ratatosk_FindPointNearestReference,thumb,low,src-alias,Selects the last of nine points with minimum cached squared distance to the stored reference position
+081F2F90,Ratatosk_FindPointFarthestFromPlayer,thumb,low,src-alias,
+081F2FBC,Ratatosk_FindPointFarthestFromReference,thumb,low,src-alias,
+081F2FE8,Ratatosk_FindPointFarthestFromBoth,thumb,low,src-alias,
+081F3018,Ratatosk_GetPointNearestPosition,thumb,low,src-alias,
 081F3084,Ratatosk_FindPointFarthestFromPosition,thumb,low,src-alias,
 081F30F0,Ratatosk_GetRandomMovementPoint,thumb,low,src-alias,Advances the random table cursor and returns one of eight stored movement points
 081F3130,Ratatosk_GetPlayerOffsetFarthestFromSelf,thumb,low,src-alias,
@@ -9252,9 +9488,13 @@ addr,name,mode,confidence,source,notes
 081F32C8,Ratatosk_IsPositionOutsideArena,thumb,low,src-alias,Tests whether the supplied X and Z coordinates exceed fixed arena bounds; arena identity tentative
 081F330C,Ratatosk_FindActiveTargetNearestPlayer,thumb,low,src-alias,Selects an active target with minimum cached secondary distance; player association tentative
 081F333C,Ratatosk_FindActiveTargetNearestReference,thumb,low,src-alias,Selects an active target with minimum cached primary distance; reference association tentative
+081F336C,Ratatosk_FindActiveTargetFarthestFromPlayer,thumb,low,src-alias,
+081F339C,Ratatosk_FindActiveTargetFarthestFromReference,thumb,low,src-alias,
+081F33CC,Ratatosk_ClearOrbPointActive,thumb,low,src-alias,
 081F33F0,SceneDistance_ClearLinkedEntry,thumb,low,src-alias,
 081F3414,Ratatosk_FindNearestPointExcept,thumb,low,src-alias,
 081F3450,Ratatosk_FindPointNearestReferenceExcept,thumb,low,src-alias,Selects the last minimum-distance point among nine cached reference distances; excluding one index; returns -1 if slot 4 is absent.
+081F348C,Ratatosk_GetOrbPointPosition,thumb,low,src-alias,
 081F34C8,Ratatosk_GetPosition,thumb,low,src-alias,Returns the position vector at offset 0x54 of the slot 4 Ratatosk instance
 081F34D8,Ratatosk_GetSelectedPointIndex,thumb,low,src-alias,Returns the signed selection index at offset 0xE4C; point role tentative
 081F34F0,Ratatosk_GetSelectedTargetIndex,thumb,low,src-alias,Returns the signed target index at offset 0xE4E used by target interaction logic
@@ -9293,6 +9533,7 @@ addr,name,mode,confidence,source,notes
 081F6078,SceneActors_UpdateTimedAnimationReset,thumb,low,src-alias,
 081F612C,SceneActor_UpdateAnimationDTimer,thumb,low,src-alias,
 081F61A0,SceneActors_UpdateOrbitingParticleAnimation,thumb,low,src-alias,
+081F62A8,Ratatosk_UpdateTurnToSavedAngle,thumb,low,src-alias,
 081F63C4,Ratatosk_RunStateCallback,thumb,low,src-alias,Delegates Ratatosk state execution to SceneActors_RunStateCallback
 081F63D0,Ratatosk_InitRequestedState,thumb,low,src-alias,Validates the requested state and installs its table callback while resetting state entry fields
 081F6428,Ratatosk_ApplyQueuedDamage,thumb,low,src-alias,
@@ -9370,6 +9611,10 @@ addr,name,mode,confidence,source,notes
 081FAD74,Ratatosk_Destroy,thumb,low,src-alias,
 081FAE0C,Ratatosk_InitializeFromScript,thumb,low,src-alias,
 081FB788,Ratatosk_Create,thumb,medium,gcl-name,name from GCL key 1E93 ラタトスク (Ratatosk); registry callback
+081FB7D8,Ratatosk_GetPlayerAngleOffset,thumb,low,src-alias,
+081FB808,SlotMotion_UpdateNone,thumb,low,src-alias,
+081FB80C,RatatoskParticle_UpdateFall,thumb,low,src-alias,
+081FB828,RatatoskParticle_ReturnZero,thumb,low,src-alias,
 081FB82C,Ratatosk_InitSmallParticle,thumb,low,src-alias,Initializes one Ratatosk particle pool entry
 081FB86C,RatatoskParticle_Remove,thumb,low,src-alias,Removes one pooled sprite and clears its active bit while decrementing the count; particle ownership tentative
 081FB8A0,Ratatosk_UpdateParticlePool,thumb,low,src-alias,
@@ -9431,6 +9676,7 @@ addr,name,mode,confidence,source,notes
 081FDAF4,RisingActor_AdvanceHeight,thumb,low,src-alias,
 081FDB40,RisingActor_LowerHeight,thumb,low,src-alias,
 081FDB9C,OrbitEffect_HideTrailSprites,thumb,low,src-alias,Sets flag bit zero on all twelve trail sprites and marks the trail disabled; visibility interpretation tentative
+081FDBC4,OrbitEffect_ShowTrailSprites,thumb,low,src-alias,
 081FDBF0,OrbitEffect_UpdateTrailSprite,thumb,low,src-alias,
 081FDCB0,OrbitEffect_UpdateHomingTrail,thumb,low,src-alias,
 081FDDC0,OrbitEffect_SpawnOrbitTrail,thumb,low,src-alias,
@@ -9452,7 +9698,10 @@ addr,name,mode,confidence,source,notes
 081FE970,SunOrb_SetMotionParams,thumb,low,src-alias,Sets lifetime speed heading and a motion mode; parameter meanings are tentative
 081FE984,SunOrb_SetEffectTimings,thumb,low,src-alias,Stores three timing values in the orb configuration; timing interpretation is tentative
 081FE98C,SunOrb_SetTargetSource,thumb,low,src-alias,Selects the target source and resolves its position pointer
+081FE9B0,SunOrb_GetSlotKind,thumb,low,src-alias,
 081FE9DC,SunOrb_GetManagerStatus,thumb,low,src-alias,Returns the manager status field or initializes the missing manager and returns minus one
+081FEA04,SunOrb_GetActiveCount,thumb,low,src-alias,
+081FEA28,SunOrb_IsSlotActive,thumb,low,src-alias,
 081FEA3C,SunOrb_GetPositionFromManager,thumb,low,src-alias,Returns the indexed orb position within a supplied manager
 081FEA58,SunOrb_GetPosition,thumb,low,src-alias,Returns the indexed orb position from the singleton manager
 081FEA80,RisingActorManager_BeginRaise,thumb,low,src-alias,
@@ -9465,11 +9714,14 @@ addr,name,mode,confidence,source,notes
 081FEC80,SunOrb_FadeOutAll,thumb,low,src-alias,Requests the fade-out behavior for all four orb slots
 081FEC9C,SunOrb_CreatePlayerTargeted,thumb,low,src-alias,Creates a stationary orb configured to use the player position source
 081FECD8,SunOrb_CreateSceneTargeted,thumb,low,src-alias,Creates a stationary orb configured to use the scene position source
+081FED14,SunOrb_SpawnHomingTrail,thumb,low,src-alias,
 081FED40,SunOrb_BeginSlotContraction,thumb,low,src-alias,Contract an active slot in the global sun orb controller and stop its loop sound
 081FED9C,VanargandParticle_OnDefaultUpdate,thumb,low,src-alias,Default particle behavior callback that returns zero without changing the particle
 081FEDA0,SpritePool_InitEntry,thumb,low,src-alias,
+081FEDE8,VanargandParticle_RemoveSlot,thumb,low,src-alias,
 081FEE0C,VanargandParticle_UpdateManager,thumb,low,src-alias,
 081FEFC4,VanargandParticle_DestroyManager,thumb,low,src-alias,Task destruction callback that releases active particles and clears the singleton
+081FEFFC,VanargandParticle_InitManager,thumb,low,src-alias,
 081FF02C,VanargandParticle_CreateManager,thumb,low,src-alias,Creates the particle manager task and installs its update and destruction callbacks
 081FF06C,VanargandParticle_FindFreeSlot,thumb,low,src-alias,Scans the 32-slot occupancy mask and returns the first unused particle with its index
 081FF09C,VanargandParticle_Emit,thumb,low,src-alias,
@@ -9550,6 +9802,7 @@ addr,name,mode,confidence,source,notes
 08202F34,ProjectileConfig_SetUpdateCallback,thumb,low,src-alias,Stores the callback invoked while updating a projectile slot
 08202F38,ProjectileConfig_EnableOptionalSpriteFlag,thumb,low,src-alias,
 08202F40,ProjectileConfig_EnableOption58,thumb,low,src-alias,
+08202F48,ProjectilePool_SteerTowardTarget,thumb,low,src-alias,
 08202FBC,ProximitySequence_TestPlayerDistance,thumb,low,src-alias,
 0820302C,ProximitySequence_EmitBurst,thumb,low,src-alias,
 08203200,PollenFlower_ReturnZero,thumb,low,src-alias,
@@ -9562,6 +9815,8 @@ addr,name,mode,confidence,source,notes
 08203A54,Statue_InitCollider,thumb,low,src-alias,Initializes the enemy collider and installs its collision callback
 08203AF0,Statue_ReadScriptValueList,thumb,low,src-alias,Reads a counted list of up to eight signed values from the stored script pointer
 08203B54,Statue_SpawnProjectile,thumb,low,src-alias,
+08203CA0,Statue_UpdateAttack,thumb,low,src-alias,
+08203D18,Statue_UpdateRecovery,thumb,low,src-alias,
 08203D6C,Statue_UpdateDeath,thumb,low,src-alias,Death state callback emits particles and records defeat on frame 12
 08203DF4,Statue_UpdateDamageState,thumb,low,src-alias,
 08204224,Statue_Destroy,thumb,low,src-alias,Task destruction callback removes the enemy sprite
@@ -9606,7 +9861,9 @@ addr,name,mode,confidence,source,notes
 08207FAC,GarmrStatue_HandleDefeat,thumb,low,src-alias,Calls the defeat script and records kill statistics; turret identity is tentative
 082081F4,GarmrStatue_ApplyHitReaction,thumb,low,src-alias,
 082083A0,GarmrStatue_InitCollider,thumb,low,src-alias,Initializes the turret collider and installs its collision callback; identity is tentative
+0820843C,GarmrStatue_WaitForPlayerApproach,thumb,low,src-alias,
 08208498,GarmrStatue_FireAimedVolley,thumb,low,src-alias,
+082086B8,GarmrStatue_UpdateDeath,thumb,low,src-alias,
 08208740,GarmrStatue_UpdateCombat,thumb,low,src-alias,
 08208BD8,GarmrStatue_OnTaskDestroy,thumb,low,src-alias,Task destruction callback that removes the turret sprite; identity is tentative
 08208BE4,GarmrStatue_InitializeFromScript,thumb,low,src-alias,
@@ -9638,6 +9895,7 @@ addr,name,mode,confidence,source,notes
 0820AD84,DragonPuppy_ApplyHitReaction,thumb,low,src-alias,
 0820AF30,DragonPuppy_InitCollider,thumb,low,src-alias,Initializes the puppy collider and installs its collision callback
 0820AFD0,DragonPuppy_ReadAttackSchedule,thumb,low,src-alias,Reads up to eight script timing values consumed by the attack state
+0820B034,DragonPuppy_FireProjectile,thumb,low,src-alias,
 0820B174,DragonPuppy_UpdateAttackTiming,thumb,low,src-alias,Attack state callback that triggers an attack on scheduled or periodic intervals
 0820B258,DragonPuppy_UpdateAttackRecovery,thumb,low,src-alias,Recovery callback that counts down before restoring animation and attack timing
 0820B2AC,DragonPuppy_UpdateAttackWindup,thumb,low,src-alias,Jitters the displayed position near the attack timer; then restores it and starts the attack animation.
@@ -9736,6 +9994,8 @@ addr,name,mode,confidence,source,notes
 082117C4,ForgingBook_HasDiscoveredAllWeapons,thumb,low,src-alias,Checks discovery flags for all 49 weapon entries; weapon interpretation tentative
 082117E4,ForgingBook_HasDiscoveredAllItems,thumb,low,src-alias,Checks all 48 item entries using the predicate that includes default discoveries
 08211804,ForgingBook_IsComplete,thumb,low,src-alias,Requires both weapon and item discovery collections to be complete
+08211820,ForgingBook_RecordWeaponDiscovery,thumb,low,src-alias,
+08211860,ForgingBook_RecordItemDiscovery,thumb,low,src-alias,
 082118A0,ForgingBook_IsWeaponDiscovered,thumb,low,src-alias,Tests the indexed discovery bit in game-state words at 0x72C and 0x730
 082118D8,ForgingBook_IsItemDiscoveryRecorded,thumb,low,src-alias,Tests the stored item discovery bit without adding default discoveries
 08211910,ForgingBook_IsItemDiscovered,thumb,low,src-alias,Tests item discovery after including four entries treated as discovered by default
@@ -9758,6 +10018,7 @@ addr,name,mode,confidence,source,notes
 082124D4,ForgingBook_ReleaseBackgrounds,thumb,low,src-alias,Tentative background cleanup hook whose current implementation is empty
 082124D8,ForgingBook_InitSprites,thumb,low,src-alias,
 08212870,ForgingBook_RemoveDisplayObjects,thumb,low,src-alias,Removes the book sprite and animations and kills its child tasks
+0821290C,ForgingBook_Update,thumb,low,src-alias,
 08212D64,ForgingBook_OnTaskDestroy,thumb,low,src-alias,Destruction callback registered by ForgingBook_Create that releases resources and clears the global handle
 08212D84,ForgingBook_InitializeFromScript,thumb,low,src-alias,
 08212ED8,ForgingBook_Create,thumb,medium,gcl-name,name from GCL key 7CA2 鍛冶図鑑 (Forging Book); registry callback
@@ -9774,16 +10035,19 @@ addr,name,mode,confidence,source,notes
 08213170,CollectionBook_RefreshPageHeading,thumb,low,src-alias,Loads the page-specific heading keyframe using the current page index
 0821319C,CollectionBook_UpdateSelectionCursor,thumb,low,src-alias,Positions the selection cursor on the 40-pixel grid and loads its keyframe
 082131E4,CollectionBook_UpdateTrackedEntryMarker,thumb,low,src-alias,Shows and positions a marker for the tracked entry when it belongs to the current page
-08213294,ForgingBook_UpdateCursorPulse,thumb,low,src-alias,Advances a repeating timer and cycles the apparent cursor brightness
-082132E8,ForgingBook_RefreshEntryDescription,thumb,low,src-alias,Updates the selected entry text using its unlocked or hidden description
-082133BC,ForgingBook_SetupPageBackground,thumb,low,src-alias,Loads page backgrounds and masks unavailable slots in the ten-entry grid
-08213508,ForgingBook_RefreshPage,thumb,low,src-alias,Rebuilds the page background and refreshes its entry graphics and description
-08213558,ForgingBook_IsGridPositionValid,thumb,low,src-alias,Checks column and row bounds and limits the computed slot index to nine
-08213588,ForgingBook_FinalizeState,thumb,low,src-alias,Empty finalization hook invoked during book destruction; purpose tentative
-08213810,ForgingBook_ReleaseGraphics,thumb,low,src-alias,Removes ten sprites and the book animations and closes its text display
+08213294,CollectionBook_UpdateCursorPulse,thumb,low,src-alias,Advances a repeating timer and cycles the apparent cursor brightness
+082132E8,CollectionBook_RefreshEntryDescription,thumb,low,src-alias,Updates the selected entry text using its unlocked or hidden description
+082133BC,CollectionBook_SetupPageBackground,thumb,low,src-alias,Loads page backgrounds and masks unavailable slots in the ten-entry grid
+08213508,CollectionBook_RefreshPage,thumb,low,src-alias,Rebuilds the page background and refreshes its entry graphics and description
+0821353C,CollectionBook_RefreshSelection,thumb,low,src-alias,
+08213558,CollectionBook_IsGridPositionValid,thumb,low,src-alias,Checks column and row bounds and limits the computed slot index to nine
+08213588,CollectionBook_FinalizeState,thumb,low,src-alias,Empty finalization hook invoked during book destruction; purpose tentative
+0821358C,CollectionBook_InitSprites,thumb,low,src-alias,
+08213810,CollectionBook_ReleaseGraphics,thumb,low,src-alias,Removes ten sprites and the book animations and closes its text display
 08213888,CollectionBook_UpdateMenu,thumb,low,src-alias,
-08213B64,ForgingBook_InitializePageFromScript,thumb,low,src-alias,
-08213CCC,ForgingBook_CreateFromScript,thumb,low,src-alias,Creates the book task and initializes it from script parameters
+08213B50,CollectionBook_OnTaskDestroy,thumb,low,src-alias,
+08213B64,CollectionBook_InitializeFromScript,thumb,low,src-alias,
+08213CCC,CollectionBook_CreateFromScript,thumb,low,src-alias,Creates the book task and initializes it from script parameters
 08213D10,InterruptsAndVideo_Initialize,thumb,low,src-alias,
 08213DCC,InterruptsAndVideo_InitRuntime,thumb,low,src-alias,Clears video memory and initializes interrupts and graphics tasks
 08213F80,InterruptsAndVideo_WaitForVBlank,thumb,low,src-alias,Waits for the flag set by the VBlank interrupt handler
@@ -9858,6 +10122,9 @@ addr,name,mode,confidence,source,notes
 08216520,BgGfx_LoadTilemapAtPosition,thumb,low,src-alias,
 0821656C,BgGfx_LoadTilemapSimple,thumb,low,src-alias,
 08216584,BgGfx_LoadTilemap,thumb,medium,coverage,reads 0x200-byte BG tilemaps (menu screens at 0x0870C238+)
+08216E54,BgGfx_LoadMapCached,thumb,low,src-alias,
+08216ED0,Video_SaveWindowBounds,thumb,low,src-alias,
+08216F18,Video_RestoreWindowBounds,thumb,low,src-alias,
 08216F78,Video_SetWindowBounds,thumb,low,src-alias,Sets horizontal and vertical bounds for hardware window zero or one
 08216FDC,Video_SetWindowLayerMasks,thumb,low,src-alias,Writes layer and effect masks for both windows and the outside regions
 08216FFC,Video_SaveWindowLayerMasks,thumb,low,src-alias,
@@ -9867,19 +10134,28 @@ addr,name,mode,confidence,source,notes
 08217060,Video_SetBlendControl,thumb,low,src-alias,Sets blend mode and the first and second target layer masks
 08217074,Video_SetBlendAlpha,thumb,low,src-alias,Sets the two alpha blending coefficients
 08217084,Video_SetBlendBrightness,thumb,low,src-alias,Sets the brightness increase or decrease coefficient
+08217090,Video_SetBgOffset,thumb,low,src-alias,
+082170D4,Video_SetAffineBgOffset,thumb,low,src-alias,
+082170FC,Palette_SetBgColor,thumb,low,src-alias,
+0821710C,Palette_SetObjColor,thumb,low,src-alias,
 08217120,ObjShape_InitTables,thumb,low,src-alias,
 082171B8,Palette_GetBackgroundBuffer,thumb,low,src-alias,Returns the background palette buffer later uploaded to palette RAM
+082171C0,Palette_ResetState,thumb,low,src-alias,
 08217298,ResourceSlots_Reset,thumb,low,src-alias,
 082172C8,Palette_ResetObjectAllocation,thumb,low,src-alias,Resets object palette allocation after two reserved banks and PaletteSet banks
 082172E0,Palette_CacheReservedObjectBank,thumb,low,src-alias,Finds or copies a keyed object palette into one of two reserved banks
 08217344,Palette_CacheObjectBank,thumb,low,src-alias,Finds or copies a keyed object palette into the sixteen-bank object palette buffer
 082173A8,Palette_UploadBuffers,thumb,low,src-alias,Uploads background and object palette buffers and applies the backdrop color override
 08217414,Palette_LoadWorkingColors,thumb,low,src-alias,
+08217430,Palette_ApplyObjectFade,thumb,low,src-alias,
 08217960,Palette_ApplyBackgroundFade,thumb,low,src-alias,
+08217BBC,Palette_ApplyObjectGrayscale,thumb,low,src-alias,
+08217C7C,Palette_ApplyBackgroundGrayscale,thumb,low,src-alias,
 08217D50,Palette_RefreshObjectBanks,thumb,low,src-alias,Refreshes cached object palette banks from their source indices and selects the background palette buffer
 08217DB4,Palette_CopyBank,thumb,low,src-alias,Copies sixteen colors comprising one palette bank
 08217DCC,Palette_SetBackdropColor,thumb,low,src-alias,Queues a backdrop color override for the next palette upload
 08217DE0,ParticleSprite_Initialize,thumb,low,src-alias,
+08217E40,Effect_EnsureLinked,thumb,low,src-alias,
 08217E60,Effect_Initialize,thumb,low,src-alias,Initializes an inactive effect with graphics and default origin and palette
 08217EAC,Effect_Remove,thumb,low,src-alias,
 08217EC4,Effect_SetOrigin,thumb,low,src-alias,Sets the two byte-sized sprite offsets used to position an effect relative to its anchor
@@ -10001,22 +10277,26 @@ addr,name,mode,confidence,source,notes
 0821AAB0,Script_ReadString,thumb,low,src-alias,Wraps safe operand decoding for callers consuming script string pointers
 0821AABC,Script_ParseStringRef,thumb,high,raphaelr,u16 string id operand of the current string-ref instruction
 0821AAD8,Script_ReadReference,thumb,low,src-alias,Decodes a reference descriptor at the current PC and advances past it
+0821AAF4,Script_SkipOperandsToEnd,thumb,low,src-alias,
 0821AB18,Script_GetPc,thumb,high,raphaelr,
 0821AB40,Script_GetValue,thumb,high,raphaelr,evaluate integer operand at PC
 0821AB50,Script_GetVector32,thumb,low,src-alias,
 0821AB64,Script_GetVector,thumb,low,src-alias,
+0821AB78,Script_ReadValueSafeAtPc,thumb,low,src-alias,
 0821AB88,Script_GetValueSafe,thumb,medium,raphaelr,Script_GetValue with null-PC checks
 0821AB98,Script_GetStringRef,thumb,low,src-alias,
 0821ABA8,Script_GetKeywordValue,thumb,low,src-alias,
 0821ABCC,Script_ResetStacks,thumb,low,src-alias,Resets the VM argument stack and keyword control stack pointers
 0821ABDC,Script_ClearCommandTables,thumb,low,src-alias,Clears the head of the registered native command table list
 0821ABE8,Script_RegisterCommandTable,thumb,low,src-alias,Prepends a native command table node to the lookup list
+0821ABF8,Script_UnregisterCommandTable,thumb,low,src-alias,
 0821AC30,Script_FindCommand,thumb,low,src-alias,Searches registered command tables for an entry matching the supplied key
 0821AC6C,Script_ExecuteNativeCommand,thumb,low,src-alias,Reads a command ID and invokes its registered callback within a saved keyword context
 0821ACB4,Script_ReadProcTable,thumb,low,coverage,heaviest reader of 0x08D5xxxx-0x08D6Bxxx (table preceding the script text bank)
 0821ACDC,Script_GetProcedure,thumb,low,src-alias,Resolves a one-based procedure ID to bytecode and returns its high-byte metadata
 0821AD08,Script_Call,thumb,low,src-alias,
 0821AD2C,Script_CallInlineProcedure,thumb,low,src-alias,Reads an inline procedure ID and collects decoded arguments before calling it
+0821AD98,Script_FindArchiveEntry,thumb,low,src-alias,
 0821ADD4,Text_LookupString,thumb,high,notes.txt+raphaelr,"(int id) -> char*; table 0x08D6B1F8, base 0x08D74DDC, mask 0x7FFFFFFF"
 0821AE04,Script_LoadScript,thumb,low,src-alias,Installs the procedure table and resolves script body and section pointers
 0821AED0,Script_GetSectionThreeData,thumb,low,src-alias,
@@ -10088,11 +10368,14 @@ addr,name,mode,confidence,source,notes
 0821DDBC,Trap_GetDispatchStarted,thumb,low,src-alias,Returns the flag set when trap event dispatch begins; interpretation is tentative
 0821DDC8,Terrain_LoadBoxesResource,thumb,low,src-alias,Loads the named box resource and resets the trap dispatch flag
 0821DDF4,Terrain_SetBoxes,thumb,low,src-alias,"HP named boxes (doors, camera area) -> EngineMap+0xC"
+0821DE0C,Trap_FindProbeSerials,thumb,low,src-alias,
 0821DE30,Trap_UpdateProbeContacts,thumb,low,src-alias,
 0821E040,Trap_DispatchEvent,thumb,low,src-alias,Builds fourteen trigger and trap arguments then executes the configured script callback
+0821E0D0,Terrain_HasBoxId,thumb,low,src-alias,
 0821E104,Terrain_FindBoxesById,thumb,low,src-alias,Returns the first named box and counts all boxes with the requested ID
 0821E158,Trap_FindBySerial,thumb,low,src-alias,Searches runtime trap records by their leading serial field; loop bound appears to use box count
 0821E190,Trap_Register,thumb,low,src-alias,Assigns a serial and inserts a trap with its script pointer after records sharing its ID
+0821E2F8,Terrain_RemoveTrapsFromScript,thumb,low,src-alias,
 0821E3B4,Trap_Init,thumb,low,src-alias,Clears a 44-byte trap record to its initial state
 0821E3C0,Terrain_ExportBoxBoundsFromScript,thumb,low,src-alias,Writes a named box's minimum maximum and center coordinates into nine script references
 0821E4D4,Terrain_GetBoxMinPosition,thumb,low,src-alias,Copies a named box's lower corner into an output vector with vertical scaling
@@ -10179,8 +10462,10 @@ addr,name,mode,confidence,source,notes
 08220D44,Anim_SetDurationScale,thumb,low,src-alias,Scales the current frame duration by a factor with 64 representing normal duration
 08220D6C,Anim_ResetDurationScale,thumb,low,src-alias,
 08220D78,Anim_SetKeyframes,thumb,low,src-alias,
+08220E6C,Anim_SetSequenceFrame,thumb,low,src-alias,
 08220F00,Anim_SetFrameDurationScale,thumb,low,src-alias,
 08220F70,Anim_Step,thumb,low,src-alias,
+0822108C,Anim_GetSequenceDuration,thumb,low,src-alias,
 082210B8,Random_InitValueTable,thumb,low,src-alias,Fills the 1024-entry random-value table and randomizes its two cursors
 08221110,Palette_InterpolateBanks,thumb,low,src-alias,
 08221208,Palette_BlendBank,thumb,low,src-alias,
@@ -10188,6 +10473,7 @@ addr,name,mode,confidence,source,notes
 08221338,Input_UpdateKeyRepeat,thumb,low,src-alias,Tracks a key hold counter and returns the requested action on initial press or repeat
 08221380,String_CopyPadded,thumb,low,src-alias,
 082213B8,Anim_DrawDecimalDigits,thumb,low,src-alias,
+08221548,Crc_Compute16,thumb,low,src-alias,
 08221594,Crc_ComputeCcitt16,thumb,low,src-alias,Calls the checksum routine with the CRC-16 polynomial 0x1021
 082215A4,Crc_ComputeIbm16,thumb,low,src-alias,Calls the checksum routine with the CRC-16 polynomial 0x8005
 082215B4,Math_InitHooks,thumb,low,src-alias,
@@ -10203,23 +10489,29 @@ addr,name,mode,confidence,source,notes
 08221834,ScalarApproach_UnwrapAngle,thumb,low,src-alias,
 0822185C,ScalarApproach_ClampCentered,thumb,low,src-alias,
 08221870,ScalarApproach_ClampAngle,thumb,low,src-alias,
+082218A8,ScalarApproach_StepLinear,thumb,low,src-alias,
 082218C8,ScalarApproach_ApplyProfile,thumb,low,src-alias,
 08221908,ScalarApproach_HalfAngle,thumb,low,src-alias,
 0822194C,ScalarApproach_QuarterAngle,thumb,low,src-alias,
 082219A0,ScalarApproach_EighthAngle,thumb,low,src-alias,
 082219F4,ScalarApproach_SixteenthAngle,thumb,low,src-alias,
 08221A48,ScalarApproach_DivideAngleStep,thumb,low,src-alias,
+08221AB8,ScalarApproach_StepLinearAngle,thumb,low,src-alias,
 08221AFC,ScalarApproach_ApplyAngleProfile,thumb,low,src-alias,
 08221B5C,ScalarApproach_StepHalfArray,thumb,low,src-alias,
 08221B9C,ScalarApproach_QuarterArray,thumb,low,src-alias,
 08221BE8,ScalarApproach_EighthArray,thumb,low,src-alias,
 08221C34,ScalarApproach_SixteenthArray,thumb,low,src-alias,
 08221C80,ScalarApproach_UnwrapAngleArray,thumb,low,src-alias,
+08221CC8,ScalarApproach_ClampCenteredArray,thumb,low,src-alias,
+08221D04,ScalarApproach_StepLinearArray,thumb,low,src-alias,
 08221D40,ScalarApproach_ApplyClampedProfileArray,thumb,low,src-alias,
 08221D9C,ScalarApproach_HalfAngleArray,thumb,low,src-alias,
 08221E00,ScalarApproach_QuarterAngleArray,thumb,low,src-alias,
 08221E70,ScalarApproach_EighthAngleArray,thumb,low,src-alias,
 08221EE0,ScalarApproach_SixteenthAngleArray,thumb,low,src-alias,
+08221F54,ScalarApproach_DivideAngleStepArray,thumb,low,src-alias,
+08221FEC,ScalarApproach_StepLinearAngleArray,thumb,low,src-alias,
 0822204C,ScalarApproach_Snap2Array,thumb,low,src-alias,
 08222094,ScalarApproach_Snap4Array,thumb,low,src-alias,
 082220DC,ScalarApproach_Snap8Array,thumb,low,src-alias,
@@ -10228,6 +10520,7 @@ addr,name,mode,confidence,source,notes
 082221E8,Math_SetMotionPosition,thumb,low,src-alias,Tentatively sets a motion record position by copying two coordinate words into offsets 0x20 and 0x24
 082221F4,Math_GetTargetAngleAndDistance,thumb,low,src-alias,Computes the angle and Euclidean distance from the stored position to a target point with zero outputs for coincident points
 0822223C,Orbit_OffsetFromAngle,thumb,low,src-alias,
+082222BC,PolarInterpolation_SetTarget,thumb,low,src-alias,
 08222330,PolarInterpolation_SetCurrentFromPoint,thumb,low,src-alias,Computes angle and distance from the stored origin to a point and stores both in fixed point
 08222358,Interp_Step,thumb,low,src-alias,
 082223CC,HashTable_Init,thumb,low,src-alias,Allocates and clears buckets and stores the bucket count and hash callback
@@ -10236,14 +10529,29 @@ addr,name,mode,confidence,source,notes
 0822241C,HashTable_InsertNode,thumb,low,src-alias,Rejects duplicate keys and prepends the node to its hash bucket
 08222464,HashTable_RemoveKey,thumb,low,src-alias,
 082224C0,HashTable_FindNode,thumb,low,src-alias,Hashes the key and searches the bucket chain for a matching node
+08222504,HashTable_RekeyNode,thumb,low,src-alias,
+0822253C,Serial_EnterCriticalSection,thumb,low,src-alias,
+08222548,Serial_LeaveCriticalSection,thumb,low,src-alias,
 08222554,Serial_EnableTimer3Polling,thumb,low,src-alias,Starts Timer3 and installs the serial polling handler for its interrupt
 082225AC,Serial_DisableTimer3Polling,thumb,low,src-alias,Stops Timer3 and removes its polling interrupt handler
+082225FC,Serial_OnTimer3Interrupt,thumb,low,src-alias,
 08222730,Serial_EnableReceiveInterrupt,thumb,low,src-alias,Installs the serial receive handler and enables serial interrupts
 08222784,Serial_DisableReceiveInterrupt,thumb,low,src-alias,Removes the serial receive handler and disables serial interrupts
+082227D8,Serial_OnReceiveInterrupt,thumb,low,src-alias,
 0822291C,Serial_ResetMultiplayer,thumb,low,src-alias,Resets link status and configures multiplayer serial mode at the highest baud rate
 08222974,Serial_ProbeConnection,thumb,low,src-alias,
 082229E8,Serial_InitMultiplayer,thumb,low,src-alias,Initializes the multiplayer link through the serial reset routine
 08222A00,Serial_RunIdleHook,thumb,low,src-alias,
+08222A04,Serial_OpenByteLink,thumb,low,src-alias,
+08222AA4,Serial_CloseByteLink,thumb,low,src-alias,
+08222AC4,Serial_ReceiveMessage,thumb,low,src-alias,
+08222B64,Serial_SendMessage,thumb,low,src-alias,
+08222BE4,Serial_GetErrorStatus,thumb,low,src-alias,
+08222BF8,Serial_HasAnyPeerWord,thumb,low,src-alias,
+08222C24,Serial_HasPeer0Word,thumb,low,src-alias,
+08222C44,Serial_HasPeer1Word,thumb,low,src-alias,
+08222C64,Serial_GetPeer1InterruptCount,thumb,low,src-alias,
+08222C70,Serial_GetPeer0InterruptCount,thumb,low,src-alias,
 08222C7C,Serial_GetRole,thumb,low,src-alias,Returns the stored role indicator where zero denotes master and minus one denotes slave or unknown
 08222C88,Serial_DisableGlobalInterrupts,thumb,low,src-alias,Clears IME for serial buffer critical sections
 08222C94,Serial_EnableGlobalInterrupts,thumb,low,src-alias,Sets IME after serial buffer critical sections
@@ -10251,8 +10559,10 @@ addr,name,mode,confidence,source,notes
 08222CB0,Serial_EnableInterrupt,thumb,low,src-alias,
 08222D18,Serial_ResetTransferHardware,thumb,low,src-alias,Disables serial interrupts and restores multiplayer control settings
 08222D60,Serial_ServiceInterrupt,thumb,low,src-alias,
+08223044,SerialLink_ConfigureMultiplayerMode,thumb,low,src-alias,
 082230AC,Serial_ReinitializeMultiplayerLines,thumb,low,src-alias,
 08223128,Serial_CheckMultiplayerReady,thumb,low,src-alias,
+08223180,SerialLink_Open,thumb,low,src-alias,
 0822323C,Serial_DetectRoleAndEnableInterrupt,thumb,low,src-alias,Probes link readiness and role then enables the transfer handler and returns role or error
 08223270,Serial_StopCommunication,thumb,low,src-alias,Resets transfer hardware and clears the active communication flag when set
 082232A0,SerialLink_InitMultiplayer,thumb,low,src-alias,Initializes multiplayer serial hardware and clears transfer buffers and queue state
@@ -10270,12 +10580,16 @@ addr,name,mode,confidence,source,notes
 082236BC,RfuManager_RequestStopMode,thumb,low,src-alias,Schedules state 0x15 which issues the RFU stop mode request
 082236C8,RfuManager_StartConnect,thumb,low,src-alias,
 082237A0,RfuManager_StartChildConnect,thumb,low,src-alias,
+08223884,RfuManager_StopLinkRecovery,thumb,low,src-alias,
+082238F0,RfuManager_Stop,thumb,low,src-alias,
 082239E0,RfuManager_UpdateLinkRecovery,thumb,low,src-alias,
 08223BA4,RfuManager_CheckVBlankSync,thumb,low,src-alias,Checks RFU synchronization and reports an error plus pending cycle completion on failure
+08223BC0,RfuManager_Update,thumb,low,src-alias,
 08223DB8,RfuManager_StepSlotTimer,thumb,low,src-alias,
 08223E28,RfuManager_ApplyRequestResult,thumb,low,src-alias,
 08224524,Rfu_ReqCallback,thumb,low,src-alias,
 082245A8,RfuManager_UpdateChildAdmissions,thumb,low,src-alias,
+082247CC,RfuManager_CheckChildNameSend,thumb,low,src-alias,
 08224880,RfuManager_FinishSlotReception,thumb,low,src-alias,Clears a successfully received NI slot and reports completion while awaiting connection data
 082248DC,RfuManager_StartPendingRecovery,thumb,low,src-alias,Saves the current operation and enters child connection recovery when recovery is pending
 08224908,RfuManager_FindAllowedParents,thumb,low,src-alias,
@@ -10285,8 +10599,12 @@ addr,name,mode,confidence,source,notes
 08224AA8,RfuManager_DropFailingTargets,thumb,low,src-alias,
 08224BA0,RfuManager_SetMscCallback,thumb,low,src-alias,Stores the caller MSC handler and reinstalls the manager MSC callback
 08224BB8,RfuManager_SetEventCallback,thumb,low,src-alias,Replaces the handler used to report manager events
+08224BC4,RfuManager_SetLinkRecovery,thumb,low,src-alias,
+08224C08,RfuManager_SetNiFailCounterLimit,thumb,low,src-alias,
+08224C44,RfuManager_SetFastSearchParent,thumb,low,src-alias,
 08224C84,RfuManager_CompletePendingMscCycle,thumb,low,src-alias,Clears an active MSC cycle flag and reports event 0x45
 08224CA4,RfuManager_RequestMscCycleCompletion,thumb,low,src-alias,Reports completion immediately when idle or marks the active MSC cycle for deferred completion
+08224CCC,RfuManager_ChangeClockMaster,thumb,low,src-alias,
 08224D3C,Wireless_InitRfuApi,thumb,low,src-alias,Initializes the RFU workspace and installs its timer interrupt on timer 3
 08224D78,Wireless_CheckAdapterReady,thumb,low,src-alias,Checks the adapter ID after soft reset and reports failure after a timeout
 08224DAC,Wireless_InitSessionConfig,thumb,low,src-alias,
@@ -10295,7 +10613,9 @@ addr,name,mode,confidence,source,notes
 08224E54,WirelessPacketQueue_Pop,thumb,low,src-alias,
 08224EBC,SceneMessages_GetEventMessage,thumb,low,src-alias,Looks up an indexed message in the event bytecode tables with null checks
 08224EEC,SceneLifecycle_InitFrameCounterPointer,thumb,low,src-alias,Points the lifecycle frame counter at its default RAM storage
+08224EFC,Script_RunBlockForward,thumb,low,src-alias,
 08224F08,Script_ExecuteBlockWrapper,thumb,low,src-alias,Forwards execution to the script block interpreter
+08224F14,Script_CallForward,thumb,low,src-alias,
 08224F20,Script_CallProcedureWrapper,thumb,low,src-alias,Forwards execution to Script_Call for procedure dispatch
 08224F2C,SceneLifecycle_IsTransitionBlocked,thumb,low,src-alias,Tests activity flags and pending state that prevent a scene transition
 08224F70,SceneLifecycle_RequestRestart,thumb,low,src-alias,Tentatively requests a scene restart with flags 0x140 or invokes the alternate reset path
@@ -10305,6 +10625,7 @@ addr,name,mode,confidence,source,notes
 0822502C,SceneLifecycle_InitSceneState,thumb,low,src-alias,Resets scene rendering and supporting systems before the scene procedure runs
 0822505C,SceneLifecycle_ResumeScene,thumb,low,src-alias,Restarts remembered songs and clears the pause flag
 08225078,SceneLifecycle_PauseScene,thumb,low,src-alias,Invokes the sound pause helper and sets the pause flag when permitted
+082250AC,SceneLifecycle_TogglePause,thumb,low,src-alias,
 082250D8,SceneLifecycle_OnTransitionCleanup,thumb,low,src-alias,Empty hook called when the scene transition countdown finishes
 082250DC,SceneLifecycle_ReleaseSceneResources,thumb,low,src-alias,Releases resource entries with retention disabled and invokes further cleanup
 082250EC,SceneLifecycle_ResetSceneRegistries,thumb,low,src-alias,Clears two scene subsystem globals during lifecycle initialization
@@ -10316,6 +10637,8 @@ addr,name,mode,confidence,source,notes
 08225448,GameState_LoadSessionOrInitDefaults,thumb,low,src-alias,Loads persistent session data and initializes defaults when loading fails
 0822548C,GameState_ResetSessionCounters,thumb,low,src-alias,Clears four persistent session fields at offsets 0xC through 0x16; counter interpretation is tentative
 082254A8,GameState_ClearSessionFlags,thumb,low,src-alias,Clears persistent session bytes 9 through 11; flag interpretation is tentative
+082254C8,SceneLifecycle_RunEntryScript,thumb,low,src-alias,
+08225504,Script_HandleCommand0BB3,thumb,low,src-alias,
 08225508,SceneLifecycle_LoadFromScript,thumb,low,src-alias,Handles the load command by recording the destination scene and requesting a transition
 08225560,Script_CreateActorFromRegistry,thumb,low,src-alias,Handles chara by resolving a registry factory and invoking it with the next script value
 08225590,Script_InvokeRegistryCommand,thumb,low,src-alias,Invokes a keyed registry routine and stores its return value in the script result
@@ -10336,6 +10659,7 @@ addr,name,mode,confidence,source,notes
 0822590C,SceneBody_FindByPointer,thumb,low,src-alias,Finds a body by pointer equality in the global registry
 08225938,SceneBody_Unregister,thumb,low,src-alias,Validates membership and unlinks the body from the registry
 08225984,SceneBody_GetById,thumb,low,src-alias,Public wrapper returning the registered body with the requested ID
+08225994,SceneBody_LookupPointer,thumb,low,src-alias,
 082259A0,SceneBody_ReadPositionFromScript,thumb,low,src-alias,Writes the selected body's three position components to script outputs or zeros when absent
 08225A2C,SceneBody_UpdateRegistryTask,thumb,low,src-alias,Registry task update callback that returns zero without processing bodies
 08225A30,SceneBody_DestroyRegistryTask,thumb,low,src-alias,Registry task destruction callback that clears the global manager pointer
@@ -10351,6 +10675,7 @@ addr,name,mode,confidence,source,notes
 08225B38,SceneBody_SetPositionOffset,thumb,low,src-alias,Copies a packed position offset and sets the flag enabling it; offset interpretation is tentative
 08225B4C,SceneBody_StartRoute,thumb,low,src-alias,Attaches a route and starts it with the supplied route parameters
 08225B74,Obj_StepPosition,thumb,low,src-alias,
+08225C08,Terrain_UnpackHPResource,thumb,low,src-alias,
 08225C48,Terrain_LoadHP,thumb,low,disasm,"ScriptProc_Start(0xAE6C, hp): hands the HP header offsets to Terrain_SetGrid/SetBoxes/SetPaths/SetNavMeshes; docs/ASSETS.md"
 08225CB8,Terrain_LoadFromScript,thumb,low,src-alias,
 08225DA0,Terrain_SetRenderModeFromScript,thumb,low,src-alias,Selects map rendering callbacks from the script v option and aligns background offsets to the grid origin
@@ -10359,27 +10684,38 @@ addr,name,mode,confidence,source,notes
 08225E2C,Camera_ClampCenteredPosition,thumb,low,src-alias,
 08225E84,Camera_ClampDiagonalPosition,thumb,low,src-alias,
 08225F1C,Camera_ApplyPositionBounds,thumb,low,src-alias,
+08225F40,Camera_ClearSecondaryMode,thumb,low,src-alias,
 08225F5C,Camera_ResetOffset,thumb,low,src-alias,Resets the offset immediately or selects a timed reset mode; offset interpretation tentative
 08225F88,Camera_SetPosition,thumb,low,src-alias,
 08226058,Camera_SetOffset,thumb,low,src-alias,Stores a three-component offset and selects immediate or timed application; interpretation tentative
 082260A4,Camera_RequestShake,thumb,low,src-alias,Raises the pending shake strength when effects are enabled without reducing a stronger request
+082260D8,Camera_StopShake,thumb,low,src-alias,
 08226178,Camera_ClearTargetOffset,thumb,low,src-alias,Zeros the three components of the target-relative offset during camera reset
 0822619C,Camera_SetTargetOffset,thumb,low,src-alias,Copies the packed target-relative offset into the camera state
 082261B8,Camera_SetIsometricOffset,thumb,low,src-alias,
 08226228,Camera_Reset,thumb,low,src-alias,camera cmd 0
+0822624C,Camera_ResetWithoutCompletion,thumb,low,src-alias,
 08226268,Camera_SnapTo,thumb,low,src-alias,"camera cmd 1: moves the camera to (x, y, z) at once and recomputes the scroll origin (gUnk_03005418) from the isometric projection"
 0822630C,Camera_SnapToWithoutCompletion,thumb,low,src-alias,Clears completion handling before snapping to the supplied position
 0822632C,Camera_PanTo,thumb,low,src-alias,"camera cmd 2 (x, y, z, frames): target +0x6C, mode 2 (1 when frames <= 1)"
+08226380,Camera_PanToWithoutCompletion,thumb,low,src-alias,
 082263A0,Camera_TrackActor,thumb,low,src-alias,Resolves an actor ID and selects tracking mode with the supplied relative offset
+082263DC,Camera_TrackActorWithoutCompletion,thumb,low,src-alias,
 082263FC,Camera_PanToActor,thumb,low,src-alias,Resolves an actor ID and transitions to tracking its supplied offset over the requested duration
+08226454,Camera_PanToActorWithoutCompletion,thumb,low,src-alias,
 08226474,Camera_ReturnToDefault,thumb,low,src-alias,Selects default movement mode immediately or through a timed transition; destination interpretation tentative
+082264B0,Camera_ReturnToDefaultWithoutCompletion,thumb,low,src-alias,
 082264D0,Camera_FollowPlayer,thumb,low,src-alias,"camera cmd 5 (frames): mode 6 over frames, or follow at once"
 08226508,Camera_FollowPlayerWithoutCompletion,thumb,low,src-alias,Clears completion handling before starting player following
+08226528,Camera_FollowExternalPosition,thumb,low,src-alias,
 08226558,Camera_SetSway,thumb,low,src-alias,"camera cmd 4 (a, b, mode): +0x84..+0x8A; (0, 1) clears it; guess from the fields only"
+082265D8,Camera_SetSwayWithoutCompletion,thumb,low,src-alias,
 082265F8,Camera_ReadMoveRate,thumb,low,src-alias,
 08226658,Camera_ResetFromScript,thumb,low,src-alias,Reads scripted movement settings and resets the camera
 08226670,Camera_SnapToFromScript,thumb,low,src-alias,Reads the p position argument and movement settings before snapping the camera
 082266D4,Camera_PanToFromScript,thumb,low,src-alias,Reads frame count and position arguments before starting a camera pan
+08226748,Camera_TrackActorFromScript,thumb,low,src-alias,
+082267D0,Camera_PanToActorFromScript,thumb,low,src-alias,
 08226868,Camera_ReturnToDefaultFromScript,thumb,low,src-alias,Reads the frame count and movement settings before requesting the default camera mode
 08226894,Camera_FollowPlayerFromScript,thumb,low,src-alias,Reads the frame count and movement settings before starting player following
 082268C0,Camera_SetFollowFromScript,thumb,low,src-alias,
@@ -10394,6 +10730,7 @@ addr,name,mode,confidence,source,notes
 08226BE0,Camera_SetBounds,thumb,low,src-alias,
 08226C44,Camera_SetBoundsFromScript,thumb,low,src-alias,Reads two script vectors and passes them to Camera_SetBounds
 08226CD4,Camera_SetScreenOffsetFromScript,thumb,low,src-alias,Reads two offset values and converts them through the camera isometric offset setter
+08226CF8,Camera_UpdateSecondaryTarget,thumb,low,src-alias,
 08226F20,Camera_UpdatePositionMode,thumb,low,src-alias,
 0822725C,Camera_UpdateShake,thumb,low,src-alias,
 08227378,Camera_Update,thumb,low,src-alias,
@@ -10411,6 +10748,7 @@ addr,name,mode,confidence,source,notes
 08227900,ResourceLookup_FindValue,thumb,low,src-alias,
 08227938,PaletteSet_GetSlotForId,thumb,low,src-alias,Looks up a palette identifier in the sorted mapping table and returns its palette slot
 08227950,Palette_GetStateBlendIndices,thumb,low,src-alias,
+0822797C,Palette_GetPhaseBlendIndices,thumb,low,src-alias,
 082279A8,ScreenTransition_SendCommand,thumb,low,src-alias,Maps the transition kind to a receiver and sends command 3 with six transition parameters
 08227A10,Terrain_GetFloorHeightFromScript,thumb,low,src-alias,
 08227AD4,Terrain_GetFloorKindFromScript,thumb,low,src-alias,
@@ -10423,7 +10761,11 @@ addr,name,mode,confidence,source,notes
 08227DC4,Settings_LoadOrInitializeDefaults,thumb,low,src-alias,Loads the persistent settings block and installs fallback values when loading fails
 08227E00,Palette_SetGrayscaleDurationFromScript,thumb,low,src-alias,Reads keyword t into the countdown that selects grayscale palette processing
 08227E18,Palette_ClearGrayscale,thumb,low,src-alias,Clears the grayscale countdown and restores palette colors from their source data
+08227E2C,GameState_IncrementCounter87C,thumb,low,src-alias,
+08227E5C,GameState_IncrementActorDefeatsByPlayer,thumb,low,src-alias,
+08227E8C,Engine_UnusedStub,thumb,low,src-alias,
 08227E90,Script_GetTextSourcePc,thumb,low,src-alias,Returns the current script cursor for callers reading inline text or menu data
+08227E9C,Script_GetStringReference,thumb,low,src-alias,
 08227EA8,SaveData_WritePlayFramesToScript,thumb,low,src-alias,Writes the saved frame counter through a script output reference
 08227ECC,SaveData_WritePlayTimeToScript,thumb,low,src-alias,Converts saved frames to hours and minutes and writes three script outputs with the first fixed at zero
 08227F3C,SaveData_RequestSave,thumb,low,src-alias,
@@ -10431,9 +10773,11 @@ addr,name,mode,confidence,source,notes
 08227F58,SaveData_GetUnusedStatus,thumb,low,src-alias,
 08227F5C,Equipment_GetDefinition,thumb,low,src-alias,Returns the indexed 32-byte equipment definition used by inventory and value calculations
 08227F68,Bg_LoadMapFromScript,thumb,low,src-alias,Loads the requested background map and tilemap with an optional palette
+08227FEC,Heap_RestoreEndGuard,thumb,low,src-alias,
 08228008,Heap_IsEndGuardValid,thumb,low,src-alias,Checks the magic word at the documented end of the heap
 08228028,GameState_UpdateCounterBalanceRank,thumb,low,src-alias,Classifies the relative share of two saved counters and stores the resulting rank
 08228090,GameStats_SelectLeadingCounter,thumb,low,src-alias,
+082280F8,GameStats_SelectLeadingRecord666,thumb,low,src-alias,
 08228130,Scene_CanOpenMenu,thumb,low,src-alias,
 082281C0,Time_GetSavedRegion,thumb,low,src-alias,
 082281CC,SaveData_IsHeaderValid,thumb,low,src-alias,Checks the header word at offset 0x10 against a magic value; validity interpretation is tentative
@@ -10491,6 +10835,7 @@ addr,name,mode,confidence,source,notes
 082290DC,SunClock_GetMoonPhase,thumb,low,src-alias,Returns the cached lunar phase used to select an area particle mode
 082290E8,SunClock_GetMoonPhaseIndex,thumb,low,src-alias,
 082290F4,Clock_CheckRtcDate,thumb,low,src-alias,
+08229180,Clock_WriteDateTime,thumb,low,src-alias,
 08229258,Clock_ReadValidatedRtcDateTime,thumb,low,src-alias,Retries the RTC read and validates or repairs individual BCD date and time fields
 08229380,Clock_SyncFromRtc,thumb,low,src-alias,Converts a successful RTC read from BCD and initializes the sun clock
 08229424,Clock_IsEarlyMorning,thumb,low,src-alias,
@@ -10535,16 +10880,21 @@ addr,name,mode,confidence,source,notes
 0822B410,MusicSlots_StopAllAndRetainResumable,thumb,low,src-alias,
 0822B45C,Sound_ResumePersistentSongs,thumb,low,src-alias,Continues the remembered song in slot 10 and starts or changes those in slots 12 and 29 and 30
 0822B4AC,Sound_ResumePersistentSongsFromScript,thumb,low,src-alias,Thin wrapper around persistent song restoration; script entry role is tentative
+0822B4B8,Sound_ResetAllPlayers,thumb,low,src-alias,
 0822B4E8,Sound_StopPlayer30Song,thumb,low,src-alias,Stops the song tracked in player slot 30 through Sound_StopSong so its tracking entry is cleared
 0822B500,Sound_SuspendPlayer29And30Songs,thumb,low,src-alias,Stops playback for the songs in slots 29 and 30 while retaining their tracked IDs
 0822B524,Sound_RestartPlayer29And30Songs,thumb,low,src-alias,Starts the remembered songs in slots 29 and 30 after their playback was suspended
 0822B548,Sound_SuspendPlayer30Song,thumb,low,src-alias,Stops playback for slot 30 while retaining its song ID for later restart
 0822B560,Sound_RestartPlayer30Song,thumb,low,src-alias,Starts the remembered song in slot 30 when the script control flag is cleared
+0822B578,Sound_DisableVSync,thumb,low,src-alias,
+0822B584,Sound_EnableVSync,thumb,low,src-alias,
 0822B590,Sound_IsSongPlaying,thumb,low,src-alias,Tests that the song matches its tracked player slot and the player's status is nonnegative
 0822B5D0,SceneStimulus_TestSquareOverlap,thumb,low,src-alias,Tests whether X and Z separations are both smaller than the combined radii
 0822B5FC,SceneStimulus_IsSuppressedAt,thumb,low,src-alias,Tests whether the position lies inside a stimulus suppression box
 0822B640,SceneStimulus_AgeSlots,thumb,low,src-alias,Clears the freshness flag or expires each stimulus slot
 0822B694,SceneStimulus_GetTaggedPosition,thumb,low,src-alias,Copies an indexed stimulus position as X zero Y and Z and returns its tag
+0822B6C8,SceneStimulus_Post,thumb,low,src-alias,
+0822B760,SceneStimulus_AddWithDefaultFlags,thumb,low,src-alias,
 0822B788,SceneStimulus_AddUntagged,thumb,low,src-alias,Registers a spatial stimulus with supplied flags and a zero tag
 0822B7B4,SceneStimulus_AddTagged,thumb,low,src-alias,Registers a spatial stimulus with supplied flags and an identifying tag
 0822B7E4,SceneStimulus_FindMatchingSlot,thumb,low,src-alias,Finds a nonfresh stimulus slot by exclusion tag and overlap
@@ -10574,9 +10924,11 @@ addr,name,mode,confidence,source,notes
 0822BC6C,Save_ReadMainState,thumb,low,src-alias,Loads a slot's script variables and main game state and validates the script version
 0822BCE4,Save_WriteContinuation,thumb,low,src-alias,Writes the continuation snapshot to the selected slot's continuation blocks
 0822BD20,Save_ReadContinuation,thumb,low,src-alias,Reads the selected slot's continuation blocks into live game state
+0822BD58,Save_FillBlockWithPattern,thumb,low,src-alias,
 0822BDB8,Save_LoadSelectedSlot,thumb,low,src-alias,Loads main state and continuation from the slot selected by the save header
 0822BDE8,Save_LoadAlternateSlot,thumb,low,src-alias,Loads the other slot and selects it in the header only after both regions load
 0822BE20,Save_WriteAlternateSlotAndSelect,thumb,low,src-alias,Writes both state regions to the other slot then selects it and persists the header
+0822BE60,Save_ReadCurrentContinuation,thumb,low,src-alias,
 0822BE78,Save_CopySelectedStateToAlternateSlot,thumb,low,src-alias,Preserves live continuation while loading selected main state and writing combined snapshots to the other slot
 0822BEC0,Save_ToggleSelectedSlot,thumb,low,src-alias,Switches the header's selected slot and writes the updated header
 0822BEE0,Save_OnShutdown,thumb,low,src-alias,
@@ -10604,10 +10956,16 @@ addr,name,mode,confidence,source,notes
 0822C388,Solar_GetIntensity,thumb,low,src-alias,Subtracts the sensor reading from the stored baseline and clamps the resulting intensity to 140
 0822C3B8,Solar_SaveExposureTimestamp,thumb,low,src-alias,Records the current date and time for solar exposure tracking
 0822C404,Solar_HasExposureCooldownElapsed,thumb,low,src-alias,Tests whether at least three minutes have passed since the saved exposure timestamp
+0822C4D8,Solar_UpdateSaturatedExposure,thumb,low,src-alias,
+0822C598,Solar_UpdateExposureStats,thumb,low,src-alias,
 0822C824,Solar_UpdateMeasurement,thumb,low,src-alias,Measurement state callback starts the sensor and waits for settling before updating intensity and level
+0822C8D8,Solar_UpdateDebugIntensity,thumb,low,src-alias,
+0822C970,Solar_UpdateSimulatedMeasurement,thumb,low,src-alias,
 0822CA28,Solar_UpdateTask,thumb,low,src-alias,Task update callback dispatches the current solar handler when processing is not paused
 0822CA48,Solar_DestroyController,thumb,low,src-alias,Destructor callback stops sensor measurement and clears the singleton controller pointer
 0822CA5C,Solar_InitControllerState,thumb,low,src-alias,Initializes measurement callback and timers and restores cached sunlight values
+0822CAA0,Solar_SaveDailyResetTime,thumb,low,src-alias,
+0822CB08,Solar_ResetDailyExposureIfNewDay,thumb,low,src-alias,
 0822CC60,Solar_InitController,thumb,low,src-alias,Initializes controller state and auxiliary data then registers the singleton
 0822CC80,Solar_CreateController,thumb,low,src-alias,Returns the existing solar controller or creates a task with update and destruction callbacks
 0822CCC8,Inventory_GetItemPackedState,thumb,low,src-alias,Reads the signed item state word including its high flag bit
@@ -10637,19 +10995,24 @@ addr,name,mode,confidence,source,notes
 0822D020,Inventory_HasValuable,thumb,low,src-alias,Tests whether any of the sixteen valuables slots contains the requested ID.
 0822D044,Inventory_HasItem,thumb,low,src-alias,Selects the consumable or valuables membership test according to the item ID.
 0822D064,Inventory_HasItemFromScript,thumb,low,src-alias,Reads a scripted item ID and returns whether its bag contains it.
+0822D080,Inventory_SwapConsumableSlots,thumb,low,src-alias,
 0822D0C8,Inventory_SwapValuableSlots,thumb,low,src-alias,Exchanges the item IDs stored in two valuables slots.
 0822D0F0,Inventory_SortConsumables,thumb,low,src-alias,Compacts consumable slots and sorts them by ID while preserving associated age data.
 0822D188,Inventory_SortValuables,thumb,low,src-alias,Compacts valuables slots from the supplied start index and sorts used entries by ID.
 0822D210,Inventory_RollIcePopStick,thumb,low,src-alias,Returns a winner stick on two of one hundred random outcomes and otherwise a loser stick.
 0822D248,Inventory_GetAgedItemReplacement,thumb,low,src-alias,Maps aging fruit and meat to rotten forms and ice pops to randomly selected sticks.
+0822D2E0,Inventory_AgeItems,thumb,low,src-alias,
 0822D404,Inventory_ResetConsumables,thumb,low,src-alias,Clears all forty-eight consumable slots together with their age and coating flags.
 0822D42C,Inventory_ResetValuables,thumb,low,src-alias,Marks all sixteen valuables slots empty.
 0822D448,Inventory_ResetItemsFromScript,thumb,low,src-alias,Resets both item bags and optionally adds a scripted list of initial items.
+0822D490,Inventory_CanReceiveItem,thumb,low,src-alias,
 0822D5D0,Inventory_CanReceiveItemFromScript,thumb,low,src-alias,Reads category and item ID parameters and checks the corresponding capacity and acquisition restrictions.
 0822D604,Selection_GetDisplayFrame,thumb,low,src-alias,
+0822D650,Inventory_IsEquipmentObtained,thumb,low,src-alias,
 0822D688,Inventory_MarkEquipmentObtained,thumb,low,src-alias,Sets the equipment ID bit in the acquisition flags when an entry is stored
 0822D6C8,Inventory_GetEquipmentEntry,thumb,low,src-alias,Returns the indexed 16-byte equipment instance in game state
 0822D6E0,Inventory_GetEquipmentId,thumb,low,src-alias,Returns the equipment ID byte from an indexed inventory entry
+0822D6EC,Inventory_GetEquipmentRequiredLevel,thumb,low,src-alias,
 0822D704,Inventory_CountEquipmentEffectEntries,thumb,low,src-alias,Tentatively counts up to five effects in the record selected by equipment byte 0xD
 0822D730,Inventory_GetEquipmentValueStub,thumb,low,src-alias,
 0822D734,Inventory_GetEquipmentCondition,thumb,low,src-alias,
@@ -10665,6 +11028,7 @@ addr,name,mode,confidence,source,notes
 0822D918,Inventory_RemoveEquipmentEntry,thumb,low,src-alias,Clears an equipment entry and removes all eight primary assignments referencing it
 0822D94C,Inventory_SwapEquipmentEntries,thumb,low,src-alias,
 0822DA94,Inventory_SortEquipment,thumb,low,src-alias,
+0822DB2C,Inventory_IsSpecialItemId,thumb,low,src-alias,
 0822DB54,RecordEntry_AddFromScript,thumb,low,src-alias,
 0822DC24,Inventory_SetEntryFromScript,thumb,low,src-alias,
 0822DC78,GameState_ApplySelectedItem,thumb,low,src-alias,
@@ -10674,6 +11038,8 @@ addr,name,mode,confidence,source,notes
 0822DE14,Inventory_ContainsFromScript,thumb,low,src-alias,
 0822DE64,GameState_ResetEntriesFromScript,thumb,low,src-alias,
 0822DF38,Inventory_IsEquipmentAssigned,thumb,low,src-alias,Tests whether an equipment inventory index appears in the primary assignment slots
+0822DF68,Inventory_CountUnassignedGroupedEquipment,thumb,low,src-alias,
+0822DFA0,Inventory_CountAvailableEquipmentSlots,thumb,low,src-alias,
 0822DFDC,Inventory_CanAssignEquipment,thumb,low,src-alias,Requires a nonempty entry with a nonzero definition field and no existing primary assignment
 0822E010,Inventory_ResetEquipmentAssignments,thumb,low,src-alias,Clears all eight primary equipment assignments and sets the selected slot to 8
 0822E040,Inventory_GetConsumableObtainedFlag,thumb,low,src-alias,Returns the consumable ID bit from acquisition flags used by the catalog count
@@ -10692,6 +11058,8 @@ addr,name,mode,confidence,source,notes
 0822E304,GameState_AddListEntryFromScript,thumb,low,src-alias,
 0822E340,GameState_ResetListsFromScript,thumb,low,src-alias,
 0822E3F0,GameState_CountCollectedConsumableTypes,thumb,low,src-alias,Counts set collection flags across 48 item IDs excluding four special IDs
+0822E420,GameState_GetDefinitionEntry,thumb,low,src-alias,
+0822E43C,GameState_GetSelectedEquipment,thumb,low,src-alias,
 0822E458,Equipment_AssignUniqueSlot,thumb,low,src-alias,
 0822E498,GameState_AddEquipment,thumb,low,src-alias,
 0822E504,GameState_AddEquipmentFromScript,thumb,low,src-alias,Reads the script m argument and passes it to GameState_AddEquipment
@@ -10704,7 +11072,10 @@ addr,name,mode,confidence,source,notes
 0822E650,GameState_SetUnlockSlot,thumb,low,src-alias,Stores a value in the unlock slot array used by GameState_AddUnlock
 0822E668,GameState_AddUnlock,thumb,low,src-alias,
 0822E6A4,Inventory_AssignUniqueSecondarySlot,thumb,low,src-alias,
+0822E6E4,Inventory_ClearSecondarySlot,thumb,low,src-alias,
 0822E728,GameState_HasUnlockedInventoryEntry,thumb,low,src-alias,
+0822E764,GameState_SwapUnlockEntries,thumb,low,src-alias,
+0822E86C,GameState_SortUnlockEntries,thumb,low,src-alias,
 0822E904,GameState_AddUnlockFromScript,thumb,low,src-alias,Reads the script w argument and adds its value through GameState_AddUnlock
 0822E924,GameState_ResetUnlocksFromScript,thumb,low,src-alias,
 0822E9C8,GameState_HasUnlockFromScript,thumb,low,src-alias,
@@ -10714,6 +11085,7 @@ addr,name,mode,confidence,source,notes
 0822EA8C,GameState_MoveSlotEntry,thumb,low,src-alias,
 0822EACC,SolarFruit_ClearEquippedSlot,thumb,low,src-alias,Marks an equipped fruit slot at offset 0x90 empty
 0822EAE4,SolarFruit_IsInventorySlotEquipped,thumb,low,src-alias,Checks whether the supplied inventory slot appears among eight equipped fruit references
+0822EB14,SolarFruit_SwapInventorySlots,thumb,low,src-alias,
 0822EC10,SolarFruit_SortInventorySlots,thumb,low,src-alias,Compacts eight fruit inventory slots and sorts occupied entries by fruit ID
 0822ECA8,SolarFruit_AddFromScript,thumb,low,src-alias,Reads the script w argument and invokes the provisional fruit insertion helper
 0822ECC8,SolarFruit_Command,thumb,medium,gcl-name,name from GCL key FE88 太陽の実 (Solar Fruit); registry callback (script command)
@@ -10725,6 +11097,7 @@ addr,name,mode,confidence,source,notes
 0822EFFC,Save_VerifyBlock,thumb,low,src-alias,
 0822F0A4,Save_WriteBlockWithRetries,thumb,low,src-alias,
 0822F10C,Save_ReadBlockWithRetries,thumb,low,src-alias,
+0822F174,Save_VerifyBlockAligned,thumb,low,src-alias,
 0822F1B4,umul3232H32,thumb,low,src-alias,
 0822F1C4,SoundMain,thumb,low,src-alias,
 0822F65C,MPlayJumpTableCopy,thumb,low,src-alias,
@@ -10808,10 +11181,14 @@ addr,name,mode,confidence,source,notes
 08231C80,SceneActorEffects_OnTertiarySequenceIdle,thumb,low,src-alias,
 08231C84,EffectPart_UpdateAnimation2,thumb,low,src-alias,
 08231DB4,EffectPart_UpdateBlink2,thumb,low,src-alias,
+08231EF8,EffectGroup_UpdatePrimaryParts,thumb,low,src-alias,
+08231FDC,EffectGroup_UpdateSecondaryParts,thumb,low,src-alias,
+082320C0,EffectGroup_UpdateTertiaryParts,thumb,low,src-alias,
 082321A4,SceneActorEffects_UpdateManager,thumb,low,src-alias,Walks registered effect groups and invokes each group update callback
 082321D4,SceneActorEffects_DestroyManager,thumb,low,src-alias,Manager destruction callback clears the singleton pointer
 082321E0,SceneActorEffects_InitManager,thumb,low,src-alias,Registers the singleton and loads shared animation data and a script procedure
 08232218,SceneActorEffects_CreateManager,thumb,low,src-alias,Returns the existing singleton or creates and initializes its task
+08232264,SceneActorEffects_InitGroup,thumb,low,src-alias,
 0823233C,SceneActorEffects_DestroyGroup,thumb,low,src-alias,Removes all four slot effects and unlinks the group from its manager
 08232370,TimedHazard_ResetManager,thumb,low,src-alias,
 0823237C,TimedHazard_OnDamageContact,thumb,low,src-alias,Contact callback subtracts damage from durability and doubles it for flag eight
@@ -10819,6 +11196,8 @@ addr,name,mode,confidence,source,notes
 082323A4,TimedHazard_LinkInstance,thumb,low,src-alias,Prepends an instance to the manager's doubly linked list
 082323C0,TimedHazard_UnlinkInstance,thumb,low,src-alias,Removes an instance from the manager's doubly linked list
 082323DC,ColliderSprite_Destroy,thumb,low,src-alias,
+08232420,TimedHazard_Create,thumb,low,src-alias,
+0823269C,TimedHazard_CreateFromScript,thumb,low,src-alias,
 08232740,TimedHazard_UpdateActivationDelay,thumb,low,src-alias,Advances the delay timer and enters active state after its threshold is exceeded
 08232764,ColliderObject_Update,thumb,low,src-alias,
 082327E0,ColliderSpritePool_Update,thumb,low,src-alias,
@@ -10836,6 +11215,7 @@ addr,name,mode,confidence,source,notes
 08232ED4,ScreenOrbitEffect_Init,thumb,low,src-alias,Loads shared graphics and initializes four slots around the screen center
 08232F1C,ScreenOrbitEffect_EnsureSingleton,thumb,low,src-alias,
 08232F68,EffectQuad_StartRemoteEntry,thumb,low,src-alias,
+08232FD0,EffectQuad_StartFixedRemoteEntry,thumb,low,src-alias,
 08233038,TemporarySpritePool_Update,thumb,low,src-alias,
 0823306C,TransientSpritePool_Destroy,thumb,low,src-alias,Task destructor that removes active sprites from sixteen slots and clears the singleton
 08233098,TransientSpritePool_Init,thumb,low,src-alias,Loads animation data and initializes the sprite in each of sixteen pool slots
@@ -10851,6 +11231,7 @@ addr,name,mode,confidence,source,notes
 08233418,ExplosionEffect_CreateDelayed,thumb,low,src-alias,Creates a default blast with a caller-specified activation delay
 08233488,ExplosionEffect_CreateConfigured,thumb,low,src-alias,Creates a blast with caller-specified attack flags and cooldown plus palette and delay
 082334F4,ChargedBurst_SetState,thumb,low,src-alias,Stores the state callback and resets its frame counter; charged burst identity is tentative
+0823350C,ChargedBurst_UpdateConvergingSparks,thumb,low,src-alias,
 082335F0,ChargedBurst_EmitSpark,thumb,low,src-alias,Activates the next of eight sparks every other call; copying the emitter position and adding three random offsets.
 08233714,TimedDisplay_AdvanceIntro,thumb,low,src-alias,
 08233760,ChargedBurst_EmitTerminalDebris,thumb,low,src-alias,
@@ -10862,10 +11243,13 @@ addr,name,mode,confidence,source,notes
 08233AA0,ChargedBurst_Init,thumb,low,src-alias,Sets position and attack parameters then initializes effects and enters the charging state
 08233B00,ChargedBurst_Create,thumb,low,src-alias,Allocates the charged burst task and installs its update and cleanup callbacks
 08233B60,SolarBomb_SetState,thumb,low,src-alias,Stores the state callback and resets its frame counter; solar bomb identity is tentative
+08233B78,SolarBomb_UpdateGather,thumb,low,src-alias,
+08233CAC,SolarBomb_UpdateCountdown,thumb,low,src-alias,
 0823405C,MovingEffect_AdvanceLifetime,thumb,low,src-alias,
 082340A0,SolarBomb_OnTaskUpdate,thumb,low,src-alias,Task update callback that invokes the current solar bomb state handler
 082340B4,SolarBomb_OnTaskDestroy,thumb,low,src-alias,Task cleanup callback that removes the bomb sprite and eight particle effects
 082340D8,SolarBomb_InitSprite,thumb,low,src-alias,Loads resource E74B and initializes the sprite with a terrain-dependent palette
+08234138,SolarBomb_InitParticles,thumb,low,src-alias,
 082342AC,SolarBomb_Init,thumb,low,src-alias,Stores owner and position then initializes graphics and fuse timers and increments the owner count
 08234354,SolarBomb_Create,thumb,low,src-alias,Allocates the timed bomb task and installs its update and cleanup callbacks
 082343A0,SpiralBurst_SetState,thumb,low,src-alias,Stores the state callback and resets its frame counter; spiral burst identity is tentative
@@ -10886,6 +11270,7 @@ addr,name,mode,confidence,source,notes
 08234B34,HealthRestoreEffect_UpdateCompletion,thumb,low,src-alias,Task state callback that plays the completion sound and releases global flags before termination
 08234B98,HealthRestoreEffect_UpdateRestoration,thumb,low,src-alias,Restores owner health while shaking the effect and spawning particles; then enters completion.
 08234D0C,HealthRestoreEffect_UpdateShake,thumb,low,src-alias,Task state callback that shakes the animation briefly before starting health restoration
+08234DC8,HealthRestoreEffect_UpdateIconArc,thumb,low,src-alias,
 08234ECC,HealthRestoreEffect_OnUpdate,thumb,low,src-alias,Task update callback that advances particles and the current restoration state
 08234EF4,HealthRestoreEffect_OnDestroy,thumb,low,src-alias,Task destruction callback that removes the main animation and eight particle effects
 08234F18,HealthRestoreEffect_InitAnimation,thumb,low,src-alias,Loads the resource and initializes the main restoration animation at its screen position
@@ -10899,11 +11284,19 @@ addr,name,mode,confidence,source,notes
 08235328,HealthBurstEffect_StartBurst,thumb,low,src-alias,Starts the next alternating burst sprite at a randomized position and records its terrain floor height.
 08235574,HealthBurstEffect_UpdateBurstSprites,thumb,low,src-alias,Updates two burst sprites through descent and rebound states; playing a landing sound and hiding expired sprites.
 0823565C,HealthBurstEffect_UpdateBursts,thumb,low,src-alias,State callback that emits six periodic bursts before hiding sprites and entering fade out
+082356E4,HealthBurstEffect_UpdateShockwave,thumb,low,src-alias,
+08235794,HealthBurstEffect_UpdateIconShake,thumb,low,src-alias,
+082358C0,HealthBurstEffect_UpdateIconApproach,thumb,low,src-alias,
 08235964,HealthBurstEffect_OnUpdate,thumb,low,src-alias,Task update callback that advances particles and dispatches the current burst state
 08235984,SceneEffectGroup_Remove,thumb,low,src-alias,
+082359CC,HealthBurstEffect_InitIcon,thumb,low,src-alias,
 08235A5C,HealthBurstEffect_InitSprites,thumb,low,src-alias,Loads the burst sprite resource and initializes two sprites at the owner's position
 08235AB8,HealthBurstEffect_InitParticlePool,thumb,low,src-alias,Initializes eight inactive particles for the tentative health based area attack effect
+08235B34,HealthBurstEffect_InitCollider,thumb,low,src-alias,
+08235C30,HealthBurstEffect_Init,thumb,low,src-alias,
 08235D68,HealthBurstEffect_Create,thumb,low,src-alias,Creates a task for an area attack whose collider strength can depend on the owner's missing health
+08235DB0,RadialBurstEffect_DrainEnergyAndStartCue,thumb,low,src-alias,
+08235E20,RadialBurstEffect_UpdateRisingParticle,thumb,low,src-alias,
 08235EE0,CallbackGroup_EmitAtPosition,thumb,low,src-alias,
 08236024,RadialBurstEffect_UpdateBurstParticle,thumb,low,src-alias,
 0823614C,RadialBurstEffect_EmitOrbitParticle,thumb,low,src-alias,
@@ -10911,12 +11304,15 @@ addr,name,mode,confidence,source,notes
 082362EC,RadialBurstEffect_StartBurst,thumb,low,src-alias,Initializes twelve radial burst particles around an origin with randomized headings and speeds.
 08236428,CallbackGroup_UpdateActive,thumb,low,src-alias,
 08236484,RadialBurstEffect_RemoveParticles,thumb,low,src-alias,Removes all twelve effects from the radial particle pool
+082364A4,RadialBurstEffect_InitEmitter,thumb,low,src-alias,
 0823652C,RadialBurstEffect_BlendSpritePalette,thumb,low,src-alias,Interpolates sixteen palette colors between gray level 15 and their source colors using the sprite blend factor
 0823659C,PaletteTransition_UpdateFadeIn,thumb,low,src-alias,
 082365F4,PaletteTransition_UpdateFadeOut,thumb,low,src-alias,
 08236644,PaletteTransition_UpdateOwnerFade,thumb,low,src-alias,
 0823669C,ActionFlashBurst_RemoveGlowSprite,thumb,low,src-alias,Removes the sprite at offset 0xC0; glow interpretation is tentative
+082366A8,ActionFlashBurst_InitGlowSprite,thumb,low,src-alias,
 0823674C,TimedSprite_UpdateFrames,thumb,low,src-alias,
+08236790,ActionFlashBurst_UpdateGlowRise,thumb,low,src-alias,
 08236878,PlayerEffect_UpdatePhaseCallback,thumb,low,src-alias,
 082368C4,ActionFlashBurst_RemovePrimarySprites,thumb,low,src-alias,Removes both primary sprites owned by the actor burst task
 082368DC,OrbitEffect_Initialize,thumb,low,src-alias,
@@ -10928,9 +11324,11 @@ addr,name,mode,confidence,source,notes
 08236C04,SpiralTrail_EmitOrbitParticle,thumb,low,src-alias,
 08236D58,SpiralTrail_UpdateSlots,thumb,low,src-alias,
 08236DA8,SpiralTrail_RemoveParticles,thumb,low,src-alias,Removes all eight particles belonging to the spiral trail effect
+08236DC4,SpiralTrail_InitEmitter,thumb,low,src-alias,
 08236E4C,RadialBurstEffect_BlendPaletteTowardWhite,thumb,low,src-alias,
 08236EBC,SpiralTrail_AdvanceFrame,thumb,low,src-alias,
 08236EF8,SpiralTrail_RewindFrame,thumb,low,src-alias,
+08236F48,SpiralTrail_UpdateSprite,thumb,low,src-alias,
 08236FE8,SpiralTrail_RemoveSprite,thumb,low,src-alias,Removes the main sprite belonging to the spiral trail task
 08236FF4,AttachmentSprite_Setup,thumb,low,src-alias,
 082370AC,SpiralTrail_Update,thumb,low,src-alias,
@@ -10942,6 +11340,7 @@ addr,name,mode,confidence,source,notes
 082371F0,RecoilPuff_Update,thumb,low,src-alias,
 0823722C,RecoilPuffPool_UpdateTask,thumb,low,src-alias,Task update callback advances each active rising effect in the pool
 08237258,RecoilPuffPool_DestroyTask,thumb,low,src-alias,Task destruction callback removes all eight effects and clears the singleton pointer
+08237280,RecoilPuffPool_InitEntries,thumb,low,src-alias,
 082372F8,RecoilPuffPool_Init,thumb,low,src-alias,Initializes pooled effects and the allocation cursor then registers the singleton
 0823731C,RecoilPuffPool_GetOrCreate,thumb,low,src-alias,Returns the existing singleton or creates and initializes its task
 08237368,RecoilPuff_Spawn,thumb,low,src-alias,
@@ -10999,14 +11398,17 @@ addr,name,mode,confidence,source,notes
 08238B48,DirectionalEffect_DecodeAnimationMode,thumb,low,src-alias,
 08238B88,Player_ShowDirectionalEffect,thumb,low,src-alias,Copies owner rendering fields into the directional sprite and marks it visible and active
 08238BC8,Player_StartDirectionalEffect,thumb,low,src-alias,Positions and animates the directional effect using the player facing and sets its movement vector
+08238CE0,Player_StartFacingDirectionalEffect,thumb,low,src-alias,
 08238E0C,DirectionalEffect_Spawn,thumb,low,src-alias,
 08238EBC,DirectionalEffect_PlaceSprite,thumb,low,src-alias,
 08238F10,Player_DestroyDirectionalEffect,thumb,low,src-alias,Removes the directional effect sprite embedded at offset 0x7FC
 08238F24,DirectionalEffect_Init,thumb,low,src-alias,
+08238FE0,DirectionalEffect_UpdateParticles,thumb,low,src-alias,
 08239098,DirectionalEffect_AddParticle,thumb,low,src-alias,
 08239130,Player_DestroySixParticleEffects,thumb,low,src-alias,Removes all six effect records beginning at offset 0x870
 08239150,Player_InitSixParticleEffects,thumb,low,src-alias,Initializes six effect records from resource 0x1C1E and resets their controller
 082391A8,Player_UpdateConvergingParticles,thumb,low,src-alias,Moves four active particles toward their shared center and hides particles that arrive
+082392E8,LinkPlayer_EmitConvergingParticle,thumb,low,src-alias,
 08239480,Player_EmitConvergingParticle,thumb,low,src-alias,Every fourth call emits a particle at a random radial offset with an inward movement speed
 082395EC,Player_DestroyConvergingParticles,thumb,low,src-alias,Removes the four converging particle effects beginning at offset 0x9B0
 0823960C,Player_InitConvergingParticles,thumb,low,src-alias,Initializes four converging particle effects from resource 0x1C1E and resets emission state
@@ -11014,16 +11416,26 @@ addr,name,mode,confidence,source,notes
 082397B0,ActorEffect_SelectModeFlag,thumb,low,src-alias,
 082397FC,LinkPlayer_LoadAnimationParameters,thumb,low,src-alias,Loads three animation parameter halfwords selected by the current animation index
 08239848,LinkPlayer_BlendPalette,thumb,low,src-alias,Blends a weighted RGB15 palette and preserves three entries for the primary form
+08239A20,LinkPlayer_UpdatePalette,thumb,low,src-alias,
 08239C80,LinkPlayer_InitAnimationSlots,thumb,low,src-alias,Initializes four animation ID pairs including a player-slot-specific entry
 08239CDC,LinkPlayer_InitAnimationState,thumb,low,src-alias,Resets animation selectors and binds the player animation data before its first update
+08239D38,LinkPlayer_EmitStatusParticles,thumb,low,src-alias,
 08239E6C,LinkPlayer_FlushPendingEffects,thumb,low,src-alias,Processes the pending effect count through the shared effect handler; effect identity tentative
 08239E94,LinkPlayer_GetElapsedActionTicks,thumb,low,src-alias,Returns the wrapping byte-counter difference used to time pending actions
+08239EB4,LinkPlayer_SelectStatusVisualMode,thumb,low,src-alias,
+08239F74,LinkPlayer_UpdateScriptStatus,thumb,low,src-alias,
 0823A028,ActorEffect_SelectFlashingValue,thumb,low,src-alias,
+0823A060,LinkPlayer_UpdateSceneModeEffects,thumb,low,src-alias,
 0823A2BC,LinkPlayer_AdvanceActionTick,thumb,low,src-alias,Advances the action counter when the current animation command has event flags
+0823A2E4,LinkPlayer_UpdateEffects,thumb,low,src-alias,
 0823A388,LinkPlayer_RemoveAuxiliaryResources,thumb,low,src-alias,Removes attached effects and releases auxiliary player resources during destruction
 0823A3CC,LinkPlayer_InitializeActor,thumb,low,src-alias,
+0823A518,LinkPlayer_ReadSlotValue,thumb,low,src-alias,
+0823A53C,LinkPlayer_GetActionModeBonus,thumb,low,src-alias,
 0823A550,ActorEffect_TestStatusFlags,thumb,low,src-alias,
 0823A590,Player_NotifyFirstSelectedSlot,thumb,low,src-alias,
+0823A5EC,LinkPlayer_InstallWeaponHitCallbacks,thumb,low,src-alias,
+0823A830,LinkPlayer_InitAttackCollider,thumb,low,src-alias,
 0823AA24,LinkPlayer_GetInitialActionCount,thumb,low,src-alias,Returns the constant initial count stored by the action initializer; count meaning tentative
 0823AA28,Player_InitializeActionState,thumb,low,src-alias,
 0823AAAC,LinkPlayer_GetAbilityCostById,thumb,low,src-alias,Looks up a halfword resource cost by ability index; ability interpretation tentative
@@ -11032,6 +11444,7 @@ addr,name,mode,confidence,source,notes
 0823AAF8,Player_ConsumeActionResource,thumb,low,src-alias,
 0823AB4C,LinkPlayer_IsAbilityIdValid,thumb,low,src-alias,Reports whether the supplied ability index is nonnegative
 0823AB5C,Player_GetActionIndex,thumb,low,src-alias,
+0823ABA8,LinkPlayer_HasEnergyAtLeast,thumb,low,src-alias,
 0823ABC0,LinkPlayer_HasSlotValueAtLeast,thumb,low,src-alias,Checks the session value for this player slot against a supplied minimum
 0823ABEC,Player_GetTetherMode,thumb,low,src-alias,
 0823AC34,LinkPlayer_InitAbilityState,thumb,low,src-alias,Loads the ability selection from player data and initializes its validity and cost fields
@@ -11042,6 +11455,7 @@ addr,name,mode,confidence,source,notes
 0823AD18,LinkPlayer_InitHealth,thumb,low,src-alias,Sets current and maximum health to ten times the base stat at offset 0x41C; health interpretation tentative
 0823AD40,LinkPlayer_InitEnergy,thumb,low,src-alias,Sets current and maximum energy to five times the base stat plus 100; energy interpretation tentative
 0823AD64,Player_InitializeInputHistory,thumb,low,src-alias,
+0823ADB4,LinkPlayer_InitSessionState,thumb,low,src-alias,
 0823AE5C,KeyframeActor_InitKeyframeDisplay,thumb,low,src-alias,
 0823AF44,KeyframeActor_InitAuxiliarySprite,thumb,low,src-alias,
 0823B0D4,KeyframeActor_InitBodyFromScript,thumb,low,src-alias,
@@ -11054,9 +11468,11 @@ addr,name,mode,confidence,source,notes
 0823B5D8,Player_InitFacingDriftOffset,thumb,low,src-alias,
 0823B6A4,Player_ClearMovementLock,thumb,low,src-alias,Resets the local player's camera follow mode and clears field 0x4B6; movement lock interpretation tentative
 0823B6E0,Player_CanUseAction,thumb,low,src-alias,
+0823B728,Player_ProcessCameraDriftInput,thumb,low,src-alias,
 0823B7A4,Player_SmoothCameraAnchor,thumb,low,src-alias,
 0823B854,Player_IsFlaggedWithoutGlobalModifiers,thumb,low,src-alias,Tests input bit 0x80 while global bits 0x18 are both clear
 0823B88C,Player_IsFlaggedWithGlobalModifier10,thumb,low,src-alias,Tests input bit 0x80 together with global modifier bit 0x10
+0823B8C4,Player_IsFlaggedWithWorldFlag4000,thumb,low,src-alias,
 0823B900,Player_IsFlaggedWithGlobalModifier08,thumb,low,src-alias,Tests input bit 0x80 together with global modifier bit 0x08
 0823B938,LinkPlayer_ClampToRecoveryTerrainCell,thumb,low,src-alias,
 0823BA78,LinkPlayer_BeginTerrainRecovery,thumb,low,src-alias,
@@ -11073,6 +11489,8 @@ addr,name,mode,confidence,source,notes
 0823C4B4,Player_GetLinkedSmoothedDirection,thumb,low,src-alias,Tentative linked-action twin of Player_GetSmoothedDirection
 0823C520,Player_GetMovementAnimationRate,thumb,low,src-alias,Maps a movement timing value to an animation rate centered on 0x40 at twelve
 0823C548,Player_PlayActionCueSound,thumb,low,src-alias,
+0823C6BC,Player_UpdateMoveMode,thumb,low,src-alias,
+0823C760,Player_UpdateDashMode,thumb,low,src-alias,
 0823C8FC,Player_IsWithinSidestepCellMargin,thumb,low,src-alias,
 0823C930,Player_UpdateTerrainSidestep,thumb,low,src-alias,
 0823CFDC,Player_IsFlaggedBelowResourceLimit,thumb,low,src-alias,Returns whether flag 0x10 is set and field 0x428 is below field 0x42A; resource interpretation tentative
@@ -11082,6 +11500,7 @@ addr,name,mode,confidence,source,notes
 0823D3A0,Player_UpdateConvergingChargeAction,thumb,low,src-alias,
 0823D6CC,Player_UpdateFacingFromInputHistory,thumb,low,src-alias,Selects facing from direction history when movement is unlocked and refreshes directional presentation
 0823D714,Player_SaveActionIndex,thumb,low,src-alias,
+0823D750,Player_GetConfiguredActionBasePower,thumb,low,src-alias,
 0823D7D4,Player_GetConfiguredActionPower,thumb,low,src-alias,Forwards to the action-type-dependent calculation using fields 0x420 and 0xBF8; power interpretation tentative
 0823D7E0,Player_CollectCallbackFlags,thumb,low,src-alias,
 0823D810,Player_ApplyContactCosts,thumb,low,src-alias,
@@ -11096,9 +11515,12 @@ addr,name,mode,confidence,source,notes
 0823E124,Player_EmitRandomSpark,thumb,low,src-alias,
 0823E250,Player_UpdateSpinAction,thumb,low,src-alias,
 0823E494,Player_UpdateSlashAction,thumb,low,src-alias,
+0823E704,Player_InitTetherThrowContact,thumb,low,src-alias,
 0823E810,Player_EmitScatterEffect,thumb,low,src-alias,
 0823E998,Player_UpdateThrowArc,thumb,low,src-alias,
 0823EC58,Player_UpdateTetherThrow,thumb,low,src-alias,
+0823EDDC,Player_InitTetherRecallContact,thumb,low,src-alias,
+0823EE80,Player_UpdateTetherRecallContact,thumb,low,src-alias,
 0823EF58,Player_UpdateTetherRecall,thumb,low,src-alias,
 0823F148,Player_UpdateChargedTetherStrike,thumb,low,src-alias,
 0823F56C,Player_UpdateChargedDashAttack,thumb,low,src-alias,
@@ -11121,23 +11543,31 @@ addr,name,mode,confidence,source,notes
 082418CC,PlayerCue_UpdatePoseRecovery,thumb,low,src-alias,Drains a recovery countdown; plays a finishing pose and returns the player to tether mode zero.
 08241BC4,PlayerCue_UpdateTerrainSlide,thumb,low,src-alias,
 08241EB8,PlayerCue_UpdateSpiralPose,thumb,low,src-alias,
+082420D4,Player_PushInputDirectionHistory,thumb,low,src-alias,
 08242120,Player_TryStepForward,thumb,low,src-alias,
 082422D8,Player_SelectInputMode,thumb,low,src-alias,
+082424D0,Player_ApplySecondaryActionFlags,thumb,low,src-alias,
 0824261C,Player_UpdateLinkKind,thumb,low,src-alias,
 082429AC,Player_UpdateHalfChargeLinkKind,thumb,low,src-alias,Updates player kinds 1; 2 and 8 using rounded-up half link charge; alternate action callbacks; movement and terrain transitions (tentative).
+08242D30,Player_SelectInputTetherMode,thumb,low,src-alias,
 08242DCC,Player_SynchronizeColliderState,thumb,low,src-alias,
 08242EA4,Player_UpdateActionPhase,thumb,low,src-alias,
 08242F7C,Player_FindMaskedSlot,thumb,low,src-alias,
+08242FAC,Player_RestoreHealthFromContact,thumb,low,src-alias,
+08243020,Player_RestoreEnergyFromContact,thumb,low,src-alias,
 08243090,Player_ApplyContact,thumb,low,src-alias,
 082433C8,Player_ApplyGatedContact,thumb,low,src-alias,
 08243428,Player_ApplyTerrainDamage,thumb,low,src-alias,
 08243678,Player_TickDamageBlink,thumb,low,src-alias,
 082436D4,Script_GetOptionalIValue,thumb,low,src-alias,Reads keyword 0x69 corresponding to i and returns zero when absent
 082436EC,Player_SetTimedEffect,thumb,low,src-alias,
+08243704,LinkPlayer_ScriptIgnoreTKeyword,thumb,low,src-alias,
+0824372C,LinkPlayer_ScriptSetActionSlot,thumb,low,src-alias,
 082437A8,Player_InitActionCallback,thumb,low,src-alias,
 082438F4,Player_UpdateLinkCore,thumb,low,src-alias,
 082439EC,Player_OnDestroy,thumb,low,src-alias,Destruction callback removes contacts and rendering and collision components before clearing the player slot and count
 08243A50,Player_OnCreate,thumb,low,src-alias,
+08243B0C,LinkPlayer_CreateTask,thumb,low,src-alias,
 08243B54,StatGauge_Draw,thumb,low,src-alias,
 08243C10,Solar_InitTimer,thumb,low,src-alias,Configures cartridge GPIO and timer 3 and installs the solar sensor interrupt handler
 08243CDC,Solar_ShutdownTimer,thumb,low,src-alias,Stops timer 3 and disables its interrupt and cartridge GPIO access
@@ -11205,6 +11635,9 @@ addr,name,mode,confidence,source,notes
 082451A0,STWI_set_timer_in_RAM,thumb,low,src-alias,
 082452B0,STWI_stop_timer_in_RAM,thumb,low,src-alias,
 08245300,STWI_init_slave,thumb,low,src-alias,
+0824538C,Callback_Dummy_M,arm,low,src-alias,
+08245390,Callback_Dummy_S,arm,low,src-alias,
+08245394,Callback_Dummy_ID,arm,low,src-alias,
 08245398,rfu_initializeAPI,thumb,low,src-alias,
 082454D4,rfu_STC_clearAPIVariables,thumb,low,src-alias,
 0824555C,rfu_REQ_PARENT_resumeRetransmitAndChange,thumb,low,src-alias,

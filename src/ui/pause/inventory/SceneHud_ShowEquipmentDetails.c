@@ -1,7 +1,7 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 #include "ui/town/shop_item_values.h"
-void sub_08173450(void *);
+void SceneHud_HideEquipmentDescription(void *);
 u32 Inventory_GetEquipmentId(u32);
 void ActionRecord_CopyFromEntry(void *, void *);
 void PauseMenu_ClearSpriteFlags(void *, s32, u32);
@@ -17,7 +17,7 @@ void SceneHud_ShowEquipmentDetails(struct SceneHudState *p)
     u8 values[0x20];
     struct SceneValueEquipment *equipment;
     if (p->actionCursor > 15 || Inventory_GetEquipmentId(p->actionCursor) == 0xff) {
-        sub_08173450(p);
+        SceneHud_HideEquipmentDescription(p);
     } else {
         equipment = Inventory_GetEquipmentEntry(p->actionCursor);
         ActionRecord_CopyFromEntry(equipment, values);

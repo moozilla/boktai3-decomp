@@ -4,7 +4,7 @@
 #include "engine/ram.h"
 #include "engine/engine_pause.h"
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 extern void *gUnk_08610770[];
 s32 sub_08249240(void *, void *, void *);
 static inline u8 Occupied(const u32 *mask, u32 bit)
@@ -21,7 +21,7 @@ s32 StateSlotPool_Update(struct ProjectilePool *input)
     if (pool->allocated) {
         if (!Engine_PauseBits(0x400)) {
             u32 blockedMask = 4;
-            u32 blocked = gUnk_02000560 & blockedMask;
+            u32 blocked = gPlayerSlotStatus[0] & blockedMask;
             if (!blocked) {
                 u32 *used;
                 void **table;

@@ -1,7 +1,7 @@
 08046BC8 damage-display-return
 
 The digit count is at least one before the render loop.
-The last sub_08217E40 returns through r0 and the loop increment preserves it.
+The last Effect_EnsureLinked returns through r0 and the loop increment preserves it.
 
 The explicit form changed the ROM bytes. The guarded form passed the unit ROM check.
 

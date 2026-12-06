@@ -2,6 +2,10 @@
 #include "engine/ram.h"
 #include "engine/runtime.h"
 #include "gba/io_reg.h"
+// Decodes operands until the terminating zero type and clears the PC
+// Duplicate body of Script_GetValueSafe: Script_ReadValueSafe at the current PC; called by Script_DiscardValueIfZero
+// Unlinks a command table node from the list; counterpart of Script_RegisterCommandTable
+// Binary search by key over a ScriptArchiveEntry table returning the entry pointer
 
 s32 Script_FindResourceKey(u32 key, u16 *tbl, s32 x, s32 lo, s32 hi)
 {
@@ -416,7 +420,7 @@ void Script_ReadReference(struct ScriptUtilityReference *ref)
 /* Gap: scans operands from a hidden cursor argument until the terminating zero
  * type and clears the PC. gbadisasm left it as data; no caller (bl or pointer)
  * has been found yet. See symbols/progress_functions.csv. */
-u8 *sub_0821AAF4(u8 *p)
+u8 *Script_SkipOperandsToEnd(u8 *p)
 {
     s32 type, value;
     u8 **pc;
@@ -457,7 +461,7 @@ s32 Script_GetVector(void *p)
 
 /* Same body as Script_GetValueSafe (0821AB88); kept as a separate ROM function. */
 
-u32 sub_0821AB78(void)
+u32 Script_ReadValueSafeAtPc(void)
 {
     return Script_ReadValueSafe(Script_GetPc());
 }
@@ -502,7 +506,7 @@ u32 Script_RegisterCommandTable(struct ScriptCommandTable *n)
 /* Gap: unlinks a command table from the registered list, returning 0 if found in
  * the middle, -1 if it was the head or not found. gbadisasm left it as data; no
  * caller (bl or pointer) has been found yet. See symbols/progress_functions.csv. */
-s32 sub_0821ABF8(struct ScriptCommandTable *n)
+s32 Script_UnregisterCommandTable(struct ScriptCommandTable *n)
 {
     struct ScriptCommandTable *cur;
     struct ScriptCommandTable *prev;
@@ -600,7 +604,7 @@ s32 Script_CallInlineProcedure(u8 *p)
 /* Gap: a binary search by key over a ScriptArchiveEntry table, returning the entry
  * pointer (not its value, unlike Script_LookupArchive). gbadisasm left it as data;
  * no caller (bl or pointer) has been found yet. See symbols/progress_functions.csv. */
-void *sub_0821AD98(void *table, u32 key, s32 count)
+void *Script_FindArchiveEntry(void *table, u32 key, s32 count)
 {
     struct ScriptArchiveEntry *tbl = table;
     s32 lo = 0, hi = count - 1;
@@ -731,7 +735,7 @@ void Script_RunMainBlock(void)
 s32 Script_DiscardValueIfZero(void)
 {
     if (Script_GetValue() == 0)
-        sub_0821AB78();
+        Script_ReadValueSafeAtPc();
     return 0;
 }
 

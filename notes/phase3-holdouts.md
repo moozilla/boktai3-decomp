@@ -375,7 +375,7 @@ no asm.
 * Next: a spelling that keeps key from inheriting the constant's REG_EQUIV set, or that adds
   2 refs to key.
 
-### sub_0803198C (0803198C, src/ui/dialogue/message_window/sub_0803198C.c): message window open
+### sub_0803198C (0803198C, src/ui/dialogue/message_window/MessageWindow_Initialize.c): message window open
 
 Draft: `notes/phase3-menus-link/sub_0803198C.c` (2 ROM / 2 draft: the callback constant in r0
 instead of r1). It has no pin; it keeps `(void)*(volatile u8 *)&p->mode;`.
@@ -529,10 +529,10 @@ The coordinator said to leave the scoring alone for now. These are the ones in s
 * `src/fn/sub_08121110.c`: ActorAction_RunActiveCallbacks:31
 * `src/effects/feathers/FeatherEffectPool_UpdateTask.c`: FeatherEffectPool_UpdateTask:36
 * `src/scene/actor/behavior/SceneActorReaction_BeginContactResponse.c`: SceneActorReaction_BeginContactResponse:86
-* `src/link/session/sub_08136F58.c`: sub_08136F58:95
+* `src/link/session/SceneActorTarget_UpdateWaitThenReturn.c`: sub_08136F58:95
 * `src/fn/sub_0813BAD8.c`: sub_0813BAD8:132
 * `src/fn/sub_0813C5B4.c`: ConvergingEffects_EmitFarParticle:57
-* `src/player/core/sub_0813FE30.c`: sub_0813FE30:50
+* `src/player/core/Player_InitDualAnimations.c`: sub_0813FE30:50
 * `src/player/movement/Player_GetForceDirection.c`: Player_GetForceDirection:93, Player_GetForceDirection:94
 * `src/fn/sub_081559A4.c`: Player_UpdateTimedChargeAction:95
 * `src/fn/sub_08165488.c`: SceneHud_DrawDecimalDigits:16
@@ -548,24 +548,24 @@ The coordinator said to leave the scoring alone for now. These are the ones in s
 * `src/fn/sub_081BD854.c`: DarkLoan_CreateHiddenDisplay:19
 * `src/fn/sub_081C0478.c`: ScenePaletteFade_BlendPaletteBanks:16
 * `src/fn/sub_081C6094.c`: sub_081C6094:24
-* `src/npc/otenko/sub_081D010C.c`: sub_081D010C:76
+* `src/npc/otenko/Otenko_StartProjectedMove.c`: sub_081D010C:76
 * `src/npc/otenko/Otenko_EnterProjectedIdle.c`: Otenko_EnterProjectedIdle:59
 * `src/fn/sub_081D58B4.c`: MonsterBook_UpdateHighlightPulse:7
 * `src/fn/sub_081D71CC.c`: ScreenTransition_FadeBlendOut:26
 * `src/fn/sub_081EB8E0.c`: sub_081EB8E0:180
 * `src/fn/sub_08210C5C.c`: Collection_UpdateHighlightPulse:7
 * `src/ui/books/forging_book/ForgingBook_UpdateHighlightPulse.c`: ForgingBook_UpdateHighlightPulse:7
-* `src/ui/books/forging_book/ForgingBook_UpdateCursorPulse.c`: ForgingBook_UpdateCursorPulse:7
+* `src/ui/books/forging_book/CollectionBook_UpdateCursorPulse.c`: ForgingBook_UpdateCursorPulse:7
 * `src/fn/sub_08214B44.c`: Sprite_RenderScaledList:54
 * `src/fn/sub_08214D20.c`: sub_08214D20:43, sub_08214D20:44
-* `src/engine/video/palette/sub_08217430.c`: sub_08217430:86
+* `src/engine/video/palette/Palette_ApplyObjectFade.c`: sub_08217430:86
 * `src/fn/sub_08219C40.c`: Heap_Alloc:16
 * `src/fn/sub_0821A184.c`: ResourceRegistry_AllocateEntry:8, ResourceRegistry_AllocateEntry:10
 * `src/engine/video/anim/Random_InitValueTable.c`: Random_InitValueTable:10
 * `src/engine/math/ScalarApproach_ApplyClampedProfileArray.c`: ScalarApproach_ApplyProfileArray:13
 * `src/link/wireless/rfu_manager/RfuManager_StartChildConnect.c`: RfuManager_StartChildConnect:46
 * `src/system/clock/SunClock_GetPhase.c`: SunClock_GetPhase:52, SunClock_GetPhase:62, SunClock_GetPhase:99, SunClock_GetPhase:109
-* `src/link/player/sub_082392E8.c`: sub_082392E8:70, sub_082392E8:73
+* `src/link/player/LinkPlayer_EmitConvergingParticle.c`: sub_082392E8:70, sub_082392E8:73
 * `src/link/player/Player_EmitConvergingParticle.c`: Player_EmitConvergingParticle:57
 * `src/link/player/ActorEffect_SelectFlashingValue.c`: ActorEffect_SelectFlashingValue:15
 * `src/lib/libgcc/Libgcc_MultiplyInt64.c`: Libgcc_MultiplyInt64:61
@@ -721,7 +721,7 @@ Tried: `!steps`, a limit variable, gridRow per arm, 1D indexing, parameter types
 four or five more insns of life without changing the code (fact 17's `s16` conversion trick), or
 reorder the parameter's first use.
 
-### sub_0806F06C (src/scene/room_queries/sub_0806F06C.c): deferred
+### sub_0806F06C (src/scene/room_queries/SceneActorQuery_FindNextInBox.c): deferred
 
 Draft without the DEBUG_NOP: `notes/phase3-drafts/monsters-bosses/sub_0806F06C.c`, 23/23 differ.
 `AGBCC_PRI=i:+920` matches. cse puts REG_EQUAL (const 0) on i's first set, which doubles its life.
@@ -1080,7 +1080,7 @@ the mask (the ROM shares the 0x2f0 constant between `&actor->action` and the mas
 through SetCollisionMask. None changes it. Next: find a pseudo live in case 1's random block
 that prefers sl, or a reason the mask is live after the switch in the original.
 
-### sub_081A14FC (src/bosses/hresvelgr/sub_081A14FC.c, 081A14FC, 1764 bytes): deferred
+### sub_081A14FC (src/bosses/hresvelgr/Hresvelgr_PlayDefeatSequence.c, 081A14FC, 1764 bytes): deferred
 
 Pins: `table` in r6, `sampleY` in r3 and `rawY` in r0 in case 1's random spray, plus an
 `asm("" : : "r"(valueY))` barrier. Draft: `notes/phase3-drafts/monsters-bosses/sub_081A14FC.c`
@@ -1232,7 +1232,7 @@ Tried:
 - `!= 0`
 Next: find what the original kept live in r0 and r1 across that store. The pinned dummies stand in for it.
 
-### sub_08217430 (src/engine/video/palette/sub_08217430.c, 08217430): deferred
+### sub_08217430 (src/engine/video/palette/Palette_ApplyObjectFade.c, 08217430): deferred
 
 Landed: a `bank` pin in r3 and a barrier keeping `offset`/`base` live.
 Draft: `notes/phase3-drafts/monsters-bosses/sub_08217430.c`
@@ -4647,7 +4647,7 @@ CSE diagnostics to isolate the copy substitution rather than the class-head prob
 Scratch: `build/cx/work/EncodedRecord_XorRange/`; persistent search:
 `build/matchsearch/EncodedRecord_XorRange/`.
 
-### sub_08108C94 (08108C94, src/link/handshake/sub_08108C94.c)
+### sub_08108C94 (08108C94, src/link/handshake/LinkHandshake_UpdateSearch.c)
 
 Both original pins remain; no production change. Best clean draft saved at
 `notes/phase3-drafts/dp-link/sub_08108C94.c`: 7 ROM / 7 draft differences, shape 2.

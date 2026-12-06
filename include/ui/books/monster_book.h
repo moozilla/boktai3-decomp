@@ -44,7 +44,7 @@ void ScrollingDialogue_ClearScript(void);
 void ScrollingDialogue_HideImmediately(void);
 void ScrollingDialogue_RequestShow(void);
 void ScrollingDialogue_SetScript(u8 *);
-u8 *sub_08227E9C(void);
+u8 *Script_GetStringReference(void);
 void BestiaryDisplay_Hide(void *);
 void BestiaryDisplay_Show(void *);
 void BestiaryDisplay_SetEntry(void *, u32);

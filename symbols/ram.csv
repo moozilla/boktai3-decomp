@@ -187,16 +187,22 @@ addr,name,size,kind,decl,header,confidence,notes
 020004D0,gSceneProcParticles,4,object,extern u32 gSceneProcParticles;,include/engine/ram.h,low,
 020004D4,gSpritePairPool,4,object,extern u32 gSpritePairPool;,include/engine/ram.h,low,
 020004D8,gCompactSpritePool,4,object,extern u8 *gCompactSpritePool;,include/engine/ram.h,low,
+020004E0,gCoffinBikeScrollSource,10,object,extern struct TilemapScrollSource gCoffinBikeScrollSource;,include/engine/ram.h,low,"coffin bike view x and z (>>12), cleared by CoffinBike_InitFromScript and handed to SceneTilemap_SetScrollSource"
 020004F0,gParticipantActors,8,object,extern struct ScenePoolPlayer *gParticipantActors[2];,include/link/wireless/scene_pool.h,low,per-participant actors
 02000500,gPlayerInteractionMode,2,object,extern u16 gPlayerInteractionMode;,include/engine/ram.h,low,provisional: player interaction and passage mode halfword
 02000504,gPlayerSavedMenuOption,2,object,extern u16 gPlayerSavedMenuOption;,include/engine/ram.h,low,saved menu option restored when the second script-status slot is set
 02000508,gTrackedPlayerId,8,object,extern u16 gTrackedPlayerId[4];,include/engine/ram.h,low,
+02000510,gPlayerGrabDrainCount,2,object,extern u16 gPlayerGrabDrainCount;,include/engine/ram.h,low,health drains landed in the current grab; Player_UpdateGrabMotion allows a repeat while it is <= 3
 02000514,gPlayerLinkAttackBonus,2,object,extern u16 gPlayerLinkAttackBonus;,include/engine/ram.h,low,provisional: link action-mode attack bonus override
 02000518,gPlayerCueTimer,2,object,extern u16 gPlayerCueTimer;,include/engine/ram.h,low,
+0200051C,gPlayerChainStrikeQueued,4,object,extern u32 gPlayerChainStrikeQueued;,include/engine/ram.h,low,attack pressed during a target-dash strike: Player_UpdateTargetMotion chains to the next target
 02000520,gPlayerScriptState,2,object,extern u16 gPlayerScriptState;,include/engine/ram.h,low,provisional: shared player script-state halfword
+02000524,gPlayerChainInputEarly,4,object,extern u32 gPlayerChainInputEarly;,include/engine/ram.h,low,attack pressed during the target-dash approach: blocks the chain
 02000528,gPlayerActionPending,2,object,extern u16 gPlayerActionPending;,include/engine/ram.h,low,provisional: shared pending player-action counter
 0200052C,gPlayerDirectionLatch,2,object,extern u16 gPlayerDirectionLatch;,include/engine/ram.h,low,provisional: direction and action latch halfword
+02000530,gPlayerGrabRepeatQueued,2,object,extern u16 gPlayerGrabRepeatQueued;,include/engine/ram.h,low,attack pressed during a grab drain: Player_UpdateGrabMotion drains again
 02000534,gPlayerPassageState,2,object,extern u16 gPlayerPassageState;,include/engine/ram.h,low,provisional: shared player passage/interaction state
+02000538,gPlayerMotionTarget,4,object,extern struct MotionTarget *gPlayerMotionTarget;,include/engine/ram.h,low,target picked by Player_SelectNearestMotionTarget for the target-dash strike
 0200053C,gPlayerBackgroundMode,2,object,extern u16 gPlayerBackgroundMode;,include/engine/ram.h,low,provisional: background/player action mode halfword
 02000544,gPlayerCount,2,object,extern u16 gPlayerCount;,include/engine/ram.h,low,
 02000548,gPlayerInitialSlotValues,4,object,extern u16 gPlayerInitialSlotValues[2];,include/engine/ram.h,low,two script-status values saved before the local player exists
@@ -347,12 +353,14 @@ addr,name,size,kind,decl,header,confidence,notes
 03004BD0,gBgAffineMatrix,8,object,extern s16 gBgAffineMatrix[4];,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine matrix coefficients
 03004BD8,gDispCntShadow,2,object,extern u16 gDispCntShadow;,include/engine/video/render.h,high physical shape; provisional semantic name,display control / BG visibility shadow
 03004BE0,gBgTileUploadParamA,8,object,extern u16 gBgTileUploadParamA[];,include/engine/video/render.h,high physical shape; provisional semantic name,per-layer tile-upload parameter (4)
+03004BE8,gBgAffineCenterY,2,object,extern s16 gBgAffineCenterY;,include/engine/video/render.h,low,BG affine rotation center Y set by Bg_SetAffineTransform
 03004BEC,gBgAffineMode,2,object,extern u16 gBgAffineMode;,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine/non-affine shadow mode
 03004BF0,gBgAffineMatrixBuffer,8,object,extern u16 gBgAffineMatrixBuffer[];,include/engine/video/render.h,high physical shape; provisional semantic name,"affine coefficients copied from gBgAffineMatrix, then uploaded (4)"
 03004BF8,gBgAffineRefX,4,object,extern u32 gBgAffineRefX;,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine reference X accumulator
 03004BFC,gBgAffineScaleY,2,object,extern u16 gBgAffineScaleY;,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine Y scale
 03004C00,gBgAffineRefY,4,object,extern u32 gBgAffineRefY;,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine reference Y accumulator
 03004C08,gBgTileUploadParamB,8,object,extern u16 gBgTileUploadParamB[];,include/engine/video/render.h,high physical shape; provisional semantic name,per-layer tile-upload parameter (4)
+03004C10,gBgAffineCenterX,2,object,extern s16 gBgAffineCenterX;,include/engine/video/render.h,low,BG affine rotation center X set by Bg_SetAffineTransform
 03004C14,gBgAffineScaleX,2,object,extern u16 gBgAffineScaleX;,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine X scale
 03004C18,gBgAffineRefBuffer,8,object,extern u32 gBgAffineRefBuffer[];,include/engine/video/render.h,high physical shape; provisional semantic name,buffered affine X/Y reference (2)
 03004C20,gBgScrollShadow,10,object,extern u16 gBgScrollShadow[];,include/engine/video/render.h,high physical shape; provisional semantic name,four BG horizontal/vertical scroll pairs (8)
@@ -378,12 +386,15 @@ addr,name,size,kind,decl,header,confidence,notes
 03004FE0,gBgPaletteBank1,,interior,extern u16 gBgPaletteBank1[];,include/engine/video/render.h,high containment; per-use extent varies,"Interior background palette bank 1, at gBgPaletteBuffer +0x20 bytes"
 03005000,gBgPaletteBank2,,interior,extern u16 gBgPaletteBank2[];,include/engine/video/render.h,high containment; per-use extent varies,"Interior background palette bank 2, at gBgPaletteBuffer +0x40 bytes"
 03005020,gBgPaletteBank3,,interior,extern u16 gBgPaletteBank3[];,include/engine/video/render.h,high containment; per-use extent varies,"Interior background palette bank 3, at gBgPaletteBuffer +0x60 bytes"
+03005040,gBgPaletteBank4,,interior,extern u16 gBgPaletteBank4[4][16];,include/engine/video/render.h,high containment; per-use extent varies,"Interior background palette banks 4-7, at gBgPaletteBuffer +0x80 bytes (Vanargand head palette fades)"
 030050E0,gBgPaletteBank9,,interior,extern u16 gBgPaletteBank9[];,include/engine/video/render.h,high containment; per-use extent varies,"Interior background palette bank 9, at gBgPaletteBuffer +0x120 bytes"
 03005140,gBgPaletteBank12,,interior,extern u16 gBgPaletteBank12[];,include/engine/video/render.h,high containment; per-use extent varies,"Interior background palette bank 12, at gBgPaletteBuffer +0x180 bytes"
 03005160,gBgPaletteBank13,,interior,extern u16 gBgPaletteBank13[];,include/engine/video/render.h,low,"Interior background palette bank 13, at gBgPaletteBuffer + 0x1A0"
 03005164,gBgPaletteBank13Color2,,interior,extern u16 gBgPaletteBank13Color2[];,include/engine/video/render.h,high containment; per-use extent varies,Interior view starting at background palette bank 13 color 2
 03005174,gBgPaletteBank13Color10,2,interior,extern u16 gBgPaletteBank13Color10;,include/engine/video/render.h,high containment; per-use extent varies,Interior background palette bank 13 color 10
 03005176,gBgPaletteBank13Color11,2,interior,extern u16 gBgPaletteBank13Color11;,include/engine/video/render.h,high containment; per-use extent varies,Interior background palette bank 13 color 11
+03005178,gBgPaletteBank13Color12,2,interior,extern u16 gBgPaletteBank13Color12;,include/engine/video/render.h,high containment; per-use extent varies,Interior background palette bank 13 color 12 (HUD gauge color)
+0300517A,gBgPaletteBank13Color13,2,interior,extern u16 gBgPaletteBank13Color13;,include/engine/video/render.h,high containment; per-use extent varies,Interior background palette bank 13 color 13
 0300517C,gBgPaletteBank13Color14,2,interior,extern u16 gBgPaletteBank13Color14;,include/engine/video/render.h,high containment; per-use extent varies,Interior background palette bank 13 color 14
 03005180,gBgPaletteBank14,,interior,extern u16 gBgPaletteBank14[];,include/engine/video/render.h,high containment; per-use extent varies,"Interior background palette bank 14, at gBgPaletteBuffer +0x1C0 bytes"
 030051A0,gBgPaletteBank15,,interior,extern u16 gBgPaletteBank15[];,include/engine/video/render.h,high containment; per-use extent varies,"Interior background palette bank 15, at gBgPaletteBuffer +0x1E0 bytes"
@@ -462,7 +473,7 @@ addr,name,size,kind,decl,header,confidence,notes
 03005470,gMusicSlotSongs,3E,object,extern u16 gMusicSlotSongs[];,include/engine/ram.h,low,
 030054B0,gRegionOverride,4,object,extern u32 gRegionOverride;,include/engine/ram.h,low,"region override flag: set by Region_SetCurrentFromScript, cleared when the region list is destroyed"
 030054B4,gSolarControlFlag,2,object,extern u16 gSolarControlFlag;,include/engine/runtime.h,low,solar control flag set by sub_0822C180 and cleared by sub_0822C18C; purpose tentative
-030054B8,gSolarSimulatedIntensity,2,object,extern u16 gSolarSimulatedIntensity;,include/engine/runtime.h,low,"simulated solar intensity ramping 0..140 (0x8C), returned by sub_0822C8D8"
+030054B8,gSolarSimulatedIntensity,2,object,extern u16 gSolarSimulatedIntensity;,include/engine/runtime.h,low,"simulated solar intensity ramping 0..140 (0x8C), returned by Solar_UpdateDebugIntensity"
 030054BC,gSolarPaused,2,object,extern u16 gSolarPaused;,include/engine/runtime.h,low,"solar task paused flag: set by Solar_PauseMeasurement, cleared by Solar_ResumeMeasurement"
 030054C0,gSolarSavedLevel,2,object,extern u16 gSolarSavedLevel;,include/engine/runtime.h,low,"copy of the current solar level (game state +0x874), restored by sub_0822CA5C"
 030054C4,gSolarSavedCachedLevel,2,object,extern u16 gSolarSavedCachedLevel;,include/engine/runtime.h,low,"copy of the cached solar level (game state +0x876), restored by sub_0822CA5C"

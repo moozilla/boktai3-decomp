@@ -72,7 +72,7 @@ try-env  the same for any of the instrumented compiler's knobs, one quoted
       preferences and its choice. AGBCC_PREF=N:R[,N:R] adds hard register R
       to pseudo N's preferences, as a copy would. When AGBCC_FORCE matches
       but AGBCC_PRI cannot, try AGBCC_PREF on the pseudo and on the pseudos
-      it is copied to or computed into (sub_08137E28: PREF=cell:4 matched,
+      it is copied to or computed into (SceneActorTarget_FleeAlongRoute: PREF=cell:4 matched,
       and the C was the cell index computed into x itself: fix.py
       sp_result_into_arg).
 

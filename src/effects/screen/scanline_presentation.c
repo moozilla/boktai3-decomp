@@ -2,6 +2,7 @@
 #include "engine/video/render.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
+// Initializer called by ScanlinePresentation_Create: reads script keywords, loads the resource, sets up the six AnimSprite layers, digits and optional m
 
 static inline int ScanlinePresentation_NextNoiseRandom(void)
 {
@@ -167,7 +168,7 @@ struct WidgetAttr {
     u16 b, c;
 };
 
-s32 sub_0800DC90(struct ScanlinePresentation *p)
+s32 ScanlinePresentation_Initialize(struct ScanlinePresentation *p)
 {
     struct WidgetAttr attr;
     s32 digits[2];
@@ -285,7 +286,7 @@ void *ScanlinePresentation_Create(void)
     if (p) {
         Task_SetCallbacks(p, (void *)ScanlinePresentation_Update,
                           (void *)ScanlinePresentation_Destroy);
-        if (sub_0800DC90(p) < 0) {
+        if (ScanlinePresentation_Initialize(p) < 0) {
             Task_Kill(p);
             return 0;
         }

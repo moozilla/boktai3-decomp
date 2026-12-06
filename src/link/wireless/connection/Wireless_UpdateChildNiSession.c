@@ -1,7 +1,7 @@
 #include "link/wireless/wireless_controller.h"
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
-void sub_08223BC0(int);
+void RfuManager_Update(int);
 int Callback_InvokeActor(void *, void *);
 extern void *gUnk_086056EC[];
 int Wireless_ExchangeChildNiPacket(WirelessController *);
@@ -9,7 +9,7 @@ void Wireless_PollChildNiSend(WirelessController *);
 int Wireless_UpdateChildNiSession(WirelessController *p)
 {
     p->inputReady = 0;
-    sub_08223BC0(0);
+    RfuManager_Update(0);
     rfu_getMasterSlave();
     Wireless_ExchangeChildNiPacket(p);
     Wireless_PollChildNiSend(p);

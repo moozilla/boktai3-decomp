@@ -8,7 +8,7 @@ void Solar_PauseMeasurement(void);
 void Solar_ResumeMeasurement(void);
 void Task_UnlinkFromPriorityList(void *);
 void Heap_Free(void *);
-int sub_082238F0(int);
+int RfuManager_Stop(int);
 void Wireless_UpdateConnectionSession(struct Engine *);
 void Wireless_UpdateInactiveConnectionSession(struct Engine *);
 void Wireless_UpdateParentUniSession(struct Engine *);
@@ -41,7 +41,7 @@ int Wireless_UpdateControllerTask(WirelessController *p)
     }
     if (p->resetRequested) {
         p->resetRequested = 0;
-        sub_082238F0(1);
+        RfuManager_Stop(1);
         WirelessController_SetOperation(p, 0);
     }
     if (p->shutdownRequested) {

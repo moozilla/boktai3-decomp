@@ -3,8 +3,8 @@
 #include "engine/input.h"
 
 // confidence=low: cycles five auxiliary-animation debug modes on a key press.
-void Debug_NudgeWorldPositionWithA(void *);
-void Debug_NudgeWorldPositionWithB(void *);
+void Vanargand_NudgeWorldPositionWithA(void *);
+void Vanargand_NudgeWorldPositionWithB(void *);
 void Anim_SetSequence(void *, const void *, s32, s32, s32);
 void Vanargand_UpdatePartDebugControls(struct VanargandPairAttack *p)
 {
@@ -14,8 +14,8 @@ void Vanargand_UpdatePartDebugControls(struct VanargandPairAttack *p)
         p->phase = 0;
         p->timer = 0;
     }
-    Debug_NudgeWorldPositionWithA((u8 *)p + 0x418);
-    Debug_NudgeWorldPositionWithB((u8 *)p + 0x478);
+    Vanargand_NudgeWorldPositionWithA((u8 *)p + 0x418);
+    Vanargand_NudgeWorldPositionWithB((u8 *)p + 0x478);
     if (gPadState[1] & 0x100) {
         p->phase = (p->phase + 1) % 5;
         p->timer = 0;

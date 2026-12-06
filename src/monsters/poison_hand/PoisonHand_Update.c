@@ -10,7 +10,7 @@
 #include "engine/word_flags.h"
 
 #include "player/player.h"
-extern u8 gUnk_0203B000[];
+#include "engine/resource_registry.h"
 void Sound_PlaySong(u32);
 s32 Callback_InvokeActor(void *, void *);
 void Collider_SetPosition(void *, void *, u32);
@@ -67,7 +67,7 @@ s32 PoisonHand_Update(struct PoisonHand *hand)
             hand->defeated = 1;
             hand->collider.responseValue = 0;
             for (i = 0; i < 8; i++) {
-                dataOwner = gUnk_0203B000;
+                dataOwner = gResourceRegistryEntries;
                 randomTable = (const u16 *)dataOwner + 512;
                 frame = Mod(ParticleRandom_ReadSample(randomTable), 2) + 0x1d;
                 EnemyAttackParticle_InitParameters(&parameters);

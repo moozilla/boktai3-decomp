@@ -4,7 +4,7 @@
 #include "scene/terrain/terrain_cell_probe.h"
 #include "player/cutscene/player_cue_sequence.h"
 void Statue_InitCollider(struct Statue *);
-void sub_08203CA0(void);
+void Statue_UpdateAttack(void);
 s32 Script_GetValueSafe(void);
 void Statue_ReadScriptValueList(struct Statue *);
 void TerrainModifiers_RegisterCell(void *, s32, s32, s32, s32, s32);
@@ -110,7 +110,7 @@ s32 Statue_InitializeFromScript(struct Statue *statue, void *parent)
     }
     if (statue->scriptValues)
         Statue_ReadScriptValueList(statue);
-    statue->update = sub_08203CA0;
+    statue->update = Statue_UpdateAttack;
 #ifdef UBFIX
     // falls off the end with r0 left over from its last statement; the creator only tests
     // < 0, and this initializer has no failure path here

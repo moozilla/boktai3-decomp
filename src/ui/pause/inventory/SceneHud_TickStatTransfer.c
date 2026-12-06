@@ -11,7 +11,7 @@ void GameState_EquipConsumableSlot(u32);
 void Player_RefreshEquipmentWithOptions(void *, const void *, s32);
 void SceneHud_UpdateStatComparison(void);
 void Hud_SetInteractionCallback(void *, void (*)(void), int);
-void sub_08171258(void *);
+void PauseInventory_ClearConsumableEffects(void *);
 void PauseInventory_RefreshConsumableIcons(void *);
 s32 Player_GetCandidateAttribute(s32, s32);
 s32 Player_GetCurrentAttribute(s32);
@@ -35,7 +35,7 @@ void SceneHud_TickStatTransfer(struct SceneHudState *p)
         Player_RefreshEquipmentWithOptions(
             p->actionOwner, &gUnk_08E60F80[p->comparisonProfiles[gGameState->party[0]]], -1);
         Hud_SetInteractionCallback(p, SceneHud_UpdateStatComparison, 1);
-        sub_08171258(p);
+        PauseInventory_ClearConsumableEffects(p);
         PauseInventory_RefreshConsumableIcons(p);
         for (i = 0; i < 3; i++) {
             s32 value = Player_GetCandidateAttribute(i, Inventory_GetConsumableId(p->actionCursor));

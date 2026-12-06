@@ -4,7 +4,7 @@ struct SceneBackdrop {
     u32 unknown4;
     s16 values[3];
 };
-void *sub_08216E54(u16);
+void *BgGfx_LoadMapCached(u16);
 void Bg_SetupLayers(int, int, void *, int, int, int, void *);
 void Bg_SetPriority(u32, s32);
 static inline void SetValues(s16 *v, s16 x, s16 y, s16 z)
@@ -16,7 +16,7 @@ static inline void SetValues(s16 *v, s16 x, s16 y, s16 z)
 void SceneBackdrop_Initialize(void *unused, struct SceneBackdrop *p)
 {
     s32 layer;
-    void *resource = sub_08216E54(0xa96a);
+    void *resource = BgGfx_LoadMapCached(0xa96a);
     p->resource = resource;
     layer = 1;
     Bg_SetupLayers(1, 0, resource, 0, 0, 1, &layer);

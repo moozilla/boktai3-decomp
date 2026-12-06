@@ -37,7 +37,7 @@ void FragmentEffect_ShrinkAndRemove(struct FragmentEffectPool *pool, struct Frag
 }
 
 struct FragmentEffectPool *FragmentEffect_GetOrCreateManager(void);
-struct Fragment *sub_0812C3D0(struct FragmentEffectPool *);
+struct Fragment *FragmentEffectPool_AllocateSlot(struct FragmentEffectPool *);
 void FragmentEffect_InitCollider(struct Fragment *, u32, u32, u32, u32, u32, u32, u32);
 
 void FragmentEffect_Create(const struct ContactPosition *position, u32 angle, u32 angularSpeed,
@@ -54,7 +54,7 @@ void FragmentEffect_Create(const struct ContactPosition *position, u32 angle, u3
         if (!pool)
             return;
     }
-    fragment = sub_0812C3D0(pool);
+    fragment = FragmentEffectPool_AllocateSlot(pool);
     if (!fragment)
         return;
     fragment->state = 1;

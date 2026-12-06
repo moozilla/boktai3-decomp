@@ -1,9 +1,6 @@
 /* RFU_V1024 interrupt source from pinned pret/pokeemerald; docs/RFU.md. */
 // COMPILER: agbcc_arm
 // CFLAGS: -O2 -mthumb-interwork
-#define Callback_Dummy_M sub_0824538C
-#define Callback_Dummy_S sub_08245390
-#define Callback_Dummy_ID sub_08245394
 #include "lib/rfu/rfu_compat.h"
 
 void sio32intr_clock_master(void);

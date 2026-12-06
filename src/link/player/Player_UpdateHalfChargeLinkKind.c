@@ -9,10 +9,10 @@
 extern u32 gUnk_08E87A90[];
 extern const s16 gUnk_086149C4[];
 void Player_AccumulateActionCharge(struct Player *, s32);
-void sub_082420D4(struct Player *);
+void Player_PushInputDirectionHistory(struct Player *);
 s32 Player_SelectInputMode(struct Player *);
-void sub_0823B728(struct Player *, s32);
-void sub_082424D0(struct Player *);
+void Player_ProcessCameraDriftInput(struct Player *, s32);
+void Player_ApplySecondaryActionFlags(struct Player *);
 void Player_SmoothCameraAnchor(struct Player *);
 void LinkPlayer_ClampToRecoveryTerrainCell(struct Player *);
 void Player_UpdateModifier08Drift(struct Player *);
@@ -48,13 +48,13 @@ void Player_UpdateHalfChargeLinkKind(struct Player *p)
             if (p->statusFlags & 0x10) {
                 Player_AccumulateActionCharge(p, (Charge(p->slot) + 1) >> 1);
             }
-            sub_082420D4(p);
+            Player_PushInputDirectionHistory(p);
             idx = Player_SelectInputMode(p);
-            sub_0823B728(p, idx);
+            Player_ProcessCameraDriftInput(p, idx);
             Callback_InvokeActor(p, (void *)gUnk_08E87A90[idx]);
             if (p->movementVelocityLocked)
                 *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
-            sub_082424D0(p);
+            Player_ApplySecondaryActionFlags(p);
             if (p->cameraOffsetActive != 0)
                 Player_SmoothCameraAnchor(p);
             LinkPlayer_ClampToRecoveryTerrainCell(p);
@@ -103,12 +103,12 @@ void Player_UpdateHalfChargeLinkKind(struct Player *p)
                     idx = 0x20;
             }
             Callback_InvokeActor(p, (void *)gUnk_08E87A90[idx]);
-            sub_082424D0(p);
+            Player_ApplySecondaryActionFlags(p);
             break;
         case 2:
             Player_SetSecondaryActionFlags(p, 8);
             Callback_InvokeActor(p, (void *)p->triggerAnimationCallback);
-            sub_082424D0(p);
+            Player_ApplySecondaryActionFlags(p);
             break;
     }
 }

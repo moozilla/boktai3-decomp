@@ -13,8 +13,7 @@ void VanargandHead_InitBackgroundAndMotion(void *);
 void VanargandHead_InitDisplaySprites(void *);
 void VanargandHead_InitResources(void *);
 void *VanargandHead_CreateEffectPool(void);
-s32 sub_081F0678(void);
-extern u16 gUnk_03005040[4][16];
+s32 VanargandHead_IgnoreResponse(void);
 
 static inline void SetResponse(s32 (*fn)(void), s32 (**slot)(void))
 {
@@ -69,7 +68,7 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
     owner->messageType = zero;
     SceneActors_Register(actor, type);
     owner->motionMode = Script_GetKeywordValue(0x69, 0);
-    SetResponse(sub_081F0678, &owner->response);
+    SetResponse(VanargandHead_IgnoreResponse, &owner->response);
     SceneActors_SetHealthLimits(owner, health, health, extra);
     actor->healthSeventh = Div(health, 7);
     actor->healthTenth = Div(health, 10);
@@ -111,7 +110,7 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
     actor->fadeFrame = 0x80;
     if (*modeField && mode > 0) {
         u8 holdSequence = 1;
-        CpuSet(actor->fadeTo, gUnk_03005040, 0x40);
+        CpuSet(actor->fadeTo, gBgPaletteBank4, 0x40);
         AnimData_SelectPaletteBank(&actor->foregroundGraphics, 0x1F6);
         CpuSet(actor->foregroundGraphics.paletteData, actor->foregroundPalette, 16);
         AnimData_SelectPaletteBank(&actor->accentGraphics, 0x1F5);

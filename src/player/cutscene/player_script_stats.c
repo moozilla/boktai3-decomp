@@ -260,7 +260,7 @@ void Player_SetSlotValueFromScript(void)
         else
             value = gUnk_08610E24[slot];
         if (gPlayers[0])
-            sub_0813D834(gPlayers[0], slot, value);
+            Player_StartStatusTimer(gPlayers[0], slot, value);
         else
             gPlayerInitialSlotValues[slot] = value;
     }

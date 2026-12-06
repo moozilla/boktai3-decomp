@@ -4,7 +4,7 @@
 void SceneActors_StartEightDirectionAnimation(void *, void *, void *, int, int, int, int);
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
 void PolarInterpolation_SetCurrentFromPoint(void *, void *);
-void sub_082222BC(void *, void *, int);
+void PolarInterpolation_SetTarget(void *, void *, int);
 int Interp_Step(void *, void *);
 void Sound_PlaySong(int);
 int ActorResource_GetFixedId(void *);
@@ -20,7 +20,7 @@ void SceneActorAnimation_UpdateDiveApproach(struct Ratatosk *p, int tick)
         p->actionChanged = 0;
         SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 0x14, 1, 4, 4);
         PolarInterpolation_SetCurrentFromPoint(&p->motionPath, &p->body.position);
-        sub_082222BC(&p->motionPath, &p->destination, p->duration);
+        PolarInterpolation_SetTarget(&p->motionPath, &p->destination, p->duration);
         if (p->actionPhase != 5) {
             if (p->duration <= 64)
                 Sound_PlaySong(0x567);

@@ -6,7 +6,7 @@ void Memory_Clear(void *, int);
 void Sound_PlaySong(int);
 void InterruptsAndVideo_WaitFrames(int);
 int Wireless_BeginParentNiSession(struct Engine *);
-int sub_082238F0(int);
+int RfuManager_Stop(int);
 void WirelessController_ResetPeerExchange(struct Engine *);
 int Wireless_DisconnectAllSlots(struct Engine *p)
 {

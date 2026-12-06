@@ -331,7 +331,7 @@ s32 Bee_GetMovementVariant(void *);
 
 void Player_SubtractEnergy(void *, u32);
 
-void sub_0813D834(void *, u32, u32);
+void Player_StartStatusTimer(void *, u32, u32);
 
 // confidence=low: turns one octant at animation events until reaching the requested heading.
 

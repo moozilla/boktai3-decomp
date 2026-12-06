@@ -3,7 +3,7 @@
 
 struct FragmentBurstPool *FragmentBurst_EnsurePool(void);
 struct FragmentBurst *FragmentBurst_AllocateSpriteGroup(struct FragmentBurstPool *);
-void sub_081281D0(struct FragmentBurst *, u32, u32, u32, u32);
+void FragmentBurst_InitCollider(struct FragmentBurst *, u32, u32, u32, u32);
 
 void FragmentBurst_Create(struct ContactPosition *position, u32 amount, u32 kind, u32 parameter,
                           u32 flags, u32 unused, u32 completionScript)
@@ -55,5 +55,5 @@ void FragmentBurst_Create(struct ContactPosition *position, u32 amount, u32 kind
         sprite->position = screen;
         sprite->position.y += i << 5;
     }
-    sub_081281D0(burst, amount, kind, parameter, flags);
+    FragmentBurst_InitCollider(burst, amount, kind, parameter, flags);
 }

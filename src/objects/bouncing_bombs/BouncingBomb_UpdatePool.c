@@ -17,7 +17,7 @@ s32 BouncingBomb_UpdatePool(struct BouncingPool *pool)
         pool->stopping = 1;
     } else if (!Engine_PauseBits(0x400)) {
         u32 mask = 4;
-        if (!(gUnk_02000560 & mask)) {
+        if (!(gPlayerSlotStatus[0] & mask)) {
             for (i = 0; i < 12; i++) {
                 if (Occupied(pool, i))
                     gBouncingObjectStateCallbacks[slots[i].state](pool, &slots[i]);

@@ -12,7 +12,7 @@ void Serial_StopCommunication(void);
 void SerialLink_InitMultiplayer(void);
 void Sound_PlaySong(u32);
 void ScriptPanel_PollSelection(void);
-void sub_0810A304(void);
+void LinkMenu_ExchangeSessionRecords(void);
 void ScriptPanel_ConfirmSelection(void);
 static inline u16 SelectionAt(struct AreaEffectLinkState *p, s32 index)
 {
@@ -161,7 +161,7 @@ s32 LinkMenu_WaitForReadyPeers(struct AreaEffectLinkState *p)
                     p->requestedMode = 0x49c;
                 }
             } else if (p->participantCount == 2 && p->participantCount == readyCount && !other) {
-                LinkSession_SetState(p, 5, sub_0810A304);
+                LinkSession_SetState(p, 5, LinkMenu_ExchangeSessionRecords);
                 LinkSession_ClearParticipantCounters(p);
                 Sound_PlaySong(0xdd);
                 return 0;
