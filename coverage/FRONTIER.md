@@ -20,13 +20,13 @@ An empty caller or creator indicates missing static evidence.
 
 ## Port entries awaiting ROM agreement
 
-81 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+79 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
 |---|---|---:|---|
-| Scene actors and NPCs | State actor kind 086121C4 (tentative) | 10 | `actor/BD3D` (9) |
 | Effects and presentation | Scene particle | 8 | `actor/native:scene-particle` (8) |
+| Scene actors and NPCs | State actor kind 086121C4 (tentative) | 8 | `actor/BD3D` (7) |
 | Link and wireless | Link score panel | 6 | `actor/3960` (6) |
 | Monsters | Mimic | 6 | `actor/BEF5` (6) |
 | Link and wireless | Link record panel | 3 | `actor/30AC` (3) |
