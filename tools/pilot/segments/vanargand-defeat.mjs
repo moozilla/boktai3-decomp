@@ -14,6 +14,7 @@ export default {
   title: 'Vanargand - Black Django ends it',
   save: first.save,
   rawBattery: true,
+  clipRanges: [[1700, 2700], [7000, 7700], [13500, 14400], [17200, 17800], [19500, 20559]],
   witnesses: left.witnesses,
   *play(p) {
     const log = (...a) => process.env.PILOT_LOG && console.log(p.frame, p.life, ...a);
@@ -32,8 +33,16 @@ export default {
     p.endFight(won);
     if (!won) return false;
     p.caption('Vanargand falls');
+    // The defeated body (HP -94) stays in the arena until the room changes;
+    // the next room, 6160, opens with the head, a boss of the same type at
+    // 1,000 HP. Both engines' projections agree on this order.
     const deadline = p.frame + 3000;
+    let reviewedBody = false;
     while (p.frame < deadline && p.scene === 6165 && p.story === 187) {
+      if (!reviewedBody && p.frame >= 20500) {
+        p.review('actor', { scene: 6165, playerLife: p.life, boss: { type, hp: -94 } });
+        reviewedBody = true;
+      }
       if (p.observe().dialogue.open) yield* p.tap('a', 12);
       else yield* p.wait(15);
     }
@@ -41,7 +50,7 @@ export default {
     log('after', p.scene, p.story);
     const life = p.life;
     if (!life) return false;
-    p.review('actor', { scene: p.scene, playerLife: life, boss: { type, absent: true } });
+    p.review('actor', { scene: p.scene, playerLife: life, boss: { type, hp: 1000 } });
     p.review('expected', { scene: p.scene, story: p.story, playerLife: life });
     const score = p.summary();
     return score.strikes > 0 && score.connected === score.strikes && !score.healingItems;

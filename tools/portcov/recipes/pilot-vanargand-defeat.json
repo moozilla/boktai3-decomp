@@ -5,6 +5,6 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "outcome": {"observer":"portcov-v3","name":"pilot-vanargand-defeat","samples":[{"tick":1250,"scene":6165,"playerLife":460,"boss":{"type":135978396,"hp":7316}},{"tick":20542,"scene":6160,"playerLife":460,"boss":{"type":135978396,"absent":true}}]},
+  "outcome": {"observer":"portcov-v3","name":"pilot-vanargand-defeat","samples":[{"tick":1250,"scene":6165,"playerLife":460,"boss":{"type":135978396,"hp":7316}},{"tick":20500,"scene":6165,"playerLife":460,"boss":{"type":135978396,"hp":-94}},{"tick":20542,"scene":6160,"playerLife":460,"boss":{"type":135978396,"hp":1000}}]},
   "expectedOutcome": [{"tick":1250,"scene":6165,"story":187,"playerLife":460},{"tick":20542,"scene":6160,"story":187,"playerLife":460}]
 }
