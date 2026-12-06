@@ -1,0 +1,298 @@
+"""Specs for tools/portcov/stage_recipe.py: staged-on-both recipes for the coverage frontier.
+
+Each spec: `checkpoint` (bank save), `settle` (polls after the player appears in the saved
+room before the first block), `steps` (each `{'after': polls, 'block': [statements]}`,
+statements built with tools/showcase/gclasm.py), optional `input` (controller runs after the
+last block) and `tail` (idle frames before the close). Every block stores its observable
+result in a `staged-results-v1` word (`store`, `store_nonzero`), so the closing outcome names
+what the staged functions computed or changed, and the stage-omitted control leaves it 0.
+"""
+import gclasm as g
+
+
+def _slot(n):
+    return g.r700(0x3E0 + 4 * n, t=9)
+
+
+def store(n, *stmts, offset=0x100):
+    """result{n} = offset + the value of { stmts } (the last command's result)."""
+    return g.Set(_slot(n), g.Block(list(stmts)), offset, '+')
+
+
+def gs(offset, t=9):
+    """gs[offset]:t, a field of gGameState as GCL reads it (t9 a word, t2 a byte)."""
+    return g.Var(0x10000000 | t << 24 | 0x800000 | offset)
+
+
+def changed(n, var, *stmts):
+    """result{n} = the bits of var that { stmts } changed (var before XOR var after)."""
+    return [g.Set(_slot(n), var), *stmts, g.Set(_slot(n), var, _slot(n), '^')]
+
+
+def cmd(key, **kw):
+    """`command KEY -k v ...`: a registry routine on existing game state."""
+    return g.command(key, **kw)
+
+
+def cmdp(key, *args, **kw):
+    """`command KEY arg... -k v ...`: positional operands after the key (ids, coordinates,
+    or a variable reference such as `slot(n)` for commands that write through one)."""
+    return g.Cmd('command', [g.Hash(key), *args],
+                 [(k, v if isinstance(v, (list, tuple)) else [v]) for k, v in kw.items()])
+
+
+slot = _slot
+
+
+def bitmask(n, query, count=32):
+    """result{n} = OR of (query(k) != 0) << k for k < count: one query command per bit."""
+    stmts = [g.Set(_slot(n), 0)]
+    for k in range(count):
+        stmts.append(g.Set(_slot(n), _slot(n), g.Block([query(k)]), 0, '!=', k, '<<', '|'))
+    return stmts
+
+
+# Dark Castle after Dual Armor (scene 5846, story 169): no enemy or boss acts while the blocks run.
+QUIET = '0063'
+
+SPECS = {
+    # Script queries of the saved game: equipment, inventory, books, save header.
+    'save-queries': {
+        'checkpoint': QUIET,
+        'steps': [
+            {'block': [store(0, cmd(0x83E7, m=1)),            # GameState_HasEquipmentFromScript
+                       store(1, cmd(0xEBF1)),                 # ForgingBook_HasDiscoveredAllItems
+                       store(2, cmd(0x2572)),                 # GameState_CountCollectedConsumableTypes
+                       store(3, cmd(0xED2E)),                 # SaveData_IsHeaderValid
+                       store(4, cmd(0x3E93)),                 # SaveData_GetUnusedStatus
+                       store(5, cmd(0x3C48)),                 # SaveData_GetSaveRequest
+                       store(6, cmd(0xF11C, w=1))]},          # Inventory_ContainsFromScript
+        ],
+    },
+    # Script setters of saved game-state flags, each read back through gs[...].
+    'game-state-setters': {
+        'checkpoint': QUIET,
+        'steps': [
+            {'block': [*changed(0, gs(0x5BC), cmd(0xDA19, i=30)),          # GameState_SetWorldMapFlagFromScript
+                       *changed(1, gs(0x72C), cmd(0x194A, i=30)),          # ForgingBook_RecordWeaponDiscoveryFromScript
+                       *changed(2, gs(0x724), cmd(0xB0CE, i=47)),          # ForgingBook_RecordItemDiscoveryFromScript
+                       store(3, cmd(0x7CE7, s=0)),                         # Script_GetSelectedStateSlot
+                       *changed(4, gs(0x5C0), cmd(0x0BFD, s=0, i=0))]},    # GameState_ClearAreaFlagFromScript
+        ],
+    },
+}
+
+# Player script cues (src/player/cutscene/player_script_cues.c), one block every 40 polls,
+# each checked one and twenty polls later: the -d facing, the -e parameter, the completion flag.
+_CUES = [  # key, function, keywords
+    (0xCAFE, 'ScriptActor_StartAimSequenceFromScript', 'de'),
+    (0xAF43, 'ScriptActor_StartAimSequenceVariant2FromScript', 'de'),
+    (0xDDEE, 'ScriptActor_StartAimHoldAFromScript', 'de'),
+    (0xC233, 'ScriptActor_StartAimHoldAVariant2FromScript', 'de'),
+    (0xB683, 'ScriptActor_StartAimHoldBFromScript', 'de'),
+    (0x9AC8, 'ScriptActor_StartAimHoldBVariant2FromScript', 'de'),
+    (0xD40E, 'ScriptActor_AimFromScript', 'de'),
+    (0x1F3B, 'ScriptActor_ShootFromScript', 'le'),
+    (0xEA96, 'ScriptActor_StartMotion7Variant3FromScript', 'de'),
+    (0x7A25, 'ScriptActor_PlayMotion29FromScript', 'de'),
+    (0x1343, 'ScriptActor_StartMotion29BFromScript', 'de'),
+    (0x172D, 'ScriptActor_PlayMotion30FromScript', 'de'),
+    (0x4127, 'ScriptActor_EndMotion30FromScript', 'e'),
+    (0x490F, 'ScriptActor_StartFormMotionFromScript', 'e'),
+    (0x58D7, 'ScriptActor_FaceFromScript', 'de'),
+    (0x827A, 'ScriptActor_FaceSideFromScript', 'r'),
+    (0xE4A3, 'ScriptActor_KneelGaspFromScript', 'd'),
+    (0x8FA3, 'ScriptActor_RequestFromScript', 'p'),
+]
+
+
+def _cue(n, key, letters):
+    values = {'d': (n * 3 + 1) % 8, 'e': 0x20 + n, 'l': 0x20 + n, 'r': 1, 'p': 2}
+    return {'after': 40, 'observe': [1, 20], 'block': [cmd(key, **{k: values[k] for k in letters})]}
+
+
+SPECS['player-cues'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-player-cue-v1',
+    'steps': [
+        # Queries before any cue: script status s0 (Player_TestScriptStatus) and the
+        # bit-20 status flag (ScriptActor_TestFlagBit20FromScript).
+        {'block': [store(0, cmd(0xDD0E, s=0)), store(1, cmd(0x70C6))]},
+        *[_cue(n, key, letters) for n, (key, _, letters) in enumerate(_CUES)],
+        # Slot, field and timed-event commands, then the life/energy maximum (projection life).
+        {'after': 40, 'observe': [1], 'block': [cmd(0x650B, s=0, t=3), cmd(0x89C6, s=0), cmd(0xE9E2),
+                                               store(0, cmd(0x4A8D)), store(1, cmd(0xDD0E, s=1))]},
+        {'after': 20, 'observe': [1], 'block': [cmd(0xC3A7, l=200, e=150)]},
+    ],
+    'tail': 60,
+}
+
+# Scene and field queries with no object of their kind in the room: each returns its
+# "absent" answer (0 or -1), which the ROM and port must agree on.
+SPECS['scene-queries'] = {
+    'checkpoint': QUIET,
+    'steps': [
+        {'block': [store(0, cmd(0x3062)),                 # OrbitBackground_QueryEnabledFromScript
+                   store(1, cmd(0x7A75)),                 # MovingPlatform_GetSelectedMemberId
+                   store(2, cmdp(0xE019, 1)),             # SceneActorRegistry_TestScriptActorLiving
+                   store(3, cmdp(0x6790, 1)),             # SceneActorRegistry_TestScriptActorPresent
+                   store(4, cmd(0xDFAB, n=1)),            # WoodenCrate_GetFlagsFromScript
+                   store(5, cmd(0x3215, i=0)),            # FloorTrapPool_IsReadyFromScript
+                   store(6, cmd(0xC46E, i=0)),            # HitSwitch_GetCompletionFromScript
+                   store(7, cmd(0xB6CE, n=0))]},          # RepeatedEffect_GetStateFromScript
+    ],
+}
+
+# Commands that write through a variable reference, the play-time counter, and the
+# equipment inventory read back as a bitmask of held IDs 0-31.
+SPECS['reference-queries'] = {
+    'checkpoint': QUIET,
+    'steps': [
+        {'block': [store(0, cmdp(0x78EE, slot(0))),       # StrikeTrap_ScriptGetActiveCount
+                   cmd(0xA7CE, k=5),                      # Script_ConsumeOptionalKeywordValue: void, so no store (see notes)
+                   cmdp(0x1722, slot(2)),                 # PileDriver_WriteScriptStatus: void; writes result2 itself
+                   store(3, cmdp(0xA39F, 0, 0, slot(3))),  # Terrain_GetFloorKindFromScript
+                   store(4, cmdp(0x4B41, 0, 0, slot(4))),  # Terrain_GetCellWordFromScript
+                   cmdp(0x81C4, slot(5)),                 # SaveData_WritePlayFramesToScript
+                   cmd(0xEAAC),                           # SceneLifecycle_DisablePlayTimeCounter
+                   *bitmask(7, lambda k: cmd(0xF11C, w=k))]},  # Inventory_ContainsFromScript
+        # 30 polls later: result6 = 0x100 + the play frames counted since (the probe shows 30).
+        {'after': 30, 'block': [cmdp(0x81C4, slot(6)), g.Set(slot(6), slot(6), slot(5), '-', 0x100, '+')]},
+    ],
+}
+
+# A save request through the script, read back through the save-request query.
+SPECS['save-request'] = {
+    'checkpoint': QUIET,
+    'steps': [
+        {'block': [store(0, cmd(0x3C48)), cmd(0xAE4E), store(1, cmd(0x3C48))]},  # SaveData_RequestSave
+    ],
+    'tail': 300,
+}
+
+# The scripted Otenko controller in the field: the first command creates it
+# (TutorialOtenko_EnsureController), each later one sets its mode and phase, checked
+# one and fifteen polls later through staged-otenko-v1.
+_OTENKO = [  # key, function, positional operands, keywords
+    (0xB50D, 'TutorialOtenko_GetFacingDirection', (), {}),
+    (0x69CD, 'TutorialOtenko_SetFacingAndIdle', (0xBB34,), {'d': 3}),
+    (0x225B, 'TutorialOtenko_BeginAnimationPhaseFour', (), {}),
+    (0x3E17, 'TutorialOtenko_BeginAnimationPhaseEight', (), {}),
+    (0xAB9C, 'TutorialOtenko_BeginScriptedAnimationPhaseNine', (), {'s': 1}),
+    (0x48B3, 'TutorialOtenko_SetSpritePriorityFromScript', (), {'p': 1}),
+    (0x3D17, 'TutorialOtenko_BeginCurveToPosition', (0xBB34,), {'t': [100, 0, 100]}),
+    (0xD0CE, 'TutorialOtenko_BeginCurveToRest', (0xBB34,), {}),
+    (0x7F67, 'TutorialOtenko_BeginFadeAnimation', (0xBB34,), {}),
+    (0x7F44, 'TutorialOtenko_BeginReverseFadeAnimation', (0xBB34,), {}),
+    (0x5276, 'TutorialOtenko_BeginPositionedEffect', (), {}),
+    (0xD169, 'TutorialOtenko_BeginRadialBurst', (), {}),
+    (0xA3B3, 'TutorialOtenko_BeginHide', (), {}),
+]
+
+SPECS['otenko-controller'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-otenko-v1',
+    'steps': [
+        {'after': 0 if n == 0 else 40, 'observe': [1, 15],
+         'block': [store(0, cmdp(key, *args, **kw))] if n == 0 else [cmdp(key, *args, **kw)]}
+        for n, (key, _, args, kw) in enumerate(_OTENKO)
+    ],
+    'tail': 60,
+}
+
+# Field HUD script commands, each checked one poll after its block.
+SPECS['hud-commands'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-hud-v1',
+    'steps': [
+        {'block': [cmd(0xDF85)], 'observe': [1]},                  # Hud_SaveModeFromScript
+        {'after': 20, 'block': [cmd(0xEFD1, i=2)], 'observe': [1]},  # Hud_SetPanelIndexFromScript
+        {'after': 20, 'block': [cmd(0x99F8, f=0)], 'observe': [1]},  # Hud_SetField13F1FromScript
+        {'after': 20, 'block': [cmd(0xCCD9)], 'observe': [1]},       # Hud_RestoreModeFromScript
+        {'after': 20, 'block': [store(0, cmd(0x3062))], 'observe': [1]},
+    ],
+    'tail': 60,
+}
+
+# Message window setters on the field's message window, each checked one poll later
+# through staged-message-window-v1 (bounds, page delay, palette) and the returned values.
+# MessageWindow_SetBounds falls off its end (UBFIX in the port), so its result is not stored.
+SPECS['message-window-setters'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-message-window-v1',
+    'steps': [
+        {'block': [cmdp(0x930F, 1, 2, 20, 4)], 'observe': [1]},              # MessageWindow_SetBoundsFromScript
+        {'after': 10, 'block': [store(0, cmdp(0x7974, 8))], 'observe': [1]},  # ..._SetPageAdvanceDelayFromScript
+        {'after': 10, 'block': [store(1, cmdp(0x8F41, 3))], 'observe': [1]},  # MessageWindow_SetPaletteFromScript
+        {"after": 10, "block": [cmdp(0xFEA2, 5),  # MessageWindow_SetArgumentFromScript: leftover result (UBFIX)
+                                store(3, cmd(0x75AF, p=[1, 2])),             # MessageWindow_SetChoicesFromScript
+                                cmdp(0x9B3E, 0)], 'observe': [1]},           # MessageWindow_SetStringFromPc
+    ],
+}
+
+# Commands on named field objects this room does not have (name 1, type 99): each
+# returns its not-found answer.
+SPECS['absent-object-commands'] = {
+    'checkpoint': QUIET,
+    'steps': [
+        {'block': [store(0, cmd(0xF0CC, n=1)),                    # TerrainModifiers_ActivateFromScript
+                   store(1, cmd(0x8153, n=1)),                    # TerrainModifiers_DeactivateFromScript
+                   cmd(0x90B4, t=99),                             # TriggerManager_DestroyAllOfTypeFromScript (leftover result, UBFIX)
+                   cmd(0xFD86, k=1, i=1, p=[0, 0, 0]),            # Trigger_MoveDropsByItemFromScript (leftover result, UBFIX)
+                   store(4, cmd(0x435E, n=1)),                    # ShadowRegistry_RemoveFromScript
+                   store(5, cmd(0x86F3, n=1, m=1)),               # ShadowRegistry_SetModeFromScript
+                   store(6, cmd(0xDB6C, n=1, p=[0, 0, 0])),       # ShadowRegistry_SetPositionFromScript
+                   store(7, cmd(0x0E76, n=1))]},                  # PuzzleBlock_DestroyObjectsByScriptId
+    ],
+}
+
+SPECS['absent-object-commands-b'] = {
+    'checkpoint': QUIET,
+    'steps': [
+        {'block': [store(0, cmd(0x612E, n=1)),                    # SlidingDoors_ScriptRaise
+                   store(1, cmd(0x5A36, n=1)),                    # SlidingDoors_ScriptLower
+                   store(2, cmd(0x1F65, n=1, p=[0, 0, 0])),       # InteractionPrompt_ScriptMove
+                   store(3, cmd(0x2C04, n=1)),                    # WindCannonSlot_ResetFromScript
+                   store(4, cmd(0x4235))]},                       # Weather_Start
+    ],
+}
+
+# An Otenko interaction child (A3AA) placed in front of the player (probed at
+# 1664, 256, 3206 in scene 5846): the controller enters mode 1 phase 1 (modePhase 0x11) and
+# runs the child each frame. A presses in front of it did not pass TutorialOtenko_TryInteraction.
+_PLAYER = (1664, 256, 3206)
+SPECS['otenko-interaction'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-otenko-v1',
+    'steps': [
+        {"block": [cmd(0xA3AA, t=0, r=0, p=[_PLAYER[0], _PLAYER[1] + 64, _PLAYER[2] - 128])],  # void: no store
+         'observe': [1, 30]},
+    ],
+    'input': [],
+    'tail': 60,
+}
+
+# Not staged: Engine_SoftResetFromScript (138E). On the port the block traps
+# ('unreachable') inside System_ShutdownAndSoftReset; see notes/staged-frontier_2026-12-06.md.
+
+
+def chara(key, name=0x7000, **kw):
+    """`chara KEY NAME -k v ...`: create a registry actor (name hash 0x7000, as the testbench)."""
+    return g.Cmd('chara', [g.Hash(key), g.Hash(name)],
+                 [(k, v if isinstance(v, (list, tuple)) else [v]) for k, v in kw.items()])
+
+
+# Sword combos at an actor 100 units east of the player: face east, then east+B.
+_STRIKES = [[16, 4], [18, 2], [0, 40]] * 4
+
+
+def _actor_spec(key, strikes=_STRIKES, **kw):
+    return {'checkpoint': QUIET, 'expect': 'actors',
+            'steps': [{'block': [chara(key, p=[_PLAYER[0] + 100, _PLAYER[1], _PLAYER[2]], **kw)], 'observe': [1]}],
+            'input': strikes, 'tail': 120}
+
+
+# Not yet a recipe: in bank 0063's room the player does not move on input (the position is
+# unchanged after the strikes), and a created Roaming Object (F41A) is in no projection
+# family. Actor-hit recipes need a save where the player is free and an actor the
+# projection lists (see notes/staged-frontier_2026-12-06.md).

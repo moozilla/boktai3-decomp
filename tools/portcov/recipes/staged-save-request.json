@@ -1,0 +1,105 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   132
+  ],
+  [
+   0,
+   300
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "3d14191003e0896745b70306483c0000010001a4b6a06745b703064eae003d14191003e4896745b70306483c0000010001a4b6a000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-results-v1",
+  "samples": [
+   {
+    "tick": 1519,
+    "scene": 5846,
+    "result0": 0,
+    "result1": 0,
+    "result2": 0,
+    "result3": 0,
+    "result4": 0,
+    "result5": 0,
+    "result6": 0,
+    "result7": 0
+   },
+   {
+    "tick": 1820,
+    "scene": 5846,
+    "result0": 256,
+    "result1": 257,
+    "result2": 0,
+    "result3": 0,
+    "result4": 0,
+    "result5": 0,
+    "result6": 0,
+    "result7": 0
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

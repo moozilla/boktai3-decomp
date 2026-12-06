@@ -95,7 +95,15 @@ int port_load_rom(const void *bytes, size_t length)
         for (i = length; i; --i) dest[i - 1] = src[i - 1];
     else
         for (i = 0; i < length; ++i) dest[i] = src[i];
-    for (i = length; i < rom_length; ++i) dest[i] = 0;
+    /* Past the cartridge the GamePak bus returns its own address lines: the
+     * halfword at A reads (A >> 1) & FFFF (mGBA, GBATEK "GamePak open bus").
+     * The original reads there through wild pointers; Script_ExecuteBlock then
+     * spins forever on the byte DD, as the hardware does. */
+    for (i = length & ~(size_t)1; i < PORT_ROM_CAPACITY; i += 2) {
+        uint32_t bus = (uint32_t)((PORT_ROM_BASE + i) >> 1);
+        if (i >= length) dest[i] = (uint8_t)bus;
+        dest[i + 1] = (uint8_t)(bus >> 8);
+    }
     rom_length = length;
     return 0;
 }

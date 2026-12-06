@@ -18,7 +18,7 @@ import path from 'node:path';
 import { setFlagsFromString } from 'node:v8';
 import { openSession } from '../../../port/agent/session.mjs';
 import { holdTicks, runRom, clock, lux } from '../../autopilot/lib/rom.mjs';
-import { monitor } from '../measure.mjs';
+import { monitor, witnessValue } from '../measure.mjs';
 import { describeSample, sampleSize, PROJECTION } from '../projection.mjs';
 import { GAME_STATE, sceneObservers } from '../scene_observers.mjs';
 
@@ -69,14 +69,19 @@ export function closingPredicate(movie) {
   if (movie.stageWitness) {
     const fields = { ...movie.stageWitness.after };
     const memory = {};
-    for (const key of ['fadeLevels', 'resultMenu']) if (key in fields) { memory[key] = fields[key]; delete fields[key]; }
+    for (const key of ['fadeLevels', 'resultMenu', ...OBJECT_FIELDS]) if (key in fields) { memory[key] = fields[key]; delete fields[key]; }
     const unsupported = Object.keys(fields).filter(k => !['scene', 'story', 'life', 'playerLife', 'position'].includes(k));
     if (unsupported.length) throw new Error(`Unsupported witness fields ${unsupported}`);
-    terms.push({ source: 'stageWitness', kind: 'witness', fields, special: memory });
+    terms.push({ source: 'stageWitness', kind: 'witness', fields, special: memory, before: movie.stageWitness.before });
   }
   if (!terms.length) throw new Error('No reviewed source');
   return terms;
 }
+
+// Witness fields read from one game object (measure.mjs witnessValue). The port reads
+// them at poll 0 and at the close; the --rom check does not dump them, so a ROM
+// evaluation of a predicate with one of them reports it missing.
+const OBJECT_FIELDS = ['storedEnergy', 'stageIcon', 'sceneBody', 'warpCircleLift', 'headForeground', 'pileDriverSprite'];
 
 const witnessPresence = { scene: 1, story: 2, life: 1, playerLife: 4, position: 4 };
 
@@ -162,7 +167,9 @@ function offsets(samples) {
 
 async function runPort(job, variant, terms, close) {
   const defs = memoryDefs(terms);
-  const special = terms.find(t => t.kind === 'witness')?.special ?? {};
+  const witness = terms.find(t => t.kind === 'witness');
+  const special = witness?.special ?? {};
+  const objects = OBJECT_FIELDS.filter(key => key in special);
   const captured = new Map();
   const capture = {
     capture(memory, tick) {
@@ -173,6 +180,7 @@ async function runPort(job, variant, terms, close) {
       for (const def of defs) values[def.name] = interpret(def, readDef(memory, def));
       if ('fadeLevels' in special)
         values.fadeLevels = [memory.getInt32(BG_FADE_LEVEL, true), memory.getInt32(OBJ_FADE_LEVEL, true)];
+      for (const key of objects) values[key] = witnessValue(memory, key, witness.before);
       captured.set(tick, values);
     },
   };
@@ -197,7 +205,7 @@ async function runPort(job, variant, terms, close) {
     const values = captured.get(tick) ?? {};
     const memory = Object.fromEntries(Object.entries(values).filter(([k]) => k.includes('/')));
     const specialValues = {};
-    if ('fadeLevels' in values) specialValues.fadeLevels = values.fadeLevels;
+    for (const key of ['fadeLevels', ...objects]) if (key in values) specialValues[key] = values[key];
     if (obs.resultMenu) {
       const o = tick * 8, b = obs.resultMenu;
       specialValues.resultMenu = o + 8 <= b.length ? (b[o] ? [b[o + 1], b[o + 2], b.readUInt32LE(o + 4)] : null) : undefined;

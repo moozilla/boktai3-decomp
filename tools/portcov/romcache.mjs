@@ -24,6 +24,8 @@ function key(script, out, options) {
   field(process.env.PORTCOV_ROM_FINGERPRINT);
   const { save, coverage = false, render = true, keyTickPc } = options;
   field(JSON.stringify({ coverage, render, keyTickPc: keyTickPc ?? null }));
+  // The harness records branch targets instead of every instruction with this set.
+  if (process.env.BOKTAI3_EXEC_BRANCHES) field('exec-branches');
   field(fs.readFileSync(script));
   const expected = path.join(out, 'portcov-expected.bin');
   field(fs.existsSync(expected) ? fs.readFileSync(expected) : Buffer.alloc(0));
@@ -31,16 +33,35 @@ function key(script, out, options) {
   return digest.digest('hex');
 }
 
+// PORTCOV_ROM_TIMES names a log that gets one JSON line per ROM run: the
+// output folder, cache hit or miss and wall milliseconds (the ledger's profile).
+function logTime(out, hit, start) {
+  const file = process.env.PORTCOV_ROM_TIMES;
+  if (file) fs.appendFileSync(file, JSON.stringify({ out, hit, ms: Math.round(performance.now() - start) }) + '\n');
+}
+
 export function runRomCached(script, out, options = {}) {
+  const start = performance.now();
+  try {
+    const [hit, lines] = runRomRecord(script, out, options);
+    logTime(out, hit, start);
+    return lines;
+  } catch (error) {
+    logTime(out, false, start);
+    throw error;
+  }
+}
+
+function runRomRecord(script, out, options) {
   const folder = process.env.PORTCOV_ROM_CACHE;
-  if (!folder || !process.env.PORTCOV_ROM_FINGERPRINT) return runRom(script, out, options);
+  if (!folder || !process.env.PORTCOV_ROM_FINGERPRINT) return [false, runRom(script, out, options)];
   const record = path.join(folder, `${key(script, out, options)}.json.gz`);
   if (process.env.PORTCOV_ROM_CACHE_READ !== '0' && fs.existsSync(record)) {
     try {
       const { files, lines } = JSON.parse(zlib.gunzipSync(fs.readFileSync(record)));
       for (const [name, data] of Object.entries(files))
         fs.writeFileSync(path.join(out, name), zlib.gunzipSync(Buffer.from(data, 'base64')));
-      return lines;
+      return [true, lines];
     } catch {
       // An unreadable record is replaced by a fresh run.
     }
@@ -58,5 +79,5 @@ export function runRomCached(script, out, options = {}) {
   const temp = `${record}.${process.pid}.tmp`;
   fs.writeFileSync(temp, zlib.gzipSync(JSON.stringify({ files, lines })));
   fs.renameSync(temp, record);
-  return lines;
+  return [false, lines];
 }
