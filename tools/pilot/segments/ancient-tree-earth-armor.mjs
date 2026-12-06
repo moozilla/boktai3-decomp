@@ -71,6 +71,9 @@ export default {
     if (!fight.done) return false;
     p.caption('The Earth Armor falls');
     if (!(yield* takeControl(p, () => true))) return false;
+    // The ledger's boss observer follows the Armor task until it is removed.
+    const task = () => p.tasks().some(t => !t.dead && t.update === 'sub_0818A820');
+    if (!(yield* p.until(() => !task(), 1200))) return false;
     yield* p.wait(40);
     p.review('actor', { scene: p.scene, playerLife: p.life, boss: { type: armorType, absent: true } });
     p.review('expected', { scene: p.scene, story: p.story, playerLife: p.life });
