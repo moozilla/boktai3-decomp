@@ -47,22 +47,46 @@ class LedgerTests(unittest.TestCase):
         trace = [{'trace': k, 'rom': k, 'original': True} for k in (1, 2, 3)]
         trace.append({'trace': 100, 'rom': 2, 'original': False})
         long = {'status': 'pass', 'kind': 'play', 'polls': 4, 'firstTicks': [[1, 2], [2, 4], [100, 0]],
-                'rom': {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 3, 'entries': [1, 2]},
+                'battery': 'bank',
+                'rom': {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 3, 'entries': [1, 2],
+                        'reviewed': ['outcome:Room entered']},
                 'blockHits': base64.b64encode(b'\x03').decode()}
         short = {'status': 'pass', 'kind': 'staged-on-both', 'polls': 2, 'firstTicks': [[1, 0], [3, 0]],
-                 'rom': {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1]}}
+                 'battery': 'bank',
+                 'rom': {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1, 3],
+                         'reviewed': ['stageWitness']}}
         unverified = {**short, 'status': 'fault'}
         cases = {'long': long, 'short': short, 'unverified': unverified}
         report = rebuild.calculate({1, 2, 3}, cases, {'ranges': [[1, 0, 5], [2, 5, 3]]}, trace)
-        entered, agreed, blocks, replacements = report
+        entered, agreed, blocks, replacements, evidence = report
         self.assertEqual(dict(entered), {1: ['long', 'short', 'unverified'], 2: ['long'], 3: ['short', 'unverified']})
-        self.assertEqual(agreed, {1: 'short@1'})
+        # The ordinary witness wins over a shorter staged one.
+        self.assertEqual(agreed, {1: 'long@3', 3: 'short@1'})
+        self.assertEqual(evidence['ordinary'], {1})
+        self.assertEqual(evidence['staged'], {1, 3})
         self.assertEqual(dict(blocks), {1: [2, 5], 2: [0, 3]})
         self.assertEqual(dict(replacements), {100: ['long']})
         repeated = rebuild.calculate({1, 2, 3}, {**cases, 'zz-duplicate': short}, None, trace)
         self.assertEqual(repeated[0].keys(), entered.keys())
         self.assertEqual(repeated[1], agreed)
         self.assertEqual(rebuild.calculate({1, 2, 3}, {'unverified': unverified}, None, trace)[1], {})
+
+    def test_reviewed_outcome_and_battery_are_required(self):
+        trace = [{'trace': 1, 'rom': 1, 'original': True}]
+        rom = {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1]}
+        plain = {'status': 'pass', 'kind': 'play', 'polls': 2, 'firstTicks': [[1, 0]], 'battery': 'bank', 'rom': rom}
+        reviewed = {**plain, 'rom': {**rom, 'reviewed': ['expectedOutcome']}}
+        implicit = {**reviewed, 'battery': 'implicit'}
+        failed = {**plain, 'conformance': {'observer': 'tether-ring', 'status': 'failed'}}
+        passed = {**plain, 'conformance': {'observer': 'tether-ring', 'status': 'pass'}}
+        for case, credited in ((plain, False), (reviewed, True), (implicit, False), (failed, False), (passed, True)):
+            _, agreed, *_, evidence = rebuild.calculate({1}, {'case': case}, None, trace)
+            self.assertEqual(bool(agreed), credited, case)
+            self.assertEqual(evidence['projection'], {1})
+        self.assertEqual(rebuild.uncredited(plain), 'no reviewed outcome')
+        self.assertEqual(rebuild.uncredited(implicit), 'implicit battery')
+        self.assertEqual(rebuild.battery_class(None), 'implicit')
+        self.assertEqual(rebuild.battery_class({'checkpoint': '0025', 'solarBaseline': 230, 'sha256': ''}), 'edited')
 
     def test_content_hash_changes_per_recipe(self):
         with tempfile.TemporaryDirectory() as folder:

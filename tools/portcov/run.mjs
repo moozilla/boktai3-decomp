@@ -80,6 +80,7 @@ async function runMovie(recipe, runOut = out, controlReview) {
   const complete = !fault && session.frame === movie.length;
   let rom = verifyStrict(observations, {
     movie, ticks: romTicks, save, time, solar, solarLog, expected, commands, outcome, review,
+    expectedOutcome: controlReview === undefined ? source.expectedOutcome : undefined,
     controlOnly: controlReview !== undefined,
   },
     entries, coverage, complete, runOut, Math.max(45_000, movie.length * 10));

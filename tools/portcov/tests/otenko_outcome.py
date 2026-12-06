@@ -1,4 +1,9 @@
-"""Check whether the strict observation can distinguish the Tutorial Otenko operation."""
+"""Check whether the strict observation can distinguish the Tutorial Otenko operation.
+
+The fixed projection cannot: a ROM run without the procedure matches every staged port
+observation. The control therefore requires the ledger to withhold credit from a staged
+recipe that has no reviewed outcome (a stageWitness with its command-omitted control).
+"""
 import argparse
 import hashlib
 import json
@@ -95,7 +100,19 @@ def main():
                 assert pointers == [False, True, True]
             else:
                 assert calls == '0' and pointers and not any(pointers)
-                assert status == 'different', 'Omitted controller matched every staged port observation'
+                omitted = status
+        if omitted == 'complete':
+            print('The projection cannot distinguish the omitted procedure; checking the ledger withholds credit')
+            import sys
+            sys.path.insert(0, str(root / 'tools/portcov'))
+            import rebuild
+            result['battery'] = rebuild.battery_class({'checkpoint': spec['checkpoint']})
+            inventory = rebuild.inventory()
+            _, agreed, *_, evidence = rebuild.calculate(inventory, {'otenko': result}, None, manifest['entries'])
+            print(f'Equality alone pairs {len(evidence["projection"])} addresses; '
+                  f'the ledger credits {len(agreed)} ({rebuild.uncredited(result)})')
+            assert evidence['projection'], 'The positive replay no longer pairs any bodies'
+            assert not agreed, 'A staged procedure without a reviewed outcome received credit'
 
 
 if __name__ == '__main__':

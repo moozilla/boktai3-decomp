@@ -20,7 +20,10 @@ export function loadMovie(file) {
     'The observer expects an unedited battery, fixed sensor and controller-only play');
   assert(!Number.isNaN(Date.parse(movie.time)) && Number.isInteger(movie.initialSolar) &&
     movie.initialSolar >= 0 && movie.initialSolar <= 255, 'Declare the clock and sensor');
-  const battery = path.join('build', 'saves', `${save.checkpoint}.sav`);
+  // The ledger generates the pinned bank under build/portcov/bank.
+  const battery = [path.join('build', 'portcov', 'bank', `${save.checkpoint}.sav`),
+    path.join('build', 'saves', `${save.checkpoint}.sav`)].find(file => fs.existsSync(file));
+  assert(battery, `Generate bank battery ${save.checkpoint} first`);
   const expected = readJSON('tools/portcov/bank.json').find(row => row.checkpoint === save.checkpoint);
   assert.equal(save.sha256, expected?.sha256, 'Recipe battery is absent from the pinned bank');
   assert.equal(createHash('sha256').update(fs.readFileSync(battery)).digest('hex'), save.sha256, 'Wrong battery');

@@ -378,6 +378,42 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
 
 const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4, position: 4 };
 
+// A bank recipe's `expectedOutcome` lists projection fields at chosen polls.
+// The last entry must be the closing poll. Each engine's own stream is read.
+const EXPECTED_FIELDS = new Set(['scene', 'story', 'life', 'playerLife', 'position', 'keys', 'presence']);
+export function validateExpectedOutcome(list, polls) {
+  if (!Array.isArray(list) || list.length < 2) return 'An expectedOutcome needs pre- and postconditions';
+  let previous = -1;
+  for (const { tick, ...fields } of list) {
+    if (!Number.isSafeInteger(tick) || tick <= previous || tick >= polls)
+      return 'expectedOutcome polls must increase within the recording';
+    if (!Object.keys(fields).length || Object.keys(fields).some(key => !EXPECTED_FIELDS.has(key)))
+      return `expectedOutcome at poll ${tick} needs documented projection fields`;
+    previous = tick;
+  }
+  return previous === polls - 1 ? null : 'expectedOutcome must check the closing input poll';
+}
+
+function checkExpectedOutcome(engine, samples, list, polls) {
+  const invalid = validateExpectedOutcome(list, polls);
+  if (invalid) return reject('error', invalid);
+  let offset = 0, next = 0;
+  for (let tick = 0; tick < polls && next < list.length; tick++) {
+    const size = sampleSize(samples, offset);
+    if (!size) return reject('incomplete', `${engine}: missing observation at poll ${tick}`);
+    if (tick === list[next].tick) {
+      const seen = describeSample(samples.subarray(offset, offset + size));
+      const { tick: _, ...fields } = list[next++];
+      for (const [field, value] of Object.entries(fields))
+        if (JSON.stringify(seen[field]) !== JSON.stringify(value))
+          return { projection: PROJECTION, status: 'outcome-failed', through: -1, outcome: 'expectedOutcome',
+            engine, tick, field, expected: value, observed: seen[field] };
+    }
+    offset += size;
+  }
+  return null;
+}
+
 function checkWitness(observations, { beforeTick, closeTick, before, after }) {
   const { samples, frames, gauge, fade, icons, bodies, warp, resultMenu, head, pileSprite } = observations;
   const outcome = {};
@@ -555,7 +591,18 @@ export function verifyStrict(observations, replay, entries, coverage, completed,
           relocated && iwram[(entry.rom - 0x08000350) >>> 1] & mode)
         strict.push(entry.rom);
     }
-    return { ...result, ...outcome, entries: strict, ...(witness && { witness }) };
+    const expectedFailure = replay.expectedOutcome &&
+      (checkExpectedOutcome('port', observations.samples, replay.expectedOutcome, expected.length) ??
+       checkExpectedOutcome('ROM', fs.readFileSync(path.join(romOut, `${PROJECTION}.bin`)),
+         replay.expectedOutcome, expected.length));
+    if (expectedFailure) return expectedFailure;
+    // Sources of a reviewed closing observation that both engines satisfied.
+    const reviewed = [
+      ...(outcome?.outcome ? [`outcome:${outcome.outcome}`] : []),
+      ...(replay.expectedOutcome ? ['expectedOutcome'] : []),
+      ...(witness ? ['stageWitness'] : []),
+    ];
+    return { ...result, ...outcome, entries: strict, reviewed, ...(witness && { witness }) };
   } catch (failure) {
     return reject('error', failure.message);
   }
