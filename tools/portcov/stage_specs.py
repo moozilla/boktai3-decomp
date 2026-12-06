@@ -743,3 +743,16 @@ _STORY_COMMANDS = [6, 7, 29, 32, 33, 35, 38, 50, 51, 59, 61, 65, 85, 86, 87, 88,
                    102, 105]
 SPECS['npc-story-states'] = npc_spec('0000', [(STORY, c) for c in _STORY_COMMANDS], spacing=60,
                                      observe=(1, 30), create=[cmd(0x8EA3, n=STORY, k=9, p=[1376, 256, 1024], d=64, i=0)])
+
+# The kind-dependent commands: a story character of each kind is placed (head* follows the
+# newest), then the commands whose command state depends on the kind: kind 28: 26 (state 80),
+# 83 (81), 74 (82); kind 29: 27 (88); kind 5: 31 (39); kind 15: 40 (46); kind 27: 74 (59).
+_KINDS = [(28, [26, 83, (74, 2, 10)]), (29, [27]), (5, [31]), (15, [40]), (27, [(74, 2, 10)])]
+SPECS['npc-story-kinds'] = {
+    'checkpoint': '0000', 'observer': 'staged-scene-npc-v1', 'tail': 120, 'steps': [
+        step for n, (kind, commands) in enumerate(_KINDS) for step in [
+            {'after': 0 if n == 0 else 60, 'observe': [1, 30],
+             'block': [cmd(0x8EA3, n=0x7120 + kind, k=kind, p=[1376, 256, 1024 + 32 * n], d=64, i=0)]},
+            *[{'after': 60, 'observe': [1, 30],
+               'block': [store(0, npc_message(0x7120 + kind, *(c if isinstance(c, tuple) else (c,))),
+                               offset=0x100 * (n + 1))]} for c in commands]]]}
