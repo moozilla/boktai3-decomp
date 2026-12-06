@@ -42,7 +42,7 @@ struct SabataTick {
     u8 shake2;
 };
 extern const s16 gUnk_086149C4[];
-void sub_0817B2DC(void *);
+void Sabata_DispatchCommands(void *);
 void CellObject_Init(void *, void *);
 void Obj_StepPosition(void *);
 void NavMesh_UpdateProbe(void *, void *);
@@ -55,7 +55,7 @@ void Sabata_UpdateFrame(struct SabataTick *p)
     struct SabataTick *owner = p;
     struct Sprite *sprite = &p->sprite;
     s32 i;
-    sub_0817B2DC(p);
+    Sabata_DispatchCommands(p);
     if (SceneActorState_TestFlags((struct StateActor *)p, 0x80000))
         p->cell = 0;
     else if (!p->cell) {

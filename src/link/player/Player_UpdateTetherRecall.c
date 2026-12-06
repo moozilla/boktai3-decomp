@@ -3,8 +3,8 @@
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimationIndex(struct Player *, s32, s32);
 void Player_UpdateFacingFromInputHistory(struct Player *p);
-void sub_0823EDDC(struct Player *p);
-s32 sub_0823EE80(struct Player *p);
+void Player_InitTetherRecallContact(struct Player *p);
+s32 Player_UpdateTetherRecallContact(struct Player *p);
 void Player_SetTetherMode(struct Player *, s32, s32);
 
 void Player_UpdateTetherRecall(struct Player *p)
@@ -16,7 +16,7 @@ void Player_UpdateTetherRecall(struct Player *p)
                 if (p->inputKeys[0] & 2) {
                     Player_SetTetherMode(p, 3, 1);
                 } else {
-                    sub_0823EDDC(p);
+                    Player_InitTetherRecallContact(p);
                     Player_SetTetherMode(p, 3, 4);
                 }
             }
@@ -25,7 +25,7 @@ void Player_UpdateTetherRecall(struct Player *p)
             Player_UpdateFacingFromInputHistory(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x21), 0x40);
             if (!(p->inputKeys[0] & 2)) {
-                sub_0823EDDC(p);
+                Player_InitTetherRecallContact(p);
                 Player_SetTetherMode(p, 3, 4);
             } else {
                 p->tetherFrame++;
@@ -36,7 +36,7 @@ void Player_UpdateTetherRecall(struct Player *p)
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x22), 0x40);
             if (p->inputKeys[1] & 2)
                 p->statModifierContext.bufferedAttack = 1;
-            if (sub_0823EE80(p))
+            if (Player_UpdateTetherRecallContact(p))
                 Player_SetTetherMode(p, 3, 5);
             break;
         case 5:

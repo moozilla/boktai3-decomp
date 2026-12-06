@@ -4,11 +4,11 @@
 #include "player/player.h"
 
 void Hud_LoadConditionalPaletteRows(void *);
-void sub_08168850(void *);
+void SceneHud_RebuildSecondaryOptions(void *);
 void SceneHud_UpdateSecondaryWidgets(void *);
 void SceneHud_RebuildPrimaryOptions(void *);
 void PauseMenu_RefreshEquipmentSlotIcons(void *);
-void sub_08168214(void *);
+void SceneHud_RefreshOptionIcons(void *);
 u32 WirelessGame_IsItemToggleEnabled(void);
 s32 Anim_LoadKeyframe(void *, void *, u32, u32);
 void Hud_DrawEnergyMeter(void *, s32, s32, s32, s32, s32, s32);
@@ -20,11 +20,11 @@ void SceneHud_EnterOptionControls(void)
     struct SceneHudState *p = gFieldHud;
     if (p) {
         Hud_LoadConditionalPaletteRows(p);
-        sub_08168850(p);
+        SceneHud_RebuildSecondaryOptions(p);
         SceneHud_UpdateSecondaryWidgets(p);
         SceneHud_RebuildPrimaryOptions(p);
         PauseMenu_RefreshEquipmentSlotIcons(p);
-        sub_08168214(p);
+        SceneHud_RefreshOptionIcons(p);
         p->auxiliaryToggle = 0;
         if (WirelessGame_IsItemToggleEnabled()) {
             struct SceneHudControlAnimation *box = &p->controlAnimation;

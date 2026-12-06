@@ -2,7 +2,7 @@
 #include "bosses/hresvelgr/hresvelgr_travel.h"
 
 // confidence=low: prioritizes defeat, recovery, and interrupted charge reactions.
-void sub_081A14FC(void *);
+void Hresvelgr_PlayDefeatSequence(void *);
 void Hresvelgr_UpdateOscillatingMotionBurst(void *);
 void Hresvelgr_UpdateTimedPose(void *);
 void Hresvelgr_UpdateMotionPhase(void *);
@@ -17,7 +17,7 @@ s32 Hresvelgr_TryStartReaction(struct HresvelgrTravelActor *p)
     p->vulnerable = 0;
     if (Hresvelgr_TestFlags(p, 2)) {
         Hresvelgr_StartAction(p, 1, 0, 5);
-        Hresvelgr_StartReaction(p, sub_081A14FC, 38);
+        Hresvelgr_StartReaction(p, Hresvelgr_PlayDefeatSequence, 38);
         return 1;
     }
     if (p->flags & 1) {

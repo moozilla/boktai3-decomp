@@ -28,7 +28,7 @@ struct VanargandTargets {
     u8 pad578[0x5C0 - 0x578];
     u16 proximityTimer;
 };
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 void VanargandPair_DispatchTransitionCommands(void *);
 void Vanargand_UpdatePartAnimation(void *, void *);
 void Obj_StepPosition(void *);
@@ -57,7 +57,7 @@ void Vanargand_UpdateAnimationAndTargets(struct VanargandTargets *p)
     p->renderPosition.y = sprite->position.y;
     p->renderPosition.z = sprite->position.z;
     if (!VanargandPairAttack_TestFlags((struct VanargandPairAttack *)p, 0x100000) &&
-        !TestGlobal(4, &gUnk_02000560))
+        !TestGlobal(4, gPlayerSlotStatus))
         PositionedEffect_UpdateOscillatingCoordinates(p, p->counter);
     ScreenPalette_ProjectPositionAt88(p->projection);
     PositionedEffect_InterpolateArcNodes(p->arc);

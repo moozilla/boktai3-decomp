@@ -13,6 +13,13 @@
 #include "scene/collision/contact_reaction_vector_layout.h"
 #include "scene/collision/packed_contact_vector.h"
 #include "scene/actor/scene_event_types.h"
+// Returns the index of the first tracked player whose x/z lies inside the min/max box or -1
+// Spawns four randomly offset scene particles in front of the actor depending on facing; called by SceneActorAnimation_UpdatePlayerGrab
+// Spawns a SparkParticle burst above the actor with random angle, count and speed (big or facing-offset small); used by Count_UpdateSwayReaction and the
+// Emits eight ImpactBurst bursts around a position from an offset table and launches transient sprites outward from the center
+// Damage callback installed by Count_Initialize: by hit kind shows damage numbers and starts shrinking reaction (0), knockback (2) or the death reaction
+// Phase handler (animation 6): checks a box ahead of the actor for an ungrabbed player, tracks it and enters phase 6; otherwise moves to phase 5 when ou
+// Phase handler: waits for the action to finish then enters phase 8 if the tracked player escaped else phase 7
 
 int SceneActorGraphics_GetResourceId(struct StateActor *p)
 {
@@ -325,7 +332,8 @@ static inline s32 SceneGraphicsActor_GetPlayerPosition(struct SceneGraphicsActor
     return *out != NULL;
 }
 
-s32 sub_08022624(void *owner, s32 count, struct ContactPosition *min, struct ContactPosition *max)
+s32 SceneActors_FindPlayerInBox(void *owner, s32 count, struct ContactPosition *min,
+                                struct ContactPosition *max)
 {
     struct SceneGraphicsActor *actor = owner;
     s32 i;
@@ -352,7 +360,7 @@ s32 SceneParticle_CreateParticles(const void *anchor, const ParticleOffset *offs
 
 // confidence=low: emits four particles from the body position around a facing-dependent
 // center, each offset by a random -64..63 in x and z.
-void sub_08022694(void *owner)
+void SceneActors_SpawnGrabParticles(void *owner)
 {
     struct StateActor *p = owner;
     struct SceneActorBody *body = &((struct SceneGraphicsActor *)owner)->body;
@@ -384,7 +392,7 @@ void sub_08022694(void *owner)
 }
 // confidence=low: five sparks 300 units above the actor; the large burst for big, otherwise a
 // smaller one shifted by the facing kept at 0xA8.
-void sub_08022790(void *owner, s32 big)
+void SceneActors_SpawnSparkBurst(void *owner, s32 big)
 {
     struct StateActor *p = owner;
     struct ContactPosition pos;
@@ -447,7 +455,7 @@ static inline s32 BurstRandom(const u16 *table)
     return table[index];
 }
 
-void sub_08022878(BurstVec *p)
+void SceneActors_SpawnRadialBurst(BurstVec *p)
 {
     BurstVec center = *p;
     s32 i;
@@ -499,12 +507,12 @@ void SceneActors_StopBackgroundFlash(struct SceneGraphicsActor *actor)
 }
 void SceneActors_UpdateShrinkingReaction(void *, int);
 void SceneActors_UpdateKnockbackReaction(void *, int);
-void sub_08027214(void *, int);
+void SceneActors_UpdateDeathReaction(void *, int);
 void WirelessGame_AddItem(void *, s32);
 
 // confidence=low: damage handler: 0 shows the damage number and starts the shrinking reaction
 // (wireless games may award an item when hit from the front), 2 starts a knockback, 1 a death.
-s32 sub_08022B18(struct StateActor *p, s32 kind, s32 damage)
+s32 SceneActors_HandleDamageReaction(struct StateActor *p, s32 kind, s32 damage)
 {
     struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
     struct SceneActorBody *body = &actor->body;
@@ -550,7 +558,7 @@ s32 sub_08022B18(struct StateActor *p, s32 kind, s32 damage)
             actor->hitAngle = actor->players[0]->unk2D;
             SceneActorState_SetFlags(p, 2);
             SceneActorState_StartAction(p, 1, 0, 3);
-            SceneActorState_EnterAction(p, sub_08027214, 0x19);
+            SceneActorState_EnterAction(p, SceneActors_UpdateDeathReaction, 0x19);
             break;
     }
     return result;
@@ -1071,7 +1079,7 @@ int SceneActorState_TryStartDeathOrFlaggedAction(struct StateActor *p)
 {
     if (p->health <= 0 && p->vulnerable) {
         SceneActorState_SetFlags(p, 2);
-        SceneActorState_EnterAction(p, sub_08027214, 25);
+        SceneActorState_EnterAction(p, SceneActors_UpdateDeathReaction, 25);
     }
     p->vulnerable = 0;
     if (SceneActorState_TestFlags(p, 2)) {
@@ -1219,7 +1227,7 @@ SceneActorGraphics_IsForwardGroundOutOfRange(const struct SceneGraphicsActor *ac
 
 // confidence=low: grab a player in reach, or advance when the animation ends or the
 // forward terrain height is outside the permitted interval.
-void sub_08023FE8(struct StateActor *p)
+void SceneActorState_ScanForPlayerAhead(struct StateActor *p)
 {
     struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
     struct SceneActorBody *body = &actor->body;
@@ -1237,7 +1245,7 @@ void sub_08023FE8(struct StateActor *p)
         max.x = 0x80;
         max.z = 0x80;
         ProbeAdd(&max, &off);
-        r = sub_08022624(actor, actor->playerCount, &min, &max);
+        r = SceneActors_FindPlayerInBox(actor, actor->playerCount, &min, &max);
         if (r >= 0) {
             if (!SceneActorState_TestPlayerFlags(gPlayers[r], 0x40000)) {
                 actor->graphics.trackedPlayer = r;
@@ -1285,7 +1293,7 @@ void SceneActorState_PlayAnimation8ThenRecover(struct SceneGraphicsActor *actor)
         p->actionTimer++;
 }
 // confidence=low: the tracked player escaping selects the next recovery phase.
-void sub_080243CC(struct StateActor *p)
+void SceneActorState_WaitThenCheckEscape(struct StateActor *p)
 {
     struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
     p->vulnerable = 1;
@@ -1508,7 +1516,7 @@ void SceneActorState_DispatchSecondaryAction(struct StateActor *p)
     Callback_InvokeActor(p, gUnk_08604EE0[p->actionPhase]);
 }
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 extern const u32 gUnk_08604EF0[];
 

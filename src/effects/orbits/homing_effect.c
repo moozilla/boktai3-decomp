@@ -2,6 +2,7 @@
 #include "effects/orbits/homing_effect.h"
 #include "engine/video/display_sequence_inline.h"
 #include "engine/math/math_shift.h"
+// Sums the count field of the active effects among the six EffectManager slots; returns 0 when no manager exists
 static inline void EffectManager_SetGlobal(struct EffectManager *manager)
 {
     gEffectManager = manager;
@@ -189,7 +190,7 @@ void *EffectManager_Create(void *a, u32 unused)
 }
 
 s32 Mod(s32, s32);
-void sub_08217E40(void *, u32);
+void Effect_EnsureLinked(void *, u32);
 extern u32 gUnk_08604A48[];
 extern struct EffectAnimId gUnk_08604A18[][3];
 
@@ -315,7 +316,7 @@ s32 EffectManager_SpawnParticles(s32 count, u32 type, u32 kind, struct EffectVec
                 entry = a->data + a->frame;
                 a->rate = ((*entry & 15) * a->scale) >> 6;
             }
-            sub_08217E40(sprite, 0);
+            Effect_EnsureLinked(sprite, 0);
             /* Dead, but it sets table in a second block, so loop.c keeps the load
                in the body as the ROM does (flow drops the store later). */
             table = gRandomTable;
@@ -323,7 +324,7 @@ s32 EffectManager_SpawnParticles(s32 count, u32 type, u32 kind, struct EffectVec
         for (; n <= 3; n++) {
             struct EffectSprite *sprite = &effect->particles[n].sprite;
             sprite->flags |= 1;
-            sub_08217E40(sprite, 0);
+            Effect_EnsureLinked(sprite, 0);
         }
         effect->timer = 40;
         effect->active = 1;
@@ -442,7 +443,7 @@ s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectV
                 entry = a->data + a->frame;
                 a->rate = ((*entry & 15) * a->scale) >> 6;
             }
-            sub_08217E40(sprite, 0);
+            Effect_EnsureLinked(sprite, 0);
             /* Dead, but it sets table in a second block, so loop.c keeps the load
                in the body as the ROM does (flow drops the store later). */
             table = gRandomTable;
@@ -450,7 +451,7 @@ s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectV
         for (; n <= 3; n++) {
             struct EffectSprite *sprite = &effect->particles[n].sprite;
             sprite->flags |= 1;
-            sub_08217E40(sprite, 0);
+            Effect_EnsureLinked(sprite, 0);
         }
         effect->timer = 40;
         effect->active = 1;
@@ -458,7 +459,7 @@ s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectV
     }
     return 0;
 }
-s32 sub_0800B2F4(void)
+s32 EffectManager_CountActiveParticles(void)
 {
     struct EffectManager *manager = gEffectManager;
     s32 total, i;

@@ -202,7 +202,7 @@ s32 Background_Initialize(struct Background *p, u16 id, struct BackgroundConfig 
     p->layer = c->layer;
     layer = &gBgRecords[p->layer];
     p->resource = c->resource;
-    resource = sub_08216E54(p->resource);
+    resource = BgGfx_LoadMapCached(p->resource);
     if (p->flags & 1) {
         struct BackgroundDimensions *dims = ResourceRegistry_GetResource(0x56C2)->data;
         offsetX = dims->x;
@@ -385,7 +385,7 @@ s32 Background_LoadMapsFromScript(void)
 {
     s32 indices[4];
     struct BgMapResource resource;
-    u8 *base = sub_08216E54(Script_GetKeywordValue('d', 0));
+    u8 *base = BgGfx_LoadMapCached(Script_GetKeywordValue('d', 0));
     s32 target, x, y, n, explicitIndices, i;
     resource = *(struct BgMapResource *)base;
     resource.maps += (u32)base;
@@ -438,7 +438,7 @@ s32 Background_LoadMapFromScript(void)
     u16 index;
     u8 found = FALSE;
     u8 *arg;
-    u8 *base = sub_08216E54(Script_GetKeywordValue('d', 0));
+    u8 *base = BgGfx_LoadMapCached(Script_GetKeywordValue('d', 0));
     resource = *(struct BgMapResource *)base;
     resource.maps += (u32)base;
     resource.tiles += (u32)base;
@@ -460,7 +460,7 @@ s32 Background_LoadMapFromScript(void)
 s32 Background_LoadLayerMap(s32 layer, u16 resourceId, s32 useIndex, u16 index)
 {
     struct BgMapResource resource;
-    u8 *base = sub_08216E54(resourceId);
+    u8 *base = BgGfx_LoadMapCached(resourceId);
     resource = *(struct BgMapResource *)base;
     resource.maps += (u32)base;
     resource.tiles += (u32)base;
@@ -501,7 +501,8 @@ s32 Background_LoadTilesFromScript(void)
     }
 done:
     if (Script_SeekToKeyword('m')) {
-        struct BgMapResource *loaded = (struct BgMapResource *)sub_08216E54(Script_GetValue());
+        struct BgMapResource *loaded =
+            (struct BgMapResource *)BgGfx_LoadMapCached(Script_GetValue());
         resource = *loaded;
         startTile = resource.tileCount;
     }
@@ -687,7 +688,7 @@ s32 ScrollingBackground_Initialize(struct ScrollingBackground *p, u16 id,
     p->layer = c->layer;
     layer = &gBgRecords[p->layer];
     p->resource = c->resource;
-    resource = sub_08216E54(p->resource);
+    resource = BgGfx_LoadMapCached(p->resource);
     if (p->flags & 1) {
         struct BackgroundDimensions *dims = ResourceRegistry_GetResource(0x56C2)->data;
         c->offsetX = dims->x;

@@ -2635,7 +2635,7 @@ void Nidhoggr_UpdateFastReturn(struct Nidhoggr *t)
     }
 }
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 void Camera_RequestShake(u32);
 
@@ -2721,7 +2721,7 @@ void Nidhoggr_UpdateTimedAttackSequence(struct Nidhoggr *t)
             break;
         case 7:
             if (!t->flags[1]) {
-                if (!Engine_PauseBits(0x400) && !Tst32(4, &gUnk_02000560))
+                if (!Engine_PauseBits(0x400) && !Tst32(4, gPlayerSlotStatus))
                     SceneAnimation_InitTimedCollider(t);
                 else {
                     Nidhoggr_UnregisterTerrainCells(t);
@@ -3161,7 +3161,7 @@ s32 Nidhoggr_Update(struct Nidhoggr *t)
 {
     Nidhoggr_CheckActivationTriggers(t);
     Nidhoggr_UpdateState(t);
-    if (Engine_PauseBits(0x400) || Tst32(4, &gUnk_02000560))
+    if (Engine_PauseBits(0x400) || Tst32(4, gPlayerSlotStatus))
         t->flags[0] = 0;
     if (t->flags[0]) {
         Collider_Refresh(&t->timedCollider);

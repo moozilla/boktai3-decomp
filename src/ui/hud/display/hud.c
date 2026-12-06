@@ -5,7 +5,7 @@
 #include "engine/word_flags.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
 
-extern u16 gUnk_03005178;
+extern u16 gBgPaletteBank13Color12;
 
 void Hud_DrawHealthMeterCells(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 cap, s32 value,
                               s32 maximum)
@@ -162,8 +162,8 @@ void Hud_DrawEnergyMeter(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 
         else
             meter = Hud_GetTilemapCell(0, x - 1, y);
     }
-    if (gUnk_03005178 != color)
-        gUnk_03005178 = color;
+    if (gBgPaletteBank13Color12 != color)
+        gBgPaletteBank13Color12 = color;
     if (mode != 0 && cap != 0)
         *meter++ = endTile | 0xd400;
     for (n = 0; n < full; n++)
@@ -353,9 +353,8 @@ void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
     }
 }
 
-extern u16 gUnk_0300517A;
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 s32 Selection_GetDisplayFrame(s32);
 
@@ -632,7 +631,7 @@ void Hud_UpdateCountdownDigits(struct SceneHudState *hud)
     s32 value, hundreds, tens, ones;
     u8 *resource;
     if (hud->countdownEnabled) {
-        if (!hud->actionOwner || TestFlags(4, &gUnk_02000560)) {
+        if (!hud->actionOwner || TestFlags(4, gPlayerSlotStatus)) {
             SetDigitVisibility(hud, 1, 1);
             hud->countdownEnabled = 0;
         } else {

@@ -3,7 +3,7 @@
 #include "engine/video/render.h"
 
 void PolarInterpolation_SetCurrentFromPoint(void *, void *);
-void sub_082222BC(void *, void *, int);
+void PolarInterpolation_SetTarget(void *, void *, int);
 int Interp_Step(void *, void *);
 int SceneActorGraphics_GetResourceId(void *);
 void TemporaryAnimationPool_CreateEntry(void *, int, int, int, void *);
@@ -23,7 +23,7 @@ void SceneActorAnimation_UpdateChargeApproach(struct StateActor *p, int tick)
         SceneActors_StartEightDirectionAnimation(p, &actor->animation, &actor->animationResource,
                                                  sequence, 1, 1, 4);
         PolarInterpolation_SetCurrentFromPoint(actor->approachMotion, &body->position);
-        sub_082222BC(actor->approachMotion, &actor->graphics.snapPosition,
+        PolarInterpolation_SetTarget(actor->approachMotion, &actor->graphics.snapPosition,
                      actor->graphics.approachFrames);
         if (actor->graphics.approachFrames <= 64)
             Sound_PlaySongChecked(840);

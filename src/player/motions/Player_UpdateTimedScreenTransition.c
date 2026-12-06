@@ -8,7 +8,7 @@ s32 ActorVariant_GetTableValue(u32, u32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
 void Sound_PlaySong(u32);
 void Player_SetActionPhase(void *, u8);
-void sub_08232420(s32, s32, s32, s32, void *);
+void TimedHazard_Create(s32, s32, s32, s32, void *);
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 void Player_UpdateTimedScreenTransition(struct Player *p)
 {
@@ -32,7 +32,7 @@ void Player_UpdateTimedScreenTransition(struct Player *p)
         case 2:
             p->terrainRecoveryCounter -= 30;
             if (++p->tetherFrame > 3) {
-                sub_08232420(1, 0, 0, 30, &p->position);
+                TimedHazard_Create(1, 0, 0, 30, &p->position);
                 Sound_PlaySong(0x145);
                 p->currentStatA = 0;
                 Player_SetActionPhase(p, 3);

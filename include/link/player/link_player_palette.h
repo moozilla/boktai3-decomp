@@ -41,7 +41,7 @@ struct LinkPlayerFade {
 
 void LinkPlayer_InitAnimationSlots(struct LinkPlayerFade *actor);
 void LinkPlayer_InitAnimationState(struct LinkPlayerFade *actor);
-void sub_08239A20(struct LinkPlayerFade *actor, s32 mode);
+void LinkPlayer_UpdatePalette(struct LinkPlayerFade *actor, s32 mode);
 void LinkPlayer_BlendPalette(struct LinkPlayerFade *actor, const u16 *source, s32 sourceWeight,
                              s32 baseWeight, s32 shift);
 void LinkPlayer_LoadAnimationParameters(struct LinkPlayerFade *actor);

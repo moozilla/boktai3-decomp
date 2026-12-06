@@ -1,5 +1,6 @@
 #include "ui/status_screen/status_screen.h"
 #include "engine/video/render.h"
+// State callback installed by StatusScreen_WaitForClose: plays sound 225, starts palette fade-out and scanline noise, blanks the tilemap at frame 48 and
 
 void StatusScreen_BeginClose(struct StatusScreen *p)
 {
@@ -23,7 +24,7 @@ static inline int StatusScreen_MapWidth(int bg)
     return gBgRecords[bg].width;
 }
 
-void sub_0800E974(struct StatusScreen *p)
+void StatusScreen_PlayCloseEffect(struct StatusScreen *p)
 {
     if (!p->timer) {
         Sound_PlaySong(225);
@@ -56,7 +57,7 @@ void StatusScreen_WaitForClose(struct StatusScreen *p)
 {
     if (!StatusScreen_CheckConfirm(p)) {
         if (p->timer++ >= p->times[2]) {
-            StatusScreen_SetState(p, sub_0800E974);
+            StatusScreen_SetState(p, StatusScreen_PlayCloseEffect);
             p->noise = StatusScreen_ClearScanlineNoise;
         }
         p->dirty |= 15;

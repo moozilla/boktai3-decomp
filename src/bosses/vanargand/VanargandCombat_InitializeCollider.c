@@ -3,7 +3,7 @@
 #include "engine/engine.h"
 #include "scene/collision/packed_contact_vector.h"
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
-void sub_081AFABC(void);
+void VanargandCombat_OnColliderEventNoOp(void);
 void VanargandCombat_InitializeCollider(struct PairedSceneHalf *status, s32 power, s32 force,
                                         s32 value)
 {
@@ -17,7 +17,7 @@ void VanargandCombat_InitializeCollider(struct PairedSceneHalf *status, s32 powe
     offset.z = 0;
     Collider_Init(collider, 0, 0x2001, 0, 0x10, &size, &offset);
     Collider_SetPosition(collider, &status->sprite.position, 0);
-    Collider_SetCallback(collider, sub_081AFABC, status);
+    Collider_SetCallback(collider, VanargandCombat_OnColliderEventNoOp, status);
     if (status->mode == 0)
         Collider_SetAttackProperties(collider, power, force, 0, 1, value);
     else

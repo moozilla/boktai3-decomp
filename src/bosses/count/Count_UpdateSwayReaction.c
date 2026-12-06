@@ -2,7 +2,7 @@
 #include "bosses/count/scene_graphics_actor.h"
 #include "scene/motion/scene_actor_charge_offset.h"
 
-void sub_08022790(void *, s32);
+void SceneActors_SpawnSparkBurst(void *, s32);
 s32 Script_Call(u32, void *);
 void SceneActorAnimation_UpdateDirectionalCallback(void *);
 
@@ -51,7 +51,7 @@ void Count_UpdateSwayReaction(struct StateActor *base, int time)
     SceneGraphicsActor_ClearPendingDamage(actor);
     SceneActorState_SetFlags(base, 12);
     if (actor->specialReaction && !(time & 3))
-        sub_08022790(actor, 0);
+        SceneActors_SpawnSparkBurst(actor, 0);
     if (actor->animation.status & 2) {
         void (*callback)(void *) = SceneActorAnimation_UpdateDirectionalCallback;
         u32 one = 1;

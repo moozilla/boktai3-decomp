@@ -306,7 +306,7 @@ int MessageWindow_SetStringArgumentFromScript(void)
 s32 MessageWindow_SetStringReferenceFromScript(void)
 {
     s32 a = Script_GetValue();
-    return MessageWindow_SetStringArgument(a, sub_08227E9C());
+    return MessageWindow_SetStringArgument(a, Script_GetStringReference());
 }
 
 int MessageWindow_SetStringFromPc(void)

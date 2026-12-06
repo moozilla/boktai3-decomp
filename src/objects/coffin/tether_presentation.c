@@ -235,13 +235,13 @@ void ScenePaletteFade_BlendPaletteBanks(u8 *destination, u8 *first, u8 *second, 
 
 void Bg_SetPriority(u32, s32);
 
-u8 *sub_08216E54(u16);
+u8 *BgGfx_LoadMapCached(u16);
 
 void PaletteScreen_LoadResources(struct ScenePaletteFade *fade)
 {
     u8 *resource;
     s32 layers[2];
-    resource = sub_08216E54(0x4ff);
+    resource = BgGfx_LoadMapCached(0x4ff);
     fade->background = resource;
     layers[0] = 1;
     layers[1] = 0;

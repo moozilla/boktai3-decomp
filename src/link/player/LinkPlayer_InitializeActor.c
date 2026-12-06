@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 #include "player/player.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
-void sub_08232264(void *, void *, s32, s32, s32);
+void SceneActorEffects_InitGroup(void *, void *, s32, s32, s32);
 void Shadow_Initialize(void *, void *, s32);
 void *SceneParticlePool_EnsureSingleton(void);
 void LinkPlayer_InitAnimationState(struct Player *);
@@ -16,7 +16,7 @@ void DirectionalEffect_Init(struct Player *);
 // confidence=low: initializes a link player actor: shadow, effects and state bytes.
 void LinkPlayer_InitializeActor(struct Player *p)
 {
-    sub_08232264(&p->effectGroup, &p->animation.position, 0, 0, 1);
+    SceneActorEffects_InitGroup(&p->effectGroup, &p->animation.position, 0, 0, 1);
     p->effectPosition = p->animation.position;
     p->resetValue6F8 = 0;
     p->resetValue6FA = 0;

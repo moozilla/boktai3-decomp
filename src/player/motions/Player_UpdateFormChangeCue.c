@@ -2,7 +2,7 @@
 #include "player/player_status_flags.h"
 #include "engine/engine_globals.h"
 // confidence=low: motion ten toggles actionMode between zero and one and refreshes equipment.
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 u32 Player_ConsumeStateEntry(struct Player *);
 void Player_SetPendingCallback(struct Player *, void (*)(struct Player *));
 void Player_OnMotion10Exit(struct Player *);
@@ -22,7 +22,7 @@ void ActorSequence_Begin(struct Player *, s32, s32);
 void PlayerCue_EnterStandUpdate(struct Player *);
 static inline u32 TestModeFlags(u32 mask)
 {
-    return gUnk_02000560 & mask;
+    return gPlayerSlotStatus[0] & mask;
 }
 void Player_UpdateFormChangeCue(struct Player *p)
 {

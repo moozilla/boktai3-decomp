@@ -48,7 +48,7 @@ total.
 "Shape off" is the aligned instruction distance with registers and immediates
 abstracted, after repair: what a C change still has to fix. The 50–150
 "shape off 1–3" row counts two register-only residues the solver did not
-close (sub_081AA330 at 98.4%, sub_08130F60 at 95.5%).
+close (Vanargand_UpdateSingleHalfAction at 98.4%, sub_08130F60 at 95.5%).
 
 By instructions, the matched share is 78% for <50, 43% for 50–150, 29% for
 150–400 and 9% for 400+. All 17 matches are committed, including

@@ -391,7 +391,7 @@ void PlayerClone_ReleaseSlot(struct PlayerCloneManager *pool, struct PlayerClone
 
 struct PlayerCloneSlot;
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 static inline CloneUpdateCallback CloneCallback_Get(struct CloneCallback operation)
 {
@@ -421,7 +421,7 @@ static inline u32 IsPaused(u32 mask)
 
 static inline u32 TestGlobal(u32 mask)
 {
-    return gUnk_02000560 & mask;
+    return gPlayerSlotStatus[0] & mask;
 }
 
 static inline void ClearFlags(u32 *flags, u32 mask)

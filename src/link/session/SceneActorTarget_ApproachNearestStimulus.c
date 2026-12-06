@@ -11,7 +11,7 @@ s32 Callback_InvokeActor(void *, void *);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void SceneActorAttachment_RetargetNearestPlayer(void *, struct ContactPosition *);
 s8 SceneStimulus_FindOverlapFromIndex(s32, s32, u32, u8, u16, s32);
-u32 sub_081376B4(void *, struct ContactPosition *, s32);
+u32 SceneActorTarget_ResolveStimulusPosition(void *, struct ContactPosition *, s32);
 u8 SceneActorTarget_CanReplaceByDistance(void *, struct ContactPosition *, u32);
 
 static inline u32 CellHeight(u32 cell, struct ContactPosition *position)
@@ -99,7 +99,7 @@ u32 SceneActorTarget_ApproachNearestStimulus(struct ChaseActor *actor)
         i = next;
         if (next < 0)
             break;
-        tag = sub_081376B4(actor, &candidate, (s8)i);
+        tag = SceneActorTarget_ResolveStimulusPosition(actor, &candidate, (s8)i);
         if (SceneActorTarget_CanReplaceByDistance(actor, &candidate, tag) &&
             Nav_IsPositionInMesh(group->route, &actor->base.body.position, &candidate)) {
             s32 distance;

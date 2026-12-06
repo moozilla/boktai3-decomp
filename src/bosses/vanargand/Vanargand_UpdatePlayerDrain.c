@@ -3,7 +3,7 @@
 
 // confidence=low: requests player contact damage and adds the returned amount to boss health.
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 void Vanargand_SetPendingCue(void *, u16);
 s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct SceneVec *, s32, s32,
                                 s32, s32, s32, u32);
@@ -106,7 +106,7 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
                 PositionedEffect_EmitParticles(self);
                 Sound_PlaySongChecked(0x225);
                 mask = 4;
-                if ((!TestFlags(&gUnk_02000560, mask)) && (p->action <= 4))
+                if ((!TestFlags(gPlayerSlotStatus, mask)) && (p->action <= 4))
                     return;
             }
             p->finished = 1;

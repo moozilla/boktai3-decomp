@@ -5,7 +5,7 @@
 #include "player/player.h"
 void SceneHud_RebuildPrimaryOptions(struct SceneHudState *);
 void PauseMenu_RefreshEquipmentSlotIcons(struct SceneHudState *);
-void sub_08168850(struct SceneHudState *);
+void SceneHud_RebuildSecondaryOptions(struct SceneHudState *);
 void SceneHud_UpdateSecondaryWidgets(struct SceneHudState *);
 void PauseMenu_RefreshStatusPanel(struct SceneHudState *);
 void Hud_SetElementGroupFlags(struct SceneHudState *);
@@ -19,7 +19,7 @@ void SceneHud_RefreshControls(void)
         if (gFieldHud->actionOwner) {
             SceneHud_RebuildPrimaryOptions(gFieldHud);
             PauseMenu_RefreshEquipmentSlotIcons(gFieldHud);
-            sub_08168850(gFieldHud);
+            SceneHud_RebuildSecondaryOptions(gFieldHud);
             SceneHud_UpdateSecondaryWidgets(gFieldHud);
             if (gEngineFlags & 0x1000) {
                 if (!gFieldHud->controlMode)

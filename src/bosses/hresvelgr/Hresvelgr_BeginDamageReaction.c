@@ -3,7 +3,7 @@
 void DamageNumberDisplay_Show(void *, int, int, void *, void *, int);
 void ActorReaction_BeginCollisionPhase(void *);
 void Hresvelgr_UpdateFlaggedMotionBurst(void *);
-void sub_081A14FC(void *);
+void Hresvelgr_PlayDefeatSequence(void *);
 
 int Hresvelgr_BeginDamageReaction(struct HresvelgrTravelActor *p, int kind, int damage)
 {
@@ -26,7 +26,7 @@ int Hresvelgr_BeginDamageReaction(struct HresvelgrTravelActor *p, int kind, int 
             break;
         case 1:
             Hresvelgr_StartAction(p, 1, 0, 5);
-            Hresvelgr_StartReaction(p, sub_081A14FC, 0x26);
+            Hresvelgr_StartReaction(p, Hresvelgr_PlayDefeatSequence, 0x26);
             break;
     }
     return 1;

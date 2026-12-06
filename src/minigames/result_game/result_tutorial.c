@@ -21,7 +21,7 @@ void MessageWindow_SetPalette(int);
 void MessageWindow_SetDisplayMode(int);
 void ResultGame_InitializeDisplay(void *);
 void ResultMenu_SetPhase(void *, void *);
-void sub_0801C24C(void *);
+void ResultMenu_UpdateDisplay(void *);
 void *Script_GetTextSourcePc(void);
 void ResultMenu_CreateGraphics(void *);
 void Sound_PlayTrackedSong(int);
@@ -727,13 +727,13 @@ void ResultTutorial_UpdateSequence(struct ResultMenu *tutorial)
             }
             break;
     }
-    sub_0801C24C(tutorial);
+    ResultMenu_UpdateDisplay(tutorial);
 }
 
 u32 ResultTutorial_Finish(struct ResultMenu *tutorial)
 {
     Callback_InvokeActor(tutorial, tutorial->update);
-    sub_0801C24C(tutorial);
+    ResultMenu_UpdateDisplay(tutorial);
     return 0;
 }
 

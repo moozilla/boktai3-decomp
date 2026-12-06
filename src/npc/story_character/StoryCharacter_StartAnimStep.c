@@ -1,7 +1,7 @@
 #include "global.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 Callback_InvokeActor(void *, void *);
-s32 sub_081C8FB0(void *, void *, s32);
+s32 StoryCharacter_IsTargetNearAndFacing(void *, void *, s32);
 void StoryCharacter_StartAnimStep(void *context, struct SceneActor *p)
 {
     u32 animation;
@@ -48,7 +48,8 @@ void StoryCharacter_StartAnimStep(void *context, struct SceneActor *p)
         Actor_PlayAnimationEntry(p, animation, 1, 0, 4);
     }
     SceneActor_SetFlags(p, 0x1000);
-    if ((u8)Callback_InvokeActor(p, p->query) != 1 && sub_081C8FB0(context, p, 0)) {
+    if ((u8)Callback_InvokeActor(p, p->query) != 1 &&
+        StoryCharacter_IsTargetNearAndFacing(context, p, 0)) {
         SceneActor_SetFlags(p, 0x800);
     }
 }

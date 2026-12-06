@@ -18,7 +18,7 @@ void SavedPositionMarker_TickIdle(struct SavedPositionMarker *marker)
         } else {
             marker->height = 24;
         }
-        if (Flags_MaskedWord(1, &gUnk_02000560)) {
+        if (Flags_MaskedWord(1, gPlayerSlotStatus)) {
             if (gPadState[1] & 1) {
                 struct Player *player = gPlayers[0];
                 if (!Flags_MaskedWord(0x100000, &player->statusFlags) &&

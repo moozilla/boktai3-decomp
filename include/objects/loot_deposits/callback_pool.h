@@ -62,7 +62,7 @@ void LootDeposit_EmitRemovalDebris(struct CallbackPoolEntry *);
 void LootDeposit_UpdateMemberSway(struct CallbackPoolEntry *);
 void LootDepositFeedback_CheckPlayerRange(struct CallbackPoolEntry *);
 u8 LootDepositFeedback_IsPlayerInsideOriginRange(struct CallbackPoolEntry *);
-void sub_08104748(struct CallbackPoolEntry *);
+void LootDepositCallbackPool_UpdateHitFlash(struct CallbackPoolEntry *);
 static inline u8 LootDepositCallbackPool_IsActive(u32 *mask, s32 i)
 {
     if (*mask & (1 << i))

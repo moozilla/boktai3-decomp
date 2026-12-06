@@ -9,6 +9,7 @@
 #include "engine/ram.h"
 #include "scene/collision/scene_body_api.h"
 #include "system/clock/sun_clock_state.h"
+// Like TutorialOtenko_UpdateFadeAnimation (sequence 11 with TutorialOtenkoPalette_BeginFade) but also disables the actor shadow on entry
 
 // Provisional name: TutorialOtenkoPalette_BeginFade
 
@@ -1942,7 +1943,7 @@ void TutorialOtenko_UpdateRotatingShrink(struct ActorAnimController *p)
 /* Tentative role: initialize and advance an animation with a previous-state callback.
  * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
 
-void sub_081E99EC(struct ActorAnimController *p)
+void TutorialOtenko_UpdateShadowlessFadeAnimation(struct ActorAnimController *p)
 {
     if (take(p)) {
         p->state = 11;

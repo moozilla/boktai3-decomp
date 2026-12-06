@@ -8,7 +8,7 @@ void Player_SaveActionIndex(struct Player *);
 s32 Player_UpdateFacingFromInputHistory(struct Player *);
 void Player_BeginSlashAction(struct Player *);
 s32 Player_UpdateSpinAction(struct Player *);
-void sub_08238CE0(struct Player *, u32, void *, u32);
+void Player_StartFacingDirectionalEffect(struct Player *, u32, void *, u32);
 
 void Player_UpdateSlashAction(struct Player *p)
 {
@@ -38,13 +38,13 @@ void Player_UpdateSlashAction(struct Player *p)
             if (p->actionMode == 1) {
                 if (p->statModifierContext.attackAnimation == 0x1C) {
                     if (p->animation.frameIndex == 1 && p->animation.elapsed == 0)
-                        sub_08238CE0(p, p->facing, &p->position, 0);
+                        Player_StartFacingDirectionalEffect(p, p->facing, &p->position, 0);
                 } else if (p->statModifierContext.attackAnimation == 0x1B) {
                     if (p->animation.frameIndex == 1 && p->animation.elapsed == 0)
-                        sub_08238CE0(p, p->facing, &p->position, 1);
+                        Player_StartFacingDirectionalEffect(p, p->facing, &p->position, 1);
                 } else if (p->statModifierContext.attackAnimation == 0x1A) {
                     if (p->animation.frameIndex == 0 && p->animation.elapsed == 1)
-                        sub_08238CE0(p, p->facing, &p->position, 2);
+                        Player_StartFacingDirectionalEffect(p, p->facing, &p->position, 2);
                 }
             }
             if (Player_UpdateSpinAction(p))

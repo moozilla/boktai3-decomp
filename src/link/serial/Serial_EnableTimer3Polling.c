@@ -2,7 +2,7 @@
 #include "gba/io_reg.h"
 #include "engine/ram.h"
 
-void sub_082225FC(void);
+void Serial_OnTimer3Interrupt(void);
 
 void Serial_EnableTimer3Polling(void)
 {
@@ -12,7 +12,7 @@ void Serial_EnableTimer3Polling(void)
     REG_IE = 0;
     REG_TM3CNT_L = 0xF5D8;
     REG_TM3CNT_H = 0xC1;
-    gSerialInterruptState[2] = sub_082225FC;
+    gSerialInterruptState[2] = Serial_OnTimer3Interrupt;
     ie |= INTR_FLAG_TIMER3;
     REG_IE = ie;
     REG_IME = 1;

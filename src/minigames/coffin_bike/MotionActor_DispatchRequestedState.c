@@ -4,7 +4,7 @@
 #include "engine/engine_globals.h"
 #include "minigames/coffin_bike/coffin_bike.h"
 void Hud_SetMode(s32);
-void sub_08116E44(void);
+void CoffinBike_UpdateFinishDeparture(void);
 void CoffinBike_UpdateDefeatEffects(void);
 void CoffinBike_DispatchCommands(struct CoffinBike *);
 void ActorStats_ApplyPendingIncrement(struct CoffinBikeMotion *);
@@ -53,7 +53,7 @@ void MotionActor_DispatchRequestedState(struct CoffinBike *actor)
             zero = 0;
         } while (0);
         *flags = mask;
-        SetCallback(actor, sub_08116E44, zero);
+        SetCallback(actor, CoffinBike_UpdateFinishDeparture, zero);
         if (!Engine_PauseBits(0x800))
             StageIconDisplay_Create(1, 0, 0, actor);
         state->damageTimer = zero;

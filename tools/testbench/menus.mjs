@@ -8,7 +8,7 @@ const menus = {
   'link lobby': { key: '33FF', update: 'LinkLobbyPanel_OnTaskUpdate', link: true },
   'link save': { key: '3960', update: 'SaveMenu_Update', link: true },
   'monster book': { key: '34EA', update: 'MonsterBook_UpdateNavigation' },
-  'forging book': { key: '7CA2', update: 'sub_0821290C' },
+  'forging book': { key: '7CA2', update: 'ForgingBook_Update' },
   'collection book': { key: 'A2DB', update: 'CollectionBook_UpdateMenu' },
 };
 export const menuFixtures = [...pausePages.map(name => `pause/${name}`), ...Object.keys(menus)];

@@ -50,7 +50,7 @@ pointer were independent removals.
 | `src/ui/books/monster_book/PaletteTransition_InitDisplays.c` | Recover origin and direction fields from matched relatives; remove the cached direction and destination pointer. | 1 to 0 | 152 | `a747f40c3` |
 | `src/effects/projectiles/projectile/ProjectileTask_SpawnTrailSprite.c` | Use `ContactPosition` and the actual entry fields; remove the position alias and the literal shared between random range and address arithmetic. | 3 to 1 | 384 | `11bfe1fe4` |
 | `src/bosses/ratatosk/PreviewActor_ReplaceProjectileTowardPlayer.c` | Use the shared projectile parameter/position contracts, actual position pointers, and direct aggregate copies. | 3 to 0 | 240 | `77aa80ad3` |
-| `src/system/inventory/sub_0822D080.c` | Use the existing slot parameter in the packed-state exchange. | 1 to 0 | 72 | `60def4a42` |
+| `src/system/inventory/Inventory_SwapConsumableSlots.c` | Use the existing slot parameter in the packed-state exchange. | 1 to 0 | 72 | `60def4a42` |
 | `src/link/player/PlayerCue_UpdateTerrainSlide.c` | Remove the unused `dummy` declaration. | 1 to 0 | 756 | `b67684658` |
 | `src/link/player/Player_UpdateActionPhase.c` | Store the computed flags without the assignment-only field pointer. | 1 to 0 | 216 | `1b631516e` |
 | `src/monsters/lun.c` | Read the typed participant position directly; remove both the placeholder alias and the separate unused `players` local. | 1 to 0 | 16,116 | `5a30e5054` |

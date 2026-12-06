@@ -5,7 +5,7 @@
 
 // confidence=low: synchronizes collision, shadow and camera presentation.
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 void SceneActors_UpdateEffects(void *);
 void Collider_SetPosition(void *, void *, s32);
 void Collider_Refresh(void *);
@@ -118,7 +118,7 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
     }
     if (test(flags, 0x200000)) {
         u32 cameraMask = 4;
-        if (gUnk_02000560 & cameraMask)
+        if (gPlayerSlotStatus[0] & cameraMask)
             goto defaultCamera;
         if (!(p2->behaviorFlags & cameraMask)) {
             ColliderActor_UpdateCameraOffset(actor);

@@ -7,7 +7,7 @@ void Wireless_ReceiveParentUniPackets(WirelessController *);
 void Wireless_ProcessChildUniExchange(WirelessController *);
 void Wireless_RemoveConnectedSlots(WirelessController *, u8);
 void WirelessController_ResetSession(WirelessController *);
-int sub_082238F0(int);
+int RfuManager_Stop(int);
 void Wireless_OnChildUniSessionEvent(u8 command)
 {
     int key = command;
@@ -96,7 +96,7 @@ removed: {
     goto done;
 disconnected: {
     p->selectedSlots &= ~gRfuLinkManager.event.bytes.bits;
-    sub_082238F0(1);
+    RfuManager_Stop(1);
     WirelessController_SetOperation(p, WIRELESS_OP_HANDLE_SEND_ERROR);
 }
     goto done;
@@ -121,7 +121,7 @@ valueCheck:
     }
 }
 error:
-    sub_082238F0(1);
+    RfuManager_Stop(1);
     WirelessController_SetOperation(p, WIRELESS_OP_RESET_AFTER_ERROR);
 done:;
 }

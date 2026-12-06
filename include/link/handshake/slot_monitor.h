@@ -49,7 +49,7 @@ u8 SlotMonitor_CheckTimeout(struct SlotMonitor *obj);
 u8 LinkHandshake_AdvanceTimeout(struct SlotMonitor *obj);
 void LinkHandshake_UpdateRestartState(struct SlotMonitor *obj);
 void SlotMonitor_PollResult(struct SlotMonitor *obj);
-void sub_08108C94(struct SlotMonitor *obj);
+void LinkHandshake_UpdateSearch(struct SlotMonitor *obj);
 
 typedef char SlotMonitorSizeCheck[sizeof(struct SlotMonitor) == 0x84 ? 1 : -1];
 

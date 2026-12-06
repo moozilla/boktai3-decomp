@@ -13,7 +13,7 @@
 #define BALANCE_WARNING_FRAMES 60
 
 void StatusPanel_UpdateGaugePosition(struct SceneHudState *);
-void sub_0816A0D0(struct SceneHudState *);
+void StatusPanel_DrawProjectedBalance(struct SceneHudState *);
 void PauseMenu_RefreshPriceDigits(struct SceneHudState *);
 s32 StatusPanel_GetDirectionAxis(u8);
 s32 MessageWindow_ShowMessage(s32);
@@ -29,7 +29,7 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
         p->valueRate++;
         Sound_PlaySong(0x37D);
         StatusPanel_UpdateGaugePosition(p);
-        sub_0816A0D0(p);
+        StatusPanel_DrawProjectedBalance(p);
         PauseMenu_RefreshPriceDigits(p);
         p->quantityArrowFrame = QUANTITY_ARROW_UP;
         bank = StatusPanel_GetDirectionAxis(p->quantityArrowTimer);
@@ -40,7 +40,7 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
         p->valueRate--;
         Sound_PlaySong(0x37D);
         StatusPanel_UpdateGaugePosition(p);
-        sub_0816A0D0(p);
+        StatusPanel_DrawProjectedBalance(p);
         PauseMenu_RefreshPriceDigits(p);
         p->quantityArrowFrame = QUANTITY_ARROW_DOWN;
         bank = StatusPanel_GetDirectionAxis(p->quantityArrowTimer);

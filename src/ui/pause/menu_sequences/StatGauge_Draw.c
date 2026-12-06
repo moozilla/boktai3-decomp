@@ -1,7 +1,7 @@
 #include "global.h"
 s32 Div(s32, s32);
 u16 *Hud_GetTilemapCell(s32, s32, s32);
-extern u16 gUnk_03005178;
+extern u16 gBgPaletteBank13Color12;
 void StatGauge_Draw(s32 style, s32 x, s32 y, s32 current, s32 maximum, s32 attr)
 {
     s32 whole;
@@ -27,8 +27,8 @@ void StatGauge_Draw(s32 style, s32 x, s32 y, s32 current, s32 maximum, s32 attr)
         empty = 0x6B;
         out = Hud_GetTilemapCell(0, x - 1, y);
     }
-    if (gUnk_03005178 != attr)
-        gUnk_03005178 = attr;
+    if (gBgPaletteBank13Color12 != attr)
+        gBgPaletteBank13Color12 = attr;
     for (i = 0; i < whole; i++) {
         *out++ = filled | 0xd000;
     }

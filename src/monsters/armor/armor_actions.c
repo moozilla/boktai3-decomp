@@ -462,7 +462,7 @@ struct ArmorDefeatActor {
     u32 defeatScript;
 };
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 extern const u8 gUnk_0824F004[];
 
@@ -479,7 +479,7 @@ void Task_Kill(void *);
 static inline u32 Armor_TestDefeatBlocked(void)
 {
     u32 mask = 4;
-    return gUnk_02000560 & mask;
+    return gPlayerSlotStatus[0] & mask;
 }
 
 void Armor_FinalizeDefeat(struct ArmorDefeatActor *p)

@@ -45,7 +45,7 @@ void ScanlinePresentation_UpdateFadeIn(struct ScanlinePresentation *p);
 void ScanlinePresentation_UpdateFadeOut(struct ScanlinePresentation *p);
 int ScanlinePresentation_Update(struct ScanlinePresentation *p);
 int ScanlinePresentation_Destroy(struct ScanlinePresentation *p);
-s32 sub_0800DC90(struct ScanlinePresentation *p);
+s32 ScanlinePresentation_Initialize(struct ScanlinePresentation *p);
 void *ScanlinePresentation_Create(void);
 
 #endif

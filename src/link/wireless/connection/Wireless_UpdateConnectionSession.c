@@ -3,7 +3,7 @@
 void Memory_Clear(void *, int);
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
-void sub_08223BC0(int);
+void RfuManager_Update(int);
 void WirelessController_UpdatePeerRosterSend(struct Engine *);
 void WirelessController_PollPeerRosterSend(struct Engine *);
 int Callback_InvokeActor(void *, void *);
@@ -18,7 +18,7 @@ int Wireless_UpdateConnectionSession(struct Engine *argument)
             do {
             } while (gWirelessSessionState == 1);
         }
-        sub_08223BC0(0);
+        RfuManager_Update(0);
         if (*lost) {
             rfu_REQ_disconnect(*lost);
             rfu_waitREQComplete();

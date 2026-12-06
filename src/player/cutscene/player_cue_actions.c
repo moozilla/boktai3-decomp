@@ -2577,7 +2577,6 @@ void PlayerCue_UpdateStandDiagonalB(struct Player *player)
     }
 }
 
-extern u32 gUnk_0200051C, gUnk_02000524;
 
 static inline void ClearAnimationFlags(struct AnimSprite *animation, u32 mask)
 {
@@ -2685,8 +2684,8 @@ void PlayerCue_UpdateTargetDash(struct Player *player)
         if (player->unkA88[0] == 0)
             player->unkA88[0] = ParticlePool_Create();
         player->cueSpeed = 0x32;
-        gUnk_0200051C = 0;
-        gUnk_02000524 = 0;
+        gPlayerChainStrikeQueued = 0;
+        gPlayerChainInputEarly = 0;
         *(struct ContactPosition *)&player->movementStart =
             *(struct ContactPosition *)&player->position;
         player->secondaryAnimation.position = player->animation.position;
@@ -2773,7 +2772,7 @@ void PlayerCue_UpdateTargetDash(struct Player *player)
                     Player_SetActionPhase(player, 3);
             }
             if (player->inputKeys[1] & 2)
-                gUnk_02000524 = 1;
+                gPlayerChainInputEarly = 1;
             PlayerCue_InitAttackCollider(player, &player->secondaryAnimation.position, 1, 0x20);
             break;
         }
@@ -2792,7 +2791,7 @@ void PlayerCue_UpdateTargetDash(struct Player *player)
                     player->secondaryAnimation.position.z =
                         player->cueDestination.z + TruncateQ12(gUnk_086149C4[angle & 0xFF] * 0x32);
                 }
-                gUnk_0200051C = 0;
+                gPlayerChainStrikeQueued = 0;
             }
             if (player->tetherFrame == 5) {
                 struct AnimSprite *animation;
@@ -2816,7 +2815,7 @@ void PlayerCue_UpdateTargetDash(struct Player *player)
                 break;
             }
             if (player->inputKeys[1] & 2)
-                gUnk_0200051C = 1;
+                gPlayerChainStrikeQueued = 1;
             break;
         }
         case 3: {

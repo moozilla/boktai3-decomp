@@ -159,7 +159,7 @@ extern void *const gUnk_08611BF0[];
 
 s32 Inventory_GetQuantityByStorage(u32, u32);
 
-void sub_0813D834(struct Player *, s32, u32);
+void Player_StartStatusTimer(struct Player *, s32, u32);
 
 void sub_08249244(void *, s32, s32, void *);
 
@@ -177,7 +177,7 @@ void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
             s32 duration = 0x708;
             if (p->actionOwner && WordFlags_Test(&p->actionOwner->statBonusFlags, 0x20000))
                 duration <<= 1;
-            sub_0813D834(p->actionOwner, 0, duration);
+            Player_StartStatusTimer(p->actionOwner, 0, duration);
             p->appliedStatB = 0;
             PauseMenu_ClearItemSlot(p, slot);
             return;
@@ -186,7 +186,7 @@ void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
             s32 duration = 0x384;
             if (p->actionOwner && WordFlags_Test(&p->actionOwner->statBonusFlags, 0x20000))
                 duration <<= 1;
-            sub_0813D834(p->actionOwner, 1, duration);
+            Player_StartStatusTimer(p->actionOwner, 1, duration);
             p->appliedStatB = 0;
             PauseMenu_ClearItemSlot(p, slot);
             return;
@@ -218,14 +218,14 @@ void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
     }
 }
 
-void sub_0822D080(u32, u32);
+void Inventory_SwapConsumableSlots(u32, u32);
 
 void Inventory_SwapValuableSlots(u32, u32);
 
 void PauseMenu_SwapItemSlots(struct SceneHudState *state, u32 a, u32 b)
 {
     if (state->actionCategory == 0)
-        sub_0822D080(a, b);
+        Inventory_SwapConsumableSlots(a, b);
     else
         Inventory_SwapValuableSlots(a, b);
 }

@@ -15,7 +15,7 @@ void ScrollingDialogue_ClearScript(void);
 void ScrollingDialogue_SetNumberArgument(u32, u32);
 void Bg_SetupLayers(int, int, void *, int, int, int, void *);
 void MessageWindow_SetBounds(int, int, int, int);
-void sub_0801B600(int, int, void *);
+void Transformation_ComputeResultEquipment(int, int, void *);
 void SceneHud_DrawClock(int);
 void SceneHud_DrawNumericStatus(int);
 void Text_DrawNumber(int, int, int, int, int, int, int);
@@ -506,7 +506,7 @@ void SelectionMenu_AdvanceChoice(struct SelectionMenu *p)
     if (++p->choiceCount <= 1)
         SelectionMenu_SetCallback(p, SelectionMenu_Choose);
     else {
-        sub_0801B600(p->choices[0], p->choices[1], p->result);
+        Transformation_ComputeResultEquipment(p->choices[0], p->choices[1], p->result);
         SelectionMenu_SetCallback(p, SelectionMenu_ReviewChoice);
     }
 }

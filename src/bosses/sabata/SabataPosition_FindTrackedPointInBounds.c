@@ -428,7 +428,7 @@ static inline void state(struct Common *p, void (*fn)(void *), int id)
 
 int NidhoggrDuel_SelectNextAction(void *);
 
-void sub_08027214(void *);
+void SceneActors_UpdateDeathReaction(void *);
 
 static inline u8 chk_08023D78(struct Common *p)
 {
@@ -977,7 +977,7 @@ extern const u32 gUnk_08604E9C[];
 
 extern const u32 gUnk_08604EE0[];
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 extern const u32 gUnk_08604EF0[];
 

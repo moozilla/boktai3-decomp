@@ -37,9 +37,9 @@ extern const u16 gUnk_08E879A0[];
 void SceneActorEffects_OnInactiveSlot(void);
 void EffectGroup_Reset(void *);
 void Anim_SetSequence(void *, void *, u32, u32, u32);
-void sub_08231EF8(void);
-void sub_08231FDC(void);
-void sub_082320C0(void);
+void EffectGroup_UpdatePrimaryParts(void);
+void EffectGroup_UpdateSecondaryParts(void);
+void EffectGroup_UpdateTertiaryParts(void);
 
 static inline s32 Scale(s32 v)
 {
@@ -76,13 +76,13 @@ s32 EffectGroup_Spawn(struct Unk082315A8Group *group, u32 kind, u32 parameter,
                 group->callback = SceneActorEffects_OnInactiveSlot;
                 break;
             case 1:
-                group->callback = sub_08231EF8;
+                group->callback = EffectGroup_UpdatePrimaryParts;
                 break;
             case 2:
-                group->callback = sub_08231FDC;
+                group->callback = EffectGroup_UpdateSecondaryParts;
                 break;
             case 3:
-                group->callback = sub_082320C0;
+                group->callback = EffectGroup_UpdateTertiaryParts;
                 break;
         }
     }

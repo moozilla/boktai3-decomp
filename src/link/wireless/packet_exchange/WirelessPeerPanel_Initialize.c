@@ -102,13 +102,13 @@ fail:
 void *Task_Create(int, int);
 void Task_SetCallbacks(void *, void *, void *);
 void Task_Kill(void *);
-int sub_08037B20(struct P *);
-int sub_08037B6C(struct P *);
+int WirelessPeerMenu_Update(struct P *);
+int WirelessPeerMenu_Destroy(struct P *);
 struct P *WirelessPeerPanel_Create(void)
 {
     struct P *p = Task_Create(11, 0x694);
     if (p) {
-        Task_SetCallbacks(p, sub_08037B20, sub_08037B6C);
+        Task_SetCallbacks(p, WirelessPeerMenu_Update, WirelessPeerMenu_Destroy);
         if (WirelessPeerPanel_Initialize(p) < 0) {
             Task_Kill(p);
             return 0;

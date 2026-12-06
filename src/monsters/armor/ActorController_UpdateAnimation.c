@@ -6,7 +6,7 @@
 
 #define gActorStateCallbacks gUnk_0824EF10
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 extern void *gUnk_0824EF10[];
 
 void ActorController_UpdateAnimation(struct SceneCombatActor *p)
@@ -15,7 +15,7 @@ void ActorController_UpdateAnimation(struct SceneCombatActor *p)
     u32 mask = 0x400;
     if (!((gEngineFlags | gScenePauseFlags) & mask)) {
         u32 four = 4;
-        if (!(gUnk_02000560 & four))
+        if (!(gPlayerSlotStatus[0] & four))
             Callback_InvokeActor(p, gUnk_0824EF10[p->action]);
     }
     p->animationComplete = 0;

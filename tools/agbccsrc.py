@@ -66,7 +66,7 @@ TOPICS = {
         "address register. agbcc -O2 turns on -fstrict-aliasing: accesses of different types are in "
         "different alias sets and never alias, so a void * field read between two u32 stores does not keep "
         "the first one. When the ROM keeps the store, the read between had the stored type "
-        "(spellings.sp_alias_read `*(u32 *)&x->f`). An access directly through a union member, or through a char, is in alias set 0 and aliases everything (c_get_alias_set), so `((union { s16 v; } *)p)[i].v = x` keeps later loads of other types in place (sub_081D3C90: same effect as alias sets off). rtlprobe.py alias recompiles with alias sets off "
+        "(spellings.sp_alias_read `*(u32 *)&x->f`). An access directly through a union member, or through a char, is in alias set 0 and aliases everything (c_get_alias_set), so `((union { s16 v; } *)p)[i].v = x` keeps later loads of other types in place (PaletteTransition_UpdateChainWave: same effect as alias sets off). rtlprobe.py alias recompiles with alias sets off "
         "(AGBCC_NOSTRICT=1) to tell whether any difference is an alias decision.",
         [("flow.c", "this memory write is dead (remember", -8, 14),
          ("alias.c", "if (!writep && RTX_UNCHANGING_P (mem))", -12, 24)]),
@@ -105,7 +105,7 @@ TOPICS = {
         "16-bit field) used through a paradoxical SImode subreg. It survives cse only when the constant is a "
         "literal and the other operand is a word (an inline helper returning s32, not u16): "
         "spellings.sp_helper_ret_word, sp_const_literal (ActorParticles_SpawnWideBurst; the matched "
-        "sub_08239D38 has the same helper). fix.py detects the copy and tries these first; the instrumented "
+        "LinkPlayer_EmitStatusParticles has the same helper). fix.py detects the copy and tries these first; the instrumented "
         "compiler's AGBCC_NOINHERIT=UID, AGBCC_NORCSE=1 and AGBCC_NOEQUIVMOVE=all turn the three off.",
         [("reload.c", "  /* Reject VALUE if the copy-insn moved the wrong sort of datum.  */", 0, 3),
          ("jump.c", "	  /* Detect and ignore no-op move instructions", 0, 20)]),
@@ -117,7 +117,7 @@ TOPICS = {
         "rewrites the copy's uses back to it. So `x = H(x, ...)` makes x, H's parameter and H's result one "
         "pseudo: it lives as long as the result (crossing its calls, so a call-saved register) and the "
         "inline body keeps its own operand order. The ROM's sign: an argument and the value computed from "
-        "it in one register (sub_08137E28: x and the cell index both r4). spellings.sp_result_into_arg; "
+        "it in one register (SceneActorTarget_FleeAlongRoute: x and the cell index both r4). spellings.sp_result_into_arg; "
         "rtlprobe.py try-env AGBCC_PREF=N:R confirms it as a preference.",
         [("integrate.c", "		  && reg_overlap_mentioned_p (arg_vals[i], target))", -4, 8),
          ("integrate.c", "      if (REG_FUNCTION_VALUE_P (loc))", -2, 5)]),

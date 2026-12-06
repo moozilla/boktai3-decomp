@@ -164,7 +164,7 @@ s32 Mod(s32, s32);
 
 void Player_SubtractEnergy(void *, u32);
 
-void sub_0813D834(void *, u32, u32);
+void Player_StartStatusTimer(void *, u32, u32);
 
 static inline void Ghost_SelectDirectionalAnimation(struct RoomActor *actor, u32 selection,
                                                     u32 variant, u32 flags)
@@ -242,7 +242,7 @@ void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor)
         if (Mod(((struct ChaseActor *)actor)->base.frameCounter, body->drainInterval) == 0)
             Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.first[0]);
         if (gPlayers[0])
-            sub_0813D834(gPlayers[0], 1, 900);
+            Player_StartStatusTimer(gPlayers[0], 1, 900);
     }
     {
         s32 start = body->drainStart, now = gPlayers[0]->facingChangeEffects;
@@ -2107,7 +2107,7 @@ void Ghost_InitReactionTable(struct ChaseActor *actor)
     actor->base.alternateBehaviorCallbacks = gUnk_08605DF4;
 }
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 void Ghost_UpdateFacingTrigger(struct ChaseActor *actor)
 {
@@ -2127,7 +2127,7 @@ void Ghost_UpdateFacingTrigger(struct ChaseActor *actor)
             if (diff < 0)
                 diff = -diff;
             if (diff <= 1 && actor->base.tracking.distance < context->triggerRange &&
-                !(gEngineFlags & 0x200) && !Flags_MaskedWord(4, &gUnk_02000560)) {
+                !(gEngineFlags & 0x200) && !Flags_MaskedWord(4, gPlayerSlotStatus)) {
                 SceneActorChase_SetState(actor, 2, 0, 0);
                 SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
                 Script_Call(context->effectScript, 0);

@@ -161,7 +161,7 @@ extern struct ScrollingBackground *gScrollingBackgrounds[];
 
 /* Engine functions used by this unit. */
 s32 Script_ReadValue(u8 *);
-u8 *sub_08216E54(u16);
+u8 *BgGfx_LoadMapCached(u16);
 struct ResourceRef *ResourceRegistry_GetResource(u16);
 void Blend_SetAlpha(u32, s32, s32);
 void Bg_SetPriority(u32, s32);

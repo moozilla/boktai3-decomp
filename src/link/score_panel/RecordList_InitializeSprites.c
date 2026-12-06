@@ -1,6 +1,7 @@
 #include "global.h"
 #include "engine/video/display_resource.h"
 #include "ui/save/save_menu.h"
+// Sets screen positions of the 18 score panel digit widgets; called by SaveMenu_InitializeFromScript
 
 void RecordList_InitializeSprites(struct SaveMenu *menu)
 {
@@ -16,7 +17,7 @@ void RecordList_InitializeSprites(struct SaveMenu *menu)
     }
 }
 
-void sub_0810FADC(struct SaveMenu *menu)
+void LinkScorePanel_PositionWidgets(struct SaveMenu *menu)
 {
     s32 i;
     for (i = 0; i < 18; i++) {

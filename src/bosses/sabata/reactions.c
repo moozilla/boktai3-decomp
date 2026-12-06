@@ -442,7 +442,7 @@ void Sabata_UpdateSummonSpinSequence(struct SabataActorState *eventActor)
                 Sabata_EnterSequenceStep(eventActor, 7);
             }
             if (eventActor->pendingAction == 128)
-                sub_0806CCC8(eventActor->selectedPoint, 180, -2);
+                SceneSteeringActor_LaunchBobbingTowardTarget(eventActor->selectedPoint, 180, -2);
         } break;
 
         case 7:

@@ -4,6 +4,8 @@
 #include "ui/town/scene_consumable_definition.h"
 #include "player/player_slot_status.h"
 #include "effects/bat_flock.h"
+// blends 16 base palette colors with an input palette via Player_BlendColor into the work palette (keeping indices 5 6 13) and assigns it; weight zero r
+// stores a status timer of the given kind; kind 0 first flushes queued movement effects and kind 1 rotates the saved catalog option with a sound
 
 /* Tentative role: select an effect flag from actor and global state. */
 
@@ -65,7 +67,8 @@ static inline u16 Player_BlendColor(const u16 *source, const u16 *base, const u8
     return ((b << 10) | (g << 5)) | r;
 }
 
-void sub_0813C9B4(struct Player *p, const u16 *input, s32 sourceWeight, s32 baseWeight, s32 shift)
+void Player_BlendVisualPalette(struct Player *p, const u16 *input, s32 sourceWeight, s32 baseWeight,
+                               s32 shift)
 {
     const u16 *source;
     u16 *base;
@@ -113,7 +116,7 @@ void sub_0813C9B4(struct Player *p, const u16 *input, s32 sourceWeight, s32 base
 }
 
 void PaletteFade_ApplyBrightenedPalette(struct Player *);
-void sub_0813C9B4(struct Player *, const u16 *, s32, s32, s32);
+void Player_BlendVisualPalette(struct Player *, const u16 *, s32, s32, s32);
 s32 WirelessGame_GetSelectedEquipmentEffect(s32);
 s32 Player_GetUsableEnchantment(struct Player *);
 
@@ -157,7 +160,7 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
             p->actionRequestHold = effect + 0x16E;
             source = (u16 *)(gPaletteBankData + p->actionRequestHold * 32);
             weight = Player_GetPalettePulseWeight(&p->actionRequestTimer);
-            sub_0813C9B4(p, source, weight, 32 - weight, 5);
+            Player_BlendVisualPalette(p, source, weight, 32 - weight, 5);
             if (++p->actionRequestTimer > 95)
                 p->actionRequestTimer = 0;
         } else if ((u16)(p->actionRequestTimer - 1) <= 78) {
@@ -172,7 +175,7 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
                 if (++p->actionRequestTimer > 79)
                     p->actionRequestTimer = 0;
             }
-            sub_0813C9B4(p, source, weight, 32 - weight, 5);
+            Player_BlendVisualPalette(p, source, weight, 32 - weight, 5);
         } else {
             p->actionRequestHold = 0;
             p->actionRequestTimer = 0;
@@ -203,7 +206,7 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
         } else {
             source = (u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
             weight = p->actionEighteenDuration;
-            sub_0813C9B4(p, source, weight, 32 - weight, 5);
+            Player_BlendVisualPalette(p, source, weight, 32 - weight, 5);
         }
         p->actionEighteenDuration--;
     }
@@ -253,7 +256,7 @@ void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
         } else {
             const u16 *source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
             weight = p->actionEighteenDuration;
-            sub_0813C9B4(p, source, weight, 32 - weight, 5);
+            Player_BlendVisualPalette(p, source, weight, 32 - weight, 5);
             p->actionEighteenDuration++;
         }
     } else if (p->visualEffectMode == 2) {
@@ -261,7 +264,7 @@ void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
         p->actionRequestTimer = 0;
         source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
         weight = Player_GetPalettePulseWeight(&p->actionEighteenDuration);
-        sub_0813C9B4(p, source, weight, 32 - weight, 5);
+        Player_BlendVisualPalette(p, source, weight, 32 - weight, 5);
         if (++p->actionEighteenDuration > 95)
             p->actionEighteenDuration = 0;
     } else if (p->actionEighteenDuration) {
@@ -271,7 +274,7 @@ void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
         } else {
             const u16 *source = (const u16 *)(gPaletteBankData + p->actionEighteenParameter * 32);
             weight = p->actionEighteenDuration;
-            sub_0813C9B4(p, source, weight, 32 - weight, 5);
+            Player_BlendVisualPalette(p, source, weight, 32 - weight, 5);
         }
         p->actionEighteenDuration--;
     } else if ((u16)(p->actionRequestTimer - 1) <= 78) {
@@ -286,7 +289,7 @@ void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
             if (++p->actionRequestTimer > 79)
                 p->actionRequestTimer = 0;
         }
-        sub_0813C9B4(p, source, weight, 32 - weight, 5);
+        Player_BlendVisualPalette(p, source, weight, 32 - weight, 5);
     } else {
         p->actionRequestTimer = 0;
         if (!p->unk419)
@@ -569,7 +572,7 @@ static inline void Player_StoreStatusTimer(u16 *timers, s32 offset, u32 duration
 {
     *(u16 *)((u8 *)timers + offset) = duration;
 }
-void sub_0813D834(struct Player *p, u32 kind, u32 duration)
+void Player_StartStatusTimer(struct Player *p, u32 kind, u32 duration)
 {
     s32 offset;
     switch (kind) {
@@ -860,7 +863,7 @@ void Player_DestroyEffects(struct Player *p)
 
 /* Player_GetEffectIntensity: Returns the global signed value also used to pace inward particle emission; intensity interpretation tentative */
 
-void sub_08232264(void *, void *, s32, s32, s32);
+void SceneActorEffects_InitGroup(void *, void *, s32, s32, s32);
 void Shadow_Initialize(void *, void *, s32);
 void *SceneParticlePool_EnsureSingleton(void);
 void Player_InitTimedEffect(void *);
@@ -881,9 +884,9 @@ static inline u8 PlayerEffects_IsSceneModeFive(struct Player *p)
 void Player_InitEffects(struct Player *p)
 {
     if (p->unk419 == 1)
-        sub_08232264(&p->effectGroup, &p->colliderPosition, 0, 0, 1);
+        SceneActorEffects_InitGroup(&p->effectGroup, &p->colliderPosition, 0, 0, 1);
     else
-        sub_08232264(&p->effectGroup, &p->animation.position, 0, 0, 1);
+        SceneActorEffects_InitGroup(&p->effectGroup, &p->animation.position, 0, 0, 1);
     p->effectPosition = p->animation.position;
     p->resetValue6F8 = 0;
     p->resetValue6FA = 0;

@@ -1354,7 +1354,7 @@ void Vanargand_UpdatePartFadeOut(struct VanargandAttackPair *boss, struct Paired
 
 #define gActorUpdatePaused gEnginePauseFlags
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 typedef void (*PairedSceneHalfStateCallback)(struct VanargandAttackPair *, struct PairedSceneHalf *,
                                              u32);
@@ -1362,9 +1362,9 @@ extern PairedSceneHalfStateCallback gPairedSceneHalfStateCallbacks[];
 
 void Vanargand_ClearPartContact(struct PairedSceneHalf *);
 
-void sub_081AFF98(struct PairedSceneHalf *);
+void PairedSceneActor_ReenterHalfState(struct PairedSceneHalf *);
 
-void sub_081AF7F4(struct PairedSceneHalf *);
+void PairedSceneActor_ApplyHalfDamage(struct PairedSceneHalf *);
 
 void PairedSceneActor_UpdateHalves(struct VanargandAttackPair *actor)
 {
@@ -1378,9 +1378,9 @@ void PairedSceneActor_UpdateHalves(struct VanargandAttackPair *actor)
 
             if (half->requestedState) {
                 Vanargand_ClearPartContact(half);
-                if (!(gUnk_02000560 & pauseMask)) {
-                    sub_081AFF98(half);
-                    sub_081AF7F4(half);
+                if (!(gPlayerSlotStatus[0] & pauseMask)) {
+                    PairedSceneActor_ReenterHalfState(half);
+                    PairedSceneActor_ApplyHalfDamage(half);
                     half->finished = 0;
                     gPairedSceneHalfStateCallbacks[half->requestedState](actor, half,
                                                                          half->stateTimer);

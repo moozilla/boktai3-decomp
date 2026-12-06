@@ -2,7 +2,7 @@
 
 void SceneMover_InterpolateScreenX(struct DepartureActor *, s32);
 void VanargandHead_UpdatePaletteDispersal(struct DepartureActor *);
-void sub_081EEE30(void);
+void VanargandHead_UpdateEndingIdle(void);
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 
 void VanargandHead_UpdateEndingTransition(struct DepartureActor *actor)
@@ -17,7 +17,7 @@ void VanargandHead_UpdateEndingTransition(struct DepartureActor *actor)
     switch (actor->endingPhase) {
         case 0:
             if (base->actionFinished) {
-                VanargandHead_TransitionTo(base, sub_081EEE30);
+                VanargandHead_TransitionTo(base, VanargandHead_UpdateEndingIdle);
                 actor->endingPhase++;
             }
             break;
@@ -39,11 +39,11 @@ void VanargandHead_UpdateEndingTransition(struct DepartureActor *actor)
             break;
         case 3:
             if (base->actionFinished)
-                VanargandHead_TransitionTo(base, sub_081EEE30);
+                VanargandHead_TransitionTo(base, VanargandHead_UpdateEndingIdle);
             break;
         case 4:
             if (actor->endingDelay > 8)
-                VanargandHead_TransitionTo(base, sub_081EEE30);
+                VanargandHead_TransitionTo(base, VanargandHead_UpdateEndingIdle);
             actor->endingDelay++;
             break;
     }

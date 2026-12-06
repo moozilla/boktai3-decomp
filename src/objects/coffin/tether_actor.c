@@ -10,7 +10,7 @@
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 static inline s32 scaleOffset(s32 value)
 {
@@ -93,7 +93,7 @@ static inline s32 absolute_0804D270(s32 value)
 static inline u32 segmentsOnly(void)
 {
     u32 mask = 4;
-    return gUnk_02000560 & mask;
+    return gPlayerSlotStatus[0] & mask;
 }
 
 void *ActorAttachment_UpdateFromDescriptor(void *, void *, u32, u32, u32, u32, u32, u32);

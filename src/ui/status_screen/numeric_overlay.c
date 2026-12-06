@@ -1,5 +1,7 @@
 #include "ui/status_screen/numeric_overlay.h"
 #include "engine/video/render.h"
+// Draws the sun-clock hour and minute digits and labels into the numeric overlay tilemap; twin of StatusScreen_DrawClock, called by NumericOverlay_Refre
+// Initializer called by NumericOverlay_Create: sets the singleton, reads f/p keywords, loads map and palette, clears the tilemap and copies the palette;
 
 u16 *NumericOverlay_GetTileMapPtr(u32 bg, u32 x, s32 y)
 {
@@ -8,7 +10,7 @@ u16 *NumericOverlay_GetTileMapPtr(u32 bg, u32 x, s32 y)
     return map + x + (layer->width << 1) * y;
 }
 
-void sub_0800F4EC(struct NumericOverlay *unused)
+void NumericOverlay_DrawClock(struct NumericOverlay *unused)
 {
     int digits[2];
     u16 *dst;
@@ -77,7 +79,7 @@ void NumericOverlay_RefreshDisplay(struct NumericOverlay *s)
     s32 a, b, c;
     Clock_UnpackDate(&a, &b, &c, SunClock_GetPackedDate());
     s->dirty = 0xf;
-    sub_0800F4EC(s);
+    NumericOverlay_DrawClock(s);
     s->dirty = 0;
 }
 
@@ -93,7 +95,7 @@ u32 NumericOverlay_Destroy(void)
 
 // The status screen initializer without its timers, fades and scanline state: load the map and
 // palette, clear the first 15 map rows to tile 0xD000 and copy the palette to the work buffer.
-s32 sub_0800F6F8(struct NumericOverlay *p, u16 id)
+s32 NumericOverlay_Initialize(struct NumericOverlay *p, u16 id)
 {
     u8 *map;
     u8 *palette;
@@ -142,7 +144,7 @@ void *NumericOverlay_Create(u32 arg)
     if (obj != 0) {
         Task_SetCallbacks(obj, (void (*)(void *))NumericOverlay_Update,
                           (void (*)(void *))NumericOverlay_Destroy);
-        if (sub_0800F6F8(obj, arg) < 0) {
+        if (NumericOverlay_Initialize(obj, arg) < 0) {
             Task_Kill(obj);
             return 0;
         }

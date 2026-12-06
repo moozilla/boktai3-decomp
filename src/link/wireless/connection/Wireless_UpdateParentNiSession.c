@@ -3,7 +3,7 @@
 void Memory_Clear(void *, int);
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
-void sub_08223BC0(int);
+void RfuManager_Update(int);
 void RfuManager_SendData(int);
 void Wireless_TryStartParentNiSend(struct Engine *);
 void Wireless_PollParentNiSend(struct Engine *);
@@ -15,7 +15,7 @@ void Wireless_UpdateParentNiSession(struct Engine *argument)
     u8 *lost;
     while (gWirelessSessionState == 1)
         ;
-    sub_08223BC0(0);
+    RfuManager_Update(0);
     lost = &p->lostSlots;
     if (*lost) {
         rfu_REQ_disconnect(*lost);

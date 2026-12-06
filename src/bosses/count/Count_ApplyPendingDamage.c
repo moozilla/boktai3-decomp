@@ -8,7 +8,7 @@ void DamageNumberDisplay_Show(void *, int, int, void *, void *, int);
 void SceneActors_SpawnDestructionParticles(void *);
 int SceneActorGraphics_GetEffectState(void *);
 void Count_UpdateSwayReaction(void *, int);
-void sub_08027214(void *, int);
+void SceneActors_UpdateDeathReaction(void *, int);
 
 /* Health is stored in the signed halfword domain. */
 static inline s16 Count_GetHealthFloor(void)
@@ -87,7 +87,8 @@ int Count_ApplyPendingDamage(struct Count *p)
             s16 health = Count_GetHealthFloor();
             *hp = health;
             SceneActorState_SetFlags((struct StateActor *)base, 2);
-            SceneActorState_EnterAction((struct StateActor *)base, sub_08027214, 25);
+            SceneActorState_EnterAction((struct StateActor *)base, SceneActors_UpdateDeathReaction,
+                                        25);
             return 1;
         }
         if (!p->forcedHit) {

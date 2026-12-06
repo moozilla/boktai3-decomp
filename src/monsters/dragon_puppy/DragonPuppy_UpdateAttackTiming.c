@@ -2,14 +2,14 @@
 #include "monsters/dragon_puppy.h"
 
 s32 Mod(s32, s32);
-void sub_0820B034(void *);
+void DragonPuppy_FireProjectile(void *);
 void DragonPuppy_UpdateAttackRecovery(void);
 
 u32 DragonPuppy_UpdateAttackTiming(struct DragonPuppy *puppy)
 {
     if (puppy->attackSchedule) {
         if ((s32)puppy->ticks > puppy->attackTimes[puppy->attackIndex]) {
-            sub_0820B034(puppy);
+            DragonPuppy_FireProjectile(puppy);
             Anim_SetSequence(&puppy->animation, puppy->animationResource, 4, puppy->facing, 0);
             puppy->unknown12C = 30;
             puppy->update = DragonPuppy_UpdateAttackRecovery;
@@ -20,7 +20,7 @@ u32 DragonPuppy_UpdateAttackTiming(struct DragonPuppy *puppy)
         }
     } else {
         if (!Mod(puppy->ticks, puppy->attackInterval)) {
-            sub_0820B034(puppy);
+            DragonPuppy_FireProjectile(puppy);
             Anim_SetSequence(&puppy->animation, puppy->animationResource, 4, puppy->facing, 0);
             puppy->unknown12C = 30;
             puppy->ticks = 0;

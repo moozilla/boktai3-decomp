@@ -14,7 +14,7 @@ void Collider_SetPosition(void *, void *, u32);
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
 void SceneHud_SetTimedState(void *, s32, s32, s32, u32, s32);
 void ImpactParticleGroup_SpawnBouncing(s32, s32, void *, void *, void *, s32, s32);
-void sub_082086B8(void);
+void GarmrStatue_UpdateDeath(void);
 void GarmrStatue_FireAimedVolley(void);
 void Anim_SetDurationScale(void *, u16);
 s32 GarmrStatue_UpdateCombat(struct GarmrStatue *p)
@@ -73,7 +73,7 @@ s32 GarmrStatue_UpdateCombat(struct GarmrStatue *p)
             Anim_RestartSequence(&p->sequence, p->resource, 10, 0, 0);
             AnimData_SelectPaletteBank(p->graphics, 0x1bc);
             p->flashTimer = 0;
-            p->update = sub_082086B8;
+            p->update = GarmrStatue_UpdateDeath;
             p->age = 0;
             Sound_PlaySong(0x52c);
         }

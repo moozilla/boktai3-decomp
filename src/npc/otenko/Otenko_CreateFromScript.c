@@ -18,7 +18,7 @@ s32 Actor_SetMirroredFourWayAnimation(struct OtenkoActor *, s32, s32, s32, s32, 
 u32 ParticlePool_Create(void);
 void Otenko_EnterProjectedIdle(void *, struct OtenkoActor *);
 void Otenko_OnStateChange(void);
-void sub_081D0864(void);
+void Otenko_OnUpdate(void);
 void Otenko_OnModeUpdate(void);
 void Otenko_OnStateUpdate(void);
 void Otenko_OnStateEffectUpdate(void);
@@ -96,7 +96,7 @@ void Otenko_CreateFromScript(void)
     npc->facing8 = SceneFacing_EightWay(angle);
     npc->facing4 = SceneFacing_FourWay(angle);
     Task_SetManager(Otenko_OnStateChange, (void **)&npc->animationCallback);
-    Task_SetManager(sub_081D0864, &npc->callbacks[0]);
+    Task_SetManager(Otenko_OnUpdate, &npc->callbacks[0]);
     Task_SetManager(Otenko_OnModeUpdate, &npc->callbacks[1]);
     Task_SetManager(Otenko_OnStateUpdate, &npc->callbacks[2]);
     Task_SetManager(Otenko_OnStateEffectUpdate, &npc->callbacks[3]);

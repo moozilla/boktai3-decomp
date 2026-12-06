@@ -8,7 +8,7 @@
 #include "engine/engine_pause.h"
 #include "scene/motion/scene_actor_chase_shared.h"
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 extern const s16 gUnk_086149C4[];
 void OrbitEffect_RemoveSlot(struct OrbitEffectManager *, struct OrbitEffect *, s32);
 void OrbitEffect_UpdateTrailSprite(struct OrbitTrailSprite *, void *);
@@ -52,7 +52,7 @@ s32 OrbitEffect_UpdateManager(struct OrbitEffectManager *manager)
                 continue;
             {
                 u32 pause = 4;
-                if (gUnk_02000560 & pause)
+                if (gPlayerSlotStatus[0] & pause)
                     continue;
             }
             if (effect->params.callback(effect, index) == 1) {

@@ -7,7 +7,7 @@
 extern const s16 gUnk_086149C4[];
 void *FadingParticleManager_Create(u32, u32);
 s32 Mod(s32, s32);
-void sub_08217E40(void *, u32);
+void Effect_EnsureLinked(void *, u32);
 u32 Anim_SetSequence(void *, void *, u32, u32, u32);
 static inline u16 FadingParticles_NextRandom(u32 *r, const u16 *table)
 {
@@ -74,7 +74,7 @@ s32 FadingParticleGroup_Spawn(u32 count, struct ContactPosition *position, s32 l
                         p->motion.velocity.y =
                             rise + Mod(FadingParticles_NextRandom(rng, table), riseRange);
                     p->motion.sprite.position = *position;
-                    sub_08217E40(sprite, 0);
+                    Effect_EnsureLinked(sprite, 0);
                     p->motion.sprite.flags &= ~1;
                     Anim_SetSequence(
                         anim, ((struct FadingParticleManager *)gFadingParticleManager)->animations,

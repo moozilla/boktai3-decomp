@@ -65,7 +65,7 @@ are 16 tiles apart in the sheet.
 
 **Sprite palettes.** A package's first word is its palette: part bank `b` uses
 entry `word0 + b` of the `9B1B` pool (Django `DE23`: 42; the title screen
-`731D`: 785). The palette manager (`sub_08217430` and neighbours) copies pool
+`731D`: 785). The palette manager (`Palette_ApplyObjectFade` and neighbours) copies pool
 entries into OBJ banks as sprites need them: IWRAM `0x030051F0` holds the
 pool entry per OBJ bank (`0x030051CC` a count), `0x03004DC0` the shadow of OBJ
 palette RAM (`0x03004FC0` of BG palette RAM), faded or tinted before it is

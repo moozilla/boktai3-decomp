@@ -13,14 +13,14 @@ void Player_ApplyLinkedContactResponse(struct Player *, struct ContactCollider *
 s32 LinkSession_ClearFirstPlayerKind(void *, s32);
 void LinkPlayer_FlushPendingEffects(struct Player *);
 void Player_QueueStatusEffect(struct Player *, s32);
-void sub_0813D834(struct Player *, s32, s32);
+void Player_StartStatusTimer(struct Player *, s32, s32);
 s32 SceneParticle_CreateDefaultPriority(const struct ContactPosition *,
                                         const struct ContactPosition *,
                                         const struct ContactPosition *,
                                         const struct ContactPosition *, s32);
 struct Player *Player_FindMaskedSlot(const struct PlayerSelection *);
-void sub_08242FAC(struct Player *, u32);
-void sub_08243020(struct Player *, u32);
+void Player_RestoreHealthFromContact(struct Player *, u32);
+void Player_RestoreEnergyFromContact(struct Player *, u32);
 
 static inline u32 Player_IsInSceneMode(const struct Player *p, u32 mode)
 {
@@ -86,9 +86,9 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
         } else if (source->reactionFlags & 0x40000)
             LinkPlayer_FlushPendingEffects(p);
         if (Player_ReadStatusBits(&source->reactionFlags, 0x8000))
-            sub_0813D834(p, 0, 0x708);
+            Player_StartStatusTimer(p, 0, 0x708);
         if (Player_ReadStatusBits(&source->reactionFlags, 0x100000))
-            sub_0813D834(p, 1, 0x384);
+            Player_StartStatusTimer(p, 1, 0x384);
         if (Player_ReadStatusBits(&source->reactionFlags, 0x20000)) {
             struct ContactPosition a, b;
             s32 angle = ((p->facing + 5) & 7) << 5;
@@ -105,9 +105,11 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
         target->cost = 0;
         if (!(source->statRewardFlags & 0x10) && ContactCollider_TestContactFlags(source, 0xF)) {
             if (Player_ReadStatusBits(&source->reactionFlags, 0x20))
-                sub_08242FAC(Player_FindMaskedSlot((const struct PlayerSelection *)source), amount);
+                Player_RestoreHealthFromContact(
+                    Player_FindMaskedSlot((const struct PlayerSelection *)source), amount);
             if (Player_ReadStatusBits(&source->reactionFlags, 2))
-                sub_08243020(Player_FindMaskedSlot((const struct PlayerSelection *)source), amount);
+                Player_RestoreEnergyFromContact(
+                    Player_FindMaskedSlot((const struct PlayerSelection *)source), amount);
         }
         p->particleEmissionCount += amount;
     }

@@ -9,7 +9,7 @@ exports.solarStatus = () => ({
   level: $.gGameState?.unk876 ?? 0,
 });
 
-// Overexposure (sub_0822C598, sub_0822C4D8): sunlight adds to gs[0x504] up to
+// Overexposure (Solar_UpdateExposureStats, Solar_UpdateSaturatedExposure): sunlight adds to gs[0x504] up to
 // 30000. From there each frame at sun level 3 or more adds the level to
 // gs[0x502] (shade takes 1 off); at 5000 PlayerContact_ApplyTerrainDamage
 // starts the collapse (sequence 0x23) and proc 1014 sends Django home. Only

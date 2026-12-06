@@ -28,7 +28,7 @@ void PauseInventory_RefreshConsumableIcons(void *);
 void SceneHud_PrepareActionTransfer(void *, int, int);
 void SceneHud_TickStatTransfer(void);
 void Hud_SetInteractionCallback(void *, void (*)(void), int);
-void sub_08171258(void *);
+void PauseInventory_ClearConsumableEffects(void *);
 void PauseInventory_ReturnToConsumableActions(void *);
 void SceneHud_UpdateStatComparison(struct SceneHudState *p)
 {
@@ -80,7 +80,7 @@ void SceneHud_UpdateStatComparison(struct SceneHudState *p)
             Hud_SetInteractionCallback(p, SceneHud_TickStatTransfer, 1);
         }
     } else if (gPadState[1] & 2) {
-        sub_08171258(p);
+        PauseInventory_ClearConsumableEffects(p);
         Sound_PlaySong(0xDE);
         PauseInventory_ReturnToConsumableActions(p);
     }

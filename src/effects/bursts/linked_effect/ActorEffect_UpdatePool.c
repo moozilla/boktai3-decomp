@@ -1,6 +1,6 @@
 #include "effects/bursts/linked_effect.h"
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 extern void *gUnk_086107C8[];
 s32 sub_08249240(void *, void *, void *);
 
@@ -8,7 +8,7 @@ static inline u32 Locked(void)
 {
     u32 mask = 4;
 
-    return gUnk_02000560 & mask;
+    return gPlayerSlotStatus[0] & mask;
 }
 
 static inline u32 Paused(void)

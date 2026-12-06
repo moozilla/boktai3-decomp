@@ -10,7 +10,7 @@ s32 SolarBomb_Init(struct SolarBomb *bomb, struct Player *owner, struct ContactP
     bomb->owner = owner;
     bomb->primed = primed;
     SolarBomb_InitSprite(bomb);
-    sub_08234138(bomb);
+    SolarBomb_InitParticles(bomb);
     bomb->owner->unk4EF++;
     if (bomb->primed)
         bomb->timer = 120;
@@ -21,6 +21,6 @@ s32 SolarBomb_Init(struct SolarBomb *bomb, struct Player *owner, struct ContactP
     bomb->threshold = Div(bomb->timer, 3);
     bomb->linger = 900;
     Sound_PlaySong(921);
-    SolarBomb_SetState(bomb, sub_08233B78);
+    SolarBomb_SetState(bomb, SolarBomb_UpdateGather);
     return 0;
 }

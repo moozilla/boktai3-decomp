@@ -72,7 +72,7 @@ s32 Actor_SetMirroredFourWayAnimation(struct SceneNpc *, s32, s32, s32, s32, s32
 u32 ParticlePool_Create(void);
 void Otenko_EnterProjectedIdle(void *, struct SceneNpc *);
 void Otenko_OnStateChange(void);
-void sub_081D0864(void);
+void Otenko_OnUpdate(void);
 void Otenko_OnModeUpdate(void);
 void Otenko_OnStateUpdate(void);
 void Otenko_OnStateEffectUpdate(void);

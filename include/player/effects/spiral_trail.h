@@ -46,7 +46,7 @@ void SpiralTrail_UpdateOrbitParticle(struct SpiralTrailParticle *, void *);
 void SpiralTrail_UpdateSlots(struct SpiralTrailTask *);
 void SpiralTrail_RemoveParticles(struct SpiralTrailTask *);
 void SpiralTrail_RemoveSprite(struct SpiralTrailTask *);
-void sub_08236DC4(struct SpiralTrailTask *);
-void sub_08236F48(struct SpiralTrailTask *);
+void SpiralTrail_InitEmitter(struct SpiralTrailTask *);
+void SpiralTrail_UpdateSprite(struct SpiralTrailTask *);
 
 #endif

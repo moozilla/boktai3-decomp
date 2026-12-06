@@ -5,13 +5,13 @@
 #include "scene/collision/contact_actor.h"
 #include "scene/collision/packed_contact_vector.h"
 
-void sub_0823350C(struct ChargedBurst *);
+void ChargedBurst_UpdateConvergingSparks(struct ChargedBurst *);
 s32 Collider_Refresh(void *);
 void ImpactParticleGroup_SpawnBouncing(u32, u32, void *, void *, void *, u32, u32);
 
 void ChargedBurst_EmitTerminalDebris(struct ChargedBurst *object)
 {
-    sub_0823350C(object);
+    ChargedBurst_UpdateConvergingSparks(object);
     Collider_Refresh(&object->collider);
     if (++object->timer > 15) {
         u32 height = object->core.position.y;
