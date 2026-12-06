@@ -419,3 +419,30 @@ SPECS['sound-camera-commands'] = {
     'tail': 60,
 }
 
+# The debug script selector (8D5C, ScriptSelector_CreateTask): `-s` lists (value, procedure)
+# pairs; Down moves the selection, A calls the selected procedure and kills the task. The
+# block first sets the script-local flags r700[0xf0]:t2 and r700[0x2ad]:t2; entry 1 is
+# procedure 3047 (clears r700[0xf0]), entry 0 procedure 3048 (clears r700[0x2ad]). Down, then
+# A; a later block reads both flags back: result1 = 0x100 + flag 0xf0, result2 = 0x100 + flag 0x2ad.
+SPECS['script-selector'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-selector-v1',
+    'settle': 800,
+    'inputAfter': 0,
+    'steps': [
+        {'block': [g.Set(g.r700(0xF0), 1), g.Set(g.r700(0x2AD), 1), g.Set(slot(0), 0x55),
+                   cmd(0x8D5C, s=[0x11, g.Proc(3048), 0x22, g.Proc(3047)])], 'observe': [1, 20, 40]},
+        {'after': 90, 'block': [g.Set(slot(1), g.r700(0xF0), 0x100, '+'),
+                                g.Set(slot(2), g.r700(0x2AD), 0x100, '+')], 'observe': [1]},
+    ],
+    'input': [[0, 10], [128, 2], [0, 20], [1, 2], [0, 30]],
+    'tail': 60,
+}
+
+# Not a recipe: Password_DecodeWordList (C673) takes `-c` the glyph table and `-n` the name
+# table as text references (the shipped password menu passes text 9513 and 9514 to
+# PasswordMenu_SetParametersFromScript as -P/-N) and `-d` a first text; it decodes texts
+# d..d+7753 (0x1E49) and writes gGameState->playerName only for one that decodes. With d = 1
+# (port probe) no text passes the 24-glyph length check, so nothing observable changes and
+# only the wrapper is entered; a recipe needs a valid password text, which no shipped text is.
+

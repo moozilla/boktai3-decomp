@@ -306,6 +306,17 @@ export const sceneObservers = {
   ],
   // Scene and story only, for a staged command that leaves the room (a soft reset).
   'staged-scene-v1': [scene, story, entrance],
+  // The debug script selector (src/script/script_selector.c, gTaskLists[4], no destroy
+  // callback): selected index, value and procedure; result0-2 (staged block results: the
+  // script-local flags its procedures clear, read back by a later block).
+  'staged-selector-v1': [
+    scene,
+    { name: 'selectorIndex', task: [4, 0], offset: 0x24, bytes: 4, read: 'readInt32LE' },
+    { name: 'selectorValue', task: [4, 0], offset: 0x1c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'selectorScript', task: [4, 0], offset: 0x20, bytes: 4, read: 'readUInt32LE' },
+    ...Array.from({ length: 3 }, (_, n) => (
+      { name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
+  ],
   // The field message window (gMessageWindow) that MessageWindow_* script setters change.
   'staged-message-window-v1': [
     scene,
