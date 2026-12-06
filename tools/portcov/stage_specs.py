@@ -557,6 +557,14 @@ SPECS['registry-bat'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 
 # pirate-island-guarded-skeleton-outcome at 3875) stop the port at the first target reset
 # (handler 5 mode 1, poll 4067): SceneActorTarget_ApplyResetCommand -> SceneActorRegistry_ResetRoute
 # -> ProximityVolume_TranslateBounds reads out of bounds (a NULL route, as for the Ghosts).
+_CROWS = [(19, 15497), (19, 15495), (19, 15494)]
+SPECS['registry-crows'] = {
+    'checkpoint': '0042', 'prefix': {'recipe': 'pirate-island-guarded-skeleton-outcome', 'poll': 3875},
+    'observer': 'staged-room-actors-v1', 'tail': 300, 'steps': [
+        {'block': actor_messages(_CROWS, 6, 0), 'observe': [1, 30, 60]},       # Crow_BeginScriptedAction
+        {'after': 120, 'block': actor_messages(_CROWS, 1, 0), 'observe': [1]},
+        {'after': 10, 'block': [cmd(0xC12A, k=19), store(2, cmdp(0xE019, 15497))], 'observe': [1, 30, 60]},
+    ]}
 SPECS['registry-skeleton-variants'] = registry_spec(  # Pirate Island 4695: armed (7) and guard (6)
     '0042', [(7, 38642), (6, 43762)], 'pirate-island-guarded-skeleton-outcome', 4195, extra=[(6,), (7,), (8, 0), (8, 1)])
 SPECS['registry-vorn'] = registry_spec(           # White Forest 4095: Vorn and two Mummies
