@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-3,687 functions have no port entry in the ledger.
+3,524 functions have no port entry in the ledger.
 30 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -12,31 +12,31 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 1,585 |
+| needs real play | 1,560 |
 | never called | 750 |
-| near a save | 693 |
+| near a save | 661 |
 | needs a peer or hardware | 352 |
-| stageable | 307 |
+| stageable | 201 |
 
 ## Port entries awaiting ROM agreement
 
-542 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+412 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
 |---|---|---:|---|
 | Bosses | Hresvelgr | 37 | `auto/pilot-hresvelgr-defeat` (37) |
-| Menus, HUD and dialogue | Forging book | 27 | `auto/forging-book-navigation` (27) |
+| Menus, HUD and dialogue | Forging book | 26 | `auto/forging-book-navigation` (26) |
 | Menus, HUD and dialogue | Time result | 21 | `actor/0F87` (19) |
 | Field objects and hazards | Roaming objects (tentative) | 20 | `actor/80E2` (10) |
 | Scene actors and NPCs | Scene actor sequence | 20 | `actor/70B6` (20) |
 | Monsters | Ivy | 18 | `actor/DB8D` (18) |
-| Monsters | Enemy particle | 17 | `auto/reachability-screamer-defeat` (17) |
 | Link and wireless | Link record panel | 16 | `actor/30AC` (16) |
-| Menus, HUD and dialogue | Record menu | 15 | `auto/link-session-record-menu` (14) |
 | Field objects and hazards | Tether actor | 13 | `actor/E00D` (13) |
-| Menus, HUD and dialogue | Message panel | 13 | `auto/lane9-data-cancel` (13) |
-| Effects and presentation | Particle burst effect | 11 | `auto/reachability-coffin-bike-mine` (11) |
+| Effects and presentation | Scene scheduled effect | 10 | `auto/pirate-island-scheduled-effect-teardown` (10) |
+| Scene actors and NPCs | Child group | 10 | `actor/DB8D` (10) |
+| Scene actors and NPCs | State actor kind 086121C4 (tentative) | 10 | `actor/BD3D` (9) |
+| Monsters | Sword | 9 | `actor/DB8D` (9) |
 
 ## Highest-yield groups
 
@@ -49,7 +49,7 @@ Trace the first missing state or caller and record the input that selects it.
 Entries to check include `Player_AddEventFlags` (0813B3AC), `Player_RollModifierBonus` (0813E324), `Player_GetTargetFlag7Bonus` (0813E35C), `Player_GetTargetFlag8Bonus` (0813E374).
 TSV group `needs real play / Player / unattributed`.
 
-### 2. Armor · 64 candidates
+### 2. Armor · 51 candidates
 
 Monsters / Armor. Near a save.
 `auto/dark-castle-outcome` entered `Armor_Create` on both engines with agreement through poll 1,841.
@@ -137,17 +137,7 @@ Recorded GCL procedures `1656`.
 Entries to check include `WirelessGame_GetRoundCount` (080397AC), `WirelessGame_InitDisplayAndLinkCallbacks` (08039834), `WirelessGame_RestartSession` (08039870), `WirelessGameItem_SetRandomArcVelocity` (08039920).
 TSV group `needs a peer or hardware / Wireless game items and display (tentative) / 8D63`.
 
-### 12. Actor Ensure Controller · 30 candidates
-
-Scene actors and NPCs / Actor animation controller (tentative). Near a save.
-`auto/tutorial-1480-otenko-curve` entered `TutorialOtenko_EnsureController` on both engines with agreement through poll 2,244.
-Start with `bank/0086` and reach scene 6595. Route `6595`.
-Use the native menu or story trigger for registry key `8AAB` and record the inputs that select the missing path.
-Recorded GCL procedures `1482`.
-Entries to check include `TutorialOtenkoPalette_BeginFade` (081E34D0), `TutorialOtenkoPalette_UpdateFade` (081E3550), `TutorialOtenkoPalette_UpdateFadeAndNotify` (081E36FC), `TutorialOtenkoPalette_BeginReverseFade` (081E38C4).
-TSV group `near a save / Actor animation controller (tentative) / 8AAB`.
-
-### 13. Player · 30 candidates
+### 12. Player · 30 candidates
 
 Player / Player. Needs real play.
 Closest recorded recipe is `staged/1488`.
@@ -155,7 +145,7 @@ Replay the nearest reached call site `sub_08231EF8` and vary the input or state 
 Entries to check include `Player_UpdateActionFacingSide` (08238238), `Player_SetAnimationIndex` (08238280), `Player_SetTetherMode` (082383D4), `Player_PlayLocalSong` (08238470).
 TSV group `needs real play / Player / staged/1488 at 08231EF8`.
 
-### 14. State actor kind 086121C4 (tentative) · 30 candidates
+### 13. State actor kind 086121C4 (tentative) · 30 candidates
 
 Scene actors and NPCs / State actor kind 086121C4 (tentative). Needs real play.
 Closest recorded recipe is `bank/0000`.
@@ -163,7 +153,7 @@ Replay the nearest reached call site `SceneCharacter_OnStateChange` and vary the
 Entries to check include `StoryCharacter_UpdateAnimation13State` (081C73D0), `StoryCharacter_StartAnimation23State` (081C81A4), `StoryCharacter_UpdateAnimation24State` (081C8254), `StoryCharacter_StartAnimation25State` (081C8310).
 TSV group `needs real play / State actor kind 086121C4 (tentative) / bank/0000 at 081CC610`.
 
-### 15. Axe · 28 candidates
+### 14. Axe · 28 candidates
 
 Monsters / Axe. Near a save.
 `auto/axe-3998-sword-and-orbit` entered `Axe_Create` on both engines with agreement through poll 34,039.
@@ -173,7 +163,7 @@ Recorded GCL procedures `1626`, `1627`.
 Entries to check include `Axe_OnSecondaryColliderContact` (080F757C), `Axe_UpdateTargetWindup` (080F8E68), `Axe_UpdateTargetLunge` (080F8FFC), `Axe_OnAnimationReset` (080F9374).
 TSV group `near a save / Axe / 2D30`.
 
-### 16. Scene Npc · 28 candidates
+### 15. Scene Npc · 28 candidates
 
 Scene actors and NPCs / Scene NPC. Near a save.
 `auto/story-actor-3254-dialogue-advance` entered `Otenko_CreateFromScript` on both engines with agreement through poll 1,589.
@@ -183,15 +173,7 @@ Recorded GCL procedures `1035`, `1676`, `6317`, `6587`, `6615`, `8796`, `8804`.
 Entries to check include `Otenko_UpdateAnimation17` (081CEA54), `Otenko_UpdateAnimation3AtCurrentPosition` (081CEABC), `Otenko_UpdateAnimation20` (081CEB24), `Otenko_UpdateAnimation23` (081CEBB8).
 TSV group `near a save / Scene NPC / BB34`.
 
-### 17. Player cue · 28 candidates
-
-Player / Player cue. Needs real play.
-Closest recorded recipe is `bank/0000`.
-Replay the nearest reached call site `PlayerCue_Dispatch` and vary the input or state guarding the missing path.
-Entries to check include `PlayerCue_UpdateFaceSide` (0814FC54), `Player_UpdateRecoilAction` (08150C5C), `PlayerCue_UpdateAim` (08151484), `PlayerCue_UpdateRunTo` (081516C0).
-TSV group `needs real play / Player cue / bank/0000 at 0815D6B0`.
-
-### 18. Hresvelgr · 25 candidates
+### 16. Hresvelgr · 25 candidates
 
 Bosses / Hresvelgr. Near a save.
 `auto/bank0023-continue` entered `Hresvelgr_Create` on both engines with agreement through poll 1,841.
@@ -201,7 +183,7 @@ Recorded GCL procedures `1681`, `6409`, `12942`.
 Entries to check include `Math_ApproachEighth` (0819AF14), `Hresvelgr_SelectPlayerAnimation` (0819BF34), `Hresvelgr_OnBodyContact` (0819C0D0), `Hresvelgr_BeginDamageReaction` (0819C29C).
 TSV group `near a save / Hresvelgr / C077`.
 
-### 19. Actor graphics and basic states (tentative) · 25 candidates
+### 17. Actor graphics and basic states (tentative) · 25 candidates
 
 Scene actors and NPCs / Actor graphics and basic states (tentative). Needs real play.
 Closest recorded recipe is `auto/count-3247-bat-curtains`.
@@ -209,7 +191,7 @@ Replay the nearest reached call site `SceneActorState_DispatchPhaseHandler` and 
 Entries to check include `sub_08022694` (08022694), `SceneActorState_Acknowledge` (080236C0), `SceneActorState_AdvanceToState1C` (08023770), `SceneActorState_AdvanceToState1E` (0802383C).
 TSV group `needs real play / Actor graphics and basic states (tentative) / auto/count-3247-bat-curtains at 08023D5C`.
 
-### 20. Skeleton · 23 candidates
+### 18. Skeleton · 23 candidates
 
 Monsters / Skeleton. Near a save.
 `auto/skeleton-3232-revival` entered `Skeleton_Create` on both engines with agreement through poll 4,274.
@@ -219,7 +201,7 @@ Recorded GCL procedures `1510`, `1511`, `1512`, `1513`, `1514`, `1515`, `1516`, 
 Entries to check include `SceneActorControl_RestartBehavior57` (080B5724), `Skeleton_BeginStationaryPursuit` (080B57C0), `Skeleton_HandleVisibilityRequest` (080B5AA4), `Skeleton_InitializeCategoryProfile` (080B7350).
 TSV group `near a save / Skeleton / AD03`.
 
-### 21. Wireless Trade Menu · 22 candidates
+### 19. Wireless Trade Menu · 22 candidates
 
 Link and wireless / Wireless trade and selection menu (tentative). Needs a peer or hardware.
 `auto/lane9-rfu-no-adapter` entered `WirelessTradeMenu_Create` on both engines with agreement through poll 2,540.
@@ -229,7 +211,7 @@ Recorded GCL procedures `1658`.
 Entries to check include `WirelessGameMenu_LoadBackground` (080380C4), `WirelessGameMenu_SetStatusPanelState` (08038128), `WirelessGameMenu_SignalStatusPanel` (08038138), `WirelessGameMenu_UpdateHealthIndicators` (08038148).
 TSV group `needs a peer or hardware / Wireless trade and selection menu (tentative) / AF33`.
 
-### 22. Group Objects · 22 candidates
+### 20. Group Objects · 22 candidates
 
 Field objects and hazards / Group objects (tentative). Stageable.
 Closest recorded recipe is `bank/0000`.
@@ -237,7 +219,7 @@ Add a fixture for `E534` with its recorded arguments and assert one of the missi
 Entries to check include `BatFlockBat_Initialize` (0800F9C4), `BatFlockBat_Destroy` (0800FA40), `BatFlockBat_SetFacingAnim` (0800FA5C), `BatFlockBat_UpdateAnimation` (0800FAB8).
 TSV group `stageable / Group objects (tentative) / E534`.
 
-### 23. Actor · 22 candidates
+### 21. Actor · 22 candidates
 
 Scene actors and NPCs / Pooled actor controllers (tentative). Stageable.
 Closest recorded recipe is `bank/0000`.
@@ -245,7 +227,7 @@ Add a fixture for `2D87` with its recorded arguments and assert one of the missi
 Entries to check include `Actor_InitControllerFromScript` (0802CD04), `Actor_UpdateDrawable` (0802CF10), `Actor_PrepareStateUpdate` (0802CF40), `Actor_DispatchActionCallback` (0802CF44).
 TSV group `stageable / Pooled actor controllers (tentative) / 2D87`.
 
-### 24. Grid Attack Actor · 21 candidates
+### 22. Grid Attack Actor · 21 candidates
 
 Scene actors and NPCs / Grid attack actor (tentative). Near a save.
 `auto/nidhoggr-4915-deep-grid` entered `NidhoggrDuel_Create` on both engines with agreement through poll 1,580.
@@ -255,7 +237,15 @@ Recorded GCL procedures `4339`, `4862`, `4918`, `6425`.
 Entries to check include `NidhoggrDuel_OnBodyCollision` (08029904), `NidhoggrDuel_OnDamage` (08029CC0), `NidhoggrDuel_EmitSpriteParticles` (08029EB4), `NidhoggrDuel_UpdateDamageHold` (0802A4F4).
 TSV group `near a save / Grid attack actor (tentative) / 917F`.
 
-### 25. Tagged Scene Npc · 18 candidates
+### 23. Player cue · 20 candidates
+
+Player / Player cue. Needs real play.
+Closest recorded recipe is `bank/0000`.
+Replay the nearest reached call site `PlayerCue_Dispatch` and vary the input or state guarding the missing path.
+Entries to check include `PlayerCue_UpdateAim` (08151484), `PlayerCue_UpdateRunTo` (081516C0), `PlayerCue_UpdateRunOverlay` (0815196C), `Player_UpdateThreePhaseBaseAnimationAction` (08151988).
+TSV group `needs real play / Player cue / bank/0000 at 0815D6B0`.
+
+### 24. Tagged Scene Npc · 18 candidates
 
 Scene actors and NPCs / Tagged scene NPC. Near a save.
 `auto/storage-2538-equipped-guard` entered `Kuro_CreateTagZeroFromScript` on both engines with agreement through poll 2,178.
@@ -265,7 +255,7 @@ Recorded GCL procedures `1790`.
 Entries to check include `Kuro_SetTargetToCurrentPosition` (081D1720), `Kuro_UpdateMode18` (081D174C), `Kuro_UpdateMode19` (081D1778), `Kuro_UpdateMode22` (081D17F8).
 TSV group `near a save / Tagged scene NPC / D774`.
 
-### 26. HealthBurstEffect_Create · 18 candidates
+### 25. HealthBurstEffect_Create · 18 candidates
 
 Effects and presentation / Health burst effect. Needs real play.
 Closest recorded recipe is `bank/0015`.
@@ -273,14 +263,14 @@ Replay the nearest reached call site `SceneHud_FinishPageExit` and vary the inpu
 Entries to check include `FlickerParticle_UpdateSecondaryMotion` (0823511C), `FlickerParticle_StartSecondaryBurst` (08235174), `FlickerParticle_UpdatePool` (08235294), `HealthBurstEffect_UpdateFadeOut` (082352C8).
 TSV group `needs real play / Health burst effect / 08235D68`.
 
-### 27. RFU SDK 1024 · 17 candidates
+### 26. RFU SDK 1024 · 17 candidates
 
 Libraries / RFU SDK 1024. Needs a peer or hardware.
 Exercise the missing send, receive, disconnect, or hardware state with a peer or device fixture.
 Entries to check include `STWI_set_MS_mode` (082440C4), `STWI_send_VersionStatusREQ` (082441E4), `STWI_send_ConfigStatusREQ` (08244250), `STWI_send_DataReadyAndChangeREQ` (08244534).
 TSV group `needs a peer or hardware / RFU SDK 1024 / unattributed`.
 
-### 28. Player · 17 candidates
+### 27. Player · 17 candidates
 
 Player / Player. Needs real play.
 Closest recorded recipe is `bank/0000`.
@@ -288,7 +278,7 @@ Replay the nearest reached call site `Player_UpdateActionModeMovement` and vary 
 Entries to check include `Player_HasRequiredEnergy` (0813F89C), `Player_TickModeParticles` (08141404), `Player_UpdateHeldInteraction` (081432DC), `Player_UpdateHeldEnergyBurst` (08143604).
 TSV group `needs real play / Player / bank/0000 at 0815788C`.
 
-### 29. Scene effect · 17 candidates
+### 28. Scene effect · 17 candidates
 
 Effects and presentation / Scene effect. Needs real play.
 Closest recorded recipe is `staged/382F`.
@@ -296,7 +286,7 @@ Replay the nearest reached call site `SceneEffectQueue_UpdateEffects` and vary t
 Entries to check include `ShadowActor_UpdateTransition` (0819804C), `SceneEffect_UpdateFinishAnimation` (081980FC), `SceneActor_SetSavedPositionOffset` (08198158), `ShadowActor_UpdateThreeStageAction` (081981C8).
 TSV group `needs real play / Scene effect / staged/382F at 08199094`.
 
-### 30. Singleton Slot7 · 16 candidates
+### 29. Singleton Slot7 · 16 candidates
 
 Bosses / Vanargand head. Near a save.
 `auto/vanargand-head-ending-outcome` entered `VanargandHead_Create` on both engines with agreement through poll 4,169.
@@ -306,7 +296,7 @@ Recorded GCL procedures `6313`, `6314`, `6587`.
 Entries to check include `sub_081EEE30` (081EEE30), `sub_081EEEBC` (081EEEBC), `VanargandHead_EnterIdleState` (081EF14C), `VanargandHead_EnterAlternateMovementState` (081EF1F4).
 TSV group `near a save / Vanargand head / 5856`.
 
-### 31. MotionPool_Create · 16 candidates
+### 30. MotionPool_Create · 16 candidates
 
 Scene actors and NPCs / Parameterized motion pool (tentative). Needs real play.
 Closest recorded recipe is `auto/count-3247-bat-curtains`.
@@ -314,13 +304,23 @@ Replay the nearest reached call site `SceneActorState_DispatchPhaseHandler` and 
 Entries to check include `MotionPool_FinishOnResourceContact` (080454C0), `MotionPool_InitializeSlot` (080454C8), `MotionPool_HideSlot` (08045550), `MotionPool_Update` (08045574).
 TSV group `needs real play / Parameterized motion pool (tentative) / 08045704`.
 
-### 32. Sword · 16 candidates
+### 31. Sword · 16 candidates
 
 Monsters / Sword. Needs real play.
 Closest recorded recipe is `staged/DB8D`.
 Replay the nearest reached call site `Sword_InitAttackComponents` and vary the input or state guarding the missing path.
 Entries to check include `ActorPhase_OrbitParent` (080F4B94), `Sword_UpdateHorizontalWaveReturn` (080F4FA8), `Sword_UpdateDepthWaveReturn` (080F508C), `Sword_DecelerateReturn` (080F5170).
 TSV group `needs real play / Sword / staged/DB8D at 080F6F90`.
+
+### 32. Actor Ensure Controller · 15 candidates
+
+Scene actors and NPCs / Actor animation controller (tentative). Near a save.
+`auto/tutorial-1480-otenko-curve` entered `TutorialOtenko_EnsureController` on both engines with agreement through poll 2,244.
+Start with `bank/0086` and reach scene 6595. Route `6595`.
+Use the native menu or story trigger for registry key `8AAB` and record the inputs that select the missing path.
+Recorded GCL procedures `1482`.
+Entries to check include `TutorialOtenkoPalette_UpdateFade` (081E3550), `TutorialOtenko_UpdateScaleGrowth` (081E41B0), `TutorialOtenko_OnControllerIdle` (081E5604), `TutorialOtenko_UpdateAppearanceAnimation` (081E59CC).
+TSV group `near a save / Actor animation controller (tentative) / 8AAB`.
 
 ### 33. ScriptedColliderActor_Create · 15 candidates
 
