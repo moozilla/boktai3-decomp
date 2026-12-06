@@ -272,6 +272,14 @@ SPECS['otenko-interaction'] = {
     'tail': 60,
 }
 
+# The same child with input after the player takes input (settle 800): a one-frame tap of each
+# direction (the facing TutorialOtenko_TryInteraction compares with gGameState+0x85E), then A.
+SPECS['otenko-interaction-input'] = {
+    **SPECS['otenko-interaction'], 'settle': 800,
+    'steps': [{**SPECS['otenko-interaction']['steps'][0], 'observe': [1, 30, 100, 200, 300]}],
+    'input': [r for d in (64, 16, 128, 32, 80, 144, 96, 160) for r in ([d, 1], [0, 5], [1, 2], [0, 30])],
+}
+
 # Not staged: Engine_SoftResetFromScript (138E). On the port the block traps
 # ('unreachable') inside System_ShutdownAndSoftReset; see notes/staged-frontier_2026-12-06.md.
 
