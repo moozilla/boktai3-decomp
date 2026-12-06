@@ -32,16 +32,18 @@ the close, and false in the stage-omitted control (B2). All results below are fr
 
 ## Results (measured)
 
-11 recipes, all ROM match, all credited. Against `coverage/ledger.tsv` at `dac7302fb6`:
-**147 functions newly credited (all in the C progress inventory), 133 of them unentered
-before**; 102 of the 133 are in the frontier class "stageable", the rest in "needs real
+12 recipes, all ROM match, all credited (`yes: outcome:staged-...` with the enforced controls).
+Against `coverage/ledger.tsv` at `dac7302fb6`: **150 functions newly credited (all in the C
+progress inventory), 136 of them unentered before**; 105 of the 136 are in the frontier class
+"stageable", the rest in "needs real
 play" and "near a save" (callees of the staged commands). `build/venv/bin/python
 tools/portcov/stage_gain.py` prints the per-function list.
 
 | Recipe | Frontier groups | Staged and observed | New credit (unentered before) |
 |---|---|---|---:|
 | `staged-player-cues` | 18 ScriptActor cue keys, 650B, 89C6, E9E2, 4A8D, DD0E, 70C6, C3A7 | 18 cues every 40 polls, each checked 1 and 20 polls later (facing from `-d`, parameter from `-e`, completion flag); slot, field and life/energy commands; status queries | 44 (40) |
-| `staged-otenko-controller` | B50D, 69CD, 225B, 3E17, AB9C, 48B3, 3D17, D0CE, 7F67, 7F44, 5276, D169, A3B3 | creates the scripted Otenko controller, then 12 mode/phase commands, each checked 1 and 15 polls later | 29 (29) |
+| `staged-otenko-controller` | B50D, 69CD, 225B, 3E17, AB9C, 48B3, 3D17, D0CE, 7F67, 7F44, 5276, D169, A3B3 | creates the scripted Otenko controller, then 12 mode/phase commands, each checked 1 and 15 polls later | 28 (28) |
+| `staged-otenko-interaction` | A3AA | an interaction child in front of the player: controller mode 1 phase 1, the child updating each frame | 4 (4) |
 | `staged-absent-object-commands` | F0CC, 8153, 90B4, FD86, 435E, 86F3, DB6C, 0E76 | not-found answers of named-object commands (terrain modifiers, triggers, shadow registry, puzzle blocks) | 20 (15) |
 | `staged-save-queries` | 83E7, EBF1, 2572, ED2E, 3E93, 3C48, F11C | equipment, forge book, consumable count, save header | 10 (9) |
 | `staged-scene-queries` | 3062, 7A75, E019, 6790, DFAB, 3215, C46E, B6CE | absent answers of scene object queries | 9 (9) |
@@ -81,16 +83,20 @@ does not return one. The projection never saw them; the observer words did.
    (the key hash 0x7F67). Same class as the null-pointer reads in the staged actor note. The
    recipe passes the resource (0xBB34), as the shipped scripts do.
 
+4. **Soft reset from a script traps the port**: a block running `Engine_SoftResetFromScript`
+   (138E) ends the port run with a wasm `unreachable` inside `System_ShutdownAndSoftReset`
+   (probe, bank 0063, poll 1519). Not run on the ROM; not traced. No recipe.
+
 ## Groups not staged yet, and why
 
 | Group (functions) | State |
 |---|---|
 | E534 bat flock (22) | Creator is never called by shipped scripts (no E534 literal in the GCX body). Commands reach the flock only as kind-10 scene messages (`SceneMessages_RegisterReceiver(queue, id, 10)`), types 0, 1, 2, 11; staging needs a synthesized message script or a `SceneMessages_Send` path from GCL. Observable through a new observer on the task (no fixed pointer). |
 | 2D87 pooled actor controller (22), 7F87 actor pool (6) | `Actor_CreateControllerFromScript` allocates through `ActorPool_AllocObject`; the actors are not in any projection family and have no fixed pointer (pool head behind `gActorPoolManager`, two dereferences). Needs an observer field that follows a pointer chain, or a query command. |
-| A3AA Otenko interaction child (9) | Needs `-t`, `-p` near the player and an A press at the child; position from the probe. Next. |
+| A3AA Otenko interaction child, the rest (5) | Staged (`staged-otenko-interaction`); A presses in front of the child (with each of the four directions first) did not pass `TutorialOtenko_TryInteraction`, so the release and sound-delay handlers stay unentered. The player in bank 0063's room does not move on input at all (position unchanged after presses), so input recipes need another save. |
 | C673 password decode (8) | `Password_DecodeWordList` decodes 7,754 strings from text `-d` with glyph table `-c`; arguments not identified. |
 | 8D5C script selector (4) | Debug selector: `-s` list of (value, procedure); A calls the procedure. Needs a harmless procedure ID and an observable effect. |
-| Actor creators with Destroy/OnDamage left (F41A, 80E2, 01A2, 9066, 55C2, DB8D, 7C62, 4759, 62EB, 166E ...) | Need the actor staged plus play that destroys or hits it; the projection shows them (scene/room families). |
+| Actor creators with Destroy/OnDamage left (F41A, 80E2, 01A2, 9066, 55C2, DB8D, 7C62, 4759, 62EB, 166E ...) | Need the actor staged plus play that destroys or hits it, in a room where the player moves. A Roaming Object (F41A) created with `chara` in bank 0063 enters its creator, init and update functions but is in no projection family, so it needs an observer too. `stage_recipe.py` supports `expect: 'actors'` (an `expectedOutcome` of the projection's actor list) for actors the projection lists. |
 | Void commands on absent objects (LightFixture, MovingPlatform, SceneActorRegistry/Script, FloorTrap, Tile, CoffinBike, VanargandHead, DisplayTrack, ...) | Entering them in an empty room observes nothing; they need the room that has the object (e.g. the save where their procedures run). |
 | Sound (4ED4, 3EA2, 4CBB, 3ED0, E6CA), camera (C15E, 619C, 75B7), palette (686E, 6487), solar flags (4B57, 4B39) | Effects on m4a players, the camera and IWRAM flags; need observer fields for them (`gActiveCamera` is in IWRAM). |
 
