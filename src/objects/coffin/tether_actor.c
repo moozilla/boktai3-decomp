@@ -6,7 +6,6 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "engine/math/monster_particle_random.h"
-#include "monsters/armor/armor_decision_ops.h"
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
@@ -1348,30 +1347,22 @@ u8 TetherActor_GetRequestMode(void)
     return p->requestMode;
 }
 
-/* Keep the existing pinned offset calculations: direct member addresses change allocation. */
-
 void TetherActor_BeginDirectedState(struct ContactPosition *position)
 {
-    struct TetherActor *actor = gTetherActor;
-    if (actor) {
-        struct TetherActor *savedActor;
-        s32 dx;
-        s32 dz;
-        actor->directedTarget = *position;
-        TetherActor_SetState(actor, 15);
-        savedActor = gTetherActor;
-        savedActor->directedStep = 16;
-        {
-            struct Player *player = gPlayers[0];
-            ARMOR_CAPTURE_COMPONENT_DELTA(dx, player->position.x, savedActor->directedTarget.x);
-            dz = player->position.z - savedActor->directedTarget.z;
-        }
+    if (gTetherActor) {
+        s32 dx, dz;
+        gTetherActor->directedTarget = *position;
+        TetherActor_SetState(gTetherActor, 15);
+        gTetherActor->directedStep = 16;
+        dx = gPlayers[0]->position.x - gTetherActor->directedTarget.x;
+        dz = gPlayers[0]->position.z - gTetherActor->directedTarget.z;
         if (dx || dz) {
             s32 angle = ((Math_Atan2(dx, dz) + 16) & 255) >> 5;
             gTetherActor->directedHeading = (angle + 7) & 7;
         } else {
-            savedActor->directedHeading =
-                ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 7;
+            u16 sample = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
+            u16 heading = sample & 7;
+            gTetherActor->directedHeading = heading;
         }
         gTetherActor->directedTimer = 29;
     }

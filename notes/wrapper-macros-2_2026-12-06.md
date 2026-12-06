@@ -1,0 +1,91 @@
+# One-statement wrapper macros, second pass (2026-12-06)
+
+Tags: #matching #concessions #scope
+
+Lane `claude/wk-macros2`, branched from `main` at dcdbb1da92. Follow-up of
+[wrapper macros](wrapper-macros_2026-12-06.md): the ten single-use statement wrappers left
+(28 `single-use-macro` errors; plus the 2 `gSceneLinkList` volatiles, left alone).
+`tools/concessions.py` at the start: **30 errors**.
+
+Drafts and variant specs are in `build/scope/drafts/` of this worktree (not committed; the
+predecessor's are copied to `build/scope/pred/`). Variants are made with
+`build/scope/drafts/mkvar.py BASE.c PREFIX SPEC.py` (SPEC: `V = {name: [(old, new), ...]}`).
+
+## scope fix: a failed preprocessor printed the whole unit
+
+Cause found: the variant the predecessor hit did not fail in agbcc but in cpp (a macro error).
+`build.sh` printed a failed command's stdout, which for cpp is the whole preprocessed unit
+(2,145 lines for FlickerParticle's small unit, ~1.6M for a big one), and `try` showed the cpp
+command line instead of the error. Now `scope.run_cpp` runs the preprocessor with a timeout
+(`SCOPE_CPP_TIMEOUT`, 60 s) and exits with at most 15 `FILE:LINE: error: text` lines; `try`
+prints `compile fails: line 16: error: too few arguments ...`. agbcc compiles (one-shot and the
+fork server) stop after `SCOPE_COMPILE_TIMEOUT` (300 s); a dead fork server is a failed variant
+in `try`, not a traceback. `build.sh` prints a failed command's stdout only up to 40 lines.
+Test: `tests/test_scope_cpp_failure.py`.
+
+## Per macro
+
+### FLICKER_CAPTURE_LOOKUP (FlickerParticle_StartSecondaryBurst)
+
+Natural rewrite (`s->particles[i].field` throughout, no cursor/offset/union; loop strength
+reduction recreates the ROM's two induction pointers exactly): 14/14 (`fl_n1.c`). With the
+random helper taking an index pointer as the matched sibling HealthRestoreEffect does
+(`NextRandom(gRandomTable, &gRandomIndex, 1023)`): **15 ROM / 17 draft, shape 14**
+(`f2_idxptr.c`): mask in sl and sine in sb
+come out right. What is left: the `& 255` constant is hoisted in loop pass 2
+(`26 x 2 x 2 >= 94`) and takes r8 (priority 561) from `gRandomTable` (5 refs / 192, 520).
+The ROM keeps 255 in the loop and gives r8 to the table, set after the two induction
+registers (so the ROM hoists the table in pass 2, or sets it after them).
+`AGBCC_NOMOVE=163` (255) alone: worse (the freed register goes to gRandomIndex's address and a
+third induction pointer). `AGBCC_NOMOVE=91,163`: same.
+Tried (all worse or same): local mask/sine/table in every order, `u8`/`u32`/`u16`/`s16`
+angle, `(u8)` casts and `% 256` for the index masks, helper parameter order, expression macro,
+helper reading the global table, `u16` return, a velocity temporary, a particle pointer, a
+`do { } while (++i < 8)` loop.
+
+### LUN_READ_CONTACT_FLAG (Lun_HandlePlayerContact)
+
+Mechanism (confirmed): the ROM's `phase` (r7 = 2) is not known to cse2 as 2 when the first
+site's `context->flags3D4 |= 2` is compiled, so the apply keeps its own `movs r2, #2`. The macro
+reassigns `phase` with the dead read, which is what hides the equivalence. With
+`if (Lun_ReadContextFlags(actor, phase)) DEBUG_PRINT();` at both sites (5/5), cse2 follows the
+extended block from the abs() at insn 192 through the ternary (path `200A 538A`) and replaces the
+constant by `phase` at site 1 only. Simplification found: `Lun_SetContextFlags(context, &mask)`
+is not needed: `u16 mask = 2; context->flags3D4 |= mask;` gives the same 5/5; plain `|= 2` is
+6/6 (the ROM sets the constant before the field address). Tried (same 5/5): read helper with
+`u32` mask, `!= 0`, `u8`/`bool32` return; `phase` typed u32/s32/u16/s16/s8;
+`Lun_SetState(actor, 0, phase, 0)`. if/else or if/return instead of the `while`: 28-29.
+Plain `phase = Lun_ReadContextFlags(...)` (any type): 41/47 (an `=2` pseudo goes global and
+takes r8).
+
+### VORN_CENTER_COORDINATE (Vorn_SelectReachableEscapeCell): MATCH, commit 05960ad194
+
+The fix was not at the z store. `Vorn_TryRoute` written with the route test nested
+(`if (Nav_IsPositionInMesh(...)) { s32 result = Terrain_ApplyBlocked(...); if (result) {...
+return 1; } } ClearBits; return 0;`) changes the block's local quantity count, and the cell
+center goes through the shared `SceneActorChase_CellCenter` (scene_actor_chase_shared.h)
+instead of the file's own `Vorn_CellCenter`/`Vorn_WriteHeight`/`Vorn_HeightFromAttributes`.
+Lesson: the trick compensated for structure elsewhere in the same function.
+
+### ARMOR_CAPTURE_COMPONENT_DELTA (TetherActor_BeginDirectedState): MATCH
+
+Plain `gTetherActor->` everywhere (no `actor`/`savedActor` locals): 24/24, `dx` (3 refs, live
+11, 2727) loses r3 to the actor reloaded after `TetherActor_SetState` (5 refs, live 33-34,
+~3000). `AGBCC_PRI=dx:+400` MATCHes, so the ROM had the actor's live length at 37 or more
+(`scope.py FILE.c life 35`: its live range runs through the random branch). The random branch
+written in two steps lengthens it to 37:
+`u16 sample = ParticleRandom_ReadDirectSample(...); u16 heading = sample & 7;
+gTetherActor->directedHeading = heading;` MATCH. (`u8`/`s16 heading` and `sample &= 7` also
+match; one `u16 sample` local alone is 35, `u32 sample` 35, `s16 sample` changes code.)
+Tried before: savedActor locals, a player local, `!= 0` tests, angle temporaries, s16/u16/u32
+dx, a `gRandomTable` parameter (3/3: table loaded early, which blocks r3), inline index forms.
+The macro is removed from `armor_decision_ops.h`; tether_actor.c no longer includes it.
+
+## Hand-off
+
+* Done and pushed: scope cpp/compile fix (+ test), VORN_CENTER_COORDINATE, ARMOR_CAPTURE_COMPONENT_DELTA.
+* `tools/concessions.py`: 30 errors at start, 27 now.
+* Next: SCALE_AXIS (Skeleton_BeginKnockedFlight), then the rewrites (SERIAL_QUEUE_TAIL,
+  NAV_MESH_GET_NODE, SET_CHILD_SCRIPT, DUST_SAMPLE_ADDRESS, PALETTE_EXTRACT_CHANNEL), then back
+  to Flicker and Lun. Idea from Tether: extend the losing value's rival's live range with an
+  extra step in a later branch (check with `scope.py FILE.c life N`).
