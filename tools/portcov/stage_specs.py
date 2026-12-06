@@ -502,7 +502,7 @@ def registry_steps(actors, extra=(), restore=True, movement=True):
         {'after': 60, 'block': [cmd(SCENE_ACTOR_RESET)], 'observe': [1, 30, 60]},
         {'after': 90, 'block': [cmd(SCENE_ACTOR_IDLE)], 'observe': [1, 30, 60]},
         {'after': 90, 'block': [store(0, cmdp(0xE019, a)), store(1, cmdp(0x6790, b)),   # TestScriptActorLiving/Present
-                                *([cmd(0x60FB, n=a, d=1), cmd(0x4E22, d=1)] if movement else []),
+                                *([cmd(0x60FB, n=a, d=int(movement)), cmd(0x4E22, d=int(movement))] if movement is not False else []),
                                 cmd(0xC1F2, n=b)],
          'observe': [1, 30, 60]},
         {'after': 90, 'block': msg(1, 0), 'observe': [1]},
@@ -526,9 +526,14 @@ SPECS['registry-ghoul'] = {
 SPECS['registry-ghosts'] = {
     'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 6440},
     'observer': 'staged-room-actors-v1',
-    'steps': registry_steps([(0x17, 40675), (0x17, 40674)], extra=[(6, 0), (7, 0), (7, 1)], restore=False),
+    'steps': registry_steps([(0x17, 40675), (0x17, 40674)], extra=[(6, 0), (7, 0), (7, 1)]),
     'tail': 300,
 }
+# Handler 0 on the Ghosts (RestoreActorDefaults -> ResetRouteAndColliders) calls
+# Path_GetPointPositionById with route ids 248 and 104 (never set by their init) in a room with
+# 5 routes: Path_GetDefinition returns NULL and Path_GetPointData reads NULL->pointOffset, the
+# BIOS open-bus halfword E55E on the GBA, so both Ghosts read their position at routes + E55E
+# (0203EC66). The port reads the same since the BIOS open-bus model (notes/port-differences-3).
 
 
 def registry_spec(checkpoint, actors, prefix=None, poll=None, extra=(), restore=True, settle=120, movement=True):
@@ -549,22 +554,22 @@ SPECS['registry-skeletons'] = registry_spec(       # Lifeless Town 3232, two Ske
 SPECS['registry-slimes'] = registry_spec('0047', [(22, 29334), (22, 29333), (22, 29332)])  # saved room 4587
 SPECS['registry-luns'] = registry_spec('0039', [(17, 40676), (17, 40666), (17, 40656)], extra=[(6, 0)])
 SPECS['registry-octopuses'] = registry_spec('0044', [(14, 56492), (14, 56482), (14, 56472)])
-# The Bat without the movement-mode setters (60FB/4E22): with them the port stops in
-# SceneActorState_InvokePrimaryPhaseCallback -> SceneActorBehavior_DispatchPrimaryOrEnterState2
-# -> Callback_InvokeActor on a NULL callback (poll 2450), the NULL-call class.
+# The Bat without the movement-mode setters (60FB/4E22). Both put a non-chase actor in a chase
+# state whose callback index is past the Bat's table: SceneActorBehavior_DispatchPrimaryOrEnterState2
+# calls 0000000C (mode 1) or 00000004 (mode 0), the BIOS's exception vectors. The ROM never polls
+# input again (mGBA's HLE BIOS reboots the cartridge some 25 times a frame); the port stops with
+# "call into the BIOS region" (tools/portcov/tests/bat_movement_crash.mjs).
 SPECS['registry-bat'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 0)], movement=False)
-# Not a recipe: the Crows of Pirate Island 4683 (category 19, ids 15497/15495/15494, prefix
-# pirate-island-guarded-skeleton-outcome at 3875) stop the port at the first target reset
-# (handler 5 mode 1, poll 4067): SceneActorTarget_ApplyResetCommand -> SceneActorRegistry_ResetRoute
-# -> ProximityVolume_TranslateBounds reads out of bounds (a NULL route, as for the Ghosts).
+SPECS['registry-bat-movement'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 0)])  # the crash
+# The Crows of Pirate Island 4683 (category 19, ids 15497/15495/15494, prefix
+# pirate-island-guarded-skeleton-outcome at 3875). Their target reset (handler 5) runs
+# SceneActorRegistry_ResetRoute -> ProximityVolume_TranslateBounds on group.route, which a Crow
+# does not have: FFFFFFFF, 003DAB64 and 00113024 (the same on both engines). The GBA drops the
+# stores (BIOS, unmapped); the port trapped on the halfword store at FFFFFFFF until accesses
+# were GBA-aligned and member offsets wrapped (port/core/align.py, notes/port-differences-3).
 _CROWS = [(19, 15497), (19, 15495), (19, 15494)]
-SPECS['registry-crows'] = {
-    'checkpoint': '0042', 'prefix': {'recipe': 'pirate-island-guarded-skeleton-outcome', 'poll': 3875},
-    'observer': 'staged-room-actors-v1', 'tail': 300, 'steps': [
-        {'block': actor_messages(_CROWS, 6, 0), 'observe': [1, 30, 60]},       # Crow_BeginScriptedAction
-        {'after': 120, 'block': actor_messages(_CROWS, 1, 0), 'observe': [1]},
-        {'after': 10, 'block': [cmd(0xC12A, k=19), store(2, cmdp(0xE019, 15497))], 'observe': [1, 30, 60]},
-    ]}
+SPECS['registry-crows'] = registry_spec('0042', _CROWS, 'pirate-island-guarded-skeleton-outcome', 3875,
+                                        extra=[(6, 0)])  # 6: Crow_BeginScriptedAction
 SPECS['registry-skeleton-variants'] = registry_spec(  # Pirate Island 4695: armed (7) and guard (6)
     '0042', [(7, 38642), (6, 43762)], 'pirate-island-guarded-skeleton-outcome', 4195, extra=[(6,), (7,), (8, 0), (8, 1)])
 SPECS['registry-vorn'] = registry_spec(           # White Forest 4095: Vorn and two Mummies
@@ -572,10 +577,191 @@ SPECS['registry-vorn'] = registry_spec(           # White Forest 4095: Vorn and 
 SPECS['registry-tentacle'] = registry_spec('0024', [(9, 7761)], 'pilot-ancient-tree-coffin', 2020)
 SPECS['registry-mimic'] = registry_spec('0042', [(10, 26411)], 'reachability-screamer-defeat', 2560)
 
-# Not staged on the Ghosts: restore inactive defaults (handler 0). RestoreActorDefaults ->
-# ResetRouteAndColliders calls Path_GetPointPositionById with the Ghosts' route ids 248 and 104
-# (never set by their init) in a room with 5 routes: Path_GetDefinition returns NULL and
-# Path_GetPointData reads NULL->pointOffset. The ROM reads the BIOS there, the port 0, so the
-# port puts Ghost 40675 at its room's first route point (x 5 cells) and the ROM at 0: the
-# first difference, poll 7012 of the earlier draft (notes/staged-frontier-3_2026-12-06.md).
 
+# Script menus and panels with the settings a shipped script passes (tools/assets/gcx.py dis):
+# TimeResult (proc 1213: -A category, -l left, -r right, -e proc 7720), OptionMenu (F86E,
+# proc 1434's chara without callbacks), the results screen (proc 1467: 6A0F -e proc 1432,
+# then 1C82), TextSequence (proc 6597: -t text 9968 -c text 9969) and the Dark Generator panel
+# (-r 100 -a 10800,1000,proc 1004 -p 0 -e proc 1006, as shipped). The script prompt (A67B,
+# settings CC8D) and the password display (2C8A, settings 6E11) have no shipped caller; they
+# get synthesized text settings (without them they read a NULL script pc and spin). One object
+# per block, 40 polls apart, then a scene restart that runs every destroy callback.
+_MENUS = {
+    'time-result': [chara(0x0F87, 0x7040, A=0, l=1000, r=2000, e=g.Proc(0x1E28))],
+    'option-menu': [chara(0xF86E, 0x7041)],
+    'result-screen': [cmd(0x6A0F, e=g.Proc(0x598)), chara(0x1C82, 0x7042)],
+    'text-sequence': [chara(0x4DDF, 0x7043, t=g.Text(9968), c=g.Text(9969))],
+    'dark-generator': [chara(0xB3D1, 0x7044, r=100, a=[10800, 1000, g.Proc(0x3EC)], p=0, e=g.Proc(0x3EE))],
+    # p=0: with the description shown, ScriptPrompt_ResetDisplay copies the -t title into a
+    # 32-byte stack buffer without a bound; the long text 9969 overruns it and the ROM returns
+    # to 7802BE02 (the port's wasm stack survives it).
+    'script-prompt': [cmd(0xCC8D, m=g.Text(9968), t=g.Text(9969), p=0), chara(0xA67B, 0x7045)],
+    'password-display': [cmd(0x6E11, c=g.Text(9968), d=g.Text(9969), e=0), chara(0x2C8A, 0x7046)],
+}
+
+
+def menu_spec(names, restart_after=60):
+    steps = [{'after': 0 if i == 0 else 40, 'block': _MENUS[n], 'observe': [1, 20]} for i, n in enumerate(names)]
+    steps.append({'after': restart_after, 'block': [g.Cmd(RESTART)], 'observe': [1]})
+    return {'checkpoint': QUIET, 'observer': 'staged-menu-destroys-v1', 'steps': steps, 'tail': 200}
+
+
+for _name in _MENUS:
+    SPECS[f'menu-{_name}'] = menu_spec([_name])
+# TextSequence registers TextSequence_ReturnZero as its destroy callback; TextSequence_OnDestroy
+# is phase 4 of its phase table (gUnk_0824FCA4) and no code sets phase 4, so it cannot run.
+# The script prompt has its own recipe (menu-script-prompt).
+SPECS['menu-destroys'] = menu_spec([n for n in _MENUS if n not in ('text-sequence', 'script-prompt')])
+
+# The scene effect schedule (778B, as procs 39725/41924 create it), one entry added with the
+# options procedure 1240 passes to FD6B (id hash ECFA), then removed by id (9700, no shipped
+# caller): the occupied mask goes 0 -> 1 -> 0; a scene restart then destroys schedule and pool.
+SPECS['effect-schedule-remove'] = {
+    'checkpoint': QUIET, 'observer': 'staged-panels-v1', 'tail': 120, 'steps': [
+        {'block': [chara(0x778B, 0x7050),
+                   cmd(0xFD6B, p=[_PX, _PY, _PZ + 200], n=g.Hash(0xECFA), d=1, a=[40, 128, 60],
+                       f=[2, 70, 70], t=120)], 'observe': [1, 30]},
+        {'after': 60, 'block': [cmd(0x9700, n=g.Hash(0xECFA))], 'observe': [1]},
+        {'after': 60, 'block': [g.Cmd(RESTART)], 'observe': [1]},   # destroys schedule and pool
+    ]}
+
+# The revive path: item 0x26 added (305A), life and its maximum set to 1 (C3A7; the player's
+# own update puts the maximum back to 410 a few polls later), then a plasma cannon west of the
+# player and the pooled actor controller (2D87) east of it. The cannon alone did not hit in 400
+# polls; the controller's shots bring life to 0 near poll 1990, and with item 0x26 held
+# PlayerContact_ApplyTerrainDamage removes it and creates the Health Restore effect, which
+# refills life to 410 (close at 2240 with the effect still live).
+SPECS['revive'] = {
+    'checkpoint': QUIET, 'observer': 'staged-revive-v1', 'tail': 700, 'steps': [
+        {'block': [cmd(0x305A, i=0x26), cmd(0xC3A7, l=1, e=150)], 'observe': [1]},
+        {'after': 20, 'block': [chara(0x01A2, 0x7060, p=[_PX - 400, _PY, _PZ], d=0, g=2, z=[256, 0]),
+                                cmd(0x2D87, n=0x7003, p=[_PX + 100, _PY, _PZ], l=1000)],
+         'observe': [1, 100, 200, 300, 400, 500, 600]},
+    ]}
+
+
+# Scene NPC states selected by kind-5 scene messages. Packet_QueueFromScript (DDD0: -n receiver
+# name, -k kind, -f reserved, -a command, -p args) queues one message the way shipped procedures
+# do (procedures 1843-1845 to Otenko 9CFE, procedure 1789's caller to Kuro 51E2);
+# Otenko_DispatchCommands / Kuro_DispatchCutsceneCommands turn the command byte into a command
+# state, whose handler selects an animation state (nextState). staged-scene-npc-v1 follows
+# gSceneNpc, the last scene NPC that BB34 created.
+def npc_message(name, command, *args):
+    kw = {'n': name, 'k': 5, 'f': 0, 'a': command}
+    if args:
+        kw['p'] = list(args)
+    return cmd(0xDDD0, **kw)
+
+
+OTENKO, KURO = 0x9CFE, 0x51E2
+
+
+def npc_spec(checkpoint, messages, prefix=None, poll=None, spacing=90, settle=120, tail=120,
+             observe=(1, 30, 60), create=None):
+    """One message every `spacing` polls; result{n % 2} = 0x100 * (n + 1) + the DDD0 result (0 when
+    queued). `create`: statements of a first block (an NPC to send the messages to)."""
+    steps = [{'after': 0 if n == 0 else spacing, 'observe': list(observe),
+              'block': [store(n % 2, npc_message(name, command, *args), offset=0x100 * (n + 1))]}
+             for n, (name, command, *args) in enumerate(messages)]
+    if create:
+        steps = [{'block': create, 'observe': [1, 30]}, {**steps[0], 'after': 60}, *steps[1:]]
+    spec = {'checkpoint': checkpoint, 'observer': 'staged-scene-npc-v1', 'settle': settle, 'tail': tail,
+            'steps': steps}
+    if prefix:
+        spec['prefix'] = {'recipe': prefix, 'poll': poll}
+    return spec
+
+
+
+# Otenko (9CFE, following the player in bank 0000, scene 2201) through the command states no
+# shipped cutscene selects for it (cutscenes send it 0, 3, 4, 8, 9, 11, 12, 14, 18-21, 25, 36,
+# 64 and 66): 10 TransitionFade (state 0x13 -> animation 0x11), 17 DashSlide (0x17 -> 0x14),
+# 22 (0x1C -> 0x19), 23 TurnInPlace (0x1D -> 0x1A), 21 RisingToTerrain (0x1B -> 0x18, shipped
+# only in cutscene 107), 65 BlinkWithCallback (0x1F -> 0x1C), 67 BlinkOut (0x21 -> 0x1E). The
+# blink-out hides Otenko (display flag 0x100), after which no animation state changes, so it
+# goes last; ParticleDisappearance (20, shipped in cutscenes 141 and 143) also ends hidden and
+# has its own recipe.
+SPECS['npc-otenko-states'] = npc_spec('0000', [
+    (OTENKO, 10), (OTENKO, 17, 2, 10), (OTENKO, 22), (OTENKO, 23, 4), (OTENKO, 21), (OTENKO, 65),
+    (OTENKO, 67)], observe=(1, 30, 60))
+# The transition fade (command 10) left to finish (between 150 and 200 polls: the effect is
+# destroyed and Otenko returns to command state 0, hidden idle), then the generic one-shot
+# commands 6 (command state 4) and 7 (state 5), which no shipped cutscene sends to Otenko.
+SPECS['npc-otenko-fade'] = npc_spec('0000', [(OTENKO, 10), (OTENKO, 6), (OTENKO, 7)], spacing=250,
+                                    observe=(1, 100, 200))
+SPECS['npc-otenko-disappearance'] =npc_spec('0000', [(OTENKO, 20)], observe=(1, 60, 130, 200, 300, 400),
+                                             tail=500)
+
+
+# The projected Otenko (0xBB34, created with -K 1 by procedure 6316 in the best ending's Coffin
+# Bike scene 6323, where the scrolling tilemap panel is gSceneCamera; effect.attached set):
+# command 1 to an attached Otenko selects command state 0x23 (Otenko_UpdateState32 ->
+# animation 0x20, Otenko_UpdateProjectedIdle), command 0 state 0x22 (Otenko_UpdateState31); no
+# shipped cutscene sends 0 or 1 to 0xBB34. Ordinary play to the scene first
+# (vanargand-head-ending-outcome, Otenko created at poll 2459). Created in bank 0000 instead,
+# EnterProjectedIdle reads a NULL gSceneCamera (ROM x 25922, port 1344: the BIOS-read class).
+SPECS['npc-otenko-projected'] = npc_spec('0084', [(0xBB34, 1, 2), (0xBB34, 0), (0xBB34, 1, 6)],
+                                         prefix='vanargand-head-ending-outcome', poll=2600)
+
+# Kuro (D774, Kuro_CreateTagZeroFromScript, as procedure 1789 creates 51E2) next to the player
+# in bank 0000, then the Kuro commands no shipped script sends (the Kuro procedure sends 0, 3,
+# 4 and 40): 37 (state 18 -> animation 0x0F), 39 (19 -> 0x10), 42 jump to a lower target (22 -> 0x13;
+# a level target makes Kuro_UpdateJumpToTarget divide by a zero duration, see the stage-6 note),
+# 43 arc move from a start to a target over a duration (23 -> 0x14), 44 palette oscillation
+# (24 -> 0x15) and 45 (25 -> 0x16); then 36, a walk to a position (state 2 -> animation 3,
+# sub_081D1A8C), which shipped scripts send only to other NPCs. The newest actor (head*) is Kuro.
+SPECS['npc-kuro-states'] = npc_spec('0000', [
+    (KURO, 37), (KURO, 39), (KURO, 42, 1344, 192, 1100), (KURO, 43, 1344, 256, 1100, 1400, 256, 1000, 40),
+    (KURO, 44), (KURO, 45), (KURO, 36, 1300, 256, 1000)], create=[cmd(0xD774, n=KURO, p=[1376, 256, 1024], d=64, i=0)])
+
+# The scripted Otenko controller's motion phases (TutorialOtenko_UpdateMotionPhase, table
+# 08613CF4, mode 2) that the 'otenko-controller' recipe did not reach:
+# TutorialOtenko_ConfigureFromScript (5B01, the boot tutorial's settings: resource 9D13,
+# -p 60,140,0) with -s 1, 2, 3 and 4 selects phases 1 (appearance), 2 (compact entry),
+# 3 (projected entry) and 5 (shadowed rest); a reverse fade (7F44) left to finish its fifty
+# updates moves to phase 13 (notifying).
+SPECS['otenko-motion-phases'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-otenko-v1',
+    'steps': [
+        {'block': [store(0, cmdp(0xB50D))], 'observe': [1]},
+        *[{'after': 20 if n == 1 else 90, 'observe': [1, 30, 60],
+           'block': [cmdp(0x5B01, 0x9D13, p=[60, 140, 0], A=0, s=n)]} for n in (1, 2, 3, 4)],
+        {'after': 90, 'block': [cmdp(0x7F44, 0xBB34)], 'observe': [1, 30, 60, 90, 120]},
+    ],
+    'tail': 200,
+}
+
+# A story character (8EA3 SceneCharacter_PlaceFromScript, kind -k) next to the player in bank
+# 0000, then the kind-5 commands SceneNpc_DispatchCutsceneCommands maps to one command state each
+# whose handler or animation (tables 08612344 and 086121C4) no recipe enters. The manager's
+# newest actor (head*) is the character.
+STORY = 0x7111
+_STORY_COMMANDS = [6, 7, 29, 32, 33, 35, 38, 50, 51, 59, 61, 65, 85, 86, 87, 88, 89, 90, 91, 93, 94, 95,
+                   102, 105]
+SPECS['npc-story-states'] = npc_spec('0000', [(STORY, c) for c in _STORY_COMMANDS], spacing=60,
+                                     observe=(1, 30), create=[cmd(0x8EA3, n=STORY, k=9, p=[1376, 256, 1024], d=64, i=0)])
+
+# The kind-dependent commands: a story character of each kind is placed (head* follows the
+# newest), then the commands whose command state depends on the kind: kind 28: 26 (state 80),
+# 83 (81), 74 (82); kind 29: 27 (88); kind 5: 31 (39); kind 15: 40 (46); kind 27: 74 (59).
+_KINDS = [(28, [26, 83, (74, 2, 10)]), (29, [27]), (5, [31]), (15, [40]), (27, [(74, 2, 10)])]
+SPECS['npc-story-kinds'] = {
+    'checkpoint': '0000', 'observer': 'staged-scene-npc-v1', 'tail': 120, 'steps': [
+        step for n, (kind, commands) in enumerate(_KINDS) for step in [
+            {'after': 0 if n == 0 else 60, 'observe': [1, 30],
+             'block': [cmd(0x8EA3, n=0x7120 + kind, k=kind, p=[1376, 256, 1024 + 32 * n], d=64, i=0)]},
+            *[{'after': 60, 'observe': [1, 30],
+               'block': [store(0, npc_message(0x7120 + kind, *(c if isinstance(c, tuple) else (c,))),
+                               offset=0x100 * (n + 1))]} for c in commands]]]}
+
+# The same characters restarted by SceneCharacter_CommandFromScript (F9D7 -n NAME -i behavior,
+# shipped twice): -i 5 StoryCharacter_SimpleStep (kind 28), -i 6 StoryCharacter_UpdateTargetTurn
+# (kind 29 only), -i 8 StoryCharacter_StartKind5Animation9AndAttach (kind 5) and
+# StoryCharacter_StartAndMaybeFinishAnim (kind 27), -i 4 Actor_OnConfiguredAnimationUpdate (kind 15).
+SPECS['npc-story-restarts'] = {
+    **SPECS['npc-story-kinds'],
+    'steps': SPECS['npc-story-kinds']['steps'] + [
+        {'after': 60, 'observe': [1, 30], 'block': [store(1, cmd(0xF9D7, n=0x7120 + kind, i=behavior))]}
+        for kind, behavior in ((28, 5), (29, 6), (5, 8), (27, 8), (15, 4))],
+}

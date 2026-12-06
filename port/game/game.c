@@ -19,45 +19,19 @@ static int reset_pending;
 static uint32_t solar_level = 232; /* the hardware model's default: no sunlight */
 static uint8_t save_stage[HW_SAVE_MAX];
 
-#if defined(__wasm__)
-/* A load from the protected GBA BIOS region returns the last opcode fetched
- * from the BIOS: E55EC002 once an interrupt has returned through it, E3A02004
- * after a system call (mGBA's HLE BIOS, src/gba/bios.c and memory.c; measured
- * through NULL on the ROM, notes/port-differences-2_2026-12-06.md). The
- * original reads through null pointers in rare paths: a scene actor without a
- * home route reads its route point's node (address 4) and attributes (6); the
- * soft reset's RFU stop path reads gSTWIStatus fields up to address 2C.
- *
- * The port fills the first BIOS_WINDOW_WORDS words with the after-interrupt
- * word at every interrupt return, so a null store there is dropped by the
- * next one, as the GBA drops it at once. The after-call word is not modelled:
- * the SDK calls (CpuSet, Div, ...) are port functions with no common entry, so
- * a null read right after one, before the next interrupt, sees E55EC002 where
- * the GBA sees E3A02004. Reads beyond the window see zero. The RFU timer waits
- * that a modelled timerSelect would turn into unused I/O are handled in C
- * under UBFIX (a NULL gSTWIStatus selects timer 0). The port's wasm stack
- * starts at address 0 (--stack-first) and never grows down that far. */
-#define BIOS_AFTER_IRQ 0xE55EC002u
-#define BIOS_WINDOW_WORDS 16 /* addresses 00-3F */
-static uint32_t *volatile bios_window; /* address 0, hidden from the optimizer */
-static void bios_open_bus(uint32_t word)
-{
-    uint32_t *window = bios_window;
-    for (unsigned i = 0; i < BIOS_WINDOW_WORDS; ++i) window[i] = word;
-}
-#else
-#define BIOS_AFTER_IRQ 0u
-static void bios_open_bus(uint32_t word) { (void)word; }
-#endif
-
 static int invoke(void *context, uint32_t address)
 {
     (void)context;
+    /* The BIOS dispatcher leaves the CPU's BIOS latch at E25EF004 while the
+     * handler runs and E55EC002 once it has returned (core/memory.c). The port
+     * models only the second: with HBlank interrupts on, switching the 16 KiB
+     * window twice per interrupt cost ~500 rewrites per frame, and no handler
+     * is known to read through NULL. */
     if (port_code_invoke(address) < 0) {
         port_host_fatal("interrupt handler at unknown address", address);
         __builtin_trap();
     }
-    bios_open_bus(BIOS_AFTER_IRQ);
+    port_bios_open_bus(PORT_BIOS_AFTER_IRQ);
     return 0;
 }
 
@@ -163,6 +137,7 @@ int port_game_run(uint32_t save_size)
     port_devices_init(NULL, NULL);
     port_devices_set_game(invoke, frame, NULL);
     port_devices_hardware()->host.reset = soft_reset;
+    hw_open_bus = port_bios_open_bus;
     hw_set_solar(port_devices_hardware(), solar_level);
     /* AgbMain's Eeprom_SetCapacity(64) keeps a save already configured. */
     hw_save_configure(port_devices_hardware(), HW_SAVE_EEPROM_8K);

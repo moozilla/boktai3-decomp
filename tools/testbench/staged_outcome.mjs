@@ -14,7 +14,14 @@
 //
 // The ledger credits only functions first entered by the closing poll, and the
 // outcome must not hold in the stage-omitted control.
+//
+// Registry actors (RoomActors, no task) are observed through the portcov-v3
+// projection's room-actor rows (category, ID, position, health), which the
+// strict comparison already requires to agree byte for byte on both engines at
+// every poll (`staged-room-v1`): the rows new one poll after the block, then the
+// same existence / acts / destroyed rule.
 import fs from 'node:fs';
+import { ACTOR_BYTES, ACTOR_HP_OFFSET, HEADER_BYTES, sampleSize } from '../portcov/projection.mjs';
 
 const TASK_BYTES = 32;
 const table = JSON.parse(fs.readFileSync(new URL('staged_outcomes.json', import.meta.url))).outcomes;
@@ -40,9 +47,70 @@ function mismatch(task, sample) {
   return null;
 }
 
+// Room-actor rows of each poll's portcov-v3 sample: Map 'category,id' -> {position, hp}.
+function roomPolls(samples) {
+  const polls = [];
+  for (let offset = 0; offset < samples.length;) {
+    const size = sampleSize(samples, offset);
+    if (!size) break;
+    const rows = new Map();
+    const count = samples[offset + 19] + samples[offset + 20] + samples[offset + 21];
+    for (let n = 0; n < count; n++) {
+      const row = offset + HEADER_BYTES + n * ACTOR_BYTES;
+      if (samples[row + 20] !== 0) continue;
+      rows.set(`${samples.readUInt32LE(row)},${samples.readUInt32LE(row + 4)}`, {
+        position: [8, 12, 16].map(m => samples.readInt32LE(row + m)),
+        hp: samples[row + 21] ? samples.readInt16LE(row + ACTOR_HP_OFFSET) : null });
+    }
+    polls.push(rows);
+    offset += size;
+  }
+  return polls;
+}
+
+function roomMismatch(polls, spec, sample) {
+  const rows = polls[sample.tick];
+  if (!rows) return ['poll', sample.tick, null];
+  const expected = sample.actors.map(a => `${a.type},${a.id}`);
+  const present = spec.room.actors.map(([type, id]) => `${type},${id}`).filter(k => rows.has(k));
+  if (JSON.stringify(present) !== JSON.stringify(expected)) return ['actors', expected, present];
+  for (const a of sample.actors) {
+    const seen = rows.get(`${a.type},${a.id}`);
+    if (JSON.stringify(seen) !== JSON.stringify({ position: a.position, hp: a.hp }))
+      return [`actor ${a.type},${a.id}`, { position: a.position, hp: a.hp }, seen];
+  }
+  return null;
+}
+
+function stagedRoomOutcome(spec) {
+  const close = spec.samples.at(-1).tick;
+  const holds = samples => {
+    const polls = roomPolls(samples);
+    return spec.samples.every(sample => !roomMismatch(polls, spec, sample));
+  };
+  return {
+    name: 'staged-room-v1', close, effect: spec.effect,
+    // The projection samples of one engine (the strict comparison makes the two equal).
+    check(task, polls, engine, samples) {
+      const fail = (field, expected, observed, tick = null) => ({ outcome: 'staged-room-v1', engine, tick, field,
+        expected, observed });
+      if (!samples) return fail('samples', 'portcov-v3 samples', null);
+      if (close >= polls) return fail('close', close, polls - 1);
+      const rows = roomPolls(samples);
+      for (const sample of spec.samples) {
+        const failed = roomMismatch(rows, spec, sample);
+        if (failed) return fail(...failed, sample.tick);
+      }
+      return null;
+    },
+    holdsAtClose(task, samples) { return Boolean(samples) && holds(samples); },
+  };
+}
+
 export function stagedOutcome(key) {
   const spec = table[key];
   if (!spec) return null;
+  if (spec.room) return stagedRoomOutcome(spec);
   const close = spec.samples.at(-1).tick;
   return {
     name: 'staged-task-v1', close, effect: spec.effect,

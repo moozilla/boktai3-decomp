@@ -1,0 +1,183 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   252
+  ],
+  [
+   0,
+   120
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6a069906068b77065070006d2f45b703066bfd5a70018006010001014e0d546e06faec5264c25661e9018000fd5866c301460001460054740178000000"
+  },
+  {
+   "afterTick": 1579,
+   "op": "runblock",
+   "address": 33799232,
+   "bytes": "6c45b703060097546e06faec0000"
+  },
+  {
+   "afterTick": 1639,
+   "op": "runblock",
+   "address": 33799248,
+   "bytes": "643ce4000000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-panels-v1",
+  "samples": [
+   {
+    "tick": 1519,
+    "scene": 5846,
+    "timeResult": 0,
+    "timeResultState": 0,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 0,
+    "effectScheduleMask": 0,
+    "effectPool": 0
+   },
+   {
+    "tick": 1520,
+    "scene": 5846,
+    "timeResult": 0,
+    "timeResultState": 0,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 1,
+    "effectScheduleMask": 1,
+    "effectPool": 1
+   },
+   {
+    "tick": 1549,
+    "scene": 5846,
+    "timeResult": 0,
+    "timeResultState": 0,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 1,
+    "effectScheduleMask": 1,
+    "effectPool": 1
+   },
+   {
+    "tick": 1580,
+    "scene": 5846,
+    "timeResult": 0,
+    "timeResultState": 0,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 1,
+    "effectScheduleMask": 0,
+    "effectPool": 1
+   },
+   {
+    "tick": 1640,
+    "scene": 5846,
+    "timeResult": 0,
+    "timeResultState": 0,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 1,
+    "effectScheduleMask": 0,
+    "effectPool": 1
+   },
+   {
+    "tick": 1760,
+    "scene": 5931,
+    "timeResult": 0,
+    "timeResultState": 0,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 0,
+    "effectScheduleMask": 0,
+    "effectPool": 0
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

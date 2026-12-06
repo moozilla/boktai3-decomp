@@ -44,7 +44,14 @@ int64_t port_icall(void *function, uint32_t a0, uint32_t a1, uint32_t a2, uint32
 {
     PortThunk thunk = lookup((uint32_t)(uintptr_t)function);
     if (!thunk) {
-        port_host_fatal("call to unknown code address", (uint32_t)(uintptr_t)function);
+        /* A call into the BIOS region outside a system call: the GBA runs the
+         * BIOS's exception vectors as code (reset, undefined, abort) and the game
+         * crashes; mGBA's HLE BIOS reboots the cartridge over and over without
+         * reaching another input poll (notes/port-differences-3_2026-12-06.md). */
+        if ((uintptr_t)function < 0x4000)
+            port_host_fatal("call into the BIOS region (the GBA crashes here)", (uint32_t)(uintptr_t)function);
+        else
+            port_host_fatal("call to unknown code address", (uint32_t)(uintptr_t)function);
         __builtin_trap();
     }
     return thunk(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);

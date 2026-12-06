@@ -156,6 +156,10 @@ const uint8_t *hw_save_data(const Hw *hw, size_t *size);
 void hw_save_clean(Hw *hw);
 int hw_bios_call(unsigned swi, uintptr_t registers[4]);
 void hw_system_call(unsigned swi); /* argument-free inline SDK calls */
+/* Each SDK system call ends by setting the BIOS open-bus latch to the word the
+ * BIOS's SWI exit leaves (E3A02004) through this hook, when the host set one. */
+extern void (*hw_open_bus)(uint32_t word);
+void hw_bios_return(void);
 
 /* The MP2K mixer uses the existing SDK structs (gba/m4a_internal.h). It updates
  * channel envelopes once per call and sample positions across calls. Its PCM

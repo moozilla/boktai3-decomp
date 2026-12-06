@@ -1,0 +1,273 @@
+{
+ "save": {
+  "checkpoint": "0000",
+  "sha256": "f7f0aa20505d851605e9082575815ed1c76fb7357747133a2c66617ca35f6cfc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   632
+  ],
+  [
+   0,
+   120
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "3d26191003e08d1a6d1745b70306d0dd566e09fe9c0000526bc65266c15261cb0000010001a4b6a000"
+  },
+  {
+   "afterTick": 1769,
+   "op": "runblock",
+   "address": 33799212,
+   "bytes": "3d26191003e48d1a6d1745b70306d0dd566e09fe9c0000526bc65266c15261c70000010002a4b6a000"
+  },
+  {
+   "afterTick": 2019,
+   "op": "runblock",
+   "address": 33799256,
+   "bytes": "3d26191003e08d1a6d1745b70306d0dd566e09fe9c0000526bc65266c15261c80000010003a4b6a000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-scene-npc-v1",
+  "samples": [
+   {
+    "tick": 1519,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 18,
+    "npcAnimState": 16,
+    "npcDone": 0,
+    "npcCallback": 136114125,
+    "headName": 48817,
+    "headVariant": 43,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "result0": 0,
+    "result1": 0
+   },
+   {
+    "tick": 1520,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 18,
+    "npcAnimState": 16,
+    "npcDone": 0,
+    "npcCallback": 136114125,
+    "headName": 48817,
+    "headVariant": 43,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "result0": 256,
+    "result1": 0
+   },
+   {
+    "tick": 1619,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 19,
+    "npcAnimState": 17,
+    "npcDone": 0,
+    "npcCallback": 136114789,
+    "headName": 48817,
+    "headVariant": 43,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "result0": 256,
+    "result1": 0
+   },
+   {
+    "tick": 1719,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 0,
+    "npcAnimState": 1,
+    "npcDone": 0,
+    "npcCallback": 134408713,
+    "headName": 48817,
+    "headVariant": 43,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "result0": 256,
+    "result1": 0
+   },
+   {
+    "tick": 1770,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 0,
+    "npcAnimState": 1,
+    "npcDone": 0,
+    "npcCallback": 134408713,
+    "headName": 48817,
+    "headVariant": 43,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "result0": 256,
+    "result1": 512
+   },
+   {
+    "tick": 1869,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 1,
+    "npcAnimState": 2,
+    "npcDone": 0,
+    "npcCallback": 134408781,
+    "headName": 48817,
+    "headVariant": 43,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "result0": 256,
+    "result1": 512
+   },
+   {
+    "tick": 1969,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 1,
+    "npcAnimState": 2,
+    "npcDone": 0,
+    "npcCallback": 134408781,
+    "headName": 48817,
+    "headVariant": 43,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "result0": 256,
+    "result1": 512
+   },
+   {
+    "tick": 2020,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 1,
+    "npcAnimState": 2,
+    "npcDone": 0,
+    "npcCallback": 134408781,
+    "headName": 48817,
+    "headVariant": 43,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "result0": 768,
+    "result1": 512
+   },
+   {
+    "tick": 2119,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 0,
+    "npcAnimState": 1,
+    "npcDone": 0,
+    "npcCallback": 134408713,
+    "headName": 48817,
+    "headVariant": 43,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "result0": 768,
+    "result1": 512
+   },
+   {
+    "tick": 2140,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 0,
+    "npcAnimState": 1,
+    "npcDone": 0,
+    "npcCallback": 134408713,
+    "headName": 48817,
+    "headVariant": 43,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "result0": 768,
+    "result1": 512
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

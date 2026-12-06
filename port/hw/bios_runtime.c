@@ -7,7 +7,7 @@ static void report(unsigned swi, int result)
     if (result && hw && hw->host.bios_error) hw->host.bios_error(hw->host.user, swi, result);
 }
 
-void RegisterRamReset(uint32_t flags)
+static void register_ram_reset(uint32_t flags)
 {
     static const uint32_t addresses[] = {0x02000000, 0x03000000, 0x05000000, 0x06000000, 0x07000000};
     static const uint32_t sizes[] = {0x40000, 0x7e00, 0x400, 0x18000, 0x400};
@@ -41,6 +41,12 @@ void RegisterRamReset(uint32_t flags)
     }
 }
 
+void RegisterRamReset(uint32_t flags)
+{
+    register_ram_reset(flags);
+    hw_bios_return();
+}
+
 void SoftReset(uint32_t flags)
 {
     Hw *hw = hw_bound();
@@ -56,18 +62,21 @@ void VBlankIntrWait(void)
     Hw *hw = hw_bound();
     if (hw && hw->host.wait) hw->host.wait(hw->host.user, 1, 1);
     else report(5, HW_UNSUPPORTED);
+    hw_bios_return();
 }
 
 void SoundBiasReset(void)
 {
     Hw *hw = hw_bound();
     if (hw) hw_write16(hw, HW_IO_BASE + 0x88, hw_read16(hw, HW_IO_BASE + 0x88) & 0xc000);
+    hw_bios_return();
 }
 
 void SoundBiasSet(void)
 {
     Hw *hw = hw_bound();
     if (hw) hw_write16(hw, HW_IO_BASE + 0x88, (hw_read16(hw, HW_IO_BASE + 0x88) & 0xc000) | 0x200);
+    hw_bios_return();
 }
 
 static int bit_unpack(const uint8_t *src, uint8_t *dst, const uint8_t *info)
@@ -139,4 +148,5 @@ void hw_system_call(unsigned swi)
 {
     uintptr_t r[4] = {0, 0, 0, 0};
     report(swi, hw_bios_call(swi, r));
+    hw_bios_return();
 }

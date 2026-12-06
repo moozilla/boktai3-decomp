@@ -16,6 +16,13 @@ every scenario (tools/testbench/staged_outcome.mjs):
   * otherwise it closes at the last change: `destroyed` when the task is gone
     by then, else `acts` (`changed` lists the fields that changed).
 
+Registry actors (RoomActors, no task) get the same rule on the projection's
+room-actor rows (`staged-room-v1`): `rom/portcov-expected.bin` holds the port's
+portcov-v3 sample at every poll, which the ROM reproduced byte for byte. The
+rows (category, ID) new one poll after the block are the staged actors; their
+position and health are the state, and the outcome is `destroyed` when the rows
+are gone by the last change.
+
 Usage: build/venv/bin/python tools/testbench/staged_outcomes.py [--runs DIR]
 Prints the counts by effect and the scenarios left without an outcome.
 """
@@ -103,6 +110,74 @@ def outcome(run, symbol):
             'changes': len(changes), 'samples': samples}, None
 
 
+HEADER, ACTOR = 24, 48  # tools/portcov/projection.mjs
+
+
+def room_rows(data):
+    """Each poll's room-actor rows {(category, id): (position, hp)} from portcov-v3 samples."""
+    polls, offset = [], 0
+    while offset < len(data):
+        count = data[offset + 19] + data[offset + 20] + data[offset + 21]
+        rows = {}
+        for n in range(count):
+            row = offset + HEADER + n * ACTOR
+            if data[row + 20] == 0:
+                key = struct.unpack_from('<II', data, row)
+                rows[key] = (list(struct.unpack_from('<iii', data, row + 8)),
+                             struct.unpack_from('<h', data, row + 24)[0] if data[row + 21] else None)
+        polls.append(rows)
+        offset += HEADER + count * ACTOR
+    return polls
+
+
+def room_sample(tick, keys, rows):
+    actors = [{'type': k[0], 'id': k[1], 'position': rows[k][0], 'hp': rows[k][1]} for k in keys if k in rows]
+    return {'tick': tick, 'actors': actors}
+
+
+def room_outcome(run):
+    result = json.loads((run / 'result.json').read_text())
+    rom = result.get('rom') or {}
+    kind = (result.get('value') or {}).get('kind')
+    if kind != 'registry':
+        return None, f'no task watched (actor kind {kind})'
+    if result.get('status') != 'pass':
+        return None, f'scenario {result.get("status")}'
+    if rom.get('status') != 'match':
+        return None, f'ROM {rom.get("status")}: {rom.get("reason") or rom.get("field") or ""}'.strip()
+    commands = json.loads((run / 'movie.json').read_text()).get('commands') or []
+    ticks = {c.get('afterTick') for c in commands}
+    if len(ticks) != 1:
+        return None, f'blocks after several polls {sorted(ticks)}'
+    first = ticks.pop()
+    polls = room_rows((run / 'rom/portcov-expected.bin').read_bytes())
+    if len(polls) != result.get('polls') or first + 1 >= len(polls):
+        return None, 'projection samples do not cover the block'
+    keys = sorted(set(polls[first + 1]) - set(polls[first]))
+    if not keys:
+        return None, 'no new room actor one poll after the block'
+    states = [tuple((k, *map(json.dumps, rows[k])) if k in rows else (k,) for k in keys) for rows in polls]
+    changes = [i for i in range(first + 2, len(polls)) if states[i] != states[i - 1]]
+    samples = [room_sample(first, keys, polls[first]), room_sample(first + 1, keys, polls[first + 1])]
+    kinds = set()
+    for i in changes:
+        for a, b in zip(states[i - 1], states[i]):
+            if len(a) != len(b):
+                kinds.add('present')
+            elif a != b:
+                kinds.update(name for name, x, y in zip(('position', 'hp'), a[1:], b[1:]) if x != y)
+    if not changes:
+        effect = 'existence'
+    else:
+        last = changes[-1]
+        effect = 'destroyed' if not any(k in polls[last] for k in keys) else 'acts'
+        if effect == 'destroyed' and last - 1 > first + 1:
+            samples.append(room_sample(last - 1, keys, polls[last - 1]))
+        samples.append(room_sample(last, keys, polls[last]))
+    return {'effect': effect, 'changed': sorted(kinds), 'room': {'first': first, 'actors': [list(k) for k in keys]},
+            'changes': len(changes), 'samples': samples}, None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--runs', type=Path, default=ROOT / 'build/portcov/runs/staged')
@@ -111,6 +186,8 @@ def main():
     outcomes, skipped = {}, {}
     for run in sorted(p for p in args.runs.iterdir() if (p / 'result.json').exists()):
         spec, why = outcome(run, symbol)
+        if not spec and why.startswith('no task watched'):
+            spec, why = room_outcome(run)
         if spec:
             outcomes[run.name] = spec
         else:

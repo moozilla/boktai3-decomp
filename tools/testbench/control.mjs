@@ -27,5 +27,5 @@ export async function commandOmittedControl(replay, portcov, functions, entries,
   const rom = verifyStrict(observations, { ...replay, ticks: observations.frames, commands: [], controlOnly: true },
     entries, null, complete, path.join(out, 'without-command'), timeout);
   return { status: rom.status, through: rom.through, reason: rom.reason, fault,
-    firstTicks: observer.coverage().firstTicks, task: observations.task };
+    firstTicks: observer.coverage().firstTicks, task: observations.task, samples: observations.samples };
 }

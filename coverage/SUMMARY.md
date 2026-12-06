@@ -2,10 +2,10 @@
 
 Tags: #port #coverage #tooling
 
-- **Entered on the port:** 72.73% (8,292 / 11,401) of the function symbol inventory.
-- **Entered with ROM agreement:** 71.06% (8,101 / 11,401) of the function symbol inventory.
+- **Entered on the port:** 73.37% (8,365 / 11,401) of the function symbol inventory.
+- **Entered with ROM agreement:** 72.68% (8,286 / 11,401) of the function symbol inventory.
 
-The C progress inventory is 71.44% (8,437 / 11,810) entered and 69.79% (8,242 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
+The C progress inventory is 72.06% (8,510 / 11,810) entered and 71.37% (8,429 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
 
 52 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
 
@@ -17,49 +17,49 @@ C progress inventory. The first three rows partition the entered functions. A st
 
 | Evidence | Unique addresses | Change vs the previous committed ledger |
 |---|---:|---:|
-| Strict agreement in ordinary play | 62.40% (7,370 / 11,810) | +0.04 pp |
-| Additional strict agreement, staged on both engines | 7.38% (872 / 11,810) | +2.86 pp |
-| Entered on the port only, no strict agreement | 1.65% (195 / 11,810) | -1.84 pp |
-| **Entered on the port, all kinds** | 71.44% (8,437 / 11,810) | +1.07 pp |
+| Strict agreement in ordinary play | 62.40% (7,370 / 11,810) | +0.00 pp |
+| Additional strict agreement, staged on both engines | 8.97% (1,059 / 11,810) | +0.97 pp |
+| Entered on the port only, no strict agreement | 0.69% (81 / 11,810) | -0.75 pp |
+| **Entered on the port, all kinds** | 72.06% (8,510 / 11,810) | +0.22 pp |
 
-Equality alone, the rule before reviewed outcomes were required, would credit 70.75% (8,356 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
+Equality alone, the rule before reviewed outcomes were required, would credit 71.56% (8,451 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
 
 ## Distance to done
 
-The C progress inventory is a fixed total of 11,810 functions. Each is in exactly one row. Done means every function agreed; 3,568 (30.21%) are not agreed yet, 3,373 of them never entered on the port. Frontier classes are from [FRONTIER.md](FRONTIER.md).
+The C progress inventory is a fixed total of 11,810 functions. Each is in exactly one row. Done means every function agreed; 3,381 (28.63%) are not agreed yet, 3,300 of them never entered on the port. Frontier classes are from [FRONTIER.md](FRONTIER.md).
 
 | Status | Functions | Share |
 |---|---:|---:|
 | Agreed in ordinary play | 7,370 | 62.40% |
-| Agreed, staged on both engines only | 872 | 7.38% |
-| Entered on the port, no agreement yet | 195 | 1.65% |
-| Not entered: needs real play | 1,495 | 12.66% |
+| Agreed, staged on both engines only | 1,059 | 8.97% |
+| Entered on the port, no agreement yet | 81 | 0.69% |
+| Not entered: needs real play | 1,475 | 12.49% |
 | Not entered: never called | 750 | 6.35% |
-| Not entered: near a save | 655 | 5.55% |
+| Not entered: near a save | 621 | 5.26% |
 | Not entered: needs a peer or hardware | 352 | 2.98% |
-| Not entered: stageable | 121 | 1.02% |
+| Not entered: stageable | 102 | 0.86% |
 | **Total** | 11,810 | 100.00% |
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |
 |---|---:|---:|---:|---:|
-| Function symbols | 59.35% (6,756 / 11,384) | 72.73% (8,292 / 11,401) | 41.33% (4,705 / 11,384) | 71.06% (8,101 / 11,401) |
-| C progress | 57.98% (6,847 / 11,810) | 71.44% (8,437 / 11,810) | 40.25% (4,753 / 11,810) | 69.79% (8,242 / 11,810) |
+| Function symbols | 59.35% (6,756 / 11,384) | 73.37% (8,365 / 11,401) | 41.33% (4,705 / 11,384) | 72.68% (8,286 / 11,401) |
+| C progress | 57.98% (6,847 / 11,810) | 72.06% (8,510 / 11,810) | 40.25% (4,753 / 11,810) | 71.37% (8,429 / 11,810) |
 
-**Under half their blocks run:** 262 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
+**Under half their blocks run:** 266 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
 
 | Category | Functions | Entered | With ROM agreement |
 |---|---:|---:|---:|
 | Intentional assembly | 25 | 0.00% (0 / 25) | 0.00% (0 / 25) |
-| Engine core | 968 | 79.13% (766 / 968) | 78.93% (764 / 968) |
-| Effects and presentation | 1,558 | 70.73% (1,102 / 1,558) | 69.00% (1,075 / 1,558) |
+| Engine core | 968 | 79.03% (765 / 968) | 78.93% (764 / 968) |
+| Effects and presentation | 1,558 | 71.57% (1,115 / 1,558) | 71.05% (1,107 / 1,558) |
 | Field objects and hazards | 1,046 | 79.73% (834 / 1,046) | 79.45% (831 / 1,046) |
-| Menus, HUD and dialogue | 2,016 | 82.59% (1,665 / 2,016) | 81.10% (1,635 / 2,016) |
+| Menus, HUD and dialogue | 2,016 | 83.33% (1,680 / 2,016) | 82.74% (1,668 / 2,016) |
 | Minigames | 122 | 93.44% (114 / 122) | 93.44% (114 / 122) |
-| Scene actors and NPCs | 1,982 | 69.48% (1,377 / 1,982) | 67.86% (1,345 / 1,982) |
-| Link and wireless | 622 | 35.53% (221 / 622) | 31.35% (195 / 622) |
-| Monsters | 1,501 | 75.95% (1,140 / 1,501) | 73.62% (1,105 / 1,501) |
+| Scene actors and NPCs | 1,982 | 70.38% (1,395 / 1,982) | 69.58% (1,379 / 1,982) |
+| Link and wireless | 622 | 35.53% (221 / 622) | 33.44% (208 / 622) |
+| Monsters | 1,501 | 77.81% (1,168 / 1,501) | 76.15% (1,143 / 1,501) |
 | Player | 736 | 57.74% (425 / 736) | 57.74% (425 / 736) |
-| Bosses | 717 | 69.74% (500 / 717) | 64.57% (463 / 717) |
+| Bosses | 717 | 69.74% (500 / 717) | 69.74% (500 / 717) |
 | Hardware, time and save | 244 | 81.56% (199 / 244) | 80.74% (197 / 244) |
 | Libraries | 298 | 31.54% (94 / 298) | 31.21% (93 / 298) |
 
@@ -69,18 +69,17 @@ Counts are cumulative on the C progress inventory.
 
 | Recipe set | Entered | Gain | With ROM agreement | Gain |
 |---|---:|---:|---:|---:|
-| Testbench | 39.48% (4,663 / 11,810) | +39.48 pp | 0.00% (0 / 11,810) | +0.00 pp |
-| Also checkpoint and bank movies | 43.31% (5,115 / 11,810) | +3.83 pp | 0.00% (0 / 11,810) | +0.00 pp |
-| Also archived Autopilot | 71.29% (8,419 / 11,810) | +27.98 pp | 68.92% (8,140 / 11,810) | +68.92 pp |
+| Testbench | 39.51% (4,666 / 11,810) | +39.51 pp | 0.00% (0 / 11,810) | +0.00 pp |
+| Also checkpoint and bank movies | 43.34% (5,118 / 11,810) | +3.83 pp | 0.00% (0 / 11,810) | +0.00 pp |
+| Also archived Autopilot | 71.91% (8,492 / 11,810) | +28.57 pp | 70.71% (8,351 / 11,810) | +70.71 pp |
 
-925 replays. ROM evidence: 2 different, 714 match, 193 port-only, 16 unavailable.
+944 replays. ROM evidence: 1 different, 734 match, 193 port-only, 16 unavailable.
 
 - `auto/t77-implicit-intro-control` first differs at tick 1632, port frame 1648, in story (port `-1`, expected `0`).
-- `staged/DB8D` first differs at tick 1764, port frame 1780, in stagedTask (port `{'present': 1, 'list': 8, 'flags': 0, 'update': 135227037, 'destroy': 135227161, 'address': 33616420, 'position': [92, 732, 76], 'hp': 0}`, expected `{'present': 1, 'list': 8, 'flags': 0, 'update': 135227037, 'destroy': 135227161, 'address': 33616420, 'position': [94, 732, 73], 'hp': 0}`).
 
 ## Uncredited strict intervals
 
-512 strict intervals earn credit. Others that agree at every poll earn none: 13 control: outcome also holds in the load-only control (no input after the load), 188 no reviewed outcome, 1 outcome read as not about the credited play: On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock..
+561 strict intervals earn credit. Others that agree at every poll earn none: 13 control: outcome also holds in the load-only control (no input after the load), 159 no reviewed outcome, 1 outcome read as not about the credited play: On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock..
 
 | Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick | Credit |
 |---|---|---|---:|---|---:|---|
@@ -195,7 +194,7 @@ Counts are cumulative on the C progress inventory.
 | `actor/A4FC` | port-only | pass | 1126 | port-only | — | — |
 | `actor/A628` | port-only | pass | 1095 | port-only | — | — |
 | `actor/A67B` | port-only | hang | 0 | unavailable | — | — |
-| `actor/A8CB` | port-only | pass | 1126 | port-only | — | — |
+| `actor/A8CB` | port-only | pass | 1137 | port-only | — | — |
 | `actor/A8F1` | port-only | pass | 1095 | port-only | — | — |
 | `actor/AB8E` | play | pass | 1091 | match | 2296 | no reviewed outcome |
 | `actor/ACE3` | port-only | pass | 1091 | port-only | — | — |
@@ -237,7 +236,7 @@ Counts are cumulative on the C progress inventory.
 | `actor/D9D3` | port-only | pass | 1092 | port-only | — | — |
 | `actor/DA0B` | port-only | pass | 1170 | port-only | — | — |
 | `actor/DA0E` | port-only | pass | 1129 | port-only | — | — |
-| `actor/DB8D` | port-only | pass | 1173 | port-only | — | — |
+| `actor/DB8D` | port-only | pass | 1174 | port-only | — | — |
 | `actor/DC21` | port-only | pass | 1098 | port-only | — | — |
 | `actor/DFC6` | port-only | pass | 1087 | port-only | — | — |
 | `actor/DFDC` | port-only | pass | 1293 | port-only | — | — |
@@ -249,7 +248,7 @@ Counts are cumulative on the C progress inventory.
 | `actor/E28B` | port-only | pass | 1087 | port-only | — | — |
 | `actor/E435` | port-only | pass | 1093 | port-only | — | — |
 | `actor/E7BC` | port-only | pass | 1100 | port-only | — | — |
-| `actor/E881` | port-only | pass | 1203 | port-only | — | — |
+| `actor/E881` | port-only | pass | 1206 | port-only | — | — |
 | `actor/E9D3` | port-only | pass | 1114 | port-only | — | — |
 | `actor/EC71` | port-only | pass | 1172 | port-only | — | — |
 | `actor/EF66` | port-only | pass | 1090 | port-only | — | — |
@@ -282,7 +281,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/axe-landing-placement` | staged-on-both | pass | 1653 | match | 5295 | yes: stageWitness |
 | `auto/axe-room-intro-transition` | staged-on-both | pass | 1292 | match | 1647 | yes: expectedOutcome |
 | `auto/axe-room-white-forest` | staged-on-both | pass | 1154 | match | 1836 | yes: expectedOutcome |
-| `auto/b26` | staged-on-both | pass | 2466 | match | 38406 | yes: expectedOutcome |
+| `auto/b26` | staged-on-both | pass | 2463 | match | 38406 | yes: expectedOutcome |
 | `auto/b29` | play | pass | 2836 | match | 95704 | yes: expectedOutcome |
 | `auto/b29s` | staged-on-both | pass | 2915 | match | 132486 | yes: expectedOutcome |
 | `auto/b35` | staged-on-both | pass | 2905 | match | 136673 | yes: expectedOutcome |
@@ -328,7 +327,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/bank0039-flame-victory` | play | pass | 1717 | match | 7703 | yes: expectedOutcome |
 | `auto/bank0042-cloud-finish` | play | pass | 1620 | match | 6564 | yes: expectedOutcome |
 | `auto/bank0042-continue` | play | pass | 1141 | match | 1841 | yes: expectedOutcome |
-| `auto/bank0042-rope-transit` | play | pass | 1186 | match | 3384 | yes: expectedOutcome |
+| `auto/bank0042-rope-transit` | play | pass | 1183 | match | 3384 | yes: expectedOutcome |
 | `auto/bank0044-continue` | play | pass | 1265 | match | 1841 | yes: expectedOutcome |
 | `auto/bank0044-nidhoggr-deck` | play | pass | 1757 | match | 10755 | yes: expectedOutcome |
 | `auto/bank0044-octopus-hold` | play | pass | 1356 | match | 5193 | yes: expectedOutcome |
@@ -352,7 +351,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/bank0064-ratatosk-live` | play | pass | 1542 | match | 7068 | yes: expectedOutcome |
 | `auto/bank0064-ratatosk-strike` | play | pass | 1539 | match | 5524 | yes: expectedOutcome |
 | `auto/bank0065-continue` | play | pass | 1280 | match | 1841 | yes: expectedOutcome |
-| `auto/bank0069-vanargand-arrival` | play | pass | 1589 | match | 12390 | yes: expectedOutcome |
+| `auto/bank0069-vanargand-arrival` | play | pass | 1586 | match | 12390 | yes: expectedOutcome |
 | `auto/bank0070-continue` | play | pass | 1241 | match | 1841 | yes: expectedOutcome |
 | `auto/bank0070-vanargand-advance` | play | pass | 1188 | match | 2009 | yes: expectedOutcome |
 | `auto/bank0070-vanargand-contact` | play | pass | 1179 | match | 2267 | control: outcome also holds in the load-only control (no input after the load) |
@@ -405,15 +404,16 @@ Counts are cumulative on the C progress inventory.
 | `auto/flame-armor-placement` | staged-on-both | pass | 1040 | match | 1412 | yes: stageWitness |
 | `auto/forging-2129-timing-tutorial` | play | pass | 1288 | match | 4376 | yes: conformance:forging-tutorial |
 | `auto/forging-book-navigation` | staged-on-both | pass | 773 | match | 1414 | no reviewed outcome |
+| `auto/forging-book-navigation-open` | staged-on-both | pass | 761 | match | 1399 | yes: outcome:staged-menus-v1 |
 | `auto/frost-armor-placement` | staged-on-both | pass | 1049 | match | 1412 | yes: stageWitness |
 | `auto/hresvelgr-3588-shot-contact` | play | pass | 1251 | match | 3201 | yes: conformance:hresvelgr-shot |
 | `auto/hresvelgr-ancient-tree-placement` | staged-on-both | pass | 1117 | match | 1412 | yes: stageWitness |
 | `auto/hresvelgr-arena-exit` | staged-on-both | pass | 1320 | match | 1748 | yes: stageWitness |
 | `auto/hresvelgr-event-input-lock` | staged-on-both | pass | 1136 | match | 1741 | yes: stageWitness |
 | `auto/hresvelgr-first-exchange` | play | pass | 1239 | match | 1852 | yes: outcome:portcov-v3 |
-| `auto/hresvelgr-lift-arrival` | play | pass | 1548 | match | 4510 | yes: outcome:hresvelgr-lift-arrival-v1 |
-| `auto/hresvelgr-lift-opening-outcome` | play | pass | 1621 | match | 4167 | yes: outcome:Ride the Ancient Tree lift and take Hresvelgr's opening hit |
-| `auto/hresvelgr-solar-roots` | play | pass | 1628 | match | 4979 | yes: outcome:hresvelgr-solar-roots-v1 |
+| `auto/hresvelgr-lift-arrival` | play | pass | 1545 | match | 4510 | yes: outcome:hresvelgr-lift-arrival-v1 |
+| `auto/hresvelgr-lift-opening-outcome` | play | pass | 1618 | match | 4167 | yes: outcome:Ride the Ancient Tree lift and take Hresvelgr's opening hit |
+| `auto/hresvelgr-solar-roots` | play | pass | 1625 | match | 4979 | yes: outcome:hresvelgr-solar-roots-v1 |
 | `auto/hresvelgr-trinity-warning` | play | pass | 1290 | match | 4208 | yes: outcome:hresvelgr-trinity-warning-v1 |
 | `auto/iron-armor-placement` | staged-on-both | pass | 1024 | match | 1412 | yes: stageWitness |
 | `auto/kuro-2293-library-departure` | play | pass | 1259 | match | 2984 | yes: conformance:kuro-library |
@@ -457,12 +457,12 @@ Counts are cumulative on the C progress inventory.
 | `auto/lifeless-town-trinity-after-count` | play | pass | 1221 | match | 4018 | yes: outcome:lifeless-town-trinity-v1 |
 | `auto/lifeless-town-warp-circle` | staged-on-both | pass | 1117 | match | 1414 | yes: stageWitness |
 | `auto/link-connection-panel-disconnected` | staged-on-both | pass | 788 | match | 1404 | yes: stageWitness |
-| `auto/link-connection-record-panel` | staged-on-both | pass | 854 | match | 1462 | no reviewed outcome |
+| `auto/link-connection-record-panel` | staged-on-both | pass | 854 | match | 1462 | yes: outcome:staged-panels-v1 |
 | `auto/link-lobby-screen` | staged-on-both | pass | 770 | match | 1403 | no reviewed outcome |
 | `auto/link-record-panel-no-session` | staged-on-both | pass | 764 | match | 1403 | no reviewed outcome |
 | `auto/link-score-panel` | staged-on-both | pass | 778 | match | 1404 | yes: stageWitness |
 | `auto/link-session-record-menu` | staged-on-both | pass | 909 | match | 1716 | yes: expectedOutcome |
-| `auto/link-text-sequence` | staged-on-both | pass | 764 | match | 1403 | no reviewed outcome |
+| `auto/link-text-sequence` | staged-on-both | pass | 764 | match | 1403 | yes: outcome:staged-panels-v1 |
 | `auto/lost-paradise-carmilla-meeting` | play | pass | 1189 | match | 4751 | yes: outcome:lost-paradise-carmilla-v1 |
 | `auto/lost-paradise-move-sequence` | staged-on-both | pass | 1307 | match | 1806 | yes: stageWitness |
 | `auto/lost-paradise-outcome` | play | pass | 1205 | match | 1841 | yes: outcome:Continue into Lost Paradise |
@@ -494,24 +494,25 @@ Counts are cumulative on the C progress inventory.
 | `auto/options-tutorial-otenko-placement` | staged-on-both | pass | 670 | match | 1800 | yes: stageWitness |
 | `auto/otenko-best-ending-outcome` | play | pass | 1277 | match | 4470 | yes: outcome:Finish Otenko’s best-ending dialogue and advance to story 193 |
 | `auto/password-menu-navigation` | staged-on-both | pass | 807 | match | 1713 | no reviewed outcome |
+| `auto/password-menu-navigation-open` | staged-on-both | pass | 791 | match | 1714 | yes: outcome:staged-menus-v1 |
 | `auto/password-rejected-new-game` | play | pass | 788 | match | 3408 | yes: expectedOutcome |
 | `auto/pile-trap-4572-solar-pile` | play | pass | 1158 | match | 2118 | yes: conformance:pile-trap |
 | `auto/pilot-ancient-tree-coffin` | staged-on-both | pass | 1511 | match | 4855 | yes: expectedOutcome |
 | `auto/pilot-ancient-tree-earth-armor` | play | pass | 1341 | match | 3980 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-dark-castle-cloud-armor` | staged-on-both | pass | 1356 | match | 3362 | yes: outcome:Cloud Armor approach and wind counters at full player life |
 | `auto/pilot-dark-castle-dual-armor` | staged-on-both | pass | 1349 | match | 3359 | yes: outcome:Dual Armor counters preserve banked player life |
-| `auto/pilot-hresvelgr-boundary-pass` | staged-on-both | pass | 1333 | match | 4812 | no reviewed outcome |
+| `auto/pilot-hresvelgr-boundary-pass` | staged-on-both | pass | 1333 | match | 4812 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-central-root` | staged-on-both | pass | 1401 | match | 3717 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-defeat` | staged-on-both | pass | 1387 | match | 12430 | no reviewed outcome |
+| `auto/pilot-hresvelgr-defeat` | staged-on-both | pass | 1387 | match | 12430 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-first-gust` | staged-on-both | pass | 1271 | match | 2732 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-full-battle` | staged-on-both | pass | 1387 | match | 12430 | no reviewed outcome |
-| `auto/pilot-hresvelgr-north-gust` | staged-on-both | pass | 1351 | match | 8704 | no reviewed outcome |
+| `auto/pilot-hresvelgr-full-battle` | staged-on-both | pass | 1387 | match | 12430 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-north-gust` | staged-on-both | pass | 1351 | match | 8704 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-skylight` | staged-on-both | pass | 1309 | match | 3656 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-slam-loop` | staged-on-both | pass | 1347 | match | 5923 | no reviewed outcome |
-| `auto/pilot-hresvelgr-south-rim` | staged-on-both | pass | 1347 | match | 7431 | no reviewed outcome |
+| `auto/pilot-hresvelgr-slam-loop` | staged-on-both | pass | 1347 | match | 5923 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-south-rim` | staged-on-both | pass | 1347 | match | 7431 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-lifeless-town-count` | staged-on-both | pass | 1738 | match | 9359 | yes: expectedOutcome |
 | `auto/pilot-lifeless-town-iron-armor` | staged-on-both | pass | 1620 | match | 6443 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-lost-paradise-approach` | staged-on-both | pass | 1478 | match | 5287 | yes: outcome:Lost Paradise descent reaches Vanargand at full player life |
+| `auto/pilot-lost-paradise-approach` | staged-on-both | pass | 1475 | match | 5287 | yes: outcome:Lost Paradise descent reaches Vanargand at full player life |
 | `auto/pilot-nidhoggr-deck-cannons` | staged-on-both | pass | 1250 | match | 2468 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-nidhoggr-deck-defeat` | staged-on-both | pass | 1494 | match | 5878 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-nidhoggr-deck-second-phase` | staged-on-both | pass | 1265 | match | 4220 | yes: expectedOutcome, outcome:portcov-v3 |
@@ -550,18 +551,18 @@ Counts are cumulative on the C progress inventory.
 | `auto/pirate-helm-skeleton` | staged-on-both | pass | 1199 | match | 1426 | yes: stageWitness |
 | `auto/pirate-island-actor-sequence` | staged-on-both | pass | 1123 | match | 1718 | no reviewed outcome |
 | `auto/pirate-island-cannon-departure` | staged-on-both | pass | 1061 | match | 1695 | yes: stageWitness |
-| `auto/pirate-island-eastern-decks-outcome` | play | pass | 1592 | match | 4596 | yes: outcome:Cross both ropes and reach the east deck in scene 4704 |
-| `auto/pirate-island-guarded-skeleton-outcome` | play | pass | 1600 | match | 4375 | yes: outcome:Trade hits with the guarded Skeleton on the Pirate Island east deck |
+| `auto/pirate-island-eastern-decks-outcome` | play | pass | 1589 | match | 4596 | yes: outcome:Cross both ropes and reach the east deck in scene 4704 |
+| `auto/pirate-island-guarded-skeleton-outcome` | play | pass | 1597 | match | 4375 | yes: outcome:Trade hits with the guarded Skeleton on the Pirate Island east deck |
 | `auto/pirate-island-octopus-despawn` | staged-on-both | pass | 881 | match | 1819 | control: outcome also holds in the load-only control (no input after the load) |
 | `auto/pirate-island-octopus-encounter` | staged-on-both | pass | 1249 | match | 1723 | no reviewed outcome |
 | `auto/pirate-island-outcome` | play | pass | 1235 | match | 1841 | yes: outcome:Continue into Pirate Island |
 | `auto/pirate-island-poison-hand-setup` | staged-on-both | pass | 1105 | match | 1403 | yes: expectedOutcome |
 | `auto/pirate-island-scene-message` | staged-on-both | pass | 1077 | match | 1403 | yes: stageWitness |
-| `auto/pirate-island-scheduled-effect-setup` | staged-on-both | pass | 1026 | match | 1403 | no reviewed outcome |
-| `auto/pirate-island-scheduled-effect-teardown` | staged-on-both | pass | 821 | match | 1819 | no reviewed outcome |
+| `auto/pirate-island-scheduled-effect-setup` | staged-on-both | pass | 1026 | match | 1403 | yes: outcome:staged-panels-v1 |
+| `auto/pirate-island-scheduled-effect-teardown` | staged-on-both | pass | 823 | match | 1819 | no reviewed outcome |
 | `auto/pirate-island-screamer-setup` | staged-on-both | pass | 999 | match | 1403 | no reviewed outcome |
 | `auto/pirate-island-ship-wheel` | staged-on-both | pass | 1024 | match | 1403 | yes: stageWitness |
-| `auto/pirate-island-sword` | staged-on-both | pass | 1096 | match | 1734 | no reviewed outcome |
+| `auto/pirate-island-sword` | staged-on-both | pass | 1096 | match | 1734 | yes: outcome:staged-sword-v1 |
 | `auto/play-statistics-results` | staged-on-both | pass | 794 | match | 1709 | no reviewed outcome |
 | `auto/ratatosk-5965-sword-contact` | play | pass | 1216 | match | 1704 | yes: conformance:ratatosk-damage |
 | `auto/ratatosk-arena-movement` | staged-on-both | pass | 1185 | match | 1718 | no reviewed outcome |
@@ -585,7 +586,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/reachability-count-threshold-transition` | play | pass | 1436 | match | 9208 | yes: expectedOutcome |
 | `auto/reachability-dark-castle-purification-orb` | play | pass | 1974 | match | 12871 | yes: expectedOutcome |
 | `auto/reachability-flame-armor-contact` | play | pass | 1413 | match | 2700 | yes: outcome:portcov-v3 |
-| `auto/reachability-hresvelgr-collider-contact` | play | pass | 1544 | match | 6313 | yes: outcome:portcov-v3 |
+| `auto/reachability-hresvelgr-collider-contact` | play | pass | 1541 | match | 6313 | yes: outcome:portcov-v3 |
 | `auto/reachability-item-shop-transactions` | play | pass | 1378 | match | 2823 | yes: outcome:solar-bank-v1 |
 | `auto/reachability-monster-book-chain-wobble-blink` | play | pass | 1280 | match | 3122 | yes: expectedOutcome |
 | `auto/reachability-monster-book-palette` | play | pass | 1289 | match | 2687 | yes: expectedOutcome |
@@ -620,8 +621,8 @@ Counts are cumulative on the C progress inventory.
 | `auto/reachability-vorn-hidden-recovery` | play | pass | 1368 | match | 4287 | yes: outcome:portcov-v3 |
 | `auto/reachability-warp-circle-ancient-tree` | play | pass | 1206 | match | 2524 | yes: expectedOutcome |
 | `auto/reachability-weapon-shop-transactions` | play | pass | 1421 | match | 3117 | yes: outcome:solar-bank-v1 |
-| `auto/result-minigame-opening` | staged-on-both | pass | 823 | match | 1717 | yes: stageWitness |
-| `auto/result-minigame-transformation` | staged-on-both | pass | 849 | match | 5417 | yes: stageWitness |
+| `auto/result-minigame-opening` | staged-on-both | pass | 826 | match | 1717 | yes: stageWitness |
+| `auto/result-minigame-transformation` | staged-on-both | pass | 852 | match | 5417 | yes: stageWitness |
 | `auto/sabata-dream-vanargand-timeout` | play | pass | 1510 | match | 10312 | yes: outcome:portcov-v3 |
 | `auto/sabata-rider-command` | staged-on-both | pass | 1082 | match | 1403 | no reviewed outcome |
 | `auto/sabata-white-forest-arena-exit` | staged-on-both | pass | 1205 | match | 1482 | yes: stageWitness |
@@ -652,9 +653,12 @@ Counts are cumulative on the C progress inventory.
 | `auto/staged-absent-object-commands` | staged-on-both | pass | 1071 | match | 1640 | yes: outcome:staged-results-v1 |
 | `auto/staged-absent-object-commands-b` | staged-on-both | pass | 1060 | match | 1640 | yes: outcome:staged-results-v1 |
 | `auto/staged-effect-object-destroys` | staged-on-both | pass | 1273 | match | 2700 | yes: outcome:staged-tasks-b-v1 |
+| `auto/staged-effect-schedule-remove` | staged-on-both | pass | 1154 | match | 1760 | yes: outcome:staged-panels-v1 |
 | `auto/staged-field-object-destroys` | staged-on-both | pass | 1352 | match | 2638 | yes: outcome:staged-tasks-v1 |
 | `auto/staged-game-state-setters` | staged-on-both | pass | 1056 | match | 1640 | yes: outcome:staged-results-v1 |
 | `auto/staged-hud-commands` | staged-on-both | pass | 1059 | match | 1660 | yes: outcome:staged-hud-v1 |
+| `auto/staged-menu-destroys` | staged-on-both | pass | 1209 | match | 1940 | yes: outcome:staged-menu-destroys-v1 |
+| `auto/staged-menu-script-prompt` | staged-on-both | pass | 1144 | match | 1780 | yes: outcome:staged-menu-destroys-v1 |
 | `auto/staged-message-window-setters` | staged-on-both | pass | 1062 | match | 1670 | yes: outcome:staged-message-window-v1 |
 | `auto/staged-otenko-controller` | staged-on-both | pass | 1154 | match | 2060 | yes: outcome:staged-otenko-v1 |
 | `auto/staged-otenko-interaction` | staged-on-both | pass | 1064 | match | 1580 | yes: outcome:staged-otenko-v1 |
@@ -662,6 +666,20 @@ Counts are cumulative on the C progress inventory.
 | `auto/staged-player-cues` | staged-on-both | pass | 1178 | match | 2360 | yes: outcome:staged-player-cue-v1 |
 | `auto/staged-pooled-actor` | staged-on-both | pass | 1321 | match | 2572 | yes: outcome:staged-actor-pool-v1 |
 | `auto/staged-reference-queries` | staged-on-both | pass | 1060 | match | 1670 | yes: outcome:staged-results-v1 |
+| `auto/staged-registry-bat` | staged-on-both | pass | 1203 | match | 2850 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-registry-crows` | staged-on-both | pass | 1431 | match | 5146 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-registry-ghosts` | staged-on-both | pass | 1735 | match | 7831 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-registry-ghoul` | staged-on-both | pass | 1673 | match | 7171 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-registry-luns` | staged-on-both | pass | 1144 | match | 2790 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-registry-mimic` | staged-on-both | pass | 1301 | match | 3771 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-registry-mummies` | staged-on-both | pass | 1341 | match | 2971 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-registry-octopuses` | staged-on-both | pass | 1174 | match | 2730 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-registry-skeleton-variants` | staged-on-both | pass | 1630 | match | 5646 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-registry-skeletons` | staged-on-both | pass | 1491 | match | 4411 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-registry-slimes` | staged-on-both | pass | 1167 | match | 2730 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-registry-tentacle` | staged-on-both | pass | 1313 | match | 3231 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-registry-vorn` | staged-on-both | pass | 1453 | match | 5316 | yes: outcome:staged-room-actors-v1 |
+| `auto/staged-revive` | staged-on-both | pass | 1255 | match | 2240 | yes: outcome:staged-revive-v1 |
 | `auto/staged-save-queries` | staged-on-both | pass | 1062 | match | 1640 | yes: outcome:staged-results-v1 |
 | `auto/staged-save-request` | staged-on-both | pass | 1057 | match | 1820 | yes: outcome:staged-results-v1 |
 | `auto/staged-scene-queries` | staged-on-both | pass | 1062 | match | 1640 | yes: outcome:staged-results-v1 |
@@ -669,20 +687,20 @@ Counts are cumulative on the C progress inventory.
 | `auto/staged-sound-camera-commands` | staged-on-both | pass | 1092 | match | 1830 | yes: outcome:staged-sound-camera-v1 |
 | `auto/storage-2538-equipped-guard` | play | pass | 1393 | match | 2178 | yes: conformance:storage-equipment |
 | `auto/story-actor-3254-dialogue-advance` | play | pass | 1149 | match | 1589 | yes: conformance:story-actor-dialogue |
-| `auto/t77` | play | pass | 5156 | match | 732877 | yes: outcome:Reach story 82 in the Hresvelgr room |
+| `auto/t77` | play | pass | 5153 | match | 732877 | yes: outcome:Reach story 82 in the Hresvelgr room |
 | `auto/t77-erased-intro-outcome` | play | pass | 803 | match | 1735 | yes: outcome:Start a new game and reach the opening scene |
 | `auto/t77-erased-opening` | play | pass | 1684 | match | 17766 | yes: expectedOutcome |
 | `auto/t77-implicit-intro-control` | play | pass | 670 | different | — | — |
 | `auto/t77-sealed-prison-outcome` | play | pass | 1674 | match | 16320 | yes: outcome:Finish the opening dream and enter Sealed Prison |
 | `auto/tether-ring-3107-box-edge` | play | pass | 1116 | match | 1540 | yes: conformance:tether-ring |
 | `auto/tether-ring-3107-gradius-reentry` | play | pass | 1271 | match | 1859 | yes: conformance:tether-ring |
-| `auto/time-result-panel` | staged-on-both | pass | 784 | match | 1558 | no reviewed outcome |
+| `auto/time-result-panel` | staged-on-both | pass | 784 | match | 1558 | yes: outcome:staged-panels-v1 |
 | `auto/title-otenko-tutorial-outcome` | play | pass | 1155 | match | 2320 | yes: outcome:Play the Direction and Tilt tutorial and continue into the garage |
 | `auto/trinity-3931-bomber-wall` | play | pass | 2204 | match | 15492 | yes: conformance:trinity-wall |
 | `auto/trinity-before-count-outcome` | play | pass | 1334 | match | 5180 | yes: outcome:Finish the Trinity dialogue and enter the Count approach |
 | `auto/tutorial-1480-otenko-curve` | play | pass | 679 | match | 2244 | yes: conformance:tutorial-otenko |
 | `auto/tutorial-otenko-controller` | staged-on-both | pass | 614 | match | 1313 | no reviewed outcome |
-| `auto/v26` | staged-on-both | pass | 2466 | match | 38436 | yes: expectedOutcome |
+| `auto/v26` | staged-on-both | pass | 2463 | match | 38436 | yes: expectedOutcome |
 | `auto/v29` | play | pass | 2836 | match | 95734 | yes: expectedOutcome |
 | `auto/vanargand-6165-sweeping-projectile` | play | pass | 1167 | match | 2149 | yes: conformance:vanargand-sweep |
 | `auto/vanargand-6587-shaking-departure` | play | pass | 1544 | match | 6594 | yes: conformance:vanargand-head |
@@ -695,7 +713,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/vanargand-head-ending-outcome` | play | pass | 1346 | match | 4169 | yes: outcome:Follow the Vanargand head scene into story 191 |
 | `auto/vanargand-head-foreground` | staged-on-both | pass | 877 | match | 1412 | yes: stageWitness |
 | `auto/vanargand-interlude-approach` | staged-on-both | pass | 1100 | match | 1431 | yes: stageWitness |
-| `auto/vanargand-paradise-exchange-outcome` | play | pass | 1686 | match | 9751 | yes: outcome:Reach the native Vanargand encounter and trade hits |
+| `auto/vanargand-paradise-exchange-outcome` | play | pass | 1683 | match | 9751 | yes: outcome:Reach the native Vanargand encounter and trade hits |
 | `auto/vanargand-player-defeat` | play | pass | 1194 | match | 2648 | control: outcome also holds in the load-only control (no input after the load) |
 | `auto/white-forest-axe-defeat` | play | pass | 2715 | match | 38100 | yes: outcome:portcov-v3 |
 | `auto/white-forest-mummy-placement` | staged-on-both | pass | 1133 | match | 1412 | yes: stageWitness |
@@ -828,9 +846,9 @@ Counts are cumulative on the C progress inventory.
 | `staged/01A2` | staged-on-both | pass | 1135 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/0314` | staged-on-both | pass | 1095 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/056E` | staged-on-both | pass | 1089 | match | 2373 | yes: outcome:staged-task-v1 |
-| `staged/05A5` | staged-on-both | pass | 1339 | match | 2317 | no reviewed outcome |
+| `staged/05A5` | staged-on-both | pass | 1339 | match | 2317 | yes: outcome:staged-room-v1 |
 | `staged/0866` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/0AC7` | staged-on-both | pass | 1238 | match | 2373 | no reviewed outcome |
+| `staged/0AC7` | staged-on-both | pass | 1238 | match | 2373 | yes: outcome:staged-room-v1 |
 | `staged/0B50` | staged-on-both | pass | 1117 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/0BFE` | port-only | hang | 0 | unavailable | — | — |
 | `staged/0E37` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
@@ -839,7 +857,7 @@ Counts are cumulative on the C progress inventory.
 | `staged/1488` | staged-on-both | pass | 1143 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/15DE` | staged-on-both | pass | 1084 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/162E` | staged-on-both | pass | 1113 | match | 2317 | yes: outcome:staged-task-v1 |
-| `staged/1744` | staged-on-both | pass | 1185 | match | 2317 | no reviewed outcome |
+| `staged/1744` | staged-on-both | pass | 1185 | match | 2317 | yes: outcome:staged-room-v1 |
 | `staged/1745` | staged-on-both | pass | 1208 | match | 2298 | no reviewed outcome |
 | `staged/1909` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/1C82` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
@@ -852,7 +870,7 @@ Counts are cumulative on the C progress inventory.
 | `staged/28CB` | staged-on-both | pass | 1107 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/2B8C` | staged-on-both | pass | 1237 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/2C8A` | staged-on-both | pass | 1105 | match | 2373 | yes: outcome:staged-task-v1 |
-| `staged/2D30` | staged-on-both | pass | 1295 | match | 2317 | no reviewed outcome |
+| `staged/2D30` | staged-on-both | pass | 1295 | match | 2317 | yes: outcome:staged-room-v1 |
 | `staged/2FA5` | staged-on-both | pass | 1089 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/30AC` | port-only | pass | 1139 | port-only | — | — |
 | `staged/33FF` | port-only | pass | 1147 | port-only | — | — |
@@ -868,7 +886,7 @@ Counts are cumulative on the C progress inventory.
 | `staged/3DB0` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/3DF7` | staged-on-both | pass | 1116 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/3F74` | staged-on-both | pass | 1112 | match | 2373 | yes: outcome:staged-task-v1 |
-| `staged/3F99` | staged-on-both | pass | 1236 | match | 2317 | no reviewed outcome |
+| `staged/3F99` | staged-on-both | pass | 1236 | match | 2317 | yes: outcome:staged-room-v1 |
 | `staged/4063` | staged-on-both | pass | 1165 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/4383` | staged-on-both | pass | 1091 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/44BC` | staged-on-both | pass | 1200 | match | 2345 | yes: outcome:staged-task-v1 |
@@ -890,8 +908,8 @@ Counts are cumulative on the C progress inventory.
 | `staged/6273` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
 | `staged/62C5` | staged-on-both | pass | 1094 | match | 2373 | no reviewed outcome |
 | `staged/648F` | port-only | hang | 0 | unavailable | — | — |
-| `staged/680E` | staged-on-both | pass | 1204 | match | 2373 | no reviewed outcome |
-| `staged/6913` | staged-on-both | pass | 1183 | match | 2373 | no reviewed outcome |
+| `staged/680E` | staged-on-both | pass | 1204 | match | 2373 | yes: outcome:staged-room-v1 |
+| `staged/6913` | staged-on-both | pass | 1183 | match | 2373 | yes: outcome:staged-room-v1 |
 | `staged/6A37` | staged-on-both | pass | 1137 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/70B6` | staged-on-both | pass | 1174 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/71BA` | staged-on-both | pass | 1085 | match | 2373 | yes: outcome:staged-task-v1 |
@@ -909,7 +927,7 @@ Counts are cumulative on the C progress inventory.
 | `staged/82B7` | staged-on-both | pass | 1088 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/8337` | staged-on-both | pass | 1151 | match | 2373 | no reviewed outcome |
 | `staged/84CF` | staged-on-both | pass | 1128 | match | 2373 | yes: outcome:staged-task-v1 |
-| `staged/87E4` | staged-on-both | pass | 1238 | match | 2345 | no reviewed outcome |
+| `staged/87E4` | staged-on-both | pass | 1238 | match | 2345 | yes: outcome:staged-room-v1 |
 | `staged/8EA3` | staged-on-both | pass | 1134 | match | 2373 | no reviewed outcome |
 | `staged/8ECD` | staged-on-both | pass | 1102 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/8FCC` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
@@ -925,20 +943,20 @@ Counts are cumulative on the C progress inventory.
 | `staged/96CD` | port-only | hang | 0 | unavailable | — | — |
 | `staged/975E` | staged-on-both | pass | 1097 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/98CB` | staged-on-both | pass | 1100 | match | 2373 | yes: outcome:staged-task-v1 |
-| `staged/98EC` | staged-on-both | pass | 1344 | match | 2317 | no reviewed outcome |
+| `staged/98EC` | staged-on-both | pass | 1344 | match | 2317 | yes: outcome:staged-room-v1 |
 | `staged/99CA` | staged-on-both | pass | 1093 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/9C24` | staged-on-both | pass | 1094 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/9CC2` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
-| `staged/9E8D` | staged-on-both | pass | 1218 | match | 2345 | no reviewed outcome |
+| `staged/9E8D` | staged-on-both | pass | 1218 | match | 2345 | yes: outcome:staged-room-v1 |
 | `staged/A046` | staged-on-both | pass | 1131 | match | 2289 | yes: outcome:staged-task-v1 |
 | `staged/A2DB` | staged-on-both | pass | 1130 | match | 2314 | yes: outcome:staged-task-v1 |
 | `staged/A4FC` | staged-on-both | pass | 1117 | match | 2373 | no reviewed outcome |
 | `staged/A628` | staged-on-both | pass | 1092 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/A67B` | port-only | hang | 0 | unavailable | — | — |
-| `staged/A8CB` | staged-on-both | pass | 1123 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/A8CB` | staged-on-both | pass | 1134 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/A8F1` | staged-on-both | pass | 1092 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/ACE3` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
-| `staged/AD03` | staged-on-both | pass | 1281 | match | 2345 | no reviewed outcome |
+| `staged/AD03` | staged-on-both | pass | 1281 | match | 2345 | yes: outcome:staged-room-v1 |
 | `staged/AEB2` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/AF33` | staged-on-both | pass | 1096 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/B06E` | staged-on-both | pass | 1121 | match | 2373 | yes: outcome:staged-task-v1 |
@@ -952,11 +970,11 @@ Counts are cumulative on the C progress inventory.
 | `staged/BB34` | staged-on-both | pass | 1133 | match | 2373 | no reviewed outcome |
 | `staged/BCD2` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/BD3D` | staged-on-both | pass | 1127 | match | 2373 | no reviewed outcome |
-| `staged/BEF5` | staged-on-both | pass | 1187 | match | 2317 | no reviewed outcome |
+| `staged/BEF5` | staged-on-both | pass | 1187 | match | 2317 | yes: outcome:staged-room-v1 |
 | `staged/C077` | staged-on-both | pass | 1311 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/C0B0` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
 | `staged/C281` | staged-on-both | pass | 1210 | match | 2289 | yes: outcome:staged-task-v1 |
-| `staged/C3BC` | staged-on-both | pass | 1214 | match | 2345 | no reviewed outcome |
+| `staged/C3BC` | staged-on-both | pass | 1214 | match | 2345 | yes: outcome:staged-room-v1 |
 | `staged/C419` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/C438` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/C52A` | staged-on-both | pass | 1096 | match | 2373 | yes: outcome:staged-task-v1 |
@@ -964,7 +982,7 @@ Counts are cumulative on the C progress inventory.
 | `staged/C946` | staged-on-both | pass | 1095 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/CBB0` | staged-on-both | pass | 1116 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/CC28` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/CCD3` | staged-on-both | pass | 1164 | match | 2373 | no reviewed outcome |
+| `staged/CCD3` | staged-on-both | pass | 1164 | match | 2373 | yes: outcome:staged-room-v1 |
 | `staged/CF58` | staged-on-both | pass | 1095 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/CFD2` | staged-on-both | pass | 1095 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/D017` | staged-on-both | pass | 1214 | match | 2345 | yes: outcome:staged-task-v1 |
@@ -976,19 +994,19 @@ Counts are cumulative on the C progress inventory.
 | `staged/D9D3` | staged-on-both | pass | 1089 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/DA0B` | staged-on-both | pass | 1167 | match | 2329 | yes: outcome:staged-task-v1 |
 | `staged/DA0E` | staged-on-both | pass | 1126 | match | 2373 | yes: outcome:staged-task-v1 |
-| `staged/DB8D` | staged-on-both | pass | 1170 | different | — | — |
+| `staged/DB8D` | staged-on-both | pass | 1171 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/DC21` | staged-on-both | pass | 1095 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/DFC6` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/DFDC` | staged-on-both | pass | 1247 | match | 2373 | no reviewed outcome |
+| `staged/DFDC` | staged-on-both | pass | 1247 | match | 2373 | yes: outcome:staged-room-v1 |
 | `staged/E00D` | staged-on-both | pass | 1097 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/E02A` | staged-on-both | pass | 1094 | match | 2373 | no reviewed outcome |
 | `staged/E02E` | staged-on-both | pass | 1150 | match | 2342 | yes: outcome:staged-task-v1 |
 | `staged/E043` | staged-on-both | pass | 1130 | match | 2373 | yes: outcome:staged-task-v1 |
-| `staged/E131` | staged-on-both | pass | 1277 | match | 2317 | no reviewed outcome |
+| `staged/E131` | staged-on-both | pass | 1277 | match | 2317 | yes: outcome:staged-room-v1 |
 | `staged/E28B` | staged-on-both | pass | 1084 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/E435` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/E7BC` | staged-on-both | pass | 1097 | match | 2373 | yes: outcome:staged-task-v1 |
-| `staged/E881` | staged-on-both | pass | 1200 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/E881` | staged-on-both | pass | 1203 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/E9D3` | staged-on-both | pass | 1111 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/EC71` | staged-on-both | pass | 1169 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/EF66` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
@@ -1003,9 +1021,9 @@ Counts are cumulative on the C progress inventory.
 | `staged/F5EB` | staged-on-both | pass | 1086 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/F639` | staged-on-both | pass | 1153 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/F6D3` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
-| `staged/F836` | staged-on-both | pass | 1349 | match | 2317 | no reviewed outcome |
+| `staged/F836` | staged-on-both | pass | 1349 | match | 2317 | yes: outcome:staged-room-v1 |
 | `staged/F86E` | port-only | hang | 0 | unavailable | — | — |
-| `staged/F8BE` | staged-on-both | pass | 1192 | match | 2317 | no reviewed outcome |
+| `staged/F8BE` | staged-on-both | pass | 1192 | match | 2317 | yes: outcome:staged-room-v1 |
 | `staged/FB8C` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
 | `staged/FE92` | staged-on-both | pass | 1141 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/FEBB` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
