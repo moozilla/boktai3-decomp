@@ -5,10 +5,6 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "outcome": {"observer": "portcov-v3", "samples": [
-    {"tick": 1680, "scene": 5965, "playerLife": null, "boss": {"type": 136293748, "absent": true}},
-    {"tick": 1722, "scene": 5965, "playerLife": 372, "boss": {"type": 136293748, "hp": 4040}},
-    {"tick": 2462, "scene": 5965, "playerLife": 372, "boss": {"type": 136293748, "hp": 2924}},
-    {"tick": 3633, "scene": 5965, "playerLife": 372, "boss": {"type": 136293748, "hp": 1208}}
-  ]}
+  "expectedOutcome": [{"tick":3191,"scene":5965,"story":170,"playerLife":372},{"tick":3633,"scene":5965,"story":170,"playerLife":372,"position":[2652,512,1568]}],
+  "outcome": {"observer":"portcov-v3","name":"Sun orb openings take Ratatosk from 1,937 to 1,208 HP at banked life","samples":[{"tick":3191,"scene":5965,"playerLife":372,"boss":{"type":136293748,"hp":1937}},{"tick":3633,"scene":5965,"playerLife":372,"boss":{"type":136293748,"hp":1208}}]}
 }

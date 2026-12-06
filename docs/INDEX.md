@@ -484,6 +484,8 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/orbit-background_2026-10-14.md](../notes/orbit-background_2026-10-14.md) | Orbit-positioned background controller |  | 4 |
 | [notes/orbit-number-display_2026-10-14.md](../notes/orbit-number-display_2026-10-14.md) | Rotating contact actor and floating numbers, October 14 | *#actors* | 7 |
 | [notes/orbiting_particles_2026-10-18.md](../notes/orbiting_particles_2026-10-18.md) | Orbiting particles unit consolidation (2026-10-18) | #particles #types #matching | 3 |
+| [notes/outcome-audit_2026-12-06.md](../notes/outcome-audit_2026-12-06.md) | Audit of the reviewed outcomes added on 2026-12-06 | #port #coverage #audit | 43 |
+| [notes/outcome-fixes_2026-12-06.md](../notes/outcome-fixes_2026-12-06.md) | Outcome fixes after the reviewed-outcome audit (2026-12-06) | #port #coverage #audit | 12 |
 | [notes/paired-procedure-staging_2026-12-02.md](../notes/paired-procedure-staging_2026-12-02.md) | Paired GCL procedure staging | #port #coverage #tooling #scripts | 38 |
 | [notes/palette-level-transitions_2026-10-18.md](../notes/palette-level-transitions_2026-10-18.md) | Palette level transitions unit (2026-10-18) | #palette #mosaic #unit-consolidation | 3 |
 | [notes/parameterized-motion-pool_2026-10-14.md](../notes/parameterized-motion-pool_2026-10-14.md) | Parameterized motion pool, 080454C0–08045A20 |  | 5 |
@@ -496,6 +498,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/pilot-sabata_2026-12-02.md](../notes/pilot-sabata_2026-12-02.md) | Sabata's sunlit lunge | #tooling #port #coverage #sabata | 1 |
 | [notes/pilot-sonnet.md](../notes/pilot-sonnet.md) | pilot-sonnet.md |  | 0 |
 | [notes/pilot_2026-12-01.md](../notes/pilot_2026-12-01.md) | Pilot sessions from the story bank | #tooling #port #coverage #hresvelgr #coffin #white-forest | 6 |
+| [notes/pilot_2026-12-06.md](../notes/pilot_2026-12-06.md) | Pilot session 2026-12-06 | #tooling #port #coverage #pilot #white-forest #armor | 5 |
 | [notes/plainprobe_2026-11-27.md](../notes/plainprobe_2026-11-27.md) | Plain flag and local-constant probes | #compiler #phase3 #tooling | 73 |
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |

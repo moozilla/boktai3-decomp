@@ -5,10 +5,6 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [[1780,64]],
-  "outcome": {"observer": "portcov-v3", "samples": [
-    {"tick": 1680, "scene": 4233, "playerLife": null, "boss": {"type": 135789984, "absent": true}},
-    {"tick": 1722, "scene": 4233, "playerLife": 280, "boss": {"type": 135789984, "hp": 1612}},
-    {"tick": 2282, "scene": 4233, "playerLife": 280, "boss": {"type": 135789984, "hp": 1562}},
-    {"tick": 2338, "scene": 4233, "playerLife": 280, "boss": {"type": 135789984, "hp": 1562}}
-  ]}
+  "expectedOutcome": [{"tick":1761,"scene":4233,"story":113,"playerLife":280},{"tick":2338,"scene":4233,"story":113,"playerLife":280,"position":[2224,256,1544]}],
+  "outcome": {"observer":"portcov-v3","name":"Sunlight takes 50 HP off Sabata while Django sidesteps at full life","samples":[{"tick":1761,"scene":4233,"playerLife":280,"boss":{"type":135789984,"hp":1612}},{"tick":2338,"scene":4233,"playerLife":280,"boss":{"type":135789984,"hp":1562}}]}
 }

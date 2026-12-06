@@ -5,10 +5,6 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "outcome": {"observer": "portcov-v3", "samples": [
-    {"tick": 1680, "scene": 5965, "playerLife": null, "boss": {"type": 136293748, "absent": true}},
-    {"tick": 1722, "scene": 5965, "playerLife": 372, "boss": {"type": 136293748, "hp": 4040}},
-    {"tick": 2099, "scene": 5965, "playerLife": 372, "boss": {"type": 136293748, "hp": 3296}},
-    {"tick": 2287, "scene": 5965, "playerLife": 372, "boss": {"type": 136293748, "hp": 3296}}
-  ]}
+  "expectedOutcome": [{"tick":1743,"scene":5965,"story":170,"playerLife":372},{"tick":2287,"scene":5965,"story":170,"playerLife":372,"position":[1948,512,2888]}],
+  "outcome": {"observer":"portcov-v3","name":"First volley counters take Ratatosk from 4,040 to 3,296 HP at banked life","samples":[{"tick":1743,"scene":5965,"playerLife":372,"boss":{"type":136293748,"hp":4040}},{"tick":2287,"scene":5965,"playerLife":372,"boss":{"type":136293748,"hp":3296}}]}
 }

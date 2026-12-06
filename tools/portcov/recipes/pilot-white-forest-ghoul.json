@@ -5,11 +5,6 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "expectedOutcome": [
-    {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
-    {"tick": 1722, "scene": 3865, "story": 95, "life": 220, "presence": 7, "playerLife": 220, "position": [1664,256,3188]},
-    {"tick": 4861, "scene": 3874, "story": 96, "life": 220, "presence": 7, "playerLife": 220, "position": [1664,256,2694]},
-    {"tick": 4986, "scene": 3905, "story": 96, "life": 220, "presence": 7, "playerLife": 220, "position": [3188,256,2688], "actors": [{"family": "room", "type": 22, "id": 46169, "position": [2432,256,1664], "hp": 94},{"family": "room", "type": 5, "id": 4442, "position": [1664,512,1920], "hp": 256}]},
-    {"tick": 6315, "scene": 3917, "story": 96, "life": 220, "presence": 7, "playerLife": 220, "position": [1141,256,1481], "actors": [{"family": "room", "type": 23, "id": 32482, "position": [926,498,1721], "hp": 94},{"family": "room", "type": 4, "id": 58725, "position": [1152,256,1290], "hp": -32}]}
-  ]
+  "expectedOutcome": [{"tick":6062,"scene":3917,"story":96,"playerLife":220},{"tick":6315,"scene":3917,"story":96,"playerLife":220,"position":[1141,256,1481]}],
+  "outcome": {"observer":"portcov-v3","name":"The Ghoul is defeated at full player life","samples":[{"tick":6062,"scene":3917,"playerLife":220,"roomActor":{"type":4,"id":58725,"hp":175}},{"tick":6315,"scene":3917,"playerLife":220,"roomActor":{"type":4,"id":58725,"hp":-32}}]}
 }

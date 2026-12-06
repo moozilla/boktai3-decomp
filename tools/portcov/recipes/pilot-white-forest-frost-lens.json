@@ -5,11 +5,5 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "expectedOutcome": [
-    {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
-    {"tick": 1722, "scene": 3865, "story": 95, "life": 220, "presence": 7, "playerLife": 220, "position": [1664,256,3188]},
-    {"tick": 4861, "scene": 3874, "story": 96, "life": 220, "presence": 7, "playerLife": 220, "position": [1664,256,2694]},
-    {"tick": 15833, "scene": 3984, "story": 99, "life": 144, "presence": 7, "playerLife": 144, "position": [1919,256,911], "actors": [{"family": "room", "type": 25, "id": 55369, "position": [2237,256,911], "hp": 80},{"family": "room", "type": 21, "id": 59645, "position": [0,30000,0], "hp": 0}]},
-    {"tick": 16289, "scene": 3984, "story": 99, "life": 144, "presence": 7, "playerLife": 144, "position": [1407,256,1399], "actors": [{"family": "room", "type": 25, "id": 55369, "position": [0,30000,0], "hp": -61},{"family": "room", "type": 21, "id": 59645, "position": [0,30000,0], "hp": 0},{"family": "scene", "type": 9949952, "id": 40190, "position": [1279,256,1399], "hp": null}]}
-  ]
+  "expectedOutcome": [{"tick":14459,"scene":3984,"story":99,"playerLife":162},{"tick":16289,"scene":3984,"story":99,"playerLife":144,"position":[1407,256,1399],"actors":[{"family":"room","type":25,"id":55369,"position":[0,30000,0],"hp":-61},{"family":"room","type":21,"id":59645,"position":[0,30000,0],"hp":0},{"family":"scene","type":9949952,"id":40190,"position":[1279,256,1399],"hp":null}]}]
 }

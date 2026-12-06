@@ -638,3 +638,59 @@ shadow position and state, active generators, coffin HP and
 darkness for all 645 measured polls. The port records 1,515 entries.
 The complete `portcov-v3` movie agrees through 4,114 input polls.
 The 8.8-second clip is `build/pilot/video/pirate-pile-driver-shadow.mp4`.
+
+## White Forest Frost Armor
+
+Bank 0030 starts in 4006 at story 101 with Django at 240/240 life.
+He equips the Flame Lens and the Bomber, takes CD23 to 4010 and walks
+the center lane between the Slimes to 4017. The Frost Armor (kind 8,
+1,230 HP) walks or runs toward Django, strafes inside four tiles and
+charges along an axis when grid-aligned. Each step of the fight is
+chosen by a 40-frame lookahead (`tools/pilot/tactics/lookahead.mjs`):
+Django fires only when a trial of the shot connects with zero damage,
+waits when standing still is safe, and otherwise takes the move with
+the least damage and attack-area exposure. Ten Bomber grenades defeat
+the Armor. Django then collects the Pile Parts (valuable 48) and the
+story advances to 103.
+
+The 2,064-frame fight has 10 contacts from 10 shots, zero damage,
+zero healing and zero measured attack-area exposure; 4006 (445
+frames), 4010 (738) and 4017 (3,226) all show zero damage. The native
+witness checks the Armor's life, behavior and decision bytes over
+4,417 polls. The port records 1,757 function entries. The
+`portcov-v3` recipe agrees through 6,174 input polls and closes in
+4017 at story 103, life 240/240, position (1660, 256, 1502) with the
+boss absent. The 48-second clip is
+`build/pilot/video/white-forest-frost-armor.mp4`.
+
+## Reviewed outcomes for the earlier takes
+
+On 2026-12-06 the 29 earlier pilot recipes gained reviewed closing
+outcomes. Each has an `expectedOutcome` with scene, story and player
+life at the measured start and closing polls plus the closing position.
+Boss and room-actor takes add a `portcov-v3` sample of the target's HP
+at both polls (Frost Lens lists every closing actor). The two Nidhoggr
+takes that end in the interior duel keep `expectedOutcome` only,
+because the projected boss HP at closing is not specific to the
+defeat. Values were read from the strict ledger replays with
+`node tools/portcov/describe-polls.mjs`, where the port and the ROM
+agree at both polls.
+
+## Sealed Prison Bronze Armor
+
+Bank 0004 starts in 2799 at story 23 with Django at 98/100 life, the
+starter sword and Sol lens. After the arrival lines he takes CD23 to
+2803. The Bronze Armor (kind 0, `Armor_SelectAlignedAttack`, 360 HP)
+lines up on an axis before swinging. Each sword swing is taken only
+when a lookahead trial shows it connecting with a safe 60-frame
+continuation; otherwise Django waits or steps out of line. Twenty-eight
+swings defeat the Armor and the story advances to 24.
+
+The 1,732-frame fight has 28 contacts from 28 swings, zero damage,
+zero healing and zero measured attack-area exposure; 2799 (99 frames)
+and 2803 (2,458) show zero damage. The native witness checks the
+Armor's life, behavior and decision bytes over 2,561 polls. The port
+records 1,565 function entries. The `portcov-v3` recipe agrees through
+5,086 input polls and closes in 2803 at story 24, life 98/100, position
+(1115, 256, 2369) with the boss absent. The 42.7-second clip is
+`build/pilot/video/sealed-prison-bronze-armor.mp4`.

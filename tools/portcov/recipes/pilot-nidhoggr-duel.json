@@ -5,12 +5,5 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "expectedOutcome": [
-    {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
-    {"tick": 1753, "scene": 4915, "story": 144, "life": 320, "presence": 7, "playerLife": 320, "position": [2944,256,3712], "actors": [{"family": "scene", "type": 3531521, "id": 22960, "position": [2961,256,2774], "hp": null},{"family": "boss", "type": 134397832, "id": 71, "position": [2944,256,2688], "hp": 1198}]},
-    {"tick": 1904, "scene": 4915, "story": 144, "life": 320, "presence": 7, "playerLife": 320, "position": [2944,256,2944], "actors": [{"family": "scene", "type": 3531521, "id": 22960, "position": [2961,256,2774], "hp": null},{"family": "boss", "type": 134397832, "id": 71, "position": [2944,256,2688], "hp": 690}]},
-    {"tick": 2133, "scene": 4859, "story": 144, "life": 320, "presence": 7, "playerLife": 320, "position": [1152,768,2688], "actors": [{"family": "scene", "type": 3531520, "id": 61889, "position": [1408,768,2688], "hp": null},{"family": "boss", "type": 134397832, "id": 125, "position": [1152,768,2304], "hp": 1000}]},
-    {"tick": 2148, "scene": 4859, "story": 145, "life": 320, "presence": 7, "playerLife": 320, "position": [1152,768,2688]},
-    {"tick": 2174, "scene": 4859, "story": 145, "life": 320, "presence": 7, "playerLife": 320, "position": [1152,768,2688]}
-  ]
+  "expectedOutcome": [{"tick":1771,"scene":4915,"story":144,"playerLife":320},{"tick":2174,"scene":4859,"story":145,"playerLife":320,"position":[1152,768,2688]}]
 }

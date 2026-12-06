@@ -2,11 +2,19 @@
   "save": {"checkpoint": "0017", "sha256": "89c2e62a7a6ee1f3c24b88d97284d971d619b06970040b6a22a3b42ba59c1036"},
   "time": "2025-11-16T12:00:00Z",
   "initialSolar": 232,
-  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 355], [512, 2], [0, 48], [1, 2], [0, 209], [96, 96], [32, 12], [96, 6], [64, 2], [0, 12], [1, 2], [0, 80]],
+  "keyRuns": [
+    [0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 355],
+    [512, 2], [0, 48], [1, 2], [0, 209], [96, 96], [32, 12], [96, 6], [64, 2], [0, 12],
+    [1, 2], [0, 80]
+  ],
   "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324],
   "expectedOutcome": [
     {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
-    {"tick": 1862, "scene": 2537, "story": 64, "life": 49, "presence": 7, "playerLife": 49, "position": [2164,256,1152]},
-    {"tick": 2214, "scene": 2537, "story": 64, "life": 49, "presence": 7, "playerLife": 49, "position": [799,512,1216]}
-  ]
+    {"tick": 1862, "scene": 2537, "story": 64, "life": 49, "presence": 7, "playerLife": 49, "position": [2164, 256, 1152]},
+    {"tick": 2214, "scene": 2537, "story": 64, "life": 49, "presence": 7, "playerLife": 49, "position": [799, 512, 1216]}
+  ],
+  "outcome": {"observer": "clock-doll-weekday-v1", "samples": [
+    {"tick": 1862, "scene": 2537, "scriptWeekday": 0, "messageScript": 0},
+    {"tick": 2214, "scene": 2537, "scriptWeekday": 0, "messageScript": 148905730}
+  ]}
 }

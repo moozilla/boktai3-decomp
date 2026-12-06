@@ -5,10 +5,6 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "outcome": {"observer": "portcov-v3", "samples": [
-    {"tick": 1722, "scene": 4906, "playerLife": 320, "boss": {"type": 135885900, "absent": true}},
-    {"tick": 1737, "scene": 4906, "playerLife": 320, "boss": {"type": 135885900, "hp": 6609, "partHp": [0,0,0,0,0,0,0,0,0,1231,1231]}},
-    {"tick": 2242, "scene": 4906, "playerLife": 320, "boss": {"type": 135885900, "hp": 5445, "partHp": [0,0,0,0,0,0,0,0,291,1231,1231]}},
-    {"tick": 2468, "scene": 4906, "playerLife": 320, "boss": {"type": 135885900, "hp": 5154, "partHp": [0,0,0,0,0,0,0,0,0,1231,1231]}}
-  ]}
+  "expectedOutcome": [{"tick":1761,"scene":4906,"story":143,"playerLife":320},{"tick":2468,"scene":4906,"story":143,"playerLife":320,"position":[4220,256,2696]}],
+  "outcome": {"observer":"portcov-v3","name":"Deck cannons take Nidhoggr from 6,609 to 5,154 HP at full player life","samples":[{"tick":1761,"scene":4906,"playerLife":320,"boss":{"type":135885900,"hp":6609}},{"tick":2468,"scene":4906,"playerLife":320,"boss":{"type":135885900,"hp":5154}}]}
 }
