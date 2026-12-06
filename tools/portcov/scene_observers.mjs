@@ -7,10 +7,17 @@ const FLOOR_SWITCH_MANAGER = 0x020001a8;
 const SCRIPTED_ACTOR_CONTROLLER = 0x020003c8;
 const SOLAR_ROOT_MANAGER = 0x02000258;
 const PILE_DRIVER = 0x020004a4;
+// Coffin Bike weapon pools (one singleton pointer per pool, slot stride 0xd8) and the
+// scene actor singleton slot 7, which holds the Vanargand Head (VanargandHead_Create).
+const BIKE_SHOT_POOL = 0x020004c8; // ProjectileEffect_EnsureManager: regular B shots
+const BIKE_MINE_POOL = 0x020004d0; // AbilityScatter_EnsureManager: Mine special
+const BIKE_SPREAD_POOL = 0x020004d4; // FollowingSpriteEffect_EnsureManager: Spread special
+const SCENE_ACTOR_SLOT7 = 0x020000d4;
 export const INPUT = 0x08219b24;
 export const ramSizes = new Map([
   [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
-  [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4],
+  [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4], [BIKE_SHOT_POOL, 0x1c8], [BIKE_MINE_POOL, 0x1c8],
+  [BIKE_SPREAD_POOL, 0x1c8], [SCENE_ACTOR_SLOT7, 0x630],
 ]);
 const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
 const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' };
@@ -123,5 +130,30 @@ export const sceneObservers = {
   ],
   'san-miguel-forge-tutorial-v1': [scene, entrance],
   'san-miguel-monster-book-v1': [scene, entrance],
+  // Slot callbacks are original Thumb code words on both engines.
+  'coffin-bike-shot-v1': [
+    scene,
+    { name: 'slot0Callback', base: BIKE_SHOT_POOL, offset: 0x18, bytes: 4, read: 'readUInt32LE' },
+    { name: 'slot1Callback', base: BIKE_SHOT_POOL, offset: 0xf0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'slot0Lifetime', base: BIKE_SHOT_POOL, offset: 0xe0, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'coffin-bike-mine-v1': [
+    scene,
+    { name: 'slot0Callback', base: BIKE_MINE_POOL, offset: 0x18, bytes: 4, read: 'readUInt32LE' },
+    { name: 'slot0Lifetime', base: BIKE_MINE_POOL, offset: 0xe0, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'coffin-bike-spread-v1': [
+    scene,
+    { name: 'slot0Callback', base: BIKE_SPREAD_POOL, offset: 0x18, bytes: 4, read: 'readUInt32LE' },
+    { name: 'slot0Lifetime', base: BIKE_SPREAD_POOL, offset: 0xe4, bytes: 2, read: 'readUInt16LE' },
+  ],
+  // DepartureActor: contactActive 0x18a, contactTimer 0x1ae, slowdownTimer 0x5c2, all set by
+  // ScreenPhase_DampenMotion when a bike shot reaches the head.
+  'vanargand-head-hit-v1': [
+    scene,
+    { name: 'contactActive', base: SCENE_ACTOR_SLOT7, offset: 0x18a, bytes: 1, read: 'readUInt8' },
+    { name: 'contactTimer', base: SCENE_ACTOR_SLOT7, offset: 0x1ae, bytes: 2, read: 'readUInt16LE' },
+    { name: 'slowdownTimer', base: SCENE_ACTOR_SLOT7, offset: 0x5c2, bytes: 2, read: 'readInt16LE' },
+  ],
 };
 
