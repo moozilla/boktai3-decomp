@@ -143,9 +143,15 @@ class Pilot {
       this.#strikes.combo = p.actionResetCounter;
       this.#strikes.swing = this.#strike('sword');
     });
-    g.on('ActorSequence_Begin', ([addr, mode]) => {
-      if (this.metrics && own(addr) && mode === 38 && g.$.gPlayers[0].actionMode === 2)
+    g.on('ActorSequence_Begin', ([addr, mode, phase]) => {
+      if (!this.metrics || !own(addr)) return;
+      if (mode === 38 && g.$.gPlayers[0].actionMode === 2)
         this.#strikes.flare = this.#strike('solar trance');
+      // Dark Trance (Player_UpdateGrabMotion): Dark Claw starts in phase 3
+      // and strikes with the cue collider; Dark Fang starts in phase 0 and
+      // connects when the bite latches on (phase 1 to 2).
+      if (mode === 12 && phase === 3) this.#strikes.flare = this.#strike('dark claw');
+      if (mode === 12 && phase === 0) this.#strikes.fang = this.#strike('dark fang');
     });
     g.on('Player_SetActionPhase', ([addr, phase]) => {
       if (!this.metrics || !own(addr)) return;
@@ -154,6 +160,7 @@ class Pilot {
       // impact phase to seek a target again.
       if (p.actionMode === 2 && p.tetherMode === 38 && p.tetherPhase === 2 && phase === 1)
         this.#strikes.flare = this.#strike('solar trance');
+      if (p.tetherMode === 12 && p.tetherPhase === 1 && phase === 2) this.#hitStrike(this.#strikes.fang);
     });
 
     g.on('Player_SpawnSelectedAttackProjectile', ([addr]) => {
@@ -430,8 +437,9 @@ class Pilot {
     return this.#strikes.shots.get(address);
   }
 
-  #hit(address) {
-    const index = this.#attackIndex(address);
+  #hit(address) { this.#hitStrike(this.#attackIndex(address)); }
+
+  #hitStrike(index) {
     const strike = this.metrics.strikes[index];
     if (strike && !strike.hit) { strike.hit = true; strike.hitFrame = this.frame; }
   }
