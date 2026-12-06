@@ -15,7 +15,7 @@ at poll 1,632. Polls are zero-based input polls (`Input_UpdatePadStates` entries
 | Instruction | `Hresvelgr_CreateProjectilePool` (081A4EEC) tests `Hresvelgr_InitializeProjectilePool(...) < 0` on r0 |
 | C line | `src/bosses/hresvelgr/Hresvelgr_InitializeProjectilePool.c`: the function falls off the end |
 | Class | undefined behavior the GBA resolves by accident (CLAUDE.md, UBFIX) |
-| Fix | `#ifdef UBFIX return 0;` in the initializer; commit `Port: Hresvelgr projectile pool init returns success under UBFIX` |
+| Fix | `#ifdef UBFIX return 0;` in the initializer; commit `38f31bd6f5` |
 | Replay after the fix | all nine `pilot-hresvelgr-*` recipes `pass, ROM match` (six were `ROM different`) |
 
 On hardware the initializer ends with r0 left over from `Anim_SetKeyframes` (positive), so
@@ -61,9 +61,10 @@ initializer among them). An explicit `return 0;` matched for none of them, so ev
 | Task update/destroy callbacks registered through `Task_SetCallbacks` as `void` | most of 80 "pointer" uses | harmless: the scheduler discards the result |
 | Called only as a statement | 84 | harmless |
 | Switch defaults that cannot be reached (`SceneActor_GetDirectionFlags`) | few | harmless |
-| Remaining script/state callbacks (wireless state machine, link session states, GCL procedures) | ~40 | open: need a check that the dispatcher ignores the result |
+| Wireless operation table (`gUnk_086056EC`, run by `Callback_InvokeActor`) and link session states (`void (*)(void)`) | ~25 | harmless: results discarded |
+| GCL registry procedures run by `Script_InvokeRegistryCommand`, which stores the result in `gScriptVm.result` | ~16 | open, see below |
 
-The Muspell head and factory fixes are latent: no replay differed, because the port happened
+Fixes in commit `d960d685a3`. The Muspell head and factory fixes are latent: no replay differed, because the port happened
 to fold those undefined values the hardware way. Replays after them: `auto/b29s`,
 `auto/axe-landing-placement`, two Hresvelgr recipes `ROM match`; `actor/1E93`, `actor/5153`
 pass (port-only).
@@ -74,3 +75,36 @@ Not a port difference. Traced in `notes/t77-first-difference_2026-12-02.md`: mGB
 an implicit EEPROM partly unfilled (first 512 bytes FF), the port erases all 8 KiB. The
 recipe is the deliberate control; `t77`, `t77-erased-opening` and `t77-erased-intro-outcome`
 give both engines the same erased EEPROM and agree.
+
+### Open: registry procedures whose result reaches `gScriptVm.result`
+
+`Script_InvokeRegistryCommand` stores the procedure's return in `gScriptVm.result`, which a
+script can test, so a procedure that falls off the end can make a script branch differently
+on the port. No replay has shown it. Each needs its hardware r0 read from the ROM epilogue
+(several paths each), then a UBFIX with that value: `PaletteBlend_AddFromScript`,
+`Background_LoadMapsFromScript` (r0 = `Bg_SetupLayers` result), `Weather_ConfigureCooldown`
+(`Mod` result), `Weather_Start`, `Weather_Stop`, `ScenePool_CreateEntryFromScript`,
+`ArmorEffect_Stop`, `Actor_EndScriptControl`, `InteractionPrompt_ScriptMove`
+(`Region_FindContaining` result), `PuzzleBlock_SwitchPaletteFromScript` (`Sound_PlaySong`
+result on one path), `SceneActorReaction_ResetFlaggedState` (1 on the last path),
+`MessageWindow_OpenFromScript`, `TextState_SetChoiceProcedures`, `sub_081F2B70`,
+`sub_08180850`, `sub_08109264`. Run `python3 tools/port_fallthrough.py` for the full list
+(212 findings left, most harmless as classified above).
+
+## 4. The 198 port-only recipes
+
+All are testbench scenarios: 186 `actor/*`, 8 `menu/*`, 4 `example/*`. None has a ROM
+interval, so none can show a difference; the class is "staging only on the port" (the runner
+marks any host call or RAM write as a mutation, `tools/testbench/worker.mjs`).
+
+| Recipes | Reasons recorded (measured) |
+|---|---|
+| `actor/*` (sampled `actor/1E93` Ratatosk, `actor/5153` Script Combat Actor) | equipment pokes (`Inventory_SetEquipmentEntry`, `Player_RefreshActionEquipment`), spawn through `Script_RunBlock` on the registry key, placement poke, forced damage |
+| `menu/{weapon,item,accessory} shop`, `menu/link {lobby,save}`, `menu/{monster,forging,collection} book` | spawn through `Script_RunBlock` on the registry key, RAM writes |
+| `example/ghoul`, `example/props-and-projectiles`, `example/script-and-c`, `example/menu` | forced solar gauge, injected structs, host `Script_Call`, typed script variable writes |
+
+The ten `menu/pause/*` scenarios and `example/replay`, `example/solar-bank` open their screens
+by input only and match the ROM (rerun on this branch). The way to give the port-only ones
+ROM agreement is a staged-on-both recipe: the same GCL procedure through `covcall` on both
+engines with a `stageWitness`, as `tutorial-otenko-controller.json` does. The 43 `auto/*`
+runner errors are the scene-fixture outcome schema (another lane).
