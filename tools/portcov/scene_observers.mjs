@@ -550,6 +550,24 @@ export const sceneObservers = {
       ['batState', 0x25, 1, 'readUInt8'], ['batX', 0x34, 2, 'readInt16LE'], ['batZ', 0x38, 2, 'readInt16LE']].map(
       ([name, offset, bytes, read]) => ({ name, task: [11, 0x080110e8], offset, bytes, read })),
   ],
+  // The pop-in sprite (F3E4, list 8, PopInSprite_OnTaskDestroy; struct ContactImpactEffect):
+  // sprite flags (+0x34, bit 0 hidden), scale (+0x3c), update callback (+0xf4) and its timer (+0xf8).
+  'staged-pop-in-sprite-v1': [
+    scene,
+    { name: 'popIn', taskCount: [8, 0x081c3fa4], bytes: 1, read: 'readUInt8' },
+    ...[['popInFlags', 0x34, 4, 'readUInt32LE'], ['popInScale', 0x3c, 1, 'readUInt8'],
+      ['popInUpdate', 0xf4, 4, 'readUInt32LE'], ['popInTimer', 0xf8, 4, 'readInt32LE']].map(
+      ([name, offset, bytes, read]) => ({ name, task: [8, 0x081c3fa4], offset, bytes, read })),
+  ],
+  // The scene stimulus table (gSceneStimulusState 030025FC, struct SceneStimulusState): the first
+  // stimulus slot's x and id (+0x18, +0x20; id -1 is free) and the exclusion box ids 0, 13, 14
+  // and 15 (+0x98 + 4n; FindExclusionRegionSlot hands out the last free slot first).
+  'staged-scene-stimulus-v1': [
+    scene,
+    { name: 'stimulusX', chain: [0x030025fc, 0x18], bytes: 2, read: 'readInt16LE' },
+    { name: 'stimulusId', chain: [0x030025fc, 0x20], bytes: 2, read: 'readInt16LE' },
+    ...[0, 13, 14, 15].map(n => ({ name: `exclusion${n}`, chain: [0x030025fc, 0x98 + 4 * n], bytes: 4, read: 'readInt32LE' })),
+  ],
   // The name entry screen (2687, list 11, NameEntry_Destroy): selected key (+0x34c), name
   // length (+0x350) and state (+0x364).
   'staged-name-entry-v1': [

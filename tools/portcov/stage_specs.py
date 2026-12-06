@@ -434,6 +434,25 @@ SPECS['bat-flock-commands'] = {
         {'after': 180, 'block': [flock_message(2, FLOCK_TARGET, 120, 0, 0, 0, 0, 0, 0)], 'observe': [1, 30, 60, 120]},
     ]}
 
+# The pop-in sprite (F3E4 with procedure 1732's options: -c 6 -i 1, hidden) beside the player,
+# then Show (166E: grows over 8 frames to the idle update) and Hide (62EB: shrinks, then hidden).
+SPECS['pop-in-sprite'] = {
+    'checkpoint': QUIET, 'observer': 'staged-pop-in-sprite-v1', 'tail': 120,
+    'steps': [{'block': [chara(0xF3E4, 0xF3E4, c=6, i=1, p=[_PX + 60, _PY + 100, _PZ])], 'observe': [1, 30]},
+              {'after': 60, 'block': [cmd(0x166E)], 'observe': [1, 4, 8, 20, 40]},
+              {'after': 60, 'block': [cmd(0x62EB)], 'observe': [1, 4, 8, 20, 40]}]}
+
+# The scene stimulus table (794C, procedure 1164's `chara 794C NAME`), a stimulus posted beside
+# the player (1693 -p x z -r id -f 1), the exclusion boxes of procedures 5753/5775 (1422 -a
+# 42617 42618), one removed by id (ADB6), then all cleared (79EC).
+SPECS['scene-stimulus'] = {
+    'checkpoint': QUIET, 'observer': 'staged-scene-stimulus-v1', 'tail': 120,
+    'steps': [{'block': [chara(0x794C, 0xE75F)], 'observe': [1]},
+              {'after': 30, 'block': [cmd(0x1693, p=[_PX + 50, _PZ], r=7, f=1)], 'observe': [1, 2, 30]},
+              {'after': 40, 'block': [cmd(0x1422, a=[42617, 42618])], 'observe': [1, 30]},
+              {'after': 40, 'block': [cmd(0xADB6, a=42617)], 'observe': [1, 30]},
+              {'after': 40, 'block': [cmd(0x79EC)], 'observe': [1, 30]}]}
+
 # The wireless peer panel (9284 with procedure 1652's options: -r procedure 1653, -s text 9797),
 # no adapter: staged-peer-panel-v1 (state and its frame timer).
 SPECS['peer-panel'] = {
