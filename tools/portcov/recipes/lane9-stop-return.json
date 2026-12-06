@@ -2,12 +2,16 @@
   "save": {"checkpoint": "0034", "sha256": "eec5c6176f6446ae26f8ed5e476609746371937a9be85d5b9ba5b6efa31c39e9"},
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 300], [8, 2], [0, 53], [512, 2], [0, 48], [512, 2], [0, 53], [512, 2], [0, 53], [1, 2], [0, 58], [32, 2], [0, 28], [1, 2], [0, 165]],
+  "keyRuns": [
+    [0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 300],
+    [8, 2], [0, 53], [512, 2], [0, 48], [512, 2], [0, 53], [512, 2], [0, 53], [1, 2],
+    [0, 58], [32, 2], [0, 28], [1, 2], [0, 138]
+  ],
   "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324, 2131, 2132, 2133],
-  "outcome": {"name": "Open the pause menu Sleep page, accept Sleep and resume", "checks": [
-    {"tick": 1399, "state": {"scene": 4025, "hudPage": 1}},
-    {"tick": 1795, "state": {"hudPage": 9}},
-    {"tick": 1850, "state": {"hudPage": 8}},
-    {"tick": 2157, "state": {"scene": 4025, "hudPage": 8, "life": 280}}
+  "outcome": {"observer": "pause-sleep-v1", "samples": [
+    {"tick": 1399, "scene": 4025, "hudPage": 1, "hudPageInput": 0, "sleepDelay": 0, "pageInputCooldown": 0},
+    {"tick": 1850, "scene": 4025, "hudPage": 8, "hudPageInput": 135749665, "sleepDelay": 0, "pageInputCooldown": 0},
+    {"tick": 2114, "scene": 4025, "hudPage": 8, "hudPageInput": 135749901, "sleepDelay": 119, "pageInputCooldown": 0},
+    {"tick": 2130, "scene": 4025, "hudPage": 8, "hudPageInput": 135749665, "sleepDelay": 0, "pageInputCooldown": 15}
   ]}
 }
