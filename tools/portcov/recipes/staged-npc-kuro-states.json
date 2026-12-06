@@ -70,7 +70,7 @@
    "afterTick": 1759,
    "op": "runblock",
    "address": 33799284,
-   "bytes": "3d2f191003e08d236d2045b70306d0dd546e01e251526bc65266c15261eb5a70014005010001014c040000010003a4b6a000"
+   "bytes": "3d2f191003e08d236d2045b70306d0dd546e01e251526bc65266c15261eb5a7001400501c000014c040000010003a4b6a000"
   },
   {
    "afterTick": 1849,
@@ -303,10 +303,10 @@
     "npcCallback": 136114125,
     "headName": 20962,
     "headVariant": 2,
-    "headState": 1,
-    "headAnimState": 2,
+    "headState": 22,
+    "headAnimState": 19,
     "headDone": 0,
-    "headCallback": 136124997,
+    "headCallback": 136126073,
     "result0": 768,
     "result1": 512
    },

@@ -704,9 +704,10 @@ SPECS['npc-otenko-projected'] = npc_spec('0084', [(0xBB34, 1, 2), (0xBB34, 0), (
 
 # Kuro (D774, Kuro_CreateTagZeroFromScript, as procedure 1789 creates 51E2) next to the player
 # in bank 0000, then the Kuro commands no shipped script sends (the Kuro procedure sends 0, 3,
-# 4 and 40): 37 (state 18 -> animation 0x0F), 39 (19 -> 0x10), 42 jump to a target (22 -> 0x13),
+# 4 and 40): 37 (state 18 -> animation 0x0F), 39 (19 -> 0x10), 42 jump to a lower target (22 -> 0x13;
+# a level target makes Kuro_UpdateJumpToTarget divide by a zero duration, see the stage-6 note),
 # 43 arc move from a start to a target over a duration (23 -> 0x14), 44 palette oscillation
 # (24 -> 0x15) and 45 (25 -> 0x16). The manager's newest actor (head*) is the Kuro.
 SPECS['npc-kuro-states'] = npc_spec('0000', [
-    (KURO, 37), (KURO, 39), (KURO, 42, 1344, 256, 1100), (KURO, 43, 1344, 256, 1100, 1400, 256, 1000, 40),
+    (KURO, 37), (KURO, 39), (KURO, 42, 1344, 192, 1100), (KURO, 43, 1344, 256, 1100, 1400, 256, 1000, 40),
     (KURO, 44), (KURO, 45)], create=[cmd(0xD774, n=KURO, p=[1376, 256, 1024], d=64, i=0)])
