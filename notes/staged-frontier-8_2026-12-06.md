@@ -8,7 +8,28 @@ comparison was not changed.
 
 ## Counts
 
-COUNTS_TABLE
+C progress inventory (11,810), full rebuild under `nice -j4` after the port's ABI change, then
+a warm rebuild after merging main (PR 1125's renames):
+
+| Group | Before | After | Change |
+|---|---:|---:|---:|
+| Agreed in ordinary play | 7,501 | 7,559 | +58 |
+| Agreed, staged on both engines only | 1,275 | 1,250 | -25 |
+| **Agreed, all** | **8,776** | **8,809** | **+33** |
+| Entered on the port, no agreement yet | 41 | 21 | -20 |
+| Not entered: needs real play | 1,371 | 1,362 | -9 |
+| Never called in the ROM | 750 | 760 | +10 (8 of them entered on the port only) |
+| Not entered: near a save | 445 | 439 | -6 |
+| Not entered: needs a peer or hardware | 352 | 352 | 0 |
+| Not entered: stageable | 75 | 67 | -8 |
+
+The staged-only row fell because 58 functions it held are now also agreed in ordinary play
+(ordinary play takes precedence), not because any credit was lost. Against the committed
+ledger, no function lost agreement (0 of 8,776) and 33 gained it. Two recipes this lane
+shortened (`bank0000-otenko-tutorial-return`, `bike-shop-solar-city-loop`) no longer list
+some functions among their port entries (515 and 6); each of those is still agreed through
+another recipe. Ten of the twelve dead functions moved into "never called"; the other two
+were already there.
 
 ## A real port-vs-ROM difference: signed narrow results through the call thunk
 
@@ -76,7 +97,20 @@ the recorder needs (`vblanks.mjs record` was not required).
 
 ## Yield per worker-hour, by class
 
-YIELD_TABLE
+Measured by the shell clock and commit times. The lane ran from 12:33 to 13:49, about 40
+minutes of it in the final ledger rebuilds. The clock intervals are short for the amount of
+work, so the ratio between classes is a better guide than the absolute rates.
+
+| Class | Agreed (or reclassified) | Clock time | Yield |
+|---|---:|---:|---|
+| Entered without agreement: dead-code proof | 8 reclassified | 8 min | not agreement |
+| Entered without agreement and auto recipes: shortened closes, two new ordinary screens | 9 | 12 min | about 45 / hour |
+| Staged script commands with a return value or new observer field | 7 | 7 min | about 60 / hour, falling: the last spec found 2 |
+| Pilot prefix fights | 17 (13 Mimic, 4 Axe) | 10 min plus plays | the last five takes yielded 4 (Skeleton 0, Ghost 0, Vorn 0, Bee rejected, Axe 4) |
+
+The remaining stageable and near-a-save classes are under the stopping rule by expected yield,
+not by a measured hour: each remaining stageable command is one or two functions behind a
+dedicated observer, and the fight groups need state-specific play.
 
 ## Left, and why (hand-off)
 

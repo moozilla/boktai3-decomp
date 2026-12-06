@@ -2,10 +2,10 @@
 
 Tags: #port #coverage #tooling
 
-- **Entered on the port:** 76.22% (8,690 / 11,401) of the function symbol inventory.
-- **Entered with ROM agreement:** 75.97% (8,661 / 11,401) of the function symbol inventory.
+- **Entered on the port:** 74.68% (8,838 / 11,834) of the function symbol inventory.
+- **Entered with ROM agreement:** 74.44% (8,809 / 11,834) of the function symbol inventory.
 
-The C progress inventory is 74.83% (8,838 / 11,810) entered and 74.59% (8,809 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
+The C progress inventory is 74.83% (8,838 / 11,810) entered and 74.59% (8,809 / 11,810) entered with agreement. The ledger includes all 11,838 unique addresses from the two inventories.
 
 52 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
 
@@ -17,10 +17,10 @@ C progress inventory. The first three rows partition the entered functions. A st
 
 | Evidence | Unique addresses | Change vs the previous committed ledger |
 |---|---:|---:|
-| Strict agreement in ordinary play | 64.01% (7,559 / 11,810) | +0.49 pp |
-| Additional strict agreement, staged on both engines | 10.58% (1,250 / 11,810) | -0.21 pp |
-| Entered on the port only, no strict agreement | 0.25% (29 / 11,810) | -0.10 pp |
-| **Entered on the port, all kinds** | 74.83% (8,838 / 11,810) | +0.18 pp |
+| Strict agreement in ordinary play | 64.01% (7,559 / 11,810) | +0.00 pp |
+| Additional strict agreement, staged on both engines | 10.58% (1,250 / 11,810) | +0.00 pp |
+| Entered on the port only, no strict agreement | 0.25% (29 / 11,810) | +0.00 pp |
+| **Entered on the port, all kinds** | 74.83% (8,838 / 11,810) | +0.00 pp |
 
 Equality alone, the rule before reviewed outcomes were required, would credit 74.64% (8,815 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
 
@@ -33,34 +33,34 @@ The C progress inventory is a fixed total of 11,810 functions. Each is in exactl
 | Agreed in ordinary play | 7,559 | 64.01% |
 | Agreed, staged on both engines only | 1,250 | 10.58% |
 | Entered on the port, no agreement yet | 21 | 0.18% |
-| Not entered: needs real play | 1,362 | 11.53% |
-| Never called in the ROM (8 entered on the port only) | 760 | 6.44% |
-| Not entered: near a save | 439 | 3.72% |
-| Not entered: needs a peer or hardware | 352 | 2.98% |
-| Not entered: stageable | 67 | 0.57% |
+| Not entered: needs real play | 1,310 | 11.09% |
+| Never called in the ROM (8 entered on the port only) | 740 | 6.27% |
+| Not entered: near a save | 485 | 4.11% |
+| Not entered: needs a peer or hardware | 377 | 3.19% |
+| Not entered: stageable | 68 | 0.58% |
 | **Total** | 11,810 | 100.00% |
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |
 |---|---:|---:|---:|---:|
-| Function symbols | 59.35% (6,756 / 11,384) | 76.22% (8,690 / 11,401) | 41.33% (4,705 / 11,384) | 75.97% (8,661 / 11,401) |
+| Function symbols | 59.35% (6,756 / 11,384) | 74.68% (8,838 / 11,834) | 41.33% (4,705 / 11,384) | 74.44% (8,809 / 11,834) |
 | C progress | 57.98% (6,847 / 11,810) | 74.83% (8,838 / 11,810) | 40.25% (4,753 / 11,810) | 74.59% (8,809 / 11,810) |
 
 **Under half their blocks run:** 266 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
 
 | Category | Functions | Entered | With ROM agreement |
 |---|---:|---:|---:|
-| Intentional assembly | 25 | 0.00% (0 / 25) | 0.00% (0 / 25) |
-| Engine core | 968 | 79.75% (772 / 968) | 79.75% (772 / 968) |
-| Effects and presentation | 1,558 | 73.43% (1,144 / 1,558) | 72.91% (1,136 / 1,558) |
-| Field objects and hazards | 1,046 | 81.74% (855 / 1,046) | 81.74% (855 / 1,046) |
-| Menus, HUD and dialogue | 2,016 | 83.78% (1,689 / 2,016) | 83.63% (1,686 / 2,016) |
-| Minigames | 122 | 93.44% (114 / 122) | 93.44% (114 / 122) |
-| Scene actors and NPCs | 1,982 | 77.50% (1,536 / 1,982) | 77.35% (1,533 / 1,982) |
-| Link and wireless | 622 | 35.69% (222 / 622) | 33.76% (210 / 622) |
-| Monsters | 1,501 | 81.15% (1,218 / 1,501) | 81.08% (1,217 / 1,501) |
-| Player | 736 | 58.02% (427 / 736) | 58.02% (427 / 736) |
-| Bosses | 717 | 79.22% (568 / 717) | 79.22% (568 / 717) |
-| Hardware, time and save | 244 | 81.97% (200 / 244) | 81.15% (198 / 244) |
+| Intentional assembly | 28 | 0.00% (0 / 28) | 0.00% (0 / 28) |
+| Engine core | 983 | 77.01% (757 / 983) | 77.01% (757 / 983) |
+| Effects and presentation | 1,634 | 72.71% (1,188 / 1,634) | 72.22% (1,180 / 1,634) |
+| Field objects and hazards | 1,065 | 82.07% (874 / 1,065) | 82.07% (874 / 1,065) |
+| Menus, HUD and dialogue | 2,012 | 84.00% (1,690 / 2,012) | 83.90% (1,688 / 2,012) |
+| Minigames | 117 | 95.73% (112 / 117) | 95.73% (112 / 117) |
+| Scene actors and NPCs | 1,793 | 77.80% (1,395 / 1,793) | 77.64% (1,392 / 1,793) |
+| Link and wireless | 639 | 37.09% (237 / 639) | 35.05% (224 / 639) |
+| Monsters | 1,460 | 81.03% (1,183 / 1,460) | 80.96% (1,182 / 1,460) |
+| Bosses | 867 | 81.31% (705 / 867) | 81.31% (705 / 867) |
+| Player | 717 | 58.30% (418 / 717) | 58.30% (418 / 717) |
+| Hardware, time and save | 225 | 82.67% (186 / 225) | 81.78% (184 / 225) |
 | Libraries | 298 | 31.21% (93 / 298) | 31.21% (93 / 298) |
 
 ## Coverage by recipe set
