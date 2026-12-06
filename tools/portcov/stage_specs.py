@@ -756,3 +756,14 @@ SPECS['npc-story-kinds'] = {
             *[{'after': 60, 'observe': [1, 30],
                'block': [store(0, npc_message(0x7120 + kind, *(c if isinstance(c, tuple) else (c,))),
                                offset=0x100 * (n + 1))]} for c in commands]]]}
+
+# The same characters restarted by SceneCharacter_CommandFromScript (F9D7 -n NAME -i behavior,
+# shipped twice): -i 5 StoryCharacter_SimpleStep (kind 28), -i 6 StoryCharacter_UpdateTargetTurn
+# (kind 29 only), -i 8 StoryCharacter_StartKind5Animation9AndAttach (kind 5) and
+# StoryCharacter_StartAndMaybeFinishAnim (kind 27), -i 4 Actor_OnConfiguredAnimationUpdate (kind 15).
+SPECS['npc-story-restarts'] = {
+    **SPECS['npc-story-kinds'],
+    'steps': SPECS['npc-story-kinds']['steps'] + [
+        {'after': 60, 'observe': [1, 30], 'block': [store(1, cmd(0xF9D7, n=0x7120 + kind, i=behavior))]}
+        for kind, behavior in ((28, 5), (29, 6), (5, 8), (27, 8), (15, 4))],
+}
