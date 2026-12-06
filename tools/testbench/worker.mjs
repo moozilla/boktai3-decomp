@@ -1,8 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { setFlagsFromString } from 'node:v8';
 import { execute } from './scenario.mjs';
 import { verifyRom } from './replay.mjs';
+
+// As in tools/portcov/run.mjs: an out-of-range wasm access traps with a stack
+// instead of killing the process with SIGBUS.
+setFlagsFromString('--wasm-enforce-bounds-checks');
 
 const [modulePath, out, opts] = process.argv.slice(2);
 const { parameters, frameLimit, rom, romTimeout, portcov } = JSON.parse(opts);

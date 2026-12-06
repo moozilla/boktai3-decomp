@@ -20,6 +20,7 @@
 //   loadstate PATH      load an mGBA savestate (raw or PNG, e.g. one Centaur
 //                       wrote); PATH relative to the script's directory
 //   dump NAME ADDR:LEN  raw memory dump (hex address and length)
+//   peek ADDR           print the word, halfword and byte at ADDR (hex) read through the bus
 //   watch ADDR:LEN      log stores into a RAM range (hex) to stderr
 //   poke ADDR[:SIZE] V  write V (hex) to memory once (SIZE 1/2/4, default 4)
 //   freeze ADDR[:SIZE] V  same, rewritten before every frame; "unfreeze" clears
@@ -1138,6 +1139,12 @@ int main(int argc, char** argv) {
 		}
 		else if (!strcmp(cmd, "stoprecord")) stop_recording();
 #endif
+		else if (!strcmp(cmd, "peek")) {
+			/* Through the bus, so the BIOS region shows its open-bus value. */
+			uint32_t addr = (uint32_t)strtoul(a1, NULL, 16);
+			printf("peek %08x %08x %04x %02x\n", addr, core->busRead32(core, addr & ~3u),
+			       core->busRead16(core, addr & ~1u), core->busRead8(core, addr));
+		}
 		else if (!strcmp(cmd, "dump")) {
 			// dump NAME ADDR:LEN  (hex) -> OUTDIR/NAME.bin
 			unsigned addr = 0, len = 0;
