@@ -32,7 +32,8 @@ workbench; [loop](../tools/scope/WORKER.md)) · [subsystem runs](../tools/scope/
 
 **How the engine works.** [ENGINE](ENGINE.md) (tasks, script VM, scenes; the
 big one) · [GAME_LAYOUT](GAME_LAYOUT.md) (ROM to gameplay) · [ROM_MAP](ROM_MAP.md) ·
-[FINDINGS](FINDINGS.md) · [SOLAR_SENSOR](SOLAR_SENSOR.md) · runtime evidence:
+[FINDINGS](FINDINGS.md) · [BUGS](BUGS.md) (bugs in the original game: NULL reads, undefined
+returns, overflows; for glitch hunters) · [SOLAR_SENSOR](SOLAR_SENSOR.md) · runtime evidence:
 [SCRIPT_TRACING](SCRIPT_TRACING.md), [RUNTIME_CONTEXT](RUNTIME_CONTEXT.md),
 [MENU_CONTEXT](MENU_CONTEXT.md).
 
@@ -105,6 +106,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/BIG_FUNCTIONS.md](../docs/BIG_FUNCTIONS.md) | Matching big functions: measure, hypothesise, read the compiler | #matching #tooling | 14 |
 | [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 21 |
 | [docs/BOUNCING_OBJECTS.md](../docs/BOUNCING_OBJECTS.md) | Twelve-slot bouncing objects (080688D0–08069964) | *#particles* | 4 |
+| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 29 |
 | [docs/BURST_EMITTER.md](../docs/BURST_EMITTER.md) | Five-slot burst emitter (tentative identity) | *#particles* | 2 |
 | [docs/CANDIDATES.md](../docs/CANDIDATES.md) | Compact checking and candidate checkpoints | *#tooling* | 3 |
 | [docs/CENTAUR.md](../docs/CENTAUR.md) | Centaur: playing with the decomp | *#scene #tooling* | 20 |
@@ -761,6 +763,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/tile-trigger-press-round9.md](../notes/tile-trigger-press-round9.md) | FloorTrap_StepPress | *#assets* | 1 |
 | [notes/tilemap-stream-columns-round9.md](../notes/tilemap-stream-columns-round9.md) | TilemapPanel_StreamColumns |  | 0 |
 | [notes/uncounted-concessions_2026-11-16.md](../notes/uncounted-concessions_2026-11-16.md) | Steering C the concession scanner does not count (first sweep) | #concessions #phase3 #phase4 #tooling | 4 |
+| [notes/unintended-behavior-catalog.md](../notes/unintended-behavior-catalog.md) | Boktai 3 unintended behavior catalog | #glitch #verification #clock #08228848 #08228928 | 6 |
 | [notes/unit-context-sensitivity_2026-11-16.md](../notes/unit-context-sensitivity_2026-11-16.md) | Functions that match alone but not inside a unit | #units #selector-macros #scene-actors | 7 |
 | [notes/unit-identities_2026-11-25.md](../notes/unit-identities_2026-11-25.md) | Unit identities from checkpoint replays | #actors #scene #assets #tooling | 85 |
 | [notes/volatile-typedef-scanner_2026-11-13.md](../notes/volatile-typedef-scanner_2026-11-13.md) | Volatile typedef detection in the concession scanner | #tooling #matching #progress | 2 |
