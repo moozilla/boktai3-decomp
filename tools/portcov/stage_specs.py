@@ -627,3 +627,17 @@ SPECS['effect-schedule-remove'] = {
         {'after': 60, 'block': [g.Cmd(RESTART)], 'observe': [1]},   # destroys schedule and pool
     ]}
 
+# The revive path: item 0x26 added (305A), life and its maximum set to 1 (C3A7; the player's
+# own update puts the maximum back to 410 a few polls later), then a plasma cannon west of the
+# player and the pooled actor controller (2D87) east of it. The cannon alone did not hit in 400
+# polls; the controller's shots bring life to 0 near poll 1990, and with item 0x26 held
+# PlayerContact_ApplyTerrainDamage removes it and creates the Health Restore effect, which
+# refills life to 410 (close at 2240 with the effect still live).
+SPECS['revive'] = {
+    'checkpoint': QUIET, 'observer': 'staged-revive-v1', 'tail': 700, 'steps': [
+        {'block': [cmd(0x305A, i=0x26), cmd(0xC3A7, l=1, e=150)], 'observe': [1]},
+        {'after': 20, 'block': [chara(0x01A2, 0x7060, p=[_PX - 400, _PY, _PZ], d=0, g=2, z=[256, 0]),
+                                cmd(0x2D87, n=0x7003, p=[_PX + 100, _PY, _PZ], l=1000)],
+         'observe': [1, 100, 200, 300, 400, 500, 600]},
+    ]}
+

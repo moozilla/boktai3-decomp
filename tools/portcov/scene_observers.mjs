@@ -459,6 +459,15 @@ export const sceneObservers = {
       ['scriptPrompt', 11, 0x081e0b28]].map(([name, list, destroy]) => (
       { name, taskCount: [list, destroy], bytes: 1, read: 'readUInt8' })),
   ],
+  // The revive path (stage_specs.py 'revive'): gPlayers[0] current and maximum life (+0x424,
+  // +0x426) and the Health Restore effect task (list 11, HealthRestoreEffect_OnDestroy) that
+  // PlayerContact_ApplyTerrainDamage creates when life reaches 0 with item 0x26 held.
+  'staged-revive-v1': [
+    scene,
+    { name: 'life', base: PLAYER0, offset: 0x424, bytes: 2, read: 'readUInt16LE' },
+    { name: 'lifeMax', base: PLAYER0, offset: 0x426, bytes: 2, read: 'readUInt16LE' },
+    { name: 'healthRestore', taskCount: [11, 0x08234ef4], bytes: 1, read: 'readUInt8' },
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [
