@@ -87,8 +87,12 @@ async function play(target, flags) {
   let begin = null;
   if (flags.includes('--dry')) {
     // Exploration: run the generator, print what it returns, keep nothing.
+    // The score is printed as the keep gate would assess it (no ROM replay).
     const out = pilot.run(function* (p) { return yield* segment.play(p); });
-    console.log(JSON.stringify(out, null, 1));
+    const run = pilot.recording({ ...segment, result: out });
+    const score = run.metrics ? assess(run.metrics, { ...limits, ...segment.policy }) : null;
+    console.log(JSON.stringify({ result: out, frames: run.frames, end: run.end, quality: score,
+      damage: run.metrics?.rooms?.filter(r => r[1]).map(([scene, d]) => ({ scene, d })) }, null, 1));
     return;
   }
   const result = pilot.run(function* (p) {

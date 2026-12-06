@@ -216,10 +216,13 @@ export const close = (p, range) => {
   return at ? foes(p).filter(e => Math.hypot(e.x - at.x, e.z - at.z) < range && Math.abs((e.y ?? at.y) - at.y) < 128) : [];
 };
 
-export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2400, clear = false, near = 200, idleRooms = 40, talk = true, heal = false } = {}) {
+export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2400, clear = false, near = 200, idleRooms = 40, talk = true, heal = false, horizon = 50 } = {}) {
   const failed = new Set(), visited = new Set(), tried = new Set(), walked = new Map(), sweeps = new Map();
   let storyAt = p.story, idle = 0, lastScene = null;
-  const arrivals = new Map();
+  const arrivals = new Map(), entryOf = new Map();
+  let taken = null, enteredBy = null;
+  // Doors that failed from where this visit's entrance left Django.
+  const thisVisit = new Set(), wrongEntrance = new Set();
   // Exploring: the beat room wants something the bags lack (a Breakable whose
   // state needs a lens not owned) or is exhausted. Rooms then open their
   // chests and leave by the least-visited door, until the bags or the story
@@ -235,7 +238,7 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
     if (goal(p)) return true;
     const scene = p.scene, beat = nextBeat(p.story);
     // A story beat opens doors: what failed before may not now.
-    if (p.story !== storyAt) { storyAt = p.story; idle = 0; failed.clear(); explore = false; }
+    if (p.story !== storyAt) { storyAt = p.story; idle = 0; failed.clear(); for (const k of wrongEntrance) failed.add(k); explore = false; }
     if (owned() !== bagsAt) {
       // Something new in the bags: what wanted it may work now.
       bagsAt = owned(); explore = false;
@@ -264,6 +267,16 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
     }
     const arrived = scene !== lastScene;
     if (arrived) arrivals.set(scene, (arrivals.get(scene) ?? 0) + 1);
+    // The door we came in by: a room entered by another door (another
+    // entrance, another lift) may reach doors that failed before.
+    if (arrived) {
+      thisVisit.clear();
+      enteredBy = taken && taken.scene !== scene ? taken : null;
+      const key = enteredBy ? `${enteredBy.scene}:${enteredBy.box}` : null;
+      if (key && entryOf.has(scene) && entryOf.get(scene) !== key)
+        for (const k of [...failed]) if (k.startsWith(`${scene}:`) && !wrongEntrance.has(k)) failed.delete(k);
+      if (key) entryOf.set(scene, key);
+    }
     lastScene = scene;
     if (arrived && ++idle > idleRooms) { log({ stop: `no story progress in ${idleRooms} rooms` }); return false; }
     visited.add(scene);
@@ -282,7 +295,7 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
     // Level-up points: spend them as they come (pause menu, status page).
     if (p.position && p.lib.statPoints()) log({ stats: yield* p.lib.spendStatPoints() });
     if (clear && foes(p).length) {
-      const ok = yield* clearRoom(p, { frames: fightFrames });
+      const ok = yield* clearRoom(p, { frames: fightFrames, horizon });
       log({ cleared: ok, left: foes(p).length, life: p.life });
       if (goal(p)) return true;
       if (p.scene !== scene) continue;
@@ -430,16 +443,17 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       doors = liveDoors(p).filter(d => !failed.has(`${scene}:${d.box}`))
         .sort((a, b) => visited.has(a.scene) - visited.has(b.scene) || (hops.get(a.box) ?? 99) - (hops.get(b.box) ?? 99));
     }
-    const door = doors[0];
+    const door = doors.find(d => !thisVisit.has(d.box));
     if (!door) { log({ stop: 'no door', scene }); return false; }
     log({ door: door.box, to: door.scene, hops: door.hops, options: doors.map(d => d.box + ">" + d.scene) });
+    taken = { scene, box: door.box };
     // Walk; an enemy that comes within `near` units stops the walk and is
     // fought with the lookahead until none is that close, then walk on.
     let r;
     for (let leg = 0; leg < 8; leg++) {
       r = yield* p.navigate(door.box, { frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`), stopIf: () => close(p, near).length > 0 });
       if (r.reached || p.scene !== scene || r.reason !== 'stopped') break;
-      const ok = yield* clearRoom(p, { frames: fightFrames, name: false, done: q => !close(q, near + 120).length });
+      const ok = yield* clearRoom(p, { frames: fightFrames, horizon, name: false, done: q => !close(q, near + 120).length });
       log({ fought: ok, near: close(p, near + 120).map(e => [e.kind, e.life]), life: p.life });
       if (!ok) {
         // The fight found no safe opening: walk on without stopping.
@@ -458,12 +472,27 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       // A door that stays shut while the room has enemies (a trap room):
       // clear the room, then try the doors again.
       failed.add(`${scene}:clear`);
-      const ok = yield* clearRoom(p, { frames: 2 * fightFrames });
+      const ok = yield* clearRoom(p, { frames: 2 * fightFrames, horizon });
       log({ doorShut: door.box, cleared: ok, left: foes(p).length, life: p.life });
       room--;
       continue;
     }
-    if (!r.reached && p.scene === scene) { failed.add(`${scene}:${door.box}`); log({ failedDoor: door.box, reason: r.reason }); }
+    if (!r.reached && p.scene === scene) {
+      failed.add(`${scene}:${door.box}`);
+      log({ failedDoor: door.box, reason: r.reason });
+      // No path from where this door left us, and the room we came from has
+      // another door into this scene (3073's two doors into 3078 land on two
+      // lifts with separate upper floors): come in by the other one next time.
+      if (r.reason === 'no path' && door.hops === 0 && enteredBy &&
+          stageOf(enteredBy.scene).doors.some(d => d.scene === scene && d.box !== enteredBy.box)) {
+        // The failure belongs to the entrance, not to the door.
+        failed.add(`${enteredBy.scene}:${enteredBy.box}`);
+        wrongEntrance.add(`${enteredBy.scene}:${enteredBy.box}`);
+        failed.delete(`${scene}:${door.box}`);
+        thisVisit.add(door.box);
+        log({ otherEntrance: enteredBy });
+      }
+    }
   }
   return goal(p);
 }
