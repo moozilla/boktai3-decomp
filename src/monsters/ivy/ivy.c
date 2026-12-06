@@ -1679,6 +1679,11 @@ s32 Ivy_InitColorTransition(struct PhaseObject *p)
     p->green = (p->color >> 5) & 0x1f;
     p->blue = (p->color >> 10) & 0x1f;
     p->phaseUpdate = SceneActor_RampColorRed;
+#ifdef UBFIX
+    // falls off the end with r0 still p (the argument); Ivy_WaitForPrimaryActionCompletion tests the
+    // low byte, so on hardware the first color step already counts as a completed pulse
+    return (s32)p;
+#endif
 }
 
 s32 SceneActor_RampColorRedHigh(struct PhaseObject *);
