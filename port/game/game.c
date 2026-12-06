@@ -39,6 +39,7 @@ void port_bus_frame_elapsed(void);
 void port_watchdog(const char *what, uint32_t value) { port_host_log(what, value); }
 
 void port_hook_frame(uint32_t frame);
+static int lag_frame;
 static void frame(void)
 {
     Hw *hw = port_devices_hardware();
@@ -48,11 +49,68 @@ static void frame(void)
         port_host_audio(hw->audio_buffer, (uint32_t)hw->audio_frames, hw->audio_rate);
         hw->audio_frames = 0;
     }
+    /* A lag VBlank is hardware time only: no movie frame, keys unchanged. */
+    if (lag_frame) return;
     port_hook_frame(frames);
     uint32_t keys = port_host_frame(port_video_framebuffer(), frames++);
     hw_set_keys(port_devices_hardware(), (uint16_t)(keys & 0x3ff));
 }
 
+
+/* Lag VBlanks: the ROM's VBlanks that fire while the game is still working on a
+ * frame (its CPU time runs past the next VBlank). The port runs game code in no
+ * time, so it has none. A recipe can supply the ROM's recorded schedule (movie
+ * "vblanks", tools/portcov/vblanks.py; the harness's "vblanks" command measures
+ * it): the VBlank handler's entry count at each entry to the frame wait. At each
+ * wait the port runs whole extra frames (scanlines, every interrupt, sound,
+ * timers) until its own handler count reaches the ROM's. The schedule is
+ * hardware timing, like the pad: no game memory is written. Pairs (K, N): from
+ * the K-th wait on, the target is N + (waits since K); wait 0 starts at 0. */
+#define LAG_WAIT 0x08213F80u     /* InterruptsAndVideo_WaitForVBlank */
+#define LAG_HANDLER 0x08213FD8u  /* InterruptsAndVideo_OnVBlank */
+#define LAG_PAIRS 16384u
+uint32_t port_lag_armed;
+static uint32_t lag_pairs[2 * LAG_PAIRS], lag_count, lag_next;
+/* waits, handler entries, extra frames run, waits where the port was ahead, stalls */
+static uint32_t lag_stats[5];
+
+uint32_t *port_lag_schedule(uint32_t pairs)
+{
+    unsigned i;
+    if (pairs > LAG_PAIRS) return 0;
+    lag_count = pairs;
+    lag_next = 0;
+    for (i = 0; i < 5; i++) lag_stats[i] = 0;
+    port_lag_armed = 1;
+    return lag_pairs;
+}
+
+uint32_t *port_lag_stats(void) { return lag_stats; }
+
+static uint32_t lag_target(uint32_t wait)
+{
+    while (lag_next < lag_count && lag_pairs[2 * lag_next] <= wait) lag_next++;
+    if (!lag_next) return wait;
+    return lag_pairs[2 * lag_next - 1] + (wait - lag_pairs[2 * lag_next - 2]);
+}
+
+void port_lag_enter(uint32_t address)
+{
+    uint32_t target, before, line;
+    if (address == LAG_HANDLER) { lag_stats[1]++; return; }
+    if (address != LAG_WAIT || lag_frame) return;
+    target = lag_target(lag_stats[0]++);
+    while (lag_stats[1] < target) {
+        before = lag_stats[1];
+        lag_frame = 1;
+        for (line = 0; line < 2 * 228 && lag_stats[1] == before; line++)
+            if (port_run_scanline() < 0) break;
+        lag_frame = 0;
+        if (lag_stats[1] == before) { lag_stats[4]++; break; }
+        lag_stats[2]++;
+    }
+    if (lag_stats[1] > target) lag_stats[3]++;
+}
 
 void port_system_call(unsigned number) { hw_system_call(number); }
 

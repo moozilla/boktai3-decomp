@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { holdTicks } from '../autopilot/lib/rom.mjs';
 import { runRomCached } from './romcache.mjs';
+import { compareSchedule, HARNESS_LINE as VBLANKS_LINE, parseLog as parseVBlanks } from './vblank_log.mjs';
 import { describeSample, HEADER_BYTES, KEYS_OFFSET, MAX_SAMPLE_BYTES, project, PROJECTION, sampleSize } from './projection.mjs';
 
 const ROM = 0x08000000;
@@ -677,10 +678,11 @@ function checkWitness(observations, { beforeTick, closeTick, before, after }) {
   return outcome;
 }
 
-function scriptFor({ ticks, time, clock, solar, solarLog, outcome, review, taskWatch }, commands, input, keys, mode) {
+function scriptFor({ ticks, time, clock, vblanks, solar, solarLog, outcome, review, taskWatch }, commands, input, keys, mode) {
   // A recipe with "clock": "running" runs the RTC from `time` with emulated time on both engines.
+  // One with "vblanks" (recorded lag VBlanks, tools/portcov/vblanks.mjs) has the ROM record them again.
   const lines = ['trace off', `${clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
-    `fasttick ${input.toString(16)}`, `${PROJECTION} ${keys.length} ${mode}`,
+    `fasttick ${input.toString(16)}`, ...(vblanks ? [VBLANKS_LINE] : []), `${PROJECTION} ${keys.length} ${mode}`,
     ...commands.map(({ afterTick, op, procedure, args = [], address, bytes }) => (op === 'runblock'
       ? ['covblock', afterTick, address.toString(16), bytes] : ['covcall', afterTick, procedure, ...args]).join(' '))];
   if (outcome && mode === 'trace') lines.push(outcome.command);
@@ -736,7 +738,17 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
     const match = new RegExp(`^${PROJECTION} (\\w+) (\\d+) (\\d+)$`, 'm').exec(log);
     const footer = match && { status: match[1], polls: Number(match[2]), commands: Number(match[3]) };
     const samples = fs.readFileSync(dump);
-    const result = validateRom(observations, samples, footer, keys.length, commands.length);
+    let result = validateRom(observations, samples, footer, keys.length, commands.length);
+    if (replay.vblanks) {
+      // The replayed lag VBlanks must be the ROM's own, measured again in this run.
+      const log = parseVBlanks(fs.readFileSync(path.join(out, 'vblanks.tsv'), 'utf8'));
+      const differs = compareSchedule(replay.vblanks.waits, log);
+      if (differs) return reject('different', differs);
+      const { lag } = replay;
+      if (lag?.ahead || lag?.stalled)
+        return reject('different', `The port could not follow the VBlank schedule (${JSON.stringify(lag)})`);
+      result = { ...result, vblanks: { pairs: replay.vblanks.waits.length, extra: lag?.extra ?? 0 } };
+    }
     if (result.status !== 'match') return result;
     const values = [
       [observations.gauge, 'storedEnergy', STORED_ENERGY_BYTES, signedPairAt],

@@ -37,7 +37,7 @@ const capture = { capture(memory, tick) { values[tick] = layout.map(field => rea
 const functions = JSON.parse(fs.readFileSync(job.portcov.functions));
 let observer, fault, fatal;
 const session = await openSession({
-  wasm: job.portcov.wasm, save: job.save, time: source.time ?? clock, runClock: source.clock === 'running', solar: source.initialSolar ?? lux,
+  wasm: job.portcov.wasm, save: job.save, time: source.time ?? clock, runClock: source.clock === 'running', vblanks: source.vblanks?.waits, solar: source.initialSolar ?? lux,
   solarLog: source.solar ?? [], movie,
   print: line => { if (line.startsWith('[fatal]')) fatal ??= line; },
   onBoot: () => { observer = monitor(session, functions, movie.length, null, source.commands ?? [], capture); },

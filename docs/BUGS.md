@@ -379,6 +379,15 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   struct and copy the whole struct into the object; the fourth halfword is never written.
 * **GBA (verified).** Stack leftovers land in the object: Sword task + 0x1E2 / 0x1EA (0200,
   6108), Otenko + 0x6E, + 0x11E, + 0x242 (FFFF), Mummy `colliderB.offset.pad` (0200).
+* **Where the value comes from (verified).** Not an allocator fill: the local's previous stack
+  contents. `Otenko_CreateFromScript` writes `z` with a bit-field read-modify-write of the word
+  that holds `z` and the pad (081D0C64-081D0C6C: `ldr r1, [sp, #12]`, insert, `str`), so the
+  pad keeps the high half of whatever an earlier call left in that stack word. In
+  `tools/portcov/tests/otenko_projected_bank0000.json` (poll 1519) the slot is 03007B36, the
+  word stored is 03000400, and Otenko + 0x6E..0x6F read 0300 at poll 1521 (an earlier run of the
+  same scene measured FFFF): the value depends on what ran before in that frame. The port's
+  wasm stack slot holds 0000. Harness `watch 3007b34:4` from poll 1
+  (`staged_diff.mjs --rom-at`, notes/port-differences-5_2026-12-06.md).
 * **Reachable.** Yes, at every creation. **Potential.** None: no reader of those halfwords was
   found, and patching them on the port changed nothing downstream.
 
@@ -431,6 +440,14 @@ over from `Hresvelgr_GetTravelTarget`. The callee never reads it (inferred from 
 nothing happens.
 
 ## Checked, not bugs
+
+* `Time_CalculateModifiedJulianDate` (08229468) and the wireless trade menu
+  (`WirelessGameMenu_UpdateActiveRound`, `WirelessGameMenu_UpdateSelectionExchange`): the only
+  `(unsigned)` conversions of a floating value. agbcc calls `Libgcc_ConvertDoubleToUint32`
+  (0824930C), where a negative value wraps (-1.5 gives FFFFFFFF; a host's conversion gives 0),
+  but the operands are unsigned (the date) or the constant 0 (the trade menu), so no negative
+  value reaches them. The port follows the ROM routine anyway (port/core/armops.py `arm_float`,
+  measured by the mGBA oracle).
 
 * `ply_xwave` (m4a): `wav` is uninitialized in C, but all four bytes are overwritten before use.
 * `rfu_STC_setSendData_org` (librfu): `llFrameSize_p` is set on every path the mode checks allow.

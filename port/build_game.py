@@ -29,7 +29,7 @@ from prepare import prepare_headers, prepare_source  # noqa: E402
 from addresses import read_addresses, bind_ir  # noqa: E402
 from mmio import instrument_mmio  # noqa: E402
 from align import gba_align  # noqa: E402
-from armops import arm_arith  # noqa: E402
+from armops import arm_arith, arm_float  # noqa: E402
 from link_slice import find_linker  # noqa: E402
 import abi  # noqa: E402
 import block_coverage  # noqa: E402
@@ -64,6 +64,8 @@ EXPORTS = ['port_trace_map', 'port_memory_init', 'port_load_rom', 'port_game_run
            'port_game_set_time', 'port_frame_count', 'port_game_save_stage', 'port_game_save_dirty',
            'port_game_save_data', 'port_game_save_size', 'port_video_set_enabled',
            'port_bios_latch', 'port_bios_latch_changes',
+           # recorded lag VBlanks (port/game/game.c, movie "vblanks")
+           'port_lag_schedule', 'port_lag_stats',
            # agent harness (port/agent/): hooks, calls into the game, C snippets
            'port_hook_state', 'port_hook_flags', 'port_hook_ring', 'port_icall', 'port_code_known',
            'port_bus_load_i8', 'port_bus_load_i16', 'port_bus_load_i32', 'port_bus_load_ptr',
@@ -315,7 +317,7 @@ def main():
     block_ranges = []
     block_count = 0
     align_count = 0
-    shift_count = division_count = 0
+    shift_count = division_count = conversion_count = 0
     wild_sites = [] if args.wild_scan else None
     trace_entries = {}
     unit_digests = {}
@@ -365,6 +367,8 @@ def main():
             text, shifts, divisions = arm_arith(text)
             shift_count += shifts
             division_count += divisions
+            text, conversions = arm_float(text)
+            conversion_count += conversions
             text, aligned = gba_align(text, wild_sites, name)
             align_count += aligned
         unit_digests[name] = ir_digests(text + ''.join(extra))
@@ -402,7 +406,8 @@ def main():
     print(f'stage 2 (ABI pass): {len(table)} code addresses, '
           f'{sum(len(v) for v in replaced.values())} game functions replaced by port code, '
           f'{align_count} game accesses GBA-aligned or BIOS-store checked, '
-          f'{shift_count} variable shifts and {division_count} divisions given ARM results, '
+          f'{shift_count} variable shifts, {division_count} divisions and {conversion_count} float-to-unsigned '
+          f'conversions given ARM results, '
           f'{time.monotonic() - t0:.0f}s', flush=True)
 
     order = list(rewritten)

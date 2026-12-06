@@ -182,6 +182,40 @@ def ensure_build(blocks, jobs, cached_only=False):
     return wasm, trace
 
 
+# Headers port/agent/gametypes.py cannot compile alone, with the reason. Their
+# types come from the headers that include them.
+EXPECTED_TYPE_FAILURES = {
+    'monsters/scene_actor_chase_step.h': 'inline helpers that need the including unit\'s declarations',
+}
+
+
+def staged(recipe):
+    """A run that reads or writes game state by type and field name (build/port/agent/types.json)."""
+    movie = recipe.get('movie') or {}
+    return recipe['kind'] == 'scenario' or bool(movie.get('commands')) or bool(recipe.get('batteryStaged'))
+
+
+def check_types(selected):
+    """Refuse staged runs when the agent types are incomplete.
+
+    A header that fails to compile drops its structs from types.json, and a
+    staged run then reads a field as missing (the staged/F639 health of 0 came
+    from a stale types.json with 19 failed headers). Ordinary movies do not
+    use the types and still run.
+    """
+    path = Path('build/port/agent/types.json')
+    failed = set(read_json(path).get('failed', []))
+    unexpected = sorted(failed - EXPECTED_TYPE_FAILURES.keys())
+    if not unexpected:
+        return
+    names = [recipe['id'] for recipe, _ in selected if staged(recipe)]
+    if names:
+        raise ValueError(f'{path}: {len(unexpected)} headers failed that are not expected '
+                         f'({", ".join(unexpected[:5])}{", ..." if len(unexpected) > 5 else ""}); '
+                         f'refusing {len(names)} staged runs ({names[0]}, ...). '
+                         f'Run python3 port/agent/gametypes.py --force and fix the headers')
+
+
 def load_bank():
     path = TOOL / 'bank.json'
     commit_paths(path)
@@ -787,6 +821,11 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
     statuses = Counter(data.get('rom', {}).get('status', 'unavailable') for data in measurements.values())
     lines += ['', f'{len(measurements)} replays. ROM evidence: ' +
               ', '.join(f'{n} {status}' for status, n in sorted(statuses.items())) + '.', '']
+    # Recorded hardware timing (tools/portcov/vblanks.mjs): named so a reader can weigh it.
+    lagged = sorted((name, data['rom']['vblanks']) for name, data in measurements.items()
+                    if data.get('rom', {}).get('vblanks'))
+    lines += [f'{len(lagged)} replays use the ROM\'s recorded lag VBlanks (movie `vblanks`): ' +
+              (', '.join(f'`{name}` ({v["pairs"]} pairs, {v["extra"]} extra frames)' for name, v in lagged) or 'none') + '.', '']
     for name, data in sorted(measurements.items()):
         rom = data.get('rom', {})
         if changes := rom.get('changes'):
@@ -860,6 +899,7 @@ def main():
             parser.error(str(error))
     try:
         wasm, trace = ensure_build(not args.entry_only, args.jobs, args.cached_only)
+        check_types(all_recipes)
     except ValueError as error:
         parser.error(str(error))
     manifest = read_json(trace)
