@@ -81,11 +81,32 @@ Tried before: savedActor locals, a player local, `!= 0` tests, angle temporaries
 dx, a `gRandomTable` parameter (3/3: table loaded early, which blocks r3), inline index forms.
 The macro is removed from `armor_decision_ops.h`; tether_actor.c no longer includes it.
 
+### SCALE_AXIS (Skeleton_BeginKnockedFlight): open
+
+`why all` on the plain form (`product = sample * speed;`, 26/26, `build/scope/drafts/sk_plain.c`):
+`speed` (Polar's parameter copy `random + 0x1C`, 3 refs / live 25, priority 1200) must take r4
+before `actor` (16 refs / 169, 3786). With 3 refs that needs live < 8, with 4 refs live < 21,
+so it needs 5 refs at about this length (the loop gave 5). `actor` cannot drop far enough
+(even 15 refs is 2662). The ROM shape (`ands` into r1, then `adds r4, r1, #0; adds r4, #0x1c`
+after the out and angle copies) is the plain form's single `speed = random + 28` split by
+reload, so the parameter copy itself must carry the weight.
+Tried: `speed += 0x1C` inside Polar with `random` passed (`sk1_inbody.c`, 8/6, shape 6):
+speed takes r4, but combine folds `random & 0xF` into the parameter copy (the ROM keeps the
+`ands` in r1) and the far branch at +0x2A becomes a short `beq` (2 bytes shorter);
+`AGBCC_COMBKEEP=29` then folds the copy into the add and speed is back to 3 refs. Same with
+random typed s32/u8/u16/u32/s16 x parameter s32/u32/u16/int (`sk2_*`; s16 parameter 41),
+the mask moved into the argument or Polar's body (`sk3_*`), `speed = speed + 0x1C`. A caller
+`s32 speed = random; speed += 0x1C;` (6/4) and `random += 0x1C` (predecessor) put the add
+before the out/angle copies. The common Polar form of the siblings (s32/u32/int angle,
+`angle & 0xFF`, Scale12 on the product): 30-32. Not found: natural C giving the parameter
+copy 5 refs.
+
 ## Hand-off
 
 * Done and pushed: scope cpp/compile fix (+ test), VORN_CENTER_COORDINATE, ARMOR_CAPTURE_COMPONENT_DELTA.
 * `tools/concessions.py`: 30 errors at start, 27 now.
-* Next: SCALE_AXIS (Skeleton_BeginKnockedFlight), then the rewrites (SERIAL_QUEUE_TAIL,
+* SCALE_AXIS: open, see above.
+* Next: the rewrites (SERIAL_QUEUE_TAIL,
   NAV_MESH_GET_NODE, SET_CHILD_SCRIPT, DUST_SAMPLE_ADDRESS, PALETTE_EXTRACT_CHANNEL), then back
   to Flicker and Lun. Idea from Tether: extend the losing value's rival's live range with an
   extra step in a later branch (check with `scope.py FILE.c life N`).
