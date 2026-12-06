@@ -609,5 +609,7 @@ for _name in _MENUS:
     SPECS[f'menu-{_name}'] = menu_spec([_name])
 # TextSequence registers TextSequence_ReturnZero as its destroy callback; TextSequence_OnDestroy
 # is phase 4 of its phase table (gUnk_0824FCA4) and no code sets phase 4, so it cannot run.
-SPECS['menu-destroys'] = menu_spec([n for n in _MENUS if n != 'text-sequence'])
+# The script prompt is left out: on the ROM its block (CC8D then A67B) jumps to 7802BE02 and
+# never returns to the scheduler, while the port runs it (see menu-script-prompt).
+SPECS['menu-destroys'] = menu_spec([n for n in _MENUS if n not in ('text-sequence', 'script-prompt')])
 

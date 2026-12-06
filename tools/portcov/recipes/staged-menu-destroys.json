@@ -40,7 +40,7 @@
   ],
   [
    0,
-   392
+   352
   ],
   [
    0,
@@ -76,18 +76,12 @@
    "afterTick": 1679,
    "op": "runblock",
    "address": 33799280,
-   "bytes": "6d1445b703068dcc546d0ef02654740ef1265270c2006a069906067ba60645700000"
-  },
-  {
-   "afterTick": 1719,
-   "op": "runblock",
-   "address": 33799316,
    "bytes": "6d1445b70306116e54630ef02654640ef1265265c1006a069906068a2c0646700000"
   },
   {
-   "afterTick": 1779,
+   "afterTick": 1739,
    "op": "runblock",
-   "address": 33799352,
+   "address": 33799316,
    "bytes": "643ce4000000"
   }
  ],
@@ -201,8 +195,8 @@
     "resultScreen": 1,
     "textSequence": 0,
     "darkGenerator": 1,
-    "passwordDisplay": 0,
-    "scriptPrompt": 1
+    "passwordDisplay": 1,
+    "scriptPrompt": 0
    },
    {
     "tick": 1699,
@@ -212,11 +206,11 @@
     "resultScreen": 1,
     "textSequence": 0,
     "darkGenerator": 1,
-    "passwordDisplay": 0,
-    "scriptPrompt": 1
+    "passwordDisplay": 1,
+    "scriptPrompt": 0
    },
    {
-    "tick": 1720,
+    "tick": 1740,
     "scene": 5846,
     "timeResult": 1,
     "optionMenu": 1,
@@ -224,32 +218,10 @@
     "textSequence": 0,
     "darkGenerator": 1,
     "passwordDisplay": 1,
-    "scriptPrompt": 1
+    "scriptPrompt": 0
    },
    {
-    "tick": 1739,
-    "scene": 5846,
-    "timeResult": 1,
-    "optionMenu": 1,
-    "resultScreen": 1,
-    "textSequence": 0,
-    "darkGenerator": 1,
-    "passwordDisplay": 1,
-    "scriptPrompt": 1
-   },
-   {
-    "tick": 1780,
-    "scene": 5846,
-    "timeResult": 1,
-    "optionMenu": 1,
-    "resultScreen": 1,
-    "textSequence": 0,
-    "darkGenerator": 1,
-    "passwordDisplay": 1,
-    "scriptPrompt": 1
-   },
-   {
-    "tick": 1980,
+    "tick": 1940,
     "scene": 5931,
     "timeResult": 0,
     "optionMenu": 0,
