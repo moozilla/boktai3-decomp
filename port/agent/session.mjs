@@ -141,6 +141,17 @@ export async function openSession(opts = {}) {
     if (ex.port_video_set_enabled) ex.port_video_set_enabled(render ? 1 : 0);
     g = createGame({ memory, exports: ex, types, print: out, onWrite: opts.onWrite, onCall: opts.onCall });
     g.loadLib(libSources);
+    if (opts.runClock) {
+      // A running clock (recipe "clock": "running", the ROM harness's rtcrun): the RTC is
+      // the start time plus one GBA frame (280,896 cycles at 16,777,216 Hz) per input poll,
+      // in whole milliseconds, then whole seconds. Polls are what both engines count alike
+      // (the ROM's lag frames have no port counterpart).
+      let polls = 0;
+      g.on('Input_UpdatePadStates', () => {
+        polls++;
+        ex.port_game_set_time(Math.floor((time * 1000 + Math.floor(polls * 280896000 / 16777216)) / 1000));
+      });
+    }
     if (opts.coverage) session.setCoverage(true);
     if (save) new Uint8Array(memory.buffer, ex.port_game_save_stage(), save.length).set(save);
     if (opts.onBoot) opts.onBoot(g, session);  // hooks that also see the replayed movie

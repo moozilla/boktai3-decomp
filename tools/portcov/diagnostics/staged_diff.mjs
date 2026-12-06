@@ -52,7 +52,7 @@ const nullFill = opt('--null-fill') ? Number.parseInt(opt('--null-fill'), 16) >>
 let s, obs, fault = null, fatal = null, polls = 0;
 const portDump = [];
 s = await openSession({
-  wasm: opt('--wasm'), save, time: recipe.time ?? clock, solar: recipe.initialSolar ?? lux,
+  wasm: opt('--wasm'), save, time: recipe.time ?? clock, runClock: recipe.clock === 'running', solar: recipe.initialSolar ?? lux,
   solarLog: recipe.solar ?? [], movie,
   print: (line) => { if (line.startsWith('[fatal]')) fatal ??= line; },
   onBoot: (g) => {
@@ -89,7 +89,7 @@ for (let t = 0; t < N; t++) used += sampleSize(o.samples, used);
 fs.writeFileSync(path.join(out, 'rom/portcov-expected.bin'), o.samples.subarray(0, used));
 const keys = readFrames.slice(0, N).map((f) => movie[f]);
 const savePoll = opt('--save') === undefined ? null : Number(opt('--save'));
-const lines = ['trace off', `rtc ${Math.floor(Date.parse(recipe.time ?? clock) / 1000)}`, `lux ${recipe.initialSolar ?? lux}`,
+const lines = ['trace off', `${recipe.clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(recipe.time ?? clock) / 1000)}`, `lux ${recipe.initialSolar ?? lux}`,
   `fasttick ${o.input.toString(16)}`, `portcov-v3 ${N} check`,
   ...all('--probe').map((p) => `probe ${p.replace(':', ' ')}`),
   ...commands.filter((c) => c.afterTick < N - 1).map(({ afterTick, op, procedure, args = [], address, bytes }) => (op === 'runblock'
@@ -117,7 +117,8 @@ const status = /^portcov-v3 (\w+) (\d+) (\d+)$/m.exec(log);
 console.log(`rom: ${status ? `${status[1]}, ${status[2]} polls, ${status[3]} commands` : 'no status'} (checked through poll ${through})`);
 for (const line of log.split('\n').filter((l) => /^(cov\w*-return|covblock:|covcall:)/.test(l)).slice(-3)) console.log(`  ${line}`);
 
-// Dumps
+// Dumps (the port's beside the ROM's rom/rom.bin, same layout: one record per poll)
+if (portDump.length) fs.writeFileSync(path.join(out, 'port.bin'), Buffer.concat(portDump));
 if (TICKS.length && fs.existsSync(path.join(out, 'rom/rom.bin'))) {
   const R = fs.readFileSync(path.join(out, 'rom/rom.bin'));
   const addrOf = (off) => { for (const [a, n] of REG) { if (off < n) return a + off; off -= n; } return -1; };
