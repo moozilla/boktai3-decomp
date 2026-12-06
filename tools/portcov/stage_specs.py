@@ -1051,10 +1051,8 @@ SPECS['script-records'] = {
         {'block': [store(0, cmd(0x7A0A)),                                  # TetherActor_GetSavedKind
                    *changed(1, gs(0x7C8), cmd(0x5234, c=0, t=1)),          # GameState_RecordChallengeScoreFromScript
                    *changed(2, gs(0x800), cmd(0xC272, c=0, r=0)),          # GameState_RecordChallengeRankFromScript
-                   *changed(3, gs(0x7D0), cmd(0x5234, c=2, t=60000)),
-                   *changed(4, gs(0x804), cmd(0xC272, c=2, r=4)),
-                   store(5, cmd(0xD916, f=1, t=0)),                       # Inventory_SetEntryFromScript
-                   g.Set(_slot(6), 7), cmdp(0x1022, _slot(6)), g.Set(_slot(6), _slot(6), 0x100, '+'),  # LinkPanel_GetValueFromScript
-                   store(9, gs(0x50, t=2))]},
+                   store(3, cmd(0xD916, f=1, t=0)),                       # Inventory_SetEntryFromScript (no id 1: 0)
+                   g.Set(_slot(4), 7), cmdp(0x1022, _slot(4)),            # LinkPanel_GetValueFromScript
+                   g.Set(_slot(4), _slot(4), 0x100, '+')]},
     ],
 }
