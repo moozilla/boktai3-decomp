@@ -8,10 +8,6 @@ static inline s32 scale24(s32 value)
 {
     return value >= 0 ? value >> 24 : -((-value) >> 24);
 }
-#define SCALE12(out, n)                                                                            \
-    do {                                                                                           \
-        (out) = scale12(n);                                                                        \
-    } while (0)
 void PileDriverRig_TickWandering(struct PileDriverRig *rig)
 {
     u32 angle;
@@ -43,16 +39,12 @@ void PileDriverRig_TickWandering(struct PileDriverRig *rig)
         *timer = (ParticleRandom_ReadDirectSample(gRandomTable) & 63) + 64;
     }
     rig->distance = (rig->distance * 15 + rig->speed) >> 4;
-    {
-        s32 radius = rig->distance;
-        value = gUnk_086149C4[(angle + 64) & 255] * radius;
-    }
-    SCALE12(x, value);
+    x = scale12(rig->distance * gUnk_086149C4[(angle + 64) & 255]);
     wave = gUnk_086149C4[rig->motionFlag];
     value = (gUnk_086149C4[(angle + 64) & 255] << 5) * wave;
     rig->position.x = rig->origin.x + x + scale24(value);
     value = rig->distance * gUnk_086149C4[angle];
-    SCALE12(z, value);
+    z = scale12(value);
     wave = gUnk_086149C4[rig->motionFlag];
     value = (gUnk_086149C4[angle & 255] << 5) * wave;
     rig->position.z = rig->origin.z + z + scale24(value);
