@@ -564,7 +564,10 @@ def outcome_controls(recipe, data, cache, options, fresh, cached_only=False):
                 stderr=subprocess.STDOUT, timeout=4800)
             audit = read_json(out / 'audit.json')
         except (subprocess.SubprocessError, OSError, ValueError) as error:
-            return {'status': 'error', 'reason': f'control run failed ({str(error)[:120]})'}
+            lines = [line for line in (out / 'run.log').read_text(errors='replace').splitlines()
+                     if line.startswith('Error')] if (out / 'run.log').exists() else []
+            cause = lines[-1] if lines else type(error).__name__
+            return {'status': 'error', 'reason': f'control run failed: {cause[:120]}'}
     port = audit['port']
     if port['first']['value']:
         result = {'status': 'failed', 'reason': 'outcome already holds at poll 0'}
