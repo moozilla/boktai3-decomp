@@ -10,11 +10,17 @@ harness) and matched the port at every input poll.
 
 ## Hand-off (current)
 
-* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 192,073 frames from New Game with an
-  erased cartridge, story 45 in 3095 (Lifeless Town, the Iron Armor beaten), life 130/130.
+* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 195,692 frames from New Game with an
+  erased cartridge, story 46 in 3107 (Lifeless Town, after the Iron Armor), life 130/150.
   `node tools/pilot/continuous.mjs status` prints it. Every kept segment matched the ROM.
-* **Next:** `GOAL=46 HEAL=4 NEAR=320 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`
-  (3107), then bank 0012 (3154, story 49, Trinity Puzzle), 0013 (3238, story 53, before the
+* **Open blocker:** route fights with the Lifeless Town skeletons. A dry run to story 49
+  reached story 47 (3112) but took 9 to 11 per skeleton hit, 130 to 76 over 3112 and 3124,
+  over the 12% room budget. The lookahead in `clearRoom` (horizon 50 or 70) still takes hits
+  while the walk stops with skeletons already close. Next step: give the skeleton fight its
+  own tactic, as the Bronze and Iron Armors have (look at why the trial misses the reply,
+  as notes/pilot_2026-12-06.md did for the Armor), or route around them.
+* **Next:** after that, `GOAL=49 HEAL=4 NEAR=320 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`
+  toward bank 0012 (3154, story 49, Trinity Puzzle), 0013 (3238, story 53, before the
   Count: `tools/pilot/tactics/` and `segments/lifeless-town-count.mjs` have its fight). Try
   `--dry` first; it prints the keep-gate score without a ROM replay. A boss with no pilot
   tactic: `boss.mjs` (SCENE, GOAL, NAME); the generic lookahead alone did not beat the Iron
@@ -119,8 +125,9 @@ generator's searches; verify seconds are the port replay plus the mGBA replay.
 | story-40 (HEAL=4) | to 165,879 | 33 to 40 | 3011 | 9 | 0 | 0 | 117 | 183 |
 | story-43 (HEAL=4, NEAR=320) | to 176,823 | 40 to 43 | 3087 | 9 | 0 | 0 | 134 | 163 |
 | iron-armor (HEAL=4) | to 192,073 | 43 to 45 | 3095 | 0 (22/22 strikes) | 0 | 0 | 87 | 174 |
+| story-46 (HEAL=4, NEAR=320) | to 195,692 | 45 to 46 | 3107 | 0 | 0 | 0 | 50 | 177 |
 
-Totals: 192,073 frames (53 minutes of game time), story 0 to 45, 829 s of play and 1,057 s of
+Totals: 195,692 frames (54 minutes of game time), story 0 to 46, 879 s of play and 1,234 s of
 verification. The story-32 segment is long because the first San Miguel tour visits every
 facility twice (55,000 scored frames of walking and talking).
 
