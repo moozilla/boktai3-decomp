@@ -71,7 +71,9 @@ def build(name, spec):
         checks += [tick + k for k in step.get('observe', ())]
         address += len(data) // 2
     stage = commands[0]['afterTick']
-    last_frame = first['timeline'][commands[-1]['afterTick']][0]
+    # Controller input starts after the last block, or after block `inputAfter` when later
+    # blocks act on what the input did (their polls then count through the input).
+    last_frame = first['timeline'][commands[spec.get('inputAfter', -1)]['afterTick']][0]
     tail = spec.get('input', [])
     keys = CONTINUE + [[0, last_frame + 2 - sum(n for _, n in CONTINUE)]] + tail + [[0, spec.get('tail', 120)]]
     movie = {**base, 'keyRuns': keys, 'commands': commands}

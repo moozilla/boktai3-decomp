@@ -292,7 +292,61 @@ def _actor_spec(key, strikes=_STRIKES, **kw):
             'input': strikes, 'tail': 120}
 
 
-# Not yet a recipe: in bank 0063's room the player does not move on input (the position is
-# unchanged after the strikes), and a created Roaming Object (F41A) is in no projection
-# family. Actor-hit recipes need a save where the player is free and an actor the
-# projection lists (see notes/staged-frontier_2026-12-06.md).
+# Correction (2026-12-06, second pass): the player in bank 0063's room does move on input
+# (Right for 60 frames moves it from 1664,3206 to 1849,2726); objects the projection does not
+# list are observed through task and pointer-chain observer fields (scene_observers.mjs).
+
+# Engine command E43C (Script_RestartScene): reloads the room, which kills every task.
+RESTART = 0xE43C
+
+
+def roaming_spec(strikes, offset_a, offset_b, restart_after, observe=(1, 30, 60, 90, 120, 150, 180)):
+    """Roaming Objects A (F41A) and B (80E2) beside the player, struck with the sword
+    (OnDamage: hit flash, then knockback impulse), then a scene restart that kills their
+    tasks (Destroy). Observed through staged-roaming-v1."""
+    px, py, pz = _PLAYER
+    return {
+        'checkpoint': QUIET,
+        'observer': 'staged-roaming-v1',
+        'inputAfter': 0,
+        'steps': [
+            {'block': [chara(0xF41A, 0x7001, p=[px + offset_a[0], py, pz + offset_a[1]]),
+                       chara(0x80E2, 0x7002, p=[px + offset_b[0], py, pz + offset_b[1]])],
+             'observe': list(observe)},
+            {'after': restart_after, 'block': [g.Set(slot(0), 0x1234), g.Cmd(RESTART)], 'observe': [1]},
+        ],
+        'input': strikes,
+        'tail': 200,
+    }
+
+
+# Pad masks: the pilot's direction table (tools/pilot/pilot.mjs): +x is down+right, -x up+left.
+DOWN_RIGHT, UP_LEFT, B = 128 | 16, 64 | 32, 2
+
+
+def sword_at(direction, count):
+    """Face `direction` for one frame, then B for two, then rest 40 frames; `count` times."""
+    return [[direction, 1], [B, 2], [0, 40]] * count
+
+
+def restart_spec(observer, create, strikes, restart_after, observe=(1, 30, 60, 90, 120, 150, 180, 210)):
+    """Blocks `create` beside the player, controller input `strikes` after them, then a
+    scene restart (Script_RestartScene) that kills every task (the objects' destroy
+    callbacks). The close is the restarted room (scene 5931) with the objects gone."""
+    return {
+        'checkpoint': QUIET, 'observer': observer, 'inputAfter': 0, 'settle': 800,
+        'steps': [
+            {'block': create, 'observe': list(observe)},
+            {'after': restart_after, 'block': [g.Cmd(RESTART)], 'observe': [1]},
+        ],
+        'input': strikes, 'tail': 200,
+    }
+
+
+_PX, _PY, _PZ = _PLAYER
+# The pooled actor controller (2D87, Actor_CreateControllerFromScript) 100 units east of the
+# player with 40 HP: it tracks the player and fires motion-pool shots; four sword strikes.
+SPECS['pooled-actor'] = restart_spec('staged-actor-pool-v1', [
+    cmd(0x2D87, n=0x7003, p=[_PX + 100, _PY, _PZ], l=1000)], sword_at(DOWN_RIGHT, 4), 300)
+
+SPECS['roaming-objects'] = roaming_spec(sword_at(DOWN_RIGHT, 3) + sword_at(UP_LEFT, 3), (100, 0), (-100, 0), 300)

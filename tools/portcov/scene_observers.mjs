@@ -18,6 +18,58 @@ const PLAYER0 = 0x02000580; // gPlayers[0]
 const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
 const MODE_MENU = 0x030052d8; // gTaskLists[11].head, as tools/portcov/lane9_observe.mjs reads it
 export const INPUT = 0x08219b24;
+const TASK_LISTS = 0x03005280; // gTaskLists[n]: head at +8n; a task links next at +4, flags at +0x12
+
+// Observer fields that do not hang off one fixed base pointer. Both engines read them the same
+// way (the ROM through the harness's tickdump regions `A+O1+..+On:LEN`, `task:L:D+O:LEN` and
+// `taskn:L:D:LEN`), and both write zeros when a link is absent or outside RAM:
+//   chain: [address, o1, ..., on]  word at address, then the word at pointer+oi for each but the
+//                                  last offset, then the field at pointer+on
+//   task: [list, destroy], offset  the first live task in gTaskLists[list] whose destroy
+//                                  callback is `destroy`, field at task+offset
+//   taskCount: [list, destroy]     how many such tasks are live
+const inRam = (address, bytes) => (address >= 0x02000000 && address + bytes <= 0x02040000) ||
+  (address >= 0x03000000 && address + bytes <= 0x03008000);
+export function isCustomField(field) {
+  return Boolean(field.chain || field.task || field.taskCount);
+}
+export function customRegion({ chain, task, taskCount, offset, bytes }) {
+  const hex = v => v.toString(16);
+  if (chain) return `${chain.map(hex).join('+')}:${hex(bytes)}`;
+  if (task) return `task:${hex(task[0])}:${hex(task[1])}+${hex(offset)}:${hex(bytes)}`;
+  return `taskn:${hex(taskCount[0])}:${hex(taskCount[1])}:${hex(bytes)}`;
+}
+function findTasks(memory, list, destroy) {
+  const found = [];
+  let seen = 0;
+  for (let t = memory.getUint32(TASK_LISTS + list * 8, true); t; t = memory.getUint32(t + 4, true)) {
+    if (++seen > 1024 || !inRam(t, 0x14)) return [];
+    if (memory.getUint16(t + 0x12, true) & 1) continue;
+    if (((memory.getUint32(t + 0xc, true) & ~1) >>> 0) === ((destroy & ~1) >>> 0)) found.push(t);
+  }
+  return found;
+}
+// The raw unsigned value of a custom field on the port, as the harness writes it.
+export function readCustomField(memory, { chain, task, taskCount, offset, bytes }) {
+  const get = a => bytes === 4 ? memory.getUint32(a, true) : bytes === 2 ? memory.getUint16(a, true) : memory.getUint8(a);
+  if (taskCount) return Math.min(findTasks(memory, ...taskCount).length, 2 ** (bytes * 8) - 1);
+  let address;
+  if (task) {
+    const [t] = findTasks(memory, ...task);
+    if (!t) return 0;
+    address = t + offset;
+  } else {
+    let pointer = memory.getUint32(chain[0], true);
+    for (const o of chain.slice(1, -1)) {
+      const at = pointer + o;
+      if (!inRam(pointer, 1) || !inRam(at, 4) || at & 3) return 0;
+      pointer = memory.getUint32(at, true);
+    }
+    if (!inRam(pointer, 1)) return 0;
+    address = pointer + chain[chain.length - 1];
+  }
+  return inRam(address, bytes) ? get(address) : 0;
+}
 export const ramSizes = new Map([
   [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
   [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4], [BIKE_SHOT_POOL, 0x1c8], [BIKE_MINE_POOL, 0x1c8],
@@ -272,6 +324,34 @@ export const sceneObservers = {
     { name: 'scriptStatus1', base: PLAYER0, offset: 0x532, bytes: 2, read: 'readUInt16LE' },
     { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
     { name: 'result1', base: SCRIPT_LOCALS, offset: 0x3e4, bytes: 4, read: 'readInt32LE' },
+  ],
+  // Roaming Objects A (F41A) and B (80E2), staged by `chara` (src/objects/roaming_object.c):
+  // tasks in gTaskLists[8] found by their destroy callbacks, the live count of each, and the
+  // first one's state (0 wander, 1 hit flash, 2 knockback), knockback impulse and x/z.
+  'staged-roaming-v1': [
+    scene,
+    ...[['A', 0x08063c88], ['B', 0x08064314]].flatMap(([k, destroy]) => [
+      { name: `count${k}`, taskCount: [8, destroy], bytes: 1, read: 'readUInt8' },
+      { name: `state${k}`, task: [8, destroy], offset: 0x13c, bytes: 2, read: 'readUInt16LE' },
+      { name: `impulse${k}`, task: [8, destroy], offset: 0x13a, bytes: 2, read: 'readUInt16LE' },
+      { name: `x${k}`, task: [8, destroy], offset: 0x28, bytes: 2, read: 'readInt16LE' },
+      { name: `z${k}`, task: [8, destroy], offset: 0x2c, bytes: 2, read: 'readInt16LE' },
+    ]),
+    { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
+  ],
+  // The actor pool (gActorPoolManager 020000D8, src/scene/actor/actor_pool/actor_pool.c) and
+  // its newest pooled actor (manager->head +0x28), e.g. a controller from Actor_CreateControllerFromScript
+  // (2D87): the manager's tick count, and the head actor's health, max health, state and action.
+  'staged-actor-pool-v1': [
+    scene,
+    { name: 'poolTicks', chain: [0x020000d8, 0x2c], bytes: 4, read: 'readUInt32LE' },
+    { name: 'health', chain: [0x020000d8, 0x28, 0x4c], bytes: 4, read: 'readInt32LE' },
+    { name: 'maxHealth', chain: [0x020000d8, 0x28, 0x148], bytes: 4, read: 'readInt32LE' },
+    { name: 'state', chain: [0x020000d8, 0x28, 0x128], bytes: 2, read: 'readUInt16LE' },
+    { name: 'action', chain: [0x020000d8, 0x28, 0x12a], bytes: 2, read: 'readUInt16LE' },
+    { name: 'x', chain: [0x020000d8, 0x28, 0x0c], bytes: 2, read: 'readInt16LE' },
+    { name: 'z', chain: [0x020000d8, 0x28, 0x10], bytes: 2, read: 'readInt16LE' },
+    { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
   ],
 };
 
