@@ -325,8 +325,9 @@ test('navigation can route around a live floor trap', () => {
     { state: 1, triggerFlags: 0x200, position: { x: 384, y: 256, z: 384 } },
     { state: 3, triggerFlags: 0, position: { x: 640, y: 256, z: 384 } },
   ];
-  const game = { gTileTriggerManager: { tiles, used: 7 } };
-  const { floorTrapCells } = skill('floor-traps', {}, game);
+  // no strike traps: an empty task list for each of the 14 lists strikeTrapCells walks
+  const game = { gTileTriggerManager: { tiles, used: 7 }, gTaskLists: Array.from({ length: 14 }, () => ({ head: null })) };
+  const { floorTrapCells } = skill('floor-traps', { addr: () => 0 }, game);
   const { findPath } = skill('world', {});
   const grid = { at: (x, z) => x >= 0 && x < 3 && z >= 0 && z < 2 ? { open: true, level: 1 } : null };
   const traps = floorTrapCells();
@@ -461,7 +462,7 @@ test('a permanently downed skeleton cannot return as a lock-on target', () => {
   const target = { addr: 8, health: 1, alive: true };
   Object.assign(lib, {
     where: () => ({ scene: 1 }),
-    barrierTargets: () => [], vampireTargets: () => [], hresvelgrTargets: () => [],
+    barrierTargets: () => [], vampireTargets: () => [], hresvelgrTargets: () => [], axeArmorTargets: () => [],
     enemies: () => [{ ...target, view }], targets: () => [target],
   });
   assert.deepEqual(lib.fightTargets(), []);
@@ -478,6 +479,7 @@ test('coffin navigation holds A until the exit text opens', () => {
   const game = { gPlayers: [player], gTetherActor: { interactionScriptId: 841, position: { x: 128, z: 128 } } };
   const lib = skill('coffin', g, game, {
     session: { snapshot: () => null, restore: () => {} },
+    where: () => ({ scene: 1 }), dragHazards: new Map(),
     navigate: function* (target, opts) {
       assert.equal(target, 'CD22');
       assert.equal(g.keys, 1);
