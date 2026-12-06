@@ -21,7 +21,7 @@ def rows(path):
 
 
 def main():
-    pattern = re.compile(sys.argv[1] if len(sys.argv) > 1 else r'auto/stage-')
+    pattern = re.compile(sys.argv[1] if len(sys.argv) > 1 else r'auto/staged-')
     partial, committed = rows('build/portcov/partial/ledger.tsv'), rows('coverage/ledger.tsv')
     frontier = rows('coverage/frontier.tsv') if Path('coverage/frontier.tsv').exists() else {}
     gained = defaultdict(list)

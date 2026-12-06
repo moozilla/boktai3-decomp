@@ -10,8 +10,8 @@ is that observer at the stage poll (all zero) and at the closing poll.
     build/venv/bin/python tools/portcov/stage_recipe.py NAME... [--write]
 
 Without --write the port-only probe result is printed. With --write the recipe
-goes to tools/portcov/recipes/stage-NAME.json. The probe is not evidence; verify
-with `rebuild.py --entry-only --only '^auto/stage-NAME$'` (both engines, the
+goes to tools/portcov/recipes/staged-NAME.json. The probe is not evidence; verify
+with `rebuild.py --entry-only --only '^auto/staged-NAME$'` (both engines, the
 stage-omitted control and the outcome controls).
 """
 import json
@@ -103,7 +103,7 @@ def main():
         if '--entered' in sys.argv:
             print(json.dumps(result['entered']))
         if '--write' in sys.argv:
-            path = ROOT / 'tools/portcov/recipes' / f'stage-{name}.json'
+            path = ROOT / 'tools/portcov/recipes' / f'staged-{name}.json'
             path.write_text(json.dumps(recipe, indent=1) + '\n')
             print(f'wrote {path.relative_to(ROOT)}')
 
