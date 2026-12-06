@@ -15,4 +15,8 @@ void *WindCannonManager_Create(void)
         }
         return p;
     }
+#ifdef UBFIX
+    // falls off the end only when Task_Create failed; r0 still holds its NULL on hardware
+    return 0;
+#endif
 }

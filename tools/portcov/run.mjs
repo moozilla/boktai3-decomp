@@ -9,6 +9,7 @@ import { openSession } from '../../port/agent/session.mjs';
 import { clock, lux } from '../autopilot/lib/rom.mjs';
 import { monitor, verifyStrict } from './measure.mjs';
 import { movieOutcome } from './movie_outcome.mjs';
+import { PROJECTION } from './projection.mjs';
 
 setFlagsFromString('--wasm-enforce-bounds-checks');
 
@@ -46,7 +47,9 @@ async function runMovie(recipe, runOut = out, controlReview) {
   const skip = source.skipPollFrames && new Set(source.skipPollFrames);
   const ticks = skip && Array.from(movie.keys()).filter(frame => !skip.has(frame));
   const expected = source.tickKeyRuns ? expand(source.tickKeyRuns) : ticks?.map(frame => movie[frame]);
-  const outcome = movieOutcome(source.outcome, expected?.length);
+  // A portcov-v3 outcome is read from the projection stream, not a tick dump.
+  const actorOutcome = source.outcome?.observer === PROJECTION ? source.outcome.samples : undefined;
+  const outcome = actorOutcome ? undefined : movieOutcome(source.outcome, expected?.length);
   const { save } = recipe;
   const time = source.time ?? clock;
   const solar = source.initialSolar ?? lux;
@@ -80,6 +83,8 @@ async function runMovie(recipe, runOut = out, controlReview) {
   const complete = !fault && session.frame === movie.length;
   let rom = verifyStrict(observations, {
     movie, ticks: romTicks, save, time, solar, solarLog, expected, commands, outcome, review,
+    expectedOutcome: controlReview === undefined ? source.expectedOutcome : undefined,
+    actorOutcome: controlReview === undefined ? actorOutcome : undefined,
     controlOnly: controlReview !== undefined,
   },
     entries, coverage, complete, runOut, Math.max(45_000, movie.length * 10));

@@ -1,7 +1,8 @@
 // One strict interval runs from boot through the final observed input poll.
 import fs from 'node:fs';
 import path from 'node:path';
-import { holdTicks, runRom } from '../autopilot/lib/rom.mjs';
+import { holdTicks } from '../autopilot/lib/rom.mjs';
+import { runRomCached } from './romcache.mjs';
 import { describeSample, HEADER_BYTES, KEYS_OFFSET, MAX_SAMPLE_BYTES, project, PROJECTION, sampleSize } from './projection.mjs';
 
 const ROM = 0x08000000;
@@ -378,6 +379,92 @@ export function validateRom(observations, romSamples, footer, polls, stageCount)
 
 const observationPresence = { scene: 1, story: 2, life: 1, playerLife: 4, position: 4 };
 
+// Reviewed outcomes read from the projection stream itself. A bank recipe's
+// `expectedOutcome` lists projection fields at chosen polls; an `outcome` with
+// observer `portcov-v3` names a boss or room actor by type (and ID) with its HP.
+// The last entry must be the closing poll. Each engine's own stream is read.
+const EXPECTED_FIELDS = new Set(['scene', 'story', 'life', 'playerLife', 'position', 'keys', 'presence', 'actors']);
+const ACTOR_OUTCOME_FIELDS = new Set(['scene', 'playerLife', 'position', 'boss', 'roomActor']);
+
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])]));
+  return value;
+}
+const same = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+
+function validateList(list, polls, allowed, label) {
+  if (!Array.isArray(list) || list.length < 2) return `${label} needs pre- and postconditions`;
+  let previous = -1;
+  for (const { tick, ...fields } of list) {
+    if (!Number.isSafeInteger(tick) || tick <= previous || tick >= polls)
+      return `${label} polls must increase within the recording`;
+    if (!Object.keys(fields).length || Object.keys(fields).some(key => !allowed.has(key)))
+      return `${label} at poll ${tick} needs documented projection fields`;
+    previous = tick;
+  }
+  return previous === polls - 1 ? null : `${label} must check the closing input poll`;
+}
+
+export function validateExpectedOutcome(list, polls) {
+  return validateList(list, polls, EXPECTED_FIELDS, 'expectedOutcome');
+}
+
+export function validateActorOutcome(list, polls) {
+  const invalid = validateList(list, polls, ACTOR_OUTCOME_FIELDS, 'portcov-v3 outcome');
+  if (invalid) return invalid;
+  for (const { tick, boss, roomActor } of list) {
+    const target = boss ?? roomActor;
+    if (Boolean(boss) === Boolean(roomActor) || !Number.isSafeInteger(target.type) ||
+        (roomActor && !Number.isSafeInteger(roomActor.id)) ||
+        (target.absent && (target.hp !== undefined || target.partHp !== undefined)))
+      return `portcov-v3 outcome at poll ${tick} must identify one boss or room actor`;
+  }
+  return null;
+}
+
+function expectedMismatch(seen, { tick: _, ...fields }) {
+  for (const [field, value] of Object.entries(fields))
+    if (!same(seen[field], value)) return [field, value, seen[field]];
+  return null;
+}
+
+// Mirrors check-projection-outcome.mjs.
+function actorMismatch(seen, { scene, playerLife, position, boss, roomActor }) {
+  if (!(seen.presence & 1)) return ['presence', 'game state', seen.presence];
+  if (seen.scene !== scene) return ['scene', scene, seen.scene];
+  const life = seen.presence & 4 ? seen.playerLife : null;
+  if (life !== playerLife) return ['playerLife', playerLife, life];
+  if (position && !same(seen.position, position)) return ['position', position, seen.position];
+  const target = boss ?? roomActor, family = boss ? 'boss' : 'room';
+  const actors = seen.actors.filter(actor => actor.family === family && actor.type === target.type &&
+    (boss || actor.id === target.id));
+  if (target.absent) return actors.length ? [family, 'absent', actors.length] : null;
+  if (actors.length !== 1) return [family, 'one actor', actors.length];
+  if (actors[0].hp !== target.hp) return [`${family}.hp`, target.hp, actors[0].hp];
+  if (target.partHp && !same(actors[0].partHp, target.partHp)) return [`${family}.partHp`, target.partHp, actors[0].partHp];
+  return null;
+}
+
+function checkProjectionOutcome(engine, samples, list, polls, name, mismatch) {
+  let offset = 0, next = 0;
+  for (let tick = 0; tick < polls && next < list.length; tick++) {
+    const size = sampleSize(samples, offset);
+    if (!size) return reject('incomplete', `${engine}: missing observation at poll ${tick}`);
+    if (tick === list[next].tick) {
+      const failed = mismatch(describeSample(samples.subarray(offset, offset + size)), list[next++]);
+      if (failed) {
+        const [field, expected, observed] = failed;
+        return { projection: PROJECTION, status: 'outcome-failed', through: -1, outcome: name,
+          engine, tick, field, expected, observed: observed ?? null };
+      }
+    }
+    offset += size;
+  }
+  return null;
+}
+
 function checkWitness(observations, { beforeTick, closeTick, before, after }) {
   const { samples, frames, gauge, fade, icons, bodies, warp, resultMenu, head, pileSprite } = observations;
   const outcome = {};
@@ -456,7 +543,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
   fs.writeFileSync(path.join(out, 'portcov-expected.bin'), observations.samples);
   fs.writeFileSync(script, scriptFor(replay, commands, observations.input, keys, mode));
   try {
-    runRom(script, out, { save: replay.save, render: false, timeout, coverage: mode === 'trace' ? 'exec' : false });
+    runRomCached(script, out, { save: replay.save, render: false, timeout, coverage: mode === 'trace' ? 'exec' : false });
     const log = fs.readFileSync(path.join(out, 'harness.log'), 'utf8');
     const match = new RegExp(`^${PROJECTION} (\\w+) (\\d+) (\\d+)$`, 'm').exec(log);
     const footer = match && { status: match[1], polls: Number(match[2]), commands: Number(match[3]) };
@@ -555,7 +642,24 @@ export function verifyStrict(observations, replay, entries, coverage, completed,
           relocated && iwram[(entry.rom - 0x08000350) >>> 1] & mode)
         strict.push(entry.rom);
     }
-    return { ...result, ...outcome, entries: strict, ...(witness && { witness }) };
+    const romSamples = fs.readFileSync(path.join(romOut, `${PROJECTION}.bin`));
+    const reviewed = [];
+    for (const [list, name, validate, mismatch] of [
+      [replay.expectedOutcome, 'expectedOutcome', validateExpectedOutcome, expectedMismatch],
+      [replay.actorOutcome, `outcome:${PROJECTION}`, validateActorOutcome, actorMismatch],
+    ]) {
+      if (!list) continue;
+      const invalid = validate(list, expected.length);
+      if (invalid) return reject('error', invalid);
+      const failed = checkProjectionOutcome('port', observations.samples, list, expected.length, name, mismatch) ??
+        checkProjectionOutcome('ROM', romSamples, list, expected.length, name, mismatch);
+      if (failed) return failed;
+      reviewed.push(name);
+    }
+    // Sources of a reviewed closing observation that both engines satisfied.
+    if (outcome?.outcome) reviewed.push(`outcome:${outcome.outcome}`);
+    if (witness) reviewed.push('stageWitness');
+    return { ...result, ...outcome, entries: strict, reviewed, ...(witness && { witness }) };
   } catch (failure) {
     return reject('error', failure.message);
   }

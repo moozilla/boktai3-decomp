@@ -421,6 +421,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/ivy-matching.md](../notes/ivy-matching.md) | Ivy (080ED914..080F0B8C): matching notes | #matching | 2 |
 | [notes/iwram-layouts_2026-10-27.md](../notes/iwram-layouts_2026-10-27.md) | Shared IWRAM object layouts (2026-10-27) | #matching #tooling #ram | 20 |
 | [notes/large_scene_animation_controller.md](../notes/large_scene_animation_controller.md) | Large scene animation controller = Nidhoggr boss (081915E0-0819792C) | *#scene #animation* | 5 |
+| [notes/ledger-integrity_2026-12-06.md](../notes/ledger-integrity_2026-12-06.md) | Ledger integrity: reviewed outcomes are now required for credit | #port #coverage #tooling | 6 |
 | [notes/link-field2.md](../notes/link-field2.md) | Field objects and hazards: open near misses (wip/field2) | *#particles #animation #assets* | 3 |
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
 | [notes/link-player-palette_2026-11-01.md](../notes/link-player-palette_2026-11-01.md) | Link player palette | *#assets* | 0 |
@@ -502,6 +503,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/port-coverage-movies_2026-12-02.md](../notes/port-coverage-movies_2026-12-02.md) | Reviewed outcomes for the recorded port movies | #port #coverage #tooling #menu #hardware | 16 |
 | [notes/port-coverage-strict_2026-12-01.md](../notes/port-coverage-strict_2026-12-01.md) | Strict source port coverage | #port #coverage #tooling #scripts #actors | 16 |
 | [notes/port-coverage_2026-12-01.md](../notes/port-coverage_2026-12-01.md) | Source port coverage baseline | #port #coverage #tooling #scripts #actors | 5 |
+| [notes/port-differences_2026-12-06.md](../notes/port-differences_2026-12-06.md) | Port versus ROM differences, 2026-12-06 | #port #coverage #ubfix | 11 |
 | [notes/port-reachability-sample_2026-12-01.md](../notes/port-reachability-sample_2026-12-01.md) | December 1 port reachability sample | #port #coverage #tooling #scripts | 64 |
 | [notes/portcov-verifier-review_2026-12-02.md](../notes/portcov-verifier-review_2026-12-02.md) | An edited battery receives ordinary coverage credit | #port #coverage #tooling | 6 |
 | [notes/projected-display_2026-10-14.md](../notes/projected-display_2026-10-14.md) | Five-entry projected display, 08045A20–08045D18 | *#animation #assets* | 4 |

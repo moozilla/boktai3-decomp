@@ -14,4 +14,8 @@ void *MuspellHead_CreateFromScript(void *p)
         }
         return r;
     }
+#ifdef UBFIX
+    // falls off the end only when Task_Create failed; r0 still holds its NULL on hardware
+    return 0;
+#endif
 }

@@ -1,4 +1,5 @@
-"""Replay the first two b26 polls and require staged attribution for its edited battery."""
+"""Replay the first two b26 polls: staged attribution for its edited battery, and no credit
+for an interval without a reviewed closing observation."""
 import argparse
 import hashlib
 import json
@@ -51,14 +52,20 @@ def main():
             assert measurement['rom']['status'] == 'match' and measurement['polls'] == 2
         assert run['firstTicks'] == cases['repeat']['firstTicks']
         assert set(run['rom']['entries']) == set(cases['repeat']['rom']['entries'])
+        for measurement in cases.values():
+            measurement['battery'] = recipe['battery']
         inventory = rebuild.inventory()
         single = rebuild.calculate(inventory, {'movie': run}, None, entries)
         double = rebuild.calculate(inventory, cases, None, entries)
         assert single[0].keys() == double[0].keys() and single[1] == double[1]
-        count = sum(inventory[a].progress for a in single[1])
-        print(f"{run['polls']} polls, {count} paired C addresses, duplicate gain 0, kind {run['kind']}")
-        assert count > 0
+        assert single[4]['projection'] == double[4]['projection']
+        equality = sum(inventory[a].progress for a in single[4]['projection'])
+        credited = sum(inventory[a].progress for a in single[1])
+        print(f"{run['polls']} polls, kind {run['kind']}, battery {recipe['battery']}: equality alone pairs "
+              f"{equality} C addresses, the ledger credits {credited} ({rebuild.uncredited(run)}); duplicate gain 0")
+        assert equality > 0, 'The control no longer reproduces the boot prefix'
         assert run['kind'] == 'staged-on-both', 'Edited battery received ordinary attribution'
+        assert credited == 0, 'A two-poll prefix without a reviewed outcome received credit'
 
 
 if __name__ == '__main__':

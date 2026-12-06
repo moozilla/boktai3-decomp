@@ -31,6 +31,21 @@ HARNESS = Path('build/emu/harness')
 FIXTURES = Path('port/tests/verify-movies.json')
 STOP = Path('build/STOP')
 PROJECTION = 'portcov-v3'
+# Targeted outcome observers (tools/portcov/conformance/) by recipe field.
+CONFORMANCE = {
+    'armorApproachV1': 'armor-approach', 'armorLocomotionV1': 'armor-locomotion',
+    'axeEncounterV1': 'axe-encounter', 'bestiaryMotionV1': 'bestiary-motion',
+    'countCurtainsV1': 'count-curtains', 'darkLoanCollectionV1': 'dark-loan',
+    'forgingTutorialV1': 'forging-tutorial', 'hresvelgrShotV1': 'hresvelgr-shot',
+    'kuroLibraryV1': 'kuro-library', 'nidhoggrCannonV1': 'nidhoggr-cannon',
+    'nidhoggrDuelGridV1': 'nidhoggr-duel', 'octopusCaptureV1': 'octopus-capture',
+    'pileTrapActivationV1': 'pile-trap', 'ratatoskDamageV1': 'ratatosk-damage',
+    'shopEquipmentTradeV1': 'shop-equipment', 'skeletonRevivalV1': 'skeleton-revival',
+    'storageEquipmentV1': 'storage-equipment', 'storyActorDialogueV1': 'story-actor-dialogue',
+    'tetherRingV1': 'tether-ring', 'trinityWallV1': 'trinity-wall',
+    'tutorialOtenkoCurveV1': 'tutorial-otenko', 'vanargandHeadDepartureV1': 'vanargand-head',
+    'vanargandSweepV1': 'vanargand-sweep',
+}
 BASELINE = (('Function symbols', 11384, 6756, 4705), ('C progress', 11810, 6847, 4753))
 DERIVATION_CHECKPOINTS = {
     'dark-loans-overdue': '0032', 'hresvelgr-return': '0023', 'octopus-slime-branch': '0038',
@@ -94,6 +109,21 @@ def inventory():
         functions[address] = Function(symbols[address], 'Intentional assembly' if unit else 'Unclassified',
                                       unit or '', False, True)
     return dict(sorted(functions.items()))
+
+
+def mgba_libraries():
+    """The mGBA shared library files the harness loads (resolved through its rpath)."""
+    if sys.platform == 'darwin':
+        commands = run('otool', '-l', str(HARNESS), capture_output=True, text=True).stdout
+        folders = [Path(p) for p in re.findall(r'cmd LC_RPATH\n\s+cmdsize \d+\n\s+path (\S+)', commands)]
+        names = re.findall(r'@rpath/(libmgba\S*)', run('otool', '-L', str(HARNESS), capture_output=True, text=True).stdout)
+        found = [folder / name for folder in folders for name in names if (folder / name).is_file()]
+    else:
+        listing = run('ldd', str(HARNESS), capture_output=True, text=True).stdout
+        found = [Path(p) for p in re.findall(r'=>\s+(\S*libmgba\S*)', listing)]
+    if not found:
+        raise ValueError('Cannot locate the mGBA library the harness loads')
+    return sorted({p.resolve() for p in found})
 
 
 def content_hash(paths, *values):
@@ -190,6 +220,29 @@ def save_for(spec, bank):
     return out
 
 
+def battery_class(spec):
+    """How the initial EEPROM was chosen. Only `implicit` is uncontrolled.
+
+    Without a battery, mGBA backs a missing save with an anonymous mapping
+    whose first 512 bytes are FF and the rest zero, while the port erases all
+    8 KiB (notes/t77-first-difference_2026-12-02.md). The two engines then
+    start from different storage, so such a replay earns no agreement credit.
+    """
+    if not spec:
+        return 'implicit'
+    if 'erased' in spec:
+        return 'erased'
+    return 'edited' if 'solarBaseline' in spec or 'derivation' in spec else 'bank'
+
+
+def conformance_observer(movie):
+    """The targeted observer named by a recipe's `*V1` outcome field, if any."""
+    names = [key for key in movie if key in CONFORMANCE]
+    if len(names) > 1:
+        raise ValueError('A recipe names more than one targeted outcome observer')
+    return names[0] if names else None
+
+
 def recipes(bank):
     testbench = Path('tools/testbench')
     dependencies = commit_paths(testbench, Path('tools/assets/saves.py'), Path('tests/saves/ShinBok2.sav'),
@@ -219,16 +272,17 @@ def recipes(bank):
         save = save_for(spec, bank) if spec else None
         yield {'id': f'auto/{path.stem}', 'kind': 'movie', 'movie': source,
                'batteryStaged': bool(spec and ('solarBaseline' in spec or 'derivation' in spec)),
+               'battery': battery_class(spec), 'recipe': str(path),
                'save': str(save) if save else None, 'checkpoint': spec.get('checkpoint') if spec else None}, [path, *([save] if save else [])]
     recordings = read_json(FIXTURES)
     for name, case in recordings['cases'].items():
         checkpoint = case['checkpoint']
         save = save_for(bank[checkpoint], bank)
         yield {'id': f'checkpoint/{name}', 'kind': 'movie', 'movie': recordings['movies'][case['movie']],
-               'save': str(save), 'checkpoint': checkpoint}, [save]
+               'battery': 'bank', 'save': str(save), 'checkpoint': checkpoint}, [save]
     for checkpoint, spec in bank.items():
         save = save_for(spec, bank)
-        yield {'id': f'bank/{checkpoint}', 'kind': 'movie',
+        yield {'id': f'bank/{checkpoint}', 'kind': 'movie', 'battery': 'bank',
                'movie': recordings['movies']['smoke'],
                'save': str(save), 'checkpoint': checkpoint, 'label': spec['label']}, [save]
 
@@ -306,21 +360,90 @@ def measure(recipe, cache, options, fresh, cached_only=False):
     data['elapsed'] = time.monotonic() - start
     if 'firstTicks' in data and data.get('rom', {}).get('status') != 'error':
         atomic_write(cache, gzip.compress(json.dumps(data, separators=(',', ':')).encode(), mtime=0))
+    # The ROM cache keeps compressed execution maps; the raw 8 MiB copies are scratch.
+    for scratch in out.rglob('total.*exec'):
+        scratch.unlink()
     return data, False
+
+
+def conform(recipe, data, cache, options, fresh, cached_only=False):
+    """Run a recipe's targeted `*V1` observer on both engines after a matching replay.
+
+    The observer replays the movie with its own probes and exits nonzero when
+    either engine misses the reviewed outcome. The result is cached beside the
+    replay, keyed by the observer sources as well.
+    """
+    field = conformance_observer(recipe['movie'])
+    if not field or data.get('rom', {}).get('status') != 'match':
+        return None
+    observer = TOOL / 'conformance' / f'{CONFORMANCE[field]}.mjs'
+    key = content_hash([observer, TOOL / 'conformance' / 'movie.mjs'], cache.name, CONFORMANCE[field])
+    path = WORK / 'cache' / f'conformance-{key}.json'
+    if path.exists() and not fresh:
+        return read_json(path)
+    if cached_only:
+        raise ValueError(f'Missing conformance cache record for {recipe["id"]}')
+    out = WORK / 'runs' / recipe['id'] / 'conformance'
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / 'run.log').open('w') as log:
+        try:
+            run('node', observer, recipe['recipe'], out, options['wasm'], stdout=log,
+                stderr=subprocess.STDOUT, timeout=2400)
+            result = {'observer': CONFORMANCE[field], 'status': 'pass'}
+        except subprocess.CalledProcessError:
+            lines = (out / 'run.log').read_text(errors='replace').splitlines()
+            reason = next((line.strip() for line in lines if 'AssertionError' in line or 'Error:' in line), 'failed')
+            result = {'observer': CONFORMANCE[field], 'status': 'failed', 'reason': reason[:300]}
+        except subprocess.TimeoutExpired:
+            return {'observer': CONFORMANCE[field], 'status': 'error', 'reason': 'timeout'}
+    atomic_write(path, json.dumps(result).encode())
+    return result
+
+
+def reviewed_sources(data):
+    """Reviewed closing observations that both engines satisfied."""
+    sources = list(data.get('rom', {}).get('reviewed', ()))
+    targeted = data.get('conformance')
+    if targeted and targeted['status'] == 'pass':
+        sources.append(f'conformance:{targeted["observer"]}')
+    return sources
+
+
+def strict_interval(data):
+    """The portcov-v3 replay completed and every poll agreed."""
+    rom = data.get('rom', {})
+    through = rom.get('through', -1)
+    return (data['status'] == 'pass' and data.get('kind') in {'play', 'staged-on-both'}
+            and rom.get('status') == 'match' and rom.get('projection') == PROJECTION
+            and through >= 1 and through + 1 == data.get('polls'))
+
+
+def uncredited(data):
+    """Why a strict interval earns no agreement credit, or None when it does."""
+    if not strict_interval(data):
+        return 'no strict interval'
+    if data.get('battery') == 'implicit':
+        return 'implicit battery'
+    targeted = data.get('conformance')
+    if targeted and targeted['status'] != 'pass':
+        return f'targeted outcome {targeted["status"]}'
+    if not reviewed_sources(data):
+        return 'no reviewed outcome'
+    return None
 
 
 def calculate(functions, measurements, block_map, trace_entries):
     by_trace = {entry['trace']: entry for entry in trace_entries}
     entered, replacements = defaultdict(list), defaultdict(list)
-    shortest = {}
+    shortest = {'ordinary': {}, 'staged': {}, 'projection': {}}
     union = 0
     for name, data in sorted(measurements.items()):
         rom = data.get('rom', {})
         through = rom.get('through', -1)
-        credit = (data['status'] == 'pass' and data.get('kind') in {'play', 'staged-on-both'}
-                  and rom.get('status') == 'match' and rom.get('projection') == PROJECTION
-                  and through >= 1 and through + 1 == data.get('polls'))
-        shared = set(rom.get('entries', ())) if credit else set()
+        projected = strict_interval(data)
+        credit = projected and uncredited(data) is None
+        kind = 'ordinary' if data.get('kind') == 'play' else 'staged'
+        shared = set(rom.get('entries', ())) if projected else set()
         for trace, first in data.get('firstTicks', []):
             entry = by_trace[trace]
             address = entry['rom']
@@ -330,8 +453,10 @@ def calculate(functions, measurements, block_map, trace_entries):
                 entered[address].append(name)
                 if address in shared and first <= through:
                     candidate = (through, name)
-                    if address not in shortest or candidate < shortest[address]:
-                        shortest[address] = candidate
+                    # The ordinary and staged unions are computed independently.
+                    target = shortest[kind] if credit else shortest['projection']
+                    if address not in target or candidate < target[address]:
+                        target[address] = candidate
         if block_map and (hits := data.get('blockHits')):
             union |= int.from_bytes(base64.b64decode(hits), 'little')
     blocks = defaultdict(lambda: [0, 0])
@@ -340,16 +465,58 @@ def calculate(functions, measurements, block_map, trace_entries):
             if address in entered:
                 blocks[address][0] += ((union >> start) & ((1 << count) - 1)).bit_count()
                 blocks[address][1] += count
-    agreed = {address: f'{name}@{through}' for address, (through, name) in shortest.items()}
-    return entered, agreed, blocks, replacements
+    # Prefer an ordinary witness: a shorter staged one must not hide it.
+    witnesses = {**shortest['staged'], **shortest['ordinary']}
+    agreed = {address: f'{name}@{through}' for address, (through, name) in witnesses.items()}
+    evidence = {'ordinary': set(shortest['ordinary']), 'staged': set(shortest['staged']),
+                # The equality-only rule before 2026-12-06: any strict interval, reviewed or not.
+                'projection': set(witnesses) | set(shortest['projection'])}
+    return entered, agreed, blocks, replacements, evidence
 
 
 def pct(count, total):
     return f'{100 * count / total:.2f}% ({count:,} / {total:,})' if total else '0.00% (0 / 0)'
 
 
+def previous_split(revision='HEAD'):
+    """C progress counts from a committed ledger: entered, ordinary, staged."""
+    try:
+        text = run('git', 'show', f'{revision}:coverage/ledger.tsv', capture_output=True, text=True).stdout
+    except subprocess.CalledProcessError:
+        return None
+    rows = [r for r in csv.DictReader(io.StringIO(text), delimiter='\t') if r['in_progress'] == 'yes']
+    kind = Counter(r['rom_agreement_kind'] for r in rows)
+    return sum(bool(r['port_recipes']) for r in rows), kind['play'], kind['staged-on-both']
+
+
+def evidence_table(progress, entered, evidence, previous):
+    """The coverage plan's morning table, by evidence kind on the C progress inventory."""
+    ordinary = evidence['ordinary'] & progress
+    staged = (evidence['staged'] & progress) - ordinary
+    port = progress & entered.keys()
+    rows = [('Strict agreement in ordinary play', len(ordinary)),
+            ('Additional strict agreement, staged on both engines', len(staged)),
+            ('Entered on the port only, no strict agreement', len(port - ordinary - staged)),
+            ('**Entered on the port, all kinds**', len(port))]
+    if previous:
+        before_port, before_ordinary, before_staged = previous
+        before = [before_ordinary, before_staged, before_port - before_ordinary - before_staged, before_port]
+    lines = ['## Evidence by kind', '',
+             'C progress inventory. The first three rows partition the entered functions. A staged witness '
+             'later reached by ordinary play moves to the first row.', '',
+             '| Evidence | Unique addresses | Change vs the previous committed ledger |', '|---|---:|---:|']
+    for i, (label, count) in enumerate(rows):
+        change = f'{100 * (count - before[i]) / len(progress):+.2f} pp' if previous else 'pending'
+        lines.append(f'| {label} | {pct(count, len(progress))} | {change} |')
+    projection = evidence['projection'] & progress
+    lines += ['', f'Equality alone, the rule before reviewed outcomes were required, would credit '
+              f'{pct(len(projection), len(progress))}. The difference comes from strict intervals without a '
+              'reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".', '']
+    return lines
+
+
 def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_enabled,
-                  trace_entries, replacements):
+                  trace_entries, replacements, evidence=None, previous=None):
     stream = io.StringIO(newline='')
     rows = csv.writer(stream, delimiter='\t', lineterminator='\n')
     rows.writerow(['address', 'function', 'category', 'unit', 'port_recipes',
@@ -384,8 +551,14 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
              '', f'{len(replacements):,} shim or replacement trace IDs ran. Their evidence is listed in '
              '[trace.tsv](trace.tsv).',
              '', 'Strict agreement requires a completed `portcov-v3` interval, equality at every input poll, '
+             'a reviewed closing observation that both engines satisfy at the final poll (a movie `outcome`, '
+             'a bank `expectedOutcome`, a `stageWitness` with its command-omitted control, or a targeted '
+             '`*V1` observer), a battery both engines load from the same bytes, '
              'and entry of the original body on each executor before the closing observation. '
-             'The ledger retains the shortest passing witness per function, measured in input polls.', '']
+             'The ledger retains the shortest passing witness per function, measured in input polls, '
+             'preferring ordinary play.', '']
+    if evidence is not None:
+        lines += evidence_table(progress, entered, evidence, previous)
     lines += ['| Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |',
               '|---|---:|---:|---:|---:|']
     for (label, old_total, old_port, old_agreed), addresses in zip(BASELINE, (symbols, progress)):
@@ -415,7 +588,7 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
         selected = {key: value for key, value in measurements.items() if key.split('/', 1)[0] in kinds}
         if not selected:
             continue
-        port, rom, _, _ = calculate(functions, selected, None, trace_entries)
+        port, rom, *_ = calculate(functions, selected, None, trace_entries)
         port_gain, rom_gain = len((port.keys() & progress) - port_union), len((rom.keys() & progress) - rom_union)
         port_union.update(port.keys() & progress)
         rom_union.update(rom.keys() & progress)
@@ -433,13 +606,23 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
         elif rom.get('status') == 'outcome-failed':
             lines.append(f'- `{name}` outcome failed on {rom["engine"]} at poll {rom["tick"]}. '
                          f'`{rom["field"]}` was `{rom["observed"]}`, expected `{rom["expected"]}`.')
-    lines += ['', '| Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick |',
-              '|---|---|---|---:|---|---:|']
+    reasons = Counter(uncredited(data) for data in measurements.values() if strict_interval(data))
+    lines += ['', '## Uncredited strict intervals', '',
+              f'{reasons.pop(None, 0)} strict intervals earn credit. Others that agree at every poll earn none: ' +
+              (', '.join(f'{n} {reason}' for reason, n in sorted(reasons.items())) or 'none') + '.']
+    for name, data in sorted(measurements.items()):
+        if (targeted := data.get('conformance')) and targeted['status'] != 'pass':
+            lines.append(f'- `{name}` targeted outcome `{targeted["observer"]}` {targeted["status"]}: '
+                         f'{targeted.get("reason", "")}')
+    lines += ['', '| Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick | Credit |',
+              '|---|---|---|---:|---|---:|---|']
     for name, data in sorted(measurements.items()):
         rom = data.get('rom', {})
         through = rom.get('through', -1)
+        credit = ('yes: ' + ', '.join(reviewed_sources(data))) if strict_interval(data) and not uncredited(data) \
+            else (uncredited(data) if strict_interval(data) else '—')
         lines.append(f"| `{name}` | {data.get('kind', 'port-only')} | {data['status']} | {len(data.get('firstTicks', []))} | "
-                     f"{rom.get('status', 'unavailable')} | {through if through >= 0 else '—'} |")
+                     f"{rom.get('status', 'unavailable')} | {through if through >= 0 else '—'} | {credit} |")
     atomic_write(out / 'SUMMARY.md', ('\n'.join([*lines, ''])).encode())
     return len(symbols & entered.keys()), len(symbols & agreed.keys())
 
@@ -454,6 +637,8 @@ def main():
     parser.add_argument('--through-tick', type=int, metavar='TICK',
                         help='with --only, stop archived movies after this zero-based recorded poll')
     parser.add_argument('--out', type=Path, default=Path('coverage'))
+    parser.add_argument('--compare', default='HEAD', metavar='REV',
+                        help='committed ledger for the signed change in the evidence table')
     args = parser.parse_args()
     if not args.jobs > 0:
         parser.error('--jobs must be positive')
@@ -495,8 +680,14 @@ def main():
     options = {'wasm': str(wasm), 'functions': str(addresses), 'trace': str(trace),
                'blocks': str(block_map) if block_map else None}
     os.environ['BOKTAI3_HARNESS'] = str(HARNESS.resolve())
+    # ROM runs are reused across port rebuilds when their inputs are identical
+    # (romcache.mjs). The fingerprint covers the ROM, harness and mGBA library.
+    os.environ['PORTCOV_ROM_CACHE'] = str((WORK / 'romcache').resolve())
+    os.environ['PORTCOV_ROM_FINGERPRINT'] = content_hash([Path('baserom.gba'), HARNESS, *mgba_libraries()])
+    os.environ['PORTCOV_ROM_CACHE_READ'] = '0' if args.fresh else '1'
     dependencies = [wasm, addresses, HARNESS, Path('baserom.gba'), Path('build/port/agent/types.json'),
                     Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
+                    TOOL / 'scene_observers.mjs', TOOL / 'romcache.mjs',
                     Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'), Path('port/web/run-game.mjs'),
                     Path('tools/autopilot/lib/rom.mjs')]
     dependencies += [trace, TOOL / 'projection.mjs', *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
@@ -509,6 +700,10 @@ def main():
         if STOP.exists():
             return group, None, False
         data, cache_hit = measure(group[0], cache, options, args.fresh, args.cached_only)
+        data['battery'] = group[0].get('battery')
+        if group[0]['kind'] == 'movie' and 'recipe' in group[0]:
+            if targeted := conform(group[0], data, cache, options, args.fresh, args.cached_only):
+                data['conformance'] = targeted
         return group, data, cache_hit
 
     # Start independent movies with the longest first to overlap ROM and port work.
@@ -536,14 +731,15 @@ def main():
     if len(measurements) != len(all_recipes) or STOP.exists():
         print(f'Stopped after {len(measurements)} / {len(all_recipes)} recipes. Completed cache entries remain.')
         return 0
-    entered, agreed, blocks, replacements = calculate(
+    entered, agreed, blocks, replacements, evidence = calculate(
         funcs, measurements, read_json(block_map) if block_map else None, trace_entries)
     out = WORK / 'partial' if args.only else args.out
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as folder:
         staging = Path(folder)
         counts = write_reports(staging, funcs, measurements, entered, agreed, blocks, bool(block_map),
-                               trace_entries, replacements)
+                               trace_entries, replacements, evidence,
+                               None if args.only else previous_split(args.compare))
         if not args.only:
             from frontier import write_frontier
             original_bodies = {entry['rom'] for entry in trace_entries if entry['original']}

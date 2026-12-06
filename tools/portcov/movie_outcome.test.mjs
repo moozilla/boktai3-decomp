@@ -78,3 +78,31 @@ test('large schedules retain the range command', () => {
   const outcome = movieOutcome({ name: 'Area traversal', checks }, checks.length);
   assert.match(outcome.command, /^tickdump movie-outcome 0:300 /);
 });
+
+test('a scene observer outcome reads its layout on both engines', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'portcov-observer-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const samples = [{ tick: 0, scene: 2147, wallet: 960, bank: 4137 },
+    { tick: 1, scene: 2147, wallet: -4, bank: 4141 }];
+  assert.throws(() => movieOutcome({ observer: 'solar-bank-v1', samples: [samples[0], { tick: 1, scene: 2147 }] }, 2),
+    /must list exactly/);
+  const outcome = movieOutcome({ observer: 'solar-bank-v1', samples }, 2);
+  assert.match(outcome.command, /^tickdump movie-outcome 0,1 2000710:4,2000710\+5a4:4,2000710\+77c:4,2000710\+7b0:2$/);
+  const port = new DataView(new ArrayBuffer(game + 0x800));
+  port.setUint32(gameSlot, game, true);
+  port.setUint32(game + 0x5a4, 2147, true);
+  for (const [tick, wallet, bank] of [[0, 960, 4137], [1, -4, 4141]]) {
+    port.setInt32(game + 0x77c, wallet, true);
+    port.setInt16(game + 0x7b0, bank, true);
+    outcome.capture(port, tick);
+  }
+  const rom = Buffer.alloc(28);
+  for (const [row, wallet, bank] of [[0, 960, 4137], [1, -4, 4141]]) {
+    rom.writeUInt32LE(game, row * 14);
+    rom.writeUInt32LE(2147, row * 14 + 4);
+    rom.writeInt32LE(wallet, row * 14 + 8);
+    rom.writeInt16LE(bank, row * 14 + 12);
+  }
+  fs.writeFileSync(path.join(dir, 'movie-outcome.bin'), rom);
+  assert.deepEqual(outcome.verify(dir), { outcome: 'solar-bank-v1' });
+});

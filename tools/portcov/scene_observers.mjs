@@ -1,0 +1,127 @@
+// Field layouts of the reviewed real-scene observers (`outcome.observer`).
+// Shared by the ledger's movie outcome and the standalone verifier.
+export const GAME_STATE = 0x02000710;
+const SCRIPT_LOCALS = 0x02000700;
+const GAME_VARIABLES = 0x02000708;
+const FLOOR_SWITCH_MANAGER = 0x020001a8;
+const SCRIPTED_ACTOR_CONTROLLER = 0x020003c8;
+const SOLAR_ROOT_MANAGER = 0x02000258;
+const PILE_DRIVER = 0x020004a4;
+export const INPUT = 0x08219b24;
+export const ramSizes = new Map([
+  [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
+  [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4],
+]);
+const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
+const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' };
+const entrance = { name: 'entrance', base: GAME_VARIABLES, offset: 0x70, bytes: 1, read: 'readUInt8' };
+const story = { name: 'story', base: GAME_VARIABLES, offset: 0x3c, bytes: 2, read: 'readUInt16LE' };
+const endingFlags = { name: 'endingFlags', offset: 0x75e, bytes: 1, read: 'readUInt8', mask: 0x0f };
+export const sceneObservers = {
+  'solar-bank-v1': [
+    scene,
+    { name: 'wallet', offset: 0x77c, bytes: 4, read: 'readInt32LE' },
+    { name: 'bank', offset: 0x7b0, bytes: 2, read: 'readInt16LE' },
+  ],
+  'dark-loan-v1': [
+    scene,
+    { name: 'energy', offset: 0x2c, bytes: 2, read: 'readUInt16LE' },
+    { name: 'loanBalance', offset: 0x50c, bytes: 4, read: 'readInt32LE' },
+    { name: 'loanTotal', offset: 0x51c, bytes: 4, read: 'readInt32LE' },
+  ],
+  'lifeless-town-switch-v1': [
+    scene,
+    { name: 'firstPlate', base: SCRIPT_LOCALS, offset: 0xf0, bytes: 1, read: 'readUInt8' },
+    { name: 'secondPlate', base: SCRIPT_LOCALS, offset: 0x2ad, bytes: 1, read: 'readUInt8' },
+    { name: 'firstPlateId', base: FLOOR_SWITCH_MANAGER, offset: 0x60, bytes: 4, read: 'readUInt32LE' },
+    { name: 'secondPlateId', base: FLOOR_SWITCH_MANAGER, offset: 0xf0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'firstPlateFlags', base: FLOOR_SWITCH_MANAGER, offset: 0xa0, bytes: 2, read: 'readUInt16LE' },
+    { name: 'secondPlateFlags', base: FLOOR_SWITCH_MANAGER, offset: 0x130, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'coffin-bike-coach-v1': [
+    scene,
+    { name: 'pendingChoice', base: SCRIPT_LOCALS, offset: 0x1d4, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'san-miguel-storage-v1': [
+    scene,
+    { name: 'carriedSlot0', offset: 0xa0, bytes: 2, read: 'readInt16LE' },
+    { name: 'storedSlot23', offset: 0xce, bytes: 2, read: 'readInt16LE' },
+  ],
+  'san-miguel-storage-equipment-v1': [
+    scene,
+    { name: 'carriedSlot0', offset: 0x1c0, bytes: 1, read: 'readUInt8' },
+    { name: 'carriedSlot1', offset: 0x1d0, bytes: 1, read: 'readUInt8' },
+    { name: 'storedSlot0', offset: 0x2c0, bytes: 1, read: 'readUInt8' },
+    { name: 'equippedSlot', offset: 0x68, bytes: 2, read: 'readInt16LE' },
+  ],
+  'san-miguel-kuro-v1': [
+    scene,
+    { name: 'houseMode', base: GAME_VARIABLES, offset: 0x178, bytes: 1, read: 'readUInt8' },
+    { name: 'hasSpoken', base: SCRIPT_LOCALS, offset: 0xff, bytes: 1, read: 'readUInt8', mask: 0x20 },
+  ],
+  'san-miguel-kuro-return-v1': [
+    scene, cutsceneStep,
+    { name: 'valuableSlot2', offset: 0x83c, bytes: 2, read: 'readInt16LE' },
+  ],
+  'san-miguel-first-house-visit-v1': [scene, entrance, cutsceneStep],
+  'options-tutorial-otenko-v1': [
+    scene,
+    { name: 'demoSource', base: GAME_VARIABLES, offset: 0x29e, bytes: 1, read: 'readUInt8' },
+    { name: 'chapter', base: GAME_VARIABLES, offset: 0x29f, bytes: 1, read: 'readUInt8' },
+    { name: 'controllerPresent', pointer: SCRIPTED_ACTOR_CONTROLLER, bytes: 4, read: 'readUInt32LE' },
+  ],
+  'lifeless-town-trinity-v1': [
+    scene,
+    cutsceneStep,
+    { name: 'talkFlag', base: SCRIPT_LOCALS, offset: 0xf0, bytes: 1, read: 'readUInt8' },
+  ],
+  'white-forest-trinity-wall-v1': [
+    scene, entrance, story,
+    { name: 'frameSlot4', offset: 0x4c8, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'hresvelgr-lift-arrival-v1': [scene, entrance, story],
+  'hresvelgr-solar-roots-v1': [
+    scene,
+    // SolarRootManager entries start at 0x5c and use a 0x118-byte stride.
+    { name: 'westHits', base: SOLAR_ROOT_MANAGER, offset: 0x26c, bytes: 2, read: 'readUInt16LE' },
+    { name: 'westState', base: SOLAR_ROOT_MANAGER, offset: 0x276, bytes: 1, read: 'readUInt8' },
+    { name: 'centerHits', base: SOLAR_ROOT_MANAGER, offset: 0x384, bytes: 2, read: 'readUInt16LE' },
+    { name: 'centerState', base: SOLAR_ROOT_MANAGER, offset: 0x38e, bytes: 1, read: 'readUInt8' },
+  ],
+  'hresvelgr-trinity-warning-v1': [
+    scene,
+    { name: 'trinityHits', base: SCRIPT_LOCALS, offset: 0x89, bytes: 1, read: 'readUInt8' },
+    { name: 'warningActive', base: SCRIPT_LOCALS, offset: 0x221, bytes: 1, read: 'readUInt8', mask: 0x40 },
+  ],
+  'ratatosk-pile-driver-v1': [
+    scene, story,
+    { name: 'resourceIndex', base: PILE_DRIVER, offset: 0x133a, bytes: 1, read: 'readUInt8' },
+    { name: 'phase', base: PILE_DRIVER, offset: 0x4fc, bytes: 2, read: 'readUInt16LE' },
+    { name: 'activeGenerators', base: PILE_DRIVER, offset: 0x1f, bytes: 1, read: 'readUInt8' },
+    { name: 'darkness', offset: 0x618, bytes: 4, read: 'readInt32LE' },
+    { name: 'sunLevel', offset: 0x876, bytes: 2, read: 'readInt16LE' },
+  ],
+  'lost-paradise-carmilla-v1': [scene, cutsceneStep, story],
+  'best-ending-otenko-v1': [scene, entrance, story, endingFlags],
+  'credits-new-cycle-v1': [
+    scene, entrance, story, endingFlags,
+    { name: 'clearCount', offset: 0x59e, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'san-miguel-weapon-shop-v1': [
+    scene,
+    { name: 'equipmentSlot0', offset: 0x1c0, bytes: 1, read: 'readUInt8' },
+    { name: 'equipmentSlot5', offset: 0x210, bytes: 1, read: 'readUInt8' },
+    { name: 'equipmentSlot6', offset: 0x220, bytes: 1, read: 'readUInt8' },
+    { name: 'shopBalance', offset: 0x7b0, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'san-miguel-forge-v1': [
+    scene,
+    { name: 'forgeCount', offset: 0x664, bytes: 2, read: 'readUInt16LE' },
+    { name: 'equipmentCondition', offset: 0x1c2, bytes: 2, read: 'readUInt16LE' },
+    { name: 'closePresses', base: GAME_VARIABLES, offset: 0x2b4, bytes: 2, read: 'readUInt16LE' },
+    { name: 'missedPresses', base: GAME_VARIABLES, offset: 0x2b6, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'san-miguel-forge-tutorial-v1': [scene, entrance],
+  'san-miguel-monster-book-v1': [scene, entrance],
+};
+

@@ -41,6 +41,28 @@ poll. Both executors must complete the interval and agree at every poll under
 life and position, and controller bits. It records three families of live
 actors in oldest surviving spawn order within each family.
 
+Equality alone earns no credit. The verifier review
+([notes](../../notes/portcov-verifier-review_2026-12-02.md)) showed a two-poll
+boot prefix pairing 328 functions and a staged procedure whose omission the
+projection cannot see. A strict interval is credited only when both engines
+also satisfy a **reviewed closing observation** at its final poll, and start
+from the same battery bytes. Any of these counts as the reviewed observation:
+
+| Recipe field | Checked against |
+|---|---|
+| `outcome` with `checks` | Named game fields in a ROM tick dump and on the port |
+| `outcome` with a scene `observer` | The observer's fields in [scene_observers.mjs](scene_observers.mjs), the same way |
+| `outcome` with observer `portcov-v3` | One boss or room actor (type, ID, HP, absence) and the player in each engine's projection |
+| `expectedOutcome` | Projection fields, including the actor list, in each engine's projection |
+| `stageWitness` | Before, after and the command-omitted control |
+| A `*V1` field | Its targeted observer in [conformance/](conformance/), run after the replay |
+
+`coverage/SUMMARY.md` lists strict intervals that earn no credit and why
+(`no reviewed outcome`, `implicit battery`, a failed targeted outcome), and
+how much equality alone would credit. Ordinary and staged unions are
+computed independently, and an ordinary witness is kept over a shorter
+staged one.
+
 | Source | Actor record |
 |---|---|
 | Room enemy registry | Monster category, actor ID, position and HP |
@@ -92,9 +114,13 @@ any static save route. Start from the replay to reproduce the creator entry.
 
 Save new movies as JSON under `tools/portcov/recipes/`. Existing archive
 files keep this format. Every `keyRuns` entry is `[keyMask, videoFrameCount]`.
-Key masks use the low ten GBA key bits, with A at bit 0. Set `save` to
-`null` for power-on without a battery or use a bank battery reference
-`{"checkpoint":"0002","sha256":"…"}`. The optional `solarBaseline` in a
+Key masks use the low ten GBA key bits, with A at bit 0. Use a bank
+battery reference `{"checkpoint":"0002","sha256":"…"}`, or the erased
+EEPROM below for a new game. A `null` save leaves the initial storage
+implicit: mGBA backs it with 512 bytes of `FF` followed by zeros while the
+port erases all 8 KiB ([t77 first difference](../../notes/t77-first-difference_2026-12-02.md)),
+so a null-save replay earns no agreement credit. Only the historical
+`t77-implicit-intro-control` keeps it. The optional `solarBaseline` in a
 battery reference is the header adjustment made by Autopilot.
 Use `{"erased":true,"sha256":"…"}` to supply both engines with the same
 explicit EEPROM contents. This generates 8 KiB of `FF` bytes and checks
@@ -171,7 +197,8 @@ return on both engines. It boots both again with the same battery and inputs
 for the command-omitted control.
 
 A movie with controller and sensor inputs from an ordinary battery or erased
-EEPROM supplies ordinary play evidence. Testbench operations that execute only
+EEPROM supplies ordinary play evidence. A `solarBaseline` header edit or a
+named derivation makes it staged on both, even with no commands. Testbench operations that execute only
 on the port are port-only evidence.
 
 [Tutorial Otenko](recipes/tutorial-otenko-controller.json) is a staged-on-both
@@ -224,7 +251,13 @@ It reused three checkpoint measurements from an 11.5-second probe and
 shared replays for ten duplicate recipe labels. Rebuilding all five
 strict reports from cache took 6.4 seconds.
 
+On 2026-12-06 the 686-recipe cold rebuild took 61 minutes with `-j2` under
+`nice`, a fully cached one 9 seconds. ROM harness runs are cached
+separately by their exact inputs (`romcache.mjs`), so after a port rebuild
+that leaves observations unchanged only the port side replays: 14.1
+minutes for the same corpus, with byte-identical reports.
+
 ```sh
 build/venv/bin/python -m unittest discover -s tools/portcov
-node --test tools/portcov/measure.test.mjs tools/portcov/replay.test.mjs
+node --test tools/portcov/measure.test.mjs tools/portcov/replay.test.mjs tools/portcov/movie_outcome.test.mjs tools/portcov/romcache.test.mjs
 ```
