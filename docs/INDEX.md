@@ -424,6 +424,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/iwram-layouts_2026-10-27.md](../notes/iwram-layouts_2026-10-27.md) | Shared IWRAM object layouts (2026-10-27) | #matching #tooling #ram | 20 |
 | [notes/large_scene_animation_controller.md](../notes/large_scene_animation_controller.md) | Large scene animation controller = Nidhoggr boss (081915E0-0819792C) | *#scene #animation* | 5 |
 | [notes/ledger-integrity_2026-12-06.md](../notes/ledger-integrity_2026-12-06.md) | Ledger integrity: reviewed outcomes are now required for credit | #port #coverage #tooling | 6 |
+| [notes/ledger-rebuild-2_2026-12-06.md](../notes/ledger-rebuild-2_2026-12-06.md) | Ledger rebuild 2: staged actor outcomes, BIOS window, hang verdicts (2026-12-06) | #port #coverage #tooling #testbench | 9 |
 | [notes/ledger-rebuild_2026-12-06.md](../notes/ledger-rebuild_2026-12-06.md) | Ledger rebuild, controls and rebuild speed (2026-12-06) | #port #coverage #tooling | 6 |
 | [notes/link-field2.md](../notes/link-field2.md) | Field objects and hazards: open near misses (wip/field2) | *#particles #animation #assets* | 3 |
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
@@ -509,6 +510,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/port-coverage-movies_2026-12-02.md](../notes/port-coverage-movies_2026-12-02.md) | Reviewed outcomes for the recorded port movies | #port #coverage #tooling #menu #hardware | 16 |
 | [notes/port-coverage-strict_2026-12-01.md](../notes/port-coverage-strict_2026-12-01.md) | Strict source port coverage | #port #coverage #tooling #scripts #actors | 16 |
 | [notes/port-coverage_2026-12-01.md](../notes/port-coverage_2026-12-01.md) | Source port coverage baseline | #port #coverage #tooling #scripts #actors | 5 |
+| [notes/port-differences-2_2026-12-06.md](../notes/port-differences-2_2026-12-06.md) | Port versus ROM differences, part 2 (soft reset, command results), 2026-12-06 | #port #coverage #ubfix #rfu | 9 |
 | [notes/port-differences_2026-12-06.md](../notes/port-differences_2026-12-06.md) | Port versus ROM differences, 2026-12-06 | #port #coverage #ubfix | 11 |
 | [notes/port-reachability-sample_2026-12-01.md](../notes/port-reachability-sample_2026-12-01.md) | December 1 port reachability sample | #port #coverage #tooling #scripts | 64 |
 | [notes/portcov-verifier-review_2026-12-02.md](../notes/portcov-verifier-review_2026-12-02.md) | An edited battery receives ordinary coverage credit | #port #coverage #tooling | 6 |
@@ -733,6 +735,8 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/stage-icon-display_2026-10-14.md](../notes/stage-icon-display_2026-10-14.md) | Staged keyframe icon display |  | 3 |
 | [notes/staged-actor-scenarios_2026-12-06.md](../notes/staged-actor-scenarios_2026-12-06.md) | Staged-on-both actor scenarios, 2026-12-06 | #port #coverage #testbench #ubfix | 10 |
 | [notes/staged-effect_2026-10-14.md](../notes/staged-effect_2026-10-14.md) | Contiguous staged effect subsection (Sol, 2026-10-14) | *#tooling* | 4 |
+| [notes/staged-frontier-2_2026-12-06.md](../notes/staged-frontier-2_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, second pass, 2026-12-06 | #port #coverage #scripts | 7 |
+| [notes/staged-frontier-3_2026-12-06.md](../notes/staged-frontier-3_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, third pass, 2026-12-06 | #port #coverage #scripts | 8 |
 | [notes/staged-frontier_2026-12-06.md](../notes/staged-frontier_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, 2026-12-06 | #port #coverage #scripts #ubfix | 11 |
 | [notes/storage-equipment-slots-round9.md](../notes/storage-equipment-slots-round9.md) | Storage_RefreshEquipmentSlots |  | 1 |
 | [notes/structfamilies_2026-11-25.md](../notes/structfamilies_2026-11-25.md) | Private record recovery, 2026-11-25 | #tooling #matching #process | 6 |
