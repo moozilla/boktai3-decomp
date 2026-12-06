@@ -85,9 +85,14 @@ stale-pointer path is taken during real play.
 
 Effect rank: the mechanism is confirmed from source and from the port/ROM desync; it is a genuine
 logic error (a circular range check that degrades to a square-plus-stale-pointer in the corners).
-An on-screen player-reachable demonstration is NOT yet captured: `tests/glitch/tether-ring-corner.txt`
-(save 0015, scene 3107) lights the coffin from INSIDE the circle (the result probe at `08051BCE`
+An on-screen player-reachable demonstration is NOT yet captured: a replay from save 0015, scene
+3107 (not committed; there is no `tests/glitch/tether-ring-corner.txt`) lights the coffin from INSIDE the circle (the result probe at `08051BCE`
 returns a clean `0x1`, not the fall-off-end pointer), so that replay shows ordinary activation, not
 the corner case. To demonstrate the bug on screen, position the tether at a box corner
 (|dx|,|dz| ~= 100,100) relative to a ring emitter and show the ring activating; the probe r0 at
 `08051BCE` should read a `0200xxxx` pointer rather than `0x00000001`.
+
+Correction (2026-12-06): the commit message's claim that WarpCircle and FloorTrap share the
+pattern does not hold. `WarpCircle_IsTetherNearby` and `FloorTrap_IsTetherNearby` return a value
+on every path (the floor trap's test is a square by design). The catalog of original-game bugs
+is now [docs/BUGS.md](../docs/BUGS.md) (U1, N1, L1 come from this note).
