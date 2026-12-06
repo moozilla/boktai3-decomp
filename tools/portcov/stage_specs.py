@@ -639,3 +639,129 @@ SPECS['revive'] = {
          'observe': [1, 100, 200, 300, 400, 500, 600]},
     ]}
 
+
+# Scene NPC states selected by kind-5 scene messages. Packet_QueueFromScript (DDD0: -n receiver
+# name, -k kind, -f reserved, -a command, -p args) queues one message the way shipped procedures
+# do (procedures 1843-1845 to Otenko 9CFE, procedure 1789's caller to Kuro 51E2);
+# Otenko_DispatchCommands / Kuro_DispatchCutsceneCommands turn the command byte into a command
+# state, whose handler selects an animation state (nextState). staged-scene-npc-v1 follows
+# gSceneNpc, the last scene NPC that BB34 created.
+def npc_message(name, command, *args):
+    kw = {'n': name, 'k': 5, 'f': 0, 'a': command}
+    if args:
+        kw['p'] = list(args)
+    return cmd(0xDDD0, **kw)
+
+
+OTENKO, KURO = 0x9CFE, 0x51E2
+
+
+def npc_spec(checkpoint, messages, prefix=None, poll=None, spacing=90, settle=120, tail=120,
+             observe=(1, 30, 60), create=None):
+    """One message every `spacing` polls; result{n % 2} = 0x100 * (n + 1) + the DDD0 result (0 when
+    queued). `create`: statements of a first block (an NPC to send the messages to)."""
+    steps = [{'after': 0 if n == 0 else spacing, 'observe': list(observe),
+              'block': [store(n % 2, npc_message(name, command, *args), offset=0x100 * (n + 1))]}
+             for n, (name, command, *args) in enumerate(messages)]
+    if create:
+        steps = [{'block': create, 'observe': [1, 30]}, {**steps[0], 'after': 60}, *steps[1:]]
+    spec = {'checkpoint': checkpoint, 'observer': 'staged-scene-npc-v1', 'settle': settle, 'tail': tail,
+            'steps': steps}
+    if prefix:
+        spec['prefix'] = {'recipe': prefix, 'poll': poll}
+    return spec
+
+
+
+# Otenko (9CFE, following the player in bank 0000, scene 2201) through the command states no
+# shipped cutscene selects for it (cutscenes send it 0, 3, 4, 8, 9, 11, 12, 14, 18-21, 25, 36,
+# 64 and 66): 10 TransitionFade (state 0x13 -> animation 0x11), 17 DashSlide (0x17 -> 0x14),
+# 22 (0x1C -> 0x19), 23 TurnInPlace (0x1D -> 0x1A), 21 RisingToTerrain (0x1B -> 0x18, shipped
+# only in cutscene 107), 65 BlinkWithCallback (0x1F -> 0x1C), 67 BlinkOut (0x21 -> 0x1E). The
+# blink-out hides Otenko (display flag 0x100), after which no animation state changes, so it
+# goes last; ParticleDisappearance (20, shipped in cutscenes 141 and 143) also ends hidden and
+# has its own recipe.
+SPECS['npc-otenko-states'] = npc_spec('0000', [
+    (OTENKO, 10), (OTENKO, 17, 2, 10), (OTENKO, 22), (OTENKO, 23, 4), (OTENKO, 21), (OTENKO, 65),
+    (OTENKO, 67)], observe=(1, 30, 60))
+# The transition fade (command 10) left to finish (between 150 and 200 polls: the effect is
+# destroyed and Otenko returns to command state 0, hidden idle), then the generic one-shot
+# commands 6 (command state 4) and 7 (state 5), which no shipped cutscene sends to Otenko.
+SPECS['npc-otenko-fade'] = npc_spec('0000', [(OTENKO, 10), (OTENKO, 6), (OTENKO, 7)], spacing=250,
+                                    observe=(1, 100, 200))
+SPECS['npc-otenko-disappearance'] =npc_spec('0000', [(OTENKO, 20)], observe=(1, 60, 130, 200, 300, 400),
+                                             tail=500)
+
+
+# The projected Otenko (0xBB34, created with -K 1 by procedure 6316 in the best ending's Coffin
+# Bike scene 6323, where the scrolling tilemap panel is gSceneCamera; effect.attached set):
+# command 1 to an attached Otenko selects command state 0x23 (Otenko_UpdateState32 ->
+# animation 0x20, Otenko_UpdateProjectedIdle), command 0 state 0x22 (Otenko_UpdateState31); no
+# shipped cutscene sends 0 or 1 to 0xBB34. Ordinary play to the scene first
+# (vanargand-head-ending-outcome, Otenko created at poll 2459). Created in bank 0000 instead,
+# EnterProjectedIdle reads a NULL gSceneCamera (ROM x 25922, port 1344: the BIOS-read class).
+SPECS['npc-otenko-projected'] = npc_spec('0084', [(0xBB34, 1, 2), (0xBB34, 0), (0xBB34, 1, 6)],
+                                         prefix='vanargand-head-ending-outcome', poll=2600)
+
+# Kuro (D774, Kuro_CreateTagZeroFromScript, as procedure 1789 creates 51E2) next to the player
+# in bank 0000, then the Kuro commands no shipped script sends (the Kuro procedure sends 0, 3,
+# 4 and 40): 37 (state 18 -> animation 0x0F), 39 (19 -> 0x10), 42 jump to a lower target (22 -> 0x13;
+# a level target makes Kuro_UpdateJumpToTarget divide by a zero duration, see the stage-6 note),
+# 43 arc move from a start to a target over a duration (23 -> 0x14), 44 palette oscillation
+# (24 -> 0x15) and 45 (25 -> 0x16); then 36, a walk to a position (state 2 -> animation 3,
+# sub_081D1A8C), which shipped scripts send only to other NPCs. The newest actor (head*) is Kuro.
+SPECS['npc-kuro-states'] = npc_spec('0000', [
+    (KURO, 37), (KURO, 39), (KURO, 42, 1344, 192, 1100), (KURO, 43, 1344, 256, 1100, 1400, 256, 1000, 40),
+    (KURO, 44), (KURO, 45), (KURO, 36, 1300, 256, 1000)], create=[cmd(0xD774, n=KURO, p=[1376, 256, 1024], d=64, i=0)])
+
+# The scripted Otenko controller's motion phases (TutorialOtenko_UpdateMotionPhase, table
+# 08613CF4, mode 2) that the 'otenko-controller' recipe did not reach:
+# TutorialOtenko_ConfigureFromScript (5B01, the boot tutorial's settings: resource 9D13,
+# -p 60,140,0) with -s 1, 2, 3 and 4 selects phases 1 (appearance), 2 (compact entry),
+# 3 (projected entry) and 5 (shadowed rest); a reverse fade (7F44) left to finish its fifty
+# updates moves to phase 13 (notifying).
+SPECS['otenko-motion-phases'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-otenko-v1',
+    'steps': [
+        {'block': [store(0, cmdp(0xB50D))], 'observe': [1]},
+        *[{'after': 20 if n == 1 else 90, 'observe': [1, 30, 60],
+           'block': [cmdp(0x5B01, 0x9D13, p=[60, 140, 0], A=0, s=n)]} for n in (1, 2, 3, 4)],
+        {'after': 90, 'block': [cmdp(0x7F44, 0xBB34)], 'observe': [1, 30, 60, 90, 120]},
+    ],
+    'tail': 200,
+}
+
+# A story character (8EA3 SceneCharacter_PlaceFromScript, kind -k) next to the player in bank
+# 0000, then the kind-5 commands SceneNpc_DispatchCutsceneCommands maps to one command state each
+# whose handler or animation (tables 08612344 and 086121C4) no recipe enters. The manager's
+# newest actor (head*) is the character.
+STORY = 0x7111
+_STORY_COMMANDS = [6, 7, 29, 32, 33, 35, 38, 50, 51, 59, 61, 65, 85, 86, 87, 88, 89, 90, 91, 93, 94, 95,
+                   102, 105]
+SPECS['npc-story-states'] = npc_spec('0000', [(STORY, c) for c in _STORY_COMMANDS], spacing=60,
+                                     observe=(1, 30), create=[cmd(0x8EA3, n=STORY, k=9, p=[1376, 256, 1024], d=64, i=0)])
+
+# The kind-dependent commands: a story character of each kind is placed (head* follows the
+# newest), then the commands whose command state depends on the kind: kind 28: 26 (state 80),
+# 83 (81), 74 (82); kind 29: 27 (88); kind 5: 31 (39); kind 15: 40 (46); kind 27: 74 (59).
+_KINDS = [(28, [26, 83, (74, 2, 10)]), (29, [27]), (5, [31]), (15, [40]), (27, [(74, 2, 10)])]
+SPECS['npc-story-kinds'] = {
+    'checkpoint': '0000', 'observer': 'staged-scene-npc-v1', 'tail': 120, 'steps': [
+        step for n, (kind, commands) in enumerate(_KINDS) for step in [
+            {'after': 0 if n == 0 else 60, 'observe': [1, 30],
+             'block': [cmd(0x8EA3, n=0x7120 + kind, k=kind, p=[1376, 256, 1024 + 32 * n], d=64, i=0)]},
+            *[{'after': 60, 'observe': [1, 30],
+               'block': [store(0, npc_message(0x7120 + kind, *(c if isinstance(c, tuple) else (c,))),
+                               offset=0x100 * (n + 1))]} for c in commands]]]}
+
+# The same characters restarted by SceneCharacter_CommandFromScript (F9D7 -n NAME -i behavior,
+# shipped twice): -i 5 StoryCharacter_SimpleStep (kind 28), -i 6 StoryCharacter_UpdateTargetTurn
+# (kind 29 only), -i 8 StoryCharacter_StartKind5Animation9AndAttach (kind 5) and
+# StoryCharacter_StartAndMaybeFinishAnim (kind 27), -i 4 Actor_OnConfiguredAnimationUpdate (kind 15).
+SPECS['npc-story-restarts'] = {
+    **SPECS['npc-story-kinds'],
+    'steps': SPECS['npc-story-kinds']['steps'] + [
+        {'after': 60, 'observe': [1, 30], 'block': [store(1, cmd(0xF9D7, n=0x7120 + kind, i=behavior))]}
+        for kind, behavior in ((28, 5), (29, 6), (5, 8), (27, 8), (15, 4))],
+}
