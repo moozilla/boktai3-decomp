@@ -37,6 +37,15 @@ const hookNames = opt('hooks', 'System_ShutdownAndSoftReset,AgbRFU_SoftReset,Agb
   .split(',').filter(Boolean);
 const entered = {};
 const readFrames = [];
+// --null-fill WORD: fill the port's page 0 (addresses 0..0x3FF) with a repeated little-endian
+// word at boot and before every frame, as a BIOS open-bus model would read there (mGBA
+// latches E55EC002 after an IRQ return, E3A02004 after an SWI). Diagnostic only.
+const nullFill = opt('null-fill') ? Number.parseInt(opt('null-fill'), 16) >>> 0 : null;
+const fillNull = (memory) => {
+  if (nullFill === null) return;
+  const view = new DataView(memory.buffer);
+  for (let a = 0; a < 0x400; a += 4) view.setUint32(a, nullFill, true);
+};
 let session = null;
 
 session = await openSession({
@@ -47,7 +56,8 @@ session = await openSession({
   solarLog: run.solar,
   movie,
   render: true,
-  onBoot(g) {
+  onBoot(g, s) {
+    fillNull(s.memory);
     g.on('Input_UpdatePadStates', () => { readFrames.push(session ? session.frame : 0); });
     for (const name of hookNames) g.on(name, () => {
       const e = entered[name] ??= { count: 0, firstFrame: session?.frame, firstPoll: readFrames.length };
@@ -55,6 +65,7 @@ session = await openSession({
     });
   },
   onFrame(n) {
+    if (session) fillNull(session.memory);
     const rel = n - end;
     if (rel < 0) return;
     if (shots.has(rel)) fs.writeFileSync(path.join(out, `after_${String(rel).padStart(4, '0')}.png`), png(session.pixels()));

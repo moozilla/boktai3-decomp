@@ -67,19 +67,18 @@ void AgbRFU_SoftReset(void)
     REG_RCNT = 0x8000;
     REG_RCNT = 0x80A0; // all these bits are undocumented
 #ifdef UBFIX
-    // System_ShutdownAndSoftReset stops the adapter even when rfu_initializeAPI never ran:
+    // System_ShutdownAndSoftReset stops the adapter even when rfu_initializeAPI never ran, so
     // gSTWIStatus is NULL. Hardware reads timerSelect from BIOS open bus (0x5E traced on the
-    // ROM), so the "timer" is unused I/O at 0x04000278 whose reads return CPU open bus (the
-    // next opcode, 0x2811): the wait ends at once and the stores through NULL are dropped.
-    if (gSTWIStatus == NULL)
-    {
-        REG_RCNT = 0x80A0;
-        REG_SIOCNT = SIO_INTR_ENABLE | SIO_32BIT_MODE | SIO_115200_BPS;
-        return;
-    }
-#endif
+    // ROM): the "timer" is unused I/O at 0x04000278, whose reads return CPU open bus (the next
+    // opcode, 0x2811), so the wait ends at once. The port waits on timer 0, the zeroed status
+    // its runs had when the poll schedules through a soft reset were recorded; the input-poll
+    // comparison does not see the wait (notes/port-differences-2_2026-12-06.md).
+    timerL = &REG_TMCNT_L(gSTWIStatus != NULL ? gSTWIStatus->timerSelect : 0);
+    timerH = &REG_TMCNT_H(gSTWIStatus != NULL ? gSTWIStatus->timerSelect : 0);
+#else
     timerL = &REG_TMCNT_L(gSTWIStatus->timerSelect);
     timerH = &REG_TMCNT_H(gSTWIStatus->timerSelect);
+#endif
     *timerH = 0;
     *timerL = 0;
     *timerH = TIMER_ENABLE | TIMER_1024CLK;
