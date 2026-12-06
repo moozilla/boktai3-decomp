@@ -5,7 +5,24 @@ Tags: #port #coverage #tooling #testbench
 Branch `claude/wk-ledger3`, follows [ledger rebuild](ledger-rebuild_2026-12-06.md). All runs
 `nice -n 10`, `-j4`. All figures measured.
 
-FIGURES
+## Figures
+
+C progress inventory (11,810 functions); "agreed" is strict agreement with a reviewed outcome.
+
+| Ledger | Recipes | Entered | Agreed | Ordinary | Staged | Symbol agreed / entered |
+|---|---:|---:|---:|---:|---:|---:|
+| Committed before this lane (d27568d663) | 947 | 8,148 | 7,606 | 7,248 | 358 | 7,474 / 8,006 |
+| F: main 7fc9be974b as is (14daefbab0) | 918 | 8,311 | 7,899 | 7,365 | 534 | 7,765 / 8,168 |
+| G: + wk-diff2, wk-stage3, BIOS window, task observer, no staged outcomes yet | 925 | 8,437 | 8,140 | 7,370 | 770 | 8,001 / 8,292 |
+| I: + staged-task-v1 outcomes (b4baab5898) | 925 | 8,437 | 8,242 | 7,370 | 872 | 8,101 / 8,292 |
+
+F to I: +343 agreed, +126 entered. G to I (the staged outcomes alone): +102 agreed. In I,
+169 C progress functions have a `staged/*` scenario as their witness (82 from existence-only
+scenarios, 75 from `destroyed`, 12 from `acts`).
+
+`coverage/SUMMARY.md` has a new "Distance to done" table: of 11,810, 7,370 agreed in ordinary
+play, 872 staged only, 195 entered without agreement, and not entered: needs real play 1,495,
+never called 750, near a save 655, needs a peer or hardware 352, stageable 121.
 
 ## Staged actor scenarios: reviewed outcomes (staged-task-v1)
 
@@ -21,7 +38,23 @@ carry one, built the same way for every scenario and checked on both engines:
 | `staged_outcome.mjs`, `worker.mjs` | checks every sample on both engines (`outcome-failed` otherwise); the stage-omitted control (both engines, same task ID and fields) must fail the whole predicate, else `control: outcome also holds in the stage-omitted control`; on success `reviewed` gains `outcome:staged-task-v1` and `rom.close` the closing poll |
 | `rebuild.py calculate` | credit stops at `rom.close`: an existence-only scenario credits the creator and what ran by the poll after the block, not the 600 idle polls and the attack after it |
 
-STAGED
+### Results (rebuild I)
+
+* 133 `staged/*` scenarios carry `outcome:staged-task-v1` and are credited (all with the
+  stage-omitted control failing the predicate): existence 98, destroyed 25, acts 10
+  (health 5, position 4, health and position 1). Position offsets were found for 30 tasks and
+  health for 12; the rest have neither in their typed view, so only existence, state and
+  removal can show.
+* Not credited (39): 18 registry actors (not tasks: the `staged/*` registry actors need a
+  projection-based outcome on their room-actor row, not done), 10 slot actors (pool entries,
+  no task), 11 adopted tasks (the creator returns a task that existed before the block:
+  0E37 4E69 5941 6273 B164 C0B0 CC28 D854 DFC6 FB8C, and 1745 whose census was refused), 3
+  port-only link displays. 8 menu hangs.
+* **Finding:** `staged/DB8D` (Sword) now differs: the task observer sees the Sword's position
+  port [92, 732, 76] against ROM [94, 732, 73] at poll 1764; the portcov-v3 projection does not
+  cover it. Not traced.
+* No `update` callback changed in any watched task over its 600 idle polls and attack.
+* Existence-only scenarios (credit only through the poll after the block): 0314 056E 0B50 0F87 12C4 1488 1909 1C82 2388 2687 286F 287D 28CB 2C8A 2FA5 34EA 382F 3D64 3D91 3DB0 3DF7 3F74 4383 472E 4759 4963 4D4D 4DDF 55C2 55E9 5734 5856 71BA 723E 7314 73FE 778B 794C 7BBC 7C62 80E2 8192 84CF 8ECD 8FCC 9053 9066 917F 9284 9519 9531 95F8 975E 98CB 9C24 9CC2 A8CB ACE3 AEB2 AF33 B06E B3D1 B4B4 B639 BCD2 C419 C438 C52A C60F C946 CBB0 CFD2 D3A9 D459 D53D D972 D9D3 DA0B DA0E DC21 E00D E043 E28B E435 E7BC E881 E9D3 EC71 EF66 F083 F156 F1F9 F3E4 F41A F426 F5EB F6D3 FEBB.
 
 ## BIOS open bus for null reads (6913, 1E93, CCD3, DFDC)
 
@@ -67,6 +100,22 @@ STAGED
 * Control verdicts are keyed on `movie_outcome.mjs` and `scene_observers.mjs` too (the
   staged lane saw a stale verdict after an observer change).
 
-TIMINGS
+## Timings
+
+| Run | Change | Wall | User CPU |
+|---|---|---:|---:|
+| F | port changed since ledger2's cache, ROM cache warm | 24:52 | 5,886 s |
+| G | harness changed (cold ROM), port changed | 35:44 | 8,958 s |
+| H | measure.mjs changed, ROM cache warm | 19:42 | 5,119 s |
+| I | staged outcomes only (scenarios rerun) | 4:27 | 1,108 s |
+
+Hang recipes: 16 x 65 s in F, 21-22 s each in H, cached in I.
 
 ## Next
+
+1. Registry-actor outcomes (18): close on the projection's room-actor row (type, ID, HP,
+   position) the block adds; `validateActorOutcome` needs a close before the last poll, like
+   `rom.close`.
+2. Trace the Sword position difference (`staged/DB8D`, poll 1764).
+3. Adopted tasks (11): watch the task the block changes rather than creates, or restage.
+4. The 8 menu hangs still need valid staging (the ROM hangs too).
