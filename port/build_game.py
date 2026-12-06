@@ -289,6 +289,7 @@ def main():
     block_ranges = []
     block_count = 0
     trace_entries = {}
+    unit_digests = {}
     progress = json.loads((ROOT / 'PROGRESS.json').read_text())
     original_units = {
         int(row[1], 16): progress['files'][row[5]]
@@ -330,6 +331,7 @@ def main():
                     continue
                 extra.append(code)
                 table.append((synthetic[key], symbol))
+        unit_digests[name] = ir_digests(text + ''.join(extra))
         if args.trace and name.startswith('src/'):
             text = add_trace(text, addresses)
         if name.startswith(('src/', 'port/')) and name not in {'port/game/hooks.c', 'port/game/icall.c'}:
@@ -431,8 +433,11 @@ def main():
 
     objects = [str(abi_dir / (n + '.o')) for n in rewritten]
     wasm = OUT / ('game-blocks.wasm' if args.blocks else 'game.wasm')
+    # The whole 32-bit space (4 GiB): a wild GBA address that the original reads
+    # (a pointer loaded through null, notes/ledger-rebuild_2026-12-06.md) reads
+    # zero instead of trapping. Untouched pages cost no resident memory.
     cmd = ['--no-entry', '--gc-sections', '--export-memory',
-           '--initial-memory=167772160', '--max-memory=167772160',
+           '--initial-memory=4294967296', '--max-memory=4294967296',
            '-z', 'stack-size=4194304', '--stack-first', '--error-limit=0',
            *[f'--export={e}' for e in EXPORTS], *objects, '-o', str(wasm)]
     rsp = abi_dir / 'link.rsp'
@@ -453,6 +458,14 @@ def main():
         trace_file.write_text(json.dumps({
             'wasm_sha256': hashlib.sha256(wasm.read_bytes()).hexdigest(),
             'entries': [trace_entries[k] for k in sorted(trace_entries)],
+            # [code, data] digests of each unit's IR before instrumentation, and of
+            # everything else that shapes the module (the ledger's reuse key).
+            'units': unit_digests,
+            'module': hashlib.sha256(json.dumps([
+                rewritten['port/game/code_table'], cmd[:-2 - len(objects)],
+                *(hashlib.sha256(p.read_bytes()).hexdigest()
+                  for p in [Path(__file__), *sorted((ROOT / 'port/core').glob('*.py'))]),
+                str(Path(args.cc).resolve()), str(Path(find_linker()).resolve())]).encode()).hexdigest(),
         }) + '\n')
         if args.blocks:
             (OUT / 'blocks.json').write_text(json.dumps({
@@ -462,6 +475,22 @@ def main():
         print('imports:', ', '.join(imports))
         print(f'{wasm}: {wasm.stat().st_size // 1024} KiB')
     return r.returncode
+
+
+def ir_digests(text):
+    """SHA-256 of a unit's function definitions and of the rest (globals, declarations).
+
+    Units compile separately (no LTO), so a function's code depends only on its
+    unit's definitions; the rest can be read by any unit and is module-wide.
+    """
+    code, data = hashlib.sha256(), hashlib.sha256()
+    inside = False
+    for line in text.splitlines(keepends=True):
+        inside = inside or line.startswith('define ')
+        (code if inside else data).update(line.encode())
+        if inside and line.startswith('}'):
+            inside = False
+    return [code.hexdigest(), data.hexdigest()]
 
 
 _HOOK_ARG = {'ptr': 'ptrtoint ptr {v} to i32', 'i8': 'zext i8 {v} to i32', 'i16': 'zext i16 {v} to i32',

@@ -78,25 +78,53 @@ def _witness(movie, commands):
         raise ValueError('stageWitness after and without must compare the same fields and differ')
 
 
+# Synthesized GCL blocks live in free EWRAM between gRandomTable and gGameStateStorage,
+# the region measure.mjs (STAGE_BLOCKS, validBlock) and the harness's covblock use.
+STAGE_BLOCKS, STAGE_BLOCKS_END = 0x0203BC00, 0x0203C400
+
+
+def _runblock(command, blocks):
+    """A synthesized block run through Script_RunBlock(address, 0) on both engines."""
+    if command.keys() != {'afterTick', 'op', 'address', 'bytes'}:
+        raise ValueError('runblock needs afterTick, op, address and bytes, and no procedure or args')
+    address, data = command['address'], command['bytes']
+    if type(address) is not int or address & 3 or address < STAGE_BLOCKS:
+        raise ValueError('runblock address must be 4-aligned inside 0203BC00-0203C3FF')
+    if (not isinstance(data, str) or not data or len(data) % 2
+            or any(c not in '0123456789abcdef' for c in data)):
+        raise ValueError('runblock bytes must be lowercase hex')
+    end = address + len(data) // 2
+    if end > STAGE_BLOCKS_END:
+        raise ValueError('runblock bytes must end inside 0203BC00-0203C3FF')
+    if any(address < other_end and other < end for other, other_end in blocks):
+        raise ValueError('runblock blocks must not overlap')
+    blocks.append((address, end))
+
+
 def stage_commands(movie):
-    """Stage procedure calls after recorded input polls, preserving list order."""
+    """Stage procedure calls and synthesized blocks after recorded input polls, in list order."""
     commands = movie.get('commands', [])
     if not isinstance(commands, list):
         raise ValueError('commands must be a list')
     previous = -1
+    blocks = []
     for command in commands:
-        required = {'afterTick', 'op', 'procedure'}
-        if not isinstance(command, dict) or not required <= command.keys() <= required | {'args'}:
-            raise ValueError('a stage command needs afterTick, op and procedure, with optional args')
-        tick, proc = command['afterTick'], command['procedure']
-        if command['op'] != 'callproc' or type(proc) is not int or not 1 <= proc <= 65535:
-            raise ValueError('callproc needs a nonzero 16-bit procedure ID')
+        if isinstance(command, dict) and command.get('op') == 'runblock':
+            _runblock(command, blocks)
+        else:
+            required = {'afterTick', 'op', 'procedure'}
+            if not isinstance(command, dict) or not required <= command.keys() <= required | {'args'}:
+                raise ValueError('a stage command needs afterTick, op and procedure, with optional args')
+            proc = command['procedure']
+            if command['op'] != 'callproc' or type(proc) is not int or not 1 <= proc <= 65535:
+                raise ValueError('callproc needs a nonzero 16-bit procedure ID')
+            args = command.get('args', [])
+            if (not isinstance(args, list) or len(args) > 16
+                    or any(type(arg) is not int or not -(1 << 31) <= arg < (1 << 31) for arg in args)):
+                raise ValueError('callproc args must be up to 16 signed 32-bit scalar values')
+        tick = command['afterTick']
         if type(tick) is not int or not 0 <= tick <= 0x7ffffffe or tick < previous:
             raise ValueError('commands must have nondecreasing nonnegative afterTick values')
-        args = command.get('args', [])
-        if (not isinstance(args, list) or len(args) > 16
-                or any(type(arg) is not int or not -(1 << 31) <= arg < (1 << 31) for arg in args)):
-            raise ValueError('callproc args must be up to 16 signed 32-bit scalar values')
         previous = tick
     _witness(movie, commands)
     return commands

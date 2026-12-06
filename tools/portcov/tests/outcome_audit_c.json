@@ -1,59 +1,254 @@
 {
  "_about": "Criterion (c) of notes/outcome-audit_2026-12-06.md, judged by reading each recipe's input, its whole reviewed outcome list and the functions it newly credits. pass: the outcome states something the credited play changed; weak: it states a related change (a page, a room reached) but not the effect of the newly credited functions; fail: it states only that a save or room loaded, that time passed, or a state the credited functions did not produce.",
- "bank0008-continue": ["fail", "Save loaded into the world map; no player, no effect of input."],
- "bank0010-continue": ["fail", "Save loaded; one 16-unit step from the 2-frame Right press. Nothing about the room's credited functions."],
- "bank0012-continue": ["fail", "Save loaded; the input then moves the player 300 units (B1 differs). Nothing about the room functions the recipe newly credits."],
- "bank0031-continue": ["fail", "Save loaded, player did not move."],
- "bank0035-continue": ["fail", "Save loaded; one 16-unit step."],
- "bank0040-continue": ["fail", "Save loaded, player did not move."],
- "bank0050-continue": ["fail", "Save loaded into the world map."],
- "bank0061-continue": ["fail", "Save loaded; one step."],
- "bank0067-continue": ["fail", "Save loaded into the world map."],
- "bank0068-continue": ["fail", "Save loaded, player did not move. Its two newly credited functions (StoryCharacter_StartAnimStep, MessageActor_WaitForState5D) are idle room actors the outcome does not mention."],
- "bank0078-continue": ["fail", "Save loaded; one step."],
- "bank0082-continue": ["fail", "Save loaded; one step."],
- "bank0084-continue": ["fail", "Save loaded into an ending scene without a player."],
- "bank0085-continue": ["fail", "Save loaded, player did not move."],
- "axe-room-intro-transition": ["pass", "Staged Axe fade-out sequence ends in scene 1479 with the player gone; credits the Axe fade-out functions."],
- "b35": ["pass", "136k polls of play: story 95 to 97 and the world map; a story step caused by play."],
- "encoded-record-message-menu": ["pass", "Staged menu procedure: scene 6551 with story 1 against 6595/192 without it. No newly credited functions."],
- "lane9-bike-local": ["pass", "Menu input reaches scene 6339, the link panel the credited LinkPanel/LinkSession functions build."],
- "lane9-clock-doll-full-moon": ["weak", "Outcome visits scene 2539 (the book reached by input) and walks on the map; the moon-phase result the credited functions compute is not checked."],
- "lane9-clock-doll-other-moon": ["weak", "As full-moon."],
- "lane9-clock-doll-monday": ["fail", "Outcome is a walk on the world map. The one credited function, Clock_GetWeekdayFromScript, feeds the doll's message, which is not checked."],
- "lane9-clock-doll-sunday": ["fail", "As monday."],
- "lane9-eeprom-save": ["weak", "Checks that the Save page (hudPage 9) is open at close; not that the save was confirmed or written. Credited: SceneDialog result phases."],
- "lane9-first-boot-empty-slots": ["weak", "Erased EEPROM: file screen with story -1 after input. No newly credited functions."],
- "lane9-flame-shutter": ["pass", "Story 32 to 38 and a room change by play."],
- "lane9-gun-equipment-sort": ["weak", "hudSelection goes 9 to 0 after Sort; the sorted order (SolarFruit_SortInventorySlots) is not checked."],
- "lane9-link-local": ["pass", "Menu input reaches link scene 1486, built by the credited ModeMenu functions."],
- "lane9-link-unlock-fresh-save": ["fail", "On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock."],
- "lane9-link-unlock-input": ["fail", "Closing state equals the state at the load poll (scene 6595, story 192); the unlock code input leaves no checked trace."],
- "lane9-stop-return": ["fail", "Checks the Sleep page (hudPage 8) and life; would hold had Sleep only been highlighted. Credited: Power_EnterSleep, SelectionPanel_WaitThenSleep."],
- "monster-book-bestiary": ["pass", "Staged procedure opens scene 2293 (6595 without it). No newly credited functions."],
- "pilot-hresvelgr-central-root": ["pass", "Hresvelgr HP 1019 to 1016 by play."],
- "pilot-nidhoggr-deck-second-phase": ["pass", "Nidhoggr HP 6609 to 2535 with part HP changes."],
- "pilot-ratatosk-first-volley": ["pass", "Ratatosk HP 4040 to 3296."],
- "pilot-ratatosk-orbit-counter": ["pass", "Ratatosk HP 4040 to 2681."],
- "pilot-sabata-return-to-sun": ["pass", "Sabata HP 1612 to 1312; credits Sabata AI functions."],
- "pilot-white-forest-bomber": ["pass", "Room changes and life 220 to 200 by play."],
- "reachability-accessory-shop-transactions": ["pass", "Shop balance at game+0x7b0 goes 5974, 5874, 5924 through transactions."],
- "reachability-coffin-bike-fairy-tail": ["fail", "The boss appears with HP 1000 and keeps it; the credited projectile functions leave no checked effect."],
- "reachability-coffin-bike-mine": ["fail", "Checks the route to scene 6288; the credited mine/scatter functions leave no checked effect."],
- "reachability-coffin-bike-sidewinder": ["fail", "As mine: route only."],
- "reachability-coffin-bike-spread": ["fail", "As mine: route only."],
- "reachability-dark-castle-purification-orb": ["pass", "Story 170 to 172 and life changes in the Ratatosk fight."],
- "reachability-flame-armor-contact": ["pass", "Armor HP 1482 to 1335, player life 280 to 256."],
- "reachability-hresvelgr-collider-contact": ["pass", "Hresvelgr HP and player life change."],
- "reachability-item-shop-transactions": ["pass", "Shop balance 5974, 5999, 5899."],
- "reachability-nidhoggr-cannon-contact": ["pass", "Nidhoggr HP 6609 to 6318 with part HP."],
- "reachability-pause-accessory-transactions": ["weak", "Accessory page and selection, then a walk; the move, sort and discard results are not checked."],
- "reachability-ratatosk-first-threshold": ["pass", "Ratatosk HP 4040 to 2731, player life 410 to 61."],
- "reachability-ratatosk-sun-orb": ["pass", "Ratatosk HP to 177."],
- "reachability-screamer-defeat": ["fail", "Checks scene, story and position; the Screamer's HP and removal (credited Screamer_HandleDefeat) are not in the expectedOutcome."],
- "reachability-trinity-piledriver": ["pass", "Story 86 to 87 and a scene change."],
- "reachability-vorn-hidden-recovery": ["pass", "Vorn HP 248 to 1 and back to 248; credits Vorn_UpdateHiddenRecovery."],
- "reachability-weapon-shop-transactions": ["pass", "Shop balance 5974 to 5854 through transactions."],
- "result-minigame-opening": ["pass", "Staged Result Menu [1, 11, 42] against none without it. No newly credited functions."],
- "t77-erased-opening": ["pass", "New game from erased EEPROM to story 2 and a new room."]
+ "bank0008-continue": [
+  "fail",
+  "Save loaded into the world map; no player, no effect of input."
+ ],
+ "bank0010-continue": [
+  "fail",
+  "Save loaded; one 16-unit step from the 2-frame Right press. Nothing about the room's credited functions."
+ ],
+ "bank0012-continue": [
+  "fail",
+  "Save loaded; the input then moves the player 300 units (B1 differs). Nothing about the room functions the recipe newly credits."
+ ],
+ "bank0031-continue": [
+  "fail",
+  "Save loaded, player did not move."
+ ],
+ "bank0035-continue": [
+  "fail",
+  "Save loaded; one 16-unit step."
+ ],
+ "bank0040-continue": [
+  "fail",
+  "Save loaded, player did not move."
+ ],
+ "bank0050-continue": [
+  "fail",
+  "Save loaded into the world map."
+ ],
+ "bank0061-continue": [
+  "fail",
+  "Save loaded; one step."
+ ],
+ "bank0067-continue": [
+  "fail",
+  "Save loaded into the world map."
+ ],
+ "bank0068-continue": [
+  "fail",
+  "Save loaded, player did not move. Its two newly credited functions (StoryCharacter_StartAnimStep, MessageActor_WaitForState5D) are idle room actors the outcome does not mention."
+ ],
+ "bank0078-continue": [
+  "fail",
+  "Save loaded; one step."
+ ],
+ "bank0082-continue": [
+  "fail",
+  "Save loaded; one step."
+ ],
+ "bank0084-continue": [
+  "fail",
+  "Save loaded into an ending scene without a player."
+ ],
+ "bank0085-continue": [
+  "fail",
+  "Save loaded, player did not move."
+ ],
+ "axe-room-intro-transition": [
+  "pass",
+  "Staged Axe fade-out sequence ends in scene 1479 with the player gone; credits the Axe fade-out functions."
+ ],
+ "b35": [
+  "pass",
+  "136k polls of play: story 95 to 97 and the world map; a story step caused by play."
+ ],
+ "encoded-record-message-menu": [
+  "pass",
+  "Staged menu procedure: scene 6551 with story 1 against 6595/192 without it. No newly credited functions."
+ ],
+ "lane9-bike-local": [
+  "pass",
+  "Menu input reaches scene 6339, the link panel the credited LinkPanel/LinkSession functions build."
+ ],
+ "lane9-clock-doll-full-moon": [
+  "weak",
+  "Outcome visits scene 2539 (the book reached by input) and walks on the map; the moon-phase result the credited functions compute is not checked."
+ ],
+ "lane9-clock-doll-other-moon": [
+  "weak",
+  "As full-moon."
+ ],
+ "lane9-clock-doll-monday": [
+  "fail",
+  "Outcome is a walk on the world map. The one credited function, Clock_GetWeekdayFromScript, feeds the doll's message, which is not checked."
+ ],
+ "lane9-clock-doll-sunday": [
+  "fail",
+  "As monday."
+ ],
+ "lane9-eeprom-save": [
+  "weak",
+  "Checks that the Save page (hudPage 9) is open at close; not that the save was confirmed or written. Credited: SceneDialog result phases."
+ ],
+ "lane9-first-boot-empty-slots": [
+  "weak",
+  "Erased EEPROM: file screen with story -1 after input. No newly credited functions."
+ ],
+ "lane9-flame-shutter": [
+  "pass",
+  "Story 32 to 38 and a room change by play."
+ ],
+ "lane9-gun-equipment-sort": [
+  "weak",
+  "hudSelection goes 9 to 0 after Sort; the sorted order (SolarFruit_SortInventorySlots) is not checked."
+ ],
+ "lane9-link-local": [
+  "pass",
+  "Menu input reaches link scene 1486, built by the credited ModeMenu functions."
+ ],
+ "lane9-link-unlock-fresh-save": [
+  "fail",
+  "On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock."
+ ],
+ "lane9-link-unlock-input": [
+  "fail",
+  "Closing state equals the state at the load poll (scene 6595, story 192); the unlock code input leaves no checked trace."
+ ],
+ "lane9-stop-return": [
+  "fail",
+  "Checks the Sleep page (hudPage 8) and life; would hold had Sleep only been highlighted. Credited: Power_EnterSleep, SelectionPanel_WaitThenSleep."
+ ],
+ "monster-book-bestiary": [
+  "pass",
+  "Staged procedure opens scene 2293 (6595 without it). No newly credited functions."
+ ],
+ "pilot-hresvelgr-central-root": [
+  "pass",
+  "Hresvelgr HP 1019 to 1016 by play."
+ ],
+ "pilot-nidhoggr-deck-second-phase": [
+  "pass",
+  "Nidhoggr HP 6609 to 2535 with part HP changes."
+ ],
+ "pilot-ratatosk-first-volley": [
+  "pass",
+  "Ratatosk HP 4040 to 3296."
+ ],
+ "pilot-ratatosk-orbit-counter": [
+  "pass",
+  "Ratatosk HP 4040 to 2681."
+ ],
+ "pilot-sabata-return-to-sun": [
+  "pass",
+  "Sabata HP 1612 to 1312; credits Sabata AI functions."
+ ],
+ "pilot-white-forest-bomber": [
+  "pass",
+  "Room changes and life 220 to 200 by play."
+ ],
+ "reachability-accessory-shop-transactions": [
+  "pass",
+  "Shop balance at game+0x7b0 goes 5974, 5874, 5924 through transactions."
+ ],
+ "reachability-coffin-bike-fairy-tail": [
+  "fail",
+  "The boss appears with HP 1000 and keeps it; the credited projectile functions leave no checked effect."
+ ],
+ "reachability-coffin-bike-mine": [
+  "fail",
+  "Checks the route to scene 6288; the credited mine/scatter functions leave no checked effect."
+ ],
+ "reachability-coffin-bike-sidewinder": [
+  "fail",
+  "As mine: route only."
+ ],
+ "reachability-coffin-bike-spread": [
+  "fail",
+  "As mine: route only."
+ ],
+ "reachability-dark-castle-purification-orb": [
+  "pass",
+  "Story 170 to 172 and life changes in the Ratatosk fight."
+ ],
+ "reachability-flame-armor-contact": [
+  "pass",
+  "Armor HP 1482 to 1335, player life 280 to 256."
+ ],
+ "reachability-hresvelgr-collider-contact": [
+  "pass",
+  "Hresvelgr HP and player life change."
+ ],
+ "reachability-item-shop-transactions": [
+  "pass",
+  "Shop balance 5974, 5999, 5899."
+ ],
+ "reachability-nidhoggr-cannon-contact": [
+  "pass",
+  "Nidhoggr HP 6609 to 6318 with part HP."
+ ],
+ "reachability-pause-accessory-transactions": [
+  "weak",
+  "Accessory page and selection, then a walk; the move, sort and discard results are not checked."
+ ],
+ "reachability-ratatosk-first-threshold": [
+  "pass",
+  "Ratatosk HP 4040 to 2731, player life 410 to 61."
+ ],
+ "reachability-ratatosk-sun-orb": [
+  "pass",
+  "Ratatosk HP to 177."
+ ],
+ "reachability-screamer-defeat": [
+  "fail",
+  "Checks scene, story and position; the Screamer's HP and removal (credited Screamer_HandleDefeat) are not in the expectedOutcome."
+ ],
+ "reachability-trinity-piledriver": [
+  "pass",
+  "Story 86 to 87 and a scene change."
+ ],
+ "reachability-vorn-hidden-recovery": [
+  "pass",
+  "Vorn HP 248 to 1 and back to 248; credits Vorn_UpdateHiddenRecovery."
+ ],
+ "reachability-weapon-shop-transactions": [
+  "pass",
+  "Shop balance 5974 to 5854 through transactions."
+ ],
+ "result-minigame-opening": [
+  "pass",
+  "Staged Result Menu [1, 11, 42] against none without it. No newly credited functions."
+ ],
+ "t77-erased-opening": [
+  "pass",
+  "New game from erased EEPROM to story 2 and a new room."
+ ],
+ "_blobs": {
+  "bank0008-continue": "764fdc4f0efa1291eeacebffd83c14013add9255",
+  "bank0010-continue": "b750be748e6b3747f547d53a6c3b001f354c30a5",
+  "bank0012-continue": "43eebcf32045bc31c189de6ddc8529e539eb4d2f",
+  "bank0031-continue": "009b832a2ff88c24339e254f5468ad470aa445dd",
+  "bank0035-continue": "7772eefac404e04f621758f847fad15c4b75c0e0",
+  "bank0040-continue": "49b8dc5e2c914b7d2099c97aef873854ad51d31e",
+  "bank0050-continue": "5473aa04b36a1ea0501506890e24b56b523671aa",
+  "bank0061-continue": "ba9555ffda4375980f30c989f317e74da4b858ab",
+  "bank0067-continue": "4977bfbedcf65b1aba64a9c58fe3cb0409e6212b",
+  "bank0068-continue": "c0a2a0c32c26d0fed257948c613f6c95203bff76",
+  "bank0078-continue": "c3487824521df0682816a3605c5f71e2fe1c8c9d",
+  "bank0082-continue": "524d30b1aabfbe89928767a0622071f20c25162b",
+  "bank0084-continue": "d35a8767fd2996daa7d332172257feaa9da3730d",
+  "bank0085-continue": "4997fedb5a74a731ba0b2b74d9f221c24e72b7e9",
+  "lane9-clock-doll-monday": "b48af630bbfb28e47e828b47386a204463c01ff0",
+  "lane9-clock-doll-sunday": "b720d17a7fa4b4584e6ad76b722a8c53024c0638",
+  "lane9-link-unlock-fresh-save": "0be238d8e0c17f688d8216a8161238806af35451",
+  "lane9-link-unlock-input": "d2ded5a8b8221ca319e43a55ce1a1436d670da4a",
+  "lane9-stop-return": "56bbd6d539bcffee51d06cb8a25664e0889f0718",
+  "reachability-coffin-bike-fairy-tail": "69ae3974687241938702b56f372301971adb394c",
+  "reachability-coffin-bike-mine": "e4ce47ab2e375daad19391a41b1abdf89d3b1eef",
+  "reachability-coffin-bike-sidewinder": "c30e403c5fd7735c5681718e7f2f0491fab512f1",
+  "reachability-coffin-bike-spread": "9fb47488866067345b6e155493226ca20fe276c8",
+  "reachability-screamer-defeat": "d92d7c026c0a31fc6a0d577bddc5e4add6d50d06"
+ },
+ "_about_blobs": "Recipe file blobs as read for each fail verdict; the ledger applies a verdict only while the recipe file is unchanged."
 }

@@ -105,6 +105,35 @@ function projectPileDriverSprite(memory) {
   return sample;
 }
 
+// One stage-witness field read from port memory at one poll, in the form checkWitness
+// compares (`before` supplies the scene body's id and mode). 'invalid' when the object
+// is present but fails its integrity checks; 'absent' when its owner does not exist.
+export function witnessValue(memory, key, before = {}) {
+  if (key === 'storedEnergy') {
+    const state = memory.getUint32(GAME_STATE_PTR, true);
+    if (!inEwram(state, STORED_ENERGY_OFFSET + STORED_ENERGY_BYTES)) return 'absent';
+    return [memory.getInt32(state + STORED_ENERGY_OFFSET, true), memory.getInt32(state + STORED_ENERGY_OFFSET + 4, true)];
+  }
+  if (key === 'warpCircleLift') {
+    const circle = memory.getUint32(WARP_CIRCLE_PTR, true);
+    if (!circle) return null;
+    return inEwram(circle, WARP_CIRCLE_LIFT + 1) ? memory.getUint8(circle + WARP_CIRCLE_LIFT) : 'invalid';
+  }
+  const project = { stageIcon: [projectStageIcon, stageIconAt], headForeground: [projectHeadForeground, headForegroundAt],
+    pileDriverSprite: [projectPileDriverSprite, pileDriverSpriteAt] }[key];
+  if (project) {
+    const sample = project[0](memory);
+    return sample ? project[1](sample, 0) : 'invalid';
+  }
+  if (key === 'sceneBody') {
+    const [id, mode] = before.sceneBody;
+    if (!inEwram(memory.getUint32(SCENE_BODY_REGISTRY, true), 0x20)) return 'absent';
+    const sample = projectSceneBody(memory, [id, mode]);
+    return sample ? [id, mode, sceneBodyAt(sample, 0)] : 'invalid';
+  }
+  throw new Error(`Unknown witness field ${key}`);
+}
+
 // Follow priority list 11 in scheduler order. Both engines store the original
 // Thumb callbacks in the task header. Exact callback identity selects this menu.
 function projectResultMenu(memory) {
