@@ -7,10 +7,20 @@ const FLOOR_SWITCH_MANAGER = 0x020001a8;
 const SCRIPTED_ACTOR_CONTROLLER = 0x020003c8;
 const SOLAR_ROOT_MANAGER = 0x02000258;
 const PILE_DRIVER = 0x020004a4;
+// Coffin Bike weapon pools (one singleton pointer per pool, slot stride 0xd8) and the
+// scene actor singleton slot 7, which holds the Vanargand Head (VanargandHead_Create).
+const BIKE_SHOT_POOL = 0x020004c8; // ProjectileEffect_EnsureManager: regular B shots
+const BIKE_MINE_POOL = 0x020004d0; // AbilityScatter_EnsureManager: Mine special
+const BIKE_SPREAD_POOL = 0x020004d4; // FollowingSpriteEffect_EnsureManager: Spread special
+const SCENE_ACTOR_SLOT7 = 0x020000d4;
+const HUD_STATE = 0x02000214;
+const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
+const MODE_MENU = 0x030052d8; // gTaskLists[11].head, as tools/portcov/lane9_observe.mjs reads it
 export const INPUT = 0x08219b24;
 export const ramSizes = new Map([
   [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
-  [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4],
+  [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4], [BIKE_SHOT_POOL, 0x1c8], [BIKE_MINE_POOL, 0x1c8],
+  [BIKE_SPREAD_POOL, 0x1c8], [SCENE_ACTOR_SLOT7, 0x630], [HUD_STATE, 0x48c0], [MESSAGE_WINDOW, 0x1a8], [MODE_MENU, 0x210],
 ]);
 const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
 const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' };
@@ -123,5 +133,86 @@ export const sceneObservers = {
   ],
   'san-miguel-forge-tutorial-v1': [scene, entrance],
   'san-miguel-monster-book-v1': [scene, entrance],
+  // Pause menu Sleep page (SceneHudState): the page, its input callback (an original Thumb
+  // code word), the Yes delay that SelectionPanel_WaitThenSleep counts to 120 and the
+  // 30-poll input cooldown it sets when it calls Power_EnterSleep.
+  'pause-sleep-v1': [
+    scene,
+    { name: 'hudPage', base: HUD_STATE, offset: 0x1414, bytes: 1, read: 'readUInt8' },
+    { name: 'hudPageInput', base: HUD_STATE, offset: 0xa54, bytes: 4, read: 'readUInt32LE' },
+    { name: 'sleepDelay', base: HUD_STATE, offset: 0xa4e, bytes: 2, read: 'readUInt16LE' },
+    { name: 'pageInputCooldown', base: HUD_STATE, offset: 0x48bc, bytes: 1, read: 'readUInt8' },
+  ],
+  // The weekday Clock_GetWeekdayFromScript writes into the script's local (0x28c) and the
+  // message script the doll then shows (MessageWindow +0x1a4, a ROM address on both engines).
+  'clock-doll-weekday-v1': [
+    scene,
+    { name: 'scriptWeekday', base: SCRIPT_LOCALS, offset: 0x28c, bytes: 2, read: 'readUInt16LE' },
+    { name: 'messageScript', base: MESSAGE_WINDOW, offset: 0x1a4, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The doll chosen in the Dolls book (GameVariables 0x171) and the message script the moon
+  // phase selects when the doll is inspected.
+  'clock-doll-moon-v1': [
+    scene,
+    { name: 'doll', base: GAME_VARIABLES, offset: 0x171, bytes: 1, read: 'readUInt8' },
+    { name: 'messageScript', base: MESSAGE_WINDOW, offset: 0x1a4, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // Solar Gun frames and lenses (GameState), as tools/portcov/lane9_observe.mjs reads them:
+  // frame slots 0-1 and 6-7, quick frame slots, lens slots 2-5 and the active lens slot.
+  'gun-equipment-v1': [
+    scene,
+    { name: 'activeLensSlot', offset: 0x54, bytes: 2, read: 'readUInt16LE' },
+    { name: 'frames01', offset: 0x4c0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'frames67', offset: 0x4cc, bytes: 4, read: 'readUInt32LE' },
+    { name: 'quickFrames01', offset: 0x78, bytes: 4, read: 'readUInt32LE' },
+    { name: 'quickFrames23', offset: 0x7c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'lenses23', offset: 0x82c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'lenses45', offset: 0x830, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The sixteen accessory bag slots (GameState 0x160, two 16-bit slots per word).
+  'accessory-slots-v1': [
+    scene,
+    ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0x160 + 4 * i, bytes: 4,
+      read: 'readUInt32LE' })),
+  ],
+  // The LINK mode menu (head of task list 11): its unlock-sequence history index and the
+  // accepted flag set when the sixteenth press completes the sequence.
+  'link-unlock-v1': [
+    scene,
+    { name: 'history', base: MODE_MENU, offset: 0x144, bytes: 4, read: 'readUInt32LE' },
+    { name: 'accepted', base: MODE_MENU, offset: 0x20c, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The three kill statistics Screamer_HandleDefeat increments (GameState 0x87c, 0x538, 0x56a).
+  'screamer-defeat-v1': [
+    scene,
+    { name: 'counter87C', offset: 0x87c, bytes: 2, read: 'readUInt16LE' },
+    { name: 'counter538', offset: 0x538, bytes: 2, read: 'readUInt16LE' },
+    { name: 'counter56A', offset: 0x56a, bytes: 2, read: 'readUInt16LE' },
+  ],
+  // Slot callbacks are original Thumb code words on both engines.
+  'coffin-bike-shot-v1': [
+    scene,
+    { name: 'slot0Callback', base: BIKE_SHOT_POOL, offset: 0x18, bytes: 4, read: 'readUInt32LE' },
+    { name: 'slot1Callback', base: BIKE_SHOT_POOL, offset: 0xf0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'slot0Lifetime', base: BIKE_SHOT_POOL, offset: 0xe0, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'coffin-bike-mine-v1': [
+    scene,
+    { name: 'slot0Callback', base: BIKE_MINE_POOL, offset: 0x18, bytes: 4, read: 'readUInt32LE' },
+    { name: 'slot0Lifetime', base: BIKE_MINE_POOL, offset: 0xe0, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'coffin-bike-spread-v1': [
+    scene,
+    { name: 'slot0Callback', base: BIKE_SPREAD_POOL, offset: 0x18, bytes: 4, read: 'readUInt32LE' },
+    { name: 'slot0Lifetime', base: BIKE_SPREAD_POOL, offset: 0xe4, bytes: 2, read: 'readUInt16LE' },
+  ],
+  // DepartureActor: contactActive 0x18a, contactTimer 0x1ae, slowdownTimer 0x5c2, all set by
+  // ScreenPhase_DampenMotion when a bike shot reaches the head.
+  'vanargand-head-hit-v1': [
+    scene,
+    { name: 'contactActive', base: SCENE_ACTOR_SLOT7, offset: 0x18a, bytes: 1, read: 'readUInt8' },
+    { name: 'contactTimer', base: SCENE_ACTOR_SLOT7, offset: 0x1ae, bytes: 2, read: 'readUInt16LE' },
+    { name: 'slowdownTimer', base: SCENE_ACTOR_SLOT7, offset: 0x5c2, bytes: 2, read: 'readInt16LE' },
+  ],
 };
 

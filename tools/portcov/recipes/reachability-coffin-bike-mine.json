@@ -11,16 +11,20 @@
     [2, 2], [0, 163], [512, 2], [0, 28], [512, 2], [0, 28], [512, 2], [0, 28], [1, 2],
     [0, 183], [256, 2], [0, 30], [256, 2], [0, 30], [256, 2], [0, 30], [256, 2], [0, 48],
     [1, 2], [0, 300], [1, 2], [0, 100], [1, 2], [0, 223], [1, 2], [0, 118], [1, 2],
-    [0, 443], [1, 2], [0, 220], [1, 2], [0, 321]
+    [0, 443], [1, 2], [0, 220], [1, 2], [0, 321], [1, 2], [0, 60]
   ],
   "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324],
   "expectedOutcome": [
     {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
     {"tick": 1309, "scene": 2569, "story": 117, "life": 280, "presence": 3},
-    {"tick": 2193, "scene": 2201, "story": 117, "life": 280, "presence": 7, "playerLife": 280, "position": [1408,256,1908]},
-    {"tick": 2598, "scene": 2202, "story": 117, "life": 280, "presence": 7, "playerLife": 280, "position": [1276,256,914]},
-    {"tick": 2844, "scene": 2201, "story": 117, "life": 280, "presence": 7, "playerLife": 280, "position": [1280,256,1024]},
+    {"tick": 2193, "scene": 2201, "story": 117, "life": 280, "presence": 7, "playerLife": 280, "position": [1408, 256, 1908]},
+    {"tick": 2598, "scene": 2202, "story": 117, "life": 280, "presence": 7, "playerLife": 280, "position": [1276, 256, 914]},
+    {"tick": 2844, "scene": 2201, "story": 117, "life": 280, "presence": 7, "playerLife": 280, "position": [1280, 256, 1024]},
     {"tick": 3808, "scene": 6288, "story": 117, "life": 280, "presence": 3},
-    {"tick": 5483, "scene": 6288, "story": 117, "life": 280, "presence": 3}
-  ]
+    {"tick": 5545, "scene": 6288, "story": 117, "life": 280, "presence": 3}
+  ],
+  "outcome": {"observer": "coffin-bike-mine-v1", "samples": [
+    {"tick": 4152, "scene": 6288, "slot0Callback": 135502229, "slot0Lifetime": 300},
+    {"tick": 5545, "scene": 6288, "slot0Callback": 135501721, "slot0Lifetime": 259}
+  ]}
 }

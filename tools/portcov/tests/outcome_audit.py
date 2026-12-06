@@ -42,7 +42,9 @@ def audited():
         if stop:
             text = text.split(stop, 1)[0]
         for name in re.findall(r'^\| `auto/([^`]+)`', text, re.M):
-            names[name] = group
+            # Recipes deleted since (notes/outcome-fixes_2026-12-06.md) leave the audited set.
+            if Path(f'tools/portcov/recipes/{name}.json').exists():
+                names[name] = group
     return names
 
 
