@@ -150,6 +150,21 @@ strength-reduce and reverse the inner loop (20/20). Tried: mask u32/u16, b u32, 
 u16/u32, `b = color; b &= blueMask`, `factor * b`, `b *= factor; b &= ...` (7/5), a separate
 `blue` variable (3/1).
 
+### DUST_SAMPLE_ADDRESS (PuzzleBlock_SpawnDirectionalDust): open
+
+ROM reading: `for (i = 2; i >= 0; i--)`, copy `actor->body.position` into a local
+ContactPosition, then per direction one x and one z offset: `-128 + low byte of a sample`,
+`+120 + (sample & 15)` or `-120 - (sample & 15)`; burst with `size = {32, 0, 32}`. The ROM
+advances the index twice per case but stores `gRandomIndex` once, before the second table
+read, and reads each sample before the coordinate (the coordinate's `- 128`/`- 120` is
+applied, then the masked sample). Natural rewrite with a `PuzzleBlock_Random()` helper called
+twice per case (`build/scope/drafts/pd_new.c`): 58 ROM / 59 draft, same layout (even the two
+pointers to the local position come out), but both index stores stay, `x - 128 + (u8)r`
+folds to `+ 0xFF80` (hoisted into sl, which pushes `actor` to the stack). Explicit index
+forms (`index = (gRandomIndex + 1) & 1023; ... gRandomIndex = index;`, with a sample local or
+a `Dust_Sample(index)` inline; `pd2_*`..`pd4_*`) read the coordinate first: 83-99. Not
+converged.
+
 ## Hand-off
 
 * Done and pushed: scope cpp/compile fix (+ test), VORN_CENTER_COORDINATE, ARMOR_CAPTURE_COMPONENT_DELTA.
@@ -157,6 +172,7 @@ u16/u32, `b = color; b &= blueMask`, `factor * b`, `b *= factor; b &= ...` (7/5)
 * SCALE_AXIS: open, see above.
 * SERIAL_QUEUE_TAIL, NAV_MESH_GET_NODE: MATCH.
 * SET_CHILD_SCRIPT, PALETTE_EXTRACT_CHANNEL: open, see above (PALETTE is 3/1).
-* Next: DUST_SAMPLE_ADDRESS (rewrite), then back
-  to Flicker and Lun. Idea from Tether: extend the losing value's rival's live range with an
+* DUST_SAMPLE_ADDRESS: open, see above.
+* Next: back to Flicker and Lun. Lever from NavMesh: one variable shared by two sites adds
+  the refs a do-while used to double. Idea from Tether: extend the losing value's rival's live range with an
   extra step in a later branch (check with `scope.py FILE.c life N`).
