@@ -5,5 +5,5 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "outcome": {"observer":"portcov-v3","name":"The 3998 Axe fought with the sword under lookahead","samples":[{"tick":31827,"scene":3998,"playerLife":111,"roomActor":{"type":12,"id":52478,"hp":900}},{"tick":33331,"scene":3998,"playerLife":111,"roomActor":{"type":12,"id":52478,"absent":true}}]}
+  "outcome": {"observer":"portcov-v3","name":"The 3998 Axe fought with the sword under lookahead","samples":[{"tick":31827,"scene":3998,"playerLife":111,"roomActor":{"type":12,"id":52478,"hp":900}},{"tick":33331,"scene":3998,"playerLife":111,"roomActor":{"type":12,"id":52478,"hp":-24}}]}
 }
