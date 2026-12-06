@@ -163,8 +163,11 @@ projection in those runs.
 * `rebuild.py -j3 --entry-only --only` on 22 recipes (all 13 `staged-registry-*`, the eight
   soft-reset recipes of part 2, `pilot-hresvelgr-boundary-pass`) with `723a62a854`: all
   `pass, ROM match`; `staged-registry-ghosts` and `-crows` credited.
-* Final port (`6f27604c37`): see the result line below for the 38 scanned recipes plus the reset
-  and Hresvelgr recipes.
+* Final port (`6f27604c37`): `rebuild.py -j3 --entry-only --only` on 55 recipes (all `staged-*`,
+  the long recipes of the scan, the soft-reset recipes, every `pilot-hresvelgr-*`,
+  `checkpoint/lifeless-town-reset`): all 55 `pass, ROM match`; 6,302 symbol functions entered,
+  6,248 with ROM agreement; replay 952.9 s. (`238558afa5` only moves the latch code between
+  files; `port/hw/build.py` passes native and wasm32.)
 * `soft_reset_null_page.mjs` on the final port: `AgbMain entered 2 times, 386 polls after the reset`.
 
 ## Next
