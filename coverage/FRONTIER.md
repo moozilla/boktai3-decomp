@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-3,352 functions have no port entry in the ledger.
+3,351 functions have no port entry in the ledger.
 30 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -12,7 +12,7 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 1,510 |
+| needs real play | 1,509 |
 | never called | 750 |
 | near a save | 626 |
 | needs a peer or hardware | 352 |
@@ -20,7 +20,7 @@ An empty caller or creator indicates missing static evidence.
 
 ## Port entries awaiting ROM agreement
 
-191 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+170 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
@@ -32,11 +32,11 @@ Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows w
 | Effects and presentation | Scene particle | 8 | `actor/native:scene-particle` (8) |
 | Effects and presentation | Health restore effect | 7 | `actor/4CD8` (7) |
 | Effects and presentation | Scene scheduled effect | 7 | `auto/pirate-island-scheduled-effect-teardown` (7) |
-| Monsters | Mimic | 7 | `actor/BEF5` (7) |
 | Link and wireless | Link score panel | 6 | `actor/3960` (6) |
-| Monsters | Ivy | 6 | `actor/DB8D` (6) |
-| Scene actors and NPCs | Phase object | 6 | `actor/DB8D` (6) |
-| Scene actors and NPCs | Child group | 5 | `actor/DB8D` (5) |
+| Monsters | Mimic | 6 | `actor/BEF5` (6) |
+| Effects and presentation | Scheduled scene effects | 4 | `auto/pirate-island-scheduled-effect-teardown` (4) |
+| Menus, HUD and dialogue | Text sequence | 4 | `auto/link-text-sequence` (4) |
+| Link and wireless | Link session | 3 | `actor/33FF` (2) |
 
 ## Highest-yield groups
 
