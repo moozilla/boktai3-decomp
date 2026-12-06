@@ -1,26 +1,6 @@
 #include "internal.h"
 #include "gba/types.h"
 
-void (*hw_open_bus)(uint32_t word);
-/* The BIOS's SWI exit leaves E3A02004 in the CPU's BIOS latch; the next
- * interrupt's return replaces it with E55EC002. The port runs game code in no
- * time between its interrupt points, so it cannot place that interrupt. With
- * HBlank interrupts enabled one returns every 1,232 cycles (a scanline), so on
- * the GBA a read through NULL more than a few hundred instructions after a
- * system call sees E55EC002: measured on the ROM in Lifeless Town 3148 (IE 3047)
- * by Path_GetPointData (notes/port-differences-3_2026-12-06.md). The port takes
- * that word whenever HBlank interrupts are on, E3A02004 otherwise. */
-void hw_bios_return(void)
-{
-    Hw *hw = hw_bound();
-    uint32_t word = 0xE3A02004u;
-    if (!hw_open_bus) return;
-    if (hw && (hw_read16(hw, HW_IO_BASE + 0x208) & 1) && (hw_read16(hw, HW_IO_BASE + 0x200) & 2) &&
-        (hw_read16(hw, HW_IO_BASE + 0x004) & 0x10))
-        word = 0xE55EC002u;
-    hw_open_bus(word);
-}
-
 static void report(unsigned swi, int result)
 {
     Hw *hw = hw_bound();
