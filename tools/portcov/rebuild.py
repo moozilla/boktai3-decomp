@@ -685,6 +685,7 @@ def main():
     os.environ['PORTCOV_ROM_CACHE'] = str((WORK / 'romcache').resolve())
     os.environ['PORTCOV_ROM_FINGERPRINT'] = content_hash([Path('baserom.gba'), HARNESS, *mgba_libraries()])
     os.environ['PORTCOV_ROM_CACHE_READ'] = '0' if args.fresh else '1'
+    os.environ['PORTCOV_ROM_TIMES'] = str((WORK / 'romtimes.log').resolve())
     dependencies = [wasm, addresses, HARNESS, Path('baserom.gba'), Path('build/port/agent/types.json'),
                     Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
                     TOOL / 'scene_observers.mjs', TOOL / 'romcache.mjs',

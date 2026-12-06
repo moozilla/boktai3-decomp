@@ -164,6 +164,27 @@ class LedgerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'procedure ID'):
             stage_commands({'commands': [{**call, 'procedure': 0}]})
 
+    def test_runblock_commands_stay_in_the_stage_region_without_overlap(self):
+        block = {'afterTick': 3, 'op': 'runblock', 'address': 0x0203BC00, 'bytes': '0a0b0c0d'}
+        later = {**block, 'afterTick': 4, 'address': 0x0203BC04}
+        call = {'afterTick': 5, 'op': 'callproc', 'procedure': 1}
+        self.assertEqual(stage_commands({'commands': [block, later, call]}), [block, later, call])
+        self.assertEqual(stage_commands({'commands': [{**block, 'address': 0x0203C3FC}]}),
+                         [{**block, 'address': 0x0203C3FC}])
+        for bad, message in [({**block, 'address': 0x0203BC02}, '4-aligned'),
+                             ({**block, 'address': 0x0203BBFC}, '4-aligned'),
+                             ({**block, 'address': 0x0203C3FC, 'bytes': '00' * 5}, 'must end inside'),
+                             ({**block, 'bytes': '0A0B'}, 'lowercase hex'),
+                             ({**block, 'bytes': 'abc'}, 'lowercase hex'),
+                             ({**block, 'bytes': ''}, 'lowercase hex'),
+                             ({**block, 'procedure': 1}, 'no procedure or args')]:
+            with self.assertRaisesRegex(ValueError, message):
+                stage_commands({'commands': [bad]})
+        with self.assertRaisesRegex(ValueError, 'overlap'):
+            stage_commands({'commands': [block, {**later, 'address': 0x0203BC00}]})
+        with self.assertRaisesRegex(ValueError, 'nondecreasing'):
+            stage_commands({'commands': [later, block]})
+
     def test_scalar_staging_needs_a_different_command_omitted_outcome(self):
         call = {'afterTick': 3, 'op': 'callproc', 'procedure': 875, 'args': [-1, 4]}
         expected = {'closeTick': 4, 'before': {'scene': 2698, 'story': 2},
