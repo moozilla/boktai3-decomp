@@ -720,12 +720,17 @@ def distance_block(functions, entered, evidence, frontier_tsv):
         classes = {int(row['address'], 16): row['class'] for row in csv.DictReader(f, delimiter='\t')}
     ordinary = evidence['ordinary'] & progress
     staged = (evidence['staged'] & progress) - ordinary
-    port = (progress & entered.keys()) - ordinary - staged
-    missing = Counter(classes.get(addr, 'no frontier row') for addr in progress - entered.keys())
+    # A port-only entry of a function proven dead in the ROM (dead_code.py) has a frontier row
+    # with class "never called"; it counts there, not as awaiting agreement.
+    dead = {addr for addr in (progress & entered.keys()) - ordinary - staged if classes.get(addr) == 'never called'}
+    port = (progress & entered.keys()) - ordinary - staged - dead
+    missing = Counter(classes.get(addr, 'no frontier row') for addr in (progress - entered.keys()) | dead)
     rows = [('Agreed in ordinary play', len(ordinary)),
             ('Agreed, staged on both engines only', len(staged)),
             ('Entered on the port, no agreement yet', len(port)),
-            *((f'Not entered: {name}', count) for name, count in missing.most_common())]
+            *((f'Not entered: {name}' if name != 'never called' else
+               'Never called in the ROM' + (f' ({len(dead)} entered on the port only)' if dead else ''), count)
+              for name, count in missing.most_common())]
     total = len(progress)
     lines = ['## Distance to done', '',
              f'The C progress inventory is a fixed total of {total:,} functions. Each is in exactly one row. '

@@ -253,6 +253,7 @@ class FrontierTests(unittest.TestCase):
         stages = SimpleNamespace(build=lambda: [])
         with tempfile.TemporaryDirectory() as folder, patch.dict(sys.modules, {'stages': stages}), \
                 patch.object(frontier, 'graph', return_value=(edges, set())), \
+                patch.object(frontier, 'dead_functions', return_value=set()), \
                 patch.object(frontier, 'read_json', return_value=catalog), \
                 patch.object(frontier, 'rows', return_value=[]):
             out = Path(folder)
@@ -264,6 +265,40 @@ class FrontierTests(unittest.TestCase):
             self.assertEqual(rows['Actor_DestroyOther']['creator_witness'], '')
             self.assertIn('`play` entered `Actor_Create` on both engines with agreement through poll 10.',
                           (out / 'FRONTIER.md').read_text())
+
+    def test_proven_dead_port_entry_is_never_called(self):
+        functions = {address: rebuild.Function(name, 'Effects', 'Pool', True, True)
+                     for address, name in [(1, 'Pool_Create'), (2, 'Pool_Update'), (3, 'Live_Update')]}
+        stages = SimpleNamespace(build=lambda: [])
+        with tempfile.TemporaryDirectory() as folder, patch.dict(sys.modules, {'stages': stages}), \
+                patch.object(frontier, 'graph', return_value=({1: {2: (0, 'call')}}, set())), \
+                patch.object(frontier, 'dead_functions', return_value={1, 2}), \
+                patch.object(frontier, 'read_json', return_value={'entries': []}), \
+                patch.object(frontier, 'rows', return_value=[]):
+            out = Path(folder)
+            frontier.write_frontier(out, functions, {}, {1: ['port'], 2: ['port'], 3: ['port']},
+                                    {}, {}, [], {1, 2, 3})
+            with (out / 'frontier.tsv').open() as source:
+                rows = {r['function']: r['class'] for r in csv.DictReader(source, delimiter='\t')}
+            self.assertEqual(rows, {'Pool_Create': 'never called', 'Pool_Update': 'never called'})
+            self.assertIn('| Effects | Pool | 1 |', (out / 'FRONTIER.md').read_text())
+
+    def test_dead_code_group_fails_on_an_outside_reference(self):
+        import dead_code
+        functions = {address: rebuild.Function(name, 'Effects', 'Pool', True, True) for address, name in
+                     [(0x08000000, 'A_Create'), (0x08000010, 'A_Update'), (0x08000020, 'Live')]}
+        rom = bytearray(0x40)
+        struct.pack_into('<I', rom, 0x0C, 0x08000011)      # A_Update in A_Create's literal pool
+        groups = {'g': (('A_Create', 'A_Update'), (), '')}
+        names = {f.name: a for a, f in functions.items()}
+        with patch.object(dead_code, 'GROUPS', groups):
+            [(_, dead, failures)] = dead_code.check(functions, names, {0x08000000: ['\tbl A_Update']}, bytes(rom))
+            self.assertEqual((dead, failures), ({0x08000000, 0x08000010}, []))
+            struct.pack_into('<I', rom, 0x2C, 0x08000011)  # a second pointer, in Live's body
+            [(_, _, failures)] = dead_code.check(functions, names, {0x08000020: ['\tbl A_Create']}, bytes(rom))
+            self.assertEqual(len(failures), 2)
+            with self.assertRaises(SystemExit):
+                dead_code.proven(functions, names, {}, bytes(rom))
 
     def test_agreement_gap_ranking_uses_distinct_port_entries(self):
         def function(name, category, unit):
