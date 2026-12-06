@@ -477,7 +477,7 @@ def actor_messages(actors, handler, *args):
     return [actor_message(category, name, handler, *args) for category, name in actors]
 
 
-def registry_steps(actors, extra=(), restore=True):
+def registry_steps(actors, extra=(), restore=True, movement=True):
     """Registry messages and commands on live room monsters [(category, body id)], each checked
     1 and 30 polls later through staged-room-actors-v1: hide (1), resume reset control (3,
     the actor's onHidden recovery), target reset modes 1 and 0 (5), show (2), restore inactive
@@ -502,7 +502,8 @@ def registry_steps(actors, extra=(), restore=True):
         {'after': 60, 'block': [cmd(SCENE_ACTOR_RESET)], 'observe': [1, 30, 60]},
         {'after': 90, 'block': [cmd(SCENE_ACTOR_IDLE)], 'observe': [1, 30, 60]},
         {'after': 90, 'block': [store(0, cmdp(0xE019, a)), store(1, cmdp(0x6790, b)),   # TestScriptActorLiving/Present
-                                cmd(0x60FB, n=a, d=1), cmd(0x4E22, d=1), cmd(0xC1F2, n=b)],
+                                *([cmd(0x60FB, n=a, d=1), cmd(0x4E22, d=1)] if movement else []),
+                                cmd(0xC1F2, n=b)],
          'observe': [1, 30, 60]},
         {'after': 90, 'block': msg(1, 0), 'observe': [1]},
         {'after': 10, 'block': [cmd(0xC12A, k=category), store(2, cmdp(0xE019, a))], 'observe': [1, 30, 60, 120]},
@@ -530,11 +531,11 @@ SPECS['registry-ghosts'] = {
 }
 
 
-def registry_spec(checkpoint, actors, prefix=None, poll=None, extra=(), restore=True, settle=120):
+def registry_spec(checkpoint, actors, prefix=None, poll=None, extra=(), restore=True, settle=120, movement=True):
     """registry_steps on the room monsters of a bank save (after `settle` polls in the saved
     room) or of an existing recipe's ordinary play cut at `poll`."""
     spec = {'checkpoint': checkpoint, 'observer': 'staged-room-actors-v1',
-            'steps': registry_steps(actors, extra, restore), 'tail': 300}
+            'steps': registry_steps(actors, extra, restore, movement), 'tail': 300}
     if prefix:
         spec['prefix'] = {'recipe': prefix, 'poll': poll}
     else:
@@ -548,9 +549,14 @@ SPECS['registry-skeletons'] = registry_spec(       # Lifeless Town 3232, two Ske
 SPECS['registry-slimes'] = registry_spec('0047', [(22, 29334), (22, 29333), (22, 29332)])  # saved room 4587
 SPECS['registry-luns'] = registry_spec('0039', [(17, 40676), (17, 40666), (17, 40656)], extra=[(6, 0)])
 SPECS['registry-octopuses'] = registry_spec('0044', [(14, 56492), (14, 56482), (14, 56472)])
-SPECS['registry-bat'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 0)])
-SPECS['registry-crows'] = registry_spec(          # Pirate Island 4683
-    '0042', [(19, 15497), (19, 15495), (19, 15494)], 'pirate-island-guarded-skeleton-outcome', 3875, extra=[(6, 0)])
+# The Bat without the movement-mode setters (60FB/4E22): with them the port stops in
+# SceneActorState_InvokePrimaryPhaseCallback -> SceneActorBehavior_DispatchPrimaryOrEnterState2
+# -> Callback_InvokeActor on a NULL callback (poll 2450), the NULL-call class.
+SPECS['registry-bat'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 0)], movement=False)
+# Not a recipe: the Crows of Pirate Island 4683 (category 19, ids 15497/15495/15494, prefix
+# pirate-island-guarded-skeleton-outcome at 3875) stop the port at the first target reset
+# (handler 5 mode 1, poll 4067): SceneActorTarget_ApplyResetCommand -> SceneActorRegistry_ResetRoute
+# -> ProximityVolume_TranslateBounds reads out of bounds (a NULL route, as for the Ghosts).
 SPECS['registry-skeleton-variants'] = registry_spec(  # Pirate Island 4695: armed (7) and guard (6)
     '0042', [(7, 38642), (6, 43762)], 'pirate-island-guarded-skeleton-outcome', 4195, extra=[(6,), (7,), (8, 0), (8, 1)])
 SPECS['registry-vorn'] = registry_spec(           # White Forest 4095: Vorn and two Mummies

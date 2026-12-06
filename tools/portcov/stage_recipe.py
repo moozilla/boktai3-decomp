@@ -96,7 +96,6 @@ def build(name, spec):
     stage = commands[0]['afterTick']
     # Controller input starts after the last block, or after block `inputAfter` when later
     # blocks act on what the input did (their polls then count through the input).
-    last_frame = first['timeline'][commands[spec.get('inputAfter', -1)]['afterTick']][0]
     tail = spec.get('input', [])
     # Idle long enough for blocks scheduled after the input to run, then the tail.
     later = commands[-1]['afterTick'] - commands[spec.get('inputAfter', -1)]['afterTick']
@@ -107,6 +106,9 @@ def build(name, spec):
         keys = truncate_runs(source['keyRuns'], cut) + tail + [
             [0, max(0, later - sum(n for _, n in tail)) + spec.get('tail', 120)]]
     else:
+        # In prefix mode the source movie may end before the last block; only this path
+        # needs the frame of the input block.
+        last_frame = first['timeline'][commands[spec.get('inputAfter', -1)]['afterTick']][0]
         keys = CONTINUE + [[0, last_frame + 2 - sum(n for _, n in CONTINUE)]] + tail + [[0, idle]]
     movie = {**base, 'keyRuns': keys, 'commands': commands}
     actors = spec.get('expect') == 'actors'
