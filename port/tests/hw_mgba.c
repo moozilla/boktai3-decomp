@@ -244,6 +244,8 @@ extern double arm_case_dadd(double, double), arm_case_dsub(double, double), arm_
 extern float arm_case_fadd(float, float), arm_case_fsub(float, float), arm_case_fmul(float, float),
     arm_case_fdiv(float, float), arm_case_dtrunc(double);
 extern int32_t arm_case_dfix(double);
+extern uint32_t arm_case_dfixu(double);
+extern uint8_t arm_case_ffixu8(float);
 
 /* One Thumb instruction (op r0, r1; bx lr) run on the emulated ARM7. */
 static int thumb_op(struct mCore *core, uint16_t opcode, uint32_t a, uint32_t b, uint32_t *result)
@@ -428,6 +430,32 @@ static int soft_float_oracle(struct mCore *core)
             return 1;
         }
         cases += 3;
+    }
+    /* (unsigned) of a double (armops.py arm_float) against Libgcc_ConvertDoubleToUint32:
+     * negative values (they wrap), 2^31 .. 2^32 and past it (saturation), NaN, infinities. */
+    {
+        static const uint64_t uedges[] = {0x7ff8000000000000ull, 0x7ff0000000000000ull, 0xfff0000000000000ull,
+            0x41e0000000000000ull, 0x41efffffffe00000ull, 0x41f0000000000000ull, 0xbff8000000000000ull,
+            0xbfe0000000000000ull, 0x8000000000000000ull, 0xc1e0000000000000ull, 0xc1e0000000200000ull,
+            0xc1f0000000000000ull, 0x41dfffffffc00000ull};
+        unsigned negative = 0;
+        for (i = 0; i < 40000; ++i) {
+            uint64_t a = i < sizeof(uedges) / sizeof(*uedges) ? uedges[i] : random_double(&r, 44, 8);
+            uint32_t port = arm_case_dfixu(from64(a));
+            if (rom_call(core, 0x0824930C, (uint32_t)(a >> 32), (uint32_t)a, 0)) return 1;
+            if ((uint32_t)cpu->gprs[0] != port) {
+                fprintf(stderr, "(unsigned)(double %016llx): ROM %08x / port %08x\n", (unsigned long long)a,
+                        (uint32_t)cpu->gprs[0], port);
+                return 1;
+            }
+            negative += (int32_t)port < 0 && from64(a) < 0;
+            ++cases;
+        }
+        if (arm_case_ffixu8(-1.5f) != 0xff || arm_case_ffixu8(300.0f) != 44) {
+            fprintf(stderr, "(unsigned char)(float): -1.5 -> %u, 300 -> %u\n", arm_case_ffixu8(-1.5f), arm_case_ffixu8(300.0f));
+            return 1;
+        }
+        printf("  (unsigned)(double): 40000 cases agree with the ROM, %u negative values that wrap\n", negative);
     }
     printf("ROM soft-float arithmetic and conversions (fp-bit against IEEE): PASS (%u cases)\n", cases);
     core->reset(core); /* the later oracles start from a reset CPU */

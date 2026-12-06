@@ -32,3 +32,7 @@ float arm_case_fdiv(float a, float b) { return a / b; }
 int32_t arm_case_dfix(double a) { return (int32_t)a; }
 double arm_case_dfloat(int32_t a) { return a; }
 float arm_case_dtrunc(double a) { return (float)a; }
+/* (unsigned) of a double: the ROM's Libgcc_ConvertDoubleToUint32 (0824930C); a negative
+ * value wraps. (unsigned char) of a float goes through the signed conversion. */
+uint32_t arm_case_dfixu(double a) { return (uint32_t)a; }
+uint8_t arm_case_ffixu8(float a) { return (uint8_t)a; }
