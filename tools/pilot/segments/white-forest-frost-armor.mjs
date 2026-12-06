@@ -18,6 +18,7 @@ export default {
   id: 'white-forest-frost-armor',
   title: 'White Forest - Frost Armor with the Bomber',
   save: 'build/saves/0030.sav',
+  clipRanges: [[1776, 1896], [2787, 2907], [3538]],
   witnesses: [
     { name: 'Frost Armor life', address: actor + 0xb1c, size: 2 },
     { name: 'Frost Armor behavior and phase', address: actor + 0xb3c, size: 2 },

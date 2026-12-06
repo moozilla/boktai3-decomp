@@ -4,5 +4,7 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": []
+  "solar": [],
+  "expectedOutcome": [{"tick":6062,"scene":3917,"story":96,"playerLife":220},{"tick":6315,"scene":3917,"story":96,"playerLife":220,"position":[1141,256,1481]}],
+  "outcome": {"observer":"portcov-v3","name":"The Ghoul is defeated at full player life","samples":[{"tick":6062,"scene":3917,"playerLife":220,"roomActor":{"type":4,"id":58725,"hp":175}},{"tick":6315,"scene":3917,"playerLife":220,"roomActor":{"type":4,"id":58725,"hp":-32}}]}
 }

@@ -4,5 +4,6 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": []
+  "solar": [],
+  "expectedOutcome": [{"tick":14459,"scene":3984,"story":99,"playerLife":162},{"tick":16289,"scene":3984,"story":99,"playerLife":144,"position":[1407,256,1399],"actors":[{"family":"room","type":25,"id":55369,"position":[0,30000,0],"hp":-61},{"family":"room","type":21,"id":59645,"position":[0,30000,0],"hp":0},{"family":"scene","type":9949952,"id":40190,"position":[1279,256,1399],"hp":null}]}]
 }

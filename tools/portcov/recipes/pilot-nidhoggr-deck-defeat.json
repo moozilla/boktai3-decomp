@@ -4,5 +4,7 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": []
+  "solar": [],
+  "expectedOutcome": [{"tick":4219,"scene":4906,"story":143,"playerLife":320},{"tick":5878,"scene":4915,"story":143,"playerLife":320,"position":[2944,256,3712]}],
+  "outcome": {"observer":"portcov-v3","name":"The deck form falls and the interior duel opens at full player life","samples":[{"tick":4219,"scene":4906,"playerLife":320,"boss":{"type":135885900,"hp":2535}},{"tick":5878,"scene":4915,"playerLife":320,"boss":{"type":135885900,"absent":true}}]}
 }

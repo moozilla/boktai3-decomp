@@ -4,5 +4,7 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": [[1780,64]]
+  "solar": [[1780,64]],
+  "expectedOutcome": [{"tick":5950,"scene":4233,"story":113,"playerLife":280},{"tick":7311,"scene":4227,"story":113,"playerLife":280,"position":[2432,256,3570]}],
+  "outcome": {"observer":"portcov-v3","name":"Sabata is defeated and Django leaves for 4227 at full life","samples":[{"tick":5950,"scene":4233,"playerLife":280,"boss":{"type":135789984,"hp":402}},{"tick":7311,"scene":4227,"playerLife":280,"boss":{"type":135789984,"absent":true}}]}
 }

@@ -4,5 +4,7 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": []
+  "solar": [],
+  "expectedOutcome": [{"tick":2467,"scene":4906,"story":143,"playerLife":320},{"tick":4220,"scene":4906,"story":143,"playerLife":320,"position":[4448,256,2704]}],
+  "outcome": {"observer":"portcov-v3","name":"Second deck phase takes Nidhoggr to 2,535 HP at full player life","samples":[{"tick":2467,"scene":4906,"playerLife":320,"boss":{"type":135885900,"hp":5154}},{"tick":4220,"scene":4906,"playerLife":320,"boss":{"type":135885900,"hp":2535}}]}
 }

@@ -4,5 +4,7 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": []
+  "solar": [],
+  "expectedOutcome": [{"tick":1741,"scene":5965,"story":170,"playerLife":372},{"tick":6093,"scene":6195,"story":172,"playerLife":372,"position":[1730,256,3782]}],
+  "outcome": {"observer":"portcov-v3","name":"Ratatosk is defeated and story reaches 172 at banked life","samples":[{"tick":1741,"scene":5965,"playerLife":372,"boss":{"type":136293748,"hp":4040}},{"tick":6093,"scene":6195,"playerLife":372,"boss":{"type":136293748,"absent":true}}]}
 }

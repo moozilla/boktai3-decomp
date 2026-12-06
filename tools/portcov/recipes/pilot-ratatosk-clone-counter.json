@@ -4,5 +4,7 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": []
+  "solar": [],
+  "expectedOutcome": [{"tick":2728,"scene":5965,"story":170,"playerLife":372},{"tick":3192,"scene":5965,"story":170,"playerLife":372,"position":[1760,512,2496]}],
+  "outcome": {"observer":"portcov-v3","name":"Clone counters take Ratatosk from 2,681 to 1,937 HP at banked life","samples":[{"tick":2728,"scene":5965,"playerLife":372,"boss":{"type":136293748,"hp":2681}},{"tick":3192,"scene":5965,"playerLife":372,"boss":{"type":136293748,"hp":1937}}]}
 }

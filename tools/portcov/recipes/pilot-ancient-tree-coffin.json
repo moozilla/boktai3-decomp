@@ -4,5 +4,6 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": []
+  "solar": [],
+  "expectedOutcome": [{"tick":1761,"scene":3472,"story":84,"playerLife":220},{"tick":4855,"scene":3641,"story":84,"playerLife":204,"position":[1914,512,1920]}]
 }

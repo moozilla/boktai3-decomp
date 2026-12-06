@@ -4,5 +4,7 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": []
+  "solar": [],
+  "expectedOutcome": [{"tick":1761,"scene":4906,"story":143,"playerLife":320},{"tick":2468,"scene":4906,"story":143,"playerLife":320,"position":[4220,256,2696]}],
+  "outcome": {"observer":"portcov-v3","name":"Deck cannons take Nidhoggr from 6,609 to 5,154 HP at full player life","samples":[{"tick":1761,"scene":4906,"playerLife":320,"boss":{"type":135885900,"hp":6609}},{"tick":2468,"scene":4906,"playerLife":320,"boss":{"type":135885900,"hp":5154}}]}
 }
