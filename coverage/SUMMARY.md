@@ -2,10 +2,10 @@
 
 Tags: #port #coverage #tooling
 
-- **Entered on the port:** 71.64% (8,168 / 11,401) of the function symbol inventory.
-- **Entered with ROM agreement:** 68.11% (7,765 / 11,401) of the function symbol inventory.
+- **Entered on the port:** 72.73% (8,292 / 11,401) of the function symbol inventory.
+- **Entered with ROM agreement:** 71.06% (8,101 / 11,401) of the function symbol inventory.
 
-The C progress inventory is 70.37% (8,311 / 11,810) entered and 66.88% (7,899 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
+The C progress inventory is 71.44% (8,437 / 11,810) entered and 69.79% (8,242 / 11,810) entered with agreement. The ledger includes all 11,835 unique addresses from the two inventories.
 
 52 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
 
@@ -17,35 +17,51 @@ C progress inventory. The first three rows partition the entered functions. A st
 
 | Evidence | Unique addresses | Change vs the previous committed ledger |
 |---|---:|---:|
-| Strict agreement in ordinary play | 62.36% (7,365 / 11,810) | +0.99 pp |
-| Additional strict agreement, staged on both engines | 4.52% (534 / 11,810) | +1.49 pp |
-| Entered on the port only, no strict agreement | 3.49% (412 / 11,810) | -1.10 pp |
-| **Entered on the port, all kinds** | 70.37% (8,311 / 11,810) | +1.38 pp |
+| Strict agreement in ordinary play | 62.40% (7,370 / 11,810) | +0.04 pp |
+| Additional strict agreement, staged on both engines | 7.38% (872 / 11,810) | +2.86 pp |
+| Entered on the port only, no strict agreement | 1.65% (195 / 11,810) | -1.84 pp |
+| **Entered on the port, all kinds** | 71.44% (8,437 / 11,810) | +1.07 pp |
 
-Equality alone, the rule before reviewed outcomes were required, would credit 69.99% (8,266 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
+Equality alone, the rule before reviewed outcomes were required, would credit 70.75% (8,356 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
+
+## Distance to done
+
+The C progress inventory is a fixed total of 11,810 functions. Each is in exactly one row. Done means every function agreed; 3,568 (30.21%) are not agreed yet, 3,373 of them never entered on the port. Frontier classes are from [FRONTIER.md](FRONTIER.md).
+
+| Status | Functions | Share |
+|---|---:|---:|
+| Agreed in ordinary play | 7,370 | 62.40% |
+| Agreed, staged on both engines only | 872 | 7.38% |
+| Entered on the port, no agreement yet | 195 | 1.65% |
+| Not entered: needs real play | 1,495 | 12.66% |
+| Not entered: never called | 750 | 6.35% |
+| Not entered: near a save | 655 | 5.55% |
+| Not entered: needs a peer or hardware | 352 | 2.98% |
+| Not entered: stageable | 121 | 1.02% |
+| **Total** | 11,810 | 100.00% |
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |
 |---|---:|---:|---:|---:|
-| Function symbols | 59.35% (6,756 / 11,384) | 71.64% (8,168 / 11,401) | 41.33% (4,705 / 11,384) | 68.11% (7,765 / 11,401) |
-| C progress | 57.98% (6,847 / 11,810) | 70.37% (8,311 / 11,810) | 40.25% (4,753 / 11,810) | 66.88% (7,899 / 11,810) |
+| Function symbols | 59.35% (6,756 / 11,384) | 72.73% (8,292 / 11,401) | 41.33% (4,705 / 11,384) | 71.06% (8,101 / 11,401) |
+| C progress | 57.98% (6,847 / 11,810) | 71.44% (8,437 / 11,810) | 40.25% (4,753 / 11,810) | 69.79% (8,242 / 11,810) |
 
-**Under half their blocks run:** 261 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
+**Under half their blocks run:** 262 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
 
 | Category | Functions | Entered | With ROM agreement |
 |---|---:|---:|---:|
 | Intentional assembly | 25 | 0.00% (0 / 25) | 0.00% (0 / 25) |
-| Engine core | 968 | 77.38% (749 / 968) | 76.45% (740 / 968) |
-| Effects and presentation | 1,558 | 70.41% (1,097 / 1,558) | 65.98% (1,028 / 1,558) |
-| Field objects and hazards | 1,046 | 77.82% (814 / 1,046) | 72.85% (762 / 1,046) |
-| Menus, HUD and dialogue | 2,016 | 82.54% (1,664 / 2,016) | 78.42% (1,581 / 2,016) |
+| Engine core | 968 | 79.13% (766 / 968) | 78.93% (764 / 968) |
+| Effects and presentation | 1,558 | 70.73% (1,102 / 1,558) | 69.00% (1,075 / 1,558) |
+| Field objects and hazards | 1,046 | 79.73% (834 / 1,046) | 79.45% (831 / 1,046) |
+| Menus, HUD and dialogue | 2,016 | 82.59% (1,665 / 2,016) | 81.10% (1,635 / 2,016) |
 | Minigames | 122 | 93.44% (114 / 122) | 93.44% (114 / 122) |
-| Scene actors and NPCs | 1,982 | 65.89% (1,306 / 1,982) | 62.97% (1,248 / 1,982) |
+| Scene actors and NPCs | 1,982 | 69.48% (1,377 / 1,982) | 67.86% (1,345 / 1,982) |
 | Link and wireless | 622 | 35.53% (221 / 622) | 31.35% (195 / 622) |
-| Monsters | 1,501 | 75.55% (1,134 / 1,501) | 70.69% (1,061 / 1,501) |
-| Player | 736 | 57.61% (424 / 736) | 57.34% (422 / 736) |
+| Monsters | 1,501 | 75.95% (1,140 / 1,501) | 73.62% (1,105 / 1,501) |
+| Player | 736 | 57.74% (425 / 736) | 57.74% (425 / 736) |
 | Bosses | 717 | 69.74% (500 / 717) | 64.57% (463 / 717) |
-| Hardware, time and save | 244 | 79.92% (195 / 244) | 79.10% (193 / 244) |
-| Libraries | 298 | 31.21% (93 / 298) | 30.87% (92 / 298) |
+| Hardware, time and save | 244 | 81.56% (199 / 244) | 80.74% (197 / 244) |
+| Libraries | 298 | 31.54% (94 / 298) | 31.21% (93 / 298) |
 
 ## Coverage by recipe set
 
@@ -53,28 +69,25 @@ Counts are cumulative on the C progress inventory.
 
 | Recipe set | Entered | Gain | With ROM agreement | Gain |
 |---|---:|---:|---:|---:|
-| Testbench | 39.53% (4,668 / 11,810) | +39.53 pp | 0.00% (0 / 11,810) | +0.00 pp |
-| Also checkpoint and bank movies | 43.34% (5,118 / 11,810) | +3.81 pp | 0.00% (0 / 11,810) | +0.00 pp |
-| Also archived Autopilot | 70.22% (8,293 / 11,810) | +26.88 pp | 66.88% (7,899 / 11,810) | +66.88 pp |
+| Testbench | 39.48% (4,663 / 11,810) | +39.48 pp | 0.00% (0 / 11,810) | +0.00 pp |
+| Also checkpoint and bank movies | 43.31% (5,115 / 11,810) | +3.83 pp | 0.00% (0 / 11,810) | +0.00 pp |
+| Also archived Autopilot | 71.29% (8,419 / 11,810) | +27.98 pp | 68.92% (8,140 / 11,810) | +68.92 pp |
 
-918 replays. ROM evidence: 5 different, 1 incomplete, 703 match, 193 port-only, 16 unavailable.
+925 replays. ROM evidence: 2 different, 714 match, 193 port-only, 16 unavailable.
 
 - `auto/t77-implicit-intro-control` first differs at tick 1632, port frame 1648, in story (port `-1`, expected `0`).
-- `staged/1E93` first differs at tick 1802, port frame 1818, in actors (port `[{'family': 'boss', 'type': 136293748, 'id': 62, 'position': [737, 512, 1952], 'hp': 2000}]`, expected `[{'family': 'boss', 'type': 136293748, 'id': 62, 'position': [720, 512, 1951], 'hp': 2000}]`).
-- `staged/6913` first differs at tick 1695, port frame 1711, in actors (port `[{'family': 'room', 'type': 1, 'id': 28672, 'position': [734, 512, 1906], 'hp': 80}]`, expected `[{'family': 'room', 'type': 1, 'id': 28672, 'position': [734, 512, 1920], 'hp': 80}]`).
-- `staged/CCD3` first differs at tick 2363, port frame 2379, in actors (port `[{'family': 'room', 'type': 23, 'id': 28672, 'position': [50, 751, 111], 'hp': 1}]`, expected `[{'family': 'room', 'type': 23, 'id': 28672, 'position': [51, 751, 114], 'hp': 1}]`).
-- `staged/DFDC` first differs at tick 2240, port frame 2256, in actors (port `[{'family': 'room', 'type': 25, 'id': 28672, 'position': [679, 768, 1582], 'hp': 1}]`, expected `[{'family': 'room', 'type': 25, 'id': 28672, 'position': [679, 768, 1563], 'hp': 1}]`).
+- `staged/DB8D` first differs at tick 1764, port frame 1780, in stagedTask (port `{'present': 1, 'list': 8, 'flags': 0, 'update': 135227037, 'destroy': 135227161, 'address': 33616420, 'position': [92, 732, 76], 'hp': 0}`, expected `{'present': 1, 'list': 8, 'flags': 0, 'update': 135227037, 'destroy': 135227161, 'address': 33616420, 'position': [94, 732, 73], 'hp': 0}`).
 
 ## Uncredited strict intervals
 
-372 strict intervals earn credit. Others that agree at every poll earn none: 12 control: outcome also holds in the load-only control (no input after the load), 318 no reviewed outcome, 1 outcome read as not about the credited play: On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock..
+512 strict intervals earn credit. Others that agree at every poll earn none: 13 control: outcome also holds in the load-only control (no input after the load), 188 no reviewed outcome, 1 outcome read as not about the credited play: On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock..
 
 | Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick | Credit |
 |---|---|---|---:|---|---:|---|
 | `actor/01A2` | port-only | pass | 1119 | port-only | — | — |
 | `actor/0314` | port-only | pass | 1098 | port-only | — | — |
 | `actor/056E` | port-only | pass | 1092 | port-only | — | — |
-| `actor/05A5` | port-only | pass | 1346 | port-only | — | — |
+| `actor/05A5` | port-only | pass | 1342 | port-only | — | — |
 | `actor/0866` | port-only | pass | 1087 | port-only | — | — |
 | `actor/0AC7` | port-only | pass | 1246 | port-only | — | — |
 | `actor/0B50` | port-only | pass | 1120 | port-only | — | — |
@@ -89,7 +102,7 @@ Counts are cumulative on the C progress inventory.
 | `actor/1745` | port-only | pass | 1211 | port-only | — | — |
 | `actor/1909` | port-only | pass | 1093 | port-only | — | — |
 | `actor/1C82` | port-only | pass | 1090 | port-only | — | — |
-| `actor/1E93` | port-only | pass | 1316 | port-only | — | — |
+| `actor/1E93` | port-only | pass | 1311 | port-only | — | — |
 | `actor/2388` | port-only | pass | 1114 | port-only | — | — |
 | `actor/2687` | port-only | pass | 1097 | port-only | — | — |
 | `actor/2734` | port-only | pass | 1087 | port-only | — | — |
@@ -97,7 +110,7 @@ Counts are cumulative on the C progress inventory.
 | `actor/287D` | port-only | pass | 1126 | port-only | — | — |
 | `actor/28CB` | port-only | pass | 1110 | port-only | — | — |
 | `actor/2B8C` | port-only | pass | 1240 | port-only | — | — |
-| `actor/2C8A` | port-only | pass | 1119 | port-only | — | — |
+| `actor/2C8A` | port-only | pass | 1108 | port-only | — | — |
 | `actor/2D30` | port-only | pass | 1298 | port-only | — | — |
 | `actor/2FA5` | port-only | pass | 1092 | port-only | — | — |
 | `actor/30AC` | port-only | pass | 1142 | port-only | — | — |
@@ -156,7 +169,7 @@ Counts are cumulative on the C progress inventory.
 | `actor/82B7` | port-only | pass | 1091 | port-only | — | — |
 | `actor/8337` | port-only | pass | 1154 | port-only | — | — |
 | `actor/84CF` | port-only | pass | 1131 | port-only | — | — |
-| `actor/87E4` | port-only | pass | 1245 | port-only | — | — |
+| `actor/87E4` | port-only | pass | 1241 | port-only | — | — |
 | `actor/8EA3` | port-only | pass | 1137 | port-only | — | — |
 | `actor/8ECD` | port-only | pass | 1105 | port-only | — | — |
 | `actor/8FCC` | port-only | pass | 1090 | port-only | — | — |
@@ -172,21 +185,21 @@ Counts are cumulative on the C progress inventory.
 | `actor/96CD` | port-only | hang | 0 | unavailable | — | — |
 | `actor/975E` | port-only | pass | 1100 | port-only | — | — |
 | `actor/98CB` | port-only | pass | 1103 | port-only | — | — |
-| `actor/98EC` | port-only | pass | 1351 | port-only | — | — |
+| `actor/98EC` | port-only | pass | 1347 | port-only | — | — |
 | `actor/99CA` | port-only | pass | 1096 | port-only | — | — |
 | `actor/9C24` | port-only | pass | 1097 | port-only | — | — |
 | `actor/9CC2` | port-only | pass | 1091 | port-only | — | — |
 | `actor/9E8D` | port-only | pass | 1221 | port-only | — | — |
 | `actor/A046` | port-only | pass | 1134 | port-only | — | — |
 | `actor/A2DB` | port-only | pass | 1133 | port-only | — | — |
-| `actor/A4FC` | port-only | pass | 1134 | port-only | — | — |
+| `actor/A4FC` | port-only | pass | 1126 | port-only | — | — |
 | `actor/A628` | port-only | pass | 1095 | port-only | — | — |
 | `actor/A67B` | port-only | hang | 0 | unavailable | — | — |
-| `actor/A8CB` | port-only | pass | 1137 | port-only | — | — |
+| `actor/A8CB` | port-only | pass | 1126 | port-only | — | — |
 | `actor/A8F1` | port-only | pass | 1095 | port-only | — | — |
 | `actor/AB8E` | play | pass | 1091 | match | 2296 | no reviewed outcome |
 | `actor/ACE3` | port-only | pass | 1091 | port-only | — | — |
-| `actor/AD03` | port-only | pass | 1288 | port-only | — | — |
+| `actor/AD03` | port-only | pass | 1284 | port-only | — | — |
 | `actor/AEB2` | port-only | pass | 1091 | port-only | — | — |
 | `actor/AF33` | port-only | pass | 1097 | port-only | — | — |
 | `actor/B06E` | port-only | pass | 1124 | port-only | — | — |
@@ -212,7 +225,7 @@ Counts are cumulative on the C progress inventory.
 | `actor/C946` | port-only | pass | 1098 | port-only | — | — |
 | `actor/CBB0` | port-only | pass | 1119 | port-only | — | — |
 | `actor/CC28` | port-only | pass | 1087 | port-only | — | — |
-| `actor/CCD3` | port-only | pass | 1217 | port-only | — | — |
+| `actor/CCD3` | port-only | pass | 1221 | port-only | — | — |
 | `actor/CF58` | port-only | pass | 1098 | port-only | — | — |
 | `actor/CFD2` | port-only | pass | 1098 | port-only | — | — |
 | `actor/D017` | port-only | pass | 1217 | port-only | — | — |
@@ -227,7 +240,7 @@ Counts are cumulative on the C progress inventory.
 | `actor/DB8D` | port-only | pass | 1173 | port-only | — | — |
 | `actor/DC21` | port-only | pass | 1098 | port-only | — | — |
 | `actor/DFC6` | port-only | pass | 1087 | port-only | — | — |
-| `actor/DFDC` | port-only | pass | 1304 | port-only | — | — |
+| `actor/DFDC` | port-only | pass | 1293 | port-only | — | — |
 | `actor/E00D` | port-only | pass | 1100 | port-only | — | — |
 | `actor/E02A` | port-only | pass | 1117 | port-only | — | — |
 | `actor/E02E` | port-only | pass | 1153 | port-only | — | — |
@@ -236,7 +249,7 @@ Counts are cumulative on the C progress inventory.
 | `actor/E28B` | port-only | pass | 1087 | port-only | — | — |
 | `actor/E435` | port-only | pass | 1093 | port-only | — | — |
 | `actor/E7BC` | port-only | pass | 1100 | port-only | — | — |
-| `actor/E881` | port-only | pass | 1206 | port-only | — | — |
+| `actor/E881` | port-only | pass | 1203 | port-only | — | — |
 | `actor/E9D3` | port-only | pass | 1114 | port-only | — | — |
 | `actor/EC71` | port-only | pass | 1172 | port-only | — | — |
 | `actor/EF66` | port-only | pass | 1090 | port-only | — | — |
@@ -276,11 +289,11 @@ Counts are cumulative on the C progress inventory.
 | `auto/b36` | staged-on-both | pass | 2905 | match | 136673 | yes: expectedOutcome |
 | `auto/b37` | staged-on-both | pass | 2962 | match | 135899 | yes: expectedOutcome |
 | `auto/b38` | staged-on-both | pass | 2976 | match | 138932 | yes: expectedOutcome |
-| `auto/b40` | staged-on-both | pass | 3233 | match | 205651 | yes: outcome:Advance from story 97 to 99 and return to scene 3938 |
+| `auto/b40` | staged-on-both | pass | 3234 | match | 205651 | yes: outcome:Advance from story 97 to 99 and return to scene 3938 |
 | `auto/b40-dark-trance-sunlight-outcome` | staged-on-both | pass | 1337 | match | 5907 | yes: outcome:Enter Dark Trance in White Forest sunlight |
-| `auto/b40-frost-axe-outcome` | staged-on-both | pass | 3374 | match | 86597 | yes: outcome:Open the White Forest route with Frost and fight the Axe |
+| `auto/b40-frost-axe-outcome` | staged-on-both | pass | 3375 | match | 86597 | yes: outcome:Open the White Forest route with Frost and fight the Axe |
 | `auto/b40-storage-equipment-outcome` | staged-on-both | pass | 1678 | match | 9050 | yes: outcome:Browse Storage equipment, cancel sorting, and return to town |
-| `auto/b44` | staged-on-both | pass | 3248 | match | 212210 | yes: outcome:Pass from White Forest scene 3949 through the sliding door to scene 3955 |
+| `auto/b44` | staged-on-both | pass | 3249 | match | 212210 | yes: outcome:Pass from White Forest scene 3949 through the sliding door to scene 3955 |
 | `auto/bank0000-continue` | play | pass | 1137 | match | 1841 | yes: expectedOutcome |
 | `auto/bank0000-intro-npc` | play | pass | 1336 | match | 3807 | yes: expectedOutcome |
 | `auto/bank0000-modifier-exit` | play | pass | 1417 | match | 5024 | control: outcome also holds in the load-only control (no input after the load) |
@@ -374,7 +387,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/credits-outcome` | play | pass | 782 | match | 1841 | yes: outcome:Continue into the credits scene |
 | `auto/dark-castle-armor-combat-palette` | staged-on-both | pass | 1243 | match | 1676 | yes: stageWitness |
 | `auto/dark-castle-outcome` | play | pass | 1120 | match | 1841 | yes: outcome:Continue into Dark Castle |
-| `auto/dark-generator-control-panel` | staged-on-both | pass | 1184 | match | 1838 | yes: stageWitness |
+| `auto/dark-generator-control-panel` | staged-on-both | pass | 1182 | match | 1838 | yes: stageWitness |
 | `auto/dark-loan-2391-overdue-balance` | play | pass | 1488 | match | 4596 | yes: conformance:dark-loan |
 | `auto/dark-loan-borrow` | play | pass | 1277 | match | 2981 | yes: outcome:dark-loan-v1 |
 | `auto/dark-loan-confirmation` | staged-on-both | pass | 795 | match | 1712 | no reviewed outcome |
@@ -432,9 +445,9 @@ Counts are cumulative on the C progress inventory.
 | `auto/lane9-rtc-fixed-date` | play | pass | 463 | match | 37 | no reviewed outcome |
 | `auto/lane9-solar-calibration-timeout` | play | pass | 581 | match | 1933 | no reviewed outcome |
 | `auto/lane9-solar-exposure-timestamp` | play | pass | 1130 | match | 198540 | no reviewed outcome |
-| `auto/lane9-solar-minimum-staged` | staged-on-both | pass | 2196 | match | 32905 | yes: expectedOutcome |
+| `auto/lane9-solar-minimum-staged` | staged-on-both | pass | 2197 | match | 32905 | yes: expectedOutcome |
 | `auto/lane9-stop-return` | play | pass | 1205 | match | 2130 | yes: outcome:pause-sleep-v1 |
-| `auto/lifeless-town-after-armor-outcome` | play | pass | 1239 | match | 2201 | yes: outcome:After-Armor equipment selection and return to the field HUD |
+| `auto/lifeless-town-after-armor-outcome` | play | pass | 1240 | match | 2201 | yes: outcome:After-Armor equipment selection and return to the field HUD |
 | `auto/lifeless-town-floor-switches` | play | pass | 1148 | match | 2377 | yes: outcome:lifeless-town-switch-v1 |
 | `auto/lifeless-town-piledriver-otenko` | staged-on-both | pass | 1103 | match | 1430 | yes: stageWitness |
 | `auto/lifeless-town-piledriver-sprite` | staged-on-both | pass | 1082 | match | 1430 | yes: stageWitness |
@@ -522,7 +535,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/pilot-sealed-prison-bronze-armor` | staged-on-both | pass | 1521 | match | 5085 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-vanargand-first-break` | staged-on-both | pass | 1226 | match | 1995 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-vanargand-head-chase` | play | pass | 1083 | match | 11042 | yes: expectedOutcome |
-| `auto/pilot-vanargand-head-chase-quit` | play | pass | 1091 | incomplete | — | — |
+| `auto/pilot-vanargand-head-chase-quit` | play | pass | 1076 | match | 8781 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-vanargand-head-chase-retry` | play | pass | 1130 | match | 18145 | yes: expectedOutcome |
 | `auto/pilot-vanargand-left-claw` | staged-on-both | pass | 1254 | match | 2308 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-white-forest-bomber` | staged-on-both | pass | 1842 | match | 8043 | yes: expectedOutcome |
@@ -545,7 +558,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/pirate-island-poison-hand-setup` | staged-on-both | pass | 1105 | match | 1403 | yes: expectedOutcome |
 | `auto/pirate-island-scene-message` | staged-on-both | pass | 1077 | match | 1403 | yes: stageWitness |
 | `auto/pirate-island-scheduled-effect-setup` | staged-on-both | pass | 1026 | match | 1403 | no reviewed outcome |
-| `auto/pirate-island-scheduled-effect-teardown` | staged-on-both | pass | 824 | match | 1819 | no reviewed outcome |
+| `auto/pirate-island-scheduled-effect-teardown` | staged-on-both | pass | 821 | match | 1819 | no reviewed outcome |
 | `auto/pirate-island-screamer-setup` | staged-on-both | pass | 999 | match | 1403 | no reviewed outcome |
 | `auto/pirate-island-ship-wheel` | staged-on-both | pass | 1024 | match | 1403 | yes: stageWitness |
 | `auto/pirate-island-sword` | staged-on-both | pass | 1096 | match | 1734 | no reviewed outcome |
@@ -631,22 +644,29 @@ Counts are cumulative on the C progress inventory.
 | `auto/shop-1929-equipment-trade` | play | pass | 1404 | match | 2042 | yes: conformance:shop-equipment |
 | `auto/skeleton-3232-revival` | play | pass | 1576 | match | 4274 | yes: conformance:skeleton-revival |
 | `auto/smith-forge-result-menu` | staged-on-both | pass | 1424 | match | 3142 | yes: stageWitness |
+| `auto/soft-reset-after-game-over` | play | pass | 1091 | match | 11207 | control: outcome also holds in the load-only control (no input after the load) |
 | `auto/solar-bank-deposit` | play | pass | 1266 | match | 2468 | yes: outcome:solar-bank-v1 |
 | `auto/solar-bank-withdrawal` | play | pass | 1266 | match | 2931 | yes: outcome:solar-bank-v1 |
 | `auto/sound-test-menu` | staged-on-both | pass | 796 | match | 1722 | yes: stageWitness |
 | `auto/stage-result-panel` | staged-on-both | pass | 858 | match | 1745 | yes: stageWitness |
 | `auto/staged-absent-object-commands` | staged-on-both | pass | 1071 | match | 1640 | yes: outcome:staged-results-v1 |
 | `auto/staged-absent-object-commands-b` | staged-on-both | pass | 1060 | match | 1640 | yes: outcome:staged-results-v1 |
+| `auto/staged-effect-object-destroys` | staged-on-both | pass | 1273 | match | 2700 | yes: outcome:staged-tasks-b-v1 |
+| `auto/staged-field-object-destroys` | staged-on-both | pass | 1352 | match | 2638 | yes: outcome:staged-tasks-v1 |
 | `auto/staged-game-state-setters` | staged-on-both | pass | 1056 | match | 1640 | yes: outcome:staged-results-v1 |
 | `auto/staged-hud-commands` | staged-on-both | pass | 1059 | match | 1660 | yes: outcome:staged-hud-v1 |
 | `auto/staged-message-window-setters` | staged-on-both | pass | 1062 | match | 1670 | yes: outcome:staged-message-window-v1 |
 | `auto/staged-otenko-controller` | staged-on-both | pass | 1154 | match | 2060 | yes: outcome:staged-otenko-v1 |
 | `auto/staged-otenko-interaction` | staged-on-both | pass | 1064 | match | 1580 | yes: outcome:staged-otenko-v1 |
+| `auto/staged-otenko-interaction-input` | staged-on-both | pass | 1152 | match | 2564 | yes: outcome:staged-otenko-v1 |
 | `auto/staged-player-cues` | staged-on-both | pass | 1178 | match | 2360 | yes: outcome:staged-player-cue-v1 |
+| `auto/staged-pooled-actor` | staged-on-both | pass | 1321 | match | 2572 | yes: outcome:staged-actor-pool-v1 |
 | `auto/staged-reference-queries` | staged-on-both | pass | 1060 | match | 1670 | yes: outcome:staged-results-v1 |
 | `auto/staged-save-queries` | staged-on-both | pass | 1062 | match | 1640 | yes: outcome:staged-results-v1 |
 | `auto/staged-save-request` | staged-on-both | pass | 1057 | match | 1820 | yes: outcome:staged-results-v1 |
 | `auto/staged-scene-queries` | staged-on-both | pass | 1062 | match | 1640 | yes: outcome:staged-results-v1 |
+| `auto/staged-script-selector` | staged-on-both | pass | 1129 | match | 2350 | yes: outcome:staged-selector-v1 |
+| `auto/staged-sound-camera-commands` | staged-on-both | pass | 1092 | match | 1830 | yes: outcome:staged-sound-camera-v1 |
 | `auto/storage-2538-equipped-guard` | play | pass | 1393 | match | 2178 | yes: conformance:storage-equipment |
 | `auto/story-actor-3254-dialogue-advance` | play | pass | 1149 | match | 1589 | yes: conformance:story-actor-dialogue |
 | `auto/t77` | play | pass | 5156 | match | 732877 | yes: outcome:Reach story 82 in the Hresvelgr room |
@@ -772,7 +792,7 @@ Counts are cumulative on the C progress inventory.
 | `checkpoint/ancient-tree-inventory-glyph` | play | pass | 1157 | match | 1750 | no reviewed outcome |
 | `checkpoint/credits` | play | pass | 782 | match | 1841 | no reviewed outcome |
 | `checkpoint/dark-castle` | play | pass | 1120 | match | 1841 | no reviewed outcome |
-| `checkpoint/lifeless-town-after-armor` | play | pass | 1239 | match | 2201 | no reviewed outcome |
+| `checkpoint/lifeless-town-after-armor` | play | pass | 1240 | match | 2201 | no reviewed outcome |
 | `checkpoint/lifeless-town-reset` | play | pass | 1048 | match | 3373 | no reviewed outcome |
 | `checkpoint/lifeless-town-swords` | play | pass | 1183 | match | 2049 | no reviewed outcome |
 | `checkpoint/lost-paradise` | play | pass | 1205 | match | 1841 | no reviewed outcome |
@@ -781,11 +801,11 @@ Counts are cumulative on the C progress inventory.
 | `checkpoint/sealed-prison` | play | pass | 1052 | match | 1841 | no reviewed outcome |
 | `checkpoint/white-forest` | play | pass | 1185 | match | 1841 | no reviewed outcome |
 | `checkpoint/world-map` | play | pass | 747 | match | 1841 | no reviewed outcome |
-| `example/ghoul` | port-only | pass | 1275 | port-only | — | — |
+| `example/ghoul` | port-only | pass | 1271 | port-only | — | — |
 | `example/menu` | port-only | pass | 1105 | port-only | — | — |
 | `example/props-and-projectiles` | port-only | pass | 1143 | port-only | — | — |
 | `example/replay` | play | pass | 1055 | match | 1730 | no reviewed outcome |
-| `example/script-and-c` | port-only | error | 1124 | port-only | — | — |
+| `example/script-and-c` | port-only | pass | 1124 | port-only | — | — |
 | `example/solar-bank` | play | pass | 741 | match | 2296 | no reviewed outcome |
 | `menu/accessory shop` | port-only | pass | 1128 | port-only | — | — |
 | `menu/collection book` | port-only | pass | 1095 | port-only | — | — |
@@ -805,187 +825,187 @@ Counts are cumulative on the C progress inventory.
 | `menu/pause/sword` | play | pass | 1132 | match | 1810 | no reviewed outcome |
 | `menu/pause/valuables` | play | pass | 1104 | match | 1774 | no reviewed outcome |
 | `menu/weapon shop` | port-only | pass | 1130 | port-only | — | — |
-| `staged/01A2` | staged-on-both | pass | 1135 | match | 2317 | no reviewed outcome |
-| `staged/0314` | staged-on-both | pass | 1095 | match | 2373 | no reviewed outcome |
-| `staged/056E` | staged-on-both | pass | 1089 | match | 2373 | no reviewed outcome |
-| `staged/05A5` | staged-on-both | pass | 1343 | match | 2317 | no reviewed outcome |
+| `staged/01A2` | staged-on-both | pass | 1135 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/0314` | staged-on-both | pass | 1095 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/056E` | staged-on-both | pass | 1089 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/05A5` | staged-on-both | pass | 1339 | match | 2317 | no reviewed outcome |
 | `staged/0866` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
 | `staged/0AC7` | staged-on-both | pass | 1238 | match | 2373 | no reviewed outcome |
-| `staged/0B50` | staged-on-both | pass | 1117 | match | 2373 | no reviewed outcome |
+| `staged/0B50` | staged-on-both | pass | 1117 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/0BFE` | port-only | hang | 0 | unavailable | — | — |
 | `staged/0E37` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/0F87` | staged-on-both | pass | 1105 | match | 2373 | no reviewed outcome |
-| `staged/12C4` | staged-on-both | pass | 1089 | match | 2373 | no reviewed outcome |
-| `staged/1488` | staged-on-both | pass | 1143 | match | 2373 | no reviewed outcome |
-| `staged/15DE` | staged-on-both | pass | 1084 | match | 2317 | no reviewed outcome |
-| `staged/162E` | staged-on-both | pass | 1113 | match | 2317 | no reviewed outcome |
+| `staged/0F87` | staged-on-both | pass | 1105 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/12C4` | staged-on-both | pass | 1089 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/1488` | staged-on-both | pass | 1143 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/15DE` | staged-on-both | pass | 1084 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/162E` | staged-on-both | pass | 1113 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/1744` | staged-on-both | pass | 1185 | match | 2317 | no reviewed outcome |
 | `staged/1745` | staged-on-both | pass | 1208 | match | 2298 | no reviewed outcome |
-| `staged/1909` | staged-on-both | pass | 1090 | match | 2373 | no reviewed outcome |
-| `staged/1C82` | staged-on-both | pass | 1087 | match | 2373 | no reviewed outcome |
-| `staged/1E93` | staged-on-both | pass | 1311 | different | — | — |
-| `staged/2388` | staged-on-both | pass | 1111 | match | 2373 | no reviewed outcome |
-| `staged/2687` | staged-on-both | pass | 1094 | match | 2373 | no reviewed outcome |
-| `staged/2734` | staged-on-both | pass | 1084 | match | 2317 | no reviewed outcome |
-| `staged/286F` | staged-on-both | pass | 1090 | match | 2373 | no reviewed outcome |
-| `staged/287D` | staged-on-both | pass | 1123 | match | 2321 | no reviewed outcome |
-| `staged/28CB` | staged-on-both | pass | 1107 | match | 2373 | no reviewed outcome |
-| `staged/2B8C` | staged-on-both | pass | 1237 | match | 2317 | no reviewed outcome |
-| `staged/2C8A` | staged-on-both | pass | 1116 | match | 2373 | no reviewed outcome |
+| `staged/1909` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/1C82` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/1E93` | staged-on-both | pass | 1306 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/2388` | staged-on-both | pass | 1111 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/2687` | staged-on-both | pass | 1094 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/2734` | staged-on-both | pass | 1084 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/286F` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/287D` | staged-on-both | pass | 1123 | match | 2321 | yes: outcome:staged-task-v1 |
+| `staged/28CB` | staged-on-both | pass | 1107 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/2B8C` | staged-on-both | pass | 1237 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/2C8A` | staged-on-both | pass | 1105 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/2D30` | staged-on-both | pass | 1295 | match | 2317 | no reviewed outcome |
-| `staged/2FA5` | staged-on-both | pass | 1089 | match | 2373 | no reviewed outcome |
+| `staged/2FA5` | staged-on-both | pass | 1089 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/30AC` | port-only | pass | 1139 | port-only | — | — |
 | `staged/33FF` | port-only | pass | 1147 | port-only | — | — |
-| `staged/34EA` | staged-on-both | pass | 1135 | match | 2370 | no reviewed outcome |
+| `staged/34EA` | staged-on-both | pass | 1135 | match | 2370 | yes: outcome:staged-task-v1 |
 | `staged/377D` | staged-on-both | pass | 1093 | match | 2373 | no reviewed outcome |
-| `staged/382F` | staged-on-both | pass | 1087 | match | 2373 | no reviewed outcome |
+| `staged/382F` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/3960` | port-only | pass | 1144 | port-only | — | — |
 | `staged/3A31` | port-only | hang | 0 | unavailable | — | — |
-| `staged/3C9F` | staged-on-both | pass | 1241 | match | 2345 | no reviewed outcome |
-| `staged/3D38` | staged-on-both | pass | 1141 | match | 2317 | no reviewed outcome |
-| `staged/3D64` | staged-on-both | pass | 1092 | match | 2373 | no reviewed outcome |
-| `staged/3D91` | staged-on-both | pass | 1087 | match | 2373 | no reviewed outcome |
-| `staged/3DB0` | staged-on-both | pass | 1090 | match | 2373 | no reviewed outcome |
-| `staged/3DF7` | staged-on-both | pass | 1116 | match | 2373 | no reviewed outcome |
-| `staged/3F74` | staged-on-both | pass | 1112 | match | 2373 | no reviewed outcome |
+| `staged/3C9F` | staged-on-both | pass | 1241 | match | 2345 | yes: outcome:staged-task-v1 |
+| `staged/3D38` | staged-on-both | pass | 1141 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/3D64` | staged-on-both | pass | 1092 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/3D91` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/3DB0` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/3DF7` | staged-on-both | pass | 1116 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/3F74` | staged-on-both | pass | 1112 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/3F99` | staged-on-both | pass | 1236 | match | 2317 | no reviewed outcome |
-| `staged/4063` | staged-on-both | pass | 1165 | match | 2317 | no reviewed outcome |
-| `staged/4383` | staged-on-both | pass | 1091 | match | 2373 | no reviewed outcome |
-| `staged/44BC` | staged-on-both | pass | 1200 | match | 2345 | no reviewed outcome |
-| `staged/472E` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/4759` | staged-on-both | pass | 1090 | match | 2373 | no reviewed outcome |
-| `staged/4963` | staged-on-both | pass | 1088 | match | 2373 | no reviewed outcome |
-| `staged/4CD8` | staged-on-both | pass | 1160 | match | 2317 | no reviewed outcome |
-| `staged/4D4D` | staged-on-both | pass | 1095 | match | 2373 | no reviewed outcome |
-| `staged/4DDF` | staged-on-both | pass | 1102 | match | 2373 | no reviewed outcome |
+| `staged/4063` | staged-on-both | pass | 1165 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/4383` | staged-on-both | pass | 1091 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/44BC` | staged-on-both | pass | 1200 | match | 2345 | yes: outcome:staged-task-v1 |
+| `staged/472E` | staged-on-both | pass | 1084 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/4759` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/4963` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/4CD8` | staged-on-both | pass | 1160 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/4D4D` | staged-on-both | pass | 1095 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/4DDF` | staged-on-both | pass | 1102 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/4E69` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/5153` | staged-on-both | pass | 1169 | match | 2317 | no reviewed outcome |
-| `staged/52BF` | staged-on-both | pass | 1130 | match | 2314 | no reviewed outcome |
-| `staged/55C2` | staged-on-both | pass | 1087 | match | 2373 | no reviewed outcome |
-| `staged/55E9` | staged-on-both | pass | 1087 | match | 2373 | no reviewed outcome |
-| `staged/5734` | staged-on-both | pass | 1094 | match | 2373 | no reviewed outcome |
-| `staged/5856` | staged-on-both | pass | 1128 | match | 2373 | no reviewed outcome |
+| `staged/5153` | staged-on-both | pass | 1169 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/52BF` | staged-on-both | pass | 1130 | match | 2314 | yes: outcome:staged-task-v1 |
+| `staged/55C2` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/55E9` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/5734` | staged-on-both | pass | 1094 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/5856` | staged-on-both | pass | 1128 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/5941` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
 | `staged/5CBB` | port-only | hang | 0 | unavailable | — | — |
 | `staged/6273` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
 | `staged/62C5` | staged-on-both | pass | 1094 | match | 2373 | no reviewed outcome |
 | `staged/648F` | port-only | hang | 0 | unavailable | — | — |
 | `staged/680E` | staged-on-both | pass | 1204 | match | 2373 | no reviewed outcome |
-| `staged/6913` | staged-on-both | pass | 1183 | different | — | — |
-| `staged/6A37` | staged-on-both | pass | 1137 | match | 2317 | no reviewed outcome |
-| `staged/70B6` | staged-on-both | pass | 1174 | match | 2317 | no reviewed outcome |
-| `staged/71BA` | staged-on-both | pass | 1085 | match | 2373 | no reviewed outcome |
-| `staged/723E` | staged-on-both | pass | 1093 | match | 2373 | no reviewed outcome |
-| `staged/7314` | staged-on-both | pass | 1095 | match | 2373 | no reviewed outcome |
-| `staged/73FE` | staged-on-both | pass | 1092 | match | 2373 | no reviewed outcome |
-| `staged/778B` | staged-on-both | pass | 1091 | match | 2373 | no reviewed outcome |
-| `staged/794C` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/7BBC` | staged-on-both | pass | 1088 | match | 2373 | no reviewed outcome |
-| `staged/7C56` | staged-on-both | pass | 1302 | match | 2317 | no reviewed outcome |
-| `staged/7C62` | staged-on-both | pass | 1090 | match | 2373 | no reviewed outcome |
-| `staged/7CA2` | staged-on-both | pass | 1148 | match | 2314 | no reviewed outcome |
-| `staged/80E2` | staged-on-both | pass | 1096 | match | 2373 | no reviewed outcome |
-| `staged/8192` | staged-on-both | pass | 1090 | match | 2373 | no reviewed outcome |
-| `staged/82B7` | staged-on-both | pass | 1088 | match | 2317 | no reviewed outcome |
+| `staged/6913` | staged-on-both | pass | 1183 | match | 2373 | no reviewed outcome |
+| `staged/6A37` | staged-on-both | pass | 1137 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/70B6` | staged-on-both | pass | 1174 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/71BA` | staged-on-both | pass | 1085 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/723E` | staged-on-both | pass | 1093 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/7314` | staged-on-both | pass | 1095 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/73FE` | staged-on-both | pass | 1092 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/778B` | staged-on-both | pass | 1091 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/794C` | staged-on-both | pass | 1084 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/7BBC` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/7C56` | staged-on-both | pass | 1302 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/7C62` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/7CA2` | staged-on-both | pass | 1148 | match | 2314 | yes: outcome:staged-task-v1 |
+| `staged/80E2` | staged-on-both | pass | 1096 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/8192` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/82B7` | staged-on-both | pass | 1088 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/8337` | staged-on-both | pass | 1151 | match | 2373 | no reviewed outcome |
-| `staged/84CF` | staged-on-both | pass | 1128 | match | 2373 | no reviewed outcome |
-| `staged/87E4` | staged-on-both | pass | 1242 | match | 2345 | no reviewed outcome |
+| `staged/84CF` | staged-on-both | pass | 1128 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/87E4` | staged-on-both | pass | 1238 | match | 2345 | no reviewed outcome |
 | `staged/8EA3` | staged-on-both | pass | 1134 | match | 2373 | no reviewed outcome |
-| `staged/8ECD` | staged-on-both | pass | 1102 | match | 2373 | no reviewed outcome |
-| `staged/8FCC` | staged-on-both | pass | 1087 | match | 2373 | no reviewed outcome |
-| `staged/9053` | staged-on-both | pass | 1091 | match | 2373 | no reviewed outcome |
-| `staged/9066` | staged-on-both | pass | 1092 | match | 2373 | no reviewed outcome |
-| `staged/917F` | staged-on-both | pass | 1137 | match | 2373 | no reviewed outcome |
-| `staged/9284` | staged-on-both | pass | 1130 | match | 2373 | no reviewed outcome |
-| `staged/92BE` | staged-on-both | pass | 1089 | match | 2317 | no reviewed outcome |
-| `staged/9519` | staged-on-both | pass | 1120 | match | 2373 | no reviewed outcome |
-| `staged/9531` | staged-on-both | pass | 1088 | match | 2373 | no reviewed outcome |
-| `staged/95A8` | staged-on-both | pass | 1089 | match | 2373 | no reviewed outcome |
-| `staged/95F8` | staged-on-both | pass | 1090 | match | 2373 | no reviewed outcome |
+| `staged/8ECD` | staged-on-both | pass | 1102 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/8FCC` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/9053` | staged-on-both | pass | 1091 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/9066` | staged-on-both | pass | 1092 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/917F` | staged-on-both | pass | 1137 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/9284` | staged-on-both | pass | 1130 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/92BE` | staged-on-both | pass | 1089 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/9519` | staged-on-both | pass | 1120 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/9531` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/95A8` | staged-on-both | pass | 1089 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/95F8` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/96CD` | port-only | hang | 0 | unavailable | — | — |
-| `staged/975E` | staged-on-both | pass | 1097 | match | 2373 | no reviewed outcome |
-| `staged/98CB` | staged-on-both | pass | 1100 | match | 2373 | no reviewed outcome |
-| `staged/98EC` | staged-on-both | pass | 1348 | match | 2317 | no reviewed outcome |
-| `staged/99CA` | staged-on-both | pass | 1093 | match | 2317 | no reviewed outcome |
-| `staged/9C24` | staged-on-both | pass | 1094 | match | 2373 | no reviewed outcome |
-| `staged/9CC2` | staged-on-both | pass | 1088 | match | 2373 | no reviewed outcome |
+| `staged/975E` | staged-on-both | pass | 1097 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/98CB` | staged-on-both | pass | 1100 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/98EC` | staged-on-both | pass | 1344 | match | 2317 | no reviewed outcome |
+| `staged/99CA` | staged-on-both | pass | 1093 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/9C24` | staged-on-both | pass | 1094 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/9CC2` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/9E8D` | staged-on-both | pass | 1218 | match | 2345 | no reviewed outcome |
-| `staged/A046` | staged-on-both | pass | 1131 | match | 2289 | no reviewed outcome |
-| `staged/A2DB` | staged-on-both | pass | 1130 | match | 2314 | no reviewed outcome |
-| `staged/A4FC` | staged-on-both | pass | 1119 | match | 2373 | no reviewed outcome |
-| `staged/A628` | staged-on-both | pass | 1092 | match | 2373 | no reviewed outcome |
+| `staged/A046` | staged-on-both | pass | 1131 | match | 2289 | yes: outcome:staged-task-v1 |
+| `staged/A2DB` | staged-on-both | pass | 1130 | match | 2314 | yes: outcome:staged-task-v1 |
+| `staged/A4FC` | staged-on-both | pass | 1117 | match | 2373 | no reviewed outcome |
+| `staged/A628` | staged-on-both | pass | 1092 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/A67B` | port-only | hang | 0 | unavailable | — | — |
-| `staged/A8CB` | staged-on-both | pass | 1134 | match | 2373 | no reviewed outcome |
-| `staged/A8F1` | staged-on-both | pass | 1092 | match | 2373 | no reviewed outcome |
-| `staged/ACE3` | staged-on-both | pass | 1088 | match | 2373 | no reviewed outcome |
-| `staged/AD03` | staged-on-both | pass | 1285 | match | 2345 | no reviewed outcome |
-| `staged/AEB2` | staged-on-both | pass | 1088 | match | 2373 | no reviewed outcome |
-| `staged/AF33` | staged-on-both | pass | 1096 | match | 2373 | no reviewed outcome |
-| `staged/B06E` | staged-on-both | pass | 1121 | match | 2373 | no reviewed outcome |
+| `staged/A8CB` | staged-on-both | pass | 1123 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/A8F1` | staged-on-both | pass | 1092 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/ACE3` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/AD03` | staged-on-both | pass | 1281 | match | 2345 | no reviewed outcome |
+| `staged/AEB2` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/AF33` | staged-on-both | pass | 1096 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/B06E` | staged-on-both | pass | 1121 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/B0BC` | port-only | hang | 0 | unavailable | — | — |
 | `staged/B164` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/B3D1` | staged-on-both | pass | 1099 | match | 2373 | no reviewed outcome |
-| `staged/B426` | staged-on-both | pass | 1201 | match | 2317 | no reviewed outcome |
-| `staged/B4B4` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/B639` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/B87B` | staged-on-both | pass | 1114 | match | 2317 | no reviewed outcome |
+| `staged/B3D1` | staged-on-both | pass | 1099 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/B426` | staged-on-both | pass | 1201 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/B4B4` | staged-on-both | pass | 1084 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/B639` | staged-on-both | pass | 1084 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/B87B` | staged-on-both | pass | 1114 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/BB34` | staged-on-both | pass | 1133 | match | 2373 | no reviewed outcome |
-| `staged/BCD2` | staged-on-both | pass | 1088 | match | 2373 | no reviewed outcome |
+| `staged/BCD2` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/BD3D` | staged-on-both | pass | 1127 | match | 2373 | no reviewed outcome |
 | `staged/BEF5` | staged-on-both | pass | 1187 | match | 2317 | no reviewed outcome |
-| `staged/C077` | staged-on-both | pass | 1311 | match | 2317 | no reviewed outcome |
+| `staged/C077` | staged-on-both | pass | 1311 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/C0B0` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/C281` | staged-on-both | pass | 1210 | match | 2289 | no reviewed outcome |
+| `staged/C281` | staged-on-both | pass | 1210 | match | 2289 | yes: outcome:staged-task-v1 |
 | `staged/C3BC` | staged-on-both | pass | 1214 | match | 2345 | no reviewed outcome |
-| `staged/C419` | staged-on-both | pass | 1087 | match | 2373 | no reviewed outcome |
-| `staged/C438` | staged-on-both | pass | 1088 | match | 2373 | no reviewed outcome |
-| `staged/C52A` | staged-on-both | pass | 1096 | match | 2373 | no reviewed outcome |
-| `staged/C60F` | staged-on-both | pass | 1087 | match | 2373 | no reviewed outcome |
-| `staged/C946` | staged-on-both | pass | 1095 | match | 2373 | no reviewed outcome |
-| `staged/CBB0` | staged-on-both | pass | 1116 | match | 2373 | no reviewed outcome |
+| `staged/C419` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/C438` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/C52A` | staged-on-both | pass | 1096 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/C60F` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/C946` | staged-on-both | pass | 1095 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/CBB0` | staged-on-both | pass | 1116 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/CC28` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/CCD3` | staged-on-both | pass | 1160 | different | — | — |
-| `staged/CF58` | staged-on-both | pass | 1095 | match | 2317 | no reviewed outcome |
-| `staged/CFD2` | staged-on-both | pass | 1095 | match | 2373 | no reviewed outcome |
-| `staged/D017` | staged-on-both | pass | 1214 | match | 2345 | no reviewed outcome |
-| `staged/D3A9` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/D459` | staged-on-both | pass | 1091 | match | 2373 | no reviewed outcome |
-| `staged/D53D` | staged-on-both | pass | 1091 | match | 2373 | no reviewed outcome |
+| `staged/CCD3` | staged-on-both | pass | 1164 | match | 2373 | no reviewed outcome |
+| `staged/CF58` | staged-on-both | pass | 1095 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/CFD2` | staged-on-both | pass | 1095 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/D017` | staged-on-both | pass | 1214 | match | 2345 | yes: outcome:staged-task-v1 |
+| `staged/D3A9` | staged-on-both | pass | 1084 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/D459` | staged-on-both | pass | 1091 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/D53D` | staged-on-both | pass | 1091 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/D854` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/D972` | staged-on-both | pass | 1216 | match | 2373 | no reviewed outcome |
-| `staged/D9D3` | staged-on-both | pass | 1089 | match | 2373 | no reviewed outcome |
-| `staged/DA0B` | staged-on-both | pass | 1167 | match | 2329 | no reviewed outcome |
-| `staged/DA0E` | staged-on-both | pass | 1126 | match | 2373 | no reviewed outcome |
-| `staged/DB8D` | staged-on-both | pass | 1170 | match | 2373 | no reviewed outcome |
-| `staged/DC21` | staged-on-both | pass | 1095 | match | 2373 | no reviewed outcome |
+| `staged/D972` | staged-on-both | pass | 1216 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/D9D3` | staged-on-both | pass | 1089 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/DA0B` | staged-on-both | pass | 1167 | match | 2329 | yes: outcome:staged-task-v1 |
+| `staged/DA0E` | staged-on-both | pass | 1126 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/DB8D` | staged-on-both | pass | 1170 | different | — | — |
+| `staged/DC21` | staged-on-both | pass | 1095 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/DFC6` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/DFDC` | staged-on-both | pass | 1258 | different | — | — |
-| `staged/E00D` | staged-on-both | pass | 1097 | match | 2373 | no reviewed outcome |
+| `staged/DFDC` | staged-on-both | pass | 1247 | match | 2373 | no reviewed outcome |
+| `staged/E00D` | staged-on-both | pass | 1097 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/E02A` | staged-on-both | pass | 1094 | match | 2373 | no reviewed outcome |
-| `staged/E02E` | staged-on-both | pass | 1150 | match | 2342 | no reviewed outcome |
-| `staged/E043` | staged-on-both | pass | 1130 | match | 2373 | no reviewed outcome |
+| `staged/E02E` | staged-on-both | pass | 1150 | match | 2342 | yes: outcome:staged-task-v1 |
+| `staged/E043` | staged-on-both | pass | 1130 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/E131` | staged-on-both | pass | 1277 | match | 2317 | no reviewed outcome |
-| `staged/E28B` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/E435` | staged-on-both | pass | 1090 | match | 2373 | no reviewed outcome |
-| `staged/E7BC` | staged-on-both | pass | 1097 | match | 2373 | no reviewed outcome |
-| `staged/E881` | staged-on-both | pass | 1203 | match | 2373 | no reviewed outcome |
-| `staged/E9D3` | staged-on-both | pass | 1111 | match | 2373 | no reviewed outcome |
-| `staged/EC71` | staged-on-both | pass | 1169 | match | 2373 | no reviewed outcome |
-| `staged/EF66` | staged-on-both | pass | 1087 | match | 2373 | no reviewed outcome |
+| `staged/E28B` | staged-on-both | pass | 1084 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/E435` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/E7BC` | staged-on-both | pass | 1097 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/E881` | staged-on-both | pass | 1200 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/E9D3` | staged-on-both | pass | 1111 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/EC71` | staged-on-both | pass | 1169 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/EF66` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/F04B` | staged-on-both | pass | 1102 | match | 2373 | no reviewed outcome |
-| `staged/F083` | staged-on-both | pass | 1142 | match | 2373 | no reviewed outcome |
-| `staged/F156` | staged-on-both | pass | 1094 | match | 2373 | no reviewed outcome |
-| `staged/F1F9` | staged-on-both | pass | 1149 | match | 2373 | no reviewed outcome |
-| `staged/F246` | staged-on-both | pass | 1118 | match | 2317 | no reviewed outcome |
-| `staged/F3E4` | staged-on-both | pass | 1090 | match | 2373 | no reviewed outcome |
-| `staged/F41A` | staged-on-both | pass | 1096 | match | 2373 | no reviewed outcome |
-| `staged/F426` | staged-on-both | pass | 1153 | match | 2373 | no reviewed outcome |
-| `staged/F5EB` | staged-on-both | pass | 1086 | match | 2373 | no reviewed outcome |
-| `staged/F639` | staged-on-both | pass | 1153 | match | 2373 | no reviewed outcome |
-| `staged/F6D3` | staged-on-both | pass | 1088 | match | 2373 | no reviewed outcome |
+| `staged/F083` | staged-on-both | pass | 1142 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/F156` | staged-on-both | pass | 1094 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/F1F9` | staged-on-both | pass | 1149 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/F246` | staged-on-both | pass | 1118 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/F3E4` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/F41A` | staged-on-both | pass | 1096 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/F426` | staged-on-both | pass | 1153 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/F5EB` | staged-on-both | pass | 1086 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/F639` | staged-on-both | pass | 1153 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/F6D3` | staged-on-both | pass | 1088 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/F836` | staged-on-both | pass | 1349 | match | 2317 | no reviewed outcome |
 | `staged/F86E` | port-only | hang | 0 | unavailable | — | — |
 | `staged/F8BE` | staged-on-both | pass | 1192 | match | 2317 | no reviewed outcome |
 | `staged/FB8C` | staged-on-both | pass | 1084 | match | 2373 | no reviewed outcome |
-| `staged/FE92` | staged-on-both | pass | 1141 | match | 2317 | no reviewed outcome |
-| `staged/FEBB` | staged-on-both | pass | 1090 | match | 2373 | no reviewed outcome |
+| `staged/FE92` | staged-on-both | pass | 1141 | match | 2317 | yes: outcome:staged-task-v1 |
+| `staged/FEBB` | staged-on-both | pass | 1090 | match | 2373 | yes: outcome:staged-task-v1 |
