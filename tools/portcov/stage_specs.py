@@ -349,4 +349,23 @@ _PX, _PY, _PZ = _PLAYER
 SPECS['pooled-actor'] = restart_spec('staged-actor-pool-v1', [
     cmd(0x2D87, n=0x7003, p=[_PX + 100, _PY, _PZ], l=1000)], sword_at(DOWN_RIGHT, 4), 300)
 
+# Field objects beside the player, then a scene restart that runs their destroy callbacks:
+# a bat flock (E534), interaction and saved-position markers at the player (an A press
+# starts their interaction), a ship wheel, a plasma cannon west of the player facing east
+# (it fires when the player is east of it within 128 in z), a damage controller where the
+# sword lands (f=1: killed when its health falls below 0), a Sword monster, a scene palette
+# fade and both Roaming Objects. Observed as live task counts (staged-tasks-v1).
+SPECS['field-object-destroys'] = restart_spec('staged-tasks-v1', [
+    chara(0xE534, 0x7010),
+    chara(0x7C62, 0x7011, p=[_PX, _PY, _PZ], s=0),
+    chara(0x4759, 0x7012, p=[_PX, _PY, _PZ], R=0),
+    chara(0x9066, 0x7013, p=[_PX, _PY, _PZ + 400]),
+    chara(0x01A2, 0x7014, p=[_PX - 400, _PY, _PZ], d=0, g=2, z=[256, 0]),
+    chara(0x55C2, 0x7015, p=[_PX + 100, _PY, _PZ], s=[32, 128, 32], l=50, f=1),
+    chara(0xDB8D, 0x7016, p=[_PX, _PY, _PZ - 500], K=6, M=512, P=[45, 2, 100, 1], t=0),
+    chara(0xE00D, 0x7017, f=0, s=0),
+    chara(0xF41A, 0x7018, p=[_PX - 200, _PY, _PZ + 200]),
+    chara(0x80E2, 0x7019, p=[_PX + 200, _PY, _PZ + 200]),
+], sword_at(DOWN_RIGHT, 2) + [[0, 30], [1, 2], [0, 120]], 360)
+
 SPECS['roaming-objects'] = roaming_spec(sword_at(DOWN_RIGHT, 3) + sword_at(UP_LEFT, 3), (100, 0), (-100, 0), 300)

@@ -339,6 +339,18 @@ export const sceneObservers = {
     ]),
     { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
   ],
+  // Live task counts of staged objects, found by destroy callback in their task lists, and
+  // the interaction and saved-position markers' state frame (0 after each state change).
+  'staged-tasks-v1': [
+    scene,
+    ...[['batFlock', 11, 0x080110e8], ['interactionMarker', 9, 0x08053ac4], ['savedPositionMarker', 9, 0x0805400c],
+      ['shipWheel', 11, 0x081c49dc], ['plasmaCannon', 8, 0x0820f824], ['damageController', 8, 0x0800c954],
+      ['sword', 8, 0x080f6718], ['paletteFade', 11, 0x081c0604], ['roamingA', 8, 0x08063c88],
+      ['roamingB', 8, 0x08064314]].map(([name, list, destroy]) => (
+      { name, taskCount: [list, destroy], bytes: 1, read: 'readUInt8' })),
+    { name: 'interactionHeight', task: [9, 0x08053ac4], offset: 0x104, bytes: 2, read: 'readUInt16LE' },
+    { name: 'savedPositionHeight', task: [9, 0x0805400c], offset: 0xb8, bytes: 2, read: 'readUInt16LE' },
+  ],
   // The actor pool (gActorPoolManager 020000D8, src/scene/actor/actor_pool/actor_pool.c) and
   // its newest pooled actor (manager->head +0x28), e.g. a controller from Actor_CreateControllerFromScript
   // (2D87): the manager's tick count, and the head actor's health, max health, state and action.
