@@ -251,7 +251,13 @@ It reused three checkpoint measurements from an 11.5-second probe and
 shared replays for ten duplicate recipe labels. Rebuilding all five
 strict reports from cache took 6.4 seconds.
 
+On 2026-12-06 the 686-recipe cold rebuild took 61 minutes with `-j2` under
+`nice`, a fully cached one 9 seconds. ROM harness runs are cached
+separately by their exact inputs (`romcache.mjs`), so after a port rebuild
+that leaves observations unchanged only the port side replays: 14.1
+minutes for the same corpus, with byte-identical reports.
+
 ```sh
 build/venv/bin/python -m unittest discover -s tools/portcov
-node --test tools/portcov/measure.test.mjs tools/portcov/replay.test.mjs
+node --test tools/portcov/measure.test.mjs tools/portcov/replay.test.mjs tools/portcov/movie_outcome.test.mjs tools/portcov/romcache.test.mjs
 ```
