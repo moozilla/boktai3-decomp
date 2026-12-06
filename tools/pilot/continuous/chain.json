@@ -1237,5 +1237,15 @@
       "coverage": 3844,
       "at": "2026-12-06T23:14:00.808Z"
     }
+  ],
+  "fullChecks": [
+    {
+      "poll": 195664,
+      "frame": 195692,
+      "match": true,
+      "seconds": 180,
+      "at": "2026-12-06T23:49:56.343Z",
+      "chainedRomState": "none"
+    }
   ]
 }
