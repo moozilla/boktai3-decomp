@@ -1,0 +1,299 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   812
+  ],
+  [
+   144,
+   1
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   0,
+   40
+  ],
+  [
+   144,
+   1
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   0,
+   40
+  ],
+  [
+   0,
+   30
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   0,
+   120
+  ],
+  [
+   0,
+   200
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 2199,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6a0699060634e5061070006d1806990606627c0611705a7001800601000101860c5273c1006d180699060659470612705a7001800601000101860c5252c1006d150699060666900613705a7001800601000101160e006d2106990606a2010614705a7001f00401000101860c5264c15267c3557a010001c1006d2206990606c2550615705a7001e40601000101860c5673e1018000e1526cf35266c2006d28069906068ddb0616705a7001800601000101920a524bc7544d0100025750eec3016400c25274c1006d10069906060de00617705266c15273c1006d15069906061af40618705a7001b805010001014e0d006d1506990606e2800619705a70014807010001014e0d0000"
+  },
+  {
+   "afterTick": 2559,
+   "op": "runblock",
+   "address": 33799432,
+   "bytes": "643ce4000000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-tasks-v1",
+  "samples": [
+   {
+    "tick": 2199,
+    "scene": 5846,
+    "batFlock": 0,
+    "interactionMarker": 0,
+    "savedPositionMarker": 0,
+    "shipWheel": 0,
+    "plasmaCannon": 0,
+    "damageController": 0,
+    "sword": 0,
+    "paletteFade": 0,
+    "roamingA": 0,
+    "roamingB": 0,
+    "interactionHeight": 0,
+    "savedPositionHeight": 0
+   },
+   {
+    "tick": 2200,
+    "scene": 5846,
+    "batFlock": 1,
+    "interactionMarker": 1,
+    "savedPositionMarker": 1,
+    "shipWheel": 1,
+    "plasmaCannon": 1,
+    "damageController": 1,
+    "sword": 1,
+    "paletteFade": 1,
+    "roamingA": 1,
+    "roamingB": 1,
+    "interactionHeight": 0,
+    "savedPositionHeight": 0
+   },
+   {
+    "tick": 2229,
+    "scene": 5846,
+    "batFlock": 1,
+    "interactionMarker": 1,
+    "savedPositionMarker": 1,
+    "shipWheel": 1,
+    "plasmaCannon": 1,
+    "damageController": 0,
+    "sword": 1,
+    "paletteFade": 1,
+    "roamingA": 1,
+    "roamingB": 1,
+    "interactionHeight": 24,
+    "savedPositionHeight": 24
+   },
+   {
+    "tick": 2259,
+    "scene": 5846,
+    "batFlock": 1,
+    "interactionMarker": 1,
+    "savedPositionMarker": 1,
+    "shipWheel": 1,
+    "plasmaCannon": 1,
+    "damageController": 0,
+    "sword": 1,
+    "paletteFade": 1,
+    "roamingA": 1,
+    "roamingB": 1,
+    "interactionHeight": 24,
+    "savedPositionHeight": 24
+   },
+   {
+    "tick": 2289,
+    "scene": 5846,
+    "batFlock": 1,
+    "interactionMarker": 1,
+    "savedPositionMarker": 1,
+    "shipWheel": 1,
+    "plasmaCannon": 1,
+    "damageController": 0,
+    "sword": 1,
+    "paletteFade": 1,
+    "roamingA": 1,
+    "roamingB": 1,
+    "interactionHeight": 24,
+    "savedPositionHeight": 24
+   },
+   {
+    "tick": 2319,
+    "scene": 5846,
+    "batFlock": 1,
+    "interactionMarker": 1,
+    "savedPositionMarker": 1,
+    "shipWheel": 1,
+    "plasmaCannon": 1,
+    "damageController": 0,
+    "sword": 1,
+    "paletteFade": 1,
+    "roamingA": 1,
+    "roamingB": 1,
+    "interactionHeight": 22,
+    "savedPositionHeight": 22
+   },
+   {
+    "tick": 2349,
+    "scene": 5846,
+    "batFlock": 1,
+    "interactionMarker": 1,
+    "savedPositionMarker": 1,
+    "shipWheel": 1,
+    "plasmaCannon": 1,
+    "damageController": 0,
+    "sword": 1,
+    "paletteFade": 1,
+    "roamingA": 1,
+    "roamingB": 1,
+    "interactionHeight": 0,
+    "savedPositionHeight": 0
+   },
+   {
+    "tick": 2379,
+    "scene": 5846,
+    "batFlock": 1,
+    "interactionMarker": 1,
+    "savedPositionMarker": 1,
+    "shipWheel": 1,
+    "plasmaCannon": 1,
+    "damageController": 0,
+    "sword": 1,
+    "paletteFade": 1,
+    "roamingA": 1,
+    "roamingB": 1,
+    "interactionHeight": 0,
+    "savedPositionHeight": 0
+   },
+   {
+    "tick": 2409,
+    "scene": 5846,
+    "batFlock": 1,
+    "interactionMarker": 1,
+    "savedPositionMarker": 1,
+    "shipWheel": 1,
+    "plasmaCannon": 1,
+    "damageController": 0,
+    "sword": 1,
+    "paletteFade": 1,
+    "roamingA": 1,
+    "roamingB": 1,
+    "interactionHeight": 0,
+    "savedPositionHeight": 0
+   },
+   {
+    "tick": 2560,
+    "scene": 5846,
+    "batFlock": 1,
+    "interactionMarker": 1,
+    "savedPositionMarker": 1,
+    "shipWheel": 1,
+    "plasmaCannon": 1,
+    "damageController": 0,
+    "sword": 1,
+    "paletteFade": 1,
+    "roamingA": 1,
+    "roamingB": 1,
+    "interactionHeight": 0,
+    "savedPositionHeight": 0
+   },
+   {
+    "tick": 2638,
+    "scene": 5931,
+    "batFlock": 0,
+    "interactionMarker": 0,
+    "savedPositionMarker": 0,
+    "shipWheel": 0,
+    "plasmaCannon": 0,
+    "damageController": 0,
+    "sword": 0,
+    "paletteFade": 0,
+    "roamingA": 0,
+    "roamingB": 0,
+    "interactionHeight": 0,
+    "savedPositionHeight": 0
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

@@ -272,6 +272,14 @@ SPECS['otenko-interaction'] = {
     'tail': 60,
 }
 
+# The same child with input after the player takes input (settle 800): a one-frame tap of each
+# direction (the facing TutorialOtenko_TryInteraction compares with gGameState+0x85E), then A.
+SPECS['otenko-interaction-input'] = {
+    **SPECS['otenko-interaction'], 'settle': 800,
+    'steps': [{**SPECS['otenko-interaction']['steps'][0], 'observe': [1, 30, 100, 200, 300]}],
+    'input': [r for d in (64, 16, 128, 32, 80, 144, 96, 160) for r in ([d, 1], [0, 5], [1, 2], [0, 30])],
+}
+
 # Not staged: Engine_SoftResetFromScript (138E). On the port the block traps
 # ('unreachable') inside System_ShutdownAndSoftReset; see notes/staged-frontier_2026-12-06.md.
 
@@ -292,7 +300,157 @@ def _actor_spec(key, strikes=_STRIKES, **kw):
             'input': strikes, 'tail': 120}
 
 
-# Not yet a recipe: in bank 0063's room the player does not move on input (the position is
-# unchanged after the strikes), and a created Roaming Object (F41A) is in no projection
-# family. Actor-hit recipes need a save where the player is free and an actor the
-# projection lists (see notes/staged-frontier_2026-12-06.md).
+# Correction (2026-12-06, second pass): the player in bank 0063's room does move on input,
+# but only from about 700 polls after it appears (input before that is ignored; the earlier
+# strikes came at 120). Specs with input use 'settle': 800. Objects the projection does not
+# list are observed through task and pointer-chain observer fields (scene_observers.mjs).
+
+# Engine command E43C (Script_RestartScene): reloads the room, which kills every task.
+RESTART = 0xE43C
+
+
+# Pad masks: the pilot's direction table (tools/pilot/pilot.mjs): +x is down+right, -x up+left.
+DOWN_RIGHT, UP_LEFT, B = 128 | 16, 64 | 32, 2
+
+
+def sword_at(direction, count):
+    """Face `direction` for one frame, then B for two, then rest 40 frames; `count` times."""
+    return [[direction, 1], [B, 2], [0, 40]] * count
+
+
+def restart_spec(observer, create, strikes, restart_after, observe=(1, 30, 60, 90, 120, 150, 180, 210)):
+    """Blocks `create` beside the player, controller input `strikes` after them, then a
+    scene restart (Script_RestartScene) that kills every task (the objects' destroy
+    callbacks). The close is the restarted room (scene 5931) with the objects gone."""
+    return {
+        'checkpoint': QUIET, 'observer': observer, 'inputAfter': 0, 'settle': 800,
+        'steps': [
+            {'block': create, 'observe': list(observe)},
+            {'after': restart_after, 'block': [g.Cmd(RESTART)], 'observe': [1]},
+        ],
+        'input': strikes, 'tail': 200,
+    }
+
+
+_PX, _PY, _PZ = _PLAYER
+# The pooled actor controller (2D87, Actor_CreateControllerFromScript) 100 units east of the
+# player with 40 HP: it tracks the player and fires motion-pool shots; four sword strikes.
+SPECS['pooled-actor'] = restart_spec('staged-actor-pool-v1', [
+    cmd(0x2D87, n=0x7003, p=[_PX + 100, _PY, _PZ], l=1000)], sword_at(DOWN_RIGHT, 4), 300)
+
+# Field objects beside the player, then a scene restart that runs their destroy callbacks:
+# a bat flock (E534), interaction and saved-position markers at the player (an A press
+# starts their interaction), a ship wheel, a plasma cannon west of the player facing east
+# (it fires when the player is east of it within 128 in z), a damage controller where the
+# sword lands (f=1: killed when its health falls below 0), a Sword monster, a scene palette
+# fade and both Roaming Objects. Observed as live task counts (staged-tasks-v1).
+SPECS['field-object-destroys'] = restart_spec('staged-tasks-v1', [
+    chara(0xE534, 0x7010),
+    chara(0x7C62, 0x7011, p=[_PX, _PY, _PZ], s=0),
+    chara(0x4759, 0x7012, p=[_PX, _PY, _PZ], R=0),
+    chara(0x9066, 0x7013, p=[_PX, _PY, _PZ + 400]),
+    chara(0x01A2, 0x7014, p=[_PX - 400, _PY, _PZ], d=0, g=2, z=[256, 0]),
+    chara(0x55C2, 0x7015, p=[_PX + 100, _PY, _PZ], s=[32, 128, 32], l=50, f=1),
+    chara(0xDB8D, 0x7016, p=[_PX, _PY, _PZ - 500], K=6, M=512, P=[45, 2, 100, 1], t=0),
+    chara(0xE00D, 0x7017, f=0, s=0),
+    chara(0xF41A, 0x7018, p=[_PX - 200, _PY, _PZ + 200]),
+    chara(0x80E2, 0x7019, p=[_PX + 200, _PY, _PZ + 200]),
+], sword_at(DOWN_RIGHT, 2) + [[0, 30], [1, 2], [0, 120]], 360)
+
+# Effect and monster tasks, then a scene restart: numeric overlay, clock events (window 60,
+# no procedure), palette frames, a scene effect queue, a scene message sprite, an Ooze and a
+# Poison Hand away from the player, a scrolling background and the shadow registry.
+def catalog_options(key):
+    """The keyword options of the first shipped `chara` call of KEY in tools/testbench/catalog.json,
+    as gclasm operands (procedure, hash and text references kept)."""
+    import json
+    from pathlib import Path
+    entries = json.loads((Path(__file__).resolve().parent.parent / 'testbench/catalog.json').read_text())['entries']
+    entry = next(e for e in entries if e['key'] == f'{key:04X}')
+    options = (entry['recipes'] or [{}])[0].get('options') or {}
+
+    def operand(v):
+        if isinstance(v, dict):
+            kind, value = next(iter(v.items()))
+            return {'proc': g.Proc, 'hash': g.Hash, 'text': g.Text}[kind](value)
+        return v
+    return {k: [operand(v) for v in vs] for k, vs in options.items()}
+
+
+def monster_spec(key, strikes, at=(150, 0), restart_after=None, observe=(1, 60, 120, 180, 240, 300), **extra):
+    """A monster (room actor, listed with HP by the projection) created with its first shipped
+    options east of the player, then sword strikes; the close is the projection's actor list
+    (HP, position, removal). With restart_after, a scene restart ends the room after the fight."""
+    kw = {**catalog_options(key), **extra, 'p': [_PX + at[0], _PY, _PZ + at[1]]}
+    steps = [{'block': [chara(key, 0x7030, **kw)], 'observe': list(observe)}]
+    if restart_after:
+        steps.append({'after': restart_after, 'block': [g.Cmd(RESTART)], 'observe': [1]})
+    return {'checkpoint': QUIET, 'expect': 'actors', 'inputAfter': 0, 'settle': 800,
+            'steps': steps, 'input': strikes, 'tail': 120}
+
+
+SPECS['effect-object-destroys'] =restart_spec('staged-tasks-b-v1', [
+    chara(0x95F8, 0x7020, f=0, p=0),
+    chara(0xACE3, 0x7021, d=60, p=0),
+    chara(0xD9D3, 0x7022),
+    chara(0x382F, 0x7023, b=[10, 1], r=[40, 5], s=[60, 10]),
+    chara(0x1909, 0x7024, p=[_PX, _PY + 200, _PZ + 300]),
+    chara(0xDA0E, 0x7025, p=[_PX - 400, _PY, _PZ + 300]),
+    chara(0xFE92, 0x7026, p=[_PX + 400, _PY, _PZ + 300], d=0, g=2, z=[256, 0]),
+    chara(0x9053, 0x7027),
+    chara(0x73FE, 0x7028, n=5, m=1, p=[_PX, _PY, _PZ + 100]),
+], sword_at(DOWN_RIGHT, 1), 300)
+
+# Not recipes: Mummy, Ghoul and Skeleton created with their first shipped options 150 east of
+# the player stay idle (projection room:1/4/5, the player's life unchanged) through ten sword
+# strikes and enter no frontier function; monster fights need their room's route and scene
+# setup (the frontier lists them as "near a save").
+
+# Sound, palette, solar and camera commands, each checked 1 and 20 polls later through the
+# IWRAM state they change (staged-sound-camera-v1). The camera commands track and pan to a
+# Roaming Object (body id = its chara name) 300 east of the player.
+SPECS['sound-camera-commands'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-sound-camera-v1',
+    'steps': [
+        {'block': [cmd(0x4B57), cmd(0x6487, t=30)], 'observe': [1, 20]},      # Solar_EnableControlFlag, grayscale 30
+        {'after': 30, 'block': [cmd(0x4B39), cmd(0x686E)], 'observe': [1, 20]},  # Solar_DisableControlFlag, Palette_ClearGrayscale
+        {'after': 30, 'block': [cmd(0x3ED0, v=32)], 'observe': [1, 20]},      # Sound_SetPlayer10VolumeFromScript
+        {'after': 30, 'block': [cmd(0x4CBB, f=8)], 'observe': [1, 20]},       # Sound_PauseChannel12FromScript
+        {'after': 30, 'block': [cmd(0x4ED4, f=4), cmd(0x3EA2, f=4)], 'observe': [1, 20]},  # fade in channels 10, 12
+        {'after': 30, 'block': [cmd(0xE6CA)], 'observe': [1, 20]},            # Sound_ResumePersistentSongsFromScript
+        {'after': 30, 'block': [chara(0xF41A, 0x7040, p=[_PX + 300, _PY, _PZ]),
+                                cmd(0x619C, n=0x7040, o=[0, 0, 0])], 'observe': [1, 20]},  # track the object
+        {'after': 30, 'block': [cmd(0xC15E, f=30, n=0x7040, o=[0, 0, 0])], 'observe': [1, 20]},  # pan to it
+        {'after': 40, 'block': [cmd(0x75B7)], 'observe': [1, 20]},            # Camera_ClearSwayCounter
+    ],
+    'tail': 60,
+}
+
+# The debug script selector (8D5C, ScriptSelector_CreateTask): `-s` lists (value, procedure)
+# pairs; Down moves the selection, A calls the selected procedure and kills the task. The
+# block first sets the script-local flags r700[0xf0]:t2 and r700[0x2ad]:t2; entry 1 is
+# procedure 3047 (clears r700[0xf0]), entry 0 procedure 3048 (clears r700[0x2ad]). Down, then
+# A; a later block reads both flags back: result1 = 0x100 + flag 0xf0, result2 = 0x100 + flag 0x2ad.
+SPECS['script-selector'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-selector-v1',
+    'settle': 800,
+    'inputAfter': 0,
+    'steps': [
+        {'block': [g.Set(g.r700(0xF0), 1), g.Set(g.r700(0x2AD), 1), g.Set(slot(0), 0x55),
+                   cmd(0x8D5C, s=[0x11, g.Proc(3048), 0x22, g.Proc(3047)])], 'observe': [1, 20, 40]},
+        {'after': 90, 'block': [g.Set(slot(1), g.r700(0xF0), 0x100, '+'),
+                                g.Set(slot(2), g.r700(0x2AD), 0x100, '+')], 'observe': [1]},
+    ],
+    'input': [[0, 10], [128, 2], [0, 20], [1, 2], [0, 30]],
+    'tail': 60,
+}
+
+# Not a recipe: Password_DecodeWordList (C673) takes `-c` the glyph table and `-n` the name
+# table as text references (the shipped password menu passes text 9513 and 9514 to
+# PasswordMenu_SetParametersFromScript as -P/-N) and `-d` a first text; it decodes texts
+# d..d+7753 (0x1E49) and writes gGameState->playerName only for one that decodes. With d = 1
+# (port probe) no text passes the 24-glyph length check, so nothing observable changes and
+# only the wrapper is entered; a recipe needs a valid password text, which no shipped text is.
+

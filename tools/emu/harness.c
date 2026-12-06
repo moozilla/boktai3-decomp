@@ -35,7 +35,10 @@
 //                       Samples can differ from tick in the stack written by PUSH.
 //   tickdump NAME TICKS ADDR:LEN[,ADDR+OFFSET:LEN,...]  append the regions to OUTDIR/NAME.bin at the
 //                       entry to each selected tick (decimal FROM:TO, end exclusive, or a comma-separated list).
-//                       ADDR+OFFSET follows a RAM pointer.
+//                       ADDR+OFFSET follows a RAM pointer; ADDR+O1+O2[+O3]:LEN follows a chain
+//                       (each intermediate word read at pointer+Oi). task:L:D+O:LEN reads the first
+//                       live task in gTaskLists[L] whose destroy callback is D (Thumb bit ignored);
+//                       taskn:L:D:LEN writes the count of those tasks. Absent or broken: zeros.
 //                       "keyinput" reads the current KEYINPUT halfword through the bus.
 //   (env BOKTAI3_KEY_TICK_PC=hex enables keypad-load counting during untraced frames)
 //   holdt KEYS N        hold keys (NONE for none) until ADDR has run N more times:
@@ -408,7 +411,14 @@ static int until_hit;
 static long tickdump_from = -1, tickdump_to = -1;
 static long tickdump_ticks[256]; // at most 256 decimal tokens can fit on a script line
 static size_t tickdump_count, tickdump_index;
-static struct { uint32_t addr, offset, len; int indirect, keyinput; } tickdump_r[32];
+static struct {
+	uint32_t addr, offset, len;
+	int indirect, keyinput;
+	uint32_t chain[3]; // offsets before `offset` for a pointer chain
+	int depth;         // number of entries in chain
+	int task;          // 1: first matching task + offset, 2: matching task count
+	uint32_t list, destroy;
+} tickdump_r[32];
 static int tickdump_n;
 static FILE* tickdump_f;
 
@@ -458,10 +468,30 @@ static void tickdump_hit(void) {
 		}
 		uint32_t addr = tickdump_r[r].addr, len = tickdump_r[r].len;
 		int readable = 1;
-		if (tickdump_r[r].indirect) {
+		if (tickdump_r[r].task) {
+			uint32_t found = 0, count = 0, seen = 0;
+			for (uint32_t t = core->rawRead32(core, 0x03005280 + tickdump_r[r].list * 8, -1); t;
+			     t = core->rawRead32(core, t + 4, -1)) {
+				if (++seen > 1024 || !tickdump_ram(t, 0x14)) { found = 0; count = 0; break; }
+				if (core->rawRead16(core, t + 0x12, -1) & 1) continue;
+				if ((core->rawRead32(core, t + 0xc, -1) & ~1u) != tickdump_r[r].destroy) continue;
+				if (!count++) found = t;
+			}
+			if (tickdump_r[r].task == 2) {
+				for (uint32_t i = 0; i < len; ++i) fputc(i < 4 ? (count >> (8 * i)) & 0xff : 0, tickdump_f);
+				continue;
+			}
+			addr = found + tickdump_r[r].offset;
+			readable = found && tickdump_ram(addr, len);
+		} else if (tickdump_r[r].indirect) {
 			uint32_t ptr = core->rawRead32(core, addr, -1);
+			for (int d = 0; d < tickdump_r[r].depth && readable; ++d) {
+				uint32_t at = ptr + tickdump_r[r].chain[d];
+				readable = tickdump_ram(ptr, 1) && at >= ptr && tickdump_ram(at, 4) && !(at & 3);
+				if (readable) ptr = core->rawRead32(core, at, -1);
+			}
 			addr = ptr + tickdump_r[r].offset;
-			readable = tickdump_ram(ptr, 1) && addr >= ptr && tickdump_ram(addr, len);
+			readable = readable && tickdump_ram(ptr, 1) && addr >= ptr && tickdump_ram(addr, len);
 		}
 		for (uint32_t i = 0; i < len; ++i)
 			fputc(readable ? core->rawRead8(core, addr + i, -1) : 0, tickdump_f);
@@ -1164,11 +1194,25 @@ int main(int argc, char** argv) {
 			}
 			tickdump_n = 0;
 			for (char* t = strtok(NULL, ", \t\r\n"); t; t = strtok(NULL, ", \t\r\n")) {
-				unsigned addr = 0, offset = 0, len = 2;
-				int indirect = 0, end = 0;
+				unsigned addr = 0, offset = 0, len = 2, o[4] = {0}, list = 0, destroy = 0;
+				int indirect = 0, end = 0, depth = 0, task = 0;
 				int keyinput = !strcmp(t, "keyinput");
 				if (keyinput) {
 					end = sizeof("keyinput") - 1;
+				} else if (!strncmp(t, "taskn:", 6)) {
+					task = 2;
+					if (sscanf(t, "taskn:%x:%x:%x%n", &list, &destroy, &len, &end) != 3 || list > 15 || len > 4)
+						end = 0;
+				} else if (!strncmp(t, "task:", 5)) {
+					task = 1;
+					if (sscanf(t, "task:%x:%x+%x:%x%n", &list, &destroy, &offset, &len, &end) != 4 || list > 15)
+						end = 0;
+				} else if (sscanf(t, "%x+%x+%x+%x+%x:%x%n", &addr, &o[0], &o[1], &o[2], &o[3], &len, &end) == 6) {
+					indirect = 1, depth = 3, offset = o[3];
+				} else if (sscanf(t, "%x+%x+%x+%x:%x%n", &addr, &o[0], &o[1], &o[2], &len, &end) == 5) {
+					indirect = 1, depth = 2, offset = o[2];
+				} else if (sscanf(t, "%x+%x+%x:%x%n", &addr, &o[0], &o[1], &len, &end) == 4) {
+					indirect = 1, depth = 1, offset = o[1];
 				} else {
 					indirect = sscanf(t, "%x+%x:%x%n", &addr, &offset, &len, &end) == 3;
 					if (!indirect && sscanf(t, "%x:%x%n", &addr, &len, &end) != 2) end = 0;
@@ -1182,6 +1226,11 @@ int main(int argc, char** argv) {
 				tickdump_r[tickdump_n].offset = offset;
 				tickdump_r[tickdump_n].len = len;
 				tickdump_r[tickdump_n].keyinput = keyinput;
+				tickdump_r[tickdump_n].depth = depth;
+				for (int d = 0; d < depth; ++d) tickdump_r[tickdump_n].chain[d] = o[d];
+				tickdump_r[tickdump_n].task = task;
+				tickdump_r[tickdump_n].list = list;
+				tickdump_r[tickdump_n].destroy = destroy & ~1u;
 				tickdump_r[tickdump_n++].indirect = indirect;
 			}
 			if (!tickdump_n) { fprintf(stderr, "tickdump needs at least one region\n"); return 1; }

@@ -10,7 +10,7 @@ import { openSession } from '../../port/agent/session.mjs';
 import { clock, lux } from '../autopilot/lib/rom.mjs';
 import { monitor } from './measure.mjs';
 import { describeSample, sampleSize } from './projection.mjs';
-import { GAME_STATE, sceneObservers } from './scene_observers.mjs';
+import { GAME_STATE, isCustomField, readCustomField, sceneObservers } from './scene_observers.mjs';
 
 setFlagsFromString('--wasm-enforce-bounds-checks');
 
@@ -19,7 +19,12 @@ const source = job.movie;
 const movie = source.keyRuns.flatMap(([key, count]) => Array(count).fill(key));
 const layout = job.observer ? sceneObservers[job.observer] : [];
 const ram = (memory, address, bytes) => address >= 0x02000000 && address + bytes <= 0x02040000;
-function read(memory, { base = GAME_STATE, offset, bytes, read: kind, pointer }) {
+function read(memory, field) {
+  const { base = GAME_STATE, offset, bytes, read: kind, pointer } = field;
+  if (isCustomField(field)) {
+    const raw = readCustomField(memory, field);
+    return /Int/.test(kind) && !/UInt/.test(kind) ? (raw << (32 - 8 * bytes)) >> (32 - 8 * bytes) : raw;
+  }
   if (pointer) return memory.getUint32(pointer, true) ? 1 : 0;
   const owner = memory.getUint32(base, true);
   if (!ram(memory, owner + offset, bytes)) return null;

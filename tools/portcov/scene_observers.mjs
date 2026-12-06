@@ -18,6 +18,61 @@ const PLAYER0 = 0x02000580; // gPlayers[0]
 const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
 const MODE_MENU = 0x030052d8; // gTaskLists[11].head, as tools/portcov/lane9_observe.mjs reads it
 export const INPUT = 0x08219b24;
+const TASK_LISTS = 0x03005280; // gTaskLists[n]: head at +8n; a task links next at +4, flags at +0x12
+
+// Observer fields that do not hang off one fixed base pointer. Both engines read them the same
+// way (the ROM through the harness's tickdump regions `A+O1+..+On:LEN`, `task:L:D+O:LEN` and
+// `taskn:L:D:LEN`), and both write zeros when a link is absent or outside RAM:
+//   chain: [address, o1, ..., on]  word at address, then the word at pointer+oi for each but the
+//                                  last offset, then the field at pointer+on
+//   task: [list, destroy], offset  the first live task in gTaskLists[list] whose destroy
+//                                  callback is `destroy`, field at task+offset
+//   taskCount: [list, destroy]     how many such tasks are live
+//   at: address                    a field at a fixed address (IWRAM globals such as gActiveCamera)
+const inRam = (address, bytes) => (address >= 0x02000000 && address + bytes <= 0x02040000) ||
+  (address >= 0x03000000 && address + bytes <= 0x03008000);
+export function isCustomField(field) {
+  return Boolean(field.at !== undefined || field.chain || field.task || field.taskCount);
+}
+export function customRegion({ at, chain, task, taskCount, offset, bytes }) {
+  const hex = v => v.toString(16);
+  if (at !== undefined) return `${hex(at)}:${hex(bytes)}`;
+  if (chain) return `${chain.map(hex).join('+')}:${hex(bytes)}`;
+  if (task) return `task:${hex(task[0])}:${hex(task[1])}+${hex(offset)}:${hex(bytes)}`;
+  return `taskn:${hex(taskCount[0])}:${hex(taskCount[1])}:${hex(bytes)}`;
+}
+function findTasks(memory, list, destroy) {
+  const found = [];
+  let seen = 0;
+  for (let t = memory.getUint32(TASK_LISTS + list * 8, true); t; t = memory.getUint32(t + 4, true)) {
+    if (++seen > 1024 || !inRam(t, 0x14)) return [];
+    if (memory.getUint16(t + 0x12, true) & 1) continue;
+    if (((memory.getUint32(t + 0xc, true) & ~1) >>> 0) === ((destroy & ~1) >>> 0)) found.push(t);
+  }
+  return found;
+}
+// The raw unsigned value of a custom field on the port, as the harness writes it.
+export function readCustomField(memory, { at, chain, task, taskCount, offset, bytes }) {
+  const get = a => bytes === 4 ? memory.getUint32(a, true) : bytes === 2 ? memory.getUint16(a, true) : memory.getUint8(a);
+  if (at !== undefined) return get(at);
+  if (taskCount) return Math.min(findTasks(memory, ...taskCount).length, 2 ** (bytes * 8) - 1);
+  let address;
+  if (task) {
+    const [t] = findTasks(memory, ...task);
+    if (!t) return 0;
+    address = t + offset;
+  } else {
+    let pointer = memory.getUint32(chain[0], true);
+    for (const o of chain.slice(1, -1)) {
+      const at = pointer + o;
+      if (!inRam(pointer, 1) || !inRam(at, 4) || at & 3) return 0;
+      pointer = memory.getUint32(at, true);
+    }
+    if (!inRam(pointer, 1)) return 0;
+    address = pointer + chain[chain.length - 1];
+  }
+  return inRam(address, bytes) ? get(address) : 0;
+}
 export const ramSizes = new Map([
   [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
   [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4], [BIKE_SHOT_POOL, 0x1c8], [BIKE_MINE_POOL, 0x1c8],
@@ -251,6 +306,17 @@ export const sceneObservers = {
   ],
   // Scene and story only, for a staged command that leaves the room (a soft reset).
   'staged-scene-v1': [scene, story, entrance],
+  // The debug script selector (src/script/script_selector.c, gTaskLists[4], no destroy
+  // callback): selected index, value and procedure; result0-2 (staged block results: the
+  // script-local flags its procedures clear, read back by a later block).
+  'staged-selector-v1': [
+    scene,
+    { name: 'selectorIndex', task: [4, 0], offset: 0x24, bytes: 4, read: 'readInt32LE' },
+    { name: 'selectorValue', task: [4, 0], offset: 0x1c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'selectorScript', task: [4, 0], offset: 0x20, bytes: 4, read: 'readUInt32LE' },
+    ...Array.from({ length: 3 }, (_, n) => (
+      { name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
+  ],
   // The field message window (gMessageWindow) that MessageWindow_* script setters change.
   'staged-message-window-v1': [
     scene,
@@ -263,6 +329,29 @@ export const sceneObservers = {
     ...Array.from({ length: 4 }, (_, n) => (
       { name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
   ],
+  // IWRAM state of the sound, palette, solar and camera script commands: the songs in music
+  // slots 10 and 12 (gMusicSlotSongs 03005470), their m4a players (gMPlayTable entries 10 and
+  // 12: status and fade counters; track 0's volX), gGrayscaleControl, gSolarControlFlag, and
+  // gActiveCamera's target, position mode and timer, bounds mode and x position.
+  'staged-sound-camera-v1': [
+    scene,
+    { name: 'song10', at: 0x03005470 + 20, bytes: 2, read: 'readUInt16LE' },
+    { name: 'song12', at: 0x03005470 + 24, bytes: 2, read: 'readUInt16LE' },
+    ...[['10', 0x03006860], ['12', 0x03006960]].flatMap(([n, info]) => [
+      { name: `status${n}`, at: info + 4, bytes: 4, read: 'readUInt32LE' },
+      { name: `fadeOI${n}`, at: info + 0x24, bytes: 2, read: 'readUInt16LE' },
+      { name: `fadeOC${n}`, at: info + 0x26, bytes: 2, read: 'readUInt16LE' },
+      { name: `fadeOV${n}`, at: info + 0x28, bytes: 2, read: 'readUInt16LE' },
+    ]),
+    { name: 'volX10', at: 0x03002610 + 0x13, bytes: 1, read: 'readUInt8' },
+    { name: 'grayscale', at: 0x030051e4, bytes: 4, read: 'readInt32LE' },
+    { name: 'solarControl', at: 0x030054b4, bytes: 2, read: 'readUInt16LE' },
+    { name: 'cameraTarget', chain: [0x03005420, 0x7c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'cameraMode', chain: [0x03005420, 0x68], bytes: 2, read: 'readUInt16LE' },
+    { name: 'cameraTimer', chain: [0x03005420, 0x6a], bytes: 2, read: 'readUInt16LE' },
+    { name: 'cameraBounds', chain: [0x03005420, 0x8c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'cameraX', chain: [0x03005420, 0x6c], bytes: 2, read: 'readInt16LE' },
+  ],
   'staged-player-cue-v1': [
     scene,
     { name: 'facing', base: PLAYER0, offset: 0x3a4, bytes: 1, read: 'readUInt8' },
@@ -272,6 +361,41 @@ export const sceneObservers = {
     { name: 'scriptStatus1', base: PLAYER0, offset: 0x532, bytes: 2, read: 'readUInt16LE' },
     { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
     { name: 'result1', base: SCRIPT_LOCALS, offset: 0x3e4, bytes: 4, read: 'readInt32LE' },
+  ],
+  // Live task counts of staged objects, found by destroy callback in their task lists, and
+  // the interaction and saved-position markers' state frame (0 after each state change).
+  'staged-tasks-v1': [
+    scene,
+    ...[['batFlock', 11, 0x080110e8], ['interactionMarker', 9, 0x08053ac4], ['savedPositionMarker', 9, 0x0805400c],
+      ['shipWheel', 11, 0x081c49dc], ['plasmaCannon', 8, 0x0820f824], ['damageController', 8, 0x0800c954],
+      ['sword', 8, 0x080f6718], ['paletteFade', 11, 0x081c0604], ['roamingA', 8, 0x08063c88],
+      ['roamingB', 8, 0x08064314]].map(([name, list, destroy]) => (
+      { name, taskCount: [list, destroy], bytes: 1, read: 'readUInt8' })),
+    { name: 'interactionHeight', task: [9, 0x08053ac4], offset: 0x104, bytes: 2, read: 'readUInt16LE' },
+    { name: 'savedPositionHeight', task: [9, 0x0805400c], offset: 0xb8, bytes: 2, read: 'readUInt16LE' },
+  ],
+  // A second set of staged objects (stage_specs.py 'effect-object-destroys').
+  'staged-tasks-b-v1': [
+    scene,
+    ...[['numericOverlay', 9, 0x0800f6ec], ['clockEvents', 8, 0x08019470], ['paletteFrames', 12, 0x0801958c],
+      ['effectQueue', 8, 0x08199314], ['messageSprite', 8, 0x081c52fc], ['ooze', 8, 0x0820608c],
+      ['poisonHand', 8, 0x0820e718], ['scrollingBackground9', 9, 0x08002658], ['scrollingBackground11', 11, 0x08002658],
+      ['shadowRegistry', 9, 0x08013ca8]].map(([name, list, destroy]) => (
+      { name, taskCount: [list, destroy], bytes: 1, read: 'readUInt8' })),
+  ],
+  // The actor pool (gActorPoolManager 020000D8, src/scene/actor/actor_pool/actor_pool.c) and
+  // its newest pooled actor (manager->head +0x28), e.g. a controller from Actor_CreateControllerFromScript
+  // (2D87): the manager's tick count, and the head actor's health, max health, state and action.
+  'staged-actor-pool-v1': [
+    scene,
+    { name: 'poolTicks', chain: [0x020000d8, 0x2c], bytes: 4, read: 'readUInt32LE' },
+    { name: 'health', chain: [0x020000d8, 0x28, 0x4c], bytes: 4, read: 'readInt32LE' },
+    { name: 'maxHealth', chain: [0x020000d8, 0x28, 0x148], bytes: 4, read: 'readInt32LE' },
+    { name: 'state', chain: [0x020000d8, 0x28, 0x128], bytes: 2, read: 'readUInt16LE' },
+    { name: 'action', chain: [0x020000d8, 0x28, 0x12a], bytes: 2, read: 'readUInt16LE' },
+    { name: 'x', chain: [0x020000d8, 0x28, 0x0c], bytes: 2, read: 'readInt16LE' },
+    { name: 'z', chain: [0x020000d8, 0x28, 0x10], bytes: 2, read: 'readInt16LE' },
+    { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
   ],
 };
 
