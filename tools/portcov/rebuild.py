@@ -504,7 +504,83 @@ def uncredited(data):
         return f'targeted outcome {targeted["status"]}'
     if not reviewed_sources(data):
         return 'no reviewed outcome'
+    controls = data.get('controls')
+    if controls and controls['status'] != 'pass':
+        return f'control: {controls["reason"]}'
+    if reading := data.get('reading'):
+        return f'outcome read as not about the credited play: {reading}'
     return None
+
+
+AUDIT = TOOL / 'tests' / 'outcome_audit.mjs'
+READING = TOOL / 'tests' / 'outcome_audit_c.json'
+
+
+def reading_failure(recipe):
+    """The audit's criterion (c) verdict `fail` for this recipe file, if it still applies.
+
+    A judgment names the recipe as it was read; it lapses when the recipe file
+    changes (git blob at the audit commit, `blob` field) and must be read again.
+    """
+    verdicts = read_json(READING)
+    verdict = verdicts.get(Path(recipe.get('recipe', '')).stem)
+    if not verdict or verdict[0] != 'fail':
+        return None
+    blob = run('git', 'hash-object', recipe['recipe'], capture_output=True, text=True).stdout.strip()
+    audited = verdicts.get('_blobs', {}).get(Path(recipe['recipe']).stem)
+    return verdict[1] if audited in (None, blob) else None
+
+
+def outcome_controls(recipe, data, cache, options, fresh, cached_only=False):
+    """Controls on the port for a credited movie (notes/outcome-audit_2026-12-06.md).
+
+    (a) the closing predicate is false at poll 0 and true at the close; (b') the
+    load-only control (the recipe's input up to the load poll, then none) must
+    not reach it for an `expectedOutcome` or actor outcome, and the
+    stage-omitted control must not reach it for any recipe with commands.
+    Results are cached by the replay's cache key and the audit script.
+    """
+    movie = recipe.get('movie', {})
+    sources = set(reviewed_sources(data))
+    if not strict_interval(data) or not sources or 'recipe' not in recipe:
+        return None
+    if not ({'expectedOutcome', 'outcome:portcov-v3', 'stageWitness'} & sources or movie.get('outcome')):
+        return None  # a targeted observer alone: no closing predicate to evaluate
+    key = content_hash([AUDIT, TOOL / 'projection.mjs', TOOL / 'measure.mjs'], cache.name)
+    path = WORK / 'cache' / f'controls-{key}.json'
+    if path.exists() and not fresh:
+        return read_json(path)
+    if cached_only:
+        raise ValueError(f'Missing control cache record for {recipe["id"]}')
+    out = WORK / 'runs' / recipe['id'] / 'controls'
+    out.mkdir(parents=True, exist_ok=True)
+    wanted = ['B1'] if {'expectedOutcome', 'outcome:portcov-v3'} & sources else []
+    if movie.get('commands'):
+        wanted.append('B2')
+    with (out / 'run.log').open('w') as log:
+        try:
+            run('node', AUDIT, out, f'--only={",".join(wanted) or "none"}',
+                input=json.dumps({**recipe, 'portcov': options}), text=True, stdout=log,
+                stderr=subprocess.STDOUT, timeout=4800)
+            audit = read_json(out / 'audit.json')
+        except (subprocess.SubprocessError, OSError, ValueError) as error:
+            return {'status': 'error', 'reason': f'control run failed ({str(error)[:120]})'}
+    port = audit['port']
+    if port['first']['value']:
+        result = {'status': 'failed', 'reason': 'outcome already holds at poll 0'}
+    elif not port['close']['value']:
+        result = {'status': 'failed', 'reason': f'outcome not met at the close ({port["close"].get("why")})'}
+    else:
+        result = {'status': 'pass', 'reason': None}
+        for name in wanted:
+            control = audit['controls'].get(name)
+            if control and control['close']['value']:
+                label = 'load-only control (no input after the load)' if name == 'B1' else 'stage-omitted control'
+                result = {'status': 'failed', 'reason': f'outcome also holds in the {label}'}
+                break
+    result['checked'] = ['a', *[n for n in wanted if n in audit['controls']]]
+    atomic_write(path, json.dumps(result).encode())
+    return result
 
 
 def calculate(functions, measurements, block_map, trace_entries):
@@ -806,6 +882,9 @@ def main():
                 pass
             elif targeted := conform(recipe, data, cache, options, args.fresh, args.cached_only):
                 data['conformance'] = targeted
+            if not (record and 'controls' in data):
+                if checked := outcome_controls(recipe, data, cache, options, args.fresh, args.cached_only):
+                    data['controls'] = checked
         if not record:
             reuse.store(key, data)
         return group, data, cache_hit or bool(record)
@@ -825,7 +904,8 @@ def main():
                 if data is None:
                     continue
                 for recipe in group:
-                    measurements[recipe['id']] = data
+                    reading = reading_failure(recipe) if 'recipe' in recipe else None
+                    measurements[recipe['id']] = {**data, 'reading': reading} if reading else data
                 cached += len(group) if seen else len(group) - 1
                 if not seen:
                     ids = ', '.join(recipe['id'] for recipe in group)
@@ -843,7 +923,7 @@ def main():
         atomic_write(args.digest, json.dumps({name: {
             'elapsed': data.get('elapsed'), 'status': data['status'], 'kind': data.get('kind'), 'polls': data.get('polls'),
             'firstTicks': data.get('firstTicks'), 'blockHits': data.get('blockHits'),
-            'rom': data.get('rom'), 'conformance': data.get('conformance')}
+            'rom': data.get('rom'), 'conformance': data.get('conformance'), 'controls': data.get('controls'), 'reading': data.get('reading')}
             for name, data in sorted(measurements.items())}, sort_keys=True).encode())
     entered, agreed, blocks, replacements, evidence = calculate(
         funcs, measurements, read_json(block_map) if block_map else None, trace_entries)
