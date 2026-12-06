@@ -579,3 +579,12 @@ SPECS['registry-mimic'] = registry_spec('0042', [(10, 26411)], 'reachability-scr
 # port puts Ghost 40675 at its room's first route point (x 5 cells) and the ROM at 0: the
 # first difference, poll 7012 of the earlier draft (notes/staged-frontier-3_2026-12-06.md).
 
+# Diagnostic variants with the handlers the recipes above skip (notes/port-differences-3_2026-12-06.md).
+SPECS['registry-ghosts-restore'] = {
+    **SPECS['registry-ghosts'],
+    'steps': registry_steps([(0x17, 40675), (0x17, 40674)], extra=[(6, 0), (7, 0), (7, 1)]),
+}
+SPECS['registry-bat-movement'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 0)])
+SPECS['registry-crows-reset'] = registry_spec('0042', _CROWS, 'pirate-island-guarded-skeleton-outcome', 3875,
+                                              extra=[(6, 0)])
+
