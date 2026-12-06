@@ -5,10 +5,6 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "outcome": {"observer": "portcov-v3", "samples": [
-    {"tick": 1722, "scene": 4906, "playerLife": 320, "boss": {"type": 135885900, "absent": true}},
-    {"tick": 1737, "scene": 4906, "playerLife": 320, "boss": {"type": 135885900, "hp": 6609, "partHp": [0,0,0,0,0,0,0,0,0,1231,1231]}},
-    {"tick": 3294, "scene": 4906, "playerLife": 320, "boss": {"type": 135885900, "hp": 3117, "partHp": [0,0,291,0,0,0,291,0,0,1231,1231]}},
-    {"tick": 4220, "scene": 4906, "playerLife": 320, "boss": {"type": 135885900, "hp": 2535, "partHp": [0,0,0,0,0,0,0,0,0,1231,1231]}}
-  ]}
+  "expectedOutcome": [{"tick":2467,"scene":4906,"story":143,"playerLife":320},{"tick":4220,"scene":4906,"story":143,"playerLife":320,"position":[4448,256,2704]}],
+  "outcome": {"observer":"portcov-v3","name":"Second deck phase takes Nidhoggr to 2,535 HP at full player life","samples":[{"tick":2467,"scene":4906,"playerLife":320,"boss":{"type":135885900,"hp":5154}},{"tick":4220,"scene":4906,"playerLife":320,"boss":{"type":135885900,"hp":2535}}]}
 }

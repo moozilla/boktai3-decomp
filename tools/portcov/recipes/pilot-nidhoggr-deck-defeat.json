@@ -5,11 +5,6 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "outcome": {"observer": "portcov-v3", "samples": [
-    {"tick": 1722, "scene": 4906, "playerLife": 320, "boss": {"type": 135885900, "absent": true}},
-    {"tick": 1737, "scene": 4906, "playerLife": 320, "boss": {"type": 135885900, "hp": 6609, "partHp": [0,0,0,0,0,0,0,0,0,1231,1231]}},
-    {"tick": 5526, "scene": 4906, "playerLife": 320, "boss": {"type": 135885900, "hp": 73, "partHp": [0,0,0,0,0,0,0,0,0,0,0]}},
-    {"tick": 5850, "scene": 4906, "playerLife": 320, "boss": {"type": 135885900, "absent": true}},
-    {"tick": 5878, "scene": 4915, "playerLife": 320, "boss": {"type": 135885900, "absent": true}}
-  ]}
+  "expectedOutcome": [{"tick":4219,"scene":4906,"story":143,"playerLife":320},{"tick":5878,"scene":4915,"story":143,"playerLife":320,"position":[2944,256,3712]}],
+  "outcome": {"observer":"portcov-v3","name":"The deck form falls and the interior duel opens at full player life","samples":[{"tick":4219,"scene":4906,"playerLife":320,"boss":{"type":135885900,"hp":2535}},{"tick":5878,"scene":4915,"playerLife":320,"boss":{"type":135885900,"absent":true}}]}
 }

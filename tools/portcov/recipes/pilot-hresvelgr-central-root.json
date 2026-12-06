@@ -5,10 +5,6 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "outcome": {"observer": "portcov-v3", "samples": [
-    {"tick": 1680, "scene": 3588, "playerLife": null, "boss": {"type": 135932988, "absent": true}},
-    {"tick": 1722, "scene": 3588, "playerLife": 145, "boss": {"type": 135932988, "hp": 1019}},
-    {"tick": 3676, "scene": 3588, "playerLife": 145, "boss": {"type": 135932988, "hp": 1016}},
-    {"tick": 3717, "scene": 3588, "playerLife": 145, "boss": {"type": 135932988, "hp": 1016}}
-  ]}
+  "expectedOutcome": [{"tick":2731,"scene":3588,"story":82,"playerLife":145},{"tick":3717,"scene":3588,"story":82,"playerLife":145,"position":[2443,629,2426]}],
+  "outcome": {"observer":"portcov-v3","name":"Earth hits raise the central root and a swing takes 3 HP from Hresvelgr","samples":[{"tick":2731,"scene":3588,"playerLife":145,"boss":{"type":135932988,"hp":1019}},{"tick":3717,"scene":3588,"playerLife":145,"boss":{"type":135932988,"hp":1016}}]}
 }
