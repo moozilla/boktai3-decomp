@@ -394,6 +394,7 @@ class Pilot {
   }
 
   sample(frame) {
+    this.#applySun();
     const p = this.#g.$.gPlayers[0];
     if (this.metrics && p)
       sampleFrame(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA }, this.#inDanger,
@@ -742,4 +743,20 @@ class Pilot {
   }
 
   setSun(threshold) { this.#s.setSolar(threshold); }
+
+  // A sensor change held until the game's measurement is off (gSolarEnabled
+  // 0: about 30 frames of each room transition). The ROM's sensor converts
+  // over many timer interrupts and the port's reads at once, so a change while
+  // a measurement runs gives the two engines different readings for some
+  // frames (gGameState+0x876). A change made while it is off starts both at
+  // the next measurement.
+  setSunWhenIdle(threshold) { this.#pendingSun = threshold; this.#applySun(); }
+  get sun() { return this.#pendingSun ?? this.#s.solar; }
+  get sunPending() { return this.#pendingSun !== null; }
+  #pendingSun = null;
+  #applySun() {
+    if (this.#pendingSun === null || this.#g.$.gSolarEnabled) return;
+    this.#s.setSolar(this.#pendingSun);
+    this.#pendingSun = null;
+  }
 }

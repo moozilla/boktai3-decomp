@@ -60,3 +60,37 @@ See the end of this note, "Hand-off".
 | Spend level-up points as they come | `lib.spendStatPoints` | 2799 |
 | Scripted damage reported separately | `standards.sampleFrame(..., scripted)`: script control (gEngineFlags 0x200) or a message open | Lita's "shock therapy" |
 | Healing items only by a segment's declared policy, outside fights | `advance({ heal })`, counted in `healingItems` | after Lita |
+| Light a scripted Breakable (candlestick) with an owned lens carrying its state's flag | `breakerMeans` (tools/autopilot/breakers.py data) + `lightBreakable` (Quick Change, Solar Gun, `hitAt` from 2/1/3 cells) | 2984's B88C (Flame; story 36 to 38) |
+| Explore when the beat room wants a means the bags lack: open chests, least-visited doors, until the bags change | `explore` in `advance`, `closedChests` | Flame lens chest in 2999 |
+| Charge the gun: hold the sensor in light while a shot waits for energy, charge where the player's sun flag (0x10) shows | `needEnergy`, `p.setSun`, `lib.chargeEnergy` | 2973 street, for 2984's shot |
+
+## Take standards and where they were relaxed
+
+The take standards of `tools/pilot/standards.mjs` hold for every kept segment: room and fight
+damage at most 12% of max life, at least 75% of strikes connect, attack-area overlap at most 8%,
+no healing items. Two separations were added, and one per-segment policy:
+
+* **Scripted damage is not room damage.** Damage taken while a script holds the player
+  (gEngineFlags 0x200) or a message is open is counted as `scriptedDamage`, not against the room
+  budget. The case: in San Miguel, Lita's "shock therapy" scene sets Django's life to 1 as part of
+  the story (text 2928). No input can avoid it. The story-32 segment recorded 94 scripted damage:
+  that scene plus the life already lost before it.
+* **Healing items by declared policy.** After that scene the player stands at 1 life, so the
+  story-32 segment declares `heal: 4` (policy `{healingItems: 4}`). Between rooms and never in a
+  fight, when life is under half, the pilot uses an item from the pause menu. Three solar fruit
+  were used (43 to 95, then 1 to 53 to 105). Every later segment declares the same policy; none
+  has used an item since.
+* Damage accepted within the normal budget: 2 in 2731 (spider contact), 2 in 2789 (Ghoul
+  contact), 3 in the Bronze Armor fight (32/32 swings connected), 9 in 2973 (Lifeless Town
+  undead, 7% of 130).
+
+## Port and ROM differences met (not fixed; port/core untouched)
+
+* **Solar sensor change during a measurement.** Recipe: the story-40 attempt from the story-33
+  head (`GOAL=40 HEAL=4 beat.mjs`, with an immediate `p.setSun`). The sensor went from lux 232 to
+  64 at frame 158,503 while Django stood in 2984. First difference: tick 158,484 (frame 158,512),
+  field `sun` (gGameState+0x876, the level Solar_UpdateMeasurement stores): port 0x0A00, ROM 0.
+  The ROM's sensor converts over many timer interrupts (docs/SOLAR_SENSOR.md); the port reads the
+  new threshold at once, so the new level arrives earlier on the port. **Way around:**
+  `Pilot.setSunWhenIdle` holds a sensor change until gSolarEnabled is 0 (about 30 frames of each
+  room transition), so both engines start their next measurement with the same light.

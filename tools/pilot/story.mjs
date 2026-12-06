@@ -25,6 +25,22 @@ function generated(file, args) {
 export const STAGES = generated('build/assets/stages.json', ['tools/assets/stages.py', 'json']);
 export const STORY = generated('build/autopilot/story.json', ['tools/assets/story.py', '--json']).sort((a, b) => a.value - b.value);
 export const BANK = JSON.parse(fs.readFileSync(path.join(root, 'tools/portcov/bank.json'), 'utf8'));
+// Which attack flag each Breakable state answers (LightFixture_OnHit) and the
+// lenses and swords that carry each flag (tools/autopilot/breakers.py).
+const BREAKERS = (() => {
+  const f = path.join(root, 'build/autopilot/breakers.json');
+  if (!fs.existsSync(f)) spawnSync(python, [path.join(root, 'tools/autopilot/breakers.py'), f], { cwd: root });
+  return JSON.parse(fs.readFileSync(f, 'utf8'));
+})();
+// The flag a live Breakable's state needs, and an owned lens or sword with it.
+export function breakerMeans(p, breakable) {
+  const need = BREAKERS.targets.Breakable[breakable.state];
+  if (!need) return { need: null };
+  const bags = p.lib.bags();
+  const lens = BREAKERS.lens.find(l => l.flags & need.flag && bags.lenses.includes(l.id));
+  const sword = BREAKERS.weapons.find(w => w.flags & need.flag && bags.swords.includes(w.id));
+  return { need: need.flag, lens, sword };
+}
 const stageIndex = new Map(STAGES.map(s => [s.scene, s]));
 export const stageOf = scene => stageIndex.get(scene) ?? { scene, doors: [], entrances: [], items: [] };
 
@@ -151,6 +167,46 @@ function unwalked(p, cells = new Set()) {
   return best;
 }
 
+// Light (or freeze) a Breakable with the Solar Gun and an owned lens carrying
+// the flag its state answers, as the Autopilot does: put the lens on Quick
+// Change (the pause menu's Solar Gun page if it is not there), charge the gun
+// in sunlight, shoot from 2, 1 or 3 cells, then go back to the sword.
+export const inSun = p => Boolean((p.$.gPlayers[0]?.statusFlags ?? 0) & 0x30);
+export const SHOT_ENERGY = 30;
+// Sensor thresholds (tools/autopilot/lib/solar.js): bright sun, and the
+// harness default (no sun).
+const BRIGHT_LUX = 64, SHADE_LUX = 232;
+export function* lightBreakable(p, b, lens, { log = () => {} } = {}) {
+  const scene = p.scene;
+  // In shade the gun cannot charge: report the need, shoot nothing.
+  if (p.lib.weapon().energy < SHOT_ENERGY && !inSun(p)) {
+    log({ light: b.id, lens: lens.name, energy: p.lib.weapon().energy, needEnergy: SHOT_ENERGY });
+    return { lit: false, needEnergy: SHOT_ENERGY };
+  }
+  const changed = () => { const x = p.lib.breakables().find(y => y.id === b.id); return !x || x.state !== b.state; };
+  let qc = yield* p.lib.quickChange({ gun: true, lens: lens.id });
+  if (!qc.done) {
+    const m = yield* p.lib.menuSearch(() => p.lib.weapon().lens === lens.id, { max: 300 });
+    log({ menu: `lens ${lens.name}`, done: m.done });
+    qc = yield* p.lib.quickChange({ gun: true, lens: lens.id });
+  }
+  const frame = yield* p.lib.equipBestFrame();
+  const charge = yield* p.lib.chargeEnergy(SHOT_ENERGY);
+  let r = { done: false };
+  for (const dist of [2, 1, 3]) {
+    r = yield* p.lib.hitAt(b.x >> 8, b.z >> 8, { dist, hits: 4, done: changed, stopOnEvent: true });
+    if (changed() || p.scene !== scene) break;
+  }
+  const lit = changed();
+  yield* untilControl(p, { log });
+  if (p.scene === scene && p.lib.weapon().gun) yield* p.lib.quickChange({ gun: false });
+  log({ light: b.id, lens: lens.name, quickChange: qc.done, frame: frame?.frame ?? frame, energy: charge.energy, lit, reason: r.reason });
+  return { lit };
+}
+
+// Chests still closed (observe drops opened ones, TriggerManager flags 1).
+export const closedChests = p => p.observe().chests;
+
 // Play room by room until goal(p): advance dialogue, clear enemies with the
 // lookahead, take the items the story's next setter room offers, and walk
 // the door whose route (stages.json, conditions as they hold now) reaches
@@ -164,18 +220,54 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
   const failed = new Set(), visited = new Set(), tried = new Set(), walked = new Map(), sweeps = new Map();
   let storyAt = p.story, idle = 0, lastScene = null;
   const arrivals = new Map();
+  // Exploring: the beat room wants something the bags lack (a Breakable whose
+  // state needs a lens not owned) or is exhausted. Rooms then open their
+  // chests and leave by the least-visited door, until the bags or the story
+  // change.
+  const owned = () => { const b = p.lib.bags(); return JSON.stringify([b.lenses, b.swords, b.frames, b.accessories, b.valuables]); };
+  let explore = false, bagsAt = owned();
+  // Sunlit scenes seen (the player's status flags 0x30), and the gun energy a
+  // pending shot needs: charge in the nearest sunlit scene, then come back.
+  const sunny = new Set();
+  let needEnergy = 0;
   for (let room = 0; room < rooms; room++) {
     if (!(yield* untilControl(p, { log }))) { log({ stop: 'no control' }); return false; }
     if (goal(p)) return true;
     const scene = p.scene, beat = nextBeat(p.story);
     // A story beat opens doors: what failed before may not now.
-    if (p.story !== storyAt) { storyAt = p.story; idle = 0; failed.clear(); }
+    if (p.story !== storyAt) { storyAt = p.story; idle = 0; failed.clear(); explore = false; }
+    if (owned() !== bagsAt) {
+      // Something new in the bags: what wanted it may work now.
+      bagsAt = owned(); explore = false;
+      for (const key of [...tried]) if (key.includes(':toggle:')) tried.delete(key);
+      log({ bags: p.lib.bags() });
+    }
+    // The status flag (0x10) shows only while the cartridge's sensor reads
+    // sun: while a shot waits for energy, hold the sensor in light (as a
+    // player would take the game outside) and charge where the flag shows.
+    // The sensor changes only while the measurement is off (a room
+    // transition: p.setSunWhenIdle), so both engines read the same light.
+    if (needEnergy && p.sun !== BRIGHT_LUX) p.setSunWhenIdle(BRIGHT_LUX);
+    if (!needEnergy && p.sun !== SHADE_LUX) p.setSunWhenIdle(SHADE_LUX);
+    if (needEnergy && p.position && p.sun === BRIGHT_LUX && !p.sunPending) {
+      // A measurement takes about 90 frames after the transition.
+      yield* p.until(q => inSun(q), 150);
+      if (inSun(p) && !sunny.has(scene)) { sunny.add(scene); log({ sunny: scene }); }
+      if (inSun(p)) {
+        const charge = yield* p.lib.chargeEnergy(needEnergy, { lux: BRIGHT_LUX, restore: BRIGHT_LUX });
+        log({ charge: charge.energy, done: charge.done, reason: charge.reason });
+        if (charge.done) {
+          needEnergy = 0;
+          for (const key of [...tried]) if (key.includes(':toggle:')) tried.delete(key);
+        }
+      }
+    }
     const arrived = scene !== lastScene;
     if (arrived) arrivals.set(scene, (arrivals.get(scene) ?? 0) + 1);
     lastScene = scene;
     if (arrived && ++idle > idleRooms) { log({ stop: `no story progress in ${idleRooms} rooms` }); return false; }
     visited.add(scene);
-    log({ room: scene, story: p.story, beat, life: p.life });
+    log({ room: scene, story: p.story, beat, life: p.life, sun: inSun(p), energy: p.lib.weapon().energy });
     // Healing, only where the segment allows it (outside fights): an item
     // from the pause menu whose use raises life (menuSearch, as the Autopilot).
     if (heal && p.position && p.life < 0.5 * p.status().player.maxLife && p.lib.bags().items.length) {
@@ -234,7 +326,37 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       }
     }
     let toggled = false;
+    // Exploring: open the closed chests here first.
+    if (explore) {
+      const chest = closedChests(p).find(c => !tried.has(`${scene}:chest:${c.id}`));
+      if (chest) {
+        tried.add(`${scene}:chest:${chest.id}`);
+        const r = yield* p.lib.collect(chest.x, chest.z, {});
+        log({ chest: chest.id, x: chest.x, z: chest.z, done: r.done, reason: r.reason });
+        room--;
+        continue;
+      }
+    }
     if (beat?.scene === scene) {
+      // A scripted Breakable (a candlestick) answers only the attack flag its
+      // state needs: light it with an owned lens; without one, explore.
+      const candle = !needEnergy && p.lib.breakables().filter(b => b.script && b.script !== 0x35c)
+        .find(b => !tried.has(`${scene}:toggle:${b.id}`));
+      if (candle) {
+        tried.add(`${scene}:toggle:${candle.id}`);
+        const means = breakerMeans(p, candle);
+        if (means.lens) {
+          const story0 = p.story, { lit, needEnergy: need } = yield* lightBreakable(p, candle, means.lens, { log });
+          if (need) { needEnergy = need; tried.delete(`${scene}:toggle:${candle.id}`); }
+          if (lit) for (const key of [...failed]) if (key.startsWith(`${scene}:`)) failed.delete(key);
+          if (p.story === story0) yield* untilControl(p, { log });
+        } else if (means.need) {
+          explore = true;
+          log({ needs: candle.id, state: candle.state, flag: means.need, explore });
+        }
+        room--;
+        continue;
+      }
       const item = openItems(p).find(it => !tried.has(`${scene}:${it.x},${it.z}`));
       if (item) {
         tried.add(`${scene}:${item.x},${item.z}`);
@@ -245,13 +367,12 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       }
       // A scripted interactable (a lever, a toggle crate: a pooled
       // interactable with a script) is struck once from a neighboring cell.
-      const toggles = [...p.lib.breakables().filter(b => b.script),
-        ...p.observe().switches.filter(s => s.kind === 'lever')];
+      const toggles = p.observe().switches.filter(s => s.kind === 'lever');
       const toggle = toggles.find(b => !tried.has(`${scene}:toggle:${b.id}`));
       if (toggle) {
         tried.add(`${scene}:toggle:${toggle.id}`);
         const [tx, tz] = p.lib.cellOf(toggle.x, toggle.z), story0 = p.story;
-        const state = () => [...p.lib.breakables(), ...p.observe().switches].find(b => b.id === toggle.id)?.state;
+        const state = () => p.observe().switches.find(b => b.id === toggle.id)?.state;
         const s0 = state();
         const r = yield* p.lib.hitAt(tx, tz, { hits: 3, stopOnEvent: true, done: () => p.story !== story0 || state() !== s0 });
         log({ toggle: toggle.id, cell: [tx, tz], done: r.done, reason: r.reason, story: p.story });
@@ -266,7 +387,7 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       }
       // Walk the room: an area trigger (a cutscene, an Otenko lesson) fires
       // on entry. Visit the open cells farthest from those walked so far.
-      const spot = !toggled && unwalked(p, walked.get(scene));
+      const spot = !toggled && !explore && unwalked(p, walked.get(scene));
       if (spot && (sweeps.get(scene) ?? 0) < 6) {
         sweeps.set(scene, (sweeps.get(scene) ?? 0) + 1);
         const story0 = p.story;
@@ -277,8 +398,30 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
         continue;
       }
     }
-    let doors = beat?.scene != null ? doorsToward(p, beat.scene, { failed, milestone: beat.value }) : [];
-    if (!doors.length || beat.scene === scene) {
+    let doors = beat?.scene != null && !explore ? doorsToward(p, beat.scene, { failed, milestone: beat.value }) : [];
+    if (needEnergy && sunny.size && !sunny.has(scene)) {
+      // To the nearest sunlit scene seen, to charge the gun.
+      doors = [...sunny].flatMap(s => doorsToward(p, s, { failed }).map(d => ({ ...d, sun: s })))
+        .sort((a, b) => a.hops - b.hops);
+    } else if (needEnergy && sunny.has(scene)) {
+      // Sunlit here but not where Django stands: walk the room's open cells.
+      const spot = unwalked(p, walked.get(scene));
+      if (spot && (sweeps.get(`sun:${scene}`) ?? 0) < 6) {
+        sweeps.set(`sun:${scene}`, (sweeps.get(`sun:${scene}`) ?? 0) + 1);
+        yield* p.navigate([spot[0] * 256 + 128, spot[1] * 256 + 128], { frames: 600, stopIf: () => inSun(p) });
+        mark(p, walked, scene);
+        room--;
+        continue;
+      }
+    }
+    if (doors.length && needEnergy) {
+      // (chosen above)
+    } else if (explore) {
+      // Least-visited scene first, then toward the beat.
+      const hops = new Map((beat?.scene != null && beat.scene !== scene ? doorsToward(p, beat.scene, { failed }) : []).map(d => [d.box, d.hops]));
+      doors = liveDoors(p).filter(d => !failed.has(`${scene}:${d.box}`))
+        .sort((a, b) => (arrivals.get(a.scene) ?? 0) - (arrivals.get(b.scene) ?? 0) || (hops.get(a.box) ?? 99) - (hops.get(b.box) ?? 99));
+    } else if (!doors.length || beat.scene === scene) {
       // The beat room is done or the beat is unreachable: leave by the door
       // that leads on toward the next bank checkpoint's scene (the map of
       // what comes next), unvisited scenes first.
