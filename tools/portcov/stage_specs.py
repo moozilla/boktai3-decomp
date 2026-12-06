@@ -389,6 +389,96 @@ def monster_spec(key, strikes, at=(150, 0), restart_after=None, observe=(1, 60, 
             'steps': steps, 'input': strikes, 'tail': 120}
 
 
+def defeat_spec(key, strikes=4, at=100):
+    """A script combat task (its first shipped options, -D procedure 1210) `at` east of the
+    player, then sword strikes: the hit that kills it runs its defeat function (RecordDefeat /
+    HandleDefeat), which raises the defeat counters gGameState +0x87C and +0x538
+    (staged-combat-defeats-v1), and its defeat effect, after which the task is gone."""
+    kw = {**catalog_options(key), 'p': [_PX + at, _PY, _PZ]}
+    return {'checkpoint': QUIET, 'observer': 'staged-combat-defeats-v1', 'inputAfter': 0, 'settle': 800,
+            'steps': [{'block': [chara(key, 0x7070, **kw)], 'observe': [1, 60, 100, 140, 180, 220]}],
+            'input': sword_at(DOWN_RIGHT, strikes), 'tail': 60}
+
+
+for _key, _name in [(0x01A2, 'plasma-cannon'), (0x3D38, 'dragon-puppy'), (0x4CD8, 'garmr-statue'),
+                    (0x5153, 'muspell-head'), (0xFE92, 'poison-hand'), (0xF083, 'vulcan-cannon'),
+                    (0xF426, 'statue')]:
+    SPECS[f'defeat-{_name}'] = defeat_spec(_key)
+
+# The same for the Screamer (84CF: its scream phases, collider contact and defeat), the Ooze
+# (DA0E) and the loot deposit pool (F1F9: a struck member is removed, its script runs),
+# observed by staged-field-combat-v1.
+for _key, _name in [(0x84CF, 'screamer'), (0xDA0E, 'ooze'), (0xF1F9, 'loot-deposit')]:
+    SPECS[f'fight-{_name}'] = {**defeat_spec(_key, strikes=6), 'observer': 'staged-field-combat-v1'}
+
+# The bat flock (E534, `chara E534 NAME`: the name is its kind-10 receiver id) and its commands
+# as kind-10 scene messages from DDD0 (Packet_QueueFromScript; BatFlockBats_DispatchCommands
+# handles types 0, 1, 2 and 11, which no shipped message or C sender uses, so this is staged
+# only): -p origin x y z, duration, start radius, target radius, direction, spread. Type 2 chases
+# a body by id (originX): a Roaming Object (F41A; its body id is its chara name).
+FLOCK, FLOCK_TARGET = 0x7095, 0x7096
+
+
+def flock_message(kind, *args):
+    return cmd(0xDDD0, n=FLOCK, k=10, f=0, a=kind, p=list(args))
+
+
+SPECS['bat-flock-commands'] = {
+    'checkpoint': QUIET, 'observer': 'staged-bat-flock-v1', 'tail': 200,
+    'steps': [
+        {'block': [chara(0x286F, 0x286F), chara(0xE534, FLOCK),
+                   chara(0xF41A, FLOCK_TARGET, p=[_PX - 200, _PY, _PZ + 200])], 'observe': [1, 30]},
+        {'after': 60, 'block': [flock_message(0, _PX, _PY, _PZ, 60, 100, 400, 0, 64)], 'observe': [1, 30, 60, 120]},
+        {'after': 180, 'block': [flock_message(1, _PX, _PY + 100, _PZ, 60, 400, 100, 128, 0)], 'observe': [1, 30, 60, 120]},
+        {'after': 180, 'block': [flock_message(11, _PX + 200, _PY + 100, _PZ, 90, 300, 50, 0, 0)], 'observe': [1, 30, 60, 120]},
+        {'after': 180, 'block': [flock_message(2, FLOCK_TARGET, 120, 0, 0, 0, 0, 0, 0)], 'observe': [1, 30, 60, 120]},
+    ]}
+
+# The pop-in sprite (F3E4 with procedure 1732's options: -c 6 -i 1, hidden) beside the player,
+# then Show (166E: grows over 8 frames to the idle update) and Hide (62EB: shrinks, then hidden).
+SPECS['pop-in-sprite'] = {
+    'checkpoint': QUIET, 'observer': 'staged-pop-in-sprite-v1', 'tail': 120,
+    'steps': [{'block': [chara(0xF3E4, 0xF3E4, c=6, i=1, p=[_PX + 60, _PY + 100, _PZ])], 'observe': [1, 30]},
+              {'after': 60, 'block': [cmd(0x166E)], 'observe': [1, 4, 8, 20, 40]},
+              {'after': 60, 'block': [cmd(0x62EB)], 'observe': [1, 4, 8, 20, 40]}]}
+
+# The scene stimulus table (794C, procedure 1164's `chara 794C NAME`), a stimulus posted beside
+# the player (1693 -p x z -r id -f 1), the exclusion boxes of procedures 5753/5775 (1422 -a
+# 42617 42618), one removed by id (ADB6), then all cleared (79EC).
+SPECS['scene-stimulus'] = {
+    'checkpoint': QUIET, 'observer': 'staged-scene-stimulus-v1', 'tail': 120,
+    'steps': [{'block': [chara(0x794C, 0xE75F)], 'observe': [1]},
+              {'after': 30, 'block': [cmd(0x1693, p=[_PX + 50, _PZ], r=7, f=1)], 'observe': [1, 2, 30]},
+              {'after': 40, 'block': [cmd(0x1422, a=[42617, 42618])], 'observe': [1, 30]},
+              {'after': 40, 'block': [cmd(0xADB6, a=42617)], 'observe': [1, 30]},
+              {'after': 40, 'block': [cmd(0x79EC)], 'observe': [1, 30]}]}
+
+# The wireless peer panel (9284 with procedure 1652's options: -r procedure 1653, -s text 9797),
+# no adapter: staged-peer-panel-v1 (state and its frame timer).
+SPECS['peer-panel'] = {
+    'checkpoint': QUIET, 'observer': 'staged-peer-panel-v1', 'tail': 120,
+    'steps': [{'block': [chara(0x9284, 0x7782, r=g.Proc(1653), s=g.Text(9797))], 'observe': [1, 2, 10, 20, 30, 60]}]}
+
+# The name entry screen (2687 -b 1, as procedure 1775 opens it), then Down and Right presses
+# (NameEntry_MoveCursorDown / _MoveCursorRight change the selected key; staged-name-entry-v1).
+SPECS['name-entry-cursor'] = {
+    'checkpoint': QUIET, 'observer': 'staged-name-entry-v1', 'inputAfter': 0, 'settle': 800,
+    'steps': [{'block': [chara(0x2687, 0x7781, b=1)], 'observe': [1, 60, 100, 140, 180, 220]}],
+    'input': [[0, 60], [128, 2], [0, 40], [16, 2], [0, 40], [128, 2], [0, 40], [16, 2], [0, 40]],
+    'tail': 60}
+
+# A story character of StoryCharacter_CreateFromScript (BD3D, no shipped caller) 100 east of the
+# player after the scene actor manager (286F), then sword strikes beside it; staged-route-npc-v1
+# follows the manager's newest actor: command state 10 and animation state 10 -> 9 at its first
+# update; with the strikes, state 2, animation state 3 and another animation callback (without
+# input it stays in state 10).
+SPECS['story-character-bd3d'] = {
+    'checkpoint': QUIET, 'observer': 'staged-route-npc-v1', 'inputAfter': 0, 'settle': 800,
+    'steps': [{'block': [chara(0x286F, 0x286F), chara(0xBD3D, 0x7090, p=[_PX + 100, _PY, _PZ])],
+               'observe': [1, 2, 3, 30, 60, 100]}],
+    'input': sword_at(DOWN_RIGHT, 4), 'tail': 120}
+
+
 SPECS['effect-object-destroys'] =restart_spec('staged-tasks-b-v1', [
     chara(0x95F8, 0x7020, f=0, p=0),
     chara(0xACE3, 0x7021, d=60, p=0),
@@ -943,3 +1033,10 @@ SPECS['vanargand-head-modes'] = {
               {'after': 300, 'block': [store(1, chara(0xD826, 0xD826, i=1))], 'observe': [1, 60, 120, 180, 240]},
               {'after': 300, 'block': [store(0, chara(0xD826, 0xD826, i=0), offset=0x200)],
                'observe': [1, 60, 120, 180, 240]}]}
+
+# The numeric overlay (95F8, with the title palette 2075, the catalog default; with -p 0 its creator finds no palette and kills it) in the
+# quiet room: its task update redraws the sun clock into BG0 row 15 every frame
+# (staged-numeric-overlay-v1).
+SPECS['numeric-overlay'] = {
+    'checkpoint': QUIET, 'observer': 'staged-numeric-overlay-v1', 'tail': 120,
+    'steps': [{'block': [chara(0x95F8, 0x7080, f=0, p=2075)], 'observe': [1, 2, 3, 30]}]}

@@ -93,7 +93,7 @@ export function shotLine(from, to, tolerance) {
 // direction whose trial connects with no damage or attack-area contact.
 export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 40, shotWait = 26,
   tolerance = 64, gunReady = () => true, prefer = () => moves, approach = () => null, commit = false,
-  seek = null, attack = null, effect = null, label = 'lookahead' }) {
+  seek = null, attack = null, effect = null, rescue = null, label = 'lookahead' }) {
   const end = p.frame + frames;
   let shots = 0, holds = 0, moved = 0, pending = -1, pendingUntil = 0, attacked = p.frame;
   while (p.frame < end && !done(p)) {
@@ -160,6 +160,12 @@ export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 4
       const r = yield* safest(p, label, hold(p, dir, step), horizon);
       if (r.cost < best.cost) { best = r; bestKey = dir; }
       if (r.cost === 0) break;
+    }
+    // options.rescue(p): a deeper search to play when no simple
+    // continuation stays clear; it returns false when it found nothing.
+    if (best.cost > 0 && rescue && (yield* rescue(p))) {
+      moved++;
+      continue;
     }
     yield* p.hold(bestKey, step);
     moved++;
