@@ -18,14 +18,15 @@ function measure(p) {
 
 function* trial(p, label, steps) {
   p.checkpoint(label);
-  const before = measure(p);
+  const before = measure(p), from = p.position;
   for (const step of steps) yield* step();
-  const after = measure(p);
+  const after = measure(p), to = p.position;
   p.rewind(label);
   return { damage: after.damage - before.damage, area: after.area - before.area,
     // Only attacks started inside the trial count, not a shot still in flight.
     hits: after.attacks.slice(before.strikes).filter(a => a.hit).length, strikes: after.strikes - before.strikes,
-    left: after.scene !== before.scene || !after.life };
+    left: after.scene !== before.scene || !after.life,
+    moved: from && to ? Math.hypot(to.x - from.x, to.z - from.z) : 0 };
 }
 
 const hold = (p, keys, frames) => function* () { yield* p.hold(keys, frames); };
@@ -57,29 +58,84 @@ export function shotLine(from, to, tolerance) {
 }
 
 // options.target(p) -> {x,z} | null, options.done(p) -> bool,
-// options.prefer(p) -> ordered move keys for repositioning (optional).
+// options.prefer(p) -> ordered move keys for repositioning (optional),
+// options.approach(p) -> a move key to close in while standing still is safe
+// (optional; taken only when its own trial is clear).
+// options.commit: after an attack, play the continuation its trial verified
+// for shotWait frames instead of re-planning every step. A sword swing turns
+// toward a direction held during its windup, so a re-planned sidestep can
+// make a swing that connected in its trial miss in the take.
+// options.attack(p, key) -> a generator for one attack toward octant `key`
+// (optional; the default faces and presses B once).
+// options.seek = { after, frames }: once standing still has been safe for
+// `after` frames without an attack, try walking `frames` frames (a number
+// or a list of lengths, shortest first) in each
+// direction followed by an attack toward the target, and walk the first
+// direction whose trial connects with no damage or attack-area contact.
 export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 40, shotWait = 26,
-  tolerance = 64, gunReady = () => true, prefer = () => moves, label = 'lookahead' }) {
+  tolerance = 64, gunReady = () => true, prefer = () => moves, approach = () => null, commit = false,
+  seek = null, attack = null, label = 'lookahead' }) {
   const end = p.frame + frames;
-  let shots = 0, holds = 0, moved = 0, pending = -1, pendingUntil = 0;
+  let shots = 0, holds = 0, moved = 0, pending = -1, pendingUntil = 0, attacked = p.frame;
   while (p.frame < end && !done(p)) {
     const t = target(p);
     // Wait for the previous shot to leave the gun before trying the next.
     if (pending >= 0 && (measure(p).strikes > pending || p.frame > pendingUntil)) pending = -1;
     const key = t && pending < 0 && gunReady(p) && shotLine(p.position, t, tolerance);
     if (key) {
-      const shoot = function* () { yield* p.hold(key, 1); yield* p.hold('b', 2); yield* p.wait(1); };
-      const r = yield* safest(p, label, shoot, shotWait);
+      const shoot = attack ? () => attack(p, key) :
+        function* () { yield* p.hold(key, 1); yield* p.hold('b', 2); yield* p.wait(1); };
+      // A committed attack is checked over the full horizon: the reply to a
+      // swing can land after the follow-through.
+      const r = yield* safest(p, label, shoot, commit ? Math.max(shotWait, horizon) : shotWait);
       if (r.cost === 0 && r.hits > 0 && r.strikes > 0) {
         pending = measure(p).strikes;
         pendingUntil = p.frame + shotWait;
         yield* shoot();
+        if (commit) yield* p.hold(r.cont, shotWait);
         shots++;
+        attacked = p.frame;
         continue;
       }
     }
     const still = yield* safest(p, label, hold(p, 0, step), horizon);
-    if (still.cost === 0) { yield* p.wait(step); holds++; continue; }
+    if (still.cost === 0) {
+      const closer = approach(p);
+      const ahead = closer && (yield* safest(p, label, hold(p, closer, step), horizon, []));
+      // Only a step that is clear and actually moves Django; a wall stops it.
+      if (ahead && ahead.cost === 0 && ahead.moved >= step) {
+        yield* p.hold(closer, step);
+        moved++;
+        continue;
+      }
+      if (seek && t && p.frame - attacked >= seek.after) {
+        const strikeAfter = function* () {
+          const aim = target(p);
+          if (!aim) return;
+          const line = shotLine(p.position, aim, Infinity);
+          if (line) yield* p.hold(line, 1);
+          yield* p.hold('b', 2);
+          yield* p.wait(1);
+        };
+        let found = null;
+        for (const length of [].concat(seek.frames)) {
+          for (const dir of moves) {
+            const r = yield* trial(p, label, [hold(p, dir, length), strikeAfter, hold(p, 0, shotWait)]);
+            if (!r.left && !r.damage && !r.area && r.hits > 0) { found = [dir, length]; break; }
+          }
+          if (found) break;
+        }
+        attacked = p.frame;
+        if (found) {
+          yield* p.hold(found[0], found[1]);
+          moved++;
+          continue;
+        }
+      }
+      yield* p.wait(step);
+      holds++;
+      continue;
+    }
     let best = still, bestKey = 0;
     for (const dir of prefer(p)) {
       const r = yield* safest(p, label, hold(p, dir, step), horizon);
