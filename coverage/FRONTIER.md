@@ -2,41 +2,39 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-3,018 functions have no port entry in the ledger.
+3,005 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
 30 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
 A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.
-“Never called” means the scan found no inbound branch, recorded pointer, or known creator.
+“Never called” means the scan found no inbound branch, recorded pointer, or known creator, or the function belongs to a reviewed dead-code group whose only callers are each other.
 An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 1,396 |
-| never called | 750 |
-| near a save | 445 |
+| needs real play | 1,387 |
+| never called | 760 |
+| near a save | 439 |
 | needs a peer or hardware | 352 |
-| stageable | 75 |
+| stageable | 67 |
 
 ## Port entries awaiting ROM agreement
 
-41 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+21 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
 |---|---|---:|---|
-| Effects and presentation | Scene particle | 8 | `actor/native:scene-particle` (8) |
 | Link and wireless | Link score panel | 6 | `actor/3960` (6) |
-| Monsters | Mimic | 6 | `actor/BEF5` (6) |
 | Link and wireless | Link record panel | 3 | `actor/30AC` (3) |
 | Link and wireless | Link session | 3 | `actor/33FF` (2) |
 | Hardware, time and save | Solar | 2 | `auto/lane9-solar-exposure-timestamp` (2) |
 | Menus, HUD and dialogue | Save menu | 2 | `actor/3960` (2) |
-| Scene actors and NPCs | Actor animation controller (tentative) | 2 | `auto/bank0000-otenko-tutorial-return` (2) |
-| Engine core | Script record | 1 | `auto/bike-shop-solar-city-loop` (1) |
-| Menus, HUD and dialogue | Map menu | 1 | `auto/lane9-link-unlock-fresh-save` (1) |
-| Menus, HUD and dialogue | Map screen | 1 | `auto/lane9-link-unlock-fresh-save` (1) |
 | Menus, HUD and dialogue | Record menu | 1 | `actor/33FF` (1) |
+| Monsters | Ivy | 1 | `actor/DB8D` (1) |
+| Scene actors and NPCs | Scene actor reaction | 1 | `actor/0AC7` (1) |
+| Scene actors and NPCs | Scripted message actor 08612344 (tentative) | 1 | `actor/C281` (1) |
+| Scene actors and NPCs | State actor kind 086121C4 (tentative) | 1 | `actor/C281` (1) |
 
 ## Highest-yield groups
 
@@ -97,17 +95,7 @@ Replay the nearest reached call site `sub_08231EF8` and vary the input or state 
 Entries to check include `Player_UpdateActionFacingSide` (08238238), `Player_SetAnimationIndex` (08238280), `Player_SetTetherMode` (082383D4), `Player_PlayLocalSong` (08238470).
 TSV group `needs real play / Player / staged/1488 at 08231EF8`.
 
-### 8. Axe · 28 candidates
-
-Monsters / Axe. Near a save.
-`auto/axe-3998-sword-and-orbit` entered `Axe_Create` on both engines with agreement through poll 34,039.
-Start with `auto/axe-3998-sword-and-orbit` and reach scene 3998. Route `3998`.
-Trigger `Axe` through its native encounter and record inputs for the missing state or reaction.
-Recorded GCL procedures `1626`, `1627`.
-Entries to check include `Axe_OnSecondaryColliderContact` (080F757C), `Axe_UpdateTargetWindup` (080F8E68), `Axe_UpdateTargetLunge` (080F8FFC), `Axe_OnAnimationReset` (080F9374).
-TSV group `near a save / Axe / 2D30`.
-
-### 9. Hresvelgr · 25 candidates
+### 8. Hresvelgr · 25 candidates
 
 Bosses / Hresvelgr. Near a save.
 `auto/bank0023-continue` entered `Hresvelgr_Create` on both engines with agreement through poll 1,841.
@@ -117,13 +105,23 @@ Recorded GCL procedures `1681`, `6409`, `12942`.
 Entries to check include `Math_ApproachEighth` (0819AF14), `Hresvelgr_SelectPlayerAnimation` (0819BF34), `Hresvelgr_OnBodyContact` (0819C0D0), `Hresvelgr_BeginDamageReaction` (0819C29C).
 TSV group `near a save / Hresvelgr / C077`.
 
-### 10. Actor graphics and basic states (tentative) · 25 candidates
+### 9. Actor graphics and basic states (tentative) · 25 candidates
 
 Scene actors and NPCs / Actor graphics and basic states (tentative). Needs real play.
 Closest recorded recipe is `auto/count-3247-bat-curtains`.
 Replay the nearest reached call site `SceneActorState_DispatchPhaseHandler` and vary the input or state guarding the missing path.
 Entries to check include `sub_08022694` (08022694), `SceneActorState_Acknowledge` (080236C0), `SceneActorState_AdvanceToState1C` (08023770), `SceneActorState_AdvanceToState1E` (0802383C).
 TSV group `needs real play / Actor graphics and basic states (tentative) / auto/count-3247-bat-curtains at 08023D5C`.
+
+### 10. Axe · 24 candidates
+
+Monsters / Axe. Near a save.
+`auto/pilot-axe-3998-fight` entered `Axe_Create` on both engines with agreement through poll 33,331.
+Start with `auto/axe-3998-sword-and-orbit` and reach scene 3998. Route `3998`.
+Trigger `Axe` through its native encounter and record inputs for the missing state or reaction.
+Recorded GCL procedures `1626`, `1627`.
+Entries to check include `Axe_OnSecondaryColliderContact` (080F757C), `Axe_OnAnimationReset` (080F9374), `Axe_UpdateTurnAnimation` (080F93E0), `Axe_UpdateWaitingAnimation` (080F9694).
+TSV group `near a save / Axe / 2D30`.
 
 ### 11. Wireless Trade Menu · 22 candidates
 
@@ -197,7 +195,7 @@ TSV group `needs real play / Scene effect / staged/382F at 08199094`.
 ### 19. Skeleton · 16 candidates
 
 Monsters / Skeleton. Near a save.
-`auto/skeleton-3232-revival` entered `Skeleton_Create` on both engines with agreement through poll 4,274.
+`auto/pilot-skeleton-3232-fight` entered `Skeleton_Create` on both engines with agreement through poll 3,653.
 Start with `bank/0003` and reach scene 2744 (Level-up lesson). Route `2744`.
 Trigger `Skeleton` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1510`, `1511`, `1512`, `1513`, `1514`, `1515`, `1516`, `1517`.
