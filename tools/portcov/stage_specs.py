@@ -169,3 +169,33 @@ SPECS['save-request'] = {
     ],
     'tail': 300,
 }
+
+# The scripted Otenko controller in the field: the first command creates it
+# (TutorialOtenko_EnsureController), each later one sets its mode and phase, checked
+# one and fifteen polls later through staged-otenko-v1.
+_OTENKO = [  # key, function, positional operands, keywords
+    (0xB50D, 'TutorialOtenko_GetFacingDirection', (), {}),
+    (0x69CD, 'TutorialOtenko_SetFacingAndIdle', (0xBB34,), {'d': 3}),
+    (0x225B, 'TutorialOtenko_BeginAnimationPhaseFour', (), {}),
+    (0x3E17, 'TutorialOtenko_BeginAnimationPhaseEight', (), {}),
+    (0xAB9C, 'TutorialOtenko_BeginScriptedAnimationPhaseNine', (), {'s': 1}),
+    (0x48B3, 'TutorialOtenko_SetSpritePriorityFromScript', (), {'p': 1}),
+    (0x3D17, 'TutorialOtenko_BeginCurveToPosition', (0xBB34,), {'t': [100, 0, 100]}),
+    (0xD0CE, 'TutorialOtenko_BeginCurveToRest', (0xBB34,), {}),
+    (0x7F67, 'TutorialOtenko_BeginFadeAnimation', (), {}),
+    (0x7F44, 'TutorialOtenko_BeginReverseFadeAnimation', (), {}),
+    (0x5276, 'TutorialOtenko_BeginPositionedEffect', (), {}),
+    (0xD169, 'TutorialOtenko_BeginRadialBurst', (), {}),
+    (0xA3B3, 'TutorialOtenko_BeginHide', (), {}),
+]
+
+SPECS['otenko-controller'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-otenko-v1',
+    'steps': [
+        {'after': 0 if n == 0 else 40, 'observe': [1, 15],
+         'block': [store(0, cmdp(key, *args, **kw))] if n == 0 else [cmdp(key, *args, **kw)]}
+        for n, (key, _, args, kw) in enumerate(_OTENKO)
+    ],
+    'tail': 60,
+}

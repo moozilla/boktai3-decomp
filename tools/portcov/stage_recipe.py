@@ -81,7 +81,12 @@ def build(name, spec):
     sample = lambda t: {'tick': t, **dict(zip(fields, result['values'][t]))}
     before, after = sample(stage), sample(close)
     middle = [sample(t) for t in sorted(set(checks)) if stage < t < close]
-    movie['outcome'] = {'observer': observer, 'samples': [before, *middle, after]}
+    # An object the first block creates has no fields before it: open with the first
+    # check where every field reads.
+    samples = [x for x in [before, *middle, after] if None not in x.values()]
+    if samples[-1] is not after:
+        raise ValueError(f'{name}: an observer field does not read at the close')
+    movie['outcome'] = {'observer': observer, 'samples': samples}
     # A movie outcome needs the poll schedule: the frames on which the game did not poll.
     polled = {frame for frame, *_ in result['timeline']}
     movie['skipPollFrames'] = [f for f in range(sum(n for _, n in keys)) if f not in polled]

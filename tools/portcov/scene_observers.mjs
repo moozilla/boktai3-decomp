@@ -21,7 +21,7 @@ export const INPUT = 0x08219b24;
 export const ramSizes = new Map([
   [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
   [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4], [BIKE_SHOT_POOL, 0x1c8], [BIKE_MINE_POOL, 0x1c8],
-  [BIKE_SPREAD_POOL, 0x1c8], [SCENE_ACTOR_SLOT7, 0x630], [PLAYER0, 0xcac], [HUD_STATE, 0x48c0], [MESSAGE_WINDOW, 0x1a8], [MODE_MENU, 0x210],
+  [BIKE_SPREAD_POOL, 0x1c8], [SCENE_ACTOR_SLOT7, 0x630], [PLAYER0, 0xcac], [SCRIPTED_ACTOR_CONTROLLER, 0xfa4], [HUD_STATE, 0x48c0], [MESSAGE_WINDOW, 0x1a8], [MODE_MENU, 0x210],
 ]);
 const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
 const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' };
@@ -227,6 +227,18 @@ export const sceneObservers = {
   // Script cues on player 0 (src/player/cutscene/player_script_cues.c): the facing a cue's
   // -d sets, the completion flag ScriptActor_EnableCompletionScript sets, the -e parameter a
   // cue forwards, and the two script status words; result0-1 hold staged query results.
+  // The scripted Otenko controller (gScriptedActorController, src/ui/title/tutorial_otenko.c)
+  // that TutorialOtenko_* script commands create and drive: mode | phase << 4 (the bitfields
+  // at 0xF58 bits 16-31), the previous mode, facing, resource and the curve target.
+  'staged-otenko-v1': [
+    scene,
+    { name: 'modePhase', base: SCRIPTED_ACTOR_CONTROLLER, offset: 0xf5a, bytes: 2, read: 'readUInt16LE' },
+    { name: 'oldMode', base: SCRIPTED_ACTOR_CONTROLLER, offset: 0xf5c, bytes: 2, read: 'readUInt16LE' },
+    { name: 'facing', base: SCRIPTED_ACTOR_CONTROLLER, offset: 0xf68, bytes: 1, read: 'readUInt8' },
+    { name: 'resource', base: SCRIPTED_ACTOR_CONTROLLER, offset: 0xf8a, bytes: 2, read: 'readUInt16LE' },
+    { name: 'targetX', base: SCRIPTED_ACTOR_CONTROLLER, offset: 0xed0, bytes: 2, read: 'readInt16LE' },
+    { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
+  ],
   'staged-player-cue-v1': [
     scene,
     { name: 'facing', base: PLAYER0, offset: 0x3a4, bytes: 1, read: 'readUInt8' },

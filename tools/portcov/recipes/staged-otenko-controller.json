@@ -1,0 +1,423 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   612
+  ],
+  [
+   0,
+   60
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "3d14191003e0896745b703060db50000010001a4b6a000"
+  },
+  {
+   "afterTick": 1559,
+   "op": "runblock",
+   "address": 33799192,
+   "bytes": "6d0f45b70806cd690934bb00005264c40000"
+  },
+  {
+   "afterTick": 1599,
+   "op": "runblock",
+   "address": 33799212,
+   "bytes": "6745b703065b220000"
+  },
+  {
+   "afterTick": 1639,
+   "op": "runblock",
+   "address": 33799224,
+   "bytes": "6745b70306173e0000"
+  },
+  {
+   "afterTick": 1679,
+   "op": "runblock",
+   "address": 33799236,
+   "bytes": "6a45b703069cab5273c20000"
+  },
+  {
+   "afterTick": 1719,
+   "op": "runblock",
+   "address": 33799248,
+   "bytes": "6a45b70306b3485270c20000"
+  },
+  {
+   "afterTick": 1759,
+   "op": "runblock",
+   "address": 33799260,
+   "bytes": "6d1545b70806173d0934bb00005874016400c10164000000"
+  },
+  {
+   "afterTick": 1799,
+   "op": "runblock",
+   "address": 33799284,
+   "bytes": "6c45b70806ced00934bb00000000"
+  },
+  {
+   "afterTick": 1839,
+   "op": "runblock",
+   "address": 33799300,
+   "bytes": "6745b70306677f0000"
+  },
+  {
+   "afterTick": 1879,
+   "op": "runblock",
+   "address": 33799312,
+   "bytes": "6745b70306447f0000"
+  },
+  {
+   "afterTick": 1919,
+   "op": "runblock",
+   "address": 33799324,
+   "bytes": "6745b7030676520000"
+  },
+  {
+   "afterTick": 1959,
+   "op": "runblock",
+   "address": 33799336,
+   "bytes": "6745b7030669d10000"
+  },
+  {
+   "afterTick": 1999,
+   "op": "runblock",
+   "address": 33799348,
+   "bytes": "6745b70306b3a30000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-otenko-v1",
+  "samples": [
+   {
+    "tick": 1520,
+    "scene": 5846,
+    "modePhase": 0,
+    "oldMode": 0,
+    "facing": 0,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1534,
+    "scene": 5846,
+    "modePhase": 0,
+    "oldMode": 0,
+    "facing": 0,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1560,
+    "scene": 5846,
+    "modePhase": 2,
+    "oldMode": 0,
+    "facing": 3,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1574,
+    "scene": 5846,
+    "modePhase": 2,
+    "oldMode": 0,
+    "facing": 3,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1600,
+    "scene": 5846,
+    "modePhase": 67,
+    "oldMode": 2,
+    "facing": 3,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1614,
+    "scene": 5846,
+    "modePhase": 67,
+    "oldMode": 2,
+    "facing": 3,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1640,
+    "scene": 5846,
+    "modePhase": 131,
+    "oldMode": 3,
+    "facing": 3,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1654,
+    "scene": 5846,
+    "modePhase": 131,
+    "oldMode": 3,
+    "facing": 3,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1680,
+    "scene": 5846,
+    "modePhase": 131,
+    "oldMode": 3,
+    "facing": 3,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1694,
+    "scene": 5846,
+    "modePhase": 131,
+    "oldMode": 3,
+    "facing": 3,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1720,
+    "scene": 5846,
+    "modePhase": 131,
+    "oldMode": 3,
+    "facing": 3,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1734,
+    "scene": 5846,
+    "modePhase": 131,
+    "oldMode": 3,
+    "facing": 3,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1760,
+    "scene": 5846,
+    "modePhase": 162,
+    "oldMode": 3,
+    "facing": 3,
+    "resource": 47924,
+    "targetX": 100,
+    "result0": 256
+   },
+   {
+    "tick": 1774,
+    "scene": 5846,
+    "modePhase": 162,
+    "oldMode": 3,
+    "facing": 4,
+    "resource": 47924,
+    "targetX": 100,
+    "result0": 256
+   },
+   {
+    "tick": 1800,
+    "scene": 5846,
+    "modePhase": 130,
+    "oldMode": 2,
+    "facing": 4,
+    "resource": 47924,
+    "targetX": 100,
+    "result0": 256
+   },
+   {
+    "tick": 1814,
+    "scene": 5846,
+    "modePhase": 130,
+    "oldMode": 2,
+    "facing": 4,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1840,
+    "scene": 5846,
+    "modePhase": 178,
+    "oldMode": 3,
+    "facing": 4,
+    "resource": 32615,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1854,
+    "scene": 5846,
+    "modePhase": 178,
+    "oldMode": 3,
+    "facing": 4,
+    "resource": 32615,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1880,
+    "scene": 5846,
+    "modePhase": 194,
+    "oldMode": 2,
+    "facing": 4,
+    "resource": 32580,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1894,
+    "scene": 5846,
+    "modePhase": 194,
+    "oldMode": 2,
+    "facing": 4,
+    "resource": 32580,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1920,
+    "scene": 5846,
+    "modePhase": 226,
+    "oldMode": 2,
+    "facing": 4,
+    "resource": 32580,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1934,
+    "scene": 5846,
+    "modePhase": 226,
+    "oldMode": 2,
+    "facing": 4,
+    "resource": 32580,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1960,
+    "scene": 5846,
+    "modePhase": 242,
+    "oldMode": 2,
+    "facing": 4,
+    "resource": 32580,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 1974,
+    "scene": 5846,
+    "modePhase": 242,
+    "oldMode": 2,
+    "facing": 4,
+    "resource": 32580,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 2000,
+    "scene": 5846,
+    "modePhase": 114,
+    "oldMode": 2,
+    "facing": 4,
+    "resource": 32580,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 2014,
+    "scene": 5846,
+    "modePhase": 33,
+    "oldMode": 2,
+    "facing": 4,
+    "resource": 32580,
+    "targetX": 25,
+    "result0": 256
+   },
+   {
+    "tick": 2060,
+    "scene": 5846,
+    "modePhase": 33,
+    "oldMode": 2,
+    "facing": 4,
+    "resource": 32580,
+    "targetX": 25,
+    "result0": 256
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}
