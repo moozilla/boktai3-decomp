@@ -414,5 +414,68 @@ export const sceneObservers = {
     { name: 'routeCount', chain: [0x030052f4, 0x10, 0], bytes: 2, read: 'readUInt16LE' },
     ...[0, 1, 2, 3].map(n => ({ name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
   ],
+  // Script-created panels of the callproc recipes (time-result-panel, link-connection-record-panel,
+  // link-text-sequence, pirate-island-scheduled-effect-*), found by destroy callback:
+  // TimeResult (list 11, TimeResult_Destroy; stateCallback +0x36c, timer +0x370), LinkRecordPanel
+  // (list 11, LinkRecordPanel_Destroy; update +0x13e8, timer +0x140e), OptionMenu (list 11,
+  // OptionMenu_OnDestroy; selection +0x18, timer +0x1c) and SceneEffectSchedule (list 10,
+  // SceneEffectSchedule_Destroy; occupiedMask +0x198).
+  'staged-panels-v1': [
+    scene,
+    { name: 'timeResult', taskCount: [11, 0x081c61f4], bytes: 1, read: 'readUInt8' },
+    { name: 'timeResultState', task: [11, 0x081c61f4], offset: 0x36c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'timeResultTimer', task: [11, 0x081c61f4], offset: 0x370, bytes: 4, read: 'readInt32LE' },
+    { name: 'recordPanel', taskCount: [11, 0x0810d36c], bytes: 1, read: 'readUInt8' },
+    { name: 'recordPanelUpdate', task: [11, 0x0810d36c], offset: 0x13e8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'recordPanelTimer', task: [11, 0x0810d36c], offset: 0x140e, bytes: 2, read: 'readUInt16LE' },
+    { name: 'optionMenu', taskCount: [11, 0x081d7508], bytes: 1, read: 'readUInt8' },
+    { name: 'optionMenuTimer', task: [11, 0x081d7508], offset: 0x1c, bytes: 4, read: 'readInt32LE' },
+    { name: 'effectSchedule', taskCount: [10, 0x0806f54c], bytes: 1, read: 'readUInt8' },
+    { name: 'effectScheduleMask', task: [10, 0x0806f54c], offset: 0x198, bytes: 4, read: 'readUInt32LE' },
+    // The scheduled effects' sprite pool (list 10, AnimatedBodyPool_Destroy), which outlives the schedule.
+    { name: 'effectPool', taskCount: [10, 0x0812286c], bytes: 1, read: 'readUInt8' },
+  ],
+  // Menus driven by input in the callproc recipes forging-book-navigation and
+  // password-menu-navigation: the Forging Book (list 8, ForgingBook_OnTaskDestroy; category,
+  // column, row and selected entry at +0xb60..+0xb68) and the password menu (list 11,
+  // PasswordMenu_Destroy; selection +0x34c).
+  'staged-menus-v1': [
+    scene,
+    { name: 'forgingBook', taskCount: [8, 0x08212d64], bytes: 1, read: 'readUInt8' },
+    { name: 'forgingCategory', task: [8, 0x08212d64], offset: 0xb60, bytes: 2, read: 'readInt16LE' },
+    { name: 'forgingColumn', task: [8, 0x08212d64], offset: 0xb64, bytes: 2, read: 'readInt16LE' },
+    { name: 'forgingRow', task: [8, 0x08212d64], offset: 0xb66, bytes: 2, read: 'readInt16LE' },
+    { name: 'forgingEntry', task: [8, 0x08212d64], offset: 0xb68, bytes: 2, read: 'readInt16LE' },
+    { name: 'passwordMenu', taskCount: [11, 0x081e00e8], bytes: 1, read: 'readUInt8' },
+    { name: 'passwordSelection', task: [11, 0x081e00e8], offset: 0x34c, bytes: 4, read: 'readInt32LE' },
+  ],
+  // Script menus and panels staged with their shipped (or, for the unshipped A67B and 2C8A,
+  // synthesized) settings, then a scene restart (stage_specs.py 'menu-destroys'): live task
+  // counts by destroy callback (TextSequence registers TextSequence_ReturnZero).
+  'staged-menu-destroys-v1': [
+    scene,
+    ...[['timeResult', 11, 0x081c61f4], ['optionMenu', 11, 0x081d7508], ['resultScreen', 11, 0x081ec1f8],
+      ['textSequence', 8, 0x081d72fc], ['darkGenerator', 8, 0x081c22bc], ['passwordDisplay', 11, 0x081e0560],
+      ['scriptPrompt', 11, 0x081e0b28]].map(([name, list, destroy]) => (
+      { name, taskCount: [list, destroy], bytes: 1, read: 'readUInt8' })),
+  ],
+  // The revive path (stage_specs.py 'revive'): gPlayers[0] current and maximum life (+0x424,
+  // +0x426) and the Health Restore effect task (list 11, HealthRestoreEffect_OnDestroy) that
+  // PlayerContact_ApplyTerrainDamage creates when life reaches 0 with item 0x26 held.
+  'staged-revive-v1': [
+    scene,
+    { name: 'life', base: PLAYER0, offset: 0x424, bytes: 2, read: 'readUInt16LE' },
+    { name: 'lifeMax', base: PLAYER0, offset: 0x426, bytes: 2, read: 'readUInt16LE' },
+    { name: 'healthRestore', taskCount: [11, 0x08234ef4], bytes: 1, read: 'readUInt8' },
+  ],
+  // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
+  // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
+  'staged-sword-v1': [
+    scene,
+    { name: 'sword', taskCount: [8, 0x080f6718], bytes: 1, read: 'readUInt8' },
+    { name: 'swordHealth', task: [8, 0x080f6718], offset: 0x7e, bytes: 2, read: 'readInt16LE' },
+    { name: 'swordUpdate', task: [8, 0x080f6718], offset: 0xcc8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'swordAttackUpdate', task: [8, 0x080f6718], offset: 0xce8, bytes: 4, read: 'readUInt32LE' },
+  ],
 };
 

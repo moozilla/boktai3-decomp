@@ -576,3 +576,66 @@ SPECS['registry-vorn'] = registry_spec(           # White Forest 4095: Vorn and 
     '0032', [(25, 57418), (1, 33086), (1, 33085)], 'reachability-vorn-hidden-recovery', 4105)
 SPECS['registry-tentacle'] = registry_spec('0024', [(9, 7761)], 'pilot-ancient-tree-coffin', 2020)
 SPECS['registry-mimic'] = registry_spec('0042', [(10, 26411)], 'reachability-screamer-defeat', 2560)
+
+
+# Script menus and panels with the settings a shipped script passes (tools/assets/gcx.py dis):
+# TimeResult (proc 1213: -A category, -l left, -r right, -e proc 7720), OptionMenu (F86E,
+# proc 1434's chara without callbacks), the results screen (proc 1467: 6A0F -e proc 1432,
+# then 1C82), TextSequence (proc 6597: -t text 9968 -c text 9969) and the Dark Generator panel
+# (-r 100 -a 10800,1000,proc 1004 -p 0 -e proc 1006, as shipped). The script prompt (A67B,
+# settings CC8D) and the password display (2C8A, settings 6E11) have no shipped caller; they
+# get synthesized text settings (without them they read a NULL script pc and spin). One object
+# per block, 40 polls apart, then a scene restart that runs every destroy callback.
+_MENUS = {
+    'time-result': [chara(0x0F87, 0x7040, A=0, l=1000, r=2000, e=g.Proc(0x1E28))],
+    'option-menu': [chara(0xF86E, 0x7041)],
+    'result-screen': [cmd(0x6A0F, e=g.Proc(0x598)), chara(0x1C82, 0x7042)],
+    'text-sequence': [chara(0x4DDF, 0x7043, t=g.Text(9968), c=g.Text(9969))],
+    'dark-generator': [chara(0xB3D1, 0x7044, r=100, a=[10800, 1000, g.Proc(0x3EC)], p=0, e=g.Proc(0x3EE))],
+    # p=0: with the description shown, ScriptPrompt_ResetDisplay copies the -t title into a
+    # 32-byte stack buffer without a bound; the long text 9969 overruns it and the ROM returns
+    # to 7802BE02 (the port's wasm stack survives it).
+    'script-prompt': [cmd(0xCC8D, m=g.Text(9968), t=g.Text(9969), p=0), chara(0xA67B, 0x7045)],
+    'password-display': [cmd(0x6E11, c=g.Text(9968), d=g.Text(9969), e=0), chara(0x2C8A, 0x7046)],
+}
+
+
+def menu_spec(names, restart_after=60):
+    steps = [{'after': 0 if i == 0 else 40, 'block': _MENUS[n], 'observe': [1, 20]} for i, n in enumerate(names)]
+    steps.append({'after': restart_after, 'block': [g.Cmd(RESTART)], 'observe': [1]})
+    return {'checkpoint': QUIET, 'observer': 'staged-menu-destroys-v1', 'steps': steps, 'tail': 200}
+
+
+for _name in _MENUS:
+    SPECS[f'menu-{_name}'] = menu_spec([_name])
+# TextSequence registers TextSequence_ReturnZero as its destroy callback; TextSequence_OnDestroy
+# is phase 4 of its phase table (gUnk_0824FCA4) and no code sets phase 4, so it cannot run.
+# The script prompt has its own recipe (menu-script-prompt).
+SPECS['menu-destroys'] = menu_spec([n for n in _MENUS if n not in ('text-sequence', 'script-prompt')])
+
+# The scene effect schedule (778B, as procs 39725/41924 create it), one entry added with the
+# options procedure 1240 passes to FD6B (id hash ECFA), then removed by id (9700, no shipped
+# caller): the occupied mask goes 0 -> 1 -> 0; a scene restart then destroys schedule and pool.
+SPECS['effect-schedule-remove'] = {
+    'checkpoint': QUIET, 'observer': 'staged-panels-v1', 'tail': 120, 'steps': [
+        {'block': [chara(0x778B, 0x7050),
+                   cmd(0xFD6B, p=[_PX, _PY, _PZ + 200], n=g.Hash(0xECFA), d=1, a=[40, 128, 60],
+                       f=[2, 70, 70], t=120)], 'observe': [1, 30]},
+        {'after': 60, 'block': [cmd(0x9700, n=g.Hash(0xECFA))], 'observe': [1]},
+        {'after': 60, 'block': [g.Cmd(RESTART)], 'observe': [1]},   # destroys schedule and pool
+    ]}
+
+# The revive path: item 0x26 added (305A), life and its maximum set to 1 (C3A7; the player's
+# own update puts the maximum back to 410 a few polls later), then a plasma cannon west of the
+# player and the pooled actor controller (2D87) east of it. The cannon alone did not hit in 400
+# polls; the controller's shots bring life to 0 near poll 1990, and with item 0x26 held
+# PlayerContact_ApplyTerrainDamage removes it and creates the Health Restore effect, which
+# refills life to 410 (close at 2240 with the effect still live).
+SPECS['revive'] = {
+    'checkpoint': QUIET, 'observer': 'staged-revive-v1', 'tail': 700, 'steps': [
+        {'block': [cmd(0x305A, i=0x26), cmd(0xC3A7, l=1, e=150)], 'observe': [1]},
+        {'after': 20, 'block': [chara(0x01A2, 0x7060, p=[_PX - 400, _PY, _PZ], d=0, g=2, z=[256, 0]),
+                                cmd(0x2D87, n=0x7003, p=[_PX + 100, _PY, _PZ], l=1000)],
+         'observe': [1, 100, 200, 300, 400, 500, 600]},
+    ]}
+

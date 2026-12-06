@@ -4,5 +4,7 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": [[2750,64]]
+  "solar": [[2750,64]],
+  "expectedOutcome": [{"tick":2779,"scene":3588,"story":82,"playerLife":145},{"tick":12430,"scene":3588,"story":83,"playerLife":145,"position":[3710,512,4065]}],
+  "outcome": {"observer":"portcov-v3","name":"The full battle defeats Hresvelgr from 1,019 to 0 HP at unchanged player life and advances story 82 to 83","samples":[{"tick":2779,"scene":3588,"playerLife":145,"boss":{"type":135932988,"hp":1019}},{"tick":12430,"scene":3588,"playerLife":145,"boss":{"type":135932988,"hp":0}}]}
 }
