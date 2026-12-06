@@ -579,3 +579,35 @@ SPECS['registry-mimic'] = registry_spec('0042', [(10, 26411)], 'reachability-scr
 # port puts Ghost 40675 at its room's first route point (x 5 cells) and the ROM at 0: the
 # first difference, poll 7012 of the earlier draft (notes/staged-frontier-3_2026-12-06.md).
 
+
+# Script menus and panels with the settings a shipped script passes (tools/assets/gcx.py dis):
+# TimeResult (proc 1213: -A category, -l left, -r right, -e proc 7720), OptionMenu (F86E,
+# proc 1434's chara without callbacks), the results screen (proc 1467: 6A0F -e proc 1432,
+# then 1C82), TextSequence (proc 6597: -t text 9968 -c text 9969) and the Dark Generator panel
+# (-r 100 -a 10800,1000,proc 1004 -p 0 -e proc 1006, as shipped). The script prompt (A67B,
+# settings CC8D) and the password display (2C8A, settings 6E11) have no shipped caller; they
+# get synthesized text settings (without them they read a NULL script pc and spin). One object
+# per block, 40 polls apart, then a scene restart that runs every destroy callback.
+_MENUS = {
+    'time-result': [chara(0x0F87, 0x7040, A=0, l=1000, r=2000, e=g.Proc(0x1E28))],
+    'option-menu': [chara(0xF86E, 0x7041)],
+    'result-screen': [cmd(0x6A0F, e=g.Proc(0x598)), chara(0x1C82, 0x7042)],
+    'text-sequence': [chara(0x4DDF, 0x7043, t=g.Text(9968), c=g.Text(9969))],
+    'dark-generator': [chara(0xB3D1, 0x7044, r=100, a=[10800, 1000, g.Proc(0x3EC)], p=0, e=g.Proc(0x3EE))],
+    'script-prompt': [cmd(0xCC8D, m=g.Text(9968), t=g.Text(9969), p=1), chara(0xA67B, 0x7045)],
+    'password-display': [cmd(0x6E11, c=g.Text(9968), d=g.Text(9969), e=0), chara(0x2C8A, 0x7046)],
+}
+
+
+def menu_spec(names, restart_after=60):
+    steps = [{'after': 0 if i == 0 else 40, 'block': _MENUS[n], 'observe': [1, 20]} for i, n in enumerate(names)]
+    steps.append({'after': restart_after, 'block': [g.Cmd(RESTART)], 'observe': [1]})
+    return {'checkpoint': QUIET, 'observer': 'staged-menu-destroys-v1', 'steps': steps, 'tail': 200}
+
+
+for _name in _MENUS:
+    SPECS[f'menu-{_name}'] = menu_spec([_name])
+# TextSequence registers TextSequence_ReturnZero as its destroy callback; TextSequence_OnDestroy
+# is phase 4 of its phase table (gUnk_0824FCA4) and no code sets phase 4, so it cannot run.
+SPECS['menu-destroys'] = menu_spec([n for n in _MENUS if n != 'text-sequence'])
+

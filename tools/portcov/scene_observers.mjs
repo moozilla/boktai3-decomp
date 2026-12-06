@@ -449,6 +449,16 @@ export const sceneObservers = {
     { name: 'passwordMenu', taskCount: [11, 0x081e00e8], bytes: 1, read: 'readUInt8' },
     { name: 'passwordSelection', task: [11, 0x081e00e8], offset: 0x34c, bytes: 4, read: 'readInt32LE' },
   ],
+  // Script menus and panels staged with their shipped (or, for the unshipped A67B and 2C8A,
+  // synthesized) settings, then a scene restart (stage_specs.py 'menu-destroys'): live task
+  // counts by destroy callback (TextSequence registers TextSequence_ReturnZero).
+  'staged-menu-destroys-v1': [
+    scene,
+    ...[['timeResult', 11, 0x081c61f4], ['optionMenu', 11, 0x081d7508], ['resultScreen', 11, 0x081ec1f8],
+      ['textSequence', 8, 0x081d72fc], ['darkGenerator', 8, 0x081c22bc], ['passwordDisplay', 11, 0x081e0560],
+      ['scriptPrompt', 11, 0x081e0b28]].map(([name, list, destroy]) => (
+      { name, taskCount: [list, destroy], bytes: 1, read: 'readUInt8' })),
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [
