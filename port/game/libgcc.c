@@ -1,6 +1,8 @@
 /* C counterparts of handwritten assembly helpers (symbols/progress_asm.csv):
  * GCC lib1funcs division, the MP2K umul3232H32 veneer and the RFU bx-register
- * trampolines. Division by zero follows the GBA build (__div0 returns). */
+ * trampolines. Division by zero follows the ROM's routines: __div0 returns and each
+ * routine then returns 0, the remainders too (measured: port/tests/hw_mgba.c
+ * arm_arith_oracle). Game C divisions get the same semantics from port/core/armops.py. */
 #include <stdint.h>
 
 int32_t __divsi3(int32_t a, int32_t b)
@@ -11,11 +13,11 @@ int32_t __divsi3(int32_t a, int32_t b)
 }
 int32_t sub_08249350(int32_t a, int32_t b) /* __modsi3 */
 {
-    if (b == 0 || b == -1) return b == 0 ? a : 0;
+    if (b == 0 || b == -1) return 0;
     return a % b;
 }
 uint32_t sub_08249420(uint32_t a, uint32_t b) { return b ? a / b : 0; }  /* __udivsi3 */
-uint32_t sub_08249498(uint32_t a, uint32_t b) { return b ? a % b : a; }  /* __umodsi3 */
+uint32_t sub_08249498(uint32_t a, uint32_t b) { return b ? a % b : 0; }  /* __umodsi3 */
 
 uint32_t umul3232H32(uint32_t a, uint32_t b) { return (uint32_t)(((uint64_t)a * b) >> 32); }
 

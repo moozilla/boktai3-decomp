@@ -67,7 +67,9 @@ static int bios_tests(void)
     CHECK(maximum_copy[0x200000] == 0x13579bdf);
     CHECK(hw_bios_div(-11, 3, &rem) == -3 && rem == -2);
     CHECK(hw_bios_div(INT_MIN, -1, &rem) == INT_MIN && rem == 0);
-    CHECK(hw_bios_div(5, 0, &rem) == -1 && rem == 5);
+    CHECK(hw_bios_div(5, 0, &rem) == 1 && rem == 5);
+    CHECK(hw_bios_div(-5, 0, &rem) == -1 && rem == -5);
+    CHECK(hw_bios_div(0, 0, &rem) == 1 && rem == 0);
     CHECK(Sqrt(0) == 0 && Sqrt(15) == 3 && Sqrt(UINT_MAX) == 65535);
     CHECK(ArcTan(0) == 0 && ArcTan(16384) == 8192 && ArcTan(-16384) == -8192);
     CHECK(ArcTan2(1, 0) == 0 && ArcTan2(0, 1) == 0x4000 && ArcTan2(-1, 0) == 0x8000 && ArcTan2(0, -1) == 0xc000);

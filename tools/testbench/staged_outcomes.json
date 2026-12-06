@@ -466,6 +466,25 @@
     }
    ]
   },
+  "1745": {
+   "effect": "scene",
+   "changed": [
+    "scene"
+   ],
+   "scene": {
+    "first": 1689
+   },
+   "samples": [
+    {
+     "tick": 1690,
+     "scene": 2776
+    },
+    {
+     "tick": 2294,
+     "scene": 1447
+    }
+   ]
+  },
   "1909": {
    "effect": "existence",
    "changed": [],
@@ -2517,6 +2536,42 @@
     }
    ]
   },
+  "8EA3": {
+   "effect": "existence",
+   "changed": [],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      3531520,
+      61889
+     ]
+    ],
+    "family": 1
+   },
+   "changes": 0,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 3531520,
+       "id": 61889,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": null
+      }
+     ]
+    }
+   ]
+  },
   "8ECD": {
    "effect": "existence",
    "changed": [],
@@ -3724,6 +3779,42 @@
     }
    ]
   },
+  "BB34": {
+   "effect": "existence",
+   "changed": [],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      9949952,
+      40190
+     ]
+    ],
+    "family": 1
+   },
+   "changes": 0,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 9949952,
+       "id": 40190,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": null
+      }
+     ]
+    }
+   ]
+  },
   "BCD2": {
    "effect": "existence",
    "changed": [],
@@ -3747,6 +3838,42 @@
      "names": [
       "SceneIndicators_Update",
       "SceneIndicators_Destroy"
+     ]
+    }
+   ]
+  },
+  "BD3D": {
+   "effect": "existence",
+   "changed": [],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      14691840,
+      0
+     ]
+    ],
+    "family": 1
+   },
+   "changes": 0,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 14691840,
+       "id": 0,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": null
+      }
      ]
     }
    ]

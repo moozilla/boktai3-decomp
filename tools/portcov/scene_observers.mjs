@@ -449,6 +449,14 @@ export const sceneObservers = {
     { name: 'passwordMenu', taskCount: [11, 0x081e00e8], bytes: 1, read: 'readUInt8' },
     { name: 'passwordSelection', task: [11, 0x081e00e8], offset: 0x34c, bytes: 4, read: 'readInt32LE' },
   ],
+  // The sound-test menu opened by procedure 1452 (sound-test-previous-play): the task (list 11,
+  // SoundTest_Destroy), its category cursor, first-category track and the last track played.
+  'staged-sound-test-v1': [
+    scene,
+    { name: 'soundTest', taskCount: [11, 0x081e2300], bytes: 1, read: 'readUInt8' },
+    ...[['soundState', 0x5c0], ['soundCategory', 0x5d0], ['firstIndex', 0x5e0], ['lastFirstIndex', 0x5ec]].map(
+      ([name, offset]) => ({ name, task: [11, 0x081e2300], offset, bytes: 4, read: 'readInt32LE' })),
+  ],
   // Script menus and panels staged with their shipped (or, for the unshipped A67B and 2C8A,
   // synthesized) settings, then a scene restart (stage_specs.py 'menu-destroys'): live task
   // counts by destroy callback (TextSequence registers TextSequence_ReturnZero).
@@ -483,6 +491,20 @@ export const sceneObservers = {
     ].map(([name, off, bytes, read]) => (
       { name: `${prefix}${name[0].toUpperCase()}${name.slice(1)}`, chain: [...base, off], bytes, read }))),
     ...[0, 1].map(n => ({ name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
+  ],
+  // A route-following scene character: the scene actor manager's newest actor (head, +0x1c) with
+  // its command state (+4), animation state (+6), done flag, animation callback (+0x2cc), body
+  // position x/z (+0x5c, +0x60) and phase cooldown (+0x236); the manager's clock (hour +0x22,
+  // minute +0x23) and weather (+0x24), which the route states read.
+  'staged-route-npc-v1': [
+    scene,
+    ...[
+      ['headName', 0x168, 2, 'readUInt16LE'], ['headState', 4, 1, 'readUInt8'], ['headAnimState', 6, 1, 'readUInt8'],
+      ['headDone', 7, 1, 'readUInt8'], ['headCallback', 0x2cc, 4, 'readUInt32LE'], ['headX', 0x68, 2, 'readInt16LE'],
+      ['headZ', 0x6c, 2, 'readInt16LE'], ['headCooldown', 0x236, 2, 'readUInt16LE'], ['headTicks', 0x14, 4, 'readUInt32LE'],
+    ].map(([name, off, bytes, read]) => ({ name, chain: [0x02000480, 0x1c, off], bytes, read })),
+    ...[['managerMinuteChanged', 0x20], ['managerPreviousMinute', 0x21], ['managerHour', 0x22], ['managerMinute', 0x23], ['managerWeather', 0x24]].map(([name, off]) => (
+      { name, chain: [0x02000480, off], bytes: 1, read: 'readUInt8' })),
   ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).

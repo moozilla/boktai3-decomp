@@ -29,6 +29,7 @@ from prepare import prepare_headers, prepare_source  # noqa: E402
 from addresses import read_addresses, bind_ir  # noqa: E402
 from mmio import instrument_mmio  # noqa: E402
 from align import gba_align  # noqa: E402
+from armops import arm_arith  # noqa: E402
 from link_slice import find_linker  # noqa: E402
 import abi  # noqa: E402
 import block_coverage  # noqa: E402
@@ -314,6 +315,7 @@ def main():
     block_ranges = []
     block_count = 0
     align_count = 0
+    shift_count = division_count = 0
     wild_sites = [] if args.wild_scan else None
     trace_entries = {}
     unit_digests = {}
@@ -359,6 +361,10 @@ def main():
                 extra.append(code)
                 table.append((synthetic[key], symbol))
         if name.startswith('src/'):
+            # ARM7 register shifts and the ROM's libgcc division (core/armops.py).
+            text, shifts, divisions = arm_arith(text)
+            shift_count += shifts
+            division_count += divisions
             text, aligned = gba_align(text, wild_sites, name)
             align_count += aligned
         unit_digests[name] = ir_digests(text + ''.join(extra))
@@ -396,6 +402,7 @@ def main():
     print(f'stage 2 (ABI pass): {len(table)} code addresses, '
           f'{sum(len(v) for v in replaced.values())} game functions replaced by port code, '
           f'{align_count} game accesses GBA-aligned or BIOS-store checked, '
+          f'{shift_count} variable shifts and {division_count} divisions given ARM results, '
           f'{time.monotonic() - t0:.0f}s', flush=True)
 
     order = list(rewritten)
