@@ -239,6 +239,16 @@ export const sceneObservers = {
     { name: 'targetX', base: SCRIPTED_ACTOR_CONTROLLER, offset: 0xed0, bytes: 2, read: 'readInt16LE' },
     { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
   ],
+  // Field HUD script commands (gFieldHud): the saved page Hud_SaveMode keeps, the
+  // secondary-input byte, the current page and the script panel index.
+  'staged-hud-v1': [
+    scene,
+    { name: 'previousPage', base: HUD_STATE, offset: 0xa5f, bytes: 1, read: 'readInt8' },
+    { name: 'secondaryInput', base: HUD_STATE, offset: 0x13f1, bytes: 1, read: 'readUInt8' },
+    { name: 'page', base: HUD_STATE, offset: 0x1414, bytes: 1, read: 'readUInt8' },
+    { name: 'panelIndex', base: HUD_STATE, offset: 0x4864, bytes: 1, read: 'readUInt8' },
+    { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
+  ],
   'staged-player-cue-v1': [
     scene,
     { name: 'facing', base: PLAYER0, offset: 0x3a4, bytes: 1, read: 'readUInt8' },

@@ -1,0 +1,168 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   212
+  ],
+  [
+   0,
+   60
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6745b7030685df0000"
+  },
+  {
+   "afterTick": 1539,
+   "op": "runblock",
+   "address": 33799180,
+   "bytes": "6a45b70306d1ef5269c30000"
+  },
+  {
+   "afterTick": 1559,
+   "op": "runblock",
+   "address": 33799192,
+   "bytes": "6a45b70306f8995266c10000"
+  },
+  {
+   "afterTick": 1579,
+   "op": "runblock",
+   "address": 33799204,
+   "bytes": "6745b70306d9cc0000"
+  },
+  {
+   "afterTick": 1599,
+   "op": "runblock",
+   "address": 33799216,
+   "bytes": "3d14191003e0896745b7030662300000010001a4b6a000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-hud-v1",
+  "samples": [
+   {
+    "tick": 1519,
+    "scene": 5846,
+    "previousPage": -1,
+    "secondaryInput": 1,
+    "page": 1,
+    "panelIndex": 0,
+    "result0": 0
+   },
+   {
+    "tick": 1520,
+    "scene": 5846,
+    "previousPage": 0,
+    "secondaryInput": 1,
+    "page": 1,
+    "panelIndex": 0,
+    "result0": 0
+   },
+   {
+    "tick": 1540,
+    "scene": 5846,
+    "previousPage": 0,
+    "secondaryInput": 1,
+    "page": 1,
+    "panelIndex": 2,
+    "result0": 0
+   },
+   {
+    "tick": 1560,
+    "scene": 5846,
+    "previousPage": 0,
+    "secondaryInput": 0,
+    "page": 1,
+    "panelIndex": 2,
+    "result0": 0
+   },
+   {
+    "tick": 1580,
+    "scene": 5846,
+    "previousPage": -1,
+    "secondaryInput": 0,
+    "page": 1,
+    "panelIndex": 2,
+    "result0": 0
+   },
+   {
+    "tick": 1600,
+    "scene": 5846,
+    "previousPage": -1,
+    "secondaryInput": 0,
+    "page": 1,
+    "panelIndex": 2,
+    "result0": 256
+   },
+   {
+    "tick": 1660,
+    "scene": 5846,
+    "previousPage": -1,
+    "secondaryInput": 0,
+    "page": 1,
+    "panelIndex": 2,
+    "result0": 256
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

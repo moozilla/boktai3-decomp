@@ -199,3 +199,31 @@ SPECS['otenko-controller'] = {
     ],
     'tail': 60,
 }
+
+# Field HUD script commands, each checked one poll after its block.
+SPECS['hud-commands'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-hud-v1',
+    'steps': [
+        {'block': [cmd(0xDF85)], 'observe': [1]},                  # Hud_SaveModeFromScript
+        {'after': 20, 'block': [cmd(0xEFD1, i=2)], 'observe': [1]},  # Hud_SetPanelIndexFromScript
+        {'after': 20, 'block': [cmd(0x99F8, f=0)], 'observe': [1]},  # Hud_SetField13F1FromScript
+        {'after': 20, 'block': [cmd(0xCCD9)], 'observe': [1]},       # Hud_RestoreModeFromScript
+        {'after': 20, 'block': [store(0, cmd(0x3062))], 'observe': [1]},
+    ],
+    'tail': 60,
+}
+
+# Message window setters with no window open in the field: each returns its
+# no-window answer, which both engines must give.
+SPECS['message-window-setters'] = {
+    'checkpoint': QUIET,
+    'steps': [
+        {'block': [store(0, cmdp(0x930F, 1, 2, 20, 4)),          # MessageWindow_SetBoundsFromScript
+                   store(1, cmdp(0x8F41, 3)),                     # MessageWindow_SetPaletteFromScript
+                   store(2, cmdp(0x7974, 8)),                     # MessageWindow_SetPageAdvanceDelayFromScript
+                   store(3, cmdp(0xFEA2, 5)),                     # MessageWindow_SetArgumentFromScript
+                   store(4, cmd(0x75AF, p=[1, 2])),               # MessageWindow_SetChoicesFromScript
+                   store(5, cmdp(0x9B3E, 0))]},                   # MessageWindow_SetStringFromPc
+    ],
+}
