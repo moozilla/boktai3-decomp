@@ -711,3 +711,21 @@ SPECS['npc-otenko-projected'] = npc_spec('0084', [(0xBB34, 1, 2), (0xBB34, 0), (
 SPECS['npc-kuro-states'] = npc_spec('0000', [
     (KURO, 37), (KURO, 39), (KURO, 42, 1344, 192, 1100), (KURO, 43, 1344, 256, 1100, 1400, 256, 1000, 40),
     (KURO, 44), (KURO, 45)], create=[cmd(0xD774, n=KURO, p=[1376, 256, 1024], d=64, i=0)])
+
+# The scripted Otenko controller's motion phases (TutorialOtenko_UpdateMotionPhase, table
+# 08613CF4, mode 2) that the 'otenko-controller' recipe did not reach:
+# TutorialOtenko_ConfigureFromScript (5B01, the boot tutorial's settings: resource 9D13,
+# -p 60,140,0) with -s 1, 2, 3 and 4 selects phases 1 (appearance), 2 (compact entry),
+# 3 (projected entry) and 5 (shadowed rest); a reverse fade (7F44) left to finish its fifty
+# updates moves to phase 13 (notifying).
+SPECS['otenko-motion-phases'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-otenko-v1',
+    'steps': [
+        {'block': [store(0, cmdp(0xB50D))], 'observe': [1]},
+        *[{'after': 20 if n == 1 else 90, 'observe': [1, 30, 60],
+           'block': [cmdp(0x5B01, 0x9D13, p=[60, 140, 0], A=0, s=n)]} for n in (1, 2, 3, 4)],
+        {'after': 90, 'block': [cmdp(0x7F44, 0xBB34)], 'observe': [1, 30, 60, 90, 120]},
+    ],
+    'tail': 200,
+}
