@@ -279,6 +279,14 @@ export const sceneObservers = {
     ...Array.from({ length: 8 }, (_, n) => (
       { name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
   ],
+  // The field HUD's map-marker switch (gFieldHud->hideSpecialMarkers, 0x4928) that
+  // MapScreen_SuppressSpecialMarkers sets and SceneHud_InitFromScript clears; result0-3 as above.
+  'staged-map-markers-v1': [
+    scene,
+    { name: 'hideSpecialMarkers', base: HUD_STATE, offset: 0x4928, bytes: 4, read: 'readUInt32LE' },
+    ...Array.from({ length: 4 }, (_, n) => (
+      { name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
+  ],
   // Script cues on player 0 (src/player/cutscene/player_script_cues.c): the facing a cue's
   // -d sets, the completion flag ScriptActor_EnableCompletionScript sets, the -e parameter a
   // cue forwards, and the two script status words; result0-1 hold staged query results.

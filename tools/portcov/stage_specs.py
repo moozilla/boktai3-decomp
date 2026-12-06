@@ -1056,3 +1056,18 @@ SPECS['script-records'] = {
                    g.Set(_slot(4), _slot(4), 0x100, '+')]},
     ],
 }
+
+# A terrain cell's coordinates written through three references (Script_TeleportToCell, which
+# moves nothing itself: cell 5 gives x and z of that cell's center and y its height) and the
+# field HUD's special map markers switched off (MapScreen_SuppressSpecialMarkers), checked one
+# poll after the block through staged-map-markers-v1.
+SPECS['cell-and-map-markers'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-map-markers-v1',
+    'steps': [
+        {'block': [cmdp(0xAB41, 5, slot(0), slot(1), slot(2)),     # Script_TeleportToCell
+                   cmd(0x29EE)],                                    # MapScreen_SuppressSpecialMarkers
+         'observe': [1]},
+    ],
+    'tail': 30,
+}
