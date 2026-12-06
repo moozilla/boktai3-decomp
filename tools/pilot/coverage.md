@@ -675,3 +675,22 @@ because the projected boss HP at closing is not specific to the
 defeat. Values were read from the strict ledger replays with
 `node tools/portcov/describe-polls.mjs`, where the port and the ROM
 agree at both polls.
+
+## Sealed Prison Bronze Armor
+
+Bank 0004 starts in 2799 at story 23 with Django at 98/100 life, the
+starter sword and Sol lens. After the arrival lines he takes CD23 to
+2803. The Bronze Armor (kind 0, `Armor_SelectAlignedAttack`, 360 HP)
+lines up on an axis before swinging. Each sword swing is taken only
+when a lookahead trial shows it connecting with a safe 60-frame
+continuation; otherwise Django waits or steps out of line. Twenty-eight
+swings defeat the Armor and the story advances to 24.
+
+The 1,732-frame fight has 28 contacts from 28 swings, zero damage,
+zero healing and zero measured attack-area exposure; 2799 (99 frames)
+and 2803 (2,458) show zero damage. The native witness checks the
+Armor's life, behavior and decision bytes over 2,561 polls. The port
+records 1,565 function entries. The `portcov-v3` recipe agrees through
+5,086 input polls and closes in 2803 at story 24, life 98/100, position
+(1115, 256, 2369) with the boss absent. The 42.7-second clip is
+`build/pilot/video/sealed-prison-bronze-armor.mp4`.
