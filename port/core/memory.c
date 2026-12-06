@@ -172,7 +172,10 @@ uint32_t port_open_bus_load(const void *pointer, uint32_t pc, uint32_t width)
         uint32_t opcode = rom[0] | (uint32_t)rom[1] << 8, word = opcode | opcode << 16;
         if (width == 1) return (word >> 8 * (a & 3)) & 0xFF;
         if (width == 2) return opcode;
-        return word;
+        /* LDR rotates the aligned word right by 8 * (A & 3). The only misaligned open-bus
+         * load seen (FloorTrapPool_FindByName at E55EC08E, notes/port-differences-5) rotates
+         * by 16, which leaves this word (two equal halves) unchanged. */
+        return a & 3 ? word >> 8 * (a & 3) | word << (32 - 8 * (a & 3)) : word;
     }
     if (width == 1) return *(const volatile uint8_t *)pointer;
     if (width == 2) return *(const volatile uint16_t *)(uintptr_t)(a & ~UINT32_C(1));
