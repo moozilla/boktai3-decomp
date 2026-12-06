@@ -40,7 +40,7 @@
   ],
   [
    0,
-   642
+   732
   ],
   [
    0,
@@ -89,6 +89,12 @@
    "op": "runblock",
    "address": 33799440,
    "bytes": "3d24191003e48d186d1545b70306d0dd546e01e251526bc65266c15261ee0000010006a4b6a000"
+  },
+  {
+   "afterTick": 2119,
+   "op": "runblock",
+   "address": 33799480,
+   "bytes": "3d2f191003e08d236d2045b70306d0dd546e01e251526bc65266c15261e55a7001140501000101e8030000010007a4b6a000"
   }
  ],
  "outcome": {
@@ -473,7 +479,7 @@
     "result1": 1536
    },
    {
-    "tick": 2150,
+    "tick": 2120,
     "scene": 2201,
     "npcName": 40190,
     "npcVariant": 1,
@@ -487,7 +493,61 @@
     "headAnimState": 22,
     "headDone": 0,
     "headCallback": 136126817,
-    "result0": 1280,
+    "result0": 1792,
+    "result1": 1536
+   },
+   {
+    "tick": 2149,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 18,
+    "npcAnimState": 16,
+    "npcDone": 0,
+    "npcCallback": 136114125,
+    "headName": 20962,
+    "headVariant": 2,
+    "headState": 1,
+    "headAnimState": 2,
+    "headDone": 0,
+    "headCallback": 136124997,
+    "result0": 1792,
+    "result1": 1536
+   },
+   {
+    "tick": 2179,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 18,
+    "npcAnimState": 16,
+    "npcDone": 0,
+    "npcCallback": 136114125,
+    "headName": 20962,
+    "headVariant": 2,
+    "headState": 1,
+    "headAnimState": 2,
+    "headDone": 0,
+    "headCallback": 136124997,
+    "result0": 1792,
+    "result1": 1536
+   },
+   {
+    "tick": 2240,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 18,
+    "npcAnimState": 16,
+    "npcDone": 0,
+    "npcCallback": 136114125,
+    "headName": 20962,
+    "headVariant": 2,
+    "headState": 1,
+    "headAnimState": 2,
+    "headDone": 0,
+    "headCallback": 136124997,
+    "result0": 1792,
     "result1": 1536
    }
   ]

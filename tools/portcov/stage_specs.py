@@ -688,7 +688,12 @@ for _bank in ('0000', '0002', '0007', '0017'):
 SPECS['npc-otenko-states'] = npc_spec('0000', [
     (OTENKO, 10), (OTENKO, 17, 2, 10), (OTENKO, 22), (OTENKO, 23, 4), (OTENKO, 21), (OTENKO, 65),
     (OTENKO, 67)], observe=(1, 30, 60))
-SPECS['npc-otenko-disappearance'] = npc_spec('0000', [(OTENKO, 20)], observe=(1, 60, 130, 200, 300, 400),
+# The transition fade (command 10) left to finish (between 150 and 200 polls: the effect is
+# destroyed and Otenko returns to command state 0, hidden idle), then the generic one-shot
+# commands 6 (command state 4) and 7 (state 5), which no shipped cutscene sends to Otenko.
+SPECS['npc-otenko-fade'] = npc_spec('0000', [(OTENKO, 10), (OTENKO, 6), (OTENKO, 7)], spacing=250,
+                                    observe=(1, 100, 200))
+SPECS['npc-otenko-disappearance'] =npc_spec('0000', [(OTENKO, 20)], observe=(1, 60, 130, 200, 300, 400),
                                              tail=500)
 
 
@@ -707,10 +712,11 @@ SPECS['npc-otenko-projected'] = npc_spec('0084', [(0xBB34, 1, 2), (0xBB34, 0), (
 # 4 and 40): 37 (state 18 -> animation 0x0F), 39 (19 -> 0x10), 42 jump to a lower target (22 -> 0x13;
 # a level target makes Kuro_UpdateJumpToTarget divide by a zero duration, see the stage-6 note),
 # 43 arc move from a start to a target over a duration (23 -> 0x14), 44 palette oscillation
-# (24 -> 0x15) and 45 (25 -> 0x16). The manager's newest actor (head*) is the Kuro.
+# (24 -> 0x15) and 45 (25 -> 0x16); then 36, a walk to a position (state 2 -> animation 3,
+# sub_081D1A8C), which shipped scripts send only to other NPCs. The newest actor (head*) is Kuro.
 SPECS['npc-kuro-states'] = npc_spec('0000', [
     (KURO, 37), (KURO, 39), (KURO, 42, 1344, 192, 1100), (KURO, 43, 1344, 256, 1100, 1400, 256, 1000, 40),
-    (KURO, 44), (KURO, 45)], create=[cmd(0xD774, n=KURO, p=[1376, 256, 1024], d=64, i=0)])
+    (KURO, 44), (KURO, 45), (KURO, 36, 1300, 256, 1000)], create=[cmd(0xD774, n=KURO, p=[1376, 256, 1024], d=64, i=0)])
 
 # The scripted Otenko controller's motion phases (TutorialOtenko_UpdateMotionPhase, table
 # 08613CF4, mode 2) that the 'otenko-controller' recipe did not reach:
