@@ -1,0 +1,1494 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   2172
+  ],
+  [
+   0,
+   200
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6a069906066f28066f28006d1e06990606931e0650715269c25244c15264c15a7001800601000101f00a0000"
+  },
+  {
+   "afterTick": 1579,
+   "op": "runblock",
+   "address": 33799212,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261c10000"
+  },
+  {
+   "afterTick": 1639,
+   "op": "runblock",
+   "address": 33799236,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261c20000"
+  },
+  {
+   "afterTick": 1699,
+   "op": "runblock",
+   "address": 33799260,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261c40000"
+  },
+  {
+   "afterTick": 1759,
+   "op": "runblock",
+   "address": 33799284,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261c50000"
+  },
+  {
+   "afterTick": 1819,
+   "op": "runblock",
+   "address": 33799308,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261cb0000"
+  },
+  {
+   "afterTick": 1879,
+   "op": "runblock",
+   "address": 33799332,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261cc0000"
+  },
+  {
+   "afterTick": 1939,
+   "op": "runblock",
+   "address": 33799356,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261cd0000"
+  },
+  {
+   "afterTick": 1999,
+   "op": "runblock",
+   "address": 33799380,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261d40000"
+  },
+  {
+   "afterTick": 2059,
+   "op": "runblock",
+   "address": 33799404,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261e60000"
+  },
+  {
+   "afterTick": 2119,
+   "op": "runblock",
+   "address": 33799428,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261e70000"
+  },
+  {
+   "afterTick": 2179,
+   "op": "runblock",
+   "address": 33799452,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261e80000"
+  },
+  {
+   "afterTick": 2239,
+   "op": "runblock",
+   "address": 33799476,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261e90000"
+  },
+  {
+   "afterTick": 2299,
+   "op": "runblock",
+   "address": 33799500,
+   "bytes": "6d1845b70306d0dd546e015071526bc55266c15261ea5270df0000"
+  },
+  {
+   "afterTick": 2359,
+   "op": "runblock",
+   "address": 33799528,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261eb0000"
+  },
+  {
+   "afterTick": 2419,
+   "op": "runblock",
+   "address": 33799552,
+   "bytes": "6d1845b70306d0dd546e015071526bc55266c15261ec5270c10000"
+  },
+  {
+   "afterTick": 2479,
+   "op": "runblock",
+   "address": 33799580,
+   "bytes": "6d1845b70306d0dd546e015071526bc55266c15261ec5270c20000"
+  },
+  {
+   "afterTick": 2539,
+   "op": "runblock",
+   "address": 33799608,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261ed0000"
+  },
+  {
+   "afterTick": 2599,
+   "op": "runblock",
+   "address": 33799632,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261ee0000"
+  },
+  {
+   "afterTick": 2659,
+   "op": "runblock",
+   "address": 33799656,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261ef0000"
+  },
+  {
+   "afterTick": 2719,
+   "op": "runblock",
+   "address": 33799680,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261c80000"
+  },
+  {
+   "afterTick": 2779,
+   "op": "runblock",
+   "address": 33799704,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261c90000"
+  },
+  {
+   "afterTick": 2839,
+   "op": "runblock",
+   "address": 33799728,
+   "bytes": "6d1545b70306d0dd546e015071526bc55266c15261f30000"
+  },
+  {
+   "afterTick": 2899,
+   "op": "runblock",
+   "address": 33799752,
+   "bytes": "6d1945b70306d0dd546e015071526bc55266c15261d05370c2c10000"
+  },
+  {
+   "afterTick": 2959,
+   "op": "runblock",
+   "address": 33799780,
+   "bytes": "6d1945b70306d0dd546e015071526bc55266c15261d05370c2c20000"
+  },
+  {
+   "afterTick": 3019,
+   "op": "runblock",
+   "address": 33799808,
+   "bytes": "6d1845b70306d0dd546e015071526bc55266c15261d05270c10000"
+  },
+  {
+   "afterTick": 3079,
+   "op": "runblock",
+   "address": 33799836,
+   "bytes": "6d1845b70306d0dd546e015071526bc55266c15261d15270c10000"
+  },
+  {
+   "afterTick": 3139,
+   "op": "runblock",
+   "address": 33799864,
+   "bytes": "6d1945b70306d0dd546e015071526bc55266c15261d15370c2c10000"
+  },
+  {
+   "afterTick": 3199,
+   "op": "runblock",
+   "address": 33799892,
+   "bytes": "6d1945b70306d0dd546e015071526bc55266c15261d15370c2c20000"
+  },
+  {
+   "afterTick": 3259,
+   "op": "runblock",
+   "address": 33799920,
+   "bytes": "6d1845b70306d0dd546e015071526bc55266c15261ca5270c20000"
+  },
+  {
+   "afterTick": 3319,
+   "op": "runblock",
+   "address": 33799948,
+   "bytes": "6d2045b70306d0dd546e015071526bc55266c15261f25a7001800601000101860c0000"
+  },
+  {
+   "afterTick": 3379,
+   "op": "runblock",
+   "address": 33799984,
+   "bytes": "6d1845b70306d0dd546e015071526bc55266c15261f05270c30000"
+  },
+  {
+   "afterTick": 3439,
+   "op": "runblock",
+   "address": 33800012,
+   "bytes": "6d1845b70306d0dd546e015071526bc55266c15261f15270c40000"
+  },
+  {
+   "afterTick": 3499,
+   "op": "runblock",
+   "address": 33800040,
+   "bytes": "6d2045b70306d0dd546e015071526bc55266c15261c35a7001400601000101f00a0000"
+  },
+  {
+   "afterTick": 3559,
+   "op": "runblock",
+   "address": 33800076,
+   "bytes": "6d1845b70306d0dd546e015071526bc55266c15261c65270c30000"
+  }
+ ],
+ "expectedOutcome": [
+  {
+   "tick": 1519,
+   "scene": 5846,
+   "actors": []
+  },
+  {
+   "tick": 1520,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1664,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1549,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1664,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1580,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1664,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1609,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1664,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1640,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1664,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1669,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1664,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1700,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1664,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1729,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1664,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1760,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1664,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1789,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1664,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1820,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1664,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1849,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1752,
+      256,
+      2888
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1880,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1752,
+      256,
+      2888
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1909,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1752,
+      256,
+      2888
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1940,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1752,
+      256,
+      2888
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 1969,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1752,
+      256,
+      2888
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2000,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2029,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2060,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2089,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2120,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2149,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2180,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2209,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2240,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2269,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2300,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2329,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2360,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2389,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2420,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2449,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2480,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2509,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2540,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2569,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2600,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2629,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2660,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2689,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2720,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2749,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2780,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2809,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      2984
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2840,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2869,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2900,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2929,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2960,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 2989,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3020,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3049,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3080,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3109,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3140,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3169,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3200,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3229,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3260,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3289,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3320,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3349,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3380,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3409,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3440,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3469,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3500,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1548,
+      512,
+      3248
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3529,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1600,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3560,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1600,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3589,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1600,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  },
+  {
+   "tick": 3760,
+   "scene": 5846,
+   "actors": [
+    {
+     "family": "boss",
+     "type": 136293748,
+     "id": 63,
+     "position": [
+      1600,
+      256,
+      2800
+     ],
+     "hp": 2000
+    }
+   ]
+  }
+ ],
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

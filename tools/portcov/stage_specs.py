@@ -879,3 +879,22 @@ SPECS['npc-story-route'] = {
                                     h=[1536, 256, 1920])],
          'observe': [1, 2, 3, 30, 60, 120, 240, 600, 1200, 1800, 1900, 2000, 2100, 2200, 2300]},
     ]}
+
+# The cutscene Ratatosk (procedure 1686's `chara 1E93 NAME -i 1 -D intro -d facing -p x y z`,
+# locked) and its scene-actor commands (receiver kind 4, Ratatosk_DispatchSceneCommands), one per
+# 60 polls from DDD0, in the quiet bank 0063 room beside the player (the scene actor manager 286F
+# first, which DDD0 needs).
+RATATOSK_CUT = 0x7150
+_RATATOSK_COMMANDS = [(0,), (1,), (3,), (4,), (10,), (11,), (12,), (19,), (37,), (38,), (39,), (40,),
+                      (41, 30), (42,), (43, 0), (43, 1), (44,), (45,), (46,), (7,), (8,), (50,),
+                      (15, 1, 0), (15, 1, 1), (15, 0), (16, 0), (16, 1, 0), (16, 1, 1), (9, 1),
+                      (49, 1664, 256, 3206), (47, 2), (48, 3), (2, 1600, 256, 2800), (5, 2)]
+SPECS['ratatosk-scene-commands'] = {
+    'checkpoint': QUIET, 'expect': 'actors', 'tail': 200,
+    'steps': [{'block': [chara(0x286F, 0x286F),
+                         g.Cmd('chara', [g.Hash(0x1E93), g.Hash(RATATOSK_CUT)],
+                               [('i', [1]), ('D', [0]), ('d', [0]), ('p', [1664, 256, 2800])])],
+               'observe': [1, 30]},
+              *[{'after': 60, 'observe': [1, 30],
+                 'block': [cmd(0xDDD0, n=RATATOSK_CUT, k=4, f=0, a=c[0], **({'p': list(c[1:])} if c[1:] else {}))]}
+                for c in _RATATOSK_COMMANDS]]}
