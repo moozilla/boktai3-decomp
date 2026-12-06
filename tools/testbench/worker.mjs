@@ -64,8 +64,11 @@ try {
       const { stagedOutcome } = await import('./staged_outcome.mjs');
       const expected = parameters?.staged ? stagedOutcome(parameters.actor) : null;
       if (expected && summary.rom.status === 'match') {
-        const failed = expected.check(observations.task, summary.polls, 'port') ??
-          expected.check(readTask(path.join(out, 'rom', 'staged-task.bin'), observations.task), summary.polls, 'ROM');
+        // A room outcome reads the portcov-v3 samples, which the ROM matched byte for byte
+        // at every poll (summary.rom.status 'match'): one check covers both engines.
+        const failed = expected.check(observations.task, summary.polls, 'port', observations.samples) ??
+          (expected.name === 'staged-room-v1' ? null
+            : expected.check(readTask(path.join(out, 'rom', 'staged-task.bin'), observations.task), summary.polls, 'ROM'));
         if (failed) summary.rom = { projection: summary.rom.projection, status: 'outcome-failed', through: -1, ...failed };
       }
       if (commands.length && summary.rom.status === 'match') {
@@ -86,7 +89,7 @@ try {
         else if (expected) {
           // The reviewed outcome must not hold without the stage (B2). Both
           // engines agreed on the control's task observations poll by poll.
-          const holds = expected.holdsAtClose(control.task);
+          const holds = expected.holdsAtClose(control.task, control.samples);
           summary.rom.control.outcome = holds ? 'holds' : 'fails';
           if (holds) summary.rom.outcomeRejected = 'outcome also holds in the stage-omitted control';
           else {
