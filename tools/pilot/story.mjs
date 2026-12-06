@@ -41,6 +41,12 @@ export function breakerMeans(p, breakable) {
   const sword = BREAKERS.weapons.find(w => w.flags & need.flag && bags.swords.includes(w.id));
   return { need: need.flag, lens, sword };
 }
+// Keyed doors (tools/autopilot/locks.py): scene -> [{ box, bit, item }].
+const LOCKS = (() => {
+  const f = path.join(root, 'build/autopilot/locks.json');
+  if (!fs.existsSync(f)) spawnSync(python, [path.join(root, 'tools/autopilot/locks.py')], { cwd: root });
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+})();
 const stageIndex = new Map(STAGES.map(s => [s.scene, s]));
 export const stageOf = scene => stageIndex.get(scene) ?? { scene, doors: [], entrances: [], items: [] };
 
@@ -223,6 +229,9 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
   let taken = null, enteredBy = null;
   // Doors that failed from where this visit's entrance left Django.
   const thisVisit = new Set(), wrongEntrance = new Set();
+  // A key detour: the door on the way is locked and the bags lack its key;
+  // go to the room that places the key and take it.
+  let keyGoal = null;
   // Exploring: the beat room wants something the bags lack (a Breakable whose
   // state needs a lens not owned) or is exhausted. Rooms then open their
   // chests and leave by the least-visited door, until the bags or the story
@@ -443,6 +452,38 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       doors = liveDoors(p).filter(d => !failed.has(`${scene}:${d.box}`))
         .sort((a, b) => visited.has(a.scene) - visited.has(b.scene) || (hops.get(a.box) ?? 99) - (hops.get(b.box) ?? 99));
     }
+    if (keyGoal && p.lib.hasItem(keyGoal.item)) { log({ key: keyGoal.item, have: true }); keyGoal = null; }
+    if (keyGoal && scene === keyGoal.scene) {
+      const it = stageOf(scene).items.find(i => i.category === 0 && i.item === keyGoal.item);
+      const r = it ? yield* p.lib.collect(it.x, it.z, {}) : { done: false, reason: 'no item' };
+      log({ key: keyGoal.item, collect: r.done, reason: r.reason });
+      keyGoal = null;
+      room--;
+      continue;
+    }
+    const lock = !keyGoal && doors[0] && p.lib.closedLock(LOCKS[scene] ?? [], doors[0].box);
+    if (lock && !p.lib.hasItem(lock.item)) {
+      const rooms = STAGES.filter(st => st.scene !== scene && !tried.has(`key:${lock.item}:${st.scene}`) &&
+        st.items.some(i => i.category === 0 && i.item === lock.item))
+        .map(st => ({ scene: st.scene, doors: doorsToward(p, st.scene, { failed }) }))
+        .filter(r => r.doors.length).sort((a, b) => a.doors[0].hops - b.doors[0].hops);
+      if (rooms.length) {
+        keyGoal = { item: lock.item, scene: rooms[0].scene };
+        tried.add(`key:${lock.item}:${rooms[0].scene}`);
+        doors = rooms[0].doors;
+        log({ locked: lock.box, item: lock.item, toward: keyGoal.scene });
+      }
+    } else if (lock && !tried.has(`unlock:${scene}:${lock.box}`)) {
+      // The key is in the bags: open the door with it (A at the door).
+      tried.add(`unlock:${scene}:${lock.box}`);
+      const r = yield* p.lib.openKeyDoor(lock, {});
+      log({ unlock: lock.box, item: lock.item, done: r.done, reason: r.reason });
+      room--;
+      continue;
+    } else if (keyGoal) {
+      const toKey = doorsToward(p, keyGoal.scene, { failed });
+      if (toKey.length) doors = toKey;
+    }
     const door = doors.find(d => !thisVisit.has(d.box));
     if (!door) { log({ stop: 'no door', scene }); return false; }
     log({ door: door.box, to: door.scene, hops: door.hops, options: doors.map(d => d.box + ">" + d.scene) });
@@ -478,7 +519,11 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       continue;
     }
     if (!r.reached && p.scene === scene) {
-      failed.add(`${scene}:${door.box}`);
+      // No path to the goal's own door is a fact about where this entrance
+      // left Django (a lift's upper floor), not about the door: skip it for
+      // this visit only. Other failures hold for the story value.
+      if (r.reason === 'no path' && door.hops === 0) thisVisit.add(door.box);
+      else failed.add(`${scene}:${door.box}`);
       log({ failedDoor: door.box, reason: r.reason });
       // No path from where this door left us, and the room we came from has
       // another door into this scene (3073's two doors into 3078 land on two

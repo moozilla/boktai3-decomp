@@ -10,7 +10,19 @@ harness) and matched the port at every input poll.
 
 ## Hand-off (current)
 
-See the end of this note, "Hand-off".
+* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 176,823 frames from New Game with an
+  erased cartridge, story 43 in 3087 (Lifeless Town, the Red Key room), life 87/130.
+  `node tools/pilot/continuous.mjs status` prints it. Every kept segment matched the ROM.
+* **Next:** story 44/45 is the Iron Armor in 3095. The generic beat walked into the fight and
+  swept the room (two heals), so it gets a boss segment:
+  `SCENE=3095 GOAL=45 NAME="Iron Armor" HEAL=4 node tools/pilot/continuous.mjs play tools/pilot/continuous/boss.mjs`
+  (try `--dry` first; it prints the keep-gate score). The key detour and `openKeyDoor` already
+  open 3035's CD23 on the way. Then `GOAL=46 HEAL=4 NEAR=320 ... beat.mjs` and onward to bank
+  0012 (3154, story 49, Trinity Puzzle).
+* **Uncommitted at hand-off:** none, unless the "Status at the end" line below says otherwise.
+* Probe generators (not committed) lived in `build/pilot/probe/`: `room.mjs` (map, lifts,
+  observe), `walk2.mjs` (navigate with a trace), `candle.mjs`, `sun.mjs`, `sensor.mjs`. Each
+  plays from the head with `advance` to a scene, then reports; run with `--dry`.
 
 ## The driver
 
@@ -84,6 +96,33 @@ no healing items. Two separations were added, and one per-segment policy:
   contact), 3 in the Bronze Armor fight (32/32 swings connected), 9 in 2973 (Lifeless Town
   undead, 7% of 130).
 
+## Segments kept
+
+Each was played on the port, then the whole movie replayed on both engines; all match
+(strict portcov-v3 comparator, every poll from the segment start). Play seconds include the
+generator's searches; verify seconds are the port replay plus the mGBA replay.
+
+| Segment | Frames | Story | End scene | Room damage | Scripted | Heals | Play s | Verify s |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| new-game | 0 to 7,558 | 0 to 1 | 6554 | (unscored) | 0 | 0 | 3 | 7 |
+| dream-vanargand | to 17,962 | 1 to 2 | 2698 | 0 | 0 | 0 | 31 | 17 |
+| story-5-scene-2705 | to 20,656 | 2 to 5 | 2705 | 0 | 0 | 0 | 6 | 20 |
+| story-7 | to 24,142 | 5 to 7 | 2712 | 0 | 0 | 0 | 10 | 23 |
+| story-8 | to 27,845 | 7 to 9 | 2731 | 0 | 0 | 0 | 12 | 26 |
+| story-14 | to 41,078 | 9 to 14 | 2744 | 2 | 0 | 0 | 23 | 38 |
+| story-18 | to 47,087 | 14 to 18 | 2759 | 0 | 0 | 0 | 41 | 44 |
+| story-19-scene-2782 | to 52,405 | 18 to 19 | 2782 | 0 | 0 | 0 | 13 | 46 |
+| story-23 | to 57,375 | 19 to 23 | 2799 | 2 | 0 | 0 | 19 | 52 |
+| bronze-armor | to 61,052 | 23 to 24 | 2803 | 3 | 0 | 0 | 260 | 56 |
+| story-30 | to 76,956 | 24 to 30 | 2537 (world map) | 0 | 0 | 0 | 20 | 72 |
+| story-32 (HEAL=4) | to 145,957 | 30 to 33 | 2961 Lifeless Town | 0 | 94 | 3 | 53 | 136 |
+| story-40 (HEAL=4) | to 165,879 | 33 to 40 | 3011 | 9 | 0 | 0 | 117 | 183 |
+| story-43 (HEAL=4, NEAR=320) | to 176,823 | 40 to 43 | 3087 | 9 | 0 | 0 | 134 | 163 |
+
+Totals: 176,823 frames (49 minutes of game time), story 0 to 43, 742 s of play and 883 s of
+verification. The story-32 segment is long because the first San Miguel tour visits every
+facility twice (55,000 scored frames of walking and talking).
+
 ## Port and ROM differences met (not fixed; port/core untouched)
 
 * **Solar sensor change during a measurement.** Recipe: the story-40 attempt from the story-33
@@ -94,3 +133,24 @@ no healing items. Two separations were added, and one per-segment policy:
   new threshold at once, so the new level arrives earlier on the port. **Way around:**
   `Pilot.setSunWhenIdle` holds a sensor change until gSolarEnabled is 0 (about 30 frames of each
   room transition), so both engines start their next measurement with the same light.
+
+No bug in the original game was found in this stretch (docs/BUGS.md unchanged).
+
+## Blockers, ranked by how often they stopped play
+
+Counted as stops of a segment attempt (an attempt that ended without its objective, or failed
+the keep gate) from New Game to story 43, about 30 attempts in all.
+
+| Rank | Blocker | Stops | Where | Fixed by (general tactic) |
+|---:|---|---:|---|---|
+| 1 | A room puzzle the router cannot see: blocks, crates, a lever, a candle | 6 | 2724, 2776, 2782, 2984 | push/break retry; levers from crate toggle scripts; Breakables lit with a lens |
+| 2 | Routing that is right by scene but wrong by entrance or state: two doors into one scene, a locked door, a door shut by a trap | 6 | 2744, 3073/3078 (lifts), 3035 (Red Key) | trap-room clear; entrance blame (`otherEntrance`); key detour (locks.json) and `openKeyDoor` |
+| 3 | Fight damage over the 12% budget | 4 | 3028 skeletons, 2731 spiders, 3095 Iron Armor | route fights stop earlier (`NEAR=320`); unnamed contact fights; boss segments with the lookahead |
+| 4 | Story setters that need more than walking in: conversations, a second conversation, an item pickup in a room the objective fires in | 4 | San Miguel tour (10 facilities + proc 2301), 3087 key | talk to everyone twice; key detour |
+| 5 | Means the bags lack (a lens; gun energy with the sensor in shade) | 2 | Flame lens in 2999, energy for the 2984 shot | explore mode (chests); charge in a sunlit room |
+| 6 | Scripted damage and the healing it forces | 1 | Lita (San Miguel) | scripted damage reported apart; declared healing policy |
+| 7 | A port/ROM difference | 1 | sensor change in 2984 | change the sensor during a transition |
+| 8 | Ping-pong between two rooms with no progress | 2 | 2553/2537, 2973/2984 | idle stop after 40 new-scene arrivals; failures cleared on a story beat |
+
+Most stops were found in one attempt and fixed in one to three more; none needed a
+room-specific script except the boss segments, which are parameterized (`boss.mjs`).
