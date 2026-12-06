@@ -15,11 +15,12 @@ const BIKE_SPREAD_POOL = 0x020004d4; // FollowingSpriteEffect_EnsureManager: Spr
 const SCENE_ACTOR_SLOT7 = 0x020000d4;
 const HUD_STATE = 0x02000214;
 const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
+const MODE_MENU = 0x030052d8; // gTaskLists[11].head, as tools/portcov/lane9_observe.mjs reads it
 export const INPUT = 0x08219b24;
 export const ramSizes = new Map([
   [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
   [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4], [BIKE_SHOT_POOL, 0x1c8], [BIKE_MINE_POOL, 0x1c8],
-  [BIKE_SPREAD_POOL, 0x1c8], [SCENE_ACTOR_SLOT7, 0x630], [HUD_STATE, 0x48c0], [MESSAGE_WINDOW, 0x1a8],
+  [BIKE_SPREAD_POOL, 0x1c8], [SCENE_ACTOR_SLOT7, 0x630], [HUD_STATE, 0x48c0], [MESSAGE_WINDOW, 0x1a8], [MODE_MENU, 0x210],
 ]);
 const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
 const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' };
@@ -173,6 +174,13 @@ export const sceneObservers = {
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0x160 + 4 * i, bytes: 4,
       read: 'readUInt32LE' })),
+  ],
+  // The LINK mode menu (head of task list 11): its unlock-sequence history index and the
+  // accepted flag set when the sixteenth press completes the sequence.
+  'link-unlock-v1': [
+    scene,
+    { name: 'history', base: MODE_MENU, offset: 0x144, bytes: 4, read: 'readUInt32LE' },
+    { name: 'accepted', base: MODE_MENU, offset: 0x20c, bytes: 4, read: 'readUInt32LE' },
   ],
   // The three kill statistics Screamer_HandleDefeat increments (GameState 0x87c, 0x538, 0x56a).
   'screamer-defeat-v1': [
