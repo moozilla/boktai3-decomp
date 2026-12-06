@@ -767,3 +767,36 @@ SPECS['npc-story-restarts'] = {
         {'after': 60, 'observe': [1, 30], 'block': [store(1, cmd(0xF9D7, n=0x7120 + kind, i=behavior))]}
         for kind, behavior in ((28, 5), (29, 6), (5, 8), (27, 8), (15, 4))],
 }
+
+# Route-following story characters (generic states 7-9 and 12-15 of table 08612344, animations
+# 8 and 11-13 of 086121C4). SceneCharacter_PlaceFromScript -i 2 with a terrain route (-r id mode
+# point, Actor_InitBehaviorFromScript) starts the character at the route point in the state
+# SceneCharacter_GetPathNodeState picks: 7 (wait the point's node count), 8 (turn to the point's
+# facing, point kind 1) or 9 (walk to a distant point, animation 8). No shipped script places a
+# scene character on a route (8EA3 and 5517 never pass -r), so this is staged only. Pirate Island
+# 4587 (bank 0047) has route 0: five kind-1 points (1152,1664) (1920,1664) (1920,2176)
+# (1152,2176) (1152,1664), node count 180 each. -w 256,8,8 keeps the player-proximity interrupt
+# (state 10) out of the way.
+#   Character A, created with the manager (4587 has none until 286F): -T 12,0,12,0 (schedule at
+#   hour 12, minute >= 0; window from 12:00). The harness clock does not run (hour 12, minute 5
+#   throughout with time 12:05:00), so the manager's minuteChanged is set once, at its first
+#   update, when A's tick count is 0: path wait (7) -> schedule (13, animation 12
+#   Actor_UpdateNavigationStep) -> window wait (14) -> path resume (15, animation 13
+#   SceneActorAnimation_UpdateRouteWalk) -> 7.
+#   Character B, 60 polls later, facing away from the first point's facing (8, turn) and with a
+#   destination (-h): the coffin (TetherActor_GetPosition) is within 400 units, so the path
+#   state goes to 12 (animation 11 Actor_UpdateNavigationWalk to the destination), then 14 with
+#   a 1800-poll cooldown (default window 9:00-21:00), then 15, a route walk back, and on along
+#   the route (9, 7). State 11 (SceneCharacter_UpdateTetherReactionState, animation 10
+#   Actor_OnTimedIdleUpdate) has no setter.
+ROUTE_NPC = 0x7140
+SPECS['npc-story-route'] = {
+    'checkpoint': '0047', 'observer': 'staged-route-npc-v1', 'time': '2025-11-13T12:05:00Z', 'tail': 2400,
+    'steps': [
+        {'block': [chara(0x286F, 0x286F),
+                   cmd(0x8EA3, n=ROUTE_NPC, k=9, d=0, i=2, r=[0, 0, 0], w=[256, 8, 8], T=[12, 0, 12, 0])],
+         'observe': list(range(1, 12))},
+        {'after': 60, 'block': [cmd(0x8EA3, n=ROUTE_NPC + 1, k=9, d=128, i=2, r=[0, 0, 0], w=[256, 8, 8],
+                                    h=[1536, 256, 1920])],
+         'observe': [1, 2, 3, 30, 60, 120, 240, 600, 1200, 1800, 1900, 2000, 2100, 2200, 2300]},
+    ]}
