@@ -1062,6 +1062,126 @@
       "verifySeconds": 163,
       "coverage": 3757,
       "at": "2026-12-06T22:16:44.457Z"
+    },
+    {
+      "id": "iron-armor",
+      "title": "Lifeless Town: the Iron Armor, sword then Dark Trance",
+      "params": {
+        "heal": 4
+      },
+      "policy": {
+        "healingItems": 4
+      },
+      "startFrame": 176823,
+      "endFrame": 192073,
+      "startPoll": 176795,
+      "endPoll": 192045,
+      "from": {
+        "scene": 3087,
+        "story": 43,
+        "life": 87
+      },
+      "to": {
+        "scene": 3095,
+        "story": 45,
+        "life": 130,
+        "maxLife": 130
+      },
+      "score": {
+        "frames": 15100,
+        "strikes": 22,
+        "connected": 22,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3087,
+            0,
+            325
+          ],
+          [
+            3078,
+            0,
+            685
+          ],
+          [
+            3073,
+            0,
+            428
+          ],
+          [
+            3035,
+            0,
+            138
+          ],
+          [
+            3073,
+            0,
+            527
+          ],
+          [
+            3078,
+            0,
+            628
+          ],
+          [
+            3083,
+            0,
+            138
+          ],
+          [
+            3078,
+            0,
+            545
+          ],
+          [
+            3073,
+            0,
+            516
+          ],
+          [
+            3078,
+            0,
+            268
+          ],
+          [
+            3087,
+            0,
+            2934
+          ],
+          [
+            3078,
+            0,
+            545
+          ],
+          [
+            3073,
+            0,
+            428
+          ],
+          [
+            3035,
+            0,
+            1260
+          ],
+          [
+            3091,
+            0,
+            267
+          ],
+          [
+            3095,
+            0,
+            5468
+          ]
+        ]
+      },
+      "playSeconds": 87,
+      "verifySeconds": 174,
+      "coverage": 3828,
+      "at": "2026-12-06T23:00:54.956Z"
     }
   ]
 }

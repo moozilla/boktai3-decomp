@@ -10,15 +10,15 @@ harness) and matched the port at every input poll.
 
 ## Hand-off (current)
 
-* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 176,823 frames from New Game with an
-  erased cartridge, story 43 in 3087 (Lifeless Town, the Red Key room), life 87/130.
+* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 192,073 frames from New Game with an
+  erased cartridge, story 45 in 3095 (Lifeless Town, the Iron Armor beaten), life 130/130.
   `node tools/pilot/continuous.mjs status` prints it. Every kept segment matched the ROM.
-* **Next:** story 44/45 is the Iron Armor in 3095. The generic beat walked into the fight and
-  swept the room (two heals), so it gets a boss segment:
-  `SCENE=3095 GOAL=45 NAME="Iron Armor" HEAL=4 node tools/pilot/continuous.mjs play tools/pilot/continuous/boss.mjs`
-  (try `--dry` first; it prints the keep-gate score). The key detour and `openKeyDoor` already
-  open 3035's CD23 on the way. Then `GOAL=46 HEAL=4 NEAR=320 ... beat.mjs` and onward to bank
-  0012 (3154, story 49, Trinity Puzzle).
+* **Next:** `GOAL=46 HEAL=4 NEAR=320 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`
+  (3107), then bank 0012 (3154, story 49, Trinity Puzzle), 0013 (3238, story 53, before the
+  Count: `tools/pilot/tactics/` and `segments/lifeless-town-count.mjs` have its fight). Try
+  `--dry` first; it prints the keep-gate score without a ROM replay. A boss with no pilot
+  tactic: `boss.mjs` (SCENE, GOAL, NAME); the generic lookahead alone did not beat the Iron
+  Armor (it needs the Dark Trance phase), so check `tools/pilot/segments/` first.
 * **Uncommitted at hand-off:** none, unless the "Status at the end" line below says otherwise.
 * Probe generators (not committed) lived in `build/pilot/probe/`: `room.mjs` (map, lifts,
   observe), `walk2.mjs` (navigate with a trace), `candle.mjs`, `sun.mjs`, `sensor.mjs`. Each
@@ -118,10 +118,54 @@ generator's searches; verify seconds are the port replay plus the mGBA replay.
 | story-32 (HEAL=4) | to 145,957 | 30 to 33 | 2961 Lifeless Town | 0 | 94 | 3 | 53 | 136 |
 | story-40 (HEAL=4) | to 165,879 | 33 to 40 | 3011 | 9 | 0 | 0 | 117 | 183 |
 | story-43 (HEAL=4, NEAR=320) | to 176,823 | 40 to 43 | 3087 | 9 | 0 | 0 | 134 | 163 |
+| iron-armor (HEAL=4) | to 192,073 | 43 to 45 | 3095 | 0 (22/22 strikes) | 0 | 0 | 87 | 174 |
 
-Totals: 176,823 frames (49 minutes of game time), story 0 to 43, 742 s of play and 883 s of
+Totals: 192,073 frames (53 minutes of game time), story 0 to 45, 829 s of play and 1,057 s of
 verification. The story-32 segment is long because the first San Miguel tour visits every
 facility twice (55,000 scored frames of walking and talking).
+
+## Rates (measured at the story-43 head)
+
+* **Kept play:** 176,823 frames (49 game minutes), story 0 to 43, in about 2 h 45 min of
+  worker time (20:05 to 22:50 UTC, one worker, including every failed attempt and diagnosis).
+  That is about 64,000 kept frames per worker-hour.
+* **Wall-clock per 1,000 kept frames:** 56 s of worker time all-in. Machine time alone (play
+  plus ROM verification of kept segments) is 742 + 883 s, so 9.2 s per 1,000 frames; failed
+  attempts and `--dry` probes roughly double that.
+* **Tokens per 1,000 kept frames:** not metered in this session. Estimate: the session used
+  about two full context windows (one compaction), on the order of 400,000 fresh tokens plus
+  cached re-reads, so roughly 2,000 to 3,000 fresh tokens per 1,000 kept frames. Most went to
+  diagnosis (GCL reading, probes), not to play.
+* **Ordinary-play agreement:** `rebuild.py -j2 --entry-only --only pilot-continuous` on the
+  story-43 recipe: pass, ROM match, 3,584 symbol functions entered, 3,583 with ROM agreement
+  (290 s). `tools/pilot/newly_agreed.py`: **8 functions newly agreed in ordinary play**
+  compared with the committed coverage/ledger.tsv. 3 had no agreement before
+  (ProjectileEffect_DestroyManager, ProjectileEffect_OnColliderExpire, SlotRegistry_RemoveSprite)
+  and 5 move from staged to ordinary (PauseMenu_ReadDirectionRepeat,
+  InventoryGrid_UpdateStatPreview, Presentation_CommitListValues,
+  Presentation_UpdateAllocationSelection, MenuSelection_ProcessConfirmation). About **3 per
+  worker-hour**. This stretch is already well covered by the Autopilot and bank recipes, so the
+  ledger gain is small. The value of the run is that every frame is ordinary play from power-on.
+
+### Whole-game estimate
+
+The game runs to about story 192 (story.json). The Autopilot needed 732,000 frames to reach
+story 82; this run needed 177,000 for 43 (the first 43 values are shorter than later ones).
+
+* **Frames:** remaining 149 story values at 5,000 to 9,000 frames each, plus side trips: 0.8 to
+  1.5 million more frames, 1.0 to 1.7 million in all (4.5 to 8 hours of game time).
+* **Worker time:** at today's 64,000 kept frames per worker-hour, 13 to 25 more hours if
+  blockers keep their rate. Each new area brings 3 to 6 new blockers. About half of today's
+  time went to blockers, and the general tactics carry over, so the low end needs later areas
+  to reuse them. Boss rooms with existing pilot tactics (`tools/pilot/tactics/`) are quick;
+  bosses without one cost 1 to 2 hours each. **Range: 15 to 35 worker-hours** to the credits,
+  about 60 to 140 kept segments.
+* **Machine time:** verification replays the whole movie, so it grows with the head: at 1.5
+  million frames a segment's ROM check takes about 20 minutes. Past story 80 the driver
+  should check each new segment from the previous segment's verified end: an mGBA state saved
+  there, and the port resumed at the same poll. That is a one-time change to `replay`, which
+  today starts both engines at power-on. The ledger's own replay of the whole recipe stays a
+  power-on run.
 
 ## Port and ROM differences met (not fixed; port/core untouched)
 
