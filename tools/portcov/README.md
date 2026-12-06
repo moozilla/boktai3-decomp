@@ -41,6 +41,28 @@ poll. Both executors must complete the interval and agree at every poll under
 life and position, and controller bits. It records three families of live
 actors in oldest surviving spawn order within each family.
 
+Equality alone earns no credit. The verifier review
+([notes](../../notes/portcov-verifier-review_2026-12-02.md)) showed a two-poll
+boot prefix pairing 328 functions and a staged procedure whose omission the
+projection cannot see. A strict interval is credited only when both engines
+also satisfy a **reviewed closing observation** at its final poll, and start
+from the same battery bytes. Any of these counts as the reviewed observation:
+
+| Recipe field | Checked against |
+|---|---|
+| `outcome` with `checks` | Named game fields in a ROM tick dump and on the port |
+| `outcome` with a scene `observer` | The observer's fields in [scene_observers.mjs](scene_observers.mjs), the same way |
+| `outcome` with observer `portcov-v3` | One boss or room actor (type, ID, HP, absence) and the player in each engine's projection |
+| `expectedOutcome` | Projection fields, including the actor list, in each engine's projection |
+| `stageWitness` | Before, after and the command-omitted control |
+| A `*V1` field | Its targeted observer in [conformance/](conformance/), run after the replay |
+
+`coverage/SUMMARY.md` lists strict intervals that earn no credit and why
+(`no reviewed outcome`, `implicit battery`, a failed targeted outcome), and
+how much equality alone would credit. Ordinary and staged unions are
+computed independently, and an ordinary witness is kept over a shorter
+staged one.
+
 | Source | Actor record |
 |---|---|
 | Room enemy registry | Monster category, actor ID, position and HP |
@@ -175,7 +197,8 @@ return on both engines. It boots both again with the same battery and inputs
 for the command-omitted control.
 
 A movie with controller and sensor inputs from an ordinary battery or erased
-EEPROM supplies ordinary play evidence. Testbench operations that execute only
+EEPROM supplies ordinary play evidence. A `solarBaseline` header edit or a
+named derivation makes it staged on both, even with no commands. Testbench operations that execute only
 on the port are port-only evidence.
 
 [Tutorial Otenko](recipes/tutorial-otenko-controller.json) is a staged-on-both
