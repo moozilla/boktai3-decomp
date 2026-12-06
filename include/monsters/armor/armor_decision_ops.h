@@ -23,10 +23,6 @@
             goto aligned;                                                                          \
         goto unaligned;                                                                            \
     } while (0)
-#define ARMOR_CAPTURE_COMPONENT_DELTA(out, target, actor)                                          \
-    do {                                                                                           \
-        (out) = (target) - (actor);                                                                \
-    } while (0)
 
 /* Grid-cell deltas from actor to target: x and z rounded to 256-unit cells, with each
  * component's magnitude (y is left unrounded). */
