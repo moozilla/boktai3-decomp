@@ -135,7 +135,7 @@ export const close = (p, range) => {
   return at ? foes(p).filter(e => Math.hypot(e.x - at.x, e.z - at.z) < range && Math.abs((e.y ?? at.y) - at.y) < 128) : [];
 };
 
-export function* advance(p, { goal, rooms = 40, log = () => {}, fightFrames = 2400, clear = false, near = 320 } = {}) {
+export function* advance(p, { goal, rooms = 40, log = () => {}, fightFrames = 2400, clear = false, near = 200 } = {}) {
   const failed = new Set(), visited = new Set(), tried = new Set();
   for (let room = 0; room < rooms; room++) {
     if (!(yield* untilControl(p, { log }))) { log({ stop: 'no control' }); return false; }
@@ -173,12 +173,25 @@ export function* advance(p, { goal, rooms = 40, log = () => {}, fightFrames = 24
       if (r.reached || p.scene !== scene || r.reason !== 'stopped') break;
       const ok = yield* clearRoom(p, { frames: fightFrames, name: `scene ${scene} contact ${leg}`, done: q => !close(q, near + 120).length });
       log({ fought: ok, near: close(p, near + 120).map(e => [e.kind, e.life]), life: p.life });
-      if (!ok) break;
+      if (!ok) {
+        // The fight found no safe opening: walk on without stopping.
+        r = yield* p.navigate(door.box, { frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`) });
+        break;
+      }
     }
     if (!r.reached && p.scene === scene && r.reason === 'no path' && !failed.has(`${scene}:${door.box}:push`)) {
       // A first failure: try again letting the navigator push blocks.
       failed.add(`${scene}:${door.box}:push`);
       log({ retry: door.box, push: true });
+      room--;
+      continue;
+    }
+    if (!r.reached && p.scene === scene && foes(p).length && !failed.has(`${scene}:clear`)) {
+      // A door that stays shut while the room has enemies (a trap room):
+      // clear the room, then try the doors again.
+      failed.add(`${scene}:clear`);
+      const ok = yield* clearRoom(p, { frames: 2 * fightFrames });
+      log({ doorShut: door.box, cleared: ok, left: foes(p).length, life: p.life });
       room--;
       continue;
     }
