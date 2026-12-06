@@ -1040,3 +1040,21 @@ SPECS['vanargand-head-modes'] = {
 SPECS['numeric-overlay'] = {
     'checkpoint': QUIET, 'observer': 'staged-numeric-overlay-v1', 'tail': 120,
     'steps': [{'block': [chara(0x95F8, 0x7080, f=0, p=2075)], 'observe': [1, 2, 3, 30]}]}
+
+# Script commands on saved game state and engine queries (wk-stage9): the challenge records
+# (gs +0x7C8 best time per challenge, +0x800 rank halfwords; GameRecords_UpdateMinimum and
+# sub_0811D600), the coffin's saved kind (gs +0x5AA), an equipment swap, the link block value
+# (no link block: 0, written over a preset 7), a discarded zero operand, the selected item.
+SPECS['script-records'] = {
+    'checkpoint': QUIET,
+    'steps': [
+        {'block': [store(0, cmd(0x7A0A)),                                  # TetherActor_GetSavedKind
+                   *changed(1, gs(0x7C8), cmd(0x5234, c=0, t=1)),          # GameState_RecordChallengeScoreFromScript
+                   *changed(2, gs(0x800), cmd(0xC272, c=0, r=0)),          # GameState_RecordChallengeRankFromScript
+                   *changed(3, gs(0x7D0), cmd(0x5234, c=2, t=60000)),
+                   *changed(4, gs(0x804), cmd(0xC272, c=2, r=4)),
+                   store(5, cmd(0xD916, f=1, t=0)),                       # Inventory_SetEntryFromScript
+                   g.Set(_slot(6), 7), cmdp(0x1022, _slot(6)), g.Set(_slot(6), _slot(6), 0x100, '+'),  # LinkPanel_GetValueFromScript
+                   store(9, gs(0x50, t=2))]},
+    ],
+}

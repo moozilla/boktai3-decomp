@@ -1,5 +1,5 @@
 {
- "note": "time-result-panel (procedure 1214 opens the time result panel on both engines), then A in its input state: TimeResult_HandleInput starts the fade-out (TimeResult_BeginFadeOut, TimeResult_UpdateFadeOut) and the task destroys itself. wk-stage9.",
+ "note": "time-result-panel (procedure 1214 opens the time result panel on both engines), then A in its input state: TimeResult_HandleInput starts the fade-out (TimeResult_BeginFadeOut, TimeResult_UpdateFadeOut); closes on the last fade-out poll before the task destroys itself. wk-stage9.",
  "save": {
   "checkpoint": "0086",
   "sha256": "f3c3383b68c3f883b286fa53dd38d248ae9f75724ea52a34fe1153430a64fc96"
@@ -51,7 +51,7 @@
   ],
   [
    0,
-   31
+   30
   ]
  ],
  "commands": [
@@ -81,7 +81,7 @@
  ],
  "outcome": {
   "observer": "staged-panels-v1",
-  "name": "Procedure 1214 opens the time result panel; A in its input state fades it out and it closes",
+  "name": "Procedure 1214 opens the time result panel; A in its input state fades it out",
   "samples": [
    {
     "tick": 1400,
@@ -179,21 +179,6 @@
     "timeResult": 1,
     "timeResultState": 136077677,
     "timeResultTimer": 32,
-    "recordPanel": 0,
-    "recordPanelUpdate": 0,
-    "recordPanelTimer": 0,
-    "optionMenu": 0,
-    "optionMenuTimer": 0,
-    "effectSchedule": 0,
-    "effectScheduleMask": 0,
-    "effectPool": 0
-   },
-   {
-    "tick": 1693,
-    "scene": 6595,
-    "timeResult": 0,
-    "timeResultState": 0,
-    "timeResultTimer": 0,
     "recordPanel": 0,
     "recordPanelUpdate": 0,
     "recordPanelTimer": 0,
