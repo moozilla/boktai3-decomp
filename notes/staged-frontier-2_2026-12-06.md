@@ -61,19 +61,21 @@ the committed `coverage/ledger.tsv`.
 | `staged-field-object-destroys` | `staged-tasks-v1` (task counts) | bat flock, interaction and saved-position markers (A press: interaction and dormant states), ship wheel, plasma cannon (fires at the player), damage controller (killed by a strike), Sword, palette fade, Roaming Objects A/B; restart | 103 (23) |
 | `staged-effect-object-destroys` | `staged-tasks-b-v1` | numeric overlay, clock events, palette frames, effect queue, message sprite, Ooze, Poison Hand, scrolling background, shadow registry; restart | 44 (10) |
 | `staged-sound-camera-commands` | `staged-sound-camera-v1` (IWRAM: music slots 10/12 and their m4a players, grayscale, solar flag, gActiveCamera) | solar enable/disable, grayscale set/clear, player-10 volume, channel-12 pause, fade-ins, persistent-song resume, camera track and pan to a Roaming Object, sway clear | 30 (18) |
-| `staged-script-selector` | `staged-selector-v1` | `command 8D5C -s 0x11 proc3048 0x22 proc3047`, Down, A | see below |
-| `staged-otenko-interaction-input` | `staged-otenko-v1` | A3AA child, direction taps and A after the settle | see below |
+| `staged-script-selector` | `staged-selector-v1` | `command 8D5C -s 0x11 proc3048 0x22 proc3047`, Down, A | 4 (4) |
+| `staged-otenko-interaction-input` | `staged-otenko-v1` | A3AA child, direction taps and A after the settle | 13 (13) |
 
-All four measured recipes: port pass, `portcov-v3` ROM match through the close, controls pass,
-`yes: outcome:...` in the partial SUMMARY. Total measured new credit: **242** functions (all in
-C progress), 116 of them unentered before.
+The per-recipe counts above are from runs of one or a few recipes. One combined run of all six
+(`--only '^auto/staged-(pooled-actor|field-object-destroys|effect-object-destroys|sound-camera-commands|script-selector|otenko-interaction-input)$'`):
+every recipe port pass, `portcov-v3` ROM match through the close, controls pass, `yes:
+outcome:...`; **249 functions newly credited** (all in C progress), **133 of them unentered
+before** (field-object-destroys attributes 93 in the combined run, the rest go to the others).
+
+`build/boktai3.elf` disappeared from this worktree mid-run with the shared base checkout
+(`../b3-base` was gone); it was rebuilt here with `make` (`build/boktai3.gba: OK`).
 
 ## Open
 
-1. Verify `staged-script-selector` and `staged-otenko-interaction-input` (written, not yet run
-   through `rebuild.py`: this worktree lost `build/boktai3.elf` when the shared base checkout
-   `../b3-base` disappeared mid-run; `make` was rebuilding it).
-2. More destroy callbacks through the restart: menus (2C8A, A67B, F86E, 1C82, 0F87) were left
+1. More destroy callbacks through the restart: menus (2C8A, A67B, F86E, 1C82, 0F87) were left
    out because staged menus broke ROM intervals in the first pass; TextSequence (4DDF) and the
    Dark Generator panel (B3D1) need text and script arguments.
 3. Roaming Object damage through the player's motion-target attack (find the attack that calls
