@@ -107,10 +107,43 @@ function stagedRoomOutcome(spec) {
   };
 }
 
+// The scene (projection header word 0) of each poll's portcov-v3 sample.
+function scenePolls(samples) {
+  const scenes = [];
+  for (let offset = 0; offset < samples.length;) {
+    const size = sampleSize(samples, offset);
+    if (!size) break;
+    scenes.push(samples.readUInt32LE(offset));
+    offset += size;
+  }
+  return scenes;
+}
+
+// `staged-scene-v1`: the block moves the game to another scene. The scene one poll after
+// the block, then the new scene at the closing poll (the first poll that differs).
+function stagedSceneOutcome(spec) {
+  const close = spec.samples.at(-1).tick;
+  const mismatchAt = scenes => spec.samples.find(s => scenes[s.tick] !== s.scene);
+  return {
+    name: 'staged-scene-v1', close, effect: spec.effect,
+    check(task, polls, engine, samples) {
+      const fail = (field, expected, observed, tick = null) => ({ outcome: 'staged-scene-v1', engine, tick, field,
+        expected, observed });
+      if (!samples) return fail('samples', 'portcov-v3 samples', null);
+      if (close >= polls) return fail('close', close, polls - 1);
+      const scenes = scenePolls(samples);
+      const bad = mismatchAt(scenes);
+      return bad ? fail('scene', bad.scene, scenes[bad.tick] ?? null, bad.tick) : null;
+    },
+    holdsAtClose(task, samples) { return Boolean(samples) && !mismatchAt(scenePolls(samples)); },
+  };
+}
+
 export function stagedOutcome(key) {
   const spec = table[key];
   if (!spec) return null;
   if (spec.room) return stagedRoomOutcome(spec);
+  if (spec.scene) return stagedSceneOutcome(spec);
   const close = spec.samples.at(-1).tick;
   return {
     name: 'staged-task-v1', close, effect: spec.effect,

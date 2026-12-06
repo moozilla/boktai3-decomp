@@ -178,6 +178,40 @@ def room_outcome(run):
             'changes': len(changes), 'samples': samples}, None
 
 
+def scene_outcome(run):
+    """`staged-scene-v1`: the block moves the game to another scene (projection header).
+
+    For a scenario with no task or room outcome whose ROM status is match: the scene of
+    the poll after the block, and the first later poll whose scene differs from it. The
+    outcome closes at that poll; the stage-omitted control must stay in the old scene.
+    """
+    result = json.loads((run / 'result.json').read_text())
+    rom = result.get('rom') or {}
+    if result.get('status') != 'pass':
+        return None, f'scenario {result.get("status")}'
+    if rom.get('status') != 'match':
+        return None, f'ROM {rom.get("status")}: {rom.get("reason") or rom.get("field") or ""}'.strip()
+    commands = json.loads((run / 'movie.json').read_text()).get('commands') or []
+    ticks = {c.get('afterTick') for c in commands}
+    if len(ticks) != 1:
+        return None, f'blocks after several polls {sorted(ticks)}'
+    first = ticks.pop()
+    data = (run / 'rom/portcov-expected.bin').read_bytes()
+    scenes, offset = [], 0
+    while offset < len(data):
+        count = data[offset + 19] + data[offset + 20] + data[offset + 21]
+        scenes.append(struct.unpack_from('<I', data, offset)[0])
+        offset += HEADER + count * ACTOR
+    if len(scenes) != result.get('polls') or first + 1 >= len(scenes):
+        return None, 'projection samples do not cover the block'
+    before = scenes[first + 1]
+    change = next((i for i in range(first + 2, len(scenes)) if scenes[i] != before), None)
+    if change is None:
+        return None, 'no scene change after the block'
+    return {'effect': 'scene', 'changed': ['scene'], 'scene': {'first': first},
+            'samples': [{'tick': first + 1, 'scene': before}, {'tick': change, 'scene': scenes[change]}]}, None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--runs', type=Path, default=ROOT / 'build/portcov/runs/staged')
@@ -188,6 +222,10 @@ def main():
         spec, why = outcome(run, symbol)
         if not spec and why.startswith('no task watched'):
             spec, why = room_outcome(run)
+        if not spec and why.startswith('no task watched'):
+            spec, why2 = scene_outcome(run)
+            if not spec:
+                why = f'{why}; {why2}'
         if spec:
             outcomes[run.name] = spec
         else:

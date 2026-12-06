@@ -67,7 +67,7 @@ try {
         // A room outcome reads the portcov-v3 samples, which the ROM matched byte for byte
         // at every poll (summary.rom.status 'match'): one check covers both engines.
         const failed = expected.check(observations.task, summary.polls, 'port', observations.samples) ??
-          (expected.name === 'staged-room-v1' ? null
+          (['staged-room-v1', 'staged-scene-v1'].includes(expected.name) ? null
             : expected.check(readTask(path.join(out, 'rom', 'staged-task.bin'), observations.task), summary.polls, 'ROM'));
         if (failed) summary.rom = { projection: summary.rom.projection, status: 'outcome-failed', through: -1, ...failed };
       }
