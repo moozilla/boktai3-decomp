@@ -692,12 +692,15 @@ SPECS['npc-otenko-disappearance'] = npc_spec('0000', [(OTENKO, 20)], observe=(1,
                                              tail=500)
 
 
-# A projected Otenko (BB34 -K 1, as cutscene 149's 0xBB34 is created; effect.attached set)
-# next to the player in bank 0000 (1280, 256, 1024): command 1 to an attached Otenko selects
-# command state 0x23 (Otenko_UpdateState32 -> animation 0x20, Otenko_UpdateProjectedIdle),
-# command 0 state 0x22 (Otenko_UpdateState31); no shipped cutscene sends 0 or 1 to 0xBB34.
-SPECS['npc-otenko-projected'] = npc_spec('0000', [(0xBB34, 1, 2), (0xBB34, 0), (0xBB34, 1, 6)],
-                                         create=[cmd(0xBB34, n=0xBB34, p=[1344, 288, 1024], K=1)])
+# The projected Otenko (0xBB34, created with -K 1 by procedure 6316 in the best ending's Coffin
+# Bike scene 6323, where the scrolling tilemap panel is gSceneCamera; effect.attached set):
+# command 1 to an attached Otenko selects command state 0x23 (Otenko_UpdateState32 ->
+# animation 0x20, Otenko_UpdateProjectedIdle), command 0 state 0x22 (Otenko_UpdateState31); no
+# shipped cutscene sends 0 or 1 to 0xBB34. Ordinary play to the scene first
+# (vanargand-head-ending-outcome, Otenko created at poll 2459). Created in bank 0000 instead,
+# EnterProjectedIdle reads a NULL gSceneCamera (ROM x 25922, port 1344: the BIOS-read class).
+SPECS['npc-otenko-projected'] = npc_spec('0084', [(0xBB34, 1, 2), (0xBB34, 0), (0xBB34, 1, 6)],
+                                         prefix='vanargand-head-ending-outcome', poll=2600)
 
 # Kuro (D774, Kuro_CreateTagZeroFromScript, as procedure 1789 creates 51E2) next to the player
 # in bank 0000, then the Kuro commands no shipped script sends (the Kuro procedure sends 0, 3,
