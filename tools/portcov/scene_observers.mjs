@@ -28,13 +28,15 @@ const TASK_LISTS = 0x03005280; // gTaskLists[n]: head at +8n; a task links next 
 //   task: [list, destroy], offset  the first live task in gTaskLists[list] whose destroy
 //                                  callback is `destroy`, field at task+offset
 //   taskCount: [list, destroy]     how many such tasks are live
+//   at: address                    a field at a fixed address (IWRAM globals such as gActiveCamera)
 const inRam = (address, bytes) => (address >= 0x02000000 && address + bytes <= 0x02040000) ||
   (address >= 0x03000000 && address + bytes <= 0x03008000);
 export function isCustomField(field) {
-  return Boolean(field.chain || field.task || field.taskCount);
+  return Boolean(field.at !== undefined || field.chain || field.task || field.taskCount);
 }
-export function customRegion({ chain, task, taskCount, offset, bytes }) {
+export function customRegion({ at, chain, task, taskCount, offset, bytes }) {
   const hex = v => v.toString(16);
+  if (at !== undefined) return `${hex(at)}:${hex(bytes)}`;
   if (chain) return `${chain.map(hex).join('+')}:${hex(bytes)}`;
   if (task) return `task:${hex(task[0])}:${hex(task[1])}+${hex(offset)}:${hex(bytes)}`;
   return `taskn:${hex(taskCount[0])}:${hex(taskCount[1])}:${hex(bytes)}`;
@@ -50,8 +52,9 @@ function findTasks(memory, list, destroy) {
   return found;
 }
 // The raw unsigned value of a custom field on the port, as the harness writes it.
-export function readCustomField(memory, { chain, task, taskCount, offset, bytes }) {
+export function readCustomField(memory, { at, chain, task, taskCount, offset, bytes }) {
   const get = a => bytes === 4 ? memory.getUint32(a, true) : bytes === 2 ? memory.getUint16(a, true) : memory.getUint8(a);
+  if (at !== undefined) return get(at);
   if (taskCount) return Math.min(findTasks(memory, ...taskCount).length, 2 ** (bytes * 8) - 1);
   let address;
   if (task) {
@@ -314,6 +317,29 @@ export const sceneObservers = {
     { name: 'palette', base: MESSAGE_WINDOW, offset: 0x194, bytes: 2, read: 'readUInt16LE' },
     ...Array.from({ length: 4 }, (_, n) => (
       { name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
+  ],
+  // IWRAM state of the sound, palette, solar and camera script commands: the songs in music
+  // slots 10 and 12 (gMusicSlotSongs 03005470), their m4a players (gMPlayTable entries 10 and
+  // 12: status and fade counters; track 0's volX), gGrayscaleControl, gSolarControlFlag, and
+  // gActiveCamera's target, position mode and timer, bounds mode and x position.
+  'staged-sound-camera-v1': [
+    scene,
+    { name: 'song10', at: 0x03005470 + 20, bytes: 2, read: 'readUInt16LE' },
+    { name: 'song12', at: 0x03005470 + 24, bytes: 2, read: 'readUInt16LE' },
+    ...[['10', 0x03006860], ['12', 0x03006960]].flatMap(([n, info]) => [
+      { name: `status${n}`, at: info + 4, bytes: 4, read: 'readUInt32LE' },
+      { name: `fadeOI${n}`, at: info + 0x24, bytes: 2, read: 'readUInt16LE' },
+      { name: `fadeOC${n}`, at: info + 0x26, bytes: 2, read: 'readUInt16LE' },
+      { name: `fadeOV${n}`, at: info + 0x28, bytes: 2, read: 'readUInt16LE' },
+    ]),
+    { name: 'volX10', at: 0x03002610 + 0x13, bytes: 1, read: 'readUInt8' },
+    { name: 'grayscale', at: 0x030051e4, bytes: 4, read: 'readInt32LE' },
+    { name: 'solarControl', at: 0x030054b4, bytes: 2, read: 'readUInt16LE' },
+    { name: 'cameraTarget', chain: [0x03005420, 0x7c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'cameraMode', chain: [0x03005420, 0x68], bytes: 2, read: 'readUInt16LE' },
+    { name: 'cameraTimer', chain: [0x03005420, 0x6a], bytes: 2, read: 'readUInt16LE' },
+    { name: 'cameraBounds', chain: [0x03005420, 0x8c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'cameraX', chain: [0x03005420, 0x6c], bytes: 2, read: 'readInt16LE' },
   ],
   'staged-player-cue-v1': [
     scene,

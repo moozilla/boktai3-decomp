@@ -352,7 +352,36 @@ SPECS['field-object-destroys'] = restart_spec('staged-tasks-v1', [
 # Effect and monster tasks, then a scene restart: numeric overlay, clock events (window 60,
 # no procedure), palette frames, a scene effect queue, a scene message sprite, an Ooze and a
 # Poison Hand away from the player, a scrolling background and the shadow registry.
-SPECS['effect-object-destroys'] = restart_spec('staged-tasks-b-v1', [
+def catalog_options(key):
+    """The keyword options of the first shipped `chara` call of KEY in tools/testbench/catalog.json,
+    as gclasm operands (procedure, hash and text references kept)."""
+    import json
+    from pathlib import Path
+    entries = json.loads((Path(__file__).resolve().parent.parent / 'testbench/catalog.json').read_text())['entries']
+    entry = next(e for e in entries if e['key'] == f'{key:04X}')
+    options = (entry['recipes'] or [{}])[0].get('options') or {}
+
+    def operand(v):
+        if isinstance(v, dict):
+            kind, value = next(iter(v.items()))
+            return {'proc': g.Proc, 'hash': g.Hash, 'text': g.Text}[kind](value)
+        return v
+    return {k: [operand(v) for v in vs] for k, vs in options.items()}
+
+
+def monster_spec(key, strikes, at=(150, 0), restart_after=None, observe=(1, 60, 120, 180, 240, 300), **extra):
+    """A monster (room actor, listed with HP by the projection) created with its first shipped
+    options east of the player, then sword strikes; the close is the projection's actor list
+    (HP, position, removal). With restart_after, a scene restart ends the room after the fight."""
+    kw = {**catalog_options(key), **extra, 'p': [_PX + at[0], _PY, _PZ + at[1]]}
+    steps = [{'block': [chara(key, 0x7030, **kw)], 'observe': list(observe)}]
+    if restart_after:
+        steps.append({'after': restart_after, 'block': [g.Cmd(RESTART)], 'observe': [1]})
+    return {'checkpoint': QUIET, 'expect': 'actors', 'inputAfter': 0, 'settle': 800,
+            'steps': steps, 'input': strikes, 'tail': 120}
+
+
+SPECS['effect-object-destroys'] =restart_spec('staged-tasks-b-v1', [
     chara(0x95F8, 0x7020, f=0, p=0),
     chara(0xACE3, 0x7021, d=60, p=0),
     chara(0xD9D3, 0x7022),
@@ -363,4 +392,30 @@ SPECS['effect-object-destroys'] = restart_spec('staged-tasks-b-v1', [
     chara(0x9053, 0x7027),
     chara(0x73FE, 0x7028, n=5, m=1, p=[_PX, _PY, _PZ + 100]),
 ], sword_at(DOWN_RIGHT, 1), 300)
+
+# Not recipes: Mummy, Ghoul and Skeleton created with their first shipped options 150 east of
+# the player stay idle (projection room:1/4/5, the player's life unchanged) through ten sword
+# strikes and enter no frontier function; monster fights need their room's route and scene
+# setup (the frontier lists them as "near a save").
+
+# Sound, palette, solar and camera commands, each checked 1 and 20 polls later through the
+# IWRAM state they change (staged-sound-camera-v1). The camera commands track and pan to a
+# Roaming Object (body id = its chara name) 300 east of the player.
+SPECS['sound-camera-commands'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-sound-camera-v1',
+    'steps': [
+        {'block': [cmd(0x4B57), cmd(0x6487, t=30)], 'observe': [1, 20]},      # Solar_EnableControlFlag, grayscale 30
+        {'after': 30, 'block': [cmd(0x4B39), cmd(0x686E)], 'observe': [1, 20]},  # Solar_DisableControlFlag, Palette_ClearGrayscale
+        {'after': 30, 'block': [cmd(0x3ED0, v=32)], 'observe': [1, 20]},      # Sound_SetPlayer10VolumeFromScript
+        {'after': 30, 'block': [cmd(0x4CBB, f=8)], 'observe': [1, 20]},       # Sound_PauseChannel12FromScript
+        {'after': 30, 'block': [cmd(0x4ED4, f=4), cmd(0x3EA2, f=4)], 'observe': [1, 20]},  # fade in channels 10, 12
+        {'after': 30, 'block': [cmd(0xE6CA)], 'observe': [1, 20]},            # Sound_ResumePersistentSongsFromScript
+        {'after': 30, 'block': [chara(0xF41A, 0x7040, p=[_PX + 300, _PY, _PZ]),
+                                cmd(0x619C, n=0x7040, o=[0, 0, 0])], 'observe': [1, 20]},  # track the object
+        {'after': 30, 'block': [cmd(0xC15E, f=30, n=0x7040, o=[0, 0, 0])], 'observe': [1, 20]},  # pan to it
+        {'after': 40, 'block': [cmd(0x75B7)], 'observe': [1, 20]},            # Camera_ClearSwayCounter
+    ],
+    'tail': 60,
+}
 
