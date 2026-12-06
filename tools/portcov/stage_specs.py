@@ -411,6 +411,29 @@ for _key, _name in [(0x01A2, 'plasma-cannon'), (0x3D38, 'dragon-puppy'), (0x4CD8
 for _key, _name in [(0x84CF, 'screamer'), (0xDA0E, 'ooze'), (0xF1F9, 'loot-deposit')]:
     SPECS[f'fight-{_name}'] = {**defeat_spec(_key, strikes=6), 'observer': 'staged-field-combat-v1'}
 
+# The bat flock (E534, `chara E534 NAME`: the name is its kind-10 receiver id) and its commands
+# as kind-10 scene messages from DDD0 (Packet_QueueFromScript; BatFlockBats_DispatchCommands
+# handles types 0, 1, 2 and 11, which no shipped message or C sender uses, so this is staged
+# only): -p origin x y z, duration, start radius, target radius, direction, spread. Type 2 chases
+# a body by id (originX): a Roaming Object (F41A; its body id is its chara name).
+FLOCK, FLOCK_TARGET = 0x7095, 0x7096
+
+
+def flock_message(kind, *args):
+    return cmd(0xDDD0, n=FLOCK, k=10, f=0, a=kind, p=list(args))
+
+
+SPECS['bat-flock-commands'] = {
+    'checkpoint': QUIET, 'observer': 'staged-bat-flock-v1', 'tail': 200,
+    'steps': [
+        {'block': [chara(0x286F, 0x286F), chara(0xE534, FLOCK),
+                   chara(0xF41A, FLOCK_TARGET, p=[_PX - 200, _PY, _PZ + 200])], 'observe': [1, 30]},
+        {'after': 60, 'block': [flock_message(0, _PX, _PY, _PZ, 60, 100, 400, 0, 64)], 'observe': [1, 30, 60, 120]},
+        {'after': 180, 'block': [flock_message(1, _PX, _PY + 100, _PZ, 60, 400, 100, 128, 0)], 'observe': [1, 30, 60, 120]},
+        {'after': 180, 'block': [flock_message(11, _PX + 200, _PY + 100, _PZ, 90, 300, 50, 0, 0)], 'observe': [1, 30, 60, 120]},
+        {'after': 180, 'block': [flock_message(2, FLOCK_TARGET, 120, 0, 0, 0, 0, 0, 0)], 'observe': [1, 30, 60, 120]},
+    ]}
+
 # The wireless peer panel (9284 with procedure 1652's options: -r procedure 1653, -s text 9797),
 # no adapter: staged-peer-panel-v1 (state and its frame timer).
 SPECS['peer-panel'] = {

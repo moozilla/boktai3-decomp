@@ -538,6 +538,18 @@ export const sceneObservers = {
     { name: 'lootPool', taskCount: [10, 0x08104de8], bytes: 1, read: 'readUInt8' },
     { name: 'lootMask', task: [10, 0x08104de8], offset: 0x62c, bytes: 4, read: 'readUInt32LE' },
   ],
+  // The bat flock (E534, list 11, BatFlock destroy 080110E8; struct GroupObjects): active flag
+  // (+0x18), command timer (+0x1c), palette fade (+0xca5), chased body id (+0xca6), origin x/z
+  // (+0xccc/+0xcd0), and its first bat (pieces +0x24): state (+0x25) and x/z (+0x34/+0x38).
+  'staged-bat-flock-v1': [
+    scene,
+    { name: 'flock', taskCount: [11, 0x080110e8], bytes: 1, read: 'readUInt8' },
+    ...[['flockActive', 0x18, 4, 'readUInt32LE'], ['flockTimer', 0x1c, 4, 'readUInt32LE'],
+      ['flockPalette', 0xca5, 1, 'readInt8'], ['flockActorId', 0xca6, 2, 'readUInt16LE'],
+      ['originX', 0xccc, 2, 'readInt16LE'], ['originZ', 0xcd0, 2, 'readInt16LE'],
+      ['batState', 0x25, 1, 'readUInt8'], ['batX', 0x34, 2, 'readInt16LE'], ['batZ', 0x38, 2, 'readInt16LE']].map(
+      ([name, offset, bytes, read]) => ({ name, task: [11, 0x080110e8], offset, bytes, read })),
+  ],
   // The name entry screen (2687, list 11, NameEntry_Destroy): selected key (+0x34c), name
   // length (+0x350) and state (+0x364).
   'staged-name-entry-v1': [
