@@ -214,5 +214,14 @@ export const sceneObservers = {
     { name: 'contactTimer', base: SCENE_ACTOR_SLOT7, offset: 0x1ae, bytes: 2, read: 'readUInt16LE' },
     { name: 'slowdownTimer', base: SCENE_ACTOR_SLOT7, offset: 0x5c2, bytes: 2, read: 'readInt16LE' },
   ],
+  // Staged-on-both recipes (tools/portcov/stage_recipe.py): each synthesized block stores
+  // what its command returned, or what a follow-up query of the changed state returned,
+  // in one of eight words at the top of the script locals (r700[0x3e0 + 4n]:t9), which no
+  // shipped procedure in the recipes' scenes writes. The stage-omitted control leaves them 0.
+  'staged-results-v1': [
+    scene,
+    ...Array.from({ length: 8 }, (_, n) => (
+      { name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
+  ],
 };
 
