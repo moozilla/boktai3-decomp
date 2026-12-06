@@ -787,6 +787,11 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
     statuses = Counter(data.get('rom', {}).get('status', 'unavailable') for data in measurements.values())
     lines += ['', f'{len(measurements)} replays. ROM evidence: ' +
               ', '.join(f'{n} {status}' for status, n in sorted(statuses.items())) + '.', '']
+    # Recorded hardware timing (tools/portcov/vblanks.mjs): named so a reader can weigh it.
+    lagged = sorted((name, data['rom']['vblanks']) for name, data in measurements.items()
+                    if data.get('rom', {}).get('vblanks'))
+    lines += [f'{len(lagged)} replays use the ROM\'s recorded lag VBlanks (movie `vblanks`): ' +
+              (', '.join(f'`{name}` ({v["pairs"]} pairs, {v["extra"]} extra frames)' for name, v in lagged) or 'none') + '.', '']
     for name, data in sorted(measurements.items()):
         rom = data.get('rom', {})
         if changes := rom.get('changes'):

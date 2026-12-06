@@ -98,10 +98,14 @@ void port_hook_frame(uint32_t frame)
         record(EVENT_FRAME, frame, 0, 0, 0);
 }
 
+extern uint32_t port_lag_armed;
+void port_lag_enter(uint32_t address);
+
 static inline void enter(uint32_t address, uint32_t trace, uint32_t a0, uint32_t a1,
                          uint32_t a2, uint32_t a3)
 {
     uint32_t i;
+    if (port_lag_armed) port_lag_enter(address & ~1u);
     if (state.coverage && !state.suspend) {
         port_trace(trace - IWRAM_CODE < IWRAM_CODE_SIZE ? trace - IWRAM_CODE + IWRAM_CODE_ROM : trace);
         if (state.coverage == 2) {

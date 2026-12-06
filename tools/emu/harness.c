@@ -29,6 +29,12 @@
 //   rtcrun SECONDS      the same, then the clock advances one GBA frame (280,896
 //                       cycles) per counted tick (input poll), in whole ms; as the
 //                       port's openSession({ runClock }) does
+//   vblanks WAIT HANDLER  record lag VBlanks to OUTDIR/vblanks.tsv: count entries to the
+//                       VBlank wait WAIT and to the VBlank handler HANDLER (hex Thumb entries,
+//                       each observed at its first PC-relative literal load). Sparse lines:
+//                       "w K N" (handler entries N at the K-th wait entry, when not the previous
+//                       wait's N + 1), "p T N" (at input poll T, when not the previous poll's
+//                       N + 1), "end WAITS N POLLS" (tools/portcov/vblanks.py)
 //   trace on|off        enable coverage recording (default on)
 //   probe NAME ADDR     log registers before executing ADDR (hex) to probes.tsv
 //   watchpc ADDR LO HI  arm a latch: set when ADDR (hex) executes with r0 in
@@ -306,7 +312,21 @@ static uint32_t fast_tick_pc, fast_tick_address;
 static int fast_tick_running;
 static void count_tick(void);
 
+// Lag VBlanks (vblanks WAIT HANDLER): hardware timing the port replays from the recipe.
+static FILE* vbl_f;
+static uint32_t vbl_wait_pc, vbl_wait_lit, vbl_handler_pc, vbl_handler_lit;
+static long vbl_waits, vbl_handlers, vbl_last_wait = -1, vbl_last_poll = -1;
+static void vbl_on_load(uint32_t a) {
+	if (a == vbl_handler_lit && cur_pc() == vbl_handler_pc) vbl_handlers++;
+	else if (a == vbl_wait_lit && cur_pc() == vbl_wait_pc) {
+		if (vbl_handlers != vbl_last_wait + 1) fprintf(vbl_f, "w %ld %ld\n", vbl_waits, vbl_handlers);
+		vbl_last_wait = vbl_handlers;
+		vbl_waits++;
+	}
+}
+
 static uint32_t h_load32(struct ARMCore* c, uint32_t a, int* cc) {
+	if (vbl_f) vbl_on_load(a);
 	if (fast_tick_running && a == fast_tick_address && cur_pc() == fast_tick_pc)
 		count_tick();
 	note_read(a & ~3u, 4);
@@ -659,6 +679,10 @@ static void count_tick(void) {
 			             ? COV_COMPLETE : COV_ERROR;
 	}
 	tickdump_hit();
+	if (vbl_f) {
+		if (vbl_handlers != vbl_last_poll + 1) fprintf(vbl_f, "p %ld %ld\n", tick_total, vbl_handlers);
+		vbl_last_poll = vbl_handlers;
+	}
 	tick_hits++;
 	tick_total++;
 	if (rtc_running) core->rtc.value = rtc_base + (int64_t) tick_total * 280896000 / 16777216;
@@ -823,6 +847,20 @@ static int set_fast_tick(uint32_t entry) {
 	fast_tick_pc = pc;
 	fast_tick_address = ((pc + 4) & ~3u) + (opcode & 0xff) * 4;
 	return 1;
+}
+
+// The first Thumb PC-relative literal load in the first 8 halfwords of a function
+// (after PUSH and BL): its PC and the literal's address.
+static int first_literal(uint32_t entry, uint32_t* pc, uint32_t* literal) {
+	for (uint32_t at = entry & ~1u; at < (entry & ~1u) + 16; at += 2) {
+		uint16_t opcode = core->rawRead16(core, at, -1);
+		if ((opcode & 0xf800) == 0x4800) {
+			*pc = at;
+			*literal = ((at + 4) & ~3u) + (opcode & 0xff) * 4;
+			return 1;
+		}
+	}
+	return 0;
 }
 
 static void run_frames(int n) {
@@ -1316,6 +1354,16 @@ int main(int argc, char** argv) {
 			rtc_running = 1;
 			core->rtc.value = rtc_base;
 		}
+		else if (!strcmp(cmd, "vblanks")) {
+			char path[1024];
+			snprintf(path, sizeof(path), "%s/vblanks.tsv", outdir);
+			if (vbl_f || !first_literal((uint32_t)strtoul(a1, NULL, 16), &vbl_wait_pc, &vbl_wait_lit) ||
+			    !first_literal((uint32_t)strtoul(a2, NULL, 16), &vbl_handler_pc, &vbl_handler_lit) ||
+			    !(vbl_f = fopen(path, "w"))) {
+				fprintf(stderr, "vblanks WAIT HANDLER: needs a literal load near each entry\n");
+				return 1;
+			}
+		}
 		else if (!strcmp(cmd, "trace")) tracing = !strcmp(a1, "on");
 		else if (!strcmp(cmd, "probe")) add_probe(a1, a2);
 		else if (!strcmp(cmd, "watchpc")) {
@@ -1366,6 +1414,10 @@ int main(int argc, char** argv) {
 #endif
 	if (probe_file && fclose(probe_file)) { perror("probes.tsv"); return 1; }
 	if (tickdump_f && fclose(tickdump_f)) { perror("tickdump"); return 1; }
+	if (vbl_f) {
+		fprintf(vbl_f, "end %ld %ld %ld\n", vbl_waits, vbl_handlers, tick_total);
+		if (fclose(vbl_f)) { perror("vblanks.tsv"); return 1; }
+	}
 	if (getenv("BOKTAI3_NO_COVERAGE") || (cov.expected && cov.status != COV_COMPLETE)) {
 		core->deinit(core);
 		return 0;
