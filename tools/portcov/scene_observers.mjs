@@ -449,6 +449,14 @@ export const sceneObservers = {
     { name: 'passwordMenu', taskCount: [11, 0x081e00e8], bytes: 1, read: 'readUInt8' },
     { name: 'passwordSelection', task: [11, 0x081e00e8], offset: 0x34c, bytes: 4, read: 'readInt32LE' },
   ],
+  // The sound-test menu opened by procedure 1452 (sound-test-previous-play): the task (list 11,
+  // SoundTest_Destroy), its category cursor, first-category track and the last track played.
+  'staged-sound-test-v1': [
+    scene,
+    { name: 'soundTest', taskCount: [11, 0x081e2300], bytes: 1, read: 'readUInt8' },
+    ...[['soundState', 0x5c0], ['soundCategory', 0x5d0], ['firstIndex', 0x5e0], ['lastFirstIndex', 0x5ec]].map(
+      ([name, offset]) => ({ name, task: [11, 0x081e2300], offset, bytes: 4, read: 'readInt32LE' })),
+  ],
   // Script menus and panels staged with their shipped (or, for the unshipped A67B and 2C8A,
   // synthesized) settings, then a scene restart (stage_specs.py 'menu-destroys'): live task
   // counts by destroy callback (TextSequence registers TextSequence_ReturnZero).

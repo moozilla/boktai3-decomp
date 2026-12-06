@@ -127,16 +127,11 @@ Tests: `port/tests/hw_mgba.c` `arm_arith_oracle` and `soft_float_oracle` compare
 | Struct padding and other uninitialized stack bytes copied to RAM | GBA stack leftovers | 0 | not changed | section 3 (Otenko + 0x6E ...), Sword (ledger-rebuild-3); no reader found |
 | VBlanks without a poll (CPU time) | 204 more than the port by poll 1408 of a bank load | none | not changed | section 4 |
 
-## Bugs for docs/BUGS.md
+## Bugs found here
 
-`docs/BUGS.md` is not on this branch; entries in its fields.
-
-| Function | Address | What happens on hardware | How to trigger | Shipped play | Evidence |
-|---|---|---|---|---|---|
-| `ActorController_UpdateDecayingVelocity` | 0818351C (shift at 0818353A) | `20 >> (actionCounter >> 1)` shifts by 32 and more once `actionCounter` reaches 64: undefined in C; the ARM's register shift gives 0, so the velocity ends at 0 as intended. Harmless on the GBA, wrong on any host that masks the count | Cloud Armor second loop (kind 5) or Black Knight (kind 11) fights, behavior through `Armor_UpdateFacingActionSequence` | yes | ROM probe 0818353A: count 0x20, result 0 (section 1) |
-| `Kuro_UpdateJumpToTarget` | 081D1E78 | a jump target at Kuro's own height gives duration `Sqrt(0) / 10 = 0`, then `Div(ticks * dx, 0)` every update. The GBA BIOS `Div` loops forever for a numerator of absolute value > 1 (GBATEK; mGBA's HLE returns the sign instead): the game would freeze on the second update with dx != 0 | Kuro command 42 (state 22) with target y equal to the start y | no: no shipped script sends command 42 | `tools/portcov/tests/kuro_level_jump.json`; mGBA returns 1 for 0/0 (section 2). The hang itself is not measured (no hardware, mGBA does not model it) |
-| `Otenko_EnterProjectedIdle` | 081D07D8 (read at 081D07F8) | reads `gSceneCamera->x` with `gSceneCamera` NULL when the projected Otenko is created outside the best ending's Coffin Bike scene: the BIOS latch word E55EC002 is added to x, Otenko is placed far off | `BB34 ... -K 1` in a scene without the scrolling tilemap panel | no: procedure 6316 always runs in that scene | `tools/portcov/tests/otenko_projected_bank0000.json` (section 3) |
-| `Otenko_CreateFromScript` (and the Sword's `Sword_InitAttackComponents`, ledger-rebuild-3) | 081D0C04 | passes a `struct PackedContactVector` local (`position`, 3 halfwords set) to `Actor_InitMotion`; the object gets three whole 8-byte copies (which writer was not traced); its fourth halfword is never written, so stack leftovers land in the object (Otenko + 0x6E, + 0x11E, + 0x242: FFFF on the ROM) | any creation | yes | RAM dumps at polls 1520-1600 (section 3); no reader found, harmless |
+In [docs/BUGS.md](../docs/BUGS.md): A1 (`ActorController_UpdateDecayingVelocity`, shift by 32 or
+more), A2 (`Kuro_UpdateJumpToTarget`, BIOS `Div` by zero), N11 (`Otenko_EnterProjectedIdle`, NULL
+camera) and I1 (struct padding copied from the stack: Sword, Otenko, Mummy).
 
 ## Regression: full ledger rebuild
 

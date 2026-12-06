@@ -124,7 +124,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/FOUNDRY.md](../docs/FOUNDRY.md) | The foundry: asm to a committed match, measured as a funnel | #matching #tooling | 12 |
 | [docs/GAME_LAYOUT.md](../docs/GAME_LAYOUT.md) | Boktai 3 game layout: from ROM to gameplay | *#assets #text #tooling* | 40 |
 | [docs/GHOUL_CONTACT_RESPONSE.md](../docs/GHOUL_CONTACT_RESPONSE.md) | Ghoul contact response: 0808B3EC | #matching #ghoul #scene-actor #regalloc #0808B3EC | 3 |
-| [docs/HANDOFF.md](../docs/HANDOFF.md) | Handoff: current state and how to continue | #process | 18 |
+| [docs/HANDOFF.md](../docs/HANDOFF.md) | Handoff: current state and how to continue | #process | 19 |
 | [docs/HIT_SWITCH.md](../docs/HIT_SWITCH.md) | Hit-counted switch pool (tentative identity) |  | 5 |
 | [docs/KNIDL_PROCESS_REVIEW_2026-10-09.md](../docs/KNIDL_PROCESS_REVIEW_2026-10-09.md) | KNIDL workflow review and implications for Boktai 3 | *#process* | 13 |
 | [docs/LAYOUTS.md](../docs/LAYOUTS.md) | RAM object layouts merged across files | #tooling #matching | 12 |
@@ -420,6 +420,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/grid_attack_colliders_and_palette.md](../notes/grid_attack_colliders_and_palette.md) | Grid attack colliders and palette | #matching #bosses | 0 |
 | [notes/grid_attack_initialize.md](../notes/grid_attack_initialize.md) | Grid attack initialization | #matching #bosses | 1 |
 | [notes/hard-sites_2026-11-23.md](../notes/hard-sites_2026-11-23.md) | Hard sites, 2026-11-23 | #matching #compiler #phase3 #linter | 56 |
+| [notes/housekeeping_2026-12-06.md](../notes/housekeeping_2026-12-06.md) | Housekeeping after the weekend run (2026-12-06) | #process #tooling | 5 |
 | [notes/initializer-actor-embedding_2026-10-30.md](../notes/initializer-actor-embedding_2026-10-30.md) | Initializer actor containment | #matching #monster #structs | 1 |
 | [notes/interaction-marker_2026-10-14.md](../notes/interaction-marker_2026-10-14.md) | Interaction marker, 080537D0–08053D8C |  | 3 |
 | [notes/ivy-matching.md](../notes/ivy-matching.md) | Ivy (080ED914..080F0B8C): matching notes | #matching | 2 |
@@ -428,6 +429,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/ledger-integrity_2026-12-06.md](../notes/ledger-integrity_2026-12-06.md) | Ledger integrity: reviewed outcomes are now required for credit | #port #coverage #tooling | 6 |
 | [notes/ledger-rebuild-2_2026-12-06.md](../notes/ledger-rebuild-2_2026-12-06.md) | Ledger rebuild 2: staged actor outcomes, BIOS window, hang verdicts (2026-12-06) | #port #coverage #tooling #testbench | 9 |
 | [notes/ledger-rebuild-3_2026-12-06.md](../notes/ledger-rebuild-3_2026-12-06.md) | Ledger rebuild 3: wk-diff3 verified, Sword traced, registry outcomes, CPU open bus (2026-12-06) | #port #coverage #tooling #testbench | 10 |
+| [notes/ledger-rebuild-4_2026-12-06.md](../notes/ledger-rebuild-4_2026-12-06.md) | Ledger rebuild 4: stage6/7, pilot-c/d, wk-diff4 port, staged slot and scene outcomes (2026-12-06) | #port #coverage #tooling #testbench | 8 |
 | [notes/ledger-rebuild_2026-12-06.md](../notes/ledger-rebuild_2026-12-06.md) | Ledger rebuild, controls and rebuild speed (2026-12-06) | #port #coverage #tooling | 6 |
 | [notes/link-field2.md](../notes/link-field2.md) | Field objects and hazards: open near misses (wip/field2) | *#particles #animation #assets* | 3 |
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
@@ -504,7 +506,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/pilot-sabata_2026-12-02.md](../notes/pilot-sabata_2026-12-02.md) | Sabata's sunlit lunge | #tooling #port #coverage #sabata | 1 |
 | [notes/pilot-sonnet.md](../notes/pilot-sonnet.md) | pilot-sonnet.md |  | 0 |
 | [notes/pilot_2026-12-01.md](../notes/pilot_2026-12-01.md) | Pilot sessions from the story bank | #tooling #port #coverage #hresvelgr #coffin #white-forest | 6 |
-| [notes/pilot_2026-12-06.md](../notes/pilot_2026-12-06.md) | Pilot session 2026-12-06 | #tooling #port #coverage #pilot #white-forest #armor | 9 |
+| [notes/pilot_2026-12-06.md](../notes/pilot_2026-12-06.md) | Pilot session 2026-12-06 | #tooling #port #coverage #pilot #white-forest #armor | 22 |
 | [notes/plainprobe_2026-11-27.md](../notes/plainprobe_2026-11-27.md) | Plain flag and local-constant probes | #compiler #phase3 #tooling | 73 |
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |
@@ -515,6 +517,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/port-coverage_2026-12-01.md](../notes/port-coverage_2026-12-01.md) | Source port coverage baseline | #port #coverage #tooling #scripts #actors | 5 |
 | [notes/port-differences-2_2026-12-06.md](../notes/port-differences-2_2026-12-06.md) | Port versus ROM differences, part 2 (soft reset, command results), 2026-12-06 | #port #coverage #ubfix #rfu | 9 |
 | [notes/port-differences-3_2026-12-06.md](../notes/port-differences-3_2026-12-06.md) | Port versus ROM differences, part 3 (wild pointers), 2026-12-06 | #port #coverage #bios | 16 |
+| [notes/port-differences-4_2026-12-06.md](../notes/port-differences-4_2026-12-06.md) | Port versus ROM differences, part 4 (ARM arithmetic, clock), 2026-12-06 | #port #coverage #bios #rtc | 13 |
 | [notes/port-differences_2026-12-06.md](../notes/port-differences_2026-12-06.md) | Port versus ROM differences, 2026-12-06 | #port #coverage #ubfix | 11 |
 | [notes/port-reachability-sample_2026-12-01.md](../notes/port-reachability-sample_2026-12-01.md) | December 1 port reachability sample | #port #coverage #tooling #scripts | 64 |
 | [notes/portcov-verifier-review_2026-12-02.md](../notes/portcov-verifier-review_2026-12-02.md) | An edited battery receives ordinary coverage credit | #port #coverage #tooling | 6 |
@@ -743,6 +746,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/staged-frontier-3_2026-12-06.md](../notes/staged-frontier-3_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, third pass, 2026-12-06 | #port #coverage #scripts | 8 |
 | [notes/staged-frontier-4_2026-12-06.md](../notes/staged-frontier-4_2026-12-06.md) | Coverage frontier by expected gain, fourth staged pass, 2026-12-06 | #port #coverage #scripts | 14 |
 | [notes/staged-frontier-5_2026-12-06.md](../notes/staged-frontier-5_2026-12-06.md) | Coverage frontier by expected gain, fifth staged pass, 2026-12-06 | #port #coverage #scripts | 10 |
+| [notes/staged-frontier-6_2026-12-06.md](../notes/staged-frontier-6_2026-12-06.md) | Coverage frontier by expected gain, sixth staged pass, 2026-12-06 | #port #coverage #scripts #bosses | 8 |
 | [notes/staged-frontier_2026-12-06.md](../notes/staged-frontier_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, 2026-12-06 | #port #coverage #scripts #ubfix | 11 |
 | [notes/storage-equipment-slots-round9.md](../notes/storage-equipment-slots-round9.md) | Storage_RefreshEquipmentSlots |  | 1 |
 | [notes/structfamilies_2026-11-25.md](../notes/structfamilies_2026-11-25.md) | Private record recovery, 2026-11-25 | #tooling #matching #process | 6 |

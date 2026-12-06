@@ -38,7 +38,9 @@ class CheckCleanup(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=os.path.join(ROOT, "build")) as d:
             bad = os.path.join(d, "bad.c")
             src = open(os.path.join(ROOT, UNIT)).read()
-            open(bad, "w").write(src.replace("c->hourA > 23", "c->hourA > 22", 1))
+            mutated = src.replace("hourA > 23", "hourA > 22", 1)
+            self.assertNotEqual(mutated, src, "the mutation site moved; pick another constant in " + UNIT)
+            open(bad, "w").write(mutated)
             r = self.check(bad)
             self.assertIn("MISMATCH", r.stdout)
             broken = os.path.join(d, "broken.c")
