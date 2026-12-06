@@ -99,6 +99,115 @@
     }
    ]
   },
+  "05A5": {
+   "effect": "destroyed",
+   "changed": [
+    "present"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      4,
+      28672
+     ]
+    ]
+   },
+   "changes": 1,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 4,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 1767,
+     "actors": [
+      {
+       "type": 4,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 1768,
+     "actors": []
+    }
+   ]
+  },
+  "0AC7": {
+   "effect": "acts",
+   "changed": [
+    "hp",
+    "position"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      9,
+      28672
+     ]
+    ]
+   },
+   "changes": 109,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 9,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 2358,
+     "actors": [
+      {
+       "type": 9,
+       "id": 28672,
+       "position": [
+        1191,
+        512,
+        1983
+       ],
+       "hp": -61
+      }
+     ]
+    }
+   ]
+  },
   "0B50": {
    "effect": "existence",
    "changed": [],
@@ -302,6 +411,58 @@
     {
      "tick": 1721,
      "present": 0
+    }
+   ]
+  },
+  "1744": {
+   "effect": "acts",
+   "changed": [
+    "hp"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      24,
+      28672
+     ]
+    ]
+   },
+   "changes": 1,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 24,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 2300,
+     "actors": [
+      {
+       "type": 24,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": -61
+      }
+     ]
     }
    ]
   },
@@ -666,6 +827,63 @@
     }
    ]
   },
+  "2D30": {
+   "effect": "destroyed",
+   "changed": [
+    "position",
+    "present"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      12,
+      28672
+     ]
+    ]
+   },
+   "changes": 79,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 12,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 1783,
+     "actors": [
+      {
+       "type": 12,
+       "id": 28672,
+       "position": [
+        734,
+        701,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 1784,
+     "actors": []
+    }
+   ]
+  },
   "2FA5": {
    "effect": "existence",
    "changed": [],
@@ -994,6 +1212,59 @@
      "names": [
       "TownMap_OnUpdate",
       "TownMap_OnDestroy"
+     ]
+    }
+   ]
+  },
+  "3F99": {
+   "effect": "acts",
+   "changed": [
+    "hp",
+    "position"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      14,
+      28672
+     ]
+    ]
+   },
+   "changes": 18,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 14,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 2317,
+     "actors": [
+      {
+       "type": 14,
+       "id": 28672,
+       "position": [
+        734,
+        1192,
+        1920
+       ],
+       "hp": 1
+      }
      ]
     }
    ]
@@ -1511,6 +1782,110 @@
      "names": [
       "VanargandHead_Update",
       "VanargandHead_OnDestroy"
+     ]
+    }
+   ]
+  },
+  "680E": {
+   "effect": "acts",
+   "changed": [
+    "position"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      17,
+      28672
+     ]
+    ]
+   },
+   "changes": 89,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 17,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 2373,
+     "actors": [
+      {
+       "type": 17,
+       "id": 28672,
+       "position": [
+        568,
+        556,
+        1957
+       ],
+       "hp": 80
+      }
+     ]
+    }
+   ]
+  },
+  "6913": {
+   "effect": "acts",
+   "changed": [
+    "position"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      1,
+      28672
+     ]
+    ]
+   },
+   "changes": 92,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 1,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 2063,
+     "actors": [
+      {
+       "type": 1,
+       "id": 28672,
+       "position": [
+        17,
+        0,
+        17
+       ],
+       "hp": 80
+      }
      ]
     }
    ]
@@ -2089,6 +2464,59 @@
     }
    ]
   },
+  "87E4": {
+   "effect": "acts",
+   "changed": [
+    "hp",
+    "position"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      2,
+      28672
+     ]
+    ]
+   },
+   "changes": 7,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 2,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 2328,
+     "actors": [
+      {
+       "type": 2,
+       "id": 28672,
+       "position": [
+        678,
+        512,
+        1857
+       ],
+       "hp": -61
+      }
+     ]
+    }
+   ]
+  },
   "8ECD": {
    "effect": "existence",
    "changed": [],
@@ -2519,6 +2947,63 @@
     }
    ]
   },
+  "98EC": {
+   "effect": "destroyed",
+   "changed": [
+    "position",
+    "present"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      3,
+      28672
+     ]
+    ]
+   },
+   "changes": 23,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 3,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 1771,
+     "actors": [
+      {
+       "type": 3,
+       "id": 28672,
+       "position": [
+        640,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 1772,
+     "actors": []
+    }
+   ]
+  },
   "99CA": {
    "effect": "destroyed",
    "changed": [
@@ -2627,6 +3112,59 @@
      "names": [
       "WindCannonManager_Update",
       "WindCannonManager_Destroy"
+     ]
+    }
+   ]
+  },
+  "9E8D": {
+   "effect": "acts",
+   "changed": [
+    "hp",
+    "position"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      19,
+      28672
+     ]
+    ]
+   },
+   "changes": 581,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 19,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 2328,
+     "actors": [
+      {
+       "type": 19,
+       "id": 28672,
+       "position": [
+        632,
+        777,
+        1615
+       ],
+       "hp": -61
+      }
      ]
     }
    ]
@@ -2877,6 +3415,59 @@
      "names": [
       "ClockEvents_Update",
       "ClockEvents_Destroy"
+     ]
+    }
+   ]
+  },
+  "AD03": {
+   "effect": "acts",
+   "changed": [
+    "hp",
+    "position"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      5,
+      28672
+     ]
+    ]
+   },
+   "changes": 92,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 5,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 1
+      }
+     ]
+    },
+    {
+     "tick": 2328,
+     "actors": [
+      {
+       "type": 5,
+       "id": 28672,
+       "position": [
+        1137,
+        512,
+        1920
+       ],
+       "hp": -140
+      }
      ]
     }
    ]
@@ -3160,6 +3751,58 @@
     }
    ]
   },
+  "BEF5": {
+   "effect": "acts",
+   "changed": [
+    "hp"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      10,
+      28672
+     ]
+    ]
+   },
+   "changes": 1,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 10,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 2300,
+     "actors": [
+      {
+       "type": 10,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": -61
+      }
+     ]
+    }
+   ]
+  },
   "C077": {
    "effect": "destroyed",
    "changed": [
@@ -3246,6 +3889,58 @@
     {
      "tick": 2093,
      "present": 0
+    }
+   ]
+  },
+  "C3BC": {
+   "effect": "acts",
+   "changed": [
+    "hp"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      22,
+      28672
+     ]
+    ]
+   },
+   "changes": 1,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 22,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 2328,
+     "actors": [
+      {
+       "type": 22,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": -61
+      }
+     ]
     }
    ]
   },
@@ -3415,6 +4110,58 @@
      "names": [
       "PileDriver_TickLifecycle",
       "PileDriver_DestroyLifecycle"
+     ]
+    }
+   ]
+  },
+  "CCD3": {
+   "effect": "acts",
+   "changed": [
+    "position"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      23,
+      28672
+     ]
+    ]
+   },
+   "changes": 661,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 23,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 1
+      }
+     ]
+    },
+    {
+     "tick": 2370,
+     "actors": [
+      {
+       "type": 23,
+       "id": 28672,
+       "position": [
+        51,
+        747,
+        114
+       ],
+       "hp": 1
+      }
      ]
     }
    ]
@@ -3742,6 +4489,62 @@
     }
    ]
   },
+  "DB8D": {
+   "effect": "acts",
+   "changed": [
+    "position"
+   ],
+   "task": {
+    "id": 62,
+    "first": 1689,
+    "fields": {
+     "pos": 3196,
+     "width": 2,
+     "hp": 126
+    }
+   },
+   "changes": 668,
+   "samples": [
+    {
+     "tick": 1689,
+     "present": 0
+    },
+    {
+     "tick": 1690,
+     "present": 1,
+     "update": "080F669D",
+     "destroy": "080F6719",
+     "dead": 0,
+     "names": [
+      "Sword_UpdateTask",
+      "Sword_DestroyTask"
+     ],
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "hp": 0
+    },
+    {
+     "tick": 2358,
+     "present": 1,
+     "update": "080F669D",
+     "destroy": "080F6719",
+     "dead": 0,
+     "names": [
+      "Sword_UpdateTask",
+      "Sword_DestroyTask"
+     ],
+     "position": [
+      502,
+      732,
+      1647
+     ],
+     "hp": 0
+    }
+   ]
+  },
   "DC21": {
    "effect": "existence",
    "changed": [],
@@ -3773,6 +4576,58 @@
       0,
       0,
       0
+     ]
+    }
+   ]
+  },
+  "DFDC": {
+   "effect": "acts",
+   "changed": [
+    "position"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      25,
+      28672
+     ]
+    ]
+   },
+   "changes": 95,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 25,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 1
+      }
+     ]
+    },
+    {
+     "tick": 2372,
+     "actors": [
+      {
+       "type": 25,
+       "id": 28672,
+       "position": [
+        222,
+        0,
+        368
+       ],
+       "hp": 1
+      }
      ]
     }
    ]
@@ -3873,6 +4728,63 @@
       "?",
       "Armor_Destroy"
      ]
+    }
+   ]
+  },
+  "E131": {
+   "effect": "destroyed",
+   "changed": [
+    "position",
+    "present"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      20,
+      28672
+     ]
+    ]
+   },
+   "changes": 39,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 20,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 1761,
+     "actors": [
+      {
+       "type": 20,
+       "id": 28672,
+       "position": [
+        758,
+        777,
+        1913
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 1762,
+     "actors": []
     }
    ]
   },
@@ -4418,6 +5330,116 @@
      "names": [
       "ScriptValues_TickRotation",
       "BackgroundAnimation_Destroy"
+     ]
+    }
+   ]
+  },
+  "F836": {
+   "effect": "destroyed",
+   "changed": [
+    "position",
+    "present"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      21,
+      28672
+     ]
+    ]
+   },
+   "changes": 39,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 21,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 1840,
+     "actors": [
+      {
+       "type": 21,
+       "id": 28672,
+       "position": [
+        866,
+        512,
+        1920
+       ],
+       "hp": 80
+      }
+     ]
+    },
+    {
+     "tick": 1841,
+     "actors": []
+    }
+   ]
+  },
+  "F8BE": {
+   "effect": "acts",
+   "changed": [
+    "hp",
+    "position"
+   ],
+   "room": {
+    "first": 1689,
+    "actors": [
+     [
+      18,
+      28672
+     ]
+    ]
+   },
+   "changes": 337,
+   "samples": [
+    {
+     "tick": 1689,
+     "actors": []
+    },
+    {
+     "tick": 1690,
+     "actors": [
+      {
+       "type": 18,
+       "id": 28672,
+       "position": [
+        734,
+        512,
+        1920
+       ],
+       "hp": 1
+      }
+     ]
+    },
+    {
+     "tick": 2300,
+     "actors": [
+      {
+       "type": 18,
+       "id": 28672,
+       "position": [
+        739,
+        777,
+        2169
+       ],
+       "hp": -140
+      }
      ]
     }
    ]
