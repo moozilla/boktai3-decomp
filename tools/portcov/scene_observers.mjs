@@ -14,13 +14,14 @@ const BIKE_MINE_POOL = 0x020004d0; // AbilityScatter_EnsureManager: Mine special
 const BIKE_SPREAD_POOL = 0x020004d4; // FollowingSpriteEffect_EnsureManager: Spread special
 const SCENE_ACTOR_SLOT7 = 0x020000d4;
 const HUD_STATE = 0x02000214;
+const PLAYER0 = 0x02000580; // gPlayers[0]
 const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
 const MODE_MENU = 0x030052d8; // gTaskLists[11].head, as tools/portcov/lane9_observe.mjs reads it
 export const INPUT = 0x08219b24;
 export const ramSizes = new Map([
   [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
   [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4], [BIKE_SHOT_POOL, 0x1c8], [BIKE_MINE_POOL, 0x1c8],
-  [BIKE_SPREAD_POOL, 0x1c8], [SCENE_ACTOR_SLOT7, 0x630], [HUD_STATE, 0x48c0], [MESSAGE_WINDOW, 0x1a8], [MODE_MENU, 0x210],
+  [BIKE_SPREAD_POOL, 0x1c8], [SCENE_ACTOR_SLOT7, 0x630], [PLAYER0, 0xcac], [HUD_STATE, 0x48c0], [MESSAGE_WINDOW, 0x1a8], [MODE_MENU, 0x210],
 ]);
 const scene = { name: 'scene', offset: 0x5a4, bytes: 4, read: 'readUInt32LE' };
 const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119, bytes: 1, read: 'readUInt8' };
@@ -222,6 +223,19 @@ export const sceneObservers = {
     scene,
     ...Array.from({ length: 8 }, (_, n) => (
       { name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
+  ],
+  // Script cues on player 0 (src/player/cutscene/player_script_cues.c): the facing a cue's
+  // -d sets, the completion flag ScriptActor_EnableCompletionScript sets, the -e parameter a
+  // cue forwards, and the two script status words; result0-1 hold staged query results.
+  'staged-player-cue-v1': [
+    scene,
+    { name: 'facing', base: PLAYER0, offset: 0x3a4, bytes: 1, read: 'readUInt8' },
+    { name: 'kindTwoState', base: PLAYER0, offset: 0x59e, bytes: 1, read: 'readUInt8' },
+    { name: 'cueParameter', base: PLAYER0, offset: 0x5a4, bytes: 4, read: 'readUInt32LE' },
+    { name: 'scriptStatus0', base: PLAYER0, offset: 0x530, bytes: 2, read: 'readUInt16LE' },
+    { name: 'scriptStatus1', base: PLAYER0, offset: 0x532, bytes: 2, read: 'readUInt16LE' },
+    { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
+    { name: 'result1', base: SCRIPT_LOCALS, offset: 0x3e4, bytes: 4, read: 'readInt32LE' },
   ],
 };
 

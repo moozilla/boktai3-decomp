@@ -38,8 +38,8 @@ def block_bytes(stmts):
     return (b''.join(s.enc() for s in stmts) + b'\0').hex()
 
 
-def probe(save, movie):
-    job = {'save': str(save), 'movie': movie, 'portcov': PORTCOV, 'observer': OBSERVER}
+def probe(save, movie, observer=OBSERVER):
+    job = {'save': str(save), 'movie': movie, 'portcov': PORTCOV, 'observer': observer}
     out = subprocess.run(['node', str(ROOT / 'tools/portcov/stage_probe.mjs')], input=json.dumps(job),
                          capture_output=True, text=True, cwd=ROOT)
     if out.returncode:
@@ -58,7 +58,8 @@ def build(name, spec):
     load = next(t for t, (_, scene, _s, presence, *_r) in enumerate(first['timeline'])
                 if scene == entry['scene'] and presence & 4)
     tick = load + spec.get('settle', 120)
-    commands, address = [], STAGE_BLOCKS
+    observer = spec.get('observer', OBSERVER)
+    commands, address, checks = [], STAGE_BLOCKS, []
     for step in spec['steps']:
         tick += step.get('after', 0)
         data = block_bytes(step['block'])
@@ -66,18 +67,21 @@ def build(name, spec):
         if address + len(data) // 2 > STAGE_BLOCKS_END:
             raise ValueError('blocks exceed the stage region')
         commands.append({'afterTick': tick, 'op': 'runblock', 'address': address, 'bytes': data})
+        # Optional intermediate checks: the observer this many polls after the block.
+        checks += [tick + k for k in step.get('observe', ())]
         address += len(data) // 2
     stage = commands[0]['afterTick']
     last_frame = first['timeline'][commands[-1]['afterTick']][0]
     tail = spec.get('input', [])
     keys = CONTINUE + [[0, last_frame + 2 - sum(n for _, n in CONTINUE)]] + tail + [[0, spec.get('tail', 120)]]
     movie = {**base, 'keyRuns': keys, 'commands': commands}
-    result = probe(save, movie)
+    result = probe(save, movie, observer)
     close = result['polls'] - 1
     fields = result['fields']
     sample = lambda t: {'tick': t, **dict(zip(fields, result['values'][t]))}
     before, after = sample(stage), sample(close)
-    movie['outcome'] = {'observer': OBSERVER, 'samples': [before, after]}
+    middle = [sample(t) for t in sorted(set(checks)) if stage < t < close]
+    movie['outcome'] = {'observer': observer, 'samples': [before, *middle, after]}
     # A movie outcome needs the poll schedule: the frames on which the game did not poll.
     polled = {frame for frame, *_ in result['timeline']}
     movie['skipPollFrames'] = [f for f in range(sum(n for _, n in keys)) if f not in polled]
@@ -86,7 +90,7 @@ def build(name, spec):
         recipe = {'note': spec['note'], **recipe}
     report = {'name': name, 'load': load, 'stage': stage, 'close': close, 'fault': result.get('fault'),
               'error': result.get('error'), 'applied': result['applied'], 'staged': result.get('staged'),
-              'before': before, 'after': after, 'closeScene': result['timeline'][close][1:5],
+              'before': before, 'middle': middle, 'after': after, 'closeScene': result['timeline'][close][1:5],
               'actors': result['timeline'][close][5]}
     return recipe, report, result
 

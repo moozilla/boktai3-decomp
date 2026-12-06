@@ -34,10 +34,13 @@ def cmd(key, **kw):
     return g.command(key, **kw)
 
 
+# Dark Castle after Dual Armor (scene 5846, story 169): no enemy or boss acts while the blocks run.
+QUIET = '0063'
+
 SPECS = {
     # Script queries of the saved game: equipment, inventory, books, save header.
     'save-queries': {
-        'checkpoint': '0033',
+        'checkpoint': QUIET,
         'steps': [
             {'block': [store(0, cmd(0x83E7, m=1)),            # GameState_HasEquipmentFromScript
                        store(1, cmd(0xEBF1)),                 # ForgingBook_HasDiscoveredAllItems
@@ -50,7 +53,7 @@ SPECS = {
     },
     # Script setters of saved game-state flags, each read back through gs[...].
     'game-state-setters': {
-        'checkpoint': '0033',
+        'checkpoint': QUIET,
         'steps': [
             {'block': [*changed(0, gs(0x5BC), cmd(0xDA19, i=30)),          # GameState_SetWorldMapFlagFromScript
                        *changed(1, gs(0x72C), cmd(0x194A, i=30)),          # ForgingBook_RecordWeaponDiscoveryFromScript
@@ -59,4 +62,49 @@ SPECS = {
                        *changed(4, gs(0x5C0), cmd(0x0BFD, s=0, i=0))]},    # GameState_ClearAreaFlagFromScript
         ],
     },
+}
+
+# Player script cues (src/player/cutscene/player_script_cues.c), one block every 40 polls,
+# each checked one and twenty polls later: the -d facing, the -e parameter, the completion flag.
+_CUES = [  # key, function, keywords
+    (0xCAFE, 'ScriptActor_StartAimSequenceFromScript', 'de'),
+    (0xAF43, 'ScriptActor_StartAimSequenceVariant2FromScript', 'de'),
+    (0xDDEE, 'ScriptActor_StartAimHoldAFromScript', 'de'),
+    (0xC233, 'ScriptActor_StartAimHoldAVariant2FromScript', 'de'),
+    (0xB683, 'ScriptActor_StartAimHoldBFromScript', 'de'),
+    (0x9AC8, 'ScriptActor_StartAimHoldBVariant2FromScript', 'de'),
+    (0xD40E, 'ScriptActor_AimFromScript', 'de'),
+    (0x1F3B, 'ScriptActor_ShootFromScript', 'le'),
+    (0xEA96, 'ScriptActor_StartMotion7Variant3FromScript', 'de'),
+    (0x7A25, 'ScriptActor_PlayMotion29FromScript', 'de'),
+    (0x1343, 'ScriptActor_StartMotion29BFromScript', 'de'),
+    (0x172D, 'ScriptActor_PlayMotion30FromScript', 'de'),
+    (0x4127, 'ScriptActor_EndMotion30FromScript', 'e'),
+    (0x490F, 'ScriptActor_StartFormMotionFromScript', 'e'),
+    (0x58D7, 'ScriptActor_FaceFromScript', 'de'),
+    (0x827A, 'ScriptActor_FaceSideFromScript', 'r'),
+    (0xE4A3, 'ScriptActor_KneelGaspFromScript', 'd'),
+    (0x8FA3, 'ScriptActor_RequestFromScript', 'p'),
+]
+
+
+def _cue(n, key, letters):
+    values = {'d': (n * 3 + 1) % 8, 'e': 0x20 + n, 'l': 0x20 + n, 'r': 1, 'p': 2}
+    return {'after': 40, 'observe': [1, 20], 'block': [cmd(key, **{k: values[k] for k in letters})]}
+
+
+SPECS['player-cues'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-player-cue-v1',
+    'steps': [
+        # Queries before any cue: script status s0 (Player_TestScriptStatus) and the
+        # bit-20 status flag (ScriptActor_TestFlagBit20FromScript).
+        {'block': [store(0, cmd(0xDD0E, s=0)), store(1, cmd(0x70C6))]},
+        *[_cue(n, key, letters) for n, (key, _, letters) in enumerate(_CUES)],
+        # Slot, field and timed-event commands, then the life/energy maximum (projection life).
+        {'after': 40, 'observe': [1], 'block': [cmd(0x650B, s=0, t=3), cmd(0x89C6, s=0), cmd(0xE9E2),
+                                               store(0, cmd(0x4A8D)), store(1, cmd(0xDD0E, s=1))]},
+        {'after': 20, 'observe': [1], 'block': [cmd(0xC3A7, l=200, e=150)]},
+    ],
+    'tail': 60,
 }
