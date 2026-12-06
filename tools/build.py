@@ -33,10 +33,20 @@ JOBS = int(os.environ.get("BUILD_JOBS", "4"))   # parallel compiles; 10 cores sh
 DEFINES = []
 
 
+SH_STDOUT_LINES = 40  # a failed command's stdout shown in full up to this many lines
+
+
 def sh(cmd, **kw):
     r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, **kw)
     if r.returncode:
-        sys.stderr.write(r.stdout + r.stderr)
+        # stdout of a failed preprocessor is the whole preprocessed unit (1.6M lines for a big one):
+        # show the diagnostics (stderr) and only a short stdout
+        out = r.stdout.splitlines()
+        if len(out) > SH_STDOUT_LINES:
+            sys.stderr.write(f"({len(out)} lines of stdout not shown)\n")
+        elif r.stdout:
+            sys.stderr.write(r.stdout if r.stdout.endswith("\n") else r.stdout + "\n")
+        sys.stderr.write(r.stderr)
         sys.exit(f"failed: {' '.join(cmd) if isinstance(cmd, list) else cmd}")
     return r.stdout
 

@@ -494,6 +494,9 @@ def diagnostic_source(pre, own):
     return "".join(out) + prefix[i:] + body + "\n"
 
 
+COMPILE_TIMEOUT = float(os.environ.get("SCOPE_COMPILE_TIMEOUT", 300))
+
+
 def compile_draft_g(src, func, env=None):
     arm_unit_exit(src, func)
     env = resolve_knobs(src, func, env)
@@ -515,9 +518,12 @@ def compile_draft_g(src, func, env=None):
     # Use assembler label differences for DWARF lengths. The legacy size
     # estimator undercounts some large inline line programs (dwarf2out.c:
     # size_of_line_info); its truncated unit then breaks the line reader.
-    r = subprocess.run([INSTR] + build.cflags_for(src) + ["-g", "-ffix-debug-line", "-dp", "-da", "-Wuninitialized", "u.i", "-o", "u.s"],
-                       cwd=wd, capture_output=True, text=True,
-                       env={**os.environ, "AGBCC_DUMPPRI": names, "AGBCC_CROSS_TRACE": "1", **(env or {})})
+    try:
+        r = subprocess.run([INSTR] + build.cflags_for(src) + ["-g", "-ffix-debug-line", "-dp", "-da", "-Wuninitialized", "u.i", "-o", "u.s"],
+                           cwd=wd, capture_output=True, text=True, timeout=COMPILE_TIMEOUT,
+                           env={**os.environ, "AGBCC_DUMPPRI": names, "AGBCC_CROSS_TRACE": "1", **(env or {})})
+    except subprocess.TimeoutExpired:
+        sys.exit(f"COMPILE FAILED: agbcc ran past {COMPILE_TIMEOUT:.0f} s on {src} (SCOPE_COMPILE_TIMEOUT sets the limit)")
     open(os.path.join(wd, "stderr.txt"), "w").write(r.stderr)
     uninit = []
     for blk in re.split(r"(?m)^(?=.*In function `)", r.stderr):
@@ -3756,6 +3762,39 @@ def cpp_command(src):
     return [src if a == old else os.path.basename(src) if a == os.path.basename(old) else a for a in cmd]
 
 
+CPP_TIMEOUT = float(os.environ.get("SCOPE_CPP_TIMEOUT", 60))
+CPP_ERRORS_SHOWN = 15
+
+
+def run_cpp(cmd, src, input=None):
+    """Preprocessed text from CMD (a cpp command for SRC). On failure exit with the preprocessor's
+    error lines only, at most CPP_ERRORS_SHOWN, as `FILE:LINE: error: text` (what `try` reads): a
+    failed cpp's stdout is the whole unit, which build.sh would print. Stops after CPP_TIMEOUT s."""
+    try:
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, input=input, timeout=CPP_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        sys.exit(f"PREPROCESS FAILED: the preprocessor ran past {CPP_TIMEOUT:.0f} s on {src}"
+                 " (SCOPE_CPP_TIMEOUT sets the limit)")
+    if r.returncode == 0:
+        return r.stdout
+    sys.exit(cpp_failure(src, r.stderr, r.returncode))
+
+
+def cpp_failure(src, stderr, returncode=1):
+    """The message for a failed preprocessor run: its errors (clang's `F:L:C: error: ...` written as
+    `F:L: error: ...`, gcc's as they are), bounded, with the count of the rest."""
+    errs = []
+    for ln in stderr.splitlines():
+        m = re.match(r"^(.*?):(\d+):(?:\d+:)?\s*(?:fatal )?error:?\s*(.*)$", ln)
+        if m:
+            errs.append(f"{m[1]}:{m[2]}: error: {m[3]}"[:300])
+    if not errs:
+        errs = [ln[:300] for ln in stderr.splitlines() if ln.strip()][-5:] or [f"exit status {returncode}"]
+    more = len(errs) - CPP_ERRORS_SHOWN
+    return (f"PREPROCESS FAILED: cpp rejected {src}:\n" + "\n".join("  " + e for e in errs[:CPP_ERRORS_SHOWN])
+            + (f"\n  ({more} more)" if more > 0 else ""))
+
+
 def _preprocess(src, env=None, func=None):
     isolated = (env or {}).get('SCOPE_NEIGHBORS_ASM', os.environ.get('SCOPE_NEIGHBORS_ASM')) == '1'
     if isolated:
@@ -3766,12 +3805,12 @@ def _preprocess(src, env=None, func=None):
         text, dropped = neighbors_as_asm(text, (func, rom_name(src, func)))
         cmd = ['-' if a == src else a for a in cpp_command(src)]
         cmd += ['-iquote', os.path.dirname(src) or '.']
-        pre = build.sh(cmd, input=f'#line 1 "{src}"\n' + text)
+        pre = run_cpp(cmd, src, input=f'#line 1 "{src}"\n' + text)
         if dropped:
             print('  neighbors as INCLUDE_ASM: ' + ', '.join(dropped[:8])
                   + (f' (+{len(dropped) - 8} more)' if len(dropped) > 8 else ''))
     else:
-        pre = build.sh(cpp_command(src))
+        pre = run_cpp(cpp_command(src), src)
     tf = (env or {}).get("SCOPE_TRANSFORM") or os.environ.get("SCOPE_TRANSFORM")
     if tf:  # a what-if over the preprocessed source: a module with transform(text) -> text
         import importlib.util
@@ -3823,9 +3862,9 @@ def fast_preprocess(src, env=None, func=None):
             e = cmd.index("-E") + 1
             cmd = cmd[:e] + ["-iquote", source_dir] + cmd[e:]
             # Keep line markers stable across private preprocessing files.
-            out = re.sub(r"\n+\Z", "\n", build.sh(cmd)).replace(f'"{trel}"', f'"{rel}"')
+            out = re.sub(r"\n+\Z", "\n", run_cpp(cmd, src)).replace(f'"{trel}"', f'"{rel}"')
             out += f'# {last + 2} "{rel}"\n'
-            defs = build.sh(cmd[:e] + ["-dM"] + cmd[e:])
+            defs = run_cpp(cmd[:e] + ["-dM"] + cmd[e:], src)
         macros = set(re.findall(r"^#define (\w+)", defs, re.M)) | _DYNAMIC
         files = sorted({f for f in re.findall(r'^# \d+ "([^"<][^"]*)"', out, re.M) if os.path.exists(os.path.join(ROOT, f))})
         h = _HEADS[key] = (out, macros, [(f, os.path.getmtime(os.path.join(ROOT, f))) for f in files])
@@ -8421,8 +8460,8 @@ def cmd_try(src, func, variants, env):
             rel = os.path.relpath(full, ROOT)
         try:
             n, info = score(rel, func, env)
-        except SystemExit as e:
-            msg = str(e.code).splitlines()
+        except (SystemExit, RuntimeError) as e:
+            msg = str(e.code if isinstance(e, SystemExit) else e).splitlines() or ["?"]
             # the first diagnostic that is an error, as LINE: text (the last line is often only a summary)
             err = next((re.sub(r"^.*?\.c:(\d+):", r"line \1:", ln).strip() for ln in msg
                         if re.search(r"\.c:\d+: (?!warning)", ln)), msg[-1].strip())
