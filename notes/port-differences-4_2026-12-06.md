@@ -116,7 +116,7 @@ Tests: `port/tests/hw_mgba.c` `arm_arith_oracle` and `soft_float_oracle` compare
 | INT_MIN / -1, INT_MIN % -1 | INT_MIN, 0 | wasm trap | INT_MIN, 0 | same |
 | `port/game/libgcc.c` `__modsi3(a, 0)`, `__umodsi3(a, 0)` (called by address) | 0 | a | 0 | by the measurement above (not linked into the oracle) |
 | BIOS `Div`/`Mod` (SWI 6) by zero | mGBA: sign of n (1 for 0), remainder n; GBA BIOS hangs for abs(n) > 1 | opposite sign | mGBA's | 17 numerators by 0 and by -1, INT_MIN / -1 against mGBA's SWI: PASS |
-| Signed overflow of `+ - *` | wraps | wraps (`-fwrapv`) | same | none added |
+| Signed overflow of `+ - *`, negation | wraps | wraps (`-fwrapv`) | same | 3 x 2,064 pairs against Thumb `muls`, `adds`, `negs`: PASS |
 | float / double `+ - * /` (fp-bit soft-float, `__adddf3` .. `__divsf3`) | fp-bit | host IEEE | same | 20,000 random normal pairs per operation, 8 operations: 0 differ (bit for bit). Denormal, infinite and NaN operands not drawn |
 | `__fixdfsi` (saturation, NaN), `__floatsidf`, `__truncdfsf2` | fp-bit | wasm `trunc_sat`, IEEE | same | 40,000 each, with 2^31, -2^31, NaN: PASS |
 | `(unsigned)` of a negative double | agbcc expands inline (no `__fixunsdfsi` in the ROM); a negative value goes through `__fixdfsi` and wraps | `trunc_sat_u`: 0 | not changed | not measured; 16 IR sites (sun clock MJD `Time_CalculateModifiedJulianDate`, `sub_08229468`, wireless trade menu) |
@@ -140,4 +140,32 @@ Tests: `port/tests/hw_mgba.c` `arm_arith_oracle` and `soft_float_oracle` compare
 
 ## Regression: full ledger rebuild
 
-See the section appended below when the run finishes.
+`rebuild.py -j3 --entry-only --out build/diff4/ledger --digest build/diff4/digest-after.json` on this
+branch (main + wk-stage7 + the port changes), cold (0 reused across the port change): 963 recipes,
+52:28 wall, 9,569 s user CPU; replay 3,014 s. 8,568 symbol functions entered, 8,489 with ROM
+agreement.
+
+No committed per-recipe digest exists (the earlier ones were in other lanes' build directories), so
+the comparison is against the committed ledger and the committed state of each recipe:
+
+* **Function level, against the committed `coverage/ledger.tsv`: no function lost ROM agreement**
+  (8,429 agreed there, 8,635 here; 206 gained, all from staged recipes newer than the committed
+  ledger: wk-stage6/7's NPC, route, Armor and scene-command recipes, and this branch's t5/t11).
+* **Recipe level:** 752 `pass, ROM match`; 193 port-only by design (178 `actor/`, 8 `menu/`, 4
+  `example/`, 3 `staged/`); 16 hangs: the 8 known menu-hang keys (0BFE 3A31 5CBB 648F 96CD A67B B0BC
+  F86E) in both `actor/` and `staged/`; `auto/t77-implicit-intro-control` `different` (a control,
+  different in ledgers I-L); `staged/F639` `outcome-failed` (port `hp` 0 at tick 1690, expected 1).
+  F639 fails the same way with `armops.py` switched off and the old BIOS `Div` sign (both rebuilt
+  with `--only '^staged/F639$'`), so it is not from this branch's port changes; not investigated.
+* The three new fixtures and the two extended recipes: `port_differences_4.mjs` passes.
+
+## Next
+
+1. Lag VBlanks (section 4): count the ROM's VBlanks per poll (`tickdump` of 03004264) in the
+   ledger, find which waits they belong to (boot, the Continue load), and decide between a CPU cost
+   model for loads and per-wait VBlank counts; then commit a running-clock recipe.
+2. `staged/F639`: the outcome expects hp 1 at tick 1690; find whether the outcome or the replay
+   changed (wk-stage7 merge).
+3. `(unsigned)` of negative doubles at the 16 `fptoui` sites: measure the ROM's inline expansion
+   with a ROM probe, then extend `armops.py` if they differ.
+4. Misaligned load rotation in `align.py` if the wild scan ever reports a misaligned load.

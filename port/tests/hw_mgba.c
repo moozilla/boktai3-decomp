@@ -238,6 +238,7 @@ extern int32_t arm_case_sdiv(int32_t, int32_t);
 extern int32_t arm_case_srem(int32_t, int32_t);
 extern uint32_t arm_case_udiv(uint32_t, uint32_t);
 extern uint32_t arm_case_urem(uint32_t, uint32_t);
+extern int32_t arm_case_mul(int32_t, int32_t), arm_case_add(int32_t, int32_t), arm_case_neg(int32_t, int32_t);
 extern double arm_case_dadd(double, double), arm_case_dsub(double, double), arm_case_dmul(double, double),
     arm_case_ddiv(double, double), arm_case_dfloat(int32_t);
 extern float arm_case_fadd(float, float), arm_case_fsub(float, float), arm_case_fmul(float, float),
@@ -286,6 +287,16 @@ static int arm_arith_oracle(struct mCore *core)
         }
         ++cases;
     }
+    for (k = 0; k < 3; ++k) for (i = 0; i < 16 + 2048; ++i) {
+        static const uint16_t opcodes[] = {0x4348, 0x1840, 0x4248}; /* muls r0, r1; adds r0, r0, r1; negs r0, r1 */
+        if (i < 16) { a = values[i]; b = values[(i * 7 + 3) & 15]; }
+        else { a = random = random * 1664525u + 1013904223u; b = random = random * 1664525u + 1013904223u; }
+        if (thumb_op(core, opcodes[k], a, b, &rom)) return 1;
+        port = (uint32_t)(k == 0 ? arm_case_mul((int32_t)a, (int32_t)b) : k == 1 ? arm_case_add((int32_t)a, (int32_t)b)
+                                 : arm_case_neg((int32_t)a, (int32_t)b));
+        if (rom != port) { fprintf(stderr, "op %04x %08x %08x: ARM %08x / port %08x\n", opcodes[k], a, b, rom, port); return 1; }
+        ++cases;
+    }
     for (i = 0; i < 256; ++i) {
         if (thumb_op(core, 0x4108, 20, i >> 1, &rom)) return 1;
         if ((int32_t)rom != arm_case_const_asr((uint8_t)i)) {
@@ -319,7 +330,7 @@ static int arm_arith_oracle(struct mCore *core)
             ++cases;
         }
     }
-    printf("ARM7 shifts and libgcc division (armops.py), BIOS Div by 0 and INT_MIN/-1: PASS (%u cases)\n", cases);
+    printf("ARM7 shifts, wrapping mul/add/neg, libgcc division (armops.py), BIOS Div by 0 and INT_MIN/-1: PASS (%u cases)\n", cases);
     return 0;
 }
 

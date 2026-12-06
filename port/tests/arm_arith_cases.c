@@ -14,6 +14,10 @@ int32_t arm_case_sdiv(int32_t a, int32_t b) { return a / b; }
 int32_t arm_case_srem(int32_t a, int32_t b) { return a % b; }
 uint32_t arm_case_udiv(uint32_t a, uint32_t b) { return a / b; }
 uint32_t arm_case_urem(uint32_t a, uint32_t b) { return a % b; }
+/* Signed overflow wraps (-fwrapv), as MUL, ADD and NEG do. */
+int32_t arm_case_mul(int32_t a, int32_t b) { return a * b; }
+int32_t arm_case_add(int32_t a, int32_t b) { return a + b; }
+int32_t arm_case_neg(int32_t a, int32_t b) { (void)a; return -b; }
 
 /* Soft-float on the ROM (the fp-bit routines __adddf3 ... at 082499E4..), the host's IEEE
  * arithmetic in the port. */
