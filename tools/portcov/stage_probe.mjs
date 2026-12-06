@@ -40,14 +40,16 @@ const session = await openSession({
 try { session.run(function* () {}); } catch (error) { fault = String(error.stack || error); }
 const obs = observer.observations();
 const coverage = observer.coverage();
-const timeline = [];
+const timeline = [], described = [];
 for (let tick = 0, start = 0; tick < obs.frames.length; tick++) {
   const size = sampleSize(obs.samples, start);
   const sample = describeSample(obs.samples.subarray(start, start + size));
   timeline.push([obs.frames[tick], sample.scene, sample.story, sample.presence, sample.playerLife, sample.position,
     sample.actors.map(a => `${a.family}:${a.type.toString(16)}:${a.id}`).join(' ')]);
+  described.push(sample);
   start += size;
 }
 console.log(JSON.stringify({ polls: obs.frames.length, frames: session.frame, fault, error: obs.error ?? null,
   staged: obs.staged ?? null, applied: obs.applied, timeline, fields: layout.map(f => f.name), values,
+  samples: (job.describe ?? []).map(t => described[t < 0 ? described.length + t : t]),
   entered: coverage.firstTicks.map(([address, tick]) => [address.toString(16), tick]) }));

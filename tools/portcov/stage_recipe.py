@@ -38,8 +38,8 @@ def block_bytes(stmts):
     return (b''.join(s.enc() for s in stmts) + b'\0').hex()
 
 
-def probe(save, movie, observer=OBSERVER):
-    job = {'save': str(save), 'movie': movie, 'portcov': PORTCOV, 'observer': observer}
+def probe(save, movie, observer=OBSERVER, describe=()):
+    job = {'save': str(save), 'movie': movie, 'portcov': PORTCOV, 'observer': observer, 'describe': list(describe)}
     out = subprocess.run(['node', str(ROOT / 'tools/portcov/stage_probe.mjs')], input=json.dumps(job),
                          capture_output=True, text=True, cwd=ROOT)
     if out.returncode:
@@ -75,7 +75,9 @@ def build(name, spec):
     tail = spec.get('input', [])
     keys = CONTINUE + [[0, last_frame + 2 - sum(n for _, n in CONTINUE)]] + tail + [[0, spec.get('tail', 120)]]
     movie = {**base, 'keyRuns': keys, 'commands': commands}
-    result = probe(save, movie, observer)
+    actors = spec.get('expect') == 'actors'
+    describe = sorted(set([stage, *checks])) + [-1] if actors else ()
+    result = probe(save, movie, observer, describe)
     close = result['polls'] - 1
     fields = result['fields']
     sample = lambda t: {'tick': t, **dict(zip(fields, result['values'][t]))}
@@ -86,7 +88,14 @@ def build(name, spec):
     samples = [x for x in [before, *middle, after] if None not in x.values()]
     if samples[-1] is not after:
         raise ValueError(f'{name}: an observer field does not read at the close')
-    movie['outcome'] = {'observer': observer, 'samples': samples}
+    if actors:
+        # The projection's actor list (expectedOutcome) at the stage poll, each check and the close.
+        ticks = [*describe[:-1], close]
+        movie['expectedOutcome'] = [{'tick': t, 'scene': d['scene'], 'actors': d['actors']}
+                                    for t, d in zip(ticks, result['samples']) if t <= close]
+        after = movie['expectedOutcome'][-1]
+    else:
+        movie['outcome'] = {'observer': observer, 'samples': samples}
     # A movie outcome needs the poll schedule: the frames on which the game did not poll.
     polled = {frame for frame, *_ in result['timeline']}
     movie['skipPollFrames'] = [f for f in range(sum(n for _, n in keys)) if f not in polled]

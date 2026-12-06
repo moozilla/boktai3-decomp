@@ -274,3 +274,25 @@ SPECS['otenko-interaction'] = {
 
 # Not staged: Engine_SoftResetFromScript (138E). On the port the block traps
 # ('unreachable') inside System_ShutdownAndSoftReset; see notes/staged-frontier_2026-12-06.md.
+
+
+def chara(key, name=0x7000, **kw):
+    """`chara KEY NAME -k v ...`: create a registry actor (name hash 0x7000, as the testbench)."""
+    return g.Cmd('chara', [g.Hash(key), g.Hash(name)],
+                 [(k, v if isinstance(v, (list, tuple)) else [v]) for k, v in kw.items()])
+
+
+# Sword combos at an actor 100 units east of the player: face east, then east+B.
+_STRIKES = [[16, 4], [18, 2], [0, 40]] * 4
+
+
+def _actor_spec(key, strikes=_STRIKES, **kw):
+    return {'checkpoint': QUIET, 'expect': 'actors',
+            'steps': [{'block': [chara(key, p=[_PLAYER[0] + 100, _PLAYER[1], _PLAYER[2]], **kw)], 'observe': [1]}],
+            'input': strikes, 'tail': 120}
+
+
+# Not yet a recipe: in bank 0063's room the player does not move on input (the position is
+# unchanged after the strikes), and a created Roaming Object (F41A) is in no projection
+# family. Actor-hit recipes need a save where the player is free and an actor the
+# projection lists (see notes/staged-frontier_2026-12-06.md).
