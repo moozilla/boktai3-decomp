@@ -528,6 +528,36 @@ SPECS['registry-ghosts'] = {
     'steps': registry_steps([(0x17, 40675), (0x17, 40674)], extra=[(6, 0), (7, 0), (7, 1)], restore=False),
     'tail': 300,
 }
+
+
+def registry_spec(checkpoint, actors, prefix=None, poll=None, extra=(), restore=True, settle=120):
+    """registry_steps on the room monsters of a bank save (after `settle` polls in the saved
+    room) or of an existing recipe's ordinary play cut at `poll`."""
+    spec = {'checkpoint': checkpoint, 'observer': 'staged-room-actors-v1',
+            'steps': registry_steps(actors, extra, restore), 'tail': 300}
+    if prefix:
+        spec['prefix'] = {'recipe': prefix, 'poll': poll}
+    else:
+        spec['settle'] = settle
+    return spec
+
+
+# Room monsters found by scanning committed ordinary play for registry actors (category, id):
+SPECS['registry-skeletons'] = registry_spec(       # Lifeless Town 3232, two Skeletons
+    '0013', [(5, 4685), (5, 4684)], 'skeleton-3232-revival', 2960, extra=[(6,), (7,), (8, 0), (8, 1)])
+SPECS['registry-slimes'] = registry_spec('0047', [(22, 29334), (22, 29333), (22, 29332)])  # saved room 4587
+SPECS['registry-luns'] = registry_spec('0039', [(17, 40676), (17, 40666), (17, 40656)], extra=[(6, 0)])
+SPECS['registry-octopuses'] = registry_spec('0044', [(14, 56492), (14, 56482), (14, 56472)])
+SPECS['registry-bat'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 0)])
+SPECS['registry-crows'] = registry_spec(          # Pirate Island 4683
+    '0042', [(19, 15497), (19, 15495), (19, 15494)], 'pirate-island-guarded-skeleton-outcome', 3875, extra=[(6, 0)])
+SPECS['registry-skeleton-variants'] = registry_spec(  # Pirate Island 4695: armed (7) and guard (6)
+    '0042', [(7, 38642), (6, 43762)], 'pirate-island-guarded-skeleton-outcome', 4195, extra=[(6,), (7,), (8, 0), (8, 1)])
+SPECS['registry-vorn'] = registry_spec(           # White Forest 4095: Vorn and two Mummies
+    '0032', [(25, 57418), (1, 33086), (1, 33085)], 'reachability-vorn-hidden-recovery', 4105)
+SPECS['registry-tentacle'] = registry_spec('0024', [(9, 7761)], 'pilot-ancient-tree-coffin', 2020)
+SPECS['registry-mimic'] = registry_spec('0042', [(10, 26411)], 'reachability-screamer-defeat', 2560)
+
 # Not staged on the Ghosts: restore inactive defaults (handler 0). RestoreActorDefaults ->
 # ResetRouteAndColliders calls Path_GetPointPositionById with the Ghosts' route ids 248 and 104
 # (never set by their init) in a room with 5 routes: Path_GetDefinition returns NULL and
