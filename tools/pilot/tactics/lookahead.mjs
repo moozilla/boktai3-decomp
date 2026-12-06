@@ -31,11 +31,27 @@ function* trial(p, label, steps, effect = null) {
 
 const hold = (p, keys, frames) => function* () { yield* p.hold(keys, frames); };
 
+// Two-leg continuations: half the horizon in one direction, then turn 90
+// degrees. A homing shot follows any straight line; a turn can shake it.
+const turns = order => order.flatMap((d, i) => [[d, moves[(moves.indexOf(d) + 2) % 8]], [d, moves[(moves.indexOf(d) + 6) % 8]]]);
+let twoLeg = false;
+export function setTwoLegContinuations(on) { twoLeg = on; }
+
+// Play `limit` frames of a continuation planned over `frames`.
+const holdCont = (p, cont, frames, limit = frames) => function* () {
+  if (Array.isArray(cont)) {
+    const half = frames >> 1;
+    yield* p.hold(cont[0], Math.min(half, limit));
+    if (limit > half) yield* p.hold(cont[1], limit - half);
+  } else yield* p.hold(cont, limit);
+};
+
 // The first continuation that stays clear, or the least costly one.
 function* safest(p, label, action, horizon, order = moves, effect = null) {
   let best = null;
-  for (const cont of [0, ...order]) {
-    const r = yield* trial(p, label, [action, hold(p, cont, horizon)], effect);
+  const options = [0, ...order, ...(twoLeg && order.length ? turns(order) : [])];
+  for (const cont of options) {
+    const r = yield* trial(p, label, [action, holdCont(p, cont, horizon)], effect);
     const cost = (r.left ? 1e6 : 0) + r.damage * 1000 + r.area;
     if (!best || cost < best.cost) best = { ...r, cost, cont };
     if (cost === 0) break;
@@ -95,7 +111,7 @@ export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 4
         pending = measure(p).strikes;
         pendingUntil = p.frame + shotWait;
         yield* shoot();
-        if (commit) yield* p.hold(r.cont, shotWait);
+        if (commit) yield* holdCont(p, r.cont, Math.max(shotWait, horizon), shotWait)();
         shots++;
         attacked = p.frame;
         continue;
