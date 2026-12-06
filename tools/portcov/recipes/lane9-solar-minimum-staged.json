@@ -172,5 +172,19 @@
   "commands": [
     {"afterTick": 30494, "op": "callproc", "procedure": 3047},
     {"afterTick": 31580, "op": "callproc", "procedure": 3066}
+  ],
+  "expectedOutcome": [
+    {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
+    {"tick": 1822, "scene": 2961, "story": 32, "life": 120, "presence": 7, "playerLife": 120, "position": [1615,512,850]},
+    {"tick": 2873, "scene": 2961, "story": 33, "life": 120, "presence": 7, "playerLife": 120, "position": [2176,512,1988]},
+    {"tick": 4025, "scene": 2973, "story": 34, "life": 120, "presence": 7, "playerLife": 120, "position": [3462,256,2432]},
+    {"tick": 4715, "scene": 2984, "story": 36, "life": 111, "presence": 7, "playerLife": 111, "position": [1920,256,1203]},
+    {"tick": 11801, "scene": 2984, "story": 38, "life": 111, "presence": 7, "playerLife": 111, "position": [1410,256,1355]},
+    {"tick": 14631, "scene": 3011, "story": 40, "life": 111, "presence": 7, "playerLife": 111, "position": [2432,256,2570]},
+    {"tick": 24522, "scene": 3016, "story": 41, "life": 111, "presence": 7, "playerLife": 111, "position": [3136,512,2155]},
+    {"tick": 29655, "scene": 3035, "story": 42, "life": 52, "presence": 7, "playerLife": 52, "position": [874,256,1784]},
+    {"tick": 30494, "scene": 3043, "story": 42, "life": 52, "presence": 7, "playerLife": 52, "position": [1606,256,1920]},
+    {"tick": 31250, "scene": 3056, "story": 42, "life": 40, "presence": 7, "playerLife": 40, "position": [2944,256,908]},
+    {"tick": 32905, "scene": 3056, "story": 42, "life": 40, "presence": 7, "playerLife": 40, "position": [2944,256,1146]}
   ]
 }

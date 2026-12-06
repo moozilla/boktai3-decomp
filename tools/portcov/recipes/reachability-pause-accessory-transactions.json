@@ -11,5 +11,11 @@
     [128, 2], [0, 24], [1, 2], [0, 113], [16, 2], [0, 15], [1, 2], [0, 46], [32, 2],
     [0, 14], [1, 2], [0, 120], [2, 2], [0, 36], [2, 2], [0, 146]
   ],
-  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324]
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324],
+  "outcome": {"name": "Page the pause menu to Accessory, move, sort and discard, then close it and walk", "checks": [
+    {"tick": 1399, "state": {"scene": 6165, "hudPage": 1}},
+    {"tick": 2120, "state": {"hudPage": 5}},
+    {"tick": 2874, "state": {"hudPage": 5, "hudSelection": 1}},
+    {"tick": 3244, "state": {"scene": 6165, "hudPage": 5, "hudSelection": 1, "life": 384, "playerX": 1775, "playerZ": 1280}}
+  ]}
 }

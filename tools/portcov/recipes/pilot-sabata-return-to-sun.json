@@ -4,5 +4,11 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": [[1780,64]]
+  "solar": [[1780,64]],
+  "outcome": {"observer": "portcov-v3", "samples": [
+    {"tick": 1680, "scene": 4233, "playerLife": null, "boss": {"type": 135789984, "absent": true}},
+    {"tick": 1722, "scene": 4233, "playerLife": 280, "boss": {"type": 135789984, "hp": 1612}},
+    {"tick": 2282, "scene": 4233, "playerLife": 280, "boss": {"type": 135789984, "hp": 1562}},
+    {"tick": 4362, "scene": 4233, "playerLife": 280, "boss": {"type": 135789984, "hp": 1312}}
+  ]}
 }

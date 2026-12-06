@@ -4,5 +4,12 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": []
+  "solar": [],
+  "expectedOutcome": [
+    {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
+    {"tick": 1722, "scene": 5965, "story": 170, "life": 372, "presence": 7, "playerLife": 372, "position": [2048,512,2816], "actors": [{"family": "boss", "type": 136293748, "id": 71, "position": [2176,512,1408], "hp": 4040}]},
+    {"tick": 5048, "scene": 5965, "story": 171, "life": 372, "presence": 7, "playerLife": 372, "position": [2268,512,1736]},
+    {"tick": 6052, "scene": 6195, "story": 172, "life": 372, "presence": 7, "playerLife": 372, "position": [2176,512,2432]},
+    {"tick": 6093, "scene": 6195, "story": 172, "life": 372, "presence": 7, "playerLife": 372, "position": [1730,256,3782]}
+  ]
 }

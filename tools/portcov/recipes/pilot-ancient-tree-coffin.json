@@ -4,5 +4,13 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": []
+  "solar": [],
+  "expectedOutcome": [
+    {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
+    {"tick": 1722, "scene": 3472, "story": 84, "life": 220, "presence": 7, "playerLife": 220, "position": [2432,256,3444]},
+    {"tick": 2013, "scene": 3634, "story": 84, "life": 220, "presence": 7, "playerLife": 220, "position": [1408,512,3200], "actors": [{"family": "room", "type": 9, "id": 7761, "position": [2688,512,2688], "hp": 168}]},
+    {"tick": 2406, "scene": 3478, "story": 84, "life": 220, "presence": 7, "playerLife": 220, "position": [3894,512,2704]},
+    {"tick": 4765, "scene": 3641, "story": 84, "life": 204, "presence": 7, "playerLife": 204, "position": [5507,256,1931], "actors": [{"family": "room", "type": 17, "id": 31055, "position": [2596,521,3414], "hp": 22},{"family": "room", "type": 17, "id": 31056, "position": [2487,521,3271], "hp": 23},{"family": "room", "type": 17, "id": 31057, "position": [5515,521,1913], "hp": 21},{"family": "room", "type": 17, "id": 31058, "position": [5532,521,1944], "hp": 22},{"family": "room", "type": 17, "id": 31059, "position": [5541,521,1943], "hp": 23}]},
+    {"tick": 4855, "scene": 3641, "story": 84, "life": 204, "presence": 7, "playerLife": 204, "position": [1914,512,1920]}
+  ]
 }

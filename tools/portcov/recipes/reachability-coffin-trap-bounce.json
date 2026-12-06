@@ -30,5 +30,17 @@
     [97, 112], [1, 1], [0, 159], [1, 2], [97, 174], [65, 50], [97, 2], [81, 98], [1, 1],
     [0, 190], [1, 2], [17, 50], [81, 6], [145, 76], [1, 1], [0, 231]
   ],
-  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324]
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324],
+  "expectedOutcome": [
+    {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
+    {"tick": 1399, "scene": 3107, "story": 58, "life": 145, "presence": 7, "playerLife": 145, "position": [896,256,396]},
+    {"tick": 1721, "scene": 3112, "story": 58, "life": 145, "presence": 7, "playerLife": 145, "position": [1920,256,2676]},
+    {"tick": 4457, "scene": 3124, "story": 58, "life": 100, "presence": 7, "playerLife": 100, "position": [2688,256,3456]},
+    {"tick": 5952, "scene": 3141, "story": 58, "life": 100, "presence": 7, "playerLife": 100, "position": [384,256,1664]},
+    {"tick": 6435, "scene": 3148, "story": 58, "life": 100, "presence": 7, "playerLife": 100, "position": [1664,256,2944]},
+    {"tick": 8551, "scene": 3154, "story": 58, "life": 85, "presence": 7, "playerLife": 85, "position": [2688,256,1920]},
+    {"tick": 9044, "scene": 3161, "story": 58, "life": 85, "presence": 7, "playerLife": 85, "position": [640,256,1408]},
+    {"tick": 9368, "scene": 3154, "story": 58, "life": 85, "presence": 7, "playerLife": 85, "position": [1152,256,896]},
+    {"tick": 9595, "scene": 3154, "story": 58, "life": 85, "presence": 7, "playerLife": 85, "position": [1152,256,896]}
+  ]
 }
