@@ -1,0 +1,111 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   132
+  ],
+  [
+   0,
+   60
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6d1845b70306aaa35274c15272c15a7001800601400101060c0000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-otenko-v1",
+  "samples": [
+   {
+    "tick": 1520,
+    "scene": 5846,
+    "modePhase": 17,
+    "oldMode": 0,
+    "facing": 0,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 0
+   },
+   {
+    "tick": 1549,
+    "scene": 5846,
+    "modePhase": 17,
+    "oldMode": 0,
+    "facing": 0,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 0
+   },
+   {
+    "tick": 1580,
+    "scene": 5846,
+    "modePhase": 17,
+    "oldMode": 0,
+    "facing": 0,
+    "resource": 47924,
+    "targetX": 25,
+    "result0": 0
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

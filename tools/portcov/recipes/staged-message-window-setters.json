@@ -1,0 +1,183 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   162
+  ],
+  [
+   0,
+   120
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6b45b707060f93c2c3d5c50000"
+  },
+  {
+   "afterTick": 1529,
+   "op": "runblock",
+   "address": 33799184,
+   "bytes": "3d15191003e08a6845b704067479c90000010001a4b6a000"
+  },
+  {
+   "afterTick": 1539,
+   "op": "runblock",
+   "address": 33799208,
+   "bytes": "3d15191003e48a6845b70406418fc40000010001a4b6a000"
+  },
+  {
+   "afterTick": 1549,
+   "op": "runblock",
+   "address": 33799232,
+   "bytes": "6845b70406a2fec6003d19191003ec8d0d6b45b70306af755370c2c30000010001a4b6a06845b704063e9bc10000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-message-window-v1",
+  "samples": [
+   {
+    "tick": 1519,
+    "scene": 5846,
+    "x": 1,
+    "y": 13,
+    "width": 28,
+    "height": 6,
+    "pageAdvanceDelay": 0,
+    "palette": 20892,
+    "result0": 0,
+    "result1": 0,
+    "result2": 0,
+    "result3": 0
+   },
+   {
+    "tick": 1520,
+    "scene": 5846,
+    "x": 1,
+    "y": 2,
+    "width": 20,
+    "height": 4,
+    "pageAdvanceDelay": 0,
+    "palette": 20892,
+    "result0": 0,
+    "result1": 0,
+    "result2": 0,
+    "result3": 0
+   },
+   {
+    "tick": 1530,
+    "scene": 5846,
+    "x": 1,
+    "y": 2,
+    "width": 20,
+    "height": 4,
+    "pageAdvanceDelay": 8,
+    "palette": 20892,
+    "result0": 256,
+    "result1": 0,
+    "result2": 0,
+    "result3": 0
+   },
+   {
+    "tick": 1540,
+    "scene": 5846,
+    "x": 1,
+    "y": 2,
+    "width": 20,
+    "height": 4,
+    "pageAdvanceDelay": 8,
+    "palette": 20892,
+    "result0": 256,
+    "result1": 255,
+    "result2": 0,
+    "result3": 0
+   },
+   {
+    "tick": 1550,
+    "scene": 5846,
+    "x": 1,
+    "y": 2,
+    "width": 20,
+    "height": 4,
+    "pageAdvanceDelay": 8,
+    "palette": 20892,
+    "result0": 256,
+    "result1": 255,
+    "result2": 0,
+    "result3": 256
+   },
+   {
+    "tick": 1670,
+    "scene": 5846,
+    "x": 1,
+    "y": 2,
+    "width": 20,
+    "height": 4,
+    "pageAdvanceDelay": 8,
+    "palette": 20892,
+    "result0": 256,
+    "result1": 255,
+    "result2": 0,
+    "result3": 256
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}
