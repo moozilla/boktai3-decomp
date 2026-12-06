@@ -32,23 +32,6 @@ PORTCOV = {'wasm': str(ROOT / 'build/port/game/game.wasm'), 'functions': str(WOR
 CONTINUE = [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6]]
 STAGE_BLOCKS, STAGE_BLOCKS_END = 0x0203BC00, 0x0203C400
 OBSERVER = 'staged-results-v1'
-SLOTS = 8
-
-
-def slot(n):
-    """r700[0x3e0 + 4n]:t9, the observer word `result{n}`."""
-    assert 0 <= n < SLOTS
-    return g.r700(0x3E0 + 4 * n, t=9)
-
-
-def store(n, *stmts, offset=0x100):
-    """result{n} = offset + (value of the block { stmts })."""
-    return g.Set(slot(n), g.Block(list(stmts)), offset, '+')
-
-
-def store_nonzero(n, *stmts):
-    """result{n} = 0x100 + (the block's value != 0), for creators that return pointers."""
-    return g.Set(slot(n), g.Block(list(stmts)), 0, '!=', 0x100, '+')
 
 
 def block_bytes(stmts):
@@ -95,6 +78,9 @@ def build(name, spec):
     sample = lambda t: {'tick': t, **dict(zip(fields, result['values'][t]))}
     before, after = sample(stage), sample(close)
     movie['outcome'] = {'observer': OBSERVER, 'samples': [before, after]}
+    # A movie outcome needs the poll schedule: the frames on which the game did not poll.
+    polled = {frame for frame, *_ in result['timeline']}
+    movie['skipPollFrames'] = [f for f in range(sum(n for _, n in keys)) if f not in polled]
     recipe = {'save': {'checkpoint': spec['checkpoint'], 'sha256': entry['sha256']}, **movie}
     if 'note' in spec:
         recipe = {'note': spec['note'], **recipe}
