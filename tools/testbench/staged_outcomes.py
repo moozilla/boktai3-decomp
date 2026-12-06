@@ -113,15 +113,16 @@ def outcome(run, symbol):
 HEADER, ACTOR = 24, 48  # tools/portcov/projection.mjs
 
 
-def room_rows(data):
-    """Each poll's room-actor rows {(category, id): (position, hp)} from portcov-v3 samples."""
+def room_rows(data, family=0):
+    """Each poll's actor rows of one projection family {(category, id): (position, hp)} from
+    portcov-v3 samples: 0 room actors (category, ID), 1 scene actors (resource type, ID)."""
     polls, offset = [], 0
     while offset < len(data):
         count = data[offset + 19] + data[offset + 20] + data[offset + 21]
         rows = {}
         for n in range(count):
             row = offset + HEADER + n * ACTOR
-            if data[row + 20] == 0:
+            if data[row + 20] == family:
                 key = struct.unpack_from('<II', data, row)
                 rows[key] = (list(struct.unpack_from('<iii', data, row + 8)),
                              struct.unpack_from('<h', data, row + 24)[0] if data[row + 21] else None)
@@ -139,7 +140,10 @@ def room_outcome(run):
     result = json.loads((run / 'result.json').read_text())
     rom = result.get('rom') or {}
     kind = (result.get('value') or {}).get('kind')
-    if kind != 'registry':
+    # Registry actors are room-actor rows; slot actors (pool entries) that the scene actor
+    # manager lists show up as scene-actor rows.
+    family = {'registry': 0, 'slot': 1}.get(kind)
+    if family is None:
         return None, f'no task watched (actor kind {kind})'
     if result.get('status') != 'pass':
         return None, f'scenario {result.get("status")}'
@@ -150,12 +154,12 @@ def room_outcome(run):
     if len(ticks) != 1:
         return None, f'blocks after several polls {sorted(ticks)}'
     first = ticks.pop()
-    polls = room_rows((run / 'rom/portcov-expected.bin').read_bytes())
+    polls = room_rows((run / 'rom/portcov-expected.bin').read_bytes(), family)
     if len(polls) != result.get('polls') or first + 1 >= len(polls):
         return None, 'projection samples do not cover the block'
     keys = sorted(set(polls[first + 1]) - set(polls[first]))
     if not keys:
-        return None, 'no new room actor one poll after the block'
+        return None, f'no new {("room", "scene")[family]} actor one poll after the block'
     states = [tuple((k, *map(json.dumps, rows[k])) if k in rows else (k,) for k in keys) for rows in polls]
     changes = [i for i in range(first + 2, len(polls)) if states[i] != states[i - 1]]
     samples = [room_sample(first, keys, polls[first]), room_sample(first + 1, keys, polls[first + 1])]
@@ -174,8 +178,43 @@ def room_outcome(run):
         if effect == 'destroyed' and last - 1 > first + 1:
             samples.append(room_sample(last - 1, keys, polls[last - 1]))
         samples.append(room_sample(last, keys, polls[last]))
-    return {'effect': effect, 'changed': sorted(kinds), 'room': {'first': first, 'actors': [list(k) for k in keys]},
+    room = {'first': first, 'actors': [list(k) for k in keys], **({'family': family} if family else {})}
+    return {'effect': effect, 'changed': sorted(kinds), 'room': room,
             'changes': len(changes), 'samples': samples}, None
+
+
+def scene_outcome(run):
+    """`staged-scene-v1`: the block moves the game to another scene (projection header).
+
+    For a scenario with no task or room outcome whose ROM status is match: the scene of
+    the poll after the block, and the first later poll whose scene differs from it. The
+    outcome closes at that poll; the stage-omitted control must stay in the old scene.
+    """
+    result = json.loads((run / 'result.json').read_text())
+    rom = result.get('rom') or {}
+    if result.get('status') != 'pass':
+        return None, f'scenario {result.get("status")}'
+    if rom.get('status') != 'match':
+        return None, f'ROM {rom.get("status")}: {rom.get("reason") or rom.get("field") or ""}'.strip()
+    commands = json.loads((run / 'movie.json').read_text()).get('commands') or []
+    ticks = {c.get('afterTick') for c in commands}
+    if len(ticks) != 1:
+        return None, f'blocks after several polls {sorted(ticks)}'
+    first = ticks.pop()
+    data = (run / 'rom/portcov-expected.bin').read_bytes()
+    scenes, offset = [], 0
+    while offset < len(data):
+        count = data[offset + 19] + data[offset + 20] + data[offset + 21]
+        scenes.append(struct.unpack_from('<I', data, offset)[0])
+        offset += HEADER + count * ACTOR
+    if len(scenes) != result.get('polls') or first + 1 >= len(scenes):
+        return None, 'projection samples do not cover the block'
+    before = scenes[first + 1]
+    change = next((i for i in range(first + 2, len(scenes)) if scenes[i] != before), None)
+    if change is None:
+        return None, 'no scene change after the block'
+    return {'effect': 'scene', 'changed': ['scene'], 'scene': {'first': first},
+            'samples': [{'tick': first + 1, 'scene': before}, {'tick': change, 'scene': scenes[change]}]}, None
 
 
 def main():
@@ -188,6 +227,10 @@ def main():
         spec, why = outcome(run, symbol)
         if not spec and why.startswith('no task watched'):
             spec, why = room_outcome(run)
+        if not spec and why.startswith('no task watched'):
+            spec, why2 = scene_outcome(run)
+            if not spec:
+                why = f'{why}; {why2}'
         if spec:
             outcomes[run.name] = spec
         else:

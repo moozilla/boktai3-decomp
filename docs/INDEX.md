@@ -32,7 +32,8 @@ workbench; [loop](../tools/scope/WORKER.md)) · [subsystem runs](../tools/scope/
 
 **How the engine works.** [ENGINE](ENGINE.md) (tasks, script VM, scenes; the
 big one) · [GAME_LAYOUT](GAME_LAYOUT.md) (ROM to gameplay) · [ROM_MAP](ROM_MAP.md) ·
-[FINDINGS](FINDINGS.md) · [SOLAR_SENSOR](SOLAR_SENSOR.md) · runtime evidence:
+[FINDINGS](FINDINGS.md) · [BUGS](BUGS.md) (bugs in the original game: NULL reads, undefined
+returns, overflows; for glitch hunters) · [SOLAR_SENSOR](SOLAR_SENSOR.md) · runtime evidence:
 [SCRIPT_TRACING](SCRIPT_TRACING.md), [RUNTIME_CONTEXT](RUNTIME_CONTEXT.md),
 [MENU_CONTEXT](MENU_CONTEXT.md).
 
@@ -105,6 +106,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/BIG_FUNCTIONS.md](../docs/BIG_FUNCTIONS.md) | Matching big functions: measure, hypothesise, read the compiler | #matching #tooling | 14 |
 | [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 21 |
 | [docs/BOUNCING_OBJECTS.md](../docs/BOUNCING_OBJECTS.md) | Twelve-slot bouncing objects (080688D0–08069964) | *#particles* | 4 |
+| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 29 |
 | [docs/BURST_EMITTER.md](../docs/BURST_EMITTER.md) | Five-slot burst emitter (tentative identity) | *#particles* | 2 |
 | [docs/CANDIDATES.md](../docs/CANDIDATES.md) | Compact checking and candidate checkpoints | *#tooling* | 3 |
 | [docs/CENTAUR.md](../docs/CENTAUR.md) | Centaur: playing with the decomp | *#scene #tooling* | 20 |
@@ -114,6 +116,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/DATA.md](../docs/DATA.md) | Decoded data |  | 11 |
 | [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 17 |
 | [docs/DEVLOG_2026-10-08.md](../docs/DEVLOG_2026-10-08.md) | Boktai 3 devlog for October 8 2026 | *#process* | 21 |
+| [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 | 9 |
 | [docs/DRAFT_INVENTORY_2026-10-09.md](../docs/DRAFT_INVENTORY_2026-10-09.md) | Existing-draft inventory (October 9, 2026) | *#inventory #matching* | 12 |
 | [docs/EEPROM.md](../docs/EEPROM.md) | EEPROM SDK source matches | *#hardware #library* | 2 |
 | [docs/ENGINE.md](../docs/ENGINE.md) | How the Boktai 3 engine works |  | 47 |
@@ -122,7 +125,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/FOUNDRY.md](../docs/FOUNDRY.md) | The foundry: asm to a committed match, measured as a funnel | #matching #tooling | 12 |
 | [docs/GAME_LAYOUT.md](../docs/GAME_LAYOUT.md) | Boktai 3 game layout: from ROM to gameplay | *#assets #text #tooling* | 40 |
 | [docs/GHOUL_CONTACT_RESPONSE.md](../docs/GHOUL_CONTACT_RESPONSE.md) | Ghoul contact response: 0808B3EC | #matching #ghoul #scene-actor #regalloc #0808B3EC | 3 |
-| [docs/HANDOFF.md](../docs/HANDOFF.md) | Handoff: current state and how to continue | #process | 18 |
+| [docs/HANDOFF.md](../docs/HANDOFF.md) | Handoff: current state and how to continue | #process | 19 |
 | [docs/HIT_SWITCH.md](../docs/HIT_SWITCH.md) | Hit-counted switch pool (tentative identity) |  | 5 |
 | [docs/KNIDL_PROCESS_REVIEW_2026-10-09.md](../docs/KNIDL_PROCESS_REVIEW_2026-10-09.md) | KNIDL workflow review and implications for Boktai 3 | *#process* | 13 |
 | [docs/LAYOUTS.md](../docs/LAYOUTS.md) | RAM object layouts merged across files | #tooling #matching | 12 |
@@ -418,6 +421,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/grid_attack_colliders_and_palette.md](../notes/grid_attack_colliders_and_palette.md) | Grid attack colliders and palette | #matching #bosses | 0 |
 | [notes/grid_attack_initialize.md](../notes/grid_attack_initialize.md) | Grid attack initialization | #matching #bosses | 1 |
 | [notes/hard-sites_2026-11-23.md](../notes/hard-sites_2026-11-23.md) | Hard sites, 2026-11-23 | #matching #compiler #phase3 #linter | 56 |
+| [notes/housekeeping_2026-12-06.md](../notes/housekeeping_2026-12-06.md) | Housekeeping after the weekend run (2026-12-06) | #process #tooling | 5 |
 | [notes/initializer-actor-embedding_2026-10-30.md](../notes/initializer-actor-embedding_2026-10-30.md) | Initializer actor containment | #matching #monster #structs | 1 |
 | [notes/interaction-marker_2026-10-14.md](../notes/interaction-marker_2026-10-14.md) | Interaction marker, 080537D0–08053D8C |  | 3 |
 | [notes/ivy-matching.md](../notes/ivy-matching.md) | Ivy (080ED914..080F0B8C): matching notes | #matching | 2 |
@@ -426,6 +430,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/ledger-integrity_2026-12-06.md](../notes/ledger-integrity_2026-12-06.md) | Ledger integrity: reviewed outcomes are now required for credit | #port #coverage #tooling | 6 |
 | [notes/ledger-rebuild-2_2026-12-06.md](../notes/ledger-rebuild-2_2026-12-06.md) | Ledger rebuild 2: staged actor outcomes, BIOS window, hang verdicts (2026-12-06) | #port #coverage #tooling #testbench | 9 |
 | [notes/ledger-rebuild-3_2026-12-06.md](../notes/ledger-rebuild-3_2026-12-06.md) | Ledger rebuild 3: wk-diff3 verified, Sword traced, registry outcomes, CPU open bus (2026-12-06) | #port #coverage #tooling #testbench | 10 |
+| [notes/ledger-rebuild-4_2026-12-06.md](../notes/ledger-rebuild-4_2026-12-06.md) | Ledger rebuild 4: stage6/7, pilot-c/d, wk-diff4 port, staged slot and scene outcomes (2026-12-06) | #port #coverage #tooling #testbench | 8 |
 | [notes/ledger-rebuild_2026-12-06.md](../notes/ledger-rebuild_2026-12-06.md) | Ledger rebuild, controls and rebuild speed (2026-12-06) | #port #coverage #tooling | 6 |
 | [notes/link-field2.md](../notes/link-field2.md) | Field objects and hazards: open near misses (wip/field2) | *#particles #animation #assets* | 3 |
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
@@ -502,7 +507,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/pilot-sabata_2026-12-02.md](../notes/pilot-sabata_2026-12-02.md) | Sabata's sunlit lunge | #tooling #port #coverage #sabata | 1 |
 | [notes/pilot-sonnet.md](../notes/pilot-sonnet.md) | pilot-sonnet.md |  | 0 |
 | [notes/pilot_2026-12-01.md](../notes/pilot_2026-12-01.md) | Pilot sessions from the story bank | #tooling #port #coverage #hresvelgr #coffin #white-forest | 6 |
-| [notes/pilot_2026-12-06.md](../notes/pilot_2026-12-06.md) | Pilot session 2026-12-06 | #tooling #port #coverage #pilot #white-forest #armor | 9 |
+| [notes/pilot_2026-12-06.md](../notes/pilot_2026-12-06.md) | Pilot session 2026-12-06 | #tooling #port #coverage #pilot #white-forest #armor | 22 |
 | [notes/plainprobe_2026-11-27.md](../notes/plainprobe_2026-11-27.md) | Plain flag and local-constant probes | #compiler #phase3 #tooling | 73 |
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |
@@ -513,6 +518,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/port-coverage_2026-12-01.md](../notes/port-coverage_2026-12-01.md) | Source port coverage baseline | #port #coverage #tooling #scripts #actors | 5 |
 | [notes/port-differences-2_2026-12-06.md](../notes/port-differences-2_2026-12-06.md) | Port versus ROM differences, part 2 (soft reset, command results), 2026-12-06 | #port #coverage #ubfix #rfu | 9 |
 | [notes/port-differences-3_2026-12-06.md](../notes/port-differences-3_2026-12-06.md) | Port versus ROM differences, part 3 (wild pointers), 2026-12-06 | #port #coverage #bios | 16 |
+| [notes/port-differences-4_2026-12-06.md](../notes/port-differences-4_2026-12-06.md) | Port versus ROM differences, part 4 (ARM arithmetic, clock), 2026-12-06 | #port #coverage #bios #rtc | 13 |
 | [notes/port-differences_2026-12-06.md](../notes/port-differences_2026-12-06.md) | Port versus ROM differences, 2026-12-06 | #port #coverage #ubfix | 11 |
 | [notes/port-reachability-sample_2026-12-01.md](../notes/port-reachability-sample_2026-12-01.md) | December 1 port reachability sample | #port #coverage #tooling #scripts | 64 |
 | [notes/portcov-verifier-review_2026-12-02.md](../notes/portcov-verifier-review_2026-12-02.md) | An edited battery receives ordinary coverage credit | #port #coverage #tooling | 6 |
@@ -741,6 +747,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/staged-frontier-3_2026-12-06.md](../notes/staged-frontier-3_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, third pass, 2026-12-06 | #port #coverage #scripts | 8 |
 | [notes/staged-frontier-4_2026-12-06.md](../notes/staged-frontier-4_2026-12-06.md) | Coverage frontier by expected gain, fourth staged pass, 2026-12-06 | #port #coverage #scripts | 14 |
 | [notes/staged-frontier-5_2026-12-06.md](../notes/staged-frontier-5_2026-12-06.md) | Coverage frontier by expected gain, fifth staged pass, 2026-12-06 | #port #coverage #scripts | 10 |
+| [notes/staged-frontier-6_2026-12-06.md](../notes/staged-frontier-6_2026-12-06.md) | Coverage frontier by expected gain, sixth staged pass, 2026-12-06 | #port #coverage #scripts #bosses | 8 |
 | [notes/staged-frontier_2026-12-06.md](../notes/staged-frontier_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, 2026-12-06 | #port #coverage #scripts #ubfix | 11 |
 | [notes/storage-equipment-slots-round9.md](../notes/storage-equipment-slots-round9.md) | Storage_RefreshEquipmentSlots |  | 1 |
 | [notes/structfamilies_2026-11-25.md](../notes/structfamilies_2026-11-25.md) | Private record recovery, 2026-11-25 | #tooling #matching #process | 6 |
@@ -761,6 +768,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/tile-trigger-press-round9.md](../notes/tile-trigger-press-round9.md) | FloorTrap_StepPress | *#assets* | 1 |
 | [notes/tilemap-stream-columns-round9.md](../notes/tilemap-stream-columns-round9.md) | TilemapPanel_StreamColumns |  | 0 |
 | [notes/uncounted-concessions_2026-11-16.md](../notes/uncounted-concessions_2026-11-16.md) | Steering C the concession scanner does not count (first sweep) | #concessions #phase3 #phase4 #tooling | 4 |
+| [notes/unintended-behavior-catalog.md](../notes/unintended-behavior-catalog.md) | Boktai 3 unintended behavior catalog | #glitch #verification #clock #08228848 #08228928 | 6 |
 | [notes/unit-context-sensitivity_2026-11-16.md](../notes/unit-context-sensitivity_2026-11-16.md) | Functions that match alone but not inside a unit | #units #selector-macros #scene-actors | 7 |
 | [notes/unit-identities_2026-11-25.md](../notes/unit-identities_2026-11-25.md) | Unit identities from checkpoint replays | #actors #scene #assets #tooling | 85 |
 | [notes/volatile-typedef-scanner_2026-11-13.md](../notes/volatile-typedef-scanner_2026-11-13.md) | Volatile typedef detection in the concession scanner | #tooling #matching #progress | 2 |

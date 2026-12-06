@@ -47,8 +47,9 @@ function mismatch(task, sample) {
   return null;
 }
 
-// Room-actor rows of each poll's portcov-v3 sample: Map 'category,id' -> {position, hp}.
-function roomPolls(samples) {
+// Actor rows of one family in each poll's portcov-v3 sample: Map 'category,id' -> {position, hp}.
+// Family 0: room actors (registry); 1: scene actors (slot actors the scene actor manager lists).
+function roomPolls(samples, family = 0) {
   const polls = [];
   for (let offset = 0; offset < samples.length;) {
     const size = sampleSize(samples, offset);
@@ -57,7 +58,7 @@ function roomPolls(samples) {
     const count = samples[offset + 19] + samples[offset + 20] + samples[offset + 21];
     for (let n = 0; n < count; n++) {
       const row = offset + HEADER_BYTES + n * ACTOR_BYTES;
-      if (samples[row + 20] !== 0) continue;
+      if (samples[row + 20] !== family) continue;
       rows.set(`${samples.readUInt32LE(row)},${samples.readUInt32LE(row + 4)}`, {
         position: [8, 12, 16].map(m => samples.readInt32LE(row + m)),
         hp: samples[row + 21] ? samples.readInt16LE(row + ACTOR_HP_OFFSET) : null });
@@ -85,7 +86,7 @@ function roomMismatch(polls, spec, sample) {
 function stagedRoomOutcome(spec) {
   const close = spec.samples.at(-1).tick;
   const holds = samples => {
-    const polls = roomPolls(samples);
+    const polls = roomPolls(samples, spec.room.family ?? 0);
     return spec.samples.every(sample => !roomMismatch(polls, spec, sample));
   };
   return {
@@ -96,7 +97,7 @@ function stagedRoomOutcome(spec) {
         expected, observed });
       if (!samples) return fail('samples', 'portcov-v3 samples', null);
       if (close >= polls) return fail('close', close, polls - 1);
-      const rows = roomPolls(samples);
+      const rows = roomPolls(samples, spec.room.family ?? 0);
       for (const sample of spec.samples) {
         const failed = roomMismatch(rows, spec, sample);
         if (failed) return fail(...failed, sample.tick);
@@ -107,10 +108,43 @@ function stagedRoomOutcome(spec) {
   };
 }
 
+// The scene (projection header word 0) of each poll's portcov-v3 sample.
+function scenePolls(samples) {
+  const scenes = [];
+  for (let offset = 0; offset < samples.length;) {
+    const size = sampleSize(samples, offset);
+    if (!size) break;
+    scenes.push(samples.readUInt32LE(offset));
+    offset += size;
+  }
+  return scenes;
+}
+
+// `staged-scene-v1`: the block moves the game to another scene. The scene one poll after
+// the block, then the new scene at the closing poll (the first poll that differs).
+function stagedSceneOutcome(spec) {
+  const close = spec.samples.at(-1).tick;
+  const mismatchAt = scenes => spec.samples.find(s => scenes[s.tick] !== s.scene);
+  return {
+    name: 'staged-scene-v1', close, effect: spec.effect,
+    check(task, polls, engine, samples) {
+      const fail = (field, expected, observed, tick = null) => ({ outcome: 'staged-scene-v1', engine, tick, field,
+        expected, observed });
+      if (!samples) return fail('samples', 'portcov-v3 samples', null);
+      if (close >= polls) return fail('close', close, polls - 1);
+      const scenes = scenePolls(samples);
+      const bad = mismatchAt(scenes);
+      return bad ? fail('scene', bad.scene, scenes[bad.tick] ?? null, bad.tick) : null;
+    },
+    holdsAtClose(task, samples) { return Boolean(samples) && !mismatchAt(scenePolls(samples)); },
+  };
+}
+
 export function stagedOutcome(key) {
   const spec = table[key];
   if (!spec) return null;
   if (spec.room) return stagedRoomOutcome(spec);
+  if (spec.scene) return stagedSceneOutcome(spec);
   const close = spec.samples.at(-1).tick;
   return {
     name: 'staged-task-v1', close, effect: spec.effect,

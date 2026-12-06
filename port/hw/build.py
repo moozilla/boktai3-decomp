@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 
 def run(command):
@@ -51,8 +52,20 @@ def main():
         prefix = Path(os.environ.get("MGBA_PREFIX", "/opt/homebrew"))
         oracle = out / "hw-mgba"
         oracle_flags = [f for f in flags if f != "-ffreestanding"]
+        # The arithmetic cases go through the game build's ARM-semantics pass (port/core/armops.py).
+        sys.path.insert(0, str(Path("port/core").resolve()))
+        from armops import arm_arith
+        cases_ir = out / "arm_arith_cases.ll"
+        run([clang, "-std=gnu89", "-O2", "-Xclang", "-disable-llvm-passes", "-fwrapv", "-fno-strict-aliasing",
+             "-S", "-emit-llvm", "port/tests/arm_arith_cases.c", "-o", cases_ir])
+        text, shifts, divisions = arm_arith(cases_ir.read_text())
+        if (shifts, divisions) != (4, 4):
+            raise SystemExit(f"armops.py rewrote {shifts} shifts and {divisions} divisions in arm_arith_cases.c, expected 4 and 4")
+        cases_ir.write_text(text)
+        cases_obj = out / "arm_arith_cases.o"
+        run([clang, "-O2", "-Wno-override-module", "-c", cases_ir, "-o", cases_obj])
         run([clang, *oracle_flags, "-std=gnu11", "-I" + str(prefix / "include"), *sources, "port/tests/hw_mgba.c",
-             "-L" + str(prefix / "lib"), "-lmgba", "-o", oracle])
+             cases_obj, "-L" + str(prefix / "lib"), "-lmgba", "-o", oracle])
         run([oracle, args.mgba_rom])
     if args.song_rom:
         player = out / "hw-song"

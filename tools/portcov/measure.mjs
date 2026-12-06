@@ -677,8 +677,9 @@ function checkWitness(observations, { beforeTick, closeTick, before, after }) {
   return outcome;
 }
 
-function scriptFor({ ticks, time, solar, solarLog, outcome, review, taskWatch }, commands, input, keys, mode) {
-  const lines = ['trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
+function scriptFor({ ticks, time, clock, solar, solarLog, outcome, review, taskWatch }, commands, input, keys, mode) {
+  // A recipe with "clock": "running" runs the RTC from `time` with emulated time on both engines.
+  const lines = ['trace off', `${clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
     `fasttick ${input.toString(16)}`, `${PROJECTION} ${keys.length} ${mode}`,
     ...commands.map(({ afterTick, op, procedure, args = [], address, bytes }) => (op === 'runblock'
       ? ['covblock', afterTick, address.toString(16), bytes] : ['covcall', afterTick, procedure, ...args]).join(' '))];
