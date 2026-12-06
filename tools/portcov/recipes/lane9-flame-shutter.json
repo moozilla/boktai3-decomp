@@ -70,5 +70,14 @@
   "skipPollFrames": [
     0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320,
     1321, 1322, 1323, 1324
+  ],
+  "expectedOutcome": [
+    {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
+    {"tick": 1822, "scene": 2961, "story": 32, "life": 120, "presence": 7, "playerLife": 120, "position": [1615,512,850]},
+    {"tick": 2873, "scene": 2961, "story": 33, "life": 120, "presence": 7, "playerLife": 120, "position": [2176,512,1988]},
+    {"tick": 4025, "scene": 2973, "story": 34, "life": 120, "presence": 7, "playerLife": 120, "position": [3462,256,2432]},
+    {"tick": 4715, "scene": 2984, "story": 36, "life": 111, "presence": 7, "playerLife": 111, "position": [1920,256,1203]},
+    {"tick": 11801, "scene": 2984, "story": 38, "life": 111, "presence": 7, "playerLife": 111, "position": [1410,256,1355]},
+    {"tick": 13301, "scene": 3011, "story": 38, "life": 111, "presence": 7, "playerLife": 111, "position": [2432,256,3420]}
   ]
 }

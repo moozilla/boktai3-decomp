@@ -2,5 +2,6 @@
   "save": {"checkpoint":"0086","sha256":"f3c3383b68c3f883b286fa53dd38d248ae9f75724ea52a34fe1153430a64fc96"},
   "keyRuns": [[0,949],[1,6],[0,144],[8,6],[0,144],[1,6],[0,144],[1,6],[0,300],[16,2],[0,18],[2,2],[0,20],[8,2],[0,14]],
   "tickKeyRuns": [[0,942],[1,6],[0,144],[8,6],[0,144],[1,6],[0,135],[1,6],[0,300],[16,2],[0,18],[2,2],[0,20],[8,2],[0,14]],
-  "commands": [{"afterTick":1400,"op":"callproc","procedure":6357}]
+  "commands": [{"afterTick":1400,"op":"callproc","procedure":6357}],
+  "stageWitness": {"closeTick": 1746, "before": {"scene": 6595}, "after": {"scene": 2209}, "without": {"scene": 6595}}
 }

@@ -251,5 +251,14 @@
     34495, 34496, 34646, 34647, 34648, 34649, 34650, 34651, 34652, 34653, 34654, 34655,
     34656, 34657, 34658, 34665, 34666, 34667, 35779, 35780, 35781, 35782, 35783, 35784,
     35785, 35786, 35787
+  ],
+  "expectedOutcome": [
+    {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
+    {"tick": 3154, "scene": 6551, "story": 1, "life": 990, "presence": 3},
+    {"tick": 26085, "scene": 2712, "story": 7, "life": 42, "presence": 7, "playerLife": 42, "position": [1920,256,1274]},
+    {"tick": 31194, "scene": 2724, "story": 9, "life": 40, "presence": 7, "playerLife": 40, "position": [3200,512,396]},
+    {"tick": 34573, "scene": 1430, "story": 1, "life": 990, "presence": 3},
+    {"tick": 35689, "scene": 2724, "story": 9, "life": 40, "presence": 3},
+    {"tick": 35690, "scene": 2724, "story": 9, "life": 40, "presence": 3}
   ]
 }

@@ -79,5 +79,11 @@
     [2, 2], [0, 40], [2, 2], [0, 40], [2, 2], [0, 40], [2, 2], [0, 40], [2, 2], [0, 40],
     [2, 2], [0, 40], [2, 2], [0, 40]
   ],
-  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324]
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324],
+  "outcome": {"observer": "san-miguel-forge-v1", "samples": [
+    {"tick": 1792, "scene": 2126, "forgeCount": 16, "equipmentCondition": 1000, "closePresses": 70, "missedPresses": 0},
+    {"tick": 3070, "scene": 2128, "forgeCount": 16, "equipmentCondition": 1000, "closePresses": 70, "missedPresses": 0},
+    {"tick": 7405, "scene": 2128, "forgeCount": 17, "equipmentCondition": 1000, "closePresses": 0, "missedPresses": 0},
+    {"tick": 8785, "scene": 2126, "forgeCount": 17, "equipmentCondition": 1000, "closePresses": 0, "missedPresses": 0}
+  ]}
 }
