@@ -10,8 +10,13 @@ enforced controls, credit), new credit counted with `stage_gain.py REGEX` agains
 
 **Caveat on the baseline.** The committed ledger does not hold the stage-4 recipes
 (`staged-registry-*`, 50 functions credited on `claude/wk-stage4`), although the recipes are on
-`main`. The frontier still lists those 50 as unentered (for example the registry commands 60FB,
-7659, C12A and several Mummy, Ghoul and Skeleton states). The ranking below inherits that.
+`main`. The frontier still lists the 47 of them that were unentered before (for example the
+registry commands 60FB, 7659, C12A and several Mummy, Ghoul and Skeleton states). The ranking
+below inherits that.
+
+**Player death in bank 0063 adds nothing.** Life 1 (C3A7) and the pooled actor controller kill
+the player near poll 2039 (life 0, scene unchanged through poll 3040); the port probe enters no
+unagreed C progress function besides the port's `ClearModM`. No recipe.
 
 ## Ranking: where the 3,568 unagreed C progress functions are
 
@@ -59,9 +64,9 @@ Each function classified by the best recipe that enters it (`SUMMARY.md` per-rec
 
 | Functions | Why | Cheapest honest fix | Done here |
 |---:|---|---|---|
-| 79 | strict ROM match, but the recipe has no reviewed outcome | write one | 70 (below) |
-| 44 | a credited `staged/*` scenario that closes on existence the poll after its block, before these functions run (TimeResult, NumericOverlay, LootDeposit, Statue, Vulcan Cannon, Screamer, ...) | a recipe that closes after they run | TimeResult, OptionMenu, ResultScreen via `staged-menu-destroys` and `time-result-panel` |
-| 37 | port-only evidence (testbench `actor/*`, `example/*`, `menu/link save`; Link record/score panels, Mimic contacts, scene particles, Health Restore effect, `SceneActorReaction_ApplyCategoryDamage`) | a staged-on-both recipe for the same creator | Health Restore effect (7) via `staged-revive` |
+| 79 | strict ROM match, but the recipe has no reviewed outcome | write one | 74 credited (below) |
+| 44 | a credited `staged/*` scenario that closes on existence the poll after its block, before these functions run (TimeResult, NumericOverlay, LootDeposit, Statue, Vulcan Cannon, Screamer, ...) | a recipe that closes after they run | 13 credited (TimeResult, OptionMenu, ResultScreen, password display via `staged-menu-destroys` and `time-result-panel`) |
+| 37 | port-only evidence (testbench `actor/*`, `example/*`, `menu/link save`; Link record/score panels, Mimic contacts, scene particles, Health Restore effect, `SceneActorReaction_ApplyCategoryDamage`) | a staged-on-both recipe for the same creator | 7 credited (Health Restore effect, `staged-revive`) |
 | 18 | `staged/*` registry actors and adopted tasks without a reviewed outcome (ledger lane item: projection room-actor outcomes) | ledger lane | no |
 | 12 | ROM differs: `staged/DB8D` (Sword) position port [92, 732, 76] vs ROM [94, 732, 73] at poll 1764 (Ivy, ColorPulse, PhaseObject, ChildGroup functions) | trace the Sword difference | no; `pirate-island-sword` credits 5 of the Sword's functions without reading its position |
 | 3 | outcome fails a control: `bank0000-otenko-tutorial-return`, `bike-shop-solar-city-loop` (outcome also holds after the load alone) | a closing observation the play causes | no |
