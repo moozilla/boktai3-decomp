@@ -790,6 +790,48 @@ SPECS['npc-story-restarts'] = {
 #   the route (9, 7). State 11 (SceneCharacter_UpdateTetherReactionState, animation 10
 #   Actor_OnTimedIdleUpdate) has no setter.
 ROUTE_NPC = 0x7140
+
+
+def armor_spec(checkpoint, procedure, args, tail=1500, observe=(1, 300, 600, 900, 1200), **extra):
+    """A shipped Armor procedure called with shipped arguments (the boss-rush list of procedure
+    6464 calls the second-loop variants directly), in the room of the bank save, then `tail`
+    polls of the fight; the outcome is the projection's actor list (the Armor's HP)."""
+    return {'checkpoint': checkpoint, 'expect': 'actors', 'tail': tail, **extra,
+            'steps': [{'block': [g.Call(procedure, *args)], 'observe': [1]},
+                      # The room's fight start (procedures 4784 and 4785 for the Cloud Armor): mesg
+                      # NAME 2 (the intro pose), then mesg NAME 0 (clears the scripted flag 0x8000;
+                      # the kind's decision runs from then on, sub_0818A820).
+                      {'after': 30, 'block': [g.Cmd(MESG, [args[0], 2])], 'observe': [1]},
+                      {'after': 60, 'block': [g.Cmd(MESG, [args[0], 0])], 'observe': list(observe)}],
+            'inputAfter': 0}
+
+
+# Controller input during a staged fight: walk `lead` frames toward the Armor, then sword swings
+# while stepping round the eight directions (pad bits: right 16, left 32, up 64, down 128; the
+# pilot's table: down+left is +z, down+right +x).
+_EIGHT = [128 | 16, 128, 128 | 32, 32, 64 | 32, 64, 64 | 16, 16]
+
+
+def swing_circle(toward, lead=40, rounds=6, step=6, rest=20):
+    return [[toward, lead]] + [run for _ in range(rounds) for d in _EIGHT
+                               for run in ([d, step], [B, 2], [0, rest])]
+
+
+# The second-loop Armor variants (proc 7698: playthrough count odd) and the Black Knight, each
+# called directly as the boss-rush list (procedure 6464) does, with that list's arguments, in the
+# room of the first-loop Armor's after-fight bank save (the placement recipes' rooms).
+SPECS['armor-t5-cloud'] = armor_spec('0043', 1633, (0x666F, 1664, 2176, 64, 0x35C, 0x47C), tail=2600,
+                                     settle=800, input=swing_circle(128 | 32))
+SPECS['armor-t3-earth'] = armor_spec('0021', 1631, (0xAE1D, 2176, 2176, 64, 0x35C, 0x47C), tail=2600,
+                                     settle=800, input=swing_circle(128 | 32))
+SPECS['armor-t7-flame'] = armor_spec('0040', 1635, (0xD407, 1664, 1920, 64, 0x35C, 0x47C), tail=2600,
+                                     settle=800, input=swing_circle(128 | 32))
+SPECS['armor-t9-frost'] = armor_spec('0031', 1637, (0xCC5B, 1792, 1280, 64, 0x35C, 0x47C), tail=2600,
+                                     settle=800, input=swing_circle(128 | 32))
+SPECS['armor-t13-dual'] = armor_spec('0063', 7698, (0x39E9, 1792, 1280, 64, 0x35C, 0x47C), tail=2600,
+                                     settle=800, input=swing_circle(128 | 32))
+SPECS['armor-t11-knight'] = armor_spec('0063', 1639, (0xE5DC, 1792, 1280, 64, 0x35C, 0x47C), tail=2600,
+                                       settle=800, input=swing_circle(128 | 32))
 SPECS['npc-story-route'] = {
     'checkpoint': '0047', 'observer': 'staged-route-npc-v1', 'time': '2025-11-13T12:05:00Z', 'tail': 2400,
     'steps': [
