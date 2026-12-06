@@ -820,8 +820,20 @@ def swing_circle(toward, lead=40, rounds=6, step=6, rest=20):
 # The second-loop Armor variants (proc 7698: playthrough count odd) and the Black Knight, each
 # called directly as the boss-rush list (procedure 6464) does, with that list's arguments, in the
 # room of the first-loop Armor's after-fight bank save (the placement recipes' rooms).
-SPECS['armor-t5-cloud'] = armor_spec('0043', 1633, (0x666F, 1664, 2176, 64, 0x35C, 0x47C), tail=2600,
-                                     settle=800, input=swing_circle(128 | 32))
+def first_frames(runs, frames):
+    out, left = [], frames
+    for key, count in runs:
+        if left > 0:
+            out.append([key, min(count, left)])
+        left -= count
+    return out
+
+
+# t5 and t11 close before ActorController_UpdateDecayingVelocity moves the Armor: its
+# `20 >> (actionCounter >> 1)` shifts by 32 or more, 0 on the ARM and 20 >> (n & 31) in wasm (the
+# port then differs by 20 in x: t5 at poll 2604, t11 at poll 3016; see staged-frontier-6).
+SPECS['armor-t5-cloud'] = armor_spec('0043', 1633, (0x666F, 1664, 2176, 64, 0x35C, 0x47C), tail=4,
+                                     settle=800, input=first_frames(swing_circle(128 | 32), 392))
 SPECS['armor-t3-earth'] = armor_spec('0021', 1631, (0xAE1D, 2176, 2176, 64, 0x35C, 0x47C), tail=2600,
                                      settle=800, input=swing_circle(128 | 32))
 SPECS['armor-t7-flame'] = armor_spec('0040', 1635, (0xD407, 1664, 1920, 64, 0x35C, 0x47C), tail=2600,
@@ -830,8 +842,8 @@ SPECS['armor-t9-frost'] = armor_spec('0031', 1637, (0xCC5B, 1792, 1280, 64, 0x35
                                      settle=800, input=swing_circle(128 | 32))
 SPECS['armor-t13-dual'] = armor_spec('0063', 7698, (0x39E9, 1792, 1280, 64, 0x35C, 0x47C), tail=2600,
                                      settle=800, input=swing_circle(128 | 32))
-SPECS['armor-t11-knight'] = armor_spec('0063', 1639, (0xE5DC, 1792, 1280, 64, 0x35C, 0x47C), tail=2600,
-                                       settle=800, input=swing_circle(128 | 32))
+SPECS['armor-t11-knight'] = armor_spec('0063', 1639, (0xE5DC, 1792, 1280, 64, 0x35C, 0x47C), tail=4,
+                                       settle=800, input=first_frames(swing_circle(128 | 32), 804))
 SPECS['npc-story-route'] = {
     'checkpoint': '0047', 'observer': 'staged-route-npc-v1', 'time': '2025-11-13T12:05:00Z', 'tail': 2400,
     'steps': [
