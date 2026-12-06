@@ -101,12 +101,27 @@ before the out/angle copies. The common Polar form of the siblings (s32/u32/int 
 `angle & 0xFF`, Scale12 on the product): 30-32. Not found: natural C giving the parameter
 copy 5 refs.
 
+### SERIAL_QUEUE_TAIL (Serial_ServiceInterrupt): MATCH
+
+A rewrite from the ROM (`build/scope/drafts/se_new.c`, 69/71 after fixes) showed the
+dequeue-then-requeue site needs no `u16 savedDepth[1]` array: plain `--count; ... ++count;`
+gives the ROM's stack save of the count by itself. Converging from the old unit
+(`sp1_ns_amac.c` MATCHes with the array gone and the macro kept): plain
+`writeSlot = (read + count) & 3;` at either site is 13 or 17 register-only insns, because
+regmove ties the `&` output to the dying sum (`why 210`), `writeSlot` turns local and
+local-alloc ties `writeSlot << 3` to it (ROM: `ands r1; lsls r3, r1, #3`). The loop notes
+stopped regmove. Natural form: `writeSlot = gSerialPacketReadIndex + gSerialQueuedPacketCount;
+writeSlot &= 3;` (already two-address, so nothing to tie; `writeSlot` stays one global pseudo
+for both sites). MATCH, both sites, with the array removed. Tried before: s32/u32/int/u16/
+s16/u8 `writeSlot`, an inline `QueueTail()` returning the slot (30/30), an entry pointer,
+QueuePacket at the first site (26/28).
+
 ## Hand-off
 
 * Done and pushed: scope cpp/compile fix (+ test), VORN_CENTER_COORDINATE, ARMOR_CAPTURE_COMPONENT_DELTA.
-* `tools/concessions.py`: 30 errors at start, 27 now.
+* `tools/concessions.py`: 30 errors at start, 25 now.
 * SCALE_AXIS: open, see above.
-* Next: the rewrites (SERIAL_QUEUE_TAIL,
-  NAV_MESH_GET_NODE, SET_CHILD_SCRIPT, DUST_SAMPLE_ADDRESS, PALETTE_EXTRACT_CHANNEL), then back
+* SERIAL_QUEUE_TAIL: MATCH.
+* Next: the rewrites (NAV_MESH_GET_NODE, SET_CHILD_SCRIPT, DUST_SAMPLE_ADDRESS, PALETTE_EXTRACT_CHANNEL), then back
   to Flicker and Lun. Idea from Tether: extend the losing value's rival's live range with an
   extra step in a later branch (check with `scope.py FILE.c life N`).
