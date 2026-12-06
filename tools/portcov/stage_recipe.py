@@ -62,7 +62,9 @@ def build(name, spec):
     bank = {r['checkpoint']: r for r in json.loads((ROOT / 'tools/portcov/bank.json').read_text())}
     entry = bank[spec['checkpoint']]
     save = WORK / 'bank' / f'{spec["checkpoint"]}.sav'
-    base = {'time': '2025-11-13T12:00:00Z', 'initialSolar': spec.get('solar', 232)}
+    base = {'time': spec.get('time', '2025-11-13T12:00:00Z'), 'initialSolar': spec.get('solar', 232)}
+    if spec.get('clock'):
+        base['clock'] = spec['clock']  # 'running': the RTC advances with emulated time on both engines
     prefix = spec.get('prefix')
     if prefix:
         # Ordinary play first: an existing recipe's controller movie from the same bank save,

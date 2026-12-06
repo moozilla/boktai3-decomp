@@ -16,26 +16,42 @@ function measure(p) {
     attacks: s.attacks, strikes: s.strikes, scene: p.scene, life: p.life };
 }
 
-function* trial(p, label, steps) {
+function* trial(p, label, steps, effect = null) {
   p.checkpoint(label);
-  const before = measure(p), from = p.position;
+  const before = measure(p), from = p.position, was = effect?.(p);
   for (const step of steps) yield* step();
-  const after = measure(p), to = p.position;
+  const after = measure(p), to = p.position, now = effect?.(p);
   p.rewind(label);
   return { damage: after.damage - before.damage, area: after.area - before.area,
     // Only attacks started inside the trial count, not a shot still in flight.
     hits: after.attacks.slice(before.strikes).filter(a => a.hit).length, strikes: after.strikes - before.strikes,
-    left: after.scene !== before.scene || !after.life,
+    left: after.scene !== before.scene || !after.life, effective: !effect || now < was,
     moved: from && to ? Math.hypot(to.x - from.x, to.z - from.z) : 0 };
 }
 
 const hold = (p, keys, frames) => function* () { yield* p.hold(keys, frames); };
 
+// Two-leg continuations: half the horizon in one direction, then turn 90
+// degrees. A homing shot follows any straight line; a turn can shake it.
+const turns = order => order.flatMap((d, i) => [[d, moves[(moves.indexOf(d) + 2) % 8]], [d, moves[(moves.indexOf(d) + 6) % 8]]]);
+let twoLeg = false;
+export function setTwoLegContinuations(on) { twoLeg = on; }
+
+// Play `limit` frames of a continuation planned over `frames`.
+const holdCont = (p, cont, frames, limit = frames) => function* () {
+  if (Array.isArray(cont)) {
+    const half = frames >> 1;
+    yield* p.hold(cont[0], Math.min(half, limit));
+    if (limit > half) yield* p.hold(cont[1], limit - half);
+  } else yield* p.hold(cont, limit);
+};
+
 // The first continuation that stays clear, or the least costly one.
-function* safest(p, label, action, horizon, order = moves) {
+function* safest(p, label, action, horizon, order = moves, effect = null) {
   let best = null;
-  for (const cont of [0, ...order]) {
-    const r = yield* trial(p, label, [action, hold(p, cont, horizon)]);
+  const options = [0, ...order, ...(twoLeg && order.length ? turns(order) : [])];
+  for (const cont of options) {
+    const r = yield* trial(p, label, [action, holdCont(p, cont, horizon)], effect);
     const cost = (r.left ? 1e6 : 0) + r.damage * 1000 + r.area;
     if (!best || cost < best.cost) best = { ...r, cost, cont };
     if (cost === 0) break;
@@ -67,6 +83,9 @@ export function shotLine(from, to, tolerance) {
 // make a swing that connected in its trial miss in the take.
 // options.attack(p, key) -> a generator for one attack toward octant `key`
 // (optional; the default faces and presses B once).
+// options.effect(p) -> a number that a useful attack lowers (such as the
+// target's HP); when given, an attack is taken only if its trial lowers it,
+// so a hit on a minion or a guarded part does not count.
 // options.seek = { after, frames }: once standing still has been safe for
 // `after` frames without an attack, try walking `frames` frames (a number
 // or a list of lengths, shortest first) in each
@@ -74,7 +93,7 @@ export function shotLine(from, to, tolerance) {
 // direction whose trial connects with no damage or attack-area contact.
 export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 40, shotWait = 26,
   tolerance = 64, gunReady = () => true, prefer = () => moves, approach = () => null, commit = false,
-  seek = null, attack = null, label = 'lookahead' }) {
+  seek = null, attack = null, effect = null, label = 'lookahead' }) {
   const end = p.frame + frames;
   let shots = 0, holds = 0, moved = 0, pending = -1, pendingUntil = 0, attacked = p.frame;
   while (p.frame < end && !done(p)) {
@@ -87,12 +106,12 @@ export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 4
         function* () { yield* p.hold(key, 1); yield* p.hold('b', 2); yield* p.wait(1); };
       // A committed attack is checked over the full horizon: the reply to a
       // swing can land after the follow-through.
-      const r = yield* safest(p, label, shoot, commit ? Math.max(shotWait, horizon) : shotWait);
-      if (r.cost === 0 && r.hits > 0 && r.strikes > 0) {
+      const r = yield* safest(p, label, shoot, commit ? Math.max(shotWait, horizon) : shotWait, moves, effect);
+      if (r.cost === 0 && r.hits > 0 && r.strikes > 0 && r.effective) {
         pending = measure(p).strikes;
         pendingUntil = p.frame + shotWait;
         yield* shoot();
-        if (commit) yield* p.hold(r.cont, shotWait);
+        if (commit) yield* holdCont(p, r.cont, Math.max(shotWait, horizon), shotWait)();
         shots++;
         attacked = p.frame;
         continue;

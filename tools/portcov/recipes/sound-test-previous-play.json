@@ -1,0 +1,123 @@
+{
+ "note": "Copy of sound-test-menu with Left then A in place of Right then B: the menu selects the previous first-category track and plays it, still open at the close.",
+ "save": {
+  "checkpoint": "0086",
+  "sha256": "f3c3383b68c3f883b286fa53dd38d248ae9f75724ea52a34fe1153430a64fc96"
+ },
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   300
+  ],
+  [
+   32,
+   2
+  ],
+  [
+   0,
+   18
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   0,
+   30
+  ]
+ ],
+ "tickKeyRuns": [
+  [
+   0,
+   942
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   135
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   300
+  ],
+  [
+   32,
+   2
+  ],
+  [
+   0,
+   18
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   0,
+   30
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1400,
+   "op": "callproc",
+   "procedure": 1452
+  }
+ ],
+  "outcome": {"observer":"staged-sound-test-v1","name":"Procedure 1452 opens the sound test; Left wraps the first category to track 93 and A plays it","samples":[{"tick":1400,"scene":6595,"soundTest":0,"soundState":0,"soundCategory":0,"firstIndex":0,"lastFirstIndex":0},{"tick":1401,"scene":6595,"soundTest":1,"soundState":0,"soundCategory":0,"firstIndex":0,"lastFirstIndex":0},{"tick":1690,"scene":6595,"soundTest":1,"soundState":0,"soundCategory":0,"firstIndex":93,"lastFirstIndex":0},{"tick":1740,"scene":6595,"soundTest":1,"soundState":0,"soundCategory":0,"firstIndex":93,"lastFirstIndex":93}]}
+}

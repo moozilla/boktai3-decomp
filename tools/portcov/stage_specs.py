@@ -765,3 +765,166 @@ SPECS['npc-story-restarts'] = {
         {'after': 60, 'observe': [1, 30], 'block': [store(1, cmd(0xF9D7, n=0x7120 + kind, i=behavior))]}
         for kind, behavior in ((28, 5), (29, 6), (5, 8), (27, 8), (15, 4))],
 }
+
+# Route-following story characters (generic states 7-9 and 12-15 of table 08612344, animations
+# 8 and 11-13 of 086121C4). SceneCharacter_PlaceFromScript -i 2 with a terrain route (-r id mode
+# point, Actor_InitBehaviorFromScript) starts the character at the route point in the state
+# SceneCharacter_GetPathNodeState picks: 7 (wait the point's node count), 8 (turn to the point's
+# facing, point kind 1) or 9 (walk to a distant point, animation 8). No shipped script places a
+# scene character on a route (8EA3 and 5517 never pass -r), so this is staged only. Pirate Island
+# 4587 (bank 0047) has route 0: five kind-1 points (1152,1664) (1920,1664) (1920,2176)
+# (1152,2176) (1152,1664), node count 180 each. -w 256,8,8 keeps the player-proximity interrupt
+# (state 10) out of the way.
+#   Character A, created with the manager (4587 has none until 286F): -T 12,0,12,0 (schedule at
+#   hour 12, minute >= 0; window from 12:00). The harness clock does not run (hour 12, minute 5
+#   throughout with time 12:05:00), so the manager's minuteChanged is set once, at its first
+#   update, when A's tick count is 0: path wait (7) -> schedule (13, animation 12
+#   Actor_UpdateNavigationStep) -> window wait (14) -> path resume (15, animation 13
+#   SceneActorAnimation_UpdateRouteWalk) -> 7.
+#   Character B, 60 polls later, facing away from the first point's facing (8, turn) and with a
+#   destination (-h): the coffin (TetherActor_GetPosition) is within 400 units, so the path
+#   state goes to 12 (animation 11 Actor_UpdateNavigationWalk to the destination), then 14 with
+#   a 1800-poll cooldown (default window 9:00-21:00), then 15, a route walk back, and on along
+#   the route (9, 7). State 11 (SceneCharacter_UpdateTetherReactionState, animation 10
+#   Actor_OnTimedIdleUpdate) has no setter.
+ROUTE_NPC = 0x7140
+
+
+def armor_spec(checkpoint, procedure, args, tail=1500, observe=(1, 300, 600, 900, 1200), **extra):
+    """A shipped Armor procedure called with shipped arguments (the boss-rush list of procedure
+    6464 calls the second-loop variants directly), in the room of the bank save, then `tail`
+    polls of the fight; the outcome is the projection's actor list (the Armor's HP)."""
+    return {'checkpoint': checkpoint, 'expect': 'actors', 'tail': tail, **extra,
+            'steps': [{'block': [g.Call(procedure, *args)], 'observe': [1]},
+                      # The room's fight start (procedures 4784 and 4785 for the Cloud Armor): mesg
+                      # NAME 2 (the intro pose), then mesg NAME 0 (clears the scripted flag 0x8000;
+                      # the kind's decision runs from then on, sub_0818A820).
+                      {'after': 30, 'block': [g.Cmd(MESG, [args[0], 2])], 'observe': [1]},
+                      {'after': 60, 'block': [g.Cmd(MESG, [args[0], 0])], 'observe': list(observe)}],
+            'inputAfter': 0}
+
+
+# Controller input during a staged fight: walk `lead` frames toward the Armor, then sword swings
+# while stepping round the eight directions (pad bits: right 16, left 32, up 64, down 128; the
+# pilot's table: down+left is +z, down+right +x).
+_EIGHT = [128 | 16, 128, 128 | 32, 32, 64 | 32, 64, 64 | 16, 16]
+
+
+def swing_circle(toward, lead=40, rounds=6, step=6, rest=20):
+    return [[toward, lead]] + [run for _ in range(rounds) for d in _EIGHT
+                               for run in ([d, step], [B, 2], [0, rest])]
+
+
+# The second-loop Armor variants (proc 7698: playthrough count odd) and the Black Knight, each
+# called directly as the boss-rush list (procedure 6464) does, with that list's arguments, in the
+# room of the first-loop Armor's after-fight bank save (the placement recipes' rooms).
+def first_frames(runs, frames):
+    out, left = [], frames
+    for key, count in runs:
+        if left > 0:
+            out.append([key, min(count, left)])
+        left -= count
+    return out
+
+
+# t5 and t11 run the whole fight since the port gives variable shifts the ARM result
+# (port/core/armops.py): ActorController_UpdateDecayingVelocity's `20 >> (actionCounter >> 1)`
+# shifts by 32 and more, 0 on the ARM (before, the port differed by 20 in x: t5 at poll 2604, t11
+# at poll 3016; notes/port-differences-4_2026-12-06.md).
+SPECS['armor-t5-cloud'] = armor_spec('0043', 1633, (0x666F, 1664, 2176, 64, 0x35C, 0x47C), tail=2600,
+                                     settle=800, input=swing_circle(128 | 32))
+SPECS['armor-t3-earth'] = armor_spec('0021', 1631, (0xAE1D, 2176, 2176, 64, 0x35C, 0x47C), tail=2600,
+                                     settle=800, input=swing_circle(128 | 32))
+SPECS['armor-t7-flame'] = armor_spec('0040', 1635, (0xD407, 1664, 1920, 64, 0x35C, 0x47C), tail=2600,
+                                     settle=800, input=swing_circle(128 | 32))
+SPECS['armor-t9-frost'] = armor_spec('0031', 1637, (0xCC5B, 1792, 1280, 64, 0x35C, 0x47C), tail=2600,
+                                     settle=800, input=swing_circle(128 | 32))
+def armor_message(name, command, *args):
+    """A scene message to an Armor (SceneMessages_RegisterReceiver kind 3), queued by DDD0."""
+    kw = {'n': name, 'k': 3, 'f': 0, 'a': command}
+    if args:
+        kw['p'] = list(args)
+    return cmd(0xDDD0, **kw)
+
+
+# The scripted Armor's scene commands (Armor_ApplySceneCommands, while flag 0x8000 holds, before
+# mesg NAME 0): the first-loop Frost Armor placed by its shipped call in bank 0031, intro pose
+# (mesg 2), then 1 (turn to a facing: behavior 0x2A Armor_UpdateTurnTriggerCompletion), 13
+# (behavior 0x2B DirectionalActor_UpdateVisibilityDelay, hidden for m[5] updates; m[4] 0 and 1),
+# 14 (0x2D), 12 (the 0x400 flag on and off), 3 (attachments 4, 8, 1, 2, 0) and 15 (offset). DDD0
+# needs the scene actor manager (286F), which room 4017 does not have.
+_FROST = (0x9A85, 1792, 1280, 64, 0x35C, 0x47C)
+SPECS['armor-scene-commands'] = {
+    'checkpoint': '0031', 'expect': 'actors', 'tail': 200,
+    'steps': [{'block': [chara(0x286F, 0x286F), g.Call(1636, *_FROST)], 'observe': [1]},
+              {'after': 30, 'block': [g.Cmd(MESG, [_FROST[0], 2])], 'observe': [1, 60]},
+              *[{'after': 90, 'observe': [1, 30, 60],
+                 'block': [store(n % 2, armor_message(_FROST[0], *m), offset=0x100 * (n + 1))]}
+                for n, m in enumerate([(1, 2), (13, 0, 40), (1, 6), (13, 1, 40), (14,), (12, 1), (12, 0),
+                                       (3, 4, 5, 0), (3, 8), (3, 1), (3, 8), (3, 2), (3, 8), (3, 0), (3, 8),
+                                       (15, 0, 16, 0)])]]}
+
+SPECS['armor-t13-dual'] = armor_spec('0063', 7698,(0x39E9, 1792, 1280, 64, 0x35C, 0x47C), tail=2600,
+                                     settle=800, input=swing_circle(128 | 32))
+SPECS['armor-t11-knight'] = armor_spec('0063', 1639, (0xE5DC, 1792, 1280, 64, 0x35C, 0x47C), tail=2600,
+                                       settle=800, input=swing_circle(128 | 32))
+SPECS['npc-story-route'] = {
+    'checkpoint': '0047', 'observer': 'staged-route-npc-v1', 'time': '2025-11-13T12:05:00Z', 'tail': 2400,
+    'steps': [
+        {'block': [chara(0x286F, 0x286F),
+                   cmd(0x8EA3, n=ROUTE_NPC, k=9, d=0, i=2, r=[0, 0, 0], w=[256, 8, 8], T=[12, 0, 12, 0])],
+         'observe': list(range(1, 12))},
+        {'after': 60, 'block': [cmd(0x8EA3, n=ROUTE_NPC + 1, k=9, d=128, i=2, r=[0, 0, 0], w=[256, 8, 8],
+                                    h=[1536, 256, 1920])],
+         'observe': [1, 2, 3, 30, 60, 120, 240, 600, 1200, 1800, 1900, 2000, 2100, 2200, 2300]},
+    ]}
+
+# The cutscene Ratatosk (procedure 1686's `chara 1E93 NAME -i 1 -D intro -d facing -p x y z`,
+# locked) and its scene-actor commands (receiver kind 4, Ratatosk_DispatchSceneCommands), one per
+# 60 polls from DDD0, in the quiet bank 0063 room beside the player (the scene actor manager 286F
+# first, which DDD0 needs).
+RATATOSK_CUT = 0x7150
+_RATATOSK_COMMANDS = [(0,), (1,), (3,), (4,), (10,), (11,), (12,), (19,), (37,), (38,), (39,), (40,),
+                      (41, 30), (42,), (43, 0), (43, 1), (44,), (45,), (46,), (7,), (8,), (50,),
+                      (15, 1, 0), (15, 1, 1), (15, 0), (16, 0), (16, 1, 0), (16, 1, 1), (9, 1),
+                      (49, 1664, 256, 3206), (47, 2), (48, 3), (2, 1600, 256, 2800), (5, 2)]
+SPECS['ratatosk-scene-commands'] = {
+    'checkpoint': QUIET, 'expect': 'actors', 'tail': 200,
+    'steps': [{'block': [chara(0x286F, 0x286F),
+                         g.Cmd('chara', [g.Hash(0x1E93), g.Hash(RATATOSK_CUT)],
+                               [('i', [1]), ('D', [0]), ('d', [0]), ('p', [1664, 256, 2800])])],
+               'observe': [1, 30]},
+              *[{'after': 60, 'observe': [1, 30],
+                 'block': [cmd(0xDDD0, n=RATATOSK_CUT, k=4, f=0, a=c[0], **({'p': list(c[1:])} if c[1:] else {}))]}
+                for c in _RATATOSK_COMMANDS]]}
+
+
+def scene_actor_commands(checkpoint, create, name, commands, spacing=120, tail=300, prefix=None, poll=None):
+    """`create` (statements), then one kind-4 scene-actor command to `name` per `spacing` polls."""
+    spec = {'checkpoint': checkpoint, 'expect': 'actors', 'tail': tail,
+            'steps': [{'block': create, 'observe': [1, 30]},
+                      *[{'after': spacing, 'observe': [1, spacing // 2],
+                         'block': [cmd(0xDDD0, n=name, k=4, f=0, a=c[0], **({'p': list(c[1:])} if c[1:] else {}))]}
+                        for c in commands]]}
+    if prefix:
+        spec['prefix'] = {'recipe': prefix, 'poll': poll}
+    return spec
+
+
+# The cutscene Nidhoggr (24E1 Nidhoggr_CreateCutscene, procedure 1685) and its commands
+# (Nidhoggr_UpdateCutscene: 0, 33, 34, 35, 36 select behaviors 0x0D, 0x0E, 0x0F, 0x10, 0x12).
+NIDHOGGR_CUT = 0x7160
+SPECS['nidhoggr-cutscene-commands'] = scene_actor_commands(
+    QUIET, [chara(0x286F, 0x286F), chara(0x24E1, NIDHOGGR_CUT)], NIDHOGGR_CUT,
+    [(33,), (34,), (35,), (36,), (0,), (36,), (35,), (34,), (33,)], spacing=240)
+
+# The Vanargand head of the best ending's Coffin Bike scene (bank 0084, ordinary play to poll 2600
+# of vanargand-head-ending-outcome; created with -i 1 there) switched by D826
+# (VanargandHead_SetMotionModeFromScript, no shipped caller) to motion mode 0 and back to 1.
+SPECS['vanargand-head-modes'] = {
+    'checkpoint': '0084', 'expect': 'actors', 'tail': 300,
+    'prefix': {'recipe': 'vanargand-head-ending-outcome', 'poll': 2600},
+    'steps': [{'block': [store(0, chara(0xD826, 0xD826, i=0))], 'observe': [1, 60, 120, 180, 240]},
+              {'after': 300, 'block': [store(1, chara(0xD826, 0xD826, i=1))], 'observe': [1, 60, 120, 180, 240]},
+              {'after': 300, 'block': [store(0, chara(0xD826, 0xD826, i=0), offset=0x200)],
+               'observe': [1, 60, 120, 180, 240]}]}

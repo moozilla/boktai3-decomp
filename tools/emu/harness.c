@@ -25,7 +25,10 @@
 //   poke ADDR[:SIZE] V  write V (hex) to memory once (SIZE 1/2/4, default 4)
 //   freeze ADDR[:SIZE] V  same, rewritten before every frame; "unfreeze" clears
 //   lux N               solar sensor reading (0-255, game treats lower as brighter)
-//   rtc SECONDS         set the cartridge clock (unix seconds, UTC)
+//   rtc SECONDS         set the cartridge clock (unix seconds, UTC); it stays there
+//   rtcrun SECONDS      the same, then the clock advances one GBA frame (280,896
+//                       cycles) per counted tick (input poll), in whole ms; as the
+//                       port's openSession({ runClock }) does
 //   trace on|off        enable coverage recording (default on)
 //   probe NAME ADDR     log registers before executing ADDR (hex) to probes.tsv
 //   watchpc ADDR LO HI  arm a latch: set when ADDR (hex) executes with r0 in
@@ -635,6 +638,8 @@ static bool cov_task(void) {
 	return fwrite(sample, 1, sizeof(sample), cov.task) == sizeof(sample);
 }
 
+static int rtc_running;
+static int64_t rtc_base;
 static void count_tick(void) {
 	if (cov.expected) {
 		if (cov.status) return;
@@ -656,6 +661,7 @@ static void count_tick(void) {
 	tickdump_hit();
 	tick_hits++;
 	tick_total++;
+	if (rtc_running) core->rtc.value = rtc_base + (int64_t) tick_total * 280896000 / 16777216;
 }
 
 static uint32_t next_pc(void) {
@@ -1305,6 +1311,11 @@ int main(int argc, char** argv) {
 		else if (!strcmp(cmd, "unfreeze")) nfreeze = 0;
 		else if (!strcmp(cmd, "lux")) lux = atoi(a1);
 		else if (!strcmp(cmd, "rtc")) core->rtc.value = (int64_t) strtoll(a1, NULL, 10) * 1000;
+		else if (!strcmp(cmd, "rtcrun")) {
+			rtc_base = (int64_t) strtoll(a1, NULL, 10) * 1000;
+			rtc_running = 1;
+			core->rtc.value = rtc_base;
+		}
 		else if (!strcmp(cmd, "trace")) tracing = !strcmp(a1, "on");
 		else if (!strcmp(cmd, "probe")) add_probe(a1, a2);
 		else if (!strcmp(cmd, "watchpc")) {

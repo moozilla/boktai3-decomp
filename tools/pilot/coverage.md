@@ -694,3 +694,15 @@ records 1,565 function entries. The `portcov-v3` recipe agrees through
 5,086 input polls and closes in 2803 at story 24, life 98/100, position
 (1115, 256, 2369) with the boss absent. The 42.7-second clip is
 `build/pilot/video/sealed-prison-bronze-armor.mp4`.
+
+## Lost Paradise first Ooze hall
+
+`pilot-lost-paradise-ooze.json` starts from bank 0069 (raw battery) in scene
+6138 at story 184 with Django at 460/460. Django goes back through CD22 to
+6156 and crosses its ten Oozes to CD22 with `crossGauntlet`: each 8-frame leg
+along the planned route is taken only when a trial shows a clear
+continuation. No attacks, zero damage, zero healing and zero attack-area
+frames in all three rooms (1,332 measured frames). The reviewed outcome is
+scene 6138, story 184, life 460 at poll 1013 and scene 6152, story 184,
+life 460 at closing poll 2353; the strict replay agrees through 2353. The
+clip is `build/pilot/video/lost-paradise-ooze.mp4`.
