@@ -1,0 +1,333 @@
+{
+ "save": {
+  "checkpoint": "0000",
+  "sha256": "f7f0aa20505d851605e9082575815ed1c76fb7357747133a2c66617ca35f6cfc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   372
+  ],
+  [
+   0,
+   120
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6d1c45b7030634bb566e0934bb00005a70014005012001010004524bc20000"
+  },
+  {
+   "afterTick": 1579,
+   "op": "runblock",
+   "address": 33799200,
+   "bytes": "3d29191003e08d1d6d1a45b70306d0dd566e0934bb0000526bc65266c15261c25270c30000010001a4b6a000"
+  },
+  {
+   "afterTick": 1669,
+   "op": "runblock",
+   "address": 33799244,
+   "bytes": "3d26191003e48d1a6d1745b70306d0dd566e0934bb0000526bc65266c15261c10000010002a4b6a000"
+  },
+  {
+   "afterTick": 1759,
+   "op": "runblock",
+   "address": 33799288,
+   "bytes": "3d29191003e08d1d6d1a45b70306d0dd566e0934bb0000526bc65266c15261c25270c70000010003a4b6a000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-scene-npc-v1",
+  "samples": [
+   {
+    "tick": 1519,
+    "scene": 2201,
+    "npcName": 40190,
+    "npcVariant": 1,
+    "npcState": 18,
+    "npcAnimState": 16,
+    "npcDone": 0,
+    "npcCallback": 136114125,
+    "headName": 48817,
+    "headVariant": 43,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "result0": 0,
+    "result1": 0
+   },
+   {
+    "tick": 1520,
+    "scene": 2201,
+    "npcName": 47924,
+    "npcVariant": 1,
+    "npcState": 34,
+    "npcAnimState": 31,
+    "npcDone": 0,
+    "npcCallback": 136117317,
+    "headName": 47924,
+    "headVariant": 1,
+    "headState": 34,
+    "headAnimState": 31,
+    "headDone": 0,
+    "headCallback": 136117317,
+    "result0": 0,
+    "result1": 0
+   },
+   {
+    "tick": 1549,
+    "scene": 2201,
+    "npcName": 47924,
+    "npcVariant": 1,
+    "npcState": 34,
+    "npcAnimState": 31,
+    "npcDone": 0,
+    "npcCallback": 136117317,
+    "headName": 47924,
+    "headVariant": 1,
+    "headState": 34,
+    "headAnimState": 31,
+    "headDone": 0,
+    "headCallback": 136117317,
+    "result0": 0,
+    "result1": 0
+   },
+   {
+    "tick": 1580,
+    "scene": 2201,
+    "npcName": 47924,
+    "npcVariant": 1,
+    "npcState": 34,
+    "npcAnimState": 31,
+    "npcDone": 0,
+    "npcCallback": 136117317,
+    "headName": 47924,
+    "headVariant": 1,
+    "headState": 34,
+    "headAnimState": 31,
+    "headDone": 0,
+    "headCallback": 136117317,
+    "result0": 256,
+    "result1": 0
+   },
+   {
+    "tick": 1609,
+    "scene": 2201,
+    "npcName": 47924,
+    "npcVariant": 1,
+    "npcState": 35,
+    "npcAnimState": 32,
+    "npcDone": 0,
+    "npcCallback": 136117413,
+    "headName": 47924,
+    "headVariant": 1,
+    "headState": 35,
+    "headAnimState": 32,
+    "headDone": 0,
+    "headCallback": 136117413,
+    "result0": 256,
+    "result1": 0
+   },
+   {
+    "tick": 1639,
+    "scene": 2201,
+    "npcName": 47924,
+    "npcVariant": 1,
+    "npcState": 35,
+    "npcAnimState": 32,
+    "npcDone": 0,
+    "npcCallback": 136117413,
+    "headName": 47924,
+    "headVariant": 1,
+    "headState": 35,
+    "headAnimState": 32,
+    "headDone": 0,
+    "headCallback": 136117413,
+    "result0": 256,
+    "result1": 0
+   },
+   {
+    "tick": 1670,
+    "scene": 2201,
+    "npcName": 47924,
+    "npcVariant": 1,
+    "npcState": 35,
+    "npcAnimState": 32,
+    "npcDone": 0,
+    "npcCallback": 136117413,
+    "headName": 47924,
+    "headVariant": 1,
+    "headState": 35,
+    "headAnimState": 32,
+    "headDone": 0,
+    "headCallback": 136117413,
+    "result0": 256,
+    "result1": 512
+   },
+   {
+    "tick": 1699,
+    "scene": 2201,
+    "npcName": 47924,
+    "npcVariant": 1,
+    "npcState": 34,
+    "npcAnimState": 31,
+    "npcDone": 0,
+    "npcCallback": 136117317,
+    "headName": 47924,
+    "headVariant": 1,
+    "headState": 34,
+    "headAnimState": 31,
+    "headDone": 0,
+    "headCallback": 136117317,
+    "result0": 256,
+    "result1": 512
+   },
+   {
+    "tick": 1729,
+    "scene": 2201,
+    "npcName": 47924,
+    "npcVariant": 1,
+    "npcState": 34,
+    "npcAnimState": 31,
+    "npcDone": 0,
+    "npcCallback": 136117317,
+    "headName": 47924,
+    "headVariant": 1,
+    "headState": 34,
+    "headAnimState": 31,
+    "headDone": 0,
+    "headCallback": 136117317,
+    "result0": 256,
+    "result1": 512
+   },
+   {
+    "tick": 1760,
+    "scene": 2201,
+    "npcName": 47924,
+    "npcVariant": 1,
+    "npcState": 34,
+    "npcAnimState": 31,
+    "npcDone": 0,
+    "npcCallback": 136117317,
+    "headName": 47924,
+    "headVariant": 1,
+    "headState": 34,
+    "headAnimState": 31,
+    "headDone": 0,
+    "headCallback": 136117317,
+    "result0": 768,
+    "result1": 512
+   },
+   {
+    "tick": 1789,
+    "scene": 2201,
+    "npcName": 47924,
+    "npcVariant": 1,
+    "npcState": 35,
+    "npcAnimState": 32,
+    "npcDone": 0,
+    "npcCallback": 136117413,
+    "headName": 47924,
+    "headVariant": 1,
+    "headState": 35,
+    "headAnimState": 32,
+    "headDone": 0,
+    "headCallback": 136117413,
+    "result0": 768,
+    "result1": 512
+   },
+   {
+    "tick": 1819,
+    "scene": 2201,
+    "npcName": 47924,
+    "npcVariant": 1,
+    "npcState": 35,
+    "npcAnimState": 32,
+    "npcDone": 0,
+    "npcCallback": 136117413,
+    "headName": 47924,
+    "headVariant": 1,
+    "headState": 35,
+    "headAnimState": 32,
+    "headDone": 0,
+    "headCallback": 136117413,
+    "result0": 768,
+    "result1": 512
+   },
+   {
+    "tick": 1880,
+    "scene": 2201,
+    "npcName": 47924,
+    "npcVariant": 1,
+    "npcState": 35,
+    "npcAnimState": 32,
+    "npcDone": 0,
+    "npcCallback": 136117413,
+    "headName": 47924,
+    "headVariant": 1,
+    "headState": 35,
+    "headAnimState": 32,
+    "headDone": 0,
+    "headCallback": 136117413,
+    "result0": 768,
+    "result1": 512
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

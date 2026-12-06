@@ -659,11 +659,16 @@ OTENKO, KURO = 0x9CFE, 0x51E2
 
 
 def npc_spec(checkpoint, messages, prefix=None, poll=None, spacing=90, settle=120, tail=120,
-             observe=(1, 30, 60)):
+             observe=(1, 30, 60), create=None):
+    """One message every `spacing` polls; result{n % 2} = 0x100 * (n + 1) + the DDD0 result (0 when
+    queued). `create`: statements of a first block (an NPC to send the messages to)."""
+    steps = [{'after': 0 if n == 0 else spacing, 'observe': list(observe),
+              'block': [store(n % 2, npc_message(name, command, *args), offset=0x100 * (n + 1))]}
+             for n, (name, command, *args) in enumerate(messages)]
+    if create:
+        steps = [{'block': create, 'observe': [1, 30]}, {**steps[0], 'after': 60}, *steps[1:]]
     spec = {'checkpoint': checkpoint, 'observer': 'staged-scene-npc-v1', 'settle': settle, 'tail': tail,
-            'steps': [{'after': 0 if n == 0 else spacing, 'observe': list(observe),
-                       'block': [store(n % 2, npc_message(name, command, *args), offset=0x100 * (n + 1))]}
-                      for n, (name, command, *args) in enumerate(messages)]}
+            'steps': steps}
     if prefix:
         spec['prefix'] = {'recipe': prefix, 'poll': poll}
     return spec
@@ -686,3 +691,19 @@ SPECS['npc-otenko-states'] = npc_spec('0000', [
 SPECS['npc-otenko-disappearance'] = npc_spec('0000', [(OTENKO, 20)], observe=(1, 60, 130, 200, 300, 400),
                                              tail=500)
 
+
+# A projected Otenko (BB34 -K 1, as cutscene 149's 0xBB34 is created; effect.attached set)
+# next to the player in bank 0000 (1280, 256, 1024): command 1 to an attached Otenko selects
+# command state 0x23 (Otenko_UpdateState32 -> animation 0x20, Otenko_UpdateProjectedIdle),
+# command 0 state 0x22 (Otenko_UpdateState31); no shipped cutscene sends 0 or 1 to 0xBB34.
+SPECS['npc-otenko-projected'] = npc_spec('0000', [(0xBB34, 1, 2), (0xBB34, 0), (0xBB34, 1, 6)],
+                                         create=[cmd(0xBB34, n=0xBB34, p=[1344, 288, 1024], K=1)])
+
+# Kuro (D774, Kuro_CreateTagZeroFromScript, as procedure 1789 creates 51E2) next to the player
+# in bank 0000, then the Kuro commands no shipped script sends (the Kuro procedure sends 0, 3,
+# 4 and 40): 37 (state 18 -> animation 0x0F), 39 (19 -> 0x10), 42 jump to a target (22 -> 0x13),
+# 43 arc move from a start to a target over a duration (23 -> 0x14), 44 palette oscillation
+# (24 -> 0x15) and 45 (25 -> 0x16). The manager's newest actor (head*) is the Kuro.
+SPECS['npc-kuro-states'] = npc_spec('0000', [
+    (KURO, 37), (KURO, 39), (KURO, 42, 1344, 256, 1100), (KURO, 43, 1344, 256, 1100, 1400, 256, 1000, 40),
+    (KURO, 44), (KURO, 45)], create=[cmd(0xD774, n=KURO, p=[1376, 256, 1024], d=64, i=0)])
