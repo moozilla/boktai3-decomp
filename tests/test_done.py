@@ -1,0 +1,49 @@
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+
+import done  # noqa: E402
+
+
+class DoneTest(unittest.TestCase):
+    def test_parse_linter(self):
+        text = ('src/a.c:3: error [volatile] extern int *volatile g;\n'
+                'src/a.c:9: warning [const-local] u32 zero = 0;\n'
+                'error    volatile                2\n'
+                'warning  literal-param       2,876\n'
+                'steering debt: 4,940 constant uses\n')
+        lint = done.parse_linter(text)
+        self.assertEqual(lint['errors'], {'volatile': 2})
+        self.assertEqual(lint['warnings'], {'literal-param': 2876})
+        self.assertEqual(lint['debt'], 4940)
+        self.assertEqual(lint['sites'], [('src/a.c', 3, 'volatile'), ('src/a.c', 9, 'const-local')])
+
+    def test_progress_tables(self):
+        lint = done.lint_from_progress((ROOT / 'PROGRESS.md').read_text())
+        self.assertIn('literal-param', lint['warnings'])
+        self.assertNotIn('goto', lint['errors'])
+        self.assertIsNotNone(lint['debt'])
+
+    def test_enclosing_function(self):
+        lines = ['static inline u32 Helper(u32 x)', '{', '    u32 zero = 0;', '}', '',
+                 'void Foo_Bar(struct A *a)', '{', '    if (a) {', '        a->x = 1;', '    }', '}']
+        self.assertEqual(done.enclosing_function(lines, 3), 'Helper')
+        self.assertEqual(done.enclosing_function(lines, 9), 'Foo_Bar')
+
+    def test_port_partition(self):
+        p = done.port_figures(done.read_tsv(ROOT / 'coverage' / 'ledger.tsv'),
+                              done.read_tsv(ROOT / 'coverage' / 'frontier.tsv'))
+        self.assertEqual(sum(p['counts'].values()), p['total'])
+        self.assertNotIn('unclassified', p['counts'])
+
+    def test_controls_are_not_differences(self):
+        text = ('969 replays. ROM evidence: 1 different, 759 match.\n\n'
+                '- `auto/t77-implicit-intro-control` first differs at tick 1632\n')
+        self.assertEqual(done.replays_differing(text), (1, 1))
+
+
+if __name__ == '__main__':
+    unittest.main()
