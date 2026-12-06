@@ -4,6 +4,8 @@ Tags: #process
 
 The project's plan, as the owner sets it. [HANDOFF.md](HANDOFF.md) says where things stand
 now; this file says where they are going. Numbers live in [PROGRESS.md](../PROGRESS.md).
+[DONE.md](DONE.md) is the finite finish line: a checklist per track with today's values,
+targets and stopping rules (`python3 tools/done.py`).
 
 ## The four phases
 
