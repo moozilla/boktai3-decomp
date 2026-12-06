@@ -2,5 +2,6 @@
   "save": {"checkpoint":"0041","sha256":"20246490a4582db132c34f0be256c6563a9fda034ba964f91ecfb80851203e2c"},
   "keyRuns": [[0,949],[1,6],[0,144],[8,6],[0,144],[1,6],[0,144],[1,6],[0,300],[16,2],[0,18],[2,2],[0,20],[8,2],[0,2]],
   "tickKeyRuns": [[0,942],[1,6],[0,144],[8,6],[0,144],[1,6],[0,135],[1,6],[0,300],[16,2],[0,18],[2,2],[0,20],[8,2],[0,2]],
-  "commands": [{"afterTick":1400,"op":"callproc","procedure":4648}]
+  "commands": [{"afterTick":1400,"op":"callproc","procedure":4648}],
+  "outcome": {"observer":"staged-sword-v1","name":"Procedure 4648 creates the Sword (1,406 HP), whose update callback changes twice","samples":[{"tick":1400,"scene":4671,"sword":0,"swordHealth":0,"swordUpdate":0,"swordAttackUpdate":0},{"tick":1401,"scene":4671,"sword":1,"swordHealth":1406,"swordUpdate":135215921,"swordAttackUpdate":0},{"tick":1433,"scene":4671,"sword":1,"swordHealth":1406,"swordUpdate":135215969,"swordAttackUpdate":0},{"tick":1734,"scene":4671,"sword":1,"swordHealth":1406,"swordUpdate":135215177,"swordAttackUpdate":0}]}
 }

@@ -435,5 +435,28 @@ export const sceneObservers = {
     // The scheduled effects' sprite pool (list 10, AnimatedBodyPool_Destroy), which outlives the schedule.
     { name: 'effectPool', taskCount: [10, 0x0812286c], bytes: 1, read: 'readUInt8' },
   ],
+  // Menus driven by input in the callproc recipes forging-book-navigation and
+  // password-menu-navigation: the Forging Book (list 8, ForgingBook_OnTaskDestroy; category,
+  // column, row and selected entry at +0xb60..+0xb68) and the password menu (list 11,
+  // PasswordMenu_Destroy; selection +0x34c).
+  'staged-menus-v1': [
+    scene,
+    { name: 'forgingBook', taskCount: [8, 0x08212d64], bytes: 1, read: 'readUInt8' },
+    { name: 'forgingCategory', task: [8, 0x08212d64], offset: 0xb60, bytes: 2, read: 'readInt16LE' },
+    { name: 'forgingColumn', task: [8, 0x08212d64], offset: 0xb64, bytes: 2, read: 'readInt16LE' },
+    { name: 'forgingRow', task: [8, 0x08212d64], offset: 0xb66, bytes: 2, read: 'readInt16LE' },
+    { name: 'forgingEntry', task: [8, 0x08212d64], offset: 0xb68, bytes: 2, read: 'readInt16LE' },
+    { name: 'passwordMenu', taskCount: [11, 0x081e00e8], bytes: 1, read: 'readUInt8' },
+    { name: 'passwordSelection', task: [11, 0x081e00e8], offset: 0x34c, bytes: 4, read: 'readInt32LE' },
+  ],
+  // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
+  // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
+  'staged-sword-v1': [
+    scene,
+    { name: 'sword', taskCount: [8, 0x080f6718], bytes: 1, read: 'readUInt8' },
+    { name: 'swordHealth', task: [8, 0x080f6718], offset: 0x7e, bytes: 2, read: 'readInt16LE' },
+    { name: 'swordUpdate', task: [8, 0x080f6718], offset: 0xcc8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'swordAttackUpdate', task: [8, 0x080f6718], offset: 0xce8, bytes: 4, read: 'readUInt32LE' },
+  ],
 };
 
