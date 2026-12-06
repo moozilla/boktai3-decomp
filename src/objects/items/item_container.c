@@ -907,6 +907,9 @@ s32 Trigger_MoveDropsByItem(struct ContactPosition *position, s32 id, s32 kind)
             p->update != Trigger_UpdateDropTimer)
             *p->position = *position;
     }
+#ifdef UBFIX
+    return 0; // the ROM falls off the end with a leftover EWRAM address in r0 (0x0200F594 when staged)
+#endif
 }
 
 u32 Trigger_MoveDropsByItemFromScript(void)
