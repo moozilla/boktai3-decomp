@@ -414,5 +414,26 @@ export const sceneObservers = {
     { name: 'routeCount', chain: [0x030052f4, 0x10, 0], bytes: 2, read: 'readUInt16LE' },
     ...[0, 1, 2, 3].map(n => ({ name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
   ],
+  // Script-created panels of the callproc recipes (time-result-panel, link-connection-record-panel,
+  // link-text-sequence, pirate-island-scheduled-effect-*), found by destroy callback:
+  // TimeResult (list 11, TimeResult_Destroy; stateCallback +0x36c, timer +0x370), LinkRecordPanel
+  // (list 11, LinkRecordPanel_Destroy; update +0x13e8, timer +0x140e), OptionMenu (list 11,
+  // OptionMenu_OnDestroy; selection +0x18, timer +0x1c) and SceneEffectSchedule (list 10,
+  // SceneEffectSchedule_Destroy; occupiedMask +0x198).
+  'staged-panels-v1': [
+    scene,
+    { name: 'timeResult', taskCount: [11, 0x081c61f4], bytes: 1, read: 'readUInt8' },
+    { name: 'timeResultState', task: [11, 0x081c61f4], offset: 0x36c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'timeResultTimer', task: [11, 0x081c61f4], offset: 0x370, bytes: 4, read: 'readInt32LE' },
+    { name: 'recordPanel', taskCount: [11, 0x0810d36c], bytes: 1, read: 'readUInt8' },
+    { name: 'recordPanelUpdate', task: [11, 0x0810d36c], offset: 0x13e8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'recordPanelTimer', task: [11, 0x0810d36c], offset: 0x140e, bytes: 2, read: 'readUInt16LE' },
+    { name: 'optionMenu', taskCount: [11, 0x081d7508], bytes: 1, read: 'readUInt8' },
+    { name: 'optionMenuTimer', task: [11, 0x081d7508], offset: 0x1c, bytes: 4, read: 'readInt32LE' },
+    { name: 'effectSchedule', taskCount: [10, 0x0806f54c], bytes: 1, read: 'readUInt8' },
+    { name: 'effectScheduleMask', task: [10, 0x0806f54c], offset: 0x198, bytes: 4, read: 'readUInt32LE' },
+    // The scheduled effects' sprite pool (list 10, AnimatedBodyPool_Destroy), which outlives the schedule.
+    { name: 'effectPool', taskCount: [10, 0x0812286c], bytes: 1, read: 'readUInt8' },
+  ],
 };
 

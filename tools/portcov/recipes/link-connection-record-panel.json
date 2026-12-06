@@ -2,5 +2,6 @@
   "save": {"checkpoint":"0086","sha256":"f3c3383b68c3f883b286fa53dd38d248ae9f75724ea52a34fe1153430a64fc96"},
   "keyRuns": [[0,949],[1,6],[0,144],[8,6],[0,144],[1,6],[0,144],[1,6],[0,77]],
   "tickKeyRuns": [[0,942],[1,6],[0,144],[8,6],[0,144],[1,6],[0,135],[1,6],[0,74]],
-  "commands": [{"afterTick":1400,"op":"callproc","procedure":6339},{"afterTick":1400,"op":"callproc","procedure":6345}]
+  "commands": [{"afterTick":1400,"op":"callproc","procedure":6339},{"afterTick":1400,"op":"callproc","procedure":6345}],
+  "outcome": {"observer":"staged-panels-v1","name":"Procedures 6339 and 6345 open the link record panel, which runs its entry delay for 61 polls","samples":[{"tick":1400,"scene":6595,"timeResult":0,"timeResultState":0,"timeResultTimer":0,"recordPanel":0,"recordPanelUpdate":0,"recordPanelTimer":0,"optionMenu":0,"optionMenuTimer":0,"effectSchedule":0,"effectScheduleMask":0,"effectPool":0},{"tick":1401,"scene":6595,"timeResult":0,"timeResultState":0,"timeResultTimer":0,"recordPanel":1,"recordPanelUpdate":135320209,"recordPanelTimer":0,"optionMenu":0,"optionMenuTimer":0,"effectSchedule":0,"effectScheduleMask":0,"effectPool":0},{"tick":1462,"scene":6595,"timeResult":0,"timeResultState":0,"timeResultTimer":0,"recordPanel":1,"recordPanelUpdate":135320209,"recordPanelTimer":61,"optionMenu":0,"optionMenuTimer":0,"effectSchedule":0,"effectScheduleMask":0,"effectPool":0}]}
 }
