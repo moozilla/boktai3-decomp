@@ -14,3 +14,17 @@ int32_t arm_case_sdiv(int32_t a, int32_t b) { return a / b; }
 int32_t arm_case_srem(int32_t a, int32_t b) { return a % b; }
 uint32_t arm_case_udiv(uint32_t a, uint32_t b) { return a / b; }
 uint32_t arm_case_urem(uint32_t a, uint32_t b) { return a % b; }
+
+/* Soft-float on the ROM (the fp-bit routines __adddf3 ... at 082499E4..), the host's IEEE
+ * arithmetic in the port. */
+double arm_case_dadd(double a, double b) { return a + b; }
+double arm_case_dsub(double a, double b) { return a - b; }
+double arm_case_dmul(double a, double b) { return a * b; }
+double arm_case_ddiv(double a, double b) { return a / b; }
+float arm_case_fadd(float a, float b) { return a + b; }
+float arm_case_fsub(float a, float b) { return a - b; }
+float arm_case_fmul(float a, float b) { return a * b; }
+float arm_case_fdiv(float a, float b) { return a / b; }
+int32_t arm_case_dfix(double a) { return (int32_t)a; }
+double arm_case_dfloat(int32_t a) { return a; }
+float arm_case_dtrunc(double a) { return (float)a; }

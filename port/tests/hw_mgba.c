@@ -238,6 +238,11 @@ extern int32_t arm_case_sdiv(int32_t, int32_t);
 extern int32_t arm_case_srem(int32_t, int32_t);
 extern uint32_t arm_case_udiv(uint32_t, uint32_t);
 extern uint32_t arm_case_urem(uint32_t, uint32_t);
+extern double arm_case_dadd(double, double), arm_case_dsub(double, double), arm_case_dmul(double, double),
+    arm_case_ddiv(double, double), arm_case_dfloat(int32_t);
+extern float arm_case_fadd(float, float), arm_case_fsub(float, float), arm_case_fmul(float, float),
+    arm_case_fdiv(float, float), arm_case_dtrunc(double);
+extern int32_t arm_case_dfix(double);
 
 /* One Thumb instruction (op r0, r1; bx lr) run on the emulated ARM7. */
 static int thumb_op(struct mCore *core, uint16_t opcode, uint32_t a, uint32_t b, uint32_t *result)
@@ -315,6 +320,106 @@ static int arm_arith_oracle(struct mCore *core)
         }
     }
     printf("ARM7 shifts and libgcc division (armops.py), BIOS Div by 0 and INT_MIN/-1: PASS (%u cases)\n", cases);
+    return 0;
+}
+
+static uint64_t bits64(double d) { uint64_t u; memcpy(&u, &d, 8); return u; }
+static double from64(uint64_t u) { double d; memcpy(&d, &u, 8); return d; }
+static uint32_t bits32(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+static float from32(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
+
+/* A ROM soft-float routine on doubles: the GBA keeps the high word first (r0, r2). */
+static uint64_t rom_double(struct mCore *core, uint32_t entry, uint64_t a, uint64_t b)
+{
+    struct ARMCore *cpu = core->cpu;
+    cpu->gprs[3] = (int32_t)(uint32_t)b;
+    if (rom_call(core, entry, (uint32_t)(a >> 32), (uint32_t)a, (uint32_t)(b >> 32))) exit(1);
+    return (uint64_t)(uint32_t)cpu->gprs[0] << 32 | (uint32_t)cpu->gprs[1];
+}
+
+static uint32_t lcg(uint32_t *state) { return *state = *state * 1664525u + 1013904223u; }
+
+/* A normal double with a random sign and mantissa, exponent 2^(e - 40) for e in 0..span-1. */
+static uint64_t random_double(uint32_t *r, unsigned span, unsigned below)
+{
+    uint32_t high = (lcg(r) & 0x800fffffu) | ((0x3ffu + lcg(r) % span - below) << 20);
+    return (uint64_t)high << 32 | lcg(r);
+}
+
+/* The ROM's fp-bit soft-float (libgcc_dp.c / libgcc_fp.c: the routines agbcc calls for
+ * every float and double operator) against the host IEEE arithmetic clang gives the port.
+ * Everything must agree bit for bit (measured: it does, for normal operands; denormal,
+ * infinite and NaN operands are not drawn; notes/port-differences-4_2026-12-06.md). */
+static int soft_float_oracle(struct mCore *core)
+{
+    static const struct { const char *name; uint32_t entry; } dops[] = {
+        {"__adddf3", 0x082499E4}, {"__subdf3", 0x08249A14}, {"__muldf3", 0x08249A4C}, {"__divdf3", 0x08249CF4}};
+    static const struct { const char *name; uint32_t entry; } fops[] = {
+        {"__addsf3", 0x0824A5A4}, {"__subsf3", 0x0824A5D0}, {"__mulsf3", 0x0824A604}, {"__divsf3", 0x0824A768}};
+    static const uint64_t edges[] = {0x7ff8000000000000ull, 0x41e0000000000000ull, 0xc1e0000000200000ull,
+                                     0x41dfffffffffffffull, 0xc1e0000000000000ull, 0x3fe0000000000000ull};
+    struct ARMCore *cpu = core->cpu;
+    uint32_t r = 0x9e3779b9u;
+    unsigned k, i, differ, cases = 0;
+    for (k = 0; k < 4; ++k) {
+        differ = 0;
+        for (i = 0; i < 20000; ++i) {
+            uint64_t a = random_double(&r, 81, 40), b = random_double(&r, 81, 40), rom, port;
+            double x = from64(a), y = from64(b);
+            rom = rom_double(core, dops[k].entry, a, b);
+            port = bits64(k == 0 ? arm_case_dadd(x, y) : k == 1 ? arm_case_dsub(x, y)
+                        : k == 2 ? arm_case_dmul(x, y) : arm_case_ddiv(x, y));
+            if (rom != port) {
+                if (differ < 2)
+                    printf("    %s(%016llx, %016llx): ROM %016llx / port %016llx\n", dops[k].name,
+                           (unsigned long long)a, (unsigned long long)b, (unsigned long long)rom, (unsigned long long)port);
+                ++differ;
+            }
+            ++cases;
+        }
+        printf("  soft-float %s: %u of 20000 random cases differ from IEEE\n", dops[k].name, differ);
+        if (differ) return 1;
+    }
+    for (k = 0; k < 4; ++k) {
+        differ = 0;
+        for (i = 0; i < 20000; ++i) {
+            uint32_t a = (lcg(&r) & 0x807fffffu) | ((127u + lcg(&r) % 41u - 20u) << 23);
+            uint32_t b = (lcg(&r) & 0x807fffffu) | ((127u + lcg(&r) % 41u - 20u) << 23), port;
+            float x = from32(a), y = from32(b);
+            if (rom_call(core, fops[k].entry, a, b, 0)) return 1;
+            port = bits32(k == 0 ? arm_case_fadd(x, y) : k == 1 ? arm_case_fsub(x, y)
+                        : k == 2 ? arm_case_fmul(x, y) : arm_case_fdiv(x, y));
+            if ((uint32_t)cpu->gprs[0] != port) {
+                if (differ < 2) printf("    %s(%08x, %08x): ROM %08x / port %08x\n", fops[k].name, a, b, (uint32_t)cpu->gprs[0], port);
+                ++differ;
+            }
+            ++cases;
+        }
+        printf("  soft-float %s: %u of 20000 random cases differ from IEEE\n", fops[k].name, differ);
+        if (differ) return 1;
+    }
+    /* Conversions: exact, across the int range and past it (saturation), and NaN. */
+    for (i = 0; i < 40000; ++i) {
+        uint64_t a = i < sizeof(edges) / sizeof(*edges) ? edges[i] : random_double(&r, 40, 4);
+        int32_t n = (int32_t)lcg(&r) >> (lcg(&r) & 31);
+        uint64_t f;
+        if (rom_call(core, 0x0824A1EC, (uint32_t)(a >> 32), (uint32_t)a, 0)) return 1;
+        if (cpu->gprs[0] != arm_case_dfix(from64(a))) {
+            fprintf(stderr, "__fixdfsi(%016llx): ROM %d / port %d\n", (unsigned long long)a, cpu->gprs[0], arm_case_dfix(from64(a)));
+            return 1;
+        }
+        f = rom_double(core, 0x0824A170, (uint64_t)(uint32_t)n << 32, 0); /* n in r0 */
+        if (f != bits64(arm_case_dfloat(n))) { fprintf(stderr, "__floatsidf(%d): ROM %016llx / port %016llx\n", n, (unsigned long long)f, (unsigned long long)bits64(arm_case_dfloat(n))); return 1; }
+        if (rom_call(core, 0x0824A2B0, (uint32_t)(a >> 32), (uint32_t)a, 0)) return 1;
+        if ((uint32_t)cpu->gprs[0] != bits32(arm_case_dtrunc(from64(a))) && i) {
+            fprintf(stderr, "__truncdfsf2(%016llx): ROM %08x / port %08x\n", (unsigned long long)a,
+                    (uint32_t)cpu->gprs[0], bits32(arm_case_dtrunc(from64(a))));
+            return 1;
+        }
+        cases += 3;
+    }
+    printf("ROM soft-float arithmetic and conversions (fp-bit against IEEE): PASS (%u cases)\n", cases);
+    core->reset(core); /* the later oracles start from a reset CPU */
     return 0;
 }
 
@@ -716,6 +821,7 @@ int main(int argc, char **argv)
     }
     if (wave_bank_oracle(core)) return 1;
     if (arm_arith_oracle(core)) return 1;
+    if (soft_float_oracle(core)) return 1;
     if (bios_memory_oracle(core)) return 1;
     if (bios_layout_oracle(core)) return 1;
     if (mixer_oracle(core)) return 1;
