@@ -484,6 +484,8 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/orbit-background_2026-10-14.md](../notes/orbit-background_2026-10-14.md) | Orbit-positioned background controller |  | 4 |
 | [notes/orbit-number-display_2026-10-14.md](../notes/orbit-number-display_2026-10-14.md) | Rotating contact actor and floating numbers, October 14 | *#actors* | 7 |
 | [notes/orbiting_particles_2026-10-18.md](../notes/orbiting_particles_2026-10-18.md) | Orbiting particles unit consolidation (2026-10-18) | #particles #types #matching | 3 |
+| [notes/outcome-audit_2026-12-06.md](../notes/outcome-audit_2026-12-06.md) | Audit of the reviewed outcomes added on 2026-12-06 | #port #coverage #audit | 43 |
+| [notes/outcome-fixes_2026-12-06.md](../notes/outcome-fixes_2026-12-06.md) | Outcome fixes after the reviewed-outcome audit (2026-12-06) | #port #coverage #audit | 12 |
 | [notes/paired-procedure-staging_2026-12-02.md](../notes/paired-procedure-staging_2026-12-02.md) | Paired GCL procedure staging | #port #coverage #tooling #scripts | 38 |
 | [notes/palette-level-transitions_2026-10-18.md](../notes/palette-level-transitions_2026-10-18.md) | Palette level transitions unit (2026-10-18) | #palette #mosaic #unit-consolidation | 3 |
 | [notes/parameterized-motion-pool_2026-10-14.md](../notes/parameterized-motion-pool_2026-10-14.md) | Parameterized motion pool, 080454C0–08045A20 |  | 5 |
