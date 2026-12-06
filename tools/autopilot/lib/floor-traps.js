@@ -35,7 +35,8 @@ exports.strikeTrapCells = () => {
       for (let i = 0; i < 16; i++) {
         const slot = manager.slots[i];
         if (!slot.active || slot.mode !== 0 || (slot.collider.state & 4)) continue;
-        const { x, z } = slot.sprite.position;
+        // The slot's sprite is a union of the idle drawable and the hit playback.
+        const { x, z } = (slot.sprite.draw ?? slot.sprite).position;
         for (let cz = (z - 64) >> 8; cz <= (z + 63) >> 8; cz++) {
           for (let cx = (x - 64) >> 8; cx <= (x + 63) >> 8; cx++) cells.add(`${cx},${cz}`);
         }
