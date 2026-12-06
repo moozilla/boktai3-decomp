@@ -898,3 +898,34 @@ SPECS['ratatosk-scene-commands'] = {
               *[{'after': 60, 'observe': [1, 30],
                  'block': [cmd(0xDDD0, n=RATATOSK_CUT, k=4, f=0, a=c[0], **({'p': list(c[1:])} if c[1:] else {}))]}
                 for c in _RATATOSK_COMMANDS]]}
+
+
+def scene_actor_commands(checkpoint, create, name, commands, spacing=120, tail=300, prefix=None, poll=None):
+    """`create` (statements), then one kind-4 scene-actor command to `name` per `spacing` polls."""
+    spec = {'checkpoint': checkpoint, 'expect': 'actors', 'tail': tail,
+            'steps': [{'block': create, 'observe': [1, 30]},
+                      *[{'after': spacing, 'observe': [1, spacing // 2],
+                         'block': [cmd(0xDDD0, n=name, k=4, f=0, a=c[0], **({'p': list(c[1:])} if c[1:] else {}))]}
+                        for c in commands]]}
+    if prefix:
+        spec['prefix'] = {'recipe': prefix, 'poll': poll}
+    return spec
+
+
+# The cutscene Nidhoggr (24E1 Nidhoggr_CreateCutscene, procedure 1685) and its commands
+# (Nidhoggr_UpdateCutscene: 0, 33, 34, 35, 36 select behaviors 0x0D, 0x0E, 0x0F, 0x10, 0x12).
+NIDHOGGR_CUT = 0x7160
+SPECS['nidhoggr-cutscene-commands'] = scene_actor_commands(
+    QUIET, [chara(0x286F, 0x286F), chara(0x24E1, NIDHOGGR_CUT)], NIDHOGGR_CUT,
+    [(33,), (34,), (35,), (36,), (0,), (36,), (35,), (34,), (33,)], spacing=240)
+
+# The Vanargand head of the best ending's Coffin Bike scene (bank 0084, ordinary play to poll 2600
+# of vanargand-head-ending-outcome; created with -i 1 there) switched by D826
+# (VanargandHead_SetMotionModeFromScript, no shipped caller) to motion mode 0 and back to 1.
+SPECS['vanargand-head-modes'] = {
+    'checkpoint': '0084', 'expect': 'actors', 'tail': 300,
+    'prefix': {'recipe': 'vanargand-head-ending-outcome', 'poll': 2600},
+    'steps': [{'block': [store(0, chara(0xD826, 0xD826, i=0))], 'observe': [1, 60, 120, 180, 240]},
+              {'after': 300, 'block': [store(1, chara(0xD826, 0xD826, i=1))], 'observe': [1, 60, 120, 180, 240]},
+              {'after': 300, 'block': [store(0, chara(0xD826, 0xD826, i=0), offset=0x200)],
+               'observe': [1, 60, 120, 180, 240]}]}
