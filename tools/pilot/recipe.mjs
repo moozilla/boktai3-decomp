@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Convert a kept pilot movie into a port coverage recipe:
-//   node tools/pilot/recipe.mjs build/pilot/ID/movie.json [--name "reviewed outcome"]
+//   node tools/pilot/recipe.mjs build/pilot/ID/movie.json [--name "reviewed outcome"] [--unscored]
+// `--unscored` accepts a take that met its objective but has no play score
+// (a minigame with no field player, such as the coffin bike chase); the
+// ledger's strict replay still decides agreement.
 // writes tools/portcov/recipes/pilot-ID.json. The segment marks its reviewed
 // polls with p.review('expected', {...}) (projection fields for
 // `expectedOutcome`) and p.review('actor', {...}) (a boss or room actor for
@@ -12,9 +15,12 @@ import { clock, lux, root } from '../autopilot/lib/rom.mjs';
 
 const [, , target, ...options] = process.argv;
 if (!target) throw new Error('Usage: node tools/pilot/recipe.mjs build/pilot/ID/movie.json [--name TEXT]');
-const name = options[0] === '--name' ? options[1] : null;
+const at = options.indexOf('--name');
+const name = at >= 0 ? options[at + 1] : null;
+const unscored = options.includes('--unscored');
 const movie = JSON.parse(fs.readFileSync(target, 'utf8'));
-if (!movie.objective || movie.quality?.pass !== true) throw new Error('Only a kept take becomes a recipe');
+if (!movie.objective || (movie.quality?.pass !== true && !(unscored && !movie.metrics)))
+  throw new Error('Only a kept take becomes a recipe');
 
 const battery = fs.readFileSync(path.resolve(root, movie.save));
 const bank = path.join(root, 'build/saves');
