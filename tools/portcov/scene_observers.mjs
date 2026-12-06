@@ -156,6 +156,24 @@ export const sceneObservers = {
     { name: 'doll', base: GAME_VARIABLES, offset: 0x171, bytes: 1, read: 'readUInt8' },
     { name: 'messageScript', base: MESSAGE_WINDOW, offset: 0x1a4, bytes: 4, read: 'readUInt32LE' },
   ],
+  // Solar Gun frames and lenses (GameState), as tools/portcov/lane9_observe.mjs reads them:
+  // frame slots 0-1 and 6-7, quick frame slots, lens slots 2-5 and the active lens slot.
+  'gun-equipment-v1': [
+    scene,
+    { name: 'activeLensSlot', offset: 0x54, bytes: 2, read: 'readUInt16LE' },
+    { name: 'frames01', offset: 0x4c0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'frames67', offset: 0x4cc, bytes: 4, read: 'readUInt32LE' },
+    { name: 'quickFrames01', offset: 0x78, bytes: 4, read: 'readUInt32LE' },
+    { name: 'quickFrames23', offset: 0x7c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'lenses23', offset: 0x82c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'lenses45', offset: 0x830, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The sixteen accessory bag slots (GameState 0x160, two 16-bit slots per word).
+  'accessory-slots-v1': [
+    scene,
+    ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0x160 + 4 * i, bytes: 4,
+      read: 'readUInt32LE' })),
+  ],
   // The three kill statistics Screamer_HandleDefeat increments (GameState 0x87c, 0x538, 0x56a).
   'screamer-defeat-v1': [
     scene,
