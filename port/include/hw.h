@@ -110,7 +110,9 @@ struct Hw {
     uint16_t gpio_data, gpio_direction, gpio_enable;
     /* solar_sample: the threshold latched when the game resets the sensor, as mGBA
      * samples the light then; a change mid-measurement waits for the next one */
-    uint16_t solar_threshold, solar_clocks, solar_sample;
+    uint16_t solar_threshold;
+    uint16_t solar_clocks : 12, solar_clock_low : 1;
+    uint16_t solar_sample;
     uint8_t solar_output;
     uint8_t rtc_command, rtc_bits, rtc_data[8], rtc_count, rtc_read;
     uint8_t rtc_status, rtc_active, rtc_protected, rtc_alarm[2];

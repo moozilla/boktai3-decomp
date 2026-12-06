@@ -84,6 +84,12 @@ const entrance = { name: 'entrance', base: GAME_VARIABLES, offset: 0x70, bytes: 
 const story = { name: 'story', base: GAME_VARIABLES, offset: 0x3c, bytes: 2, read: 'readUInt16LE' };
 const endingFlags = { name: 'endingFlags', offset: 0x75e, bytes: 1, read: 'readUInt8', mask: 0x0f };
 export const sceneObservers = {
+  // The sun level the solar task derives from the light sensor (gGameState->unk876,
+  // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).
+  'solar-sensor-v1': [
+    scene,
+    { name: 'sunLevel', offset: 0x876, bytes: 2, read: 'readUInt16LE' },
+  ],
   'solar-bank-v1': [
     scene,
     { name: 'wallet', offset: 0x77c, bytes: 4, read: 'readInt32LE' },
