@@ -31,7 +31,11 @@ s32 Hresvelgr_InitializeProjectilePool(struct HresvelgrProjectilePool *pool, s32
         projectile->state = NULL;
     }
     pool->count = 0;
-    /* Success falls through without a defined C value. The stock Anim_SetKeyframes
-     * returns through r0, leaving its positive Thumb return address for the caller
-     * that checks only whether initialization returned a negative value. */
+#ifdef UBFIX
+    // falls off the end; r0 is left over from the last Anim_SetKeyframes call (a positive
+    // value on hardware), and Hresvelgr_CreateProjectilePool only tests < 0. On the port the
+    // value was undefined, the pool was killed at creation and the boss never dropped its
+    // impact projectiles (notes/port-differences_2026-12-06.md).
+    return 0;
+#endif
 }

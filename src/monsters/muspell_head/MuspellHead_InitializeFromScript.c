@@ -115,4 +115,10 @@ s32 MuspellHead_InitializeFromScript(struct MuspellHead *head, void *parent)
     }
     head->active = 1;
     head->enabled = 0;
+#ifdef UBFIX
+    // falls off the end; r0 is left over from the last call (TerrainOverlay_QueueAddActor,
+    // TerrainModifiers_RegisterCell or Anim_SetSequence: non-negative in play), and
+    // MuspellHead_CreateFromScript kills the head when the result is < 0
+    return 0;
+#endif
 }

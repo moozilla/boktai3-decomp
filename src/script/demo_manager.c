@@ -48,6 +48,10 @@ int SceneMessages_Enqueue(struct SceneEventDispatchState *controller, struct Sce
         entry->queue.pending[buffer][entry->queue.count[buffer]] = message;
         entry->queue.count[buffer]++;
     }
+#ifdef UBFIX
+    // falls off the end; r0 still holds the SceneMessages_FindReceiver result on hardware
+    return (int)entry;
+#endif
 }
 
 void SceneMessages_SwapBuffers(struct SceneEventDispatchState *controller)

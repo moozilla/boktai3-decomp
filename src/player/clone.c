@@ -618,6 +618,10 @@ void *PlayerClone_CreatePool(void)
         }
         return p;
     }
+#ifdef UBFIX
+    // falls off the end only when Task_Create failed; r0 still holds its NULL on hardware
+    return 0;
+#endif
 }
 
 struct PlayerCloneSlot *PlayerClone_FindFreeSlot(struct PlayerCloneManager *a, s32 *out)

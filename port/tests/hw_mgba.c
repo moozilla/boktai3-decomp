@@ -578,6 +578,27 @@ int main(int argc, char **argv)
         }
         ++tests;
     }
+    /* The BIOS splits the octants with >= in some quadrants and > in others, so the
+     * diagonals and small vectors (game direction math) need their own cases. */
+    for (x = -300; x <= 300; ++x) for (y = -300; y <= 300; y += (x == y || x == -y) ? 1 : 7) {
+        swi(core, 10, (uint32_t)x, (uint32_t)y, 0, 0);
+        if ((uint16_t)cpu->gprs[0] != ArcTan2((int16_t)x, (int16_t)y)) {
+            fprintf(stderr, "ArcTan2(%d,%d): mGBA %u / port %u\n", x, y, (uint16_t)cpu->gprs[0], ArcTan2((int16_t)x, (int16_t)y)); return 1;
+        }
+        ++tests;
+    }
+    for (x = -32768; x <= 32767; x += 13) {
+        int pairs[4][2] = {{x, x}, {x, -x}, {-x, x}, {x, x == -32768 ? 32767 : -x}};
+        int k;
+        for (k = 0; k < 4; ++k) {
+            int16_t px = (int16_t)pairs[k][0], py = (int16_t)pairs[k][1];
+            swi(core, 10, (uint32_t)(int32_t)px, (uint32_t)(int32_t)py, 0, 0);
+            if ((uint16_t)cpu->gprs[0] != ArcTan2(px, py)) {
+                fprintf(stderr, "ArcTan2(%d,%d): mGBA %u / port %u\n", px, py, (uint16_t)cpu->gprs[0], ArcTan2(px, py)); return 1;
+            }
+            ++tests;
+        }
+    }
     for (x = 0; x < 256; ++x) {
         struct BgAffineSrcData src = {10000, -20000, -50, 70, 311, -529, (uint16_t)(x << 8)};
         struct BgAffineDstData dest;
