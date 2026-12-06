@@ -4,5 +4,13 @@
   "skipPollFrames": [0,1,2,3,10,11,12,741,742,743,1690,1691,1692,1693,1694,1695,1696,1697,1698],
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
-  "solar": []
+  "solar": [],
+  "expectedOutcome": [
+    {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
+    {"tick": 1722, "scene": 3865, "story": 95, "life": 220, "presence": 7, "playerLife": 220, "position": [1664,256,3188]},
+    {"tick": 4861, "scene": 3874, "story": 96, "life": 220, "presence": 7, "playerLife": 220, "position": [1664,256,2694]},
+    {"tick": 10289, "scene": 3931, "story": 97, "life": 184, "presence": 7, "playerLife": 184, "position": [1444,256,640]},
+    {"tick": 11924, "scene": 3931, "story": 98, "life": 184, "presence": 7, "playerLife": 184, "position": [1060,256,640]},
+    {"tick": 14654, "scene": 3955, "story": 98, "life": 184, "presence": 7, "playerLife": 184, "position": [640,512,1670]}
+  ]
 }
