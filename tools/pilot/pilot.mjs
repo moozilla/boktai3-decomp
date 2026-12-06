@@ -342,6 +342,12 @@ class Pilot {
     return p && { x: p.x, y: p.y, z: p.z };
   }
   get life() { return this.#g.$.gPlayers[0]?.currentStatA; }
+  // The agent library (port/agent/lib, tools/autopilot/lib): typed readers
+  // and pad-only skills such as menuStep and advanceText. RAM writes still
+  // throw (openPilot's onWrite).
+  get lib() { return this.#g.lib; }
+  // Typed globals, read only (`p.$.gGameState`).
+  get $() { return this.#g.$; }
 
   status() { return { frame: this.frame, tick: this.tick, scene: this.scene, story: this.story, player: player(this.#g) }; }
   observe() {
@@ -388,9 +394,11 @@ class Pilot {
   }
 
   sample(frame) {
+    this.#applySun();
     const p = this.#g.$.gPlayers[0];
     if (this.metrics && p)
-      sampleFrame(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA }, this.#inDanger);
+      sampleFrame(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA }, this.#inDanger,
+        this.#message.open || Boolean(this.#g.u32(this.#g.addr('gEngineFlags')) & 0x200));
     this.#inDanger = false;
     this.#lastHazards = this.#hazards;
     this.#hazards = [];
@@ -621,7 +629,10 @@ class Pilot {
   // destination and avoids all other known scene exits.
   *navigate(target, options = {}) {
     const avoid = this.observe().doors.map(d => d.name);
-    return yield* this.#g.lib.navigate(target, { avoid, avoidEnemies: true, ...options, noPush: true, noBreak: true });
+    // `allowPush`/`allowBreak`: let the navigator push blocks or break
+    // crates in the way (lib.navigate plans the pushes from the terrain).
+    const { allowPush = false, allowBreak = false, ...rest } = options;
+    return yield* this.#g.lib.navigate(target, { avoid, avoidEnemies: true, ...rest, noPush: !allowPush, noBreak: !allowBreak });
   }
 
   *face(target) {
@@ -732,4 +743,20 @@ class Pilot {
   }
 
   setSun(threshold) { this.#s.setSolar(threshold); }
+
+  // A sensor change held until the game's measurement is off (gSolarEnabled
+  // 0: about 30 frames of each room transition). The ROM's sensor converts
+  // over many timer interrupts and the port's reads at once, so a change while
+  // a measurement runs gives the two engines different readings for some
+  // frames (gGameState+0x876). A change made while it is off starts both at
+  // the next measurement.
+  setSunWhenIdle(threshold) { this.#pendingSun = threshold; this.#applySun(); }
+  get sun() { return this.#pendingSun ?? this.#s.solar; }
+  get sunPending() { return this.#pendingSun !== null; }
+  #pendingSun = null;
+  #applySun() {
+    if (this.#pendingSun === null || this.#g.$.gSolarEnabled) return;
+    this.#s.setSolar(this.#pendingSun);
+    this.#pendingSun = null;
+  }
 }

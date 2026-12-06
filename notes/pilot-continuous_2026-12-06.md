@@ -1,0 +1,207 @@
+# Continuous pilot playthrough from New Game
+
+Tags: #tooling #port #coverage #pilot #play #sealed-prison #san-miguel
+
+Lane `claude/wk-pilot-e`: start the one continuous playthrough that
+[docs/DONE.md](../docs/DONE.md) item 3 proposes as the ordinary-play finish line, and measure
+what it costs. Every frame is pad input on the source port from power-on with an erased
+cartridge; no bank save is ever loaded. Each kept segment was replayed on the ROM (mGBA
+harness) and matched the port at every input poll.
+
+## Hand-off (current)
+
+* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 195,692 frames from New Game with an
+  erased cartridge, story 46 in 3107 (Lifeless Town, after the Iron Armor), life 130/150.
+  `node tools/pilot/continuous.mjs status` prints it. Every kept segment matched the ROM.
+* **Open blocker:** route fights with the Lifeless Town skeletons. A dry run to story 49
+  reached story 47 (3112) but took 9 to 11 per skeleton hit, 130 to 76 over 3112 and 3124,
+  over the 12% room budget. The lookahead in `clearRoom` (horizon 50 or 70) still takes hits
+  while the walk stops with skeletons already close. Next step: give the skeleton fight its
+  own tactic, as the Bronze and Iron Armors have (look at why the trial misses the reply,
+  as notes/pilot_2026-12-06.md did for the Armor), or route around them.
+* **Next:** after that, `GOAL=49 HEAL=4 NEAR=320 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`
+  toward bank 0012 (3154, story 49, Trinity Puzzle), 0013 (3238, story 53, before the
+  Count: `tools/pilot/tactics/` and `segments/lifeless-town-count.mjs` have its fight). Try
+  `--dry` first; it prints the keep-gate score without a ROM replay. A boss with no pilot
+  tactic: `boss.mjs` (SCENE, GOAL, NAME); the generic lookahead alone did not beat the Iron
+  Armor (it needs the Dark Trance phase), so check `tools/pilot/segments/` first.
+* **Uncommitted at hand-off:** none, unless the "Status at the end" line below says otherwise.
+* Probe generators (not committed) lived in `build/pilot/probe/`: `room.mjs` (map, lifts,
+  observe), `walk2.mjs` (navigate with a trace), `candle.mjs`, `sun.mjs`, `sensor.mjs`. Each
+  plays from the head with `advance` to a scene, then reports; run with `--dry`.
+
+## The driver
+
+`tools/pilot/continuous.mjs` keeps a chain of segments.
+
+* **State.** The chain head is the committed recipe
+  `tools/portcov/recipes/pilot-continuous.json`: one growing movie from power-on, battery
+  `{"erased": true}` (8 KiB of FF, both engines). `tools/pilot/continuous/chain.json` lists the
+  kept segments (frames, polls, start and end story/scene/life, play score, scripted damage,
+  healing policy, wall-clock seconds of play including search, and of ROM verification).
+  Nothing else carries state: `play` opens the pilot with `from` = the head movie, the port
+  replays it exactly (about 2,000 to 4,000 frames per second headless) and the segment's
+  generator continues from that frame. That replay is the checkpoint; resuming costs seconds.
+* **Keeping.** A segment is kept when its objective returns true, its score passes
+  `tools/pilot/standards.mjs` (or the segment's declared policy), and the ROM replay of the
+  whole movie matches the port at every input poll of the new segment (earlier polls were
+  checked when their segment was kept). The driver then appends an `expectedOutcome` review at
+  the closing poll (scene, story, player life), rewrites the recipe and appends to chain.json.
+  `--dry` runs a generator from the head without keeping anything (exploration probes).
+* **One growing recipe, not one per segment.** A segment can only start from power-on (no save
+  is loaded), so a per-segment recipe would repeat every earlier segment's input; the ledger
+  replays one ordinary run from New Game with a reviewed outcome at every segment boundary. The
+  cost is that `rebuild.py --only pilot-continuous` replays the whole movie (90 s for 74,000
+  frames).
+* **Goals from game state.** `tools/pilot/story.mjs` `advance` plays room by room toward the
+  scene whose script raises the story counter to its next value (tools/assets/story.py), routed
+  over `build/assets/stages.json` doors with their conditions evaluated now. The bank saves
+  (`tools/portcov/bank.json`) serve only as a map: when the next beat's room is done or its
+  setter cannot be reached, the door toward the next bank checkpoint's scene is preferred.
+  `tools/pilot/continuous/beat.mjs` is the generic segment (`GOAL=story [SCENE=] [HEAL=n]`);
+  boss rooms get their own segment module (`bronze-armor.mjs`).
+
+### General tactics added (not room scripts)
+
+| Capability | Where | First needed |
+|---|---|---|
+| Title, New Game, password prompt, name entry, intro | `untilControl` (menus.js policy `gameStart: 'new'`) | 6554 |
+| Evade an unbeatable scripted enemy until its timer | `lookaheadFight` with no target | Vanargand dream 6554 |
+| Take the items the beat room places (story item pickups) | `openItems` + `lib.collect` | 2698 solar fruit, story 4 |
+| Push blocks / break crates when a door has no path | `p.navigate(..., { allowPush, allowBreak })` | 2724, 2776 |
+| A shut door in a room with enemies (trap room) | clear the room with the lookahead, retry | 2744, story 12 to 14 |
+| Fight only what comes within 200 units of the route | `navigate stopIf` + lookahead, unnamed contact fight | 2731 spiders, 2789 ghouls |
+| Levers: crates with a toggle script | `observe` switches `kind: 'lever'`, `lib.hitAt`, wait for the script | 2782 iron grate |
+| Sweep the room for area triggers | `unwalked` cells, door boxes excluded | beat rooms |
+| Town and world maps | `lib.hub` + `lib.chooseHub`, least-visited entry first in a beat town | San Miguel 2553 |
+| Talk to each person, twice on a second visit | `lib.people` + `lib.interact` | San Miguel tour (10 facility flags + proc 2301's second talk) |
+| Spend level-up points as they come | `lib.spendStatPoints` | 2799 |
+| Scripted damage reported separately | `standards.sampleFrame(..., scripted)`: script control (gEngineFlags 0x200) or a message open | Lita's "shock therapy" |
+| Healing items only by a segment's declared policy, outside fights | `advance({ heal })`, counted in `healingItems` | after Lita |
+| Light a scripted Breakable (candlestick) with an owned lens carrying its state's flag | `breakerMeans` (tools/autopilot/breakers.py data) + `lightBreakable` (Quick Change, Solar Gun, `hitAt` from 2/1/3 cells) | 2984's B88C (Flame; story 36 to 38) |
+| Explore when the beat room wants a means the bags lack: open chests, least-visited doors, until the bags change | `explore` in `advance`, `closedChests` | Flame lens chest in 2999 |
+| Charge the gun: hold the sensor in light while a shot waits for energy, charge where the player's sun flag (0x10) shows | `needEnergy`, `p.setSun`, `lib.chargeEnergy` | 2973 street, for 2984's shot |
+
+## Take standards and where they were relaxed
+
+The take standards of `tools/pilot/standards.mjs` hold for every kept segment: room and fight
+damage at most 12% of max life, at least 75% of strikes connect, attack-area overlap at most 8%,
+no healing items. Two separations were added, and one per-segment policy:
+
+* **Scripted damage is not room damage.** Damage taken while a script holds the player
+  (gEngineFlags 0x200) or a message is open is counted as `scriptedDamage`, not against the room
+  budget. The case: in San Miguel, Lita's "shock therapy" scene sets Django's life to 1 as part of
+  the story (text 2928). No input can avoid it. The story-32 segment recorded 94 scripted damage:
+  that scene plus the life already lost before it.
+* **Healing items by declared policy.** After that scene the player stands at 1 life, so the
+  story-32 segment declares `heal: 4` (policy `{healingItems: 4}`). Between rooms and never in a
+  fight, when life is under half, the pilot uses an item from the pause menu. Three solar fruit
+  were used (43 to 95, then 1 to 53 to 105). Every later segment declares the same policy; none
+  has used an item since.
+* Damage accepted within the normal budget: 2 in 2731 (spider contact), 2 in 2789 (Ghoul
+  contact), 3 in the Bronze Armor fight (32/32 swings connected), 9 in 2973 (Lifeless Town
+  undead, 7% of 130).
+
+## Segments kept
+
+Each was played on the port, then the whole movie replayed on both engines; all match
+(strict portcov-v3 comparator, every poll from the segment start). Play seconds include the
+generator's searches; verify seconds are the port replay plus the mGBA replay.
+
+| Segment | Frames | Story | End scene | Room damage | Scripted | Heals | Play s | Verify s |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| new-game | 0 to 7,558 | 0 to 1 | 6554 | (unscored) | 0 | 0 | 3 | 7 |
+| dream-vanargand | to 17,962 | 1 to 2 | 2698 | 0 | 0 | 0 | 31 | 17 |
+| story-5-scene-2705 | to 20,656 | 2 to 5 | 2705 | 0 | 0 | 0 | 6 | 20 |
+| story-7 | to 24,142 | 5 to 7 | 2712 | 0 | 0 | 0 | 10 | 23 |
+| story-8 | to 27,845 | 7 to 9 | 2731 | 0 | 0 | 0 | 12 | 26 |
+| story-14 | to 41,078 | 9 to 14 | 2744 | 2 | 0 | 0 | 23 | 38 |
+| story-18 | to 47,087 | 14 to 18 | 2759 | 0 | 0 | 0 | 41 | 44 |
+| story-19-scene-2782 | to 52,405 | 18 to 19 | 2782 | 0 | 0 | 0 | 13 | 46 |
+| story-23 | to 57,375 | 19 to 23 | 2799 | 2 | 0 | 0 | 19 | 52 |
+| bronze-armor | to 61,052 | 23 to 24 | 2803 | 3 | 0 | 0 | 260 | 56 |
+| story-30 | to 76,956 | 24 to 30 | 2537 (world map) | 0 | 0 | 0 | 20 | 72 |
+| story-32 (HEAL=4) | to 145,957 | 30 to 33 | 2961 Lifeless Town | 0 | 94 | 3 | 53 | 136 |
+| story-40 (HEAL=4) | to 165,879 | 33 to 40 | 3011 | 9 | 0 | 0 | 117 | 183 |
+| story-43 (HEAL=4, NEAR=320) | to 176,823 | 40 to 43 | 3087 | 9 | 0 | 0 | 134 | 163 |
+| iron-armor (HEAL=4) | to 192,073 | 43 to 45 | 3095 | 0 (22/22 strikes) | 0 | 0 | 87 | 174 |
+| story-46 (HEAL=4, NEAR=320) | to 195,692 | 45 to 46 | 3107 | 0 | 0 | 0 | 50 | 177 |
+
+Totals: 195,692 frames (54 minutes of game time), story 0 to 46, 879 s of play and 1,234 s of
+verification. The story-32 segment is long because the first San Miguel tour visits every
+facility twice (55,000 scored frames of walking and talking).
+
+## Rates (measured at the story-43 head)
+
+* **Kept play:** 176,823 frames (49 game minutes), story 0 to 43, in about 2 h 45 min of
+  worker time (20:05 to 22:50 UTC, one worker, including every failed attempt and diagnosis).
+  That is about 64,000 kept frames per worker-hour.
+* **Wall-clock per 1,000 kept frames:** 56 s of worker time all-in. Machine time alone (play
+  plus ROM verification of kept segments) is 742 + 883 s, so 9.2 s per 1,000 frames; failed
+  attempts and `--dry` probes roughly double that.
+* **Tokens per 1,000 kept frames:** not metered in this session. Estimate: the session used
+  about two full context windows (one compaction), on the order of 400,000 fresh tokens plus
+  cached re-reads, so roughly 2,000 to 3,000 fresh tokens per 1,000 kept frames. Most went to
+  diagnosis (GCL reading, probes), not to play.
+* **Ordinary-play agreement:** `rebuild.py -j2 --entry-only --only pilot-continuous` on the
+  story-43 recipe: pass, ROM match, 3,584 symbol functions entered, 3,583 with ROM agreement
+  (290 s). `tools/pilot/newly_agreed.py`: **8 functions newly agreed in ordinary play**
+  compared with the committed coverage/ledger.tsv. 3 had no agreement before
+  (ProjectileEffect_DestroyManager, ProjectileEffect_OnColliderExpire, SlotRegistry_RemoveSprite)
+  and 5 move from staged to ordinary (PauseMenu_ReadDirectionRepeat,
+  InventoryGrid_UpdateStatPreview, Presentation_CommitListValues,
+  Presentation_UpdateAllocationSelection, MenuSelection_ProcessConfirmation). About **3 per
+  worker-hour**. This stretch is already well covered by the Autopilot and bank recipes, so the
+  ledger gain is small. The value of the run is that every frame is ordinary play from power-on.
+
+### Whole-game estimate
+
+The game runs to about story 192 (story.json). The Autopilot needed 732,000 frames to reach
+story 82; this run needed 177,000 for 43 (the first 43 values are shorter than later ones).
+
+* **Frames:** remaining 149 story values at 5,000 to 9,000 frames each, plus side trips: 0.8 to
+  1.5 million more frames, 1.0 to 1.7 million in all (4.5 to 8 hours of game time).
+* **Worker time:** at today's 64,000 kept frames per worker-hour, 13 to 25 more hours if
+  blockers keep their rate. Each new area brings 3 to 6 new blockers. About half of today's
+  time went to blockers, and the general tactics carry over, so the low end needs later areas
+  to reuse them. Boss rooms with existing pilot tactics (`tools/pilot/tactics/`) are quick;
+  bosses without one cost 1 to 2 hours each. **Range: 15 to 35 worker-hours** to the credits,
+  about 60 to 140 kept segments.
+* **Machine time:** verification replays the whole movie, so it grows with the head: at 1.5
+  million frames a segment's ROM check takes about 20 minutes. Past story 80 the driver
+  should check each new segment from the previous segment's verified end: an mGBA state saved
+  there, and the port resumed at the same poll. That is a one-time change to `replay`, which
+  today starts both engines at power-on. The ledger's own replay of the whole recipe stays a
+  power-on run.
+
+## Port and ROM differences met (not fixed; port/core untouched)
+
+* **Solar sensor change during a measurement.** Recipe: the story-40 attempt from the story-33
+  head (`GOAL=40 HEAL=4 beat.mjs`, with an immediate `p.setSun`). The sensor went from lux 232 to
+  64 at frame 158,503 while Django stood in 2984. First difference: tick 158,484 (frame 158,512),
+  field `sun` (gGameState+0x876, the level Solar_UpdateMeasurement stores): port 0x0A00, ROM 0.
+  The ROM's sensor converts over many timer interrupts (docs/SOLAR_SENSOR.md); the port reads the
+  new threshold at once, so the new level arrives earlier on the port. **Way around:**
+  `Pilot.setSunWhenIdle` holds a sensor change until gSolarEnabled is 0 (about 30 frames of each
+  room transition), so both engines start their next measurement with the same light.
+
+No bug in the original game was found in this stretch (docs/BUGS.md unchanged).
+
+## Blockers, ranked by how often they stopped play
+
+Counted as stops of a segment attempt (an attempt that ended without its objective, or failed
+the keep gate) from New Game to story 43, about 30 attempts in all.
+
+| Rank | Blocker | Stops | Where | Fixed by (general tactic) |
+|---:|---|---:|---|---|
+| 1 | A room puzzle the router cannot see: blocks, crates, a lever, a candle | 6 | 2724, 2776, 2782, 2984 | push/break retry; levers from crate toggle scripts; Breakables lit with a lens |
+| 2 | Routing that is right by scene but wrong by entrance or state: two doors into one scene, a locked door, a door shut by a trap | 6 | 2744, 3073/3078 (lifts), 3035 (Red Key) | trap-room clear; entrance blame (`otherEntrance`); key detour (locks.json) and `openKeyDoor` |
+| 3 | Fight damage over the 12% budget | 4 | 3028 skeletons, 2731 spiders, 3095 Iron Armor | route fights stop earlier (`NEAR=320`); unnamed contact fights; boss segments with the lookahead |
+| 4 | Story setters that need more than walking in: conversations, a second conversation, an item pickup in a room the objective fires in | 4 | San Miguel tour (10 facilities + proc 2301), 3087 key | talk to everyone twice; key detour |
+| 5 | Means the bags lack (a lens; gun energy with the sensor in shade) | 2 | Flame lens in 2999, energy for the 2984 shot | explore mode (chests); charge in a sunlit room |
+| 6 | Scripted damage and the healing it forces | 1 | Lita (San Miguel) | scripted damage reported apart; declared healing policy |
+| 7 | A port/ROM difference | 1 | sensor change in 2984 | change the sensor during a transition |
+| 8 | Ping-pong between two rooms with no progress | 2 | 2553/2537, 2973/2984 | idle stop after 40 new-scene arrivals; failures cleared on a story beat |
+
+Most stops were found in one attempt and fixed in one to three more; none needed a
+room-specific script except the boss segments, which are parameterized (`boss.mjs`).
