@@ -156,7 +156,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/PROGRESS_CI.md](../docs/PROGRESS_CI.md) | ROM-free progress reports | *#progress* | 13 |
 | [docs/PUSH20_2026-10-08.md](../docs/PUSH20_2026-10-08.md) | Matching push toward 20% code | *#matching* | 11 |
 | [docs/RAM.md](../docs/RAM.md) | RAM objects: the inventory and shared declarations | #tooling #matching #progress | 8 |
-| [docs/REGALLOC.md](../docs/REGALLOC.md) | Register allocation in agbcc, and how to steer it from C | *#matching #tooling* | 20 |
+| [docs/REGALLOC.md](../docs/REGALLOC.md) | Register allocation in agbcc, and how to steer it from C | *#matching #tooling* | 21 |
 | [docs/REPORT_SUBSYSTEMS.md](../docs/REPORT_SUBSYSTEMS.md) | Subsystem report organization | *#tooling #progress* | 10 |
 | [docs/RESEARCH_2026-10-12.md](../docs/RESEARCH_2026-10-12.md) | RESEARCH_2026-10-12.md |  | 28 |
 | [docs/RETROSPECTIVE_2026-10-08.md](../docs/RETROSPECTIVE_2026-10-08.md) | Boktai 3 matching run retrospective | *#matching #process* | 26 |
@@ -464,6 +464,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/named-actor-move-mode-round9.md](../notes/named-actor-move-mode-round9.md) | MovingPlatformActor_SetMoveModeFromScript | #matching #round9b #named-object | 0 |
 | [notes/named-object-create-round9.md](../notes/named-object-create-round9.md) | MovingPlatform_CreateFromScript | #matching #round9b #named-object | 1 |
 | [notes/naming-debt_2026-11-26.md](../notes/naming-debt_2026-11-26.md) | Source naming debt before the filename pass | *#scripts #inventory* | 10 |
+| [notes/naming_2026-12-06.md](../notes/naming_2026-12-06.md) | Naming pass, 2026-12-06 (wk-names) |  | 7 |
 | [notes/native-effect-profile-round9.md](../notes/native-effect-profile-round9.md) | ProjectileEffect_CreateFromProfile |  | 1 |
 | [notes/naturalize-pilot_2026-11-27.md](../notes/naturalize-pilot_2026-11-27.md) | Review baseline and the naturalize pilot (2026-11-27) | #process #phase3 #tooling #matching | 6 |
 | [notes/nav-mesh-route-round9.md](../notes/nav-mesh-route-round9.md) | NavMesh_FindRoute |  | 1 |
@@ -773,6 +774,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/unintended-behavior-catalog.md](../notes/unintended-behavior-catalog.md) | Boktai 3 unintended behavior catalog | #glitch #verification #clock #08228848 #08228928 | 6 |
 | [notes/unit-context-sensitivity_2026-11-16.md](../notes/unit-context-sensitivity_2026-11-16.md) | Functions that match alone but not inside a unit | #units #selector-macros #scene-actors | 7 |
 | [notes/unit-identities_2026-11-25.md](../notes/unit-identities_2026-11-25.md) | Unit identities from checkpoint replays | #actors #scene #assets #tooling | 85 |
+| [notes/volatile-scene-link-list_2026-12-06.md](../notes/volatile-scene-link-list_2026-12-06.md) | The volatile `gSceneLinkList` in the two TargetRegistry_Register* functions (2026-12-06) | #matching #compiler #alias #holdout | 10 |
 | [notes/volatile-typedef-scanner_2026-11-13.md](../notes/volatile-typedef-scanner_2026-11-13.md) | Volatile typedef detection in the concession scanner | #tooling #matching #progress | 2 |
 | [notes/w0.md](../notes/w0.md) | w0 notes | *#tooling* | 5 |
 | [notes/w1.md](../notes/w1.md) | w1 notes (range 0803CC90-0806FC64) |  | 2 |
