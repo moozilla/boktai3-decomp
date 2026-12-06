@@ -277,6 +277,117 @@
       "verifySeconds": 38,
       "coverage": 2209,
       "at": "2026-12-06T20:28:38.636Z"
+    },
+    {
+      "id": "story-18",
+      "title": "Story 18",
+      "params": {
+        "goal": 18,
+        "scene": null,
+        "clear": false
+      },
+      "startFrame": 41078,
+      "endFrame": 47087,
+      "startPoll": 41062,
+      "endPoll": 47071,
+      "from": {
+        "scene": 2744,
+        "story": 14,
+        "life": 48
+      },
+      "to": {
+        "scene": 2759,
+        "story": 18,
+        "life": 48,
+        "maxLife": 100
+      },
+      "score": {
+        "frames": 5911,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "rooms": [
+          [
+            2744,
+            0,
+            179
+          ],
+          [
+            2755,
+            0,
+            3552
+          ],
+          [
+            2759,
+            0,
+            2180
+          ]
+        ]
+      },
+      "playSeconds": 41,
+      "verifySeconds": 44,
+      "coverage": 2295,
+      "at": "2026-12-06T20:31:13.486Z"
+    },
+    {
+      "id": "story-19-scene-2782",
+      "title": "Story 19 in scene 2782",
+      "params": {
+        "goal": 19,
+        "scene": 2782,
+        "clear": false
+      },
+      "startFrame": 47087,
+      "endFrame": 52405,
+      "startPoll": 47071,
+      "endPoll": 52389,
+      "from": {
+        "scene": 2759,
+        "story": 18,
+        "life": 48
+      },
+      "to": {
+        "scene": 2782,
+        "story": 19,
+        "life": 48,
+        "maxLife": 100
+      },
+      "score": {
+        "frames": 5216,
+        "strikes": 6,
+        "connected": 6,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "rooms": [
+          [
+            2759,
+            0,
+            340
+          ],
+          [
+            2771,
+            0,
+            405
+          ],
+          [
+            2776,
+            0,
+            1549
+          ],
+          [
+            2782,
+            0,
+            2922
+          ]
+        ]
+      },
+      "playSeconds": 13,
+      "verifySeconds": 46,
+      "coverage": 2390,
+      "at": "2026-12-06T20:33:02.361Z"
     }
   ]
 }

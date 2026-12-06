@@ -111,12 +111,14 @@ export const nearest = (p, list = foes(p)) => {
 // Clear the room's enemies with the lookahead: an attack only when its trial
 // connects with no damage over the horizon, else wait or step clear.
 export function* clearRoom(p, { frames = 3600, horizon = 50, name = null, done = q => !foes(q).length, ...options } = {}) {
+  // name false: an incidental contact on the way, scored by the room only
+  // (no named fight whose objective must finish).
   const fight = name ?? `scene ${p.scene} enemies`;
-  p.beginFight(fight);
+  if (name !== false) p.beginFight(fight);
   const r = yield* lookaheadFight(p, { target: q => nearest(q), done, frames, horizon, commit: true,
     approach: q => { const t = nearest(q); return t && q.position ? toward(q.position, t) : null; },
     seek: { after: 60, frames: [8, 16] }, ...options });
-  p.endFight(r.done);
+  if (name !== false) p.endFight(r.done);
   return r.done;
 }
 
@@ -137,10 +139,13 @@ export const close = (p, range) => {
 
 export function* advance(p, { goal, rooms = 40, log = () => {}, fightFrames = 2400, clear = false, near = 200 } = {}) {
   const failed = new Set(), visited = new Set(), tried = new Set();
+  let storyAt = p.story, idle = 0;
   for (let room = 0; room < rooms; room++) {
     if (!(yield* untilControl(p, { log }))) { log({ stop: 'no control' }); return false; }
     if (goal(p)) return true;
     const scene = p.scene, beat = nextBeat(p.story);
+    if (p.story !== storyAt) { storyAt = p.story; idle = 0; }
+    if (++idle > 14) { log({ stop: 'no story progress in 14 rooms' }); return false; }
     visited.add(scene);
     log({ room: scene, story: p.story, beat, life: p.life });
     if (clear && foes(p).length) {
@@ -169,13 +174,13 @@ export function* advance(p, { goal, rooms = 40, log = () => {}, fightFrames = 24
     // fought with the lookahead until none is that close, then walk on.
     let r;
     for (let leg = 0; leg < 8; leg++) {
-      r = yield* p.navigate(door.box, { frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), stopIf: () => close(p, near).length > 0 });
+      r = yield* p.navigate(door.box, { frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`), stopIf: () => close(p, near).length > 0 });
       if (r.reached || p.scene !== scene || r.reason !== 'stopped') break;
-      const ok = yield* clearRoom(p, { frames: fightFrames, name: `scene ${scene} contact ${leg}`, done: q => !close(q, near + 120).length });
+      const ok = yield* clearRoom(p, { frames: fightFrames, name: false, done: q => !close(q, near + 120).length });
       log({ fought: ok, near: close(p, near + 120).map(e => [e.kind, e.life]), life: p.life });
       if (!ok) {
         // The fight found no safe opening: walk on without stopping.
-        r = yield* p.navigate(door.box, { frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`) });
+        r = yield* p.navigate(door.box, { frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`) });
         break;
       }
     }
