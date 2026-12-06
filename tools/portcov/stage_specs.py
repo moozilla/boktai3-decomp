@@ -502,7 +502,7 @@ def registry_steps(actors, extra=(), restore=True, movement=True):
         {'after': 60, 'block': [cmd(SCENE_ACTOR_RESET)], 'observe': [1, 30, 60]},
         {'after': 90, 'block': [cmd(SCENE_ACTOR_IDLE)], 'observe': [1, 30, 60]},
         {'after': 90, 'block': [store(0, cmdp(0xE019, a)), store(1, cmdp(0x6790, b)),   # TestScriptActorLiving/Present
-                                *([cmd(0x60FB, n=a, d=1), cmd(0x4E22, d=1)] if movement else []),
+                                *([cmd(0x60FB, n=a, d=int(movement)), cmd(0x4E22, d=int(movement))] if movement is not False else []),
                                 cmd(0xC1F2, n=b)],
          'observe': [1, 30, 60]},
         {'after': 90, 'block': msg(1, 0), 'observe': [1]},
@@ -526,9 +526,14 @@ SPECS['registry-ghoul'] = {
 SPECS['registry-ghosts'] = {
     'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 6440},
     'observer': 'staged-room-actors-v1',
-    'steps': registry_steps([(0x17, 40675), (0x17, 40674)], extra=[(6, 0), (7, 0), (7, 1)], restore=False),
+    'steps': registry_steps([(0x17, 40675), (0x17, 40674)], extra=[(6, 0), (7, 0), (7, 1)]),
     'tail': 300,
 }
+# Handler 0 on the Ghosts (RestoreActorDefaults -> ResetRouteAndColliders) calls
+# Path_GetPointPositionById with route ids 248 and 104 (never set by their init) in a room with
+# 5 routes: Path_GetDefinition returns NULL and Path_GetPointData reads NULL->pointOffset, the
+# BIOS open-bus halfword E55E on the GBA, so both Ghosts read their position at routes + E55E
+# (0203EC66). The port reads the same since the BIOS open-bus model (notes/port-differences-3).
 
 
 def registry_spec(checkpoint, actors, prefix=None, poll=None, extra=(), restore=True, settle=120, movement=True):
@@ -549,33 +554,25 @@ SPECS['registry-skeletons'] = registry_spec(       # Lifeless Town 3232, two Ske
 SPECS['registry-slimes'] = registry_spec('0047', [(22, 29334), (22, 29333), (22, 29332)])  # saved room 4587
 SPECS['registry-luns'] = registry_spec('0039', [(17, 40676), (17, 40666), (17, 40656)], extra=[(6, 0)])
 SPECS['registry-octopuses'] = registry_spec('0044', [(14, 56492), (14, 56482), (14, 56472)])
-# The Bat without the movement-mode setters (60FB/4E22): with them the port stops in
-# SceneActorState_InvokePrimaryPhaseCallback -> SceneActorBehavior_DispatchPrimaryOrEnterState2
-# -> Callback_InvokeActor on a NULL callback (poll 2450), the NULL-call class.
+# The Bat without the movement-mode setters (60FB/4E22). Both put a non-chase actor in a chase
+# state whose callback index is past the Bat's table: SceneActorBehavior_DispatchPrimaryOrEnterState2
+# calls 0000000C (mode 1) or 00000004 (mode 0), the BIOS's exception vectors. The ROM never polls
+# input again (mGBA's HLE BIOS reboots the cartridge some 25 times a frame); the port stops with
+# "call into the BIOS region" (tools/portcov/tests/bat_movement_crash.mjs).
 SPECS['registry-bat'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 0)], movement=False)
-# Not a recipe: the Crows of Pirate Island 4683 (category 19, ids 15497/15495/15494, prefix
-# pirate-island-guarded-skeleton-outcome at 3875) stop the port at the first target reset
-# (handler 5 mode 1, poll 4067): SceneActorTarget_ApplyResetCommand -> SceneActorRegistry_ResetRoute
-# -> ProximityVolume_TranslateBounds reads out of bounds (a NULL route, as for the Ghosts).
+SPECS['registry-bat-movement'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 0)])  # the crash
+# The Crows of Pirate Island 4683 (category 19, ids 15497/15495/15494, prefix
+# pirate-island-guarded-skeleton-outcome at 3875). Their target reset (handler 5) runs
+# SceneActorRegistry_ResetRoute -> ProximityVolume_TranslateBounds on group.route, which a Crow
+# does not have: FFFFFFFF, 003DAB64 and 00113024 (the same on both engines). The GBA drops the
+# stores (BIOS, unmapped); the port trapped on the halfword store at FFFFFFFF until accesses
+# were GBA-aligned and member offsets wrapped (port/core/align.py, notes/port-differences-3).
 _CROWS = [(19, 15497), (19, 15495), (19, 15494)]
-SPECS['registry-crows'] = {
-    'checkpoint': '0042', 'prefix': {'recipe': 'pirate-island-guarded-skeleton-outcome', 'poll': 3875},
-    'observer': 'staged-room-actors-v1', 'tail': 300, 'steps': [
-        {'block': actor_messages(_CROWS, 6, 0), 'observe': [1, 30, 60]},       # Crow_BeginScriptedAction
-        {'after': 120, 'block': actor_messages(_CROWS, 1, 0), 'observe': [1]},
-        {'after': 10, 'block': [cmd(0xC12A, k=19), store(2, cmdp(0xE019, 15497))], 'observe': [1, 30, 60]},
-    ]}
+SPECS['registry-crows'] = registry_spec('0042', _CROWS, 'pirate-island-guarded-skeleton-outcome', 3875,
+                                        extra=[(6, 0)])  # 6: Crow_BeginScriptedAction
 SPECS['registry-skeleton-variants'] = registry_spec(  # Pirate Island 4695: armed (7) and guard (6)
     '0042', [(7, 38642), (6, 43762)], 'pirate-island-guarded-skeleton-outcome', 4195, extra=[(6,), (7,), (8, 0), (8, 1)])
 SPECS['registry-vorn'] = registry_spec(           # White Forest 4095: Vorn and two Mummies
     '0032', [(25, 57418), (1, 33086), (1, 33085)], 'reachability-vorn-hidden-recovery', 4105)
 SPECS['registry-tentacle'] = registry_spec('0024', [(9, 7761)], 'pilot-ancient-tree-coffin', 2020)
 SPECS['registry-mimic'] = registry_spec('0042', [(10, 26411)], 'reachability-screamer-defeat', 2560)
-
-# Not staged on the Ghosts: restore inactive defaults (handler 0). RestoreActorDefaults ->
-# ResetRouteAndColliders calls Path_GetPointPositionById with the Ghosts' route ids 248 and 104
-# (never set by their init) in a room with 5 routes: Path_GetDefinition returns NULL and
-# Path_GetPointData reads NULL->pointOffset. The ROM reads the BIOS there, the port 0, so the
-# port puts Ghost 40675 at its room's first route point (x 5 cells) and the ROM at 0: the
-# first difference, poll 7012 of the earlier draft (notes/staged-frontier-3_2026-12-06.md).
-

@@ -109,3 +109,41 @@ int port_load_rom(const void *bytes, size_t length)
 }
 
 size_t port_rom_size(void) { return rom_length; }
+
+/* GBA BIOS open bus. Outside the BIOS a load from 00000000-00003FFF returns the
+ * last opcode the CPU fetched from the BIOS, at byte (address & 3) of that word:
+ * E25EF004 while an interrupt handler runs (the BIOS dispatcher jumped out of
+ * its `ldr pc` with `subs pc, lr, #4` prefetched), E55EC002 once the interrupt
+ * has returned through it, E3A02004 after a system call. mGBA models the same
+ * latch (src/gba/memory.c biosPrefetch, its HLE BIOS's .word E55EC002 and
+ * E3A02004 after the IRQ and SWI exits); the values were measured through NULL
+ * on the ROM (notes/port-differences-2_2026-12-06.md, -3_). The original reads
+ * through null and short wild pointers in rare paths (a route id past the
+ * room's table, a NULL gSTWIStatus), so the port keeps the whole 16 KiB region
+ * filled with the current latch word, rewritten when the latch changes. Stores
+ * there are dropped by the GBA; on the port one survives until the next
+ * change. The port's wasm stack starts at address 0 (--stack-first) and never
+ * grows down into this region. */
+static uint32_t bios_latch;
+static unsigned long bios_latch_changes;
+#if defined(__wasm__)
+static uint32_t *volatile bios_region; /* address 0, hidden from the optimizer */
+#endif
+
+void port_bios_open_bus(uint32_t word)
+{
+#if defined(__wasm__)
+    uint32_t *region = bios_region;
+    unsigned i;
+    if (word == bios_latch || !initialized) return;
+    bios_latch = word;
+    ++bios_latch_changes;
+    for (i = 0; i < PORT_BIOS_SIZE / 4; ++i) region[i] = word;
+#else
+    bios_latch = word;
+    ++bios_latch_changes;
+#endif
+}
+
+uint32_t port_bios_latch(void) { return bios_latch; }
+unsigned long port_bios_latch_changes(void) { return bios_latch_changes; }

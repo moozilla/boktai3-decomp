@@ -35,11 +35,11 @@ function read(memory, field) {
 const values = [];
 const capture = { capture(memory, tick) { values[tick] = layout.map(field => read(memory, field)); } };
 const functions = JSON.parse(fs.readFileSync(job.portcov.functions));
-let observer, fault;
+let observer, fault, fatal;
 const session = await openSession({
   wasm: job.portcov.wasm, save: job.save, time: source.time ?? clock, solar: source.initialSolar ?? lux,
   solarLog: source.solar ?? [], movie,
-  print: line => { if (line.startsWith('[fatal]')) fault ??= line; },
+  print: line => { if (line.startsWith('[fatal]')) fatal ??= line; },
   onBoot: () => { observer = monitor(session, functions, movie.length, null, source.commands ?? [], capture); },
 });
 try { session.run(function* () {}); } catch (error) { fault = String(error.stack || error); }
@@ -54,7 +54,7 @@ for (let tick = 0, start = 0; tick < obs.frames.length; tick++) {
   described.push(sample);
   start += size;
 }
-console.log(JSON.stringify({ polls: obs.frames.length, frames: session.frame, fault, error: obs.error ?? null,
+console.log(JSON.stringify({ polls: obs.frames.length, frames: session.frame, fault: fatal && fault ? `${fatal}\n${fault}` : fault ?? fatal, error: obs.error ?? null,
   staged: obs.staged ?? null, applied: obs.applied, timeline, fields: layout.map(f => f.name), values,
   samples: (job.describe ?? []).map(t => described[t < 0 ? described.length + t : t]),
   entered: coverage.firstTicks.map(([address, tick]) => [address.toString(16), tick]) }));
