@@ -116,3 +116,47 @@ by input only and match the ROM (rerun on this branch). The way to give the port
 ROM agreement is a staged-on-both recipe: the same GCL procedure through `covcall` on both
 engines with a `stageWitness`, as `tutorial-otenko-controller.json` does. The 43 `auto/*`
 runner errors are the scene-fixture outcome schema (another lane).
+
+### Port-only gap, measured from `coverage/ledger.tsv` (`03c887de90`)
+
+250 symbol functions are entered only by port-only recipes (7,930 entered, 7,680 with
+agreement). 228 of them are reached only through `actor/*` smoke scenarios; the largest
+single sources are `actor/E00D` Scene Palette Fade (13), `actor/DB8D` Sword (12),
+`actor/BD3D` Story Character (11), `actor/F41A` and `actor/80E2` Roaming Object (10 each),
+`actor/BEF5` Mimic (10). By category: effects 53, field objects 49, monsters 41, menus 37,
+scene actors 29, bosses 21, link 11, engine 6, player 2, libraries 1.
+
+* **Menus (8): redundant, no gap.** Every shop and book function they enter already has ROM
+  agreement elsewhere: the three shops by ordinary play (`shop-1929-equipment-trade`,
+  `reachability-item-shop-transactions`, `reachability-accessory-shop-move`), the books
+  staged on both (`monster-book-bestiary`, `forging-book-navigation`,
+  `collection-book-navigation`).
+* **Actors (186): runner limitation.** The scenario spawns the actor by running a
+  synthesized GCL block through `Script_RunBlock` (plus equipment pokes, a placement poke and
+  forced damage). The ROM harness can only call an existing procedure (`covcall`). Of the six
+  largest sources, only DB8D (Sword) is created by any script `chara` (procedures 1622 and
+  1623, with arguments); E00D, BD3D, F41A, 80E2 and BEF5 appear in no script `chara`
+  (`python3 tools/assets/gcx.py chara`), so they come from room data or C. Two ways to give
+  them ROM agreement: (a) a harness op that writes the same synthesized block into EWRAM on
+  both engines and runs it at the same poll (staged on both, with a command-omitted control),
+  or (b) ordinary-play routes to the rooms that place them (`coverage/FRONTIER.md` lane).
+* **Examples (4)**: forced solar gauge, injected structs, host `Script_Call` and typed script
+  variable writes; diagnostic by design.
+
+No port-only recipe can show a port difference until one of those exists; none was found.
+
+## 5. BIOS arithmetic
+
+The port's `Div`/`Mod`/`Sqrt`/`ArcTan`/`ArcTan2` (`port/hw/bios.c`) agree with libmgba 0.10.5
+on 80,560 cases (`port/tests/hw_mgba.c`, extended in this run with every ArcTan2 diagonal
+x = +-y over the full range and all vectors within +-300, where the BIOS's mixed `>=`/`>`
+octant tests could differ). Build note: the oracle segfaults when linked against the
+`~/git/mgba` checkout (API drift); `port/hw/build.py --mgba-rom baserom.gba` with the
+Homebrew libmgba passes.
+
+## Next steps
+
+1. A harness op for staged-on-both synthesized blocks (section 4a), owned with the ledger
+   lane; then rerun the 186 actor scenarios as staged-on-both recipes.
+2. Rerun `tools/port_fallthrough.py` and the gcx `{ command ... }` check after source changes;
+   a new finding whose result a caller or script tests gets a UBFIX like section 1.
