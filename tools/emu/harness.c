@@ -60,6 +60,7 @@
 //   covresult FIRST LAST observe the active forge Result Menu
 //   covhead FIRST LAST observe the Vanargand Head foreground sprite
 //   covpile FIRST LAST observe the outdoor Pile Driver sprite
+//   covtask FIRST LAST ID  observe the task with this ID in the 14 priority lists
 
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
@@ -238,6 +239,9 @@ static struct {
 	long head_first, head_last;
 	FILE* pile;
 	long pile_first, pile_last;
+	FILE* task;
+	long task_first, task_last;
+	unsigned task_id;
 	long polls;
 	enum CovStatus status;
 	struct CovCall {
@@ -559,6 +563,33 @@ static bool cov_pile_sprite(void) {
 	return fwrite(sample, 1, sizeof(sample), cov.pile) == sizeof(sample);
 }
 
+/* One task by ID, wherever it is linked (tools/portcov/measure.mjs projectTask):
+ * present, priority list, flags, update, destroy and address; zeros when no
+ * list holds it. A second task with the ID or a broken list is invalid. */
+#define COV_TASK_LISTS 0x03005280
+static bool cov_task(void) {
+	if (!cov.task || tick_total < cov.task_first || tick_total > cov.task_last) return true;
+	uint8_t sample[16] = {0};
+	for (unsigned list = 0; list < 14; ++list) {
+		uint32_t task = cov_word(COV_TASK_LISTS + list * 8), previous = 0;
+		for (unsigned length = 0; task; ++length) {
+			if (length == 1024 || !cov_ram(task, 0x18) || cov_word(task) != previous) return false;
+			if (core->rawRead16(core, task + 0x10, -1) == cov.task_id) {
+				if (sample[0]) return false;
+				sample[0] = 1;
+				sample[1] = list;
+				cov_write(sample + 2, core->rawRead16(core, task + 0x12, -1), 2);
+				cov_write(sample + 4, cov_word(task + 8), 4);
+				cov_write(sample + 8, cov_word(task + 12), 4);
+				cov_write(sample + 12, task, 4);
+			}
+			previous = task;
+			task = cov_word(task + 4);
+		}
+	}
+	return fwrite(sample, 1, sizeof(sample), cov.task) == sizeof(sample);
+}
+
 static void count_tick(void) {
 	if (cov.expected) {
 		if (cov.status) return;
@@ -567,7 +598,7 @@ static void count_tick(void) {
 		if (!size || fread(expected, 1, PORTCOV_HEADER, cov.expected) != PORTCOV_HEADER ||
 		    !(expected_size = cov_sample_size(expected)) ||
 		    fread(expected + PORTCOV_HEADER, 1, expected_size - PORTCOV_HEADER, cov.expected) != expected_size - PORTCOV_HEADER ||
-		    !cov_body() || !cov_warp() || !cov_result_menu() || !cov_head_foreground() || !cov_pile_sprite() ||
+		    !cov_body() || !cov_warp() || !cov_result_menu() || !cov_head_foreground() || !cov_pile_sprite() || !cov_task() ||
 		    fwrite(sample, 1, size, cov.observed) != size) {
 			cov.status = COV_ERROR;
 			return;
@@ -1088,6 +1119,18 @@ int main(int argc, char** argv) {
 			cov.pile = fopen(path, "wb");
 			if (!cov.pile) { perror("covpile"); return 1; }
 		}
+		else if (!strcmp(cmd, "covtask")) {
+			int end;
+			char path[1024];
+			if (!cov.expected || cov.task || tick_total ||
+			    sscanf(line, "%*s %ld %ld %u%n", &cov.task_first, &cov.task_last, &cov.task_id, &end) != 3 ||
+			    line[end + strspn(line + end, " \r\n\t")] || cov.task_first < 0 ||
+			    cov.task_last < cov.task_first || cov.task_last >= cov.polls ||
+			    !cov.task_id || cov.task_id > 0xFFFF) return 1;
+			snprintf(path, sizeof(path), "%s/staged-task.bin", outdir);
+			cov.task = fopen(path, "wb");
+			if (!cov.task) { perror("covtask"); return 1; }
+		}
 		else if (!strcmp(cmd, "tickdump")) {
 			// Ticks are decimal. Addresses, offsets and lengths are hex.
 			char path[1024], *rest = line;
@@ -1231,6 +1274,7 @@ int main(int argc, char** argv) {
 		if (cov.result && fclose(cov.result)) return 1;
 		if (cov.head && fclose(cov.head)) return 1;
 		if (cov.pile && fclose(cov.pile)) return 1;
+		if (cov.task && fclose(cov.task)) return 1;
 		printf("portcov-v3 %s %ld %u\n",
 		       cov.status == COV_COMPLETE ? "complete" : cov.status == COV_DIFFERENT ? "different" : "error",
 		       tick_total, cov.applied);

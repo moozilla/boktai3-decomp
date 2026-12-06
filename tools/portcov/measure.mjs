@@ -25,6 +25,7 @@ const STAGE_ICON = 0x0200011c, STAGE_ICON_UPDATE = 0x08055d75, STAGE_ICON_DESTRO
 const STAGE_ICON_REGIONS = [[0x3c, 1], [0x40, 1], [0x1ba, 2], [0x1c0, 4], [8, 8]];
 const STAGE_ICON_BYTES = 16;
 const inEwram = (addr, size) => addr >= 0x02000000 && addr + size <= 0x02040000;
+const TASK_LISTS = 0x03005280, TASK_BYTES = 16;
 
 function observes(review, field) {
   return review && (Object.hasOwn(review.before, field) || Object.hasOwn(review.after, field));
@@ -108,6 +109,43 @@ function projectPileDriverSprite(memory) {
 // One stage-witness field read from port memory at one poll, in the form checkWitness
 // compares (`before` supplies the scene body's id and mode). 'invalid' when the object
 // is present but fails its integrity checks; 'absent' when its owner does not exist.
+// Every linked task by ID: present, priority list, flags, update, destroy and
+// address (tools/emu/harness.c cov_task). Null when a list is broken.
+function taskCensus(memory) {
+  const word = address => memory.getUint32(address, true);
+  const census = new Map();
+  for (let list = 0; list < 14; list++) {
+    let previous = 0;
+    for (let task = word(TASK_LISTS + list * 8), length = 0; task; length++) {
+      if (length === 1024 || !inEwram(task, 0x18) || word(task) !== previous) return null;
+      const id = memory.getUint16(task + 0x10, true);
+      const sample = Buffer.alloc(TASK_BYTES);
+      sample[0] = 1;
+      sample[1] = list;
+      sample.writeUInt16LE(memory.getUint16(task + 0x12, true), 2);
+      sample.writeUInt32LE(word(task + 8), 4);
+      sample.writeUInt32LE(word(task + 12), 8);
+      sample.writeUInt32LE(task, 12);
+      census.set(id, census.has(id) ? null : sample);
+      previous = task;
+      task = word(task + 4);
+    }
+  }
+  return census;
+}
+
+function censusSample(census, id) {
+  const sample = census?.get(id);
+  return sample === undefined ? Buffer.alloc(TASK_BYTES) : sample;
+}
+
+export function describeTask(bytes, offset = 0) {
+  if (!bytes[offset]) return { present: 0 };
+  return { present: 1, list: bytes[offset + 1], flags: bytes.readUInt16LE(offset + 2),
+    update: bytes.readUInt32LE(offset + 4), destroy: bytes.readUInt32LE(offset + 8),
+    address: bytes.readUInt32LE(offset + 12) };
+}
+
 export function witnessValue(memory, key, before = {}) {
   if (key === 'storedEnergy') {
     const state = memory.getUint32(GAME_STATE_PTR, true);
@@ -280,7 +318,10 @@ function dispatch(session, memory, command) {
     : dispatchProcedure(session, memory, command);
 }
 
-export function monitor(session, functions, maxPolls, blocks, commands = [], outcome, review) {
+// options.tasks keeps each poll's task census so that `watchTask` can observe
+// a task from the poll before the block that created it; options.watch
+// observes a known task ID from a given poll (the command-omitted control).
+export function monitor(session, functions, maxPolls, blocks, commands = [], outcome, review, options = {}) {
   session.setCoverage(true, { firstTicks: true });
   let samples = Buffer.alloc(Math.min(maxPolls, 2048) * HEADER_BYTES), used = 0;
   const frames = [], scenes = new Map();
@@ -298,6 +339,8 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], out
   const resultMenu = observes(review, 'resultMenu') ? [] : undefined;
   const head = observes(review, 'headForeground') ? [] : undefined;
   const pileSprite = observes(review, 'pileDriverSprite') ? [] : undefined;
+  let taskWatch = options.watch ? { id: options.watch.id, first: options.watch.first, samples: [] } : null;
+  let lastCensus = null;
   session.g.on('TaskSystem_RunFrame', () => {
     schedulerPoll = pollPending ? frames.length : -1;
     pollPending = false;
@@ -381,6 +424,14 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], out
         else error ??= `Invalid Pile Driver projection at input poll ${frames.length}`;
       }
     }
+    const tick = frames.length;
+    if (options.tasks && !taskWatch) lastCensus = taskCensus(memory);
+    if (taskWatch && tick >= taskWatch.first) {
+      const census = taskCensus(memory);
+      const task = census && censusSample(census, taskWatch.id);
+      if (task) taskWatch.samples.push(task);
+      else error ??= `Invalid task lists or duplicate task ID at input poll ${tick}`;
+    }
     frames.push(session.frame);
     pollPending = true;
     schedulerPoll = -1;
@@ -388,6 +439,13 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], out
   });
   return {
     get dispatching() { return executing; },
+    // Observe the task with this ID from the poll before the current block on.
+    watchTask(id) {
+      if (taskWatch || !options.tasks || !frames.length) throw new Error('Task watch needs options.tasks, once');
+      if (!lastCensus) error ??= `Invalid task lists at input poll ${frames.length - 1}`;
+      const before = lastCensus && censusSample(lastCensus, id);
+      taskWatch = { id, first: frames.length - 1, samples: before ? [before] : [] };
+    },
     // Stage a block now, from a hook on the first scheduler entry after a poll.
     // The command joins the list the ROM replays, with the observed poll.
     stage(command) {
@@ -411,7 +469,8 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], out
         applied, staged, commands, error, gauge: gauge && Buffer.concat(gauge), fade: fade && Buffer.concat(fade),
         bodies: bodies && Buffer.concat(bodies), icons: icons && Buffer.concat(icons),
         warp: warp && Buffer.from(warp), resultMenu: resultMenu && Buffer.concat(resultMenu),
-        head: head && Buffer.concat(head), pileSprite: pileSprite && Buffer.concat(pileSprite) };
+        head: head && Buffer.concat(head), pileSprite: pileSprite && Buffer.concat(pileSprite),
+        task: taskWatch && { id: taskWatch.id, first: taskWatch.first, samples: Buffer.concat(taskWatch.samples) } };
     },
     coverage() {
       const hits = session.coverageTicks();
@@ -599,7 +658,7 @@ function checkWitness(observations, { beforeTick, closeTick, before, after }) {
   return outcome;
 }
 
-function scriptFor({ ticks, time, solar, solarLog, outcome, review }, commands, input, keys, mode) {
+function scriptFor({ ticks, time, solar, solarLog, outcome, review, taskWatch }, commands, input, keys, mode) {
   const lines = ['trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
     `fasttick ${input.toString(16)}`, `${PROJECTION} ${keys.length} ${mode}`,
     ...commands.map(({ afterTick, op, procedure, args = [], address, bytes }) => (op === 'runblock'
@@ -627,6 +686,7 @@ function scriptFor({ ticks, time, solar, solarLog, outcome, review }, commands, 
     lines.push(`covhead ${review.beforeTick} ${review.closeTick}`);
   if (observes(review, 'pileDriverSprite'))
     lines.push(`covpile ${review.beforeTick} ${review.closeTick}`);
+  if (taskWatch) lines.push(`covtask ${taskWatch.first} ${keys.length - 1} ${taskWatch.id}`);
   let start = 0;
   for (const [frame, value] of solarLog) {
     let stop = start;
@@ -643,6 +703,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
   const script = path.join(out, 'harness.txt');
   const dump = path.join(out, `${PROJECTION}.bin`);
   fs.rmSync(dump, { force: true });
+  fs.rmSync(path.join(out, 'staged-task.bin'), { force: true });
   if (mode === 'trace') replay.outcome?.clearRom(out);
   fs.writeFileSync(path.join(out, 'portcov-expected.bin'), observations.samples);
   fs.writeFileSync(script, scriptFor(replay, commands, observations.input, keys, mode));
@@ -673,7 +734,16 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
       [observations.head, 'head-foreground.bin', 'headForeground', HEAD_FOREGROUND_BYTES, headForegroundAt],
       [observations.pileSprite, 'pile-driver-sprite.bin', 'pileDriverSprite', PILE_SPRITE_BYTES, pileDriverSpriteAt],
     );
-    for (const [bytes, filename, field, size, describe, rowSize = size, rowOffset = 0] of supplemental) {
+    if (replay.taskWatch) {
+      const { task } = observations;
+      if (!task || task.id !== replay.taskWatch.id || task.first !== replay.taskWatch.first ||
+          task.samples.length !== (keys.length - task.first) * TASK_BYTES)
+        return reject('incomplete', 'Missing port task observations');
+      supplemental.push([task.samples, 'staged-task.bin', 'stagedTask', TASK_BYTES, describeTask, TASK_BYTES, 0,
+        task.first]);
+    }
+    for (const [bytes, filename, field, size, describe, rowSize = size, rowOffset = 0,
+      firstTick = replay.review?.beforeTick] of supplemental) {
       if (!bytes) continue;
       const observed = fs.readFileSync(path.join(out, filename));
       const rows = bytes.length / size;
@@ -681,7 +751,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
       for (let row = 0; row < rows; row++) {
         const offset = row * size, romOffset = row * rowSize + rowOffset;
         if (bytes.subarray(offset, offset + size).equals(observed.subarray(romOffset, romOffset + size))) continue;
-        const tick = replay.review.beforeTick + row;
+        const tick = firstTick + row;
         return reject('different', `${field} differs`, { tick, frame: observations.frames[tick],
           changes: { [field]: { port: describe(bytes, offset), rom: describe(observed, romOffset) } } });
       }

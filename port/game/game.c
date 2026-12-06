@@ -19,6 +19,39 @@ static int reset_pending;
 static uint32_t solar_level = 232; /* the hardware model's default: no sunlight */
 static uint8_t save_stage[HW_SAVE_MAX];
 
+#if defined(__wasm__)
+/* A load from the protected GBA BIOS region returns the last opcode fetched
+ * from the BIOS: E55EC002 once an interrupt has returned through it, E3A02004
+ * after a system call (mGBA's HLE BIOS, src/gba/bios.c and memory.c; the
+ * harness's peek reads E55EC002 at every sampled frame). The original reads
+ * through null pointers in rare paths: a scene actor without a home route
+ * reads its route point's node (address 4) and attributes (address 6).
+ *
+ * The port models the first two words only and rewrites them with the
+ * after-interrupt word at every interrupt return, so a null store there is
+ * dropped by the next one, as the GBA drops it at once. The after-call word
+ * is not modelled: the SDK calls (CpuSet, Div, ...) are port functions that
+ * do not pass through one place, so a null read right after one, before the
+ * next interrupt, sees E55EC002 where the GBA sees E3A02004. Beyond address 8 a null read still
+ * sees zero: the RFU stop-mode path reads gSTWIStatus->timerSelect (address
+ * 0A) through NULL during a soft reset and waits on that timer's counter. On
+ * the GBA the selected timer register is unmapped I/O, which reads as open
+ * bus; the port's hardware model reads it as zero, so a modelled timerSelect
+ * would wait forever (notes/ledger-rebuild-2_2026-12-06.md). The port's wasm
+ * stack starts at address 0 (--stack-first) and never grows down that far. */
+#define BIOS_AFTER_IRQ 0xE55EC002u
+static uint32_t *volatile bios_window; /* address 0, hidden from the optimizer */
+static void bios_open_bus(uint32_t word)
+{
+    uint32_t *window = bios_window;
+    window[0] = word;
+    window[1] = word;
+}
+#else
+#define BIOS_AFTER_IRQ 0u
+static void bios_open_bus(uint32_t word) { (void)word; }
+#endif
+
 static int invoke(void *context, uint32_t address)
 {
     (void)context;
@@ -26,6 +59,7 @@ static int invoke(void *context, uint32_t address)
         port_host_fatal("interrupt handler at unknown address", address);
         __builtin_trap();
     }
+    bios_open_bus(BIOS_AFTER_IRQ);
     return 0;
 }
 
