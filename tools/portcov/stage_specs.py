@@ -454,3 +454,63 @@ SPECS['script-selector'] = {
 # (port probe) no text passes the 24-glyph length check, so nothing observable changes and
 # only the wrapper is entered; a recipe needs a valid password text, which no shipped text is.
 
+
+# Scene actor registry messages (engine command 22FF `mesg`, Script_SendMessage): the registry
+# manager (EC2A, created by shipped scripts with name 0x3C77, its message id) delivers
+# [target, category, id, handler, args...] each tick (SceneActorRegistry_DispatchMessages);
+# target 3 calls the onMessage of the actor with that category and body id (its chara name),
+# which indexes the actor's command table (gUnk_086108B0; Skeleton gUnk_086060FC adds 6-8).
+REGISTRY = 0x3C77
+MESG = 0x22FF
+
+
+def actor_message(category, name, handler, *args):
+    """mesg 0x3C77 3 CATEGORY NAME HANDLER ARGS...: one command to one registry actor."""
+    return g.Cmd(MESG, [REGISTRY, 3, category, name, handler, *args])
+
+
+SCENE_ACTOR_RESET = 0x7659     # SceneActorRegistry_ResetCategoryControl (no shipped caller)
+SCENE_ACTOR_IDLE = 0x286B      # SceneActorRegistry_ResetEligibleCategoryState
+
+
+def actor_messages(actors, handler, *args):
+    return [actor_message(category, name, handler, *args) for category, name in actors]
+
+
+def registry_steps(actors, first=None):
+    """Registry messages and commands on live room monsters [(category, body id)], each checked
+    1 and 30 polls later through staged-room-actors-v1: hide (1), resume reset control (3,
+    the actor's onHidden recovery), target reset modes 1 and 0 (5), show (2), restore inactive
+    defaults (0), ResetCategoryControl (7659: Ghoul/Mummy/Golem routePhaseCallback, the
+    family's dying state) and ResetEligibleCategoryState (286B), the id queries and movement
+    mode setters, then hide and DefeatActorsFromScript (C12A -k category): health to 0."""
+    a = actors[0][1]
+    b = actors[-1][1]
+    category = actors[0][0]
+    msg = lambda h, *x: actor_messages(actors, h, *x)
+    return [
+        {'block': msg(1, 0), 'observe': [1]},
+        {'after': 40, 'block': msg(3, 0), 'observe': [1, 30]},
+        {'after': 150, 'block': msg(5, 1), 'observe': [1, 30]},
+        {'after': 150, 'block': msg(1, 0), 'observe': [1]},
+        {'after': 20, 'block': msg(5, 0), 'observe': [1, 30]},
+        {'after': 150, 'block': msg(1, 0), 'observe': [1]},
+        {'after': 20, 'block': msg(2, 0), 'observe': [1]},
+        {'after': 40, 'block': msg(1, 0) + msg(0), 'observe': [1]},
+        {'after': 60, 'block': [cmd(SCENE_ACTOR_RESET)], 'observe': [1, 30, 60]},
+        {'after': 90, 'block': [cmd(SCENE_ACTOR_IDLE)], 'observe': [1, 30, 60]},
+        {'after': 90, 'block': [store(0, cmdp(0xE019, a)), store(1, cmdp(0x6790, b)),   # TestScriptActorLiving/Present
+                                cmd(0x60FB, n=a, d=1), cmd(0x4E22, d=1), cmd(0xC1F2, n=b)],
+         'observe': [1, 30, 60]},
+        {'after': 90, 'block': msg(1, 0), 'observe': [1]},
+        {'after': 10, 'block': [cmd(0xC12A, k=category), store(2, cmdp(0xE019, a))], 'observe': [1, 30, 60, 120]},
+    ]
+
+
+# Two Mummies (category 1, ids 13220 and 13219, 120 HP) in Lifeless Town 3112, reached by the
+# ordinary play of reachability-coffin-trap-bounce from bank 0015 (cut at poll 1760).
+SPECS['registry-mummies'] = {
+    'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 1760},
+    'observer': 'staged-room-actors-v1', 'steps': registry_steps([(1, 13220), (1, 13219)]), 'tail': 300,
+}
+

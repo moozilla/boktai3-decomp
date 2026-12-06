@@ -47,17 +47,40 @@ def probe(save, movie, observer=OBSERVER, describe=()):
     return json.loads(out.stdout.strip().splitlines()[-1])
 
 
+def truncate_runs(runs, frames):
+    """The first `frames` frames of a [key, count] run list."""
+    out, left = [], frames
+    for key, count in runs:
+        if left <= 0:
+            break
+        out.append([key, min(count, left)])
+        left -= count
+    return out
+
+
 def build(name, spec):
     bank = {r['checkpoint']: r for r in json.loads((ROOT / 'tools/portcov/bank.json').read_text())}
     entry = bank[spec['checkpoint']]
     save = WORK / 'bank' / f'{spec["checkpoint"]}.sav'
     base = {'time': '2025-11-13T12:00:00Z', 'initialSolar': spec.get('solar', 232)}
-    # 1. Find the load poll: the saved scene with the player present.
-    idle = spec.get('settle', 120) + sum(step.get('after', 0) for step in spec['steps']) + 400
-    first = probe(save, {**base, 'keyRuns': CONTINUE + [[0, 700 + idle]]})
-    load = next(t for t, (_, scene, _s, presence, *_r) in enumerate(first['timeline'])
-                if scene == entry['scene'] and presence & 4)
-    tick = load + spec.get('settle', 120)
+    prefix = spec.get('prefix')
+    if prefix:
+        # Ordinary play first: an existing recipe's controller movie from the same bank save,
+        # cut at poll `poll` (e.g. after it walks into a room with monsters); the blocks run
+        # from there, with `input` (if any) starting at the cut.
+        source = json.loads((ROOT / 'tools/portcov/recipes' / f'{prefix["recipe"]}.json').read_text())
+        if source['save']['checkpoint'] != spec['checkpoint']:
+            raise ValueError(f'{name}: prefix recipe starts from another save')
+        base = {k: source[k] for k in ('time', 'initialSolar') if k in source}
+        first = probe(save, {**base, 'keyRuns': source['keyRuns']})
+        load = prefix['poll']
+    else:
+        # 1. Find the load poll: the saved scene with the player present.
+        idle = spec.get('settle', 120) + sum(step.get('after', 0) for step in spec['steps']) + 400
+        first = probe(save, {**base, 'keyRuns': CONTINUE + [[0, 700 + idle]]})
+        load = next(t for t, (_, scene, _s, presence, *_r) in enumerate(first['timeline'])
+                    if scene == entry['scene'] and presence & 4)
+    tick = load + spec.get('settle', 0 if prefix else 120)
     observer = spec.get('observer', OBSERVER)
     commands, address, checks = [], STAGE_BLOCKS, []
     for step in spec['steps']:
@@ -78,7 +101,13 @@ def build(name, spec):
     # Idle long enough for blocks scheduled after the input to run, then the tail.
     later = commands[-1]['afterTick'] - commands[spec.get('inputAfter', -1)]['afterTick']
     idle = max(0, later - sum(n for _, n in tail)) + spec.get('tail', 120)
-    keys = CONTINUE + [[0, last_frame + 2 - sum(n for _, n in CONTINUE)]] + tail + [[0, idle]]
+    if prefix:
+        cut = first['timeline'][stage][0] + 2
+        later = commands[-1]['afterTick'] - stage
+        keys = truncate_runs(source['keyRuns'], cut) + tail + [
+            [0, max(0, later - sum(n for _, n in tail)) + spec.get('tail', 120)]]
+    else:
+        keys = CONTINUE + [[0, last_frame + 2 - sum(n for _, n in CONTINUE)]] + tail + [[0, idle]]
     movie = {**base, 'keyRuns': keys, 'commands': commands}
     actors = spec.get('expect') == 'actors'
     describe = sorted(set([stage, *checks])) + [-1] if actors else ()
