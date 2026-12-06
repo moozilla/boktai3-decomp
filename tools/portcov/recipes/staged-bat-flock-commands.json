@@ -1,0 +1,385 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   732
+  ],
+  [
+   0,
+   200
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6a069906066f28066f28006a0699060634e5069570006d15069906061af40696705a7001b805010001014e0d0000"
+  },
+  {
+   "afterTick": 1579,
+   "op": "runblock",
+   "address": 33799216,
+   "bytes": "6d2c45b70306d0dd546e019570526bcb5266c15261c15d157001800601000101860cfd016400019001c10140000000"
+  },
+  {
+   "afterTick": 1759,
+   "op": "runblock",
+   "address": 33799264,
+   "bytes": "6d2c45b70306d0dd546e019570526bcb5266c15261c25d157001800601640101860cfd019001016400018000c10000"
+  },
+  {
+   "afterTick": 1939,
+   "op": "runblock",
+   "address": 33799312,
+   "bytes": "6d2a45b70306d0dd546e019570526bcb5266c15261cc5d137001480701640101860c015a00012c01f3c1c10000"
+  },
+  {
+   "afterTick": 2119,
+   "op": "runblock",
+   "address": 33799360,
+   "bytes": "6d2445b70306d0dd546e019570526bcb5266c15261c35d0d70019670017800c1c1c1c1c1c10000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-bat-flock-v1",
+  "samples": [
+   {
+    "tick": 1519,
+    "scene": 5846,
+    "flock": 0,
+    "flockActive": 0,
+    "flockTimer": 0,
+    "flockPalette": 0,
+    "flockActorId": 0,
+    "originX": 0,
+    "originZ": 0,
+    "batState": 0,
+    "batX": 0,
+    "batZ": 0
+   },
+   {
+    "tick": 1520,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 0,
+    "flockTimer": 0,
+    "flockPalette": 0,
+    "flockActorId": 0,
+    "originX": 0,
+    "originZ": 0,
+    "batState": 0,
+    "batX": 0,
+    "batZ": 0
+   },
+   {
+    "tick": 1549,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 0,
+    "flockTimer": 0,
+    "flockPalette": 0,
+    "flockActorId": 0,
+    "originX": 0,
+    "originZ": 0,
+    "batState": 0,
+    "batX": 0,
+    "batZ": 0
+   },
+   {
+    "tick": 1580,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 0,
+    "flockTimer": 0,
+    "flockPalette": 0,
+    "flockActorId": 0,
+    "originX": 0,
+    "originZ": 0,
+    "batState": 0,
+    "batX": 0,
+    "batZ": 0
+   },
+   {
+    "tick": 1609,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 29,
+    "flockPalette": 34,
+    "flockActorId": 0,
+    "originX": 1664,
+    "originZ": 3206,
+    "batState": 2,
+    "batX": 1964,
+    "batZ": 3030
+   },
+   {
+    "tick": 1639,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 59,
+    "flockPalette": 4,
+    "flockActorId": 0,
+    "originX": 1664,
+    "originZ": 3206,
+    "batState": 2,
+    "batX": 1964,
+    "batZ": 3030
+   },
+   {
+    "tick": 1699,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 119,
+    "flockPalette": 0,
+    "flockActorId": 0,
+    "originX": 1664,
+    "originZ": 3206,
+    "batState": 2,
+    "batX": 1692,
+    "batZ": 3357
+   },
+   {
+    "tick": 1760,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 180,
+    "flockPalette": 0,
+    "flockActorId": 0,
+    "originX": 1664,
+    "originZ": 3206,
+    "batState": 2,
+    "batX": 1692,
+    "batZ": 3357
+   },
+   {
+    "tick": 1789,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 29,
+    "flockPalette": 34,
+    "flockActorId": 0,
+    "originX": 1664,
+    "originZ": 3206,
+    "batState": 2,
+    "batX": 1724,
+    "batZ": 3354
+   },
+   {
+    "tick": 1819,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 59,
+    "flockPalette": 4,
+    "flockActorId": 0,
+    "originX": 1664,
+    "originZ": 3206,
+    "batState": 2,
+    "batX": 1724,
+    "batZ": 3354
+   },
+   {
+    "tick": 1879,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 119,
+    "flockPalette": 0,
+    "flockActorId": 0,
+    "originX": 1664,
+    "originZ": 3206,
+    "batState": 2,
+    "batX": 1585,
+    "batZ": 2913
+   },
+   {
+    "tick": 1940,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 180,
+    "flockPalette": 0,
+    "flockActorId": 0,
+    "originX": 1664,
+    "originZ": 3206,
+    "batState": 2,
+    "batX": 1585,
+    "batZ": 2913
+   },
+   {
+    "tick": 1969,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 29,
+    "flockPalette": 0,
+    "flockActorId": 0,
+    "originX": 1864,
+    "originZ": 3206,
+    "batState": 7,
+    "batX": 1654,
+    "batZ": 2960
+   },
+   {
+    "tick": 1999,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 59,
+    "flockPalette": 0,
+    "flockActorId": 0,
+    "originX": 1864,
+    "originZ": 3206,
+    "batState": 7,
+    "batX": 1684,
+    "batZ": 3050
+   },
+   {
+    "tick": 2059,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 119,
+    "flockPalette": 0,
+    "flockActorId": 0,
+    "originX": 1864,
+    "originZ": 3206,
+    "batState": 8,
+    "batX": 1699,
+    "batZ": 3095
+   },
+   {
+    "tick": 2120,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 180,
+    "flockPalette": 0,
+    "flockActorId": 0,
+    "originX": 1864,
+    "originZ": 3206,
+    "batState": 8,
+    "batX": 1699,
+    "batZ": 3095
+   },
+   {
+    "tick": 2149,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 29,
+    "flockPalette": 0,
+    "flockActorId": 28822,
+    "originX": 1864,
+    "originZ": 3206,
+    "batState": 4,
+    "batX": 1464,
+    "batZ": 1613
+   },
+   {
+    "tick": 2179,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 59,
+    "flockPalette": 0,
+    "flockActorId": 28822,
+    "originX": 1864,
+    "originZ": 3206,
+    "batState": 4,
+    "batX": 1079,
+    "batZ": 2660
+   },
+   {
+    "tick": 2239,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 119,
+    "flockPalette": 0,
+    "flockActorId": 28822,
+    "originX": 1864,
+    "originZ": 3206,
+    "batState": 4,
+    "batX": 979,
+    "batZ": 1938
+   },
+   {
+    "tick": 2320,
+    "scene": 5846,
+    "flock": 1,
+    "flockActive": 1,
+    "flockTimer": 200,
+    "flockPalette": 0,
+    "flockActorId": 28822,
+    "originX": 1864,
+    "originZ": 3206,
+    "batState": 4,
+    "batX": 1843,
+    "batZ": 4285
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

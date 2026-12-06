@@ -1,0 +1,225 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   282
+  ],
+  [
+   0,
+   120
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6a069906064c79065fe70000"
+  },
+  {
+   "afterTick": 1549,
+   "op": "runblock",
+   "address": 33799180,
+   "bytes": "6d1545b703069316577001b20601860c5272c85266c20000"
+  },
+  {
+   "afterTick": 1589,
+   "op": "runblock",
+   "address": 33799204,
+   "bytes": "6d1345b7030622145b610979a60000097aa600000000"
+  },
+  {
+   "afterTick": 1629,
+   "op": "runblock",
+   "address": 33799228,
+   "bytes": "6d0e45b70306b6ad56610979a600000000"
+  },
+  {
+   "afterTick": 1669,
+   "op": "runblock",
+   "address": 33799248,
+   "bytes": "6745b70306ec790000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-scene-stimulus-v1",
+  "samples": [
+   {
+    "tick": 1519,
+    "scene": 5846,
+    "stimulusX": 0,
+    "stimulusId": -1,
+    "exclusion0": 0,
+    "exclusion13": 0,
+    "exclusion14": 0,
+    "exclusion15": 0
+   },
+   {
+    "tick": 1520,
+    "scene": 5846,
+    "stimulusX": 0,
+    "stimulusId": 0,
+    "exclusion0": 0,
+    "exclusion13": 0,
+    "exclusion14": 0,
+    "exclusion15": 0
+   },
+   {
+    "tick": 1550,
+    "scene": 5846,
+    "stimulusX": 1714,
+    "stimulusId": 7,
+    "exclusion0": 0,
+    "exclusion13": 0,
+    "exclusion14": 0,
+    "exclusion15": 0
+   },
+   {
+    "tick": 1551,
+    "scene": 5846,
+    "stimulusX": 1714,
+    "stimulusId": -1,
+    "exclusion0": 0,
+    "exclusion13": 0,
+    "exclusion14": 0,
+    "exclusion15": 0
+   },
+   {
+    "tick": 1579,
+    "scene": 5846,
+    "stimulusX": 1714,
+    "stimulusId": -1,
+    "exclusion0": 0,
+    "exclusion13": 0,
+    "exclusion14": 0,
+    "exclusion15": 0
+   },
+   {
+    "tick": 1590,
+    "scene": 5846,
+    "stimulusX": 1714,
+    "stimulusId": -1,
+    "exclusion0": 0,
+    "exclusion13": 0,
+    "exclusion14": 42618,
+    "exclusion15": 42617
+   },
+   {
+    "tick": 1619,
+    "scene": 5846,
+    "stimulusX": 1714,
+    "stimulusId": -1,
+    "exclusion0": 0,
+    "exclusion13": 0,
+    "exclusion14": 42618,
+    "exclusion15": 42617
+   },
+   {
+    "tick": 1630,
+    "scene": 5846,
+    "stimulusX": 1714,
+    "stimulusId": -1,
+    "exclusion0": 0,
+    "exclusion13": 0,
+    "exclusion14": 42618,
+    "exclusion15": 0
+   },
+   {
+    "tick": 1659,
+    "scene": 5846,
+    "stimulusX": 1714,
+    "stimulusId": -1,
+    "exclusion0": 0,
+    "exclusion13": 0,
+    "exclusion14": 42618,
+    "exclusion15": 0
+   },
+   {
+    "tick": 1670,
+    "scene": 5846,
+    "stimulusX": 1714,
+    "stimulusId": -1,
+    "exclusion0": 0,
+    "exclusion13": 0,
+    "exclusion14": 0,
+    "exclusion15": 0
+   },
+   {
+    "tick": 1699,
+    "scene": 5846,
+    "stimulusX": 1714,
+    "stimulusId": -1,
+    "exclusion0": 0,
+    "exclusion13": 0,
+    "exclusion14": 0,
+    "exclusion15": 0
+   },
+   {
+    "tick": 1790,
+    "scene": 5846,
+    "stimulusX": 1714,
+    "stimulusId": -1,
+    "exclusion0": 0,
+    "exclusion13": 0,
+    "exclusion14": 0,
+    "exclusion15": 0
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

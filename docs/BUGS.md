@@ -70,6 +70,7 @@ a real console.
 | D3 | 750 functions never called | | dead code | no | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
+| L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
 
 ## Undefined return values
 
@@ -400,7 +401,9 @@ E534, and even a created flock could not be commanded: `BatFlockBats_DispatchCom
 (0801037C) handles kind-10 scene messages of types 0, 1, 2 and 11, while the 122 kind-10
 messages in the shipped event scripts use types 6-13 except 11, and no C code sends kind 10.
 So `BatFlockBats_StartStraightAdvance`, `BatFlockBats_StartLaunch`, `BatFlockBats_StartConvergence`
-and `BatFlockBats_StartActorChase` cannot run. Cut content, likely. Sources:
+and `BatFlockBats_StartActorChase` cannot run. Cut content, likely. They do work when staged:
+`auto/staged-bat-flock-commands` sends the four types as kind-10 messages through DDD0 and both
+engines run every flock state. Sources:
 `notes/staged-frontier_2026-12-06.md`, `notes/staged-frontier-2_2026-12-06.md`.
 
 ### D2. `TextSequence_OnDestroy` (081D7290): unreachable phase
@@ -439,6 +442,23 @@ Calls `Path_SnapToNearestPoint` (0821EA04) with three arguments where it takes f
 over from `Hresvelgr_GetTravelTarget`. The callee never reads it (inferred from its C), so
 nothing happens.
 
+### L3. `SceneStimulus_FindExclusionRegionSlot` (0822B9E4): exclusion box slot 0 is never used
+
+* **Code.** It scans the 16 exclusion box ids of the scene stimulus table, returns the index of
+  a match, or else `-free`, where `free` is the last empty slot seen (16 when none). Callers treat
+  a negative result as "absent, store at `-result`" (`SceneStimulus_AddExclusionRegionsFromScript`,
+  0822BA10) and a non-negative one as "found here" (`SceneStimulus_RemoveExclusionRegionsFromScript`,
+  0822BA58). Empty slots are handed out from 15 down; when slot 0 is the only empty one the result
+  is `-0 = 0`, read as "found at 0", so the id is silently not added: the table holds 15 boxes,
+  not 16. Because slot 0 stays 0, the `-16` path (a store one word past the 216-byte task, into
+  the next heap block) cannot happen.
+* **GBA (verified, partly).** `auto/staged-scene-stimulus` adds 42617 and 42618 (procedures
+  5753/5775's ids): they land in slots 15 and 14 on both engines. The 15-entry limit is inferred
+  from the code, not run.
+* **Reachable.** Unknown: shipped scripts add one id per call (procedures 5753 and 5775); whether
+  any room ever accumulates 15 is not established. **Potential.** None known (a sixteenth
+  exclusion box would be ignored).
+
 ## Checked, not bugs
 
 * `Time_CalculateModifiedJulianDate` (08229468) and the wireless trade menu
@@ -456,3 +476,9 @@ nothing happens.
 * Bank saves 0041, 0053, 0057 and 0068 that stay black after Continue: the ROM does the same with
   those batteries; a property of the savestate bank, not of the game (pilot note, branch
   `claude/wk-pilot-d`).
+* Vanargand head motion modes (`VanargandHead_SetMotionMode`, table `gUnk_08613DA8`): no shipped
+  GCL issues script command 0xD826 (the head is always created with `-i 1`; scripts send it
+  commands 58, 61, 62 and 63), but `CoffinBike_StopWithMessage` (08119F9C) sends command 65 to
+  receiver 0x7c56, and `VanargandHead_DispatchPendingCommands` case 65 calls
+  `VanargandHead_SetMotionMode(actor, 0)`. The mode table is reached in shipped play, so its
+  unentered phases are not dead code; they need longer play (note `staged-frontier-7`).

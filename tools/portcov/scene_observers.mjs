@@ -506,6 +506,98 @@ export const sceneObservers = {
     ...[['managerMinuteChanged', 0x20], ['managerPreviousMinute', 0x21], ['managerHour', 0x22], ['managerMinute', 0x23], ['managerWeather', 0x24]].map(([name, off]) => (
       { name, chain: [0x02000480, off], bytes: 1, read: 'readUInt8' })),
   ],
+  // Script combat tasks fought with the sword (stage_specs.py 'defeat-*'): the defeat counters
+  // their RecordDefeat/HandleDefeat functions raise when the player's hit killed them (gGameState
+  // +0x87C and +0x538; +0x574 and +0x576 by body kind), and each task live by destroy callback
+  // (list 8) with its health where the struct names one (staged_outcomes.json task watches).
+  'staged-combat-defeats-v1': [
+    scene,
+    ...[['kills', 0x87c], ['kills538', 0x538], ['kills574', 0x574], ['kills576', 0x576]].map(([name, offset]) => (
+      { name, offset, bytes: 2, read: 'readUInt16LE' })),
+    ...[['plasmaCannon', 0x0820f824, 0x126], ['dragonPuppy', 0x0820b7d4, 0x126], ['garmrStatue', 0x08208bd8, 0x132],
+      ['muspellHead', 0x08202120, 0x17c], ['poisonHand', 0x0820e718, 0x136], ['vulcanCannon', 0x082079f4, null],
+      ['statue', 0x08204224, null]].flatMap(([name, destroy, health]) => [
+      { name, taskCount: [8, destroy], bytes: 1, read: 'readUInt8' },
+      ...(health === null ? [] : [{ name: `${name}Health`, task: [8, destroy], offset: health, bytes: 2, read: 'readInt16LE' }]),
+    ]),
+  ],
+  // More combat objects fought with the sword (stage_specs.py 'fight-*'): the defeat counters
+  // (gGameState +0x87C, +0x538), the Screamer (84CF, list 8, Screamer_Destroy; update callback
+  // +0x1b0, scream phase +0x1d6), the Ooze (DA0E, list 8, Ooze_Destroy; x/z +0x3c/+0x40) and
+  // the loot deposit pool (F1F9, list 10, LootDepositCallbackPool_DestroyEntries; active member
+  // mask +0x62c).
+  'staged-field-combat-v1': [
+    scene,
+    ...[['kills', 0x87c], ['kills538', 0x538]].map(([name, offset]) => ({ name, offset, bytes: 2, read: 'readUInt16LE' })),
+    { name: 'screamer', taskCount: [8, 0x0820ccf4], bytes: 1, read: 'readUInt8' },
+    { name: 'screamerUpdate', task: [8, 0x0820ccf4], offset: 0x1b0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'screamerPhase', task: [8, 0x0820ccf4], offset: 0x1d6, bytes: 2, read: 'readInt16LE' },
+    { name: 'ooze', taskCount: [8, 0x0820608c], bytes: 1, read: 'readUInt8' },
+    { name: 'oozeX', task: [8, 0x0820608c], offset: 0x3c, bytes: 2, read: 'readInt16LE' },
+    { name: 'oozeZ', task: [8, 0x0820608c], offset: 0x40, bytes: 2, read: 'readInt16LE' },
+    { name: 'lootPool', taskCount: [10, 0x08104de8], bytes: 1, read: 'readUInt8' },
+    { name: 'lootMask', task: [10, 0x08104de8], offset: 0x62c, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The bat flock (E534, list 11, BatFlock destroy 080110E8; struct GroupObjects): active flag
+  // (+0x18), command timer (+0x1c), palette fade (+0xca5), chased body id (+0xca6), origin x/z
+  // (+0xccc/+0xcd0), and its first bat (pieces +0x24): state (+0x25) and x/z (+0x34/+0x38).
+  'staged-bat-flock-v1': [
+    scene,
+    { name: 'flock', taskCount: [11, 0x080110e8], bytes: 1, read: 'readUInt8' },
+    ...[['flockActive', 0x18, 4, 'readUInt32LE'], ['flockTimer', 0x1c, 4, 'readUInt32LE'],
+      ['flockPalette', 0xca5, 1, 'readInt8'], ['flockActorId', 0xca6, 2, 'readUInt16LE'],
+      ['originX', 0xccc, 2, 'readInt16LE'], ['originZ', 0xcd0, 2, 'readInt16LE'],
+      ['batState', 0x25, 1, 'readUInt8'], ['batX', 0x34, 2, 'readInt16LE'], ['batZ', 0x38, 2, 'readInt16LE']].map(
+      ([name, offset, bytes, read]) => ({ name, task: [11, 0x080110e8], offset, bytes, read })),
+  ],
+  // The pop-in sprite (F3E4, list 8, PopInSprite_OnTaskDestroy; struct ContactImpactEffect):
+  // sprite flags (+0x34, bit 0 hidden), scale (+0x3c), update callback (+0xf4) and its timer (+0xf8).
+  'staged-pop-in-sprite-v1': [
+    scene,
+    { name: 'popIn', taskCount: [8, 0x081c3fa4], bytes: 1, read: 'readUInt8' },
+    ...[['popInFlags', 0x34, 4, 'readUInt32LE'], ['popInScale', 0x3c, 1, 'readUInt8'],
+      ['popInUpdate', 0xf4, 4, 'readUInt32LE'], ['popInTimer', 0xf8, 4, 'readInt32LE']].map(
+      ([name, offset, bytes, read]) => ({ name, task: [8, 0x081c3fa4], offset, bytes, read })),
+  ],
+  // The scene stimulus table (gSceneStimulusState 030025FC, struct SceneStimulusState): the first
+  // stimulus slot's x and id (+0x18, +0x20; id -1 is free) and the exclusion box ids 0, 13, 14
+  // and 15 (+0x98 + 4n; FindExclusionRegionSlot hands out the last free slot first).
+  'staged-scene-stimulus-v1': [
+    scene,
+    { name: 'stimulusX', chain: [0x030025fc, 0x18], bytes: 2, read: 'readInt16LE' },
+    { name: 'stimulusId', chain: [0x030025fc, 0x20], bytes: 2, read: 'readInt16LE' },
+    ...[0, 13, 14, 15].map(n => ({ name: `exclusion${n}`, chain: [0x030025fc, 0x98 + 4 * n], bytes: 4, read: 'readInt32LE' })),
+  ],
+  // The name entry screen (2687, list 11, NameEntry_Destroy): selected key (+0x34c), name
+  // length (+0x350) and state (+0x364).
+  'staged-name-entry-v1': [
+    scene,
+    { name: 'nameEntry', taskCount: [11, 0x081de078], bytes: 1, read: 'readUInt8' },
+    ...[['selection', 0x34c, 4, 'readInt32LE'], ['position', 0x350, 4, 'readInt32LE'], ['state', 0x364, 2, 'readInt16LE']].map(
+      ([name, offset, bytes, read]) => ({ name, task: [11, 0x081de078], offset, bytes, read })),
+  ],
+  // The wireless peer panel (9284, list 11, destroy 08037B6C): menu state (+0x19) and the
+  // state's frame timer (+0x20), which its state handlers count and test (the cancel state asks
+  // Wireless_IsSessionActive once the timer passes 15).
+  'staged-peer-panel-v1': [
+    scene,
+    { name: 'peerPanel', taskCount: [11, 0x08037b6c], bytes: 1, read: 'readUInt8' },
+    { name: 'peerState', task: [11, 0x08037b6c], offset: 0x19, bytes: 1, read: 'readUInt8' },
+    { name: 'peerTimer', task: [11, 0x08037b6c], offset: 0x20, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The numeric overlay (95F8, list 9, NumericOverlay_Destroy): its update draws the sun
+  // clock's hours and minutes into BG0's map (gBgRecords[0] 03004C30: width +0x18, map +0x2c)
+  // at row 15, which its creator leaves alone (it clears rows 0-14): the label tile at column 4
+  // and the hour and minute tens digits at columns 16 and 22 (map + x + 2 * width * y).
+  'staged-numeric-overlay-v1': [
+    scene,
+    { name: 'overlay', taskCount: [9, 0x0800f6ec], bytes: 1, read: 'readUInt8' },
+    { name: 'bgWidth', at: 0x03004c48, bytes: 2, read: 'readInt16LE' },
+    { name: 'bgMap', at: 0x03004c5c, bytes: 4, read: 'readUInt32LE' },
+    // Width 16 in the quiet room (bank 0063): row 15 starts 480 entries in.
+    ...[['labelTile', 4], ['hourTile', 16], ['minuteTile', 22]].map(([name, x]) => (
+      { name, chain: [0x03004c5c, 2 * (x + 480)], bytes: 2, read: 'readUInt16LE' })),
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [
