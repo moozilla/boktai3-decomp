@@ -1,0 +1,108 @@
+import secondPhase from './nidhoggr-deck-second-phase.mjs';
+import defeat from './nidhoggr-deck-defeat.mjs';
+import { lookaheadFight } from '../tactics/lookahead.mjs';
+
+const bossAddress = 0x0200e9d4;
+
+// Leave one weak point alive and get back to the deck before the bridge
+// retracts: Nidhoggr_UpdateTimedAttackSequence then flies the ship past in
+// background mode 1 (behavior 10, Nidhoggr_UpdateEffectAttack) and returns
+// (behavior 11) with the bridge down again.
+export default {
+  id: 'nidhoggr-deck-flyby',
+  title: 'Nidhoggr - outlast the fly-by',
+  save: secondPhase.save,
+  rawBattery: true,
+  witnesses: defeat.witnesses.concat([
+    { name: 'deck Nidhoggr mode, state and background', address: bossAddress + 0x7249, size: 3 },
+  ]),
+  *play(p) {
+    if (!(yield* secondPhase.play(p, { continuous: false }))) return false;
+    const start = p.frame;
+    const boss = () => p.read(bossAddress, 'struct Nidhoggr');
+    const log = (...a) => console.log(p.frame, p.life, JSON.stringify(p.position), 'mode', boss().mode, 'state', boss().state,
+      'hp', boss().groupHp.join('/'), boss().life, 'bg', boss().bgMode, ...a);
+    log('start');
+    const type = 135885900;
+    p.review('expected', { scene: 4906, story: 143, playerLife: 320 });
+    p.review('actor', { scene: 4906, playerLife: 320, boss: { type, hp: 2535 } });
+    if (boss().mode !== 5 || p.status().player?.weapon.sword !== 19) return false;
+    const walk = function* (x, z) {
+      return (yield* p.act('walk', { x, z, frames: 130, tolerance: 16 })).ok && p.life === 320;
+    };
+    const waitUntil = function* (elapsed) {
+      const remaining = start + elapsed - p.frame;
+      if (remaining < 0) return false;
+      yield* p.wait(remaining);
+      return p.life === 320;
+    };
+    p.beginFight('Nidhoggr bridge and fly-by');
+    if (!(yield* walk(4420, 3070)) || !(yield* waitUntil(562))) return false;
+    p.caption('Wait outside the bridge landing area');
+    if (!(yield* walk(4400, 2944)) || !(yield* walk(4112, 2944)) ||
+        !(yield* waitUntil(804))) return false;
+    log('bridge');
+    if (boss().mode !== 6 || boss().state !== 2) return false;
+    // Hits per weak point on each bridge. Partly damaged weak points keep
+    // their damage stage (1-3) through the fly-by, where the body plays its
+    // background-mode-1 part animations.
+    const plans = [[4, 4], [3, 3], [3, 3]];
+    for (let visit = 0; visit < plans.length; visit++) {
+      if (visit) {
+        p.caption('The bridge is down again. Cross back over');
+        if (!(yield* walk(4124, 2944))) return false;
+        if (!(yield* p.until(() => boss().attackActive, 200))) return false;
+      } else p.caption('Cross once it lands. Wound both weak points, but keep them standing');
+      log('bridge', visit);
+      if (!(yield* walk(3180, 2944)) || !boss().attackActive) { log('cross'); return false; }
+      for (const [slot, x, targetX] of [[0, 3104, 2880], [1, 3190, 3200]]) {
+        if (!(yield* walk(x, 2620))) { log('to point', slot); return false; }
+        for (let strike = 0; strike < plans[visit][slot]; strike++) {
+          const before = boss().groupHp[slot];
+          if (!boss().attackActive || before <= 0) { log('closed', slot, strike); return false; }
+          // Strike only when a trial from here lands; otherwise wait a moment.
+          let landed = false;
+          for (let delay = 0; delay < 60 && !landed; delay += 4) {
+            p.checkpoint('strike');
+            yield* p.wait(delay);
+            yield* p.strike(strike === 0 ? { x: targetX, z: 2432 } : undefined);
+            landed = p.life === 320 && boss().groupHp[slot] < before;
+            p.rewind('strike');
+            if (landed) {
+              yield* p.wait(delay);
+              yield* p.strike(strike === 0 ? { x: targetX, z: 2432 } : undefined);
+            }
+          }
+          if (p.life !== 320 || boss().groupHp[slot] >= before) { log('miss', slot, strike); return false; }
+        }
+      }
+      log('struck', visit);
+      if (visit === plans.length - 1) break;
+      p.caption('Back to the deck before the bridge retracts');
+      if (!(yield* walk(3190, 2890)) || !(yield* walk(4124, 2890))) return false;
+      if (!(yield* p.until(() => boss().mode === 10, 600))) { log('no flyby'); return false; }
+      log('flyby', visit);
+      p.caption('Nidhoggr circles the ship. Keep clear of its fire');
+      const fight = yield* lookaheadFight(p, { target: () => null, done: q => boss().mode === 6 && boss().state >= 2,
+        frames: 2400, horizon: 40 });
+      log('after flyby', JSON.stringify(fight));
+      if (!fight.done || p.life !== 320) return false;
+    }
+    if (boss().groupHp[0] || boss().groupHp[1]) return false;
+    p.caption('Both weak points are down. Get off the bridge');
+    if (!(yield* walk(3190, 2890))) { log('walk1'); return false; }
+    if (!(yield* walk(4124, 2890))) { log('walk2'); return false; }
+    if (!(yield* p.until(() => boss().mode === 12, 400))) { log('no 12'); return false; }
+    log('mode 12');
+    p.caption('The ship is clear. Follow Nidhoggr inside');
+    if (!(yield* p.until(() => p.scene === 4915, 400))) return false;
+    yield* p.wait(26);
+    const complete = p.scene === 4915 && p.life === 320;
+    p.endFight(complete);
+    log('inside');
+    p.review('actor', { scene: 4915, playerLife: 320, boss: { type, absent: true } });
+    p.review('expected', { scene: 4915, story: 143, playerLife: 320, position: [p.position.x, p.position.y, p.position.z] });
+    const score = p.summary();
+    return complete && score.strikes === score.connected && !score.healingItems;
+  },
+};
