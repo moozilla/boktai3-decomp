@@ -8,7 +8,7 @@ const INIT = 0x0818c0bc; // Armor_InitFromScript
 const COLLIDER_POSITION = 0x0821ff24; // Collider_SetPosition
 const ARMOR_COLLIDER = 0x1e4;
 const ARMOR_FACING = 0xb39;
-const COLLIDER_RETURN = 0x0818aca9; // Return to the first Collider_SetPosition call in sub_0818A820.
+const COLLIDER_RETURN = 0x0818aca9; // Return to the first Collider_SetPosition call in Armor_Update.
 const PLAYER_LIFE = [[0x424, 2, 0x02000580]];
 const PHASES = [
   ['walk', 0x081828a0], // Armor_UpdateWalkFast

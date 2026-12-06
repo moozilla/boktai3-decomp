@@ -17,7 +17,7 @@ void SlotMonitor_PollResult(struct SlotMonitor *obj)
             obj->roleRetryTimer++;
         }
     } else {
-        obj->callback = sub_08108C94;
+        obj->callback = LinkHandshake_UpdateSearch;
         obj->flags = HANDSHAKE_SEARCH | obj->config;
         obj->errorFrames = 0;
         obj->readyFrames = 0;

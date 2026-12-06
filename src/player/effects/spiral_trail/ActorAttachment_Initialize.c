@@ -21,6 +21,6 @@ s32 ActorAttachment_Initialize(struct SpiralTrailTask *p, struct Player *parent,
     p->mode = mode;
     AttachmentSprite_Setup(p, &PlayerCue_Coordinates(p->parent)->position);
     if (p->mode == 1)
-        sub_08236DC4(p);
+        SpiralTrail_InitEmitter(p);
     return 0;
 }

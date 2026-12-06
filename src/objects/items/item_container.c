@@ -8,7 +8,7 @@
 #include "engine/math/monster_particle_random.h"
 
 void ScaledShadow_Destroy(void *);
-s32 sub_0822D490(s32, s32);
+s32 Inventory_CanReceiveItem(s32, s32);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 void ScaledShadow_Disable(void *);
 void FloatingItemEffect_Spawn(s32, s32, s32, s32, struct ContactPosition *,
@@ -239,7 +239,7 @@ s32 Trigger_UpdateProximity(struct TriggerManager *manager, struct Trigger *p)
             continue;
         pos = *p->position;
         pos.y += 128;
-        if (!(gEngineFlags & 2048) && !sub_0822D490(p->id, p->kind)) {
+        if (!(gEngineFlags & 2048) && !Inventory_CanReceiveItem(p->id, p->kind)) {
             if (p->armed && !p->cooldown) {
                 if (p->id <= 5) {
                     FloatingItemEffect_Spawn(p->id, p->kind, 1, i, &pos, &pos, 24, p);
@@ -261,7 +261,7 @@ s32 Trigger_UpdateProximity(struct TriggerManager *manager, struct Trigger *p)
                 if (gEngineFlags & 2048)
                     event = 1;
                 else
-                    event = sub_0822D490(p->id, p->kind) == 1;
+                    event = Inventory_CanReceiveItem(p->id, p->kind) == 1;
                 Trigger_RunScript(p, *(u16 *)&p->script, event);
             }
             p->flags |= 1;
@@ -305,7 +305,7 @@ s32 Trigger_TryOpenNearby(struct TriggerOpener *actor)
             if (gEngineFlags & 2048)
                 event = 1;
             else
-                event = sub_0822D490(p->id, p->kind) == 1;
+                event = Inventory_CanReceiveItem(p->id, p->kind) == 1;
             Trigger_RunScript(p, p->startScript, event);
             return 1;
         }
@@ -406,7 +406,7 @@ void Trigger_UpdateOpeningAnimation(struct TriggerManager *manager, struct Trigg
     if (done) {
         raised = *p->position;
         raised.y += 128;
-        if (!(gEngineFlags & 2048) && sub_0822D490(p->id, p->kind) == 0) {
+        if (!(gEngineFlags & 2048) && Inventory_CanReceiveItem(p->id, p->kind) == 0) {
             if (p->id <= 5)
                 FloatingItemEffect_Spawn(p->id, p->kind, 1, p->actor, &raised, &raised, 24, p);
             p->update = Trigger_UpdateLockedPause;
@@ -429,7 +429,7 @@ void Trigger_UpdateActivation(struct TriggerManager *manager, struct Trigger *p)
     if (p->timer == 8) {
         if (!(gEngineFlags & 2048))
             Sound_PlaySongChecked(272);
-        Trigger_RunScript(p, p->script, sub_0822D490(p->id, p->kind) == 1);
+        Trigger_RunScript(p, p->script, Inventory_CanReceiveItem(p->id, p->kind) == 1);
     } else if (p->timer > 8) {
         if (Sprite_BlinkUntilExpired(p->object, p->timer, 30, 90))
             p->flags |= 1;

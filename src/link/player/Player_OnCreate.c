@@ -7,7 +7,7 @@
 #include "scene/collision/scene_actor_damage_visibility.h"
 extern struct AreaEffectLinkState *gLinkSession;
 void LinkPlayer_ReadSlotFromScript(void *);
-void sub_0823ADB4(struct Player *);
+void LinkPlayer_InitSessionState(struct Player *);
 void KeyframeActor_InitBodyFromScript(struct Player *, void *);
 void Player_InitBodyCollider(struct Player *);
 void LinkPlayer_InitAbilityState(struct Player *);
@@ -17,7 +17,7 @@ void LinkPlayer_InitializeActor(struct Player *);
 s32 Player_OnCreate(struct Player *p, void *script)
 {
     LinkPlayer_ReadSlotFromScript(p);
-    sub_0823ADB4(p);
+    LinkPlayer_InitSessionState(p);
     KeyframeActor_InitBodyFromScript(p, script);
     Player_InitBodyCollider(p);
     LinkPlayer_InitAbilityState(p);

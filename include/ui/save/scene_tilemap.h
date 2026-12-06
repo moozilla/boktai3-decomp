@@ -30,8 +30,8 @@ s32 SceneTilemap_GetScrollLimit(void);
 
 void LinkScorePanel_HideSprites(void *);
 void ScrollingDialogue_ClearScript(void);
-void sub_08115AC8(s32, s32, s32, s32);
-void sub_081160CC(s32, s32, s32);
+void Collectible_Spawn(s32, s32, s32, s32);
+void SpriteDrop_Spawn(s32, s32, s32);
 s32 Mod(s32, s32);
 void SpriteOam_QueueProjectedSprites(void);
 void Sprite_RenderScaledList(void);

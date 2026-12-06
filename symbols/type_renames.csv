@@ -127,9 +127,9 @@ GUARD_SCENE_PANEL_SUBJECT_PLAYBACK_H,GUARD_PILE_DRIVER_SUBJECT_PLAYBACK_H,includ
 GUARD_SCENE_PANEL_SUBJECT_TAIL_H,GUARD_PILE_DRIVER_SUBJECT_TAIL_H,include guard,,Guard of the renamed header,include/objects/pile_driver/pile_driver_subject_tail.h
 TENTACLE_SPREAD_SET_OFFSET,CENTIPEDE_SPREAD_SET_OFFSET,macro,,Centipede spread offset function header,
 ScenePanelReceiver,PileDriverReceiver,struct,,Sabata attack state embeds the type from the Pile Driver header,include/bosses/sabata/sabata_attack_state.h
-ScenePanelReceiver,PileDriverReceiver,struct,,Sabata dispatch uses the receiver embedded from the Pile Driver header,src/bosses/sabata/sub_0817B2DC.c
-ScenePanelCommandGlobals,PileDriverCommandGlobals,struct,,Sabata uses the dispatch view declared in the Pile Driver header,src/bosses/sabata/sub_0817B2DC.c
-ScenePanelCommand,PileDriverCommand,struct,,Sabata uses the command slots declared in the Pile Driver header,src/bosses/sabata/sub_0817B2DC.c
+ScenePanelReceiver,PileDriverReceiver,struct,,Sabata dispatch uses the receiver embedded from the Pile Driver header,src/bosses/sabata/Sabata_DispatchCommands.c
+ScenePanelCommandGlobals,PileDriverCommandGlobals,struct,,Sabata uses the dispatch view declared in the Pile Driver header,src/bosses/sabata/Sabata_DispatchCommands.c
+ScenePanelCommand,PileDriverCommand,struct,,Sabata uses the command slots declared in the Pile Driver header,src/bosses/sabata/Sabata_DispatchCommands.c
 SceneInventoryActionDefinition,ShopActionDefinition,identifier,,Reviewed game owner,src/ui/town/shop/
 SceneInventoryActionDefinition,ShopActionDefinition,identifier,,Reviewed game owner,src/player/attack/Player_CalculateActionStat.c
 SceneInventoryActionDefinition,ShopActionDefinition,identifier,,Reviewed game owner,include/ui/town/shop_actions.h
@@ -299,7 +299,7 @@ SingletonSlot7Scroll,VanargandHeadScroll,identifier,,Reviewed game owner,
 Slot7PaletteBank,VanargandHeadPaletteBank,identifier,,Reviewed game owner,
 BossSlot2Tick,SabataTick,identifier,,Reviewed game owner,
 SceneVolume,Sabata,identifier,,Reviewed game owner,src/bosses/sabata/
-EnemyF426Position,DragonPuppyPosition,identifier,,Reviewed game owner,src/monsters/dragon_puppy/sub_0820B034.c
+EnemyF426Position,DragonPuppyPosition,identifier,,Reviewed game owner,src/monsters/dragon_puppy/DragonPuppy_FireProjectile.c
 GloveModelSizeCheck,CoffinBikeModelSizeCheck,identifier,,Reviewed game owner,
 GloveMotionSizeCheck,CoffinBikeMotionSizeCheck,identifier,,Reviewed game owner,
 GloveSizeCheck,CoffinBikeSizeCheck,identifier,,Reviewed game owner,
@@ -358,7 +358,7 @@ widget,animSprite,identifier,,Reviewed game owner,src/ui/world_map.c
 widget,animSprite,identifier,,Reviewed game owner,src/bosses/vanargand/vanargand_parts.c
 widget,animSprite,identifier,,Reviewed game owner,src/link/wireless/status_menu.c
 widget,animSprite,identifier,,Reviewed game owner,src/ui/dialogue/message_window/message_window.c
-widget,animSprite,identifier,,Reviewed game owner,src/ui/dialogue/message_window/sub_0803198C.c
+widget,animSprite,identifier,,Reviewed game owner,src/ui/dialogue/message_window/MessageWindow_Initialize.c
 widget,animSprite,identifier,,Reviewed game owner,src/ui/title/password_menu.c
 CoffinBike_BeginStopping,CoffinBike_InitBrakingAnimation,helper,2,The static helper sets the animation key and clears the entry,src/minigames/coffin_bike/CoffinBike_UpdateStopping.c
 CallbackPool_IsActive,LootDepositCallbackPool_IsActive,helper,,Inline helper used by this owner,src/objects/loot_deposits/

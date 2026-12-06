@@ -1,7 +1,7 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 s32 Inventory_GetConsumableId(s32);
-void sub_08170F54(void *);
+void PauseInventory_ClearDescription(void *);
 void MessageWindow_Clear(void);
 void ScrollingDialogue_ClearScript(void);
 void MessageWindow_SetDisplayMode(s32);
@@ -16,10 +16,10 @@ void PauseInventory_RefreshConsumableDescription(struct SceneHudState *p)
         r = Inventory_GetConsumableId(p->actionCursor);
         if (r == 255) {
             r = -1;
-            sub_08170F54(p);
+            PauseInventory_ClearDescription(p);
         }
     } else {
-        sub_08170F54(p);
+        PauseInventory_ClearDescription(p);
         r = -1;
     }
     p->actionAnimation.flags |= 1;

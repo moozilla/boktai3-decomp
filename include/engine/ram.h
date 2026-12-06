@@ -131,6 +131,9 @@ extern u32 gEffectQuad;
 extern SerialIntrFunc gSerialInterruptState[];
 /* 0x020004D8 */
 extern u8 *gCompactSpritePool;
+/* 0x020004E0 */
+extern struct TilemapScrollSource
+    gCoffinBikeScrollSource; /* coffin bike view position that drives the tilemap scroll */
 /* 0x03005250 */
 extern u32 gLinkMenuActive;
 /* 0x02000544 */
@@ -396,16 +399,26 @@ extern u16 gPlayerInteractionMode; /* provisional: player interaction and passag
 /* 0x02000504 */
 extern u16
     gPlayerSavedMenuOption; /* saved menu option restored when the second script-status slot is set */
+/* 0x02000510 */
+extern u16 gPlayerGrabDrainCount; /* health drains landed during the current grab (repeat allowed while <= 3) */
 /* 0x02000514 */
 extern u16 gPlayerLinkAttackBonus; /* provisional: link action-mode attack bonus override */
+/* 0x0200051C */
+extern u32 gPlayerChainStrikeQueued; /* attack pressed during a target strike: chain to the next target */
 /* 0x02000520 */
 extern u16 gPlayerScriptState; /* provisional: shared player script-state halfword */
+/* 0x02000524 */
+extern u32 gPlayerChainInputEarly; /* attack pressed during the approach: cancels the chain */
 /* 0x02000528 */
 extern u16 gPlayerActionPending; /* provisional: shared pending player-action counter */
 /* 0x0200052C */
 extern u16 gPlayerDirectionLatch; /* provisional: direction and action latch halfword */
+/* 0x02000530 */
+extern u16 gPlayerGrabRepeatQueued; /* attack pressed during a grab drain: drain again */
 /* 0x02000534 */
 extern u16 gPlayerPassageState; /* provisional: shared player passage/interaction state */
+/* 0x02000538 */
+extern struct MotionTarget *gPlayerMotionTarget; /* target of the player's target-dash strike */
 /* 0x0200053C */
 extern u16 gPlayerBackgroundMode; /* provisional: background/player action mode halfword */
 /* 0x02000548 */

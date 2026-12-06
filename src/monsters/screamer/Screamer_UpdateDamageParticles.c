@@ -7,7 +7,7 @@
 #include "engine/engine_pause.h"
 #include "engine/word_flags.h"
 #include "player/player.h"
-extern u8 gUnk_0203B000[];
+#include "engine/resource_registry.h"
 void Screamer_HideAndDisableColliders(void);
 void Screamer_HandleDefeat(void *);
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
@@ -51,7 +51,7 @@ s32 Screamer_UpdateDamageParticles(struct ScreamerState *screamer)
             screamer->bodyCollider.responseValue = 0;
 
             for (emitted = 0; emitted < 8; emitted++) {
-                dataOwner = gUnk_0203B000;
+                dataOwner = gResourceRegistryEntries;
                 randomTable = (const u16 *)dataOwner + 512;
                 {
                     s32 frame = Mod(ParticleRandom_ReadSample(randomTable), 4) + 0x18;

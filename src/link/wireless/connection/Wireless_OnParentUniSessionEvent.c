@@ -7,7 +7,7 @@ void Wireless_ReceiveParentUniPackets(WirelessController *);
 void Wireless_ProcessChildUniExchange(WirelessController *);
 void Wireless_RemoveConnectedSlots(WirelessController *, u8);
 void WirelessController_ResetSession(WirelessController *);
-int sub_082238F0(int);
+int RfuManager_Stop(int);
 void Wireless_OnParentUniSessionEvent(u8 command)
 {
     int key = command;
@@ -115,7 +115,7 @@ disconnected: {
     if (p->roster.count != 1) {
         goto done;
     }
-    sub_082238F0(1);
+    RfuManager_Stop(1);
     WirelessController_SetOperation(p, WIRELESS_OP_HANDLE_SEND_ERROR);
 }
     goto done;
@@ -124,7 +124,7 @@ lost: {
     if (p->roster.count != 1) {
         goto done;
     }
-    sub_082238F0(1);
+    RfuManager_Stop(1);
     WirelessController_SetOperation(p, WIRELESS_OP_HANDLE_SEND_ERROR);
 }
     goto done;
@@ -135,7 +135,7 @@ stop:
     WirelessController_SetOperation(p, WIRELESS_OP_REQUEST_ADAPTER_STOP);
     goto done;
 error:
-    sub_082238F0(1);
+    RfuManager_Stop(1);
     WirelessController_SetOperation(p, WIRELESS_OP_RESET_AFTER_ERROR);
     gWirelessSessionState = 0;
 done:;

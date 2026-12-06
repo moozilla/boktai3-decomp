@@ -77,7 +77,7 @@ Note: `check.py FILE` without `--nonmatching` compiles a draft's
 
 ## Fixes that worked
 
-* **Inline result into its argument's variable.** `sub_08137E28` differed only
+* **Inline result into its argument's variable.** `SceneActorTarget_FleeAlongRoute` differed only
   in x (`position->x >> 8`), r2 for r4: the ROM keeps x and the cell index
   computed from it in one call-saved register. `AGBCC_PREF=cell:4` matched;
   the C is `x = Chase_CellIndex(x, z)`, which makes x, the parameter and the
@@ -323,7 +323,7 @@ had. The rule is that it must be written as a named macro, not left bare:
 (perm_ins_block); natfarm turns an empty one into `DEBUG_NOP()` and rejects
 `if (1)` blocks.
 
-## Hiding a symbol address from gcse (sub_08000430, 2026-10-26)
+## Hiding a symbol address from gcse (AnimSprite_QueuePiecesArm, 2026-10-26)
 
 The last pin in the ARM unit was there because gcse/PRE merged a loop test's
 `ldr =sym` with the pointer `c = &sym` hoisted above the loop. The plain C fix:

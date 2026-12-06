@@ -3,6 +3,11 @@
 // CFLAGS: -O2 -mthumb-interwork
 #include "global.h"
 #include "engine/ram.h"
+// ARM IWRAM builder: culls, flips/affine-transforms and queues one animation sprite's pieces into OAM with palette and tile allocation; ARM twin of Spri
+// ARM IWRAM render callback (via veneer 03000B40): walks gMainSpriteListHeads, projects positions unless flag 0x10, queues each via AnimSprite_QueuePiec
+// ARM IWRAM render callback (03000CE8): walks the main anim-sprite list using stored screen positions without projection, screen-culls, queues pieces; m
+// ARM IWRAM render callback (03000DD0): like the projected list but only sprites with flag 0x1000; mirrors SpriteOam_QueueFlaggedProjectedSprites
+// ARM IWRAM render callback (03000F90): only sprites with flag 0x2000, no screen culling; mirrors SpriteOam_QueueOverlayProjectedSprites
 
 struct PaletteBank {
     u32 words[8];
@@ -72,9 +77,9 @@ struct IwObj {
 };
 
 extern u32 gRenderListIndex;
-extern struct IwObj *gUnk_030042C8[];
-extern u16 gUnk_03005418[];
-void sub_08000430(struct IwObj *, s32, s32, s32);
+extern struct IwObj *gMainSpriteListHeads[];
+extern u16 gCameraOrigin[];
+void AnimSprite_QueuePiecesArm(struct IwObj *, s32, s32, s32);
 
 static inline s32 IwProjectScale(s32 value)
 {
@@ -92,9 +97,9 @@ static inline void IwProject(struct IwVec *screen, struct IwVec *world)
     scaledSum = IwProjectScale(3 * (x + z));
     sum = scaledSum;
     vertical = IwProjectScale(3 * world->y);
-    screen->x = (u16)screen->x - gUnk_03005418[0] + 120;
-    screen->y = sum - vertical - gUnk_03005418[1] + 80;
-    screen->z = sum + vertical - gUnk_03005418[2];
+    screen->x = (u16)screen->x - gCameraOrigin[0] + 120;
+    screen->y = sum - vertical - gCameraOrigin[1] + 80;
+    screen->z = sum + vertical - gCameraOrigin[2];
 }
 
 struct IwSpr {
@@ -126,7 +131,7 @@ struct IwOamOut {
 extern u8 gSpriteMosaicAttr;
 extern u32 gSpriteAttrFlags;
 extern s32 gAffineRequestCount;
-extern struct IwAffineParam gUnk_03004310[];
+extern struct IwAffineParam gSpriteAffineParams[];
 extern s16 gUnk_086149C4[];
 extern u8 gSpriteHeightPixels[];
 extern u8 gSpriteWidthPixels[];
@@ -137,10 +142,10 @@ extern u8 gSpriteHeightTiles[];
 extern s16 gObjTileCursor;
 extern u16 gMainSpriteTileSum;
 extern u32 gArmTileUploadCount;
-extern struct IwTileReq gUnk_02039000[];
+extern struct IwTileReq gObjTileUploadRequests[];
 extern s32 gOamCount;
 extern struct IwOamOut gOamBuffer[];
-extern u32 gUnk_03003A04;
+extern u32 gVideoUploadFlags;
 extern s32 gPendingOamCount;
 extern struct IwOamOut gPendingOamBuffer[];
 extern u16 gOamPriorityCounts[];
@@ -164,9 +169,9 @@ static inline s32 IwAddAffine(u8 angle, s32 a, s32 b)
     if (n > 0x1f)
         return 0;
     gAffineRequestCount = n + 1;
-    gUnk_03004310[n].angle = angle;
-    gUnk_03004310[n].a = a;
-    gUnk_03004310[n].b = b;
+    gSpriteAffineParams[n].angle = angle;
+    gSpriteAffineParams[n].a = a;
+    gSpriteAffineParams[n].b = b;
     return n;
 }
 
@@ -195,7 +200,7 @@ static inline void IwPushOam(u32 attr01, u32 attr2)
         gOamCount = c + 1;
         gOamBuffer[c].attr01 = attr01;
         gOamBuffer[c].attr2 = attr2;
-        gUnk_03003A04 |= 1;
+        gVideoUploadFlags |= 1;
     }
 }
 
@@ -213,7 +218,7 @@ static inline void IwPushOamZ(u32 attr01, u32 attr2, s32 z, u32 prio)
 }
 
 // confidence=low: batches an IwObj's sprites into OAM (affine setup, bounds check, palette cache, tile requests)
-void sub_08000430(struct IwObj *obj, s32 x, s32 y, s32 z)
+void AnimSprite_QueuePiecesArm(struct IwObj *obj, s32 x, s32 y, s32 z)
 {
     u32 oam[64];
     u8 attr3[64];
@@ -464,7 +469,7 @@ void sub_08000430(struct IwObj *obj, s32 x, s32 y, s32 z)
     }
 }
 
-void sub_08000E90(void)
+void AnimSprite_RenderProjectedListArm(void)
 {
     struct IwObj *o;
     u32 mask;
@@ -472,7 +477,7 @@ void sub_08000E90(void)
     struct IwVec s;
 
     mask = ((gSceneEffectPalettePhase & 1) ? 0x200 : 0x400) + 1;
-    for (o = gUnk_030042C8[gRenderListIndex]; o != 0; o = o->next) {
+    for (o = gMainSpriteListHeads[gRenderListIndex]; o != 0; o = o->next) {
         if (o->flags & mask)
             continue;
         if (!(o->flags & 0x10)) {
@@ -495,18 +500,18 @@ void sub_08000E90(void)
             if (y + o->bottom > 0xA0)
                 continue;
         }
-        sub_08000430(o, x, y, z);
+        AnimSprite_QueuePiecesArm(o, x, y, z);
     }
 }
 
-void sub_08001038(void)
+void AnimSprite_RenderCameraRelativeListArm(void)
 {
     struct IwObj *o;
     u32 mask;
     s32 x, y, z;
 
     mask = ((gSceneEffectPalettePhase & 1) ? 0x200 : 0x400) + 1;
-    for (o = gUnk_030042C8[gRenderListIndex]; o != 0; o = o->next) {
+    for (o = gMainSpriteListHeads[gRenderListIndex]; o != 0; o = o->next) {
         if (o->flags & mask)
             continue;
         x = (s16)(o->pos.x + o->dx);
@@ -522,11 +527,11 @@ void sub_08001038(void)
             if (y + o->bottom > 0xA0)
                 continue;
         }
-        sub_08000430(o, x, y, z);
+        AnimSprite_QueuePiecesArm(o, x, y, z);
     }
 }
 
-void sub_08001120(void)
+void AnimSprite_RenderFlaggedListArm(void)
 {
     struct IwObj *o;
     u32 mask;
@@ -534,7 +539,7 @@ void sub_08001120(void)
     struct IwVec s;
 
     mask = ((gSceneEffectPalettePhase & 1) ? 0x200 : 0x400) + 1;
-    for (o = gUnk_030042C8[gRenderListIndex]; o != 0; o = o->next) {
+    for (o = gMainSpriteListHeads[gRenderListIndex]; o != 0; o = o->next) {
         if (o->flags & mask)
             continue;
         if (!(o->flags & 0x1000))
@@ -559,11 +564,11 @@ void sub_08001120(void)
             if (y + o->bottom > 0xA0)
                 continue;
         }
-        sub_08000430(o, x, y, z);
+        AnimSprite_QueuePiecesArm(o, x, y, z);
     }
 }
 
-void sub_080012E0(void)
+void AnimSprite_RenderOverlayListArm(void)
 {
     struct IwObj *o;
     u32 mask;
@@ -571,7 +576,7 @@ void sub_080012E0(void)
     struct IwVec s;
 
     mask = ((gSceneEffectPalettePhase & 1) ? 0x200 : 0x400) + 1;
-    for (o = gUnk_030042C8[gRenderListIndex]; o != 0; o = o->next) {
+    for (o = gMainSpriteListHeads[gRenderListIndex]; o != 0; o = o->next) {
         if (o->flags & mask)
             continue;
         if (!(o->flags & 0x2000))
@@ -586,6 +591,6 @@ void sub_080012E0(void)
             y = (s16)(o->pos.y + o->dy);
             z = o->pos.z;
         }
-        sub_08000430(o, x, y, z);
+        AnimSprite_QueuePiecesArm(o, x, y, z);
     }
 }

@@ -3,7 +3,7 @@
 #include "link/handshake/slot_monitor.h"
 void Solar_PauseMeasurement(void);
 void Serial_InitMultiplayer(void);
-void sub_08223180(void);
+void SerialLink_Open(void);
 s32 SlotMonitor_Initialize(struct SlotMonitor *obj, s32 timeout, u32 param, u32 setting, s32 config,
                            u32 mode)
 {
@@ -11,7 +11,7 @@ s32 SlotMonitor_Initialize(struct SlotMonitor *obj, s32 timeout, u32 param, u32 
     Solar_PauseMeasurement();
     gClockSynced = 1;
     Serial_InitMultiplayer();
-    sub_08223180();
+    SerialLink_Open();
     if (timeout == 0)
         obj->timeout = 300;
     else

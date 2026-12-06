@@ -11,7 +11,7 @@ struct ProjectilePlaybackConfig {
     u32 script, sequence;
     s16 persist;
 };
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 u8 *TerrainModifiers_FindCellOverride(int, int);
 static inline u32 FrameFactor(u16 v)
 {
@@ -44,7 +44,7 @@ s32 ProjectilePool_Update(struct TimedProjectilePool *pool)
     }
     {
         u32 mask = 4;
-        if (gUnk_02000560 & mask)
+        if (gPlayerSlotStatus[0] & mask)
             return 0;
     }
     base = pool->slots;

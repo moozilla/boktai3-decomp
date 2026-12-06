@@ -1,6 +1,6 @@
 #include "bosses/vanargand/scene_departure_display.h"
 
-extern u16 gUnk_03005040[4][16];
+extern u16 gBgPaletteBank4[4][16];
 void VanargandHead_SetMotionMode(void *, u32);
 
 struct PendingCommand {
@@ -17,7 +17,7 @@ struct PendingCommand {
         (owner)->accentFrom = (owner)->accentBank;                                                 \
         (owner)->accentTo = (nextAccentBank);                                                      \
         for (i = 0; i < 4; i++)                                                                    \
-            CpuSet(gUnk_03005040[i], (owner)->savedPalettes[i], 16);                               \
+            CpuSet(gBgPaletteBank4[i], (owner)->savedPalettes[i], 16);                               \
         for (i = 0; i < 4; i++) {                                                                  \
             (owner)->paletteLinks.banks.from[i] = (owner)->savedPalettes[i];                       \
             (owner)->paletteLinks.banks.to[i] = (owner)->target[i];                                \

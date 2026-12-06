@@ -43,7 +43,7 @@ static inline u32 groundHeight(struct SceneVec *position)
 }
 
 // confidence=low: compares nearby terrain height and input heading before reversing facing;
-// Player_TryStepForward (sub_08242120) with a facing update and sequence restart at the end.
+// Player_TryStepForward (Player_TryStepForward) with a facing update and sequence restart at the end.
 s32 Player_CheckFacingTerrainClearance(struct Player *p)
 {
     if (p->gateCount != 0)

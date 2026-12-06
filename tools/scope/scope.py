@@ -4970,7 +4970,7 @@ def cmd_why_all(src, func, env, rng=None):
             item['knob'] = knob
     # Causes first. Then order differences, ranked by how much they can be trusted: an insn whose shape
     # occurs once in the ROM listing moved for certain; a `movs rN, #0` or a stack store that occurs a
-    # dozen times may be paired with another copy of itself (sub_08176F70: 29 of the first 41
+    # dozen times may be paired with another copy of itself (Hud_InitMenuGraphics: 29 of the first 41
     # "mechanisms" were such moves), so those are counted, not listed.
     rows = json.load(open(os.path.join(wd, "diff.json"))) if os.path.exists(os.path.join(wd, "diff.json")) else []
     freq = {}
@@ -4980,7 +4980,7 @@ def cmd_why_all(src, func, env, rng=None):
     def unique(item):
         m = re.match(r"order: `([^`;]+)", item["title"])
         return bool(m) and freq.get(norm_insn(m.group(1)), 0) <= 1
-    merged = {}  # cse substitutions into one register (sub_08176F70: eleven copies replaced by 63) are one cause
+    merged = {}  # cse substitutions into one register (Hud_InitMenuGraphics: eleven copies replaced by 63) are one cause
     for key in list(groups):
         g = groups[key]
         m = re.match(r"cse(\d): (.*?) -> (.*)", g["title"])

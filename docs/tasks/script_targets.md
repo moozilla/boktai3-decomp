@@ -39,7 +39,7 @@ handlers; their callees are found through `bl` calls and Thumb function pointers
 | 8 | `08248598` | 4 | `Div` |
 | 7 | `0824859C` | 8 | `Mod` |
 | 5 | `08248594` | 4 | `CpuSet` |
-| 3 | `08216E54` | 292 | `sub_08216E54` |
+| 3 | `08216E54` | 292 | `BgGfx_LoadMapCached` |
 | 2 | `082215E4` | 276 | `Math_Atan2` |
 | 2 | `0821E5C4` | 84 | `Route_Start` |
 | 2 | `082161B4` | 736 | `Bg_SetupLayers` |

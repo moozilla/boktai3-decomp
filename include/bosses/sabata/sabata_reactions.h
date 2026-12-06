@@ -30,7 +30,7 @@ void ActorAttachment_PlayEffect(void *, s32);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
 void Sabata_SpawnBobbingFormation(void *);
 void ActorEffect_SpawnAtAngle(void *, void *, u32);
-void sub_0806CCC8(void *, s32, s32);
+void SceneSteeringActor_LaunchBobbingTowardTarget(void *, s32, s32);
 void ProximityVolume_SetPosition(void *, void *);
 void SabataPosition_SetOffsetPoint(void *);
 void SceneActors_SpawnConvergingParticle(void *, void *);

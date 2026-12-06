@@ -9,13 +9,13 @@
 #include "engine/engine_pause.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
 #include "minigames/coffin_bike/coffin_bike.h"
+#include "ui/tilemap_panel.h"
 
 s32 Div(s32, s32);
 s32 Math_Atan2(s32, s32);
 void Terrain_ResolveActorMotion(struct CoffinBikeMotion *);
 void Actor_UpdateShadowSpriteParts(struct CoffinBikeMotion *, void *);
 
-extern u32 gUnk_020004E0[];
 void MotionActor_ParsePosition(void *);
 void CharacterModel_SetPrimaryAppearance(void *, void *);
 void CharacterModel_SetSecondaryAppearance(void *, void *, void *);
@@ -63,7 +63,7 @@ s32 CoffinBike_InitFromScript(struct CoffinBike *p)
     p->motion.owner = p;
     MotionActor_ParsePosition(p);
     Memory_Clear(&p->scroll, 0x10);
-    Memory_Clear(gUnk_020004E0, 0x10);
+    Memory_Clear(&gCoffinBikeScrollSource, sizeof(gCoffinBikeScrollSource));
     CharacterModel_SetPrimaryAppearance(&p->model, &p->motion.position);
     CharacterModel_SetSecondaryAppearance(&p->model, &p->motion.position, &p->motion.unk38);
     p->participant = Script_GetKeywordValue('i', 0);
@@ -157,7 +157,7 @@ s32 CoffinBike_InitFromScript(struct CoffinBike *p)
     }
     CharacterPreview_InitializePalette(&self->palette, &p->model, self->style.parameterD);
     CoffinBike_InitCollisionVolumes(p);
-    SceneTilemap_SetScrollSource(gUnk_020004E0);
+    SceneTilemap_SetScrollSource(&gCoffinBikeScrollSource);
     gParticipantActors[p->participant] = (struct ScenePoolPlayer *)p;
     CoffinBike_RegisterMessageReceiver(p);
     p->input = gPadState + p->participant * 4;

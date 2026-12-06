@@ -9,8 +9,8 @@ struct ParticleEffect {
     void *owner;
 };
 void OrbitEffect_Initialize(struct ParticleEffect *, u32);
-void sub_082366A8(struct ParticleEffect *, u32);
-void sub_082364A4(struct ParticleEffect *);
+void ActionFlashBurst_InitGlowSprite(struct ParticleEffect *, u32);
+void RadialBurstEffect_InitEmitter(struct ParticleEffect *);
 void Sound_PlaySong(u32);
 s32 ActionFlash_Initialize(struct ParticleEffect *p, void *owner, u32 a, u32 b, u32 variant,
                               u32 flags)
@@ -18,8 +18,8 @@ s32 ActionFlash_Initialize(struct ParticleEffect *p, void *owner, u32 a, u32 b, 
     p->variant = variant;
     p->owner = owner;
     OrbitEffect_Initialize(p, b);
-    sub_082366A8(p, a);
-    sub_082364A4(p);
+    ActionFlashBurst_InitGlowSprite(p, a);
+    RadialBurstEffect_InitEmitter(p);
     if (variant == 0)
         Sound_PlaySong(0x39C);
     else

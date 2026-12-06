@@ -21,7 +21,7 @@ u8 Save_ToggleSelectedSlot(void);
 
 void System_ShutdownAndSoftReset(void);
 
-void sub_08108FB4(s32, s32, s32, s32, u32);
+void SlotMonitor_Create(s32, s32, s32, s32, u32);
 
 void LinkConnection_SetCallbacks(void *, void (*)(struct MessagePanel *, u32, u32, u32),
                                  void (*)(struct MessagePanel *, u32, s32, u32));
@@ -253,7 +253,7 @@ void MessagePanel_ResetDisplay(struct MessagePanel *panel)
     if (panel->entering == 1) {
         BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
         panel->entering = 0;
-        sub_08108FB4(-1, 1, 0, 0x36, panel->connectionKey);
+        SlotMonitor_Create(-1, 1, 0, 0x36, panel->connectionKey);
         LinkConnection_SetCallbacks(panel, MessagePanel_RunOutcomeScript, MessagePanel_ShowOutcome);
         panel->timer = 0;
     }

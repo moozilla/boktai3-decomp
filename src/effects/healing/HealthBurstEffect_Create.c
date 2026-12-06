@@ -8,7 +8,7 @@ struct HealthBurstEffect *HealthBurstEffect_Create(struct Player *owner, u32 mod
     if (effect != NULL) {
         Task_SetCallbacks(effect, (void (*)(void *))HealthBurstEffect_OnUpdate,
                           (void (*)(void *))SceneEffectGroup_Remove);
-        if (sub_08235C30(effect, owner, mode) < 0) {
+        if (HealthBurstEffect_Init(effect, owner, mode) < 0) {
             Task_Kill(effect);
             return NULL;
         }

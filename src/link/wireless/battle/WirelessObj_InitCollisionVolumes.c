@@ -2,7 +2,7 @@
 #include "link/wireless/scene_pool.h"
 
 void WirelessObj_ApplyKnockback();
-void sub_0803CB40();
+void WirelessObj_OnHitVolumeContact();
 void ScenePool_OnProximityContact();
 void SpatialIndex_InitEntry(void *, void *, void *, void *, s32, s32, s32, s32, s32, void (*)(),
                             void *);
@@ -29,8 +29,8 @@ void WirelessObj_InitCollisionVolumes(struct ScenePoolActor *actor)
     offset.x = 0;
     offset.y = -size.y;
     offset.z = 4;
-    SpatialIndex_InitEntry(&actor->hitCollider, &pos, &size, &offset, 12, 5, 1, 1, 12, sub_0803CB40,
-                           actor);
+    SpatialIndex_InitEntry(&actor->hitCollider, &pos, &size, &offset, 12, 5, 1, 1, 12,
+                           WirelessObj_OnHitVolumeContact, actor);
     pos.x = 0;
     pos.y = -96;
     pos.z = -96;

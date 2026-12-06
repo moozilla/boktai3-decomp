@@ -25,16 +25,13 @@ static inline struct SceneVec *MotionTarget_GetPosition(struct MotionTarget *tar
     return &target->body->position;
 }
 
-extern u8 *gUnk_02000538;
-extern u32 gUnk_0200051C;
-extern u32 gUnk_02000524;
 extern const s16 gUnk_086149C4[];
 
-#define TGT_POS() ((s16 *)MotionTarget_GetPosition((struct MotionTarget *)gUnk_02000538))
+#define TGT_POS() ((s16 *)MotionTarget_GetPosition(gPlayerMotionTarget))
 
 static inline void PlayerMotion_SetTarget(void *target)
 {
-    gUnk_02000538 = target;
+    gPlayerMotionTarget = target;
 }
 u32 Player_ConsumeStateEntry(void *);
 void *ParticlePool_Create(void);
@@ -151,8 +148,8 @@ void Player_UpdateTargetMotion(struct Player *p)
             p->unkA88[0] = (u32)ParticlePool_Create();
         p->cueSpeed = 50;
         PlayerMotion_SetTarget(Player_SelectNearestMotionTarget(p, 1000000, 0));
-        gUnk_0200051C = 0;
-        gUnk_02000524 = 0;
+        gPlayerChainStrikeQueued = 0;
+        gPlayerChainInputEarly = 0;
         p->movementStart = p->position;
         p->secondaryAnimation.position = p->animation.position;
         AnimSprite_Show(&p->secondaryAnimation);
@@ -173,7 +170,7 @@ void Player_UpdateTargetMotion(struct Player *p)
             s32 dx, dy;
             s16 *tp;
             s32 frame;
-            if (gUnk_02000538 == 0) {
+            if (gPlayerMotionTarget == 0) {
                 Sound_PlaySong(0x124);
                 Player_SetActionPhase(p, 5);
                 break;
@@ -297,9 +294,9 @@ void Player_UpdateTargetMotion(struct Player *p)
                     Player_SetActionPhase(p, 6);
             }
             if (p->inputKeys[1] & 2)
-                gUnk_02000524 = 1;
+                gPlayerChainInputEarly = 1;
             if (p->historyDirectionMode == 1 && (p->inputKeys[1] & 1))
-                gUnk_02000524 = 1;
+                gPlayerChainInputEarly = 1;
             PlayerCue_InitAttackCollider(p, &p->secondaryAnimation.position, 1, 0x60);
             break;
         }
@@ -321,7 +318,7 @@ void Player_UpdateTargetMotion(struct Player *p)
                     p->secondaryAnimation.position.z =
                         TGT_POS()[2] + PlayerMotion_Scale12(gUnk_086149C4[ang & 0xFF] * 0x32);
                 }
-                gUnk_0200051C = 0;
+                gPlayerChainStrikeQueued = 0;
             }
             if (p->tetherFrame == 5)
                 PLAYER_START_ANIM(0x1A3, 0x1A8, 2, 0);
@@ -356,9 +353,9 @@ void Player_UpdateTargetMotion(struct Player *p)
             }
             p->tetherFrame++;
             if (p->tetherFrame > 0x19) {
-                if (gUnk_0200051C != 0 && gUnk_02000524 == 0 && p->statusValue != 0) {
+                if (gPlayerChainStrikeQueued != 0 && gPlayerChainInputEarly == 0 && p->statusValue != 0) {
                     PlayerMotion_SetTarget(Player_SelectNearestMotionTarget(p, 1000000, 0));
-                    if (gUnk_02000538 != 0) {
+                    if (gPlayerMotionTarget != 0) {
                         p->cueSpeed += 0x32;
                         if (p->cueSpeed > 0xC8)
                             p->cueSpeed = 0xC8;
@@ -370,9 +367,9 @@ void Player_UpdateTargetMotion(struct Player *p)
                 break;
             }
             if (p->inputKeys[1] & 2)
-                gUnk_0200051C = 1;
+                gPlayerChainStrikeQueued = 1;
             if (p->historyDirectionMode == 1 && (p->inputKeys[1] & 1))
-                gUnk_0200051C = 1;
+                gPlayerChainStrikeQueued = 1;
             break;
         }
         case 3: {

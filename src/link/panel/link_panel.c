@@ -223,7 +223,7 @@ void SlotMenu_InitializeEntryValues(struct LinkPanel *);
 
 void SceneMenu_InitializeDisplay(struct LinkPanel *);
 
-void sub_0810C0BC(struct LinkPanel *);
+void LinkPanel_InitAnimationPositions(struct LinkPanel *);
 
 void ModifierMenu_InitSelectionSnapshot(void *, void *);
 
@@ -382,7 +382,7 @@ s32 LinkPanel_InitFromScript(struct LinkPanel *panel)
     LinkPanelSlots_InitBackgroundResources(panel);
     SlotMenu_InitializeEntryValues(panel);
     SceneMenu_InitializeDisplay(panel);
-    sub_0810C0BC(panel);
+    LinkPanel_InitAnimationPositions(panel);
     ModifierMenu_InitSelectionSnapshot(&panel->paletteCycle, panel->paletteResource);
     SlotMenu_CreateTextWindows(panel);
     LinkPanel_InitMessageDisplay(panel);

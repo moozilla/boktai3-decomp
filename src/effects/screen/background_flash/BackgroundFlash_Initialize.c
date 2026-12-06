@@ -5,7 +5,7 @@ void BackgroundFlash_SetState(struct BackgroundFlashController *, u32);
 s32 BackgroundFlash_Initialize(struct BackgroundFlashController *controller, void *sourceA,
                                void *sourceB)
 {
-    u8 *resource = sub_08216E54(0xEA77);
+    u8 *resource = BgGfx_LoadMapCached(0xEA77);
     void *map = Video_GetBackgroundMap(1);
     s32 offset;
     controller->effectSourceA = sourceA;

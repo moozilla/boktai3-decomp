@@ -8,7 +8,7 @@
 
 // Tentative: a task owning up to four wall segments (script 'p' positions, 'd' directions) that
 // the player has to destroy. Each segment is a sprite with a collider; hits flash it, spawn debris
-// (sub_08012B34) and eventually break it (state 2). state: 0 hidden/waiting, 1 standing, 2 broken.
+// (Debris_Spawn) and eventually break it (state 2). state: 0 hidden/waiting, 1 standing, 2 broken.
 
 struct BarrierExtent {
     s32 x : 16, y : 16, z : 16, pad : 16;
@@ -45,6 +45,6 @@ void Collider_SetBodyProperties(void *, s32, s32, s32);
 void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
 
 /* Hit particles (debris_particles.c) */
-s32 sub_08012B34(void *, struct BreakableBarrier *);
+s32 Debris_Spawn(void *, struct BreakableBarrier *);
 
 #endif

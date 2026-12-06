@@ -203,9 +203,9 @@ void PauseMenu_SmoothPoint(void *, void *, s32);
 
 void MenuDisplay_InterpolateActivePairPositions(void *, s32);
 
-void sub_0822EB14(u32, u32);
+void SolarFruit_SwapInventorySlots(u32, u32);
 
-void sub_0822E764(u32, u32);
+void GameState_SwapUnlockEntries(u32, u32);
 
 void MenuDisplay_SetPaletteOverrides(void *, int, int, int, int);
 
@@ -225,9 +225,9 @@ void SceneHud_FinishActionTransfer(struct SceneHudState *p)
         p->transferWidgets[0].flags |= 1;
         p->transferWidgets[1].flags |= 1;
         if (p->actionInput[1] <= 1)
-            sub_0822EB14(p->actionSelection, p->actionCursor);
+            SolarFruit_SwapInventorySlots(p->actionSelection, p->actionCursor);
         else
-            sub_0822E764(p->actionSelection - 8, p->actionCursor - 8);
+            GameState_SwapUnlockEntries(p->actionSelection - 8, p->actionCursor - 8);
         PauseMenu_RefreshFruitAndUnlockIcons(p);
         p->categoryWidgets[6].flags |= 1;
         Hud_SetInteractionCallback(p, SceneHud_UpdateActionChoice, 1);
@@ -241,7 +241,7 @@ void SceneHud_FinishActionTransfer(struct SceneHudState *p)
 
 int PauseMenu_UpdateBinaryChoice(void *);
 
-void sub_0822E86C(u32);
+void GameState_SortUnlockEntries(u32);
 
 void SolarFruit_SortInventorySlots(void *);
 
@@ -253,7 +253,7 @@ void MotionSequence_ConfirmReset(struct SceneHudState *p)
         PauseInventory_ReturnToEquipmentSelection(p);
     } else if (r == 1) {
         Sound_PlaySong(0xDD);
-        sub_0822E86C(0);
+        GameState_SortUnlockEntries(0);
         SolarFruit_SortInventorySlots(0);
         p->actionGridGroup = 0;
         p->unknown4389 = 0;

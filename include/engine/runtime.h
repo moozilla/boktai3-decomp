@@ -148,16 +148,16 @@ extern u16
     gSolarControlFlag; /* solar control flag set by Solar_EnableControlFlag and cleared by Solar_DisableControlFlag; purpose tentative */
 /* 0x030054B8 */
 extern u16
-    gSolarSimulatedIntensity; /* simulated solar intensity ramping 0..140 (0x8C), returned by sub_0822C8D8 */
+    gSolarSimulatedIntensity; /* simulated solar intensity ramping 0..140 (0x8C), returned by Solar_UpdateDebugIntensity */
 /* 0x030054BC */
 extern u16
     gSolarPaused; /* solar task paused flag: set by Solar_PauseMeasurement, cleared by Solar_ResumeMeasurement */
 /* 0x030054C0 */
 extern u16
-    gSolarSavedLevel; /* copy of the current solar level (game state +0x874), restored by sub_0822CA5C */
+    gSolarSavedLevel; /* copy of the current solar level (game state +0x874), restored by Solar_InitControllerState */
 /* 0x030054C4 */
 extern u16
-    gSolarSavedCachedLevel; /* copy of the cached solar level (game state +0x876), restored by sub_0822CA5C */
+    gSolarSavedCachedLevel; /* copy of the cached solar level (game state +0x876), restored by Solar_InitControllerState */
 /* 0x03006A30 */
 extern u32
     gSolarSensorParam0; /* solar sensor timer parameter, set to 255 by Solar_InitTimer (meaning tentative) */

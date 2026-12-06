@@ -125,15 +125,15 @@ register pins added and no handwritten asm.
 
 | Function | Checks | The fix |
 | --- | --- | --- |
-| sub_081274F4, sub_08127998, sub_08129854 | 3, 2, 3 | bitfield constants (`hi`, `lo`) read from `lsls` immediates in the asm |
+| SpriteProjectile_InitCollider, sub_08127998, SunDiscPool_InitCollider | 3, 2, 3 | bitfield constants (`hi`, `lo`) read from `lsls` immediates in the asm |
 | sub_0812CF9C | 2 | `value -= 48` became `value += 30` |
 | sub_081A6108 | 2 | struct padding that put a field 4 bytes late |
-| sub_08173D2C | 2 | a call moved inside the guarding `if` |
+| PauseInventory_UpdateItemSwapSelection | 2 | a call moved inside the guarding `if` |
 | sub_0820901C | 2 | four struct offsets, from the `movs`/`adds` chain |
-| sub_082086B8 | 2 | reuse the loaded zero as a stack argument |
-| sub_0822E86C | 3 | callee name, `== 0` for `< 0`, loop bound 12 for 16 |
+| GarmrStatue_UpdateDeath | 2 | reuse the loaded zero as a stack argument |
+| GameState_SortUnlockEntries | 3 | callee name, `== 0` for `< 0`, loop bound 12 for 16 |
 | sub_080F4A4C | 2 | struct field offsets |
-| sub_08121848, sub_0812BFBC | 2, 2 | local structs with the ROM's slot size and counts |
+| SceneColliderEffect_AllocateSlot, sub_0812BFBC | 2, 2 | local structs with the ROM's slot size and counts |
 | sub_08091E58 | 2 | `~8` became `~4` |
 | sub_0809F368 | 10, not matched | needs `ldrh r1; movs r0,#4; orrs r0,r1` (operand order of `\|= 4` on a halfword at `+0x13A`) |
 

@@ -2,7 +2,7 @@
 #include "bosses/ratatosk/ratatosk.h"
 #include "engine/video/render.h"
 extern const s16 gUnk_086149C4[];
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 void Collider_SetPosition(void *, void *, u32);
 void Collider_Refresh(void *);
 void ScaledShadow_Disable(void *);
@@ -32,7 +32,7 @@ static inline void clearColliderFlags(struct ContactCollider *c, s32 mask)
 }
 static inline u32 globalFlags(u32 mask)
 {
-    return gUnk_02000560 & mask;
+    return gPlayerSlotStatus[0] & mask;
 }
 static inline u32 flags(struct Ratatosk *a, u32 mask)
 {

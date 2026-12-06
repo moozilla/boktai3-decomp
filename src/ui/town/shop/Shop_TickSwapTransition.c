@@ -1,7 +1,7 @@
 #include "ui/town/shop_tail.h"
 s32 SceneInput_TickPairTransition(struct SceneInputPair *);
 void Inventory_SwapEquipmentEntries(u32, u32);
-void sub_0822D080(u32, u32);
+void Inventory_SwapConsumableSlots(u32, u32);
 void Inventory_SwapSlots(u32, u32);
 s32 Shop_TickSwapTransition(struct ShopTail *p)
 {
@@ -12,7 +12,7 @@ s32 Shop_TickSwapTransition(struct ShopTail *p)
                 Inventory_SwapEquipmentEntries(p->grid.savedSelection, p->grid.selection);
                 break;
             case 1:
-                sub_0822D080(p->grid.savedSelection, p->grid.selection);
+                Inventory_SwapConsumableSlots(p->grid.savedSelection, p->grid.selection);
                 break;
             case 2:
                 Inventory_SwapSlots(p->grid.savedSelection, p->grid.selection);

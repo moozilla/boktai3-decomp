@@ -18,8 +18,6 @@ struct PlayerGrabTarget {
     u32 flags, unknown8;
     struct PlayerGrabTarget *next;
 };
-extern u16 gUnk_02000510;
-extern u16 gUnk_02000530;
 extern const s16 gUnk_086149C4[];
 
 s32 Player_ConsumeStateEntry(struct Player *);
@@ -126,8 +124,8 @@ static inline struct PlayerGrabPos *PlayerGrab_TargetPosition(struct PlayerGrabT
 void Player_UpdateGrabMotion(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {
-        gUnk_02000510 = 0;
-        gUnk_02000530 = 0;
+        gPlayerGrabDrainCount = 0;
+        gPlayerGrabRepeatQueued = 0;
         gPlayerNotificationPending = 0;
         {
             u32 clear = 0;
@@ -250,10 +248,10 @@ void Player_UpdateGrabMotion(struct Player *p)
                 Player_SetActionPhase(p, 6);
                 return;
             }
-            if (gUnk_02000510 <= 3 && p->statusValue) {
+            if (gPlayerGrabDrainCount <= 3 && p->statusValue) {
                 if ((p->inputKeys[1] & 2) ||
                     ((p->inputKeys[1] & 1) && p->historyDirectionMode == 1))
-                    gUnk_02000530 = 1;
+                    gPlayerGrabRepeatQueued = 1;
             }
             r = PlayerAnimation_SelectSecondaryKeyframes(p, 0xF0, 0x40);
             if (p->secondaryAnimation.frameIndex == 5 && p->secondaryAnimation.elapsed == 0) {
@@ -297,12 +295,12 @@ void Player_UpdateGrabMotion(struct Player *p)
                     DamageNumberDisplay_Show(&p->collider, damage, 1,
                                              &p->secondaryAnimation.position,
                                              &p->movementRequestTarget, 0);
-                gUnk_02000510++;
+                gPlayerGrabDrainCount++;
                 return;
             }
             if (r == 0)
                 return;
-            if (gUnk_02000530) {
+            if (gPlayerGrabRepeatQueued) {
                 Player_SetActionPhase(p, 2);
             } else {
                 Player_AddControlFlags(p, 8);
@@ -314,7 +312,7 @@ void Player_UpdateGrabMotion(struct Player *p)
                 (*(struct PlayerGrabTarget **)&gPlayerPendingActor) = 0;
                 Player_SetActionPhase(p, 6);
             }
-            gUnk_02000530 = 0;
+            gPlayerGrabRepeatQueued = 0;
             return;
         }
         case 3: {

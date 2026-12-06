@@ -157,6 +157,8 @@ static inline void Bg_DisableDisplay(s32 mask)
 }
 /* 0x03004BE0 */
 extern u16 gBgTileUploadParamA[]; /* per-layer tile-upload parameter (4) */
+/* 0x03004BE8 */
+extern s16 gBgAffineCenterY; /* BG affine rotation center Y, in screen pixels */
 /* 0x03004BEC */
 extern u16 gBgAffineMode; /* BG affine/non-affine shadow mode */
 /* 0x03004BF0 */
@@ -170,6 +172,8 @@ extern s16 gBgAffineScaleY; /* BG affine Y scale */
 extern u32 gBgAffineRefY; /* BG affine reference Y accumulator */
 /* 0x03004C08 */
 extern u16 gBgTileUploadParamB[]; /* per-layer tile-upload parameter (4) */
+/* 0x03004C10 */
+extern s16 gBgAffineCenterX; /* BG affine rotation center X, in screen pixels */
 /* 0x03004C14 */
 extern s16 gBgAffineScaleX; /* BG affine X scale */
 /* 0x03004C18 */
@@ -302,6 +306,9 @@ extern u16
 /* 0x03005020 */
 extern u16
     gBgPaletteBank3[]; /* Interior background palette bank 3, at gBgPaletteBuffer +0x60 bytes */
+/* 0x03005040 */
+extern u16 gBgPaletteBank4
+    [4][16]; /* Interior background palette banks 4-7, at gBgPaletteBuffer +0x80 bytes */
 /* 0x030050E0 */
 extern u16
     gBgPaletteBank9[]; /* Interior background palette bank 9, at gBgPaletteBuffer +0x120 bytes */
@@ -315,6 +322,10 @@ extern u16
 extern u16 gBgPaletteBank13Color10; /* Interior background palette bank 13 color 10 */
 /* 0x03005176 */
 extern u16 gBgPaletteBank13Color11; /* Interior background palette bank 13 color 11 */
+/* 0x03005178 */
+extern u16 gBgPaletteBank13Color12; /* Interior background palette bank 13 color 12 */
+/* 0x0300517A */
+extern u16 gBgPaletteBank13Color13; /* Interior background palette bank 13 color 13 */
 /* 0x0300517C */
 extern u16 gBgPaletteBank13Color14; /* Interior background palette bank 13 color 14 */
 /* 0x03005180 */

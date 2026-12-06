@@ -66,7 +66,7 @@ struct HealthBurstEffect {
     void (*state)(struct HealthBurstEffect *); /* 0x350 */
 };
 
-s32 sub_08235C30(struct HealthBurstEffect *, struct Player *, u32 mode);
+s32 HealthBurstEffect_Init(struct HealthBurstEffect *, struct Player *, u32 mode);
 
 /* One draw from the random table, as the healing effects use it. */
 static inline s32 HealingEffect_Random(const u16 *table)
@@ -90,7 +90,7 @@ void HealthRestoreEffect_UpdateParticles(struct HealthRestoreEffect *);
 void HealthRestoreEffect_UpdateCompletion(struct HealthRestoreEffect *);
 void HealthRestoreEffect_UpdateRestoration(struct HealthRestoreEffect *);
 void HealthRestoreEffect_UpdateShake(struct HealthRestoreEffect *);
-void sub_08234DC8(struct HealthRestoreEffect *);
+void HealthRestoreEffect_UpdateIconArc(struct HealthRestoreEffect *);
 u32 HealthRestoreEffect_OnUpdate(struct HealthRestoreEffect *);
 s32 HealthRestoreEffect_OnDestroy(struct HealthRestoreEffect *);
 void HealthRestoreEffect_InitAnimation(struct HealthRestoreEffect *);
@@ -104,15 +104,15 @@ void HealthBurstEffect_UpdateFadeOut(struct HealthBurstEffect *);
 void HealthBurstEffect_StartBurst(struct HealthBurstEffect *);
 void HealthBurstEffect_UpdateBurstSprites(struct HealthBurstEffect *);
 void HealthBurstEffect_UpdateBursts(struct HealthBurstEffect *);
-void sub_082356E4(struct HealthBurstEffect *);
-void sub_08235794(struct HealthBurstEffect *);
-void sub_082358C0(struct HealthBurstEffect *);
+void HealthBurstEffect_UpdateShockwave(struct HealthBurstEffect *);
+void HealthBurstEffect_UpdateIconShake(struct HealthBurstEffect *);
+void HealthBurstEffect_UpdateIconApproach(struct HealthBurstEffect *);
 u32 HealthBurstEffect_OnUpdate(struct HealthBurstEffect *);
 s32 SceneEffectGroup_Remove(struct HealthBurstEffect *);
-void sub_082359CC(struct HealthBurstEffect *);
+void HealthBurstEffect_InitIcon(struct HealthBurstEffect *);
 void HealthBurstEffect_InitSprites(struct HealthBurstEffect *);
 void HealthBurstEffect_InitParticlePool(struct HealthBurstEffect *);
-void sub_08235B34(struct HealthBurstEffect *);
+void HealthBurstEffect_InitCollider(struct HealthBurstEffect *);
 struct HealthBurstEffect *HealthBurstEffect_Create(struct Player *, u32);
 
 #endif

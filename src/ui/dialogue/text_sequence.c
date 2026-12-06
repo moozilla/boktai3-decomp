@@ -90,7 +90,7 @@ s32 TextSequence_InitializeFromScript(struct TextSequence *p, u32 arg)
     s32 i;
     e = p->steps;
     if (Script_SeekToKeyword('t')) {
-        Script_SetPc(sub_08227E9C());
+        Script_SetPc(Script_GetStringReference());
         for (i = 0; i < 64; i++) {
             e->holdFrames = Script_GetValue();
             Script_GetValue();
@@ -108,7 +108,7 @@ s32 TextSequence_InitializeFromScript(struct TextSequence *p, u32 arg)
     }
     e = p->steps;
     if (Script_SeekToKeyword('c')) {
-        Script_SetPc(sub_08227E9C());
+        Script_SetPc(Script_GetStringReference());
         for (i = 0; i < 64; i++) {
             e->x = Script_GetValue();
             e->y = Script_GetValue();

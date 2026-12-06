@@ -4,8 +4,8 @@
 #include "engine/math/scene_vec.h"
 s32 Script_SeekToKeyword(s32);
 s32 Script_GetValue(void);
-void sub_0820843C(void);
-void sub_082086B8(void);
+void GarmrStatue_WaitForPlayerApproach(void);
+void GarmrStatue_UpdateDeath(void);
 void GarmrStatue_InitCollider(void *);
 void SceneBody_Init(void *, void *, void *, u32, u32, void *);
 void SceneBody_SetSprite(void *, void *);
@@ -83,10 +83,10 @@ s32 GarmrStatue_InitializeFromScript(struct GarmrStatue *p, void *parent)
     resource = ScriptProc_Start(0x922e, 0x5184);
     p->resource = resource;
     if (p->defeatDelay == 0) {
-        p->update = sub_0820843C;
+        p->update = GarmrStatue_WaitForPlayerApproach;
         Anim_SetSequence(&p->sequence, resource, 8, 0, 0);
     } else {
-        p->update = sub_082086B8;
+        p->update = GarmrStatue_UpdateDeath;
         p->defeated = 1;
         Anim_SetSequence(&p->sequence, p->resource, 10, 0, 0);
     }

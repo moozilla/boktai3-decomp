@@ -5,7 +5,7 @@
 #include "engine/ram.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_behavior.h"
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 void SceneActorPlacement_HideActor(struct ChaseActor *, s32);
 void SceneActorPlacement_ShowActor(struct ChaseActor *, s32);
 void SceneActorPlacement_ConsumeShakeFlags(struct ChaseActor *);
@@ -30,7 +30,7 @@ s32 SceneActor_UpdateBehaviorCallbacks(struct ChaseActor *p)
     struct SceneActorRegistryControlGroup *block = &p->group.common;
     if (Engine_PauseBits(0x400))
         return 0;
-    if (SceneActorBehavior_OverrideBits(4, &gUnk_02000560))
+    if (SceneActorBehavior_OverrideBits(4, gPlayerSlotStatus))
         return 0;
     if (!SceneActorBehavior_OverrideBits(2, &p->base.behaviorFlags)) {
         if (!sameRegion(&p->base.regionId)) {

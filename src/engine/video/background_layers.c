@@ -198,9 +198,7 @@ void Bg_SetCharacterBase(s32 bg, u32 charBase)
     }
 }
 
-extern s16 gUnk_03004C10;
 
-extern s16 gUnk_03004BE8;
 
 extern const s16 gUnk_086149C4[];
 
@@ -224,8 +222,8 @@ static inline s16 FixedMultiply(s32 a, s32 b)
 
 void Bg_SetAffineTransform(s32 x, s32 y, s32 angle, u16 scaleX, s32 scaleY)
 {
-    gUnk_03004C10 = x;
-    gUnk_03004BE8 = y;
+    gBgAffineCenterX = x;
+    gBgAffineCenterY = y;
     gBgAffineAngle = angle;
     gBgAffineScaleX = scaleX;
     gBgAffineScaleY = scaleY;
@@ -239,9 +237,9 @@ void Bg_SetAffineTransform(s32 x, s32 y, s32 angle, u16 scaleX, s32 scaleY)
     gBgAffineMatrix[3] = FixedMultiply((gUnk_086149C4[(gBgAffineAngle + 64) & 255] >> 4),
                                        FixedDivide(256, gBgAffineScaleY));
     gBgAffineRefX =
-        ((120 - gUnk_03004C10) << 8) - 120 * gBgAffineMatrix[0] - 80 * gBgAffineMatrix[1];
+        ((120 - gBgAffineCenterX) << 8) - 120 * gBgAffineMatrix[0] - 80 * gBgAffineMatrix[1];
     gBgAffineRefY =
-        ((120 - gUnk_03004BE8) << 8) - 120 * gBgAffineMatrix[2] - 80 * gBgAffineMatrix[3];
+        ((120 - gBgAffineCenterY) << 8) - 120 * gBgAffineMatrix[2] - 80 * gBgAffineMatrix[3];
 }
 
 struct BgTileEntry *BgGfx_FindEntryById(struct BgTileResource *h, u16 id)

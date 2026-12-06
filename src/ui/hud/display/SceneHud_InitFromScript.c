@@ -10,9 +10,9 @@ void SceneHud_ReadPageVisibility(struct SceneHudState *);
 void Hud_ReadScriptQOption(struct SceneHudState *);
 void Hud_LoadLayoutResources(struct SceneHudState *);
 void SelectionPanel_RefreshAttachedPanel(struct SceneHudState *);
-void sub_08176F70(struct SceneHudState *);
+void Hud_InitMenuGraphics(struct SceneHudState *);
 u32 TextWindow_Create(u32, u32, u32, u32);
-void sub_08167FC0(struct SceneHudState *);
+void SceneHud_LoadPanelResources(struct SceneHudState *);
 void PauseMenu_RefreshStatusPanel(struct SceneHudState *);
 void Hud_RefreshActivePanel(struct SceneHudState *);
 void Hud_OnUnpausedRefresh(void);
@@ -45,7 +45,7 @@ u32 SceneHud_InitFromScript(struct SceneHudState *hud)
     Hud_ReadScriptQOption(hud);
     Hud_LoadLayoutResources(hud);
     SelectionPanel_RefreshAttachedPanel(hud);
-    sub_08176F70(hud);
+    Hud_InitMenuGraphics(hud);
     if (Script_SeekToKeyword('d'))
         hud->accountCompletionScript = Script_GetValue();
     else
@@ -76,7 +76,7 @@ u32 SceneHud_InitFromScript(struct SceneHudState *hud)
         hud->settingsWindows[1][1] = TextWindow_Create(13, 9, 10, 2);
         hud->settingsWindows[2][1] = TextWindow_Create(13, 12, 12, 2);
     }
-    sub_08167FC0(hud);
+    SceneHud_LoadPanelResources(hud);
     if (gEngineFlags & 0x1000) {
         PauseMenu_RefreshStatusPanel(hud);
         Hud_SetUpdateCallback(hud, Hud_OnUnpausedRefresh);

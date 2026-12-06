@@ -4,7 +4,9 @@
 
 struct TilemapScrollSource {
     s32 x;
-    u32 state[3];
+    s32 y; /* unused by the coffin bike writer */
+    s32 z;
+    s32 unused;
 };
 struct TilemapScroll {
     s32 x, y, previousX, previousY, width, height;

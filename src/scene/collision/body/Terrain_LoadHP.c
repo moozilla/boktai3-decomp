@@ -8,7 +8,7 @@ struct TerrainHeader {
     u32 navMeshes;
 };
 void *ScriptProc_Start(u32, u16);
-struct TerrainHeader *sub_08225C08(void *);
+struct TerrainHeader *Terrain_UnpackHPResource(void *);
 void Terrain_SetGrid(u32);
 void Terrain_SetBoxes(u32);
 void Terrain_SetPaths(u32);
@@ -21,7 +21,7 @@ s32 Terrain_LoadHP(u32 id)
     void *resource = ScriptProc_Start(0xAE6C, id);
     if (!resource)
         return -1;
-    src = sub_08225C08(resource);
+    src = Terrain_UnpackHPResource(resource);
     h = *src;
     h.cells += (u32)src;
     h.boxes += (u32)src;

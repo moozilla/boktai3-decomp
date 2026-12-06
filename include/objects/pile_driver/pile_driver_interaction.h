@@ -63,7 +63,7 @@ void TetherActor_SetInteractionTarget(const void *, u32);
 void TetherActor_BeginAuxiliaryState(struct TetherActor *);
 void TetherActor_BeginDirectedState(struct ContactPosition *);
 void Camera_RequestShake(s32);
-void sub_08226380(u32, const void *);
+void Camera_PanToWithoutCompletion(u32, const void *);
 void Camera_FollowPlayerWithoutCompletion(u32);
 void Sound_FadeOutChannel10(u32);
 #endif

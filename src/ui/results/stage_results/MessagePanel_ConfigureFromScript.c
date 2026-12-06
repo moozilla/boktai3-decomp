@@ -17,7 +17,7 @@ void StageResults_InitCursorPositions(struct StageResults *);
 void ModifierMenu_InitSelectionSnapshot(void *, void *);
 void StageResults_CreateTextWindows(struct StageResults *);
 void StageResults_ShowSummaryText(struct StageResults *);
-void sub_08112508(struct StageResults *);
+void StageResults_UpdateScoreSummary(struct StageResults *);
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 s32 MessagePanel_ConfigureFromScript(struct StageResults *results)
 {
@@ -61,7 +61,7 @@ s32 MessagePanel_ConfigureFromScript(struct StageResults *results)
     ModifierMenu_InitSelectionSnapshot(results->menuPalette, results->palette);
     StageResults_CreateTextWindows(results);
     StageResults_ShowSummaryText(results);
-    StageResults_SetUpdate(results, sub_08112508, 0);
+    StageResults_SetUpdate(results, StageResults_UpdateScoreSummary, 0);
     if (Script_GetKeywordValue(0x66, 0))
         ScreenTransition_SendCommand(2, 5, 4, 4, 4, 0xFFFF, 0);
     return 1;

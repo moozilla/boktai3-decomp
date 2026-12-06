@@ -8,7 +8,7 @@ s32 Player_IsFlaggedBelowResourceLimit(struct Player *);
 void LinkPlayer_SetFacingActionOrigin(struct Player *);
 void Player_PlayLocalSong(s32, u32);
 void Player_StopLocalSong(s32, u32);
-void sub_082392E8(struct Player *, void *);
+void LinkPlayer_EmitConvergingParticle(struct Player *, void *);
 
 void Player_UpdateChargeAction(struct Player *p)
 {
@@ -65,7 +65,7 @@ void Player_UpdateChargeAction(struct Player *p)
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 9), 0x40);
             p->resetValue6FC = 30;
             LinkPlayer_SetFacingActionOrigin(p);
-            sub_082392E8(p, &p->actionOrigin);
+            LinkPlayer_EmitConvergingParticle(p, &p->actionOrigin);
             if (!(p->inputKeys[0] & 1)) {
                 Player_StopLocalSong(p->slot, 0xD8);
                 p->chargeSoundActive = 0;

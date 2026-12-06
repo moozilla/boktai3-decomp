@@ -18,7 +18,7 @@ struct InteractionMarker {
     u16 stateFrame, unknown112;
     void (*update)(struct InteractionMarker *);
 };
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 u32 InteractionMarker_IsPlayerNearby(struct InteractionMarker *);
 void InteractionMarker_SetState(struct InteractionMarker *, void (*)(struct InteractionMarker *));
 void InteractionMarker_TickIdle(struct InteractionMarker *);

@@ -10,7 +10,7 @@ void Sprite_Init(void *, void *, s32);
 void Anim_SetSequence(void *, void *, u32, u32, u32);
 void AnimData_SelectPaletteBank(void *, s32);
 s32 Math_Atan2(s32, s32);
-void sub_08129854(void *, s32, s32, s32, s32);
+void SunDiscPool_InitCollider(void *, s32, s32, s32, s32);
 
 static inline s32 TruncateShift(s32 value, u32 shift)
 {
@@ -85,5 +85,5 @@ void SunDiscPool_SpawnDisc(const struct ContactPosition *fromArg,
         t->flags |= 1;
         t->priority = 2;
     }
-    sub_08129854(s, a, b, c, d);
+    SunDiscPool_InitCollider(s, a, b, c, d);
 }

@@ -2,7 +2,7 @@
 #include "scene/collision/contact_actor.h"
 #include "player/player.h"
 int ResultMenu_IsPhaseStart(void *);
-void sub_0801B700(void *);
+void Transformation_ApplyResult(void *);
 void PlayerCue_Stand(void *, int);
 void Vec16_Lerp(void *, void *, void *, u32, int);
 void OrbitingParticles_Create(void *, int, int, int, int);
@@ -21,7 +21,7 @@ void Transformation_Reveal(struct ResultMenu *menu)
     struct ContactPackedVector burst;
     int i;
     if (ResultMenu_IsPhaseStart(menu)) {
-        sub_0801B700(menu);
+        Transformation_ApplyResult(menu);
         menu->revealStart = menu->cameraPosition;
         menu->revealEnd = actor->position;
         menu->revealPose = 4;

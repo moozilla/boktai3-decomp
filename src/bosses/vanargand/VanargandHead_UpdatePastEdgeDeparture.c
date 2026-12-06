@@ -1,5 +1,6 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "engine/ram.h"
+// Empty four-byte leaf following the past-edge departure callback
 
 extern const u16 gUnk_086141BC[];
 s32 SceneMover_StepPastScreenX(struct DepartureActor *, s32, s32);
@@ -31,6 +32,6 @@ void VanargandHead_UpdatePastEdgeDeparture(struct DepartureActor *input, s32 tim
     }
 }
 
-void sub_081EE12C(void)
+void VanargandHead_UpdateDepartureNoOp(void)
 {
 }

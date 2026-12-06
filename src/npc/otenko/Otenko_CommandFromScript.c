@@ -5,7 +5,7 @@
 #include "scene/motion/scene_facing.h"
 struct OtenkoActor *Actor_FindById(void *manager, s32 name);
 s32 Math_Atan2(s32 dx, s32 dz);
-void sub_081CEE50(void);
+void Otenko_UpdateScriptedAnimation4(void);
 /* Set the motion angle and its directional animation rows. */
 static inline void setAngle(struct OtenkoActor *npc, s32 angle)
 {
@@ -16,7 +16,7 @@ static inline void setAngle(struct OtenkoActor *npc, s32 angle)
 }
 /* Registry routine 8918: puts scene NPC -n (default: the last one created,
    gSceneNpc) into the scripted state (mode 0x10, state 14, update
-   sub_081CEE50), then -p x y z, -d angle, -w face the player, -s sets flag 1. */
+   Otenko_UpdateScriptedAnimation4), then -p x y z, -d angle, -w face the player, -s sets flag 1. */
 void Otenko_CommandFromScript(void)
 {
     struct OtenkoActor *npc;
@@ -38,7 +38,7 @@ void Otenko_CommandFromScript(void)
     npc->state = mode;
     npc->timer = 0;
     npc->commandEntered = 1;
-    update = sub_081CEE50;
+    update = Otenko_UpdateScriptedAnimation4;
     npc->prevState = 14;
     npc->stateCallback = update;
     npc->stateFrame = 0;

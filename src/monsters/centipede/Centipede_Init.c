@@ -45,7 +45,7 @@ void Centipede_RecoverFromSegmentLoss(void *);
 void ActorTrail_ResetAtSavedPosition(void *);
 void SceneActor_ResetQueuedState(void *);
 s32 SceneActor_TryRequestFacingReaction(void *);
-void sub_080AA744(void *);
+void Centipede_ScatterSegmentOffsets(void *);
 void Centipede_InitPlayerReference(void *);
 void CentipedeBody_Destroy(void *);
 void Centipede_ResetRouteHistory(void *);
@@ -171,7 +171,7 @@ static inline void Tentacle_InstallRoutes(struct ChaseActor *actor)
     actor->base.reactionGate = SceneActor_ResetQueuedState;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque,
                               SceneActor_TryRequestFacingReaction);
-    actor->base.field240 = sub_080AA744;
+    actor->base.field240 = Centipede_ScatterSegmentOffsets;
 }
 
 static inline void Tentacle_EnableInitialFlags(struct ChaseActor *actor)

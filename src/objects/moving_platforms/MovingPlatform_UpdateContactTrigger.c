@@ -31,7 +31,7 @@ void MovingPlatform_UpdateContactTrigger(struct NamedObject *object)
         object->stage = 0;
         object->timer = 1;
     }
-    if (!sub_08101094(object)) {
+    if (!MovingPlatform_IsMovementBlockedByTether(object)) {
         if (object->field_E0 & 1) {
             if (object->timer >= object->limit &&
                 MovingPlatform_IsPlayerWithinContactBounds(object)) {

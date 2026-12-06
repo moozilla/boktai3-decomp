@@ -5,7 +5,7 @@
 #include "engine/ram.h"
 #include "effects/projectiles/homing_projectile.h"
 #include "engine/engine_pause.h"
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 extern const s16 gUnk_086149C4[];
 void HomingProjectile_ReleaseSlot(struct HomingManager *, struct HomingSlot *, s32);
 
@@ -50,7 +50,7 @@ s32 HomingProjectile_UpdateManager(struct HomingManager *m)
             struct ContactPosition *position;
             if (Engine_PauseBits(0x400))
                 continue;
-            if (gUnk_02000560 & flagMask)
+            if (gPlayerSlotStatus[0] & flagMask)
                 continue;
             if (params->behavior(p, i) == 1) {
                 HomingProjectile_ReleaseSlot(m, p, i);

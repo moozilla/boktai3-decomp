@@ -267,7 +267,7 @@ def main():
     # preferred register (set_preference: a copy or operation with a value already in a hard register,
     # shared along copies by expand_preferences) before its first free one, so a preference on the
     # pseudo, or on a global it is copied or computed into, can change the register with no change of
-    # priority. agbccsrc.py inline-result names one C cause (sub_08137E28).
+    # priority. agbccsrc.py inline-result names one C cause (SceneActorTarget_FleeAlongRoute).
     prefs = []
     if wants and forced == 0:
         for r, want in wants.items():

@@ -5,7 +5,7 @@
 #include "effects/bat_flock.h"
 #include "bosses/vanargand/screen_palette_transition_layout.h"
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 s32 ScalarApproach_StepSixteenth(s32, s32);
 s32 sub_08249350(s32, s32);
 void ScreenPalette_UpdateTransition(struct ScreenPaletteTransition *);
@@ -16,7 +16,7 @@ void ScreenPalette_UpdateState(struct ScreenPaletteTransition *s)
     s32 jitter;
     u32 mask = 4;
     u32 visible;
-    if (gUnk_02000560 & mask)
+    if (gPlayerSlotStatus[0] & mask)
         goto hide;
     switch (s->enabled) {
         case 0:

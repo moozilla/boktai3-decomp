@@ -1,7 +1,8 @@
 #include "effects/bursts/radial_burst.h"
 #include "engine/math/monster_particle_random.h"
 
-void sub_08235E20(struct RadialBurstParticle *, const struct SpriteEffectTileResource *);
+void RadialBurstEffect_UpdateRisingParticle(struct RadialBurstParticle *,
+                                            const struct SpriteEffectTileResource *);
 
 void CallbackGroup_EmitAtPosition(struct RadialBurst *burst, struct ContactPosition *origin)
 {
@@ -18,7 +19,7 @@ void CallbackGroup_EmitAtPosition(struct RadialBurst *burst, struct ContactPosit
         particle->angularSpeed = 8;
         particle->timer = 0;
         particle->vector.origin = *origin;
-        particle->update = sub_08235E20;
+        particle->update = RadialBurstEffect_UpdateRisingParticle;
         drawable = &particle->drawable;
         drawable->flags &= ~1;
         SpriteDrawable_SelectTileFrame(drawable, burst->emitter.graphics, particle->tile);

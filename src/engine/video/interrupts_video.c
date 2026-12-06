@@ -275,15 +275,15 @@ void sub_08249238(u32);
 
 void SpriteOam_FinalizeQueue(void);
 
-void sub_08217C7C(void);
+void Palette_ApplyBackgroundGrayscale(void);
 
-void sub_08217BBC(void);
+void Palette_ApplyObjectGrayscale(void);
 
 void Palette_RefreshObjectBanks(void);
 
 void Palette_ApplyBackgroundFade(void);
 
-void sub_08217430(void);
+void Palette_ApplyObjectFade(void);
 
 void SpriteOam_ResetQueue(u32);
 
@@ -296,15 +296,15 @@ u32 InterruptsAndVideo_OnGraphicsUpdateTask(void)
     sub_08249238(gProjectedSpriteCallback);
     SpriteOam_FinalizeQueue();
     if (gGrayscaleControl) {
-        sub_08217C7C();
-        sub_08217BBC();
+        Palette_ApplyBackgroundGrayscale();
+        Palette_ApplyObjectGrayscale();
         if (gGrayscaleControl > 0)
             gGrayscaleControl--;
         if (!gGrayscaleControl)
             Palette_RefreshObjectBanks();
     } else {
         Palette_ApplyBackgroundFade();
-        sub_08217430();
+        Palette_ApplyObjectFade();
     }
     SpriteOam_ResetQueue(0);
     gSceneEffectPalettePhase++;

@@ -799,7 +799,7 @@ SPECS['npc-otenko-projected'] = npc_spec('0084', [(0xBB34, 1, 2), (0xBB34, 0), (
 # a level target makes Kuro_UpdateJumpToTarget divide by a zero duration, see the stage-6 note),
 # 43 arc move from a start to a target over a duration (23 -> 0x14), 44 palette oscillation
 # (24 -> 0x15) and 45 (25 -> 0x16); then 36, a walk to a position (state 2 -> animation 3,
-# sub_081D1A8C), which shipped scripts send only to other NPCs. The newest actor (head*) is Kuro.
+# Kuro_UpdateWalkToTarget), which shipped scripts send only to other NPCs. The newest actor (head*) is Kuro.
 SPECS['npc-kuro-states'] = npc_spec('0000', [
     (KURO, 37), (KURO, 39), (KURO, 42, 1344, 192, 1100), (KURO, 43, 1344, 256, 1100, 1400, 256, 1000, 40),
     (KURO, 44), (KURO, 45), (KURO, 36, 1300, 256, 1000)], create=[cmd(0xD774, n=KURO, p=[1376, 256, 1024], d=64, i=0)])
@@ -888,7 +888,7 @@ def armor_spec(checkpoint, procedure, args, tail=1500, observe=(1, 300, 600, 900
             'steps': [{'block': [g.Call(procedure, *args)], 'observe': [1]},
                       # The room's fight start (procedures 4784 and 4785 for the Cloud Armor): mesg
                       # NAME 2 (the intro pose), then mesg NAME 0 (clears the scripted flag 0x8000;
-                      # the kind's decision runs from then on, sub_0818A820).
+                      # the kind's decision runs from then on, Armor_Update).
                       {'after': 30, 'block': [g.Cmd(MESG, [args[0], 2])], 'observe': [1]},
                       {'after': 60, 'block': [g.Cmd(MESG, [args[0], 0])], 'observe': list(observe)}],
             'inputAfter': 0}

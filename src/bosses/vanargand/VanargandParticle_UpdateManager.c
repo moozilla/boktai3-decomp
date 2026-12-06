@@ -1,7 +1,7 @@
 #include "bosses/vanargand/sprite_particles.h"
 #include "engine/video/display_sprite_playback.h"
 
-void sub_081FEDE8(struct VanargandParticlePool *, struct VanargandParticle *, s32);
+void VanargandParticle_RemoveSlot(struct VanargandParticlePool *, struct VanargandParticle *, s32);
 
 s32 VanargandParticle_UpdateManager(struct VanargandParticlePool *pool)
 {
@@ -12,7 +12,7 @@ s32 VanargandParticle_UpdateManager(struct VanargandParticlePool *pool)
             struct ContactSwarmSprite *sprite = &particle->sprite;
             u32 ended = 0;
             if (current->params.update(particle, i) == 1) {
-                sub_081FEDE8(pool, particle, i);
+                VanargandParticle_RemoveSlot(pool, particle, i);
                 continue;
             }
             current->x += current->params.velocityX;
@@ -28,7 +28,7 @@ s32 VanargandParticle_UpdateManager(struct VanargandParticlePool *pool)
                 ended = PlayerCue_AdvanceCommand(target, sequence, command, 1);
             }
             if (current->timer > current->params.lifetime || ended == 1)
-                sub_081FEDE8(pool, particle, i);
+                VanargandParticle_RemoveSlot(pool, particle, i);
             current->timer++;
         }
     }

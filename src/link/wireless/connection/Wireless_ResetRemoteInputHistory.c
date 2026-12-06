@@ -6,7 +6,7 @@ void Memory_Clear(void *, int);
 int WirelessController_ConsumeAdvanceRequest(struct Engine *);
 void WirelessController_ResetSession(struct Engine *);
 void Wireless_SetStatus(int);
-int sub_082238F0(int);
+int RfuManager_Stop(int);
 void Wireless_ResetRemoteInputHistory(struct Engine *p)
 {
     u16 *history = &p->previousSentInput;

@@ -76,7 +76,7 @@ export function enemies(g) {
   for (const task of g.lib.tasks()) {
     if (task.dead) continue;
     const id = Number(task.task);
-    if (task.update === 'sub_0818A820') {
+    if (task.update === 'Armor_Update') {
       const combatant = g.lib.armorCombatant(id);
       if (!combatant.alive) continue;
       const a = g.at(id, 'struct SceneCombatActor');

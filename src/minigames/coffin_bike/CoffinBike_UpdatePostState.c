@@ -7,11 +7,11 @@
 #include "engine/engine_pause.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 #include "minigames/coffin_bike/coffin_bike.h"
+#include "ui/tilemap_panel.h"
 
 struct Vec16 {
     s16 x, y, z;
 };
-extern s32 gUnk_020004E0[];
 extern const s16 gUnk_086149C4[];
 void Character_GetHeightAdjustedPosition(void *, struct Vec16 *);
 void SpatialIndex_SetPosition(void *, s32, s32, s32);
@@ -65,16 +65,16 @@ static inline void CoffinBike_UpdateLocalPresentation(struct CoffinBike *p)
     struct CoffinBikeMotion *view = &p->motion;
     if (Engine_PauseBits(0x800)) {
         if ((p->participant) == LocalParticipant()) {
-            gUnk_020004E0[0] = ((view->position.x) - (view->x)) >> 12;
-            gUnk_020004E0[2] = (view->position.z) >> 12;
+            gCoffinBikeScrollSource.x = ((view->position.x) - (view->x)) >> 12;
+            gCoffinBikeScrollSource.z = (view->position.z) >> 12;
             if (p && ((CoffinBike_ReadFlags(p)) & 4))
                 PaletteFade_SetScrollPosition(0, 0);
             else
                 PaletteFade_SetScrollPosition((p->height) >> 12, 0);
         }
     } else {
-        gUnk_020004E0[0] = ((view->position.x) - (p->motion.x)) >> 12;
-        gUnk_020004E0[2] = (view->position.z) >> 12;
+        gCoffinBikeScrollSource.x = ((view->position.x) - (p->motion.x)) >> 12;
+        gCoffinBikeScrollSource.z = (view->position.z) >> 12;
         if (p && ((CoffinBike_ReadFlags(p)) & 4))
             PaletteFade_SetScrollPosition(0, 0);
         else

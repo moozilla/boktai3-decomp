@@ -4,7 +4,7 @@ u32 sub_08249498(u32, u32);
 void ScenePool_ReadActorBounds(s32, u32 *, u32 *, u32 *);
 s32 ScenePool_IsEntryInSpawnBand(struct ScenePoolManager *, s32, struct ScenePoolEntry *);
 struct ScenePoolActor *ScenePool_FindFreeActorSlot(struct ScenePoolManager *);
-void sub_0803BC88(struct ScenePoolActor *, struct ScenePoolEntry *, u32);
+void ScenePool_InitActorFromEntry(struct ScenePoolActor *, struct ScenePoolEntry *, u32);
 
 void ScenePool_SpawnEntriesNearPlayers(struct ScenePoolManager *m)
 {
@@ -36,7 +36,7 @@ void ScenePool_SpawnEntriesNearPlayers(struct ScenePoolManager *m)
                             if (slot) {
                                 u32 idx2 = e->index;
                                 seen[idx2 >> 5] |= 1 << Mod(idx2, 0x20);
-                                sub_0803BC88(slot, e, e->index);
+                                ScenePool_InitActorFromEntry(slot, e, e->index);
                                 if (m->firstId > e->index)
                                     m->firstId = e->index;
                                 if (m->lastId < e->index)

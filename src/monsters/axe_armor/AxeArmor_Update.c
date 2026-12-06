@@ -10,7 +10,7 @@
 #include "engine/math/monster_particle_random.h"
 #include "scene/collision/packed_contact_halfwords.h"
 #include "scene/collision/packed_contact_vector.h"
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 s32 Callback_InvokeActor(void *, void *);
 void Collider_SetPosition(void *, void *, u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
@@ -23,7 +23,7 @@ s32 AxeArmor_UpdateDeath(struct AxeArmor *);
 s32 AxeArmor_Update(struct AxeArmor *p)
 {
     struct ContactCollider *collider;
-    if (Engine_PauseBits(0x400) || Flags_MaskedWord(4, &gUnk_02000560))
+    if (Engine_PauseBits(0x400) || Flags_MaskedWord(4, gPlayerSlotStatus))
         return 0;
     Callback_InvokeActor(p, p->update);
     p->sprite.flags &= ~1;

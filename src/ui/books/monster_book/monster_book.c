@@ -668,12 +668,12 @@ s32 MonsterBook_Init(struct MonsterBook *book, void *context)
         TextWindow_Clear(book->windows[j]);
     }
     if (Script_SeekToKeyword('d')) {
-        Script_SetPc(sub_08227E9C());
+        Script_SetPc(Script_GetStringReference());
         for (i = 0; i < 83; i++)
             book->counts[i] = Script_GetValue();
     }
     if (Script_SeekToKeyword('t')) {
-        src = sub_08227E9C();
+        src = Script_GetStringReference();
         for (i = 0; i <= 0x52; i++) {
             book->rewards[i].firstKind = *src++;
             book->rewards[i].firstId = *src++;

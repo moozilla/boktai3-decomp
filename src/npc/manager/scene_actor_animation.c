@@ -964,7 +964,7 @@ void Actor_OnPathFollowUpdate(void *unused, struct SceneActor *actor)
     }
 }
 
-extern u32 gUnk_02000560;
+extern u32 gPlayerSlotStatus[4];
 
 static inline u32 AttachmentFlag(void)
 {

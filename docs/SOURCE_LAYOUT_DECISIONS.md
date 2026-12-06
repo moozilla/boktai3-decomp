@@ -42,7 +42,7 @@ cutscene and link/player (2 each).
 (08239130–0823AE5C, `LinkPlayer_*` stats, abilities and session data). They
 have their own copies of movement, terrain recovery and camera clamps
 (`LinkPlayer_ClampCameraOffsets`, `LinkPlayer_BeginTerrainRecovery`).
-Their constructor `sub_08243B0C` creates a 0xCAC task with
+Their constructor `LinkPlayer_CreateTask` creates a 0xCAC task with
 `Player_UpdateLinkCore`, and the identity worker traced five of them to the
 Link Player dispatch tables (08E87A10, 08E87A90). The only gap in the block is
 `effects/directional_effect` (082389D8–08239130), which stays its own object.

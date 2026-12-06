@@ -2,7 +2,7 @@
 #include "engine/ram.h"
 #include "effects/palette/palette_set.h"
 
-extern u16 gUnk_03005040[4][16];
+extern u16 gBgPaletteBank4[4][16];
 extern const u16 gUnk_086141BC[];
 void SceneDebris_Create(struct ContactPackedVector *, struct ContactPackedVector *, u32, u32, s32,
                         s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -44,7 +44,7 @@ void VanargandHead_UpdatePaletteDispersal(struct DepartureActor *input)
             }
             actor->accentGraphics.paletteData = actor->accentPalette;
             for (i = 0; i < 4; i++)
-                Palette_InterpolateBanks(gUnk_03005040[i], actor->fadeFrom[i], actor->fadeTo[i],
+                Palette_InterpolateBanks(gBgPaletteBank4[i], actor->fadeFrom[i], actor->fadeTo[i],
                                          actor->fadeFrame, actor->fadeShift);
             if (actor->fadeFrame > (1 << actor->fadeShift)) {
                 actor->foreground.mode = 1;

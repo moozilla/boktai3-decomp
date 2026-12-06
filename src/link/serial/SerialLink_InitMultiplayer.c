@@ -1,11 +1,11 @@
 #include "global.h"
 #include "engine/ram.h"
 #include "link/serial/serial.h"
-void sub_08223044(void);
+void SerialLink_ConfigureMultiplayerMode(void);
 void SerialLink_InitMultiplayer(void)
 {
     s32 i, j;
-    sub_08223044();
+    SerialLink_ConfigureMultiplayerMode();
     gSerialReceivePending = 0;
     gSerialActiveSendWord = 0x4000;
     gSerialQueuedSendWord = 0x4000;

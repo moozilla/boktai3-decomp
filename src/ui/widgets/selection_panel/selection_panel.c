@@ -43,7 +43,7 @@ s32 LinkSession_GetSessionState(void);
 
 void RecordPanel_LoadBackground(void *);
 
-void sub_0810D760(void *);
+void SelectionPanel_CreateTextWindows(void *);
 
 void RecordPanel_ShowName(void *);
 
@@ -552,7 +552,7 @@ s32 SelectionPanel_InitializeFromScript(struct SelectionPanel *panel)
     SelectionPanel_InitPreview(panel);
     SelectionPanel_PositionWidgets(panel);
     ModifierMenu_InitSelectionSnapshot(&panel->paletteCycle, panel->paletteResource);
-    sub_0810D760(panel);
+    SelectionPanel_CreateTextWindows(panel);
     RecordPanel_ShowName(panel);
     SelectionPanel_InitializeTextState(panel);
     SelectionPanel_UpdateDescription(panel);

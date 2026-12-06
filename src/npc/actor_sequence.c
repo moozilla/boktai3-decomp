@@ -244,7 +244,7 @@ void *ScriptProc_Start(u16, u16);
 
 void Bg_SetPriority(u32, s32);
 
-u8 *sub_08216E54(u16);
+u8 *BgGfx_LoadMapCached(u16);
 
 void SceneActorSequence_InitDisplayResources(struct SceneActorSequence *p)
 {
@@ -253,7 +253,7 @@ void SceneActorSequence_InitDisplayResources(struct SceneActorSequence *p)
     s32 layers[2];
     Bg_DisableDisplay(DISPCNT_BG_ALL_ON);
     Bg_EnableDisplay(DISPCNT_BG1_ON | DISPCNT_BG3_ON);
-    resource = sub_08216E54(0x98e2);
+    resource = BgGfx_LoadMapCached(0x98e2);
     p->background = resource;
     layers[0] = 1;
     layers[1] = 0;

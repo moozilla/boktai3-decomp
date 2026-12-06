@@ -22,7 +22,7 @@ struct BouncingObject *BouncingBomb_Spawn(struct ContactPosition *source,
         return NULL;
     if (Engine_PauseBits(0x400))
         return NULL;
-    if (gUnk_02000560 & 4)
+    if (gPlayerSlotStatus[0] & 4)
         return NULL;
     object = BouncingBomb_Allocate(pool);
     if (!object)

@@ -4,7 +4,7 @@
 #include "engine/math/monster_particle_random.h"
 
 typedef u16 VanargandHeadPaletteBank[16];
-extern VanargandHeadPaletteBank gUnk_03005040[4];
+extern VanargandHeadPaletteBank gBgPaletteBank4[4];
 void Collider_SetFixedPositionWithYOffset(void *, void *, s32);
 void SpatialIndex_InsertEntry(void *);
 void Anim_SetDurationScale(void *, u32);
@@ -139,13 +139,13 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
                 }
                 actor->accentGraphics.paletteData = actor->accentPalette;
                 for (i = 0; i <= 3; ++i)
-                    Palette_InterpolateBanks(gUnk_03005040[i], actor->paletteLinks.banks.from[i],
+                    Palette_InterpolateBanks(gBgPaletteBank4[i], actor->paletteLinks.banks.from[i],
                                              actor->paletteLinks.banks.to[i], actor->fadeFrame,
                                              actor->fadeShift);
                 if (actor->fadeFrame == (1 << actor->fadeShift)) {
                     VanargandHeadPaletteBank *readRow;
                     writeRow = actor->savedPalettes;
-                    readRow = gUnk_03005040;
+                    readRow = gBgPaletteBank4;
                     for (i = 0; i < 4; i++) {
                         CpuSet(readRow, writeRow, 16);
                         ++writeRow;

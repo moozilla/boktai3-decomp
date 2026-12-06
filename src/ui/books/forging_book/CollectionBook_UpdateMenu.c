@@ -7,12 +7,12 @@ struct ScriptArg {
     void *value;
 };
 void Sound_PlaySong(u32);
-u32 ForgingBook_IsGridPositionValid(s32, s32, s32);
+u32 CollectionBook_IsGridPositionValid(s32, s32, s32);
 void CollectionBook_UpdateTrackedEntryMarker(struct CollectionBook *);
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
-void ForgingBook_RefreshPage(struct CollectionBook *);
-void sub_0821353C(struct CollectionBook *);
-void ForgingBook_UpdateCursorPulse(struct CollectionBook *);
+void CollectionBook_RefreshPage(struct CollectionBook *);
+void CollectionBook_RefreshSelection(struct CollectionBook *);
+void CollectionBook_UpdateCursorPulse(struct CollectionBook *);
 
 // confidence=low: handles collection-grid selection and the menu close transition.
 s32 CollectionBook_UpdateMenu(struct CollectionBook *book)
@@ -38,22 +38,22 @@ s32 CollectionBook_UpdateMenu(struct CollectionBook *book)
                 Sound_PlaySong(0x192);
             }
         } else if ((gPadState[1] & DPAD_UP) &&
-                   ForgingBook_IsGridPositionValid(book->column, book->row - 1, book->page)) {
+                   CollectionBook_IsGridPositionValid(book->column, book->row - 1, book->page)) {
             book->row--;
             moved = 1;
             Sound_PlaySong(0xdc);
         } else if ((gPadState[1] & DPAD_DOWN) &&
-                   ForgingBook_IsGridPositionValid(book->column, book->row + 1, book->page)) {
+                   CollectionBook_IsGridPositionValid(book->column, book->row + 1, book->page)) {
             book->row++;
             moved = 1;
             Sound_PlaySong(0xdc);
         } else if ((gPadState[1] & DPAD_LEFT) &&
-                   ForgingBook_IsGridPositionValid(book->column - 1, book->row, book->page)) {
+                   CollectionBook_IsGridPositionValid(book->column - 1, book->row, book->page)) {
             book->column--;
             moved = 1;
             Sound_PlaySong(0xdc);
         } else if ((gPadState[1] & DPAD_RIGHT) &&
-                   ForgingBook_IsGridPositionValid(book->column + 1, book->row, book->page)) {
+                   CollectionBook_IsGridPositionValid(book->column + 1, book->row, book->page)) {
             book->column++;
             moved = 1;
             Sound_PlaySong(0xdc);
@@ -62,9 +62,9 @@ s32 CollectionBook_UpdateMenu(struct CollectionBook *book)
     if (pageChanged || moved)
         book->selectedEntry = book->page * 10 + book->row * 5 + book->column;
     if (pageChanged)
-        ForgingBook_RefreshPage(book);
+        CollectionBook_RefreshPage(book);
     if (moved)
-        sub_0821353C(book);
+        CollectionBook_RefreshSelection(book);
     if (book->exiting) {
         if (book->fadeTimer > 1 << book->fadeShift) {
             if (book->exitScript) {
@@ -77,6 +77,6 @@ s32 CollectionBook_UpdateMenu(struct CollectionBook *book)
         }
         book->fadeTimer++;
     } else {
-        ForgingBook_UpdateCursorPulse(book);
+        CollectionBook_UpdateCursorPulse(book);
     }
 }

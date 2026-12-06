@@ -12,7 +12,7 @@ s32 Script_GetValue(void);
 s32 Mod(s32, s32);
 void Weather_SetRandomDuration(struct WeatherState *);
 s32 Weather_GetStormVolume(struct WeatherState *);
-void sub_08017684(struct WeatherState *);
+void Weather_InitParticles(struct WeatherState *);
 
 s32 Weather_Initialize(struct WeatherState *weather)
 {
@@ -24,9 +24,9 @@ s32 Weather_Initialize(struct WeatherState *weather)
 
     gWeatherState = weather;
     if ((weather->alternateScroll = Script_GetKeywordValue('s', 0)) != 0)
-        tilemap = sub_08216E54(0xB7D3);
+        tilemap = BgGfx_LoadMapCached(0xB7D3);
     else
-        tilemap = sub_08216E54(0xEA77);
+        tilemap = BgGfx_LoadMapCached(0xEA77);
     weather->tilemap = tilemap;
     map = Video_GetBackgroundMap(1);
     weather->scrollX[0] = 0;
@@ -111,6 +111,6 @@ s32 Weather_Initialize(struct WeatherState *weather)
     weather->driftTimer = (ParticleRandom_ReadDirectSample(gRandomTable) & 127) + 128;
     weather->drift = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) - 2;
     weather->targetDrift = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) - 2;
-    sub_08017684(weather);
+    Weather_InitParticles(weather);
     return 0;
 }

@@ -8,7 +8,7 @@
 extern void *gUnk_086064CC[];
 void MovingPlatform_RegisterFollowCells(struct NamedObject *);
 void MovingPlatform_UpdateFollowers(struct NamedObject *);
-void sub_0810103C(struct NamedObject *);
+void MovingPlatform_UpdatePlayerFollowTarget(struct NamedObject *);
 void MovingPlatform_ApplyVerticalImpulseAndJitter(struct NamedObject *);
 void MovingPlatform_UpdateMovementSound(struct NamedObjectManager *);
 static inline u8 isActive(u32 mask, u32 bit)
@@ -42,7 +42,7 @@ u32 MovingPlatform_UpdatePool(struct NamedObjectManager *manager)
                     Callback_InvokeActor(&objects[i], objects[i].handlers[2]);
                     MovingPlatform_RegisterFollowCells(&objects[i]);
                     MovingPlatform_UpdateFollowers(&objects[i]);
-                    sub_0810103C(&objects[i]);
+                    MovingPlatform_UpdatePlayerFollowTarget(&objects[i]);
                     objects[i].sprite.position = objects[i].body.position;
                     objects[i].sprite.position.x -= 0x100;
                     MovingPlatform_ApplyVerticalImpulseAndJitter(&objects[i]);

@@ -12,7 +12,7 @@ void Player_TickDamageBlink(struct Player *);
 void Player_InitActionCallback(struct Player *);
 void Player_PlayLocalSong(s32, u32);
 s32 Callback_InvokeActor(void *, void *);
-void sub_0823A2E4(struct Player *);
+void LinkPlayer_UpdateEffects(struct Player *);
 void Trap_UpdateProbeContacts(void *);
 s32 Player_UpdateLinkCore(struct Player *p)
 {
@@ -29,7 +29,7 @@ s32 Player_UpdateLinkCore(struct Player *p)
         p->actionRequestState = 0;
     }
     Callback_InvokeActor(p, p->updateCallback);
-    sub_0823A2E4(p);
+    LinkPlayer_UpdateEffects(p);
     gPlayerSlotStatus[p->slot] = p->kind;
     if (p->slot == SceneActorDamage_LocalPlayer()) {
         Player_SavePositionAndFacing(p);

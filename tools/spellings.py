@@ -582,7 +582,7 @@ def sp_loop_weight(fn):
     references weighted by loop depth (REG_N_REFS += loop_depth), and do/while(0) still emits
     loop notes, so this doubles the weight of every register S sets or uses in the allocation
     priority (refs * log2 refs / life) without changing the code. It raises a variable that the
-    ROM allocates ahead of a competitor (rasolve's "raise priority"); sub_08136F58 matched so."""
+    ROM allocates ahead of a competitor (rasolve's "raise priority"); SceneActorTarget_UpdateWaitThenReturn matched so."""
     def pred(n, p, s):
         return isinstance(n, (ca.Assignment, ca.FuncCall, ca.UnaryOp)) and isinstance(p, ca.Compound)
     for k in range(sites(fn, pred)):
@@ -737,7 +737,7 @@ def _counter(lp):
 
 def sp_ptr_walk(fn):
     """for (...; i++) { ... &A[i] ... A[i] ... }  ->  T *q = &A[0]; for (...) { ... q ... *q ...; q++; }
-    (the original walked a pointer: ModifierStats_ApplyKind*, sub_08217C7C). A must not change in the loop."""
+    (the original walked a pointer: ModifierStats_ApplyKind*, Palette_ApplyBackgroundGrayscale). A must not change in the loop."""
     loops = [n for n, _, _ in walk(fn) if isinstance(n, (ca.For, ca.While, ca.DoWhile))]
     for li in range(len(loops)):
         lp = loops[li]
@@ -847,7 +847,7 @@ def sp_rmw_temp(fn):
 
 
 def sp_chain_assign(fn):
-    """a = K; b = K;  ->  a = b = K;  (sub_08222A04: b is stored first, from one register)."""
+    """a = K; b = K;  ->  a = b = K;  (Serial_OpenByteLink: b is stored first, from one register)."""
     for bi, b in enumerate(blocks(fn)):
         it = b.block_items
         for i in range(len(it) - 1):
@@ -888,7 +888,7 @@ def sp_fold_copy(fn):
 
 
 def sp_sign_shift(fn):
-    """E < 0  ->  (u32)E >> 31,  E >= 0  ->  !((u32)E >> 31)  (sub_08222A04: the sign bit tested by
+    """E < 0  ->  (u32)E >> 31,  E >= 0  ->  !((u32)E >> 31)  (Serial_OpenByteLink: the sign bit tested by
     a shift, not a compare)."""
     pred = lambda n, p, s: isinstance(n, ca.BinaryOp) and n.op in ("<", ">=") and _is_const(n.right, 0)
     for k in range(sites(fn, pred)):
@@ -1720,7 +1720,7 @@ def sp_const_literal(fn):
 
 def sp_helper_ret_word(fn, helpers):
     """static inline u16 H(void)  ->  static inline s32 H(void) (ActorParticles_SpawnWideBurst, like the
-    matched sub_08239D38: the random-table helper returned a word). Rule (optabs.c widen_operand,
+    matched LinkPlayer_EmitStatusParticles: the random-table helper returned a word). Rule (optabs.c widen_operand,
     reload.c find_equiv_reg, jump.c no-op moves): `s->y = H() & 7` with a 16-bit field is done in
     HImode and widened to SImode for andsi3. With a u16 H the constant's HImode pseudo is the operand
     that andsi3 forces into an SImode copy, and cse folds that copy to the constant. With a word H the
@@ -1749,7 +1749,7 @@ def sp_helper_ret_word(fn, helpers):
 def sp_result_into_arg(fn, helpers):
     """return H(E, ...);  ->  { T v = E; v = H(v, ...); return v; }, and y = H(E, ...);  ->  y = E;
     y = H(y, ...);  for an inline helper H whose parameter and result have type T (y of type T too),
-    in the function or in the helpers it calls (sub_08137E28: `x = position->x >> 8; x =
+    in the function or in the helpers it calls (SceneActorTarget_FleeAlongRoute: `x = position->x >> 8; x =
     Chase_CellIndex(x, z); return x;` in Chase_CellAt). Rule (integrate.c expand_inline_function;
     agbccsrc.py inline-result): an inlined call's return value is stored straight into the
     assignment's target register (map->inline_target). An argument that overlaps the target is first

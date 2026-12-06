@@ -10,5 +10,5 @@ void LinkPlayer_InitAnimationState(struct LinkPlayerFade *p)
     p->palette = p->basePalette;
     p->target->paletteBank = p->paletteBanks[0];
     p->target->palette = p->basePalette;
-    sub_08239A20(p, 0);
+    LinkPlayer_UpdatePalette(p, 0);
 }

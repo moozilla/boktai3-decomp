@@ -25,19 +25,19 @@ void SceneEffect_ExecuteCommandList(const s16 *commands, s32 length)
     for (i = 0; i < length; i += 3) {
         switch (commands[i + 2]) {
             case 0:
-                sub_08115AC8(commands[i], commands[i + 1], 0, 30);
+                Collectible_Spawn(commands[i], commands[i + 1], 0, 30);
                 break;
             case 4:
-                sub_08115AC8(commands[i], commands[i + 1], 2, 60);
+                Collectible_Spawn(commands[i], commands[i + 1], 2, 60);
                 break;
             case 1:
-                sub_08115AC8(commands[i], commands[i + 1], 1, 80);
+                Collectible_Spawn(commands[i], commands[i + 1], 1, 80);
                 break;
             case 2:
-                sub_081160CC(commands[i], commands[i + 1], 0);
+                SpriteDrop_Spawn(commands[i], commands[i + 1], 0);
                 break;
             case 3:
-                sub_081160CC(commands[i], commands[i + 1], 1);
+                SpriteDrop_Spawn(commands[i], commands[i + 1], 1);
                 break;
         }
     }

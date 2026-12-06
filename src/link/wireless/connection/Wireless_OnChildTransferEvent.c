@@ -8,7 +8,7 @@ void Wireless_ProcessChildUniExchange(WirelessController *);
 void RfuManager_SendData(int);
 void Wireless_RemoveConnectedSlots(WirelessController *, u8);
 void WirelessController_ResetSession(WirelessController *);
-int sub_082238F0(int);
+int RfuManager_Stop(int);
 void Wireless_OnChildTransferEvent(u8 command)
 {
     int key = command;

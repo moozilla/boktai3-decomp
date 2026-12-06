@@ -8,7 +8,8 @@ s32 Math_Atan2(s32, s32);
 void Actor_SetAttachmentEffect(void *, u32, s32, s32);
 
 struct ContactPosition *TetherActor_GetPosition(void);
-s32 sub_081C8FB0(struct StateActorTargetContext *, struct StateActor *, s32);
+s32 StoryCharacter_IsTargetNearAndFacing(struct StateActorTargetContext *, struct StateActor *,
+                                         s32);
 static inline u32 Flag(u32 *p, u32 mask)
 {
     return *p & mask;
@@ -134,7 +135,8 @@ void StoryCharacter_UpdateTargetTurn(struct StateActorTargetContext *ctx, struct
         Actor_PlayAnimationEntry(p, TurnAnimation(p->kind), 1, 0, 1);
     }
     SetDisplayFlag(p, 0x1000);
-    if ((u8)Callback_InvokeActor(p, p->animationCallback) != 1 && sub_081C8FB0(ctx, p, 0)) {
+    if ((u8)Callback_InvokeActor(p, p->animationCallback) != 1 &&
+        StoryCharacter_IsTargetNearAndFacing(ctx, p, 0)) {
         SetDisplayFlag(p, 0x800);
     }
 }

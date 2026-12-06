@@ -13,7 +13,7 @@ struct ShopActionView;
 void Shop_RefreshEquipmentValue(struct ShopActionView *);
 void Shop_RefreshItemValue(struct ShopActionView *);
 void Shop_RefreshConsumableValue(struct ShopActionView *);
-void sub_0805F904(struct ShopTail *);
+void Shop_ShowEquipmentDescription(struct ShopTail *);
 void Shop_ShowItemDescription(struct ShopPanel *);
 void Shop_ShowConsumableDescription(struct ShopPanel *);
 void Shop_ClearDescription(struct ShopTail *);
@@ -63,7 +63,7 @@ void Shop_UpdateDisplay(struct ShopTail *p)
                 if (p->interactionFlags & 0x10)
                     Shop_RefreshEquipmentValue((struct ShopActionView *)p);
                 if (p->interactionFlags & 0x20)
-                    sub_0805F904(p);
+                    Shop_ShowEquipmentDescription(p);
                 else
                     Shop_ClearDescription(p);
                 break;

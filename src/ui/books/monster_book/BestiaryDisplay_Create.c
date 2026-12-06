@@ -3,7 +3,7 @@
 
 void *Task_Create(u32, u32);
 void Task_SetCallbacks(void *, void *, void *);
-s32 sub_081D4CE0(struct BestiaryDisplay *, u32);
+s32 BestiaryDisplay_Initialize(struct BestiaryDisplay *, u32);
 void Task_Kill(void *);
 void BestiaryDisplay_UpdateEntry(void);
 void BestiaryDisplay_OnTaskDestroy(void);
@@ -14,7 +14,7 @@ struct BestiaryDisplay *BestiaryDisplay_Create(u32 arg)
 
     if (p) {
         Task_SetCallbacks(p, BestiaryDisplay_UpdateEntry, BestiaryDisplay_OnTaskDestroy);
-        if (sub_081D4CE0(p, arg) < 0) {
+        if (BestiaryDisplay_Initialize(p, arg) < 0) {
             Task_Kill(p);
             return NULL;
         }

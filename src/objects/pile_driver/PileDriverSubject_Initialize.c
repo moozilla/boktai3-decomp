@@ -47,7 +47,7 @@ s32 PileDriverSubject_Initialize(struct PileDriverSubject *subject,
     AnimData_SelectPaletteBank(subject->graphics, subject->paletteBank);
     subject->timer = 0;
     subject->changed = 0;
-    sub_08232264(subject->effects, &subject->drawable.position, 0, 0, 0);
+    SceneActorEffects_InitGroup(subject->effects, &subject->drawable.position, 0, 0, 0);
     subject->unknownEE = 0;
     return 0;
 }
