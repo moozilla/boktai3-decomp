@@ -6,6 +6,12 @@ that wraps one statement at one site, written only to double that statement's re
 (scope README fact 26), is a priority knob in disguise and counts as a barrier, like an empty
 `do { } while (0)`. tools/progress.py, tools/scope/land.py and the matchsearch evaluator count
 it as one.
+
+A wrapper around a single simple statement (`do { (out) = (c) & (m); } while (0)`) is counted
+by function, not by site: calling it three times in the one function that needs the loop is
+still one user, since nobody wraps one assignment in a loop to share it within a function
+(an expression macro does that). Each use inside another macro's #define counts on its own.
+Macros with several statements or with control flow are counted by site.
 """
 from __future__ import annotations
 
@@ -35,16 +41,75 @@ def _strip(text: str) -> str:
     return _COMMENTS.sub(lambda m: m.group(0) if m.group(0).startswith('"') else " ", text)
 
 
+_DIRECTIVE = re.compile(r'^[ \t]*#(?:[^\n]*\\\n)*[^\n]*', re.M)
+_QUOTED = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
+
+
+def _users(text: str):
+    """pos -> the user a call at pos belongs to: the top-level { } block (function body) around
+    it, or the position itself outside one (a use inside a #define counts on its own)."""
+    blank = lambda m: " " * len(m.group(0))  # noqa: E731
+    code = _QUOTED.sub(blank, text)
+    directives = [(m.start(), m.end()) for m in _DIRECTIVE.finditer(code)]
+    code = _DIRECTIVE.sub(blank, code)
+    blocks, depth, start = [], 0, 0
+    for i, ch in enumerate(code):
+        if ch == "{":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch == "}" and depth:
+            depth -= 1
+            if depth == 0:
+                blocks.append((start, i))
+
+    def user(pos):
+        if not any(a <= pos < b for a, b in directives):
+            for a, b in blocks:
+                if a < pos < b:
+                    return a
+        return ("site", pos)
+    return user
+
+
+# keys in a file's use counts besides plain macro names (never valid C identifiers)
+FUNCTIONS = "fn:"  # FUNCTIONS + name: distinct functions (or #define sites) that call name
+SIMPLE = "one:"  # SIMPLE + name: name is a single-statement wrapper defined in this file
+_CONTROL = re.compile(r'\b(?:if|else|for|while|do|switch|goto|return|break|continue)\b')
+
+
+def _simple_body(body: str) -> bool:
+    """True when a statement macro's do { } while (0) wraps one plain statement."""
+    m = re.search(r'\bdo\b\s*\{(.*)\}\s*while\s*\(\s*0\s*\)', body.replace("\\\n", " "), re.S)
+    if not m:
+        return False
+    inner = _QUOTED.sub('""', m.group(1)).strip()
+    return (inner.count(";") == 1 and inner.endswith(";") and "{" not in inner
+            and not _CONTROL.search(inner))
+
+
 def scan(text: str) -> tuple[set[str], dict[str, int]]:
-    """(statement macros TEXT defines, {name: uses}) for one file; a definition is not a use."""
+    """(statement macros TEXT defines, {name: uses}) for one file; a definition is not a use.
+    The counts also hold FUNCTIONS + name (functions using it) and SIMPLE + name (defined
+    here as a single-statement wrapper)."""
     text = _strip(text)
-    defs = {m.group(1) for m in _DEFINE.finditer(text) if _DO_WHILE.search(m.group(2))}
-    uses: dict[str, int] = {}
+    defines = [m for m in _DEFINE.finditer(text) if _DO_WHILE.search(m.group(2))]
+    defs = {m.group(1) for m in defines}
+    uses: dict[str, int] = {SIMPLE + m.group(1): 1 for m in defines if _simple_body(m.group(2))}
+    users: dict[str, set] = {}
     heads = {m.start(1) for m in _DEFINE.finditer(text)}
+    user = _users(text)
     for m in re.finditer(r'\b([A-Za-z_]\w*)\s*\(', text):
         if m.start(1) not in heads:
             uses[m.group(1)] = uses.get(m.group(1), 0) + 1
+            users.setdefault(m.group(1), set()).add(user(m.start(1)))
+    for name, found in users.items():
+        uses[FUNCTIONS + name] = len(found)
     return defs, uses
+
+
+def _use_count(name, uses, simple):
+    return uses.get(FUNCTIONS + name, 0) if simple else uses.get(name, 0)
 
 
 @functools.lru_cache(maxsize=16384)
@@ -202,9 +267,10 @@ def _except_source(defs, uses, sources, skip):
 
 
 def single_use_names(root: Path = ROOT) -> frozenset[str]:
-    """Statement macros used at exactly one site across the current tree."""
+    """Statement macros used at exactly one site (a single-statement wrapper: by exactly one
+    function) across the current tree."""
     defs, uses = corpus(root)
-    return frozenset(name for name in defs if uses.get(name, 0) == 1)
+    return frozenset(name for name in defs if _use_count(name, uses, SIMPLE + name in uses) == 1)
 
 
 def single_use_in(text: str, exclude: Path | None = None, root: Path = ROOT) -> list[str]:
@@ -214,7 +280,7 @@ def single_use_in(text: str, exclude: Path | None = None, root: Path = ROOT) -> 
     tdefs, tuses = scan(text)
     found = []
     for name in sorted(defs | tdefs):
-        here = tuses.get(name, 0)
-        if here == 1 and uses.get(name, 0) == 0:
+        simple = SIMPLE + name in uses or SIMPLE + name in tuses
+        if _use_count(name, tuses, simple) == 1 and _use_count(name, uses, simple) == 0:
             found.append(name)
     return found

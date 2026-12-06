@@ -11,7 +11,7 @@ Scored kinds, in two groups:
   `asm("" ::: "memory")`).
 * Judgment calls: `debug-nop` (DEBUG_NOP()), `empty-loop` (`do { } while (0)`), `empty-if`
   (an `if` with nothing in its body), `single-use-macro` (a statement macro used at one site,
-  tools/statement_macros.py), `volatile` (a volatile local or by-value parameter, including the
+  or a one-statement `do { x = y; } while (0)` wrapper used by one function, tools/statement_macros.py), `volatile` (a volatile local or by-value parameter, including the
   `vu32`/`vs16` family of typedefs, a `T *volatile` or a
   `(volatile T *)&x` cast), `alias` (an `extern ... asm("Symbol")` declaration that gives a
   function a second prototype), `cflags` (a `// CFLAGS:` line other than the default flags,
