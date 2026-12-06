@@ -214,6 +214,10 @@ export function sceneProps(g, doors) {
     const c = crates.slots[i];
     if (c.releaseScript) switches.push({ kind: 'crate', id: hex(c.name), ...point(c.origin),
       active: Boolean(c.crateFlags & 16), cooldown: c.collider.responseValue });
+    // A crate with a toggle script is a lever: a strike runs the script
+    // (WoodenCrate_UpdateToggleAnimation).
+    if (c.toggleScript) switches.push({ kind: 'lever', id: hex(c.name), ...point(c.origin),
+      state: c.state, toggles: c.triggerCount, script: c.toggleScript });
   }
   const chests = [];
   const manager = view(g, 'gTriggerManager', 'TriggerManager');

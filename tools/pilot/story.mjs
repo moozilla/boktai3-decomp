@@ -128,6 +128,28 @@ export function openItems(p) {
     (!it.cond?.length || p.lib.conditionsAllow(it.cond)));
 }
 
+// Cells Django has stood near (per scene), and the open cell farthest from them.
+function mark(p, walked, scene) {
+  if (!walked.has(scene)) walked.set(scene, new Set());
+  const at = p.position && p.lib.cellOf(p.position.x, p.position.z);
+  if (at) walked.get(scene).add(at.join(','));
+}
+function unwalked(p, cells = new Set()) {
+  const grid = p.lib.grid();
+  if (!grid || !p.position) return null;
+  const here = p.lib.cellOf(p.position.x, p.position.z);
+  const seen = [...cells, here.join(',')].map(k => k.split(',').map(Number));
+  // Door boxes are not swept: walking into one leaves the room.
+  const doorCell = c => p.observe().doors.some(b => c.x >= b.x0 >> 8 && c.x <= (b.x1 - 1) >> 8 && c.z >= b.z0 >> 8 && c.z <= (b.z1 - 1) >> 8);
+  let best = null, far = 3;
+  for (const c of grid.cells) {
+    if (!c.open || c.flags & 0x40 || doorCell(c)) continue;
+    const d = Math.min(...seen.map(([x, z]) => Math.abs(x - c.x) + Math.abs(z - c.z)));
+    if (d > far) { far = d; best = [c.x, c.z]; }
+  }
+  return best;
+}
+
 // Play room by room until goal(p): advance dialogue, clear enemies with the
 // lookahead, take the items the story's next setter room offers, and walk
 // the door whose route (stages.json, conditions as they hold now) reaches
@@ -138,7 +160,7 @@ export const close = (p, range) => {
 };
 
 export function* advance(p, { goal, rooms = 40, log = () => {}, fightFrames = 2400, clear = false, near = 200 } = {}) {
-  const failed = new Set(), visited = new Set(), tried = new Set();
+  const failed = new Set(), visited = new Set(), tried = new Set(), walked = new Map(), sweeps = new Map();
   let storyAt = p.story, idle = 0;
   for (let room = 0; room < rooms; room++) {
     if (!(yield* untilControl(p, { log }))) { log({ stop: 'no control' }); return false; }
@@ -154,6 +176,7 @@ export function* advance(p, { goal, rooms = 40, log = () => {}, fightFrames = 24
       if (goal(p)) return true;
       if (p.scene !== scene) continue;
     }
+    let toggled = false;
     if (beat?.scene === scene) {
       const item = openItems(p).find(it => !tried.has(`${scene}:${it.x},${it.z}`));
       if (item) {
@@ -163,13 +186,53 @@ export function* advance(p, { goal, rooms = 40, log = () => {}, fightFrames = 24
         room--;
         continue;
       }
+      // A scripted interactable (a lever, a toggle crate: a pooled
+      // interactable with a script) is struck once from a neighboring cell.
+      const toggles = [...p.lib.breakables().filter(b => b.script),
+        ...p.observe().switches.filter(s => s.kind === 'lever')];
+      const toggle = toggles.find(b => !tried.has(`${scene}:toggle:${b.id}`));
+      if (toggle) {
+        tried.add(`${scene}:toggle:${toggle.id}`);
+        const [tx, tz] = p.lib.cellOf(toggle.x, toggle.z), story0 = p.story;
+        const state = () => [...p.lib.breakables(), ...p.observe().switches].find(b => b.id === toggle.id)?.state;
+        const s0 = state();
+        const r = yield* p.lib.hitAt(tx, tz, { hits: 3, stopOnEvent: true, done: () => p.story !== story0 || state() !== s0 });
+        log({ toggle: toggle.id, cell: [tx, tz], done: r.done, reason: r.reason, story: p.story });
+        // A lever can open a door only for a while: try the forward doors now.
+        if (r.done) for (const key of [...failed]) if (key.startsWith(`${scene}:`)) failed.delete(key);
+        if (!r.done) { room--; continue; }
+        // The toggle script runs when the lever's animation ends (a camera
+        // pan to what it opened); wait for control again.
+        yield* p.wait(60);
+        yield* untilControl(p, { log });
+        toggled = true;
+      }
+      // Walk the room: an area trigger (a cutscene, an Otenko lesson) fires
+      // on entry. Visit the open cells farthest from those walked so far.
+      const spot = !toggled && unwalked(p, walked.get(scene));
+      if (spot && (sweeps.get(scene) ?? 0) < 6) {
+        sweeps.set(scene, (sweeps.get(scene) ?? 0) + 1);
+        const story0 = p.story;
+        const r = yield* p.navigate([spot[0] * 256 + 128, spot[1] * 256 + 128], { frames: 900, stopIf: () => p.story !== story0 });
+        mark(p, walked, scene);
+        log({ sweep: spot, reached: r.reached, reason: r.reason, story: p.story });
+        room--;
+        continue;
+      }
     }
     let doors = beat?.scene != null ? doorsToward(p, beat.scene, { failed, milestone: beat.value }) : [];
-    if (!doors.length || beat.scene === scene)
-      doors = liveDoors(p).filter(d => !failed.has(`${scene}:${d.box}`)).sort((a, b) => visited.has(a.scene) - visited.has(b.scene));
+    if (!doors.length || beat.scene === scene) {
+      // The beat room is done or the beat is unreachable: leave by the door
+      // that leads on toward the next bank checkpoint's scene (the map of
+      // what comes next), unvisited scenes first.
+      const bank = nextBankBeat(p.story);
+      const hops = new Map((bank && bank.scene !== scene ? doorsToward(p, bank.scene, { failed }) : []).map(d => [d.box, d.hops]));
+      doors = liveDoors(p).filter(d => !failed.has(`${scene}:${d.box}`))
+        .sort((a, b) => visited.has(a.scene) - visited.has(b.scene) || (hops.get(a.box) ?? 99) - (hops.get(b.box) ?? 99));
+    }
     const door = doors[0];
     if (!door) { log({ stop: 'no door', scene }); return false; }
-    log({ door: door.box, to: door.scene, hops: door.hops });
+    log({ door: door.box, to: door.scene, hops: door.hops, options: doors.map(d => d.box + ">" + d.scene) });
     // Walk; an enemy that comes within `near` units stops the walk and is
     // fought with the lookahead until none is that close, then walk on.
     let r;
