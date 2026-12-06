@@ -145,7 +145,7 @@ def port_figures(ledger: list[dict], frontier: list[dict]) -> dict:
             c["ordinary"] += 1
         elif kind == "staged-on-both":
             c["staged"] += 1
-        elif r["port_recipes"]:
+        elif r["port_recipes"] and cls.get(r["address"]) != "never called":
             c["entered, no agreement"] += 1
         else:
             c[cls.get(r["address"], "unclassified")] += 1

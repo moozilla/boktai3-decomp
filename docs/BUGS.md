@@ -68,6 +68,7 @@ a real console.
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
+| D4 | `LinearMote_Create` | 0812D7D0 | dead code (a self-contained pool) | no | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -418,6 +419,24 @@ m4a 11), 16 link/serial library pieces, and about 700 pieces of game code (gette
 `Solar_IsEnabled` and `SunClock_GetSunriseHour`, four ScriptActor commands missing from every
 command table, unused singleton resets). Probably debug-only callers compiled out.
 `notes/staged-frontier-4_2026-12-06.md` "The never-called class".
+
+### D4. `LinearMote_Create` (0812D7D0): the linear-mote particle pool is never used
+
+A complete effect pool that nothing outside itself reaches: `LinearMote_CreateDefaultMode`
+(0812D7A8) and `LinearMote_CreateWithMode` (0812D7BC) are its only entry points and have no
+`bl` and no pointer word anywhere in the ROM (they are two of the 750 in D3). Below them,
+`LinearMote_Create` allocates through `ParticleEffectPool_GetOrCreate` (0812D9D4), which
+creates the pool task (`ParticleEffectPool_Init`, update `ParticleEffectPool_Update`, destroy
+`ParticleEffectPool_DestroyTask`), and `SceneMovingParticle_AllocateEntry` (0812D670). The
+pool's slot callbacks `ScriptedColliderPool_RunIdleHook` (0812D66C), `LinearMote_UpdateMotion`
+(0812D704, which calls `LinearMote_UpdateAlternatingFrame`) and `LinearMote_Remove`
+(0812D758) are held only in the three-word table at 08610808, which only
+`ParticleEffectPool_Update` loads. Twelve functions in all, none run in shipped play.
+**Verified** by `tools/portcov/dead_code.py` (every branch, code address load and four-byte
+pointer word at any byte offset in the ROM that names a group function or the table lies inside
+the group), which the coverage ledger reruns on every rebuild. The port's testbench enters eight
+of them by direct calls; the ledger counts the twelve as never called.
+Source: `notes/staged-frontier-8_2026-12-06.md`.
 
 ## Logic bugs
 

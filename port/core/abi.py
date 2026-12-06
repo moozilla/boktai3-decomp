@@ -103,10 +103,13 @@ def last_type(prefix):
 
 
 class Sig:
-    __slots__ = ('ret', 'params', 'varargs', 'cc')
+    __slots__ = ('ret', 'params', 'varargs', 'cc', 'ret_signed')
 
-    def __init__(self, ret, params, varargs=False, cc=''):
+    def __init__(self, ret, params, varargs=False, cc='', ret_signed=False):
         self.ret, self.params, self.varargs, self.cc = ret, params, varargs, cc
+        # A `signext` narrow result: the ARM callee returns it sign-extended in r0
+        # (ldrsh, lsl/asr), so the canonical thunk must too.
+        self.ret_signed = ret_signed
 
     def key(self):
         return (self.ret, tuple(p[0] for p in self.params), self.varargs)
@@ -167,7 +170,7 @@ def parse_def(line):
             cc = w
     ret = last_type(prefix)
     internal = kind == 'define' and bool(re.search(r'\b(internal|private)\b', prefix))
-    return kind, name, Sig(ret, params, varargs, cc), internal, rest
+    return kind, name, Sig(ret, params, varargs, cc, 'signext' in words), internal, rest
 
 
 CALL_RE = re.compile(r'^(\s*)(?:(%[-\w.$]+) = )?(?:(tail|musttail|notail) )?call (.*)$')
@@ -461,7 +464,7 @@ def adapter(name, sig, symbol):
     elif sig.ret in _SCALARS:
         r = fresh()
         body.append(f'{r} = call {cc}{sig.ret} @{name}({a})')
-        v = convert(r, sig.ret, 'i64', body, fresh)
+        v = convert(r, sig.ret, 'i64', body, fresh, signed=sig.ret_signed)
         body.append(f'ret i64 {v}')
     else:
         r = fresh()

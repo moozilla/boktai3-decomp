@@ -122,6 +122,14 @@ def graph(functions):
     return edges, held
 
 
+def dead_functions(functions):
+    """Functions of the reviewed dead-code groups (dead_code.py), proven against the ROM."""
+    import dead_code
+    names, code = disassembly(Path('gen/code.s'))
+    names.update((f.name, a) for a, f in functions.items())
+    return dead_code.proven(functions, names, code, Path('baserom.gba').read_bytes())
+
+
 def nearest_paths(edges, reached):
     """Multi-source shortest paths, preferring direct evidence in a tie."""
     distances = {address: (0, 0, address) for address in reached}
@@ -212,11 +220,11 @@ def nearest_scenes(doors, seeds):
     return routes
 
 
-def agreement_gaps(functions, entered, agreed):
+def agreement_gaps(functions, entered, agreed, dead=frozenset()):
     """Rank units missing strict witnesses and find their strongest port case."""
     units = defaultdict(list)
     for address, recipes in entered.items():
-        if address not in agreed:
+        if address not in agreed and address not in dead:
             fn = functions[address]
             units[fn.category, fn.unit].append(recipes)
     result = []
@@ -232,6 +240,7 @@ def write_frontier(out, functions, measurements, entered, agreed, bank, recipes,
     import stages
 
     edges, held = graph(functions)
+    dead = dead_functions(functions)
     distances, parents = nearest_paths(edges, entered)
     incoming = {callee for links in edges.values() for callee in links}
     case_ids = {r['id'] for r in recipes}
@@ -268,7 +277,7 @@ def write_frontier(out, functions, measurements, entered, agreed, bank, recipes,
     unavailable = 0
     table = []
     for address, fn in functions.items():
-        if address in entered:
+        if address in entered and (address in agreed or address not in dead):
             continue
         origin = owner.get(address)
         scenes = origin.scenes if origin else ()
@@ -279,7 +288,9 @@ def write_frontier(out, functions, measurements, entered, agreed, bank, recipes,
             recipe = origin.stage
         if not recipe and source:
             recipe = min(entered[source], key=lambda r: (r.startswith('auto/'), r.startswith('actor/'), r))
-        if HARDWARE.match(fn.name) or fn.unit.startswith('RFU SDK') or fn.category == 'Link and wireless' and re.search(
+        if address in dead:
+            category = 'never called'
+        elif HARDWARE.match(fn.name) or fn.unit.startswith('RFU SDK') or fn.category == 'Link and wireless' and re.search(
                 r'(?:Handshake|Peer|Exchange|SendPacket|RecvPacket|Disconnect)', fn.name):
             category = 'needs a peer or hardware'
         elif route and len(route) <= 3:
@@ -322,16 +333,19 @@ def write_frontier(out, functions, measurements, entered, agreed, bank, recipes,
     atomic_write(out / 'frontier.tsv', stream.getvalue().encode())
 
     lines = ['# Source port coverage frontier', '', 'Tags: #port #coverage #tooling #scripts #actors', '',
-             f'{sum(counts.values()):,} functions have no port entry in the ledger.',
+             f'{sum(counts.values()):,} functions have no ROM agreement and no port entry in the ledger'
+             + (f', or are entered on the port only and proven dead in the ROM ({len(dead & entered.keys() - agreed.keys()):,}; '
+                '[dead_code.py](../tools/portcov/dead_code.py)).' if dead & entered.keys() - agreed.keys() else '.'),
              f'{unavailable:,} need an original body in the port build before a recipe can earn coverage.',
              'Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.',
              'A creator witness is the shortest strict replay that entered the attributed creator on both engines.',
              'A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.',
-             '“Never called” means the scan found no inbound branch, recorded pointer, or known creator.',
+             '“Never called” means the scan found no inbound branch, recorded pointer, or known creator, '
+             'or the function belongs to a reviewed dead-code group whose only callers are each other.',
              'An empty caller or creator indicates missing static evidence.', '',
              '| Class | Functions |', '|---|---:|',
              *[f'| {category} | {count:,} |' for category, count in counts.most_common()]]
-    gaps = agreement_gaps(functions, entered, agreed)
+    gaps = agreement_gaps(functions, entered, agreed, dead)
     if gaps:
         lines += ['', '## Port entries awaiting ROM agreement', '',
                   f'{sum(count for _, _, count, _, _ in gaps):,} entered originals still need a strict witness. '
