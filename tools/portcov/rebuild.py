@@ -550,7 +550,9 @@ def outcome_controls(recipe, data, cache, options, fresh, cached_only=False):
         return None
     if not ({'expectedOutcome', 'outcome:portcov-v3', 'stageWitness'} & sources or movie.get('outcome')):
         return None  # a targeted observer alone: no closing predicate to evaluate
-    key = content_hash([AUDIT, TOOL / 'projection.mjs', TOOL / 'measure.mjs'], cache.name)
+    # The audit imports the movie-outcome and observer layouts as well.
+    key = content_hash([AUDIT, TOOL / 'projection.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
+                        TOOL / 'scene_observers.mjs'], cache.name)
     path = WORK / 'cache' / f'controls-{key}.json'
     if path.exists() and not fresh:
         return read_json(path)
