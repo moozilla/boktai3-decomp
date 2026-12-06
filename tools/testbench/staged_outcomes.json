@@ -105,7 +105,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 80,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -122,6 +125,11 @@
      "names": [
       "TetherActor_Tick",
       "TetherActor_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ]
     }
    ]
@@ -352,16 +360,20 @@
    ]
   },
   "1E93": {
-   "effect": "existence",
-   "changed": [],
+   "effect": "acts",
+   "changed": [
+    "position"
+   ],
    "task": {
     "id": 62,
     "first": 1689,
     "fields": {
+     "pos": 84,
+     "width": 2,
      "hp": 148
     }
    },
-   "changes": 0,
+   "changes": 129,
    "samples": [
     {
      "tick": 1689,
@@ -376,6 +388,28 @@
      "names": [
       "SceneDistance_UpdateActor",
       "Ratatosk_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
+     ],
+     "hp": 2000
+    },
+    {
+     "tick": 2281,
+     "present": 1,
+     "update": "081FAD15",
+     "destroy": "081FAD75",
+     "dead": 0,
+     "names": [
+      "SceneDistance_UpdateActor",
+      "Ratatosk_Destroy"
+     ],
+     "position": [
+      2,
+      512,
+      2
      ],
      "hp": 2000
     }
@@ -766,6 +800,8 @@
     "id": 62,
     "first": 1689,
     "fields": {
+     "pos": 64,
+     "width": 2,
      "hp": 294
     }
    },
@@ -785,6 +821,11 @@
       "DragonPuppy_UpdateCombat",
       "DragonPuppy_OnTaskDestroy"
      ],
+     "position": [
+      734,
+      512,
+      1920
+     ],
      "hp": 120
     },
     {
@@ -796,6 +837,11 @@
      "names": [
       "DragonPuppy_UpdateCombat",
       "DragonPuppy_OnTaskDestroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ],
      "hp": -21
     }
@@ -834,7 +880,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 52,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -851,6 +900,11 @@
      "names": [
       "DungeonScenery_Update",
       "DungeonProp_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ]
     }
    ]
@@ -861,7 +915,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 52,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -878,6 +935,11 @@
      "names": [
       "QuestBarrier_Tick",
       "QuestBarrier_Destroy"
+     ],
+     "position": [
+      640,
+      512,
+      1920
      ]
     }
    ]
@@ -1086,7 +1148,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 100,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -1103,6 +1168,11 @@
      "names": [
       "SavedPositionMarker_Tick",
       "SavedPositionMarker_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ]
     }
    ]
@@ -1235,16 +1305,19 @@
   "5153": {
    "effect": "acts",
    "changed": [
-    "hp"
+    "hp",
+    "position"
    ],
    "task": {
     "id": 62,
     "first": 1689,
     "fields": {
+     "pos": 64,
+     "width": 2,
      "hp": 380
     }
    },
-   "changes": 1,
+   "changes": 484,
    "samples": [
     {
      "tick": 1689,
@@ -1260,6 +1333,11 @@
       "MuspellHead_UpdateState",
       "MuspellHead_Destroy"
      ],
+     "position": [
+      734,
+      512,
+      1920
+     ],
      "hp": 120
     },
     {
@@ -1271,6 +1349,11 @@
      "names": [
       "MuspellHead_UpdateState",
       "MuspellHead_Destroy"
+     ],
+     "position": [
+      728,
+      512,
+      1925
      ],
      "hp": -21
     }
@@ -1720,6 +1803,8 @@
     "id": 62,
     "first": 1689,
     "fields": {
+     "pos": 84,
+     "width": 2,
      "hp": 148
     }
    },
@@ -1739,6 +1824,11 @@
       "Vanargand_Update",
       "SceneComposite_Destroy"
      ],
+     "position": [
+      734,
+      512,
+      1920
+     ],
      "hp": 30000
     },
     {
@@ -1750,6 +1840,11 @@
      "names": [
       "Vanargand_Update",
       "SceneComposite_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ],
      "hp": 30000
     },
@@ -1765,7 +1860,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 176,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -1782,6 +1880,11 @@
      "names": [
       "InteractionMarker_Tick",
       "InteractionMarker_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ]
     }
    ]
@@ -1795,7 +1898,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 2860,
+     "width": 2
+    }
    },
    "changes": 2,
    "samples": [
@@ -1812,6 +1918,11 @@
      "names": [
       "?",
       "ForgingBook_OnTaskDestroy"
+     ],
+     "position": [
+      46,
+      72,
+      0
      ]
     },
     {
@@ -1823,6 +1934,11 @@
      "names": [
       "?",
       "ForgingBook_OnTaskDestroy"
+     ],
+     "position": [
+      46,
+      72,
+      0
      ]
     },
     {
@@ -1837,7 +1953,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 40,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -1854,6 +1973,11 @@
      "names": [
       "RoamingObjectB_Tick",
       "RoamingObjectB_Destroy"
+     ],
+     "position": [
+      0,
+      0,
+      0
      ]
     }
    ]
@@ -1936,7 +2060,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 64,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -1953,6 +2080,11 @@
      "names": [
       "Screamer_UpdateDamageParticles",
       "Screamer_Destroy"
+     ],
+     "position": [
+      718,
+      512,
+      1920
      ]
     }
    ]
@@ -2044,7 +2176,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 52,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -2061,6 +2196,11 @@
      "names": [
       "ShipWheel_Update",
       "ShipWheel_OnDestroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ]
     }
    ]
@@ -2131,7 +2271,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 160,
+     "width": 2
+    }
    },
    "changes": 2,
    "samples": [
@@ -2148,6 +2291,11 @@
      "names": [
       "ShakeIconDisplay_Tick",
       "ShakeIconDisplay_Destroy"
+     ],
+     "position": [
+      0,
+      0,
+      0
      ]
     },
     {
@@ -2159,6 +2307,11 @@
      "names": [
       "ShakeIconDisplay_Tick",
       "ShakeIconDisplay_Destroy"
+     ],
+     "position": [
+      0,
+      0,
+      0
      ]
     },
     {
@@ -2222,16 +2375,20 @@
    ]
   },
   "95A8": {
-   "effect": "existence",
-   "changed": [],
+   "effect": "acts",
+   "changed": [
+    "position"
+   ],
    "task": {
     "id": 62,
     "first": 1689,
     "fields": {
+     "pos": 116,
+     "width": 2,
      "hp": 36
     }
    },
-   "changes": 0,
+   "changes": 670,
    "samples": [
     {
      "tick": 1689,
@@ -2246,6 +2403,28 @@
      "names": [
       "StrikeCrystal_Update",
       "StrikeCrystal_Destroy"
+     ],
+     "position": [
+      734,
+      612,
+      1920
+     ],
+     "hp": 1
+    },
+    {
+     "tick": 2373,
+     "present": 1,
+     "update": "0800C521",
+     "destroy": "0800C631",
+     "dead": 0,
+     "names": [
+      "StrikeCrystal_Update",
+      "StrikeCrystal_Destroy"
+     ],
+     "position": [
+      734,
+      652,
+      1920
      ],
      "hp": 1
     }
@@ -2311,7 +2490,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 60,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -2328,6 +2510,11 @@
      "names": [
       "PollenFlower_UpdateAnimation",
       "PollenFlower_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ]
     }
    ]
@@ -2341,7 +2528,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 44,
+     "width": 2
+    }
    },
    "changes": 2,
    "samples": [
@@ -2358,6 +2548,11 @@
      "names": [
       "OrbitingParticles_Update",
       "OrbitingParticles_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ]
     },
     {
@@ -2369,6 +2564,11 @@
      "names": [
       "OrbitingParticles_Update",
       "OrbitingParticles_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ]
     },
     {
@@ -2522,14 +2722,19 @@
    ]
   },
   "A628": {
-   "effect": "existence",
-   "changed": [],
+   "effect": "acts",
+   "changed": [
+    "position"
+   ],
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 40,
+     "width": 2
+    }
    },
-   "changes": 0,
+   "changes": 12,
    "samples": [
     {
      "tick": 1689,
@@ -2544,6 +2749,27 @@
      "names": [
       "OrbitBackground_Tick",
       "OrbitBackground_ClearSingleton"
+     ],
+     "position": [
+      934,
+      662,
+      1920
+     ]
+    },
+    {
+     "tick": 2350,
+     "present": 1,
+     "update": "08050DBD",
+     "destroy": "08050E91",
+     "dead": 0,
+     "names": [
+      "OrbitBackground_Tick",
+      "OrbitBackground_ClearSingleton"
+     ],
+     "position": [
+      1078,
+      662,
+      1920
      ]
     }
    ]
@@ -2576,14 +2802,19 @@
    ]
   },
   "A8F1": {
-   "effect": "existence",
-   "changed": [],
+   "effect": "acts",
+   "changed": [
+    "position"
+   ],
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 108,
+     "width": 2
+    }
    },
-   "changes": 0,
+   "changes": 12,
    "samples": [
     {
      "tick": 1689,
@@ -2598,6 +2829,27 @@
      "names": [
       "WarpCircle_Tick",
       "WarpCircle_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
+     ]
+    },
+    {
+     "tick": 2302,
+     "present": 1,
+     "update": "08053179",
+     "destroy": "080531BD",
+     "dead": 0,
+     "names": [
+      "WarpCircle_Tick",
+      "WarpCircle_Destroy"
+     ],
+     "position": [
+      734,
+      536,
+      1920
      ]
     }
    ]
@@ -3111,7 +3363,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 2496,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -3128,6 +3383,11 @@
      "names": [
       "BestiaryDisplay_UpdateEntry",
       "BestiaryDisplay_OnTaskDestroy"
+     ],
+     "position": [
+      64,
+      84,
+      84
      ]
     }
    ]
@@ -3309,6 +3569,8 @@
     "id": 62,
     "first": 1689,
     "fields": {
+     "pos": 204,
+     "width": 2,
      "hp": 294
     }
    },
@@ -3327,6 +3589,11 @@
      "names": [
       "AxeArmor_Update",
       "AxeArmor_Destroy"
+     ],
+     "position": [
+      0,
+      0,
+      0
      ],
      "hp": 120
     }
@@ -3446,7 +3713,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 60,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -3463,37 +3733,12 @@
      "names": [
       "SceneTask_DispatchUnlessPaused",
       "Ooze_Destroy"
-     ]
-    }
-   ]
-  },
-  "DB8D": {
-   "effect": "existence",
-   "changed": [],
-   "task": {
-    "id": 62,
-    "first": 1689,
-    "fields": {
-     "hp": 126
-    }
-   },
-   "changes": 0,
-   "samples": [
-    {
-     "tick": 1689,
-     "present": 0
-    },
-    {
-     "tick": 1690,
-     "present": 1,
-     "update": "080F669D",
-     "destroy": "080F6719",
-     "dead": 0,
-     "names": [
-      "Sword_UpdateTask",
-      "Sword_DestroyTask"
      ],
-     "hp": 0
+     "position": [
+      734,
+      512,
+      1920
+     ]
     }
    ]
   },
@@ -3503,7 +3748,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 52,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -3520,6 +3768,11 @@
      "names": [
       "ResourceStation_Tick",
       "ResourceStation_Destroy"
+     ],
+     "position": [
+      0,
+      0,
+      0
      ]
     }
    ]
@@ -3737,7 +3990,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 2228,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -3754,6 +4010,11 @@
      "names": [
       "DarkLoan_OnUpdate",
       "DarkLoan_OnDestroy"
+     ],
+     "position": [
+      160,
+      88,
+      0
      ]
     }
    ]
@@ -3845,7 +4106,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 172,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -3862,6 +4126,11 @@
      "names": [
       "TetherRing_Tick",
       "TetherRing_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ]
     }
    ]
@@ -3971,7 +4240,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 40,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -3988,6 +4260,11 @@
      "names": [
       "RoamingObject_Tick",
       "RoamingObject_Destroy"
+     ],
+     "position": [
+      0,
+      0,
+      0
      ]
     }
    ]
@@ -3998,7 +4275,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 64,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -4015,6 +4295,11 @@
      "names": [
       "Statue_UpdateDamageState",
       "Statue_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ]
     }
    ]
@@ -4025,7 +4310,10 @@
    "task": {
     "id": 62,
     "first": 1689,
-    "fields": {}
+    "fields": {
+     "pos": 48,
+     "width": 2
+    }
    },
    "changes": 0,
    "samples": [
@@ -4042,6 +4330,11 @@
      "names": [
       "Player_Update",
       "Player_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ]
     }
    ]
@@ -4055,6 +4348,8 @@
     "id": 62,
     "first": 1689,
     "fields": {
+     "pos": 64,
+     "width": 2,
      "hp": 310
     }
    },
@@ -4074,6 +4369,11 @@
       "Popbud_UpdateDamageAnimation",
       "Popbud_OnTaskDestroy"
      ],
+     "position": [
+      734,
+      512,
+      1920
+     ],
      "hp": 1
     },
     {
@@ -4085,6 +4385,11 @@
      "names": [
       "Popbud_UpdateDamageAnimation",
       "Popbud_OnTaskDestroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ],
      "hp": 0
     }
@@ -4126,6 +4431,8 @@
     "id": 62,
     "first": 1689,
     "fields": {
+     "pos": 64,
+     "width": 2,
      "hp": 310
     }
    },
@@ -4145,6 +4452,11 @@
       "PoisonHand_Update",
       "PoisonHand_Destroy"
      ],
+     "position": [
+      734,
+      512,
+      1920
+     ],
      "hp": 120
     },
     {
@@ -4156,6 +4468,11 @@
      "names": [
       "PoisonHand_Update",
       "PoisonHand_Destroy"
+     ],
+     "position": [
+      734,
+      512,
+      1920
      ],
      "hp": -21
     }
