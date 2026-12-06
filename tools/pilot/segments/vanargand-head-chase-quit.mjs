@@ -2,6 +2,8 @@
 // continue (No) on the game over screen, and follow the game back out.
 import { bankContinue, chaseStart } from './vanargand-head-chase.mjs';
 
+// The ledger's boss type for the chase head (VanargandHead destroy hook).
+const head = 136256504;
 const bikeTask = p => Number(p.tasks().find(t => !t.dead && t.update === 'CoffinBike_UpdateTask')?.task ?? 0);
 
 export default {
@@ -13,10 +15,12 @@ export default {
     yield* bankContinue(p);
     if (p.scene !== 6322 || p.story !== 189) return false;
     p.review('expected', { scene: 6322, story: 189 });
+    p.review('actor', { scene: 6322, playerLife: 0, boss: { type: head, absent: true } });
     if (!(yield* chaseStart(p))) return false;
     const first = bikeTask(p);
     if (!(yield* p.until(q => q.u16(first + 0x74) === 0, 3000))) return false;
     yield* p.wait(300);
+    const hud = () => p.u32(p.u32(0x02000214) + 0xa50);
     p.caption('Decline the dark loan');
     yield* p.hold('right', 4);
     yield* p.wait(30);
@@ -26,7 +30,8 @@ export default {
     // engines with the screen dark; the take ends on the last poll.
     yield* p.wait(300);
     p.review('expected', { scene: p.scene, story: p.story });
-    console.log('quit', p.frame, p.tick);
+    p.review('actor', { scene: 6322, playerLife: 0, boss: { type: head, hp: 1000 } });
+    console.log('quit', p.frame, p.tick, hud());
     return true;
   },
 };
