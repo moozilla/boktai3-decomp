@@ -68,8 +68,9 @@ export function* untilControl(p, { ready = () => true, quiet = 90, limit = 30000
     }
     same = 0; last = -1;
     yield* p.wait(1);
-    const field = hasPlayer(p);
-    calm = field && !locked(p) && ready(p) ? calm + 1 : 0;
+    const hub = p.lib.hub();
+    const field = hasPlayer(p) || Boolean(hub?.ready);
+    calm = field && (hub?.ready || !locked(p)) && ready(p) ? calm + 1 : 0;
     if (calm >= quiet) return true;
     stuck = field ? 0 : stuck + 1;
     if (stuck && stuck % 180 === 0) {
@@ -159,24 +160,78 @@ export const close = (p, range) => {
   return at ? foes(p).filter(e => Math.hypot(e.x - at.x, e.z - at.z) < range && Math.abs((e.y ?? at.y) - at.y) < 128) : [];
 };
 
-export function* advance(p, { goal, rooms = 40, log = () => {}, fightFrames = 2400, clear = false, near = 200 } = {}) {
+export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2400, clear = false, near = 200, idleRooms = 40, talk = true, heal = false } = {}) {
   const failed = new Set(), visited = new Set(), tried = new Set(), walked = new Map(), sweeps = new Map();
-  let storyAt = p.story, idle = 0;
+  let storyAt = p.story, idle = 0, lastScene = null;
+  const arrivals = new Map();
   for (let room = 0; room < rooms; room++) {
     if (!(yield* untilControl(p, { log }))) { log({ stop: 'no control' }); return false; }
     if (goal(p)) return true;
     const scene = p.scene, beat = nextBeat(p.story);
-    if (p.story !== storyAt) { storyAt = p.story; idle = 0; }
-    if (++idle > 14) { log({ stop: 'no story progress in 14 rooms' }); return false; }
+    // A story beat opens doors: what failed before may not now.
+    if (p.story !== storyAt) { storyAt = p.story; idle = 0; failed.clear(); }
+    const arrived = scene !== lastScene;
+    if (arrived) arrivals.set(scene, (arrivals.get(scene) ?? 0) + 1);
+    lastScene = scene;
+    if (arrived && ++idle > idleRooms) { log({ stop: `no story progress in ${idleRooms} rooms` }); return false; }
     visited.add(scene);
     log({ room: scene, story: p.story, beat, life: p.life });
+    // Healing, only where the segment allows it (outside fights): an item
+    // from the pause menu whose use raises life (menuSearch, as the Autopilot).
+    if (heal && p.position && p.life < 0.5 * p.status().player.maxLife && p.lib.bags().items.length) {
+      const before = p.life;
+      const r = yield* p.lib.menuSearch(() => p.life > before,
+        { max: 300, page: 1, keys: ['down', 'right', 'up', 'left', 'a', 'b'], settle: 90 });
+      // The hit monitor only sees HealthBurstEffect_Create; a menu item is
+      // counted here so the segment's policy decides.
+      if (p.life > before && p.metrics) p.metrics.healingItems++;
+      log({ heal: before, to: p.life, done: r.done });
+    }
     // Level-up points: spend them as they come (pause menu, status page).
-    if (p.lib.statPoints()) log({ stats: yield* p.lib.spendStatPoints() });
+    if (p.position && p.lib.statPoints()) log({ stats: yield* p.lib.spendStatPoints() });
     if (clear && foes(p).length) {
       const ok = yield* clearRoom(p, { frames: fightFrames });
       log({ cleared: ok, left: foes(p).length, life: p.life });
       if (goal(p)) return true;
       if (p.scene !== scene) continue;
+    }
+    // A world or town map: pick an entry from the menu.
+    const hub = p.lib.hub();
+    if (hub?.ready) {
+      const entries = p.lib.doorBranches(stageOf(scene).doors.filter(d => d.hub !== undefined &&
+        (!d.hubMenu || d.hubMenu === hub.kind) && !failed.has(`${scene}:hub${d.hub}`)), d => d.hub)
+        .filter(d => !d.cond?.length || p.lib.conditionsAllow(d.cond) !== false);
+      const target = beat?.scene != null && beat.scene !== scene ? beat.scene : nextBankBeat(p.story)?.scene;
+      const allow = d => !d.cond?.length || p.lib.conditionsAllow(d.cond);
+      const distances = target != null ? routeDistances(STAGES, target, new Set(), null, undefined, allow) : new Map();
+      const hops = d => d.scene === target ? 0 : distances.get(d.scene) ?? Infinity;
+      // In a town whose beat is the town itself (the first San Miguel tour),
+      // visit the entries not seen yet.
+      const ranked = entries.slice().sort((a, b) => (beat?.scene === scene ?
+        ((arrivals.get(a.scene) ?? 0) - (arrivals.get(b.scene) ?? 0)) : 0) || hops(a) - hops(b));
+      const entry = ranked[0];
+      log({ hub: hub.kind, fac: p.lib.facilities(), entry: entry?.hub, to: entry?.scene, options: ranked.map(d => `${d.hub}>${d.scene}`) });
+      if (!entry) { log({ stop: 'no hub entry' }); return false; }
+      const r = yield* p.lib.chooseHub(entry.hub);
+      if (!r.done) failed.add(`${scene}:hub${entry.hub}`);
+      continue;
+    }
+    if (!p.metrics && p.position) p.beginSegment();
+    // People: talk to each once (a town's facilities record the first
+    // conversation; the first San Miguel tour needs ten of them).
+    if (talk && !foes(p).length) {
+      // A second visit talks again: some facilities record a second
+      // conversation too (proc 2301 sets r708[0x19c.4][6], which the end of
+      // the first San Miguel tour also needs).
+      const round = Math.min(2, arrivals.get(scene) ?? 1);
+      const person = p.lib.people().find(q => q.enabled && !tried.has(`${scene}:person:${q.id}:${round}`));
+      if (person) {
+        tried.add(`${scene}:person:${person.id}:${round}`);
+        const r = yield* p.lib.interact(person.x, person.z, {});
+        log({ talk: person.id, done: r.done, reason: r.reason, lines: r.lines?.length });
+        room--;
+        continue;
+      }
     }
     let toggled = false;
     if (beat?.scene === scene) {

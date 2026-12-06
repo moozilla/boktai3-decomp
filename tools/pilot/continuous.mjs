@@ -36,6 +36,7 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { openPilot } from './pilot.mjs';
 import { replay } from './record.mjs';
+import { assess, limits } from './standards.mjs';
 import { makeRecipe, readRecipe, writeRecipe } from './recipe.mjs';
 import { root } from '../autopilot/lib/rom.mjs';
 
@@ -109,6 +110,9 @@ async function play(target, flags) {
   write(path.join(attempt, 'movie.json'), run);
   write(path.join(attempt, 'log.json'), run.captions.map(c => ({ ...c, skill: 'caption' })));
   const playSeconds = (replayFrames - t0) / 1000;
+  // A segment may declare a looser policy (healing items between rooms);
+  // it is recorded with the segment in chain.json.
+  if (run.metrics && segment.policy) run.quality = assess(run.metrics, { ...limits, ...segment.policy });
   const scored = Boolean(run.metrics);
   let gate = run.objective === true;
   if (scored) gate &&= run.quality?.pass === true;
@@ -123,13 +127,13 @@ async function play(target, flags) {
   const kept = evidence.match === true;
   const end = run.end;
   const entry = {
-    id: segment.id, title: segment.title, ...(segment.params && { params: segment.params }), startFrame, endFrame: run.frames,
+    id: segment.id, title: segment.title, ...(segment.params && { params: segment.params }), ...(segment.policy && { policy: segment.policy }), startFrame, endFrame: run.frames,
     startPoll: head.readFrames.length, endPoll: run.readFrames.length,
     from: { scene: begin?.scene, story: begin?.story, life: begin?.player?.life },
     to: { scene: end.scene, story: end.story, life: end.player?.life, maxLife: end.player?.maxLife },
     ...(scored ? { score: { frames: run.metrics.frames, strikes: run.metrics.strikes, connected: run.metrics.connected,
       damage: run.metrics.rooms.reduce((t, r) => t + r.damage, 0), attackAreaFrames: run.metrics.rooms.reduce((t, r) => t + r.attackAreaFrames, 0),
-      healingItems: run.metrics.healingItems, rooms: run.metrics.rooms.map(r => [r.scene, r.damage, r.frames]) } } : { unscored: true }),
+      healingItems: run.metrics.healingItems, scriptedDamage: run.metrics.scriptedDamage, rooms: run.metrics.rooms.map(r => [r.scene, r.damage, r.frames]) } } : { unscored: true }),
     playSeconds: Math.round(playSeconds), verifySeconds: Math.round(verifySeconds), coverage: evidence.coverage ?? null,
     at: new Date().toISOString(),
   };

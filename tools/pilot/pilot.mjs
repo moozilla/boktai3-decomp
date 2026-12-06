@@ -396,7 +396,8 @@ class Pilot {
   sample(frame) {
     const p = this.#g.$.gPlayers[0];
     if (this.metrics && p)
-      sampleFrame(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA }, this.#inDanger);
+      sampleFrame(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA }, this.#inDanger,
+        this.#message.open || Boolean(this.#g.u32(this.#g.addr('gEngineFlags')) & 0x200));
     this.#inDanger = false;
     this.#lastHazards = this.#hazards;
     this.#hazards = [];

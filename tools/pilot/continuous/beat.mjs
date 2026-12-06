@@ -9,18 +9,23 @@ import { advance, untilControl } from '../story.mjs';
 const goal = Number(process.env.GOAL);
 const scene = process.env.SCENE ? Number(process.env.SCENE) : null;
 const clear = process.env.CLEAR === '1';
+// HEAL=N: allow up to N healing items, used between rooms and never in a
+// fight (the segment's policy; the default is the standard's zero).
+const heal = Number(process.env.HEAL ?? 0);
 if (!Number.isInteger(goal)) throw new Error('Set GOAL to a story value');
 
 export default {
   id: `story-${goal}${scene ? '-scene-' + scene : ''}`,
   title: `Story ${goal}${scene ? ' in scene ' + scene : ''}`,
-  params: { goal, scene, clear },
+  params: { goal, scene, clear, heal },
+  ...(heal && { policy: { healingItems: heal } }),
   *play(p) {
     const log = e => process.stderr.write(JSON.stringify({ f: p.frame, ...e }) + '\n');
     if (!(yield* untilControl(p, { log }))) return false;
-    p.beginSegment();
+    // The segment's score starts in the first field room (a map has no player).
+    if (p.position) p.beginSegment();
     const done = q => q.story >= goal && (scene === null || q.scene === scene);
-    const ok = yield* advance(p, { goal: done, log, clear });
+    const ok = yield* advance(p, { goal: done, log, clear, heal: heal > 0 });
     return ok && (yield* untilControl(p, { log })) && done(p);
   },
 };
