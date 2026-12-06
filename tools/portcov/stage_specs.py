@@ -149,7 +149,7 @@ SPECS['reference-queries'] = {
     'checkpoint': QUIET,
     'steps': [
         {'block': [store(0, cmdp(0x78EE, slot(0))),       # StrikeTrap_ScriptGetActiveCount
-                   store(1, cmd(0xA7CE, k=5)),            # Script_ConsumeOptionalKeywordValue
+                   cmd(0xA7CE, k=5),                      # Script_ConsumeOptionalKeywordValue: void, so no store (see notes)
                    store(2, cmdp(0x1722, slot(2))),       # PileDriver_WriteScriptStatus
                    store(3, cmdp(0xA39F, 0, 0, slot(3))),  # Terrain_GetFloorKindFromScript
                    store(4, cmdp(0x4B41, 0, 0, slot(4))),  # Terrain_GetCellWordFromScript
