@@ -411,6 +411,31 @@ for _key, _name in [(0x01A2, 'plasma-cannon'), (0x3D38, 'dragon-puppy'), (0x4CD8
 for _key, _name in [(0x84CF, 'screamer'), (0xDA0E, 'ooze'), (0xF1F9, 'loot-deposit')]:
     SPECS[f'fight-{_name}'] = {**defeat_spec(_key, strikes=6), 'observer': 'staged-field-combat-v1'}
 
+# The wireless peer panel (9284 with procedure 1652's options: -r procedure 1653, -s text 9797),
+# no adapter: staged-peer-panel-v1 (state and its frame timer).
+SPECS['peer-panel'] = {
+    'checkpoint': QUIET, 'observer': 'staged-peer-panel-v1', 'tail': 120,
+    'steps': [{'block': [chara(0x9284, 0x7782, r=g.Proc(1653), s=g.Text(9797))], 'observe': [1, 2, 10, 20, 30, 60]}]}
+
+# The name entry screen (2687 -b 1, as procedure 1775 opens it), then Down and Right presses
+# (NameEntry_MoveCursorDown / _MoveCursorRight change the selected key; staged-name-entry-v1).
+SPECS['name-entry-cursor'] = {
+    'checkpoint': QUIET, 'observer': 'staged-name-entry-v1', 'inputAfter': 0, 'settle': 800,
+    'steps': [{'block': [chara(0x2687, 0x7781, b=1)], 'observe': [1, 60, 100, 140, 180, 220]}],
+    'input': [[0, 60], [128, 2], [0, 40], [16, 2], [0, 40], [128, 2], [0, 40], [16, 2], [0, 40]],
+    'tail': 60}
+
+# A story character of StoryCharacter_CreateFromScript (BD3D, no shipped caller) 100 east of the
+# player after the scene actor manager (286F), then sword strikes beside it; staged-route-npc-v1
+# follows the manager's newest actor: command state 10 and animation state 10 -> 9 at its first
+# update; with the strikes, state 2, animation state 3 and another animation callback (without
+# input it stays in state 10).
+SPECS['story-character-bd3d'] = {
+    'checkpoint': QUIET, 'observer': 'staged-route-npc-v1', 'inputAfter': 0, 'settle': 800,
+    'steps': [{'block': [chara(0x286F, 0x286F), chara(0xBD3D, 0x7090, p=[_PX + 100, _PY, _PZ])],
+               'observe': [1, 2, 3, 30, 60, 100]}],
+    'input': sword_at(DOWN_RIGHT, 4), 'tail': 120}
+
 
 SPECS['effect-object-destroys'] =restart_spec('staged-tasks-b-v1', [
     chara(0x95F8, 0x7020, f=0, p=0),

@@ -1,0 +1,137 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   132
+  ],
+  [
+   0,
+   120
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6d14069906068492068277547208750654730e45260000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-peer-panel-v1",
+  "samples": [
+   {
+    "tick": 1519,
+    "scene": 5846,
+    "peerPanel": 0,
+    "peerState": 0,
+    "peerTimer": 0
+   },
+   {
+    "tick": 1520,
+    "scene": 5846,
+    "peerPanel": 1,
+    "peerState": 0,
+    "peerTimer": 0
+   },
+   {
+    "tick": 1521,
+    "scene": 5846,
+    "peerPanel": 1,
+    "peerState": 0,
+    "peerTimer": 1
+   },
+   {
+    "tick": 1529,
+    "scene": 5846,
+    "peerPanel": 1,
+    "peerState": 0,
+    "peerTimer": 9
+   },
+   {
+    "tick": 1539,
+    "scene": 5846,
+    "peerPanel": 1,
+    "peerState": 0,
+    "peerTimer": 19
+   },
+   {
+    "tick": 1549,
+    "scene": 5846,
+    "peerPanel": 1,
+    "peerState": 0,
+    "peerTimer": 29
+   },
+   {
+    "tick": 1579,
+    "scene": 5846,
+    "peerPanel": 1,
+    "peerState": 0,
+    "peerTimer": 59
+   },
+   {
+    "tick": 1640,
+    "scene": 5846,
+    "peerPanel": 1,
+    "peerState": 0,
+    "peerTimer": 120
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

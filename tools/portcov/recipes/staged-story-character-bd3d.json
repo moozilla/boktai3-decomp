@@ -1,0 +1,273 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   812
+  ],
+  [
+   144,
+   1
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   0,
+   40
+  ],
+  [
+   144,
+   1
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   0,
+   40
+  ],
+  [
+   144,
+   1
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   0,
+   40
+  ],
+  [
+   144,
+   1
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   0,
+   40
+  ],
+  [
+   0,
+   120
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 2199,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6a069906066f28066f28006d15069906063dbd0690705a7001e40601000101860c0000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-route-npc-v1",
+  "samples": [
+   {
+    "tick": 2199,
+    "scene": 5846,
+    "headName": 0,
+    "headState": 0,
+    "headAnimState": 0,
+    "headDone": 0,
+    "headCallback": 0,
+    "headX": 0,
+    "headZ": 0,
+    "headCooldown": 0,
+    "headTicks": 0,
+    "managerMinuteChanged": 0,
+    "managerPreviousMinute": 0,
+    "managerHour": 0,
+    "managerMinute": 0,
+    "managerWeather": 0
+   },
+   {
+    "tick": 2200,
+    "scene": 5846,
+    "headName": 0,
+    "headState": 10,
+    "headAnimState": 10,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "headX": 1764,
+    "headZ": 3206,
+    "headCooldown": 0,
+    "headTicks": 0,
+    "managerMinuteChanged": 0,
+    "managerPreviousMinute": 0,
+    "managerHour": 0,
+    "managerMinute": 0,
+    "managerWeather": 0
+   },
+   {
+    "tick": 2201,
+    "scene": 5846,
+    "headName": 0,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "headX": 1764,
+    "headZ": 3206,
+    "headCooldown": 0,
+    "headTicks": 1,
+    "managerMinuteChanged": 0,
+    "managerPreviousMinute": 0,
+    "managerHour": 12,
+    "managerMinute": 0,
+    "managerWeather": 0
+   },
+   {
+    "tick": 2202,
+    "scene": 5846,
+    "headName": 0,
+    "headState": 10,
+    "headAnimState": 9,
+    "headDone": 0,
+    "headCallback": 134410905,
+    "headX": 1764,
+    "headZ": 3206,
+    "headCooldown": 0,
+    "headTicks": 2,
+    "managerMinuteChanged": 0,
+    "managerPreviousMinute": 0,
+    "managerHour": 12,
+    "managerMinute": 0,
+    "managerWeather": 0
+   },
+   {
+    "tick": 2229,
+    "scene": 5846,
+    "headName": 0,
+    "headState": 2,
+    "headAnimState": 3,
+    "headDone": 0,
+    "headCallback": 134408849,
+    "headX": 1764,
+    "headZ": 3206,
+    "headCooldown": 0,
+    "headTicks": 0,
+    "managerMinuteChanged": 0,
+    "managerPreviousMinute": 0,
+    "managerHour": 12,
+    "managerMinute": 0,
+    "managerWeather": 0
+   },
+   {
+    "tick": 2259,
+    "scene": 5846,
+    "headName": 0,
+    "headState": 2,
+    "headAnimState": 3,
+    "headDone": 0,
+    "headCallback": 134408849,
+    "headX": 1764,
+    "headZ": 3206,
+    "headCooldown": 0,
+    "headTicks": 0,
+    "managerMinuteChanged": 0,
+    "managerPreviousMinute": 0,
+    "managerHour": 12,
+    "managerMinute": 0,
+    "managerWeather": 0
+   },
+   {
+    "tick": 2299,
+    "scene": 5846,
+    "headName": 0,
+    "headState": 2,
+    "headAnimState": 3,
+    "headDone": 0,
+    "headCallback": 134408849,
+    "headX": 1764,
+    "headZ": 3206,
+    "headCooldown": 0,
+    "headTicks": 0,
+    "managerMinuteChanged": 0,
+    "managerPreviousMinute": 0,
+    "managerHour": 12,
+    "managerMinute": 0,
+    "managerWeather": 0
+   },
+   {
+    "tick": 2492,
+    "scene": 5846,
+    "headName": 0,
+    "headState": 2,
+    "headAnimState": 3,
+    "headDone": 0,
+    "headCallback": 134408849,
+    "headX": 1764,
+    "headZ": 3206,
+    "headCooldown": 0,
+    "headTicks": 0,
+    "managerMinuteChanged": 0,
+    "managerPreviousMinute": 0,
+    "managerHour": 12,
+    "managerMinute": 0,
+    "managerWeather": 0
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

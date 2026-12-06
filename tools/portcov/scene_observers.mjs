@@ -538,6 +538,23 @@ export const sceneObservers = {
     { name: 'lootPool', taskCount: [10, 0x08104de8], bytes: 1, read: 'readUInt8' },
     { name: 'lootMask', task: [10, 0x08104de8], offset: 0x62c, bytes: 4, read: 'readUInt32LE' },
   ],
+  // The name entry screen (2687, list 11, NameEntry_Destroy): selected key (+0x34c), name
+  // length (+0x350) and state (+0x364).
+  'staged-name-entry-v1': [
+    scene,
+    { name: 'nameEntry', taskCount: [11, 0x081de078], bytes: 1, read: 'readUInt8' },
+    ...[['selection', 0x34c, 4, 'readInt32LE'], ['position', 0x350, 4, 'readInt32LE'], ['state', 0x364, 2, 'readInt16LE']].map(
+      ([name, offset, bytes, read]) => ({ name, task: [11, 0x081de078], offset, bytes, read })),
+  ],
+  // The wireless peer panel (9284, list 11, destroy 08037B6C): menu state (+0x19) and the
+  // state's frame timer (+0x20), which its state handlers count and test (the cancel state asks
+  // Wireless_IsSessionActive once the timer passes 15).
+  'staged-peer-panel-v1': [
+    scene,
+    { name: 'peerPanel', taskCount: [11, 0x08037b6c], bytes: 1, read: 'readUInt8' },
+    { name: 'peerState', task: [11, 0x08037b6c], offset: 0x19, bytes: 1, read: 'readUInt8' },
+    { name: 'peerTimer', task: [11, 0x08037b6c], offset: 0x20, bytes: 4, read: 'readUInt32LE' },
+  ],
   // The numeric overlay (95F8, list 9, NumericOverlay_Destroy): its update draws the sun
   // clock's hours and minutes into BG0's map (gBgRecords[0] 03004C30: width +0x18, map +0x2c)
   // at row 15, which its creator leaves alone (it clears rows 0-14): the label tile at column 4

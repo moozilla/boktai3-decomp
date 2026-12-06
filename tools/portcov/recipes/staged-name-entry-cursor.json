@@ -1,0 +1,181 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   812
+  ],
+  [
+   0,
+   60
+  ],
+  [
+   128,
+   2
+  ],
+  [
+   0,
+   40
+  ],
+  [
+   16,
+   2
+  ],
+  [
+   0,
+   40
+  ],
+  [
+   128,
+   2
+  ],
+  [
+   0,
+   40
+  ],
+  [
+   16,
+   2
+  ],
+  [
+   0,
+   40
+  ],
+  [
+   0,
+   60
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 2199,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6d0d0699060687260681775262c20000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-name-entry-v1",
+  "samples": [
+   {
+    "tick": 2199,
+    "scene": 5846,
+    "nameEntry": 0,
+    "selection": 0,
+    "position": 0,
+    "state": 0
+   },
+   {
+    "tick": 2200,
+    "scene": 5846,
+    "nameEntry": 1,
+    "selection": 0,
+    "position": 4,
+    "state": 0
+   },
+   {
+    "tick": 2259,
+    "scene": 5846,
+    "nameEntry": 1,
+    "selection": 0,
+    "position": 4,
+    "state": 0
+   },
+   {
+    "tick": 2299,
+    "scene": 5846,
+    "nameEntry": 1,
+    "selection": 5,
+    "position": 4,
+    "state": 0
+   },
+   {
+    "tick": 2339,
+    "scene": 5846,
+    "nameEntry": 1,
+    "selection": 6,
+    "position": 4,
+    "state": 0
+   },
+   {
+    "tick": 2379,
+    "scene": 5846,
+    "nameEntry": 1,
+    "selection": 11,
+    "position": 4,
+    "state": 0
+   },
+   {
+    "tick": 2419,
+    "scene": 5846,
+    "nameEntry": 1,
+    "selection": 12,
+    "position": 4,
+    "state": 0
+   },
+   {
+    "tick": 2488,
+    "scene": 5846,
+    "nameEntry": 1,
+    "selection": 12,
+    "position": 4,
+    "state": 0
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}
