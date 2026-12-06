@@ -342,6 +342,12 @@ class Pilot {
     return p && { x: p.x, y: p.y, z: p.z };
   }
   get life() { return this.#g.$.gPlayers[0]?.currentStatA; }
+  // The agent library (port/agent/lib, tools/autopilot/lib): typed readers
+  // and pad-only skills such as menuStep and advanceText. RAM writes still
+  // throw (openPilot's onWrite).
+  get lib() { return this.#g.lib; }
+  // Typed globals, read only (`p.$.gGameState`).
+  get $() { return this.#g.$; }
 
   status() { return { frame: this.frame, tick: this.tick, scene: this.scene, story: this.story, player: player(this.#g) }; }
   observe() {
