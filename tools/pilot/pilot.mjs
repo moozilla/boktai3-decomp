@@ -56,7 +56,7 @@ export async function openPilot({ save, out, wasm, stages, render = false, from 
     recording({ id, title, result, witnesses }) {
       return { goal: id, title, save: battery, movie: session.movie.slice(), solar: session.solarLog,
         frames: session.movie.length, readFrames: take.readFrames.filter(f => f < session.movie.length),
-        start: take.metrics?.start ?? 0, end: take.status(), captions: take.captions, witnesses,
+        start: take.metrics?.start ?? 0, end: take.status(), captions: take.captions, reviews: take.reviews, witnesses,
         objective: result === true, ...(take.metrics ? { metrics: take.summary(), quality: assess(take.summary()) } : {}) };
     },
   };
@@ -82,6 +82,7 @@ class Pilot {
   #readKeys = [];
   readFrames = [];
   captions = [];
+  reviews = [];
   metrics = null;
 
   constructor(g, session, stages, out) {
@@ -290,7 +291,8 @@ class Pilot {
       projectiles: this.#projectiles, lastProjectiles: this.#lastProjectiles,
       forces: this.#forces, lastForces: this.#lastForces,
       inDanger: this.#inDanger, message: this.#message });
-    return { reads: this.readFrames.slice(), keys: this.#readKeys.slice(), captions: this.captions.slice(), state };
+    return { reads: this.readFrames.slice(), keys: this.#readKeys.slice(), captions: this.captions.slice(),
+      reviews: this.reviews.slice(), state };
   }
 
   #restoreObservations(saved) {
@@ -298,6 +300,7 @@ class Pilot {
     this.readFrames = saved.reads.slice();
     this.#readKeys = saved.keys.slice();
     this.captions = saved.captions.slice();
+    this.reviews = (saved.reviews ?? []).slice();
     this.metrics = state.metrics;
     this.#strikes = state.strikes;
     this.#hazards = state.hazards;
@@ -459,6 +462,9 @@ class Pilot {
   }
 
   caption(text) { this.captions.push({ frame: this.frame, text }); }
+  // Mark the latest input poll for a reviewed outcome in the coverage recipe.
+  // `fields` are projection fields (see tools/portcov/README.md).
+  review(kind, fields) { this.reviews.push({ kind, tick: this.tick, frame: this.frame, ...fields }); }
 
   *inspect({ filename } = {}) {
     const state = { ...this.observe(), terrain: this.grid() ?? null };
