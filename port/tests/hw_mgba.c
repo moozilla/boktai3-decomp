@@ -17,6 +17,7 @@
 static void quiet_log(struct mLogger *logger, int category, enum mLogLevel level, const char *format, va_list args)
 {
     (void)logger; (void)category;
+    if (!strncmp(format, "Attempting to divide", 20)) return; /* arm_arith_oracle's BIOS cases */
     if (level & (mLOG_FATAL | mLOG_ERROR)) vfprintf(stderr, format, args);
 }
 static struct mLogger logger = {quiet_log, NULL};
@@ -225,6 +226,95 @@ static int mixer_reverb_oracle(struct mCore *core)
         ++cases;
     }
     printf("Original mixer reverb: PASS (%u ring/feedback cases, exact full buffer)\n", cases);
+    return 0;
+}
+
+/* port/tests/arm_arith_cases.c, built through port/core/armops.py (port/hw/build.py). */
+extern int32_t arm_case_lsl(int32_t, int32_t);
+extern uint32_t arm_case_lsr(uint32_t, int32_t);
+extern int32_t arm_case_asr(int32_t, int32_t);
+extern int32_t arm_case_const_asr(uint8_t);
+extern int32_t arm_case_sdiv(int32_t, int32_t);
+extern int32_t arm_case_srem(int32_t, int32_t);
+extern uint32_t arm_case_udiv(uint32_t, uint32_t);
+extern uint32_t arm_case_urem(uint32_t, uint32_t);
+
+/* One Thumb instruction (op r0, r1; bx lr) run on the emulated ARM7. */
+static int thumb_op(struct mCore *core, uint16_t opcode, uint32_t a, uint32_t b, uint32_t *result)
+{
+    core->busWrite16(core, 0x0203e000, opcode);
+    core->busWrite16(core, 0x0203e002, 0x4770);
+    if (rom_call(core, 0x0203e000, a, b, 0)) return 1;
+    *result = (uint32_t)((struct ARMCore *)core->cpu)->gprs[0];
+    return 0;
+}
+
+/* The C operators the game compiles to a Thumb register shift or a libgcc division
+ * routine, as the port builds them (armops.py), against the ARM7 and the ROM's own
+ * __divsi3 / __modsi3 / __udivsi3 / __umodsi3; and the BIOS Div/Mod SWI for the
+ * divisors the BIOS cases above skip (0, and INT_MIN / -1). */
+static int arm_arith_oracle(struct mCore *core)
+{
+    static const uint32_t values[] = {0, 1, 2, 20, 0x7f, 0x80, 0xff, 0x1234, 0x7fffffff, 0x80000000u,
+                                      0x80000001u, 0xfffffffeu, 0xffffffffu, 0xdeadbeefu, 0x40000000u, 0x00010000u};
+    static const uint32_t counts[] = {0, 1, 5, 15, 16, 30, 31, 32, 33, 63, 64, 65, 127, 128, 200, 255, 256, 257,
+                                      288, 0x7fffffff, 0x80000000u, 0xffffffe0u, 0xffffffffu, 0xfffffffeu};
+    static const uint32_t divisors[] = {0, 1, 2, 3, 7, 10, 0x7fffffff, 0x80000000u, 0xffffffffu, 0xfffffffdu,
+                                        0x12345678u, 0x10000u};
+    static const struct { const char *name; uint16_t opcode; } shifts[] = {
+        {"lsl", 0x4088}, {"lsr", 0x40c8}, {"asr", 0x4108}};
+    static const struct { const char *name; uint32_t entry; } routines[] = {
+        {"__divsi3", 0x08249274}, {"__modsi3", 0x08249350}, {"__udivsi3", 0x08249420}, {"__umodsi3", 0x08249498}};
+    struct ARMCore *cpu = core->cpu;
+    uint32_t random = 0x2468ace1u, a, b, rom, port;
+    unsigned i, j, k, cases = 0;
+    for (k = 0; k < 3; ++k) for (i = 0; i < 16 + 4096; ++i) for (j = 0; j < 24; ++j) {
+        if (i < 16) a = values[i];
+        else { random = random * 1664525u + 1013904223u; a = random; }
+        b = j < 24 ? counts[j] : 0;
+        if (i >= 16 && j == 23) { random = random * 1664525u + 1013904223u; b = random; }
+        if (thumb_op(core, shifts[k].opcode, a, b, &rom)) return 1;
+        port = k == 0 ? (uint32_t)arm_case_lsl((int32_t)a, (int32_t)b)
+             : k == 1 ? arm_case_lsr(a, (int32_t)b) : (uint32_t)arm_case_asr((int32_t)a, (int32_t)b);
+        if (rom != port) {
+            fprintf(stderr, "%s %08x by %08x: ARM %08x / port %08x\n", shifts[k].name, a, b, rom, port); return 1;
+        }
+        ++cases;
+    }
+    for (i = 0; i < 256; ++i) {
+        if (thumb_op(core, 0x4108, 20, i >> 1, &rom)) return 1;
+        if ((int32_t)rom != arm_case_const_asr((uint8_t)i)) {
+            fprintf(stderr, "20 >> (%u >> 1): ARM %d / port %d\n", i, (int32_t)rom, arm_case_const_asr((uint8_t)i)); return 1;
+        }
+        ++cases;
+    }
+    for (k = 0; k < 4; ++k) for (i = 0; i < 16 + 2048; ++i) for (j = 0; j < 12; ++j) {
+        if (i < 16) a = values[i];
+        else { random = random * 1664525u + 1013904223u; a = random >> (random & 15); }
+        b = divisors[j];
+        if (rom_call(core, routines[k].entry, a, b, 0)) return 1;
+        rom = (uint32_t)cpu->gprs[0];
+        port = k == 0 ? (uint32_t)arm_case_sdiv((int32_t)a, (int32_t)b)
+             : k == 1 ? (uint32_t)arm_case_srem((int32_t)a, (int32_t)b)
+             : k == 2 ? arm_case_udiv(a, b) : arm_case_urem(a, b);
+        if (rom != port) {
+            fprintf(stderr, "%s(%08x, %08x): ROM %08x / port %08x\n", routines[k].name, a, b, rom, port); return 1;
+        }
+        ++cases;
+    }
+    for (i = 0; i <= 16; ++i) {
+        for (j = 0; j < 2; ++j) {
+            int32_t n = i < 16 ? (int32_t)values[i] : INT32_MIN, d = j ? -1 : 0, r;
+            if (j && i < 16) n = (int32_t)values[i] - 3;
+            swi(core, 6, (uint32_t)n, (uint32_t)d, 0, 0);
+            if (cpu->gprs[0] != Div(n, d) || cpu->gprs[1] != Mod(n, d) || cpu->gprs[0] != hw_bios_div(n, d, &r) || cpu->gprs[1] != r) {
+                fprintf(stderr, "BIOS Div(%d, %d): mGBA %d rem %d / port %d rem %d\n", n, d, cpu->gprs[0], cpu->gprs[1], Div(n, d), Mod(n, d));
+                return 1;
+            }
+            ++cases;
+        }
+    }
+    printf("ARM7 shifts and libgcc division (armops.py), BIOS Div by 0 and INT_MIN/-1: PASS (%u cases)\n", cases);
     return 0;
 }
 
@@ -625,6 +715,7 @@ int main(int argc, char **argv)
         ++tests;
     }
     if (wave_bank_oracle(core)) return 1;
+    if (arm_arith_oracle(core)) return 1;
     if (bios_memory_oracle(core)) return 1;
     if (bios_layout_oracle(core)) return 1;
     if (mixer_oracle(core)) return 1;

@@ -50,7 +50,11 @@ int32_t hw_bios_div(int32_t n, int32_t d, int32_t *remainder)
 {
     int32_t q;
     if (!d) {
-        q = n < 0 ? 1 : -1;
+        /* What the comparison engine's BIOS returns (mGBA src/gba/bios.c _Div): the sign of
+         * the numerator, 1 for 0. The GBA's BIOS loops forever for |n| > 1 (GBATEK); the
+         * port cannot hang a poll, so it takes mGBA's value. Kuro_UpdateJumpToTarget divides
+         * by a zero duration (notes/port-differences-4_2026-12-06.md, section 2). */
+        q = n < 0 ? -1 : 1;
         if (remainder) *remainder = n;
         return q;
     }
