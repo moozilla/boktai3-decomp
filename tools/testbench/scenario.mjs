@@ -7,6 +7,7 @@ import { actorEntry, defaultSave, itemId, python, root } from './support.mjs';
 import { registryBlock, scriptVariable } from './gcl.mjs';
 import { stateReader } from './replay.mjs';
 import { nativeActors } from './native.mjs';
+import { STAGE_BLOCKS } from '../portcov/measure.mjs';
 
 // Free space in the port, past the C snippet's data and shadow stack.
 const SCRATCH = 0x02880000;
@@ -93,10 +94,14 @@ function observeAllocations(g, entry, act) {
   finally { for (const id of hooks) g.off(id); }
 }
 
-function runtime(g, host, settings, out, mutations, progress) {
+function runtime(g, host, settings, out, mutations, progress, observer) {
   const $ = g.$, artifacts = [];
   let nextId = 0x7000;
   let nextScratch = SCRATCH + 0x100;
+  // Staged on both: with a strict monitor, registry blocks go to the free EWRAM
+  // stage region and run at a scheduler entry the ROM harness replays (covblock).
+  const staging = settings.staged && observer?.stage;
+  let nextBlock = STAGE_BLOCKS;
   const mark = op => mutations.add(op);
   const put = (address, data) => new Uint8Array(host.memory.buffer, address, data.length).set(data);
   const allocate = size => {
@@ -134,6 +139,11 @@ function runtime(g, host, settings, out, mutations, progress) {
   };
   const reg = (entry, mode, args, options) => {
     const packet = registryBlock(mode, entry.key, args, options);
+    if (staging) {
+      const address = nextBlock;
+      nextBlock += Math.ceil(packet.length / 4) * 4;
+      return observer.stage({ op: 'runblock', address, bytes: Buffer.from(packet).toString('hex') }).result;
+    }
     const address = allocate(packet.length);
     const pc = $.gScriptVm.pc;
     put(address, packet);
@@ -231,7 +241,7 @@ function runtime(g, host, settings, out, mutations, progress) {
     },
     place(actor, position) {
       if (!actor?.position) throw new Error('Actor has no discovered position; use its typed view');
-      mark('placement poke');
+      if (!(staging && actor.kind === 'registry' && actor.base.body.id)) mark('placement poke');
       for (const [axis, value] of Object.entries(position)) {
         if (!['x', 'y', 'z'].includes(axis) || !Number.isInteger(value) || value < -32768 || value > 32767)
           throw new Error(`Invalid position component ${axis}=${value}`);
@@ -265,7 +275,7 @@ function runtime(g, host, settings, out, mutations, progress) {
     },
     command(name, options = {}, args = []) {
       const entry = actorEntry(name);
-      mark(`registry command ${entry.key} (${entry.name})`);
+      if (!staging) mark(`registry command ${entry.key} (${entry.name})`);
       return reg(entry, 'command', args, options);
     },
     spawn(name, opts = {}) {
@@ -296,7 +306,7 @@ function runtime(g, host, settings, out, mutations, progress) {
         if (!Object.hasOwn(opts.options ?? {}, 'p') && (options.p?.length === 3 || entry.parameters.p?.values === 3)) options.p = position;
       }
       for (const letter of Object.keys(options)) if (options[letter] === null) delete options[letter];
-      mark(`registry ${entry.key} (${entry.name})`);
+      if (!staging) mark(`registry ${entry.key} (${entry.name})`);
       progress.phase = `creating ${entry.name} (${entry.key})`;
       const trackCount = entry.key === '8337' ? $.gDisplayTrackManager?.count : undefined;
       const allocation = observeAllocations(g, entry, () => reg(entry, mode, args, options));
@@ -322,7 +332,9 @@ function runtime(g, host, settings, out, mutations, progress) {
         actors.push(track);
       }
       const actor = actors.find(a => a.kind === 'registry' || a.kind === 'slot') ?? actors[0] ?? null;
-      if (actor?.position && (opts.x !== undefined || opts.y !== undefined || opts.z !== undefined)) {
+      // Staged runs place only through the registry placement block (C7DC).
+      if (actor?.position && (opts.x !== undefined || opts.y !== undefined || opts.z !== undefined) &&
+          !(staging && !(actor.kind === 'registry' && actor.base.body.id))) {
         s.place(actor, Object.fromEntries(['x', 'y', 'z'].filter(k => opts[k] !== undefined).map(k => [k, opts[k]])));
       }
       if (actor) Object.assign(actor, { created: actors, allocation, recipe: recipe?.proc,
@@ -404,7 +416,7 @@ export async function execute(definition, { out = path.join(root, 'build/testben
       if (address >= 0x02000000 && address < 0x02040000 || address >= 0x03000000 && address < 0x08000000)
         mutations.add('typed or raw RAM write');
     }, onCall(name) {
-      if (observe) mutations.add(`host call ${name}`);
+      if (observe && !observer?.dispatching) mutations.add(`host call ${name}`);
     }, onBoot(g) {
       observer = observe?.(session, frameLimit);
       const read = stateReader(g.types);
@@ -421,7 +433,7 @@ export async function execute(definition, { out = path.join(root, 'build/testben
     } });
     if (!session.types.globals.gGameState) throw new Error('Generate port types with port/agent/gametypes.py');
     value = session.run(function* (g, host) {
-      s = runtime(g, host, settings, out, mutations, progress);
+      s = runtime(g, host, settings, out, mutations, progress, observer);
       yield* g.lib.continueSave();
       if (!s.player && settings.field !== false) throw new FrameLimit('Battery Continue did not reach a playable field');
       progress.phase = 'stage';
@@ -469,6 +481,6 @@ export async function execute(definition, { out = path.join(root, 'build/testben
     .filter(a => a >= 0x08000000 && bitmap[(a - 0x08000000) >> 1]).sort((a, b) => a - b);
   return { status: failure?.kind ?? 'pass', failure, phase: progress.phase, frame: session?.frame ?? 0,
     start, end, value, coverage, observer, artifacts: s?.artifacts ?? [], logs, mutations: [...mutations],
-    replay: { save: settings.save, time: settings.time, solar: settings.solar, solarLog: session?.solarLog ?? [],
+    replay: { save: settings.save, commands: observer?.observations().commands ?? [], time: settings.time, solar: settings.solar, solarLog: session?.solarLog ?? [],
       movie: session?.movie ?? [], ticks, state: lastTick } };
 }

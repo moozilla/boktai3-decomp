@@ -32,10 +32,39 @@ static int invoke(void *context, uint32_t address)
 void port_bus_frame_elapsed(void);
 void port_watchdog(const char *what, uint32_t value) { port_host_log(what, value); }
 
+#if defined(__wasm__)
+/* The GBA BIOS region (00000000-00003FFF) is protected: once game code runs,
+ * a load there returns the last opcode fetched from the BIOS, E55EC002 after
+ * an interrupt returns (measured in mGBA at every frame of play with the
+ * harness's peek), and stores are dropped. The original dereferences null
+ * pointers in rare paths (a scene actor without a home route reads its route
+ * point through NULL, so the route wait reads node 02 and attribute 5E). The
+ * port's wasm stack starts at address 0 (--stack-first) and its deepest end is
+ * never reached, so the window holds the open-bus word instead; it is
+ * restored every frame because a null store would otherwise persist.
+ * The top byte is 05, not E5: the GBA ignores address bits 28-31, so a pointer
+ * loaded from the window names the same palette mirror either way, and 055EC002
+ * stays inside the port's 160 MiB memory where E55EC002 would trap (menus
+ * created outside their screens read their text and tile pointers this way).
+ * Bytes 0-2 and halfword 0 are exact; only the top byte or the sign of a null
+ * word read differs. */
+#define BIOS_OPEN_BUS 0x055EC002u
+#define BIOS_WINDOW_WORDS (0x4000 / 4)
+static uint32_t *volatile bios_window; /* address 0, hidden from the optimizer */
+static void bios_open_bus(void)
+{
+    uint32_t *window = bios_window;
+    for (unsigned i = 0; i < BIOS_WINDOW_WORDS; ++i) window[i] = BIOS_OPEN_BUS;
+}
+#else
+static void bios_open_bus(void) {}
+#endif
+
 void port_hook_frame(uint32_t frame);
 static void frame(void)
 {
     Hw *hw = port_devices_hardware();
+    bios_open_bus();
     port_bus_frame_elapsed();
     /* SoundMain leaves one VBlank of mixed PCM in the hardware model. */
     if (hw->audio_frames) {
@@ -137,6 +166,7 @@ int port_game_run(uint32_t save_size)
     if (save_size == 8192) hw_save_load(port_devices_hardware(), save_stage, save_size);
     if (port_video_init() < 0) return -2;
     port_bus_enable_spin(1);
+    bios_open_bus();
     AgbMain();
     return 0;
 }

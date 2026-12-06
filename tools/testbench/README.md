@@ -124,5 +124,29 @@ the fixture's port-only operations and list the ones that were used.
 Direct manipulation through `s.host` bypasses tracking. Set `replay: false`
 if a case adds such operations or mutates game state through raw agent calls.
 
+### Staged on both
+
+With `staged: true` and a strict `portcov-v3` monitor (the coverage ledger's
+`staged/KEY` cases), registry blocks from `s.spawn`, `s.command` and the
+registry placement are not written to port scratch. The monitor writes each
+block's bytes into the free EWRAM between `gRandomTable` and
+`gGameStateStorage` (0203BC00–0203C3FF) and runs the original
+`Script_RunBlock(block, 0)` at the first scheduler entry after the current
+input poll. The ROM harness replays the same bytes at the same address and
+poll (`covblock TICK ADDR HEX`). Both engines check that the region is still
+zero, restore the interpreter cursor and result, and print the same proof
+(poll, address, length, scene, entries, result). The run counts as
+`staged-on-both`; any other host call or RAM write keeps it port-only. After a
+ROM match, the worker replays the recorded movie without the blocks on both
+engines (the command-omitted control). `rom.control.stageCaused` lists the
+ROM-agreed functions that only the staged run entered. The staged smoke case
+drops the equipment pokes, task placement pokes and the forced defeat.
+
+```sh
+printf '%s' '{"kind":"scenario","module":"tools/testbench/smoke.mjs","parameters":{"actor":"E00D","staged":true},
+  "portcov":{"wasm":"build/port/game/game.wasm","functions":"build/portcov/functions.json","trace":"build/port/game/trace.json"}}' |
+  BOKTAI3_HARNESS=$PWD/build/emu/harness node tools/portcov/run.mjs run build/stage/E00D
+```
+
 Use `pending_src_fixes/` for evidence-backed source patches found here
 while another batch owns the game source.

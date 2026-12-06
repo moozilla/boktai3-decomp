@@ -202,6 +202,55 @@ function dispatchProcedure(session, memory, { afterTick, procedure, args = [] })
   }
 }
 
+// A synthesized GCL block is written to the same EWRAM bytes on both engines
+// and run by the original Script_RunBlock(block, 0) at a scheduler entry.
+// The region between gRandomTable (0203B400 + 0x800) and gGameStateStorage
+// (0203C400) has no ROM reference; tools/emu/harness.c covblock checks it
+// is still zero before the first block is written.
+export const STAGE_BLOCKS = 0x0203bc00, STAGE_BLOCKS_END = 0x0203c400;
+
+export function validBlock({ address, bytes }) {
+  return Number.isInteger(address) && !(address & 3) && address >= STAGE_BLOCKS &&
+    typeof bytes === 'string' && /^([0-9a-f]{2})+$/.test(bytes) &&
+    address + bytes.length / 2 <= STAGE_BLOCKS_END;
+}
+
+function dispatchBlock(session, memory, command) {
+  const { afterTick, address, bytes } = command;
+  if (!validBlock(command)) throw new Error('A staged block needs a 4-aligned address and hex bytes inside the stage region');
+  const word = a => memory.getUint32(a, true);
+  const game = word(GAME_STATE_PTR);
+  if (!inEwram(game, 0x5a8)) throw new Error('Staged block: no game state at scheduler entry');
+  const data = Buffer.from(bytes, 'hex');
+  const target = new Uint8Array(memory.buffer, address, data.length);
+  // Matches the harness: blocks never overlap, and their bytes start zero.
+  if (target.some(byte => byte)) throw new Error(`Staged block region ${address.toString(16)} is not clear`);
+  const scene = word(game + 0x5a4);
+  const cursor = word(SCRIPT_VM), previousResult = word(SCRIPT_VM + 4);
+  const keywordSp = word(SCRIPT_VM + 8), argSp = word(SCRIPT_VM + 0x6c);
+  target.set(data);
+  const g = session.g;
+  let entries = 0;
+  const enter = g.on('Script_RunBlock', ([block, args]) => {
+    if (block === address && !args) entries++;
+  });
+  try {
+    const result = g.fn.Script_RunBlock(address, 0) | 0;
+    if (entries !== 1 || word(SCRIPT_VM + 8) !== keywordSp || word(SCRIPT_VM + 0x6c) !== argSp)
+      throw new Error(`Staged block at ${address.toString(16)} failed to return with the VM stacks intact`);
+    return { afterTick, op: 'runblock', address, length: data.length, scene, entries, result };
+  } finally {
+    g.off(enter);
+    memory.setUint32(SCRIPT_VM, cursor, true);
+    memory.setUint32(SCRIPT_VM + 4, previousResult, true);
+  }
+}
+
+function dispatch(session, memory, command) {
+  return command.op === 'runblock' ? dispatchBlock(session, memory, command)
+    : dispatchProcedure(session, memory, command);
+}
+
 export function monitor(session, functions, maxPolls, blocks, commands = [], outcome, review) {
   session.setCoverage(true, { firstTicks: true });
   let samples = Buffer.alloc(Math.min(maxPolls, 2048) * HEADER_BYTES), used = 0;
@@ -209,6 +258,8 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], out
   const memory = new DataView(session.memory.buffer);
   const input = session.g.addr('Input_UpdatePadStates') & ~1;
   let applied = 0, executing = false, error;
+  // The first scheduler entry after each poll, for commands staged at run time.
+  let schedulerPoll = -1, pollPending = false;
   const staged = [];
   const gauge = observes(review, 'storedEnergy') ? [] : undefined;
   const fade = observes(review, 'fadeLevels') ? [] : undefined;
@@ -218,16 +269,18 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], out
   const resultMenu = observes(review, 'resultMenu') ? [] : undefined;
   const head = observes(review, 'headForeground') ? [] : undefined;
   const pileSprite = observes(review, 'pileDriverSprite') ? [] : undefined;
-  if (commands.length) session.g.on('TaskSystem_RunFrame', () => {
+  session.g.on('TaskSystem_RunFrame', () => {
+    schedulerPoll = pollPending ? frames.length : -1;
+    pollPending = false;
     while (!error && applied < commands.length && commands[applied].afterTick < frames.length) {
-      const { afterTick, procedure } = commands[applied];
+      const { afterTick } = commands[applied];
       if (executing || afterTick + 1 !== frames.length) {
         error = `Missed scheduler boundary after poll ${afterTick}`;
         break;
       }
       executing = true;
       try {
-        staged.push(dispatchProcedure(session, memory, commands[applied]));
+        staged.push(dispatch(session, memory, commands[applied]));
         applied++;
       } catch (failure) {
         error = failure.message;
@@ -300,12 +353,33 @@ export function monitor(session, functions, maxPolls, blocks, commands = [], out
       }
     }
     frames.push(session.frame);
+    pollPending = true;
+    schedulerPoll = -1;
     session.setCoverageTick(frames.length);
   });
   return {
+    get dispatching() { return executing; },
+    // Stage a block now, from a hook on the first scheduler entry after a poll.
+    // The command joins the list the ROM replays, with the observed poll.
+    stage(command) {
+      if (error) throw new Error(error);
+      if (executing || !frames.length || schedulerPoll !== frames.length || applied !== commands.length)
+        throw new Error('A staged command must run at the first scheduler entry after an input poll');
+      const entry = { afterTick: frames.length - 1, ...command };
+      executing = true;
+      try {
+        const proof = dispatch(session, memory, entry);
+        commands.push(entry);
+        staged.push(proof);
+        applied++;
+        return proof;
+      } finally {
+        executing = false;
+      }
+    },
     observations() {
       return { input, frames, samples: samples.subarray(0, used),
-        applied, staged, error, gauge: gauge && Buffer.concat(gauge), fade: fade && Buffer.concat(fade),
+        applied, staged, commands, error, gauge: gauge && Buffer.concat(gauge), fade: fade && Buffer.concat(fade),
         bodies: bodies && Buffer.concat(bodies), icons: icons && Buffer.concat(icons),
         warp: warp && Buffer.from(warp), resultMenu: resultMenu && Buffer.concat(resultMenu),
         head: head && Buffer.concat(head), pileSprite: pileSprite && Buffer.concat(pileSprite) };
@@ -499,7 +573,8 @@ function checkWitness(observations, { beforeTick, closeTick, before, after }) {
 function scriptFor({ ticks, time, solar, solarLog, outcome, review }, commands, input, keys, mode) {
   const lines = ['trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
     `fasttick ${input.toString(16)}`, `${PROJECTION} ${keys.length} ${mode}`,
-    ...commands.map(({ afterTick, procedure, args = [] }) => ['covcall', afterTick, procedure, ...args].join(' '))];
+    ...commands.map(({ afterTick, op, procedure, args = [], address, bytes }) => (op === 'runblock'
+      ? ['covblock', afterTick, address.toString(16), bytes] : ['covcall', afterTick, procedure, ...args]).join(' '))];
   if (outcome && mode === 'trace') lines.push(outcome.command);
   const regions = [];
   if (observes(review, 'storedEnergy'))
@@ -583,7 +658,11 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
       }
     }
     if (!commands.length) return result;
-    const staged = [...log.matchAll(/^covcall-return ([\d -]+)$/gm)].map(([, row]) => {
+    const staged = [...log.matchAll(/^cov(call|block)-return ([\d -]+)$/gm)].map(([, kind, row]) => {
+      if (kind === 'block') {
+        const [afterTick, address, length, scene, entries, result] = row.split(' ').map(Number);
+        return { afterTick, op: 'runblock', address, length, scene, entries, result };
+      }
       const [afterTick, procedure, scene, table, count, body, packet, scheduler, entries, result, ...args] =
         row.split(' ').map(Number);
       return { afterTick, procedure, scene, table, count, body, packet, scheduler, entries, result, args };
