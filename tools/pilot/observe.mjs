@@ -156,8 +156,13 @@ export function enemies(g) {
   }
   for (const a of [...g.lib.vampireTargets(), ...g.lib.axeArmorTargets()]) {
     const axe = a.category === 'AxeArmor' && g.at(a.addr, 'struct AxeArmor');
+    // The Count runs a scripted command queue; its current action state
+    // (SceneActorAnimation_*, SceneActors_*) is the tell.
+    const count = a.boss === 'Vampire' && g.at(a.addr, 'struct StateActor');
     out.set(a.addr, { id: a.addr, kind: a.boss ?? a.category, x: a.x, y: a.y, z: a.z, life: a.health,
-      hitLock: a.hitLock, tell: axe ? name(g, axe.update) : null });
+      hitLock: a.hitLock, tell: axe ? name(g, axe.update) : count ? name(g, count.actionCallback) : null,
+      ...(count && { phase: count.actionState, phaseFrame: count.actionTimer, hidden: a.hidden,
+        solarWeak: a.solarWeak }) });
   }
   const h = view(g, 'gHresvelgr', 'HresvelgrTravelActor');
   if (h && h.health > 0 && !(h.flags & 2)) {

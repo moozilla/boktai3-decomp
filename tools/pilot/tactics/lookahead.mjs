@@ -83,7 +83,9 @@ export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 4
     if (key) {
       const shoot = attack ? () => attack(p, key) :
         function* () { yield* p.hold(key, 1); yield* p.hold('b', 2); yield* p.wait(1); };
-      const r = yield* safest(p, label, shoot, shotWait);
+      // A committed attack is checked over the full horizon: the reply to a
+      // swing can land after the follow-through.
+      const r = yield* safest(p, label, shoot, commit ? Math.max(shotWait, horizon) : shotWait);
       if (r.cost === 0 && r.hits > 0 && r.strikes > 0) {
         pending = measure(p).strikes;
         pendingUntil = p.frame + shotWait;
