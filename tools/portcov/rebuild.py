@@ -111,6 +111,21 @@ def inventory():
     return dict(sorted(functions.items()))
 
 
+def mgba_libraries():
+    """The mGBA shared library files the harness loads (resolved through its rpath)."""
+    if sys.platform == 'darwin':
+        commands = run('otool', '-l', str(HARNESS), capture_output=True, text=True).stdout
+        folders = [Path(p) for p in re.findall(r'cmd LC_RPATH\n\s+cmdsize \d+\n\s+path (\S+)', commands)]
+        names = re.findall(r'@rpath/(libmgba\S*)', run('otool', '-L', str(HARNESS), capture_output=True, text=True).stdout)
+        found = [folder / name for folder in folders for name in names if (folder / name).is_file()]
+    else:
+        listing = run('ldd', str(HARNESS), capture_output=True, text=True).stdout
+        found = [Path(p) for p in re.findall(r'=>\s+(\S*libmgba\S*)', listing)]
+    if not found:
+        raise ValueError('Cannot locate the mGBA library the harness loads')
+    return sorted({p.resolve() for p in found})
+
+
 def content_hash(paths, *values):
     digest = hashlib.sha256(json.dumps(values, sort_keys=True, separators=(',', ':')).encode())
     for p in sorted(set(paths)):
@@ -345,6 +360,9 @@ def measure(recipe, cache, options, fresh, cached_only=False):
     data['elapsed'] = time.monotonic() - start
     if 'firstTicks' in data and data.get('rom', {}).get('status') != 'error':
         atomic_write(cache, gzip.compress(json.dumps(data, separators=(',', ':')).encode(), mtime=0))
+    # The ROM cache keeps compressed execution maps; the raw 8 MiB copies are scratch.
+    for scratch in out.rglob('total.*exec'):
+        scratch.unlink()
     return data, False
 
 
@@ -662,8 +680,14 @@ def main():
     options = {'wasm': str(wasm), 'functions': str(addresses), 'trace': str(trace),
                'blocks': str(block_map) if block_map else None}
     os.environ['BOKTAI3_HARNESS'] = str(HARNESS.resolve())
+    # ROM runs are reused across port rebuilds when their inputs are identical
+    # (romcache.mjs). The fingerprint covers the ROM, harness and mGBA library.
+    os.environ['PORTCOV_ROM_CACHE'] = str((WORK / 'romcache').resolve())
+    os.environ['PORTCOV_ROM_FINGERPRINT'] = content_hash([Path('baserom.gba'), HARNESS, *mgba_libraries()])
+    os.environ['PORTCOV_ROM_CACHE_READ'] = '0' if args.fresh else '1'
     dependencies = [wasm, addresses, HARNESS, Path('baserom.gba'), Path('build/port/agent/types.json'),
                     Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
+                    TOOL / 'scene_observers.mjs', TOOL / 'romcache.mjs',
                     Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'), Path('port/web/run-game.mjs'),
                     Path('tools/autopilot/lib/rom.mjs')]
     dependencies += [trace, TOOL / 'projection.mjs', *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]

@@ -1,7 +1,8 @@
 // One strict interval runs from boot through the final observed input poll.
 import fs from 'node:fs';
 import path from 'node:path';
-import { holdTicks, runRom } from '../autopilot/lib/rom.mjs';
+import { holdTicks } from '../autopilot/lib/rom.mjs';
+import { runRomCached } from './romcache.mjs';
 import { describeSample, HEADER_BYTES, KEYS_OFFSET, MAX_SAMPLE_BYTES, project, PROJECTION, sampleSize } from './projection.mjs';
 
 const ROM = 0x08000000;
@@ -542,7 +543,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
   fs.writeFileSync(path.join(out, 'portcov-expected.bin'), observations.samples);
   fs.writeFileSync(script, scriptFor(replay, commands, observations.input, keys, mode));
   try {
-    runRom(script, out, { save: replay.save, render: false, timeout, coverage: mode === 'trace' ? 'exec' : false });
+    runRomCached(script, out, { save: replay.save, render: false, timeout, coverage: mode === 'trace' ? 'exec' : false });
     const log = fs.readFileSync(path.join(out, 'harness.log'), 'utf8');
     const match = new RegExp(`^${PROJECTION} (\\w+) (\\d+) (\\d+)$`, 'm').exec(log);
     const footer = match && { status: match[1], polls: Number(match[2]), commands: Number(match[3]) };

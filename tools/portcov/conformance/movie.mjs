@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { openSession } from '../../../port/agent/session.mjs';
-import { holdTicks, runRom } from '../../autopilot/lib/rom.mjs';
+import { holdTicks } from '../../autopilot/lib/rom.mjs';
+import { runRomCached as runRom } from '../romcache.mjs';
 
 const INPUT = 0x08219b24;
 const GAME_STATE = 0x02000710;
