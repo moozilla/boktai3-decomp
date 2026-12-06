@@ -49,6 +49,12 @@ define i32 @offset(i8 signext %value) {
   %w = sext i8 %value to i32
   ret i32 %w
 }
+define signext i16 @saved_kind() {
+  ret i16 -1
+}
+define zeroext i16 @saved_count() {
+  ret i16 -1
+}
 '''
 caller = '''declare i32 @glyph(i32)
 define i32 @select_glyph(i32 %index) {
@@ -61,6 +67,11 @@ direct, *_ = abi.rewrite_module(caller, functions, {}, 0, False, {})
 assert 'call i32 @glyph(i16 zeroext ' in direct, direct
 thunk = abi.adapter('offset', functions['offset'], 'select_offset')
 assert 'call i32 @offset(i8 signext ' in thunk, thunk
+# A narrow result crosses an indirect call the way the ARM callee leaves it in r0:
+# signed (TetherActor_GetSavedKind's ldrsh) sign-extended, unsigned zero-extended.
+kind = abi.adapter('saved_kind', functions['saved_kind'], 'select_kind')
+count = abi.adapter('saved_count', functions['saved_count'], 'select_count')
+assert 'sext i16' in kind and 'zext i16' in count, (kind, count)
 
 llvm = Path('/opt/homebrew/opt/llvm/bin/clang')  # as port/build_game.py
 cc = str(llvm) if llvm.exists() else shutil.which('clang')
@@ -68,14 +79,15 @@ if cc:
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp = Path(tmp_dir)
         for name, ir in {'abi': text, 'callee': callee,
-                         'caller': direct + 'declare i32 @offset(i8 signext)\n' + thunk}.items():
+                         'caller': direct + 'declare i32 @offset(i8 signext)\n' + thunk +
+                         'declare signext i16 @saved_kind()\ndeclare zeroext i16 @saved_count()\n' + kind + count}.items():
             ll = tmp / f'{name}.ll'
             ll.write_text(ir)
             subprocess.run([cc, '--target=wasm32', '-Wno-override-module', '-O2',
                             '-c', ll, '-o', ll.with_suffix('.o')], check=True)
         wasm = tmp / 'abi.wasm'
         subprocess.run([find_wasm_ld(), '--no-entry', '--export=select_glyph',
-                        '--export=select_offset', tmp / 'callee.o', tmp / 'caller.o',
+                        '--export=select_offset', '--export=select_kind', '--export=select_count', tmp / 'callee.o', tmp / 'caller.o',
                         '-o', wasm], check=True)
         subprocess.run(['node', '-e', '''
 const assert = require('node:assert/strict');
@@ -83,6 +95,9 @@ const bytes = require('node:fs').readFileSync(process.argv[1]);
 const ex = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
 assert.equal(ex.select_glyph(0x10004), 4);
 assert.equal(ex.select_offset(0x1fe, ...Array(11).fill(0)), 0xfffffffen);
+assert.equal(ex.select_kind(...Array(12).fill(0)), -1n);
+assert.equal(ex.select_count(...Array(12).fill(0)), 0xffffn);
 ''', wasm], check=True)
 print('ABI pass: a short call is padded with zero and reported, no register guessing')
 print('ABI pass: narrow unsigned and signed arguments preserve the defining signature')
+print('ABI pass: a signed narrow result is sign-extended through the canonical thunk')
