@@ -1592,13 +1592,13 @@ void Vorn_InitMotionLimits(struct Vorn *p)
 static inline u8 Vorn_TryRoute(struct ChaseActor *actor, void *route,
                                struct ContactPosition *position, struct ContactPosition *target)
 {
-    s32 result = Nav_IsPositionInMesh(route, position, target);
-    if (result)
-        result = Terrain_ApplyBlocked(route, position, target);
-    if (result) {
-        if (result != 2)
-            Memory_Clear(SceneActorChase_MotionOf(actor), 8);
-        return 1;
+    if (Nav_IsPositionInMesh(route, position, target)) {
+        s32 result = Terrain_ApplyBlocked(route, position, target);
+        if (result) {
+            if (result != 2)
+                Memory_Clear(SceneActorChase_MotionOf(actor), 8);
+            return 1;
+        }
     }
     SceneActorChase_ClearBits(SceneActorChase_MotionFlagsOf(actor), 0x200);
     return 0;
@@ -1684,35 +1684,6 @@ home:
     return actor->base.terrainCell;
 }
 
-static inline u32 Vorn_HeightFromAttributes(u32 value)
-{
-    u32 height = 15;
-    height &= value;
-    return height << 8;
-}
-
-static inline void Vorn_WriteHeight(s16 *field, u32 height)
-{
-    *field = height;
-}
-
-#define VORN_CENTER_COORDINATE(out_, coordinate_)                                                  \
-    do {                                                                                           \
-        (out_) = ((u32)(coordinate_) << 8) + 128;                                                  \
-    } while (0)
-
-static inline void Vorn_CellCenter(s32 cell, struct ContactPosition *position)
-{
-    s32 centeredZ;
-    s32 x = Mod(cell, SceneActorChase_MapWidth(SceneActorChase_CurrentMap()));
-    s32 z = Div(cell, SceneActorChase_MapWidth(SceneActorChase_CurrentMap()));
-    VORN_CENTER_COORDINATE(position->x, x);
-    Vorn_WriteHeight(&position->y,
-                     Vorn_HeightFromAttributes(SceneActorChase_CellProperties(cell)->attributes));
-    VORN_CENTER_COORDINATE(centeredZ, z);
-    position->z = centeredZ;
-}
-
 u8 Vorn_SelectReachableEscapeCell(struct ChaseActor *actor, u32 savedDirection)
 {
     struct ContactPosition target;
@@ -1734,7 +1705,7 @@ u8 Vorn_SelectReachableEscapeCell(struct ChaseActor *actor, u32 savedDirection)
         actor->base.body.direction = savedDirection;
     }
 
-    Vorn_CellCenter(dest, &target);
+    SceneActorChase_CellCenter(dest, &target);
 
     group = &actor->group;
     if (!Vorn_TryRoute(actor, group->route, &actor->base.body.position, &target)) {
