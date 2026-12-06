@@ -292,32 +292,13 @@ def _actor_spec(key, strikes=_STRIKES, **kw):
             'input': strikes, 'tail': 120}
 
 
-# Correction (2026-12-06, second pass): the player in bank 0063's room does move on input
-# (Right for 60 frames moves it from 1664,3206 to 1849,2726); objects the projection does not
+# Correction (2026-12-06, second pass): the player in bank 0063's room does move on input,
+# but only from about 700 polls after it appears (input before that is ignored; the earlier
+# strikes came at 120). Specs with input use 'settle': 800. Objects the projection does not
 # list are observed through task and pointer-chain observer fields (scene_observers.mjs).
 
 # Engine command E43C (Script_RestartScene): reloads the room, which kills every task.
 RESTART = 0xE43C
-
-
-def roaming_spec(strikes, offset_a, offset_b, restart_after, observe=(1, 30, 60, 90, 120, 150, 180)):
-    """Roaming Objects A (F41A) and B (80E2) beside the player, struck with the sword
-    (OnDamage: hit flash, then knockback impulse), then a scene restart that kills their
-    tasks (Destroy). Observed through staged-roaming-v1."""
-    px, py, pz = _PLAYER
-    return {
-        'checkpoint': QUIET,
-        'observer': 'staged-roaming-v1',
-        'inputAfter': 0,
-        'steps': [
-            {'block': [chara(0xF41A, 0x7001, p=[px + offset_a[0], py, pz + offset_a[1]]),
-                       chara(0x80E2, 0x7002, p=[px + offset_b[0], py, pz + offset_b[1]])],
-             'observe': list(observe)},
-            {'after': restart_after, 'block': [g.Set(slot(0), 0x1234), g.Cmd(RESTART)], 'observe': [1]},
-        ],
-        'input': strikes,
-        'tail': 200,
-    }
 
 
 # Pad masks: the pilot's direction table (tools/pilot/pilot.mjs): +x is down+right, -x up+left.
@@ -368,4 +349,18 @@ SPECS['field-object-destroys'] = restart_spec('staged-tasks-v1', [
     chara(0x80E2, 0x7019, p=[_PX + 200, _PY, _PZ + 200]),
 ], sword_at(DOWN_RIGHT, 2) + [[0, 30], [1, 2], [0, 120]], 360)
 
-SPECS['roaming-objects'] = roaming_spec(sword_at(DOWN_RIGHT, 3) + sword_at(UP_LEFT, 3), (100, 0), (-100, 0), 300)
+# Effect and monster tasks, then a scene restart: numeric overlay, clock events (window 60,
+# no procedure), palette frames, a scene effect queue, a scene message sprite, an Ooze and a
+# Poison Hand away from the player, a scrolling background and the shadow registry.
+SPECS['effect-object-destroys'] = restart_spec('staged-tasks-b-v1', [
+    chara(0x95F8, 0x7020, f=0, p=0),
+    chara(0xACE3, 0x7021, d=60, p=0),
+    chara(0xD9D3, 0x7022),
+    chara(0x382F, 0x7023, b=[10, 1], r=[40, 5], s=[60, 10]),
+    chara(0x1909, 0x7024, p=[_PX, _PY + 200, _PZ + 300]),
+    chara(0xDA0E, 0x7025, p=[_PX - 400, _PY, _PZ + 300]),
+    chara(0xFE92, 0x7026, p=[_PX + 400, _PY, _PZ + 300], d=0, g=2, z=[256, 0]),
+    chara(0x9053, 0x7027),
+    chara(0x73FE, 0x7028, n=5, m=1, p=[_PX, _PY, _PZ + 100]),
+], sword_at(DOWN_RIGHT, 1), 300)
+

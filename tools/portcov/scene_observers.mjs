@@ -325,20 +325,6 @@ export const sceneObservers = {
     { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
     { name: 'result1', base: SCRIPT_LOCALS, offset: 0x3e4, bytes: 4, read: 'readInt32LE' },
   ],
-  // Roaming Objects A (F41A) and B (80E2), staged by `chara` (src/objects/roaming_object.c):
-  // tasks in gTaskLists[8] found by their destroy callbacks, the live count of each, and the
-  // first one's state (0 wander, 1 hit flash, 2 knockback), knockback impulse and x/z.
-  'staged-roaming-v1': [
-    scene,
-    ...[['A', 0x08063c88], ['B', 0x08064314]].flatMap(([k, destroy]) => [
-      { name: `count${k}`, taskCount: [8, destroy], bytes: 1, read: 'readUInt8' },
-      { name: `state${k}`, task: [8, destroy], offset: 0x13c, bytes: 2, read: 'readUInt16LE' },
-      { name: `impulse${k}`, task: [8, destroy], offset: 0x13a, bytes: 2, read: 'readUInt16LE' },
-      { name: `x${k}`, task: [8, destroy], offset: 0x28, bytes: 2, read: 'readInt16LE' },
-      { name: `z${k}`, task: [8, destroy], offset: 0x2c, bytes: 2, read: 'readInt16LE' },
-    ]),
-    { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
-  ],
   // Live task counts of staged objects, found by destroy callback in their task lists, and
   // the interaction and saved-position markers' state frame (0 after each state change).
   'staged-tasks-v1': [
@@ -350,6 +336,15 @@ export const sceneObservers = {
       { name, taskCount: [list, destroy], bytes: 1, read: 'readUInt8' })),
     { name: 'interactionHeight', task: [9, 0x08053ac4], offset: 0x104, bytes: 2, read: 'readUInt16LE' },
     { name: 'savedPositionHeight', task: [9, 0x0805400c], offset: 0xb8, bytes: 2, read: 'readUInt16LE' },
+  ],
+  // A second set of staged objects (stage_specs.py 'effect-object-destroys').
+  'staged-tasks-b-v1': [
+    scene,
+    ...[['numericOverlay', 9, 0x0800f6ec], ['clockEvents', 8, 0x08019470], ['paletteFrames', 12, 0x0801958c],
+      ['effectQueue', 8, 0x08199314], ['messageSprite', 8, 0x081c52fc], ['ooze', 8, 0x0820608c],
+      ['poisonHand', 8, 0x0820e718], ['scrollingBackground9', 9, 0x08002658], ['scrollingBackground11', 11, 0x08002658],
+      ['shadowRegistry', 9, 0x08013ca8]].map(([name, list, destroy]) => (
+      { name, taskCount: [list, destroy], bytes: 1, read: 'readUInt8' })),
   ],
   // The actor pool (gActorPoolManager 020000D8, src/scene/actor/actor_pool/actor_pool.c) and
   // its newest pooled actor (manager->head +0x28), e.g. a controller from Actor_CreateControllerFromScript
