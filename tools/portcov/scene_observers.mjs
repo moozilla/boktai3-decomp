@@ -468,6 +468,22 @@ export const sceneObservers = {
     { name: 'lifeMax', base: PLAYER0, offset: 0x426, bytes: 2, read: 'readUInt16LE' },
     { name: 'healthRestore', taskCount: [11, 0x08234ef4], bytes: 1, read: 'readUInt8' },
   ],
+  // Scene NPCs driven by kind-5 scene messages (Packet_QueueFromScript DDD0 selects their
+  // states): the last one Otenko_CreateFromScript (BB34) made (gSceneNpc 02000274; struct
+  // OtenkoActor, include/npc/otenko/otenko_actor.h) and the newest actor of the scene actor
+  // manager (gSceneActorListManager 02000480 ->head +0x1c; Actor_LinkToManager), e.g. a Kuro
+  // (D774). For each: the message name (receiver id +0x168), variant, command state (+4; Otenko
+  // table 086124D4, Kuro 086125F0), animation state (+6; Otenko table 08612568, Kuro
+  // 0861265C), done flag and the animation callback (+0x2cc).
+  'staged-scene-npc-v1': [
+    scene,
+    ...[['npc', [0x02000274]], ['head', [0x02000480, 0x1c]]].flatMap(([prefix, base]) => [
+      ['name', 0x168, 2, 'readUInt16LE'], ['variant', 1, 1, 'readUInt8'], ['state', 4, 1, 'readUInt8'],
+      ['animState', 6, 1, 'readUInt8'], ['done', 7, 1, 'readUInt8'], ['callback', 0x2cc, 4, 'readUInt32LE'],
+    ].map(([name, off, bytes, read]) => (
+      { name: `${prefix}${name[0].toUpperCase()}${name.slice(1)}`, chain: [...base, off], bytes, read }))),
+    ...[0, 1].map(n => ({ name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [

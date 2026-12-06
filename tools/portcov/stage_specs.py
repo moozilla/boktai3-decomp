@@ -641,3 +641,48 @@ SPECS['revive'] = {
          'observe': [1, 100, 200, 300, 400, 500, 600]},
     ]}
 
+
+# Scene NPC states selected by kind-5 scene messages. Packet_QueueFromScript (DDD0: -n receiver
+# name, -k kind, -f reserved, -a command, -p args) queues one message the way shipped procedures
+# do (procedures 1843-1845 to Otenko 9CFE, procedure 1789's caller to Kuro 51E2);
+# Otenko_DispatchCommands / Kuro_DispatchCutsceneCommands turn the command byte into a command
+# state, whose handler selects an animation state (nextState). staged-scene-npc-v1 follows
+# gSceneNpc, the last scene NPC that BB34 created.
+def npc_message(name, command, *args):
+    kw = {'n': name, 'k': 5, 'f': 0, 'a': command}
+    if args:
+        kw['p'] = list(args)
+    return cmd(0xDDD0, **kw)
+
+
+OTENKO, KURO = 0x9CFE, 0x51E2
+
+
+def npc_spec(checkpoint, messages, prefix=None, poll=None, spacing=90, settle=120, tail=120,
+             observe=(1, 30, 60)):
+    spec = {'checkpoint': checkpoint, 'observer': 'staged-scene-npc-v1', 'settle': settle, 'tail': tail,
+            'steps': [{'after': 0 if n == 0 else spacing, 'observe': list(observe),
+                       'block': [store(n % 2, npc_message(name, command, *args), offset=0x100 * (n + 1))]}
+                      for n, (name, command, *args) in enumerate(messages)]}
+    if prefix:
+        spec['prefix'] = {'recipe': prefix, 'poll': poll}
+    return spec
+
+
+for _bank in ('0000', '0002', '0007', '0017'):
+    SPECS[f'npc-probe-{_bank}'] = npc_spec(_bank, [(OTENKO, 3, 2)])
+
+# Otenko (9CFE, following the player in bank 0000, scene 2201) through the command states no
+# shipped cutscene selects for it (cutscenes send it 0, 3, 4, 8, 9, 11, 12, 14, 18-21, 25, 36,
+# 64 and 66): 10 TransitionFade (state 0x13 -> animation 0x11), 17 DashSlide (0x17 -> 0x14),
+# 22 (0x1C -> 0x19), 23 TurnInPlace (0x1D -> 0x1A), 21 RisingToTerrain (0x1B -> 0x18, shipped
+# only in cutscene 107), 65 BlinkWithCallback (0x1F -> 0x1C), 67 BlinkOut (0x21 -> 0x1E). The
+# blink-out hides Otenko (display flag 0x100), after which no animation state changes, so it
+# goes last; ParticleDisappearance (20, shipped in cutscenes 141 and 143) also ends hidden and
+# has its own recipe.
+SPECS['npc-otenko-states'] = npc_spec('0000', [
+    (OTENKO, 10), (OTENKO, 17, 2, 10), (OTENKO, 22), (OTENKO, 23, 4), (OTENKO, 21), (OTENKO, 65),
+    (OTENKO, 67)], observe=(1, 30, 60))
+SPECS['npc-otenko-disappearance'] = npc_spec('0000', [(OTENKO, 20)], observe=(1, 60, 130, 200, 300, 400),
+                                             tail=500)
+
