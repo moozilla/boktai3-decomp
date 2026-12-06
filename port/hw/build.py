@@ -54,13 +54,15 @@ def main():
         oracle_flags = [f for f in flags if f != "-ffreestanding"]
         # The arithmetic cases go through the game build's ARM-semantics pass (port/core/armops.py).
         sys.path.insert(0, str(Path("port/core").resolve()))
-        from armops import arm_arith
+        from armops import arm_arith, arm_float
         cases_ir = out / "arm_arith_cases.ll"
         run([clang, "-std=gnu89", "-O2", "-Xclang", "-disable-llvm-passes", "-fwrapv", "-fno-strict-aliasing",
              "-S", "-emit-llvm", "port/tests/arm_arith_cases.c", "-o", cases_ir])
         text, shifts, divisions = arm_arith(cases_ir.read_text())
-        if (shifts, divisions) != (4, 4):
-            raise SystemExit(f"armops.py rewrote {shifts} shifts and {divisions} divisions in arm_arith_cases.c, expected 4 and 4")
+        text, conversions = arm_float(text)
+        if (shifts, divisions, conversions) != (4, 4, 2):
+            raise SystemExit(f"armops.py rewrote {shifts} shifts, {divisions} divisions and {conversions} "
+                             "conversions in arm_arith_cases.c, expected 4, 4 and 2")
         cases_ir.write_text(text)
         cases_obj = out / "arm_arith_cases.o"
         run([clang, "-O2", "-Wno-override-module", "-c", cases_ir, "-o", cases_obj])

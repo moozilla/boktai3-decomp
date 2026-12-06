@@ -9,7 +9,10 @@
 //
 //   node tools/portcov/diagnostics/staged_diff.mjs RECIPE.json OUTDIR [--ticks A,B,...]
 //     [--regions ADDR:LEN,...] [--through POLL] [--probe NAME:ADDR ...] [--save POLL]
-//     [--wasm W] [--null-fill WORD]
+//     [--wasm W] [--null-fill WORD] [--rom-at POLL:COMMAND ...] [--no-vblanks]
+//
+// A recipe's recorded lag VBlanks ("vblanks", tools/portcov/vblanks.mjs) are replayed on the port
+// unless --no-vblanks; the ROM always records its own to OUTDIR/rom/vblanks.tsv.
 //
 // --probe logs the ROM's registers each time ADDR executes (OUTDIR/rom/probes.tsv).
 // --save POLL writes OUTDIR/rom/at.ss at the entry of that poll, for a free ROM run
@@ -21,6 +24,7 @@ import { openSession } from '../../../port/agent/session.mjs';
 import { clock, holdTicks, lux, runRom } from '../../autopilot/lib/rom.mjs';
 import { monitor } from '../measure.mjs';
 import { sampleSize } from '../projection.mjs';
+import { HARNESS_LINE as VBLANKS_LINE } from '../vblank_log.mjs';
 
 setFlagsFromString('--wasm-enforce-bounds-checks');
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../..');
@@ -52,7 +56,8 @@ const nullFill = opt('--null-fill') ? Number.parseInt(opt('--null-fill'), 16) >>
 let s, obs, fault = null, fatal = null, polls = 0;
 const portDump = [];
 s = await openSession({
-  wasm: opt('--wasm'), save, time: recipe.time ?? clock, runClock: recipe.clock === 'running', solar: recipe.initialSolar ?? lux,
+  wasm: opt('--wasm'), save, time: recipe.time ?? clock, runClock: recipe.clock === 'running',
+  vblanks: argv.includes('--no-vblanks') ? undefined : recipe.vblanks?.waits, solar: recipe.initialSolar ?? lux,
   solarLog: recipe.solar ?? [], movie,
   print: (line) => { if (line.startsWith('[fatal]')) fatal ??= line; },
   onBoot: (g) => {
@@ -80,6 +85,8 @@ try { s.run(function* () {}); } catch (error) { fault = String(error.stack || er
 const o = obs.observations();
 const portPolls = o.frames.length;
 console.log(`port: ${portPolls} polls, ${o.applied}/${commands.length} commands${fault ? `, fault: ${fatal ?? ''}\n${fault}` : ''}`);
+const lag = s.lagStats();
+if (lag) console.log(`port lag VBlanks: ${lag.extra} extra frames, ${lag.waits} waits, ahead ${lag.ahead}, stalled ${lag.stalled}`);
 
 // ROM: check mode through the port's last complete poll (or --through)
 const through = Math.min(Number(opt('--through', portPolls - 1)), portPolls - 1, readFrames.length - 1);
@@ -90,7 +97,7 @@ fs.writeFileSync(path.join(out, 'rom/portcov-expected.bin'), o.samples.subarray(
 const keys = readFrames.slice(0, N).map((f) => movie[f]);
 const savePoll = opt('--save') === undefined ? null : Number(opt('--save'));
 const lines = ['trace off', `${recipe.clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(recipe.time ?? clock) / 1000)}`, `lux ${recipe.initialSolar ?? lux}`,
-  `fasttick ${o.input.toString(16)}`, `portcov-v3 ${N} check`,
+  `fasttick ${o.input.toString(16)}`, VBLANKS_LINE, `portcov-v3 ${N} check`,
   ...all('--probe').map((p) => `probe ${p.replace(':', ' ')}`),
   ...commands.filter((c) => c.afterTick < N - 1).map(({ afterTick, op, procedure, args = [], address, bytes }) => (op === 'runblock'
     ? ['covblock', afterTick, address.toString(16), bytes] : ['covcall', afterTick, procedure, ...args]).join(' '))];
@@ -107,6 +114,13 @@ for (const [frame, value] of recipe.solar ?? []) {
 if (savePoll !== null && savePoll > start && savePoll < keys.length) {
   lines.push(...holdTicks(keys.slice(start, savePoll)), 'save at');
   start = savePoll;
+}
+// --rom-at POLL:COMMAND inserts a harness command before that poll (e.g. watch 3007d00:10).
+for (const [poll, command] of all('--rom-at').map((a) => [Number(a.slice(0, a.indexOf(':'))), a.slice(a.indexOf(':') + 1)])
+  .sort((a, b) => a[0] - b[0])) {
+  if (poll < start || poll >= keys.length) continue;
+  lines.push(...holdTicks(keys.slice(start, poll)), command);
+  start = poll;
 }
 lines.push(...holdTicks(keys.slice(start)));
 fs.writeFileSync(path.join(out, 'rom/harness.txt'), lines.join('\n') + '\n');

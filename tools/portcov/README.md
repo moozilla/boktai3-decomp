@@ -137,6 +137,13 @@ describe `dark-loans-overdue` (0032), `hresvelgr-return` (0023),
 `[keyMask, inputPollCount]`, as in the checkpoint recordings.
 `solar` lists `[videoFrame, rawSensorValue]` changes. These fields
 use the same definitions as the archived movies.
+`vblanks` is the ROM's recorded lag VBlank schedule, hardware timing like
+the pad: `{"recorded": "tools/portcov/vblanks.mjs", "waits": [[K, N], ...]}`,
+the VBlank handler count N at wait K wherever it is not one more than at the
+previous wait. The port runs extra frames at the wait to reach it; every
+check records the ROM's schedule again and fails if it differs. Write one
+with `node tools/portcov/vblanks.mjs record RECIPE.json --write`
+(notes/port-differences-5_2026-12-06.md, section 1).
 
 Movies with Autopilot's synthetic `solarBaseline` header edit are staged
 on both engines.

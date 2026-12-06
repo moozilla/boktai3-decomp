@@ -879,6 +879,21 @@ SPECS['npc-story-route'] = {
          'observe': [1, 2, 3, 30, 60, 120, 240, 600, 1200, 1800, 1900, 2000, 2100, 2200, 2300]},
     ]}
 
+# The same route characters with the RTC running from 12:05:00 and the ROM's lag VBlanks replayed
+# (notes/port-differences-5_2026-12-06.md): the second character, given the route schedule (-T)
+# 65 polls after the first (a scan of 40-78: 49 and 65 work), has a tick count that is a multiple
+# of 16 when the minute turns 6 (poll 3605), so it enters the route schedule states 13-15.
+# Without the recorded VBlanks the engines changed the minute at different polls (ROM 3605, port
+# 3650; tools/portcov/tests/route_running_clock.json).
+SPECS['npc-story-route-clock'] = {
+    **SPECS['npc-story-route'], 'clock': 'running', 'vblanks': True,
+    'steps': [SPECS['npc-story-route']['steps'][0],
+              {**SPECS['npc-story-route']['steps'][1], 'after': 65,
+               'block': [cmd(0x8EA3, n=ROUTE_NPC + 1, k=9, d=128, i=2, r=[0, 0, 0], w=[256, 8, 8],
+                             T=[12, 0, 12, 0])],
+               'observe': [1, 2, 3, 30, 60, 120, 240, 600, 1200, 1800, 2000, 2016, 2020, 2021, 2022, 2023,
+                           2024, 2026, 2030, 2040, 2060, 2100, 2200, 2300]}]}
+
 # The cutscene Ratatosk (procedure 1686's `chara 1E93 NAME -i 1 -D intro -d facing -p x y z`,
 # locked) and its scene-actor commands (receiver kind 4, Ratatosk_DispatchSceneCommands), one per
 # 60 polls from DDD0, in the quiet bank 0063 room beside the player (the scene actor manager 286F

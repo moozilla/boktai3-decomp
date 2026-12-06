@@ -113,6 +113,15 @@ def build(name, spec):
         last_frame = first['timeline'][commands[spec.get('inputAfter', -1)]['afterTick']][0]
         keys = CONTINUE + [[0, last_frame + 2 - sum(n for _, n in CONTINUE)]] + tail + [[0, idle]]
     movie = {**base, 'keyRuns': keys, 'commands': commands}
+    if spec.get('vblanks'):
+        # The ROM's lag VBlanks (tools/portcov/vblanks.mjs), recorded before the outcome probe so
+        # the port's samples are those of the replayed schedule.
+        temp = WORK / 'vblanks' / f'{name}.json'
+        temp.parent.mkdir(parents=True, exist_ok=True)
+        temp.write_text(json.dumps({'save': {'checkpoint': spec['checkpoint'], 'sha256': entry['sha256']}, **movie}))
+        subprocess.run(['node', str(ROOT / 'tools/portcov/vblanks.mjs'), 'record', str(temp), '--write'],
+                       check=True, cwd=ROOT, stdout=sys.stderr)
+        movie['vblanks'] = json.loads(temp.read_text())['vblanks']
     actors = spec.get('expect') == 'actors'
     describe = sorted(set([stage, *checks])) + [-1] if actors else ()
     result = probe(save, movie, observer, describe)

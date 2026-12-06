@@ -152,6 +152,14 @@ export async function openSession(opts = {}) {
         ex.port_game_set_time(Math.floor((time * 1000 + Math.floor(polls * 280896000 / 16777216)) / 1000));
       });
     }
+    if (opts.vblanks) {
+      // Recorded lag VBlanks (movie "vblanks", tools/portcov/vblanks.mjs): the ROM's VBlank
+      // handler count at each frame wait, replayed as hardware time (port/game/game.c).
+      const pairs = opts.vblanks;
+      const at = ex.port_lag_schedule(pairs.length);
+      if (!at) throw new Error(`VBlank schedule too long: ${pairs.length} pairs`);
+      new Uint32Array(memory.buffer, at, pairs.length * 2).set(pairs.flat());
+    }
     if (opts.coverage) session.setCoverage(true);
     if (save) new Uint8Array(memory.buffer, ex.port_game_save_stage(), save.length).set(save);
     if (opts.onBoot) opts.onBoot(g, session);  // hooks that also see the replayed movie
@@ -230,6 +238,13 @@ export async function openSession(opts = {}) {
       solar = v;
       ex.port_game_set_solar(v);
       solarAt.set(frameNo, v);
+    },
+    // Lag VBlank replay: waits, VBlank handler entries, extra frames run, waits where the
+    // port was already past the ROM's count, stalls (interrupts off). Null when not armed.
+    lagStats() {
+      if (!opts.vblanks) return null;
+      const [waits, handlers, extra, ahead, stalled] = new Uint32Array(memory.buffer, ex.port_lag_stats(), 5);
+      return { waits, handlers, extra, ahead, stalled };
     },
     pixels() { return new Uint16Array(memory.buffer, lastPixels, 240 * 160).slice(); },
     keyMask,

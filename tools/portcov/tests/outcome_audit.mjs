@@ -199,6 +199,9 @@ async function runPort(job, variant, terms, close) {
   let observer, fault;
   const session = await openSession({
     wasm: job.portcov.wasm, save: job.save, time: job.movie.time ?? clock, solar: job.movie.initialSolar ?? lux,
+    // A running clock is part of the recipe's setup, so every control has it too. The recorded
+    // lag VBlanks belong to the recipe's own program on the ROM: only the recipe run replays them.
+    runClock: job.movie.clock === 'running', vblanks: variant.vblanks,
     solarLog: variant.solarLog, movie: variant.movie,
     print: line => { if (line.startsWith('[fatal]')) fault ??= line; },
     onBoot: () => { observer = monitor(session, functions, variant.movie.length, null, variant.commands, capture, review); },
@@ -233,7 +236,8 @@ function runRomCheck(job, variant, port, terms, close, out) {
   const defs = memoryDefs(terms);
   const special = terms.find(t => t.kind === 'witness')?.special ?? {};
   const time = job.movie.time ?? clock;
-  const lines = ['trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${job.movie.initialSolar ?? lux}`,
+  const lines = ['trace off', `${job.movie.clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`,
+    `lux ${job.movie.initialSolar ?? lux}`,
     `fasttick ${port.obs.input.toString(16)}`, `${PROJECTION} ${polls} check`,
     ...variant.commands.map(({ afterTick, op, procedure, args = [], address, bytes }) => (op === 'runblock'
       ? ['covblock', afterTick, address.toString(16), bytes] : ['covcall', afterTick, procedure, ...args]).join(' '))];
@@ -342,7 +346,8 @@ async function main() {
   const result = { id: job.id, sources: terms.map(t => t.source), commands: commands.length,
     batteryStaged: Boolean(job.batteryStaged) };
 
-  const full = await runPort(job, { movie, solarLog, commands }, terms, Infinity);
+  const vblanks = source.vblanks?.waits;
+  const full = await runPort(job, { movie, solarLog, commands, vblanks }, terms, Infinity);
   const close = full.polls - 1;
   result.polls = full.polls;
   result.portFault = full.fault ?? full.error ?? null;
@@ -362,7 +367,7 @@ async function main() {
   if (commands.length) variants.B2 = { movie: [...movie, ...Array(extra).fill(0)], solarLog, commands: [] };
   if (only) for (const name of Object.keys(variants)) if (!only.includes(name)) delete variants[name];
   result.controls = {};
-  const runs = only ? {} : { recipe: [full, { movie, solarLog, commands }] };
+  const runs = only ? {} : { recipe: [full, { movie, solarLog, commands, vblanks }] };
   for (const [name, variant] of Object.entries(variants)) {
     const run = await runPort(job, variant, terms, close);
     result.controls[name] = { polls: run.polls, fault: run.fault ?? run.error ?? null,
