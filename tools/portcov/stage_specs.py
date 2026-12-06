@@ -454,3 +454,128 @@ SPECS['script-selector'] = {
 # (port probe) no text passes the 24-glyph length check, so nothing observable changes and
 # only the wrapper is entered; a recipe needs a valid password text, which no shipped text is.
 
+
+# Scene actor registry messages (engine command 22FF `mesg`, Script_SendMessage): the registry
+# manager (EC2A, created by shipped scripts with name 0x3C77, its message id) delivers
+# [target, category, id, handler, args...] each tick (SceneActorRegistry_DispatchMessages);
+# target 3 calls the onMessage of the actor with that category and body id (its chara name),
+# which indexes the actor's command table (gUnk_086108B0; Skeleton gUnk_086060FC adds 6-8).
+REGISTRY = 0x3C77
+MESG = 0x22FF
+
+
+def actor_message(category, name, handler, *args):
+    """mesg 0x3C77 3 CATEGORY NAME HANDLER ARGS...: one command to one registry actor."""
+    return g.Cmd(MESG, [REGISTRY, 3, category, name, handler, *args])
+
+
+SCENE_ACTOR_RESET = 0x7659     # SceneActorRegistry_ResetCategoryControl (no shipped caller)
+SCENE_ACTOR_IDLE = 0x286B      # SceneActorRegistry_ResetEligibleCategoryState
+
+
+def actor_messages(actors, handler, *args):
+    return [actor_message(category, name, handler, *args) for category, name in actors]
+
+
+def registry_steps(actors, extra=(), restore=True, movement=True):
+    """Registry messages and commands on live room monsters [(category, body id)], each checked
+    1 and 30 polls later through staged-room-actors-v1: hide (1), resume reset control (3,
+    the actor's onHidden recovery), target reset modes 1 and 0 (5), show (2), restore inactive
+    defaults (0), ResetCategoryControl (7659: Ghoul/Mummy/Golem routePhaseCallback, the
+    family's dying state) and ResetEligibleCategoryState (286B), the id queries and movement
+    mode setters, then hide and DefeatActorsFromScript (C12A -k category): health to 0."""
+    a = actors[0][1]
+    b = actors[-1][1]
+    category = actors[0][0]
+    msg = lambda h, *x: actor_messages(actors, h, *x)
+    return [
+        {'block': msg(1, 0), 'observe': [1]},
+        {'after': 40, 'block': msg(3, 0), 'observe': [1, 30]},
+        {'after': 150, 'block': msg(5, 1), 'observe': [1, 30]},
+        {'after': 150, 'block': msg(1, 0), 'observe': [1]},
+        {'after': 20, 'block': msg(5, 0), 'observe': [1, 30]},
+        {'after': 150, 'block': msg(1, 0), 'observe': [1]},
+        {'after': 20, 'block': msg(2, 0), 'observe': [1]},
+        {'after': 40, 'block': msg(1, 0) + (msg(0) if restore else []), 'observe': [1]},
+        # The class's own command handlers (6 and up), each `extra` entry (handler, args...).
+        *({'after': 60, 'block': msg(*e), 'observe': [1, 30]} for e in extra),
+        {'after': 60, 'block': [cmd(SCENE_ACTOR_RESET)], 'observe': [1, 30, 60]},
+        {'after': 90, 'block': [cmd(SCENE_ACTOR_IDLE)], 'observe': [1, 30, 60]},
+        {'after': 90, 'block': [store(0, cmdp(0xE019, a)), store(1, cmdp(0x6790, b)),   # TestScriptActorLiving/Present
+                                *([cmd(0x60FB, n=a, d=1), cmd(0x4E22, d=1)] if movement else []),
+                                cmd(0xC1F2, n=b)],
+         'observe': [1, 30, 60]},
+        {'after': 90, 'block': msg(1, 0), 'observe': [1]},
+        {'after': 10, 'block': [cmd(0xC12A, k=category), store(2, cmdp(0xE019, a))], 'observe': [1, 30, 60, 120]},
+    ]
+
+
+# Two Mummies (category 1, ids 13220 and 13219, 120 HP) in Lifeless Town 3112, reached by the
+# ordinary play of reachability-coffin-trap-bounce from bank 0015 (cut at poll 1760).
+SPECS['registry-mummies'] = {
+    'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 1760},
+    'observer': 'staged-room-actors-v1', 'steps': registry_steps([(1, 13220), (1, 13219)]), 'tail': 300,
+}
+# The same play, later: a Ghoul (category 4, id 1387, 110 HP) in 3141 (cut at poll 5960) and two
+# Ghosts (category 0x17, ids 40675 and 40674, 56 HP) in 3148 (cut at 6440; the Ghost command
+# table gUnk_08605E14 adds 6 SceneActor_BeginLinkedIdleReaction and 7 Ghost_RequestVisibility).
+SPECS['registry-ghoul'] = {
+    'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 5960},
+    'observer': 'staged-room-actors-v1', 'steps': registry_steps([(4, 1387)]), 'tail': 300,
+}
+SPECS['registry-ghosts'] = {
+    'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 6440},
+    'observer': 'staged-room-actors-v1',
+    'steps': registry_steps([(0x17, 40675), (0x17, 40674)], extra=[(6, 0), (7, 0), (7, 1)], restore=False),
+    'tail': 300,
+}
+
+
+def registry_spec(checkpoint, actors, prefix=None, poll=None, extra=(), restore=True, settle=120, movement=True):
+    """registry_steps on the room monsters of a bank save (after `settle` polls in the saved
+    room) or of an existing recipe's ordinary play cut at `poll`."""
+    spec = {'checkpoint': checkpoint, 'observer': 'staged-room-actors-v1',
+            'steps': registry_steps(actors, extra, restore, movement), 'tail': 300}
+    if prefix:
+        spec['prefix'] = {'recipe': prefix, 'poll': poll}
+    else:
+        spec['settle'] = settle
+    return spec
+
+
+# Room monsters found by scanning committed ordinary play for registry actors (category, id):
+SPECS['registry-skeletons'] = registry_spec(       # Lifeless Town 3232, two Skeletons
+    '0013', [(5, 4685), (5, 4684)], 'skeleton-3232-revival', 2960, extra=[(6,), (7,), (8, 0), (8, 1)])
+SPECS['registry-slimes'] = registry_spec('0047', [(22, 29334), (22, 29333), (22, 29332)])  # saved room 4587
+SPECS['registry-luns'] = registry_spec('0039', [(17, 40676), (17, 40666), (17, 40656)], extra=[(6, 0)])
+SPECS['registry-octopuses'] = registry_spec('0044', [(14, 56492), (14, 56482), (14, 56472)])
+# The Bat without the movement-mode setters (60FB/4E22): with them the port stops in
+# SceneActorState_InvokePrimaryPhaseCallback -> SceneActorBehavior_DispatchPrimaryOrEnterState2
+# -> Callback_InvokeActor on a NULL callback (poll 2450), the NULL-call class.
+SPECS['registry-bat'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 0)], movement=False)
+# Not a recipe: the Crows of Pirate Island 4683 (category 19, ids 15497/15495/15494, prefix
+# pirate-island-guarded-skeleton-outcome at 3875) stop the port at the first target reset
+# (handler 5 mode 1, poll 4067): SceneActorTarget_ApplyResetCommand -> SceneActorRegistry_ResetRoute
+# -> ProximityVolume_TranslateBounds reads out of bounds (a NULL route, as for the Ghosts).
+_CROWS = [(19, 15497), (19, 15495), (19, 15494)]
+SPECS['registry-crows'] = {
+    'checkpoint': '0042', 'prefix': {'recipe': 'pirate-island-guarded-skeleton-outcome', 'poll': 3875},
+    'observer': 'staged-room-actors-v1', 'tail': 300, 'steps': [
+        {'block': actor_messages(_CROWS, 6, 0), 'observe': [1, 30, 60]},       # Crow_BeginScriptedAction
+        {'after': 120, 'block': actor_messages(_CROWS, 1, 0), 'observe': [1]},
+        {'after': 10, 'block': [cmd(0xC12A, k=19), store(2, cmdp(0xE019, 15497))], 'observe': [1, 30, 60]},
+    ]}
+SPECS['registry-skeleton-variants'] = registry_spec(  # Pirate Island 4695: armed (7) and guard (6)
+    '0042', [(7, 38642), (6, 43762)], 'pirate-island-guarded-skeleton-outcome', 4195, extra=[(6,), (7,), (8, 0), (8, 1)])
+SPECS['registry-vorn'] = registry_spec(           # White Forest 4095: Vorn and two Mummies
+    '0032', [(25, 57418), (1, 33086), (1, 33085)], 'reachability-vorn-hidden-recovery', 4105)
+SPECS['registry-tentacle'] = registry_spec('0024', [(9, 7761)], 'pilot-ancient-tree-coffin', 2020)
+SPECS['registry-mimic'] = registry_spec('0042', [(10, 26411)], 'reachability-screamer-defeat', 2560)
+
+# Not staged on the Ghosts: restore inactive defaults (handler 0). RestoreActorDefaults ->
+# ResetRouteAndColliders calls Path_GetPointPositionById with the Ghosts' route ids 248 and 104
+# (never set by their init) in a room with 5 routes: Path_GetDefinition returns NULL and
+# Path_GetPointData reads NULL->pointOffset. The ROM reads the BIOS there, the port 0, so the
+# port puts Ghost 40675 at its room's first route point (x 5 cells) and the ROM at 0: the
+# first difference, poll 7012 of the earlier draft (notes/staged-frontier-3_2026-12-06.md).
+

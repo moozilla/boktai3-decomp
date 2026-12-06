@@ -397,5 +397,22 @@ export const sceneObservers = {
     { name: 'z', chain: [0x020000d8, 0x28, 0x10], bytes: 2, read: 'readInt16LE' },
     { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
   ],
+  // The first three scene actor registry nodes (the harness follows at most four offsets) (gSceneActorRegistryNode 020004AC, a list of
+  // {next, actor}; src/scene/actor/registry/): each RoomActor's body id, category, health,
+  // control kind, behavior and status flags, and position x/z. Staged room monsters
+  // (stage_specs.py 'registry-*'), which the projection's room list does not read.
+  'staged-room-actors-v1': [
+    scene,
+    ...[0, 1, 2].flatMap(n => {
+      const node = [0x020004ac, ...Array(n).fill(0), 4];
+      return [['id', 0x50, 2, 'readUInt16LE'], ['category', 0x98, 1, 'readUInt8'], ['health', 0x9c, 2, 'readInt16LE'],
+        ['control', 0x2b5, 1, 'readUInt8'], ['behavior', 0x2cc, 4, 'readUInt32LE'], ['status', 0x2d0, 4, 'readUInt32LE'],
+        ['x', 0x5c, 2, 'readInt16LE'], ['z', 0x60, 2, 'readInt16LE']].map(([name, off, bytes, read]) => (
+        { name: `a${n}${name[0].toUpperCase()}${name.slice(1)}`, chain: [...node, off], bytes, read }));
+    }),
+    // The room's route count (gTerrainMap 030052F4 ->routes, a PathResource; scene/terrain/path).
+    { name: 'routeCount', chain: [0x030052f4, 0x10, 0], bytes: 2, read: 'readUInt16LE' },
+    ...[0, 1, 2, 3].map(n => ({ name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
+  ],
 };
 
