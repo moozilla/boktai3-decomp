@@ -47,14 +47,21 @@ name, variant, command state, animation state, done flag, animation callback; tw
 | `staged-npc-otenko-projected` | bank 0084, prefix `vanargand-head-ending-outcome`@2600 (projected Otenko 0xBB34 live from 2459) | 1, 0, 1 to 0xBB34: command state 0x23 (State32) -> ProjectedIdle, back through 0x22 | match, credited | 2 |
 | `staged-npc-kuro-states` | bank 0000, Kuro created with D774 next to the player | 37, 39, 42 (jump to a lower target), 43 (arc move), 44, 45, 36 (walk) | match, credited | 14 |
 | `staged-otenko-motion-phases` | bank 0063 | scripted Otenko controller: 5B01 with -s 1-4 (phases 1, 2, 3, 5), then 7F44 left to finish (phase 13) | match, credited | 5 |
+| `staged-npc-story-states` | bank 0000, a story character (8EA3, kind 9) placed next to the player | 24 commands, one per 60 polls, each mapped by `SceneNpc_DispatchCutsceneCommands` to one command state whose handler or animation no recipe entered (6, 7, 29, 32, 33, 35, 38, 50, 51, 59, 61, 65, 85-91, 93-95, 102, 105) | match, credited | 50 |
+| `staged-npc-story-kinds` | bank 0000, story characters of kinds 28, 29, 5, 15, 27 placed in turn | the kind-dependent commands: 26, 83, 74 (kind 28), 27 (29), 31 (5), 40 (15), 74 (27) | match, credited | 14 |
 
-Per-recipe counts come from runs of one or two recipes; their union is **53 functions newly
-credited, all in C progress and all unentered before**: 28 Otenko scene-NPC functions (of the
-frontier's BB34 group) plus `PlayerParticleCloud_Destroy`/`RequestStop`, 14 Kuro (D774), 5
-Tutorial Otenko (8AAB), and 6 generic ones (`Actor_OnDescendingFadeUpdate`,
-`Actor_OnRisingFadeUpdate`, `SceneCharacter_UpdateAlternateOneShotActionState`,
-`SceneCharacter_UpdateStopState`, `DisplayAnimation_SetPalette`, `Otenko_DestroyTransitionEffect`
-counted in the 28).
+**One combined run of all eight** (`--only '^auto/staged-(npc-|otenko-motion-phases$)'`): every
+recipe port pass, ROM match through the close, credited (`yes: outcome:...`); **112 functions
+newly credited, all in C progress and all unentered before** (46 in the frontier class "near a
+save", 66 in "needs real play"). By group: 28 Otenko scene-NPC functions of the frontier's BB34
+group plus `PlayerParticleCloud_Destroy`/`RequestStop`; 14 Kuro (D774); 5 Tutorial Otenko
+(8AAB); the rest are the shared story-character tables (units "Scripted message actor 08612344",
+"State actor kind 086121C4" and the generic scene-character states:
+`SceneCharacter_UpdateAlternateOneShotActionState`, `UpdateStopState`,
+`Actor_OnDescendingFadeUpdate`, `Actor_OnRisingFadeUpdate`, `DisplayAnimation_SetPalette`,
+`SunOrb_CreatePlayerTargeted`). Attributed per recipe in that run: story-states 45,
+otenko-fade 15, kuro 14, story-kinds 14, otenko-states 13, motion phases 5, disappearance 4,
+projected 2.
 
 Left in the three groups (13 of 59), with the reason:
 
@@ -97,10 +104,12 @@ Left in the three groups (13 of 59), with the reason:
 1. The remaining not-attempted items of the fourth pass: the port-only link panels and Mimic
    contacts, the Roaming Object Dark Fang (`PlayerGrab_Hit`), the Otenko release branch (partner
    flag 16), the script selector flags.
-2. Other story characters through `SceneNpc_DispatchCutsceneCommands` (the F1C1-style NPCs:
-   commands 68-108 map to states 20-99 of table `08612344`, many unentered
-   `MessageActor_*`/`StoryCharacter_*` functions in "Scripted message actor 08612344" and "State
-   actor kind 086121C4", 32 each in the ranking): the same DDD0 staging with `npc_spec`, on a
-   present NPC (bank 0000 has 0xDAE5-type characters: head actor 48817 = 0xBEB1) or one created
-   with `SceneCharacter_PlaceFromScript`/`StoryCharacter_CreateFromScript`.
+2. What is left of the story-character tables: the generic path states 7-9 and 11-15 of
+   `08612344` (`SceneCharacter_UpdatePath*`, `UpdatePhase*`, `UpdateTetherReactionState`) and
+   the generic animations 7-8, 10-13 (`Actor_OnConfiguredAnimationUpdate`, `OnPathFollowUpdate`,
+   `OnTimedIdleUpdate`, `UpdateNavigationWalk/Step`, `SceneActorAnimation_UpdateRouteWalk`):
+   they follow a terrain route (`-i 2` placement with a route id, `SceneCharacter_GetPathNodeState`)
+   rather than a message; `-i 4` placement enters `Actor_OnConfiguredAnimationUpdate` directly.
+   `build/stage6/npcmap.py`-style mapping (message -> command state -> animation, with ledger
+   status) is quick to redo from `SceneNpc_DispatchCutsceneCommands.c` and the two tables.
 3. Boss states near a save (Armor 51, Vanargand 41, Ratatosk 40, Nidhoggr 35): more pilot play.
