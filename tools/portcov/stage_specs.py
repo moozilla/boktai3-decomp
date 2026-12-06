@@ -229,3 +229,30 @@ SPECS['message-window-setters'] = {
                                 cmdp(0x9B3E, 0)], 'observe': [1]},           # MessageWindow_SetStringFromPc
     ],
 }
+
+# Commands on named field objects this room does not have (name 1, type 99): each
+# returns its not-found answer.
+SPECS['absent-object-commands'] = {
+    'checkpoint': QUIET,
+    'steps': [
+        {'block': [store(0, cmd(0xF0CC, n=1)),                    # TerrainModifiers_ActivateFromScript
+                   store(1, cmd(0x8153, n=1)),                    # TerrainModifiers_DeactivateFromScript
+                   store(2, cmd(0x90B4, t=99)),                   # TriggerManager_DestroyAllOfTypeFromScript
+                   store(3, cmd(0xFD86, k=1, i=1, p=[0, 0, 0])),  # Trigger_MoveDropsByItemFromScript
+                   store(4, cmd(0x435E, n=1)),                    # ShadowRegistry_RemoveFromScript
+                   store(5, cmd(0x86F3, n=1, m=1)),               # ShadowRegistry_SetModeFromScript
+                   store(6, cmd(0xDB6C, n=1, p=[0, 0, 0])),       # ShadowRegistry_SetPositionFromScript
+                   store(7, cmd(0x0E76, n=1))]},                  # PuzzleBlock_DestroyObjectsByScriptId
+    ],
+}
+
+SPECS['absent-object-commands-b'] = {
+    'checkpoint': QUIET,
+    'steps': [
+        {'block': [store(0, cmd(0x612E, n=1)),                    # SlidingDoors_ScriptRaise
+                   store(1, cmd(0x5A36, n=1)),                    # SlidingDoors_ScriptLower
+                   store(2, cmd(0x1F65, n=1, p=[0, 0, 0])),       # InteractionPrompt_ScriptMove
+                   store(3, cmd(0x2C04, n=1)),                    # WindCannonSlot_ResetFromScript
+                   store(4, cmd(0x4235))]},                       # Weather_Start
+    ],
+}
