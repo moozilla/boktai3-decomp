@@ -1,0 +1,208 @@
+{
+ "note": "time-result-panel (procedure 1214 opens the time result panel on both engines), then A in its input state: TimeResult_HandleInput starts the fade-out (TimeResult_BeginFadeOut, TimeResult_UpdateFadeOut) and the task destroys itself. wk-stage9.",
+ "save": {
+  "checkpoint": "0086",
+  "sha256": "f3c3383b68c3f883b286fa53dd38d248ae9f75724ea52a34fe1153430a64fc96"
+ },
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   170
+  ],
+  [
+   0,
+   100
+  ],
+  [
+   1,
+   4
+  ],
+  [
+   0,
+   31
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1400,
+   "op": "callproc",
+   "procedure": 1214
+  }
+ ],
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ],
+ "outcome": {
+  "observer": "staged-panels-v1",
+  "name": "Procedure 1214 opens the time result panel; A in its input state fades it out and it closes",
+  "samples": [
+   {
+    "tick": 1400,
+    "scene": 6595,
+    "timeResult": 0,
+    "timeResultState": 0,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 0,
+    "effectScheduleMask": 0,
+    "effectPool": 0
+   },
+   {
+    "tick": 1401,
+    "scene": 6595,
+    "timeResult": 1,
+    "timeResultState": 136077645,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 0,
+    "effectScheduleMask": 0,
+    "effectPool": 0
+   },
+   {
+    "tick": 1434,
+    "scene": 6595,
+    "timeResult": 1,
+    "timeResultState": 136077461,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 0,
+    "effectScheduleMask": 0,
+    "effectPool": 0
+   },
+   {
+    "tick": 1495,
+    "scene": 6595,
+    "timeResult": 1,
+    "timeResultState": 136077373,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 0,
+    "effectScheduleMask": 0,
+    "effectPool": 0
+   },
+   {
+    "tick": 1556,
+    "scene": 6595,
+    "timeResult": 1,
+    "timeResultState": 136077729,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 0,
+    "effectScheduleMask": 0,
+    "effectPool": 0
+   },
+   {
+    "tick": 1660,
+    "scene": 6595,
+    "timeResult": 1,
+    "timeResultState": 136077677,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 0,
+    "effectScheduleMask": 0,
+    "effectPool": 0
+   },
+   {
+    "tick": 1692,
+    "scene": 6595,
+    "timeResult": 1,
+    "timeResultState": 136077677,
+    "timeResultTimer": 32,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 0,
+    "effectScheduleMask": 0,
+    "effectPool": 0
+   },
+   {
+    "tick": 1693,
+    "scene": 6595,
+    "timeResult": 0,
+    "timeResultState": 0,
+    "timeResultTimer": 0,
+    "recordPanel": 0,
+    "recordPanelUpdate": 0,
+    "recordPanelTimer": 0,
+    "optionMenu": 0,
+    "optionMenuTimer": 0,
+    "effectSchedule": 0,
+    "effectScheduleMask": 0,
+    "effectPool": 0
+   }
+  ]
+ }
+}
