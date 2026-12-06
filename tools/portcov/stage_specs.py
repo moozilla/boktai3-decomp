@@ -389,6 +389,23 @@ def monster_spec(key, strikes, at=(150, 0), restart_after=None, observe=(1, 60, 
             'steps': steps, 'input': strikes, 'tail': 120}
 
 
+def defeat_spec(key, strikes=4, at=100):
+    """A script combat task (its first shipped options, -D procedure 1210) `at` east of the
+    player, then sword strikes: the hit that kills it runs its defeat function (RecordDefeat /
+    HandleDefeat), which raises the defeat counters gGameState +0x87C and +0x538
+    (staged-combat-defeats-v1), and its defeat effect, after which the task is gone."""
+    kw = {**catalog_options(key), 'p': [_PX + at, _PY, _PZ]}
+    return {'checkpoint': QUIET, 'observer': 'staged-combat-defeats-v1', 'inputAfter': 0, 'settle': 800,
+            'steps': [{'block': [chara(key, 0x7070, **kw)], 'observe': [1, 60, 100, 140, 180, 220]}],
+            'input': sword_at(DOWN_RIGHT, strikes), 'tail': 60}
+
+
+for _key, _name in [(0x01A2, 'plasma-cannon'), (0x3D38, 'dragon-puppy'), (0x4CD8, 'garmr-statue'),
+                    (0x5153, 'muspell-head'), (0xFE92, 'poison-hand'), (0xF083, 'vulcan-cannon'),
+                    (0xF426, 'statue')]:
+    SPECS[f'defeat-{_name}'] = defeat_spec(_key)
+
+
 SPECS['effect-object-destroys'] =restart_spec('staged-tasks-b-v1', [
     chara(0x95F8, 0x7020, f=0, p=0),
     chara(0xACE3, 0x7021, d=60, p=0),

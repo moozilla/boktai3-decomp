@@ -506,6 +506,21 @@ export const sceneObservers = {
     ...[['managerMinuteChanged', 0x20], ['managerPreviousMinute', 0x21], ['managerHour', 0x22], ['managerMinute', 0x23], ['managerWeather', 0x24]].map(([name, off]) => (
       { name, chain: [0x02000480, off], bytes: 1, read: 'readUInt8' })),
   ],
+  // Script combat tasks fought with the sword (stage_specs.py 'defeat-*'): the defeat counters
+  // their RecordDefeat/HandleDefeat functions raise when the player's hit killed them (gGameState
+  // +0x87C and +0x538; +0x574 and +0x576 by body kind), and each task live by destroy callback
+  // (list 8) with its health where the struct names one (staged_outcomes.json task watches).
+  'staged-combat-defeats-v1': [
+    scene,
+    ...[['kills', 0x87c], ['kills538', 0x538], ['kills574', 0x574], ['kills576', 0x576]].map(([name, offset]) => (
+      { name, offset, bytes: 2, read: 'readUInt16LE' })),
+    ...[['plasmaCannon', 0x0820f824, 0x126], ['dragonPuppy', 0x0820b7d4, 0x126], ['garmrStatue', 0x08208bd8, 0x132],
+      ['muspellHead', 0x08202120, 0x17c], ['poisonHand', 0x0820e718, 0x136], ['vulcanCannon', 0x082079f4, null],
+      ['statue', 0x08204224, null]].flatMap(([name, destroy, health]) => [
+      { name, taskCount: [8, destroy], bytes: 1, read: 'readUInt8' },
+      ...(health === null ? [] : [{ name: `${name}Health`, task: [8, destroy], offset: health, bytes: 2, read: 'readInt16LE' }]),
+    ]),
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [
