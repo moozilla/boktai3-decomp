@@ -489,6 +489,94 @@
       "verifySeconds": 56,
       "coverage": 2685,
       "at": "2026-12-06T20:47:27.774Z"
+    },
+    {
+      "id": "story-30",
+      "title": "Story 30",
+      "params": {
+        "goal": 30,
+        "scene": null,
+        "clear": false
+      },
+      "startFrame": 61052,
+      "endFrame": 76956,
+      "startPoll": 61036,
+      "endPoll": 76940,
+      "from": {
+        "scene": 2803,
+        "story": 24,
+        "life": 43
+      },
+      "to": {
+        "scene": 2537,
+        "story": 30,
+        "life": 43,
+        "maxLife": 130
+      },
+      "score": {
+        "frames": 12748,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "rooms": [
+          [
+            2803,
+            0,
+            537
+          ],
+          [
+            2814,
+            0,
+            694
+          ],
+          [
+            2823,
+            0,
+            3115
+          ],
+          [
+            2814,
+            0,
+            801
+          ],
+          [
+            2823,
+            0,
+            1509
+          ],
+          [
+            2824,
+            0,
+            1
+          ],
+          [
+            2823,
+            0,
+            3097
+          ],
+          [
+            2537,
+            0,
+            2233
+          ],
+          [
+            2542,
+            0,
+            1
+          ],
+          [
+            2537,
+            0,
+            760
+          ]
+        ]
+      },
+      "playSeconds": 20,
+      "verifySeconds": 72,
+      "coverage": 2853,
+      "at": "2026-12-06T20:52:33.775Z"
     }
   ]
 }
