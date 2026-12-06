@@ -477,7 +477,7 @@ def actor_messages(actors, handler, *args):
     return [actor_message(category, name, handler, *args) for category, name in actors]
 
 
-def registry_steps(actors, extra=()):
+def registry_steps(actors, extra=(), restore=True):
     """Registry messages and commands on live room monsters [(category, body id)], each checked
     1 and 30 polls later through staged-room-actors-v1: hide (1), resume reset control (3,
     the actor's onHidden recovery), target reset modes 1 and 0 (5), show (2), restore inactive
@@ -496,7 +496,7 @@ def registry_steps(actors, extra=()):
         {'after': 20, 'block': msg(5, 0), 'observe': [1, 30]},
         {'after': 150, 'block': msg(1, 0), 'observe': [1]},
         {'after': 20, 'block': msg(2, 0), 'observe': [1]},
-        {'after': 40, 'block': msg(1, 0) + msg(0), 'observe': [1]},
+        {'after': 40, 'block': msg(1, 0) + (msg(0) if restore else []), 'observe': [1]},
         # The class's own command handlers (6 and up), each `extra` entry (handler, args...).
         *({'after': 60, 'block': msg(*e), 'observe': [1, 30]} for e in extra),
         {'after': 60, 'block': [cmd(SCENE_ACTOR_RESET)], 'observe': [1, 30, 60]},
@@ -525,6 +525,13 @@ SPECS['registry-ghoul'] = {
 SPECS['registry-ghosts'] = {
     'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 6440},
     'observer': 'staged-room-actors-v1',
-    'steps': registry_steps([(0x17, 40675), (0x17, 40674)], extra=[(6, 0), (7, 0), (7, 1)]), 'tail': 300,
+    'steps': registry_steps([(0x17, 40675), (0x17, 40674)], extra=[(6, 0), (7, 0), (7, 1)], restore=False),
+    'tail': 300,
 }
+# Not staged on the Ghosts: restore inactive defaults (handler 0). RestoreActorDefaults ->
+# ResetRouteAndColliders calls Path_GetPointPositionById with the Ghosts' route ids 248 and 104
+# (never set by their init) in a room with 5 routes: Path_GetDefinition returns NULL and
+# Path_GetPointData reads NULL->pointOffset. The ROM reads the BIOS there, the port 0, so the
+# port puts Ghost 40675 at its room's first route point (x 5 cells) and the ROM at 0: the
+# first difference, poll 7012 of the earlier draft (notes/staged-frontier-3_2026-12-06.md).
 
