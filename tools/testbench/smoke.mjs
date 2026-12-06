@@ -16,7 +16,10 @@ function living(s, actor, id) {
   return null;
 }
 
-export default function smoke({ actor: key, menu }) {
+// staged: the staged-on-both variant for the ROM comparison. It keeps only the
+// operations the ROM harness replays (registry blocks, controller input) and
+// drops the equipment pokes and the forced defeat.
+export default function smoke({ actor: key, menu, staged = false }) {
   if (menu) return menuScenario(menu);
   const entry = actorEntry(key);
   if (entry.stageFixture) return scenario(entry.stageFixture, function* (s) {
@@ -27,7 +30,7 @@ export default function smoke({ actor: key, menu }) {
     yield* s.tap('down');
     return { key, callback: entry.stageUpdate };
   });
-  return scenario({ empty: true, ...entry.smokeStage, equip: { sword: 'Gradius' } }, function* (s) {
+  return scenario({ empty: true, ...entry.smokeStage, ...(staged ? { staged } : { equip: { sword: 'Gradius' } }) }, function* (s) {
     const p = s.player.position;
     const actor = yield* s.atTick(() => {
       if (['30AC', '33FF', '3960'].includes(key)) linkFixture(s);
@@ -55,7 +58,7 @@ export default function smoke({ actor: key, menu }) {
     const afterAttack = attacked ? actor.hp ?? null : null;
     const endPlayerHealth = s.player?.hp ?? null;
     let forced = null;
-    if (attacked && Number.isInteger(afterAttack) && afterAttack > 0) {
+    if (!staged && attacked && Number.isInteger(afterAttack) && afterAttack > 0) {
       s.damage(actor, Math.min(32767, afterAttack));
       forced = actor.hp;
       s.expect(forced, 'health after forced defeat').below(afterAttack);

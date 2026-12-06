@@ -20,6 +20,10 @@ if (method === 'list') {
     ...catalog.filter(entry => entry.role === 'spawn').map(entry => ({
       id: `actor/${entry.key}`, module: suite, parameters: { actor: entry.key }, label: entry.name,
     })),
+    // The same creation staged on both engines (covblock), compared with the ROM.
+    ...catalog.filter(entry => entry.role === 'spawn' && !entry.stageFixture && !entry.key.startsWith('native:'))
+      .map(entry => ({ id: `staged/${entry.key}`, module: suite, parameters: { actor: entry.key, staged: true },
+        label: entry.name })),
     ...menuFixtures.map(menu => ({ id: `menu/${menu}`, module: suite, parameters: { menu }, label: menu })),
   ];
   console.log(JSON.stringify(cases));

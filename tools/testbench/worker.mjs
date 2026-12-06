@@ -1,8 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { setFlagsFromString } from 'node:v8';
 import { execute } from './scenario.mjs';
 import { verifyRom } from './replay.mjs';
+
+// As in tools/portcov/run.mjs: an out-of-range wasm access traps with a stack
+// instead of killing the process with SIGBUS.
+setFlagsFromString('--wasm-enforce-bounds-checks');
 
 const [modulePath, out, opts] = process.argv.slice(2);
 const { parameters, frameLimit, rom, romTimeout, portcov } = JSON.parse(opts);
@@ -31,12 +36,29 @@ try {
   write('result.json', summary);
   if (!portcov) summary.rom = rom ? verifyRom(result, out, { timeout: romTimeout }) : { status: 'disabled' };
   else {
-    summary.kind = result.mutations.length ? 'port-only' : 'play';
+    const commands = replay.commands ?? [];
+    summary.kind = result.mutations.length ? 'port-only' : commands.length ? 'staged-on-both' : 'play';
     if (result.mutations.length) summary.rom = { status: 'port-only', through: -1, reasons: result.mutations };
     else if (observer) {
       const observations = observer.observations();
       summary.polls = observations.frames.length;
       summary.rom = measure.verifyStrict(observations, replay, entries, summary, result.status === 'pass', out, romTimeout);
+      if (commands.length && summary.rom.status === 'match') {
+        // The command-omitted control: same movie and battery, no blocks, on both engines.
+        const { commandOmittedControl } = await import('./control.mjs');
+        const functions = JSON.parse(fs.readFileSync(portcov.functions));
+        const control = await commandOmittedControl(replay, portcov, functions, entries, out, romTimeout);
+        const without = new Set(control.firstTicks?.map(([trace]) => trace));
+        const byTrace = new Map(entries.map(e => [e.trace, e.rom]));
+        const agreed = new Set(summary.rom.entries);
+        summary.rom.control = { status: control.status, through: control.through, reason: control.reason,
+          functions: without.size,
+          stageCaused: summary.firstTicks.filter(([trace]) => !without.has(trace) && agreed.has(byTrace.get(trace)))
+            .map(([trace]) => byTrace.get(trace)) };
+        if (control.status !== 'match')
+          summary.rom = { projection: summary.rom.projection, status: 'incomplete', through: -1,
+            reason: 'The command-omitted control failed', control: summary.rom.control };
+      }
     }
   }
   write('result.json', summary);

@@ -20,6 +20,7 @@
 //   loadstate PATH      load an mGBA savestate (raw or PNG, e.g. one Centaur
 //                       wrote); PATH relative to the script's directory
 //   dump NAME ADDR:LEN  raw memory dump (hex address and length)
+//   peek ADDR           print the word, halfword and byte at ADDR (hex) read through the bus
 //   watch ADDR:LEN      log stores into a RAM range (hex) to stderr
 //   poke ADDR[:SIZE] V  write V (hex) to memory once (SIZE 1/2/4, default 4)
 //   freeze ADDR[:SIZE] V  same, rewritten before every frame; "unfreeze" clears
@@ -50,6 +51,9 @@
 //                       MODE is check or trace. Trace ends at the final observation.
 //   covcall TICK PROC [ARG...]   call a loaded GCL procedure on the first
 //                       scheduler entry after the zero-based input poll TICK
+//   covblock TICK ADDR HEX  write a synthesized GCL block (hex bytes) at the EWRAM
+//                       address ADDR (hex) and run Script_RunBlock(ADDR, 0) on the
+//                       first scheduler entry after poll TICK; ordered with covcall
 //   covbody FIRST LAST ID MODE  observe one scene body on each inclusive poll
 //   covwarp FIRST LAST observe the active Warp Circle's sprite lift
 //   covresult FIRST LAST observe the active forge Result Menu
@@ -201,6 +205,10 @@ enum CovStatus { COV_RUNNING, COV_COMPLETE, COV_DIFFERENT, COV_ERROR };
 #define COV_SCRIPT_TABLE 0x02000438
 #define COV_SCRIPT_VM 0x02000610
 #define COV_SCRIPT_CALL 0x0821AD08
+#define COV_SCRIPT_RUN_BLOCK 0x0821AFB4
+/* Free EWRAM between gRandomTable's end and gGameStateStorage (tools/portcov/measure.mjs). */
+#define COV_STAGE_BLOCKS 0x0203BC00
+#define COV_STAGE_BLOCKS_END 0x0203C400
 #define COV_BODY_REGISTRY 0x030025F8
 #define COV_WARP_CIRCLE 0x02000118
 #define COV_WARP_LIFT 0x368
@@ -235,6 +243,9 @@ static struct {
 		long tick;
 		unsigned procedure, argc;
 		int32_t args[COV_SCALAR_ARGS];
+		uint32_t block; /* nonzero: a staged block at this address */
+		unsigned length;
+		uint8_t* bytes;
 	}* calls;
 	unsigned count, applied;
 } cov;
@@ -638,13 +649,67 @@ static bool cov_call(const struct CovCall* call, uint32_t scheduler) {
 	return false;
 }
 
+/* Write a synthesized block to free EWRAM and run it with the original
+ * Script_RunBlock(block, 0), returning to the scheduler like cov_call. */
+static bool cov_block(const struct CovCall* call, uint32_t scheduler) {
+	uint32_t game = cov_word(0x02000710);
+	if (!cov_ram(game, 0x5A8)) return false;
+	for (unsigned i = 0; i < call->length; ++i)
+		if (core->rawRead8(core, call->block + i, -1)) return false;
+	uint32_t scene = cov_word(game + 0x5A4);
+	uint32_t cursor = cov_word(COV_SCRIPT_VM);
+	uint32_t previous_result = cov_word(COV_SCRIPT_VM + 4);
+	uint32_t keyword_sp = cov_word(COV_SCRIPT_VM + 8);
+	uint32_t arg_sp = cov_word(COV_SCRIPT_VM + 0x6C);
+	struct ARMRegisterFile saved = cpu->regs;
+	enum PrivilegeMode mode = cpu->privilegeMode;
+	uint32_t sp = saved.gprs[ARM_SP];
+	if (mode != MODE_SYSTEM || (sp & 3) || sp < 0x03000100 || sp > 0x03008000) return false;
+	for (unsigned i = 0; i < call->length; ++i) poke(call->block + i, 1, call->bytes[i]);
+	cpu->gprs[0] = call->block;
+	cpu->gprs[1] = 0;
+	cpu->gprs[ARM_LR] = scheduler | 1;
+	cpu->gprs[ARM_PC] = COV_SCRIPT_RUN_BLOCK;
+	ThumbWritePC(cpu);
+	unsigned entries = 0;
+	for (unsigned budget = 0; budget < 2000000; ++budget) {
+		while (cpu->cycles >= cpu->nextEvent) cpu->irqh.processEvents(cpu);
+		uint32_t pc = next_pc();
+		if (cov.status || pc == tick_pc) return false;
+		if (pc == COV_SCRIPT_RUN_BLOCK && cpu->executionMode == MODE_THUMB &&
+		    (uint32_t)cpu->gprs[0] == call->block && !cpu->gprs[1])
+			++entries;
+		if (pc == scheduler && cpu->executionMode == MODE_THUMB) {
+			if (entries != 1 || cpu->privilegeMode != mode || (uint32_t)cpu->gprs[ARM_SP] != sp ||
+			    cov_word(COV_SCRIPT_VM + 8) != keyword_sp || cov_word(COV_SCRIPT_VM + 0x6C) != arg_sp)
+				return false;
+			int32_t result = cpu->gprs[0];
+			cpu->regs = saved;
+			cpu->gprs[ARM_PC] = scheduler;
+			ThumbWritePC(cpu);
+			poke(COV_SCRIPT_VM, 4, cursor);
+			poke(COV_SCRIPT_VM + 4, 4, previous_result);
+			printf("covblock-return %ld %u %u %u %u %d\n",
+			       call->tick, call->block, call->length, scene, entries, result);
+			return true;
+		}
+		if (tracing) note_exec(pc);
+		ARMRun(cpu);
+	}
+	return false;
+}
+
 static void cov_scheduler(uint32_t pc) {
 	if (!cov.expected || pc != 0x0821A054 || cpu->executionMode != MODE_THUMB) return;
 	while (cov.applied < cov.count && cov.calls[cov.applied].tick < tick_total) {
 		const struct CovCall* call = &cov.calls[cov.applied];
-		if (call->tick + 1 != tick_total || !cov_call(call, pc)) {
-			fprintf(stderr, "covcall: procedure %u did not complete at the scheduler after poll %ld\n",
-			        call->procedure, call->tick);
+		if (call->tick + 1 != tick_total || !(call->block ? cov_block(call, pc) : cov_call(call, pc))) {
+			if (call->block)
+				fprintf(stderr, "covblock: block %08x did not complete at the scheduler after poll %ld\n",
+				        call->block, call->tick);
+			else
+				fprintf(stderr, "covcall: procedure %u did not complete at the scheduler after poll %ld\n",
+				        call->procedure, call->tick);
 			cov.status = COV_ERROR;
 			break;
 		}
@@ -864,7 +929,7 @@ int main(int argc, char** argv) {
 		if (sl) snprintf(scriptdir, sizeof(scriptdir), "%.*s", (int) (sl - argv[2]), argv[2]);
 	}
 	if (!s) { perror("script"); return 1; }
-	char line[512];
+	static char line[16384];
 	while (fgets(line, sizeof(line), s)) {
 		char cmd[64] = "", a1[256] = "", a2[64] = "";
 		char* hash = strchr(line, '#');
@@ -914,6 +979,35 @@ int main(int argc, char** argv) {
 				    value < INT32_MIN || value > INT32_MAX || call.argc == COV_SCALAR_ARGS) return 1;
 				call.args[call.argc++] = (int32_t)value;
 				rest = end;
+			}
+			struct CovCall* calls = realloc(cov.calls, (cov.count + 1) * sizeof(*calls));
+			if (!calls) return 1;
+			cov.calls = calls;
+			cov.calls[cov.count++] = call;
+		}
+		else if (!strcmp(cmd, "covblock")) {
+			char* end;
+			long tick = strtol(a1, &end, 10);
+			if (!cov.expected || *end || tick < 0 || tick >= cov.polls - 1 || tick_total ||
+			    (cov.count && tick < cov.calls[cov.count - 1].tick)) return 1;
+			unsigned long block = strtoul(a2, &end, 16);
+			if (*end || (block & 3) || block < COV_STAGE_BLOCKS || block >= COV_STAGE_BLOCKS_END) return 1;
+			int prefix = 0;
+			sscanf(line, "%*s %*s %*s %n", &prefix);
+			const char* hex = line + prefix;
+			size_t digits = strspn(hex, "0123456789abcdef");
+			if (!digits || (digits & 1) || hex[digits + strspn(hex + digits, " \r\n\t")] ||
+			    block + digits / 2 > COV_STAGE_BLOCKS_END) return 1;
+			for (unsigned i = 0; i < cov.count; ++i)
+				if (cov.calls[i].block && block < cov.calls[i].block + cov.calls[i].length &&
+				    cov.calls[i].block < block + digits / 2) return 1;
+			struct CovCall call = { .tick = tick, .block = block, .length = digits / 2 };
+			call.bytes = malloc(call.length);
+			if (!call.bytes) return 1;
+			for (unsigned i = 0; i < call.length; ++i) {
+				unsigned value;
+				sscanf(hex + i * 2, "%2x", &value);
+				call.bytes[i] = value;
 			}
 			struct CovCall* calls = realloc(cov.calls, (cov.count + 1) * sizeof(*calls));
 			if (!calls) return 1;
@@ -1045,6 +1139,12 @@ int main(int argc, char** argv) {
 		}
 		else if (!strcmp(cmd, "stoprecord")) stop_recording();
 #endif
+		else if (!strcmp(cmd, "peek")) {
+			/* Through the bus, so the BIOS region shows its open-bus value. */
+			uint32_t addr = (uint32_t)strtoul(a1, NULL, 16);
+			printf("peek %08x %08x %04x %02x\n", addr, core->busRead32(core, addr & ~3u),
+			       core->busRead16(core, addr & ~1u), core->busRead8(core, addr));
+		}
 		else if (!strcmp(cmd, "dump")) {
 			// dump NAME ADDR:LEN  (hex) -> OUTDIR/NAME.bin
 			unsigned addr = 0, len = 0;
@@ -1117,6 +1217,7 @@ int main(int argc, char** argv) {
 		printf("portcov-v3 %s %ld %u\n",
 		       cov.status == COV_COMPLETE ? "complete" : cov.status == COV_DIFFERENT ? "different" : "error",
 		       tick_total, cov.applied);
+		for (unsigned i = 0; i < cov.count; ++i) free(cov.calls[i].bytes);
 		free(cov.calls);
 	}
 	end_segment();
