@@ -153,6 +153,9 @@ def main():
                          '(tools/recorder/, build/port/game-rec/)')
     mode.add_argument('--watch', metavar='FUNC[,FUNC]',
                     help='log these functions\' first three arguments at every entry (build/port/game-watch/)')
+    mode.add_argument('--wild-scan', action='store_true',
+                      help='record game loads and stores through BIOS, unmapped or misaligned addresses '
+                           '(port/game/wild.c, build/port/game-wild/)')
     mode.add_argument('--blocks', action='store_true',
                       help='record addressable LLVM blocks (build/port/game/game-blocks.wasm)')
     ap.add_argument('--source-patches', type=Path, metavar='DIR',
@@ -164,6 +167,10 @@ def main():
         OUT = ROOT / 'build/port/game-trace'
     elif args.watch:
         OUT = ROOT / 'build/port/game-watch'
+    elif args.wild_scan:
+        OUT = ROOT / 'build/port/game-wild'
+        PORT_UNITS['port/game/wild.c'] = False
+        EXPORTS.extend(['port_wild_sites', 'port_wild_hits'])
     elif args.record:
         OUT = ROOT / 'build/port/game-rec'
         PORT_UNITS['tools/recorder/rec_rt.c'] = False
@@ -302,6 +309,7 @@ def main():
     block_ranges = []
     block_count = 0
     align_count = 0
+    wild_sites = [] if args.wild_scan else None
     trace_entries = {}
     unit_digests = {}
     progress = json.loads((ROOT / 'PROGRESS.json').read_text())
@@ -346,7 +354,7 @@ def main():
                 extra.append(code)
                 table.append((synthetic[key], symbol))
         if name.startswith('src/'):
-            text, aligned = gba_align(text)
+            text, aligned = gba_align(text, wild_sites, name)
             align_count += aligned
         unit_digests[name] = ir_digests(text + ''.join(extra))
         if args.trace and name.startswith('src/'):
@@ -376,6 +384,10 @@ def main():
     lines.append(f'@port_code_table = hidden constant [{len(table)} x {{ i32, ptr }}] [{entries}]')
     lines.append(f'@port_code_count = hidden constant i32 {len(table)}')
     rewritten['port/game/code_table'] = '\n'.join(lines) + '\n'
+    if wild_sites is not None:
+        if len(wild_sites) >= 200000:
+            sys.exit('wild scan: more sites than port/game/wild.c records')
+        (OUT / 'wild_sites.json').write_text(json.dumps(wild_sites))
     print(f'stage 2 (ABI pass): {len(table)} code addresses, '
           f'{sum(len(v) for v in replaced.values())} game functions replaced by port code, '
           f'{align_count} game accesses GBA-aligned, '

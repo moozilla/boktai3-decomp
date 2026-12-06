@@ -24,12 +24,31 @@ DERIVED = re.compile(r'^\s+(' + NAME + r') = (?:getelementptr(?: inbounds| nuw| 
 DECLARE = 'declare ptr @llvm.ptrmask.p0.i32(ptr, i32)'
 
 
-def gba_align(text):
-    """Return (text, count of masked accesses)."""
-    out, local, count = [], set(), 0
+DEFINE = re.compile(r'^define [^@]*@("?[-\w.$]+"?)\(')
+SCAN_DECLARE = 'declare void @port_wild_access(ptr, i32)'
+
+
+def gba_align(text, sites=None, unit=''):
+    """Return (text, count of masked accesses). With a `sites` list (the wild-access scan
+    build, port/build_game.py --wild-scan), each masked access first calls
+    port_wild_access(pointer, site) (port/game/wild.c) and appends (unit, function, ordinal,
+    'load'/'store', type) to `sites`; the site id is its index there."""
+    out, local, count, function, ordinal = [], set(), 0, '', 0
+
+    def scan(indent, pointer, kind, ty):
+        nonlocal ordinal
+        if sites is None:
+            return
+        ordinal += 1
+        log2 = {'i16': 1, 'i32': 2, 'i64': 2, 'ptr': 2, 'float': 2, 'double': 2}.get(ty, 0)
+        out.append(f'{indent}call void @port_wild_access(ptr {pointer}, i32 {len(sites) | log2 << 28})')
+        sites.append((unit, function, ordinal, kind, ty))
+
     for line in text.split('\n'):
         if line.startswith('define '):
             local = set()
+            m = DEFINE.match(line)
+            function, ordinal = (m[1].strip('"') if m else '?'), 0
         m = ALLOCA.match(line)
         if m:
             local.add(m[1])
@@ -40,6 +59,8 @@ def gba_align(text):
         if m:
             indent, dest, volatile, ty, pointer, align, rest = m.groups()
             size = NATURAL.get(ty)
+            if pointer not in local:
+                scan(indent, pointer, 'load', ty)
             if size and pointer not in local and int(align) >= size:
                 count += 1
                 masked = f'%gba.align.{count}'
@@ -50,6 +71,8 @@ def gba_align(text):
         if m:
             indent, volatile, ty, value, pointer, align, rest = m.groups()
             size = NATURAL.get(ty)
+            if pointer not in local:
+                scan(indent, pointer, 'store', ty)
             if size and pointer not in local and int(align) >= size:
                 count += 1
                 masked = f'%gba.align.{count}'
@@ -60,4 +83,6 @@ def gba_align(text):
     text = '\n'.join(out)
     if count and DECLARE not in text:
         text += '\n' + DECLARE + '\n'
+    if sites is not None and '@port_wild_access(' in text and SCAN_DECLARE not in text:
+        text += SCAN_DECLARE + '\n'
     return text, count
